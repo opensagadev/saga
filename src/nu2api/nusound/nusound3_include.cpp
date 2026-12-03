@@ -606,7 +606,7 @@ void NuMusic::InitVoiceManager() {
     this->voices[0].gain = 1.0f;
     this->voices[0].last_volume = -1.0f;
     this->voices[0].play_time = 0.0f;
-    this->voices[0].flags &= ~1u;
+    this->voices[0].fade_out = 0;
 
     memset(&this->voices[1], 0, sizeof(Voice));
     this->voices[1].stream_index = 1;
@@ -615,7 +615,7 @@ void NuMusic::InitVoiceManager() {
     this->voices[1].gain = 1.0f;
     this->voices[1].last_volume = -1.0f;
     this->voices[1].play_time = 0.0f;
-    this->voices[1].flags &= ~1u;
+    this->voices[1].fade_out = 0;
 }
 
 NuMusic::Voice *NuMusic::FindVoiceByTrack(Track *track) {
@@ -1688,9 +1688,9 @@ i32 NuMusic::PauseTrack(u32 clazz) {
             }
             Voice *voice = FindVoiceByTrack(track);
             if (voice != NULL && static_cast<u32>(voice->status - VOICE_STATUS_PLAYING) <= 1 &&
-                (voice->flags & 2) == 0) {
+                !voice->paused) {
                 NuSound3PauseStereoStream(voice->stream_index);
-                voice->flags |= 2u;
+                voice->paused = 1;
                 result = 1;
             }
         }
@@ -1722,9 +1722,9 @@ i32 NuMusic::ResumeTrack(u32 clazz) {
             }
             Voice *voice = FindVoiceByTrack(track);
             if (voice != NULL && static_cast<u32>(voice->status - VOICE_STATUS_PLAYING) <= 1 &&
-                (voice->flags & 2) != 0) {
+                voice->paused) {
                 NuSound3ResumeStereoStream(voice->stream_index);
-                voice->flags &= ~2u;
+                voice->paused = 0;
                 result = 1;
             }
         }
@@ -2263,7 +2263,7 @@ i32 NuMusic::Voice::Play() {
     Voice *other = &the_music_player->voices[1 - this->stream_index];
     Track *otherTrack = other->tracks[other->track_index];
 
-    this->flags &= ~1u; // clear fade-out request
+    this->fade_out = 0; // clear fade-out request
 
     f32 target_gain;
     f32 fade_rate;
@@ -2283,7 +2283,7 @@ i32 NuMusic::Voice::Play() {
         if (other->status == VOICE_STATUS_PLAYING_LOADED) {
             // The other voice holds a loaded overlay stream: crossfade - fade
             // this voice in to its existing gain while the other fades out.
-            other->flags &= ~1u;
+            other->fade_out = 0;
             other->fade_rate = -2.0f;
             target_gain = this->gain;
             this->fade_rate = 1.0f;
@@ -2354,7 +2354,7 @@ i32 NuMusic::StopTrack(u32 clazz, i32 fade) {
                     voice->SetStatusFn(VOICE_STATUS_NONE, 0x464);
                 } else {
                     voice->fade_rate = 2.0f;
-                    voice->flags |= 1u;
+                    voice->fade_out = 1;
                 }
                 result = 1;
             } else if (static_cast<u32>(voice->status - VOICE_STATUS_STOPPING) <= 1) {
@@ -2559,7 +2559,7 @@ i32 NuMusic::Voice::Load(Track *track, i32 trackIndex) {
     i32 index = this->track_index;
     this->tracks[index] = track;
     this->track_sub[index] = trackIndex;
-    this->flags &= ~2u; // clear paused
+    this->paused = 0; // clear paused
     SetStatusFn(VOICE_STATUS_READY, 0x123);
     return 1;
 }

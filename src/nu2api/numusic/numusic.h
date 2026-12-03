@@ -74,7 +74,8 @@ class NuMusic {
         f32 last_volume;     // 0x24 last volume pushed to the stream (-1.0 = force update)
         f32 fade_rate;       // 0x28 gain change per second; negative = fading out
         f32 play_time;       // 0x2c playback seconds accumulated by Process
-        u8 flags;            // 0x30 bit0 = fade-out requested, bit1 = paused
+        u8 fade_out : 1;     // 0x30 fade-out requested
+        u8 paused : 1;       // 0x30
 
         i32 Load(Track *track, i32 trackIndex);
         void SetStatusFn(i32 status, i32 tag);
