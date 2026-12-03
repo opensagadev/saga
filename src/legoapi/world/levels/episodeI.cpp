@@ -1369,14 +1369,14 @@ i32 Action_CreatePod(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **
     pod->object = object;
     if (object == NULL)
         return 1;
-    object->field_0xf03 |= 4;
+    object->pod_racer = 1;
     pod->object->field_0x1086 = 5;
     if (pacemaker != 0) {
         pod_pacemaker = pod->object;
         pod->object->time_based_update_disabled = 1;
     }
     if (damaged != 0)
-        pod->object->field_0xf03 |= 8;
+        pod->object->is_pod = 1;
     return 1;
 }
 
@@ -1389,7 +1389,7 @@ i32 Action_Sebulba(AISYS_s *, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, ch
     if (first_time != 0) {
         NuSpecialFind(vehicle_scene, &special, "mine", 1);
         object->update_sock_pos = 1;
-        object->field_0xf02 |= 0x20;
+        object->sock_speed_override = 1;
         object->ai.movement_stopped = 1;
         object->current_speed_multiplier = 1.0f;
     }

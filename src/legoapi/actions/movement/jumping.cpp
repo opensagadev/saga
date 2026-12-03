@@ -1132,7 +1132,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
             else if (LEGOCONTEXT_WEAPONIN != -1 && object->character_context == LEGOCONTEXT_WEAPONIN)
                 FastWeaponIn(object, 0);
             if (object->apiobj.field_0x27d != 0)
-                object->field_0xf03 |= 0x20;
+                object->obstacle_terrain_valid = 1;
             if (object->jump_reentry_timer <= 0.0f)
                 object->jump_sequence = 0;
             if (flip_kind == 0 ||

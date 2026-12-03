@@ -103,12 +103,6 @@ enum APIOBJECT_TERRAIN_CONTACT_FLAGS : u8 {
     APIOBJECT_TERRAIN_CONTACT_NEAR_FLOOR = 0x02,
 };
 
-enum GAMEOBJECT_F03_FLAGS : u8 {
-    // Allows the object to satisfy an obstacle's terrain/platform trigger
-    // even when APIOBJECT::field_0x27d is clear.
-    GAMEOBJECT_F03_FLAG_OBSTACLE_TERRAIN_VALID = 0x20,
-};
-
 enum GAMEOBJECT_E22_FLAGS : u8 {
     GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION = 0x01,
     GAMEOBJECT_E22_FLAG_INPUT_ANGLE_VALID = 0x20,
@@ -1286,19 +1280,29 @@ typedef struct GameObject_s {
     union {
         u8 field_0xf02;
         struct {
-            u8 : 2;
+            u8 wall_shuffling : 1;
+            u8 spinner_pushing : 1;
             u8 can_help_with_triggers : 1;
             u8 can_collide_with_objects : 1;
             u8 force_repeat_requested : 1;
-            u8 : 3;
+            u8 sock_speed_override : 1;
+            u8 on_safe_position : 1;
+            u8 cable_released : 1;
         };
     };
     union {
-        u8 field_0xf03; // GAMEOBJECT_F03_FLAGS
+        u8 field_0xf03;
         struct {
             u8 ignore_last_safe_path_pos : 1;
             u8 no_idle_speed : 1;
-            u8 : 6;
+            u8 pod_racer : 1;
+            u8 is_pod : 1;
+            u8 kept_on_screen : 1;
+            // Allows the object to satisfy an obstacle's terrain/platform trigger
+            // even when APIOBJECT::field_0x27d is clear.
+            u8 obstacle_terrain_valid : 1;
+            u8 use_big_jump : 1;
+            u8 ignore_turn_around_spline : 1;
         };
     };
     union {

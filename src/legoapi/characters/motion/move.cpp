@@ -2577,7 +2577,7 @@ void PreResetCode(GameObject_s *obj) {
     u8 t22 = (u8)(obj->field_0xe22 & 0x3f);
     u8 t25 = (u8)(obj->movement_runtime_flags & 0xaf);
     obj->field_0xe24 &= 0xcf;
-    obj->field_0xf03 &= 0xdf;
+    obj->obstacle_terrain_valid = 0;
     obj->quick_shoot_bolt_id = 0xff;
     obj->slam_debris_effect = 0xff;
     obj->reserved_e3c = 0x00;
@@ -2888,7 +2888,7 @@ finish_vehicle:
 
 // Original: 784 bytes.
 void KeepVehicleOnScreen(GameObject_s *object, i32 sides, i32 top, i32 bottom) {
-    object->field_0xf03 |= 0x10;
+    object->kept_on_screen = 1;
     if (GamePlayTimer.time_elapsed < 1.0f)
         return;
     f32 margin = WORLD->area == BATTLEOVERCORUSCANT_ADATA ? 0.5f : 1.0f;
@@ -3248,7 +3248,7 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
                 }
             } else {
                 if (boundary_player != 0 && (api.character_data->game_character->flags_090 & 0x10000) == 0 &&
-                    (i8)object->field_0xf03 >= 0) {
+                    static_cast<i8>(object->field_0xf03) >= 0) {
                     i32 outside = OutSideSplineArea(&api.collision_position, WORLD->camera_splines[16], &a, &b, 0);
                     i32 inside = 0;
                     if (!outside)
@@ -3621,7 +3621,7 @@ void CurrentStart(GameObject_s *object, i32 require_twist_level, i32 use_socket_
     current.z = world->sock_sys->sock[static_cast<i8>(object->field_0x661)].current_speed;
     *reinterpret_cast<f32 *>(&object->field_0xc3c) =
         world->sock_sys->sock[static_cast<i8>(object->field_0x661)].current_speed;
-    if ((object->field_0xf02 & 0x20) != 0)
+    if (object->sock_speed_override)
         current.z *= object->current_speed_multiplier;
     else
         current.z *= object->current_speed_mul;

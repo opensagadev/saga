@@ -2675,11 +2675,11 @@ static i32 Action_IgnoreTurnAroundSpline(AISYS *, AISCRIPTPROCESS *, AIPACKET *p
         return 1;
     GameObject_s *object = packet->owner->apiobj.objptr;
     if (object != NULL) {
-        object->field_0xf03 |= 0x80;
+        object->ignore_turn_around_spline = 1;
         if (param_count != 0) {
             for (i32 index = 0; index < param_count; ++index) {
                 if (NuStrICmp(params[index], "FALSE") == 0)
-                    object->field_0xf03 &= ~0x80;
+                    object->ignore_turn_around_spline = 0;
             }
         }
     }
@@ -3177,11 +3177,11 @@ __used__ static i32 Action_UseBigJumpToJump(AISYS *sys, AISCRIPTPROCESS *process
     if (packet != NULL && packet->owner != NULL) {
         GameObject_s *object = packet->owner->apiobj.objptr;
         if (object != NULL) {
-            object->field_0xf03 |= 0x40;
+            object->use_big_jump = 1;
             if (param_4 != 0) {
                 for (i32 index = 0; index < param_4; ++index) {
                     if (NuStrICmp(params[index], "FALSE") == 0) {
-                        object->field_0xf03 &= ~0x40;
+                        object->use_big_jump = 0;
                     }
                 }
             }
@@ -3469,7 +3469,7 @@ __used__ static i32 Action_RaceOpponent(AISYS *sys, AISCRIPTPROCESS *processor, 
 
     if (param_5 != 0) {
         object->update_sock_pos = 1;
-        object->field_0xf02 |= 0x20;
+        object->sock_speed_override = 1;
         object->ai.movement_stopped = 1;
         object->current_speed_multiplier = 1.0f;
         processor->action_data_4 = 10.0f;
@@ -4425,12 +4425,12 @@ __used__ static i32 Action_UseCurrentSpeed(AISYS *sys, AISCRIPTPROCESS *processo
     }
 
     GameObject_s *object = packet->owner->apiobj.objptr;
-    object->field_0xf02 |= 0x20;
+    object->sock_speed_override = 1;
     object->current_speed_multiplier = 1.0f;
     i32 snap_to_speed = 0;
     for (i32 index = 0; index < param_4; ++index) {
         if (NuStrICmp(params[index], "FALSE") == 0) {
-            object->field_0xf02 &= static_cast<u8>(~0x20u);
+            object->sock_speed_override = 0;
         } else if (char *value = NuStrIStr(params[index], "multiplier")) {
             object->current_speed_multiplier = AIParamToFloat(processor, value + 11);
         } else if (NuStrICmp(params[index], "snaptospeed") == 0) {
@@ -4438,7 +4438,7 @@ __used__ static i32 Action_UseCurrentSpeed(AISYS *sys, AISCRIPTPROCESS *processo
         }
     }
 
-    if ((object->field_0xf02 & 0x20) != 0 && !object->update_sock_pos) {
+    if (object->sock_speed_override && !object->update_sock_pos) {
         object->update_sock_pos = 1;
         if (snap_to_speed) {
             ComplexSockPosition(WORLD->sock_sys, &object->apiobj.position, static_cast<i8>(object->field_0x661),
@@ -5862,7 +5862,7 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
             NuVecXZDistSqr(spinner_origin, &spinner_position, NULL) < packet->mover_height) {
             NuVecAddScale(&spinner_position, &spinner_position, &spinner_direction, -0.5f);
             AIMoveInstruction(packet, &spinner_position, 0.0f, &target->path, 1, 0.0f);
-            object->field_0xf02 |= 2;
+            object->spinner_pushing = 1;
             object->apiobj.respawn_timer = 0.0f;
         }
     } else if (gizmo->type_id == force_gizmotype_id) {

@@ -483,7 +483,7 @@ void UpdateCables() {
                         target->context_animation = 0x85;
                         f32 duration = AnimDuration(static_cast<i16>(target->id), 0x85, 0, 0, 1);
                         target->context_animation_timer = 0.0f;
-                        target->field_0xf02 |= 0x80;
+                        target->cable_released = 1;
                         target->airborne_action_duration = duration;
                         IncrementMinikitCounter(target);
                         GameObject_s *object = Obj;

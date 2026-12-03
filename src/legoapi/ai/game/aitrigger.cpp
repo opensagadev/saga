@@ -317,7 +317,7 @@ void AITriggerSetSysProcess(AITRIGGERSETSYS_s *system) {
                             (object->apiobj.field_0x1f8 & 0x1001) != 0x1001 || object->apiobj.field_0x287 != 0 ||
                             (object->apiobj.flags_low & 0x80) || object->not_with_party ||
                             (character_mask && !(character_mask & object->ai.character_type_mask)) ||
-                            !(object->field_0xf02 & 4) || (!f0x20e && object->trigger_set != set))
+                            !object->can_help_with_triggers || (!f0x20e && object->trigger_set != set))
                             continue;
                         if (!FreePlay) {
                             GIZMO_s *target = set->gizmos[index];

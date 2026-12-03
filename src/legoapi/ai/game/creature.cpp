@@ -2139,7 +2139,7 @@ void KeepOnScreen(GameObject_s *object) {
     const f32 previous_keep_time = object->field_0xda8;
     object->field_0xda8 = 0.0f;
 
-    if (newgamecam != 0 || (object->field_0xf03 & 0x10) != 0)
+    if (newgamecam != 0 || object->kept_on_screen)
         return;
     i32 controlled = 0;
     for (i32 index = 0; index < 8; ++index) {
@@ -2381,7 +2381,7 @@ void MovePlayer(GameObject_s *object) {
     object->field_0xf1c = api.model_draw_result == 0 ? object->field_0xf1c + FRAMETIME : 0.0f;
     if (object->character_context == 0x2b)
         object->turn_braking += FRAMETIME;
-    if (object->field_0xf03 & 4) {
+    if (object->pod_racer) {
         APIObjectVelocities(object);
         GameObjectOrigin(object);
         return;
@@ -2692,7 +2692,7 @@ void TerrainPlayer(GameObject_s *object) {
         const f32 speed_squared =
             (api.velocity.x * api.velocity.x + api.velocity.y * api.velocity.y) + api.velocity.z * api.velocity.z;
         const bool perform_motion =
-            !(!object->dont_set_stopped_flag && (object->field_0xf02 & 0x40) != 0 && !special_path_endpoints &&
+            !(!object->dont_set_stopped_flag && object->on_safe_position && !special_path_endpoints &&
               object->ai.special_move_node == NULL && static_cast<i8>(api.flags_low) >= 0 &&
               (object->field_0xe23 & 0x10) == 0 && object->field_0xe31 == 0 && object->character_context != 0 &&
               object->character_context != 0x1c && api.field_0x281 != 8 &&
@@ -2826,7 +2826,7 @@ void TerrainPlayer(GameObject_s *object) {
                         (api.character_data->game_character->flags_090 & 0x8040) != 0) {
                         for (i32 i = 0; i < platforms->platform_count; ++i) {
                             GameObject_s *platform_object = platforms->platforms[i].object;
-                            if (platform_object != NULL && (((object->field_0xf02 & 8) == 0 || player) != 0)) {
+                            if (platform_object != NULL && ((!object->can_collide_with_objects || player) != 0)) {
                                 excluded_platforms[excluded_count++] = platform_object->field_0x107c;
                             }
                         }
@@ -2893,7 +2893,7 @@ void TerrainPlayer(GameObject_s *object) {
                     bool wall_impact = false;
                     if (object->field_0x1084 != 0 && (api.flags_low & 0x84) == 0 && object->character_context != 0 &&
                         object->character_context != 0x43 && object->character_context != 0x45 &&
-                        (object->field_0xf02 & 1) == 0) {
+                        !object->wall_shuffling) {
                         for (i32 i = 0; i < impact_count; ++i) {
                             if (impact_records[i].normal.y < 0.707f) {
                                 wall_impact = true;

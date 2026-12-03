@@ -529,7 +529,7 @@ static i32 StarWars_PreparingForSpecialMove(AIPACKET_s *packet, APIOBJECT_s *obj
 
 i32 StarWars_PrepareJump(AIPACKET_s *packet, APIOBJECT_s *object, i32 checks) {
     GameObject_s *owner = object->objptr;
-    if ((owner->field_0xf03 & 0x40) != 0) {
+    if (owner->use_big_jump) {
         return StarWars_PrepareBigJump(packet, object, checks);
     }
     u32 flags = packet->path_info.connection->traversal_flags[packet->path_info.direction];

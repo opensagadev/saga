@@ -798,7 +798,7 @@ void CollideGameObjects(WORLDINFO_s *world) {
         } else {
             vertical_movement_mask |= bit;
         }
-        if (((flags & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 || (scan->field_0xf02 & 8) != 0) &&
+        if (((flags & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 || scan->can_collide_with_objects) &&
             (data->flags_090 & 0x40) == 0) {
             player_collision_mask |= bit;
         }
@@ -1488,7 +1488,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
         PowerUp_Update(object);
         if (object->apiobj.player_controlled && (Cheats_CheckFlags(0x1000) != 0 || object->field_0xdec > 0.0f))
             RegenerateHearts(object);
-        object->field_0xf03 &= ~0x10;
+        object->kept_on_screen = 0;
         f32 flicker_decay = 1.0f;
         if (object->field_0x1024 > 0.0f && object->apiobj.player_controlled) {
             const i32 difficulty = adtab[adaptivedifficulty[0]][2];
@@ -3068,7 +3068,7 @@ GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position, nuvec_s 
             continue;
         if (static_cast<u8>(context - 0x5f) <= 1)
             continue;
-        if (arcade == 0 && object->apiobj.player_controlled && (target->field_0xf02 & 0x80) == 0) {
+        if (arcade == 0 && object->apiobj.player_controlled && !target->cable_released) {
             u32 *mask = WORLD->api_object_sys->hostility_masks[object->apiobj.field_0x289];
             u64 hostility = static_cast<u64>(mask[0]) | (static_cast<u64>(mask[1]) << 32);
             if (((hostility >> target->apiobj.field_0x289) & 1) == 0)

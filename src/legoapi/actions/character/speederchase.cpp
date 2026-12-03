@@ -175,19 +175,19 @@ void SpeederChaseA_Update(WORLDINFO_s *world) {
     const i16 bike_id = id_SPEEDERBIKE;
     if (disable_narrow_socks != 0) {
         if (Player[0] != NULL) {
-            Player[0]->field_0xf03 &= ~1;
+            Player[0]->ignore_last_safe_path_pos = 0;
         }
         if (Player[1] != NULL) {
-            Player[1]->field_0xf03 &= ~1;
+            Player[1]->ignore_last_safe_path_pos = 0;
         }
     } else {
         for (i32 i = 0; i < 2; ++i) {
             GameObject_s *object = Player[i];
             if (object != NULL && current_world->current_level == chase_level && object->id == bike_id &&
                 object->field_0xcc0 != NULL && object->field_0xcc0->apiobj.player_controlled) {
-                object->field_0xf03 |= 1;
+                object->ignore_last_safe_path_pos = 1;
             } else if (object != NULL) {
-                object->field_0xf03 &= ~1;
+                object->ignore_last_safe_path_pos = 0;
             }
         }
     }

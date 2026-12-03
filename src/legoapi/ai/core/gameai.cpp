@@ -1903,7 +1903,8 @@ void GameAIProcess() {
         object->reverse_velocity = 0;
         object->ai_can_use_tightropes = 0;
         object->ai_can_use_ledges = 0;
-        object->field_0xf02 &= 0xfc;
+        object->wall_shuffling = 0;
+        object->spinner_pushing = 0;
         object->field_0x107e = 0;
         if (object->use_action_frames != 0) {
             --object->use_action_frames;
@@ -2243,7 +2244,7 @@ void GameAIProcess() {
             goto ai_route;
         ai_wall_shuffle: {
             NUVEC lateral, ray, movement;
-            object->field_0xf02 |= 1;
+            object->wall_shuffling = 1;
             AIPATHNODE *nodes = object->ai.path_info.path->nodes;
             i32 direction = object->ai.path_info.direction;
             u8 other_node = connection->node_indices[direction == 0];
