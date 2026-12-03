@@ -1376,11 +1376,11 @@ i32 EffectOffProgress_Update(LEVEL_PROGRESS_s *progress, char *name, i32 visible
     if (visible != 0)
         return 0;
     for (i = 0; i < 12; ++i) {
-        if (progress->disabled_effect_names[i][0] == '\0')
+        if (progress->disabled_effect_names[i][0] == '\0') {
+            NuStrCpy(progress->disabled_effect_names[i], name);
             break;
+        }
     }
-    if (i < 12)
-        NuStrCpy(progress->disabled_effect_names[i], name);
     return 1;
 }
 
