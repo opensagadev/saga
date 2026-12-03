@@ -6093,8 +6093,8 @@ static f32 Condition_EmptyTakeOver(AISYS_s *system, AISCRIPTPROCESS_s *, AIPACKE
             character = index;
         }
     }
-    GameObject_s *object = Obj;
-    for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
+    for (i32 index = 0; index < HIGHGAMEOBJECT; ++index) {
+        GameObject_s *object = &Obj[index];
         if ((object->apiobj.field_0x1f8 & 0x1001) == 0x1001 && (object->apiobj.field_0x1f4 & 0x400) != 0 &&
             object->id == character) {
             if (object->takeover_target == NULL || object->field_0xcc0 == NULL ||

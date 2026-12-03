@@ -5488,7 +5488,7 @@ eduimenu_s *antinodeEditor_Process(nupad_s *pad) {
         if (aieditorsettings.solid_antinode_display) {
             if (antinodeEditor_SelectedIsNearest()) {
                 EDANTINODE_s *selected = antinode_selected();
-                aieditor->flags |= 4;
+                aieditor->adjusting_selection = 1;
                 f32 step = (selected->upper_height - selected->lower_height) * 0.05f;
                 if (pad->digital_buttons & 4)
                     selected->upper_height += step;
@@ -5502,7 +5502,7 @@ eduimenu_s *antinodeEditor_Process(nupad_s *pad) {
         if (aieditorsettings.solid_antinode_display) {
             if (antinodeEditor_SelectedIsNearest()) {
                 EDANTINODE_s *selected = antinode_selected();
-                aieditor->flags |= 4;
+                aieditor->adjusting_selection = 1;
                 f32 step = (selected->upper_height - selected->lower_height) * 0.05f;
                 if (pad->digital_buttons & 4)
                     selected->lower_height += step;
@@ -5520,11 +5520,11 @@ eduimenu_s *antinodeEditor_Process(nupad_s *pad) {
 
 static f32 Condition_PlayerToLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *void_arg) {
     NUVEC difference;
+    AILOCATOR *locator = static_cast<AILOCATOR *>(void_arg);
     if (packet != NULL) {
         if (sys != NULL && sys->player_1 != NULL) {
-            AILOCATOR *locator = static_cast<AILOCATOR *>(void_arg);
             if (locator == NULL) {
-                locator = static_cast<AILOCATOR *>(processor->unknown_a4);
+                locator = processor->unknown_a4;
             }
             if (locator != NULL) {
                 return NuVecDist(&sys->player_1->position, &locator->position, &difference);
@@ -6567,9 +6567,9 @@ eduimenu_s *routeEditor_Process(nupad_s *pad) {
     }
     path->nearest_node = pathEditor_GetNearestNode(path, 1);
     path = aieditor->current_path;
-    aieditor->flags &= ~u8(1);
+    aieditor->current_node_is_nearest = 0;
     if (path->current_node != nullptr && path->current_node == path->nearest_node)
-        aieditor->flags |= 1;
+        aieditor->current_node_is_nearest = 1;
     return nullptr;
 }
 
@@ -6592,7 +6592,7 @@ extern "C" {
         }
         if (AiRndrCullDistance > 0.0f) {
             NUVEC position;
-            if (aieditor && (aieditor->flags & 2))
+            if (aieditor && aieditor->active)
                 position = aieditor->camera_position;
             else
                 position = *(NUVEC *)&global_camera.mtx.m30;
@@ -6612,7 +6612,7 @@ extern "C" {
     void AiRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, u32 colour) {
         if (AiRndrCullDistance > 0.0f) {
             NUVEC position;
-            if (aieditor && (aieditor->flags & 2))
+            if (aieditor && aieditor->active)
                 position = aieditor->camera_position;
             else
                 position = *(NUVEC *)&global_camera.mtx.m30;
@@ -13739,7 +13739,7 @@ extern "C" void AILocatorSet_AssignRandomLocator(AISYS *system, AILOCATORSET *lo
     void aieditor_Enter(AISYS_s *system, NUVEC *camera_position, void *context, void *owner, void *extra_1,
                         void *extra_2, void *extra_3) {
         AIEDITOR_RENDER_STATE *state = aieditor;
-        state->flags |= 2;
+        state->active = 1;
         state->ai_system = system;
         state->enter_context = context;
         state->enter_owner = owner;
@@ -15819,7 +15819,7 @@ extern "C" {
         }
         AISYSRebuildFromEditorData();
         AIScriptInitConditions(aieditor->ai_system);
-        aieditor->flags &= ~u8(2);
+        aieditor->active = 0;
     }
 
     void pathEditorSaveData(AIPATHSYS_s *system) {
@@ -17837,7 +17837,7 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
             }
         }
     }
-    aieditor->flags &= ~1;
+    aieditor->current_node_is_nearest = 0;
     path = aieditor->current_path;
     EDAIPATHNODE_s *node = path->current_node;
     if (node && node == path->nearest_node) {
@@ -17853,7 +17853,7 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
         }
         if (aieditorsettings.path_flags & 0x80) {
             if (pad->digital_buttons & 0x1000) {
-                aieditor->flags |= 4;
+                aieditor->adjusting_selection = 1;
                 node = path->current_node;
                 f32 step = node->height_max * .05f;
                 if (pad->digital_buttons & 4)
@@ -17863,7 +17863,7 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
                 if (node->height_max < .01f)
                     node->height_max = .01f;
             } else if (pad->digital_buttons & 0x4000 != 0) {
-                aieditor->flags |= 4;
+                aieditor->adjusting_selection = 1;
                 node = path->current_node;
                 f32 step = -node->height_min * .05f;
                 if ((pad->digital_buttons & 4) != 0)
@@ -17874,7 +17874,7 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
                     node->height_min = -.01f;
             }
         }
-        aieditor->flags |= 1;
+        aieditor->current_node_is_nearest = 1;
     }
     bool named_only = false;
     i32 direction = 0;
@@ -18662,7 +18662,7 @@ void routeEditor_Render(i32 x, i32 y, float xscale, float yscale) {
                 aieditor->current_path->nearest_node != aieditor->current_path->current_node) {
                 NuQFntPrintEx(system_qfont, (x + 10) * 16, y * 8 + 480, 16, "X - Select");
             }
-            if (!(aieditor->flags & 1) && aieditor->current_path->nearest_node != NULL) {
+            if (!aieditor->current_node_is_nearest && aieditor->current_path->nearest_node != NULL) {
                 NuQFntPrintEx(system_qfont, (x + 10) * 16, y * 8 + 720, 16, "O - Add/remove cnx to route.");
             }
         }
@@ -18745,7 +18745,7 @@ void pathEditor_Render(i32 x, i32 y, float x_scale, float y_scale) {
             }
             NuQFntPrintEx(system_qfont, (x + 10) * 16, (y + 30) * 8, 16, "SQR - Sub menu");
             NuQFntPrintEx(system_qfont, (x + 10) * 16, (y + 45) * 8, 16, "SELECT - Select nearest");
-            if (aieditor->flags & 1) {
+            if (aieditor->current_node_is_nearest) {
                 NuQFntPrintEx(system_qfont, (x + 10) * 16, (y + 60) * 8, 16, "X - Move selected");
                 NuQFntPrintEx(system_qfont, (x + 10) * 16, (y + 75) * 8, 16, "TRI - Delete selected");
                 path = aieditor->current_path;
@@ -18971,7 +18971,7 @@ extern "C" {
         }
 
         aieditorsettings.elapsed_time = NuFmod(frame_delta_time + aieditorsettings.elapsed_time, 1.0f);
-        if ((pad->digital_buttons & 0x100) == 0 && (aieditor->flags & 4) == 0) {
+        if ((pad->digital_buttons & 0x100) == 0 && !aieditor->adjusting_selection) {
             edcamMoveEx(pad, frame_delta_time);
         }
 
@@ -18979,7 +18979,7 @@ extern "C" {
         NUVEC previous_position = aieditor->cursor_position;
         edcamGetPosAng(&aieditor->cursor_position, &aieditor->camera_pitch, &aieditor->camera_yaw);
         NuVecSub(&aieditor->cursor_movement, &aieditor->cursor_position, &previous_position);
-        aieditor->flags &= ~u8(4);
+        aieditor->adjusting_selection = 0;
         aieditor->cursor_platform.scene = nullptr;
         aieditor->cursor_platform.special = nullptr;
         aieditor->cursor_platform.display_special = nullptr;

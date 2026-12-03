@@ -145,7 +145,10 @@ struct AIEDITOR_RENDER_STATE {
     u8 unknown_4088c[0x42e9c - 0x4088c];
     void *mode_selection_42e9c;
     u8 unknown_42ea0[0x42ea8 - 0x42ea0];
-    u8 flags;
+    u8 current_node_is_nearest : 1;
+    u8 active : 1;
+    u8 adjusting_selection : 1;
+    u8 : 5;
     u8 unknown_42ea9[3];
     void *enter_extra_1;
     void *enter_extra_2;
@@ -182,7 +185,7 @@ DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, free_locator_sets) == 0x40878, "ed
 DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, locator_sets) == 0x40880, "editor locator set list offset");
 DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, current_route) == 0x40888, "editor current route offset");
 DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, mode_selection_42e9c) == 0x42e9c, "editor mode selection offset");
-DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, flags) == 0x42ea8, "editor flags offset");
+DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, unknown_42ea9) == 0x42ea9, "editor flags offset");
 DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, enter_extra_1) == 0x42eac, "editor enter extra offset");
 DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, enter_extra_2) == 0x42eb0, "editor enter extra offset");
 DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, enter_extra_3) == 0x42eb4, "editor enter extra offset");
