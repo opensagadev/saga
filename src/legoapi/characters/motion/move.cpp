@@ -3526,16 +3526,14 @@ i32 TwistLevel(LEVELDATA_s *level) {
 void AveragePlayerCurrentSpeedMul() {
     i32 count = 0;
     avg_currentspeed_mul = 0.0f;
-    if (Player[0] != NULL && Player[0]->apiobj.player_controlled) {
-        avg_currentspeed_mul = Player[0]->current_speed_mul + 0.0f;
-        count = 1;
-    }
-    if (Player[1] != NULL && Player[1]->apiobj.player_controlled) {
-        avg_currentspeed_mul = Player[1]->current_speed_mul + avg_currentspeed_mul;
-        ++count;
+    for (i32 i = 0; i < 2; i++) {
+        if (Player[i] != NULL && Player[i]->apiobj.player_controlled) {
+            avg_currentspeed_mul += Player[i]->current_speed_mul;
+            count++;
+        }
     }
     if (count > 1)
-        avg_currentspeed_mul = (1.0f / count) * avg_currentspeed_mul;
+        avg_currentspeed_mul /= count;
 }
 
 f32 ForceAlongSock(GameObject_s *object) {
@@ -7290,8 +7288,8 @@ i32 SetObjTarget(GameObject_s *object, GameObject_s *target) {
 i32 SetGizmoBlowUpTarget(GameObject_s *object, GIZMOBLOWUP_s *blowup) {
     object->attack_target_position = blowup->mid_position;
     object->attack_target_velocity = v000;
-    object->attack_blowup_target = VehicleArea != 0 ? NULL : blowup;
     object->has_attack_target = 1;
+    object->attack_blowup_target = VehicleArea != 0 ? NULL : blowup;
     return 1;
 }
 

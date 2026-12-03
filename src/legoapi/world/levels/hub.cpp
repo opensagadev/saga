@@ -2726,19 +2726,15 @@ i32 Percent_UpdateHint(HINT_s *hint) {
 
     i32 active_players = 0;
     i32 nearby_players = 0;
-    GameObject_s *object = Player[0];
-    if (object != NULL && static_cast<i8>(object->apiobj.flags_low) < 0) {
-        active_players++;
-        if (NuVecXZDistSqr(&object->apiobj.position, &PercentHint_TriggerPos, NULL) < 4.0f)
-            nearby_players++;
+    for (i32 i = 0; i < 2; i++) {
+        GameObject_s *object = Player[i];
+        if (object != NULL && object->apiobj.player_controlled) {
+            active_players++;
+            if (NuVecXZDistSqr(&object->apiobj.position, &PercentHint_TriggerPos, NULL) < 4.0f)
+                nearby_players++;
+        }
     }
-    object = Player[1];
-    if (object != NULL && object->apiobj.player_controlled) {
-        active_players++;
-        if (NuVecXZDistSqr(&object->apiobj.position, &PercentHint_TriggerPos, NULL) < 4.0f)
-            nearby_players++;
-    }
-    if (nearby_players != active_players || active_players <= 0)
+    if (active_players <= 0 || nearby_players != active_players)
         return 0;
     hint->pad_0x05[0] = 4;
     return 1;
