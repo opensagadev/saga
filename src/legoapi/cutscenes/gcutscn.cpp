@@ -1371,7 +1371,7 @@ extern "C" {
     }
 
     void instNuGCutSceneSetPos(instNUGCUTSCENE_s *instance, NUVEC *pos) {
-        instance->flags_88 |= 0x80;
+        instance->use_matrix = 1;
         NuMtxSetTranslation(&instance->matrix, pos);
         NUMTX *matrix = &instance->matrix;
         NUVEC *bounds = static_cast<NUVEC *>(instance->cutscene->bounds);
@@ -1442,7 +1442,7 @@ extern "C" {
     }
 
     void instNuGCutSceneRotateY(instNUGCUTSCENE_s *instance, NUANG angle) {
-        instance->flags_88 |= 0x80;
+        instance->use_matrix = 1;
         NuMtxRotateY(&instance->matrix, angle);
         NUMTX *matrix = &instance->matrix;
         NUVEC *bounds = static_cast<NUVEC *>(instance->cutscene->bounds);
@@ -1583,7 +1583,7 @@ extern "C" {
 }
 
 i32 instNuGCutSceneSwapBuffers(instNUGCUTSCENE_s *instance, i32 force) {
-    if ((static_cast<i8>(instance->flags_8c) >= 0) || force != 0) {
+    if (instance->flags_8c_high == 0 || force != 0) {
         if (instance->pending_stream_buffer == NULL) {
             u8 flags = instance->flags_8b;
             if ((flags & 0x10) != 0) {
@@ -1851,7 +1851,7 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
                         if ((focus_locator->flags & 4) != 0) {
                             NuMtxPreTranslate(&focus_matrix, &focus_locator->pivot);
                         }
-                        if (static_cast<i8>(instance->flags_88) < 0) {
+                        if (instance->use_matrix) {
                             NuMtxMul(&focus_matrix, &focus_matrix, &instance->matrix);
                         }
                         NuMtxGetTranslation(&focus_matrix, &cutscenecam_focusloc);
@@ -1868,7 +1868,7 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
         }
     }
 
-    if (static_cast<i8>(instance->flags_88) < 0) {
+    if (instance->use_matrix) {
         NuMtxMul(&cutscenecammtx, &cutscenecammtx, &instance->matrix);
     }
     set_cutscenecammtx = 1;
@@ -2246,7 +2246,7 @@ static void instNuGCutRigidSysEnd(instNUGCUTSCENE_s *instance, float frame) {
 
         NUMTX_ALIGNED16 matrix;
         NuGCutRigidCalcMtx(rigid, frame, &matrix);
-        if ((instance->flags_88 & 0x80) != 0) {
+        if (instance->use_matrix) {
             NuMtxMul(&matrix, &matrix, &instance->matrix);
         }
         NuSpecialSetDrawMtx(inst_rigid, &matrix);
@@ -3008,7 +3008,7 @@ static void instNuGCutRigidSysRender(instNUGCUTSCENE_s *instance, float frame, i
 
         NUMTX_ALIGNED16 matrix;
         NuGCutRigidCalcMtx(rigid, frame, &matrix);
-        if ((instance->flags_88 & 0x80) != 0) {
+        if (instance->use_matrix) {
             NuMtxMul(&matrix, &matrix, &instance->matrix);
         }
         if (instance->alpha == 1.0f) {
@@ -3065,7 +3065,7 @@ static void instNuGCutRigidSysUpdate(instNUGCUTSCENE_s *instance, float frame, i
 
         NUMTX_ALIGNED16 matrix;
         NuGCutRigidCalcMtx(rigid, frame, &matrix);
-        if ((instance->flags_88 & 0x80) != 0) {
+        if (instance->use_matrix) {
             NuMtxMul(&matrix, &matrix, &instance->matrix);
         }
         NuSpecialSetDrawMtx(inst_rigid, &matrix);
@@ -3425,7 +3425,7 @@ extern "C" void NuGCutSceneSysRender(i32 paused) {
                 for (u32 i = 0; i < system->locator_count; ++i) {
                     NUGCUTLOCATOR_s *locator = &system->locators[i];
                     if ((locator->flags & 3) == 0) {
-                        if (static_cast<i8>(instance->flags_88) < 0) {
+                        if (instance->use_matrix) {
                             instNuGCutLocatorUpdate(instance, system, &locator_instance->locators[i], locator, frame,
                                                     &instance->matrix, paused);
                         } else {
@@ -3470,7 +3470,7 @@ extern "C" void NuGCutSceneSysRender(i32 paused) {
                 for (u32 i = 0; i < system->locator_count; ++i) {
                     NUGCUTLOCATOR_s *locator = &system->locators[i];
                     if ((locator->flags & 3) == 0) {
-                        if (static_cast<i8>(instance->flags_88) < 0) {
+                        if (instance->use_matrix) {
                             instNuGCutLocatorUpdate(instance, system, &locator_instance->locators[i], locator, frame,
                                                     &instance->matrix, paused);
                         } else {
