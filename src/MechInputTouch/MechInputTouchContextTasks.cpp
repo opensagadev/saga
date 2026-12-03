@@ -585,18 +585,19 @@ bool MechTouchTaskUseForce::Update() {
     target.Get()->GetPos(position, room);
     position.x -= player->apiobj.pos_x;
     position.z -= player->apiobj.pos_z;
-    GIZFORCE_s *force = object->GetGizForce();
     bool within_range = false;
-    if (force != NULL && !TouchHacks::CanUseGizForce(*player, *force)) {
-        return false;
+    GIZFORCE_s *force = object->GetGizForce();
+    if (force != NULL) {
+        const f32 distance_squared = position.x * position.x + position.z * position.z;
+        const f32 range = force->interaction_radius * 0.9f;
+        if (!TouchHacks::CanUseGizForce(*player, *force)) {
+            return false;
+        }
+        within_range = distance_squared < range * range;
     }
     if (object->GetTgtVoidPtr() == player->force_glow_object) {
         controller->button_was_pressed[3] = 1;
         return true;
-    }
-    if (force != NULL) {
-        const f32 range = force->interaction_radius * 0.9f;
-        within_range = position.x * position.x + position.z * position.z < range * range;
     }
     if (!within_range && MechTouchTaskGoTo::Update()) {
         return true;
@@ -766,10 +767,11 @@ void MechTouchTaskPlannedGoTo::BackgroundProcess() {
 void MechTouchTaskPlannedGoTo::GenerateWaypoints() {
     i32 current = 0;
     i32 waypoint_index = 0;
+    f32 previous_y = path_points[0].y;
     if (path_count > 0 && path_points[1].y != -1000000000.0f) {
         current = 1;
         while (true) {
-            if (path_points[current].y > path_points[current - 1].y + 0.15f) {
+            if (path_points[current].y > previous_y + 0.15f) {
                 MechTouchPlannedWaypoint *waypoint = &waypoints[waypoint_index];
                 waypoint->active = 1;
                 const VuVec previous_point = path_points[current - 1];
@@ -799,6 +801,7 @@ void MechTouchTaskPlannedGoTo::GenerateWaypoints() {
                 }
                 waypoint_index += 2;
             }
+            previous_y = path_points[current].y;
             const i32 next = current + 1;
             if (next > path_count || waypoint_index > 30 || path_points[next].y == -1000000000.0f) {
                 break;
@@ -832,8 +835,10 @@ cleanup:
     }
     delete[] path_points;
     path_points = NULL;
-    delete go_to_task;
-    go_to_task = NULL;
+    if (go_to_task != NULL) {
+        delete go_to_task;
+        go_to_task = NULL;
+    }
     analysis_state = 2;
 }
 
@@ -1025,8 +1030,10 @@ bool MechTouchTaskPlannedGoTo::Update() {
 MechTouchTaskPlannedGoTo::~MechTouchTaskPlannedGoTo() {
     delete[] path_points;
     path_points = NULL;
-    delete go_to_task;
-    go_to_task = NULL;
+    if (go_to_task != NULL) {
+        delete go_to_task;
+        go_to_task = NULL;
+    }
 }
 
 MechTouchTaskUseTeleport::MechTouchTaskUseTeleport(MechInputTouchGestureBasedController &owner,

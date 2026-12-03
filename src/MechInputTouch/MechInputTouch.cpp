@@ -252,45 +252,30 @@ void MechInputTouchSystem::ConvertToScreenCoords(float x, float y, float &screen
 
 i32 MechInputTouchSystem::ChooseTouchLayout(bool) {
     i32 layout = control_mode;
-    s_baseControlMode = layout != 1;
-    bool active;
-    if (GetMenuID() == 0x19 || (Paused == 0 && GetMenuID() == -1)) {
-        if (Controller_IsConnected() != 0) {
-            s_baseControlMode = 0;
-            layout = 7;
-            active = false;
-            goto done;
-        }
-        if (layout != 2) {
-            active = layout != 7 && layout != 1;
-            goto done;
-        }
-    } else if (Controller_IsConnected() != 0) {
+    const bool base_mode = layout != 1;
+    s_baseControlMode = base_mode;
+    bool active = true;
+    const bool in_game = GetMenuID() == 0x19 || (Paused == 0 && GetMenuID() == -1);
+    const bool connected = Controller_IsConnected() != 0;
+    if (in_game && layout != 2 && !connected) {
+        active = layout != 7 && base_mode;
+    } else if (connected) {
         s_baseControlMode = 0;
         layout = 7;
         active = false;
-        goto done;
-    }
-    if (WORLD != NULL && (WORLD->area == PODRACE_ADATA || WORLD->area == PODSPRINT_ADATA)) {
+    } else if (WORLD != NULL && (WORLD->area == PODRACE_ADATA || WORLD->area == PODSPRINT_ADATA)) {
         layout = 3;
-        active = true;
     } else if (WORLD != NULL && WORLD->area == BONUS_GUNSHIP_ADATA) {
         layout = 4;
-        active = true;
     } else if (WORLD != NULL && WORLD->current_level == DEATHSTARRESCUEE_LDATA && player != NULL &&
                player->id == id_GRABCONTROL) {
         layout = 5;
-        active = true;
-    } else if (WORLD != NULL && (WORLD->current_level == SPEEDERCHASEA_LDATA) && players_cannot_exit_speeder != 0 &&
-               player != NULL && (player->id == id_SPEEDERBIKE || player->id == id_SPEEDERBIKESNOW)) {
+    } else if (WORLD != NULL && WORLD->current_level == SPEEDERCHASEA_LDATA && players_cannot_exit_speeder != 0 &&
+               (player->id == id_SPEEDERBIKE || player->id == id_SPEEDERBIKESNOW)) {
         layout = 6;
-        active = true;
     } else {
         layout = 2;
-        active = true;
     }
-
-done:
     TouchHacks::TouchControlsActive = active;
     s_actualTouchMode = layout;
     return layout;

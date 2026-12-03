@@ -380,8 +380,6 @@ static u32 CompletionPointInfo_ReCalculate[7];
 
 struct NUGCUTCHAR_s;
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
-
 struct instNUGCUTSCENE_s;
 
 static void CutScene_OverrideConfigFileName_LSW(char *filename, int, int);
@@ -3143,7 +3141,7 @@ void CutScene_PreUpdateFn_LSW(CUTINFO *cut) {
     if (-110.0f > intensity) {
         intensity = 110.0f;
     }
-    intensity = 1.0f - __builtin_fabsf(intensity) / 110.0f;
+    intensity = 1.0f - fabsf(intensity) / 110.0f;
 
     f32 distance = NuVecDist(&GameCam->pos, &PodAvalanchePeakPos, NULL);
     if (distance < 750.0f) {
