@@ -5776,7 +5776,9 @@ i32 Glide_SetTargetMom(GameObject_s *object) {
     } else {
         object->target_velocity.x = NU_SIN_LUT(object->apiobj.movement_facing_angle) * speed;
         object->target_velocity.z = NU_COS_LUT(object->apiobj.movement_facing_angle) * speed;
-        f32 descent = object->apiobj.player_controlled ? -0.5f : -0.375f;
+        f32 descent = -0.5f;
+        if (!object->apiobj.player_controlled)
+            descent = -0.375f;
         object->target_velocity.y = descent;
         if (object->context_animation_timer < 0.5f)
             object->target_velocity.y = (object->context_animation_timer + object->context_animation_timer) * descent;

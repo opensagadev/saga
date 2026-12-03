@@ -3786,13 +3786,10 @@ void MenuUpdateSelectMode(MENU_s *) {
 void MenuDrawSelectMode(MENU_s *) {
     if (MenuStopDraw)
         return;
-    if (selectmodemode >= 1 && selectmodemode <= 3) {
-        if (FadeSys.fade > 0.0f)
-            return;
-    } else if (selectmodemode == 4) {
-        if (!(pFadeInfo->fade <= 0.0f))
-            return;
-    }
+    if (selectmodemode >= 1 && selectmodemode <= 3 && FadeSys.fade > 0.0f)
+        return;
+    if (selectmodemode == 4 && pFadeInfo->fade > 0.0f)
+        return;
     f32 alpha = 1.0f;
     switch (selectmodemode) {
         case 1:
