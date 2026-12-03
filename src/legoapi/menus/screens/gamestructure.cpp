@@ -439,7 +439,8 @@ void RestoreOptions() {
 
     if (Game_OptionsSave != NULL) {
         NuVideoSetBrightness(static_cast<f32>(Game_OptionsSave->brightness) / 10.0f);
-        MechSystems::Get()->input_touch_system.control_mode = SuperOptions.touch_controls == 0 ? 1 : 2;
+        const i32 control_mode = SuperOptions.touch_controls == 0 ? 1 : 2;
+        MechSystems::Get()->input_touch_system.control_mode = control_mode;
     }
 }
 
@@ -477,17 +478,15 @@ LEVELDATA_s *CanSaveAndExit(WORLDINFO_s *world) {
 
 void AddToCompletionPoints(u32 points) {
     STATUSCOLLECT_s *save = reinterpret_cast<STATUSCOLLECT_s *>(Game_CompletionSave);
-    const i32 maximum = COMPLETIONPOINTS;
-    if (save != NULL && save->completion_points < maximum) {
+    if (save != NULL && save->completion_points < COMPLETIONPOINTS) {
         save->completion_points += points;
-        if (save->completion_points >= maximum) {
-            save->completion_points = maximum;
+        if (save->completion_points >= COMPLETIONPOINTS) {
+            save->completion_points = COMPLETIONPOINTS;
             if ((save->flags & SAVE_REWARD_100_PERCENT) == 0) {
                 if (Game_100PercentFn != NULL) {
                     Game_100PercentFn();
-                    save = reinterpret_cast<STATUSCOLLECT_s *>(Game_CompletionSave);
                 }
-                save->flags |= SAVE_REWARD_100_PERCENT;
+                reinterpret_cast<STATUSCOLLECT_s *>(Game_CompletionSave)->flags |= SAVE_REWARD_100_PERCENT;
             }
         }
     }
@@ -502,10 +501,9 @@ i32 Game_100PercentComplete() {
 
 void AddToGoldBricks() {
     STATUSCOLLECT_s *save = reinterpret_cast<STATUSCOLLECT_s *>(Game_CompletionSave);
-    const i32 points = GOLDBRICKPOINTS;
-    if (save != NULL && save->gold_bricks < points) {
+    if (save != NULL && save->gold_bricks < GOLDBRICKPOINTS) {
         ++save->gold_bricks;
-        if (save->gold_bricks == points && (save->flags & SAVE_REWARD_ALL_GOLD_BRICKS) == 0) {
+        if (save->gold_bricks == GOLDBRICKPOINTS && (save->flags & SAVE_REWARD_ALL_GOLD_BRICKS) == 0) {
             if (Game_AllGoldBricksFn != NULL)
                 Game_AllGoldBricksFn();
             reinterpret_cast<STATUSCOLLECT_s *>(Game_CompletionSave)->flags |= SAVE_REWARD_ALL_GOLD_BRICKS;
@@ -540,32 +538,20 @@ void Store_UnlockPack(i32, bool save) {
 }
 
 void Store_RestorePurchases() {
-    if (WORLD != NULL && HUB_LDATA != NULL && WORLD->current_level == HUB_LDATA) {
-        TriggerExtraDataSave();
+    const bool in_hub = WORLD != NULL && HUB_LDATA != NULL && WORLD->current_level == HUB_LDATA;
+    TriggerExtraDataSave();
+    if (in_hub) {
         TriggerAutoSave();
-    } else {
-        TriggerExtraDataSave();
     }
 }
 
 i32 StoreBundle_FindByName(char *name) {
-    STOREBUNDLE *bundles = StoreBundle;
-    i32 result;
-    char *second_name;
-    char *third_name;
-    if (NuStrICmp(bundles[0].name, name) == 0) {
-        result = 0;
-        goto done;
+    for (i32 i = 0; i < 3; i++) {
+        if (NuStrICmp(StoreBundle[i].name, name) == 0) {
+            return i;
+        }
     }
-    second_name = bundles[1].name;
-    if (NuStrICmp(second_name, name) == 0) {
-        result = 1;
-        goto done;
-    }
-    third_name = bundles[2].name;
-    result = NuStrICmp(third_name, name) == 0 ? 2 : -1;
-done:
-    return result;
+    return -1;
 }
 
 bool Store_IsPackUnlocked(i32) {
@@ -619,13 +605,11 @@ void Store_HubInitFloorTargets(WORLDINFO_s *world) {
 
 void MenuUpdateDebugStore(MENU_s *menu) {
     if (menu->cancel_pressed == 0) {
-        if (menu->confirm_pressed != 0) {
-            if (menu->selected_item > 10) {
-                SuperOptions.store_pack_flags = 0xffff;
-                SuperOptions.store_bundle_flags = 0xff;
-                TriggerExtraDataSave();
-                BackupMenu();
-            } else if (Store_IsPackUnlocked(menu->selected_item)) {
+        if (menu->confirm_pressed == 0) {
+            return;
+        }
+        if (menu->selected_item <= 10) {
+            if (Store_IsPackUnlocked(menu->selected_item)) {
                 GameAudio_PlaySfx(0x32, NULL, 0, 0);
             } else {
                 Store_UnlockPack(menu->selected_item, true);
@@ -633,10 +617,13 @@ void MenuUpdateDebugStore(MENU_s *menu) {
                 ReCalculateCompletionPoints();
                 BackupMenu();
             }
+            return;
         }
-    } else {
-        BackupMenu();
+        SuperOptions.store_pack_flags = 0xffff;
+        SuperOptions.store_bundle_flags = 0xff;
+        TriggerExtraDataSave();
     }
+    BackupMenu();
 }
 
 void Store_HubDrawFloorTargets(WORLDINFO_s *world) {
@@ -781,8 +768,7 @@ void MenuInitStore(MENU_s *) {
     StoreIAP[1].text[0] = 0;
     StoreIAP[2].text[0] = 0;
     char event[128];
-    char *product_id = *reinterpret_cast<char **>(&StorePack[menu_i_pack].field1_0x4);
-    sprintf(event, "pack_%s_tapped", product_id);
+    sprintf(event, "pack_%s_tapped", StorePack[menu_i_pack].product_id);
     NuIOS_RecordFlurryEvent(event);
     GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
 }
