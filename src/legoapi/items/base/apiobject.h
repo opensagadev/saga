@@ -1375,7 +1375,7 @@ typedef struct GameObject_s {
         struct {
             u8 : 2;
             u8 immune_to_kill_terrain : 1;
-            u8 : 1;
+            u8 immune_to_bolts : 1;
             u8 respawnable : 1;
             u8 respawn_at_origin : 1;
             u8 portal_enabled : 1;
@@ -1480,7 +1480,7 @@ typedef struct GameObject_s {
         struct {
             u8 : 2;
             u8 can_help_with_triggers : 1;
-            u8 : 1;
+            u8 can_collide_with_objects : 1;
             u8 force_repeat_requested : 1;
             u8 : 3;
         };

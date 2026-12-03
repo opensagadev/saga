@@ -2711,10 +2711,10 @@ static i32 Action_CanCollideWithObjects(AISYS *, AISCRIPTPROCESS *, AIPACKET *pa
     if (object == NULL)
         return 1;
     if (first_time) {
-        object->field_0xf02 &= ~8;
+        object->can_collide_with_objects = 0;
         for (i32 index = 0; index < param_count; ++index) {
             if (NuStrICmp(params[index], "TRUE") == 0)
-                object->field_0xf02 |= 8;
+                object->can_collide_with_objects = 1;
         }
     }
     return 1;
@@ -2797,10 +2797,10 @@ __used__ static i32 Action_ImmuneToBolts(AISYS *sys, AISCRIPTPROCESS *processor,
     GameObject_s *object = packet != NULL && packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
     if (object != NULL) {
         if (param_5 != 0) {
-            object->field_0xefa |= 8;
+            object->immune_to_bolts = 1;
             for (i32 index = 0; index < param_4; ++index) {
                 if (NuStrICmp(params[index], "false") == 0) {
-                    object->field_0xefa &= static_cast<u8>(~8u);
+                    object->immune_to_bolts = 0;
                 }
             }
         }
@@ -3086,10 +3086,10 @@ static i32 Action_CharClipToBlobShadows(AISYS *, AISCRIPTPROCESS *, AIPACKET *pa
     if (object == NULL)
         return 1;
     if (first_time != 0) {
-        object->jump_input_flags |= 0x80;
+        object->field_0xf04_bit7 = 1;
         for (i32 index = 0; index < param_count; ++index) {
             if (NuStrICmp(params[index], "false") == 0)
-                object->jump_input_flags &= ~0x80;
+                object->field_0xf04_bit7 = 0;
         }
     }
     return 1;
