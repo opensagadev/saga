@@ -1830,22 +1830,19 @@ void ChrisUnallocLevelStuff(WORLDINFO_s *world) {
 
 i32 ShipDropCoins(starfighter_s *fighter) {
     spacelevel_s *space = WORLD->space_level;
-    // Formation ships have no spline identity to record. The retail lookup
-    // dereferences that null pointer; do not create an invalid history entry.
-    if (fighter->spline == NULL || space->coin_history_count > 256)
-        return 0;
-    i32 index = 0;
-    if (space->coin_history_count > 0) {
-        for (; index < space->coin_history_count; ++index) {
-            if (space->coin_history[index].spline_id == fighter->spline->id &&
-                fighter->spawn_time == space->coin_history[index].spawn_time)
-                return 0;
-        }
-        if (index > 255)
+    // ORIG_BUG: formation ships have no spline, and retail dereferences it anyway.
+    const i32 spline_id = fighter->spline->id;
+    i32 index;
+    for (index = 0; index < space->coin_history_count; ++index) {
+        if (space->coin_history[index].spline_id == spline_id &&
+            space->coin_history[index].spawn_time == fighter->spawn_time)
             return 0;
     }
-    space->coin_history[index].spline_id = fighter->spline->id;
-    WORLD->space_level->coin_history[index].spawn_time = fighter->spawn_time;
+    if (index > 255)
+        return 0;
+    const f32 spawn_time = fighter->spawn_time;
+    space->coin_history[index].spline_id = spline_id;
+    WORLD->space_level->coin_history[index].spawn_time = spawn_time;
     ++WORLD->space_level->coin_history_count;
     return 1;
 }
