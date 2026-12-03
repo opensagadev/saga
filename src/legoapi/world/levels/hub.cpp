@@ -525,8 +525,6 @@ static NUVEC PercentHint_TriggerPos = {-28.421f, 0.0f, -52.462f};
 
 extern i16 tCHAPTER;
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
-
 extern "C" {
     // ---------------------------------------------------------------------------
     // Culling / visibility / portals / occlusion
