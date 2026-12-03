@@ -312,7 +312,7 @@ typedef struct AIPACKET_s {
             u8 circle_clockwise : 1;
             u8 circle_active : 1;
             u8 opponent_is_threat : 1;
-            u8 field_0x1e5_bit4 : 1;
+            u8 alerted : 1;
             u8 field_0x1e5_bit5 : 1;
             u8 field_0x1e5_bit6 : 1;
             u8 antinode_clockwise : 1;

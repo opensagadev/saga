@@ -217,7 +217,7 @@ static inline void ActionApplySide(AISYS *system, GameObject_s *object, i32 side
 
     if ((old_state & new_state & 0x10005) == 0) {
         object->ai.opponent = NULL;
-        object->ai.field_0x1e5 &= static_cast<u8>(~8u);
+        object->ai.opponent_is_threat = 0;
         object->alert_target = NULL;
         object->alert_target_timer = 0.0f;
     }
@@ -2494,7 +2494,7 @@ static f32 Condition_ShouldAttackOpponent(AISYS_s *, AISCRIPTPROCESS_s *, AIPACK
         GameObject *object = packet->owner->apiobj.objptr;
         if (object != NULL && object->ai.opponent_object != NULL) {
             GameObject *opponent = object->ai.opponent_object->objptr;
-            if (opponent != NULL && (object->ai.field_0x1e5 & 8) != 0 && object->ai.opponent_metric < 1.0f) {
+            if (opponent != NULL && object->ai.opponent_is_threat && object->ai.opponent_metric < 1.0f) {
                 if (opponent->id == id_BAT || opponent->id == id_SNAKE)
                     return 1.0f;
             }

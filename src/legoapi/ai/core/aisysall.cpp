@@ -9567,8 +9567,8 @@ extern "C" {
                         second_ai->antinode_clockwise = first_ai->antinode_clockwise;
                     }
                     if (((first->field_0x1f4 ^ second->field_0x1f4) & 1) != 0) {
-                        first->ai->field_0x1e5 |= 0x40;
-                        second->ai->field_0x1e5 |= 0x40;
+                        first->ai->field_0x1e5_bit6 = 1;
+                        second->ai->field_0x1e5_bit6 = 1;
                     }
                 }
             }
@@ -9696,8 +9696,8 @@ extern "C" {
                         second_ai->antinode_clockwise = first_ai->antinode_clockwise;
                     }
                     if (((first->field_0x1f4 ^ second->field_0x1f4) & 1) != 0) {
-                        first->ai->field_0x1e5 |= 0x40;
-                        second->ai->field_0x1e5 |= 0x40;
+                        first->ai->field_0x1e5_bit6 = 1;
+                        second->ai->field_0x1e5_bit6 = 1;
                     }
                 }
             }
@@ -9765,8 +9765,8 @@ extern "C" {
                         NuVecSub(&second->ai->movement_position, &second->ai->movement_position, &difference);
                     }
                     if (((first->field_0x1f4 ^ second->field_0x1f4) & 1) != 0) {
-                        first->ai->field_0x1e5 |= 0x40;
-                        second->ai->field_0x1e5 |= 0x40;
+                        first->ai->field_0x1e5_bit6 = 1;
+                        second->ai->field_0x1e5_bit6 = 1;
                     }
                 }
             }

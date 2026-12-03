@@ -972,11 +972,11 @@ void GameCreatureOpponentSelection(AISYS_s *system, i32 count, APIOBJECT_s **obj
                         system->unknown_flag_2 = 1;
                         if (!((goody->objptr->ai_opponent_exclusion_mask >> best_baddy->field_0x289) & 1) &&
                             ((goody->ai_awareness_mask >> best_baddy->field_0x289) & 1)) {
-                            if (!(goody->ai->field_0x1e5 & 0x10) ||
+                            if (!goody->ai->alerted ||
                                 goody->ai->pending_opponent_metric > best_distance) {
                                 goody->ai->pending_opponent = best_baddy;
                                 goody->ai->pending_opponent_metric = best_distance;
-                                goody->ai->field_0x1e5 |= 0x10;
+                                goody->ai->alerted = 1;
                             }
                         }
                     }
@@ -1021,19 +1021,19 @@ void GameCreatureOpponentSelection(AISYS_s *system, i32 count, APIOBJECT_s **obj
             AIPACKET *packet = object->ai;
             packet->opponent_metric = packet->pending_opponent_metric;
             packet->opponent_object = packet->pending_opponent;
-            packet->opponent_is_threat = packet->field_0x1e5_bit4;
+            packet->opponent_is_threat = packet->alerted;
             packet = object->ai;
             packet->nearest_opponent_metric = packet->pending_nearest_metric;
             packet->nearest_opponent_object = packet->pending_nearest_opponent;
             packet->pending_opponent_metric = 1.0e9f;
             packet->pending_nearest_metric = 1.0e9f;
-            packet->field_0x1e5 &= ~0x10;
+            packet->alerted = 0;
             packet->pending_nearest_opponent = NULL;
             packet->pending_opponent = NULL;
             if ((awareness >> object->field_0x289) & 1)
-                object->ai->field_0x1e5 |= 0x40;
+                object->ai->field_0x1e5_bit6 = 1;
             else
-                object->ai->field_0x1e5 &= ~0x40;
+                object->ai->field_0x1e5_bit6 = 0;
             object->objptr->made_noise = 0;
             GameObject_s *game_object = object->objptr;
             game_object->ai_opponent_exclusion_mask = 0;
@@ -1046,9 +1046,9 @@ void GameCreatureOpponentSelection(AISYS_s *system, i32 count, APIOBJECT_s **obj
                 packet->opponent_metric = NuVecDist(&packet->opponent_object->position, &object->position, &difference);
                 packet = object->ai;
                 if (packet->opponent_object->ai->opponent_object == object)
-                    packet->field_0x1e5 |= 8;
+                    packet->opponent_is_threat = 1;
                 else
-                    packet->field_0x1e5 &= ~8;
+                    packet->opponent_is_threat = 0;
             }
         }
     }
@@ -1108,7 +1108,9 @@ void MakeBaddiesForgetAboutParty(i32 check_hostility) {
     for (i32 i = 0; i < count; ++i, ++object) {
         if ((object->apiobj.field_0x1f8 & 0x1001) != 0x1001 || object->apiobj.field_0x287 != 0)
             continue;
-        object->ai.field_0x1e5 &= ~0x58;
+        object->ai.opponent_is_threat = 0;
+        object->ai.alerted = 0;
+        object->ai.field_0x1e5_bit6 = 0;
         object->ai.opponent = NULL;
         object->ai.opponent_metric = 1000000000.0f;
         object->ai.nearest_opponent = NULL;
@@ -1917,7 +1919,7 @@ void GameAIProcess() {
         if (object->field_0x1094 != 0)
             --object->field_0x1094;
         object->apiobj.visibility_range_extension =
-            (object->ai.field_0x1e5 & 0x40) != 0 ? draw_attention_distance : 0.0f;
+            object->ai.field_0x1e5_bit6 ? draw_attention_distance : 0.0f;
         i32 mini_cut_cam = MiniCutCam;
         if (mini_cut_cam != 0 && (high_flags & 1) != 0) {
             i32 gamepad_start = GAMEPAD_START;
@@ -1987,7 +1989,7 @@ void GameAIProcess() {
         if (object != NULL && (object->apiobj.field_0x1f8 & 0x1001) == 0x1001 &&
             (object->apiobj.field_0x287 == 0 || object->field_0x101c > 0.0f) && object->character_context != 0x17 &&
             object->character_context != 0x5a) {
-            if (party_under_cover != 0 && (object->ai.field_0x1e5 & 0x40) != 0)
+            if (party_under_cover != 0 && object->ai.field_0x1e5_bit6)
                 party_under_cover = 0;
             if (!(object->camera_screen_position.x > -0.85f && object->camera_screen_position.x < 0.85f &&
                   object->camera_screen_position.y > -0.85f && object->camera_screen_position.y < 0.85f) &&
@@ -1998,7 +2000,7 @@ void GameAIProcess() {
                 object->ai.opponent = NULL;
                 object->ai.pending_opponent = NULL;
                 object->ai.pending_opponent_metric = 1.0e9f;
-                object->ai.field_0x1e5 &= ~0x10;
+                object->ai.alerted = 0;
             } else if ((object->apiobj.field_0x1f4 & 1) != 0) {
                 ++baddy_count;
                 *baddy_cursor++ = &object->apiobj;
@@ -2063,18 +2065,18 @@ void GameAIProcess() {
                 *interactive_cursor++ = &object->apiobj;
                 object->apiobj.resolved_collision_priority = 0;
                 object->apiobj.collision_priority = HIGHGAMEOBJECT - object->apiobj.field_0x289;
-                object->ai.field_0x1e5 |= 0x20;
+                object->ai.field_0x1e5_bit5 = 1;
             } else if (object->field_0x101c > 0.0f) {
-                object->ai.field_0x1e5 |= 0x20;
+                object->ai.field_0x1e5_bit5 = 1;
             } else {
                 object->ai.nearest_opponent = NULL;
                 object->ai.opponent = NULL;
-                object->ai.field_0x1e5 &= ~0x20;
+                object->ai.field_0x1e5_bit5 = 0;
             }
             if (object->opponent != NULL && (static_cast<APIOBJECT *>(object->opponent)->flags_low & 1) == 0)
                 object->opponent = NULL;
             if (object->ai.opponent_object != NULL && ((object->ai.opponent_object->flags_low & 1) == 0 ||
-                                                       (object->ai.opponent_object->ai->field_0x1e5 & 0x20) == 0)) {
+                                                       !object->ai.opponent_object->ai->field_0x1e5_bit5)) {
                 object->ai.opponent_metric = 1.0e9f;
                 object->ai.opponent = NULL;
             }
@@ -2427,11 +2429,11 @@ void GameAIProcess() {
                         object->apiobj.collision_priority |= 0x200;
                 }
             }
-            object->ai.field_0x1e5 |= 0x20;
+            object->ai.field_0x1e5_bit5 = 1;
             if (object->opponent != NULL && (static_cast<APIOBJECT *>(object->opponent)->flags_low & 1) == 0)
                 object->opponent = NULL;
             if (object->ai.opponent_object != NULL && ((object->ai.opponent_object->flags_low & 1) == 0 ||
-                                                       (object->ai.opponent_object->ai->field_0x1e5 & 0x20) == 0)) {
+                                                       !object->ai.opponent_object->ai->field_0x1e5_bit5)) {
                 object->ai.opponent = NULL;
                 object->ai.opponent_metric = 1.0e9f;
             }
@@ -2446,11 +2448,11 @@ void GameAIProcess() {
                                       : object->apiobj.character_data->game_character->tiptoe_speed))
                 object->made_noise = 1;
         } else if (object->field_0x101c > 0.0f) {
-            object->ai.field_0x1e5 |= 0x20;
+            object->ai.field_0x1e5_bit5 = 1;
         } else {
             object->ai.nearest_opponent = NULL;
             object->ai.opponent = NULL;
-            object->ai.field_0x1e5 &= ~0x20;
+            object->ai.field_0x1e5_bit5 = 0;
         }
     }
     if (TimingBarSet == 4)
@@ -2543,8 +2545,8 @@ void GameAIProcess() {
                         second->ai->antinode_clockwise = first_ai->antinode_clockwise;
                     }
                     if (((first->field_0x1f4 ^ second->field_0x1f4) & 1) != 0) {
-                        first->ai->field_0x1e5 |= 0x40;
-                        second->ai->field_0x1e5 |= 0x40;
+                        first->ai->field_0x1e5_bit6 = 1;
+                        second->ai->field_0x1e5_bit6 = 1;
                     }
                 }
             }
@@ -2558,7 +2560,7 @@ void GameAIProcess() {
         for (i32 index = 0; index < 8; ++index) {
             GameObject_s *cover_player = cleanup_players[index];
             if (cover_player != NULL)
-                cover_player->ai.field_0x1e5 &= ~0x40;
+                cover_player->ai.field_0x1e5_bit6 = 0;
         }
     }
     if (TimingBarSet == 4)
@@ -2625,7 +2627,7 @@ GameObject_s *AddDynamicCreature(i32 model, nuvec_s *position, i32 angle, char *
     object->ai.pending_nearest_metric = 1000000000.0f;
     object->ai.pending_opponent_metric = 1000000000.0f;
     object->been_hit = 0;
-    object->ai.field_0x1e5_bit4 = 0;
+    object->ai.alerted = 0;
     object->ai.nearest_opponent = NULL;
     object->ai.pending_nearest_opponent = NULL;
     object->ai.opponent = NULL;

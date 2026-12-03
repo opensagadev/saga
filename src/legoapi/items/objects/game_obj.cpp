@@ -2432,7 +2432,8 @@ i32 KillGameObject(GameObject_s *object, i32 requested_reason, i32) {
             }
         }
     }
-    object->ai.field_0x1e5 &= ~0x50;
+    object->ai.alerted = 0;
+    object->ai.field_0x1e5_bit6 = 0;
     object->ai.pending_nearest_opponent = NULL;
     object->ai.nearest_opponent = NULL;
     object->ai.pending_opponent = NULL;

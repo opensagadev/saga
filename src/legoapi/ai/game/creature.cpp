@@ -741,7 +741,7 @@ void ResetPlayerAI(GameObject_s *object) {
     object->ai.diversion_right = 0;
     object->ai.diversion_left = 0;
     object->field_0xefe_bit5 = 0;
-    object->ai.field_0x1e5 &= 0xfd;
+    object->ai.circle_clockwise = 0;
     object->ai.intersection_connection = NULL;
     object->ai.intersection_target_connection = NULL;
     object->ai.animation_override_from = -1;
@@ -1496,7 +1496,8 @@ void Players_Init(void) {
                     g->field_0xec4 = 0;
                     g->timer_ed8 = 0;
                     g->field_0xec8 = 0;
-                    g->ai.field_0x1e5 &= 0xaf;
+                    g->ai.alerted = 0;
+                    g->ai.field_0x1e5_bit6 = 0;
                     g->made_noise = 0;
                     g->reset_grounding = 1;
                     g->been_hit = 0;
