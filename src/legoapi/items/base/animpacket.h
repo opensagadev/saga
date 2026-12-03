@@ -55,10 +55,7 @@ extern "C" f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32
 
 struct MINIANIMPACKET_s {
     f32 current_time; // 0x00
-    union {
-        f32 previous_time;
-        f32 target_time;
-    }; // 0x04
+    f32 previous_time; // 0x04
     f32 blend_elapsed;     // 0x08
     f32 blend_duration;    // 0x0c
     f32 blend_source_time; // 0x10

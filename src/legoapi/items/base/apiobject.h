@@ -281,14 +281,8 @@ typedef struct AIPACKET_s {
     u8 goal_speed_mode;  // 0x3fb overall: walk/run/tiptoe speed selector
     u8 movement_stopped; // 0x13c, suppresses synthesized AI movement input
     u8 field_0x13d;
-    union {
-        u8 divert_search_cursor;
-        u8 divert_search_index;
-    }; // 0x13e
-    union {
-        u8 divert_node;
-        u8 divert_node_index;
-    }; // 0x13f
+    u8 divert_search_index; // 0x13e
+    u8 divert_node_index; // 0x13f
     AIGROUP_s *group;      // 0x400 overall
     u8 group_member_index; // 0x404 overall
     u8 group_column;       // 0x405 overall
@@ -620,10 +614,7 @@ typedef struct APIOBJECT_s {
     }; // 0x294, paired objects do not collide with each other
     union SAGA_HOST_PACKED_ALIGN4 {
         struct {
-            union {
-                u32 collision_mask_low;
-                u32 collision_exclusion_mask_low;
-            }; // 0x298
+            u32 collision_exclusion_mask_low; // 0x298
             union {
                 u32 collision_mask_high;
                 u32 collision_exclusion_mask_high;
@@ -786,10 +777,7 @@ typedef struct GameObject_s {
                         NUVEC tightrope_position;
                         NUVEC context_destination;
                     };
-                    union {
-                        NUVEC tightrope_offset;
-                        NUVEC context_position_offset;
-                    };
+                    NUVEC context_position_offset;
                 };
                 struct {
                     NUVEC zipup_start_position; // 0x744, selected endpoint
@@ -908,10 +896,7 @@ typedef struct GameObject_s {
         f32 tag_cooldown;
         f32 tag_context_timer;
     }; // 0x07b0
-    union {
-        i8 tag_player_index;
-        i8 tag_target_player;
-    }; // 0x07b4
+    i8 tag_player_index; // 0x07b4
     union {
         u8 tag_flags;
         u8 tag_context_flags;
@@ -1371,10 +1356,7 @@ typedef struct GameObject_s {
         u32 field_0xf0c;
         struct {
             u8 use_action;
-            union {
-                u8 use_action_frames;
-                u8 use_attach_frames;
-            };
+            u8 use_action_frames;
             u8 pad_f0e[2];
         };
     };
@@ -1493,10 +1475,7 @@ typedef struct GameObject_s {
         f32 special_move_timer;
         f32 special_move_progress;
     };
-    union {
-        AIPATHNODE_s *special_move_node;
-        AIPATHNODE_s *special_move_next_node;
-    }; // 0x10a0
+    AIPATHNODE_s *special_move_node; // 0x10a0
     NUVEC special_move_look_position;
     void *opponent;              // 0x10b0
     GameObject_s *last_attacker; // 0x10b4

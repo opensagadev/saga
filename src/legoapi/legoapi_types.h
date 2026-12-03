@@ -960,10 +960,7 @@ struct CUTINFO {
     u16 camera_far_clip;  // 0xe8, zero keeps the level display setting
     i16 legacy_music_index;
     i16 skip_level; // 0xec, optional level selected when a stopped cutscene is skipped
-    union {
-        u8 linked_audio;
-        u8 linked_music_mode;
-    };
+    u8 linked_audio;
     u8 blob_shadow_alpha;
     u8 blob_shadow_fade_near;
     u8 blob_shadow_fade_far;
@@ -1549,10 +1546,7 @@ struct GAMEPAD_s {
     };
     f32 input_direction_z; // 0x2c
     f32 input_direction_x; // 0x30
-    union {
-        f32 peak_input_magnitude;
-        f32 animation_input_magnitude; // 0x34, speed consumed by AnimatePlayer
-    };
+    f32 animation_input_magnitude; // 0x34, speed consumed by AnimatePlayer
     f32 previous_input_magnitude;
     f32 waggle_magnitude;
     RUMBLEPACKET rumble_packet; // 0x40
@@ -2267,10 +2261,7 @@ struct PLAYERPACKET_s {
         i32 force_glow_mode;
         void *force_glow_object;
     };
-    union {
-        i32 force_glow_state;
-        void *force_glow_candidate;
-    };
+    void *force_glow_candidate;
     u8 pad_65c[0x660 - 0x65c];
     u32 input_state; // 0x660
     u32 field_0x664;
@@ -5014,10 +5005,7 @@ struct HATMACHINE_s {
         u8 current_hat;
     }; // 0x5f
     i8 animation_state; // 0x60
-    union {
-        u8 machine_special_index;
-        char model_letter;
-    }; // 0x61
+    char model_letter; // 0x61
     union {
         i8 target_special_index;
         u8 model_special_index;
