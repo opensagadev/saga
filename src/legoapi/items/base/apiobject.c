@@ -1398,9 +1398,9 @@ extern "C" {
     }
 
     void SetAnimTimeRandom(CHARACTERMODEL_s *model, ANIMPACKET_s *packet) {
-        if (model != NULL && packet != NULL && model->model_data_b[packet->field_0x3a] != NULL) {
-            packet->field_0x00 =
-                1.0f + NuRandFloat() * (NuAnimEndFrame(model->model_data_b[packet->field_0x3a]) - 1.0f);
+        if (model != NULL && packet != NULL && model->model_data_b[packet->requested_animation] != NULL) {
+            packet->current_time =
+                1.0f + NuRandFloat() * (NuAnimEndFrame(model->model_data_b[packet->requested_animation]) - 1.0f);
         }
     }
 
@@ -2586,11 +2586,11 @@ extern "C" {
         i32 evaluate_only = 0;
         if (animation != NULL) {
             if (animation->frame != 0xffff) {
-                if (animation->field_0x3a >= 0 && animation->field_0x3a < apicharsys->model_id_capacity &&
-                    model->model_data_b[animation->field_0x3a] != NULL && static_cast<i16>(animation->frame) >= 0 &&
+                if (animation->requested_animation >= 0 && animation->requested_animation < apicharsys->model_id_capacity &&
+                    model->model_data_b[animation->requested_animation] != NULL && static_cast<i16>(animation->frame) >= 0 &&
                     static_cast<i16>(animation->frame) < apicharsys->model_id_capacity &&
                     model->model_data_b[static_cast<i16>(animation->frame)] != NULL) {
-                    if ((static_cast<CHARACTERANIM_s *>(model->model_data_a[animation->field_0x3a])->flags & 0x220) !=
+                    if ((static_cast<CHARACTERANIM_s *>(model->model_data_a[animation->requested_animation])->flags & 0x220) !=
                             0 ||
                         (static_cast<CHARACTERANIM_s *>(model->model_data_a[static_cast<i16>(animation->frame)])
                              ->flags &
@@ -2689,13 +2689,13 @@ extern "C" {
             bool evaluated = false;
             if (animation != NULL && drawcharactermodel_noani == 0 && drawcharactermodel_restpose == 0) {
                 if (animation->frame != 0xffff) {
-                    if (animation->field_0x3a >= 0 && animation->field_0x3a < apicharsys->model_id_capacity &&
-                        model->model_data_b[animation->field_0x3a] != NULL && static_cast<i16>(animation->frame) >= 0 &&
+                    if (animation->requested_animation >= 0 && animation->requested_animation < apicharsys->model_id_capacity &&
+                        model->model_data_b[animation->requested_animation] != NULL && static_cast<i16>(animation->frame) >= 0 &&
                         static_cast<i16>(animation->frame) < apicharsys->model_id_capacity &&
                         model->model_data_b[static_cast<i16>(animation->frame)] != NULL) {
                         NuHGobjEvalAnimBlend2(
                             model->hierarchy,
-                            static_cast<ani3_animheader_s *>(model->model_data_b[animation->field_0x3a]),
+                            static_cast<ani3_animheader_s *>(model->model_data_b[animation->requested_animation]),
                             animation->time,
                             static_cast<ani3_animheader_s *>(model->model_data_b[static_cast<i16>(animation->frame)]),
                             animation->time, animation->field_0x44, joint_override_count, joint_overrides,
@@ -2988,7 +2988,7 @@ extern "C" {
                     cdata->animate_fn = NULL;
                     cdata->draw_fn = NULL;
                     cdata->field11_0x24 = 0;
-                    cdata->field12_0x28 = 0;
+                    cdata->effects = 0;
                     cdata->field13_0x2c = 1.0f;
                     cdata->collision_radius = 0.5f;
                     cdata->bounds_min_y = -0.5f;
@@ -2996,7 +2996,7 @@ extern "C" {
                     cdata->model_scale = 1.0f;
                     cdata->flags = cdata->flags & 0xfe;
                     cdata->field20_0x42 = -1;
-                    cdata->field21_0x44 = 0;
+                    cdata->ai_path_capabilities = 0;
                     cdata->field22_0x48 = 0;
                 }
             }

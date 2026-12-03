@@ -523,22 +523,22 @@ void MenuDrawOptions(MENU_s *menu) {
 
     NuStrCpy(text, TTab[tSURROUNDSOUND]);
     NuStrCat(text, ": ");
-    NuStrCat(text, TempOptions.field2_0x2 != 0 ? TTab[tON] : TTab[tOFF]);
+    NuStrCat(text, TempOptions.surround_sound != 0 ? TTab[tON] : TTab[tOFF]);
     dme_sy = menu->item_scale;
     GameDrawMenuEntry(menu, text);
 
-    sprintf(text, "%s: %i/%i", TTab[tAUDIOVOLUME], TempOptions.field5_0x5, 10);
+    sprintf(text, "%s: %i/%i", TTab[tAUDIOVOLUME], TempOptions.master_volume, 10);
     dme_sy = menu->item_scale;
     GameDrawMenuEntry(menu, text);
 
     NuStrCpy(text, TTab[tMUSIC]);
     NuStrCat(text, ": ");
-    NuStrCat(text, TempOptions.field6_0x6 != 0 ? TTab[tON] : TTab[tOFF]);
+    NuStrCat(text, TempOptions.music_enabled != 0 ? TTab[tON] : TTab[tOFF]);
     dme_sy = menu->item_scale;
     GameDrawMenuEntry(menu, text);
 
     if (GAMEDEMO == 0) {
-        sprintf(text, "%s: %s", TTab[tWIDESCREEN], TempOptions.field11_0xb != 0 ? TTab[tON] : TTab[tOFF]);
+        sprintf(text, "%s: %s", TTab[tWIDESCREEN], TempOptions.widescreen != 0 ? TTab[tON] : TTab[tOFF]);
         dme_sy = menu->item_scale;
         GameDrawMenuEntry(menu, text);
     }
@@ -844,7 +844,7 @@ void MenuEnterOptions(MENU_s *) {
 }
 
 static __used__ void MenuUpdatePauseMain(MENU *menu) {
-    Game.options_save.field11_0xb = static_cast<u8>(NuIOS_IsWidescreen());
+    Game.options_save.widescreen = static_cast<u8>(NuIOS_IsWidescreen());
     if (menu->confirm_pressed == 0) {
         return;
     }
@@ -955,7 +955,7 @@ static i32 UpdateTitleSequence(MENU *menu) {
                 SoundKillAll();
             }
 
-            const f32 movie_volume = static_cast<f32>(static_cast<u32>(Game.options_save.field4_0x4)) / 10.0f;
+            const f32 movie_volume = static_cast<f32>(static_cast<u32>(Game.options_save.music_volume)) / 10.0f;
             Movie_Play(Trailer[0], &characterbuffer_ptr, &characterbuffer_end, DEFAULTFRAMETIME, NULL, movie_volume);
             FinishLoop(2);
             ResetTimer(&GameTimer, music_volume);
@@ -1082,7 +1082,7 @@ void MenuUpdateNewGame(MENU *menu) {
         return;
     }
 
-    Game.options_save.field11_0xb = static_cast<u8>(NuIOS_IsWidescreen());
+    Game.options_save.widescreen = static_cast<u8>(NuIOS_IsWidescreen());
 
     if (MenuLoadOccurred != 0) {
         MenuLoadOccurred = 0;
@@ -1096,9 +1096,9 @@ void MenuUpdateNewGame(MENU *menu) {
         LSW_HintConditions.panel_used = 1;
         newgamealpha = 0.0f;
 
-        u8 brightness = Game.options_save.field12_0xc;
+        u8 brightness = Game.options_save.brightness;
         if (brightness > 20) {
-            Game.options_save.field12_0xc = 10;
+            Game.options_save.brightness = 10;
             brightness = 10;
         }
         NuVideoSetBrightness(static_cast<f32>(brightness) / 10.0f);
@@ -1109,7 +1109,7 @@ void MenuUpdateNewGame(MENU *menu) {
         return;
     }
 
-    if ((GamePad[0].unknown_04 & GAMEPAD_START) != 0) {
+    if ((GamePad[0].buttons_held & GAMEPAD_START) != 0) {
         NuPadSetStatus(GamePad[0].pad->port, NUPAD_STATUS_ACTIVE);
     }
     if ((static_cast<u8>(GamePad[0].unknown_24) == 0) || GamePad[0].pad->is_valid == 0) {
@@ -1118,7 +1118,7 @@ void MenuUpdateNewGame(MENU *menu) {
         PlayerProgress[0].active = 1;
     }
 
-    if ((GamePad[1].unknown_04 & GAMEPAD_START) != 0) {
+    if ((GamePad[1].buttons_held & GAMEPAD_START) != 0) {
         NuPadSetStatus(GamePad[1].pad->port, NUPAD_STATUS_ACTIVE);
     }
     if (static_cast<u8>(GamePad[1].unknown_24) == 0 || GamePad[1].pad->is_valid == 0) {
@@ -1309,7 +1309,7 @@ void UpdateGameMenu(GAMEPAD_s *pad, i32 a2) {
         } else {
             const u32 buttons = GamePad[0].buttons_down_08;
             u8 special_button;
-            if ((GamePad[0].unknown_04 & GAMEPAD_R3) != 0) {
+            if ((GamePad[0].buttons_held & GAMEPAD_R3) != 0) {
                 if ((buttons & GAMEPAD_SPECIAL) != 0)
                     special_button = 1;
                 else if ((buttons & GAMEPAD_ACTION) != 0)
@@ -1377,15 +1377,15 @@ void UpdateGameMenu(GAMEPAD_s *pad, i32 a2) {
         u32 held = 0, pressed = 0, alternate_held = 0, alternate_pressed = 0;
         if (menu_id != 1 || !(GameTimer.time_elapsed < 4.0f)) {
             if (both_pads) {
-                held = GamePad[0].unknown_04 | GamePad[1].unknown_04;
+                held = GamePad[0].buttons_held | GamePad[1].buttons_held;
                 pressed = GamePad[0].buttons_down_08 | GamePad[1].buttons_down_08;
-                alternate_held = GamePad[0].unknown_0c | GamePad[1].unknown_0c;
-                alternate_pressed = GamePad[0].unknown_10 | GamePad[1].unknown_10;
+                alternate_held = GamePad[0].buttons_released | GamePad[1].buttons_released;
+                alternate_pressed = GamePad[0].left_directions | GamePad[1].left_directions;
             } else {
-                held = pad->unknown_04;
+                held = pad->buttons_held;
                 pressed = pad->buttons_down_08;
-                alternate_held = pad->unknown_0c;
-                alternate_pressed = pad->unknown_10;
+                alternate_held = pad->buttons_released;
+                alternate_pressed = pad->left_directions;
             }
         }
         const i32 previous_item = menu->selected_item;
@@ -1430,7 +1430,7 @@ static __used__ void MenuUpdateShop(MENU *menu) {
     shop_quit = 1;
 
     if (hub_forceshopsave == 0) {
-        TempGame.field30_0x7c2c = Game.field30_0x7c2c;
+        TempGame.gameplay_seconds = Game.gameplay_seconds;
         if (memcmp(&TempGame, &Game, sizeof(Game)) == 0) {
             NuIOS_RecordFlurryEvent(const_cast<char *>("hubshop_leavewithoutbuying"));
             if (hub_forceshopsave == 0) {

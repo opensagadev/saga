@@ -743,7 +743,7 @@ static void edpartChangeInstanceScale(eduimenu_s *, eduiitem_s *item, u32) {
 
 static void edpartSetSwitchId(eduimenu_s *, eduiitem_s *item, u32) {
     if (edpart_nearest_emit)
-        edpart_nearest_emit->field_46 = static_cast<i32>(static_cast<edui_slider_s *>(item)->value);
+        edpart_nearest_emit->switch_id = static_cast<i32>(static_cast<edui_slider_s *>(item)->value);
 }
 
 static void edpartSetScaleFactor(eduimenu_s *, eduiitem_s *item, u32) {
@@ -3021,8 +3021,8 @@ i32 edpartSaveEffects(char *filename, char page) {
             EdFileWriteShort(part_emits[index].rotation_30);
             EdFileWriteShort(part_emits[index].rotation_2e);
             EdFileWriteShort(part_emits[index].rotation_2c);
-            EdFileWriteShort(part_emits[index].field_44);
-            EdFileWriteShort(part_emits[index].field_46);
+            EdFileWriteShort(part_emits[index].switch_type);
+            EdFileWriteShort(part_emits[index].switch_id);
         }
     } else {
         EdFileWriteInt(0);
@@ -4085,25 +4085,25 @@ extern "C" {
             part_emits[emitter_slot].rotation_2e = EdFileReadShort();
             part_emits[emitter_slot].rotation_2c = EdFileReadShort();
             if (version > 10) {
-                part_emits[emitter_slot].field_44 = EdFileReadShort();
-                part_emits[emitter_slot].field_46 = EdFileReadShort();
+                part_emits[emitter_slot].switch_type = EdFileReadShort();
+                part_emits[emitter_slot].switch_id = EdFileReadShort();
             } else {
-                part_emits[emitter_slot].field_44 = 0;
-                part_emits[emitter_slot].field_46 = 0;
+                part_emits[emitter_slot].switch_type = 0;
+                part_emits[emitter_slot].switch_id = 0;
             }
             part_emits[emitter_slot].page = page;
-            part_emits[emitter_slot].field_3c = 0;
+            part_emits[emitter_slot].sounds_active = 0;
             for (i32 sound = 0; sound < 4; ++sound) {
                 if (part_types[part_emits[emitter_slot].effect_id].sounds[sound] != -1 &&
                     part_types[part_emits[emitter_slot].effect_id].sound_modes[sound] != 0) {
-                    part_emits[emitter_slot].field_3c = 1;
+                    part_emits[emitter_slot].sounds_active = 1;
                     break;
                 }
             }
             if (part_emits[emitter_slot].effect_id != -1) {
                 ++part_emits_used;
                 PARTStartOffset(emitter_slot, 0.0f);
-                part_emits[emitter_slot].field_3d = 1;
+                part_emits[emitter_slot].switch_state = 1;
             }
         }
         CheckPartCount();
@@ -4302,9 +4302,9 @@ extern "C" {
             part_emits[i].rotation_2c = 0;
             part_emits[i].shots_remaining = 0;
             part_emits[i].field_33 = 0;
-            part_emits[i].field_3d = 1;
-            part_emits[i].field_44 = 0;
-            part_emits[i].field_46 = 0;
+            part_emits[i].switch_state = 1;
+            part_emits[i].switch_type = 0;
+            part_emits[i].switch_id = 0;
             ++part_emits_used;
             return i;
         }
@@ -4548,18 +4548,18 @@ void UpdatePartEmits(f32 time) {
         if (type->effect_ids[0] == -1)
             continue;
         f32 interval = 1.0f / type->emission_rate;
-        if (emitter->field_44 == 1 && emitter->field_3d != 2 && emitter->field_46 != -1) {
-            switch (object_switches[emitter->field_46]) {
+        if (emitter->switch_type == 1 && emitter->switch_state != 2 && emitter->switch_id != -1) {
+            switch (object_switches[emitter->switch_id]) {
                 case 0:
-                    emitter->field_3d = 0;
+                    emitter->switch_state = 0;
                     break;
                 case 1:
-                    emitter->field_3d = 1;
+                    emitter->switch_state = 1;
                     break;
                 case 3: {
                     last_switch_change = (last_switch_change + 1) & 31;
-                    emitter->field_3d = 2;
-                    switch_changes[last_switch_change][0] = emitter->field_46;
+                    emitter->switch_state = 2;
+                    switch_changes[last_switch_change][0] = emitter->switch_id;
                     switch_changes[last_switch_change][1] = 0;
                 start_offset:
                     PARTStartOffset(i, 0.0f);
@@ -4571,20 +4571,20 @@ void UpdatePartEmits(f32 time) {
                 }
                 case 2:
                     last_switch_change = (last_switch_change + 1) & 31;
-                    emitter->field_3d = 2;
-                    switch_changes[last_switch_change][0] = emitter->field_46;
+                    emitter->switch_state = 2;
+                    switch_changes[last_switch_change][0] = emitter->switch_id;
                     switch_changes[last_switch_change][1] = 4;
                     goto start_offset;
                 case 4:
                     last_switch_change = (last_switch_change + 1) & 31;
-                    switch_changes[last_switch_change][0] = emitter->field_46;
+                    switch_changes[last_switch_change][0] = emitter->switch_id;
                     switch_changes[last_switch_change][1] = 0;
                     break;
             }
         }
         f32 previous_distance = emitter->camera_distance;
         emitter->camera_distance = CameraEmitterDistance(&emitter->position);
-        if (emitter->field_3c != 0) {
+        if (emitter->sounds_active != 0) {
             for (i32 slot = 0; slot < 4; ++slot) {
                 if (type->sounds[slot] != -1) {
                     SetSfxBit_On(type->sounds[slot]);
@@ -4612,7 +4612,7 @@ void UpdatePartEmits(f32 time) {
                 if (emitter->time_24 >= emitter->time_28) {
                     f32 end = emitter->time_24 + type->emission_period;
                     emitter->time_28 = end + NuRandFloatSeeded(&partseed) * type->emission_period_random;
-                    if (emitter->field_3c != 0 && emitter->field_3d != 0) {
+                    if (emitter->sounds_active != 0 && emitter->switch_state != 0) {
                         for (i32 slot = 0; slot < 4; ++slot) {
                             if (type->sounds[slot] != -1 && type->sound_modes[slot] == 1)
                                 PlaySfxById(type->sounds[slot], &emitter->position);
@@ -4630,9 +4630,9 @@ void UpdatePartEmits(f32 time) {
                         pause + NuRandFloatSeeded(&partseed) * type->emission_pause_random + emitter->time_28;
                     emission_time = emitter->time_24 + 0.001f;
                     emitter->time_20 = emission_time - interval + 0.001f;
-                    if (emitter->field_3d == 2)
-                        emitter->field_3d = 0;
-                    if (emitter->field_3c != 0 && emitter->field_3d != 0) {
+                    if (emitter->switch_state == 2)
+                        emitter->switch_state = 0;
+                    if (emitter->sounds_active != 0 && emitter->switch_state != 0) {
                         for (i32 slot = 0; slot < 4; ++slot) {
                             if (type->sounds[slot] != -1 && type->sound_modes[slot] == 2)
                                 PlaySfxById(type->sounds[slot], &emitter->position);
@@ -4642,7 +4642,7 @@ void UpdatePartEmits(f32 time) {
             }
             if (!(partglobaltime + time > emission_time))
                 continue;
-            if (emitter->field_3d != 0 &&
+            if (emitter->switch_state != 0 &&
                 (type->maximum_distance == 0.0f || type->maximum_distance > emitter->camera_distance)) {
                 ADDPART_s params = Default_ADDPART;
                 params.field_c0 = type->particle_scale;
@@ -4745,7 +4745,7 @@ void UpdatePartEmits(f32 time) {
                 params.field_a0 = type->field_168;
                 params.field_78 = type->kill_effect;
                 AddPart(&params);
-                if (emitter->field_3c != 0) {
+                if (emitter->sounds_active != 0) {
                     for (i32 slot = 0; slot < 4; ++slot) {
                         if (type->sounds[slot] != -1 && type->sound_modes[slot] == 3)
                             PlaySfxById(type->sounds[slot], &emitter->position);

@@ -1691,7 +1691,7 @@ LEVELDATA *Levels_ConfigureList(char *file, VARIPTR *buf, VARIPTR *buf_end, i32 
 
                 cur_level->mipmap_mode = 0x03;
                 cur_level->blob_shadow_alpha = 0x7f;
-                cur_level->unknown_0ae = -1;
+                cur_level->episode_index = -1;
                 cur_level->area_index = -1;
 
                 cur_level->unknown_0b8 = 0x50;

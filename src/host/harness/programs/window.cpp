@@ -346,7 +346,7 @@ namespace {
             if (character->field11_0x24 != nullptr) {
                 GAMECHARACTERDATA *game_character = static_cast<GAMECHARACTERDATA *>(character->field11_0x24);
                 snapshot.game_character_flags = game_character->flags_090;
-                snapshot.character_movement_type = static_cast<i8>(game_character->field275_0x116);
+                snapshot.character_movement_type = static_cast<i8>(game_character->uses_weapon_action);
             }
         }
         if (Player[0]->apiobj.character_model != nullptr &&

@@ -202,7 +202,7 @@ void MenuUpdateMissions(MENU_s *menu) {
                 MenuPacket.reserved_1[0] = 0;
                 GameAudio_PlaySfx(0x31, NULL, 0, 0);
             } else if (MenuPacket.reserved_1[0] == 0 && MenuPacket.reserved_1[1] == 0) {
-                const u32 directions = GamePad[0].unknown_10;
+                const u32 directions = GamePad[0].left_directions;
                 if ((directions & GAMEPAD_DLEFT) || (pressed & (GAMEPAD_DLEFT | GAMEPAD_TOGGLELEFT)))
                     left = 1;
                 else if ((directions & GAMEPAD_DRIGHT) || (pressed & (GAMEPAD_DRIGHT | GAMEPAD_TOGGLERIGHT)))
@@ -232,7 +232,7 @@ void MenuUpdateMissions(MENU_s *menu) {
                 MenuPacket.reserved_1[1] = 0;
                 GameAudio_PlaySfx(0x31, NULL, 0, 0);
             } else if (MenuPacket.reserved_1[0] == 0 && MenuPacket.reserved_1[1] == 0) {
-                const u32 directions = GamePad[1].unknown_10;
+                const u32 directions = GamePad[1].left_directions;
                 if ((directions & GAMEPAD_DLEFT) || (pressed & (GAMEPAD_DLEFT | GAMEPAD_TOGGLELEFT)))
                     left = 1;
                 else if (((directions & GAMEPAD_DRIGHT) != 0) || (pressed & (GAMEPAD_DRIGHT | GAMEPAD_TOGGLERIGHT)))

@@ -62,10 +62,7 @@ struct NuDynamicLight {
             u32 reserved_33c[8];
             nugscn_s *render_scenes[8];
         };
-        union {
-            i32 geometry_count;
-            i32 render_scene_count;
-        };
+        i32 geometry_count;
     };
     NuDynamicLight();
     static NUMTX cacheCameraView, cacheCameraProj;
@@ -112,18 +109,12 @@ struct NuDynamicLight {
         };
     };
     NUVEC direction;
-    union {
-        f32 reserved_730;
-        f32 direction_w;
-    };
+    f32 direction_w;
     NUMTX view;
     NUMTX projection;
     i32 parameter_4;
     i32 parameter_5;
-    union {
-        u32 reserved_7bc;
-        i32 enabled;
-    };
+    i32 enabled;
     union {
         f32 reserved_7c0[2];
         struct {
@@ -148,7 +139,7 @@ DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, parameter_100) == 0x100, "Dyna
 DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, parameter_104) == 0x104, "Dynamic light render parameter 104 offset");
 DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, parameter_110) == 0x110, "Dynamic light render parameter 110 offset");
 DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, render_scenes) == 0x33c, "Dynamic light render-scene list offset");
-DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, render_scene_count) == 0x35c,
+DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, geometry_count) == 0x35c,
               "Dynamic light render-scene count offset");
 DECOMP_ASSERT(offsetof(NuDynamicLight, render_set_count) == 0x6cc, "Dynamic light render-set count offset");
 DECOMP_ASSERT(offsetof(NuDynamicLight, position) == 0x714, "Dynamic light position offset");

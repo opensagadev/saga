@@ -833,10 +833,10 @@ static void GizBuildIts_LateUpdate(void *world_ptr, void *data, float) {
                 if ((buildit.field_0x83 & GIZBUILDIT_RUNTIME_REWARD_RELEASED) == 0) {
                     buildit.field_0x83 |= GIZBUILDIT_RUNTIME_REWARD_RELEASED;
                     const i32 hearts = ReleaseHearts();
-                    if (buildit.field_0x5e != 0 || hearts != 0) {
+                    if (buildit.completion_score != 0 || hearts != 0) {
                         NuVecRotateX(&reward_direction, &v010, static_cast<u16>(buildit.field_0x60));
                         NuVecRotateY(&reward_direction, &reward_direction, static_cast<u16>(buildit.field_0x62));
-                        AddPickups(static_cast<u16>(buildit.field_0x5e), hearts, 0, 0, &finish_position,
+                        AddPickups(static_cast<u16>(buildit.completion_score), hearts, 0, 0, &finish_position,
                                    &reward_direction, 2.0f, -1, 1.75f, 2000000.0f, NULL, 1, 0, true);
                     }
                 }
@@ -1219,7 +1219,7 @@ static i32 GizBuildIts_Load(void *world_ptr, void *data) {
         if (version <= 6) {
             (void)EdFileReadFloat();
         }
-        buildit->field_0x5e = EdFileReadShort();
+        buildit->completion_score = EdFileReadShort();
         buildit->field_0x5c = EdFileReadShort();
         buildit->field_0x78 = static_cast<u8>(EdFileReadChar());
         buildit->progress = static_cast<u8>(EdFileReadChar());

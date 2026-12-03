@@ -2754,7 +2754,7 @@ static f32 Condition_LocatorRangeY(AISYS *sys, AISCRIPTPROCESS *processor, AIPAC
     AILOCATOR *locator = static_cast<AILOCATOR *>(void_arg);
     if (packet != NULL && packet->owner != NULL) {
         if (locator == NULL) {
-            locator = processor->unknown_a4;
+            locator = processor->locator;
         }
         if (locator != NULL) {
             return packet->owner->apiobj.position.y - locator->position.y;
@@ -2764,11 +2764,11 @@ static f32 Condition_LocatorRangeY(AISYS *sys, AISCRIPTPROCESS *processor, AIPAC
 }
 
 static f32 Condition_GotLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *) {
-    return processor->unknown_a4 != NULL ? 1.0f : 0.0f;
+    return processor->locator != NULL ? 1.0f : 0.0f;
 }
 
 static f32 Condition_GotLocatorSet(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *) {
-    return processor->unknown_a8 != NULL ? 1.0f : 0.0f;
+    return processor->locator_set != NULL ? 1.0f : 0.0f;
 }
 
 static f32 Condition_OnPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *) {
@@ -2791,7 +2791,7 @@ static f32 Condition_TimeOffPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKE
 }
 
 static f32 Condition_CurrentLocatorIs(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *void_arg) {
-    return void_arg != NULL && processor->unknown_a4 == void_arg ? 1.0f : 0.0f;
+    return void_arg != NULL && processor->locator == void_arg ? 1.0f : 0.0f;
 }
 
 static f32 Condition_InTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char *,
@@ -3389,7 +3389,7 @@ static f32 Condition_OpponentToLocator(AISYS *sys, AISCRIPTPROCESS *processor, A
     AILOCATOR *locator = static_cast<AILOCATOR *>(void_arg);
     if (packet != NULL && packet->opponent_object != NULL) {
         if (locator == NULL) {
-            locator = processor->unknown_a4;
+            locator = processor->locator;
         }
         if (locator != NULL) {
             return NuVecDist(&packet->opponent_object->position, &locator->position, &difference);
@@ -3420,7 +3420,7 @@ static f32 Condition_LocatorRange(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
     AILOCATOR *locator = static_cast<AILOCATOR *>(void_arg);
     if (packet != NULL && packet->owner != NULL) {
         if (locator == NULL) {
-            locator = processor->unknown_a4;
+            locator = processor->locator;
         }
         if (locator != NULL) {
             return NuVecDist(&packet->terrain_origin, &locator->position, &difference);
@@ -3471,7 +3471,7 @@ static f32 Condition_OpponentToLocatorXZ(AISYS *sys, AISCRIPTPROCESS *processor,
     AILOCATOR *locator = static_cast<AILOCATOR *>(void_arg);
     if (packet != NULL && packet->opponent_object != NULL) {
         if (locator == NULL) {
-            locator = processor->unknown_a4;
+            locator = processor->locator;
         }
         if (locator != NULL) {
             return NuVecXZDist(&packet->opponent_object->position, &locator->position, &difference);
@@ -3485,7 +3485,7 @@ static f32 Condition_LocatorRangeXZ(AISYS *sys, AISCRIPTPROCESS *processor, AIPA
     AILOCATOR *locator = static_cast<AILOCATOR *>(void_arg);
     if (packet != NULL && packet->owner != NULL) {
         if (locator == NULL) {
-            locator = processor->unknown_a4;
+            locator = processor->locator;
         }
         if (locator != NULL) {
             return NuVecXZDist(&packet->terrain_origin, &locator->position, &difference);
@@ -4370,7 +4370,7 @@ static __used__ i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, A
                 row->next_connection = node->connections[(first + i) % node->connection_count];
                 AIPATHCNX *next = row->next_connection;
                 if (next != connection) {
-                    u8 route = leader->ai->field_0x138;
+                    u8 route = leader->ai->current_route;
                     if (route == 0xff || ((static_cast<u64>(next->route_mask) >> route) & 1) != 0 ||
                         ((static_cast<u64>(node->route_boundary_mask) >> route) & 1) != 0) {
                         i32 direction = node_index != next->node_indices[0];
@@ -5182,7 +5182,7 @@ static f32 Condition_NearestPlayerToLocator(AISYS_s *sys, AISCRIPTPROCESS_s *pro
     if (packet != NULL && sys != NULL) {
         AILOCATOR *locator = static_cast<AILOCATOR *>(void_arg);
         if (locator == NULL) {
-            locator = processor->unknown_a4;
+            locator = processor->locator;
             if (locator == NULL) {
                 return 3.402823466e+38f;
             }
@@ -5516,7 +5516,7 @@ static f32 Condition_PlayerToLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIP
     NUVEC difference;
     if (packet != NULL && sys != NULL && sys->player_1 != NULL) {
         if (void_arg == NULL) {
-            void_arg = processor->unknown_a4;
+            void_arg = processor->locator;
         }
         if (void_arg != NULL) {
             return NuVecDist(&sys->player_1->position, &static_cast<AILOCATOR *>(void_arg)->position, &difference);
@@ -10042,7 +10042,7 @@ static i32 Action_SetRespawnLocator(AISYS_s *sys, AISCRIPTPROCESS_s *processor, 
                                     i32 param_count, i32 first_time, f32) {
     AILOCATOR *locators[32];
     if (packet != NULL && packet->owner != NULL && packet->owner->apiobj.objptr != NULL && first_time != 0) {
-        packet->respawn_locator = processor->unknown_a4;
+        packet->respawn_locator = processor->locator;
         i32 count = 0;
         for (i32 i = 0; i < param_count; i++) {
             char *value = NuStrIStr(params[i], "locator");
@@ -11140,7 +11140,7 @@ extern "C" {
 
             const bool check_adjacent_connections =
                 (object->flags_low & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
-                (packet->field_0x180 == NULL && packet->path_connection_state == 0 && ground != 0);
+                (packet->special_move_node == NULL && packet->path_connection_state == 0 && ground != 0);
             if (!check_adjacent_connections) {
                 return;
             }
@@ -11667,7 +11667,7 @@ __used__ static i32 Action_GoToLocator(AISYS *sys, AISCRIPTPROCESS *processor, A
     }
 
     processor->action_data_1 = 0;
-    processor->action_data_3 = processor->unknown_a4;
+    processor->action_data_3 = processor->locator;
 
     i32 random_locator_count = 0;
     i32 use_personal_name = 0;
@@ -13148,7 +13148,7 @@ extern "C" {
             if ((object->field_0x1f8 & APIOBJECT_FLAG_AI_PLAYER_MASK) == APIOBJECT_FLAG_PLAYER_ACTIVE) {
                 packet->path_connection_state = 0;
                 packet->movement_destination = object->position;
-                packet->field_0x180 = NULL;
+                packet->special_move_node = NULL;
                 packet->field_0x1e6 = runtime_flags & 7;
                 packet->field_0x1e7 &= 0x3f;
                 packet->navigation_flags &= static_cast<u8>(~AIPACKET_NAVIGATION_FLAG_TRANSIENT);
@@ -13194,7 +13194,7 @@ extern "C" {
 
                 AISysCharacterMovement(system, packet, object, checks);
 
-                if ((packet->field_0x1e7 & AIPACKET_MOVEMENT_SOURCE_MASK) != 0 && packet->field_0x180 == NULL &&
+                if ((packet->field_0x1e7 & AIPACKET_MOVEMENT_SOURCE_MASK) != 0 && packet->special_move_node == NULL &&
                     packet->movement_target_radius > 0.0f &&
                     (object->field_0x1f4 & APIOBJECT_MOTION_FLAG_AI_CONTROLLED) != 0) {
                     NUVEC *source_position = NULL;

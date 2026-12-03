@@ -168,10 +168,7 @@ struct instNUGCUTCHAR_s {
         void *character_model;
         void *character;
     };
-    union {
-        i32 field_04;
-        f32 blend_progress;
-    };
+    f32 blend_progress;
     u32 field_08;
     f32 animation_frame_a;
     f32 animation_frame_b;

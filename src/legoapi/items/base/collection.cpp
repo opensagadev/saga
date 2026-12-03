@@ -663,7 +663,7 @@ void Collection_Draw(COLLECTION_s *collection, float x, float y, float scale, AP
     i32 rows = count / columns;
     if (count - rows * columns != 0)
         rows++;
-    if (Game_OptionsSave != NULL && Game_OptionsSave->field11_0xb != 0) {
+    if (Game_OptionsSave != NULL && Game_OptionsSave->widescreen != 0) {
         dx *= 0.75f;
         size *= 0.875f;
     }
@@ -753,7 +753,7 @@ i32 Collection_GotAnyOfType(i32 type, u32 flags) {
         return 0;
     for (i32 i = 0; i < CollectCount; ++i) {
         i32 id = CollectList[i].id;
-        if ((type == -1 || (signed char)GCDataList[id].field275_0x116 == type) &&
+        if ((type == -1 || (signed char)GCDataList[id].uses_weapon_action == type) &&
             (flags == 0 || (CDataList[id].model_flags & flags) == flags) && Collection_Got(id))
             return 1;
     }

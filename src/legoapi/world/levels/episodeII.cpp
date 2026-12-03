@@ -1707,8 +1707,8 @@ void KaminoD_Init(WORLDINFO_s *world) {
         char buf[0x10];
         sprintf(buf, "DOT%i", i);
         GIZOBSTACLE_s *g = GizObstacle_FindByName(world->giz_obstacle_sys, buf);
-        if (g->field_0x3c == 4.5f) {
-            g->field_0x3c = 13.5f;
+        if (g->auto_return_delay == 4.5f) {
+            g->auto_return_delay = 13.5f;
         }
     }
 

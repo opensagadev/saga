@@ -147,10 +147,7 @@ enum GAMECHARACTER_FLAGS_090 : u32 {
 struct GAMECHARACTERDATA_s {
     MAKELAYERLISTFN make_layer_list; // 0x00
     GAMECHARACTERLAYER_s *layers;    // 0x04
-    union {
-        u32 field_0x08;
-        i8 *layer_lookup;
-    };
+    i8 *layer_lookup;
     f32 field_0x0c;
     f32 field_0x10;
     f32 tiptoe_speed; // 0x14
@@ -246,22 +243,10 @@ struct GAMECHARACTERDATA_s {
     u32 ride_layers_off;    // 0xb0
     f32 field_0xb4;
     f32 field_0xb8;
-    union {
-        f32 field_0xbc;
-        f32 ai_update_distance_0;
-    };
-    union {
-        f32 field_0xc0;
-        f32 ai_update_distance_1;
-    };
-    union {
-        u32 field_0xc4;
-        f32 ai_update_distance_2;
-    };
-    union {
-        u32 field_0xc8;
-        f32 ai_update_distance_3;
-    };
+    f32 ai_update_distance_0;
+    f32 ai_update_distance_1;
+    f32 ai_update_distance_2;
+    f32 ai_update_distance_3;
     union {
         u32 field_0xcc;
         struct {
@@ -367,10 +352,7 @@ struct GAMECHARACTERDATA_s {
             i8 hair_layer;
         };
     };
-    union {
-        u8 field275_0x116;
-        u8 uses_weapon_action;
-    };
+    u8 uses_weapon_action;
     u8 field_0x117;
     union {
         u32 field_0x118;
@@ -468,13 +450,8 @@ struct PLAYERCHARACTERCONFIG_s {
     i8 model_origin_joint; // 0x10f; primary animated model-origin joint
     u8 unknown_110;
     i8 helmet_locator; // 0x111
-    union {
-        u8 unknown_112[0x117 - 0x112];
-        struct {
-            i8 batarang_joint; // 0x112; release/return position, -1 for the model origin
-            u8 unknown_113[4];
-        };
-    };
+    i8 batarang_joint; // 0x112; release/return position, -1 for the model origin
+    u8 unknown_113[4];
     u8 variant;
 };
 
@@ -520,10 +497,7 @@ struct characterdata_s { /* PlaceHolder Structure */
         PLAYERCHARACTERCONFIG_s *player_config;
         GAMECHARACTERDATA_s *game_character;
     };
-    union {
-        undefined4 field12_0x28;
-        struct CHARACTER_EFFECT_s *effects;
-    };
+    struct CHARACTER_EFFECT_s *effects;
     f32 field13_0x2c;
     f32 collision_radius; // 0x30
     f32 bounds_min_y; // 0x34
@@ -532,10 +506,7 @@ struct characterdata_s { /* PlaceHolder Structure */
     byte flags;
     undefined field19_0x41;
     i16 field20_0x42;
-    union {
-        u32 field21_0x44;
-        u32 ai_path_capabilities;
-    };
+    u32 ai_path_capabilities;
     undefined4 field22_0x48;
 };
 typedef struct characterdata_s CHARACTERDATA;

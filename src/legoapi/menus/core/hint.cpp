@@ -712,7 +712,7 @@ void Hint_Reset() {
         button->field_0x50 = alpha_blend_time;
     }
 
-    hintsys.field_0x1c = 0;
+    hintsys.alpha = 0;
 }
 
 void Hint_ResetHint(i32 hint_id, i32 reset_completed) {
@@ -896,7 +896,7 @@ void Hint_SetHint(HINT_s *hint, i32 force, i32 allow_completed) {
             hint->on_display(hint);
     }
     hintsys.current_hint = 0;
-    hintsys.field_0x1c = 0;
+    hintsys.alpha = 0;
     if (force == 0 && (hint->flags & 1) != 0) {
         hint->completion_flags[MechInputTouchSystem::s_baseControlMode] = 1;
         Hint_SaveGameState(hint);
@@ -907,7 +907,7 @@ void Hint_SetHint(HINT_s *hint, i32 force, i32 allow_completed) {
     } while (state == hintsys.state);
     hintsys.state = static_cast<u8>(state);
     hint->field_0x20 = hint->repeat_delay;
-    hintsys.field_0x1c = 0;
+    hintsys.alpha = 0;
 }
 
 void Hint_SetHintFromId(i32 hint_id, i32 force, i32 allow_completed) {

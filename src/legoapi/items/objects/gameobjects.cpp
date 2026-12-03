@@ -488,8 +488,8 @@ GameObject_s *AddGameObject(i32 id) {
     }
 
     object->ai.owner = object;
-    object->apiobj.field_0x2a8 = 0;
-    object->apiobj.field_0x2ac = 0;
+    object->apiobj.ai_area_mask_low = 0;
+    object->apiobj.ai_area_mask_high = 0;
     object->apiobj.objptr = object;
     object->apiobj.ai = &object->ai;
 
@@ -576,8 +576,8 @@ void GetTopBot(GameObject_s *object) {
     CHARACTERDATA *character = object->apiobj.character_data;
     const f32 bottom = character->bounds_min_y;
     const f32 top = character->bounds_max_y;
-    object->field_0xffc = bottom;
-    object->field_0x1000 = top;
+    object->character_bottom = bottom;
+    object->character_top = top;
 
     if (object->field_0x1008 == 0.0f) {
         object->collision_y_scale = 0.0f;

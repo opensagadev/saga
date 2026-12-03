@@ -887,7 +887,7 @@ extern i16 id_GAMORREANGUARD, id_PRINCESSLEIASLAVE, id_LAMASU, id_TAUNWE;
 extern i16 id_PENGUIN, id_UMBRELLA, id_GLIDEPACK;
 
 static inline i16 JediWeaponIdle(GameObject_s *object) {
-    if (((object->field_0xe22 & GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION) != 0 || object->field_0xe32 == 1) &&
+    if (((object->field_0xe22 & GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION) != 0 || object->weapon_scale_state == WEAPON_SCALE_EXTENDING) &&
         object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_ALT_WEAPON_IDLE] != NULL)
         return CHARACTER_ANIMATION_ALT_WEAPON_IDLE;
     return CHARACTER_ANIMATION_WEAPON_IDLE;
@@ -1227,7 +1227,7 @@ static void MoveAnim_Check(GameObject_s *object) {
                 } else if (previous == CHARACTER_ANIMATION_SABER_RUN) {
                     retain_previous = requested == CHARACTER_ANIMATION_SABER_TIPTOE ||
                                       requested == CHARACTER_ANIMATION_SABER_WALK ||
-                                      requested == (GetGameCharacterData(object)->field275_0x116 == 0 &&
+                                      requested == (GetGameCharacterData(object)->uses_weapon_action == 0 &&
                                                             (object->apiobj.character_data->model_flags & 0x80) != 0
                                                         ? 118
                                                         : CHARACTER_ANIMATION_ALT_IDLE);
@@ -1534,7 +1534,7 @@ static void LightSabreStreakCode(GameObject_s *object, i32 blade, i32 effect) {
     else if (object->id == id_GRIEVOUS)
         effect = (blade == 3 || blade == 0) ? 3 : 2;
     data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-    if (data->field275_0x116 == 12 && object->character_context == 5 && object->combo_stage == 2 &&
+    if (data->uses_weapon_action == 12 && object->character_context == 5 && object->combo_stage == 2 &&
         object->context_animation == 52 && object->apiobj.character_model->points_of_interest[4] != NULL) {
         points[0] = *NUMTX_GET_ROW_VEC(&object->joint_matrices[4], 3);
         NuVecAdd(&points[1], &points[0], &object->apiobj.collision_position);
@@ -2361,7 +2361,7 @@ void ApplyGravity(GameObject_s *object, float *gravity, float hover_height, floa
         if ((GUNSHIP_ADATA != NULL && GUNSHIP_ADATA == WORLD->area) ||
             (BONUS_GUNSHIP_ADATA != NULL && BONUS_GUNSHIP_ADATA == WORLD->area)) {
             height = 0.0f;
-        } else if (static_cast<GAMECHARACTERDATA *>(character->field11_0x24)->field275_0x116 == 2 &&
+        } else if (static_cast<GAMECHARACTERDATA *>(character->field11_0x24)->uses_weapon_action == 2 &&
                    static_cast<i8>(flags) < 0) {
             if (object->fall_hover_height != 2.0e6f) {
                 falling_hover = 1;
@@ -3307,8 +3307,8 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
                                 ? 0.25f
                                 : api.character_data->game_character->field_0x80;
                 f32 desired;
-                if (WORLD->area == PODRACE_ADATA && object->field_0xee0 != 1.0e9f)
-                    desired = GetVehicleSpeedMul(object, object->field_0xee0);
+                if (WORLD->area == PODRACE_ADATA && object->run_speed_override != 1.0e9f)
+                    desired = GetVehicleSpeedMul(object, object->run_speed_override);
                 else if (player_vehicle != 0 && (PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA) &&
                          object->in_narrow_socket) {
                     u32 buttons = pad->buttons_held & (GAMEPAD_JUMP | GAMEPAD_SPECIAL);
@@ -3346,8 +3346,8 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
                         else
                             water_mul = 1.0f - (fraction + fraction) * 0.3f;
                     }
-                    if (object->field_0xee0 != 1.0e9f)
-                        desired = GetVehicleSpeedMul(object, object->field_0xee0);
+                    if (object->run_speed_override != 1.0e9f)
+                        desired = GetVehicleSpeedMul(object, object->run_speed_override);
                     else {
                         if (WORLD->current_level == SPEEDERCHASEA_LDATA && player_vehicle != 0 && !disable_narrow_socks)
                             desired = GetVehicleSpeedMul(
@@ -5026,7 +5026,7 @@ start_attack:
         if ((object->apiobj.character_data->game_character->flags_090 & 0x20) == 0) {
             bool weapon_out = true;
             if ((object->field_0xe22 & 1) == 0) {
-                weapon_out = object->field_0xe32 == 1;
+                weapon_out = object->weapon_scale_state == WEAPON_SCALE_EXTENDING;
             }
             object->weapon_out = weapon_out;
             SetWeaponIn(object);
@@ -5154,7 +5154,7 @@ finished:
 }
 
 static void BlockCode(GameObject_s *object, i32 pressed, i32 held, i32 jump_pressed, i32 allow_start) {
-    if ((object->field_0xe22 & 1) != 0 && object->weapon_scale_state == 0)
+    if ((object->field_0xe22 & 1) != 0 && object->weapon_scale_state == WEAPON_SCALE_IDLE)
         FindIncomingThreats(object);
     if (object->character_context == 0xc) {
         GameObject_s *attacker = object->block_attacker;
@@ -5283,7 +5283,7 @@ static void SwipeCode(GameObject_s *object, i32 pressed, i32 held) {
                 }
             }
         }
-    } else if ((object->field_0xe22 & 1) != 0 && object->weapon_scale_state == 0 && pressed &&
+    } else if ((object->field_0xe22 & 1) != 0 && object->weapon_scale_state == WEAPON_SCALE_IDLE && pressed &&
                object->apiobj.field_0x27d != 0 && object->apiobj.character_model != NULL &&
                (object->character_context == 1 || object->character_context == -1 || object->character_context == 2 ||
                 object->character_context == 4 || object->character_context == 3) &&
@@ -5513,7 +5513,7 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
                         object->character_context != 8) {
                 if (object->apiobj.field_0x27d != 0 && object->pad_gamepad->input_magnitude == 0.0f &&
                     object->apiobj.character_model
-                            ->model_data_b[GetGameCharacterData(object)->field275_0x116 == 0 &&
+                            ->model_data_b[GetGameCharacterData(object)->uses_weapon_action == 0 &&
                                                    (object->apiobj.character_data->model_flags & 0x80) != 0
                                                ? 126
                                                : 16] != NULL &&
@@ -5526,10 +5526,10 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
             goto combo_finished;
         }
         if ((object->field_0xe22 & 1) == 0) {
-            if (object->weapon_scale_state == 0 && object->apiobj.field_0x27d != 0 &&
+            if (object->weapon_scale_state == WEAPON_SCALE_IDLE && object->apiobj.field_0x27d != 0 &&
                 object->pad_gamepad->input_magnitude == 0.0f &&
                 object->apiobj.character_model
-                        ->model_data_b[GetGameCharacterData(object)->field275_0x116 == 0 &&
+                        ->model_data_b[GetGameCharacterData(object)->uses_weapon_action == 0 &&
                                                (object->apiobj.character_data->model_flags & 0x80) != 0
                                            ? 127
                                            : 17] != NULL &&
@@ -5541,7 +5541,7 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
             }
             return;
         }
-        if ((object->field_0xe20 & 4) != 0 || (!player_active && object->weapon_scale_state != 0) ||
+        if ((object->field_0xe20 & 4) != 0 || (!player_active && object->weapon_scale_state != WEAPON_SCALE_IDLE) ||
             object->apiobj.field_0x27d == 0 ||
             (object->character_context != 1 && object->character_context != -1 && object->character_context != 2 &&
              object->character_context != 4 && object->character_context != 3 && object->character_context != 6 &&
@@ -6191,7 +6191,7 @@ void ForceLightning_Origin(GameObject_s *object, NUVEC *primary, NUVEC *secondar
     if (joint == -1 || object->apiobj.character_model->points_of_interest[joint] == NULL)
         return;
     *primary = *reinterpret_cast<NUVEC *>(&object->joint_matrices[joint].m30);
-    if (secondary == NULL || (object->weapon_scale != 0.0f && object->weapon_scale_state != 2))
+    if (secondary == NULL || (object->weapon_scale != 0.0f && object->weapon_scale_state != WEAPON_SCALE_RETRACTING))
         return;
     joint = config->hand_joints[1];
     if (joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
@@ -6462,7 +6462,7 @@ static void ForcePushCodeBody(GameObject_s *object, i32 held) {
                     object->character_context = -1;
                     object->pad_gamepad->allocated_5a &= ~0x10;
                     target->force_target = NULL;
-                    object->field_0xd14 = 0;
+                    object->force_push_target = 0;
                     EndForce(target, 0);
                     PlaySfx("JForcePush", &object->apiobj.collision_position);
                     KillRumble(object);
@@ -6519,7 +6519,7 @@ static void ForcePushCodeBody(GameObject_s *object, i32 held) {
                         }
                         object->force_target = NULL;
                         object->pad_gamepad->allocated_5a &= ~0x10;
-                        object->field_0xd14 = 0;
+                        object->force_push_target = 0;
                         deactivate = false;
                     }
                     if (deactivate) {
@@ -7052,7 +7052,7 @@ void ResetForceGlow(PLAYERPACKET_s *packet) {
 }
 
 static void ForceGlowCode(GameObject_s *object, i32 model) {
-    if (object->field_0xd80 == 0.0f &&
+    if (object->force_glow_timer == 0.0f &&
         (object->force_glow_previous == NULL || object->force_glow_previous == object->force_glow_candidate)) {
         object->force_glow_object = object->force_glow_candidate;
         object->force_glow_kind = object->force_glow_candidate_kind;
@@ -7060,7 +7060,7 @@ static void ForceGlowCode(GameObject_s *object, i32 model) {
     f32 target;
     if (object->force_glow_object == NULL || object->force_glow_candidate != object->force_glow_object) {
         target = FORCEGLOWTIME;
-        if (object->field_0xd80 == target && object->force_hold_time > 0.0f) {
+        if (object->force_glow_timer == target && object->force_hold_time > 0.0f) {
             object->force_hold_time -= FRAMETIME;
         } else
             target = 0.0f;
@@ -7070,25 +7070,25 @@ static void ForceGlowCode(GameObject_s *object, i32 model) {
         target = 0.0f;
     else
         target = FORCEGLOWTIME;
-    f32 previous = object->field_0xd80;
+    f32 previous = object->force_glow_timer;
     if (object->force_glow_target == previous)
         object->force_glow_target = target;
     else {
         if (previous > object->force_glow_target) {
-            object->field_0xd80 = previous - FRAMETIME * 0.5f;
-            if (object->field_0xd80 < 0.0f)
-                object->field_0xd80 = 0.0f;
+            object->force_glow_timer = previous - FRAMETIME * 0.5f;
+            if (object->force_glow_timer < 0.0f)
+                object->force_glow_timer = 0.0f;
         } else {
-            object->field_0xd80 = previous + FRAMETIME;
-            if (object->field_0xd80 > object->force_glow_target)
-                object->field_0xd80 = object->force_glow_target;
+            object->force_glow_timer = previous + FRAMETIME;
+            if (object->force_glow_timer > object->force_glow_target)
+                object->force_glow_timer = object->force_glow_target;
         }
-        if (object->field_0xd80 == FORCEGLOWTIME && previous != FORCEGLOWTIME)
+        if (object->force_glow_timer == FORCEGLOWTIME && previous != FORCEGLOWTIME)
             object->force_hold_time = 0.333f;
     }
-    if (object->field_0xd80 > 0.0f && object->force_glow_object == NULL)
+    if (object->force_glow_timer > 0.0f && object->force_glow_object == NULL)
         ResetForceGlow(reinterpret_cast<PLAYERPACKET_s *>(object->player_packet));
-    if (!(object->field_0xd80 > 0.0f) || object->force_glow_object == NULL)
+    if (!(object->force_glow_timer > 0.0f) || object->force_glow_object == NULL)
         return;
     switch (object->force_glow_kind) {
         case 0: {
@@ -7701,7 +7701,7 @@ static i32 ShootCode(GameObject_s *object, i32 pressed, i32 special_pressed, i32
             if (weapon_mode == 2) {
                 SetWeaponOut(object);
             } else {
-                if (object->weapon_scale_state == 0 && object->apiobj.field_0x27d != 0 &&
+                if (object->weapon_scale_state == WEAPON_SCALE_IDLE && object->apiobj.field_0x27d != 0 &&
                     object->pad_gamepad->input_magnitude == 0.0f &&
                     object->apiobj.character_model->model_data_b
                             [data->uses_weapon_action == 0 && (character->model_flags & 0x80) != 0 ? 0x7f : 0x11] !=
@@ -7888,7 +7888,7 @@ shoot_weapon_in:
         return 0;
     if (((object->pad_gamepad->allocated_5a & 4) == 0) && special_pressed == 0)
         return 0;
-    if ((object->field_0xe22 & 1) == 0 || object->weapon_scale_state != 0)
+    if ((object->field_0xe22 & 1) == 0 || object->weapon_scale_state != WEAPON_SCALE_IDLE)
         return 0;
     if (object->character_context == 6)
         return 0;
@@ -8011,7 +8011,7 @@ void GameObjectStuffAfterAnimation() {
                       object->id == id_IMPERIALGUARD)) {
             const i32 effect = object->blade_index == -1 ? -1 : BladeTab[object->blade_index].hit_effect;
             GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-            if ((data->field275_0x116 == 3 || object->id == id_GRIEVOUS || object->id == id_COUNTDOOKU) &&
+            if ((data->uses_weapon_action == 3 || object->id == id_GRIEVOUS || object->id == id_COUNTDOOKU) &&
                 object->character_context == 0 && object->action_movement_state == 3)
                 object->sabre_flags |= 2;
             if (object->id == id_BODYGUARD && (object->character_context == 12 || object->character_context == 24) &&
@@ -8318,7 +8318,7 @@ void GameObjectStuffAfterAnimation() {
             f32 radius = object->apiobj.field_0x1dc * (0.5f + 0.5f * (static_cast<f32>(qrand()) * (1.0f / 65535.0f)));
             u16 angle = qrand();
             NUVEC position = {object->apiobj.position.x + radius * NuTrigTable[angle >> 1],
-                              object->apiobj.position.y + object->field_0xffc * object->apiobj.field_0xa8 + 0.05f,
+                              object->apiobj.position.y + object->character_bottom * object->apiobj.field_0xa8 + 0.05f,
                               object->apiobj.position.z + radius * NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff]};
             PowerUp_Particles(WORLD, &position);
         }
@@ -8411,7 +8411,7 @@ static void ZapCode(GameObject_s *object, i32 pressed, i32 retract_weapon) {
         }
 
         if (retract_weapon != 0 && (object->id == id_JAWA || object->id == id_UGNAUGHT) &&
-            (object->field_0xe22 & 1) != 0 && object->field_0xe32 == 0 && object->character_context != 6 &&
+            (object->field_0xe22 & 1) != 0 && object->weapon_scale_state == WEAPON_SCALE_IDLE && object->character_context != 6 &&
             object->character_context != 7) {
             if (object->apiobj.field_0x27d != 0 && object->pad_gamepad->input_magnitude == 0.0f &&
                 object->apiobj.character_model
@@ -8696,7 +8696,7 @@ void CableCode(GameObject_s *object, i32 special_pressed, f32) {
     }
 
     if (object->apiobj.player_controlled && object->force_glow_candidate_kind != 0 &&
-        object->force_glow_candidate != NULL && object->field_0xd80 > 0.0f) {
+        object->force_glow_candidate != NULL && object->force_glow_timer > 0.0f) {
         GameObject_s *target = static_cast<GameObject_s *>(object->force_glow_candidate);
         GAMEMESSAGE_s *message = static_cast<GAMEMESSAGE_s *>(
             AddGameMessage(const_cast<char *>("X"), &target->apiobj.collision_position,
@@ -8704,7 +8704,7 @@ void CableCode(GameObject_s *object, i32 special_pressed, f32) {
         if (message != NULL) {
             message->target_type = 5;
             message->draw_callback = DrawGameMessage_Targets;
-            message->alpha = static_cast<u8>(object->field_0xd80 / FORCEGLOWTIME * 128.0f);
+            message->alpha = static_cast<u8>(object->force_glow_timer / FORCEGLOWTIME * 128.0f);
         }
     }
 }
@@ -8713,7 +8713,7 @@ i32 DragBomb_UpdateHint(HINT_s *hint) {
     if (VehicleArea == 0 || player == NULL)
         return 0;
     if ((player->apiobj.character_data->player_config->flags_090 & 0x400) == 0 ||
-        player->force_glow_candidate_kind == 0 || player->force_glow_candidate == NULL || player->field_0xd80 <= 0.0f)
+        player->force_glow_candidate_kind == 0 || player->force_glow_candidate == NULL || player->force_glow_timer <= 0.0f)
         return 0;
     const i32 id = static_cast<GameObject_s *>(player->force_glow_candidate)->id;
     if (hint->control_mode_ids[0] != 0x5ee) {
@@ -9673,7 +9673,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                                     }
                                 }
                             } else if (object->id == id_DROIDEKA) {
-                                if (api.anim_packet.field_0x3a == 5)
+                                if (api.anim_packet.requested_animation == 5)
                                     walking_speed *= 0.5f;
                             } else if (object->id == id_ATST || object->id == id_MINIATST ||
                                        object->id == id_ATST_LOWRES || object->id == id_ATAT ||
@@ -10021,7 +10021,7 @@ void Animate_CHARACTER(GameObject_s *object) {
                 if ((pad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 && pad->input_magnitude > 0.0f) {
                     const GAMECHARACTERDATA *game_character =
                         static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-                    if (!object->apiobj.player_controlled && game_character->field275_0x116 == 1) {
+                    if (!object->apiobj.player_controlled && game_character->uses_weapon_action == 1) {
                         MoveAnim_Manage(object, pad->input_magnitude, 0, 1);
                     } else {
                         const i32 allow_tiptoe =
@@ -10029,7 +10029,7 @@ void Animate_CHARACTER(GameObject_s *object) {
                         MoveAnim_Manage(object, pad->input_magnitude, allow_tiptoe, 1);
                     }
                 } else if (((object->field_0xe22 & GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION) != 0 ||
-                            object->field_0xe32 == 1) &&
+                            object->weapon_scale_state == WEAPON_SCALE_EXTENDING) &&
                            object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_ALT_IDLE] != NULL) {
                     packet.requested_animation = CHARACTER_ANIMATION_ALT_IDLE;
                 }
@@ -10304,7 +10304,7 @@ void Animate_WEIRDO(GameObject_s *object) {
                    object->character_context == CHARACTER_CONTEXT_FORCE_THROW ||
                    object->character_context == CHARACTER_CONTEXT_FORCE) {
             packet.requested_animation =
-                ((object->field_0xe22 & GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION) != 0 || object->field_0xe32 == 1) &&
+                ((object->field_0xe22 & GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION) != 0 || object->weapon_scale_state == WEAPON_SCALE_EXTENDING) &&
                         object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_ALT_WEAPON_IDLE] != NULL
                     ? CHARACTER_ANIMATION_ALT_WEAPON_IDLE
                     : CHARACTER_ANIMATION_WEAPON_IDLE;
@@ -10312,8 +10312,8 @@ void Animate_WEIRDO(GameObject_s *object) {
             if ((object->pad_gamepad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 &&
                 object->pad_gamepad->input_magnitude > 0.0f) {
                 MoveAnim_Manage(object, object->pad_gamepad->input_magnitude, 1, 1);
-            } else if ((object->field_0xe22 & GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION) != 0 || object->field_0xe32 == 1) {
-                if (object->apiobj.character_data->game_character->field275_0x116 == 0 &&
+            } else if ((object->field_0xe22 & GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION) != 0 || object->weapon_scale_state == WEAPON_SCALE_EXTENDING) {
+                if (object->apiobj.character_data->game_character->uses_weapon_action == 0 &&
                     (object->apiobj.character_data->model_flags & 0x80) != 0) {
                     if (object->apiobj.character_model->model_data_b[118] != NULL)
                         packet.requested_animation = 118;
@@ -10323,7 +10323,7 @@ void Animate_WEIRDO(GameObject_s *object) {
             }
         }
 
-        if (object->apiobj.character_data->game_character->field275_0x116 == 0 &&
+        if (object->apiobj.character_data->game_character->uses_weapon_action == 0 &&
             (object->apiobj.character_data->model_flags & 0x80) != 0) {
             if (packet.requested_animation == CHARACTER_ANIMATION_SABER_RUN)
                 packet.requested_animation = CHARACTER_ANIMATION_EXTRA_RUN;
@@ -10428,7 +10428,7 @@ void Animate_JEDI(GameObject_s *object) {
                     MoveAnim_Manage(object, pad->input_magnitude, allow_tiptoe, 1);
                 }
             } else if (((object->field_0xe22 & GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION) != 0 ||
-                        object->field_0xe32 == 1) &&
+                        object->weapon_scale_state == WEAPON_SCALE_EXTENDING) &&
                        object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_ALT_IDLE] != NULL) {
                 packet.requested_animation = CHARACTER_ANIMATION_ALT_IDLE;
             }
@@ -11434,7 +11434,7 @@ void ApplyGravity_Network(GameObject_s *object) {
     if (character->model_flags == 0x2000) {
         GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(character->field11_0x24);
         if ((data->flags_094[0] & 0x20) == 0) {
-            if (data->field275_0x116 == 0x15) {
+            if (data->uses_weapon_action == 0x15) {
                 ApplyGravity(object, NULL, FindGunshipHoverHeight(object), 8.0f, NULL);
             } else {
                 float height;
@@ -11454,7 +11454,7 @@ void ApplyGravity_Network(GameObject_s *object) {
         if (object->apiobj.field_0x27d != 0 ||
             !(static_cast<GAMECHARACTERDATA *>(character->field11_0x24)->field_0x48 > object->jump_variant_timer) ||
             object->apiobj.field_0x281 == 0x1a) {
-            if (static_cast<GAMECHARACTERDATA *>(character->field11_0x24)->field275_0x116 == 2 &&
+            if (static_cast<GAMECHARACTERDATA *>(character->field11_0x24)->uses_weapon_action == 2 &&
                 object->field_0xe31 == 1) {
                 ApplyGravity(object, NULL, static_cast<GAMECHARACTERDATA *>(character->field11_0x24)->field_0x28, 8.0f,
                              NULL);
@@ -12703,9 +12703,9 @@ void MovePlayer_NETWORK(GameObject_s *object) {
         KeepOnScreen(object);
     }
     if (object->id == id_SNAKE) {
-        if (object->field_0x10b8 == NULL)
+        if (object->snake_body == NULL)
             CreateSnakeBody(object, 0xb);
-        if (object->field_0x10b8 != NULL)
+        if (object->snake_body != NULL)
             UpdateSnakeBody(object);
     }
     object->field_0xefd &= ~0x40;

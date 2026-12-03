@@ -557,7 +557,7 @@ void TatooineB_Init(WORLDINFO_s *world) {
 void TatooineC_Init(WORLDINFO_s *world) {
     GIZMOBLOWUP_s *b = GizmoBlowUp_FindByName(world, "boxblowup_3");
     if (b != NULL)
-        b->field_0xa0 |= 0x10000;
+        b->draw_flags |= 0x10000;
 }
 
 // ===========================================================================

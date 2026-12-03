@@ -216,10 +216,7 @@ typedef struct AIPACKET_s {
         struct {
             u8 pad0[0xa0];
             AIAREA_s *area; // 0xa0
-            union {
-                AILOCATOR_s *locator; // 0xa4
-                void *field_0x364;
-            };
+            AILOCATOR_s *locator; // 0xa4
             AILOCATORSET_s *locator_set; // 0xa8
             u8 pad0b[0xb0 - 0xac];
             u8 creature_set; // 0xb0
@@ -235,10 +232,7 @@ typedef struct AIPACKET_s {
         GameObject_s **primary_target_ref;
     };
     f32 nearest_opponent_metric; // 0xd8
-    union {
-        u32 field_0xdc;
-        APIOBJECT_s *pending_nearest_opponent;
-    };
+    APIOBJECT_s *pending_nearest_opponent;
     union {
         u32 field_0xe0;
         f32 target_metric_e0;
@@ -251,10 +245,7 @@ typedef struct AIPACKET_s {
         GameObject_s **action_target_ref;
     };
     f32 opponent_metric; // 0xe8
-    union {
-        u32 field_0xec;
-        APIOBJECT_s *pending_opponent;
-    };
+    APIOBJECT_s *pending_opponent;
     union {
         u32 field_0xf0;
         f32 target_metric_f0;
@@ -262,24 +253,15 @@ typedef struct AIPACKET_s {
         f32 action_target_limit;
     };
     GameObject_s *dont_avoid_character; // 0xf4
-    union {
-        u8 pad_f8[0x104 - 0xf8];
-        NUVEC creature_origin; // 0xf8, cached formation position
-    };
+    NUVEC creature_origin; // 0xf8, cached formation position
     union {
         NUVEC movement_destination; // 0x104
         NUVEC reset_position;
     };
-    union {
-        f32 movement_stopping_distance; // 0x110
-        u32 field_0x110;
-    };
+    f32 movement_stopping_distance; // 0x110
     NUVEC movement_position; // 0x114
     f32 mover_height;        // 0x120
-    union {
-        i16 inside_path_node; // 0x3e4 overall (-1 when not inside a node)
-        i16 field_0x124;
-    };
+    i16 inside_path_node; // 0x3e4 overall (-1 when not inside a node)
     i16 animation_override_from; // 0x126 (0xe9 means every ordinary animation)
     i16 animation_override_to;   // 0x128
     u8 pad1b[0x12c - 0x12a];
@@ -293,26 +275,14 @@ typedef struct AIPACKET_s {
     u8 field_0x134;           // 0x3f4 overall: source creature index
     u8 path_connection_state; // 0x3f5 overall
     u16 available_routes;     // 0x3f6 overall
-    union {
-        u8 current_route; // 0x3f8 overall
-        u8 field_0x138;
-    };
-    union {
-        u8 next_route; // 0x3f9 overall
-        u8 field_0x139;
-    };
+    u8 current_route; // 0x3f8 overall
+    u8 next_route; // 0x3f9 overall
     u8 reset_mode;       // 0x3fa overall: AI reset/activation state
     u8 goal_speed_mode;  // 0x3fb overall: walk/run/tiptoe speed selector
     u8 movement_stopped; // 0x13c, suppresses synthesized AI movement input
     u8 field_0x13d;
-    union {
-        u8 divert_search_cursor;
-        u8 divert_search_index;
-    }; // 0x13e
-    union {
-        u8 divert_node;
-        u8 divert_node_index;
-    }; // 0x13f
+    u8 divert_search_index; // 0x13e
+    u8 divert_node_index; // 0x13f
     AIGROUP_s *group;      // 0x400 overall
     u8 group_member_index; // 0x404 overall
     u8 group_column;       // 0x405 overall
@@ -326,10 +296,7 @@ typedef struct AIPACKET_s {
     NUVEC last_path_position;           // 0x16c
     AIPATHNODE_s *goal_path_node;       // 0x178
     f32 movement_instruction_parameter; // 0x17c
-    union {
-        void *field_0x180;
-        AIPATHNODE_s *special_move_node;
-    };
+    AIPATHNODE_s *special_move_node;
     AIPATHCNX_s *movement_target;                // 0x184
     f32 antinode_timer;                          // 0x188
     AIPATHCNX_s *intersection_connection;        // 0x18c
@@ -597,10 +564,7 @@ typedef struct APIOBJECT_s {
     f32 heardistance;                  // 0x230
     f32 maxviewheight;                 // 0x234
     f32 minviewheight;                 // 0x238
-    union {
-        undefined field_0x23c[4];
-        f32 visibility_range_extension;
-    }; // 0x23c
+    f32 visibility_range_extension; // 0x23c
     NUVEC previous_animation_root;                    // 0x240
     NUVEC previous_blend_target_root;                 // 0x24c
     f32 previous_animation_root_time;                 // 0x258
@@ -631,34 +595,21 @@ typedef struct APIOBJECT_s {
     u8 field_0x287; // 0x287  owner/controller player index
     u8 field_0x288; // 0x288
     u8 field_0x289; // 0x289
+    u16 surface_effect_count;
+    u16 surface_effect_id;
     union {
-        undefined field_0x28a[0x0a];
-        struct {
-            union {
-                u8 pad_28a[4];
-                struct {
-                    u16 surface_effect_count;
-                    u16 surface_effect_id;
-                };
-            };
-            union {
-                u16 movement_request_flags;
-                u16 collision_priority;
-            };
-            u16 resolved_collision_priority;
-            u16 reserved_0x292;
-        };
+        u16 movement_request_flags;
+        u16 collision_priority;
     };
+    u16 resolved_collision_priority;
+    u16 reserved_0x292;
     union {
         APIOBJECT_s *collision_link;
         APIOBJECT_s *collision_excluded_object;
     }; // 0x294, paired objects do not collide with each other
     union SAGA_HOST_PACKED_ALIGN4 {
         struct {
-            union {
-                u32 collision_mask_low;
-                u32 collision_exclusion_mask_low;
-            }; // 0x298
+            u32 collision_exclusion_mask_low; // 0x298
             union {
                 u32 collision_mask_high;
                 u32 collision_exclusion_mask_high;
@@ -676,14 +627,8 @@ typedef struct APIOBJECT_s {
     union SAGA_HOST_PACKED_ALIGN4 {
         u64 ai_area_mask;
         struct {
-            union {
-                u32 ai_area_mask_low;
-                u32 field_0x2a8;
-            };
-            union {
-                u32 ai_area_mask_high;
-                u32 field_0x2ac;
-            };
+            u32 ai_area_mask_low;
+            u32 ai_area_mask_high;
         };
     };
 } APIOBJECT;
@@ -761,26 +706,15 @@ typedef struct GameObject_s {
         APIOBJECT apiobj; // 0x0000 .. 0x02b0
         struct {
             u8 apiobject_prefix[offsetof(APIOBJECT, ai_area_mask_low)];
-            union {
-                u32 field_0x2a8;
-                u32 ai_area_mask_low;
-            };
-            union {
-                u32 field_0x2ac;
-                u32 ai_area_mask_high;
-            };
+            u32 ai_area_mask_low;
+            u32 ai_area_mask_high;
         };
     };
-    union {
-        u8 pad_2b0[0x10]; // 0x02b0 .. 0x02c0
-        struct {
-            f32 idle_total_time;         // 0x02b0
-            f32 idle_animation_time;     // 0x02b4
-            f32 idle_animation_limit;    // 0x02b8
-            i16 idle_animation;          // 0x02bc
-            i16 previous_idle_animation; // 0x02be
-        };
-    };
+    f32 idle_total_time;         // 0x02b0
+    f32 idle_animation_time;     // 0x02b4
+    f32 idle_animation_limit;    // 0x02b8
+    i16 idle_animation;          // 0x02bc
+    i16 previous_idle_animation; // 0x02be
     union {
         PAI ai; // 0x02c0 .. 0x04c8
         struct {
@@ -838,10 +772,7 @@ typedef struct GameObject_s {
                         NUVEC tightrope_position;
                         NUVEC context_destination;
                     };
-                    union {
-                        NUVEC tightrope_offset;
-                        NUVEC context_position_offset;
-                    };
+                    NUVEC context_position_offset;
                 };
                 struct {
                     NUVEC zipup_start_position; // 0x744, selected endpoint
@@ -960,10 +891,7 @@ typedef struct GameObject_s {
         f32 tag_cooldown;
         f32 tag_context_timer;
     }; // 0x07b0
-    union {
-        i8 tag_player_index;
-        i8 tag_target_player;
-    }; // 0x07b4
+    i8 tag_player_index; // 0x07b4
     union {
         u8 tag_flags;
         u8 tag_context_flags;
@@ -980,10 +908,7 @@ typedef struct GameObject_s {
         GameObject_s *pending_tag_target;
         GameObject_s *tag_target;
     }; // 0x07b8
-    union {
-        u8 pad_7bc[4];
-        SOCKROT sock_angles; // 0x07bc, blended midpoint pitch and yaw
-    };
+    SOCKROT sock_angles; // 0x07bc, blended midpoint pitch and yaw
     union {
         u8 mini_anim_packet[0x24]; // 0x07c0 .. 0x07e4
         MINIANIMPACKET_s mini_animation;
@@ -1000,14 +925,8 @@ typedef struct GameObject_s {
             NUMTX remaining_joint_matrices[15];
         };
     };
-    union {
-        u8 pad_bf4[0xc34 - 0xbf4]; // 0x0bf4 .. 0x0c34
-        NUMTX vehicle_orientation;
-    };
-    union {
-        u32 field_0xc34;
-        f32 current_speed_mul;
-    }; // 0x0c34
+    NUMTX vehicle_orientation;
+    f32 current_speed_mul; // 0x0c34
     f32 field_0xc38; // 0x0c38
     u32 field_0xc3c;
     NUVEC weapon_trail_offset; // 0x0c40
@@ -1023,19 +942,13 @@ typedef struct GameObject_s {
     NUVEC last_safe_camera_position; // 0x0c64
     NUVEC attack_target_position;    // 0xc70
     NUVEC attack_target_velocity;    // 0xc7c
-    union {
-        u8 pad_c88[0xc94 - 0xc88];
-        NUVEC suspension_normal;
-    };
+    NUVEC suspension_normal;
     struct GAMEPAD_s *pad_gamepad; // 0x0c94  (originally inside PLAYERPACKET_s)
     SOCKPOSITION *oldpos;          // 0x0c98
     u32 directional_input_state;
     PART_s *incoming_part;
     PART_s *blocked_part;
-    union {
-        void *field_0xca8;
-        PART_s *force_part;
-    };
+    PART_s *force_part;
     void *suit;             // 0x0cac
     void *batarang;         // 0x0cb0
     TORPEDOPACKET *torpedo; // 0x0cb4
@@ -1060,18 +973,12 @@ typedef struct GameObject_s {
     void *force_glow_object;
     void *force_glow_candidate;
     GameObject_s *airborne_collision_target; // 0x0d10
-    union {
-        u32 field_0xd14;
-        GameObject_s *force_push_target;
-    }; // 0x0d14
+    GameObject_s *force_push_target; // 0x0d14
     f32 ground_contact_grace_timer; // 0x0d18, keeps airborne animation briefly after contact
     f32 jump_reentry_timer;         // 0x0d1c
     f32 airborne_input_timer;       // 0x0d20
     f32 field_0xd24;                // 0x0d24
-    union {
-        u8 pad_d28[4];
-        f32 timer_d28;
-    };
+    f32 timer_d28;
     f32 communicate_blend;
     f32 weapon_scale;           // 0x0d30, 0.0 retracted .. 1.0 extended
     f32 weapon_scale_rate;      // 0x0d34
@@ -1080,28 +987,17 @@ typedef struct GameObject_s {
     f32 delayed_turn_timer;     // 0x0d40
     f32 combo_input_timer;      // 0x0d44
     f32 ai_combo_cooldown;
-    union {
-        u8 pad_d4c[8];
-        struct {
-            u8 reserved_d4c[4];
-            f32 timer_d50;
-        };
-    };
+    u8 reserved_d4c[4];
+    f32 timer_d50;
     f32 quick_shoot_timer; // 0x0d54
-    union {
-        u8 pad_d58[4];
-        f32 torpedo_fire_cooldown;
-    };
+    f32 torpedo_fire_cooldown;
     union {
         i32 pause_input_state; // 0x0d5c, cleared when entering pause
         f32 timer_d5c;
         f32 hud_icon_timer; // countdown controlling the portrait blink during death/drop transitions
         f32 tag_state;      // PLAYERPACKET_s + 0x6a8, tag/input transition state
     };
-    union {
-        u8 pad_d60[4];
-        f32 targeted_flash;
-    }; // 0x0d60 .. 0x0d64
+    f32 targeted_flash; // 0x0d60 .. 0x0d64
     f32 jump_variant_timer;               // 0x0d64
     f32 jump_chain_timer;                 // 0x0d68
     f32 field_0xd6c;                      // 0x0d6c  surface/contact state
@@ -1109,10 +1005,7 @@ typedef struct GameObject_s {
     f32 movement_animation_release_timer; // 0x0d74
     f32 field_0xd78;                      // 0x0d78
     f32 terrain_origin_floor_offset;      // 0x0d7c
-    union {
-        f32 field_0xd80;
-        f32 torpedo_target_timer;
-    }; // 0x0d80
+    f32 force_glow_timer; // 0x0d80, force-highlight fade; also the torpedo lock-on glow
     f32 force_glow_target;
     f32 force_glow_step;
     f32 field_0xd8c; // 0x0d8c
@@ -1126,57 +1019,32 @@ typedef struct GameObject_s {
     f32 fall_animation_timer;   // 0x0dac
     f32 field_0xdb0;
     f32 fall_hover_height; // 0x0db4
-    union {
-        u8 pad_db8[4];
-        f32 pre_reset_hover_height; // 0x0db8, hover height sampled by PreResetCode
-    };
+    f32 pre_reset_hover_height; // 0x0db8, hover height sampled by PreResetCode
     f32 field_0xdbc; // 0x0dbc
+    f32 sabre_contact_sfx_timer;
     union {
-        u8 pad_dc0[0xdc8 - 0xdc0];
-        struct {
-            f32 sabre_contact_sfx_timer;
-            union {
-                u8 reserved_dc4[4];
-                f32 platform_separation_timer;
-                f32 field_0xdc4;
-            };
-        };
+        u8 reserved_dc4[4];
+        f32 platform_separation_timer;
+        f32 field_0xdc4;
     };
     f32 field_0xdc8; // 0x0dc8
-    union {
-        u8 pad_dcc[4];
-        f32 thrust_effect_scale; // 0x0dcc, scales the character's thrust-locator models
-    };
+    f32 thrust_effect_scale; // 0x0dcc, scales the character's thrust-locator models
     f32 takeover_timer; // 0x0dd0
-    union {
-        u8 pad_dd4[4];
-        f32 interaction_arrow_blend;
-    };
+    f32 interaction_arrow_blend;
     f32 block_cooldown;
     f32 field_0xddc;
     f32 field_0xde0; // 0x0de0
     f32 hold_timer;  // 0x0de4
-    union {
-        u8 pad_de8[0xdec - 0xde8];
-        f32 ai_jump_timer;
-    };
+    f32 ai_jump_timer;
     f32 field_0xdec; // 0x0dec
-    union {
-        u8 pad_df0[0xdf8 - 0xdf0];
-        struct {
-            f32 pre_terrain_speed;
-            f32 post_terrain_speed;
-        };
-    };
+    f32 pre_terrain_speed;
+    f32 post_terrain_speed;
     NUVEC reset_velocity; // 0x0df8 .. 0x0e04
     i32 dynamic_light_id;
     u16 delayed_turn_target_angle; // 0x0e08
     u16 force_heading;
     u16 current_input_angle; // 0x0e0c
-    union {
-        u8 pad_e0e[2];
-        u16 previous_boundary_angle; // 0xe0e, vehicle boundary steering hysteresis
-    };
+    u16 previous_boundary_angle; // 0xe0e, vehicle boundary steering hysteresis
     i16 previous_block_animation;    // 0x0e10
     i16 field_0xe12;                 // 0x0e12, previous dodge animation
     i16 held_movement_animation;     // 0x0e14
@@ -1227,34 +1095,21 @@ typedef struct GameObject_s {
     };
     u8 movement_runtime_flags; // 0x0e25
     union {
-        u8 pad_e26[0xe2b - 0xe26];
+        u8 flicker_flags;
         struct {
-            union {
-                u8 flicker_flags;
-                struct {
-                    u8 flicker_kind : 3;
-                    u8 : 5;
-                };
-            };
-            u8 reserved_e27[4];
+            u8 flicker_kind : 3;
+            u8 : 5;
         };
     };
+    u8 reserved_e27[4];
     u8 force_glow_kind;
     u8 force_glow_candidate_kind;
     u8 blocked_attack_stage;
     u8 block_latch;
-    union {
-        u8 pad_e2f[2];
-        struct {
-            u8 quick_shoot_flags;
-            u8 reserved_e30;
-        };
-    };
+    u8 quick_shoot_flags;
+    u8 reserved_e30;
     u8 field_0xe31; // 0x0e31
-    union {
-        u8 field_0xe32;
-        WEAPON_SCALE_STATE weapon_scale_state; // 0x0e32
-    };
+    u8 weapon_scale_state; // 0x0e32, WEAPON_SCALE_STATE
     u8 sabre_flags;  // 0x0e33
     u8 sabre_damage; // 0x0e34
     u8 field_0xe35;
@@ -1321,34 +1176,13 @@ typedef struct GameObject_s {
             u32 field_0xec8;
         };
     };
-    union {
-        u32 field_0xecc;
-        APIOBJECT_s *alert_target;
-    };
-    union {
-        f32 field_0xed0;
-        f32 alert_target_timer;
-    };
-    union {
-        u32 field_0xed4;
-        f32 current_speed_multiplier;
-    }; // 0x0ed4
-    union {
-        f32 field_0xed8;
-        f32 timer_ed8;
-    }; // 0x0ed8
-    union {
-        u8 pad_edc[0xee0 - 0xedc];
-        f32 jump_destination_distance;
-    }; // 0x0edc .. 0x0ee0
-    union {
-        f32 field_0xee0;
-        f32 run_speed_override;
-    }; // 0xee0
-    union {
-        u8 pad_ee4[4];
-        f32 walk_speed_override;
-    }; // 0xee4
+    APIOBJECT_s *alert_target;
+    f32 alert_target_timer;
+    f32 current_speed_multiplier; // 0x0ed4
+    f32 timer_ed8; // 0x0ed8
+    f32 jump_destination_distance; // 0x0edc .. 0x0ee0
+    f32 run_speed_override; // 0xee0
+    f32 walk_speed_override; // 0xee4
     f32 field_0xee8; // 0x0ee8
     f32 field_0xeec; // 0x0eec
     f32 field_0xef0;
@@ -1517,10 +1351,7 @@ typedef struct GameObject_s {
         u32 field_0xf0c;
         struct {
             u8 use_action;
-            union {
-                u8 use_action_frames;
-                u8 use_attach_frames;
-            };
+            u8 use_action_frames;
             u8 pad_f0e[2];
         };
     };
@@ -1529,16 +1360,10 @@ typedef struct GameObject_s {
         f32 use_action_parameter;
         u32 field_0xf10;
     }; // 0xf10
-    union {
-        u8 pad_f14[4];
-        u32 field_0xf14;
-    };
+    u32 field_0xf14;
     f32 big_jump_height; // 0xf18, nonnegative arc height set on entering big jump
     f32 field_0xf1c;     // 0x0f1c
-    union {
-        AILOCATOR_s *doomed_escape_locator;
-        u32 field_0xf20;
-    }; // 0xf20
+    AILOCATOR_s *doomed_escape_locator; // 0xf20
     NUVEC target_velocity;  // 0x0f24
     NUVEC surface_normal;   // 0x0f30
     NUVEC facing_direction; // 0x0f3c
@@ -1560,14 +1385,8 @@ typedef struct GameObject_s {
     NUVEC head_target_position;
     f32 head_target_timer;
     f32 head_target_delay;
-    union {
-        f32 field_0xffc;
-        f32 character_bottom; // 0x0ffc, unscaled lower character bound
-    };
-    union {
-        f32 field_0x1000;
-        f32 character_top; // 0x1000, unscaled upper character bound
-    };
+    f32 character_bottom; // 0x0ffc, unscaled lower character bound
+    f32 character_top; // 0x1000, unscaled upper character bound
     f32 field_0x1004; // 0x1004
     f32 field_0x1008; // 0x1008
     f32 spawn_protection_timer;
@@ -1590,25 +1409,14 @@ typedef struct GameObject_s {
     f32 shadow_radius;         // 0x1030
     f32 hover_height_override; // 0x1034
     f32 field_0x1038;
-    union {
-        u8 pad_103c[4];
-        f32 terrain_impact_speed; // 0x103c, negative incoming velocity dot contact normal
-    };
+    f32 terrain_impact_speed; // 0x103c, negative incoming velocity dot contact normal
     f32 animation_speed_multiplier; // 0x1040
-    union {
-        u8 pad_1044[0x1048 - 0x1044];
-        u32 field_0x1044;
-        f32 camera_shake_strength; // 0x1044, POD camera shake contribution
-    };
+    f32 camera_shake_strength; // 0x1044, POD camera shake contribution
     f32 fall_acceleration_timer; // 0x1048
     CABLE_s *cable;              // 0x104c
     u32 field_0x1050;            // 0x1050
     u32 field_0x1054;            // 0x1054
-    union {
-        u8 pad_1058[4];
-        u32 extra_layer_mask;
-        u32 field_0x1058;
-    }; // 0x1058
+    u32 extra_layer_mask; // 0x1058
     u16 field_0x105c;            // 0x105c terrain query flags
     u16 field_0x105e;            // 0x105e surface x rotation
     u16 field_0x1060;            // 0x1060 surface z rotation
@@ -1620,13 +1428,8 @@ typedef struct GameObject_s {
     u16 previous_movement_angle; // 0x106c
     u16 field_0x106e;            // 0x106e
     i16 id;                      // 0x1070
-    union {
-        u8 pad_1072[0x1076 - 0x1072];
-        struct {
-            i16 route_character_id;
-            i16 route_suit_index;
-        };
-    };
+    i16 route_character_id;
+    i16 route_suit_index;
     i16 room_id;      // 0x1076, portal room containing the character
     i16 field_0x1078; // 0x1078 reflected/platform terrain id
     i16 field_0x107a; // 0x107a terrain id
@@ -1643,10 +1446,7 @@ typedef struct GameObject_s {
     u8 hitpoints;        // 0x108a
     i8 current_hp;       // 0x108b, signed in pickup and tag health comparisons
     i8 head_target_priority;
-    union {
-        u8 pad_108d;
-        u8 route_start_index;
-    };
+    u8 route_start_index;
     u8 field_0x108e; // 0x108e
     u8 field_0x108f;
     u8 one_at_once_player; // 0x1090 (0xff when no attack slot is assigned)
@@ -1654,38 +1454,21 @@ typedef struct GameObject_s {
     u8 field_0x1092;       // 0x1092
     u8 field_0x1093;       // 0x1093
     u8 field_0x1094;
-    union {
-        u8 pad_1095[3];
-        struct {
-            u8 route_search_index;
-            u8 pad_1096[2];
-        };
-    };
+    u8 route_search_index;
+    u8 pad_1096[2];
     u32 field_0x1098;
     union {
         u32 field_0x109c; // 0x109c
         f32 special_move_timer;
         f32 special_move_progress;
     };
-    union {
-        AIPATHNODE_s *special_move_node;
-        AIPATHNODE_s *special_move_next_node;
-    }; // 0x10a0
-    union {
-        u8 pad_10a4[0x10b0 - 0x10a4];
-        NUVEC special_move_look_position;
-    };
+    AIPATHNODE_s *special_move_node; // 0x10a0
+    NUVEC special_move_look_position;
     void *opponent;              // 0x10b0
     GameObject_s *last_attacker; // 0x10b4
-    union {
-        SNAKEBODY_s *snake_body; // 0x10b8
-        void *field_0x10b8;
-    };
+    SNAKEBODY_s *snake_body; // 0x10b8
     void (*move_override)(GameObject_s *); // 0x10bc
-    union {
-        u8 pad_10c0[0x10c4 - 0x10c0];
-        u32 field_0x10c0;
-    };
+    u32 field_0x10c0;
     f32 ai_elapsed_time; // 0x10c4, accumulated until the next AI update
     union {
         NUVEC ai_update_position;
@@ -1818,7 +1601,7 @@ DECOMP_ASSERT(offsetof(GameObject_s, field_0x780) == 0x780, "GameObject field_0x
 DECOMP_ASSERT(offsetof(GameObject_s, takeover_source) == 0xcc4, "GameObject takeover source offset");
 DECOMP_ASSERT(offsetof(GameObject_s, script_fire_target) == 0xeac, "GameObject script firing target offset");
 DECOMP_ASSERT(offsetof(GameObject_s, field_0xf14) == 0xf14, "GameObject character-switch preserved state offset");
-DECOMP_ASSERT(offsetof(GameObject_s, field_0xf20) == 0xf20, "GameObject character-switch preserved state offset");
+DECOMP_ASSERT(offsetof(GameObject_s, doomed_escape_locator) == 0xf20, "GameObject character-switch preserved state offset");
 DECOMP_ASSERT(offsetof(GameObject_s, spawn_protection_timer) == 0x100c, "GameObject spawn protection offset");
 DECOMP_ASSERT(offsetof(GameObject_s, flicker_timer) == 0x1024, "GameObject flicker timer offset");
 DECOMP_ASSERT(offsetof(GameObject_s, flicker_flags) == 0xe26, "GameObject flicker flags offset");
@@ -1862,11 +1645,11 @@ DECOMP_ASSERT(offsetof(GameObject_s, vehicle_orientation) == 0xbf4, "GameObject 
 DECOMP_ASSERT(offsetof(GameObject_s, active_trigger_set) == 0x10e0, "GameObject active trigger-set offset");
 DECOMP_ASSERT(offsetof(GameObject_s, field_0xcc0) == 0xcc0, "GameObject linked object offset");
 DECOMP_ASSERT(offsetof(GameObject_s, field_0x1014) == 0x1014, "GameObject AI override reset field offset");
-DECOMP_ASSERT(offsetof(GameObject_s, field_0xca8) == 0xca8, "GameObject field_0xca8 offset");
+DECOMP_ASSERT(offsetof(GameObject_s, force_part) == 0xca8, "GameObject force_part offset");
 DECOMP_ASSERT(offsetof(GameObject_s, force_throw_target) == 0xd00, "GameObject Force throw target offset");
 DECOMP_ASSERT(offsetof(GameObject_s, airborne_collision_target) == 0xd10,
               "GameObject airborne collision target offset");
-DECOMP_ASSERT(offsetof(GameObject_s, field_0xd14) == 0xd14, "GameObject input state offset");
+DECOMP_ASSERT(offsetof(GameObject_s, force_push_target) == 0xd14, "GameObject input state offset");
 DECOMP_ASSERT(offsetof(GameObject_s, force_glow_step) == 0xd88, "GameObject force glow step offset");
 DECOMP_ASSERT(offsetof(GameObject_s, use_action) == 0xf0c, "GameObject use action offset");
 DECOMP_ASSERT(offsetof(GameObject_s, can_use_object) == 0xf08, "GameObject can-use object offset");
@@ -1967,7 +1750,7 @@ DECOMP_ASSERT(offsetof(GameObject_s, animation_speed_multiplier) == 0x1040,
 DECOMP_ASSERT(offsetof(GameObject_s, field_0x105c) == 0x105c, "GameObject terrain flags offset");
 DECOMP_ASSERT(offsetof(GameObject_s, field_0x1084) == 0x1084, "GameObject surface reset flag offset");
 DECOMP_ASSERT(offsetof(GameObject_s, field_0x1088) == 0x1088, "GameObject matrix selector offset");
-DECOMP_ASSERT(offsetof(GameObject_s, field_0x10b8) == 0x10b8, "GameObject snake data offset");
+DECOMP_ASSERT(offsetof(GameObject_s, snake_body) == 0x10b8, "GameObject snake data offset");
 DECOMP_ASSERT(offsetof(GameObject_s, move_override) == 0x10bc, "GameObject movement override offset");
 DECOMP_ASSERT(offsetof(GameObject_s, ai_elapsed_time) == 0x10c4, "GameObject AI elapsed-time offset");
 DECOMP_ASSERT(offsetof(GameObject_s, ai_update_distance) == 0x1028, "GameObject AI update-distance offset");

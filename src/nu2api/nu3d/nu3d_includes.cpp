@@ -18416,7 +18416,7 @@ void NuDeferredFilterGen::render() {
     bool first = true;
     for (i32 i = 0; i < dynamic_light_count; ++i) {
         NuDynamicLight *light = dynamic_lights[i];
-        if (light->reserved_7bc == 0)
+        if (light->enabled == 0)
             continue;
         NUMTX view, projection;
         memcpy(&view, g_renderContext_view, sizeof(view));
@@ -18944,12 +18944,12 @@ NuDynamicLight *NuDynamicLight::clone(variptr_u *arena, variptr_u) {
     copy->direction.x = direction.x;
     copy->direction.y = direction.y;
     copy->direction.z = direction.z;
-    copy->reserved_730 = reserved_730;
+    copy->direction_w = direction_w;
     copy->view = view;
     copy->projection = projection;
     copy->parameter_4 = parameter_4;
     copy->parameter_5 = parameter_5;
-    copy->reserved_7bc = reserved_7bc;
+    copy->enabled = enabled;
     copy->reserved_7c0[0] = reserved_7c0[0];
     copy->reserved_7c0[1] = reserved_7c0[1];
     copy->parameter_7c8 = parameter_7c8;
@@ -19035,7 +19035,7 @@ NuDynamicLight::RenderSet::RenderSet() {
 }
 
 NuDynamicLight::NuDynamicLight() {
-    reserved_7bc = 0;
+    enabled = 0;
     render_set_capacity = 2;
     active_render_set_count = 0;
     parameter_4 = 0;

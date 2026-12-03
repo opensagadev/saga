@@ -293,8 +293,8 @@ static void Shop_GetInput(SHOPINPUT *input) {
         }
         if (client != 0)
             continue;
-        const u32 held = GamePad[p].buttons_held | GamePad[p].unknown_0c;
-        const u32 edge = pressed | GamePad[p].unknown_10;
+        const u32 held = GamePad[p].buttons_held | GamePad[p].buttons_released;
+        const u32 edge = pressed | GamePad[p].left_directions;
         if (held & left)
             input->left_held = 1;
         if (held & right)
@@ -801,7 +801,7 @@ void DrawSubItemMenu2D() {
             name = title;
             if (items[ids[3]].unlocked == 1)
                 show_name = 1;
-            else if (!(static_cast<f32>(id * 3600) > Game.field30_0x7c2c))
+            else if (!(static_cast<f32>(id * 3600) > Game.gameplay_seconds))
                 buyable = show_name = 1;
             else {
                 SmartTextEx(title, 0.0f, HUB_EPISODETITLEY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
@@ -969,7 +969,7 @@ i32 Shop_UpdateHint(HINT_s *hint) {
                 i32 time_required = 0;
                 for (i32 i = 0; i != SHOPGOLDBRICKS; ++i, time_required += 3600, ++item) {
                     if (!(static_cast<u64>((&Game.shop_gold_brick_purchased_bits)[i >> 5]) >> (i & 31) & 1) &&
-                        !(static_cast<f32>(time_required) > Game.field30_0x7c2c) &&
+                        !(static_cast<f32>(time_required) > Game.gameplay_seconds) &&
                         Game.coins >= static_cast<u32>(item->price))
                         return 1;
                 }
@@ -1372,7 +1372,7 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
         case 4:
             if (item->unlocked == 1 || item->price == 0)
                 return 0;
-            if (static_cast<f32>(index * 3600) > Game.field30_0x7c2c)
+            if (static_cast<f32>(index * 3600) > Game.gameplay_seconds)
                 goto locked;
             if (!CheckCash(items, index))
                 break;
@@ -1410,7 +1410,7 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
             currentdrawlevel = 0;
             SHOPACTIVE = 0;
             BuyShopItem(items, index, 0);
-            TempGame.field30_0x7c2c = Game.field30_0x7c2c;
+            TempGame.gameplay_seconds = Game.gameplay_seconds;
             pickedbing = 0.0f;
             if (memcmp(&TempGame, &Game, sizeof(Game)))
                 hub_forceshopsave = 1;
@@ -2340,7 +2340,7 @@ void DrawShopPrompts() {
             }
             case 4: {
                 i32 id = BrickShelfIds[3];
-                if (BrickItems[id].price <= Game.coins && !(static_cast<f32>(id * 3600) > Game.field30_0x7c2c))
+                if (BrickItems[id].price <= Game.coins && !(static_cast<f32>(id * 3600) > Game.gameplay_seconds))
                     ok = true;
                 break;
             }

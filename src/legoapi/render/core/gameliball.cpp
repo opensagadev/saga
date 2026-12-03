@@ -16340,8 +16340,8 @@ i32 ReadTerrain(unsigned char *base_path, i32 first_group, i16 **buffer, TERRSET
                     terrain->groups[first_group].origin.y = chunk->origin.y;
                     terrain->groups[first_group].origin.z = chunk->origin.z;
                     terrain->groups[first_group].data = chunk_data;
-                    terrain->groups[first_group].field_0x30 = chunk->field_0x16;
-                    terrain->groups[first_group].field_0x28 = chunk->field_0x2c;
+                    terrain->groups[first_group].scene_index = chunk->field_0x16;
+                    terrain->groups[first_group].platform_flags = chunk->field_0x2c;
                     ++group_count;
                     ++first_group;
                 }

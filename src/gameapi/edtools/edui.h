@@ -159,15 +159,10 @@ struct edui_colour_pick_s : eduiitem_s {
     f32 red;
     f32 green;
     f32 blue;
-    union {
-        u8 interaction_flags;
-        struct {
-            u8 dragging_colour : 1;
-            u8 dragging_saturation : 1;
-            u8 confirm : 1;
-            u8 unknown_interaction_flags : 5;
-        };
-    };
+    u8 dragging_colour : 1;
+    u8 dragging_saturation : 1;
+    u8 confirm : 1;
+    u8 unknown_interaction_flags : 5;
     u8 unknown_6d[3];
     EdUiItemCallback changed;
 };

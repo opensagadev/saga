@@ -158,21 +158,12 @@ typedef struct AISCRIPTPROCESS_s {
     f32 action_timer;
 
     AIAREA_s *unknown_a0;
-    union {
-        AILOCATOR_s *unknown_a4;
-        AILOCATOR_s *locator;
-    };
-    union {
-        AILOCATORSET_s *unknown_a8;
-        AILOCATORSET_s *locator_set;
-    };
+    AILOCATOR_s *locator;
+    AILOCATORSET_s *locator_set;
     NUGSPLINE *unknown_ac;
 
     // Types uncertain.
-    union {
-        u8 unknown_b0;
-        u8 creature_set;
-    };
+    u8 creature_set;
     u16 unknown_b2;
 
     u8 interrupt_priority;
@@ -190,7 +181,7 @@ DECOMP_ASSERT(offsetof(AISCRIPTPROCESS, unknown_a0) == 0xa0, "Script processor a
 DECOMP_ASSERT(offsetof(AISCRIPTPROCESS, locator) == 0xa4, "Script processor locator offset");
 DECOMP_ASSERT(offsetof(AISCRIPTPROCESS, locator_set) == 0xa8, "Script processor locator set offset");
 DECOMP_ASSERT(offsetof(AISCRIPTPROCESS, unknown_ac) == 0xac, "Script processor spline offset");
-DECOMP_ASSERT(offsetof(AISCRIPTPROCESS, unknown_b0) == 0xb0, "Script processor creature set offset");
+DECOMP_ASSERT(offsetof(AISCRIPTPROCESS, creature_set) == 0xb0, "Script processor creature set offset");
 
 // Android x86 script records: allocation sizes and member accesses in
 // AIScriptOpenPakFileParse, AIScriptProcessorInit and AIScriptProcess.

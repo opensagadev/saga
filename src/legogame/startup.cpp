@@ -400,7 +400,7 @@ void LoadPerm(void) {
     pNuCam->fov = 20.0f;
     pNuCam->aspect = 1.77f;
     NuCameraSet(pNuCam);
-    InitPanel(Game.options_save.field11_0xb);
+    InitPanel(Game.options_save.widescreen);
     NuQFntSetCoordinateSystem(static_cast<NUQFNT_CSMODE>(3));
 
     NUMTX scale __attribute__((aligned(16)));

@@ -1534,7 +1534,7 @@ void GizForce_ResetLOS(GameObject_s *object) {
 i32 GizForce_UpdateHint(HINT_s *) {
     for (i32 i = 0; i < 2; ++i) {
         GameObject_s *object = Player[i];
-        if (object != NULL && (object->apiobj.flags_low & 0x80) != 0 && object->field_0xd80 > 0.0f &&
+        if (object != NULL && (object->apiobj.flags_low & 0x80) != 0 && object->force_glow_timer > 0.0f &&
             object->force_glow_object != NULL && object->force_glow_kind == 0)
             return 1;
     }

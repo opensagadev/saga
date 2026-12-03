@@ -230,20 +230,12 @@ struct spacelevel_s {
         anakin_action_config_s *unknown_3370;
         spacelevel_action_s *actions;
     };
-    union {
-        i32 unknown_3374;
-        spacelevel_action_s *current_action;
-    };
+    spacelevel_action_s *current_action;
     i32 unknown_3378;
     i32 unknown_337c;
-    union {
-        u8 unknown_3380[0x338c - 0x3380];
-        struct {
-            i32 reserved_3380;
-            f32 action_timer;
-            i32 reserved_3388;
-        };
-    };
+    i32 reserved_3380;
+    f32 action_timer;
+    i32 reserved_3388;
     void *unknown_338c;
     union {
         spacelevel_large_record_s large_records[256];
@@ -274,14 +266,8 @@ struct spacelevel_s {
     f32 normalized_speed;
     f32 value_one_a;
     f32 value_one_b;
-    union {
-        i32 unknown_62ef0;
-        i32 coin_history_count;
-    };
-    union {
-        u8 unknown_62ef4[0x1000];
-        spacelevel_coin_history_s coin_history[256];
-    };
+    i32 coin_history_count;
+    spacelevel_coin_history_s coin_history[256];
 };
 DECOMP_ASSERT(offsetof(spacelevel_s, flight_groups) == 0xa0, "space flight group array offset");
 DECOMP_ASSERT(offsetof(spacelevel_s, actions) == 0x3370, "space action list offset");
@@ -291,6 +277,6 @@ DECOMP_ASSERT(offsetof(spacelevel_s, queued_fighters) == 0x55f90, "queued fighte
 DECOMP_ASSERT(offsetof(spacelevel_s, reset_buffer) == 0x62e90, "reset buffer offset");
 DECOMP_ASSERT(offsetof(spacelevel_s, direction) == 0x62ebc, "direction offset");
 DECOMP_ASSERT(offsetof(spacelevel_s, normalized_speed) == 0x62ee4, "space normalized speed offset");
-DECOMP_ASSERT(offsetof(spacelevel_s, unknown_62ef0) == 0x62ef0, "space allocator state offset");
+DECOMP_ASSERT(offsetof(spacelevel_s, coin_history_count) == 0x62ef0, "space allocator state offset");
 DECOMP_ASSERT(offsetof(spacelevel_s, coin_history) == 0x62ef4, "space coin-history offset");
 DECOMP_ASSERT(sizeof(spacelevel_s) == 0x63ef4, "spacelevel_s allocation size");

@@ -845,7 +845,7 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
     }
     api.movement_facing_angle = NuAtan2D(heading->x - start->x, heading->z - start->z);
     api.velocity.y = 0.0f;
-    if (api.character_data->game_character->field275_0x116 == 2)
+    if (api.character_data->game_character->uses_weapon_action == 2)
         FastWeaponOut(object, 1);
     object->context_animation_timer = 0.0f;
     PlaySfx("GrapAttach", &api.upper_position);

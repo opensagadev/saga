@@ -606,22 +606,22 @@ void KashyyykA_Init(WORLDINFO_s *world) {
     if ((b = GizmoBlowUp_FindByName(world, "bridge_1_switc1")) != NULL) {
         b->field_0x128 = 0.3f;
         b->field_0x124 = 1;
-        b->field_0xa0 &= ~2;
+        b->draw_flags &= ~2;
     }
     if ((b = GizmoBlowUp_FindByName(world, "bridge_1_switc2")) != NULL) {
         b->field_0x128 = 0.3f;
         b->field_0x124 = 1;
-        b->field_0xa0 &= ~2;
+        b->draw_flags &= ~2;
     }
     if ((b = GizmoBlowUp_FindByName(world, "bridge_2_switc1")) != NULL) {
         b->field_0x128 = 0.3f;
         b->field_0x124 = 1;
-        b->field_0xa0 &= ~2;
+        b->draw_flags &= ~2;
     }
     if ((b = GizmoBlowUp_FindByName(world, "bridge_2_switc2")) != NULL) {
         b->field_0x128 = 0.3f;
         b->field_0x124 = 1;
-        b->field_0xa0 &= ~2;
+        b->draw_flags &= ~2;
     }
 }
 
@@ -802,9 +802,9 @@ i32 Action_BoulderSection(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKE
 void TempleA_Init(WORLDINFO_s *world) {
     GIZMOBLOWUP_s *b;
     if ((b = GizmoBlowUp_FindByName(world, "builditt_blow1")) != NULL)
-        b->field_0xa0 |= 2;
+        b->draw_flags |= 2;
     if ((b = GizmoBlowUp_FindByName(world, "deton_build1")) != NULL)
-        b->field_0xa0 |= 2;
+        b->draw_flags |= 2;
 }
 
 void TempleC_Init(WORLDINFO_s *world) {
@@ -821,13 +821,13 @@ void TempleC_Init(WORLDINFO_s *world) {
     }
     GIZMOBLOWUP_s *blowup;
     if ((blowup = GizmoBlowUp_FindByName(world, "thermo_box11")) != NULL)
-        blowup->field_0xa0 |= 2;
+        blowup->draw_flags |= 2;
     if ((blowup = GizmoBlowUp_FindByName(world, "thermo_box21")) != NULL)
-        blowup->field_0xa0 |= 2;
+        blowup->draw_flags |= 2;
     if ((blowup = GizmoBlowUp_FindByName(world, "thermo_box31")) != NULL)
-        blowup->field_0xa0 |= 2;
+        blowup->draw_flags |= 2;
     if ((blowup = GizmoBlowUp_FindByName(world, "Thermo1")) != NULL)
-        blowup->field_0xa0 |= 2;
+        blowup->draw_flags |= 2;
 }
 
 void TempleC_AlwaysUpdate(WORLDINFO_s *) {

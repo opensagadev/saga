@@ -330,11 +330,11 @@ i32 ReadPad(i32 port) {
     // low-level read. Offsets 0x0c..0x20 contain the two sticks' synthesized
     // directional held/pressed/previous masks (some legacy member names are
     // misleading, so use their offset aliases here).
-    gamepad->unknown_0c = 0;
-    gamepad->unknown_10 = 0;
-    gamepad->unknown_18 = 0;
-    gamepad->unknown_1c = 0;
-    gamepad->unknown_04 = 0;
+    gamepad->buttons_released = 0;
+    gamepad->left_directions = 0;
+    gamepad->right_directions = 0;
+    gamepad->previous_right_directions = 0;
+    gamepad->buttons_held = 0;
     gamepad->buttons_down_08 = 0;
 
     if (pad == NULL || NuPadRead(pad) == 0 || input_mode == 1) {
@@ -346,43 +346,43 @@ i32 ReadPad(i32 port) {
         return 3;
     }
 
-    gamepad->unknown_0c = 0;
+    gamepad->buttons_released = 0;
     const f32 left_x = static_cast<f32>(pad->analog_left_x) - 127.5f;
     if (left_x < -85.0f) {
-        gamepad->unknown_0c |= GAMEPAD_DLEFT;
+        gamepad->buttons_released |= GAMEPAD_DLEFT;
     } else if (left_x > 85.0f) {
-        gamepad->unknown_0c |= GAMEPAD_DRIGHT;
+        gamepad->buttons_released |= GAMEPAD_DRIGHT;
     }
     const f32 left_y = static_cast<f32>(pad->analog_left_y) - 127.5f;
     if (left_y < -85.0f) {
-        gamepad->unknown_0c |= GAMEPAD_DUP;
+        gamepad->buttons_released |= GAMEPAD_DUP;
     } else if (left_y > 85.0f) {
-        gamepad->unknown_0c |= GAMEPAD_DDOWN;
+        gamepad->buttons_released |= GAMEPAD_DDOWN;
     }
-    gamepad->unknown_10 = gamepad->unknown_0c & ~gamepad->unknown_14;
-    gamepad->unknown_14 = gamepad->unknown_0c;
+    gamepad->left_directions = gamepad->buttons_released & ~gamepad->previous_left_directions;
+    gamepad->previous_left_directions = gamepad->buttons_released;
 
-    gamepad->unknown_18 = 0;
+    gamepad->right_directions = 0;
     const f32 right_x = static_cast<f32>(pad->analog_right_x) - 127.5f;
     if (right_x < -85.0f) {
-        gamepad->unknown_18 |= GAMEPAD_DLEFT;
+        gamepad->right_directions |= GAMEPAD_DLEFT;
     } else if (right_x > 85.0f) {
-        gamepad->unknown_18 |= GAMEPAD_DRIGHT;
+        gamepad->right_directions |= GAMEPAD_DRIGHT;
     }
     const f32 right_y = static_cast<f32>(pad->analog_right_y) - 127.5f;
     if (right_y < -85.0f) {
-        gamepad->unknown_18 |= GAMEPAD_DUP;
+        gamepad->right_directions |= GAMEPAD_DUP;
     } else {
         if (right_y > 85.0f) {
-            gamepad->unknown_18 |= GAMEPAD_DDOWN;
+            gamepad->right_directions |= GAMEPAD_DDOWN;
         }
     }
-    gamepad->unknown_1c = gamepad->unknown_18 & ~gamepad->unknown_20;
-    gamepad->unknown_20 = gamepad->unknown_18;
+    gamepad->previous_right_directions = gamepad->right_directions & ~gamepad->unknown_20;
+    gamepad->unknown_20 = gamepad->right_directions;
     gamepad->input_state = 1;
 
     gamepad->buttons_down_08 = pad->digital_buttons_pressed;
-    gamepad->unknown_04 = pad->digital_buttons;
+    gamepad->buttons_held = pad->digital_buttons;
     pActivePad = gamepad->pad;
     return 2;
 }

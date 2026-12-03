@@ -133,7 +133,7 @@ extern "C" {
             WORLD = NULL;
             PLAYERCOUNT = 0;
             Movie_Play(Trailer[0], &characterbuffer_ptr, &characterbuffer_end, DEFAULTFRAMETIME, NULL,
-                       (float)Game.options_save.field4_0x4 / 10.0f);
+                       (float)Game.options_save.music_volume / 10.0f);
             FinishLoop(2);
             WORLD = world;
         }
@@ -280,7 +280,7 @@ giz_freeplay:
 
     if ((PlayTrailer != -1) && (characterbuffer_ptr.void_ptr == characterbuffer_base.void_ptr)) {
         Movie_Play(Trailer[PlayTrailer * 3], &characterbuffer_ptr, &characterbuffer_end, DEFAULTFRAMETIME, NULL,
-                   (float)Game.options_save.field4_0x4 / 10.0f);
+                   (float)Game.options_save.music_volume / 10.0f);
     }
     PlayTrailer = -1;
 
@@ -392,9 +392,9 @@ giz_freeplay:
             DebrisSetTimeIncrement(FRAMETIME);
 
             if (GetMenuID() != 4) {
-                panelOpts = Game.options_save.field11_0xb;
+                panelOpts = Game.options_save.widescreen;
             } else {
-                panelOpts = TempOptions.field11_0xb;
+                panelOpts = TempOptions.widescreen;
             }
             InitPanel((u32)panelOpts);
 
@@ -476,19 +476,19 @@ giz_freeplay:
 
                 if (NOSOUND == 0) {
                     if (!((Paused == 0) || (GameMenu[GameMenuLevel].menu != 4))) {
-                        NuSound3SetDPL(TempOptions.field2_0x2, 0);
+                        NuSound3SetDPL(TempOptions.surround_sound, 0);
                     } else {
-                        NuSound3SetDPL((i32)(byte)Game.options_save.field2_0x2, 0);
+                        NuSound3SetDPL((i32)(byte)Game.options_save.surround_sound, 0);
                     }
                     UpdateLevelSfx(world, Paused);
 
                     rumblePad1 = NULL;
-                    if (((byte)Game.options_save.field1_0x1 != 0) && (Player[1] != NULL) &&
+                    if (((byte)Game.options_save.player2_rumble != 0) && (Player[1] != NULL) &&
                         Player[1]->apiobj.player_controlled) {
                         rumblePad1 = Player[1]->pad_gamepad->pad;
                     }
                     rumblePad0 = NULL;
-                    if (((byte)Game.options_save.field0_0x0 != 0) && (Player[0] != NULL) &&
+                    if (((byte)Game.options_save.player1_rumble != 0) && (Player[0] != NULL) &&
                         Player[0]->apiobj.player_controlled) {
                         rumblePad0 = Player[0]->pad_gamepad->pad;
                     }
@@ -721,7 +721,7 @@ giz_freeplay:
                     NuWaterSpeed(FRAMETIME / 0.016666668f);
                 }
                 NuWaterReset();
-                GameTiming(world, &Game.field30_0x7c2c);
+                GameTiming(world, &Game.gameplay_seconds);
                 UpdateStats();
                 GameDisplaySettings(&world->current_level->data_display, (i32 *)&back_rgba);
 
@@ -790,9 +790,9 @@ giz_freeplay:
 
             FRAMETIME = savedFrametime;
             if (GetMenuID() != 4) {
-                panelOpts = Game.options_save.field11_0xb;
+                panelOpts = Game.options_save.widescreen;
             } else {
-                panelOpts = TempOptions.field11_0xb;
+                panelOpts = TempOptions.widescreen;
             }
             WidescreenCode((u32)panelOpts);
             UpdateBackgroundMusic();
@@ -970,7 +970,7 @@ giz_freeplay:
             }
 
             if (PANELOFF == 0) {
-                DrawCutBorders((u32)(byte)Game.options_save.field11_0xb);
+                DrawCutBorders((u32)(byte)Game.options_save.widescreen);
             }
             if (MainRenderTime != 1.0f) {
                 clear_screen_onstill = 0;

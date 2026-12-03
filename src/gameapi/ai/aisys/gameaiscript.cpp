@@ -1980,14 +1980,14 @@ static f32 Condition_ZPos(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *, 
 static f32 Condition_IsSetAlive(AISYS_s *, AISCRIPTPROCESS_s *process, AIPACKET_s *, char *, void *argument) {
     i32 set = reinterpret_cast<intptr_t>(argument);
     if (set == -1)
-        set = process->unknown_b0;
+        set = process->creature_set;
     return set != 0 && aicreature_sets_alive[set - 1] != 0 ? 1.0f : 0.0f;
 }
 
 static f32 Condition_NumInSetAlive(AISYS_s *, AISCRIPTPROCESS_s *process, AIPACKET_s *, char *, void *argument) {
     i32 set = reinterpret_cast<intptr_t>(argument);
     if (set == -1)
-        set = process->unknown_b0;
+        set = process->creature_set;
     f32 result = 0.0f;
     if (set != 0)
         result = static_cast<u32>(aicreature_sets_alive[set - 1]);
@@ -2375,8 +2375,8 @@ static f32 Condition_LastAttackerIsActivePlayer(AISYS_s *, AISCRIPTPROCESS_s *, 
 static f32 Condition_GotLocatorInSet(AISYS_s *system, AISCRIPTPROCESS_s *process, AIPACKET_s *, char *,
                                      void *argument) {
     AILOCATORSET *set = static_cast<AILOCATORSET *>(argument);
-    if (set != NULL && process->unknown_a4 != NULL) {
-        u8 locator = static_cast<u8>(process->unknown_a4 - system->locators);
+    if (set != NULL && process->locator != NULL) {
+        u8 locator = static_cast<u8>(process->locator - system->locators);
         for (i32 index = 0; index < set->locator_count; ++index) {
             if (set->locator_entries[index] == locator)
                 return 1.0f;
@@ -5389,7 +5389,7 @@ static f32 Condition_PickupBeenTurnedOn(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET
 static f32 Condition_AngleAboutMyLocatorToPlayer(AISYS_s *, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *,
                                                  void *argument) {
     f32 result = 0.0f;
-    if (argument != NULL && process->unknown_a4 != NULL && packet != NULL && packet->owner != NULL) {
+    if (argument != NULL && process->locator != NULL && packet != NULL && packet->owner != NULL) {
         GameObject *object = packet->owner;
         GameObject *target = NULL;
         if ((intptr_t)argument == -1)
@@ -5397,10 +5397,10 @@ static f32 Condition_AngleAboutMyLocatorToPlayer(AISYS_s *, AISCRIPTPROCESS_s *p
         else if ((intptr_t)argument == 1)
             target = Player[1];
         if (target != NULL) {
-            i32 object_angle = NuAtan2D(object->apiobj.position.x - process->unknown_a4->position.x,
-                                        object->apiobj.position.z - process->unknown_a4->position.z);
-            i32 player_angle = NuAtan2D(target->apiobj.position.x - process->unknown_a4->position.x,
-                                        target->apiobj.position.z - process->unknown_a4->position.z);
+            i32 object_angle = NuAtan2D(object->apiobj.position.x - process->locator->position.x,
+                                        object->apiobj.position.z - process->locator->position.z);
+            i32 player_angle = NuAtan2D(target->apiobj.position.x - process->locator->position.x,
+                                        target->apiobj.position.z - process->locator->position.z);
             result = (f32)NuAngSub(player_angle, object_angle);
         }
     }
@@ -6667,7 +6667,7 @@ __used__ static i32 Action_SetLocatorSet(AISYS *sys, AISCRIPTPROCESS *processor,
         for (i32 index = 0; index < param_4; ++index) {
             char *value = NuStrIStr(params[index], "name=");
             if (value != NULL) {
-                processor->unknown_a8 = AIPathFindLocatorSet(WORLD->ai_sys, value + 5);
+                processor->locator_set = AIPathFindLocatorSet(WORLD->ai_sys, value + 5);
             }
         }
     }
@@ -6723,7 +6723,7 @@ static i32 Action_AddScriptProcessor(AISYS *sys, AISCRIPTPROCESS *processor, AIP
             created->locator_set = locator_set;
             created->locator = locator;
             created->unknown_a0 = area;
-            created->unknown_b0 = set;
+            created->creature_set = set;
             created->unknown_ac = spline;
             if (name != NULL)
                 NuStrCpy(WORLD->processors[WORLD->processor_count].name, name);
@@ -8846,7 +8846,7 @@ static __used__ i32 Action_CreateSplineCreatures(AISYS_s *system, AISCRIPTPROCES
         else if (NuStrICmp(params[i], "looping") == 0)
             looping = 1;
         else if (NuStrIStr(params[i], "addtoset=myset") != NULL)
-            creature_set = processor->unknown_b0;
+            creature_set = processor->creature_set;
         else if ((value = NuStrIStr(params[i], "addtoset=")) != NULL)
             creature_set = (i32)AIParamToFloat(processor, value + 9);
         else if (NuStrICmp(params[i], "relative_to_player") == 0)
@@ -10154,7 +10154,7 @@ __used__ static i32 Action_BigJumpToLocator(AISYS *sys, AISCRIPTPROCESS *process
         if (packet != NULL && packet->owner != NULL && packet->owner->apiobj.objptr != NULL) {
             object = packet->owner->apiobj.objptr;
         }
-        processor->action_data_3 = processor->unknown_a4;
+        processor->action_data_3 = processor->locator;
 
         i32 personal = 0;
         i32 indexed = 0;
@@ -10530,7 +10530,7 @@ i32 Action_GetLocatorFromSet(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKE
     }
 
     GameObject_s *object = packet != NULL && packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
-    AILOCATORSET *locator_set = processor->unknown_a8;
+    AILOCATORSET *locator_set = processor->locator_set;
     i32 ignore_assigned = -1;
     i32 next = 0;
     char *set_name = NULL;

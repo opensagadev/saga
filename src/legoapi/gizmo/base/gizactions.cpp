@@ -79,7 +79,7 @@ static void GizActions_ActivateBelt(GIZFLOW_s *, FLOWBOX_s *, char **params, int
             active = 1;
         }
     }
-    WorldInfo_CurrentlyActive()->field_0x5174 = static_cast<i8>(active);
+    WorldInfo_CurrentlyActive()->progress_flag_5174 = static_cast<i8>(active);
 }
 
 static void GizActions_ChangeObstTriggerType(GIZFLOW_s *flow, FLOWBOX_s *, char **params, int count) {

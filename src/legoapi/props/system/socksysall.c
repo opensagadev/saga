@@ -613,11 +613,11 @@ extern "C" {
                     distance_from_start += segment->length;
                 }
                 if (sock->mid != NULL) {
-                    sock->unknown_98 = SplineLength(sock->mid, sock->unknown_33);
+                    sock->unknown_98 = SplineLength(sock->mid, sock->looping);
                 } else {
                     sock->unknown_98 = 0.0f;
                     i32 segment_count;
-                    if (sock->unknown_33 != 0)
+                    if (sock->looping != 0)
                         segment_count = sock->length + 1;
                     else
                         segment_count = sock->length;
@@ -650,10 +650,10 @@ extern "C" {
                     SetSockBit(sock, other_index);
                 } else {
                     i32 segment_count = sock->length;
-                    if (sock->unknown_33 != 0)
+                    if (sock->looping != 0)
                         ++segment_count;
                     i32 other_segment_count = other->length;
-                    if (other->unknown_33 != 0)
+                    if (other->looping != 0)
                         ++other_segment_count;
                     for (i32 segment_index = 0; segment_index < segment_count; ++segment_index) {
                         for (i32 other_segment = 0; other_segment < other_segment_count; ++other_segment) {
@@ -723,7 +723,7 @@ static void FillSockPosition(SOCKSYS *sock_sys, SOCKPOSITION *position) {
               (f32)RotDiff(sock->mid_rotations[segment].y, sock->mid_rotations[next].y) * position->ratio);
 
     position->distance = position->ratio + (f32)position->location.segment;
-    position->normalized_distance = position->distance / (f32)(sock->unknown_33 != 0 ? sock->length + 1 : sock->length);
+    position->normalized_distance = position->distance / (f32)(sock->looping != 0 ? sock->length + 1 : sock->length);
 }
 
 static void SockSysPointAlongMID(SOCK *sock, SOCKPOSITION *position, NUVEC *result) {
@@ -970,13 +970,13 @@ extern "C" {
         NUVEC *to;
         SOCK *sock = &system->sock[result->location.sock];
         NUVEC *point = &result->midpoint;
-        if (sock->unknown_33 != 0)
+        if (sock->looping != 0)
             length = sock->length + 1;
         else
             length = sock->length;
         for (;;) {
             result->next_segment = static_cast<i16>(result->location.segment + 1);
-            if (result->next_segment == length && sock->unknown_33 != 0)
+            if (result->next_segment == length && sock->looping != 0)
                 result->next_segment = 0;
             if (sock->mid != NULL) {
                 from = &sock->mid->pts[result->location.segment];
@@ -992,7 +992,7 @@ extern "C" {
                 result->ratio = 0.0f;
                 distance -= remaining;
                 if (direction == 1) {
-                    if (sock->unknown_33 != 0) {
+                    if (sock->looping != 0) {
                         ++result->location.segment;
                         if (result->location.segment == length)
                             result->location.segment = 0;
@@ -1002,7 +1002,7 @@ extern "C" {
                         ++result->location.segment;
                     }
                 } else {
-                    if (sock->unknown_33 != 0) {
+                    if (sock->looping != 0) {
                         --result->location.segment;
                         if (result->location.segment == -1)
                             result->location.segment = sock->length;
@@ -1087,7 +1087,7 @@ extern "C" {
             return;
         SOCK *sock = &system->sock[index];
         i32 length;
-        if (sock->unknown_33 != 0) {
+        if (sock->looping != 0) {
             length = sock->length + 1;
             if (segment > length)
                 segment = 0;
@@ -1106,7 +1106,7 @@ extern "C" {
         position->location.segment = static_cast<i16>(segment);
         position->ratio = ratio;
         position->next_segment = static_cast<i16>(segment + 1);
-        if (position->next_segment == length && sock->unknown_33 != 0)
+        if (position->next_segment == length && sock->looping != 0)
             position->next_segment = 0;
         position->candidate_count = 1;
         position->flags = 0;
@@ -1151,7 +1151,7 @@ extern "C" {
         if (sock->look_ahead_segments != 0) {
             *from_segment = segment;
             i32 segments_ahead = sock->look_ahead_segments;
-            if (sock->unknown_33 != 0) {
+            if (sock->looping != 0) {
                 for (; segments_ahead > 0; --segments_ahead) {
                     ++*from_segment;
                     if (*from_segment == sock->length + 1) {

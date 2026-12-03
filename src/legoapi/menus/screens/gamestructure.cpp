@@ -438,7 +438,7 @@ void RestoreOptions() {
     GameSetMusicVolume(Game_OptionsSave);
 
     if (Game_OptionsSave != NULL) {
-        NuVideoSetBrightness(static_cast<f32>(Game_OptionsSave->field12_0xc) / 10.0f);
+        NuVideoSetBrightness(static_cast<f32>(Game_OptionsSave->brightness) / 10.0f);
         MechSystems::Get()->input_touch_system.control_mode = SuperOptions.touch_controls == 0 ? 1 : 2;
     }
 }
@@ -990,7 +990,7 @@ store_touch_selected:
         GAMEMESSAGE_s *message = static_cast<GAMEMESSAGE_s *>(
             AddGameMessage(TTab[0x60f], &position, 0.5f, &position, 0.55f, 255, 31, 31, 0x20, 2.5f));
         if (message != NULL) {
-            message->field_0xfe = 0xff;
+            message->target_type = 0xff;
         }
     }
     GameAudio_PlaySfx(0x32, NULL, 0, 0);
@@ -1176,7 +1176,7 @@ void MenuUpdateStorePurchase(MENU_s *) {
         GAMEMESSAGE_s *message = static_cast<GAMEMESSAGE_s *>(
             AddGameMessage(TTab[1551], &position, 0.5f, &position, 0.55f, 255, 31, 31, 0x20, 2.5f));
         if (message != NULL) {
-            message->field_0xfe = 0xff;
+            message->target_type = 0xff;
         }
     }
     GameAudio_PlaySfx(0x32, NULL, 0, 0);
