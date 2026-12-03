@@ -1190,23 +1190,23 @@ static void CC_blobshadow_size(NUFPAR *parser) {
 }
 
 static void CC_acceleration(NUFPAR *parser) {
-    charconfig.runtime->field_0x44 = NuFParGetFloat(parser);
+    charconfig.runtime->velocity_seek_rate = NuFParGetFloat(parser);
 }
 
 static void CC_jump_2_speed(NUFPAR *parser) {
-    charconfig.runtime->field_0x38 = NuFParGetFloat(parser);
+    charconfig.runtime->second_jump_speed = NuFParGetFloat(parser);
 }
 
 static void CC_jump_speed(NUFPAR *parser) {
-    charconfig.runtime->field_0x2c = NuFParGetFloat(parser);
+    charconfig.runtime->jump_speed = NuFParGetFloat(parser);
 }
 
 static void CC_air_gravity(NUFPAR *parser) {
-    charconfig.runtime->field_0x24 = NuFParGetFloat(parser);
+    charconfig.runtime->gravity = NuFParGetFloat(parser);
 }
 
 static void CC_backwards_factor(NUFPAR *parser) {
-    charconfig.runtime->field_0x20 = NuFParGetFloat(parser);
+    charconfig.runtime->backwards_speed_multiplier = NuFParGetFloat(parser);
 }
 
 static void CC_run_speed(NUFPAR *parser) {
@@ -1214,11 +1214,11 @@ static void CC_run_speed(NUFPAR *parser) {
 }
 
 static void CC_walk_speed(NUFPAR *parser) {
-    charconfig.runtime->field_0x18 = NuFParGetFloat(parser);
+    charconfig.runtime->walk_speed = NuFParGetFloat(parser);
 }
 
 static void CC_tiptoe_speed(NUFPAR *parser) {
-    charconfig.runtime->field_0x14 = NuFParGetFloat(parser);
+    charconfig.runtime->tiptoe_speed = NuFParGetFloat(parser);
 }
 
 static void CC_idle_speed(NUFPAR *parser) {

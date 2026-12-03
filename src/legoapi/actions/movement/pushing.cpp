@@ -375,7 +375,7 @@ void PushCode(GameObject_s *object, i32 allow_push) {
                 goto maintain;
             i32 difference = angle_difference < 0 ? -angle_difference : angle_difference;
             if (difference <= 0x6aaa ||
-                !(object->apiobj.horizontal_velocity_magnitude > (character->run_speed + character->field_0x18) * 0.5f))
+                !(object->apiobj.horizontal_velocity_magnitude > (character->run_speed + character->walk_speed) * 0.5f))
                 goto maintain;
             if (object->apiobj.field_0x27d != 0 ||
                 !(object->apiobj.collision_min.y - object->apiobj.field_0x218 > 0.15f))

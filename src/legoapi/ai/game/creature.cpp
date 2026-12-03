@@ -949,10 +949,10 @@ void DeactivateCharacter(char *name) {
 
 void SetGameObjectCharacterData(GameObject_s *obj) {
     CHARACTERDATA *data = obj->apiobj.character_data;
-    obj->apiobj.field_0xa8 = data->field17_0x3c;
-    obj->field_0x1008 = data->field14_0x30;
-    obj->field_0xffc = data->field15_0x34;
-    obj->field_0x1000 = data->field16_0x38;
+    obj->apiobj.field_0xa8 = data->model_scale;
+    obj->field_0x1008 = data->collision_radius;
+    obj->field_0xffc = data->bounds_min_y;
+    obj->field_0x1000 = data->bounds_max_y;
     ScaleGameObject(obj);
 }
 
@@ -1367,7 +1367,7 @@ void InitAICreatures(AISYS_s *system) {
                 GAMECHARACTERDATA *character =
                     static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
                 group = CreateAIGroup(system, creature.count_across, creature.x_spacing, creature.z_spacing,
-                                      character->movement_speed);
+                                      character->run_speed);
             }
             if (group != NULL) {
                 AddToAIGroup(group, &object->apiobj);
