@@ -9955,6 +9955,14 @@ void DisorientateCode(GameObject_s *object, nuvec_s *target, f32 distance) {
     StartTurn(object);
 }
 
+// Whether the animation is one of the character's falling clips.
+static inline bool IsFallAnimation(GameObject_s *object, i16 animation) {
+    return animation == CHARACTER_ANIMATION_FALL ||
+           ((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
+            (animation == CHARACTER_ANIMATION_FALL_VARIANT_40 || animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
+             animation == CHARACTER_ANIMATION_FALL_VARIANT_76));
+}
+
 // Shared by the creature animators: fall by default, or settle into the default idle once grounded.
 static inline void RequestFallOrIdle(GameObject_s *object) {
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
@@ -10260,14 +10268,10 @@ void Animate_BEAST(GameObject_s *object) {
     }
 
     UpdateCharacterIdle(object);
-    const i16 animation = packet.requested_animation;
-    if (!(animation == CHARACTER_ANIMATION_FALL ||
-          ((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
-           (animation == CHARACTER_ANIMATION_FALL_VARIANT_40 || animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
-            animation == CHARACTER_ANIMATION_FALL_VARIANT_76)))) {
-        object->fall_animation_timer = 0.0f;
-    } else {
+    if (IsFallAnimation(object, packet.requested_animation)) {
         object->fall_animation_timer += FRAMETIME;
+    } else {
+        object->fall_animation_timer = 0.0f;
     }
 }
 
@@ -10330,11 +10334,7 @@ void Animate_WEIRDO(GameObject_s *object) {
     }
     UpdateCharacterIdle(object);
 
-    if (packet.requested_animation == CHARACTER_ANIMATION_FALL ||
-        ((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
-         (packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_40 ||
-          packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
-          packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_76))) {
+    if (IsFallAnimation(object, packet.requested_animation)) {
         object->fall_animation_timer += FRAMETIME;
     } else {
         object->fall_animation_timer = 0.0f;
@@ -10459,11 +10459,7 @@ void Animate_JEDI(GameObject_s *object) {
     }
     UpdateCharacterIdle(object);
 
-    if (packet.requested_animation == CHARACTER_ANIMATION_FALL ||
-        ((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
-         (packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_40 ||
-          packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
-          packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_76))) {
+    if (IsFallAnimation(object, packet.requested_animation)) {
         object->fall_animation_timer += FRAMETIME;
     } else {
         object->fall_animation_timer = 0.0f;
@@ -11387,14 +11383,10 @@ void Animate_PROTOCOL(GameObject_s *object) {
     if (packet.requested_animation == CHARACTER_ANIMATION_FALL)
         packet.requested_animation = static_cast<i16>(SetProtocolDroidFallAnim(object));
     UpdateCharacterIdle(object);
-    const i16 animation = packet.requested_animation;
-    if (animation != CHARACTER_ANIMATION_FALL &&
-        !((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
-          (animation == CHARACTER_ANIMATION_FALL_VARIANT_40 || animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
-           animation == CHARACTER_ANIMATION_FALL_VARIANT_76))) {
-        object->fall_animation_timer = 0.0f;
-    } else {
+    if (IsFallAnimation(object, packet.requested_animation)) {
         object->fall_animation_timer += FRAMETIME;
+    } else {
+        object->fall_animation_timer = 0.0f;
     }
 }
 
@@ -11428,14 +11420,10 @@ void Animate_BATTLEDROID(GameObject_s *object) {
         packet.requested_animation = object->context_animation;
     }
 
-    const i16 animation = packet.requested_animation;
-    if (animation != CHARACTER_ANIMATION_FALL &&
-        !((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
-          (animation == CHARACTER_ANIMATION_FALL_VARIANT_40 || animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
-           animation == CHARACTER_ANIMATION_FALL_VARIANT_76))) {
-        object->fall_animation_timer = 0.0f;
-    } else {
+    if (IsFallAnimation(object, packet.requested_animation)) {
         object->fall_animation_timer += FRAMETIME;
+    } else {
+        object->fall_animation_timer = 0.0f;
     }
 }
 
@@ -11580,13 +11568,7 @@ void Animate_SUPERBATTLEDROID(GameObject_s *object) {
     }
 
     UpdateCharacterIdle(object);
-    const i16 animation = packet.requested_animation;
-    bool falling =
-        animation == CHARACTER_ANIMATION_FALL ||
-        ((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
-         (animation == CHARACTER_ANIMATION_FALL_VARIANT_40 || animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
-          animation == CHARACTER_ANIMATION_FALL_VARIANT_76));
-    if (falling) {
+    if (IsFallAnimation(object, packet.requested_animation)) {
         object->fall_animation_timer += FRAMETIME;
     } else {
         object->fall_animation_timer = 0.0f;
@@ -12058,11 +12040,7 @@ void Animate_DROIDEKA(GameObject_s *object) {
         MoveAnim_Check(object);
     }
 
-    if (!(packet.requested_animation != CHARACTER_ANIMATION_FALL &&
-          !((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
-            (packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_40 ||
-             packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
-             packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_76)))) {
+    if (IsFallAnimation(object, packet.requested_animation)) {
         object->fall_animation_timer += FRAMETIME;
     } else {
         object->fall_animation_timer = 0.0f;
@@ -12136,15 +12114,11 @@ void Animate_GEONOSIAN(GameObject_s *object) {
     }
 
     UpdateCharacterIdle(object);
-    const i16 animation = packet.requested_animation;
-    f32 fall_timer = 0.0f;
-    if (animation == CHARACTER_ANIMATION_FALL ||
-        ((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
-         (animation == CHARACTER_ANIMATION_FALL_VARIANT_40 || animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
-          animation == CHARACTER_ANIMATION_FALL_VARIANT_76))) {
-        fall_timer = object->fall_animation_timer + FRAMETIME;
+    if (IsFallAnimation(object, packet.requested_animation)) {
+        object->fall_animation_timer += FRAMETIME;
+    } else {
+        object->fall_animation_timer = 0.0f;
     }
-    object->fall_animation_timer = fall_timer;
 }
 
 void CatchUpCode(GameObject_s *object, f32 divisor, f32 maximum, i32 mode) {
