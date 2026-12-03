@@ -11706,13 +11706,9 @@ void PeriscodeCode(GameObject_s *object) {
         i32 locator = object->apiobj.character_data->game_character->thingy_locator;
         if (locator != -1 && object->apiobj.character_model->points_of_interest[locator] != NULL &&
             object->apiobj.water_height > object->joint_matrices[locator].m31) {
-            if (object->apiobj.field_0x220 == 2000000.0f) {
+            const f32 clearance = object->apiobj.field_0x220 - object->apiobj.water_height;
+            if (object->apiobj.field_0x220 == 2000000.0f || !(clearance > 0.0f) || !(clearance < 0.26f))
                 target = 1.0f;
-            } else {
-                f32 clearance = object->apiobj.field_0x220 - object->apiobj.water_height;
-                if (!(clearance > 0.0f) || !(clearance < 0.26f))
-                    target = 1.0f;
-            }
         }
     }
     object->communicate_blend = SeekLinearF(previous, target, 5.0f * FRAMETIME);
