@@ -1696,8 +1696,8 @@ void PodDust(WORLDINFO_s *world, GameObject_s *object) {
                 AddDebrisEffect(&PodRaceKey[key], world->debris_sys->entries[54].effect, 0.0f, 0.0f, 0.0f);
             } else {
                 u16 angle = object->apiobj.field_0x276;
-                f32 sine = NuTrigTable[angle >> 1];
-                f32 cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
+                f32 cosine = NU_COS_LUT(angle);
+                f32 sine = NU_SIN_LUT(angle);
                 matrix.m01 = 0.0f;
                 matrix.m02 = sine;
                 matrix.m10 = -sine;
