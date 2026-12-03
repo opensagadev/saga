@@ -1004,9 +1004,9 @@ void MenuUpdateStoreRestoring(MENU_s *menu) {
     if (restoring_pack_count <= 10) {
         for (i32 i = 0; i < 11; ++i) {
             if (NuIOS_IsProductPurchased(StorePack[i].product_id) != 0 && (restoring_pack_bits & (1u << i)) == 0) {
-                restoring_wait = 3.0f;
                 restoring_pack_bits |= 1u << i;
                 restoring_pack_list[restoring_pack_count++] = i;
+                restoring_wait = 3.0f;
             }
         }
     }
@@ -1014,9 +1014,9 @@ void MenuUpdateStoreRestoring(MENU_s *menu) {
     if (restoring_bundle_count <= 2) {
         for (i32 i = 0; i < 3; ++i) {
             if (NuIOS_IsProductPurchased(StoreBundle[i].name) != 0 && (restoring_bundle_bits & (1u << i)) == 0) {
-                restoring_wait = 3.0f;
                 restoring_bundle_bits |= 1u << i;
                 restoring_bundle_list[restoring_bundle_count++] = i;
+                restoring_wait = 3.0f;
             }
         }
     }
