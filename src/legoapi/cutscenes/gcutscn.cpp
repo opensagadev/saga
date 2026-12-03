@@ -589,7 +589,7 @@ void NuGCutSceneRemapFocusIdToLocaterNum(NUGCUTSCENE_s *cutscene, VARIPTR *buffe
 
 extern "C" {
     NUGCUTSCENE_s *NuGCutSceneLoad(char *name, VARIPTR *buf, VARIPTR *buf_end, i32 flags) {
-        char path[1036];
+        char path[1024];
         usize available = buf_end->addr - buf->addr;
         strcpy(path, name);
         buf->addr = ALIGN(buf->addr, 0x10);
@@ -600,8 +600,8 @@ extern "C" {
         NUGCUTSCENE_s *cutscene = reinterpret_cast<NUGCUTSCENE_s *>(buf->void_ptr);
 
         if (cutscene->version > 9) {
-            isize anim_delta = reinterpret_cast<isize>(cutscene) - cutscene->relocation_delta;
             cutscene->string_delta = reinterpret_cast<isize>(cutscene) - cutscene->string_delta;
+            isize anim_delta = reinterpret_cast<isize>(cutscene) - cutscene->relocation_delta;
             cutscene->loaded_size = bytes;
             cutscene->relocation_delta = anim_delta;
             if ((cutscene->flags & 8) != 0) {
@@ -611,25 +611,26 @@ extern "C" {
                 return cutscene;
             }
             NuGCutSceneFixPtrsAnims(cutscene, anim_delta);
-            if ((cutscene->flags & 1) != 0 && flags == 0) {
-                usize stream_buffer = ALIGN(cutscene->field_4c + buf->addr, 0x10);
-                cutscene->stream_buffer_0 = reinterpret_cast<NUGCUTSCENE_s *>(stream_buffer);
-                stream_buffer += cutscene->stream_buffer_size;
-                if (NumCommonStreamingBuffers == 0) {
-                    stream_buffer = ALIGN(stream_buffer + 0x400, 0x10);
-                    cutscene->stream_buffer_1 = reinterpret_cast<NUGCUTSCENE_s *>(stream_buffer);
-                    buf->addr = stream_buffer + cutscene->stream_buffer_size + 0x400;
-                } else {
-                    buf->addr = stream_buffer + 0x400;
-                }
-                const i32 length = NuStrLen(name);
-                char *filename = reinterpret_cast<char *>(buf->void_ptr);
-                buf->addr += length + 4;
-                NuStrCpy(filename, name);
-                cutscene->filename = filename;
-            } else {
+            if ((cutscene->flags & 1) == 0 || flags != 0) {
                 buf->addr += bytes;
+                NuGCutSceneRemapFocusIdToLocaterNum(cutscene, buf);
+                return cutscene;
             }
+            usize stream_buffer = ALIGN(cutscene->field_4c + buf->addr, 0x10);
+            cutscene->stream_buffer_0 = reinterpret_cast<NUGCUTSCENE_s *>(stream_buffer);
+            stream_buffer += cutscene->stream_buffer_size;
+            if (NumCommonStreamingBuffers == 0) {
+                stream_buffer = ALIGN(stream_buffer + 0x400, 0x10);
+                cutscene->stream_buffer_1 = reinterpret_cast<NUGCUTSCENE_s *>(stream_buffer);
+                buf->addr = stream_buffer + cutscene->stream_buffer_size + 0x400;
+            } else {
+                buf->addr = stream_buffer + 0x400;
+            }
+            const i32 length = NuStrLen(name);
+            char *filename = reinterpret_cast<char *>(buf->void_ptr);
+            buf->addr += length + 4;
+            NuStrCpy(filename, name);
+            cutscene->filename = filename;
             NuGCutSceneRemapFocusIdToLocaterNum(cutscene, buf);
             return cutscene;
         }
