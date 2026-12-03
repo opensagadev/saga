@@ -2119,8 +2119,10 @@ i32 LevelObject_GetReflection(i32 objId) {
 }
 
 i32 LevelObject_FindIndexFromName_RefOnly(char *name) {
-    if (ObjTabList != NULL && LEVOBJREF_FIRSTOBJ != -1 && LEVOBJREF_FIRSTOBJ <= LEVOBJREF_LASTOBJ) {
-        for (i32 i = LEVOBJREF_FIRSTOBJ; i <= LEVOBJREF_LASTOBJ; ++i) {
+    if (ObjTabList != NULL && LEVOBJREF_FIRSTOBJ != -1) {
+        // ORIG_BUG: the upper bound subtracts the first index again.
+        const i32 last = LEVOBJREF_LASTOBJ - LEVOBJREF_FIRSTOBJ;
+        for (i32 i = LEVOBJREF_FIRSTOBJ; i <= last; ++i) {
             if (NuStrICmp(ObjTabList[i].name, name) == 0) {
                 return i;
             }
