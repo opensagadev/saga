@@ -5028,10 +5028,10 @@ __used__ static i32 Action_NoTerrain(AISYS *sys, AISCRIPTPROCESS *processor, AIP
     (void)processor;
     (void)param_6;
     if (packet != NULL && packet->owner != NULL && param_5 != 0) {
-        packet->owner->apiobj.flags_low |= 0x20;
+        packet->owner->apiobj.no_terrain = 1;
         for (i32 index = 0; index < param_4; ++index) {
             if (NuStrICmp(params[index], "false") == 0) {
-                packet->owner->apiobj.flags_low &= static_cast<u8>(~0x20u);
+                packet->owner->apiobj.no_terrain = 0;
             }
         }
     }
@@ -5060,10 +5060,10 @@ static __used__ i32 Action_IgnoreWallSplines(AISYS_s *, AISCRIPTPROCESS_s *, AIP
                                              i32 param_count, i32 first_time, f32) {
     if (packet != NULL) {
         if (first_time != 0) {
-            packet->movement_flags |= 0x80;
+            packet->wall_spline_mode = 1;
             for (i32 index = 0; index < param_count; ++index) {
                 if (NuStrICmp(params[index], "false") == 0) {
-                    packet->movement_flags &= static_cast<u8>(~0x80u);
+                    packet->wall_spline_mode = 0;
                 }
             }
         }
@@ -5514,15 +5514,12 @@ eduimenu_s *antinodeEditor_Process(nupad_s *pad) {
 
 static f32 Condition_PlayerToLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *void_arg) {
     NUVEC difference;
-    AILOCATOR *locator = static_cast<AILOCATOR *>(void_arg);
-    if (packet != NULL) {
-        if (sys != NULL && sys->player_1 != NULL) {
-            if (locator == NULL) {
-                locator = processor->unknown_a4;
-            }
-            if (locator != NULL) {
-                return NuVecDist(&sys->player_1->position, &locator->position, &difference);
-            }
+    if (packet != NULL && sys != NULL && sys->player_1 != NULL) {
+        if (void_arg == NULL) {
+            void_arg = processor->unknown_a4;
+        }
+        if (void_arg != NULL) {
+            return NuVecDist(&sys->player_1->position, &static_cast<AILOCATOR *>(void_arg)->position, &difference);
         }
     }
     return 3.402823466e+38f;
@@ -18191,9 +18188,9 @@ void creatureEditor_Render(i32 x, i32 y, float xscale, float yscale) {
 static __used__
     CREATURE_EDITOR_REGPARM1 void creatureEditor_Updated(EDCREATURE_s *creature) {
     CreatureEditorRecord *record = reinterpret_cast<CreatureEditorRecord *>(creature);
+    nuvec_s position;
     record->valid_positions = 1;
     for (i32 i = 1; i < record->group_count; ++i) {
-        nuvec_s position;
         if (creatureEditor_CalculatePos(creature, i, &position, 1)) {
             record->valid_positions |= static_cast<u32>(1ULL << i);
         }
@@ -18220,7 +18217,7 @@ static __used__ void creatureEditor_cb_nacross(eduimenu_s *, eduiitem_s *item, u
     CreatureEditorRecord *creature = creatureEditor_Current();
     if (creature != nullptr) {
         creature->across_count = static_cast<i32>(reinterpret_cast<edui_slider_s *>(item)->value);
-        creatureEditor_Updated(reinterpret_cast<EDCREATURE_s *>(creature));
+        creatureEditor_Updated(reinterpret_cast<EDCREATURE_s *>(creatureEditor_Current()));
     }
 }
 

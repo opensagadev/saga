@@ -2711,10 +2711,10 @@ static i32 Action_CanCollideWithObjects(AISYS *, AISCRIPTPROCESS *, AIPACKET *pa
     if (object == NULL)
         return 1;
     if (first_time) {
-        object->field_0xf02 &= ~8;
+        object->can_collide_with_objects = 0;
         for (i32 index = 0; index < param_count; ++index) {
             if (NuStrICmp(params[index], "TRUE") == 0)
-                object->field_0xf02 |= 8;
+                object->can_collide_with_objects = 1;
         }
     }
     return 1;
@@ -2797,10 +2797,10 @@ __used__ static i32 Action_ImmuneToBolts(AISYS *sys, AISCRIPTPROCESS *processor,
     GameObject_s *object = packet != NULL && packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
     if (object != NULL) {
         if (param_5 != 0) {
-            object->field_0xefa |= 8;
+            object->immune_to_bolts = 1;
             for (i32 index = 0; index < param_4; ++index) {
                 if (NuStrICmp(params[index], "false") == 0) {
-                    object->field_0xefa &= static_cast<u8>(~8u);
+                    object->immune_to_bolts = 0;
                 }
             }
         }
@@ -2977,13 +2977,13 @@ static i32 Action_PressSpecialButton(AISYS *, AISCRIPTPROCESS *processor, AIPACK
                 processor->hold_special_button = 1;
         }
     }
-    object->pad_gamepad->buttons_pressed |= GAMEPAD_SPECIAL;
-    i32 result = 1;
-    if (processor->hold_special_button != 0) {
-        object->pad_gamepad->buttons_held |= GAMEPAD_SPECIAL;
-        result = 0;
-    }
-    return result;
+    GAMEPAD_s *pad = object->pad_gamepad;
+    u32 button = GAMEPAD_SPECIAL;
+    pad->buttons_pressed |= button;
+    if (processor->hold_special_button == 0)
+        return 1;
+    pad->buttons_held |= button;
+    return 0;
 }
 
 static i32 Action_DeflectPlayersPart(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char **params, i32 param_count,
@@ -3086,10 +3086,10 @@ static i32 Action_CharClipToBlobShadows(AISYS *, AISCRIPTPROCESS *, AIPACKET *pa
     if (object == NULL)
         return 1;
     if (first_time != 0) {
-        object->jump_input_flags |= 0x80;
+        object->field_0xf04_bit7 = 1;
         for (i32 index = 0; index < param_count; ++index) {
             if (NuStrICmp(params[index], "false") == 0)
-                object->jump_input_flags &= ~0x80;
+                object->field_0xf04_bit7 = 0;
         }
     }
     return 1;
@@ -3635,13 +3635,14 @@ __used__ static i32 Action_WalkBackwards(AISYS *sys, AISCRIPTPROCESS *processor,
         }
     }
 
-    GameObject_s *owner = packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
-    GameObject_s *opponent = static_cast<GameObject_s *>(packet->opponent);
-    if (owner != NULL && opponent != NULL) {
-        AIMoveInstruction(packet, &opponent->ai.last_path_position, opponent->ai.mover_height, &opponent->ai.path_info,
+    APIOBJECT *opponent = packet->opponent_object;
+    if (opponent != NULL && opponent->ai != NULL) {
+        GameObject_s *owner = packet->owner->apiobj.objptr;
+        AIPACKET *opponent_ai = opponent->ai;
+        AIMoveInstruction(packet, &opponent_ai->last_path_position, opponent_ai->mover_height, &opponent_ai->path_info,
                           AIPACKET_MOVEMENT_RETREAT, packet->movement_instruction_parameter);
         owner->field_0xefd |= 0x80;
-        packet->goal_speed_mode = 1; // GameAIActionParseSpeed's WALK mode.
+        owner->ai.goal_speed_mode = 1; // GameAIActionParseSpeed's WALK mode.
     }
     return 0;
 }
@@ -7853,9 +7854,9 @@ __used__ static i32 Action_SetPathCnxFlag(AISYS *sys, AISCRIPTPROCESS *processor
     char *to = NULL;
     u32 add_flags = 0;
     u32 remove_flags = 0;
-    i32 set = 1;
     i32 both_ways = 0;
-    for (i32 index = 0; index < param_count; ++index) {
+    i32 set = 1;
+    for (i32 index = 0; index != param_count; ++index) {
         char *match = NuStrIStr(params[index], "from=");
         if (match != NULL) {
             from = match + 5;
@@ -9246,8 +9247,8 @@ __used__ static i32 Action_ForcePush(AISYS *sys, AISCRIPTPROCESS *processor, AIP
             object->takeover_entry_target != NULL && processor->action_data_3 == NULL) {
             object->pad_gamepad->allocated_5a |= 0x10;
             object->force_push_target = object->takeover_entry_target;
-            object->character_context = -1;
             u8 highlight = processor->action_data_1 & 1;
+            object->character_context = -1;
             object->field_0xe22 &= ~2;
             object->force_highlighted = highlight;
             FindForcePushTarget(object, 0, 0);
