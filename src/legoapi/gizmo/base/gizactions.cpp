@@ -213,7 +213,7 @@ static void GizActions_PlayForce(GIZFLOW_s *flow, FLOWBOX_s *, char **params, in
     }
     if (forwards != 0) {
         if (snap != 0) {
-            force->runtime_flags |= 0x80;
+            force->runtime_pending_completion = 1;
             GameAnimSet_JumpToEnd(force->anim_set);
         } else {
             GizForce_PlayForwards(force);

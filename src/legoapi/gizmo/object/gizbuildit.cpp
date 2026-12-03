@@ -309,7 +309,7 @@ static void GizBuildIts_StoreProgress(void *, void *data, void *progress_ptr) {
         if ((buildit.availability_flags & GIZBUILDIT_AVAILABILITY_ACTIVE) == 0) {
             progress->active[word] &= ~bit;
         }
-        if ((buildit.field_0x83 & GIZBUILDIT_RUNTIME_REWARD_RELEASED) != 0) {
+        if (buildit.reward_released) {
             progress->reward_released[word] |= bit;
         }
         progress->built_object_count[index] = buildit.built_object_count;
@@ -830,8 +830,8 @@ static void GizBuildIts_LateUpdate(void *world_ptr, void *data, float) {
                 GameAudio_PlaySfx(BUILDIT_SFX_COMPLETE, &finish_position, 0, 0);
                 NewRumbleAllPlayers(0.75f, 0.1f, 0, 0);
                 GameCam_Judder(GameCam, -0.4f, 0, NULL);
-                if ((buildit.field_0x83 & GIZBUILDIT_RUNTIME_REWARD_RELEASED) == 0) {
-                    buildit.field_0x83 |= GIZBUILDIT_RUNTIME_REWARD_RELEASED;
+                if (!buildit.reward_released) {
+                    buildit.reward_released = 1;
                     const i32 hearts = ReleaseHearts();
                     if (buildit.completion_score != 0 || hearts != 0) {
                         NuVecRotateX(&reward_direction, &v010, static_cast<u16>(buildit.field_0x60));
@@ -1089,7 +1089,7 @@ static void GizmoBuildit_SetVisibility(GIZMO *gizmo, i32 visible) {
 
 void GizBuildit_Reset(GIZBUILDIT_s *buildit, void *world_ptr) {
     buildit->availability_flags |= GIZBUILDIT_AVAILABILITY_ACTIVE | GIZBUILDIT_AVAILABILITY_VISIBLE;
-    buildit->field_0x83 &= static_cast<u8>(~GIZBUILDIT_RUNTIME_REWARD_RELEASED);
+    buildit->reward_released = 0;
 
     buildit->position = buildit->file_position;
     buildit->start_position = buildit->position;
@@ -1333,7 +1333,7 @@ static void GizmoBuildit_Activate(GIZMO *gizmo, i32 active) {
     }
 
     if ((buildit->state_flags & GIZBUILDIT_STATE_REISSUE_REWARD_ON_ACTIVATE) != 0) {
-        buildit->field_0x83 &= static_cast<u8>(~GIZBUILDIT_RUNTIME_REWARD_RELEASED);
+        buildit->reward_released = 0;
     }
     if (buildit->linked_buildit == NULL) {
         GameAnimSet_JumpToStart(buildit->anim_set);

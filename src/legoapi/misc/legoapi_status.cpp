@@ -565,7 +565,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
             }
             return;
         }
-        if ((p.mode_flags & 1) != 0 && area != -1) {
+        if (p.bonus_mode && area != -1) {
             p.field_0xb0 = (p.field_0xb0 & 0xdf) | ((BonusWinner & 1) << 5);
             p.elapsed_time = BonusTimer.time_elapsed;
             p.previous_best_time = Game.area_save[area].challenge_trial_time;
@@ -579,7 +579,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
                 p.new_best_time = p.elapsed_time;
                 Game.area_save[area].challenge_trial_time = p.elapsed_time;
             }
-            if ((p.mode_flags & 2) == 0) {
+            if (!p.super_bonus_mode) {
                 AddStatusStage(&p, 20, 0);
                 if (p.elapsed_time < p.previous_best_time)
                     AddStatusStage(&p, 3, 0);
@@ -737,7 +737,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
                 p.newly_completed = 1;
                 AddToCompletionPoints(POINTS_PER_STORY);
                 gold = 0;
-                if ((p.mode_flags & 1) == 0 && (p.area->flags & 0x800) == 0)
+                if (!p.bonus_mode && (p.area->flags & 0x800) == 0)
                     gold = AddGoldBrickMessage(&p, tLEVELCOMPLETE);
                 if (p.episode != NULL && Episode_IsComplete(p.episode, NULL) != 0)
                     completed_episode = static_cast<i8>(p.area->episode_index);
@@ -813,7 +813,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
                         sprintf(event, "truejedi_%s_awarded", p.area->file);
                         NuIOS_RecordFlurryEvent(event);
                     }
-                } else if (p.collected_score > 0.0f && (p.mode_flags & 8) == 0)
+                } else if (p.collected_score > 0.0f && !p.saved_and_exited)
                     AddStatusStage(&p, 2, 0);
             }
         }
@@ -838,7 +838,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
         }
         if (Game.field_0x7c26[0] > p.previous_gold_bricks)
             AddStatusStage(&p, 19, 0);
-        if ((p.mode_flags & 8) == 0)
+        if (!p.saved_and_exited)
             AddStatusStage(&p, 9, 0);
         AddStatusStage(&p, 10, 0);
         if (netclient == 0)
@@ -1071,7 +1071,7 @@ void Status_DrawPromptMenu(STATUSPACKET_s *packet, i32 selected, float alpha) {
     labels[1] = -1;
     MENU_s *menu = &GameMenu[GameMenuLevel];
     bool locked = false;
-    if ((packet->mode_flags & 1) != 0 || packet->challenge_state != 0) {
+    if (packet->bonus_mode || packet->challenge_state != 0) {
         labels[0] = tRESTART;
         labels[1] = tMAP;
     } else if (packet->mission_state != 0) {
@@ -1106,7 +1106,7 @@ void Status_DrawPromptMenu(STATUSPACKET_s *packet, i32 selected, float alpha) {
         Hint_Draw(-1);
         y = 0.48999998f;
     }
-    if ((packet->mode_flags & 1) != 0) {
+    if (packet->bonus_mode) {
         y += 0.075f;
     }
     for (i32 i = 0; i < count; ++i) {
@@ -1329,7 +1329,7 @@ void FinishStatusPacket(i32 choice) {
     }
     NewLData = HUB_LDATA;
     if (choice == 0 &&
-        ((StatusPacket.mode_flags & 1) != 0 || StatusPacket.challenge_state != 0 || StatusPacket.mission_state != 0)) {
+        (StatusPacket.bonus_mode || StatusPacket.challenge_state != 0 || StatusPacket.mission_state != 0)) {
         NewLData = Area_FindNextPlayLevel(ADataList[StatusPacket.area->index].levels[0]);
         ResetBits = 0xffffffbf;
         reset_area = 1;
@@ -1349,15 +1349,15 @@ void FinishStatusPacket(i32 choice) {
             grab_screen_image = 1;
         } else {
             loadareacharacters_no_backdrop_reset = 1;
-            if ((StatusPacket.mode_flags & 4) != 0) {
+            if (StatusPacket.super_story_mode) {
                 finishloop_backdroponly = 1;
             }
         }
-    } else if ((StatusPacket.mode_flags & 4) != 0 ||
+    } else if (StatusPacket.super_story_mode ||
                ((StatusPacket.area->flags & 4) != 0 && (StatusPacket.field_0xb0 & 0x40) == 0)) {
         NewLData = CREDITS_LDATA;
     }
-    if ((StatusPacket.mode_flags & 8) != 0) {
+    if (StatusPacket.saved_and_exited) {
         NewLData = HUB_LDATA;
     }
     if (NewLData->area_index != -1 && (ADataList[NewLData->area_index].flags & 0x40) != 0 &&

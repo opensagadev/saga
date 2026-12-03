@@ -906,7 +906,7 @@ giz_freeplay:
                     level = world->current_level;
                     if ((((level == TITLES_LDATA) || ((level->flags & LEVEL_STATUS) != 0)) ||
                          (level == CREDITS_LDATA)) ||
-                        ((level == STATUS_LDATA) && ((StatusPacket.mode_flags & STATUS_MODE_SUPERSTORY) != 0))) {
+                        ((level == STATUS_LDATA) && StatusPacket.super_story_mode)) {
                         BackDrop_Draw(1.0f, 0);
                     }
 

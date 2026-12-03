@@ -1148,7 +1148,7 @@ static __used__ void BackDrop_Alpha(float *alpha) {
             return;
         }
         if ((level->flags & 0x400) != 0 && StatusPacket.status_flags != 0 && StatusPacket.stage->type == 12 &&
-            (StatusPacket.mode_flags & 0x10) == 0) {
+            !StatusPacket.continue_story) {
             const f32 time = StatusPacket.stage->field_0x18;
             if (time < 0.5f) {
                 *alpha = 1.0f - (time + time);

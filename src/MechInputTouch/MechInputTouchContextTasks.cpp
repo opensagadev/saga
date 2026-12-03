@@ -720,7 +720,8 @@ void MechTouchTaskPlannedGoTo::AnalysePath() {
                 if (field_6fe == 0) {
                     MoveToMarker *marker = MechSystems::Get()->NewMoveToMarker(marker_position);
                     if (marker != NULL) {
-                        marker->flags |= 3;
+                        marker->field_108_0 = 1;
+                        marker->field_108_1 = 1;
                     }
                 }
             }

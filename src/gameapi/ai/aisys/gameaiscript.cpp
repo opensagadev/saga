@@ -3583,7 +3583,7 @@ static void *Condition_OnForcePlatformInit(AISYS_s *, char *name, AISCRIPT_s *) 
     GIZMO_s *gizmo = GizmoFindByName(WORLD->gizmo_sys, force_gizmotype_id, name);
     if (gizmo != NULL) {
         GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
-        if (force != NULL && (force->runtime_flags & 1) != 0)
+        if (force != NULL && force->runtime_has_platform)
             return force;
     }
     return NULL;
@@ -4810,7 +4810,7 @@ __used__ static i32 Action_UseForce(AISYS *, AISCRIPTPROCESS *processor, AIPACKE
     }
 
     if (triggered_by_hit != 0) {
-        force->runtime_flags |= GIZFORCE_RUNTIME_PENDING_COMPLETION;
+        force->runtime_pending_completion = 1;
         return 0;
     }
 
@@ -4828,7 +4828,7 @@ __used__ static i32 Action_UseForce(AISYS *, AISCRIPTPROCESS *processor, AIPACKE
 
 invalid_category:
     if (triggered_by_hit != 0) {
-        force->runtime_flags |= GIZFORCE_RUNTIME_PENDING_COMPLETION;
+        force->runtime_pending_completion = 1;
     } else if (FreePlay != 0) {
         processor->action_timer -= elapsed;
         if (0.0f > processor->action_timer) {

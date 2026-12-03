@@ -830,7 +830,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
             }
             if (DoubleJump_JediSlam != 0 && (animation_set & 0x10) != 0 && (touch_action || action_pressed != 0) &&
                 (vertical_speed > -1.25f || touch_action) && variant_flags >= 0 &&
-                ((movement_state == 0 && (object->jump_sequence == 2 || (game_character->field_0x98 & 0x20) != 0)) ||
+                ((movement_state == 0 && (object->jump_sequence == 2 || game_character->flag098_0_5)) ||
                  object->action_movement_state == 1 || movement_state == 2) &&
                 LEGOACT_SLAM != -1 && object->apiobj.character_model->model_data_b[LEGOACT_SLAM] != NULL) {
                 if (Slam_Start(object, SLAMJUMPSPEED) != 0) {

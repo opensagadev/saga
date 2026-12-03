@@ -694,11 +694,11 @@ void Save_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, float elapse
     if (packet->save_state == 3) {
         stage->field_0x18 += elapsed;
         if (stage->field_0x18 >= stage->field_0x1c) {
-            if ((packet->mode_flags & 4) != 0 || packet->prompt_choice != 0 || (packet->field_0xb0 & 0x40) != 0 ||
+            if (packet->super_story_mode || packet->prompt_choice != 0 || (packet->field_0xb0 & 0x40) != 0 ||
                 packet->challenge_state != 0 || packet->mission_state != 0) {
                 NextStatusStage(packet);
             } else {
-                packet->mode_flags |= 0x10;
+                packet->continue_story = 1;
                 NextStatusStage(packet);
             }
         }
@@ -1253,7 +1253,7 @@ void Prompt_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, float elap
                         } else if (((packet->field_0xb0 & 0x48) == 8 &&
                                     (packet->next_area == -1 || (packet->area->flags & 2) != 0 ||
                                      Game.area_save[packet->next_area].complete != 0)) ||
-                                   (packet->mode_flags & 1) != 0 || packet->challenge_state != 0 ||
+                                   packet->bonus_mode || packet->challenge_state != 0 ||
                                    packet->mission_state != 0) {
                             if (status_prompt > 0) {
                                 if (((buttons | pad->left_directions) & GAMEPAD_DUP) != 0) {
