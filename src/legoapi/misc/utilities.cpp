@@ -1148,9 +1148,9 @@ i32 LineCrossedXZ(f32 ax, f32 az, f32 bx, f32 bz, f32 cx, f32 cz, f32 dx, f32 dz
 f32 RatioAlongLineXZ(nuvec_s *point, nuvec_s *start, nuvec_s *end) {
     f32 dx = end->x - start->x;
     f32 dz = end->z - start->z;
-    i32 angle = -NuAtan2D(dx, dz);
-    f32 sine = NuTrigTable[static_cast<u16>(static_cast<u16>(angle) / 2)];
-    f32 cosine = NuTrigTable[((static_cast<u16>(angle) + 0x4000) >> 1) & 0x7fff];
+    u16 angle = -NuAtan2D(dx, dz);
+    f32 sine = NuTrigTable[angle / 2];
+    f32 cosine = NU_COS_LUT(angle);
     f32 px = point->x - start->x;
     f32 pz = point->z - start->z;
     f32 along = pz * cosine - px * sine;

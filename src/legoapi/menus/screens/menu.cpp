@@ -344,8 +344,10 @@ static __used__ void MenuDrawHowToPlay(MENU *menu) {
     NuStrCat(text, " (");
     if (TestForController() != 0 && TTab[tCONTROLLER] != NULL) {
         NuStrCat(text, TTab[tCONTROLLER]);
+    } else if (MechInputTouchSystem::s_baseControlMode != 0) {
+        NuStrCat(text, TTab[tTOUCH]);
     } else {
-        NuStrCat(text, MechInputTouchSystem::s_baseControlMode != 0 ? TTab[tTOUCH] : TTab[tCONSOLE]);
+        NuStrCat(text, TTab[tCONSOLE]);
     }
     NuStrCat(text, ")");
     GameDrawMenuEntry(menu, text);

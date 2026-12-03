@@ -445,8 +445,8 @@ void Teleport_NetMoveCode(GameObject_s *object) {
     }
 
     if (NuSpecialExistsFn(&ObjectTeleport(object)->flap2_special) &&
-        !(NuVecDistSqr(&object->apiobj.collision_position, NuSpecialGetDrawPos(&ObjectTeleport(object)->flap2_special),
-                       NULL) >= 0.36f)) {
+        NuVecDistSqr(&object->apiobj.collision_position, NuSpecialGetDrawPos(&ObjectTeleport(object)->flap2_special),
+                     NULL) < 0.36f) {
         ObjectTeleport(object)->field_7a = flap2_rotation;
         if ((object->context_x_rotation & 2) == 0) {
             object->context_x_rotation |= 2;
