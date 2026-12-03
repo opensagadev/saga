@@ -820,16 +820,16 @@ extern "C" {
     // GCC 4.7 emits these file-scope objects in reverse declaration order, so
     // each group below mirrors the original linked order in reverse.
     ed_module_s edbridesc = {NULL, NULL, "Bridge Editor", edbriInit, edbriClose,  edbriEnter, NULL, NULL,
-                             NULL, NULL, 0x64697262,      edbriProc, edbriRender, NULL};
+                             NULL, NULL, 0x64697262,      edbriProc, edbriRender, 0};
     ed_module_s edanimdesc = {NULL, NULL, "Anim Editor", edanimInit, edanimClose, edanimEnter,  NULL,
-                              NULL, NULL, NULL,          0x6d696e61, edanimProc,  edanimRender, NULL};
+                              NULL, NULL, NULL,          0x6d696e61, edanimProc,  edanimRender, 0};
     ed_module_s edptldesc = {NULL,       NULL,       "Particle Positioner",
                              edppInit,   edppClose,  edppEnter,
                              NULL,       edppApply,  NULL,
                              NULL,       0x706c7470, edppProc,
-                             edppRender, NULL};
+                             edppRender, 0};
     ed_module_s edgradesc = {NULL, NULL, "Grass Editor", edgraInit,  edgraClose, edgraEnter,  NULL,
-                             NULL, NULL, NULL,           0x73617267, edgraProc,  edgraRender, NULL};
+                             NULL, NULL, NULL,           0x73617267, edgraProc,  edgraRender, 0};
     i32 edpp_create_type = -1;
     f32 edpp_scale_factor = 1.0f;
     i32 edptl_repeatboxxzlock = 1;

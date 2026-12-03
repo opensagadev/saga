@@ -363,7 +363,7 @@ static void edpartDeleteAllInstanceDuplicates(eduimenu_s *menu, eduiitem_s *, u3
 
 extern "C" {
     ed_module_s edpartdesc = {NULL,        NULL, "PART Editor", edpartInit, edpartClose, edpartEnter,  NULL,
-                              edpartApply, NULL, NULL,          0x74726170, edpartProc,  edpartRender, NULL};
+                              edpartApply, NULL, NULL,          0x74726170, edpartProc,  edpartRender, 0};
 }
 
 struct rtlset;

@@ -153,7 +153,7 @@ extern "C" {
                                 0x656d6974,
                                 ThingManager::edTimingProc,
                                 ThingManager::edTimingRender,
-                                NULL};
+                                0};
 }
 
 i32 BaseThing::RemoveDependancies(ThingRemoveData *) {

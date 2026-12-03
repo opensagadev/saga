@@ -1005,7 +1005,7 @@ extern "C" {
 extern "C" {
     static __used__ void cbMMRegSel(eduimenu_s *, eduiitem_s *selected, u32) {
         ed_curr = static_cast<ed_module_s *>(selected->data_ptr);
-        if (!ed_curr->reserved) {
+        if (!ed_curr->flags) {
             ed_module_active = 1;
             if (ed_curr->activate)
                 ed_curr->activate();
@@ -2715,10 +2715,10 @@ extern "C" {
             menu->first = item;
         item->previous = menu->last;
         item->next = NULL;
-        menu->field_10 = 0;
         menu->last = item;
-        edui_last_item = item;
         menu->field_0c = item;
+        edui_last_item = item;
+        menu->field_10 = NULL;
     }
 
     void eduiMenuAddItemAfter(eduimenu_s *menu, eduiitem_s *item, eduiitem_s *after) {
@@ -5143,10 +5143,7 @@ extern "C" {
         if (menu->parent == NULL) {
             return menu;
         }
-        do {
-            menu = menu->parent;
-        } while (menu->parent != NULL);
-        return menu;
+        return eduiGetTopLevelParent(menu->parent);
     }
 
     eduimenu_s *eduiGetActiveMenuParent(void) {
@@ -5553,7 +5550,7 @@ extern "C" {
             for (eduiitem_s *item = ed_main_menu->first; item; item = item->next) {
                 if (item->data_ptr) {
                     ed_module_s *module = static_cast<ed_module_s *>(item->data_ptr);
-                    item->disabled = (reinterpret_cast<usize>(module->reserved) & 1) != 0;
+                    item->disabled = (module->flags & 1) != 0;
                 }
             }
             eduiMenuProcess(ed_main_menu, delta_time, pad);

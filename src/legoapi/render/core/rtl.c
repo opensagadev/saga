@@ -4104,7 +4104,7 @@ extern "C" {
                              edrtlInit,   edrtlClose, edrtlEnter,
                              edrtlLeave,  NULL,       NULL,
                              NULL,        0x2e6c7472, edrtlProc,
-                             edrtlRender, NULL};
+                             edrtlRender, 0};
 }
 
 extern "C" void rtlFrameUpdate(f32 frame_time) {

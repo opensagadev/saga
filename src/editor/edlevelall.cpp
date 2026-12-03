@@ -4768,7 +4768,10 @@ eduimenu_s *PropertyTool::GetNextDefaultActiveMenu(eduimenu_s *menu) {
     if (menu == NULL) {
         return edLevelActiveMenu;
     }
-    return menu == edLevelActiveMenu ? edLevelPinnedMenu : NULL;
+    if (menu == edLevelActiveMenu) {
+        return edLevelPinnedMenu;
+    }
+    return NULL;
 }
 
 eduimenu_s *GetMenuActiveChild(eduimenu_s *menu) {
@@ -6043,8 +6046,8 @@ void ClassObject::Set(char *name) {
         return;
     }
 
-    char class_name[128];
     char object_name[128];
+    char class_name[128];
     char candidate_name[128];
     // The original keeps this member lookup in a 16-byte aligned slot.
     EdMember member __attribute__((aligned(16)));

@@ -110,7 +110,7 @@ struct ed_module_s {
     u32 block_id;
     i32 (*process)(f32 delta_time, nupad_s *pad);
     void (*render)();
-    void *reserved;
+    u32 flags;
 };
 
 struct edui_slider_s : eduiitem_s {
