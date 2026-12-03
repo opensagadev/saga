@@ -11316,8 +11316,8 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
                                f32 frame_b, f32 blend) {
         if ((animation_a == NULL && animation_b == NULL) || render_count == 0)
             return NULL;
-        nuanimtime_s time_a __attribute__((aligned(16)));
-        nuanimtime_s time_b __attribute__((aligned(16)));
+        nuanimtime_s time_a;
+        nuanimtime_s time_b;
         if (animation_a != NULL)
             NuAnimDataCalcTime(animation_a, frame_a, &time_a);
         if (animation_b != NULL)
