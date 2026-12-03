@@ -71,31 +71,31 @@ static i32 BT_gdeb_moving_count;
 
 // Configuration entry point and parser callbacks share the original BT state.
 
-static __used__ void BT_canonlyhitplayers(nufpar_s *);
-static __used__ void BT_converge(nufpar_s *);
-static __used__ void BT_damage(nufpar_s *parser);
-static __used__ void BT_debris(nufpar_s *parser);
-static __used__ void BT_debris_moving(nufpar_s *parser);
-static __used__ void BT_duration(nufpar_s *parser);
-static __used__ void BT_glow_obj(nufpar_s *parser);
-static __used__ void BT_name(nufpar_s *parser);
-static __used__ void BT_no_collide(nufpar_s *);
-static __used__ void BT_nodeflect(nufpar_s *);
-static __used__ void BT_no_terrain(nufpar_s *);
-static __used__ void BT_obj(nufpar_s *parser);
-static __used__ void BT_part_hit(nufpar_s *parser);
-static __used__ void BT_radius(nufpar_s *parser);
-static __used__ void BT_rand_angle(nufpar_s *parser);
-static __used__ void BT_ref_glow_obj(nufpar_s *parser);
-static __used__ void BT_ref_obj(nufpar_s *parser);
-static __used__ void BT_scale(nufpar_s *parser);
-static __used__ void BT_sceneconfig(nufpar_s *parser);
-static __used__ void BT_sfx_hit(nufpar_s *parser);
-static __used__ void BT_sfx_shoot(nufpar_s *parser);
-static __used__ void BT_shadow_obj(nufpar_s *parser);
-static __used__ void BT_single_debris(nufpar_s *);
-static __used__ void BT_speed(nufpar_s *parser);
-static __used__ void BT_trooper_bolt(nufpar_s *);
+static void BT_canonlyhitplayers(nufpar_s *);
+static void BT_converge(nufpar_s *);
+static void BT_damage(nufpar_s *parser);
+static void BT_debris(nufpar_s *parser);
+static void BT_debris_moving(nufpar_s *parser);
+static void BT_duration(nufpar_s *parser);
+static void BT_glow_obj(nufpar_s *parser);
+static void BT_name(nufpar_s *parser);
+static void BT_no_collide(nufpar_s *);
+static void BT_nodeflect(nufpar_s *);
+static void BT_no_terrain(nufpar_s *);
+static void BT_obj(nufpar_s *parser);
+static void BT_part_hit(nufpar_s *parser);
+static void BT_radius(nufpar_s *parser);
+static void BT_rand_angle(nufpar_s *parser);
+static void BT_ref_glow_obj(nufpar_s *parser);
+static void BT_ref_obj(nufpar_s *parser);
+static void BT_scale(nufpar_s *parser);
+static void BT_sceneconfig(nufpar_s *parser);
+static void BT_sfx_hit(nufpar_s *parser);
+static void BT_sfx_shoot(nufpar_s *parser);
+static void BT_shadow_obj(nufpar_s *parser);
+static void BT_single_debris(nufpar_s *);
+static void BT_speed(nufpar_s *parser);
+static void BT_trooper_bolt(nufpar_s *);
 
 static NUFPCOMJMP BoltType_ConfigKeywords[] = {
     {const_cast<char *>("name"), BT_name},
@@ -142,9 +142,9 @@ i32 addbolt_noobjmom, addbolt_newsfx;
 NUVEC addbolt_newpos;
 i32 (*BoltInitSfxFn)(GameObject_s *);
 
-static __used__ void Bolt_Debris_Default(BOLT_s *bolt, nuvec_s *points, int point, nuvec_s *, int);
-static __used__ void Bolt_GetShootOrigin_Default(GameObject_s *object, nuvec_s *position);
-static __used__ i32 Bolt_GetShootDirection_Default(GameObject_s *object, nuvec_s *direction);
+static void Bolt_Debris_Default(BOLT_s *bolt, nuvec_s *points, int point, nuvec_s *, int);
+static void Bolt_GetShootOrigin_Default(GameObject_s *object, nuvec_s *position);
+static i32 Bolt_GetShootDirection_Default(GameObject_s *object, nuvec_s *direction);
 
 static inline i32 Bolt_HitScenery(BOLT_s *bolt, NUVEC *points, u8 *processed, WORLDINFO_s *world) {
     if (GizmoSys_BoltHit(world->gizmo_sys, world, bolt, points, &bolt->bounds_min, &bolt->bounds_max,
@@ -174,39 +174,39 @@ extern BOLTTYPE_s GlobalBoltType[44];
 // Retail keeps the whole body of RenderFileSel3 as the split-out .part clone;
 // the exported function only tests FS_Active.
 
-static __used__ void BT_nodeflect(nufpar_s *) {
+static void BT_nodeflect(nufpar_s *) {
     BT_bolttype->field_60 |= 0x100;
 }
 
-static __used__ void BT_converge(nufpar_s *) {
+static void BT_converge(nufpar_s *) {
     BT_bolttype->field_60 |= 0x400;
 }
 
-static __used__ void BT_canonlyhitplayers(nufpar_s *) {
+static void BT_canonlyhitplayers(nufpar_s *) {
     BT_bolttype->field_60 |= 0x80;
 }
 
-static __used__ void BT_no_terrain(nufpar_s *) {
+static void BT_no_terrain(nufpar_s *) {
     BT_bolttype->field_60 |= 4;
 }
 
-static __used__ void BT_no_collide(nufpar_s *) {
+static void BT_no_collide(nufpar_s *) {
     BT_bolttype->field_60 |= 0x10000;
 }
 
-static __used__ void BT_trooper_bolt(nufpar_s *) {
+static void BT_trooper_bolt(nufpar_s *) {
     BT_bolttype->field_60 |= 0x80000;
 }
 
-static __used__ void BT_single_debris(nufpar_s *) {
+static void BT_single_debris(nufpar_s *) {
     BT_bolttype->field_60 |= 0x40000000;
 }
 
-static __used__ void Bolt_GetShootOrigin_Default(GameObject_s *object, nuvec_s *position) {
+static void Bolt_GetShootOrigin_Default(GameObject_s *object, nuvec_s *position) {
     *position = object->apiobj.collision_position;
 }
 
-static __used__ i32 Bolt_GetShootDirection_Default(GameObject_s *object, nuvec_s *direction) {
+static i32 Bolt_GetShootDirection_Default(GameObject_s *object, nuvec_s *direction) {
     u16 angle = object->apiobj.movement_facing_angle;
     if (direction != NULL) {
         direction->x = NuTrigTable[static_cast<u16>(angle / 2)];
@@ -216,7 +216,7 @@ static __used__ i32 Bolt_GetShootDirection_Default(GameObject_s *object, nuvec_s
     return angle;
 }
 
-static __used__ void Bolt_Debris_Default(BOLT_s *bolt, nuvec_s *points, int point, nuvec_s *, int) {
+static void Bolt_Debris_Default(BOLT_s *bolt, nuvec_s *points, int point, nuvec_s *, int) {
     WORLDINFO_s *world = WorldInfo_CurrentlyActive();
     if (((bolt->flags & 0x40000200) == 0 && point == -1) || point == 0)
         AddGameDebris(world->debris_sys, bolt->hit_debris, &points[0]);
@@ -228,32 +228,32 @@ static __used__ void Bolt_Debris_Default(BOLT_s *bolt, nuvec_s *points, int poin
         AddPartDebris(world->part_debris_sys, bolt->hit_part_debris, &bolt->position);
 }
 
-static __used__ void BT_damage(nufpar_s *parser) {
+static void BT_damage(nufpar_s *parser) {
     BOLTTYPE_s *bolt_type = BT_bolttype;
     bolt_type->field_3c = static_cast<u8>(NuFParGetInt(parser));
 }
 
-static __used__ void BT_rand_angle(nufpar_s *parser) {
+static void BT_rand_angle(nufpar_s *parser) {
     BOLTTYPE_s *bolt_type = BT_bolttype;
     bolt_type->field_40 = static_cast<i32>(NuFParGetFloat(parser) * (65536.0f / 360.0f));
 }
 
-static __used__ void BT_scale(nufpar_s *parser) {
+static void BT_scale(nufpar_s *parser) {
     BOLTTYPE_s *bolt_type = BT_bolttype;
     bolt_type->field_20 = NuFParGetFloat(parser);
 }
 
-static __used__ void BT_radius(nufpar_s *parser) {
+static void BT_radius(nufpar_s *parser) {
     BOLTTYPE_s *bolt_type = BT_bolttype;
     bolt_type->field_1c = NuFParGetFloat(parser);
 }
 
-static __used__ void BT_duration(nufpar_s *parser) {
+static void BT_duration(nufpar_s *parser) {
     BOLTTYPE_s *bolt_type = BT_bolttype;
     bolt_type->field_14 = NuFParGetFloat(parser);
 }
 
-static __used__ void BT_speed(nufpar_s *parser) {
+static void BT_speed(nufpar_s *parser) {
     BOLTTYPE_s *bolt_type = BT_bolttype;
     bolt_type->field_10 = NuFParGetFloat(parser);
 }
@@ -292,21 +292,21 @@ static i32 Bolt_RayCast(BOLT_s *bolt, NUVEC *start, NUVEC *movement, f32 radius)
     return hit;
 }
 
-static __used__ void BT_sfx_hit(nufpar_s *parser) {
+static void BT_sfx_hit(nufpar_s *parser) {
     if (NuFParGetWord(parser) != 0) {
         BOLTTYPE_s *bolt_type = BT_bolttype;
         bolt_type->hit_sfx_id = static_cast<i16>(GetSfxId(parser->word_buf));
     }
 }
 
-static __used__ void BT_sfx_shoot(nufpar_s *parser) {
+static void BT_sfx_shoot(nufpar_s *parser) {
     if (NuFParGetWord(parser) != 0) {
         BOLTTYPE_s *bolt_type = BT_bolttype;
         bolt_type->shoot_sfx_id = static_cast<i16>(GetSfxId(parser->word_buf));
     }
 }
 
-static __used__ void BT_sceneconfig(nufpar_s *parser) {
+static void BT_sceneconfig(nufpar_s *parser) {
     if (NuFParGetWord(parser) == 0) {
         return;
     }
@@ -321,21 +321,21 @@ static __used__ void BT_sceneconfig(nufpar_s *parser) {
     }
 }
 
-static __used__ void BT_part_hit(nufpar_s *parser) {
+static void BT_part_hit(nufpar_s *parser) {
     if (NuFParGetWord(parser) != 0) {
         BOLTTYPE_s *bolt_type = BT_bolttype;
         bolt_type->field_38 = static_cast<i16>(FindPartDebris(BT_worldinfo->part_debris_sys, parser->word_buf));
     }
 }
 
-static __used__ void BT_debris(nufpar_s *parser) {
+static void BT_debris(nufpar_s *parser) {
     if (NuFParGetWord(parser) != 0) {
         BOLTTYPE_s *bolt_type = BT_bolttype;
         bolt_type->debris_id = static_cast<i16>(FindGameDebris(BT_worldinfo->debris_sys, parser->word_buf));
     }
 }
 
-static __used__ void BT_debris_moving(nufpar_s *parser) {
+static void BT_debris_moving(nufpar_s *parser) {
     if (BT_gdeb_moving_count > 1 || NuFParGetWord(parser) == 0) {
         return;
     }
@@ -350,19 +350,19 @@ static __used__ void BT_debris_moving(nufpar_s *parser) {
     BT_bolttype->moving_debris_counts[index] = static_cast<i16>(count);
 }
 
-static __used__ void BT_shadow_obj(nufpar_s *parser) {
+static void BT_shadow_obj(nufpar_s *parser) {
     if (NuFParGetWord(parser) != 0 && BT_scene != NULL) {
         NuSpecialFind(BT_scene, &BT_bolttype->specials.shadow_special, parser->word_buf, 1);
     }
 }
 
-static __used__ void BT_ref_glow_obj(nufpar_s *parser) {
+static void BT_ref_glow_obj(nufpar_s *parser) {
     if (NuFParGetWord(parser) != 0 && BT_scene != NULL) {
         NuSpecialFind(BT_scene, &BT_bolttype->specials.reference_glow_special, parser->word_buf, 1);
     }
 }
 
-static __used__ void BT_glow_obj(nufpar_s *parser) {
+static void BT_glow_obj(nufpar_s *parser) {
     if (NuFParGetWord(parser) != 0 && BT_scene != NULL) {
         if (NuSpecialFind(BT_scene, &BT_bolttype->specials.glow_special, parser->word_buf, 1) != 0) {
             BT_bolttype->specials.reference_glow_special = BT_bolttype->specials.glow_special;
@@ -370,13 +370,13 @@ static __used__ void BT_glow_obj(nufpar_s *parser) {
     }
 }
 
-static __used__ void BT_ref_obj(nufpar_s *parser) {
+static void BT_ref_obj(nufpar_s *parser) {
     if (NuFParGetWord(parser) != 0 && BT_scene != NULL) {
         NuSpecialFind(BT_scene, &BT_bolttype->specials.reference_object_special, parser->word_buf, 1);
     }
 }
 
-static __used__ void BT_obj(nufpar_s *parser) {
+static void BT_obj(nufpar_s *parser) {
     if (NuFParGetWord(parser) != 0 && BT_scene != NULL) {
         if (NuSpecialFind(BT_scene, &BT_bolttype->specials.object_special, parser->word_buf, 1) != 0) {
             BT_bolttype->specials.reference_object_special = BT_bolttype->specials.object_special;
@@ -384,7 +384,7 @@ static __used__ void BT_obj(nufpar_s *parser) {
     }
 }
 
-static __used__ void BT_name(nufpar_s *parser) {
+static void BT_name(nufpar_s *parser) {
     if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 15) {
         NuStrCpy(BT_bolttype->name, parser->word_buf);
     }
