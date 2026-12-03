@@ -4943,10 +4943,10 @@ __used__ static i32 Action_NoLosCheck(AISYS *sys, AISCRIPTPROCESS *processor, AI
 static i32 Action_SetFullPathSearch(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **params, i32 param_count,
                                     i32 first_time, f32) {
     if (packet != NULL && packet->owner != NULL && first_time != 0) {
-        packet->owner->apiobj.field_0x1fa &= ~8;
+        packet->owner->apiobj.no_full_path_search = 0;
         for (i32 i = 0; i < param_count; i++) {
             if (NuStrICmp(params[i], "false") == 0) {
-                packet->owner->apiobj.field_0x1fa |= 8;
+                packet->owner->apiobj.no_full_path_search = 1;
             }
         }
     }
@@ -4960,10 +4960,10 @@ __used__ static i32 Action_RequiresLOS(AISYS *sys, AISCRIPTPROCESS *processor, A
     (void)param_6;
     if (packet != NULL) {
         if (param_5 != 0) {
-            packet->runtime_flags |= 2;
+            packet->requires_los = 1;
             for (i32 index = 0; index < param_4; ++index) {
                 if (NuStrICmp(params[index], "false") == 0) {
-                    packet->runtime_flags &= static_cast<u8>(~2u);
+                    packet->requires_los = 0;
                 }
             }
         }
@@ -4992,10 +4992,10 @@ __used__ static i32 Action_CanSeeBehind(AISYS *sys, AISCRIPTPROCESS *processor, 
 static i32 Action_DontUseShadowTerrain(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **params,
                                        i32 param_count, i32 first_time, f32) {
     if (packet != NULL && packet->owner != NULL && first_time != 0) {
-        packet->owner->apiobj.flags_low |= 0x40;
+        packet->owner->apiobj.dont_use_shadow_terrain = 1;
         for (i32 i = 0; i < param_count; i++) {
             if (NuStrICmp(params[i], "false") == 0) {
-                packet->owner->apiobj.flags_low &= ~0x40;
+                packet->owner->apiobj.dont_use_shadow_terrain = 0;
             }
         }
     }
@@ -5005,10 +5005,10 @@ static i32 Action_DontUseShadowTerrain(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_
 static i32 Action_ShadowTerrain(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char **params, i32 param_count,
                                 i32 first_time, f32) {
     if (packet != NULL && packet->owner != NULL && first_time != 0) {
-        packet->owner->apiobj.flags_low |= 8;
+        packet->owner->apiobj.shadow_terrain = 1;
         for (i32 i = 0; i < param_count; i++) {
             if (NuStrICmp(params[i], "false") == 0) {
-                packet->owner->apiobj.flags_low &= ~8;
+                packet->owner->apiobj.shadow_terrain = 0;
             }
         }
     }
@@ -5018,10 +5018,10 @@ static i32 Action_ShadowTerrain(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, ch
 static i32 Action_FlatTerrain(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char **params, i32 param_count,
                               i32 first_time, f32) {
     if (packet != NULL && packet->owner != NULL && first_time != 0) {
-        packet->owner->apiobj.flags_low |= 0x10;
+        packet->owner->apiobj.flat_terrain = 1;
         for (i32 i = 0; i < param_count; i++) {
             if (NuStrICmp(params[i], "false") == 0) {
-                packet->owner->apiobj.flags_low &= ~0x10;
+                packet->owner->apiobj.flat_terrain = 0;
             }
         }
     }

@@ -373,7 +373,8 @@ typedef struct AIPACKET_s {
         u8 runtime_flags;
         u8 field_0x1e6;
         struct {
-            u8 : 2;
+            u8 : 1;
+            u8 requires_los : 1;
             u8 zero_acceleration : 1;
             u8 : 5;
         };
@@ -528,7 +529,11 @@ typedef struct APIOBJECT_s {
                     u8 : 1;
                     // Objects with this bit are not pushed apart by 2D collision resolution.
                     u8 flags_low_bit1 : 1;
-                    u8 : 5;
+                    u8 : 1;
+                    u8 shadow_terrain : 1;
+                    u8 flat_terrain : 1;
+                    u8 : 1;
+                    u8 dont_use_shadow_terrain : 1;
                     u8 is_player : 1;
                 };
             };
@@ -550,7 +555,9 @@ typedef struct APIOBJECT_s {
                 struct {
                     u8 object_flag_1fa_0 : 1;
                     u8 ignore_antinodes : 1;
-                    u8 object_flags_1fa_2_7 : 6;
+                    u8 : 1;
+                    u8 no_full_path_search : 1;
+                    u8 : 4;
                 };
             };
             u8 field_0x1fb;
