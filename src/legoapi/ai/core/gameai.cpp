@@ -1112,16 +1112,16 @@ void MakeBaddiesForgetAboutParty(i32 check_hostility) {
         object->ai.opponent = NULL;
         object->ai.opponent_metric = 1000000000.0f;
         object->ai.nearest_opponent = NULL;
-        object->ai.field_0xdc = 0;
+        object->ai.pending_nearest_opponent = 0;
         object->ai.nearest_opponent_metric = 1000000000.0f;
         object->ai.target_metric_e0 = 1000000000.0f;
-        object->ai.field_0xec = 0;
+        object->ai.pending_opponent = 0;
         object->ai.target_metric_f0 = 1000000000.0f;
         object->apiobj.field387_0x2a0 = 0;
         object->apiobj.field388_0x2a4 = 0;
         object->field_0xebc = 0;
         object->field_0xec0 = 0;
-        object->field_0xecc = 0;
+        object->alert_target = 0;
     }
     party_under_cover = 0;
     alert_timer = 0.0f;
@@ -1359,7 +1359,7 @@ i32 TryToTeleportToNextNode(GameObject_s *object, AIPATHNODE_s *node, i32 tightr
 }
 
 void SetSpecialMove(GameObject_s *object, AIPATHNODE_s *target, AIPATHNODE_s *node, char move) {
-    object->ai.field_0x180 = target;
+    object->ai.special_move_node = target;
     object->field_0x1092 = move;
     object->field_0x1093 = 0;
     object->special_move_node = node;
@@ -1368,7 +1368,7 @@ void SetSpecialMove(GameObject_s *object, AIPATHNODE_s *target, AIPATHNODE_s *no
 
 void ClearSpecialMove(GameObject_s *object) {
     object->special_move_progress = 1.0f;
-    object->ai.field_0x180 = NULL;
+    object->ai.special_move_node = NULL;
     object->field_0x1092 = 0;
     object->field_0x1093 = 0;
     object->special_move_node = NULL;
@@ -2147,8 +2147,8 @@ void GameAIProcess() {
                 (CanFightLikeAJedi(object) != 0 || object->id == id_GAMORREANGUARD)) {
                 if ((object->field_0xef8 & 1) != 0 || object->ai.opponent_object != NULL ||
                     (object->field_0xe22 & 8) != 0)
-                    object->field_0xed8 = DEFENDTIME;
-                if (object->field_0xed8 > 0.0f) {
+                    object->timer_ed8 = DEFENDTIME;
+                if (object->timer_ed8 > 0.0f) {
                     defend = true;
                     if ((object->field_0xe22 & 9) == 9)
                         object->pad_gamepad->buttons_pressed |= GAMEPAD_ACTION;
@@ -2165,10 +2165,10 @@ void GameAIProcess() {
                 (defend || (object->field_0xef8 & 0x30) != 0 ||
                  ((object->id == id_YODA || object->id == id_YODAGHOST) && !object->apiobj.player_controlled &&
                   object->apiobj.field_0x27c != -1))) {
-                if ((object->field_0xe22 & 1) == 0 && object->character_context != 7 && object->field_0xe32 == 0)
+                if ((object->field_0xe22 & 1) == 0 && object->character_context != 7 && object->weapon_scale_state == WEAPON_SCALE_IDLE)
                     object->pad_gamepad->buttons_pressed |= GAMEPAD_ACTION;
             } else if ((object->pad_gamepad->buttons_pressed & GAMEPAD_ACTION) == 0 && (object->field_0xe22 & 1) != 0 &&
-                       object->character_context != 6 && object->field_0xe32 == 0) {
+                       object->character_context != 6 && object->weapon_scale_state == WEAPON_SCALE_IDLE) {
                 object->pad_gamepad->buttons_pressed |= GAMEPAD_SPECIAL;
             }
         } else {
@@ -2639,9 +2639,9 @@ GameObject_s *AddDynamicCreature(i32 model, nuvec_s *position, i32 angle, char *
     object->ai.antinode_timer = 0.0f;
     object->apiobj.ai_awareness_mask = 0;
     object->ai_seen_mask = 0;
-    object->field_0xecc = 0;
-    object->field_0xed0 = 0;
-    object->field_0xed8 = 0;
+    object->alert_target = 0;
+    object->alert_target_timer = 0;
+    object->timer_ed8 = 0;
     object->ai.field_0x1e5_bit6 = 0;
     InitPlayerAI(object);
 
@@ -2728,9 +2728,9 @@ GameObject_s *AddDynamicCreature(i32 model, nuvec_s *position, i32 angle, char *
     object->apiobj.field_0x285 = 0;
     object->apiobj.field_0x1f4 ^= 0x100u;
     memset(&object->ai.path_info, 0, sizeof(object->ai.path_info));
-    object->ai.field_0x124 = -1;
-    object->ai.field_0x138 = 0xff;
-    object->ai.field_0x139 = 0;
+    object->ai.inside_path_node = -1;
+    object->ai.current_route = 0xff;
+    object->ai.next_route = 0;
     if (spline == NULL) {
         if (path_info != NULL) {
             AISysCharacterSetPath(&object->ai, path_info->path);

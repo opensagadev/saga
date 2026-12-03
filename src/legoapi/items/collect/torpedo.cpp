@@ -375,28 +375,28 @@ void TorpedoCode(GameObject_s *object, i32 fire, f32 fire_cooldown) {
     }
     if (target != NULL) {
         if (target == object->torpedo->target) {
-            object->torpedo_target_timer += FRAMETIME;
-            if (object->torpedo_target_timer > 0.25f)
-                object->torpedo_target_timer = 0.25f;
-        } else if (!(object->torpedo_target_timer > 0.0f) || object->torpedo->target == NULL) {
+            object->force_glow_timer += FRAMETIME;
+            if (object->force_glow_timer > 0.25f)
+                object->force_glow_timer = 0.25f;
+        } else if (!(object->force_glow_timer > 0.0f) || object->torpedo->target == NULL) {
             object->torpedo->target = target;
             object->torpedo->target_type = target_type;
-            object->torpedo_target_timer = 0.0f;
+            object->force_glow_timer = 0.0f;
         } else {
-            const f32 timer = object->torpedo_target_timer - 2.0f * FRAMETIME;
-            object->torpedo_target_timer = !(timer < 0.0f) ? timer : 0.0f;
+            const f32 timer = object->force_glow_timer - 2.0f * FRAMETIME;
+            object->force_glow_timer = !(timer < 0.0f) ? timer : 0.0f;
         }
     } else if ((object->torpedo->field_0x1 & 6) == 0) {
-        if (object->torpedo_target_timer > 0.0f) {
-            const f32 timer = object->torpedo_target_timer - 2.0f * FRAMETIME;
-            object->torpedo_target_timer = !(timer < 0.0f) ? timer : 0.0f;
+        if (object->force_glow_timer > 0.0f) {
+            const f32 timer = object->force_glow_timer - 2.0f * FRAMETIME;
+            object->force_glow_timer = !(timer < 0.0f) ? timer : 0.0f;
         } else {
             object->torpedo->target = NULL;
         }
     }
 
     if ((static_cast<i8>(object->apiobj.flags_low) < 0 && object->torpedo->target != NULL &&
-         object->torpedo_target_timer > 0.0f)) {
+         object->force_glow_timer > 0.0f)) {
         NUVEC *target_position = NULL;
         switch (object->torpedo->target_type) {
             case 0:
@@ -417,7 +417,7 @@ void TorpedoCode(GameObject_s *object, i32 fire, f32 fire_cooldown) {
             if (message != NULL) {
                 message->target_type = 4;
                 message->draw_callback = DrawGameMessage_Targets;
-                message->alpha = static_cast<u8>(object->torpedo_target_timer * 4.0f * 128.0f);
+                message->alpha = static_cast<u8>(object->force_glow_timer * 4.0f * 128.0f);
             }
         }
     }
@@ -625,7 +625,7 @@ void DrawTorpedos(GameObject_s *object) {
         return;
     if (object->torpedo->target != NULL && static_cast<i8>(object->apiobj.flags_low) < 0)
         DrawTorpedoTargetSprite(object->torpedo->target, object->torpedo->target_type,
-                                4.0f * object->torpedo_target_timer);
+                                4.0f * object->force_glow_timer);
 
     for (i32 index = 0; index < object->torpedo->count; ++index) {
         u16 x_rotation = static_cast<u16>(-NUANG_90DEG - object->torpedo->pickup_flags[index]);

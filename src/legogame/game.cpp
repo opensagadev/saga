@@ -899,7 +899,7 @@ static i32 CanGlide_Game(GameObject_s *object) {
 }
 
 static i32 UsingExtraActions_Game(GameObject_s *object) {
-    return object->id == id_GRIEVOUS && ((object->field_0xe22 & 1) == 0 || object->weapon_scale_state == 2);
+    return object->id == id_GRIEVOUS && ((object->field_0xe22 & 1) == 0 || object->weapon_scale_state == WEAPON_SCALE_RETRACTING);
 }
 
 static i32 CanStartHold_Game(GameObject_s *) {
@@ -1319,14 +1319,14 @@ static __used__ void ExtraHurtSfx_LSW(GameObject_s *object) {
 
 static void BigJump_EndOfLand(GameObject_s *object) {
     if (object->id == id_THEEMPEROR && LEGOACT_COMBOLAND != -1 && object->context_animation == LEGOACT_COMBOLAND &&
-        ((object->field_0xe22 & 1) == 0 || object->field_0xe32 == 2))
+        ((object->field_0xe22 & 1) == 0 || object->weapon_scale_state == WEAPON_SCALE_RETRACTING))
         ResetAnimPacket(&object->apiobj.anim_packet, -1);
 }
 
 static void Jump_EndOfLandContext(GameObject_s *object) {
     if (object->id == id_THEEMPEROR && object->character_context == LEGOCONTEXT_LAND_COMBOJUMP &&
         LEGOACT_COMBOLAND != -1 && object->context_animation == LEGOACT_COMBOLAND &&
-        ((object->field_0xe22 & 1) == 0 || object->weapon_scale_state == 2))
+        ((object->field_0xe22 & 1) == 0 || object->weapon_scale_state == WEAPON_SCALE_RETRACTING))
         ResetAnimPacket(&object->apiobj.anim_packet, -1);
 }
 

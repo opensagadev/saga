@@ -346,7 +346,7 @@ void Tag_DrawIcon_LSW(GameObject_s *object) {
     message.field_0x4f = 1;
     message.scale = 3.0f;
     NUVEC position = object->apiobj.position;
-    position.y += object->field_0xffc * object->apiobj.field_0xa8;
+    position.y += object->character_bottom * object->apiobj.field_0xa8;
     message.text = LEGOASCII_UP;
     message.position = &position;
     message.red = PlayerRGB[0][0];

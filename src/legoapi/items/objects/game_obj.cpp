@@ -1267,7 +1267,7 @@ void FindPlayerAndSetWeapon(i32 id, i32 weapon_out) {
     if (weapon_out != 0) {
         object->weapon_scale = 1.0f;
         if (!object->apiobj.player_controlled)
-            object->field_0xed8 = DEFENDTIME;
+            object->timer_ed8 = DEFENDTIME;
     } else {
         object->weapon_scale = 0.0f;
     }
@@ -1833,7 +1833,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
             position.y += 0.5f * object->apiobj.field_0x1e0;
         } else if (world->current_level == DOGFIGHTA_LDATA) {
             position.x = 0.0f;
-            position.y = object->field_0x1000 * object->apiobj.field_0xa8;
+            position.y = object->character_top * object->apiobj.field_0xa8;
             position.z = 0.0f;
             NuVecMtxRotate(&position, &position, &object->vehicle_orientation);
             NuVecAdd(&position, &position, &object->apiobj.position);
@@ -2346,9 +2346,9 @@ i32 KillGameObject(GameObject_s *object, i32 requested_reason, i32) {
     }
     object->current_hp = 0;
     object->apiobj.field_0x287 = reason == 3 ? 2 : reason;
-    if (object->character_context == 7 || object->field_0xe32 == 1)
+    if (object->character_context == 7 || object->weapon_scale_state == WEAPON_SCALE_EXTENDING)
         object->field_0xe22 |= 1;
-    else if (object->character_context == 6 || object->field_0xe32 == 2)
+    else if (object->character_context == 6 || object->weapon_scale_state == WEAPON_SCALE_RETRACTING)
         object->field_0xe22 &= ~1;
     if (object->field_0x108e != 0)
         LoseHelmet(object, 1, 0);
@@ -2442,8 +2442,8 @@ i32 KillGameObject(GameObject_s *object, i32 requested_reason, i32) {
     object->ai_seen_mask = 0;
     object->opponent = NULL;
     object->ai.opponent = NULL;
-    object->field_0xecc = 0;
-    object->field_0xed0 = 0.0f;
+    object->alert_target = 0;
+    object->alert_target_timer = 0.0f;
     if (object->takeover_target != NULL) {
         object->takeover_target->takeover_target = NULL;
         object->takeover_target = NULL;

@@ -4370,7 +4370,7 @@ static __used__ i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, A
                 row->next_connection = node->connections[(first + i) % node->connection_count];
                 AIPATHCNX *next = row->next_connection;
                 if (next != connection) {
-                    u8 route = leader->ai->field_0x138;
+                    u8 route = leader->ai->current_route;
                     if (route == 0xff || ((static_cast<u64>(next->route_mask) >> route) & 1) != 0 ||
                         ((static_cast<u64>(node->route_boundary_mask) >> route) & 1) != 0) {
                         i32 direction = node_index != next->node_indices[0];
@@ -11140,7 +11140,7 @@ extern "C" {
 
             const bool check_adjacent_connections =
                 (object->flags_low & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ||
-                (packet->field_0x180 == NULL && packet->path_connection_state == 0 && ground != 0);
+                (packet->special_move_node == NULL && packet->path_connection_state == 0 && ground != 0);
             if (!check_adjacent_connections) {
                 return;
             }
@@ -13148,7 +13148,7 @@ extern "C" {
             if ((object->field_0x1f8 & APIOBJECT_FLAG_AI_PLAYER_MASK) == APIOBJECT_FLAG_PLAYER_ACTIVE) {
                 packet->path_connection_state = 0;
                 packet->movement_destination = object->position;
-                packet->field_0x180 = NULL;
+                packet->special_move_node = NULL;
                 packet->field_0x1e6 = runtime_flags & 7;
                 packet->field_0x1e7 &= 0x3f;
                 packet->navigation_flags &= static_cast<u8>(~AIPACKET_NAVIGATION_FLAG_TRANSIENT);
@@ -13194,7 +13194,7 @@ extern "C" {
 
                 AISysCharacterMovement(system, packet, object, checks);
 
-                if ((packet->field_0x1e7 & AIPACKET_MOVEMENT_SOURCE_MASK) != 0 && packet->field_0x180 == NULL &&
+                if ((packet->field_0x1e7 & AIPACKET_MOVEMENT_SOURCE_MASK) != 0 && packet->special_move_node == NULL &&
                     packet->movement_target_radius > 0.0f &&
                     (object->field_0x1f4 & APIOBJECT_MOTION_FLAG_AI_CONTROLLED) != 0) {
                     NUVEC *source_position = NULL;

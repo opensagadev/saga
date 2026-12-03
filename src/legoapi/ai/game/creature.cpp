@@ -745,7 +745,7 @@ void ResetPlayerAI(GameObject_s *object) {
     object->ai.intersection_target_connection = NULL;
     object->ai.animation_override_from = -1;
     object->ai.animation_override_to = -1;
-    object->ai.field_0x180 = NULL;
+    object->ai.special_move_node = NULL;
     object->field_0x1092 = 0;
     object->field_0x1093 = 0;
     object->field_0x1098 = 0;
@@ -951,8 +951,8 @@ void SetGameObjectCharacterData(GameObject_s *obj) {
     CHARACTERDATA *data = obj->apiobj.character_data;
     obj->apiobj.field_0xa8 = data->model_scale;
     obj->field_0x1008 = data->collision_radius;
-    obj->field_0xffc = data->bounds_min_y;
-    obj->field_0x1000 = data->bounds_max_y;
+    obj->character_bottom = data->bounds_min_y;
+    obj->character_top = data->bounds_max_y;
     ScaleGameObject(obj);
 }
 
@@ -978,10 +978,10 @@ i32 MakePlayerList(i32 count) {
             PlayerProgress[player_count].active = player->apiobj.player_controlled;
 
             bool unavailable = false;
-            if (player->field_0x7a5 != 6 && player->field_0xe32 != 2) {
+            if (player->field_0x7a5 != 6 && player->weapon_scale_state != WEAPON_SCALE_RETRACTING) {
                 unavailable = true;
                 if ((player->field_0xe22 & 1) == 0) {
-                    unavailable = player->field_0xe32 != 0;
+                    unavailable = player->weapon_scale_state != WEAPON_SCALE_IDLE;
                 }
             }
             PlayerProgress[player_count].field_0x7 = unavailable;
@@ -1086,7 +1086,7 @@ i32 GetDefaultIdle(GameObject_s *obj) {
     if (animations[1] == NULL && idle != NULL) {
         return animation;
     }
-    if (((obj->field_0xe22 & 1) != 0 || obj->field_0xe32 == 1) && idle != NULL) {
+    if (((obj->field_0xe22 & 1) != 0 || obj->weapon_scale_state == WEAPON_SCALE_EXTENDING) && idle != NULL) {
         return animation;
     }
     return 1;
@@ -1478,9 +1478,9 @@ void Players_Init(void) {
 
                 {
                     g->ai.nearest_opponent = NULL;
-                    g->ai.field_0xdc = 0;
+                    g->ai.pending_nearest_opponent = 0;
                     g->ai.opponent = NULL;
-                    g->ai.field_0xec = 0;
+                    g->ai.pending_opponent = 0;
                     g->ai.field_0xe0 = 0x4e6e6b28;
                     g->ai.field_0xf0 = 0x4e6e6b28;
                     g->apiobj.field387_0x2a0 = 0;
@@ -1489,11 +1489,11 @@ void Players_Init(void) {
                     g->field_0xec0 = 0;
                     g->opponent = NULL;
                     g->last_attacker = NULL;
-                    g->field_0xecc = 0;
-                    g->field_0xed0 = 0;
+                    g->alert_target = 0;
+                    g->alert_target_timer = 0;
                     g->ai.antinode_timer = 0.0f;
                     g->field_0xec4 = 0;
-                    g->field_0xed8 = 0;
+                    g->timer_ed8 = 0;
                     g->field_0xec8 = 0;
                     g->ai.field_0x1e5 &= 0xaf;
                     g->field_0xef9 &= 0xf7;
@@ -1641,9 +1641,9 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
 
     AISCRIPTPROCESS *processor = &object->ai.script_process;
     AIScriptProcessorInit(WORLD->ai_sys, packet, processor, &creature, creature.script_name, NULL, 1, NULL, NULL);
-    object->ai.field_0x138 = 0xff;
-    object->ai.field_0x124 = -1;
-    object->ai.field_0x139 = 0;
+    object->ai.current_route = 0xff;
+    object->ai.inside_path_node = -1;
+    object->ai.next_route = 0;
     AISysGetCharacterPathPos(WORLD->ai_sys, &object->apiobj, packet, 0xff, static_cast<i8>(object->apiobj.field_0x27d));
 
     ResetAnimPacket(&object->apiobj.anim_packet, 1);
@@ -1651,7 +1651,7 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
     object->ai.field_0x1e7 &= ~1u;
     object->field_0x1092 = 0;
     object->field_0x1093 = 0;
-    object->ai.field_0x110 = 0;
+    object->ai.movement_stopping_distance = 0;
     object->field_0x109c = 0;
     object->ai.reset_position = object->apiobj.position;
     object->ai.movement_target = NULL;
@@ -1809,14 +1809,14 @@ i32 NewPlayerCharacter(GameObject_s *object, i32 id, i32 old_id, i32) {
     object->suit = Suit_GetDefault(id);
     u32 frame_state = object->ai.frame_state;
     u32 saved_f14 = object->field_0xf14;
-    u32 saved_f20 = object->field_0xf20;
+    AILOCATOR_s *saved_escape_locator = object->doomed_escape_locator;
     u8 saved_efe = object->field_0xefe_bit5;
     u8 route = object->ai.current_route;
     u8 next_route = object->ai.next_route;
     AIPATHINFO path = object->ai.path_info;
     InitPlayerAI(object);
     object->field_0xefe_bit5 = saved_efe;
-    object->field_0xf20 = saved_f20;
+    object->doomed_escape_locator = saved_escape_locator;
     object->ai.next_route = next_route;
     object->field_0xf14 = saved_f14;
     object->field_0x1004 = 1.0f;
@@ -1848,7 +1848,7 @@ i32 NewPlayerCharacter(GameObject_s *object, i32 id, i32 old_id, i32) {
     object->apiobj.respawn_enabled = saved_flags;
     ResetMiniAnimPacket(&object->mini_animation, -1);
     object->weapon_scale = (object->field_0xe22 & 1) != 0 ? 1.0f : 0.0f;
-    object->field_0xe32 = 0;
+    object->weapon_scale_state = WEAPON_SCALE_IDLE;
     if (!(on_surface))
         object->apiobj.velocity.y = velocity.y;
     else
@@ -1994,7 +1994,7 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
         obj->apiobj.field_0x276 = facing;
         NuVecRotateYValZ(&obj->facing_direction, 1.0f, facing);
 
-        obj->field_0xc34 = 0x3f800000;
+        obj->current_speed_mul = 1.0f;
         obj->field_0xc38 = 0.0f;
         CurrentStart(obj, 0, 1);
         obj->drawn_last_frame = 0;
@@ -2435,7 +2435,7 @@ void MovePlayer(GameObject_s *object) {
             pad->input_magnitude = 0.0f;
         } else {
             GAMECHARACTERDATA *data = api.character_data->game_character;
-            f32 run_speed = object->field_0xee0 == 1000000000.0f ? data->run_speed : object->field_0xee0;
+            f32 run_speed = object->run_speed_override == 1000000000.0f ? data->run_speed : object->run_speed_override;
             f32 walk_speed =
                 object->walk_speed_override == 1000000000.0f ? data->walk_speed : object->walk_speed_override;
             pad->input_magnitude = (object->ai.runtime_flags & 4) ? 0.0f : pad->input_magnitude * run_speed;
@@ -2693,7 +2693,7 @@ void TerrainPlayer(GameObject_s *object) {
             (api.velocity.x * api.velocity.x + api.velocity.y * api.velocity.y) + api.velocity.z * api.velocity.z;
         const bool perform_motion =
             !(!object->dont_set_stopped_flag && (object->field_0xf02 & 0x40) != 0 && !special_path_endpoints &&
-              object->ai.field_0x180 == NULL && static_cast<i8>(api.flags_low) >= 0 &&
+              object->ai.special_move_node == NULL && static_cast<i8>(api.flags_low) >= 0 &&
               (object->field_0xe23 & 0x10) == 0 && object->field_0xe31 == 0 && object->character_context != 0 &&
               object->character_context != 0x1c && api.field_0x281 != 8 &&
               (static_cast<u32>(GameTimer.update_count) > 1 || (api.field_0x1f4 & 5) != 0) &&
@@ -3304,7 +3304,7 @@ void TerrainPlayer(GameObject_s *object) {
 
     // Common epilogue at 0x102b60.
     entry_pad->allocated_5a &= 0xe9;
-    object->field_0xd14 = 0;
+    object->force_push_target = 0;
     entry_pad->operator_data = NULL;
     NuVecRotateYValZ(&object->facing_direction, 1.0f, object->apiobj.field_0x276);
 }
@@ -4417,11 +4417,11 @@ static void DrawParaphernalia(GameObject_s *object) {
             }
             DrawForceGlowSprite(&effect_vector, radius, 0xdf, alpha, object);
         }
-    } else if (object->field_0xd80 > 0.0f && object->field_0xd8c > 0.0f &&
+    } else if (object->force_glow_timer > 0.0f && object->field_0xd8c > 0.0f &&
                WORLD->lev_objs[object->field_0xe1e].active != 0 &&
                (object->apiobj.character_data->player_config->flags_090 & 0x400) == 0) {
         DrawForceGlowSprite(&object->force_glow_position, object->field_0xd8c, object->field_0xe1e,
-                            object->field_0xd80 / FORCEGLOWTIME, object);
+                            object->force_glow_timer / FORCEGLOWTIME, object);
     }
     if (Cheat_IsOn(2))
         DrawObjectOnCharacter(WORLD, object, 0xe7, NULL, object->apiobj.character_data->game_character->head_locator,
@@ -4610,10 +4610,10 @@ static void DrawParaphernalia(GameObject_s *object) {
         Customiser_DrawAccessories(CharacterCustomiser, object, NULL);
         config = object->apiobj.character_data->game_character;
     }
-    if (((config->flags_090 & 0x01000000) != 0) && object->field_0xd80 > 0.0f && object->field_0xd8c > 0.0f)
+    if (((config->flags_090 & 0x01000000) != 0) && object->force_glow_timer > 0.0f && object->field_0xd8c > 0.0f)
         Transform_DrawTarget(&object->force_glow_position,
-                             (1.4f + 0.20000004768371582f * object->field_0xd80) * object->field_0xd8c,
-                             0.4f + 0.6f * object->field_0xd80);
+                             (1.4f + 0.20000004768371582f * object->force_glow_timer) * object->field_0xd8c,
+                             0.4f + 0.6f * object->force_glow_timer);
     config = object->apiobj.character_data->game_character;
     f32 *special_time = NULL;
     if (config->uses_weapon_action == 1) {
@@ -4698,14 +4698,14 @@ void DrawGameObjectsDraw(i32) {
 
         if (drawn != 0) {
             DrawParaphernalia(object);
-        } else if ((object->force_highlighted || object->character_context == 8) && object->field_0xd80 > 0.0f &&
+        } else if ((object->force_highlighted || object->character_context == 8) && object->force_glow_timer > 0.0f &&
                    object->field_0xd8c > 0.0f && WORLD->lev_objs[object->field_0xe1e].active != 0 &&
                    (object->apiobj.character_data->game_character->flags_090 & 0x400) == 0) {
             DrawForceGlowSprite(&object->force_glow_position, object->field_0xd8c, object->field_0xe1e,
-                                object->field_0xd80 / FORCEGLOWTIME, object);
+                                object->force_glow_timer / FORCEGLOWTIME, object);
         }
 
-        if (object->field_0x10b8 != NULL) {
+        if (object->snake_body != NULL) {
             DrawSnakeBody(object);
         }
 
