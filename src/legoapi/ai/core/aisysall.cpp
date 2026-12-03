@@ -16487,18 +16487,15 @@ locatorEditor_cbAddLocatorsByNameYesNo(eduimenu_s *, eduiitem_s *item, u32) {
 
 static void areaEditor_cbDeleteArea(eduimenu_s *menu, eduiitem_s *, unsigned int) {
     if (menu != NULL && menu->field_0c != NULL && area_selected() != NULL && area_selected() == area_hovered()) {
-        NULISTHDR *scripts = reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x36924);
-        for (NULISTLNK *node = NuLinkedListGetHead(scripts); node != NULL;
-             node =
-                 NuLinkedListGetNext(reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x36924), node)) {
-            u8 *script = reinterpret_cast<u8 *>(node);
+        for (NULISTLNK *link = NuLinkedListGetHead(&aieditor->creatures); link != NULL;
+             link = NuLinkedListGetNext(&aieditor->creatures, link)) {
+            CreatureEditorRecord *creature = reinterpret_cast<CreatureEditorRecord *>(link);
             EDAIAREA_s *selected = area_selected();
-            if (*reinterpret_cast<EDAIAREA_s **>(script + 0x80) == selected) {
-                *reinterpret_cast<EDAIAREA_s **>(script + 0x80) = NULL;
-            }
-            if (*reinterpret_cast<EDAIAREA_s **>(script + 0x6c) == selected) {
-                *reinterpret_cast<EDAIAREA_s **>(script + 0x6c) = NULL;
-            }
+            if (creature->trigger_area == selected)
+                creature->trigger_area = NULL;
+            if (creature->activation_area == selected)
+                creature->activation_area = NULL;
+            continue;
         }
         EDAIAREA_s *selected = area_selected();
         if (selected != NULL) {
