@@ -650,72 +650,71 @@ CUSTOMISER *Customiser_Configure(char *filename, VARIPTR *buffer, VARIPTR *, i32
     memset(pieces, 0, sizeof(pieces));
     char *names = buffer->char_ptr;
     i32 count = 0;
-    while (NuFParGetLine(parser) != 0) {
+    while (count < 440 && NuFParGetLine(parser) != 0) {
         if (NuFParGetWord(parser) == 0)
             break;
         i32 category = Customiser_FindSetFromName(parser->word_buf);
         if (category != -1 && NuFParGetWord(parser) != 0) {
             categories[count] = category;
-            CUSTOMPIECE *piece = &pieces[count];
-            piece->name = names;
-            piece->field_0x10 = -1;
-            piece->collection_type = -1;
-            piece->availability_flags = 0;
-            piece->model_flags = 0;
-            piece->gameplay_flags = 0;
-            piece->weapon_model = -1;
-            piece->character_id = -1;
-            piece->icon_character_id = -1;
-            piece->unknown_indices_0a[0] = -1;
-            piece->unknown_indices_0a[1] = -1;
-            piece->unknown_indices_0a[2] = -1;
+            pieces[count].name = names;
+            pieces[count].field_0x10 = -1;
+            pieces[count].collection_type = -1;
+            pieces[count].availability_flags = 0;
+            pieces[count].model_flags = 0;
+            pieces[count].gameplay_flags = 0;
+            pieces[count].weapon_model = -1;
+            pieces[count].character_id = -1;
+            pieces[count].icon_character_id = -1;
+            pieces[count].unknown_indices_0a[0] = -1;
+            pieces[count].unknown_indices_0a[1] = -1;
+            pieces[count].unknown_indices_0a[2] = -1;
             NuStrCpy(names, parser->word_buf);
             names += NuStrLen(parser->word_buf) + 1;
             NuStrLen(parser->word_buf);
             if (CustomSetData[category].name == NULL && weapon_from_name != NULL)
-                piece->weapon_model = weapon_from_name(piece->name);
+                pieces[count].weapon_model = weapon_from_name(pieces[count].name);
             while (NuFParGetWord(parser) != 0) {
                 if (NuStrICmp(parser->word_buf, "from") == 0) {
                     if (NuFParGetWord(parser) != 0)
-                        piece->character_id = CharIDFromName(parser->word_buf);
+                        pieces[count].character_id = CharIDFromName(parser->word_buf);
                 } else if (NuStrICmp(parser->word_buf, "icon_from") == 0) {
                     if (NuFParGetWord(parser) != 0)
-                        piece->icon_character_id = CharIDFromName(parser->word_buf);
+                        pieces[count].icon_character_id = CharIDFromName(parser->word_buf);
                 } else if (NuStrICmp(parser->word_buf, "from_variant") == 0) {
                     if (NuFParGetWord(parser) != 0)
-                        piece->collection_type = CharVariant_Find(parser->word_buf);
+                        pieces[count].collection_type = CharVariant_Find(parser->word_buf);
                 } else if (NuStrICmp(parser->word_buf, "no_hat") == 0) {
-                    piece->availability_flags |= 1;
+                    pieces[count].availability_flags |= 1;
                 } else if (NuStrICmp(parser->word_buf, "hat_off") == 0) {
-                    piece->availability_flags |= 0x20;
+                    pieces[count].availability_flags |= 0x20;
                 } else if (NuStrICmp(parser->word_buf, "cape_off") == 0) {
-                    piece->availability_flags |= 0x40;
+                    pieces[count].availability_flags |= 0x40;
                 } else if (NuStrICmp(parser->word_buf, "helmet") == 0) {
-                    piece->availability_flags |= 2;
+                    pieces[count].availability_flags |= 2;
                 } else if (NuStrICmp(parser->word_buf, "big_head") == 0) {
-                    piece->availability_flags |= 4;
+                    pieces[count].availability_flags |= 4;
                 } else if (NuStrICmp(parser->word_buf, "big_hat") == 0) {
-                    piece->availability_flags |= 8;
+                    pieces[count].availability_flags |= 8;
                 } else if (NuStrICmp(parser->word_buf, "not_demo") == 0) {
-                    piece->availability_flags |= 0x10;
+                    pieces[count].availability_flags |= 0x10;
                 } else if (NuStrICmp(parser->word_buf, "100_percent") == 0) {
                     if (NuFParGetWord(parser) != 0) {
                         i32 side = NuAToI(parser->word_buf);
                         if (side == 1)
-                            piece->availability_flags |= 0x80;
+                            pieces[count].availability_flags |= 0x80;
                         else if (side == 2)
-                            piece->availability_flags |= 0x100;
+                            pieces[count].availability_flags |= 0x100;
                     }
                 } else if (NuStrICmp(parser->word_buf, "default") == 0) {
                     if (NuFParGetWord(parser) != 0) {
                         i32 side = NuAToI(parser->word_buf);
                         if (side == 1)
-                            piece->availability_flags |= 0x200;
+                            pieces[count].availability_flags |= 0x200;
                         else if (side == 2)
-                            piece->availability_flags |= 0x400;
+                            pieces[count].availability_flags |= 0x400;
                     }
                 } else if (configure_piece != NULL) {
-                    configure_piece(piece, parser);
+                    configure_piece(&pieces[count], parser);
                 }
             }
             ++count;
@@ -748,8 +747,6 @@ CUSTOMISER *Customiser_Configure(char *filename, VARIPTR *buffer, VARIPTR *, i32
                 }
             }
         }
-        if (count >= 440)
-            break;
     }
     NuFParDestroy(parser);
     if (count == 0)
