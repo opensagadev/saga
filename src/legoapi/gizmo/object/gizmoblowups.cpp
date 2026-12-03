@@ -570,27 +570,26 @@ void GizmoSwapBlowups(GIZMOBLOWUP_s *first, GIZMOBLOWUP_s *second) {
 }
 
 void GizmoSortBlowups(WORLDINFO_s *world) {
-    i32 blowup_index = 0, type_index;
+    i32 blowup_index = 0;
     GIZMOBLOWUPTYPE_s *type = world->gizmo_blowup_types;
-    GIZMOBLOWUP_s *blowup, *candidate, *end;
-    for (type_index = 0; type_index < world->gizmo_blowup_type_count; ++type_index, ++type) {
-        while (blowup_index < world->gizmo_blowup_count) {
-            blowup = &world->gizmo_blowups[blowup_index];
+    for (i32 type_index = 0; type_index < world->gizmo_blowup_type_count; ++type_index, ++type) {
+        for (; blowup_index < world->gizmo_blowup_count; ++blowup_index) {
+            GIZMOBLOWUP_s *blowup = &world->gizmo_blowups[blowup_index];
             if (blowup->type != type) {
-                candidate = blowup + 1;
-                end = world->gizmo_blowups + world->gizmo_blowup_count;
-                for (;;) {
-                    if (candidate == end)
-                        goto next_type;
-                    if (candidate->type == type)
+                GIZMOBLOWUP_s *found = NULL;
+                for (GIZMOBLOWUP_s *candidate = blowup + 1;
+                     candidate != &world->gizmo_blowups[world->gizmo_blowup_count]; ++candidate) {
+                    if (candidate->type == type) {
+                        found = candidate;
                         break;
-                    ++candidate;
+                    }
                 }
-                GizmoSwapBlowups(blowup, candidate);
+                if (found == NULL) {
+                    break;
+                }
+                GizmoSwapBlowups(blowup, found);
             }
-            ++blowup_index;
         }
-    next_type:;
     }
 }
 
