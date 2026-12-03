@@ -906,7 +906,7 @@ static i32 CanStartHold_Game(GameObject_s *) {
     return 1;
 }
 
-static bool IsWearingBackPack_Game(GameObject_s *object) {
+static i32 IsWearingBackPack_Game(GameObject_s *object) {
     SUIT_s *suit = static_cast<SUIT_s *>(object->suit);
     return suit != NULL ? (suit->initially_available & 1) : 0;
 }

@@ -119,7 +119,7 @@
 
 i32 DoubleJump_JediSlam = 0;
 f32 SLAMJUMPSPEED = 3.0f;
-bool (*IsWearingBackPackFn)(GameObject_s *) = NULL;
+i32 (*IsWearingBackPackFn)(GameObject_s *) = NULL;
 i32 (*Jump_PreventJumpFn)(GameObject_s *) = NULL;
 i32 (*CanMagnetClimbFn)(GameObject_s *) = NULL;
 i32 (*CanGlideFn)(GameObject_s *) = NULL;
