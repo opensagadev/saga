@@ -13198,10 +13198,8 @@ void NuHtmlTitle(char *title) {
 }
 
 void NuHtmlGraphArray(char **strings) {
-    char *text = *strings++;
-    while (text != NULL) {
-        NuHtmlWrite(text);
-        text = *strings++;
+    for (i32 i = 0; strings[i] != NULL; i++) {
+        NuHtmlWrite(strings[i]);
     }
 }
 
@@ -13527,13 +13525,13 @@ extern "C" void _NuTimeBarSlotBegin(i32 set, i32 slot, const char *name) {
 // updated accumulator value.  Returns 0 when profiling is disabled.
 extern "C" u32 _NuTimeBarSlotEnd(i32 set, i32 slot) {
     NUTIME now;
+    NUTIME delta;
     u32 value = 0;
     if (NuTimeBar_Initialised != 0) {
         TimeBarSet *timebar = NuTimeBar_SetList[set + 1];
 
         NuTimeGet(&now);
 
-        NUTIME delta;
         NuTimeSub(&delta, &now, &timebar->start_times[slot]);
         f32 elapsed_us = NuTimeMicroSeconds(&delta);
 
