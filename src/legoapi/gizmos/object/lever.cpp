@@ -455,19 +455,15 @@ static i32 Lever_GetOutput(GIZMO *gizmo, i32 output_index, i32) {
 }
 
 static char *Lever_GetOutputName(GIZMO *gizmo, i32 output_index) {
-    if (output_index == 1) {
+    switch (output_index) {
+    case 0:
+        return "Down";
+    case 1:
         return "Down(Goodie)";
+    case 2:
+        return "Down(Baddie)";
     }
-
-    if (output_index != 2) {
-        if (output_index == 0) {
-            return "Down";
-        }
-
-        return NULL;
-    }
-
-    return "Down(Baddie)";
+    return NULL;
 }
 
 static i32 Lever_GetNumOutputs(GIZMO *gizmo) {
