@@ -1030,8 +1030,10 @@ bool MechTouchTaskPlannedGoTo::Update() {
 MechTouchTaskPlannedGoTo::~MechTouchTaskPlannedGoTo() {
     delete[] path_points;
     path_points = NULL;
-    delete go_to_task;
-    go_to_task = NULL;
+    if (go_to_task != NULL) {
+        delete go_to_task;
+        go_to_task = NULL;
+    }
 }
 
 MechTouchTaskUseTeleport::MechTouchTaskUseTeleport(MechInputTouchGestureBasedController &owner,
