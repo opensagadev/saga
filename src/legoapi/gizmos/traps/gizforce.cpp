@@ -1683,7 +1683,7 @@ i32 GizForce_FindBestForceTarget(GIZFORCESYS_s *force_sys, GameObject_s *object)
             continue;
         }
 
-        NUVEC_ALIGNED16 delta;
+        NUVEC delta;
         f32 distance = NuVecDistSqr(&force->position, &object->apiobj.collision_position, &delta);
         if (distance > force->interaction_radius * force->interaction_radius)
             continue;
@@ -1717,8 +1717,6 @@ i32 GizForce_FindBestForceTarget(GIZFORCESYS_s *force_sys, GameObject_s *object)
         }
     }
     GizForceLOSState_s *los = object->gizforce_los_info;
-    if (count == 0)
-        return 0;
     if (los != NULL) {
         ForceTarget *oldest = NULL;
         f32 oldest_time = 1.0e9f;
@@ -1771,7 +1769,7 @@ i32 GizForce_FindBestForceTarget(GIZFORCESYS_s *force_sys, GameObject_s *object)
     ForceTarget *target = possible_forcetargets;
     for (i32 i = 0; i != count; ++i, ++target) {
         if (los != NULL && (target->force == NULL || (target->force->field_0xaa & 0x80) == 0) && target->index != -1 &&
-            ((los->words[target->index >> 5] & (1u << (target->index & 31))) == 0))
+            ((los->words[target->index >> 5] & (1 << (target->index & 31))) == 0))
             continue;
         f32 distance = target->distance;
         if (object->force_glow_previous != NULL &&
