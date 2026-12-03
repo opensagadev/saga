@@ -886,12 +886,14 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
 
 i32 ZipUps_UpdateHint(HINT_s *hint) {
     WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-    if (world == NULL || world->zipups == NULL)
+    if (world == NULL)
         return 0;
-    for (i32 i = 0; i < world->zipup_count; ++i) {
+    ZIPUP *zipup = world->zipups;
+    if (zipup == NULL)
+        return 0;
+    for (i32 i = 0; i < world->zipup_count; ++i, ++zipup) {
         if (hint->completion_flags[MechInputTouchSystem::s_baseControlMode] == 0 && CanDrawZipUpSwirls != 0 &&
-            (world->zipups[i].flags & ZIPUP_FLAG_ACTIVE) != 0 &&
-            ActivePlayerInRange(&world->zipups[i].lower_position, 2.0f, NULL))
+            (zipup->flags & ZIPUP_FLAG_ACTIVE) != 0 && ActivePlayerInRange(&zipup->lower_position, 2.0f, NULL))
             return 1;
     }
     return 0;

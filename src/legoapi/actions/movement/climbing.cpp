@@ -781,8 +781,10 @@ i32 CanClimbSurface(GameObject_s *object, i32 surface) {
     i32 result = 0;
     if (static_cast<u32>(surface) < 32 && (TerSurface[surface].flags & 0x10000) != 0) {
         result = 1;
-        if (surface == 5 && (CanMagnetClimbFn == NULL || CanMagnetClimbFn(object) == 0))
-            result = 0;
+        if (surface == 5) {
+            if (CanMagnetClimbFn == NULL || CanMagnetClimbFn(object) == 0)
+                result = 0;
+        }
     }
     return result;
 }
@@ -1347,18 +1349,22 @@ void AutoWeaponOnOff(GameObject_s *object) {
     const ANIMPACKET_s &packet = object->apiobj.anim_packet;
     if ((flags & CHARACTER_ANIMATION_FLAG_GUN_OFF) != 0) {
         if (object->weapon_scale > 0.0f) {
-            if ((packet.flags & ANIMPACKET_FLAG_ANIMATION_CHANGED) != 0 && packet.blending != 0) {
-                FastWeaponIn(object, 0);
-            } else if ((packet.flags & ANIMPACKET_FLAG_ANIMATION_CHANGED) != 0 ||
-                       object->weapon_scale_state != WEAPON_SCALE_RETRACTING) {
+            if ((packet.flags & ANIMPACKET_FLAG_ANIMATION_CHANGED) != 0) {
+                if (packet.blending != 0)
+                    FastWeaponIn(object, 0);
+                else
+                    SetWeaponIn(object);
+            } else if (object->weapon_scale_state != WEAPON_SCALE_RETRACTING) {
                 SetWeaponIn(object);
             }
         }
     } else if ((flags & CHARACTER_ANIMATION_FLAG_GUN_ON) != 0 && object->weapon_scale < 1.0f) {
-        if ((packet.flags & ANIMPACKET_FLAG_ANIMATION_CHANGED) != 0 && packet.blending != 0) {
-            FastWeaponOut(object, 0);
-        } else if ((packet.flags & ANIMPACKET_FLAG_ANIMATION_CHANGED) != 0 ||
-                   object->weapon_scale_state != WEAPON_SCALE_EXTENDING) {
+        if ((packet.flags & ANIMPACKET_FLAG_ANIMATION_CHANGED) != 0) {
+            if (packet.blending != 0)
+                FastWeaponOut(object, 0);
+            else
+                SetWeaponOut(object);
+        } else if (object->weapon_scale_state != WEAPON_SCALE_EXTENDING) {
             SetWeaponOut(object);
         }
     }

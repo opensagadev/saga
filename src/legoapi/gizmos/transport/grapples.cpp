@@ -1098,8 +1098,9 @@ i32 Grapple_ReachedTop(GameObject_s *object) {
 }
 
 void Grapple_SetPlayerTargetPoint(GameObject_s *object, nuvec_s *target) {
+    f32 length = object->field_0x768;
     target->x = 0.0f;
-    target->y = -object->field_0x768;
+    target->y = -length;
     target->z = 0.0f;
     i32 amplitude = (static_cast<i32>(object->grapple_swing_degrees) << 16) / 360;
     i32 angle =
