@@ -1066,21 +1066,16 @@ typedef struct GameObject_s {
             u8 tag_highlighted : 1;
         };
     };
-    union {
-        u8 field_0xe24; // 0x0e24
-        struct {
-            u8 holding_victim : 1;
-            u8 boundary_turn : 1;
-            u8 turning : 1;
-            // The render evaluation has refreshed joint_matrices for model-origin
-            // collision and attachment queries.
-            u8 locators_updated : 1;
-            u8 cable_target_available : 1;
-            u8 teleport_pending : 1;
-            u8 action_tapped : 1;
-            u8 grappling : 1;
-        };
-    };
+    u8 holding_victim : 1; // 0x0e24
+    u8 boundary_turn : 1;
+    u8 turning : 1;
+    // The render evaluation has refreshed joint_matrices for model-origin
+    // collision and attachment queries.
+    u8 locators_updated : 1;
+    u8 cable_target_available : 1;
+    u8 teleport_pending : 1;
+    u8 action_tapped : 1;
+    u8 grappling : 1;
     u8 movement_runtime_flags; // 0x0e25
     union {
         u8 flicker_flags;
