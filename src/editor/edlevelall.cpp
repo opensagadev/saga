@@ -354,7 +354,7 @@ extern "C" {
 }
 
 extern "C" {
-static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
     static void eduiDrawHueValueBand(i32 x, i32 y, i32 width, i32 height, f32 start, f32 end, u32 first, u32 second)
         __asm__("_ZL19eduiDrawGrad4StepsViiiiffiiiii.constprop.59");
@@ -415,7 +415,7 @@ i16 Placeable::CurrentLedFile;
 static EdStringControl *edObjectNameControl;
 
 template <typename Ref>
-static __attribute__((always_inline)) void add_placeable_reference(EdClass *object_class, char *type, char *name,
+static void add_placeable_reference(EdClass *object_class, char *type, char *name,
                                                                    i32 offset, i32 size, i32 attributes,
                                                                    EdControl *control = NULL) {
     void *memory = theMemoryManager.AllocPool(sizeof(Ref), 1);
@@ -447,12 +447,12 @@ extern i32 LevFlag[4];
 struct EDCREATURE_s;
 
 extern "C" {
-static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -623,12 +623,12 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 }
 
 extern "C" {
-static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -698,7 +698,7 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 }
 
 extern "C" {
-static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -750,12 +750,12 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 }
 
 extern "C" {
-static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -3202,7 +3202,7 @@ i32 edGetPadDisabled() {
 }
 
 void EdInputContext::Update(nucamera_s *camera, nupad_s *new_pad, float elapsed, bool) {
-    static __used__ volatile u8 UseMouse;
+    static volatile u8 UseMouse;
     f32 cursor_x = 0.5f;
     f32 cursor_y = 0.5f;
     pad = new_pad;
