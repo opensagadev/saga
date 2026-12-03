@@ -7853,9 +7853,9 @@ __used__ static i32 Action_SetPathCnxFlag(AISYS *sys, AISCRIPTPROCESS *processor
     char *to = NULL;
     u32 add_flags = 0;
     u32 remove_flags = 0;
-    i32 set = 1;
     i32 both_ways = 0;
-    for (i32 index = 0; index < param_count; ++index) {
+    i32 set = 1;
+    for (i32 index = 0; index != param_count; ++index) {
         char *match = NuStrIStr(params[index], "from=");
         if (match != NULL) {
             from = match + 5;
