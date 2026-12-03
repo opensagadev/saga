@@ -581,43 +581,42 @@ bool MechInputTouchGestureBasedController::TriggerJumpTask(JumpTriggerPacket con
     GameObject_s *object = packet.player;
     GameObject_s *original_object = object;
     i32 context = object->character_context;
-    if (context == LEGOCONTEXT_JUMP) {
-        return false;
-    }
-    if (object->apiobj.field_0x27d == 0) {
-        if (VehicleArea == 0 && object->field_0xcc0 == NULL) {
-            return false;
+    bool result = false;
+    if (context != LEGOCONTEXT_JUMP) {
+        if (object->apiobj.field_0x27d == 0) {
+            if (VehicleArea == 0 && object->field_0xcc0 == NULL) {
+                return false;
+            }
+        } else if (VehicleArea == 0 && object->field_0xcc0 == NULL) {
+            if (!TouchHacks::CanJump(*object))
+                return false;
+            object = packet.player;
+            context = object->character_context;
         }
-    } else if (VehicleArea == 0 && object->field_0xcc0 == NULL) {
-        if (!TouchHacks::CanJump(*object))
-            return false;
-        object = packet.player;
-        context = object->character_context;
+        result = true;
+        if (context == -1 || context == LEGOCONTEXT_COMBO || context == LEGOCONTEXT_PUNCH ||
+            context == LEGOCONTEXT_BLOCK || context == LEGOCONTEXT_HOLD) {
+            if (object->apiobj.field_0x27d == 0) {
+                if (!ObjLandReady(object) && VehicleArea == 0)
+                    return true;
+                object = packet.player;
+            }
+            const i32 model_flags = object->apiobj.character_data->model_flags;
+            TouchHolder *holder;
+            MechTouchTask *task;
+            if ((model_flags & 0x40) != 0 || original_object->id == id_WATTO) {
+                holder = packet.touch_holder;
+                task = new MechTouchTaskAstroJetPack(*this);
+            } else {
+                if (try_ai_path && StartJumpUsingAIPath(packet, object->apiobj.facing_angle))
+                    return true;
+                holder = packet.touch_holder;
+                task = new MechTouchTaskJump(*this, packet, disable_autopilot, use_velocity);
+            }
+            StartNewTask(task, *holder, false, false);
+        }
     }
-    if (context != -1 && context != LEGOCONTEXT_COMBO && context != LEGOCONTEXT_PUNCH && context != LEGOCONTEXT_BLOCK &&
-        context != LEGOCONTEXT_HOLD) {
-        return true;
-    }
-    if (object->apiobj.field_0x27d == 0) {
-        if (!ObjLandReady(object) && VehicleArea == 0)
-            return true;
-        object = packet.player;
-    }
-
-    const i32 model_flags = object->apiobj.character_data->model_flags;
-    TouchHolder *holder;
-    MechTouchTask *task;
-    if ((model_flags & 0x40) != 0 || original_object->id == id_WATTO) {
-        holder = packet.touch_holder;
-        task = new MechTouchTaskAstroJetPack(*this);
-    } else {
-        if (try_ai_path && StartJumpUsingAIPath(packet, object->apiobj.facing_angle))
-            return true;
-        holder = packet.touch_holder;
-        task = new MechTouchTaskJump(*this, packet, disable_autopilot, use_velocity);
-    }
-    StartNewTask(task, *holder, false, false);
-    return true;
+    return result;
 }
 
 bool MechInputTouchGestureBasedController::OnSwipe(GameObject_s &object, TouchHolder &holder, i32 index) {
