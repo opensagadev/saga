@@ -1386,46 +1386,46 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
         }
         if (!(p->runtime_flags_0c8 & 0x40) && ((p->runtime_flags_0c8 & 3) == 2 || p->snap_origin.x != p->position->x ||
                                                p->snap_origin.z != p->position->z)) {
-            p->target_velocity.z = p->target_velocity.x = p->velocity.z = p->velocity.x = 0;
+            p->velocity.x = p->velocity.z = p->target_velocity.x = p->target_velocity.z = 0;
         }
         if (!(p->runtime_flags_0c8 & 0x49))
             continue;
         if (p->runtime_flags_0c8 & 0x41) {
             i32 surface = p->terrain_info[0];
-            bool same = p->terrain_info[1] == surface && p->terrain_info[2] == surface && p->terrain_info[3] == surface;
-            if (same) {
+            if (p->terrain_info[1] == surface && p->terrain_info[2] == surface && p->terrain_info[3] == surface) {
                 if ((u32)surface <= 31 && (TerSurface[surface].flags & 0x20000))
                     p->runtime_flags_0c8 |= 0x40;
                 else
-                    p->flag_0c8_6 = 0;
+                    p->runtime_flags_0c8 &= ~0x40;
             }
             if (p->pushing_object) {
                 if (!(p->runtime_flags_0c8 & 0x40))
-                    p->target_velocity.z = p->target_velocity.x = 0;
+                    p->target_velocity.x = p->target_velocity.z = 0;
                 f32 x = p->pushing_object->target_velocity.x, z = p->pushing_object->target_velocity.z;
-                if (fabsf(x) > fabsf(z)) {
-                    p->velocity.z = p->target_velocity.z = 0;
-                    p->target_velocity.x = x * FRAMETIME;
-                } else {
-                    p->velocity.x = p->target_velocity.x = 0;
+                if (fabsf(x) <= fabsf(z)) {
+                    p->target_velocity.x = p->velocity.x = 0;
                     p->target_velocity.z = z * FRAMETIME;
+                } else {
+                    p->target_velocity.z = p->velocity.z = 0;
+                    p->target_velocity.x = x * FRAMETIME;
                 }
-            } else if (same) {
+            } else if (p->terrain_info[0] == p->terrain_info[1] && p->terrain_info[0] == p->terrain_info[2] &&
+                       p->terrain_info[0] == p->terrain_info[3]) {
                 p->target_velocity.x *= TerSurface[surface].movement_scale;
                 p->target_velocity.z *= TerSurface[surface].movement_scale;
             } else
-                p->target_velocity.x = p->velocity.x = p->target_velocity.z = p->velocity.z = 0;
+                p->velocity.z = p->target_velocity.z = p->velocity.x = p->target_velocity.x = 0;
             p->velocity.x = SeekValF(p->velocity.x, p->target_velocity.x, 1.0f);
             p->velocity.z = SeekValF(p->velocity.z, p->target_velocity.z, 1.0f);
             if (p->velocity.x == 0) {
                 if (fabsf(p->velocity.z) <= 0.0001f) {
                     p->runtime_flags_0c8 &= 0x3f;
-                    p->velocity.z = p->target_velocity.z = 0;
+                    p->target_velocity.z = p->velocity.z = 0;
                 }
             } else {
                 if (fabsf(p->velocity.x) <= 0.0001f) {
                     p->runtime_flags_0c8 &= 0x3f;
-                    p->velocity.x = p->target_velocity.x = 0;
+                    p->target_velocity.x = p->velocity.x = 0;
                 }
             }
         }
