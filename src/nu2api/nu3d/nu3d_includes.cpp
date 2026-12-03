@@ -9114,10 +9114,11 @@ extern "C" void NuSpecialMtlMap(i32 count, NUMTL **materials) {
 extern "C" void NuSpecialForceMtl(NUMTL *material) {
     if (material != NULL) {
         nuspecial_draw_state |= NUSPECIAL_DRAW_FORCE_MATERIAL;
+        nurndr_forced_mtl = material;
     } else {
         nuspecial_draw_state &= ~NUSPECIAL_DRAW_FORCE_MATERIAL;
+        nurndr_forced_mtl = NULL;
     }
-    nurndr_forced_mtl = material;
 }
 
 extern "C" void NuSpecialMtl(NUMTL *material) {
