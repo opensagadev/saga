@@ -650,20 +650,24 @@ void Teleport_MoveCode(GameObject_s *object, i32 start_immediately) {
     GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
 }
 
-i32 Teleport_UpdateHints(HINT_s *hint) {
-    if (WORLD->teleport_count <= 0 || player->field_0x7a5 != 0xff)
-        return 0;
+static inline i32 Teleport_PlayerNear() {
     for (i32 i = 0; i < 2; ++i) {
         GameObject_s *object = Player[i];
-        if ((object == NULL) || (((object->field_0xe24 & 0x20) == 0) && Teleport_Find(object, 1.5625f, NULL) == NULL))
-            continue;
-        if (hint->control_mode_ids[0] == 0x268)
-            return AvailableToPlayer(0x40000, -1, 0, 1) != 0;
-        if (hint->control_mode_ids[0] == 0x622 && FreePlay != 0 && AvailableToPlayer(0x40000, -1, 0, 1) == 0)
+        if (object != NULL && ((object->field_0xe24 & 0x20) != 0 || Teleport_Find(object, 1.5625f, NULL) != NULL))
             return 1;
-        return 0;
     }
     return 0;
+}
+
+i32 Teleport_UpdateHints(HINT_s *hint) {
+    if (WORLD->teleport_count <= 0 || player->field_0x7a5 != 0xff || !Teleport_PlayerNear())
+        return 0;
+    i32 result = 0;
+    if (hint->control_mode_ids[0] == 0x268)
+        result = AvailableToPlayer(0x40000, -1, 0, 1) != 0;
+    else if (hint->control_mode_ids[0] == 0x622 && FreePlay != 0 && AvailableToPlayer(0x40000, -1, 0, 1) == 0)
+        result = 1;
+    return result;
 }
 
 ADDGIZMOTYPE *Teleport_RegisterGizmo(i32 type_id) {
