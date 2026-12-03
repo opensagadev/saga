@@ -3740,7 +3740,7 @@ void UpdateCharacterLoad() {
         return;
     }
 
-    i32 candidates[0x154] __attribute__((aligned(16)));
+    i32 candidates[0x154];
     i32 candidate_count = 0;
 
     if (id_BARMAN != -1 && APICharacterLoaded(id_BARMAN) == NULL) {
