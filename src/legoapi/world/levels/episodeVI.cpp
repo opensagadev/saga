@@ -1140,19 +1140,21 @@ void JabbasPalaceE_Update(WORLDINFO_s *world) {
             }
         }
     }
-    GIZMOBLOWUP_s *blowup = LevGizmo[0] != NULL ? static_cast<GIZMOBLOWUP_s *>(LevGizmo[0]->object) : NULL;
-    if (blowup != NULL && (blowup->status_flags & 1) != 0) {
+    GIZMO *gizmo = LevGizmo[0];
+    if (gizmo != NULL && gizmo->object != NULL &&
+        (static_cast<GIZMOBLOWUP_s *>(gizmo->object)->status_flags & 1) != 0) {
         if (LevFlag[6] == 0) {
-            PlaySfx("exp_minecart", &blowup->position);
+            PlaySfx("exp_minecart", &static_cast<GIZMOBLOWUP_s *>(gizmo->object)->position);
             LevFlag[6] = 1;
         }
     } else {
         LevFlag[6] = 0;
     }
-    blowup = LevGizmo[1] != NULL ? static_cast<GIZMOBLOWUP_s *>(LevGizmo[1]->object) : NULL;
-    if (blowup != NULL && (blowup->status_flags & 1) != 0) {
+    gizmo = LevGizmo[1];
+    if (gizmo != NULL && gizmo->object != NULL &&
+        (static_cast<GIZMOBLOWUP_s *>(gizmo->object)->status_flags & 1) != 0) {
         if (LevFlag[7] == 0) {
-            PlaySfx("exp_minecart", &blowup->position);
+            PlaySfx("exp_minecart", &static_cast<GIZMOBLOWUP_s *>(gizmo->object)->position);
             LevFlag[7] = 1;
         }
     } else {
