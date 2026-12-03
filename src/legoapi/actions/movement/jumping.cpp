@@ -434,7 +434,9 @@ void BigJumpCode(GameObject_s *object) {
             object->field_0x7a3 = 2;
             object->context_animation = BigJump_LandActionFn(object);
             f32 duration = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 1);
-            object->airborne_action_duration = duration == 0.0f ? 1.0f : duration;
+            object->airborne_action_duration = duration;
+            if (duration == 0.0f)
+                object->airborne_action_duration = 1.0f;
             object->context_animation_timer = 0.0f;
             if (object->is_boss || object->jump_mode) {
                 GameCam_Judder(GameCam, -0.3f, 0, &object->apiobj.collision_position);
