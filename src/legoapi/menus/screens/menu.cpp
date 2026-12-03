@@ -180,38 +180,32 @@ static void MenuUpdateShop(MENU *);
 static void MenuRefreshPauseCutTarget() {
     pausecut_skip_to_level = -1;
     pausecut_skip_to_gameplay = 0;
-    if (CutScenePlayer_Active() != 0) {
-        return;
-    }
-
-    CUTINFO *cut = static_cast<CUTINFO *>(CutStopInfo);
-    if ((cut->flags & 0x40000) != 0) {
-        return;
-    }
-
-    AREADATA *area = WORLD->area;
-    if (area != NULL && (area->flags & 2) != 0) {
-        if (CREDITS_LDATA != NULL) {
-            pausecut_skip_to_level = CREDITS_LDATA->idx;
+    if (CutScenePlayer_Active() == 0 && (static_cast<CUTINFO *>(CutStopInfo)->flags & 0x40000) == 0) {
+        CUTINFO *cut = static_cast<CUTINFO *>(CutStopInfo);
+        AREADATA *area = WORLD->area;
+        if (area != NULL && (area->flags & 2) != 0) {
+            if (CREDITS_LDATA != NULL) {
+                pausecut_skip_to_level = CREDITS_LDATA->idx;
+            }
+            return;
         }
-        return;
-    }
 
-    i32 level_flags = WORLD->current_level->flags;
-    if ((level_flags & LEVEL_OUTRO) != 0 || (cut->flags & 0x20000) != 0 ||
-        (cut->skip_level != -1 && (LDataList[cut->skip_level].flags & LEVEL_STATUS) != 0)) {
-        Area_FindStatusLevel(area, &pausecut_skip_to_level);
-    } else if ((level_flags & LEVEL_INTRO) != 0) {
-        LEVELDATA_s *level = Area_FindNextPlayLevel(WORLD->level_idx);
-        if (level != WORLD->current_level) {
-            pausecut_skip_to_level = level->idx;
+        i32 level_flags = WORLD->current_level->flags;
+        if ((level_flags & LEVEL_OUTRO) != 0 || (cut->flags & 0x20000) != 0 ||
+            (cut->skip_level != -1 && (LDataList[cut->skip_level].flags & LEVEL_STATUS) != 0)) {
+            Area_FindStatusLevel(area, &pausecut_skip_to_level);
+        } else if ((level_flags & LEVEL_INTRO) != 0) {
+            LEVELDATA_s *level = Area_FindNextPlayLevel(WORLD->level_idx);
+            if (level != WORLD->current_level) {
+                pausecut_skip_to_level = level->idx;
+            }
+        } else if ((level_flags & LEVEL_MIDTRO) != 0 || (cut->flags & 0x80000) != 0) {
+            if (cut->skip_level != -1 && cut->skip_level != WORLD->level_idx) {
+                pausecut_skip_to_level = cut->skip_level;
+            }
+        } else if ((cut->skip_level == -1 || cut->skip_level == WORLD->level_idx) && (level_flags & LEVEL_GAMEPLAY) != 0) {
+            pausecut_skip_to_gameplay = 1;
         }
-    } else if ((level_flags & LEVEL_MIDTRO) != 0 || (cut->flags & 0x80000) != 0) {
-        if (cut->skip_level != -1 && cut->skip_level != WORLD->level_idx) {
-            pausecut_skip_to_level = cut->skip_level;
-        }
-    } else if ((cut->skip_level == -1 || cut->skip_level == WORLD->level_idx) && (level_flags & LEVEL_GAMEPLAY) != 0) {
-        pausecut_skip_to_gameplay = 1;
     }
 }
 
@@ -397,11 +391,11 @@ static __used__ void MenuUpdateMiniKit(MENU *) {
 }
 
 static __used__ void MenuDrawPauseExit(MENU *menu) {
-    LEVELDATA_s *save_level = CanSaveAndExit(WORLD);
+    const i32 can_save = reinterpret_cast<i32>(CanSaveAndExit(WORLD));
     char *warning;
     char *title;
     f32 spacing;
-    if (save_level != NULL) {
+    if (can_save) {
         title = TTab[tEXITTOMAP];
         warning = TTab[tALLLEVELPROGRESSWILLBELOST];
         spacing = 2.0f;
@@ -442,11 +436,11 @@ static __used__ void MenuDrawPauseExit(MENU *menu) {
             const i32 a = static_cast<i32>(static_cast<i32>(MENULOSTA1 + (MENULOSTA2 - MENULOSTA1) * blend) *
                                            (static_cast<f32>(MenuA) * 0.0078125f));
             SmartTextEx(warning, PauseMenus_X,
-                        menu->draw_y + (save_level != NULL ? 2.0f : 1.0f) * MENUDY + spacing * MENUDY, 1.0f,
+                        menu->draw_y + (can_save ? 2.0f : 1.0f) * MENUDY + spacing * MENUDY, 1.0f,
                         MENUTEXTSCALE, MENUTEXTSCALE, MENUTEXTSCALE, PauseMenus_Align, r, g, b, 1.7f, 1, NULL, 0, a);
         }
     }
-    if (save_level != NULL) {
+    if (can_save) {
         GameDrawMenuEntry(menu, TTab[tEXITWITHOUTSAVING]);
         GameDrawMenuEntry(menu, TTab[tSAVEANDEXIT]);
         GameDrawMenuEntry(menu, TTab[tCANCEL]);
