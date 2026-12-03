@@ -1029,7 +1029,7 @@ static i32 GizTurrets_Load(void *world_ptr, void *system_ptr) {
             }
         }
         turret->field_0x134 = static_cast<i16>(EdFileReadShort());
-        if (version <= 4 && turret->anim_set != NULL) {
+        if (version <= 4) {
             i32 object_index = 0;
             for (GAMEANIMOBJ_s *object = turret->anim_set->objects; object != NULL;
                  object = object->next, ++object_index) {
