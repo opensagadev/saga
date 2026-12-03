@@ -285,14 +285,16 @@ i32 NetPredictor::SerialiseObject(EdStream &stream, NetPeer *peer, EdClass const
 i32 NetPredictor::DoPrediction(EdClass const *object_class, void *object, ReplicatorData &data,
                                NetPredictor::PredictorTime *time, i32 check_only) {
     i32 result = 0;
-    u8 member_data[256];
+    // ORIG_BUG: the buffer is 16 bytes but 256 is passed as its size.
+    u8 member_data[16];
     for (EdRef *member = object_class->members; member != NULL; member = member->next) {
         if (member->attributes < 0) {
-            EdClass *member_class = theRegistry.GetClass(member->type_id);
+            // ORIG_BUG: overwrites object_class, so later members predict with the nested class.
+            object_class = theRegistry.GetClass(member->type_id);
             void *member_object = member->GetMemberObject(object);
-            result |= DoPrediction(member_class, member_object, data, time, check_only);
+            result |= DoPrediction(object_class, member_object, data, time, check_only);
         } else if (member->replication_group == id) {
-            member->GetMemberData(object, member->type_id, member_data, sizeof(member_data));
+            member->GetMemberData(object, member->type_id, member_data, 256);
 
             f32 converted[1];
             f32 *values;
@@ -308,7 +310,7 @@ i32 NetPredictor::DoPrediction(EdClass const *object_class, void *object, Replic
 
             if (check_only == 0) {
                 StorePredictedValues(member, member_data, converted);
-                member->SetMemberData(object, member->type_id, member_data, sizeof(member_data), NULL);
+                member->SetMemberData(object, member->type_id, member_data, 256, NULL);
             } else {
                 result |= CheckPredictionError(object_class, object, actual, values, count);
             }
@@ -348,7 +350,7 @@ NetReplicator::NetReplicator(i32 group, float minimum_seconds, float maximum_sec
 
 i32 NetReplicator::SerialiseObject(EdStream &stream, NetPeer *peer, EdClass const *object_class, void *object,
                                    ReplicatorData &data, i16 *class_mapping) {
-    u8 member_data[256] __attribute__((aligned(16))) = {};
+    u8 member_data[256] = {};
     for (EdRef *member = object_class->members; member != NULL; member = member->next) {
         if (!(member->attributes < 0)) {
             if (member->replication_group == id) {

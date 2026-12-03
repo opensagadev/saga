@@ -467,12 +467,12 @@ void GizmoBlowupLateUpdate(void *world_ptr, void *, float) {
 
 GIZMOBLOWUPTYPE_s *GizmoBlowupTypeAdd(WORLDINFO_s *world, nuhspecial_s *special, i32 flags, i32 *result) {
     for (i32 index = 0; index < world->gizmo_blowup_type_count; ++index) {
-        if (!(NuSpecialCompare(&world->gizmo_blowup_types[index].animated_special, special) != 0 &&
-              (flags != 0 || (world->gizmo_blowup_types[index].animation_flags & 0x20) != 0))) {
-            continue;
+        if (NuSpecialCompare(&world->gizmo_blowup_types[index].animated_special, special) != 0) {
+            if (flags != 0 || (world->gizmo_blowup_types[index].animation_flags & 0x20) != 0) {
+                *result = 0;
+                return NULL;
+            }
         }
-        *result = 0;
-        return NULL;
     }
 
     if (world->gizmo_blowup_type_count >= world->current_level->max_gizmo_blowup_types) {
@@ -481,11 +481,9 @@ GIZMOBLOWUPTYPE_s *GizmoBlowupTypeAdd(WORLDINFO_s *world, nuhspecial_s *special,
 
     GIZMOBLOWUPTYPE_s *type = &world->gizmo_blowup_types[world->gizmo_blowup_type_count];
     nuhspecial_s *animated_special = &type->animated_special;
-    if (special != NULL) {
-        if (NuSpecialExistsFn(special)) {
-            *animated_special = *special;
-            NuStrCpy(type->name, NuSpecialGetName(animated_special));
-        }
+    if (special != NULL && NuSpecialExistsFn(special)) {
+        *animated_special = *special;
+        NuStrCpy(type->name, NuSpecialGetName(animated_special));
     }
     type->animation_start_frame = 1.0f;
     type->particle_types[0] = -1;
@@ -570,27 +568,26 @@ void GizmoSwapBlowups(GIZMOBLOWUP_s *first, GIZMOBLOWUP_s *second) {
 }
 
 void GizmoSortBlowups(WORLDINFO_s *world) {
-    i32 blowup_index = 0, type_index;
+    i32 blowup_index = 0;
     GIZMOBLOWUPTYPE_s *type = world->gizmo_blowup_types;
-    GIZMOBLOWUP_s *blowup, *candidate, *end;
-    for (type_index = 0; type_index < world->gizmo_blowup_type_count; ++type_index, ++type) {
-        while (blowup_index < world->gizmo_blowup_count) {
-            blowup = &world->gizmo_blowups[blowup_index];
+    for (i32 type_index = 0; type_index < world->gizmo_blowup_type_count; ++type_index, ++type) {
+        for (; blowup_index < world->gizmo_blowup_count; ++blowup_index) {
+            GIZMOBLOWUP_s *blowup = &world->gizmo_blowups[blowup_index];
             if (blowup->type != type) {
-                candidate = blowup + 1;
-                end = world->gizmo_blowups + world->gizmo_blowup_count;
-                for (;;) {
-                    if (candidate == end)
-                        goto next_type;
-                    if (candidate->type == type)
+                GIZMOBLOWUP_s *found = NULL;
+                for (GIZMOBLOWUP_s *candidate = blowup + 1;
+                     candidate != &world->gizmo_blowups[world->gizmo_blowup_count]; ++candidate) {
+                    if (candidate->type == type) {
+                        found = candidate;
                         break;
-                    ++candidate;
+                    }
                 }
-                GizmoSwapBlowups(blowup, candidate);
+                if (found == NULL) {
+                    break;
+                }
+                GizmoSwapBlowups(blowup, found);
             }
-            ++blowup_index;
         }
-    next_type:;
     }
 }
 

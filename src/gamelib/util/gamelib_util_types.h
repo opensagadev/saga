@@ -258,7 +258,7 @@ template <typename T, u32 COUNT> struct TPool {
         }
     }
 };
-struct __attribute__((aligned(16))) NetMessage {
+struct NetMessage {
     typedef TData<0x4b0> MessageData;
     static TPool<MessageData, 512> sm_poolMessageData;
     i32 swap_endianness;
