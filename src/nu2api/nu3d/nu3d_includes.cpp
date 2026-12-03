@@ -17542,65 +17542,78 @@ extern "C" void NuDisplaySceneDestroy(NUDLDLISTSCENE *scene) {
 
 }
 
+static inline void set_corner(NUVEC4 *corner, f32 x, f32 y, f32 z) {
+    corner->x = x;
+    corner->y = y;
+    corner->z = z;
+}
+
+static inline NUVEC *as_vec(NUVEC4 *v) {
+    return reinterpret_cast<NUVEC *>(v);
+}
+
 void xxxNuDisplayListUpdateSpecial(nuhspecial_s *special) {
     NUDLDLISTSCENE *scene = special->scene->display_list;
     NUDISPLAYSPECIAL *display = special->display_special;
     NUMTX_ALIGNED16 matrix = *NuSpecialGetDrawMtx(special);
-    NUVEC corners[8] = {
-        {display->bounds_min.x, display->bounds_min.y, display->bounds_min.z},
-        {display->bounds_max.x, display->bounds_max.y, display->bounds_max.z},
-        {display->bounds_min.x, display->bounds_min.y, display->bounds_max.z},
-        {display->bounds_max.x, display->bounds_max.y, display->bounds_min.z},
-        {display->bounds_min.x, display->bounds_max.y, display->bounds_min.z},
-        {display->bounds_min.x, display->bounds_max.y, display->bounds_max.z},
-        {display->bounds_max.x, display->bounds_min.y, display->bounds_min.z},
-        {display->bounds_max.x, display->bounds_min.y, display->bounds_max.z},
-    };
-    NuVecMtxTransform(&corners[0], &corners[0], &matrix);
-    NuVecMtxTransform(&corners[1], &corners[1], &matrix);
-    NuVecMtxTransform(&corners[2], &corners[2], &matrix);
-    NuVecMtxTransform(&corners[3], &corners[3], &matrix);
-    NuVecMtxTransform(&corners[4], &corners[4], &matrix);
-    NuVecMtxTransform(&corners[5], &corners[5], &matrix);
-    NuVecMtxTransform(&corners[6], &corners[6], &matrix);
-    NuVecMtxTransform(&corners[7], &corners[7], &matrix);
-
-    NUVEC minimum;
-    NUVEC maximum;
-    NuVecMin(&minimum, &corners[0], &corners[1]);
-    NuVecMin(&minimum, &minimum, &corners[2]);
-    NuVecMin(&minimum, &minimum, &corners[3]);
-    NuVecMin(&minimum, &minimum, &corners[4]);
-    NuVecMin(&minimum, &minimum, &corners[5]);
-    NuVecMin(&minimum, &minimum, &corners[6]);
-    NuVecMin(&minimum, &minimum, &corners[7]);
-    NuVecMax(&maximum, &corners[0], &corners[1]);
-    NuVecMax(&maximum, &maximum, &corners[2]);
-    NuVecMax(&maximum, &maximum, &corners[3]);
-    NuVecMax(&maximum, &maximum, &corners[4]);
-    NuVecMax(&maximum, &maximum, &corners[5]);
-    NuVecMax(&maximum, &maximum, &corners[6]);
-    NuVecMax(&maximum, &maximum, &corners[7]);
+    // The retail corner, minimum and maximum vectors use 16-byte stack slots.
+    NUVEC4 corners[8];
+    set_corner(&corners[0], display->bounds_min.x, display->bounds_min.y, display->bounds_min.z);
+    set_corner(&corners[1], display->bounds_max.x, display->bounds_max.y, display->bounds_max.z);
+    set_corner(&corners[2], display->bounds_min.x, display->bounds_min.y, display->bounds_max.z);
+    set_corner(&corners[3], display->bounds_max.x, display->bounds_max.y, display->bounds_min.z);
+    set_corner(&corners[4], display->bounds_min.x, display->bounds_max.y, display->bounds_min.z);
+    set_corner(&corners[5], display->bounds_min.x, display->bounds_max.y, display->bounds_max.z);
+    set_corner(&corners[6], display->bounds_max.x, display->bounds_min.y, display->bounds_min.z);
+    set_corner(&corners[7], display->bounds_max.x, display->bounds_min.y, display->bounds_max.z);
+    NuVecMtxTransform(as_vec(&corners[0]), as_vec(&corners[0]), &matrix);
+    NuVecMtxTransform(as_vec(&corners[1]), as_vec(&corners[1]), &matrix);
+    NuVecMtxTransform(as_vec(&corners[2]), as_vec(&corners[2]), &matrix);
+    NuVecMtxTransform(as_vec(&corners[3]), as_vec(&corners[3]), &matrix);
+    NuVecMtxTransform(as_vec(&corners[4]), as_vec(&corners[4]), &matrix);
+    NuVecMtxTransform(as_vec(&corners[5]), as_vec(&corners[5]), &matrix);
+    NuVecMtxTransform(as_vec(&corners[6]), as_vec(&corners[6]), &matrix);
+    NuVecMtxTransform(as_vec(&corners[7]), as_vec(&corners[7]), &matrix);
+    NUVEC4 minimum;
+    NUVEC4 maximum;
+    NuVecMin(as_vec(&minimum), as_vec(&corners[0]), as_vec(&corners[1]));
+    NuVecMin(as_vec(&minimum), as_vec(&minimum), as_vec(&corners[2]));
+    NuVecMin(as_vec(&minimum), as_vec(&minimum), as_vec(&corners[3]));
+    NuVecMin(as_vec(&minimum), as_vec(&minimum), as_vec(&corners[4]));
+    NuVecMin(as_vec(&minimum), as_vec(&minimum), as_vec(&corners[5]));
+    NuVecMin(as_vec(&minimum), as_vec(&minimum), as_vec(&corners[6]));
+    NuVecMin(as_vec(&minimum), as_vec(&minimum), as_vec(&corners[7]));
+    NuVecMax(as_vec(&maximum), as_vec(&corners[0]), as_vec(&corners[1]));
+    NuVecMax(as_vec(&maximum), as_vec(&maximum), as_vec(&corners[2]));
+    NuVecMax(as_vec(&maximum), as_vec(&maximum), as_vec(&corners[3]));
+    NuVecMax(as_vec(&maximum), as_vec(&maximum), as_vec(&corners[4]));
+    NuVecMax(as_vec(&maximum), as_vec(&maximum), as_vec(&corners[5]));
+    NuVecMax(as_vec(&maximum), as_vec(&maximum), as_vec(&corners[6]));
+    NuVecMax(as_vec(&maximum), as_vec(&maximum), as_vec(&corners[7]));
 
     if ((scene->render_buffer & NUDL_SCENE_RENDER_FLAG_CENTER_EXTENT_BOUNDS) == 0) {
-        NUCLIPBOUNDS *bounds = &scene->clip_bounds[display->instance_ix];
-        bounds->center = minimum;
-        bounds->extent = maximum;
-        // Retail copies uninitialized local W components in min/max mode.
-        // They are not clipping coordinates; retain the destination padding,
-        // as the active NuDisplayListUpdateSpecial implementation does.
+        NUVEC4 *clip_bounds = reinterpret_cast<NUVEC4 *>(scene->clip_bounds);
+        const i32 bounds_index = display->instance_ix * 2;
+        clip_bounds[bounds_index] = minimum;
+        clip_bounds[bounds_index + 1] = maximum;
+        // Retail copies the whole 16-byte slots, including the unused W components.
     } else {
+        NUVEC lo = *as_vec(&minimum);
+        NUVEC hi = *as_vec(&maximum);
         NUVEC extent;
-        extent.y = (maximum.y - minimum.y) * 0.5f;
-        extent.x = (maximum.x - minimum.x) * 0.5f;
-        extent.z = (maximum.z - minimum.z) * 0.5f;
+        extent.x = (hi.x - lo.x) * 0.5f;
+        extent.y = (hi.y - lo.y) * 0.5f;
+        extent.z = (hi.z - lo.z) * 0.5f;
         const f32 radius = NuFsqrt(extent.x + extent.y + extent.z);
-        NUCLIPBOUNDS *bounds = &scene->clip_bounds[display->instance_ix];
-        bounds->center.x = (maximum.x + minimum.x) * 0.5f;
-        bounds->center.y = (maximum.y + minimum.y) * 0.5f;
-        bounds->center.z = (maximum.z + minimum.z) * 0.5f;
-        bounds->center_w = radius;
-        bounds->extent = extent;
+        NUVEC4 *clip_bounds = reinterpret_cast<NUVEC4 *>(scene->clip_bounds);
+        const i32 bounds_index = display->instance_ix * 2;
+        clip_bounds[bounds_index].x = (hi.x + lo.x) * 0.5f;
+        clip_bounds[bounds_index].y = (hi.y + lo.y) * 0.5f;
+        clip_bounds[bounds_index].z = (hi.z + lo.z) * 0.5f;
+        clip_bounds[bounds_index].w = radius;
+        clip_bounds[bounds_index + 1].x = extent.x;
+        clip_bounds[bounds_index + 1].y = extent.y;
+        clip_bounds[bounds_index + 1].z = extent.z;
     }
     DisplayListUpdateSpecialTransformPS(special, &matrix);
 }
