@@ -1710,7 +1710,7 @@ static void JediLightCode(GameObject_s *object) {
         NUVEC colour;
         NUVEC position;
         GameObject_s *target;
-        if (object->character_context == 0x1b && (object->field_0xe21 & 5) == 1 &&
+        if (object->character_context == 0x1b && object->force_choke_target && !object->force_highlighted &&
             (target = object->force_target) != NULL) {
             rtlDynamicEnable(object->dynamic_light_id, 1);
             NUVEC delta;
@@ -6405,7 +6405,7 @@ static void ForcePushCodeBody(GameObject_s *object, i32 held) {
         } else if ((target->apiobj.field_0x1f8 & 0x1001) != 0x1001 || target->apiobj.field_0x287 != 0) {
             object->force_target = NULL;
             target = NULL;
-        } else if ((object->field_0xe21 & 6) == 0 && target->character_context != 0x1c) {
+        } else if ((!object->force_direct_target && !object->force_highlighted) && target->character_context != 0x1c) {
             object->force_target = NULL;
             EndForce(object, 0);
             target = object->force_target;
@@ -6770,25 +6770,26 @@ void FindForcePushTarget(GameObject_s *object, i32 activate, i32 target_filter) 
         object->context_animation_timer = 0.0f;
         object->airborne_action_duration = 0.3f;
         GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
-        object->field_0xe21 &= ~3;
+        object->force_choke_target = 0;
+        object->force_direct_target = 0;
         object->field_0xe20 &= ~0x80;
         if (selected_direct != 0) {
-            object->field_0xe21 |= 2;
+            object->force_direct_target = 1;
         } else if (selected_choke != 0 || selected_second != 0) {
             object->field_0xe20 |= 0x80;
             if (selected_second != 0) {
-                object->field_0xe21 |= 1;
+                object->force_choke_target = 1;
             }
         }
 
-        if ((object->field_0xe21 & 4) == 0) {
+        if (!object->force_highlighted) {
             FaceOpponent(object, NULL);
-            if ((object->field_0xe21 & 2) != 0) {
+            if (object->force_direct_target) {
                 PlaySfx(const_cast<char *>("ForceMindTrick"), &object->apiobj.collision_position);
             } else {
                 Player_ClearContext(best, 1);
                 Player_ResetContexts(reinterpret_cast<PLAYERPACKET_s *>(best->player_packet));
-                if ((object->field_0xe21 & 1) != 0) {
+                if (object->force_choke_target) {
                     best->context_animation = 0x54;
                     best->action_movement_state = 2;
                 } else if ((object->field_0xe20 & 0x80) != 0) {
@@ -8938,7 +8939,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
         do {
             if (object->character_context == 0x46)
                 goto directional_heading_0x46;
-            if (api.player_controlled && object->character_context == 0x1b && (object->field_0xe21 & 2) == 0)
+            if (api.player_controlled && object->character_context == 0x1b && !object->force_direct_target)
                 goto directional_heading_0x1b;
             if (object->character_context == 0x1c)
                 goto directional_heading_0x1c;
@@ -12633,7 +12634,7 @@ void MovePlayer_NETWORK(GameObject_s *object) {
         object->in_narrow_socket = ObjInNarrowSock(object, WORLD->sock_sys, WORLD->level_idx);
 
     f32 turn_override = 0.0f;
-    if (api.player_controlled && object->character_context == 0x1b && (object->field_0xe21 & 2) == 0) {
+    if (api.player_controlled && object->character_context == 0x1b && !object->force_direct_target) {
         if (object->field_0x7a3 != 1)
             FaceOpponent(object, NULL);
         turn_override = 0.333f;

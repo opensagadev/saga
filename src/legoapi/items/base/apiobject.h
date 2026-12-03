@@ -1053,7 +1053,7 @@ typedef struct GameObject_s {
                     u8 force_direct_target : 1;
                     u8 force_highlighted : 1;
                     u8 has_attack_target : 1;
-                    u8 : 1;
+                    u8 panel_used : 1;
                     u8 field_0xe21_bit5 : 1;
                     u8 idle_phase_odd : 1;
                     u8 field_0xe21_bit7 : 1;

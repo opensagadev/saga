@@ -342,7 +342,7 @@ bool MechInputTouchGestureBasedController::OnDown(GameObject_s &object, TouchHol
         }
         return true;
     }
-    if ((object.incoming_bolt != NULL || (object.field_0xe21 & 0x20) != 0) && holder.target_object.Get() != NULL &&
+    if ((object.incoming_bolt != NULL || object.field_0xe21_bit5) && holder.target_object.Get() != NULL &&
         holder.target_object->GetCharacterObject() == &object) {
         button_was_pressed[0] = 1;
         return true;

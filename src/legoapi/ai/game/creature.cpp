@@ -2069,7 +2069,7 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
     obj->apiobj.field_0x1fa &= static_cast<u8>(~2u);
     obj->apiobj.field_0x1f4 &= ~0x100u;
     obj->reset_lighting = 1;
-    obj->field_0xe21 |= 0x80;
+    obj->field_0xe21_bit7 = 1;
 }
 
 void SetPlayerGroupPosition(f32 x, f32 y, f32 z) {

@@ -459,7 +459,7 @@ BOLT_s *FindIncomingBolt(GameObject_s *object, i32 exclude_players, i32 mark_dir
         radius = object->apiobj.field_0x1dc * 0.75f;
         if (LineIntersectCircle(&nearest->position, &nearest->field_0xac, &object->apiobj.collision_position,
                                 radius * radius))
-            object->field_0xe21 |= 0x20;
+            object->field_0xe21_bit5 = 1;
     }
     return nearest;
 }
@@ -1015,7 +1015,7 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
             heading += 0x8000;
     }
     f32 target_distance = 0.0f;
-    if ((object->field_0xe21 & 8) != 0) {
+    if (object->has_attack_target) {
         if (!object->fire_at_position && object->script_fire_target == NULL &&
             object->apiobj.field_0x27c != -1 &&
             (object->attack_target_velocity.x != 0.0f || object->attack_target_velocity.y != 0.0f ||
@@ -1042,7 +1042,7 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
                 adjusted_position.y += Bolt_ObjTargetPosYAdjust(target);
                 target_position = &adjusted_position;
             }
-        } else if ((object->field_0xe21 & 8) != 0) {
+        } else if (object->has_attack_target) {
             target_position = intercept_position = &aimed_position;
         }
     } else {
@@ -1134,7 +1134,7 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
         i32 index = sound_count == 1 ? 0 : qrand() / (0xffff / sound_count + 1);
         GameAudio_PlaySfxById(sounds[index], &sound_positions[index], 0, 0);
     }
-    if ((object->field_0xe21 & 8) != 0 && bolt_count > 1) {
+    if (object->has_attack_target && bolt_count > 1) {
         for (i32 index = 0; index < bolt_count; ++index) {
             BOLT_s *bolt = &Bolt[bolts[index]];
             f32 factor = NuFdiv(target_distance, bolt->speed * bolt->lifetime);

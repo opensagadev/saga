@@ -816,7 +816,7 @@ void GizPanel_Use(GameObject_s &object, GIZPANEL_s &panel) {
     object.field_0x768 = 0.0f;
     object.delayed_turn_timer = 0.0f;
     object.apiobj.movement_facing_angle = angle;
-    object.field_0xe21 &= ~0x10;
+    object.panel_used = 0;
     object.character_context = 0x0b;
     object.field_0x7a3 = 0;
     FastWeaponIn(&object, 0);
@@ -887,8 +887,8 @@ void GizPanel_MoveCode(WORLDINFO_s *world, GameObject_s *object, i32 use) {
                     static_cast<GIZPANEL_FLAGS>(static_cast<GIZPANEL_s *>(object->field_0x788)->flags | 2);
                 object->field_0x788 = NULL;
             }
-            if ((object->field_0xe21 & 0x10) == 0)
-                object->field_0xe21 |= 0x10;
+            if (!object->panel_used)
+                object->panel_used = 1;
         } else {
             object->context_animation_timer -= FRAMETIME;
             if (object->context_animation_timer <= 0.0f) {
