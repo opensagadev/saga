@@ -616,8 +616,6 @@ inline void SplinePointBlock::operator delete(void *memory) {
 
 static i32 bezierline_depth;
 
-typedef f32 BezierVec4 __attribute__((vector_size(16)));
-typedef f32 BezierVec4Unaligned __attribute__((vector_size(16), aligned(4)));
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -7713,7 +7711,10 @@ i32 BezierLinePos(VuVec &result, VuVec &start, VuVec &first_control, VuVec &end,
         if (difference < 0.0f)
             difference = -difference;
         if (!(difference > 0.01f)) {
-            *reinterpret_cast<BezierVec4Unaligned *>(&result) = *reinterpret_cast<BezierVec4 *>(&points[5]);
+            result.x = points[5].x;
+            result.y = points[5].y;
+            result.z = points[5].z;
+            result.w = points[5].w;
             return 1;
         }
         if (distance < length)
@@ -7722,7 +7723,10 @@ i32 BezierLinePos(VuVec &result, VuVec &start, VuVec &first_control, VuVec &end,
             t -= step;
         step *= 0.5f;
     }
-    *reinterpret_cast<BezierVec4Unaligned *>(&result) = *reinterpret_cast<BezierVec4 *>(&points[5]);
+    result.x = points[5].x;
+    result.y = points[5].y;
+    result.z = points[5].z;
+    result.w = points[5].w;
     return 1;
 }
 
@@ -9475,7 +9479,10 @@ i32 EdManipulator::SelectRotator(EdInputContext &input, VuVec &center, VuVec &pl
         f32 distance = NuVecMag(&difference.xyz);                                                                      \
         if (distance < 0.05f && distance < nearest_distance) {                                                         \
             nearest_distance = distance;                                                                               \
-            *reinterpret_cast<BezierVec4 *>(&chosen) = *reinterpret_cast<BezierVec4 *>(&point);                        \
+            chosen.x = point.x;                                                                                        \
+            chosen.y = point.y;                                                                                        \
+            chosen.z = point.z;                                                                                        \
+            chosen.w = point.w;                                                                                        \
             axis = candidate;                                                                                          \
         }                                                                                                              \
     }
@@ -9519,10 +9526,16 @@ i32 EdManipulator::SelectRotator(EdInputContext &input, VuVec &center, VuVec &pl
         }
         *selected_axis = 0;
         *start_angle = 0;
-        *reinterpret_cast<BezierVec4Unaligned *>(selected_plane) = (BezierVec4){0.0f, 0.0f, 0.0f, 1.0f};
+selected_plane->x = 0.0f;
+        selected_plane->y = 0.0f;
+        selected_plane->z = 0.0f;
+        selected_plane->w = 1.0f;
         *last_angle = 0;
         *angle_delta = 0;
-        *reinterpret_cast<BezierVec4Unaligned *>(secondary_plane) = (BezierVec4){0.0f, 0.0f, 0.0f, 1.0f};
+secondary_plane->x = 0.0f;
+        secondary_plane->y = 0.0f;
+        secondary_plane->z = 0.0f;
+        secondary_plane->w = 1.0f;
         return axis;
     }
     plane.x = selected_plane->x;
