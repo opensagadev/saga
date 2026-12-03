@@ -2326,25 +2326,10 @@ i32 ClassEditor::IsSelectedObject(ClassObject &object) {
 }
 
 i32 ClassObjectList::IsInList(void *object, EdRef *reference) {
-    ClassObjectListEntry *entry = first;
-    if (entry == NULL) {
-        return false;
-    }
-
-    if (reference != NULL) {
-        do {
-            if (entry->object == object && entry->reference == reference) {
-                return true;
-            }
-            entry = entry->next;
-        } while (entry != NULL);
-    } else {
-        do {
-            if (entry->object == object) {
-                return true;
-            }
-            entry = entry->next;
-        } while (entry != NULL);
+    for (ClassObjectListEntry *entry = first; entry != NULL; entry = entry->next) {
+        if (entry->object == object && (reference == NULL || entry->reference == reference)) {
+            return true;
+        }
     }
     return false;
 }
@@ -4181,10 +4166,10 @@ PlaceableHelper::PlaceableHelper() {
 }
 
 void PlaceableHelper::RegisterObjectType(char *name, PlaceableInterface *interface) {
-    i32 index = object_type_count++;
-    object_types[index].interface = interface;
+    ObjectType *type = &object_types[object_type_count++];
+    type->name = name;
+    type->interface = interface;
     interface->scene_id = object_type_count;
-    object_types[index].name = name;
 }
 
 Placeable *PlaceableHelper::FindObject(char *name) {
@@ -4422,7 +4407,8 @@ void PropertyMenu::Destroy() {
 
 bool PropertyMenu::ContainsObject(ClassObject &object) {
     for (i32 i = 0; i < object_count; ++i) {
-        if (objects[i].object == object.object && objects[i].reference == object.reference) {
+        ClassObject &entry = objects[i];
+        if (object.object == entry.object && object.reference == entry.reference) {
             return true;
         }
     }
