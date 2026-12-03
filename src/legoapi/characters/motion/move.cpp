@@ -9955,6 +9955,25 @@ void DisorientateCode(GameObject_s *object, nuvec_s *target, f32 distance) {
     StartTurn(object);
 }
 
+// Shared by the creature animators: fall by default, or settle into the default idle once grounded.
+static inline void RequestFallOrIdle(GameObject_s *object) {
+    ANIMPACKET_s &packet = object->apiobj.anim_packet;
+    packet.requested_animation = CHARACTER_ANIMATION_FALL;
+    if (object->character_context == CHARACTER_CONTEXT_DOOMED)
+        return;
+    if (object->apiobj.field_0x27d != 0) {
+        packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
+    } else if (object->ground_contact_grace_timer > 0.0f ||
+               object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL ||
+               (object->fall_animation_timer < 0.2f && object->nearby_floor_distance != 2000000.0f &&
+                object->nearby_floor_distance < 0.25f && object->apiobj.velocity.y < 0.0f)) {
+        if (!(GetGameCharacterData(object)->field_0x28 > 0.0f) ||
+            object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL) {
+            packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
+        }
+    }
+}
+
 void Animate_CHARACTER(GameObject_s *object) {
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
     if (object->id == id_JABBA && WORLD != NULL && WORLD->current_level == HUB_LDATA) {
@@ -9981,18 +10000,7 @@ void Animate_CHARACTER(GameObject_s *object) {
         } else if (object->character_context == CHARACTER_CONTEXT_FORCE) {
             packet.requested_animation = CHARACTER_ANIMATION_WEAPON_IDLE;
         } else {
-            packet.requested_animation = CHARACTER_ANIMATION_FALL;
-
-            if (object->character_context != CHARACTER_CONTEXT_DOOMED &&
-                (object->apiobj.field_0x27d != 0 ||
-                 ((object->ground_contact_grace_timer > 0.0f ||
-                   object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL ||
-                   (object->fall_animation_timer < 0.2f && object->nearby_floor_distance != 2000000.0f &&
-                    object->nearby_floor_distance < 0.25f && object->apiobj.velocity.y < 0.0f)) &&
-                  (!(object->apiobj.character_data->game_character->field_0x28 > 0.0f) ||
-                   object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL)))) {
-                packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
-            }
+            RequestFallOrIdle(object);
 
             if (object->character_context == CHARACTER_CONTEXT_JUMP) {
                 JumpAnimCode(object);
@@ -10275,18 +10283,7 @@ void Animate_WEIRDO(GameObject_s *object) {
     if ((CInfo[object->character_context].flags & CHARACTER_CONTEXT_INFO_FLAG_OWNS_ANIMATION) != 0) {
         packet.requested_animation = object->context_animation;
     } else {
-        packet.requested_animation = CHARACTER_ANIMATION_FALL;
-        if (object->character_context != CHARACTER_CONTEXT_DOOMED) {
-            if (object->apiobj.field_0x27d != 0 ||
-                ((!(object->ground_contact_grace_timer <= 0.0f) ||
-                  object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL ||
-                  (object->fall_animation_timer < 0.2f && object->nearby_floor_distance != 2000000.0f &&
-                   object->nearby_floor_distance < 0.25f && object->apiobj.velocity.y < 0.0f)) &&
-                 (object->apiobj.character_data->game_character->field_0x28 <= 0.0f ||
-                  object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL))) {
-                packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
-            }
-        }
+        RequestFallOrIdle(object);
 
         if (object->character_context == CHARACTER_CONTEXT_JUMP) {
             JumpAnimCode(object);
@@ -10399,23 +10396,7 @@ void Animate_JEDI(GameObject_s *object) {
     } else if ((CInfo[object->character_context].flags & CHARACTER_CONTEXT_INFO_FLAG_OWNS_ANIMATION) != 0) {
         packet.requested_animation = object->context_animation;
     } else {
-        packet.requested_animation = CHARACTER_ANIMATION_FALL;
-
-        if (object->field_0x7a5 != CHARACTER_CONTEXT_DOOMED) {
-            if (object->apiobj.field_0x27d != 0) {
-                packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
-            } else if (object->ground_contact_grace_timer > 0.0f ||
-                       object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL ||
-                       (object->fall_animation_timer < 0.2f && object->nearby_floor_distance != 2000000.0f &&
-                        object->nearby_floor_distance < 0.25f && object->apiobj.velocity.y < 0.0f)) {
-                const GAMECHARACTERDATA *game_character =
-                    static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-                if (!(game_character->field_0x28 > 0.0f) ||
-                    object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL) {
-                    packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
-                }
-            }
-        }
+        RequestFallOrIdle(object);
 
         if (object->field_0x7a5 == CHARACTER_CONTEXT_JUMP) {
             JumpAnimCode(object);
@@ -11602,20 +11583,7 @@ void Animate_SUPERBATTLEDROID(GameObject_s *object) {
                         : CHARACTER_ANIMATION_FALL;
             }
         } else {
-            packet.requested_animation = CHARACTER_ANIMATION_FALL;
-            if (object->character_context != CHARACTER_CONTEXT_DOOMED) {
-                if (object->apiobj.field_0x27d != 0) {
-                    packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
-                } else if (object->ground_contact_grace_timer > 0.0f ||
-                           object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL ||
-                           (object->fall_animation_timer < 0.2f && (object->nearby_floor_distance != 2000000.0f) &&
-                            object->nearby_floor_distance < 0.25f && object->apiobj.velocity.y < 0.0f)) {
-                    if (!(GetGameCharacterData(object)->field_0x28 > 0.0f) ||
-                        object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL) {
-                        packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
-                    }
-                }
-            }
+            RequestFallOrIdle(object);
 
             if (UseFallAnim(object)) {
                 packet.requested_animation = CHARACTER_ANIMATION_FALL;
@@ -11900,19 +11868,7 @@ void Animate_CRITTER(GameObject_s *object) {
             return;
         }
     }
-    packet.requested_animation = CHARACTER_ANIMATION_FALL;
-
-    if (object->character_context != CHARACTER_CONTEXT_DOOMED) {
-        if (object->apiobj.field_0x27d != 0 ||
-            ((object->ground_contact_grace_timer > 0.0f ||
-              object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL ||
-              (object->fall_animation_timer < 0.2f && object->nearby_floor_distance != 2000000.0f &&
-               object->nearby_floor_distance < 0.25f && object->apiobj.velocity.y < 0.0f)) &&
-             (!(static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->field_0x28 > 0.0f) ||
-              object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL))) {
-            packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
-        }
-    }
+    RequestFallOrIdle(object);
 
     if (!UseFallAnim(object)) {
         if (packet.requested_animation != CHARACTER_ANIMATION_FALL &&
@@ -12124,20 +12080,7 @@ void Animate_DROIDEKA(GameObject_s *object) {
     if ((CInfo[object->character_context].flags & CHARACTER_CONTEXT_INFO_FLAG_OWNS_ANIMATION) != 0) {
         packet.requested_animation = object->context_animation;
     } else {
-        packet.requested_animation = CHARACTER_ANIMATION_FALL;
-        if (object->character_context != CHARACTER_CONTEXT_DOOMED) {
-            if (object->apiobj.field_0x27d != 0) {
-                packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
-            } else if (object->ground_contact_grace_timer > 0.0f ||
-                       object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL ||
-                       (object->fall_animation_timer < 0.2f && object->nearby_floor_distance != 2000000.0f &&
-                        object->nearby_floor_distance < 0.25f && object->apiobj.velocity.y < 0.0f)) {
-                if (!(GetGameCharacterData(object)->field_0x28 > 0.0f) ||
-                    object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL) {
-                    packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
-                }
-            }
-        }
+        RequestFallOrIdle(object);
 
         if (!UseFallAnim(object) && !(object->character_context == -1 && object->apiobj.field_0x27d == 0)) {
             if ((object->pad_gamepad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 &&
@@ -12217,17 +12160,7 @@ void Animate_GEONOSIAN(GameObject_s *object) {
     if ((CInfo[object->character_context].flags & CHARACTER_CONTEXT_INFO_FLAG_OWNS_ANIMATION) != 0) {
         packet.requested_animation = object->context_animation;
     } else {
-        packet.requested_animation = CHARACTER_ANIMATION_FALL;
-        if (object->character_context != CHARACTER_CONTEXT_DOOMED &&
-            (object->apiobj.field_0x27d != 0 ||
-             ((object->ground_contact_grace_timer > 0.0f ||
-               object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL ||
-               (object->fall_animation_timer < 0.2f && object->nearby_floor_distance != 2000000.0f &&
-                object->nearby_floor_distance < 0.25f && object->apiobj.velocity.y < 0.0f)) &&
-              !(static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->field_0x28 > 0.0f &&
-                object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] != NULL)))) {
-            packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
-        }
+        RequestFallOrIdle(object);
 
         if (UseFallAnim(object) != 0) {
             packet.requested_animation = CHARACTER_ANIMATION_FALL;
