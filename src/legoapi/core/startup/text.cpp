@@ -336,7 +336,7 @@ void Tag_DrawIcon_LSW(GameObject_s *object) {
     if (Tag_NoHiddenIconFn != NULL && Tag_NoHiddenIconFn(object) != 0) {
         return;
     }
-    if ((object->field_0xefe & 0x10) == 0) {
+    if (!object->camera_ray_blocked_settled) {
         f32 timer = object->hud_icon_timer;
         if (!(timer > 0.0f) || (!(timer >= 2.0f) && !(NuFmod(timer, 0.4f) >= 0.2f))) {
             return;

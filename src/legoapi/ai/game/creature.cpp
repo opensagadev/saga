@@ -739,7 +739,7 @@ void SetFlicker(GameObject_s *object, float duration) {
 
 void ResetPlayerAI(GameObject_s *object) {
     object->ai.movement_flags &= 0x9f;
-    object->field_0xefe &= 0xdf;
+    object->field_0xefe_bit5 = 0;
     object->ai.field_0x1e5 &= 0xfd;
     object->ai.intersection_connection = NULL;
     object->ai.intersection_target_connection = NULL;
@@ -1998,7 +1998,7 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
         obj->field_0xc38 = 0.0f;
         CurrentStart(obj, 0, 1);
         obj->drawn_last_frame = 0;
-        obj->field_0xefe &= static_cast<u8>(~4u);
+        obj->has_been_drawn = 0;
         obj->touched_ground = 0;
         obj->apiobj.model_draw_result = 1;
         obj->use_model_origin = 0;
@@ -2153,7 +2153,7 @@ void KeepOnScreen(GameObject_s *object) {
     if (object->apiobj.field_0x287 != 0) {
         return;
     }
-    if (object->character_context == 0x2b || (object->field_0xefe & 4) == 0 || object->character_context == 0x47 ||
+    if (object->character_context == 0x2b || !object->has_been_drawn || object->character_context == 0x47 ||
         object->character_context == 0x0f || object->character_context == 0x1f || object->character_context == 0x46 ||
         object->character_context == 0x51 || MiniCutCam != 0 || GetMenuID() != -1) {
         return;
@@ -3116,7 +3116,7 @@ void TerrainPlayer(GameObject_s *object) {
                 }
             }
             if (check_terrain_hazards && CannotKill(object) == 0 && (api.field_0x287 == 0) &&
-                (VehicleArea == 0 || static_cast<i8>(api.flags_low) < 0) && (object->field_0xefe & 4) != 0 &&
+                (VehicleArea == 0 || static_cast<i8>(api.flags_low) < 0) && object->has_been_drawn &&
                 !object->immune_to_kill_terrain && object->character_context != 0x5d) {
                 if (object->field_0x1084 != 0) {
                     const i32 count = impact_count == -1 ? 1 : impact_count;
@@ -4711,7 +4711,7 @@ void DrawGameObjectsDraw(i32) {
 
         object->apiobj.field_0x288 = 1;
         if (object->apiobj.model_draw_result != 0) {
-            object->field_0xefe |= 4;
+            object->has_been_drawn = 1;
         }
 
         if (Paused == 0 && object->apiobj.character_data->draw_fn != NULL) {

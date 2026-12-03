@@ -2700,7 +2700,7 @@ GameObject_s *AddDynamicCreature(i32 model, nuvec_s *position, i32 angle, char *
     object->apiobj.model_draw_result = 1;
     object->use_model_origin = 0;
     object->apiobj.field_0x288 = 0;
-    object->field_0xefe &= ~4u;
+    object->has_been_drawn = 0;
 
     if (spline == NULL) {
         InitSurfaceInfo(object);

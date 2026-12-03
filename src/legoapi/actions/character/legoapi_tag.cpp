@@ -328,7 +328,8 @@ i32 TagCode(GameObject_s *source, GameObject_s *destination, i32 takeover, i32 b
             source->pause_context_state = 0;
             source->input_toggle_hold_time = TOGGLEHOLDTIME;
             source->reset_lighting = 1;
-            source->field_0xefe &= ~0x18;
+            source->camera_ray_blocked = 0;
+            source->camera_ray_blocked_settled = 0;
             destination->hud_icon_timer = 2.0f;
             destination->input_toggle_hold_time = TOGGLEHOLDTIME;
             destination->reset_lighting = 1;
@@ -366,7 +367,8 @@ i32 TagCode(GameObject_s *source, GameObject_s *destination, i32 takeover, i32 b
             else
                 source->current_hp = source->hitpoints;
         }
-        destination->field_0xefe &= ~0x18;
+        destination->camera_ray_blocked = 0;
+        destination->camera_ray_blocked_settled = 0;
         destination->field_0xef0 = 0;
         destination->pause_context_state = 0;
         destination->tag_cooldown = 1.0f;
@@ -631,7 +633,8 @@ void Tag_Check(GameObject_s *object) {
     const i32 arcade = Arcade;
     if (arcade != 0 || (object->tag_flags & 1) != 0 || object->character_context == 0x51) {
         if ((object->tag_flags & 1) != 0 || object->character_context == 0x51) {
-            object->field_0xefe &= ~0x18;
+            object->camera_ray_blocked = 0;
+            object->camera_ray_blocked_settled = 0;
             object->hud_icon_timer = 0.0f;
             object->field_0xef0 = 0.0f;
             object->pause_context_state = 0.0f;
@@ -640,7 +643,8 @@ void Tag_Check(GameObject_s *object) {
         } else {
             object->field_0xef0 = 0.0f;
             object->pause_context_state = 0.0f;
-            object->field_0xefe &= ~0x18;
+            object->camera_ray_blocked = 0;
+            object->camera_ray_blocked_settled = 0;
         }
     }
     if (object->apiobj.field_0x27c == -1)

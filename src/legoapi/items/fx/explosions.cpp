@@ -160,7 +160,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
                 continue;
             if (((object->field_0x1e4 & explosion->field_0x00) | (object->field_0x1e8 & explosion->field_0x04)) != 0 ||
                 explosion->object == target || target->spawn_protection_timer > 0.0f ||
-                (target->field_0xefe & 0x40) != 0)
+                target->invulnerable)
                 continue;
             if (object->field_0x27c != -1 && !(target->field_0x1024 <= 0.0f) && (explosion->field_0x24 & 0x2000) == 0)
                 continue;

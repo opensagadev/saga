@@ -321,7 +321,7 @@ void AITriggerSetSysProcess(AITRIGGERSETSYS_s *system) {
                             continue;
                         if (!FreePlay) {
                             GIZMO_s *target = set->gizmos[index];
-                            if (target->type_id == lever_gizmotype_id && !(object->field_0xefe & 0x80))
+                            if (target->type_id == lever_gizmotype_id && !object->can_pull_levers)
                                 continue;
                             if (target->type_id == force_gizmotype_id) {
                                 GIZFORCE_s *force = static_cast<GIZFORCE_s *>(target->object);

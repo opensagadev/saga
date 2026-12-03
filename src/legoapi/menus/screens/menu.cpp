@@ -892,7 +892,7 @@ static __used__ void MenuUpdatePauseMain(MENU *menu) {
                     if (Player[player]->pad_gamepad == &GamePad[pause_i_pad]) {
                         dropout_player = player;
                     }
-                    Player[player]->field_0xefe &= ~0x20;
+                    Player[player]->field_0xefe_bit5 = 0;
                 }
             }
             if (dropout_player != -1) {

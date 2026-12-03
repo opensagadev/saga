@@ -239,7 +239,7 @@ void Pulses_Update(PULSESYS_s *pulse_sys) {
                 if (player == NULL || !player->apiobj.player_controlled || player->apiobj.field_0x287 != 0 ||
                     (LEGOCONTEXT_DOOMED != -1 && player->character_context == LEGOCONTEXT_DOOMED) ||
                     !(player->flicker_timer <= 0.0f) || player->spawn_protection_timer > 0.0f ||
-                    (player->field_0xefe & 0x40) != 0) {
+                    player->invulnerable) {
                     continue;
                 }
 

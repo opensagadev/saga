@@ -332,7 +332,7 @@ static __used__ void SpeederPart_Update(PART_s *part) {
     }
     if (bike->rider != NULL) {
         if ((bike->rider->apiobj.field_0x1f8 & 0x1001) == 0x1001) {
-            bike->rider->field_0xefe |= 0x40;
+            bike->rider->invulnerable = 1;
             bike->rider->apiobj.flags_low |= 0x20;
             bike->rider->time_based_update_disabled = 1;
             bike->rider_position.x = SeekLinearF(bike->rider_position.x, camera->mtx.m30, FRAMETIME);
@@ -2546,7 +2546,7 @@ static __used__ void SpeederPart_Kill(PART_s *part, i32) {
     if (part->speeder_index != -1.0f) {
         GameObject_s *rider = bikeParts[static_cast<i32>(part->speeder_index)].rider;
         if (rider != NULL && (rider->apiobj.field_0x1f8 & 0x1001) == 0x1001) {
-            rider->field_0xefe &= ~0x40;
+            rider->invulnerable = 0;
             KillParts(bikeParts[static_cast<i32>(part->speeder_index)].rider, -1, -1, 1, 0.0f, 0, NULL);
             KillGameObject(bikeParts[static_cast<i32>(part->speeder_index)].rider, 2, 0);
         }
@@ -2831,7 +2831,7 @@ impact:
     i32 coins;
     i32 hearts;
     u16 computed_angle;
-    if (target->spawn_protection_timer > 0.0f || (target->field_0xefe & 0x40)) {
+    if (target->spawn_protection_timer > 0.0f || target->invulnerable) {
         result = 0;
         if (target->still_take_hit)
             PlayerTakeHit(target, attacker);

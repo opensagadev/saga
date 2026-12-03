@@ -1240,7 +1240,7 @@ mode_selected:
                 object->pause_context_state = 0.0f;
                 object->field_0xefe &= ~0x18;
             } else {
-                i32 was_blocked = (object->field_0xefe >> 3) & 1;
+                i32 was_blocked = object->camera_ray_blocked;
                 bool changed = false;
                 if ((GameTimer.update_count & 1) == i) {
                     NUVEC sample;
@@ -1254,7 +1254,7 @@ mode_selected:
                     NUVEC ray;
                     NuVecSub(&ray, &sample, &GameCam->pos);
                     i32 blocked = GameRayCast(&GameCam->pos, &ray, 0.0f, 0x1f) & 1;
-                    object->field_0xefe = (object->field_0xefe & ~8) | (blocked << 3);
+                    object->camera_ray_blocked = blocked;
                     if (was_blocked != blocked) {
                         object->field_0xef0 = 0.0f;
                         changed = true;
@@ -1264,12 +1264,12 @@ mode_selected:
                     object->field_0xef0 += FRAMETIME;
                     if (!(object->field_0xef0 < 0.3f)) {
                         object->field_0xef0 = 0.3f;
-                        object->field_0xefe = (object->field_0xefe & ~0x10) | (was_blocked << 4);
+                        object->camera_ray_blocked_settled = was_blocked;
                     }
                 }
             }
             object->pause_context_state =
-                SeekLinearF(object->pause_context_state, (object->field_0xefe & 0x10) ? 1.0f : 0.0f, 3.0f * FRAMETIME);
+                SeekLinearF(object->pause_context_state, object->camera_ray_blocked_settled ? 1.0f : 0.0f, 3.0f * FRAMETIME);
         }
     }
 }
