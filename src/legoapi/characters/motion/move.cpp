@@ -11738,13 +11738,14 @@ void Move_HOVERDROID(GameObject_s *object) {
 }
 
 void Animate_HOVERDROID(GameObject_s *object) {
+    ANIMPACKET_s &packet = object->apiobj.anim_packet;
     if ((CInfo[object->character_context].flags & CHARACTER_CONTEXT_INFO_FLAG_OWNS_ANIMATION) != 0) {
-        object->apiobj.anim_packet.requested_animation = object->context_animation;
+        packet.requested_animation = object->context_animation;
     } else if (object->character_context == 0x1e &&
                object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] != NULL) {
-        object->apiobj.anim_packet.requested_animation = CHARACTER_ANIMATION_FALL;
+        packet.requested_animation = CHARACTER_ANIMATION_FALL;
     } else {
-        object->apiobj.anim_packet.requested_animation = CHARACTER_ANIMATION_IDLE;
+        packet.requested_animation = CHARACTER_ANIMATION_IDLE;
     }
 }
 
