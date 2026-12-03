@@ -2250,16 +2250,19 @@ void CalculateWorldSize(WORLDINFO *world) {
         // Retail walks the boxes as consecutive first/second vectors.
         NUVEC4 *first = &((NUVEC4 *)scene->portal_boxes)[i];
         NUVEC4 *second = &((NUVEC4 *)scene->portal_boxes)[i + 1];
-        NUVEC box_maximum = *(NUVEC *)second;
-        NUVEC box_minimum = *(NUVEC *)first;
+        NUVEC box_minimum;
+        NUVEC box_maximum;
         if (scene->display_list != NULL &&
             (scene->display_list->render_buffer & NUDL_SCENE_RENDER_FLAG_CENTER_EXTENT_BOUNDS) != 0) {
             box_minimum.x = first->x - second->x;
             box_minimum.y = first->y - second->y;
             box_minimum.z = first->z - second->z;
             box_maximum.x = first->x + second->x;
-            box_maximum.z = first->z + second->z;
             box_maximum.y = first->y + second->y;
+            box_maximum.z = first->z + second->z;
+        } else {
+            box_minimum = *(NUVEC *)first;
+            box_maximum = *(NUVEC *)second;
         }
         if (box_minimum.x < minimum.x) {
             minimum.x = box_minimum.x;
