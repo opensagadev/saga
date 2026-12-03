@@ -11251,6 +11251,30 @@ extern "C" {
         _NuTimeBarSlotEnd(0, 12);
     }
 
+    static inline void DebrisStartShotSounds(i32 *handle, i32 effect, NUVEC *position) {
+        if (debkeydata[*handle].process_collision_sound == 0)
+            return;
+        f32 range = debtab[effect]->sound_range_override;
+        if (range == 0.0f)
+            range = debtab[effect]->sound_range;
+        if (range == 0.0f)
+            range = debtab[effect]->clip_extent;
+        f32 volume = 0.0f;
+        if (debkeydata[*handle].cutoff_distance < range) {
+            for (i32 i = 0; i < 4; i++) {
+                if (debtab[effect]->sounds[i].sfx_id != -1)
+                    SetSfxBit_On(debtab[effect]->sounds[i].sfx_id);
+            }
+            volume = (range - debkeydata[*handle].cutoff_distance) / range;
+        }
+        if (debkeydata[*handle].cutoff_distance < range) {
+            for (i32 i = 0; i < 4; i++) {
+                if (debtab[effect]->sounds[i].sfx_id != -1 && debtab[effect]->sounds[i].control == 1)
+                    PlaySfxByIdEx(debtab[effect]->sounds[i].sfx_id, position, volume, 1.0f);
+            }
+        }
+    }
+
     void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, NUVEC *position, NUVEC *emitter_momentum,
                                     NUVEC *particle_momentum, i32 count) {
         if (debris_suspended != 0)
@@ -11268,27 +11292,7 @@ extern "C" {
         key->field_1e4 -= offset;
         key->emission_epoch = key->last_update_time;
         debkeydata[*handle].cutoff_distance = CameraEmitterDistance(position);
-        if (debkeydata[*handle].process_collision_sound != 0) {
-            f32 range = debtab[effect]->sound_range_override;
-            if (range == 0.0f)
-                range = debtab[effect]->sound_range;
-            if (range == 0.0f)
-                range = debtab[effect]->clip_extent;
-            f32 volume = 0.0f;
-            if (debkeydata[*handle].cutoff_distance < range) {
-                for (i32 i = 0; i < 4; i++) {
-                    if (debtab[effect]->sounds[i].sfx_id != -1)
-                        SetSfxBit_On(debtab[effect]->sounds[i].sfx_id);
-                }
-                volume = (range - debkeydata[*handle].cutoff_distance) / range;
-            }
-            if (debkeydata[*handle].cutoff_distance < range) {
-                for (i32 i = 0; i < 4; i++) {
-                    if (debtab[effect]->sounds[i].sfx_id != -1 && debtab[effect]->sounds[i].control == 1)
-                        PlaySfxByIdEx(debtab[effect]->sounds[i].sfx_id, position, volume, 1.0f);
-                }
-            }
-        }
+        DebrisStartShotSounds(handle, effect, position);
         if (emitter_momentum != NULL) {
             DebrisEmitterMomentum(*handle, emitter_momentum->x, emitter_momentum->y, emitter_momentum->z);
         }
