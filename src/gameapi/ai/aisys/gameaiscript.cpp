@@ -5077,12 +5077,13 @@ __used__ static i32 Action_SetAnimation(AISYS *sys, AISCRIPTPROCESS *processor, 
     (void)sys;
     (void)processor;
     (void)param_6;
-    if (packet != NULL && packet->owner != NULL && packet->owner->apiobj.objptr != NULL && param_5 != 0 &&
-        param_4 == 1) {
+    if (packet != NULL && packet->owner != NULL && packet->owner->apiobj.objptr != NULL && param_5 != 0) {
         GameObject_s *object = packet->owner->apiobj.objptr;
-        const i16 animation = FindAnimIX(object->apiobj.character_data, params[0]);
-        if (animation != -1) {
-            ResetAnimPacket(&object->apiobj.anim_packet, animation);
+        if (param_4 == 1) {
+            const i16 animation = FindAnimIX(object->apiobj.character_data, params[0]);
+            if (animation != -1) {
+                ResetAnimPacket(&object->apiobj.anim_packet, animation);
+            }
         }
     }
     return 1;
