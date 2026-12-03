@@ -21164,7 +21164,8 @@ extern "C" {
         i32 width = static_cast<i32>(NuQFntPrintLenU(font, text));
         if (alignment == 0x20) {
             x -= width;
-        } else if (alignment == 0x40) {
+        }
+        if (alignment == 0x40) {
             x -= width / 2;
         }
         NuQFntMove(font, static_cast<f32>(x), static_cast<f32>(y), 0.0f);
