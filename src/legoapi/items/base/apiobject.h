@@ -1228,11 +1228,11 @@ typedef struct GameObject_s {
                 struct {
                     u8 ignore_shove_system : 1;
                     u8 cannot_be_seen : 1;
-                    u8 : 1;
+                    u8 field_0xefc_bit2 : 1;
                     u8 bolts_dont_get_deflected_back : 1;
                     u8 dont_move : 1;
                     u8 dont_set_stopped_flag : 1;
-                    u8 : 1;
+                    u8 route_cycle_complete : 1;
                     u8 reset_lighting : 1;
                 };
             };

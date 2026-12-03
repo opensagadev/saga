@@ -2168,7 +2168,7 @@ void GameAIProcess() {
                 object->pad_gamepad->buttons_pressed |= GAMEPAD_SPECIAL;
             }
         } else {
-            object->field_0xefc &= ~4;
+            object->field_0xefc_bit2 = 0;
             object->apiobj.flags_high =
                 (object->apiobj.flags_high & ~2) | ((object->apiobj.character_data->model_flags >> 27) & 2);
         }
@@ -2345,10 +2345,10 @@ void GameAIProcess() {
                            ((object->ai.field_0x1e6 & AIPACKET_RUNTIME_PATH_BLOCKED) != 0 ||
                             (object->ai.path_info.connection != NULL &&
                              object->ai.path_info.connection->route_mask != 0))) {
-                    if ((object->field_0xefc & 0x40) != 0) {
+                    if (object->route_cycle_complete) {
                         if (object->field_0xf14 != object->ai.frame_state) {
                             object->route_character_id = -1;
-                            object->field_0xefc &= ~0x40;
+                            object->route_cycle_complete = 0;
                             object->route_suit_index = -1;
                             object->field_0xf14 = 0;
                         }
@@ -2381,14 +2381,14 @@ void GameAIProcess() {
                                     AISysFindRoute(&object->ai);
                                     object->route_search_index = object->ai.next_route;
                                     if (object->route_search_index == object->route_start_index)
-                                        object->field_0xefc |= 0x40;
+                                        object->route_cycle_complete = 1;
                                 }
                             }
                         }
                     }
                 } else {
                     object->route_character_id = -1;
-                    object->field_0xefc &= ~0x40;
+                    object->route_cycle_complete = 0;
                     object->route_suit_index = -1;
                     object->field_0xf14 = 0;
                     object->route_search_index = 0;

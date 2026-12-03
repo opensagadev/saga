@@ -192,7 +192,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
             i32 damage;
             if ((object->flags_low & 0x80) != 0 && Player_HasInvincibility(target))
                 damage = 0;
-            else if ((explosion->field_0x24 & 0x800) != 0 && (target->field_0xefb & 8) == 0)
+            else if ((explosion->field_0x24 & 0x800) != 0 && !target->is_boss)
                 damage = -1;
             else if ((explosion->field_0x24 & 0x20) != 0 && !target->is_boss &&
                      static_cast<i8>(target->current_hp) > 0)
