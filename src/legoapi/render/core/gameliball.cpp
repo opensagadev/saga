@@ -4571,14 +4571,14 @@ static __attribute__((used)) void edanimcbToggleSoundType(eduimenu_s *menu, edui
 
 static __attribute__((used)) void edanimcbSetSoundType(eduimenu_s *menu, eduiitem_s *item, u32) {
     edanim_soundtype_menu = NULL;
-    edanim_sound_type = item->data == 0x1869f ? -1 : item->data;
+    edanim_sound_type = item->data != 0x1869f ? item->data : -1;
     eduiMenuDetach(menu);
     eduiMenuDestroy(menu);
 }
 
 static __attribute__((used)) void edanimcbSetParticleType(eduimenu_s *menu, eduiitem_s *item, u32) {
     edanim_particletype_menu = NULL;
-    edanim_particle_type = item->data == 0 ? -1 : item->data;
+    edanim_particle_type = item->data != 0 ? item->data : -1;
     eduiMenuDetach(menu);
     eduiMenuDestroy(menu);
 }
@@ -6879,13 +6879,11 @@ static void fnAudioGroup(nufpar_s *fpar) {
 
 extern "C" {
     void RegisterSounds(SoundTable *table) {
-        const char **names = table->names;
+        const char **name = table->names;
         memset(table->bits, 0, sizeof(table->bits));
-        if (names == NULL) {
-            return;
-        }
-        for (const char **name = names; *name != NULL; ++name) {
-            i32 id = GetSfxId(*name);
+        // The loop tests the cursor rather than the entry it points to.
+        while (name != NULL) {
+            i32 id = GetSfxId(*name++);
             table->bits[id >> 4] |= static_cast<u16>(1 << (id & 0xf));
         }
     }
@@ -9363,10 +9361,11 @@ extern "C" {
 static void cbPtlSetFacing(eduimenu_s *, eduiitem_s *item, u32) {
     edpp_ptls[edpp_nearest].facing_mode = item->highlighted;
     if (item->highlighted) {
-        edpp_ptls[edpp_nearest].facing_rotation_y = edpp_facroty;
-        edpp_ptls[edpp_nearest].facing_rotation_x = edpp_facrotx;
-        DebrisSetFacing(edpp_ptls[edpp_nearest].instance_id, 1, edpp_ptls[edpp_nearest].facing_rotation_x,
-                        edpp_ptls[edpp_nearest].facing_rotation_y);
+        const i16 rotation_x = edpp_facrotx;
+        const i16 rotation_y = edpp_facroty;
+        edpp_ptls[edpp_nearest].facing_rotation_x = rotation_x;
+        edpp_ptls[edpp_nearest].facing_rotation_y = rotation_y;
+        DebrisSetFacing(edpp_ptls[edpp_nearest].instance_id, 1, rotation_x, rotation_y);
     } else {
         edpp_ptls[edpp_nearest].facing_rotation_x = 0;
         edpp_ptls[edpp_nearest].facing_rotation_y = 0;
@@ -18364,6 +18363,8 @@ extern "C" void SphereDraw(NUVEC *centre, f32 radius, f32 vertical_scale) {
 }
 
 void DrawWallSpline(float height) {
+    if (WallSplCount == 0)
+        return;
     for (i32 i = 0; i < WallSplCount; i += 2) {
         const NUVEC &start = WallSplList[i].position;
         const NUVEC &end = WallSplList[i + 1].position;
