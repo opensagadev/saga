@@ -500,13 +500,13 @@ void TatooineA_Update(WORLDINFO_s *world) {
         if (node == NULL)
             return;
         GIZFORCE_s *selected = group->forces[2];
-        if (selected == first) {
+        if (first == selected) {
             node->position.x = -16.44f;
             node->position.z = -0.16f;
-        } else if (selected == second) {
+        } else if (second == selected) {
             node->position.x = -16.58f;
             node->position.z = -0.21f;
-        } else if (selected == third) {
+        } else if (third == selected) {
             node->position.x = -16.71f;
             node->position.z = -0.25f;
         }

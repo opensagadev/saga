@@ -409,8 +409,8 @@ void CruiserAUpdate(WORLDINFO_s *) {
 
 void CruiserCReset(WORLDINFO_s *) {
     crusiserc_netpacket = static_cast<CRUISERCNETPACKET_s *>(SetLevelHack(4));
-    cruiser_c.count_dooku = NULL;
     cruiser_c.dooku_fight = NULL;
+    cruiser_c.count_dooku = NULL;
     cruiser_c.free_palpatine = NULL;
     cruiser_c.palpatine = NULL;
     cruiser_c.palpatine_locator = NULL;

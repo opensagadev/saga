@@ -741,33 +741,16 @@ void Hint_SaveBits(i32 hint_id, i32 complete) {
 
 void Hint_SaveGameState(HINT_s *hint) {
     HINT_s *candidate = hintsys.hints;
-    if (candidate == NULL) {
-        return;
-    }
-    if (hintsys.save_bits == NULL) {
-        return;
-    }
-    if (candidate->control_mode_ids[0] == -1) {
+    if (candidate == NULL || hintsys.save_bits == NULL) {
         return;
     }
 
-    const u16 hint_id = static_cast<u16>(hint->control_mode_ids[0]);
-    i32 index = 0;
-    u16 candidate_id = static_cast<u16>(candidate->control_mode_ids[0]);
-    if (candidate_id == hint_id) {
-        goto found;
-    }
-    do {
-        ++candidate;
-        ++index;
-        candidate_id = static_cast<u16>(candidate->control_mode_ids[0]);
-        if (candidate_id == 0xffff) {
+    for (i32 index = 0; candidate->control_mode_ids[0] != -1; ++candidate, ++index) {
+        if (candidate->control_mode_ids[0] == hint->control_mode_ids[0]) {
+            Hint_SaveBits(index, 1);
             return;
         }
-    } while (candidate_id != hint_id);
-
-found:
-    Hint_SaveBits(index, 1);
+    }
 }
 
 void Hint_SetComplete(HINT_s *hint) {

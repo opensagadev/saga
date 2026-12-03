@@ -295,7 +295,8 @@ void Doors_Configure(WORLDINFO_s *world, char *config) {
                 door->camera_wait = 0.0f;
                 door->camera_blend_time = 1.0f;
                 door->takeover_character_mask = 0;
-                door->cutscene = NULL;
+                // ORIG_BUG: door->cutscene is not reset; only the cutscene
+                // keyword sets it.
                 in_door = 1;
             }
         }

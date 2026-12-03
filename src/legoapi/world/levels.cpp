@@ -2217,9 +2217,8 @@ void ResetLevel(WORLDINFO_s *world, char *cutscene, i32) {
 
 void NewLevelFromMenu(LEVELDATA_s *level, i32 menu_id, i32 menu_y, i32) {
     if (no_more_loads == 0) {
-        volatile i32 *abort = &abort_load;
+        abort_load = 1;
         no_more_loads = 1;
-        *abort = 1;
     }
 
     Door_Reset();
