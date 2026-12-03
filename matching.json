@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.52654,
+    "fuzzy_match_percent": 86.549675,
     "total_code": "4722419",
-    "matched_code": "760440",
-    "matched_code_percent": 16.102764,
+    "matched_code": "761540",
+    "matched_code_percent": 16.126057,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7519,
-    "matched_functions_percent": 55.865963,
+    "matched_functions": 7522,
+    "matched_functions_percent": 55.888252,
     "total_units": 1
   },
   "text": {
@@ -49630,7 +49630,7 @@
           "address": 4835040,
           "offset": 3945072,
           "size": 2344,
-          "match_percent": 75.5939
+          "match_percent": 76.09149
         },
         {
           "name": "_Z17CutScene_FindInstP6CUTSYSPc",
@@ -49965,7 +49965,7 @@
           "address": 4404832,
           "offset": 3514864,
           "size": 687,
-          "match_percent": 56.440216
+          "match_percent": 89.20109
         },
         {
           "name": "NuGCutSceneLoadAddr",
@@ -50133,7 +50133,7 @@
           "address": 4411744,
           "offset": 3521776,
           "size": 191,
-          "match_percent": 89.04444
+          "match_percent": 99.977776
         },
         {
           "name": "instNuGCutSceneTranslate",
@@ -50189,7 +50189,7 @@
           "address": 4412576,
           "offset": 3522608,
           "size": 191,
-          "match_percent": 89.04444
+          "match_percent": 99.977776
         },
         {
           "name": "instNuGCutSceneCreateCamTgtArray",
@@ -50253,7 +50253,7 @@
           "address": 4413824,
           "offset": 3523856,
           "size": 107,
-          "match_percent": 74.06896
+          "match_percent": 100.0
         },
         {
           "name": "instNuGCutSceneServiceLoad",
@@ -50301,7 +50301,7 @@
           "address": 4415904,
           "offset": 3525936,
           "size": 2100,
-          "match_percent": 78.04961
+          "match_percent": 80.56746
         },
         {
           "name": "_Z23NuGCutLocatorIsVisble_3P15NUGCUTLOCATOR_sfPfS1_",
@@ -50389,7 +50389,7 @@
           "address": 4421536,
           "offset": 3531568,
           "size": 413,
-          "match_percent": 99.13043
+          "match_percent": 100.0
         },
         {
           "name": "instNuGCutSceneJumpToEnd",
@@ -50493,7 +50493,7 @@
           "address": 4430384,
           "offset": 3540416,
           "size": 678,
-          "match_percent": 63.617977
+          "match_percent": 66.52247
         },
         {
           "name": "_ZL24instNuGCutRigidSysUpdateP17instNUGCUTSCENE_sfi",
@@ -50501,7 +50501,7 @@
           "address": 4431072,
           "offset": 3541104,
           "size": 580,
-          "match_percent": 99.36306
+          "match_percent": 100.0
         },
         {
           "name": "_ZL21instNuGCutSceneUpdateP17instNUGCUTSCENE_siif",
@@ -50525,7 +50525,7 @@
           "address": 4435456,
           "offset": 3545488,
           "size": 1013,
-          "match_percent": 84.844444
+          "match_percent": 89.41852
         },
         {
           "name": "NuSetGetHGObjFromIndxFn",
@@ -65333,7 +65333,7 @@
           "address": 4365072,
           "offset": 3475104,
           "size": 2782,
-          "match_percent": 70.176
+          "match_percent": 93.8736
         },
         {
           "name": "loadsaveCallEachFrame",
