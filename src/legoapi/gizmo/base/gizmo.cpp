@@ -587,8 +587,11 @@ void AddLevelSfxGizmoSys(GIZMOSYS_s *gizmo_sys, void *world_info, i32 *sfx_ids, 
 }
 
 void GizmoSysClearLevelProgress(void *unknown, i32 type_id) {
+    if (gizmotypes == NULL) {
+        return;
+    }
     GIZMOTYPE *type = gizmotypes->types;
-    if (gizmotypes == NULL || gizmotypes->count <= 0) {
+    if (gizmotypes->count <= 0) {
         return;
     }
 
