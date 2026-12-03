@@ -395,6 +395,23 @@ static void Grabber_Drop(GRABBER_s *grabber, NUVEC *previous_position) {
     }
 }
 
+static bool Grabber_SwitchActive(GIZOBSTACLE_s *button) {
+    return button != NULL && (button->progress_flags & 2) && button->anim_set->state == 2;
+}
+
+static void Grabber_GrabVictim(GameObject_s *victim) {
+    victim->character_context = 47;
+    victim->context_animation = 104;
+    if (!victim->apiobj.character_model->model_data_b[104])
+        victim->context_animation = 5;
+    NewRumbleAllPlayers(0, 0.1f, 0, 0);
+    victim->airborne_action_duration = 0.75f;
+    victim->context_animation_timer = 0;
+    victim->external_force = victim->apiobj.start_position;
+    victim->field_0x7a3 = 0;
+    Hint_SetComplete(651);
+}
+
 void Grabber_Update(WORLDINFO_s *world) {
     GRABBER_s *g = world->grabber;
     if (g == NULL)
@@ -406,12 +423,9 @@ void Grabber_Update(WORLDINFO_s *world) {
     g->target_velocity.x = g->target_velocity.y = g->target_velocity.z = 0.0f;
     NUVEC next = g->grab_position, previous = g->grab_position;
     GameObject_s *control = FindGameObject(id_GRABCONTROL, 0, 0, 1, 0);
-    GAMEPAD_s *pad = NULL;
-    if (control == NULL) {
-        if (id_GRABR2CONTROL != -1)
-            FindGameObject(id_GRABR2CONTROL, 0, 0, 1, 0);
-    } else
-        pad = control->pad_gamepad;
+    if (id_GRABR2CONTROL != -1 && control == NULL)
+        FindGameObject(id_GRABR2CONTROL, 0, 0, 1, 0);
+    GAMEPAD_s *pad = control != NULL ? control->pad_gamepad : NULL;
     if (control != NULL && control->field_0xcc0 != NULL && (control->apiobj.player_controlled)) {
         if (pad->input_magnitude > 0.0f) {
             if (!Grab_grabber->move_xy) {
@@ -431,22 +445,20 @@ void Grabber_Update(WORLDINFO_s *world) {
             }
         }
     } else {
-        bool minus = g->direction_switches[0] && (g->direction_switches[0]->progress_flags & 2) &&
-                     g->direction_switches[0]->anim_set->state == 2;
-        bool plus = g->direction_switches[1] && (g->direction_switches[1]->progress_flags & 2) &&
-                    g->direction_switches[1]->anim_set->state == 2;
-        if (minus && !plus)
+        const bool west = Grabber_SwitchActive(g->direction_switches[0]);
+        if (Grabber_SwitchActive(g->direction_switches[1])) {
+            if (!west)
+                g->target_velocity.x = g->speed;
+        } else if (west) {
             g->target_velocity.x = -g->speed;
-        else if (plus && !minus)
-            g->target_velocity.x = g->speed;
-        plus = g->direction_switches[2] && (g->direction_switches[2]->progress_flags & 2) &&
-               g->direction_switches[2]->anim_set->state == 2;
-        minus = g->direction_switches[3] && (g->direction_switches[3]->progress_flags & 2) &&
-                g->direction_switches[3]->anim_set->state == 2;
-        if (plus && !minus)
+        }
+        const bool north = Grabber_SwitchActive(g->direction_switches[2]);
+        if (Grabber_SwitchActive(g->direction_switches[3])) {
+            if (!north)
+                g->target_velocity.z = -g->speed;
+        } else if (north) {
             g->target_velocity.z = g->speed;
-        else if (minus && !plus)
-            g->target_velocity.z = -g->speed;
+        }
         if (!NuSpecialGetVisibilityFn(&g->special))
             g->target_velocity.z = g->target_velocity.x = 0.0f;
     }
@@ -494,8 +506,7 @@ void Grabber_Update(WORLDINFO_s *world) {
             PlaySfx(const_cast<char *>(world->current_level == CLOUDCITYTRAPA_LDATA ? "CarbonFreezeCraneLp"
                                                                                     : "env_crane_mvt_lp"),
                     &g->grab_position);
-        NUVEC query = next;
-        query.y += 0.25f;
+        NUVEC query = {next.x, next.y + 0.25f, next.z};
         if (WORLD->current_level != CLOUDCITYTRAPA_LDATA)
             NewTerrPlatformsOff();
         f32 height = GameShadow(NULL, &query, 5.0f, -1);
@@ -556,17 +567,7 @@ void Grabber_Update(WORLDINFO_s *world) {
                     g->victim = FindNearestGameObject(Grabber_GetGrabPos(g, NULL), NULL, 16, 0.5f, 0, -1, -1, -1, NULL,
                                                       1, IsGrabbable, false);
                     if (g->victim) {
-                        GameObject_s *v = g->victim;
-                        v->character_context = 47;
-                        v->context_animation = 104;
-                        if (!v->apiobj.character_model->model_data_b[104])
-                            v->context_animation = 5;
-                        NewRumbleAllPlayers(0, 0.1f, 0, 0);
-                        v->airborne_action_duration = 0.75f;
-                        v->context_animation_timer = 0;
-                        v->external_force = v->apiobj.start_position;
-                        v->field_0x7a3 = 0;
-                        Hint_SetComplete(651);
+                        Grabber_GrabVictim(g->victim);
                         g->stuck_timer = 0;
                         g->state = 2;
                         if (!control)
@@ -619,17 +620,7 @@ void Grabber_Update(WORLDINFO_s *world) {
             } else {
                 g->victim = FindNearestGameObject(pos, NULL, 0, 0.5f, 0, -1, -1, -1, NULL, 0, IsGrabbable, false);
                 if (g->victim) {
-                    GameObject_s *v = g->victim;
-                    v->character_context = 47;
-                    v->context_animation = 104;
-                    if (!v->apiobj.character_model->model_data_b[104])
-                        v->context_animation = 5;
-                    NewRumbleAllPlayers(0, 0.1f, 0, 0);
-                    v->context_animation_timer = 0;
-                    v->airborne_action_duration = 0.75f;
-                    v->external_force = v->apiobj.start_position;
-                    v->field_0x7a3 = 0;
-                    Hint_SetComplete(651);
+                    Grabber_GrabVictim(g->victim);
                     PlaySfx("env_grabber_down", pos);
                 } else {
                     g->carried_blowup = FindNearestGizmoBlowUp(world, pos, 0.25f);
