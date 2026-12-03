@@ -3605,19 +3605,20 @@ void NuMotionFilterGen::render() {
     nueffecttex_s *destination = NuFramebufferGetAttachedTex(output, 0, NULL, NULL);
     PostBindProgram(programs[0]);
     f32 ratio = maximum / scale;
-    f32 params[4] = {ratio, 0.5f, 0, 0};
     f32 weights[7][4];
     for (i32 index = 0; index < 7; ++index) {
         weights[index][0] = (NuPow(static_cast<f32>(index + 1) / 7.0f, falloff) - 0.5f) * ratio;
         weights[index][1] = weights[index][0];
-        weights[index][2] = weights[index][3] = 0.0f;
+        weights[index][2] = 0.0f;
+        weights[index][3] = 0.0f;
     }
+    f32 params[4] = {ratio, 0.5f, 0, 0};
     PostBlurSetVertexParam(programs[0], 0x808a, params, 4);
     PostBlurSetVertexParam(programs[0], 0x808b, &weights[0][0], 28);
     NuFramebufferBind(output);
     PostDrawQuad();
-    color->kind = 4;
     color->texture = destination;
+    color->kind = 4;
     color->enabled = true;
     color->resolved = false;
     portColorBuffer.set(color);
@@ -4635,8 +4636,8 @@ void NuSpeedBlurFilterGen::render() {
     PostBlurSetVertexParam(programs[0], 0x80, values.depth, 8);
     NuFramebufferBind(output);
     PostDrawQuad(true);
-    color->kind = 0;
     color->texture = destination;
+    color->kind = 0;
     color->enabled = true;
     color->resolved = false;
     portColorBuffer.set(color);
@@ -13828,9 +13829,8 @@ extern "C++" {
 extern "C" {
     void NuVisiInstTree(void *visibility_result, NUGSCN *scene) {
         NuVisibilityResult *result = static_cast<NuVisibilityResult *>(visibility_result);
-        bool enabled = result->instance_tree != NULL && do_InstTree != 0;
-        result->state = (result->state & ~0x10) | (enabled << 4);
-        if ((result->state & 0x10) != 0) {
+        result->instance_tree_active = result->instance_tree != NULL && do_InstTree != 0;
+        if (result->instance_tree_active) {
             myvisi = result;
             if (!TreeInitialised)
                 BuildCamSpaceClipPlanes();
@@ -18546,10 +18546,10 @@ void NuDeferredFilterGen::render() {
     f32 params[4] = {parameters[1], last_sample, parameters[2], parameters[3]};
     PostBlurSetVertexParam(programs[2], 0x80a0, params, 4);
     PostBlurDrawQuad();
-    color->kind = 0;
     color->texture = destination;
-    color->resolved = false;
+    color->kind = 0;
     color->enabled = true;
+    color->resolved = false;
     portColorBuffer.set(color);
 }
 
