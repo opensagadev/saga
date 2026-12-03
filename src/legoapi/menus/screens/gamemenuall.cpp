@@ -681,15 +681,10 @@ void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_cou
         menu_ids_used = menu_id_count;
     }
 
-    // menu_id_count describes the valid ID range, not the number of records.
-    // The game table is sparse (ID 0x1c is absent), sorted, and ends with the
-    // record for menu_id_count - 1.
+    // ORIG_BUG: menu_id_count is the ID range, not the record count. The game
+    // table has no record for ID 0x1c, so this copies one record past its end.
     for (i32 i = 0; i < menu_ids_used; i++) {
         MenuInfo[RESERVED_MENUS_COUNT + i] = menu_info[i];
-        if (!(menu_info[i].id >= menu_ids_used - 1)) {
-            continue;
-        }
-        break;
     }
 
     MenusUsed = menu_ids_used + RESERVED_MENUS_COUNT;

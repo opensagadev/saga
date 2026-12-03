@@ -1549,11 +1549,14 @@ void SelectSubItem() {
             return;
     }
     if (index != -1 && items != NULL) {
-        const i32 result = SelectShopItem(items, index);
-        if (result == -1)
-            PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
-        if (result == 1)
-            ShopNameAlpha = 0.0f;
+        switch (SelectShopItem(items, index)) {
+            case -1:
+                PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
+                break;
+            case 1:
+                ShopNameAlpha = 0.0f;
+                break;
+        }
     }
 }
 
