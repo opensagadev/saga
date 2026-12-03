@@ -7439,30 +7439,30 @@ static i32 Action_SelectRandomSpline(AISYS *, AISCRIPTPROCESS *, AIPACKET *, cha
                 unused = 1;
             }
         }
-        if (count != 0) {
-            if (unused != 0) {
-                GameObject_s *object = Obj;
-                for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
-                    if ((object->apiobj.field_0x1f8 & 0x1001) == 0x1001 && object->apiobj.field_0x287 == 0 &&
-                        object->movement_spline != NULL)
-                        object->movement_spline->length |= 0x8000;
-                }
-                i32 unused_count = 0;
-                for (i32 index = 0; index < count; ++index) {
-                    if (splines[index]->length >= 0)
-                        unused_splines[unused_count++] = splines[index];
-                }
-                object = Obj;
-                for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
-                    if ((object->apiobj.field_0x1f8 & 0x1001) == 0x1001 && object->apiobj.field_0x287 == 0 &&
-                        object->movement_spline != NULL)
-                        object->movement_spline->length &= 0x7fff;
-                }
-                if (unused_count != 0)
-                    script_spline_selected = unused_splines[qrand() / (0xffff / unused_count + 1)];
-            } else {
-                script_spline_selected = splines[qrand() / (0xffff / count + 1)];
+        if (count == 0)
+            return 1;
+        if (unused != 0) {
+            GameObject_s *object = Obj;
+            for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
+                if ((object->apiobj.field_0x1f8 & 0x1001) == 0x1001 && object->apiobj.field_0x287 == 0 &&
+                    object->movement_spline != NULL)
+                    object->movement_spline->length |= 0x8000;
             }
+            i32 unused_count = 0;
+            for (i32 index = 0; index < count; ++index) {
+                if (splines[index]->length >= 0)
+                    unused_splines[unused_count++] = splines[index];
+            }
+            object = Obj;
+            for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
+                if ((object->apiobj.field_0x1f8 & 0x1001) == 0x1001 && object->apiobj.field_0x287 == 0 &&
+                    object->movement_spline != NULL)
+                    object->movement_spline->length &= 0x7fff;
+            }
+            if (unused_count != 0)
+                script_spline_selected = unused_splines[qrand() / (0xffff / unused_count + 1)];
+        } else {
+            script_spline_selected = splines[qrand() / (0xffff / count + 1)];
         }
     }
     return 1;
