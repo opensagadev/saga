@@ -205,7 +205,7 @@ static void edgizforce_ReadAnimSetData(GAMEANIMOBJ_s *object, unsigned char vers
     GIZFORCEANIMDATA_s fallback;
     GIZFORCEANIMDATA_s *object_data = static_cast<GIZFORCEANIMDATA_s *>(object->object_data);
     if (object_data == NULL) {
-        fallback = GIZFORCEANIMDATA_s();
+        memset(&fallback, 0, sizeof(fallback));
         object_data = &fallback;
     }
     if (version > 8) {

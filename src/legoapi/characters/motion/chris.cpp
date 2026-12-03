@@ -1711,8 +1711,7 @@ void ChrisAnakinBInit() {
     NuSpecialList(WORLD->current_gscn);
     nuhspecial_s centre;
     if (NuSpecialFind(WORLD->current_gscn, &centre, "Centre", 1) != 0 && NuSpecialExistsFn(&centre) != 0) {
-        nuvec_s *position = NuSpecialGetPos(&centre);
-        memcpy(&RadialMoveCentre, position, sizeof(NUVEC));
+        *reinterpret_cast<NUVEC *>(&RadialMoveCentre) = *NuSpecialGetPos(&centre);
     }
 }
 
