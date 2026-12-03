@@ -859,7 +859,8 @@ static __used__ void MenuUpdatePauseMain(MENU *menu) {
             SuperOptions.touch_controls = 0;
         }
         MenuSFX = GameAudio_GetSfxId(0x30);
-        MechSystems::Get()->input_touch_system.control_mode = SuperOptions.touch_controls != 0 ? 2 : 1;
+        const i32 control_mode = SuperOptions.touch_controls != 0 ? 2 : 1;
+        MechSystems::Get()->input_touch_system.control_mode = control_mode;
         TriggerExtraDataSave();
         return;
     }
@@ -881,7 +882,7 @@ static __used__ void MenuUpdatePauseMain(MENU *menu) {
 
     i32 next_item = GAMEDEMO == 0 ? 3 : 2;
     if (both_players_active != 0) {
-        if (menu->selected_item == next_item) {
+        if (menu->selected_item == next_item++) {
             i32 dropout_player = -1;
             for (i32 player = 0; player < 8; ++player) {
                 if (Player[player] != NULL) {
@@ -896,7 +897,6 @@ static __used__ void MenuUpdatePauseMain(MENU *menu) {
             }
             return;
         }
-        ++next_item;
     }
 
     if (menu->selected_item == next_item) {
