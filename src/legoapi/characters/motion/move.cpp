@@ -10305,7 +10305,11 @@ void Animate_BEAST(GameObject_s *object) {
     }
 
     UpdateCharacterIdle(object);
-    if (IsFallAnimation(object, packet.requested_animation)) {
+    const i16 animation = packet.requested_animation;
+    if (animation == CHARACTER_ANIMATION_FALL ||
+        ((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
+         (animation == CHARACTER_ANIMATION_FALL_VARIANT_40 || animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
+          animation == CHARACTER_ANIMATION_FALL_VARIANT_76))) {
         object->fall_animation_timer += FRAMETIME;
     } else {
         object->fall_animation_timer = 0.0f;
