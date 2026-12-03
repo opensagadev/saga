@@ -297,7 +297,9 @@ typedef struct AIPACKET_s {
         u8 movement_flags; // 0x1e4
         u8 field_0x1e4;
         struct {
-            u8 : 5;
+            u8 movement_mode : 3; // AIPACKET_MOVEMENT_MODE
+            u8 movement_transient : 1;
+            u8 : 1;
             u8 diversion_right : 1;
             u8 diversion_left : 1;
             u8 wall_spline_mode : 1;

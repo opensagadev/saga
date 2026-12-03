@@ -738,7 +738,8 @@ void SetFlicker(GameObject_s *object, float duration) {
 }
 
 void ResetPlayerAI(GameObject_s *object) {
-    object->ai.movement_flags &= 0x9f;
+    object->ai.diversion_right = 0;
+    object->ai.diversion_left = 0;
     object->field_0xefe_bit5 = 0;
     object->ai.field_0x1e5 &= 0xfd;
     object->ai.intersection_connection = NULL;
@@ -1589,8 +1590,7 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
     AICREATURE &creature = system->creatures[object->ai.field_0x134];
     object->ai.creature_set = creature.set;
     object->ai.field_0x1e6 &= ~4u;
-    object->ai.field_0x1e4 = static_cast<u8>((object->ai.field_0x1e4 & 0x7f) |
-                                             ((creature.flags & AI_CREATURE_FLAG_FORMATION_REVERSED) << 7));
+    object->ai.wall_spline_mode = creature.flags & AI_CREATURE_FLAG_FORMATION_REVERSED;
     object->apiobj.heardistance = creature.hear_distance;
     object->apiobj.maxviewheight = creature.max_view_height;
     object->apiobj.minviewheight = creature.min_view_height;
@@ -2441,7 +2441,7 @@ void MovePlayer(GameObject_s *object) {
             pad->input_magnitude = (object->ai.runtime_flags & 4) ? 0.0f : pad->input_magnitude * run_speed;
             if ((object->ai.runtime_flags & 8) == 0 && pad->input_magnitude < data->tiptoe_speed * 0.5f)
                 pad->input_magnitude = 0.0f;
-            if ((object->ai.movement_flags & 8) == 0) {
+            if (!object->ai.movement_transient) {
                 if (object->ai.goal_speed_mode == 1 && !(pad->input_magnitude <= walk_speed))
                     pad->input_magnitude = walk_speed;
                 else if (object->ai.goal_speed_mode == 2 && !(pad->input_magnitude <= data->tiptoe_speed))
@@ -2773,7 +2773,7 @@ void TerrainPlayer(GameObject_s *object) {
                     }
                 }
                 TerrainSetPlatConnectTol((api.character_data->model_flags & 0x800) != 0 ? 0.0f : 0.01f);
-                if ((object->ai.field_0x1e4 & 0x80) != 0) {
+                if (object->ai.wall_spline_mode) {
                     IgnoreWallSplines = 1;
                 }
                 TerrainSetImpactData(impact_records, &impact_count, 8);

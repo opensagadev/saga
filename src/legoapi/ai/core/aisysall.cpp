@@ -5049,7 +5049,7 @@ __used__ static i32 Action_CheckWallSplines(AISYS *sys, AISCRIPTPROCESS *process
                 }
             }
             if (packet->check_wall_splines) {
-                packet->movement_flags |= 0x80;
+                packet->wall_spline_mode = 1;
             }
         }
     }
@@ -10681,8 +10681,8 @@ static __attribute__((noinline, noclone)) u32 CalculateIntersection(AISYS *syste
                                                                     AIPATHCNX *target_connection) {
     if (packet->intersection_connection != current_connection ||
         packet->intersection_target_connection != target_connection) {
-        packet->movement_flags &=
-            static_cast<u8>(~(AIPACKET_MOVEMENT_DIVERSION_RIGHT | AIPACKET_MOVEMENT_DIVERSION_LEFT));
+        packet->diversion_right = 0;
+        packet->diversion_left = 0;
         packet->intersection_connection = current_connection;
         packet->intersection_target_connection = target_connection;
 
@@ -11461,7 +11461,7 @@ extern "C" void AIFormationFollow(AIPACKET *packet) {
         NuVecRotateY(&offset, &offset, row->y_rot);
         NUVEC destination;
         NuVecAdd(&destination, &offset, &row->pos);
-        packet->movement_flags |= 8;
+        packet->movement_transient = 1;
         AIMoveInstruction(packet, &destination, 0.0f, &row->path_info, AIPACKET_MOVEMENT_FORMATION, 0.0f);
         packet->script_process.action_pos.x = 0.0f;
         packet->script_process.action_pos.y = 0.0f;
@@ -12684,7 +12684,7 @@ void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *objec
                 if (CalculateIntersection(system, packet, object, current, next) != 0) {
                     bool use_left = false;
                     NUVEC offset;
-                    if ((packet->movement_flags & AIPACKET_MOVEMENT_DIVERSION_LEFT) != 0) {
+                    if (packet->diversion_left) {
                         NuVecSub(&offset, &packet->left_diversion, &object->position);
                         i32 angle = NuAtan2D(offset.x, offset.z);
                         NuVecSub(&offset, &target, &object->position);
@@ -12696,7 +12696,7 @@ void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *objec
                             use_left = true;
                         }
                     }
-                    if (!use_left && (packet->movement_flags & AIPACKET_MOVEMENT_DIVERSION_RIGHT) != 0) {
+                    if (!use_left && packet->diversion_right) {
                         NuVecSub(&offset, &packet->right_diversion, &object->position);
                         i32 angle = NuAtan2D(offset.x, offset.z);
                         NuVecSub(&offset, &target, &object->position);
@@ -12931,7 +12931,7 @@ void AIRetreatFromDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *
     if (CalculateIntersection(system, packet, object, packet->path_info.connection, packet->movement_target) == 0) {
         return;
     }
-    if ((packet->movement_flags & AIPACKET_MOVEMENT_DIVERSION_LEFT) != 0) {
+    if (packet->diversion_left) {
         NuVecSub(&difference, &packet->left_diversion, &object->position);
         i32 angle = NuAtan2D(difference.x, difference.z);
         NuVecSub(&difference, &packet->movement_destination, &object->position);
@@ -12940,7 +12940,7 @@ void AIRetreatFromDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *
             return;
         }
     }
-    if ((packet->movement_flags & AIPACKET_MOVEMENT_DIVERSION_RIGHT) != 0) {
+    if (packet->diversion_right) {
         NuVecSub(&difference, &packet->right_diversion, &object->position);
         i32 angle = NuAtan2D(difference.x, difference.z);
         NuVecSub(&difference, &packet->movement_destination, &object->position);
@@ -13030,7 +13030,7 @@ void AIWander(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object, i32 chec
                 .position;
         packet->movement_stopping_distance = 0.0f;
         if (CalculateIntersection(system, packet, object, packet->path_info.connection, packet->movement_target) != 0) {
-            if ((packet->movement_flags & AIPACKET_MOVEMENT_DIVERSION_LEFT) != 0) {
+            if (packet->diversion_left) {
                 NuVecSub(&difference, &packet->left_diversion, &object->position);
                 i32 angle = NuAtan2D(difference.x, difference.z);
                 NuVecSub(&difference, &packet->movement_destination, &object->position);
@@ -13039,7 +13039,7 @@ void AIWander(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object, i32 chec
                     return;
                 }
             }
-            if ((packet->movement_flags & AIPACKET_MOVEMENT_DIVERSION_RIGHT) != 0) {
+            if (packet->diversion_right) {
                 NuVecSub(&difference, &packet->right_diversion, &object->position);
                 i32 angle = NuAtan2D(difference.x, difference.z);
                 NuVecSub(&difference, &packet->movement_destination, &object->position);
@@ -13080,7 +13080,7 @@ extern "C" {
             if (packet->path_info.path != NULL && packet->path_info.connection != NULL) {
                 packet->movement_destination = object->position;
                 packet->movement_stopping_distance = 0.0f;
-                switch (packet->movement_flags & AIPACKET_MOVEMENT_MODE_MASK) {
+                switch (packet->movement_mode) {
                     case AIPACKET_MOVEMENT_TO_DESTINATION:
                         AIMoveToDestination(system, packet, object, checks);
                         break;
@@ -13103,7 +13103,7 @@ extern "C" {
             } else {
                 packet->movement_destination = object->position;
                 packet->movement_stopping_distance = 0.0f;
-                const u8 mode = packet->movement_flags & AIPACKET_MOVEMENT_MODE_MASK;
+                const u8 mode = packet->movement_mode;
                 if (mode == AIPACKET_MOVEMENT_DIRECT || mode == AIPACKET_MOVEMENT_TO_DESTINATION ||
                     mode == AIPACKET_MOVEMENT_AVOIDING_CAMERA) {
                     packet->movement_stopping_distance = packet->fallback_stopping_distance;
@@ -13111,7 +13111,7 @@ extern "C" {
                 }
             }
 
-            packet->movement_flags &= static_cast<u8>(~AIPACKET_MOVEMENT_MODE_MASK);
+            packet->movement_mode = AIPACKET_MOVEMENT_NONE;
         } else {
             packet->field_0x1e6 |= AIPACKET_RUNTIME_SPECIAL_MOVE;
             packet->field_0x1e7 |= AIPACKET_MOVEMENT_SPECIAL_HANDLED;
@@ -13140,7 +13140,7 @@ extern "C" {
             AISysUpdateCharacterPathPos(system, object, packet, checks, elapsed);
 
             const u8 runtime_flags = packet->field_0x1e6;
-            packet->movement_flags &= static_cast<u8>(~AIPACKET_MOVEMENT_OPTION_TRANSIENT);
+            packet->movement_transient = 0;
             packet->circle_active = 0;
             packet->frame_flags = 0;
             packet->field_0x1e6 = runtime_flags & static_cast<u8>(~AIPACKET_RUNTIME_SPECIAL_MOVE);
