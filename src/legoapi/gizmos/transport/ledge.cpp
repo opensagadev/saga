@@ -22,7 +22,8 @@
 #include "legoapi/world/world.h"
 
 struct LEDGEPROGRESS {
-    i32 state[8];
+    u32 active[4];
+    u32 visible[4];
 };
 
 struct LEDGEPIECE {
@@ -193,8 +194,8 @@ static void Ledges_Reset(void *world_info, void *, void *progress_data) {
         ledge->visible = 1;
         if (i < 128 && progress != NULL) {
             u32 mask = 1u << (i & 31);
-            ledge->visible = (progress->state[4 + (i >> 5)] & mask) != 0;
-            ledge->active = (progress->state[i >> 5] & mask) != 0;
+            ledge->visible = (progress->visible[i >> 5] & mask) != 0;
+            ledge->active = (progress->active[i >> 5] & mask) != 0;
         }
     }
 }
@@ -205,9 +206,7 @@ static void Ledges_ClearProgress(void *, void *progress_data) {
         return;
     }
 
-    for (i32 i = 0; i < 8; i++) {
-        progress->state[i] = -1;
-    }
+    memset(progress, 0xff, sizeof(LEDGEPROGRESS));
 }
 
 static void *Ledges_AllocateProgressData(VARIPTR *buffer, VARIPTR *end) {
@@ -378,20 +377,21 @@ static void Ledges_StoreProgress(void *world_info, void *, void *progress_data) 
     LEDGEPROGRESS *progress = static_cast<LEDGEPROGRESS *>(progress_data);
     if (progress == NULL)
         return;
-    for (i32 i = 0; i < 8; ++i)
-        progress->state[i] = -1;
+    memset(progress, 0xff, sizeof(LEDGEPROGRESS));
     WORLDINFO *world = static_cast<WORLDINFO *>(world_info);
     if (world == NULL || world->ledges == NULL)
         return;
     LEDGE *ledge = static_cast<LEDGE *>(world->ledges);
     auto world_ledge_count = world->ledge_count;
-    for (i32 i = 0; i < world_ledge_count && i != 128; ++i, ++ledge) {
+    for (i32 i = 0; i < world_ledge_count; ++i, ++ledge) {
+        if (i == 128)
+            break;
         const i32 word = i >> 5;
         const u32 mask = 1u << (i & 31);
         if (!(ledge->state_flags & 2))
-            progress->state[4 + word] &= ~mask;
+            progress->visible[word] &= ~mask;
         if (!(ledge->state_flags & 1))
-            progress->state[word] &= ~mask;
+            progress->active[word] &= ~mask;
     }
 }
 
