@@ -585,7 +585,8 @@ void Customiser_SaveModelTextureIDs(CUSTOMISER *customiser, CHARACTERMODEL_s *mo
         }
         nuhgobj_s *hierarchy = model->hierarchy;
         for (i32 category = 0; category < 9; ++category) {
-            for (i32 material = 0; material < hierarchy->material_count; ++material) {
+            const i32 material_count = hierarchy->material_count;
+            for (i32 material = 0; material < material_count; ++material) {
                 NUMTL *entry = hierarchy->materials[material];
                 if (entry->unknown_9a[0] == customiser->categories[category]->material_tag) {
                     customiser->model_texture_ids[character * 9 + category] = entry->tex_id;
