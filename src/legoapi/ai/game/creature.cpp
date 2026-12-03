@@ -2694,7 +2694,7 @@ void TerrainPlayer(GameObject_s *object) {
         const bool perform_motion =
             !(!object->dont_set_stopped_flag && object->on_safe_position && !special_path_endpoints &&
               object->ai.special_move_node == NULL && static_cast<i8>(api.flags_low) >= 0 &&
-              (object->field_0xe23 & 0x10) == 0 && object->field_0xe31 == 0 && object->character_context != 0 &&
+              !object->has_movement_input && object->field_0xe31 == 0 && object->character_context != 0 &&
               object->character_context != 0x1c && api.field_0x281 != 8 &&
               (static_cast<u32>(GameTimer.update_count) > 1 || (api.field_0x1f4 & 5) != 0) &&
               (api.field_0x27d & 3) != 0 && api.supporting_platform_id == -1 &&

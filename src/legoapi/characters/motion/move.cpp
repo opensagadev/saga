@@ -5507,7 +5507,7 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
                         object->character_context != 27 && object->character_context != 29 &&
                         !(object->character_context == 0 && static_cast<u8>(object->action_movement_state - 3) < 2) &&
                         object->character_context != 13 && object->character_context != 14 &&
-                        object->character_context != 46 && (object->field_0xe23 & 1) == 0 &&
+                        object->character_context != 46 && !object->force_weapon_idle &&
                         (CInfo[object->character_context].flags & 0x4000000) == 0 &&
                         ((CInfo[object->character_context].flags & 0x8000000) == 0 || (object->jump_flags & 2) == 0) &&
                         object->character_context != 8) {
@@ -5578,7 +5578,7 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
                 object->context_animation_timer = 0.1f;
                 if (object->incoming_special != NULL) {
                     object->blocked_attack_stage = object->incoming_special->context_animation;
-                    object->field_0xe23 |= 0x20;
+                    object->blocked_special = 1;
                     object->block_attacker = object->incoming_special;
                 } else {
                     object->blocked_attack_stage = object->incoming_melee->combo_stage + 1;
@@ -6119,7 +6119,7 @@ static void ForceCode(GameObject_s *object, i32 pressed, i32 held) {
         return;
     }
     if ((static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->flags_094[1] & 0x80) != 0 ||
-        object->field_0xe23_bit0 || object->character_context == 0x12)
+        object->force_weapon_idle || object->character_context == 0x12)
         return;
     if (object->apiobj.field_0x27d != 0 &&
         (object->character_context == -1 || (CInfo[object->character_context].flags & 4) != 0) &&
@@ -6175,7 +6175,7 @@ static void ForceCode(GameObject_s *object, i32 pressed, i32 held) {
             object->apiobj.movement_facing_angle =
                 GizForces_AngleToForce(&object->apiobj.collision_position, object->gizforce_target);
         }
-        object->field_0xe23_bit0 = 1;
+        object->force_weapon_idle = 1;
         GameCam_HitRoll();
     }
 }
@@ -6567,7 +6567,7 @@ static void ForcePushCodeBody(GameObject_s *object, i32 held) {
 void FindForcePushTarget(GameObject_s *object, i32 activate, i32 target_filter) {
     NUVEC delta;
     if (object->character_context == 0x1b || (object->field_0xe22 & 2) != 0 ||
-        (object->apiobj.field_0x27c != -1 && MiniCutCam != 0) || (object->field_0xe23 & 1) != 0) {
+        (object->apiobj.field_0x27c != -1 && MiniCutCam != 0) || object->force_weapon_idle) {
         return;
     }
 
@@ -6759,7 +6759,7 @@ void FindForcePushTarget(GameObject_s *object, i32 activate, i32 target_filter) 
             object->apiobj.movement_facing_angle =
                 NuAtan2D(best->apiobj.collision_position.x - object->apiobj.collision_position.x,
                          best->apiobj.collision_position.z - object->apiobj.collision_position.z);
-            object->field_0xe23 |= 1;
+            object->force_weapon_idle = 1;
             GameCam_HitRoll();
             return;
         }
@@ -8005,7 +8005,7 @@ void GameObjectStuffAfterAnimation() {
                         object->context_flags |= 0x40;
                 }
             }
-            if ((object->field_0xe23 & 4) != 0)
+            if (object->torpedo_fire_pending)
                 Torpedo_Shoot(object);
         }
         if (drawn && ((object->apiobj.character_data->model_flags & 8) != 0 || object->id == id_BODYGUARD ||
@@ -8155,7 +8155,7 @@ void GameObjectStuffAfterAnimation() {
         }
         if ((object->movement_runtime_flags & 0x40) != 0)
             ThermalDetonator_Throw(object);
-        if ((object->field_0xe23 & 2) != 0 && object->field_0x780 != NULL) {
+        if (object->zap_active && object->field_0x780 != NULL) {
             // The zap origin callback may change the object's current target.
             GameObject_s *target = static_cast<GameObject_s *>(object->field_0x780);
             NUVEC *origin = GetZapOrigin(object);
@@ -8506,7 +8506,7 @@ static void ZapCode(GameObject_s *object, i32 pressed, i32 retract_weapon) {
                     lightning_end = animation_end;
                 }
                 if (lightning_start <= *frame && *frame <= lightning_end) {
-                    object->field_0xe23 |= 2;
+                    object->zap_active = 1;
                     PlaySfx("ForceLightningLp", &target->apiobj.collision_position);
                     if (object->dynamic_light_id != -1) {
                         rtlDynamicEnable(object->dynamic_light_id, 1);
@@ -8829,7 +8829,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
         return;
     }
 
-    object->field_0xe23 &= ~0x10;
+    object->has_movement_input = 0;
     if (MovingBackwards(object) != 0) {
         object->moving_backwards = 1;
     } else if (object->reverse_velocity) {
@@ -9176,7 +9176,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
         object->target_velocity.z = api.movement_direction.z;
         api.movement_direction.z = 0.0f;
         api.movement_direction.x = 0.0f;
-        object->field_0xe23 |= 0x10;
+        object->has_movement_input = 1;
     } else {
         do {
             if (object->character_context == 0x57) {
@@ -9768,7 +9768,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
             }
         }
     }
-    if ((object->field_0xe23 & 0x10) == 0 && api.field_0x27d != 0 && static_cast<i8>(api.field_0x281) != -1 &&
+    if (!object->has_movement_input && api.field_0x27d != 0 && static_cast<i8>(api.field_0x281) != -1 &&
         (TerSurface[static_cast<i8>(api.field_0x281)].flags & 0x100) != 0)
         Conveyor_AdjustSpeed(&object->target_velocity);
     if (WORLD->current_level == CRUISERB_LDATA && Mission_Active(NULL) != NULL) {
@@ -10392,7 +10392,7 @@ void Animate_DEFAULT(GameObject_s *object) {
 void Animate_JEDI(GameObject_s *object) {
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
 
-    if ((object->field_0xe23 & GAMEOBJECT_E23_FLAG_FORCE_WEAPON_IDLE) != 0) {
+    if (object->force_weapon_idle) {
         packet.requested_animation = JediWeaponIdle(object);
     } else if ((CInfo[object->character_context].flags & CHARACTER_CONTEXT_INFO_FLAG_OWNS_ANIMATION) != 0) {
         packet.requested_animation = object->context_animation;

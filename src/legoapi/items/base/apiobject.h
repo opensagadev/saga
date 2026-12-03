@@ -108,10 +108,6 @@ enum GAMEOBJECT_E22_FLAGS : u8 {
     GAMEOBJECT_E22_FLAG_INPUT_ANGLE_VALID = 0x20,
 };
 
-enum GAMEOBJECT_E23_FLAGS : u8 {
-    GAMEOBJECT_E23_FLAG_FORCE_WEAPON_IDLE = 0x01,
-};
-
 enum GAMEOBJECT_E24_FLAGS : u8 {
     // The render evaluation has refreshed joint_matrices for model-origin
     // collision and attachment queries.
@@ -1066,8 +1062,9 @@ typedef struct GameObject_s {
     union {
         u8 field_0xe23; // 0x0e23
         struct {
-            u8 field_0xe23_bit0 : 1;
-            u8 : 2;
+            u8 force_weapon_idle : 1;
+            u8 zap_active : 1;
+            u8 torpedo_fire_pending : 1;
             u8 drawn_last_frame : 1;
             u8 has_movement_input : 1;
             u8 blocked_special : 1;
