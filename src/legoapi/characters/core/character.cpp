@@ -520,7 +520,8 @@ GAMECHARACTERDATA GCDATA_DEFAULT = {
     0xffffffffu,
     0xffffffffu,
     0xffffffffu,
-    0x0456ffffu,
+    -1,    // weapon_model
+    0x456, // coin_value
     0,
     1,
     0,
