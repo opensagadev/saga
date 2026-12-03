@@ -1324,10 +1324,9 @@ static inline void CS_subtitle(NUFPAR *fp) {
         }
     }
 
-    i16 text_id = subtitle->text_id;
-    if (text_id >= 0 && text_id < Text_GetMaxOverallStrings() && TTab[text_id] != NULL &&
-        subtitle->start_frame < subtitle->end_frame) {
-        if (subtitle->fade_time > 0.0f && subtitle->end_frame - subtitle->start_frame < subtitle->fade_time * 2.0f) {
+    if (subtitle->text_id >= 0 && subtitle->text_id < Text_GetMaxOverallStrings() && TTab[subtitle->text_id] != NULL &&
+        subtitle->end_frame > subtitle->start_frame) {
+        if (subtitle->fade_time > 0.0f && subtitle->fade_time * 2.0f > subtitle->end_frame - subtitle->start_frame) {
             subtitle->fade_time = 0.0f;
         }
         CS_buffptr->addr += sizeof(CUTSCENESUBTITLE);
