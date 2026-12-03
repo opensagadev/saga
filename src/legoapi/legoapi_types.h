@@ -2050,7 +2050,17 @@ struct GRABBER_s {
     f32 animation_timer;
     f32 platform_contact_timer; // 0x554
     u8 state;
-    u8 flags_559;
+    union {
+        u8 flags_559;
+        struct {
+            u8 grab_matrix_valid : 1;
+            u8 dropped : 1;
+            u8 switch_pending : 1;
+            u8 rotate : 1;
+            u8 shadow : 1;
+            u8 flag_559_reserved : 3;
+        };
+    };
     u16 yaw;
     u16 target_yaw;
     i16 character_id; // 0x55e
