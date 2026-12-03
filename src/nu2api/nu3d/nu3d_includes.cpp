@@ -21169,13 +21169,16 @@ extern "C" {
         vsprintf(text, format, arguments);
         va_end(arguments);
         i32 width = static_cast<i32>(NuQFntPrintLenU(font, text));
-        if (alignment == 0x20) {
-            x -= width;
+        i32 left = x;
+        switch (alignment) {
+            case 0x20:
+                left = x - width;
+                break;
+            case 0x40:
+                left = x - width / 2;
+                break;
         }
-        if (alignment == 0x40) {
-            x -= width / 2;
-        }
-        NuQFntMove(font, static_cast<f32>(x), static_cast<f32>(y), 0.0f);
+        NuQFntMove(font, static_cast<f32>(left), static_cast<f32>(y), 0.0f);
         NuQFntPrintU(font, text);
         NuQFntPopPrintMode();
     }
