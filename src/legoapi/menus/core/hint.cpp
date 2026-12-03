@@ -528,7 +528,7 @@ void Hint_ExpandButtons(char *input, char *output) {
 
         token[0] = '[';
         i32 token_length = 1;
-        while (input[token_length] != ']' && input[token_length] != '\0') {
+        while (input[token_length] != '\0' && input[token_length] != ']') {
             token[token_length] = input[token_length];
             ++token_length;
         }
@@ -540,11 +540,9 @@ void Hint_ExpandButtons(char *input, char *output) {
             token_length = NuStrLen(token);
             if (token_length > 0) {
                 if (Text_ExpandButtonString(token, expanded) != 0) {
-                    char *character = expanded;
-                    while (*character != '\0') {
+                    for (char *character = expanded; *character != '\0'; ++character) {
                         *output = *character;
                         output[1] = '\0';
-                        ++character;
                         ++output;
                     }
                     NuStrCat(output, expanded);

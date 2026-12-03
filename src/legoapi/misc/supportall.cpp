@@ -197,13 +197,10 @@ void ThingManager::AddThingAfterThis(BaseThing *thing) {
 }
 
 void ThingManager::RemoveTemporaryThings() {
-    i32 i = this->count - 1;
-    if (i >= this->permanent_count) {
-        do {
-            delete this->things[i];
-            this->things[i] = NULL;
-            --i;
-        } while (i >= this->permanent_count);
+    i32 i = this->count;
+    while (--i >= this->permanent_count) {
+        delete this->things[i];
+        this->things[i] = NULL;
     }
     this->count = this->permanent_count;
 }
