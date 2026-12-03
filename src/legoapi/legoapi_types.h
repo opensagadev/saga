@@ -5063,7 +5063,7 @@ struct HudRadarPulseStage {
     f32 speed;
     f32 delay;
     u8 delay_finished;
-    u8 finished;
+    bool finished;
     u8 reserved_12[2];
 };
 DECOMP_ASSERT(sizeof(HudRadarPulseStage) == 0x14, "HudRadarPulseStage ABI");

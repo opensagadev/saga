@@ -714,22 +714,19 @@ void Hint_Reset() {
 
 void Hint_ResetHint(i32 hint_id, i32 reset_completed) {
     HINT_s *hint = hintsys.hints;
-    if (hint == NULL || hint->control_mode_ids[0] == -1) {
+    if (hint == NULL) {
         return;
     }
 
-    i32 control_mode = MechInputTouchSystem::s_baseControlMode;
-    while (hint->control_mode_ids[control_mode] != hint_id) {
-        hint++;
-        if (hint->control_mode_ids[0] == -1) {
+    for (; hint->control_mode_ids[0] != -1; hint++) {
+        if (hint->control_mode_ids[MechInputTouchSystem::s_baseControlMode] == hint_id) {
+            if (reset_completed == 1) {
+                hint->completion_flags[MechInputTouchSystem::s_baseControlMode] = 0;
+            }
+            hintsys.current_hint = 0;
             return;
         }
     }
-
-    if (reset_completed == 1) {
-        hint->completion_flags[control_mode] = 0;
-    }
-    hintsys.current_hint = 0;
 }
 
 void Hint_ClearHintsAndDoneFlags() {
