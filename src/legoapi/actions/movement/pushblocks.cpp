@@ -1656,9 +1656,10 @@ i32 Push_UpdateHints(HINT_s *) {
     for (i32 i = 0; i < 8; ++i) {
         GameObject_s *object = Player[i];
         if (object != NULL && object->apiobj.player_controlled &&
-            object->apiobj.character_model->model_data_b[LEGOACT_PUSH] != NULL &&
-            NearestPushBlock(WORLD, &object->apiobj.collision_position, 2.0f) != NULL)
-            return 1;
+            object->apiobj.character_model->model_data_b[LEGOACT_PUSH] != NULL) {
+            if (NearestPushBlock(WORLD, &object->apiobj.collision_position, 2.0f) != NULL)
+                return 1;
+        }
     }
     return 0;
 }
