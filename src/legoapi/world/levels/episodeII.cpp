@@ -1519,10 +1519,12 @@ void KaminoC_Reset(WORLDINFO_s *world) {
 
 void KaminoC_Update(WORLDINFO_s *world) {
     KaminoProgressGizmo_s *progress = static_cast<KaminoProgressGizmo_s *>(LevGizmo[0]->object);
-    if (GizmoGetOutput(world->gizmo_sys, LevGizmo[0], 0, 0) ||
-        ((!(progress->flags & 1)) && (GizmoActivate(world->gizmo_sys, LevGizmo[1], 1, 1),
-                                      GizmoGetOutput(world->gizmo_sys, gizTurrets[0], 0, 0) &&
-                                          GizmoGetOutput(world->gizmo_sys, gizTurrets[1], 0, 0))))
+    i32 open = GizmoGetOutput(world->gizmo_sys, LevGizmo[0], 0, 0);
+    if (!open && !(progress->flags & 1)) {
+        GizmoActivate(world->gizmo_sys, LevGizmo[1], 1, 1);
+        open = GizmoGetOutput(world->gizmo_sys, gizTurrets[0], 0, 0) && GizmoGetOutput(world->gizmo_sys, gizTurrets[1], 0, 0);
+    }
+    if (open)
         GizmoSetVisibility(world->gizmo_sys, LevGizmo[1], 0, 1);
     kaminoc_netpacket->sound_mask = 0;
     SetGizAIMessage(gizaimessagesys, "NextDiscoTile", 0.0f, kaminodisco.next_tile_message);
