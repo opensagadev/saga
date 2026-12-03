@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.586525,
+    "fuzzy_match_percent": 86.60104,
     "total_code": "4722419",
-    "matched_code": "761816",
-    "matched_code_percent": 16.1319,
+    "matched_code": "762030",
+    "matched_code_percent": 16.136433,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7527,
-    "matched_functions_percent": 55.925404,
+    "matched_functions": 7528,
+    "matched_functions_percent": 55.93283,
     "total_units": 1
   },
   "text": {
@@ -59462,7 +59462,7 @@
           "address": 4716752,
           "offset": 3826784,
           "size": 141,
-          "match_percent": 97.057144
+          "match_percent": 99.91428
         },
         {
           "name": "_ZL10BT_ref_objP8nufpar_s",
@@ -59478,7 +59478,7 @@
           "address": 4717008,
           "offset": 3827040,
           "size": 141,
-          "match_percent": 97.057144
+          "match_percent": 99.91428
         },
         {
           "name": "_ZL7BT_nameP8nufpar_s",
@@ -61985,7 +61985,7 @@
           "address": 4267104,
           "offset": 3377136,
           "size": 214,
-          "match_percent": 50.57143
+          "match_percent": 100.0
         },
         {
           "name": "_ZL30edpartCancelThingsInstanceMenuP10eduimenu_sS0_",
@@ -62073,7 +62073,7 @@
           "address": 4268512,
           "offset": 3378544,
           "size": 1023,
-          "match_percent": 95.239235
+          "match_percent": 95.35885
         },
         {
           "name": "_ZL20edpartChangeNameMenuP10eduimenu_sP10eduiitem_sj",
@@ -62081,7 +62081,7 @@
           "address": 4269536,
           "offset": 3379568,
           "size": 291,
-          "match_percent": 99.910446
+          "match_percent": 99.98508
         },
         {
           "name": "_ZL16edpartSoundsMenuP10eduimenu_sP10eduiitem_sj",
@@ -62489,7 +62489,7 @@
           "address": 4293760,
           "offset": 3403792,
           "size": 1156,
-          "match_percent": 99.69748
+          "match_percent": 99.844536
         },
         {
           "name": "PartTerrInit",
@@ -62649,7 +62649,7 @@
           "address": 4310272,
           "offset": 3420304,
           "size": 1592,
-          "match_percent": 78.20909
+          "match_percent": 78.19394
         },
         {
           "name": "_ZL26edpartFileSaveEffectsLevelP10eduimenu_sP10eduiitem_sj",
@@ -62657,7 +62657,7 @@
           "address": 4311872,
           "offset": 3421904,
           "size": 978,
-          "match_percent": 73.49246
+          "match_percent": 99.9397
         },
         {
           "name": "_ZL28edpartFileSaveEffectsGeneralP10eduimenu_sP10eduiitem_sj",
@@ -62665,7 +62665,7 @@
           "address": 4312864,
           "offset": 3422896,
           "size": 978,
-          "match_percent": 73.49246
+          "match_percent": 99.9397
         },
         {
           "name": "_Z25edpartLookupObjectInScenePcP8nugscn_s",
@@ -63041,7 +63041,7 @@
           "address": 4331232,
           "offset": 3441264,
           "size": 3295,
-          "match_percent": 87.17507
+          "match_percent": 87.22409
         },
         {
           "name": "_ZL10edpartProcfP7nupad_s",
@@ -82668,7 +82668,7 @@
           "address": 2131088,
           "offset": 1241120,
           "size": 1286,
-          "match_percent": 93.218185
+          "match_percent": 96.836365
         },
         {
           "name": "_Z16DookuC_DrawPanelP11WORLDINFO_s",
@@ -85437,7 +85437,7 @@
           "address": 1200352,
           "offset": 310384,
           "size": 675,
-          "match_percent": 99.83929
+          "match_percent": 99.85119
         },
         {
           "name": "_Z21MakeFreePlayModelListiiiii",
@@ -85573,7 +85573,7 @@
           "address": 1213424,
           "offset": 323456,
           "size": 346,
-          "match_percent": 98.789474
+          "match_percent": 99.8421
         },
         {
           "name": "_Z18LoadAreaCharactersv",
