@@ -123,7 +123,7 @@ static char *Ledge_GetGizmoName(GIZMO *gizmo) {
 }
 
 static i32 Ledge_GetOutput(GIZMO *gizmo, i32, i32) {
-    return (static_cast<LEDGE *>(gizmo->object)->state_flags & 3) == 3;
+    return static_cast<LEDGE *>(gizmo->object)->active && static_cast<LEDGE *>(gizmo->object)->visible;
 }
 
 static char *Ledge_GetOutputName(GIZMO *gizmo, i32 output_index) {
@@ -223,7 +223,7 @@ static void Ledges_Draw(void *world_info, void *, float) {
         return;
     i32 count = world->ledge_count;
     for (i32 i = 0; i < count; ++i, ++ledge) {
-        if ((ledge->state_flags & 2) != 0 && world->lev_objs[LedgePiece[ledge->type_index].field_0x0].active != 0) {
+        if (ledge->visible && world->lev_objs[LedgePiece[ledge->type_index].field_0x0].active != 0) {
             NuMtxSetRotationY(&matrix, ledge->y_rotation);
             NuMtxTranslate(&matrix, &ledge->position);
             NuSpecialDrawAt(&world->lev_objs[LedgePiece[ledge->type_index].field_0x0].special, &matrix);
@@ -388,9 +388,9 @@ static void Ledges_StoreProgress(void *world_info, void *, void *progress_data) 
     for (i32 i = 0; i < world_ledge_count && i != 128; ++i, ++ledge) {
         const i32 word = i >> 5;
         const u32 mask = 1u << (i & 31);
-        if (!(ledge->state_flags & 2))
+        if (!ledge->visible)
             progress->state[4 + word] &= ~mask;
-        if (!(ledge->state_flags & 1))
+        if (!ledge->active)
             progress->state[word] &= ~mask;
     }
 }
@@ -401,7 +401,7 @@ LEDGE *Ledge_FindNearest(WORLDINFO_s *world, NUVEC *position, GameObject_s *obje
     LEDGE *ledge = static_cast<LEDGE *>(world->ledges);
     for (i32 i = 0; i < world->ledge_count; ++i, ++ledge) {
         if (object != NULL) {
-            if ((ledge->state_flags & 3) != 3)
+            if (!ledge->active || !ledge->visible)
                 continue;
             if ((ledge->flags & 1) && ShadowMode == 0)
                 continue;

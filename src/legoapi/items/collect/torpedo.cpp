@@ -340,8 +340,7 @@ void TorpedoCode(GameObject_s *object, i32 fire, f32 fire_cooldown) {
         } else if (object->torpedo->count < maximum) {
             f32 distance;
             GIZTORPMACHINE *machine = GizTorpMachine_FindNearest(WORLD, &object->apiobj.collision_position, &distance);
-            if (machine != NULL && ((machine->flags & GIZTORPMACHINE_FLAG_ACTIVE) != 0) &&
-                distance < TORPEDOGRABRANGE2) {
+            if (machine != NULL && machine->active && distance < TORPEDOGRABRANGE2) {
                 NewRumble(object->pad_gamepad->pad, qrand() * 1.5259022e-05f * 0.4f, 0);
                 if (object->torpedo->count < maximum) {
                     NewBuzz(object->pad_gamepad->pad, 0.1f, 0);
