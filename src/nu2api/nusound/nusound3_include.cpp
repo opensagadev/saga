@@ -1538,8 +1538,8 @@ extern "C" i32 NuSound3CountVoices(i32 sample_index) {
     }
 
     i32 count = sample->field_0x18;
-    for (NuSound3Voice *entry = g_NuSoundVoicesPendingPlayback.Front(); entry != g_NuSoundVoicesPendingPlayback.End();
-         entry = entry->intrusive_next) {
+    NuSound3Voice *end = g_NuSoundVoicesPendingPlayback.End();
+    for (NuSound3Voice *entry = g_NuSoundVoicesPendingPlayback.Front(); entry != end; entry = entry->intrusive_next) {
         if (entry->source == sample) {
             count++;
         }

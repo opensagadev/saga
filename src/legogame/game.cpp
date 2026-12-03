@@ -876,7 +876,9 @@ u16 MakeSaveHash(void) {
 
 static i32 CanMagnetClimb_Game(GameObject_s *object) {
     SUIT_s *suit = static_cast<SUIT_s *>(object->suit);
-    return suit != NULL ? suit->can_magnet_climb : 0;
+    if (suit == NULL)
+        return 0;
+    return (suit->flags & 0x40) != 0;
 }
 
 static u32 CanPushObstacles_Game(GameObject_s *object) {

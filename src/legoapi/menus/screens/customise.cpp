@@ -780,11 +780,12 @@ i32 Customise_GetToggleString(i32 index) {
     if (mode == 1) {
         return tCANCEL;
     }
-    if (mode != 0) {
-        do {
-            mode = (i32)((u32)mode + 1u) % 3;
-        } while (mode == 0);
+    if (mode == 0) {
+        return tEDITNAME;
     }
+    do {
+        mode = (mode + 1) % 3;
+    } while (mode == 0);
     return tEDITNAME;
 }
 
