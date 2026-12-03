@@ -10094,21 +10094,25 @@ extern "C" {
         const f32 end_time = now + timeincrement;
         f32 emission_time = now - duration;
         if (key->previous_allocated_chunk_count == 0) {
-            const f32 thinning =
-                forced_debris_thinning == 0
-                    ? (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level)
-                    : debris_thinning_level;
-            DebReAlloc(key, static_cast<i32>(static_cast<f32>(effect->max_particles) / thinning));
+            if (forced_debris_thinning != 0)
+                DebReAlloc(key, static_cast<i32>(effect->max_particles / debris_thinning_level));
+            else
+                DebReAlloc(key, static_cast<i32>(effect->max_particles /
+                                                 (effect->thinning < debris_thinning_level ? effect->thinning
+                                                                                           : debris_thinning_level)));
         }
 
         key->field_184 = 1;
         if (key->allocated_chunk_count <= 0) {
             return;
         }
-        const f32 thinning = forced_debris_thinning == 0
-                                 ? (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level)
-                                 : debris_thinning_level;
-        const f32 emission_interval = 1.0f / (static_cast<f32>(effect->frequency) / thinning);
+        f32 emission_interval;
+        if (forced_debris_thinning != 0)
+            emission_interval = 1.0f / (effect->frequency / debris_thinning_level);
+        else
+            emission_interval = 1.0f / (effect->frequency / (effect->thinning < debris_thinning_level
+                                                                  ? effect->thinning
+                                                                  : debris_thinning_level));
         key->emission_epoch = emission_time;
         emission_time += emission_interval;
         for (i32 remaining = 999; emission_time < end_time && remaining != 0; --remaining) {
