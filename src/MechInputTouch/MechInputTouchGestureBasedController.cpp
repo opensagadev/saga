@@ -979,7 +979,7 @@ bool MechInputTouchGestureBasedController::PerformCloseMechanic(GameObject_s &ob
         delta.x -= object.apiobj.position.x;
         delta.y -= object.apiobj.position.y;
         delta.z -= object.apiobj.position.z;
-        if (__builtin_fabsf(delta.y) < object.apiobj.scaled_height) {
+        if (fabsf(delta.y) < object.apiobj.scaled_height) {
             delta.y = 0.0f;
             if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < 0.35f * 0.35f) {
                 task = new MechTouchTaskUseTeleport(*this, NULL, position);
