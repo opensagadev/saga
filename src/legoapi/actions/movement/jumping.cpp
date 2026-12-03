@@ -527,19 +527,11 @@ i32 UseFallAnim(GameObject_s *object) {
 
 i32 StartFallLand(GameObject_s *object, i32 action) {
     PlayLandSfx(object, 0, 0);
-    if (LEGOCONTEXT_LAND_JUMP == -1) {
-        object->movement_runtime_flags &= ~4;
-        return 0;
-    }
-    if (!(action == -1 || object->apiobj.character_model->model_data_b[action] == NULL)) {
-        object->context_animation = action;
-        if (object->apiobj.character_model->model_data_b[object->context_animation] == NULL) {
-            object->movement_runtime_flags &= ~4;
-            return 0;
-        }
-    } else {
-        if (IsWearingBackPackFn != NULL && IsWearingBackPackFn(object) && LEGOACT_BACKPACKFALLLAND != -1 &&
-            object->apiobj.character_model->model_data_b[LEGOACT_BACKPACKFALLLAND] != NULL) {
+    if (LEGOCONTEXT_LAND_JUMP != -1) {
+        if (action != -1 && object->apiobj.character_model->model_data_b[action] != NULL) {
+            object->context_animation = action;
+        } else if (IsWearingBackPackFn != NULL && IsWearingBackPackFn(object) && LEGOACT_BACKPACKFALLLAND != -1 &&
+                   object->apiobj.character_model->model_data_b[LEGOACT_BACKPACKFALLLAND] != NULL) {
             object->context_animation = LEGOACT_BACKPACKFALLLAND;
         } else if (UsingExtraActionsFn != NULL && UsingExtraActionsFn(object) && LEGOACT_EXTRA_LAND2 != -1 &&
                    object->apiobj.character_model->model_data_b[LEGOACT_EXTRA_LAND2] != NULL) {
@@ -550,20 +542,20 @@ i32 StartFallLand(GameObject_s *object, i32 action) {
             object->context_animation = LEGOACT_LAND2;
         } else {
             object->context_animation = LEGOACT_LAND;
-            if (object->apiobj.character_model->model_data_b[object->context_animation] == NULL) {
-                object->movement_runtime_flags &= ~4;
-                return 0;
-            }
+        }
+        if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL) {
+            object->character_context = LEGOCONTEXT_LAND_JUMP;
+            ResetAnimPacket(&object->apiobj.anim_packet, -1);
+            ResetMiniAnimPacket(&object->mini_animation, -1);
+            object->fall_animation_timer = 0.0f;
+            object->context_animation_timer = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 1);
+            object->movement_runtime_flags = static_cast<u8>((object->movement_runtime_flags & ~0x08) |
+                                                             ((object->movement_runtime_flags << 1) & 0x08));
+            return 1;
         }
     }
-    object->character_context = LEGOCONTEXT_LAND_JUMP;
-    ResetAnimPacket(&object->apiobj.anim_packet, -1);
-    ResetMiniAnimPacket(&object->mini_animation, -1);
-    object->fall_animation_timer = 0.0f;
-    object->context_animation_timer = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 1);
-    object->movement_runtime_flags =
-        static_cast<u8>((object->movement_runtime_flags & ~0x08) | ((object->movement_runtime_flags << 1) & 0x08));
-    return 1;
+    object->movement_runtime_flags &= ~4;
+    return 0;
 }
 
 i32 StartBackFlip(GameObject_s *object) {
