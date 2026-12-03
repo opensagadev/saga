@@ -2071,22 +2071,14 @@ void CutScenePlayer_Configure(char *file, VARIPTR *buffer, VARIPTR *, i16 *clip_
 
 i32 CutScenePlayer_CountEpisodeClips(i32 episode, i32 include_guests, i16 *ids) {
     i32 count = 0;
-    CUTSCENEPLAYER_s *player = CutScenePlayer;
-    if (player != NULL) {
-        i32 clip_count = player->clip_count;
-        if (clip_count != 0) {
-            LEVELDATA *levels = LDataList;
-            CUTSCENEPLAYERCLIP *clip = player->clips;
-            for (i32 i = 0; i < clip_count; ++i, ++clip) {
-                if (levels[clip->level_id].episode_index == episode ||
-                    (include_guests != 0 && clip->guest_episode == episode)) {
-                    if (ids != NULL) {
-                        ids[count++] = i;
-                        clip_count = player->clip_count;
-                    } else {
-                        ++count;
-                    }
+    if (CutScenePlayer != NULL) {
+        for (i32 i = 0; i < CutScenePlayer->clip_count; ++i) {
+            if (LDataList[CutScenePlayer->clips[i].level_id].episode_index == episode ||
+                (include_guests != 0 && CutScenePlayer->clips[i].guest_episode == episode)) {
+                if (ids != NULL) {
+                    ids[count] = i;
                 }
+                ++count;
             }
         }
     }
