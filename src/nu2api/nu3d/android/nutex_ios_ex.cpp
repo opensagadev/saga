@@ -1213,10 +1213,10 @@ GLuint NuIOS_CreateGLTexFromFile(const char *filename) {
     }
 
     GLuint texture = NuIOS_CreateGLTexFromPlatfomSpecificFile(fixed_filename);
-    if (texture != 0) {
-        return texture;
+    if (texture == 0) {
+        texture = NuIOS_CreateGLTexFromPlatfomSpecificForecPVR(filename);
     }
-    return NuIOS_CreateGLTexFromPlatfomSpecificForecPVR(filename);
+    return texture;
 }
 
 GLuint NuIOS_CreateGLTexFromHash(u32 hash) {
