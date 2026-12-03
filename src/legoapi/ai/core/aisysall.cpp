@@ -10378,8 +10378,11 @@ extern "C" AIPATHCNX *AIPathFindPathCnxFromIX(AISYS *system, AIPATH *path, u8 fr
 }
 
     void AIPathNodeUpdatePos(AISYS *system, AIPATH *path, AIPATHNODE *node) {
+        if (node->has_special == 0) {
+            return;
+        }
         const i32 node_index = static_cast<i32>(node - path->nodes);
-        if (node->has_special == 0 || (path->updated_node_bits[node_index / 8] & (1 << (node_index % 8))) != 0) {
+        if ((path->updated_node_bits[node_index / 8] & (1 << (node_index % 8))) != 0) {
             return;
         }
         path->updated_node_bits[node_index / 8] |= 1 << (node_index % 8);
@@ -10426,18 +10429,13 @@ extern "C" AIPATHCNX *AIPathFindPathCnxFromIX(AISYS *system, AIPATH *path, u8 fr
             AIPATHCNX *connection = node->connections[index];
             AIPATHNODE *other_node;
             NUVEC direction;
-            NUVEC *from;
-            NUVEC *to;
             if (connection->direction_a == node_index) {
                 other_node = &path->nodes[connection->direction_b];
-                from = &other_node->position;
-                to = &node->position;
+                connection->horizontal_distance = NuVecXZDist(&other_node->position, &node->position, &direction);
             } else {
                 other_node = &path->nodes[connection->direction_a];
-                from = &node->position;
-                to = &other_node->position;
+                connection->horizontal_distance = NuVecXZDist(&node->position, &other_node->position, &direction);
             }
-            connection->horizontal_distance = NuVecXZDist(from, to, &direction);
             connection->rotation = static_cast<i16>(NuAtan2(direction.x, direction.z) * 10430.378f);
 
             if (connection->max_horizontal_distance != 0.0f) {
@@ -10452,11 +10450,13 @@ extern "C" AIPATHCNX *AIPathFindPathCnxFromIX(AISYS *system, AIPATH *path, u8 fr
             }
         }
 
-        nuinstanim_s *animation;
         if (previous_position.x != node->position.x || previous_position.y != node->position.y ||
-            previous_position.z != node->position.z ||
-            ((animation = NuSpecialGetInstAnim(special)) != NULL && (animation->flags & NUINSTANIM_FLAG_PLAYING) != 0 &&
-             animation->tfactor != 0.0f)) {
+            previous_position.z != node->position.z) {
+            node->runtime_flags |= AIPATHNODE_RUNTIME_POSITION_CHANGED;
+            return;
+        }
+        nuinstanim_s *animation = NuSpecialGetInstAnim(special);
+        if (animation != NULL && (animation->flags & NUINSTANIM_FLAG_PLAYING) != 0 && animation->tfactor != 0.0f) {
             node->runtime_flags |= AIPATHNODE_RUNTIME_POSITION_CHANGED;
         } else {
             node->runtime_flags &= static_cast<u8>(~AIPATHNODE_RUNTIME_POSITION_CHANGED);
