@@ -663,10 +663,8 @@ static __used__ void LocatorFunction_Blaster(instNUGCUTSCENE_s *, NUGCUTLOCATORS
     if (parent_mtx != NULL) {
         NuMtxMul(&matrix, &matrix, parent_mtx);
     }
-    if (CutSceneSys != NULL) {
-        Draw3DObjectMtx(NULL, CutSceneSys->blaster_object_0, &matrix);
-        Draw3DObjectMtx(NULL, CutSceneSys->blaster_object_1, &matrix);
-    }
+    Draw3DObjectMtx(NULL, CutSceneSys->blaster_object_0, &matrix);
+    Draw3DObjectMtx(NULL, CutSceneSys->blaster_object_1, &matrix);
 }
 
 static void CutScene_EvalCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTSCENE_s *, instNUGCUTCHAR_s *instance,
