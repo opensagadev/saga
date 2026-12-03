@@ -10363,12 +10363,17 @@ void Move_DRAGBOMB(GameObject_s *object) {
     ApplyGravity(object, NULL, 0.0f, 0.0f, NULL);
     if (WORLD != NULL && WORLD->area == GUNSHIP_ADATA && object->apiobj.velocity.y > 1.0f)
         object->apiobj.velocity.y = 1.0f;
-    if (object->apiobj.supporting_platform_id != -1 ||
-        (object->apiobj.collision_contact_mask != 0 &&
-         (object->apiobj.collision_contact_mask &
-          ~(player2 != NULL ? player->apiobj.collision_identity_mask | player2->apiobj.collision_identity_mask
-                            : player->apiobj.collision_identity_mask)) != 0))
+    if (object->apiobj.supporting_platform_id != -1) {
         KillGameObject(object, 2, 0);
+    } else if (object->apiobj.collision_contact_mask != 0) {
+        u64 player_mask;
+        if (player2 != NULL)
+            player_mask = player->apiobj.collision_identity_mask | player2->apiobj.collision_identity_mask;
+        else
+            player_mask = player->apiobj.collision_identity_mask;
+        if ((object->apiobj.collision_contact_mask & ~player_mask) != 0)
+            KillGameObject(object, 2, 0);
+    }
     if (object->character_context == 0x34) {
         object->context_animation_timer += FRAMETIME;
         if (object->context_animation_timer > 10.0f)
