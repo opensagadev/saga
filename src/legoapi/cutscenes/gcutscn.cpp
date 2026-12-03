@@ -729,6 +729,7 @@ extern "C" {
     }
 
     void NuGCutSceneFixUp(NUGCUTSCENE_s *cutscene, NUGSCN *scene, i32 flags, i32 area) {
+        nuhspecial_s special;
         if (cutscene == NULL) {
             return;
         }
@@ -742,7 +743,6 @@ extern "C" {
             if (scene != NULL) {
                 for (i32 i = 0; i < rigid_system->count; ++i) {
                     NUGCUTRIGID_s *rigid = &rigid_system->rigids[i];
-                    nuhspecial_s special __attribute__((aligned(16)));
                     if (NuSpecialFind(scene, &special, rigid->name, 1) != 0) {
                         rigid->flags |= 4;
                         rigid->scene = special.scene;
