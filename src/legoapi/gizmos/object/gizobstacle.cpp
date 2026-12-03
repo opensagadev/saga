@@ -54,7 +54,11 @@ namespace {
 
         for (i32 word = 0; word < GIZOBSTACLE_PROGRESS_WORDS; ++word) {
             progress->progress_flag_0[word] = 0xffffffff;
+        }
+        for (i32 word = 0; word < GIZOBSTACLE_PROGRESS_WORDS; ++word) {
             progress->progress_flag_1[word] = 0xffffffff;
+        }
+        for (i32 word = 0; word < GIZOBSTACLE_PROGRESS_WORDS; ++word) {
             progress->runtime_flag_0[word] = 0;
             progress->runtime_flag_2[word] = 0;
             progress->runtime_flag_3[word] = 0;
@@ -399,8 +403,7 @@ static void GizmoObstacle_SetVisibility(GIZMO *gizmo, i32 visibility) {
         return;
     }
     GameAnimSet_SetVisibility(obstacle->anim_set, visibility);
-    obstacle->progress_flags = static_cast<u8>((obstacle->progress_flags & ~GIZOBSTACLE_PROGRESS_FLAG_VISIBLE) |
-                                               (visibility != 0 ? GIZOBSTACLE_PROGRESS_FLAG_VISIBLE : 0));
+    obstacle->progress_visible = visibility != 0;
 }
 
 static NUVEC *GizmoObstacle_GetPos(GIZMO *gizmo) {

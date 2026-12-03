@@ -279,14 +279,10 @@ static void GizBuildIts_Draw(void *world_ptr, void *data, float) {
 static void GizBuildIts_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *, void *data) {
     GIZBUILDITSYS_s *buildit_sys = static_cast<GIZBUILDITSYS_s *>(data);
     if (buildit_sys != NULL) {
-        if (buildit_sys->count != 0) {
-            i32 i = 0;
-            do {
-                if (NuStrLen(buildit_sys->buildits[i].name) != 0) {
-                    AddGizmo(gizmo_sys, type_id, NULL, &buildit_sys->buildits[i]);
-                }
-                ++i;
-            } while (buildit_sys->count > i);
+        for (i32 i = 0; i < buildit_sys->count; ++i) {
+            if (NuStrLen(buildit_sys->buildits[i].name) != 0) {
+                AddGizmo(gizmo_sys, type_id, NULL, &buildit_sys->buildits[i]);
+            }
         }
     }
 }
@@ -322,7 +318,7 @@ static void GizBuildIts_StoreProgress(void *, void *data, void *progress_ptr) {
 
 GIZBUILDIT_s *GizBuildIt_Find(WORLDINFO_s *world, char *name) {
     GIZBUILDITSYS_s *buildit_sys = world->giz_buildit_sys;
-    if (buildit_sys != NULL && buildit_sys->count != 0) {
+    if (buildit_sys != NULL) {
         GIZBUILDIT_s *buildit = buildit_sys->buildits;
         for (i32 i = 0; i < world->giz_buildit_sys->count; ++i, ++buildit) {
             if (NuStrICmp(buildit->name, name) == 0) {
@@ -336,7 +332,9 @@ GIZBUILDIT_s *GizBuildIt_Find(WORLDINFO_s *world, char *name) {
 
 GIZBUILDIT_s *GizBuildIt_FindNearest(WORLDINFO_s *world, GameObject_s *player, BUILDIT_FIND_ENUM mode, i32 shadow) {
     GIZBUILDITSYS_s *system = world->giz_buildit_sys;
-    if (system == NULL || player == NULL)
+    if (system == NULL)
+        return NULL;
+    if (player == NULL)
         return NULL;
     NUVEC position = player->apiobj.collision_position;
     const f32 bottom = player->apiobj.lower_position.y;
@@ -1077,8 +1075,7 @@ void GizBuildit_SetVisibility(GIZBUILDIT_s *buildit, i32 visible) {
     }
 
     GameAnimSet_SetVisibility(buildit->anim_set, visible);
-    buildit->availability_flags = static_cast<u8>((buildit->availability_flags & ~GIZBUILDIT_AVAILABILITY_VISIBLE) |
-                                                  (visible != 0 ? GIZBUILDIT_AVAILABILITY_VISIBLE : 0));
+    buildit->available_visible = visible != 0;
 }
 
 static void GizmoBuildit_SetVisibility(GIZMO *gizmo, i32 visible) {
@@ -1385,6 +1382,7 @@ void GizBuildIt_KillParts(GIZBUILDIT_s *buildit) {
         params.matrix = &matrix;
         params.velocity = &velocity;
         params.special = &object->special;
+        params.time_step = FRAMETIME;
         params.stop_fn = PartStop_Flickerer;
         params.draw_fn = PartDraw_Flickerer;
         params.field_3c = PartImpact_Brick;
@@ -1393,7 +1391,6 @@ void GizBuildIt_KillParts(GIZBUILDIT_s *buildit) {
         params.gravity = -4.0f;
         params.flags = 0x90;
         params.field_c4 = 1;
-        params.time_step = FRAMETIME;
         PART_s *part = AddPart(&params);
         if (part != NULL) {
             f32 random = static_cast<f32>(qrand()) * 1.5259021893143654e-05f;

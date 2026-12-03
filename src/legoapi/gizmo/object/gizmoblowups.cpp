@@ -1011,9 +1011,9 @@ void GizmoBlowupEarlyUpdate(void *world_ptr, void *, float) {
 }
 
 void PlayAnim(nuinstanim_s *animation, float *playback, float speed, i32 backwards) {
-    animation->flags = static_cast<NUINSTANIM_FLAGS>(animation->flags | NUINSTANIM_FLAG_PLAYING);
+    animation->playing = 1;
     if (speed >= 0.0f) {
-        *playback = SeekLinearF(*playback, backwards == 0 ? -1.0f : 1.0f, speed);
+        *playback = SeekLinearF(*playback, backwards != 0 ? 1.0f : -1.0f, speed);
     }
     animation->tfactor = *playback * animation->fparam1;
 }
@@ -2279,9 +2279,8 @@ GIZMOBLOWUP_s *FindNearestGizmoBlowUp(WORLDINFO_s *world, nuvec_s *position, flo
         return NULL;
     GIZMOBLOWUP_s *nearest = NULL;
     f32 nearest_distance = max_distance_squared;
-    GIZMOBLOWUP_s *end = world->gizmo_blowups + world->gizmo_blowup_count;
-    GIZMOBLOWUP_s *blowup = world->gizmo_blowups;
-    do {
+    for (i32 index = 0; index < world->gizmo_blowup_count; ++index) {
+        GIZMOBLOWUP_s *blowup = &world->gizmo_blowups[index];
         if ((blowup->status_flags & 0x804001) != 0x804000)
             continue;
         f32 x = blowup->position.x - position->x;
@@ -2292,6 +2291,6 @@ GIZMOBLOWUP_s *FindNearestGizmoBlowUp(WORLDINFO_s *world, nuvec_s *position, flo
             nearest = blowup;
             nearest_distance = distance;
         }
-    } while (++blowup != end);
+    }
     return nearest;
 }

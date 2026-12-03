@@ -351,16 +351,12 @@ static void GizPanel_Update(void *world_ptr, void *, float delta_time) {
 
 static void GizPanel_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *world_ptr, void *) {
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
-    GIZPANELSYS_s *panel_sys;
-    if (world != NULL && (panel_sys = world->giz_panel_sys) != NULL && panel_sys->count > 0) {
-        i32 index = 0;
-        do {
-            if (NuStrLen(panel_sys->panels[index].name) != 0) {
+    if (world != NULL && world->giz_panel_sys != NULL) {
+        for (i32 index = 0; index < world->giz_panel_sys->count; ++index) {
+            if (NuStrLen(world->giz_panel_sys->panels[index].name) != 0) {
                 AddGizmo(gizmo_sys, type_id, NULL, &world->giz_panel_sys->panels[index]);
             }
-            panel_sys = world->giz_panel_sys;
-            ++index;
-        } while (panel_sys->count > index);
+        }
     }
 }
 
