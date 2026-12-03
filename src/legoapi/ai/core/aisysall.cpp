@@ -5028,10 +5028,10 @@ __used__ static i32 Action_NoTerrain(AISYS *sys, AISCRIPTPROCESS *processor, AIP
     (void)processor;
     (void)param_6;
     if (packet != NULL && packet->owner != NULL && param_5 != 0) {
-        packet->owner->apiobj.flags_low |= 0x20;
+        packet->owner->apiobj.no_terrain = 1;
         for (i32 index = 0; index < param_4; ++index) {
             if (NuStrICmp(params[index], "false") == 0) {
-                packet->owner->apiobj.flags_low &= static_cast<u8>(~0x20u);
+                packet->owner->apiobj.no_terrain = 0;
             }
         }
     }
@@ -5060,10 +5060,10 @@ static __used__ i32 Action_IgnoreWallSplines(AISYS_s *, AISCRIPTPROCESS_s *, AIP
                                              i32 param_count, i32 first_time, f32) {
     if (packet != NULL) {
         if (first_time != 0) {
-            packet->movement_flags |= 0x80;
+            packet->wall_spline_mode = 1;
             for (i32 index = 0; index < param_count; ++index) {
                 if (NuStrICmp(params[index], "false") == 0) {
-                    packet->movement_flags &= static_cast<u8>(~0x80u);
+                    packet->wall_spline_mode = 0;
                 }
             }
         }

@@ -353,7 +353,7 @@ typedef struct AIPACKET_s {
             u8 : 5;
             u8 diversion_right : 1;
             u8 diversion_left : 1;
-            u8 : 1;
+            u8 wall_spline_mode : 1;
         };
     };
     union {
@@ -532,7 +532,7 @@ typedef struct APIOBJECT_s {
                     u8 : 1;
                     u8 shadow_terrain : 1;
                     u8 flat_terrain : 1;
-                    u8 : 1;
+                    u8 no_terrain : 1;
                     u8 dont_use_shadow_terrain : 1;
                     u8 is_player : 1;
                 };
