@@ -59,7 +59,7 @@ static void Attractos_Update(void *context, void *, float) {
     i32 alpha = (0.2f * game_pulse + 0.6f) * 128.0f;
     ATTRACTO *attracto = static_cast<ATTRACTO *>(world->attractos);
     for (i32 i = 0; i < world->attracto_count; ++i, ++attracto) {
-        if ((attracto->state_flags & 7) != 3)
+        if (!attracto->active || !attracto->visible || attracto->filled)
             continue;
 
         sprintf(text, "%i/%i", attracto->collected_count, attracto->capacity);
@@ -90,7 +90,7 @@ static void Attractos_Draw(void *context, void *, float) {
         NUMTX matrix = attracto->transform;
         i32 drawn = NuSpecialDrawAt(&world->lev_objs[72].special, &matrix);
         attracto->drawn = drawn;
-        if ((attracto->state_flags & 5) != 1 || world->lev_objs[85].active == 0)
+        if (!attracto->active || attracto->filled || world->lev_objs[85].active == 0)
             continue;
         NuMtxSetRotationY(&matrix, spin);
         if (attracto->ground_angle_x != 0)
@@ -474,7 +474,7 @@ ATTRACTO_s *Attracto_FindNearest(WORLDINFO_s *world, NUVEC *position, GameObject
     for (i32 i = 0; i < world->attracto_count; ++i, ++attracto) {
         f32 candidate;
         if (object != NULL) {
-            if ((attracto->state_flags & 7) != 3)
+            if (!attracto->active || !attracto->visible || attracto->filled)
                 continue;
             candidate = NuVecDistSqr(position, &attracto->active_position, NULL);
         } else {
