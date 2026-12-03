@@ -681,7 +681,7 @@ static void CutScene_EvalCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
     }
     if (object != NULL) {
         object->apiobj.field_0xb8 = matrix;
-        object->apiobj.position = *NUMTX_GET_ROW_VEC(&matrix, 3);
+        object->apiobj.position = *NUMTX_GET_ROW_VEC(&object->apiobj.field_0xb8, 3);
     }
 }
 
