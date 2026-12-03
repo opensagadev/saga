@@ -497,9 +497,7 @@ void ChrisAnakinCUpdate() {
 void ChrisAnakinCReset() {
     anakin_door_s *door = AnakinC;
     i32 count = 0;
-    for (anakin_door_setup_s *setup = DoorSetupList; count < 12; ++setup) {
-        if (setup->name == NULL)
-            break;
+    for (anakin_door_setup_s *setup = DoorSetupList; setup->name != NULL && count < 12; ++setup) {
         if ((NuSpecialFind(WORLD->current_gscn, &door->special, setup->name, 1)) && NuSpecialExistsFn(&door->special)) {
             if (NuSpecialFind(WORLD->current_gscn, &door->secondary_special, setup->secondary_name, 1))
                 door->has_secondary = static_cast<i16>(NuSpecialExistsFn(&door->secondary_special));
