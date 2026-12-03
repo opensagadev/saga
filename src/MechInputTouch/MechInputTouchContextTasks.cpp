@@ -153,9 +153,7 @@ bool MechTouchTaskGoTo::Update() {
     if (move_to_marker.Get() != NULL && GetHashId().value == HashId.value) {
         move_to_marker.Get()->FadeOut();
         NuMechPtr<MoveToMarker, 4> empty;
-        if (&move_to_marker != &empty) {
-            move_to_marker = empty;
-        }
+        move_to_marker = empty;
     }
     return false;
 }
@@ -199,9 +197,7 @@ void MechTouchTaskGoTo::UpdateStuck() {
 
 bool MechTouchTaskGoTo::UpdateTarget(MechObjectInterface &object) {
     NuMechPtr<MechObjectInterface, 4> ptr(&object);
-    if (&target != &ptr) {
-        target = ptr;
-    }
+    target = ptr;
     return true;
 }
 
@@ -1183,15 +1179,11 @@ void MechTouchTaskPlannedDoubleClickGoTo::OnStart() {
     MoveToMarker *marker = MechSystems::Get()->FindMoveToMarkerAtPos(position, true);
     {
         NuMechPtr<MoveToMarker, 4> found(marker);
-        if (&move_to_marker != &found) {
-            move_to_marker = found;
-        }
+        move_to_marker = found;
     }
     if (move_to_marker.Get() == NULL) {
         NuMechPtr<MoveToMarker, 4> created(MechSystems::Get()->NewMoveToMarker(*target.Get()));
-        if (&move_to_marker != &created) {
-            move_to_marker = created;
-        }
+        move_to_marker = created;
     }
     marker = move_to_marker.Get();
     if (marker != NULL) {
