@@ -1917,7 +1917,7 @@ extern "C" {
     i32 special_debug;
     i32 nuspecial_const_alpha_enabled;
     i32 nuspecial_const_tint_enabled;
-    volatile i32 nuspecial_draw_state;
+    i32 nuspecial_draw_state;
     i32 nuspecial_vertex_noffsets;
     VARIPTR nuspecial_vertex_offsets;
     NUSPECIALVERTEXSTATES *nuspecial_vertex_states;
@@ -3180,7 +3180,8 @@ static void DisplayListMaterialClipUpdate(nudisplayscene_s *scene) {
 void NuDeferredFilterGen::initTextureResources(i32 width, i32 height) {
     textures[2] = NuEffectTexCreate2D(768, 1344, 1, 1, 4);
     textures[3] = NuEffectTexCreate2D(640, 2048, 1, 1, 4);
-    textures[4] = textures[5] = NULL;
+    textures[4] = NULL;
+    textures[5] = NULL;
     textures[0] = NuEffectTexCreate2D(width / 2, height, sample_count, 1, 2);
     textures[1] = NuEffectTexCreate2D(1, 1, 1, 0, 2);
 }
@@ -3363,7 +3364,8 @@ void NuDeferredFilterGen::initResources() {
         shadow_fbos[i] = NuFramebufferCreate();
     light_fbo = NuFramebufferCreate();
     NuFramebufferAttachTex2D(light_fbo, 0, textures[0], 0);
-    dynamic_light_count = deferred_geometry_count = 0;
+    dynamic_light_count = 0;
+    deferred_geometry_count = 0;
     resetAll();
 }
 
@@ -3383,7 +3385,9 @@ void NuCopyFilter::initResources() {
 void NuMainFilterGen::initResources() {
     NuPostFilterGen::initResources();
     blur_fbo = NuFramebufferCreate();
-    dof_enabled = bloom_enabled = motion_blur_enabled = false;
+    dof_enabled = false;
+    bloom_enabled = false;
+    motion_blur_enabled = false;
     active_filter_count = 0;
 }
 
@@ -3752,7 +3756,8 @@ NuMainFilterGen::NuMainFilterGen() {
 }
 
 NuMotionFilterGen::NuMotionFilterGen() {
-    scale = maximum = 0.0f;
+    scale = 0.0f;
+    maximum = 0.0f;
     falloff = 1.0f;
 }
 
@@ -4647,13 +4652,14 @@ extern "C" void NuSpeedBlurSetMotionFactors(f32 pan, f32 pull, f32 clamp) {
 }
 
 i32 NuDataPortManager::registerPort(char const *name, void *data) {
-    for (Entry *entry = entries; entry < entries + 256; ++entry) {
+    Entry *end = entries + 256;
+    for (Entry *entry = entries; entry < end; ++entry) {
         if (NuStrCmp(entry->name, name) == 0) {
             entry->data = data;
             return entry - entries;
         }
     }
-    for (Entry *entry = entries; entry < entries + 256; ++entry) {
+    for (Entry *entry = entries; entry < end; ++entry) {
         if (entry->references == 0) {
             memmove(entry->name, name, NuStrLen(name) + 1);
             entry->data = data;
@@ -5104,7 +5110,7 @@ extern "C" {
     }
 
 extern "C" i32 NuDynamicLightIsEnabled(void *light) {
-    return light != NULL;
+    return static_cast<NuDynamicLight *>(light)->enabled != 0;
 }
 
     void NuDynamicLightSetEnabled(NuDynamicLight *light, i32 enabled) {
@@ -9127,14 +9133,12 @@ extern "C" i32 NuSpecialExistsFn(void *special_ptr) {
 extern "C" void NuSpecialMtlMap(i32 count, NUMTL **materials) {
     if (count == 0) {
         nuspecial_draw_state &= ~NUSPECIAL_DRAW_MATERIAL_MAP;
-        nurndr_forced_mtl_table = NULL;
-        return;
+        materials = NULL;
     } else {
         nurndr_nforced_mtls = count;
         nuspecial_draw_state |= NUSPECIAL_DRAW_MATERIAL_MAP;
-        nurndr_forced_mtl_table = materials;
-        return;
     }
+    nurndr_forced_mtl_table = materials;
 }
 
 extern "C" void NuSpecialForceMtl(NUMTL *material) {
@@ -9162,7 +9166,7 @@ extern "C" void NuSpecialConstAlpha(i32 enabled, f32 alpha) {
 
 extern "C" void NuSpecialConstTint(i32 enabled, NUVEC *tint) {
     if (enabled != 0) {
-        memcpy(&nuspecial_const_tint, tint, sizeof(nuspecial_const_tint));
+        nuspecial_const_tint = *reinterpret_cast<NUCOLOUR3 *>(tint);
         nuspecial_draw_state |= 2;
     } else {
         nuspecial_draw_state &= ~2;
@@ -11142,7 +11146,8 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
     void NuHGobjEvalAnim2Root_3(nuhgobj_s *object, ani3_animheader_s *animation, f32 time, i32 override_count,
                                 NUJOINTANIM_s *overrides, NUMTX *matrices, NUHGOBJROOTFN root_fn, void *root_data) {
         nuanimbuff_s buffer;
-        NUVEC root_translation = {0.0f, 0.0f, 0.0f};
+        NUVEC root_translation;
+        root_translation.x = root_translation.y = root_translation.z = 0.0f;
         NuAnimBuffCreateScratch(&buffer);
         NuAnimBuffAccumulate_3(&buffer, animation, time, 1, 0.0f, 0, object, NULL);
         if (override_count != 0 && JointProcAnimFn != NULL) {
@@ -14515,8 +14520,7 @@ i32 NuCameraClipHGobj(nugscn_s *scene, numtx_s *world_matrix, numtx_s *root_matr
 }
 
 void NuGScnMtlLayerMask(nugscn_s *scene, unsigned char mask) {
-    NUDLDLISTSCENE *display_list = scene->display_list;
-    display_list->material_layer_mask = mask;
+    scene->display_list->material_layer_mask = mask;
 }
 
 extern "C" {
@@ -16782,8 +16786,10 @@ extern "C" {
 
 }
 
-void NuDisplayListSetInstSurfGeom(void *) {
-    STUBBED();
+static void *CurrentInstSurfGeom;
+
+void NuDisplayListSetInstSurfGeom(void *surface_geometry) {
+    CurrentInstSurfGeom = surface_geometry;
 }
 
 VARIPTR *DisplayListRenderBuffer() {
