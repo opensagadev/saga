@@ -51,62 +51,62 @@ static VARIPTR *sockpar_buffer_end;
 
 i32 GetSockEdgeEnum(char *name);
 
-static __used__ void SockParCircuit(nufpar_s *, void *);
-static __used__ void SockParCurSpeed(nufpar_s *parser, void *);
-static __used__ void SockParMidRangeInner(nufpar_s *parser, void *);
-static __used__ void SockParMidRangeOuter(nufpar_s *parser, void *);
-static __used__ void SockParMidforceYscale(nufpar_s *parser, void *);
-static __used__ void SockParMidforce(nufpar_s *parser, void *);
-static __used__ void SockParMidForceDown(nufpar_s *, void *);
-static __used__ void SockParMidForceYScale(nufpar_s *parser, void *);
-static __used__ void SockParCamScaleLateral(nufpar_s *, void *);
-static __used__ void SockParCamLookRatio(nufpar_s *parser, void *);
-static __used__ void SockParCamLockRatioY(nufpar_s *parser, void *);
-static __used__ void SockParCamPosSeek(nufpar_s *parser, void *);
-static __used__ void SockParCamAngSeek(nufpar_s *parser, void *);
-static __used__ void SockParCamSegAhead(nufpar_s *parser, void *);
-static __used__ void SockParCamLateralRatio(nufpar_s *parser, void *);
-static __used__ void SockParCamVerticalRatio(nufpar_s *parser, void *);
-static __used__ void SockParCamOffset(nufpar_s *parser, void *);
-static __used__ void SockParCamXOffset(nufpar_s *parser, void *);
-static __used__ void SockParCamYOffset(nufpar_s *parser, void *);
-static __used__ void SockParCamZOffset(nufpar_s *parser, void *);
-static __used__ void SockParCamRailOffset(nufpar_s *parser, void *);
-static __used__ void SockParCamArenaOffset(nufpar_s *parser, void *);
-static __used__ void SockParOffsetBlendRatio(nufpar_s *parser, void *);
-static __used__ void SockParOffsetBlendXRatio(nufpar_s *parser, void *);
-static __used__ void SockParOffsetBlendYRatio(nufpar_s *parser, void *);
-static __used__ void SockParOffsetBlendZRatio(nufpar_s *parser, void *);
-static __used__ void SockParCamDistToTargetXZ(nufpar_s *parser, void *);
-static __used__ void SockParCamPullBackYRef(nufpar_s *, void *);
-static __used__ void SockParCamDistToTarget(nufpar_s *parser, void *);
-static __used__ void SockParCamDistRatio(nufpar_s *parser, void *);
-static __used__ void SockParYLimits(nufpar_s *, void *);
-static __used__ void SockParMoveAngle(nufpar_s *parser, void *);
-static __used__ void SockParCamBehind(nufpar_s *parser, void *);
-static __used__ void SockParCamBlendTime(nufpar_s *parser, void *);
-static __used__ void SockParCam1Zoom(nufpar_s *parser, void *);
-static __used__ void SockParPullbackRatio(nufpar_s *parser, void *);
-static __used__ void SockParPullbackRatioXZ(nufpar_s *parser, void *);
-static __used__ void SockParCamHeightAboveTerrain(nufpar_s *parser, void *);
-static __used__ void SockParCamShake(nufpar_s *parser, void *);
-static __used__ void SockParMisc1(nufpar_s *, void *);
-static __used__ void SockParMisc2(nufpar_s *, void *);
-static __used__ void SockParIgnore(nufpar_s *parser, void *);
-static __used__ void SockParTurnOff(nufpar_s *, void *);
-static __used__ void SockParName(nufpar_s *parser, void *);
-static __used__ void SockParObj(nufpar_s *parser, void *);
-static __used__ void SockParBlend(nufpar_s *parser, void *);
-static __used__ void SockCamATSTLIFT(nufpar_s *parser, void *);
-static __used__ void SockCamATSTDIST(nufpar_s *parser, void *);
-static __used__ void SockCamATSTCAMRANGE(nufpar_s *parser, void *);
-static __used__ void SockCamATSTTILT(nufpar_s *parser, void *);
-static __used__ void SockCamATSTTILTRATE(nufpar_s *parser, void *);
-static __used__ void SockCamCAMERARAYTILTDIST(nufpar_s *parser, void *);
-static __used__ void SockCamCAMERARAYTILTHEIGHT(nufpar_s *parser, void *);
-static __used__ void SockManCam_MAX_X(nufpar_s *parser, void *);
-static __used__ void SockManCam_MAX_Y(nufpar_s *parser, void *);
-static __used__ void SockTerrainCamInActive(nufpar_s *, void *);
+static void SockParCircuit(nufpar_s *, void *);
+static void SockParCurSpeed(nufpar_s *parser, void *);
+static void SockParMidRangeInner(nufpar_s *parser, void *);
+static void SockParMidRangeOuter(nufpar_s *parser, void *);
+static void SockParMidforceYscale(nufpar_s *parser, void *);
+static void SockParMidforce(nufpar_s *parser, void *);
+static void SockParMidForceDown(nufpar_s *, void *);
+static void SockParMidForceYScale(nufpar_s *parser, void *);
+static void SockParCamScaleLateral(nufpar_s *, void *);
+static void SockParCamLookRatio(nufpar_s *parser, void *);
+static void SockParCamLockRatioY(nufpar_s *parser, void *);
+static void SockParCamPosSeek(nufpar_s *parser, void *);
+static void SockParCamAngSeek(nufpar_s *parser, void *);
+static void SockParCamSegAhead(nufpar_s *parser, void *);
+static void SockParCamLateralRatio(nufpar_s *parser, void *);
+static void SockParCamVerticalRatio(nufpar_s *parser, void *);
+static void SockParCamOffset(nufpar_s *parser, void *);
+static void SockParCamXOffset(nufpar_s *parser, void *);
+static void SockParCamYOffset(nufpar_s *parser, void *);
+static void SockParCamZOffset(nufpar_s *parser, void *);
+static void SockParCamRailOffset(nufpar_s *parser, void *);
+static void SockParCamArenaOffset(nufpar_s *parser, void *);
+static void SockParOffsetBlendRatio(nufpar_s *parser, void *);
+static void SockParOffsetBlendXRatio(nufpar_s *parser, void *);
+static void SockParOffsetBlendYRatio(nufpar_s *parser, void *);
+static void SockParOffsetBlendZRatio(nufpar_s *parser, void *);
+static void SockParCamDistToTargetXZ(nufpar_s *parser, void *);
+static void SockParCamPullBackYRef(nufpar_s *, void *);
+static void SockParCamDistToTarget(nufpar_s *parser, void *);
+static void SockParCamDistRatio(nufpar_s *parser, void *);
+static void SockParYLimits(nufpar_s *, void *);
+static void SockParMoveAngle(nufpar_s *parser, void *);
+static void SockParCamBehind(nufpar_s *parser, void *);
+static void SockParCamBlendTime(nufpar_s *parser, void *);
+static void SockParCam1Zoom(nufpar_s *parser, void *);
+static void SockParPullbackRatio(nufpar_s *parser, void *);
+static void SockParPullbackRatioXZ(nufpar_s *parser, void *);
+static void SockParCamHeightAboveTerrain(nufpar_s *parser, void *);
+static void SockParCamShake(nufpar_s *parser, void *);
+static void SockParMisc1(nufpar_s *, void *);
+static void SockParMisc2(nufpar_s *, void *);
+static void SockParIgnore(nufpar_s *parser, void *);
+static void SockParTurnOff(nufpar_s *, void *);
+static void SockParName(nufpar_s *parser, void *);
+static void SockParObj(nufpar_s *parser, void *);
+static void SockParBlend(nufpar_s *parser, void *);
+static void SockCamATSTLIFT(nufpar_s *parser, void *);
+static void SockCamATSTDIST(nufpar_s *parser, void *);
+static void SockCamATSTCAMRANGE(nufpar_s *parser, void *);
+static void SockCamATSTTILT(nufpar_s *parser, void *);
+static void SockCamATSTTILTRATE(nufpar_s *parser, void *);
+static void SockCamCAMERARAYTILTDIST(nufpar_s *parser, void *);
+static void SockCamCAMERARAYTILTHEIGHT(nufpar_s *parser, void *);
+static void SockManCam_MAX_X(nufpar_s *parser, void *);
+static void SockManCam_MAX_Y(nufpar_s *parser, void *);
+static void SockTerrainCamInActive(nufpar_s *, void *);
 
 static NUFPCOMJMPCTX SockSys_ConfigKeywords[] = {
     {const_cast<char *>("circuit"), SockParCircuit},
@@ -183,7 +183,7 @@ static const char *tSockLOOK = "sock_look_";
 static const char *tSockLATERAL = "sock_lateral_";
 static const char *tSockTRACKIN = "sock_trackin_";
 static const char *tSockLIMIT = "sock_limit_";
-static __used__ void SockDataError();
+static void SockDataError();
 
 SOCKPOSITION TempSPosList[4];
 SOCKPOSITION *TempBestSPos;
@@ -531,7 +531,7 @@ static SOCKROT *SockRailAngles(SOCK *sock, NUGSPLINE *spline, SOCKROT *rotations
     return rotations;
 }
 
-static __used__ void SockDataError() {
+static void SockDataError() {
     STUBBED();
 }
 
@@ -1190,19 +1190,19 @@ extern "C" {
 
 }
 
-static __used__ void SockParCircuit(nufpar_s *, void *) {
+static void SockParCircuit(nufpar_s *, void *) {
     sockpar_sock->looping = 1;
 }
 
-static __used__ void SockParCurSpeed(nufpar_s *parser, void *) {
+static void SockParCurSpeed(nufpar_s *parser, void *) {
     sockpar_sock->current_speed = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParMidRangeInner(nufpar_s *parser, void *) {
+static void SockParMidRangeInner(nufpar_s *parser, void *) {
     sockpar_sock->mid_force_inner_radius = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParMidRangeOuter(nufpar_s *parser, void *) {
+static void SockParMidRangeOuter(nufpar_s *parser, void *) {
     f32 radius = NuFParGetFloat(parser);
     if (radius >= 0.0f && radius > sockpar_sock->mid_force_inner_radius) {
         sockpar_sock->mid_force_outer_radius = radius;
@@ -1211,11 +1211,11 @@ static __used__ void SockParMidRangeOuter(nufpar_s *parser, void *) {
     }
 }
 
-static __used__ void SockParMidforceYscale(nufpar_s *parser, void *) {
+static void SockParMidforceYscale(nufpar_s *parser, void *) {
     sockpar_sock->unknown_7c = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParMidforce(nufpar_s *parser, void *) {
+static void SockParMidforce(nufpar_s *parser, void *) {
     if (NuFParGetWord(parser) != 0) {
         if (NuStrICmp(parser->word_buf, const_cast<char *>("y")) == 0) {
             sockpar_sock->flags |= 0x02;
@@ -1228,19 +1228,19 @@ static __used__ void SockParMidforce(nufpar_s *parser, void *) {
     }
 }
 
-static __used__ void SockParMidForceDown(nufpar_s *, void *) {
+static void SockParMidForceDown(nufpar_s *, void *) {
     sockpar_sock->flags |= 0x08;
 }
 
-static __used__ void SockParMidForceYScale(nufpar_s *parser, void *) {
+static void SockParMidForceYScale(nufpar_s *parser, void *) {
     sockpar_sock->unknown_7c = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCamScaleLateral(nufpar_s *, void *) {
+static void SockParCamScaleLateral(nufpar_s *, void *) {
     sockpar_sock->flags |= SOCK_FLAG_SCALE_LATERAL_OFFSET;
 }
 
-static __used__ void SockParCamLookRatio(nufpar_s *parser, void *) {
+static void SockParCamLookRatio(nufpar_s *parser, void *) {
     f32 ratio = NuFParGetFloat(parser);
     if (ratio < 0.0f) {
         ratio = 0.0f;
@@ -1251,7 +1251,7 @@ static __used__ void SockParCamLookRatio(nufpar_s *parser, void *) {
     sockpar_sock->look_ratio_y = ratio;
 }
 
-static __used__ void SockParCamLockRatioY(nufpar_s *parser, void *) {
+static void SockParCamLockRatioY(nufpar_s *parser, void *) {
     f32 ratio = NuFParGetFloat(parser);
     if (ratio < 0.0f) {
         ratio = 0.0f;
@@ -1260,98 +1260,98 @@ static __used__ void SockParCamLockRatioY(nufpar_s *parser, void *) {
     sockpar_sock->look_ratio_y = ratio;
 }
 
-static __used__ void SockParCamPosSeek(nufpar_s *parser, void *) {
+static void SockParCamPosSeek(nufpar_s *parser, void *) {
     sockpar_sock->camera_position_seek = NuFabs(NuFParGetFloat(parser));
 }
 
-static __used__ void SockParCamAngSeek(nufpar_s *parser, void *) {
+static void SockParCamAngSeek(nufpar_s *parser, void *) {
     sockpar_sock->camera_angle_seek = NuFabs(NuFParGetFloat(parser));
 }
 
-static __used__ void SockParCamSegAhead(nufpar_s *parser, void *) {
+static void SockParCamSegAhead(nufpar_s *parser, void *) {
     sockpar_sock->look_ahead_segments = static_cast<u8>(NuFParGetInt(parser));
 }
 
-static __used__ void SockParCamLateralRatio(nufpar_s *parser, void *) {
+static void SockParCamLateralRatio(nufpar_s *parser, void *) {
     const f32 ratio = NuFParGetFloat(parser);
     sockpar_sock->camera_local_x_ratio = ratio;
     sockpar_sock->camera_lateral_ratio = ratio;
 }
 
-static __used__ void SockParCamVerticalRatio(nufpar_s *parser, void *) {
+static void SockParCamVerticalRatio(nufpar_s *parser, void *) {
     sockpar_sock->camera_vertical_ratio = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCamOffset(nufpar_s *parser, void *) {
+static void SockParCamOffset(nufpar_s *parser, void *) {
     sockpar_sock->camera_arena_offset.x = NuFParGetFloat(parser);
     sockpar_sock->camera_arena_offset.y = NuFParGetFloat(parser);
     sockpar_sock->camera_arena_offset.z = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCamXOffset(nufpar_s *parser, void *) {
+static void SockParCamXOffset(nufpar_s *parser, void *) {
     sockpar_sock->camera_arena_offset.x = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCamYOffset(nufpar_s *parser, void *) {
+static void SockParCamYOffset(nufpar_s *parser, void *) {
     sockpar_sock->camera_arena_offset.y = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCamZOffset(nufpar_s *parser, void *) {
+static void SockParCamZOffset(nufpar_s *parser, void *) {
     sockpar_sock->camera_arena_offset.z = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCamRailOffset(nufpar_s *parser, void *) {
+static void SockParCamRailOffset(nufpar_s *parser, void *) {
     sockpar_sock->camera_rail_offset = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCamArenaOffset(nufpar_s *parser, void *) {
+static void SockParCamArenaOffset(nufpar_s *parser, void *) {
     sockpar_sock->camera_rail_offset = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParOffsetBlendRatio(nufpar_s *parser, void *) {
+static void SockParOffsetBlendRatio(nufpar_s *parser, void *) {
     sockpar_sock->camera_arena_blend.x = sockpar_sock->camera_arena_blend.y = sockpar_sock->camera_arena_blend.z =
         NuFParGetFloat(parser);
 }
 
-static __used__ void SockParOffsetBlendXRatio(nufpar_s *parser, void *) {
+static void SockParOffsetBlendXRatio(nufpar_s *parser, void *) {
     sockpar_sock->camera_arena_blend.x = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParOffsetBlendYRatio(nufpar_s *parser, void *) {
+static void SockParOffsetBlendYRatio(nufpar_s *parser, void *) {
     sockpar_sock->camera_arena_blend.y = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParOffsetBlendZRatio(nufpar_s *parser, void *) {
+static void SockParOffsetBlendZRatio(nufpar_s *parser, void *) {
     sockpar_sock->camera_arena_blend.z = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCamDistToTargetXZ(nufpar_s *parser, void *) {
+static void SockParCamDistToTargetXZ(nufpar_s *parser, void *) {
     sockpar_sock->camera_distance_to_target = NuFParGetFloat(parser);
     sockpar_sock->flags |= SOCK_FLAG_CAMERA_DISTANCE_XZ;
 }
 
-static __used__ void SockParCamPullBackYRef(nufpar_s *, void *) {
+static void SockParCamPullBackYRef(nufpar_s *, void *) {
     sockpar_sock->flags |= SOCK_FLAG_TWO_PLAYER_VERTICAL_SEPARATION;
 }
 
-static __used__ void SockParCamDistToTarget(nufpar_s *parser, void *) {
+static void SockParCamDistToTarget(nufpar_s *parser, void *) {
     sockpar_sock->camera_distance_to_target = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCamDistRatio(nufpar_s *parser, void *) {
+static void SockParCamDistRatio(nufpar_s *parser, void *) {
     sockpar_sock->camera_pullback_ratio = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParYLimits(nufpar_s *, void *) {
+static void SockParYLimits(nufpar_s *, void *) {
     sockpar_sock->flags |= SOCK_FLAG_CLAMP_TARGET_Y;
 }
 
-static __used__ void SockParMoveAngle(nufpar_s *parser, void *) {
+static void SockParMoveAngle(nufpar_s *parser, void *) {
     sockpar_sock->flags |= 0x40;
     sockpar_sock->input_yaw = static_cast<u16>(((NuFParGetInt(parser) % 360) << 16) / 360);
 }
 
-static __used__ void SockParCamBehind(nufpar_s *parser, void *) {
+static void SockParCamBehind(nufpar_s *parser, void *) {
     const f32 ratio = NuFParGetFloat(parser);
     sockpar_sock->flags |= SOCK_FLAG_PROJECT_CAMERA_FROM_PLAYER;
     sockpar_sock->camera_local_x_ratio = ratio;
@@ -1359,56 +1359,56 @@ static __used__ void SockParCamBehind(nufpar_s *parser, void *) {
     sockpar_sock->camera_lateral_ratio = ratio;
 }
 
-static __used__ void SockParCamBlendTime(nufpar_s *parser, void *) {
+static void SockParCamBlendTime(nufpar_s *parser, void *) {
     sockpar_sock->overlap_blend_ratio = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCam1Zoom(nufpar_s *parser, void *) {
+static void SockParCam1Zoom(nufpar_s *parser, void *) {
     sockpar_sock->single_player_pullback = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParPullbackRatio(nufpar_s *parser, void *) {
+static void SockParPullbackRatio(nufpar_s *parser, void *) {
     sockpar_sock->two_player_pullback = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParPullbackRatioXZ(nufpar_s *parser, void *) {
+static void SockParPullbackRatioXZ(nufpar_s *parser, void *) {
     sockpar_sock->two_player_pullback = NuFParGetFloat(parser);
     sockpar_sock->flags |= SOCK_FLAG_TWO_PLAYER_PLANAR_PULLBACK;
 }
 
-static __used__ void SockParCamHeightAboveTerrain(nufpar_s *parser, void *) {
+static void SockParCamHeightAboveTerrain(nufpar_s *parser, void *) {
     sockpar_sock->camera_height_above_ground = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParCamShake(nufpar_s *parser, void *) {
+static void SockParCamShake(nufpar_s *parser, void *) {
     sockpar_sock->camera_shake = NuFParGetFloat(parser);
 }
 
-static __used__ void SockParMisc1(nufpar_s *, void *) {
+static void SockParMisc1(nufpar_s *, void *) {
     sockpar_sock->flags |= 0x0800;
 }
 
-static __used__ void SockParMisc2(nufpar_s *, void *) {
+static void SockParMisc2(nufpar_s *, void *) {
     sockpar_sock->flags |= 0x1000;
 }
 
-static __used__ void SockParIgnore(nufpar_s *parser, void *) {
+static void SockParIgnore(nufpar_s *parser, void *) {
     while (NuFParGetWord(parser) != 0) {
         SetSockBit(sockpar_sock, NuAToI(parser->word_buf));
     }
 }
 
-static __used__ void SockParTurnOff(nufpar_s *, void *) {
+static void SockParTurnOff(nufpar_s *, void *) {
     sockpar_sock->flags |= 0x100;
 }
 
-static __used__ void SockParName(nufpar_s *parser, void *) {
+static void SockParName(nufpar_s *parser, void *) {
     if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 16) {
         NuStrCpy(sockpar_sock->name, parser->word_buf);
     }
 }
 
-static __used__ void SockParObj(nufpar_s *parser, void *) {
+static void SockParObj(nufpar_s *parser, void *) {
     if (sockpar_buffer_ptr == NULL)
         return;
     if (sockpar_buffer_end == NULL)
@@ -1438,7 +1438,7 @@ i32 GetSockEdgeEnum(char *name) {
     return -1;
 }
 
-static __used__ void SockParBlend(nufpar_s *parser, void *) {
+static void SockParBlend(nufpar_s *parser, void *) {
     i32 value = NuFParGetInt(parser);
     NuFParGetWord(parser);
     i32 edge = GetSockEdgeEnum(parser->word_buf);
@@ -1447,52 +1447,52 @@ static __used__ void SockParBlend(nufpar_s *parser, void *) {
 }
 
 // The selected socket is captured before parsing, as in the original callbacks.
-static __used__ void SockCamATSTLIFT(nufpar_s *parser, void *) {
+static void SockCamATSTLIFT(nufpar_s *parser, void *) {
     SOCK_REGISTER SOCK *socket = sockpar_sock;
     socket->camera_character_close_lift = NuFParGetFloat(parser);
 }
 
-static __used__ void SockCamATSTDIST(nufpar_s *parser, void *) {
+static void SockCamATSTDIST(nufpar_s *parser, void *) {
     SOCK_REGISTER SOCK *socket = sockpar_sock;
     socket->camera_min_distance = NuFParGetFloat(parser);
 }
 
-static __used__ void SockCamATSTCAMRANGE(nufpar_s *parser, void *) {
+static void SockCamATSTCAMRANGE(nufpar_s *parser, void *) {
     SOCK_REGISTER SOCK *socket = sockpar_sock;
     socket->camera_range_of_effect = NuFParGetFloat(parser);
 }
 
-static __used__ void SockCamATSTTILT(nufpar_s *parser, void *) {
+static void SockCamATSTTILT(nufpar_s *parser, void *) {
     SOCK_REGISTER SOCK *socket = sockpar_sock;
     socket->camera_tilt_angle_change = NuFParGetFloat(parser);
 }
 
-static __used__ void SockCamATSTTILTRATE(nufpar_s *parser, void *) {
+static void SockCamATSTTILTRATE(nufpar_s *parser, void *) {
     SOCK_REGISTER SOCK *socket = sockpar_sock;
     socket->camera_tilt_angle_rate = NuFParGetFloat(parser);
 }
 
-static __used__ void SockCamCAMERARAYTILTDIST(nufpar_s *parser, void *) {
+static void SockCamCAMERARAYTILTDIST(nufpar_s *parser, void *) {
     SOCK_REGISTER SOCK *socket = sockpar_sock;
     socket->camera_tilt_distance = NuFParGetFloat(parser);
 }
 
-static __used__ void SockCamCAMERARAYTILTHEIGHT(nufpar_s *parser, void *) {
+static void SockCamCAMERARAYTILTHEIGHT(nufpar_s *parser, void *) {
     SOCK_REGISTER SOCK *socket = sockpar_sock;
     socket->camera_tilt_height = NuFParGetFloat(parser);
 }
 
-static __used__ void SockManCam_MAX_X(nufpar_s *parser, void *) {
+static void SockManCam_MAX_X(nufpar_s *parser, void *) {
     SOCK_REGISTER SOCK *socket = sockpar_sock;
     socket->manual_camera_max_x = NuFParGetFloat(parser);
 }
 
-static __used__ void SockManCam_MAX_Y(nufpar_s *parser, void *) {
+static void SockManCam_MAX_Y(nufpar_s *parser, void *) {
     SOCK_REGISTER SOCK *socket = sockpar_sock;
     socket->manual_camera_max_y = NuFParGetFloat(parser);
 }
 
-static __used__ void SockTerrainCamInActive(nufpar_s *, void *) {
+static void SockTerrainCamInActive(nufpar_s *, void *) {
     sockpar_sock->terrain_camera_inactive = 1;
 }
 
