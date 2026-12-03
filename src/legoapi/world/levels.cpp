@@ -1086,17 +1086,17 @@ void EquivalentObjects_Configure(WORLDINFO_s *world, char *config) {
     u8 *cursor = reinterpret_cast<u8 *>(world->giz_buffer.addr);
     world->equivalent_groups = reinterpret_cast<EQUIVALENTOBJECTGROUP_s *>(cursor);
     while (NuFParGetLine(parser) != 0) {
-        if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, const_cast<char *>("equivalentobjects")) == 0) {
-
+        NuFParGetWord(parser);
+        if (NuStrICmp(parser->word_buf, const_cast<char *>("equivalentobjects")) == 0) {
             EQUIVALENTOBJECTGROUP_s *group = reinterpret_cast<EQUIVALENTOBJECTGROUP_s *>(cursor);
             group->object_count = 0;
             group->byte_size = 4;
             while (NuFParGetWord(parser) != 0) {
                 nuhspecial_s *handle = &group->objects[group->object_count];
-                if (NuSpecialFind(world->current_gscn, handle, parser->word_buf, 1) == 0)
-                    break;
-                ++group->object_count;
-                group->byte_size += sizeof(nuhspecial_s);
+                if (NuSpecialFind(world->current_gscn, handle, parser->word_buf, 1) != 0) {
+                    ++group->object_count;
+                    group->byte_size += sizeof(nuhspecial_s);
+                }
             }
             if (group->object_count > 0) {
                 ++world->equivalent_group_count;
@@ -1105,10 +1105,10 @@ void EquivalentObjects_Configure(WORLDINFO_s *world, char *config) {
         }
     }
     NuFParDestroy(parser);
-    if (world->equivalent_group_count == 0)
-        world->equivalent_groups = NULL;
-    else
+    if (world->equivalent_group_count > 0)
         world->giz_buffer.addr = ALIGN(reinterpret_cast<usize>(cursor), 16);
+    else
+        world->equivalent_groups = NULL;
 }
 
 i32 EquivalentObject_Find(WORLDINFO_s *world, nuhspecial_s *special) {
