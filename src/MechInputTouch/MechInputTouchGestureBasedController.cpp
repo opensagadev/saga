@@ -130,9 +130,6 @@
 extern "C" i16 id_WATTO;
 bool isBucking;
 
-// Retail clears the four stick values with one unaligned vector store.
-typedef f32 StickValuesVec4 __attribute__((vector_size(16), aligned(4)));
-
 extern i32 LevFlag[4];
 
 extern "C" {
@@ -907,7 +904,10 @@ void MechInputTouchGestureBasedController::Update(NuInputTouchData const *data) 
     } else {
         Deactivate();
     }
-    *reinterpret_cast<StickValuesVec4 *>(stick_values) = StickValuesVec4{0.0f, 0.0f, 0.0f, 0.0f};
+    stick_values[0] = 0.0f;
+    stick_values[1] = 0.0f;
+    stick_values[2] = 0.0f;
+    stick_values[3] = 0.0f;
     if (!active || data == NULL) {
         return;
     }
