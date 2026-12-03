@@ -112,8 +112,11 @@ i32 GizSpinner_GetNumOutputs(GIZMO *gizmo) {
 
 i32 GizSpinner_GetOutput(GIZMO *gizmo, i32 output_index, i32) {
     GIZSPINNER_s *spinner = static_cast<GIZSPINNER_s *>(gizmo->object);
+    if (spinner == NULL) {
+        return 0;
+    }
     i32 current_output = -1;
-    if (spinner != NULL && spinner->anim_set != NULL && spinner->primary_anim_obj != NULL &&
+    if (spinner->anim_set != NULL && spinner->primary_anim_obj != NULL &&
         spinner->primary_anim_obj->instance_animation != NULL) {
         f32 animation_length = spinner->primary_anim_obj->end_frame - spinner->primary_anim_obj->start_frame + 1.0f;
         f32 margin = animation_length / 40.0f;
