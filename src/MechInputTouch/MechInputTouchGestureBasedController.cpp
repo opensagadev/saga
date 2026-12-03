@@ -1124,7 +1124,7 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
         }
     }
     holder.target_object = target;
-    holder.previous_target_object = target;
+    holder.previous_target_object = holder.target_object;
     if (target == NULL) {
         return false;
     }
