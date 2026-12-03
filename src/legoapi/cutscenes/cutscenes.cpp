@@ -636,7 +636,7 @@ static void CutScene_ResetCharacters(instNUGCUTSCENE_s *instance) {
     i32 i = 0;
     while (i < character_system->character_count) {
         instNUGCUTCHAR_s *character = &character_instance->characters[i];
-        character->field_04 = 0;
+        character->blend_progress = 0;
         character->field_14 = 0;
         character->field_15 = 0xff;
         ++i;

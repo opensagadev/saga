@@ -512,10 +512,7 @@ struct AITRIGGERSET_TARGET {
 };
 DECOMP_ASSERT(sizeof(AITRIGGERSET_TARGET) == 0x3c, "AITRIGGERSET target size");
 struct AITRIGGERSET_s {
-    union {
-        u32 reserved_000;
-        FLOWBOX_s *flowbox;
-    };
+    FLOWBOX_s *flowbox;
     union {
         GIZMO_s *triggers[8];
         GIZMO_s *gizmos[8];
@@ -716,14 +713,8 @@ struct CHARCATEGORY {
         char *name;
         u8 field0_0x0[4];
     };
-    union {
-        u32 model_flags;
-        u32 field1_0x4;
-    };
-    union {
-        u32 game_flags;
-        i32 field2_0x8;
-    };
+    u32 model_flags;
+    u32 game_flags;
 };
 DECOMP_ASSERT(sizeof(CHARCATEGORY) == 0x0c, "CHARCATEGORY ABI");
 DECOMP_ASSERT(offsetof(CHARCATEGORY, model_flags) == 4, "CHARCATEGORY model flags offset");
@@ -1479,10 +1470,7 @@ struct GAMEMESSAGE_s {
     u8 field_0xfb;
     u8 field_0xfc;
     i8 player_index;
-    union {
-        u8 field_0xfe;
-        u8 target_type;
-    };
+    u8 target_type;
     u8 field_0xff;
     void (*delay_fn)(GAMEMESSAGE_s *);
     void (*tick_fn)(GAMEMESSAGE_s *);
@@ -1845,10 +1833,7 @@ struct GIZMOPICKUPSYS_s {
     u8 *random_coin_types;
     u16 type_count;
     i8 minikit_type;
-    union {
-        i8 gizmo_type_id;
-        i8 field_0x0b;
-    };
+    i8 gizmo_type_id;
     i8 alternate_type;
     i8 field_0x0d;
     i16 field_0x0e;
@@ -2096,10 +2081,7 @@ struct HINTSYS_s {
         i32 current_hint;
         f32 display_elapsed; // 0x18
     };
-    union {
-        i32 field_0x1c;
-        f32 alpha;
-    };
+    f32 alpha;
 };
 DECOMP_ASSERT(sizeof(HINTSYS_s) == 0x20, "HINTSYS_s size");
 struct HINTUIBUTTON_s {
@@ -2130,41 +2112,20 @@ struct HOTHBATTLE_MELEE_WAVE_s {
     i16 character_id;
     u8 reserved_02[2];
     GameObject_s *creatures[4];
-    union {
-        u8 remaining_count;
-        u8 field_0x18;
-    };
-    union {
-        u8 initial_count;
-        u8 field_0x19;
-    };
-    union {
-        u8 active_count;
-        u8 reserved_1a;
-    };
+    u8 remaining_count;
+    u8 initial_count;
+    u8 active_count;
     char name[0xd];
     u8 reserved_24[4];
 };
 DECOMP_ASSERT(sizeof(HOTHBATTLE_MELEE_WAVE_s) == 0x28, "HOTHBATTLE_MELEE_WAVE_s ABI");
 
 struct HOTHBATTLE_MELEE_s {
-    union {
-        u8 current_wave;
-        u8 field_0x0;
-    };
-    union {
-        u8 next_wave;
-        u8 field_0x1;
-    };
-    union {
-        u8 initialize_wave;
-        u8 field_0x2;
-    };
+    u8 current_wave;
+    u8 next_wave;
+    u8 initialize_wave;
     u8 field_0x3;
-    union {
-        i8 transition_phase;
-        i8 field_0x4;
-    };
+    i8 transition_phase;
     u8 field_0x5[3];
     f32 wave_delay;
     HOTHBATTLE_MELEE_WAVE_s waves[4];
@@ -2828,10 +2789,7 @@ struct TERRAIN_GROUP {
         u32 field_0x28;
     };
     i32 chunk_type; // 0x2c, TERRAIN_CHUNK_GROUP_PRIMARY/SECONDARY
-    union {
-        i16 scene_index; // 0x30 on input; platform index after TerrainInitEx
-        i16 field_0x30;
-    };
+    i16 scene_index; // 0x30 on input; platform index after TerrainInitEx
     u16 field_0x32;
     f32 radius; // 0x34, largest shape-vector magnitude in the group
 };
@@ -3834,14 +3792,8 @@ struct ripple_set_s {
         ripple_node_s *current;
         ripple_node_s *free_head;
     };
-    union {
-        void *field_0x0c;
-        ripple_node_s *newest;
-    };
-    union {
-        void *field_0x10;
-        ripple_node_s *oldest;
-    };
+    ripple_node_s *newest;
+    ripple_node_s *oldest;
 };
 DECOMP_ASSERT(sizeof(ripple_set_s) == 0x14, "ripple_set_s ABI");
 struct rtlset;
@@ -4127,24 +4079,12 @@ struct part_emit_s {
     u8 field_33;
     i32 shots_remaining;
     f32 time_38;
-    union {
-        u8 field_3c;
-        u8 sounds_active;
-    };
-    union {
-        u8 field_3d;
-        u8 switch_state;
-    };
+    u8 sounds_active;
+    u8 switch_state;
     u8 field_3e, field_3f;
     f32 camera_distance;
-    union {
-        i16 field_44;
-        i16 switch_type;
-    };
-    union {
-        i16 field_46;
-        i16 switch_id;
-    };
+    i16 switch_type;
+    i16 switch_id;
     i32 instance_id; // 0x48
     i32 trailing_state_words[8];
 };
@@ -4231,10 +4171,7 @@ struct GIZBUILDIT_s {
     f32 field_0x54;
     f32 radius_scale; // 0x58
     i16 field_0x5c;
-    union {
-        i16 field_0x5e;
-        u16 completion_score;
-    };
+    u16 completion_score;
     i16 field_0x60;
     i16 field_0x62;
     NUVEC effect_position; // 0x64
@@ -4413,10 +4350,7 @@ struct GIZFORCE_s {
         f32 activation_radius;
         f32 pickup_scatter_height; // 0xa0
     };
-    union {
-        u32 field_0xa4;
-        MechObjectInterface *mech_object_interface;
-    };
+    MechObjectInterface *mech_object_interface;
     union {
         struct {
             union {
@@ -4572,10 +4506,7 @@ struct GIZMOBLOWUP_s {
             };
         };
     };
-    union {
-        u32 draw_flags; // 0xa0, GIZMOBLOWUP_DRAW_FLAGS
-        u32 field_0xa0; // compatibility name for level-specific setup code
-    };
+    u32 draw_flags; // 0xa0, GIZMOBLOWUP_DRAW_FLAGS
     u32 secondary_flags;     // 0xa4
     u32 field_0xa8;          // 0xa8
     GIZMOBLOWUPTYPE_s *type; // 0xac, shared type/animation data
@@ -4656,10 +4587,7 @@ struct GIZOBSTACLE_s {
     NUVEC evaluated_position;        // 0x28, refreshed from the animation objects
     GAMEANIMSET_s *anim_set;         // 0x34
     GameObject_s *triggering_object; // 0x38, closest object satisfying the trigger
-    union {
-        f32 auto_return_delay; // 0x3c
-        f32 field_0x3c;        // compatibility alias for level scripts
-    };
+    f32 auto_return_delay; // 0x3c
     f32 auto_return_timer; // 0x40
     f32 trigger_radius;    // 0x44
     f32 animation_speed;   // 0x48, reset to 1.0
@@ -4985,10 +4913,7 @@ struct GIZTURRET_s {
             u16 behavior_flags_high;
         };
     };
-    union {
-        i16 field_0x10c;
-        u16 completion_score;
-    };
+    u16 completion_score;
     i16 room_id; // 0x10e
     i16 field_0x110;
     i16 field_0x112;

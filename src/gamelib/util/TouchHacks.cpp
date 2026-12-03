@@ -255,7 +255,7 @@ bool TouchHacks::CanJumpToPoint(GameObject_s &object, VuVec const &target) {
 
 bool TouchHacks::CanLunge(GameObject_s &object) {
     CHARACTERDATA *character = object.apiobj.character_data;
-    return (character->game_character->field275_0x116 != 0 || (character->model_flags & 8) != 0) &&
+    return (character->game_character->uses_weapon_action != 0 || (character->model_flags & 8) != 0) &&
            LEGOACT_LUNGE != -1 && object.apiobj.character_model->model_data_b[LEGOACT_LUNGE] != NULL;
 }
 

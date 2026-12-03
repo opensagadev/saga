@@ -1227,7 +1227,7 @@ static void MoveAnim_Check(GameObject_s *object) {
                 } else if (previous == CHARACTER_ANIMATION_SABER_RUN) {
                     retain_previous = requested == CHARACTER_ANIMATION_SABER_TIPTOE ||
                                       requested == CHARACTER_ANIMATION_SABER_WALK ||
-                                      requested == (GetGameCharacterData(object)->field275_0x116 == 0 &&
+                                      requested == (GetGameCharacterData(object)->uses_weapon_action == 0 &&
                                                             (object->apiobj.character_data->model_flags & 0x80) != 0
                                                         ? 118
                                                         : CHARACTER_ANIMATION_ALT_IDLE);
@@ -1534,7 +1534,7 @@ static void LightSabreStreakCode(GameObject_s *object, i32 blade, i32 effect) {
     else if (object->id == id_GRIEVOUS)
         effect = (blade == 3 || blade == 0) ? 3 : 2;
     data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-    if (data->field275_0x116 == 12 && object->character_context == 5 && object->combo_stage == 2 &&
+    if (data->uses_weapon_action == 12 && object->character_context == 5 && object->combo_stage == 2 &&
         object->context_animation == 52 && object->apiobj.character_model->points_of_interest[4] != NULL) {
         points[0] = *NUMTX_GET_ROW_VEC(&object->joint_matrices[4], 3);
         NuVecAdd(&points[1], &points[0], &object->apiobj.collision_position);
@@ -2361,7 +2361,7 @@ void ApplyGravity(GameObject_s *object, float *gravity, float hover_height, floa
         if ((GUNSHIP_ADATA != NULL && GUNSHIP_ADATA == WORLD->area) ||
             (BONUS_GUNSHIP_ADATA != NULL && BONUS_GUNSHIP_ADATA == WORLD->area)) {
             height = 0.0f;
-        } else if (static_cast<GAMECHARACTERDATA *>(character->field11_0x24)->field275_0x116 == 2 &&
+        } else if (static_cast<GAMECHARACTERDATA *>(character->field11_0x24)->uses_weapon_action == 2 &&
                    static_cast<i8>(flags) < 0) {
             if (object->fall_hover_height != 2.0e6f) {
                 falling_hover = 1;
@@ -5513,7 +5513,7 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
                         object->character_context != 8) {
                 if (object->apiobj.field_0x27d != 0 && object->pad_gamepad->input_magnitude == 0.0f &&
                     object->apiobj.character_model
-                            ->model_data_b[GetGameCharacterData(object)->field275_0x116 == 0 &&
+                            ->model_data_b[GetGameCharacterData(object)->uses_weapon_action == 0 &&
                                                    (object->apiobj.character_data->model_flags & 0x80) != 0
                                                ? 126
                                                : 16] != NULL &&
@@ -5529,7 +5529,7 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
             if (object->weapon_scale_state == WEAPON_SCALE_IDLE && object->apiobj.field_0x27d != 0 &&
                 object->pad_gamepad->input_magnitude == 0.0f &&
                 object->apiobj.character_model
-                        ->model_data_b[GetGameCharacterData(object)->field275_0x116 == 0 &&
+                        ->model_data_b[GetGameCharacterData(object)->uses_weapon_action == 0 &&
                                                (object->apiobj.character_data->model_flags & 0x80) != 0
                                            ? 127
                                            : 17] != NULL &&
@@ -8011,7 +8011,7 @@ void GameObjectStuffAfterAnimation() {
                       object->id == id_IMPERIALGUARD)) {
             const i32 effect = object->blade_index == -1 ? -1 : BladeTab[object->blade_index].hit_effect;
             GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-            if ((data->field275_0x116 == 3 || object->id == id_GRIEVOUS || object->id == id_COUNTDOOKU) &&
+            if ((data->uses_weapon_action == 3 || object->id == id_GRIEVOUS || object->id == id_COUNTDOOKU) &&
                 object->character_context == 0 && object->action_movement_state == 3)
                 object->sabre_flags |= 2;
             if (object->id == id_BODYGUARD && (object->character_context == 12 || object->character_context == 24) &&
@@ -9673,7 +9673,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                                     }
                                 }
                             } else if (object->id == id_DROIDEKA) {
-                                if (api.anim_packet.field_0x3a == 5)
+                                if (api.anim_packet.requested_animation == 5)
                                     walking_speed *= 0.5f;
                             } else if (object->id == id_ATST || object->id == id_MINIATST ||
                                        object->id == id_ATST_LOWRES || object->id == id_ATAT ||
@@ -10021,7 +10021,7 @@ void Animate_CHARACTER(GameObject_s *object) {
                 if ((pad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 && pad->input_magnitude > 0.0f) {
                     const GAMECHARACTERDATA *game_character =
                         static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-                    if (!object->apiobj.player_controlled && game_character->field275_0x116 == 1) {
+                    if (!object->apiobj.player_controlled && game_character->uses_weapon_action == 1) {
                         MoveAnim_Manage(object, pad->input_magnitude, 0, 1);
                     } else {
                         const i32 allow_tiptoe =
@@ -10313,7 +10313,7 @@ void Animate_WEIRDO(GameObject_s *object) {
                 object->pad_gamepad->input_magnitude > 0.0f) {
                 MoveAnim_Manage(object, object->pad_gamepad->input_magnitude, 1, 1);
             } else if ((object->field_0xe22 & GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION) != 0 || object->weapon_scale_state == WEAPON_SCALE_EXTENDING) {
-                if (object->apiobj.character_data->game_character->field275_0x116 == 0 &&
+                if (object->apiobj.character_data->game_character->uses_weapon_action == 0 &&
                     (object->apiobj.character_data->model_flags & 0x80) != 0) {
                     if (object->apiobj.character_model->model_data_b[118] != NULL)
                         packet.requested_animation = 118;
@@ -10323,7 +10323,7 @@ void Animate_WEIRDO(GameObject_s *object) {
             }
         }
 
-        if (object->apiobj.character_data->game_character->field275_0x116 == 0 &&
+        if (object->apiobj.character_data->game_character->uses_weapon_action == 0 &&
             (object->apiobj.character_data->model_flags & 0x80) != 0) {
             if (packet.requested_animation == CHARACTER_ANIMATION_SABER_RUN)
                 packet.requested_animation = CHARACTER_ANIMATION_EXTRA_RUN;
@@ -11434,7 +11434,7 @@ void ApplyGravity_Network(GameObject_s *object) {
     if (character->model_flags == 0x2000) {
         GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(character->field11_0x24);
         if ((data->flags_094[0] & 0x20) == 0) {
-            if (data->field275_0x116 == 0x15) {
+            if (data->uses_weapon_action == 0x15) {
                 ApplyGravity(object, NULL, FindGunshipHoverHeight(object), 8.0f, NULL);
             } else {
                 float height;
@@ -11454,7 +11454,7 @@ void ApplyGravity_Network(GameObject_s *object) {
         if (object->apiobj.field_0x27d != 0 ||
             !(static_cast<GAMECHARACTERDATA *>(character->field11_0x24)->field_0x48 > object->jump_variant_timer) ||
             object->apiobj.field_0x281 == 0x1a) {
-            if (static_cast<GAMECHARACTERDATA *>(character->field11_0x24)->field275_0x116 == 2 &&
+            if (static_cast<GAMECHARACTERDATA *>(character->field11_0x24)->uses_weapon_action == 2 &&
                 object->field_0xe31 == 1) {
                 ApplyGravity(object, NULL, static_cast<GAMECHARACTERDATA *>(character->field11_0x24)->field_0x28, 8.0f,
                              NULL);

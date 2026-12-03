@@ -301,8 +301,8 @@ static void DrawHitPoints(GameObject_s *object, float x, float y, float scale, f
     }
 
     float spacing = scale * 0.35f;
-    const bool widescreen = GetMenuID() == 4 ? TempOptions.field11_0xb != 0
-                                             : Game_OptionsSave != NULL && Game_OptionsSave->field11_0xb != 0;
+    const bool widescreen = GetMenuID() == 4 ? TempOptions.widescreen != 0
+                                             : Game_OptionsSave != NULL && Game_OptionsSave->widescreen != 0;
     if (widescreen) {
         spacing *= 0.85f;
     }

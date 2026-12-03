@@ -124,68 +124,32 @@ DECOMP_ASSERT(offsetof(AREA_GLOBAL_VALUES, arcade_ai_kills) == 0x2c, "arcade AI 
 #include "legoapi/core/save_values.h"
 
 struct OPTIONSSAVE_s {
-    union {
-        undefined field0_0x0;
-        u8 player1_rumble;
-    };
-    union {
-        undefined field1_0x1;
-        u8 player2_rumble;
-    };
-    union {
-        undefined field2_0x2;
-        u8 surround_sound;
-    };
-    union {
-        undefined field3_0x3;
-        u8 sound_volume;
-    };
-    union {
-        undefined field4_0x4;
-        u8 music_volume;
-    };
-    union {
-        undefined field5_0x5;
-        u8 master_volume;
-    };
-    union {
-        undefined field6_0x6;
-        u8 music_enabled;
-    };
+    u8 player1_rumble;
+    u8 player2_rumble;
+    u8 surround_sound;
+    u8 sound_volume;
+    u8 music_volume;
+    u8 master_volume;
+    u8 music_enabled;
     undefined field7_0x7;
     undefined field8_0x8;
     undefined field9_0x9;
     undefined field10_0xa;
-    union {
-        undefined field11_0xb;
-        u8 widescreen;
-    };
-    union {
-        undefined field12_0xc;
-        u8 brightness;
-    };
+    u8 widescreen;
+    u8 brightness;
 };
 typedef struct OPTIONSSAVE_s OPTIONSSAVE;
 
 struct SUPEROPTIONS_s {
-    union {
-        i16 field0_0x0;
-        u16 store_pack_flags;
-    };
+    u16 store_pack_flags;
     u8 touch_controls;
-    union {
-        u8 field2_0x3;
-        u8 dpad_locked;
-    };
+    u8 dpad_locked;
     f32 left_control_x;
     f32 left_control_y;
     f32 right_control_x;
     f32 right_control_y;
     u8 music_enabled;
-    union {
-        i8 field8_0x15;
-        u8 store_bundle_flags;
-    };
+    u8 store_bundle_flags;
     u8 field9_0x16[2];
 };
 DECOMP_ASSERT(sizeof(SUPEROPTIONS_s) == 0x18, "SUPEROPTIONS size");
@@ -231,10 +195,7 @@ struct GAMESAVE_s {
         u32 extra_unlocked_bits[2];
         u32 unlocked_extra_bits[2];
     };
-    union {
-        u32 field_0x7bf8;
-        u32 shop_gold_brick_purchased_bits;
-    };
+    u32 shop_gold_brick_purchased_bits;
     union {
         u32 initial_store_pack_flags;
         u32 suit_flags;
@@ -253,10 +214,7 @@ struct GAMESAVE_s {
             u8 gold_bricks, reward_flags, hub_build_flags, indy_unlocked, reserved_0x7c2a[2];
         };
     };
-    union {
-        f32 field30_0x7c2c;
-        f32 gameplay_seconds;
-    };
+    f32 gameplay_seconds;
     CUSTOMISESAVE customizer[2];
     MISSIONSAVE mission_save;
     u8 character_save[0x154];

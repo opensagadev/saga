@@ -112,18 +112,12 @@ struct NuDynamicLight {
         };
     };
     NUVEC direction;
-    union {
-        f32 reserved_730;
-        f32 direction_w;
-    };
+    f32 direction_w;
     NUMTX view;
     NUMTX projection;
     i32 parameter_4;
     i32 parameter_5;
-    union {
-        u32 reserved_7bc;
-        i32 enabled;
-    };
+    i32 enabled;
     union {
         f32 reserved_7c0[2];
         struct {

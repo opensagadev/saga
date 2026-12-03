@@ -913,12 +913,12 @@ static i32 IsWearingBackPack_Game(GameObject_s *object) {
 
 static i32 Fighting_WeaponInAction_Game(GameObject_s *object) {
     GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-    return data->field275_0x116 == 0 && (object->apiobj.character_data->model_flags & 0x80) != 0 ? 126 : 16;
+    return data->uses_weapon_action == 0 && (object->apiobj.character_data->model_flags & 0x80) != 0 ? 126 : 16;
 }
 
 static i32 Fighting_WeaponOutAction_Game(GameObject_s *object) {
     GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-    return data->field275_0x116 == 0 && (object->apiobj.character_data->model_flags & 0x80) != 0 ? 127 : 17;
+    return data->uses_weapon_action == 0 && (object->apiobj.character_data->model_flags & 0x80) != 0 ? 127 : 17;
 }
 
 static i32 SetSoundFadeDistCallBackFn_LSW(WORLDINFO_s *) {
@@ -1030,7 +1030,7 @@ static void DisguiseAdjust_LSW(i32 character_id, i32 hat, NUVEC *scale, NUVEC *o
         offset->z = -0.03f;
     } else if (character_id == id_SNOWTROOPER || character_id == id_DEATHSTARTROOPER) {
         offset->z = -0.00999f;
-    } else if (GCDataList[character_id].field275_0x116 == 1) {
+    } else if (GCDataList[character_id].uses_weapon_action == 1) {
         offset->z = -0.03f;
     } else if (character_id == id_GONKDROID) {
         offset->z = -0.0075f;
@@ -1293,7 +1293,7 @@ static __used__ void GameMsg_EndDelay_Game(GAMEMESSAGE_s *message) {
         DrawBuildUpTime = COINMSGTIME + 1.0f;
         return;
     }
-    if (message->field_0xfe != 1)
+    if (message->target_type != 1)
         return;
 
     AddGameDebris(WORLD->debris_sys, 0x38, &message->position_a);
@@ -1466,7 +1466,7 @@ static void Punch_HitHold(GameObject_s *attacker, GameObject_s *target) {
 }
 
 static i32 Punch_GetDamage_LSW(GameObject_s *attacker, GameObject_s *target) {
-    if (attacker->apiobj.character_data->game_character->field275_0x116 == 7 && Cheat_IsOn(0x0c)) {
+    if (attacker->apiobj.character_data->game_character->uses_weapon_action == 7 && Cheat_IsOn(0x0c)) {
         GameAudio_PlaySfx(
             0x4a, target != NULL ? &target->apiobj.collision_position : &attacker->apiobj.collision_position, 0, 0);
         GameCam_NewShake(NULL, 0.75f, 0.75f, 1.0f);
@@ -1528,25 +1528,25 @@ void InitGameBeforeConfig(void) {
     // Original option defaults.  OPTIONSSAVE occupies Game[0x4..0x10]; the
     // final brightness byte at 0xc was previously misplaced outside the type.
     const i32 aspect = NuVideoGetAspect();
-    Game.options_save.field0_0x0 = 1;
-    Game.options_save.field1_0x1 = 1;
-    Game.options_save.field2_0x2 = 0;
-    Game.options_save.field4_0x4 = 10;
-    Game.options_save.field3_0x3 = 10;
+    Game.options_save.player1_rumble = 1;
+    Game.options_save.player2_rumble = 1;
+    Game.options_save.surround_sound = 0;
+    Game.options_save.music_volume = 10;
+    Game.options_save.sound_volume = 10;
     Game.options_save.field7_0x7 = 0;
     Game.options_save.field8_0x8 = 0;
-    Game.options_save.field5_0x5 = 10;
-    Game.options_save.field6_0x6 = 1;
+    Game.options_save.master_volume = 10;
+    Game.options_save.music_enabled = 1;
     const bool standard_aspect = aspect == 0 || aspect == 3;
-    Game.options_save.field11_0xb = !standard_aspect;
-    Game.options_save.field12_0xc = 10;
+    Game.options_save.widescreen = !standard_aspect;
+    Game.options_save.brightness = 10;
 
     // Persistent touch/control options are initialized before any save data is
     // loaded.  In particular, byte 0x14 is the original music-enable gate.
-    SuperOptions.field0_0x0 = -1;
-    SuperOptions.field8_0x15 = -1;
+    SuperOptions.store_pack_flags = -1;
+    SuperOptions.store_bundle_flags = -1;
     SuperOptions.touch_controls = 1;
-    SuperOptions.field2_0x3 = 1;
+    SuperOptions.dpad_locked = 1;
     if (NuIOS_IsSmallScreen() == 0) {
         SuperOptions.left_control_x = MechInputTouchVirtualConsoleController::s_defaultDPadPosX;
         SuperOptions.left_control_y = MechInputTouchVirtualConsoleController::s_defaultDPadPosY;
@@ -1759,7 +1759,7 @@ void InitGameAfterConfig(void) {
                             if (episode != 0xff) {
                                 areaIndex = areaIndex + 1;
                                 bVar1 = pAVar2[(char)episode].episode_index;
-                                level->unknown_0ae = bVar1;
+                                level->episode_index = bVar1;
                                 if ((pAVar2[(char)episode].flags & 1) != 0) {
                                     level->camera_judder_distance = 0x32;
                                     level->unknown_0da = 0x14;
@@ -2396,7 +2396,7 @@ void NewGame() {
     }
 
     for (i32 i = 0; i < 11; ++i) {
-        if ((static_cast<u16>(SuperOptions.field0_0x0) & (1u << i)) != 0) {
+        if ((SuperOptions.store_pack_flags & (1u << i)) != 0) {
             Store_UnlockPack(i, true);
         }
     }
@@ -2756,9 +2756,9 @@ void CheckResetBits() {
     }
     CharPlatforms_Reset(WORLD->char_platform_sys);
     SetSoundFadeDist(WORLD, &Game.options_save);
-    TempOptions.field3_0x3 = Game.options_save.field3_0x3;
-    TempOptions.field4_0x4 = Game.options_save.field4_0x4;
-    TempOptions.field5_0x5 = Game.options_save.field5_0x5;
+    TempOptions.sound_volume = Game.options_save.sound_volume;
+    TempOptions.music_volume = Game.options_save.music_volume;
+    TempOptions.master_volume = Game.options_save.master_volume;
 
     if (WORLD->level_progress != NULL && (WORLD->level_progress->flags & 2) == 0) {
         nugspline_s *spline = reinterpret_cast<nugspline_s *>(WORLD->portal_places[1]);
@@ -2794,7 +2794,7 @@ void CheckResetBits() {
     oneAtOnce_SetNumAttackers(1);
     if (WORLD->level_progress != NULL) {
         if ((WORLD->level_progress->flags_low & 2) != 0)
-            WORLD->field_0x5174 = (WORLD->level_progress->flags_low & 4) != 0;
+            WORLD->progress_flag_5174 = (WORLD->level_progress->flags_low & 4) != 0;
         ResetGizFlow(WORLD->giz_flow, &WORLD->level_progress->giz_flow_progress);
     } else {
         ResetGizFlow(WORLD->giz_flow, NULL);

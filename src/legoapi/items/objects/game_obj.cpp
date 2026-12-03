@@ -1226,7 +1226,7 @@ i32 DeactivatePlayer(GameObject_s *object, f32 duration, GameObject_s *source) {
         AIScriptProcess(WORLD->ai_sys, &object->apiobj, &object->ai, process, FRAMETIME);
     }
     if (source != NULL && (source->apiobj.character_data->model_flags & 0x40) != 0 &&
-        static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->field275_0x116 == 1 &&
+        static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->uses_weapon_action == 1 &&
         object->apiobj.character_model->model_data_b[0x62] != NULL) {
         duration = 4.0f;
         object->context_animation = 0x62;
@@ -1455,7 +1455,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
             FRAMETIME = frame_time;
         }
         GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-        if (data->field275_0x116 == 10 && (object->apiobj.model_draw_result == 0 ? object->model_drawn_last_frame
+        if (data->uses_weapon_action == 10 && (object->apiobj.model_draw_result == 0 ? object->model_drawn_last_frame
                                                                                  : !object->model_drawn_last_frame)) {
             f32 *wait = object->apiobj.model_draw_result != 0 ? &tieonsfxwait : &tieoffsfxwait;
             if (*wait <= 0.0f) {

@@ -314,7 +314,7 @@ void WorldInfo_Init(WORLDINFO *world) {
 
     InitGameObjectLights();
 
-    world->field_5174 = 1;
+    world->progress_flag_5174 = 1;
     TerSurface[14].flags = 0x2000;
     TerSurface[14].movement_scale = 1.0f;
     TerSurface[15].flags = 0x2000;

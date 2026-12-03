@@ -432,7 +432,7 @@ i32 SetObjOnSurface(GameObject_s *object, i32 mode) {
 
 i32 Conveyor_AdjustSpeed(NUVEC *velocity) {
     WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-    if (world != NULL && world->field_0x5174 != 0) {
+    if (world != NULL && world->progress_flag_5174 != 0) {
         velocity->x += world->current_level->conveyor_x_speed;
         velocity->z += world->current_level->conveyor_z_speed;
     }

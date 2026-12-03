@@ -908,7 +908,7 @@ void legoSetCutVolume(float v) {
 // Original: reads the user's music volume from the options save as the product
 // of two 0..10 sliders scaled to 0..1 (option bytes at 0x4 and 0x5).
 f32 GameGetMusicVolume(OPTIONSSAVE_s *options) {
-    return ((f32)(u8)options->field5_0x5 / 10.0f) * ((f32)(u8)options->field4_0x4 / 10.0f);
+    return ((f32)(u8)options->master_volume / 10.0f) * ((f32)(u8)options->music_volume / 10.0f);
 }
 
 // Original: applies GameGetMusicVolume, zeroing it while the title logos are
@@ -924,10 +924,10 @@ f32 GameSetMusicVolume(OPTIONSSAVE_s *options) {
 }
 
 f32 GameSetSoundVolume(OPTIONSSAVE_s *options) {
-    f32 volume = (static_cast<f32>(static_cast<u32>(static_cast<u8>(options->field3_0x3))) / 10.0f) *
-                 (static_cast<f32>(static_cast<u32>(static_cast<u8>(options->field5_0x5))) / 10.0f);
+    f32 volume = (static_cast<f32>(static_cast<u32>(static_cast<u8>(options->sound_volume))) / 10.0f) *
+                 (static_cast<f32>(static_cast<u32>(static_cast<u8>(options->master_volume))) / 10.0f);
     SetSoundVolume(volume);
-    legoSetCutVolume(0.85f * static_cast<f32>(static_cast<u32>(static_cast<u8>(options->field5_0x5))) / 10.0f);
+    legoSetCutVolume(0.85f * static_cast<f32>(static_cast<u32>(static_cast<u8>(options->master_volume))) / 10.0f);
     return volume;
 }
 
@@ -1428,8 +1428,8 @@ void UpdateRepeatSfx() {
 }
 
 void SetSoundFadeDist(WORLDINFO_s *world, OPTIONSSAVE_s *options) {
-    options->field3_0x3 = 8;
-    options->field4_0x4 = 6;
+    options->sound_volume = 8;
+    options->music_volume = 6;
     if (SetSoundFadeDistCallBackFn != NULL && SetSoundFadeDistCallBackFn(world) != 0) {
         GameSetSoundVolume(options);
         GameSetMusicVolume(options);

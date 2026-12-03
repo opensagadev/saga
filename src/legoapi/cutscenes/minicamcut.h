@@ -51,14 +51,8 @@ struct MINICAM_s {
         };
     };
     f32 delta_time;
-    union {
-        i32 field_0x3f4;
-        f32 duration;
-    };
-    union {
-        i32 field_0x3f8;
-        f32 elapsed_time;
-    };
+    f32 duration;
+    f32 elapsed_time;
 };
 DECOMP_ASSERT(sizeof(MINICAM_s) == 0x3fc, "MINICAM_s size");
 DECOMP_ASSERT(offsetof(MINICAM_s, command_count) == 0x380, "MINICAM command count offset");

@@ -163,9 +163,9 @@ static void DrawPackButton(GAMEMESSAGE_s *message, nuvec_s *position, float scal
         goto purchases_disabled;
     {
         product.price = 0.0f;
-        NuIOS_GetInAppProductByID(StorePack[static_cast<i8>(message->field_0xfe)].product_id,
+        NuIOS_GetInAppProductByID(StorePack[static_cast<i8>(message->target_type)].product_id,
                                   reinterpret_cast<NuIOS_InAppProduct *>(&product));
-        sprintf(text, "%s ~0%.2f~~", TTab[StorePack[static_cast<i8>(message->field_0xfe)].message_text_index],
+        sprintf(text, "%s ~0%.2f~~", TTab[StorePack[static_cast<i8>(message->target_type)].message_text_index],
                 static_cast<double>(product.price));
         Text3DEx(text, position->x, label_y, position->z, scale, scale, scale, 4, message->red, message->green,
                  message->blue, alpha & 0xff);
@@ -173,7 +173,7 @@ static void DrawPackButton(GAMEMESSAGE_s *message, nuvec_s *position, float scal
         const f32 savings_height = text3d_height;
         STOREBUNDLE *bundle = StoreBundle;
         for (i32 count = 3; count != 0; --count, ++bundle) {
-            if ((bundle->pack_mask & (1 << static_cast<i8>(message->field_0xfe))) == 0)
+            if ((bundle->pack_mask & (1 << static_cast<i8>(message->target_type))) == 0)
                 continue;
             product.price = 0.0f;
             NuIOS_GetInAppProductByID(bundle->name, reinterpret_cast<NuIOS_InAppProduct *>(&product));
@@ -200,18 +200,18 @@ draw_button:
     MechInputTouchMenuController::PackButtonX = position->x;
     MechInputTouchMenuController::PackButtonY = position->y;
     MechInputTouchMenuController::PackButtonW = ICONSIZE * 0.5f;
-    MechInputTouchMenuController::PackButtonID = static_cast<i8>(message->field_0xfe);
+    MechInputTouchMenuController::PackButtonID = static_cast<i8>(message->target_type);
     return;
 
 purchases_disabled:
-    Text3DEx(TTab[StorePack[static_cast<i8>(message->field_0xfe)].message_text_index], position->x, label_y,
+    Text3DEx(TTab[StorePack[static_cast<i8>(message->target_type)].message_text_index], position->x, label_y,
              position->z, scale, scale, scale, 4, message->red, message->green, message->blue, alpha & 0xff);
     Text3DEx(TTab[0x610], position->x, label_y - text3d_height, position->z, scale, scale, scale, 4, 255, 31, 0,
              alpha & 0xff);
     goto draw_button;
 
 purchases_unavailable:
-    Text3DEx(TTab[StorePack[static_cast<i8>(message->field_0xfe)].message_text_index], position->x, label_y,
+    Text3DEx(TTab[StorePack[static_cast<i8>(message->target_type)].message_text_index], position->x, label_y,
              position->z, scale, scale, scale, 4, message->red, message->green, message->blue, alpha & 0xff);
     Text3DEx(TTab[0x613], position->x, label_y - text3d_height, position->z, scale, scale, scale, 4, 255, 31, 0,
              alpha & 0xff);
@@ -224,7 +224,7 @@ static void TakeOver_SetAction(GameObject_s *rider, GameObject_s *vehicle) {
         action = 0x70;
     else if (vehicle->id == id_GYROCOPTER)
         action = 0x83;
-    else if (static_cast<GAMECHARACTERDATA *>(vehicle->apiobj.character_data->field11_0x24)->field275_0x116 == 12) {
+    else if (static_cast<GAMECHARACTERDATA *>(vehicle->apiobj.character_data->field11_0x24)->uses_weapon_action == 12) {
         if (CurrentAnim(&vehicle->apiobj.anim_packet) == 3 || CurrentAnim(&vehicle->apiobj.anim_packet) == 0x17) {
             action = 0xc4;
         } else {
@@ -380,9 +380,9 @@ i32 TagCode(GameObject_s *source, GameObject_s *destination, i32 takeover, i32 b
             AISCRIPTPROCESS *processor = reinterpret_cast<AISCRIPTPROCESS *>(&destination->ai);
             if (AIScriptSetBaseScriptStateByName(processor, const_cast<char *>("JustBeenTakenOver")) != 0)
                 AIScriptProcess(WORLD->ai_sys, &destination->apiobj, &destination->ai, processor, FRAMETIME);
-            destination_script.processor.unknown_b0 = destination_set;
+            destination_script.processor.creature_set = destination_set;
             memcpy(&source->ai, &destination_script, sizeof(destination_script));
-            source_script.processor.unknown_b0 = source_set;
+            source_script.processor.creature_set = source_set;
             memcpy(&destination->ai, &source_script, sizeof(source_script));
             source->ai.creature_set = source_set;
             destination->ai.creature_set = destination_set;
@@ -892,7 +892,7 @@ __attribute__((force_align_arg_pointer)) void TakeOverCode(GameObject_s *object,
             api.movement_facing_angle = target->apiobj.facing_angle;
             GameObjectOrigin(object);
             object->takeover_timer = 1.0f;
-        } else if (api.character_data->game_character->field275_0x116 == 12) {
+        } else if (api.character_data->game_character->uses_weapon_action == 12) {
             i16 animation = 0xc3;
             if (CurrentAnim(&api.anim_packet) == 3 || CurrentAnim(&api.anim_packet) == 0x17)
                 animation = 0xc4;

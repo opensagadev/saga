@@ -1936,7 +1936,7 @@ load_type_done:
         MechSystems::SkipTextScroll = 0;
 
         UpdateTimer(&GlobalTimer);
-        Game.field30_0x7c2c += FRAMETIME;
+        Game.gameplay_seconds += FRAMETIME;
         LoadTime += FRAMETIME;
 
         const i32 previous_icon_stage = icon_stage;
@@ -2024,7 +2024,7 @@ load_type_done:
                     fade_scene_active = true;
                 } else if (CharacterDataLoad != 0 && icon_time > 0.0f && icon_time < icons_end_time) {
                     const f32 wobble = wobble_sin * 0.15f;
-                    const bool widescreen = Game_OptionsSave != NULL && Game_OptionsSave->field11_0xb != 0;
+                    const bool widescreen = Game_OptionsSave != NULL && Game_OptionsSave->widescreen != 0;
                     const f32 icon_travel = widescreen ? 0.406875f : 0.4425f;
                     const f32 icon_x = widescreen ? 0.106875f : 0.1425f;
                     const f32 icon_scale = widescreen ? 0.35f : 0.4f;
@@ -2164,7 +2164,7 @@ store_flags:
         if (world->level_progress != progress)
             memmove(progress->disabled_effect_names, world->level_progress->disabled_effect_names, 0xc0);
         reinterpret_cast<u8 *>(&progress->flags)[0] =
-            (reinterpret_cast<u8 *>(&progress->flags)[0] & ~4) | ((world->field_0x5174 & 1) << 2) | 2;
+            (reinterpret_cast<u8 *>(&progress->flags)[0] & ~4) | ((world->progress_flag_5174 & 1) << 2) | 2;
     }
 }
 

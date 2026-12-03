@@ -1771,7 +1771,7 @@ void ChrisAllocLevelStuff(WORLDINFO_s *world) {
         if (world->current_level == DOGFIGHTA_LDATA && world->sock_sys->sock[0].current_speed != 0.0f) {
             world->space_level->normalized_speed = world->sock_sys->sock[0].current_speed / 11.0f;
         }
-        world->space_level->unknown_62ef0 = 0;
+        world->space_level->coin_history_count = 0;
     } else if (world->current_level == PODRACEA_LDATA || world->current_level == PODRACEB_LDATA ||
                world->current_level == PODRACEC_LDATA) {
         world->podrace = GameBufferAlloc(&world->giz_buffer, &world->unknown_0108, sizeof(PODRACE_s));

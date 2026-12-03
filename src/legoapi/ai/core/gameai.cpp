@@ -408,22 +408,22 @@ static char *AI_GetGizmoName(GIZMO *gizmo) {
     }
 
     const i8 length = NuStrLen(name);
-    if (process->unknown_a8 != NULL) {
+    if (process->locator_set != NULL) {
         i8 total = length;
         total += NuStrLen("()");
-        total += NuStrLen(process->unknown_a8->name);
+        total += NuStrLen(process->locator_set->name);
         if (total <= 15) {
             NuStrCat(name, "(");
-            NuStrCat(name, process->unknown_a8->name);
+            NuStrCat(name, process->locator_set->name);
             NuStrCat(name, ")");
         }
-    } else if (process->unknown_a4 != NULL) {
+    } else if (process->locator != NULL) {
         i8 total = length;
         total += NuStrLen("()");
-        total += NuStrLen(process->unknown_a4->name);
+        total += NuStrLen(process->locator->name);
         if (total <= 15) {
             NuStrCat(name, "(");
-            NuStrCat(name, process->unknown_a4->name);
+            NuStrCat(name, process->locator->name);
             NuStrCat(name, ")");
         }
     } else if (process->unknown_a0 != NULL) {

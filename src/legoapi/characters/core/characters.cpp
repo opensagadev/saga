@@ -875,7 +875,7 @@ void DrawCharIcon(i32 character_id, float x, float y, float z, float scale, i32 
                 icon_object_id = LEGOOBJ_ICON_QUESTION;
             } else {
                 icon_object_id = CDataList[character_id].field20_0x42;
-                if (icon_object_id != -1 && GCDataList[character_id].field275_0x116 == 0 &&
+                if (icon_object_id != -1 && GCDataList[character_id].uses_weapon_action == 0 &&
                     icon_object_id != LEGOOBJ_ICON_WEIRDO) {
                     ++icon_object_id;
                 }

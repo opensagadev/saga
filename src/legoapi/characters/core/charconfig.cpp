@@ -794,16 +794,16 @@ i32 CharCategory_IsCategory(GameObject_s *object, i32 index) {
     if (index < 0 || index >= CHARCATEGORYCOUNT)
         return 0;
     CHARCAT_s *category = &CharCategory[index];
-    if (category->field1_0x4 != 0) {
-        if ((category->field1_0x4 & 8) != 0 &&
+    if (category->model_flags != 0) {
+        if ((category->model_flags & 8) != 0 &&
             (((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->flags_094[1] & 0x80) != 0)
             return 0;
-        if ((object->apiobj.character_data->model_flags & category->field1_0x4) != category->field1_0x4)
+        if ((object->apiobj.character_data->model_flags & category->model_flags) != category->model_flags)
             return 0;
     }
-    if (category->field2_0x8 != 0 &&
-        (((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->flags_090 & category->field2_0x8) !=
-            category->field2_0x8)
+    if (category->game_flags != 0 &&
+        (((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->flags_090 & category->game_flags) !=
+            category->game_flags)
         return 0;
     return 1;
 }

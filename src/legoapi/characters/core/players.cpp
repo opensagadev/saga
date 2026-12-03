@@ -432,7 +432,7 @@ void RememberPlayerIDs(i32 a, i32 b, i32 c) {
         for (i32 i = 0; i < 2; ++i) {
             const i32 id = ids[i];
             if (id != -1 && (CDataList[id].model_flags & 0x2000) == 0 && PlayerID[i] != id &&
-                Collection_Got(id) == 1 && GCDataList[id].field275_0x116 != 0 && PlayerID[1 - i] != id) {
+                Collection_Got(id) == 1 && GCDataList[id].uses_weapon_action != 0 && PlayerID[1 - i] != id) {
                 PlayerID[i] = id;
             }
         }

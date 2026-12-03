@@ -183,8 +183,8 @@ void ResetRippleSet(ripple_set_s *set) {
     memset(nodes, 0, count * sizeof(*nodes));
     memset(&set->reset_state, 0, sizeof(set->reset_state));
     set->current = NULL;
-    set->field_0x0c = NULL;
-    set->field_0x10 = NULL;
+    set->newest = NULL;
+    set->oldest = NULL;
     set->nodes = nodes;
     set->count = count;
 
@@ -245,8 +245,8 @@ void InitRipples(ripple_set_s **result, variptr_u *buf, variptr_u *, i32 count) 
     buf->addr = reinterpret_cast<usize>(eraselist) + effect_bytes;
     (*result)->nodes = nodes;
     (*result)->current = (*result)->nodes;
-    (*result)->field_0x0c = NULL;
-    (*result)->field_0x10 = NULL;
+    (*result)->newest = NULL;
+    (*result)->oldest = NULL;
 }
 
 void AddRipple(ripple_set_s *set, numtx_s *matrix, float size, float growth, float lifetime, float delay,

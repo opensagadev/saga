@@ -2826,7 +2826,7 @@ void Hub_Draw3D(WORLDINFO_s *world) {
         NuQFntPrintU(QFont3DZ, text);
         NuQFntPopPrintMode();
 
-        Text_MakeTime(Game.field30_0x7c2c, 1, 1, 1, text);
+        Text_MakeTime(Game.gameplay_seconds, 1, 1, 1, text);
         Text_LocaliseDecimalPoint(text);
         Hub_SetStatsTextMtx(&text_mtx, angle);
         NuMtxTranslate(&text_mtx, const_cast<NUVEC *>(&Hub_PercentPos));

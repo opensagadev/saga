@@ -194,9 +194,9 @@ void InitOnce(i32 argc, char **param_2) {
     );
 
     pNuCam = NuCameraCreate();
-    Game.options_save.field11_0xb = static_cast<u8>(NuIOS_IsWidescreen());
-    WidescreenCode(Game.options_save.field11_0xb);
-    InitPanel(Game.options_save.field11_0xb);
+    Game.options_save.widescreen = static_cast<u8>(NuIOS_IsWidescreen());
+    WidescreenCode(Game.options_save.widescreen);
+    InitPanel(Game.options_save.widescreen);
 
     app_tbgameset = NuTimeBarCreateSet(0);
     app_tbplayerset = NuTimeBarCreateSet(0);

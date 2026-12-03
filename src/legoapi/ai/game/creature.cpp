@@ -1130,7 +1130,7 @@ void ResetCharacterIdle(GameObject_s *object, i32 mode, i32 animation) {
 static void NewCharacterIdle(GameObject_s *object, i32 default_idle) {
     CHARACTERDATA *character = object->apiobj.character_data;
     GAMECHARACTERDATA *game_character = static_cast<GAMECHARACTERDATA *>(character->field11_0x24);
-    const i32 alternate_idle = game_character->field275_0x116 == 0 && (character->model_flags & 0x80) != 0 ? 118 : 25;
+    const i32 alternate_idle = game_character->uses_weapon_action == 0 && (character->model_flags & 0x80) != 0 ? 118 : 25;
 
     i32 candidates[233];
     i32 candidate_count = 0;
@@ -2089,7 +2089,7 @@ void UpdateCharacterIdle(GameObject_s *object) {
 
     CHARACTERDATA *character = object->apiobj.character_data;
     GAMECHARACTERDATA *game_character = static_cast<GAMECHARACTERDATA *>(character->field11_0x24);
-    const i32 alternate_idle = game_character->field275_0x116 == 0 && (character->model_flags & 0x80) != 0 ? 118 : 25;
+    const i32 alternate_idle = game_character->uses_weapon_action == 0 && (character->model_flags & 0x80) != 0 ? 118 : 25;
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
     const i16 requested = packet.requested_animation;
 
@@ -4050,7 +4050,7 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
             const i32 disguise = Cheat_IsOn(15);
             // Services may replace the character data; the reference reloads it.
             data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-            if (disguise && (data->field275_0x116 == 8 || data->field275_0x116 == 1)) {
+            if (disguise && (data->uses_weapon_action == 8 || data->uses_weapon_action == 1)) {
                 models[0] = 0x59;
             } else {
                 models[0] = data->weapon_model;

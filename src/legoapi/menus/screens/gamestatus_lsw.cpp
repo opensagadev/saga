@@ -478,7 +478,7 @@ void CollectCharcters_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 ac
             f32 target_x, target_y;
             Collection_GetPos(collection, id, &target_x, &target_y);
             f32 target_size = collection->field_10 * ICONSIZE;
-            if (Game_OptionsSave != NULL && Game_OptionsSave->field11_0xb != 0)
+            if (Game_OptionsSave != NULL && Game_OptionsSave->widescreen != 0)
                 target_size *= 0.875f;
             x = target_x * blend + 0.0f;
             y = (target_y - 0.7f) * blend + 0.7f;

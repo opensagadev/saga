@@ -820,7 +820,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
             GAMECHARACTERDATA *game_character =
                 static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
             if ((touch_action || action_pressed != 0) && (vertical_speed > -1.25f || touch_action) &&
-                (game_character->field275_0x116 != 0 || (object->apiobj.character_data->model_flags & 8) != 0) &&
+                (game_character->uses_weapon_action != 0 || (object->apiobj.character_data->model_flags & 8) != 0) &&
                 movement_state == 0 && variant_flags >= 0 && object->jump_sequence < 2 && LEGOACT_LUNGE != -1 &&
                 object->apiobj.character_model->model_data_b[LEGOACT_LUNGE] != NULL) {
                 object->field_0x780 = NULL;

@@ -1228,7 +1228,7 @@ void WeaponOutCode(GameObject_s *object) {
                 object->pad_gamepad->input_magnitude == 0.0f) {
                 void **models = object->apiobj.character_model->model_data_b;
                 i32 action = 17;
-                if (object->apiobj.character_data->game_character->field275_0x116 == 0)
+                if (object->apiobj.character_data->game_character->uses_weapon_action == 0)
                     action = (object->apiobj.character_data->model_flags & 0x80) != 0 ? 127 : 17;
                 if (models[action] != NULL &&
                     (object->character_context == -1 || (CInfo[object->character_context].flags & 4) != 0)) {

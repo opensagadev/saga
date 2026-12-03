@@ -1039,10 +1039,10 @@ void JabbasPalaceA_Init(WORLDINFO_s *world) {
     NuSpecialFind(world->current_gscn, &LevHSpecial[0], "grill_02", 1);
     GIZMOBLOWUP_s *blowup = GizmoBlowUp_FindByName(world, "entrance11");
     if (blowup != NULL)
-        blowup->field_0xa0 |= 2;
+        blowup->draw_flags |= 2;
     blowup = GizmoBlowUp_FindByName(world, "entrance21");
     if (blowup != NULL)
-        blowup->field_0xa0 |= 2;
+        blowup->draw_flags |= 2;
 }
 
 void JabbasPalaceA_Reset(WORLDINFO_s *) {
@@ -1067,7 +1067,7 @@ void JabbasPalaceB_Init(WORLDINFO_s *world) {
     LevBlowUp[0] = GizmoBlowUp_FindByName(world, "prison_stone1");
     GIZMOBLOWUP_s *blowup = GizmoBlowUp_FindByName(world, "prison_blast1");
     if (blowup != NULL)
-        blowup->field_0xa0 |= 2;
+        blowup->draw_flags |= 2;
 }
 
 void JabbasPalaceB_Reset(WORLDINFO_s *) {
@@ -1866,7 +1866,7 @@ void NewTown_Init(WORLDINFO_s *world) {
         GIZMOBLOWUP_s *g = GizmoBlowUp_FindByName(world, buf);
         if (g == NULL)
             break;
-        g->field_0xa0 |= 2;
+        g->draw_flags |= 2;
         i++;
     }
 }

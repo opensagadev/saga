@@ -100,10 +100,7 @@ typedef struct SOCK {
     NUGSPLINE *limit;   // 0x2c — sock_limit_ spline (optional)
     u16 length;         // 0x30 — rail point count - 1
     u8 valid;           // 0x32 — 1 once the socket has been populated
-    union {
-        u8 unknown_33;
-        u8 looping;
-    }; // 0x33
+    u8 looping; // 0x33
     SOCKSEGMENT *segments;  // 0x34 — generated data for each rail segment
     SOCKROT *cam_rotations; // 0x38 — generated camera-rail rotations
     SOCKROT *mid_rotations; // 0x3c — generated midpoint-rail rotations
@@ -172,10 +169,7 @@ typedef struct SOCK {
         u8 value;
         i8 edge;
     } blend_entries[8]; // 0x100
-    union {
-        u32 unknown_110;
-        u32 blend_count;
-    }; // 0x110
+    u32 blend_count; // 0x110
     f32 camera_character_close_lift; // 0x114
     f32 camera_min_distance;         // 0x118
     f32 camera_range_of_effect;      // 0x11c

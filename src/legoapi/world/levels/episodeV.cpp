@@ -993,7 +993,7 @@ void CloudCityTrapA_Init(WORLDINFO_s *world) {
     LevGizmo[0] = GizmoFindByName(world->gizmo_sys, force_gizmotype_id, "force3");
     GIZMOBLOWUP_s *blowup = GizmoBlowUp_FindByName(world, "blowup_exit1");
     if (blowup != NULL)
-        blowup->field_0xa0 |= 2;
+        blowup->draw_flags |= 2;
 }
 
 void CloudCityTrapA_Reset(WORLDINFO_s *) {
@@ -1551,10 +1551,10 @@ void HothBattleC_Draw(WORLDINFO_s *world) {
 void HothBattle_Melee_init(HOTHBATTLE_MELEE_s *melee) {
     if (melee != NULL) {
         melee->wave_delay = 0.0f;
-        melee->field_0x0 = 0;
-        melee->field_0x1 = 0;
-        melee->field_0x2 = 1;
-        melee->field_0x4 = -1;
+        melee->current_wave = 0;
+        melee->next_wave = 0;
+        melee->initialize_wave = 1;
+        melee->transition_phase = -1;
     }
 }
 
@@ -1666,7 +1666,7 @@ AILOCATOR_s *getSpawnLocator(float clip_radius, char *name) {
 }
 
 i32 SpawnMeleeCreatureType(i32 type) {
-    u8 active_count = melee.waves[type].reserved_1a;
+    u8 active_count = melee.waves[type].active_count;
     f32 radius = apicharsys->char_data[melee.waves[type].character_id].collision_radius;
 
     for (i32 index = 0; index < active_count; ++index) {
@@ -1674,11 +1674,11 @@ i32 SpawnMeleeCreatureType(i32 type) {
             melee.waves[type].creatures[index]->field_0xf1c > 5.0f) {
             KillGameObject(melee.waves[type].creatures[index], 4, 0);
             melee.waves[type].creatures[index] = NULL;
-            active_count = --melee.waves[type].reserved_1a;
+            active_count = --melee.waves[type].active_count;
         }
     }
 
-    while (melee.waves[type].field_0x18 > active_count) {
+    while (melee.waves[type].remaining_count > active_count) {
         if (active_count > 3)
             break;
 
@@ -1696,7 +1696,7 @@ i32 SpawnMeleeCreatureType(i32 type) {
             GameObject_s *named = GetNamedGameObject(WORLD->ai_sys, "ATAT_EDIT");
             melee.waves[type].creatures[slot] = named;
             if (named != NULL && named->apiobj.field_0x287 == 0 && (named->apiobj.field_0x1f8 & 0x1000) != 0) {
-                active_count = ++melee.waves[type].reserved_1a;
+                active_count = ++melee.waves[type].active_count;
                 continue;
             }
             melee.waves[type].creatures[slot] = NULL;
@@ -1740,67 +1740,67 @@ i32 SpawnMeleeCreatureType(i32 type) {
             return 0;
         melee.waves[type].creatures[slot] = object;
         object->ai.locator = locator;
-        active_count = ++melee.waves[type].reserved_1a;
+        active_count = ++melee.waves[type].active_count;
     }
     return 1;
 }
 
 i32 HothBattle_StartNewWave() {
-    if (melee.field_0x2 != 0) {
-        switch (melee.field_0x1) {
+    if (melee.initialize_wave != 0) {
+        switch (melee.next_wave) {
             case 1:
-                melee.waves[0].field_0x18 = 9;
-                melee.waves[0].field_0x19 = 9;
+                melee.waves[0].remaining_count = 9;
+                melee.waves[0].initial_count = 9;
                 melee.waves[0].character_id = id_PROBEDROID;
                 NuStrCpy(melee.waves[0].name, "Probe");
                 melee.creature_count = 1;
                 if (g_lowEndLevelBehaviour != 0) {
-                    melee.waves[0].field_0x18 = 5;
-                    melee.waves[0].field_0x19 = 5;
+                    melee.waves[0].remaining_count = 5;
+                    melee.waves[0].initial_count = 5;
                 }
                 break;
             case 2:
-                melee.waves[0].field_0x18 = 9;
-                melee.waves[0].field_0x19 = 9;
+                melee.waves[0].remaining_count = 9;
+                melee.waves[0].initial_count = 9;
                 melee.waves[0].character_id = id_ATST_LOWRES;
                 NuStrCpy(melee.waves[0].name, "rider");
                 melee.creature_count = 1;
                 if (g_lowEndLevelBehaviour != 0) {
-                    melee.waves[0].field_0x18 = 5;
-                    melee.waves[0].field_0x19 = 5;
+                    melee.waves[0].remaining_count = 5;
+                    melee.waves[0].initial_count = 5;
                 }
                 break;
             case 3:
-                melee.waves[0].field_0x18 = 2;
-                melee.waves[0].field_0x19 = 2;
+                melee.waves[0].remaining_count = 2;
+                melee.waves[0].initial_count = 2;
                 melee.waves[0].character_id = id_ATAT;
                 NuStrCpy(melee.waves[0].name, "ATAT");
                 melee.creature_count = 1;
                 break;
             case 4:
-                melee.waves[0].field_0x18 = 3;
-                melee.waves[0].field_0x19 = 3;
+                melee.waves[0].remaining_count = 3;
+                melee.waves[0].initial_count = 3;
                 melee.waves[0].character_id = id_PROBEDROID;
                 NuStrCpy(melee.waves[0].name, "Probe");
-                melee.waves[1].field_0x18 = 5;
-                melee.waves[1].field_0x19 = 5;
+                melee.waves[1].remaining_count = 5;
+                melee.waves[1].initial_count = 5;
                 melee.waves[1].character_id = id_ATST_LOWRES;
                 NuStrCpy(melee.waves[1].name, "rider");
-                melee.waves[2].field_0x18 = 1;
-                melee.waves[2].field_0x19 = 1;
+                melee.waves[2].remaining_count = 1;
+                melee.waves[2].initial_count = 1;
                 melee.waves[2].character_id = id_ATAT;
                 NuStrCpy(melee.waves[2].name, "ATAT");
                 melee.creature_count = 3;
                 if (g_lowEndLevelBehaviour != 0) {
-                    melee.waves[0].field_0x18 = 2;
-                    melee.waves[0].field_0x19 = 2;
-                    melee.waves[1].field_0x18 = 2;
-                    melee.waves[1].field_0x19 = 2;
+                    melee.waves[0].remaining_count = 2;
+                    melee.waves[0].initial_count = 2;
+                    melee.waves[1].remaining_count = 2;
+                    melee.waves[1].initial_count = 2;
                 }
                 break;
         }
     }
-    melee.field_0x2 = 0;
+    melee.initialize_wave = 0;
     if (MiniCutCam != 0)
         return 0;
     for (i32 type = 0; type < melee.creature_count; ++type)

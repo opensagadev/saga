@@ -225,7 +225,7 @@ static void InitPodRaceMines() {
 void SetPodMergeAnims(ANIMPACKET_s *packet, i32 index) {
     ANIMPACKET_s *a = packet;
     i16 frame = (pod_roll[index] < 0.0f) ? 0x26 : 0x4f;
-    a->field_0x3a = 1;
+    a->requested_animation = 1;
     a->frame = frame;
     float m = pod_animtime[index];
     a->time = m;
@@ -684,16 +684,16 @@ void GunganA_Update(WORLDINFO_s *world) {
 void RescueA_Init(WORLDINFO_s *world) {
     GIZMOBLOWUP_s *g = GizmoBlowUp_FindByName(world, "deton_021");
     if (g != NULL)
-        g->field_0xa0 |= 2;
+        g->draw_flags |= 2;
     g = GizmoBlowUp_FindByName(world, "deton_011");
     if (g != NULL)
-        g->field_0xa0 |= 2;
+        g->draw_flags |= 2;
     g = GizmoBlowUp_FindByName(world, "pod_071");
     if (g != NULL)
-        g->field_0xa0 |= 2;
+        g->draw_flags |= 2;
     g = GizmoBlowUp_FindByName(world, "pod_081");
     if (g != NULL)
-        g->field_0xa0 |= 2;
+        g->draw_flags |= 2;
 }
 
 void RescueB_Init(WORLDINFO_s *) {
@@ -718,22 +718,22 @@ void RescueC_Init(WORLDINFO_s *world) {
     if ((g = GizmoBlowUp_FindByName(world, "target_a61")) != NULL)
         g->field_0x124 = 1;
     if ((g = GizmoBlowUp_FindByName(world, "flower_tub31")) != NULL)
-        g->field_0xa0 |= 2;
+        g->draw_flags |= 2;
     if ((g = GizmoBlowUp_FindByName(world, "flower_tub1")) != NULL)
-        g->field_0xa0 |= 2;
+        g->draw_flags |= 2;
     char buf[0x1c];
     for (i32 i = 1; i <= 9; i++) {
         sprintf(buf, "window_balcony%d", i);
         if ((g = GizmoBlowUp_FindByName(world, buf)) != NULL) {
             g->field_0x124 = 1;
-            g->field_0xa0 |= 2;
+            g->draw_flags |= 2;
         }
     }
     for (i32 i = 0xa; i <= 0xc; i++) {
         sprintf(buf, "window_balcon%d", i);
         if ((g = GizmoBlowUp_FindByName(world, buf)) != NULL) {
             g->field_0x124 = 1;
-            g->field_0xa0 |= 2;
+            g->draw_flags |= 2;
         }
     }
 }
@@ -741,7 +741,7 @@ void RescueC_Init(WORLDINFO_s *world) {
 void RescueE_Init(WORLDINFO_s *world) {
     GIZMOBLOWUP_s *g = GizmoBlowUp_FindByName(world, "roof_light61");
     if (g != NULL)
-        g->field_0xa0 |= 2;
+        g->draw_flags |= 2;
 }
 
 void GetClientMineInfo(nuvec_s **positions, u64 **present, u64 **exploded) {
@@ -2213,7 +2213,7 @@ void RetakeD_Init(WORLDINFO_s *world) {
 void RetakeE_Init(WORLDINFO_s *world) {
     GIZMOBLOWUP_s *g = GizmoBlowUp_FindByName(world, "box_deton_011");
     if (g != NULL)
-        g->field_0xa0 |= 2;
+        g->draw_flags |= 2;
 
     // The four obstacles are deliberately not uniform in the original:
     // obstacle3 shifts specials -0.5 on z, obstacle12 +0.5, and 12/11/13
@@ -2232,7 +2232,7 @@ void RetakeE_Init(WORLDINFO_s *world) {
             n = (GIZOBSTACLENODE_s *)n->next;
             obs->field_0x18 = pos->z;
             obs->field_0x24 = pos->z;
-            obs->field_0x3c = 15.0f;
+            obs->auto_return_delay = 15.0f;
         }
     }
 
@@ -2246,7 +2246,7 @@ void RetakeE_Init(WORLDINFO_s *world) {
             n = (GIZOBSTACLENODE_s *)n->next;
             obs->field_0x18 = shift_pos->z;
             obs->secondary_position = *pos;
-            obs->field_0x3c = 15.0f;
+            obs->auto_return_delay = 15.0f;
         }
     }
 
@@ -2256,7 +2256,7 @@ void RetakeE_Init(WORLDINFO_s *world) {
         while (n != NULL) {
             n = (GIZOBSTACLENODE_s *)n->next;
             obs->secondary_position = *pos;
-            obs->field_0x3c = 15.0f;
+            obs->auto_return_delay = 15.0f;
         }
     }
 
@@ -2266,7 +2266,7 @@ void RetakeE_Init(WORLDINFO_s *world) {
         while (n != NULL) {
             n = (GIZOBSTACLENODE_s *)n->next;
             obs->secondary_position = *pos;
-            obs->field_0x3c = 15.0f;
+            obs->auto_return_delay = 15.0f;
         }
     }
 }

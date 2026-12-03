@@ -56,7 +56,7 @@ u32 GizTurrets_TotalScore(void *context) {
     if (system != NULL && system->turrets != NULL) {
         GIZTURRET_s *turret = system->turrets;
         for (i32 i = 0; i < system->count; ++i, ++turret)
-            total += static_cast<u16>(turret->field_0x10c);
+            total += static_cast<u16>(turret->completion_score);
     }
     return total;
 }
@@ -990,7 +990,7 @@ static i32 GizTurrets_Load(void *world_ptr, void *system_ptr) {
         turret->fire_interval = EdFileReadFloat();
         turret->pitch_turn_speed = EdFileReadFloat();
         turret->yaw_turn_speed = EdFileReadFloat();
-        turret->field_0x10c = static_cast<i16>(EdFileReadShort());
+        turret->completion_score = EdFileReadShort();
         turret->field_0x110 = static_cast<i16>(EdFileReadShort());
         turret->field_0x112 = static_cast<i16>(EdFileReadShort());
         EdFileReadNuVec(&turret->field_0x114);
