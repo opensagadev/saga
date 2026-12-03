@@ -466,7 +466,7 @@ void CruiserDInit(WORLDINFO_s *world) {
         sprintf(name, "Tube%d", index);
         TUBE *tube = Tube_FindByName(world, name);
         if (tube != NULL)
-            tube->flags |= TUBE_FLAG_TOUCH_RADIUS;
+            tube->touch_radius = 1;
     }
 }
 
