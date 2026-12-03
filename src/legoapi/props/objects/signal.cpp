@@ -78,8 +78,7 @@ static char *Signal_GetGizmoName(GIZMO *gizmo) {
 
 static i32 Signal_GetOutput(GIZMO *gizmo, i32, i32) {
     SIGNAL *signal = static_cast<SIGNAL *>(gizmo->object);
-    return (signal->flags & (SIGNAL::FLAG_VISIBLE | SIGNAL::FLAG_ACTIVE)) ==
-           (SIGNAL::FLAG_VISIBLE | SIGNAL::FLAG_ACTIVE);
+    return signal->visible && signal->active;
 }
 
 static char *Signal_GetOutputName(GIZMO *, i32) {
@@ -162,15 +161,14 @@ static void Signals_Update(void *world_info, void *, float) {
     SIGNAL *signal = world->signals;
     for (i32 i = 0; i < world->signal_count; ++i, ++signal) {
         signal->radius = QRAND_FLOAT() * 0.1f + 0.8f;
-        if ((signal->flags & (SIGNAL::FLAG_VISIBLE | SIGNAL::FLAG_ACTIVE)) !=
-            (SIGNAL::FLAG_VISIBLE | SIGNAL::FLAG_ACTIVE)) {
+        if (!signal->visible || !signal->active) {
             signal->scale = 0.0f;
-            signal->flags &= ~SIGNAL::FLAG_IN_USE;
+            signal->in_use = 0;
             continue;
         }
 
         f32 target_scale = 0.0f;
-        if ((signal->flags & SIGNAL::FLAG_IN_USE) != 0) {
+        if (signal->in_use) {
             i32 player_index;
             for (player_index = 0; player_index < 8; ++player_index) {
                 GameObject_s *player = Player[player_index];
@@ -189,7 +187,7 @@ static void Signals_Update(void *world_info, void *, float) {
                 }
             }
             if (player_index == 8) {
-                signal->flags &= ~SIGNAL::FLAG_IN_USE;
+                signal->in_use = 0;
             }
         } else {
             ADDGAMEMSG message = AddGameMsg_Default;
@@ -451,7 +449,7 @@ void Signal_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
         }
 
         if (exchange) {
-            object->signal_target->flags |= SIGNAL::FLAG_IN_USE;
+            object->signal_target->in_use = 1;
             SIGNAL *signal = object->signal_target;
             SUIT_s *old_suit = static_cast<SUIT_s *>(object->suit);
             object->context_flags |= 0x40;

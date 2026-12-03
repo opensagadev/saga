@@ -9,12 +9,6 @@
 struct SUIT_s;
 
 typedef struct SIGNAL_s {
-    enum {
-        FLAG_VISIBLE = 1 << 0,
-        FLAG_ACTIVE = 1 << 1,
-        FLAG_IN_USE = 1 << 2,
-    };
-
     char name[0x10];
     NUMTX matrix;
     NUVEC position;
@@ -26,15 +20,10 @@ typedef struct SIGNAL_s {
     i16 animation_2;
     char character_letter;
     char suit_letter;
-    union {
-        u8 flags;
-        struct {
-            u8 visible : 1;
-            u8 active : 1;
-            u8 in_use : 1;
-            u8 reserved_flags : 5;
-        };
-    };
+    u8 visible : 1;
+    u8 active : 1;
+    u8 in_use : 1;
+    u8 reserved_flags : 5;
     u8 pad_6b;
     f32 radius;
     f32 scale;
@@ -54,7 +43,7 @@ typedef struct SIGNALPROGRESS_s {
 DECOMP_ASSERT(sizeof(SIGNAL) == 0x94, "SIGNAL size");
 DECOMP_ASSERT(offsetof(SIGNAL, position) == 0x50, "SIGNAL position offset");
 DECOMP_ASSERT(offsetof(SIGNAL, animation_0) == 0x62, "SIGNAL animation indices offset");
-DECOMP_ASSERT(offsetof(SIGNAL, flags) == 0x6a, "SIGNAL flags offset");
+DECOMP_ASSERT(offsetof(SIGNAL, pad_6b) == 0x6b, "SIGNAL flag padding offset");
 DECOMP_ASSERT(offsetof(SIGNAL, suit) == 0x80, "SIGNAL suit offset");
 DECOMP_ASSERT(offsetof(SIGNAL, target_position) == 0x84, "SIGNAL movement target offset");
 DECOMP_ASSERT(offsetof(SIGNAL, platform_id) == 0x90, "SIGNAL platform offset");
