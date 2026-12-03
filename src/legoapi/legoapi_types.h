@@ -4564,10 +4564,46 @@ struct GIZMOBLOWUP_s {
             union {
                 u32 status_flags; // 0x9c, aggregate tested by the draw pass
                 struct {
-                    u8 output_flags;     // 0x9c, GIZMOBLOWUP_OUTPUT_FLAGS
-                    u8 visibility_flags; // 0x9d, GIZMOBLOWUP_VISIBILITY_FLAGS
-                    u8 state_flags;      // 0x9e, GIZMOBLOWUP_STATE_FLAGS
-                    u8 field_0x9f;       // 0x9f, secondary output/runtime flags
+                    union {
+                        u8 output_flags; // 0x9c, GIZMOBLOWUP_OUTPUT_FLAGS
+                        struct {
+                            u8 output_blown_up : 1;
+                            u8 output_punched : 1;
+                            u8 output_reserved : 6;
+                        };
+                    };
+                    union {
+                        u8 visibility_flags; // 0x9d, GIZMOBLOWUP_VISIBILITY_FLAGS
+                        struct {
+                            u8 visibility_reserved : 6;
+                            u8 visible : 1;
+                            u8 drawn : 1;
+                        };
+                    };
+                    union {
+                        u8 state_flags; // 0x9e, GIZMOBLOWUP_STATE_FLAGS
+                        struct {
+                            u8 state_active : 1;
+                            u8 state_delay_active : 1;
+                            u8 state_bit2 : 1;
+                            u8 state_repeat_animation : 1;
+                            u8 state_animation_playing : 1;
+                            u8 state_bit5 : 1;
+                            u8 state_repeating : 1;
+                            u8 state_activated : 1;
+                        };
+                    };
+                    union {
+                        u8 field_0x9f; // 0x9f, secondary output/runtime flags
+                        struct {
+                            u8 flag_9f_bit0 : 1;
+                            u8 flag_9f_bit1 : 1;
+                            u8 flag_9f_bit2 : 1;
+                            u8 flag_9f_bit3 : 1;
+                            u8 secondary_output : 1;
+                            u8 flag_9f_reserved : 3;
+                        };
+                    };
                 };
             };
         };
