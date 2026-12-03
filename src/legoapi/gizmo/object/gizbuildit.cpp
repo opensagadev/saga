@@ -784,14 +784,10 @@ void GizBuildIt_SetToStart(GIZBUILDIT_s *buildit, i32 emit_debris, i32 keep_buil
 }
 
 void ReleaseBuildIt(GameObject_s *player, i32 completed) {
-    const i32 build_context = LEGOCONTEXT_BUILDIT;
-    if (build_context == -1 || build_context != player->build_context) {
-        return;
+    if (LEGOCONTEXT_BUILDIT != -1 && player->build_context == LEGOCONTEXT_BUILDIT) {
+        player->build_context = -1;
+        GameCam_Blend(GameCam, 0.5f, completed != 0 ? 0.6f : 0.0f, 1);
     }
-
-    player->build_context = -1;
-    const f32 completion_blend = completed != 0 ? 0.6f : 0.0f;
-    GameCam_Blend(GameCam, 0.5f, completion_blend, 1);
 }
 
 static void GizBuildIts_LateUpdate(void *world_ptr, void *data, float) {
