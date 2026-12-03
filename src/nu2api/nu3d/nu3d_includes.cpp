@@ -17412,25 +17412,18 @@ extern "C" void NuDisplaySceneDestroy(NUDLDLISTSCENE *scene) {
         }
     }
 
-    const i32 nsort_pris = scene->nsort_pris;
-    if (nsort_pris > 0) {
-        NUSORTPRI *sort_list = global_dlist_manager.sort_list;
-        const i32 nused_sort_pris = global_dlist_manager.nused_sort_pris;
-        for (i32 i = 0; i < nsort_pris; ++i) {
-            NUSORTPRI *sort_pri = &scene->sort_pris[i];
-            if (sort_list == sort_pri) {
-                sort_list = sort_pri->sys_next;
-                continue;
-            }
-
-            NUSORTPRI *previous = sort_list;
+    for (i32 i = 0; i < scene->nsort_pris; ++i) {
+        NUSORTPRI *sort_pri = &scene->sort_pris[i];
+        if (global_dlist_manager.sort_list != sort_pri) {
+            NUSORTPRI *previous = global_dlist_manager.sort_list;
             while (previous->sys_next != sort_pri) {
                 previous = previous->sys_next;
             }
             previous->sys_next = sort_pri->sys_next;
+        } else {
+            global_dlist_manager.sort_list = sort_pri->sys_next;
         }
-        global_dlist_manager.sort_list = sort_list;
-        global_dlist_manager.nused_sort_pris = nused_sort_pris - nsort_pris;
+        global_dlist_manager.nused_sort_pris--;
     }
 
     if (scene->material_animations != nullptr) {
