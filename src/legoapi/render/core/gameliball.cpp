@@ -23734,13 +23734,10 @@ extern "C" void TerrainPlatformOldUpdate(void) {
             DeletePlatinst(CurTerr->removed_platforms[i]);
         CurTerr->removed_platform_count = 0;
         curSphereter = 0;
-        if (CurTerr->max_platforms <= 0)
-            return;
-        TERRAIN_PLATFORM *platform = CurTerr->platforms;
-        TERRAIN_PLATFORM *end = platform + CurTerr->max_platforms;
-        for (; platform != end; ++platform) {
-            if (platform->scene_object != NULL)
-                platform->previous_matrix = *static_cast<NUMTX *>(platform->scene_object);
+        for (i32 i = 0; i < CurTerr->max_platforms; ++i) {
+            TERRAIN_PLATFORM &platform = CurTerr->platforms[i];
+            if (platform.scene_object != NULL)
+                platform.previous_matrix = *static_cast<NUMTX *>(platform.scene_object);
         }
     }
 }
