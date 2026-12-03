@@ -389,9 +389,6 @@ extern "C" {
 // reserves each level's fixed-size gameplay systems.
 
 i32 InCollectList_Index(i32 id, COLLECTID *list, i32 count) {
-    i32 i;
-    COLLECTID *p;
-
     TempCollectID = NULL;
 
     if (list == NULL) {
@@ -401,10 +398,9 @@ i32 InCollectList_Index(i32 id, COLLECTID *list, i32 count) {
             return id;
     }
 
-    p = list;
-    for (i = 0; i < count; i++, p++) {
-        if (p->id == id) {
-            TempCollectID = p;
+    for (i32 i = 0; i < count; i++, list++) {
+        if (list->id == id) {
+            TempCollectID = list;
             return i;
         }
     }
@@ -609,7 +605,8 @@ COLLECTID *CollectIDUnlocked(i32 id) {
                     unlocked = AllMiniKitsDone(Game_AreaSave);
                     break;
                 case 8:
-                    unlocked = Store_IsPackUnlocked(static_cast<i8>(entry->field2_0x3));
+                    if (Store_IsPackUnlocked(static_cast<i8>(entry->field2_0x3)))
+                        unlocked = 1;
                     break;
             }
         }
@@ -772,17 +769,12 @@ i32 AddToCollection(i32 id) {
 }
 
 void CollectAllCharacters(i32 only_story) {
-    if (CollectCount <= 0)
-        return;
-
-    if (only_story == 0) {
-        for (i32 i = 0; i < CollectCount; ++i) {
-            if (CollectList[i].type != 8)
-                AddToCollection(CollectList[i].id);
-        }
-    } else {
-        for (i32 i = 0; i < CollectCount; ++i) {
+    for (i32 i = 0; i < CollectCount; ++i) {
+        if (only_story != 0) {
             if (CollectList[i].type == 1)
+                AddToCollection(CollectList[i].id);
+        } else {
+            if (CollectList[i].type != 8)
                 AddToCollection(CollectList[i].id);
         }
     }
@@ -828,10 +820,9 @@ i32 Collection_GetIDList(COLLECTION_s *collection, u32 model_flag_mask, u32 requ
 
 i32 GameAudio_GetPlrSfxBits(void *object_ptr) {
     APIOBJECT *object = static_cast<APIOBJECT *>(object_ptr);
-    i32 sfx_bits = 0;
-    if (object != NULL && static_cast<i8>(object->flags_low) < 0) {
-        sfx_bits = 1 << object->field_0x27c;
+    if (object != NULL && object->is_player) {
+        return 1 << object->field_0x27c;
     }
-    return sfx_bits;
+    return 0;
 }
 
