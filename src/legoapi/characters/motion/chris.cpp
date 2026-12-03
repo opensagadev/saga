@@ -1650,18 +1650,11 @@ void ProcessCurrentSpeed(WORLDINFO_s *world, speedup_s *speedup) {
     }
 
     f32 target_speed = space->value_one_a;
-    if (static_cast<u16>(GameCam->sock_position.next_segment - 120) <= 30) {
-        if (static_cast<i8>(LevBlowUp[0]->state_flags) < 0) {
-            target_speed *= 0.25f;
-        } else if (static_cast<i8>(LevBlowUp[1]->state_flags) < 0) {
-            target_speed *= 0.25f;
-        } else if (static_cast<i8>(LevBlowUp[2]->state_flags) < 0) {
-            target_speed *= 0.25f;
-        } else if (static_cast<i8>(LevBlowUp[3]->state_flags) < 0) {
-            target_speed *= 0.25f;
-        } else if (static_cast<i8>(LevBlowUp[4]->state_flags) < 0) {
-            target_speed *= 0.25f;
-        }
+    if (static_cast<u16>(GameCam->sock_position.next_segment - 120) <= 30 &&
+        (static_cast<i8>(LevBlowUp[0]->state_flags) < 0 || static_cast<i8>(LevBlowUp[1]->state_flags) < 0 ||
+         static_cast<i8>(LevBlowUp[2]->state_flags) < 0 || static_cast<i8>(LevBlowUp[3]->state_flags) < 0 ||
+         static_cast<i8>(LevBlowUp[4]->state_flags) < 0)) {
+        target_speed *= 0.25f;
     }
 
     if (target_speed > space->value_one_b) {
