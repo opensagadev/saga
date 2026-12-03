@@ -2660,7 +2660,7 @@ extern "C" {
                     dwa = NuHGobjEvalDwaBlend2(
                         render_count, render_indices,
                         static_cast<nuanimdata2_s *>(model->model_data_c[animation->blend_animation_a]),
-                        animation->time,
+                        animation->blend_source_time,
                         static_cast<nuanimdata2_s *>(model->model_data_c[animation->blend_animation_b]),
                         animation->blend_target_time, animation->blend_elapsed / animation->blend_duration);
                 } else if (animation->blending != 0 && animation->blend_animation_b >= 0 &&
@@ -2676,7 +2676,7 @@ extern "C" {
                     dwa =
                         NuHGobjEvalDwa2(render_count, render_indices,
                                         static_cast<nuanimdata2_s *>(model->model_data_c[animation->blend_animation_a]),
-                                        animation->time);
+                                        animation->blend_source_time);
                 } else if (animation->blending == 0 && animation->animation_index >= 0 &&
                            animation->animation_index < apicharsys->model_id_capacity &&
                            model->model_data_c[animation->animation_index] != NULL) {
@@ -2696,9 +2696,9 @@ extern "C" {
                         NuHGobjEvalAnimBlend2(
                             model->hierarchy,
                             static_cast<ani3_animheader_s *>(model->model_data_b[animation->requested_animation]),
-                            animation->time,
+                            animation->blend_source_time,
                             static_cast<ani3_animheader_s *>(model->model_data_b[static_cast<i16>(animation->frame)]),
-                            animation->time, animation->field_0x44, joint_override_count, joint_overrides,
+                            animation->blend_source_time, animation->field_0x44, joint_override_count, joint_overrides,
                             output_matrices);
                         evaluated = true;
                     }
@@ -2715,7 +2715,7 @@ extern "C" {
                         NuHGobjEvalAnimBlend2Root(
                             model->hierarchy,
                             static_cast<ani3_animheader_s *>(model->model_data_b[animation->blend_animation_a]),
-                            animation->time,
+                            animation->blend_source_time,
                             static_cast<ani3_animheader_s *>(model->model_data_b[animation->blend_animation_b]),
                             animation->blend_target_time, animation->blend_elapsed / animation->blend_duration,
                             joint_override_count, joint_overrides, output_matrices, BlendRootFn, object);
@@ -2723,7 +2723,7 @@ extern "C" {
                         NuHGobjEvalAnimBlend2(
                             model->hierarchy,
                             static_cast<ani3_animheader_s *>(model->model_data_b[animation->blend_animation_a]),
-                            animation->time,
+                            animation->blend_source_time,
                             static_cast<ani3_animheader_s *>(model->model_data_b[animation->blend_animation_b]),
                             animation->blend_target_time, animation->blend_elapsed / animation->blend_duration,
                             joint_override_count, joint_overrides, output_matrices);
@@ -2758,7 +2758,7 @@ extern "C" {
                         NuHGobjEvalAnim2Root(
                             model->hierarchy,
                             static_cast<ani3_animheader_s *>(model->model_data_b[animation->blend_animation_a]),
-                            animation->time, joint_override_count, joint_overrides, output_matrices,
+                            animation->blend_source_time, joint_override_count, joint_overrides, output_matrices,
                             (static_cast<CHARACTERANIM_s *>(model->model_data_a[animation->blend_animation_a])->flags &
                              0x200) != 0
                                 ? RootFnY
@@ -2768,7 +2768,7 @@ extern "C" {
                         NuHGobjEvalAnim2(
                             model->hierarchy,
                             static_cast<ani3_animheader_s *>(model->model_data_b[animation->blend_animation_a]),
-                            animation->time, joint_override_count, joint_overrides, output_matrices);
+                            animation->blend_source_time, joint_override_count, joint_overrides, output_matrices);
                     }
                     evaluated = true;
                 } else if (animation->blending == 0 && animation->animation_index >= 0 &&

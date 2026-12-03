@@ -228,8 +228,8 @@ void SetPodMergeAnims(ANIMPACKET_s *packet, i32 index) {
     a->requested_animation = 1;
     a->frame = frame;
     float m = pod_animtime[index];
-    a->time = m;
-    a->time2 = m;
+    a->blend_source_time = m;
+    a->blend_target_time = m;
     a->field_0x44 = fabsf(pod_roll[index]);
 }
 
@@ -861,26 +861,33 @@ void PodRaceUpdate(WORLDINFO_s *world, float dt) {
                 }
             }
             float length = NuFsqrt(length_sq);
-            if ((pod->start >= 1.0f) || length != 0.0f) {
-                if (pod->start < 1.0f) {
-                    float ratio = PodRace->mushroom_timer / PodRace->prev_lap_display;
-                    if (ratio > 1.0f)
-                        ratio = 1.0f;
-                    float speed = pod->speed;
-                    if (WORLD->current_level == PODRACEB_LDATA && Lap == 1) {
-                        speed /= 0.995f;
-                        if (ratio < 0.01f)
-                            speed = speed * ratio / 0.01f;
-                        else
-                            speed = speed * 1.5f - (ratio - 0.01f) * speed;
-                    } else {
-                        speed = 1.5f * speed - ratio * speed;
-                    }
-                    speed /= length;
-                    pod->previous_axis.x = direction.x * speed;
-                    pod->previous_axis.y = direction.y * speed;
-                    pod->previous_axis.z = direction.z * speed;
+            if (pod->start >= 1.0f) {
+                direction.x = pod->previous_axis.x * FRAMETIME;
+                direction.y = pod->previous_axis.y * FRAMETIME;
+                direction.z = pod->previous_axis.z * FRAMETIME;
+                pod->matrix.m30 += direction.x;
+                pod->matrix.m31 += direction.y;
+                pod->matrix.m32 += direction.z;
+                RacePodAlign(pod, &direction, length / 5.0f);
+                pod->previous_displacement = direction;
+            } else if (length != 0.0f) {
+                float ratio = PodRace->mushroom_timer / PodRace->prev_lap_display;
+                if (ratio > 1.0f)
+                    ratio = 1.0f;
+                float speed = pod->speed;
+                if (WORLD->current_level == PODRACEB_LDATA && Lap == 1) {
+                    speed /= 0.995f;
+                    if (ratio < 0.01f)
+                        speed = speed * ratio / 0.01f;
+                    else
+                        speed = speed * 1.5f - (ratio - 0.01f) * speed;
+                } else {
+                    speed = 1.5f * speed - ratio * speed;
                 }
+                speed /= length;
+                pod->previous_axis.x = direction.x * speed;
+                pod->previous_axis.y = direction.y * speed;
+                pod->previous_axis.z = direction.z * speed;
                 direction.x = pod->previous_axis.x * FRAMETIME;
                 direction.y = pod->previous_axis.y * FRAMETIME;
                 direction.z = pod->previous_axis.z * FRAMETIME;
@@ -1341,7 +1348,7 @@ i32 Action_CreatePod(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **
     racepod_s *pod = &PodRace->lap_entries[slot];
     pod->start = start;
     pod->next = (void *)1;
-    pod->data = (u32 *)spline;
+    pod->spline = spline;
     pod->model_id = model_id;
 
     float range = end - start;
