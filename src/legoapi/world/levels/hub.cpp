@@ -2621,7 +2621,8 @@ void Hub_Reset(WORLDINFO_s *world) {
                 static_cast<u8>(~GIZOBSTACLE_RUNTIME_FLAG_BLOCKED);
             NuSpecialSetVisibility(&HubAreaInfo[i].lock, 1);
         } else {
-            static_cast<GIZOBSTACLE_s *>(HubAreaInfo[i].door->object)->runtime_flags |= GIZOBSTACLE_RUNTIME_FLAG_BLOCKED;
+            static_cast<GIZOBSTACLE_s *>(HubAreaInfo[i].door->object)->runtime_flags |=
+                GIZOBSTACLE_RUNTIME_FLAG_BLOCKED;
             NuSpecialSetVisibility(&HubAreaInfo[i].lock, 0);
         }
     }
