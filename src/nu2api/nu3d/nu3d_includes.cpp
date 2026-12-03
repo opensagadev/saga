@@ -14060,15 +14060,12 @@ extern "C" {
         }
         char old_value = state->values[current];
         if (!(frame >= state->times[current])) {
-            if (current != 0) {
-                i32 previous = current - 1;
+            i32 previous = current;
+            while (previous != 0) {
+                --previous;
                 current = previous;
-                while (!(frame >= state->times[previous])) {
-                    if (previous == 0) {
-                        break;
-                    }
-                    --previous;
-                    current = previous;
+                if (frame >= state->times[previous]) {
+                    break;
                 }
             }
         } else {
