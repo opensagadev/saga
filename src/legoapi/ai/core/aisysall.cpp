@@ -9412,7 +9412,9 @@ extern "C" {
             AIANTINODE *active[192];
             i32 count = 0;
             AIANTINODE *antinode = system->antinodes;
-            for (i32 index = 0; index < system->antinode_count && count < 192; ++index, ++antinode) {
+            for (i32 index = 0; index < system->antinode_count; ++index, ++antinode) {
+                if (count >= 192)
+                    break;
                 if (antinode->enabled &&
                     (!antinode->has_special || NuSpecialGetVisibilityFn(&antinode->special_handle))) {
                     active[count++] = antinode;
