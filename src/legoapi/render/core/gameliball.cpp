@@ -8052,10 +8052,11 @@ extern "C" void SoundUpdate(float frame_time) {
         if (fake_seeking != 0 || Music.pause_requested) {
             return 1;
         }
-        if (NuSound3GetStereoStreamStatus(0) == NUSOUND_STEREO_STREAM_FINISHED) {
-            return 1;
+        if (NuSound3GetStereoStreamStatus(0) != NUSOUND_STEREO_STREAM_FINISHED &&
+            NuSound3GetStereoStreamStatus(1) != NUSOUND_STEREO_STREAM_FINISHED) {
+            return 0;
         }
-        return NuSound3GetStereoStreamStatus(1) == NUSOUND_STEREO_STREAM_FINISHED;
+        return 1;
     }
 
 }
@@ -9147,10 +9148,9 @@ extern "C" {
 
     void DebFreeAllDMADebTablesInstantly(void) {
         for (i32 i = 1; i < EDPP_MAX_TYPES; ++i) {
-            debinftype *effect = debtab[i];
-            if (effect != NULL && effect->native_data != NULL) {
-                DmaDebTypes[--freeDmaDebType] = effect->native_data;
-                effect->native_data = NULL;
+            if (debtab[i] != NULL && debtab[i]->native_data != NULL) {
+                DmaDebTypes[--freeDmaDebType] = debtab[i]->native_data;
+                debtab[i]->native_data = NULL;
             }
         }
     }
