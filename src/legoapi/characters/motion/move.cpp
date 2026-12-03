@@ -3042,7 +3042,7 @@ f32 GetVehicleAreaRememberSpeed() {
 
 f32 GetVehicleSpeedMul(GameObject_s *object, f32 speed) {
     f32 effective;
-    if (object->character_context == 0x36 || object->character_context == 0x2a || object->character_context == 0x3a)
+    if (object->character_context == 0x2a || object->character_context == 0x36 || object->character_context == 0x3a)
         effective = ((GAMECHARACTERDATA_s *)object->apiobj.character_data->field11_0x24)->run_speed;
     else if ((object->apiobj.flags_low & 0x80) != 0 && WORLD->current_level == DEATHSTARBATTLED_LDATA &&
              ObjInNarrowSock(object, WORLD->sock_sys, WORLD->level_idx)) {
