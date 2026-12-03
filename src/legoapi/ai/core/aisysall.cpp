@@ -4904,17 +4904,13 @@ static i32 Action_NoShadows(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pa
     return 1;
 }
 
-static i32 Action_NoLosCheck(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
-                                      i32 param_4, i32 param_5, f32 param_6) {
-    (void)sys;
-    (void)processor;
-    (void)param_6;
-    if (packet != NULL && packet->owner != NULL && param_5 != 0) {
-        packet->owner->apiobj.flags_high |= 4;
-        for (i32 index = 0; index < param_4; ++index) {
-            if (NuStrICmp(params[index], "false") == 0) {
-                packet->owner->apiobj.flags_high &= static_cast<u8>(~4u);
-            }
+static i32 Action_NoLosCheck(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char **params, i32 param_count,
+                             i32 first_time, f32) {
+    if (packet != NULL && packet->owner != NULL && first_time != 0) {
+        packet->owner->apiobj.skip_los_raycast = 1;
+        for (i32 index = 0; index < param_count; ++index) {
+            if (NuStrICmp(params[index], "false") == 0)
+                packet->owner->apiobj.skip_los_raycast = 0;
         }
     }
     return 1;
