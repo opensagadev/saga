@@ -453,15 +453,13 @@ static void Grapples_StoreProgress(void *world_ptr, void *, void *progress_ptr) 
     }
 
     GRAPPLE *grapple = world->grapples;
-    for (i32 index = 0; index < world->grapple_count; ++index, ++grapple) {
-        if (index == 32)
-            break;
+    for (i32 index = 0; index < world->grapple_count && index != 32; ++index, ++grapple) {
         const i32 word = index >> 5;
         const u32 mask = 1u << (index & 31);
-        if ((grapple->flags & GRAPPLE_FLAG_VISIBLE) == 0) {
+        if (!grapple->visible) {
             progress->visible_mask[word] &= ~mask;
         }
-        if ((grapple->flags & GRAPPLE_FLAG_ACTIVE) == 0) {
+        if (!grapple->active) {
             progress->active_mask[word] &= ~mask;
         }
     }

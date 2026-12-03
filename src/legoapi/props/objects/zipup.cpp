@@ -392,14 +392,14 @@ static void ZipUps_StoreProgress(void *world_ptr, void *, void *progress_ptr) {
         return;
     }
 
-    auto world_zipup_count = world->zipup_count;
-    for (i32 index = 0; index < world_zipup_count && index != 32; ++index) {
+    ZIPUP *zipup = world->zipups;
+    for (i32 index = 0; index < world->zipup_count && index != 32; ++index, ++zipup) {
         const i32 word = index >> 5;
         const u32 mask = 1u << (index & 31);
-        if ((world->zipups[index].flags & ZIPUP_FLAG_VISIBLE) == 0) {
+        if (!zipup->visible) {
             progress->visible_mask[word] &= ~mask;
         }
-        if ((world->zipups[index].flags & ZIPUP_FLAG_ACTIVE) == 0) {
+        if (!zipup->active) {
             progress->active_mask[word] &= ~mask;
         }
     }
