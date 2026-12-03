@@ -4916,7 +4916,15 @@ struct GIZPANEL_s {
             u8 baddie : 1;
         };
     };
-    GIZPANEL_DRAW_FLAGS draw_flags; // 0x69
+    union {
+        GIZPANEL_DRAW_FLAGS draw_flags; // 0x69
+        struct {
+            u8 alt_model : 1;
+            u8 no_shadow_reset : 1;
+            u8 legacy : 1;
+            u8 draw_reserved : 5;
+        };
+    };
     u8 field_0x6a[2];
     NUVEC floor_position;                       // 0x6c
     NUVEC target_offset;                        // 0x78
