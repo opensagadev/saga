@@ -549,13 +549,13 @@ static void GameAILoad(AISYS *system, i32 version, NUGSCN *, VARIPTR *, VARIPTR 
 
     i32 tag_length = static_cast<i8>(EdFileReadChar());
     if (tag_length != 0 && tag_length <= 8) {
+        VARIPTR cursor;
         char tag[16];
         EdFileRead(tag, tag_length);
         if (NuStrICmp(tag, "LEGO") == 0) {
             EdFileReadInt();
-            // Retail allocates through a fresh 16-aligned cursor against the
-            // system's storage end instead of the caller's buffer.
-            VARIPTR cursor __attribute__((aligned(16)));
+            // Retail allocates through a fresh cursor against the system's
+            // storage end instead of the caller's buffer.
             system->game_sys = AISysBufferAlloc(&cursor, &system->storage_end, 4);
         }
     }
@@ -1973,8 +1973,8 @@ void GameAIProcess() {
     i32 goody_count = 0;
     i32 baddy_count = 0;
     GameObject_s *active_player = player;
-    APIOBJECT **volatile neutral_cursor = neutral_objects;
-    APIOBJECT **volatile goody_cursor = goodies;
+    APIOBJECT **neutral_cursor = neutral_objects;
+    APIOBJECT **goody_cursor = goodies;
     APIOBJECT **baddy_cursor = baddies;
     for (i32 index = 0; index < 8; ++index) {
         GameObject_s *object;
