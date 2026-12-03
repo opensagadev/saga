@@ -573,12 +573,12 @@ void Player_ResetContexts(PLAYERPACKET_s *packet) {
 
 i32 MovingBackwards(GameObject_s *object) {
     GAMEPAD_s *pad = object->pad_gamepad;
-    if (pad->operator_data == NULL || pad->input_magnitude == 0.0f) {
-        return 0;
+    if (pad->operator_data != NULL && pad->input_magnitude != 0.0f) {
+        const i32 difference =
+            RotDiff(static_cast<u16>(GameCam->input_yaw + pad->input_angle), object->apiobj.field_0x276);
+        return static_cast<u32>(difference + 0x4000) > 0x8000;
     }
-
-    const i32 difference = RotDiff(static_cast<u16>(pad->input_angle + GameCam->input_yaw), object->apiobj.field_0x276);
-    return static_cast<u32>(difference + 0x4000) > 0x8000;
+    return 0;
 }
 
 void PushAway(NUVEC *position, f32 radius, NUVEC *minimum, NUVEC *maximum, GameObject_s *object, GameObject_s *excluded,

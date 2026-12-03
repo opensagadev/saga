@@ -257,10 +257,9 @@ static void xCollapse(nufpar_s *parser) {
     }
     NuFParPopCom(parser);
     FLOWREMAP *entry = &remap[numRemaps];
-    i32 sentinel = ~numRemaps;
-    ++numRemaps;
-    entry->parents[load_nparents] = sentinel;
-    entry->children[load_nchildren] = sentinel;
+    entry->parents[load_nparents] = ~numRemaps;
+    entry->children[load_nchildren] = ~numRemaps;
+    numRemaps++;
 }
 
 static void loadSumBox(nufpar_s *parser) {

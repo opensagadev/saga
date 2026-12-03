@@ -325,16 +325,16 @@ static __used__ void PartMove_VehicleHeart(PART_s *part, f32) {
     NUVEC start;
     f32 height;
     if (PODRACE_ADATA != NULL && WORLD->area == PODRACE_ADATA) {
-        NuVecAdd(&start, &recipient->apiobj.position, &part->initial_position);
+        NuVecAdd(&start, &recipient->apiobj.collision_position, &part->initial_position);
         height = 2.0f;
     } else {
         start = part->initial_position;
         height = 3.0f;
     }
-    part->position.x = start.x + (recipient->apiobj.position.x - start.x) * progress;
-    part->position.y = start.y + (recipient->apiobj.position.y - start.y) * progress +
+    part->position.x = start.x + (recipient->apiobj.collision_position.x - start.x) * progress;
+    part->position.y = start.y + (recipient->apiobj.collision_position.y - start.y) * progress +
                        NU_SIN_LUT(static_cast<i32>(progress * 32768.0f)) * height;
-    part->position.z = start.z + (recipient->apiobj.position.z - start.z) * progress;
+    part->position.z = start.z + (recipient->apiobj.collision_position.z - start.z) * progress;
 }
 
 void EndScoreMessage(GAMEMESSAGE_s *message) {
@@ -818,9 +818,10 @@ void AddTorpedoAsPart(nuvec_s *position, nuvec_s *velocity, float scale, float l
     params.gravity = AreaPickupGravity;
     if (params.gravity == 0.0f)
         params.field_a4 = 15.0f;
-    params.stop_fn = PartStop_Flickerer;
-    params.field_40 = FreePlay != 0 && WORLD->current_level == ANAKINSFLIGHTB_LDATA ? PartCollide_2D : PartCollide_3D;
+    else
+        params.stop_fn = PartStop_Flickerer;
     params.field_88 = lifetime;
+    params.field_40 = FreePlay != 0 && WORLD->current_level == ANAKINSFLIGHTB_LDATA ? PartCollide_2D : PartCollide_3D;
     params.draw_fn = PartDraw_Torp;
     params.field_48 = NULL;
     params.flags = 0x256;
