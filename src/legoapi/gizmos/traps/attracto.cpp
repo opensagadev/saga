@@ -390,7 +390,7 @@ void Attracto_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                 f32 best = 64.0f;
                 SHARD_s *shard = static_cast<SHARD_s *>(world->shards);
                 for (i32 i = 0; i < world->shard_count; ++i, ++shard) {
-                    if ((shard->state_flags & 0x1f) != 0x13 ||
+                    if (!shard->active || !shard->visible || shard->collecting || shard->collected || !shard->drawn ||
                         !(fabsf(shard->screen_position.x - object->external_force.x) < 0.2f) ||
                         !(fabsf(shard->screen_position.y - object->external_force.y) < 0.2f))
                         continue;
@@ -420,7 +420,7 @@ void Attracto_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                     if (ParticlesPerSecond(3.0f, FRAMETIME) > 0)
                         Shard_Collect(nearest, object);
                     else {
-                        nearest->state_flags |= 0x20;
+                        nearest->random_offset = 1;
                         NewRumble(object->pad_gamepad->pad, static_cast<f32>(qrand()) * (1.0f / 65535.0f) * 0.4f, 0);
                     }
                 }
