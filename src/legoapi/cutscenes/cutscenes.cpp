@@ -1706,40 +1706,39 @@ void *CutScenes_Load(char *config, NUGSCN *gscn1, NUGSCN *gscn2, i32 param1, VAR
             NuStrCat(full_path, name);
             NuStrCat(full_path, ".txt");
 
-            if ((cut->flags & 0x800) == 0 && InStory() == 0 &&
-                (LDataList[param3].flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) == 0) {
-                buf->void_ptr = cut;
-                continue;
-            }
-            buf->void_ptr = (char *)ALIGN(buf->addr, 0x40);
-            NuStrCpy(full_path, "cut\\");
-            NuStrCat(full_path, name);
-            NuStrCat(full_path, ".cu2");
-            cut->scene = NuGCutSceneLoad(full_path, buf, buf_end, 0);
-            if (cut->scene == NULL) {
+            if ((cut->flags & 0x800) != 0 || InStory() != 0 ||
+                (LDataList[param3].flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) != 0) {
+                buf->void_ptr = (char *)ALIGN(buf->addr, 0x40);
                 NuStrCpy(full_path, "cut\\");
                 NuStrCat(full_path, name);
-                NuStrCat(full_path, ".cut");
+                NuStrCat(full_path, ".cu2");
                 cut->scene = NuGCutSceneLoad(full_path, buf, buf_end, 0);
                 if (cut->scene == NULL) {
-                    buf->void_ptr = cut;
+                    NuStrCpy(full_path, "cut\\");
+                    NuStrCat(full_path, name);
+                    NuStrCat(full_path, ".cut");
+                    cut->scene = NuGCutSceneLoad(full_path, buf, buf_end, 0);
+                }
+                if (cut->scene != NULL) {
+                    i32 separator = NuStrLen(name) - 1;
+                    while (separator >= 0 && name[separator] != '\\') {
+                        --separator;
+                    }
+                    NuStrCpy(cut->name, name + separator + 1);
+                    NuGCutSceneFixUp(reinterpret_cast<NUGCUTSCENE_s *>(cut->scene), gscn1, 0, param1);
+                    NuGCutSceneFixUpExtra(reinterpret_cast<NUGCUTSCENE_s *>(cut->scene), gscn2);
+                    cut->instance =
+                        instNuGCutSceneCreate(reinterpret_cast<NUGCUTSCENE_s *>(cut->scene), NULL, NULL, name, buf, 0);
+                    if (cut->instance != NULL) {
+                        reinterpret_cast<instNUGCUTSCENE_s *>(cut->instance)->rate =
+                            cut->frames_per_second * DEFAULTFRAMETIME;
+                        buf->void_ptr = (char *)ALIGN(buf->addr, 0x10);
+                    }
+                    sys->count++;
                     continue;
                 }
             }
-            i32 separator = NuStrLen(name) - 1;
-            while (separator >= 0 && name[separator] != '\\') {
-                --separator;
-            }
-            NuStrCpy(cut->name, name + separator + 1);
-            NuGCutSceneFixUp(reinterpret_cast<NUGCUTSCENE_s *>(cut->scene), gscn1, 0, param1);
-            NuGCutSceneFixUpExtra(reinterpret_cast<NUGCUTSCENE_s *>(cut->scene), gscn2);
-            cut->instance =
-                instNuGCutSceneCreate(reinterpret_cast<NUGCUTSCENE_s *>(cut->scene), NULL, NULL, name, buf, 0);
-            if (cut->instance != NULL) {
-                reinterpret_cast<instNUGCUTSCENE_s *>(cut->instance)->rate = cut->frames_per_second * DEFAULTFRAMETIME;
-                buf->void_ptr = (char *)ALIGN(buf->addr, 0x10);
-            }
-            sys->count++;
+            buf->void_ptr = cut;
         }
         NuFParDestroy(fp);
         if (sys->count <= 0) {

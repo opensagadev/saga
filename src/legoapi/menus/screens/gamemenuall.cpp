@@ -369,7 +369,7 @@ extern "C" {
     extern "C++" FadeSystem FadeSys;
 }
 
-typedef i16 (*hashfn_t)(void);
+typedef i32 (*hashfn_t)(void);
 
 i32 SAVESLOTS = 3;
 
@@ -2056,7 +2056,7 @@ void SaveSystemInitialise(i32 slots, void *makeSaveHash, void *save, i32 saveSiz
 extern "C" {
     void SaveSystemInitialiseEx(i32 slots, void *makeSaveHash, void *save, i32 saveSize, void *header, i32 headerSize,
                                 i32 autosave, void (*drawSaveIcon)(void)) {
-        memcard_hashfn = reinterpret_cast<i16 (*)(void)>(makeSaveHash);
+        memcard_hashfn = reinterpret_cast<hashfn_t>(makeSaveHash);
         memcard_savedata = save;
         memcard_savedatasize = saveSize;
         memcard_savedatabuffer = NU_ALLOC(saveSize + 4, 4, 1, "Main", 0);
@@ -2145,13 +2145,13 @@ extern "C" {
         if (memcard_loadneeded != 0) {
             if (saveload_status == 1 && saveload_cardtype == 2 && saveload_cardformatted != 0) {
                 memcard_loadmessage_delay = 1.5f;
-                if (memcard_savedatabuffer == NULL || memcard_savedatasize <= 0) {
+                if (memcard_savedatabuffer == NULL || memcard_savedatasize == 0) {
                     memcard_loadneeded = 0;
                     memcard_loadstarted = 0;
                     memcard_loadfailed = 1;
                     return;
                 }
-                if (memcard_extra_savedata != NULL && memcard_extra_savedatabuffer != NULL)
+                if (memcard_extra_savedata != NULL)
                     saveloadASLoad(SAVESLOTS, memcard_extra_savedatabuffer, memcard_extra_savedatasize + 4);
                 saveloadASLoad(memcard_slot, memcard_savedatabuffer, memcard_savedatasize + 4);
                 memcard_loadneeded = 0;
@@ -2166,28 +2166,25 @@ extern "C" {
             }
         } else if (memcard_loadstarted != 0 && saveload_status == 1) {
             memcard_loadstarted = 0;
-            if (saveload_error == 0 && memcard_savedatabuffer != NULL && memcard_savedatasize >= 0) {
-                i32 stored_checksum;
-                memcpy(&stored_checksum, static_cast<u8 *>(memcard_savedatabuffer) + memcard_savedatasize, 4);
-                if (ChecksumSaveData(memcard_savedatabuffer, memcard_savedatasize) != stored_checksum) {
-                    saveload_autosave = -1;
+            if (saveload_error == 0) {
+                const i32 checksum = ChecksumSaveData(memcard_savedatabuffer, memcard_savedatasize);
+                const i32 stored_checksum =
+                    *reinterpret_cast<i32 *>(static_cast<u8 *>(memcard_savedatabuffer) + memcard_savedatasize);
+                if (checksum != stored_checksum) {
                     memcard_loadcorrupt = 1;
+                    saveload_autosave = -1;
                 }
-                if (memcard_extra_savedata != NULL && memcard_extra_savedatabuffer != NULL &&
-                    memcard_extra_savedatasize >= 0) {
-                    i32 stored_extra_checksum;
-                    memcpy(&stored_extra_checksum,
-                           static_cast<u8 *>(memcard_extra_savedatabuffer) + memcard_extra_savedatasize, 4);
-                    if (ChecksumSaveData(memcard_extra_savedatabuffer, memcard_extra_savedatasize) !=
-                        stored_extra_checksum) {
+                if (memcard_extra_savedata != NULL) {
+                    // ORIG_BUG: the extra data checksum is computed, but the main checksum is compared again.
+                    ChecksumSaveData(memcard_extra_savedatabuffer, memcard_extra_savedatasize);
+                    if (checksum != stored_checksum) {
                         memcard_loadcorrupt = 1;
                         saveload_autosave = -1;
                     }
                 }
-                if (memcard_loadcorrupt == 0 && memcard_savedata != NULL) {
+                if (memcard_loadcorrupt == 0) {
                     memmove(memcard_savedata, memcard_savedatabuffer, memcard_savedatasize);
-                    if (memcard_extra_savedata != NULL && memcard_extra_savedatabuffer != NULL &&
-                        memcard_extra_savedatasize >= 0)
+                    if (memcard_extra_savedata != NULL)
                         memmove(memcard_extra_savedata, memcard_extra_savedatabuffer, memcard_extra_savedatasize);
                     MenuLoadOccurred = 1;
                 }
@@ -2239,7 +2236,7 @@ extern "C" {
         } else {
             if (saveload_status == 1 && saveload_cardtype == 2 && saveload_cardformatted != 0) {
                 memcard_savemessage_delay = 1.5f;
-                if (memcard_savedatasize <= 0 || memcard_savedatabuffer == NULL || memcard_savedata == NULL) {
+                if (memcard_savedatabuffer == NULL || memcard_savedatasize == 0) {
                     memcard_saveneeded = 0;
                     memcard_savestarted = 0;
                     memcard_savefailed = 1;
@@ -2247,17 +2244,17 @@ extern "C" {
                 }
                 i32 save_hash = memcard_hashfn != NULL ? memcard_hashfn() : -1;
                 if (memcard_slot != -1) {
-                    if (memcard_extra_savedata != NULL && memcard_extra_savedatabuffer != NULL &&
-                        memcard_extra_savedatasize >= 0) {
+                    if (memcard_extra_savedata != NULL) {
                         memmove(memcard_extra_savedatabuffer, memcard_extra_savedata, memcard_extra_savedatasize);
-                        i32 checksum = ChecksumSaveData(memcard_extra_savedatabuffer, memcard_extra_savedatasize);
-                        memcpy(static_cast<u8 *>(memcard_extra_savedatabuffer) + memcard_extra_savedatasize, &checksum,
-                               4);
+                        const i32 checksum = ChecksumSaveData(memcard_extra_savedatabuffer, memcard_extra_savedatasize);
+                        *reinterpret_cast<i32 *>(static_cast<u8 *>(memcard_extra_savedatabuffer) +
+                                                 memcard_extra_savedatasize) = checksum;
                         saveloadASSave(SAVESLOTS, memcard_extra_savedatabuffer, memcard_extra_savedatasize + 4, -1);
                     }
                     memmove(memcard_savedatabuffer, memcard_savedata, memcard_savedatasize);
-                    i32 checksum = ChecksumSaveData(memcard_savedatabuffer, memcard_savedatasize);
-                    memcpy(static_cast<u8 *>(memcard_savedatabuffer) + memcard_savedatasize, &checksum, 4);
+                    const i32 checksum = ChecksumSaveData(memcard_savedatabuffer, memcard_savedatasize);
+                    *reinterpret_cast<i32 *>(static_cast<u8 *>(memcard_savedatabuffer) + memcard_savedatasize) =
+                        checksum;
                     saveloadASSave(memcard_slot, memcard_savedatabuffer, memcard_savedatasize + 4, save_hash);
                 }
                 memcard_saveneeded = 0;
@@ -2276,8 +2273,13 @@ extern "C" {
                 memcard_deletefailed = 0;
             }
         } else if (memcard_deletestarted != 0 && saveload_status == 1) {
-            memcard_deletefailed = saveload_error != 0;
-            memcard_deletestarted = 0;
+            if (saveload_error != 0) {
+                memcard_deletefailed = 1;
+                memcard_deletestarted = 0;
+            } else {
+                memcard_deletefailed = 0;
+                memcard_deletestarted = 0;
+            }
         }
         if (memcard_formatme != 0) {
             if (saveload_status == 1 && saveload_cardtype == 2) {

@@ -589,7 +589,7 @@ void NuGCutSceneRemapFocusIdToLocaterNum(NUGCUTSCENE_s *cutscene, VARIPTR *buffe
 
 extern "C" {
     NUGCUTSCENE_s *NuGCutSceneLoad(char *name, VARIPTR *buf, VARIPTR *buf_end, i32 flags) {
-        char path[1036];
+        char path[1024];
         usize available = buf_end->addr - buf->addr;
         strcpy(path, name);
         buf->addr = ALIGN(buf->addr, 0x10);
@@ -600,8 +600,8 @@ extern "C" {
         NUGCUTSCENE_s *cutscene = reinterpret_cast<NUGCUTSCENE_s *>(buf->void_ptr);
 
         if (cutscene->version > 9) {
-            isize anim_delta = reinterpret_cast<isize>(cutscene) - cutscene->relocation_delta;
             cutscene->string_delta = reinterpret_cast<isize>(cutscene) - cutscene->string_delta;
+            isize anim_delta = reinterpret_cast<isize>(cutscene) - cutscene->relocation_delta;
             cutscene->loaded_size = bytes;
             cutscene->relocation_delta = anim_delta;
             if ((cutscene->flags & 8) != 0) {
@@ -611,25 +611,26 @@ extern "C" {
                 return cutscene;
             }
             NuGCutSceneFixPtrsAnims(cutscene, anim_delta);
-            if ((cutscene->flags & 1) != 0 && flags == 0) {
-                usize stream_buffer = ALIGN(cutscene->field_4c + buf->addr, 0x10);
-                cutscene->stream_buffer_0 = reinterpret_cast<NUGCUTSCENE_s *>(stream_buffer);
-                stream_buffer += cutscene->stream_buffer_size;
-                if (NumCommonStreamingBuffers == 0) {
-                    stream_buffer = ALIGN(stream_buffer + 0x400, 0x10);
-                    cutscene->stream_buffer_1 = reinterpret_cast<NUGCUTSCENE_s *>(stream_buffer);
-                    buf->addr = stream_buffer + cutscene->stream_buffer_size + 0x400;
-                } else {
-                    buf->addr = stream_buffer + 0x400;
-                }
-                const i32 length = NuStrLen(name);
-                char *filename = reinterpret_cast<char *>(buf->void_ptr);
-                buf->addr += length + 4;
-                NuStrCpy(filename, name);
-                cutscene->filename = filename;
-            } else {
+            if ((cutscene->flags & 1) == 0 || flags != 0) {
                 buf->addr += bytes;
+                NuGCutSceneRemapFocusIdToLocaterNum(cutscene, buf);
+                return cutscene;
             }
+            usize stream_buffer = ALIGN(cutscene->field_4c + buf->addr, 0x10);
+            cutscene->stream_buffer_0 = reinterpret_cast<NUGCUTSCENE_s *>(stream_buffer);
+            stream_buffer += cutscene->stream_buffer_size;
+            if (NumCommonStreamingBuffers == 0) {
+                stream_buffer = ALIGN(stream_buffer + 0x400, 0x10);
+                cutscene->stream_buffer_1 = reinterpret_cast<NUGCUTSCENE_s *>(stream_buffer);
+                buf->addr = stream_buffer + cutscene->stream_buffer_size + 0x400;
+            } else {
+                buf->addr = stream_buffer + 0x400;
+            }
+            const i32 length = NuStrLen(name);
+            char *filename = reinterpret_cast<char *>(buf->void_ptr);
+            buf->addr += length + 4;
+            NuStrCpy(filename, name);
+            cutscene->filename = filename;
             NuGCutSceneRemapFocusIdToLocaterNum(cutscene, buf);
             return cutscene;
         }
@@ -1371,7 +1372,7 @@ extern "C" {
     }
 
     void instNuGCutSceneSetPos(instNUGCUTSCENE_s *instance, NUVEC *pos) {
-        instance->flags_88 |= 0x80;
+        instance->use_matrix = 1;
         NuMtxSetTranslation(&instance->matrix, pos);
         NUMTX *matrix = &instance->matrix;
         NUVEC *bounds = static_cast<NUVEC *>(instance->cutscene->bounds);
@@ -1442,7 +1443,7 @@ extern "C" {
     }
 
     void instNuGCutSceneRotateY(instNUGCUTSCENE_s *instance, NUANG angle) {
-        instance->flags_88 |= 0x80;
+        instance->use_matrix = 1;
         NuMtxRotateY(&instance->matrix, angle);
         NUMTX *matrix = &instance->matrix;
         NUVEC *bounds = static_cast<NUVEC *>(instance->cutscene->bounds);
@@ -1583,7 +1584,7 @@ extern "C" {
 }
 
 i32 instNuGCutSceneSwapBuffers(instNUGCUTSCENE_s *instance, i32 force) {
-    if ((static_cast<i8>(instance->flags_8c) >= 0) || force != 0) {
+    if (instance->flags_8c_high == 0 || force != 0) {
         if (instance->pending_stream_buffer == NULL) {
             u8 flags = instance->flags_8b;
             if ((flags & 0x10) != 0) {
@@ -1851,7 +1852,7 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
                         if ((focus_locator->flags & 4) != 0) {
                             NuMtxPreTranslate(&focus_matrix, &focus_locator->pivot);
                         }
-                        if (static_cast<i8>(instance->flags_88) < 0) {
+                        if (instance->use_matrix) {
                             NuMtxMul(&focus_matrix, &focus_matrix, &instance->matrix);
                         }
                         NuMtxGetTranslation(&focus_matrix, &cutscenecam_focusloc);
@@ -1868,7 +1869,7 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
         }
     }
 
-    if (static_cast<i8>(instance->flags_88) < 0) {
+    if (instance->use_matrix) {
         NuMtxMul(&cutscenecammtx, &cutscenecammtx, &instance->matrix);
     }
     set_cutscenecammtx = 1;
@@ -2246,7 +2247,7 @@ static void instNuGCutRigidSysEnd(instNUGCUTSCENE_s *instance, float frame) {
 
         NUMTX_ALIGNED16 matrix;
         NuGCutRigidCalcMtx(rigid, frame, &matrix);
-        if ((instance->flags_88 & 0x80) != 0) {
+        if (instance->use_matrix) {
             NuMtxMul(&matrix, &matrix, &instance->matrix);
         }
         NuSpecialSetDrawMtx(inst_rigid, &matrix);
@@ -3008,7 +3009,7 @@ static void instNuGCutRigidSysRender(instNUGCUTSCENE_s *instance, float frame, i
 
         NUMTX_ALIGNED16 matrix;
         NuGCutRigidCalcMtx(rigid, frame, &matrix);
-        if ((instance->flags_88 & 0x80) != 0) {
+        if (instance->use_matrix) {
             NuMtxMul(&matrix, &matrix, &instance->matrix);
         }
         if (instance->alpha == 1.0f) {
@@ -3065,7 +3066,7 @@ static void instNuGCutRigidSysUpdate(instNUGCUTSCENE_s *instance, float frame, i
 
         NUMTX_ALIGNED16 matrix;
         NuGCutRigidCalcMtx(rigid, frame, &matrix);
-        if ((instance->flags_88 & 0x80) != 0) {
+        if (instance->use_matrix) {
             NuMtxMul(&matrix, &matrix, &instance->matrix);
         }
         NuSpecialSetDrawMtx(inst_rigid, &matrix);
@@ -3425,7 +3426,7 @@ extern "C" void NuGCutSceneSysRender(i32 paused) {
                 for (u32 i = 0; i < system->locator_count; ++i) {
                     NUGCUTLOCATOR_s *locator = &system->locators[i];
                     if ((locator->flags & 3) == 0) {
-                        if (static_cast<i8>(instance->flags_88) < 0) {
+                        if (instance->use_matrix) {
                             instNuGCutLocatorUpdate(instance, system, &locator_instance->locators[i], locator, frame,
                                                     &instance->matrix, paused);
                         } else {
@@ -3470,7 +3471,7 @@ extern "C" void NuGCutSceneSysRender(i32 paused) {
                 for (u32 i = 0; i < system->locator_count; ++i) {
                     NUGCUTLOCATOR_s *locator = &system->locators[i];
                     if ((locator->flags & 3) == 0) {
-                        if (static_cast<i8>(instance->flags_88) < 0) {
+                        if (instance->use_matrix) {
                             instNuGCutLocatorUpdate(instance, system, &locator_instance->locators[i], locator, frame,
                                                     &instance->matrix, paused);
                         } else {
