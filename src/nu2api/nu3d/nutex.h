@@ -184,7 +184,7 @@ i32 NuTexReserve(i32 size);
 void NuTexUnReserve();
 NUTEXBITMAP *NuTexReadBitmap(char *name);
 
-i32 NuDDSGetTextureDescription(const char *dds_data, NUTEXFORMAT &out_format, i32 &out_width, i32 &out_height,
+bool NuDDSGetTextureDescription(const char *dds_data, NUTEXFORMAT &out_format, i32 &out_width, i32 &out_height,
                                i32 &out_depth, i32 &out_mip_count, bool &out_is_cube_map, bool *out_has_four_cc);
 void NuDDSSetTextureDescription(char *dds_data, NUTEXFORMAT format, i32 width, i32 height, i32 depth, i32 mip_count,
                                 nutexturetype_e texture_type);

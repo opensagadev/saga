@@ -1049,33 +1049,32 @@ void UnlockTexturePS(u32 texID, void *pixels, i32 width, i32 height, i32 depth, 
 
 GLuint NuIOS_CreateGLTexFromMemoryDDS(void *ddsPointer, i32 *out_width, i32 *out_height) {
     GLuint texID = 0;
-    unsigned char *decompressedBuffer = nullptr;
-    unsigned char *pixelData = nullptr;
+    unsigned char *pixelData;
 
     NUTEXFORMAT format;
-    i32 mipCount = 0;
     i32 depth = 0;
+    i32 mipCount = 0;
     bool isCubemap = false;
     bool hasFourCC = false;
+    u32 glInternalFormat;
+    u32 glFormat;
+    u32 glType;
+    i32 bpp;
+    bool isCompressed;
+    NUTEXFORMAT nativeFormat;
 
     bool success = NuDDSGetTextureDescription((char *)ddsPointer, format, *out_width, *out_height, depth, mipCount,
                                               isCubemap, &hasFourCC);
 
     if (success && (*out_width != 0 || *out_height != 0 || mipCount > 1)) {
         texID = CreateTexturePS();
-        i32 bpp;
-        u32 glInternalFormat;
-        u32 glType;
-        u32 glFormat;
-        bool isCompressed;
-        NUTEXFORMAT nativeFormat;
 
         GetNativeTextureFormat(format, bpp, glInternalFormat, glType, glFormat, isCompressed, nativeFormat);
 
         pixelData = (unsigned char *)ddsPointer + sizeof(dds_header_s);
 
         if (format == NUTEX_DXT5) {
-            decompressedBuffer = nullptr;
+            unsigned char *decompressedBuffer = nullptr;
             DecompressTextureToRGBA((unsigned char *)ddsPointer, 0, decompressedBuffer);
 
             format = NUTEX_RGBA32;
