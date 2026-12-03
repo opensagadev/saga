@@ -105,8 +105,9 @@ void Customiser_SetAnimsToLoad(CUSTOMISER *customiser, i32 enabled) {
             if (animation_ids == NULL) {
                 continue;
             }
-            for (; *animation_ids != 0xffff; ++animation_ids) {
-                if (*animation_ids == static_cast<u16>(animation->animation_id)) {
+            for (u16 id = *animation_ids; id != 0xffff; id = *animation_ids) {
+                animation_ids++;
+                if (id == static_cast<u16>(animation->animation_id)) {
                     animation->flags &= ~0x8000u;
                     break;
                 }
@@ -853,22 +854,17 @@ CUSTOMPIECE *Customiser_FindPieceByName(CUSTOMISER *customiser, char *name, i32 
 i32 Customiser_GetIcon(CUSTOMISER *customiser, CUSTOMISESAVE_s *save, i32) {
     CUSTOMPIECE *first = &customiser->piece_sets[0][static_cast<u16>(save[0].pieces[0])];
     CUSTOMPIECE *second = &customiser->piece_sets[1][static_cast<u16>(save[0].pieces[1])];
-    i32 id;
-    if (first->layer_flags & 0x20)
-        goto second_piece;
-    if (second->layer_flags & 1)
-        goto second_piece;
-    id = first->icon_character_id;
-    if (id != -1)
-        goto resolved_icon;
-    id = first->character_id;
-    if (id != -1)
-        goto resolved_icon;
-second_piece:
-    id = second->icon_character_id;
-    if (id == -1)
-        id = second->character_id;
-resolved_icon:
+    i32 id = -1;
+    if (!(first->layer_flags & 0x20) && !(second->layer_flags & 1)) {
+        id = first->icon_character_id;
+        if (id == -1)
+            id = first->character_id;
+    }
+    if (id == -1) {
+        id = second->icon_character_id;
+        if (id == -1)
+            id = second->character_id;
+    }
     if (id != -1)
         return CDataList[id].field20_0x42;
     return LEGOOBJ_ICON_WEIRDO;
