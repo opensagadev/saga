@@ -13369,22 +13369,19 @@ void edbriDoInput(nupad_s *pad) {
         if (edbri_nearest == -1) {
             edbriDetermineNearest(-1.0f);
         } else {
-            i32 index = edbri_nearest;
             if (pad->digital_buttons_pressed & 8) {
                 do {
-                    ++index;
-                    if (index == 64)
-                        index = 0;
-                } while (edBridges[index].instance_id == -1);
-                edbri_nearest = index;
+                    ++edbri_nearest;
+                    if (edbri_nearest == 64)
+                        edbri_nearest = 0;
+                } while (edBridges[edbri_nearest].instance_id == -1);
             }
             if (pad->digital_buttons_pressed & 2) {
                 do {
-                    --index;
-                    if (index == -1)
-                        index = 63;
-                } while (edBridges[index].instance_id == -1);
-                edbri_nearest = index;
+                    --edbri_nearest;
+                    if (edbri_nearest == -1)
+                        edbri_nearest = 63;
+                } while (edBridges[edbri_nearest].instance_id == -1);
             }
         }
         if (edbri_nearest != -1) {
@@ -13445,14 +13442,14 @@ void edbriDoInput(nupad_s *pad) {
             rotation = -0x2000;
         edbri_rotz = rotation;
     } else if (edbri_mode == 1) {
-        edbri_length += pad->analog_left_pad_up / 2500.0f;
-        edbri_length -= pad->analog_left_pad_down / 2500.0f;
+        edbri_length += static_cast<u32>(pad->analog_left_pad_up) / 2500.0f;
+        edbri_length -= static_cast<u32>(pad->analog_left_pad_down) / 2500.0f;
         if (edbri_length < 0.1f)
             edbri_length = 0.1f;
         if (edbri_length > 20.0f)
             edbri_length = 20.0f;
-        edbri_width += pad->analog_left_pad_right / 5000.0f;
-        edbri_width -= pad->analog_left_pad_left / 5000.0f;
+        edbri_width += static_cast<u32>(pad->analog_left_pad_right) / 5000.0f;
+        edbri_width -= static_cast<u32>(pad->analog_left_pad_left) / 5000.0f;
         if (edbri_width < 0.1f)
             edbri_width = 0.1f;
         if (edbri_width > 20.0f)
