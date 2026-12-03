@@ -1534,13 +1534,14 @@ void KaminoC_Update(WORLDINFO_s *world) {
         u8 old_state = kaminodisco.tile_state[kaminodisco.first_tile];
         kaminodisco.tile_state[kaminodisco.first_tile] = 1;
         NUVEC *position = NuSpecialGetPos(&kaminodisco.pending[kaminodisco.first_tile]);
-        for (i32 i = 0; i < 8 && !first_occupied; ++i) {
+        for (i32 i = 0; i < 8; ++i) {
             GameObject_s *object = Player[i];
             if (KaminoDiscoOccupied(object, position)) {
                 first_occupied = 1;
                 if (object == player)
                     occupied_by_player = kaminodisco.first_tile;
                 kaminodisco.tile_state[kaminodisco.first_tile] = 2;
+                break;
             }
         }
         if (old_state != kaminodisco.tile_state[kaminodisco.first_tile] &&
@@ -1549,13 +1550,14 @@ void KaminoC_Update(WORLDINFO_s *world) {
         old_state = kaminodisco.tile_state[kaminodisco.second_tile];
         kaminodisco.tile_state[kaminodisco.second_tile] = 1;
         position = NuSpecialGetPos(&kaminodisco.pending[kaminodisco.second_tile]);
-        for (i32 i = 0; i < 8 && !second_occupied; ++i) {
+        for (i32 i = 0; i < 8; ++i) {
             GameObject_s *object = Player[i];
             if (KaminoDiscoOccupied(object, position)) {
                 second_occupied = 1;
                 if (object == player)
                     occupied_by_player = kaminodisco.second_tile;
                 kaminodisco.tile_state[kaminodisco.second_tile] = 2;
+                break;
             }
         }
         if (old_state != kaminodisco.tile_state[kaminodisco.second_tile] &&
