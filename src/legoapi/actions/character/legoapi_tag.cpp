@@ -431,8 +431,8 @@ i32 TagCharacter(GameObject_s *source, GameObject_s *target, i32 mode) {
             return 0;
         target = Player[i];
     }
-    const u8 target_active = target->apiobj.flags_low >> 7;
-    const u8 source_active = source->apiobj.flags_low >> 7;
+    const u8 target_active = target->apiobj.is_player;
+    const u8 source_active = source->apiobj.is_player;
     const i32 result = TagCode(source, target, 0, 0, mode);
     if (result == 2) {
         const u8 flags = (source->tag_context_flags | 4) & ~8;
@@ -443,8 +443,8 @@ i32 TagCharacter(GameObject_s *source, GameObject_s *target, i32 mode) {
     }
     if (result == 0)
         return 0;
-    target->apiobj.flags_low = (target->apiobj.flags_low & 0x7f) | (source_active << 7);
-    source->apiobj.flags_low = (source->apiobj.flags_low & 0x7f) | (target_active << 7);
+    target->apiobj.is_player = source_active;
+    source->apiobj.is_player = target_active;
     return 1;
 }
 

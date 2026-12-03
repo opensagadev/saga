@@ -189,7 +189,7 @@ void Torpedo_UpdateJobbies(GameObject_s *object) {
     i32 player_index = -1;
     for (i32 index = 0; index < 2; ++index) {
         GameObject_s *player = Player[index];
-        if (player == NULL || (player->apiobj.flags_high & 0x10) == 0 || player->apiobj.field_0x287 != 0 ||
+        if (player == NULL || !player->apiobj.character || player->apiobj.field_0x287 != 0 ||
             !player->apiobj.player_controlled || (player->field_0xe20 & 0x20) != 0 || player->torpedo->count > 4 ||
             player->torpedo->steal_timer != 0.0f) {
             continue;
@@ -623,7 +623,7 @@ void DrawTorpedoTargetSprite(void *, unsigned char, float) {
 void DrawTorpedos(GameObject_s *object) {
     if (object->torpedo == NULL)
         return;
-    if (object->torpedo->target != NULL && static_cast<i8>(object->apiobj.flags_low) < 0)
+    if (object->torpedo->target != NULL && object->apiobj.is_player)
         DrawTorpedoTargetSprite(object->torpedo->target, object->torpedo->target_type,
                                 4.0f * object->torpedo_target_timer);
 
