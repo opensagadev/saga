@@ -1083,7 +1083,10 @@ i32 GetDefaultIdle(GameObject_s *obj) {
 
     void **animations = obj->apiobj.character_model->model_data_b;
     void *idle = animations[animation];
-    if ((animations[1] == NULL || (obj->field_0xe22 & 1) != 0 || obj->field_0xe32 == 1) && idle != NULL) {
+    if (animations[1] == NULL && idle != NULL) {
+        return animation;
+    }
+    if (((obj->field_0xe22 & 1) != 0 || obj->field_0xe32 == 1) && idle != NULL) {
         return animation;
     }
     return 1;

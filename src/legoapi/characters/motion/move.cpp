@@ -1204,81 +1204,67 @@ static void MoveAnim_Check(GameObject_s *object) {
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
     i16 requested = packet.requested_animation;
     const i16 previous = packet.previous_animation;
-    if (object->released_movement_animation == -1)
-        goto check_hold;
-reset_hold:
-    object->movement_animation_hold_timer = 0.1f;
-    object->held_movement_animation = -1;
-check_release:
+
+    // Briefly hold the previous locomotion clip when switching between moving animations.
+    if (object->released_movement_animation == -1 && requested != previous &&
+        ((ActionInfo[requested].flags & 7) != 0 || requested == CHARACTER_ANIMATION_IDLE ||
+         requested == CHARACTER_ANIMATION_ALT_IDLE) &&
+        (ActionInfo[previous].flags & 7) != 0 && (ActionInfo[requested].flags & 4) == 0) {
+        if (object->held_movement_animation != -1) {
+            object->movement_animation_hold_timer -= FRAMETIME;
+            if (object->movement_animation_hold_timer <= 0.0f) {
+                object->held_movement_animation = -1;
+            } else {
+                packet.requested_animation = object->held_movement_animation;
+            }
+        } else {
+            object->movement_animation_hold_timer = 0.1f;
+            if (packet.blending == 0) {
+                bool retain_previous = false;
+                if (previous == CHARACTER_ANIMATION_RUN) {
+                    retain_previous = requested == CHARACTER_ANIMATION_WALK ||
+                                      requested == CHARACTER_ANIMATION_TIPTOE || requested == CHARACTER_ANIMATION_IDLE;
+                } else if (previous == CHARACTER_ANIMATION_SABER_RUN) {
+                    retain_previous = requested == CHARACTER_ANIMATION_SABER_TIPTOE ||
+                                      requested == CHARACTER_ANIMATION_SABER_WALK ||
+                                      requested == (GetGameCharacterData(object)->field275_0x116 == 0 &&
+                                                            (object->apiobj.character_data->model_flags & 0x80) != 0
+                                                        ? 118
+                                                        : CHARACTER_ANIMATION_ALT_IDLE);
+                }
+                if (retain_previous) {
+                    packet.requested_animation = previous;
+                    object->held_movement_animation = previous;
+                }
+            }
+        }
+    } else {
+        object->movement_animation_hold_timer = 0.1f;
+        object->held_movement_animation = -1;
+    }
+
+    // Briefly keep a moving clip when it is released back to idle.
     requested = packet.requested_animation;
-    {
-        const u32 requested_flags = ActionInfo[requested].flags;
-        if (requested == previous || (requested_flags & 7) == 0 ||
-            (previous != CHARACTER_ANIMATION_ALT_IDLE && previous != CHARACTER_ANIMATION_IDLE) ||
-            (requested_flags & 4) != 0)
-            goto reset_release;
+    if (object->held_movement_animation == -1 && requested != previous && (ActionInfo[requested].flags & 7) != 0 &&
+        (previous == CHARACTER_ANIMATION_IDLE || previous == CHARACTER_ANIMATION_ALT_IDLE) &&
+        (ActionInfo[requested].flags & 4) == 0) {
         if (object->released_movement_animation != -1) {
             object->movement_animation_release_timer -= FRAMETIME;
             if (object->movement_animation_release_timer <= 0.0f)
                 object->movement_animation_release_timer = -1.0f;
             else
                 packet.requested_animation = object->released_movement_animation;
-            return;
-        }
-        object->movement_animation_hold_timer = 0.1f;
-        if (packet.blending == 0 && (requested_flags & 3) != 0) {
-            packet.requested_animation = previous;
-            object->released_movement_animation = previous;
-        }
-        return;
-    }
-reset_release:
-    object->movement_animation_release_timer = 0.1f;
-    object->released_movement_animation = -1;
-    return;
-check_hold:
-    if (requested == previous)
-        goto reset_hold;
-    {
-        const u32 requested_flags = ActionInfo[requested].flags;
-        if (((requested_flags & 7) == 0 && requested != CHARACTER_ANIMATION_ALT_IDLE &&
-             requested != CHARACTER_ANIMATION_IDLE) ||
-            (ActionInfo[previous].flags & 7) == 0 || (requested_flags & 4) != 0)
-            goto reset_hold;
-    }
-    if (object->held_movement_animation != -1) {
-        object->movement_animation_hold_timer -= FRAMETIME;
-        if (object->movement_animation_hold_timer <= 0.0f) {
-            object->held_movement_animation = -1;
         } else {
-            packet.requested_animation = object->held_movement_animation;
-            goto reset_release;
+            object->movement_animation_hold_timer = 0.1f;
+            if (packet.blending == 0 && (ActionInfo[requested].flags & 3) != 0) {
+                packet.requested_animation = previous;
+                object->released_movement_animation = previous;
+            }
         }
     } else {
-        object->movement_animation_hold_timer = 0.1f;
-        if (packet.blending == 0) {
-            bool retain_previous = false;
-            if (previous == CHARACTER_ANIMATION_RUN) {
-                retain_previous = requested == CHARACTER_ANIMATION_WALK || requested == CHARACTER_ANIMATION_TIPTOE ||
-                                  requested == CHARACTER_ANIMATION_IDLE;
-            } else if (previous == CHARACTER_ANIMATION_SABER_RUN) {
-                const GAMECHARACTERDATA *game_character =
-                    static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-                const i16 alternate_idle =
-                    game_character->field275_0x116 != 0
-                        ? CHARACTER_ANIMATION_ALT_IDLE
-                        : static_cast<i16>((object->apiobj.character_data->model_flags & 0x80) != 0 ? 118 : 25);
-                retain_previous = requested == CHARACTER_ANIMATION_SABER_TIPTOE ||
-                                  requested == CHARACTER_ANIMATION_SABER_WALK || requested == alternate_idle;
-            }
-            if (retain_previous) {
-                packet.requested_animation = previous;
-                object->held_movement_animation = previous;
-                goto reset_release;
-            }
-        }
+        object->movement_animation_release_timer = 0.1f;
+        object->released_movement_animation = -1;
     }
-    goto check_release;
 }
 
 static __attribute__((noinline)) void ShieldCode(GameObject_s *object) {
@@ -1804,8 +1790,7 @@ static void JediLightCode(GameObject_s *object) {
 
 static void ShootThisFrame(GameObject_s *object, i32 bolt_id, i32 flags) {
     if (object == Player[0] && nextShootTarget.Get() != NULL) {
-        NuMechPtr<MechObjectInterface, 4> empty_target;
-        nextShootTarget = empty_target;
+        nextShootTarget = NuMechPtr<MechObjectInterface, 4>(NULL);
     }
     if ((object->apiobj.field_0x1f4 & 0x40000) != 0 && object->apiobj.field_0x27c != -1)
         return;
@@ -5843,7 +5828,7 @@ void StartLunge(GameObject_s *object, f32 speed, f32 height) {
         }
         SelectOpponent(object, 2.0f, 1.0f, 2, 0);
     }
-    lungeTarget = NuMechPtr<MechObjectInterface, 4>();
+    lungeTarget = NuMechPtr<MechObjectInterface, 4>(NULL);
 
     if ((object->apiobj.character_data->model_flags & 8) != 0)
         SetWeaponOut(object);
@@ -7510,7 +7495,7 @@ void StartQuickShoot(GameObject_s *object, i32 action) {
     i32 flags = 1 + 2 * fire_now;
     bolt_id = BoltType_FindIDByCreature(object, 0);
     if (object == Player[0] && nextShootTarget.Get() != NULL)
-        nextShootTarget = NuMechPtr<MechObjectInterface, 4>();
+        nextShootTarget = NuMechPtr<MechObjectInterface, 4>(NULL);
     if ((object->apiobj.field_0x1f4 & 0x40000) == 0 || object->apiobj.field_0x27c == -1) {
         if ((object->apiobj.character_data->model_flags & 0x2000) == 0)
             NewBuzzFrames(object->pad_gamepad->pad, 2, 0);
@@ -7947,10 +7932,9 @@ NUVEC *GetZapOrigin(GameObject_s *object) {
     if (object->apiobj.field_0x288 != 0) {
         PLAYERCHARACTERCONFIG_s *config = object->apiobj.character_data->player_config;
         i32 joint = config->weapon_shoot_joints[0];
-        if (joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
-            return reinterpret_cast<NUVEC *>(&object->joint_matrices[joint].m30);
+        if (joint == -1 || object->apiobj.character_model->points_of_interest[joint] == NULL) {
+            joint = config->weapon_joints[0];
         }
-        joint = config->weapon_joints[0];
         if (joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
             return reinterpret_cast<NUVEC *>(&object->joint_matrices[joint].m30);
         }
