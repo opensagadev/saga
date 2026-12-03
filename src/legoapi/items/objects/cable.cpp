@@ -216,7 +216,7 @@ void ReleaseCable(CABLE_s *cable, i32 snapped) {
     cable->released = 1;
     if (cable->target != NULL) {
         cable->target->time_based_update_disabled = 0;
-        cable->target->field_0xf01 &= static_cast<u8>(~2u);
+        cable->target->being_towed = 0;
     }
     if (snapped) {
         GameAudio_PlaySfxById(GetSfxId("TowCable_Snap"), cable->points, 1, 0);
@@ -446,7 +446,7 @@ void UpdateCables() {
         target = cable->target;
         if (target != NULL && (target->apiobj.field_0x1f8 & 0x1000)) {
             if (target->id != id_ATAT) {
-                target->field_0xf01 |= 2;
+                target->being_towed = 1;
                 AIScriptSetBaseScriptStateByName(&cable->target->ai.script_process, "BeingTowed");
                 GameObject_s *towed = cable->target;
                 GameObject_s *owner = cable->source;

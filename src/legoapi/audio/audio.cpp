@@ -1176,7 +1176,7 @@ void PlayGruntSfx(GameObject_s *object) {
         if ((character->model_flags & 0x44002010) != 0) {
             return;
         }
-        if ((object->field_0xf01 & 8) != 0) {
+        if (object->is_female) {
             sfx = GameAudio->sfx_ids[0x14];
         } else {
             sfx = GameAudio->sfx_ids[0x15];
@@ -1200,7 +1200,7 @@ void PlayHurtSfx(GameObject_s *object) {
     if ((character->model_flags & 0x44002010) != 0) {
         goto extra;
     }
-    if ((object->field_0xf01 & 8) != 0) {
+    if (object->is_female) {
         sfx = GameAudio->sfx_ids[0x16];
     } else {
         sfx = GameAudio->sfx_ids[0x17];
@@ -1241,7 +1241,7 @@ void PlayDieSfx(GameObject_s *object) {
             } else if ((flags & 0x10) != 0) {
                 sfx = GameAudio->sfx_ids[0x1a];
             } else if ((flags & 0x40000000) == 0) {
-                if ((object->field_0xf01 & 8) != 0) {
+                if (object->is_female) {
                     sfx = GameAudio->sfx_ids[0x1b];
                 } else {
                     sfx = GameAudio->sfx_ids[0x1c];

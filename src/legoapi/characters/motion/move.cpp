@@ -9070,7 +9070,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                        ((CInfo[object->character_context].flags & 1) == 0 || SuperCarry_Carrying(object) ||
                         (object->character_context == 0x20 && object->speeder_hack)) &&
                        object->delayed_turn_timer <= 0.0f && object->character_context != 0x13 &&
-                       (object->field_0xf01 & 2) == 0 &&
+                       !object->being_towed &&
                        (object->character_context != 0 || object->context_variant_flags < 0 ||
                         object->action_movement_state == 0 || object->action_movement_state == 5 ||
                         object->action_movement_state == 8)) {

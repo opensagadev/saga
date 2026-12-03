@@ -2471,7 +2471,7 @@ static f32 Condition_CanHearRadio(AISYS *, AISCRIPTPROCESS *, AIPACKET *, char *
 }
 
 static f32 Condition_BeingTowed(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *, void *) {
-    if (packet != NULL && (packet->owner->apiobj.objptr->field_0xf01 & 2) != 0)
+    if (packet != NULL && packet->owner->apiobj.objptr->being_towed)
         return 1.0f;
     return 0.0f;
 }

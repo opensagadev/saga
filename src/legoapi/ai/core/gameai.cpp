@@ -1734,7 +1734,7 @@ i32 oneAtOnce_CanAttack(GameObject_s *object, GameObject_s *opponent) {
     if (object == NULL) {
         return 0;
     }
-    if ((object->field_0xf01 & 0x20) == 0) {
+    if (!object->use_one_at_once) {
         return 1;
     }
     if (object->one_at_once_player == 0xff) {
@@ -1801,7 +1801,7 @@ void oneAtOnce_MaintainArray() {
         GameObject_s *object = &Obj[index];
         const u16 character_flags = APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER;
         if (object == NULL || (object->apiobj.field_0x1f8 & character_flags) != character_flags ||
-            object->ai.opponent == NULL || (object->field_0xf01 & 0x20) == 0) {
+            object->ai.opponent == NULL || !object->use_one_at_once) {
             continue;
         }
 
@@ -1901,7 +1901,8 @@ void GameAIProcess() {
                 object->ai.capabilities |= 0x00800000;
         }
         object->reverse_velocity = 0;
-        object->field_0xf01 &= 0x3f;
+        object->ai_can_use_tightropes = 0;
+        object->ai_can_use_ledges = 0;
         object->field_0xf02 &= 0xfc;
         object->field_0x107e = 0;
         if (object->use_action_frames != 0) {

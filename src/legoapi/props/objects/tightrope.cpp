@@ -608,7 +608,7 @@ void TightRope_MoveCode(GameObject_s *object, i32 jump_pressed) {
             return;
         }
     }
-    if (!object->apiobj.player_controlled && (object->field_0xf01 & 0x40) == 0) {
+    if (!object->apiobj.player_controlled && !object->ai_can_use_tightropes) {
         return;
     }
     TightRope_Attach(object, WORLD);

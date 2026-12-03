@@ -54,7 +54,7 @@ static inline void Ledge_TryAttach(WORLDINFO_s *world, GameObject_s *object) {
                 return;
         }
     }
-    if (!(!object->apiobj.player_controlled && !(object->field_0xf01 & 0x80))) {
+    if (!(!object->apiobj.player_controlled && !object->ai_can_use_ledges)) {
         f32 radius = 3.0f * object->apiobj.field_0x1dc;
         NUVEC minimum = {object->apiobj.collision_position.x - radius, object->apiobj.collision_position.y,
                          object->apiobj.collision_position.z - radius};
