@@ -5671,18 +5671,12 @@ static void edgracbChangeInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
         NuGScnGetSpecial(&special, edbits_base_scene, i);
         if (NuSpecialExistsFn(&special) != 0)
             name = NuSpecialGetName(&special);
-        if (edgra_filter && NuStrNCmp(edgra_filter_string, name, NuStrLen(edgra_filter_string))) {
-            if (!selected)
-                continue;
-            eduiMenuAddItem(edgra_changeinstance_menu,
-                            eduiItemCheckCreate(i, edblack, selected, 1, edgracbChangeInstanceType, name));
-            ++added;
-        } else {
+        if (!edgra_filter || !NuStrNCmp(edgra_filter_string, name, NuStrLen(edgra_filter_string)) || selected) {
             eduiMenuAddItem(edgra_changeinstance_menu,
                             eduiItemCheckCreate(i, edblack, selected, 1, edgracbChangeInstanceType, name));
             ++added;
         }
-        if (selected) {
+        if (selected == 1) {
             selected_found = 1;
             edgra_changeinstance_menu->selected = edui_last_item;
         }
@@ -5690,8 +5684,8 @@ static void edgracbChangeInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     if (added == 1)
         eduiMenuAddItem(edgra_changeinstance_menu, eduiItemSelCreate(1, edgrey, 0, 0, NULL, "All Instances Filtered"));
     eduiMenuAttach(parent, edgra_changeinstance_menu);
-    edgra_changeinstance_menu->y = parent->y + 40;
     edgra_changeinstance_menu->x = parent->x + 10;
+    edgra_changeinstance_menu->y = parent->y + 40;
     if (selected_found)
         edgra_changeinstance_menu->field_0c = edgra_changeinstance_menu->selected;
 }
@@ -5700,7 +5694,7 @@ static void edgracbInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     edgra_instance_menu =
         eduiMenuCreate(70, 70, 220, 250, ed_fnt, edgracbCancelInstanceMenu,
                        const_cast<char *>(edgra_filter ? "Base Instance Select (Filtered)" : "Base Instance Select"));
-    if (!edbits_base_scene || !edgra_instance_menu)
+    if (!edgra_instance_menu || !edbits_base_scene)
         return;
     i32 selected_found = 0;
     i32 added = 1;
@@ -5712,18 +5706,12 @@ static void edgracbInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
         if (NuSpecialExistsFn(&special))
             name = NuSpecialGetName(&special);
         const i32 selected = i == edgra_instance_type;
-        if (edgra_filter && NuStrNCmp(edgra_filter_string, name, NuStrLen(edgra_filter_string))) {
-            if (!selected)
-                continue;
-            eduiMenuAddItem(edgra_instance_menu,
-                            eduiItemCheckCreate(i, edblack, selected, 1, edgracbSetInstanceType, name));
-            ++added;
-        } else {
+        if (!edgra_filter || !NuStrNCmp(edgra_filter_string, name, NuStrLen(edgra_filter_string)) || selected) {
             eduiMenuAddItem(edgra_instance_menu,
                             eduiItemCheckCreate(i, edblack, selected, 1, edgracbSetInstanceType, name));
             ++added;
         }
-        if (selected != 0) {
+        if (selected == 1) {
             selected_found = 1;
             edgra_instance_menu->selected = edui_last_item;
         }
@@ -7527,15 +7515,7 @@ extern "C" {
         Music.requested_track = static_cast<i16>(track);
         Music.pause_requested = false;
         Music.stream_status_delay[primary_stream] = 0;
-        if (NOSOUND == 0 && NOMUSIC == 0) {
-            const i32 stream = 1 - primary_stream;
-            NuSound3StopStereoStream(stream);
-            NuSound3PlayStereoV(NUSOUNDPLAYTOK_STEREOSTREAM, stream, NUSOUNDPLAYTOK_SAMPLE, track, NUSOUNDPLAYTOK_VOL,
-                                0, NUSOUNDPLAYTOK_STARTOFFSET, static_cast<f64>(seek_offset), NUSOUNDPLAYTOK_ONESHOT,
-                                NUSOUNDPLAYTOK_END);
-            Music.secondary_stream = static_cast<i16>(stream);
-            Music.transition_frames = 0;
-        }
+        MusicPlayStream(1 - primary_stream, track, seek_offset);
         Music.seek_offset = 0.0f;
     }
 
@@ -10114,21 +10094,25 @@ extern "C" {
         const f32 end_time = now + timeincrement;
         f32 emission_time = now - duration;
         if (key->previous_allocated_chunk_count == 0) {
-            const f32 thinning =
-                forced_debris_thinning == 0
-                    ? (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level)
-                    : debris_thinning_level;
-            DebReAlloc(key, static_cast<i32>(static_cast<f32>(effect->max_particles) / thinning));
+            if (forced_debris_thinning != 0)
+                DebReAlloc(key, static_cast<i32>(effect->max_particles / debris_thinning_level));
+            else
+                DebReAlloc(key, static_cast<i32>(effect->max_particles /
+                                                 (effect->thinning < debris_thinning_level ? effect->thinning
+                                                                                           : debris_thinning_level)));
         }
 
         key->field_184 = 1;
         if (key->allocated_chunk_count <= 0) {
             return;
         }
-        const f32 thinning = forced_debris_thinning == 0
-                                 ? (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level)
-                                 : debris_thinning_level;
-        const f32 emission_interval = 1.0f / (static_cast<f32>(effect->frequency) / thinning);
+        f32 emission_interval;
+        if (forced_debris_thinning != 0)
+            emission_interval = 1.0f / (effect->frequency / debris_thinning_level);
+        else
+            emission_interval = 1.0f / (effect->frequency / (effect->thinning < debris_thinning_level
+                                                                  ? effect->thinning
+                                                                  : debris_thinning_level));
         key->emission_epoch = emission_time;
         emission_time += emission_interval;
         for (i32 remaining = 999; emission_time < end_time && remaining != 0; --remaining) {
@@ -10979,11 +10963,12 @@ void DebrisProcessGeneration() {
                 key->field_184 = 1;
             if (key->field_184 != 0 && key->previous_allocated_chunk_count == 0) {
                 DebReAlloc(key, effect->max_particles);
-                const f32 thinning =
-                    forced_debris_thinning != 0
-                        ? debris_thinning_level
-                        : (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level);
-                DebReAlloc(key, static_cast<i32>(effect->max_particles / thinning));
+                if (forced_debris_thinning != 0)
+                    DebReAlloc(key, static_cast<i32>(effect->max_particles / debris_thinning_level));
+                else
+                    DebReAlloc(key, static_cast<i32>(effect->max_particles /
+                                                     (effect->thinning < debris_thinning_level ? effect->thinning
+                                                                                               : debris_thinning_level)));
             }
         }
         const f32 elapsed = now - key->last_update_time;
@@ -11000,6 +10985,7 @@ void DebrisProcessGeneration() {
             const f32 thinning = effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level;
             emission_interval = 1.0f / (frequency / thinning);
         }
+
         f32 emission_time = key->emission_epoch + emission_interval;
         f32 pause = 0.0f;
         i32 emission = 1;
@@ -11251,6 +11237,30 @@ extern "C" {
         _NuTimeBarSlotEnd(0, 12);
     }
 
+    static inline void DebrisStartShotSounds(i32 *handle, i32 effect, NUVEC *position) {
+        if (debkeydata[*handle].process_collision_sound == 0)
+            return;
+        f32 range = debtab[effect]->sound_range_override;
+        if (range == 0.0f)
+            range = debtab[effect]->sound_range;
+        if (range == 0.0f)
+            range = debtab[effect]->clip_extent;
+        f32 volume = 0.0f;
+        if (debkeydata[*handle].cutoff_distance < range) {
+            for (i32 i = 0; i < 4; i++) {
+                if (debtab[effect]->sounds[i].sfx_id != -1)
+                    SetSfxBit_On(debtab[effect]->sounds[i].sfx_id);
+            }
+            volume = (range - debkeydata[*handle].cutoff_distance) / range;
+        }
+        if (debkeydata[*handle].cutoff_distance < range) {
+            for (i32 i = 0; i < 4; i++) {
+                if (debtab[effect]->sounds[i].sfx_id != -1 && debtab[effect]->sounds[i].control == 1)
+                    PlaySfxByIdEx(debtab[effect]->sounds[i].sfx_id, position, volume, 1.0f);
+            }
+        }
+    }
+
     void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, NUVEC *position, NUVEC *emitter_momentum,
                                     NUVEC *particle_momentum, i32 count) {
         if (debris_suspended != 0)
@@ -11268,27 +11278,7 @@ extern "C" {
         key->field_1e4 -= offset;
         key->emission_epoch = key->last_update_time;
         debkeydata[*handle].cutoff_distance = CameraEmitterDistance(position);
-        if (debkeydata[*handle].process_collision_sound != 0) {
-            f32 range = debtab[effect]->sound_range_override;
-            if (range == 0.0f)
-                range = debtab[effect]->sound_range;
-            if (range == 0.0f)
-                range = debtab[effect]->clip_extent;
-            f32 volume = 0.0f;
-            if (debkeydata[*handle].cutoff_distance < range) {
-                for (i32 i = 0; i < 4; i++) {
-                    if (debtab[effect]->sounds[i].sfx_id != -1)
-                        SetSfxBit_On(debtab[effect]->sounds[i].sfx_id);
-                }
-                volume = (range - debkeydata[*handle].cutoff_distance) / range;
-            }
-            if (debkeydata[*handle].cutoff_distance < range) {
-                for (i32 i = 0; i < 4; i++) {
-                    if (debtab[effect]->sounds[i].sfx_id != -1 && debtab[effect]->sounds[i].control == 1)
-                        PlaySfxByIdEx(debtab[effect]->sounds[i].sfx_id, position, volume, 1.0f);
-                }
-            }
-        }
+        DebrisStartShotSounds(handle, effect, position);
         if (emitter_momentum != NULL) {
             DebrisEmitterMomentum(*handle, emitter_momentum->x, emitter_momentum->y, emitter_momentum->z);
         }
@@ -13055,12 +13045,14 @@ void edbriDetermineNearest(float distance) {
 
 extern "C" {
 extern "C" i32 edbriLoadPage(char *path, void *gscn) {
-    i32 page;
-    for (page = 0; page < 8; ++page) {
-        if (!edbri_page_used[page])
+    i32 page = -1;
+    for (i32 index = 0; index < 8; ++index) {
+        if (!edbri_page_used[index]) {
+            page = index;
             break;
+        }
     }
-    if (page == 8)
+    if (page == -1)
         return -1;
     EdFileSetMedia(1);
     if (!EdFileOpen(path, NUFILE_READ))
@@ -13383,22 +13375,19 @@ void edbriDoInput(nupad_s *pad) {
         if (edbri_nearest == -1) {
             edbriDetermineNearest(-1.0f);
         } else {
-            i32 index = edbri_nearest;
             if (pad->digital_buttons_pressed & 8) {
                 do {
-                    ++index;
-                    if (index == 64)
-                        index = 0;
-                } while (edBridges[index].instance_id == -1);
-                edbri_nearest = index;
+                    ++edbri_nearest;
+                    if (edbri_nearest == 64)
+                        edbri_nearest = 0;
+                } while (edBridges[edbri_nearest].instance_id == -1);
             }
             if (pad->digital_buttons_pressed & 2) {
                 do {
-                    --index;
-                    if (index == -1)
-                        index = 63;
-                } while (edBridges[index].instance_id == -1);
-                edbri_nearest = index;
+                    --edbri_nearest;
+                    if (edbri_nearest == -1)
+                        edbri_nearest = 63;
+                } while (edBridges[edbri_nearest].instance_id == -1);
             }
         }
         if (edbri_nearest != -1) {
@@ -13459,14 +13448,14 @@ void edbriDoInput(nupad_s *pad) {
             rotation = -0x2000;
         edbri_rotz = rotation;
     } else if (edbri_mode == 1) {
-        edbri_length += pad->analog_left_pad_up / 2500.0f;
-        edbri_length -= pad->analog_left_pad_down / 2500.0f;
+        edbri_length += static_cast<u32>(pad->analog_left_pad_up) / 2500.0f;
+        edbri_length -= static_cast<u32>(pad->analog_left_pad_down) / 2500.0f;
         if (edbri_length < 0.1f)
             edbri_length = 0.1f;
         if (edbri_length > 20.0f)
             edbri_length = 20.0f;
-        edbri_width += pad->analog_left_pad_right / 5000.0f;
-        edbri_width -= pad->analog_left_pad_left / 5000.0f;
+        edbri_width += static_cast<u32>(pad->analog_left_pad_right) / 5000.0f;
+        edbri_width -= static_cast<u32>(pad->analog_left_pad_left) / 5000.0f;
         if (edbri_width < 0.1f)
             edbri_width = 0.1f;
         if (edbri_width > 20.0f)
@@ -15819,8 +15808,7 @@ void FileLoadSingleEffectType(debinftype *effect, i32 version, char category) {
 
 extern "C" {
     // Parts-page loader (edppLoadPage @0x36c630).
-    i32 edppLoadPage(char *path, i32 flag, usize scene) {
-        const i8 page_type = static_cast<i8>(flag);
+    i32 edppLoadPage(char *path, char page_type, usize scene) {
         const i8 category = page_type == 6 ? 1 : page_type;
         i32 page_index;
         if (page_type == 0) {
@@ -15860,7 +15848,7 @@ extern "C" {
         if (requested + edpp_types_used > EDPP_MAX_TYPES) {
             edbits_types_error = 300;
             skipped = requested + edpp_types_used - EDPP_MAX_TYPES;
-            requested = EDPP_MAX_TYPES - edpp_types_used;
+            requested -= skipped;
         }
 
         // The request was clamped to the free slot count above, so the
@@ -15981,17 +15969,12 @@ extern "C" {
         EdFileClose();
         edppDetermineNearest(1.0f);
 
-        switch (page_type) {
-            case 0:
-                edbits_particle_general_page = page_index;
-                break;
-            case 1:
-                edbits_particle_level_page = page_index;
-                break;
-            case 5:
-                edbits_particle_char_page = page_index;
-                break;
-        }
+        if (page_type == 0)
+            edbits_particle_general_page = page_index;
+        else if (page_type == 5)
+            edbits_particle_char_page = page_index;
+        else if (page_type == 1)
+            edbits_particle_level_page = page_index;
         return page_index;
     }
 
@@ -17388,11 +17371,7 @@ extern "C" {
             } else {
                 clump->unknown_25 = EdFileReadChar();
                 clump->unknown_26 = EdFileReadChar();
-                if (version == 5) {
-                    clump->kind = 1;
-                } else {
-                    clump->kind = EdFileReadChar();
-                }
+                clump->kind = version == 5 ? 1 : EdFileReadChar();
             }
 
             if (version < 4) {
@@ -17430,7 +17409,7 @@ extern "C" {
                     clump->field_42 = 1;
                     clump->field_43 = 1;
                     clump->field_44 = 0.05f;
-                } else {
+                } else if (clump->kind == 3) {
                     clump->field_42 = 0;
                     clump->field_43 = 0;
                     clump->field_44 = 0.0f;
@@ -17442,7 +17421,7 @@ extern "C" {
             }
 
             i32 skipped_individuals = 0;
-            if (clump->kind == 3) {
+            if (version >= 6 && clump->kind == 3) {
                 if (edgra_ind_clumps_used == EDGRA_MAX_INDIVIDUAL_CLUMPS) {
                     skipped_individuals = clump->element_count;
                     clump->element_count = 0;
@@ -17487,6 +17466,7 @@ extern "C" {
             } else {
                 edgra_page_vectors_valid[page] = 0;
             }
+            const i32 edit_mode = edbits_editmode;
             if (clump->element_count < 4) {
                 clump->element_count = 4;
             }
@@ -17494,9 +17474,9 @@ extern "C" {
             if (clump->special_index == -1) {
                 clump->element_count = 0;
             }
-            if (file_index % edgra_clumpthin != 0 && edbits_editmode == 0) {
+            if (file_index % edgra_clumpthin != 0 && edit_mode == 0) {
                 clump->element_count = 0;
-            } else if (edgra_elementthin != 1 && edbits_editmode == 0) {
+            } else if (edgra_elementthin != 1 && edit_mode == 0) {
                 clump->element_count = (clump->element_count + edgra_elementthin - 1) / edgra_elementthin;
             }
 
@@ -23226,12 +23206,14 @@ static void edanimcbSetBouncyPlayerGrav(eduimenu_s *, eduiitem_s *item, u32) {
 
 extern "C" {
     i32 edanimLoadPage(char *path, NUGSCN *scene) {
-        i32 page;
-        for (page = 0; page < 8; ++page) {
-            if (edanim_page_used[page] == 0)
+        i32 page = -1;
+        for (i32 index = 0; index < 8; ++index) {
+            if (edanim_page_used[index] == 0) {
+                page = index;
                 break;
+            }
         }
-        if (page == 8)
+        if (page == -1)
             return -1;
         EdFileSetMedia(1);
         if (EdFileOpen(path, NUFILE_READ) == 0)
@@ -23278,9 +23260,13 @@ extern "C" {
                     }
                 } else {
                     i32 interval = EdFileReadInt();
-                    AnimParams[slot].effect_intervals[effect] = interval > 0    ? interval * 60
-                                                                : interval == 0 ? 0
-                                                                                : -60 / interval;
+                    if (interval > 0) {
+                        AnimParams[slot].effect_intervals[effect] = interval * 60;
+                    } else if (interval < 0) {
+                        AnimParams[slot].effect_intervals[effect] = -60 / interval;
+                    } else {
+                        AnimParams[slot].effect_intervals[effect] = 0;
+                    }
                 }
                 AnimParams[slot].effect_flags[effect] = EdFileReadInt();
                 EdFileReadNuVec(reinterpret_cast<NUVEC *>(AnimParams[slot].effect_positions[effect]));
@@ -23326,8 +23312,8 @@ extern "C" {
         EdFileClose();
         edanim_page_used[page] = 1;
         edanim_page_scene[page] = scene;
-        edanim_next_param = count;
         edbits_anim_page = page;
+        edanim_next_param = count;
         edanim_particle_mode = 0;
         edanim_nearest = -1;
         edanim_nearest_param_id = -1;
