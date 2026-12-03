@@ -52,7 +52,7 @@ i32 SuperCarry_UseActionButton = 0;
 i32 SuperCarry_PutDownDrop = 1;
 f32 SUPERCARRY_JUMPSPEED = 1.4f;
 
-static __used__ i32 SuperCarry_TurnBlowupBackOn(GIZMOBLOWUP_s *blowup, NUVEC *position, u16 angle, i32 keep_matrix);
+static i32 SuperCarry_TurnBlowupBackOn(GIZMOBLOWUP_s *blowup, NUVEC *position, u16 angle, i32 keep_matrix);
 
 TAKEOVEROBJECT_s takeoverobjects[8];
 i32 num_takeoverobjects;
@@ -69,7 +69,7 @@ static void SuperCarry_PartImpact(PART_s *part) {
 }
 
 // Original 0x4fabc0, 347 bytes. The original returns an integer.
-static __used__ i32 SuperCarry_TurnBlowupBackOn(GIZMOBLOWUP_s *blowup, NUVEC *position, u16 angle, i32 keep_matrix) {
+static i32 SuperCarry_TurnBlowupBackOn(GIZMOBLOWUP_s *blowup, NUVEC *position, u16 angle, i32 keep_matrix) {
     blowup->state_flags |= 0x80;
     blowup->visibility_flags |= 0x40;
     GizBlowup_Respawn(blowup);

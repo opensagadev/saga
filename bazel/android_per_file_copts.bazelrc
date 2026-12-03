@@ -103,6 +103,7 @@ build:target --per_file_copt=^src/legoapi/actions/movement/climbing\.cpp$@-O3
 # Super-carry movement is optimized in the target; its state dispatch and
 # animation-speed selection are folded before the trig-table update.
 build:target --per_file_copt=^src/legoapi/actions/movement/carrying\.cpp$@-O3
+build:target --per_file_copt=^src/legoapi/actions/movement/carrying\.cpp$@-fno-ipa-cp
 build:target --per_file_copt=^src/MechInputTouch/MechEdgeStopAddon\.cpp$@-O3
 build:target --per_file_copt=^src/MechInputTouch/MechJumpAutopilotAddon\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/render/core/screen\.cpp$@-O3
