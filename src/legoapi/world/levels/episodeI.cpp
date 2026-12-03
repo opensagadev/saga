@@ -228,8 +228,8 @@ void SetPodMergeAnims(ANIMPACKET_s *packet, i32 index) {
     a->requested_animation = 1;
     a->frame = frame;
     float m = pod_animtime[index];
-    a->time = m;
-    a->time2 = m;
+    a->blend_source_time = m;
+    a->blend_target_time = m;
     a->field_0x44 = fabsf(pod_roll[index]);
 }
 
@@ -648,7 +648,7 @@ void GunganA_Update(WORLDINFO_s *world) {
         // Normal limits: four neutrals and fourteen enemies; low-end: three/six.
         i32 nh = (g_lowEndLevelBehaviour == 0) ? 14 : 6;
         i32 nb = (g_lowEndLevelBehaviour == 0) ? 4 : 3;
-        GameObject_s *obj;
+        GameObject_s *obj = NULL;
         if (nb > active_neutral_count) {
             i32 nv = (gungan_a.model_index + 1) % 4;
             gungan_a.model_index = (i16)nv;
@@ -666,16 +666,12 @@ void GunganA_Update(WORLDINFO_s *world) {
                 obj = AddDynamicCreature(id_BATTLEDROID, &grp->pos, grp->rot, "Battledroid", &grp->pathinfo, NULL, 0,
                                          NULL, NULL, 0, 0);
             }
-        } else {
-            goto reset_spawn_timer;
         }
         if (obj != NULL) {
-            const bool normal = g_lowEndLevelBehaviour == 0;
-            obj->ai.locator = gungan_a.targets[r];
-            if (normal)
+                obj->ai.locator = gungan_a.targets[r];
+            if (g_lowEndLevelBehaviour == 0)
                 obj->field_0xf04_bit7 = 0;
         }
-    reset_spawn_timer:
         gungan_a.spawn_timer = 0.25f - NuFloatRand(NULL) * 0.5f;
     }
 }
@@ -720,7 +716,7 @@ void RescueC_Init(WORLDINFO_s *world) {
         g->draw_flags |= 2;
     if ((g = GizmoBlowUp_FindByName(world, "flower_tub1")) != NULL)
         g->draw_flags |= 2;
-    char buf[0x1c];
+    char buf[0x14];
     for (i32 i = 1; i <= 9; i++) {
         sprintf(buf, "window_balcony%d", i);
         if ((g = GizmoBlowUp_FindByName(world, buf)) != NULL) {
@@ -861,26 +857,33 @@ void PodRaceUpdate(WORLDINFO_s *world, float dt) {
                 }
             }
             float length = NuFsqrt(length_sq);
-            if ((pod->start >= 1.0f) || length != 0.0f) {
-                if (pod->start < 1.0f) {
-                    float ratio = PodRace->mushroom_timer / PodRace->prev_lap_display;
-                    if (ratio > 1.0f)
-                        ratio = 1.0f;
-                    float speed = pod->speed;
-                    if (WORLD->current_level == PODRACEB_LDATA && Lap == 1) {
-                        speed /= 0.995f;
-                        if (ratio < 0.01f)
-                            speed = speed * ratio / 0.01f;
-                        else
-                            speed = speed * 1.5f - (ratio - 0.01f) * speed;
-                    } else {
-                        speed = 1.5f * speed - ratio * speed;
-                    }
-                    speed /= length;
-                    pod->previous_axis.x = direction.x * speed;
-                    pod->previous_axis.y = direction.y * speed;
-                    pod->previous_axis.z = direction.z * speed;
+            if (pod->start >= 1.0f) {
+                direction.x = pod->previous_axis.x * FRAMETIME;
+                direction.y = pod->previous_axis.y * FRAMETIME;
+                direction.z = pod->previous_axis.z * FRAMETIME;
+                pod->matrix.m30 += direction.x;
+                pod->matrix.m31 += direction.y;
+                pod->matrix.m32 += direction.z;
+                RacePodAlign(pod, &direction, length / 5.0f);
+                pod->previous_displacement = direction;
+            } else if (length != 0.0f) {
+                float ratio = PodRace->mushroom_timer / PodRace->prev_lap_display;
+                if (ratio > 1.0f)
+                    ratio = 1.0f;
+                float speed = pod->speed;
+                if (WORLD->current_level == PODRACEB_LDATA && Lap == 1) {
+                    speed /= 0.995f;
+                    if (ratio < 0.01f)
+                        speed = speed * ratio / 0.01f;
+                    else
+                        speed = speed * 1.5f - (ratio - 0.01f) * speed;
+                } else {
+                    speed = 1.5f * speed - ratio * speed;
                 }
+                speed /= length;
+                pod->previous_axis.x = direction.x * speed;
+                pod->previous_axis.y = direction.y * speed;
+                pod->previous_axis.z = direction.z * speed;
                 direction.x = pod->previous_axis.x * FRAMETIME;
                 direction.y = pod->previous_axis.y * FRAMETIME;
                 direction.z = pod->previous_axis.z * FRAMETIME;
@@ -1141,7 +1144,7 @@ i32 Action_MushroomCollapse(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, 
             } else if ((value = NuStrIStr(params[i], "nattempts_per_increment=")) != NULL) {
                 mushroom_nattempts_per_increment = (i32)AIParamToFloat((AISCRIPTPROCESS *)packet, value + 24);
             }
-            if (mushroom_time_available > mushroom_max_time_available)
+            if (mushroom_max_time_available < mushroom_time_available)
                 mushroom_max_time_available = mushroom_time_available;
         }
         mushroom_collapse = 1;
@@ -1341,7 +1344,7 @@ i32 Action_CreatePod(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **
     racepod_s *pod = &PodRace->lap_entries[slot];
     pod->start = start;
     pod->next = (void *)1;
-    pod->data = (u32 *)spline;
+    pod->spline = spline;
     pod->model_id = model_id;
 
     float range = end - start;
@@ -1693,8 +1696,8 @@ void PodDust(WORLDINFO_s *world, GameObject_s *object) {
                 AddDebrisEffect(&PodRaceKey[key], world->debris_sys->entries[54].effect, 0.0f, 0.0f, 0.0f);
             } else {
                 u16 angle = object->apiobj.field_0x276;
-                f32 sine = NuTrigTable[angle >> 1];
-                f32 cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
+                f32 cosine = NU_COS_LUT(angle);
+                f32 sine = NU_SIN_LUT(angle);
                 matrix.m01 = 0.0f;
                 matrix.m02 = sine;
                 matrix.m10 = -sine;

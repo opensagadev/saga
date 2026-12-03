@@ -18,14 +18,8 @@ struct ANIMPACKET_s {
     f32 previous_time;
     f32 blend_elapsed;  // 0x08
     f32 blend_duration; // 0x0c
-    union {
-        f32 blend_source_time;
-        f32 time;
-    };
-    union {
-        f32 blend_target_time;
-        f32 time2;
-    };
+    f32 blend_source_time; // 0x10
+    f32 blend_target_time; // 0x14
     u8 pad_0x18[0x20 - 0x18];
     f32 time_secondary; // 0x20
     u8 pad_0x24[0x30 - 0x24];

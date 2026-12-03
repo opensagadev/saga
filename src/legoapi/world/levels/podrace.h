@@ -48,10 +48,7 @@ struct racepod_s {
     i32 yaw;
     i32 pad_0x78;
     float speed;
-    union {
-        u32 *data;
-        flightspline_s *spline;
-    };
+    flightspline_s *spline;
     float start;
     i16 model_id;
     i16 pad_0x8a;
