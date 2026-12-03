@@ -202,7 +202,6 @@ extern "C" {
     extern i32 debrischunks, debrischunksglass, freechunkcontrolsptr;
 }
 
-typedef f32 ClipBoxVec4 __attribute__((vector_size(16), aligned(4)));
 
 extern "C" {
     // These are the original registry globals.  `effecttypes` is the
@@ -383,74 +382,74 @@ extern "C" {
 
 }
 
-static __attribute__((used)) void edanimcbCubeMap(eduimenu_s *, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbFileLoad(eduimenu_s *menu, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbFileSave(eduimenu_s *menu, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbMCTBMenu(eduimenu_s *, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbSoundMenu(eduimenu_s *, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbBouncyMenu(eduimenu_s *, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbSwitchMenu(eduimenu_s *, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbSetSwitchId(eduimenu_s *, eduiitem_s *item, u32);
-static __attribute__((used)) void edanimcbMCTBCardType(eduimenu_s *menu, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbParticleMenu(eduimenu_s *, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbSetSoundType(eduimenu_s *menu, eduiitem_s *item, u32);
-static __attribute__((used)) void edanimcbSetSwitchVar(eduimenu_s *, eduiitem_s *item, u32);
-static __attribute__((used)) void edanimcbCancelOptMenu(eduimenu_s *, eduimenu_s *);
-static __attribute__((used)) void edanimcbSetSwitchType(eduimenu_s *menu, eduiitem_s *item, u32);
-static __attribute__((used)) void edanimcbSoundTypeMenu(eduimenu_s *, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbCancelMCTBMenu(eduimenu_s *, eduimenu_s *);
-static __attribute__((used)) void edanimcbLocalSoundMenu(eduimenu_s *, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbMCTBCardFormat(eduimenu_s *menu, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbSetSoundTiming(eduimenu_s *, eduiitem_s *item, u32);
-static __attribute__((used)) void edanimcbSetSwitchDelay(eduimenu_s *, eduiitem_s *item, u32);
-static __attribute__((used)) void edanimcbSwitchTypeMenu(eduimenu_s *, eduiitem_s *, u32);
+static void edanimcbCubeMap(eduimenu_s *, eduiitem_s *, u32);
+static void edanimcbFileLoad(eduimenu_s *menu, eduiitem_s *, u32);
+static void edanimcbFileSave(eduimenu_s *menu, eduiitem_s *, u32);
+static void edanimcbMCTBMenu(eduimenu_s *, eduiitem_s *, u32);
+static void edanimcbSoundMenu(eduimenu_s *, eduiitem_s *, u32);
+static void edanimcbBouncyMenu(eduimenu_s *, eduiitem_s *, u32);
+static void edanimcbSwitchMenu(eduimenu_s *, eduiitem_s *, u32);
+static void edanimcbSetSwitchId(eduimenu_s *, eduiitem_s *item, u32);
+static void edanimcbMCTBCardType(eduimenu_s *menu, eduiitem_s *, u32);
+static void edanimcbParticleMenu(eduimenu_s *, eduiitem_s *, u32);
+static void edanimcbSetSoundType(eduimenu_s *menu, eduiitem_s *item, u32);
+static void edanimcbSetSwitchVar(eduimenu_s *, eduiitem_s *item, u32);
+static void edanimcbCancelOptMenu(eduimenu_s *, eduimenu_s *);
+static void edanimcbSetSwitchType(eduimenu_s *menu, eduiitem_s *item, u32);
+static void edanimcbSoundTypeMenu(eduimenu_s *, eduiitem_s *, u32);
+static void edanimcbCancelMCTBMenu(eduimenu_s *, eduimenu_s *);
+static void edanimcbLocalSoundMenu(eduimenu_s *, eduiitem_s *, u32);
+static void edanimcbMCTBCardFormat(eduimenu_s *menu, eduiitem_s *, u32);
+static void edanimcbSetSoundTiming(eduimenu_s *, eduiitem_s *item, u32);
+static void edanimcbSetSwitchDelay(eduimenu_s *, eduiitem_s *item, u32);
+static void edanimcbSwitchTypeMenu(eduimenu_s *, eduiitem_s *, u32);
 
-static __attribute__((used)) void edanimcbCancelSoundMenu(eduimenu_s *, eduimenu_s *);
-static __attribute__((used)) void edanimcbMCTBCardPresent(eduimenu_s *menu, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbSetParticleRate(eduimenu_s *, eduiitem_s *item, u32);
-static __attribute__((used)) void edanimcbSetParticleType(eduimenu_s *menu, eduiitem_s *item, u32);
-static __attribute__((used)) void edanimcbToggleSoundType(eduimenu_s *menu, eduiitem_s *item, u32);
-static __attribute__((used)) void edanimcbCancelBouncyMenu(eduimenu_s *, eduimenu_s *);
-static __attribute__((used)) void edanimcbCancelSwitchMenu(eduimenu_s *, eduimenu_s *);
-static __attribute__((used)) void edanimcbMCTBCardLoadSlot(eduimenu_s *menu, eduiitem_s *item, u32);
-static __attribute__((used)) void edanimcbMCTBCardSaveSlot(eduimenu_s *menu, eduiitem_s *item, u32);
-static __attribute__((used)) void edanimcbMCTBCardUnFormat(eduimenu_s *menu, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbParticleTypeMenu(eduimenu_s *, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbSetBouncyDamping(eduimenu_s *, eduiitem_s *item, u32);
-static __attribute__((used)) void edanimcbSetBouncyTension(eduimenu_s *, eduiitem_s *item, u32);
-static __attribute__((used)) void edanimcbLocalParticleMenu(eduimenu_s *, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbMCTBCardFreeSpace(eduimenu_s *menu, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbMCTBCardSlotsUsed(eduimenu_s *menu, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbSetLocalSoundType(eduimenu_s *menu, eduiitem_s *item, u32);
-static __attribute__((used)) void edanimcbCancelParticleMenu(eduimenu_s *, eduimenu_s *);
-static __attribute__((used)) void edanimcbLocalSoundTypeMenu(eduimenu_s *, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbMCTBCardDeleteSlot(eduimenu_s *menu, eduiitem_s *item, u32);
-static __attribute__((used)) void edanimcbCancelSoundTypeMenu(eduimenu_s *, eduimenu_s *);
-static __attribute__((used)) void edanimcbMCTBCardCheckFormat(eduimenu_s *menu, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbSetBouncyPlayerGrav(eduimenu_s *, eduiitem_s *item, u32);
-static __attribute__((used)) void edanimcbCancelLocalSoundMenu(eduimenu_s *, eduimenu_s *);
-static __attribute__((used)) void edanimcbCancelSwitchTypeMenu(eduimenu_s *, eduimenu_s *);
-static __attribute__((used)) void edanimcbMCTBCardCheckKeyCard(eduimenu_s *menu, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbMCTBCardWriteKeyCard(eduimenu_s *menu, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbSetLocalParticleType(eduimenu_s *menu, eduiitem_s *item, u32);
-static __attribute__((used)) void edanimcbToggleParticleSwitch(eduimenu_s *, eduiitem_s *item, u32);
-static __attribute__((used)) void edanimcbLocalParticleTypeMenu(eduimenu_s *, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbCancelParticleTypeMenu(eduimenu_s *, eduimenu_s *);
-static __attribute__((used)) void edanimcbCancelLocalParticleMenu(eduimenu_s *, eduimenu_s *);
-static __attribute__((used)) void edanimcbCancelLocalSoundTypeMenu(eduimenu_s *, eduimenu_s *);
-static __attribute__((used)) void edanimcbCancelLocalParticleTypeMenu(eduimenu_s *, eduimenu_s *);
-static __attribute__((used)) void edanimcbBouncyMenu(eduimenu_s *parent, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbSoundMenu(eduimenu_s *parent, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbParticleMenu(eduimenu_s *parent, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbSwitchMenu(eduimenu_s *parent, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbLocalParticleMenu(eduimenu_s *parent, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbSoundTypeMenu(eduimenu_s *parent, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbLocalSoundTypeMenu(eduimenu_s *parent, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbLocalParticleTypeMenu(eduimenu_s *parent, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbParticleTypeMenu(eduimenu_s *parent, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbSwitchTypeMenu(eduimenu_s *parent, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbMCTBMenu(eduimenu_s *parent, eduiitem_s *, u32);
-static __attribute__((used)) void edanimcbLocalSoundMenu(eduimenu_s *parent, eduiitem_s *, u32);
+static void edanimcbCancelSoundMenu(eduimenu_s *, eduimenu_s *);
+static void edanimcbMCTBCardPresent(eduimenu_s *menu, eduiitem_s *, u32);
+static void edanimcbSetParticleRate(eduimenu_s *, eduiitem_s *item, u32);
+static void edanimcbSetParticleType(eduimenu_s *menu, eduiitem_s *item, u32);
+static void edanimcbToggleSoundType(eduimenu_s *menu, eduiitem_s *item, u32);
+static void edanimcbCancelBouncyMenu(eduimenu_s *, eduimenu_s *);
+static void edanimcbCancelSwitchMenu(eduimenu_s *, eduimenu_s *);
+static void edanimcbMCTBCardLoadSlot(eduimenu_s *menu, eduiitem_s *item, u32);
+static void edanimcbMCTBCardSaveSlot(eduimenu_s *menu, eduiitem_s *item, u32);
+static void edanimcbMCTBCardUnFormat(eduimenu_s *menu, eduiitem_s *, u32);
+static void edanimcbParticleTypeMenu(eduimenu_s *, eduiitem_s *, u32);
+static void edanimcbSetBouncyDamping(eduimenu_s *, eduiitem_s *item, u32);
+static void edanimcbSetBouncyTension(eduimenu_s *, eduiitem_s *item, u32);
+static void edanimcbLocalParticleMenu(eduimenu_s *, eduiitem_s *, u32);
+static void edanimcbMCTBCardFreeSpace(eduimenu_s *menu, eduiitem_s *, u32);
+static void edanimcbMCTBCardSlotsUsed(eduimenu_s *menu, eduiitem_s *, u32);
+static void edanimcbSetLocalSoundType(eduimenu_s *menu, eduiitem_s *item, u32);
+static void edanimcbCancelParticleMenu(eduimenu_s *, eduimenu_s *);
+static void edanimcbLocalSoundTypeMenu(eduimenu_s *, eduiitem_s *, u32);
+static void edanimcbMCTBCardDeleteSlot(eduimenu_s *menu, eduiitem_s *item, u32);
+static void edanimcbCancelSoundTypeMenu(eduimenu_s *, eduimenu_s *);
+static void edanimcbMCTBCardCheckFormat(eduimenu_s *menu, eduiitem_s *, u32);
+static void edanimcbSetBouncyPlayerGrav(eduimenu_s *, eduiitem_s *item, u32);
+static void edanimcbCancelLocalSoundMenu(eduimenu_s *, eduimenu_s *);
+static void edanimcbCancelSwitchTypeMenu(eduimenu_s *, eduimenu_s *);
+static void edanimcbMCTBCardCheckKeyCard(eduimenu_s *menu, eduiitem_s *, u32);
+static void edanimcbMCTBCardWriteKeyCard(eduimenu_s *menu, eduiitem_s *, u32);
+static void edanimcbSetLocalParticleType(eduimenu_s *menu, eduiitem_s *item, u32);
+static void edanimcbToggleParticleSwitch(eduimenu_s *, eduiitem_s *item, u32);
+static void edanimcbLocalParticleTypeMenu(eduimenu_s *, eduiitem_s *, u32);
+static void edanimcbCancelParticleTypeMenu(eduimenu_s *, eduimenu_s *);
+static void edanimcbCancelLocalParticleMenu(eduimenu_s *, eduimenu_s *);
+static void edanimcbCancelLocalSoundTypeMenu(eduimenu_s *, eduimenu_s *);
+static void edanimcbCancelLocalParticleTypeMenu(eduimenu_s *, eduimenu_s *);
+static void edanimcbBouncyMenu(eduimenu_s *parent, eduiitem_s *, u32);
+static void edanimcbSoundMenu(eduimenu_s *parent, eduiitem_s *, u32);
+static void edanimcbParticleMenu(eduimenu_s *parent, eduiitem_s *, u32);
+static void edanimcbSwitchMenu(eduimenu_s *parent, eduiitem_s *, u32);
+static void edanimcbLocalParticleMenu(eduimenu_s *parent, eduiitem_s *, u32);
+static void edanimcbSoundTypeMenu(eduimenu_s *parent, eduiitem_s *, u32);
+static void edanimcbLocalSoundTypeMenu(eduimenu_s *parent, eduiitem_s *, u32);
+static void edanimcbLocalParticleTypeMenu(eduimenu_s *parent, eduiitem_s *, u32);
+static void edanimcbParticleTypeMenu(eduimenu_s *parent, eduiitem_s *, u32);
+static void edanimcbSwitchTypeMenu(eduimenu_s *parent, eduiitem_s *, u32);
+static void edanimcbMCTBMenu(eduimenu_s *parent, eduiitem_s *, u32);
+static void edanimcbLocalSoundMenu(eduimenu_s *parent, eduiitem_s *, u32);
 
 // Editor UI callbacks retained in the original editor's menu code.
 
@@ -1083,8 +1082,8 @@ static void edbricbSetBridgeStability(eduimenu_s *, eduiitem_s *, u32);
 static void edbricbSetRopeColour(eduimenu_s *, eduiitem_s *, u32);
 static void edbricbRopeColourMenu(eduimenu_s *, eduiitem_s *, u32);
 
-#define EDBRI_USED_ITEM(name) static void name(eduimenu_s *, eduiitem_s *, u32) __attribute__((used))
-#define EDBRI_USED_MENU(name) static void name(eduimenu_s *, eduimenu_s *) __attribute__((used))
+#define EDBRI_USED_ITEM(name) static void name(eduimenu_s *, eduiitem_s *, u32)
+#define EDBRI_USED_MENU(name) static void name(eduimenu_s *, eduimenu_s *)
 EDBRI_USED_ITEM(edbricbFileLoad);
 EDBRI_USED_ITEM(edbricbFileSave);
 EDBRI_USED_ITEM(edbricbDpadModeMenu);
@@ -1144,8 +1143,8 @@ static i32 edgra_superscale = 1;
 // The original editor kept these local callback symbols in one translation unit.
 // The current split leaves some menu entry paths in another unit, so retain the
 // callbacks during -O3 reconstruction until that call graph is reconnected.
-#define EDGRA_RETAIN_ITEM(name) static void name(eduimenu_s *, eduiitem_s *, u32) __attribute__((used))
-#define EDGRA_RETAIN_MENU(name) static void name(eduimenu_s *, eduimenu_s *) __attribute__((used))
+#define EDGRA_RETAIN_ITEM(name) static void name(eduimenu_s *, eduiitem_s *, u32)
+#define EDGRA_RETAIN_MENU(name) static void name(eduimenu_s *, eduimenu_s *)
 EDGRA_RETAIN_ITEM(edgracbFileLoad);
 EDGRA_RETAIN_ITEM(edgracbFileSave);
 EDGRA_RETAIN_ITEM(edgracbCopyClump);
@@ -2012,43 +2011,43 @@ void GenDebMomAdjFromAshRock(debkeydatatype_s *, debinftype *, uv1deb *data) {
     particle->momentum.z = particle->position.z * 16.0f;
 }
 
-static __attribute__((used)) void edanimcbSetSwitchId(eduimenu_s *, eduiitem_s *item, u32) {
+static void edanimcbSetSwitchId(eduimenu_s *, eduiitem_s *item, u32) {
     if (edanim_nearest == -1 || edanim_nearest_param_id == -1) {
         return;
     }
     AnimParams[edanim_nearest_param_id].field_010 = static_cast<i32>(static_cast<edui_slider_s *>(item)->value);
 }
 
-static __attribute__((used)) void edanimcbSetSwitchDelay(eduimenu_s *, eduiitem_s *item, u32) {
+static void edanimcbSetSwitchDelay(eduimenu_s *, eduiitem_s *item, u32) {
     if (edanim_nearest == -1 || edanim_nearest_param_id == -1) {
         return;
     }
     AnimParams[edanim_nearest_param_id].field_018 = static_cast<edui_slider_s *>(item)->value;
 }
 
-static __attribute__((used)) void edanimcbSetSwitchVar(eduimenu_s *, eduiitem_s *item, u32) {
+static void edanimcbSetSwitchVar(eduimenu_s *, eduiitem_s *item, u32) {
     if (edanim_nearest == -1 || edanim_nearest_param_id == -1) {
         return;
     }
     AnimParams[edanim_nearest_param_id].field_014 = static_cast<edui_slider_s *>(item)->value;
 }
 
-static __attribute__((used)) void edanimcbSetSoundTiming(eduimenu_s *, eduiitem_s *item, u32) {
+static void edanimcbSetSoundTiming(eduimenu_s *, eduiitem_s *item, u32) {
     AnimParams[edanim_nearest_param_id].sound_values[edanim_nearest_sound] = static_cast<edui_slider_s *>(item)->value;
 }
 
-static __attribute__((used)) void edanimcbToggleParticleSwitch(eduimenu_s *, eduiitem_s *item, u32) {
+static void edanimcbToggleParticleSwitch(eduimenu_s *, eduiitem_s *item, u32) {
     if (edanim_nearest_param_id == -1 || edanim_nearest_particle == -1)
         return;
     AnimParams[edanim_nearest_param_id].effect_flags[edanim_nearest_particle] = item->highlighted & 1;
 }
 
-static __attribute__((used)) void edanimcbSetParticleRate(eduimenu_s *, eduiitem_s *item, u32) {
+static void edanimcbSetParticleRate(eduimenu_s *, eduiitem_s *item, u32) {
     AnimParams[edanim_nearest_param_id].effect_intervals[edanim_nearest_particle] =
         static_cast<i32>(static_cast<edui_slider_s *>(item)->value);
 }
 
-static __attribute__((used)) void edanimcbCancelOptMenu(eduimenu_s *, eduimenu_s *) {
+static void edanimcbCancelOptMenu(eduimenu_s *, eduimenu_s *) {
     edanim_active_menu = NULL;
 }
 
@@ -2940,64 +2939,64 @@ static void edanimClose() {
     eduiMenuDestroy(edanim_options_menu);
 }
 
-static __attribute__((used)) void edanimcbCancelMCTBMenu(eduimenu_s *, eduimenu_s *) {
+static void edanimcbCancelMCTBMenu(eduimenu_s *, eduimenu_s *) {
     eduiMenuDestroy(edanim_mctb_menu);
     edanim_mctb_menu = NULL;
 }
 
-static __attribute__((used)) void edanimcbCancelSwitchTypeMenu(eduimenu_s *, eduimenu_s *) {
+static void edanimcbCancelSwitchTypeMenu(eduimenu_s *, eduimenu_s *) {
     eduiMenuDestroy(edanim_switchtype_menu);
     edanim_switchtype_menu = NULL;
 }
 
-static __attribute__((used)) void edanimcbCancelSwitchMenu(eduimenu_s *, eduimenu_s *) {
+static void edanimcbCancelSwitchMenu(eduimenu_s *, eduimenu_s *) {
     eduiMenuDestroy(edanim_switch_menu);
     edanim_switch_menu = NULL;
 }
 
-static __attribute__((used)) void edanimcbCancelBouncyMenu(eduimenu_s *, eduimenu_s *) {
+static void edanimcbCancelBouncyMenu(eduimenu_s *, eduimenu_s *) {
     eduiMenuDestroy(edanim_bouncy_menu);
     edanim_bouncy_menu = NULL;
 }
 
-static __attribute__((used)) void edanimcbCancelLocalSoundTypeMenu(eduimenu_s *, eduimenu_s *) {
+static void edanimcbCancelLocalSoundTypeMenu(eduimenu_s *, eduimenu_s *) {
     eduiMenuDestroy(edanim_localsoundtype_menu);
     edanim_localsoundtype_menu = NULL;
 }
 
-static __attribute__((used)) void edanimcbCancelLocalSoundMenu(eduimenu_s *, eduimenu_s *) {
+static void edanimcbCancelLocalSoundMenu(eduimenu_s *, eduimenu_s *) {
     eduiMenuDestroy(edanim_localsound_menu);
     edanim_localsound_menu = NULL;
 }
 
-static __attribute__((used)) void edanimcbCancelSoundTypeMenu(eduimenu_s *, eduimenu_s *) {
+static void edanimcbCancelSoundTypeMenu(eduimenu_s *, eduimenu_s *) {
     eduiMenuDestroy(edanim_soundtype_menu);
     edanim_soundtype_menu = NULL;
 }
 
 // Remaining animation-editor UI/menu callbacks.
 
-static __attribute__((used)) void edanimcbCancelSoundMenu(eduimenu_s *, eduimenu_s *) {
+static void edanimcbCancelSoundMenu(eduimenu_s *, eduimenu_s *) {
     eduiMenuDestroy(edanim_sound_menu);
     edanim_sound_menu = NULL;
 }
 
-static __attribute__((used)) void edanimcbCancelLocalParticleTypeMenu(eduimenu_s *, eduimenu_s *) {
+static void edanimcbCancelLocalParticleTypeMenu(eduimenu_s *, eduimenu_s *) {
     eduiMenuDestroy(edanim_localparticletype_menu);
     edanim_localparticletype_menu = NULL;
 }
 
-static __attribute__((used)) void edanimcbCancelLocalParticleMenu(eduimenu_s *, eduimenu_s *) {
+static void edanimcbCancelLocalParticleMenu(eduimenu_s *, eduimenu_s *) {
     eduiMenuDestroy(edanim_localparticle_menu);
     edanim_localparticle_menu = NULL;
 }
 
-static __attribute__((used)) void edanimcbCancelParticleTypeMenu(eduimenu_s *, eduimenu_s *) {
+static void edanimcbCancelParticleTypeMenu(eduimenu_s *, eduimenu_s *) {
     eduiMenuDestroy(edanim_particletype_menu);
     edanim_particletype_menu = NULL;
 }
 
-static __attribute__((used)) void edanimcbCancelParticleMenu(eduimenu_s *, eduimenu_s *) {
+static void edanimcbCancelParticleMenu(eduimenu_s *, eduimenu_s *) {
     eduiMenuDestroy(edanim_particle_menu);
     edanim_particle_menu = NULL;
 }
@@ -3576,7 +3575,7 @@ static void cbEffectListMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     }
 }
 
-static __attribute__((used)) void edanimcbMCTBMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+static void edanimcbMCTBMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     edanim_mctb_menu =
         eduiMenuCreate(70, 70, 250, 250, ed_fnt, edanimcbCancelMCTBMenu, const_cast<char *>("Memory Card Test Menu"));
@@ -3629,7 +3628,7 @@ static inline void edanimAddSwitchType(u32 *colours, u32 type, const char *name)
     }
 }
 
-static __attribute__((used)) void edanimcbSwitchTypeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+static void edanimcbSwitchTypeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     edanim_switchtype_menu =
         eduiMenuCreate(70, 70, 250, 200, ed_fnt, edanimcbCancelSwitchTypeMenu, const_cast<char *>("Switch Type"));
@@ -3656,8 +3655,8 @@ static __attribute__((used)) void edanimcbSwitchTypeMenu(eduimenu_s *parent, edu
     edanim_switchtype_menu->y = parent->y + 40;
 }
 
-static __attribute__((used)) void edanimcbSoundMenu(eduimenu_s *parent, eduiitem_s *, u32) {
-    u32 colours[4] __attribute__((aligned(16))) = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
+static void edanimcbSoundMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+    u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     if (edanim_nearest_param_id == -1) {
         return;
     }
@@ -3680,8 +3679,8 @@ static __attribute__((used)) void edanimcbSoundMenu(eduimenu_s *parent, eduiitem
     edanim_sound_menu->y = parent->y + 40;
 }
 
-static __attribute__((used)) void edanimcbParticleMenu(eduimenu_s *parent, eduiitem_s *, u32) {
-    u32 colours[4] __attribute__((aligned(16))) = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
+static void edanimcbParticleMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+    u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     if (edanim_nearest_param_id == -1) {
         return;
     }
@@ -3704,7 +3703,7 @@ static __attribute__((used)) void edanimcbParticleMenu(eduimenu_s *parent, eduii
     edanim_particle_menu->y = parent->y + 40;
 }
 
-static __attribute__((used)) void edanimcbLocalParticleTypeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+static void edanimcbLocalParticleTypeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     edanim_localparticletype_menu = eduiMenuCreate(70, 70, 250, 200, ed_fnt, edanimcbCancelLocalParticleTypeMenu,
                                                    const_cast<char *>("Highlighted Particle Type"));
@@ -3733,7 +3732,7 @@ static __attribute__((used)) void edanimcbLocalParticleTypeMenu(eduimenu_s *pare
     edanim_localparticletype_menu->y = parent->y + 40;
 }
 
-static __attribute__((used)) void edanimcbParticleTypeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+static void edanimcbParticleTypeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     edanim_particletype_menu =
         eduiMenuCreate(70, 70, 250, 250, ed_fnt, edanimcbCancelParticleTypeMenu, const_cast<char *>("Particle Type"));
@@ -3896,7 +3895,7 @@ static void edptlcbTestDetailMenu(eduimenu_s *parent, eduiitem_s *, u32) {
 }
 
 static void edptlcbBounceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
-    u32 colours[4] __attribute__((aligned(16))) = {0xc479c000, 0xc479c000, 0xc479c000, 0xc479c000};
+    u32 colours[4] = {0xc479c000, 0xc479c000, 0xc479c000, 0xc479c000};
     if (!(edpp_nearest == -1 || edpp_ptls[edpp_nearest].instance_id == -1)) {
         debkeydatatype_s *key = &debkeydata[edpp_ptls[edpp_nearest].instance_id];
         edptl_bounce_menu = eduiMenuCreate(70, 70, 200, 300, ed_fnt, edptlcbCancelBounceMenu, "Particle Bounce");
@@ -4067,8 +4066,8 @@ static void cbPtlEmitVelMenu(eduimenu_s *menu, eduiitem_s *, u32) {
     }
 }
 
-static __attribute__((used)) void edanimcbBouncyMenu(eduimenu_s *parent, eduiitem_s *, u32) {
-    u32 colours[4] __attribute__((aligned(16))) = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
+static void edanimcbBouncyMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+    u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     if (edanim_nearest != -1) {
         edanim_bouncy_menu =
             eduiMenuCreate(70, 70, 250, 300, ed_fnt, edanimcbCancelBouncyMenu, const_cast<char *>("Bounciness"));
@@ -4259,8 +4258,8 @@ static void cbChangeGenRateMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     }
 }
 
-static __attribute__((used)) void edanimcbSwitchMenu(eduimenu_s *parent, eduiitem_s *, u32) {
-    u32 colours[4] __attribute__((aligned(16))) = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
+static void edanimcbSwitchMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+    u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     if (!(edanim_nearest == -1 || edanim_nearest_param_id == -1)) {
         edanim_switch_menu =
             eduiMenuCreate(70, 70, 180, 250, ed_fnt, edanimcbCancelSwitchMenu, const_cast<char *>("Switch Menu"));
@@ -4286,8 +4285,8 @@ static __attribute__((used)) void edanimcbSwitchMenu(eduimenu_s *parent, eduiite
     }
 }
 
-static __attribute__((used)) void edanimcbLocalParticleMenu(eduimenu_s *parent, eduiitem_s *, u32) {
-    u32 colours[4] __attribute__((aligned(16))) = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
+static void edanimcbLocalParticleMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+    u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     if (edanim_nearest_particle != -1) {
         edanim_localparticle_menu = eduiMenuCreate(70, 70, 250, 300, ed_fnt, edanimcbCancelLocalParticleMenu,
                                                    const_cast<char *>("Highlighted Particle Settings"));
@@ -4503,14 +4502,14 @@ static void cbPtlSelGCode(eduimenu_s *menu, eduiitem_s *item, u32) {
     key->momentum_adjuster = gencodetab[item->data - 1];
 }
 
-static __attribute__((used)) void edanimcbSetSwitchType(eduimenu_s *menu, eduiitem_s *item, u32) {
+static void edanimcbSetSwitchType(eduimenu_s *menu, eduiitem_s *item, u32) {
     edanim_switchtype_menu = NULL;
     AnimParams[edanim_nearest_param_id].field_00c = item->data;
     eduiMenuDetach(menu);
     eduiMenuDestroy(menu);
 }
 
-static __attribute__((used)) void edanimcbToggleSoundType(eduimenu_s *menu, eduiitem_s *item, u32) {
+static void edanimcbToggleSoundType(eduimenu_s *menu, eduiitem_s *item, u32) {
     edanim_soundtype_menu = NULL;
     if (!(item->highlighted & 1)) {
         AnimParams[edanim_nearest_param_id].sound_values[edanim_nearest_sound] = 1.0f;
@@ -4523,14 +4522,14 @@ static __attribute__((used)) void edanimcbToggleSoundType(eduimenu_s *menu, edui
     eduiMenuDestroy(menu);
 }
 
-static __attribute__((used)) void edanimcbSetSoundType(eduimenu_s *menu, eduiitem_s *item, u32) {
+static void edanimcbSetSoundType(eduimenu_s *menu, eduiitem_s *item, u32) {
     edanim_soundtype_menu = NULL;
     edanim_sound_type = item->data != 0x1869f ? item->data : -1;
     eduiMenuDetach(menu);
     eduiMenuDestroy(menu);
 }
 
-static __attribute__((used)) void edanimcbSetParticleType(eduimenu_s *menu, eduiitem_s *item, u32) {
+static void edanimcbSetParticleType(eduimenu_s *menu, eduiitem_s *item, u32) {
     edanim_particletype_menu = NULL;
     edanim_particle_type = item->data != 0 ? item->data : -1;
     eduiMenuDetach(menu);
@@ -5379,7 +5378,7 @@ static void cbPtlSelGSort(eduimenu_s *menu, eduiitem_s *item, u32) {
 }
 
 static void edptlcbClipboardMenu(eduimenu_s *parent, eduiitem_s *, u32) {
-    u32 colours[4] __attribute__((aligned(16))) = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
+    u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     if (edpp_create_type == -1)
         return;
 
@@ -5414,7 +5413,7 @@ static void cbChangeName(eduimenu_s *, eduiitem_s *item, u32) {
     }
 }
 
-static __attribute__((used)) void edanimcbSetLocalParticleType(eduimenu_s *menu, eduiitem_s *item, u32) {
+static void edanimcbSetLocalParticleType(eduimenu_s *menu, eduiitem_s *item, u32) {
     edanim_localparticletype_menu = NULL;
     AnimParams[edanim_nearest_param_id].effect_ids[edanim_nearest_particle] = item->data;
     // Retail copies the name of the effect indexed by the particle slot, not the chosen type.
@@ -5537,20 +5536,20 @@ static void cbPtlTypeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
         ptltypemenu->field_0c = ptltypemenu->selected;
 }
 
-static __attribute__((used)) void edanimcbMCTBCardSlotsUsed(eduimenu_s *menu, eduiitem_s *, u32) {
+static void edanimcbMCTBCardSlotsUsed(eduimenu_s *menu, eduiitem_s *, u32) {
     char message[32];
     sprintf(message, "Slots Used = %02d", saveloadCheckSlotsUsed());
     eduiCreateMessageMenu(menu, message, 1);
 }
 
-static __attribute__((used)) void edanimcbMCTBCardFreeSpace(eduimenu_s *menu, eduiitem_s *, u32) {
+static void edanimcbMCTBCardFreeSpace(eduimenu_s *menu, eduiitem_s *, u32) {
     char message[32];
     sprintf(message, "Space = %05d", saveloadCheckCardFreeSpace(0));
     eduiCreateMessageMenu(menu, message, 1);
 }
 
-static __attribute__((used)) void edanimcbLocalSoundMenu(eduimenu_s *parent, eduiitem_s *, u32) {
-    u32 colours[4] __attribute__((aligned(16))) = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
+static void edanimcbLocalSoundMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+    u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     if (edanim_nearest_sound != -1) {
         edanim_localsound_menu = eduiMenuCreate(70, 70, 250, 300, ed_fnt, edanimcbCancelLocalSoundMenu,
                                                 const_cast<char *>("Highlighted Sound Settings"));
@@ -6247,7 +6246,7 @@ static void edgracbClumpFadeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     }
 }
 
-static __attribute__((used)) void edanimcbMCTBCardCheckKeyCard(eduimenu_s *menu, eduiitem_s *, u32) {
+static void edanimcbMCTBCardCheckKeyCard(eduimenu_s *menu, eduiitem_s *, u32) {
     if (saveloadCheckKeyCode(id_test, code_test)) {
         eduiCreateMessageMenu(menu, const_cast<char *>("KeyCard Check OK"), 1);
     } else {
@@ -6255,7 +6254,7 @@ static __attribute__((used)) void edanimcbMCTBCardCheckKeyCard(eduimenu_s *menu,
     }
 }
 
-static __attribute__((used)) void edanimcbMCTBCardWriteKeyCard(eduimenu_s *menu, eduiitem_s *, u32) {
+static void edanimcbMCTBCardWriteKeyCard(eduimenu_s *menu, eduiitem_s *, u32) {
     if (saveloadWriteKeyCode(id_test, code_test)) {
         eduiCreateMessageMenu(menu, const_cast<char *>("KeyCard Write OK"), 1);
     } else {
@@ -6263,7 +6262,7 @@ static __attribute__((used)) void edanimcbMCTBCardWriteKeyCard(eduimenu_s *menu,
     }
 }
 
-static __attribute__((used)) void edanimcbMCTBCardUnFormat(eduimenu_s *menu, eduiitem_s *, u32) {
+static void edanimcbMCTBCardUnFormat(eduimenu_s *menu, eduiitem_s *, u32) {
     if (saveloadUnFormatCard()) {
         eduiCreateMessageMenu(menu, const_cast<char *>("Unformat OK"), 1);
     } else {
@@ -6271,7 +6270,7 @@ static __attribute__((used)) void edanimcbMCTBCardUnFormat(eduimenu_s *menu, edu
     }
 }
 
-static __attribute__((used)) void edanimcbMCTBCardFormat(eduimenu_s *menu, eduiitem_s *, u32) {
+static void edanimcbMCTBCardFormat(eduimenu_s *menu, eduiitem_s *, u32) {
     if (saveloadFormatCard()) {
         eduiCreateMessageMenu(menu, const_cast<char *>("Format OK"), 1);
     } else {
@@ -6279,14 +6278,14 @@ static __attribute__((used)) void edanimcbMCTBCardFormat(eduimenu_s *menu, eduii
     }
 }
 
-static __attribute__((used)) void edanimcbMCTBCardDeleteSlot(eduimenu_s *menu, eduiitem_s *item, u32) {
+static void edanimcbMCTBCardDeleteSlot(eduimenu_s *menu, eduiitem_s *item, u32) {
     if (saveloadDeleteSlot(item->data))
         eduiCreateMessageMenu(menu, const_cast<char *>("Delete OK"), 1);
     else
         eduiCreateMessageMenu(menu, const_cast<char *>("Delete Error"), 0);
 }
 
-static __attribute__((used)) void edanimcbMCTBCardLoadSlot(eduimenu_s *menu, eduiitem_s *item, u32) {
+static void edanimcbMCTBCardLoadSlot(eduimenu_s *menu, eduiitem_s *item, u32) {
     char data[32];
     if (saveloadLoadSlot(item->data, data, sizeof(data))) {
         eduiCreateMessageMenu(menu, data, 1);
@@ -6295,7 +6294,7 @@ static __attribute__((used)) void edanimcbMCTBCardLoadSlot(eduimenu_s *menu, edu
     }
 }
 
-static __attribute__((used)) void edanimcbMCTBCardSaveSlot(eduimenu_s *menu, eduiitem_s *item, u32) {
+static void edanimcbMCTBCardSaveSlot(eduimenu_s *menu, eduiitem_s *item, u32) {
     char data[32];
     sprintf(data, "This is slot %d", item->data);
     if (saveloadSaveSlot(item->data, data, sizeof(data)))
@@ -6304,7 +6303,7 @@ static __attribute__((used)) void edanimcbMCTBCardSaveSlot(eduimenu_s *menu, edu
         eduiCreateMessageMenu(menu, const_cast<char *>("Save Error"), 0);
 }
 
-static __attribute__((used)) void edanimcbMCTBCardCheckFormat(eduimenu_s *menu, eduiitem_s *, u32) {
+static void edanimcbMCTBCardCheckFormat(eduimenu_s *menu, eduiitem_s *, u32) {
     if (saveloadCheckCardFormatted()) {
         eduiCreateMessageMenu(menu, const_cast<char *>("Formatted"), 1);
     } else {
@@ -6312,14 +6311,14 @@ static __attribute__((used)) void edanimcbMCTBCardCheckFormat(eduimenu_s *menu, 
     }
 }
 
-static __attribute__((used)) void edanimcbMCTBCardType(eduimenu_s *menu, eduiitem_s *, u32) {
+static void edanimcbMCTBCardType(eduimenu_s *menu, eduiitem_s *, u32) {
     if (saveloadCheckCardType())
         eduiCreateMessageMenu(menu, const_cast<char *>("PS2 Card"), 1);
     else
         eduiCreateMessageMenu(menu, const_cast<char *>("Not a PS2 Card"), 0);
 }
 
-static __attribute__((used)) void edanimcbMCTBCardPresent(eduimenu_s *menu, eduiitem_s *, u32) {
+static void edanimcbMCTBCardPresent(eduimenu_s *menu, eduiitem_s *, u32) {
     if (saveloadCheckCardPresent()) {
         eduiCreateMessageMenu(menu, const_cast<char *>("Present"), 1);
     } else {
@@ -9530,21 +9529,21 @@ extern "C" {
     }
 
     void DebFreeAllPanelEffects(void) {
+        i32 handle;
         for (i32 i = 0; i < maxdebkeys; ++i) {
             const i16 effect_index = debkeydata[i].effect_index;
             if (effect_index != 0 && debtab[effect_index]->time_group == 4) {
-                // Retail keeps the handle in a 16-byte aligned slot.
-                i32 handle __attribute__((aligned(16))) = i;
+                handle = i;
                 DebFreeInstantly(&handle);
             }
         }
     }
 
     void DebFreeAllCreatedEffects(void) {
+        i32 handle;
         for (i32 i = 0; i < maxdebkeys; ++i) {
             if (debkeydata[i].effect_index != 0 && debkeydata[i].field_2f9 != 0) {
-                // Retail keeps the handle in a 16-byte aligned slot.
-                i32 handle __attribute__((aligned(16))) = i;
+                handle = i;
                 DebFreeInstantly(&handle);
             }
         }
@@ -10226,8 +10225,8 @@ void DebrisDrawCalculateClipBoxes(debinftype *effect, debkeydatatype_s *key) {
                      : (extent.y > -minimum.y ? extent.y : -minimum.y);
     key->clip_max = extent;
     key->clip_matrix = matrix;
-    // The radius and minimum corner are written together as one 4-float vector.
-    *reinterpret_cast<ClipBoxVec4 *>(&key->clip_radius) = (ClipBoxVec4){radius, minimum.x, minimum.y, minimum.z};
+    key->clip_radius = radius;
+    key->clip_min = minimum;
 }
 
 void DebrisProcessControlChunks(i32 panel_time) {
@@ -11946,7 +11945,7 @@ i32 edanimFileSave(char *path) {
     return 1;
 }
 
-static __attribute__((used)) void edanimcbFileSave(eduimenu_s *menu, eduiitem_s *, u32) {
+static void edanimcbFileSave(eduimenu_s *menu, eduiitem_s *, u32) {
     char path[256];
     char directory[256];
     char name[256];
@@ -12494,7 +12493,7 @@ extern "C" void edbitsDrawCross(f32 x, f32 y, f32 z, f32 radius, i32 colour, num
 
 }
 
-static __attribute__((used)) void edanimcbLocalSoundTypeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+static void edanimcbLocalSoundTypeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     edanim_localsoundtype_menu = eduiMenuCreate(70, 70, 250, 200, ed_fnt, edanimcbCancelLocalSoundTypeMenu,
                                                 const_cast<char *>("Highlighted Sound Type"));
@@ -12520,7 +12519,7 @@ static __attribute__((used)) void edanimcbLocalSoundTypeMenu(eduimenu_s *parent,
     edanim_localsoundtype_menu->y = parent->y + 40;
 }
 
-static __attribute__((used)) void edanimcbSetLocalSoundType(eduimenu_s *menu, eduiitem_s *item, u32) {
+static void edanimcbSetLocalSoundType(eduimenu_s *menu, eduiitem_s *item, u32) {
     edanim_localsoundtype_menu = NULL;
     AnimParams[edanim_nearest_param_id].sound_ids[edanim_nearest_sound] = item->data;
     strcpy(AnimParams[edanim_nearest_param_id].sound_names[edanim_nearest_sound], edbitsGetSoundName(item->data));
@@ -12529,7 +12528,7 @@ static __attribute__((used)) void edanimcbSetLocalSoundType(eduimenu_s *menu, ed
     eduiMenuDestroy(menu);
 }
 
-static __attribute__((used)) void edanimcbSoundTypeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+static void edanimcbSoundTypeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     edanim_soundtype_menu =
         eduiMenuCreate(70, 70, 250, 250, ed_fnt, edanimcbCancelSoundTypeMenu, const_cast<char *>("Sound Type"));
@@ -12811,7 +12810,7 @@ extern "C" {
 
 // Animation editor subsystem stubs (static, internal linkage).
 
-static __attribute__((used)) void edanimcbCubeMap(eduimenu_s *, eduiitem_s *, u32) {
+static void edanimcbCubeMap(eduimenu_s *, eduiitem_s *, u32) {
     edanim_active_menu = NULL;
     edbitsStartCubemapDump();
 }
@@ -23188,7 +23187,7 @@ extern "C" void ReassignPickupInst(i32 index, i32 type) {
 
 }
 
-static __attribute__((used)) void edanimcbSetBouncyDamping(eduimenu_s *, eduiitem_s *item, u32) {
+static void edanimcbSetBouncyDamping(eduimenu_s *, eduiitem_s *item, u32) {
     if (edanim_nearest == -1) {
         return;
     }
@@ -23200,7 +23199,7 @@ static __attribute__((used)) void edanimcbSetBouncyDamping(eduimenu_s *, eduiite
     }
 }
 
-static __attribute__((used)) void edanimcbSetBouncyTension(eduimenu_s *, eduiitem_s *item, u32) {
+static void edanimcbSetBouncyTension(eduimenu_s *, eduiitem_s *item, u32) {
     if (edanim_nearest == -1) {
         return;
     }
@@ -23212,7 +23211,7 @@ static __attribute__((used)) void edanimcbSetBouncyTension(eduimenu_s *, eduiite
     }
 }
 
-static __attribute__((used)) void edanimcbSetBouncyPlayerGrav(eduimenu_s *, eduiitem_s *item, u32) {
+static void edanimcbSetBouncyPlayerGrav(eduimenu_s *, eduiitem_s *item, u32) {
     if (edanim_nearest == -1) {
         return;
     }
@@ -23337,7 +23336,7 @@ extern "C" {
 
 }
 
-static __attribute__((used)) void edanimcbFileLoad(eduimenu_s *menu, eduiitem_s *, u32) {
+static void edanimcbFileLoad(eduimenu_s *menu, eduiitem_s *, u32) {
     char path[256];
     char directory[256];
     char name[256];
