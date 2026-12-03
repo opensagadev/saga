@@ -7737,61 +7737,51 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint(ani3_animheader_s *anim, f32 frame, n
         fraction = 0.0f;
         key_offset = 0;
     } else {
-        const f32 last_key = static_cast<f32>(anim->key_count - 1);
-        f32 key = (frame - anim->first_frame) * last_key / static_cast<f32>(anim->frame_count - 1);
-        if (key < 0.0f) {
-            key = 0.0f;
-        }
+        const i32 last = anim->key_count - 1;
+        f32 key = (frame - anim->first_frame) * static_cast<f32>(last) / static_cast<f32>(anim->frame_count - 1);
+        key = key < 0.0f ? 0.0f : key;
         i32 whole_key;
-        if (!(last_key <= key)) {
-            whole_key = static_cast<i32>(key);
-            fraction = key - static_cast<f32>(whole_key);
-        } else {
+        if (static_cast<f32>(last) <= key) {
+            const f32 last_key = static_cast<f32>(last);
             whole_key = static_cast<i32>(last_key);
             fraction = last_key - static_cast<f32>(whole_key);
+        } else {
+            whole_key = static_cast<i32>(key);
+            fraction = key - static_cast<f32>(whole_key);
         }
         quarter = static_cast<u32>(whole_key) & 3;
         key_offset = (whole_key / 4) * anim->key_stride;
     }
 
     const i32 key_stride = anim->key_stride;
-    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants);
-    ani3_scalemin_s *scale_min = anim->scale_min;
-    u8 *keys = anim->keys + key_offset;
-    const u16 *curve_types = anim->curve_types;
-
-    const u8 *first_flags = node_flags + first_joint;
-    const i32 decode_count = joint_count <= anim->node_count ? joint_count : anim->node_count;
-    const u16 *skip_types = curve_types;
-    ani3_scalemin_s *skip_scale_min = scale_min;
-    u8 *joint_flags = buffer->joint_flags + first_joint;
     nuanimbuffjoint_s *joint = buffer->joints;
-    const u8 *skip_flags = node_flags;
-    for (; skip_flags < first_flags; ++skip_flags) {
+    const u16 *curve_types = anim->curve_types;
+    ani3_scalemin_s *scale_min = anim->scale_min;
+    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants);
+    u8 *keys = anim->keys + key_offset;
+    const i32 decode_count = joint_count <= anim->node_count ? joint_count : anim->node_count;
+    const u8 *first_flags = node_flags + first_joint;
+    u8 *joint_flags = buffer->joint_flags + first_joint;
+
+    for (; node_flags < first_flags; ++node_flags, ++joint) {
         for (i32 group = 0; group < 3; ++group) {
-            if (*skip_flags & CurveGroupMasks[group]) {
-                const u16 *group_types = skip_types + group * 3;
-                if (group_types[0] < 16) {
+            if (*node_flags & CurveGroupMasks[group]) {
+                if (curve_types[0] < 16) {
                     keys += 4;
-                    ++skip_scale_min;
+                    ++scale_min;
                 }
-                if (group_types[1] < 16) {
+                if (curve_types[1] < 16) {
                     keys += 4;
-                    ++skip_scale_min;
+                    ++scale_min;
                 }
-                if (group_types[2] < 16) {
+                if (curve_types[2] < 16) {
                     keys += 4;
-                    ++skip_scale_min;
+                    ++scale_min;
                 }
             }
+            curve_types += 3;
         }
-        skip_types += 9;
     }
-    const i32 skipped_joints = skip_flags - node_flags;
-    joint += skipped_joints;
-    curve_types += skipped_joints * 9;
-    node_flags = skip_flags;
-    scale_min = skip_scale_min;
 
     const u8 *end_flags = first_flags + decode_count;
     for (; node_flags < end_flags; ++node_flags, ++joint) {
