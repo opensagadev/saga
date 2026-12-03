@@ -17641,14 +17641,22 @@ extern "C" void NuDisplayListUpdateSpecial(nuhspecial_s *special) {
         clip_bounds[bounds_index + 1].y = world_extent.y;
         clip_bounds[bounds_index + 1].z = world_extent.z;
     } else {
+        NUVEC bounds_min;
+        NUVEC bounds_max;
+        bounds_min.x = local_center.x - world_extent.x;
+        bounds_min.y = local_center.y - world_extent.y;
+        bounds_min.z = local_center.z - world_extent.z;
+        bounds_max.x = local_center.x + world_extent.x;
+        bounds_max.y = local_center.y + world_extent.y;
+        bounds_max.z = local_center.z + world_extent.z;
         NUVEC4 *clip_bounds = reinterpret_cast<NUVEC4 *>(display_scene->clip_bounds);
         const i32 bounds_index = display->instance_ix * 2;
-        clip_bounds[bounds_index].x = local_center.x - world_extent.x;
-        clip_bounds[bounds_index].y = local_center.y - world_extent.y;
-        clip_bounds[bounds_index].z = local_center.z - world_extent.z;
-        clip_bounds[bounds_index + 1].x = local_center.x + world_extent.x;
-        clip_bounds[bounds_index + 1].y = local_center.y + world_extent.y;
-        clip_bounds[bounds_index + 1].z = local_center.z + world_extent.z;
+        clip_bounds[bounds_index].x = bounds_min.x;
+        clip_bounds[bounds_index].y = bounds_min.y;
+        clip_bounds[bounds_index].z = bounds_min.z;
+        clip_bounds[bounds_index + 1].x = bounds_max.x;
+        clip_bounds[bounds_index + 1].y = bounds_max.y;
+        clip_bounds[bounds_index + 1].z = bounds_max.z;
     }
 
     DisplayListUpdateSpecialTransformPS(special, &draw_matrix);
