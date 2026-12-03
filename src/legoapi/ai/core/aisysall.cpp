@@ -3426,26 +3426,17 @@ static void pathEditorCalcRouteIterator(AIPATH_s *path, f32 *distances, u8 *visi
     AIPATHNODE_s *node = &path->nodes[current];
     NUVEC difference;
     distance += NuVecDist(&path->nodes[previous].position, &node->position, &difference);
-    if (!(distances[current] < distance)) {
+    if (distances[current] >= distance) {
         distances[current] = distance;
-        if (route_mask == 0) {
-            for (i32 index = 0; index < node->connection_count; ++index) {
-                AIPATHCNX_s *connection = node->connections[index];
-                bool direction = connection->node_indices[0] != current;
-                if ((connection->traversal_flags[direction] & 0x40000000) == 0) {
-                    pathEditorCalcRouteIterator(path, distances, visited, current, connection->node_indices[!direction],
-                                                distance, 0);
-                }
-            }
-        } else {
-            for (i32 index = 0; index < node->connection_count; ++index) {
-                AIPATHCNX_s *connection = node->connections[index];
-                bool direction = connection->node_indices[0] != current;
-                if ((connection->traversal_flags[direction] & 0x40000000) == 0 &&
-                    (connection->route_mask & route_mask) != 0) {
-                    pathEditorCalcRouteIterator(path, distances, visited, current, connection->node_indices[!direction],
-                                                distance, route_mask);
-                }
+        for (i32 index = 0; index < node->connection_count; ++index) {
+            AIPATHCNX_s *connection = node->connections[index];
+            i32 direction = 1;
+            if (connection->node_indices[0] == current)
+                direction = 0;
+            if ((connection->traversal_flags[direction] & 0x40000000) == 0 &&
+                (route_mask == 0 || (connection->route_mask & route_mask) != 0)) {
+                pathEditorCalcRouteIterator(path, distances, visited, current, connection->node_indices[!direction],
+                                            distance, route_mask);
             }
         }
     }
