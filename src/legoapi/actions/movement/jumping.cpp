@@ -247,13 +247,11 @@ void StartJump(GameObject_s *object, i32 movement_state) {
         object->context_animation_timer = 0.0f;
         object->jump_start_height = object->apiobj.collision_min.y;
         object->context_animation = LEGOACT_JUMP;
-        object->jump_flags =
-            static_cast<u8>((object->jump_flags & ~PLAYER_JUMP_FLAG_SPECIAL_TAKEOFF) |
-                            ((movement_state == 3 || movement_state == 4) ? PLAYER_JUMP_FLAG_SPECIAL_TAKEOFF : 0));
+        object->jump_special_takeoff = movement_state == 3 || movement_state == 4;
         object->context_variant_flags =
             static_cast<i8>(static_cast<u8>(object->context_variant_flags) & ~PLAYER_JUMP_VARIANT_START_CLEAR);
         object->airborne_action_timer = 0.0f;
-        if (static_cast<u32>(movement_state - 6) > 1) {
+        if (object->action_movement_state != 6 && object->action_movement_state != 7) {
             PlayJumpSfx(object, 0);
         }
     }
@@ -512,15 +510,16 @@ i32 ObjLandReady(GameObject_s *object) {
     if (object == NULL) {
         return 0;
     }
-    if ((CInfo[object->character_context].flags & 0x1004) != 0 &&
-        (LEGOCONTEXT_LAND_COMBATROLL == -1 || LEGOCONTEXT_LAND_COMBATROLL != object->character_context ||
-         object->field_0x7a3 != 0)) {
-        if (LEGOCONTEXT_WALLSHUFFLE != -1 && LEGOCONTEXT_WALLSHUFFLE == object->character_context) {
-            return 0;
+    i32 ready = 0;
+    if ((CInfo[object->character_context].flags & 0x1004) != 0) {
+        if (LEGOCONTEXT_LAND_COMBATROLL == -1 || LEGOCONTEXT_LAND_COMBATROLL != object->character_context ||
+            object->field_0x7a3 != 0) {
+            if (LEGOCONTEXT_WALLSHUFFLE == -1 || LEGOCONTEXT_WALLSHUFFLE != object->character_context) {
+                ready = 1;
+            }
         }
-        return 1;
     }
-    return 0;
+    return ready;
 }
 
 i32 UseFallAnim(GameObject_s *object) {
