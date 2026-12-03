@@ -7527,15 +7527,7 @@ extern "C" {
         Music.requested_track = static_cast<i16>(track);
         Music.pause_requested = false;
         Music.stream_status_delay[primary_stream] = 0;
-        if (NOSOUND == 0 && NOMUSIC == 0) {
-            const i32 stream = 1 - primary_stream;
-            NuSound3StopStereoStream(stream);
-            NuSound3PlayStereoV(NUSOUNDPLAYTOK_STEREOSTREAM, stream, NUSOUNDPLAYTOK_SAMPLE, track, NUSOUNDPLAYTOK_VOL,
-                                0, NUSOUNDPLAYTOK_STARTOFFSET, static_cast<f64>(seek_offset), NUSOUNDPLAYTOK_ONESHOT,
-                                NUSOUNDPLAYTOK_END);
-            Music.secondary_stream = static_cast<i16>(stream);
-            Music.transition_frames = 0;
-        }
+        MusicPlayStream(1 - primary_stream, track, seek_offset);
         Music.seek_offset = 0.0f;
     }
 
