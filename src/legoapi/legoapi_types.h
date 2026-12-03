@@ -2432,30 +2432,20 @@ struct STATUSPACKET_s {
     u8 mission_state;     // 0xa7
     f32 superstory_time;  // 0xa8
     u32 superstory_score; // 0xac
-    union {
-        u8 field_0xb0;
-        struct {
-            u8 field_0xb0_0 : 1;
-            u8 stages_finished : 1;
-            u8 true_hero_complete : 1;
-            u8 next_area_unlocked : 1;
-            u8 new_minikit_complete : 1;
-            u8 bonus_winner : 1;
-            u8 free_play : 1;
-            u8 vehicle_area : 1;
-        };
-    };
-    union {
-        u8 mode_flags; // 0xb1
-        struct {
-            u8 bonus_mode : 1;
-            u8 super_bonus_mode : 1;
-            u8 super_story_mode : 1;
-            u8 saved_and_exited : 1;
-            u8 continue_story : 1;
-            u8 : 3;
-        };
-    };
+    u8 field_0xb0_0 : 1;
+    u8 stages_finished : 1;
+    u8 true_hero_complete : 1;
+    u8 next_area_unlocked : 1;
+    u8 new_minikit_complete : 1;
+    u8 bonus_winner : 1;
+    u8 free_play : 1;
+    u8 vehicle_area : 1;
+    u8 bonus_mode : 1; // 0xb1
+    u8 super_bonus_mode : 1;
+    u8 super_story_mode : 1;
+    u8 saved_and_exited : 1;
+    u8 continue_story : 1;
+    u8 : 3;
     u8 status_flags;          // 0xb2
     u8 minikit_count;         // 0xb3
     u8 minikit_max;           // 0xb4
@@ -2482,8 +2472,8 @@ struct STATUSPACKET_s {
     undefined field_0x12c[0x14c - 0x12c];
 };
 DECOMP_ASSERT(sizeof(STATUSPACKET_s) == 0x14c, "STATUSPACKET_s size");
-DECOMP_ASSERT(offsetof(STATUSPACKET_s, field_0xb0) == 0xb0, "STATUSPACKET state flags offset");
-DECOMP_ASSERT(offsetof(STATUSPACKET_s, mode_flags) == 0xb1, "STATUSPACKET mode flags offset");
+DECOMP_ASSERT(offsetof(STATUSPACKET_s, superstory_score) == 0xac, "STATUSPACKET superstory score offset");
+DECOMP_ASSERT(offsetof(STATUSPACKET_s, status_flags) == 0xb2, "STATUSPACKET status flags offset");
 DECOMP_ASSERT(offsetof(STATUSPACKET_s, player_active) == 0xa4, "STATUSPACKET active-player array offset");
 DECOMP_ASSERT(offsetof(STATUSPACKET_s, rumble) == 0x24, "STATUSPACKET rumble packets offset");
 DECOMP_ASSERT(offsetof(STATUSPACKET_s, area_time) == 0x4c, "STATUSPACKET area time offset");
@@ -4149,24 +4139,14 @@ struct GIZBUILDIT_s {
     u16 field_0x7c;
     i16 room_index;
     i16 blowup_type; // 0x80
-    union {
-        u8 availability_flags; // 0x82
-        struct {
-            u8 available_active : 1;
-            u8 available_visible : 1;
-            u8 available_interacting : 1;
-            u8 : 4;
-            u8 has_blowup_type : 1;
-        };
-    };
-    union {
-        u8 field_0x83; // GIZBUILDIT_RUNTIME_FLAGS
-        struct {
-            u8 runtime_bit0 : 1;
-            u8 reward_released : 1;
-            u8 runtime_other : 6;
-        };
-    };
+    u8 available_active : 1; // 0x82
+    u8 available_visible : 1;
+    u8 available_interacting : 1;
+    u8 : 4;
+    u8 has_blowup_type : 1;
+    u8 runtime_bit0 : 1; // GIZBUILDIT_RUNTIME_FLAGS
+    u8 reward_released : 1;
+    u8 runtime_other : 6;
 
     void ClearMechObjectInterface();
     MechObjectInterface *GetMechObjectInterface();
@@ -4182,7 +4162,7 @@ DECOMP_ASSERT(offsetof(GIZBUILDIT_s, step_timer) == 0x48, "GIZBUILDIT timer offs
 DECOMP_ASSERT(offsetof(GIZBUILDIT_s, interaction_radius) == 0x50, "GIZBUILDIT radius offset");
 DECOMP_ASSERT(offsetof(GIZBUILDIT_s, builders_active) == 0x76, "GIZBUILDIT active builder count offset");
 DECOMP_ASSERT(offsetof(GIZBUILDIT_s, room_index) == 0x7e, "GIZBUILDIT room index offset");
-DECOMP_ASSERT(offsetof(GIZBUILDIT_s, availability_flags) == 0x82, "GIZBUILDIT flags offset");
+DECOMP_ASSERT(offsetof(GIZBUILDIT_s, blowup_type) == 0x80, "GIZBUILDIT blowup type offset");
 
 struct GIZBUILDITSYS_s {
     GIZBUILDIT_s *buildits;
