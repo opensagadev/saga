@@ -247,11 +247,8 @@ static __used__ void PodRaceSnipersUpdate(void) {
     static i32 player_ix;
     i32 bolttype = (WORLD->current_level == PODSPRINTA_LDATA) ? 0x29 : 0x28;
     BOLTTYPE_s *type = BoltType_FindByID(bolttype, WORLD);
-    i32 n = PodRace_nsnipers;
-    if (n <= 0 || max_nsnipers <= 0)
-        return;
     SNIPER_s *s = PodRace_snipers;
-    for (i32 i = 0; i < n && i < max_nsnipers; i++, s++) {
+    for (i32 i = 0; i < PodRace_nsnipers && i < max_nsnipers; i++, s++) {
         i32 in_range = 0;
         for (i32 j = 0; j < 2; ++j) {
             GameObject_s *target = Player[j];
@@ -281,7 +278,8 @@ static __used__ void PodRaceSnipersUpdate(void) {
                     }
                     if (player_ix == 0)
                         target = player;
-                    if (target == NULL || type == NULL)
+                    // ORIG_BUG: the bolt type lookup is not null-checked.
+                    if (target == NULL)
                         continue;
                     CalculateInterceptVector(&s->prev, &target->apiobj.collision_position, &target->apiobj.velocity,
                                              type->field_10, &aim, NULL);
@@ -306,7 +304,6 @@ static __used__ void PodRaceSnipersUpdate(void) {
                 NuMtxRotateY(&mtx, (u16)temp_yrot);
                 Bolt_Add(NULL, &PodRace_snipers[i].prev, &mtx, bolttype, 0);
             }
-            n = PodRace_nsnipers;
         }
     }
 }
