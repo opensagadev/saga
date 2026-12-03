@@ -13477,7 +13477,9 @@ extern "C" i32 NuTimeBarCreateSet(i32 *colours) {
 
 extern "C" void NuTimeBarDestroySet(i32 set) {
     TimeBarSet *timebar = NuTimeBar_SetList[set + 1];
-    if (timebar->uses_buffer == 0) {
+    // The original frees the arrays only for sets carved from a caller buffer
+    // (the inverse of what the flag implies).
+    if (timebar->uses_buffer != 0) {
         NU_FREE(timebar->accumulators[0]);
         NU_FREE(timebar->accumulators[1]);
         NU_FREE(timebar->start_times);
@@ -15313,32 +15315,12 @@ extern "C" void NuRndrGradRect2di(i32 x, i32 y, i32 w, i32 h, i32 *colour, numtl
 
 extern "C" i32 NuRndrLine3d(NURND_VERTEX3D *vertices, NUMTL *material, NUMTX *matrix) {
     NuPrim3DBegin(2, 7, material, matrix);
-    {
-        NuRndrPrimSetColour(vertices[0].colour);
-        NuRndrPrimUV(vertices[0].u, vertices[0].v);
-        f32 x = vertices[0].position.x;
-        f32 y = vertices[0].position.y;
-        f32 z = vertices[0].position.z;
-        PrimVertexRaw *vertex = (PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr;
-        vertex->x = x;
-        vertex->y = y;
-        vertex->z = z;
-        g_NuPrim_StreamBufferPtr->u8_ptr += sizeof(PrimVertexRaw);
-        ++g_NuPrim_VertexCount;
-    }
-    {
-        NuRndrPrimSetColour(vertices[1].colour);
-        NuRndrPrimUV(vertices[1].u, vertices[1].v);
-        f32 x = vertices[1].position.x;
-        f32 y = vertices[1].position.y;
-        f32 z = vertices[1].position.z;
-        PrimVertexRaw *vertex = (PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr;
-        vertex->x = x;
-        vertex->y = y;
-        vertex->z = z;
-        g_NuPrim_StreamBufferPtr->u8_ptr += sizeof(PrimVertexRaw);
-        ++g_NuPrim_VertexCount;
-    }
+    NuRndrPrimSetColour(vertices[0].colour);
+    NuRndrPrimUV(vertices[0].u, vertices[0].v);
+    NuRndrPrimPosition(vertices[0].position.x, vertices[0].position.y, vertices[0].position.z);
+    NuRndrPrimSetColour(vertices[1].colour);
+    NuRndrPrimUV(vertices[1].u, vertices[1].v);
+    NuRndrPrimPosition(vertices[1].position.x, vertices[1].position.y, vertices[1].position.z);
     NuPrim3DEnd();
     return 1;
 }
@@ -15356,28 +15338,10 @@ extern "C" void NuRndr3dLine(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, i32
 
 extern "C" void NuRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, i32 colour) {
     NuPrim3DBegin(2, 5, nullptr, &numtx_identity);
-    if (!g_NuPrim_NeedsOverbrightening)
-        ((PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr)->color =
-            ((colour >> 1) & 0x007f7f7f) | (colour & 0xff000000);
-    else
-        ((PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr)->color = colour;
-    PrimVertexRaw *vertex = (PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr;
-    vertex->x = x0;
-    vertex->y = y0;
-    vertex->z = z0;
-    g_NuPrim_StreamBufferPtr->u8_ptr += sizeof(PrimVertexRaw);
-    ++g_NuPrim_VertexCount;
-    if (g_NuPrim_NeedsOverbrightening != 0)
-        ((PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr)->color = colour;
-    else
-        ((PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr)->color =
-            ((colour >> 1) & 0x007f7f7f) | (colour & 0xff000000);
-    vertex = (PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr;
-    vertex->x = x1;
-    vertex->y = y1;
-    vertex->z = z1;
-    g_NuPrim_StreamBufferPtr->u8_ptr += sizeof(PrimVertexRaw);
-    ++g_NuPrim_VertexCount;
+    NuRndrPrimSetColour(colour);
+    NuRndrPrimPosition(x0, y0, z0);
+    NuRndrPrimSetColour(colour);
+    NuRndrPrimPosition(x1, y1, z1);
     NuPrim3DEnd();
 }
 
@@ -16156,18 +16120,9 @@ extern "C" i32 NuRndrStrip3d(NURND_VERTEX3D *vertices, numtl_s *material, NUMTX 
         return 1;
     NuPrim3DBegin(1, 7, material, matrix);
     for (i32 i = 0; i < count; ++i) {
-        NURND_VERTEX3D *source = &vertices[i];
-        NuRndrPrimSetColour(source->colour);
-        NuRndrPrimUV(source->u, source->v);
-        f32 z = source->position.z;
-        f32 y = source->position.y;
-        f32 x = source->position.x;
-        PrimVertexRaw *vertex = (PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr;
-        vertex->x = x;
-        vertex->y = y;
-        vertex->z = z;
-        g_NuPrim_StreamBufferPtr->u8_ptr += sizeof(PrimVertexRaw);
-        ++g_NuPrim_VertexCount;
+        NuRndrPrimSetColour(vertices[i].colour);
+        NuRndrPrimUV(vertices[i].u, vertices[i].v);
+        NuRndrPrimPosition(vertices[i].position.x, vertices[i].position.y, vertices[i].position.z);
     }
     NuPrim3DEnd();
     return 1;
@@ -16184,15 +16139,7 @@ extern "C" i32 NuRndrTri3dClip(NURND_VERTEX3D *vertices, i32 count, NUMTX *matri
     for (i32 i = 0; i < count; ++i) {
         NuRndrPrimSetColour(vertices[i].colour);
         NuRndrPrimUV(vertices[i].u, vertices[i].v);
-        f32 z = vertices[i].position.z;
-        f32 y = vertices[i].position.y;
-        f32 x = vertices[i].position.x;
-        PrimVertexRaw *vertex = (PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr;
-        vertex->x = x;
-        vertex->y = y;
-        vertex->z = z;
-        g_NuPrim_StreamBufferPtr->u8_ptr += sizeof(PrimVertexRaw);
-        ++g_NuPrim_VertexCount;
+        NuRndrPrimPosition(vertices[i].position.x, vertices[i].position.y, vertices[i].position.z);
     }
     NuPrim3DEnd();
     return 1;
