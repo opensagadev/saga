@@ -6475,8 +6475,7 @@ u32 CRC_ProcessStringIgnoreCase(const char *str) {
 u32 CRC_ProcessStringNIgnoreCase(const char *str, u32 size) {
     u32 crc = 0;
     for (u32 i = 0; str[i] != '\0' && i < size; ++i) {
-        const u32 table_index = static_cast<u32>(static_cast<i32>(CRC_ToUpper(str[i]))) ^ (crc >> 24);
-        crc = (crc << 8) ^ g_crc_table[table_index];
+        crc = g_crc_table[(crc >> 24) ^ CRC_ToUpper(str[i])] ^ (crc << 8);
     }
     return crc;
 }
@@ -11466,8 +11465,9 @@ i32 DebrisSingleTorusCollisionCheckScaleYFlag(i32 key_index, NUVEC *position, f3
 extern "C" {
     i32 DebrisTorusCollisionCheckScaleYFlag(NUVEC *position, f32 radius, f32 y_scale, u8 flags) {
         for (i32 i = 0; i < numtoruscolldata; ++i) {
-            if ((toruscolldata[i * 2 + 1] & flags) != 0 &&
-                DebrisSingleTorusCollisionCheckScaleYFlag(toruscolldata[i * 2], position, radius, y_scale, flags) != 0)
+            u32 *entry = &toruscolldata[i * 2];
+            if ((entry[1] & flags) != 0 &&
+                DebrisSingleTorusCollisionCheckScaleYFlag(entry[0], position, radius, y_scale, flags) != 0)
                 return toruscolldata[i * 2];
         }
         return -1;
@@ -11547,8 +11547,9 @@ i32 DebrisSingleCollisionCheckScaleYFlag(i32 key_index, NUVEC *position, f32 rad
 extern "C" {
     i32 DebrisCollisionCheckScaleYFlag(NUVEC *position, f32 radius, f32 y_scale, u8 flags) {
         for (i32 i = 0; i < numspherecolldata; ++i) {
-            if ((spherecolldata[i * 2 + 1] & flags) != 0 &&
-                DebrisSingleCollisionCheckScaleYFlag(spherecolldata[i * 2], position, radius, y_scale, flags) != 0)
+            u32 *entry = &spherecolldata[i * 2];
+            if ((entry[1] & flags) != 0 &&
+                DebrisSingleCollisionCheckScaleYFlag(entry[0], position, radius, y_scale, flags) != 0)
                 return spherecolldata[i * 2];
         }
         return -1;
@@ -11603,8 +11604,9 @@ extern "C" {
 
     i32 DebrisAllCollisionCheckScaleYFlag(NUVEC *position, f32 radius, f32 y_scale, u8 flags) {
         i32 result = DebrisCollisionCheckScaleYFlag(position, radius, y_scale, flags);
+        // The original discards the torus check's result.
         if (result == -1)
-            result = DebrisTorusCollisionCheckScaleYFlag(position, radius, y_scale, flags);
+            DebrisTorusCollisionCheckScaleYFlag(position, radius, y_scale, flags);
         return result;
     }
 
