@@ -783,7 +783,7 @@ void Tag_Check(GameObject_s *object) {
                 object->pending_tag_target = NULL;
             } else {
                 result = object->can_be_carried ? TakeOverYoda(object, target, 0, 1)
-                                                        : TagCode(object, target, (object->tag_flags >> 3) & 1, 0, 1);
+                                                : TagCode(object, target, (object->tag_flags >> 3) & 1, 0, 1);
             }
         }
         if (result == 0)

@@ -5498,18 +5498,16 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
             object->character_context == 0x30 || object->character_context == 0x3d ||
             object->character_context == 0x43 || object->character_context == 0x4a ||
             object->character_context == 0x61 || object->character_context == 0x4b) {
-            if (
-                    ((object->pad_gamepad->allocated_5a & 4) != 0 || buttons_pressed != 0) &&
-                        (object->field_0xe22 & GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION) != 0 &&
-                        object->weapon_scale_state == WEAPON_SCALE_IDLE && object->character_context != 6 &&
-                        object->character_context != 7 && object->character_context != 18 &&
-                        object->character_context != 27 && object->character_context != 29 &&
-                        !(object->character_context == 0 && static_cast<u8>(object->action_movement_state - 3) < 2) &&
-                        object->character_context != 13 && object->character_context != 14 &&
-                        object->character_context != 46 && !object->force_weapon_idle &&
-                        (CInfo[object->character_context].flags & 0x4000000) == 0 &&
-                        ((CInfo[object->character_context].flags & 0x8000000) == 0 || (object->jump_flags & 2) == 0) &&
-                        object->character_context != 8) {
+            if (((object->pad_gamepad->allocated_5a & 4) != 0 || buttons_pressed != 0) &&
+                (object->field_0xe22 & GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION) != 0 &&
+                object->weapon_scale_state == WEAPON_SCALE_IDLE && object->character_context != 6 &&
+                object->character_context != 7 && object->character_context != 18 && object->character_context != 27 &&
+                object->character_context != 29 &&
+                !(object->character_context == 0 && static_cast<u8>(object->action_movement_state - 3) < 2) &&
+                object->character_context != 13 && object->character_context != 14 && object->character_context != 46 &&
+                !object->force_weapon_idle && (CInfo[object->character_context].flags & 0x4000000) == 0 &&
+                ((CInfo[object->character_context].flags & 0x8000000) == 0 || (object->jump_flags & 2) == 0) &&
+                object->character_context != 8) {
                 if (object->apiobj.field_0x27d != 0 && object->pad_gamepad->input_magnitude == 0.0f &&
                     object->apiobj.character_model
                             ->model_data_b[GetGameCharacterData(object)->uses_weapon_action == 0 &&
@@ -5586,8 +5584,7 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
             }
             goto combo_finished;
         }
-        if (!player_active &&
-            (object->dont_attack || (object->apiobj.character_data->model_flags & 4) == 0) &&
+        if (!player_active && (object->dont_attack || (object->apiobj.character_data->model_flags & 4) == 0) &&
             !object->attack_this_frame)
             goto combo_finished;
         SetComboOpponent(object, 1.0f, 1, 0);
@@ -10140,8 +10137,7 @@ void TractorBeamCode(GameObject_s *object) {
         GameObject_s *candidate = &Obj[index];
         if (candidate == NULL || (candidate->apiobj.field_0x1f8 & 0x1001) != 0x1001 ||
             (candidate->apiobj.character_data->model_flags & 4) == 0 || candidate->no_tractor_beam ||
-            candidate->is_boss || candidate->apiobj.field_0x27c != -1 ||
-            candidate->apiobj.field_0x27d != 0) {
+            candidate->is_boss || candidate->apiobj.field_0x27c != -1 || candidate->apiobj.field_0x27d != 0) {
             continue;
         }
 

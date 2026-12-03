@@ -11655,8 +11655,7 @@ __used__ static i32 Action_GoToLocator(AISYS *sys, AISCRIPTPROCESS *processor, A
             }
             return 0;
         }
-        if (packet->using_path_waypoint &&
-            (processor->action_data_1 & GO_TO_LOCATOR_MUST_REACH_DESTINATION) != 0 &&
+        if (packet->using_path_waypoint && (processor->action_data_1 & GO_TO_LOCATOR_MUST_REACH_DESTINATION) != 0 &&
             AIBigJumpToDestinationFn != NULL) {
             return AIBigJumpToDestinationFn(&packet->owner->apiobj, &locator->position) != 0;
         }

@@ -1016,8 +1016,7 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
     }
     f32 target_distance = 0.0f;
     if (object->has_attack_target) {
-        if (!object->fire_at_position && object->script_fire_target == NULL &&
-            object->apiobj.field_0x27c != -1 &&
+        if (!object->fire_at_position && object->script_fire_target == NULL && object->apiobj.field_0x27c != -1 &&
             (object->attack_target_velocity.x != 0.0f || object->attack_target_velocity.y != 0.0f ||
              object->attack_target_velocity.z != 0.0f)) {
             target_distance = duration * speed;

@@ -466,8 +466,7 @@ bool MechTouchTaskAttack::Update() {
             }
         }
 
-        if (object->has_gun || VehicleArea != 0 ||
-            (object->field_0xcc0 != NULL && TouchHacks::CanShoot(*object))) {
+        if (object->has_gun || VehicleArea != 0 || (object->field_0xcc0 != NULL && TouchHacks::CanShoot(*object))) {
             if (VehicleArea != 0 && object->torpedo->target != NULL &&
                 object->torpedo->target == target.Get()->GetTgtVoidPtr()) {
                 return false;

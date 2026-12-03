@@ -1253,8 +1253,7 @@ void Prompt_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, float elap
                         } else if ((packet->next_area_unlocked && !packet->free_play &&
                                     (packet->next_area == -1 || (packet->area->flags & 2) != 0 ||
                                      Game.area_save[packet->next_area].complete != 0)) ||
-                                   packet->bonus_mode || packet->challenge_state != 0 ||
-                                   packet->mission_state != 0) {
+                                   packet->bonus_mode || packet->challenge_state != 0 || packet->mission_state != 0) {
                             if (status_prompt > 0) {
                                 if (((buttons | pad->left_directions) & GAMEPAD_DUP) != 0) {
                                     GameAudio_PlaySfx(0x2f, NULL, 0, 0);

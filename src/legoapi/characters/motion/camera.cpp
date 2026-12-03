@@ -1268,8 +1268,8 @@ mode_selected:
                     }
                 }
             }
-            object->pause_context_state =
-                SeekLinearF(object->pause_context_state, object->camera_ray_blocked_settled ? 1.0f : 0.0f, 3.0f * FRAMETIME);
+            object->pause_context_state = SeekLinearF(
+                object->pause_context_state, object->camera_ray_blocked_settled ? 1.0f : 0.0f, 3.0f * FRAMETIME);
         }
     }
 }

@@ -972,8 +972,7 @@ void GameCreatureOpponentSelection(AISYS_s *system, i32 count, APIOBJECT_s **obj
                         system->unknown_flag_2 = 1;
                         if (!((goody->objptr->ai_opponent_exclusion_mask >> best_baddy->field_0x289) & 1) &&
                             ((goody->ai_awareness_mask >> best_baddy->field_0x289) & 1)) {
-                            if (!goody->ai->alerted ||
-                                goody->ai->pending_opponent_metric > best_distance) {
+                            if (!goody->ai->alerted || goody->ai->pending_opponent_metric > best_distance) {
                                 goody->ai->pending_opponent = best_baddy;
                                 goody->ai->pending_opponent_metric = best_distance;
                                 goody->ai->alerted = 1;
@@ -1918,8 +1917,7 @@ void GameAIProcess() {
         }
         if (object->field_0x1094 != 0)
             --object->field_0x1094;
-        object->apiobj.visibility_range_extension =
-            object->ai.field_0x1e5_bit6 ? draw_attention_distance : 0.0f;
+        object->apiobj.visibility_range_extension = object->ai.field_0x1e5_bit6 ? draw_attention_distance : 0.0f;
         i32 mini_cut_cam = MiniCutCam;
         if (mini_cut_cam != 0 && (high_flags & 1) != 0) {
             i32 gamepad_start = GAMEPAD_START;
@@ -2138,11 +2136,9 @@ void GameAIProcess() {
             if (FreePlay != 0 && (object->apiobj.field_0x1f4 & 0x400) == 0 && object->id == id_DROIDEKA)
                 object->pad_gamepad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
             if (object->can_defend &&
-                ((object->apiobj.field_0x1f4 & 0x400) != 0 || party_under_cover == 0 ||
-                 object->not_with_party) &&
+                ((object->apiobj.field_0x1f4 & 0x400) != 0 || party_under_cover == 0 || object->not_with_party) &&
                 (CanFightLikeAJedi(object) != 0 || object->id == id_GAMORREANGUARD)) {
-                if (object->been_hit || object->ai.opponent_object != NULL ||
-                    (object->field_0xe22 & 8) != 0)
+                if (object->been_hit || object->ai.opponent_object != NULL || (object->field_0xe22 & 8) != 0)
                     object->timer_ed8 = DEFENDTIME;
                 if (object->timer_ed8 > 0.0f) {
                     defend = true;
@@ -2157,10 +2153,9 @@ void GameAIProcess() {
                     object->use_weapon = 0;
                 }
             }
-            if (object->can_use_weapon &&
-                (defend || object->keep_weapon_out || object->action_pressed ||
-                 ((object->id == id_YODA || object->id == id_YODAGHOST) && !object->apiobj.player_controlled &&
-                  object->apiobj.field_0x27c != -1))) {
+            if (object->can_use_weapon && (defend || object->keep_weapon_out || object->action_pressed ||
+                                           ((object->id == id_YODA || object->id == id_YODAGHOST) &&
+                                            !object->apiobj.player_controlled && object->apiobj.field_0x27c != -1))) {
                 if ((object->field_0xe22 & 1) == 0 && object->character_context != 7 && object->weapon_scale_state == WEAPON_SCALE_IDLE)
                     object->pad_gamepad->buttons_pressed |= GAMEPAD_ACTION;
             } else if ((object->pad_gamepad->buttons_pressed & GAMEPAD_ACTION) == 0 && (object->field_0xe22 & 1) != 0 &&
@@ -2342,9 +2337,8 @@ void GameAIProcess() {
                     object->route_character_id = -1;
                     object->field_0xf14 = 0;
                 } else if (object->ai.using_path_waypoint &&
-                           (object->ai.path_blocked ||
-                            (object->ai.path_info.connection != NULL &&
-                             object->ai.path_info.connection->route_mask != 0))) {
+                           (object->ai.path_blocked || (object->ai.path_info.connection != NULL &&
+                                                        object->ai.path_info.connection->route_mask != 0))) {
                     if (object->route_cycle_complete) {
                         if (object->field_0xf14 != object->ai.frame_state) {
                             object->route_character_id = -1;

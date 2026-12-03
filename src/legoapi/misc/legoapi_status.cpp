@@ -1077,8 +1077,7 @@ void Status_DrawPromptMenu(STATUSPACKET_s *packet, i32 selected, float alpha) {
     } else if (packet->mission_state != 0) {
         labels[0] = tRESTART;
         labels[1] = tMAP;
-    } else if (packet->free_play ||
-               (packet->area_id != -1 && ADataList[packet->area_id].episode_index == 0xff)) {
+    } else if (packet->free_play || (packet->area_id != -1 && ADataList[packet->area_id].episode_index == 0xff)) {
         labels[0] = tMAP;
     } else {
         const i32 chapter = packet->next_area_unlocked;
@@ -1353,8 +1352,7 @@ void FinishStatusPacket(i32 choice) {
                 finishloop_backdroponly = 1;
             }
         }
-    } else if (StatusPacket.super_story_mode ||
-               ((StatusPacket.area->flags & 4) != 0 && !StatusPacket.free_play)) {
+    } else if (StatusPacket.super_story_mode || ((StatusPacket.area->flags & 4) != 0 && !StatusPacket.free_play)) {
         NewLData = CREDITS_LDATA;
     }
     if (StatusPacket.saved_and_exited) {

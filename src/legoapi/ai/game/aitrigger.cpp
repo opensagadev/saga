@@ -292,8 +292,7 @@ void AITriggerSetSysProcess(AITRIGGERSETSYS_s *system) {
                             continue;
                     } else if (gizmo->type_id == force_gizmotype_id) {
                         GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo_object);
-                        if (!force->progress_enabled || force->using_object != NULL ||
-                            (force->field_0x3c_bits != 0))
+                        if (!force->progress_enabled || force->using_object != NULL || (force->field_0x3c_bits != 0))
                             continue;
                     } else if (gizmo->type_id == grapple_gizmotype_id) {
                         if (Grapple_Occupied(static_cast<GRAPPLE_s *>(gizmo_object), NULL, NULL) != NULL)

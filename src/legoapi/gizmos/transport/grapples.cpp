@@ -580,8 +580,7 @@ static void Grapple_FindNearestInList(NUVEC *position, GRAPPLE *grapple, i32 cou
                 }
             }
             if (grapple->reversed &&
-                ((object->apiobj.character_data->game_character->flags_094[3] & 0x20) == 0 ||
-                 !grapple->disabled)) {
+                ((object->apiobj.character_data->game_character->flags_094[3] & 0x20) == 0 || !grapple->disabled)) {
                 continue;
             }
             if (!(object->apiobj.upper_position.y < grapple->shadow_probe_position.y)) {
@@ -658,8 +657,7 @@ GRAPPLE *Grapple_FindNearestToPos(WORLDINFO *world, NUVEC *position) {
 
 void Grapple_DrawLine(GameObject_s *object) {
     GRAPPLE *grapple = static_cast<GRAPPLE *>(object->field_0x788);
-    if (!grapple->disabled &&
-        object->apiobj.character_model->model_data_b[object->context_animation] != NULL &&
+    if (!grapple->disabled && object->apiobj.character_model->model_data_b[object->context_animation] != NULL &&
         AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 0, 0) == NULL) {
         return;
     }
@@ -928,8 +926,8 @@ void Grapple_MoveCode(GameObject_s *object) {
             }
         } else if (object->grapple_swing_degrees <= 15) {
             if (!down) {
-                if (object->pad_gamepad->input_magnitude == 0.0f &&
-                    !GRAPPLE_CURRENT->disabled && object->field_0x768 < 0.1f) {
+                if (object->pad_gamepad->input_magnitude == 0.0f && !GRAPPLE_CURRENT->disabled &&
+                    object->field_0x768 < 0.1f) {
                     object->field_0x768 += 0.75f * FRAMETIME;
                     if (object->field_0x768 > 0.1f)
                         object->field_0x768 = 0.1f;

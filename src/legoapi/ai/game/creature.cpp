@@ -894,7 +894,8 @@ void InitPlayerAI(GameObject_s *object) {
     *reinterpret_cast<u32 *>(b + 0x1044) = 0;
     object->no_tractor_beam = 0;
     object->speeder_hack = 0;
-    object->field_0xf04_bit7 = PlayerAIFlags(reinterpret_cast<u8 *>(object->apiobj.character_data->player_config), 0x98)->bit7;
+    object->field_0xf04_bit7 =
+        PlayerAIFlags(reinterpret_cast<u8 *>(object->apiobj.character_data->player_config), 0x98)->bit7;
     ResetPlayerAI(object);
 }
 

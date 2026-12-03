@@ -128,7 +128,7 @@ enum WEAPON_SCALE_STATE : u8 {
 };
 
 struct CHARACTERMODEL_s {
-    i16 model_id;         // 0x00
+    i16 model_id;        // 0x00
     u8 used_in_area : 1; // 0x02
     u8 : 7;
     u8 field_0x3;                         // 0x03
@@ -1160,7 +1160,7 @@ typedef struct GameObject_s {
     f32 field_0xeec; // 0x0eec
     f32 field_0xef0;
     f32 pause_context_state; // 0x0ef4, icon timer, also cleared when entering pause
-    u8 been_hit : 1; // 0x0ef8
+    u8 been_hit : 1;         // 0x0ef8
     u8 can_defend : 1;
     u8 has_gun : 1;
     u8 can_use_weapon : 1;
@@ -1462,7 +1462,8 @@ DECOMP_ASSERT(offsetof(GameObject_s, takeover_target) == 0xeb0, "GameObject reci
 DECOMP_ASSERT(sizeof(GameObject_s) == 0x10e4, "GameObject size");
 DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, field_0xefb) == 0xefb, "GameObject 0xefb flags offset");
 DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, field_0xefc) == 0xefc, "GameObject 0xefc flags offset");
-DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, edge_stop_requests) == 0xf05, "GameObject flags end offset");
+DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, edge_stop_requests) == 0xf05,
+              "GameObject flags end offset");
 DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, field_0xf00) == 0xf00,
               "GameObject update flags must preserve the 32-bit ABI");
 DECOMP_ASSERT(offsetof(GameObject_s, turn_braking) == 0xd98, "GameObject turn braking offset");

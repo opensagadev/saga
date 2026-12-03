@@ -408,8 +408,7 @@ bool TouchHacks::CanUseGizForce(GameObject_s &object) {
 }
 
 bool TouchHacks::CanUseGizForce(GameObject_s &object, GIZFORCE_s &force) {
-    if (force.using_object != NULL || force.field_0x3c_bits != 0 ||
-        force.state_destroyed_or_thrown) {
+    if (force.using_object != NULL || force.field_0x3c_bits != 0 || force.state_destroyed_or_thrown) {
         return false;
     }
 

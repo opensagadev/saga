@@ -308,8 +308,8 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
         if (user != NULL) {
             being_used = true;
             GIZFORCEGROUP_s *group = force->group;
-            if (group != NULL && !force->progress_group_member &&
-                (group->field_0x24 & GIZFORCE_GROUP_ACTIVE) != 0 && user->character_context == 8) {
+            if (group != NULL && !force->progress_group_member && (group->field_0x24 & GIZFORCE_GROUP_ACTIVE) != 0 &&
+                user->character_context == 8) {
                 user->character_context = -1;
                 force->using_object->gizforce_target = NULL;
                 being_used = false;
@@ -436,8 +436,7 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
         }
 
         if (force->anim_set->flag_no_visibility_test || was_moving || force->anim_set->flag_in_system_list) {
-            if (force->group != NULL &&
-                (force->progress_group_member || force->group->count < 8)) {
+            if (force->group != NULL && (force->progress_group_member || force->group->count < 8)) {
                 GizForce_AddToGroup(force);
                 force->group->field_0x24 |= GIZFORCE_GROUP_ACTIVE;
                 offset.x = 0.0f;
@@ -475,8 +474,7 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
                 }
             }
         } else if (force->anim_set->state != GAMEANIMSET_STATE_AT_END) {
-            if (force->anim_set->state == GAMEANIMSET_STATE_AT_START &&
-                force->progress_group_member) {
+            if (force->anim_set->state == GAMEANIMSET_STATE_AT_START && force->progress_group_member) {
                 GizForce_RemoveFromGroup(force);
                 force->progress_animation_reversed = 0;
             }
@@ -658,8 +656,7 @@ static char *GizmoForce_GetGizmoName(GIZMO *gizmo) {
 
 static i32 GizmoForce_GetOutput(GIZMO *gizmo, i32 output_index, i32 ignore_activation_state) {
     GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
-    const bool active = (force->progress_visible || force->blowup_type != -1) &&
-                        force->progress_enabled;
+    const bool active = (force->progress_visible || force->blowup_type != -1) && force->progress_enabled;
     if (!active && ignore_activation_state == 0) {
         return 0;
     }
@@ -861,8 +858,7 @@ static i32 GizForces_BoltHitPlat(void *world_ptr, void *data, BOLT *bolt, unsign
     do {
         GIZFORCE_s *force = static_cast<GIZFORCE_s *>(force_sys->hit_test_gizmos[index]->object);
         if ((force->progress_flags & GIZFORCE_PROGRESS_VISIBLE) != 0 && force->progress_enabled &&
-            (force->runtime_flags & GIZFORCE_RUNTIME_HAS_PLATFORM) != 0 &&
-            !force->state_destroyed_or_thrown) {
+            (force->runtime_flags & GIZFORCE_RUNTIME_HAS_PLATFORM) != 0 && !force->state_destroyed_or_thrown) {
             for (GAMEANIMOBJ_s *object = force->anim_set->objects; object != NULL; object = object->next) {
                 GIZFORCEANIMDATA_s *object_data = static_cast<GIZFORCEANIMDATA_s *>(object->object_data);
                 if (object_data->platform_id == bolt->hit_platform) {
@@ -1518,8 +1514,7 @@ i32 GizForce_Complete(GIZFORCE_s *force) {
         (force->force_range > 0.0f && !force->runtime_force_range_complete)) {
         return 0;
     }
-    if ((force->config_flags & GIZFORCE_CONFIG_ALONG_SOCKET) != 0 &&
-        !force->runtime_along_socket_hidden) {
+    if ((force->config_flags & GIZFORCE_CONFIG_ALONG_SOCKET) != 0 && !force->runtime_along_socket_hidden) {
         return 0;
     }
     return GizForce_AnimComplete(force);
