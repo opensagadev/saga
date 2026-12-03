@@ -797,17 +797,16 @@ i32 CharCategory_IsCategory(GameObject_s *object, i32 index) {
     if (index < 0 || index >= CHARCATEGORYCOUNT)
         return 0;
     CHARCAT_s *category = &CharCategory[index];
-    const u32 model_flags = category->field1_0x4;
-    if (model_flags != 0) {
-        if ((model_flags & 8) != 0 &&
+    if (category->field1_0x4 != 0) {
+        if ((category->field1_0x4 & 8) != 0 &&
             (((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->flags_094[1] & 0x80) != 0)
             return 0;
-        if ((object->apiobj.character_data->model_flags & model_flags) != model_flags)
+        if ((object->apiobj.character_data->model_flags & category->field1_0x4) != category->field1_0x4)
             return 0;
     }
-    const u32 game_flags = category->field2_0x8;
-    if (game_flags != 0 &&
-        (((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->flags_090 & game_flags) != game_flags)
+    if (category->field2_0x8 != 0 &&
+        (((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->flags_090 & category->field2_0x8) !=
+            category->field2_0x8)
         return 0;
     return 1;
 }
@@ -1373,21 +1372,24 @@ static void CC_hair_layer_index(NUFPAR *parser) {
 static void CC_layer(NUFPAR *parser) {
     if ((charconfig.flags & 2) == 0 || charconfig.runtime->layer_count >= 32)
         return;
-    if (NuFParGetWord(parser) == 0 || NuStrLen(parser->word_buf) >= 24)
+    if (NuFParGetWord(parser) == 0)
+        return;
+    if (NuStrLen(parser->word_buf) >= 24)
         return;
     NuStrCpy(charconfig.runtime->layers[charconfig.runtime->layer_count].name, parser->word_buf);
     const u32 bit = NuFParGetInt(parser);
     if (bit >= 32)
         return;
     GAMECHARACTERDATA_s *data = charconfig.runtime;
-    for (i32 i = 0; i < data->layer_count; ++i) {
+    const i32 count = data->layer_count;
+    for (i32 i = 0; i < count; ++i) {
         if (data->layers[i].mask_bit == static_cast<i32>(bit))
             return;
     }
-    GAMECHARACTERLAYER_s *layer = &data->layers[data->layer_count];
+    GAMECHARACTERLAYER_s *layers = data->layers;
     charconfig.named_layers = 1;
-    layer->mask_bit = static_cast<i16>(bit);
-    layer->hierarchy_layer_index = -1;
+    layers[count].mask_bit = static_cast<i16>(bit);
+    layers[data->layer_count].hierarchy_layer_index = -1;
     ++data->layer_count;
     data->make_layer_list = MakeLayerList_Name;
 }
