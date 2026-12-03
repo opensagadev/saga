@@ -32,16 +32,6 @@ volatile bool g_isBlockedInSwapScreen = false;
 
 extern "C" {
     extern nurenderscene_s currentScene;
-
-#if defined(__i386__)
-#define NUDISPLAYSCENERNDR_BODY_ATTR __attribute__((noinline, noclone, regparm(0)))
-#else
-#define NUDISPLAYSCENERNDR_BODY_ATTR __attribute__((noinline, noclone))
-#endif
-    static NUDISPLAYSCENERNDR_BODY_ATTR void NuDisplaySceneRndrBody(NUDLDLISTSCENE *scene)
-        __asm__("NuDisplaySceneRndr.part.101");
-
-static void NuDisplaySceneRndrBody(NUDLDLISTSCENE *scene);
 }
 
 static void NuMtlCreate3D(void) {

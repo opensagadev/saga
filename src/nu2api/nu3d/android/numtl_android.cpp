@@ -161,17 +161,6 @@ namespace {
 DECOMP_ASSERT(offsetof(NUMTL, shader_desc) + offsetof(NUSHADERMTLDESC, vtx_desc) == 0x1f0,
               "Material override vertex descriptor offset");
 
-extern "C" {
-#if defined(__i386__)
-#define NUDISPLAYSCENERNDR_BODY_ATTR __attribute__((noinline, noclone, regparm(0)))
-#else
-#define NUDISPLAYSCENERNDR_BODY_ATTR __attribute__((noinline, noclone))
-#endif
-    static NUDISPLAYSCENERNDR_BODY_ATTR void NuDisplaySceneRndrBody(NUDLDLISTSCENE *scene)
-        __asm__("NuDisplaySceneRndr.part.101");
-
-}
-
 // Shader / texture / vertex state
 static void NuTexGenTexture(void) {
     STUBBED();
