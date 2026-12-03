@@ -657,16 +657,16 @@ void Store_HubDrawFloorTargets(WORLDINFO_s *world) {
 
         NUVEC position;
         const i32 phase = i * 0x2000;
-        position.x = StorePack[i].custodian_position.x;
-        position.x +=
+        position.x =
+            StorePack[i].custodian_position.x +
             NU_SIN_LUT(static_cast<u16>(NuFmod(GameTimer.time_elapsed, 2.3f) / 2.3f * 65536.0f) + phase) * 0.01f;
-        position.y = CDataList[*StorePack[i].id].bounds_max_y * 0.75f + StorePack[i].custodian_position.y - 0.01f;
-        position.y +=
+        position.y =
+            CDataList[*StorePack[i].id].bounds_max_y * 0.75f + StorePack[i].custodian_position.y - 0.01f +
             NU_SIN_LUT(static_cast<u16>(NuFmod(GameTimer.time_elapsed, 2.0f) * 0.5f * 65536.0f) + i * 0x2aaa) * 0.01f;
-        position.z = StorePack[i].custodian_position.z;
-        position.z +=
+        position.z =
+            StorePack[i].custodian_position.z +
             NU_SIN_LUT(static_cast<u16>(NuFmod(GameTimer.time_elapsed, 2.4f) / 2.4f * 65536.0f) + phase + 0x4000) *
-            0.01f;
+                0.01f;
 
         const u16 facing = NuAtan2D(position.x - GameCam->pos.x, position.z - GameCam->pos.z);
         nuhspecial_s icon_special;
@@ -689,7 +689,7 @@ void MenuDrawDebugStore(MENU_s *menu) {
     f32 unlocked_total = 0.0f;
     for (i32 index = 0; index < 11; ++index) {
         product.price = 0.0f;
-        char *product_id = *reinterpret_cast<char **>(&StorePack[index].field1_0x4);
+        char *product_id = StorePack[index].product_id;
         if (NuIOS_GetInAppProductByID(product_id, reinterpret_cast<NuIOS_InAppProduct *>(&product)) != 0) {
             total += product.price;
         }
@@ -806,7 +806,7 @@ void MenuDrawStore(MENU_s *) {
     StoreIAP[0].x = 0.0f;
     StoreIAP[0].y = 0.65f;
     product.price = 0.0f;
-    char *selected_product = *reinterpret_cast<char **>(&StorePack[menu_i_pack].field1_0x4);
+    char *selected_product = StorePack[menu_i_pack].product_id;
     if (NuIOS_GetInAppProductByID(selected_product, reinterpret_cast<NuIOS_InAppProduct *>(&product)) != 0) {
         NuStrCpy(StoreIAP[0].text, product.price_text);
     }
@@ -854,7 +854,7 @@ void MenuDrawStore(MENU_s *) {
                 already_owned[count] = 1;
             } else {
                 already_owned[count] = 0;
-                char *pack_product_id = *reinterpret_cast<char **>(&StorePack[pack].field1_0x4);
+                char *pack_product_id = StorePack[pack].product_id;
                 if (NuIOS_GetInAppProductByID(pack_product_id, reinterpret_cast<NuIOS_InAppProduct *>(&pack_product)) !=
                     0) {
                     separate_price += pack_product.price;
@@ -1003,13 +1003,10 @@ void MenuUpdateStoreRestoring(MENU_s *menu) {
 
     if (restoring_pack_count <= 10) {
         for (i32 i = 0; i < 11; ++i) {
-            char *product = *reinterpret_cast<char **>(&StorePack[i].field1_0x4);
-            if (NuIOS_IsProductPurchased(product) != 0 && (restoring_pack_bits & (1u << i)) == 0) {
+            if (NuIOS_IsProductPurchased(StorePack[i].product_id) != 0 && (restoring_pack_bits & (1u << i)) == 0) {
                 restoring_wait = 3.0f;
-                u8 n = restoring_pack_count;
                 restoring_pack_bits |= 1u << i;
-                restoring_pack_list[n] = i;
-                restoring_pack_count = n + 1;
+                restoring_pack_list[restoring_pack_count++] = i;
             }
         }
     }
@@ -1018,10 +1015,8 @@ void MenuUpdateStoreRestoring(MENU_s *menu) {
         for (i32 i = 0; i < 3; ++i) {
             if (NuIOS_IsProductPurchased(StoreBundle[i].name) != 0 && (restoring_bundle_bits & (1u << i)) == 0) {
                 restoring_wait = 3.0f;
-                u8 n = restoring_bundle_count;
                 restoring_bundle_bits |= 1u << i;
-                restoring_bundle_list[n] = i;
-                restoring_bundle_count = n + 1;
+                restoring_bundle_list[restoring_bundle_count++] = i;
             }
         }
     }
@@ -1039,9 +1034,9 @@ void MenuDrawStoreRestoring(MENU_s *menu) {
     if (restoring_wait <= 0.0f || MenuStopDraw != 0) {
         menu->draw_y = -0.6f;
         GameDrawMenuEntry(menu, TTab[tACCEPT]);
-        if (MenuStopDraw != 0) {
-            return;
-        }
+    }
+    if (MenuStopDraw != 0) {
+        return;
     }
 
     const f32 pulse_alpha = MenuAlpha * 128.0f;
