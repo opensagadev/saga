@@ -767,10 +767,7 @@ void DrawMeleeTargetsNumber(i16 *targets, u8 *counts, i32 count, u8 reset, nuhsp
 
             i32 red = 255;
             i32 green = 0;
-            if ((counts[i] == meleeTarg_localCount[i]) && meleeTarg_flashTime[i] == 0.0f) {
-                red = 255;
-                green = 0;
-            } else {
+            if (counts[i] != meleeTarg_localCount[i] || meleeTarg_flashTime[i] != 0.0f) {
                 if (meleeTarg_flashTime[i] == 0.0f)
                     meleeTarg_flashTime[i] = 0.01f;
                 meleeTarg_flashTime[i] += FRAMETIME;
