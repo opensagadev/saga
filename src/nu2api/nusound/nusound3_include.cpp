@@ -881,7 +881,7 @@ void NuMusic::xsIndex(nufpar_s *fpar, void *thisptr) {
 
 void NuMusic::xNoDuck(nufpar_s *fpar) {
     (void)fpar;
-    ((u8 *)&this->current_track->flags)[0] |= 1;
+    this->current_track->no_duck = 1;
 }
 
 void NuMusic::xsNoDuck(nufpar_s *fpar, void *thisptr) {
@@ -890,7 +890,7 @@ void NuMusic::xsNoDuck(nufpar_s *fpar, void *thisptr) {
 
 void NuMusic::xLooping(nufpar_s *fpar) {
     (void)fpar;
-    ((u8 *)&this->current_track->flags)[0] |= 2;
+    this->current_track->looping = 1;
 }
 
 void NuMusic::xsLooping(nufpar_s *fpar, void *thisptr) {
@@ -899,7 +899,7 @@ void NuMusic::xsLooping(nufpar_s *fpar, void *thisptr) {
 
 void NuMusic::xNonLooping(nufpar_s *fpar) {
     (void)fpar;
-    ((u8 *)&this->current_track->flags)[0] &= 0xfd;
+    this->current_track->looping = 0;
 }
 
 void NuMusic::xsNonLooping(nufpar_s *fpar, void *thisptr) {
@@ -929,7 +929,7 @@ void NuMusic::xsPath(nufpar_s *fpar, void *thisptr) {
 
 void NuMusic::xStrict(nufpar_s *fpar) {
     (void)fpar;
-    this->strict_mode = true;
+    this->strict_mode = 1;
     NuFParSetInterpreterErrorHandler(GlobalParseErrorFn);
 }
 
@@ -1011,9 +1011,8 @@ void NuMusic::ParseTrack(u32 category, nufpar_s *fpar) {
     track = this->current_track;
 
     // Entry times carve sequential slices out of the shared INDEX pool.
-    track->clazz = category;
-
     track->entry_times = this->indexes + this->index_count;
+    track->clazz = category;
     track->pitch = this->pitch_default;
     track->duck_volume = 1.0f;
     track->duck_fade = 1.0f;
@@ -1025,40 +1024,33 @@ void NuMusic::ParseTrack(u32 category, nufpar_s *fpar) {
         case 4:
         case 8:
         case 16:
-            ((u8 *)&track->flags)[0] &= 0xfd;
+            track->looping = 0;
             break;
         default:
-            ((u8 *)&track->flags)[0] |= 2;
+            track->looping = 1;
             break;
     }
 
     char buf[256];
-    char buf2[264];
+    char buf2[256];
     NuFParGetWord(fpar);
     NuStrCpy(buf, this->current_path);
     NuStrCat(buf, fpar->word_buf);
     SubstituteString(buf2, buf, "$lang", this->language);
 
-    Track *path_track = this->current_track;
-    path_track->path = AllocString(buf2);
+    this->current_track->filenames[0] = AllocString(buf2);
     track = this->current_track;
-    track->ident = RemovePath(track->path);
+    track->ident = RemovePath(track->filenames[0]);
 
-    nufpcomfn *prev_handler = NULL;
+    nufpcomfn *prev_handler;
     if (this->strict_mode) {
         prev_handler = NuFParSetInterpreterErrorHandler(TrackParseErrorFn);
     }
 
     NuFParPushComCTX(fpar, track_jmp_tab);
-    if (*fpar->word_buf != '\0') {
-        if (*fpar->word_buf != ';') {
-            do {
-                NuFParGetWord(fpar);
-                NuFParInterpretWordCTX(fpar, this);
-                if (*fpar->word_buf == ';')
-                    break;
-            } while (*fpar->word_buf != '\0');
-        }
+    while (*fpar->word_buf != '\0' && *fpar->word_buf != ';') {
+        NuFParGetWord(fpar);
+        NuFParInterpretWordCTX(fpar, this);
     }
     NuFParPopCom(fpar);
 
@@ -1066,7 +1058,7 @@ void NuMusic::ParseTrack(u32 category, nufpar_s *fpar) {
         NuFParSetInterpreterErrorHandler(prev_handler);
     }
 
-    LOG_DEBUG("Parsed track: class=%d, path='%s', ident='%s'", track->clazz, track->path, track->ident);
+    LOG_DEBUG("Parsed track: class=%d, path='%s', ident='%s'", track->clazz, track->filenames[0], track->ident);
 }
 
 void NuMusic::xNoMusicC(nufpar_s *fpar) {
@@ -1121,7 +1113,7 @@ void NuMusic::xNoMusic(nufpar_s *fpar) {
     NuFParGetWord(fpar);
     char buf[256];
     SubstituteString(buf, fpar->word_buf, "$lang", this->language);
-    this->current_track->name = AllocString(buf);
+    this->current_track->filenames[1] = AllocString(buf);
 }
 
 void NuMusic::xsNoMusic(nufpar_s *fpar, void *thisptr) {
@@ -1166,11 +1158,11 @@ void NuMusic::BuildSoundTable(variptr_u *buffer_start, variptr_u buffer_end) {
 
         // Track flags bit1 (looping) decides whether the file registers as a
         // streaming sample; the pitch rides along for the loader.
-        i32 streaming = static_cast<i8>(static_cast<u8>(track->flags) << 6) >> 7;
-        track->file_indexes[0] = FindOrCreateSoundFile(this->fileinfo, &count, track->path, streaming, track->pitch);
+        i32 streaming = track->looping;
+        track->file_indexes[0] = FindOrCreateSoundFile(this->fileinfo, &count, track->filenames[0], streaming, track->pitch);
         track = &this->tracks[i];
-        streaming = static_cast<i8>(static_cast<u8>(track->flags) << 6) >> 7;
-        track->file_indexes[1] = FindOrCreateSoundFile(this->fileinfo, &count, track->name, streaming, track->pitch);
+        streaming = track->looping;
+        track->file_indexes[1] = FindOrCreateSoundFile(this->fileinfo, &count, track->filenames[1], streaming, track->pitch);
     }
 
     finfo = this->fileinfo;
@@ -2275,7 +2267,7 @@ i32 NuMusic::Voice::Play() {
 
     f32 target_gain;
     f32 fade_rate;
-    if (track->clazz == TRACK_CLASS_CUTSCENE || ((u8 *)&track->flags)[1] == 0) {
+    if (track->clazz == TRACK_CLASS_CUTSCENE || track->played == 0) {
         // Cutscene tracks and first plays start at full gain.
         this->gain = 1.0f;
         target_gain = 1.0f;
@@ -2496,14 +2488,14 @@ void NuMusic::Process(f32 delta) {
                 voice->SetStatusFn(VOICE_STATUS_READY, 0x25e);
                 voice->fade_rate = 1.0f;
                 Track *cur = this->voices[vi].tracks[this->voices[vi].track_index];
-                ((u8 *)&cur->flags)[1] = 1;
+                cur->played = 1;
             }
         }
         f32 duck = this->duck_current;
         f32 class_volume = 1.0f;
         f32 attenuation = 1.0f;
         if (track != NULL) {
-            if (((track->flags & 1) != 0) || track->duck_volume != 1.0f) {
+            if (track->no_duck || track->duck_volume != 1.0f) {
                 duck = 1.0f;
             }
             i32 index = ClassToIX(track->clazz);
