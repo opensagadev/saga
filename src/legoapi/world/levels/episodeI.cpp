@@ -1183,19 +1183,18 @@ i32 PodSeekTuskanCutSound() {
 
 void PodRaceBUpdate(WORLDINFO_s *world) {
     if (Lap == 2) {
-        GAMECAMERA_s *gamcam = GameCam;
-        CUTINFO *cut = (CUTINFO *)mushroom0_cut;
         if (PodRace->mushroom_timer > 1.0f && mushroom_collapse != 0) {
             switch (LevFlag.mushroom_state) {
                 case 0:
-                    if (!(gamcam->sock_position.distance <= mushroom0_along)) {
+                    if (GameCam->sock_position.distance > mushroom0_along) {
                         NewCutScene(NULL, world->cutscene_sys, "ep1_podrace_mushroom0", 1);
                         LevFlag.mushroom_state = 1;
                     }
                     break;
                 case 1:
-                    if (cut != NULL && cut->instance != NULL &&
-                        (static_cast<instNUGCUTSCENE_s *>(cut->instance)->flags_89 & 0x10)) {
+                    // ORIG_BUG: the cutscene instance is not null-checked.
+                    if (mushroom0_cut != NULL &&
+                        (static_cast<instNUGCUTSCENE_s *>(mushroom0_cut->instance)->flags_89 & 0x10)) {
                         NewCutScene(NULL, world->cutscene_sys, "EP1_PODRACE_MUSHROOM1", 1);
                         mushroom_countdown = mushroom_time_available;
                         LevFlag.mushroom_state = 2;
@@ -1213,7 +1212,7 @@ void PodRaceBUpdate(WORLDINFO_s *world) {
                                 mushroom_time_available = mushroom_max_time_available;
                         }
                         LevFlag.mushroom_state = 4;
-                    } else if (gamcam->sock_position.distance > mushroom2_along) {
+                    } else if (GameCam->sock_position.distance > mushroom2_along) {
                         LevFlag.mushroom_state = 3;
                     }
                     break;
