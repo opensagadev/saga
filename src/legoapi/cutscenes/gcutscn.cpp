@@ -2516,11 +2516,11 @@ i32 instNuGCutGetNextRigidInfo(instNUGCUTSCENE_s *instance, float frame, i32 ind
 }
 
 i32 GetIntCurveVal(ani3_animheader_s *animation, f32 *values, i32 curve) {
-    if (animation->curve_types[curve] == 10) {
-        return reinterpret_cast<i32 *>(values)[curve];
+    if (animation->curve_types[curve] != 10) {
+        const f32 value = values[curve];
+        return static_cast<i32>(value < 0.0f ? value - 0.5f : value + 0.5f);
     }
-    const f32 value = values[curve];
-    return static_cast<i32>(value < 0.0f ? value - 0.5f : value + 0.5f);
+    return reinterpret_cast<i32 *>(values)[curve];
 }
 
 void NuGCutCharAnimProcess_3(NUGCUTCHAR_s *character, f32 frame, NUMTX *matrix, i32 *visible, u32 *animation_index,
