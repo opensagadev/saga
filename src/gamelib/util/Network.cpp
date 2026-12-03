@@ -350,7 +350,7 @@ NetReplicator::NetReplicator(i32 group, float minimum_seconds, float maximum_sec
 
 i32 NetReplicator::SerialiseObject(EdStream &stream, NetPeer *peer, EdClass const *object_class, void *object,
                                    ReplicatorData &data, i16 *class_mapping) {
-    u8 member_data[256] __attribute__((aligned(16))) = {};
+    u8 member_data[256] = {};
     for (EdRef *member = object_class->members; member != NULL; member = member->next) {
         if (!(member->attributes < 0)) {
             if (member->replication_group == id) {
