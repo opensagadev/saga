@@ -1726,7 +1726,7 @@ static f32 Condition_ForceBeingUsed(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *
     if (force == NULL) {
         return 0.0f;
     }
-    if ((force->field_0xaa & 0x20) == 0 && force->field_0x3c_bits == 0) {
+    if (!force->state_being_used && force->field_0x3c_bits == 0) {
         return 0.0f;
     }
     return 1.0f;

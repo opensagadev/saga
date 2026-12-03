@@ -4357,7 +4357,8 @@ struct GIZFORCE_s {
                     u8 state_debris_active : 1;
                     u8 state_reset_bits : 3; // cleared on reset, otherwise unused here
                     u8 state_being_used : 1;
-                    u8 : 2;
+                    u8 hide_target_flash : 1;
+                    u8 skip_line_of_sight : 1;
                 };
             };
             u8 field_0xab;

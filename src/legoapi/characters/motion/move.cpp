@@ -7103,7 +7103,7 @@ static void ForceGlowCode(GameObject_s *object, i32 model) {
                                       : force->horizontal_range * radius;
             object->field_0xe1e = model;
             object->force_glow_position = force->position;
-            force->field_0xaa |= 2;
+            force->state_debris_active = 1;
             break;
         }
         case 1: {

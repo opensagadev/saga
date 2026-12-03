@@ -691,14 +691,14 @@ static i32 GizmoForce_GetOutput(GIZMO *gizmo, i32 output_index, i32 ignore_activ
             }
             break;
         case 5:
-            if ((force->field_0xaa & GIZFORCE_STATE_DESTROYED_OR_THROWN) != 0) {
+            if (force->state_destroyed_or_thrown) {
                 return 1;
             }
             break;
         case 6:
             return GizForce_Complete(force);
         case 7:
-            if ((force->field_0xaa & GIZFORCE_STATE_BEING_USED) != 0) {
+            if (force->state_being_used) {
                 return 1;
             }
             break;
@@ -740,7 +740,7 @@ static void GizmoForce_Activate(GIZMO *gizmo, i32 activate) {
             if (!force->progress_enabled) {
                 GameAnimSet_JumpToStart(force->anim_set);
             }
-            force->field_0xaa &= static_cast<u8>(~GIZFORCE_STATE_DESTROYED_OR_THROWN);
+            force->state_destroyed_or_thrown = 0;
             force->progress_enabled = 1;
             force->progress_reverse_active = 0;
             force->progress_animation_reversed = 0;
@@ -830,7 +830,7 @@ static i32 GizForces_HitBody(void *world_ptr, GIZFORCE_s *force, i32 player_inde
         force->position = force->file_position;
         GameAnimSet_GetCentreAndRadius(force->anim_set, &force->position, &force->radius, 2, 1, 1);
         GameAnimSet_SetVisibility(force->anim_set, 0);
-        force->state_flags |= GIZFORCE_STATE_DESTROYED_OR_THROWN;
+        force->state_destroyed_or_thrown = 1;
     }
     if (player_index != -1 && Player[player_index]->apiobj.player_controlled) {
         NewBuzz(Player[player_index]->pad_gamepad->pad, 0.1f, 0);
@@ -843,7 +843,7 @@ static inline i32 GizForces_Hit(void *world_ptr, GIZFORCE_s *force, NUVEC *, i32
         return 0;
     if (!force->progress_enabled)
         return 0;
-    if ((force->state_flags & GIZFORCE_STATE_DESTROYED_OR_THROWN) != 0)
+    if (force->state_destroyed_or_thrown)
         return 0;
     return GizForces_HitBody(world_ptr, force, player_index);
 }
@@ -862,7 +862,7 @@ static i32 GizForces_BoltHitPlat(void *world_ptr, void *data, BOLT *bolt, unsign
         GIZFORCE_s *force = static_cast<GIZFORCE_s *>(force_sys->hit_test_gizmos[index]->object);
         if ((force->progress_flags & GIZFORCE_PROGRESS_VISIBLE) != 0 && force->progress_enabled &&
             (force->runtime_flags & GIZFORCE_RUNTIME_HAS_PLATFORM) != 0 &&
-            (force->state_flags & GIZFORCE_STATE_DESTROYED_OR_THROWN) == 0) {
+            !force->state_destroyed_or_thrown) {
             for (GAMEANIMOBJ_s *object = force->anim_set->objects; object != NULL; object = object->next) {
                 GIZFORCEANIMDATA_s *object_data = static_cast<GIZFORCEANIMDATA_s *>(object->object_data);
                 if (object_data->platform_id == bolt->hit_platform) {
@@ -923,7 +923,7 @@ static i32 *GizForces_GetBestBoltTarget(GIZMOSET *set, float *result_distance, N
             continue;
         if (!force->progress_enabled)
             continue;
-        if ((force->state_flags & GIZFORCE_STATE_DESTROYED_OR_THROWN) != 0)
+        if (force->state_destroyed_or_thrown)
             continue;
         NUVEC *target_position = &force->position;
         if (target_position->x < min_x || target_position->x > max_x || target_position->z < min_z ||
@@ -1000,7 +1000,7 @@ static i32 GizForces_BoltHit(void *world_ptr, void *data, void *object_ptr, NUVE
             continue;
         if (!force->progress_enabled)
             continue;
-        if ((force->state_flags & GIZFORCE_STATE_DESTROYED_OR_THROWN) != 0)
+        if (force->state_destroyed_or_thrown)
             continue;
         const NUVEC &position = force->position;
         const f32 extent = force->radius;
@@ -1509,7 +1509,7 @@ PART_s *GizForce_Throw(GameObject_s *object, GIZFORCE_s *force, float speed, flo
     NewRumble(object->pad_gamepad->pad, 0.5f, 0);
     PlaySfx("JForcePush", &object->apiobj.collision_position);
     GameAnimSet_SetVisibility(force->anim_set, 0);
-    force->field_0xaa |= 1;
+    force->state_destroyed_or_thrown = 1;
     return part;
 }
 

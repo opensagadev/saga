@@ -464,7 +464,7 @@ void TatooineA_Init(WORLDINFO_s *world) {
 
     GIZFORCE_s *force = GizForce_FindByName(world->giz_force_sys, "force16");
     if (force != NULL)
-        force->field_0xaa |= 0x80;
+        force->skip_line_of_sight = 1;
     tatooineA_nodesNeedUpdating = 1;
 }
 
@@ -844,7 +844,7 @@ void MosEisleyE_Init(WORLDINFO_s *world) {
     LevGizmo[0] = GizmoFindByName(world->gizmo_sys, force_gizmotype_id, "force1");
     GIZFORCE_s *force = world->giz_force_sys->forces;
     for (i32 i = 0; i < world->giz_force_sys->count; i++, force++)
-        force->state_flags |= 0x40;
+        force->hide_target_flash = 1;
 }
 
 void MosEisleyE_Reset(WORLDINFO_s *) {
