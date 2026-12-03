@@ -947,36 +947,32 @@ static void Shop_DrawCharacter(shopitem_s *item, NUVEC *position, f32 scale_valu
 }
 
 i32 Shop_UpdateHint(HINT_s *hint) {
-    if (!Game.coins || !WORLD || WORLD->current_level != HUB_LDATA)
-        return 0;
-    if (GameCam->sock_position.location.sock != 0 || !player)
-        return 0;
-    if (NuVecXZDistSqr(&player->apiobj.position, &HubShopPos, NULL) >= 1.0f)
-        return 0;
-
-    if (hint->control_mode_ids[0] == 0x5ea) {
-        for (i32 i = 0; i < ShopCollection.count_y && i < 100; ++i) {
-            if (CollectIDUnlocked(ShopCollection.list[i].id) && !Collection_Got(ShopCollection.list[i].id) &&
-                Game.coins >= static_cast<u32>(ShopCollection.list[i].field3_0x4))
-                return 1;
-        }
-    } else if (hint->control_mode_ids[0] == 0x5eb) {
-        for (i32 i = 0; i < 44; ++i) {
-            if (!(Game.extra_purchased_bits[i >> 5] >> (i & 31) & 1) &&
-                (static_cast<i8>(Cheat[i].area) == -1 ||
-                 Game.area_save[static_cast<i8>(Cheat[i].area)].red_brick_collected) &&
-                Game.coins >= static_cast<u32>(Cheat[i].extra_price))
-                return 1;
-        }
-    } else if (hint->control_mode_ids[0] == 0x5ec) {
-        if (SHOPGOLDBRICKS > 0) {
-            shopitem_s *item = BrickItems;
-            i32 time_required = 0;
-            for (i32 i = 0; i != SHOPGOLDBRICKS; ++i, time_required += 3600, ++item) {
-                if (!(static_cast<u64>((&Game.shop_gold_brick_purchased_bits)[i >> 5]) >> (i & 31) & 1) &&
-                    !(static_cast<f32>(time_required) > Game.field30_0x7c2c) &&
-                    Game.coins >= static_cast<u32>(item->price))
+    if (Game.coins && WORLD && WORLD->current_level == HUB_LDATA && GameCam->sock_position.location.sock == 0 &&
+        player && NuVecXZDistSqr(&player->apiobj.position, &HubShopPos, NULL) < 1.0f) {
+        if (hint->control_mode_ids[0] == 0x5ea) {
+            for (i32 i = 0; i < ShopCollection.count_y && i < 100; ++i) {
+                if (CollectIDUnlocked(ShopCollection.list[i].id) && !Collection_Got(ShopCollection.list[i].id) &&
+                    Game.coins >= static_cast<u32>(ShopCollection.list[i].field3_0x4))
                     return 1;
+            }
+        } else if (hint->control_mode_ids[0] == 0x5eb) {
+            for (i32 i = 0; i < 44; ++i) {
+                if (!(Game.extra_purchased_bits[i >> 5] >> (i & 31) & 1) &&
+                    (static_cast<i8>(Cheat[i].area) == -1 ||
+                     Game.area_save[static_cast<i8>(Cheat[i].area)].red_brick_collected) &&
+                    Game.coins >= static_cast<u32>(Cheat[i].extra_price))
+                    return 1;
+            }
+        } else if (hint->control_mode_ids[0] == 0x5ec) {
+            if (SHOPGOLDBRICKS > 0) {
+                shopitem_s *item = BrickItems;
+                i32 time_required = 0;
+                for (i32 i = 0; i != SHOPGOLDBRICKS; ++i, time_required += 3600, ++item) {
+                    if (!(static_cast<u64>((&Game.shop_gold_brick_purchased_bits)[i >> 5]) >> (i & 31) & 1) &&
+                        !(static_cast<f32>(time_required) > Game.field30_0x7c2c) &&
+                        Game.coins >= static_cast<u32>(item->price))
+                        return 1;
+                }
             }
         }
     }
