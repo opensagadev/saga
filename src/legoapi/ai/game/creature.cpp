@@ -758,7 +758,7 @@ void ResetPlayerAI(GameObject_s *object) {
     object->field_0xf10 = 0;
     object->ai.frame_state = 0;
     object->field_0xf14 = 0;
-    object->field_0x109c = 0;
+    object->special_move_timer = 0.0f;
     memset(&object->ai.path_info, 0, sizeof(object->ai.path_info));
     object->ai.current_route = 0xff;
     object->ai.next_route = 0;
@@ -1518,7 +1518,7 @@ void ResetPlayerMoves(GameObject_s *object) {
     ResetPlayerPacket(reinterpret_cast<PLAYERPACKET_s *>(object->player_packet),
                       reinterpret_cast<CHARACTERDATA_s *>(object->apiobj.character_data));
     object->fall_acceleration_timer = 0.0f;
-    object->pause_input_state = 0;
+    object->hud_icon_timer = 0.0f;
     object->apiobj.movement_direction = v000;
     object->input_toggle_hold_time = TOGGLEHOLDTIME;
     object->reset_lighting = 1;
