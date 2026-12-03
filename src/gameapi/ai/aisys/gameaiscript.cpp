@@ -1790,10 +1790,10 @@ static void *Condition_AIOverrideControlInit(AISYS_s *system, char *name, AISCRI
 
 static f32 Condition_AIOverrideControl(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char *, void *argument) {
     APIOBJECT *object = static_cast<APIOBJECT *>(argument);
-    if (object == NULL) {
-        if (packet != NULL)
-            object = reinterpret_cast<APIOBJECT *>(packet->owner);
-    }
+    if (object != NULL)
+        return (object->flags_high & 1) != 0 ? 1.0f : 0.0f;
+    if (packet != NULL)
+        object = reinterpret_cast<APIOBJECT *>(packet->owner);
     return object != NULL && (object->flags_high & 1) != 0 ? 1.0f : 0.0f;
 }
 
@@ -1805,10 +1805,10 @@ static void *Condition_IsOnScreenInit(AISYS_s *system, char *name, AISCRIPT_s *)
 
 static f32 Condition_IsOnScreen(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char *, void *argument) {
     APIOBJECT *object = static_cast<APIOBJECT *>(argument);
-    if (object == NULL) {
-        if (packet != NULL)
-            object = reinterpret_cast<APIOBJECT *>(packet->owner);
-    }
+    if (object != NULL)
+        return object->model_draw_result != 0 ? 1.0f : 0.0f;
+    if (packet != NULL)
+        object = reinterpret_cast<APIOBJECT *>(packet->owner);
     return object != NULL && object->model_draw_result != 0 ? 1.0f : 0.0f;
 }
 
