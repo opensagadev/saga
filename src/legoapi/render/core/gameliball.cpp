@@ -20957,11 +20957,11 @@ extern "C" void TerrainRemoveWallSpline(TERRAIN_SPATIAL_NODE *node, TERRSET *ter
         terrain->spatial_nodes = reinterpret_cast<TERRAIN_SPATIAL_NODE **>(previous)[-1];
         return;
     }
-    TERRAIN_SPATIAL_NODE *next = reinterpret_cast<TERRAIN_SPATIAL_NODE **>(previous)[-1];
-    while (next != NULL && next != node) {
+    TERRAIN_SPATIAL_NODE *next = previous;
+    do {
         previous = next;
         next = reinterpret_cast<TERRAIN_SPATIAL_NODE **>(previous)[-1];
-    }
+    } while (next != node && next != NULL);
     if (next == node)
         reinterpret_cast<TERRAIN_SPATIAL_NODE **>(previous)[-1] = reinterpret_cast<TERRAIN_SPATIAL_NODE **>(node)[-1];
 }
