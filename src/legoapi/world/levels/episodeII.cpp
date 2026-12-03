@@ -1276,14 +1276,13 @@ void DookuC_Update(WORLDINFO_s *world) {
                         connection->traversal_flags[1] &= 0x7fffffff;
                     }
                 }
-                AIPATHNODE_s *node0;
-                AIPATHNODE_s *node1;
-                AIPATHNODE_s *node2;
-                AIPATHNODE_s *node3;
-                if ((node0 = static_cast<AIPATHNODE_s *>(LevAIPathNode[0])) != NULL &&
-                    (node1 = static_cast<AIPATHNODE_s *>(LevAIPathNode[1])) != NULL &&
-                    (node2 = static_cast<AIPATHNODE_s *>(LevAIPathNode[2])) != NULL &&
-                    (node3 = static_cast<AIPATHNODE_s *>(LevAIPathNode[3])) != NULL) {
+                if (LevAIPathNode[0] != NULL && LevAIPathNode[1] != NULL && LevAIPathNode[2] != NULL &&
+                    LevAIPathNode[3] != NULL) {
+                    AIPATHNODE_s **nodes = reinterpret_cast<AIPATHNODE_s **>(LevAIPathNode);
+                    AIPATHNODE_s *node0 = nodes[0];
+                    AIPATHNODE_s *node1 = nodes[1];
+                    AIPATHNODE_s *node2 = nodes[2];
+                    AIPATHNODE_s *node3 = nodes[3];
                     if (LevGizForce[0] == group->forces[0]) {
                         node0->position = {3.76f, 0.01f, -1.59f};
                         if (!(LevGizForce[1] != group->forces[1])) {
