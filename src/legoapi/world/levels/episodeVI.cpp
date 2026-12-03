@@ -1434,7 +1434,7 @@ void SarlaccPitB_Update(WORLDINFO_s *world) {
                 NUVEC *position = NuSpecialGetPos(&sarlaccdisco.flash[sarlaccdisco.first_panel]);
                 for (i32 index = 0; index < 8; ++index) {
                     GameObject_s *object = Player[index];
-                    if (object != NULL && (~object->apiobj.field_0x1f8 & 0x1001) == 0 &&
+                    if (object != NULL && (object->apiobj.field_0x1f8 & 0x1001) == 0x1001 &&
                         object->apiobj.field_0x27d != 0) {
                         f32 dx = position->x - object->apiobj.position.x;
                         f32 dz = position->z - object->apiobj.position.z;
@@ -1459,7 +1459,7 @@ void SarlaccPitB_Update(WORLDINFO_s *world) {
                 position = NuSpecialGetPos(&sarlaccdisco.flash[sarlaccdisco.second_panel]);
                 for (i32 index = 0; index < 8; ++index) {
                     GameObject_s *object = Player[index];
-                    if (object != NULL && (object->apiobj.field_0x1f8 & 0x1001) == 0x1001 &&
+                    if (object != NULL && (~object->apiobj.field_0x1f8 & 0x1001) == 0 &&
                         object->apiobj.field_0x27d != 0) {
                         f32 dx = position->x - object->apiobj.position.x;
                         f32 dz = position->z - object->apiobj.position.z;
