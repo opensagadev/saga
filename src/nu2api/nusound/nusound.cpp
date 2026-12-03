@@ -615,25 +615,7 @@ bool NuSoundSystem::AddListener(NuSoundListener *listener) {
 }
 
 void NuSoundSystem::RemoveListener(NuSoundListener *listener) {
-    NuSoundListener *next = static_cast<NuSoundListener *>(listener->field_0x4);
-    NuSoundListener *previous = static_cast<NuSoundListener *>(listener->field_0x0);
-
-    if (next == NULL) {
-        if (previous == NULL) {
-            return;
-        }
-        this->listener_list.length--;
-        previous->field_0x4 = next;
-    } else {
-        this->listener_list.length--;
-        if (previous != NULL) {
-            previous->field_0x4 = next;
-        }
-        next->field_0x0 = previous;
-    }
-
-    listener->field_0x4 = NULL;
-    listener->field_0x0 = NULL;
+    this->listener_list.Remove(listener);
 }
 
 NuEList<NuSoundListener, DefaultElist> *NuSoundSystem::GetListeners() {
@@ -995,15 +977,13 @@ i32 NuSoundSystem::GetOutputChannelConfig() {
 }
 
 i32 NuSoundSystem::GetClosestSupportedConfig(i32 config) {
-    // libTTapp.so 0x31bcb0: config > 7 -> 8, config >= 6 -> 6, else 2.
-    i32 result = 8;
-    if (config <= 7) {
-        result = 2;
-        if (config >= 6) {
-            result = 6;
-        }
+    if (config > 7) {
+        return 8;
     }
-    return result;
+    if (config >= 6) {
+        return 6;
+    }
+    return 2;
 }
 
 i32 NuSoundSystem::GetNumAvailableOutputDevices() {
