@@ -158,48 +158,21 @@ CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sound) {
 
 CABLE_s *GameObjOwnsAnyCables(GameObject_s *object) {
     // The original checks the first cable's owner for the entire array.
-    if (cables[0].source != object)
-        return NULL;
-
-    if (cables[0].active != 0)
-        return &cables[0];
-    if (cables[1].active != 0)
-        return &cables[1];
-    if (cables[2].active != 0)
-        return &cables[2];
-    if (cables[3].active != 0)
-        return &cables[3];
-    if (cables[4].active != 0)
-        return &cables[4];
-    if (cables[5].active != 0)
-        return &cables[5];
-    if (cables[6].active != 0)
-        return &cables[6];
-    if (cables[7].active != 0)
-        return &cables[7];
+    CABLE_s *cable = cables;
+    for (i32 i = 0; i < 8; i++, cable++) {
+        if (cable->active && cables->source == object)
+            return cable;
+    }
     return NULL;
 }
 
 CABLE_s *GameObjIsCableTied(GameObject_s *object) {
-    if (cables[0].target != object)
-        return NULL;
-
-    if (cables[0].active != 0)
-        return &cables[0];
-    if (cables[1].active != 0)
-        return &cables[1];
-    if (cables[2].active != 0)
-        return &cables[2];
-    if (cables[3].active != 0)
-        return &cables[3];
-    if (cables[4].active != 0)
-        return &cables[4];
-    if (cables[5].active != 0)
-        return &cables[5];
-    if (cables[6].active != 0)
-        return &cables[6];
-    if (cables[7].active != 0)
-        return &cables[7];
+    // The original checks the first cable's target for the entire array.
+    CABLE_s *cable = cables;
+    for (i32 i = 0; i < 8; i++, cable++) {
+        if (cable->active && cables->target == object)
+            return cable;
+    }
     return NULL;
 }
 
