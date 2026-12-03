@@ -18188,9 +18188,9 @@ void creatureEditor_Render(i32 x, i32 y, float xscale, float yscale) {
 static __used__
     CREATURE_EDITOR_REGPARM1 void creatureEditor_Updated(EDCREATURE_s *creature) {
     CreatureEditorRecord *record = reinterpret_cast<CreatureEditorRecord *>(creature);
+    nuvec_s position;
     record->valid_positions = 1;
     for (i32 i = 1; i < record->group_count; ++i) {
-        nuvec_s position;
         if (creatureEditor_CalculatePos(creature, i, &position, 1)) {
             record->valid_positions |= static_cast<u32>(1ULL << i);
         }
