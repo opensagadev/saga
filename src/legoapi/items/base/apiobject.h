@@ -1344,9 +1344,13 @@ typedef struct GameObject_s {
     union {
         u8 field_0xef8; // 0x0ef8, GAMEOBJECT_EF8_FLAGS
         struct {
-            u8 : 4;
+            u8 : 1;
+            u8 can_defend : 1;
+            u8 : 1;
+            u8 can_use_weapon : 1;
             u8 keep_weapon_out : 1;
-            u8 : 3;
+            u8 : 2;
+            u8 shoot_opponents : 1;
         };
     };
     union {
@@ -1354,13 +1358,17 @@ typedef struct GameObject_s {
         struct {
             u8 : 1;
             u8 can_attack : 1;
-            u8 : 6;
+            u8 : 4;
+            u8 update_sock_pos : 1;
+            u8 : 1;
         };
     };
     union {
         u8 field_0xefa; // 0x0efa
         struct {
-            u8 : 4;
+            u8 : 2;
+            u8 immune_to_kill_terrain : 1;
+            u8 : 1;
             u8 respawnable : 1;
             u8 respawn_at_origin : 1;
             u8 portal_enabled : 1;
@@ -1439,7 +1447,7 @@ typedef struct GameObject_s {
     union {
         u8 field_0xf00; // 0x0f00
         struct {
-            u8 : 1;
+            u8 dont_aim_at : 1;
             u8 can_be_carried : 1;
             u8 : 3;
             u8 time_based_update_disabled : 1;
@@ -1463,7 +1471,9 @@ typedef struct GameObject_s {
     union {
         u8 field_0xf02;
         struct {
-            u8 : 4;
+            u8 : 2;
+            u8 can_help_with_triggers : 1;
+            u8 : 1;
             u8 force_repeat_requested : 1;
             u8 : 3;
         };
