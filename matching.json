@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.331985,
+    "fuzzy_match_percent": 86.386505,
     "total_code": "4722419",
-    "matched_code": "758828",
-    "matched_code_percent": 16.06863,
+    "matched_code": "759057",
+    "matched_code_percent": 16.073479,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7516,
-    "matched_functions_percent": 55.843674,
+    "matched_functions": 7518,
+    "matched_functions_percent": 55.858536,
     "total_units": 1
   },
   "text": {
@@ -21031,7 +21031,7 @@
           "address": 5468464,
           "offset": 4578496,
           "size": 17,
-          "match_percent": 98.0
+          "match_percent": 100.0
         },
         {
           "name": "_Z18cbEdLevelToggleIntP10eduimenu_sP10eduiitem_sj",
@@ -24135,7 +24135,7 @@
           "address": 5550192,
           "offset": 4660224,
           "size": 240,
-          "match_percent": 97.22973
+          "match_percent": 99.932434
         },
         {
           "name": "_ZN11ClassEditor16InitialiseObjectER11ClassObject",
@@ -24951,7 +24951,7 @@
           "address": 5585536,
           "offset": 4695568,
           "size": 3600,
-          "match_percent": 0.810323
+          "match_percent": 71.26581
         },
         {
           "name": "_ZN11LevelEditor21ProcessEvenWhenPausedEP16ThingProcessData",
@@ -24959,7 +24959,7 @@
           "address": 5589136,
           "offset": 4699168,
           "size": 1968,
-          "match_percent": 83.04204
+          "match_percent": 83.00885
         },
         {
           "name": "_Z13cbEdLevelSaveP10eduimenu_sP10eduiitem_sj",
@@ -24967,7 +24967,7 @@
           "address": 5591104,
           "offset": 4701136,
           "size": 679,
-          "match_percent": 98.81944
+          "match_percent": 99.895836
         },
         {
           "name": "_ZN8EdSystem17RegisterSubSystemEP11EdSubSystem",
@@ -95803,7 +95803,7 @@
           "address": 2987392,
           "offset": 2097424,
           "size": 212,
-          "match_percent": 86.875
+          "match_percent": 100.0
         },
         {
           "name": "StateAnimEvaluate",
@@ -96435,7 +96435,7 @@
           "address": 3015792,
           "offset": 2125824,
           "size": 1850,
-          "match_percent": 97.1105
+          "match_percent": 96.972374
         },
         {
           "name": "NuVisiEvaluate",
