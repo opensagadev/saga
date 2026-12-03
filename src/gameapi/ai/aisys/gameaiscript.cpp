@@ -8991,16 +8991,12 @@ static i32 Action_SetInvulnerable(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
                 (candidate->apiobj.field_0x1f4 & 0x400) == 0) {
                 continue;
             }
-            if (enabled) {
-                for (i32 type_index = 0; type_index < type_count; ++type_index) {
-                    if (candidate->id == types[type_index]) {
+            for (i32 type_index = 0; type_index < type_count; ++type_index) {
+                if (candidate->id == types[type_index]) {
+                    if (enabled) {
                         candidate->invulnerable = 1;
                         candidate->still_take_hit = still_take_hit;
-                    }
-                }
-            } else {
-                for (i32 type_index = 0; type_index < type_count; ++type_index) {
-                    if (candidate->id == types[type_index]) {
+                    } else {
                         candidate->invulnerable = 0;
                     }
                 }
