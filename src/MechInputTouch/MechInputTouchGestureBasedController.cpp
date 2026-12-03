@@ -369,8 +369,7 @@ bool MechInputTouchGestureBasedController::OnHold(GameObject_s &object, TouchHol
         (object.field_0xcc0 != NULL && object.field_0xcc0->id != id_YODA)) {
         return false;
     }
-    MechObjectInterface *target = holder.target_object.Get();
-    if (target == NULL || object.touch_task != NULL) {
+    if (holder.target_object.Get() == NULL || object.touch_task != NULL) {
         return false;
     }
     VuVec position(holder.down_position.x, holder.down_position.y, 0.0f, 1.0f);
@@ -378,8 +377,7 @@ bool MechInputTouchGestureBasedController::OnHold(GameObject_s &object, TouchHol
         void *force_target = object.force_glow_object;
         if (force_target != NULL) {
             if (holder.target_object->GetPart() == force_target) {
-                target = holder.target_object.Get();
-                StartNewTask(new MechTouchTaskUseForce(*this, target, position), holder, true, true);
+                StartNewTask(new MechTouchTaskUseForce(*this, holder.target_object.Get(), position), holder, true, true);
                 holder.consumed = 1;
                 return true;
             }
@@ -388,15 +386,13 @@ bool MechInputTouchGestureBasedController::OnHold(GameObject_s &object, TouchHol
     const i32 type = holder.target_object->GetObjectType();
     if (type == 5) {
         holder.target_object->TargetedFlash();
-        target = holder.target_object.Get();
-        StartNewTask(new MechTouchTaskUseForce(*this, target, position), holder, true, true);
+        StartNewTask(new MechTouchTaskUseForce(*this, holder.target_object.Get(), position), holder, true, true);
         holder.consumed = 1;
         return true;
     }
     if (type == 6) {
         holder.target_object->TargetedFlash();
-        target = holder.target_object.Get();
-        StartNewTask(new MechTouchTaskBuildIt(*this, target, position), holder, true, true);
+        StartNewTask(new MechTouchTaskBuildIt(*this, holder.target_object.Get(), position), holder, true, true);
         holder.consumed = 1;
         return true;
     }
@@ -415,31 +411,22 @@ bool MechInputTouchGestureBasedController::OnHold(GameObject_s &object, TouchHol
         TouchHacks::CanTagVehicle(object, *character)) {
         StartNewTask(new MechTouchTaskTag(*this, *character), holder, true, true);
     } else if (VehicleArea == 0 && TouchHacks::CanTagTo(object, *character)) {
-        if (!(InCollectList_Index(character->id, NULL, 0) != -1 &&
-              ((WORLD != NULL && WORLD->area == HUB_ADATA) || TouchHacks::InParty(*character)))) {
+        if (InCollectList_Index(character->id, NULL, 0) == -1 ||
+            (WORLD->area != HUB_ADATA && !TouchHacks::InParty(*character))) {
             GameAudio_PlaySfx(0x32, &object.apiobj.collision_position, 0, 0);
-            if (object.pad_gamepad != NULL) {
-                NewRumble(object.pad_gamepad->pad, 0.5f, 0);
-            }
-            if (character->ai.script_process.base_script != NULL &&
-                AIScriptSetBaseScriptStateByName(&character->ai.script_process, const_cast<char *>("MapRunAway")) !=
-                    0) {
-                const f32 elapsed = FRAMETIME;
-                WORLDINFO_s *world = WORLD;
-                if (world != NULL && world->ai_sys != NULL) {
-                    AIScriptProcess(world->ai_sys, &character->apiobj, &character->ai, &character->ai.script_process,
-                                    elapsed);
-                }
+            NewRumble(object.pad_gamepad->pad, 0.5f, 0);
+            if (AIScriptSetBaseScriptStateByName(&character->ai.script_process, const_cast<char *>("MapRunAway")) !=
+                0) {
+                AIScriptProcess(WORLD->ai_sys, &character->apiobj, &character->ai, &character->ai.script_process,
+                                FRAMETIME);
             }
         } else {
             tag_button = MechSystems::Get()->NewTagButton(*character, holder);
         }
     } else if (character == object.force_glow_object) {
-        target = holder.target_object.Get();
-        StartNewTask(new MechTouchTaskUseForce(*this, target, position), holder, true, true);
+        StartNewTask(new MechTouchTaskUseForce(*this, holder.target_object.Get(), position), holder, true, true);
     } else if (character->apiobj.field_0x27c == -1 && static_cast<i32>(character->apiobj.field_0x1f4) >= 0) {
-        target = holder.target_object.Get();
-        StartNewTask(new MechTouchTaskAttack(*this, target, position), holder, true, true);
+        StartNewTask(new MechTouchTaskAttack(*this, holder.target_object.Get(), position), holder, true, true);
     } else if (character == &object) {
         StartNewTask(new MechTouchTaskBlock(*this), holder, false, true);
     } else if (dagobah_training != 0 && character->id == id_YODA && WORLD->area == DAGOBAH_ADATA) {
