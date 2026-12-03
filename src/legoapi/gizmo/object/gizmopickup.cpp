@@ -273,7 +273,8 @@ static void PartMove_VehiclePickup(PART_s *part, f32) {
     GameObject_s *object =
         FindNearestGameObject(&part->position, NULL, 0, 0.0f, 0.0f, -1, -1, 99, NULL, 0, NULL, false);
     if (object != NULL)
-        part->velocity.y = SeekValF(part->velocity.y, (object->apiobj.position.y - part->position.y) * 3.0f, 3.0f);
+        part->velocity.y =
+            SeekValF(part->velocity.y, (object->apiobj.collision_position.y - part->position.y) * 3.0f, 3.0f);
     part->position.x += part->velocity.x * gain * FRAMETIME;
     part->position.y += part->velocity.y * gain * FRAMETIME;
     part->position.z += part->velocity.z * gain * FRAMETIME;
@@ -324,16 +325,16 @@ static void PartMove_VehicleHeart(PART_s *part, f32) {
     NUVEC start;
     f32 height;
     if (PODRACE_ADATA != NULL && WORLD->area == PODRACE_ADATA) {
-        NuVecAdd(&start, &recipient->apiobj.position, &part->initial_position);
+        NuVecAdd(&start, &recipient->apiobj.collision_position, &part->initial_position);
         height = 2.0f;
     } else {
         start = part->initial_position;
         height = 3.0f;
     }
-    part->position.x = start.x + (recipient->apiobj.position.x - start.x) * progress;
-    part->position.y = start.y + (recipient->apiobj.position.y - start.y) * progress +
+    part->position.x = start.x + (recipient->apiobj.collision_position.x - start.x) * progress;
+    part->position.y = start.y + (recipient->apiobj.collision_position.y - start.y) * progress +
                        NU_SIN_LUT(static_cast<i32>(progress * 32768.0f)) * height;
-    part->position.z = start.z + (recipient->apiobj.position.z - start.z) * progress;
+    part->position.z = start.z + (recipient->apiobj.collision_position.z - start.z) * progress;
 }
 
 void EndScoreMessage(GAMEMESSAGE_s *message) {
@@ -451,22 +452,29 @@ static void Pup_CollectRedBrick(WORLDINFO_s *, GIZMOPICKUP_s *pickup, i32, GameO
     NewBuzz(object->pad_gamepad->pad, 0.2f, 0);
 }
 
+// Emits the sparkle debris of the blue and purple coins.
+static inline void CoinSparkles(i32 debris_type, NUVEC *position) {
+    i32 effect = WORLD->debris_sys->entries[debris_type].effect;
+    if (effect == -1) {
+        return;
+    }
+    f32 rate;
+    if (WORLD->area != NULL) {
+        rate = (WORLD->area->flags & 0x104) == 4 ? 2.5f : 5.0f;
+    } else {
+        rate = 5.0f;
+    }
+    i32 count = ParticlesPerSecond(rate, FRAMETIME);
+    if (count > 0) {
+        AddVariableShotDebrisEffect(effect, position, count, 0, 0);
+    }
+}
+
 static void Pup_UpdatePurpleCoin(WORLDINFO_s *, GIZMOPICKUP_s *pickup) {
     if ((pickup->state_flags & 0x30) != 0x30) {
         return;
     }
-    i32 effect = WORLD->debris_sys->entries[57].effect;
-    if (effect == -1) {
-        return;
-    }
-    f32 rate = 5.0f;
-    if (WORLD->area != NULL && (WORLD->area->flags & 0x104) == 4) {
-        rate = 2.5f;
-    }
-    i32 count = ParticlesPerSecond(rate, FRAMETIME);
-    if (count > 0) {
-        AddVariableShotDebrisEffect(effect, &pickup->position, count, 0, 0);
-    }
+    CoinSparkles(57, &pickup->position);
 }
 
 static void PartImpact_Coin(PART_s *part) {
@@ -501,75 +509,42 @@ static i32 PowerUp_DrawPart(PART_s *part) {
 }
 
 static void PartExtra_BlueCoin(PART_s *part) {
-    if ((part->render_flags & 2) != 0) {
-        i32 effect = WORLD->debris_sys->entries[56].effect;
-        if (effect == -1)
-            return;
-        f32 rate;
-        if (WORLD->area != NULL) {
-            rate = (WORLD->area->flags & 0x104) == 4 ? 2.5f : 5.0f;
-        } else {
-            rate = 5.0f;
-        }
-        i32 count = ParticlesPerSecond(rate, FRAMETIME);
-        if (count > 0)
-            AddVariableShotDebrisEffect(effect, &part->position, count, 0, 0);
-    }
+    if ((part->render_flags & 2) != 0)
+        CoinSparkles(56, &part->position);
 }
 
 static __used__ void PartExtra_PurpleCoin(PART_s *part) {
-    if ((part->render_flags & 2) != 0) {
-        i32 effect = WORLD->debris_sys->entries[57].effect;
-        if (effect == -1)
-            return;
-        f32 rate;
-        if (WORLD->area != NULL) {
-            rate = (WORLD->area->flags & 0x104) == 4 ? 2.5f : 5.0f;
-        } else {
-            rate = 5.0f;
-        }
-        i32 count = ParticlesPerSecond(rate, FRAMETIME);
-        if (count > 0)
-            AddVariableShotDebrisEffect(effect, &part->position, count, 0, 0);
-    }
+    if ((part->render_flags & 2) != 0)
+        CoinSparkles(57, &part->position);
 }
 
 static void Pup_UpdateBlueCoin(WORLDINFO_s *, GIZMOPICKUP_s *pickup) {
     if ((pickup->state_flags & 0x30) != 0x30) {
         return;
     }
-    i32 effect = WORLD->debris_sys->entries[56].effect;
-    if (effect == -1) {
-        return;
-    }
-    f32 rate = 5.0f;
-    if (WORLD->area != NULL && (WORLD->area->flags & 0x104) == 4) {
-        rate = 2.5f;
-    }
-    i32 count = ParticlesPerSecond(rate, FRAMETIME);
-    if (count > 0) {
-        AddVariableShotDebrisEffect(effect, &pickup->position, count, 0, 0);
-    }
+    CoinSparkles(56, &pickup->position);
 }
 
 static void PowerUp_EndMsg(GAMEMESSAGE_s *message) {
     GameAudio_PlaySfx(0x26, NULL, 0, 0);
-    if (FindGameMsgsWithID(7, 0, message->player_index, message) != 0) {
-        NUVEC position;
-        const i32 player = message->player_index;
-        position.x = player != 0 ? ICONX : -ICONX;
-        position.y = PowerUp_GetPanelY(player) + STATSPOSY;
-        position.z = 1.0f;
-        ADDGAMEMSG_ALIGNED16 add = AddGameMsg_Default;
-        add.icon = 0x35;
-        add.special = &WORLD->lev_objs[0x35].special;
-        add.flags = 0x20;
-        add.position = &position;
-        add.scale = 0.6f;
-        add.target_scale = 0.0f;
-        add.duration = 0.3f;
-        AddGameMsg(&add);
-    }
+    if (FindGameMsgsWithID(7, 0, message->player_index, message) == 0)
+        return;
+    NUVEC position;
+    const i32 player = message->player_index;
+    position.x = ICONX;
+    if (player == 0)
+        position.x = -position.x;
+    position.y = PowerUp_GetPanelY(player) + STATSPOSY;
+    position.z = 1.0f;
+    ADDGAMEMSG_ALIGNED16 add = AddGameMsg_Default;
+    add.icon = 0x35;
+    add.special = &WORLD->lev_objs[0x35].special;
+    add.flags = 0x20;
+    add.position = &position;
+    add.scale = 0.6f;
+    add.target_scale = 0.0f;
+    add.duration = 0.3f;
+    AddGameMsg(&add);
 }
 
 void PowerUp_Particles(WORLDINFO_s *world, NUVEC *position) {
@@ -817,9 +792,10 @@ void AddTorpedoAsPart(nuvec_s *position, nuvec_s *velocity, float scale, float l
     params.gravity = AreaPickupGravity;
     if (params.gravity == 0.0f)
         params.field_a4 = 15.0f;
-    params.stop_fn = PartStop_Flickerer;
-    params.field_40 = FreePlay != 0 && WORLD->current_level == ANAKINSFLIGHTB_LDATA ? PartCollide_2D : PartCollide_3D;
+    else
+        params.stop_fn = PartStop_Flickerer;
     params.field_88 = lifetime;
+    params.field_40 = FreePlay != 0 && WORLD->current_level == ANAKINSFLIGHTB_LDATA ? PartCollide_2D : PartCollide_3D;
     params.draw_fn = PartDraw_Torp;
     params.field_48 = NULL;
     params.flags = 0x256;
@@ -881,9 +857,9 @@ void PowerUp_AddPart(NUVEC *position, NUVEC *velocity, f32 scale, f32 lifetime) 
     params.field_48 = PowerUp_UpdatePart;
     params.field_3c = PowerUp_ImpactPart;
     params.stop_fn = PartStop_Flickerer;
-    params.draw_fn = PowerUp_DrawPart;
     params.field_28 = 0xd0;
     params.flags = 0x256;
+    params.draw_fn = PowerUp_DrawPart;
     params.field_88 = lifetime;
     if (params.gravity == 0.0f)
         params.move_fn = PartMove_VehiclePickup;
@@ -997,49 +973,32 @@ static void Pup_CollectHeart(WORLDINFO_s *, GIZMOPICKUP_s *pickup, i32, GameObje
 }
 
 i32 ReleaseHearts() {
-    GameObject_s *player = Player[0];
-    i32 missing_hitpoints;
-    i32 total_hitpoints;
-    if (player != NULL && player->apiobj.field_0x287 == 0) {
-        total_hitpoints = player->hitpoints;
-        const i32 current_hitpoints = static_cast<i8>(player->current_hp);
-        missing_hitpoints = total_hitpoints != 0 ? total_hitpoints - current_hitpoints : 0;
-    } else {
-        total_hitpoints = 0;
-        missing_hitpoints = 0;
-    }
-
-    player = Player[1];
-    if (player != NULL && player->apiobj.field_0x287 == 0) {
-        i32 current_hitpoints = static_cast<i8>(player->current_hp);
-        i32 hitpoints = player->hitpoints;
-        if (hitpoints != 0) {
-            total_hitpoints += hitpoints;
-            missing_hitpoints += hitpoints - current_hitpoints;
-        } else if (total_hitpoints == 0) {
-            return 0;
-        }
-    } else if (total_hitpoints == 0) {
-        return 0;
-    }
-
-    if (missing_hitpoints > 0 && MAXPARTS > 0) {
-        PART_s *part = Part;
-        PART_s *end = part + MAXPARTS;
-        do {
-            if ((part->active & 1) != 0 && part->type_id == 0xcb) {
-                --missing_hitpoints;
+    i32 missing_hitpoints = 0;
+    i32 total_hitpoints = 0;
+    for (i32 i = 0; i < 2; ++i) {
+        GameObject_s *player = Player[i];
+        if (player != NULL && player->apiobj.field_0x287 == 0) {
+            const i32 hitpoints = player->hitpoints;
+            const i32 current_hitpoints = static_cast<i8>(player->current_hp);
+            if (hitpoints != 0) {
+                missing_hitpoints += hitpoints - current_hitpoints;
+                total_hitpoints += hitpoints;
             }
-            ++part;
-        } while (part != end);
+        }
     }
+    if (total_hitpoints == 0)
+        return 0;
 
-    missing_hitpoints -= Game.save_version;
-    if (Game.save_version <= 5) {
-        missing_hitpoints += 8;
-    } else {
-        missing_hitpoints += 9;
+    if (missing_hitpoints > 0) {
+        for (i32 i = 0; i < MAXPARTS; ++i) {
+            if ((Part[i].active & 1) != 0 && Part[i].type_id == 0xcb)
+                --missing_hitpoints;
+        }
     }
+    if (Game.save_version <= 5)
+        missing_hitpoints = missing_hitpoints - Game.save_version + 8;
+    else
+        missing_hitpoints = missing_hitpoints - Game.save_version + 9;
 
     i32 release_threshold = total_hitpoints;
     if (missing_hitpoints <= total_hitpoints)
@@ -1052,7 +1011,7 @@ i32 ReleaseHearts() {
     } else if (difficulty_adjustment == -1) {
         release_chance += release_chance;
     }
-    return release_chance > qrand();
+    return release_chance > qrand() ? 1 : 0;
 }
 
 void SetCoinType(i32 model, GIZMOPICKUP_s *pickup) {

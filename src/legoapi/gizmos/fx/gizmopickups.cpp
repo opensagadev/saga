@@ -1295,28 +1295,15 @@ void SpecialMiniKits_Configure(WORLDINFO_s *world, char *config) {
 }
 
 void SpecialMiniKits_Reset(WORLDINFO_s *world) {
-    WORLDINFO_s *world_info = world;
-    SPECIALMINIKITSYS_s *system = world_info->special_minikits;
+    SPECIALMINIKITSYS_s *system = world->special_minikits;
     if (system == NULL || GizmoPickupSys->gizmo_type_id == -1) {
         return;
     }
-
-    i32 count = system->count;
     SPECIALMINIKIT_s *item = system->items;
-    if (count <= 0) {
-        return;
-    }
-
-    i32 index = 0;
-    for (;;) {
-        item->pickup_gizmo = GizmoFindByName(world_info->gizmo_sys, gizmopickup_typeid, item->pickup_name);
+    for (i32 i = 0; i < world->special_minikits->count; ++i, ++item) {
+        item->pickup_gizmo = GizmoFindByName(world->gizmo_sys, gizmopickup_typeid, item->pickup_name);
         if ((item->flags & 0x20) != 0) {
-            item->special_gizmo = GizmoFindByName(world_info->gizmo_sys, -1, item->special_name);
-        }
-        ++index;
-        ++item;
-        if (world_info->special_minikits->count <= index) {
-            break;
+            item->special_gizmo = GizmoFindByName(world->gizmo_sys, -1, item->special_name);
         }
     }
 }

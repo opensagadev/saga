@@ -139,54 +139,44 @@ i32 i_temp_xrot;
 
 char *IToX(char *output, i32 value) {
     char hex[] = "0123456789abcdef";
-    i8 byte = static_cast<i8>(value >> 24);
+    i8 byte = value >> 24;
     output[0] = hex[(byte >> 4) & 15];
     output[1] = hex[byte & 15];
-    byte = static_cast<i8>(value >> 16);
+    byte = (value << 8) >> 24;
     output[2] = hex[(byte >> 4) & 15];
     output[3] = hex[byte & 15];
-    byte = static_cast<i8>(value >> 8);
+    byte = (value << 16) >> 24;
     output[4] = hex[(byte >> 4) & 15];
     output[5] = hex[byte & 15];
-    byte = static_cast<i8>(value);
+    byte = value;
     output[6] = hex[(byte >> 4) & 15];
     output[7] = hex[byte & 15];
     return output + 8;
 }
 
-i32 XToI(char *input) {
-    char digit = input[0];
+static i32 HexDigitValue(char digit) {
     i32 decimal = digit - '0';
     i32 letter = digit - 'W';
-    i32 result = digit >= ':' ? letter : decimal;
-    digit = input[1];
-    decimal = digit - '0';
-    letter = digit - 'W';
-    result = (result << 4) | (digit >= ':' ? letter : decimal);
-    digit = input[2];
-    decimal = digit - '0';
-    letter = digit - 'W';
-    result = (result << 4) | (digit >= ':' ? letter : decimal);
-    digit = input[3];
-    decimal = digit - '0';
-    letter = digit - 'W';
-    result = (result << 4) | (digit >= ':' ? letter : decimal);
-    digit = input[4];
-    decimal = digit - '0';
-    letter = digit - 'W';
-    result = (result << 4) | (digit >= ':' ? letter : decimal);
-    digit = input[5];
-    decimal = digit - '0';
-    letter = digit - 'W';
-    result = (result << 4) | (digit >= ':' ? letter : decimal);
-    digit = input[6];
-    decimal = digit - '0';
-    letter = digit - 'W';
-    result = (result << 4) | (digit >= ':' ? letter : decimal);
-    digit = input[7];
-    decimal = digit - '0';
-    letter = digit - 'W';
-    result = (result << 4) | (digit >= ':' ? letter : decimal);
+    return digit >= ':' ? letter : decimal;
+}
+
+i32 XToI(char *input) {
+    i32 result = 0;
+    result |= HexDigitValue(input[0]);
+    result <<= 4;
+    result |= HexDigitValue(input[1]);
+    result <<= 4;
+    result |= HexDigitValue(input[2]);
+    result <<= 4;
+    result |= HexDigitValue(input[3]);
+    result <<= 4;
+    result |= HexDigitValue(input[4]);
+    result <<= 4;
+    result |= HexDigitValue(input[5]);
+    result <<= 4;
+    result |= HexDigitValue(input[6]);
+    result <<= 4;
+    result |= HexDigitValue(input[7]);
     return result;
 }
 
@@ -195,42 +185,35 @@ i32 IsTok(char const *text, char const *token) {
 }
 
 char *I64ToX(char *output, i64 value) {
-    i32 high;
-    __builtin_memcpy(&high, reinterpret_cast<const char *>(&value) + 4, sizeof(high));
     char hex[] = "0123456789abcdef";
-    i8 byte = static_cast<i8>(high >> 24);
+    const i32 high = reinterpret_cast<const i32 *>(&value)[1];
+    const i32 low = reinterpret_cast<const i32 *>(&value)[0];
+    i8 byte;
+    byte = high >> 24;
     output[0] = hex[(byte >> 4) & 15];
     output[1] = hex[byte & 15];
-    byte = static_cast<i8>(high >> 16);
+    byte = (high << 8) >> 24;
     output[2] = hex[(byte >> 4) & 15];
     output[3] = hex[byte & 15];
-    byte = static_cast<i8>(high >> 8);
+    byte = (high << 16) >> 24;
     output[4] = hex[(byte >> 4) & 15];
     output[5] = hex[byte & 15];
-    byte = static_cast<i8>(high);
+    byte = high;
     output[6] = hex[(byte >> 4) & 15];
     output[7] = hex[byte & 15];
-    i32 low;
-    __builtin_memcpy(&low, &value, sizeof(low));
-    byte = static_cast<i8>(low >> 24);
+    byte = low >> 24;
     output[8] = hex[(byte >> 4) & 15];
     output[9] = hex[byte & 15];
-    byte = static_cast<i8>(low >> 16);
+    byte = (low << 8) >> 24;
     output[10] = hex[(byte >> 4) & 15];
     output[11] = hex[byte & 15];
-    byte = static_cast<i8>(low >> 8);
+    byte = (low << 16) >> 24;
     output[12] = hex[(byte >> 4) & 15];
     output[13] = hex[byte & 15];
-    byte = static_cast<i8>(low);
+    byte = low;
     output[14] = hex[(byte >> 4) & 15];
     output[15] = hex[byte & 15];
     return output + 16;
-}
-
-static i32 HexDigitValue(char digit) {
-    i32 decimal = digit - '0';
-    i32 letter = digit - 'W';
-    return digit >= ':' ? letter : decimal;
 }
 
 i64 XToI64(char *input) {
@@ -661,7 +644,9 @@ float SeekLinearF(float current, float target, float step) {
 }
 
 f32 SeekValF(f32 current, f32 target, f32 rate) {
-    const f32 blend = MIN(1.0f, rate * FRAMETIME);
+    f32 blend = rate * FRAMETIME;
+    if (blend > 1.0f)
+        blend = 1.0f;
     return current + (target - current) * blend;
 }
 
@@ -699,7 +684,9 @@ i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a, float y_radiu
         dy *= (radius_b + radius_a) / (y_radius_b + y_radius_a);
     }
     f32 radius = radius_b + radius_a;
-    return dx * dx + dy * dy + dz * dz <= radius * radius;
+    if (dx * dx + dy * dy + dz * dz <= radius * radius)
+        return 1;
+    return 0;
 }
 
 i32 OnOrInsidePlane(nuvec_s *point, nuvec_s *plane_point, nuvec_s *plane_normal, nuvec_s *corrected_point,
@@ -1040,23 +1027,20 @@ f32 FindReflectionNoPlatforms(nuvec_s *position) {
 }
 
 f32 BlobShadowFade(NUVEC *position, f32 fade_start, f32 fade_end, f32 alpha) {
-    if (alpha <= 0.0f) {
+    if (alpha <= 0.0f)
         return 0.0f;
-    }
-
     NUVEC camera_delta;
     NuVecSub(&camera_delta, position, NUMTX_GET_ROW_VEC(&pNuCam->mtx, 3));
     const f32 distance_squared =
         camera_delta.x * camera_delta.x + camera_delta.y * camera_delta.y + camera_delta.z * camera_delta.z;
-
-    if (distance_squared < fade_end * fade_end) {
-        if (distance_squared > fade_start * fade_start) {
-            const f32 distance = NuFsqrt(distance_squared);
-            return (1.0f - (distance - fade_start) / (fade_end - fade_start)) * alpha;
-        }
-        return alpha;
+    if (!(distance_squared < fade_end * fade_end))
+        return 0.0f;
+    f32 result = alpha;
+    if (distance_squared > fade_start * fade_start) {
+        const f32 distance = NuFsqrt(distance_squared);
+        result = (1.0f - (distance - fade_start) / (fade_end - fade_start)) * alpha;
     }
-    return 0.0f;
+    return result;
 }
 
 void PointAlongSpline(NUGSPLINE *spline, f32 along, NUVEC *position, u16 *angle, u16 *pitch, i32 looping) {
@@ -1142,9 +1126,9 @@ i32 LineCrossedXZ(f32 ax, f32 az, f32 bx, f32 bz, f32 cx, f32 cz, f32 dx, f32 dz
 f32 RatioAlongLineXZ(nuvec_s *point, nuvec_s *start, nuvec_s *end) {
     f32 dx = end->x - start->x;
     f32 dz = end->z - start->z;
-    i32 angle = -NuAtan2D(dx, dz);
-    f32 sine = NuTrigTable[static_cast<u16>(static_cast<u16>(angle) / 2)];
-    f32 cosine = NuTrigTable[((static_cast<u16>(angle) + 0x4000) >> 1) & 0x7fff];
+    u16 angle = -NuAtan2D(dx, dz);
+    f32 sine = NuTrigTable[angle / 2];
+    f32 cosine = NU_COS_LUT(angle);
     f32 px = point->x - start->x;
     f32 pz = point->z - start->z;
     f32 along = pz * cosine - px * sine;
@@ -1765,25 +1749,16 @@ f32 NuSpecialGetAnimPos(nuhspecial_s *special) {
 }
 
 void SaveSceneObjectAnimTFactors(NUGSCN *gscn) {
-    i32 count;
-    char *p;
-    void *obj;
-
-    if (gscn == NULL) {
+    if (gscn == NULL || gscn->display_list != NULL)
         return;
-    }
-    if (*(void **)((char *)gscn + 0x110) != NULL) {
-        return;
-    }
-    count = *(i32 *)((char *)gscn + 0x1c);
-    p = *(char **)((char *)gscn + 0x20) + count * 0x50;
+    i32 count = gscn->num_instances;
+    NuLegacyInstanceLayout *instance = reinterpret_cast<NuLegacyInstanceLayout *>(gscn->instances) + count;
     while (count != 0) {
-        p -= 0x50;
-        obj = *(void **)(p + 0x48);
-        if (obj != NULL) {
-            *(f32 *)((char *)obj + 0x54) = *(f32 *)((char *)obj + 0x40);
-        }
         count--;
+        instance--;
+        u8 *animation = reinterpret_cast<u8 *>(instance->animation);
+        if (animation != NULL)
+            *reinterpret_cast<f32 *>(animation + 0x54) = *reinterpret_cast<f32 *>(animation + 0x40);
     }
 }
 
@@ -1809,11 +1784,11 @@ void InitTexAnimScripts(char **names) {
     TexAnimList = names;
     if (names == NULL)
         return;
-    while (*names != NULL) {
+    for (char **name = names; *name != NULL; ++name) {
         permbuffer_ptr.addr = ALIGN(permbuffer_ptr.addr, 4);
-        char path[72];
+        char path[64];
         NuStrCpy(path, "stuff\\ats\\");
-        NuStrCat(path, *names++);
+        NuStrCat(path, *name);
         NuStrCat(path, ".ats");
         NuTexAnimProgReadScript(path, &permbuffer_ptr, permbuffer_end, static_cast<i32>(DEFAULTFPS));
     }
@@ -1918,7 +1893,8 @@ i32 DrawPanel3DObjectNoAlpha(float x, float y, float z, float scale_x, float sca
     return 0;
 }
 
-void DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *matrix, float alpha) {
+// Retail always returns 0, even after drawing.
+i32 DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *matrix, float alpha) {
     if (!(alpha <= 0.0f)) {
         NUVEC scale = {1.0f / CameraZoom, 1.0f / CameraZoom, 1.0f / CameraZoom};
         NuMtxPreScale(matrix, &scale);
@@ -1927,6 +1903,7 @@ void DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *matrix, float alpha) {
             NuSpecialDrawAtAlpha(special, matrix, alpha);
         }
     }
+    return 0;
 }
 
 i32 DrawPanel3DObjectMtxNoAlpha(nuhspecial_s *special, numtx_s *matrix) {

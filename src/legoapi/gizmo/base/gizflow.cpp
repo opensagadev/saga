@@ -257,10 +257,9 @@ static void xCollapse(nufpar_s *parser) {
     }
     NuFParPopCom(parser);
     FLOWREMAP *entry = &remap[numRemaps];
-    i32 sentinel = ~numRemaps;
-    ++numRemaps;
-    entry->parents[load_nparents] = sentinel;
-    entry->children[load_nchildren] = sentinel;
+    entry->parents[load_nparents] = ~numRemaps;
+    entry->children[load_nchildren] = ~numRemaps;
+    numRemaps++;
 }
 
 static void loadSumBox(nufpar_s *parser) {
@@ -274,18 +273,12 @@ static const FLOWCONDITIONTYPE ConditionTypes[] = {
 
 static void xConditionType(nufpar_s *parser) {
     NuFParGetWord(parser);
-    i32 index = 0;
-    const FLOWCONDITIONTYPE *type = ConditionTypes;
-    while (load_conditiontype == -1) {
-        if (NuStrICmp(type->name, parser->word_buf) == 0) {
+    for (i32 index = 0; ConditionTypes[index].type != -1 && load_conditiontype == -1; ++index) {
+        if (NuStrICmp(ConditionTypes[index].name, parser->word_buf) == 0) {
             load_conditiontype = index;
-            if (type->load != NULL)
-                type->load(parser);
+            if (ConditionTypes[index].load != NULL)
+                ConditionTypes[index].load(parser);
         }
-        ++index;
-        ++type;
-        if (type->type == -1)
-            break;
     }
 }
 
@@ -510,25 +503,25 @@ void PerformActionFlowBox(GIZFLOW_s *system, FLOWBOX_s *box) {
     }
 }
 
+static inline bool ChildrenFinished(FLOWBOX_s *parent, FLOWBOX_s *box) {
+    FLOWBOX_s **children = parent->children;
+    for (i32 i = 0; i < parent->child_count; ++i) {
+        FLOWBOX_s *child = children[i];
+        if ((child->state_flags_low & 0xc0) == 0) {
+            if ((child->state_flags_low & 1) != 0 && child != box) {
+                return false;
+            }
+        } else if ((child->state_flags & 0x102) != 2) {
+            return false;
+        }
+    }
+    return true;
+}
+
 static void CheckIfParentsFinished(GIZFLOW_s *system, FLOWBOX_s *box) {
     for (i32 i = 0; i < box->parent_count; ++i) {
         FLOWBOX_s *parent = box->parents[i];
-        if ((parent->state_flags_low & 0x20) == 0)
-            continue;
-
-        i32 child_index;
-        for (child_index = 0; child_index < parent->child_count; ++child_index) {
-            FLOWBOX_s *child = parent->children[child_index];
-            if ((child->state_flags_low & 0xc0) == 0) {
-                if ((child->state_flags_low & 1) != 0 && child != box) {
-                    break;
-                }
-            } else {
-                if ((child->state_flags & 0x102) != 2)
-                    break;
-            }
-        }
-        if (child_index != parent->child_count)
+        if ((parent->state_flags_low & 0x20) == 0 || !ChildrenFinished(parent, box))
             continue;
 
         if ((parent->state_flags_low & 8) != 0) {
