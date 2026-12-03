@@ -85,7 +85,7 @@ static AISYSALL_CLONE_ATTR2_SSE u32 CalculateRightIntersection(f32 object_radius
                                                                f32 shared_radius, AIPATHNODE *after, NUVEC *result)
     __asm__("_ZL26CalculateRightIntersectionP11APIOBJECT_sP11AIPATHCNX_sS2_iiP12AIPATHNODE_sS4_S4_P7nuvec_s.isra.50");
 
-static __attribute__((noinline, noclone)) u32 CalculateIntersection(AISYS *system, AIPACKET *packet, APIOBJECT *object,
+static u32 CalculateIntersection(AISYS *system, AIPACKET *packet, APIOBJECT *object,
                                                                     AIPATHCNX *current_connection,
                                                                     AIPATHCNX *target_connection);
 
@@ -1942,12 +1942,7 @@ static i32 &antinode_rotation_repeat() {
     return *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(aieditor) + 0x36934);
 }
 
-#if defined(__i386__)
-#define EDANTINODE_REGPARM1 __attribute__((regparm(1)))
-#else
-#define EDANTINODE_REGPARM1
-#endif
-static __attribute__((noinline)) EDANTINODE_REGPARM1 EDANTINODE_s *CreateAntinode(nuvec_s *position);
+static EDANTINODE_s *CreateAntinode(nuvec_s *position);
 
 void antinodeEditor_Enter();
 
@@ -1955,7 +1950,7 @@ static void antinodeEditor_cbSelectType(eduimenu_s *parent, eduiitem_s *, unsign
 static void antinodeEditor_cbDeleteAntinode(eduimenu_s *, eduiitem_s *item, unsigned int);
 static void antinodeEditor_cbCancelDeleteAntinodeMenu(eduimenu_s *, eduimenu_s *);
 
-static EDANTINODE_REGPARM1 void
+static void
 antinodeEditor_AntinodeMoved(EDANTINODE_s *node);
 
 static void aieditor_cbSetEditorMode(eduimenu_s *, eduiitem_s *item, unsigned int);
@@ -1998,15 +1993,15 @@ void aieditor_SetCurrentScript(char *name,
 struct EDCREATURE_s;
 struct AIPATHSYS_s;
 
-static inline __attribute__((always_inline)) NULISTHDR *creatureEditor_AreaList() {
+static inline NULISTHDR *creatureEditor_AreaList() {
     return &aieditor->area_list;
 }
 
-static inline __attribute__((always_inline)) NULISTHDR *creatureEditor_LocatorList() {
+static inline NULISTHDR *creatureEditor_LocatorList() {
     return &aieditor->locators;
 }
 
-static inline __attribute__((always_inline)) CreatureEditorRecord *creatureEditor_Current() {
+static inline CreatureEditorRecord *creatureEditor_Current() {
     return reinterpret_cast<CreatureEditorRecord *>(aieditor->mode_selection_36930);
 }
 
@@ -2028,14 +2023,9 @@ static void creatureEditor_cb_max_n_respawns(eduimenu_s *, eduiitem_s *, u32);
 static void creatureEditor_cb_min_t_respawn(eduimenu_s *, eduiitem_s *, u32);
 static void creatureEditor_cb_max_t_respawn(eduimenu_s *, eduiitem_s *, u32);
 
-#if defined(__i386__)
-#define CREATURE_EDITOR_REGPARM2 __attribute__((regparm(2)))
-#else
-#define CREATURE_EDITOR_REGPARM2
-#endif
-static CREATURE_EDITOR_REGPARM2 void *CreateCreature(i32 type, nuvec_s *position, i32 angle);
+static void *CreateCreature(i32 type, nuvec_s *position, i32 angle);
 
-static __attribute__((always_inline)) inline void *FindCreatureArea(const char *name) {
+static inline void *FindCreatureArea(const char *name) {
     if (name == nullptr)
         return nullptr;
     NULISTHDR *areas = &aieditor->area_list;
@@ -2048,7 +2038,7 @@ static __attribute__((always_inline)) inline void *FindCreatureArea(const char *
     return nullptr;
 }
 
-static __attribute__((always_inline)) inline EDLOCATOR_s *FindCreatureLocator(const char *name) {
+static inline EDLOCATOR_s *FindCreatureLocator(const char *name) {
     if (name == nullptr)
         return nullptr;
     EDLOCATOR_s *locator = (EDLOCATOR_s *)NuLinkedListGetHead(&aieditor->locators);
@@ -2179,12 +2169,10 @@ extern "C" {
 static void locatorEditor_cbCancelSelectLocatorSet(eduimenu_s *, eduimenu_s *);
 static void locatorEditor_cbCancelRenameLocatorSetMenu(eduimenu_s *, eduimenu_s *);
 #if defined(__i386__)
-static void __attribute__((regparm(1))) DestroyLocator(EDLOCATOR_s *);
 static unsigned int __attribute__((regparm(2))) AddLocatorToSet(EDLOCATORSET_s *, EDLOCATOR_s *, EDLOCATOR_s *);
-#else
+#endif
 static void DestroyLocator(EDLOCATOR_s *);
 static unsigned int AddLocatorToSet(EDLOCATORSET_s *, EDLOCATOR_s *, EDLOCATOR_s *);
-#endif
 static void locatorEditor_cbAddLocatorsByNameYesNo(eduimenu_s *, eduiitem_s *, u32);
 static void locatorEditor_cbDeleteLocator(eduimenu_s *, eduiitem_s *item, u32);
 static void locatorEditor_cbSetLocatorSet(eduimenu_s *, eduiitem_s *item, u32);
@@ -3624,7 +3612,7 @@ static void pathEditor_cbRenameNode(eduimenu_s *, eduiitem_s *item, u32) {
     strcpy(aieditor->current_path->current_node->name, input->name);
 }
 
-static CREATURE_EDITOR_REGPARM2 void *CreateCreature(i32 type, nuvec_s *position, i32 angle) {
+static void *CreateCreature(i32 type, nuvec_s *position, i32 angle) {
     if (type == -1) {
         return nullptr;
     }
@@ -3661,7 +3649,7 @@ static CREATURE_EDITOR_REGPARM2 void *CreateCreature(i32 type, nuvec_s *position
     return creature;
 }
 
-static __attribute__((noinline)) EDANTINODE_REGPARM1 EDANTINODE_s *CreateAntinode(nuvec_s *position) {
+static EDANTINODE_s *CreateAntinode(nuvec_s *position) {
     EDANTINODE_s *node = reinterpret_cast<EDANTINODE_s *>(NuLinkedListGetHead(antinode_free_list()));
     if (node != nullptr) {
         NuLinkedListRemove(antinode_free_list(), &node->link);
@@ -4287,7 +4275,7 @@ static void areaEditor_cbRenameAreaMenu(eduimenu_s *parent, eduiitem_s *, unsign
     menu->y = parent->y + 40;
 }
 
-static EDANTINODE_REGPARM1 void
+static void
 antinodeEditor_AntinodeMoved(EDANTINODE_s *node) {
     nuvec_s forward = {0.0f, 0.0f, 1.0f};
     if (static_cast<i8>(node->game_flags) >= 0 && NuSpecialExistsFn(&aieditor->cursor_platform)) {
@@ -5201,7 +5189,7 @@ static f32 Condition_NearestPlayerToLocator(AISYS_s *sys, AISCRIPTPROCESS_s *pro
     return 3.402823466e+38f;
 }
 
-static EDANTINODE_REGPARM1 EDANTINODE_s *antinodeEditor_GetNearestAntinode(i32 require_inside) {
+static EDANTINODE_s *antinodeEditor_GetNearestAntinode(i32 require_inside) {
     EDANTINODE_s *nearest = nullptr;
     f32 nearest_distance = FLT_MAX;
     for (EDANTINODE_s *node = reinterpret_cast<EDANTINODE_s *>(NuLinkedListGetHead(antinode_list())); node != nullptr;
@@ -10674,7 +10662,7 @@ static i32 TestPointPathCheck(nuvec_s *point, EDAIPATHNODE_s *first, EDAIPATHNOD
 }
 
 // Retail keeps this one whole: neither inlined nor reduced by IPA-SRA.
-static __attribute__((noinline, noclone)) u32 CalculateIntersection(AISYS *system, AIPACKET *packet, APIOBJECT *object,
+static u32 CalculateIntersection(AISYS *system, AIPACKET *packet, APIOBJECT *object,
                                                                     AIPATHCNX *current_connection,
                                                                     AIPATHCNX *target_connection) {
     if (packet->intersection_connection != current_connection ||
@@ -13961,9 +13949,9 @@ extern "C" void areaEditorSaveData() {
 }
 
 void DrawAreaBox(nuvec_s *position, nuvec_s *size, i32 rotation, i32 colour) {
-    f32 local_x[4] __attribute__((aligned(16))) = {-size->x, -size->x, size->x, size->x};
-    f32 rotated_x[4] __attribute__((aligned(16)));
-    f32 local_z[4] __attribute__((aligned(16))) = {-size->z, size->z, size->z, -size->z};
+    f32 local_x[4] = {-size->x, -size->x, size->x, size->x};
+    f32 rotated_x[4];
+    f32 local_z[4] = {-size->z, size->z, size->z, -size->z};
     f32 rotated_z[4] __attribute__((aligned(16)));
     const f32 cosine = NU_COS_LUT(rotation);
     const f32 sine = NU_SIN_LUT(rotation);
@@ -16970,7 +16958,7 @@ eduimenu_s *locatorEditor_Process(nupad_s *pad) {
                 return menu;
             }
         }
-        memset(__builtin_assume_aligned(aieditor->pending_locator_name, 4), 0, sizeof(aieditor->pending_locator_name));
+        memset(aieditor->pending_locator_name, 0, sizeof(aieditor->pending_locator_name));
     }
     goto process_buttons;
 
