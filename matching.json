@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.679184,
+    "fuzzy_match_percent": 86.68261,
     "total_code": "4722419",
-    "matched_code": "763690",
-    "matched_code_percent": 16.171585,
+    "matched_code": "764000",
+    "matched_code_percent": 16.178148,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7532,
-    "matched_functions_percent": 55.96255,
+    "matched_functions": 7534,
+    "matched_functions_percent": 55.97741,
     "total_units": 1
   },
   "text": {
@@ -52284,7 +52284,7 @@
           "address": 5043520,
           "offset": 4153552,
           "size": 126,
-          "match_percent": 99.65625
+          "match_percent": 99.96875
         },
         {
           "name": "_ZL22GizBuildIts_LateUpdatePvS_f",
@@ -60565,7 +60565,7 @@
           "address": 2291760,
           "offset": 1401792,
           "size": 155,
-          "match_percent": 82.17949
+          "match_percent": 100.0
         },
         {
           "name": "_Z18GameObjIsCableTiedP12GameObject_s",
@@ -60573,7 +60573,7 @@
           "address": 2291920,
           "offset": 1401952,
           "size": 155,
-          "match_percent": 82.17949
+          "match_percent": 100.0
         },
         {
           "name": "_Z12DestroyCableP7CABLE_s",
@@ -60613,7 +60613,7 @@
           "address": 2300528,
           "offset": 1410560,
           "size": 613,
-          "match_percent": 78.95804
+          "match_percent": 92.22378
         }
       ]
     },
@@ -70208,7 +70208,7 @@
           "address": 1916480,
           "offset": 1026512,
           "size": 2765,
-          "match_percent": 99.158226
+          "match_percent": 99.38186
         },
         {
           "name": "_Z16ZipUps_DrawLinesv",
@@ -70216,7 +70216,7 @@
           "address": 1919248,
           "offset": 1029280,
           "size": 546,
-          "match_percent": 99.854836
+          "match_percent": 99.991936
         },
         {
           "name": "_Z16Detonators_Resetv",
@@ -84616,7 +84616,7 @@
           "address": 2264608,
           "offset": 1374640,
           "size": 124,
-          "match_percent": 94.171425
+          "match_percent": 99.88571
         },
         {
           "name": "_Z15LegoCity_UpdateP11WORLDINFO_s",
@@ -84648,7 +84648,7 @@
           "address": 2267248,
           "offset": 1377280,
           "size": 285,
-          "match_percent": 96.07895
+          "match_percent": 99.89474
         },
         {
           "name": "_Z14NewTown_UpdateP11WORLDINFO_s",
