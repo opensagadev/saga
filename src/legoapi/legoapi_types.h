@@ -943,13 +943,6 @@ struct CUTSCENETEXANIM {
 };
 DECOMP_ASSERT(sizeof(CUTSCENETEXANIM) == 8, "CUTSCENETEXANIM size");
 
-struct CUTSCENEFADEFOG {
-    f32 frame;
-    f32 near_distance;
-    f32 far_distance;
-    f32 value;
-};
-DECOMP_ASSERT(sizeof(CUTSCENEFADEFOG) == 0x10, "CUTSCENEFADEFOG size");
 
 struct CUTSCENESUBTITLE {
     i16 text_id;
@@ -1001,7 +994,7 @@ struct CUTINFO {
     char door_name[0x10];
     char next_cutscene[0x40];
     CUTSCENETEXANIM texture_animations[4];
-    CUTSCENEFADEFOG fade_fog[2];
+    f32 fade_fog[2][4]; // frame, near distance, far distance, density
     CUTSCENESUBTITLE *subtitle_data;
     u16 subtitle_count;
     union {

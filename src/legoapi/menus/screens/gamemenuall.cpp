@@ -681,15 +681,10 @@ void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_cou
         menu_ids_used = menu_id_count;
     }
 
-    // menu_id_count describes the valid ID range, not the number of records.
-    // The game table is sparse (ID 0x1c is absent), sorted, and ends with the
-    // record for menu_id_count - 1.
+    // ORIG_BUG: menu_id_count is the ID range, not the record count. The game
+    // table has no record for ID 0x1c, so this copies one record past its end.
     for (i32 i = 0; i < menu_ids_used; i++) {
         MenuInfo[RESERVED_MENUS_COUNT + i] = menu_info[i];
-        if (!(menu_info[i].id >= menu_ids_used - 1)) {
-            continue;
-        }
-        break;
     }
 
     MenusUsed = menu_ids_used + RESERVED_MENUS_COUNT;
@@ -1006,25 +1001,23 @@ extern "C" {
 
 void MenuUpdateCardWarning(MENU_s *menu) {
     menu->previous_item = MenuCardWarningState;
-    if (MenuCardWarningState == 0) {
+    switch (MenuCardWarningState) {
+    case 0:
         if (saveload_status == 1) {
             MenuCardWarningState = 3;
             Menu_InWarningFlow = 1;
             Menu_LastFlow = 1;
-            BackupMenu();
-            return;
         }
-    } else if (MenuCardWarningState == 7) {
+        break;
+    case 7:
         if (menu->confirm_pressed != 0) {
             MenuCardWarningState = 3;
             MenuSFX = MENUSFX_MENUSELECT;
-            BackupMenu();
-            return;
         }
-    } else if (MenuCardWarningState == 3) {
+        break;
+    }
+    if (MenuCardWarningState == 3) {
         BackupMenu();
-        return;
-    } else {
         return;
     }
     if (menu->previous_item != MenuCardWarningState) {
@@ -1096,12 +1089,15 @@ void MenuUpdateFormatting(MENU_s *) {
         }
         return;
     }
-    if ((memcard_formatting != 0) || memcard_formatmessage_delay > 0.0f) {
+    if (memcard_formatting == 0) {
+        if (memcard_formatmessage_delay > 0.0f) {
+            memcard_formatresult_delay = 1.5f;
+        } else if (memcard_formatresult_delay <= 0.0f) {
+            BackupMenu();
+        }
+    } else {
         memcard_formatresult_delay = 1.5f;
-        return;
     }
-    if (memcard_formatresult_delay <= 0.0f)
-        BackupMenu();
 }
 
 void MenuUpdateDoNotRemoveCard(MENU_s *menu) {
@@ -1320,7 +1316,9 @@ void MenuUpdateFileCorrupt(MENU_s *menu) {
 void MenuUpdateFormatConfirm(MENU_s *menu) {
     if (menu->confirm_pressed != 0) {
         MenuSFX = MENUSFX_MENUSELECT;
-    } else if (menu->cancel_pressed != 0 && MenuInfo[GameMenu[GameMenuLevel - 1].menu].id != 1019) {
+        return;
+    }
+    if (menu->cancel_pressed != 0 && MenuInfo[GameMenu[GameMenuLevel - 1].menu].id != 1019) {
         MenuSFX = MENUSFX_MENUSELECT;
         BackupMenuNoFn();
         NewMenu(1018, 1, -1);
@@ -1709,26 +1707,18 @@ extern "C" {
         NuPrimSetCoordinateSystem(NUPRIM_SCALEMODE_ABSOLUTE);
         NuPrim2DBegin(4, 5, MenuFadeMtl);
 
-        struct MenuFadeVertex {
-            f32 x;
-            f32 y;
-            f32 z;
-            u32 colour;
-        };
-        VARIPTR **stream = &g_NuPrim_StreamBufferPtr;
-        char *overbright = &g_NuPrim_NeedsOverbrightening;
         u32 colour = static_cast<u32>(menufadelevel) << 24;
-        MenuFadeVertex *vertex = reinterpret_cast<MenuFadeVertex *>((*stream)->void_ptr);
-        if (*overbright == 0)
-            colour &= 0xff000000u;
-        vertex->colour = colour;
+        if (!g_NuPrim_NeedsOverbrightening)
+            g_NuPrim_StreamBufferPtr->u32_ptr[3] = ((static_cast<i32>(colour) >> 1) & 0x7f7f7f) | (colour & 0xff000000);
+        else
+            g_NuPrim_StreamBufferPtr->u32_ptr[3] = colour;
         NuPrim2DAddXYZ(0.0f, 0.0f, 0.0f);
 
         colour = static_cast<u32>(menufadelevel) << 24;
-        vertex = reinterpret_cast<MenuFadeVertex *>((*stream)->void_ptr);
-        if (*overbright == 0)
-            colour &= 0xff000000u;
-        vertex->colour = colour;
+        if (!g_NuPrim_NeedsOverbrightening)
+            g_NuPrim_StreamBufferPtr->u32_ptr[3] = ((static_cast<i32>(colour) >> 1) & 0x7f7f7f) | (colour & 0xff000000);
+        else
+            g_NuPrim_StreamBufferPtr->u32_ptr[3] = colour;
         NuPrim2DAddXYZ(1.0f, 1.0f, 0.0f);
 
         NuPrim2DEnd();
@@ -2354,18 +2344,11 @@ extern "C" {
 
         memcard_slotsused = 0;
         if (saveload_savepresent != 0) {
-            i32 slots = SAVESLOTS;
-            const i32 slot_capacity = sizeof(saveload_slotused) / sizeof(saveload_slotused[0]);
-            if (slots > slot_capacity) {
-                slots = slot_capacity;
-            }
-            i32 used = 0;
-            for (i32 slot = 0; slot < slots; ++slot) {
+            for (i32 slot = 0; slot < SAVESLOTS; ++slot) {
                 if (saveload_slotused[slot] != 0) {
-                    ++used;
+                    ++memcard_slotsused;
                 }
             }
-            memcard_slotsused = used;
         }
     }
 
@@ -4151,7 +4134,7 @@ extern "C" {
             QFont2DButtons = static_cast<VUFNT *>(NuQFntLoadPtr(path, name, 4, render_plane, buf, buf_end));
             if (QFont2DButtons != nullptr) {
                 FixUpButtonsInFont(QFont2D, QFont2DButtons);
-                QFont2DButtons->baseline = QFont2DButtons->height / QFont2D->height * QFont2D->baseline;
+                QFont2DButtons->baseline = QFont2D->baseline * (QFont2DButtons->height / QFont2D->height);
             }
         }
         return QFont2DButtons;

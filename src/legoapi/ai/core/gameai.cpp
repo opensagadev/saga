@@ -506,7 +506,7 @@ static APIOBJECT *GetNamedAPIObject(AISYS *system, char *name) {
         if (Player[index] == NULL) {
             continue;
         }
-        char player_name[72];
+        char player_name[64];
         sprintf(player_name, "Player%d", index);
         if (NuStrICmp(player_name, name) == 0) {
             return &Player[index]->apiobj;
@@ -529,18 +529,20 @@ static i32 GameFindAlternativeSpecialObject(AISYS *, nuhspecial_s *special) {
 }
 
 static void GameAILoad(AISYS *system, i32 version, NUGSCN *, VARIPTR *, VARIPTR *) {
-    if (version < 12 && system->path_sys != NULL && system->path_sys->path_count != 0) {
+    if (version < 12 && system->path_sys != NULL) {
         AIPATHSYS *path_system = system->path_sys;
         AIPATH **paths = path_system->paths;
-        for (u32 path_index = 0; path_index < path_system->path_count; ++path_index) {
+        for (i32 path_index = 0; path_index < path_system->path_count; ++path_index) {
             AIPATH *path = paths[path_index];
-            AIPATHCNX *entries = path->connections;
             const i32 connection_count = path->connection_count;
-            for (i32 connection = 0; connection < connection_count; ++connection) {
-                entries[connection].traversal_flags[0] = 0;
-                entries[connection].original_traversal_flags[0] = 0;
-                entries[connection].traversal_flags[1] = 0;
-                entries[connection].original_traversal_flags[1] = 0;
+            if (connection_count != 0) {
+                AIPATHCNX *entries = path->connections;
+                for (i32 connection = 0; connection < connection_count; ++connection) {
+                    entries[connection].traversal_flags[0] = 0;
+                    entries[connection].original_traversal_flags[0] = 0;
+                    entries[connection].traversal_flags[1] = 0;
+                    entries[connection].original_traversal_flags[1] = 0;
+                }
             }
         }
     }
@@ -671,7 +673,7 @@ static u32 AIBigJumpToDestination(APIOBJECT *object, NUVEC *destination) {
     GameObject_s *game_object = object->objptr;
     if (game_object->field_0xcc0 == NULL) {
         if ((object->character_data->model_flags & CHARACTER_AI_MODEL_FLAG_SNAP_ON_BIG_JUMP) != 0) {
-            object->start_position = object->position = *destination;
+            object->position = object->start_position = *destination;
             object->velocity = v000;
             ResetPlayerMoves(game_object);
             object->respawn_timer = 0.0f;

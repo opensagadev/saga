@@ -663,10 +663,8 @@ static __used__ void LocatorFunction_Blaster(instNUGCUTSCENE_s *, NUGCUTLOCATORS
     if (parent_mtx != NULL) {
         NuMtxMul(&matrix, &matrix, parent_mtx);
     }
-    if (CutSceneSys != NULL) {
-        Draw3DObjectMtx(NULL, CutSceneSys->blaster_object_0, &matrix);
-        Draw3DObjectMtx(NULL, CutSceneSys->blaster_object_1, &matrix);
-    }
+    Draw3DObjectMtx(NULL, CutSceneSys->blaster_object_0, &matrix);
+    Draw3DObjectMtx(NULL, CutSceneSys->blaster_object_1, &matrix);
 }
 
 static void CutScene_EvalCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTSCENE_s *, instNUGCUTCHAR_s *instance,
@@ -683,7 +681,7 @@ static void CutScene_EvalCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
     }
     if (object != NULL) {
         object->apiobj.field_0xb8 = matrix;
-        object->apiobj.position = *NUMTX_GET_ROW_VEC(&matrix, 3);
+        object->apiobj.position = *NUMTX_GET_ROW_VEC(&object->apiobj.field_0xb8, 3);
     }
 }
 
@@ -1147,10 +1145,10 @@ static void CutScene_Configure(CUTINFO *cut, char *name, VARIPTR *buf, VARIPTR *
         cut->texture_animations[i].index = -1;
     }
     for (i32 i = 0; i < 2; ++i) {
-        cut->fade_fog[i].frame = 0.0f;
-        cut->fade_fog[i].near_distance = 0.0f;
-        cut->fade_fog[i].far_distance = 0.0f;
-        cut->fade_fog[i].value = 0.0f;
+        cut->fade_fog[i][0] = 0.0f;
+        cut->fade_fog[i][1] = 0.0f;
+        cut->fade_fog[i][2] = 0.0f;
+        cut->fade_fog[i][3] = 0.0f;
     }
     cut->subtitle_count = 0;
     cut->subtitle_data = NULL;
@@ -1326,10 +1324,9 @@ static inline void CS_subtitle(NUFPAR *fp) {
         }
     }
 
-    i16 text_id = subtitle->text_id;
-    if (text_id >= 0 && text_id < Text_GetMaxOverallStrings() && TTab[text_id] != NULL &&
-        subtitle->start_frame < subtitle->end_frame) {
-        if (subtitle->fade_time > 0.0f && subtitle->end_frame - subtitle->start_frame < subtitle->fade_time * 2.0f) {
+    if (subtitle->text_id >= 0 && subtitle->text_id < Text_GetMaxOverallStrings() && TTab[subtitle->text_id] != NULL &&
+        subtitle->end_frame > subtitle->start_frame) {
+        if (subtitle->fade_time > 0.0f && subtitle->fade_time * 2.0f > subtitle->end_frame - subtitle->start_frame) {
             subtitle->fade_time = 0.0f;
         }
         CS_buffptr->addr += sizeof(CUTSCENESUBTITLE);
@@ -1452,13 +1449,13 @@ static void CS_fadefog(NUFPAR *fp) {
         return;
     }
     f32 value;
-    CS_CutInfo->fade_fog[CS_fadefogcount].frame = value = NuFParGetFloat(fp);
+    CS_CutInfo->fade_fog[CS_fadefogcount][0] = value = NuFParGetFloat(fp);
     if (value >= 0.0f) {
-        CS_CutInfo->fade_fog[CS_fadefogcount].near_distance = value = NuFParGetFloat(fp);
+        CS_CutInfo->fade_fog[CS_fadefogcount][1] = value = NuFParGetFloat(fp);
         if (value >= 0.0f) {
-            CS_CutInfo->fade_fog[CS_fadefogcount].far_distance = value = NuFParGetFloat(fp);
+            CS_CutInfo->fade_fog[CS_fadefogcount][2] = value = NuFParGetFloat(fp);
             if (value >= 0.0f) {
-                CS_CutInfo->fade_fog[CS_fadefogcount].value = value = NuFParGetFloat(fp);
+                CS_CutInfo->fade_fog[CS_fadefogcount][3] = value = NuFParGetFloat(fp);
                 if (value >= 0.0f) {
                     ++CS_fadefogcount;
                 }
@@ -1853,9 +1850,9 @@ CUTINFO *NewCutScene(CUTINFO *cut, CUTSYS *system, char *name, i32) {
 
 i32 CutScene_PlayingOrRequested(CUTINFO *cut) {
     if (cut == NULL) {
-        if (CutStopInfo != NULL || NewCutInfoCount != 0)
-            return 1;
-        return 0;
+        if (CutStopInfo == NULL && NewCutInfoCount == 0)
+            return 0;
+        return 1;
     }
     if (cut == CutStopInfo)
         return 1;
@@ -1927,7 +1924,13 @@ void CutScenes_Destroy(CUTSYS *system) {
 }
 
 i32 CutScene_IsSkippable(CUTINFO *cut) {
-    return FadeSys.fade == 0.0f && cut != NULL && (cut != CutStopInfo || CutSceneWaiting == 0 || cutaudiopaused == 0);
+    if (FadeSys.fade != 0.0f || cut == NULL) {
+        return 0;
+    }
+    if (CutStopInfo == cut && CutSceneWaiting != 0 && cutaudiopaused != 0) {
+        return 0;
+    }
+    return 1;
 }
 
 void CutScenes_Draw(WORLDINFO_s *world) {
@@ -2065,22 +2068,14 @@ void CutScenePlayer_Configure(char *file, VARIPTR *buffer, VARIPTR *, i16 *clip_
 
 i32 CutScenePlayer_CountEpisodeClips(i32 episode, i32 include_guests, i16 *ids) {
     i32 count = 0;
-    CUTSCENEPLAYER_s *player = CutScenePlayer;
-    if (player != NULL) {
-        i32 clip_count = player->clip_count;
-        if (clip_count != 0) {
-            LEVELDATA *levels = LDataList;
-            CUTSCENEPLAYERCLIP *clip = player->clips;
-            for (i32 i = 0; i < clip_count; ++i, ++clip) {
-                if (levels[clip->level_id].episode_index == episode ||
-                    (include_guests != 0 && clip->guest_episode == episode)) {
-                    if (ids != NULL) {
-                        ids[count++] = i;
-                        clip_count = player->clip_count;
-                    } else {
-                        ++count;
-                    }
+    if (CutScenePlayer != NULL) {
+        for (i32 i = 0; i < CutScenePlayer->clip_count; ++i) {
+            if (LDataList[CutScenePlayer->clips[i].level_id].episode_index == episode ||
+                (include_guests != 0 && CutScenePlayer->clips[i].guest_episode == episode)) {
+                if (ids != NULL) {
+                    ids[count] = i;
                 }
+                ++count;
             }
         }
     }
