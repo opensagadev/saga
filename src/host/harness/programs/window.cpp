@@ -967,7 +967,7 @@ i32 saga::host::harness::run_window(const WindowOptions &options) {
                          player->target_velocity.x, player->target_velocity.y, player->target_velocity.z,
                          api.movement_direction.x, api.movement_direction.z, api.field_0x27d,
                          static_cast<i8>(api.field_0x281), api.facing_angle, player->current_input_angle,
-                         player->field_0xe20, player->field_0xefd);
+                         player->field_0xe20, player->moving_backwards);
             }
         }
         if (options.script_input) {

@@ -1236,18 +1236,14 @@ typedef struct GameObject_s {
                     u8 reset_lighting : 1;
                 };
             };
-            union {
-                u8 field_0xefd;
-                struct {
-                    u8 : 1;
-                    u8 random_layer_variant : 1;
-                    u8 snap_facing : 1;
-                    u8 doomed_escape_take_damage : 1;
-                    u8 still_take_hit : 1;
-                    u8 jump_mode : 1;
-                    u8 : 2;
-                };
-            }; // 0x0efd
+            u8 deflect_players : 1; // 0x0efd
+            u8 random_layer_variant : 1;
+            u8 snap_facing : 1;
+            u8 doomed_escape_take_damage : 1;
+            u8 still_take_hit : 1;
+            u8 jump_mode : 1;
+            u8 moving_backwards : 1;
+            u8 reverse_velocity : 1;
             union {
                 u8 field_0xefe; // 0x0efe
                 struct {
@@ -1751,7 +1747,6 @@ DECOMP_ASSERT(offsetof(GameObject_s, timer_d50) == 0xd50, "GameObject D50 timer 
 DECOMP_ASSERT(offsetof(GameObject_s, flicker_flags) == 0xe26, "GameObject flicker flags offset");
 DECOMP_ASSERT(offsetof(GameObject_s, communicate_blend) == 0xd2c, "GameObject communicate blend offset");
 DECOMP_ASSERT(offsetof(GameObject_s, thrust_effect_scale) == 0xdcc, "GameObject thrust-effect scale offset");
-DECOMP_ASSERT(offsetof(GameObject_s, field_0xefd) == 0xefd, "GameObject character flags offset");
 DECOMP_ASSERT(offsetof(GameObject_s, terrain_origin_floor_offset) == 0xd7c, "GameObject terrain-origin floor offset");
 DECOMP_ASSERT(offsetof(GameObject_s, gizforce_target) == 0x10d8, "GameObject Force target offset");
 DECOMP_ASSERT(offsetof(GameObject_s, gizforce_target_object) == 0x10dc, "GameObject Force object target offset");

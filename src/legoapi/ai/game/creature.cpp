@@ -2268,7 +2268,7 @@ void MovePlayerSpline(GameObject_s *object) {
     pad->previous_input_angle = pad->input_angle;
     pad->previous_input_magnitude = pad->input_magnitude;
     object->previous_movement_angle = api.field_0x276;
-    object->field_0xefd &= ~0x40;
+    object->moving_backwards = 0;
 
     if (api.model_draw_result == 0)
         object->field_0xf1c += FRAMETIME;
@@ -2376,7 +2376,7 @@ void MovePlayer(GameObject_s *object) {
     api.field_0x27e = api.field_0x27d;
     pad->previous_input_angle = pad->input_angle;
     pad->previous_input_magnitude = pad->input_magnitude;
-    object->field_0xefd &= ~GAMEOBJECT_MOVEMENT_FLAG_BACKWARDS;
+    object->moving_backwards = 0;
     object->previous_movement_angle = api.field_0x276;
     object->field_0xf1c = api.model_draw_result == 0 ? object->field_0xf1c + FRAMETIME : 0.0f;
     if (object->character_context == 0x2b)
@@ -2391,7 +2391,7 @@ void MovePlayer(GameObject_s *object) {
     pad->allocated_5a &= ~GAMEPAD_RUNTIME_WAGGLED;
     pad->waggle_magnitude = 0.0f;
     object->field_0x107a = -1;
-    object->field_0xefd &= ~GAMEOBJECT_MOVEMENT_FLAG_FACE_REVERSED;
+    object->snap_facing = 0;
     const i32 menu_id = GetMenuID();
     if ((api.field_0x1f8 & APIOBJECT_FLAG_AI_PLAYER_MASK) != APIOBJECT_FLAG_PLAYER_ACTIVE) {
         if (object->dont_move) {
@@ -2451,7 +2451,7 @@ void MovePlayer(GameObject_s *object) {
                 (object->field_0xf1c >= OFFSCREEN_CATCHUP_TIME ||
                  (api.model_draw_result == 0 && (object->tag_flags & 2) == 0 && drop_back_in_timer > 0.0f)) &&
                 (pad->input_magnitude + 0.001f >= walk_speed || object->id == id_SPEEDERBIKE)) {
-                object->field_0xefd |= GAMEOBJECT_MOVEMENT_FLAG_FACE_REVERSED;
+                object->snap_facing = 1;
             }
         }
         object->pad_gamepad->operator_data = object->ai.movement_look_target;
@@ -3331,7 +3331,7 @@ void AnimatePlayer(GameObject_s *object) {
         return;
     }
 
-    const f32 direction = (object->field_0xefd & GAMEOBJECT_MOVEMENT_FLAG_BACKWARDS) != 0 ? -1.0f : 1.0f;
+    const f32 direction = object->moving_backwards ? -1.0f : 1.0f;
     f32 movement_speed;
     if (model->model_data_b[1] != NULL) {
         movement_speed = pad->animation_input_magnitude;
@@ -4081,7 +4081,7 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
                 } else {
                     i32 red = 0, green = 0, blue = 0, purple = 0;
                     if (object->id == id_BOB) {
-                        if (object->field_0xefd & 2 != 0)
+                        if (object->deflect_players)
                             green = 1;
                         else
                             blue = 1;

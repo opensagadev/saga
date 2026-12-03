@@ -453,10 +453,10 @@ void UpdateCables() {
                 towed->ai.opponent = owner;
                 FaceOpponent(towed, &owner->apiobj.collision_position);
                 target = cable->target;
-                if ((target->field_0xefd & 0x80) && !(CInfo[static_cast<i8>(target->character_context)].flags & 1))
+                if (target->reverse_velocity && !(CInfo[static_cast<i8>(target->character_context)].flags & 1))
                     target->apiobj.movement_facing_angle += 0x8000;
                 target->ai.goal_speed_mode = 1;
-                cable->target->field_0xefd |= 0x80;
+                cable->target->reverse_velocity = 1;
             }
             if (distance_sq > tow_length * tow_length) {
                 f32 maximum_sq = max_cable_length * max_cable_length;

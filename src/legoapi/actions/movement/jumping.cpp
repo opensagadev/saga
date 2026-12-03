@@ -441,7 +441,7 @@ void BigJumpCode(GameObject_s *object) {
             f32 duration = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 1);
             object->airborne_action_duration = duration == 0.0f ? 1.0f : duration;
             object->context_animation_timer = 0.0f;
-            if (object->is_boss || (object->field_0xefd & 0x20) != 0) {
+            if (object->is_boss || object->jump_mode) {
                 GameCam_Judder(GameCam, -0.3f, 0, &object->apiobj.collision_position);
                 PlayLandSfx(object, 3, 0);
                 NewRumbleAllPlayers(0.6f, 0.0f, 0, 0);
@@ -453,7 +453,7 @@ void BigJumpCode(GameObject_s *object) {
             }
             object->apiobj.velocity.x = object->apiobj.velocity.y = object->apiobj.velocity.z = 0.0f;
             object->external_force = object->apiobj.position;
-            if ((object->field_0xefd & 0x20) != 0) {
+            if (object->jump_mode) {
                 NUVEC origin;
                 FindSlamOrigin(object, &origin, NULL);
                 AddExplosion(&origin, 2.0f, 0.4f, object, object->slam_debris_effect, 0x19);

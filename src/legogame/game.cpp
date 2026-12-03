@@ -1258,7 +1258,7 @@ void GizmoBlowUp_Sfx(GIZMOBLOWUP_s *, NUVEC *position) {
 }
 
 static i32 BoltInitSfx_LSW(GameObject_s *object) {
-    if (object != NULL && object->id == id_GEONOSIAN && (object->field_0xefd & 2) == 0)
+    if (object != NULL && object->id == id_GEONOSIAN && !object->random_layer_variant)
         return GameAudio_GetSfxId(0x49);
     return -1;
 }
@@ -2937,7 +2937,7 @@ static void PartCollide(PART_s *part, i32 three_dimensional) {
                 if ((flags & 0x4000000) != 0 || ((flags & 0x8000000) != 0 && (object->jump_flags & 2) != 0)) {
                     i32 effect = -1;
                     if (object->id == id_BOB)
-                        effect = (object->field_0xefd & 2) != 0 ? 2 : 3;
+                        effect = object->random_layer_variant ? 2 : 3;
                     else if (object->blade_index != -1)
                         effect = BladeTab[object->blade_index].hit_effect;
                     DeflectPart(part, object, ForceThrowSpeed, ForceThrowGravity, 0, effect);

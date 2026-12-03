@@ -321,7 +321,7 @@ static __used__ void TrenchMove(GameObject_s *object) {
     object->pad_gamepad->previous_input_angle = object->pad_gamepad->input_angle;
     object->pad_gamepad->previous_input_magnitude = object->pad_gamepad->input_magnitude;
     object->previous_movement_angle = api.field_0x276;
-    object->field_0xefd &= ~0x40;
+    object->moving_backwards = 0;
     object->field_0x1086 = 0;
     if (api.model_draw_result != 0)
         object->field_0xf1c = 0.0f;

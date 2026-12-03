@@ -1087,7 +1087,7 @@ static void MoveAnim_Manage(GameObject_s *object, f32 movement_speed, i32 allow_
             object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_SABER_WALK] != NULL) {
             *requested = animation = CHARACTER_ANIMATION_SABER_WALK;
         } else if (object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_BACKWARDS] != NULL &&
-                   (object->field_0xefd & GAMEOBJECT_MOVEMENT_FLAG_BACKWARDS) != 0) {
+                   object->moving_backwards) {
             *requested = animation = CHARACTER_ANIMATION_BACKWARDS;
         } else {
             *requested = animation = CHARACTER_ANIMATION_WALK;
@@ -6299,7 +6299,7 @@ static void ForceDeflectCode(GameObject_s *object, i32 pressed, i32 held) {
     if (context != 0x1d) {
         PART_s *assist = NULL;
         if (!object->apiobj.player_controlled) {
-            if ((object->field_0xefd & 1) == 0 || player == NULL || player->force_part == NULL)
+            if (!object->deflect_players || player == NULL || player->force_part == NULL)
                 return;
             assist = player->force_part;
         }
@@ -6378,7 +6378,7 @@ static void ForceDeflectCode(GameObject_s *object, i32 pressed, i32 held) {
         } else if (part->move_callback == Boulder_Move && object->context_animation_timer >= 0.5f)
             Boulder_Kill(part, 0);
     }
-    if ((held != 0 || (object->field_0xefd & 1) != 0) && object->force_part != NULL &&
+    if ((held != 0 || object->deflect_players) && object->force_part != NULL &&
         object->airborne_action_duration >= 0.2f && object->context_animation_timer < 1.5f) {
         object->airborne_action_duration = !(object->airborne_action_duration - FRAMETIME <= 0.2f)
                                                ? object->airborne_action_duration - FRAMETIME
@@ -8830,9 +8830,9 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
 
     object->field_0xe23 &= ~0x10;
     if (MovingBackwards(object) != 0) {
-        object->field_0xefd |= GAMEOBJECT_MOVEMENT_FLAG_BACKWARDS;
-    } else if (static_cast<i8>(object->field_0xefd) < 0) {
-        object->field_0xefd |= GAMEOBJECT_MOVEMENT_FLAG_BACKWARDS;
+        object->moving_backwards = 1;
+    } else if (object->reverse_velocity) {
+        object->moving_backwards = 1;
     }
     if (object->character_context == 0x35) {
         if (api.field_0x27d != 0)
@@ -9140,9 +9140,9 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
             if (object->id == id_ATAT && WORLD->current_level == SPEEDERCHASEA_LDATA)
                 turn_rate += turn_rate;
         }
-        if ((object->field_0xefd & 0x80) != 0 && (CInfo[object->character_context].flags & 1) == 0)
+        if (object->reverse_velocity && (CInfo[object->character_context].flags & 1) == 0)
             api.movement_facing_angle += 0x8000;
-        if ((object->field_0xefd & 4) != 0) {
+        if (object->snap_facing) {
             api.facing_angle = api.movement_facing_angle;
             api.field_0x276 = api.movement_facing_angle;
         } else if (direct_turn == 0 &&
@@ -9685,7 +9685,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                     }
                     if (object->character_context == 0 && object->action_movement_state == 0)
                         walking_speed *= api.character_data->game_character->field_0x84;
-                    if ((object->field_0xefd & GAMEOBJECT_MOVEMENT_FLAG_BACKWARDS) != 0)
+                    if (object->moving_backwards)
                         walking_speed *= api.character_data->game_character->backwards_speed_multiplier;
                     u16 walking_angle = input_angle;
                     if (direct_turn == 0 && ((CInfo[object->character_context].flags & (2ull << 32)) != 0 ||
@@ -9708,7 +9708,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
             }
         } while (false);
     }
-    if ((object->field_0xefd & GAMEOBJECT_MOVEMENT_FLAG_REVERSE_VELOCITY) != 0) {
+    if (object->reverse_velocity) {
         NuVecRotateY(&object->target_velocity, &object->target_velocity, 0x8000);
     } else if (api.player_controlled && (api.character_data->game_character->flags_090 & 0x100) != 0)
         CharPivot_Check(object, &object->target_velocity);
@@ -12652,9 +12652,9 @@ void MovePlayer_NETWORK(GameObject_s *object) {
             turn_rate += turn_rate;
     }
 
-    if ((object->field_0xefd & 0x80) != 0 && (CInfo[object->character_context].flags & 1) == 0)
+    if (object->reverse_velocity && (CInfo[object->character_context].flags & 1) == 0)
         api.movement_facing_angle += 0x8000;
-    if ((object->field_0xefd & 4) != 0) {
+    if (object->snap_facing) {
         api.facing_angle = api.movement_facing_angle;
         api.field_0x276 = api.movement_facing_angle;
     } else if (direct_turn == 0 &&
@@ -12708,7 +12708,7 @@ void MovePlayer_NETWORK(GameObject_s *object) {
         if (object->snake_body != NULL)
             UpdateSnakeBody(object);
     }
-    object->field_0xefd &= ~0x40;
+    object->moving_backwards = 0;
     api.field_0x214 = api.field_0x218;
     api.start_position = api.position;
     api.initial_position = api.collision_position;
@@ -12721,7 +12721,7 @@ void MovePlayer_NETWORK(GameObject_s *object) {
     api.previous_velocity.y = api.velocity.y;
     api.previous_velocity.z = api.velocity.z;
     object->target_velocity = api.velocity;
-    object->field_0xefd &= ~4;
+    object->snap_facing = 0;
     object->field_0x107a = -1;
     api.field_0x1fa |= 1;
     api.flags_low &= ~4;

@@ -2833,7 +2833,7 @@ impact:
     u16 computed_angle;
     if (target->spawn_protection_timer > 0.0f || (target->field_0xefe & 0x40)) {
         result = 0;
-        if (target->field_0xefd & 0x10)
+        if (target->still_take_hit)
             PlayerTakeHit(target, attacker);
         goto finish;
     }

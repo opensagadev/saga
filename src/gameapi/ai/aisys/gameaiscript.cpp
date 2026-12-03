@@ -2994,11 +2994,11 @@ static i32 Action_DeflectPlayersPart(AISYS *, AISCRIPTPROCESS *, AIPACKET *packe
     if (object == NULL)
         return 1;
     if (first_time) {
-        object->field_0xefd |= 1;
+        object->deflect_players = 1;
         if (param_count != 0) {
             for (i32 index = 0; index < param_count; ++index) {
                 if (NuStrICmp(params[index], "FALSE") == 0)
-                    object->field_0xefd &= ~1;
+                    object->deflect_players = 0;
             }
         }
     }
@@ -3641,7 +3641,7 @@ __used__ static i32 Action_WalkBackwards(AISYS *sys, AISCRIPTPROCESS *processor,
         AIPACKET *opponent_ai = opponent->ai;
         AIMoveInstruction(packet, &opponent_ai->last_path_position, opponent_ai->mover_height, &opponent_ai->path_info,
                           AIPACKET_MOVEMENT_RETREAT, packet->movement_instruction_parameter);
-        owner->field_0xefd |= 0x80;
+        owner->reverse_velocity = 1;
         owner->ai.goal_speed_mode = 1; // GameAIActionParseSpeed's WALK mode.
     }
     return 0;
@@ -9513,7 +9513,7 @@ __used__ static i32 Action_EngageOpponent(AISYS *sys, AISCRIPTPROCESS *processor
                     AIMoveInstruction(packet, &opponent->ai.last_path_position, stopping_distance,
                                       &opponent->ai.path_info, AIPACKET_MOVEMENT_RETREAT, goal_range);
                     packet->goal_speed_mode = 1;
-                    object->field_0xefd |= 0x80;
+                    object->reverse_velocity = 1;
                 } else {
                     AIMoveInstruction(packet, &opponent->ai.last_path_position, 0.0f, &opponent->ai.path_info,
                                       AIPACKET_MOVEMENT_TO_DESTINATION, 0.01f);
@@ -9525,7 +9525,7 @@ __used__ static i32 Action_EngageOpponent(AISYS *sys, AISCRIPTPROCESS *processor
                                   AIPACKET_MOVEMENT_RETREAT, goal_range);
                 packet->goal_speed_mode = 1;
                 if ((object->apiobj.character_data->game_character->flags_090 & 0x100) != 0)
-                    object->field_0xefd |= 0x80;
+                    object->reverse_velocity = 1;
             } else if ((processor->action_data_1 & 0x20) != 0 &&
                        distance_squared < (goal_range - aitol) * (goal_range - aitol)) {
                 AIMoveInstruction(packet, &opponent->ai.last_path_position, stopping_distance, &opponent->ai.path_info,

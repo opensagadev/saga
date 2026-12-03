@@ -1900,7 +1900,7 @@ void GameAIProcess() {
             if ((object->ai.capabilities & 0x20) != 0)
                 object->ai.capabilities |= 0x00800000;
         }
-        object->field_0xefd &= 0x7f;
+        object->reverse_velocity = 0;
         object->field_0xf01 &= 0x3f;
         object->field_0xf02 &= 0xfc;
         object->field_0x107e = 0;
