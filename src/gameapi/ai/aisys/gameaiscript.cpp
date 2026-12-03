@@ -1842,14 +1842,15 @@ static f32 Condition_BeenAlerted(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, c
 
 static f32 Condition_PlayerOnObject(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, char *, void *argument) {
     i32 platform = reinterpret_cast<intptr_t>(argument);
-    f32 result = 0.0f;
-    if (player != NULL && platform != -1 && (player->apiobj.field_0x27d != 0 || player->apiobj.field_0x27e != 0)) {
+    if (player != NULL && platform != -1 && (player->apiobj.packed_contact_state & 0xffff00) != 0) {
+        f32 result = 0.0f;
         if (player->apiobj.supporting_platform_id == platform) {
             NUMTX *transform = static_cast<NUMTX *>(CurTerr->platforms[platform].scene_object);
-            result = transform->m31 > player->apiobj.position.y ? 0.0f : 1.0f;
+            result = player->apiobj.position.y >= transform->m31 ? 1.0f : 0.0f;
         }
+        return result;
     }
-    return result;
+    return 0.0f;
 }
 
 static f32 Condition_EitherPlayerOnObject(AISYS *, AISCRIPTPROCESS *, AIPACKET *, char *, void *argument) {
