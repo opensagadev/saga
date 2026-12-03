@@ -198,18 +198,18 @@ ADDPART_s Default_ADDPART = {NULL,
                              0,
                              {0, 0, 0}};
 
-static __used__ void PartImpact_Coin(PART_s *part);
-static __used__ void PartStolen_Coin(PART_s *part);
-static __used__ void PartExtra_BlueCoin(PART_s *part);
-static __used__ void PartExtra_PurpleCoin(PART_s *part);
-static __used__ i32 PowerUp_DrawPart(PART_s *part);
-static __used__ void PowerUp_ImpactPart(PART_s *part);
-static __used__ void PowerUp_UpdatePart(PART_s *part);
-static __used__ void PowerUp_EndMsg(GAMEMESSAGE_s *message);
-static __used__ void PowerUp_UpdateMsg(GAMEMESSAGE_s *message);
-static __used__ i32 PartDraw_VehicleHeart(PART_s *part);
-static __used__ void PartMove_VehicleHeart(PART_s *part, f32);
-static __used__ void PartMove_VehiclePickup(PART_s *part, f32);
+static void PartImpact_Coin(PART_s *part);
+static void PartStolen_Coin(PART_s *part);
+static void PartExtra_BlueCoin(PART_s *part);
+static void PartExtra_PurpleCoin(PART_s *part);
+static i32 PowerUp_DrawPart(PART_s *part);
+static void PowerUp_ImpactPart(PART_s *part);
+static void PowerUp_UpdatePart(PART_s *part);
+static void PowerUp_EndMsg(GAMEMESSAGE_s *message);
+static void PowerUp_UpdateMsg(GAMEMESSAGE_s *message);
+static i32 PartDraw_VehicleHeart(PART_s *part);
+static void PartMove_VehicleHeart(PART_s *part, f32);
+static void PartMove_VehiclePickup(PART_s *part, f32);
 
 extern i16 tALLMINIKITSBUILT;
 
@@ -255,7 +255,7 @@ static void EndRedBrickMessage(GAMEMESSAGE_s *) {
     GameCam_Judder(GameCam, -0.2f, 0, NULL);
 }
 
-static __used__ void PartMove_VehiclePickup(PART_s *part, f32) {
+static void PartMove_VehiclePickup(PART_s *part, f32) {
     f32 gain;
     if (part->field_104 == 0.0f) {
         gain = 0.0f;
@@ -279,7 +279,7 @@ static __used__ void PartMove_VehiclePickup(PART_s *part, f32) {
     part->position.z += part->velocity.z * gain * FRAMETIME;
 }
 
-static __used__ void PowerUp_ImpactPart(PART_s *part) {
+static void PowerUp_ImpactPart(PART_s *part) {
     f32 scale = AreaPickupScale;
     f32 maximum = 2.5f * scale;
     f32 speed = NuVecMag(&part->velocity);
@@ -296,7 +296,7 @@ static __used__ void PowerUp_ImpactPart(PART_s *part) {
         PlaySfxAndSetVolume("Gungan_BlueOrbBounce", &part->position, volume);
 }
 
-static __used__ i32 PartDraw_VehicleHeart(PART_s *part) {
+static i32 PartDraw_VehicleHeart(PART_s *part) {
     f32 scale;
     if (PODRACE_ADATA != NULL && WORLD->area == PODRACE_ADATA)
         scale = 4.0f;
@@ -318,7 +318,7 @@ static __used__ i32 PartDraw_VehicleHeart(PART_s *part) {
     return 0;
 }
 
-static __used__ void PartMove_VehicleHeart(PART_s *part, f32) {
+static void PartMove_VehicleHeart(PART_s *part, f32) {
     GameObject_s *recipient = part->recipient;
     f32 progress = 1.0f - part->field_100;
     NUVEC start;
@@ -420,7 +420,7 @@ play_counter_sound:
     }
 }
 
-static __used__ void PowerUp_UpdateMsg(GAMEMESSAGE_s *message) {
+static void PowerUp_UpdateMsg(GAMEMESSAGE_s *message) {
     message->rotation_y += 16384.0f * FRAMETIME;
     if (static_cast<u8>(message->player_index) <= 1)
         message->target_position.y = PowerUp_GetPanelY(message->player_index) + STATSPOSY;
@@ -469,7 +469,7 @@ static void Pup_UpdatePurpleCoin(WORLDINFO_s *, GIZMOPICKUP_s *pickup) {
     }
 }
 
-static __used__ void PartImpact_Coin(PART_s *part) {
+static void PartImpact_Coin(PART_s *part) {
     if (coinimpactwait <= 0.0f) {
         f32 speed = NuVecMag(&part->velocity);
         if (speed > 0.0f) {
@@ -491,7 +491,7 @@ static __used__ void PartImpact_Coin(PART_s *part) {
     }
 }
 
-static __used__ i32 PowerUp_DrawPart(PART_s *part) {
+static i32 PowerUp_DrawPart(PART_s *part) {
     i32 draw = PartDraw_Flickerer(part);
     if (draw && WORLD->lev_objs[0xd1].active != 0) {
         NUMTX_ALIGNED16 matrix = part->transform;
@@ -500,7 +500,7 @@ static __used__ i32 PowerUp_DrawPart(PART_s *part) {
     return draw;
 }
 
-static __used__ void PartExtra_BlueCoin(PART_s *part) {
+static void PartExtra_BlueCoin(PART_s *part) {
     if ((part->render_flags & 2) != 0) {
         i32 effect = WORLD->debris_sys->entries[56].effect;
         if (effect == -1)
@@ -552,7 +552,7 @@ static void Pup_UpdateBlueCoin(WORLDINFO_s *, GIZMOPICKUP_s *pickup) {
     }
 }
 
-static __used__ void PowerUp_EndMsg(GAMEMESSAGE_s *message) {
+static void PowerUp_EndMsg(GAMEMESSAGE_s *message) {
     GameAudio_PlaySfx(0x26, NULL, 0, 0);
     if (FindGameMsgsWithID(7, 0, message->player_index, message) != 0) {
         NUVEC position;
@@ -582,7 +582,7 @@ static void Pup_UpdatePowerUp(WORLDINFO_s *world, GIZMOPICKUP_s *pickup) {
     PlaySfx("Grv_GuardWeaponLp", &pickup->position);
 }
 
-static __used__ void PowerUp_UpdatePart(PART_s *part) {
+static void PowerUp_UpdatePart(PART_s *part) {
     NUVEC position = part->position;
     part->rotation_y = NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25f * 65536.0f;
     NuMtxSetRotationY(&part->transform, part->rotation_y);
@@ -1073,7 +1073,7 @@ void SetCoinType(i32 model, GIZMOPICKUP_s *pickup) {
     pickup->model_variant = count ? pickup->model_variant % count : 0;
 }
 
-static __used__ void PartStolen_Coin(PART_s *part) {
+static void PartStolen_Coin(PART_s *part) {
     if (netclient != 0 || (part->render_flags & 2) == 0)
         return;
     GameObject_s *recipient = Player[0];
