@@ -8094,46 +8094,33 @@ i32 LevelEditor::SaveState(i32 scene_index, variptr_u *buffer, variptr_u *buffer
 i32 LevelEditor::Save() {
     i32 saved_any = 0;
     if (active) {
-#define EDLEVEL_SAVE_SCENE(index)                                                                                      \
-    do {                                                                                                               \
-        LevelEditorScene &scene = scenes[index];                                                                       \
-        theClassEditor.PreSaveInitialisation();                                                                        \
-        sprintf(save_filename, "%s/%s.led", scene.directory, scene.name);                                              \
-        if (scene.editable) {                                                                                          \
-            variptr_u buffer = editor_buffer_begin;                                                                    \
-            editor_buffer_cursor = buffer;                                                                             \
-            NUFILE memory_file = NuMemFileOpen(buffer.void_ptr, editor_buffer_end.addr - buffer.addr, NUFILE_WRITE);   \
-            if (memory_file) {                                                                                         \
-                EdFileOutputStream stream;                                                                             \
-                stream.Open(memory_file, 4);                                                                           \
-                stream.unknown_10 = index;                                                                             \
-                WriteStream(stream);                                                                                   \
-                i32 size = NuFilePos(memory_file);                                                                     \
-                stream.file = 0;                                                                                       \
-                NuFileClose(memory_file);                                                                              \
-                NUFILE output_file = NuFileOpen(save_filename, NUFILE_WRITE);                                          \
-                if (!output_file) {                                                                                    \
-                    scene.saved = 0;                                                                                   \
-                } else {                                                                                               \
-                    NuFileWrite(output_file, buffer.void_ptr, size);                                                   \
-                    NuFileClose(output_file);                                                                          \
-                    scene.saved = 1;                                                                                   \
-                    saved_any = 1;                                                                                     \
-                }                                                                                                      \
-            }                                                                                                          \
-        }                                                                                                              \
-    } while (0)
-        EDLEVEL_SAVE_SCENE(0);
-        EDLEVEL_SAVE_SCENE(1);
-        EDLEVEL_SAVE_SCENE(2);
-        EDLEVEL_SAVE_SCENE(3);
-        EDLEVEL_SAVE_SCENE(4);
-        EDLEVEL_SAVE_SCENE(5);
-        EDLEVEL_SAVE_SCENE(6);
-        EDLEVEL_SAVE_SCENE(7);
-        EDLEVEL_SAVE_SCENE(8);
-        EDLEVEL_SAVE_SCENE(9);
-#undef EDLEVEL_SAVE_SCENE
+        for (i32 index = 0; index < 10; ++index) {
+            theClassEditor.PreSaveInitialisation();
+            sprintf(save_filename, "%s/%s.led", scenes[index].directory, scenes[index].name);
+            if (scenes[index].editable) {
+                variptr_u buffer = editor_buffer_begin;
+                editor_buffer_cursor = buffer;
+                NUFILE memory_file = NuMemFileOpen(buffer.void_ptr, editor_buffer_end.addr - buffer.addr, NUFILE_WRITE);
+                if (memory_file) {
+                    EdFileOutputStream stream;
+                    stream.Open(memory_file, 4);
+                    stream.unknown_10 = index;
+                    WriteStream(stream);
+                    i32 size = NuFilePos(memory_file);
+                    stream.file = 0;
+                    NuFileClose(memory_file);
+                    NUFILE output_file = NuFileOpen(save_filename, NUFILE_WRITE);
+                    if (!output_file) {
+                        scenes[index].saved = 0;
+                    } else {
+                        NuFileWrite(output_file, buffer.void_ptr, size);
+                        NuFileClose(output_file);
+                        scenes[index].saved = 1;
+                        saved_any = 1;
+                    }
+                }
+            }
+        }
         theClassEditor.PostSaveInitialisation();
     }
     return saved_any;
