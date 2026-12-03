@@ -215,18 +215,15 @@ static void *Ledges_AllocateProgressData(VARIPTR *buffer, VARIPTR *end) {
 
 static void Ledges_Draw(void *world_info, void *, float) {
     WORLDINFO *world = static_cast<WORLDINFO *>(world_info);
-    LEDGE *ledge = static_cast<LEDGE *>(world->ledges);
-    // Retail realigns the stack and places this matrix at the aligned ESP+0x20.
-    NUMTX matrix __attribute__((aligned(16)));
-    if (ledge == NULL)
+    NUMTX_ALIGNED16 matrix;
+    if (world->ledges == NULL)
         return;
-    i32 count = world->ledge_count;
-    for (i32 i = 0; i < count; ++i, ++ledge) {
+    for (i32 i = 0; i < world->ledge_count; ++i) {
+        LEDGE *ledge = &static_cast<LEDGE *>(world->ledges)[i];
         if ((ledge->state_flags & 2) != 0 && world->lev_objs[LedgePiece[ledge->type_index].field_0x0].active != 0) {
             NuMtxSetRotationY(&matrix, ledge->y_rotation);
             NuMtxTranslate(&matrix, &ledge->position);
             NuSpecialDrawAt(&world->lev_objs[LedgePiece[ledge->type_index].field_0x0].special, &matrix);
-            count = world->ledge_count;
         }
     }
 }
