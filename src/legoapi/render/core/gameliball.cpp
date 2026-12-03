@@ -12130,8 +12130,9 @@ extern "C" {
         return -1;
     }
 
-    void edqrand(void) {
+    i32 edqrand(void) {
         edqseed = (edqseed * 0x24cd + 1) & 0xffff;
+        return edqseed;
     }
 
     void edbitsRegisterLevel(char *filename, i32 game) {
@@ -19541,7 +19542,7 @@ f32 NewCast(nuvec_s *position, f32 height_above, f32 roof_range) {
 }
 
 extern "C" {
-extern "C" f32 NewShadowEx(NUVEC *position, i32, f32 height_above, f32 height_below, i32 terrain_mask) {
+extern "C" f32 NewShadowEx(NUVEC *position, f32, f32 height_above, f32 height_below, i32 terrain_mask) {
     TerrPolyObj = -1;
     castnum = -1;
     ecastnum = -1;
@@ -19571,8 +19572,8 @@ extern "C" f32 NewShadowEx(NUVEC *position, i32, f32 height_above, f32 height_be
     return shadow_height;
 }
 
-    f32 NewShadow(NUVEC *position, f32 height_above, f32 height_below, i32 terrain_mask) {
-        return NewShadowEx(position, 0, height_above, height_below, terrain_mask);
+    f32 NewShadow(NUVEC *position, f32 size, f32 height, i32 terrain_mask) {
+        return NewShadowEx(position, size, height, height, terrain_mask);
     }
 
 }
@@ -23213,7 +23214,7 @@ extern "C" void ReassignPickupInst(i32 index, i32 type) {
     void PlatInstRotate(i32 index, i32 rotate) {
         if (index >= 0 && index < CurTerr->max_platforms) {
             TERRAIN_PLATFORM &platform = CurTerr->platforms[index];
-            platform.flags = (platform.flags & ~1) | (rotate & 1);
+            platform.rotating = rotate;
         }
     }
 

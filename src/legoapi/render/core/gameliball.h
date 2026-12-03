@@ -385,6 +385,6 @@ extern "C" {
     void edppDrawTorus(debinftype *, i32);
     void edppRegisterPointerToGameCharLocation(nuvec_s *position);
     void edppRestartAllEffectsInLevel(void);
-    void edqrand(void);
+    i32 edqrand(void);
     void terrainpickupinit(char *, void **);
 }

@@ -2880,7 +2880,14 @@ struct TERRAIN_PLATFORM {
     i32 field_0x44;
     i16 terrain_group_index; // 0x48
     u16 scene_object_index;  // 0x4a
-    u8 flags;                // 0x4c, TERRAIN_PLATFORM_FLAGS
+    union {
+        u8 flags; // 0x4c, TERRAIN_PLATFORM_FLAGS
+        struct {
+            u8 rotating : 1;
+            u8 collided : 1;
+            u8 display_list_backed : 1;
+        };
+    };
     u8 pad_0x4d[3];
     i16 bounce_frames;
     u8 pad_0x52[2];
