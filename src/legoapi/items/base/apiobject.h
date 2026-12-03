@@ -595,13 +595,8 @@ typedef struct APIOBJECT_s {
     u8 field_0x287; // 0x287  owner/controller player index
     u8 field_0x288; // 0x288
     u8 field_0x289; // 0x289
-    union {
-        u8 pad_28a[4];
-        struct {
-            u16 surface_effect_count;
-            u16 surface_effect_id;
-        };
-    };
+    u16 surface_effect_count;
+    u16 surface_effect_id;
     union {
         u16 movement_request_flags;
         u16 collision_priority;
@@ -1416,20 +1411,12 @@ typedef struct GameObject_s {
     f32 field_0x1038;
     f32 terrain_impact_speed; // 0x103c, negative incoming velocity dot contact normal
     f32 animation_speed_multiplier; // 0x1040
-    union {
-        u8 pad_1044[0x1048 - 0x1044];
-        u32 field_0x1044;
-        f32 camera_shake_strength; // 0x1044, POD camera shake contribution
-    };
+    f32 camera_shake_strength; // 0x1044, POD camera shake contribution
     f32 fall_acceleration_timer; // 0x1048
     CABLE_s *cable;              // 0x104c
     u32 field_0x1050;            // 0x1050
     u32 field_0x1054;            // 0x1054
-    union {
-        u8 pad_1058[4];
-        u32 extra_layer_mask;
-        u32 field_0x1058;
-    }; // 0x1058
+    u32 extra_layer_mask; // 0x1058
     u16 field_0x105c;            // 0x105c terrain query flags
     u16 field_0x105e;            // 0x105e surface x rotation
     u16 field_0x1060;            // 0x1060 surface z rotation

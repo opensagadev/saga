@@ -1633,30 +1633,15 @@ DECOMP_ASSERT(offsetof(GIZAIMESSAGE_s, flags) == 0x36, "GIZAIMESSAGE_s flags off
 // Defined by gizmos/traps/gizbombgen.h.
 struct GIZFLOWPROGRESS_s {
     i32 valid;
-    union {
-        u32 active[16];
-        u32 state_bit_0[16];
-    };
-    union {
-        u32 triggered[16];
-        u32 state_bit_8[16];
-        u32 reversing[16];
-    };
+    u32 active[16];
+    u32 triggered[16];
     union {
         u32 completed[16];
         u32 state_bit_1[16];
         u32 finished[16];
     };
-    union {
-        u32 latched[16];
-        u32 state_bit_5[16];
-        u32 waiting_for_children[16];
-    };
-    union {
-        u32 output_state[16];
-        u32 state_bit_10[16];
-        u32 loop_pending[16];
-    };
+    u32 latched[16];
+    u32 output_state[16];
 };
 DECOMP_ASSERT(sizeof(GIZFLOWPROGRESS_s) == 0x144, "GIZFLOWPROGRESS ABI");
 DECOMP_ASSERT(offsetof(GIZFLOWPROGRESS_s, triggered) == 0x44, "GIZFLOWPROGRESS triggered offset");
@@ -3711,13 +3696,8 @@ struct pushblock_s {
             u16 completion_high_bits : 5;
         };
     };
-    union {
-        struct {
-            u8 end_position_count;
-            u8 output_count;
-        };
-        u16 field_0xce;
-    };
+    u8 end_position_count;
+    u8 output_count;
 };
 DECOMP_ASSERT(sizeof(pushblock_s) == 0xd0, "pushblock_s size");
 DECOMP_ASSERT(offsetof(pushblock_s, special) == 0x24, "pushblock_s special offset");

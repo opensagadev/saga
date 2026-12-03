@@ -100,13 +100,8 @@ extern "C" {
 
 struct nushaderprogramparameter_s {
     u16 register_index;
-    union {
-        u16 location_and_setter;
-        struct {
-            u16 location : 12;
-            u16 setter : 4;
-        };
-    };
+    u16 location : 12;
+    u16 setter : 4;
 };
 DECOMP_ASSERT(sizeof(nushaderprogramparameter_s) == 4, "Shader program parameter ABI");
 
