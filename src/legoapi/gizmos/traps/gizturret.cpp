@@ -506,9 +506,7 @@ static i32 GizmoTurret_ActivateRev(GIZMO *gizmo, i32 active, i32 reverse) {
         turret->flags &= ~0x10;
         return active == 0;
     }
-    u8 active_flag = active == 0;
-    active_flag += active_flag;
-    turret->flags = static_cast<u8>((turret->flags & ~GIZTURRET_FLAG_ACTIVE) | active_flag);
+    turret->active = active == 0;
     return 1;
 }
 

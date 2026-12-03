@@ -677,8 +677,7 @@ static void GizPanels_Reset(void *world_ptr, void *, void *progress_ptr) {
                 panel->visible = (progress->baddie_state & bit) != 0;
                 panel->track_player = (progress->goodie_state & bit) != 0;
             }
-            ++index;
-            if (panel_sys->count <= index) {
+            if (panel_sys->count <= ++index) {
                 break;
             }
             panels = panel_sys->panels;
