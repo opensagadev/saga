@@ -287,9 +287,8 @@ void PreRenderFlashHack() {
         while (object != NULL) {
             if (NuSpecialGetVisibilityFn(&object->special) != 0)
                 animSetVisibilityHack[index >> 5] |= 1u << (index & 31);
-            ++index;
             NuSpecialSetVisibility(&object->special, 0);
-            if (index == 0xc0)
+            if (++index == 0xc0)
                 break;
             object = object->next;
         }
