@@ -300,10 +300,11 @@ i32 NuSoundSystem::GenerateHash(const char *str) {
     char buf[0x100];
     NuStrUpr(buf, str);
 
-    i32 hash = 0x5;
-
-    for (i8 *c = (i8 *)buf; *c != '\0'; c++) {
-        hash = (hash * 0x21) + *c;
+    i8 *c = (i8 *)buf;
+    i32 hash = 5381;
+    while (*c != '\0') {
+        hash = (hash * 33) + *c;
+        c++;
     }
 
     return (u8)hash;
@@ -914,8 +915,8 @@ NuSoundListener *NuSoundSystem::GetNearestRealListener(NuEList<NuSoundListener, 
                                                        VuVec const &position) {
     NuSoundListener *nearest = NULL;
     f32 nearest_distance = FLT_MAX;
-    NuSoundListener *end = listeners.end;
-    NuSoundListener *listener = static_cast<NuSoundListener *>(listeners.begin->field_0x4);
+    NuSoundListener *listener = listeners.Front();
+    NuSoundListener *end = listeners.End();
 
     while (listener != end) {
         if (listener->IsEnabled() && listener->GetSensitivity() > 0.0f) {
@@ -935,8 +936,8 @@ NuSoundListener *NuSoundSystem::GetNearestFocusListener(NuEList<NuSoundListener,
                                                         VuVec const &position, f32 &nearest_distance) {
     nearest_distance = FLT_MAX;
     NuSoundListener *nearest = NULL;
-    NuSoundListener *end = listeners.end;
-    NuSoundListener *listener = static_cast<NuSoundListener *>(listeners.begin->field_0x4);
+    NuSoundListener *listener = listeners.Front();
+    NuSoundListener *end = listeners.End();
 
     while (listener != end) {
         if (listener->IsEnabled() && listener->GetSensitivity() > 0.0f) {

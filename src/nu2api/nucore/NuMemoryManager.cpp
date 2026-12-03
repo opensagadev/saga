@@ -1765,8 +1765,7 @@ void NuMemoryManager::SetOverrideCategoryBGThread(u16 category) {
 }
 
 void NuMemoryManager::SortLargeBin(u32 index) {
-    FreeHeader *sentinel = &large_bins[index];
-    FreeHeader *first = sentinel->next;
+    FreeHeader *first = large_bins[index].next;
     if (first == NULL) {
         return;
     }
@@ -1775,9 +1774,9 @@ void NuMemoryManager::SortLargeBin(u32 index) {
     for (FreeHeader *node = first; node != NULL; node = node->next) {
         ++count;
     }
-    sentinel->next = SortLargeBinSegment(first, count);
+    large_bins[index].next = SortLargeBinSegment(first, count);
     FreeHeader *previous = NULL;
-    for (FreeHeader *node = sentinel; node != NULL; node = node->next) {
+    for (FreeHeader *node = &large_bins[index]; node != NULL; node = node->next) {
         node->prev = previous;
         previous = node;
     }
