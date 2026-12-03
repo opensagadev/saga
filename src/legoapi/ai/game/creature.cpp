@@ -1498,7 +1498,7 @@ void Players_Init(void) {
                     g->ai.field_0x1e5 &= 0xaf;
                     g->field_0xef9 &= 0xf7;
                     g->field_0xf00 |= 0x40;
-                    g->field_0xef8 &= 0xfe;
+                    g->been_hit = 0;
                 }
             }
             idx++;

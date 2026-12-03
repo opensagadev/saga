@@ -1663,8 +1663,8 @@ void SarlaccPitC_Update(WORLDINFO_s *world) {
         }
 
         if (power == 0) {
-            if ((LevGameObject[0]->field_0xef8 & 8) != 0)
-                LevGameObject[0]->field_0xef8 &= ~8;
+            if (LevGameObject[0]->can_use_weapon)
+                LevGameObject[0]->can_use_weapon = 0;
         } else if (static_cast<i8>(LevGameObject[0]->quick_shoot_bolt_id) >= 0) {
             --power;
             NuSpecialSetVisibility(&LevHSpecial[power], 1);
@@ -1683,7 +1683,7 @@ void SarlaccPitC_Update(WORLDINFO_s *world) {
         } else {
             rechargetimer -= FRAMETIME;
             if (rechargetimer <= 0.0f) {
-                LevGameObject[0]->field_0xef8 |= 8;
+                LevGameObject[0]->can_use_weapon = 1;
                 NuSpecialSetVisibility(&LevHSpecial[power], 0);
                 NuSpecialSetVisibility(&LevHSpecial[power + 8], 1);
                 PlaySfx("imp_c3po_magnet_drop", NuSpecialGetDrawPos(&LevHSpecial[power + 8]));

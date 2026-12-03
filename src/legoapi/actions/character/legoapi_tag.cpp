@@ -393,7 +393,7 @@ i32 TagCode(GameObject_s *source, GameObject_s *destination, i32 takeover, i32 b
             ReleaseBuildIt(source, 0);
             ReleasePush(source);
             Player_ResetContexts(reinterpret_cast<PLAYERPACKET_s *>(source->player_packet));
-            if ((source->field_0xef8 & 0x10) == 0)
+            if (!source->keep_weapon_out)
                 SetWeaponIn(source);
             source->field_0xcc0 = destination;
             source->takeover_target = NULL;
@@ -546,7 +546,7 @@ i32 TakeOverYoda(GameObject_s *rider, GameObject_s *vehicle, i32 blend_camera, i
     ReleaseBuildIt(rider, 0);
     ReleasePush(rider);
     Player_ResetContexts(reinterpret_cast<PLAYERPACKET_s *>(rider->player_packet));
-    if ((rider->field_0xef8 & 0x10) == 0)
+    if (!rider->keep_weapon_out)
         SetWeaponIn(rider);
     rider->field_0xcc0 = vehicle;
     vehicle->field_0xcc0 = rider;

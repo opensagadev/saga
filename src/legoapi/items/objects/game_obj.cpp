@@ -1604,7 +1604,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
             if (TimingBarSet == 4)
                 TBCLOSEFN("Misc", 4);
         }
-        object->field_0xef8 &= ~1;
+        object->been_hit = 0;
         if (object->timer_ed8 > 0.0f)
             object->timer_ed8 -= FRAMETIME;
     }
@@ -2689,7 +2689,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, u16 flag
     if (attacker && (attacker->apiobj.player_controlled))
         AlertSurroundingCreatures(attacker, &target->apiobj.collision_position);
     if (hit > 0 || instant)
-        target->field_0xef8 |= 1;
+        target->been_hit = 1;
     if (!(flags & 0x100)) {
         damage = 0;
     } else {

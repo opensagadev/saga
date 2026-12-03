@@ -1530,7 +1530,7 @@ static f32 Condition_Active(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *
 }
 
 static f32 Condition_GotGun(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *, void *) {
-    if (packet != NULL && packet->owner != NULL && (packet->owner->apiobj.objptr->field_0xef8 & 4) != 0)
+    if (packet != NULL && packet->owner != NULL && packet->owner->apiobj.objptr->has_gun)
         return 1.0f;
     return 0.0f;
 }
@@ -1918,7 +1918,7 @@ static f32 Condition_BeenHit(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char 
     if (object == NULL)
         object = packet != NULL && packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
     if (object != NULL)
-        return object->flicker_timer > 0.0f || (object->field_0xef8 & 1) != 0 ? 1.0f : 0.0f;
+        return object->flicker_timer > 0.0f || object->been_hit ? 1.0f : 0.0f;
     return 0.0f;
 }
 
@@ -2535,7 +2535,7 @@ static i32 Action_PressActionButton(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet
         if (object != NULL) {
             object->pad_gamepad->buttons_pressed |= GAMEPAD_ACTION;
             object->field_0xef9 |= 4;
-            object->field_0xef8 |= 0x20;
+            object->action_pressed = 1;
         }
     }
     return 1;
@@ -3158,11 +3158,11 @@ static i32 Action_CanHitForceObjects(AISYS *, AISCRIPTPROCESS *, AIPACKET *packe
     GameObject_s *object = packet->owner->apiobj.objptr;
     if (object == NULL)
         return 1;
-    object->field_0xef8 |= 0x40;
+    object->can_hit_force_objects = 1;
     if (param_count != 0) {
         for (i32 index = 0; index < param_count; ++index) {
             if (NuStrICmp(params[index], "FALSE") == 0)
-                object->field_0xef8 &= ~0x40;
+                object->can_hit_force_objects = 0;
         }
     }
     return 1;
@@ -4939,7 +4939,7 @@ __used__ static i32 Action_EngageObject(AISYS *sys, AISCRIPTPROCESS *processor, 
     processor->action_timer -= param_6;
     object->field_0xe58 = *target;
     object->field_0xef9 |= 0x80;
-    object->field_0xef8 |= 0x20;
+    object->action_pressed = 1;
     if (processor->action_timer <= 0.0f) {
         object->field_0xefa = static_cast<u8>((object->field_0xefa & ~2u) | ((processor->action_data_1 & 1) << 1));
         processor->action_timer = processor->action_data_5 * 0.5f + processor->action_data_5 * NuRandFloat();
@@ -4994,7 +4994,7 @@ __used__ static i32 Action_AttackOpponent(AISYS *sys, AISCRIPTPROCESS *processor
 
     if (packet->opponent_object != NULL && packet->opponent_object->ai != NULL) {
         GameObject_s *opponent = packet->opponent_object->objptr;
-        object->field_0xef8 |= 0x20;
+        object->action_pressed = 1;
         if ((opponent->apiobj.field_0x1f8 & (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER)) !=
                 (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER) ||
             opponent->apiobj.field_0x287 != 0 || opponent->character_context == CHARACTER_CONTEXT_DOOMED ||
@@ -9347,7 +9347,7 @@ __used__ static i32 Action_ShootAtOpponent(AISYS *sys, AISCRIPTPROCESS *processo
     }
     NUVEC difference;
     const f32 distance = NuVecDistSqr(&packet->owner->apiobj.position, &opponent->apiobj.position, &difference);
-    object->field_0xef8 |= 0x20;
+    object->action_pressed = 1;
     i32 outside_arc = processor->action_data_2;
     if (outside_arc != 0) {
         NUVEC relative;
@@ -9467,7 +9467,7 @@ __used__ static i32 Action_EngageOpponent(AISYS *sys, AISCRIPTPROCESS *processor
                 return 0;
             opponent = api_opponent->objptr;
         }
-        object->field_0xef8 |= 0x20;
+        object->action_pressed = 1;
         if ((opponent->apiobj.field_0x1f8 & 0x1001) != 0x1001 || opponent->apiobj.field_0x287 != 0 ||
             opponent->character_context == 0x2b ||
             (opponent->apiobj.player_controlled && opponent->spawn_protection_timer > 1.5f))
@@ -10002,7 +10002,7 @@ __used__ static i32 Action_SnapWeaponOut(AISYS *sys, AISCRIPTPROCESS *processor,
         } else {
             object->weapon_scale = 0.0f;
             object->field_0xe22 &= static_cast<u8>(~GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION);
-            object->field_0xef8 &= static_cast<u8>(~GAMEOBJECT_EF8_FLAG_KEEP_WEAPON_OUT);
+            object->keep_weapon_out = 0;
         }
     }
     return 1;
@@ -11514,7 +11514,7 @@ __used__ static i32 Action_CreateCreatures(AISYS *sys, AISCRIPTPROCESS *processo
                 if (inherit != 0)
                     object->ai.locator_set = locator_set;
                 if (no_gun != 0)
-                    object->field_0xef8 &= ~4;
+                    object->has_gun = 0;
                 if (crate_height != 0.0f)
                     SpawnCreatureFromCrate(object, crate_height, delay);
                 delay += crate_delay;

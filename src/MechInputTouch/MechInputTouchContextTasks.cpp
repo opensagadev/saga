@@ -442,7 +442,7 @@ bool MechTouchTaskAttack::Update() {
             attack_range_squared = 0.09f;
         }
         const bool in_range = distance_squared <= attack_range_squared;
-        if (in_range || nearby || (object->field_0xef8 & 4) != 0 || object->id == id_TRAININGREMOTE ||
+        if (in_range || nearby || object->has_gun || object->id == id_TRAININGREMOTE ||
             (object->field_0xcc0 != NULL && TouchHacks::CanShoot(*object)) || VehicleArea != 0) {
             if (opponent->GetCharacterObject() != object) {
                 ForceNextShootTarget(*opponent);
@@ -465,7 +465,7 @@ bool MechTouchTaskAttack::Update() {
             }
         }
 
-        if ((object->field_0xef8 & 4) != 0 || VehicleArea != 0 ||
+        if (object->has_gun || VehicleArea != 0 ||
             (object->field_0xcc0 != NULL && TouchHacks::CanShoot(*object))) {
             if (VehicleArea != 0 && object->torpedo->target != NULL &&
                 object->torpedo->target == target.Get()->GetTgtVoidPtr()) {

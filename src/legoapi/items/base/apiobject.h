@@ -133,10 +133,6 @@ enum GAMEOBJECT_ACTION_FLAGS : u16 {
     GAMEOBJECT_ACTION_FLAG_FORCE_PUSH_WEAPON_IDLE_MASK = 0x0580,
 };
 
-enum GAMEOBJECT_EF8_FLAGS : u8 {
-    GAMEOBJECT_EF8_FLAG_KEEP_WEAPON_OUT = 0x10,
-};
-
 enum GAMEOBJECT_CONTEXT_FLAGS : u8 {
     GAMEOBJECT_CONTEXT_FLAGS_COMBO_START_RETAIN_MASK = 0xa3,
 };
@@ -1187,18 +1183,14 @@ typedef struct GameObject_s {
     f32 field_0xeec; // 0x0eec
     f32 field_0xef0;
     f32 pause_context_state; // 0x0ef4, icon timer, also cleared when entering pause
-    union {
-        u8 field_0xef8; // 0x0ef8, GAMEOBJECT_EF8_FLAGS
-        struct {
-            u8 : 1;
-            u8 can_defend : 1;
-            u8 : 1;
-            u8 can_use_weapon : 1;
-            u8 keep_weapon_out : 1;
-            u8 : 2;
-            u8 shoot_opponents : 1;
-        };
-    };
+    u8 been_hit : 1; // 0x0ef8
+    u8 can_defend : 1;
+    u8 has_gun : 1;
+    u8 can_use_weapon : 1;
+    u8 keep_weapon_out : 1;
+    u8 action_pressed : 1;
+    u8 can_hit_force_objects : 1;
+    u8 shoot_opponents : 1;
     union {
         u8 field_0xef9; // 0x0ef9
         struct {

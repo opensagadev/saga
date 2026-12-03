@@ -530,7 +530,7 @@ void Batarangs_Update() {
         if (type == 0) {
             GameObject_s *victim = static_cast<GameObject_s *>(object);
             if (victim->id == id_CATWOMAN && victim->apiobj.field_0x27c == -1) {
-                victim->field_0xef8 |= 1;
+                victim->been_hit = 1;
                 StunGameObject(victim, batarang->owner, catwoman_stun_time, 0);
             } else if (!victim->is_boss) {
                 ObjHitObj(batarang->owner, victim, 1, 0, 0, 1);

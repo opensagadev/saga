@@ -2105,7 +2105,7 @@ void GameAIProcess() {
             cleared_flag = object->field_0xef9 & ~4;
             cleared_flag |= shifted_flag;
             object->field_0xef9 = cleared_flag;
-            object->field_0xef8 &= ~0x20;
+            object->action_pressed = 0;
             if ((cleared_flag & 0x80) != 0) {
                 object->field_0xef9 &= ~0x80;
                 object->field_0xe64 = object->field_0xe58;
@@ -2119,7 +2119,7 @@ void GameAIProcess() {
         if ((object->apiobj.field_0x1f8 & 0x180) != 0x80) {
             object->apiobj.flags_high &= ~2;
             i32 defend = false;
-            if ((object->field_0xef8 & 0x80) != 0 && (object->ai.opponent_object != NULL)) {
+            if (object->shoot_opponents && (object->ai.opponent_object != NULL)) {
                 BOLTTYPE_s *bolt = BoltType_FindByID(0, WORLD);
                 if (bolt->field_10 * bolt->field_14 > object->ai.opponent_metric) {
                     NUVEC forward;
@@ -2141,11 +2141,11 @@ void GameAIProcess() {
             }
             if (FreePlay != 0 && (object->apiobj.field_0x1f4 & 0x400) == 0 && object->id == id_DROIDEKA)
                 object->pad_gamepad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
-            if ((object->field_0xef8 & 2) != 0 &&
+            if (object->can_defend &&
                 ((object->apiobj.field_0x1f4 & 0x400) != 0 || party_under_cover == 0 ||
                  object->not_with_party) &&
                 (CanFightLikeAJedi(object) != 0 || object->id == id_GAMORREANGUARD)) {
-                if ((object->field_0xef8 & 1) != 0 || object->ai.opponent_object != NULL ||
+                if (object->been_hit || object->ai.opponent_object != NULL ||
                     (object->field_0xe22 & 8) != 0)
                     object->timer_ed8 = DEFENDTIME;
                 if (object->timer_ed8 > 0.0f) {
@@ -2161,8 +2161,8 @@ void GameAIProcess() {
                     object->use_weapon = 0;
                 }
             }
-            if ((object->field_0xef8 & 8) != 0 &&
-                (defend || (object->field_0xef8 & 0x30) != 0 ||
+            if (object->can_use_weapon &&
+                (defend || object->keep_weapon_out || object->action_pressed ||
                  ((object->id == id_YODA || object->id == id_YODAGHOST) && !object->apiobj.player_controlled &&
                   object->apiobj.field_0x27c != -1))) {
                 if ((object->field_0xe22 & 1) == 0 && object->character_context != 7 && object->weapon_scale_state == WEAPON_SCALE_IDLE)
@@ -2630,7 +2630,7 @@ GameObject_s *AddDynamicCreature(i32 model, nuvec_s *position, i32 angle, char *
     object->field_0xef9 &= static_cast<u8>(~8u);
     object->ai.pending_nearest_metric = 1000000000.0f;
     object->ai.pending_opponent_metric = 1000000000.0f;
-    object->field_0xef8 &= static_cast<u8>(~1u);
+    object->been_hit = 0;
     object->ai.field_0x1e5_bit4 = 0;
     object->ai.nearest_opponent = NULL;
     object->ai.pending_nearest_opponent = NULL;

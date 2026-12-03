@@ -763,7 +763,7 @@ i32 Action_BoulderSection(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKE
             object->pad_gamepad->buttons_pressed |= GAMEPAD_TOGGLELEFT;
         }
     }
-    object->field_0xef8 |= GAMEOBJECT_EF8_FLAG_KEEP_WEAPON_OUT;
+    object->keep_weapon_out = 1;
     PART_s *nearest = NULL;
     f32 nearest_distance = processor->action_data_4 * processor->action_data_4;
     NUVEC difference;

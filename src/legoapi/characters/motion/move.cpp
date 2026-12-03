@@ -1675,7 +1675,7 @@ static void LightSabreStreakCode(GameObject_s *object, i32 blade, i32 effect) {
             }
             return;
         }
-        if ((object->apiobj.player_controlled || (object->field_0xef8 & 0x40) != 0 || object->use_action == 5) &&
+        if ((object->apiobj.player_controlled || object->can_hit_force_objects || object->use_action == 5) &&
             (object->sabre_flags & 4) != 0) {
             if (!object->apiobj.player_controlled && object->apiobj.model_draw_result == 0) {
                 if (object->blowup_target == NULL)
@@ -5078,7 +5078,7 @@ static u8 SetComboOpponent(GameObject_s *object, f32 range, i32 update_heading, 
     if (!object->apiobj.player_controlled) {
         result = 0;
     nonplayer_target:
-        if ((object->field_0xef8 & 0x40) != 0 || object->use_action == 5) {
+        if (object->can_hit_force_objects || object->use_action == 5) {
             object->blowup_target = GizmoBlowUpOpponent(object, range, 0.0f, 0.0f, mode, 0, 0, 0);
             if (object->blowup_target != NULL) {
                 ComboOpponent_Range2 = GizmoBlowUpOpponent_Range2;
@@ -5218,7 +5218,7 @@ static void BlockCode(GameObject_s *object, i32 pressed, i32 held, i32 jump_pres
             return;
         }
         if (!allow_start || !pressed || object->apiobj.field_0x27d == 0 ||
-            (CInfo[object->character_context].flags & 0x20) != 0 || (object->field_0xef8 & 2) == 0 ||
+            (CInfo[object->character_context].flags & 0x20) != 0 || !object->can_defend ||
             (object->incoming_bolt == NULL && object->incoming_melee == NULL && object->incoming_special == NULL &&
              object->incoming_part == NULL))
             return;
@@ -7682,7 +7682,7 @@ static i32 ShootCode(GameObject_s *object, i32 pressed, i32 special_pressed, i32
         return 0;
     }
 
-    if ((object->field_0xef8 & 8) != 0 && pressed != 0 && (CInfo[object->character_context].flags & 0x20) == 0) {
+    if (object->can_use_weapon && pressed != 0 && (CInfo[object->character_context].flags & 0x20) == 0) {
         if (static_cast<i8>(object->apiobj.flags_low) < 0) {
             if ((object->character_context == 6 || object->character_context == 7) &&
                 (object->apiobj.character_data->game_character->flags_094[1] & 0x10) != 0)
@@ -10983,7 +10983,7 @@ void Move_CANNON(GameObject_s *object) {
                  object->character_context == 0x17 ? 0.0f : object->apiobj.character_data->game_character->field_0x28,
                  8.0f, NULL);
     DeactivatedCode(object);
-    if ((object->field_0xef8 & 8) != 0) {
+    if (object->can_use_weapon) {
         if (object->id == id_CATAPULT || object->id == id_BASKETCANNON)
             ShootCode(object, (GAMEPAD_ACTION | GAMEPAD_SPECIAL) & object->pad_gamepad->buttons_pressed, 0, 0, 0, 0);
         FireCode(object, GAMEPAD_ACTION & object->pad_gamepad->buttons_pressed, 0, 0.4f, 1);
