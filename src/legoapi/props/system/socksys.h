@@ -176,21 +176,16 @@ typedef struct SOCK {
         u32 unknown_110;
         u32 blend_count;
     }; // 0x110
-    union {
-        u8 unknown_114[40];
-        struct {
-            f32 camera_character_close_lift; // 0x114
-            f32 camera_min_distance;         // 0x118
-            f32 camera_range_of_effect;      // 0x11c
-            f32 camera_tilt_angle_change;    // 0x120
-            f32 camera_tilt_angle_rate;      // 0x124
-            f32 camera_tilt_distance;        // 0x128
-            f32 camera_tilt_height;          // 0x12c
-            f32 manual_camera_max_x;         // 0x130
-            f32 manual_camera_max_y;         // 0x134
-            i32 terrain_camera_inactive;     // 0x138
-        };
-    };
+    f32 camera_character_close_lift; // 0x114
+    f32 camera_min_distance;         // 0x118
+    f32 camera_range_of_effect;      // 0x11c
+    f32 camera_tilt_angle_change;    // 0x120
+    f32 camera_tilt_angle_rate;      // 0x124
+    f32 camera_tilt_distance;        // 0x128
+    f32 camera_tilt_height;          // 0x12c
+    f32 manual_camera_max_x;         // 0x130
+    f32 manual_camera_max_y;         // 0x134
+    i32 terrain_camera_inactive;     // 0x138
 } SOCK;
 
 DECOMP_ASSERT(offsetof(SOCK, looping) == 0x33, "SOCK loop flag offset");

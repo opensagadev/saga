@@ -513,33 +513,23 @@ struct AITRIGGERSET_TARGET {
 DECOMP_ASSERT(sizeof(AITRIGGERSET_TARGET) == 0x3c, "AITRIGGERSET target size");
 struct AITRIGGERSET_s {
     union {
-        u8 pad_0x000[0x204];
-        struct {
-            union {
-                u32 reserved_000;
-                FLOWBOX_s *flowbox;
-            };
-            union {
-                GIZMO_s *triggers[8];
-                GIZMO_s *gizmos[8];
-            };
-            union {
-                AITRIGGERSET_TARGET targets[8];
-                AILOCATOR locators[8];
-            };
-        };
+        u32 reserved_000;
+        FLOWBOX_s *flowbox;
+    };
+    union {
+        GIZMO_s *triggers[8];
+        GIZMO_s *gizmos[8];
+    };
+    union {
+        AITRIGGERSET_TARGET targets[8];
+        AILOCATOR locators[8];
     };
     i8 trigger_indices[8];
-    union {
-        u8 pad_0x20c[8];
-        struct {
-            u8 trigger_count;
-            u8 field_20d;
-            u16 field_0x20e;
-            u8 flags;
-            u8 reserved_211[3];
-        };
-    };
+    u8 trigger_count;
+    u8 field_20d;
+    u16 field_0x20e;
+    u8 flags;
+    u8 reserved_211[3];
 };
 DECOMP_ASSERT(sizeof(AITRIGGERSET_s) == 0x214, "AITRIGGERSET_s size");
 DECOMP_ASSERT(offsetof(AITRIGGERSET_s, flags) == 0x210, "AITRIGGERSET flags offset");
@@ -582,10 +572,7 @@ struct BATARANG_TARGET_s {
     u8 type;
     u8 lost;
     u16 reserved_06_word;
-    union {
-        u8 reserved_08[0x14 - 0x08];
-        NUVEC fallback_position;
-    };
+    NUVEC fallback_position;
 };
 DECOMP_ASSERT(sizeof(BATARANG_TARGET_s) == 0x14, "Batarang target size");
 DECOMP_ASSERT(offsetof(BATARANG_TARGET_s, fallback_position) == 8, "Batarang inline fallback position offset");
@@ -1142,10 +1129,7 @@ struct FLOWBOXGIZMOREF_s {
 DECOMP_ASSERT(sizeof(FLOWBOXGIZMOREF_s) == 8, "Flow-box gizmo reference ABI");
 struct FLOWBOXGIZMODATA_s {
     i32 gizmo_count;
-    union {
-        i32 capacity;
-        u8 pad_0x04[4];
-    };
+    i32 capacity;
     FLOWBOXGIZMOREF_s **gizmos;
 };
 DECOMP_ASSERT(sizeof(FLOWBOXGIZMODATA_s) == 0xc, "FLOWBOXGIZMODATA_s ABI");
@@ -1949,13 +1933,8 @@ struct GIZSPINNER_s {
     NUVEC position;                  // 0x05c
     GAMEANIMSET_s *anim_set;         // 0x068
     GAMEANIMOBJ_s *primary_anim_obj; // 0x06c
-    union {
-        u8 field_0x070[8];
-        struct {
-            f32 field_70;
-            u32 field_74;
-        };
-    };
+    f32 field_70;
+    u32 field_74;
     f32 animation_speed; // 0x078
     u16 rotation;        // 0x07c
     u16 target_rotation;
@@ -1980,10 +1959,7 @@ struct GIZSPINNER_s {
     i16 platform_id; // 0x0ae
     u8 field_0x0b0[4];
     GIZSPINNERARM_s arms[8]; // 0x0b4
-    union {
-        u8 field_0x2d4[4];
-        f32 output_pause_time;
-    };
+    f32 output_pause_time;
     f32 field_0x2d8;
     f32 animation_points[9];   // 0x2dc
     GAMEANTINODE_s *anti_node; // 0x300
@@ -2099,10 +2075,7 @@ struct HINT_s {
     i32 shop_price;       // 0x08: consumed by InitShop
     f32 display_duration; // 0x0c; zero has no timed cancellation
     f32 repeat_delay;     // 0x10
-    union {
-        i32 (*availability_fn)(HINT_s *);
-        u8 pad_0x14[4];
-    };
+    i32 (*availability_fn)(HINT_s *);
     void (*on_display)(HINT_s *); // 0x18
     u8 completion_flags[4];       // 0x1c
     f32 field_0x20;
@@ -2260,10 +2233,7 @@ struct PLATSKININFO {
     f32 scale;
     void *terrain_data;
     i16 terrain_group;
-    union {
-        u8 reserved_16[2];
-        i16 cache_slot;
-    };
+    i16 cache_slot;
     i16 flags;
     i16 mirrored;
 };
@@ -3313,10 +3283,7 @@ DECOMP_ASSERT(offsetof(dma_particle_chunk_s, end_command) == 0x420, "dma particl
 DECOMP_ASSERT(sizeof(dma_particle_chunk_s) == 0x424, "dma_particle_chunk_s size");
 
 struct debkeydatatype_s {
-    union {
-        u8 fields_000[0x40];
-        NUMTX clip_matrix;
-    };
+    NUMTX clip_matrix;
     NUMTX effect_orientation;                  // 0x040
     NUMTX emitter_orientation;                 // 0x080
     NUMTX particle_orientation;                // 0x0c0
@@ -3817,10 +3784,7 @@ struct RIPPLEEFFECT_s {
     f32 lifetime;
     f32 initial_size;
     f32 end_size;
-    union {
-        u8 reserved_14[0x10];
-        char texture_name[16];
-    };
+    char texture_name[16];
     numtl_s *material;
 };
 DECOMP_ASSERT(sizeof(RIPPLEEFFECT_s) == 0x28, "Ripple effect ABI");

@@ -468,13 +468,8 @@ struct PLAYERCHARACTERCONFIG_s {
     i8 model_origin_joint; // 0x10f; primary animated model-origin joint
     u8 unknown_110;
     i8 helmet_locator; // 0x111
-    union {
-        u8 unknown_112[0x117 - 0x112];
-        struct {
-            i8 batarang_joint; // 0x112; release/return position, -1 for the model origin
-            u8 unknown_113[4];
-        };
-    };
+    i8 batarang_joint; // 0x112; release/return position, -1 for the model origin
+    u8 unknown_113[4];
     u8 variant;
 };
 

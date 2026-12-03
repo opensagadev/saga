@@ -477,13 +477,8 @@ typedef struct WORLDINFO_s {
         spacelevel_s *space_level;
     }; // 0x5120
 
-    union {
-        char filler14b[0x516c - 0x5124];
-        struct {
-            struct CUSTOMPIECERESOURCE *customiser_resources[9];
-            struct nugscn_s *customiser_shared_scenes[9];
-        };
-    };
+    struct CUSTOMPIECERESOURCE *customiser_resources[9];
+    struct nugscn_s *customiser_shared_scenes[9];
 
     TRAFFICANIMSYS_s *trafficanim_sys; // 0x516c
     PLUGSYS_s *plug_sys;               // 0x5170

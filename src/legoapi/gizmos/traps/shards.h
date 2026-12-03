@@ -9,21 +9,12 @@ struct GameObject_s;
 typedef struct SHARD_s {
     char name[0x10];
     NUVEC position; // 0x10
-    union {
-        u8 reserved_1c[0xc];
-        NUVEC current_position;
-    };
+    NUVEC current_position;
     NUVEC screen_position; // 0x28
-    union {
-        u8 reserved_34[2];
-        i16 model_index;
-    };
+    i16 model_index;
     u16 angle_x; // 0x36
     u16 angle_z; // 0x38
-    union {
-        u8 reserved_3a[2];
-        u16 spin_angle;
-    };
+    u16 spin_angle;
     union {
         u8 state_flags; // 0x3c
         struct {

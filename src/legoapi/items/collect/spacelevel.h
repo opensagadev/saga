@@ -236,14 +236,9 @@ struct spacelevel_s {
     };
     i32 unknown_3378;
     i32 unknown_337c;
-    union {
-        u8 unknown_3380[0x338c - 0x3380];
-        struct {
-            i32 reserved_3380;
-            f32 action_timer;
-            i32 reserved_3388;
-        };
-    };
+    i32 reserved_3380;
+    f32 action_timer;
+    i32 reserved_3388;
     void *unknown_338c;
     union {
         spacelevel_large_record_s large_records[256];
@@ -278,10 +273,7 @@ struct spacelevel_s {
         i32 unknown_62ef0;
         i32 coin_history_count;
     };
-    union {
-        u8 unknown_62ef4[0x1000];
-        spacelevel_coin_history_s coin_history[256];
-    };
+    spacelevel_coin_history_s coin_history[256];
 };
 DECOMP_ASSERT(offsetof(spacelevel_s, flight_groups) == 0xa0, "space flight group array offset");
 DECOMP_ASSERT(offsetof(spacelevel_s, actions) == 0x3370, "space action list offset");
