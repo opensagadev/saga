@@ -62,55 +62,58 @@ SAGA_HOST_HOOK void *NuIOS_AllocateDefaultTexturePixels(usize bytes) {
 i32 GetMipOffset(i32 width, i32 height, NUTEXFORMAT format, i32 depth, bool isCubemap, i32 mips, i32 targetMip,
                  i32 targetSlice);
 
-void GetTextureFormatInfo(NUTEXFORMAT texture, u32 &param_2, u32 &param_3) {
-    param_2 = 1;
-    switch (texture) {
+void GetTextureFormatInfo(NUTEXFORMAT format, u32 &block_size, u32 &bits_per_pixel) {
+    block_size = 1;
+    switch (format) {
         case NUTEX_DXT1:
         case NUTEX_DX1A:
-            param_2 = 4;
-            param_3 = 4;
+            block_size = 4;
+            bits_per_pixel = 4;
             return;
         case NUTEX_DXT2:
         case NUTEX_DXT3:
         case NUTEX_DXT4:
         case NUTEX_ETC1:
-            param_2 = 4;
-            param_3 = 8;
+            block_size = 4;
+            bits_per_pixel = 8;
             return;
         case NUTEX_DXT5:
-            param_2 = 4;
-            param_3 = 8;
+            block_size = 4;
+            bits_per_pixel = 8;
             return;
         case NUTEX_RGBA32:
-        case 0x72:
-        case 0x74:
-            param_3 = 0x20;
+        case NUTEX_RT_RGBX32:
+        case NUTEX_RT_RGBA32:
+        case NUTEX_RT_D24S8:
+        case NUTEX_RT_SHADOWMAP_DEPTH:
+        case NUTEX_RT_G16R16F:
+            bits_per_pixel = 32;
             return;
         case NUTEX_FLOAT16:
-        case 0x6e:
-        case 0x75:
-        case 0x76:
-            param_3 = 0x40;
+        case NUTEX_RT_A16B16G16R16:
+        case NUTEX_RT_HDR:
+        case NUTEX_RT_A16B16G16R16F:
+            bits_per_pixel = 64;
             return;
         case NUTEX_FLOAT32:
         case 0x13:
-            param_3 = 0x80;
+            bits_per_pixel = 128;
             return;
-        case 0x10:
-            param_3 = 8;
+        case NUTEX_L8:
+            bits_per_pixel = 8;
             return;
         case NUTEX_PVRTC2:
         case NUTEX_PVRTC2A:
-            param_2 = 8;
-            param_3 = 2;
+            block_size = 8;
+            bits_per_pixel = 2;
             return;
         case NUTEX_PVRTC4:
         case NUTEX_PVRTC4A:
-            param_2 = 8;
-            param_3 = 4;
+            block_size = 8;
+            bits_per_pixel = 4;
             return;
         case 0x6c:
-            param_3 = 0x10;
+            bits_per_pixel = 16;
             return;
     }
 }
@@ -148,7 +151,9 @@ i32 GetMipOffset(NuHardwareTexture *tex, i32 targetMip, i32 targetSlice, NUTEXFO
         tex->depth = 1;
     }
 
-    NUTEXFORMAT format = (overrideFormat != 0) ? overrideFormat : tex->format;
+    NUTEXFORMAT format = tex->format;
+    if (overrideFormat != 0)
+        format = overrideFormat;
     bool isAutoMode = (targetMip < 0 && targetSlice < 0);
 
     // Auto mode walks every mip of every slice; the limits replace the targets.
