@@ -6851,7 +6851,7 @@ extern "C" void *NuAnimData2Relocate(void **data, VARIPTR *buf) {
 extern "C" void *NuAnimData2Fixup(i32 file_size, void **data) {
     u32 *header = static_cast<u32 *>(*data);
     u32 magic = header[0];
-    if (static_cast<i32>(header[1]) > static_cast<i32>(0x414e4934)) {
+    if (reinterpret_cast<i32 *>(header)[1] > 0x414e4934) {
         return NuPtrBlockFix(header);
     }
     if (magic == 0x414e4933 || magic == 0x414e4934) {
@@ -16341,12 +16341,11 @@ extern "C" {
 // original 0x2e6e90 — rotate to the next stream buffer, recording the high
 // watermark. The infinite-loop tail is the original's buffer-overflow trap.
 extern "C" void NuRndrSwapStreamBuffers(void) {
-    u32 last_used;
-
-    last_used = rndrstream_free.addr - rndrstream[rndrstream_buffid].addr;
+    const u32 max_used = rndrstream_max_used;
+    const u32 last_used = rndrstream_free.addr - rndrstream[rndrstream_buffid].addr;
     rndrstream_used = last_used;
     rndrstream_last_used = last_used;
-    if (last_used > rndrstream_max_used) {
+    if (last_used > max_used) {
         rndrstream_max_used = last_used;
     }
     if (static_cast<u32>(nurndr_maxstreamsize) < last_used) {
