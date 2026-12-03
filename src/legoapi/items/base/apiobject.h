@@ -1185,7 +1185,7 @@ typedef struct GameObject_s {
     u8 action_pressed : 1;
     u8 can_hit_force_objects : 1;
     u8 shoot_opponents : 1;
-    u8 speeder_hack : 1; // 0x0ef9
+    u8 always_back_flip : 1; // 0x0ef9
     u8 can_attack : 1;
     u8 attack_this_frame : 1;
     u8 made_noise : 1;
@@ -1306,10 +1306,15 @@ typedef struct GameObject_s {
         };
     };
     union {
-        u8 field_0xf04;
-        u8 jump_input_flags; // 0x0f04, buffered airborne action inputs
+        u8 field_0xf04; // 0x0f04
         struct {
-            u8 : 7;
+            u8 can_move_when_deactivated : 1;
+            u8 dont_attack : 1;
+            u8 no_tractor_beam : 1;
+            u8 speeder_hack : 1;
+            u8 touch_jump : 1;   // buffered touch jump input
+            u8 touch_action : 1; // buffered touch action input
+            u8 stopped_at_edge : 1;
             u8 field_0xf04_bit7 : 1;
         };
     };

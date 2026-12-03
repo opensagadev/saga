@@ -1356,7 +1356,7 @@ void DeathStarBattleDUpdate(WORLDINFO_s *world) {
         GameObject_s *ship = AddDynamicCreature(model, &spawn, 0xc000, "TrenchBaddie", &player->ai.path_info, NULL, 0, \
                                                 NULL, NULL, 0, 1);                                                     \
         if (ship != NULL) {                                                                                            \
-            ship->field_0xf04 |= 4;                                                                                    \
+            ship->no_tractor_beam = 1;                                                                                 \
             ship->field_0xeb4 = TrenchKilledCallback;                                                                  \
             ship->move_override = TrenchMove;                                                                          \
             ship->movement_spline_offset = offset;                                                                     \

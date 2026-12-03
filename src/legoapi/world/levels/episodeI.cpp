@@ -674,7 +674,7 @@ void GunganA_Update(WORLDINFO_s *world) {
             const bool normal = g_lowEndLevelBehaviour == 0;
             obj->ai.locator = gungan_a.targets[r];
             if (normal)
-                obj->field_0xf04 &= 0x7f;
+                obj->field_0xf04_bit7 = 0;
         }
     reset_spawn_timer:
         gungan_a.spawn_timer = 0.25f - NuFloatRand(NULL) * 0.5f;

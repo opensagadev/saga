@@ -2403,7 +2403,7 @@ void MovePlayer(GameObject_s *object) {
             pad->input_mode = 1;
             pad->input_direction_z = 0.0f;
             pad->input_direction_x = 0.0f;
-        } else if (object->character_context == 0x17 && (object->field_0xf04 & 1) == 0) {
+        } else if (object->character_context == 0x17 && !object->can_move_when_deactivated) {
             pad->input_magnitude = 0.0f;
         } else {
             f32 x = object->ai.movement_position.x - api.position.x;
@@ -2654,7 +2654,7 @@ void TerrainPlayer(GameObject_s *object) {
         // and probes the next horizontal position before integrating movement.
         const bool player_edge_probe = static_cast<i8>(api.flags_low) < 0 && object->spawn_protection_timer > 1.25f;
         const bool requested_edge_stop = static_cast<i8>(object->edge_stop_requests) > 0;
-        object->field_0xf04 &= static_cast<u8>(~0x40u);
+        object->stopped_at_edge = 0;
         object->edge_stop_requests = 0;
         if (VehicleArea == 0 && api.field_0x287 == 0 &&
             (api.field_0x27d != 0 || requested_edge_stop ||
@@ -2672,7 +2672,7 @@ void TerrainPlayer(GameObject_s *object) {
                 const f32 next_floor = GameShadow(object, &next_position, 5.0f, terrain_mask | 0x1f);
                 if (next_floor != 2000000.0f && ShadNorm.y > NuTrigTable[0x238e] &&
                     (player_edge_probe ? api.collision_min.y : api.field_0x218) - next_floor > 0.2f) {
-                    object->field_0xf04 |= 0x40;
+                    object->stopped_at_edge = 1;
                     api.velocity.x = 0.0f;
                     api.velocity.z = 0.0f;
                 }

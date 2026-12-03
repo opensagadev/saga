@@ -240,7 +240,7 @@ MechTouchTaskJump::MechTouchTaskJump(MechInputTouchGestureBasedController &owner
 void MechTouchTaskJump::OnStop() {
     GameObject_s *object = Player[controller->player_id];
     if (object != NULL) {
-        object->jump_input_flags &= ~0x10;
+        object->touch_jump = 0;
         MechAddonCollection *addons = object->GetAddons(false);
         if (addons != NULL) {
             MechAddon *autopilot = addons->Find(MechJumpAutoPilotAddon::s_hashId);
@@ -248,12 +248,13 @@ void MechTouchTaskJump::OnStop() {
                 addons->Remove(*autopilot);
             }
         }
-        object->jump_input_flags &= ~0x30;
+        object->touch_jump = 0;
+        object->touch_action = 0;
     }
 }
 
 bool MechTouchTaskJump::Update() {
-    if ((character->jump_input_flags & 0x20) != 0) {
+    if (character->touch_action) {
         ++character->edge_stop_requests;
     }
     if (started && player->apiobj.field_0x27d != 0 && frames > 5) {
@@ -980,7 +981,7 @@ bool MechTouchTaskPlannedGoTo::Update() {
         velocity_x = velocity.x;
         velocity_y = velocity.y;
         velocity_z = velocity.z;
-        player->jump_input_flags |= 0x10;
+        player->touch_jump = 1;
     }
     GameObject_s *angle_player = player;
     const f32 previous_z = player->apiobj.velocity.z;
@@ -1123,7 +1124,7 @@ void MechTouchTaskPlannedDoubleClickGoTo::OnResume() {
         velocity_x = velocity.x;
         velocity_y = velocity.y;
         velocity_z = velocity.z;
-        player->jump_input_flags |= 0x10;
+        player->touch_jump = 1;
     } else {
         const VuVec velocity = TouchHacks::CalculateJumpVelToHitPoint(*player, position);
         velocity_x = velocity.x;

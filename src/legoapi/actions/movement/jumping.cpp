@@ -648,7 +648,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
     const u8 player_flag = object->apiobj.flags_low & 0x80;
     i32 flip_kind = 0;
     i32 force_flip = -1; // set to 1 when a restarted jump should flip
-    if (player_flag != 0 || object->speeder_hack) {
+    if (player_flag != 0 || object->always_back_flip) {
         if (LEGOACT_BACKFLIP != -1 && object->apiobj.character_model->model_data_b[LEGOACT_BACKFLIP] != NULL)
             flip_kind = 1;
         else if ((animation_set & 2) != 0 && LEGOACT_FLIP != -1 &&
@@ -805,9 +805,9 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
 
         bool touch_action = false;
         if (MechInputTouchSystem::s_actualTouchMode == 2 && player_flag != 0)
-            touch_action = (object->jump_input_flags & 0x20) != 0;
+            touch_action = object->touch_action;
         else
-            object->jump_input_flags &= ~0x20;
+            object->touch_action = 0;
         bool landed;
         if (movement_state == 5) {
             landed = (object->apiobj.field_0x27d & 1) != 0 ||
@@ -846,9 +846,9 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
                     return;
                 }
             }
-            if ((jump_pressed != 0 || (object->jump_input_flags & 0x10) != 0) && (animation_set & 8) != 0 &&
+            if ((jump_pressed != 0 || object->touch_jump) && (animation_set & 8) != 0 &&
                 object->action_movement_state == PLAYER_JUMP_MOVEMENT_BASIC && object->jump_sequence <= 1 &&
-                (object->apiobj.velocity.y > -1.25f || (object->jump_input_flags & 0x10) != 0)) {
+                (object->apiobj.velocity.y > -1.25f || object->touch_jump)) {
                 if (LEGOCONTEXT_DOOMED != -1 && (object->character_context == LEGOCONTEXT_DOOMED))
                     return;
                 game_character = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
@@ -1119,7 +1119,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
         return;
     } else {
         if ((animation_set & 0x80) == 0 && object->fall_acceleration_timer <= 0.0f &&
-            (jump_pressed != 0 || (object->speeder_hack && flip_kind != 0)) &&
+            (jump_pressed != 0 || (object->always_back_flip && flip_kind != 0)) &&
             (object->apiobj.field_0x27d != 0 || object->ground_contact_grace_timer > 0.0f) &&
             (CInfo[object->character_context].flags & 0x1000) != 0 &&
             ((animation_set & 4) == 0 ||
@@ -1136,7 +1136,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
             if (object->jump_reentry_timer <= 0.0f)
                 object->jump_sequence = 0;
             if (flip_kind == 0 ||
-                (!(object->delayed_turn_timer > 0.0f) && force_flip != 1 && !object->speeder_hack)) {
+                (!(object->delayed_turn_timer > 0.0f) && force_flip != 1 && !object->always_back_flip)) {
                 object->action_movement_state = (animation_set & 4) != 0 ? 5 : 0;
                 if (UsingExtraActionsFn != NULL && UsingExtraActionsFn(object) && LEGOACT_EXTRA_JUMP != -1 &&
                     object->apiobj.character_model->model_data_b[LEGOACT_EXTRA_JUMP] != NULL)

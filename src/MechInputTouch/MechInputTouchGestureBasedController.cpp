@@ -199,7 +199,7 @@ void MechInputTouchGestureBasedController::Deactivate() {
     active = 0;
     MechSystems::Get()->gesture_tracking_system.UnregisterGestureTracker(*this);
     if (player != NULL) {
-        player->jump_input_flags &= ~0x20;
+        player->touch_action = 0;
     }
     buttons_were_pressed = 0;
     buttons_pressed = 0;
@@ -669,11 +669,11 @@ bool MechInputTouchGestureBasedController::OnSwipe(GameObject_s &object, TouchHo
                     MechSystems::Get()->NewSwipeMarker(holder, index, static_cast<SwipeDecalRenderer::Style>(2));
                 else
                     MechSystems::Get()->NewSwipeMarker(holder, index, static_cast<SwipeDecalRenderer::Style>(1));
-                object.field_0xf04 |= 0x20;
+                object.touch_action = 1;
                 return false;
             }
             MechSystems::Get()->NewSwipeMarker(holder, index, static_cast<SwipeDecalRenderer::Style>(0));
-            object.field_0xf04 |= 0x10;
+            object.touch_jump = 1;
             return false;
         }
     }
@@ -747,7 +747,7 @@ bool MechInputTouchGestureBasedController::OnDoubleClick(GameObject_s &object, T
                     packet.velocity =
                         VuVec(object.apiobj.velocity.x, object.apiobj.velocity.y, object.apiobj.velocity.z, 1.0f);
                     Hint_SetComplete(0x629);
-                    object.field_0xf04 |= 0x10;
+                    object.touch_jump = 1;
                     TriggerJumpTask(packet, false, false, false);
                 }
                 return true;
@@ -822,7 +822,7 @@ void MechInputTouchGestureBasedController::ProcessAutoJumpOverGap(GameObject_s *
             return;
         }
         if (object->character_context == LEGOCONTEXT_JUMP || object->character_context == LEGOCONTEXT_LAND_JUMP ||
-            (object->touch_task != NULL && !object->touch_task->IsGoToTask()) || (object->field_0xf04 & 0x40) != 0) {
+            (object->touch_task != NULL && !object->touch_task->IsGoToTask()) || object->stopped_at_edge) {
             return;
         }
         bool danger = TouchHacks::CheckForAboutToRunIntoKillTerrain(*object, 0.3f);
@@ -1090,7 +1090,7 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
     if (!dispatch) {
         if ((object.apiobj.character_data->model_flags & 0x8000) != 0 && (object.id != id_WATTO) &&
             object.field_0xe31 != 1) {
-            object.field_0xf04 |= 0x10;
+            object.touch_jump = 1;
             return true;
         }
         if (target != NULL && (target->GetObjectType() == 4 || target->GetObjectType() == 2)) {
@@ -1100,11 +1100,11 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
                 return true;
             }
             ForceNextLungeTarget(target);
-            object.field_0xf04 |= 0x20;
+            object.touch_action = 1;
             return true;
         }
         ForceNextLungeTarget(NULL);
-        object.field_0xf04 |= 0x20;
+        object.touch_action = 1;
         return true;
     }
 

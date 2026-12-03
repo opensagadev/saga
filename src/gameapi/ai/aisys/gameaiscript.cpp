@@ -2640,11 +2640,11 @@ __used__ static i32 Action_DontAttack(AISYS *sys, AISCRIPTPROCESS *processor, AI
     (void)param_6;
     if (packet != NULL && packet->owner != NULL && packet->owner->apiobj.objptr != NULL) {
         GameObject_s *object = packet->owner->apiobj.objptr;
-        object->jump_input_flags |= 2;
+        object->dont_attack = 1;
         if (param_4 != 0) {
             for (i32 index = 0; index < param_4; ++index) {
                 if (NuStrICmp(params[index], "FALSE") == 0) {
-                    object->jump_input_flags &= static_cast<u8>(~2u);
+                    object->dont_attack = 0;
                 }
             }
         }
@@ -2658,11 +2658,11 @@ static i32 Action_CanMoveWhenDeactivated(AISYS *, AISCRIPTPROCESS *, AIPACKET *p
         return 1;
     GameObject_s *object = packet->owner->apiobj.objptr;
     if (object != NULL) {
-        object->field_0xf04 |= 1;
+        object->can_move_when_deactivated = 1;
         if (param_count != 0) {
             for (i32 index = 0; index < param_count; ++index) {
                 if (NuStrICmp(params[index], "FALSE") == 0)
-                    object->field_0xf04 &= ~1;
+                    object->can_move_when_deactivated = 0;
             }
         }
     }
@@ -3120,11 +3120,11 @@ static i32 Action_PlayerSpeederHack(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *
     if (object == NULL) {
         return 1;
     }
-    object->jump_input_flags |= 8u;
+    object->speeder_hack = 1;
     if (param_count != 0) {
         for (i32 index = 0; index < param_count; ++index) {
             if (NuStrICmp(params[index], "FALSE") == 0) {
-                object->jump_input_flags &= static_cast<u8>(~8u);
+                object->speeder_hack = 0;
             }
         }
     }
@@ -3139,11 +3139,11 @@ __used__ static i32 Action_AlwaysBackFlip(AISYS *sys, AISCRIPTPROCESS *processor
     (void)param_6;
     if (packet != NULL && packet->owner != NULL && packet->owner->apiobj.objptr != NULL) {
         GameObject_s *object = packet->owner->apiobj.objptr;
-        object->speeder_hack = 1;
+        object->always_back_flip = 1;
         if (param_4 != 0) {
             for (i32 index = 0; index < param_4; ++index) {
                 if (NuStrICmp(params[index], "FALSE") == 0) {
-                    object->speeder_hack = 0;
+                    object->always_back_flip = 0;
                 }
             }
         }

@@ -3148,7 +3148,7 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
             } else if (requested_speed > 0.0f && object->character_context != 0x2a &&
                        object->character_context != 0x36 && object->character_context != 0x3a &&
                        object->character_context != 0x23 && object->character_context != 0x24 &&
-                       (object->character_context != 0x17 || (object->jump_input_flags & 1) != 0) &&
+                       (object->character_context != 0x17 || object->can_move_when_deactivated) &&
                        !AnimPlaying(&api.anim_packet, 12, 1, 1) && !AnimPlaying(&api.anim_packet, 6, 1, 1)) {
                 if ((object->in_narrow_socket && api.player_controlled &&
                      WORLD->current_level == DEATHSTARBATTLED_LDATA &&
@@ -5588,7 +5588,7 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
             goto combo_finished;
         }
         if (!player_active &&
-            ((object->field_0xf04 & 2) != 0 || (object->apiobj.character_data->model_flags & 4) == 0) &&
+            (object->dont_attack || (object->apiobj.character_data->model_flags & 4) == 0) &&
             !object->attack_this_frame)
             goto combo_finished;
         SetComboOpponent(object, 1.0f, 1, 0);
@@ -8923,7 +8923,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                object->character_context != 0x15 && object->character_context != 0x5a &&
                object->character_context != 0x0f && object->character_context != 0x1f &&
                object->character_context != 0x3c &&
-               (object->character_context != 0x17 || (object->field_0xf04 & 1) != 0) &&
+               (object->character_context != 0x17 || object->can_move_when_deactivated) &&
                object->character_context != 0x41 && object->character_context != 0x0b &&
                (object->character_context != 0 ||
                 ((object->action_movement_state != 6 && object->action_movement_state != 7 &&
@@ -9068,7 +9068,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                 api.movement_facing_angle = NuAtan2D(GameCam->pos.x - api.position.x, GameCam->pos.z - api.position.z);
             } else if (pad->input_magnitude > 0.0f &&
                        ((CInfo[object->character_context].flags & 1) == 0 || SuperCarry_Carrying(object) ||
-                        (object->character_context == 0x20 && object->speeder_hack)) &&
+                        (object->character_context == 0x20 && object->always_back_flip)) &&
                        object->delayed_turn_timer <= 0.0f && object->character_context != 0x13 &&
                        !object->being_towed &&
                        (object->character_context != 0 || object->context_variant_flags < 0 ||
@@ -9077,7 +9077,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                 if ((api.flags_low & 0x80) != 0 || object->character_context != -1 || api.field_0x27d != 0 ||
                     IsAFallAnim(CurrentAnim(&api.anim_packet)) == 0)
                     api.movement_facing_angle = input_angle;
-                if (object->character_context == 0x20 && object->speeder_hack)
+                if (object->character_context == 0x20 && object->always_back_flip)
                     api.movement_facing_angle += 0x8000;
             }
             break;
@@ -10139,7 +10139,7 @@ void TractorBeamCode(GameObject_s *object) {
     for (i32 index = 0; index < HIGHGAMEOBJECT; ++index) {
         GameObject_s *candidate = &Obj[index];
         if (candidate == NULL || (candidate->apiobj.field_0x1f8 & 0x1001) != 0x1001 ||
-            (candidate->apiobj.character_data->model_flags & 4) == 0 || (candidate->field_0xf04 & 4) != 0 ||
+            (candidate->apiobj.character_data->model_flags & 4) == 0 || candidate->no_tractor_beam ||
             candidate->is_boss || candidate->apiobj.field_0x27c != -1 ||
             candidate->apiobj.field_0x27d != 0) {
             continue;
