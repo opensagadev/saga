@@ -4280,7 +4280,8 @@ struct GIZBUILDIT_s {
         struct {
             u8 available_active : 1;
             u8 available_visible : 1;
-            u8 available_other : 6;
+            u8 available_interacting : 1;
+            u8 available_other : 5;
         };
     };
     union {

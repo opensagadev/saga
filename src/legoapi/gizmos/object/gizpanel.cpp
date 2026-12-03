@@ -623,17 +623,16 @@ void GizPanel_GetAbsPlayerPos(GIZPANEL_s *panel, nuvec_s *position) {
 }
 
 void GizPanel_Reset(GIZPANEL_s *panel) {
-    NUVEC *floor_position = &panel->floor_position;
-    floor_position->x = 0.0f;
-    floor_position->z = 0.4f;
-    floor_position->y = 0.0f;
-    NuVecRotateY(floor_position, floor_position, panel->y_rotation + 0x8000);
-    NuVecAdd(floor_position, floor_position, &panel->position);
+    panel->floor_position.y = 0.0f;
+    panel->floor_position.x = 0.0f;
+    panel->floor_position.z = 0.4f;
+    NuVecRotateY(&panel->floor_position, &panel->floor_position, panel->y_rotation + 0x8000);
+    NuVecAdd(&panel->floor_position, &panel->floor_position, &panel->position);
 
     NUVEC target_position;
     GizPanel_GetAbsTargetPos(panel, &target_position, 0);
     target_position.y = panel->position.y;
-    floor_position->y = GameShadow(NULL, floor_position, 0.2f, -1);
+    panel->floor_position.y = GameShadow(NULL, &panel->floor_position, 0.2f, -1);
     const f32 target_floor = GameShadow(NULL, &target_position, 0.2f, -1);
     panel->target_offset.y = target_floor;
     if (target_floor != 2000000.0f) {
@@ -643,8 +642,10 @@ void GizPanel_Reset(GIZPANEL_s *panel) {
 
     panel->activation_time = 0.0f;
     panel->arm_x_rotation = 0;
-    panel->flags =
-        static_cast<GIZPANEL_FLAGS>((panel->flags & 0xfc) | GIZPANEL_FLAG_VISIBLE | GIZPANEL_FLAG_TRACK_PLAYER);
+    panel->visible = 1;
+    panel->track_player = 1;
+    panel->state = 0;
+    panel->reserved_flag = 0;
     NuMtxSetRotationY(&panel->matrix, panel->y_rotation);
     NuMtxTranslate(&panel->matrix, &panel->position);
 }

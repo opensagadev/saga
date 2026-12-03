@@ -1260,9 +1260,11 @@ i32 GizTurrets_UpdateHint(HINT_s *) {
 
     GIZTURRET_s *turret = system->turrets;
     for (i32 i = 0; i < system->count; ++i, ++turret) {
-        if ((turret->flags & 6) == 6 && (turret->behavior_flags & 0x4010) == 0x4000 && turret->field_0xe4 != NULL &&
-            !(36.0f <= NuVecDistSqr(&GameCam->pos, &turret->position, NULL))) {
-            return 1;
+        if ((turret->flags & 6) == 6 && (turret->behavior_flags & 0x4010) == 0x4000 && turret->field_0xe4 != NULL) {
+            f32 distance = NuVecDistSqr(&GameCam->pos, &turret->position, NULL);
+            if (distance < 36.0f) {
+                return 1;
+            }
         }
     }
     return 0;
