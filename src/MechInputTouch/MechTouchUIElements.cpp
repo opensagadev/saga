@@ -1183,7 +1183,6 @@ void RndrTexQuad3D(VuMtx const &matrix, i32 colour, numtl_s *material) {
 }
 
 MechTouchUITexButton::MechTouchUITexButton(VuVec const &pos, float radius) : MechTouchUIElement(pos, radius) {
-    rectangular = 0;
     alpha_target = &alpha;
     alpha_elapsed = 0.0f;
     alpha_duration = -1.0f;

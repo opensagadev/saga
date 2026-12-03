@@ -209,7 +209,7 @@ struct MechTouchUIElement : NuMechPtr<MechTouchUIElement, 4>::ManagedBase {
     }
     MechTouchUIElement(VuVec const &pos, float radius)
         : position(pos), radius_x(GetAspectRatio() * radius), radius_y(radius), on_down(NULL), on_click(NULL),
-          on_hold(NULL), on_release(NULL), on_leave(NULL), hovered(0), disabled(0), visible(1), owner(NULL) {
+          on_hold(NULL), on_release(NULL), on_leave(NULL), hovered(0), disabled(0), visible(1), rectangular(0), owner(NULL) {
     }
     virtual ~MechTouchUIElement() {
     }
@@ -226,8 +226,8 @@ struct MechTouchUIElement : NuMechPtr<MechTouchUIElement, 4>::ManagedBase {
     MechTouchUICallback on_leave;
     bool hovered;
     u8 disabled;
-    u8 visible;
-    u8 rectangular;
+    bool visible;
+    bool rectangular;
     TouchHolder *owner;
 };
 struct NuInputTouch;
