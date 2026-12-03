@@ -783,7 +783,8 @@ void CursorTool::Initialise(variptr_u &, variptr_u &, i32) {
 }
 
 void cbEdLevelSetSliderFloat(eduimenu_s *, eduiitem_s *item, u32) {
-    *static_cast<f32 *>(item->data_ptr) = static_cast<edui_slider_s *>(item)->value;
+    const f32 value = static_cast<edui_slider_s *>(item)->value;
+    *static_cast<f32 *>(item->data_ptr) = value;
 }
 
 void cbEdLevelToggleInt(eduimenu_s *, eduiitem_s *item, u32) {
@@ -5923,11 +5924,12 @@ void ClassEditor::MakeUniqueName(char const *name, char *destination, i32 size) 
         prefix_length = size + ~digit_count;
     }
     NuStrNCpy(destination, name, prefix_length + 1);
+    char *suffix_text = destination + prefix_length;
     char format[16];
     sprintf(format, "%%.%dd", digit_count);
     do {
         ++suffix;
-        sprintf(destination + prefix_length, format, suffix);
+        sprintf(suffix_text, format, suffix);
     } while (!IsUniqueName(destination));
 }
 
