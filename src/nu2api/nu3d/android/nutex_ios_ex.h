@@ -40,7 +40,9 @@ struct NuHardwareTexture {
     u16 depth;
     u8 mips;
     u8 type;
-    u8 flags; // 50/50 on this being a enum or a bitfield idk tbh
+    u8 is_cubemap : 1;
+    u8 unknown_flags : 6;
+    u8 high_flag : 1;
     u8 pad;
 };
 

@@ -159,7 +159,7 @@ i32 GetMipOffset(NuHardwareTexture *tex, i32 targetMip, i32 targetSlice, NUTEXFO
     // Auto mode walks every mip of every slice; the limits replace the targets.
     if (isAutoMode) {
         targetMip = tex->mips;
-        targetSlice = (tex->flags & 1) ? 5 : tex->depth;
+        targetSlice = tex->is_cubemap ? 5 : tex->depth;
     }
 
     i32 currentSlice = 0;
@@ -168,7 +168,7 @@ i32 GetMipOffset(NuHardwareTexture *tex, i32 targetMip, i32 targetSlice, NUTEXFO
     while (true) {
         i32 innerMipLimit = targetMip;
 
-        if ((tex->flags & 1) && (currentSlice < targetSlice)) {
+        if (tex->is_cubemap && (currentSlice < targetSlice)) {
             innerMipLimit = tex->mips;
         }
 
@@ -194,7 +194,7 @@ i32 GetMipOffset(NuHardwareTexture *tex, i32 targetMip, i32 targetSlice, NUTEXFO
             currentMip++;
         }
 
-        if (!(tex->flags & 1) || currentSlice == targetSlice) {
+        if (!tex->is_cubemap || currentSlice == targetSlice) {
             break;
         }
 
@@ -210,13 +210,12 @@ void DecompressTextureToRGBA(unsigned char *ddsData, u32 size, unsigned char *&o
     NuMemoryManager *threadMem;
     static unsigned char *buffer = nullptr;
 
-    NuHardwareTexture tex;
-
     NUTEXFORMAT format;
     i32 width, height, depth;
     i32 mips;
     bool isCubemap;
     bool unkDesc;
+    NuHardwareTexture tex;
 
     NuDDSGetTextureDescription((char *)ddsData, format, width, height, depth, mips, isCubemap, &unkDesc);
 
@@ -228,18 +227,17 @@ void DecompressTextureToRGBA(unsigned char *ddsData, u32 size, unsigned char *&o
     tex.width = width;
     tex.height = height;
     tex.format = format;
+    tex.is_cubemap = isCubemap;
+    tex.unknown_flags = 0;
     tex.depth = depth;
-
-    tex.flags = (tex.flags & 0x80) | (isCubemap & 1);
-
     tex.lp_raw_data = nullptr;
     tex.lp_device_resource = nullptr;
     tex.data_size = 0;
     tex.ref_count = 0;
     tex.checksum = 0;
     tex.unknown = 0;
-    tex.mips = mips;
     tex.type = 0;
+    tex.mips = mips;
 
     ddsData += 128;
 
