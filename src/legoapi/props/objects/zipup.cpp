@@ -973,6 +973,7 @@ void DrawRopeSingle(nuvec_s *start, nuvec_s *end, float amount, numtl_s *materia
         material = ropemtl;
     if (end == NULL || start == NULL)
         return;
+    NUVEC position, size;
     amount = NuFmax(0.0f, NuFmin(1.0f, amount));
     NUVEC direction = {end->x - start->x, end->y - start->y, end->z - start->z};
     f32 length = NuVecMag(&direction) * amount;
@@ -992,7 +993,7 @@ void DrawRopeSingle(nuvec_s *start, nuvec_s *end, float amount, numtl_s *materia
     SetRopeVertex(&vertices[8], -0.01f, 0.0f, 0.01f, -0.7071068286895752f, 0.7071068286895752f, ropedif, 0.0f, 4.0f);
     SetRopeVertex(&vertices[9], -0.01f, length, 0.01f, -0.7071068286895752f, 0.7071068286895752f, ropedif, repeats,
                   4.0f);
-    u16 x_rotation, z_rotation;
+    u16 z_rotation, x_rotation;
     FindAnglesZX(&direction, &x_rotation, &z_rotation);
     NUMTX matrix;
     RopeMtxSetRotationZ(&matrix, z_rotation);
@@ -1001,8 +1002,8 @@ void DrawRopeSingle(nuvec_s *start, nuvec_s *end, float amount, numtl_s *materia
     NuRndrTriStrip3dClip(vertices, 10, &matrix, material);
     if (Cheat_IsOn(3) == 0 || VehicleArea != 0)
         return;
-    NUVEC position = v000;
-    NUVEC size = v000;
+    position = v000;
+    size = v000;
     position.y = 0.0f;
     f32 step = spacing * ROPELEN;
     u16 rotation = 0;
