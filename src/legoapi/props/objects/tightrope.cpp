@@ -306,21 +306,20 @@ static i32 TightRopes_Load(void *world_info, void *) {
 }
 
 static void TightRopes_StoreProgress(void *world_info, void *, void *progress_data) {
+    WORLDINFO *world = static_cast<WORLDINFO *>(world_info);
     TIGHTROPEPROGRESS *progress = static_cast<TIGHTROPEPROGRESS *>(progress_data);
     if (progress == NULL)
         return;
-    progress->state[0] = -1;
-    progress->state[1] = -1;
-    WORLDINFO *world = static_cast<WORLDINFO *>(world_info);
+    TightRopes_ClearProgress(NULL, progress);
     if (world == NULL || world->tightropes == NULL)
         return;
-    auto world_tightrope_count = world->tightrope_count;
-    for (i32 i = 0; i < world_tightrope_count && i != 32; ++i) {
+    TIGHTROPE *rope = world->tightropes;
+    for (i32 i = 0; i < world->tightrope_count && i != 32; ++i, ++rope) {
         const i32 word = i >> 5;
         const u32 mask = 1u << (i & 31);
-        if (!world->tightropes[i].visible)
+        if (!rope->visible)
             progress->state[1 + word] &= ~mask;
-        if (!world->tightropes[i].active)
+        if (!rope->active)
             progress->state[word] &= ~mask;
     }
 }

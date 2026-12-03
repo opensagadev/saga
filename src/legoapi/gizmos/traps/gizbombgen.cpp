@@ -304,12 +304,7 @@ static void GizBombGens_StoreProgress(void *, void *system_ptr, void *progress_p
         return;
     }
 
-    progress->active_masks[0] = ~0u;
-    progress->active_masks[1] = ~0u;
-    progress->active_masks[2] = ~0u;
-    progress->visible_masks[0] = ~0u;
-    progress->visible_masks[1] = ~0u;
-    progress->visible_masks[2] = ~0u;
+    memset(progress, 0xff, sizeof(GIZBOMBGENPROGRESS));
 
     GIZBOMBGEN *bomb_generator = system->bomb_generators;
     for (i32 index = 0; index < system->count && index != 96; ++index, ++bomb_generator) {

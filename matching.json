@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.20209,
+    "fuzzy_match_percent": 86.23995,
     "total_code": "4722419",
-    "matched_code": "756941",
-    "matched_code_percent": 16.028671,
+    "matched_code": "757766",
+    "matched_code_percent": 16.04614,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7507,
-    "matched_functions_percent": 55.776806,
+    "matched_functions": 7514,
+    "matched_functions_percent": 55.828815,
     "total_units": 1
   },
   "text": {
@@ -36584,7 +36584,7 @@
           "address": 5163904,
           "offset": 4273936,
           "size": 1854,
-          "match_percent": 57.03878
+          "match_percent": 89.38504
         },
         {
           "name": "_Z12Whip_ReleaseP12GameObject_s",
@@ -50843,7 +50843,7 @@
           "address": 1846592,
           "offset": 956624,
           "size": 178,
-          "match_percent": 96.39286
+          "match_percent": 99.96429
         },
         {
           "name": "_ZL32GizActions_ChangeObstTriggerTypeP9GIZFLOW_sP9FLOWBOX_sPPci",
@@ -51751,7 +51751,7 @@
           "address": 4913392,
           "offset": 4023424,
           "size": 229,
-          "match_percent": 87.613335
+          "match_percent": 90.346664
         },
         {
           "name": "_Z21GizmoSysStoreProgressP10GIZMOSYS_sPvi",
@@ -51879,7 +51879,7 @@
           "address": 4917040,
           "offset": 4027072,
           "size": 80,
-          "match_percent": 92.333336
+          "match_percent": 100.0
         },
         {
           "name": "_Z18GizmoGetNumOutputsP10GIZMOSYS_sP7GIZMO_s",
@@ -55480,7 +55480,7 @@
           "address": 1898000,
           "offset": 1008032,
           "size": 55,
-          "match_percent": 99.44444
+          "match_percent": 100.0
         },
         {
           "name": "_ZL19Lever_GetNumOutputsP7GIZMO_s",
@@ -55512,7 +55512,7 @@
           "address": 1898176,
           "offset": 1008208,
           "size": 170,
-          "match_percent": 89.583336
+          "match_percent": 100.0
         },
         {
           "name": "_ZL13Levers_UpdatePvS_f",
@@ -55544,7 +55544,7 @@
           "address": 1899600,
           "offset": 1009632,
           "size": 231,
-          "match_percent": 83.530304
+          "match_percent": 99.98485
         },
         {
           "name": "_Z18Levers_InitTerrainP11WORLDINFO_s",
@@ -55592,7 +55592,7 @@
           "address": 1901056,
           "offset": 1011088,
           "size": 48,
-          "match_percent": 44.642857
+          "match_percent": 52.857143
         },
         {
           "name": "_ZL11Levers_DrawPvS_f",
@@ -55600,7 +55600,7 @@
           "address": 1901104,
           "offset": 1011136,
           "size": 2379,
-          "match_percent": 88.176956
+          "match_percent": 88.331276
         },
         {
           "name": "_ZN7LEVER_s22GetMechObjectInterfaceEv",
@@ -55664,7 +55664,7 @@
           "address": 1904720,
           "offset": 1014752,
           "size": 1008,
-          "match_percent": 80.7109
+          "match_percent": 87.79621
         }
       ]
     },
@@ -56141,7 +56141,7 @@
           "address": 1962048,
           "offset": 1072080,
           "size": 66,
-          "match_percent": 24.928572
+          "match_percent": 100.0
         },
         {
           "name": "_ZL27Ledges_AllocateProgressDataP9variptr_uS0_",
@@ -56157,7 +56157,7 @@
           "address": 1962192,
           "offset": 1072224,
           "size": 264,
-          "match_percent": 76.20548
+          "match_percent": 78.21918
         },
         {
           "name": "_ZL16Ledges_AddGizmosP10GIZMOSYS_siPvS1_",
@@ -56189,7 +56189,7 @@
           "address": 1964704,
           "offset": 1074736,
           "size": 182,
-          "match_percent": 65.98182
+          "match_percent": 100.0
         },
         {
           "name": "_Z17Ledge_FindNearestP11WORLDINFO_sP7nuvec_sP12GameObject_sPf",
@@ -57033,7 +57033,7 @@
           "address": 2304336,
           "offset": 1414368,
           "size": 147,
-          "match_percent": 88.081635
+          "match_percent": 100.0
         },
         {
           "name": "_Z21GizBombGen_FindByNameP15GIZBOMBGENSYS_sPc",
@@ -69945,7 +69945,7 @@
           "address": 1884160,
           "offset": 994192,
           "size": 125,
-          "match_percent": 96.71739
+          "match_percent": 100.0
         },
         {
           "name": "_Z21TightRope_FindNearestP7nuvec_sP11WORLDINFO_sPiPf",
@@ -79754,7 +79754,7 @@
           "address": 4764272,
           "offset": 3874304,
           "size": 601,
-          "match_percent": 95.984375
+          "match_percent": 99.96094
         },
         {
           "name": "_Z8NoRenderv",
@@ -79802,7 +79802,7 @@
           "address": 4767456,
           "offset": 3877488,
           "size": 675,
-          "match_percent": 85.23864
+          "match_percent": 86.119316
         },
         {
           "name": "_Z13SetCameraZoomf",
@@ -79914,7 +79914,7 @@
           "address": 4771408,
           "offset": 3881440,
           "size": 138,
-          "match_percent": 96.190475
+          "match_percent": 99.97619
         },
         {
           "name": "_Z10ClearStillv",
@@ -85920,7 +85920,7 @@
           "address": 4657056,
           "offset": 3767088,
           "size": 204,
-          "match_percent": 55.387096
+          "match_percent": 77.40323
         },
         {
           "name": "_Z20WorldInfo_OtherLevelP11WORLDINFO_s",
@@ -85968,7 +85968,7 @@
           "address": 4659696,
           "offset": 3769728,
           "size": 133,
-          "match_percent": 90.242424
+          "match_percent": 99.93939
         },
         {
           "name": "_Z19WorldInfo_DrawSceneP11WORLDINFO_s",
@@ -99507,7 +99507,7 @@
           "address": 2578688,
           "offset": 1688720,
           "size": 322,
-          "match_percent": 96.8875
+          "match_percent": 99.9875
         },
         {
           "name": "_ZN14NuInputManagerC2Ev",
@@ -99515,7 +99515,7 @@
           "address": 2578688,
           "offset": 1688720,
           "size": 322,
-          "match_percent": 96.8875
+          "match_percent": 99.9875
         },
         {
           "name": "_ZN13NuInputDevice8DeadZoneE16NUPADANALOGVALUEf",
@@ -99539,7 +99539,7 @@
           "address": 2579200,
           "offset": 1689232,
           "size": 457,
-          "match_percent": 75.07438
+          "match_percent": 99.785126
         },
         {
           "name": "_ZN13NuInputDevice14SetIndexByTypeEj",
@@ -99747,7 +99747,7 @@
           "address": 2580640,
           "offset": 1690672,
           "size": 313,
-          "match_percent": 93.830185
+          "match_percent": 99.98113
         },
         {
           "name": "_ZN13NuInputDevice6UpdateEfb",
@@ -99755,7 +99755,7 @@
           "address": 2580960,
           "offset": 1690992,
           "size": 1985,
-          "match_percent": 67.095695
+          "match_percent": 99.997604
         },
         {
           "name": "_ZN14NuInputManager9UpdateAllEf",

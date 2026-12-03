@@ -472,7 +472,7 @@ struct nusound_filename_info_s;
 extern struct nusound_filename_info_s *MusicInfo;
 extern struct nusound_filename_info_s *g_music;
 extern i32 SFX_MUSIC_COUNT;
-extern u8 g_BackgroundUsedFogColour;
+extern bool g_BackgroundUsedFogColour;
 extern i32 g_BackgroundColour;
 extern i32 NOSOUND;
 extern i32 LevMusicAction;

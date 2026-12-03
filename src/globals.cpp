@@ -169,7 +169,7 @@ f32 DrawCoinTotalTime = 0.0f;
 // ------------------------------------------------------------------------
 NUSOUND_FILENAME_INFO *MusicInfo = NULL;
 NUSOUND_FILENAME_INFO *g_music = NULL;
-u8 g_BackgroundUsedFogColour = 0;
+bool g_BackgroundUsedFogColour = false;
 i32 g_BackgroundColour = 0;
 i32 SFX_MUSIC_COUNT = 0;
 i32 NOSOUND = 0;
