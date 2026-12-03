@@ -285,16 +285,16 @@ MechTouchUIElement *MechTouchUI::PickElement(NuVec2 &point) {
 
         bool inside;
         if (element->rectangular == 0) {
-            const float y = point.y - element->position.y;
             const float x = point.x - element->position.x;
+            const float y = point.y - element->position.y;
             inside =
                 x * x / (element->radius_x * element->radius_x) + y * y / (element->radius_y * element->radius_y) <=
                 1.0f;
         } else {
-            const float half_x = element->radius_x * 0.5f;
-            const float half_y = element->radius_y * 0.5f;
-            inside = element->position.x - half_x <= point.x && point.x <= element->position.x + half_x &&
-                     element->position.y - half_y <= point.y && point.y <= element->position.y + half_y;
+            inside = point.x >= element->position.x - element->radius_x * 0.5f &&
+                     point.x <= element->position.x + element->radius_x * 0.5f &&
+                     point.y >= element->position.y - element->radius_y * 0.5f &&
+                     point.y <= element->position.y + element->radius_y * 0.5f;
         }
         if (inside && element->position.z > picked_depth) {
             picked = element;
