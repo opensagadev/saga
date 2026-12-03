@@ -1849,7 +1849,10 @@ static i32 CollideBoltStarFighter(BOLT_s *bolt, starfighter_s *fighter, _vuv_s *
     const f32 dz = position->z - fighter->matrix.m32;
     const f32 a = vx * vx + vy * vy + vz * vz;
     const f32 c = dx * dx + dy * dy + dz * dz - 2.0f;
-    if (a > 0.0f) {
+    if (!(a > 0.0f)) {
+        if (c > 0.0f)
+            return 0;
+    } else {
         const f32 b = 2.0f * (dx * vx + dy * vy + dz * vz);
         const f32 discriminant = b * b - 4.0f * a * c;
         if (!(discriminant >= 0.0f))
@@ -1865,9 +1868,6 @@ static i32 CollideBoltStarFighter(BOLT_s *bolt, starfighter_s *fighter, _vuv_s *
         position->x += vx * time;
         position->y += vy * time;
         position->z += vz * time;
-    } else {
-        if (c > 0.0f)
-            return 0;
     }
     if (fighter->spline == NULL || static_cast<u32>(fighter->spline->id - 84) > 1) {
         BoltSys->debris(bolt, reinterpret_cast<NUVEC *>(position), 0, reinterpret_cast<NUVEC *>(&fighter->velocity), 0);
