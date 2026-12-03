@@ -54,9 +54,9 @@ extern "C" {
     f32 GIZPANEL_PICZ = -0.123f;
 }
 
-static __used__ u8 storm_panel_active;
-static __used__ u8 droid_panel_active;
-static __used__ u8 bountyhunter_panel_active;
+static u8 storm_panel_active;
+static u8 droid_panel_active;
+static u8 bountyhunter_panel_active;
 
 extern i16 id_GRANDMOFFTARKIN, id_IMPERIALOFFICER, id_IMPERIALSHUTTLEPILOT;
 
