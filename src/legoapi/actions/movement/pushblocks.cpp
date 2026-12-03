@@ -672,8 +672,10 @@ static i32 Pushblocks_BoltHitPlat(void *world_ptr, void *push_blocks_ptr, BOLT *
     pushblock_s *push_block = static_cast<pushblock_s *>(push_blocks_ptr);
     if (push_block != NULL) {
         for (i32 index = 0; index < world->push_block_count; ++index, ++push_block) {
-            if ((push_block->flags_0ca & PUSHBLOCK_FLAG_VISIBLE) == 0 || (push_block->flags_0cb & 1) == 0 ||
-                (push_block->flags_0cb & PUSHBLOCK_FLAG_STATE) != 0) {
+            if ((push_block->flags_0ca & PUSHBLOCK_FLAG_VISIBLE) == 0 || (push_block->flags_0cb & 1) == 0) {
+                continue;
+            }
+            if ((push_block->flags_0cb & PUSHBLOCK_FLAG_STATE) != 0) {
                 continue;
             }
             const i32 platform = FindPlatInst(NuSpecialGetInstanceix(&push_block->special));
