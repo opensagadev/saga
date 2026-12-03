@@ -4502,12 +4502,16 @@ void ClassEditor::SetMode(i32 new_mode) {
 }
 
 void ClassEditor::cbEdPadSetManipulatorMode(eduimenu_s *, eduiitem_s *, u32) {
-    if (theClassEditor.mode == 4) {
-        theClassEditor.mode = 5;
-    } else if (theClassEditor.mode == 5) {
-        theClassEditor.mode = 3;
-    } else if (theClassEditor.mode == 3) {
-        theClassEditor.mode = 4;
+    switch (theClassEditor.mode) {
+        case 3:
+            theClassEditor.mode = 4;
+            break;
+        case 4:
+            theClassEditor.mode = 5;
+            break;
+        case 5:
+            theClassEditor.mode = 3;
+            break;
     }
     theClassEditor.SetMode(theClassEditor.mode);
 }

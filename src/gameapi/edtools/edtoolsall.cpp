@@ -2989,7 +2989,7 @@ extern "C" {
         memset(item, 0, sizeof(*item));
         item->type = 0;
         item->data = data;
-        memcpy(item->colours, colours, sizeof(item->colours));
+        item->attr = *static_cast<const eduiiattr_s *>(colours);
         item->selection_group = group;
         item->highlighted = selected;
         item->text_alignment = 0x40;
@@ -3054,7 +3054,7 @@ extern "C" {
         memset(item, 0, sizeof(*item));
         item->type = 1;
         item->data = data;
-        memcpy(item->colours, colours, sizeof(item->colours));
+        item->attr = *static_cast<const eduiiattr_s *>(colours);
         item->process = eduicbProcessTextPick;
         item->render = eduicbRenderTextPick;
         item->destroy = eduicbItemTextPickDestroy;
@@ -3133,7 +3133,7 @@ extern "C" {
         memset(item, 0, sizeof(*item));
         item->type = 1;
         item->data = data;
-        memcpy(item->colours, colours, sizeof(item->colours));
+        item->attr = *static_cast<const eduiiattr_s *>(colours);
         item->process = eduicbProcessFilePick;
         item->render = eduicbRenderFilePick;
         item->destroy = eduicbItemFilePickDestroy;
@@ -3208,15 +3208,14 @@ extern "C" {
 
     void eduiGradStageDelete(edui_gradient_pick_s *item, edui_gradient_node_s *stage) {
         edui_gradient_node_s *previous = stage->previous;
-        edui_gradient_node_s *next = stage->next;
         if (previous)
-            previous->next = next;
+            previous->next = stage->next;
         else
-            item->first_stage = next;
-        if (next)
-            next->previous = previous;
-        if (next) {
-            item->selected_stage = next;
+            item->first_stage = stage->next;
+        if (stage->next)
+            stage->next->previous = previous;
+        if (stage->next) {
+            item->selected_stage = stage->next;
         } else {
             item->selected_stage = previous;
         }
@@ -3307,7 +3306,7 @@ extern "C" {
             memset(item, 0, sizeof(*item));
             item->type = 7;
             item->data = data;
-            memcpy(item->colours, colours, sizeof(item->colours));
+            item->attr = *static_cast<const eduiiattr_s *>(colours);
             item->process = eduicbProcessGradPick;
             item->render = eduicbRenderGradPick;
             item->destroy = eduicbItemGradPickDestroy;
@@ -3399,7 +3398,7 @@ extern "C" {
         memset(item, 0, sizeof(*item));
         item->type = 10;
         item->data = data;
-        memcpy(item->colours, colours, sizeof(item->colours));
+        item->attr = *static_cast<const eduiiattr_s *>(colours);
         item->process = eduicbProcessColourPick;
         item->render = eduicbRenderColourPick;
         item->destroy = eduicbItemDestroy;
@@ -3434,7 +3433,7 @@ extern "C" {
         memset(item, 0, sizeof(*item));
         item->type = 12;
         item->data = data;
-        memcpy(item->colours, colours, sizeof(item->colours));
+        item->attr = *static_cast<const eduiiattr_s *>(colours);
         item->process = eduicbProcessTexturePick;
         item->render = eduicbRenderTexturePick;
         item->destroy = eduicbItemDestroy;
@@ -3459,7 +3458,7 @@ extern "C" {
         memset(item, 0, sizeof(*item));
         item->type = 15;
         item->data = data;
-        memcpy(item->colours, colours, sizeof(item->colours));
+        item->attr = *static_cast<const eduiiattr_s *>(colours);
         item->process = eduicbProcessGraph;
         item->render = eduicbRenderGraph;
         item->destroy = eduicbItemDestroy;
@@ -3484,26 +3483,12 @@ extern "C" {
 
     void eduiItemGraphAddOnionSkin(edui_graph_s *item, nugraph_s *graph) {
         if (item->type == 15) {
-            i32 slot;
-            if (!item->onion_skins[0])
-                slot = 0;
-            else if (!item->onion_skins[1])
-                slot = 1;
-            else if (!item->onion_skins[2])
-                slot = 2;
-            else if (!item->onion_skins[3])
-                slot = 3;
-            else if (!item->onion_skins[4])
-                slot = 4;
-            else if (!item->onion_skins[5])
-                slot = 5;
-            else if (!item->onion_skins[6])
-                slot = 6;
-            else if (!item->onion_skins[7])
-                slot = 7;
-            else
-                return;
-            item->onion_skins[slot] = graph;
+            for (i32 slot = 0; slot < 8; slot++) {
+                if (!item->onion_skins[slot]) {
+                    item->onion_skins[slot] = graph;
+                    return;
+                }
+            }
         }
     }
 
@@ -3570,7 +3555,7 @@ extern "C" {
         memset(item, 0, sizeof(*item));
         item->type = 6;
         item->data = data;
-        memcpy(item->colours, colours, sizeof(item->colours));
+        item->attr = *static_cast<const eduiiattr_s *>(colours);
         item->selection_group = group;
         item->process = eduicbProcessSlider;
         item->render = eduicbRenderSlider;
@@ -3617,7 +3602,7 @@ extern "C" {
         memset(item, 0, sizeof(*item));
         item->type = 6;
         item->data = data;
-        memcpy(item->colours, colours, sizeof(item->colours));
+        item->attr = *static_cast<const eduiiattr_s *>(colours);
         item->interact = eduicbInteractSlider;
         item->process = eduicbProcessSlider;
         item->render = eduicbRenderTextSelector;
@@ -3776,7 +3761,7 @@ extern "C" {
         memset(item, 0, sizeof(*item));
         item->type = 17;
         item->data = data;
-        memcpy(item->colours, colours, sizeof(item->colours));
+        item->attr = *static_cast<const eduiiattr_s *>(colours);
         item->process = eduicbProcessProp;
         item->render = eduicbRenderProp;
         item->destroy = eduicbItemDestroyProp;
@@ -3806,7 +3791,7 @@ extern "C" {
             memset(item, 0, sizeof(*item));
             item->type = 18;
             item->data = data;
-            memcpy(item->colours, colours, sizeof(item->colours));
+            item->attr = *static_cast<const eduiiattr_s *>(colours);
             item->process = eduicbProcessSeparator;
             item->render = eduicbRenderSeparator;
             item->text_alignment = 0x40;
@@ -4035,7 +4020,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         memset(item, 0, sizeof(*item));
         item->type = 19;
         item->data = data;
-        memcpy(item->colours, colours, sizeof(item->colours));
+        item->attr = *static_cast<const eduiiattr_s *>(colours);
         item->process = eduicbProcessExpander;
         item->render = eduicbRenderExpander;
         item->destroy = eduicbItemDestroyExpander;
@@ -4141,7 +4126,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         memset(item, 0, sizeof(*item));
         item->type = 20;
         item->data = data;
-        memcpy(item->colours, colours, sizeof(item->colours));
+        item->attr = *static_cast<const eduiiattr_s *>(colours);
         item->process = eduicbProcessFilter;
         item->render = eduicbRenderFilter;
         item->destroy = eduicbItemDestroyFilter;
@@ -4952,12 +4937,15 @@ extern "C" {
         edui_gradient_pick_s *picker = reinterpret_cast<edui_gradient_pick_s *>(item->data_ptr);
         edui_gradient_node_s *stage = picker->selected_stage;
         if (stage != nullptr) {
-            if (item->type == 7) {
-                cliph = stage->hue;
-                clips = stage->saturation;
-                clipv = stage->value;
-            } else if (item->type == 8) {
-                clipg = stage->value;
+            switch (item->type) {
+                case 7:
+                    cliph = stage->hue;
+                    clips = stage->saturation;
+                    clipv = stage->value;
+                    break;
+                case 8:
+                    clipg = stage->value;
+                    break;
             }
             if (picker->copy != nullptr)
                 picker->copy(menu, item, value);
@@ -5156,9 +5144,7 @@ extern "C" {
     }
 
     i32 eduiMenuIsActive(eduimenu_s *menu) {
-        if (!eduiGetUsingMenuFocus())
-            return 1;
-        if (eduiGetUsingMenuFocus() && active_menu == menu)
+        if (!eduiGetUsingMenuFocus() || (eduiGetUsingMenuFocus() && menu == active_menu))
             return 1;
         return 0;
     }
@@ -5767,7 +5753,7 @@ extern "C" {
         memset(item, 0, sizeof(*item));
         item->type = 13;
         item->data = data;
-        memcpy(item->colours, colours, sizeof(item->colours));
+        item->attr = *static_cast<const eduiiattr_s *>(colours);
         item->process = eduicbProcessColourSlider;
         item->selection_group = group;
         item->render = eduicbRenderColourSlider;
@@ -6820,23 +6806,15 @@ i32 FS_PrevNameLen(char *name) {
         return 0;
     }
     char *previous = name - 2;
-    if (*previous == '\0') {
-        return 1;
-    }
-    if (previous == FS_FileList) {
-        return 2;
-    }
     i32 length = 0;
-    for (;;) {
-        --previous;
-        ++length;
-        if (*previous == '\0') {
-            return length + 1;
-        }
+    while (*previous != '\0') {
         if (previous == FS_FileList) {
             return length + 2;
         }
+        --previous;
+        ++length;
     }
+    return length + 1;
 }
 
 void FS_MoveCursorUp(i32 steps) {
@@ -7369,7 +7347,7 @@ eduiitem_s *eduiItemFileSelectorCreate(u32 data, eduiiattr_s *colours, EdUiItemC
         memset(item, 0, sizeof(*item));
         item->type = 0x10;
         item->data = data;
-        memcpy(item->colours, colours, sizeof(item->colours));
+        item->attr = *static_cast<const eduiiattr_s *>(colours);
         item->destroy = eduicbItemDestroy;
         item->text_alignment = 0x40;
         item->selection_group = 0;
