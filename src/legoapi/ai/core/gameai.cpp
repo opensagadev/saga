@@ -2105,7 +2105,8 @@ void GameAIProcess() {
                 object->fire_at_position = 0;
                 object->field_0xe64 = object->field_0xe58;
             }
-            object->field_0xefa &= ~3;
+            object->fire_target_new = 0;
+            object->fire_lead_target = 0;
         }
         AISysProcessCharacter(WORLD->ai_sys, &object->apiobj, &object->ai, ground_checks, object->ai_elapsed_time, 0,
                               (ai_update_flags >> 3) & 1);

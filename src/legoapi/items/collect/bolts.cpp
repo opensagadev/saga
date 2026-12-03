@@ -1047,7 +1047,7 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
         }
     } else {
         target_position = intercept_position = &object->field_0xe58;
-        if ((object->field_0xefa & 3) == 2) {
+        if (!object->fire_target_new && object->fire_lead_target) {
             NuVecSub(&target_velocity, &object->field_0xe58, &object->field_0xe64);
             NuVecScale(&target_velocity, &target_velocity, 1.0f / FRAMETIME);
             velocity = &target_velocity;
@@ -1100,7 +1100,7 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
             angles.y = heading;
             NuMtxSetRotationXYVU0(&matrix, &angles);
         } else if (target_position != NULL) {
-            if (velocity != NULL && (object->field_0xefa & 2) != 0)
+            if (velocity != NULL && object->fire_lead_target)
                 CalculateInterceptVector(shot_position, intercept_position, velocity, speed, &delta, NULL);
             else
                 NuVecSub(&delta, target_position, shot_position);

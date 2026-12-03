@@ -2730,7 +2730,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, u16 flag
                target->apiobj.field_0x27c == -1) {
         hit = -1;
     }
-    if ((target->field_0xefa & 8) && (flags & 0x80)) {
+    if ((target->immune_to_bolts) && (flags & 0x80)) {
         hit = 0;
     } else {
         if (WORLD->current_level == SPEEDERCHASEA_LDATA) {

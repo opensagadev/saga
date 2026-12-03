@@ -4925,7 +4925,7 @@ __used__ static i32 Action_EngageObject(AISYS *sys, AISCRIPTPROCESS *processor, 
         }
 
         if (processor->action_data_3 != NULL) {
-            object->field_0xefa |= 1;
+            object->fire_target_new = 1;
             object->quick_shoot_timer = processor->action_data_5 * NuRandFloat();
         }
     }
@@ -4941,7 +4941,7 @@ __used__ static i32 Action_EngageObject(AISYS *sys, AISCRIPTPROCESS *processor, 
     object->fire_at_position = 1;
     object->action_pressed = 1;
     if (processor->action_timer <= 0.0f) {
-        object->field_0xefa = static_cast<u8>((object->field_0xefa & ~2u) | ((processor->action_data_1 & 1) << 1));
+        object->fire_lead_target = processor->action_data_1;
         processor->action_timer = processor->action_data_5 * 0.5f + processor->action_data_5 * NuRandFloat();
         object->pad_gamepad->buttons_pressed |= GAMEPAD_ACTION;
     }

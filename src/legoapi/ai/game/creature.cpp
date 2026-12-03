@@ -3117,7 +3117,7 @@ void TerrainPlayer(GameObject_s *object) {
             }
             if (check_terrain_hazards && CannotKill(object) == 0 && (api.field_0x287 == 0) &&
                 (VehicleArea == 0 || static_cast<i8>(api.flags_low) < 0) && (object->field_0xefe & 4) != 0 &&
-                (object->field_0xefa & 4) == 0 && object->character_context != 0x5d) {
+                !object->immune_to_kill_terrain && object->character_context != 0x5d) {
                 if (object->field_0x1084 != 0) {
                     const i32 count = impact_count == -1 ? 1 : impact_count;
                     for (i32 i = 0; i < count; ++i) {
@@ -3166,7 +3166,7 @@ void TerrainPlayer(GameObject_s *object) {
                     }
                 }
             }
-            if (check_terrain_hazards && CannotKill(object) == 0 && (object->field_0xefa & 4) == 0 &&
+            if (check_terrain_hazards && CannotKill(object) == 0 && !object->immune_to_kill_terrain &&
                 api.field_0x287 == 0 && api.water_height != 2000000.0f) {
                 const i32 layer = static_cast<i8>(api.field_0x27f);
                 const bool tractor_swamp =
@@ -3292,7 +3292,7 @@ void TerrainPlayer(GameObject_s *object) {
             object->pad_gamepad->buttons_pressed = pressed_buttons;
         }
 
-        if ((object->field_0xefa & 4) == 0 && CurTerr != NULL && api.field_0x287 == 0 &&
+        if (!object->immune_to_kill_terrain && CurTerr != NULL && api.field_0x287 == 0 &&
             (WORLD->current_level->flags & 0xe0) == 0 &&
             static_cast<f32>(CurTerr->minimum_height) - 5.0f > api.position.y) {
             if (api.model_draw_result != 0) {

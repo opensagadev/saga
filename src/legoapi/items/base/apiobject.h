@@ -1199,18 +1199,14 @@ typedef struct GameObject_s {
     u8 : 1;
     u8 update_sock_pos : 1;
     u8 fire_at_position : 1;
-    union {
-        u8 field_0xefa; // 0x0efa
-        struct {
-            u8 : 2;
-            u8 immune_to_kill_terrain : 1;
-            u8 immune_to_bolts : 1;
-            u8 respawnable : 1;
-            u8 respawn_at_origin : 1;
-            u8 portal_enabled : 1;
-            u8 portal_update_room : 1;
-        };
-    };
+    u8 fire_target_new : 1; // 0x0efa
+    u8 fire_lead_target : 1;
+    u8 immune_to_kill_terrain : 1;
+    u8 immune_to_bolts : 1;
+    u8 respawnable : 1;
+    u8 respawn_at_origin : 1;
+    u8 portal_enabled : 1;
+    u8 portal_update_room : 1;
     union {
         u8 field_0xefb; // 0x0efb
         struct {
