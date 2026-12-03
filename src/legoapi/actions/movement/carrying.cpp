@@ -696,8 +696,10 @@ i32 SuperCarry_SetTargetMom(GameObject_s *object, float input_speed) {
         if ((object->field_0x7a3 == 1 || object->field_0x7a3 == 3) && object->context_animation != -1 &&
             object->apiobj.character_model->model_data_b[object->context_animation] != NULL) {
             speed = AnimSpeed(object->apiobj.character_model, object->context_animation);
-        } else if (object->field_0x7a3 == 3 || object->field_0x7a3 == 6) {
-            if (object->field_0x7a3 == 6 && LEGOACT_SUPERCARRY_WALK != 0 &&
+        } else if (object->field_0x7a3 == 3) {
+            speed = 0.5f * object->apiobj.character_data->game_character->run_speed;
+        } else if (object->field_0x7a3 == 6) {
+            if (LEGOACT_SUPERCARRY_WALK != 0 &&
                 object->apiobj.character_model->model_data_b[LEGOACT_SUPERCARRY_WALK] != NULL)
                 speed = AnimSpeed(object->apiobj.character_model, LEGOACT_SUPERCARRY_WALK);
             else
