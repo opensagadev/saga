@@ -1318,7 +1318,8 @@ loadareadata_check:
 }
 
 i32 KillBoss(i32 character_id, i32 flag_index, float delay) {
-    u8 *flags = reinterpret_cast<u8 *>(LevFlag);
+    // LevFlag's 16 bytes viewed as per-boss state bytes.
+    u8(&flags)[16] = reinterpret_cast<u8(&)[16]>(LevFlag);
     switch (flags[flag_index]) {
     case 0:
         if (BossKilled(character_id) != NULL) {
