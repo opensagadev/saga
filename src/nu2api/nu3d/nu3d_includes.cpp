@@ -4449,64 +4449,35 @@ void NuMainFilterGen::render() {
     }
 }
 
+static f32 GaussianDistribution(f32 x, f32 y, f32 rho) {
+    f32 g = 1.0f / sqrtf(2.0f * 3.14159265f * rho * rho);
+    g *= expf(-(x * x + y * y) / (2.0f * rho * rho));
+    return g;
+}
+
 void NuPostFilterGen::GetSampleOffsets_GaussBlur5x5(i32 width, i32 height, VuVec *samples, float scale) {
-    f32 dx = 1.0f / width, dy = 1.0f / height;
-    // Retail assigns the thirteen diamond taps before its weight-scale loop.
-    // Preserve zero products and the positive two-step additions as written.
-    samples[0].x = -2.0f * dx;
-    samples[0].y = dy * 0.0f;
-    samples[0].z = 0.053990968f;
-    samples[0].w = 0.0f;
-    samples[1].x = -dx;
-    samples[1].y = -dy;
-    samples[1].z = 0.14676267f;
-    samples[1].w = 0.0f;
-    samples[2].x = -dx;
-    samples[2].y = dy * 0.0f;
-    samples[2].z = 0.24197073f;
-    samples[2].w = 0.0f;
-    samples[3].x = -dx;
-    samples[3].y = dy;
-    samples[3].z = 0.14676267f;
-    samples[3].w = 0.0f;
-    samples[4].x = dx * 0.0f;
-    samples[4].y = -2.0f * dy;
-    samples[4].z = 0.053990968f;
-    samples[4].w = 0.0f;
-    samples[5].x = dx * 0.0f;
-    samples[5].y = -dy;
-    samples[5].z = 0.24197073f;
-    samples[5].w = 0.0f;
-    samples[6].x = dx * 0.0f;
-    samples[6].y = dy * 0.0f;
-    samples[6].z = 0.3989423f;
-    samples[6].w = 0.0f;
-    samples[7].x = dx * 0.0f;
-    samples[7].y = dy;
-    samples[7].z = 0.24197073f;
-    samples[7].w = 0.0f;
-    samples[8].x = dx * 0.0f;
-    samples[8].y = dy + dy;
-    samples[8].z = 0.053990968f;
-    samples[8].w = 0.0f;
-    samples[9].x = dx;
-    samples[9].y = -dy;
-    samples[9].z = 0.14676267f;
-    samples[9].w = 0.0f;
-    samples[10].x = dx;
-    samples[10].y = dy * 0.0f;
-    samples[10].z = 0.24197073f;
-    samples[10].w = 0.0f;
-    samples[11].x = dx;
-    samples[11].y = dy;
-    samples[11].z = 0.14676267f;
-    samples[11].w = 0.0f;
-    samples[12].x = dx + dx;
-    samples[12].y = dy * 0.0f;
-    samples[12].z = 0.053990968f;
-    samples[12].w = 0.0f;
-    for (i32 i = 0; i < 13; ++i) {
-        samples[i].z = (samples[i].z / 2.1698399f) * scale;
+    f32 tu = 1.0f / width;
+    f32 tv = 1.0f / height;
+    f32 total_weight = 0.0f;
+    i32 index = 0;
+
+    for (i32 x = -2; x <= 2; x++) {
+        for (i32 y = -2; y <= 2; y++) {
+            if (abs(x) + abs(y) > 2) {
+                continue;
+            }
+            samples[index].x = x * tu;
+            samples[index].y = y * tv;
+            samples[index].z = GaussianDistribution(x, y, 1.0f);
+            samples[index].w = 0.0f;
+            total_weight += samples[index].z;
+            index++;
+        }
+    }
+
+    for (i32 i = 0; i < index; i++) {
+        samples[i].z /= total_weight;
+        samples[i].z *= scale;
     }
 }
 
@@ -4557,18 +4528,18 @@ NuMotionAccumFilterGen::NuMotionAccumFilterGen() {
 }
 
 f32 NuMotionAccumFilterGen::GetTiming(i32 *last_frame) {
-    const f32 frame_time = nuapi.forced_frame_time;
-    if (frames != 0 && frame_time != 0.0f) {
-        if (blend > 1.0f) {
-            blend = 1.0f;
-        } else if (blend < 0.0f) {
-            blend = 0.0f;
-        }
-        *last_frame = current_frame == frames - 1;
-        return frame_time / frames;
+    if (frames == 0 || nuapi.forced_frame_time == 0.0f) {
+        *last_frame = 1;
+        return 0.0f;
     }
-    *last_frame = 1;
-    return 0.0f;
+    if (blend > 1.0f) {
+        blend = 1.0f;
+    } else if (blend < 0.0f) {
+        blend = 0.0f;
+    }
+    f32 frame_time = nuapi.forced_frame_time / frames;
+    *last_frame = current_frame == frames - 1;
+    return frame_time;
 }
 
 extern "C" {
@@ -20688,8 +20659,8 @@ NUQFNT *NuQFntReadBuffer(VARIPTR *font, VARIPTR *buf, VARIPTR buf_end) {
     i32 relocation_table_end;
     u32 relocation_count;
     u32 i;
-    i32 width __attribute__((aligned(16)));
-    i32 height __attribute__((aligned(16)));
+    i32 width;
+    i32 height;
     u32 gl_texture;
     VUFNT *result;
     NUNATIVETEX *native_texture;
