@@ -89,7 +89,7 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                 if (playing == NULL ||
                     !(*playing >= AnimListFrame(object->apiobj.character_model, object->context_animation, 0)))
                     return;
-            } else if (object->context_animation_timer < 0.25f) {
+            } else if (!(object->context_animation_timer >= 0.25f)) {
                 return;
             }
         }
