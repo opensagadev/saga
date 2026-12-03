@@ -1573,10 +1573,10 @@ static inline EDAIAREA_s *&area_hovered() {
     return *reinterpret_cast<EDAIAREA_s **>(reinterpret_cast<u8 *>(aieditor) + 0x37a4c);
 }
 static inline NULISTHDR *area_free_list() {
-    return reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x37a38);
+    return &aieditor->area_free_list;
 }
 static inline NULISTHDR *area_list() {
-    return reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x37a40);
+    return &aieditor->area_list;
 }
 static inline i32 &area_rotation_step() {
     return *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(aieditor) + 0x36934);
@@ -1926,14 +1926,11 @@ extern "C" {
 char *antinode_types[3] = {const_cast<char *>("Circle"), const_cast<char *>("Ellipse"),
                            const_cast<char *>("Rectangle")};
 
-static EDANTINODE_s *antinode_pool() {
-    return reinterpret_cast<EDANTINODE_s *>(reinterpret_cast<u8 *>(aieditor) + 0x4088c);
-}
 static NULISTHDR *antinode_free_list() {
-    return reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x42e8c);
+    return &aieditor->antinode_free_list;
 }
 static NULISTHDR *antinode_list() {
-    return reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x42e94);
+    return &aieditor->antinode_list;
 }
 static EDANTINODE_s *antinode_selected() {
     return static_cast<EDANTINODE_s *>(aieditor->mode_selection_42e9c);
@@ -2003,7 +2000,7 @@ struct EDCREATURE_s;
 struct AIPATHSYS_s;
 
 static inline __attribute__((always_inline)) NULISTHDR *creatureEditor_AreaList() {
-    return reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x37a40);
+    return &aieditor->area_list;
 }
 
 static inline __attribute__((always_inline)) NULISTHDR *creatureEditor_LocatorList() {
@@ -2042,7 +2039,7 @@ static __used__ CREATURE_EDITOR_REGPARM2 void *CreateCreature(i32 type, nuvec_s 
 static __attribute__((always_inline)) inline void *FindCreatureArea(const char *name) {
     if (name == nullptr)
         return nullptr;
-    NULISTHDR *areas = reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x37a40);
+    NULISTHDR *areas = &aieditor->area_list;
     EditorNamedEntry *area = (EditorNamedEntry *)NuLinkedListGetHead(areas);
     while (area != nullptr) {
         if (NuStrICmp(area->name, name) == 0)
@@ -3632,12 +3629,11 @@ static __used__ CREATURE_EDITOR_REGPARM2 void *CreateCreature(i32 type, nuvec_s 
     if (type == -1) {
         return nullptr;
     }
-    CreatureEditorRecord *creature = (CreatureEditorRecord *)NuLinkedListGetHead(
-        reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x3691c));
+    CreatureEditorRecord *creature = (CreatureEditorRecord *)NuLinkedListGetHead(&aieditor->free_creatures);
     if (creature == nullptr) {
         return nullptr;
     }
-    NuLinkedListRemove(reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x3691c), &creature->link);
+    NuLinkedListRemove(&aieditor->free_creatures, &creature->link);
     NuLinkedListAppend(&aieditor->creatures, &creature->link);
     creature->character_type = type;
     creature->set = 0;
@@ -3692,11 +3688,9 @@ static __attribute__((noinline,
 }
 
 void antinodeEditor_Enter() {
-    antinode_list()->head = nullptr;
-    antinode_list()->tail = nullptr;
+    memset(&aieditor->antinode_list, 0, sizeof(NULISTHDR));
     for (i32 i = 0; i < 128; ++i)
-        NuLinkedListAppend(antinode_free_list(), &antinode_pool()[i].link);
-    AISYS_s *system = aieditor->ai_system;
+        NuLinkedListAppend(&aieditor->antinode_free_list, &aieditor->antinode_pool[i].link);
     for (i32 i = 0; i < aieditor->ai_system->antinode_count; ++i) {
         AIANTINODE *source = &aieditor->ai_system->antinodes[i];
         EDANTINODE_s *node = CreateAntinode(&source->position);
@@ -5792,11 +5786,9 @@ static void AIScriptCopyActions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf, VA
 }
 
 void areaEditor_Enter() {
-    area_list()->head = NULL;
-    area_list()->tail = NULL;
+    memset(&aieditor->area_list, 0, sizeof(NULISTHDR));
     for (i32 index = 0; index < 64; ++index) {
-        EDAIAREA_s *pool = reinterpret_cast<EDAIAREA_s *>(reinterpret_cast<u8 *>(aieditor) + 0x36938);
-        NuLinkedListAppend(area_free_list(), &pool[index].link);
+        NuLinkedListAppend(&aieditor->area_free_list, &aieditor->area_pool[index].link);
     }
     if (aieditor->ai_system == NULL) {
         return;
@@ -14962,13 +14954,11 @@ extern "C" {
 }
 
 void pathEditor_Enter(void) {
-    aieditor->paths.head = nullptr;
-    aieditor->paths.tail = nullptr;
+    memset(&aieditor->paths, 0, sizeof(NULISTHDR));
     for (i32 index = 0; index < 32; ++index) {
         NuLinkedListAppend(&aieditor->free_paths, &aieditor->path_storage[index].link);
     }
-    aieditor->free_path_nodes.tail = nullptr;
-    aieditor->free_path_nodes.head = nullptr;
+    memset(&aieditor->free_path_nodes, 0, sizeof(NULISTHDR));
     for (i32 index = 0; index < 1024; ++index) {
         NuLinkedListAppend(&aieditor->free_path_nodes, &aieditor->node_storage[index].link);
     }
@@ -15503,12 +15493,9 @@ extern "C" {
                                  &aieditorsettings.external_display_b);
         system = aieditor->ai_system;
         memset(aieditor->ai_system->groups, 0, sizeof(aieditor->ai_system->groups));
-        NULISTLNK *area_head =
-            NuLinkedListGetHead(reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x37a40));
+        NULISTLNK *area_head = NuLinkedListGetHead(&aieditor->area_list);
         aieditor->ai_system->area_count = 0;
-        for (NULISTLNK *area = area_head; area != NULL;
-             area =
-                 NuLinkedListGetNext(reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x37a40), area)) {
+        for (NULISTLNK *area = area_head; area != NULL; area = NuLinkedListGetNext(&aieditor->area_list, area)) {
             ++aieditor->ai_system->area_count;
         }
         if (aieditor->ai_system->area_count != 0) {
@@ -15516,10 +15503,8 @@ extern "C" {
                 AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
                                  aieditor->ai_system->area_count * sizeof(AIAREA)));
             i32 index = 0;
-            for (NULISTLNK *area =
-                     NuLinkedListGetHead(reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x37a40));
-                 area != NULL; area = NuLinkedListGetNext(
-                                   reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x37a40), area)) {
+            for (NULISTLNK *area = NuLinkedListGetHead(&aieditor->area_list); area != NULL;
+                 area = NuLinkedListGetNext(&aieditor->area_list, area)) {
                 AIAREA *runtime = &aieditor->ai_system->areas[index++];
                 memcpy(runtime, reinterpret_cast<u8 *>(area) + sizeof(NULISTLNK), sizeof(AIAREA));
                 runtime->system = aieditor->ai_system;
@@ -15982,7 +15967,7 @@ static __used__ void creatureEditor_cbDeleteCreature(eduimenu_s *, eduiitem_s *i
         if (creature != nullptr && creature == *reinterpret_cast<CreatureEditorRecord **>(aieditor->unknown_3692c)) {
             NuLinkedListRemove(&aieditor->creatures, &creature->link);
             memset(creature, 0, sizeof(*creature));
-            NULISTHDR *free_list = reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x3691c);
+            NULISTHDR *free_list = &aieditor->free_creatures;
             NuLinkedListAppend(free_list, &creature->link);
             aieditor->mode_selection_36930 = nullptr;
         }
@@ -17311,13 +17296,9 @@ extern "C" {
 }
 
 void creatureEditor_Enter() {
-    aieditor->creatures.head = nullptr;
-    aieditor->creatures.tail = nullptr;
+    memset(&aieditor->creatures, 0, sizeof(NULISTHDR));
     for (i32 i = 0; i < 128; ++i) {
-        NULISTHDR *free_creatures = reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x3691c);
-        CreatureEditorRecord *pool =
-            reinterpret_cast<CreatureEditorRecord *>(reinterpret_cast<u8 *>(aieditor) + 0x3131c);
-        NuLinkedListAppend(free_creatures, &pool[i].link);
+        NuLinkedListAppend(&aieditor->free_creatures, &aieditor->creature_pool[i].link);
     }
 
     AISYS *system = aieditor->ai_system;
@@ -17359,15 +17340,13 @@ void creatureEditor_Enter() {
                 }
             }
             if (source->area != nullptr) {
-                EditorNamedEntry *area = (EditorNamedEntry *)NuLinkedListGetHead(
-                    reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x37a40));
+                EditorNamedEntry *area = (EditorNamedEntry *)NuLinkedListGetHead(&aieditor->area_list);
                 while (area != nullptr) {
                     if (NuStrICmp(area->name, source->area->name) == 0) {
                         creature->trigger_area = area;
                         break;
                     }
-                    area = (EditorNamedEntry *)NuLinkedListGetNext(
-                        reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x37a40), &area->link);
+                    area = (EditorNamedEntry *)NuLinkedListGetNext(&aieditor->area_list, &area->link);
                 }
             }
             if (source->locator != nullptr) {
@@ -17394,16 +17373,14 @@ void creatureEditor_Enter() {
             if (source->activate_type == 1) {
                 creature->activation = 0;
                 if (source->activate_area != nullptr) {
-                    EditorNamedEntry *area = (EditorNamedEntry *)NuLinkedListGetHead(
-                        reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x37a40));
+                    EditorNamedEntry *area = (EditorNamedEntry *)NuLinkedListGetHead(&aieditor->area_list);
                     while (area != nullptr) {
                         if (NuStrICmp(area->name, source->activate_area->name) == 0) {
                             creature->activation_area = area;
                             creature->activation = 1;
                             break;
                         }
-                        area = (EditorNamedEntry *)NuLinkedListGetNext(
-                            reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x37a40), &area->link);
+                        area = (EditorNamedEntry *)NuLinkedListGetNext(&aieditor->area_list, &area->link);
                     }
                 }
             }
@@ -17947,7 +17924,7 @@ extern "C" {
                 if (check->on_path == 0) {
                     NuLinkedListRemove(&aieditor->creatures, link);
                     memset(record, 0, sizeof(*record));
-                    NuLinkedListAppend(reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x3691c), link);
+                    NuLinkedListAppend(&aieditor->free_creatures, link);
                     if (aieditor->mode_selection_36930 == reinterpret_cast<EditorNamedEntry *>(record)) {
                         aieditor->mode_selection_36930 = nullptr;
                     }
@@ -18019,7 +17996,7 @@ extern "C" {
             if (record->path == path) {
                 NuLinkedListRemove(&aieditor->creatures, link);
                 memset(record, 0, sizeof(*record));
-                NuLinkedListAppend(reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x3691c), link);
+                NuLinkedListAppend(&aieditor->free_creatures, link);
                 if (aieditor->mode_selection_36930 == reinterpret_cast<EditorNamedEntry *>(record)) {
                     aieditor->mode_selection_36930 = nullptr;
                 }

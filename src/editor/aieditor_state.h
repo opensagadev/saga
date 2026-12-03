@@ -1,7 +1,9 @@
 #pragma once
 
 #include "decomp.h"
+#include "editor/antinode_editor_private.h"
 #include "editor/edpath_types.h"
+#include "legoapi/ai/core/aisysall_types.h"
 #include "nu2api/nucore/nulist.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/nu3d/nuhspecial.h"
@@ -114,13 +116,17 @@ struct AIEDITOR_RENDER_STATE {
         struct {
             AIPATHSYS_s *cached_path_system;
             AIPATH_s *runtime_path;
-            u8 unknown_3131c_to_36924[0x36924 - 0x3131c];
+            CreatureEditorRecord creature_pool[128];
+            NULISTHDR free_creatures;
         };
     };
     NULISTHDR creatures;
     u8 unknown_3692c[4];
     EditorNamedEntry *mode_selection_36930;
-    u8 unknown_36934[0x37a48 - 0x36934];
+    u8 unknown_36934[4];
+    EDAIAREA_s area_pool[64];
+    NULISTHDR area_free_list;
+    NULISTHDR area_list;
     void *mode_selection_37a48;
     u8 unknown_37a4c[4];
     EDLOCATOR_s locator_pool[256];
@@ -142,7 +148,9 @@ struct AIEDITOR_RENDER_STATE {
         EditorNamedEntry *current_route;
         EDLOCATORSET_s *current_locator_set;
     };
-    u8 unknown_4088c[0x42e9c - 0x4088c];
+    EDANTINODE_s antinode_pool[128];
+    NULISTHDR antinode_free_list;
+    NULISTHDR antinode_list;
     void *mode_selection_42e9c;
     u8 unknown_42ea0[0x42ea8 - 0x42ea0];
     u8 current_node_is_nearest : 1;
@@ -174,7 +182,10 @@ DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, shared_node_storage) == 0x31004,
 DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, free_shared_nodes) == 0x31304, "editor free shared node list offset");
 DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, path_walls) == 0x3130c, "editor path wall list offset");
 DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, mode_selection_36930) == 0x36930, "editor mode selection offset");
+DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, free_creatures) == 0x3691c, "editor free creature list offset");
 DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, creatures) == 0x36924, "editor creature list offset");
+DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, area_pool) == 0x36938, "editor area pool offset");
+DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, area_list) == 0x37a40, "editor area list offset");
 DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, mode_selection_37a48) == 0x37a48, "editor mode selection offset");
 DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, mode_selection_3c260) == 0x3c260, "editor mode selection offset");
 DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, locator_pool) == 0x37a50, "editor locator pool offset");
@@ -184,6 +195,8 @@ DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, locator_set_pool) == 0x3c268, "edi
 DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, free_locator_sets) == 0x40878, "editor free locator set list offset");
 DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, locator_sets) == 0x40880, "editor locator set list offset");
 DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, current_route) == 0x40888, "editor current route offset");
+DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, antinode_pool) == 0x4088c, "editor antinode pool offset");
+DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, antinode_free_list) == 0x42e8c, "editor antinode free list offset");
 DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, mode_selection_42e9c) == 0x42e9c, "editor mode selection offset");
 DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, unknown_42ea9) == 0x42ea9, "editor flags offset");
 DECOMP_ASSERT(offsetof(AIEDITOR_RENDER_STATE, enter_extra_1) == 0x42eac, "editor enter extra offset");
