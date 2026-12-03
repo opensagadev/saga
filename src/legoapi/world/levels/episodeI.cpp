@@ -1988,7 +1988,7 @@ void PodSprintA_Panel(WORLDINFO_s *world) {
         if (ps->speed > 0.0f) {
             if (Paused == 0 && podstartracealpha < 1.0f)
                 podstartracealpha =
-                    podstartracealpha + FRAMETIME * 2.0f < 1.0f ? podstartracealpha + FRAMETIME * 2.0f : 1.0f;
+                    podstartracealpha + FRAMETIME * 2.0f > 1.0f ? 1.0f : podstartracealpha + FRAMETIME * 2.0f;
             podlapalpha = 0.0f;
         } else {
             float seek_arg = 1.0f;

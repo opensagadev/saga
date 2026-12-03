@@ -1063,15 +1063,12 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
     FreePlayModelCount = 0;
     FreePlayResidentCount = 0;
     FreePlayBonusCount = 0;
-    // Empty input must not leave a previous roster visible to category scans.
-    FreePlayModelList[0].model_id = -1;
     if (model1 == -1)
         model2 = -1;
     const i32 models[2] = {model1, model2};
-    // Area -1 has no resident/vehicle data; never form ADataList[-1].
-    AREADATA *data = area == -1 ? NULL : &ADataList[area];
-    const u16 area_flags = data == NULL ? 0 : data->flags;
-    if ((area_flags & 5) == 5) {
+    // ORIG_BUG: area -1 still reads ADataList[-1] here.
+    AREADATA *data = &ADataList[area];
+    if ((data->flags & 5) == 5) {
         for (i32 i = 0; i < 2; ++i)
             World_AddFreePlayModel(models[i]);
         Collection_GetIDList(&MiniKitCollection, 0x4000000, 0x4000000, ids, NULL, NULL, makefreeplaymodellist != 0);
@@ -1095,7 +1092,7 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
         }
     }
 
-    if (data != NULL && (flags & 0x10) == 0 && data->hub_player_ids != NULL) {
+    if (area != -1 && (flags & 0x10) == 0 && data->hub_player_ids != NULL) {
         for (i16 *id = data->hub_player_ids; *id != -1; ++id) {
             World_AddFreePlayModel(*id);
             // Retail counts resident entries, including a duplicate or one
@@ -1103,7 +1100,7 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
             ++FreePlayResidentCount;
         }
     }
-    if (data != NULL && (data->flags & 1) != 0) {
+    if ((data->flags & 1) != 0) {
         if ((data->flags & 4) == 0) {
             const i32 second = PlayerList[1];
             if (second == -1 || (CDataList[second].model_flags & 0x2000) == 0 || Collection_Got(second) == 0)
