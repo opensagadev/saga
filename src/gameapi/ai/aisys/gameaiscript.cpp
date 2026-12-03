@@ -1536,8 +1536,9 @@ static f32 Condition_GotGun(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *
 }
 
 static f32 Condition_PrefersBrawling(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *, void *) {
-    if (packet != NULL && packet->owner != NULL)
-        return static_cast<i32>(packet->owner->apiobj.character_data->model_flags) < 0 ? 1.0f : 0.0f;
+    if (packet != NULL && packet->owner != NULL &&
+        static_cast<i32>(packet->owner->apiobj.character_data->model_flags) < 0)
+        return 1.0f;
     return 0.0f;
 }
 
@@ -1602,12 +1603,8 @@ static f32 Condition_TurretAlive(AISYS *, AISCRIPTPROCESS *, AIPACKET *, char *,
 static f32 Condition_IAmA(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *, void *argument) {
     if (packet != NULL && packet->owner != NULL) {
         GameObject_s *object = packet->owner->apiobj.objptr;
-        if (object != NULL) {
-            f32 result = 0.0f;
-            if (reinterpret_cast<isize>(argument) == object->id)
-                result = 1.0f;
-            return result;
-        }
+        if (object != NULL && reinterpret_cast<isize>(argument) == object->id)
+            return 1.0f;
     }
     return 0.0f;
 }
@@ -1615,12 +1612,8 @@ static f32 Condition_IAmA(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *, 
 static f32 Condition_OpponentIsA(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *, void *argument) {
     if (packet != NULL && packet->opponent_object != NULL) {
         GameObject_s *object = packet->opponent_object->objptr;
-        if (object != NULL) {
-            f32 result = 0.0f;
-            if (reinterpret_cast<isize>(argument) == object->id)
-                result = 1.0f;
-            return result;
-        }
+        if (object != NULL && reinterpret_cast<isize>(argument) == object->id)
+            return 1.0f;
     }
     return 0.0f;
 }
@@ -2010,23 +2003,19 @@ static f32 Condition_Context(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char 
 }
 
 static f32 Condition_InContext(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char *, void *argument) {
-    f32 result = 0.0f;
     if (packet != NULL && packet->owner != NULL) {
         GameObject_s *object = packet->owner->apiobj.objptr;
-        if (object != NULL && object->character_context == static_cast<i32>(reinterpret_cast<isize>(argument))) {
-            result = 1.0f;
-        }
+        if (object != NULL && object->character_context == reinterpret_cast<isize>(argument))
+            return 1.0f;
     }
-    return result;
+    return 0.0f;
 }
 
 static f32 Condition_OpponentContext(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char *, void *argument) {
-    f32 result = 0.0f;
-    if (packet != NULL && packet->opponent_object != NULL) {
-        if (packet->opponent_object->objptr->character_context == reinterpret_cast<intptr_t>(argument))
-            result = 1.0f;
-    }
-    return result;
+    if (packet != NULL && packet->opponent_object != NULL &&
+        packet->opponent_object->objptr->character_context == reinterpret_cast<isize>(argument))
+        return 1.0f;
+    return 0.0f;
 }
 
 static f32 Condition_OnDynamicGrapple(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char *, void *argument) {
@@ -2179,9 +2168,8 @@ static f32 Condition_CheatProgress(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *,
 }
 
 static f32 Condition_BigJumpComplete(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char *, void *) {
-    if (packet != NULL && packet->owner != NULL) {
-        return packet->owner->apiobj.objptr->character_context != 0x1f ? 1.0f : 0.0f;
-    }
+    if (packet != NULL && packet->owner != NULL && packet->owner->apiobj.objptr->character_context == 0x1f)
+        return 0.0f;
     return 1.0f;
 }
 
@@ -2517,10 +2505,8 @@ static f32 Condition_ShouldAttackOpponent(AISYS_s *, AISCRIPTPROCESS_s *, AIPACK
 static f32 Condition_InSwamp(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *, void *) {
     if (packet != NULL && packet->owner != NULL) {
         GameObject_s *object = packet->owner->apiobj.objptr;
-        f32 in_swamp = 0.0f;
-        if (object != NULL)
-            in_swamp = object->apiobj.field_0x27f == 9 ? 1.0f : 0.0f;
-        return in_swamp;
+        if (object != NULL && object->apiobj.field_0x27f == 9)
+            return 1.0f;
     }
     return 0.0f;
 }
