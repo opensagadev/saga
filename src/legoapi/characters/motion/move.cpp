@@ -886,11 +886,12 @@ extern i16 id_JUMBOHOMINGDROID;
 extern i16 id_GAMORREANGUARD, id_PRINCESSLEIASLAVE, id_LAMASU, id_TAUNWE;
 extern i16 id_PENGUIN, id_UMBRELLA, id_GLIDEPACK;
 
-static inline i16 JediWeaponIdle(GameObject_s *object) {
+static inline void JediWeaponIdle(GameObject_s *object) {
     if (((object->field_0xe22 & GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION) != 0 || object->weapon_scale_state == WEAPON_SCALE_EXTENDING) &&
         object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_ALT_WEAPON_IDLE] != NULL)
-        return CHARACTER_ANIMATION_ALT_WEAPON_IDLE;
-    return CHARACTER_ANIMATION_WEAPON_IDLE;
+        object->apiobj.anim_packet.requested_animation = CHARACTER_ANIMATION_ALT_WEAPON_IDLE;
+    else
+        object->apiobj.anim_packet.requested_animation = CHARACTER_ANIMATION_WEAPON_IDLE;
 }
 
 extern MechWeakPtr<MechObjectInterface, 4> BobaRocketTarget;
@@ -1167,32 +1168,35 @@ static void MoveAnim_Manage(GameObject_s *object, f32 movement_speed, i32 allow_
 }
 
 static void JumpAnimCode(GameObject_s *object) {
-    if (object->context_variant_flags < 0) {
+    if (object->jump_falling) {
         void **animations = object->apiobj.character_model->model_data_b;
+        i16 animation;
         if (object->action_movement_state == PLAYER_JUMP_MOVEMENT_COMBAT_ROLL &&
             animations[PLAYER_JUMP_ACTION_COMBAT_ROLL_FALL] != NULL) {
-            object->apiobj.anim_packet.requested_animation = PLAYER_JUMP_ACTION_COMBAT_ROLL_FALL;
-            return;
-        }
-        if (animations[PLAYER_JUMP_ACTION_FALL] != NULL) {
-            object->apiobj.anim_packet.requested_animation = PLAYER_JUMP_ACTION_FALL;
-            return;
-        }
-        object->apiobj.anim_packet.requested_animation = object->context_animation;
-        return;
-    }
-    ANIMPACKET_s *packet = &object->apiobj.anim_packet;
-    packet->requested_animation = object->context_animation;
-    const i32 state = object->action_movement_state;
-    if (object->context_animation != 0x49 && (state == 6 || state < 2 || state == 7 || state == 9)) {
-        if (!(packet->blending == 0 && object->context_animation == packet->animation_index &&
-              (packet->flags & 1) != 0)) {
-            object->airborne_input_timer = 0.0f;
+            animation = PLAYER_JUMP_ACTION_COMBAT_ROLL_FALL;
+        } else if (animations[PLAYER_JUMP_ACTION_FALL] != NULL) {
+            animation = PLAYER_JUMP_ACTION_FALL;
         } else {
-            object->airborne_input_timer += FRAMETIME;
-            if (object->airborne_input_timer >= 0.1f &&
-                (object->nearby_floor_distance == 2000000.0f || object->nearby_floor_distance > 0.35f)) {
-                object->context_variant_flags |= 0x80;
+            object->apiobj.anim_packet.requested_animation = object->context_animation;
+            return;
+        }
+        object->apiobj.anim_packet.requested_animation = animation;
+    } else {
+        ANIMPACKET_s *packet = &object->apiobj.anim_packet;
+        packet->requested_animation = object->context_animation;
+        if (object->context_animation != 0x49) {
+            const u8 state = object->action_movement_state;
+            if (state < 2 || state == 6 || state == 7 || state == 9) {
+                if (packet->blending == 0 && object->context_animation == packet->animation_index &&
+                    (packet->flags & 1) != 0) {
+                    object->airborne_input_timer += FRAMETIME;
+                    if (object->airborne_input_timer >= 0.1f &&
+                        (object->nearby_floor_distance == 2000000.0f || object->nearby_floor_distance > 0.35f)) {
+                        object->jump_falling = 1;
+                    }
+                } else {
+                    object->airborne_input_timer = 0.0f;
+                }
             }
         }
     }
@@ -7930,10 +7934,10 @@ NUVEC *GetZapOrigin(GameObject_s *object) {
         i32 joint = config->weapon_shoot_joints[0];
         if (joint == -1 || object->apiobj.character_model->points_of_interest[joint] == NULL) {
             joint = config->weapon_joints[0];
+            if (joint == -1 || object->apiobj.character_model->points_of_interest[joint] == NULL)
+                return &object->apiobj.collision_position;
         }
-        if (joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
-            return reinterpret_cast<NUVEC *>(&object->joint_matrices[joint].m30);
-        }
+        return reinterpret_cast<NUVEC *>(&object->joint_matrices[joint].m30);
     }
     return &object->apiobj.collision_position;
 }
@@ -9979,6 +9983,43 @@ static inline void RequestFallOrIdle(GameObject_s *object) {
     }
 }
 
+// The same test written as one condition, as some of the creature animators have it: the
+// retail copies differ in shape, which decides where GCC places the shared idle request.
+static inline void RequestFallOrGroundedIdle(GameObject_s *object) {
+    ANIMPACKET_s &packet = object->apiobj.anim_packet;
+    packet.requested_animation = CHARACTER_ANIMATION_FALL;
+    if (object->character_context == CHARACTER_CONTEXT_DOOMED)
+        return;
+    if (object->apiobj.field_0x27d != 0 ||
+        ((object->ground_contact_grace_timer > 0.0f ||
+          object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL ||
+          (object->fall_animation_timer < 0.2f && object->nearby_floor_distance != 2000000.0f &&
+           object->nearby_floor_distance < 0.25f && object->apiobj.velocity.y < 0.0f)) &&
+         (!(GetGameCharacterData(object)->field_0x28 > 0.0f) ||
+          object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL))) {
+        packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
+    }
+}
+
+// Animate_JEDI's copy of the fall test, written as early returns.
+static inline void RequestJediFallOrIdle(GameObject_s *object) {
+    ANIMPACKET_s &packet = object->apiobj.anim_packet;
+    packet.requested_animation = CHARACTER_ANIMATION_FALL;
+    if (object->character_context == CHARACTER_CONTEXT_DOOMED)
+        return;
+    if (object->apiobj.field_0x27d == 0) {
+        if (!(object->ground_contact_grace_timer > 0.0f ||
+              object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL ||
+              (object->fall_animation_timer < 0.2f && object->nearby_floor_distance != 2000000.0f &&
+               object->nearby_floor_distance < 0.25f && object->apiobj.velocity.y < 0.0f)))
+            return;
+        if (GetGameCharacterData(object)->field_0x28 > 0.0f &&
+            object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] != NULL)
+            return;
+    }
+    packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
+}
+
 void Animate_CHARACTER(GameObject_s *object) {
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
     if (object->id == id_JABBA && WORLD != NULL && WORLD->current_level == HUB_LDATA) {
@@ -10264,7 +10305,11 @@ void Animate_BEAST(GameObject_s *object) {
     }
 
     UpdateCharacterIdle(object);
-    if (IsFallAnimation(object, packet.requested_animation)) {
+    const i16 animation = packet.requested_animation;
+    if (animation == CHARACTER_ANIMATION_FALL ||
+        ((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
+         (animation == CHARACTER_ANIMATION_FALL_VARIANT_40 || animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
+          animation == CHARACTER_ANIMATION_FALL_VARIANT_76))) {
         object->fall_animation_timer += FRAMETIME;
     } else {
         object->fall_animation_timer = 0.0f;
@@ -10283,7 +10328,7 @@ void Animate_WEIRDO(GameObject_s *object) {
     if ((CInfo[object->character_context].flags & CHARACTER_CONTEXT_INFO_FLAG_OWNS_ANIMATION) != 0) {
         packet.requested_animation = object->context_animation;
     } else {
-        RequestFallOrIdle(object);
+        RequestFallOrGroundedIdle(object);
 
         if (object->character_context == CHARACTER_CONTEXT_JUMP) {
             JumpAnimCode(object);
@@ -10388,45 +10433,53 @@ void Animate_JEDI(GameObject_s *object) {
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
 
     if (object->force_weapon_idle) {
-        packet.requested_animation = JediWeaponIdle(object);
+        JediWeaponIdle(object);
     } else if ((CInfo[object->character_context].flags & CHARACTER_CONTEXT_INFO_FLAG_OWNS_ANIMATION) != 0) {
         packet.requested_animation = object->context_animation;
     } else {
-        RequestFallOrIdle(object);
+        RequestJediFallOrIdle(object);
 
-        if (object->field_0x7a5 == CHARACTER_CONTEXT_JUMP) {
+        if (object->character_context == CHARACTER_CONTEXT_JUMP) {
             JumpAnimCode(object);
         } else if (UseFallAnim(object) != 0) {
             packet.requested_animation = CHARACTER_ANIMATION_FALL;
-        } else if (object->field_0x7a5 == CHARACTER_CONTEXT_FORCE_PUSH) {
-            if ((object->action_flags & GAMEOBJECT_ACTION_FLAG_FORCE_PUSH_WEAPON_IDLE_MASK) != 0) {
-                packet.requested_animation = JediWeaponIdle(object);
-            } else {
-                packet.requested_animation =
-                    object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_ALT_WEAPON_IDLE] != NULL
-                        ? CHARACTER_ANIMATION_ALT_WEAPON_IDLE
-                        : CHARACTER_ANIMATION_WEAPON_IDLE;
-            }
-        } else if (object->field_0x7a5 == CHARACTER_CONTEXT_FORCE_DEFLECT ||
-                   object->field_0x7a5 == CHARACTER_CONTEXT_FORCE_THROW ||
-                   object->field_0x7a5 == CHARACTER_CONTEXT_FORCE) {
-            packet.requested_animation = JediWeaponIdle(object);
-        } else if (packet.requested_animation != CHARACTER_ANIMATION_FALL) {
-            GAMEPAD_s *pad = object->pad_gamepad;
-            if ((pad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 && pad->input_magnitude > 0.0f) {
-                if (object->id == id_YODA || object->id == id_YODAGHOST) {
-                    packet.requested_animation = CHARACTER_ANIMATION_SABER_TIPTOE;
-                } else {
-                    const GAMECHARACTERDATA *game_character =
-                        static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-                    const i32 allow_tiptoe =
-                        (game_character->flags_090 & GAMECHARACTER_FLAG_DISABLE_TIPTOE) == 0 ? 1 : 0;
-                    MoveAnim_Manage(object, pad->input_magnitude, allow_tiptoe, 1);
-                }
-            } else if (((object->field_0xe22 & GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION) != 0 ||
-                        object->weapon_scale_state == WEAPON_SCALE_EXTENDING) &&
-                       object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_ALT_IDLE] != NULL) {
-                packet.requested_animation = CHARACTER_ANIMATION_ALT_IDLE;
+        } else {
+            switch (object->character_context) {
+                case CHARACTER_CONTEXT_FORCE_PUSH:
+                    if ((object->action_flags & GAMEOBJECT_ACTION_FLAG_FORCE_PUSH_WEAPON_IDLE_MASK) != 0) {
+                        JediWeaponIdle(object);
+                    } else {
+                        packet.requested_animation =
+                            object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_ALT_WEAPON_IDLE] != NULL
+                                ? CHARACTER_ANIMATION_ALT_WEAPON_IDLE
+                                : CHARACTER_ANIMATION_WEAPON_IDLE;
+                    }
+                    break;
+                case CHARACTER_CONTEXT_FORCE_DEFLECT:
+                case CHARACTER_CONTEXT_FORCE_THROW:
+                case CHARACTER_CONTEXT_FORCE:
+                    JediWeaponIdle(object);
+                    break;
+                default:
+                    if (packet.requested_animation != CHARACTER_ANIMATION_FALL) {
+                        GAMEPAD_s *pad = object->pad_gamepad;
+                        if ((pad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 && pad->input_magnitude > 0.0f) {
+                            if (object->id == id_YODA || object->id == id_YODAGHOST) {
+                                packet.requested_animation = CHARACTER_ANIMATION_SABER_TIPTOE;
+                            } else {
+                                const GAMECHARACTERDATA *game_character =
+                                    static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+                                const i32 allow_tiptoe =
+                                    (game_character->flags_090 & GAMECHARACTER_FLAG_DISABLE_TIPTOE) == 0 ? 1 : 0;
+                                MoveAnim_Manage(object, pad->input_magnitude, allow_tiptoe, 1);
+                            }
+                        } else if (((object->field_0xe22 & GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION) != 0 ||
+                                    object->weapon_scale_state == WEAPON_SCALE_EXTENDING) &&
+                                   object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_ALT_IDLE] != NULL) {
+                            packet.requested_animation = CHARACTER_ANIMATION_ALT_IDLE;
+                        }
+                    }
+                    break;
             }
         }
 
@@ -10489,16 +10542,18 @@ void Animate_ASTROMECH(GameObject_s *object) {
                         : CHARACTER_ANIMATION_FALL;
             }
         } else {
-            RequestFallOrIdle(object);
+            RequestFallOrGroundedIdle(object);
 
             if (object->character_context == 0) {
                 packet.requested_animation = object->pad_gamepad->input_magnitude > 0.0f ? 37 : 36;
-            } else if (UseFallAnim(object)) {
+            } else if (!UseFallAnim(object)) {
+                if (packet.requested_animation != CHARACTER_ANIMATION_FALL &&
+                    (object->pad_gamepad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 &&
+                    object->pad_gamepad->input_magnitude > 0.0f) {
+                    packet.requested_animation = CHARACTER_ANIMATION_WALK;
+                }
+            } else {
                 packet.requested_animation = CHARACTER_ANIMATION_FALL;
-            } else if (packet.requested_animation != CHARACTER_ANIMATION_FALL &&
-                       (object->pad_gamepad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 &&
-                       object->pad_gamepad->input_magnitude > 0.0f) {
-                packet.requested_animation = CHARACTER_ANIMATION_WALK;
             }
         }
     } else {
@@ -11701,14 +11756,15 @@ void Move_WALKER(GameObject_s *object) {
 
 void Animate_WALKER(GameObject_s *object) {
     GAMEPAD_s *pad = object->pad_gamepad;
+    ANIMPACKET_s &packet = object->apiobj.anim_packet;
     if ((CInfo[object->character_context].flags & CHARACTER_CONTEXT_INFO_FLAG_OWNS_ANIMATION) != 0) {
-        object->apiobj.anim_packet.requested_animation = object->context_animation;
+        packet.requested_animation = object->context_animation;
         return;
     }
 
-    object->apiobj.anim_packet.requested_animation = CHARACTER_ANIMATION_IDLE;
+    packet.requested_animation = CHARACTER_ANIMATION_IDLE;
     if ((pad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 && pad->input_magnitude > 0.0f) {
-        object->apiobj.anim_packet.requested_animation = CHARACTER_ANIMATION_WALK;
+        packet.requested_animation = CHARACTER_ANIMATION_WALK;
     }
 }
 
@@ -11735,13 +11791,14 @@ void Move_HOVERDROID(GameObject_s *object) {
 }
 
 void Animate_HOVERDROID(GameObject_s *object) {
+    ANIMPACKET_s &packet = object->apiobj.anim_packet;
     if ((CInfo[object->character_context].flags & CHARACTER_CONTEXT_INFO_FLAG_OWNS_ANIMATION) != 0) {
-        object->apiobj.anim_packet.requested_animation = object->context_animation;
+        packet.requested_animation = object->context_animation;
     } else if (object->character_context == 0x1e &&
                object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] != NULL) {
-        object->apiobj.anim_packet.requested_animation = CHARACTER_ANIMATION_FALL;
+        packet.requested_animation = CHARACTER_ANIMATION_FALL;
     } else {
-        object->apiobj.anim_packet.requested_animation = CHARACTER_ANIMATION_IDLE;
+        packet.requested_animation = CHARACTER_ANIMATION_IDLE;
     }
 }
 
@@ -11788,7 +11845,7 @@ void Animate_CRITTER(GameObject_s *object) {
             return;
         }
     }
-    RequestFallOrIdle(object);
+    RequestFallOrGroundedIdle(object);
 
     if (!UseFallAnim(object)) {
         if (packet.requested_animation != CHARACTER_ANIMATION_FALL &&
@@ -12076,7 +12133,7 @@ void Animate_GEONOSIAN(GameObject_s *object) {
     if ((CInfo[object->character_context].flags & CHARACTER_CONTEXT_INFO_FLAG_OWNS_ANIMATION) != 0) {
         packet.requested_animation = object->context_animation;
     } else {
-        RequestFallOrIdle(object);
+        RequestFallOrGroundedIdle(object);
 
         if (UseFallAnim(object) != 0) {
             packet.requested_animation = CHARACTER_ANIMATION_FALL;
