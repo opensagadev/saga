@@ -146,10 +146,7 @@ static void CC_jedi(NUFPAR *parser);
 static void CC_jump_move_speed_scale(NUFPAR *parser);
 static void CC_layer(NUFPAR *parser);
 
-// Retail lays the named-layer loop out first with the numeric loop and the
-// mask updates as cold out-of-line blocks; always_inline keeps fnsplit from
-// outlining the numeric loop.
-static inline __attribute__((always_inline)) i32 ParseLayerMask(NUFPAR *parser, u32 *mask) {
+static inline i32 ParseLayerMask(NUFPAR *parser, u32 *mask) {
     i32 count = 0;
     *mask = 0;
     if (charconfig.named_layers == 0) {
@@ -604,7 +601,7 @@ static REDIRECT_TEXT_FILE_ATTR i32 RedirectTextFile(char *text, char *filename)
 #endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -662,7 +659,7 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
