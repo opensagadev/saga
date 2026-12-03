@@ -9928,10 +9928,10 @@ i32 UnicodeToIndexFast(vucharidx_s *map, i32 count, u16 unicode) {
         while (map[middle].unicode != unicode) {
             if (low + 1 == high) {
                 if (map[high].unicode == unicode)
-                    return map[high].index;
-                if (map[low].unicode == unicode)
-                    return map[low].index;
-                return -1;
+                    index = map[high].index;
+                else if (map[low].unicode == unicode)
+                    index = map[low].index;
+                return index;
             }
             if (unicode < map[middle].unicode) {
                 high = middle;
@@ -9940,7 +9940,7 @@ i32 UnicodeToIndexFast(vucharidx_s *map, i32 count, u16 unicode) {
                 low = middle;
                 middle = (high + middle) >> 1;
             } else if (high == low) {
-                return -1;
+                return index;
             }
         }
         index = map[middle].index;
