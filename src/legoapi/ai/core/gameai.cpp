@@ -921,7 +921,7 @@ void GameCreatureOpponentSelection(AISYS_s *system, i32 count, APIOBJECT_s **obj
                             metric -= 0.5f;
                         if ((baddy->ai_awareness_mask >> goody->field_0x289) & 1) {
                             if (packet->pending_opponent == NULL) {
-                                if (!(packet->runtime_flags & 2) ||
+                                if (!packet->requires_los ||
                                     ((WORLD->api_object_sys->line_of_sight[baddy->field_0x289] >> goody->field_0x289) &
                                      1) ||
                                     baddy_object->alert_target == goody) {
@@ -952,7 +952,7 @@ void GameCreatureOpponentSelection(AISYS_s *system, i32 count, APIOBJECT_s **obj
                         if (packet->opponent_object == baddy)
                             metric -= 0.5f;
                         if (((goody->ai_awareness_mask >> baddy->field_0x289) & 1) &&
-                            (!(packet->runtime_flags & 2) ||
+                            (!packet->requires_los ||
                              ((WORLD->api_object_sys->line_of_sight[goody->field_0x289] >> baddy->field_0x289) & 1))) {
                             if (packet->pending_opponent_metric > metric ||
                                 (packet->pending_opponent != NULL && packet->pending_opponent->objptr != NULL &&
@@ -2238,7 +2238,7 @@ void GameAIProcess() {
                 }
             } else if ((object->ai.capabilities & (LEGO_AIPATHCNX_R2D2GLIDE | LEGO_AIPATHCNX_JUMP)) == 0 ||
                        object->field_0xe31 != 0) {
-                object->ai.field_0x1e6 |= AIPACKET_RUNTIME_USING_PATH_WAYPOINT;
+                object->ai.using_path_waypoint = 1;
             } else {
                 object->pad_gamepad->buttons_pressed |= GAMEPAD_JUMP;
                 object->apiobj.movement_stuck_time = 0.0f;
@@ -2337,12 +2337,12 @@ void GameAIProcess() {
                     AddGameDebris(WORLD->debris_sys, 0x5c, &object->apiobj.collision_position);
                     goto ai_combat;
                 }
-                if ((object->ai.field_0x1e6 & AIPACKET_RUNTIME_ROUTE_SELECTED) != 0) {
+                if (object->ai.route_selected) {
                     object->ai.current_route = 0xff;
                     object->route_character_id = -1;
                     object->field_0xf14 = 0;
-                } else if ((object->ai.field_0x1e6 & AIPACKET_RUNTIME_USING_PATH_WAYPOINT) != 0 &&
-                           ((object->ai.field_0x1e6 & AIPACKET_RUNTIME_PATH_BLOCKED) != 0 ||
+                } else if (object->ai.using_path_waypoint &&
+                           (object->ai.path_blocked ||
                             (object->ai.path_info.connection != NULL &&
                              object->ai.path_info.connection->route_mask != 0))) {
                     if (object->route_cycle_complete) {
@@ -2394,7 +2394,7 @@ void GameAIProcess() {
                     object->route_search_index = 0;
                 }
             }
-        } else if ((object->ai.field_0x1e6 & AIPACKET_RUNTIME_USING_PATH_WAYPOINT) != 0) {
+        } else if (object->ai.using_path_waypoint) {
             AISysFindRoute(&object->ai);
         }
         goto ai_combat;

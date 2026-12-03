@@ -1590,7 +1590,7 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
 
     AICREATURE &creature = system->creatures[object->ai.field_0x134];
     object->ai.creature_set = creature.set;
-    object->ai.field_0x1e6 &= ~4u;
+    object->ai.zero_acceleration = 0;
     object->ai.wall_spline_mode = creature.flags & AI_CREATURE_FLAG_FORMATION_REVERSED;
     object->apiobj.heardistance = creature.hear_distance;
     object->apiobj.maxviewheight = creature.max_view_height;
@@ -2439,8 +2439,8 @@ void MovePlayer(GameObject_s *object) {
             f32 run_speed = object->run_speed_override == 1000000000.0f ? data->run_speed : object->run_speed_override;
             f32 walk_speed =
                 object->walk_speed_override == 1000000000.0f ? data->walk_speed : object->walk_speed_override;
-            pad->input_magnitude = (object->ai.runtime_flags & 4) ? 0.0f : pad->input_magnitude * run_speed;
-            if ((object->ai.runtime_flags & 8) == 0 && pad->input_magnitude < data->tiptoe_speed * 0.5f)
+            pad->input_magnitude = object->ai.zero_acceleration ? 0.0f : pad->input_magnitude * run_speed;
+            if (!object->ai.special_move && pad->input_magnitude < data->tiptoe_speed * 0.5f)
                 pad->input_magnitude = 0.0f;
             if (!object->ai.movement_transient) {
                 if (object->ai.goal_speed_mode == 1 && !(pad->input_magnitude <= walk_speed))

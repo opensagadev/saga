@@ -3013,7 +3013,7 @@ static f32 Condition_OpponentToLocatorY(AISYS *sys, AISCRIPTPROCESS *processor, 
 
 static f32 Condition_PathBlocked(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *) {
     // The script condition tests the waypoint bit (0x40), not the route-failure bit (0x20).
-    return packet != NULL && (packet->runtime_flags & AIPACKET_RUNTIME_USING_PATH_WAYPOINT) != 0 ? 1.0f : 0.0f;
+    return packet != NULL && packet->using_path_waypoint ? 1.0f : 0.0f;
 }
 
 __used__ static f32 Condition_InterruptID(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *, char *, void *) {
@@ -11658,7 +11658,7 @@ __used__ static i32 Action_GoToLocator(AISYS *sys, AISCRIPTPROCESS *processor, A
             }
             return 0;
         }
-        if ((packet->field_0x1e6 & 0x40) != 0 &&
+        if (packet->using_path_waypoint &&
             (processor->action_data_1 & GO_TO_LOCATOR_MUST_REACH_DESTINATION) != 0 &&
             AIBigJumpToDestinationFn != NULL) {
             return AIBigJumpToDestinationFn(&packet->owner->apiobj, &locator->position) != 0;
@@ -12244,7 +12244,7 @@ extern "C" {
                 if (((target_packet->path_info.flags & AIPATHINFO_FLAG_ON_PATH) != 0 ||
                      packet->path_info.connection != target_packet->path_info.connection) &&
                     packet->path_info.connection != NULL && target_packet->path_info.connection != NULL &&
-                    (packet->runtime_flags & AIPACKET_RUNTIME_ROUTE_SELECTED) == 0) {
+                    !packet->route_selected) {
                     const u8 object_direction = packet->path_info.connection->direction_a;
                     const u8 target_direction = target_packet->path_info.connection->direction_a;
                     if (path->route_matrix[object_direction][target_direction] != 0xff ||
@@ -12434,7 +12434,7 @@ void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *objec
                 fabsf(packet->fallback_path_info.dist * destination_connection->distance),
                 fabsf((1.0f - packet->fallback_path_info.dist) * destination_connection->distance)};
             if (packet->current_route != 0xff) {
-                packet->runtime_flags |= 0x10;
+                packet->route_selected = 1;
             }
             u32 attempted_routes = 0;
             f32 best_distance = FLT_MAX;
@@ -12468,7 +12468,7 @@ void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *objec
                             best_distance = candidate;
                             goal_index = destination_connection->node_indices[0];
                             direction = packet->path_info.direction;
-                            packet->runtime_flags &= static_cast<u8>(~0x10);
+                            packet->route_selected = 0;
                         }
                     }
                     {
@@ -12487,7 +12487,7 @@ void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *objec
                             best_distance = candidate;
                             goal_index = destination_connection->node_indices[1];
                             direction = packet->path_info.direction;
-                            packet->runtime_flags &= static_cast<u8>(~0x10);
+                            packet->route_selected = 0;
                         }
                     }
                 }
@@ -12508,7 +12508,7 @@ void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *objec
                             best_distance = candidate;
                             goal_index = destination_connection->node_indices[0];
                             direction = packet->path_info.direction == 0;
-                            packet->runtime_flags &= static_cast<u8>(~0x10);
+                            packet->route_selected = 0;
                         }
                     }
                     {
@@ -12527,11 +12527,11 @@ void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *objec
                             best_distance = candidate;
                             goal_index = destination_connection->node_indices[1];
                             direction = packet->path_info.direction == 0;
-                            packet->runtime_flags &= static_cast<u8>(~0x10);
+                            packet->route_selected = 0;
                         }
                     }
                 }
-                if ((packet->runtime_flags & 0x10) == 0) {
+                if (!packet->route_selected) {
                     break;
                 }
                 if (packet->current_route != 0xff) {
@@ -12586,7 +12586,7 @@ void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *objec
             packet->movement_event_flags |= 0x20;
         }
         if (PreparingForSpecialMoveFn(packet, object, checks) != 0) {
-            packet->runtime_flags |= 8;
+            packet->special_move = 1;
             packet->movement_event_flags |= 0x40;
             return;
         }
@@ -12595,7 +12595,7 @@ void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *objec
     u32 flags = current->traversal_flags[packet->path_info.direction];
     if ((flags & 0xd8000000) != 0) {
         packet->movement_destination = path->nodes[current->node_indices[packet->path_info.direction]].position;
-        packet->runtime_flags |= 0x40;
+        packet->using_path_waypoint = 1;
         packet->movement_stopping_distance = 0.0f;
         packet->frame_state = flags;
         return;
@@ -12658,14 +12658,15 @@ void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *objec
         if ((flags & 0xdfffffff) != 0) {
             if ((flags & 0xd8000000) != 0) {
                 packet->movement_destination = object->position;
-                packet->runtime_flags |= 0x40;
+                packet->using_path_waypoint = 1;
                 packet->movement_stopping_distance = 0.0f;
                 packet->frame_state = flags;
                 return;
             }
             if ((packet->capabilities & flags) == 0) {
                 packet->frame_state = next->traversal_flags[direction];
-                packet->runtime_flags |= 0x60;
+                packet->path_blocked = 1;
+                packet->using_path_waypoint = 1;
                 next = NULL;
             } else {
                 packet->navigation_flags |= 1;
@@ -12677,7 +12678,7 @@ void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *objec
                 target = packet->fallback_destination;
             } else {
                 target = path->nodes[next->node_indices[direction]].position;
-                packet->runtime_flags |= 8;
+                packet->special_move = 1;
             }
             if (WithinConnection(system, &target, packet->path_info.path, current, checks, packet->path_info.connection,
                                  packet->current_route, object->field_0x289, NULL, object->collision_radius, 0) == 0) {
@@ -12692,7 +12693,7 @@ void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *objec
                             target.x = packet->left_diversion.x;
                             target.y = packet->left_diversion.y;
                             target.z = packet->left_diversion.z;
-                            packet->runtime_flags |= 8;
+                            packet->special_move = 1;
                             use_left = true;
                         }
                     }
@@ -12702,7 +12703,7 @@ void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *objec
                         NuVecSub(&offset, &target, &object->position);
                         if (NuAngSub(NuAtan2D(offset.x, offset.z), angle) > 0) {
                             target = packet->right_diversion;
-                            packet->runtime_flags |= 8;
+                            packet->special_move = 1;
                         }
                     }
                 } else {
@@ -12721,7 +12722,7 @@ void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *objec
     if (NuVecDistSqr(&packet->movement_destination, &object->position, &offset) < 1.0f) {
         packet->movement_destination = object->position;
     }
-    packet->runtime_flags |= 0x40;
+    packet->using_path_waypoint = 1;
 }
 
 void AIMoveToDestinationAvoidingCamera(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object, i32 checks) {
@@ -13021,7 +13022,7 @@ void AIWander(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *object, i32 chec
         return;
     }
 
-    packet->runtime_flags |= AIPACKET_RUNTIME_SPECIAL_MOVE;
+    packet->special_move = 1;
     if (WithinConnection(system, &packet->terrain_origin, packet->path_info.path, packet->movement_target, checks,
                          packet->path_info.connection, packet->current_route, object->field_0x289, NULL,
                          object->collision_radius, 0) == 0) {
@@ -13113,7 +13114,7 @@ extern "C" {
 
             packet->movement_mode = AIPACKET_MOVEMENT_NONE;
         } else {
-            packet->field_0x1e6 |= AIPACKET_RUNTIME_SPECIAL_MOVE;
+            packet->special_move = 1;
             packet->field_0x1e7 |= AIPACKET_MOVEMENT_SPECIAL_HANDLED;
         }
     }
@@ -13127,13 +13128,13 @@ extern "C" {
             processor = primary_processor;
         }
 
-        if ((packet->field_0x1e6 & AIPACKET_RUNTIME_INITIALISED) == 0) {
+        if (!packet->initialised) {
             AISTATE *saved_state = primary_processor->state;
             if (AIScriptSetStateByName(primary_processor, "Initialise") != 0) {
                 AIScriptProcess(system, object, packet, primary_processor, 0.0f);
                 AIScriptSetState(primary_processor, saved_state);
             }
-            packet->field_0x1e6 |= AIPACKET_RUNTIME_INITIALISED;
+            packet->initialised = 1;
         }
 
         if (process_ai != 0) {

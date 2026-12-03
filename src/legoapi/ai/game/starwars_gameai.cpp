@@ -228,7 +228,7 @@ i32 StarWars_PrepareR2D2Glide(AIPACKET_s *packet, APIOBJECT_s *object, i32) {
         }
         NuVecScale(&offset, &offset, radius / connection->horizontal_distance);
         NuVecAdd(&packet->movement_destination, &source->position, &offset);
-        packet->runtime_flags |= 0x80;
+        packet->destination_overridden = 1;
         packet->movement_stopping_distance = 0.0f;
         object->collision_priority |= 0x2000;
         return 1;
@@ -265,7 +265,7 @@ static i32 StarWars_PrepareBigJump(AIPACKET_s *packet, APIOBJECT_s *object, i32)
     }
     if ((packet->path_info.connection->traversal_flags[packet->path_info.direction] & 0x800) != 0) {
         packet->movement_destination = nodes[source_index].position;
-        packet->runtime_flags |= 0x80;
+        packet->destination_overridden = 1;
         packet->movement_stopping_distance = 0.0f;
         object->collision_priority |= 0x2000;
         return 1;
@@ -596,7 +596,7 @@ i32 StarWars_PrepareJump(AIPACKET_s *packet, APIOBJECT_s *object, i32 checks) {
     flags = connection->traversal_flags[direction];
     if ((flags & 0x800) != 0) {
         packet->path_connection_state = 1;
-        packet->runtime_flags |= 0x80;
+        packet->destination_overridden = 1;
     }
     switch (packet->path_connection_state) {
         case 1:

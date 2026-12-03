@@ -317,10 +317,14 @@ typedef struct AIPACKET_s {
         u8 runtime_flags;
         u8 field_0x1e6;
         struct {
-            u8 : 1;
+            u8 initialised : 1;
             u8 requires_los : 1;
             u8 zero_acceleration : 1;
-            u8 : 5;
+            u8 special_move : 1;
+            u8 route_selected : 1;
+            u8 path_blocked : 1;
+            u8 using_path_waypoint : 1;
+            u8 destination_overridden : 1;
         };
     };
     union {
