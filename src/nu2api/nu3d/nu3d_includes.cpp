@@ -6427,11 +6427,11 @@ nuanimdatachunk_s *NuAnimDataChunkCreate(i32 curve_set_count) {
 
 extern "C" {
     void *NuAnimDataCreate(i32 chunk_count) {
-        const u32 allocation_size = static_cast<u32>(chunk_count) * sizeof(void *) + 0x10;
-        u8 *animation = static_cast<u8 *>(NU_ALLOC(allocation_size, 4, 1, "", 0));
+        const u32 allocation_size = sizeof(nuanimdata_s) + chunk_count * sizeof(nuanimdatachunk_s *);
+        nuanimdata_s *animation = static_cast<nuanimdata_s *>(NU_ALLOC(allocation_size, 4, 1, "", 0));
         memset(animation, 0, allocation_size);
-        *reinterpret_cast<i32 *>(animation + 8) = chunk_count;
-        *reinterpret_cast<void ***>(animation + 0xc) = reinterpret_cast<void **>(animation + 0x10);
+        animation->chunks = reinterpret_cast<nuanimdatachunk_s **>(animation + 1);
+        animation->chunk_count = chunk_count;
         return animation;
     }
 
