@@ -1925,7 +1925,8 @@ struct GIZSPINNER_s {
     GIZSPINNERARM_s arms[8]; // 0x0b4
     f32 output_pause_time;
     f32 field_0x2d8;
-    f32 animation_points[9];   // 0x2dc
+    f32 return_speed;          // 0x2dc, auto-return animation speed
+    f32 output_points[8];      // 0x2e0, animation frame of each output
     GAMEANTINODE_s *anti_node; // 0x300
 };
 DECOMP_ASSERT(sizeof(GIZSPINNER_s) == 0x304, "GIZSPINNER_s ABI");
@@ -1937,7 +1938,8 @@ DECOMP_ASSERT(offsetof(GIZSPINNER_s, flags) == 0xac, "GIZSPINNER flags offset");
 DECOMP_ASSERT(offsetof(GIZSPINNER_s, platform_id) == 0xae, "GIZSPINNER platform offset");
 DECOMP_ASSERT(offsetof(GIZSPINNER_s, arms) == 0xb4, "GIZSPINNER arms offset");
 DECOMP_ASSERT(offsetof(GIZSPINNER_s, output_pause_time) == 0x2d4, "GIZSPINNER output pause offset");
-DECOMP_ASSERT(offsetof(GIZSPINNER_s, animation_points) == 0x2dc, "GIZSPINNER animation-points offset");
+DECOMP_ASSERT(offsetof(GIZSPINNER_s, return_speed) == 0x2dc, "GIZSPINNER return-speed offset");
+DECOMP_ASSERT(offsetof(GIZSPINNER_s, output_points) == 0x2e0, "GIZSPINNER output-points offset");
 DECOMP_ASSERT(offsetof(GIZSPINNER_s, anti_node) == 0x300, "GIZSPINNER antinode offset");
 struct GIZTURRETSYS_s;
 struct GRABBER_s {
