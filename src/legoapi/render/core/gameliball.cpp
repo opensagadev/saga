@@ -12947,7 +12947,8 @@ static void edanimRender() {
 
         if (edanim_particle_mode) {
             edanimRenderParticleEmitters(edanim_nearest_param_id);
-        } else if (edanim_sound_mode != 0) {
+        }
+        if (edanim_sound_mode) {
             edanimRenderSoundEmitters(edanim_nearest_param_id);
         }
     }
