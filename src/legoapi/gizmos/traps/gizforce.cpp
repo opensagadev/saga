@@ -622,7 +622,7 @@ static void GizForces_Draw(void *world_ptr, void *data, float) {
             EnableShadowMapRendering(0);
         }
         if ((force->config_flags & GIZFORCE_CONFIG_ALONG_SOCKET) != 0) {
-            if ((force->runtime_flags & GIZFORCE_RUNTIME_ALONG_SOCKET_HIDDEN) == 0) {
+            if (!force->runtime_along_socket_hidden) {
                 continue;
             }
 
@@ -807,7 +807,7 @@ static __attribute__((noinline, noclone)) i32 GizForces_HitBody(void *world_ptr,
 
 static i32 GizForces_HitBody(void *world_ptr, GIZFORCE_s *force, i32 player_index) {
     if ((force->config_flags & GIZFORCE_CONFIG_HIT_TEST_TYPE_0) != 0) {
-        force->runtime_flags |= GIZFORCE_RUNTIME_PENDING_COMPLETION;
+        force->runtime_pending_completion = 1;
     } else {
         if ((force->config_flags & GIZFORCE_CONFIG_HIT_TEST_TYPE_1) == 0) {
             return 0;
@@ -1158,7 +1158,7 @@ static void GizForces_Reset(void *world_ptr, void *data, void *progress_ptr) {
                 if (NuSpecialExistsFn(&object->special) != 0) {
                     object_data->platform_id = FindPlatInst(NuSpecialGetInstanceix(&object->special));
                     if (object_data->platform_id != -1) {
-                        force->runtime_flags |= GIZFORCE_RUNTIME_HAS_PLATFORM;
+                        force->runtime_has_platform = 1;
                     }
                 }
             }
@@ -1353,7 +1353,7 @@ static i32 GizForces_Load(void *world_ptr, void *data) {
                     EdFileRead(blowup_name, name_length);
                     force.blowup_type = static_cast<i16>(GizmoBlowupGetNameTableId(blowup_name));
                     if (force.blowup_type != -1) {
-                        force.runtime_flags |= GIZFORCE_RUNTIME_PENDING_BLOWUP_TYPE;
+                        force.runtime_pending_blowup_type = 1;
                     }
                 }
                 force.pickup_count = EdFileReadShort();
@@ -1406,9 +1406,9 @@ static void GizForces_PostLoad(void *world_ptr, void *data) {
 
     GIZFORCE_s *force = force_sys->forces;
     for (i32 index = 0; index < force_sys->count; ++index, ++force) {
-        if ((force->runtime_flags & GIZFORCE_RUNTIME_PENDING_BLOWUP_TYPE) != 0) {
+        if (force->runtime_pending_blowup_type) {
             force->blowup_type = static_cast<i16>(GizmoBlowupGetTypeFromNameTableId(world, force->blowup_type));
-            force->runtime_flags &= ~GIZFORCE_RUNTIME_PENDING_BLOWUP_TYPE;
+            force->runtime_pending_blowup_type = 0;
         }
     }
 }
@@ -1515,11 +1515,11 @@ PART_s *GizForce_Throw(GameObject_s *object, GIZFORCE_s *force, float speed, flo
 
 i32 GizForce_Complete(GIZFORCE_s *force) {
     if ((force->config_flags & GIZFORCE_CONFIG_WAIT_FOR_FORCE_RANGE) != 0 ||
-        (force->force_range > 0.0f && (force->runtime_flags & GIZFORCE_RUNTIME_FORCE_RANGE_COMPLETE) == 0)) {
+        (force->force_range > 0.0f && !force->runtime_force_range_complete)) {
         return 0;
     }
     if ((force->config_flags & GIZFORCE_CONFIG_ALONG_SOCKET) != 0 &&
-        (force->runtime_flags & GIZFORCE_RUNTIME_ALONG_SOCKET_HIDDEN) == 0) {
+        !force->runtime_along_socket_hidden) {
         return 0;
     }
     return GizForce_AnimComplete(force);
@@ -1598,7 +1598,7 @@ void GizForce_PlayForwards(GIZFORCE_s *force) {
 }
 
 i32 GizForce_StoodOnForce(GIZFORCE_s *force, GameObject_s *object) {
-    if ((force->runtime_flags & GIZFORCE_RUNTIME_HAS_PLATFORM) == 0 || object->field_0x1078 == -1) {
+    if (!force->runtime_has_platform || object->field_0x1078 == -1) {
         return 0;
     }
     for (GAMEANIMOBJ_s *anim_object = force->anim_set->objects; anim_object != NULL; anim_object = anim_object->next) {
@@ -1756,7 +1756,7 @@ i32 GizForce_FindBestForceTarget(GIZFORCESYS_s *force_sys, GameObject_s *object)
                 } else if ((oldest->force->field_0xaa & 0x80) == 0) {
                     NuVecSub(&direction, &oldest->force->position, &object->apiobj.collision_position);
                     clear = GameRayCast(&object->apiobj.collision_position, &direction, 0.0f, 0) == 0;
-                    if (!clear && (oldest->force->runtime_flags & 1) != 0 && TerrainPlatId() != -1) {
+                    if (!clear && oldest->force->runtime_has_platform && TerrainPlatId() != -1) {
                         for (GAMEANIMOBJ_s *animation = oldest->force->anim_set->objects; animation != NULL;
                              animation = animation->next) {
                             const GIZFORCEANIMDATA_s *data = static_cast<GIZFORCEANIMDATA_s *>(animation->object_data);
