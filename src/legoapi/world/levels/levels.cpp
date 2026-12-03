@@ -1846,15 +1846,15 @@ load_type_done:
         static const char *crawl_music[] = {
             "Ep1_TextCrawl", "Ep2_TextCrawl", "Ep3_TextCrawl", "Ep4_TextCrawl", "Ep5_TextCrawl", "Ep6_TextCrawl",
         };
-        const i32 episode = Area == -1 ? -1 : static_cast<i8>(ADataList[Area].episode_index);
-        if (!(Arcade == 0 && episode != -1)) {
-            GamePlayMusic(TITLES_LDATA, 0, &Game.options_save);
-        } else {
-            const i32 handle = music_man.GetTrackHandle(TRACK_CLASS_QUIET, crawl_music[episode]);
+        if (Arcade == 0 && Area != -1 && static_cast<i8>(ADataList[Area].episode_index) != -1) {
+            const i32 handle =
+                music_man.GetTrackHandle(TRACK_CLASS_QUIET, crawl_music[static_cast<i8>(ADataList[Area].episode_index)]);
             music_man.SelectTrackByHandle(TRACK_CLASS_QUIET, handle);
             if (music_man.GetTrackHandle(TRACK_CLASS_QUIET, NULL) != -1) {
                 music_man.PlayTrack(TRACK_CLASS_QUIET);
             }
+        } else {
+            GamePlayMusic(TITLES_LDATA, 0, &Game.options_save);
         }
     }
     bgPostRequest(LoadAreaData, NULL, NULL, 0);
