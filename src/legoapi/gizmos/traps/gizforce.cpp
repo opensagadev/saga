@@ -605,8 +605,13 @@ static void GizForces_Draw(void *world_ptr, void *data, float) {
 
     GIZFORCE_s *force = force_sys->forces;
     for (i32 index = 0; index < force_sys->count; ++index, ++force) {
-        if (!force->progress_visible || static_cast<i8>(force->progress_flags) >= 0 ||
-            (force->room_id >= 0 && world->rooms_visible_ptr[force->room_id] == 0)) {
+        if (!force->progress_visible) {
+            continue;
+        }
+        if (!force->progress_draw_active) {
+            continue;
+        }
+        if (force->room_id >= 0 && world->rooms_visible_ptr[force->room_id] == 0) {
             continue;
         }
 
@@ -631,11 +636,12 @@ static void GizForces_Draw(void *world_ptr, void *data, float) {
             if ((force->config_flags & GIZFORCE_CONFIG_DRAW_REFLECTION) != 0) {
                 NUMTX_ALIGNED16 reflection_matrix;
                 if (MatrixReflection(draw_matrix, 2, draw_matrix->m31 + force->vertical_range,
-                                     WORLD->current_level->unknown_0cc, &reflection_matrix) != 0) {
-                    NuRndrStartReflectionRender(0);
-                    NuSpecialDrawAt(&force->along_socket, &reflection_matrix);
-                    NuRndrEndReflectionRender();
+                                     WORLD->current_level->unknown_0cc, &reflection_matrix) == 0) {
+                    continue;
                 }
+                NuRndrStartReflectionRender(0);
+                NuSpecialDrawAt(&force->along_socket, &reflection_matrix);
+                NuRndrEndReflectionRender();
             }
         }
     }
