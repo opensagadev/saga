@@ -7018,12 +7018,13 @@ i32 findrange(nugscn_s *scene, i32 first_joint) {
     // This helper's original C++ ABI names nugscn_s, but animation callers
     // pass the hierarchy object whose joint table starts at the same offsets.
     nuhgobj_s *object = reinterpret_cast<nuhgobj_s *>(scene);
-    const i32 joint_count = object->joint_count;
-    nuhgobjjoint_s *joints = object->joints;
-    const i32 parent_index = joints[first_joint].parent_index;
-    i32 end_joint = first_joint + 1;
-    while (end_joint < joint_count && joints[end_joint].parent_index != parent_index) {
-        ++end_joint;
+    i32 joint_count = object->joint_count;
+    i32 parent_index = object->joints[first_joint].parent_index;
+    i32 end_joint;
+    for (end_joint = first_joint + 1; end_joint < joint_count; end_joint++) {
+        if (parent_index == object->joints[end_joint].parent_index) {
+            break;
+        }
     }
     return end_joint - 1;
 }
