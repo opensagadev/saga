@@ -1286,23 +1286,23 @@ i32 GizSpinner_Spin(GIZSPINNER_s *spinner, i32 context) {
             return 2;
         }
         speed = spinner->animation_speed;
-        if ((context == 0x1e && (flags & 2) != 0) || (context != 0x1e && (flags & 2) == 0)) {
-            flags |= 1;
+        if ((context == 0x1e && (flags & 2) == 0) || (context != 0x1e && (flags & 2) != 0)) {
+            spinner->state_flags = flags & ~1u;
         } else {
-            flags &= ~1u;
+            spinner->state_flags = flags | 1;
         }
     } else {
         if (GameAnimSet_IsAnimationReset(spinner->anim_set) != 0) {
             return 2;
         }
         speed = -spinner->animation_speed;
+        flags = spinner->state_flags;
         if ((context == 0x1f && (flags & 2) == 0) || (context != 0x1f && (flags & 2) != 0)) {
-            flags |= 1;
+            spinner->state_flags = flags | 1;
         } else {
-            flags &= ~1u;
+            spinner->state_flags = flags & ~1u;
         }
     }
-    spinner->state_flags = flags;
 
     u16 step = static_cast<u16>(0x10000 / spinner->type);
     if ((spinner->state_flags & 1) != 0) {
