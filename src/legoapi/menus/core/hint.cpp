@@ -645,24 +645,21 @@ void RegisterWithHintSys(void (*update_fn)(HINT_s *, i32), HINT_s *hints, u32 *s
     initHintSys();
 }
 
-void Hint_CancelCurrent() {
-    HINT_s *hint = hintsys.active_hint;
-    if (hint != NULL) {
-        if (hint->display_duration != 0.0f && hint->display_duration - 0.5f > hintsys.display_elapsed)
-            hintsys.display_elapsed = hint->display_duration - 0.5f;
-        hint->field_0x20 = 0.0f;
-    }
-    HINTUIBUTTON_s *button = hintUIButton;
-    if (button->field_0x78 != NULL) {
+// Retracts the hint button and queues the next hint (NULL hides it): the slide
+// and fade animations restart from their current values.
+static inline void HintButton_SwitchTo(HINTUIBUTTON_s *button, HINT_s *hint) {
+    if (button->field_0x78 != hint) {
         const f32 blend_time = AlphaBlendTime;
-        button->field_0x7c = NULL;
+        button->field_0x7c = hint;
         const f32 position = *button->field_0x84;
         f32 *alpha = button->field_0x40;
         button->field_0x8c = -1.5f;
         button->field_0x90 = 0.0f;
         button->field_0x98 = 0.0f;
         button->field_0x88 = position;
-        button->field_0x78 = NULL;
+        if (hint == NULL) {
+            button->field_0x78 = NULL;
+        }
         button->field_0x94 = blend_time;
         const f32 alpha_value = *alpha;
         button->field_0xa0 = 0;
@@ -672,6 +669,17 @@ void Hint_CancelCurrent() {
         button->field_0x44 = alpha_value;
         button->field_0x50 = blend_time;
     }
+}
+
+void Hint_CancelCurrent() {
+    HINT_s *hint = hintsys.active_hint;
+    if (hint != NULL) {
+        if (hint->display_duration != 0.0f && hint->display_duration - 0.5f > hintsys.display_elapsed)
+            hintsys.display_elapsed = hint->display_duration - 0.5f;
+        hint->field_0x20 = 0.0f;
+    }
+    HINTUIBUTTON_s *button = hintUIButton;
+    HintButton_SwitchTo(button, NULL);
 }
 
 void Hint_Reset() {
@@ -689,25 +697,7 @@ void Hint_Reset() {
     hintsys.current_hint = 0;
 
     HINTUIBUTTON_s *button = hintUIButton;
-    if (button->field_0x78 != NULL) {
-        f32 alpha_blend_time = AlphaBlendTime;
-        button->field_0x7c = 0;
-        f32 field_0x84 = *button->field_0x84;
-        f32 *field_0x40 = button->field_0x40;
-        button->field_0x8c = -1.5f;
-        button->field_0x90 = 0.0f;
-        button->field_0x98 = 0.0f;
-        button->field_0x88 = field_0x84;
-        button->field_0x78 = NULL;
-        button->field_0x94 = alpha_blend_time;
-        f32 field_0x40_value = *field_0x40;
-        button->field_0xa0 = 0;
-        button->field_0x48 = 0.0f;
-        button->field_0x4c = 0.0f;
-        button->field_0x54 = 0.0f;
-        button->field_0x44 = field_0x40_value;
-        button->field_0x50 = alpha_blend_time;
-    }
+    HintButton_SwitchTo(button, NULL);
 
     hintsys.alpha = 0;
 }
@@ -819,25 +809,7 @@ void Hint_SetHint(HINT_s *hint, i32 force, i32 allow_completed) {
         return;
     if (hint == NULL) {
         hintsys.active_hint = NULL;
-        if (button->field_0x78 != NULL) {
-            const f32 blend_time = AlphaBlendTime;
-            button->field_0x7c = NULL;
-            const f32 position = *button->field_0x84;
-            f32 *alpha = button->field_0x40;
-            button->field_0x8c = -1.5f;
-            button->field_0x90 = 0.0f;
-            button->field_0x98 = 0.0f;
-            button->field_0x88 = position;
-            button->field_0x78 = NULL;
-            button->field_0x94 = blend_time;
-            const f32 alpha_value = *alpha;
-            button->field_0xa0 = 0;
-            button->field_0x48 = 0.0f;
-            button->field_0x4c = 0.0f;
-            button->field_0x54 = 0.0f;
-            button->field_0x50 = blend_time;
-            button->field_0x44 = alpha_value;
-        }
+        HintButton_SwitchTo(button, NULL);
         return;
     }
     if (force == 0) {
@@ -847,44 +819,9 @@ void Hint_SetHint(HINT_s *hint, i32 force, i32 allow_completed) {
             return;
     }
     if ((hint->flags & 8) == 0) {
-        if (button->field_0x78 != hint) {
-            const f32 blend_time = AlphaBlendTime;
-            button->field_0x7c = hint;
-            const f32 position = *button->field_0x84;
-            f32 *alpha = button->field_0x40;
-            button->field_0x8c = -1.5f;
-            button->field_0x90 = 0.0f;
-            button->field_0x98 = 0.0f;
-            button->field_0x88 = position;
-            button->field_0x94 = blend_time;
-            const f32 alpha_value = *alpha;
-            button->field_0xa0 = 0;
-            button->field_0x48 = 0.0f;
-            button->field_0x4c = 0.0f;
-            button->field_0x54 = 0.0f;
-            button->field_0x44 = alpha_value;
-            button->field_0x50 = blend_time;
-        }
+        HintButton_SwitchTo(button, hint);
     } else {
-        if (button->field_0x78 != NULL) {
-            const f32 blend_time = AlphaBlendTime;
-            button->field_0x7c = NULL;
-            const f32 position = *button->field_0x84;
-            f32 *alpha = button->field_0x40;
-            button->field_0x8c = -1.5f;
-            button->field_0x90 = 0.0f;
-            button->field_0x98 = 0.0f;
-            button->field_0x88 = position;
-            button->field_0x78 = NULL;
-            button->field_0x94 = blend_time;
-            const f32 alpha_value = *alpha;
-            button->field_0xa0 = 0;
-            button->field_0x48 = 0.0f;
-            button->field_0x4c = 0.0f;
-            button->field_0x54 = 0.0f;
-            button->field_0x44 = alpha_value;
-            button->field_0x50 = blend_time;
-        }
+        HintButton_SwitchTo(button, NULL);
         hintsys.active_hint = hint;
         if (hint->on_display != NULL)
             hint->on_display(hint);
@@ -910,25 +847,7 @@ void Hint_SetHintFromId(i32 hint_id, i32 force, i32 allow_completed) {
         return;
     if (hint_id < 0 || TTab[hint_id] == NULL) {
         HINTUIBUTTON_s *button = hintUIButton;
-        if (button->field_0x78 != NULL) {
-            const f32 blend_time = AlphaBlendTime;
-            button->field_0x7c = NULL;
-            const f32 position = *button->field_0x84;
-            f32 *alpha = button->field_0x40;
-            button->field_0x8c = -1.5f;
-            button->field_0x90 = 0.0f;
-            button->field_0x98 = 0.0f;
-            button->field_0x88 = position;
-            button->field_0x78 = NULL;
-            button->field_0x94 = blend_time;
-            const f32 alpha_value = *alpha;
-            button->field_0xa0 = 0;
-            button->field_0x48 = 0.0f;
-            button->field_0x4c = 0.0f;
-            button->field_0x54 = 0.0f;
-            button->field_0x44 = alpha_value;
-            button->field_0x50 = blend_time;
-        }
+        HintButton_SwitchTo(button, NULL);
         return;
     }
     HINT_s *hint = Hint_FindHint(hint_id);
