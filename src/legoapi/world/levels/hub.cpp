@@ -4144,6 +4144,21 @@ void Hub_ActivateDoorMenu(LEVELDATA_s **level) {
     NewMenu(menu_id, -1, -1);
 }
 
+// True when the last active, controlled player is standing still on the given trigger.
+static inline bool Hub_PlayerIdleOnTrigger(u8 trigger) {
+    bool on_trigger = false;
+    for (i32 player_index = 0; player_index < 2; ++player_index) {
+        GameObject_s *player = Player[player_index];
+        if (player != NULL && player->apiobj.player_controlled && player->apiobj.field_0x27d != 0) {
+            on_trigger = player->pad_gamepad->input_magnitude == 0.0f &&
+                         player->pad_gamepad->previous_input_magnitude == 0.0f &&
+                         (player->field_0x7a5 == 0xff || player->field_0x7a5 == 0x31 || player->field_0x7a5 == 0x32) &&
+                         player->apiobj.field_0x281 == trigger;
+        }
+    }
+    return on_trigger;
+}
+
 void Hub_Update(WORLDINFO_s *world) {
     const i32 menu = GetMenuID();
 
@@ -4183,15 +4198,14 @@ void Hub_Update(WORLDINFO_s *world) {
     }
 
     for (i32 pack = 0; pack < 11; ++pack) {
-        STOREPACK &store_pack = StorePack[pack];
-        if (store_pack.id != NULL) {
-            const i32 id = *store_pack.id;
+        if (StorePack[pack].id != NULL) {
+            const i32 id = *StorePack[pack].id;
             if (id != -1 && Store_IsPackUnlocked(pack) == 0 &&
-                (store_pack.field44_0x32 == 0xff ||
-                 store_pack.field44_0x32 == static_cast<u8>(GameCam->sock_position.location.sock)) &&
+                (StorePack[pack].field44_0x32 == 0xff ||
+                 StorePack[pack].field44_0x32 == static_cast<u8>(GameCam->sock_position.location.sock)) &&
                 APICharacterLoaded(id) != NULL && FindGameObject(id, 0, 0, 0, 0) == NULL) {
                 AIPATHINFO_s *path_info = NULL;
-                AILOCATORSET *locator_set = AIPathFindLocatorSet(world->ai_sys, store_pack.custodian_locator_set);
+                AILOCATORSET *locator_set = AIPathFindLocatorSet(world->ai_sys, StorePack[pack].custodian_locator_set);
                 if (locator_set != NULL) {
                     AILOCATOR *locators[64] = {};
                     AILocatorSet_CheckLocatorsStillAssigned(world->ai_sys, locator_set);
@@ -4210,12 +4224,12 @@ void Hub_Update(WORLDINFO_s *world) {
                     }
                 }
                 GameObject_s *custodian =
-                    AddDynamicCreature(id, &StorePack[pack].custodian_position, store_pack.custodian_angle,
+                    AddDynamicCreature(id, &StorePack[pack].custodian_position, StorePack[pack].custodian_angle,
                                        const_cast<char *>("party"), path_info, NULL, 1, NULL, NULL, 0, 1);
                 if (custodian != NULL) {
-                    custodian->field_0xee8 = store_pack.custodian_position.x;
-                    custodian->field_0xeec = store_pack.custodian_position.z;
-                    custodian->field_0x106e = store_pack.custodian_angle;
+                    custodian->field_0xee8 = StorePack[pack].custodian_position.x;
+                    custodian->field_0xeec = StorePack[pack].custodian_position.z;
+                    custodian->field_0x106e = StorePack[pack].custodian_angle;
                     Store_RootPackCustodian(pack, custodian);
                     AddGameDebris(world->debris_sys, 92, &custodian->apiobj.collision_position);
                 }
@@ -4260,16 +4274,7 @@ void Hub_Update(WORLDINFO_s *world) {
     if (SHOPACTIVE != 0) {
         DrawCoinTotalTime = 1.0f;
     } else if (GetMenuID() != 12) {
-        for (i32 player_index = 0; player_index < 2; ++player_index) {
-            GameObject_s *player = Player[player_index];
-            if (player != NULL && player->apiobj.player_controlled && (player->apiobj.field_0x27d != 0) &&
-                (player->pad_gamepad->input_magnitude == 0.0f) &&
-                player->pad_gamepad->previous_input_magnitude == 0.0f &&
-                (player->field_0x7a5 == 0xff || player->field_0x7a5 == 0x31 || player->field_0x7a5 == 0x32) &&
-                player->apiobj.field_0x281 == 0x0e) {
-                shop_available = true;
-            }
-        }
+        shop_available = Hub_PlayerIdleOnTrigger(0x0e);
         if (shop_available && !HubShopUnlocked()) {
             if (GetHintFromUIButton() != NULL ||
                 (hintsys.active_hint != NULL && hintsys.active_hint->control_mode_ids[0] != 0x619)) {
@@ -4302,14 +4307,7 @@ void Hub_Update(WORLDINFO_s *world) {
     }
     bool customiser_available = false;
     if (Customiser_MenuAvailable(CharacterCustomiser) != 0) {
-        for (i32 player_index = 0; player_index < 2; ++player_index) {
-            GameObject_s *player = Player[player_index];
-            if (player != NULL && player->apiobj.player_controlled && (player->apiobj.field_0x27d != 0) &&
-                player->pad_gamepad->input_magnitude == 0.0f && player->pad_gamepad->previous_input_magnitude == 0.0f &&
-                (player->field_0x7a5 == 0xff || player->field_0x7a5 == 0x31 || player->field_0x7a5 == 0x32)) {
-                customiser_available = player->apiobj.field_0x281 == 0x0f;
-            }
-        }
+        customiser_available = Hub_PlayerIdleOnTrigger(0x0f);
         if (customiser_available && !HubCustomiserUnlocked()) {
             if (GetHintFromUIButton() != NULL ||
                 (hintsys.active_hint != NULL && hintsys.active_hint->control_mode_ids[0] != 0x61a)) {
@@ -4341,14 +4339,7 @@ void Hub_Update(WORLDINFO_s *world) {
     const i32 missions_available = Missions_PartyAvailable(NULL);
     bool mission_menu_available = false;
     if (missions_available != 0) {
-        for (i32 player_index = 0; player_index < 2; ++player_index) {
-            GameObject_s *player = Player[player_index];
-            if (player != NULL && player->apiobj.player_controlled && (player->apiobj.field_0x27d != 0) &&
-                player->pad_gamepad->input_magnitude == 0.0f && player->pad_gamepad->previous_input_magnitude == 0.0f &&
-                (player->field_0x7a5 == 0xff || player->field_0x7a5 == 0x31 || player->field_0x7a5 == 0x32)) {
-                mission_menu_available = player->apiobj.field_0x281 == 0x14;
-            }
-        }
+        mission_menu_available = Hub_PlayerIdleOnTrigger(0x14);
     }
     if (LevLock[3] != 0) {
         if (!mission_menu_available) {
@@ -4538,10 +4529,10 @@ void Hub_Update(WORLDINFO_s *world) {
         }
     }
     i32 minikit_candidate = -1;
-    if (hub_minikitviewer_gizmo != NULL && GizmoGetOutput(world->gizmo_sys, hub_minikitviewer_gizmo, 1, 0) != 0) {
-        const i32 viewer_area = hub_minikitviewer_area;
-        if (viewer_area != -1 && FreePlayUnlocked()) {
-            minikit_candidate = viewer_area;
+    if (hub_minikitviewer_gizmo != NULL && GizmoGetOutput(world->gizmo_sys, hub_minikitviewer_gizmo, 1, 0) != 0 &&
+        hub_minikitviewer_area != -1) {
+        if (FreePlayUnlocked()) {
+            minikit_candidate = hub_minikitviewer_area;
         }
     }
     if (LevLock[4] != 0) {
