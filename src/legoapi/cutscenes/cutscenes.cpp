@@ -1147,10 +1147,10 @@ static void CutScene_Configure(CUTINFO *cut, char *name, VARIPTR *buf, VARIPTR *
         cut->texture_animations[i].index = -1;
     }
     for (i32 i = 0; i < 2; ++i) {
-        cut->fade_fog[i].frame = 0.0f;
-        cut->fade_fog[i].near_distance = 0.0f;
-        cut->fade_fog[i].far_distance = 0.0f;
-        cut->fade_fog[i].value = 0.0f;
+        cut->fade_fog[i][0] = 0.0f;
+        cut->fade_fog[i][1] = 0.0f;
+        cut->fade_fog[i][2] = 0.0f;
+        cut->fade_fog[i][3] = 0.0f;
     }
     cut->subtitle_count = 0;
     cut->subtitle_data = NULL;
@@ -1452,13 +1452,13 @@ static void CS_fadefog(NUFPAR *fp) {
         return;
     }
     f32 value;
-    CS_CutInfo->fade_fog[CS_fadefogcount].frame = value = NuFParGetFloat(fp);
+    CS_CutInfo->fade_fog[CS_fadefogcount][0] = value = NuFParGetFloat(fp);
     if (value >= 0.0f) {
-        CS_CutInfo->fade_fog[CS_fadefogcount].near_distance = value = NuFParGetFloat(fp);
+        CS_CutInfo->fade_fog[CS_fadefogcount][1] = value = NuFParGetFloat(fp);
         if (value >= 0.0f) {
-            CS_CutInfo->fade_fog[CS_fadefogcount].far_distance = value = NuFParGetFloat(fp);
+            CS_CutInfo->fade_fog[CS_fadefogcount][2] = value = NuFParGetFloat(fp);
             if (value >= 0.0f) {
-                CS_CutInfo->fade_fog[CS_fadefogcount].value = value = NuFParGetFloat(fp);
+                CS_CutInfo->fade_fog[CS_fadefogcount][3] = value = NuFParGetFloat(fp);
                 if (value >= 0.0f) {
                     ++CS_fadefogcount;
                 }
