@@ -10493,22 +10493,7 @@ void Animate_ASTROMECH(GameObject_s *object) {
                         : CHARACTER_ANIMATION_FALL;
             }
         } else {
-            packet.requested_animation = CHARACTER_ANIMATION_FALL;
-            if (object->character_context != CHARACTER_CONTEXT_DOOMED) {
-                if (object->apiobj.field_0x27d != 0) {
-                    packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
-                } else if (object->ground_contact_grace_timer > 0.0f ||
-                           object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL ||
-                           (object->fall_animation_timer < 0.2f && object->nearby_floor_distance != 2000000.0f &&
-                            object->nearby_floor_distance < 0.25f && object->apiobj.velocity.y < 0.0f)) {
-                    const GAMECHARACTERDATA *game_character =
-                        static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-                    if (!(game_character->field_0x28 > 0.0f) ||
-                        object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL) {
-                        packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
-                    }
-                }
-            }
+            RequestFallOrIdle(object);
 
             if (object->character_context == 0) {
                 packet.requested_animation = object->pad_gamepad->input_magnitude > 0.0f ? 37 : 36;
@@ -10525,14 +10510,10 @@ void Animate_ASTROMECH(GameObject_s *object) {
     }
 
     UpdateCharacterIdle(object);
-    const i16 animation = packet.requested_animation;
-    if (animation != CHARACTER_ANIMATION_FALL &&
-        !((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
-          (animation == CHARACTER_ANIMATION_FALL_VARIANT_40 || animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
-           animation == CHARACTER_ANIMATION_FALL_VARIANT_76))) {
-        object->fall_animation_timer = 0.0f;
-    } else {
+    if (IsFallAnimation(object, packet.requested_animation)) {
         object->fall_animation_timer += FRAMETIME;
+    } else {
+        object->fall_animation_timer = 0.0f;
     }
 }
 
