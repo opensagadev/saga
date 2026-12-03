@@ -694,14 +694,12 @@ void Customiser_Update(CUSTOMISER *customiser, WORLDINFO_s *world) {
                     }
                     position.y += customiser->locator_y_offsets[category];
                     f32 scale = 1.0f;
-                    if (TestForController() == 0) {
-                        const f32 idle = GlobalTimer.time_elapsed - (LastTouchTime + 1.0f);
-                        if (idle > 4.0f) {
-                            const i32 phase = static_cast<i32>(NuFmod(idle, 4.0f) * 0.25f * 65536.0f);
-                            const f32 pulse = NU_SIN_LUT(phase) - 0.8f;
-                            if (!(pulse < 0.0f))
-                                scale += pulse;
-                        }
+                    const f32 idle = GlobalTimer.time_elapsed - (LastTouchTime + 1.0f);
+                    if (TestForController() == 0 && idle > 4.0f) {
+                        const i32 phase = static_cast<i32>(NuFmod(idle, 4.0f) * 0.25f * 65536.0f);
+                        const f32 pulse = NU_SIN_LUT(phase) - 0.8f;
+                        if (!(pulse < 0.0f))
+                            scale += pulse;
                     }
                     scale *= 1.5f;
                     const f32 width = 0.125f * scale;
