@@ -374,18 +374,15 @@ static i32 Ledges_Load(void *world_info, void *) {
 }
 
 static void Ledges_StoreProgress(void *world_info, void *, void *progress_data) {
+    WORLDINFO *world = static_cast<WORLDINFO *>(world_info);
     LEDGEPROGRESS *progress = static_cast<LEDGEPROGRESS *>(progress_data);
     if (progress == NULL)
         return;
-    memset(progress, 0xff, sizeof(LEDGEPROGRESS));
-    WORLDINFO *world = static_cast<WORLDINFO *>(world_info);
+    Ledges_ClearProgress(NULL, progress);
     if (world == NULL || world->ledges == NULL)
         return;
     LEDGE *ledge = static_cast<LEDGE *>(world->ledges);
-    auto world_ledge_count = world->ledge_count;
-    for (i32 i = 0; i < world_ledge_count; ++i, ++ledge) {
-        if (i == 128)
-            break;
+    for (i32 i = 0; i < world->ledge_count && i != 128; ++i, ++ledge) {
         const i32 word = i >> 5;
         const u32 mask = 1u << (i & 31);
         if (!(ledge->state_flags & 2))

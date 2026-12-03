@@ -550,13 +550,8 @@ static void Levers_StoreProgress(void *world_ptr, void *, void *progress_ptr) {
     if (world == NULL || world->levers == NULL) {
         return;
     }
-
-    const i32 count = world->nlevers;
     const LEVER_s *lever = world->levers;
-    for (i32 index = 0; index < count; ++index, ++lever) {
-        if (index == 32) {
-            break;
-        }
+    for (i32 index = 0; index < world->nlevers && index != 32; ++index, ++lever) {
         const i32 word = index >> 5;
         const u32 bit = 1u << index;
         if (lever->being_pulled && lever->pull_progress >= 1.0f) {
