@@ -11704,14 +11704,15 @@ void Move_WALKER(GameObject_s *object) {
 
 void Animate_WALKER(GameObject_s *object) {
     GAMEPAD_s *pad = object->pad_gamepad;
+    ANIMPACKET_s &packet = object->apiobj.anim_packet;
     if ((CInfo[object->character_context].flags & CHARACTER_CONTEXT_INFO_FLAG_OWNS_ANIMATION) != 0) {
-        object->apiobj.anim_packet.requested_animation = object->context_animation;
+        packet.requested_animation = object->context_animation;
         return;
     }
 
-    object->apiobj.anim_packet.requested_animation = CHARACTER_ANIMATION_IDLE;
+    packet.requested_animation = CHARACTER_ANIMATION_IDLE;
     if ((pad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 && pad->input_magnitude > 0.0f) {
-        object->apiobj.anim_packet.requested_animation = CHARACTER_ANIMATION_WALK;
+        packet.requested_animation = CHARACTER_ANIMATION_WALK;
     }
 }
 
