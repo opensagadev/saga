@@ -467,12 +467,12 @@ void GizmoBlowupLateUpdate(void *world_ptr, void *, float) {
 
 GIZMOBLOWUPTYPE_s *GizmoBlowupTypeAdd(WORLDINFO_s *world, nuhspecial_s *special, i32 flags, i32 *result) {
     for (i32 index = 0; index < world->gizmo_blowup_type_count; ++index) {
-        if (!(NuSpecialCompare(&world->gizmo_blowup_types[index].animated_special, special) != 0 &&
-              (flags != 0 || (world->gizmo_blowup_types[index].animation_flags & 0x20) != 0))) {
-            continue;
+        if (NuSpecialCompare(&world->gizmo_blowup_types[index].animated_special, special) != 0) {
+            if (flags != 0 || (world->gizmo_blowup_types[index].animation_flags & 0x20) != 0) {
+                *result = 0;
+                return NULL;
+            }
         }
-        *result = 0;
-        return NULL;
     }
 
     if (world->gizmo_blowup_type_count >= world->current_level->max_gizmo_blowup_types) {
@@ -481,11 +481,9 @@ GIZMOBLOWUPTYPE_s *GizmoBlowupTypeAdd(WORLDINFO_s *world, nuhspecial_s *special,
 
     GIZMOBLOWUPTYPE_s *type = &world->gizmo_blowup_types[world->gizmo_blowup_type_count];
     nuhspecial_s *animated_special = &type->animated_special;
-    if (special != NULL) {
-        if (NuSpecialExistsFn(special)) {
-            *animated_special = *special;
-            NuStrCpy(type->name, NuSpecialGetName(animated_special));
-        }
+    if (special != NULL && NuSpecialExistsFn(special)) {
+        *animated_special = *special;
+        NuStrCpy(type->name, NuSpecialGetName(animated_special));
     }
     type->animation_start_frame = 1.0f;
     type->particle_types[0] = -1;
