@@ -4215,7 +4215,7 @@ void Hub_Update(WORLDINFO_s *world) {
                             locators[count++] = &world->ai_sys->locators[locator_set->locator_entries[i]];
                         }
                     }
-                    if (count != 0) {
+                    if (count > 0) {
                         AILOCATOR *locator = LocalGetNearestLocator(locators, count, 0.0f, &player->apiobj.position,
                                                                     1000000000.0f, 0, 1000000000.0f, 1000000000.0f);
                         if (locator != NULL) {
@@ -4590,14 +4590,14 @@ void Hub_Update(WORLDINFO_s *world) {
     if (FadeSys.fade == 0.0f) {
         i32 selected_buildit = -1;
         for (i32 i = 0; HubAreaInfo[i].area_name != NULL && selected_buildit == -1; ++i) {
-            GIZMO *gizmo = HubAreaInfo[i].bonus_gizmo;
-            if (gizmo != NULL && GizmoGetOutput(world->gizmo_sys, gizmo, 0, 0) == 0 && Player[0] != NULL &&
-                Player[0]->apiobj.player_controlled && Player[0]->field_0x7a5 != 0x2d) {
-                GIZBUILDIT_s *buildit = static_cast<GIZBUILDIT_s *>(HubAreaInfo[i].bonus_gizmo->object);
-                if ((buildit->availability_flags & GIZBUILDIT_AVAILABILITY_INTERACTING) != 0 ||
-                    (nearest_buildit != NULL && nearest_buildit == buildit)) {
-                    selected_buildit = i;
-                }
+            if (HubAreaInfo[i].bonus_gizmo != NULL &&
+                GizmoGetOutput(world->gizmo_sys, HubAreaInfo[i].bonus_gizmo, 0, 0) == 0 && Player[0] != NULL &&
+                Player[0]->apiobj.player_controlled && Player[0]->field_0x7a5 != 0x2d &&
+                ((static_cast<GIZBUILDIT_s *>(HubAreaInfo[i].bonus_gizmo->object)->availability_flags &
+                  GIZBUILDIT_AVAILABILITY_INTERACTING) != 0 ||
+                 (nearest_buildit != NULL &&
+                  nearest_buildit == static_cast<GIZBUILDIT_s *>(HubAreaInfo[i].bonus_gizmo->object)))) {
+                selected_buildit = i;
             }
         }
         if (LevGizmo[0] != NULL) {
