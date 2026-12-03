@@ -270,11 +270,10 @@ static void ZipUps_Update(void *world_ptr, void *, float) {
 
     CanDrawZipUpSwirls = AvailableToPlayer(1u << 20, -1, 0, 0);
     for (i32 index = 0; index < world->zipup_count; ++index, ++zipup) {
-        GameObject_s *occupant = zipup->occupant;
-        if (occupant != NULL && occupant->build_context == -1) {
-            occupant->context_flags &= ~(1 << 5);
-            occupant->field_0x788 = NULL;
+        if (zipup->occupant != NULL && zipup->occupant->build_context == -1) {
+            zipup->occupant->context_flags &= ~(1 << 5);
             zipup->runtime_flags &= ~ZIPUP_RUNTIME_FLAG_OCCUPIED;
+            zipup->occupant->field_0x788 = NULL;
             zipup->occupant = NULL;
         }
     }
