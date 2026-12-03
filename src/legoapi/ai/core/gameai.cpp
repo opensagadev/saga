@@ -2836,7 +2836,7 @@ u32 GameAI_TotalScore() {
             continue;
         GAMECHARACTERDATA_s *config = static_cast<GAMECHARACTERDATA_s *>(object->apiobj.character_data->field11_0x24);
         if ((config->flags_090 & 0x40) == 0 && object->id != id_GONKDROID)
-            total += static_cast<u16>(config->field_0xee);
+            total += static_cast<u16>(config->coin_value);
     }
     return total;
 }

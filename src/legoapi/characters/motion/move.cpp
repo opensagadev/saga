@@ -4501,7 +4501,7 @@ kill_object:
         return;
 
     if (BonusArea != 0) {
-        coins = static_cast<u16>(object->apiobj.character_data->game_character->field_0xee);
+        coins = static_cast<u16>(object->apiobj.character_data->game_character->coin_value);
         has_coins = static_cast<i32>(coins) > 0;
     release_hearts:
         hearts = ReleaseHearts();

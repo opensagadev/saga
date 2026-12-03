@@ -1132,7 +1132,7 @@ static void CC_coin_value(NUFPAR *parser) {
     i32 value = NuFParGetInt(parser);
     value = value < 0 ? 0 : value;
     value = value > 10000 ? 10000 : value;
-    charconfig.runtime->field_0xee = static_cast<i16>(value / 10 * 10);
+    charconfig.runtime->coin_value = static_cast<i16>(value / 10 * 10);
 }
 
 static void CC_blobshadow_alpha(NUFPAR *parser) {

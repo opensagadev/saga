@@ -2978,7 +2978,7 @@ extern "C" {
                     in_char = 1;
                     dirnameOffsets[i] = -1;
                     filenameOffsets[i] = -1;
-                    cdata->field0_0x0 = -1;
+                    cdata->name_id = -1;
                     cdata->model_flags = 0;
                     cdata->dir = (char *)0x0;
                     cdata->file = (char *)0x0;

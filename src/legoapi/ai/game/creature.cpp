@@ -553,8 +553,8 @@ void FixUpCharacters(CHARFIXUP *fixup) {
         GCDataList[i] = GCDATA_DEFAULT;
 
         CHARACTERDATA &character = CDataList[i];
-        if (character.field0_0x0 == -1) {
-            character.field0_0x0 = tUNKNOWN;
+        if (character.name_id == -1) {
+            character.name_id = tUNKNOWN;
         }
         if (character.move_fn == NULL) {
             character.move_fn = Move_CHARACTER;

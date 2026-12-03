@@ -307,16 +307,8 @@ struct GAMECHARACTERDATA_s {
             i16 sfx_sabre;
         };
     };
-    union {
-        u32 field_0xec;
-        struct {
-            i16 weapon_model;
-            union {
-                i16 field_0xee;
-                u16 score;
-            };
-        };
-    };
+    i16 weapon_model; // 0xec
+    i16 coin_value;   // 0xee
     union {
         u32 field_0xf0;
         struct {
@@ -430,7 +422,7 @@ enum GAMECHARACTER_FLAGS : u32 {
 
 DECOMP_ASSERT(sizeof(GAMECHARACTERDATA) == 0x120, "GAMECHARACTERDATA size");
 DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, weapon_model) == 0xec, "GAMECHARACTERDATA weapon model offset");
-DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, score) == 0xee, "GAMECHARACTERDATA score offset");
+DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, coin_value) == 0xee, "GAMECHARACTERDATA coin value offset");
 DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, weapon_joints) == 0xf8, "GAMECHARACTERDATA weapon joints offset");
 DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, streak_joints) == 0x100, "GAMECHARACTERDATA streak joints offset");
 DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, tiptoe_speed) == 0x14, "GAMECHARACTERDATA tiptoe speed offset");
@@ -512,10 +504,7 @@ DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, helmet_locator) == 0x111,
               "PLAYERCHARACTERCONFIG helmet locator offset");
 
 struct characterdata_s { /* PlaceHolder Structure */
-    union {
-        i32 field0_0x0;
-        i32 name_id;
-    };
+    i32 name_id;
     u32 model_flags;
     char *dir;
     char *file;

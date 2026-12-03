@@ -2372,13 +2372,13 @@ void NewGame() {
         Game.character_save[id_WEIRDO1] |= SAVE_CHARACTER_AVAILABLE | SAVE_CHARACTER_UNLOCKED;
     }
     if (id_WEIRDO1 != -1 && CDataList != NULL) {
-        CDataList[id_WEIRDO1].field0_0x0 = kPrimaryCustomNameTextId;
+        CDataList[id_WEIRDO1].name_id = kPrimaryCustomNameTextId;
     }
     if (id_WEIRDO2 != -1) {
         Game.character_save[id_WEIRDO2] |= SAVE_CHARACTER_AVAILABLE | SAVE_CHARACTER_UNLOCKED;
     }
     if (id_WEIRDO2 != -1 && CDataList != NULL) {
-        CDataList[id_WEIRDO2].field0_0x0 = kSecondaryCustomNameTextId;
+        CDataList[id_WEIRDO2].name_id = kSecondaryCustomNameTextId;
     }
 
     Game.customizer[0].use_saved_name = 1;

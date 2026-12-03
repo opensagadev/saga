@@ -2909,7 +2909,7 @@ impact:
     hearts = 0;
     if (target->apiobj.field_0x27c == -1) {
         if (!target->apiobj.player_controlled) {
-            coins = BonusArea ? static_cast<u16>(target->apiobj.character_data->game_character->field_0xee)
+            coins = BonusArea ? static_cast<u16>(target->apiobj.character_data->game_character->coin_value)
                               : (Cheat_IsOn(16) ? 350 : 0);
             hearts = ReleaseHearts();
         }
