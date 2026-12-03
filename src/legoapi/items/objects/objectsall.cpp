@@ -3256,11 +3256,8 @@ extern "C" {
     }
 
     void edpartParticleReset(void) {
-        part_emit_s *emit = part_emits;
-        part_emit_s *const emit_end = part_emits + 512;
-        do {
-            emit->instance_id = -1;
-        } while (++emit != emit_end);
+        for (i32 index = 0; index < 512; index++)
+            part_emits[index].instance_id = -1;
         memset(part_page_used, 0, sizeof(part_page_used));
         memset(part_page_on, 0, sizeof(part_page_on));
         edpart_instances_used = 0;
@@ -4782,20 +4779,19 @@ extern "C" {
     }
 
     i32 AddFiniteShotPART(i32 effect, NUVEC *position, i32 count) {
-        i32 index = -1;
-        if (effect != -1) {
-            part_type_s *type = &part_types[effect];
-            if (type->effect_ids[0] != -1) {
-                index = AddPARTEffect(effect, position);
-                if (index != -1) {
-                    part_emit_s *emitter = &part_emits[index];
-                    emitter->shots_remaining = count;
-                    emitter->time_24 = partglobaltime;
-                    f32 end = partglobaltime + type->emission_period;
-                    emitter->time_28 = end + NuRandFloatSeeded(&partseed) * type->emission_period_random;
-                    emitter->time_20 = partglobaltime - 1.0f / type->emission_rate;
-                }
-            }
+        if (effect == -1)
+            return -1;
+        part_type_s *type = &part_types[effect];
+        if (type->effect_ids[0] == -1)
+            return -1;
+        i32 index = AddPARTEffect(effect, position);
+        if (index != -1) {
+            part_emit_s *emitter = &part_emits[index];
+            emitter->shots_remaining = count;
+            emitter->time_24 = partglobaltime;
+            f32 end = partglobaltime + type->emission_period;
+            emitter->time_28 = end + NuRandFloatSeeded(&partseed) * type->emission_period_random;
+            emitter->time_20 = partglobaltime - 1.0f / type->emission_rate;
         }
         return index;
     }
@@ -5097,9 +5093,9 @@ extern "C" {
     void KillPartsByScene(NUGSCN *scene) {
         PART_s *part = Part;
         for (i32 index = 0; index < MAXPARTS; ++index, ++part) {
-            if ((part->active & 1) != 0 && part->source_special != NULL && part->special.scene == scene) {
-                memset(&part->special, 0, sizeof(part->special));
+            if (part->in_use && part->source_special != NULL && part->special.scene == scene) {
                 part->active &= ~1;
+                memset(&part->special, 0, sizeof(part->special));
                 part->source_special = NULL;
             }
         }

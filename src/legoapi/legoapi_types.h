@@ -5506,7 +5506,8 @@ struct PART_s {
             union {
                 u8 active;
                 struct {
-                    u8 : 4;
+                    u8 in_use : 1;
+                    u8 : 3;
                     u8 active_bit4 : 1;
                     u8 radius_state : 2;
                     u8 active_bit7 : 1;
