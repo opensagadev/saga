@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.549675,
+    "fuzzy_match_percent": 86.586525,
     "total_code": "4722419",
-    "matched_code": "761540",
-    "matched_code_percent": 16.126057,
+    "matched_code": "761816",
+    "matched_code_percent": 16.1319,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7522,
-    "matched_functions_percent": 55.888252,
+    "matched_functions": 7527,
+    "matched_functions_percent": 55.925404,
     "total_units": 1
   },
   "text": {
@@ -26790,7 +26790,7 @@
           "address": 1581424,
           "offset": 691456,
           "size": 56,
-          "match_percent": 99.25
+          "match_percent": 100.0
         },
         {
           "name": "_ZL24Condition_IsOnScreenInitP7AISYS_sPcP10AISCRIPT_s",
@@ -26934,7 +26934,7 @@
           "address": 1583072,
           "offset": 693104,
           "size": 47,
-          "match_percent": 99.166664
+          "match_percent": 100.0
         },
         {
           "name": "_ZL14Condition_YPosP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPcPv",
@@ -26942,7 +26942,7 @@
           "address": 1583120,
           "offset": 693152,
           "size": 47,
-          "match_percent": 99.166664
+          "match_percent": 100.0
         },
         {
           "name": "_ZL14Condition_ZPosP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPcPv",
@@ -26950,7 +26950,7 @@
           "address": 1583168,
           "offset": 693200,
           "size": 47,
-          "match_percent": 99.166664
+          "match_percent": 100.0
         },
         {
           "name": "_ZL20Condition_IsSetAliveP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPcPv",
@@ -26998,7 +26998,7 @@
           "address": 1583600,
           "offset": 693632,
           "size": 79,
-          "match_percent": 99.48276
+          "match_percent": 100.0
         },
         {
           "name": "_ZL23Condition_Player2ActiveP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPcPv",
@@ -28886,7 +28886,7 @@
           "address": 1633792,
           "offset": 743824,
           "size": 51,
-          "match_percent": 99.166664
+          "match_percent": 98.333336
         },
         {
           "name": "_ZL31Condition_EitherPlayerTakenOverP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPcPv",
@@ -53552,7 +53552,7 @@
           "address": 5012096,
           "offset": 4122128,
           "size": 203,
-          "match_percent": 73.57627
+          "match_percent": 81.40678
         },
         {
           "name": "_Z19GizSpinner_ActivateP7GIZMO_si",
@@ -53664,7 +53664,7 @@
           "address": 5017248,
           "offset": 4127280,
           "size": 3590,
-          "match_percent": 72.008965
+          "match_percent": 67.60691
         },
         {
           "name": "_Z23GizSpinners_InitTerrainP11WORLDINFO_s",
@@ -53704,7 +53704,7 @@
           "address": 5024544,
           "offset": 4134576,
           "size": 3087,
-          "match_percent": 52.150745
+          "match_percent": 61.449253
         },
         {
           "name": "_ZL19GizSpinner_ResetAllPvS_S_",
@@ -53712,7 +53712,7 @@
           "address": 5027632,
           "offset": 4137664,
           "size": 683,
-          "match_percent": 53.387096
+          "match_percent": 53.48387
         },
         {
           "name": "_Z19GizSpinner_PushFailP12GameObject_sP12GIZSPINNER_s",
@@ -53744,7 +53744,7 @@
           "address": 5029712,
           "offset": 4139744,
           "size": 444,
-          "match_percent": 90.78704
+          "match_percent": 90.64815
         },
         {
           "name": "_Z26GizSpinner_GetTargetPointsP12GIZSPINNER_sP7nuvec_sS2_",
@@ -53760,7 +53760,7 @@
           "address": 5030880,
           "offset": 4140912,
           "size": 690,
-          "match_percent": 84.44849
+          "match_percent": 84.26667
         },
         {
           "name": "_Z24GizSpinner_GetSpinnerPosP12GIZSPINNER_sP7nuvec_s",
@@ -53776,7 +53776,7 @@
           "address": 5031632,
           "offset": 4141664,
           "size": 313,
-          "match_percent": 89.20513
+          "match_percent": 89.01282
         },
         {
           "name": "_Z15GizSpinner_FindP11WORLDINFO_sP7nuvec_si",
@@ -57639,7 +57639,7 @@
           "address": 4995664,
           "offset": 4105696,
           "size": 5578,
-          "match_percent": 41.95043
+          "match_percent": 69.1786
         },
         {
           "name": "_Z21GizTurrets_UpdateHintP6HINT_s",
@@ -57719,7 +57719,7 @@
           "address": 5005424,
           "offset": 4115456,
           "size": 1169,
-          "match_percent": 80.73826
+          "match_percent": 80.68792
         },
         {
           "name": "_ZN11GIZTURRET_s24ClearMechObjectInterfaceEv",
@@ -68010,7 +68010,7 @@
           "address": 2447968,
           "offset": 1558000,
           "size": 879,
-          "match_percent": 60.52041
+          "match_percent": 69.25
         },
         {
           "name": "_Z18UpdateAchievementsP14STATUSPACKET_s",
