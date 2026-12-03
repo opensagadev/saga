@@ -1070,7 +1070,7 @@ void InitClimbObjectSys(WORLDINFO_s *world) {
         for (i32 connection_index = 0; connection_index < path->connection_count; ++connection_index, ++connection) {
             CLIMBOBJECTSYS_s *system = world->climb_object_sys;
             if (system->count < system->capacity &&
-                (connection->traversal_flags[0] & (LEGO_AIPATHCNX_MAGNETCLIMB | LEGO_AIPATHCNX_CLIMB)) != 0) {
+                (connection->traversal_flags[0] & (LEGO_AIPATHCNX_CLIMB | LEGO_AIPATHCNX_MAGNETCLIMB)) != 0) {
                 CLIMBOBJECT_s *object = &system->objects[system->count++];
                 object->connection = connection;
                 object->path = path;

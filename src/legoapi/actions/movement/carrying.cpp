@@ -266,9 +266,11 @@ void SuperCarry_Throw(GameObject_s *object, i32 mode) {
 i32 SuperCarry_Possible(GameObject_s *object, i32 require_grounded) {
     if (CanSuperCarryFn == NULL || CanSuperCarryFn(object) == 0)
         return 0;
-    if (!object->apiobj.player_controlled)
+    if (object->apiobj.player_controlled == 0)
         return 0;
-    if (require_grounded != 0 && (object->apiobj.field_0x27d == 0 || ObjLandReady(object) == 0))
+    if (require_grounded && !object->apiobj.field_0x27d)
+        return 0;
+    if (require_grounded && !ObjLandReady(object))
         return 0;
     return 1;
 }

@@ -218,8 +218,11 @@ void ReleaseCable(CABLE_s *cable, i32 snapped) {
         cable->target->field_0xf00 &= static_cast<u8>(~0x20u);
         cable->target->field_0xf01 &= static_cast<u8>(~2u);
     }
-    i32 sound = GetSfxId(snapped ? "TowCable_Snap" : "TowCable_Detach");
-    GameAudio_PlaySfxById(sound, cable->points, 1, 0);
+    if (snapped) {
+        GameAudio_PlaySfxById(GetSfxId("TowCable_Snap"), cable->points, 1, 0);
+    } else {
+        GameAudio_PlaySfxById(GetSfxId("TowCable_Detach"), cable->points, 1, 0);
+    }
     if (cable->source != NULL) {
         if (cable->source == player || cable->source == player2) {
             GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
