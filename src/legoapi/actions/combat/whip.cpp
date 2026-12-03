@@ -55,17 +55,25 @@ void Whip_MoveCode(GameObject_s *object) {
                 }
 
                 if (activate) {
-                    if (object->field_0x7a3 == 2) {
-                        if (GizmoBlowupBlowup(static_cast<GIZMOBLOWUP_s *>(object->field_0x788), 1, 1, 1, NULL, 1) != 0) {
-                            NewBuzz(object->pad_gamepad->pad, 0.1f, 0);
-                        }
-                        NewRumble(object->pad_gamepad->pad, 0.5f, 0);
-                        GameAudio_PlaySfx(77, &object->apiobj.collision_position, GameAudio_GetPlrSfxBits(object), 0);
-                    } else if (object->field_0x7a3 == 3) {
-                        GizmoBlowupBlowup(static_cast<GIZMOBLOWUP_s *>(object->field_0x788), 0, 7, -1, NULL, 1);
-                        GameAudio_PlaySfx(77, &object->apiobj.collision_position, GameAudio_GetPlrSfxBits(object), 0);
-                    } else {
-                        GameAudio_PlaySfx(78, &object->apiobj.collision_position, GameAudio_GetPlrSfxBits(object), 0);
+                    switch (object->field_0x7a3) {
+                        case 2:
+                            if (GizmoBlowupBlowup(static_cast<GIZMOBLOWUP_s *>(object->field_0x788), 1, 1, 1, NULL,
+                                                  1) != 0) {
+                                NewBuzz(object->pad_gamepad->pad, 0.1f, 0);
+                            }
+                            NewRumble(object->pad_gamepad->pad, 0.5f, 0);
+                            GameAudio_PlaySfx(77, &object->apiobj.collision_position, GameAudio_GetPlrSfxBits(object),
+                                              0);
+                            break;
+                        case 3:
+                            GizmoBlowupBlowup(static_cast<GIZMOBLOWUP_s *>(object->field_0x788), 0, 7, -1, NULL, 1);
+                            GameAudio_PlaySfx(77, &object->apiobj.collision_position, GameAudio_GetPlrSfxBits(object),
+                                              0);
+                            break;
+                        default:
+                            GameAudio_PlaySfx(78, &object->apiobj.collision_position, GameAudio_GetPlrSfxBits(object),
+                                              0);
+                            break;
                     }
                 }
             }
@@ -122,7 +130,7 @@ void Whip_MoveCode(GameObject_s *object) {
             object->airborne_action_duration = AnimDuration(object->id, LEGOACT_WHIP_CRACK, 0.0f, 0.0f, 1);
             object->context_flags &= ~0x40;
             return;
-            }
+        }
     } else if ((object->pad_gamepad->buttons_pressed & GAMEPAD_SPECIAL) != 0 && object->apiobj.field_0x27d != 0 &&
                ObjLandReady(object) != 0 && LEGOACT_WHIP_START != -1 &&
                object->apiobj.character_model->model_data_b[LEGOACT_WHIP_START] != NULL) {
