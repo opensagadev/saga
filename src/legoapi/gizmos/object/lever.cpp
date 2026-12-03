@@ -482,11 +482,11 @@ static void Lever_Activate(GIZMO *gizmo, i32 enabled) {
     }
 
     LEVER_s *lever = static_cast<LEVER_s *>(gizmo->object);
-    if (enabled == 0) {
-        lever->flags &= ~LEVER_FLAG_ENABLED;
-    } else {
-        lever->flags |= LEVER_FLAG_ENABLED;
+    if (enabled != 0) {
+        lever->enabled = 1;
         Lever_Reset(lever);
+    } else {
+        lever->enabled = 0;
     }
 }
 
@@ -512,14 +512,12 @@ static void Lever_SetVisibility(GIZMO *gizmo, i32 visible) {
     }
 
     LEVER_s *lever = static_cast<LEVER_s *>(gizmo->object);
-    const u8 was_visible = lever->visible;
+    i32 was_visible = lever->visible;
     lever->visible = visible != 0;
-    if (lever->visible) {
-        if (!was_visible) {
-            lever->platform_id = NewPlatPickupInst(lever, 3);
-            PlatInstRotate(lever->platform_id, 1);
-        }
-    } else if (was_visible) {
+    if (lever->visible && !was_visible) {
+        lever->platform_id = NewPlatPickupInst(lever, 3);
+        PlatInstRotate(lever->platform_id, 1);
+    } else if (!lever->visible && was_visible) {
         DeletePlatinst(lever->platform_id);
     }
 }
