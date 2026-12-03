@@ -2977,13 +2977,13 @@ static i32 Action_PressSpecialButton(AISYS *, AISCRIPTPROCESS *processor, AIPACK
                 processor->hold_special_button = 1;
         }
     }
-    object->pad_gamepad->buttons_pressed |= GAMEPAD_SPECIAL;
-    i32 result = 1;
-    if (processor->hold_special_button != 0) {
-        object->pad_gamepad->buttons_held |= GAMEPAD_SPECIAL;
-        result = 0;
-    }
-    return result;
+    GAMEPAD_s *pad = object->pad_gamepad;
+    u32 button = GAMEPAD_SPECIAL;
+    pad->buttons_pressed |= button;
+    if (processor->hold_special_button == 0)
+        return 1;
+    pad->buttons_held |= button;
+    return 0;
 }
 
 static i32 Action_DeflectPlayersPart(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char **params, i32 param_count,
