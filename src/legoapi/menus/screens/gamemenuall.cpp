@@ -4134,7 +4134,7 @@ extern "C" {
             QFont2DButtons = static_cast<VUFNT *>(NuQFntLoadPtr(path, name, 4, render_plane, buf, buf_end));
             if (QFont2DButtons != nullptr) {
                 FixUpButtonsInFont(QFont2D, QFont2DButtons);
-                QFont2DButtons->baseline = QFont2DButtons->height / QFont2D->height * QFont2D->baseline;
+                QFont2DButtons->baseline = QFont2D->baseline * (QFont2DButtons->height / QFont2D->height);
             }
         }
         return QFont2DButtons;

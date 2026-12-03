@@ -506,7 +506,7 @@ static APIOBJECT *GetNamedAPIObject(AISYS *system, char *name) {
         if (Player[index] == NULL) {
             continue;
         }
-        char player_name[72];
+        char player_name[64];
         sprintf(player_name, "Player%d", index);
         if (NuStrICmp(player_name, name) == 0) {
             return &Player[index]->apiobj;
