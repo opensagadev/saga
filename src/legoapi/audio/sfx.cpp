@@ -1086,7 +1086,7 @@ void SetLevelSfxBits(WORLDINFO *world) {
 
     for (i32 character_id = 0; character_id < apicharsys->character_count; ++character_id) {
         i16 model_id = apicharsys->playermodelids[character_id];
-        if (model_id != -1 && (apicharsys->models[model_id].flags & 1) != 0) {
+        if (model_id != -1 && apicharsys->models[model_id].used_in_area) {
             CHARACTERDATA *character = &CDataList[character_id];
             GAMECHARACTERDATA *game_character = static_cast<GAMECHARACTERDATA *>(character->field11_0x24);
 

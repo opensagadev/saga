@@ -127,20 +127,10 @@ enum WEAPON_SCALE_STATE : u8 {
     WEAPON_SCALE_RETRACTING = 2,
 };
 
-enum GAMEOBJECT_MOVEMENT_FLAGS : u8 {
-    GAMEOBJECT_MOVEMENT_FLAG_FACE_REVERSED = 0x04,
-    GAMEOBJECT_MOVEMENT_FLAG_BACKWARDS = 0x40,
-    GAMEOBJECT_MOVEMENT_FLAG_REVERSE_VELOCITY = 0x80,
-};
 struct CHARACTERMODEL_s {
-    i16 model_id; // 0x00
-    union {
-        u8 flags; // 0x02
-        struct {
-            u8 flag_0 : 1;
-            u8 : 7;
-        };
-    };
+    i16 model_id;         // 0x00
+    u8 used_in_area : 1; // 0x02
+    u8 : 7;
     u8 field_0x3;                         // 0x03
     nuhgobj_s *hierarchy;                 // 0x04
     void **model_data_a;                  // 0x08

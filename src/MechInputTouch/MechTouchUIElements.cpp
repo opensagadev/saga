@@ -654,7 +654,7 @@ void MechTouchUIPlayerButton::SetupTargetIds() {
     i32 free_play_count = 0;
     for (i32 i = 0; i < apicharsys->loaded_model_count; ++i) {
         const APICHARACTERMODEL &model = apicharsys->models[i];
-        if ((model.flags & 1) == 0) {
+        if (!model.used_in_area) {
             continue;
         }
 

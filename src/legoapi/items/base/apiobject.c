@@ -792,7 +792,7 @@ extern "C" {
 
     void APICharacterModelReset(APICHARACTERMODEL *model) {
         model->model_id = 0;
-        model->flag_0 = 0;
+        model->used_in_area = 0;
         model->field_0x3 = 0;
         model->hierarchy = NULL;
 
@@ -1159,7 +1159,7 @@ extern "C" {
 
             if (model_loaded) {
                 model->model_id = model_id;
-                model->flag_0 = area_models != 0 && list->count != 0 ? 1 : 0;
+                model->used_in_area = area_models != 0 && list->count != 0 ? 1 : 0;
                 apicharsys->playermodelids[model_id] = apicharsys->loaded_model_count;
                 if (area_animation != 0) {
                     ++apicharsys->permanent_model_count;
