@@ -1649,7 +1649,7 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
 
     ResetAnimPacket(&object->apiobj.anim_packet, 1);
     SetAnimTimeRandom(object->apiobj.character_model, &object->apiobj.anim_packet);
-    object->ai.field_0x1e7 &= ~1u;
+    object->ai.formation_commander = 0;
     object->field_0x1092 = 0;
     object->field_0x1093 = 0;
     object->ai.movement_stopping_distance = 0;

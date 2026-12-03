@@ -331,9 +331,13 @@ typedef struct AIPACKET_s {
         u8 movement_event_flags;
         u8 field_0x1e7;
         struct {
-            u8 movement_event_low : 2;
-            u8 movement_range_mode : 2;
-            u8 movement_event_high : 4;
+            u8 formation_commander : 1;
+            u8 force_path_refresh : 1;
+            u8 movement_range_mode : 2; // AIPACKET_MOVEMENT_SOURCE
+            u8 source_active : 1;
+            u8 path_connection_changed : 1;
+            u8 preparing_special_move : 1;
+            u8 special_handled : 1;
         };
     };
     u8 navigation_flags; // 0x1e8

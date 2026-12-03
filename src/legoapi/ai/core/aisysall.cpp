@@ -11253,9 +11253,8 @@ extern "C" {
     }
 
     void AISysUpdateCharacterPathPos(AISYS *system, APIOBJECT *object, AIPACKET *packet, i32 checks, f32 elapsed) {
-        u8 movement_source_flags = packet->field_0x1e7;
         const bool should_find_path =
-            (movement_source_flags & AIPACKET_MOVEMENT_FORCE_PATH_REFRESH) == 0 &&
+            !packet->force_path_refresh &&
             (((object->flags_low & 4) == 0 || (packet->path_info.flags & AIPATHINFO_FLAG_ON_PATH) == 0) ||
              object->supporting_platform_id != -1);
 
@@ -11268,7 +11267,6 @@ extern "C" {
                 } else {
                     AISysGetCharacterPathPos(system, object, packet, 0, checks);
                 }
-                movement_source_flags = packet->field_0x1e7;
             }
 
             if ((packet->path_info.flags & AIPATHINFO_FLAG_ON_PATH) == 0) {
@@ -11303,10 +11301,9 @@ extern "C" {
                 }
             }
             packet->time_off_path = 0.0f;
-            movement_source_flags = packet->field_0x1e7;
         }
 
-        packet->field_0x1e7 = movement_source_flags & static_cast<u8>(~AIPACKET_MOVEMENT_FORCE_PATH_REFRESH);
+        packet->force_path_refresh = 0;
     }
 
     void AISysGetPathPosEx(AISYS *system, NUVEC *position, AIPATHINFO *info, AIPATH *path, i32 checks,
@@ -11447,7 +11444,7 @@ extern "C" void AIFormationFollow(AIPACKET *packet) {
         AIROW *row = &group->rows[packet->group_row];
         u8 column = packet->group_column;
         NUVEC offset;
-        if ((packet->movement_event_flags & 1) != 0) {
+        if (packet->formation_commander) {
             offset.x = (group->count_across & 1) != 0 ? 0.0f : -(0.5f * group->x_spacing);
         } else {
             f32 column_offset = ((column + 1) / 2) * group->x_spacing;
@@ -12583,11 +12580,11 @@ void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *objec
     }
     if (PreparingForSpecialMoveFn != NULL) {
         if (connection != destination_connection) {
-            packet->movement_event_flags |= 0x20;
+            packet->path_connection_changed = 1;
         }
         if (PreparingForSpecialMoveFn(packet, object, checks) != 0) {
             packet->special_move = 1;
-            packet->movement_event_flags |= 0x40;
+            packet->preparing_special_move = 1;
             return;
         }
     }
@@ -13076,7 +13073,7 @@ void AIMoveDirectlyToDestination(AISYS_s *, AIPACKET_s *packet, APIOBJECT_s *obj
 
 extern "C" {
     void AISysCharacterMovement(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32 checks) {
-        packet->movement_event_flags &= static_cast<u8>(~AIPACKET_PATH_CONNECTION_CHANGED);
+        packet->path_connection_changed = 0;
         if (MidSpecialMoveFn == NULL || MidSpecialMoveFn(system, packet, object) == 0) {
             if (packet->path_info.path != NULL && packet->path_info.connection != NULL) {
                 packet->movement_destination = object->position;
@@ -13115,7 +13112,7 @@ extern "C" {
             packet->movement_mode = AIPACKET_MOVEMENT_NONE;
         } else {
             packet->special_move = 1;
-            packet->field_0x1e7 |= AIPACKET_MOVEMENT_SPECIAL_HANDLED;
+            packet->special_handled = 1;
         }
     }
 
@@ -13151,7 +13148,8 @@ extern "C" {
                 packet->movement_destination = object->position;
                 packet->special_move_node = NULL;
                 packet->field_0x1e6 = runtime_flags & 7;
-                packet->field_0x1e7 &= 0x3f;
+                packet->preparing_special_move = 0;
+                packet->special_handled = 0;
                 packet->navigation_flags &= static_cast<u8>(~AIPACKET_NAVIGATION_FLAG_TRANSIENT);
             } else {
                 if (AIRespawnOnPathFn != NULL && AIRespawnOnPathFn(object) != 0) {

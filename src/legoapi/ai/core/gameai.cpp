@@ -2409,9 +2409,9 @@ void GameAIProcess() {
             if ((object->apiobj.flags_low & 2) != 0 || object->high_collision_priority) {
                 object->apiobj.collision_priority = 0x8000;
             } else if (!object->apiobj.player_controlled) {
-                if ((object->ai.field_0x1e7 & 0x80) != 0)
+                if (object->ai.special_handled)
                     object->apiobj.collision_priority |= 0x4000;
-                if ((object->ai.field_0x1e7 & 0x40) != 0)
+                if (object->ai.preparing_special_move)
                     object->apiobj.collision_priority |= 0x2000;
                 if ((object->ai.navigation_flags & 1) != 0)
                     object->apiobj.collision_priority |= 0x1000;

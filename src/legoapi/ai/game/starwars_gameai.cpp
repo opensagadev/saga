@@ -515,7 +515,7 @@ static i32 StarWars_PreparingForSpecialMove(AIPACKET_s *packet, APIOBJECT_s *obj
             return 1;
         }
     }
-    if ((packet->movement_event_flags & 0x20) != 0 && (owner->tag_context_flags & 2) == 0 &&
+    if (packet->path_connection_changed && (owner->tag_context_flags & 2) == 0 &&
         drop_back_in_timer > 0.0f &&
         (packet->path_info.connection->traversal_flags[packet->path_info.direction] & 0xd8000000) == 0) {
         TryToTeleportToNextNode(

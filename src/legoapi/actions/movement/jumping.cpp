@@ -355,7 +355,7 @@ i32 StartBigJump(GameObject_s *object, NUVEC *destination, i32 mode, f32 height,
     object->apiobj.movement_facing_angle = angle;
     object->jump_mode = mode;
     PlayJumpSfx(object, 2);
-    object->ai.movement_event_flags |= 2;
+    object->ai.force_path_refresh = 1;
     object->ai.special_move_node = NULL;
     object->context_variant_flags &= ~1;
     if (!(height >= 0.0f))
@@ -503,7 +503,7 @@ void BigJumpCode(GameObject_s *object) {
         }
     }
     if (object->character_context != -1)
-        object->ai.movement_event_flags |= 2;
+        object->ai.force_path_refresh = 1;
 }
 
 i32 ObjLandReady(GameObject_s *object) {

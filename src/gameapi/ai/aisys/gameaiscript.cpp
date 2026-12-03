@@ -4177,7 +4177,7 @@ static i32 Action_SetFormationCommander(AISYS *, AISCRIPTPROCESS *, AIPACKET *pa
         return 1;
     if (group->count_across != 1 && group->member_count % group->count_across != 1)
         return 1;
-    packet->movement_event_flags |= 1;
+    packet->formation_commander = 1;
     i32 commander_id;
     if (object->id == id_BATTLEDROID || object->id == id_BATTLEDROIDSECURITY || object->id == id_BATTLEDROIDGEONOSIAN) {
         commander_id = id_BATTLEDROIDCOMMANDER;
