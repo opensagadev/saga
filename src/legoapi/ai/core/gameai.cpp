@@ -1705,8 +1705,8 @@ void AIPathCnxControlSysUpdate(AIPATHCNXCONTROLSYS_s *system) {
                     on = 0;
                 break;
             case 9:
-                on = (static_cast<ZIPUP *>(controller->target)->flags & (ZIPUP_FLAG_ACTIVE | ZIPUP_FLAG_VISIBLE)) ==
-                     (ZIPUP_FLAG_ACTIVE | ZIPUP_FLAG_VISIBLE);
+                on = static_cast<ZIPUP *>(controller->target)->active &&
+                     static_cast<ZIPUP *>(controller->target)->visible;
                 break;
         }
         if (on) {

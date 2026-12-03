@@ -156,10 +156,10 @@ static i32 ZipUp_ActivateRev(GIZMO *gizmo, i32 active, i32 query) {
     }
     if (active != 0) {
         zipup->direction = 1;
-        zipup->flags &= ~ZIPUP_FLAG_ACTIVE;
+        zipup->active = 0;
     } else {
         zipup->direction = 0;
-        zipup->flags |= ZIPUP_FLAG_ACTIVE;
+        zipup->active = 1;
     }
     return 1;
 }
@@ -231,7 +231,7 @@ static char *ZipUp_GetGizmoName(GIZMO *gizmo) {
 }
 
 static i32 ZipUp_GetOutput(GIZMO *gizmo, i32, i32) {
-    return gizmo != NULL && (static_cast<ZIPUP *>(gizmo->object)->flags & ZIPUP_FLAG_ACTIVE) != 0;
+    return gizmo != NULL && static_cast<ZIPUP *>(gizmo->object)->active;
 }
 
 static char *ZipUp_GetOutputName(GIZMO *, i32) {
@@ -356,23 +356,23 @@ static i32 ZipUps_Load(void *world_ptr, void *) {
         world->zipups[index].hook_x_rotation = EdFileReadUnsignedShort();
         world->zipups[index].hook_y_rotation = EdFileReadUnsignedShort();
 
-        world->zipups[index].config_0 = EdFileReadUnsignedChar() != 0;
-        world->zipups[index].config_1 = EdFileReadUnsignedChar() != 0;
-        world->zipups[index].config_3 = EdFileReadUnsignedChar() != 0;
+        world->zipups[index].zip_line = EdFileReadUnsignedChar() != 0;
+        world->zipups[index].usable_by_anyone = EdFileReadUnsignedChar() != 0;
+        world->zipups[index].both_ends_usable = EdFileReadUnsignedChar() != 0;
         if (version > 1) {
-            world->zipups[index].config_4 = EdFileReadUnsignedChar() != 0;
+            world->zipups[index].draw_hook = EdFileReadUnsignedChar() != 0;
         } else {
-            world->zipups[index].config_4 = 1;
+            world->zipups[index].draw_hook = 1;
         }
         if (version > 2) {
-            world->zipups[index].config_5 = EdFileReadUnsignedChar() != 0;
+            world->zipups[index].needs_zip_ability = EdFileReadUnsignedChar() != 0;
         } else {
-            world->zipups[index].config_5 = 0;
+            world->zipups[index].needs_zip_ability = 0;
         }
         if (version > 3) {
-            world->zipups[index].config_2 = EdFileReadUnsignedChar() != 0;
+            world->zipups[index].draw_ground_swirl = EdFileReadUnsignedChar() != 0;
         } else {
-            world->zipups[index].config_2 = 1;
+            world->zipups[index].draw_ground_swirl = 1;
         }
     }
     return 1;
@@ -433,11 +433,11 @@ static void ZipUps_Draw(void *world_ptr, void *, float) {
         NUMTX_ALIGNED16 matrices[ZIPUP_MATRIX_COUNT];
 
         for (i32 index = 0; index < world->zipup_count; ++index, ++zipup) {
-            if ((zipup->flags & (ZIPUP_FLAG_ACTIVE | ZIPUP_FLAG_VISIBLE)) != (ZIPUP_FLAG_ACTIVE | ZIPUP_FLAG_VISIBLE)) {
+            if (!zipup->active || !zipup->visible) {
                 continue;
             }
 
-            if ((zipup->flags & ZIPUP_FLAG_CONFIG_5) != 0) {
+            if (zipup->needs_zip_ability) {
                 if (world->lev_objs[ZIPUP_SPECIAL_HOOK].active != 0) {
                     offset.x = 0.0f;
                     offset.y = 0.84f;
@@ -448,7 +448,7 @@ static void ZipUps_Draw(void *world_ptr, void *, float) {
                     NuMtxSetTranslation(&matrices[ZIPUP_MATRIX_HOOK], &endpoint_position);
                     NuSpecialDrawAt(&world->lev_objs[ZIPUP_SPECIAL_HOOK].special, &matrices[ZIPUP_MATRIX_HOOK]);
 
-                    if ((zipup->flags & ZIPUP_FLAG_CONFIG_3) != 0) {
+                    if (zipup->both_ends_usable) {
                         NuVecRotateY(&offset, &offset, 0x8000);
                         NuVecAdd(&endpoint_position, &zipup->upper_position, &offset);
                         NuMtxSetTranslation(&matrices[ZIPUP_MATRIX_HOOK], &endpoint_position);
@@ -468,8 +468,7 @@ static void ZipUps_Draw(void *world_ptr, void *, float) {
                                          &matrices[ZIPUP_MATRIX_LOWER_MARKER], pulse_alpha);
                 }
 
-                if ((zipup->flags & ZIPUP_FLAG_CONFIG_3) != 0 &&
-                    world->lev_objs[ZIPUP_SPECIAL_GROUND_MARKER].active != 0) {
+                if (zipup->both_ends_usable && world->lev_objs[ZIPUP_SPECIAL_GROUND_MARKER].active != 0) {
                     NuMtxSetRotationY(&matrices[ZIPUP_MATRIX_UPPER_MARKER], spin_angle);
                     NuMtxRotateZ(&matrices[ZIPUP_MATRIX_UPPER_MARKER], zipup->upper_ground_z_rotation);
                     NuMtxRotateX(&matrices[ZIPUP_MATRIX_UPPER_MARKER], zipup->upper_ground_x_rotation);
@@ -483,7 +482,7 @@ static void ZipUps_Draw(void *world_ptr, void *, float) {
                 continue;
             }
 
-            if ((zipup->flags & ZIPUP_FLAG_CONFIG_4) != 0 && world->lev_objs[ZIPUP_SPECIAL_HOOK].active != 0) {
+            if (zipup->draw_hook && world->lev_objs[ZIPUP_SPECIAL_HOOK].active != 0) {
                 EnableShadowMapRendering(0);
                 NuMtxSetRotationX(&matrices[ZIPUP_MATRIX_HOOK], zipup->hook_x_rotation);
                 NuMtxRotateY(&matrices[ZIPUP_MATRIX_HOOK], zipup->hook_y_rotation);
@@ -492,7 +491,7 @@ static void ZipUps_Draw(void *world_ptr, void *, float) {
                 ResetShadowMapRendering();
             }
 
-            if (CanDrawZipUpSwirls == 0 || (zipup->flags & ZIPUP_FLAG_CONFIG_1) == 0 ||
+            if (CanDrawZipUpSwirls == 0 || !zipup->usable_by_anyone ||
                 world->lev_objs[ZIPUP_SPECIAL_ENDPOINT_SWIRL].active == 0) {
                 continue;
             }
@@ -501,13 +500,13 @@ static void ZipUps_Draw(void *world_ptr, void *, float) {
             NuSpecialDrawAtAlpha(&world->lev_objs[ZIPUP_SPECIAL_ENDPOINT_SWIRL].special, &matrices[ZIPUP_MATRIX_HOOK],
                                  1.0f);
 
-            if ((zipup->flags & ZIPUP_FLAG_CONFIG_3) != 0) {
+            if (zipup->both_ends_usable) {
                 NuMtxSetTranslation(&matrices[ZIPUP_MATRIX_HOOK], &zipup->upper_position);
                 NuSpecialDrawAtAlpha(&world->lev_objs[ZIPUP_SPECIAL_ENDPOINT_SWIRL].special,
                                      &matrices[ZIPUP_MATRIX_HOOK], 1.0f);
             }
 
-            if ((zipup->flags & ZIPUP_FLAG_CONFIG_2) == 0) {
+            if (!zipup->draw_ground_swirl) {
                 continue;
             }
 
@@ -523,7 +522,7 @@ static void ZipUps_Draw(void *world_ptr, void *, float) {
                                      &matrices[ZIPUP_MATRIX_LOWER_SWIRL], pulse_alpha);
             }
 
-            if ((zipup->flags & ZIPUP_FLAG_CONFIG_3) != 0 && world->lev_objs[ZIPUP_SPECIAL_GROUND_SWIRL].active != 0) {
+            if (zipup->both_ends_usable && world->lev_objs[ZIPUP_SPECIAL_GROUND_SWIRL].active != 0) {
                 NuMtxSetRotationY(&matrices[ZIPUP_MATRIX_UPPER_SWIRL], spin_angle);
                 NuMtxRotateZ(&matrices[ZIPUP_MATRIX_UPPER_SWIRL], zipup->upper_ground_z_rotation);
                 NuMtxRotateX(&matrices[ZIPUP_MATRIX_UPPER_SWIRL], zipup->upper_ground_x_rotation);
@@ -539,12 +538,12 @@ static void ZipUps_Draw(void *world_ptr, void *, float) {
 }
 
 static bool ZipUp_CanUse(ZIPUP *zipup, GameObject_s *object) {
-    if ((zipup->flags & 0xc0) == 0xc0) {
-        if ((zipup->flags & 0x20) != 0) {
+    if (zipup->active && zipup->visible) {
+        if (zipup->needs_zip_ability) {
             if ((object->apiobj.character_data->game_character->flags_094[3] & 0x20) != 0)
                 return true;
         } else if ((object->apiobj.character_data->game_character->flags_094[3] & 0x20) == 0) {
-            if ((zipup->flags & 2) != 0)
+            if (zipup->usable_by_anyone)
                 return true;
             if (object->apiobj.field_0x27c == -1)
                 return true;
@@ -577,7 +576,7 @@ ZIPUP *ZipUp_FindNearest(WORLDINFO_s *world, nuvec_s *position, float radius, fl
             if (endpoint != NULL)
                 *endpoint = 0;
         }
-        if ((zipup->flags & 8) != 0) {
+        if (zipup->both_ends_usable) {
             candidate = NuVecDistSqr(position, &zipup->upper_position, NULL);
             if (candidate < nearest_distance) {
                 if (endpoint != NULL)
@@ -671,7 +670,7 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
         ZIPUP *zipup = static_cast<ZIPUP *>(object->field_0x788);
         NUVEC *hook = &zipup->hook_origin;
         NUVEC *destination = object->field_0x7a3 == 0 ? &zipup->upper_position : &zipup->lower_position;
-        if ((zipup->flags & 1) == 0) {
+        if (!zipup->zip_line) {
             if (NuVecDistSqr(&api.position, hook, NULL) < 0.01f || object->context_animation_timer >= 5.0f) {
                 StartJump(object, 6);
                 PlaySfx("GrapDetach", &api.collision_position);
@@ -694,14 +693,15 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
             }
             zipup = static_cast<ZIPUP *>(object->field_0x788);
         }
-        if ((zipup->flags & 0xc0) != 0xc0 || (zipup->runtime_flags & 1) == 0 || (object->context_flags & 0x20) == 0) {
+        if (!zipup->active || !zipup->visible || (zipup->runtime_flags & 1) == 0 ||
+            (object->context_flags & 0x20) == 0) {
             object->character_context = -1;
             object->context_flags &= ~0x20;
             zipup->runtime_flags &= ~1;
             object->field_0x788 = NULL;
             return;
         }
-        if ((zipup->flags & 1) == 0) {
+        if (!zipup->zip_line) {
             object->context_animation_timer += FRAMETIME;
             PlaySfx("GrapWindLp", &api.collision_position);
             return;
@@ -772,7 +772,7 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
     if (zipup == NULL)
         return;
     if ((special_pressed == 0 && !objInNetWaitContext(object, 0x47)) ||
-        ((zipup->flags & 1) != 0 && (zipup->runtime_flags & 1) != 0)) {
+        (zipup->zip_line && (zipup->runtime_flags & 1) != 0)) {
         SetHeadTarget(object, &zipup->hook_origin, 4, 2.0f, 1.0f, 2.0f);
         return;
     }
@@ -856,7 +856,7 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
     i32 pitch = 0x4000 - (angle < 0 ? -angle : angle);
     object->magnet_surface_angle = angle < 0 ? -pitch : pitch;
     zipup = static_cast<ZIPUP *>(object->field_0x788);
-    if ((zipup->flags & 1) == 0)
+    if (!zipup->zip_line)
         return;
     NuVecSub(&zipup->rider_start_offset, start, hook);
     NUVEC end_offset;
@@ -893,7 +893,7 @@ i32 ZipUps_UpdateHint(HINT_s *hint) {
         return 0;
     for (i32 i = 0; i < world->zipup_count; ++i, ++zipup) {
         if (hint->completion_flags[MechInputTouchSystem::s_baseControlMode] == 0 && CanDrawZipUpSwirls != 0 &&
-            (zipup->flags & ZIPUP_FLAG_ACTIVE) != 0 && ActivePlayerInRange(&zipup->lower_position, 2.0f, NULL))
+            zipup->active && ActivePlayerInRange(&zipup->lower_position, 2.0f, NULL))
             return 1;
     }
     return 0;

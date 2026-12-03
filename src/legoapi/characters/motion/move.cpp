@@ -8883,7 +8883,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
             if (object->character_context == 0x47) {
                 pitch = object->magnet_surface_angle;
                 ZIPUP *zipup = static_cast<ZIPUP *>(object->field_0x788);
-                if (zipup != NULL && (zipup->flags & 1) != 0) {
+                if (zipup != NULL && zipup->zip_line) {
                     pitch -= static_cast<u16>(static_cast<i32>(static_cast<f32>(zipup->pitch_adjustment) *
                                                                (object->context_animation_timer / 1.5f)));
                 }
@@ -9407,7 +9407,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                         case 0x47: {
                             if (object->action_movement_state != 1) {
                                 ZIPUP *zipup = static_cast<ZIPUP *>(object->field_0x788);
-                                if ((zipup->flags & 1) == 0) {
+                                if (!zipup->zip_line) {
                                     NuVecSub(&object->target_velocity, &zipup->hook_origin, &api.position);
                                     NuVecNorm(&object->target_velocity, &object->target_velocity);
                                     NuVecScale(&object->target_velocity, &object->target_velocity, 2.0f);

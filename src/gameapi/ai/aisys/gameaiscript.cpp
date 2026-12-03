@@ -11315,7 +11315,7 @@ __used__ static i32 Action_CreateCreatures(AISYS *sys, AISCRIPTPROCESS *processo
                 value += 6;
                 ZIPUP *zipup = WORLD->zipups;
                 for (i32 i = 0; i < WORLD->zipup_count; ++i, ++zipup) {
-                    if ((zipup->flags & 0xc0) == 0xc0 && NuStrICmp(value, zipup->name) == 0) {
+                    if (zipup->active && zipup->visible && NuStrICmp(value, zipup->name) == 0) {
                         zipups[zipup_count++] = zipup;
                         break;
                     }
@@ -11468,7 +11468,7 @@ __used__ static i32 Action_CreateCreatures(AISYS *sys, AISCRIPTPROCESS *processo
         } else {
             i32 eligible = 0;
             for (i32 i = 0; i < zipup_count && i < 32; ++i) {
-                if (zipups[i] != NULL && (zipups[i]->flags & 0x40) != 0)
+                if (zipups[i] != NULL && zipups[i]->active)
                     ++eligible;
             }
             if (eligible == 0)
