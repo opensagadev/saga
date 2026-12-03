@@ -663,10 +663,10 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
             if (frame > 0.0f) {
                 f32 *time = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
                 if (time != NULL && *time >= frame) {
-                    if ((object->apiobj.character_data->model_flags & 8) == 0)
-                        Punch_Hit(object, object->force_target, PUNCHCHARGAP, PUNCHCHARGAP);
-                    else
+                    if ((object->apiobj.character_data->model_flags & 8) != 0)
                         ComboHitFrame(object, 1);
+                    else
+                        Punch_Hit(object, object->force_target, PUNCHCHARGAP, PUNCHCHARGAP);
                 }
             }
         } else if (object->character_context == LEGOCONTEXT_LAND_COMBATROLL) {
