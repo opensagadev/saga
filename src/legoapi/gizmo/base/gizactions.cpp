@@ -512,7 +512,7 @@ static void GizAction_ChangeTechnoTgt(GIZFLOW_s *, FLOWBOX_s *, char **params, i
             Techno_FindOperator(techno->controlled_object, NULL, &operator_object);
             techno->controlled_object = NULL;
             NuStrCpy(techno->target_name, "");
-            techno->flags &= ~TECHNO_FLAG_COMPLETE;
+            techno->complete = 0;
             techno->target_mode = 0;
             if (operator_object != NULL) {
                 operator_object->character_context = -1;
@@ -520,17 +520,17 @@ static void GizAction_ChangeTechnoTgt(GIZFLOW_s *, FLOWBOX_s *, char **params, i
         }
         void *old_controlled = techno->controlled_object;
         NuStrCpy(old_name, techno->target_name);
-        u8 old_complete = (techno->flags >> 3) & 1;
+        u8 old_complete = techno->complete;
         techno->controlled_object = NULL;
         NuStrNCpy(techno->target_name, target_name, 16);
         techno->target_mode = static_cast<u8>(target_kind);
-        techno->flags &= ~TECHNO_FLAG_COMPLETE;
+        techno->complete = 0;
         GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
         if (Technos_FindTgt(techno) == NULL) {
             techno->target_mode = 0;
             if (Technos_FindTgt(techno) == NULL) {
                 NuStrCpy(techno->target_name, old_name);
-                techno->flags = (techno->flags & ~TECHNO_FLAG_COMPLETE) | (old_complete << 3);
+                techno->complete = old_complete;
                 techno->target_mode = static_cast<u8>(target_kind);
                 techno->controlled_object = old_controlled;
             }

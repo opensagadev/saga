@@ -21,13 +21,6 @@ struct TECHNO_CONFIG {
 
 DECOMP_ASSERT(sizeof(TECHNO_CONFIG) == 0x4c, "TECHNO_CONFIG size");
 
-enum TECHNO_FLAGS : u8 {
-    TECHNO_FLAG_ACTIVE = 1 << 0,
-    TECHNO_FLAG_VISIBLE = 1 << 1,
-    TECHNO_FLAG_USED_THIS_FRAME = 1 << 2,
-    TECHNO_FLAG_COMPLETE = 1 << 3,
-};
-
 typedef struct TECHNO_s {
     char name[16];
     NUVEC position;
@@ -40,16 +33,11 @@ typedef struct TECHNO_s {
     u8 enabled;
     u8 target_mode;
     i32 output;
-    union {
-        u8 flags;
-        struct {
-            u8 active : 1;
-            u8 visible : 1;
-            u8 used_this_frame : 1;
-            u8 complete : 1;
-            u8 reserved_flags : 4;
-        };
-    };
+    u8 active : 1;
+    u8 visible : 1;
+    u8 used_this_frame : 1;
+    u8 complete : 1;
+    u8 reserved_flags : 4;
     char target_name[16];
     union {
         char target_object_name[31];
@@ -64,7 +52,7 @@ typedef struct TECHNO_s {
 DECOMP_ASSERT(sizeof(TECHNO) == 0x70, "TECHNO size");
 DECOMP_ASSERT(offsetof(TECHNO, position) == 0x10, "TECHNO position offset");
 DECOMP_ASSERT(offsetof(TECHNO, target_mode) == 0x37, "TECHNO target-mode offset");
-DECOMP_ASSERT(offsetof(TECHNO, flags) == 0x3c, "TECHNO flags offset");
+DECOMP_ASSERT(offsetof(TECHNO, target_name) == 0x3d, "TECHNO target name offset");
 DECOMP_ASSERT(offsetof(TECHNO, controlled_object) == 0x6c, "TECHNO controlled-object offset");
 DECOMP_ASSERT(offsetof(TECHNO, target_special_storage) == 0x60, "TECHNO target-special offset");
 DECOMP_ASSERT(offsetof(TECHNO, target_mode) == 0x37, "TECHNO target mode offset");
