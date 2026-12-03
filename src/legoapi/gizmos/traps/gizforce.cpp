@@ -62,29 +62,27 @@ static i32 GizForceSFX_load_version = 99999;
 static GIZFORCE_s *GizForceSFX_force;
 static WORLDINFO_s *GizForceSFX_worldinfo;
 
-static void GizForceSFX_forcename(nufpar_s *parser) {
-    GizForceSFX_force = NULL;
-    if (!NuFParGetWord(parser))
-        return;
-    char *name = parser->word_buf;
-    GIZFORCESYS_s *system = GizForceSFX_worldinfo->giz_force_sys;
-    GIZFORCE_s *force = NULL;
+static GIZFORCE_s *GizForce_FindBySpecialName(GIZFORCESYS_s *system, char *name) {
     if (system != NULL) {
-        force = system->forces;
+        GIZFORCE_s *force = system->forces;
         for (i32 i = 0; i < system->count; ++i, ++force) {
             if (force->anim_set != NULL) {
                 for (GAMEANIMOBJ_s *object = force->anim_set->objects; object != NULL; object = object->next) {
                     char *special_name = NuSpecialGetName(&object->special);
-                    if (special_name != NULL && NuStrICmp(name, special_name) == 0) {
-                        goto found_force;
-                    }
+                    if (special_name != NULL && NuStrICmp(name, special_name) == 0)
+                        return force;
                 }
             }
         }
     }
-    force = NULL;
-found_force:
-    GizForceSFX_force = force;
+    return NULL;
+}
+
+static void GizForceSFX_forcename(nufpar_s *parser) {
+    GizForceSFX_force = NULL;
+    if (!NuFParGetWord(parser))
+        return;
+    GizForceSFX_force = GizForce_FindBySpecialName(GizForceSFX_worldinfo->giz_force_sys, parser->word_buf);
 }
 
 static void GizForceSFX_processsfx(nufpar_s *parser) {
@@ -1435,18 +1433,12 @@ ADDGIZMOTYPE *GizForce_RegisterGizmo(i32 type_id) {
     addtype.name = "GizForce";
     addtype.prefix = "";
     addtype.fns.unknown1 = 0xb0;
-    addtype.fns.early_update_fn = NULL;
-    addtype.fns.panel_draw_fn = NULL;
-    addtype.fns.get_visibility_fn = NULL;
     addtype.fns.get_max_gizmos_fn = GizForces_GetMaxGizmos;
-    addtype.fns.get_pos_fn = GizmoForce_GetPos;
-    addtype.fns.using_special_fn = NULL;
     addtype.fns.add_gizmos_fn = GizForces_AddGizmos;
-    addtype.fns.bolt_hit_plat_fn = GizForces_BoltHitPlat;
-    addtype.fns.get_best_bolt_target_fn = GizForces_GetBestBoltTarget;
+    addtype.fns.early_update_fn = NULL;
     addtype.fns.late_update_fn = GizForces_Update;
-    addtype.fns.bolt_hit_fn = GizForces_BoltHit;
     addtype.fns.draw_fn = GizForces_Draw;
+    addtype.fns.panel_draw_fn = NULL;
     addtype.fns.get_gizmo_name_fn = GizmoForce_GetGizmoName;
     addtype.fns.get_output_fn = GizmoForce_GetOutput;
     addtype.fns.get_output_name_fn = GizmoForce_GetOutputName;
@@ -1454,6 +1446,12 @@ ADDGIZMOTYPE *GizForce_RegisterGizmo(i32 type_id) {
     addtype.fns.activate_fn = GizmoForce_Activate;
     addtype.fns.activate_rev_fn = GizmoForce_ActivateRev;
     addtype.fns.set_visibility_fn = GizmoForce_SetVisibility;
+    addtype.fns.get_visibility_fn = NULL;
+    addtype.fns.get_pos_fn = GizmoForce_GetPos;
+    addtype.fns.using_special_fn = NULL;
+    addtype.fns.bolt_hit_plat_fn = GizForces_BoltHitPlat;
+    addtype.fns.get_best_bolt_target_fn = GizForces_GetBestBoltTarget;
+    addtype.fns.bolt_hit_fn = GizForces_BoltHit;
     addtype.fns.allocate_progress_data_fn = GizForces_AllocateProgressData;
     addtype.fns.clear_progress_fn = GizForces_ClearProgress;
     addtype.fns.store_progress_fn = GizForces_StoreProgress;

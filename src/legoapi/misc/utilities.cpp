@@ -154,29 +154,29 @@ char *IToX(char *output, i32 value) {
     return output + 8;
 }
 
-static i32 HexDigitValue(char digit) {
-    i32 decimal = digit - '0';
-    i32 letter = digit - 'W';
-    return digit >= ':' ? letter : decimal;
+static i32 HexDigitValue(const char *digit) {
+    i32 decimal = *digit - '0';
+    i32 letter = *digit - 'W';
+    return *digit >= ':' ? letter : decimal;
 }
 
 i32 XToI(char *input) {
     i32 result = 0;
-    result |= HexDigitValue(input[0]);
+    result |= HexDigitValue(&input[0]);
     result <<= 4;
-    result |= HexDigitValue(input[1]);
+    result |= HexDigitValue(&input[1]);
     result <<= 4;
-    result |= HexDigitValue(input[2]);
+    result |= HexDigitValue(&input[2]);
     result <<= 4;
-    result |= HexDigitValue(input[3]);
+    result |= HexDigitValue(&input[3]);
     result <<= 4;
-    result |= HexDigitValue(input[4]);
+    result |= HexDigitValue(&input[4]);
     result <<= 4;
-    result |= HexDigitValue(input[5]);
+    result |= HexDigitValue(&input[5]);
     result <<= 4;
-    result |= HexDigitValue(input[6]);
+    result |= HexDigitValue(&input[6]);
     result <<= 4;
-    result |= HexDigitValue(input[7]);
+    result |= HexDigitValue(&input[7]);
     return result;
 }
 
@@ -218,54 +218,41 @@ char *I64ToX(char *output, i64 value) {
 
 i64 XToI64(char *input) {
     i64 result = 0;
-    result |= HexDigitValue(input[0]);
+    result |= HexDigitValue(&input[0]);
     result <<= 4;
-    result |= HexDigitValue(input[1]);
+    result |= HexDigitValue(&input[1]);
     result <<= 4;
-    result |= HexDigitValue(input[2]);
+    result |= HexDigitValue(&input[2]);
     result <<= 4;
-    result |= HexDigitValue(input[3]);
+    result |= HexDigitValue(&input[3]);
     result <<= 4;
-    result |= HexDigitValue(input[4]);
+    result |= HexDigitValue(&input[4]);
     result <<= 4;
-    result |= HexDigitValue(input[5]);
+    result |= HexDigitValue(&input[5]);
     result <<= 4;
-    result |= HexDigitValue(input[6]);
+    result |= HexDigitValue(&input[6]);
     result <<= 4;
-    result |= HexDigitValue(input[7]);
+    result |= HexDigitValue(&input[7]);
     result <<= 4;
-    result |= HexDigitValue(input[8]);
+    result |= HexDigitValue(&input[8]);
     result <<= 4;
-    result |= HexDigitValue(input[9]);
+    result |= HexDigitValue(&input[9]);
     result <<= 4;
-    result |= HexDigitValue(input[10]);
+    result |= HexDigitValue(&input[10]);
     result <<= 4;
-    result |= HexDigitValue(input[11]);
+    result |= HexDigitValue(&input[11]);
     result <<= 4;
-    result |= HexDigitValue(input[12]);
+    result |= HexDigitValue(&input[12]);
     result <<= 4;
-    result |= HexDigitValue(input[13]);
+    result |= HexDigitValue(&input[13]);
     result <<= 4;
-    result |= HexDigitValue(input[14]);
+    result |= HexDigitValue(&input[14]);
     result <<= 4;
-    result |= HexDigitValue(input[15]);
+    result |= HexDigitValue(&input[15]);
     return result;
 }
 
 typedef f32 RawClipVec4 __attribute__((vector_size(16), aligned(4)));
-
-#if defined(__i386__)
-#define SPLINE_POINT_ANGLES_ATTR __attribute__((noinline, noclone, regparm(2)))
-#else
-#define SPLINE_POINT_ANGLES_ATTR __attribute__((noinline, noclone))
-#endif
-static SPLINE_POINT_ANGLES_ATTR void SplinePointAnglesBody(const i16 *length, NUVEC *const *pts, i32 index,
-                                                           i32 looping, u16 *pitch, u16 *angle)
-    __asm__("_ZL17SplinePointAnglesP11nugspline_siiPtS1_.isra.1.part.2");
-
-static inline void SplinePointAngles(NUGSPLINE *spline, i32 index, i32 looping, u16 *pitch, u16 *angle) {
-    SplinePointAnglesBody(&spline->length, &spline->pts, index, looping, pitch, angle);
-}
 
 i32 qseed = 0x3039;
 
@@ -543,15 +530,16 @@ extern "C" {
 extern u32 LAYER_HOVERIGNORE;
 }
 
-static void SplinePointAnglesBody(const i16 *length, NUVEC *const *pts, i32 index, i32 looping, u16 *pitch,
-                                  u16 *angle) {
-    NUVEC *current = &(*pts)[index];
+static void SplinePointAngles(NUGSPLINE *spline, i32 index, i32 looping, u16 *pitch, u16 *angle) {
+    if (pitch == NULL && angle == NULL)
+        return;
+    NUVEC *current = &spline->pts[index];
     i32 previous_index = index - 1;
     NUVEC *previous = NULL;
     if (previous_index < 0 && looping)
-        previous = &(*pts)[*length - 1];
+        previous = &spline->pts[spline->length - 1];
     else if (previous_index >= 0)
-        previous = &(*pts)[previous_index];
+        previous = &spline->pts[previous_index];
     NUVEC direction = {0.0f, 0.0f, 0.0f};
     if (previous != NULL) {
         direction.x += current->x - previous->x;
@@ -559,10 +547,10 @@ static void SplinePointAnglesBody(const i16 *length, NUVEC *const *pts, i32 inde
         direction.z += current->z - previous->z;
     }
     NUVEC *next = NULL;
-    if (index + 1 < *length)
-        next = &(*pts)[index + 1];
+    if (index + 1 < spline->length)
+        next = &spline->pts[index + 1];
     else if (looping)
-        next = *pts;
+        next = spline->pts;
     if (next != NULL) {
         direction.x += next->x - current->x;
         direction.y += next->y - current->y;
@@ -1025,8 +1013,7 @@ void PointAlongSpline(NUGSPLINE *spline, f32 along, NUVEC *position, u16 *angle,
     i32 index = fixed >> 16;
     NUVEC *current = &spline->pts[index];
     *position = *current;
-    if ((angle != NULL) || pitch != NULL)
-        SplinePointAngles(spline, index, looping, pitch, angle);
+    SplinePointAngles(spline, index, looping, pitch, angle);
     index++;
     if (index >= spline->length) {
         if (!looping)

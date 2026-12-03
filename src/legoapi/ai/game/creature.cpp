@@ -233,17 +233,9 @@ extern "C" {
     i32 hub_character_ready = -1;
 }
 
-static u32 LayerBit(u8 layer) {
-    return 1u << layer;
+static u32 LayerBit(const u8 *layer) {
+    return 1u << *layer;
 }
-
-#if defined(__i386__)
-#define MOSEISLEY_LAYERS_ATTR __attribute__((noinline, noclone, regparm(1)))
-#else
-#define MOSEISLEY_LAYERS_ATTR __attribute__((noinline, noclone))
-#endif
-static MOSEISLEY_LAYERS_ATTR void SetLayers_MOSEISLEYCITIZEN(u32 *layers)
-    __asm__("_ZL26SetLayers_MOSEISLEYCITIZENP12GameObject_s.isra.2");
 
 i32 NOTERRAINSTOP;
 extern "C" i16 id_SNAKE;
@@ -254,14 +246,6 @@ namespace {
 #include "legoapi/render/core/terrain_types.h"
 
 } // namespace
-
-#if defined(__i386__)
-#define TERRAIN_KILL_PLAYER_ATTR __attribute__((noinline, noclone, regparm(2)))
-#else
-#define TERRAIN_KILL_PLAYER_ATTR __attribute__((noinline, noclone))
-#endif
-static TERRAIN_KILL_PLAYER_ATTR i32 TerrainKillPlayer(GameObject_s *object, i32 surface, const f32 *normal_y)
-    __asm__("_ZL17TerrainKillPlayerP12GameObject_siP7nuvec_s.isra.4");
 
 // Original 0x378fb0: the optimized rotating scan shares the terrain engine state.
 
@@ -508,7 +492,7 @@ void LoadSingleCharacter(bgprocinfo_s *) {
     g_loadingCharacterInHub = 0;
 }
 
-static void SetLayers_MOSEISLEYCITIZEN(u32 *layers) {
+static void SetLayers_MOSEISLEYCITIZEN(GameObject_s *object) {
     static const u8 hat_layer[5] = {0, 0, 0, 7, 14};
     static const u8 head_layer[5] = {20, 20, 8, 8, 4};
     static const u8 body_layer[3] = {3, 9, 19};
@@ -517,14 +501,14 @@ static void SetLayers_MOSEISLEYCITIZEN(u32 *layers) {
     static const u8 waist_layer[3] = {6, 10, 17};
     static const u8 legs_layer[3] = {5, 11, 18};
 
-    *layers = 0;
-    *layers |= LayerBit(hat_layer[qrand() / 0x3334]);
-    *layers |= LayerBit(head_layer[qrand() / 0x3334]);
-    *layers |= LayerBit(body_layer[qrand() / 0x5556]);
-    *layers |= LayerBit(arms_layer[qrand() / 0x5556]);
-    *layers |= LayerBit(hands_layer[qrand() / 0x5556]);
-    *layers |= LayerBit(waist_layer[qrand() / 0x5556]);
-    *layers |= LayerBit(legs_layer[qrand() / 0x5556]);
+    object->field_0x1054 = 0;
+    object->field_0x1054 |= LayerBit(&hat_layer[qrand() / 0x3334]);
+    object->field_0x1054 |= LayerBit(&head_layer[qrand() / 0x3334]);
+    object->field_0x1054 |= LayerBit(&body_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(&arms_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(&hands_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(&waist_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(&legs_layer[qrand() / 0x5556]);
 }
 
 static void SetLayers_CANTINAALIEN(GameObject_s *object) {
@@ -532,9 +516,9 @@ static void SetLayers_CANTINAALIEN(GameObject_s *object) {
     static const u8 body_layer[3] = {1, 4, 7};
     static const u8 legs_layer[3] = {2, 5, 8};
     object->field_0x1054 = 0;
-    object->field_0x1054 |= LayerBit(head_layer[qrand() / 0x5556]);
-    object->field_0x1054 |= LayerBit(body_layer[qrand() / 0x5556]);
-    object->field_0x1054 |= LayerBit(legs_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(&head_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(&body_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(&legs_layer[qrand() / 0x5556]);
 }
 
 static void SetLayers_CLOUDCITYCITIZEN(GameObject_s *object) {
@@ -542,18 +526,18 @@ static void SetLayers_CLOUDCITYCITIZEN(GameObject_s *object) {
     static const u8 body_layer[3] = {2, 3, 6};
     static const u8 legs_layer[3] = {0, 4, 8};
     object->field_0x1054 = 0;
-    object->field_0x1054 |= LayerBit(head_layer[qrand() / 0x5556]);
-    object->field_0x1054 |= LayerBit(body_layer[qrand() / 0x5556]);
-    object->field_0x1054 |= LayerBit(legs_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(&head_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(&body_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(&legs_layer[qrand() / 0x5556]);
     object->is_female = (object->field_0x1054 >> 7) & 1;
 }
 
-static i32 TerrainKillPlayer(GameObject_s *object, i32 surface, const f32 *normal_y) {
+static i32 TerrainKillPlayer(GameObject_s *object, i32 surface, NUVEC *normal) {
     const u32 flags = TerSurface[surface].flags;
     if ((flags & 1) != 0 ||
         ((flags & 0x4000) != 0 && (object->apiobj.character_data->model_flags & 0x10) == 0 &&
          (object->apiobj.character_data->game_character->flags_090 & 0x8000) == 0) ||
-        ((flags & 0x8000) != 0 && (object->apiobj.field_0x27c == -1 || *normal_y > 0.0f))) {
+        ((flags & 0x8000) != 0 && (object->apiobj.field_0x27c == -1 || normal->y > 0.0f))) {
         InstantKillParts(object, 1, 0.0f);
         if (object->apiobj.player_controlled && BonusWinner == -1) {
             const i32 coins = LoseCoins(object, 1);
@@ -1273,7 +1257,7 @@ i32 InitCreature(GameObject_s *obj, i32 id, i32 param) {
     game_character_data = obj->apiobj.character_data->game_character;
     obj->is_female = (game_character_data->flags_090 >> 17) & 1;
     if (obj->id == id_MOSEISLEYCITIZEN) {
-        SetLayers_MOSEISLEYCITIZEN(&obj->field_0x1054);
+        SetLayers_MOSEISLEYCITIZEN(obj);
     } else if (obj->id == id_CANTINAALIEN) {
         SetLayers_CANTINAALIEN(obj);
     } else if (obj->id == id_CLOUDCITYCITIZEN) {
@@ -1864,7 +1848,7 @@ i32 NewPlayerCharacter(GameObject_s *object, i32 id, i32 old_id, i32) {
     object->apiobj.minviewheight = minviewheight;
     object->is_female = (flags >> 17) & 1;
     if (object->id == id_MOSEISLEYCITIZEN) {
-        SetLayers_MOSEISLEYCITIZEN(&object->field_0x1054);
+        SetLayers_MOSEISLEYCITIZEN(object);
     } else if (object->id == id_CANTINAALIEN) {
         SetLayers_CANTINAALIEN(object);
     } else if (object->id == id_CLOUDCITYCITIZEN) {
@@ -3122,7 +3106,7 @@ void TerrainPlayer(GameObject_s *object) {
                             break;
                         }
                         if ((WORLD->area == NULL || WORLD->area != PODSPRINT_ADATA) &&
-                            TerrainKillPlayer(object, surface, &normal->y) != 0) {
+                            TerrainKillPlayer(object, surface, normal) != 0) {
                             if (WORLD->current_level == ASTEROIDCHASEC_LDATA) {
                                 GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
                             }
@@ -3140,7 +3124,7 @@ void TerrainPlayer(GameObject_s *object) {
                 } else if (api.field_0x27d != 0 && (WORLD->area == NULL || WORLD->area != PODSPRINT_ADATA)) {
                     const i32 surface = static_cast<i8>(api.field_0x281);
                     if (static_cast<u32>(surface) <= 31) {
-                        TerrainKillPlayer(object, surface, &object->surface_normal.y);
+                        TerrainKillPlayer(object, surface, &object->surface_normal);
                     }
                 }
             }
