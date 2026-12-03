@@ -1085,35 +1085,25 @@ static void CC_combat_roll(NUFPAR *parser) {
 
 static void CC_streak_2_locators(NUFPAR *parser) {
     GAMECHARACTERDATA_s *data = charconfig.runtime;
-    data->streak_joints[1][0] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[1][0] = static_cast<i8>(locator);
-        }
-    }
-    data->streak_joints[1][1] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[1][1] = static_cast<i8>(locator);
+    for (i32 i = 0; i < 2; i++) {
+        data->streak_joints[1][i] = -1;
+        if (NuFParGetWord(parser) != 0) {
+            const i32 locator = NuAToI(parser->word_buf);
+            if (static_cast<u32>(locator) < 16) {
+                data->streak_joints[1][i] = static_cast<i8>(locator);
+            }
         }
     }
 }
 
 static void CC_hand_locators(NUFPAR *parser) {
-    charconfig.runtime->hand_locators[0] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            charconfig.runtime->hand_locators[0] = static_cast<i8>(locator);
-        }
-    }
-    charconfig.runtime->hand_locators[1] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            charconfig.runtime->hand_locators[1] = static_cast<i8>(locator);
+    for (i32 i = 0; i < 2; i++) {
+        charconfig.runtime->hand_locators[i] = -1;
+        if (NuFParGetWord(parser) != 0) {
+            const i32 locator = NuAToI(parser->word_buf);
+            if (static_cast<u32>(locator) < 16) {
+                charconfig.runtime->hand_locators[i] = static_cast<i8>(locator);
+            }
         }
     }
 }
@@ -2318,18 +2308,13 @@ static void CC_extra_character_locator(NUFPAR *parser) {
 }
 
 static void CC_grapple_locator(NUFPAR *parser) {
-    GAMECHARACTERDATA_s *data = charconfig.runtime;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator + 1) < 17) {
-            data->grapple_locators[0] = static_cast<i8>(locator);
-        }
-    }
-    data = charconfig.runtime;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator + 1) < 17) {
-            data->grapple_locators[1] = static_cast<i8>(locator);
+    for (i32 i = 0; i < 2; i++) {
+        GAMECHARACTERDATA_s *data = charconfig.runtime;
+        if (NuFParGetWord(parser) != 0) {
+            const i32 locator = NuAToI(parser->word_buf);
+            if (static_cast<u32>(locator + 1) < 17) {
+                data->grapple_locators[i] = static_cast<i8>(locator);
+            }
         }
     }
 }
@@ -2826,54 +2811,39 @@ static void CC_blaster(NUFPAR *parser) {
 
 static void CC_streak_4_locators(NUFPAR *parser) {
     GAMECHARACTERDATA_s *data = charconfig.runtime;
-    data->streak_joints[3][0] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[3][0] = static_cast<i8>(locator);
-        }
-    }
-    data->streak_joints[3][1] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[3][1] = static_cast<i8>(locator);
+    for (i32 i = 0; i < 2; i++) {
+        data->streak_joints[3][i] = -1;
+        if (NuFParGetWord(parser) != 0) {
+            const i32 locator = NuAToI(parser->word_buf);
+            if (static_cast<u32>(locator) < 16) {
+                data->streak_joints[3][i] = static_cast<i8>(locator);
+            }
         }
     }
 }
 
 static void CC_streak_1_locators(NUFPAR *parser) {
     GAMECHARACTERDATA_s *data = charconfig.runtime;
-    data->streak_joints[0][0] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[0][0] = static_cast<i8>(locator);
-        }
-    }
-    data->streak_joints[0][1] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[0][1] = static_cast<i8>(locator);
+    for (i32 i = 0; i < 2; i++) {
+        data->streak_joints[0][i] = -1;
+        if (NuFParGetWord(parser) != 0) {
+            const i32 locator = NuAToI(parser->word_buf);
+            if (static_cast<u32>(locator) < 16) {
+                data->streak_joints[0][i] = static_cast<i8>(locator);
+            }
         }
     }
 }
 
 static void CC_streak_3_locators(NUFPAR *parser) {
     GAMECHARACTERDATA_s *data = charconfig.runtime;
-    data->streak_joints[2][0] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[2][0] = static_cast<i8>(locator);
-        }
-    }
-    data->streak_joints[2][1] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[2][1] = static_cast<i8>(locator);
+    for (i32 i = 0; i < 2; i++) {
+        data->streak_joints[2][i] = -1;
+        if (NuFParGetWord(parser) != 0) {
+            const i32 locator = NuAToI(parser->word_buf);
+            if (static_cast<u32>(locator) < 16) {
+                data->streak_joints[2][i] = static_cast<i8>(locator);
+            }
         }
     }
 }
