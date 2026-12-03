@@ -2408,7 +2408,7 @@ static f32 Condition_HasTakeOver(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, c
 }
 
 static f32 Condition_GotVictim(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *, void *) {
-    if (packet != NULL && packet->owner != NULL && (packet->owner->field_0xe24 & 1) != 0)
+    if (packet != NULL && packet->owner != NULL && packet->owner->holding_victim)
         return 1.0f;
     return 0.0f;
 }

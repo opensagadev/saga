@@ -210,7 +210,7 @@ i32 Tag_UpdateHint(HINT_s *hint) {
             i32 result = 0;
             for (i32 i = 0; result == 0 && i < 2; ++i) {
                 result = Player[i] != NULL && static_cast<i8>(Player[i]->apiobj.flags_low) < 0 &&
-                         Player[i]->apiobj.field_0x287 == 0 && (Player[i]->field_0xe24 & 0x10) != 0;
+                         Player[i]->apiobj.field_0x287 == 0 && Player[i]->cable_target_available;
             }
             return result;
         }

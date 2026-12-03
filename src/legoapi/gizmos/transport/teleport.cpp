@@ -489,7 +489,7 @@ void Teleport_MoveCode(GameObject_s *object, i32 start_immediately) {
 
         if (start_immediately == 0 && (objInNetWaitContext(object, 15) == 0 || object->big_jump_data == NULL)) {
             if (object->apiobj.player_controlled)
-                object->field_0xe24 |= 0x20;
+                object->teleport_pending = 1;
             return;
         }
 
@@ -655,7 +655,7 @@ i32 Teleport_UpdateHints(HINT_s *hint) {
         return 0;
     for (i32 i = 0; i < 2; ++i) {
         GameObject_s *object = Player[i];
-        if ((object == NULL) || (((object->field_0xe24 & 0x20) == 0) && Teleport_Find(object, 1.5625f, NULL) == NULL))
+        if ((object == NULL) || ((!object->teleport_pending) && Teleport_Find(object, 1.5625f, NULL) == NULL))
             continue;
         if (hint->control_mode_ids[0] == 0x268)
             return AvailableToPlayer(0x40000, -1, 0, 1) != 0;

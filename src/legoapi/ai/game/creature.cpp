@@ -4253,7 +4253,7 @@ static void DrawParaphernalia(GameObject_s *object) {
                 Customiser_DrawAccessories(CharacterCustomiser, carried, attachment_matrices);
         }
     } else {
-        if ((object->field_0xe24 & 1) && object->field_0x780 != NULL) {
+        if (object->holding_victim && object->field_0x780 != NULL) {
             GameObject_s *passenger = static_cast<GameObject_s *>(object->field_0x780);
             i32 joint = object->apiobj.character_data->game_character->weapon_joints[0];
             if (joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
@@ -4693,8 +4693,7 @@ void DrawGameObjectsDraw(i32) {
             tertiary_matrix, &object->field_0x7f4, object, object->field_0x1054));
 
         object->apiobj.model_draw_result = static_cast<u8>(drawn);
-        object->field_0xe24 =
-            static_cast<u8>((object->field_0xe24 & ~8) | ((drawcharactermodel_locatorsupdated & 1) << 3));
+        object->locators_updated = drawcharactermodel_locatorsupdated;
 
         if (drawn != 0) {
             DrawParaphernalia(object);

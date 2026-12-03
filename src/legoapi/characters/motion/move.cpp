@@ -1398,7 +1398,7 @@ static void GrabCodeBody(GameObject_s *object) {
         target->force_target = target;
         target->force_throw_target = NULL;
         PlayDieSfx(target);
-        object->field_0xe24 |= 1;
+        object->holding_victim = 1;
     } else if ((static_cast<GAMECHARACTERDATA *>(target->apiobj.character_data->field11_0x24)->flags_090 & 0x8000) ==
                0) {
         object->context_flags |= 0x40;
@@ -2576,7 +2576,8 @@ void PreResetCode(GameObject_s *obj) {
     obj->field_0xe20 &= 0xef;
     u8 t22 = (u8)(obj->field_0xe22 & 0x3f);
     u8 t25 = (u8)(obj->movement_runtime_flags & 0xaf);
-    obj->field_0xe24 &= 0xcf;
+    obj->cable_target_available = 0;
+    obj->teleport_pending = 0;
     obj->obstacle_terrain_valid = 0;
     obj->quick_shoot_bolt_id = 0xff;
     obj->slam_debris_effect = 0xff;
@@ -2626,7 +2627,7 @@ void PreResetCode(GameObject_s *obj) {
         {
             u8 al = obj->apiobj.field_0x27d;
             obj->movement_runtime_flags &= 0xfd;
-            obj->field_0xe24 &= 0xbf;
+            obj->action_tapped = 0;
             obj->field_0x1089 = 0;
 
             if (al != 0) {
@@ -2732,7 +2733,7 @@ void PreResetCode(GameObject_s *obj) {
                         obj->hold_timer += FRAMETIME;
                     } else {
                         if (obj->hold_timer > 0.0f && sPreResetD18Scale > obj->hold_timer) {
-                            obj->field_0xe24 |= 0x40;
+                            obj->action_tapped = 1;
                         }
                         obj->hold_timer = 0.0f;
                     }
@@ -3092,7 +3093,7 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
     object->in_narrow_socket = ObjInNarrowSock(object, WORLD->sock_sys, WORLD->level_idx);
     u16 narrow_yaw = object->in_narrow_socket ? object->yrot : 0;
     if (object->character_context != 0x2a) {
-        object->field_0xe24 &= ~2;
+        object->boundary_turn = 0;
         object->previous_block_animation = -1;
         if (object->delayed_turn_timer > 0.0f && object->character_context != 0x36 && object->character_context != 0x3a)
             object->delayed_turn_timer -= FRAMETIME;
@@ -3236,7 +3237,7 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
                                 api.movement_facing_angle = static_cast<i32>(
                                     object->previous_boundary_angle +
                                     0.5f * RotDiff(object->previous_boundary_angle, normal_yaw) + 32768.0f);
-                                object->field_0xe24 |= 2;
+                                object->boundary_turn = 1;
                                 object->field_0xddc = 0.1f;
                             } else {
                                 api.movement_facing_angle = tangent;
@@ -3253,9 +3254,9 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
                     i32 inside = 0;
                     if (!outside)
                         inside = OutSideSplineArea(&api.collision_position, WORLD->camera_splines[17], &a, &b, 1);
-                    if ((api.field_0x1f4 & 0x400) == 0 && (object->field_0xe24 & 2) == 0 && (outside || inside)) {
+                    if ((api.field_0x1f4 & 0x400) == 0 && !object->boundary_turn && (outside || inside)) {
                         api.movement_facing_angle = NuAtan2D(-(b.z - a.z), b.x - a.x);
-                        object->field_0xe24 |= 2;
+                        object->boundary_turn = 1;
                         object->field_0xddc = 0.1f;
                     }
                 }
@@ -4141,7 +4142,7 @@ void TurnCode(GameObject_s *object, i32 mode, GAMEPAD_s *pad) {
             return;
         }
 
-        if ((object->field_0xe24 & 2) == 0 && (mode == 0 || object->character_context != -1)) {
+        if (!object->boundary_turn && (mode == 0 || object->character_context != -1)) {
             if (!object->can_turn) {
                 if (UnderPlayerControl(object) == 0) {
                     return;
@@ -4170,7 +4171,7 @@ void TurnCode(GameObject_s *object, i32 mode, GAMEPAD_s *pad) {
                         StartTurn(object);
                         return;
                     }
-                    object->field_0xe24 |= 4;
+                    object->turning = 1;
                     turn = finish_turn;
                 }
                 if (!turn) {
@@ -4185,7 +4186,7 @@ void TurnCode(GameObject_s *object, i32 mode, GAMEPAD_s *pad) {
                     return;
                 }
                 if (object->character_context == 0x36) {
-                    object->field_0xe24 |= 4;
+                    object->turning = 1;
                     if (!finish_turn) {
                         return;
                     }
@@ -4203,11 +4204,11 @@ void TurnCode(GameObject_s *object, i32 mode, GAMEPAD_s *pad) {
     const f32 half_duration = object->airborne_action_duration * 0.5f;
     const f32 quarter_duration = half_duration * 0.5f;
     f32 timer;
-    if ((object->field_0xe24 & 4) == 0) {
+    if (!object->turning) {
         timer = object->context_animation_timer;
     } else {
         const f32 lean = static_cast<f32>(object->secondary_lean_angle) * (1.0f / 16384.0f);
-        object->field_0xe24 &= ~4;
+        object->turning = 0;
         timer = object->airborne_action_duration - lean * quarter_duration;
     }
 
@@ -4224,7 +4225,7 @@ void TurnCode(GameObject_s *object, i32 mode, GAMEPAD_s *pad) {
         }
 
         const u16 angle = object->apiobj.facing_angle + 0x8000;
-        object->field_0xe24 &= ~2;
+        object->boundary_turn = 0;
         object->character_context = -1;
         object->apiobj.field_0x276 = angle;
         object->apiobj.movement_facing_angle = angle;
@@ -4238,7 +4239,7 @@ void TurnCode(GameObject_s *object, i32 mode, GAMEPAD_s *pad) {
             }
         }
 
-        object->field_0xe24 &= ~4;
+        object->turning = 0;
         object->secondary_lean_angle = 0;
         object->movement_lean_angle = 0;
         object->field_0xdc8 = 1.0f;
@@ -4539,18 +4540,16 @@ add_pickups:
 }
 
 void ReleaseEat(GameObject_s *object) {
-    u8 flags = object->field_0xe24;
     GameObject_s *eaten = static_cast<GameObject_s *>(object->field_0x780);
-    if (eaten != NULL && (flags & 1) != 0) {
+    if (eaten != NULL && object->holding_victim) {
         KillGameObject(eaten, 2, 0);
-        flags = object->field_0xe24;
         object->field_0x780 = NULL;
     }
     if (static_cast<u8>(object->field_0x7a5 - 0x38) <= 1) {
         object->field_0x780 = NULL;
         object->field_0x7a5 = 0xff;
     }
-    object->field_0xe24 = flags & ~1;
+    object->holding_victim = 0;
 }
 
 void GrabVictim(GameObject_s *object, GameObject_s *victim) {
@@ -4575,13 +4574,13 @@ void GrabVictim(GameObject_s *object, GameObject_s *victim) {
     object->context_animation_timer = 0.0f;
     object->field_0x780 = victim;
     object->force_throw_target = NULL;
-    object->field_0xe24 &= ~1;
+    object->holding_victim = 0;
     object->context_flags &= ~0x40;
 }
 
 void EatVictim(GameObject_s *object) {
     object->character_context = -1;
-    if (object->field_0x780 == NULL || (object->field_0xe24 & 1) == 0) {
+    if (object->field_0x780 == NULL || !object->holding_victim) {
         return;
     }
     object->context_animation = 0x4e;
@@ -8666,7 +8665,7 @@ void CableCode(GameObject_s *object, i32 special_pressed, f32) {
         GameObject_s *target =
             CableTargetGameObject(object, &object->apiobj.collision_position, max_cable_length * 0.9f);
         if (target != NULL) {
-            object->field_0xe24 |= 0x10;
+            object->cable_target_available = 1;
             if (special_pressed == 0 && !TouchHacks::ShouldAutoGrabDragBomb(*target)) {
                 object->force_glow_candidate = target;
                 object->force_glow_candidate_kind = 2;
@@ -10252,7 +10251,7 @@ void Animate_BEAST(GameObject_s *object) {
                     packet.requested_animation = CHARACTER_ANIMATION_WALK;
                 }
             }
-            if (packet.requested_animation == CHARACTER_ANIMATION_WALK && (object->field_0xe24 & 1) != 0) {
+            if (packet.requested_animation == CHARACTER_ANIMATION_WALK && object->holding_victim) {
                 packet.requested_animation = CHARACTER_ANIMATION_SABER_WALK;
             }
         }
@@ -10738,7 +10737,7 @@ void Move_BEAST(GameObject_s *object) {
         if (hit) {
             if (object->force_target != NULL)
                 KillGameObject(object->force_target, 2, 0);
-            object->field_0xe24 &= ~1;
+            object->holding_victim = 0;
             object->context_flags |= 0x40;
         }
     }
@@ -11280,7 +11279,7 @@ void Move_CHARACTER(GameObject_s *object) {
         if (kill) {
             if (object->force_target != NULL)
                 KillGameObject(object->force_target, 2, 0);
-            object->field_0xe24 &= ~1;
+            object->holding_victim = 0;
             object->context_flags |= 0x40;
         }
     }

@@ -275,7 +275,7 @@ void Tag_DrawIcon_Batman(GameObject_s *object) {
     position.y += object->apiobj.position.y;
     position.y += 0.05f;
 
-    if ((object->field_0xe24 & GAMEOBJECT_E24_FLAG_JOINT_MATRICES_UPDATED) != 0) {
+    if (object->locators_updated) {
         CHARACTERMODEL_s *model = object->apiobj.character_model;
         f32 max_y = object->apiobj.collision_position.y;
         f32 x_sum = 0.0f;

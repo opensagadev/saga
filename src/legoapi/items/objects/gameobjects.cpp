@@ -734,7 +734,7 @@ void GameObjectOrigin(GameObject_s *object) {
         api.character_model != NULL && api.character_model->points_of_interest[model_origin_joint] != NULL) {
         f32 predicted_x;
         f32 predicted_z;
-        if ((object->field_0xe24 & GAMEOBJECT_E24_FLAG_JOINT_MATRICES_UPDATED) != 0) {
+        if (object->locators_updated) {
             const f32 frame_time = FRAMETIME;
             predicted_x = api.previous_velocity.x * frame_time;
             predicted_vertical_displacement = api.previous_velocity.y * frame_time;

@@ -108,12 +108,6 @@ enum GAMEOBJECT_E22_FLAGS : u8 {
     GAMEOBJECT_E22_FLAG_INPUT_ANGLE_VALID = 0x20,
 };
 
-enum GAMEOBJECT_E24_FLAGS : u8 {
-    // The render evaluation has refreshed joint_matrices for model-origin
-    // collision and attachment queries.
-    GAMEOBJECT_E24_FLAG_JOINT_MATRICES_UPDATED = 0x08,
-};
-
 enum GAMEOBJECT_E20_FLAGS : u8 {
     GAMEOBJECT_E20_FLAG_MOVEMENT_DISABLED = 0x20,
     GAMEOBJECT_E20_FLAG_COMBO_MOVEMENT = 0x40,
@@ -1075,9 +1069,16 @@ typedef struct GameObject_s {
     union {
         u8 field_0xe24; // 0x0e24
         struct {
-            u8 : 3;
+            u8 holding_victim : 1;
+            u8 boundary_turn : 1;
+            u8 turning : 1;
+            // The render evaluation has refreshed joint_matrices for model-origin
+            // collision and attachment queries.
             u8 locators_updated : 1;
-            u8 : 4;
+            u8 cable_target_available : 1;
+            u8 teleport_pending : 1;
+            u8 action_tapped : 1;
+            u8 grappling : 1;
         };
     };
     u8 movement_runtime_flags; // 0x0e25

@@ -770,7 +770,7 @@ GRAPPLE *Grapple_RemoveDynamic(void *attached_object) {
 }
 
 void Grapple_MoveCode(GameObject_s *object) {
-    object->field_0xe24 &= ~0x80;
+    object->grappling = 0;
     if (LEGOCONTEXT_GRAPPLE == -1)
         return;
 
@@ -950,14 +950,14 @@ void Grapple_MoveCode(GameObject_s *object) {
                     object->field_0x768 += speed * FRAMETIME;
                     if (maximum_length < object->field_0x768) {
                         object->field_0x768 = maximum_length;
-                        object->field_0xe24 |= 0x80;
+                        object->grappling = 1;
                     }
                     object->airborne_action_duration = 0.0f;
                     if (Grapple_RopeSwingRotate != 0 && (GRAPPLE_CURRENT->flags & GRAPPLE_FLAG_DISABLED) != 0)
                         object->apiobj.movement_facing_angle +=
                             static_cast<i32>(static_cast<u16>(Grapple_RopeSwingRotate) * FRAMETIME);
                 } else {
-                    object->field_0xe24 |= 0x80;
+                    object->grappling = 1;
                     object->context_animation = LEGOACT_GRAPPLE_IDLE;
                 }
             }

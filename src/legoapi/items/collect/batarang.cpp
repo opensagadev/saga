@@ -35,7 +35,7 @@ static unsigned int Batarang_GetTargetPos(BATARANG_s *batarang, int index, nuvec
     if (batarang->field_0x7d != 0 && batarang->active != 0 && batarang->active == index) {
         GameObject_s *owner = batarang->owner;
         *position = owner->apiobj.collision_position;
-        if ((owner->field_0xe24 & 8) != 0) {
+        if (owner->locators_updated) {
             i32 joint = owner->apiobj.character_data->player_config->batarang_joint;
             if (joint != -1 && owner->apiobj.character_model->points_of_interest[joint] != NULL)
                 *position = *NUMTX_GET_ROW_VEC(&owner->joint_matrices[joint], 3);
@@ -249,7 +249,7 @@ void Batarang_Release(GameObject_s *object, i32 mode) {
     NewRumble(object->pad_gamepad->pad, 0.5f, 0);
     batarang = static_cast<BATARANG_s *>(object->batarang);
     batarang->position = object->apiobj.collision_position;
-    if ((object->field_0xe24 & 8) != 0) {
+    if (object->locators_updated) {
         i32 joint = object->apiobj.character_data->player_config->batarang_joint;
         if (joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
             batarang->position = *NUMTX_GET_ROW_VEC(&object->joint_matrices[joint], 3);
@@ -589,7 +589,7 @@ void Batarang_MoveCode(GameObject_s *object) {
         if (object->apiobj.player_controlled &&
             (object->apiobj.character_data->game_character->flags_090 & 0x20000000) != 0 &&
             (batarang = static_cast<BATARANG_s *>(object->batarang)) != NULL && batarang->field_0x7d == 0 &&
-            object->use_model_origin != 0 && (object->field_0xe24 & 8) != 0 && object->apiobj.model_draw_result != 0 &&
+            object->use_model_origin != 0 && object->locators_updated && object->apiobj.model_draw_result != 0 &&
             object->field_0xc54 > 0.0f && object->hold_timer >= 0.25f && object->apiobj.field_0x27d != 0 &&
             ObjLandReady(object) != 0) {
             object->field_0xe22 |= 0x40;
