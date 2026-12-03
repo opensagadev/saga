@@ -689,7 +689,7 @@ void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 offset
 
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type, i32 damage, GameObject_s *object,
                       i32 hit_context) {
-    if (blowup == NULL || (blowup->state_flags & 0x80) == 0)
+    if (blowup == NULL || !blowup->state_activated)
         return 0;
     if (((blowup->draw_flags & 0x20) != 0) && ShadowMode == 0)
         return 0;
@@ -698,13 +698,13 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type, i32 dama
     nuinstanim_s *animation = NuSpecialGetInstAnim(&blowup->type->animated_special);
     GIZMOBLOWUPTYPE_s *type = blowup->type;
     if (animation != NULL && type->animation_start_frame != type->animation_end_frame) {
-        if ((type->animation_flags & 0x20) == 0 && (blowup->state_flags & 0x40) == 0) {
+        if ((type->animation_flags & 0x20) == 0 && !blowup->state_repeating) {
             if ((blowup->draw_flags & 0x208) == 0) {
                 if (blowup->animation_time < type->animation_end_frame) {
-                    blowup->state_flags |= 8;
+                    blowup->state_repeat_animation = 1;
                     return 0;
                 }
-                blowup->state_flags &= ~8;
+                blowup->state_repeat_animation = 0;
             }
         } else {
             const f32 frame = (blowup->draw_flags & 0x800000) ? animation->ltime : blowup->animation_time;
