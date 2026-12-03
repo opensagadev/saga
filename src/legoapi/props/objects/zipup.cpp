@@ -1031,29 +1031,29 @@ void DrawRopeSingle(nuvec_s *start, nuvec_s *end, float amount, numtl_s *materia
 void ZipUps_DrawLines() {
     GameObject_s *object = Obj;
     for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
-        NURND_VERTEX3D start, end;
+        NURND_VERTEX3D line[3];
         if (object->character_context == 0x47) {
             if (object->action_movement_state == 0) {
-                ZipUp_GetStartPoint(object, &start.position);
+                ZipUp_GetStartPoint(object, &line[0].position);
                 f32 time = object->context_animation_timer;
-                start.colour = 0xffffffff;
-                end.position = static_cast<ZIPUP *>(object->field_0x788)->hook_position;
+                line[0].colour = 0xffffffff;
+                line[1].position = static_cast<ZIPUP *>(object->field_0x788)->hook_position;
                 if (time < 0.2f) {
                     f32 fraction = time / 0.2f;
-                    end.position.x = (end.position.x - start.position.x) * fraction + start.position.x;
-                    end.position.y = (end.position.y - start.position.y) * fraction + start.position.y;
-                    end.position.z = (end.position.z - start.position.z) * fraction + start.position.z;
+                    line[1].position.x = (line[1].position.x - line[0].position.x) * fraction + line[0].position.x;
+                    line[1].position.y = (line[1].position.y - line[0].position.y) * fraction + line[0].position.y;
+                    line[1].position.z = (line[1].position.z - line[0].position.z) * fraction + line[0].position.z;
                 }
-                end.colour = 0xff808080;
-                DrawRopeSingle(&start.position, &end.position, 1.0f, ropemtl, time, 0.2f, 3.5f, 1.0f);
+                line[1].colour = 0xff808080;
+                DrawRopeSingle(&line[0].position, &line[1].position, 1.0f, ropemtl, time, 0.2f, 3.5f, 1.0f);
             }
         } else if (object->character_context == 0x35) {
-            end.position = object->external_force;
-            start.colour = 0xffffffff;
-            end.colour = 0xff808080;
-            ZipUp_GetStartPoint(object, &start.position);
-            DrawRopeSingle(&start.position, &end.position, 1.0f, ropemtl, object->context_animation_timer, 0.2f, 3.5f,
-                           1.0f);
+            line[1].position = object->external_force;
+            line[0].colour = 0xffffffff;
+            line[1].colour = 0xff808080;
+            ZipUp_GetStartPoint(object, &line[0].position);
+            DrawRopeSingle(&line[0].position, &line[1].position, 1.0f, ropemtl, object->context_animation_timer, 0.2f,
+                           3.5f, 1.0f);
         }
     }
 }
@@ -1102,4 +1102,3 @@ EXPLOSION *Detonate(nuvec_s *position, u16 flags) {
     }
     return AddExplosion(position, amount_a, amount_b, NULL, -1, (flags & 0xffff) | 0x67);
 }
-
