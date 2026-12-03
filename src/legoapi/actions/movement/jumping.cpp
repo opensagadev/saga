@@ -301,9 +301,9 @@ i32 StartBigJump(GameObject_s *object, NUVEC *destination, i32 mode, f32 height,
     if (LEGOCONTEXT_BIGJUMP == -1 || (object->apiobj.character_data->model_flags & 0x200000) != 0)
         return 0;
     Player_ClearContext(object, 0);
-    GameObject_s *carried = object->field_0xcc0;
-    if (carried == NULL || carried->id != id_YODA || WORLD->current_level != DAGOBAHE_LDATA)
-        carried = NULL;
+    GameObject_s *carried = NULL;
+    if (object->field_0xcc0 != NULL && object->field_0xcc0->id == id_YODA && WORLD->current_level == DAGOBAHE_LDATA)
+        carried = object->field_0xcc0;
     Player_ResetContexts(reinterpret_cast<PLAYERPACKET_s *>(object->player_packet));
     object->field_0xcc0 = carried;
     object->build_button_taps = animation;
@@ -347,9 +347,7 @@ i32 StartBigJump(GameObject_s *object, NUVEC *destination, i32 mode, f32 height,
     u16 angle = NuAtan2D(destination->x - object->external_force.x, destination->z - object->external_force.z);
     if (object->field_0x7aa == 4)
         angle -= 0x8000;
-    object->apiobj.facing_angle = angle;
-    object->apiobj.field_0x276 = angle;
-    object->apiobj.movement_facing_angle = angle;
+    object->apiobj.field_0x276 = object->apiobj.facing_angle = object->apiobj.movement_facing_angle = angle;
     object->jump_mode = mode;
     PlayJumpSfx(object, 2);
     object->ai.force_path_refresh = 1;
