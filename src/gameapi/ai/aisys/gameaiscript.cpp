@@ -5346,7 +5346,8 @@ static i32 Action_GoToLevelPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET
     if (node == NULL) {
         return 0;
     }
-    if (NuVecXZDistSqr(&packet->owner->apiobj.position, &node->position, NULL) < node->radius_squared) {
+    NUVEC delta;
+    if (NuVecXZDistSqr(&packet->owner->apiobj.position, &node->position, &delta) < node->radius_squared) {
         memset(&packet->path_info, 0, sizeof(packet->path_info));
         AISysCharacterSetPath(packet, sys->path_sys->active_path);
         if ((node->runtime_flags & 1) != 0) {
