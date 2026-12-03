@@ -1137,12 +1137,18 @@ void PlayerTakeHit(GameObject_s *object, GameObject_s *attacker) {
     }
 }
 
+static inline i32 AnimIsLooped(GameObject_s *object, i32 animation) {
+    CHARACTERMODEL_s *model = object->apiobj.character_model;
+    return model->model_data_b[animation] != NULL &&
+           (static_cast<CHARACTERANIM_s *>(model->model_data_a[animation])->flags & 2) != 0;
+}
+
 i32 StunGameObject(GameObject_s *object, GameObject_s *attacker, float duration, i32 flags) {
     if (object->apiobj.field_0x27c != -1)
         return 0;
 
     void **animations = object->apiobj.character_model->model_data_b;
-    i32 candidates[5];
+    i32 candidates[16];
     i32 candidate_count = 0;
     if (animations[0xa7] != NULL && animations[0xaa] != NULL)
         candidates[candidate_count++] = 0xa7;
@@ -1164,14 +1170,19 @@ i32 StunGameObject(GameObject_s *object, GameObject_s *attacker, float duration,
     if (animation == -1)
         return 0;
 
-    object->context_animation = animation;
     const u8 saved_e31 = object->field_0xe31;
+    object->context_animation = animation;
     object->external_force.z = AnimSpeed(object->apiobj.character_model, object->context_animation);
-    if (object->context_animation != 0x3d && object->context_animation != 0xb9) {
-        if (object->external_force.z <= 0.0f)
-            object->external_force.z = 1.0f;
-        else if (object->external_force.z <= 0.8f)
-            object->external_force.z = 0.8f;
+    switch (object->context_animation) {
+        case 0x3d:
+        case 0xb9:
+            break;
+        default:
+            if (object->external_force.z <= 0.0f)
+                object->external_force.z = 1.0f;
+            else if (object->external_force.z <= 0.8f)
+                object->external_force.z = 0.8f;
+            break;
     }
 
     ResetAnimPacket(&object->apiobj.anim_packet, -1);
@@ -1190,9 +1201,7 @@ i32 StunGameObject(GameObject_s *object, GameObject_s *attacker, float duration,
     }
 
     const i16 stun_animation = object->context_animation;
-    if (object->apiobj.character_model->model_data_b[stun_animation] != NULL &&
-        (static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[stun_animation])->flags & 2) !=
-            0) {
+    if (AnimIsLooped(object, stun_animation)) {
         object->context_animation_timer = static_cast<f32>(qrand()) * (1.0f / 65535.0f) * 0.5f + 1.0f;
     } else {
         object->context_animation_timer =
