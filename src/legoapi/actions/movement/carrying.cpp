@@ -346,6 +346,16 @@ void SuperCarry_Start(GameObject_s *object, GIZMOBLOWUP_s *blowup, i32 immediate
     object->field_0x768 = 0.5f;
 }
 
+static void SuperCarry_IdleOrWalk(GameObject_s *object) {
+    if (!(object->pad_gamepad->input_magnitude > 0.0f)) {
+        object->field_0x7a3 = 2;
+        object->context_animation = LEGOACT_SUPERCARRY_IDLE;
+    } else {
+        object->field_0x7a3 = 3;
+        object->context_animation = LEGOACT_SUPERCARRY_WALK;
+    }
+}
+
 // Original 0x4fbfa0, 4691 bytes. Original carry state machine.
 void SuperCarry_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
     if (LEGOCONTEXT_SUPERCARRY == -1)
@@ -574,7 +584,8 @@ void SuperCarry_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                 object->jump_start_height = object->apiobj.collision_min.y;
                 ResetAnimPacket(&object->apiobj.anim_packet, -1);
             }
-            goto idle_or_walk;
+            SuperCarry_IdleOrWalk(object);
+            return;
         }
         case 4: {
             if (object->context_animation_timer <= 0.0f && (object->context_flags & 0x40) != 0) {
@@ -649,12 +660,15 @@ void SuperCarry_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                     goto landing;
                 }
             } else if (object->pad_gamepad->input_magnitude != 0.0f) {
-                goto idle_or_walk;
+                SuperCarry_IdleOrWalk(object);
+                return;
             }
             object->field_0x7a3 = 7;
             object->context_animation = LEGOACT_SUPERCARRY_LAND;
-            if (object->context_animation == -1)
-                goto idle_or_walk;
+            if (object->context_animation == -1) {
+                SuperCarry_IdleOrWalk(object);
+                return;
+            }
         landing:
             f32 duration = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 1);
             object->context_animation_timer = duration;
@@ -668,21 +682,17 @@ void SuperCarry_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
         }
         case 7:
             object->context_animation_timer -= FRAMETIME;
-            if (object->context_animation_timer <= 0.0f)
-                goto idle_or_walk;
-            if (object->context_variant_flags >= 0 && object->pad_gamepad->input_magnitude > 0.0f)
-                goto idle_or_walk;
+            if (object->context_animation_timer <= 0.0f) {
+                SuperCarry_IdleOrWalk(object);
+                return;
+            }
+            if (object->context_variant_flags >= 0 && object->pad_gamepad->input_magnitude > 0.0f) {
+                SuperCarry_IdleOrWalk(object);
+                return;
+            }
             return;
         default:
             return;
-    }
-idle_or_walk:
-    if (!(object->pad_gamepad->input_magnitude > 0.0f)) {
-        object->field_0x7a3 = 2;
-        object->context_animation = LEGOACT_SUPERCARRY_IDLE;
-    } else {
-        object->field_0x7a3 = 3;
-        object->context_animation = LEGOACT_SUPERCARRY_WALK;
     }
 }
 
