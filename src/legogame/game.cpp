@@ -318,8 +318,8 @@ extern i32 party_under_cover;
 }
 
 extern f32 ForceThrowSpeed, ForceThrowGravity;
-static __used__ void LEGO_100PercentFn();
-static __used__ void LEGO_AllGoldBricksFn();
+static void LEGO_100PercentFn();
+static void LEGO_AllGoldBricksFn();
 extern u16 TargetDeg_Near, TargetDeg_Mid, TargetDeg_Far;
 extern f32 TargetDist_Near2, TargetDist_Mid2;
 
@@ -333,16 +333,18 @@ extern i32 LEGOOBJ_CHARKIT;
 extern i32 LEGOOBJ_MINIKIT;
 extern i16 tPOWERBRICK, tLOCKED, tGOLDBRICK;
 
-static __used__ i32 PauseRenderOff();
-static __used__ i32 MatrixReflection_CanOverride();
+static i32 PauseRenderOff();
+extern i32 (*PauseRenderOffFn)(void);
+static i32 MatrixReflection_CanOverride();
 extern "C" i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
-static __used__ void BackDrop_Alpha(float *alpha);
-static __used__ float GizmoPickups_Collide2D(GameObject_s *object);
+static void BackDrop_Alpha(float *alpha);
+static float GizmoPickups_Collide2D(GameObject_s *object);
+extern f32 (*GizmoPickups_Collide2DFn)(GameObject_s *);
 
 // Static game message and hint helpers. Stubbed to satisfy the symbol baseline.
 
-static __used__ nuhspecial_s *GameMsg_GetExtraObj(GAMEMESSAGE_s *message);
-static __used__ void GameMsg_EndDelay_Game(GAMEMESSAGE_s *message);
+static nuhspecial_s *GameMsg_GetExtraObj(GAMEMESSAGE_s *message);
+static void GameMsg_EndDelay_Game(GAMEMESSAGE_s *message);
 
 struct GameObject_s;
 struct nuvec_s;
@@ -354,8 +356,9 @@ extern "C" {
     extern i16 id_GAMORREANGUARD;
 }
 
-static __used__ void SurfaceInfo_ExtraReflect(GameObject_s *object);
-static __used__ void PauseGame_ExtraCode();
+static void SurfaceInfo_ExtraReflect(GameObject_s *object);
+extern void (*SurfaceInfo_ExtraReflectFn)(GameObject_s *object);
+static void PauseGame_ExtraCode();
 
 struct EDCREATURE_s;
 struct APIOBJECT_s;
@@ -366,13 +369,13 @@ extern i16 id_GAMORREANGUARD;
 
 }
 
-static __used__ void ExtraDieSfx_LSW(GameObject_s *object);
-static __used__ void ExtraHurtSfx_LSW(GameObject_s *object);
+static void ExtraDieSfx_LSW(GameObject_s *object);
+static void ExtraHurtSfx_LSW(GameObject_s *object);
 
 struct GIZMOPICKUP_s;
 struct PART_s;
 
-static __used__ void Collection_GetSelectingPlayerIDs(i16 *ids);
+static void Collection_GetSelectingPlayerIDs(i16 *ids);
 static u32 CompletionPointInfo_ReCalculate[7];
 
 struct NUGCUTCHAR_s;
@@ -381,7 +384,7 @@ typedef isize __attribute__((may_alias)) NuGCutWord;
 
 struct instNUGCUTSCENE_s;
 
-static __used__ void CutScene_OverrideConfigFileName_LSW(char *filename, int, int);
+static void CutScene_OverrideConfigFileName_LSW(char *filename, int, int);
 
 extern i16 id_GAMORREANGUARD;
 
@@ -438,18 +441,12 @@ extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
 struct AISYS_s;
 struct nufpar_s;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern EdInputContext * Input;
 extern f32 Scale;
@@ -511,12 +508,9 @@ inline void EdBitControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdBitControl));
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -599,25 +593,16 @@ extern "C" {
     extern "C++" FadeSystem FadeSys;
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -668,9 +653,6 @@ extern char codechars[37];
 extern char usercode[6];
 extern i16 tSELECT, tBACK, tBUY, tPLAY, tSELECTING;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern f32 LevelNameMul, LevelNameTime;
 extern "C" {
@@ -775,50 +757,50 @@ static NUVEC GunshipADiePos = {10.0f, -1.0f, -20.0f};
 static NUVEC GunshipBDiePos = {0.0f, -1.0f, -150.0f};
 static NUVEC PodAvalanchePeakPos = {-110.0f, -10.0f, -455.0f};
 
-static __used__ void LC_BL_max_attractos(nufpar_s *fp);
-static __used__ void LC_BL_max_bombgen_objects(nufpar_s *fp);
-static __used__ void LC_BL_max_bombgens(nufpar_s *fp);
-static __used__ void LC_BL_max_bridges(nufpar_s *fp);
-static __used__ void LC_BL_max_buildit_objects(nufpar_s *fp);
-static __used__ void LC_BL_max_buildits(nufpar_s *fp);
-static __used__ void LC_BL_max_climb_objects(nufpar_s *fp);
-static __used__ void LC_BL_max_doors(nufpar_s *fp);
-static __used__ void LC_BL_max_force(nufpar_s *fp);
-static __used__ void LC_BL_max_force_objects(nufpar_s *fp);
-static __used__ void LC_BL_max_gameantinodes(nufpar_s *fp);
-static __used__ void LC_BL_max_gizmoblowups(nufpar_s *fp);
-static __used__ void LC_BL_max_gizmoblowuptypes(nufpar_s *fp);
-static __used__ void LC_BL_max_gizpanels(nufpar_s *fp);
-static __used__ void LC_BL_max_gizrandoms(nufpar_s *fp);
-static __used__ void LC_BL_max_gizspecials(nufpar_s *fp);
-static __used__ void LC_BL_max_grapples(nufpar_s *fp);
-static __used__ void LC_BL_max_guidelines(nufpar_s *fp);
-static __used__ void LC_BL_max_hatmachines(nufpar_s *fp);
-static __used__ void LC_BL_max_ledges(nufpar_s *fp);
-static __used__ void LC_BL_max_levers(nufpar_s *fp);
-static __used__ void LC_BL_max_minicutParts(nufpar_s *fp);
-static __used__ void LC_BL_max_minicuts(nufpar_s *fp);
-static __used__ void LC_BL_max_obstacle_objects(nufpar_s *fp);
-static __used__ void LC_BL_max_obstacles(nufpar_s *fp);
-static __used__ void LC_BL_max_pickups(nufpar_s *fp);
-static __used__ void LC_BL_max_plugs(nufpar_s *fp);
-static __used__ void LC_BL_max_pushblock_endpos(nufpar_s *fp);
-static __used__ void LC_BL_max_pushblocks(nufpar_s *fp);
-static __used__ void LC_BL_max_securitydoors(nufpar_s *fp);
-static __used__ void LC_BL_max_shards(nufpar_s *fp);
-static __used__ void LC_BL_max_signals(nufpar_s *fp);
-static __used__ void LC_BL_max_spinneranim_objs(nufpar_s *fp);
-static __used__ void LC_BL_max_spinners(nufpar_s *fp);
-static __used__ void LC_BL_max_technos(nufpar_s *fp);
-static __used__ void LC_BL_max_teleports(nufpar_s *fp);
-static __used__ void LC_BL_max_tightropes(nufpar_s *fp);
-static __used__ void LC_BL_max_timers(nufpar_s *fp);
-static __used__ void LC_BL_max_torpmachines(nufpar_s *fp);
-static __used__ void LC_BL_max_tubes(nufpar_s *fp);
-static __used__ void LC_BL_max_turrets(nufpar_s *fp);
-static __used__ void LC_BL_max_zipups(nufpar_s *fp);
-static __used__ void LC_BL_wind_size(nufpar_s *fp);
-static __used__ void LC_BL_wind_speed(nufpar_s *fp);
+static void LC_BL_max_attractos(nufpar_s *fp);
+static void LC_BL_max_bombgen_objects(nufpar_s *fp);
+static void LC_BL_max_bombgens(nufpar_s *fp);
+static void LC_BL_max_bridges(nufpar_s *fp);
+static void LC_BL_max_buildit_objects(nufpar_s *fp);
+static void LC_BL_max_buildits(nufpar_s *fp);
+static void LC_BL_max_climb_objects(nufpar_s *fp);
+static void LC_BL_max_doors(nufpar_s *fp);
+static void LC_BL_max_force(nufpar_s *fp);
+static void LC_BL_max_force_objects(nufpar_s *fp);
+static void LC_BL_max_gameantinodes(nufpar_s *fp);
+static void LC_BL_max_gizmoblowups(nufpar_s *fp);
+static void LC_BL_max_gizmoblowuptypes(nufpar_s *fp);
+static void LC_BL_max_gizpanels(nufpar_s *fp);
+static void LC_BL_max_gizrandoms(nufpar_s *fp);
+static void LC_BL_max_gizspecials(nufpar_s *fp);
+static void LC_BL_max_grapples(nufpar_s *fp);
+static void LC_BL_max_guidelines(nufpar_s *fp);
+static void LC_BL_max_hatmachines(nufpar_s *fp);
+static void LC_BL_max_ledges(nufpar_s *fp);
+static void LC_BL_max_levers(nufpar_s *fp);
+static void LC_BL_max_minicutParts(nufpar_s *fp);
+static void LC_BL_max_minicuts(nufpar_s *fp);
+static void LC_BL_max_obstacle_objects(nufpar_s *fp);
+static void LC_BL_max_obstacles(nufpar_s *fp);
+static void LC_BL_max_pickups(nufpar_s *fp);
+static void LC_BL_max_plugs(nufpar_s *fp);
+static void LC_BL_max_pushblock_endpos(nufpar_s *fp);
+static void LC_BL_max_pushblocks(nufpar_s *fp);
+static void LC_BL_max_securitydoors(nufpar_s *fp);
+static void LC_BL_max_shards(nufpar_s *fp);
+static void LC_BL_max_signals(nufpar_s *fp);
+static void LC_BL_max_spinneranim_objs(nufpar_s *fp);
+static void LC_BL_max_spinners(nufpar_s *fp);
+static void LC_BL_max_technos(nufpar_s *fp);
+static void LC_BL_max_teleports(nufpar_s *fp);
+static void LC_BL_max_tightropes(nufpar_s *fp);
+static void LC_BL_max_timers(nufpar_s *fp);
+static void LC_BL_max_torpmachines(nufpar_s *fp);
+static void LC_BL_max_tubes(nufpar_s *fp);
+static void LC_BL_max_turrets(nufpar_s *fp);
+static void LC_BL_max_zipups(nufpar_s *fp);
+static void LC_BL_wind_size(nufpar_s *fp);
+static void LC_BL_wind_speed(nufpar_s *fp);
 
 // Game-specific pre-load limits. These must be applied before WorldInfo
 // reserves each level's fixed-size gameplay systems.
@@ -1053,7 +1035,7 @@ static i32 GizBuildIt_CanStartBuildingFn_Game(GIZBUILDIT_s *buildit, GameObject_
     return 1;
 }
 
-static __used__ void LEGO_AllGoldBricksFn() {
+static void LEGO_AllGoldBricksFn() {
 }
 
 static i32 LastSafePosExtra(GameObject_s *object) {
@@ -1070,7 +1052,7 @@ static i32 FindSlamOrigin_UseCPos(GameObject_s *object) {
     return object->id == id_GRIEVOUS;
 }
 
-static __used__ i32 MatrixReflection_CanOverride() {
+static i32 MatrixReflection_CanOverride() {
     i32 result = 1;
     if (WORLD->current_level == DEATHSTARESCAPEA_LDATA) {
         const i8 sock = GameCam->sock_position.location.sock;
@@ -1096,7 +1078,7 @@ static f32 Hint_AlphaTarget() {
     return 1.0f;
 }
 
-static __used__ float GizmoPickups_Collide2D(GameObject_s *object) {
+static float GizmoPickups_Collide2D(GameObject_s *object) {
     if (WORLD->current_level == SPEEDERCHASEA_LDATA && object->id == id_SPEEDERBIKE)
         return 2.0f;
     return 0.0f;
@@ -1108,7 +1090,7 @@ static i32 GizmoBlowUp_NoTarget(WORLDINFO_s *world, GameObject_s *) {
     return 0;
 }
 
-static __used__ nuhspecial_s *GameMsg_GetExtraObj(GAMEMESSAGE_s *message) {
+static nuhspecial_s *GameMsg_GetExtraObj(GAMEMESSAGE_s *message) {
     if (message->icon == 0xd0)
         return &WORLD->lev_objs[0xd1].special;
     return NULL;
@@ -1126,12 +1108,12 @@ static i32 Tag_NoHiddenIcon(GameObject_s *) {
     return 0;
 }
 
-static __used__ i32 PauseRenderOff() {
+static i32 PauseRenderOff() {
     GetMenuID();
     return 0;
 }
 
-static __used__ void BackDrop_Alpha(float *alpha) {
+static void BackDrop_Alpha(float *alpha) {
     extern STATUSPACKET_s StatusPacket;
     extern i32 selectmodemode;
     extern f32 selectmodetime;
@@ -1166,7 +1148,7 @@ static __used__ void BackDrop_Alpha(float *alpha) {
     }
 }
 
-static __used__ void LEGO_100PercentFn() {
+static void LEGO_100PercentFn() {
     if (CharacterCustomiser != NULL) {
         Customiser_Set100PercentPieces(CharacterCustomiser);
         i32 index;
@@ -1217,7 +1199,7 @@ static i32 CheckMusicOther() {
     return 0;
 }
 
-static __used__ void PauseGame_ExtraCode() {
+static void PauseGame_ExtraCode() {
     Hub_ResetPanel();
 }
 
@@ -1266,7 +1248,7 @@ void GameObjectDimensionsExtra_LSW(GameObject_s *object) {
         object->apiobj.field_0x1dc *= 2.0f;
 }
 
-static __used__ void SurfaceInfo_ExtraReflect(GameObject_s *object) {
+static void SurfaceInfo_ExtraReflect(GameObject_s *object) {
     if (WORLD->current_level == CRUISERE_LDATA && object->field_0x1020 == 2000000.0f &&
         object->apiobj.position.x < 11.0f) {
         object->field_0x1087 = 3;
@@ -1284,7 +1266,7 @@ static __used__ void SurfaceInfo_ExtraReflect(GameObject_s *object) {
     }
 }
 
-static __used__ void GameMsg_EndDelay_Game(GAMEMESSAGE_s *message) {
+static void GameMsg_EndDelay_Game(GAMEMESSAGE_s *message) {
     if (message->score == 0)
         return;
     if (VehicleArea != 0) {
@@ -1303,13 +1285,13 @@ static __used__ void GameMsg_EndDelay_Game(GAMEMESSAGE_s *message) {
     }
 }
 
-static __used__ void ExtraDieSfx_LSW(GameObject_s *object) {
+static void ExtraDieSfx_LSW(GameObject_s *object) {
     if (object->id == id_CHEWBACCA && Cheat[4].enabled != 0) {
         PlaySfx("C3_Death", &object->apiobj.collision_position);
     }
 }
 
-static __used__ void ExtraHurtSfx_LSW(GameObject_s *object) {
+static void ExtraHurtSfx_LSW(GameObject_s *object) {
     if (object->id == id_CHEWBACCA && Cheat[4].enabled != 0) {
         PlaySfx("C3_Death", &object->apiobj.collision_position);
     }
@@ -1328,7 +1310,7 @@ static void Jump_EndOfLandContext(GameObject_s *object) {
         ResetAnimPacket(&object->apiobj.anim_packet, -1);
 }
 
-static __used__ void Collection_GetSelectingPlayerIDs(i16 *ids) {
+static void Collection_GetSelectingPlayerIDs(i16 *ids) {
     if (WORLD->area != NULL && WORLD->area == HUB_ADATA) {
         if (GetMenuID() == 17) {
             if (static_cast<u32>(freeplaymode) <= 3) {
@@ -1425,7 +1407,7 @@ static void GoThroughDoor_ExtraCode(WORLDINFO_s *world, DOOR_s *door) {
     }
 }
 
-static __used__ void CutScene_OverrideConfigFileName_LSW(char *filename, int, int) {
+static void CutScene_OverrideConfigFileName_LSW(char *filename, int, int) {
     if (PODSPRINT_ADATA == NULL || WorldInfo_CurrentlyActive()->area != PODSPRINT_ADATA) {
         return;
     }
@@ -2078,16 +2060,16 @@ void InitGameAfterConfig(void) {
     Game_AllGoldBricksFn = LEGO_AllGoldBricksFn;
     LastSafePosExtraFn = LastSafePosExtra;
     GameAudio_ActionMusicFn = ActionMusicFn;
-    //  PauseRenderOffFn = PauseRenderOff;
+    PauseRenderOffFn = PauseRenderOff;
     FindSlamOrigin_UseCPosFn = FindSlamOrigin_UseCPos;
     GizmoBlowUp_NoTargetFn = GizmoBlowUp_NoTarget;
     MatrixReflection_CanOverrideFn = reinterpret_cast<i32 (*)(f32)>(MatrixReflection_CanOverride);
     Jump_PreventJumpFn = Jump_PreventJump;
-    //  SurfaceInfo_ExtraReflectFn = SurfaceInfo_ExtraReflect;
+    SurfaceInfo_ExtraReflectFn = SurfaceInfo_ExtraReflect;
     Hint_AlphaTargetFn = Hint_AlphaTarget;
     //  Arcade_TextCrawlID = 0x1f1;
     //  Arcade_TextCrawlParagraphs = 2;
-    //  GizmoPickups_Collide2DFn = GizmoPickups_Collide2D;
+    GizmoPickups_Collide2DFn = GizmoPickups_Collide2D;
     LEGOOBJ_DEFAULTLASTCOIN = 0xb7;
     Tag_NoHiddenIconFn = Tag_NoHiddenIcon;
     Collection_GetSelectingPlayerIDsFn = Collection_GetSelectingPlayerIDs;
@@ -3416,194 +3398,194 @@ void SpeedBlur_Apply(WORLDINFO_s *world) {
     NuLightSpeedBlur(Paused, 0.5f);
 }
 
-static __used__ void LC_BL_wind_size(nufpar_s *fp) {
+static void LC_BL_wind_size(nufpar_s *fp) {
     levelconfig_ldata->wind_size = NuFParGetFloat(fp);
 }
 
-static __used__ void LC_BL_wind_speed(nufpar_s *fp) {
+static void LC_BL_wind_speed(nufpar_s *fp) {
     levelconfig_ldata->wind_speed = NuFParGetFloat(fp);
 }
 
-static __used__ void LC_BL_max_bombgens(nufpar_s *fp) {
+static void LC_BL_max_bombgens(nufpar_s *fp) {
     levelconfig_ldata->max_bombgens = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_bombgen_objects(nufpar_s *fp) {
+static void LC_BL_max_bombgen_objects(nufpar_s *fp) {
     levelconfig_ldata->max_bombgen_objs = (i16)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_plugs(nufpar_s *fp) {
+static void LC_BL_max_plugs(nufpar_s *fp) {
     levelconfig_ldata->max_plugs = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_bridges(nufpar_s *fp) {
+static void LC_BL_max_bridges(nufpar_s *fp) {
     levelconfig_ldata->max_bridges = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_torpmachines(nufpar_s *fp) {
+static void LC_BL_max_torpmachines(nufpar_s *fp) {
     levelconfig_ldata->max_torp_machines = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_gizrandoms(nufpar_s *fp) {
+static void LC_BL_max_gizrandoms(nufpar_s *fp) {
     levelconfig_ldata->max_giz_randoms = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_teleports(nufpar_s *fp) {
+static void LC_BL_max_teleports(nufpar_s *fp) {
     levelconfig_ldata->max_teleports = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_doors(nufpar_s *fp) {
+static void LC_BL_max_doors(nufpar_s *fp) {
     levelconfig_ldata->max_doors = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_hatmachines(nufpar_s *fp) {
+static void LC_BL_max_hatmachines(nufpar_s *fp) {
     levelconfig_ldata->max_hat_machines = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_gizspecials(nufpar_s *fp) {
+static void LC_BL_max_gizspecials(nufpar_s *fp) {
     levelconfig_ldata->max_giz_specials = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_pushblock_endpos(nufpar_s *fp) {
+static void LC_BL_max_pushblock_endpos(nufpar_s *fp) {
     levelconfig_ldata->max_push_block_end_pos = (u8)NuFParGetInt(fp);
     if (levelconfig_ldata->max_push_block_end_pos > 64) {
         levelconfig_ldata->max_push_block_end_pos = 64;
     }
 }
 
-static __used__ void LC_BL_max_pushblocks(nufpar_s *fp) {
+static void LC_BL_max_pushblocks(nufpar_s *fp) {
     levelconfig_ldata->max_push_blocks = (u8)NuFParGetInt(fp);
     if (levelconfig_ldata->max_push_blocks > 16) {
         levelconfig_ldata->max_push_blocks = 16;
     }
 }
 
-static __used__ void LC_BL_max_force_objects(nufpar_s *fp) {
+static void LC_BL_max_force_objects(nufpar_s *fp) {
     levelconfig_ldata->max_force_objs = (i16)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_force(nufpar_s *fp) {
+static void LC_BL_max_force(nufpar_s *fp) {
     levelconfig_ldata->max_force = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_gizpanels(nufpar_s *fp) {
+static void LC_BL_max_gizpanels(nufpar_s *fp) {
     levelconfig_ldata->max_giz_panels = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_gameantinodes(nufpar_s *fp) {
+static void LC_BL_max_gameantinodes(nufpar_s *fp) {
     levelconfig_ldata->max_antinodes = (i16)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_pickups(nufpar_s *fp) {
+static void LC_BL_max_pickups(nufpar_s *fp) {
     levelconfig_ldata->max_pickups = (i16)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_tubes(nufpar_s *fp) {
+static void LC_BL_max_tubes(nufpar_s *fp) {
     levelconfig_ldata->max_tubes = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_securitydoors(nufpar_s *fp) {
+static void LC_BL_max_securitydoors(nufpar_s *fp) {
     levelconfig_ldata->max_security_doors = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_ledges(nufpar_s *fp) {
+static void LC_BL_max_ledges(nufpar_s *fp) {
     levelconfig_ldata->max_ledges = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_guidelines(nufpar_s *fp) {
+static void LC_BL_max_guidelines(nufpar_s *fp) {
     levelconfig_ldata->max_guidelines = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_timers(nufpar_s *fp) {
+static void LC_BL_max_timers(nufpar_s *fp) {
     levelconfig_ldata->max_giz_timers = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_attractos(nufpar_s *fp) {
+static void LC_BL_max_attractos(nufpar_s *fp) {
     levelconfig_ldata->max_attractos = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_climb_objects(nufpar_s *fp) {
+static void LC_BL_max_climb_objects(nufpar_s *fp) {
     levelconfig_ldata->max_climb_objs = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_gizmoblowups(nufpar_s *fp) {
+static void LC_BL_max_gizmoblowups(nufpar_s *fp) {
     levelconfig_ldata->max_gizmo_blowups = (i16)NuFParGetInt(fp);
     if (levelconfig_ldata->max_gizmo_blowups > 512) {
         levelconfig_ldata->max_gizmo_blowups = 512;
     }
 }
 
-static __used__ void LC_BL_max_gizmoblowuptypes(nufpar_s *fp) {
+static void LC_BL_max_gizmoblowuptypes(nufpar_s *fp) {
     levelconfig_ldata->max_gizmo_blowup_types = (i16)NuFParGetInt(fp);
     if (levelconfig_ldata->max_gizmo_blowup_types > 255) {
         levelconfig_ldata->max_gizmo_blowup_types = 255;
     }
 }
 
-static __used__ void LC_BL_max_minicutParts(nufpar_s *fp) {
+static void LC_BL_max_minicutParts(nufpar_s *fp) {
     levelconfig_ldata->max_minicut_parts = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_minicuts(nufpar_s *fp) {
+static void LC_BL_max_minicuts(nufpar_s *fp) {
     levelconfig_ldata->max_minicuts = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_spinners(nufpar_s *fp) {
+static void LC_BL_max_spinners(nufpar_s *fp) {
     levelconfig_ldata->max_spinners = (u8)NuFParGetInt(fp);
     if (levelconfig_ldata->max_spinners > 8) {
         levelconfig_ldata->max_spinners = 8;
     }
 }
 
-static __used__ void LC_BL_max_shards(nufpar_s *fp) {
+static void LC_BL_max_shards(nufpar_s *fp) {
     levelconfig_ldata->max_shards = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_spinneranim_objs(nufpar_s *fp) {
+static void LC_BL_max_spinneranim_objs(nufpar_s *fp) {
     levelconfig_ldata->max_spinner_anim_objs = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_buildit_objects(nufpar_s *fp) {
+static void LC_BL_max_buildit_objects(nufpar_s *fp) {
     levelconfig_ldata->max_buildit_objs = (i16)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_buildits(nufpar_s *fp) {
+static void LC_BL_max_buildits(nufpar_s *fp) {
     levelconfig_ldata->max_buildits = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_turrets(nufpar_s *fp) {
+static void LC_BL_max_turrets(nufpar_s *fp) {
     levelconfig_ldata->max_turrets = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_obstacle_objects(nufpar_s *fp) {
+static void LC_BL_max_obstacle_objects(nufpar_s *fp) {
     levelconfig_ldata->max_obstacle_objs = (i16)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_obstacles(nufpar_s *fp) {
+static void LC_BL_max_obstacles(nufpar_s *fp) {
     levelconfig_ldata->max_obstacles = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_grapples(nufpar_s *fp) {
+static void LC_BL_max_grapples(nufpar_s *fp) {
     levelconfig_ldata->max_grapples = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_zipups(nufpar_s *fp) {
+static void LC_BL_max_zipups(nufpar_s *fp) {
     levelconfig_ldata->max_zipups = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_technos(nufpar_s *fp) {
+static void LC_BL_max_technos(nufpar_s *fp) {
     levelconfig_ldata->max_technos = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_levers(nufpar_s *fp) {
+static void LC_BL_max_levers(nufpar_s *fp) {
     levelconfig_ldata->max_levers = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_signals(nufpar_s *fp) {
+static void LC_BL_max_signals(nufpar_s *fp) {
     levelconfig_ldata->max_signals = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_tightropes(nufpar_s *fp) {
+static void LC_BL_max_tightropes(nufpar_s *fp) {
     levelconfig_ldata->max_tightropes = (u8)NuFParGetInt(fp);
 }
 
