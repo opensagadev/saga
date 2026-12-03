@@ -949,7 +949,12 @@ typedef struct GameObject_s {
             u8 jump_falling : 1;
         };
     };
-    u8 jump_flags; // 0x07ae
+    union {
+        u8 jump_flags; // 0x07ae
+        struct {
+            u8 jump_special_takeoff : 1;
+        };
+    };
     u8 pad_7af;
     union {
         f32 tag_cooldown;

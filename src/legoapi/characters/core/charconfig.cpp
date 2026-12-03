@@ -146,27 +146,24 @@ static void CC_jedi(NUFPAR *parser);
 static void CC_jump_move_speed_scale(NUFPAR *parser);
 static void CC_layer(NUFPAR *parser);
 
-// Retail lays the named-layer loop out first with the numeric loop and the
-// mask updates as cold out-of-line blocks; always_inline keeps fnsplit from
-// outlining the numeric loop.
-static inline __attribute__((always_inline)) i32 ParseLayerMask(NUFPAR *parser, u32 *mask) {
+static inline i32 ParseLayerMask(NUFPAR *parser, u32 *mask) {
     i32 count = 0;
     *mask = 0;
     if (charconfig.named_layers == 0) {
         while (NuFParGetWord(parser) != 0) {
             const u32 layer = NuAToI(parser->word_buf);
-            if (layer < 32) {
-                ++count;
-                *mask |= 1u << layer;
-            }
+            if (layer >= 32)
+                continue;
+            ++count;
+            *mask |= 1u << layer;
         }
     } else {
         while (NuFParGetWord(parser) != 0) {
             const i32 layer = LayerFromName(charconfig.runtime, parser->word_buf);
-            if (layer != -1) {
-                ++count;
-                *mask |= 1u << layer;
-            }
+            if (layer == -1)
+                continue;
+            ++count;
+            *mask |= 1u << layer;
         }
     }
     return count;
@@ -797,17 +794,16 @@ i32 CharCategory_IsCategory(GameObject_s *object, i32 index) {
     if (index < 0 || index >= CHARCATEGORYCOUNT)
         return 0;
     CHARCAT_s *category = &CharCategory[index];
-    const u32 model_flags = category->field1_0x4;
-    if (model_flags != 0) {
-        if ((model_flags & 8) != 0 &&
+    if (category->field1_0x4 != 0) {
+        if ((category->field1_0x4 & 8) != 0 &&
             (((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->flags_094[1] & 0x80) != 0)
             return 0;
-        if ((object->apiobj.character_data->model_flags & model_flags) != model_flags)
+        if ((object->apiobj.character_data->model_flags & category->field1_0x4) != category->field1_0x4)
             return 0;
     }
-    const u32 game_flags = category->field2_0x8;
-    if (game_flags != 0 &&
-        (((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->flags_090 & game_flags) != game_flags)
+    if (category->field2_0x8 != 0 &&
+        (((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->flags_090 & category->field2_0x8) !=
+            category->field2_0x8)
         return 0;
     return 1;
 }
@@ -1085,35 +1081,25 @@ static void CC_combat_roll(NUFPAR *parser) {
 
 static void CC_streak_2_locators(NUFPAR *parser) {
     GAMECHARACTERDATA_s *data = charconfig.runtime;
-    data->streak_joints[1][0] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[1][0] = static_cast<i8>(locator);
-        }
-    }
-    data->streak_joints[1][1] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[1][1] = static_cast<i8>(locator);
+    for (i32 i = 0; i < 2; i++) {
+        data->streak_joints[1][i] = -1;
+        if (NuFParGetWord(parser) != 0) {
+            const i32 locator = NuAToI(parser->word_buf);
+            if (static_cast<u32>(locator) < 16) {
+                data->streak_joints[1][i] = static_cast<i8>(locator);
+            }
         }
     }
 }
 
 static void CC_hand_locators(NUFPAR *parser) {
-    charconfig.runtime->hand_locators[0] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            charconfig.runtime->hand_locators[0] = static_cast<i8>(locator);
-        }
-    }
-    charconfig.runtime->hand_locators[1] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            charconfig.runtime->hand_locators[1] = static_cast<i8>(locator);
+    for (i32 i = 0; i < 2; i++) {
+        charconfig.runtime->hand_locators[i] = -1;
+        if (NuFParGetWord(parser) != 0) {
+            const i32 locator = NuAToI(parser->word_buf);
+            if (static_cast<u32>(locator) < 16) {
+                charconfig.runtime->hand_locators[i] = static_cast<i8>(locator);
+            }
         }
     }
 }
@@ -1142,7 +1128,7 @@ static void CC_coin_value(NUFPAR *parser) {
     i32 value = NuFParGetInt(parser);
     value = value < 0 ? 0 : value;
     value = value > 10000 ? 10000 : value;
-    charconfig.runtime->field_0xee = static_cast<i16>(value / 10 * 10);
+    charconfig.runtime->coin_value = value - value % 10;
 }
 
 static void CC_blobshadow_alpha(NUFPAR *parser) {
@@ -1190,23 +1176,23 @@ static void CC_blobshadow_size(NUFPAR *parser) {
 }
 
 static void CC_acceleration(NUFPAR *parser) {
-    charconfig.runtime->field_0x44 = NuFParGetFloat(parser);
+    charconfig.runtime->velocity_seek_rate = NuFParGetFloat(parser);
 }
 
 static void CC_jump_2_speed(NUFPAR *parser) {
-    charconfig.runtime->field_0x38 = NuFParGetFloat(parser);
+    charconfig.runtime->second_jump_speed = NuFParGetFloat(parser);
 }
 
 static void CC_jump_speed(NUFPAR *parser) {
-    charconfig.runtime->field_0x2c = NuFParGetFloat(parser);
+    charconfig.runtime->jump_speed = NuFParGetFloat(parser);
 }
 
 static void CC_air_gravity(NUFPAR *parser) {
-    charconfig.runtime->field_0x24 = NuFParGetFloat(parser);
+    charconfig.runtime->gravity = NuFParGetFloat(parser);
 }
 
 static void CC_backwards_factor(NUFPAR *parser) {
-    charconfig.runtime->field_0x20 = NuFParGetFloat(parser);
+    charconfig.runtime->backwards_speed_multiplier = NuFParGetFloat(parser);
 }
 
 static void CC_run_speed(NUFPAR *parser) {
@@ -1214,11 +1200,11 @@ static void CC_run_speed(NUFPAR *parser) {
 }
 
 static void CC_walk_speed(NUFPAR *parser) {
-    charconfig.runtime->field_0x18 = NuFParGetFloat(parser);
+    charconfig.runtime->walk_speed = NuFParGetFloat(parser);
 }
 
 static void CC_tiptoe_speed(NUFPAR *parser) {
-    charconfig.runtime->field_0x14 = NuFParGetFloat(parser);
+    charconfig.runtime->tiptoe_speed = NuFParGetFloat(parser);
 }
 
 static void CC_idle_speed(NUFPAR *parser) {
@@ -1314,28 +1300,16 @@ static void CC_mass(NUFPAR *parser) {
 }
 
 static void CC_sfx_misc(NUFPAR *parser) {
-    GAMECHARACTERDATA *data = charconfig.runtime;
-    i32 index;
-    if (data->sfx_misc[0] == -1)
-        index = 0;
-    else if (data->sfx_misc[1] == -1)
-        index = 1;
-    else if (data->sfx_misc[2] == -1)
-        index = 2;
-    else if (data->sfx_misc[3] == -1)
-        index = 3;
-    else if (data->sfx_misc[4] == -1)
-        index = 4;
-    else if (data->sfx_misc[5] == -1)
-        index = 5;
-    else
-        index = 6;
-    if (index < 6 && NuFParGetWord(parser) != 0) {
-        i16 *slot = &charconfig.runtime->sfx_misc[index];
-        *slot = static_cast<i16>(GetSfxId(parser->word_buf));
+    i32 index = 0;
+    while (index < 6 && charconfig.runtime->sfx_misc[index] != -1) {
+        index++;
     }
-    if (index + 1 < 6)
-        charconfig.runtime->sfx_misc[index + 1] = -1;
+    if (index < 6 && NuFParGetWord(parser) != 0) {
+        charconfig.runtime->sfx_misc[index] = static_cast<i16>(GetSfxId(parser->word_buf));
+    }
+    if (++index < 6) {
+        charconfig.runtime->sfx_misc[index] = -1;
+    }
 }
 
 static void CC_hazard_protection(NUFPAR *parser) {
@@ -1395,21 +1369,24 @@ static void CC_hair_layer_index(NUFPAR *parser) {
 static void CC_layer(NUFPAR *parser) {
     if ((charconfig.flags & 2) == 0 || charconfig.runtime->layer_count >= 32)
         return;
-    if (NuFParGetWord(parser) == 0 || NuStrLen(parser->word_buf) >= 24)
+    if (NuFParGetWord(parser) == 0)
+        return;
+    if (NuStrLen(parser->word_buf) >= 24)
         return;
     NuStrCpy(charconfig.runtime->layers[charconfig.runtime->layer_count].name, parser->word_buf);
     const u32 bit = NuFParGetInt(parser);
     if (bit >= 32)
         return;
     GAMECHARACTERDATA_s *data = charconfig.runtime;
-    for (i32 i = 0; i < data->layer_count; ++i) {
+    const i32 count = data->layer_count;
+    for (i32 i = 0; i < count; ++i) {
         if (data->layers[i].mask_bit == static_cast<i32>(bit))
             return;
     }
-    GAMECHARACTERLAYER_s *layer = &data->layers[data->layer_count];
+    GAMECHARACTERLAYER_s *layers = data->layers;
     charconfig.named_layers = 1;
-    layer->mask_bit = static_cast<i16>(bit);
-    layer->hierarchy_layer_index = -1;
+    layers[count].mask_bit = static_cast<i16>(bit);
+    layers[data->layer_count].hierarchy_layer_index = -1;
     ++data->layer_count;
     data->make_layer_list = MakeLayerList_Name;
 }
@@ -2318,18 +2295,13 @@ static void CC_extra_character_locator(NUFPAR *parser) {
 }
 
 static void CC_grapple_locator(NUFPAR *parser) {
-    GAMECHARACTERDATA_s *data = charconfig.runtime;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator + 1) < 17) {
-            data->grapple_locators[0] = static_cast<i8>(locator);
-        }
-    }
-    data = charconfig.runtime;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator + 1) < 17) {
-            data->grapple_locators[1] = static_cast<i8>(locator);
+    for (i32 i = 0; i < 2; i++) {
+        GAMECHARACTERDATA_s *data = charconfig.runtime;
+        if (NuFParGetWord(parser) != 0) {
+            const i32 locator = NuAToI(parser->word_buf);
+            if (static_cast<u32>(locator + 1) < 17) {
+                data->grapple_locators[i] = static_cast<i8>(locator);
+            }
         }
     }
 }
@@ -2826,54 +2798,39 @@ static void CC_blaster(NUFPAR *parser) {
 
 static void CC_streak_4_locators(NUFPAR *parser) {
     GAMECHARACTERDATA_s *data = charconfig.runtime;
-    data->streak_joints[3][0] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[3][0] = static_cast<i8>(locator);
-        }
-    }
-    data->streak_joints[3][1] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[3][1] = static_cast<i8>(locator);
+    for (i32 i = 0; i < 2; i++) {
+        data->streak_joints[3][i] = -1;
+        if (NuFParGetWord(parser) != 0) {
+            const i32 locator = NuAToI(parser->word_buf);
+            if (static_cast<u32>(locator) < 16) {
+                data->streak_joints[3][i] = static_cast<i8>(locator);
+            }
         }
     }
 }
 
 static void CC_streak_1_locators(NUFPAR *parser) {
     GAMECHARACTERDATA_s *data = charconfig.runtime;
-    data->streak_joints[0][0] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[0][0] = static_cast<i8>(locator);
-        }
-    }
-    data->streak_joints[0][1] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[0][1] = static_cast<i8>(locator);
+    for (i32 i = 0; i < 2; i++) {
+        data->streak_joints[0][i] = -1;
+        if (NuFParGetWord(parser) != 0) {
+            const i32 locator = NuAToI(parser->word_buf);
+            if (static_cast<u32>(locator) < 16) {
+                data->streak_joints[0][i] = static_cast<i8>(locator);
+            }
         }
     }
 }
 
 static void CC_streak_3_locators(NUFPAR *parser) {
     GAMECHARACTERDATA_s *data = charconfig.runtime;
-    data->streak_joints[2][0] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[2][0] = static_cast<i8>(locator);
-        }
-    }
-    data->streak_joints[2][1] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[2][1] = static_cast<i8>(locator);
+    for (i32 i = 0; i < 2; i++) {
+        data->streak_joints[2][i] = -1;
+        if (NuFParGetWord(parser) != 0) {
+            const i32 locator = NuAToI(parser->word_buf);
+            if (static_cast<u32>(locator) < 16) {
+                data->streak_joints[2][i] = static_cast<i8>(locator);
+            }
         }
     }
 }

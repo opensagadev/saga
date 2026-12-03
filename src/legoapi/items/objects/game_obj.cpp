@@ -389,13 +389,13 @@ static i32 Collide2Objects(APIOBJECT *first, APIOBJECT *second) {
         GAMECHARACTERDATA *first_data =
             static_cast<GAMECHARACTERDATA *>(first_object->apiobj.character_data->field11_0x24);
         if ((first_data->flags_090 & 0x1000) != 0 &&
-            first->horizontal_velocity_magnitude > first_data->movement_speed * 0.5f) {
+            first->horizontal_velocity_magnitude > first_data->run_speed * 0.5f) {
             StartFlatten(first_object, second_object);
         } else {
             GAMECHARACTERDATA *second_data =
                 static_cast<GAMECHARACTERDATA *>(second_object->apiobj.character_data->field11_0x24);
             if ((second_data->flags_090 & 0x1000) != 0 &&
-                second->horizontal_velocity_magnitude > second_data->movement_speed * 0.5f) {
+                second->horizontal_velocity_magnitude > second_data->run_speed * 0.5f) {
                 StartFlatten(second_object, first_object);
             } else if (second_vertical_velocity < 0.0f && (first_data->flags_090 & 0x40) != 0 &&
                        first_object->field_0x107c == -1) {
@@ -407,7 +407,7 @@ static i32 Collide2Objects(APIOBJECT *first, APIOBJECT *second) {
         }
     }
 
-    f32 maximum_velocity = first->character_data->game_character->movement_speed * 1.25f;
+    f32 maximum_velocity = first->character_data->game_character->run_speed * 1.25f;
     if (maximum_velocity < 1.0f) {
         maximum_velocity = 1.0f;
     }
@@ -418,7 +418,7 @@ static i32 Collide2Objects(APIOBJECT *first, APIOBJECT *second) {
         first->velocity.z *= scale;
     }
 
-    maximum_velocity = second->character_data->game_character->movement_speed * 1.25f;
+    maximum_velocity = second->character_data->game_character->run_speed * 1.25f;
     if (maximum_velocity < 1.0f) {
         maximum_velocity = 1.0f;
     }
@@ -2909,7 +2909,7 @@ impact:
     hearts = 0;
     if (target->apiobj.field_0x27c == -1) {
         if (!target->apiobj.player_controlled) {
-            coins = BonusArea ? static_cast<u16>(target->apiobj.character_data->game_character->field_0xee)
+            coins = BonusArea ? static_cast<u16>(target->apiobj.character_data->game_character->coin_value)
                               : (Cheat_IsOn(16) ? 350 : 0);
             hearts = ReleaseHearts();
         }

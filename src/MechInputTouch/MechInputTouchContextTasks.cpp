@@ -226,7 +226,7 @@ MechTouchTaskJump::MechTouchTaskJump(MechInputTouchGestureBasedController &owner
             i32 angle = NuAtan2D(x, y);
             stick.x = NU_SIN_LUT(angle);
             stick.y = NU_COS_LUT(angle);
-            f32 speed = player->apiobj.character_data->game_character->movement_speed;
+            f32 speed = player->apiobj.character_data->game_character->run_speed;
             stick.x *= speed;
             stick.y *= speed;
             stick.x = -stick.x;
@@ -266,7 +266,7 @@ bool MechTouchTaskJump::Update() {
             if (velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z > 1.0f || use_velocity) {
                 if (!use_velocity) {
                     NuVecNorm(&velocity.xyz, &velocity.xyz);
-                    f32 speed = player->apiobj.character_data->game_character->movement_speed;
+                    f32 speed = player->apiobj.character_data->game_character->run_speed;
                     velocity.x *= speed;
                     velocity.y *= speed;
                     velocity.z *= speed;
@@ -317,7 +317,7 @@ bool MechTouchTaskJump::Update() {
                 }
                 x *= scale;
                 z *= scale;
-                f32 speed = player->apiobj.character_data->game_character->movement_speed;
+                f32 speed = player->apiobj.character_data->game_character->run_speed;
                 player->apiobj.velocity.x = x * speed;
                 player->apiobj.velocity.z = z * speed;
                 MechJumpAutoPilotAddon *autopilot = new MechJumpAutoPilotAddon(*player->GetMechObjectInterface());

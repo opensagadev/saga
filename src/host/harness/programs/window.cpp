@@ -366,7 +366,7 @@ namespace {
         }
         if (Player[0]->apiobj.character_data != nullptr && Player[0]->apiobj.character_data->field11_0x24 != nullptr) {
             snapshot.movement_speed =
-                static_cast<GAMECHARACTERDATA *>(Player[0]->apiobj.character_data->field11_0x24)->movement_speed;
+                static_cast<GAMECHARACTERDATA *>(Player[0]->apiobj.character_data->field11_0x24)->run_speed;
         }
         snapshot.camera_position = {global_camera.mtx.m30, global_camera.mtx.m31, global_camera.mtx.m32};
         if (GameCam != nullptr) {

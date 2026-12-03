@@ -103,7 +103,7 @@ extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
 
 static void PlayerCamPos(GameObject_s *object, NUVEC *position, NUVEC *reference) {
     CHARACTERDATA *character = object->apiobj.character_data;
-    f32 height = (character->field15_0x34 + character->field16_0x38) * character->field17_0x3c * 0.5f;
+    f32 height = (character->bounds_min_y + character->bounds_max_y) * character->model_scale * 0.5f;
     WORLDINFO *world = WorldInfo_CurrentlyActive();
     NUVEC direction, focus;
     NUVEC *target;

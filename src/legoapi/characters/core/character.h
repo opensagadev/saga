@@ -153,55 +153,19 @@ struct GAMECHARACTERDATA_s {
     };
     f32 field_0x0c;
     f32 field_0x10;
-    union {
-        f32 field_0x14;
-        f32 tiptoe_speed;
-    };
-    union {
-        f32 field_0x18;
-        f32 walk_speed;
-    };
-    union {
-        f32 movement_speed;
-        f32 run_speed; // 0x1c, ordinary directional top speed
-    };
-    union {
-        f32 field_0x20;
-        f32 backwards_speed_multiplier;
-    };
-    union {
-        f32 field_0x24;
-        f32 gravity;
-    };
+    f32 tiptoe_speed; // 0x14
+    f32 walk_speed; // 0x18
+    f32 run_speed; // 0x1c
+    f32 backwards_speed_multiplier; // 0x20
+    f32 gravity; // 0x24
     f32 field_0x28;
-    union {
-        f32 field_0x2c;
-        f32 jump_speed;
-    };
-    union {
-        f32 field_0x30;
-        f32 jump_duration;
-    };
-    union {
-        f32 field_0x34;
-        f32 jump_height;
-    };
-    union {
-        f32 field_0x38;
-        f32 second_jump_speed;
-    };
-    union {
-        f32 field_0x3c;
-        f32 second_jump_duration;
-    };
-    union {
-        f32 field_0x40;
-        f32 second_jump_height;
-    };
-    union {
-        f32 field_0x44;
-        f32 velocity_seek_rate;
-    };
+    f32 jump_speed; // 0x2c
+    f32 jump_duration; // 0x30
+    f32 jump_height; // 0x34
+    f32 second_jump_speed; // 0x38
+    f32 second_jump_duration; // 0x3c
+    f32 second_jump_height; // 0x40
+    f32 velocity_seek_rate; // 0x44
     f32 field_0x48;
     f32 field_0x4c;
     f32 field_0x50;
@@ -213,10 +177,7 @@ struct GAMECHARACTERDATA_s {
     f32 heardistance;  // 0x68
     f32 maxviewheight; // 0x6c
     f32 minviewheight; // 0x70
-    union {
-        f32 field_0x74;
-        f32 turn_rate;
-    };
+    f32 turn_rate; // 0x74
     f32 field_0x78;
     f32 field_0x7c;
     f32 field_0x80;
@@ -346,16 +307,8 @@ struct GAMECHARACTERDATA_s {
             i16 sfx_sabre;
         };
     };
-    union {
-        u32 field_0xec;
-        struct {
-            i16 weapon_model;
-            union {
-                i16 field_0xee;
-                u16 score;
-            };
-        };
-    };
+    i16 weapon_model; // 0xec
+    i16 coin_value;   // 0xee
     union {
         u32 field_0xf0;
         struct {
@@ -469,7 +422,7 @@ enum GAMECHARACTER_FLAGS : u32 {
 
 DECOMP_ASSERT(sizeof(GAMECHARACTERDATA) == 0x120, "GAMECHARACTERDATA size");
 DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, weapon_model) == 0xec, "GAMECHARACTERDATA weapon model offset");
-DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, score) == 0xee, "GAMECHARACTERDATA score offset");
+DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, coin_value) == 0xee, "GAMECHARACTERDATA coin value offset");
 DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, weapon_joints) == 0xf8, "GAMECHARACTERDATA weapon joints offset");
 DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, streak_joints) == 0x100, "GAMECHARACTERDATA streak joints offset");
 DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, tiptoe_speed) == 0x14, "GAMECHARACTERDATA tiptoe speed offset");
@@ -551,10 +504,7 @@ DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, helmet_locator) == 0x111,
               "PLAYERCHARACTERCONFIG helmet locator offset");
 
 struct characterdata_s { /* PlaceHolder Structure */
-    union {
-        i32 field0_0x0;
-        i32 name_id;
-    };
+    i32 name_id;
     u32 model_flags;
     char *dir;
     char *file;
@@ -575,22 +525,10 @@ struct characterdata_s { /* PlaceHolder Structure */
         struct CHARACTER_EFFECT_s *effects;
     };
     f32 field13_0x2c;
-    union {
-        f32 field14_0x30;
-        f32 collision_radius;
-    };
-    union {
-        f32 field15_0x34;
-        f32 bounds_min_y;
-    };
-    union {
-        f32 field16_0x38;
-        f32 bounds_max_y;
-    };
-    union {
-        f32 field17_0x3c;
-        f32 model_scale;
-    };
+    f32 collision_radius; // 0x30
+    f32 bounds_min_y; // 0x34
+    f32 bounds_max_y; // 0x38
+    f32 model_scale; // 0x3c
     byte flags;
     undefined field19_0x41;
     i16 field20_0x42;

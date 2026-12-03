@@ -11502,7 +11502,7 @@ __used__ static i32 Action_CreateCreatures(AISYS *sys, AISCRIPTPROCESS *processo
                 if (member == 0 && make_group != 0) {
                     GAMECHARACTERDATA *data =
                         static_cast<GAMECHARACTERDATA *>(apicharsys->char_data[model].field11_0x24);
-                    group = CreateAIGroup(sys, across, xspacing, zspacing, data->movement_speed);
+                    group = CreateAIGroup(sys, across, xspacing, zspacing, data->run_speed);
                 }
                 GameObject_s *object = AddDynamicCreature(model, &position, yaw, script, path, group, surface, NULL,
                                                           NULL, 0, creature_set);

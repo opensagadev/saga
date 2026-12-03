@@ -241,7 +241,7 @@ void TakeHitRumble(GameObject_s *object, float strength) {
 void FloatRumble(GameObject_s *object) {
     if (object != NULL && object->apiobj.player_controlled) {
         const f32 strength = MIN(1.0f, NuFabs(object->apiobj.velocity.y) /
-                                               object->apiobj.character_data->game_character->movement_speed * 0.15f +
+                                               object->apiobj.character_data->game_character->run_speed * 0.15f +
                                            0.25f);
         NewRumble(object->pad_gamepad->pad, strength, 0);
         NewBuzzFrames(object->pad_gamepad->pad, 1, 0);

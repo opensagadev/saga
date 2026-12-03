@@ -289,7 +289,7 @@ void Punch_Hit(GameObject_s *attacker, GameObject_s *target, float, float gap) {
         }
 
         if ((target->apiobj.field_0x1f8 & 2) == 0) {
-            f32 impulse = target->apiobj.character_data->game_character->movement_speed;
+            f32 impulse = target->apiobj.character_data->game_character->run_speed;
             if (attacker->apiobj.scaled_radius > 1.0f) {
                 impulse /= attacker->apiobj.scaled_radius;
             }

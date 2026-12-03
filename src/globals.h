@@ -72,7 +72,7 @@ struct LSW_HINTCONDITIONS_s {
     u32 panel_used : 1;
 };
 extern LSW_HINTCONDITIONS_s LSW_HintConditions;
-extern bool (*IsWearingBackPackFn)(GameObject_s *);
+extern i32 (*IsWearingBackPackFn)(GameObject_s *);
 extern i32 (*Jump_PreventJumpFn)(GameObject_s *);
 extern i32 (*CanMagnetClimbFn)(GameObject_s *);
 extern i32 (*CanGlideFn)(GameObject_s *);

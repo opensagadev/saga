@@ -672,7 +672,7 @@ void Tag_Check(GameObject_s *object) {
                         if (pack_index != -1) {
                             STOREPACK *pack = &StorePack[pack_index];
                             difference = pack->custodian_position;
-                            difference.y += CDataList[*pack->id].field16_0x38 + 0.075f;
+                            difference.y += CDataList[*pack->id].bounds_max_y + 0.075f;
                             ADDGAMEMSG message = AddGameMsg_Default;
                             message.position = &difference;
                             message.red = 255;
@@ -850,7 +850,7 @@ __attribute__((force_align_arg_pointer)) void TakeOverCode(GameObject_s *object,
         target = object->takeover_entry_target;
         f32 height = target->apiobj.field_0x1e0;
         if (object->context_animation == 6 || object->context_animation == 0xc9) {
-            const f32 jump_height = api.character_data->game_character->field_0x34;
+            const f32 jump_height = api.character_data->game_character->jump_height;
             height = jump_height > height ? jump_height : height;
         }
         if (target->id == id_ATAT && WORLD->current_level == SPEEDERCHASEA_LDATA) {

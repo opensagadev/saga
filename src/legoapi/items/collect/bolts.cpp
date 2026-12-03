@@ -1380,7 +1380,7 @@ void Bolt_HitGameObjectRC(NetMessage &message) {
     }
 finish:
     if (object->apiobj.field_0x287 == 0 && !object->apiobj.flags_low_bit1) {
-        f32 amount = object->apiobj.character_data->game_character->field_0x18;
+        f32 amount = object->apiobj.character_data->game_character->walk_speed;
         if (object->apiobj.scaled_radius > 1.0f)
             amount /= object->apiobj.scaled_radius;
         object->apiobj.velocity.x += bolt->field_0xac.x * amount;

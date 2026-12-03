@@ -1407,7 +1407,7 @@ static void GrabCodeBody(GameObject_s *object) {
         ObjHitObj(object, target, 2, 0, 0, 1);
         u16 angle = NuAtan2D(target->apiobj.collision_position.x - object->apiobj.collision_position.x,
                              target->apiobj.collision_position.z - object->apiobj.collision_position.z);
-        f32 momentum = static_cast<GAMECHARACTERDATA *>(target->apiobj.character_data->field11_0x24)->field_0x18;
+        f32 momentum = static_cast<GAMECHARACTERDATA *>(target->apiobj.character_data->field11_0x24)->walk_speed;
         f32 sine = NU_SIN_LUT(angle);
         f32 cosine = NU_COS_LUT(angle);
         target->apiobj.velocity.x += sine * momentum;
@@ -2837,7 +2837,7 @@ f32 ForceTowardsMid(GameObject_s *object) {
     }
     if ((sock->flags & 8) != 0 && object->apiobj.position.y >= object->sock_position.midpoint.y) {
         CHARACTERDATA *data = object->apiobj.character_data;
-        f32 ceiling = object->sock_position.midpoint.y + data->field14_0x30 * data->field17_0x3c * 3.0f;
+        f32 ceiling = object->sock_position.midpoint.y + data->collision_radius * data->model_scale * 3.0f;
         f32 vertical = ceiling > object->apiobj.position.y
                            ? (object->apiobj.position.y - object->sock_position.midpoint.y) /
                                  (ceiling - object->sock_position.midpoint.y)
@@ -4501,7 +4501,7 @@ kill_object:
         return;
 
     if (BonusArea != 0) {
-        coins = static_cast<u16>(object->apiobj.character_data->game_character->field_0xee);
+        coins = static_cast<u16>(object->apiobj.character_data->game_character->coin_value);
         has_coins = static_cast<i32>(coins) > 0;
     release_hearts:
         hearts = ReleaseHearts();
@@ -7557,7 +7557,7 @@ static void DodgeCode(GameObject_s *object, i32 action_pressed, i32 jump_pressed
     if (object->apiobj.player_controlled && object->apiobj.field_0x27d != 0 &&
         (object->character_context == -1 || (object->character_context == 0x0a && object->context_animation != 0x57))) {
         GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-        if (object->pad_gamepad->input_magnitude <= (data->walk_speed + data->movement_speed) * 0.5f) {
+        if (object->pad_gamepad->input_magnitude <= (data->walk_speed + data->run_speed) * 0.5f) {
             BOLT_s *bolt = FindIncomingBolt(object, 1, 1);
             object->incoming_bolt = bolt;
             if (bolt == NULL)
@@ -8238,7 +8238,7 @@ void GameObjectStuffAfterAnimation() {
         }
         if (drawn && object->id == id_LANDSPEEDER) {
             f32 ratio = object->pad_gamepad->input_magnitude /
-                        static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->movement_speed;
+                        static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->run_speed;
             i32 effect = WORLD->debris_sys->entries[105].effect;
             if (effect != -1)
                 AddVariableShotDebrisEffectTimed1(effect, &object->apiobj.lower_position, 60, FRAMETIME, 0, 0, NULL);
@@ -11156,7 +11156,7 @@ void Move_CHARACTER(GameObject_s *object) {
     bool jetpack_airborne = false;
     if (object->apiobj.player_controlled && runtime->uses_weapon_action == 2 && object->character_context != 0x2b &&
         object->field_0xe31 == 1) {
-        f32 time = object->apiobj.horizontal_velocity_magnitude / runtime->movement_speed * FRAMETIME +
+        f32 time = object->apiobj.horizontal_velocity_magnitude / runtime->run_speed * FRAMETIME +
                    object->jump_variant_timer;
         object->jump_variant_timer = time;
         if (object->apiobj.field_0x27d != 0) {

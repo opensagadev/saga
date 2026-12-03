@@ -591,11 +591,11 @@ static f32 GetCharacterGoalSpeed(APIOBJECT *object) {
 
     switch (object->ai->goal_speed_mode) {
         case AI_ACTION_SPEED_RUN:
-            return static_cast<GAMECHARACTERDATA *>(object->character_data->field11_0x24)->movement_speed * FRAMETIME;
+            return static_cast<GAMECHARACTERDATA *>(object->character_data->field11_0x24)->run_speed * FRAMETIME;
         case AI_ACTION_SPEED_WALK:
-            return static_cast<GAMECHARACTERDATA *>(object->character_data->field11_0x24)->field_0x18 * FRAMETIME;
+            return static_cast<GAMECHARACTERDATA *>(object->character_data->field11_0x24)->walk_speed * FRAMETIME;
         case AI_ACTION_SPEED_TIPTOE:
-            return static_cast<GAMECHARACTERDATA *>(object->character_data->field11_0x24)->field_0x14 * FRAMETIME;
+            return static_cast<GAMECHARACTERDATA *>(object->character_data->field11_0x24)->tiptoe_speed * FRAMETIME;
         default:
             return 0.0f;
     }
@@ -2836,7 +2836,7 @@ u32 GameAI_TotalScore() {
             continue;
         GAMECHARACTERDATA_s *config = static_cast<GAMECHARACTERDATA_s *>(object->apiobj.character_data->field11_0x24);
         if ((config->flags_090 & 0x40) == 0 && object->id != id_GONKDROID)
-            total += static_cast<u16>(config->field_0xee);
+            total += static_cast<u16>(config->coin_value);
     }
     return total;
 }

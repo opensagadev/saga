@@ -1006,7 +1006,7 @@ void EngineNoiseCode(GameObject_s *object, i32 silent) {
         if (object->apiobj.player_controlled) {
             speed = __builtin_fabsf(object->field_0xdc8);
         } else {
-            speed = object->apiobj.velocity_magnitude / character->movement_speed;
+            speed = object->apiobj.velocity_magnitude / character->run_speed;
         }
         target = 1.0f < speed ? 1.0f : speed;
     }
