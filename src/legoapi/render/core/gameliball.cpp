@@ -358,17 +358,17 @@ extern "C" {
             0x0,  0x0,  0x0,  0x0,  0x0,  0x0,  0x0,  0x0,  0x0, 0x0,  0x0,  0x0,  0x0, 0x0,  0x0,  0x0,  0x0,
             0x0,  0x0,  0x0,  0x0,  0x0,  0x0,  0x0,  0x0,  0x0, 0x80, 0x3f, 0x0,  0x0, 0x80, 0x3f,
         },
-        {-1, -1, -1, -1, -1, -1, -1, -1},         // particle_keys
-        {-1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0}, // sound_data
-        0,                                        // trail_count
-        0,                                        // radial_segments
-        0,                                        // camera_facing
-        0,                                        // field_413
-        0,                                        // trail_time
-        0,                                        // scale_in_time
-        0.5f,                                     // radial_floor
-        1.0f,                                     // scale
-        0,                                        // unscaled_effect_index
+        {-1, -1, -1, -1, -1, -1, -1, -1},                 // particle_keys
+        {{-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}, {-1, 0, 0}}, // sounds
+        0,                                                // trail_count
+        0,                                                // radial_segments
+        0,                                                // camera_facing
+        0,                                                // field_413
+        0,                                                // trail_time
+        0,                                                // scale_in_time
+        0.5f,                                             // radial_floor
+        1.0f,                                             // scale
+        0,                                                // unscaled_effect_index
     };
 } // extern "C"
 
@@ -3289,32 +3289,32 @@ static void edptlcbSoundControlMenu(eduimenu_s *menu, eduiitem_s *item, u32) {
     debinftype *effect = debtab[debkeydata[edpp_ptls[edpp_nearest].instance_id].effect_index];
     edptl_soundcontrol_menu = eduiMenuCreate(70, 70, 180, 250, ed_fnt, edptlcbCancelSoundControlMenu, "Sound Control");
     if (edptl_soundcontrol_menu != NULL) {
-        eduiMenuAddItem(edptl_soundcontrol_menu, eduiItemCheckCreate(static_cast<u32>(item->data) << 16, colours,
-                                                                     effect->sound_data[item->data * 3 + 1] == 0, 1,
-                                                                     edptlcbSetSoundControl, "Off"));
+        eduiMenuAddItem(edptl_soundcontrol_menu,
+                        eduiItemCheckCreate(static_cast<u32>(item->data) << 16, colours,
+                                            effect->sounds[item->data].control == 0, 1, edptlcbSetSoundControl, "Off"));
         if (edui_last_item->highlighted) {
             edptl_soundcontrol_menu->selected = edui_last_item;
         }
         eduiMenuAddItem(edptl_soundcontrol_menu, eduiItemCheckCreate((static_cast<u32>(item->data) << 16) + 1, colours,
-                                                                     effect->sound_data[item->data * 3 + 1] == 1, 1,
+                                                                     effect->sounds[item->data].control == 1, 1,
                                                                      edptlcbSetSoundControl, "On Edge"));
         if (edui_last_item->highlighted) {
             edptl_soundcontrol_menu->selected = edui_last_item;
         }
         eduiMenuAddItem(edptl_soundcontrol_menu, eduiItemCheckCreate((static_cast<u32>(item->data) << 16) + 2, colours,
-                                                                     effect->sound_data[item->data * 3 + 1] == 2, 1,
+                                                                     effect->sounds[item->data].control == 2, 1,
                                                                      edptlcbSetSoundControl, "Off Edge"));
         if (edui_last_item->highlighted) {
             edptl_soundcontrol_menu->selected = edui_last_item;
         }
         eduiMenuAddItem(edptl_soundcontrol_menu, eduiItemCheckCreate((static_cast<u32>(item->data) << 16) + 3, colours,
-                                                                     effect->sound_data[item->data * 3 + 1] == 3, 1,
+                                                                     effect->sounds[item->data].control == 3, 1,
                                                                      edptlcbSetSoundControl, "Per Particle"));
         if (edui_last_item->highlighted) {
             edptl_soundcontrol_menu->selected = edui_last_item;
         }
         eduiMenuAddItem(edptl_soundcontrol_menu, eduiItemCheckCreate((static_cast<u32>(item->data) << 16) + 4, colours,
-                                                                     effect->sound_data[item->data * 3 + 1] == 4, 1,
+                                                                     effect->sounds[item->data].control == 4, 1,
                                                                      edptlcbSetSoundControl, "Continuous"));
         if (edui_last_item->highlighted) {
             edptl_soundcontrol_menu->selected = edui_last_item;
@@ -3333,12 +3333,12 @@ static void edptlcbSoundIDMenu(eduimenu_s *parent, eduiitem_s *item, u32) {
         return;
 
     eduiMenuAddItem(edptl_soundid_menu,
-                    eduiItemCheckCreate((item->data << 16) + 9999, colours, effect->sound_data[item->data * 3] == -1, 0,
+                    eduiItemCheckCreate((item->data << 16) + 9999, colours, effect->sounds[item->data].sfx_id == -1, 0,
                                         edptlcbSetSoundID, "NONE"));
     for (i32 sound = 0; sound < 1600; ++sound) {
         if (g_soundInfo[sound].sfx_name == NULL)
             continue;
-        if (effect->sound_data[item->data * 3] != sound) {
+        if (effect->sounds[item->data].sfx_id != sound) {
             eduiMenuAddItem(edptl_soundid_menu,
                             eduiItemCheckCreate((item->data << 16) + sound, colours, 0, 1, edptlcbSetSoundID,
                                                 const_cast<char *>(g_soundInfo[sound].sfx_name)));
@@ -4420,7 +4420,7 @@ static void edptlcbSetSoundControl(eduimenu_s *menu, eduiitem_s *item, u32) {
     if (edpp_nearest != -1 && edpp_ptls[edpp_nearest].instance_id != -1) {
         debinftype *effect = debtab[debkeydata[edpp_ptls[edpp_nearest].instance_id].effect_index];
         u32 sound_index = data >> 16;
-        reinterpret_cast<i32(*)[3]>(effect->sound_data)[sound_index][1] = data - (sound_index << 16);
+        effect->sounds[sound_index].control = data - (sound_index << 16);
     }
     for (i32 i = 0; i < 512; ++i) {
         i32 instance_id = edpp_ptls[i].instance_id;
@@ -4430,19 +4430,19 @@ static void edptlcbSetSoundControl(eduimenu_s *menu, eduiitem_s *item, u32) {
         debkeydatatype_s *key = &debkeydata[instance_id];
         key->collision_timers[0] = 9999;
         debinftype *effect = debtab[key->effect_index];
-        if (effect->sound_data[1] == 3 || effect->sound_data[1] == 4) {
+        if (effect->sounds[0].control == 3 || effect->sounds[0].control == 4) {
             key->collision_timers[0] = 1;
         }
         key->collision_timers[1] = 9999;
-        if (effect->sound_data[4] == 3 || effect->sound_data[4] == 4) {
+        if (effect->sounds[1].control == 3 || effect->sounds[1].control == 4) {
             key->collision_timers[1] = 1;
         }
         key->collision_timers[2] = 9999;
-        if (effect->sound_data[7] == 3 || effect->sound_data[7] == 4) {
+        if (effect->sounds[2].control == 3 || effect->sounds[2].control == 4) {
             key->collision_timers[2] = 1;
         }
         key->collision_timers[3] = 9999;
-        if (effect->sound_data[10] == 3 || effect->sound_data[10] == 4) {
+        if (effect->sounds[3].control == 3 || effect->sounds[3].control == 4) {
             key->collision_timers[3] = 1;
         }
     }
@@ -4463,7 +4463,7 @@ static void edptlcbSetSoundID(eduimenu_s *menu, eduiitem_s *item, u32) {
         i32 instance_id = edpp_ptls[edpp_nearest].instance_id;
         if (instance_id != -1) {
             debinftype *effect = debtab[debkeydata[instance_id].effect_index];
-            effect->sound_data[sound_index * 3] = sound_id;
+            effect->sounds[sound_index].sfx_id = sound_id;
         }
     }
 
@@ -4475,7 +4475,7 @@ static void edptlcbSetSoundID(eduimenu_s *menu, eduiitem_s *item, u32) {
 
         debkeydata[instance_id].process_collision_sound = 0;
         for (i32 slot = 0; slot < 4; ++slot) {
-            if (debtab[debkeydata[instance_id].effect_index]->sound_data[slot * 3] != -1)
+            if (debtab[debkeydata[instance_id].effect_index]->sounds[slot].sfx_id != -1)
                 debkeydata[instance_id].process_collision_sound = 1;
         }
     }
@@ -5656,12 +5656,13 @@ static void edbricbPostInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     const i32 count = NuSpecialGetNumSpecials(edbits_base_scene);
     for (i32 i = 0; i < count; ++i) {
         nuhspecial_s special;
-        NuGScnGetSpecial(&special, edbits_base_scene, i);
         if (edbri_post_instance_type == i) {
+            NuGScnGetSpecial(&special, edbits_base_scene, i);
             eduiMenuAddItem(edbri_postinstance_menu, eduiItemCheckCreate(i, edblack, 1, 1, edbricbSetPostInstanceType,
                                                                          NuSpecialGetName(&special)));
             edbri_postinstance_menu->selected = edui_last_item;
         } else {
+            NuGScnGetSpecial(&special, edbits_base_scene, i);
             eduiMenuAddItem(edbri_postinstance_menu, eduiItemCheckCreate(i, edblack, 0, 1, edbricbSetPostInstanceType,
                                                                          NuSpecialGetName(&special)));
         }
@@ -5681,12 +5682,13 @@ static void edbricbPlankInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     const i32 count = NuSpecialGetNumSpecials(edbits_base_scene);
     for (i32 i = 0; i < count; ++i) {
         nuhspecial_s special;
-        NuGScnGetSpecial(&special, edbits_base_scene, i);
         if (edbri_plank_instance_type == i) {
+            NuGScnGetSpecial(&special, edbits_base_scene, i);
             eduiMenuAddItem(edbri_plankinstance_menu, eduiItemCheckCreate(i, edblack, 1, 1, edbricbSetPlankInstanceType,
                                                                           NuSpecialGetName(&special)));
             edbri_plankinstance_menu->selected = edui_last_item;
         } else {
+            NuGScnGetSpecial(&special, edbits_base_scene, i);
             eduiMenuAddItem(edbri_plankinstance_menu, eduiItemCheckCreate(i, edblack, 0, 1, edbricbSetPlankInstanceType,
                                                                           NuSpecialGetName(&special)));
         }
@@ -6458,7 +6460,7 @@ static void cbCancelChangeNameMenu(eduimenu_s *menu, eduimenu_s *) {
     }
 }
 
-void CRC_Init(VARIPTR *buffer_start) {
+void CRC_Init(VARIPTR *buffer_start, VARIPTR) {
     if (g_crc_initialised) {
         return;
     }
@@ -7346,16 +7348,16 @@ void LoadSfx(const char *file, variptr_u *buffer_start, variptr_u buffer_end) {
 void InitSfx(variptr_u *buffer_start, variptr_u buffer_end, const char *file) {
     // bVar15 = 0;
     // g_soundMap = (short *)((i32)buffer_start->voidptr + 3U & 0xfffffffc);
-    usize allocation = ALIGN(buffer_start->addr, 4);
-    g_soundMap = reinterpret_cast<i16 *>(allocation);
+    g_soundMap = reinterpret_cast<i16 *>(ALIGN(buffer_start->addr, 4));
 
     // sfx_info = (nusound_filename_info_s *)(g_soundMap + 0x100);
     // SfxInfo = sfx_info;
     // buffer_start->voidptr = g_soundMap + 0x6500;
     // memset(sfx_info, 0, 0xc800);
-    SfxInfo = reinterpret_cast<nusound_filename_info_s *>(allocation + 0x100 * sizeof(u16));
-    buffer_start->addr = reinterpret_cast<usize>(SfxInfo + 1600);
-    memset(SfxInfo, 0, 1600 * sizeof(nusound_filename_info_s));
+    nusound_filename_info_s *sfx_info = reinterpret_cast<nusound_filename_info_s *>(g_soundMap + 0x100);
+    SfxInfo = sfx_info;
+    buffer_start->addr = reinterpret_cast<usize>(sfx_info + 1600);
+    memset(sfx_info, 0, 1600 * sizeof(nusound_filename_info_s));
 
     // sound_info = (SoundInfo *)((i32)buffer_start->voidptr + 3U & 0xfffffffc);
     // g_soundInfo = sound_info;
@@ -7375,7 +7377,7 @@ void InitSfx(variptr_u *buffer_start, variptr_u buffer_end, const char *file) {
     buffer_start->addr = reinterpret_cast<usize>(revert_sound_info + 1600);
     memset(revert_sound_info, 0, 1600 * sizeof(NUSOUNDINFO));
 
-    CRC_Init(buffer_start);
+    CRC_Init(buffer_start, buffer_end);
 
     // psVar5 = g_soundMap;
     // uVar10 = -(((u32)g_soundMap & 0xf) >> 1) & 7;
@@ -10104,26 +10106,26 @@ extern "C" {
                 break;
         }
         key->collision_timers[0] = 9999;
-        if (effect->sound_data[0] != -1) {
-            if (effect->sound_data[1] == 3 || effect->sound_data[1] == 4)
+        if (effect->sounds[0].sfx_id != -1) {
+            if (effect->sounds[0].control == 3 || effect->sounds[0].control == 4)
                 key->collision_timers[0] = 1;
             key->process_collision_sound = 1;
         }
         key->collision_timers[1] = 9999;
-        if (effect->sound_data[3] != -1) {
-            if (effect->sound_data[4] == 3 || effect->sound_data[4] == 4)
+        if (effect->sounds[1].sfx_id != -1) {
+            if (effect->sounds[1].control == 3 || effect->sounds[1].control == 4)
                 key->collision_timers[1] = 1;
             key->process_collision_sound = 1;
         }
         key->collision_timers[2] = 9999;
-        if (effect->sound_data[6] != -1) {
-            if (effect->sound_data[7] == 3 || effect->sound_data[7] == 4)
+        if (effect->sounds[2].sfx_id != -1) {
+            if (effect->sounds[2].control == 3 || effect->sounds[2].control == 4)
                 key->collision_timers[2] = 1;
             key->process_collision_sound = 1;
         }
         key->collision_timers[3] = 9999;
-        if (effect->sound_data[9] != -1) {
-            if (effect->sound_data[10] == 3 || effect->sound_data[10] == 4)
+        if (effect->sounds[3].sfx_id != -1) {
+            if (effect->sounds[3].control == 3 || effect->sounds[3].control == 4)
                 key->collision_timers[3] = 1;
             key->process_collision_sound = 1;
         }
@@ -11004,14 +11006,14 @@ void DebrisProcessGeneration() {
         f32 volume = 1.0f;
         if (sound_range > key->cutoff_distance) {
             for (i32 i = 0; i < 4; ++i)
-                if (effect->sound_data[i * 3] != -1)
-                    SetSfxBit_On(effect->sound_data[i * 3]);
+                if (effect->sounds[i].sfx_id != -1)
+                    SetSfxBit_On(effect->sounds[i].sfx_id);
             volume = (sound_range - key->cutoff_distance) / sound_range;
         }
         if (key->process_collision_sound != 0 && key->field_184 != 0 && sound_range > key->cutoff_distance) {
             for (i32 i = 0; i < 4; i++) {
-                if (effect->sound_data[i * 3] != -1 && effect->sound_data[i * 3 + 1] == 4)
-                    PlaySfxByIdEx(effect->sound_data[i * 3], &key->position, volume, 1.0f);
+                if (effect->sounds[i].sfx_id != -1 && effect->sounds[i].control == 4)
+                    PlaySfxByIdEx(effect->sounds[i].sfx_id, &key->position, volume, 1.0f);
             }
         }
         if (effect->status == 0)
@@ -11072,8 +11074,8 @@ void DebrisProcessGeneration() {
                         if (key->process_collision_sound != 0 && key->field_184 != 0 &&
                             sound_range > key->cutoff_distance) {
                             for (i32 i = 0; i < 4; i++) {
-                                if (effect->sound_data[i * 3] != -1 && effect->sound_data[i * 3 + 1] == 1)
-                                    PlaySfxByIdEx(effect->sound_data[i * 3], &key->position, volume, 1.0f);
+                                if (effect->sounds[i].sfx_id != -1 && effect->sounds[i].control == 1)
+                                    PlaySfxByIdEx(effect->sounds[i].sfx_id, &key->position, volume, 1.0f);
                             }
                         }
                         pause = 0.0f;
@@ -11087,8 +11089,8 @@ void DebrisProcessGeneration() {
                         if (key->process_collision_sound != 0 && key->field_184 != 0 &&
                             sound_range > key->cutoff_distance) {
                             for (i32 i = 0; i < 4; i++) {
-                                if (effect->sound_data[i * 3] != -1 && effect->sound_data[i * 3 + 1] == 2)
-                                    PlaySfxByIdEx(effect->sound_data[i * 3], &key->position, volume, 1.0f);
+                                if (effect->sounds[i].sfx_id != -1 && effect->sounds[i].control == 2)
+                                    PlaySfxByIdEx(effect->sounds[i].sfx_id, &key->position, volume, 1.0f);
                             }
                         }
                     }
@@ -11101,8 +11103,8 @@ void DebrisProcessGeneration() {
                         DebrisProcessSpheres(particle, emission_time, effect, key, 0);
                     if (key->process_collision_sound != 0 && sound_range > key->cutoff_distance) {
                         for (i32 i = 0; i < 4; i++) {
-                            if (effect->sound_data[i * 3] != -1 && effect->sound_data[i * 3 + 1] == 3)
-                                PlaySfxByIdEx(effect->sound_data[i * 3], &key->position, volume, 1.0f);
+                            if (effect->sounds[i].sfx_id != -1 && effect->sounds[i].control == 3)
+                                PlaySfxByIdEx(effect->sounds[i].sfx_id, &key->position, volume, 1.0f);
                         }
                     }
                 }
@@ -11173,15 +11175,15 @@ void DebrisProcessTriggers() {
                         f32 volume = 0.0f;
                         if (range > key->cutoff_distance) {
                             for (i32 i = 0; i < 4; i++) {
-                                if (effect->sound_data[i * 3] != -1)
-                                    SetSfxBit_On(effect->sound_data[i * 3]);
+                                if (effect->sounds[i].sfx_id != -1)
+                                    SetSfxBit_On(effect->sounds[i].sfx_id);
                             }
                             volume = (range - key->cutoff_distance) / range;
                         }
                         if (range > key->cutoff_distance) {
                             for (i32 i = 0; i < 4; i++) {
-                                if (effect->sound_data[i * 3] != -1 && effect->sound_data[i * 3 + 1] == 1)
-                                    PlaySfxByIdEx(effect->sound_data[i * 3], &key->position, volume, 1.0f);
+                                if (effect->sounds[i].sfx_id != -1 && effect->sounds[i].control == 1)
+                                    PlaySfxByIdEx(effect->sounds[i].sfx_id, &key->position, volume, 1.0f);
                             }
                         }
                     }
@@ -11323,15 +11325,15 @@ extern "C" {
             f32 volume = 0.0f;
             if (debkeydata[*handle].cutoff_distance < range) {
                 for (i32 i = 0; i < 4; i++) {
-                    if (debtab[effect]->sound_data[i * 3] != -1)
-                        SetSfxBit_On(debtab[effect]->sound_data[i * 3]);
+                    if (debtab[effect]->sounds[i].sfx_id != -1)
+                        SetSfxBit_On(debtab[effect]->sounds[i].sfx_id);
                 }
                 volume = (range - debkeydata[*handle].cutoff_distance) / range;
             }
             if (debkeydata[*handle].cutoff_distance < range) {
                 for (i32 i = 0; i < 4; i++) {
-                    if (debtab[effect]->sound_data[i * 3] != -1 && debtab[effect]->sound_data[i * 3 + 1] == 1)
-                        PlaySfxByIdEx(debtab[effect]->sound_data[i * 3], position, volume, 1.0f);
+                    if (debtab[effect]->sounds[i].sfx_id != -1 && debtab[effect]->sounds[i].control == 1)
+                        PlaySfxByIdEx(debtab[effect]->sounds[i].sfx_id, position, volume, 1.0f);
                 }
             }
         }
@@ -15375,29 +15377,29 @@ i32 edppSaveEffects(char *filename, char page) {
 
         i32 sound_count = 0;
         for (i32 i = 0; i < 4; ++i) {
-            if (effecttypes[index].sound_data[i * 3] != -1)
+            if (effecttypes[index].sounds[i].sfx_id != -1)
                 ++sound_count;
         }
         EdFileWriteInt(sound_count);
-        if (effecttypes[index].sound_data[0] != -1) {
-            EdFileWrite(const_cast<char *>(g_soundInfo[effecttypes[index].sound_data[0]].sfx_name), 16);
-            EdFileWriteInt(effecttypes[index].sound_data[1]);
-            EdFileWriteInt(effecttypes[index].sound_data[2]);
+        if (effecttypes[index].sounds[0].sfx_id != -1) {
+            EdFileWrite(const_cast<char *>(g_soundInfo[effecttypes[index].sounds[0].sfx_id].sfx_name), 16);
+            EdFileWriteInt(effecttypes[index].sounds[0].control);
+            EdFileWriteInt(effecttypes[index].sounds[0].parameter);
         }
-        if (effecttypes[index].sound_data[3] != -1) {
-            EdFileWrite(const_cast<char *>(g_soundInfo[effecttypes[index].sound_data[3]].sfx_name), 16);
-            EdFileWriteInt(effecttypes[index].sound_data[4]);
-            EdFileWriteInt(effecttypes[index].sound_data[5]);
+        if (effecttypes[index].sounds[1].sfx_id != -1) {
+            EdFileWrite(const_cast<char *>(g_soundInfo[effecttypes[index].sounds[1].sfx_id].sfx_name), 16);
+            EdFileWriteInt(effecttypes[index].sounds[1].control);
+            EdFileWriteInt(effecttypes[index].sounds[1].parameter);
         }
-        if (effecttypes[index].sound_data[6] != -1) {
-            EdFileWrite(const_cast<char *>(g_soundInfo[effecttypes[index].sound_data[6]].sfx_name), 16);
-            EdFileWriteInt(effecttypes[index].sound_data[7]);
-            EdFileWriteInt(effecttypes[index].sound_data[8]);
+        if (effecttypes[index].sounds[2].sfx_id != -1) {
+            EdFileWrite(const_cast<char *>(g_soundInfo[effecttypes[index].sounds[2].sfx_id].sfx_name), 16);
+            EdFileWriteInt(effecttypes[index].sounds[2].control);
+            EdFileWriteInt(effecttypes[index].sounds[2].parameter);
         }
-        if (effecttypes[index].sound_data[9] != -1) {
-            EdFileWrite(const_cast<char *>(g_soundInfo[effecttypes[index].sound_data[9]].sfx_name), 16);
-            EdFileWriteInt(effecttypes[index].sound_data[10]);
-            EdFileWriteInt(effecttypes[index].sound_data[11]);
+        if (effecttypes[index].sounds[3].sfx_id != -1) {
+            EdFileWrite(const_cast<char *>(g_soundInfo[effecttypes[index].sounds[3].sfx_id].sfx_name), 16);
+            EdFileWriteInt(effecttypes[index].sounds[3].control);
+            EdFileWriteInt(effecttypes[index].sounds[3].parameter);
         }
         EdFileWriteChar(effecttypes[index].trail_count);
         EdFileWriteFloat(effecttypes[index].trail_time);
@@ -15806,35 +15808,35 @@ void FileLoadSingleEffectType(debinftype *effect, i32 version, char category) {
     if (version < 23) {
         if (version < 11) {
             for (i32 i = 0; i < 4; ++i) {
-                effect->sound_data[i * 3] = -1;
-                effect->sound_data[i * 3 + 1] = 0;
-                effect->sound_data[i * 3 + 2] = 0;
+                effect->sounds[i].sfx_id = -1;
+                effect->sounds[i].control = 0;
+                effect->sounds[i].parameter = 0;
             }
         } else {
-            effect->sound_data[0] = EdFileReadInt();
-            effect->sound_data[1] = EdFileReadInt();
-            effect->sound_data[2] = EdFileReadInt();
-            effect->sound_data[3] = EdFileReadInt();
-            effect->sound_data[4] = EdFileReadInt();
-            effect->sound_data[5] = EdFileReadInt();
-            effect->sound_data[6] = EdFileReadInt();
-            effect->sound_data[7] = EdFileReadInt();
-            effect->sound_data[8] = EdFileReadInt();
-            effect->sound_data[9] = EdFileReadInt();
-            effect->sound_data[10] = EdFileReadInt();
-            effect->sound_data[11] = EdFileReadInt();
+            effect->sounds[0].sfx_id = EdFileReadInt();
+            effect->sounds[0].control = EdFileReadInt();
+            effect->sounds[0].parameter = EdFileReadInt();
+            effect->sounds[1].sfx_id = EdFileReadInt();
+            effect->sounds[1].control = EdFileReadInt();
+            effect->sounds[1].parameter = EdFileReadInt();
+            effect->sounds[2].sfx_id = EdFileReadInt();
+            effect->sounds[2].control = EdFileReadInt();
+            effect->sounds[2].parameter = EdFileReadInt();
+            effect->sounds[3].sfx_id = EdFileReadInt();
+            effect->sounds[3].control = EdFileReadInt();
+            effect->sounds[3].parameter = EdFileReadInt();
         }
     } else {
         const i32 sound_count = EdFileReadInt();
         for (i32 i = 0; i < sound_count; ++i) {
             char sound_name[16];
             EdFileRead(sound_name, sizeof(sound_name));
-            effect->sound_data[i * 3] = GetSfxIdN(sound_name, sizeof(sound_name));
-            effect->sound_data[i * 3 + 1] = EdFileReadInt();
-            effect->sound_data[i * 3 + 2] = EdFileReadInt();
+            effect->sounds[i].sfx_id = GetSfxIdN(sound_name, sizeof(sound_name));
+            effect->sounds[i].control = EdFileReadInt();
+            effect->sounds[i].parameter = EdFileReadInt();
         }
         for (i32 i = sound_count; i < 4; ++i)
-            effect->sound_data[i * 3] = -1;
+            effect->sounds[i].sfx_id = -1;
     }
     if (version >= 16) {
         effect->trail_count = static_cast<i8>(version >= 41 ? EdFileReadChar() : EdFileReadInt());
@@ -16314,10 +16316,10 @@ extern "C" {
                     positions[output_index].z = key->position.z;
                 }
                 if (sounds != NULL) {
-                    (*sounds)[output_index * 4 + 0] = effect->sound_data[0];
-                    (*sounds)[output_index * 4 + 1] = effect->sound_data[3];
-                    (*sounds)[output_index * 4 + 2] = effect->sound_data[6];
-                    (*sounds)[output_index * 4 + 3] = effect->sound_data[9];
+                    (*sounds)[output_index * 4 + 0] = effect->sounds[0].sfx_id;
+                    (*sounds)[output_index * 4 + 1] = effect->sounds[1].sfx_id;
+                    (*sounds)[output_index * 4 + 2] = effect->sounds[2].sfx_id;
+                    (*sounds)[output_index * 4 + 3] = effect->sounds[3].sfx_id;
                 }
             }
             ++count;

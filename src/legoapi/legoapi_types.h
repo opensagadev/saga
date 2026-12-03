@@ -3110,6 +3110,13 @@ struct debris_float_key_s {
     f32 time;
     f32 value;
 };
+struct debris_sound_s {
+    i32 sfx_id;  // -1 when unused
+    i32 control; // trigger mode, 0 = off
+    i32 parameter;
+};
+DECOMP_ASSERT(sizeof(debris_sound_s) == 0xc, "debris_sound_s ABI");
+
 struct debinftype {
     char name[16];               // 0x000
     u8 category;                 // 0x010
@@ -3197,11 +3204,11 @@ struct debinftype {
             debris_float_key_s torus_keys3[8];
         };
     };
-    i16 particle_keys[8]; // 0x3d0
-    i32 sound_data[12];   // 0x3e0
-    i8 trail_count;       // 0x410
-    u8 radial_segments;   // 0x411
-    u8 camera_facing;     // 0x412
+    i16 particle_keys[8];     // 0x3d0
+    debris_sound_s sounds[4]; // 0x3e0
+    i8 trail_count;           // 0x410
+    u8 radial_segments;       // 0x411
+    u8 camera_facing;         // 0x412
     u8 field_413;
     f32 trail_time;            // 0x414
     f32 scale_in_time;         // 0x418
