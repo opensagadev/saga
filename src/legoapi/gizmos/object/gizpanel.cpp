@@ -221,6 +221,17 @@ static void GizPanel_SetVisibility(GIZMO *gizmo, i32 visible) {
     }
 }
 
+static void GizPanel_GetTrackPos(GIZPANEL *panel, NUVEC *position) {
+    *position = panel->position;
+    if (panel->model_variant == 2) {
+        position->y += 0.245f;
+        position->z -= 0.19f;
+    } else if (panel->model_variant == 3) {
+        position->y += 0.34f;
+        position->z -= 0.17f;
+    }
+}
+
 static void GizPanel_Update(void *world_ptr, void *, float delta_time) {
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
     GIZPANELSYS_s *panel_sys = world->giz_panel_sys;
@@ -230,40 +241,28 @@ static void GizPanel_Update(void *world_ptr, void *, float delta_time) {
 
     GameObject_s **players = Player;
     GameObject_s *nearest_player = NULL;
-    NUVEC player_direction;
     NUVEC panel_position;
     NUVEC direction;
+    NUVEC player_direction;
     for (i32 index = 0; index < panel_sys->count; ++index) {
         GIZPANEL &panel = panel_sys->panels[index];
 
         if ((panel.flags & GIZPANEL_FLAG_TRACK_PLAYER) != 0) {
             const f32 maximum_distance = (panel.flags & GIZPANEL_FLAG_PLAYER_NEAR) != 0 ? 1.1f * 1.1f : 0.9f * 0.9f;
             f32 nearest_distance = 1000000000.0f;
+            nearest_player = NULL;
             for (i32 player_index = 0; player_index < 8; ++player_index) {
                 GameObject_s *candidate = players[player_index];
                 if (candidate != NULL && (candidate->apiobj.flags_high & 0x10) != 0 &&
                     candidate->apiobj.field_0x287 == 0) {
-                    panel_position = panel.position;
-                    if (panel.model_variant == 2) {
-                        panel_position.y += 0.245f;
-                        panel_position.z -= 0.19f;
-                    } else if (panel.model_variant == 3) {
-                        panel_position.y += 0.34f;
-                        panel_position.z -= 0.17f;
-                    }
+                    GizPanel_GetTrackPos(&panel, &panel_position);
                     const f32 distance =
                         NuVecDistSqr(&panel_position, &candidate->apiobj.collision_position, &direction);
                     if (distance < nearest_distance && distance < maximum_distance) {
                         nearest_distance = distance;
                         player_direction = direction;
                         nearest_player = players[player_index];
-                    } else if (player_index == 0) {
-                        nearest_player = NULL;
-                        nearest_distance = 1000000000.0f;
                     }
-                } else if (player_index == 0) {
-                    nearest_player = NULL;
-                    nearest_distance = 1000000000.0f;
                 }
             }
         }
@@ -299,8 +298,10 @@ static void GizPanel_Update(void *world_ptr, void *, float delta_time) {
                 target_y_rotation = 0xc000;
             }
             if (previous_x_rotation <= 0x4000) {
-                if ((target_x_rotation > 0x4000) && (target_x_rotation < 0xc000)) {
-                    target_x_rotation = static_cast<u16>(panel.y_rotation + 0x4000);
+                if (target_x_rotation > 0x4000) {
+                    if (target_x_rotation < 0xc000) {
+                        target_x_rotation = static_cast<u16>(panel.y_rotation + 0x4000);
+                    }
                 }
             } else if (previous_x_rotation > 0xbfff && target_x_rotation < 0xc000 && target_x_rotation > 0x4000) {
                 target_x_rotation = 0xc000;
@@ -314,7 +315,9 @@ static void GizPanel_Update(void *world_ptr, void *, float delta_time) {
                 PlaySfx(const_cast<char *>("DPanelAct"), &panel.position);
             } else {
                 panel.activation_time += FRAMETIME;
-                panel.activation_time = MIN(panel.activation_time, 0.8f);
+                if (!(panel.activation_time <= 0.8f)) {
+                    panel.activation_time = 0.8f;
+                }
             }
         }
     }

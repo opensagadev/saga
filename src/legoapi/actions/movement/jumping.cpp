@@ -301,9 +301,9 @@ i32 StartBigJump(GameObject_s *object, NUVEC *destination, i32 mode, f32 height,
     if (LEGOCONTEXT_BIGJUMP == -1 || (object->apiobj.character_data->model_flags & 0x200000) != 0)
         return 0;
     Player_ClearContext(object, 0);
-    GameObject_s *carried = object->field_0xcc0;
-    if (carried == NULL || carried->id != id_YODA || WORLD->current_level != DAGOBAHE_LDATA)
-        carried = NULL;
+    GameObject_s *carried = NULL;
+    if (object->field_0xcc0 != NULL && object->field_0xcc0->id == id_YODA && WORLD->current_level == DAGOBAHE_LDATA)
+        carried = object->field_0xcc0;
     Player_ResetContexts(reinterpret_cast<PLAYERPACKET_s *>(object->player_packet));
     object->field_0xcc0 = carried;
     object->build_button_taps = animation;
@@ -347,9 +347,7 @@ i32 StartBigJump(GameObject_s *object, NUVEC *destination, i32 mode, f32 height,
     u16 angle = NuAtan2D(destination->x - object->external_force.x, destination->z - object->external_force.z);
     if (object->field_0x7aa == 4)
         angle -= 0x8000;
-    object->apiobj.facing_angle = angle;
-    object->apiobj.field_0x276 = angle;
-    object->apiobj.movement_facing_angle = angle;
+    object->apiobj.field_0x276 = object->apiobj.facing_angle = object->apiobj.movement_facing_angle = angle;
     object->jump_mode = mode;
     PlayJumpSfx(object, 2);
     object->ai.force_path_refresh = 1;
@@ -436,7 +434,9 @@ void BigJumpCode(GameObject_s *object) {
             object->field_0x7a3 = 2;
             object->context_animation = BigJump_LandActionFn(object);
             f32 duration = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 1);
-            object->airborne_action_duration = duration == 0.0f ? 1.0f : duration;
+            object->airborne_action_duration = duration;
+            if (duration == 0.0f)
+                object->airborne_action_duration = 1.0f;
             object->context_animation_timer = 0.0f;
             if (object->is_boss || object->jump_mode) {
                 GameCam_Judder(GameCam, -0.3f, 0, &object->apiobj.collision_position);
@@ -527,19 +527,11 @@ i32 UseFallAnim(GameObject_s *object) {
 
 i32 StartFallLand(GameObject_s *object, i32 action) {
     PlayLandSfx(object, 0, 0);
-    if (LEGOCONTEXT_LAND_JUMP == -1) {
-        object->movement_runtime_flags &= ~4;
-        return 0;
-    }
-    if (!(action == -1 || object->apiobj.character_model->model_data_b[action] == NULL)) {
-        object->context_animation = action;
-        if (object->apiobj.character_model->model_data_b[object->context_animation] == NULL) {
-            object->movement_runtime_flags &= ~4;
-            return 0;
-        }
-    } else {
-        if (IsWearingBackPackFn != NULL && IsWearingBackPackFn(object) && LEGOACT_BACKPACKFALLLAND != -1 &&
-            object->apiobj.character_model->model_data_b[LEGOACT_BACKPACKFALLLAND] != NULL) {
+    if (LEGOCONTEXT_LAND_JUMP != -1) {
+        if (action != -1 && object->apiobj.character_model->model_data_b[action] != NULL) {
+            object->context_animation = action;
+        } else if (IsWearingBackPackFn != NULL && IsWearingBackPackFn(object) && LEGOACT_BACKPACKFALLLAND != -1 &&
+                   object->apiobj.character_model->model_data_b[LEGOACT_BACKPACKFALLLAND] != NULL) {
             object->context_animation = LEGOACT_BACKPACKFALLLAND;
         } else if (UsingExtraActionsFn != NULL && UsingExtraActionsFn(object) && LEGOACT_EXTRA_LAND2 != -1 &&
                    object->apiobj.character_model->model_data_b[LEGOACT_EXTRA_LAND2] != NULL) {
@@ -550,20 +542,20 @@ i32 StartFallLand(GameObject_s *object, i32 action) {
             object->context_animation = LEGOACT_LAND2;
         } else {
             object->context_animation = LEGOACT_LAND;
-            if (object->apiobj.character_model->model_data_b[object->context_animation] == NULL) {
-                object->movement_runtime_flags &= ~4;
-                return 0;
-            }
+        }
+        if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL) {
+            object->character_context = LEGOCONTEXT_LAND_JUMP;
+            ResetAnimPacket(&object->apiobj.anim_packet, -1);
+            ResetMiniAnimPacket(&object->mini_animation, -1);
+            object->fall_animation_timer = 0.0f;
+            object->context_animation_timer = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 1);
+            object->movement_runtime_flags = static_cast<u8>((object->movement_runtime_flags & ~0x08) |
+                                                             ((object->movement_runtime_flags << 1) & 0x08));
+            return 1;
         }
     }
-    object->character_context = LEGOCONTEXT_LAND_JUMP;
-    ResetAnimPacket(&object->apiobj.anim_packet, -1);
-    ResetMiniAnimPacket(&object->mini_animation, -1);
-    object->fall_animation_timer = 0.0f;
-    object->context_animation_timer = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 1);
-    object->movement_runtime_flags =
-        static_cast<u8>((object->movement_runtime_flags & ~0x08) | ((object->movement_runtime_flags << 1) & 0x08));
-    return 1;
+    object->movement_runtime_flags &= ~4;
+    return 0;
 }
 
 i32 StartBackFlip(GameObject_s *object) {
@@ -671,10 +663,10 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
             if (frame > 0.0f) {
                 f32 *time = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
                 if (time != NULL && *time >= frame) {
-                    if ((object->apiobj.character_data->model_flags & 8) == 0)
-                        Punch_Hit(object, object->force_target, PUNCHCHARGAP, PUNCHCHARGAP);
-                    else
+                    if ((object->apiobj.character_data->model_flags & 8) != 0)
                         ComboHitFrame(object, 1);
+                    else
+                        Punch_Hit(object, object->force_target, PUNCHCHARGAP, PUNCHCHARGAP);
                 }
             }
         } else if (object->character_context == LEGOCONTEXT_LAND_COMBATROLL) {
