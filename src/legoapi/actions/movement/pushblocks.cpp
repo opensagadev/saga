@@ -538,41 +538,41 @@ static i32 edpush_Load(void *world_ptr, void *) {
         }
 
         push_block->snap_distance = EdFileReadFloat();
-        push_block->flags_0cb &= ~0x04;
+        push_block->config_0cb_2 = 0;
         if (EdFileReadChar() != 0) {
-            push_block->flags_0cb |= 0x04;
+            push_block->config_0cb_2 = 1;
         }
-        push_block->flags_0cb &= ~0x08;
+        push_block->config_0cb_3 = 0;
         if (EdFileReadChar() != 0) {
-            push_block->flags_0cb |= 0x08;
+            push_block->config_0cb_3 = 1;
         }
-        push_block->flags_0ca &= ~0x10;
+        push_block->config_0ca_4 = 0;
         if (EdFileReadChar() != 0) {
-            push_block->flags_0ca |= 0x10;
+            push_block->config_0ca_4 = 1;
         }
-        push_block->flags_0ca &= ~0x20;
+        push_block->config_0ca_5 = 0;
         if (EdFileReadChar() != 0) {
-            push_block->flags_0ca |= 0x20;
+            push_block->config_0ca_5 = 1;
         }
 
         if (version > 3) {
-            push_block->flags_0cb &= ~0x20;
+            push_block->config_0cb_5 = 0;
             if (EdFileReadChar() != 0) {
-                push_block->flags_0cb |= 0x20;
+                push_block->config_0cb_5 = 1;
             }
-            push_block->flags_0cb &= ~0x40;
+            push_block->config_0cb_6 = 0;
             if (EdFileReadChar() != 0) {
-                push_block->flags_0cb |= 0x40;
+                push_block->config_0cb_6 = 1;
             }
         }
         if (version > 4) {
-            push_block->flags_0ca &= ~0x40;
+            push_block->config_0ca_6 = 0;
             if (EdFileReadChar() != 0) {
-                push_block->flags_0ca |= 0x40;
+                push_block->config_0ca_6 = 1;
             }
-            push_block->flags_0ca &= ~0x80;
+            push_block->config_0ca_7 = 0;
             if (EdFileReadChar() != 0) {
-                push_block->flags_0ca |= 0x80;
+                push_block->config_0ca_7 = 1;
             }
         }
 
@@ -672,8 +672,10 @@ static i32 Pushblocks_BoltHitPlat(void *world_ptr, void *push_blocks_ptr, BOLT *
     pushblock_s *push_block = static_cast<pushblock_s *>(push_blocks_ptr);
     if (push_block != NULL) {
         for (i32 index = 0; index < world->push_block_count; ++index, ++push_block) {
-            if ((push_block->flags_0ca & PUSHBLOCK_FLAG_VISIBLE) == 0 || (push_block->flags_0cb & 1) == 0 ||
-                (push_block->flags_0cb & PUSHBLOCK_FLAG_STATE) != 0) {
+            if ((push_block->flags_0ca & PUSHBLOCK_FLAG_VISIBLE) == 0 || (push_block->flags_0cb & 1) == 0) {
+                continue;
+            }
+            if ((push_block->flags_0cb & PUSHBLOCK_FLAG_STATE) != 0) {
                 continue;
             }
             const i32 platform = FindPlatInst(NuSpecialGetInstanceix(&push_block->special));
@@ -705,6 +707,9 @@ static i32 Pushblocks_BoltHitPlat(void *world_ptr, void *push_blocks_ptr, BOLT *
     return 0;
 }
 
+// Stand-in position for blocks whose special is missing from the scene.
+static NUVEC p000;
+
 void ResetSinglePushBlock(WORLDINFO_s *, pushblock_s *block, i32) {
     block->platform_id = FindPlatInst(NuSpecialGetInstanceix(&block->special));
     SetAnimFrame(&block->special, 1.0f);
@@ -716,9 +721,9 @@ void ResetSinglePushBlock(WORLDINFO_s *, pushblock_s *block, i32) {
     block->pushing_object = NULL;
 
     if (NuSpecialExistsFn(&block->special) == 0) {
-        block->bounds_min = v000;
-        block->bounds_max = v000;
-        block->position = &v000;
+        block->bounds_min = p000;
+        block->bounds_max = p000;
+        block->position = &p000;
         return;
     }
 
@@ -1656,9 +1661,10 @@ i32 Push_UpdateHints(HINT_s *) {
     for (i32 i = 0; i < 8; ++i) {
         GameObject_s *object = Player[i];
         if (object != NULL && object->apiobj.player_controlled &&
-            object->apiobj.character_model->model_data_b[LEGOACT_PUSH] != NULL &&
-            NearestPushBlock(WORLD, &object->apiobj.collision_position, 2.0f) != NULL)
-            return 1;
+            object->apiobj.character_model->model_data_b[LEGOACT_PUSH] != NULL) {
+            if (NearestPushBlock(WORLD, &object->apiobj.collision_position, 2.0f) != NULL)
+                return 1;
+        }
     }
     return 0;
 }

@@ -207,13 +207,11 @@ i32 Tag_UpdateHint(HINT_s *hint) {
         case 654: {
             if (VehicleArea == 0)
                 return 0;
-            i32 result;
-            i32 i = 0;
-            do {
+            i32 result = 0;
+            for (i32 i = 0; result == 0 && i < 2; ++i) {
                 result = Player[i] != NULL && static_cast<i8>(Player[i]->apiobj.flags_low) < 0 &&
                          Player[i]->apiobj.field_0x287 == 0 && (Player[i]->field_0xe24 & 0x10) != 0;
-                ++i;
-            } while (result == 0 && i < 2);
+            }
             return result;
         }
         default:
@@ -769,10 +767,7 @@ void DrawMeleeTargetsNumber(i16 *targets, u8 *counts, i32 count, u8 reset, nuhsp
 
             i32 red = 255;
             i32 green = 0;
-            if ((counts[i] == meleeTarg_localCount[i]) && meleeTarg_flashTime[i] == 0.0f) {
-                red = 255;
-                green = 0;
-            } else {
+            if (counts[i] != meleeTarg_localCount[i] || meleeTarg_flashTime[i] != 0.0f) {
                 if (meleeTarg_flashTime[i] == 0.0f)
                     meleeTarg_flashTime[i] = 0.01f;
                 meleeTarg_flashTime[i] += FRAMETIME;

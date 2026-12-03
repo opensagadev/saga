@@ -205,7 +205,7 @@ static void edgizforce_ReadAnimSetData(GAMEANIMOBJ_s *object, unsigned char vers
     GIZFORCEANIMDATA_s fallback;
     GIZFORCEANIMDATA_s *object_data = static_cast<GIZFORCEANIMDATA_s *>(object->object_data);
     if (object_data == NULL) {
-        fallback = GIZFORCEANIMDATA_s();
+        memset(&fallback, 0, sizeof(fallback));
         object_data = &fallback;
     }
     if (version > 8) {
@@ -991,14 +991,10 @@ static i32 GizForces_BoltHit(void *world_ptr, void *data, void *object_ptr, NUVE
     if (force_sys == NULL) {
         return 0;
     }
-    if (force_sys->hit_test_gizmo_count == 0) {
-        return 0;
-    }
     GameObject_s *object = static_cast<GameObject_s *>(object_ptr);
     GIZFORCE_s *nearest = NULL;
     f32 nearest_distance = 1000000000.0f;
-    i32 index = 0;
-    do {
+    for (i32 index = 0; index < force_sys->hit_test_gizmo_count; ++index) {
         GIZFORCE_s *force = static_cast<GIZFORCE_s *>(force_sys->hit_test_gizmos[index]->object);
         if ((force->progress_flags & GIZFORCE_PROGRESS_VISIBLE) == 0)
             continue;
@@ -1013,23 +1009,18 @@ static i32 GizForces_BoltHit(void *world_ptr, void *data, void *object_ptr, NUVE
             minimum->y > position.y + extent) {
             continue;
         }
-        i32 point = point_count - 1;
-        if (point < 0) {
-            continue;
+        for (i32 point = point_count - 1; point >= 0; --point) {
+            if (SphereSphereOverlap(&force->position, force->radius, &points[point], radius)) {
+                NUVEC *origin = object != NULL ? &object->apiobj.collision_position : &points[point];
+                f32 distance = NuVecDistSqr(origin, &force->position, NULL);
+                if (distance < nearest_distance) {
+                    nearest_distance = distance;
+                    nearest = force;
+                }
+                break;
+            }
         }
-        do {
-            if (!SphereSphereOverlap(&force->position, force->radius, &points[point], radius)) {
-                continue;
-            }
-            NUVEC *origin = object != NULL ? &object->apiobj.collision_position : &points[point];
-            f32 distance = NuVecDistSqr(origin, &force->position, NULL);
-            if (distance < nearest_distance) {
-                nearest_distance = distance;
-                nearest = force;
-            }
-            break;
-        } while (--point >= 0);
-    } while (force_sys->hit_test_gizmo_count > ++index);
+    }
     if (nearest == NULL) {
         return 0;
     }
