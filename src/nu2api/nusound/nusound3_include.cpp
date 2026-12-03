@@ -730,18 +730,12 @@ i32 NuMusic::Album::GetTracks(u32 class_mask, Track **out_tracks) {
 }
 
 void NuMusic::Album::Initialise() {
-    i32 count = tracks_count;
     for (i32 index = 0; index < 6; ++index) {
         tracks[index] = NULL;
-        if (count > 0) {
-            Track *next = tracks_source;
-            TRACK_CLASS clazz = 1 << index;
-            for (u32 scanned = 0; scanned < static_cast<u32>(count); ++scanned) {
-                Track *track = next++;
-                if (track->clazz == clazz) {
-                    tracks[index] = &tracks_source[scanned];
-                    break;
-                }
+        for (i32 scanned = 0; scanned < tracks_count; ++scanned) {
+            if (tracks_source[scanned].clazz == 1 << index) {
+                tracks[index] = &tracks_source[scanned];
+                break;
             }
         }
     }
@@ -876,8 +870,9 @@ int NuMusic::GetStatus(u32 clazz, i32 *class_status) {
 }
 
 void NuMusic::xIndex(nufpar_s *fpar) {
-    this->indexes[this->index_count++] = NuFParGetFloatRDP(fpar);
+    this->indexes[this->index_count] = NuFParGetFloatRDP(fpar);
     this->current_track->entry_count++;
+    this->index_count++;
 }
 
 void NuMusic::xsIndex(nufpar_s *fpar, void *thisptr) {
@@ -912,29 +907,15 @@ void NuMusic::xsNonLooping(nufpar_s *fpar, void *thisptr) {
 }
 
 char *NuMusic::RemovePath(char *str) {
-    char *str_;
-    char c;
-
-    c = *str;
-    if (c != '\0') {
-        char *last_sep = NULL;
-        str_ = str;
-
-        do {
-            u8 separator_count = (c == '\\') + (c == '/');
-            if (separator_count != 0) {
-                last_sep = str_;
-            }
-            str_ = str_ + 1;
-            c = *str_;
-        } while (c != '\0');
-
-        if (last_sep != NULL) {
-            str = last_sep + 1;
+    char *last_sep = NULL;
+    char *p = str;
+    while (*p != '\0') {
+        if (*p == '\\' || *p == '/') {
+            last_sep = p;
         }
+        p++;
     }
-
-    return str;
+    return last_sep != NULL ? last_sep + 1 : str;
 }
 
 void NuMusic::xPath(nufpar_s *fpar) {
@@ -947,7 +928,8 @@ void NuMusic::xsPath(nufpar_s *fpar, void *thisptr) {
 }
 
 void NuMusic::xStrict(nufpar_s *fpar) {
-    fpar->line_buf[28] = '\x01';
+    (void)fpar;
+    this->strict_mode = true;
     NuFParSetInterpreterErrorHandler(GlobalParseErrorFn);
 }
 
