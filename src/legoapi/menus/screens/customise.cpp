@@ -915,15 +915,12 @@ void CustomiserMenu_Draw(MENU_s *) {
                 customiser->touch_widths[4] = size;
                 customiser->touch_heights[4] = size / GetAspectRatio();
                 pulse = 1.0f;
-                if (!TestForController()) {
-                    const f32 idle = GlobalTimer.time_elapsed - (3.0f + LastTouchTime);
-                    if (idle > 4.0f) {
-                        const f32 time = NuFmod(idle, 4.0f);
-                        const f32 excess =
-                            NuTrigTable[(static_cast<i32>(time * 0.25f * 65536.0f) >> 1) & 0x7fff] - 0.8f;
-                        if (!(excess < 0.0f))
-                            pulse = 1.0f + excess;
-                    }
+                const f32 idle = GlobalTimer.time_elapsed - (3.0f + LastTouchTime);
+                if (!TestForController() && idle > 4.0f) {
+                    const f32 time = NuFmod(idle, 4.0f);
+                    const f32 excess = NuTrigTable[(static_cast<i32>(time * 0.25f * 65536.0f) >> 1) & 0x7fff] - 0.8f;
+                    if (!(excess < 0.0f))
+                        pulse = 1.0f + excess;
                 }
                 const f32 width = 0.125f * pulse;
                 const f32 height = width / GetAspectRatio();
