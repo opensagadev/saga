@@ -390,9 +390,6 @@ extern "C" {
     extern "C++" FadeSystem FadeSys;
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
     extern i16 id_SNAKE;
@@ -3415,10 +3412,10 @@ i32 DrawGameObjectsProcess() {
             const f32 drop_scale = DropInOutScale(object);
             scale.x *= drop_scale;
             scale.y = scale.z = scale.x;
-            NUMTX matrix __attribute__((aligned(16)));
-            NUMTX shadow __attribute__((aligned(16)));
-            NUMTX reflected __attribute__((aligned(16)));
-            NUMTX orientation __attribute__((aligned(16)));
+            NUMTX matrix;
+            NUMTX shadow;
+            NUMTX reflected;
+            NUMTX orientation;
             NuMtxSetScale(&matrix, &scale);
             switch (object->field_0x1086) {
                 case 0:

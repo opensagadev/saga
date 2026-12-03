@@ -1,9 +1,6 @@
 // Original translation unit reconstructed from the reference address map.
 // Functions are defined in original address order.
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/nu3d/android/nutimebar_plain.h"
 #include "nu2api/numath/nuvec.h"

@@ -55,9 +55,6 @@
 TIMER GlobalTimer;
 f32 LastTouchTime;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 static i32 TBGAMECOUNT;
 static i32 TBDRAWCOUNT;

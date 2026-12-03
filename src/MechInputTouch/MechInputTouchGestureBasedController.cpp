@@ -177,9 +177,6 @@ extern "C" {
 extern u32 flagremaptab[32][2];
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -376,7 +373,7 @@ bool MechInputTouchGestureBasedController::OnHold(GameObject_s &object, TouchHol
     if (target == NULL || object.touch_task != NULL) {
         return false;
     }
-    VuVec position __attribute__((aligned(16)))(holder.down_position.x, holder.down_position.y, 0.0f, 1.0f);
+    VuVec position(holder.down_position.x, holder.down_position.y, 0.0f, 1.0f);
     if (holder.target_object->GetObjectType() == 12) {
         void *force_target = object.force_glow_object;
         if (force_target != NULL) {
@@ -714,7 +711,7 @@ bool MechInputTouchGestureBasedController::OnDoubleClick(GameObject_s &object, T
         if (target == NULL)
             return false;
 
-        VuVec target_position __attribute__((aligned(16)));
+        VuVec target_position;
         target->GetPos(target_position, -1);
         target_position.x -= object.apiobj.position.x;
         target_position.y -= object.apiobj.position.y;
@@ -836,7 +833,7 @@ void MechInputTouchGestureBasedController::ProcessAutoJumpOverGap(GameObject_s *
         }
         f32 speed =
             *reinterpret_cast<f32 *>(reinterpret_cast<u8 *>(object->apiobj.character_data->player_config) + 0x1c);
-        VuVec boosted_velocity __attribute__((aligned(16)))(object->apiobj.velocity.x, object->apiobj.velocity.y,
+        VuVec boosted_velocity(object->apiobj.velocity.x, object->apiobj.velocity.y,
                                                             object->apiobj.velocity.z, 1.0f);
         f32 magnitude_sq = boosted_velocity.x * boosted_velocity.x + boosted_velocity.y * boosted_velocity.y +
                            boosted_velocity.z * boosted_velocity.z;
@@ -1070,7 +1067,7 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
         return false;
     }
     holder.clicked = 1;
-    VuVec position __attribute__((aligned(16)))(holder.down_position.x, holder.down_position.y, 0.0f, 1.0f);
+    VuVec position(holder.down_position.x, holder.down_position.y, 0.0f, 1.0f);
     MechObjectInterface *target = holder.target_object.Get();
     if (target != NULL && (target->GetObjectType() == 5 || target->GetObjectType() == 6)) {
         i32 flags = 0x1f4f;

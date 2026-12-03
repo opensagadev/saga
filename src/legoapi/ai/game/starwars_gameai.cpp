@@ -84,7 +84,7 @@ enum STARWARS_AI_CAPABILITY : u32 {
 
 static i32 StarWars_PrepareTakeOverJump(AIPACKET_s *packet, APIOBJECT_s *object, i32);
 static i32 StarWars_PrepareObstacle(AIPACKET_s *packet, APIOBJECT_s *object, i32);
-static __used__ i32 StarWars_PrepareHoverTube(AIPACKET_s *packet, APIOBJECT_s *apiobject, i32);
+static i32 StarWars_PrepareHoverTube(AIPACKET_s *packet, APIOBJECT_s *apiobject, i32);
 static i32 StarWars_PrepareBigJump(AIPACKET_s *packet, APIOBJECT_s *object, i32);
 static i32 StarWars_PrepareHatch(AIPACKET_s *packet, APIOBJECT_s *object, i32);
 
@@ -286,7 +286,7 @@ static i32 StarWars_PrepareBigJump(AIPACKET_s *packet, APIOBJECT_s *object, i32)
     return 0;
 }
 
-static __used__ i32 StarWars_PrepareHoverTube(AIPACKET_s *packet, APIOBJECT_s *apiobject, i32) {
+static i32 StarWars_PrepareHoverTube(AIPACKET_s *packet, APIOBJECT_s *apiobject, i32) {
     GameObject_s *object = apiobject->objptr;
     AIPATH_s *path = packet->path_info.path;
     AIPATHCNX_s *connection = packet->path_info.connection;

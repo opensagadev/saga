@@ -101,7 +101,7 @@ extern "C" {
         ThingProcessData framePacket;
         // The original realigns the stack to 16 bytes for this array, which is
         // passed by address to the wind and fade-object updaters.
-        NUVEC *windObjs[8] __attribute__((aligned(16)));
+        NUVEC *windObjs[8];
 
         NuSoundAppTerminateCallback = NuSoundAppTerminate;
         NuCommandLine(&argc, &argv);

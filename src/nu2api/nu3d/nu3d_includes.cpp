@@ -807,7 +807,7 @@ static i32 ClipUsedBlockCount(i32 nclip) {
     return (((nclip + 7) / 8) << 1) / 16 + 1;
 }
 
-static inline __attribute__((always_inline)) void ResetSceneBeforeFrame(nudisplayscene_s *scene, bool gated) {
+static inline void ResetSceneBeforeFrame(nudisplayscene_s *scene, bool gated) {
     if (gated && (scene->flags & 6) == 0) {
         return;
     }
@@ -1207,9 +1207,6 @@ extern "C" {
 extern u32 flagremaptab[32][2];
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -1224,7 +1221,7 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 struct numtx_s;
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -1282,7 +1279,7 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -1354,9 +1351,6 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
 
-#if defined(__i386__) && defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 inline SplineObject::SplineObject()
     : next(NULL), previous(NULL), knots{}, points{}, led_file(Placeable::CurrentLedFile) {
@@ -1415,12 +1409,12 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -1461,12 +1455,12 @@ extern "C" {
 } // extern "C"
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -1535,12 +1529,12 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -1696,7 +1690,7 @@ static inline f32 DecodeAni4Quat3ScalarRarelyLast(const ani3_animheader_s *anim,
     return value;
 }
 
-static inline __attribute__((always_inline)) void
+static inline void
 DecodeAni4Quat3PairInline(const ani3_animheader_s *anim, i32 key_stride, const u16 *constants, u16 type, u32 quarter,
                           u8 *&keys, ani3_scalemin_s *&scale_min, f32 &first, f32 &second) {
     if (type == 7) {
@@ -1816,7 +1810,7 @@ static void DecodeAni4BlendQuat3Pair(const ani3_animheader_s *anim, i32 key_stri
     first = second = static_cast<f32>(static_cast<u32>(constants[type - 16])) * anim->scale + anim->minimum;
 }
 
-static inline __attribute__((always_inline)) void
+static inline void
 DecodeAni4BlendQuat3WPair(const ani3_animheader_s *anim, i32 key_stride, const u16 *constants, u16 type, u32 quarter,
                           u8 *&keys, ani3_scalemin_s *&scale_min, f32 &first, f32 &second) {
     if (type == 6) {
@@ -2383,12 +2377,12 @@ struct NuBloomParameters;
 struct _vuv_s;
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -2434,12 +2428,12 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -2734,8 +2728,8 @@ namespace {
     DECOMP_ASSERT(offsetof(LegacyInstanceAnimationLink, animation) == 0x48, "legacy instance animation pointer offset");
 } // namespace
 
-#define EDBRI_USED_ITEM(name) static void name(eduimenu_s *, eduiitem_s *, u32) __attribute__((used))
-#define EDBRI_USED_MENU(name) static void name(eduimenu_s *, eduimenu_s *) __attribute__((used))
+#define EDBRI_USED_ITEM(name) static void name(eduimenu_s *, eduiitem_s *, u32)
+#define EDBRI_USED_MENU(name) static void name(eduimenu_s *, eduimenu_s *)
 EDBRI_USED_ITEM(edbricbFileLoad);
 EDBRI_USED_ITEM(edbricbFileSave);
 EDBRI_USED_ITEM(edbricbDpadModeMenu);
@@ -2748,8 +2742,8 @@ EDBRI_USED_MENU(edbricbCancelOptMenu);
 // The original editor kept these local callback symbols in one translation unit.
 // The current split leaves some menu entry paths in another unit, so retain the
 // callbacks during -O3 reconstruction until that call graph is reconnected.
-#define EDGRA_RETAIN_ITEM(name) static void name(eduimenu_s *, eduiitem_s *, u32) __attribute__((used))
-#define EDGRA_RETAIN_MENU(name) static void name(eduimenu_s *, eduimenu_s *) __attribute__((used))
+#define EDGRA_RETAIN_ITEM(name) static void name(eduimenu_s *, eduiitem_s *, u32)
+#define EDGRA_RETAIN_MENU(name) static void name(eduimenu_s *, eduimenu_s *)
 EDGRA_RETAIN_ITEM(edgracbFileLoad);
 EDGRA_RETAIN_ITEM(edgracbFileSave);
 EDGRA_RETAIN_ITEM(edgracbCopyClump);
@@ -2872,12 +2866,12 @@ i32 draw_octree = 1;
 void OctreeRndr(u8 *visibility, nuoctreenode_s *root, i32 enabled);
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -2923,12 +2917,12 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -7565,8 +7559,8 @@ i32 ANI_SimpleAni3PlayerV4Joint_Quat3W(ani3_animheader_s *anim, f32 frame, nuani
             } else {
                 // This format stores w explicitly and interpolates the stored signs.
                 // The original keeps both decoded quaternions 16-byte aligned in a realigned frame.
-                NUQUAT first __attribute__((aligned(16)));
-                NUQUAT second __attribute__((aligned(16)));
+                NUQUAT first;
+                NUQUAT second;
                 DecodeAni4Quat3WPair(anim, key_stride, constants, *curve_types++, quarter, keys, scale_min, first.x,
                                      second.x);
                 DecodeAni4Quat3WPair(anim, key_stride, constants, *curve_types++, quarter, keys, scale_min, first.y,

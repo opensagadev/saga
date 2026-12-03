@@ -1307,7 +1307,7 @@ void NuMemoryManager::ClearBlockDebugContext(void *ptr) {
 }
 
 u16 NuMemoryManager::DumpBlock(u32 dump_id, NuSymbolQuery *, Header *header, u32 count, u32 total_bytes, u32 flags) {
-    char line[512] __attribute__((aligned(16)));
+    char line[512];
     char size_text[14];
     char address_text[19];
     u32 data_bytes = total_bytes - (m_headerSize - 4) * count;
@@ -1330,7 +1330,7 @@ u16 NuMemoryManager::DumpBlock(u32 dump_id, NuSymbolQuery *, Header *header, u32
         DebugHeader *debug = reinterpret_cast<DebugHeader *>(header);
         const char *debug_name = debug->name != NULL ? NuStrStripPath(debug->name) : "";
         category = debug->category;
-        char category_text[64] __attribute__((aligned(16)));
+        char category_text[64];
         if (category < category_count) {
             strcpy(category_text, category_names[category]);
             for (u32 i = strlen(category_text); i < 9; ++i)
@@ -1416,7 +1416,7 @@ void NuMemoryManager::DumpBlocksForContext(u32 dump_id, NuSymbolQuery *query, Co
         this, dump_id,
         "+------------+------------+---------------+-----+---------------------------------------------------\r\n");
 
-    u32 category_bytes[128] __attribute__((aligned(16))) = {};
+    u32 category_bytes[128] = {};
     u32 total_bytes = 0;
     u32 total_blocks = 0;
 

@@ -197,15 +197,15 @@ i32 CreatureCrate_DrawFn(PART_s *part) {
     return !(part->crate_spawn_delay > 0.0f);
 }
 
-static __used__ i32 SpeederPart_Draw(PART_s *) {
+static i32 SpeederPart_Draw(PART_s *) {
     return 1;
 }
 
-static __used__ void TiePart_Impact(PART_s *part) {
+static void TiePart_Impact(PART_s *part) {
     AddGameDebris(WORLD->debris_sys, 0x6a, &part->position);
 }
 
-static __used__ void TiePart_Kill(PART_s *part, i32) {
+static void TiePart_Kill(PART_s *part, i32) {
     AddGameDebris(WORLD->debris_sys, 0x6a, &part->position);
 }
 
@@ -261,7 +261,7 @@ static void AtatPart_Update(PART_s *part) {
     }
 }
 
-static __used__ void SpeederPart_Update(PART_s *part) {
+static void SpeederPart_Update(PART_s *part) {
     f32 time = part->field_100 / part->field_104;
     f32 distance = Player[0]->apiobj.horizontal_velocity_magnitude * FRAMETIME * 1.1f;
     BIKEPART_s *bike = &bikeParts[static_cast<i32>(part->speeder_index)];
@@ -359,7 +359,7 @@ static __used__ void SpeederPart_Update(PART_s *part) {
     }
 }
 
-static __used__ void TiePart_KillExplode(PART_s *part, i32) {
+static void TiePart_KillExplode(PART_s *part, i32) {
     AddGameDebris(WORLD->debris_sys, 0x6b, &part->position);
     AddPartDebris(WORLD->part_debris_sys, 3, &part->position);
 }
@@ -448,7 +448,7 @@ void CreatureCrate_Stop(PART_s *part) {
     NewRumbleAllPlayers(0.0f, 0.0f, 2, 0);
 }
 
-static __used__ void TieSpinZPart_Move(PART_s *part, f32 time) {
+static void TieSpinZPart_Move(PART_s *part, f32 time) {
     static NUVEC vec = {0.0f, 0.0f, -0.05f};
     part->field_124[3] = 200000;
     part->field_13c = static_cast<i32>(200000.0f * FRAMETIME);
@@ -469,7 +469,7 @@ static __used__ void TieSpinZPart_Move(PART_s *part, f32 time) {
                                       NULL, NULL);
 }
 
-static __used__ void TiePart_Move(PART_s *part, f32 time) {
+static void TiePart_Move(PART_s *part, f32 time) {
     part->field_124[3] = -32768;
     part->field_13c = static_cast<u16>(-32768.0f * FRAMETIME);
     NUVEC position;
@@ -2541,7 +2541,7 @@ i32 KillGameObject(GameObject_s *object, i32 requested_reason, i32) {
     return 1;
 }
 
-static __used__ void SpeederPart_Kill(PART_s *part, i32) {
+static void SpeederPart_Kill(PART_s *part, i32) {
     AddGameDebris(WORLD->debris_sys, 0x6a, &part->position);
     if (part->speeder_index != -1.0f) {
         GameObject_s *rider = bikeParts[static_cast<i32>(part->speeder_index)].rider;

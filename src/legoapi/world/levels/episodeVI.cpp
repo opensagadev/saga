@@ -113,13 +113,13 @@ GIZMO *obstMirrorBall;
 GIZMO *forceMirrorBall;
 nuhspecial_s LevSpecial[7];
 void *LevelBuildits[2];
-static __used__ i32 power;
-static __used__ i32 recharging;
-static __used__ i32 target_shield[2];
-static __used__ volatile i32 taken_over;
-static __used__ i32 gizmoblowuptargetcount;
-static __used__ GIZMOBLOWUP_s *gizmoblowuptarget[4];
-static __used__ f32 rechargetimer;
+static i32 power;
+static i32 recharging;
+static i32 target_shield[2];
+static volatile i32 taken_over;
+static i32 gizmoblowuptargetcount;
+static GIZMOBLOWUP_s *gizmoblowuptarget[4];
+static f32 rechargetimer;
 
 // Sarlacc Pit (SarlaccPit_A / B / C)
 

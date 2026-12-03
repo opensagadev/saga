@@ -360,9 +360,6 @@ extern "C" {
 extern u32 flagremaptab[32][2];
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
     extern i16 id_LANDSPEEDER;
@@ -390,7 +387,7 @@ struct WORLDINFO_s;
 struct numtx_s;
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -448,7 +445,7 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -553,9 +550,6 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
 
-#if defined(__i386__) && defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 inline SplineObject::SplineObject()
     : next(NULL), previous(NULL), knots{}, points{}, led_file(Placeable::CurrentLedFile) {
@@ -1197,10 +1191,10 @@ i32 LineIntersectXY(nuvec_s *a, nuvec_s *b, nuvec_s *c, nuvec_s *d, nuvec_s *fir
 }
 
 i32 XZLinesIntersect(nuvec_s *a, nuvec_s *b, nuvec_s *c, nuvec_s *d, float *first, float *second) {
-    NUVEC ac __attribute__((aligned(16)));
-    NUVEC bc __attribute__((aligned(16)));
-    NUVEC ca __attribute__((aligned(16)));
-    NUVEC da __attribute__((aligned(16)));
+    NUVEC ac;
+    NUVEC bc;
+    NUVEC ca;
+    NUVEC da;
     NUVEC direction;
     NuVecSub(&direction, b, a);
     i32 angle = NuAtan2D(direction.x, direction.z);
@@ -1228,10 +1222,10 @@ i32 XZLinesIntersect(nuvec_s *a, nuvec_s *b, nuvec_s *c, nuvec_s *d, float *firs
 }
 
 f32 XZLinesClosest(nuvec_s *a, nuvec_s *b, nuvec_s *c, nuvec_s *d, f32 *first, f32 *second) {
-    NUVEC ac __attribute__((aligned(16)));
-    NUVEC bc __attribute__((aligned(16)));
-    NUVEC ca __attribute__((aligned(16)));
-    NUVEC da __attribute__((aligned(16)));
+    NUVEC ac;
+    NUVEC bc;
+    NUVEC ca;
+    NUVEC da;
     NUVEC direction;
     NuVecSub(&direction, b, a);
     i32 angle = NuAtan2D(direction.x, direction.z);

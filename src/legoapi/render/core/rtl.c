@@ -106,7 +106,7 @@ extern "C" {
 }
 
 extern "C" {
-    static __used__ void NuRndrSetDirectionalLights(NUVEC *dir0, NUCOLOUR3 *colour0, NUVEC *dir1, NUCOLOUR3 *colour1,
+    static void NuRndrSetDirectionalLights(NUVEC *dir0, NUCOLOUR3 *colour0, NUVEC *dir1, NUCOLOUR3 *colour1,
                                                     NUVEC *dir2, NUCOLOUR3 *colour2) {
         NuRndrLightingStateCurrent.direction[0] = *dir0;
         NuRndrLightingStateCurrent.direction[1] = *dir1;
@@ -117,12 +117,12 @@ extern "C" {
         NuRndrSetDirectionalLightsPS(dir0, colour0, dir1, colour1, dir2, colour2);
     }
 
-    static __used__ void NuRndrSetAmbientLight(NUCOLOUR3 *colour) {
+    static void NuRndrSetAmbientLight(NUCOLOUR3 *colour) {
         NuRndrLightingStateCurrent.ambient = *colour;
         NuRndrSetAmbientLightPS(colour);
     }
 
-    static __used__ void NuRndrSetSpecularLight(nuvec_s *direction, nucolour4_s *intensity) {
+    static void NuRndrSetSpecularLight(nuvec_s *direction, nucolour4_s *intensity) {
         if (direction) {
             NuRndrLightingStateCurrent.specular_direction = *direction;
             NuRndrLightingStateCurrent.field_0x60 = 0;
@@ -393,7 +393,7 @@ extern "C" {
     }
 }
 
-static __used__ void rtlSwapEndianess32(void *) {
+static void rtlSwapEndianess32(void *) {
 }
 
 void rtlSwapSetEndianess(rtlset *) {
@@ -614,7 +614,7 @@ extern "C" {
     }
 }
 
-static __used__ void InsertLight(rtl_s *light, rtlidata_s *lighting_data, float strength) {
+static void InsertLight(rtl_s *light, rtlidata_s *lighting_data, float strength) {
     i32 slot, move;
     if (light->type != 1) {
         for (slot = 0; slot < 3; ++slot) {
@@ -644,7 +644,7 @@ static __used__ void InsertLight(rtl_s *light, rtlidata_s *lighting_data, float 
     rtl_error = 1;
 }
 
-static __used__ void InsertAntiLight(rtl_s *light, rtlidata_s *lighting_data, float strength) {
+static void InsertAntiLight(rtl_s *light, rtlidata_s *lighting_data, float strength) {
     if (lighting_data->anti_light_count < 3) {
         lighting_data->anti_lights[lighting_data->anti_light_count] = light;
         lighting_data->anti_strengths[lighting_data->anti_light_count] = strength;
@@ -652,7 +652,7 @@ static __used__ void InsertAntiLight(rtl_s *light, rtlidata_s *lighting_data, fl
     }
 }
 
-static __used__ f32 ApplyAntilights(rtl_s *light, rtlidata_s *lighting_data, f32 strength) {
+static f32 ApplyAntilights(rtl_s *light, rtlidata_s *lighting_data, f32 strength) {
     f32 anti_strength = 0.0f;
     for (i32 index = 0; index < lighting_data->anti_light_count; ++index) {
         if (lighting_data->anti_lights[index]->field_5e != 0 &&
@@ -686,7 +686,7 @@ extern "C" {
     }
 }
 
-static __used__ bool InsideLineXZ(float x, float z, float x0, float z0, float x1, float z1) {
+static bool InsideLineXZ(float x, float z, float x0, float z0, float x1, float z1) {
     return 0.0f <= (x - x0) * (z1 - z0) + (z - z0) * (x0 - x1);
 }
 
@@ -697,7 +697,7 @@ static f32 ClampUnit(f32 value) {
     return value > 1.0f ? 1.0f : value;
 }
 
-static __used__ void rtlCalcLights(nuvec_s *position, numtx_s *rotation, f32 scale, rtlidata_s *lighting_data) {
+static void rtlCalcLights(nuvec_s *position, numtx_s *rotation, f32 scale, rtlidata_s *lighting_data) {
     const NUVEC black = {0.0f, 0.0f, 0.0f};
     i32 slot;
     f32 strength;
@@ -788,7 +788,7 @@ static __used__ void rtlCalcLights(nuvec_s *position, numtx_s *rotation, f32 sca
     NuVecNorm(&lighting_data->field_134, &lighting_data->field_134);
 }
 
-static __used__ rtl_s *GetNextRTL(void *set, rtl_s *light, char *indices, int *index) {
+static rtl_s *GetNextRTL(void *set, rtl_s *light, char *indices, int *index) {
     if (set != NULL) {
         if (indices != NULL && index != NULL) {
             rtlset *lights = static_cast<rtlset *>(set);
@@ -1006,7 +1006,7 @@ static void rtlApplySetScaleLoop(void *set, rtlidata_s *lighting_data, NUVEC *po
 #undef RTL_DISTANCE_SQ
 }
 
-static __used__ void rtlCalcShadow(rtlidata_s *data) {
+static void rtlCalcShadow(rtlidata_s *data) {
     if (data->cached_light != NULL && rtl_frametime != 0.0f &&
         (data->cached_light->type == 3 || data->cached_light->type == 8)) {
         data->shadow_direction.x += (NuRandFloat() - 0.5f) * rtl_shadow_flicker.x;
@@ -1073,7 +1073,7 @@ extern "C" {
     }
 } // extern "C"
 
-static __used__ void rtlApplyModifiersToChainLight(rtl_s *light) {
+static void rtlApplyModifiersToChainLight(rtl_s *light) {
     const NUVEC zero = {0.0f, 0.0f, 0.0f};
     if (light->field_7c != NULL && light->field_79 != -1) {
         light->colour = zero;
@@ -1099,7 +1099,7 @@ static __used__ void rtlApplyModifiersToChainLight(rtl_s *light) {
     }
 }
 
-static __used__ void rtlApplyModifiersToSingleLight(rtl_s *light) {
+static void rtlApplyModifiersToSingleLight(rtl_s *light) {
     if (light->field_79 == -1 && light->field_7a == -1)
         return;
     f32 scale = modifiers[light->field_7b];
@@ -1108,7 +1108,7 @@ static __used__ void rtlApplyModifiersToSingleLight(rtl_s *light) {
     light->ambient.z += light->colour.z * scale;
 }
 
-static __used__ void rtlProcessLight(rtl_s *light, f32 elapsed) {
+static void rtlProcessLight(rtl_s *light, f32 elapsed) {
     if (light->field_79 != -1 && light->field_7a == -1)
         rtlApplyModifiersToChainLight(light);
 
@@ -1275,7 +1275,7 @@ static void edrtlInvalidateUndo() {
     redo_item->disabled = 1;
 }
 
-static __used__ i32 rtlCmp(rtl_s *first, rtl_s *second) {
+static i32 rtlCmp(rtl_s *first, rtl_s *second) {
     i32 different = 0;
     different |= memcmp(&first->position, &second->position, sizeof(NUVEC));
     different |= memcmp(&first->direction, &second->direction, sizeof(NUVEC));
@@ -1549,7 +1549,7 @@ static void cbDeleteNo(eduimenu_s *, eduiitem_s *item, u32) {
     delete_menu_active = 0;
     item->highlighted = 0;
 }
-static __used__ void RefreshUI() {
+static void RefreshUI() {
     i32 i;
 
     NuQFntPushCoordinateSystem(static_cast<NUQFNT_CSMODE>(1));
@@ -2044,7 +2044,7 @@ extern "C" void rtlScaleSetMultipliers(f32 scale, rtlset *set_ptr) {
     for (i32 i = 0; i < 128; ++i)
         set->lights[i].intensity = set->lights[i].intensity * scale;
 }
-static __used__ void InitUI() {
+static void InitUI() {
     static i32 initialised;
     i32 i;
     u32 colours[4] = {0x80000000, 0x800000ff, 0x80808080, 0x80f0f0f0};
@@ -2920,7 +2920,7 @@ static void edrtlLeave() {
     RTL_EditorActive = 0;
 }
 
-static __used__ rtl_s *FindNearestRTL(nuvec_s *position, int ignore_radius) {
+static rtl_s *FindNearestRTL(nuvec_s *position, int ignore_radius) {
     i32 i;
     i32 nearest = -1;
     f32 nearest_distance = FLT_MAX;
@@ -3196,7 +3196,7 @@ static i32 edrtlProcRTL(float delta_time, nupad_s *pad) {
     return 0;
 }
 
-static __used__ EDRTLFOG_s *FindNearestFog(nuvec_s *position) {
+static EDRTLFOG_s *FindNearestFog(nuvec_s *position) {
     i32 i;
     i32 nearest = -1;
     f32 nearest_distance = FLT_MAX;
