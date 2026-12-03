@@ -2436,7 +2436,7 @@ struct STATUSPACKET_s {
         u8 field_0xb0;
         struct {
             u8 field_0xb0_0 : 1;
-            u8 : 1;
+            u8 stages_finished : 1;
             u8 true_hero_complete : 1;
             u8 next_area_unlocked : 1;
             u8 new_minikit_complete : 1;
@@ -4020,14 +4020,6 @@ enum GIZBUILDIT_STATE_FLAGS {
     GIZBUILDIT_STATE_DISABLE_SHADOW_RENDERING = 0x0400,
 };
 
-enum GIZBUILDIT_AVAILABILITY_FLAGS {
-    GIZBUILDIT_AVAILABILITY_ACTIVE = 0x01,
-    GIZBUILDIT_AVAILABILITY_VISIBLE = 0x02,
-    GIZBUILDIT_AVAILABILITY_LINKED = 0x03,
-    GIZBUILDIT_AVAILABILITY_INTERACTING = 0x04,
-    GIZBUILDIT_AVAILABILITY_HAS_BLOWUP_TYPE = 0x80,
-};
-
 enum GIZBUILDIT_RUNTIME_FLAGS {
     GIZBUILDIT_RUNTIME_REWARD_RELEASED = 0x02,
 };
@@ -4158,12 +4150,13 @@ struct GIZBUILDIT_s {
     i16 room_index;
     i16 blowup_type; // 0x80
     union {
-        u8 availability_flags; // 0x82, GIZBUILDIT_AVAILABILITY_FLAGS
+        u8 availability_flags; // 0x82
         struct {
             u8 available_active : 1;
             u8 available_visible : 1;
             u8 available_interacting : 1;
-            u8 available_other : 5;
+            u8 : 4;
+            u8 has_blowup_type : 1;
         };
     };
     union {

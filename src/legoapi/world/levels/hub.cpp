@@ -4399,7 +4399,7 @@ void Hub_Update(WORLDINFO_s *world) {
             if (output == 0) {
                 GIZBUILDIT_s *buildit = static_cast<GIZBUILDIT_s *>(gizmo->object);
                 if (!(gold_bricks < buildit->anim_object_count)) {
-                    if ((buildit->availability_flags & GIZBUILDIT_AVAILABILITY_ACTIVE) == 0) {
+                    if (!buildit->available_active) {
                         GizmoActivate(world->gizmo_sys, gizmo, 1, 0);
                     }
                 } else {
@@ -4590,8 +4590,7 @@ void Hub_Update(WORLDINFO_s *world) {
             if (HubAreaInfo[i].bonus_gizmo != NULL &&
                 GizmoGetOutput(world->gizmo_sys, HubAreaInfo[i].bonus_gizmo, 0, 0) == 0 && Player[0] != NULL &&
                 Player[0]->apiobj.player_controlled && Player[0]->field_0x7a5 != 0x2d &&
-                ((static_cast<GIZBUILDIT_s *>(HubAreaInfo[i].bonus_gizmo->object)->availability_flags &
-                  GIZBUILDIT_AVAILABILITY_INTERACTING) != 0 ||
+                (static_cast<GIZBUILDIT_s *>(HubAreaInfo[i].bonus_gizmo->object)->available_interacting ||
                  (nearest_buildit != NULL &&
                   nearest_buildit == static_cast<GIZBUILDIT_s *>(HubAreaInfo[i].bonus_gizmo->object)))) {
                 selected_buildit = i;
@@ -4600,7 +4599,7 @@ void Hub_Update(WORLDINFO_s *world) {
         if (LevGizmo[0] != NULL) {
             if (selected_buildit == -1 && GizmoGetOutput(world->gizmo_sys, LevGizmo[0], 0, 0) == 0) {
                 if (Player[0] != NULL && (Player[0]->apiobj.player_controlled != 0) && Player[0]->field_0x7a5 != 0x2d &&
-                    ((LevBuildIt[0]->availability_flags & GIZBUILDIT_AVAILABILITY_INTERACTING) != 0 ||
+                    (LevBuildIt[0]->available_interacting ||
                      (nearest_buildit != NULL && nearest_buildit == LevBuildIt[0]))) {
                     selected_buildit = 999;
                 }
@@ -4619,8 +4618,7 @@ void Hub_Update(WORLDINFO_s *world) {
                             NuSpecialSetVisibility(&buildit->anim_objects[i]->special, i < visible_pieces ? 1 : 0);
                         }
                     }
-                } else if ((static_cast<GIZBUILDIT_s *>(LevGizmo[0]->object)->availability_flags &
-                            GIZBUILDIT_AVAILABILITY_ACTIVE) == 0) {
+                } else if (!static_cast<GIZBUILDIT_s *>(LevGizmo[0]->object)->available_active) {
                     GizmoActivate(world->gizmo_sys, LevGizmo[0], 1, 0);
                 }
             } else if (GizmoGetOutput(world->gizmo_sys, LevGizmo[0], 0, 0) != 0) {
