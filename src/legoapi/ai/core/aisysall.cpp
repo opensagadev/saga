@@ -1947,8 +1947,7 @@ static i32 &antinode_rotation_repeat() {
 #else
 #define EDANTINODE_REGPARM1
 #endif
-static __attribute__((noinline,
-                      force_align_arg_pointer)) EDANTINODE_REGPARM1 EDANTINODE_s *CreateAntinode(nuvec_s *position);
+static __attribute__((noinline)) EDANTINODE_REGPARM1 EDANTINODE_s *CreateAntinode(nuvec_s *position);
 
 void antinodeEditor_Enter();
 
@@ -1956,7 +1955,7 @@ static void antinodeEditor_cbSelectType(eduimenu_s *parent, eduiitem_s *, unsign
 static void antinodeEditor_cbDeleteAntinode(eduimenu_s *, eduiitem_s *item, unsigned int);
 static void antinodeEditor_cbCancelDeleteAntinodeMenu(eduimenu_s *, eduimenu_s *);
 
-static __attribute__((force_align_arg_pointer)) EDANTINODE_REGPARM1 void
+static EDANTINODE_REGPARM1 void
 antinodeEditor_AntinodeMoved(EDANTINODE_s *node);
 
 static void aieditor_cbSetEditorMode(eduimenu_s *, eduiitem_s *item, unsigned int);
@@ -1974,7 +1973,7 @@ void InitFn_AIEditorMovePlayers(AIEDITORMOVEPLAYERS *function);
 i32 aieditor_Register(const char *name, void (*enter)(), void (*callback_24)(), void (*callback_28)(),
                           void (*leave)());
 
-__attribute__((force_align_arg_pointer)) void aieditor_SetCurrentScript(char *name,
+void aieditor_SetCurrentScript(char *name,
                                                                             const AIEditorScriptSelection *selection);
 } // extern "C"
 
@@ -2080,18 +2079,18 @@ static void creatureEditor_cbGroupMenu(eduimenu_s *parent, eduiitem_s *, unsigne
 static void creatureEditor_cbRenameCreature(eduimenu_s *, eduiitem_s *item, unsigned int);
 static void creatureEditor_cbRenameCreatureMenu(eduimenu_s *parent, eduiitem_s *, unsigned int);
 
-static __attribute__((force_align_arg_pointer)) void creatureEditor_cbResetParams(eduimenu_s *menu,
+static void creatureEditor_cbResetParams(eduimenu_s *menu,
                                                                                            eduiitem_s *, unsigned int);
 
 static void creatureEditor_cbRespawnMenu(eduimenu_s *parent, eduiitem_s *, unsigned int);
 
-static __attribute__((force_align_arg_pointer)) void creatureEditor_cbVisionMenu(eduimenu_s *parent,
+static void creatureEditor_cbVisionMenu(eduimenu_s *parent,
                                                                                           eduiitem_s *, unsigned int);
 
 static void creatureEditor_cbScriptParams(eduimenu_s *parent, eduiitem_s *, unsigned int);
 static void creatureEditor_cbSelectScript(eduimenu_s *parent, eduiitem_s *, unsigned int);
 
-static __attribute__((force_align_arg_pointer)) void creatureEditor_cbSetScript(eduimenu_s *, eduiitem_s *item,
+static void creatureEditor_cbSetScript(eduimenu_s *, eduiitem_s *item,
                                                                                          unsigned int);
 
 static void creatureEditor_cbSetScriptParam(eduimenu_s *menu, eduiitem_s *item, unsigned int);
@@ -2132,14 +2131,14 @@ void creatureEditor_PathDeleted(EDAIPATH_s *path);
 
 void creatureEditor_PathNodeDeleted(EDAIPATHNODE_s *node);
 
-__attribute__((force_align_arg_pointer)) void
+void
     creatureEditor_PathNodeMoved(EDAIPATHNODE_s *node);
 
-__attribute__((force_align_arg_pointer)) void
+void
     creatureEditor_RenderAllCreatures(void);
 } // extern "C"
 
-__attribute__((force_align_arg_pointer)) eduimenu_s *creatureEditor_Process(nupad_s *pad);
+eduimenu_s *creatureEditor_Process(nupad_s *pad);
 
 #include "decomp.h"
 #include "editor/edpath_types.h"
@@ -2486,7 +2485,7 @@ extern void (*Punch_HitExtraCodeFn)(GameObject_s *, nuvec_s *);
 #include <stdint.h>
 #include "nu2api/nucore/nulist.h"
 
-__attribute__((force_align_arg_pointer)) void pathEditorDrawNode(nuvec_s *position, float radius, float lower_height,
+void pathEditorDrawNode(nuvec_s *position, float radius, float lower_height,
                                                                  float upper_height, u32 colour, numtl_s *material,
                                                                  i32 segments, i32 solid);
 
@@ -2673,7 +2672,7 @@ extern "C" {
 
 #include "editor/edtoolsall_types.h"
 
-__attribute__((force_align_arg_pointer)) i32 creatureEditor_CalculatePos(EDCREATURE_s *creature, i32 index,
+i32 creatureEditor_CalculatePos(EDCREATURE_s *creature, i32 index,
                                                                          nuvec_s *position, i32 check_path);
 
 #include "legoapi/world/world_shared.h"
@@ -3662,8 +3661,7 @@ static CREATURE_EDITOR_REGPARM2 void *CreateCreature(i32 type, nuvec_s *position
     return creature;
 }
 
-static __attribute__((noinline,
-                      force_align_arg_pointer)) EDANTINODE_REGPARM1 EDANTINODE_s *CreateAntinode(nuvec_s *position) {
+static __attribute__((noinline)) EDANTINODE_REGPARM1 EDANTINODE_s *CreateAntinode(nuvec_s *position) {
     EDANTINODE_s *node = reinterpret_cast<EDANTINODE_s *>(NuLinkedListGetHead(antinode_free_list()));
     if (node != nullptr) {
         NuLinkedListRemove(antinode_free_list(), &node->link);
@@ -3735,7 +3733,7 @@ static void locatorEditor_cbAddLocatorsByName(eduimenu_s *, eduiitem_s *item, u3
     }
 }
 
-static __attribute__((force_align_arg_pointer)) void creatureEditor_cbVisionMenu(eduimenu_s *parent,
+static void creatureEditor_cbVisionMenu(eduimenu_s *parent,
                                                                                           eduiitem_s *, unsigned int) {
     CreatureEditorRecord *creature = creatureEditor_Current();
     if (creature == nullptr)
@@ -4289,7 +4287,7 @@ static void areaEditor_cbRenameAreaMenu(eduimenu_s *parent, eduiitem_s *, unsign
     menu->y = parent->y + 40;
 }
 
-static __attribute__((force_align_arg_pointer)) EDANTINODE_REGPARM1 void
+static EDANTINODE_REGPARM1 void
 antinodeEditor_AntinodeMoved(EDANTINODE_s *node) {
     nuvec_s forward = {0.0f, 0.0f, 1.0f};
     if (static_cast<i8>(node->game_flags) >= 0 && NuSpecialExistsFn(&aieditor->cursor_platform)) {
@@ -14393,7 +14391,7 @@ extern "C" void aieditor_RegisterDefaultPathCnxTypes(void) {
 
 }
 
-__attribute__((force_align_arg_pointer)) void pathEditorDrawNode(nuvec_s *position, float radius, float lower_height,
+void pathEditorDrawNode(nuvec_s *position, float radius, float lower_height,
                                                                  float upper_height, u32 colour, numtl_s *material,
                                                                  i32 segments, i32 solid) {
     NUVEC centre = {position->x, position->y + aiEditor_DrawYOffset, position->z};
@@ -17267,7 +17265,7 @@ refresh_hover:
 }
 
 extern "C" {
-    __attribute__((force_align_arg_pointer)) void aieditor_SetCurrentScript(char *name,
+    void aieditor_SetCurrentScript(char *name,
                                                                             const AIEditorScriptSelection *selection) {
         if (NuStrICmp(name, aieditorsettings.current_script_name) != 0) {
             strcpy(aieditorsettings.current_script_name, name);
@@ -17410,7 +17408,7 @@ void creatureEditor_Enter() {
     }
 }
 
-static __attribute__((force_align_arg_pointer)) void creatureEditor_cbResetParams(eduimenu_s *menu,
+static void creatureEditor_cbResetParams(eduimenu_s *menu,
                                                                                            eduiitem_s *, unsigned int) {
     aieditor_SetCurrentScript(aieditorsettings.current_script_name, nullptr);
     CreatureEditorRecord *creature = creatureEditor_Current();
@@ -17424,7 +17422,7 @@ static __attribute__((force_align_arg_pointer)) void creatureEditor_cbResetParam
     reset_params_option = nullptr;
 }
 
-static __attribute__((force_align_arg_pointer)) void creatureEditor_cbSetScript(eduimenu_s *, eduiitem_s *item,
+static void creatureEditor_cbSetScript(eduimenu_s *, eduiitem_s *item,
                                                                                          unsigned int) {
     if (item == nullptr || creatureEditor_Current() == nullptr)
         return;
@@ -17451,7 +17449,7 @@ extern "C" {
         aieditor_SetCurrentScript((char *)"default", 0);
     }
 
-    __attribute__((force_align_arg_pointer)) void
+    void
     creatureEditor_PathNodeMoved(EDAIPATHNODE_s *node) {
         NULISTHDR *list = &aieditor->creatures;
         for (NULISTLNK *link = NuLinkedListGetHead(list); link != nullptr;
@@ -18047,7 +18045,7 @@ static void pathEditor_cbDeletePath(eduimenu_s *parent, eduiitem_s *item, u32) {
     }
 }
 
-__attribute__((force_align_arg_pointer)) i32 creatureEditor_CalculatePos(EDCREATURE_s *creature, i32 index,
+i32 creatureEditor_CalculatePos(EDCREATURE_s *creature, i32 index,
                                                                          nuvec_s *position, i32 check_path) {
     CreaturePositionRecord *record = reinterpret_cast<CreaturePositionRecord *>(creature);
     if (index == 0) {
@@ -18229,7 +18227,7 @@ static void creatureEditor_cb_ngroup(eduimenu_s *, eduiitem_s *item, unsigned in
     }
 }
 
-__attribute__((force_align_arg_pointer)) eduimenu_s *creatureEditor_Process(nupad_s *pad) {
+eduimenu_s *creatureEditor_Process(nupad_s *pad) {
     char base_name[0x10];
     if (pad->digital_buttons_pressed & 0x80) {
         eduimenu_s *menu =
@@ -18512,7 +18510,7 @@ __attribute__((force_align_arg_pointer)) eduimenu_s *creatureEditor_Process(nupa
 }
 
 extern "C" {
-    __attribute__((force_align_arg_pointer)) void
+    void
     creatureEditor_RenderAllCreatures(void) {
         if (GlobalCharacterRenderFn == nullptr)
             return;
@@ -18522,11 +18520,11 @@ extern "C" {
             CreatureEditorRecord *record = reinterpret_cast<CreatureEditorRecord *>(link);
             EDCREATURE_s *creature = reinterpret_cast<EDCREATURE_s *>(record);
             for (i32 group = 0; group < record->group_count; ++group) {
-                if (((static_cast<u64>(record->valid_positions) >> group) & 1) == 0)
-                    continue;
                 NURND_VERTEX3D vertices[2];
                 vertices[0].colour = 0xffffffff;
                 vertices[1].colour = 0xffffffff;
+                if (((static_cast<u64>(record->valid_positions) >> group) & 1) == 0)
+                    continue;
                 if (!creatureEditor_IsSelectable(creature))
                     continue;
 
