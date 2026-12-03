@@ -2440,12 +2440,17 @@ struct STATUSPACKET_s {
     u8 bonus_winner : 1;
     u8 free_play : 1;
     u8 vehicle_area : 1;
-    u8 bonus_mode : 1; // 0xb1
-    u8 super_bonus_mode : 1;
-    u8 super_story_mode : 1;
-    u8 saved_and_exited : 1;
-    u8 continue_story : 1;
-    u8 : 3;
+    union {
+        u8 mode_flags; // 0xb1
+        struct {
+            u8 bonus_mode : 1;
+            u8 super_bonus_mode : 1;
+            u8 super_story_mode : 1;
+            u8 saved_and_exited : 1;
+            u8 continue_story : 1;
+            u8 : 3;
+        };
+    };
     u8 status_flags;          // 0xb2
     u8 minikit_count;         // 0xb3
     u8 minikit_max;           // 0xb4
@@ -2473,6 +2478,7 @@ struct STATUSPACKET_s {
 };
 DECOMP_ASSERT(sizeof(STATUSPACKET_s) == 0x14c, "STATUSPACKET_s size");
 DECOMP_ASSERT(offsetof(STATUSPACKET_s, superstory_score) == 0xac, "STATUSPACKET superstory score offset");
+DECOMP_ASSERT(offsetof(STATUSPACKET_s, mode_flags) == 0xb1, "STATUSPACKET mode flags offset");
 DECOMP_ASSERT(offsetof(STATUSPACKET_s, status_flags) == 0xb2, "STATUSPACKET status flags offset");
 DECOMP_ASSERT(offsetof(STATUSPACKET_s, player_active) == 0xa4, "STATUSPACKET active-player array offset");
 DECOMP_ASSERT(offsetof(STATUSPACKET_s, rumble) == 0x24, "STATUSPACKET rumble packets offset");
