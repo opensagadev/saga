@@ -594,8 +594,9 @@ void NuSoundSystem::AddRoutingTable(NuSoundRoutingTable *table) {
 }
 
 NuSoundRoutingTable *NuSoundSystem::GetRoutingTable(char const *name) {
-    for (NuSoundRoutingTable *table = routing_table_list.Front(); table != routing_table_list.End();
-         table = reinterpret_cast<NuSoundRoutingTable **>(table)[1]) {
+    NuSoundRoutingTable *table = routing_table_list.Front();
+    NuSoundRoutingTable *end = routing_table_list.End();
+    for (; table != end; table = reinterpret_cast<NuSoundRoutingTable **>(table)[1]) {
         if (NuStrICmp(table->GetName(), name) == 0) {
             return table;
         }

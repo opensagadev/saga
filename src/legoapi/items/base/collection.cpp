@@ -558,13 +558,10 @@ void Collection_CreateCustom(char *name, i16 *id_list, COLLECTION_s *collection,
 }
 
 void Collection_GetPos(COLLECTION_s *collection, i32 id, float *x, float *y) {
-    COLLECTID *list = collection->list;
-
     for (i32 i = 0; i < collection->count_y; i++) {
-        if (list[i].id == id) {
-            float *f = (float *)&list[i].cheat_code[8];
-            *x = f[0];
-            *y = f[1];
+        if (collection->list[i].id == id) {
+            *x = collection->list[i].grid_x;
+            *y = collection->list[i].grid_y;
             return;
         }
     }
