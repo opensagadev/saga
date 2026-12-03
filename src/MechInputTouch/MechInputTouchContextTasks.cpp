@@ -767,10 +767,11 @@ void MechTouchTaskPlannedGoTo::BackgroundProcess() {
 void MechTouchTaskPlannedGoTo::GenerateWaypoints() {
     i32 current = 0;
     i32 waypoint_index = 0;
+    f32 previous_y = path_points[0].y;
     if (path_count > 0 && path_points[1].y != -1000000000.0f) {
         current = 1;
         while (true) {
-            if (path_points[current].y > path_points[current - 1].y + 0.15f) {
+            if (path_points[current].y > previous_y + 0.15f) {
                 MechTouchPlannedWaypoint *waypoint = &waypoints[waypoint_index];
                 waypoint->active = 1;
                 const VuVec previous_point = path_points[current - 1];
@@ -800,6 +801,7 @@ void MechTouchTaskPlannedGoTo::GenerateWaypoints() {
                 }
                 waypoint_index += 2;
             }
+            previous_y = path_points[current].y;
             const i32 next = current + 1;
             if (next > path_count || waypoint_index > 30 || path_points[next].y == -1000000000.0f) {
                 break;
@@ -833,8 +835,10 @@ cleanup:
     }
     delete[] path_points;
     path_points = NULL;
-    delete go_to_task;
-    go_to_task = NULL;
+    if (go_to_task != NULL) {
+        delete go_to_task;
+        go_to_task = NULL;
+    }
     analysis_state = 2;
 }
 
