@@ -1132,7 +1132,7 @@ static void CC_coin_value(NUFPAR *parser) {
     i32 value = NuFParGetInt(parser);
     value = value < 0 ? 0 : value;
     value = value > 10000 ? 10000 : value;
-    charconfig.runtime->coin_value = static_cast<i16>(value / 10 * 10);
+    charconfig.runtime->coin_value = value - value % 10;
 }
 
 static void CC_blobshadow_alpha(NUFPAR *parser) {
@@ -1304,28 +1304,16 @@ static void CC_mass(NUFPAR *parser) {
 }
 
 static void CC_sfx_misc(NUFPAR *parser) {
-    GAMECHARACTERDATA *data = charconfig.runtime;
-    i32 index;
-    if (data->sfx_misc[0] == -1)
-        index = 0;
-    else if (data->sfx_misc[1] == -1)
-        index = 1;
-    else if (data->sfx_misc[2] == -1)
-        index = 2;
-    else if (data->sfx_misc[3] == -1)
-        index = 3;
-    else if (data->sfx_misc[4] == -1)
-        index = 4;
-    else if (data->sfx_misc[5] == -1)
-        index = 5;
-    else
-        index = 6;
-    if (index < 6 && NuFParGetWord(parser) != 0) {
-        i16 *slot = &charconfig.runtime->sfx_misc[index];
-        *slot = static_cast<i16>(GetSfxId(parser->word_buf));
+    i32 index = 0;
+    while (index < 6 && charconfig.runtime->sfx_misc[index] != -1) {
+        index++;
     }
-    if (index + 1 < 6)
-        charconfig.runtime->sfx_misc[index + 1] = -1;
+    if (index < 6 && NuFParGetWord(parser) != 0) {
+        charconfig.runtime->sfx_misc[index] = static_cast<i16>(GetSfxId(parser->word_buf));
+    }
+    if (++index < 6) {
+        charconfig.runtime->sfx_misc[index] = -1;
+    }
 }
 
 static void CC_hazard_protection(NUFPAR *parser) {
