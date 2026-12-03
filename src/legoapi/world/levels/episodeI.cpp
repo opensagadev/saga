@@ -648,7 +648,7 @@ void GunganA_Update(WORLDINFO_s *world) {
         // Normal limits: four neutrals and fourteen enemies; low-end: three/six.
         i32 nh = (g_lowEndLevelBehaviour == 0) ? 14 : 6;
         i32 nb = (g_lowEndLevelBehaviour == 0) ? 4 : 3;
-        GameObject_s *obj;
+        GameObject_s *obj = NULL;
         if (nb > active_neutral_count) {
             i32 nv = (gungan_a.model_index + 1) % 4;
             gungan_a.model_index = (i16)nv;
@@ -666,16 +666,12 @@ void GunganA_Update(WORLDINFO_s *world) {
                 obj = AddDynamicCreature(id_BATTLEDROID, &grp->pos, grp->rot, "Battledroid", &grp->pathinfo, NULL, 0,
                                          NULL, NULL, 0, 0);
             }
-        } else {
-            goto reset_spawn_timer;
         }
         if (obj != NULL) {
-            const bool normal = g_lowEndLevelBehaviour == 0;
-            obj->ai.locator = gungan_a.targets[r];
-            if (normal)
+                obj->ai.locator = gungan_a.targets[r];
+            if (g_lowEndLevelBehaviour == 0)
                 obj->field_0xf04_bit7 = 0;
         }
-    reset_spawn_timer:
         gungan_a.spawn_timer = 0.25f - NuFloatRand(NULL) * 0.5f;
     }
 }
@@ -720,7 +716,7 @@ void RescueC_Init(WORLDINFO_s *world) {
         g->draw_flags |= 2;
     if ((g = GizmoBlowUp_FindByName(world, "flower_tub1")) != NULL)
         g->draw_flags |= 2;
-    char buf[0x1c];
+    char buf[0x14];
     for (i32 i = 1; i <= 9; i++) {
         sprintf(buf, "window_balcony%d", i);
         if ((g = GizmoBlowUp_FindByName(world, buf)) != NULL) {
@@ -1148,7 +1144,7 @@ i32 Action_MushroomCollapse(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, 
             } else if ((value = NuStrIStr(params[i], "nattempts_per_increment=")) != NULL) {
                 mushroom_nattempts_per_increment = (i32)AIParamToFloat((AISCRIPTPROCESS *)packet, value + 24);
             }
-            if (mushroom_time_available > mushroom_max_time_available)
+            if (mushroom_max_time_available < mushroom_time_available)
                 mushroom_max_time_available = mushroom_time_available;
         }
         mushroom_collapse = 1;
