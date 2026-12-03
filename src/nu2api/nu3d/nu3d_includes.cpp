@@ -5115,14 +5115,11 @@ extern "C" i32 NuDynamicLightIsEnabled(void *light) {
 }
 
     void NuDynamicLightSetEnabled(NuDynamicLight *light, i32 enabled) {
-        if (enabled != 0 && light->enabled == 0 && light->render_set_count > 0) {
-            NuDynamicLight::RenderSet *set = light->render_sets;
-            NuDynamicLight::RenderSet *end = set + light->render_set_count;
-            do {
-                set->field_2a0 = set->field_29c;
-                set->field_2e4 = set->field_2e0;
-                ++set;
-            } while (set != end);
+        if (enabled != 0 && light->enabled == 0) {
+            for (i32 i = 0; i < light->render_set_count; ++i) {
+                light->render_sets[i].field_2a0 = light->render_sets[i].field_29c;
+                light->render_sets[i].field_2e4 = light->render_sets[i].field_2e0;
+            }
         }
         light->enabled = enabled;
     }
@@ -9060,11 +9057,11 @@ extern "C" NUVEC *NuSpecialGetDrawPos(void *special) {
     NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special);
     NuSpecialBoundsDisplayLayout *display = static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special);
     if (display != NULL) {
-        usize instance_animation = reinterpret_cast<usize>(display->instance_animation);
-        NUVEC *draw_position = NUMTX_GET_ROW_VEC(&display->draw_mtx, 3);
-        NUVEC *animated_position = reinterpret_cast<NUVEC *>(instance_animation + offsetof(NUMTX, m30));
-        return instance_animation != 0 && instance_animation != static_cast<usize>(-1) ? animated_position
-                                                                                       : draw_position;
+        NUMTX *instance_animation = reinterpret_cast<NUMTX *>(display->instance_animation);
+        if (instance_animation != NULL && instance_animation != reinterpret_cast<NUMTX *>(-1)) {
+            return NUMTX_GET_ROW_VEC(instance_animation, 3);
+        }
+        return NUMTX_GET_ROW_VEC(&display->draw_mtx, 3);
     }
 
     NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(handle->special);
@@ -9073,9 +9070,10 @@ extern "C" NUVEC *NuSpecialGetDrawPos(void *special) {
     }
     NUMTX *instance = reinterpret_cast<NUMTX *>(legacy->instance);
     NUMTX *draw_mtx = *reinterpret_cast<NUMTX **>(legacy->instance + 0x48);
-    NUVEC *instance_position = NUMTX_GET_ROW_VEC(instance, 3);
-    NUVEC *draw_position = reinterpret_cast<NUVEC *>(reinterpret_cast<usize>(draw_mtx) + offsetof(NUMTX, m30));
-    return draw_mtx != NULL ? draw_position : instance_position;
+    if (draw_mtx != NULL) {
+        return NUMTX_GET_ROW_VEC(draw_mtx, 3);
+    }
+    return NUMTX_GET_ROW_VEC(instance, 3);
 }
 
 extern "C" NUMTX *NuSpecialGetMtx(void *special) {
@@ -10141,12 +10139,8 @@ void NuQFntSetMtxRS(RNDRSTREAM *stream, NUQFNT *font, NUMTX *mtx) {
 
 void NuQFntSetScaleRS(RNDRSTREAM *, NUQFNT *font, f32 x_scale, f32 y_scale) {
     VUFNT *vufnt = static_cast<VUFNT *>(font);
-    f32 *y_scale_ptr = vufnt->y_scale;
-    f32 *x_scale_ptr = vufnt->x_scale;
-    *x_scale_ptr = x_scale;
-    if ((NuQFntMode & 4) == 0)
-        y_scale *= 0.5f;
-    *y_scale_ptr = y_scale;
+    *vufnt->x_scale = x_scale;
+    *vufnt->y_scale = (NuQFntMode & 4) != 0 ? y_scale : y_scale * 0.5f;
 }
 
 void NuQFntSetColourRS(RNDRSTREAM *, NUQFNT *font, u32 colour) {
@@ -14156,19 +14150,16 @@ extern "C" {
         u8 next = *index;
         if (next < state->count) {
             i32 changed = 0;
-            do {
-                if (!(frame >= state->times[next])) {
-                    if (changed) {
-                        return 1;
-                    }
-                    break;
-                }
+            while (frame >= state->times[next]) {
                 changed = 1;
                 *value = state->values[next];
                 next = static_cast<u8>(*index + 1);
                 *index = next;
-            } while (next < state->count);
-            if (next >= state->count) {
+                if (next >= state->count) {
+                    return 1;
+                }
+            }
+            if (changed) {
                 return 1;
             }
         }
@@ -14183,7 +14174,7 @@ extern "C" {
             }
             next--;
             *index = next;
-            *value = next == 0 ? state->values[0] : state->values[next - 1];
+            *value = next != 0 ? state->values[next - 1] : state->values[0];
             changed = 1;
             next = *index;
         } while (next != 0);
