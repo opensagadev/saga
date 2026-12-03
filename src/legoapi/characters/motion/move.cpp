@@ -1167,32 +1167,35 @@ static void MoveAnim_Manage(GameObject_s *object, f32 movement_speed, i32 allow_
 }
 
 static void JumpAnimCode(GameObject_s *object) {
-    if (object->context_variant_flags < 0) {
+    if (object->jump_falling) {
         void **animations = object->apiobj.character_model->model_data_b;
+        i16 animation;
         if (object->action_movement_state == PLAYER_JUMP_MOVEMENT_COMBAT_ROLL &&
             animations[PLAYER_JUMP_ACTION_COMBAT_ROLL_FALL] != NULL) {
-            object->apiobj.anim_packet.requested_animation = PLAYER_JUMP_ACTION_COMBAT_ROLL_FALL;
-            return;
-        }
-        if (animations[PLAYER_JUMP_ACTION_FALL] != NULL) {
-            object->apiobj.anim_packet.requested_animation = PLAYER_JUMP_ACTION_FALL;
-            return;
-        }
-        object->apiobj.anim_packet.requested_animation = object->context_animation;
-        return;
-    }
-    ANIMPACKET_s *packet = &object->apiobj.anim_packet;
-    packet->requested_animation = object->context_animation;
-    const i32 state = object->action_movement_state;
-    if (object->context_animation != 0x49 && (state == 6 || state < 2 || state == 7 || state == 9)) {
-        if (!(packet->blending == 0 && object->context_animation == packet->animation_index &&
-              (packet->flags & 1) != 0)) {
-            object->airborne_input_timer = 0.0f;
+            animation = PLAYER_JUMP_ACTION_COMBAT_ROLL_FALL;
+        } else if (animations[PLAYER_JUMP_ACTION_FALL] != NULL) {
+            animation = PLAYER_JUMP_ACTION_FALL;
         } else {
-            object->airborne_input_timer += FRAMETIME;
-            if (object->airborne_input_timer >= 0.1f &&
-                (object->nearby_floor_distance == 2000000.0f || object->nearby_floor_distance > 0.35f)) {
-                object->context_variant_flags |= 0x80;
+            object->apiobj.anim_packet.requested_animation = object->context_animation;
+            return;
+        }
+        object->apiobj.anim_packet.requested_animation = animation;
+    } else {
+        ANIMPACKET_s *packet = &object->apiobj.anim_packet;
+        packet->requested_animation = object->context_animation;
+        if (object->context_animation != 0x49) {
+            const u8 state = object->action_movement_state;
+            if (state < 2 || state == 6 || state == 7 || state == 9) {
+                if (packet->blending == 0 && object->context_animation == packet->animation_index &&
+                    (packet->flags & 1) != 0) {
+                    object->airborne_input_timer += FRAMETIME;
+                    if (object->airborne_input_timer >= 0.1f &&
+                        (object->nearby_floor_distance == 2000000.0f || object->nearby_floor_distance > 0.35f)) {
+                        object->jump_falling = 1;
+                    }
+                } else {
+                    object->airborne_input_timer = 0.0f;
+                }
             }
         }
     }
