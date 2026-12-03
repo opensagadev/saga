@@ -3190,10 +3190,7 @@ struct debinftype {
     f32 texture_v1;          // 0x2a4
     PartHeader *native_data; // 0x2a8 (target)
     f32 last_render_time;    // 0x2ac (target)
-    union {
-        u8 fields_2b0[0x40];
-        debris_float_key_s collision_keys[8];
-    };
+    debris_float_key_s collision_keys[8]; // 0x2b0
     u8 process_spheres; // 0x2f0 (target)
     i8 time_group;      // 0x2f1
     u8 field_2f2;

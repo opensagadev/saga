@@ -339,7 +339,7 @@ extern "C" {
         256.0f,                                                         // texture_v1
         0,                                                              // native_data
         0,                                                              // last_render_time
-        {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x80, 0x3f}, // fields_2b0
+        {{0.0f, 0.0f}, {1.0f, 0.0f}},                                   // collision_keys
         0,                                                              // process_spheres
         0,                                                              // time_group
         3,                                                              // field_2f2
@@ -496,10 +496,6 @@ static void cbPtlChangeIvalOffRan(eduimenu_s *, eduiitem_s *, u32);
 static edui_slider_s *repeatbox_x_item;
 static edui_slider_s *repeatbox_z_item;
 static void UpdateTotalPtls(debinftype *effect);
-
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
     extern u32 edblack[4];
@@ -1364,10 +1360,6 @@ extern void *(*DefragCreateInstFn)(void *, NUGCUTSCENE_s *, VARIPTR *);
 
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
-
 void AddChunkToRenderStack(particlechunkrendertype_s *chunk, particlechunkrendertype_s **stack);
 
 extern "C" {
@@ -1513,10 +1505,6 @@ void AddChunkToRenderStack(particlechunkrendertype_s *, particlechunkrendertype_
 
 extern "C" i16 id_LANDSPEEDER;
 extern i32 CUTCAMONLY, GUNSHIPAHACK, netcamera, complexsockposition_forcesock, movegamecamera_forcesock;
-
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern EdInputContext * Input;
 extern "C" i32 edbri_nearest;
@@ -4367,44 +4355,10 @@ static void cbPtlDefaultCollEnv(eduimenu_s *menu, eduiitem_s *, u32) {
         i32 instance = edpp_ptls[edpp_nearest].instance_id;
         if (instance != -1) {
             debinftype *effect = debtab[debkeydata[instance].effect_index];
-#if defined(__SSE__)
-            const __m128 scale = _mm_set1_ps(10000.0f);
-            {
-                const __m64 *width = reinterpret_cast<const __m64 *>(&effect->width_keys[0]);
-                __m64 *collision = reinterpret_cast<__m64 *>(&effect->collision_keys[0]);
-                __m128 first = _mm_loadh_pi(_mm_loadl_pi(_mm_setzero_ps(), width), width + 1);
-                __m128 second = _mm_loadh_pi(_mm_loadl_pi(_mm_setzero_ps(), width + 2), width + 3);
-                __m128 times = _mm_shuffle_ps(first, second, _MM_SHUFFLE(2, 0, 2, 0));
-                __m128 values = _mm_shuffle_ps(first, second, _MM_SHUFFLE(3, 1, 3, 1));
-                values = _mm_div_ps(values, scale);
-                __m128 lower = _mm_unpacklo_ps(times, values);
-                __m128 upper = _mm_unpackhi_ps(times, values);
-                _mm_storel_pi(collision, lower);
-                _mm_storeh_pi(collision + 1, lower);
-                _mm_storel_pi(collision + 2, upper);
-                _mm_storeh_pi(collision + 3, upper);
-            }
-            {
-                const __m64 *width = reinterpret_cast<const __m64 *>(&effect->width_keys[4]);
-                __m64 *collision = reinterpret_cast<__m64 *>(&effect->collision_keys[4]);
-                __m128 first = _mm_loadh_pi(_mm_loadl_pi(_mm_setzero_ps(), width), width + 1);
-                __m128 second = _mm_loadh_pi(_mm_loadl_pi(_mm_setzero_ps(), width + 2), width + 3);
-                __m128 times = _mm_shuffle_ps(first, second, _MM_SHUFFLE(2, 0, 2, 0));
-                __m128 values = _mm_shuffle_ps(first, second, _MM_SHUFFLE(3, 1, 3, 1));
-                values = _mm_div_ps(values, scale);
-                __m128 lower = _mm_unpacklo_ps(times, values);
-                __m128 upper = _mm_unpackhi_ps(times, values);
-                _mm_storel_pi(collision, lower);
-                _mm_storeh_pi(collision + 1, lower);
-                _mm_storel_pi(collision + 2, upper);
-                _mm_storeh_pi(collision + 3, upper);
-            }
-#else
             for (i32 i = 0; i < 8; ++i) {
                 effect->collision_keys[i].time = effect->width_keys[i].time;
                 effect->collision_keys[i].value = effect->width_keys[i].value / 10000.0f;
             }
-#endif
         }
     }
     eduimenu_s *parent = menu->parent;
