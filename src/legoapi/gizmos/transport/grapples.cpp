@@ -158,7 +158,8 @@ static inline void Grapple_UpdateDynamicRope(GRAPPLE *grapple, GameObject_s *att
     Grapple_ResetShadow(grapple);
     Grapple_ClampRopeLength(grapple);
     Grapple_ResetRopePoints(grapple);
-    grapple->flags |= GRAPPLE_FLAG_ACTIVE | GRAPPLE_FLAG_VISIBLE;
+    grapple->active = 1;
+    grapple->visible = 1;
     grapple->has_terrain_platform = 1;
     grapple->activation_progress = 0.0f;
 }
@@ -170,8 +171,7 @@ static void Grapples_Update(void *world_ptr, void *, float) {
 
     GRAPPLE *grapple = world->grapples;
     for (i32 grapple_index = 0; grapple_index < world->grapple_count; ++grapple_index, ++grapple) {
-        if ((grapple->flags & (GRAPPLE_FLAG_ACTIVE | GRAPPLE_FLAG_VISIBLE)) ==
-            (GRAPPLE_FLAG_ACTIVE | GRAPPLE_FLAG_VISIBLE)) {
+        if (grapple->active && grapple->visible) {
             if (grapple->activation_progress > 0.0f) {
                 grapple->activation_progress -= FRAMETIME;
             }
@@ -190,7 +190,7 @@ static void Grapples_Update(void *world_ptr, void *, float) {
                 }
             }
 
-            if ((grapple->flags & GRAPPLE_FLAG_DISABLED) != 0) {
+            if (grapple->disabled) {
                 GameObject_s *occupant = Grapple_Occupied(grapple, NULL, NULL);
 
                 if (occupant != NULL) {
@@ -207,7 +207,7 @@ static void Grapples_Update(void *world_ptr, void *, float) {
                     } else {
                         GRAPPLE *occupied_grapple = static_cast<GRAPPLE *>(occupant->field_0x788);
                         attachment_source = &occupant->apiobj.collision_position;
-                        if ((occupied_grapple->flags & GRAPPLE_FLAG_DISABLED) == 0) {
+                        if (!occupied_grapple->disabled) {
                             attachment_source = &occupant->apiobj.upper_position;
                         }
                     }
@@ -290,7 +290,7 @@ static void Grapples_Update(void *world_ptr, void *, float) {
             } else {
                 grapple->attached_object = NULL;
             }
-            grapple->flags &= ~GRAPPLE_FLAG_VISIBLE;
+            grapple->visible = 0;
         }
     }
 }
@@ -307,7 +307,7 @@ static void Grapples_DrawList(WORLDINFO *world, GRAPPLE *grapples, i32 grapple_c
 
     for (i32 index = 0; index < grapple_count; ++index, ++grapples) {
         GRAPPLE *grapple = grapples;
-        if ((grapple->flags & GRAPPLE_FLAG_VISIBLE) == 0) {
+        if (!grapple->visible) {
             continue;
         }
 
@@ -319,19 +319,18 @@ static void Grapples_DrawList(WORLDINFO *world, GRAPPLE *grapples, i32 grapple_c
             NuSpecialDrawAt(&world->lev_objs[LEGOOBJ_GRAPPLE_HOOK].special, &matrix);
         }
 
-        if ((grapple->flags & GRAPPLE_FLAG_ACTIVE) == 0) {
+        if (!grapple->active) {
             continue;
         }
 
-        const u8 occupancy_flags = grapple->flags & (GRAPPLE_FLAG_DISABLED | GRAPPLE_FLAG_REVERSED);
-        if (occupancy_flags == GRAPPLE_FLAG_DISABLED) {
+        if (grapple->disabled && !grapple->reversed) {
             if (Grapple_Occupied(grapple, NULL, NULL) == NULL) {
                 rope_start = grapple->hook_position;
                 DrawRopeCurved(&rope_start, grapple->rope_points, 6, 0, NULL);
             }
         }
 
-        if ((grapple->flags & GRAPPLE_FLAG_DISABLED) == 0 || editor_active != 0) {
+        if (!grapple->disabled || editor_active != 0) {
             if (grapple->ground_position.y == 2000000.0f || LEGOOBJ_FLOORTARGET == -1 ||
                 world->lev_objs[LEGOOBJ_FLOORTARGET].active == 0) {
                 continue;
@@ -384,8 +383,7 @@ static char *Grapple_GetGizmoName(GIZMO *gizmo) {
 
 static i32 Grapple_GetOutput(GIZMO *gizmo, i32 output_index, i32) {
     GRAPPLE *grapple = static_cast<GRAPPLE *>(gizmo->object);
-    if ((grapple->flags & (GRAPPLE_FLAG_ACTIVE | GRAPPLE_FLAG_VISIBLE)) !=
-        (GRAPPLE_FLAG_ACTIVE | GRAPPLE_FLAG_VISIBLE)) {
+    if (!grapple->active || !grapple->visible) {
         return 0;
     }
     switch (output_index) {
@@ -413,7 +411,7 @@ static void Grapple_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo != NULL) {
         GRAPPLE *grapple = static_cast<GRAPPLE *>(gizmo->object);
         grapple->active = active != 0;
-        if ((grapple->flags & GRAPPLE_FLAG_ACTIVE) != 0) {
+        if (grapple->active) {
             grapple->activation_progress = 1.0f;
         }
     }
@@ -477,7 +475,8 @@ static void Grapples_Reset(void *world_ptr, void *, void *progress_ptr) {
         for (i32 index = 0; index < world->grapple_count; ++index, ++grapple) {
             GRAPPLE *rope_grapple = &world->grapples[index];
             Grapple_ResetRope(rope_grapple);
-            rope_grapple->flags |= GRAPPLE_FLAG_ACTIVE | GRAPPLE_FLAG_VISIBLE;
+            rope_grapple->active = 1;
+            rope_grapple->visible = 1;
             rope_grapple->has_terrain_platform = 0;
             rope_grapple->activation_progress = 0.0f;
 
@@ -564,12 +563,11 @@ static void Grapple_FindNearestInList(NUVEC *position, GRAPPLE *grapple, i32 cou
     for (i32 index = 0; index < count; ++index, ++grapple) {
         f32 distance;
         if (object != NULL) {
-            if ((grapple->flags & (GRAPPLE_FLAG_ACTIVE | GRAPPLE_FLAG_VISIBLE)) !=
-                    (GRAPPLE_FLAG_ACTIVE | GRAPPLE_FLAG_VISIBLE) ||
+            if (!grapple->active || !grapple->visible ||
                 (grapple->has_terrain_platform != 0 && grapple->attached_object == NULL)) {
                 continue;
             }
-            if ((grapple->flags & GRAPPLE_FLAG_DISABLED) != 0) {
+            if (grapple->disabled) {
                 if (Grapple_Occupied(grapple, NULL, NULL) != NULL) {
                     continue;
                 }
@@ -581,15 +579,15 @@ static void Grapple_FindNearestInList(NUVEC *position, GRAPPLE *grapple, i32 cou
                     continue;
                 }
             }
-            if ((grapple->flags & GRAPPLE_FLAG_REVERSED) != 0 &&
+            if (grapple->reversed &&
                 ((object->apiobj.character_data->game_character->flags_094[3] & 0x20) == 0 ||
-                 (grapple->flags & GRAPPLE_FLAG_DISABLED) == 0)) {
+                 !grapple->disabled)) {
                 continue;
             }
             if (!(object->apiobj.upper_position.y < grapple->shadow_probe_position.y)) {
                 continue;
             }
-            if ((grapple->flags & GRAPPLE_FLAG_DISABLED) != 0) {
+            if (grapple->disabled) {
                 if (!(object->apiobj.upper_position.y > grapple->hook_position.y - (0.1f + grapple->rope_length))) {
                     continue;
                 }
@@ -660,7 +658,7 @@ GRAPPLE *Grapple_FindNearestToPos(WORLDINFO *world, NUVEC *position) {
 
 void Grapple_DrawLine(GameObject_s *object) {
     GRAPPLE *grapple = static_cast<GRAPPLE *>(object->field_0x788);
-    if ((grapple->flags & GRAPPLE_FLAG_DISABLED) == 0 &&
+    if (!grapple->disabled &&
         object->apiobj.character_model->model_data_b[object->context_animation] != NULL &&
         AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 0, 0) == NULL) {
         return;
@@ -695,7 +693,7 @@ void Grapple_DrawLine(GameObject_s *object) {
     }
     NuRndrLine3d(vertices, SolidMtl3D, NULL);
     grapple = static_cast<GRAPPLE *>(object->field_0x788);
-    if ((grapple->flags & (GRAPPLE_FLAG_DISABLED | GRAPPLE_FLAG_REVERSED)) == GRAPPLE_FLAG_DISABLED) {
+    if (grapple->disabled && !grapple->reversed) {
         vertices[0].position = vertices[1].position;
         DrawRopeCurved(&vertices[0].position, grapple->rope_points, 6, 0, NULL);
     }
@@ -751,7 +749,7 @@ GRAPPLE *Grapple_AddDynamic(void *attached_object, i32 retain_attachment) {
         if (DynamicGrapple[index].attached_object == NULL) {
             DynamicGrapple[index].attached_object = static_cast<GameObject_s *>(attached_object);
             DynamicGrapple[index].retain_attachment = static_cast<u8>(retain_attachment);
-            DynamicGrapple[index].flags |= GRAPPLE_FLAG_VISIBLE;
+            DynamicGrapple[index].visible = 1;
             return &DynamicGrapple[index];
         }
     }
@@ -762,7 +760,7 @@ GRAPPLE *Grapple_RemoveDynamic(void *attached_object) {
     for (i32 index = 0; index < 4; ++index) {
         if (DynamicGrapple[index].attached_object == attached_object) {
             DynamicGrapple[index].attached_object = NULL;
-            DynamicGrapple[index].flags &= ~GRAPPLE_FLAG_VISIBLE;
+            DynamicGrapple[index].visible = 0;
             return &DynamicGrapple[index];
         }
     }
@@ -788,7 +786,7 @@ void Grapple_MoveCode(GameObject_s *object) {
                            (GRAPPLE_CURRENT->ground_position.y +                                                       \
                             (object->apiobj.upper_position.y - object->apiobj.lower_position.y) + 0.1f);               \
         (result) = ground_limit;                                                                                       \
-        if ((GRAPPLE_CURRENT->flags & GRAPPLE_FLAG_DISABLED) != 0) {                                                   \
+        if (GRAPPLE_CURRENT->disabled) {                                                                               \
             (result) = GRAPPLE_CURRENT->rope_length -                                                                  \
                        ((object->apiobj.upper_position.y - object->apiobj.lower_position.y) * 0.5f + 0.1f);            \
             (result) = MIN((result), ground_limit);                                                                    \
@@ -838,13 +836,13 @@ void Grapple_MoveCode(GameObject_s *object) {
         }
         object->context_animation_timer += FRAMETIME;
         if ((object->pad_gamepad->buttons_pressed & GAMEPAD_JUMP) != 0) {
-            if ((GRAPPLE_CURRENT->flags & GRAPPLE_FLAG_DISABLED) != 0)
+            if (GRAPPLE_CURRENT->disabled)
                 GRAPPLE_CURRENT->activation_progress = 1.0f;
             GRAPPLE_JUMP();
             GameCam_Blend(NULL, 0.5f, 0.0f, 1);
             return;
         }
-        if ((GRAPPLE_CURRENT->flags & 3) != 3 ||
+        if (!GRAPPLE_CURRENT->active || !GRAPPLE_CURRENT->visible ||
             (GRAPPLE_CURRENT->has_terrain_platform != 0 &&
              (GRAPPLE_CURRENT->attached_object == NULL || GRAPPLE_CURRENT->ground_position.y == 2000000.0f))) {
             GRAPPLE_CURRENT->activation_progress = 0.0f;
@@ -854,7 +852,7 @@ void Grapple_MoveCode(GameObject_s *object) {
         }
 
         const u16 input_angle = GamePad_InputAngle(object, object->pad_gamepad);
-        if (object->pad_gamepad->input_magnitude == 0.0f && (GRAPPLE_CURRENT->flags & GRAPPLE_FLAG_DISABLED) == 0) {
+        if (object->pad_gamepad->input_magnitude == 0.0f && !GRAPPLE_CURRENT->disabled) {
             if ((object->pad_gamepad->buttons_pressed & GAMEPAD_SPECIAL) != 0) {
                 if ((object->context_variant_flags & 1) != 0)
                     object->context_variant_flags &= ~1;
@@ -871,7 +869,7 @@ void Grapple_MoveCode(GameObject_s *object) {
             const i32 absolute_difference = abs(difference);
             if (absolute_difference <= 0x2000 || (object->field_0x107e & 2) != 0) {
                 down = true;
-                if (Grapple_RopeSwingRotate == 0 || (GRAPPLE_CURRENT->flags & GRAPPLE_FLAG_DISABLED) == 0)
+                if (Grapple_RopeSwingRotate == 0 || !GRAPPLE_CURRENT->disabled)
                     object->apiobj.movement_facing_angle = GRAPPLE_CURRENT->y_rotation;
             } else if (absolute_difference < 0x6000 && (object->field_0x107e & 1) == 0) {
                 swing = true;
@@ -880,7 +878,7 @@ void Grapple_MoveCode(GameObject_s *object) {
                                                            : static_cast<u16>(GRAPPLE_CURRENT->y_rotation - 0x4000);
             } else {
                 up = true;
-                if (Grapple_RopeSwingRotate == 0 || (GRAPPLE_CURRENT->flags & GRAPPLE_FLAG_DISABLED) == 0)
+                if (Grapple_RopeSwingRotate == 0 || !GRAPPLE_CURRENT->disabled)
                     object->apiobj.movement_facing_angle = static_cast<u16>(GRAPPLE_CURRENT->y_rotation + 0x8000);
             }
         }
@@ -903,12 +901,12 @@ void Grapple_MoveCode(GameObject_s *object) {
                 object->field_0x768 -= speed * FRAMETIME;
                 if (object->field_0x768 < 0.0f)
                     object->field_0x768 = 0.0f;
-                if (Grapple_RopeSwingRotate != 0 && (GRAPPLE_CURRENT->flags & GRAPPLE_FLAG_DISABLED) != 0)
+                if (Grapple_RopeSwingRotate != 0 && GRAPPLE_CURRENT->disabled)
                     object->apiobj.movement_facing_angle +=
                         static_cast<i32>(static_cast<u16>(Grapple_RopeSwingRotate) * FRAMETIME);
             }
             if (!(object->field_0x768 <= 0.0f) || GRAPPLE_CURRENT->has_terrain_platform != 0 ||
-                (GRAPPLE_CURRENT->flags & GRAPPLE_FLAG_DISABLED) != 0)
+                GRAPPLE_CURRENT->disabled)
                 object->airborne_action_duration = 0.0f;
             else {
                 object->airborne_action_duration += FRAMETIME;
@@ -931,7 +929,7 @@ void Grapple_MoveCode(GameObject_s *object) {
         } else if (object->grapple_swing_degrees <= 15) {
             if (!down) {
                 if (object->pad_gamepad->input_magnitude == 0.0f &&
-                    (GRAPPLE_CURRENT->flags & GRAPPLE_FLAG_DISABLED) == 0 && object->field_0x768 < 0.1f) {
+                    !GRAPPLE_CURRENT->disabled && object->field_0x768 < 0.1f) {
                     object->field_0x768 += 0.75f * FRAMETIME;
                     if (object->field_0x768 > 0.1f)
                         object->field_0x768 = 0.1f;
@@ -953,7 +951,7 @@ void Grapple_MoveCode(GameObject_s *object) {
                         object->grappling = 1;
                     }
                     object->airborne_action_duration = 0.0f;
-                    if (Grapple_RopeSwingRotate != 0 && (GRAPPLE_CURRENT->flags & GRAPPLE_FLAG_DISABLED) != 0)
+                    if (Grapple_RopeSwingRotate != 0 && GRAPPLE_CURRENT->disabled)
                         object->apiobj.movement_facing_angle +=
                             static_cast<i32>(static_cast<u16>(Grapple_RopeSwingRotate) * FRAMETIME);
                 } else {
@@ -1027,7 +1025,7 @@ void Grapple_MoveCode(GameObject_s *object) {
             return;
         if (!object->apiobj.player_controlled && object->can_use_object != grapple)
             return;
-        if ((grapple->flags & GRAPPLE_FLAG_DISABLED) == 0) {
+        if (!grapple->disabled) {
             if ((object->pad_gamepad->buttons_pressed & GAMEPAD_SPECIAL) == 0 &&
                 (object->panel_use_request != 4 || object->tube_entry_data == NULL)) {
                 SetHeadTarget(object, &grapple->hook_position, 4, 2.0f, 1.0f, 2.0f);
@@ -1045,7 +1043,7 @@ void Grapple_MoveCode(GameObject_s *object) {
         object->field_0x7a3 = 0;
         object->context_animation = LEGOACT_GRAPPLE_IDLE;
         object->field_0x768 = NuFabs(grapple->shadow_probe_position.y - object->apiobj.upper_position.y);
-        if ((grapple->flags & GRAPPLE_FLAG_DISABLED) == 0) {
+        if (!grapple->disabled) {
             object->context_variant_flags |= 1;
             object->apiobj.movement_facing_angle = static_cast<u16>(grapple->y_rotation + 0x8000);
         } else {
