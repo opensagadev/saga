@@ -735,12 +735,22 @@ void Torpedo_Shoot(GameObject_s *object) {
     NUVEC direction;
     const i32 angle = static_cast<u16>(BoltSys->shoot_direction(object, &direction));
     NUMTX matrix;
-    matrix.m00 = matrix.m22 = NU_COS_LUT(angle);
+    matrix.m00 = NU_COS_LUT(angle);
+    matrix.m01 = 0.0f;
+    matrix.m02 = -NU_SIN_LUT(angle);
+    matrix.m03 = 0.0f;
+    matrix.m10 = 0.0f;
+    matrix.m11 = 1.0f;
+    matrix.m12 = 0.0f;
+    matrix.m13 = 0.0f;
     matrix.m20 = NU_SIN_LUT(angle);
-    matrix.m02 = -matrix.m20;
-    matrix.m11 = matrix.m33 = 1.0f;
-    matrix.m01 = matrix.m03 = matrix.m10 = matrix.m12 = matrix.m13 = 0.0f;
-    matrix.m21 = matrix.m23 = matrix.m30 = matrix.m31 = matrix.m32 = 0.0f;
+    matrix.m21 = 0.0f;
+    matrix.m22 = NU_COS_LUT(angle);
+    matrix.m23 = 0.0f;
+    matrix.m30 = 0.0f;
+    matrix.m31 = 0.0f;
+    matrix.m32 = 0.0f;
+    matrix.m33 = 1.0f;
 
     if (WORLD != NULL && WORLD->area != NULL && (WORLD->area->flags & AREAFLAG_BONUS_AREA) != 0)
         Bolt_Add(object, &position, &matrix, 16, 0);
