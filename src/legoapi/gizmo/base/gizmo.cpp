@@ -941,12 +941,11 @@ GIZMO *GizmoFindByName(GIZMOSYS *gizmo_sys, i32 type_id, char *name) {
 }
 
 char *GizmoGetName(GIZMO *gizmo) {
-    GIZMOTYPES *types = gizmotypes;
-    if (types == NULL || gizmo == NULL || gizmo->type_id >= types->count) {
+    if (gizmotypes == NULL || gizmo == NULL || gizmo->type_id >= gizmotypes->count) {
         return NULL;
     }
 
-    GIZMOGETGIZMONAMEFN get_name = types->types[gizmo->type_id].fns.get_gizmo_name_fn;
+    GIZMOGETGIZMONAMEFN get_name = gizmotypes->types[gizmo->type_id].fns.get_gizmo_name_fn;
     if (get_name == NULL) {
         return NULL;
     }
