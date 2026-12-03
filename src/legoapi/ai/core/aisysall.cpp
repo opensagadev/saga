@@ -18217,7 +18217,7 @@ static __used__ void creatureEditor_cb_nacross(eduimenu_s *, eduiitem_s *item, u
     CreatureEditorRecord *creature = creatureEditor_Current();
     if (creature != nullptr) {
         creature->across_count = static_cast<i32>(reinterpret_cast<edui_slider_s *>(item)->value);
-        creatureEditor_Updated(reinterpret_cast<EDCREATURE_s *>(creature));
+        creatureEditor_Updated(reinterpret_cast<EDCREATURE_s *>(creatureEditor_Current()));
     }
 }
 
