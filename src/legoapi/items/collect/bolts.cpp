@@ -681,12 +681,10 @@ f32 Bolt_ObjTargetPosYAdjust(GameObject_s *object) {
 
 i32 Bolt_HitPartMode(BOLT_s *bolt) {
     if (bolt->owner != NULL) {
-        switch (bolt->owner->apiobj.field_0x27c) {
-            case 0:
-                return 4;
-            case 1:
-                return 5;
-        }
+        if (bolt->owner->apiobj.field_0x27c == 0)
+            return 4;
+        if (bolt->owner->apiobj.field_0x27c == 1)
+            return 5;
     }
     return 3;
 }

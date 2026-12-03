@@ -1063,15 +1063,12 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
     FreePlayModelCount = 0;
     FreePlayResidentCount = 0;
     FreePlayBonusCount = 0;
-    // Empty input must not leave a previous roster visible to category scans.
-    FreePlayModelList[0].model_id = -1;
     if (model1 == -1)
         model2 = -1;
     const i32 models[2] = {model1, model2};
-    // Area -1 has no resident/vehicle data; never form ADataList[-1].
-    AREADATA *data = area == -1 ? NULL : &ADataList[area];
-    const u16 area_flags = data == NULL ? 0 : data->flags;
-    if ((area_flags & 5) == 5) {
+    // ORIG_BUG: area -1 still reads ADataList[-1] here.
+    AREADATA *data = &ADataList[area];
+    if ((data->flags & 5) == 5) {
         for (i32 i = 0; i < 2; ++i)
             World_AddFreePlayModel(models[i]);
         Collection_GetIDList(&MiniKitCollection, 0x4000000, 0x4000000, ids, NULL, NULL, makefreeplaymodellist != 0);
@@ -1095,7 +1092,7 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
         }
     }
 
-    if (data != NULL && (flags & 0x10) == 0 && data->hub_player_ids != NULL) {
+    if (area != -1 && (flags & 0x10) == 0 && data->hub_player_ids != NULL) {
         for (i16 *id = data->hub_player_ids; *id != -1; ++id) {
             World_AddFreePlayModel(*id);
             // Retail counts resident entries, including a duplicate or one
@@ -1103,12 +1100,12 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
             ++FreePlayResidentCount;
         }
     }
-    if (data != NULL && (data->flags & 1) != 0) {
+    if ((data->flags & 1) != 0) {
         if ((data->flags & 4) == 0) {
             const i32 second = PlayerList[1];
             if (second == -1 || (CDataList[second].model_flags & 0x2000) == 0 || Collection_Got(second) == 0)
                 PlayerList[1] = PlayerList[0];
-            const i32 count = VehicleCollection.count_y < 340 ? VehicleCollection.count_y : 340;
+            const i32 count = VehicleCollection.count_y;
             for (i32 i = 0; i < count; ++i)
                 ids[i] = VehicleCollection.list[i].id;
             ids[count] = -1;
@@ -1318,7 +1315,8 @@ loadareadata_check:
 }
 
 i32 KillBoss(i32 character_id, i32 flag_index, float delay) {
-    u8 *flags = reinterpret_cast<u8 *>(LevFlag);
+    // LevFlag's 16 bytes viewed as per-boss state bytes.
+    u8(&flags)[16] = reinterpret_cast<u8(&)[16]>(LevFlag);
     switch (flags[flag_index]) {
     case 0:
         if (BossKilled(character_id) != NULL) {
@@ -1375,11 +1373,11 @@ i32 EffectOffProgress_Update(LEVEL_PROGRESS_s *progress, char *name, i32 visible
     if (visible != 0)
         return 0;
     for (i = 0; i < 12; ++i) {
-        if (progress->disabled_effect_names[i][0] == '\0')
+        if (progress->disabled_effect_names[i][0] == '\0') {
+            NuStrCpy(progress->disabled_effect_names[i], name);
             break;
+        }
     }
-    if (i < 12)
-        NuStrCpy(progress->disabled_effect_names[i], name);
     return 1;
 }
 
@@ -1848,15 +1846,15 @@ load_type_done:
         static const char *crawl_music[] = {
             "Ep1_TextCrawl", "Ep2_TextCrawl", "Ep3_TextCrawl", "Ep4_TextCrawl", "Ep5_TextCrawl", "Ep6_TextCrawl",
         };
-        const i32 episode = Area == -1 ? -1 : static_cast<i8>(ADataList[Area].episode_index);
-        if (!(Arcade == 0 && episode != -1)) {
-            GamePlayMusic(TITLES_LDATA, 0, &Game.options_save);
-        } else {
-            const i32 handle = music_man.GetTrackHandle(TRACK_CLASS_QUIET, crawl_music[episode]);
+        if (Arcade == 0 && Area != -1 && static_cast<i8>(ADataList[Area].episode_index) != -1) {
+            const i32 handle =
+                music_man.GetTrackHandle(TRACK_CLASS_QUIET, crawl_music[static_cast<i8>(ADataList[Area].episode_index)]);
             music_man.SelectTrackByHandle(TRACK_CLASS_QUIET, handle);
             if (music_man.GetTrackHandle(TRACK_CLASS_QUIET, NULL) != -1) {
                 music_man.PlayTrack(TRACK_CLASS_QUIET);
             }
+        } else {
+            GamePlayMusic(TITLES_LDATA, 0, &Game.options_save);
         }
     }
     bgPostRequest(LoadAreaData, NULL, NULL, 0);
@@ -2152,12 +2150,9 @@ void StoreLevelProgressFn(WORLDINFO_s *world, LEVEL_PROGRESS_s *progress, i32 ar
         if (NuStrLen(processor.name) == 0)
             continue;
         for (i32 j = 0; j < 32; ++j) {
-            if (NuStrLen(progress->scripts[j].name) == 0) {
-                NuStrCpy(world->level_progress->scripts[j].name, processor.name);
-                for (i32 k = 0; k < 4; ++k)
-                    progress->scripts[j].params[k] = processor.processor.params[k];
-                break;
-            } else if (NuStrICmp(progress->scripts[j].name, processor.name) == 0) {
+            if (NuStrLen(progress->scripts[j].name) == 0 || NuStrICmp(progress->scripts[j].name, processor.name) == 0) {
+                if (NuStrLen(progress->scripts[j].name) == 0)
+                    NuStrCpy(world->level_progress->scripts[j].name, processor.name);
                 for (i32 k = 0; k < 4; ++k)
                     progress->scripts[j].params[k] = processor.processor.params[k];
                 break;
@@ -2249,16 +2244,19 @@ void CalculateWorldSize(WORLDINFO *world) {
         // Retail walks the boxes as consecutive first/second vectors.
         NUVEC4 *first = &((NUVEC4 *)scene->portal_boxes)[i];
         NUVEC4 *second = &((NUVEC4 *)scene->portal_boxes)[i + 1];
-        NUVEC box_maximum = *(NUVEC *)second;
-        NUVEC box_minimum = *(NUVEC *)first;
+        NUVEC box_minimum;
+        NUVEC box_maximum;
         if (scene->display_list != NULL &&
             (scene->display_list->render_buffer & NUDL_SCENE_RENDER_FLAG_CENTER_EXTENT_BOUNDS) != 0) {
             box_minimum.x = first->x - second->x;
             box_minimum.y = first->y - second->y;
             box_minimum.z = first->z - second->z;
             box_maximum.x = first->x + second->x;
-            box_maximum.z = first->z + second->z;
             box_maximum.y = first->y + second->y;
+            box_maximum.z = first->z + second->z;
+        } else {
+            box_minimum = *(NUVEC *)first;
+            box_maximum = *(NUVEC *)second;
         }
         if (box_minimum.x < minimum.x) {
             minimum.x = box_minimum.x;

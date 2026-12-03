@@ -229,7 +229,7 @@ void SetPodMergeAnims(ANIMPACKET_s *packet, i32 index) {
     a->frame = frame;
     float m = pod_animtime[index];
     a->time = m;
-    a->time_secondary = m;
+    a->time2 = m;
     a->field_0x44 = fabsf(pod_roll[index]);
 }
 
@@ -247,11 +247,8 @@ static __used__ void PodRaceSnipersUpdate(void) {
     static i32 player_ix;
     i32 bolttype = (WORLD->current_level == PODSPRINTA_LDATA) ? 0x29 : 0x28;
     BOLTTYPE_s *type = BoltType_FindByID(bolttype, WORLD);
-    i32 n = PodRace_nsnipers;
-    if (n <= 0 || max_nsnipers <= 0)
-        return;
     SNIPER_s *s = PodRace_snipers;
-    for (i32 i = 0; i < n && i < max_nsnipers; i++, s++) {
+    for (i32 i = 0; i < PodRace_nsnipers && i < max_nsnipers; i++, s++) {
         i32 in_range = 0;
         for (i32 j = 0; j < 2; ++j) {
             GameObject_s *target = Player[j];
@@ -281,7 +278,8 @@ static __used__ void PodRaceSnipersUpdate(void) {
                     }
                     if (player_ix == 0)
                         target = player;
-                    if (target == NULL || type == NULL)
+                    // ORIG_BUG: the bolt type lookup is not null-checked.
+                    if (target == NULL)
                         continue;
                     CalculateInterceptVector(&s->prev, &target->apiobj.collision_position, &target->apiobj.velocity,
                                              type->field_10, &aim, NULL);
@@ -306,7 +304,6 @@ static __used__ void PodRaceSnipersUpdate(void) {
                 NuMtxRotateY(&mtx, (u16)temp_yrot);
                 Bolt_Add(NULL, &PodRace_snipers[i].prev, &mtx, bolttype, 0);
             }
-            n = PodRace_nsnipers;
         }
     }
 }
@@ -1183,19 +1180,18 @@ i32 PodSeekTuskanCutSound() {
 
 void PodRaceBUpdate(WORLDINFO_s *world) {
     if (Lap == 2) {
-        GAMECAMERA_s *gamcam = GameCam;
-        CUTINFO *cut = (CUTINFO *)mushroom0_cut;
         if (PodRace->mushroom_timer > 1.0f && mushroom_collapse != 0) {
             switch (LevFlag.mushroom_state) {
                 case 0:
-                    if (!(gamcam->sock_position.distance <= mushroom0_along)) {
+                    if (GameCam->sock_position.distance > mushroom0_along) {
                         NewCutScene(NULL, world->cutscene_sys, "ep1_podrace_mushroom0", 1);
                         LevFlag.mushroom_state = 1;
                     }
                     break;
                 case 1:
-                    if (cut != NULL && cut->instance != NULL &&
-                        (static_cast<instNUGCUTSCENE_s *>(cut->instance)->flags_89 & 0x10)) {
+                    // ORIG_BUG: the cutscene instance is not null-checked.
+                    if (mushroom0_cut != NULL &&
+                        (static_cast<instNUGCUTSCENE_s *>(mushroom0_cut->instance)->flags_89 & 0x10)) {
                         NewCutScene(NULL, world->cutscene_sys, "EP1_PODRACE_MUSHROOM1", 1);
                         mushroom_countdown = mushroom_time_available;
                         LevFlag.mushroom_state = 2;
@@ -1213,7 +1209,7 @@ void PodRaceBUpdate(WORLDINFO_s *world) {
                                 mushroom_time_available = mushroom_max_time_available;
                         }
                         LevFlag.mushroom_state = 4;
-                    } else if (gamcam->sock_position.distance > mushroom2_along) {
+                    } else if (GameCam->sock_position.distance > mushroom2_along) {
                         LevFlag.mushroom_state = 3;
                     }
                     break;
@@ -1505,17 +1501,19 @@ void PodRaceCReset(WORLDINFO_s *world) {
         case 3:
             podrace_section = 8;
             break;
-        default:
-            break;
     }
     pod_pacemaker = 0;
     PodRaceSnipersReset();
     CUTINFO *cs = CutScene_Find(world->cutscene_sys, "ep1_podrace_avalanche");
     if (cs != NULL) {
-        if (Lap == 2)
-            NewCutScene(cs, world->cutscene_sys, 0, 1);
-        else if (Lap == 3)
-            CutScene_SnapToEnd(cs);
+        switch (Lap) {
+            case 2:
+                NewCutScene(cs, world->cutscene_sys, 0, 1);
+                break;
+            case 3:
+                CutScene_SnapToEnd(cs);
+                break;
+        }
     }
 }
 
@@ -1990,7 +1988,7 @@ void PodSprintA_Panel(WORLDINFO_s *world) {
         if (ps->speed > 0.0f) {
             if (Paused == 0 && podstartracealpha < 1.0f)
                 podstartracealpha =
-                    podstartracealpha + FRAMETIME * 2.0f < 1.0f ? podstartracealpha + FRAMETIME * 2.0f : 1.0f;
+                    podstartracealpha + FRAMETIME * 2.0f > 1.0f ? 1.0f : podstartracealpha + FRAMETIME * 2.0f;
             podlapalpha = 0.0f;
         } else {
             float seek_arg = 1.0f;

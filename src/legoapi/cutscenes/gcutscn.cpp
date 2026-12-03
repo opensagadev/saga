@@ -465,13 +465,12 @@ static void copyAnims(NUGCUTSCENE_s *destination, NUGCUTSCENE_s *source) {
 static __attribute__((noinline)) void instNuGCutTriggerSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
     instNUGCUTTRIGGERSYS_s *trigger_instance = instance->trigger_instance;
     NUGCUTTRIGGERSYS_s *system = instance->cutscene->trigger_system;
+    u8 value;
     for (i32 i = 0; i < system->event_count; ++i) {
         NUGCUTTRIGGEREVENT_s *event = &system->events[i];
         if (event->state_animation == NULL) {
             continue;
         }
-        // Retail realigns the frame (and esp,-16) and keeps this out-parameter in a 16-byte aligned slot.
-        u8 value __attribute__((aligned(16)));
         if (StateAnimEvaluate(event->state_animation, reinterpret_cast<u8 *>(&trigger_instance->event_states[i]),
                               &value, frame) == 0) {
             continue;
@@ -632,12 +631,12 @@ extern "C" {
                 usize stream_buffer = ALIGN(cutscene->field_4c + buf->addr, 0x10);
                 cutscene->stream_buffer_0 = reinterpret_cast<NUGCUTSCENE_s *>(stream_buffer);
                 stream_buffer += cutscene->stream_buffer_size;
-                if (NumCommonStreamingBuffers != 0) {
-                    buf->addr = stream_buffer + 0x400;
-                } else {
+                if (NumCommonStreamingBuffers == 0) {
                     stream_buffer = ALIGN(stream_buffer + 0x400, 0x10);
                     cutscene->stream_buffer_1 = reinterpret_cast<NUGCUTSCENE_s *>(stream_buffer);
                     buf->addr = stream_buffer + cutscene->stream_buffer_size + 0x400;
+                } else {
+                    buf->addr = stream_buffer + 0x400;
                 }
                 const i32 length = NuStrLen(name);
                 char *filename = reinterpret_cast<char *>(buf->void_ptr);
@@ -729,6 +728,7 @@ extern "C" {
     }
 
     void NuGCutSceneFixUp(NUGCUTSCENE_s *cutscene, NUGSCN *scene, i32 flags, i32 area) {
+        nuhspecial_s special;
         if (cutscene == NULL) {
             return;
         }
@@ -742,7 +742,6 @@ extern "C" {
             if (scene != NULL) {
                 for (i32 i = 0; i < rigid_system->count; ++i) {
                     NUGCUTRIGID_s *rigid = &rigid_system->rigids[i];
-                    nuhspecial_s special __attribute__((aligned(16)));
                     if (NuSpecialFind(scene, &special, rigid->name, 1) != 0) {
                         rigid->flags |= 4;
                         rigid->scene = special.scene;
@@ -2516,11 +2515,11 @@ i32 instNuGCutGetNextRigidInfo(instNUGCUTSCENE_s *instance, float frame, i32 ind
 }
 
 i32 GetIntCurveVal(ani3_animheader_s *animation, f32 *values, i32 curve) {
-    if (animation->curve_types[curve] == 10) {
-        return reinterpret_cast<i32 *>(values)[curve];
+    if (animation->curve_types[curve] != 10) {
+        const f32 value = values[curve];
+        return static_cast<i32>(value < 0.0f ? value - 0.5f : value + 0.5f);
     }
-    const f32 value = values[curve];
-    return static_cast<i32>(value < 0.0f ? value - 0.5f : value + 0.5f);
+    return reinterpret_cast<i32 *>(values)[curve];
 }
 
 void NuGCutCharAnimProcess_3(NUGCUTCHAR_s *character, f32 frame, NUMTX *matrix, i32 *visible, u32 *animation_index,
@@ -3004,13 +3003,13 @@ static void instNuGCutRigidSysRender(instNUGCUTSCENE_s *instance, float frame, i
 
     for (i32 i = 0; i < system->count; ++i) {
         NUGCUTRIGID_s *rigid = &system->rigids[i];
-        instNUGCUTRIGID_s *inst_rigid = &rigid_instance->rigids[i];
         if ((rigid->flags & 2) == 0) {
             continue;
         }
         if ((rigid->flags & 4) == 0) {
             continue;
         }
+        instNUGCUTRIGID_s *inst_rigid = &rigid_instance->rigids[i];
         if (rigid->state_animation != NULL &&
             StateAnimEvaluate(rigid->state_animation, &inst_rigid->state_index, &visible, frame) != 0) {
             if (visible != 0) {

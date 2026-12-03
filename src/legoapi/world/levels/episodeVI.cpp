@@ -1140,19 +1140,21 @@ void JabbasPalaceE_Update(WORLDINFO_s *world) {
             }
         }
     }
-    GIZMOBLOWUP_s *blowup = LevGizmo[0] != NULL ? static_cast<GIZMOBLOWUP_s *>(LevGizmo[0]->object) : NULL;
-    if (blowup != NULL && (blowup->status_flags & 1) != 0) {
+    GIZMO *gizmo = LevGizmo[0];
+    if (gizmo != NULL && gizmo->object != NULL &&
+        (static_cast<GIZMOBLOWUP_s *>(gizmo->object)->status_flags & 1) != 0) {
         if (LevFlag[6] == 0) {
-            PlaySfx("exp_minecart", &blowup->position);
+            PlaySfx("exp_minecart", &static_cast<GIZMOBLOWUP_s *>(gizmo->object)->position);
             LevFlag[6] = 1;
         }
     } else {
         LevFlag[6] = 0;
     }
-    blowup = LevGizmo[1] != NULL ? static_cast<GIZMOBLOWUP_s *>(LevGizmo[1]->object) : NULL;
-    if (blowup != NULL && (blowup->status_flags & 1) != 0) {
+    gizmo = LevGizmo[1];
+    if (gizmo != NULL && gizmo->object != NULL &&
+        (static_cast<GIZMOBLOWUP_s *>(gizmo->object)->status_flags & 1) != 0) {
         if (LevFlag[7] == 0) {
-            PlaySfx("exp_minecart", &blowup->position);
+            PlaySfx("exp_minecart", &static_cast<GIZMOBLOWUP_s *>(gizmo->object)->position);
             LevFlag[7] = 1;
         }
     } else {
@@ -1434,7 +1436,7 @@ void SarlaccPitB_Update(WORLDINFO_s *world) {
                 NUVEC *position = NuSpecialGetPos(&sarlaccdisco.flash[sarlaccdisco.first_panel]);
                 for (i32 index = 0; index < 8; ++index) {
                     GameObject_s *object = Player[index];
-                    if (object != NULL && (~object->apiobj.field_0x1f8 & 0x1001) == 0 &&
+                    if (object != NULL && (object->apiobj.field_0x1f8 & 0x1001) == 0x1001 &&
                         object->apiobj.field_0x27d != 0) {
                         f32 dx = position->x - object->apiobj.position.x;
                         f32 dz = position->z - object->apiobj.position.z;
@@ -1459,7 +1461,7 @@ void SarlaccPitB_Update(WORLDINFO_s *world) {
                 position = NuSpecialGetPos(&sarlaccdisco.flash[sarlaccdisco.second_panel]);
                 for (i32 index = 0; index < 8; ++index) {
                     GameObject_s *object = Player[index];
-                    if (object != NULL && (object->apiobj.field_0x1f8 & 0x1001) == 0x1001 &&
+                    if (object != NULL && (~object->apiobj.field_0x1f8 & 0x1001) == 0 &&
                         object->apiobj.field_0x27d != 0) {
                         f32 dx = position->x - object->apiobj.position.x;
                         f32 dz = position->z - object->apiobj.position.z;
