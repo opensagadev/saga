@@ -7933,10 +7933,10 @@ NUVEC *GetZapOrigin(GameObject_s *object) {
         i32 joint = config->weapon_shoot_joints[0];
         if (joint == -1 || object->apiobj.character_model->points_of_interest[joint] == NULL) {
             joint = config->weapon_joints[0];
+            if (joint == -1 || object->apiobj.character_model->points_of_interest[joint] == NULL)
+                return &object->apiobj.collision_position;
         }
-        if (joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
-            return reinterpret_cast<NUVEC *>(&object->joint_matrices[joint].m30);
-        }
+        return reinterpret_cast<NUVEC *>(&object->joint_matrices[joint].m30);
     }
     return &object->apiobj.collision_position;
 }
