@@ -459,7 +459,7 @@ void TatooineA_Init(WORLDINFO_s *world) {
     LevAIPathNode[0] = AIPathFindNode(world->ai_sys, NULL, "force1_b");
 
     i32 direction;
-    LevPathCnx[0] = AIPAthFindPathCnx(world->ai_sys, NULL, "force1_b", "force1_a", &direction);
+    LevPathCnx[0] = AIPAthFindPathCnx(world->ai_sys, NULL, "force1_a", "force1_b", &direction);
     LevPathCnx[1] = AIPAthFindPathCnx(world->ai_sys, NULL, "force1_b", "force1_c", &direction);
 
     GIZFORCE_s *force = GizForce_FindByName(world->giz_force_sys, "force16");
@@ -866,7 +866,7 @@ void TatooineD_Init(WORLDINFO_s *world) {
     if (direction)
         LevPathCnxDir |= 1;
 
-    LevPathCnx[1] = AIPAthFindPathCnx(world->ai_sys, NULL, "box1_c", "box1_b", &direction);
+    LevPathCnx[1] = AIPAthFindPathCnx(world->ai_sys, NULL, "box1_a", "box1_b", &direction);
     if (direction)
         LevPathCnxDir |= 2;
 }
@@ -887,10 +887,11 @@ void TatooineD_Update(WORLDINFO_s *world) {
         AIPATHCNX_s *first = static_cast<AIPATHCNX_s *>(LevPathCnx[0]);
         AIPATHCNX_s *second = static_cast<AIPATHCNX_s *>(LevPathCnx[1]);
         u32 direction = LevPathCnxDir;
+        u32 first_dir = direction & 1;
         if (second->traversal_flags[(direction >> 1) & 1] & 0x08000000)
-            first->traversal_flags[direction & 1] |= 0x80000000;
+            first->traversal_flags[first_dir] |= 0x80000000;
         else
-            first->traversal_flags[direction & 1] &= ~0x80000000;
+            first->traversal_flags[first_dir] &= ~0x80000000;
     }
 }
 
@@ -1255,7 +1256,7 @@ void DeathStarEscapeC_Update(WORLDINFO_s *) {
 }
 
 void DeathStarEscapeD_Update(WORLDINFO_s *) {
-    NUVEC position = {0.0f, -5.5f, 0.0f};
+    NUVEC position = {0.0f, -5.5f};
     position.x = QRAND_FLOAT() * 4.0f + 32.5f;
     position.z = QRAND_FLOAT() * 4.0f + 12.5f;
     LevChatterSfx("Dianoga_Groan", &position);
