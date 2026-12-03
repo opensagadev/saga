@@ -875,7 +875,7 @@ void UpdateLastSafePosition(GameObject_s *object) {
             terrain_object->apiobj.position.y > 0.7f)
             unsafe = true;
         do {
-            if ((object->field_0xf00 & 4) != 0)
+            if (object->skip_safe_position)
                 break;
             const i8 context = object->character_context;
             if ((CInfo[context].flags & (8ull << 32)) != 0)
@@ -940,7 +940,7 @@ safe_position_done:
             ClearLastSafeTakeoverSource(object);
         api.last_safe_position = api.respawn_position;
     }
-    object->field_0xf00 &= ~4;
+    object->skip_safe_position = 0;
 }
 
 void GameObjectSetCanUse(GameObject_s *object, void *target, unsigned char action, unsigned char, float parameter) {

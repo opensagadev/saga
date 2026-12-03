@@ -215,7 +215,7 @@ void DestroyCable(CABLE_s *cable) {
 void ReleaseCable(CABLE_s *cable, i32 snapped) {
     cable->released = 1;
     if (cable->target != NULL) {
-        cable->target->field_0xf00 &= static_cast<u8>(~0x20u);
+        cable->target->time_based_update_disabled = 0;
         cable->target->field_0xf01 &= static_cast<u8>(~2u);
     }
     if (snapped) {
@@ -470,7 +470,7 @@ void UpdateCables() {
                     NuVecAdd(&cable->target->apiobj.velocity, &cable->target->apiobj.velocity, &target_impulse);
                     if (cable->total_length > tow_length) {
                         cable->pull_time += FRAMETIME;
-                        cable->target->field_0xf00 |= 0x20;
+                        cable->target->time_based_update_disabled = 1;
                     } else {
                         cable->pull_time = 0.0f;
                     }

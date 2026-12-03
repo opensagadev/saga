@@ -849,7 +849,7 @@ void EmperorFightA_Update(WORLDINFO_s *world) {
                     (player->apiobj.ai_area_mask & EmperorFloorAreaMask(world)) &&
                     player->apiobj.collision_position.x < 1.5f) {
                     player->apiobj.last_safe_position.x = 1.5f;
-                    player->field_0xf00 |= 4;
+                    player->skip_safe_position = 1;
                     player->apiobj.respawn_position.x = 1.5f;
                 }
             }
@@ -859,7 +859,7 @@ void EmperorFightA_Update(WORLDINFO_s *world) {
                     (player->apiobj.ai_area_mask & EmperorFloorAreaMask(world)) &&
                     player->apiobj.collision_position.x < 1.5f) {
                     player->apiobj.last_safe_position.x = 1.5f;
-                    player->field_0xf00 |= 4;
+                    player->skip_safe_position = 1;
                     player->apiobj.respawn_position.x = 1.5f;
                 }
             }

@@ -482,7 +482,7 @@ void MechTouchUIPartySelector_OnRelease_Callback(MechTouchUIElement &element, To
         for (i32 i = 0; i < 8; ++i) {
             GameObject_s *target = Player[i];
             if (target != NULL && target->id == icon.character_id) {
-                if (target->field_0xf00 & 2) {
+                if (target->can_be_carried) {
                     TakeOver2GetIn(target, player);
                     GameAudio_PlaySfx(0x21, NULL, 0, 0);
                 } else {

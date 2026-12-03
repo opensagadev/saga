@@ -104,7 +104,7 @@ static __attribute__((noinline)) GameObject_s *Tag_FindGameObject_TRANSFER(GameO
         }
         const i8 context = candidate->character_context;
         if (context == 0x17 || context == 0x3d || (CInfo[context].flags & 0x8000) != 0 ||
-            ((candidate->field_0xf00 & 2) != 0 && object->id != id_LUKESKYWALKERDAGOBAH)) {
+            (candidate->can_be_carried && object->id != id_LUKESKYWALKERDAGOBAH)) {
             continue;
         }
         NUVEC direction;
@@ -128,7 +128,7 @@ static i32 Tag_FindNextPlayer(GameObject_s *object) {
         GameObject_s *candidate = &Obj[index];
         if (candidate == object || candidate == NULL || (candidate->apiobj.field_0x1f8 & 0x1001) != 0x1001 ||
             candidate->apiobj.field_0x287 != 0 || candidate->apiobj.field_0x27c == -1 ||
-            (candidate->tag_flags & 2) != 0 || (candidate->field_0xf00 & 2) != 0 ||
+            (candidate->tag_flags & 2) != 0 || candidate->can_be_carried ||
             (CInfo[candidate->character_context].flags & 0x800) != 0)
             continue;
         return candidate->apiobj.field_0x27c;
@@ -482,7 +482,7 @@ void ReleaseTakeOver(GameObject_s *self, i32) {
     u8 object_set = object->ai.creature_set;
     u8 rider_flag = rider->apiobj.script_enabled;
     u8 object_flag = object->apiobj.script_enabled;
-    if ((rider->field_0xf00 & 2) == 0 && (TagCode(rider, object, 1, 0, 0) == 0))
+    if (!rider->can_be_carried && (TagCode(rider, object, 1, 0, 0) == 0))
         return;
     object_script.process.creature_set = object_set;
     memcpy(&rider->ai, &object_script, sizeof(object_script));
@@ -572,7 +572,7 @@ void TakeOverGameObject2(GameObject_s *rider, GameObject_s *vehicle, i32 blend_c
         (vehicle->apiobj.flags_low & 1) == 0 || rider->field_0xcc0 != NULL || vehicle->field_0xcc0 != NULL) {
         return;
     }
-    if ((rider->field_0xf00 & 2) != 0) {
+    if (rider->can_be_carried) {
         if (TakeOverYoda(rider, vehicle, blend_camera, 1) != 2)
             return;
     } else {
@@ -751,7 +751,7 @@ void Tag_Check(GameObject_s *object) {
                         }
                         if (target != NULL) {
                             no_target = 0;
-                            if ((target->field_0xf00 & 2) != 0) {
+                            if (target->can_be_carried) {
                                 TakeOver2GetIn(target, object);
                             } else if (!object->apiobj.player_controlled || !target->apiobj.player_controlled) {
                                 result = TagCode(object, target, 0, 0, 1);
@@ -782,7 +782,7 @@ void Tag_Check(GameObject_s *object) {
             if ((target->apiobj.field_0x1f8 & 0x1001) != 0x1001) {
                 object->pending_tag_target = NULL;
             } else {
-                result = (object->field_0xf00 & 2) != 0 ? TakeOverYoda(object, target, 0, 1)
+                result = object->can_be_carried ? TakeOverYoda(object, target, 0, 1)
                                                         : TagCode(object, target, (object->tag_flags >> 3) & 1, 0, 1);
             }
         }
@@ -878,7 +878,7 @@ __attribute__((force_align_arg_pointer)) void TakeOverCode(GameObject_s *object,
         if (object->character_context == 0x3b) {
             if (!(players_cannot_exit_speeder != 0 && target->id == id_SPEEDERBIKE)) {
                 u32 buttons = target->pad_gamepad->buttons_pressed;
-                if ((object->field_0xf00 & 2) != 0)
+                if (object->can_be_carried)
                     buttons &= ~GAMEPAD_JUMP;
                 if (target->character_context != 0x2a && (buttons & (GAMEPAD_JUMP | GAMEPAD_TAG)) != 0) {
                     ReleaseTakeOver(object, 1);

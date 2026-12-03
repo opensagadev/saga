@@ -1497,7 +1497,7 @@ void Players_Init(void) {
                     g->field_0xec8 = 0;
                     g->ai.field_0x1e5 &= 0xaf;
                     g->made_noise = 0;
-                    g->field_0xf00 |= 0x40;
+                    g->reset_grounding = 1;
                     g->been_hit = 0;
                 }
             }
@@ -1921,7 +1921,7 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
         }
 
         if (obj->apiobj.field_0x27c != -1) {
-            obj->field_0xf00 |= 0x40;
+            obj->reset_grounding = 1;
         }
 
         ResetPlayerMoves(obj);
@@ -2636,8 +2636,8 @@ void TerrainPlayer(GameObject_s *object) {
                 retain_floor = (api.field_0x1f8 & 0x10) != 0;
             } else {
                 retain_floor = !ai_controlled && (api.field_0x1f8 & 0x10) != 0;
-                if ((object->field_0xf00 & 0x40) != 0) {
-                    object->field_0xf00 &= static_cast<u8>(~0x40u);
+                if (object->reset_grounding) {
+                    object->reset_grounding = 0;
                     shadow_grounding = true;
                 } else {
                     shadow_grounding = (api.field_0x1f8 & 8) != 0;

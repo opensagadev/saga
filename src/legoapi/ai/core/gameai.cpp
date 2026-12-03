@@ -2023,7 +2023,6 @@ void GameAIProcess() {
     for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
         NUVEC direction;
         i32 ground_checks;
-        u8 ai_update_flags;
         GAMEPAD_s *pad;
         const u16 character_flags = APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER;
         object->active_trigger_set = NULL;
@@ -2077,7 +2076,7 @@ void GameAIProcess() {
                 object->ai.opponent_metric = 1.0e9f;
                 object->ai.opponent = NULL;
             }
-            if ((object->field_0xf00 & GAME_OBJECT_AI_UPDATE_PROCESS) != 0)
+            if (object->ai_update_this_frame)
                 AISysUpdateCharacterPathPos(WORLD->ai_sys, &object->apiobj, &object->ai, ground_checks,
                                             object->ai_elapsed_time);
             continue;
@@ -2094,10 +2093,7 @@ void GameAIProcess() {
             pad->unknown_20 = 0;
         }
         awareness |= object->apiobj.ai_awareness_mask;
-        // Network-controlled objects use the direct field test above. The
-        // scripted path snapshots its update flags after resetting the pad.
-        ai_update_flags = object->field_0xf00;
-        if ((ai_update_flags & GAME_OBJECT_AI_UPDATE_PROCESS) != 0) {
+        if (object->ai_update_this_frame) {
             object->script_fire_target = NULL;
             object->attack_this_frame = object->can_attack;
             object->action_pressed = 0;
@@ -2109,7 +2105,7 @@ void GameAIProcess() {
             object->fire_lead_target = 0;
         }
         AISysProcessCharacter(WORLD->ai_sys, &object->apiobj, &object->ai, ground_checks, object->ai_elapsed_time, 0,
-                              (ai_update_flags >> 3) & 1);
+                              object->ai_update_this_frame);
         goto ai_precombat;
     ai_combat:
         if ((object->apiobj.field_0x1f8 & 0x180) != 0x80) {

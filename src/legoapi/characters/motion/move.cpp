@@ -1446,7 +1446,7 @@ static void AwkwardShapeCode(GameObject_s *object) {
                 f32 radius = radii[i];
                 NUVEC *position = NUMTX_GET_ROW_VEC(&object->joint_matrices[joints[i]], 3);
                 PushAway(position, radius, NULL, NULL, NULL, object, 2.0f, 5);
-                if (flags[i] != 0 && (object->apiobj.player_controlled || static_cast<i8>(object->field_0xf00) < 0)) {
+                if (flags[i] != 0 && (object->apiobj.player_controlled || object->awkward_shape_override)) {
                     NUVEC displacement;
                     NUVEC extension;
                     NUVEC hit_position;
@@ -2140,7 +2140,7 @@ static void PooCode(GameObject_s *object) {
         }
 
         if ((object->pad_gamepad->buttons_pressed & GAMEPAD_SPECIAL) == 0 ||
-            ((object->field_0xf00 & 0x10) == 0 || static_cast<u8>(object->apiobj.field_0x27c) > 1)) {
+            (!object->ai_update_every_frame || static_cast<u8>(object->apiobj.field_0x27c) > 1)) {
             object->force_use_volume = 0.0f;
             return;
         }
@@ -2588,7 +2588,7 @@ void PreResetCode(GameObject_s *obj) {
 
     DrawOffsetCode(obj, 0);
 
-    if ((obj->field_0xf00 & 8) != 0) {
+    if (obj->ai_update_this_frame) {
         obj->field_0xe22 &= 0xf7;
         obj->weapon_trail_offset.x = (f32)qrand() * sPreResetMulA * sPreResetMulB - sPreResetSubC;
         obj->weapon_trail_offset.y = (f32)qrand() * sPreResetMulA * sPreResetMulB - sPreResetSubC;

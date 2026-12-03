@@ -1263,13 +1263,15 @@ typedef struct GameObject_s {
     u8 can_take_over : 1;
     u8 high_collision_priority : 1;
     union {
-        u8 field_0xf00; // 0x0f00
+        u8 field_0xf00; // 0x0f00, GAME_OBJECT_AI_UPDATE_FLAGS
         struct {
             u8 dont_aim_at : 1;
             u8 can_be_carried : 1;
-            u8 : 3;
+            u8 skip_safe_position : 1;
+            u8 ai_update_this_frame : 1;
+            u8 ai_update_every_frame : 1;
             u8 time_based_update_disabled : 1;
-            u8 : 1;
+            u8 reset_grounding : 1;
             u8 awkward_shape_override : 1;
         };
     };
@@ -1474,6 +1476,8 @@ DECOMP_ASSERT(sizeof(GameObject_s) == 0x10e4, "GameObject size");
 DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, field_0xefb) == 0xefb, "GameObject 0xefb flags offset");
 DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, field_0xefc) == 0xefc, "GameObject 0xefc flags offset");
 DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, edge_stop_requests) == 0xf05, "GameObject flags end offset");
+DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, field_0xf00) == 0xf00,
+              "GameObject update flags must preserve the 32-bit ABI");
 DECOMP_ASSERT(offsetof(GameObject_s, turn_braking) == 0xd98, "GameObject turn braking offset");
 DECOMP_ASSERT(offsetof(GameObject_s, field_0xdb0) == 0xdb0, "GameObject protocol-droid movement field offset");
 DECOMP_ASSERT(sizeof(AIPACKET) == 0x208, "AIPACKET size");
@@ -1653,8 +1657,6 @@ DECOMP_ASSERT(offsetof(GameObject_s, weapon_scale) == 0xd30, "GameObject weapon 
 DECOMP_ASSERT(offsetof(GameObject_s, sabre_flags) == 0xe33, "GameObject sabre flags offset");
 DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, sabre_flags) == 0xe33,
               "GameObject sabre flags must preserve the 32-bit ABI");
-DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, field_0xf00) == 0xf00,
-              "GameObject update flags must preserve the 32-bit ABI");
 DECOMP_ASSERT(offsetof(GameObject_s, sabre_damage) == 0xe34, "GameObject sabre damage offset");
 DECOMP_ASSERT(offsetof(GameObject_s, blowup_target) == 0x784, "GameObject blowup target offset");
 DECOMP_ASSERT(offsetof(GameObject_s, sabre_streaks) == 0xcc8, "GameObject sabre streaks offset");

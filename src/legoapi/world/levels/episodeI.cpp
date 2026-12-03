@@ -1373,7 +1373,7 @@ i32 Action_CreatePod(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **
     pod->object->field_0x1086 = 5;
     if (pacemaker != 0) {
         pod_pacemaker = pod->object;
-        pod->object->field_0xf00 |= 0x20;
+        pod->object->time_based_update_disabled = 1;
     }
     if (damaged != 0)
         pod->object->field_0xf03 |= 8;

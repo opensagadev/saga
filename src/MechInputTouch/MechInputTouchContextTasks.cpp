@@ -66,7 +66,7 @@ bool MechTouchTaskTag::Update() {
     if (object != NULL) {
         if ((target->apiobj.character_data->player_config->flags_090 & 0x40) != 0) {
             TakeOverGameObject(object, target, 1, 0);
-        } else if ((target->field_0xf00 & 2) != 0) {
+        } else if (target->can_be_carried) {
             TakeOver2GetIn(target, object);
         } else {
             TagCode(object, target, 0, 1, 1);

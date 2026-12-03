@@ -286,7 +286,7 @@ bool TouchHacks::CanTagTo(GameObject_s &source, GameObject_s &target) {
     if (context == 0x17 || context == 0x3d || (CInfo[context].flags & 0x8000) != 0) {
         return false;
     }
-    if ((target.field_0xf00 & 2) != 0 && player->id != id_LUKESKYWALKERDAGOBAH) {
+    if (target.can_be_carried && player->id != id_LUKESKYWALKERDAGOBAH) {
         return false;
     }
     if (target.apiobj.model_draw_result == 0) {

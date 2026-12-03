@@ -1194,7 +1194,7 @@ void CloudCityEscapeC_Update(WORLDINFO_s *) {
 }
 
 i32 TakeOverYodaSeekDistanceHack(GameObject_s *object, GameObject_s *luke, nuvec_s *offset) {
-    if ((object->field_0xf00 & 2) == 0 || dagobah_training == 0 || object->field_0xcc0 != NULL || luke == NULL ||
+    if (!object->can_be_carried || dagobah_training == 0 || object->field_0xcc0 != NULL || luke == NULL ||
         (luke->apiobj.flags_low & 0x80) == 0)
         return 0;
     if (!(NuVecDistSqr(&object->apiobj.position, &luke->apiobj.position, offset) < 0.7f * 0.7f))
