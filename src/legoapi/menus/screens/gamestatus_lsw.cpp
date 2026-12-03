@@ -1310,7 +1310,7 @@ void GoldBrick_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 activ
                         NULL, 0, static_cast<i32>(blend * 128.0f));
             const u16 angle = NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25f * 65536.0f;
             DrawPanel3DObjectNoAlpha(0.0f, blend * 0.99999994f - 1.3f, 1.0f, 1.0f, 1.0f, 1.0f,
-                                     static_cast<i32>(NuTrigTable[angle & 0x7fff] * 1820.0f), angle, 0,
+                                     static_cast<u16>(NuTrigTable[angle & 0x7fff] * 1820.0f), angle, 0,
                                      reinterpret_cast<nuhspecial_s *>(&WORLD->lev_objs[0xd3]), 2);
             if (Game.field_0x7c26[0] > 60)
                 CoinTotal_Draw(*packet->score, (STATSPOSY - STATSPOS2Y) * blend + STATSPOS2Y, CoinTotalScale, 1, 1.0f,
