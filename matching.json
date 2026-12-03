@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.40745,
+    "fuzzy_match_percent": 86.40984,
     "total_code": "4722419",
-    "matched_code": "759057",
-    "matched_code_percent": 16.073479,
+    "matched_code": "759957",
+    "matched_code_percent": 16.092535,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7518,
-    "matched_functions_percent": 55.858536,
+    "matched_functions": 7520,
+    "matched_functions_percent": 55.873394,
     "total_units": 1
   },
   "text": {
@@ -42138,7 +42138,7 @@
           "address": 1032944,
           "offset": 142976,
           "size": 644,
-          "match_percent": 87.54082
+          "match_percent": 91.66327
         },
         {
           "name": "_Z10SetFlickerP12GameObject_sf",
@@ -42154,7 +42154,7 @@
           "address": 1033632,
           "offset": 143664,
           "size": 384,
-          "match_percent": 97.1831
+          "match_percent": 100.0
         },
         {
           "name": "_Z12InitPlayerAIP12GameObject_s",
@@ -42298,7 +42298,7 @@
           "address": 1042752,
           "offset": 152784,
           "size": 328,
-          "match_percent": 99.76057
+          "match_percent": 99.788734
         },
         {
           "name": "_Z15ResetAICreatureP12GameObject_sP7AISYS_s",
@@ -84798,7 +84798,7 @@
           "address": 1720848,
           "offset": 830880,
           "size": 4316,
-          "match_percent": 14.257544
+          "match_percent": 14.016164
         },
         {
           "name": "_ZL20Hub_DrawMiniKitCountffiif",
@@ -84806,7 +84806,7 @@
           "address": 1725168,
           "offset": 835200,
           "size": 603,
-          "match_percent": 96.63793
+          "match_percent": 99.905174
         },
         {
           "name": "_ZL22Hub_DrawSelectModeMenuif",
@@ -85030,7 +85030,7 @@
           "address": 1740800,
           "offset": 850832,
           "size": 479,
-          "match_percent": 99.78378
+          "match_percent": 99.87387
         },
         {
           "name": "_Z18Hub_UpdateMiniKitsP11WORLDINFO_s",
@@ -85070,7 +85070,7 @@
           "address": 1747520,
           "offset": 857552,
           "size": 548,
-          "match_percent": 96.98165
+          "match_percent": 99.917435
         },
         {
           "name": "_ZL19Hub_DrawArcadeStatsf",
@@ -85118,7 +85118,7 @@
           "address": 1760496,
           "offset": 870528,
           "size": 727,
-          "match_percent": 96.76804
+          "match_percent": 99.96392
         },
         {
           "name": "_Z14Hub_ClearStatsv",
@@ -85350,7 +85350,7 @@
           "address": 1795232,
           "offset": 905264,
           "size": 516,
-          "match_percent": 94.854546
+          "match_percent": 100.0
         },
         {
           "name": "_Z10Hub_UpdateP11WORLDINFO_s",
