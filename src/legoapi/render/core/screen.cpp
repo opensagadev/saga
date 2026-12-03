@@ -613,8 +613,10 @@ void FadeLoop(char *text, i32 direction, float duration, void (*draw)(float)) {
         alpha = 1.0f;
         target = 0.0f;
     }
-    f32 rate = 10.0f;
-    if (duration != 0.0f) {
+    f32 rate;
+    if (duration == 0.0f) {
+        rate = 10.0f;
+    } else {
         rate = 1.0f / duration;
     }
     FRAMETIME = DEFAULTFRAMETIME;
