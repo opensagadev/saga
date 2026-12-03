@@ -5671,18 +5671,12 @@ static void edgracbChangeInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
         NuGScnGetSpecial(&special, edbits_base_scene, i);
         if (NuSpecialExistsFn(&special) != 0)
             name = NuSpecialGetName(&special);
-        if (edgra_filter && NuStrNCmp(edgra_filter_string, name, NuStrLen(edgra_filter_string))) {
-            if (!selected)
-                continue;
-            eduiMenuAddItem(edgra_changeinstance_menu,
-                            eduiItemCheckCreate(i, edblack, selected, 1, edgracbChangeInstanceType, name));
-            ++added;
-        } else {
+        if (!edgra_filter || !NuStrNCmp(edgra_filter_string, name, NuStrLen(edgra_filter_string)) || selected) {
             eduiMenuAddItem(edgra_changeinstance_menu,
                             eduiItemCheckCreate(i, edblack, selected, 1, edgracbChangeInstanceType, name));
             ++added;
         }
-        if (selected) {
+        if (selected == 1) {
             selected_found = 1;
             edgra_changeinstance_menu->selected = edui_last_item;
         }
@@ -5690,8 +5684,8 @@ static void edgracbChangeInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     if (added == 1)
         eduiMenuAddItem(edgra_changeinstance_menu, eduiItemSelCreate(1, edgrey, 0, 0, NULL, "All Instances Filtered"));
     eduiMenuAttach(parent, edgra_changeinstance_menu);
-    edgra_changeinstance_menu->y = parent->y + 40;
     edgra_changeinstance_menu->x = parent->x + 10;
+    edgra_changeinstance_menu->y = parent->y + 40;
     if (selected_found)
         edgra_changeinstance_menu->field_0c = edgra_changeinstance_menu->selected;
 }
@@ -5700,7 +5694,7 @@ static void edgracbInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     edgra_instance_menu =
         eduiMenuCreate(70, 70, 220, 250, ed_fnt, edgracbCancelInstanceMenu,
                        const_cast<char *>(edgra_filter ? "Base Instance Select (Filtered)" : "Base Instance Select"));
-    if (!edbits_base_scene || !edgra_instance_menu)
+    if (!edgra_instance_menu || !edbits_base_scene)
         return;
     i32 selected_found = 0;
     i32 added = 1;
@@ -5712,18 +5706,12 @@ static void edgracbInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
         if (NuSpecialExistsFn(&special))
             name = NuSpecialGetName(&special);
         const i32 selected = i == edgra_instance_type;
-        if (edgra_filter && NuStrNCmp(edgra_filter_string, name, NuStrLen(edgra_filter_string))) {
-            if (!selected)
-                continue;
-            eduiMenuAddItem(edgra_instance_menu,
-                            eduiItemCheckCreate(i, edblack, selected, 1, edgracbSetInstanceType, name));
-            ++added;
-        } else {
+        if (!edgra_filter || !NuStrNCmp(edgra_filter_string, name, NuStrLen(edgra_filter_string)) || selected) {
             eduiMenuAddItem(edgra_instance_menu,
                             eduiItemCheckCreate(i, edblack, selected, 1, edgracbSetInstanceType, name));
             ++added;
         }
-        if (selected != 0) {
+        if (selected == 1) {
             selected_found = 1;
             edgra_instance_menu->selected = edui_last_item;
         }
