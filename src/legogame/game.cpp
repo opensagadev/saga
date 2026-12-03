@@ -1394,14 +1394,15 @@ static i32 ActionMusicFn() {
 }
 
 static i32 Slam_GetDebris_Game(GameObject_s *object, i32 effect) {
-    if (object->apiobj.field_0x27c != -1) {
-        if (Cheat_IsOn(0x19))
-            return 1;
-        if (object->apiobj.field_0x27c != -1 && Player_HasPurpleForce(object))
-            return 4;
+    if (object->apiobj.field_0x27c != -1 && Cheat_IsOn(0x19))
+        return 1;
+    if (object->apiobj.field_0x27c != -1 && Player_HasPurpleForce(object))
+        return 4;
+    if (object->id == id_GRIEVOUS) {
+        if (qrand() < 0x8000)
+            return 2;
+        return 3;
     }
-    if (object->id == id_GRIEVOUS)
-        return (qrand() > 0x7fff) + 2;
     return effect == -1 ? 2 : effect;
 }
 
@@ -2461,12 +2462,10 @@ void EndChallenge(i32 param1, i32 param2) {
 }
 
 void BuyAllShopExtras() {
-    WORLDINFO_s *world = WORLD;
-    shopitem_s *item = ExtraItems;
-    for (i32 i = 0; i < 44; ++i, ++item) {
+    for (i32 i = 0; i < 44; ++i) {
         Game.purchased_extra_bits[i >> 5] |= 1u << (i & 31);
-        if (world->current_level == HUB_LDATA)
-            item->unlocked = 1;
+        if (WORLD->current_level == HUB_LDATA)
+            ExtraItems[i].unlocked = 1;
         i8 area = static_cast<i8>(Cheat[i].area);
         if (area != -1 && Game.area_save[area].red_brick_collected == 0)
             Game.area_save[area].red_brick_collected = 1;
