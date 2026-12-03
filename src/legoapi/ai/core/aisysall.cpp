@@ -3529,8 +3529,8 @@ static void creatureEditor_cbSetAreaActivation(eduimenu_s *, eduiitem_s *item, u
         return;
     i32 index = 0;
     for (NULISTLNK *area = NuLinkedListGetHead(creatureEditor_AreaList()); area != nullptr;
-         area = NuLinkedListGetNext(creatureEditor_AreaList(), area), ++index) {
-        if (index == item->data) {
+         area = NuLinkedListGetNext(creatureEditor_AreaList(), area)) {
+        if (index++ == item->data) {
             CreatureEditorRecord *creature = creatureEditor_Current();
             creature->activation_area = area;
             creature->activation = 1;
