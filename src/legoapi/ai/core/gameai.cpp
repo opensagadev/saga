@@ -1224,7 +1224,7 @@ void GameAISysStartFrame(AISYS_s *system) {
                 const i64 inside_area_bit = static_cast<i32>(1u << (area_index & 31));
                 object->apiobj.ai_area_mask_low |= static_cast<u32>(inside_area_bit);
                 object->apiobj.ai_area_mask_high |= static_cast<u32>(inside_area_bit >> 32);
-                if ((object->apiobj.flags_low & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+                if (object->apiobj.player_controlled) {
                     area->runtime_flags |= AIAREA_RUNTIME_PLAYER_PRESENT;
                 }
                 if (object->apiobj.field_0x27c != -1) {
