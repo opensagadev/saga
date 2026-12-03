@@ -8885,27 +8885,32 @@ i32 NuSpecialFind(NUGSCN *scene, nuhspecial_s *dest, char *name, i32 flags) {
     (void)flags; // Present in the exported ABI; unused by the original body.
 
     nuhspecial_s *handle = dest;
-    if (name != NULL && scene != NULL) {
-        NUDLDLISTSCENE *display_scene = reinterpret_cast<NUDLDLISTSCENE *>(scene->display_list);
-        if (display_scene != NULL) {
-            NUDISPLAYSPECIAL *special = static_cast<NUDISPLAYSPECIAL *>(display_scene->specials);
-            for (i32 i = 0; i < scene->display_list->nspecials; ++special, ++i) {
-                if (NuStrICmp(name, special->name) == 0) {
-                    handle->scene = scene;
-                    handle->display_special = reinterpret_cast<NUDISPLAYSPECIAL_s *>(special);
-                    handle->special = NULL;
-                    return 1;
-                }
+    if (name == NULL || scene == NULL) {
+        handle->scene = NULL;
+        handle->special = NULL;
+        handle->display_special = NULL;
+        return 0;
+    }
+
+    NUDLDLISTSCENE *display_scene = reinterpret_cast<NUDLDLISTSCENE *>(scene->display_list);
+    if (display_scene == NULL) {
+        NuSpecialLegacyLayout *special = reinterpret_cast<NuSpecialLegacyLayout *>(scene->specials);
+        for (i32 i = 0; i < scene->numspecial; ++special, ++i) {
+            if (NuStrICmp(name, special->name) == 0) {
+                handle->scene = scene;
+                handle->special = special;
+                handle->display_special = NULL;
+                return 1;
             }
-        } else {
-            NuSpecialLegacyLayout *special = reinterpret_cast<NuSpecialLegacyLayout *>(scene->specials);
-            for (i32 i = 0; i < scene->numspecial; ++special, ++i) {
-                if (NuStrICmp(name, special->name) == 0) {
-                    handle->scene = scene;
-                    handle->special = special;
-                    handle->display_special = NULL;
-                    return 1;
-                }
+        }
+    } else {
+        NUDISPLAYSPECIAL *special = static_cast<NUDISPLAYSPECIAL *>(display_scene->specials);
+        for (i32 i = 0; i < scene->display_list->nspecials; ++special, ++i) {
+            if (NuStrICmp(name, special->name) == 0) {
+                handle->scene = scene;
+                handle->display_special = reinterpret_cast<NUDISPLAYSPECIAL_s *>(special);
+                handle->special = NULL;
+                return 1;
             }
         }
     }
