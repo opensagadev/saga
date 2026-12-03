@@ -11340,71 +11340,50 @@ void Animate_PROTOCOL(GameObject_s *object) {
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
     if ((CInfo[object->character_context].flags & CHARACTER_CONTEXT_INFO_FLAG_OWNS_ANIMATION) != 0) {
         packet.requested_animation = object->context_animation;
-        goto final_animation;
-    }
-    if (object->context_target_position != NULL) {
+    } else if (object->context_target_position != NULL) {
         packet.requested_animation = static_cast<i16>(SetProtocolDroidFallAnim(object));
-        goto final_animation;
-    }
-    packet.requested_animation = CHARACTER_ANIMATION_FALL;
-    if (object->character_context == CHARACTER_CONTEXT_DOOMED)
-        goto falling;
-    if (object->apiobj.field_0x27d != 0)
-        goto idle;
-    if (object->ground_contact_grace_timer > 0.0f)
-        goto check_fall;
-    if (object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL)
-        goto check_fall;
-    if (!(object->fall_animation_timer < 0.2f) || object->nearby_floor_distance == 2000000.0f ||
-        !(object->nearby_floor_distance < 0.25f) || !(object->apiobj.velocity.y < 0.0f))
-        goto falling;
-check_fall:
-    if (GetGameCharacterData(object)->field_0x28 > 0.0f &&
-        object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] != NULL)
-        goto falling;
-idle:
-    packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
-    if (packet.requested_animation == CHARACTER_ANIMATION_FALL)
-        goto falling;
-    switch (object->field_0xe38) {
-        case 1:
-            packet.requested_animation = 8;
-            break;
-        case 2:
-            packet.requested_animation = 20;
-            break;
-        case 3:
-            packet.requested_animation = 15;
-            break;
-        default:
-            packet.requested_animation = 1;
-            break;
-    }
-    if (UseFallAnim(object)) {
-        packet.requested_animation = CHARACTER_ANIMATION_FALL;
-    } else if ((object->pad_gamepad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 &&
-               object->pad_gamepad->input_magnitude > 0.0f) {
-        switch (object->field_0xe38) {
-            case 1:
-                packet.requested_animation = 29;
-                break;
-            case 2:
-                packet.requested_animation = 23;
-                break;
-            case 3:
-                packet.requested_animation = 3;
-                break;
-            default:
-                packet.requested_animation = 0;
-                break;
+    } else {
+        RequestFallOrIdle(object);
+        if (packet.requested_animation == CHARACTER_ANIMATION_FALL) {
+            packet.requested_animation = static_cast<i16>(SetProtocolDroidFallAnim(object));
+            if (UseFallAnim(object))
+                packet.requested_animation = CHARACTER_ANIMATION_FALL;
+        } else {
+            switch (object->field_0xe38) {
+                case 1:
+                    packet.requested_animation = 8;
+                    break;
+                case 2:
+                    packet.requested_animation = 20;
+                    break;
+                case 3:
+                    packet.requested_animation = 15;
+                    break;
+                default:
+                    packet.requested_animation = 1;
+                    break;
+            }
+            if (UseFallAnim(object)) {
+                packet.requested_animation = CHARACTER_ANIMATION_FALL;
+            } else if ((object->pad_gamepad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 &&
+                       object->pad_gamepad->input_magnitude > 0.0f) {
+                switch (object->field_0xe38) {
+                    case 1:
+                        packet.requested_animation = 29;
+                        break;
+                    case 2:
+                        packet.requested_animation = 23;
+                        break;
+                    case 3:
+                        packet.requested_animation = 3;
+                        break;
+                    default:
+                        packet.requested_animation = 0;
+                        break;
+                }
+            }
         }
     }
-    goto final_animation;
-falling:
-    packet.requested_animation = static_cast<i16>(SetProtocolDroidFallAnim(object));
-    if (UseFallAnim(object) != 0)
-        packet.requested_animation = CHARACTER_ANIMATION_FALL;
-final_animation:
     if (packet.requested_animation == CHARACTER_ANIMATION_FALL)
         packet.requested_animation = static_cast<i16>(SetProtocolDroidFallAnim(object));
     UpdateCharacterIdle(object);
@@ -11433,33 +11412,15 @@ void Animate_BATTLEDROID(GameObject_s *object) {
                 }
             }
         } else {
-            packet.requested_animation = CHARACTER_ANIMATION_FALL;
-            if (object->character_context == CHARACTER_CONTEXT_DOOMED)
-                goto choose_movement;
-            if (object->apiobj.field_0x27d != 0)
-                goto default_idle;
-            if (object->ground_contact_grace_timer > 0.0f ||
-                object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL ||
-                (object->fall_animation_timer < 0.2f && object->nearby_floor_distance != 2000000.0f &&
-                 object->nearby_floor_distance < 0.25f && object->apiobj.velocity.y < 0.0f)) {
-                if (!(GetGameCharacterData(object)->field_0x28 > 0.0f) ||
-                    object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL)
-                    goto default_idle;
-            }
-            goto choose_movement;
-        default_idle:
-            packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
-        choose_movement:
+            RequestFallOrIdle(object);
 
-            if (!UseFallAnim(object)) {
-                if ((object->pad_gamepad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 &&
-                    object->pad_gamepad->input_magnitude > 0.0f) {
-                    const GAMECHARACTERDATA *game_character = GetGameCharacterData(object);
-                    MoveAnim_Manage(object, object->pad_gamepad->input_magnitude,
-                                    (game_character->flags_090 & GAMECHARACTER_FLAG_DISABLE_TIPTOE) == 0 ? 1 : 0, 0);
-                }
-            } else {
+            if (UseFallAnim(object)) {
                 packet.requested_animation = CHARACTER_ANIMATION_FALL;
+            } else if ((object->pad_gamepad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 &&
+                       object->pad_gamepad->input_magnitude > 0.0f) {
+                const GAMECHARACTERDATA *game_character = GetGameCharacterData(object);
+                MoveAnim_Manage(object, object->pad_gamepad->input_magnitude,
+                                (game_character->flags_090 & GAMECHARACTER_FLAG_DISABLE_TIPTOE) == 0 ? 1 : 0, 0);
             }
             MoveAnim_Check(object);
         }
@@ -11467,7 +11428,7 @@ void Animate_BATTLEDROID(GameObject_s *object) {
         packet.requested_animation = object->context_animation;
     }
 
-    const i32 animation = packet.requested_animation;
+    const i16 animation = packet.requested_animation;
     if (animation != CHARACTER_ANIMATION_FALL &&
         !((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
           (animation == CHARACTER_ANIMATION_FALL_VARIANT_40 || animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
