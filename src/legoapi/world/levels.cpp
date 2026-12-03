@@ -1159,15 +1159,8 @@ void LoadGrassFile(WORLDINFO *world) {
     char *config = world->config_file;
 
     if (g_isLowEndDevice != 0) {
-        char *found = NuStrIStr(config, "Gungan");
-        if (found == NULL)
-            found = NuStrIStr(config, "SpeederChase");
-        if (found == NULL)
-            found = NuStrIStr(config, "EndorBattle");
-        if (found == NULL)
-            found = NuStrIStr(config, "Retake");
-
-        if (found != NULL) {
+        if (NuStrIStr(config, "Gungan") != NULL || NuStrIStr(config, "SpeederChase") != NULL ||
+            NuStrIStr(config, "EndorBattle") != NULL || NuStrIStr(config, "Retake") != NULL) {
             Grass_Available = 0;
         } else {
             Grass_Available = 1;
@@ -1180,7 +1173,6 @@ void LoadGrassFile(WORLDINFO *world) {
 
     if (NuDeviceSpecs::ms_instance->specs < 3 && NuStrIStr(config, "GunGan_A") != NULL) {
         Grass_Available = 0;
-        return;
     }
 
     if (Grass_Available != 0) {
