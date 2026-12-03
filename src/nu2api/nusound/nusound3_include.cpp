@@ -1963,27 +1963,26 @@ void NuMusic::Debug(i32, i32 y) {
     NuQFntSetColour(system_qfont, 0x80ffffff);
 
     for (i32 i = 0; i < 2; ++i) {
-        Voice *voice = &voices[i];
-        NuSound3GetStreamInfo(voice->stream_index, &stream_info);
+        NuSound3GetStreamInfo(voices[i].stream_index, &stream_info);
         NuQFntPrintEx(system_qfont, 4800, y, 0x10, "VOICE:%d", i);
         y += (i32)NuQFntHeight(system_qfont);
-        if (voice->tracks[voice->track_index] == NULL) {
+        if (voices[i].tracks[voices[i].track_index] == NULL) {
             NuQFntPrintEx(system_qfont, 4800, y, 0x10, "TRACK:NONE");
             y += (i32)NuQFntHeight(system_qfont);
             NuQFntPrintEx(system_qfont, 4800, y, 0x10, "CLASS:NONE");
         } else {
             NuQFntPrintEx(system_qfont, 4800, y, 0x10, "TRACK:%s",
-                          voice->tracks[voice->track_index]->filenames[voice->track_sub[voice->track_index]]);
+                          voices[i].tracks[voices[i].track_index]->filenames[voices[i].track_sub[voices[i].track_index]]);
             y += (i32)NuQFntHeight(system_qfont);
             NuQFntPrintEx(system_qfont, 4800, y, 0x10, "CLASS:%s",
-                          class_names[ClassToIX(voice->tracks[voice->track_index]->clazz) + 1]);
+                          class_names[ClassToIX(voices[i].tracks[voices[i].track_index]->clazz) + 1]);
         }
         y += (i32)NuQFntHeight(system_qfont);
-        NuQFntPrintEx(system_qfont, 4800, y, 0x10, "STATUS:%s", voice_status_txt[voice->status]);
+        NuQFntPrintEx(system_qfont, 4800, y, 0x10, "STATUS:%s", voice_status_txt[voices[i].status]);
         y += (i32)NuQFntHeight(system_qfont);
-        NuQFntPrintEx(system_qfont, 4800, y, 0x10, "VOLUME:%f (%f)", voice->gain, voice->last_volume);
+        NuQFntPrintEx(system_qfont, 4800, y, 0x10, "VOLUME:%f (%f)", voices[i].gain, voices[i].last_volume);
         y += (i32)NuQFntHeight(system_qfont);
-        NuQFntPrintEx(system_qfont, 4800, y, 0x10, "FADE:%f", voice->fade_rate);
+        NuQFntPrintEx(system_qfont, 4800, y, 0x10, "FADE:%f", voices[i].fade_rate);
         y += (i32)NuQFntHeight(system_qfont);
         NuQFntPrintEx(system_qfont, 4800, y, 0x10, "POS:%f", stream_info.playback_position);
         y += (i32)NuQFntHeight(system_qfont);
@@ -2427,15 +2426,14 @@ void NuMusic::Process(f32 delta) {
 
     // Ramp the fader toward its target, snapping when it arrives.
     if (this->fader_current != this->fader_target) {
-        f32 step = delta * this->fader_rate;
         if (this->fader_target > this->fader_current) {
-            this->fader_current += step;
+            this->fader_current += delta * this->fader_rate;
             if (this->fader_target <= this->fader_current) {
                 this->fader_rate = 0.0f;
                 this->fader_current = this->fader_target;
             }
         } else {
-            this->fader_current -= step;
+            this->fader_current -= delta * this->fader_rate;
             if (this->fader_current <= this->fader_target) {
                 this->fader_rate = 0.0f;
                 this->fader_current = this->fader_target;
