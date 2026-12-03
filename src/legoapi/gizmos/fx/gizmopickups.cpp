@@ -162,13 +162,6 @@ extern WORLDINFO WorldInfo[2];
 struct GIZMOPICKUP_s;
 struct PART_s;
 
-// Retail only has the constant-propagated clone of
-// DrawHitPoints(GameObject_s *, float, float, float, float, i32, float, i32); every caller passes 0.0f and 0
-// for the two trailing (unused) arguments, so the clone drops them.
-static __attribute__((noinline, noclone)) void
-DrawHitPoints(GameObject_s *object, float x, float y, float scale, float alpha,
-              i32 alignment) __asm__("_ZL13DrawHitPointsP12GameObject_sffffifi.constprop.39");
-
 // NuFileExists @nufile (nucore_plain.cpp).
 
 static i32 GizmoPickups_GetMaxGizmos(void *pickup) {

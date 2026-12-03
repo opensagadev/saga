@@ -509,22 +509,43 @@ void LoadSingleCharacter(bgprocinfo_s *) {
 }
 
 static void SetLayers_MOSEISLEYCITIZEN(u32 *layers) {
-    static const u8 hat_layers[5] = {0, 0, 0, 7, 14};
-    static const u8 head_layers[5] = {20, 20, 8, 8, 4};
-    static const u8 body_layers[3] = {3, 9, 19};
-    static const u8 arm_layers[3] = {1, 12, 15};
-    static const u8 hand_layers[3] = {2, 13, 16};
-    static const u8 waist_layers[3] = {6, 10, 17};
-    static const u8 leg_layers[3] = {5, 11, 18};
+    static const u8 hat_layer[5] = {0, 0, 0, 7, 14};
+    static const u8 head_layer[5] = {20, 20, 8, 8, 4};
+    static const u8 body_layer[3] = {3, 9, 19};
+    static const u8 arms_layer[3] = {1, 12, 15};
+    static const u8 hands_layer[3] = {2, 13, 16};
+    static const u8 waist_layer[3] = {6, 10, 17};
+    static const u8 legs_layer[3] = {5, 11, 18};
 
     *layers = 0;
-    *layers |= LayerBit(hat_layers[qrand() / 0x3334]);
-    *layers |= LayerBit(head_layers[qrand() / 0x3334]);
-    *layers |= LayerBit(body_layers[qrand() / 0x5556]);
-    *layers |= LayerBit(arm_layers[qrand() / 0x5556]);
-    *layers |= LayerBit(hand_layers[qrand() / 0x5556]);
-    *layers |= LayerBit(waist_layers[qrand() / 0x5556]);
-    *layers |= LayerBit(leg_layers[qrand() / 0x5556]);
+    *layers |= LayerBit(hat_layer[qrand() / 0x3334]);
+    *layers |= LayerBit(head_layer[qrand() / 0x3334]);
+    *layers |= LayerBit(body_layer[qrand() / 0x5556]);
+    *layers |= LayerBit(arms_layer[qrand() / 0x5556]);
+    *layers |= LayerBit(hands_layer[qrand() / 0x5556]);
+    *layers |= LayerBit(waist_layer[qrand() / 0x5556]);
+    *layers |= LayerBit(legs_layer[qrand() / 0x5556]);
+}
+
+static void SetLayers_CANTINAALIEN(GameObject_s *object) {
+    static const u8 head_layer[3] = {0, 3, 6};
+    static const u8 body_layer[3] = {1, 4, 7};
+    static const u8 legs_layer[3] = {2, 5, 8};
+    object->field_0x1054 = 0;
+    object->field_0x1054 |= LayerBit(head_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(body_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(legs_layer[qrand() / 0x5556]);
+}
+
+static void SetLayers_CLOUDCITYCITIZEN(GameObject_s *object) {
+    static const u8 head_layer[3] = {1, 5, 7};
+    static const u8 body_layer[3] = {2, 3, 6};
+    static const u8 legs_layer[3] = {0, 4, 8};
+    object->field_0x1054 = 0;
+    object->field_0x1054 |= LayerBit(head_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(body_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(legs_layer[qrand() / 0x5556]);
+    object->is_female = (object->field_0x1054 >> 7) & 1;
 }
 
 static i32 TerrainKillPlayer(GameObject_s *object, i32 surface, const f32 *normal_y) {
@@ -1268,22 +1289,9 @@ i32 InitCreature(GameObject_s *obj, i32 id, i32 param) {
     if (obj->id == id_MOSEISLEYCITIZEN) {
         SetLayers_MOSEISLEYCITIZEN(&obj->field_0x1054);
     } else if (obj->id == id_CANTINAALIEN) {
-        static const u8 head_layers[3] = {0, 3, 6};
-        static const u8 body_layers[3] = {1, 4, 7};
-        static const u8 leg_layers[3] = {2, 5, 8};
-        obj->field_0x1054 = 0;
-        obj->field_0x1054 |= LayerBit(head_layers[qrand() / 0x5556]);
-        obj->field_0x1054 |= LayerBit(body_layers[qrand() / 0x5556]);
-        obj->field_0x1054 |= LayerBit(leg_layers[qrand() / 0x5556]);
+        SetLayers_CANTINAALIEN(obj);
     } else if (obj->id == id_CLOUDCITYCITIZEN) {
-        static const u8 head_layers[3] = {1, 5, 7};
-        static const u8 body_layers[3] = {2, 3, 6};
-        static const u8 leg_layers[3] = {0, 4, 8};
-        obj->field_0x1054 = 0;
-        obj->field_0x1054 |= LayerBit(head_layers[qrand() / 0x5556]);
-        obj->field_0x1054 |= LayerBit(body_layers[qrand() / 0x5556]);
-        obj->field_0x1054 |= LayerBit(leg_layers[qrand() / 0x5556]);
-        obj->is_female = (obj->field_0x1054 >> 7) & 1;
+        SetLayers_CLOUDCITYCITIZEN(obj);
     } else if (obj->id == id_BOB) {
         SetLayers_BOB(obj);
     } else if (obj->id == id_GEONOSIAN) {
@@ -1872,22 +1880,9 @@ i32 NewPlayerCharacter(GameObject_s *object, i32 id, i32 old_id, i32) {
     if (object->id == id_MOSEISLEYCITIZEN) {
         SetLayers_MOSEISLEYCITIZEN(&object->field_0x1054);
     } else if (object->id == id_CANTINAALIEN) {
-        static const u8 head_layer[3] = {0, 3, 6};
-        static const u8 body_layer[3] = {1, 4, 7};
-        static const u8 legs_layer[3] = {2, 5, 8};
-        object->field_0x1054 = 0;
-        object->field_0x1054 |= LayerBit(head_layer[qrand() / 0x5556]);
-        object->field_0x1054 |= LayerBit(body_layer[qrand() / 0x5556]);
-        object->field_0x1054 |= LayerBit(legs_layer[qrand() / 0x5556]);
+        SetLayers_CANTINAALIEN(object);
     } else if (object->id == id_CLOUDCITYCITIZEN) {
-        static const u8 head_layer[3] = {1, 5, 7};
-        static const u8 body_layer[3] = {2, 3, 6};
-        static const u8 legs_layer[3] = {0, 4, 8};
-        object->field_0x1054 = 0;
-        object->field_0x1054 |= LayerBit(head_layer[qrand() / 0x5556]);
-        object->field_0x1054 |= LayerBit(body_layer[qrand() / 0x5556]);
-        object->field_0x1054 |= LayerBit(legs_layer[qrand() / 0x5556]);
-        object->is_female = (object->field_0x1054 >> 7) & 1;
+        SetLayers_CLOUDCITYCITIZEN(object);
     } else if (object->id == id_BOB) {
         SetLayers_BOB(object);
     } else if (object->id == id_GEONOSIAN) {

@@ -389,8 +389,9 @@ build:target --per_file_copt=^src/legoapi/items/fx/pulses\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/menus/screens/credits\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/menus/screens/customise\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/menus/screens/customise\.cpp$@-ftree-vectorize
-build:target --per_file_copt=^src/legoapi/characters/core/customiser\.cpp$@-O2
-build:target --per_file_copt=^src/legoapi/characters/core/customiser\.cpp$@-ftree-vectorize
+# Customiser_FindSetFromName's partially inlined head is inlined into all
+# three Customiser_Configure call sites, which needs -O3's -finline-functions.
+build:target --per_file_copt=^src/legoapi/characters/core/customiser\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/misc/supportall\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/misc/supportall\.cpp$@-fno-ipa-sra
 build:target --per_file_copt=^src/nu2api/nucore/nu2api_nucore_misc\.cpp$@-O2
