@@ -1790,11 +1790,11 @@ void InitTexAnimScripts(char **names) {
     TexAnimList = names;
     if (names == NULL)
         return;
-    while (*names != NULL) {
+    for (char **name = names; *name != NULL; ++name) {
         permbuffer_ptr.addr = ALIGN(permbuffer_ptr.addr, 4);
-        char path[72];
+        char path[64];
         NuStrCpy(path, "stuff\\ats\\");
-        NuStrCat(path, *names++);
+        NuStrCat(path, *name);
         NuStrCat(path, ".ats");
         NuTexAnimProgReadScript(path, &permbuffer_ptr, permbuffer_end, static_cast<i32>(DEFAULTFPS));
     }

@@ -1415,6 +1415,11 @@ void EndShopMenu(i32) {
     ReCalculateCompletionPoints();
 }
 
+static inline i32 ShopGameChanged() {
+    TempGame.field30_0x7c2c = Game.field30_0x7c2c;
+    return memcmp(&TempGame, &Game, sizeof(Game));
+}
+
 static __used__ void MenuUpdateShop(MENU *menu) {
     if (shop_save_done != 0) {
         EndShopMenu(0);
@@ -1431,14 +1436,11 @@ static __used__ void MenuUpdateShop(MENU *menu) {
     ShopNameAlpha = 0.0f;
     shop_quit = 1;
 
-    if (hub_forceshopsave == 0) {
-        TempGame.field30_0x7c2c = Game.field30_0x7c2c;
-        if (memcmp(&TempGame, &Game, sizeof(Game)) == 0) {
-            NuIOS_RecordFlurryEvent(const_cast<char *>("hubshop_leavewithoutbuying"));
-            if (hub_forceshopsave == 0) {
-                EndShopMenu(0);
-                return;
-            }
+    if (hub_forceshopsave == 0 && ShopGameChanged() == 0) {
+        NuIOS_RecordFlurryEvent(const_cast<char *>("hubshop_leavewithoutbuying"));
+        if (hub_forceshopsave == 0) {
+            EndShopMenu(0);
+            return;
         }
     }
 
@@ -1448,7 +1450,6 @@ static __used__ void MenuUpdateShop(MENU *menu) {
     Text_FillInExtendedSaveInfo();
     if (TriggerAutoSave() != 0) {
         EndShopMenu(0);
-        shop_save_done = 0;
         return;
     }
 
