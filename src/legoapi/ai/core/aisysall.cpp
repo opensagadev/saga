@@ -2208,7 +2208,7 @@ static __used__ void locatorEditor_cbCancelRenameMenu(eduimenu_s *menu, eduimenu
 static __used__ void locatorEditor_cbCancelSelectLocatorSet(eduimenu_s *menu, eduimenu_s *);
 static __used__ void locatorEditor_cbCancelDeleteLocatorMenu(eduimenu_s *, eduimenu_s *);
 static __used__ void locatorEditor_cbCancelRenameLocatorSetMenu(eduimenu_s *, eduimenu_s *);
-static __used__ void DestroyLocator(EDLOCATOR_s *locator);
+static void DestroyLocator(EDLOCATOR_s *locator);
 
 #if defined(__i386__)
 #define LOCATOR_SET_BODY_ATTR __attribute__((noinline, regparm(2)))
@@ -5992,26 +5992,26 @@ static __used__ unsigned int AddLocatorToSet(EDLOCATORSET_s *set, EDLOCATOR_s *l
     return AddLocatorToSetBody(set, locator, before);
 }
 
-static __used__ void DestroyLocator(EDLOCATOR_s *locator) {
+static void DestroyLocator(EDLOCATOR_s *locator) {
     if (locator == nullptr) {
         return;
     }
     EDLOCATORSET_s *set = (EDLOCATORSET_s *)NuLinkedListGetHead(&aieditor->locator_sets);
     while (set != nullptr) {
-        i32 index = 0;
-        while (index < 64) {
-            EDLOCATOR_s *current = set->locators[index];
-            if (current == nullptr) {
+        for (i32 index = 0; index < 64; ++index) {
+            if (set->locators[index] == nullptr) {
                 break;
             }
-            if (current == locator) {
-                for (i32 move = index; move < 63; ++move) {
-                    set->locators[move] = set->locators[move + 1];
+            if (set->locators[index] == locator) {
+                for (; index < 64; ++index) {
+                    if (index < 63) {
+                        set->locators[index] = set->locators[index + 1];
+                    } else {
+                        set->locators[index] = nullptr;
+                    }
                 }
-                set->locators[63] = nullptr;
                 break;
             }
-            ++index;
         }
         set = (EDLOCATORSET_s *)NuLinkedListGetNext(&aieditor->locator_sets, &set->link);
     }
