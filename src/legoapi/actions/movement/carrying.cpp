@@ -811,21 +811,17 @@ void StoreStatusTakeOverObjectSys() {
         }
         record->last_safe_position = object->apiobj.last_safe_position;
         record->heading = object->apiobj.field_0x276;
-        u8 contact = 0xff;
+        u8 character_index;
         if (object->field_0xcc0 != NULL && (LEGOCONTEXT_BEENTAKENOVER != -1) &&
             object->field_0xcc0->character_context == LEGOCONTEXT_BEENTAKENOVER &&
             static_cast<u8>(object->apiobj.field_0x27c) != 0xff && Door_Last != NULL &&
-            Door_Last->takeover_character_mask != 0) {
-            if (Door_Last->takeover_character_mask == ~static_cast<u64>(0)) {
-                contact = static_cast<u8>(object->apiobj.field_0x27c);
-            } else {
-                u8 character_index = static_cast<u8>(Area_CharIDInCurrentList(object->id));
-                if (character_index < 63 && ((Door_Last->takeover_character_mask >> character_index) & 1) != 0) {
-                    contact = static_cast<u8>(record->object->apiobj.field_0x27c);
-                }
-            }
-        }
-        record->contact_index = contact;
+            Door_Last->takeover_character_mask != 0 &&
+            (Door_Last->takeover_character_mask == _0xffffffffffffffff ||
+             ((character_index = static_cast<u8>(Area_CharIDInCurrentList(object->id))) < 63 &&
+              ((Door_Last->takeover_character_mask >> character_index) & 1) != 0)))
+            record->contact_index = static_cast<u8>(record->object->apiobj.field_0x27c);
+        else
+            record->contact_index = 0xff;
         object = record->object;
         record->hitpoints = object->current_hp;
         if (record->hitpoints == 0 && object->hitpoints != 0) {
