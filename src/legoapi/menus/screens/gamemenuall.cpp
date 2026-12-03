@@ -1006,25 +1006,23 @@ extern "C" {
 
 void MenuUpdateCardWarning(MENU_s *menu) {
     menu->previous_item = MenuCardWarningState;
-    if (MenuCardWarningState == 0) {
+    switch (MenuCardWarningState) {
+    case 0:
         if (saveload_status == 1) {
             MenuCardWarningState = 3;
             Menu_InWarningFlow = 1;
             Menu_LastFlow = 1;
-            BackupMenu();
-            return;
         }
-    } else if (MenuCardWarningState == 7) {
+        break;
+    case 7:
         if (menu->confirm_pressed != 0) {
             MenuCardWarningState = 3;
             MenuSFX = MENUSFX_MENUSELECT;
-            BackupMenu();
-            return;
         }
-    } else if (MenuCardWarningState == 3) {
+        break;
+    }
+    if (MenuCardWarningState == 3) {
         BackupMenu();
-        return;
-    } else {
         return;
     }
     if (menu->previous_item != MenuCardWarningState) {
@@ -2359,18 +2357,11 @@ extern "C" {
 
         memcard_slotsused = 0;
         if (saveload_savepresent != 0) {
-            i32 slots = SAVESLOTS;
-            const i32 slot_capacity = sizeof(saveload_slotused) / sizeof(saveload_slotused[0]);
-            if (slots > slot_capacity) {
-                slots = slot_capacity;
-            }
-            i32 used = 0;
-            for (i32 slot = 0; slot < slots; ++slot) {
+            for (i32 slot = 0; slot < SAVESLOTS; ++slot) {
                 if (saveload_slotused[slot] != 0) {
-                    ++used;
+                    ++memcard_slotsused;
                 }
             }
-            memcard_slotsused = used;
         }
     }
 
