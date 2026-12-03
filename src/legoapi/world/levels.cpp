@@ -2008,10 +2008,9 @@ void LevelObjects_InitForLevel(WORLDINFO_s *world) {
                         found = 1;
                     }
                 }
-                if (found) {
-                    goto object_resolved;
+                if (!found) {
+                    scene = big_icon_scene != NULL ? big_icon_scene : world->icons_gscn;
                 }
-                scene = big_icon_scene != NULL ? big_icon_scene : world->icons_gscn;
                 break;
 
             case LEVEL_OBJECT_SCENE_SAVE_ICON:
@@ -2038,15 +2037,16 @@ void LevelObjects_InitForLevel(WORLDINFO_s *world) {
                 break;
         }
 
-        if (scene == NULL) {
-            continue;
-        }
-        if (NuSpecialFind(scene, &world->lev_objs[object_index].special, ObjTabList[object_index].name, 1) == 0 &&
-            area_override != 0) {
-            NuSpecialFind(things_scene, &world->lev_objs[object_index].special, ObjTabList[object_index].name, 1);
+        if (!found) {
+            if (scene == NULL) {
+                continue;
+            }
+            if (NuSpecialFind(scene, &world->lev_objs[object_index].special, ObjTabList[object_index].name, 1) == 0 &&
+                area_override != 0) {
+                NuSpecialFind(things_scene, &world->lev_objs[object_index].special, ObjTabList[object_index].name, 1);
+            }
         }
 
-    object_resolved:
         world->lev_objs[object_index].active =
             static_cast<u8>(NuSpecialExistsFn(&world->lev_objs[object_index].special));
         if (world->lev_objs[object_index].active != 0) {
