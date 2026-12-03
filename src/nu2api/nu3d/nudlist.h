@@ -123,7 +123,8 @@ extern "C" {
         struct nusortpri_s *sys_next;           // 0x08 global list link (manager sort_list)
         u32 reserved_0c;                        // 0x0c
         struct nusortpri_s *dlist_next;         // 0x10
-        u32 flags;                              // 0x14 bit1: already captured into current frame
+        u8 flags;                               // 0x14 bit1: already captured into current frame
+        u8 pad_15[3];                           // 0x15
         u32 field_18;                           // 0x18 initialised from manager field_4a8
         struct nudisplayscene_s *display_scene; // 0x1c owning display-list scene (NULL == fx)
         u16 nmtls;                              // 0x20 number of materials covered
