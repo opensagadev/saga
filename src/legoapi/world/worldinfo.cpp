@@ -90,12 +90,11 @@ void WorldInfo_ReArrangeBuffers(i32 area1, i32 area2) {
     } else if ((ADataList[area1].flags & AREAFLAG_SINGLE_BUFFER) != 0) {
         LWORLD = &WorldInfo[0];
         WORLD = &WorldInfo[0];
-        if (WorldInfo[0].unknown_0108.addr >= bufferEnd->addr) {
-            return;
+        if (WorldInfo[0].unknown_0108.addr < bufferEnd->addr) {
+            usize end = bufferEnd->addr;
+            bufferEnd->addr = WorldInfo[0].unknown_0108.addr;
+            WorldInfo[0].unknown_0108.addr = end - EDITBUFFERENDSIZE;
         }
-        usize end = bufferEnd->addr;
-        bufferEnd->addr = WorldInfo[0].unknown_0108.addr;
-        WorldInfo[0].unknown_0108.addr = end - EDITBUFFERENDSIZE;
         return;
     }
 
@@ -341,21 +340,12 @@ void WorldInfo_Init(WORLDINFO *world) {
 }
 
 void WorldInfo_Activate(void) {
-    char used_fog_color;
-
     WORLD = LWORLD;
     WorldInfo_Init(LWORLD);
 
-    used_fog_color = 0;
-    if (NuIOS_IsLowEndDevice() && WORLD != NULL) {
-        LEVELDATA *current_level = WORLD->current_level;
-
-        if (current_level && current_level->data_display.far_clip < 20000.0f) {
-            used_fog_color = current_level->data_display.fog_start < 20000.0f;
-        }
-    }
-
-    g_BackgroundUsedFogColour = used_fog_color;
+    g_BackgroundUsedFogColour = NuIOS_IsLowEndDevice() && WORLD != NULL && WORLD->current_level != NULL &&
+                                WORLD->current_level->data_display.far_clip < 20000.0f &&
+                                WORLD->current_level->data_display.fog_start < 20000.0f;
 }
 
 void WorldInfo_DrawScene(WORLDINFO *world) {
