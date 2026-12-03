@@ -1096,12 +1096,15 @@ void MenuUpdateFormatting(MENU_s *) {
         }
         return;
     }
-    if ((memcard_formatting != 0) || memcard_formatmessage_delay > 0.0f) {
+    if (memcard_formatting == 0) {
+        if (memcard_formatmessage_delay > 0.0f) {
+            memcard_formatresult_delay = 1.5f;
+        } else if (memcard_formatresult_delay <= 0.0f) {
+            BackupMenu();
+        }
+    } else {
         memcard_formatresult_delay = 1.5f;
-        return;
     }
-    if (memcard_formatresult_delay <= 0.0f)
-        BackupMenu();
 }
 
 void MenuUpdateDoNotRemoveCard(MENU_s *menu) {
@@ -1320,7 +1323,9 @@ void MenuUpdateFileCorrupt(MENU_s *menu) {
 void MenuUpdateFormatConfirm(MENU_s *menu) {
     if (menu->confirm_pressed != 0) {
         MenuSFX = MENUSFX_MENUSELECT;
-    } else if (menu->cancel_pressed != 0 && MenuInfo[GameMenu[GameMenuLevel - 1].menu].id != 1019) {
+        return;
+    }
+    if (menu->cancel_pressed != 0 && MenuInfo[GameMenu[GameMenuLevel - 1].menu].id != 1019) {
         MenuSFX = MENUSFX_MENUSELECT;
         BackupMenuNoFn();
         NewMenu(1018, 1, -1);

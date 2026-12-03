@@ -2564,17 +2564,18 @@ i32 KillPlayer(GameObject_s *object, i32 reason, i32 ignore_spawn_protection, nu
         return 0;
 
     if (Arcade != 0) {
-        i32 other_player = 1;
-        if (object->apiobj.field_0x27c != 0) {
-            if (object->apiobj.field_0x27c != 1)
-                return KillGameObject(object, reason, 0);
+        i32 other_player = -1;
+        if (object->apiobj.field_0x27c == 0)
+            other_player = 1;
+        else if (object->apiobj.field_0x27c == 1)
             other_player = 0;
-        }
 
-        i32 active = 0;
-        if (Player[other_player] != NULL)
-            active = (Player[other_player]->apiobj.field_0x1f4 >> 18) & 1;
-        Arcade_PlayerKilled(other_player, active);
+        if (other_player != -1) {
+            i32 active = 0;
+            if (Player[other_player] != NULL)
+                active = (Player[other_player]->apiobj.field_0x1f4 >> 18) & 1;
+            Arcade_PlayerKilled(other_player, active);
+        }
     }
 
     return KillGameObject(object, reason, 0);
