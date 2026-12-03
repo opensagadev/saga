@@ -465,13 +465,12 @@ static void copyAnims(NUGCUTSCENE_s *destination, NUGCUTSCENE_s *source) {
 static __attribute__((noinline)) void instNuGCutTriggerSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
     instNUGCUTTRIGGERSYS_s *trigger_instance = instance->trigger_instance;
     NUGCUTTRIGGERSYS_s *system = instance->cutscene->trigger_system;
+    u8 value;
     for (i32 i = 0; i < system->event_count; ++i) {
         NUGCUTTRIGGEREVENT_s *event = &system->events[i];
         if (event->state_animation == NULL) {
             continue;
         }
-        // Retail realigns the frame (and esp,-16) and keeps this out-parameter in a 16-byte aligned slot.
-        u8 value __attribute__((aligned(16)));
         if (StateAnimEvaluate(event->state_animation, reinterpret_cast<u8 *>(&trigger_instance->event_states[i]),
                               &value, frame) == 0) {
             continue;
