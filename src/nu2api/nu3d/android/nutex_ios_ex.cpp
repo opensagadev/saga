@@ -1090,22 +1090,11 @@ GLuint NuIOS_CreateGLTexFromMemoryDDS(void *ddsPointer, i32 *out_width, i32 *out
 GLuint NuIOS_CreateGLTexFromPlatformInMemory(void *data, i32 *width, i32 *height, bool is_pvrtc) {
     const PLATFORMS_SUPPORTED platform = NuPlatform::Get()->GetCurrentPlatform();
     GLuint texture = 0;
-    if (is_pvrtc) {
+    if (is_pvrtc || platform == IOS_PLATFORM || platform == ANDROID_PVRTC_PLATFORM) {
         texture = NuIOS_CreateGLTexFromPVRInMemory(data, width, height);
-    } else {
-        switch (platform) {
-            case IOS_PLATFORM:
-            case ANDROID_PVRTC_PLATFORM:
-                texture = NuIOS_CreateGLTexFromPVRInMemory(data, width, height);
-                break;
-            case ANDROID_ATITC_PLATFORM:
-            case ANDROID_S3TC_PLATFORM:
-            case ANDROID_ETC1_PLATFORM:
-                texture = NuIOS_CreateGLTexFromMemoryDDS(data, width, height);
-                break;
-            default:
-                break;
-        }
+    } else if (platform == ANDROID_ATITC_PLATFORM || platform == ANDROID_S3TC_PLATFORM ||
+               platform == ANDROID_ETC1_PLATFORM) {
+        texture = NuIOS_CreateGLTexFromMemoryDDS(data, width, height);
     }
     if (texture != 0) {
         return texture;
