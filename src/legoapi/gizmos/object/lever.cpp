@@ -86,10 +86,8 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                 return;
             if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL) {
                 f32 *playing = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
-                if (playing == NULL)
-                    return;
-                f32 frame = *playing;
-                if (!(frame >= AnimListFrame(object->apiobj.character_model, object->context_animation, 0)))
+                if (playing == NULL ||
+                    !(*playing >= AnimListFrame(object->apiobj.character_model, object->context_animation, 0)))
                     return;
             } else if (object->context_animation_timer < 0.25f) {
                 return;
