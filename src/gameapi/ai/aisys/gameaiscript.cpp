@@ -5397,13 +5397,13 @@ static f32 Condition_AngleAboutMyLocatorToPlayer(AISYS_s *, AISCRIPTPROCESS_s *p
             target = player;
         else if ((intptr_t)argument == 1)
             target = Player[1];
-        if (target != NULL) {
-            i32 object_angle = NuAtan2D(object->apiobj.position.x - process->locator->position.x,
-                                        object->apiobj.position.z - process->locator->position.z);
-            i32 player_angle = NuAtan2D(target->apiobj.position.x - process->locator->position.x,
-                                        target->apiobj.position.z - process->locator->position.z);
-            result = (f32)NuAngSub(player_angle, object_angle);
-        }
+        if (target == NULL)
+            return result;
+        i32 object_angle = NuAtan2D(object->apiobj.position.x - process->locator->position.x,
+                                    object->apiobj.position.z - process->locator->position.z);
+        i32 player_angle = NuAtan2D(target->apiobj.position.x - process->locator->position.x,
+                                    target->apiobj.position.z - process->locator->position.z);
+        result = (f32)NuAngSub(player_angle, object_angle);
     }
     return result;
 }
