@@ -10514,12 +10514,14 @@ void Animate_ASTROMECH(GameObject_s *object) {
 
             if (object->character_context == 0) {
                 packet.requested_animation = object->pad_gamepad->input_magnitude > 0.0f ? 37 : 36;
-            } else if (UseFallAnim(object)) {
+            } else if (!UseFallAnim(object)) {
+                if (packet.requested_animation != CHARACTER_ANIMATION_FALL &&
+                    (object->pad_gamepad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 &&
+                    object->pad_gamepad->input_magnitude > 0.0f) {
+                    packet.requested_animation = CHARACTER_ANIMATION_WALK;
+                }
+            } else {
                 packet.requested_animation = CHARACTER_ANIMATION_FALL;
-            } else if (packet.requested_animation != CHARACTER_ANIMATION_FALL &&
-                       (object->pad_gamepad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 &&
-                       object->pad_gamepad->input_magnitude > 0.0f) {
-                packet.requested_animation = CHARACTER_ANIMATION_WALK;
             }
         }
     } else {
