@@ -597,7 +597,7 @@ void LedgeTerrain_MoveCode(GameObject_s *object) {
             !(object->context_animation_timer >= 0.1f))
             return;
     }
-    if (!object->apiobj.player_controlled && !(object->field_0xf01 & 0x80))
+    if (!object->apiobj.player_controlled && !object->ai_can_use_ledges)
         return;
     if (!(object->pad_gamepad->input_magnitude > 0.0f))
         return;
@@ -1029,7 +1029,7 @@ void KeepWeaponOut(GameObject_s *object) {
     object->weapon_scale = 1.0f;
     object->field_0xe22 |= GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION;
     object->weapon_scale_state = WEAPON_SCALE_IDLE;
-    object->field_0xef8 |= GAMEOBJECT_EF8_FLAG_KEEP_WEAPON_OUT;
+    object->keep_weapon_out = 1;
 }
 
 void SetWeaponIn(GameObject_s *object) {
@@ -1194,7 +1194,7 @@ void KeepWeaponIn(GameObject_s *object) {
     object->weapon_scale = 0.0f;
     object->field_0xe22 &= ~GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION;
     object->weapon_scale_state = WEAPON_SCALE_IDLE;
-    object->field_0xef8 &= ~GAMEOBJECT_EF8_FLAG_KEEP_WEAPON_OUT;
+    object->keep_weapon_out = 0;
 }
 
 void AutoWeaponOnOff(GameObject_s *object) {

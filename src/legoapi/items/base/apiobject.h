@@ -103,25 +103,9 @@ enum APIOBJECT_TERRAIN_CONTACT_FLAGS : u8 {
     APIOBJECT_TERRAIN_CONTACT_NEAR_FLOOR = 0x02,
 };
 
-enum GAMEOBJECT_F03_FLAGS : u8 {
-    // Allows the object to satisfy an obstacle's terrain/platform trigger
-    // even when APIOBJECT::field_0x27d is clear.
-    GAMEOBJECT_F03_FLAG_OBSTACLE_TERRAIN_VALID = 0x20,
-};
-
 enum GAMEOBJECT_E22_FLAGS : u8 {
     GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION = 0x01,
     GAMEOBJECT_E22_FLAG_INPUT_ANGLE_VALID = 0x20,
-};
-
-enum GAMEOBJECT_E23_FLAGS : u8 {
-    GAMEOBJECT_E23_FLAG_FORCE_WEAPON_IDLE = 0x01,
-};
-
-enum GAMEOBJECT_E24_FLAGS : u8 {
-    // The render evaluation has refreshed joint_matrices for model-origin
-    // collision and attachment queries.
-    GAMEOBJECT_E24_FLAG_JOINT_MATRICES_UPDATED = 0x08,
 };
 
 enum GAMEOBJECT_E20_FLAGS : u8 {
@@ -131,10 +115,6 @@ enum GAMEOBJECT_E20_FLAGS : u8 {
 
 enum GAMEOBJECT_ACTION_FLAGS : u16 {
     GAMEOBJECT_ACTION_FLAG_FORCE_PUSH_WEAPON_IDLE_MASK = 0x0580,
-};
-
-enum GAMEOBJECT_EF8_FLAGS : u8 {
-    GAMEOBJECT_EF8_FLAG_KEEP_WEAPON_OUT = 0x10,
 };
 
 enum GAMEOBJECT_CONTEXT_FLAGS : u8 {
@@ -147,20 +127,10 @@ enum WEAPON_SCALE_STATE : u8 {
     WEAPON_SCALE_RETRACTING = 2,
 };
 
-enum GAMEOBJECT_MOVEMENT_FLAGS : u8 {
-    GAMEOBJECT_MOVEMENT_FLAG_FACE_REVERSED = 0x04,
-    GAMEOBJECT_MOVEMENT_FLAG_BACKWARDS = 0x40,
-    GAMEOBJECT_MOVEMENT_FLAG_REVERSE_VELOCITY = 0x80,
-};
 struct CHARACTERMODEL_s {
-    i16 model_id; // 0x00
-    union {
-        u8 flags; // 0x02
-        struct {
-            u8 flag_0 : 1;
-            u8 : 7;
-        };
-    };
+    i16 model_id;        // 0x00
+    u8 used_in_area : 1; // 0x02
+    u8 : 7;
     u8 field_0x3;                         // 0x03
     nuhgobj_s *hierarchy;                 // 0x04
     void **model_data_a;                  // 0x08
@@ -317,42 +287,47 @@ typedef struct AIPACKET_s {
         u8 movement_flags; // 0x1e4
         u8 field_0x1e4;
         struct {
-            u8 : 5;
+            u8 movement_mode : 3; // AIPACKET_MOVEMENT_MODE
+            u8 movement_transient : 1;
+            u8 : 1;
             u8 diversion_right : 1;
             u8 diversion_left : 1;
             u8 wall_spline_mode : 1;
         };
     };
-    union {
-        u8 field_0x1e5;
-        struct {
-            u8 check_wall_splines : 1;
-            u8 circle_clockwise : 1;
-            u8 circle_active : 1;
-            u8 opponent_is_threat : 1;
-            u8 field_0x1e5_bit4 : 1;
-            u8 field_0x1e5_bit5 : 1;
-            u8 field_0x1e5_bit6 : 1;
-            u8 antinode_clockwise : 1;
-        };
-    };
+    u8 check_wall_splines : 1;
+    u8 circle_clockwise : 1;
+    u8 circle_active : 1;
+    u8 opponent_is_threat : 1;
+    u8 alerted : 1;
+    u8 field_0x1e5_bit5 : 1;
+    u8 field_0x1e5_bit6 : 1;
+    u8 antinode_clockwise : 1;
     union {
         u8 runtime_flags;
         u8 field_0x1e6;
         struct {
-            u8 : 1;
+            u8 initialised : 1;
             u8 requires_los : 1;
             u8 zero_acceleration : 1;
-            u8 : 5;
+            u8 special_move : 1;
+            u8 route_selected : 1;
+            u8 path_blocked : 1;
+            u8 using_path_waypoint : 1;
+            u8 destination_overridden : 1;
         };
     };
     union {
         u8 movement_event_flags;
         u8 field_0x1e7;
         struct {
-            u8 movement_event_low : 2;
-            u8 movement_range_mode : 2;
-            u8 movement_event_high : 4;
+            u8 formation_commander : 1;
+            u8 force_path_refresh : 1;
+            u8 movement_range_mode : 2; // AIPACKET_MOVEMENT_SOURCE
+            u8 source_active : 1;
+            u8 path_connection_changed : 1;
+            u8 preparing_special_move : 1;
+            u8 special_handled : 1;
         };
     };
     u8 navigation_flags; // 0x1e8
@@ -1063,7 +1038,7 @@ typedef struct GameObject_s {
                     u8 force_direct_target : 1;
                     u8 force_highlighted : 1;
                     u8 has_attack_target : 1;
-                    u8 : 1;
+                    u8 panel_used : 1;
                     u8 field_0xe21_bit5 : 1;
                     u8 idle_phase_odd : 1;
                     u8 field_0xe21_bit7 : 1;
@@ -1076,8 +1051,9 @@ typedef struct GameObject_s {
     union {
         u8 field_0xe23; // 0x0e23
         struct {
-            u8 field_0xe23_bit0 : 1;
-            u8 : 2;
+            u8 force_weapon_idle : 1;
+            u8 zap_active : 1;
+            u8 torpedo_fire_pending : 1;
             u8 drawn_last_frame : 1;
             u8 has_movement_input : 1;
             u8 blocked_special : 1;
@@ -1085,22 +1061,19 @@ typedef struct GameObject_s {
             u8 tag_highlighted : 1;
         };
     };
-    union {
-        u8 field_0xe24; // 0x0e24
-        struct {
-            u8 : 3;
-            u8 locators_updated : 1;
-            u8 : 4;
-        };
-    };
+    u8 holding_victim : 1; // 0x0e24
+    u8 boundary_turn : 1;
+    u8 turning : 1;
+    // The render evaluation has refreshed joint_matrices for model-origin
+    // collision and attachment queries.
+    u8 locators_updated : 1;
+    u8 cable_target_available : 1;
+    u8 teleport_pending : 1;
+    u8 action_tapped : 1;
+    u8 grappling : 1;
     u8 movement_runtime_flags; // 0x0e25
-    union {
-        u8 flicker_flags;
-        struct {
-            u8 flicker_kind : 3;
-            u8 : 5;
-        };
-    };
+    u8 flicker_kind : 3;
+    u8 : 5;
     u8 reserved_e27[4];
     u8 force_glow_kind;
     u8 force_glow_candidate_kind;
@@ -1187,40 +1160,30 @@ typedef struct GameObject_s {
     f32 field_0xeec; // 0x0eec
     f32 field_0xef0;
     f32 pause_context_state; // 0x0ef4, icon timer, also cleared when entering pause
-    union {
-        u8 field_0xef8; // 0x0ef8, GAMEOBJECT_EF8_FLAGS
-        struct {
-            u8 : 1;
-            u8 can_defend : 1;
-            u8 : 1;
-            u8 can_use_weapon : 1;
-            u8 keep_weapon_out : 1;
-            u8 : 2;
-            u8 shoot_opponents : 1;
-        };
-    };
-    union {
-        u8 field_0xef9; // 0x0ef9
-        struct {
-            u8 : 1;
-            u8 can_attack : 1;
-            u8 : 4;
-            u8 update_sock_pos : 1;
-            u8 : 1;
-        };
-    };
-    union {
-        u8 field_0xefa; // 0x0efa
-        struct {
-            u8 : 2;
-            u8 immune_to_kill_terrain : 1;
-            u8 immune_to_bolts : 1;
-            u8 respawnable : 1;
-            u8 respawn_at_origin : 1;
-            u8 portal_enabled : 1;
-            u8 portal_update_room : 1;
-        };
-    };
+    u8 been_hit : 1;         // 0x0ef8
+    u8 can_defend : 1;
+    u8 has_gun : 1;
+    u8 can_use_weapon : 1;
+    u8 keep_weapon_out : 1;
+    u8 action_pressed : 1;
+    u8 can_hit_force_objects : 1;
+    u8 shoot_opponents : 1;
+    u8 always_back_flip : 1; // 0x0ef9
+    u8 can_attack : 1;
+    u8 attack_this_frame : 1;
+    u8 made_noise : 1;
+    u8 jump_on_descent : 1;
+    u8 : 1;
+    u8 update_sock_pos : 1;
+    u8 fire_at_position : 1;
+    u8 fire_target_new : 1; // 0x0efa
+    u8 fire_lead_target : 1;
+    u8 immune_to_kill_terrain : 1;
+    u8 immune_to_bolts : 1;
+    u8 respawnable : 1;
+    u8 respawn_at_origin : 1;
+    u8 portal_enabled : 1;
+    u8 portal_update_room : 1;
     union {
         u8 field_0xefb; // 0x0efb
         struct {
@@ -1235,108 +1198,106 @@ typedef struct GameObject_s {
         };
     };
     union {
-        u32 field_0xefc_word;
+        u8 field_0xefc; // 0x0efc
         struct {
-            union {
-                u8 field_0xefc; // 0x0efc
-                struct {
-                    u8 ignore_shove_system : 1;
-                    u8 cannot_be_seen : 1;
-                    u8 : 1;
-                    u8 bolts_dont_get_deflected_back : 1;
-                    u8 dont_move : 1;
-                    u8 dont_set_stopped_flag : 1;
-                    u8 : 1;
-                    u8 reset_lighting : 1;
-                };
-            };
-            union {
-                u8 field_0xefd;
-                struct {
-                    u8 : 1;
-                    u8 random_layer_variant : 1;
-                    u8 snap_facing : 1;
-                    u8 doomed_escape_take_damage : 1;
-                    u8 still_take_hit : 1;
-                    u8 jump_mode : 1;
-                    u8 : 2;
-                };
-            }; // 0x0efd
-            union {
-                u8 field_0xefe; // 0x0efe
-                struct {
-                    u8 head_turn_restricted : 1;
-                    u8 has_shadow_matrix : 1;
-                    u8 has_been_drawn : 1;
-                    u8 camera_ray_blocked : 1;
-                    u8 camera_ray_blocked_settled : 1;
-                    u8 field_0xefe_bit5 : 1;
-                    u8 invulnerable : 1;
-                    u8 can_pull_levers : 1;
-                };
-            };
-            union {
-                u8 field_0xeff; // 0x0eff
-                struct {
-                    u8 not_with_party : 1;
-                    u8 touched_ground : 1;
-                    u8 hide_shadow : 1;
-                    u8 ignore_players : 1;
-                    u8 cannot_be_forced_back : 1;
-                    u8 can_turn : 1;
-                    u8 can_take_over : 1;
-                    u8 high_collision_priority : 1;
-                };
-            };
+            u8 ignore_shove_system : 1;
+            u8 cannot_be_seen : 1;
+            u8 field_0xefc_bit2 : 1;
+            u8 bolts_dont_get_deflected_back : 1;
+            u8 dont_move : 1;
+            u8 dont_set_stopped_flag : 1;
+            u8 route_cycle_complete : 1;
+            u8 reset_lighting : 1;
         };
     };
+    u8 deflect_players : 1; // 0x0efd
+    u8 random_layer_variant : 1;
+    u8 snap_facing : 1;
+    u8 doomed_escape_take_damage : 1;
+    u8 still_take_hit : 1;
+    u8 jump_mode : 1;
+    u8 moving_backwards : 1;
+    u8 reverse_velocity : 1;
     union {
-        u8 field_0xf00; // 0x0f00
+        u8 field_0xefe; // 0x0efe
+        struct {
+            u8 head_turn_restricted : 1;
+            u8 has_shadow_matrix : 1;
+            u8 has_been_drawn : 1;
+            u8 camera_ray_blocked : 1;
+            u8 camera_ray_blocked_settled : 1;
+            u8 field_0xefe_bit5 : 1;
+            u8 invulnerable : 1;
+            u8 can_pull_levers : 1;
+        };
+    };
+    u8 not_with_party : 1; // 0x0eff
+    u8 touched_ground : 1;
+    u8 hide_shadow : 1;
+    u8 ignore_players : 1;
+    u8 cannot_be_forced_back : 1;
+    u8 can_turn : 1;
+    u8 can_take_over : 1;
+    u8 high_collision_priority : 1;
+    union {
+        u8 field_0xf00; // 0x0f00, GAME_OBJECT_AI_UPDATE_FLAGS
         struct {
             u8 dont_aim_at : 1;
             u8 can_be_carried : 1;
-            u8 : 3;
+            u8 skip_safe_position : 1;
+            u8 ai_update_this_frame : 1;
+            u8 ai_update_every_frame : 1;
             u8 time_based_update_disabled : 1;
-            u8 : 1;
+            u8 reset_grounding : 1;
             u8 awkward_shape_override : 1;
         };
     };
-    union {
-        u8 field_0xf01; // 0x0f01
-        struct {
-            u8 model_drawn_last_frame : 1;
-            u8 being_towed : 1;
-            u8 ignore_slide_terrain : 1;
-            u8 is_female : 1;
-            u8 spline_follow_terrain : 1;
-            u8 use_one_at_once : 1;
-            u8 field_0xf01_bit6 : 1;
-            u8 field_0xf01_bit7 : 1;
-        };
-    };
+    u8 model_drawn_last_frame : 1; // 0x0f01
+    u8 being_towed : 1;
+    u8 ignore_slide_terrain : 1;
+    u8 is_female : 1;
+    u8 spline_follow_terrain : 1;
+    u8 use_one_at_once : 1;
+    u8 ai_can_use_tightropes : 1;
+    u8 ai_can_use_ledges : 1;
     union {
         u8 field_0xf02;
         struct {
-            u8 : 2;
+            u8 wall_shuffling : 1;
+            u8 spinner_pushing : 1;
             u8 can_help_with_triggers : 1;
             u8 can_collide_with_objects : 1;
             u8 force_repeat_requested : 1;
-            u8 : 3;
+            u8 sock_speed_override : 1;
+            u8 on_safe_position : 1;
+            u8 cable_released : 1;
         };
     };
     union {
-        u8 field_0xf03; // GAMEOBJECT_F03_FLAGS
+        u8 field_0xf03;
         struct {
             u8 ignore_last_safe_path_pos : 1;
             u8 no_idle_speed : 1;
-            u8 : 6;
+            u8 pod_racer : 1;
+            u8 is_pod : 1;
+            u8 kept_on_screen : 1;
+            // Allows the object to satisfy an obstacle's terrain/platform trigger
+            // even when APIOBJECT::field_0x27d is clear.
+            u8 obstacle_terrain_valid : 1;
+            u8 use_big_jump : 1;
+            u8 ignore_turn_around_spline : 1;
         };
     };
     union {
-        u8 field_0xf04;
-        u8 jump_input_flags; // 0x0f04, buffered airborne action inputs
+        u8 field_0xf04; // 0x0f04
         struct {
-            u8 : 7;
+            u8 can_move_when_deactivated : 1;
+            u8 dont_attack : 1;
+            u8 no_tractor_beam : 1;
+            u8 speeder_hack : 1;
+            u8 touch_jump : 1;   // buffered touch jump input
+            u8 touch_action : 1; // buffered touch action input
+            u8 stopped_at_edge : 1;
             u8 field_0xf04_bit7 : 1;
         };
     };
@@ -1501,7 +1462,10 @@ DECOMP_ASSERT(offsetof(GameObject_s, takeover_target) == 0xeb0, "GameObject reci
 DECOMP_ASSERT(sizeof(GameObject_s) == 0x10e4, "GameObject size");
 DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, field_0xefb) == 0xefb, "GameObject 0xefb flags offset");
 DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, field_0xefc) == 0xefc, "GameObject 0xefc flags offset");
-DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, field_0xeff) == 0xeff, "GameObject 0xeff flags offset");
+DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, edge_stop_requests) == 0xf05,
+              "GameObject flags end offset");
+DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, field_0xf00) == 0xf00,
+              "GameObject update flags must preserve the 32-bit ABI");
 DECOMP_ASSERT(offsetof(GameObject_s, turn_braking) == 0xd98, "GameObject turn braking offset");
 DECOMP_ASSERT(offsetof(GameObject_s, field_0xdb0) == 0xdb0, "GameObject protocol-droid movement field offset");
 DECOMP_ASSERT(sizeof(AIPACKET) == 0x208, "AIPACKET size");
@@ -1604,7 +1568,7 @@ DECOMP_ASSERT(offsetof(GameObject_s, field_0xf14) == 0xf14, "GameObject characte
 DECOMP_ASSERT(offsetof(GameObject_s, doomed_escape_locator) == 0xf20, "GameObject character-switch preserved state offset");
 DECOMP_ASSERT(offsetof(GameObject_s, spawn_protection_timer) == 0x100c, "GameObject spawn protection offset");
 DECOMP_ASSERT(offsetof(GameObject_s, flicker_timer) == 0x1024, "GameObject flicker timer offset");
-DECOMP_ASSERT(offsetof(GameObject_s, flicker_flags) == 0xe26, "GameObject flicker flags offset");
+DECOMP_ASSERT(offsetof(GameObject_s, reserved_e27) == 0xe27, "GameObject flicker flags end offset");
 DECOMP_ASSERT(offsetof(AIPACKET, primary_target_ref) == 0xd4, "AI primary target reference offset");
 DECOMP_ASSERT(offsetof(AIPACKET, action_target_ref) == 0xe4, "AI action target reference offset");
 DECOMP_ASSERT(offsetof(GameObject_s, field_0x788) == 0x788, "GameObject field_0x788 offset");
@@ -1681,8 +1645,6 @@ DECOMP_ASSERT(offsetof(GameObject_s, weapon_scale) == 0xd30, "GameObject weapon 
 DECOMP_ASSERT(offsetof(GameObject_s, sabre_flags) == 0xe33, "GameObject sabre flags offset");
 DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, sabre_flags) == 0xe33,
               "GameObject sabre flags must preserve the 32-bit ABI");
-DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, field_0xf00) == 0xf00,
-              "GameObject update flags must preserve the 32-bit ABI");
 DECOMP_ASSERT(offsetof(GameObject_s, sabre_damage) == 0xe34, "GameObject sabre damage offset");
 DECOMP_ASSERT(offsetof(GameObject_s, blowup_target) == 0x784, "GameObject blowup target offset");
 DECOMP_ASSERT(offsetof(GameObject_s, sabre_streaks) == 0xcc8, "GameObject sabre streaks offset");
@@ -1701,7 +1663,6 @@ DECOMP_ASSERT(offsetof(GameObject_s, post_terrain_speed) == 0xdf4, "GameObject p
 DECOMP_ASSERT(offsetof(GameObject_s, delayed_turn_timer) == 0xd40, "GameObject delayed turn timer offset");
 DECOMP_ASSERT(offsetof(GameObject_s, pause_input_state) == 0xd5c, "GameObject pause input state offset");
 DECOMP_ASSERT(offsetof(GameObject_s, input_toggle_hold_time) == 0xda4, "GameObject toggle hold time offset");
-DECOMP_ASSERT(offsetof(GameObject_s, flicker_flags) == 0xe26, "GameObject flicker flags offset");
 DECOMP_ASSERT(offsetof(GameObject_s, flicker_time) == 0x1024, "GameObject flicker time offset");
 DECOMP_ASSERT(offsetof(GameObject_s, nearby_floor_distance) == 0xda0, "GameObject nearby-floor offset");
 DECOMP_ASSERT(offsetof(GameObject_s, pre_reset_hover_height) == 0xdb8, "GameObject pre-reset hover offset");
@@ -1762,10 +1723,8 @@ DECOMP_ASSERT(offsetof(GameObject_s, vertical_velocity) == 0x10d4, "GameObject v
 DECOMP_ASSERT(offsetof(GameObject_s, field_0xd24) == 0xd24, "GameObject model-origin state offset");
 DECOMP_ASSERT(offsetof(GameObject_s, timer_d28) == 0xd28, "GameObject D28 timer offset");
 DECOMP_ASSERT(offsetof(GameObject_s, timer_d50) == 0xd50, "GameObject D50 timer offset");
-DECOMP_ASSERT(offsetof(GameObject_s, flicker_flags) == 0xe26, "GameObject flicker flags offset");
 DECOMP_ASSERT(offsetof(GameObject_s, communicate_blend) == 0xd2c, "GameObject communicate blend offset");
 DECOMP_ASSERT(offsetof(GameObject_s, thrust_effect_scale) == 0xdcc, "GameObject thrust-effect scale offset");
-DECOMP_ASSERT(offsetof(GameObject_s, field_0xefd) == 0xefd, "GameObject character flags offset");
 DECOMP_ASSERT(offsetof(GameObject_s, terrain_origin_floor_offset) == 0xd7c, "GameObject terrain-origin floor offset");
 DECOMP_ASSERT(offsetof(GameObject_s, gizforce_target) == 0x10d8, "GameObject Force target offset");
 DECOMP_ASSERT(offsetof(GameObject_s, gizforce_target_object) == 0x10dc, "GameObject Force object target offset");

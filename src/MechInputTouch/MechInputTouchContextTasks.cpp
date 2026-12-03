@@ -66,7 +66,7 @@ bool MechTouchTaskTag::Update() {
     if (object != NULL) {
         if ((target->apiobj.character_data->player_config->flags_090 & 0x40) != 0) {
             TakeOverGameObject(object, target, 1, 0);
-        } else if ((target->field_0xf00 & 2) != 0) {
+        } else if (target->can_be_carried) {
             TakeOver2GetIn(target, object);
         } else {
             TagCode(object, target, 0, 1, 1);
@@ -240,7 +240,7 @@ MechTouchTaskJump::MechTouchTaskJump(MechInputTouchGestureBasedController &owner
 void MechTouchTaskJump::OnStop() {
     GameObject_s *object = Player[controller->player_id];
     if (object != NULL) {
-        object->jump_input_flags &= ~0x10;
+        object->touch_jump = 0;
         MechAddonCollection *addons = object->GetAddons(false);
         if (addons != NULL) {
             MechAddon *autopilot = addons->Find(MechJumpAutoPilotAddon::s_hashId);
@@ -248,12 +248,13 @@ void MechTouchTaskJump::OnStop() {
                 addons->Remove(*autopilot);
             }
         }
-        object->jump_input_flags &= ~0x30;
+        object->touch_jump = 0;
+        object->touch_action = 0;
     }
 }
 
 bool MechTouchTaskJump::Update() {
-    if ((character->jump_input_flags & 0x20) != 0) {
+    if (character->touch_action) {
         ++character->edge_stop_requests;
     }
     if (started && player->apiobj.field_0x27d != 0 && frames > 5) {
@@ -442,7 +443,7 @@ bool MechTouchTaskAttack::Update() {
             attack_range_squared = 0.09f;
         }
         const bool in_range = distance_squared <= attack_range_squared;
-        if (in_range || nearby || (object->field_0xef8 & 4) != 0 || object->id == id_TRAININGREMOTE ||
+        if (in_range || nearby || object->has_gun || object->id == id_TRAININGREMOTE ||
             (object->field_0xcc0 != NULL && TouchHacks::CanShoot(*object)) || VehicleArea != 0) {
             if (opponent->GetCharacterObject() != object) {
                 ForceNextShootTarget(*opponent);
@@ -465,8 +466,7 @@ bool MechTouchTaskAttack::Update() {
             }
         }
 
-        if ((object->field_0xef8 & 4) != 0 || VehicleArea != 0 ||
-            (object->field_0xcc0 != NULL && TouchHacks::CanShoot(*object))) {
+        if (object->has_gun || VehicleArea != 0 || (object->field_0xcc0 != NULL && TouchHacks::CanShoot(*object))) {
             if (VehicleArea != 0 && object->torpedo->target != NULL &&
                 object->torpedo->target == target.Get()->GetTgtVoidPtr()) {
                 return false;
@@ -719,7 +719,8 @@ void MechTouchTaskPlannedGoTo::AnalysePath() {
                 if (field_6fe == 0) {
                     MoveToMarker *marker = MechSystems::Get()->NewMoveToMarker(marker_position);
                     if (marker != NULL) {
-                        marker->flags |= 3;
+                        marker->field_108_0 = 1;
+                        marker->field_108_1 = 1;
                     }
                 }
             }
@@ -980,7 +981,7 @@ bool MechTouchTaskPlannedGoTo::Update() {
         velocity_x = velocity.x;
         velocity_y = velocity.y;
         velocity_z = velocity.z;
-        player->jump_input_flags |= 0x10;
+        player->touch_jump = 1;
     }
     GameObject_s *angle_player = player;
     const f32 previous_z = player->apiobj.velocity.z;
@@ -1123,7 +1124,7 @@ void MechTouchTaskPlannedDoubleClickGoTo::OnResume() {
         velocity_x = velocity.x;
         velocity_y = velocity.y;
         velocity_z = velocity.z;
-        player->jump_input_flags |= 0x10;
+        player->touch_jump = 1;
     } else {
         const VuVec velocity = TouchHacks::CalculateJumpVelToHitPoint(*player, position);
         velocity_x = velocity.x;

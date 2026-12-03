@@ -289,7 +289,7 @@ static void TrenchMove(GameObject_s *object) {
     object->pad_gamepad->previous_input_angle = object->pad_gamepad->input_angle;
     object->pad_gamepad->previous_input_magnitude = object->pad_gamepad->input_magnitude;
     object->previous_movement_angle = api.field_0x276;
-    object->field_0xefd &= ~0x40;
+    object->moving_backwards = 0;
     object->field_0x1086 = 0;
     if (api.model_draw_result != 0)
         object->field_0xf1c = 0.0f;
@@ -375,7 +375,7 @@ static void BlockadeRunnerD_EjectCreature(i32 eject_index) {
             if (LevGameObject[i] != NULL) {
                 LevGameObject[i]->ai.animation_override_from = 0xe9;
                 LevGameObject[i]->ai.animation_override_to = 5;
-                LevGameObject[i]->field_0xf00 = (LevGameObject[i]->field_0xf00 & ~0x20) | ((test_tb & 1) << 5);
+                LevGameObject[i]->time_based_update_disabled = test_tb;
                 LevGameObject[i]->dont_move = 1;
                 LevGameObject[i]->hide_shadow = 1;
 
@@ -432,7 +432,7 @@ void TatooineA_Init(WORLDINFO_s *world) {
 
     GIZFORCE_s *force = GizForce_FindByName(world->giz_force_sys, "force16");
     if (force != NULL)
-        force->field_0xaa |= 0x80;
+        force->skip_line_of_sight = 1;
     tatooineA_nodesNeedUpdating = 1;
 }
 
@@ -812,7 +812,7 @@ void MosEisleyE_Init(WORLDINFO_s *world) {
     LevGizmo[0] = GizmoFindByName(world->gizmo_sys, force_gizmotype_id, "force1");
     GIZFORCE_s *force = world->giz_force_sys->forces;
     for (i32 i = 0; i < world->giz_force_sys->count; i++, force++)
-        force->state_flags |= 0x40;
+        force->hide_target_flash = 1;
 }
 
 void MosEisleyE_Reset(WORLDINFO_s *) {
@@ -1324,7 +1324,7 @@ void DeathStarBattleDUpdate(WORLDINFO_s *world) {
         GameObject_s *ship = AddDynamicCreature(model, &spawn, 0xc000, "TrenchBaddie", &player->ai.path_info, NULL, 0, \
                                                 NULL, NULL, 0, 1);                                                     \
         if (ship != NULL) {                                                                                            \
-            ship->field_0xf04 |= 4;                                                                                    \
+            ship->no_tractor_beam = 1;                                                                                 \
             ship->field_0xeb4 = TrenchKilledCallback;                                                                  \
             ship->move_override = TrenchMove;                                                                          \
             ship->movement_spline_offset = offset;                                                                     \

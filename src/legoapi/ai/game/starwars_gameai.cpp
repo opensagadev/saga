@@ -228,7 +228,7 @@ i32 StarWars_PrepareR2D2Glide(AIPACKET_s *packet, APIOBJECT_s *object, i32) {
         }
         NuVecScale(&offset, &offset, radius / connection->horizontal_distance);
         NuVecAdd(&packet->movement_destination, &source->position, &offset);
-        packet->runtime_flags |= 0x80;
+        packet->destination_overridden = 1;
         packet->movement_stopping_distance = 0.0f;
         object->collision_priority |= 0x2000;
         return 1;
@@ -265,7 +265,7 @@ static i32 StarWars_PrepareBigJump(AIPACKET_s *packet, APIOBJECT_s *object, i32)
     }
     if ((packet->path_info.connection->traversal_flags[packet->path_info.direction] & 0x800) != 0) {
         packet->movement_destination = nodes[source_index].position;
-        packet->runtime_flags |= 0x80;
+        packet->destination_overridden = 1;
         packet->movement_stopping_distance = 0.0f;
         object->collision_priority |= 0x2000;
         return 1;
@@ -474,9 +474,9 @@ static i32 StarWars_MidSpecialMove_Default(AISYS_s *system, AIPACKET_s *packet, 
                     gamepad->buttons_pressed |= GAMEPAD_JUMP;
                 }
             }
-        } else if ((owner->field_0xef9 & 0x10) != 0 && 0.0f > owner->apiobj.velocity.y) {
+        } else if (owner->jump_on_descent && 0.0f > owner->apiobj.velocity.y) {
             owner->pad_gamepad->buttons_pressed |= GAMEPAD_JUMP;
-            owner->field_0xef9 &= ~0x10;
+            owner->jump_on_descent = 0;
         }
     }
     owner->ai.movement_destination = node->position;
@@ -515,8 +515,7 @@ static i32 StarWars_PreparingForSpecialMove(AIPACKET_s *packet, APIOBJECT_s *obj
             return 1;
         }
     }
-    if ((packet->movement_event_flags & 0x20) != 0 && (owner->tag_context_flags & 2) == 0 &&
-        drop_back_in_timer > 0.0f &&
+    if (packet->path_connection_changed && (owner->tag_context_flags & 2) == 0 && drop_back_in_timer > 0.0f &&
         (packet->path_info.connection->traversal_flags[packet->path_info.direction] & 0xd8000000) == 0) {
         TryToTeleportToNextNode(
             owner,
@@ -529,7 +528,7 @@ static i32 StarWars_PreparingForSpecialMove(AIPACKET_s *packet, APIOBJECT_s *obj
 
 i32 StarWars_PrepareJump(AIPACKET_s *packet, APIOBJECT_s *object, i32 checks) {
     GameObject_s *owner = object->objptr;
-    if ((owner->field_0xf03 & 0x40) != 0) {
+    if (owner->use_big_jump) {
         return StarWars_PrepareBigJump(packet, object, checks);
     }
     u32 flags = packet->path_info.connection->traversal_flags[packet->path_info.direction];
@@ -596,7 +595,7 @@ i32 StarWars_PrepareJump(AIPACKET_s *packet, APIOBJECT_s *object, i32 checks) {
     flags = connection->traversal_flags[direction];
     if ((flags & 0x800) != 0) {
         packet->path_connection_state = 1;
-        packet->runtime_flags |= 0x80;
+        packet->destination_overridden = 1;
     }
     switch (packet->path_connection_state) {
         case 1:
@@ -658,12 +657,12 @@ i32 StarWars_PrepareJump(AIPACKET_s *packet, APIOBJECT_s *object, i32 checks) {
             if ((flags & 0x22) != 0) {
                 if (0.0f >= owner->jump_reentry_timer) {
                     packet->path_connection_state = 5;
-                    owner->field_0xef9 |= 0x10;
+                    owner->jump_on_descent = 1;
                 }
                 break;
             }
             packet->path_connection_state = 5;
-            owner->field_0xef9 &= ~0x10;
+            owner->jump_on_descent = 0;
             // Single jumps immediately enter the launch state.
         case 5:
             if (TryToTeleportToNextNode(owner, destination, 0) != 0) {

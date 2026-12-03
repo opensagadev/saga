@@ -1201,7 +1201,7 @@ static void CC_turn_rate_2(NUFPAR *parser) {
     const f32 rate = NuFParGetFloat(parser);
     if (rate > 0.0f) {
         charconfig.runtime->field_0x78 = rate;
-        charconfig.flags_bit3 = 1;
+        charconfig.turn_rate_2_set = 1;
     }
 }
 
@@ -1209,7 +1209,7 @@ static void CC_turn_rate(NUFPAR *parser) {
     const f32 rate = NuFParGetFloat(parser);
     if (rate > 0.0f) {
         charconfig.runtime->turn_rate = rate;
-        charconfig.flags_bit2 = 1;
+        charconfig.turn_rate_set = 1;
     }
 }
 
@@ -1309,9 +1309,9 @@ static void CC_streak(NUFPAR *parser) {
 static void CC_bsa_default(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         if (NuStrICmp(parser->word_buf, "on") == 0) {
-            charconfig.flags_bit0 = 1;
+            charconfig.bsa_default = 1;
         } else if (NuStrICmp(parser->word_buf, "off") == 0) {
-            charconfig.flags_bit0 = 0;
+            charconfig.bsa_default = 0;
         }
     }
 }
@@ -1333,7 +1333,7 @@ static void CC_hair_layer_index(NUFPAR *parser) {
 }
 
 static void CC_layer(NUFPAR *parser) {
-    if ((charconfig.flags & 2) == 0 || charconfig.runtime->layer_count >= 32)
+    if (!charconfig.collect_layers || charconfig.runtime->layer_count >= 32)
         return;
     if (NuFParGetWord(parser) == 0)
         return;
@@ -1435,7 +1435,7 @@ static void CC_anim_start(NUFPAR *parser) {
         memset(&animation, 0, sizeof(animation));
         animation.action_id = -1;
         animation.flags = 6;
-        if ((charconfig.flags & 1) != 0)
+        if (charconfig.bsa_default)
             animation.flags |= 8;
         animation.blend_in_time = 0.2f;
         animation.blend_out_time = 0.2f;
@@ -1550,7 +1550,7 @@ static void CC_anim_start(NUFPAR *parser) {
                 } else if (NuStrICmp(parser->word_buf, "extra_character_off") == 0) {
                     CC_SetAnimMiscFlags(parser, &animation, 8);
                 } else if (NuStrICmp(parser->word_buf, "effect_start") == 0) {
-                    if ((charconfig.flags & 0x60) == 0x60) {
+                    if (charconfig.collect_animations && charconfig.permanent) {
                         if (charconfig.effect_count < 32 && animation.action_id != -1) {
                             CHARACTER_EFFECT_s *effect = &charconfig.effect_scratch[charconfig.effect_count];
                             effect->frame_1 = 1.0f;
@@ -1710,7 +1710,7 @@ static void CC_anim_start(NUFPAR *parser) {
                 } else if (NuStrICmp(parser->word_buf, "anim_end") == 0) {
                     if (animation.action_id == -1)
                         return;
-                    if ((charconfig.flags & 0x20) != 0) {
+                    if (charconfig.collect_animations) {
                         NuStrCpy(charconfig.animation_names[charconfig.animation_count], name);
                         charconfig.character->animations[charconfig.animation_count++] = animation;
                         charconfig.arena->addr += sizeof(animation);
@@ -1757,7 +1757,7 @@ static void CC_set_timebaseupdate2(NUFPAR *parser) {
             const i32 frames = NuAToI(parser->word_buf);
             charconfig.runtime->ai_update_distance_0 = distance;
             charconfig.runtime->ai_update_interval_0 = static_cast<u8>(frames);
-            charconfig.flags_bit4 = 1;
+            charconfig.timebase_set = 1;
         }
     }
 }
@@ -2808,7 +2808,7 @@ static void CC_set_timebaseupdate4(NUFPAR *parser) {
             const i32 frames = NuAToI(parser->word_buf);
             charconfig.runtime->ai_update_distance_0 = distance;
             charconfig.runtime->ai_update_interval_0 = static_cast<u8>(frames);
-            charconfig.flags_bit4 = 1;
+            charconfig.timebase_set = 1;
         }
     }
 }
@@ -2820,7 +2820,7 @@ static void CC_set_timebaseupdate3(NUFPAR *parser) {
             const i32 frames = NuAToI(parser->word_buf);
             charconfig.runtime->ai_update_distance_0 = distance;
             charconfig.runtime->ai_update_interval_0 = static_cast<u8>(frames);
-            charconfig.flags_bit4 = 1;
+            charconfig.timebase_set = 1;
         }
     }
 }
@@ -2832,7 +2832,7 @@ static void CC_set_timebaseupdate1(NUFPAR *parser) {
             const i32 frames = NuAToI(parser->word_buf);
             charconfig.runtime->ai_update_distance_0 = distance;
             charconfig.runtime->ai_update_interval_0 = static_cast<u8>(frames);
-            charconfig.flags_bit4 = 1;
+            charconfig.timebase_set = 1;
         }
     }
 }
@@ -2935,7 +2935,7 @@ static i32 CharConfig(i32 character_id, char *directory, char *filename, VARIPTR
     charconfig.character_id = static_cast<i16>(character_id);
     charconfig.character = character;
     charconfig.runtime = static_cast<GAMECHARACTERDATA_s *>(character->field11_0x24);
-    charconfig.flags_bit6 = permanent;
+    charconfig.permanent = permanent;
     charconfig.effect_scratch = effects;
     charconfig.arena = arena;
     charconfig.arena_end = arena_end;
@@ -2945,14 +2945,14 @@ static i32 CharConfig(i32 character_id, char *directory, char *filename, VARIPTR
     if (data->layers == NULL && (character->model_flags & 1) == 0 && arena != NULL && (arena_end != NULL)) {
         data->layers = layers;
         data->layer_count = 0;
-        charconfig.flags |= 2;
+        charconfig.collect_layers = 1;
     } else if (data->layer_count != 0) {
         charconfig.named_layers = 1;
     }
     if (character->animations == NULL && arena != NULL && (arena_end != NULL)) {
         arena->addr = ALIGN(arena->addr, 4);
         character->animations = static_cast<CHARACTERANIM_s *>(arena->void_ptr);
-        charconfig.flags |= 0x20;
+        charconfig.collect_animations = 1;
     }
     NUFPAR *parser = NuFParCreateMem("character", buffer, 0xffff);
     if (parser != NULL) {
@@ -2964,9 +2964,9 @@ static i32 CharConfig(i32 character_id, char *directory, char *filename, VARIPTR
         NuFParDestroy(parser);
     }
     charconfig.character->model_flags |= 1;
-    if ((charconfig.flags & 0xc) == 4)
+    if (charconfig.turn_rate_set && !charconfig.turn_rate_2_set)
         charconfig.runtime->field_0x78 = charconfig.runtime->turn_rate;
-    if ((charconfig.flags & 0x10) == 0 && (charconfig.character->model_flags & 0x2000) != 0) {
+    if (!charconfig.timebase_set && (charconfig.character->model_flags & 0x2000) != 0) {
         charconfig.runtime->ai_update_distance_0 = vehicle_timebase_dist[0];
         charconfig.runtime->ai_update_distance_1 = vehicle_timebase_dist[1];
         charconfig.runtime->ai_update_distance_2 = vehicle_timebase_dist[2];
@@ -2980,7 +2980,7 @@ static i32 CharConfig(i32 character_id, char *directory, char *filename, VARIPTR
                                   &charconfig.runtime->jump_duration, &charconfig.runtime->jump_height);
     CharConfig_CalculateJumpStats(charconfig.runtime->second_jump_speed, charconfig.runtime->gravity,
                                   &charconfig.runtime->second_jump_duration, &charconfig.runtime->second_jump_height);
-    if ((charconfig.flags & 0x20) != 0) {
+    if (charconfig.collect_animations) {
         CHARACTERANIM_s *sentinel = &charconfig.character->animations[charconfig.animation_count];
         charconfig.character->field5_0x14 = charconfig.animation_count;
         sentinel->name = NULL;
@@ -3001,7 +3001,7 @@ static i32 CharConfig(i32 character_id, char *directory, char *filename, VARIPTR
             charconfig.arena->addr += charconfig.effect_count * sizeof(*effects);
         }
     }
-    if ((charconfig.flags & 2) != 0) {
+    if (charconfig.collect_layers) {
         if (charconfig.runtime->layer_count != 0) {
             charconfig.arena->addr = ALIGN(charconfig.arena->addr, 4);
             charconfig.runtime->layers = static_cast<GAMECHARACTERLAYER_s *>(charconfig.arena->void_ptr);

@@ -217,7 +217,7 @@ static inline void ActionApplySide(AISYS *system, GameObject_s *object, i32 side
 
     if ((old_state & new_state & 0x10005) == 0) {
         object->ai.opponent = NULL;
-        object->ai.field_0x1e5 &= static_cast<u8>(~8u);
+        object->ai.opponent_is_threat = 0;
         object->alert_target = NULL;
         object->alert_target_timer = 0.0f;
     }
@@ -1530,7 +1530,7 @@ static f32 Condition_Active(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *
 }
 
 static f32 Condition_GotGun(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *, void *) {
-    if (packet != NULL && packet->owner != NULL && (packet->owner->apiobj.objptr->field_0xef8 & 4) != 0)
+    if (packet != NULL && packet->owner != NULL && packet->owner->apiobj.objptr->has_gun)
         return 1.0f;
     return 0.0f;
 }
@@ -1726,7 +1726,7 @@ static f32 Condition_ForceBeingUsed(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *
     if (force == NULL) {
         return 0.0f;
     }
-    if ((force->field_0xaa & 0x20) == 0 && force->field_0x3c_bits == 0) {
+    if (!force->state_being_used && force->field_0x3c_bits == 0) {
         return 0.0f;
     }
     return 1.0f;
@@ -1918,7 +1918,7 @@ static f32 Condition_BeenHit(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char 
     if (object == NULL)
         object = packet != NULL && packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
     if (object != NULL)
-        return object->flicker_timer > 0.0f || (object->field_0xef8 & 1) != 0 ? 1.0f : 0.0f;
+        return object->flicker_timer > 0.0f || object->been_hit ? 1.0f : 0.0f;
     return 0.0f;
 }
 
@@ -2213,7 +2213,7 @@ static f32 Condition_PartyContainsDroids(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKE
 }
 
 static f32 Condition_CannotReachDestination(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char *, void *) {
-    return packet != NULL && (packet->runtime_flags & 0x40) != 0 ? 1.0f : 0.0f;
+    return packet != NULL && packet->using_path_waypoint ? 1.0f : 0.0f;
 }
 
 static f32 Condition_EitherPlayerPushingSpinner(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, char *, void *argument) {
@@ -2408,7 +2408,7 @@ static f32 Condition_HasTakeOver(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, c
 }
 
 static f32 Condition_GotVictim(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *, void *) {
-    if (packet != NULL && packet->owner != NULL && (packet->owner->field_0xe24 & 1) != 0)
+    if (packet != NULL && packet->owner != NULL && packet->owner->holding_victim)
         return 1.0f;
     return 0.0f;
 }
@@ -2471,7 +2471,7 @@ static f32 Condition_CanHearRadio(AISYS *, AISCRIPTPROCESS *, AIPACKET *, char *
 }
 
 static f32 Condition_BeingTowed(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *, void *) {
-    if (packet != NULL && (packet->owner->apiobj.objptr->field_0xf01 & 2) != 0)
+    if (packet != NULL && packet->owner->apiobj.objptr->being_towed)
         return 1.0f;
     return 0.0f;
 }
@@ -2494,7 +2494,7 @@ static f32 Condition_ShouldAttackOpponent(AISYS_s *, AISCRIPTPROCESS_s *, AIPACK
         GameObject *object = packet->owner->apiobj.objptr;
         if (object != NULL && object->ai.opponent_object != NULL) {
             GameObject *opponent = object->ai.opponent_object->objptr;
-            if (opponent != NULL && (object->ai.field_0x1e5 & 8) != 0 && object->ai.opponent_metric < 1.0f) {
+            if (opponent != NULL && object->ai.opponent_is_threat && object->ai.opponent_metric < 1.0f) {
                 if (opponent->id == id_BAT || opponent->id == id_SNAKE)
                     return 1.0f;
             }
@@ -2534,8 +2534,8 @@ static i32 Action_PressActionButton(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet
         GameObject_s *object = packet->owner->apiobj.objptr;
         if (object != NULL) {
             object->pad_gamepad->buttons_pressed |= GAMEPAD_ACTION;
-            object->field_0xef9 |= 4;
-            object->field_0xef8 |= 0x20;
+            object->attack_this_frame = 1;
+            object->action_pressed = 1;
         }
     }
     return 1;
@@ -2640,11 +2640,11 @@ static i32 Action_DontAttack(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *p
     (void)param_6;
     if (packet != NULL && packet->owner != NULL && packet->owner->apiobj.objptr != NULL) {
         GameObject_s *object = packet->owner->apiobj.objptr;
-        object->jump_input_flags |= 2;
+        object->dont_attack = 1;
         if (param_4 != 0) {
             for (i32 index = 0; index < param_4; ++index) {
                 if (NuStrICmp(params[index], "FALSE") == 0) {
-                    object->jump_input_flags &= static_cast<u8>(~2u);
+                    object->dont_attack = 0;
                 }
             }
         }
@@ -2658,11 +2658,11 @@ static i32 Action_CanMoveWhenDeactivated(AISYS *, AISCRIPTPROCESS *, AIPACKET *p
         return 1;
     GameObject_s *object = packet->owner->apiobj.objptr;
     if (object != NULL) {
-        object->field_0xf04 |= 1;
+        object->can_move_when_deactivated = 1;
         if (param_count != 0) {
             for (i32 index = 0; index < param_count; ++index) {
                 if (NuStrICmp(params[index], "FALSE") == 0)
-                    object->field_0xf04 &= ~1;
+                    object->can_move_when_deactivated = 0;
             }
         }
     }
@@ -2675,11 +2675,11 @@ static i32 Action_IgnoreTurnAroundSpline(AISYS *, AISCRIPTPROCESS *, AIPACKET *p
         return 1;
     GameObject_s *object = packet->owner->apiobj.objptr;
     if (object != NULL) {
-        object->field_0xf03 |= 0x80;
+        object->ignore_turn_around_spline = 1;
         if (param_count != 0) {
             for (i32 index = 0; index < param_count; ++index) {
                 if (NuStrICmp(params[index], "FALSE") == 0)
-                    object->field_0xf03 &= ~0x80;
+                    object->ignore_turn_around_spline = 0;
             }
         }
     }
@@ -2994,11 +2994,11 @@ static i32 Action_DeflectPlayersPart(AISYS *, AISCRIPTPROCESS *, AIPACKET *packe
     if (object == NULL)
         return 1;
     if (first_time) {
-        object->field_0xefd |= 1;
+        object->deflect_players = 1;
         if (param_count != 0) {
             for (i32 index = 0; index < param_count; ++index) {
                 if (NuStrICmp(params[index], "FALSE") == 0)
-                    object->field_0xefd &= ~1;
+                    object->deflect_players = 0;
             }
         }
     }
@@ -3120,11 +3120,11 @@ static i32 Action_PlayerSpeederHack(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *
     if (object == NULL) {
         return 1;
     }
-    object->jump_input_flags |= 8u;
+    object->speeder_hack = 1;
     if (param_count != 0) {
         for (i32 index = 0; index < param_count; ++index) {
             if (NuStrICmp(params[index], "FALSE") == 0) {
-                object->jump_input_flags &= static_cast<u8>(~8u);
+                object->speeder_hack = 0;
             }
         }
     }
@@ -3139,11 +3139,11 @@ static i32 Action_AlwaysBackFlip(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKE
     (void)param_6;
     if (packet != NULL && packet->owner != NULL && packet->owner->apiobj.objptr != NULL) {
         GameObject_s *object = packet->owner->apiobj.objptr;
-        object->field_0xef9 |= 0x01;
+        object->always_back_flip = 1;
         if (param_4 != 0) {
             for (i32 index = 0; index < param_4; ++index) {
                 if (NuStrICmp(params[index], "FALSE") == 0) {
-                    object->field_0xef9 &= static_cast<u8>(~0x01u);
+                    object->always_back_flip = 0;
                 }
             }
         }
@@ -3158,11 +3158,11 @@ static i32 Action_CanHitForceObjects(AISYS *, AISCRIPTPROCESS *, AIPACKET *packe
     GameObject_s *object = packet->owner->apiobj.objptr;
     if (object == NULL)
         return 1;
-    object->field_0xef8 |= 0x40;
+    object->can_hit_force_objects = 1;
     if (param_count != 0) {
         for (i32 index = 0; index < param_count; ++index) {
             if (NuStrICmp(params[index], "FALSE") == 0)
-                object->field_0xef8 &= ~0x40;
+                object->can_hit_force_objects = 0;
         }
     }
     return 1;
@@ -3177,11 +3177,11 @@ static i32 Action_UseBigJumpToJump(AISYS *sys, AISCRIPTPROCESS *processor, AIPAC
     if (packet != NULL && packet->owner != NULL) {
         GameObject_s *object = packet->owner->apiobj.objptr;
         if (object != NULL) {
-            object->field_0xf03 |= 0x40;
+            object->use_big_jump = 1;
             if (param_4 != 0) {
                 for (i32 index = 0; index < param_4; ++index) {
                     if (NuStrICmp(params[index], "FALSE") == 0) {
-                        object->field_0xf03 &= ~0x40;
+                        object->use_big_jump = 0;
                     }
                 }
             }
@@ -3469,7 +3469,7 @@ static i32 Action_RaceOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET 
 
     if (param_5 != 0) {
         object->update_sock_pos = 1;
-        object->field_0xf02 |= 0x20;
+        object->sock_speed_override = 1;
         object->ai.movement_stopped = 1;
         object->current_speed_multiplier = 1.0f;
         processor->action_data_4 = 10.0f;
@@ -3583,7 +3583,7 @@ static void *Condition_OnForcePlatformInit(AISYS_s *, char *name, AISCRIPT_s *) 
     GIZMO_s *gizmo = GizmoFindByName(WORLD->gizmo_sys, force_gizmotype_id, name);
     if (gizmo != NULL) {
         GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
-        if (force != NULL && (force->runtime_flags & 1) != 0)
+        if (force != NULL && force->runtime_has_platform)
             return force;
     }
     return NULL;
@@ -3641,7 +3641,7 @@ static i32 Action_WalkBackwards(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET
         AIPACKET *opponent_ai = opponent->ai;
         AIMoveInstruction(packet, &opponent_ai->last_path_position, opponent_ai->mover_height, &opponent_ai->path_info,
                           AIPACKET_MOVEMENT_RETREAT, packet->movement_instruction_parameter);
-        owner->field_0xefd |= 0x80;
+        owner->reverse_velocity = 1;
         owner->ai.goal_speed_mode = 1; // GameAIActionParseSpeed's WALK mode.
     }
     return 0;
@@ -4177,7 +4177,7 @@ static i32 Action_SetFormationCommander(AISYS *, AISCRIPTPROCESS *, AIPACKET *pa
         return 1;
     if (group->count_across != 1 && group->member_count % group->count_across != 1)
         return 1;
-    packet->movement_event_flags |= 1;
+    packet->formation_commander = 1;
     i32 commander_id;
     if (object->id == id_BATTLEDROID || object->id == id_BATTLEDROIDSECURITY || object->id == id_BATTLEDROIDGEONOSIAN) {
         commander_id = id_BATTLEDROIDCOMMANDER;
@@ -4425,12 +4425,12 @@ static i32 Action_UseCurrentSpeed(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
     }
 
     GameObject_s *object = packet->owner->apiobj.objptr;
-    object->field_0xf02 |= 0x20;
+    object->sock_speed_override = 1;
     object->current_speed_multiplier = 1.0f;
     i32 snap_to_speed = 0;
     for (i32 index = 0; index < param_4; ++index) {
         if (NuStrICmp(params[index], "FALSE") == 0) {
-            object->field_0xf02 &= static_cast<u8>(~0x20u);
+            object->sock_speed_override = 0;
         } else if (char *value = NuStrIStr(params[index], "multiplier")) {
             object->current_speed_multiplier = AIParamToFloat(processor, value + 11);
         } else if (NuStrICmp(params[index], "snaptospeed") == 0) {
@@ -4438,7 +4438,7 @@ static i32 Action_UseCurrentSpeed(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
         }
     }
 
-    if ((object->field_0xf02 & 0x20) != 0 && (object->field_0xef9 & 0x40) == 0) {
+    if (object->sock_speed_override && !object->update_sock_pos) {
         object->update_sock_pos = 1;
         if (snap_to_speed) {
             ComplexSockPosition(WORLD->sock_sys, &object->apiobj.position, static_cast<i8>(object->field_0x661),
@@ -4797,7 +4797,7 @@ static i32 Action_UseForce(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet
     if (force == NULL) {
         return 1;
     }
-    if ((force->progress_flags & GIZFORCE_PROGRESS_ENABLED) == 0) {
+    if (!force->progress_enabled) {
         return 0;
     }
 
@@ -4810,7 +4810,7 @@ static i32 Action_UseForce(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet
     }
 
     if (triggered_by_hit != 0) {
-        force->runtime_flags |= GIZFORCE_RUNTIME_PENDING_COMPLETION;
+        force->runtime_pending_completion = 1;
         return 0;
     }
 
@@ -4828,7 +4828,7 @@ static i32 Action_UseForce(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet
 
 invalid_category:
     if (triggered_by_hit != 0) {
-        force->runtime_flags |= GIZFORCE_RUNTIME_PENDING_COMPLETION;
+        force->runtime_pending_completion = 1;
     } else if (FreePlay != 0) {
         processor->action_timer -= elapsed;
         if (0.0f > processor->action_timer) {
@@ -4925,7 +4925,7 @@ static i32 Action_EngageObject(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET 
         }
 
         if (processor->action_data_3 != NULL) {
-            object->field_0xefa |= 1;
+            object->fire_target_new = 1;
             object->quick_shoot_timer = processor->action_data_5 * NuRandFloat();
         }
     }
@@ -4938,10 +4938,10 @@ static i32 Action_EngageObject(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET 
     packet->movement_look_target = target;
     processor->action_timer -= param_6;
     object->field_0xe58 = *target;
-    object->field_0xef9 |= 0x80;
-    object->field_0xef8 |= 0x20;
+    object->fire_at_position = 1;
+    object->action_pressed = 1;
     if (processor->action_timer <= 0.0f) {
-        object->field_0xefa = static_cast<u8>((object->field_0xefa & ~2u) | ((processor->action_data_1 & 1) << 1));
+        object->fire_lead_target = processor->action_data_1;
         processor->action_timer = processor->action_data_5 * 0.5f + processor->action_data_5 * NuRandFloat();
         object->pad_gamepad->buttons_pressed |= GAMEPAD_ACTION;
     }
@@ -4994,7 +4994,7 @@ static i32 Action_AttackOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKE
 
     if (packet->opponent_object != NULL && packet->opponent_object->ai != NULL) {
         GameObject_s *opponent = packet->opponent_object->objptr;
-        object->field_0xef8 |= 0x20;
+        object->action_pressed = 1;
         if ((opponent->apiobj.field_0x1f8 & (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER)) !=
                 (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER) ||
             opponent->apiobj.field_0x287 != 0 || opponent->character_context == CHARACTER_CONTEXT_DOOMED ||
@@ -5052,7 +5052,7 @@ static i32 Action_AttackOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKE
         object->pad_gamepad->buttons_pressed |= GAMEPAD_ACTION;
 
         if (processor->action_data_2 != 0) {
-            object->field_0xef9 |= 4;
+            object->attack_this_frame = 1;
         }
     }
     return 0;
@@ -5862,7 +5862,7 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
             NuVecXZDistSqr(spinner_origin, &spinner_position, NULL) < packet->mover_height) {
             NuVecAddScale(&spinner_position, &spinner_position, &spinner_direction, -0.5f);
             AIMoveInstruction(packet, &spinner_position, 0.0f, &target->path, 1, 0.0f);
-            object->field_0xf02 |= 2;
+            object->spinner_pushing = 1;
             object->apiobj.respawn_timer = 0.0f;
         }
     } else if (gizmo->type_id == force_gizmotype_id) {
@@ -9347,7 +9347,7 @@ static i32 Action_ShootAtOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
     }
     NUVEC difference;
     const f32 distance = NuVecDistSqr(&packet->owner->apiobj.position, &opponent->apiobj.position, &difference);
-    object->field_0xef8 |= 0x20;
+    object->action_pressed = 1;
     i32 outside_arc = processor->action_data_2;
     if (outside_arc != 0) {
         NUVEC relative;
@@ -9467,7 +9467,7 @@ static i32 Action_EngageOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKE
                 return 0;
             opponent = api_opponent->objptr;
         }
-        object->field_0xef8 |= 0x20;
+        object->action_pressed = 1;
         if ((opponent->apiobj.field_0x1f8 & 0x1001) != 0x1001 || opponent->apiobj.field_0x287 != 0 ||
             opponent->character_context == 0x2b ||
             (opponent->apiobj.player_controlled && opponent->spawn_protection_timer > 1.5f))
@@ -9513,7 +9513,7 @@ static i32 Action_EngageOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKE
                     AIMoveInstruction(packet, &opponent->ai.last_path_position, stopping_distance,
                                       &opponent->ai.path_info, AIPACKET_MOVEMENT_RETREAT, goal_range);
                     packet->goal_speed_mode = 1;
-                    object->field_0xefd |= 0x80;
+                    object->reverse_velocity = 1;
                 } else {
                     AIMoveInstruction(packet, &opponent->ai.last_path_position, 0.0f, &opponent->ai.path_info,
                                       AIPACKET_MOVEMENT_TO_DESTINATION, 0.01f);
@@ -9525,7 +9525,7 @@ static i32 Action_EngageOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKE
                                   AIPACKET_MOVEMENT_RETREAT, goal_range);
                 packet->goal_speed_mode = 1;
                 if ((object->apiobj.character_data->game_character->flags_090 & 0x100) != 0)
-                    object->field_0xefd |= 0x80;
+                    object->reverse_velocity = 1;
             } else if ((processor->action_data_1 & 0x20) != 0 &&
                        distance_squared < (goal_range - aitol) * (goal_range - aitol)) {
                 AIMoveInstruction(packet, &opponent->ai.last_path_position, stopping_distance, &opponent->ai.path_info,
@@ -10002,7 +10002,7 @@ static i32 Action_SnapWeaponOut(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET
         } else {
             object->weapon_scale = 0.0f;
             object->field_0xe22 &= static_cast<u8>(~GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION);
-            object->field_0xef8 &= static_cast<u8>(~GAMEOBJECT_EF8_FLAG_KEEP_WEAPON_OUT);
+            object->keep_weapon_out = 0;
         }
     }
     return 1;
@@ -11315,7 +11315,7 @@ static i32 Action_CreateCreatures(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
                 value += 6;
                 ZIPUP *zipup = WORLD->zipups;
                 for (i32 i = 0; i < WORLD->zipup_count; ++i, ++zipup) {
-                    if ((zipup->flags & 0xc0) == 0xc0 && NuStrICmp(value, zipup->name) == 0) {
+                    if (zipup->active && zipup->visible && NuStrICmp(value, zipup->name) == 0) {
                         zipups[zipup_count++] = zipup;
                         break;
                     }
@@ -11468,7 +11468,7 @@ static i32 Action_CreateCreatures(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
         } else {
             i32 eligible = 0;
             for (i32 i = 0; i < zipup_count && i < 32; ++i) {
-                if (zipups[i] != NULL && (zipups[i]->flags & 0x40) != 0)
+                if (zipups[i] != NULL && zipups[i]->active)
                     ++eligible;
             }
             if (eligible == 0)
@@ -11514,7 +11514,7 @@ static i32 Action_CreateCreatures(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
                 if (inherit != 0)
                     object->ai.locator_set = locator_set;
                 if (no_gun != 0)
-                    object->field_0xef8 &= ~4;
+                    object->has_gun = 0;
                 if (crate_height != 0.0f)
                     SpawnCreatureFromCrate(object, crate_height, delay);
                 delay += crate_delay;

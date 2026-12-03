@@ -849,7 +849,7 @@ void EmperorFightA_Update(WORLDINFO_s *world) {
                     (player->apiobj.ai_area_mask & EmperorFloorAreaMask(world)) &&
                     player->apiobj.collision_position.x < 1.5f) {
                     player->apiobj.last_safe_position.x = 1.5f;
-                    player->field_0xf00 |= 4;
+                    player->skip_safe_position = 1;
                     player->apiobj.respawn_position.x = 1.5f;
                 }
             }
@@ -859,7 +859,7 @@ void EmperorFightA_Update(WORLDINFO_s *world) {
                     (player->apiobj.ai_area_mask & EmperorFloorAreaMask(world)) &&
                     player->apiobj.collision_position.x < 1.5f) {
                     player->apiobj.last_safe_position.x = 1.5f;
-                    player->field_0xf00 |= 4;
+                    player->skip_safe_position = 1;
                     player->apiobj.respawn_position.x = 1.5f;
                 }
             }
@@ -1663,8 +1663,8 @@ void SarlaccPitC_Update(WORLDINFO_s *world) {
         }
 
         if (power == 0) {
-            if ((LevGameObject[0]->field_0xef8 & 8) != 0)
-                LevGameObject[0]->field_0xef8 &= ~8;
+            if (LevGameObject[0]->can_use_weapon)
+                LevGameObject[0]->can_use_weapon = 0;
         } else if (static_cast<i8>(LevGameObject[0]->quick_shoot_bolt_id) >= 0) {
             --power;
             NuSpecialSetVisibility(&LevHSpecial[power], 1);
@@ -1683,7 +1683,7 @@ void SarlaccPitC_Update(WORLDINFO_s *world) {
         } else {
             rechargetimer -= FRAMETIME;
             if (rechargetimer <= 0.0f) {
-                LevGameObject[0]->field_0xef8 |= 8;
+                LevGameObject[0]->can_use_weapon = 1;
                 NuSpecialSetVisibility(&LevHSpecial[power], 0);
                 NuSpecialSetVisibility(&LevHSpecial[power + 8], 1);
                 PlaySfx("imp_c3po_magnet_drop", NuSpecialGetDrawPos(&LevHSpecial[power + 8]));
@@ -1746,7 +1746,7 @@ void LegoCity_Reset(WORLDINFO_s *world) {
 
     for (i32 pickup_index = 0; pickup != NULL && pickup_index < world->pickup_sys->pickup_count;
          ++pickup_index, ++pickup) {
-        if ((pickup->runtime_flags & 8) == 0) {
+        if (!pickup->state_collected) {
             switch (pickup->type_id) {
                 case 3:
                 case 4:
@@ -1811,7 +1811,7 @@ void LegoCity_Update(WORLDINFO_s *world) {
     }
     GIZMOPICKUP_s *pickup = world->pickup_sys->pickups;
     for (i32 index = 0; pickup != NULL && index < world->pickup_sys->pickup_count; ++index, ++pickup) {
-        if ((pickup->runtime_flags & 8) == 0) {
+        if (!pickup->state_collected) {
             switch (pickup->type_id) {
                 case 3:
                     pickup->collected = onTractor;
@@ -1884,7 +1884,7 @@ void NewTown_Reset(WORLDINFO_s *world) {
         return;
     auto world_pickup_sys = world->pickup_sys;
     for (i32 i = 0; pickup != NULL && i < world_pickup_sys->pickup_count; ++i, ++pickup) {
-        if (!(pickup->runtime_flags & 8)) {
+        if (!pickup->state_collected) {
             switch (pickup->type_id) {
                 case 2:
                 case 3:
@@ -1946,7 +1946,7 @@ void NewTown_Update(WORLDINFO_s *world) {
     }
     GIZMOPICKUP_s *pickup = world->pickup_sys->pickups;
     for (i32 index = 0; pickup != NULL && index < world->pickup_sys->pickup_count; ++index, ++pickup) {
-        if ((pickup->runtime_flags & 8) == 0) {
+        if (!pickup->state_collected) {
             switch (pickup->type_id) {
                 case 2:
                     pickup->collected = onTaunTaun;

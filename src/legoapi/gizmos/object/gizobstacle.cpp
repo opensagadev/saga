@@ -1239,9 +1239,8 @@ static void GizObstacleUpdate_Proximity(GIZOBSTACLE_s *obstacle) {
                 continue;
             }
 
-            const bool requires_obstacle_platform =
-                (obstacle->mode & 0xfb) == 2 && object->apiobj.field_0x27d == 0 &&
-                (object->field_0xf03 & GAMEOBJECT_F03_FLAG_OBSTACLE_TERRAIN_VALID) == 0 && object->field_0xe31 != 1;
+            const bool requires_obstacle_platform = (obstacle->mode & 0xfb) == 2 && object->apiobj.field_0x27d == 0 &&
+                                                    !object->obstacle_terrain_valid && object->field_0xe31 != 1;
             if (requires_obstacle_platform) {
                 bool on_obstacle_platform = false;
                 if (obstacle->anim_set != NULL) {
@@ -1334,8 +1333,7 @@ static void GizObstacleUpdate_TechnoOnly(GIZOBSTACLE_s *) {
 static i32 GizObstacle_SatisfyingTerrainChecks(GIZOBSTACLE_s *obstacle, GameObject_s *object) {
     const i8 trigger_mode = static_cast<i8>(obstacle->trigger_mode);
     if (trigger_mode >= 0) {
-        if ((object->apiobj.field_0x27d == 0 &&
-             (object->field_0xf03 & GAMEOBJECT_F03_FLAG_OBSTACLE_TERRAIN_VALID) == 0) ||
+        if ((object->apiobj.field_0x27d == 0 && !object->obstacle_terrain_valid) ||
             trigger_mode != static_cast<i8>(object->apiobj.field_0x281)) {
             return 0;
         }
@@ -1344,7 +1342,7 @@ static i32 GizObstacle_SatisfyingTerrainChecks(GIZOBSTACLE_s *obstacle, GameObje
     if ((obstacle->config_flags & GIZOBSTACLE_CONFIG_CHECK_SUPPORTING_PLATFORM) == 0) {
         return 1;
     }
-    if (object->apiobj.field_0x27d == 0 && (object->field_0xf03 & GAMEOBJECT_F03_FLAG_OBSTACLE_TERRAIN_VALID) == 0) {
+    if (object->apiobj.field_0x27d == 0 && !object->obstacle_terrain_valid) {
         return 0;
     }
     const i16 platform_id = object->apiobj.supporting_platform_id;

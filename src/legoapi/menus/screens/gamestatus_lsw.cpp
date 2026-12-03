@@ -269,7 +269,7 @@ void ChallangeCash_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw)
             const f32 time = stage->field_0x18;
             iconalphaoverride = time >= 0.5f ? 1.0f : time * 2.0f;
             if ((time < 2.0f) && NuFmod(time, 0.2f) >= 0.1f) {
-                const bool right = (packet->field_0xb0 & 0x20) != 0;
+                const bool right = packet->bonus_winner;
                 SmartTextEx(TTab[tWINNER], right ? 0.675f : -0.675f, STATSPOSY, 1.0f, 0.7f, 0.7f, 0.7f, right ? 8 : 2,
                             0, 255, 0, 0.35f, 1, NULL, 0, static_cast<i32>(iconalphaoverride * 128.0f));
             }
@@ -382,7 +382,7 @@ void TrueHero_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, float el
         case 2: {
             SetDrawGoldBrick(packet, packet->current_gold_brick);
             f32 percent = 100.0f;
-            if ((packet->field_0xb0 & 4) == 0) {
+            if (!packet->true_hero_complete) {
                 percent = packet->collected_score * 100.0f / packet->true_hero_target;
                 if (percent > 99.0f)
                     percent = 99.0f;
@@ -532,7 +532,7 @@ void GoldBrick_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, float e
                             NuStrCpy(text, TTab[id]);
                             if (BOTHTRUEJEDIGOLDBRICKS != 0) {
                                 NuStrCat(text, " - ");
-                                NuStrCat(text, TTab[(packet->field_0xb0 & 0x40) != 0 ? tFREEPLAY : tSTORY]);
+                                NuStrCat(text, TTab[packet->free_play ? tFREEPLAY : tSTORY]);
                             }
                             label = text;
                         } else
@@ -609,7 +609,7 @@ void MiniKit_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, float ela
                 } else if (stage->field_0x14 != 4)
                     return;
             }
-            if ((packet->field_0xb0 & 0x10) == 0)
+            if (!packet->new_minikit_complete)
                 PlaySfx(const_cast<char *>("TrueJedi_NOT"), NULL);
             else {
                 stage->field_0x14 = 6;
@@ -694,11 +694,11 @@ void Save_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, float elapse
     if (packet->save_state == 3) {
         stage->field_0x18 += elapsed;
         if (stage->field_0x18 >= stage->field_0x1c) {
-            if ((packet->mode_flags & 4) != 0 || packet->prompt_choice != 0 || (packet->field_0xb0 & 0x40) != 0 ||
+            if (packet->super_story_mode || packet->prompt_choice != 0 || packet->free_play ||
                 packet->challenge_state != 0 || packet->mission_state != 0) {
                 NextStatusStage(packet);
             } else {
-                packet->mode_flags |= 0x10;
+                packet->continue_story = 1;
                 NextStatusStage(packet);
             }
         }
@@ -762,7 +762,7 @@ void BonusWin_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, float el
             else if (previous < stage->field_0x1c * 0.5f && stage->field_0x18 >= stage->field_0x1c * 0.5f) {
                 PlaySfx(const_cast<char *>("TrueJedi_100pc"), NULL);
                 NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
-                ++BonusScore[(packet->field_0xb0 & 0x20) != 0];
+                ++BonusScore[packet->bonus_winner];
             }
             break;
         }
@@ -1250,11 +1250,10 @@ void Prompt_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, float elap
                         const u32 buttons = pad->buttons_pressed;
                         if ((buttons & GAMEPAD_MENUSELECT) != 0) {
                             selected = 1;
-                        } else if (((packet->field_0xb0 & 0x48) == 8 &&
+                        } else if ((packet->next_area_unlocked && !packet->free_play &&
                                     (packet->next_area == -1 || (packet->area->flags & 2) != 0 ||
                                      Game.area_save[packet->next_area].complete != 0)) ||
-                                   (packet->mode_flags & 1) != 0 || packet->challenge_state != 0 ||
-                                   packet->mission_state != 0) {
+                                   packet->bonus_mode || packet->challenge_state != 0 || packet->mission_state != 0) {
                             if (status_prompt > 0) {
                                 if (((buttons | pad->left_directions) & GAMEPAD_DUP) != 0) {
                                     GameAudio_PlaySfx(0x2f, NULL, 0, 0);
@@ -1275,7 +1274,7 @@ void Prompt_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, float elap
                     }
                 } while (player < 2 && (moved_down | moved_up) == 0);
                 if (selected != 0) {
-                    packet->prompt_choice = (packet->field_0xb0 & 8) != 0 && packet->next_area != -1 &&
+                    packet->prompt_choice = packet->next_area_unlocked && packet->next_area != -1 &&
                                                     (packet->area->flags & 2) == 0 &&
                                                     Game.area_save[packet->next_area].complete == 0
                                                 ? 1
@@ -1429,7 +1428,7 @@ void TrueHero_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 active
     NuStrCpy(text, TTab[tTRUEJEDI]);
     if (BOTHTRUEJEDIGOLDBRICKS != 0) {
         NuStrCat(text, " - ");
-        NuStrCat(text, TTab[(packet->field_0xb0 & 0x40) != 0 ? tFREEPLAY : tSTORY]);
+        NuStrCat(text, TTab[packet->free_play ? tFREEPLAY : tSTORY]);
     }
     Text3DEx(text, 0.0f, STATUS_TITLE_Y, 1.0f, 0.5f, 0.5f, 0.5f, 0, 255, 255, 255,
              static_cast<i32>(alpha * 128.0f) & 255);
@@ -1607,7 +1606,7 @@ void BonusWin_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 curren
                 iconalphaoverride = time + time;
             }
             if (time < 2.0f && NuFmod(time, 0.2f) >= 0.1f) {
-                const bool left = (packet->field_0xb0 & 0x20) == 0;
+                const bool left = !packet->bonus_winner;
                 SmartTextEx(TTab[tWINNER], left ? -0.675f : 0.675f, STATSPOSY, 1.0f, 0.7f, 0.7f, 0.7f, left ? 2 : 8, 0,
                             255, 0, 0.35f, 1, NULL, 0, static_cast<i32>(iconalphaoverride * 128.0f));
             }

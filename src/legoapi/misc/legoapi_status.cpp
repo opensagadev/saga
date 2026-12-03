@@ -321,7 +321,7 @@ void NewStatusRumbleBuzz(i32 player, float amount, float buzz, i32 priority) {
 void NextStatusStage(STATUSPACKET_s *packet) {
     if (packet->stage != NULL) {
         if (packet->stage->field_0x14 == -1 && packet->field_0x68 > packet->stage->field_0x18) {
-            packet->field_0xb0 |= 2;
+            packet->stages_finished = 1;
             return;
         }
         packet->stage->field_0x12 = 1;
@@ -349,7 +349,7 @@ void NextStatusStage(STATUSPACKET_s *packet) {
     }
 
     StatusStage_Reset(packet->stage);
-    packet->field_0xb0 &= ~2;
+    packet->stages_finished = 0;
     status_prompt = 0;
 
     if ((packet->stage != NULL && packet->stage->type == 11) || packet->stage->type == 10) {
@@ -565,8 +565,8 @@ void InitStatusScreen(WORLDINFO_s *world) {
             }
             return;
         }
-        if ((p.mode_flags & 1) != 0 && area != -1) {
-            p.field_0xb0 = (p.field_0xb0 & 0xdf) | ((BonusWinner & 1) << 5);
+        if (p.bonus_mode && area != -1) {
+            p.bonus_winner = BonusWinner;
             p.elapsed_time = BonusTimer.time_elapsed;
             p.previous_best_time = Game.area_save[area].challenge_trial_time;
             i32 gold = 0;
@@ -579,7 +579,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
                 p.new_best_time = p.elapsed_time;
                 Game.area_save[area].challenge_trial_time = p.elapsed_time;
             }
-            if ((p.mode_flags & 2) == 0) {
+            if (!p.super_bonus_mode) {
                 AddStatusStage(&p, 20, 0);
                 if (p.elapsed_time < p.previous_best_time)
                     AddStatusStage(&p, 3, 0);
@@ -687,7 +687,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
         }
         if (area != -1) {
             if (BuildUpDone != 0)
-                p.field_0xb0 |= 4;
+                p.true_hero_complete = 1;
             p.minikit_count = Game.area_save[area].field_0x5[0] + AreaGlobals.values.field_0x10;
             p.minikit_max = (p.area->flags & 0x10) != 0 ? 10 : 0;
             if (p.minikit_count > p.minikit_max)
@@ -701,7 +701,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
         else
             p.collected_score = static_cast<f32>(p.coins_remaining[0] + p.coins_remaining[1]);
         p.newly_completed = 0;
-        if ((p.field_0xb0 & 4) == 0) {
+        if (!p.true_hero_complete) {
             f32 numerator = p.collected_score * 100.0f;
             if (numerator != 0.0f && p.true_hero_target != 0.0f) {
                 f32 percent = numerator / p.true_hero_target;
@@ -719,7 +719,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
             if (!p.free_play && p.episode != NULL && p.chapter < p.episode->regular_areas) {
                 p.next_area = p.episode->area_ids[p.chapter + 1];
                 if (p.chapter < p.episode->regular_areas - 1)
-                    p.field_0xb0 |= 8;
+                    p.next_area_unlocked = 1;
             }
             for (i32 i = 0; i < AreaGlobals.values.field_0x10; ++i) {
                 if (Game.area_save[area].field_0x5[0] < 10)
@@ -737,7 +737,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
                 p.newly_completed = 1;
                 AddToCompletionPoints(POINTS_PER_STORY);
                 gold = 0;
-                if ((p.mode_flags & 1) == 0 && (p.area->flags & 0x800) == 0)
+                if (!p.bonus_mode && (p.area->flags & 0x800) == 0)
                     gold = AddGoldBrickMessage(&p, tLEVELCOMPLETE);
                 if (p.episode != NULL && Episode_IsComplete(p.episode, NULL) != 0)
                     completed_episode = static_cast<i8>(p.area->episode_index);
@@ -754,7 +754,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
                     Game.area_save[EDataList[4].area_ids[0]].complete = 1;
                     Game.area_save[EDataList[5].area_ids[0]].complete = 1;
                 }
-                if ((p.field_0xb0 & 8) != 0)
+                if (p.next_area_unlocked)
                     Game.area_save[p.next_area].complete = 1;
                 else if (p.episode != NULL) {
                     const i32 bonus = Episode_FindAreaFromFlags(p.episode, 5, 4);
@@ -793,7 +793,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
             if (BOTHTRUEJEDIGOLDBRICKS != 0) {
                 u8 &complete = Game.area_save[area].true_hero_complete[p.free_play];
                 if (complete == 0) {
-                    if ((p.field_0xb0 & 4) != 0) {
+                    if (p.true_hero_complete) {
                         complete = 1;
                         AddToCompletionPoints(POINTS_PER_TRUEJEDI);
                         AddStatusStage(&p, 1, AddGoldBrickMessage(&p, tTRUEHERO));
@@ -802,7 +802,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
                 }
             } else if (Game.area_save[area].true_hero_complete[0] == 0 &&
                        Game.area_save[area].true_hero_complete[1] == 0) {
-                if ((p.field_0xb0 & 4) != 0) {
+                if (p.true_hero_complete) {
                     Game.area_save[area].true_hero_complete[0] = Game.area_save[area].true_hero_complete[1] = 1;
                     AddToCompletionPoints(POINTS_PER_TRUEJEDI);
                     AddStatusStage(&p, 1, AddGoldBrickMessage(&p, tTRUEHERO));
@@ -813,7 +813,7 @@ void InitStatusScreen(WORLDINFO_s *world) {
                         sprintf(event, "truejedi_%s_awarded", p.area->file);
                         NuIOS_RecordFlurryEvent(event);
                     }
-                } else if (p.collected_score > 0.0f && (p.mode_flags & 8) == 0)
+                } else if (p.collected_score > 0.0f && !p.saved_and_exited)
                     AddStatusStage(&p, 2, 0);
             }
         }
@@ -825,20 +825,20 @@ void InitStatusScreen(WORLDINFO_s *world) {
             i32 gold = 0;
             if (p.minikit_max <= Game.area_save[area].field_0x5[0]) {
                 Game.area_save[area].minikit_complete = SAVE_COMPLETE;
-                p.field_0xb0 |= 0x10;
+                p.new_minikit_complete = 1;
                 AddToCompletionPoints(POINTS_PER_MINIKIT);
                 gold = AddGoldBrickMessage(&p, tMINIKIT);
             }
             if (from_save_and_exit == 0 || p.new_minikits != 0)
                 AddStatusStage(&p, 4, gold);
-            if ((p.field_0xb0 & 0x10) != 0 && AllMiniKitsDone(Game.area_save) != 0) {
+            if (p.new_minikit_complete && AllMiniKitsDone(Game.area_save) != 0) {
                 AddToCollection(id_SLAVE1);
                 AddStatusStage(&p, 17, 0);
             }
         }
         if (Game.field_0x7c26[0] > p.previous_gold_bricks)
             AddStatusStage(&p, 19, 0);
-        if ((p.mode_flags & 8) == 0)
+        if (!p.saved_and_exited)
             AddStatusStage(&p, 9, 0);
         AddStatusStage(&p, 10, 0);
         if (netclient == 0)
@@ -1071,17 +1071,16 @@ void Status_DrawPromptMenu(STATUSPACKET_s *packet, i32 selected, float alpha) {
     labels[1] = -1;
     MENU_s *menu = &GameMenu[GameMenuLevel];
     bool locked = false;
-    if ((packet->mode_flags & 1) != 0 || packet->challenge_state != 0) {
+    if (packet->bonus_mode || packet->challenge_state != 0) {
         labels[0] = tRESTART;
         labels[1] = tMAP;
     } else if (packet->mission_state != 0) {
         labels[0] = tRESTART;
         labels[1] = tMAP;
-    } else if ((packet->field_0xb0 & 0x40) != 0 ||
-               (packet->area_id != -1 && ADataList[packet->area_id].episode_index == 0xff)) {
+    } else if (packet->free_play || (packet->area_id != -1 && ADataList[packet->area_id].episode_index == 0xff)) {
         labels[0] = tMAP;
     } else {
-        const i32 chapter = packet->field_0xb0 & 8;
+        const i32 chapter = packet->next_area_unlocked;
         if (chapter && packet->next_area != -1 && (ADataList[packet->next_area].flags & 2) == 0 &&
             Game.area_save[packet->next_area].complete == 0) {
             labels[0] = tMAP;
@@ -1106,7 +1105,7 @@ void Status_DrawPromptMenu(STATUSPACKET_s *packet, i32 selected, float alpha) {
         Hint_Draw(-1);
         y = 0.48999998f;
     }
-    if ((packet->mode_flags & 1) != 0) {
+    if (packet->bonus_mode) {
         y += 0.075f;
     }
     for (i32 i = 0; i < count; ++i) {
@@ -1329,7 +1328,7 @@ void FinishStatusPacket(i32 choice) {
     }
     NewLData = HUB_LDATA;
     if (choice == 0 &&
-        ((StatusPacket.mode_flags & 1) != 0 || StatusPacket.challenge_state != 0 || StatusPacket.mission_state != 0)) {
+        (StatusPacket.bonus_mode || StatusPacket.challenge_state != 0 || StatusPacket.mission_state != 0)) {
         NewLData = Area_FindNextPlayLevel(ADataList[StatusPacket.area->index].levels[0]);
         ResetBits = 0xffffffbf;
         reset_area = 1;
@@ -1349,15 +1348,14 @@ void FinishStatusPacket(i32 choice) {
             grab_screen_image = 1;
         } else {
             loadareacharacters_no_backdrop_reset = 1;
-            if ((StatusPacket.mode_flags & 4) != 0) {
+            if (StatusPacket.super_story_mode) {
                 finishloop_backdroponly = 1;
             }
         }
-    } else if ((StatusPacket.mode_flags & 4) != 0 ||
-               ((StatusPacket.area->flags & 4) != 0 && (StatusPacket.field_0xb0 & 0x40) == 0)) {
+    } else if (StatusPacket.super_story_mode || ((StatusPacket.area->flags & 4) != 0 && !StatusPacket.free_play)) {
         NewLData = CREDITS_LDATA;
     }
-    if ((StatusPacket.mode_flags & 8) != 0) {
+    if (StatusPacket.saved_and_exited) {
         NewLData = HUB_LDATA;
     }
     if (NewLData->area_index != -1 && (ADataList[NewLData->area_index].flags & 0x40) != 0 &&
@@ -1428,7 +1426,7 @@ void UpdateStatusScreen(WORLDINFO_s *) {
     if (StatusPacket.status_flags == 0) {
         return;
     }
-    if ((StatusPacket.field_0xb0 & 2) == 0) {
+    if (!StatusPacket.stages_finished) {
         bool skip = MechInputTouchMenuController::AnyTouchesThisFrame > 0;
         if (skip) {
             MechInputTouchMenuController::AnyTouchesThisFrame = 0;

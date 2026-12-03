@@ -176,7 +176,7 @@ void HeadMovement(GameObject_s *object) {
         CHARACTERDATA *character = object->apiobj.character_data;
 
         if (object->field_0x1089 < 3 && character->game_character->head_joint != -1) {
-            object->field_0xefe &= ~1;
+            object->head_turn_restricted = 0;
             i32 allowed;
             i16 animation;
             if (!object->apiobj.anim_packet.blending) {
@@ -212,7 +212,7 @@ void HeadMovement(GameObject_s *object) {
             f32 second = 0.0f;
             if (object->head_target != NULL && object->head_target_timer >= object->head_target_delay &&
                 character->game_character->head_locator != -1 && allowed) {
-                object->field_0xefe |= 1;
+                object->head_turn_restricted = 1;
 
                 NuVecInvMtxTransform(&direction, &object->head_target_position,
                                      &object->joint_matrices[character->game_character->head_locator]);
@@ -232,7 +232,7 @@ void HeadMovement(GameObject_s *object) {
                     else if (second <= -limit)
                         second = -limit;
                     else
-                        object->field_0xefe &= ~1;
+                        object->head_turn_restricted = 0;
                 }
             }
             object->joint_modifiers[object->field_0x1089].joint_index = character->game_character->head_joint;
@@ -389,7 +389,7 @@ void HeadMovement(GameObject_s *object) {
         object->field_0x1089 = object->field_0x1089 + 1;
     } else {
         if (object->field_0x1089 < 3 && object->apiobj.character_data->game_character->head_joint != -1) {
-            object->field_0xefe &= ~1;
+            object->head_turn_restricted = 0;
             i32 allowed;
             i16 animation;
             if (!object->apiobj.anim_packet.blending) {
@@ -425,7 +425,7 @@ void HeadMovement(GameObject_s *object) {
             f32 second = 0.0f;
             if (object->head_target != NULL && object->head_target_timer >= object->head_target_delay &&
                 object->apiobj.character_data->game_character->head_locator != -1 && allowed) {
-                object->field_0xefe |= 1;
+                object->head_turn_restricted = 1;
 
                 NuVecInvMtxTransform(
                     &direction, &object->head_target_position,
@@ -446,7 +446,7 @@ void HeadMovement(GameObject_s *object) {
                     else if (second <= -limit)
                         second = -limit;
                     else
-                        object->field_0xefe &= ~1;
+                        object->head_turn_restricted = 0;
                 }
             }
             CHARACTERDATA *character = object->apiobj.character_data;

@@ -697,7 +697,7 @@ void GameObjectOrigin(GameObject_s *object) {
         api.character_model != NULL && api.character_model->points_of_interest[model_origin_joint] != NULL) {
         f32 predicted_x;
         f32 predicted_z;
-        if ((object->field_0xe24 & GAMEOBJECT_E24_FLAG_JOINT_MATRICES_UPDATED) != 0) {
+        if (object->locators_updated) {
             const f32 frame_time = FRAMETIME;
             predicted_x = api.previous_velocity.x * frame_time;
             predicted_vertical_displacement = api.previous_velocity.y * frame_time;
@@ -812,7 +812,7 @@ void SnapCreaturePos(GameObject_s *object, NUVEC *position, i32 angle, AIPATHINF
 
 void UpdateLastSafePosition(GameObject_s *object) {
     APIOBJECT &api = object->apiobj;
-    object->field_0xf02 &= ~0x40;
+    object->on_safe_position = 0;
     if (api.field_0x287 == 0 && (LEGOCONTEXT_DOOMED == -1 || object->character_context != LEGOCONTEXT_DOOMED) &&
         (api.flags_low & 4) == 0) {
         api.field_0x1c0 = api.position;
@@ -838,7 +838,7 @@ void UpdateLastSafePosition(GameObject_s *object) {
             terrain_object->apiobj.position.y > 0.7f)
             unsafe = true;
         do {
-            if ((object->field_0xf00 & 4) != 0)
+            if (object->skip_safe_position)
                 break;
             const i8 context = object->character_context;
             if ((CInfo[context].flags & (8ull << 32)) != 0)
@@ -865,7 +865,7 @@ void UpdateLastSafePosition(GameObject_s *object) {
             if (!(api.lower_position.y > api.field_0x218 - 0.1f) || unsafe ||
                 (VehicleArea != 0 && TouchHacks::CheckForAboutToRunIntoKillTerrain(*object, 1.0f)))
                 break;
-            object->field_0xf02 |= 0x40;
+            object->on_safe_position = 1;
             api.last_safe_position = api.position;
             object->fall_recovery_timer = 0.0f;
             if ((object->ai.path_info.flags & 1) != 0 && (object->ai.path_info.connection->traversal_flags[1] |
@@ -903,7 +903,7 @@ safe_position_done:
             ClearLastSafeTakeoverSource(object);
         api.last_safe_position = api.respawn_position;
     }
-    object->field_0xf00 &= ~4;
+    object->skip_safe_position = 0;
 }
 
 void GameObjectSetCanUse(GameObject_s *object, void *target, unsigned char action, unsigned char, float parameter) {

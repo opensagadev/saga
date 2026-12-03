@@ -215,8 +215,8 @@ void DestroyCable(CABLE_s *cable) {
 void ReleaseCable(CABLE_s *cable, i32 snapped) {
     cable->released = 1;
     if (cable->target != NULL) {
-        cable->target->field_0xf00 &= static_cast<u8>(~0x20u);
-        cable->target->field_0xf01 &= static_cast<u8>(~2u);
+        cable->target->time_based_update_disabled = 0;
+        cable->target->being_towed = 0;
     }
     if (snapped) {
         GameAudio_PlaySfxById(GetSfxId("TowCable_Snap"), cable->points, 1, 0);
@@ -446,17 +446,17 @@ void UpdateCables() {
         target = cable->target;
         if (target != NULL && (target->apiobj.field_0x1f8 & 0x1000)) {
             if (target->id != id_ATAT) {
-                target->field_0xf01 |= 2;
+                target->being_towed = 1;
                 AIScriptSetBaseScriptStateByName(&cable->target->ai.script_process, "BeingTowed");
                 GameObject_s *towed = cable->target;
                 GameObject_s *owner = cable->source;
                 towed->ai.opponent = owner;
                 FaceOpponent(towed, &owner->apiobj.collision_position);
                 target = cable->target;
-                if ((target->field_0xefd & 0x80) && !(CInfo[static_cast<i8>(target->character_context)].flags & 1))
+                if (target->reverse_velocity && !(CInfo[static_cast<i8>(target->character_context)].flags & 1))
                     target->apiobj.movement_facing_angle += 0x8000;
                 target->ai.goal_speed_mode = 1;
-                cable->target->field_0xefd |= 0x80;
+                cable->target->reverse_velocity = 1;
             }
             if (distance_sq > tow_length * tow_length) {
                 f32 maximum_sq = max_cable_length * max_cable_length;
@@ -470,7 +470,7 @@ void UpdateCables() {
                     NuVecAdd(&cable->target->apiobj.velocity, &cable->target->apiobj.velocity, &target_impulse);
                     if (cable->total_length > tow_length) {
                         cable->pull_time += FRAMETIME;
-                        cable->target->field_0xf00 |= 0x20;
+                        cable->target->time_based_update_disabled = 1;
                     } else {
                         cable->pull_time = 0.0f;
                     }
@@ -483,7 +483,7 @@ void UpdateCables() {
                         target->context_animation = 0x85;
                         f32 duration = AnimDuration(static_cast<i16>(target->id), 0x85, 0, 0, 1);
                         target->context_animation_timer = 0.0f;
-                        target->field_0xf02 |= 0x80;
+                        target->cable_released = 1;
                         target->airborne_action_duration = duration;
                         IncrementMinikitCounter(target);
                         GameObject_s *object = Obj;

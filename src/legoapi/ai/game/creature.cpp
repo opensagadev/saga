@@ -752,13 +752,14 @@ void ResetPlayerPacket(PLAYERPACKET_s *packet, CHARACTERDATA_s *) {
 
 void SetFlicker(GameObject_s *object, float duration) {
     object->field_0x1024 = duration;
-    object->flicker_flags &= ~7;
+    object->flicker_kind = 0;
 }
 
 void ResetPlayerAI(GameObject_s *object) {
-    object->ai.movement_flags &= 0x9f;
-    object->field_0xefe &= 0xdf;
-    object->ai.field_0x1e5 &= 0xfd;
+    object->ai.diversion_right = 0;
+    object->ai.diversion_left = 0;
+    object->field_0xefe_bit5 = 0;
+    object->ai.circle_clockwise = 0;
     object->ai.intersection_connection = NULL;
     object->ai.intersection_target_connection = NULL;
     object->ai.animation_override_from = -1;
@@ -802,98 +803,82 @@ void InitPlayerAI(GameObject_s *object) {
         }
     }
     b[0x370] = 0;
-    PlayerAIFlagBits *flags_ef8 = PlayerAIFlags(b, 0xef8);
-    PlayerAIFlagBits *flags_ef9 = PlayerAIFlags(b, 0xef9);
-    PlayerAIFlagBits *flags_efa = PlayerAIFlags(b, 0xefa);
-    PlayerAIFlagBits *flags_efb = PlayerAIFlags(b, 0xefb);
-    PlayerAIFlagBits *flags_efc = PlayerAIFlags(b, 0xefc);
-    PlayerAIFlagBits *flags_efd = PlayerAIFlags(b, 0xefd);
-    PlayerAIFlagBits *flags_eff = PlayerAIFlags(b, 0xeff);
-    PlayerAIFlagBits *flags_f00 = PlayerAIFlags(b, 0xf00);
-    PlayerAIFlagBits *flags_f01 = PlayerAIFlags(b, 0xf01);
-    PlayerAIFlagBits *flags_f02 = PlayerAIFlags(b, 0xf02);
-    PlayerAIFlagBits *flags_f03 = PlayerAIFlags(b, 0xf03);
-    PlayerAIFlagBits *flags_f04 = PlayerAIFlags(b, 0xf04);
-    PlayerAIFlagBits *flags_4a5 = PlayerAIFlags(b, 0x4a5);
-    PlayerAIFlagBits *flags_4a7 = PlayerAIFlags(b, 0x4a7);
-    PlayerAIFlagBits *flags_7b5 = PlayerAIFlags(b, 0x7b5);
-    flags_ef8->bit1 = 1;
+    object->can_defend = 1;
     object->doomed_escape_locator = NULL;
-    flags_ef8->bit2 = (object->apiobj.character_data->model_flags >> 7) & 1;
-    flags_ef8->bit3 = 1;
-    flags_ef8->bit4 = 0;
-    flags_ef8->bit6 = 0;
-    flags_ef8->bit7 = 0;
-    flags_eff->bit3 = 0;
-    flags_eff->bit4 = 0;
-    flags_eff->bit5 = 0;
-    flags_efc->bit0 = 0;
-    flags_efc->bit1 = 0;
-    flags_efc->bit2 = 0;
-    flags_efc->bit3 = 0;
-    flags_efc->bit4 = 0;
-    flags_efc->bit5 = 0;
-    flags_efd->bit0 = 0;
-    flags_efd->bit3 = 0;
-    flags_efd->bit4 = 0;
-    flags_ef9->bit0 = 0;
-    flags_ef9->bit1 = 0;
-    flags_f01->bit1 = 0;
-    flags_f01->bit2 = 0;
-    flags_f01->bit4 = 0;
-    flags_efb->bit1 = 0;
-    flags_efb->bit3 = 0;
-    flags_efb->bit4 = 0;
-    flags_efb->bit6 = 0;
-    flags_efb->bit7 = 0;
-    flags_f00->bit0 = 0;
-    flags_f00->bit1 = 0;
-    flags_f00->bit5 = 0;
-    flags_f00->bit7 = 0;
-    flags_f03->bit1 = 0;
-    flags_f03->bit2 = 0;
-    flags_f03->bit3 = 0;
-    flags_f03->bit6 = 0;
-    flags_f03->bit7 = 0;
+    object->has_gun = (object->apiobj.character_data->model_flags >> 7) & 1;
+    object->can_use_weapon = 1;
+    object->keep_weapon_out = 0;
+    object->can_hit_force_objects = 0;
+    object->shoot_opponents = 0;
+    object->ignore_players = 0;
+    object->cannot_be_forced_back = 0;
+    object->can_turn = 0;
+    object->ignore_shove_system = 0;
+    object->cannot_be_seen = 0;
+    object->field_0xefc_bit2 = 0;
+    object->bolts_dont_get_deflected_back = 0;
+    object->dont_move = 0;
+    object->dont_set_stopped_flag = 0;
+    object->deflect_players = 0;
+    object->doomed_escape_take_damage = 0;
+    object->still_take_hit = 0;
+    object->always_back_flip = 0;
+    object->can_attack = 0;
+    object->being_towed = 0;
+    object->ignore_slide_terrain = 0;
+    object->spline_follow_terrain = 0;
+    object->catch_up_forbidden = 0;
+    object->is_boss = 0;
+    object->can_shoot_obstructions = 0;
+    object->prefers_players = 0;
+    object->no_gravity = 0;
+    object->dont_aim_at = 0;
+    object->can_be_carried = 0;
+    object->time_based_update_disabled = 0;
+    object->awkward_shape_override = 0;
+    object->no_idle_speed = 0;
+    object->pod_racer = 0;
+    object->is_pod = 0;
+    object->use_big_jump = 0;
+    object->ignore_turn_around_spline = 0;
     object->run_speed_override = 1000000000.0f;
     object->walk_speed_override = 1000000000.0f;
     // The original scale-override sentinel; zero would hide the character.
     object->hover_height_override = 1000000000.0f;
     object->field_0x1038 = 1000000000.0f;
-    flags_f04->bit0 = 0;
-    flags_f04->bit1 = 0;
-    flags_f02->bit2 = ((object->apiobj.field_0x1f4 >> 10) & 1) == 0;
-    flags_f02->bit3 = 0;
+    object->can_move_when_deactivated = 0;
+    object->dont_attack = 0;
+    object->can_help_with_triggers = ((object->apiobj.field_0x1f4 >> 10) & 1) == 0;
+    object->can_collide_with_objects = 0;
     *reinterpret_cast<u32 *>(b + 0x1058) = 0;
     *reinterpret_cast<f32 *>(b + 0x4ac) = DEFAULT_MOVE_RANGE;
-    flags_4a7->bit2 = !(DEFAULT_MOVE_RANGE <= 0.0f);
-    flags_4a7->bit3 = 0;
-    flags_4a7->bit4 = 0;
-    flags_f02->bit5 = 0;
-    flags_f02->bit7 = 0;
-    flags_ef8->bit0 = 0;
-    flags_f03->bit0 = 0;
-    flags_efa->bit2 = 0;
-    flags_efa->bit3 = 0;
-    flags_efa->bit4 = (object->apiobj.character_data->model_flags >> 27) & 1;
-    flags_efa->bit5 = 0;
-    flags_7b5->bit1 = 0;
+    object->ai.movement_range_mode = !(DEFAULT_MOVE_RANGE <= 0.0f);
+    object->ai.source_active = 0;
+    object->sock_speed_override = 0;
+    object->cable_released = 0;
+    object->been_hit = 0;
+    object->ignore_last_safe_path_pos = 0;
+    object->immune_to_kill_terrain = 0;
+    object->immune_to_bolts = 0;
+    object->respawnable = (object->apiobj.character_data->model_flags >> 27) & 1;
+    object->respawn_at_origin = 0;
+    object->tag_disabled = 0;
     *reinterpret_cast<u32 *>(b + 0xecc) = 0;
     *reinterpret_cast<u32 *>(b + 0x394) = 0;
     *reinterpret_cast<u32 *>(b + 0x39c) = 0;
-    flags_efb->bit0 = 0;
-    flags_efb->bit2 = 0;
-    flags_eff->bit0 = 0;
+    object->only_attack_players = 0;
+    object->cannot_drop_in = 0;
+    object->not_with_party = 0;
     *reinterpret_cast<f32 *>(b + 0xed4) = 1.0f;
     *reinterpret_cast<f32 *>(b + 0xed0) = 0.0f;
     *reinterpret_cast<f32 *>(b + 0x3a0) = 1000000000.0f;
-    flags_4a5->bit4 = 0;
-    flags_4a5->bit6 = 0;
+    object->ai.alerted = 0;
+    object->ai.field_0x1e5_bit6 = 0;
     *reinterpret_cast<u32 *>(b + 0x3a4) = 0;
     *reinterpret_cast<u32 *>(b + 0x3ac) = 0;
     *reinterpret_cast<u32 *>(b + 0x2a0) = 0;
     *reinterpret_cast<u32 *>(b + 0x2a4) = 0;
-    flags_ef9->bit3 = 0;
+    object->made_noise = 0;
     *reinterpret_cast<u32 *>(b + 0xebc) = 0;
     *reinterpret_cast<f32 *>(b + 0x3b0) = 1000000000.0f;
     *reinterpret_cast<u32 *>(b + 0xec0) = 0;
@@ -916,18 +901,19 @@ void InitPlayerAI(GameObject_s *object) {
     u8 *config = reinterpret_cast<u8 *>(object->apiobj.character_data->player_config);
     b[0x1f9] &= 0xf7;
     b[0x1fa] &= 0xe7;
-    flags_f00->bit2 = 0;
-    b[0xefe] &= 0xbf;
-    flags_eff->bit2 = 0;
-    flags_eff->bit7 = (*reinterpret_cast<u32 *>(config + 0x90) >> 13) & 1;
+    object->skip_safe_position = 0;
+    object->invulnerable = 0;
+    object->hide_shadow = 0;
+    object->high_collision_priority = (*reinterpret_cast<u32 *>(config + 0x90) >> 13) & 1;
     b[0x108f] = 0;
     *reinterpret_cast<u32 *>(b + 0x10c0) = 0;
     *reinterpret_cast<u32 *>(b + 0x10d8) = 0;
     *reinterpret_cast<f32 *>(b + 0x1040) = 1.0f;
     *reinterpret_cast<u32 *>(b + 0x1044) = 0;
-    flags_f04->bit2 = 0;
-    flags_f04->bit3 = 0;
-    flags_f04->bit7 = PlayerAIFlags(reinterpret_cast<u8 *>(object->apiobj.character_data->player_config), 0x98)->bit7;
+    object->no_tractor_beam = 0;
+    object->speeder_hack = 0;
+    object->field_0xf04_bit7 =
+        PlayerAIFlags(reinterpret_cast<u8 *>(object->apiobj.character_data->player_config), 0x98)->bit7;
     ResetPlayerAI(object);
 }
 
@@ -1500,10 +1486,11 @@ void Players_Init(void) {
                     g->field_0xec4 = 0;
                     g->timer_ed8 = 0;
                     g->field_0xec8 = 0;
-                    g->ai.field_0x1e5 &= 0xaf;
-                    g->field_0xef9 &= 0xf7;
-                    g->field_0xf00 |= 0x40;
-                    g->field_0xef8 &= 0xfe;
+                    g->ai.alerted = 0;
+                    g->ai.field_0x1e5_bit6 = 0;
+                    g->made_noise = 0;
+                    g->reset_grounding = 1;
+                    g->been_hit = 0;
                 }
             }
             idx++;
@@ -1593,9 +1580,8 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
 
     AICREATURE &creature = system->creatures[object->ai.field_0x134];
     object->ai.creature_set = creature.set;
-    object->ai.field_0x1e6 &= ~4u;
-    object->ai.field_0x1e4 = static_cast<u8>((object->ai.field_0x1e4 & 0x7f) |
-                                             ((creature.flags & AI_CREATURE_FLAG_FORMATION_REVERSED) << 7));
+    object->ai.zero_acceleration = 0;
+    object->ai.wall_spline_mode = creature.flags & AI_CREATURE_FLAG_FORMATION_REVERSED;
     object->apiobj.heardistance = creature.hear_distance;
     object->apiobj.maxviewheight = creature.max_view_height;
     object->apiobj.minviewheight = creature.min_view_height;
@@ -1653,7 +1639,7 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
 
     ResetAnimPacket(&object->apiobj.anim_packet, 1);
     SetAnimTimeRandom(object->apiobj.character_model, &object->apiobj.anim_packet);
-    object->ai.field_0x1e7 &= ~1u;
+    object->ai.formation_commander = 0;
     object->field_0x1092 = 0;
     object->field_0x1093 = 0;
     object->ai.movement_stopping_distance = 0;
@@ -1913,7 +1899,7 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
         }
 
         if (obj->apiobj.field_0x27c != -1) {
-            obj->field_0xf00 |= 0x40;
+            obj->reset_grounding = 1;
         }
 
         ResetPlayerMoves(obj);
@@ -1990,7 +1976,7 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
         obj->field_0xc38 = 0.0f;
         CurrentStart(obj, 0, 1);
         obj->drawn_last_frame = 0;
-        obj->field_0xefe &= static_cast<u8>(~4u);
+        obj->has_been_drawn = 0;
         obj->touched_ground = 0;
         obj->apiobj.model_draw_result = 1;
         obj->use_model_origin = 0;
@@ -2061,7 +2047,7 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
     obj->apiobj.field_0x1fa &= static_cast<u8>(~2u);
     obj->apiobj.field_0x1f4 &= ~0x100u;
     obj->reset_lighting = 1;
-    obj->field_0xe21 |= 0x80;
+    obj->field_0xe21_bit7 = 1;
 }
 
 void SetPlayerGroupPosition(f32 x, f32 y, f32 z) {
@@ -2131,7 +2117,7 @@ void KeepOnScreen(GameObject_s *object) {
     const f32 previous_keep_time = object->field_0xda8;
     object->field_0xda8 = 0.0f;
 
-    if (newgamecam != 0 || (object->field_0xf03 & 0x10) != 0)
+    if (newgamecam != 0 || object->kept_on_screen)
         return;
     i32 controlled = 0;
     for (i32 index = 0; index < 8; ++index) {
@@ -2145,7 +2131,7 @@ void KeepOnScreen(GameObject_s *object) {
     if (object->apiobj.field_0x287 != 0) {
         return;
     }
-    if (object->character_context == 0x2b || (object->field_0xefe & 4) == 0 || object->character_context == 0x47 ||
+    if (object->character_context == 0x2b || !object->has_been_drawn || object->character_context == 0x47 ||
         object->character_context == 0x0f || object->character_context == 0x1f || object->character_context == 0x46 ||
         object->character_context == 0x51 || MiniCutCam != 0 || GetMenuID() != -1) {
         return;
@@ -2260,7 +2246,7 @@ void MovePlayerSpline(GameObject_s *object) {
     pad->previous_input_angle = pad->input_angle;
     pad->previous_input_magnitude = pad->input_magnitude;
     object->previous_movement_angle = api.field_0x276;
-    object->field_0xefd &= ~0x40;
+    object->moving_backwards = 0;
 
     if (api.model_draw_result == 0)
         object->field_0xf1c += FRAMETIME;
@@ -2368,12 +2354,12 @@ void MovePlayer(GameObject_s *object) {
     api.field_0x27e = api.field_0x27d;
     pad->previous_input_angle = pad->input_angle;
     pad->previous_input_magnitude = pad->input_magnitude;
-    object->field_0xefd &= ~GAMEOBJECT_MOVEMENT_FLAG_BACKWARDS;
+    object->moving_backwards = 0;
     object->previous_movement_angle = api.field_0x276;
     object->field_0xf1c = api.model_draw_result == 0 ? object->field_0xf1c + FRAMETIME : 0.0f;
     if (object->character_context == 0x2b)
         object->turn_braking += FRAMETIME;
-    if (object->field_0xf03 & 4) {
+    if (object->pod_racer) {
         APIObjectVelocities(object);
         GameObjectOrigin(object);
         return;
@@ -2383,7 +2369,7 @@ void MovePlayer(GameObject_s *object) {
     pad->allocated_5a &= ~GAMEPAD_RUNTIME_WAGGLED;
     pad->waggle_magnitude = 0.0f;
     object->field_0x107a = -1;
-    object->field_0xefd &= ~GAMEOBJECT_MOVEMENT_FLAG_FACE_REVERSED;
+    object->snap_facing = 0;
     const i32 menu_id = GetMenuID();
     if ((api.field_0x1f8 & APIOBJECT_FLAG_AI_PLAYER_MASK) != APIOBJECT_FLAG_PLAYER_ACTIVE) {
         if (object->dont_move) {
@@ -2395,7 +2381,7 @@ void MovePlayer(GameObject_s *object) {
             pad->input_mode = 1;
             pad->input_direction_z = 0.0f;
             pad->input_direction_x = 0.0f;
-        } else if (object->character_context == 0x17 && (object->field_0xf04 & 1) == 0) {
+        } else if (object->character_context == 0x17 && !object->can_move_when_deactivated) {
             pad->input_magnitude = 0.0f;
         } else {
             f32 x = object->ai.movement_position.x - api.position.x;
@@ -2430,10 +2416,10 @@ void MovePlayer(GameObject_s *object) {
             f32 run_speed = object->run_speed_override == 1000000000.0f ? data->run_speed : object->run_speed_override;
             f32 walk_speed =
                 object->walk_speed_override == 1000000000.0f ? data->walk_speed : object->walk_speed_override;
-            pad->input_magnitude = (object->ai.runtime_flags & 4) ? 0.0f : pad->input_magnitude * run_speed;
-            if ((object->ai.runtime_flags & 8) == 0 && pad->input_magnitude < data->tiptoe_speed * 0.5f)
+            pad->input_magnitude = object->ai.zero_acceleration ? 0.0f : pad->input_magnitude * run_speed;
+            if (!object->ai.special_move && pad->input_magnitude < data->tiptoe_speed * 0.5f)
                 pad->input_magnitude = 0.0f;
-            if ((object->ai.movement_flags & 8) == 0) {
+            if (!object->ai.movement_transient) {
                 if (object->ai.goal_speed_mode == 1 && !(pad->input_magnitude <= walk_speed))
                     pad->input_magnitude = walk_speed;
                 else if (object->ai.goal_speed_mode == 2 && !(pad->input_magnitude <= data->tiptoe_speed))
@@ -2443,7 +2429,7 @@ void MovePlayer(GameObject_s *object) {
                 (object->field_0xf1c >= OFFSCREEN_CATCHUP_TIME ||
                  (api.model_draw_result == 0 && (object->tag_flags & 2) == 0 && drop_back_in_timer > 0.0f)) &&
                 (pad->input_magnitude + 0.001f >= walk_speed || object->id == id_SPEEDERBIKE)) {
-                object->field_0xefd |= GAMEOBJECT_MOVEMENT_FLAG_FACE_REVERSED;
+                object->snap_facing = 1;
             }
         }
         object->pad_gamepad->operator_data = object->ai.movement_look_target;
@@ -2628,8 +2614,8 @@ void TerrainPlayer(GameObject_s *object) {
                 retain_floor = (api.field_0x1f8 & 0x10) != 0;
             } else {
                 retain_floor = !ai_controlled && (api.field_0x1f8 & 0x10) != 0;
-                if ((object->field_0xf00 & 0x40) != 0) {
-                    object->field_0xf00 &= static_cast<u8>(~0x40u);
+                if (object->reset_grounding) {
+                    object->reset_grounding = 0;
                     shadow_grounding = true;
                 } else {
                     shadow_grounding = (api.field_0x1f8 & 8) != 0;
@@ -2646,7 +2632,7 @@ void TerrainPlayer(GameObject_s *object) {
         // and probes the next horizontal position before integrating movement.
         const bool player_edge_probe = static_cast<i8>(api.flags_low) < 0 && object->spawn_protection_timer > 1.25f;
         const bool requested_edge_stop = static_cast<i8>(object->edge_stop_requests) > 0;
-        object->field_0xf04 &= static_cast<u8>(~0x40u);
+        object->stopped_at_edge = 0;
         object->edge_stop_requests = 0;
         if (VehicleArea == 0 && api.field_0x287 == 0 &&
             (api.field_0x27d != 0 || requested_edge_stop ||
@@ -2664,7 +2650,7 @@ void TerrainPlayer(GameObject_s *object) {
                 const f32 next_floor = GameShadow(object, &next_position, 5.0f, terrain_mask | 0x1f);
                 if (next_floor != 2000000.0f && ShadNorm.y > NuTrigTable[0x238e] &&
                     (player_edge_probe ? api.collision_min.y : api.field_0x218) - next_floor > 0.2f) {
-                    object->field_0xf04 |= 0x40;
+                    object->stopped_at_edge = 1;
                     api.velocity.x = 0.0f;
                     api.velocity.z = 0.0f;
                 }
@@ -2684,9 +2670,9 @@ void TerrainPlayer(GameObject_s *object) {
         const f32 speed_squared =
             (api.velocity.x * api.velocity.x + api.velocity.y * api.velocity.y) + api.velocity.z * api.velocity.z;
         const bool perform_motion =
-            !(!object->dont_set_stopped_flag && (object->field_0xf02 & 0x40) != 0 && !special_path_endpoints &&
+            !(!object->dont_set_stopped_flag && object->on_safe_position && !special_path_endpoints &&
               object->ai.special_move_node == NULL && static_cast<i8>(api.flags_low) >= 0 &&
-              (object->field_0xe23 & 0x10) == 0 && object->field_0xe31 == 0 && object->character_context != 0 &&
+              !object->has_movement_input && object->field_0xe31 == 0 && object->character_context != 0 &&
               object->character_context != 0x1c && api.field_0x281 != 8 &&
               (static_cast<u32>(GameTimer.update_count) > 1 || (api.field_0x1f4 & 5) != 0) &&
               (api.field_0x27d & 3) != 0 && api.supporting_platform_id == -1 &&
@@ -2765,7 +2751,7 @@ void TerrainPlayer(GameObject_s *object) {
                     }
                 }
                 TerrainSetPlatConnectTol((api.character_data->model_flags & 0x800) != 0 ? 0.0f : 0.01f);
-                if ((object->ai.field_0x1e4 & 0x80) != 0) {
+                if (object->ai.wall_spline_mode) {
                     IgnoreWallSplines = 1;
                 }
                 TerrainSetImpactData(impact_records, &impact_count, 8);
@@ -2818,7 +2804,7 @@ void TerrainPlayer(GameObject_s *object) {
                         (api.character_data->game_character->flags_090 & 0x8040) != 0) {
                         for (i32 i = 0; i < platforms->platform_count; ++i) {
                             GameObject_s *platform_object = platforms->platforms[i].object;
-                            if (platform_object != NULL && (((object->field_0xf02 & 8) == 0 || player) != 0)) {
+                            if (platform_object != NULL && ((!object->can_collide_with_objects || player) != 0)) {
                                 excluded_platforms[excluded_count++] = platform_object->field_0x107c;
                             }
                         }
@@ -2885,7 +2871,7 @@ void TerrainPlayer(GameObject_s *object) {
                     bool wall_impact = false;
                     if (object->field_0x1084 != 0 && (api.flags_low & 0x84) == 0 && object->character_context != 0 &&
                         object->character_context != 0x43 && object->character_context != 0x45 &&
-                        (object->field_0xf02 & 1) == 0) {
+                        !object->wall_shuffling) {
                         for (i32 i = 0; i < impact_count; ++i) {
                             if (impact_records[i].normal.y < 0.707f) {
                                 wall_impact = true;
@@ -3108,8 +3094,8 @@ void TerrainPlayer(GameObject_s *object) {
                 }
             }
             if (check_terrain_hazards && CannotKill(object) == 0 && (api.field_0x287 == 0) &&
-                (VehicleArea == 0 || static_cast<i8>(api.flags_low) < 0) && (object->field_0xefe & 4) != 0 &&
-                (object->field_0xefa & 4) == 0 && object->character_context != 0x5d) {
+                (VehicleArea == 0 || static_cast<i8>(api.flags_low) < 0) && object->has_been_drawn &&
+                !object->immune_to_kill_terrain && object->character_context != 0x5d) {
                 if (object->field_0x1084 != 0) {
                     const i32 count = impact_count == -1 ? 1 : impact_count;
                     for (i32 i = 0; i < count; ++i) {
@@ -3158,7 +3144,7 @@ void TerrainPlayer(GameObject_s *object) {
                     }
                 }
             }
-            if (check_terrain_hazards && CannotKill(object) == 0 && (object->field_0xefa & 4) == 0 &&
+            if (check_terrain_hazards && CannotKill(object) == 0 && !object->immune_to_kill_terrain &&
                 api.field_0x287 == 0 && api.water_height != 2000000.0f) {
                 const i32 layer = static_cast<i8>(api.field_0x27f);
                 const bool tractor_swamp =
@@ -3284,7 +3270,7 @@ void TerrainPlayer(GameObject_s *object) {
             object->pad_gamepad->buttons_pressed = pressed_buttons;
         }
 
-        if ((object->field_0xefa & 4) == 0 && CurTerr != NULL && api.field_0x287 == 0 &&
+        if (!object->immune_to_kill_terrain && CurTerr != NULL && api.field_0x287 == 0 &&
             (WORLD->current_level->flags & 0xe0) == 0 &&
             static_cast<f32>(CurTerr->minimum_height) - 5.0f > api.position.y) {
             if (api.model_draw_result != 0) {
@@ -3323,7 +3309,7 @@ void AnimatePlayer(GameObject_s *object) {
         return;
     }
 
-    const f32 direction = (object->field_0xefd & GAMEOBJECT_MOVEMENT_FLAG_BACKWARDS) != 0 ? -1.0f : 1.0f;
+    const f32 direction = object->moving_backwards ? -1.0f : 1.0f;
     f32 movement_speed;
     if (model->model_data_b[1] != NULL) {
         movement_speed = pad->animation_input_magnitude;
@@ -3842,7 +3828,7 @@ i32 AvailableToPlayer(u32 character_flags, i32 weapon_action, i32 context, i32 r
     if (FreePlay != 0) {
         for (i32 index = 0; index < apicharsys->character_count; ++index) {
             i32 model = apicharsys->playermodelids[index];
-            if (model == -1 || FreePlay == 0 || (apicharsys->models[model].flags & 1) == 0)
+            if (model == -1 || FreePlay == 0 || !apicharsys->models[model].used_in_area)
                 continue;
             if (!((Game_CharacterSave != NULL && (Game_CharacterSave[index] & 1) != 0) ||
                   (static_cast<i32>(GCDataList[index].flags_090) < 0 && Cheats_CheckFlags(0x100) != 0)))
@@ -4073,7 +4059,7 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
                 } else {
                     i32 red = 0, green = 0, blue = 0, purple = 0;
                     if (object->id == id_BOB) {
-                        if (object->field_0xefd & 2 != 0)
+                        if (object->deflect_players)
                             green = 1;
                         else
                             blue = 1;
@@ -4245,7 +4231,7 @@ static void DrawParaphernalia(GameObject_s *object) {
                 Customiser_DrawAccessories(CharacterCustomiser, carried, attachment_matrices);
         }
     } else {
-        if ((object->field_0xe24 & 1) && object->field_0x780 != NULL) {
+        if (object->holding_victim && object->field_0x780 != NULL) {
             GameObject_s *passenger = static_cast<GameObject_s *>(object->field_0x780);
             i32 joint = object->apiobj.character_data->game_character->weapon_joints[0];
             if (joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
@@ -4685,8 +4671,7 @@ void DrawGameObjectsDraw(i32) {
             tertiary_matrix, &object->field_0x7f4, object, object->field_0x1054));
 
         object->apiobj.model_draw_result = static_cast<u8>(drawn);
-        object->field_0xe24 =
-            static_cast<u8>((object->field_0xe24 & ~8) | ((drawcharactermodel_locatorsupdated & 1) << 3));
+        object->locators_updated = drawcharactermodel_locatorsupdated;
 
         if (drawn != 0) {
             DrawParaphernalia(object);
@@ -4703,7 +4688,7 @@ void DrawGameObjectsDraw(i32) {
 
         object->apiobj.field_0x288 = 1;
         if (object->apiobj.model_draw_result != 0) {
-            object->field_0xefe |= 4;
+            object->has_been_drawn = 1;
         }
 
         if (Paused == 0 && object->apiobj.character_data->draw_fn != NULL) {

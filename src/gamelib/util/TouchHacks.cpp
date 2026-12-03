@@ -286,7 +286,7 @@ bool TouchHacks::CanTagTo(GameObject_s &source, GameObject_s &target) {
     if (context == 0x17 || context == 0x3d || (CInfo[context].flags & 0x8000) != 0) {
         return false;
     }
-    if ((target.field_0xf00 & 2) != 0 && player->id != id_LUKESKYWALKERDAGOBAH) {
+    if (target.can_be_carried && player->id != id_LUKESKYWALKERDAGOBAH) {
         return false;
     }
     if (target.apiobj.model_draw_result == 0) {
@@ -408,8 +408,7 @@ bool TouchHacks::CanUseGizForce(GameObject_s &object) {
 }
 
 bool TouchHacks::CanUseGizForce(GameObject_s &object, GIZFORCE_s &force) {
-    if (force.using_object != NULL || force.field_0x3c_bits != 0 ||
-        (force.state_flags & GIZFORCE_STATE_DESTROYED_OR_THROWN) != 0) {
+    if (force.using_object != NULL || force.field_0x3c_bits != 0 || force.state_destroyed_or_thrown) {
         return false;
     }
 

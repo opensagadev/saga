@@ -238,7 +238,7 @@ void Tag_DrawIcon_Batman(GameObject_s *object) {
     position.y += object->apiobj.position.y;
     position.y += 0.05f;
 
-    if ((object->field_0xe24 & GAMEOBJECT_E24_FLAG_JOINT_MATRICES_UPDATED) != 0) {
+    if (object->locators_updated) {
         CHARACTERMODEL_s *model = object->apiobj.character_model;
         f32 max_y = object->apiobj.collision_position.y;
         f32 x_sum = 0.0f;
@@ -299,7 +299,7 @@ void Tag_DrawIcon_LSW(GameObject_s *object) {
     if (Tag_NoHiddenIconFn != NULL && Tag_NoHiddenIconFn(object) != 0) {
         return;
     }
-    if ((object->field_0xefe & 0x10) == 0) {
+    if (!object->camera_ray_blocked_settled) {
         f32 timer = object->hud_icon_timer;
         if (!(timer > 0.0f) || (!(timer >= 2.0f) && !(NuFmod(timer, 0.4f) >= 0.2f))) {
             return;

@@ -459,7 +459,7 @@ BOLT_s *FindIncomingBolt(GameObject_s *object, i32 exclude_players, i32 mark_dir
         radius = object->apiobj.field_0x1dc * 0.75f;
         if (LineIntersectCircle(&nearest->position, &nearest->field_0xac, &object->apiobj.collision_position,
                                 radius * radius))
-            object->field_0xe21 |= 0x20;
+            object->field_0xe21_bit5 = 1;
     }
     return nearest;
 }
@@ -1015,9 +1015,8 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
             heading += 0x8000;
     }
     f32 target_distance = 0.0f;
-    if ((object->field_0xe21 & 8) != 0) {
-        if (static_cast<i8>(object->field_0xef9) >= 0 && object->script_fire_target == NULL &&
-            object->apiobj.field_0x27c != -1 &&
+    if (object->has_attack_target) {
+        if (!object->fire_at_position && object->script_fire_target == NULL && object->apiobj.field_0x27c != -1 &&
             (object->attack_target_velocity.x != 0.0f || object->attack_target_velocity.y != 0.0f ||
              object->attack_target_velocity.z != 0.0f)) {
             target_distance = duration * speed;
@@ -1032,7 +1031,7 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
     NUVEC *target_position = NULL;
     NUVEC *intercept_position = NULL;
     NUVEC *velocity = NULL;
-    if (static_cast<i8>(object->field_0xef9) >= 0) {
+    if (!object->fire_at_position) {
         if (object->script_fire_target != NULL) {
             GameObject_s *target = object->script_fire_target;
             velocity = &target->apiobj.velocity;
@@ -1042,12 +1041,12 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
                 adjusted_position.y += Bolt_ObjTargetPosYAdjust(target);
                 target_position = &adjusted_position;
             }
-        } else if ((object->field_0xe21 & 8) != 0) {
+        } else if (object->has_attack_target) {
             target_position = intercept_position = &aimed_position;
         }
     } else {
         target_position = intercept_position = &object->field_0xe58;
-        if ((object->field_0xefa & 3) == 2) {
+        if (!object->fire_target_new && object->fire_lead_target) {
             NuVecSub(&target_velocity, &object->field_0xe58, &object->field_0xe64);
             NuVecScale(&target_velocity, &target_velocity, 1.0f / FRAMETIME);
             velocity = &target_velocity;
@@ -1100,7 +1099,7 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
             angles.y = heading;
             NuMtxSetRotationXYVU0(&matrix, &angles);
         } else if (target_position != NULL) {
-            if (velocity != NULL && (object->field_0xefa & 2) != 0)
+            if (velocity != NULL && object->fire_lead_target)
                 CalculateInterceptVector(shot_position, intercept_position, velocity, speed, &delta, NULL);
             else
                 NuVecSub(&delta, target_position, shot_position);
@@ -1134,7 +1133,7 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
         i32 index = sound_count == 1 ? 0 : qrand() / (0xffff / sound_count + 1);
         GameAudio_PlaySfxById(sounds[index], &sound_positions[index], 0, 0);
     }
-    if ((object->field_0xe21 & 8) != 0 && bolt_count > 1) {
+    if (object->has_attack_target && bolt_count > 1) {
         for (i32 index = 0; index < bolt_count; ++index) {
             BOLT_s *bolt = &Bolt[bolts[index]];
             f32 factor = NuFdiv(target_distance, bolt->speed * bolt->lifetime);

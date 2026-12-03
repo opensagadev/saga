@@ -131,7 +131,7 @@ static void GizBuildIts_EarlyUpdate(void *, void *data, float) {
 
     GIZBUILDIT_s *buildit = buildit_sys->buildits;
     for (i32 index = 0; index < buildit_sys->count; ++index, ++buildit) {
-        buildit->availability_flags &= static_cast<u8>(~GIZBUILDIT_AVAILABILITY_INTERACTING);
+        buildit->available_interacting = 0;
         buildit->builders_active = 0;
     }
 }
@@ -156,8 +156,7 @@ static char *GizmoBuildit_GetGizmoName(GIZMO *gizmo) {
 
 static i32 GizmoBuildit_GetOutput(GIZMO *gizmo, i32, i32 force_read) {
     GIZBUILDIT_s *buildit = static_cast<GIZBUILDIT_s *>(gizmo->object);
-    if ((buildit->availability_flags & GIZBUILDIT_AVAILABILITY_LINKED) == GIZBUILDIT_AVAILABILITY_LINKED ||
-        force_read != 0) {
+    if ((buildit->available_active && buildit->available_visible) || force_read != 0) {
         return buildit->build_state == GIZBUILDIT_BUILD_COMPLETE;
     }
     return 0;
@@ -181,9 +180,9 @@ static void GizBuildIts_PostLoad(void *world_ptr, void *data) {
     GIZBUILDIT_s *buildit_ptr = buildit_sys->buildits;
     for (i32 index = 0; index < buildit_sys->count; ++index, ++buildit_ptr) {
         GIZBUILDIT_s &buildit = *buildit_ptr;
-        if ((buildit.availability_flags & GIZBUILDIT_AVAILABILITY_HAS_BLOWUP_TYPE) != 0) {
+        if (buildit.has_blowup_type) {
             buildit.blowup_type = static_cast<i16>(GizmoBlowupGetTypeFromNameTableId(world, buildit.blowup_type));
-            buildit.availability_flags &= static_cast<u8>(~GIZBUILDIT_AVAILABILITY_HAS_BLOWUP_TYPE);
+            buildit.has_blowup_type = 0;
         }
     }
 }
@@ -228,7 +227,7 @@ static void GizBuildIts_Draw(void *world_ptr, void *data, float) {
     GIZBUILDIT_s *buildit_ptr = buildit_sys->buildits;
     for (i32 index = 0; index < buildit_sys->count; ++index, ++buildit_ptr) {
         GIZBUILDIT_s &buildit = *buildit_ptr;
-        if ((buildit.availability_flags & GIZBUILDIT_AVAILABILITY_VISIBLE) == 0 ||
+        if (!buildit.available_visible ||
             (buildit.room_index >= 0 && world->rooms_visible_ptr[buildit.room_index] == 0)) {
             continue;
         }
@@ -303,13 +302,13 @@ static void GizBuildIts_StoreProgress(void *, void *data, void *progress_ptr) {
         if (buildit.build_state != GIZBUILDIT_BUILD_IDLE) {
             progress->completed[word] |= bit;
         }
-        if ((buildit.availability_flags & GIZBUILDIT_AVAILABILITY_VISIBLE) == 0) {
+        if (!buildit.available_visible) {
             progress->visible[word] &= ~bit;
         }
-        if ((buildit.availability_flags & GIZBUILDIT_AVAILABILITY_ACTIVE) == 0) {
+        if (!buildit.available_active) {
             progress->active[word] &= ~bit;
         }
-        if ((buildit.field_0x83 & GIZBUILDIT_RUNTIME_REWARD_RELEASED) != 0) {
+        if (buildit.reward_released) {
             progress->reward_released[word] |= bit;
         }
         progress->built_object_count[index] = buildit.built_object_count;
@@ -344,9 +343,9 @@ GIZBUILDIT_s *GizBuildIt_FindNearest(WORLDINFO_s *world, GameObject_s *player, B
     GIZBUILDIT_s *buildit = system->buildits;
     for (i32 i = 0; i < world->giz_buildit_sys->count; ++i, ++buildit) {
         if (mode != BUILDIT_FIND_ANY) {
-            if ((buildit->availability_flags & GIZBUILDIT_AVAILABILITY_VISIBLE) == 0)
+            if (!buildit->available_visible)
                 continue;
-            if ((buildit->availability_flags & GIZBUILDIT_AVAILABILITY_ACTIVE) == 0)
+            if (!buildit->available_active)
                 continue;
             if ((buildit->state_flags & 0x80) != 0 && shadow == 0)
                 continue;
@@ -385,10 +384,8 @@ GIZBUILDIT_s *GizBuildIt_AnyReacting(WORLDINFO_s *world) {
     if (system != NULL) {
         GIZBUILDIT_s *buildit = system->buildits;
         for (i32 i = 0; i < system->count; ++i, ++buildit) {
-            if ((buildit->availability_flags &
-                 (GIZBUILDIT_AVAILABILITY_VISIBLE | GIZBUILDIT_AVAILABILITY_INTERACTING)) ==
-                    (GIZBUILDIT_AVAILABILITY_VISIBLE | GIZBUILDIT_AVAILABILITY_INTERACTING) &&
-                buildit->builders_active == 0 && (buildit->availability_flags & GIZBUILDIT_AVAILABILITY_ACTIVE) != 0) {
+            if (buildit->available_visible && buildit->available_interacting && buildit->builders_active == 0 &&
+                buildit->available_active) {
                 return buildit;
             }
         }
@@ -411,7 +408,7 @@ void GizBuildIt_TurnOff(GIZBUILDIT_s *buildit) {
     if (buildit->linked_buildit == NULL) {
         GameAnimSet_SetVisibility(buildit->anim_set, 0);
     }
-    buildit->availability_flags &= static_cast<u8>(~GIZBUILDIT_AVAILABILITY_VISIBLE);
+    buildit->available_visible = 0;
 }
 
 void GizBuildIt_Finish(GIZBUILDIT_s *buildit) {
@@ -630,7 +627,7 @@ void GizBuildItPushAwayFromEnd(GameObject_s *player) {
     i32 nearest = 0;
     for (i32 i = 0; i < WORLD->giz_buildit_sys->count; ++i, ++buildit) {
         NUVEC centre = v000;
-        if (buildit->state_flags & 8 && buildit->availability_flags & 2 && buildit->built_object_count != 0) {
+        if (buildit->state_flags & 8 && buildit->available_visible && buildit->built_object_count != 0) {
             NUVEC end_position = buildit->position;
             NUVEC minimum, maximum;
             minimum.x = minimum.z = 1000000000.0f;
@@ -754,7 +751,7 @@ void GizBuildIt_SetToStart(GIZBUILDIT_s *buildit, i32 emit_debris, i32 keep_buil
     const u8 restored_built_count =
         keep_built_pieces != 0 && buildit->anim_object_count != 0 ? buildit->built_object_count : 0;
     const i32 first_piece_to_reset = restored_built_count;
-    buildit->availability_flags |= GIZBUILDIT_AVAILABILITY_VISIBLE;
+    buildit->available_visible = 1;
 
     for (i32 index = 0; index < buildit->anim_object_count; ++index) {
         GIZBUILDITANIMDATA_s *data = static_cast<GIZBUILDITANIMDATA_s *>(buildit->anim_objects[index]->object_data);
@@ -782,7 +779,7 @@ void GizBuildIt_SetToStart(GIZBUILDIT_s *buildit, i32 emit_debris, i32 keep_buil
 
     buildit->builders_active = 0;
     buildit->built_object_count = restored_built_count;
-    buildit->availability_flags &= static_cast<u8>(~GIZBUILDIT_AVAILABILITY_INTERACTING);
+    buildit->available_interacting = 0;
     buildit->build_state = GIZBUILDIT_BUILD_IDLE;
 }
 
@@ -813,10 +810,10 @@ static void GizBuildIts_LateUpdate(void *world_ptr, void *data, float) {
     GIZBUILDIT_s *current = buildit_sys->buildits;
     for (i32 index = 0; index < buildit_sys->count; ++index, ++current) {
         GIZBUILDIT_s &buildit = *current;
-        if ((buildit.availability_flags & 2) == 0) {
+        if (!buildit.available_visible) {
             continue;
         }
-        if ((buildit.availability_flags & 1) == 0 || buildit.anim_set == NULL || buildit.anim_object_count == 0) {
+        if (!buildit.available_active || buildit.anim_set == NULL || buildit.anim_object_count == 0) {
             continue;
         }
 
@@ -830,8 +827,8 @@ static void GizBuildIts_LateUpdate(void *world_ptr, void *data, float) {
                 GameAudio_PlaySfx(BUILDIT_SFX_COMPLETE, &finish_position, 0, 0);
                 NewRumbleAllPlayers(0.75f, 0.1f, 0, 0);
                 GameCam_Judder(GameCam, -0.4f, 0, NULL);
-                if ((buildit.field_0x83 & GIZBUILDIT_RUNTIME_REWARD_RELEASED) == 0) {
-                    buildit.field_0x83 |= GIZBUILDIT_RUNTIME_REWARD_RELEASED;
+                if (!buildit.reward_released) {
+                    buildit.reward_released = 1;
                     const i32 hearts = ReleaseHearts();
                     if (buildit.completion_score != 0 || hearts != 0) {
                         NuVecRotateX(&reward_direction, &v010, static_cast<u16>(buildit.field_0x60));
@@ -1012,7 +1009,7 @@ static void GizBuildIts_LateUpdate(void *world_ptr, void *data, float) {
         f32 probability = 0.1f - static_cast<f32>(buildit.anim_object_count - buildit.built_object_count) * 0.002f;
         if (probability < 0.01f)
             probability = 0.01f;
-        if ((buildit.availability_flags & 4) == 0)
+        if (!buildit.available_interacting)
             probability *= 0.1f;
         for (i32 piece_index = 0; piece_index < buildit.anim_object_count; ++piece_index) {
             if (buildit.linked_buildit != NULL && piece_index < buildit.built_object_count)
@@ -1027,7 +1024,7 @@ static void GizBuildIts_LateUpdate(void *world_ptr, void *data, float) {
             if (data->wobble_time > 0.0f) {
                 data->wobble_time -= FRAMETIME;
                 if (data->wobble_time <= 0.0f && gizhopsfxwait <= 0.0f &&
-                    ((buildit.availability_flags & 4) != 0 || qrand() <= 0x7fff)) {
+                    (buildit.available_interacting || qrand() <= 0x7fff)) {
                     GameAudio_PlaySfx(0x3c, &buildit.start_position, 0, 0);
                     gizhopsfxwait = (static_cast<f32>(qrand()) * (1.0f / 65535.0f)) * 0.2f + 0.1f;
                 }
@@ -1088,8 +1085,9 @@ static void GizmoBuildit_SetVisibility(GIZMO *gizmo, i32 visible) {
 }
 
 void GizBuildit_Reset(GIZBUILDIT_s *buildit, void *world_ptr) {
-    buildit->availability_flags |= GIZBUILDIT_AVAILABILITY_ACTIVE | GIZBUILDIT_AVAILABILITY_VISIBLE;
-    buildit->field_0x83 &= static_cast<u8>(~GIZBUILDIT_RUNTIME_REWARD_RELEASED);
+    buildit->available_active = 1;
+    buildit->available_visible = 1;
+    buildit->reward_released = 0;
 
     buildit->position = buildit->file_position;
     buildit->start_position = buildit->position;
@@ -1237,7 +1235,7 @@ static i32 GizBuildIts_Load(void *world_ptr, void *data) {
                     EdFileRead(blowup_name, blowup_name_length);
                     buildit->blowup_type = static_cast<i16>(GizmoBlowupGetNameTableId(blowup_name));
                     if (buildit->blowup_type != -1) {
-                        buildit->availability_flags |= GIZBUILDIT_AVAILABILITY_HAS_BLOWUP_TYPE;
+                        buildit->has_blowup_type = 1;
                     }
                 }
             }
@@ -1278,7 +1276,8 @@ static i32 GizBuildIts_Load(void *world_ptr, void *data) {
                     if (NuStrICmp(static_cast<GIZBUILDITSYS_s *>(data)->buildits[linked_index].name, linked_name) ==
                         0) {
                         buildit->linked_buildit = &static_cast<GIZBUILDITSYS_s *>(data)->buildits[linked_index];
-                        buildit->availability_flags |= GIZBUILDIT_AVAILABILITY_LINKED;
+                        buildit->available_active = 1;
+                        buildit->available_visible = 1;
                         break;
                     }
                 }
@@ -1333,7 +1332,7 @@ static void GizmoBuildit_Activate(GIZMO *gizmo, i32 active) {
     }
 
     if ((buildit->state_flags & GIZBUILDIT_STATE_REISSUE_REWARD_ON_ACTIVATE) != 0) {
-        buildit->field_0x83 &= static_cast<u8>(~GIZBUILDIT_RUNTIME_REWARD_RELEASED);
+        buildit->reward_released = 0;
     }
     if (buildit->linked_buildit == NULL) {
         GameAnimSet_JumpToStart(buildit->anim_set);
@@ -1527,7 +1526,7 @@ void BuildIt_MoveCode(GameObject_s *player) {
         if ((buildit->state_flags & 0x80) != 0 && (ShadowMode == 0)) {
             player->build_context = -1;
             buildit->builders_active = 1;
-            static_cast<GIZBUILDIT_s *>(player->field_0x788)->availability_flags |= GIZBUILDIT_AVAILABILITY_INTERACTING;
+            static_cast<GIZBUILDIT_s *>(player->field_0x788)->available_interacting = 1;
         }
         const i32 animation = player->context_animation;
         if (player->apiobj.character_model->model_data_b[animation] != NULL &&
@@ -1546,7 +1545,7 @@ void BuildIt_MoveCode(GameObject_s *player) {
         }
         if (player->build_context != -1) {
             buildit->builders_active = 1;
-            static_cast<GIZBUILDIT_s *>(player->field_0x788)->availability_flags |= GIZBUILDIT_AVAILABILITY_INTERACTING;
+            static_cast<GIZBUILDIT_s *>(player->field_0x788)->available_interacting = 1;
         }
         return;
     }
@@ -1576,7 +1575,7 @@ void BuildIt_MoveCode(GameObject_s *player) {
         GizBuildItPushAwayFromStart(player, buildit);
     }
     GizBuildIt_SetHeadTarget(buildit, player);
-    buildit->availability_flags |= GIZBUILDIT_AVAILABILITY_INTERACTING;
+    buildit->available_interacting = 1;
     if ((player->pad_gamepad->buttons_pressed & GAMEPAD_SPECIAL) != 0 ||
         (objInNetWaitContext(player, LEGOCONTEXT_BUILDIT) != 0 &&
          (player->pad_gamepad->buttons_held & GAMEPAD_SPECIAL) != 0)) {

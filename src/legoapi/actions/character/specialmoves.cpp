@@ -34,7 +34,7 @@ i32 SpecialMove_Check(GameObject_s *attacker, GameObject_s *victim) {
                                           ->uses_weapon_action))) &&
                 victim->apiobj.character_model->model_data_b[move->victim_animation] != NULL &&
                 ((victim->apiobj.flags_low & 0x80) == 0 ||
-                 (!(victim->spawn_protection_timer > 0.0f) && (victim->field_0xefe & 0x40) == 0)))
+                 (!(victim->spawn_protection_timer > 0.0f) && !victim->invulnerable)))
                 return i;
         }
     }

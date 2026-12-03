@@ -78,7 +78,7 @@ static i32 SuperCarry_TurnBlowupBackOn(GIZMOBLOWUP_s *blowup, NUVEC *position, u
     PLUG *plug = Plug_FindNearest(WORLD->plug_sys, position, &distance, 1);
     if (plug != NULL && distance < 0.5625f) {
         Plug_MakeDrawMtx(plug, &blowup->transform);
-        plug->flags |= PLUG_FLAG_PLUGGED;
+        plug->plugged = 1;
         blowup->state_flags &= static_cast<u8>(~0x80);
         blowup->field_0x9f |= 0x10;
         return 1;
@@ -465,7 +465,7 @@ void SuperCarry_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                     PLUG *plug = Plug_FindNearest(WORLD->plug_sys, &object->carried_object_drop_position, &distance, 1);
                     if (plug != NULL && distance < 0.5625f) {
                         Plug_MakeDrawMtx(plug, &blowup->transform);
-                        plug->flags |= 4;
+                        plug->plugged = 1;
                         blowup->state_flags &= static_cast<u8>(~0x80);
                         blowup->field_0x9f |= 0x10;
                     } else {

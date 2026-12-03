@@ -489,7 +489,7 @@ void Teleport_MoveCode(GameObject_s *object, i32 start_immediately) {
 
         if (start_immediately == 0 && (objInNetWaitContext(object, 15) == 0 || object->big_jump_data == NULL)) {
             if (object->apiobj.player_controlled)
-                object->field_0xe24 |= 0x20;
+                object->teleport_pending = 1;
             return;
         }
 
@@ -653,7 +653,7 @@ void Teleport_MoveCode(GameObject_s *object, i32 start_immediately) {
 static inline i32 Teleport_PlayerNear() {
     for (i32 i = 0; i < 2; ++i) {
         GameObject_s *object = Player[i];
-        if (object != NULL && ((object->field_0xe24 & 0x20) != 0 || Teleport_Find(object, 1.5625f, NULL) != NULL))
+        if (object != NULL && (object->teleport_pending || Teleport_Find(object, 1.5625f, NULL) != NULL))
             return 1;
     }
     return 0;

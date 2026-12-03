@@ -1014,7 +1014,7 @@ void JediB_Update(WORLDINFO_s *world) {
                 if (baddie->id == id_BOB) {
                     if (baddie->field_0x58 == 0) {
                         baddie->field_0x58 = object->field_0x1054;
-                        if ((object->field_0xefd & 2) == 0) {
+                        if (!object->random_layer_variant) {
                             baddie->two_row_hp = 0;
                         } else {
                             baddie->two_row_hp = 1;
@@ -1022,7 +1022,7 @@ void JediB_Update(WORLDINFO_s *world) {
                     } else {
                         object->field_0x1054 = baddie->field_0x58;
                         if (baddie->two_row_hp == 0) {
-                            object->field_0xefd &= static_cast<u8>(~2);
+                            object->random_layer_variant = 0;
                         } else {
                             object->random_layer_variant = 1;
                         }

@@ -434,7 +434,7 @@ void CruiserDInit(WORLDINFO_s *world) {
         sprintf(name, "Tube%d", index);
         TUBE *tube = Tube_FindByName(world, name);
         if (tube != NULL)
-            tube->flags |= TUBE_FLAG_TOUCH_RADIUS;
+            tube->touch_radius = 1;
     }
 }
 
@@ -731,7 +731,7 @@ i32 Action_BoulderSection(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKE
             object->pad_gamepad->buttons_pressed |= GAMEPAD_TOGGLELEFT;
         }
     }
-    object->field_0xef8 |= GAMEOBJECT_EF8_FLAG_KEEP_WEAPON_OUT;
+    object->keep_weapon_out = 1;
     PART_s *nearest = NULL;
     f32 nearest_distance = processor->action_data_4 * processor->action_data_4;
     NUVEC difference;

@@ -543,7 +543,7 @@ MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object
             if (system != NULL && system->buildits != NULL) {
                 GIZBUILDIT_s *item = system->buildits;
                 for (i32 index = 0; index < system->count; ++index, ++item) {
-                    if (item->availability_flags & 1 && item->build_state != 2 && item->availability_flags & 2) {
+                    if (item->available_active && item->build_state != 2 && item->available_visible) {
                         VuVec center;
                         f32 radius;
                         CalcAveragePosAndRad(*item, center, radius, true);

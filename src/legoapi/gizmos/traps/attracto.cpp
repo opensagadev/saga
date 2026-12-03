@@ -59,7 +59,7 @@ static void Attractos_Update(void *context, void *, float) {
     i32 alpha = (0.2f * game_pulse + 0.6f) * 128.0f;
     ATTRACTO *attracto = static_cast<ATTRACTO *>(world->attractos);
     for (i32 i = 0; i < world->attracto_count; ++i, ++attracto) {
-        if ((attracto->state_flags & 7) != 3)
+        if (!attracto->active || !attracto->visible || attracto->filled)
             continue;
 
         sprintf(text, "%i/%i", attracto->collected_count, attracto->capacity);
@@ -90,7 +90,7 @@ static void Attractos_Draw(void *context, void *, float) {
         NUMTX matrix = attracto->transform;
         i32 drawn = NuSpecialDrawAt(&world->lev_objs[72].special, &matrix);
         attracto->drawn = drawn;
-        if ((attracto->state_flags & 5) != 1 || world->lev_objs[85].active == 0)
+        if (!attracto->active || attracto->filled || world->lev_objs[85].active == 0)
             continue;
         NuMtxSetRotationY(&matrix, spin);
         if (attracto->ground_angle_x != 0)
@@ -390,7 +390,7 @@ void Attracto_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                 f32 best = 64.0f;
                 SHARD_s *shard = static_cast<SHARD_s *>(world->shards);
                 for (i32 i = 0; i < world->shard_count; ++i, ++shard) {
-                    if ((shard->state_flags & 0x1f) != 0x13 ||
+                    if (!shard->active || !shard->visible || shard->collecting || shard->collected || !shard->drawn ||
                         !(fabsf(shard->screen_position.x - object->external_force.x) < 0.2f) ||
                         !(fabsf(shard->screen_position.y - object->external_force.y) < 0.2f))
                         continue;
@@ -420,7 +420,7 @@ void Attracto_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                     if (ParticlesPerSecond(3.0f, FRAMETIME) > 0)
                         Shard_Collect(nearest, object);
                     else {
-                        nearest->state_flags |= 0x20;
+                        nearest->random_offset = 1;
                         NewRumble(object->pad_gamepad->pad, static_cast<f32>(qrand()) * (1.0f / 65535.0f) * 0.4f, 0);
                     }
                 }
@@ -474,7 +474,7 @@ ATTRACTO_s *Attracto_FindNearest(WORLDINFO_s *world, NUVEC *position, GameObject
     for (i32 i = 0; i < world->attracto_count; ++i, ++attracto) {
         f32 candidate;
         if (object != NULL) {
-            if ((attracto->state_flags & 7) != 3)
+            if (!attracto->active || !attracto->visible || attracto->filled)
                 continue;
             candidate = NuVecDistSqr(position, &attracto->active_position, NULL);
         } else {

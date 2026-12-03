@@ -699,7 +699,7 @@ void HatMachine_MoveCode(WORLDINFO_s *world, GameObject_s *object, i32 special_p
             object->apiobj.movement_facing_angle = machine->yaw;
             object->delayed_turn_timer = 0.0f;
             object->field_0x768 = 0.0f;
-            object->field_0xe21 &= ~0x10;
+            object->panel_used = 0;
             object->character_context = 0x61;
             object->field_0x7a3 = 0;
             FastWeaponIn(object, 0);

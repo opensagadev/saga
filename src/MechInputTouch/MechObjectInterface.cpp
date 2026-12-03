@@ -146,7 +146,7 @@ void *GizForceObjectInterface::GetTgtVoidPtr() {
 }
 
 void GizForceObjectInterface::TargetedFlash() {
-    if (!(force.field_0xaa & 0x40)) {
+    if (!force.hide_target_flash) {
         hackFlashTimer = 1.0f;
         if (selected_object != NULL) {
             hackFlashingSpecial = &selected_object->special;

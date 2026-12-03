@@ -673,7 +673,7 @@ void GunganA_Update(WORLDINFO_s *world) {
             const bool normal = g_lowEndLevelBehaviour == 0;
             obj->ai.locator = gungan_a.targets[r];
             if (normal)
-                obj->field_0xf04 &= 0x7f;
+                obj->field_0xf04_bit7 = 0;
         }
     reset_spawn_timer:
         gungan_a.spawn_timer = 0.25f - NuFloatRand(NULL) * 0.5f;
@@ -1368,14 +1368,14 @@ i32 Action_CreatePod(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **
     pod->object = object;
     if (object == NULL)
         return 1;
-    object->field_0xf03 |= 4;
+    object->pod_racer = 1;
     pod->object->field_0x1086 = 5;
     if (pacemaker != 0) {
         pod_pacemaker = pod->object;
-        pod->object->field_0xf00 |= 0x20;
+        pod->object->time_based_update_disabled = 1;
     }
     if (damaged != 0)
-        pod->object->field_0xf03 |= 8;
+        pod->object->is_pod = 1;
     return 1;
 }
 
@@ -1387,8 +1387,8 @@ i32 Action_Sebulba(AISYS_s *, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, ch
     static nuhspecial_s special;
     if (first_time != 0) {
         NuSpecialFind(vehicle_scene, &special, "mine", 1);
-        object->field_0xef9 |= 0x40;
-        object->field_0xf02 |= 0x20;
+        object->update_sock_pos = 1;
+        object->sock_speed_override = 1;
         object->ai.movement_stopped = 1;
         object->current_speed_multiplier = 1.0f;
     }

@@ -183,7 +183,7 @@ i32 Pushing(GameObject_s *object, u16 *normal_angle, i32 *surface, i32 *angle_di
     else
         pushing_obstacle = 0;
 
-    if ((object->apiobj.player_controlled || (object->field_0xf02 & 3) != 0) &&
+    if ((object->apiobj.player_controlled || (object->wall_shuffling || object->spinner_pushing)) &&
         (object->pad_gamepad->input_magnitude > 0.0f || pushing_obstacle != 0) && object->field_0x1084 != 0 &&
         CanClimbSurface(object, static_cast<i8>(object->field_0x6b0)) == 0 &&
         fabsf(object->contact_normal.y) < NuTrigTable[0x3c71]) {
@@ -305,7 +305,7 @@ void PushCode(GameObject_s *object, i32 allow_push) {
              (LEGOACT_PUSH != -1 && object->apiobj.character_model->model_data_b[LEGOACT_PUSH] != NULL))) {
             if (!(object->field_0xdc4 >= 0.25f))
                 goto maintain;
-            if ((static_cast<u32>(surface) - 30) < 2 || (object->field_0xf02 & 2) != 0) {
+            if ((static_cast<u32>(surface) - 30) < 2 || object->spinner_pushing) {
                 GIZSPINNER_s *spinner = NULL;
                 if (LEGOCONTEXT_PUSHSPINNER != -1)
                     spinner = GizSpinner_Find(WORLD, &object->apiobj.collision_position, 1);

@@ -5833,15 +5833,15 @@ void do_Pad_flymode_camera(edcam_s *camera, float delta_time, nupad_s *pad) {
     const i32 pad_pitch = NuPs2ApplyDeadZone(pad->analog_right_y, kPadDeadZone);
     i32 pitch_delta = static_cast<i32>(static_cast<f32>(pad_pitch) * static_cast<f32>(camera->pad_pitch_speed) *
                                        delta_time * kPitchSpeedScale);
-    if ((camera->freedoms & EDCAM_FREEDOM_INVERT_PAD_PITCH) != 0) {
+    if (camera->invert_pad_pitch) {
         pitch_delta = -pitch_delta;
     }
-    if ((camera->freedoms & EDCAM_FREEDOM_PITCH) != 0) {
+    if (camera->allow_pitch) {
         camera->pitch += pitch_delta;
         camera->pitch = MIN(kPitchLimit, camera->pitch);
         camera->pitch = MAX(-kPitchLimit, camera->pitch);
     }
-    if ((camera->freedoms & EDCAM_FREEDOM_YAW) != 0) {
+    if (camera->allow_yaw) {
         camera->yaw +=
             static_cast<i32>(static_cast<f32>(pad_yaw) * static_cast<f32>(yaw_speed) * delta_time * kYawSpeedScale);
     }
@@ -5874,13 +5874,13 @@ void do_Pad_flymode_camera(edcam_s *camera, float delta_time, nupad_s *pad) {
     }
 
     NuVecMtxRotate(&movement, &movement, &rotation);
-    if ((camera->freedoms & EDCAM_FREEDOM_POSITION_X) != 0) {
+    if (camera->allow_position_x) {
         camera->position.x += movement.x;
     }
-    if ((camera->freedoms & EDCAM_FREEDOM_POSITION_Y) != 0) {
+    if (camera->allow_position_y) {
         camera->position.y += movement.y;
     }
-    if ((camera->freedoms & EDCAM_FREEDOM_POSITION_Z) != 0) {
+    if (camera->allow_position_z) {
         camera->position.z += movement.z;
     }
 }
@@ -5901,7 +5901,7 @@ extern "C" {
 
         const u8 pad_yaw_axis = pad->analog_right_x;
         const u8 pad_pitch_axis = pad->analog_right_y;
-        if (camera->freedoms & EDCAM_FREEDOM_DISTANCE) {
+        if (camera->allow_distance) {
             f32 zoom_in = static_cast<f32>(pad->analog_r1) * camera->distance_speed * zoom_speed;
             if (zoom_in > 1.0f)
                 zoom_in = 1.0f;
@@ -5912,27 +5912,27 @@ extern "C" {
             camera->distance -= zoom_out * frame_scale;
             camera->distance = MIN(-camera->minimum_distance, camera->distance);
         }
-        if (camera->freedoms & EDCAM_FREEDOM_PITCH) {
+        if (camera->allow_pitch) {
             const i32 pitch_input = NuPs2ApplyDeadZone(pad_pitch_axis, 32);
             camera->pitch -=
                 static_cast<i32>(static_cast<f32>(pitch_input * camera->pad_pitch_speed) * delta_time * 64.0f);
             camera->pitch = MIN(0x4000, camera->pitch);
             camera->pitch = MAX(-0x4000, camera->pitch);
         }
-        if (camera->freedoms & EDCAM_FREEDOM_YAW) {
+        if (camera->allow_yaw) {
             const i32 yaw_input = NuPs2ApplyDeadZone(pad_yaw_axis, 32);
             camera->yaw -= static_cast<i32>(static_cast<f32>(yaw_input * camera->pad_yaw_speed) * delta_time * 64.0f);
         }
 
-        if (camera->freedoms & EDCAM_FREEDOM_POSITION_Y) {
+        if (camera->allow_position_y) {
             movement.y += static_cast<f32>(pad->analog_l1) * camera->position_speed.y * move_speed * frame_scale * 0.5f;
             movement.y -= static_cast<f32>(pad->analog_l2) * camera->position_speed.y * move_speed * frame_scale * 0.5f;
         }
-        if (camera->freedoms & EDCAM_FREEDOM_POSITION_Z) {
+        if (camera->allow_position_z) {
             movement.z = -static_cast<f32>(NuPs2ApplyDeadZone(pad->analog_left_y, 32)) * camera->position_speed.y *
                          move_speed * frame_scale;
         }
-        if (camera->freedoms & EDCAM_FREEDOM_POSITION_X) {
+        if (camera->allow_position_x) {
             movement.x = static_cast<f32>(NuPs2ApplyDeadZone(pad->analog_left_x, 32)) * camera->position_speed.y *
                          move_speed * frame_scale;
         }
@@ -5965,7 +5965,7 @@ extern "C" {
             const u32 buttons = NuMouseReadButtons();
 
             if (buttons == 2 || buttons == 5) {
-                if (camera->freedoms & EDCAM_FREEDOM_DISTANCE) {
+                if (camera->allow_distance) {
                     if (mouse_x != 0.0f || mouse_y != 0.0f)
                         TargetAng = static_cast<i16>(NuAtan2D(-mouse_x, -mouse_y));
                     u16 angle = static_cast<u16>(TargetAng);
@@ -5992,12 +5992,12 @@ extern "C" {
                     }
                 }
             } else if (buttons == 1) {
-                if (camera->freedoms & EDCAM_FREEDOM_PITCH) {
+                if (camera->allow_pitch) {
                     camera->pitch -= static_cast<i32>(mouse_y * 16.0f);
                     i32 pitch = camera->pitch > 0x4000 ? 0x4000 : camera->pitch;
                     camera->pitch = pitch < -0x4000 ? -0x4000 : pitch;
                 }
-                if (camera->freedoms & EDCAM_FREEDOM_YAW)
+                if (camera->allow_yaw)
                     camera->yaw -= static_cast<i32>(mouse_x * 16.0f);
             } else if (buttons == 3 || buttons == 4) {
                 movement.x += mouse_x * 0.0078125f;
@@ -6012,11 +6012,11 @@ extern "C" {
             NuMtxRotateX(&rotation, camera->pitch);
             NuMtxRotateY(&rotation, camera->yaw);
             NuVecMtxRotate(&movement, &movement, &rotation);
-            if (camera->freedoms & EDCAM_FREEDOM_POSITION_X)
+            if (camera->allow_position_x)
                 camera->position.x += movement.x;
-            if (camera->freedoms & EDCAM_FREEDOM_POSITION_Y)
+            if (camera->allow_position_y)
                 camera->position.y += movement.y;
-            if (camera->freedoms & EDCAM_FREEDOM_POSITION_Z)
+            if (camera->allow_position_z)
                 camera->position.z += movement.z;
         }
     }

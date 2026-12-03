@@ -332,7 +332,7 @@ static void SpeederPart_Update(PART_s *part) {
     }
     if (bike->rider != NULL) {
         if ((bike->rider->apiobj.field_0x1f8 & 0x1001) == 0x1001) {
-            bike->rider->field_0xefe |= 0x40;
+            bike->rider->invulnerable = 1;
             bike->rider->apiobj.flags_low |= 0x20;
             bike->rider->time_based_update_disabled = 1;
             bike->rider_position.x = SeekLinearF(bike->rider_position.x, camera->mtx.m30, FRAMETIME);
@@ -798,7 +798,7 @@ void CollideGameObjects(WORLDINFO_s *world) {
         } else {
             vertical_movement_mask |= bit;
         }
-        if (((flags & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 || (scan->field_0xf02 & 8) != 0) &&
+        if (((flags & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 || scan->can_collide_with_objects) &&
             (data->flags_090 & 0x40) == 0) {
             player_collision_mask |= bit;
         }
@@ -1488,7 +1488,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
         PowerUp_Update(object);
         if (object->apiobj.player_controlled && (Cheats_CheckFlags(0x1000) != 0 || object->field_0xdec > 0.0f))
             RegenerateHearts(object);
-        object->field_0xf03 &= ~0x10;
+        object->kept_on_screen = 0;
         f32 flicker_decay = 1.0f;
         if (object->field_0x1024 > 0.0f && object->apiobj.player_controlled) {
             const i32 difficulty = adtab[adaptivedifficulty[0]][2];
@@ -1573,7 +1573,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
             object->context_target_position = NULL;
             if (TimingBarSet == 2)
                 TBCLOSEFN("TA", 2);
-            if (world->sock_sys != NULL && (object->field_0xef9 & 0x40) != 0) {
+            if (world->sock_sys != NULL && object->update_sock_pos) {
                 ComplexSockPosition(world->sock_sys, &object->apiobj.position, static_cast<i8>(object->field_0x661),
                                     object->sock_segment, &object->sock_position);
                 ComplexSockAngles(&object->sock_angles);
@@ -1604,7 +1604,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
             if (TimingBarSet == 4)
                 TBCLOSEFN("Misc", 4);
         }
-        object->field_0xef8 &= ~1;
+        object->been_hit = 0;
         if (object->timer_ed8 > 0.0f)
             object->timer_ed8 -= FRAMETIME;
     }
@@ -2432,7 +2432,8 @@ i32 KillGameObject(GameObject_s *object, i32 requested_reason, i32) {
             }
         }
     }
-    object->ai.field_0x1e5 &= ~0x50;
+    object->ai.alerted = 0;
+    object->ai.field_0x1e5_bit6 = 0;
     object->ai.pending_nearest_opponent = NULL;
     object->ai.nearest_opponent = NULL;
     object->ai.pending_opponent = NULL;
@@ -2546,7 +2547,7 @@ static void SpeederPart_Kill(PART_s *part, i32) {
     if (part->speeder_index != -1.0f) {
         GameObject_s *rider = bikeParts[static_cast<i32>(part->speeder_index)].rider;
         if (rider != NULL && (rider->apiobj.field_0x1f8 & 0x1001) == 0x1001) {
-            rider->field_0xefe &= ~0x40;
+            rider->invulnerable = 0;
             KillParts(bikeParts[static_cast<i32>(part->speeder_index)].rider, -1, -1, 1, 0.0f, 0, NULL);
             KillGameObject(bikeParts[static_cast<i32>(part->speeder_index)].rider, 2, 0);
         }
@@ -2689,7 +2690,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, u16 flag
     if (attacker && (attacker->apiobj.player_controlled))
         AlertSurroundingCreatures(attacker, &target->apiobj.collision_position);
     if (hit > 0 || instant)
-        target->field_0xef8 |= 1;
+        target->been_hit = 1;
     if (!(flags & 0x100)) {
         damage = 0;
     } else {
@@ -2730,7 +2731,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, u16 flag
                target->apiobj.field_0x27c == -1) {
         hit = -1;
     }
-    if ((target->field_0xefa & 8) && (flags & 0x80)) {
+    if ((target->immune_to_bolts) && (flags & 0x80)) {
         hit = 0;
     } else {
         if (WORLD->current_level == SPEEDERCHASEA_LDATA) {
@@ -2831,9 +2832,9 @@ impact:
     i32 coins;
     i32 hearts;
     u16 computed_angle;
-    if (target->spawn_protection_timer > 0.0f || (target->field_0xefe & 0x40)) {
+    if (target->spawn_protection_timer > 0.0f || target->invulnerable) {
         result = 0;
-        if (target->field_0xefd & 0x10)
+        if (target->still_take_hit)
             PlayerTakeHit(target, attacker);
         goto finish;
     }
@@ -3068,7 +3069,7 @@ GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position, nuvec_s 
             continue;
         if (static_cast<u8>(context - 0x5f) <= 1)
             continue;
-        if (arcade == 0 && object->apiobj.player_controlled && (target->field_0xf02 & 0x80) == 0) {
+        if (arcade == 0 && object->apiobj.player_controlled && !target->cable_released) {
             u32 *mask = WORLD->api_object_sys->hostility_masks[object->apiobj.field_0x289];
             u64 hostility = static_cast<u64>(mask[0]) | (static_cast<u64>(mask[1]) << 32);
             if (((hostility >> target->apiobj.field_0x289) & 1) == 0)

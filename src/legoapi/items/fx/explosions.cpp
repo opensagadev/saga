@@ -159,8 +159,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
             if (hit_character || (explosion->field_0x24 & 1) == 0)
                 continue;
             if (((object->field_0x1e4 & explosion->field_0x00) | (object->field_0x1e8 & explosion->field_0x04)) != 0 ||
-                explosion->object == target || target->spawn_protection_timer > 0.0f ||
-                (target->field_0xefe & 0x40) != 0)
+                explosion->object == target || target->spawn_protection_timer > 0.0f || target->invulnerable)
                 continue;
             if (object->field_0x27c != -1 && !(target->field_0x1024 <= 0.0f) && (explosion->field_0x24 & 0x2000) == 0)
                 continue;
@@ -192,7 +191,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
             i32 damage;
             if ((object->flags_low & 0x80) != 0 && Player_HasInvincibility(target))
                 damage = 0;
-            else if ((explosion->field_0x24 & 0x800) != 0 && (target->field_0xefb & 8) == 0)
+            else if ((explosion->field_0x24 & 0x800) != 0 && !target->is_boss)
                 damage = -1;
             else if ((explosion->field_0x24 & 0x20) != 0 && !target->is_boss &&
                      static_cast<i8>(target->current_hp) > 0)

@@ -65,9 +65,9 @@ void MechJumpAutoPilotAddon::CalculateModifiedJumpTrajectory() {
     const float vx = field_34.x * time;
     const float vz = field_34.z * time;
     speed_scale = ((dx * dx + dz * dz) * 0.5f) / (vx * vx + vz * vz);
-    if (!(speed_scale < 1.0f) && !(character->jump_input_flags & 0x10)) {
+    if (!(speed_scale < 1.0f) && !character->touch_jump) {
         speed_scale = 1.0f;
-        character->jump_input_flags |= 0x10;
+        character->touch_jump = 1;
         state = 6;
         return;
     }
@@ -188,7 +188,7 @@ void MechJumpAutoPilotAddon::LookForTerrInt(VuVec const &point) {
 MechJumpAutoPilotAddon::MechJumpAutoPilotAddon(MechObjectInterface &object)
     : MechAddon(object, s_hashId.value), character(object.GetCharacterObject()), state(0), elapsed_time(0.0f),
       speed_scale(1.0f), started(false) {
-    character->jump_input_flags &= ~0x10;
+    character->touch_jump = 0;
 }
 
 void MechJumpAutoPilotAddon::ModifyJump() {
@@ -273,5 +273,5 @@ void MechJumpAutoPilotAddon::Recalculate() {
 }
 
 MechJumpAutoPilotAddon::~MechJumpAutoPilotAddon() {
-    character->jump_input_flags &= ~0x10;
+    character->touch_jump = 0;
 }
