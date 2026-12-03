@@ -4042,13 +4042,13 @@ void MenuDrawFreePlay(MENU_s *) {
 }
 
 void Hub_ActivateDoorMenu(LEVELDATA_s **level) {
-    const i32 index = (*level)->area_index;
-    if (index == -1) {
+    const i32 door_area = (*level)->area_index;
+    if (door_area == -1) {
         return;
     }
 
     const i32 area = last_hub_area;
-    if (area != index) {
+    if (area != door_area) {
         *level = NULL;
         return;
     }
@@ -4064,9 +4064,10 @@ void Hub_ActivateDoorMenu(LEVELDATA_s **level) {
 
     i32 menu_id;
     if (area != -1 && (ADataList[area].flags & AREAFLAG_BONUS_AREA) != 0) {
-        const i32 episode_bonus = ADataList[area].episode_index != 0xff;
-        menu_id = HUB_DOOR_MENU_BONUS + episode_bonus * (HUB_DOOR_MENU_EPISODE_BONUS - HUB_DOOR_MENU_BONUS);
-    } else if (VEHICLES_ADATA != NULL && area == VEHICLES_ADATA->index) {
+        menu_id = HUB_DOOR_MENU_BONUS;
+        if (ADataList[area].episode_index != 0xff)
+            menu_id += HUB_DOOR_MENU_EPISODE_BONUS - HUB_DOOR_MENU_BONUS;
+    } else if (VEHICLES_ADATA != NULL && door_area == VEHICLES_ADATA->index) {
         // The original sizes this list for 340 vehicle ids.
         i16 vehicle_ids[340];
         i32 vehicle_count;
@@ -4076,8 +4077,7 @@ void Hub_ActivateDoorMenu(LEVELDATA_s **level) {
         hub_freeplaysource = -1;
         Hub_InitFreePlaySelect(area, vehicle_count, -1);
     } else if (LOSTTEMPLE_ADATA != NULL) {
-        const i32 lost_temple = area == LOSTTEMPLE_ADATA->index;
-        menu_id = HUB_DOOR_MENU_STANDARD + lost_temple * (HUB_DOOR_MENU_EPISODE_BONUS - HUB_DOOR_MENU_STANDARD);
+        menu_id = door_area == LOSTTEMPLE_ADATA->index ? HUB_DOOR_MENU_EPISODE_BONUS : HUB_DOOR_MENU_STANDARD;
     } else {
         menu_id = HUB_DOOR_MENU_STANDARD;
     }
