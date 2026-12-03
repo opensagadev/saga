@@ -10179,8 +10179,8 @@ void Animate_VEHICLE(GameObject_s *object) {
     if (WORLD->current_level == PLATFORM_LDATA && NeedsPretendAnim(object) != 0) {
         const u16 phase = static_cast<u16>(NuFmod(GameTimer.time_elapsed, 2.1f) / 2.1f * 65536.0f);
         object->render_offset.x = 0.1f * NU_SIN_LUT(phase);
-        object->render_offset.y = 0.05f * NU_SIN_LUT(static_cast<u16>(phase + 0x2000));
-        object->render_offset.z = 0.025f * NU_SIN_LUT(static_cast<u16>(phase ^ 0x8000));
+        object->render_offset.y = 0.05f * NU_SIN_LUT(phase + 0x2000);
+        object->render_offset.z = 0.025f * NU_SIN_LUT(phase + 0x8000);
         NuVecMtxRotate(&object->render_offset, &object->render_offset, &object->apiobj.field_0xb8);
     }
 }
