@@ -81,7 +81,7 @@ class NuMusic {
         void SetStatusFn(i32 status, i32 tag);
         i32 Play();
 
-        void Cue();
+        i32 Cue();
         i32 Unload();
     };
 

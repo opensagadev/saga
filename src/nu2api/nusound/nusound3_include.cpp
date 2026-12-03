@@ -988,12 +988,13 @@ void NuMusic::SubstituteString(char *dst, char *src, char *find, char *subst) {
         if (hit == NULL)
             break;
 
-        i32 pos = (usize)hit - (usize)src;
+        i32 pos = hit - src;
         NuStrNCpy(dst, src, pos + 1);
-        NuStrCpy(dst + pos, subst);
+        dst += pos;
+        NuStrCpy(dst, subst);
 
         src = hit + NuStrLen(find);
-        dst += pos + NuStrLen(subst);
+        dst += NuStrLen(subst);
     }
 
     NuStrCpy(dst, src);
@@ -1674,30 +1675,31 @@ void NuSound3PauseStereoStream(i32 stream_index) {
 }
 
 i32 NuMusic::PauseTrack(u32 clazz) {
-    if (this != NULL && the_music_player != NULL && this->album != NULL) {
-        Track *tracks[6];
-        if (this->album->GetTracks(clazz, tracks) == 0) {
-            return 0;
-        }
+    if (this == NULL || the_music_player == NULL || this->album == NULL) {
+        return 0;
+    }
 
-        i32 result = 0;
+    Track *tracks[6];
+    i32 result = 0;
+    if (this->album->GetTracks(clazz, tracks) != 0) {
         for (i32 i = 0; i < 6; i++) {
             Track *track = tracks[i];
             if (track == NULL) {
                 continue;
             }
             Voice *voice = FindVoiceByTrack(track);
-            if (voice != NULL && static_cast<u32>(voice->status - VOICE_STATUS_PLAYING) <= 1 &&
-                !voice->paused) {
+            if (voice == NULL) {
+                continue;
+            }
+            if (static_cast<u32>(voice->status - VOICE_STATUS_PLAYING) <= 1 && !voice->paused) {
                 NuSound3PauseStereoStream(voice->stream_index);
                 voice->paused = 1;
                 result = 1;
             }
         }
-
-        return result;
     }
-    return 0;
+
+    return result;
 }
 
 void NuSound3ResumeStereoStream(i32 stream_index) {
@@ -1708,30 +1710,31 @@ void NuSound3ResumeStereoStream(i32 stream_index) {
 }
 
 i32 NuMusic::ResumeTrack(u32 clazz) {
-    if (this != NULL && the_music_player != NULL && this->album != NULL) {
-        Track *tracks[6];
-        if (this->album->GetTracks(clazz, tracks) == 0) {
-            return 0;
-        }
+    if (this == NULL || the_music_player == NULL || this->album == NULL) {
+        return 0;
+    }
 
-        i32 result = 0;
+    Track *tracks[6];
+    i32 result = 0;
+    if (this->album->GetTracks(clazz, tracks) != 0) {
         for (i32 i = 0; i < 6; i++) {
             Track *track = tracks[i];
             if (track == NULL) {
                 continue;
             }
             Voice *voice = FindVoiceByTrack(track);
-            if (voice != NULL && static_cast<u32>(voice->status - VOICE_STATUS_PLAYING) <= 1 &&
-                voice->paused) {
+            if (voice == NULL) {
+                continue;
+            }
+            if (static_cast<u32>(voice->status - VOICE_STATUS_PLAYING) <= 1 && voice->paused) {
                 NuSound3ResumeStereoStream(voice->stream_index);
                 voice->paused = 0;
                 result = 1;
             }
         }
-
-        return result;
     }
-    return 0;
+
+    return result;
 }
 
 // Volume arrives as the PS2-style 0..16383 fixed point computed by
@@ -2327,8 +2330,8 @@ i32 NuMusic::Voice::Play() {
     return 1;
 }
 
-void NuMusic::Voice::Cue() {
-    Play();
+i32 NuMusic::Voice::Cue() {
+    return Play();
 }
 
 i32 NuMusic::StopTrack(u32 clazz, i32 fade) {
@@ -2653,8 +2656,7 @@ i32 NuMusic::CueTrack(u32 clazz) {
                 return -5;
             }
             if (voice->Load(track, this->track_index) != 0) {
-                voice->Cue();
-                return 1;
+                return voice->Cue();
             }
         }
     }
@@ -2662,8 +2664,7 @@ i32 NuMusic::CueTrack(u32 clazz) {
     if (voice == NULL || voice->Load(track, this->track_index) == 0) {
         return -5;
     }
-    voice->Cue();
-    return 1;
+    return voice->Cue();
 }
 
 void NuSound3Update(void) {
