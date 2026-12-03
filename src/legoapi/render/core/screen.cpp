@@ -833,39 +833,37 @@ void GameDisplaySettings(LEVELDATADISPLAY *display, i32 *background_colours) {
     const bool use_backdrop = level == TITLES_LDATA || (level->flags & LEVEL_STATUS) != 0 || level == STATUS_LDATA ||
                               level == CREDITS_LDATA || MainRenderTime < 1.0f;
     if (!use_backdrop) {
-        background_colours[0] =
-            0x80000000u | static_cast<u8>(display->bg_red_top) |
-            (static_cast<u8>(display->bg_green_top) << 8 | static_cast<u8>(display->bg_blue_top) << 16);
-        background_colours[1] =
-            0x80000000u | static_cast<u8>(display->bg_red_bottom) |
-            (static_cast<u8>(display->bg_green_bottom) << 8 | static_cast<u8>(display->bg_blue_bottom) << 16);
+        background_colours[0] = 0x80000000u | static_cast<u8>(display->bg_red_top) |
+                                (static_cast<u8>(display->bg_blue_top) << 16 | static_cast<u8>(display->bg_green_top) << 8);
+        background_colours[1] = 0x80000000u | static_cast<u8>(display->bg_red_bottom) |
+                                (static_cast<u8>(display->bg_blue_bottom) << 16 | static_cast<u8>(display->bg_green_bottom) << 8);
         return;
     }
 
     BackDrop_UpdateColours(0);
 
-    i32 top_b = static_cast<i32>(backdrop_top_b);
     i32 top_g = static_cast<i32>(backdrop_top_g);
-    i32 top_r = static_cast<i32>(backdrop_top_r);
+    i32 top_b = static_cast<i32>(backdrop_top_b);
     i32 bottom_r = static_cast<i32>(backdrop_bot_r);
-    i32 bottom_b = static_cast<i32>(backdrop_bot_b);
     i32 bottom_g = static_cast<i32>(backdrop_bot_g);
+    i32 bottom_b = static_cast<i32>(backdrop_bot_b);
+    i32 top_r = static_cast<i32>(backdrop_top_r);
 
     f32 alpha = 1.0f;
     if (BackDrop_AlphaFn != NULL) {
         BackDrop_AlphaFn(&alpha);
         if (alpha != 1.0f) {
             top_r = static_cast<i32>(static_cast<f32>(top_r) * alpha);
-            top_b = static_cast<i32>(static_cast<f32>(top_b) * alpha);
             top_g = static_cast<i32>(static_cast<f32>(top_g) * alpha);
+            top_b = static_cast<i32>(static_cast<f32>(top_b) * alpha);
             bottom_r = static_cast<i32>(static_cast<f32>(bottom_r) * alpha);
             bottom_g = static_cast<i32>(static_cast<f32>(bottom_g) * alpha);
             bottom_b = static_cast<i32>(static_cast<f32>(bottom_b) * alpha);
         }
     }
 
-    background_colours[0] = 0x80000000u | (top_r & 0xff) | (top_g & 0xff) << 8 | (top_b & 0xff) << 16;
-    background_colours[1] = 0x80000000u | (bottom_r & 0xff) | (bottom_g & 0xff) << 8 | (bottom_b & 0xff) << 16;
+    background_colours[0] = 0x80000000u | static_cast<u8>(top_r) | (static_cast<u8>(top_g) << 8 | static_cast<u8>(top_b) << 16);
+    background_colours[1] = 0x80000000u | static_cast<u8>(bottom_r) | (static_cast<u8>(bottom_g) << 8 | static_cast<u8>(bottom_b) << 16);
 }
 
 void SetCameraZoom(f32 zoom) {
