@@ -12059,6 +12059,7 @@ void Move_ATAT(GameObject_s *object) {
 
 void Animate_ATAT(GameObject_s *object) {
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
+    GAMEPAD_s *pad = object->pad_gamepad;
     if ((CInfo[object->character_context].flags & CHARACTER_CONTEXT_INFO_FLAG_OWNS_ANIMATION) != 0) {
         packet.requested_animation = object->context_animation;
     } else {
@@ -12066,8 +12067,7 @@ void Animate_ATAT(GameObject_s *object) {
         if (object->apiobj.player_controlled && object->apiobj.character_model->model_data_b[15] != NULL) {
             packet.requested_animation = 15;
         }
-        if ((object->pad_gamepad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 &&
-            object->pad_gamepad->input_magnitude > 0.0f) {
+        if ((pad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 && pad->input_magnitude > 0.0f) {
             packet.requested_animation = CHARACTER_ANIMATION_WALK;
         }
     }
