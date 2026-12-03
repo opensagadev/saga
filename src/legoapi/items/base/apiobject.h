@@ -1221,57 +1221,47 @@ typedef struct GameObject_s {
         };
     };
     union {
-        u32 field_0xefc_word;
+        u8 field_0xefc; // 0x0efc
         struct {
-            union {
-                u8 field_0xefc; // 0x0efc
-                struct {
-                    u8 ignore_shove_system : 1;
-                    u8 cannot_be_seen : 1;
-                    u8 field_0xefc_bit2 : 1;
-                    u8 bolts_dont_get_deflected_back : 1;
-                    u8 dont_move : 1;
-                    u8 dont_set_stopped_flag : 1;
-                    u8 route_cycle_complete : 1;
-                    u8 reset_lighting : 1;
-                };
-            };
-            u8 deflect_players : 1; // 0x0efd
-            u8 random_layer_variant : 1;
-            u8 snap_facing : 1;
-            u8 doomed_escape_take_damage : 1;
-            u8 still_take_hit : 1;
-            u8 jump_mode : 1;
-            u8 moving_backwards : 1;
-            u8 reverse_velocity : 1;
-            union {
-                u8 field_0xefe; // 0x0efe
-                struct {
-                    u8 head_turn_restricted : 1;
-                    u8 has_shadow_matrix : 1;
-                    u8 has_been_drawn : 1;
-                    u8 camera_ray_blocked : 1;
-                    u8 camera_ray_blocked_settled : 1;
-                    u8 field_0xefe_bit5 : 1;
-                    u8 invulnerable : 1;
-                    u8 can_pull_levers : 1;
-                };
-            };
-            union {
-                u8 field_0xeff; // 0x0eff
-                struct {
-                    u8 not_with_party : 1;
-                    u8 touched_ground : 1;
-                    u8 hide_shadow : 1;
-                    u8 ignore_players : 1;
-                    u8 cannot_be_forced_back : 1;
-                    u8 can_turn : 1;
-                    u8 can_take_over : 1;
-                    u8 high_collision_priority : 1;
-                };
-            };
+            u8 ignore_shove_system : 1;
+            u8 cannot_be_seen : 1;
+            u8 field_0xefc_bit2 : 1;
+            u8 bolts_dont_get_deflected_back : 1;
+            u8 dont_move : 1;
+            u8 dont_set_stopped_flag : 1;
+            u8 route_cycle_complete : 1;
+            u8 reset_lighting : 1;
         };
     };
+    u8 deflect_players : 1; // 0x0efd
+    u8 random_layer_variant : 1;
+    u8 snap_facing : 1;
+    u8 doomed_escape_take_damage : 1;
+    u8 still_take_hit : 1;
+    u8 jump_mode : 1;
+    u8 moving_backwards : 1;
+    u8 reverse_velocity : 1;
+    union {
+        u8 field_0xefe; // 0x0efe
+        struct {
+            u8 head_turn_restricted : 1;
+            u8 has_shadow_matrix : 1;
+            u8 has_been_drawn : 1;
+            u8 camera_ray_blocked : 1;
+            u8 camera_ray_blocked_settled : 1;
+            u8 field_0xefe_bit5 : 1;
+            u8 invulnerable : 1;
+            u8 can_pull_levers : 1;
+        };
+    };
+    u8 not_with_party : 1; // 0x0eff
+    u8 touched_ground : 1;
+    u8 hide_shadow : 1;
+    u8 ignore_players : 1;
+    u8 cannot_be_forced_back : 1;
+    u8 can_turn : 1;
+    u8 can_take_over : 1;
+    u8 high_collision_priority : 1;
     union {
         u8 field_0xf00; // 0x0f00
         struct {
@@ -1483,7 +1473,7 @@ DECOMP_ASSERT(offsetof(GameObject_s, takeover_target) == 0xeb0, "GameObject reci
 DECOMP_ASSERT(sizeof(GameObject_s) == 0x10e4, "GameObject size");
 DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, field_0xefb) == 0xefb, "GameObject 0xefb flags offset");
 DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, field_0xefc) == 0xefc, "GameObject 0xefc flags offset");
-DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, field_0xeff) == 0xeff, "GameObject 0xeff flags offset");
+DECOMP_ASSERT(sizeof(void *) != 4 || offsetof(GameObject_s, edge_stop_requests) == 0xf05, "GameObject flags end offset");
 DECOMP_ASSERT(offsetof(GameObject_s, turn_braking) == 0xd98, "GameObject turn braking offset");
 DECOMP_ASSERT(offsetof(GameObject_s, field_0xdb0) == 0xdb0, "GameObject protocol-droid movement field offset");
 DECOMP_ASSERT(sizeof(AIPACKET) == 0x208, "AIPACKET size");

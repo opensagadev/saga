@@ -6652,7 +6652,7 @@ void FindForcePushTarget(GameObject_s *object, i32 activate, i32 target_filter) 
                 (candidate->apiobj.character_data->game_character->flags_090 & 0x8000) != 0 ||
                 (CInfo[candidate->character_context].flags & 0x8000) != 0 ||
                 (candidate->apiobj.character_data->game_character->flags_094[1] & 2) != 0 ||
-                (candidate->field_0xefc_word & 0x400010) != 0) {
+                (candidate->dont_move || candidate->invulnerable)) {
                 continue;
             }
             if (TouchHacks::CanForceTargetObj(*object, *candidate) &&
