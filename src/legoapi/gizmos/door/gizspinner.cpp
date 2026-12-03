@@ -1429,8 +1429,7 @@ GIZSPINNER_s *GizSpinner_FindNearest(nuvec_s *position, WORLDINFO_s *world, f32 
     f32 nearest_distance;
     if (world->spinners != NULL) {
         nearest_distance = 1000000000.0f;
-        auto world_current_level = world->current_level;
-        for (i32 index = 0; index < world_current_level->max_spinners; ++index) {
+        for (i32 index = 0; index < world->current_level->max_spinners; ++index) {
             GIZSPINNER_s *spinner = &world->spinners[index];
             if ((spinner->flags & GIZSPINNER_FLAG_VALID) == 0) {
                 continue;
