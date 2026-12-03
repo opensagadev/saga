@@ -1109,7 +1109,8 @@ i32 ObjOpponentStillThere(GameObject_s *object, GameObject_s *opponent, f32 gap)
         NuVecRotateY(&forward, &v001, object->apiobj.field_0x276);
         f32 distance = NuVecDistSqr(&opponent->apiobj.position, &object->apiobj.position, &difference);
         f32 dot = forward.x * difference.x + forward.z * difference.z;
-        if (static_cast<i8>(object->context_flags) < 0 ? dot <= 0.0f : dot >= 0.0f) {
+        if ((static_cast<i8>(object->context_flags) < 0 && dot <= 0.0f) ||
+            (static_cast<i8>(object->context_flags) >= 0 && dot >= 0.0f)) {
             f32 radius = object->apiobj.field_0x1dc + opponent->apiobj.field_0x1dc + gap;
             result = distance < radius * radius;
         }
@@ -1394,18 +1395,20 @@ void WeaponScalingCode(GameObject_s *object) {
 i32 NewBlockAction(GameObject_s *object) {
     i32 actions[3];
     i32 count = 0;
-    for (i32 action = 0; action < apicharsys->model_id_capacity && count < 3; ++action) {
+    for (i32 action = 0; count < 3 && action < apicharsys->model_id_capacity; ++action) {
         if ((ActionInfo[action].flags & 8) != 0 && object->apiobj.character_model->model_data_b[action] != NULL) {
             actions[count++] = action;
         }
     }
     if (count == 0)
         return 0;
-    i32 action = actions[0];
-    if (count != 1) {
+    i32 action;
+    if (count > 1) {
         do {
             action = actions[qrand() / (0xffff / count + 1)];
         } while (action == object->previous_block_animation);
+    } else {
+        action = actions[0];
     }
     object->previous_block_animation = action;
     object->context_animation = action;
