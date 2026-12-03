@@ -305,19 +305,14 @@ typedef struct AIPACKET_s {
             u8 wall_spline_mode : 1;
         };
     };
-    union {
-        u8 field_0x1e5;
-        struct {
-            u8 check_wall_splines : 1;
-            u8 circle_clockwise : 1;
-            u8 circle_active : 1;
-            u8 opponent_is_threat : 1;
-            u8 alerted : 1;
-            u8 field_0x1e5_bit5 : 1;
-            u8 field_0x1e5_bit6 : 1;
-            u8 antinode_clockwise : 1;
-        };
-    };
+    u8 check_wall_splines : 1;
+    u8 circle_clockwise : 1;
+    u8 circle_active : 1;
+    u8 opponent_is_threat : 1;
+    u8 alerted : 1;
+    u8 field_0x1e5_bit5 : 1;
+    u8 field_0x1e5_bit6 : 1;
+    u8 antinode_clockwise : 1;
     union {
         u8 runtime_flags;
         u8 field_0x1e6;
