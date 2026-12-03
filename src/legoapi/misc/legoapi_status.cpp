@@ -1384,37 +1384,37 @@ void UpdateStatusScreen(WORLDINFO_s *) {
                 return;
             }
             for (i32 player = 0; player < 2; ++player) {
-                if (StatusPacket.player_active[player] == 0) {
-                    continue;
-                }
-                if ((GamePad[player].buttons_pressed & GAMEPAD_MENUSELECT) != 0) {
-                    GameAudio_PlaySfx(0x30, NULL, 0, 0);
-                    if (gamedemo_option == 0) {
-                        GAMEDEMO = 2;
-                        NewLData = HUB_LDATA;
-                        new_level_from_menu = 1;
-                    } else if (gamedemo_option == 1) {
-                        EndOfDemo(0);
+                if (StatusPacket.player_active[player] != 0) {
+                    if ((GamePad[player].buttons_pressed & GAMEPAD_MENUSELECT) != 0) {
+                        GameAudio_PlaySfx(0x30, NULL, 0, 0);
+                        switch (gamedemo_option) {
+                        case 0:
+                            GAMEDEMO = 2;
+                            NewLData = HUB_LDATA;
+                            new_level_from_menu = 1;
+                            break;
+                        case 1:
+                            EndOfDemo(0);
+                            break;
+                        }
+                        return;
                     }
-                    return;
-                }
-                if (((GamePad[player].left_directions | GamePad[player].buttons_pressed) & GAMEPAD_DUP) != 0) {
-                    if (gamedemo_option > 0) {
-                        --gamedemo_option;
-                        GameAudio_PlaySfx(0x2f, NULL, 0, 0);
+                    if (((GamePad[player].left_directions | GamePad[player].buttons_pressed) & GAMEPAD_DUP) != 0) {
+                        if (gamedemo_option > 0) {
+                            --gamedemo_option;
+                            GameAudio_PlaySfx(0x2f, NULL, 0, 0);
+                        }
+                        return;
                     }
-                    return;
-                }
-                if ((GamePad[player].left_directions & GAMEPAD_DDOWN) == 0) {
-                    if ((GamePad[player].buttons_pressed & GAMEPAD_DDOWN) == 0) {
-                        continue;
+                    if ((GamePad[player].left_directions & GAMEPAD_DDOWN) != 0 ||
+                        (GamePad[player].buttons_pressed & GAMEPAD_DDOWN) != 0) {
+                        if (gamedemo_option < 1) {
+                            ++gamedemo_option;
+                            GameAudio_PlaySfx(0x2f, NULL, 0, 0);
+                        }
+                        return;
                     }
                 }
-                if (gamedemo_option < 1) {
-                    ++gamedemo_option;
-                    GameAudio_PlaySfx(0x2f, NULL, 0, 0);
-                }
-                return;
             }
         } else if (GAMEDEMO == 2) {
             if (GameTimer.time_elapsed >= 8.0f) {
