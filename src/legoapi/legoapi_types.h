@@ -2249,7 +2249,7 @@ struct PLAYERPACKET_s {
     void *force_glow_candidate;
     u8 pad_65c[0x660 - 0x65c];
     u32 input_state; // 0x660
-    u32 field_0x664;
+    f32 field_0x664;
     u32 field_0x668;
     u8 pad_66c[0x670 - 0x66c];
     u32 field_0x670;
@@ -2283,7 +2283,7 @@ struct PLAYERPACKET_s {
     u8 pad_700[0x710 - 0x700];
     u32 field_0x710;
     u8 pad_714[0x718 - 0x714];
-    u32 field_0x718;
+    f32 field_0x718;
     u32 field_0x71c;
     u32 field_0x720;
     u32 field_0x724;
@@ -2292,7 +2292,7 @@ struct PLAYERPACKET_s {
     u32 field_0x730;
     u32 field_0x734;
     u8 pad_738[0x73c - 0x738];
-    u32 field_0x73c;
+    f32 field_0x73c;
     u8 pad_740[0x75c - 0x740];
     i16 movement_angle_0;     // 0x75c
     i16 movement_angle_1;     // 0x75e

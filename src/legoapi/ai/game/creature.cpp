@@ -665,7 +665,7 @@ void ExtraCharacterFixUpAfterConfig() {
 }
 
 void ResetPlayerPacket(PLAYERPACKET_s *packet, CHARACTERDATA_s *) {
-    packet->field_0x664 = 0;
+    packet->field_0x664 = 0.0f;
     packet->delayed_turn_timer = 0.0f;
     packet->context_state_flags &= static_cast<u8>(~0x01);
     packet->movement_lean_angle = 0;
@@ -709,12 +709,12 @@ void ResetPlayerPacket(PLAYERPACKET_s *packet, CHARACTERDATA_s *) {
     ResetForceGlow(packet);
     packet->ground_height = 2000000.0f;
     packet->field_0x6fc = 0;
-    packet->field_0x73c = 0;
+    packet->field_0x73c = 0.0f;
     packet->movement_flags &= static_cast<u8>(~0x01);
     packet->movement_angle_0 = -1;
     packet->force_glow_index = -1;
     packet->movement_angle_1 = qrand() <= 0x7fff ? 0x26 : 0x4f;
-    packet->field_0x718 = 0;
+    packet->field_0x718 = 0.0f;
     packet->random_state[0] = static_cast<u8>(qrand() >> 8);
     packet->random_state[1] = static_cast<u8>(qrand() >> 8);
     packet->random_state[2] = static_cast<u8>(qrand() >> 8);
