@@ -13645,12 +13645,8 @@ extern "C" void ChooseCorrectLOD(i32 *index, NUVEC *center, f32 *lod_ranges) {
     NUVEC delta;
     NuVecSub(&delta, center, reinterpret_cast<NUVEC *>(&global_camera.mtx.m30));
     f32 distance_sqr = NuVecMagSqr(&delta);
-    i32 selected = *index;
-    if (distance_sqr < lod_ranges[selected]) {
-        do {
-            ++selected;
-        } while (distance_sqr < lod_ranges[selected]);
-        *index = selected;
+    while (distance_sqr < lod_ranges[*index]) {
+        ++*index;
     }
 }
 
