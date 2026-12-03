@@ -1828,7 +1828,7 @@ static __used__ i32 routeEditor_AddToRoute(EDAIPATHNODE_s *node, EDAIPATHNODE_s 
     "_ZL22routeEditor_AddToRouteP14EDAIPATHNODE_sS0_.part.7");
 
 static __used__ i32 routeEditor_AddToRoute(EDAIPATHNODE_s *node, EDAIPATHNODE_s *other);
-static __used__ void pathEditor_DestroySharedNode(EDAISHAREDPATHNODE_s *shared);
+static void pathEditor_DestroySharedNode(EDAISHAREDPATHNODE_s *shared);
 
 static inline i32 pathEditor_FirstFreeConnection(EDAIPATHNODE_s *node) {
     for (u32 slot = 0; slot < 8; ++slot) {
@@ -3711,7 +3711,7 @@ void antinodeEditor_Enter() {
     }
 }
 
-static __used__ void pathEditor_DestroySharedNode(EDAISHAREDPATHNODE_s *shared) {
+static void pathEditor_DestroySharedNode(EDAISHAREDPATHNODE_s *shared) {
     if (shared != NULL) {
         for (EDAIPATH_s *path = (EDAIPATH_s *)NuLinkedListGetHead(&aieditor->paths); path != NULL;
              path = (EDAIPATH_s *)NuLinkedListGetNext(&aieditor->paths, &path->link)) {
