@@ -4144,9 +4144,18 @@ void Hub_ActivateDoorMenu(LEVELDATA_s **level) {
     NewMenu(menu_id, -1, -1);
 }
 
+// Makes the given hint the only one allowed, cancelling whatever hint is currently shown.
+static inline void Hub_ShowOnlyHint(i32 hint_id) {
+    if (GetHintFromUIButton() != NULL ||
+        (hintsys.active_hint != NULL && hintsys.active_hint->control_mode_ids[0] != hint_id)) {
+        Hint_CancelCurrent();
+        only_process_this_hint_id = hint_id;
+    }
+}
+
 // True when the last active, controlled player is standing still on the given trigger.
-static inline bool Hub_PlayerIdleOnTrigger(u8 trigger) {
-    bool on_trigger = false;
+static inline i32 Hub_PlayerIdleOnTrigger(u8 trigger) {
+    i32 on_trigger = 0;
     for (i32 player_index = 0; player_index < 2; ++player_index) {
         GameObject_s *player = Player[player_index];
         if (player != NULL && player->apiobj.player_controlled && player->apiobj.field_0x27d != 0) {
@@ -4270,19 +4279,15 @@ void Hub_Update(WORLDINFO_s *world) {
     }
 
     UpdateCharacterLoad();
-    bool shop_available = false;
+    i32 shop_available = 0;
     if (SHOPACTIVE != 0) {
         DrawCoinTotalTime = 1.0f;
     } else if (GetMenuID() != 12) {
         shop_available = Hub_PlayerIdleOnTrigger(0x0e);
         if (shop_available && !HubShopUnlocked()) {
-            if (GetHintFromUIButton() != NULL ||
-                (hintsys.active_hint != NULL && hintsys.active_hint->control_mode_ids[0] != 0x619)) {
-                Hint_CancelCurrent();
-                only_process_this_hint_id = 0x619;
-            }
+            Hub_ShowOnlyHint(0x619);
             show_unlock_shop_hint = 1;
-            shop_available = false;
+            shop_available = 0;
         }
     }
     if (LevTime[0] > 0.0f) {
@@ -4305,17 +4310,13 @@ void Hub_Update(WORLDINFO_s *world) {
         ShopLockedScale = 1.0f;
         NuIOS_RecordFlurryEvent(const_cast<char *>("hubshop_enter"));
     }
-    bool customiser_available = false;
+    i32 customiser_available = 0;
     if (Customiser_MenuAvailable(CharacterCustomiser) != 0) {
         customiser_available = Hub_PlayerIdleOnTrigger(0x0f);
         if (customiser_available && !HubCustomiserUnlocked()) {
-            if (GetHintFromUIButton() != NULL ||
-                (hintsys.active_hint != NULL && hintsys.active_hint->control_mode_ids[0] != 0x61a)) {
-                Hint_CancelCurrent();
-                only_process_this_hint_id = 0x61a;
-            }
+            Hub_ShowOnlyHint(0x61a);
             show_unlock_customiser_hint = 1;
-            customiser_available = false;
+            customiser_available = 0;
         }
     }
     if (LevTime[1] > 0.0f) {
@@ -4337,7 +4338,7 @@ void Hub_Update(WORLDINFO_s *world) {
     }
     Customiser_Update(CharacterCustomiser, world);
     const i32 missions_available = Missions_PartyAvailable(NULL);
-    bool mission_menu_available = false;
+    i32 mission_menu_available = 0;
     if (missions_available != 0) {
         mission_menu_available = Hub_PlayerIdleOnTrigger(0x14);
     }
@@ -4481,11 +4482,7 @@ void Hub_Update(WORLDINFO_s *world) {
         if (E1VEHICLE_ADATA != NULL && !(NuVecXZDistSqr(&player->apiobj.position, &minikit_hubpos, NULL) >= 0.25f)) {
             selected_area = E1VEHICLE_ADATA->index;
             if (!HubMinikitViewerUnlocked()) {
-                if (GetHintFromUIButton() != NULL ||
-                    (hintsys.active_hint != NULL && hintsys.active_hint->control_mode_ids[0] != 0x61b)) {
-                    Hint_CancelCurrent();
-                    only_process_this_hint_id = 0x61b;
-                }
+                Hub_ShowOnlyHint(0x61b);
                 show_unlock_minikitviewer_hint = 1;
                 selected_area = -1;
             }
