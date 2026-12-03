@@ -781,8 +781,10 @@ i32 CanClimbSurface(GameObject_s *object, i32 surface) {
     i32 result = 0;
     if (static_cast<u32>(surface) < 32 && (TerSurface[surface].flags & 0x10000) != 0) {
         result = 1;
-        if (surface == 5 && (CanMagnetClimbFn == NULL || CanMagnetClimbFn(object) == 0))
-            result = 0;
+        if (surface == 5) {
+            if (CanMagnetClimbFn == NULL || CanMagnetClimbFn(object) == 0)
+                result = 0;
+        }
     }
     return result;
 }
@@ -1070,7 +1072,7 @@ void InitClimbObjectSys(WORLDINFO_s *world) {
         for (i32 connection_index = 0; connection_index < path->connection_count; ++connection_index, ++connection) {
             CLIMBOBJECTSYS_s *system = world->climb_object_sys;
             if (system->count < system->capacity &&
-                (connection->traversal_flags[0] & (LEGO_AIPATHCNX_MAGNETCLIMB | LEGO_AIPATHCNX_CLIMB)) != 0) {
+                (connection->traversal_flags[0] & (LEGO_AIPATHCNX_CLIMB | LEGO_AIPATHCNX_MAGNETCLIMB)) != 0) {
                 CLIMBOBJECT_s *object = &system->objects[system->count++];
                 object->connection = connection;
                 object->path = path;
@@ -1107,7 +1109,8 @@ i32 ObjOpponentStillThere(GameObject_s *object, GameObject_s *opponent, f32 gap)
         NuVecRotateY(&forward, &v001, object->apiobj.field_0x276);
         f32 distance = NuVecDistSqr(&opponent->apiobj.position, &object->apiobj.position, &difference);
         f32 dot = forward.x * difference.x + forward.z * difference.z;
-        if (static_cast<i8>(object->context_flags) < 0 ? dot <= 0.0f : dot >= 0.0f) {
+        if ((static_cast<i8>(object->context_flags) < 0 && dot <= 0.0f) ||
+            (static_cast<i8>(object->context_flags) >= 0 && dot >= 0.0f)) {
             f32 radius = object->apiobj.field_0x1dc + opponent->apiobj.field_0x1dc + gap;
             result = distance < radius * radius;
         }
@@ -1347,18 +1350,22 @@ void AutoWeaponOnOff(GameObject_s *object) {
     const ANIMPACKET_s &packet = object->apiobj.anim_packet;
     if ((flags & CHARACTER_ANIMATION_FLAG_GUN_OFF) != 0) {
         if (object->weapon_scale > 0.0f) {
-            if ((packet.flags & ANIMPACKET_FLAG_ANIMATION_CHANGED) != 0 && packet.blending != 0) {
-                FastWeaponIn(object, 0);
-            } else if ((packet.flags & ANIMPACKET_FLAG_ANIMATION_CHANGED) != 0 ||
-                       object->weapon_scale_state != WEAPON_SCALE_RETRACTING) {
+            if ((packet.flags & ANIMPACKET_FLAG_ANIMATION_CHANGED) != 0) {
+                if (packet.blending != 0)
+                    FastWeaponIn(object, 0);
+                else
+                    SetWeaponIn(object);
+            } else if (object->weapon_scale_state != WEAPON_SCALE_RETRACTING) {
                 SetWeaponIn(object);
             }
         }
     } else if ((flags & CHARACTER_ANIMATION_FLAG_GUN_ON) != 0 && object->weapon_scale < 1.0f) {
-        if ((packet.flags & ANIMPACKET_FLAG_ANIMATION_CHANGED) != 0 && packet.blending != 0) {
-            FastWeaponOut(object, 0);
-        } else if ((packet.flags & ANIMPACKET_FLAG_ANIMATION_CHANGED) != 0 ||
-                   object->weapon_scale_state != WEAPON_SCALE_EXTENDING) {
+        if ((packet.flags & ANIMPACKET_FLAG_ANIMATION_CHANGED) != 0) {
+            if (packet.blending != 0)
+                FastWeaponOut(object, 0);
+            else
+                SetWeaponOut(object);
+        } else if (object->weapon_scale_state != WEAPON_SCALE_EXTENDING) {
             SetWeaponOut(object);
         }
     }
@@ -1388,18 +1395,20 @@ void WeaponScalingCode(GameObject_s *object) {
 i32 NewBlockAction(GameObject_s *object) {
     i32 actions[3];
     i32 count = 0;
-    for (i32 action = 0; action < apicharsys->model_id_capacity && count < 3; ++action) {
+    for (i32 action = 0; count < 3 && action < apicharsys->model_id_capacity; ++action) {
         if ((ActionInfo[action].flags & 8) != 0 && object->apiobj.character_model->model_data_b[action] != NULL) {
             actions[count++] = action;
         }
     }
     if (count == 0)
         return 0;
-    i32 action = actions[0];
-    if (count != 1) {
+    i32 action;
+    if (count > 1) {
         do {
             action = actions[qrand() / (0xffff / count + 1)];
         } while (action == object->previous_block_animation);
+    } else {
+        action = actions[0];
     }
     object->previous_block_animation = action;
     object->context_animation = action;

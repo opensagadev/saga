@@ -266,7 +266,8 @@ struct __attribute__((aligned(16))) NetMessage {
     u32 read_offset;
     u32 write_offset;
 
-    NetMessage() : swap_endianness(1), data(sm_poolMessageData.Alloc()), read_offset(0x20), write_offset(0x20) {
+    NetMessage() : data(sm_poolMessageData.Alloc()), read_offset(0x20), write_offset(0x20) {
+        swap_endianness = 1;
     }
     NetMessage(NetMessage const &other) {
         data = other.data;

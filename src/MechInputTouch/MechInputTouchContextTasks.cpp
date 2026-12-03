@@ -153,9 +153,7 @@ bool MechTouchTaskGoTo::Update() {
     if (move_to_marker.Get() != NULL && GetHashId().value == HashId.value) {
         move_to_marker.Get()->FadeOut();
         NuMechPtr<MoveToMarker, 4> empty;
-        if (&move_to_marker != &empty) {
-            move_to_marker = empty;
-        }
+        move_to_marker = empty;
     }
     return false;
 }
@@ -199,9 +197,7 @@ void MechTouchTaskGoTo::UpdateStuck() {
 
 bool MechTouchTaskGoTo::UpdateTarget(MechObjectInterface &object) {
     NuMechPtr<MechObjectInterface, 4> ptr(&object);
-    if (&target != &ptr) {
-        target = ptr;
-    }
+    target = ptr;
     return true;
 }
 
@@ -613,9 +609,9 @@ MechTouchTaskUseZipUp::MechTouchTaskUseZipUp(MechInputTouchGestureBasedControlle
 }
 
 void MechTouchTaskUseZipUp::OnStart() {
-    player->target_velocity.x = player->apiobj.velocity.x = 0.0f;
-    player->target_velocity.y = player->apiobj.velocity.y = 0.0f;
-    player->target_velocity.z = player->apiobj.velocity.z = 0.0f;
+    player->apiobj.velocity.x = player->target_velocity.x = 0.0f;
+    player->apiobj.velocity.y = player->target_velocity.y = 0.0f;
+    player->apiobj.velocity.z = player->target_velocity.z = 0.0f;
 }
 
 bool MechTouchTaskUseZipUp::Update() {
@@ -1183,15 +1179,11 @@ void MechTouchTaskPlannedDoubleClickGoTo::OnStart() {
     MoveToMarker *marker = MechSystems::Get()->FindMoveToMarkerAtPos(position, true);
     {
         NuMechPtr<MoveToMarker, 4> found(marker);
-        if (&move_to_marker != &found) {
-            move_to_marker = found;
-        }
+        move_to_marker = found;
     }
     if (move_to_marker.Get() == NULL) {
         NuMechPtr<MoveToMarker, 4> created(MechSystems::Get()->NewMoveToMarker(*target.Get()));
-        if (&move_to_marker != &created) {
-            move_to_marker = created;
-        }
+        move_to_marker = created;
     }
     marker = move_to_marker.Get();
     if (marker != NULL) {
@@ -1233,9 +1225,10 @@ void MechTouchTaskPlannedDoubleClickGoTo::OnStart() {
 }
 
 void MechTouchTaskPlannedDoubleClickGoTo::OnStop() {
-    if (move_to_marker.Get() != NULL) {
-        move_to_marker.Get()->persistent = false;
-        move_to_marker.Get()->FadeOut();
+    MoveToMarker *marker = move_to_marker.Get();
+    if (marker != NULL) {
+        marker->persistent = false;
+        marker->FadeOut();
     }
 }
 

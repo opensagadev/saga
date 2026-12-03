@@ -161,10 +161,9 @@ void SuperCarry_GetObjectPos(GameObject_s *object, NUVEC *position, NUVEC *secon
         const i32 second = config->hand_joints[1];
         if (second != -1 && object->apiobj.character_model->points_of_interest[second] != NULL) {
             *position = *NUMTX_GET_ROW_VEC(&object->joint_matrices[first], 3);
-            NUVEC *other = NUMTX_GET_ROW_VEC(&object->joint_matrices[second], 3);
-            position->z += (other->z - position->z) * 0.5f;
-            position->x += (other->x - position->x) * 0.5f;
-            position->y += (other->y - position->y) * 0.5f;
+            position->x += (object->joint_matrices[second].m30 - position->x) * 0.5f;
+            position->y += (object->joint_matrices[second].m31 - position->y) * 0.5f;
+            position->z += (object->joint_matrices[second].m32 - position->z) * 0.5f;
         }
     }
     if (SuperCarry_AlignObject != 0) {
@@ -266,9 +265,11 @@ void SuperCarry_Throw(GameObject_s *object, i32 mode) {
 i32 SuperCarry_Possible(GameObject_s *object, i32 require_grounded) {
     if (CanSuperCarryFn == NULL || CanSuperCarryFn(object) == 0)
         return 0;
-    if (!object->apiobj.player_controlled)
+    if (object->apiobj.player_controlled == 0)
         return 0;
-    if (require_grounded != 0 && (object->apiobj.field_0x27d == 0 || ObjLandReady(object) == 0))
+    if (require_grounded && !object->apiobj.field_0x27d)
+        return 0;
+    if (require_grounded && !ObjLandReady(object))
         return 0;
     return 1;
 }
@@ -694,8 +695,10 @@ i32 SuperCarry_SetTargetMom(GameObject_s *object, float input_speed) {
         if ((object->field_0x7a3 == 1 || object->field_0x7a3 == 3) && object->context_animation != -1 &&
             object->apiobj.character_model->model_data_b[object->context_animation] != NULL) {
             speed = AnimSpeed(object->apiobj.character_model, object->context_animation);
-        } else if (object->field_0x7a3 == 3 || object->field_0x7a3 == 6) {
-            if (object->field_0x7a3 == 6 && LEGOACT_SUPERCARRY_WALK != 0 &&
+        } else if (object->field_0x7a3 == 3) {
+            speed = 0.5f * object->apiobj.character_data->game_character->run_speed;
+        } else if (object->field_0x7a3 == 6) {
+            if (LEGOACT_SUPERCARRY_WALK != 0 &&
                 object->apiobj.character_model->model_data_b[LEGOACT_SUPERCARRY_WALK] != NULL)
                 speed = AnimSpeed(object->apiobj.character_model, LEGOACT_SUPERCARRY_WALK);
             else

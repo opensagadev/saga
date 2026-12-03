@@ -270,11 +270,10 @@ static void ZipUps_Update(void *world_ptr, void *, float) {
 
     CanDrawZipUpSwirls = AvailableToPlayer(1u << 20, -1, 0, 0);
     for (i32 index = 0; index < world->zipup_count; ++index, ++zipup) {
-        GameObject_s *occupant = zipup->occupant;
-        if (occupant != NULL && occupant->build_context == -1) {
-            occupant->context_flags &= ~(1 << 5);
-            occupant->field_0x788 = NULL;
+        if (zipup->occupant != NULL && zipup->occupant->build_context == -1) {
+            zipup->occupant->context_flags &= ~(1 << 5);
             zipup->runtime_flags &= ~ZIPUP_RUNTIME_FLAG_OCCUPIED;
+            zipup->occupant->field_0x788 = NULL;
             zipup->occupant = NULL;
         }
     }
@@ -392,14 +391,14 @@ static void ZipUps_StoreProgress(void *world_ptr, void *, void *progress_ptr) {
         return;
     }
 
-    auto world_zipup_count = world->zipup_count;
-    for (i32 index = 0; index < world_zipup_count && index != 32; ++index) {
+    ZIPUP *zipup = world->zipups;
+    for (i32 index = 0; index < world->zipup_count && index != 32; ++index, ++zipup) {
         const i32 word = index >> 5;
         const u32 mask = 1u << (index & 31);
-        if ((world->zipups[index].flags & ZIPUP_FLAG_VISIBLE) == 0) {
+        if (!zipup->visible) {
             progress->visible_mask[word] &= ~mask;
         }
-        if ((world->zipups[index].flags & ZIPUP_FLAG_ACTIVE) == 0) {
+        if (!zipup->active) {
             progress->active_mask[word] &= ~mask;
         }
     }
@@ -887,12 +886,14 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
 
 i32 ZipUps_UpdateHint(HINT_s *hint) {
     WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-    if (world == NULL || world->zipups == NULL)
+    if (world == NULL)
         return 0;
-    for (i32 i = 0; i < world->zipup_count; ++i) {
+    ZIPUP *zipup = world->zipups;
+    if (zipup == NULL)
+        return 0;
+    for (i32 i = 0; i < world->zipup_count; ++i, ++zipup) {
         if (hint->completion_flags[MechInputTouchSystem::s_baseControlMode] == 0 && CanDrawZipUpSwirls != 0 &&
-            (world->zipups[i].flags & ZIPUP_FLAG_ACTIVE) != 0 &&
-            ActivePlayerInRange(&world->zipups[i].lower_position, 2.0f, NULL))
+            (zipup->flags & ZIPUP_FLAG_ACTIVE) != 0 && ActivePlayerInRange(&zipup->lower_position, 2.0f, NULL))
             return 1;
     }
     return 0;

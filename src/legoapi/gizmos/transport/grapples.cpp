@@ -453,15 +453,13 @@ static void Grapples_StoreProgress(void *world_ptr, void *, void *progress_ptr) 
     }
 
     GRAPPLE *grapple = world->grapples;
-    for (i32 index = 0; index < world->grapple_count; ++index, ++grapple) {
-        if (index == 32)
-            break;
+    for (i32 index = 0; index < world->grapple_count && index != 32; ++index, ++grapple) {
         const i32 word = index >> 5;
         const u32 mask = 1u << (index & 31);
-        if ((grapple->flags & GRAPPLE_FLAG_VISIBLE) == 0) {
+        if (!grapple->visible) {
             progress->visible_mask[word] &= ~mask;
         }
-        if ((grapple->flags & GRAPPLE_FLAG_ACTIVE) == 0) {
+        if (!grapple->active) {
             progress->active_mask[word] &= ~mask;
         }
     }
@@ -760,17 +758,15 @@ GRAPPLE *Grapple_AddDynamic(void *attached_object, i32 retain_attachment) {
     return NULL;
 }
 
-void Grapple_RemoveDynamic(void *attached_object) {
-    i32 index;
-    for (index = 0; index < 4; ++index) {
-        if (DynamicGrapple[index].attached_object == attached_object)
-            break;
+GRAPPLE *Grapple_RemoveDynamic(void *attached_object) {
+    for (i32 index = 0; index < 4; ++index) {
+        if (DynamicGrapple[index].attached_object == attached_object) {
+            DynamicGrapple[index].attached_object = NULL;
+            DynamicGrapple[index].flags &= ~GRAPPLE_FLAG_VISIBLE;
+            return &DynamicGrapple[index];
+        }
     }
-    if (index == 4)
-        return;
-
-    DynamicGrapple[index].attached_object = NULL;
-    DynamicGrapple[index].flags &= ~GRAPPLE_FLAG_VISIBLE;
+    return NULL;
 }
 
 void Grapple_MoveCode(GameObject_s *object) {
@@ -1102,8 +1098,9 @@ i32 Grapple_ReachedTop(GameObject_s *object) {
 }
 
 void Grapple_SetPlayerTargetPoint(GameObject_s *object, nuvec_s *target) {
+    f32 length = object->field_0x768;
     target->x = 0.0f;
-    target->y = -object->field_0x768;
+    target->y = -length;
     target->z = 0.0f;
     i32 amplitude = (static_cast<i32>(object->grapple_swing_degrees) << 16) / 360;
     i32 angle =

@@ -420,11 +420,11 @@ bool NetSimpleReplicator::AllowPush(EdClass const *, void const *, ReplicatorDat
     data.cursor = reinterpret_cast<u8 *>(last_push + 1);
 
     u32 now = UtilGetFrameStartTime();
-    if (force != 0 || now - *last_push > minimum_interval) {
+    bool allow = force != 0 || now - *last_push > minimum_interval;
+    if (allow) {
         *last_push = now;
-        return true;
     }
-    return false;
+    return allow;
 }
 
 bool NetConstReplicator::AllowPush(EdClass const *, void const *, ReplicatorData &data, i32 force, i32) {
@@ -432,11 +432,11 @@ bool NetConstReplicator::AllowPush(EdClass const *, void const *, ReplicatorData
     data.cursor = reinterpret_cast<u8 *>(last_push + 1);
 
     u32 now = UtilGetFrameStartTime();
-    if (force == 0 && *last_push != 0) {
-        return false;
+    bool allow = force != 0 || *last_push == 0;
+    if (allow) {
+        *last_push = now;
     }
-    *last_push = now;
-    return true;
+    return allow;
 }
 
 bool NetChangedReplicator::AllowPush(EdClass const *object_class, void const *object, ReplicatorData &data, i32 force,
