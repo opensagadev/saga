@@ -964,8 +964,7 @@ static void Titles_Init(WORLDINFO *world) {
     Door_Reset();
     newgamealpha = 1.0f;
     if (GAMEDEMO == 0) {
-        PlayerProgress[0].active = 0;
-        PlayerProgress[1].active = 0;
+        PlayerProgress[0].active = PlayerProgress[1].active = 0;
         newgamefade = 0;
         newgame_menudrawoff = 0;
     }
@@ -1639,13 +1638,11 @@ void LoadPerm2() {
 void ClearUpAreaData() {
     i32 object_index;
 
-    if (HIGHGAMEOBJECT > 0) {
-        for (object_index = 0; object_index < HIGHGAMEOBJECT; object_index++) {
-            GameObject_s *obj = &Obj[object_index];
-            if ((obj->apiobj.field_0x1f8 & 1) != 0) {
-                FreeTorpedoPacket((TORPEDOPACKET_s **)&obj->torpedo);
-                RemoveGameObject(&Obj[object_index], 1);
-            }
+    for (object_index = 0; object_index < HIGHGAMEOBJECT; object_index++) {
+        GameObject_s *obj = &Obj[object_index];
+        if ((obj->apiobj.field_0x1f8 & 1) != 0) {
+            FreeTorpedoPacket((TORPEDOPACKET_s **)&obj->torpedo);
+            RemoveGameObject(&Obj[object_index], 1);
         }
     }
     if (Area != -1 && Area == last_area) {

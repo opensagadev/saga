@@ -363,10 +363,9 @@ static void BT_ref_glow_obj(nufpar_s *parser) {
 }
 
 static void BT_glow_obj(nufpar_s *parser) {
-    if (NuFParGetWord(parser) != 0 && BT_scene != NULL) {
-        if (NuSpecialFind(BT_scene, &BT_bolttype->specials.glow_special, parser->word_buf, 1) != 0) {
-            BT_bolttype->specials.reference_glow_special = BT_bolttype->specials.glow_special;
-        }
+    if (NuFParGetWord(parser) != 0 && BT_scene != NULL &&
+        NuSpecialFind(BT_scene, &BT_bolttype->specials.glow_special, parser->word_buf, 1) != 0) {
+        BT_bolttype->specials.reference_glow_special = BT_bolttype->specials.glow_special;
     }
 }
 
@@ -377,10 +376,9 @@ static void BT_ref_obj(nufpar_s *parser) {
 }
 
 static void BT_obj(nufpar_s *parser) {
-    if (NuFParGetWord(parser) != 0 && BT_scene != NULL) {
-        if (NuSpecialFind(BT_scene, &BT_bolttype->specials.object_special, parser->word_buf, 1) != 0) {
-            BT_bolttype->specials.reference_object_special = BT_bolttype->specials.object_special;
-        }
+    if (NuFParGetWord(parser) != 0 && BT_scene != NULL &&
+        NuSpecialFind(BT_scene, &BT_bolttype->specials.object_special, parser->word_buf, 1) != 0) {
+        BT_bolttype->specials.reference_object_special = BT_bolttype->specials.object_special;
     }
 }
 
