@@ -413,7 +413,7 @@ void Customiser_LoadAll(CUSTOMISER *customiser, WORLDINFO_s *world) {
 
     Customiser_AccessoriesLoaded = 2;
     world->giz_buffer.addr = ALIGN(world->giz_buffer.addr, 4);
-    const auto allocate_category = [customiser, world](i32 category_index) {
+    for (i32 category_index = 0; category_index < 9; ++category_index) {
         const i32 piece_count = customiser->piece_counts[category_index];
         if (piece_count < 1) {
             world->customiser_resources[category_index] = NULL;
@@ -429,16 +429,7 @@ void Customiser_LoadAll(CUSTOMISER *customiser, WORLDINFO_s *world) {
                 world->giz_buffer.addr += bytes;
             }
         }
-    };
-    allocate_category(0);
-    allocate_category(1);
-    allocate_category(2);
-    allocate_category(3);
-    allocate_category(4);
-    allocate_category(5);
-    allocate_category(6);
-    allocate_category(7);
-    allocate_category(8);
+    }
 
     void *texture_pack = NULL;
     extern i32 CHARPAK;
@@ -464,6 +455,9 @@ void Customiser_LoadAll(CUSTOMISER *customiser, WORLDINFO_s *world) {
             CUSTOMPIECE *piece = &customiser->piece_sets[category_index][piece_index];
             char piece_name[0x80];
             char path[0x80];
+            char converted_path[0x80];
+            void *texture_data;
+            i32 texture_size;
             NuStrCpy(piece_name, piece->name);
             NuStrCpy(path, "chars\\weirdo\\");
             NuStrCat(path, customiser->categories[category_index]->name);
@@ -488,17 +482,15 @@ void Customiser_LoadAll(CUSTOMISER *customiser, WORLDINFO_s *world) {
                 continue;
             }
             PLATFORMS_SUPPORTED platform = NuPlatform::Get()->GetCurrentPlatform();
-            if ((platform != IOS_PLATFORM) && (platform != ANDROID_ATITC_PLATFORM)) {
-                NuStrCat(path, ".pnt");
+            if (platform != IOS_PLATFORM) {
+                if (platform != ANDROID_ATITC_PLATFORM)
+                    NuStrCat(path, ".pnt");
             }
 
             if (texture_pack != NULL) {
-                char converted_path[0x80];
                 reinterpret_cast<i32 (*)(char *, char *, i32)>(&NuFileExtConvert)(converted_path, path,
                                                                                    sizeof(converted_path));
                 i32 item = NuFilePakGetItem(texture_pack, converted_path);
-                void *texture_data;
-                i32 texture_size;
                 if (item != -1 && NuFilePakGetItemInfo(texture_pack, item, &texture_data, &texture_size) != 0) {
                     texture_data = NuPtrBlockFix(texture_data);
                     resource->texture_id = NuTexCreateNative(static_cast<NUNATIVETEX *>(texture_data), true);
