@@ -41,10 +41,12 @@
 #include "legoapi/misc/supportall.h"
 #include "legoapi/misc/utilities.h"
 
+#define GIZPANEL_PROGRESS_WORDS 1
+
 struct GIZPANELPROGRESS {
-    i32 state;
-    i32 goodie_state;
-    i32 baddie_state;
+    u32 state[GIZPANEL_PROGRESS_WORDS];
+    u32 goodie_state[GIZPANEL_PROGRESS_WORDS];
+    u32 baddie_state[GIZPANEL_PROGRESS_WORDS];
 };
 
 i32 gizpanel_gizmotype_id = -1;
@@ -197,9 +199,9 @@ static void GizPanels_ClearProgress(void *, void *progress_data) {
         return;
     }
 
-    progress->state = 0;
-    progress->goodie_state = -1;
-    progress->baddie_state = -1;
+    progress->state[0] = 0;
+    progress->goodie_state[0] = 0xffffffff;
+    progress->baddie_state[0] = 0xffffffff;
 }
 
 static void *GizPanels_AllocateProgressData(VARIPTR *buffer, VARIPTR *buffer_end) {
@@ -367,33 +369,26 @@ static void GizPanels_StoreProgress(void *world_ptr, void *, void *progress_ptr)
         return;
     }
 
-    progress->state = 0;
-    progress->goodie_state = -1;
-    progress->baddie_state = -1;
+    progress->state[0] = 0;
+    progress->goodie_state[0] = 0xffffffff;
+    progress->baddie_state[0] = 0xffffffff;
     GIZPANELSYS_s *panel_sys;
-    GIZPANEL *panel;
-    if (world != NULL && (panel_sys = world->giz_panel_sys) != NULL && (panel = panel_sys->panels) != NULL &&
-        panel_sys->count > 0) {
-        i32 index = 0;
-        auto panel_sys_count = panel_sys->count;
-        do {
+    GIZPANEL *panels;
+    if (world != NULL && (panel_sys = world->giz_panel_sys) != NULL && (panels = panel_sys->panels) != NULL) {
+        for (i32 index = 0; index < panel_sys->count && index != 32; ++index) {
+            GIZPANEL *panel = &panels[index];
             const i32 word_index = index >> 5;
             const u32 bit = 1u << (index & 31);
-            u8 flags = panel->flags;
-            if ((flags & GIZPANEL_FLAG_STATE) != 0) {
-                reinterpret_cast<u32 *>(&progress->state)[word_index] |= bit;
-                flags = panel->flags;
+            if (panel->state) {
+                progress->state[word_index] |= bit;
             }
-            if ((flags & GIZPANEL_FLAG_VISIBLE) == 0) {
-                reinterpret_cast<u32 *>(&progress->baddie_state)[word_index] &= ~bit;
-                flags = panel->flags;
+            if (!panel->visible) {
+                progress->baddie_state[word_index] &= ~bit;
             }
-            if ((flags & GIZPANEL_FLAG_TRACK_PLAYER) == 0) {
-                reinterpret_cast<u32 *>(&progress->goodie_state)[word_index] &= ~bit;
+            if (!panel->track_player) {
+                progress->goodie_state[word_index] &= ~bit;
             }
-            ++index;
-            ++panel;
-        } while (index != panel_sys_count && index != 32);
+        }
     }
 }
 
@@ -666,12 +661,13 @@ static void GizPanels_Reset(void *world_ptr, void *, void *progress_ptr) {
             GIZPANEL *panel = &panels[index];
             GizPanel_Reset(panel);
             if (index < 32 && progress != NULL) {
-                const u32 bit = 1u << index;
-                if ((progress->state & bit) != 0) {
+                const i32 word = index >> 5;
+                const u32 bit = 1u << (index & 31);
+                if ((progress->state[word] & bit) != 0) {
                     panel->state = 1;
                 }
-                panel->visible = (progress->baddie_state & bit) != 0;
-                panel->track_player = (progress->goodie_state & bit) != 0;
+                panel->visible = (progress->baddie_state[word] & bit) != 0;
+                panel->track_player = (progress->goodie_state[word] & bit) != 0;
             }
             if (panel_sys->count <= ++index) {
                 break;
