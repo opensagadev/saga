@@ -6588,6 +6588,7 @@ void ClassEditor::cbEdClassSelectObjectMenu(eduimenu_s *parent, eduiitem_s *item
 }
 
 i32 CursorTool::Process(EdInputContext &input) {
+    char text[128];
     VuVec &origin = *reinterpret_cast<VuVec *>(input.reserved_00 + 0x20);
     VuVec &direction = *reinterpret_cast<VuVec *>(input.reserved_00 + 0x30);
     ClassObject hover = {NULL, NULL, NULL};
@@ -6614,7 +6615,6 @@ i32 CursorTool::Process(EdInputContext &input) {
             theClassEditor.FindNearestObject(origin, direction, hover, after, 1);
             theClassEditor.SelectObject(hover, static_cast<i32>(extend_selection) != 0);
         }
-        char text[128] __attribute__((aligned(16)));
         char name[128];
         if (!get_class_object_attribute(hover, 2, EdType_String, name, sizeof(name))) {
             theLevelEditor.AddInfoText(const_cast<char *>("object : no name"));
@@ -7223,13 +7223,12 @@ void SceneObjectHelper::SubRender() {
 }
 
 void *EdClass::FindObject(char *object_name) {
+    char name_buffer[256];
     void *object = interface->GetNextObject(NULL);
     while (object != NULL) {
         EdMember member;
         i32 string_type = EdType_String;
         if (FindMember(&member, object, 2, 1) != 0) {
-            // The original aligns the stack for this name buffer.
-            char name_buffer[256] __attribute__((aligned(16)));
             if (member.reference->GetAttributeData(member.object, 2, string_type, name_buffer, sizeof(name_buffer)) !=
                     0 &&
                 NuStrICmp(object_name, name_buffer) == 0) {
@@ -7481,6 +7480,7 @@ i32 LevelEditor::WriteStream(EdFileOutputStream &stream) {
 }
 
 i32 LevelEditor::ReadStream(EdFileInputStream &stream) {
+    i32 count;
     if (stream.BeginBlock("FileInfo") != NULL) {
         stream.SerialiseBuffer(&file_version, sizeof(file_version), 1);
         stream.EndBlock();
@@ -7490,8 +7490,6 @@ i32 LevelEditor::ReadStream(EdFileInputStream &stream) {
         stream.EndBlock();
     }
     if (stream.BeginBlock("Editors") != NULL) {
-        // The original keeps the editor count in a 16-byte aligned slot.
-        i32 count __attribute__((aligned(16)));
         stream.SerialiseBuffer(&count, sizeof(count), 1);
         for (i32 index = 0; index < count; ++index) {
             char const *name = stream.BeginBlock(NULL);
