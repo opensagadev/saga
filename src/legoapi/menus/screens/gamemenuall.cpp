@@ -1712,26 +1712,18 @@ extern "C" {
         NuPrimSetCoordinateSystem(NUPRIM_SCALEMODE_ABSOLUTE);
         NuPrim2DBegin(4, 5, MenuFadeMtl);
 
-        struct MenuFadeVertex {
-            f32 x;
-            f32 y;
-            f32 z;
-            u32 colour;
-        };
-        VARIPTR **stream = &g_NuPrim_StreamBufferPtr;
-        char *overbright = &g_NuPrim_NeedsOverbrightening;
         u32 colour = static_cast<u32>(menufadelevel) << 24;
-        MenuFadeVertex *vertex = reinterpret_cast<MenuFadeVertex *>((*stream)->void_ptr);
-        if (*overbright == 0)
-            colour &= 0xff000000u;
-        vertex->colour = colour;
+        if (!g_NuPrim_NeedsOverbrightening)
+            g_NuPrim_StreamBufferPtr->u32_ptr[3] = ((static_cast<i32>(colour) >> 1) & 0x7f7f7f) | (colour & 0xff000000);
+        else
+            g_NuPrim_StreamBufferPtr->u32_ptr[3] = colour;
         NuPrim2DAddXYZ(0.0f, 0.0f, 0.0f);
 
         colour = static_cast<u32>(menufadelevel) << 24;
-        vertex = reinterpret_cast<MenuFadeVertex *>((*stream)->void_ptr);
-        if (*overbright == 0)
-            colour &= 0xff000000u;
-        vertex->colour = colour;
+        if (!g_NuPrim_NeedsOverbrightening)
+            g_NuPrim_StreamBufferPtr->u32_ptr[3] = ((static_cast<i32>(colour) >> 1) & 0x7f7f7f) | (colour & 0xff000000);
+        else
+            g_NuPrim_StreamBufferPtr->u32_ptr[3] = colour;
         NuPrim2DAddXYZ(1.0f, 1.0f, 0.0f);
 
         NuPrim2DEnd();

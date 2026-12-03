@@ -673,7 +673,7 @@ static u32 AIBigJumpToDestination(APIOBJECT *object, NUVEC *destination) {
     GameObject_s *game_object = object->objptr;
     if (game_object->field_0xcc0 == NULL) {
         if ((object->character_data->model_flags & CHARACTER_AI_MODEL_FLAG_SNAP_ON_BIG_JUMP) != 0) {
-            object->start_position = object->position = *destination;
+            object->position = object->start_position = *destination;
             object->velocity = v000;
             ResetPlayerMoves(game_object);
             object->respawn_timer = 0.0f;
