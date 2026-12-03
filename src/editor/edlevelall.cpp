@@ -1431,17 +1431,13 @@ void *SceneObjectHelper::GetNextObject(void *item) {
         iteration_object_index = 0;
     } else {
         ++iteration_object_index;
-        if (iteration_scene_index > 9)
-            goto owned_objects;
     }
     while (iteration_scene_index < 10) {
-        while (scene_counts[iteration_scene_index] > iteration_object_index) {
-            SceneObject *object = reinterpret_cast<SceneObject *>(
-                reinterpret_cast<u8 *>(scenes[iteration_scene_index]) + iteration_object_index * sizeof(SceneObject));
+        while (iteration_object_index < scene_counts[iteration_scene_index]) {
+            SceneObject *object = &scenes[iteration_scene_index][iteration_object_index];
             if (object->reserved_0x28 == 0) {
                 if (scene_filter[0] == 0 || NuStrIStr(const_cast<char *>(object->GetName()), scene_filter) == NULL)
-                    return reinterpret_cast<SceneObject *>(reinterpret_cast<u8 *>(scenes[iteration_scene_index]) +
-                                                           iteration_object_index * sizeof(SceneObject));
+                    return &scenes[iteration_scene_index][iteration_object_index];
             }
             ++iteration_object_index;
         }
@@ -1450,8 +1446,6 @@ void *SceneObjectHelper::GetNextObject(void *item) {
     }
     if (item == NULL)
         return NULL;
-
-owned_objects:
     if (static_cast<SceneObject *>(item)->editor_owned != 0) {
         return static_cast<SceneInstance *>(item)->next;
     }
