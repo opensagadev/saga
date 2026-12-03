@@ -525,8 +525,6 @@ static NUVEC PercentHint_TriggerPos = {-28.421f, 0.0f, -52.462f};
 
 extern i16 tCHAPTER;
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
-
 extern "C" {
     // ---------------------------------------------------------------------------
     // Culling / visibility / portals / occlusion
@@ -693,8 +691,8 @@ static void Hub_DrawBonusModeMenu(int selected, float alpha) {
                     if ((reinterpret_cast<LEVELSAVE_s *>(Game_LevelSave)[level].arcade_flags & 7) == 7) {
                         const f32 scale = NU_SIN_LUT(static_cast<i32>(alpha * 16384.0f)) * PANEL_REDBRICKSCALE;
                         const i32 rotation =
-                            static_cast<i32>((NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25f) * 65536.0f) & 0xffff;
-                        const u16 tilt = static_cast<i32>(1820.0f * NuTrigTable[rotation & 0x7fff]) - 0x1555;
+                            static_cast<u16>((NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25f) * 65536.0f);
+                        const u16 tilt = static_cast<i32>(1820.0f * NU_SIN_LUT(rotation * 2)) - 0x1555;
                         DrawPanel3DObjectNoAlpha(0.0f, y + 0.35f, 1.0f, scale, scale, scale, tilt, rotation, 0,
                                                  &WORLD->lev_objs[211].special, 2);
                     }
@@ -839,9 +837,9 @@ static void Hub_DrawMiniKitCount(f32 x, f32 y, i32 count, i32 total, f32 alpha) 
 
     Text3DEx(text, x, y, 1.0f, PANEL_MINIKITCOUNTSCALE * stats_xscale, PANEL_MINIKITCOUNTSCALE, PANEL_MINIKITCOUNTSCALE,
              0, 255, 0, 127, static_cast<u8>(static_cast<i32>(128.0f * alpha)));
-    const u16 rotation = (NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25f) * 65536.0f;
+    const i32 rotation = static_cast<u16>((NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25f) * 65536.0f);
     const f32 scale = NU_SIN_LUT(static_cast<i32>(alpha * 16384.0f)) * PANEL_MINIKITSCALE;
-    const i16 tilt = 1820.0f * NuTrigTable[rotation & 0x7fff];
+    const i16 tilt = 1820.0f * NU_SIN_LUT(rotation * 2);
     DrawPanel3DObjectNoAlpha(x, y + PANEL_MINIKITY - PANEL_MINIKITCOUNTY, 1.0f, scale, scale, scale, tilt, rotation, 0,
                              &WORLD->lev_objs[object].special, 2);
 }
@@ -1777,10 +1775,7 @@ void Hub_InitMiniKits(WORLDINFO_s *world) {
             kit->scale = 0.0f;
             kit->field_0x10 = 0.0f;
             kit->rotation = qrand();
-            for (HUBAREAINFO_s *info = HubAreaInfo; info->area_name != NULL; ++info) {
-                if (info->area != NULL && area_index == info->area->index)
-                    break;
-            }
+            Hub_FindAreaInfoByIndex(area_index); // retail keeps this dead lookup
             const f32 height = GameShadow(NULL, &kit->position, 5.0f, -1);
             if (height != 2000000.0f)
                 kit->position.y = height;
@@ -2078,9 +2073,9 @@ void Hub_DrawStarField() {
 
 void Hub_DrawImportantBrick(i32 object, f32 x, f32 y, f32 alpha, i32 count, i32 total) {
     char text[32];
-    const i32 rotation = static_cast<i32>((NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25f) * 65536.0f) & 0xffff;
+    const i32 rotation = static_cast<u16>((NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25f) * 65536.0f);
     const f32 scale = NU_SIN_LUT(static_cast<i32>(alpha * 16384.0f)) * PANEL_REDBRICKSCALE;
-    const u16 tilt = static_cast<i32>(1820.0f * NuTrigTable[rotation & 0x7fff]) - 910;
+    const u16 tilt = static_cast<i32>(1820.0f * NU_SIN_LUT(rotation * 2)) - 910;
     DrawPanel3DObjectNoAlpha(x, y + PANEL_MINIKITY - PANEL_MINIKITCOUNTY, 1.0f, scale, scale, scale, tilt, rotation, 0,
                              &WORLD->lev_objs[object].special, 2);
     if (total >= 0 && count >= 0) {
@@ -2616,12 +2611,13 @@ void Hub_Reset(WORLDINFO_s *world) {
         }
         AREADATA_s *area = HubAreaInfo[i].area;
         i32 open = Episode_CountOpenAreas(static_cast<i8>(area->episode_index), area->index, Game_AreaSave);
-        GIZOBSTACLE_s *obstacle = static_cast<GIZOBSTACLE_s *>(HubAreaInfo[i].door->object);
         if (open != 0) {
-            obstacle->runtime_flags &= static_cast<u8>(~GIZOBSTACLE_RUNTIME_FLAG_BLOCKED);
+            static_cast<GIZOBSTACLE_s *>(HubAreaInfo[i].door->object)->runtime_flags &=
+                static_cast<u8>(~GIZOBSTACLE_RUNTIME_FLAG_BLOCKED);
             NuSpecialSetVisibility(&HubAreaInfo[i].lock, 1);
         } else {
-            obstacle->runtime_flags |= GIZOBSTACLE_RUNTIME_FLAG_BLOCKED;
+            static_cast<GIZOBSTACLE_s *>(HubAreaInfo[i].door->object)->runtime_flags |=
+                GIZOBSTACLE_RUNTIME_FLAG_BLOCKED;
             NuSpecialSetVisibility(&HubAreaInfo[i].lock, 0);
         }
     }
@@ -4042,13 +4038,13 @@ void MenuDrawFreePlay(MENU_s *) {
 }
 
 void Hub_ActivateDoorMenu(LEVELDATA_s **level) {
-    const i32 index = (*level)->area_index;
-    if (index == -1) {
+    const i32 door_area = (*level)->area_index;
+    if (door_area == -1) {
         return;
     }
 
     const i32 area = last_hub_area;
-    if (area != index) {
+    if (area != door_area) {
         *level = NULL;
         return;
     }
@@ -4064,9 +4060,10 @@ void Hub_ActivateDoorMenu(LEVELDATA_s **level) {
 
     i32 menu_id;
     if (area != -1 && (ADataList[area].flags & AREAFLAG_BONUS_AREA) != 0) {
-        const i32 episode_bonus = ADataList[area].episode_index != 0xff;
-        menu_id = HUB_DOOR_MENU_BONUS + episode_bonus * (HUB_DOOR_MENU_EPISODE_BONUS - HUB_DOOR_MENU_BONUS);
-    } else if (VEHICLES_ADATA != NULL && area == VEHICLES_ADATA->index) {
+        menu_id = HUB_DOOR_MENU_BONUS;
+        if (ADataList[area].episode_index != 0xff)
+            menu_id += HUB_DOOR_MENU_EPISODE_BONUS - HUB_DOOR_MENU_BONUS;
+    } else if (VEHICLES_ADATA != NULL && door_area == VEHICLES_ADATA->index) {
         // The original sizes this list for 340 vehicle ids.
         i16 vehicle_ids[340];
         i32 vehicle_count;
@@ -4076,8 +4073,7 @@ void Hub_ActivateDoorMenu(LEVELDATA_s **level) {
         hub_freeplaysource = -1;
         Hub_InitFreePlaySelect(area, vehicle_count, -1);
     } else if (LOSTTEMPLE_ADATA != NULL) {
-        const i32 lost_temple = area == LOSTTEMPLE_ADATA->index;
-        menu_id = HUB_DOOR_MENU_STANDARD + lost_temple * (HUB_DOOR_MENU_EPISODE_BONUS - HUB_DOOR_MENU_STANDARD);
+        menu_id = door_area == LOSTTEMPLE_ADATA->index ? HUB_DOOR_MENU_EPISODE_BONUS : HUB_DOOR_MENU_STANDARD;
     } else {
         menu_id = HUB_DOOR_MENU_STANDARD;
     }
