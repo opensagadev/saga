@@ -128,12 +128,6 @@
 #include "editor/edlevelall.h"
 #include "gameapi/edtools/edtoolsall.h"
 #include "nu2api/nu3d/nu3d_includes.h"
-#if defined(__i386__) && defined(__SSE__)
-#include <xmmintrin.h>
-#endif
-#if defined(__i386__) && defined(__SSE2__)
-#include <emmintrin.h>
-#endif
 
 static void cbEdLevelSettingsMenu(eduimenu_s *, eduiitem_s *, u32);
 
@@ -177,7 +171,7 @@ SplineHelper theSplineHelper;
 KnotHelper theKnotHelper;
 SplineTool theSplineTool;
 EdSystem theEdSystem;
-PropertyMenuMetrics menu_startmetrics __attribute__((aligned(16))) = {20, 5, 200, 400};
+PropertyMenuMetrics menu_startmetrics = {20, 5, 200, 400};
 eduiiattr_s EdLevelAttr = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
 i32 EdLevelFnt;
 i32 EdLevelFntScale = 24;
@@ -194,9 +188,6 @@ template <typename T> T *CreateObject(MemoryBuffer *buffer) {
 
 eduimenu_s *edLevelNextMenu;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" VuVec SpherePos1;
 extern "C" VuVec SpherePos2;
@@ -246,7 +237,7 @@ template <i32 Axis> static inline void EdDrawCircle(VuVec const &centre, float r
     }
 }
 
-__attribute__((force_align_arg_pointer)) void EdDrawPolyCylinder(VuVec const &start, VuVec const &end, i32 sides,
+void EdDrawPolyCylinder(VuVec const &start, VuVec const &end, i32 sides,
                                                                  i32 colour, i32 cap_colour, float radius, float limit,
                                                                  float offset);
 
@@ -363,7 +354,7 @@ extern "C" {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
     static void eduiDrawHueValueBand(i32 x, i32 y, i32 width, i32 height, f32 start, f32 end, u32 first, u32 second)
         __asm__("_ZL19eduiDrawGrad4StepsViiiiffiiiii.constprop.59");
@@ -424,7 +415,7 @@ i16 Placeable::CurrentLedFile;
 static EdStringControl *edObjectNameControl;
 
 template <typename Ref>
-static __attribute__((always_inline)) void add_placeable_reference(EdClass *object_class, char *type, char *name,
+static void add_placeable_reference(EdClass *object_class, char *type, char *name,
                                                                    i32 offset, i32 size, i32 attributes,
                                                                    EdControl *control = NULL) {
     void *memory = theMemoryManager.AllocPool(sizeof(Ref), 1);
@@ -456,12 +447,12 @@ extern i32 LevFlag[4];
 struct EDCREATURE_s;
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -546,9 +537,6 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
 
-#if defined(__SSE__) && !defined(__EMSCRIPTEN__)
-#include <xmmintrin.h>
-#endif
 
 inline void SceneInstance::operator delete(void *pointer) {
     theMemoryManager.FreePool(pointer, sizeof(SceneInstance));
@@ -628,8 +616,6 @@ inline void SplinePointBlock::operator delete(void *memory) {
 
 static i32 bezierline_depth;
 
-typedef f32 BezierVec4 __attribute__((vector_size(16)));
-typedef f32 BezierVec4Unaligned __attribute__((vector_size(16), aligned(4)));
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -637,12 +623,12 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -712,7 +698,7 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -764,12 +750,12 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -1061,15 +1047,10 @@ VuVec const *SceneInstance::GetInitialPosition() const {
 }
 
 void SceneInstance::SetInitialPosition(VuVec const *position) {
-#if defined(__SSE__) && !defined(__EMSCRIPTEN__)
-    __m128 value = _mm_setzero_ps();
-    value = _mm_loadl_pi(value, reinterpret_cast<__m64 const *>(position));
-    value = _mm_loadh_pi(value, reinterpret_cast<__m64 const *>(reinterpret_cast<u8 const *>(position) + 8));
-    _mm_storel_pi(reinterpret_cast<__m64 *>(&current_transform.m30), value);
-    _mm_storeh_pi(reinterpret_cast<__m64 *>(&current_transform.m32), value);
-#else
-    *reinterpret_cast<VuVec *>(&current_transform.m30) = *position;
-#endif
+    current_transform.m30 = position->x;
+    current_transform.m31 = position->y;
+    current_transform.m32 = position->z;
+    current_transform.m33 = position->w;
 }
 
 VuVec const *SceneInstance::GetCurrentPosition() const {
@@ -1077,15 +1058,10 @@ VuVec const *SceneInstance::GetCurrentPosition() const {
 }
 
 void SceneInstance::SetCurrentPosition(VuVec const *position) {
-#if defined(__SSE__) && !defined(__EMSCRIPTEN__)
-    __m128 value = _mm_setzero_ps();
-    value = _mm_loadl_pi(value, reinterpret_cast<__m64 const *>(position));
-    value = _mm_loadh_pi(value, reinterpret_cast<__m64 const *>(reinterpret_cast<u8 const *>(position) + 8));
-    _mm_storel_pi(reinterpret_cast<__m64 *>(&current_transform.m30), value);
-    _mm_storeh_pi(reinterpret_cast<__m64 *>(&current_transform.m32), value);
-#else
-    *reinterpret_cast<VuVec *>(&current_transform.m30) = *position;
-#endif
+    current_transform.m30 = position->x;
+    current_transform.m31 = position->y;
+    current_transform.m32 = position->z;
+    current_transform.m33 = position->w;
 }
 
 void SceneObjectHelper::ClearLevel(i32 level) {
@@ -1384,7 +1360,7 @@ void ClassEditor::AddMenuItems(eduimenu_s *menu) {
                     eduiItemSelCreate(0, &EdLevelAttr, 0, 0, cbEdClassDeleteObject, const_cast<char *>("Delete")));
 
     // The original keeps this class list 16-byte aligned.
-    EdClass *classes[32] __attribute__((aligned(16)));
+    EdClass *classes[32];
     i32 class_count = 0;
     for (ClassObjectListEntry *entry = selected_objects.first; entry != NULL; entry = entry->next) {
 
@@ -2021,7 +1997,7 @@ void EdMatrixControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
     NUMTX rebuilt;
     EdMatrixControl *control = static_cast<EdMatrixControl *>(item->data_ptr);
     // The original stores the source matrix at a 16-byte aligned stack address.
-    VuMtx source __attribute__((aligned(16)));
+    VuMtx source;
     control->reference->GetMemberData(control->object, EdType_VuMtx, &source, 0);
     f32 changed_value = NuAToF(static_cast<edui_prop_s *>(item)->property_text);
     NUMTX &matrix = source.matrix;
@@ -2037,7 +2013,7 @@ void EdMatrixControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
         NuMtxSetIdentity(&rebuilt);
         if (control->components[6] && control->components[7] && control->components[8]) {
             // The original builds the scale as an aligned four-component vector with w set to one.
-            VuVec scale __attribute__((aligned(16)));
+            VuVec scale;
             scale.x = NuAToF(static_cast<edui_prop_s *>(control->components[6])->property_text);
             scale.y = NuAToF(static_cast<edui_prop_s *>(control->components[7])->property_text);
             scale.z = NuAToF(static_cast<edui_prop_s *>(control->components[8])->property_text);
@@ -2116,7 +2092,7 @@ void EdMatrixControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
     matrix.m33 = 1.0f;
     control->reference->SetMemberData(control->object, EdType_VuMtx, &source, 0, nullptr);
     // The original keeps the text buffer at a 16-byte aligned stack address.
-    char text[128] __attribute__((aligned(16)));
+    char text[128];
     sprintf(text, "%.2f", changed_value);
     eduiItemPropSetText(static_cast<edui_prop_s *>(item), text);
 }
@@ -2256,20 +2232,16 @@ void ClassEditor::PostSaveInitialisation() {
     }
 }
 
-__attribute__((force_align_arg_pointer)) void ClassEditor::UpdateSnapRay(VuVec &position) {
+void ClassEditor::UpdateSnapRay(VuVec &position) {
     if (snap_mode == 1) {
         snap_ray.x = 0.0f;
         snap_ray.y = -1000.0f;
         snap_ray.z = 0.0f;
     } else if (snap_mode == 2) {
-#if defined(__i386__) && defined(__SSE__)
-        __m128 lanes = _mm_loadl_pi(_mm_setzero_ps(), reinterpret_cast<const __m64 *>(&position));
-        lanes = _mm_loadh_pi(lanes, reinterpret_cast<const __m64 *>(&position.z));
-        _mm_storel_pi(reinterpret_cast<__m64 *>(&snap_ray), lanes);
-        _mm_storeh_pi(reinterpret_cast<__m64 *>(&snap_ray.z), lanes);
-#else
-        snap_ray = position;
-#endif
+        snap_ray.x = position.x;
+        snap_ray.y = position.y;
+        snap_ray.z = position.z;
+        snap_ray.w = position.w;
     }
 }
 
@@ -2550,7 +2522,7 @@ char *EdEnumControl::GetEnumString(i32 value) {
     return "Unknown";
 }
 
-__attribute__((force_align_arg_pointer)) void EdBitControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target) {
+void EdBitControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target) {
     void *memory = theMemoryManager.AllocPool(sizeof(EdBitControl), 1);
     EdBitControl *control = new (memory) EdBitControl;
     control->reference = member;
@@ -2574,12 +2546,12 @@ __attribute__((force_align_arg_pointer)) void EdBitControl::AddMenuItem(eduimenu
     }
 }
 
-__attribute__((force_align_arg_pointer)) void EdBitControl::cbSelectItem(eduimenu_s *menu, eduiitem_s *item,
+void EdBitControl::cbSelectItem(eduimenu_s *menu, eduiitem_s *item,
                                                                          u32 flags) {
     if (edBitControl != NULL) {
         Item *choice = static_cast<Item *>(item->data_ptr);
         eduiItemPropSetText(edBitItem, edBitControl->GetEnumString(choice->value));
-        u32 value[3] __attribute__((aligned(16)));
+        u32 value[3];
         edBitControl->reference->GetMemberData(edBitControl->object, EdType_Int, value, 0);
         u32 bits;
         if (choice->value != 0) {
@@ -3115,7 +3087,7 @@ void EdDrawPolyCylinder(VuMtx const &transform, float half_length, float radius,
     EdDrawMtx(NULL);
 }
 
-__attribute__((force_align_arg_pointer)) void EdDrawPolyCylinder(VuVec const &start, VuVec const &end, i32 sides,
+void EdDrawPolyCylinder(VuVec const &start, VuVec const &end, i32 sides,
                                                                  i32 colour, i32 cap_colour, float radius, float limit,
                                                                  float offset) {
     VuVec direction(end.x - start.x, end.y - start.y, end.z - start.z, 0.0f);
@@ -3230,7 +3202,7 @@ i32 edGetPadDisabled() {
 }
 
 void EdInputContext::Update(nucamera_s *camera, nupad_s *new_pad, float elapsed, bool) {
-    static __used__ volatile u8 UseMouse;
+    static volatile u8 UseMouse;
     f32 cursor_x = 0.5f;
     f32 cursor_y = 0.5f;
     pad = new_pad;
@@ -3368,32 +3340,41 @@ void LevelEditor::RegisterEditor(BaseEditor &editor) {
 }
 
 void LevelEditor::BeginMultiLoad(variptr_u *buffer, variptr_u *buffer_end) {
-    // The original keeps these stream descriptors 16-byte aligned in a realigned frame.
-    MemoryBuffer source
-        __attribute__((aligned(16))) = {buffer, buffer_end, 0, static_cast<u32>(buffer_end->addr - buffer->addr)};
+    MemoryBuffer source;
+    source.position = buffer;
+    source.end = buffer_end;
+    source.used = 0;
+    source.remaining = buffer_end->addr - buffer->addr;
     if (editor_buffer_from_front == 0) {
         editor_buffer_end = *buffer_end;
         editor_buffer_begin.addr = buffer_end->addr - 0x20000;
     }
     multi_load_active = 1;
     editor_buffer_cursor = editor_buffer_begin;
-    MemoryBuffer scratch
-        __attribute__((aligned(16))) = {&editor_buffer_cursor, &editor_buffer_end, 0,
-                                        static_cast<u32>(editor_buffer_end.addr - editor_buffer_begin.addr)};
+    MemoryBuffer scratch;
+    scratch.position = &editor_buffer_cursor;
+    scratch.end = &editor_buffer_end;
+    scratch.used = 0;
+    scratch.remaining = editor_buffer_end.addr - editor_buffer_begin.addr;
     theClassEditor.PreLoadInitialisation(&source, &scratch);
 }
 
 void LevelEditor::EndMultiLoad(variptr_u *buffer, variptr_u *buffer_end) {
-    MemoryBuffer source
-        __attribute__((aligned(16))) = {buffer, buffer_end, 0, static_cast<u32>(buffer_end->addr - buffer->addr)};
+    MemoryBuffer source;
+    source.position = buffer;
+    source.end = buffer_end;
+    source.used = 0;
+    source.remaining = buffer_end->addr - buffer->addr;
     if (editor_buffer_from_front == 0) {
         editor_buffer_end = *buffer_end;
         editor_buffer_begin.addr = buffer_end->addr - 0x20000;
     }
     editor_buffer_cursor = editor_buffer_begin;
-    MemoryBuffer scratch
-        __attribute__((aligned(16))) = {&editor_buffer_cursor, &editor_buffer_end, 0,
-                                        static_cast<u32>(editor_buffer_end.addr - editor_buffer_begin.addr)};
+    MemoryBuffer scratch;
+    scratch.position = &editor_buffer_cursor;
+    scratch.end = &editor_buffer_end;
+    scratch.used = 0;
+    scratch.remaining = editor_buffer_end.addr - editor_buffer_begin.addr;
     theClassEditor.PostLoadInitialisation(&source, &scratch);
     current_led_file = -1;
     multi_load_active = 0;
@@ -3676,14 +3657,14 @@ static void cbEdLevelEditorList(eduimenu_s *menu, eduiitem_s *item, u32) {
 }
 
 void LevelEditor::CreateMenu() {
-    f32 x[4] __attribute__((aligned(16)));
-    f32 y[4] __attribute__((aligned(16)));
-    eduiGetCursorCoords(x, y);
-    x[0] *= 640.0f;
-    y[0] *= 448.0f;
+    f32 x;
+    f32 y;
+    eduiGetCursorCoords(&x, &y);
+    x *= 640.0f;
+    y *= 448.0f;
     eduimenu_s *menu;
     if (NuKeyboard(0x0f) != 0) {
-        menu = eduiMenuCreate(static_cast<i32>(x[0]), static_cast<i32>(y[0]), 100, 200,
+        menu = eduiMenuCreate(static_cast<i32>(x), static_cast<i32>(y), 100, 200,
                               reinterpret_cast<void *>(static_cast<usize>(EdLevelFnt)), cbEdLevelDestroy,
                               const_cast<char *>("Level Editor"));
         if (menu == NULL) {
@@ -3695,7 +3676,7 @@ void LevelEditor::CreateMenu() {
         eduiMenuAddItem(
             menu, eduiItemSelCreate(0, &EdLevelAttr, 0, 0, cbEdLevelSettingsMenu, const_cast<char *>("Options...")));
     } else {
-        menu = eduiMenuCreate(static_cast<i32>(x[0]), static_cast<i32>(y[0]), 100, 200,
+        menu = eduiMenuCreate(static_cast<i32>(x), static_cast<i32>(y), 100, 200,
                               reinterpret_cast<void *>(static_cast<usize>(EdLevelFnt)), cbEdLevelDestroy, NULL);
         if (menu == NULL) {
             edLevelActiveMenu = NULL;
@@ -3729,8 +3710,8 @@ void LevelEditor::SetNextMenu(eduimenu_s *menu) {
 
 void ClassEditor::SelectLED(i32 class_id) {
     // The original keeps the cursor coordinates in 16-byte aligned slots.
-    f32 x __attribute__((aligned(16)));
-    f32 y __attribute__((aligned(16)));
+    f32 x;
+    f32 y;
     eduiGetCursorCoords(&x, &y);
     class_editor_create_pending = class_id;
     eduimenu_s *led_menu = eduiMenuCreate(static_cast<i32>(x * 640.0f), static_cast<i32>(y * 448.0f), 300, 250,
@@ -3833,8 +3814,8 @@ void LevelEditor::DrawInfoText(char **lines, i32 count, i32 x, i32 y, i32 availa
 }
 
 void LevelEditor::Display(ThingRenderData *) {
-    f32 cursor_x __attribute__((aligned(16))) = 0.1f;
-    f32 cursor_y __attribute__((aligned(16))) = 0.9f;
+    f32 cursor_x = 0.1f;
+    f32 cursor_y = 0.9f;
     if (editors_entered) {
 
         if (theLevelEditor.current_led_file != 0xff) {
@@ -4602,7 +4583,7 @@ void KnotHelper::Process(void *object, EdInputContext &) {
 }
 
 // The original realigns the stack for its local ClassObject.
-__attribute__((force_align_arg_pointer)) i32 EdControl::SelectSubObject() {
+i32 EdControl::SelectSubObject() {
     ClassObject selection = {};
     ClassObjectListEntry *entry;
     for (entry = theClassEditor.selected_objects.first; entry; entry = entry->next) {
@@ -4813,12 +4794,10 @@ void PropertyTool::ediMenuStoreMetrics(eduimenu_s *menu) {
 }
 
 void PropertyTool::ediMenuRetrieveMetrics(eduimenu_s *menu) {
-#if defined(__i386__) && defined(__SSE2__)
-    __m128i metrics = _mm_load_si128(reinterpret_cast<const __m128i *>(&menu_startmetrics));
-    _mm_storeu_si128(reinterpret_cast<__m128i *>(&menu->x), metrics);
-#else
-    memcpy(&menu->x, &menu_startmetrics, sizeof(menu_startmetrics));
-#endif
+    menu->x = menu_startmetrics.x;
+    menu->y = menu_startmetrics.y;
+    menu->width = menu_startmetrics.width;
+    menu->height = menu_startmetrics.height;
 }
 
 void PropertyTool::AutoLocateMenu(PropertyMenu *property_menu) {
@@ -5180,7 +5159,7 @@ void EdRef::GetMemberData(void *object, i32 requested_type, void *data, i32 data
     }
 }
 
-__attribute__((force_align_arg_pointer)) void EdRefKnot::GetMemberData(void *object, i32 type, void *data,
+void EdRefKnot::GetMemberData(void *object, i32 type, void *data,
                                                                        i32 data_size) {
     SplineKnot *knot = static_cast<SplineKnot *>(object);
     CheckType(type);
@@ -5193,36 +5172,27 @@ __attribute__((force_align_arg_pointer)) void EdRefKnot::GetMemberData(void *obj
             break;
         // The original copies each 16-byte vector with paired SSE half-loads and stores.
         case static_cast<i32>(0x80000003): {
-#if defined(__SSE__)
-            const __m64 *source = reinterpret_cast<const __m64 *>(&knot->position);
-            __m128 lanes = _mm_loadh_pi(_mm_loadl_pi(_mm_setzero_ps(), source), source + 1);
-            _mm_storel_pi(reinterpret_cast<__m64 *>(data), lanes);
-            _mm_storeh_pi(reinterpret_cast<__m64 *>(static_cast<f32 *>(data) + 2), lanes);
-#else
-            *static_cast<VuVec *>(data) = knot->position;
-#endif
+            VuVec *destination = static_cast<VuVec *>(data);
+            destination->x = knot->position.x;
+            destination->y = knot->position.y;
+            destination->z = knot->position.z;
+            destination->w = knot->position.w;
             break;
         }
         case static_cast<i32>(0x80000004): {
-#if defined(__SSE__)
-            const __m64 *source = reinterpret_cast<const __m64 *>(&knot->in_tangent);
-            __m128 lanes = _mm_loadh_pi(_mm_loadl_pi(_mm_setzero_ps(), source), source + 1);
-            _mm_storel_pi(reinterpret_cast<__m64 *>(data), lanes);
-            _mm_storeh_pi(reinterpret_cast<__m64 *>(static_cast<f32 *>(data) + 2), lanes);
-#else
-            *static_cast<VuVec *>(data) = knot->in_tangent;
-#endif
+            VuVec *destination = static_cast<VuVec *>(data);
+            destination->x = knot->in_tangent.x;
+            destination->y = knot->in_tangent.y;
+            destination->z = knot->in_tangent.z;
+            destination->w = knot->in_tangent.w;
             break;
         }
         case static_cast<i32>(0x80000005): {
-#if defined(__SSE__)
-            const __m64 *source = reinterpret_cast<const __m64 *>(&knot->out_tangent);
-            __m128 lanes = _mm_loadh_pi(_mm_loadl_pi(_mm_setzero_ps(), source), source + 1);
-            _mm_storel_pi(reinterpret_cast<__m64 *>(data), lanes);
-            _mm_storeh_pi(reinterpret_cast<__m64 *>(static_cast<f32 *>(data) + 2), lanes);
-#else
-            *static_cast<VuVec *>(data) = knot->out_tangent;
-#endif
+            VuVec *destination = static_cast<VuVec *>(data);
+            destination->x = knot->out_tangent.x;
+            destination->y = knot->out_tangent.y;
+            destination->z = knot->out_tangent.z;
+            destination->w = knot->out_tangent.w;
             break;
         }
         default:
@@ -5632,7 +5602,7 @@ void SplineHelper::SerialiseObject(EdStream &stream, void *object) {
 
 i32 EdClass::SerialiseObjectHeader(EdStream &stream, void *object) {
     // The original stores this flag in a 16-byte aligned slot of a realigned frame.
-    u8 present __attribute__((aligned(16))) = 0;
+    u8 present = 0;
     if (stream.mode == 2 && object != NULL) {
         present = 1;
     }
@@ -5682,7 +5652,7 @@ void EdClass::Serialise(EdStream &stream, i32 *class_mapping) {
         return;
     }
     stream.SerialiseString(&name);
-    i32 count __attribute__((aligned(16)));
+    i32 count;
     if (stream.version == 0) {
         stream.SerialiseBuffer(&count, sizeof(count), 1);
     }
@@ -6117,7 +6087,7 @@ void ClassEditor::MakeUniqueName(char const *name, char *destination, i32 size) 
 }
 
 void ClassEditor::InitialiseObject(ClassObject &created) {
-    EdMember member __attribute__((aligned(16)));
+    EdMember member;
     if (created.ed_class->FindMember(&member, created.object, 2, 1)) {
         char name[128];
         char unique_name[128];
@@ -6158,7 +6128,7 @@ i32 ClassEditor::CreateObject(i32 class_id) {
 
 i32 ClassEditor::CreateObject(ClassObject &source) {
     // The original keeps the created object descriptor and the flags word in 16-byte aligned slots.
-    ClassObject created __attribute__((aligned(16))) = {source.ed_class, NULL, NULL};
+    ClassObject created = {source.ed_class, NULL, NULL};
     if (theLevelEditor.current_led_file == -1) {
         SelectLED(-1);
         return 1;
@@ -6171,10 +6141,10 @@ i32 ClassEditor::CreateObject(ClassObject &source) {
         return 0;
 
     if (source.ed_class->flags & 0x04000000) {
-        i32 flags __attribute__((aligned(16))) = 0x04000000;
+        i32 flags = 0x04000000;
         i32 int_type = EdType_Int;
         if (created.reference == NULL || !created.reference->SetAttributeData(created.object, 1, int_type, &flags, 0)) {
-            EdMember member __attribute__((aligned(16)));
+            EdMember member;
             if (created.ed_class->FindMember(&member, created.object, 1, 1))
                 member.reference->SetAttributeData(member.object, 1, int_type, &flags, 0);
         }
@@ -6252,7 +6222,7 @@ i32 ClassObjectList::GetAveragePosition(VuVec &average) {
     i32 position_count = 0;
     for (ClassObjectListEntry *entry = first; entry != NULL; entry = entry->next) {
         // The original's local vector is 16-byte aligned.
-        VuVec position __attribute__((aligned(16)));
+        VuVec position;
         i32 position_type = EdType_VuVec;
         if (get_class_object_attribute(*entry, 8, position_type, &position, 0)) {
             average.x += position.x;
@@ -6286,7 +6256,7 @@ i32 ClassObjectList::GetAveragePosition(VuVec &average, float &radius) {
     i32 position_count = 0;
     VuVec positions[64];
     // The original keeps these locals in 16-byte aligned slots of a realigned frame.
-    float radii[64] __attribute__((aligned(16)));
+    float radii[64];
     for (ClassObjectListEntry *entry = first; entry != NULL && position_count < 64; entry = entry->next) {
         VuVec &position = positions[position_count];
         i32 position_type = EdType_VuVec;
@@ -6319,7 +6289,7 @@ i32 ClassObjectList::GetAveragePosition(VuVec &average, float &radius) {
 }
 
 void ClassEditor::FocusSelected() {
-    VuVec position __attribute__((aligned(16)));
+    VuVec position;
     f32 radius;
     if (selected_objects.GetAveragePosition(position, radius)) {
         theLevelEditor.background_colour[0] = position.x;
@@ -6351,7 +6321,7 @@ i32 ClassEditor::Editable(void *object, EdClass *object_class, i32 index) {
         return (class_filter >> index) & 1;
     }
     i32 short_type = EdType_Short;
-    EdMember member __attribute__((aligned(16)));
+    EdMember member;
     if (object_class->FindMember(&member, object, 256, 1)) {
         member.reference->GetAttributeData(member.object, 256, short_type, &scene, 0);
     }
@@ -6360,7 +6330,7 @@ i32 ClassEditor::Editable(void *object, EdClass *object_class, i32 index) {
 
 i32 ClassEditor::FindNearestObject(VuVec &origin, VuVec &direction, ClassObject &result, ClassObject &after,
                                    i32 filter) {
-    ClassObject candidates[16] __attribute__((aligned(16))) = {};
+    ClassObject candidates[16] = {};
     i32 candidate_count = 0;
     for (i32 class_index = 0; class_index < theRegistry.class_count; ++class_index) {
         EdClass *ed_class = &theRegistry.classes[class_index];
@@ -6405,7 +6375,7 @@ i32 ClassEditor::FindNearestObject(VuVec &origin, VuVec &direction, ClassObject 
             if (!Editable(object, ed_class, -1))
                 continue;
             // The original keeps the hit reference in a 16-byte aligned slot.
-            EdRef *reference __attribute__((aligned(16)));
+            EdRef *reference;
             f32 distance = ed_class->interface->DistanceToObject(origin, direction, object, &reference);
             if (distance < nearest_distance) {
                 nearest_class = ed_class;
@@ -6550,10 +6520,10 @@ i32 ClassEditor::FindNearestObject(VuVec &point, ClassObject &result, i32 filter
         for (void *object = interface->GetNextObject(NULL); object != NULL;
              object = ed_class->interface->GetNextObject(object)) {
             // The original keeps the lookup and position in 16-byte aligned slots.
-            EdMember member __attribute__((aligned(16)));
+            EdMember member;
             if (!ed_class->FindMember(&member, object, 8, 1))
                 continue;
-            VuVec position __attribute__((aligned(16)));
+            VuVec position;
             member.reference->GetAttributeData(member.object, 8, EdType_VuVec, &position, 0);
             f32 dx = position.x - point.x;
             f32 dy = position.y - point.y;
@@ -6569,9 +6539,9 @@ i32 ClassEditor::FindNearestObject(VuVec &point, ClassObject &result, i32 filter
     if (nearest_object != NULL && filter != 0) {
         f32 nearest_radius = NuFsqrt(nearest_distance);
         // The original keeps the radius and lookup in 16-byte aligned slots.
-        f32 radius __attribute__((aligned(16))) = 1.0f;
+        f32 radius = 1.0f;
         if ((nearest_class->flags & 0x40) != 0) {
-            EdMember member __attribute__((aligned(16)));
+            EdMember member;
             if (nearest_class->FindMember(&member, nearest_object, 0x40, 1))
                 member.reference->GetAttributeData(member.object, 0x40, EdType_Float, &radius, 0);
         }
@@ -6616,11 +6586,12 @@ void ClassEditor::cbEdClassSelectObjectMenu(eduimenu_s *parent, eduiitem_s *item
 }
 
 i32 CursorTool::Process(EdInputContext &input) {
+    char text[128];
     VuVec &origin = *reinterpret_cast<VuVec *>(input.reserved_00 + 0x20);
     VuVec &direction = *reinterpret_cast<VuVec *>(input.reserved_00 + 0x30);
-    ClassObject hover __attribute__((aligned(16))) = {NULL, NULL, NULL};
+    ClassObject hover = {NULL, NULL, NULL};
     const f32 extend_selection = input.GetHold(16);
-    VuVec end __attribute__((aligned(16)));
+    VuVec end;
     end.x = origin.x + direction.x;
     end.y = origin.y + direction.y;
     end.z = origin.z + direction.z;
@@ -6631,7 +6602,7 @@ i32 CursorTool::Process(EdInputContext &input) {
     if (theLevelEditor.field_0x30 == 0)
         return 0;
 
-    ClassObject after __attribute__((aligned(16))) = {NULL, NULL, NULL};
+    ClassObject after = {NULL, NULL, NULL};
     if (theClassEditor.selected_objects.count > 0) {
         ClassObjectListEntry *first = theClassEditor.selected_objects.first;
         after = *reinterpret_cast<ClassObject *>(&first->ed_class);
@@ -6642,8 +6613,7 @@ i32 CursorTool::Process(EdInputContext &input) {
             theClassEditor.FindNearestObject(origin, direction, hover, after, 1);
             theClassEditor.SelectObject(hover, static_cast<i32>(extend_selection) != 0);
         }
-        char text[128] __attribute__((aligned(16)));
-        char name[128] __attribute__((aligned(16)));
+        char name[128];
         if (!get_class_object_attribute(hover, 2, EdType_String, name, sizeof(name))) {
             theLevelEditor.AddInfoText(const_cast<char *>("object : no name"));
         } else {
@@ -6671,7 +6641,7 @@ i32 CursorTool::Process(EdInputContext &input) {
     return 0;
 }
 
-__attribute__((force_align_arg_pointer)) void ClassObject::GetName(char *destination, i32 size) {
+void ClassObject::GetName(char *destination, i32 size) {
     if (object == NULL) {
         NuStrNCpy(destination, "None", size);
         return;
@@ -6730,8 +6700,8 @@ void PropertyTool::RenderMenu(PropertyMenu *property_menu) {
     eduimenu_s *menu = property_menu->menu;
     if (property_menu->order == -1)
         AutoLocateMenu(property_menu);
-    VuVec start __attribute__((aligned(16)));
-    VuVec end __attribute__((aligned(16)));
+    VuVec start;
+    VuVec end;
     NuCameraCalcRay((static_cast<f32>(menu->x) + static_cast<f32>(menu->width) * 0.5f) / 640.0f,
                     (static_cast<f32>(menu->y) + static_cast<f32>(menu->height) * 0.125f) / 448.0f, &start.xyz,
                     &end.xyz, NULL);
@@ -6769,7 +6739,7 @@ void CursorTool::Render() {
 
 PropertyMenu *PropertyTool::CreatePropertyMenu(ClassObject &object) {
     PropertyMenu *property_menu = new (theMemoryManager.AllocPool(sizeof(PropertyMenu), 1)) PropertyMenu();
-    PropertyMenuMetrics metrics __attribute__((aligned(16))) = ediGetMenuStartMetrics();
+    PropertyMenuMetrics metrics = ediGetMenuStartMetrics();
     char name[64];
     char title[128];
 
@@ -7003,7 +6973,7 @@ void ClassEditor::Process(EdInputContext &input) {
     if (input.GetPress(39) != 0.0f) {
         ClassObjectListEntry *entry = selected_objects.first;
 
-        VuVec position __attribute__((aligned(16)));
+        VuVec position;
         i32 position_type = EdType_VuVec;
         if (entry->reference == NULL ||
             !entry->reference->GetAttributeData(entry->object, 8, position_type, &position, 0)) {
@@ -7024,7 +6994,7 @@ void ClassEditor::Process(EdInputContext &input) {
 }
 
 // The original realigns the incoming stack for its matrix and vector locals.
-__attribute__((force_align_arg_pointer)) i32 EdManRotate::RotateItem(EdInputContext &, ClassObjectList &objects,
+i32 EdManRotate::RotateItem(EdInputContext &, ClassObjectList &objects,
                                                                      i32 angle, i32 axis) {
     ClassObjectListEntry *entry = objects.first;
     VuVec average;
@@ -7115,7 +7085,7 @@ void ClassEditor::DrawObjectSphere(ClassObject &selected, i32 colour) {
         }
     }
     // The original places this matrix on a 16-byte-aligned stack slot.
-    VuMtx transform __attribute__((aligned(16)));
+    VuMtx transform;
     i32 matrix_type = EdType_VuMtx;
     if ((selected.reference == NULL ||
          selected.reference->GetAttributeData(selected.object, 0x10, matrix_type, &transform, 0) == 0) &&
@@ -7151,7 +7121,7 @@ void EdManipulator::Render(ClassObjectList &selected) {
     }
 }
 
-__attribute__((force_align_arg_pointer)) void EdManScale::Render(ClassObjectList &selected) {
+void EdManScale::Render(ClassObjectList &selected) {
     if (selected.count > 2)
         EdManipulator::Render(selected);
     VuVec average;
@@ -7251,13 +7221,12 @@ void SceneObjectHelper::SubRender() {
 }
 
 void *EdClass::FindObject(char *object_name) {
+    char name_buffer[256];
     void *object = interface->GetNextObject(NULL);
     while (object != NULL) {
         EdMember member;
         i32 string_type = EdType_String;
         if (FindMember(&member, object, 2, 1) != 0) {
-            // The original aligns the stack for this name buffer.
-            char name_buffer[256] __attribute__((aligned(16)));
             if (member.reference->GetAttributeData(member.object, 2, string_type, name_buffer, sizeof(name_buffer)) !=
                     0 &&
                 NuStrICmp(object_name, name_buffer) == 0) {
@@ -7509,6 +7478,7 @@ i32 LevelEditor::WriteStream(EdFileOutputStream &stream) {
 }
 
 i32 LevelEditor::ReadStream(EdFileInputStream &stream) {
+    i32 count;
     if (stream.BeginBlock("FileInfo") != NULL) {
         stream.SerialiseBuffer(&file_version, sizeof(file_version), 1);
         stream.EndBlock();
@@ -7518,8 +7488,6 @@ i32 LevelEditor::ReadStream(EdFileInputStream &stream) {
         stream.EndBlock();
     }
     if (stream.BeginBlock("Editors") != NULL) {
-        // The original keeps the editor count in a 16-byte aligned slot.
-        i32 count __attribute__((aligned(16)));
         stream.SerialiseBuffer(&count, sizeof(count), 1);
         for (i32 index = 0; index < count; ++index) {
             char const *name = stream.BeginBlock(NULL);
@@ -7743,7 +7711,10 @@ i32 BezierLinePos(VuVec &result, VuVec &start, VuVec &first_control, VuVec &end,
         if (difference < 0.0f)
             difference = -difference;
         if (!(difference > 0.01f)) {
-            *reinterpret_cast<BezierVec4Unaligned *>(&result) = *reinterpret_cast<BezierVec4 *>(&points[5]);
+            result.x = points[5].x;
+            result.y = points[5].y;
+            result.z = points[5].z;
+            result.w = points[5].w;
             return 1;
         }
         if (distance < length)
@@ -7752,7 +7723,10 @@ i32 BezierLinePos(VuVec &result, VuVec &start, VuVec &first_control, VuVec &end,
             t -= step;
         step *= 0.5f;
     }
-    *reinterpret_cast<BezierVec4Unaligned *>(&result) = *reinterpret_cast<BezierVec4 *>(&points[5]);
+    result.x = points[5].x;
+    result.y = points[5].y;
+    result.z = points[5].z;
+    result.w = points[5].w;
     return 1;
 }
 
@@ -7864,18 +7838,13 @@ i32 SplinePointList::GetNumPoints() {
     return point_count;
 }
 
-__attribute__((force_align_arg_pointer)) i32 SplinePointList::GetPoint(i32 index, VuVec &point) {
+i32 SplinePointList::GetPoint(i32 index, VuVec &point) {
     for (SplinePointBlock *block = first; block != NULL; block = block->next) {
         if (index < block->point_count) {
-#if defined(__i386__) && defined(__SSE__)
-            const VuVec &source = block->points[index];
-            __m128 lanes = _mm_loadl_pi(_mm_setzero_ps(), reinterpret_cast<const __m64 *>(&source));
-            lanes = _mm_loadh_pi(lanes, reinterpret_cast<const __m64 *>(&source.z));
-            _mm_storel_pi(reinterpret_cast<__m64 *>(&point), lanes);
-            _mm_storeh_pi(reinterpret_cast<__m64 *>(&point.z), lanes);
-#else
-            point = block->points[index];
-#endif
+            point.x = block->points[index].x;
+            point.y = block->points[index].y;
+            point.z = block->points[index].z;
+            point.w = block->points[index].w;
             return true;
         }
     }
@@ -7979,7 +7948,7 @@ void SplinePointList::Draw() {
         block->Draw();
 }
 
-__attribute__((force_align_arg_pointer)) i32 SplineKnotList::GetPoint(i32 index, VuVec &point) {
+i32 SplineKnotList::GetPoint(i32 index, VuVec &point) {
     SplineKnot *knot = first;
     while (index != 0 && knot != NULL) {
         knot = knot->next;
@@ -7990,14 +7959,10 @@ __attribute__((force_align_arg_pointer)) i32 SplineKnotList::GetPoint(i32 index,
         return false;
     }
 
-#if defined(__i386__) && defined(__SSE__)
-    __m128 lanes = _mm_loadl_pi(_mm_setzero_ps(), reinterpret_cast<const __m64 *>(&knot->position));
-    lanes = _mm_loadh_pi(lanes, reinterpret_cast<const __m64 *>(&knot->position.z));
-    _mm_storel_pi(reinterpret_cast<__m64 *>(&point), lanes);
-    _mm_storeh_pi(reinterpret_cast<__m64 *>(&point.z), lanes);
-#else
-    point = knot->position;
-#endif
+    point.x = knot->position.x;
+    point.y = knot->position.y;
+    point.z = knot->position.z;
+    point.w = knot->position.w;
     return true;
 }
 
@@ -8165,9 +8130,12 @@ i32 LevelEditor::LoadState(variptr_u *buffer, variptr_u *buffer_end, variptr_u *
 }
 
 i32 LevelEditor::Load(char *filename, variptr_u *buffer, variptr_u *buffer_end, i32 flags) {
-    MemoryBuffer source
-        __attribute__((aligned(16))) = {buffer, buffer_end, 0, static_cast<u32>(buffer_end->addr - buffer->addr)};
-    MemoryBuffer scratch __attribute__((aligned(16)));
+    MemoryBuffer source;
+    source.position = buffer;
+    source.end = buffer_end;
+    source.used = 0;
+    source.remaining = buffer_end->addr - buffer->addr;
+    MemoryBuffer scratch;
     scratch.position = NULL;
     scratch.end = NULL;
     if (editor_buffer_from_front == 0) {
@@ -8179,8 +8147,8 @@ i32 LevelEditor::Load(char *filename, variptr_u *buffer, variptr_u *buffer_end, 
         char *basename = NuStrRChr(filename, '/');
         i32 basename_length = NuStrLen(basename + 1);
         // The original keeps these name buffers 16-byte aligned and reuses their slots for the stream.
-        char scene_name[32] __attribute__((aligned(16)));
-        char directory[128] __attribute__((aligned(16)));
+        char scene_name[32];
+        char directory[128];
         NuStrNCpy(scene_name, basename + 1, basename_length - 3);
         NuStrNCpy(directory, filename, NuStrLen(filename) - basename_length);
         Placeable::CurrentLedFile = static_cast<i16>(FindSceneId(scene_name));
@@ -8599,19 +8567,16 @@ i32 EdTerrRay(VuVec &, VuVec &) {
     return 0;
 }
 
-__attribute__((force_align_arg_pointer)) void SplineObject::DropPoint(VuVec &point) {
+void SplineObject::DropPoint(VuVec &point) {
     if (drop != 0) {
         VuVec start = point;
         point.y -= 10.0f;
         VuVec direction{0.0f, -1000.0f, 0.0f, 1.0f};
         if (EdTerrRay(start, direction) != 0) {
-#if defined(__i386__) && defined(__SSE__)
-            __m128 lanes = _mm_load_ps(&start.x);
-            _mm_storel_pi(reinterpret_cast<__m64 *>(&point), lanes);
-            _mm_storeh_pi(reinterpret_cast<__m64 *>(&point.z), lanes);
-#else
-            point = start;
-#endif
+            point.x = start.x;
+            point.y = start.y;
+            point.z = start.z;
+            point.w = start.w;
         }
     }
 }
@@ -8913,25 +8878,19 @@ void EdRefKnot::SetMemberData(void *object, i32 type, void *data, i32 data_size,
             break;
         }
         case static_cast<i32>(0x80000004): {
-#if defined(__SSE__)
-            const __m64 *source = reinterpret_cast<const __m64 *>(data);
-            __m128 lanes = _mm_loadh_pi(_mm_loadl_pi(_mm_setzero_ps(), source), source + 1);
-            _mm_storel_pi(reinterpret_cast<__m64 *>(&knot->in_tangent), lanes);
-            _mm_storeh_pi(reinterpret_cast<__m64 *>(&knot->in_tangent) + 1, lanes);
-#else
-            knot->in_tangent = *static_cast<VuVec *>(data);
-#endif
+            const VuVec *source = static_cast<VuVec *>(data);
+            knot->in_tangent.x = source->x;
+            knot->in_tangent.y = source->y;
+            knot->in_tangent.z = source->z;
+            knot->in_tangent.w = source->w;
             break;
         }
         case static_cast<i32>(0x80000005): {
-#if defined(__SSE__)
-            const __m64 *source = reinterpret_cast<const __m64 *>(data);
-            __m128 lanes = _mm_loadh_pi(_mm_loadl_pi(_mm_setzero_ps(), source), source + 1);
-            _mm_storel_pi(reinterpret_cast<__m64 *>(&knot->out_tangent), lanes);
-            _mm_storeh_pi(reinterpret_cast<__m64 *>(&knot->out_tangent) + 1, lanes);
-#else
-            knot->out_tangent = *static_cast<VuVec *>(data);
-#endif
+            const VuVec *source = static_cast<VuVec *>(data);
+            knot->out_tangent.x = source->x;
+            knot->out_tangent.y = source->y;
+            knot->out_tangent.z = source->z;
+            knot->out_tangent.w = source->w;
             break;
         }
         default:
@@ -9070,7 +9029,7 @@ f32 KnotHelper::DistanceToObject(VuVec &origin, VuVec &direction, void *object, 
 }
 
 // The original realigns the stack for its local locator vectors.
-__attribute__((force_align_arg_pointer)) i32 EdManipulator::SelectAxis(EdInputContext &input, VuVec &origin,
+i32 EdManipulator::SelectAxis(EdInputContext &input, VuVec &origin,
                                                                        VuVec &first_axis, VuVec &second_axis,
                                                                        VuMtx *matrix) {
     VuVec locators[8];
@@ -9190,7 +9149,7 @@ __attribute__((force_align_arg_pointer)) i32 EdManipulator::SelectAxis(EdInputCo
 }
 
 // The original realigns the stack for its matrix and vector locals.
-__attribute__((force_align_arg_pointer)) i32 EdManScale::Process(EdInputContext &input, ClassObjectList &selected) {
+i32 EdManScale::Process(EdInputContext &input, ClassObjectList &selected) {
     VuVec projected;
     EdManipulator::Process(input, selected);
     VuVec average;
@@ -9309,7 +9268,7 @@ __attribute__((force_align_arg_pointer)) i32 EdManScale::Process(EdInputContext 
     return axis != 0;
 }
 
-__attribute__((force_align_arg_pointer)) i32 EdManMove::Process(EdInputContext &input, ClassObjectList &selected) {
+i32 EdManMove::Process(EdInputContext &input, ClassObjectList &selected) {
     EdManipulator::Process(input, selected);
     VuVec position;
     if (selected.GetAveragePosition(position) == 0)
@@ -9473,9 +9432,9 @@ i32 EdManipulator::SelectRotator(EdInputContext &input, VuVec &center, VuVec &pl
         VuVec far_point;
         VuVec near_point;
         VuVec normals[3];
-    } hits __attribute__((aligned(16)));
+    } hits;
     VuVec &near_point = hits.near_point;
-    VuVec chosen __attribute__((aligned(16)));
+    VuVec chosen;
     f32 scale = Scale;
     i32 *selected_axis = reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 0x0c);
     i32 *start_angle = reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 0x60);
@@ -9520,7 +9479,10 @@ i32 EdManipulator::SelectRotator(EdInputContext &input, VuVec &center, VuVec &pl
         f32 distance = NuVecMag(&difference.xyz);                                                                      \
         if (distance < 0.05f && distance < nearest_distance) {                                                         \
             nearest_distance = distance;                                                                               \
-            *reinterpret_cast<BezierVec4 *>(&chosen) = *reinterpret_cast<BezierVec4 *>(&point);                        \
+            chosen.x = point.x;                                                                                        \
+            chosen.y = point.y;                                                                                        \
+            chosen.z = point.z;                                                                                        \
+            chosen.w = point.w;                                                                                        \
             axis = candidate;                                                                                          \
         }                                                                                                              \
     }
@@ -9564,10 +9526,16 @@ i32 EdManipulator::SelectRotator(EdInputContext &input, VuVec &center, VuVec &pl
         }
         *selected_axis = 0;
         *start_angle = 0;
-        *reinterpret_cast<BezierVec4Unaligned *>(selected_plane) = (BezierVec4){0.0f, 0.0f, 0.0f, 1.0f};
+selected_plane->x = 0.0f;
+        selected_plane->y = 0.0f;
+        selected_plane->z = 0.0f;
+        selected_plane->w = 1.0f;
         *last_angle = 0;
         *angle_delta = 0;
-        *reinterpret_cast<BezierVec4Unaligned *>(secondary_plane) = (BezierVec4){0.0f, 0.0f, 0.0f, 1.0f};
+secondary_plane->x = 0.0f;
+        secondary_plane->y = 0.0f;
+        secondary_plane->z = 0.0f;
+        secondary_plane->w = 1.0f;
         return axis;
     }
     plane.x = selected_plane->x;

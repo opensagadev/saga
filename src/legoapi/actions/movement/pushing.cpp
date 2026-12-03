@@ -167,9 +167,6 @@ extern "C" {
 extern u32 flagremaptab[32][2];
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];

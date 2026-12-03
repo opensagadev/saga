@@ -44,15 +44,15 @@ static void EndBolt_EwokTorpedo(BOLT_s *);
 
 #include "legoapi/items/collect/bolttypes_lsw.inc"
 
-static __used__ void UpdateBolt_Geonosian(BOLT_s *bolt);
-static __used__ void EndBolt_EwokTorpedo(BOLT_s *bolt);
+static void UpdateBolt_Geonosian(BOLT_s *bolt);
+static void EndBolt_EwokTorpedo(BOLT_s *bolt);
 extern void (*FS_Callback)(char *, char *);
 
-static __used__ void EndBolt_EwokTorpedo(BOLT_s *bolt) {
+static void EndBolt_EwokTorpedo(BOLT_s *bolt) {
     Detonate(&bolt->position, 0);
 }
 
-static __used__ void UpdateBolt_Geonosian(BOLT_s *bolt) {
+static void UpdateBolt_Geonosian(BOLT_s *bolt) {
     WORLDINFO_s *world = WorldInfo_CurrentlyActive();
     i32 effect = world->debris_sys->entries[85].effect;
     if (effect != -1)

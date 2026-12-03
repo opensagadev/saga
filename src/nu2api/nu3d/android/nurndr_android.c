@@ -1000,7 +1000,7 @@ extern "C" {
                 b.z = radius;
                 if (NuRndrShadPolDat[i].y_rotation || NuRndrShadPolDat[i].z_rotation ||
                     NuRndrShadPolDat[i].x_rotation) {
-                    NUMTX matrix __attribute__((aligned(16)));
+                    NUMTX matrix;
                     NuMtxSetIdentity(&matrix);
                     if (NuRndrShadPolDat[i].y_rotation)
                         NuMtxRotateY(&matrix, (i16)NuRndrShadPolDat[i].y_rotation);

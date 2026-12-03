@@ -54,12 +54,6 @@
 
 i32 openlevels = 0;
 
-#if defined(__i386__) && defined(__SSE__)
-#include <xmmintrin.h>
-#endif
-#if defined(__i386__) && defined(__SSE2__)
-#include <emmintrin.h>
-#endif
 
 struct APICHARACTERMODELLIST_s;
 

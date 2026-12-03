@@ -1309,7 +1309,7 @@ void DrawStatusScreen(WORLDINFO_s *) {
             DrawStatusIcons(status, icon_y, iconalphaoverride >= 0.0f ? iconalphaoverride : alpha);
         }
     } else {
-        char time[256] __attribute__((aligned(16)));
+        char time[256];
         const f32 remaining = MAX(0.0f, 6.0f - GameTimer.time_elapsed);
         Text_MakeTime(remaining, 0, 0, 0, time);
         const f32 y_phase = NuFmod(GameTimer.time_elapsed, 0.5f);

@@ -82,14 +82,14 @@
 
 extern i32 LevFlag[4];
 // The original keeps this scale in an aligned vector slot and copies it with movaps.
-static spacelevel_scale_s STARFIGHTERDRAWSCALE __attribute__((aligned(16)));
+static spacelevel_scale_s STARFIGHTERDRAWSCALE;
 NUVEC Jetpos = {0.15f, 0.08f, 0.32f};
 // Four debug door keys start enabled and are restored by each restart.
-i32 DogDebKey[4] __attribute__((aligned(16))) = {-1, -1, -1, -1};
+i32 DogDebKey[4] = {-1, -1, -1, -1};
 struct quickboltinfo;
 static NUVEC4 RadialMoveCentre;
-static __used__ f32 RadialPlayerRadius[2];
-static __used__ f32 MaxRadialCamY;
+static f32 RadialPlayerRadius[2];
+static f32 MaxRadialCamY;
 
 f32 MissileDist = -3.0f;
 static NUVEC4 PlayerPos, PlayerVel;
@@ -1255,14 +1255,12 @@ void ChrisAfterBurnerCam(nuvec_s *, nuvec_s *camera) {
 }
 
 void ChrisRadialCam(nuvec_s *position, nuvec_s *target) {
-    // The original keeps both deltas and the new target at 16-byte aligned stack addresses.
     const f32 position_y = position->y;
-    NUVEC new_target __attribute__((aligned(16)));
+    NUVEC new_target;
     new_target.y = target->y;
-    NUVEC position_delta
-        __attribute__((aligned(16))) = {position->x - RadialMoveCentre.x, 0.0f, position->z - RadialMoveCentre.z};
+    NUVEC position_delta = {position->x - RadialMoveCentre.x, 0.0f, position->z - RadialMoveCentre.z};
     const f32 position_radius = NuVecMag(&position_delta);
-    NUVEC origin_delta __attribute__((aligned(16))) = {0.0f - RadialMoveCentre.x, 0.0f, 0.0f - RadialMoveCentre.z};
+    NUVEC origin_delta = {0.0f - RadialMoveCentre.x, 0.0f, 0.0f - RadialMoveCentre.z};
     const f32 origin_radius = NuVecMag(&origin_delta);
     RadialPlayerRadius[0] = origin_radius;
 

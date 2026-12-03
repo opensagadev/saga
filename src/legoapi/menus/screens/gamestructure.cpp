@@ -954,7 +954,7 @@ void MenuUpdateStore(MENU_s *menu) {
         if (time < 8.0f) {
             const f32 trigger = 8.0f - (position.y + 1.0f) * 4.0f;
             if (time >= trigger && time - FRAMETIME < trigger) {
-                VuVec pulse __attribute__((aligned(16))) = VuVec(position.x, position.y, 1.0f, 1.0f);
+                VuVec pulse = VuVec(position.x, position.y, 1.0f, 1.0f);
                 MechSystems::Get()->NewRadarPulse(pulse, false);
             }
         }

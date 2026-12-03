@@ -114,8 +114,8 @@
 #include "nu2api/nu3d/nurendercontext.h"
 #include "nu2api/nusound/nusound.h"
 
-static __used__ int icomp(const void *left, const void *right);
-static __used__ i32 sort32a(void const *left, void const *right);
+static int icomp(const void *left, const void *right);
+static i32 sort32a(void const *left, void const *right);
 
 extern i32 LevFlag[4];
 
@@ -211,7 +211,7 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -269,7 +269,7 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 

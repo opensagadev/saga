@@ -85,7 +85,7 @@ static AISYSALL_CLONE_ATTR2_SSE u32 CalculateRightIntersection(f32 object_radius
                                                                f32 shared_radius, AIPATHNODE *after, NUVEC *result)
     __asm__("_ZL26CalculateRightIntersectionP11APIOBJECT_sP11AIPATHCNX_sS2_iiP12AIPATHNODE_sS4_S4_P7nuvec_s.isra.50");
 
-static __attribute__((noinline, noclone)) u32 CalculateIntersection(AISYS *system, AIPACKET *packet, APIOBJECT *object,
+static u32 CalculateIntersection(AISYS *system, AIPACKET *packet, APIOBJECT *object,
                                                                     AIPATHCNX *current_connection,
                                                                     AIPATHCNX *target_connection);
 
@@ -145,7 +145,7 @@ static bool ActionValidOpponent(GameObject_s *opponent) {
 static i32 Action_Idle(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, i32 param_count,
                        i32 is_first_time, f32 elapsed);
 
-__used__ static i32 Action_DontPush(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_DontPush(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                     i32 param_4, i32 param_5, f32 param_6) {
     (void)sys;
     (void)processor;
@@ -163,37 +163,37 @@ __used__ static i32 Action_DontPush(AISYS *sys, AISCRIPTPROCESS *processor, AIPA
     return 1;
 }
 
-__used__ static i32 Action_GoToNode(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_GoToNode(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                     i32 param_count, i32 first_time, f32 elapsed);
 
-__used__ static i32 Action_SetParam(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_SetParam(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                     i32 param_count, i32, f32);
 
-__used__ static i32 Action_BlockPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_BlockPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                      i32 param_4, i32 param_5, f32 param_6);
 
-__used__ static i32 Action_NoShadows(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_NoShadows(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                      i32 param_4, i32 param_5, f32 param_6);
 
-__used__ static i32 Action_NoTerrain(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_NoTerrain(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                      i32 param_4, i32 param_5, f32 param_6);
 
-__used__ static i32 Action_FacePlayer(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_FacePlayer(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                       i32 param_count, i32 first_time, f32 elapsed);
 
-__used__ static i32 Action_FollowPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_FollowPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                       i32 param_count, i32 is_first_time, f32 elapsed);
 
-__used__ static i32 Action_GoToOrigin(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_GoToOrigin(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                       i32 param_count, i32 first_time, f32 elapsed);
 
-__used__ static i32 Action_NoLosCheck(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_NoLosCheck(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                       i32 param_4, i32 param_5, f32 param_6);
 
 static i32 Action_ResetTimer(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, i32 param_count,
                              i32 is_first_time, f32);
 
-__used__ static i32 Action_SetLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_SetLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                       i32 param_4, i32 param_5, f32 param_6) {
     (void)param_6;
     if (packet == NULL || packet->owner == NULL || packet->owner->apiobj.objptr == NULL ||
@@ -241,71 +241,71 @@ __used__ static i32 Action_SetLocator(AISYS *sys, AISCRIPTPROCESS *processor, AI
     return 1;
 }
 
-__used__ static i32 Action_FaceLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_FaceLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                        i32 param_count, i32 first_time, f32 elapsed);
 
 static i32 Action_FlatTerrain(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char **params, i32 param_count,
                               i32 first_time, f32);
 
-__used__ static i32 Action_GoToLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_GoToLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                        i32 param_count, i32 is_first_time, f32 elapsed);
 
-__used__ static i32 Action_RequiresLOS(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_RequiresLOS(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                        i32 param_4, i32 param_5, f32 param_6);
 
-__used__ static i32 Action_CanSeeBehind(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_CanSeeBehind(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                         i32 param_4, i32 param_5, f32 param_6);
 
-__used__ static i32 Action_FaceOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_FaceOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                         i32 param_count, i32 first_time, f32 elapsed);
 
-__used__ static i32 Action_SetInterrupt(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_SetInterrupt(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                         i32 param_count, i32 is_first_time, f32);
 
-__used__ static i32 Action_ResetToOrigin(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_ResetToOrigin(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                          i32 param_4, i32 param_5, f32 param_6);
 
-__used__ static i32 Action_ReturnToState(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *, char **, i32, i32, f32);
+static i32 Action_ReturnToState(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *, char **, i32, i32, f32);
 
-__used__ static i32 Action_SetMoveRadius(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_SetMoveRadius(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                          i32 param_4, i32 param_5, f32 param_6);
 
 static i32 Action_ShadowTerrain(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char **params, i32 param_count,
                                 i32 first_time, f32);
 
-__used__ static i32 Action_ClearInterrupt(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *, char **params,
+static i32 Action_ClearInterrupt(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *, char **params,
                                           i32 param_count, i32 is_first_time, f32);
 
-__used__ static i32 Action_FollowOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_FollowOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                           i32 param_count, i32 first_time, f32);
 
-__used__ static i32 Action_GoToNodeRandom(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_GoToNodeRandom(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                           i32 param_count, i32 first_time, f32 elapsed);
 
-__used__ static i32 Action_SetHearDistance(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_SetHearDistance(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                            i32 param_4, i32 param_5, f32 param_6);
 
-__used__ static i32 Action_SetViewDistance(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_SetViewDistance(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                            i32 param_4, i32 param_5, f32 param_6);
 
-__used__ static i32 Action_CheckWallSplines(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_CheckWallSplines(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                             i32 param_4, i32 param_5, f32 param_6);
 
 static i32 Action_MoveAwayFromNode(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                    i32 param_count, i32 first_time, f32);
 
-__used__ static i32 Action_SetMaxViewHeight(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_SetMaxViewHeight(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                             i32 param_4, i32 param_5, f32 param_6);
 
-__used__ static i32 Action_SetMinViewHeight(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_SetMinViewHeight(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                             i32 param_4, i32 param_5, f32 param_6);
 
-__used__ static i32 Action_SetReturnToState(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *, char **params,
+static i32 Action_SetReturnToState(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *, char **params,
                                             i32 param_count, i32 is_first_time, f32);
 
 static f32 Condition_IAm(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *arg, void *void_arg);
 
-__used__ static f32 Condition_Param(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char *arg, void *);
+static f32 Condition_Param(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char *arg, void *);
 
 static f32 Condition_Timer(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *, char *, void *);
 static f32 Condition_OnPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *);
@@ -317,7 +317,7 @@ extern "C" i32 party_under_cover;
 static f32 Condition_GotOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *);
 static f32 Condition_InLevelNode(AISYS *sys, AISCRIPTPROCESS *, AIPACKET *packet, char *, void *void_arg);
 
-__used__ static f32 Condition_InterruptID(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *, char *, void *);
+static f32 Condition_InterruptID(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *, char *, void *);
 
 static f32 Condition_OriginRange(AISYS *sys, AISCRIPTPROCESS *, AIPACKET *packet, char *, void *);
 static f32 Condition_PathBlocked(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *);
@@ -347,7 +347,7 @@ static i32 Action_SetCircleDirection(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s 
 static i32 Action_MoveAwayFromOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params,
                                        i32 param_count, i32 first_time, f32);
 
-static __used__ i32 Action_IgnoreWallSplines(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **params,
+static i32 Action_IgnoreWallSplines(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **params,
                                              i32 param_count, i32 first_time, f32);
 
 static i32 Action_DontUseShadowTerrain(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **params,
@@ -359,7 +359,7 @@ static i32 Action_SetFullPathSearch(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *
 static i32 Action_SetRespawnLocator(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params,
                                     i32 param_count, i32 first_time, f32);
 
-static __used__ i32 Action_OverrideAnimation(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params,
+static i32 Action_OverrideAnimation(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params,
                                              i32 param_count, i32 first_time, f32);
 
 static i32 Action_PathConnectionObstacle(AISYS_s *sys, AISCRIPTPROCESS_s *, AIPACKET_s *, char **params,
@@ -371,7 +371,7 @@ static i32 Action_PathConnectionMaxLength(AISYS_s *sys, AISCRIPTPROCESS_s *proce
 static i32 Action_SetIgnoreAntinodes(AISYS_s *sys, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **params,
                                      i32 param_count, i32 first_time, f32);
 
-static __used__ i32 Action_NotifyStateChange(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s *, char **params,
+static i32 Action_NotifyStateChange(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s *, char **params,
                                              i32 param_count, i32, f32);
 
 static void *Condition_LocatorRangeInit(AISYS *sys, char *arg, AISCRIPT *) {
@@ -926,8 +926,8 @@ static AIPACKET *AiEvalExpressionPacket;
 
 static const u32 iAISysPathColoursG[5] = {0xffff0000, 0xff00ff00, 0xff00ffff, 0xffff00ff, 0xffffff00};
 
-static __used__ i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT *leader);
-static __used__ i32 RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT *leader);
+static i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT *leader);
+static i32 RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT *leader);
 static void AISysCheckAntinode_Rectangle(APIOBJECT *object, AIANTINODE *antinode, NUVEC *difference, f32 radius);
 static void AISysCheckAntinode_Ellipse(APIOBJECT *object, AIANTINODE *antinode, NUVEC *difference, f32 radius);
 static void AISysCheckAntinode_Circle(APIOBJECT *object, AIANTINODE *antinode, NUVEC *difference, f32 radius);
@@ -1594,12 +1594,12 @@ extern "C" void creatureEditor_RenderAllCreatures();
 // Item colours shared by the AI editors.
 static u32 attr[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
 
-static __used__ void areaEditor_cbDeleteArea(eduimenu_s *menu, eduiitem_s *, unsigned int);
-static __used__ void areaEditor_cbRenameArea(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void areaEditor_cbCancelRenameMenu(eduimenu_s *menu, eduimenu_s *);
-static __used__ void areaEditor_cbRenameAreaMenu(eduimenu_s *parent, eduiitem_s *, unsigned int);
-static __used__ void areaEditor_cbAreaCylinderToggle(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void pathEditor_cbCancelDeleteAreaMenu(eduimenu_s *, eduimenu_s *);
+static void areaEditor_cbDeleteArea(eduimenu_s *menu, eduiitem_s *, unsigned int);
+static void areaEditor_cbRenameArea(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void areaEditor_cbCancelRenameMenu(eduimenu_s *menu, eduimenu_s *);
+static void areaEditor_cbRenameAreaMenu(eduimenu_s *parent, eduiitem_s *, unsigned int);
+static void areaEditor_cbAreaCylinderToggle(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void pathEditor_cbCancelDeleteAreaMenu(eduimenu_s *, eduimenu_s *);
 
 void areaEditor_Enter();
 
@@ -1788,46 +1788,46 @@ struct nuvec_s;
 void pathEditorDrawNode(NUVEC *position, f32 radius, f32 lower_height, f32 upper_height, u32 colour, numtl_s *material,
                         i32 segments, i32 solid);
 
-static __used__ void pathEditor_cbCreatePath(eduimenu_s *, eduiitem_s *, u32);
-static __used__ void pathEditor_cbDeletePath(eduimenu_s *parent, eduiitem_s *item, u32);
-static __used__ void pathEditor_cbRenameNode(eduimenu_s *, eduiitem_s *item, u32);
-static __used__ void pathEditor_cbRenamePath(eduimenu_s *, eduiitem_s *item, u32);
-static __used__ void pathEditor_cbCancelRenamePathMenu(eduimenu_s *, eduimenu_s *);
-static __used__ void pathEditor_cbCancelRenameNodeMenu(eduimenu_s *, eduimenu_s *);
-static __used__ void pathEditor_cbCancelSelectMenu(eduimenu_s *, eduimenu_s *);
-static __used__ void pathEditor_cbSetCurrentPath(eduimenu_s *, eduiitem_s *, u32);
-static __used__ void pathEditor_cbSetShareNode(eduimenu_s *, eduiitem_s *item, u32);
-static __used__ void pathEditor_cbShareNodeMenu(eduimenu_s *parent, eduiitem_s *, u32);
-static __used__ void pathEditor_cbCnxFlagsToggle(eduimenu_s *, eduiitem_s *item, u32);
-static __used__ void pathEditor_cbDeletePathNode(eduimenu_s *, eduiitem_s *item, u32);
-static __used__ void pathEditor_cbRenameNodeMenu(eduimenu_s *parent, eduiitem_s *, u32);
-static __used__ void pathEditor_cbRenamePathMenu(eduimenu_s *parent, eduiitem_s *, u32);
-static __used__ void pathEditor_cbSelectPathMenu(eduimenu_s *parent, eduiitem_s *, u32);
-static __used__ void pathEditor_cbSetCurrentPath(eduimenu_s *, eduiitem_s *item, u32);
-static __used__ void pathEditor_cbNodeFlagsToggle(eduimenu_s *, eduiitem_s *item, u32);
-static __used__ void pathEditor_cbCancelSelectMenu(eduimenu_s *menu, eduimenu_s *);
-static __used__ void pathEditor_cbDisconnectPathNode(eduimenu_s *, eduiitem_s *item, u32);
-static __used__ void pathEditor_cbCancelDeleteNodeMenu(eduimenu_s *, eduimenu_s *);
-static __used__ void pathEditor_cbCancelRenameNodeMenu(eduimenu_s *menu, eduimenu_s *);
-static __used__ void pathEditor_cbCancelRenamePathMenu(eduimenu_s *menu, eduimenu_s *);
-static __used__ void pathEditor_cbDrawWallsplinesToggle(eduimenu_s *, eduiitem_s *item, u32);
-static __used__ void pathEditor_cbCancelDisconnectNodeMenu(eduimenu_s *, eduimenu_s *);
-static __used__ void routeEditor_cbCancelRouteUsers(eduimenu_s *, eduimenu_s *);
-static __used__ void routeEditor_cbSetRouteUsers(eduimenu_s *, eduiitem_s *, u32);
-static __used__ void routeEditor_cbRouteUsers(eduimenu_s *parent, eduiitem_s *, u32);
-static __used__ void routeEditor_cbCreateRoute(eduimenu_s *, eduiitem_s *, u32);
-static __used__ void routeEditor_cbDeleteRoute(eduimenu_s *parent, eduiitem_s *item, u32);
-static __used__ void routeEditor_cbRenameRoute(eduimenu_s *, eduiitem_s *item, u32);
-static __used__ void routeEditor_cbCancelRenameRouteMenu(eduimenu_s *, eduimenu_s *);
-static __used__ void routeEditor_cbSetRouteUsers(eduimenu_s *, eduiitem_s *item, u32);
-static __used__ void routeEditor_cbRenameRouteMenu(eduimenu_s *parent, eduiitem_s *, u32);
-static __used__ void routeEditor_cbCancelRouteUsers(eduimenu_s *menu, eduimenu_s *);
-static __used__ void routeEditor_cbCancelRenameRouteMenu(eduimenu_s *menu, eduimenu_s *);
+static void pathEditor_cbCreatePath(eduimenu_s *, eduiitem_s *, u32);
+static void pathEditor_cbDeletePath(eduimenu_s *parent, eduiitem_s *item, u32);
+static void pathEditor_cbRenameNode(eduimenu_s *, eduiitem_s *item, u32);
+static void pathEditor_cbRenamePath(eduimenu_s *, eduiitem_s *item, u32);
+static void pathEditor_cbCancelRenamePathMenu(eduimenu_s *, eduimenu_s *);
+static void pathEditor_cbCancelRenameNodeMenu(eduimenu_s *, eduimenu_s *);
+static void pathEditor_cbCancelSelectMenu(eduimenu_s *, eduimenu_s *);
+static void pathEditor_cbSetCurrentPath(eduimenu_s *, eduiitem_s *, u32);
+static void pathEditor_cbSetShareNode(eduimenu_s *, eduiitem_s *item, u32);
+static void pathEditor_cbShareNodeMenu(eduimenu_s *parent, eduiitem_s *, u32);
+static void pathEditor_cbCnxFlagsToggle(eduimenu_s *, eduiitem_s *item, u32);
+static void pathEditor_cbDeletePathNode(eduimenu_s *, eduiitem_s *item, u32);
+static void pathEditor_cbRenameNodeMenu(eduimenu_s *parent, eduiitem_s *, u32);
+static void pathEditor_cbRenamePathMenu(eduimenu_s *parent, eduiitem_s *, u32);
+static void pathEditor_cbSelectPathMenu(eduimenu_s *parent, eduiitem_s *, u32);
+static void pathEditor_cbSetCurrentPath(eduimenu_s *, eduiitem_s *item, u32);
+static void pathEditor_cbNodeFlagsToggle(eduimenu_s *, eduiitem_s *item, u32);
+static void pathEditor_cbCancelSelectMenu(eduimenu_s *menu, eduimenu_s *);
+static void pathEditor_cbDisconnectPathNode(eduimenu_s *, eduiitem_s *item, u32);
+static void pathEditor_cbCancelDeleteNodeMenu(eduimenu_s *, eduimenu_s *);
+static void pathEditor_cbCancelRenameNodeMenu(eduimenu_s *menu, eduimenu_s *);
+static void pathEditor_cbCancelRenamePathMenu(eduimenu_s *menu, eduimenu_s *);
+static void pathEditor_cbDrawWallsplinesToggle(eduimenu_s *, eduiitem_s *item, u32);
+static void pathEditor_cbCancelDisconnectNodeMenu(eduimenu_s *, eduimenu_s *);
+static void routeEditor_cbCancelRouteUsers(eduimenu_s *, eduimenu_s *);
+static void routeEditor_cbSetRouteUsers(eduimenu_s *, eduiitem_s *, u32);
+static void routeEditor_cbRouteUsers(eduimenu_s *parent, eduiitem_s *, u32);
+static void routeEditor_cbCreateRoute(eduimenu_s *, eduiitem_s *, u32);
+static void routeEditor_cbDeleteRoute(eduimenu_s *parent, eduiitem_s *item, u32);
+static void routeEditor_cbRenameRoute(eduimenu_s *, eduiitem_s *item, u32);
+static void routeEditor_cbCancelRenameRouteMenu(eduimenu_s *, eduimenu_s *);
+static void routeEditor_cbSetRouteUsers(eduimenu_s *, eduiitem_s *item, u32);
+static void routeEditor_cbRenameRouteMenu(eduimenu_s *parent, eduiitem_s *, u32);
+static void routeEditor_cbCancelRouteUsers(eduimenu_s *menu, eduimenu_s *);
+static void routeEditor_cbCancelRenameRouteMenu(eduimenu_s *menu, eduimenu_s *);
 
-static __used__ i32 routeEditor_AddToRoute(EDAIPATHNODE_s *node, EDAIPATHNODE_s *other) __asm__(
+static i32 routeEditor_AddToRoute(EDAIPATHNODE_s *node, EDAIPATHNODE_s *other) __asm__(
     "_ZL22routeEditor_AddToRouteP14EDAIPATHNODE_sS0_.part.7");
 
-static __used__ i32 routeEditor_AddToRoute(EDAIPATHNODE_s *node, EDAIPATHNODE_s *other);
+static i32 routeEditor_AddToRoute(EDAIPATHNODE_s *node, EDAIPATHNODE_s *other);
 static void pathEditor_DestroySharedNode(EDAISHAREDPATHNODE_s *shared);
 
 static inline i32 pathEditor_FirstFreeConnection(EDAIPATHNODE_s *node) {
@@ -1942,13 +1942,7 @@ static i32 &antinode_rotation_repeat() {
     return *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(aieditor) + 0x36934);
 }
 
-#if defined(__i386__)
-#define EDANTINODE_REGPARM1 __attribute__((regparm(1)))
-#else
-#define EDANTINODE_REGPARM1
-#endif
-static __attribute__((noinline,
-                      force_align_arg_pointer)) EDANTINODE_REGPARM1 EDANTINODE_s *CreateAntinode(nuvec_s *position);
+static EDANTINODE_s *CreateAntinode(nuvec_s *position);
 
 void antinodeEditor_Enter();
 
@@ -1956,12 +1950,12 @@ static void antinodeEditor_cbSelectType(eduimenu_s *parent, eduiitem_s *, unsign
 static void antinodeEditor_cbDeleteAntinode(eduimenu_s *, eduiitem_s *item, unsigned int);
 static void antinodeEditor_cbCancelDeleteAntinodeMenu(eduimenu_s *, eduimenu_s *);
 
-static __attribute__((force_align_arg_pointer)) EDANTINODE_REGPARM1 void
+static void
 antinodeEditor_AntinodeMoved(EDANTINODE_s *node);
 
-static __used__ void aieditor_cbSetEditorMode(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void aieditor_cbCancelSelectEditorMode(eduimenu_s *menu, eduimenu_s *);
-static __used__ void aieditor_cbCancelSaveMenu(eduimenu_s *, eduiitem_s *, unsigned int);
+static void aieditor_cbSetEditorMode(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void aieditor_cbCancelSelectEditorMode(eduimenu_s *menu, eduimenu_s *);
+static void aieditor_cbCancelSaveMenu(eduimenu_s *, eduiitem_s *, unsigned int);
 
 extern "C" {
     typedef void AIEDITORMOVEPLAYERS(NUVEC *position);
@@ -1974,7 +1968,7 @@ void InitFn_AIEditorMovePlayers(AIEDITORMOVEPLAYERS *function);
 i32 aieditor_Register(const char *name, void (*enter)(), void (*callback_24)(), void (*callback_28)(),
                           void (*leave)());
 
-__attribute__((force_align_arg_pointer)) void aieditor_SetCurrentScript(char *name,
+void aieditor_SetCurrentScript(char *name,
                                                                             const AIEditorScriptSelection *selection);
 } // extern "C"
 
@@ -1999,15 +1993,15 @@ __attribute__((force_align_arg_pointer)) void aieditor_SetCurrentScript(char *na
 struct EDCREATURE_s;
 struct AIPATHSYS_s;
 
-static inline __attribute__((always_inline)) NULISTHDR *creatureEditor_AreaList() {
+static inline NULISTHDR *creatureEditor_AreaList() {
     return &aieditor->area_list;
 }
 
-static inline __attribute__((always_inline)) NULISTHDR *creatureEditor_LocatorList() {
+static inline NULISTHDR *creatureEditor_LocatorList() {
     return &aieditor->locators;
 }
 
-static inline __attribute__((always_inline)) CreatureEditorRecord *creatureEditor_Current() {
+static inline CreatureEditorRecord *creatureEditor_Current() {
     return reinterpret_cast<CreatureEditorRecord *>(aieditor->mode_selection_36930);
 }
 
@@ -2029,14 +2023,9 @@ static void creatureEditor_cb_max_n_respawns(eduimenu_s *, eduiitem_s *, u32);
 static void creatureEditor_cb_min_t_respawn(eduimenu_s *, eduiitem_s *, u32);
 static void creatureEditor_cb_max_t_respawn(eduimenu_s *, eduiitem_s *, u32);
 
-#if defined(__i386__)
-#define CREATURE_EDITOR_REGPARM2 __attribute__((regparm(2)))
-#else
-#define CREATURE_EDITOR_REGPARM2
-#endif
-static __used__ CREATURE_EDITOR_REGPARM2 void *CreateCreature(i32 type, nuvec_s *position, i32 angle);
+static void *CreateCreature(i32 type, nuvec_s *position, i32 angle);
 
-static __attribute__((always_inline)) inline void *FindCreatureArea(const char *name) {
+static inline void *FindCreatureArea(const char *name) {
     if (name == nullptr)
         return nullptr;
     NULISTHDR *areas = &aieditor->area_list;
@@ -2049,7 +2038,7 @@ static __attribute__((always_inline)) inline void *FindCreatureArea(const char *
     return nullptr;
 }
 
-static __attribute__((always_inline)) inline EDLOCATOR_s *FindCreatureLocator(const char *name) {
+static inline EDLOCATOR_s *FindCreatureLocator(const char *name) {
     if (name == nullptr)
         return nullptr;
     EDLOCATOR_s *locator = (EDLOCATOR_s *)NuLinkedListGetHead(&aieditor->locators);
@@ -2071,55 +2060,55 @@ void creatureEditor_Enter();
 static __used__
     CREATURE_EDITOR_REGPARM1 void creatureEditor_Updated(EDCREATURE_s *creature);
 
-static __used__ void creatureEditor_cbActivationMenu(eduimenu_s *parent, eduiitem_s *, unsigned int);
-static __used__ void creatureEditor_cbCancelMenu(eduimenu_s *menu, eduimenu_s *);
-static __used__ void pathEditor_cbCancelDeleteCreatureMenu(eduimenu_s *, eduimenu_s *);
-static __used__ void creatureEditor_cbDeleteCreature(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cbFlagsToggle(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cbGroupMenu(eduimenu_s *parent, eduiitem_s *, unsigned int);
-static __used__ void creatureEditor_cbRenameCreature(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cbRenameCreatureMenu(eduimenu_s *parent, eduiitem_s *, unsigned int);
+static void creatureEditor_cbActivationMenu(eduimenu_s *parent, eduiitem_s *, unsigned int);
+static void creatureEditor_cbCancelMenu(eduimenu_s *menu, eduimenu_s *);
+static void pathEditor_cbCancelDeleteCreatureMenu(eduimenu_s *, eduimenu_s *);
+static void creatureEditor_cbDeleteCreature(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cbFlagsToggle(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cbGroupMenu(eduimenu_s *parent, eduiitem_s *, unsigned int);
+static void creatureEditor_cbRenameCreature(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cbRenameCreatureMenu(eduimenu_s *parent, eduiitem_s *, unsigned int);
 
-static __used__ __attribute__((force_align_arg_pointer)) void creatureEditor_cbResetParams(eduimenu_s *menu,
+static void creatureEditor_cbResetParams(eduimenu_s *menu,
                                                                                            eduiitem_s *, unsigned int);
 
-static __used__ void creatureEditor_cbRespawnMenu(eduimenu_s *parent, eduiitem_s *, unsigned int);
+static void creatureEditor_cbRespawnMenu(eduimenu_s *parent, eduiitem_s *, unsigned int);
 
-static __used__ __attribute__((force_align_arg_pointer)) void creatureEditor_cbVisionMenu(eduimenu_s *parent,
+static void creatureEditor_cbVisionMenu(eduimenu_s *parent,
                                                                                           eduiitem_s *, unsigned int);
 
-static __used__ void creatureEditor_cbScriptParams(eduimenu_s *parent, eduiitem_s *, unsigned int);
-static __used__ void creatureEditor_cbSelectScript(eduimenu_s *parent, eduiitem_s *, unsigned int);
+static void creatureEditor_cbScriptParams(eduimenu_s *parent, eduiitem_s *, unsigned int);
+static void creatureEditor_cbSelectScript(eduimenu_s *parent, eduiitem_s *, unsigned int);
 
-static __used__ __attribute__((force_align_arg_pointer)) void creatureEditor_cbSetScript(eduimenu_s *, eduiitem_s *item,
+static void creatureEditor_cbSetScript(eduimenu_s *, eduiitem_s *item,
                                                                                          unsigned int);
 
-static __used__ void creatureEditor_cbSetScriptParam(eduimenu_s *menu, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cbSelectType(eduimenu_s *parent, eduiitem_s *, unsigned int);
-static __used__ void creatureEditor_cbSetActivation(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cbSetType(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cbSetAreaActivation(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cbSetLocator(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cbSelectRespawnLocator(eduimenu_s *parent, eduiitem_s *, unsigned int);
-static __used__ void creatureEditor_cbSelectLocator(eduimenu_s *parent, eduiitem_s *, unsigned int);
-static __used__ void creatureEditor_cbSelectTriggerArea(eduimenu_s *parent, eduiitem_s *, unsigned int);
-static __used__ void creatureEditor_cbSetRespawnLocator(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cb_assigntoset(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cbSetTriggerArea(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cb_ngroup(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cb_nacross(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cb_xspacing(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cb_zspacing(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cb_difficulty(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cb_heardistance(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cb_viewdistance(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cb_minviewheight(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cb_maxviewheight(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cb_min_n_respawns(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cb_max_n_respawns(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cb_min_t_respawn(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cb_max_t_respawn(eduimenu_s *, eduiitem_s *item, unsigned int);
-static __used__ void creatureEditor_cb_stagger_start(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cbSetScriptParam(eduimenu_s *menu, eduiitem_s *item, unsigned int);
+static void creatureEditor_cbSelectType(eduimenu_s *parent, eduiitem_s *, unsigned int);
+static void creatureEditor_cbSetActivation(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cbSetType(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cbSetAreaActivation(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cbSetLocator(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cbSelectRespawnLocator(eduimenu_s *parent, eduiitem_s *, unsigned int);
+static void creatureEditor_cbSelectLocator(eduimenu_s *parent, eduiitem_s *, unsigned int);
+static void creatureEditor_cbSelectTriggerArea(eduimenu_s *parent, eduiitem_s *, unsigned int);
+static void creatureEditor_cbSetRespawnLocator(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cb_assigntoset(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cbSetTriggerArea(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cb_ngroup(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cb_nacross(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cb_xspacing(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cb_zspacing(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cb_difficulty(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cb_heardistance(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cb_viewdistance(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cb_minviewheight(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cb_maxviewheight(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cb_min_n_respawns(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cb_max_n_respawns(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cb_min_t_respawn(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cb_max_t_respawn(eduimenu_s *, eduiitem_s *item, unsigned int);
+static void creatureEditor_cb_stagger_start(eduimenu_s *, eduiitem_s *item, unsigned int);
 
 extern "C" {
     f32 aieditor_y_tolerance = 0.1f;
@@ -2132,14 +2121,14 @@ void creatureEditor_PathDeleted(EDAIPATH_s *path);
 
 void creatureEditor_PathNodeDeleted(EDAIPATHNODE_s *node);
 
-__attribute__((force_align_arg_pointer)) void
+void
     creatureEditor_PathNodeMoved(EDAIPATHNODE_s *node);
 
-__attribute__((force_align_arg_pointer)) void
+void
     creatureEditor_RenderAllCreatures(void);
 } // extern "C"
 
-__attribute__((force_align_arg_pointer)) eduimenu_s *creatureEditor_Process(nupad_s *pad);
+eduimenu_s *creatureEditor_Process(nupad_s *pad);
 
 #include "decomp.h"
 #include "editor/edpath_types.h"
@@ -2180,31 +2169,29 @@ extern "C" {
 static void locatorEditor_cbCancelSelectLocatorSet(eduimenu_s *, eduimenu_s *);
 static void locatorEditor_cbCancelRenameLocatorSetMenu(eduimenu_s *, eduimenu_s *);
 #if defined(__i386__)
-static void __attribute__((regparm(1))) DestroyLocator(EDLOCATOR_s *);
 static unsigned int __attribute__((regparm(2))) AddLocatorToSet(EDLOCATORSET_s *, EDLOCATOR_s *, EDLOCATOR_s *);
-#else
+#endif
 static void DestroyLocator(EDLOCATOR_s *);
 static unsigned int AddLocatorToSet(EDLOCATORSET_s *, EDLOCATOR_s *, EDLOCATOR_s *);
-#endif
-static __used__ void locatorEditor_cbAddLocatorsByNameYesNo(eduimenu_s *, eduiitem_s *, u32);
-static __used__ void locatorEditor_cbDeleteLocator(eduimenu_s *, eduiitem_s *item, u32);
-static __used__ void locatorEditor_cbSetLocatorSet(eduimenu_s *, eduiitem_s *item, u32);
-static __used__ void locatorEditor_cbRenameLocator(eduimenu_s *, eduiitem_s *item, u32);
-static __used__ void locatorEditor_cbEmptyLocatorSet(eduimenu_s *parent, eduiitem_s *item, u32);
-static __used__ void locatorEditor_cbCreateLocatorSet(eduimenu_s *, eduiitem_s *, u32);
-static __used__ void locatorEditor_cbDeleteLocatorSet(eduimenu_s *parent, eduiitem_s *item, u32);
-static __used__ void locatorEditor_cbRenameLocatorSet(eduimenu_s *, eduiitem_s *item, u32);
-static __used__ void locatorEditor_cbSelectLocatorSet(eduimenu_s *parent, eduiitem_s *, u32);
-static __used__ void locatorEditor_cbAddLocatorsByName(eduimenu_s *, eduiitem_s *item, u32);
-static __used__ void locatorEditor_cbRenameLocatorMenu(eduimenu_s *parent, eduiitem_s *, u32);
-static __used__ void locatorEditor_cbRenameLocatorSetMenu(eduimenu_s *parent, eduiitem_s *, u32);
-static __used__ void locatorEditor_cbAddLocatorsByNameMenu(eduimenu_s *parent, eduiitem_s *, u32);
-static __used__ void
+static void locatorEditor_cbAddLocatorsByNameYesNo(eduimenu_s *, eduiitem_s *, u32);
+static void locatorEditor_cbDeleteLocator(eduimenu_s *, eduiitem_s *item, u32);
+static void locatorEditor_cbSetLocatorSet(eduimenu_s *, eduiitem_s *item, u32);
+static void locatorEditor_cbRenameLocator(eduimenu_s *, eduiitem_s *item, u32);
+static void locatorEditor_cbEmptyLocatorSet(eduimenu_s *parent, eduiitem_s *item, u32);
+static void locatorEditor_cbCreateLocatorSet(eduimenu_s *, eduiitem_s *, u32);
+static void locatorEditor_cbDeleteLocatorSet(eduimenu_s *parent, eduiitem_s *item, u32);
+static void locatorEditor_cbRenameLocatorSet(eduimenu_s *, eduiitem_s *item, u32);
+static void locatorEditor_cbSelectLocatorSet(eduimenu_s *parent, eduiitem_s *, u32);
+static void locatorEditor_cbAddLocatorsByName(eduimenu_s *, eduiitem_s *item, u32);
+static void locatorEditor_cbRenameLocatorMenu(eduimenu_s *parent, eduiitem_s *, u32);
+static void locatorEditor_cbRenameLocatorSetMenu(eduimenu_s *parent, eduiitem_s *, u32);
+static void locatorEditor_cbAddLocatorsByNameMenu(eduimenu_s *parent, eduiitem_s *, u32);
+static void
 locatorEditor_cbAddLocatorsByNameYesNo(eduimenu_s *, eduiitem_s *item, u32);
-static __used__ void locatorEditor_cbCancelRenameMenu(eduimenu_s *menu, eduimenu_s *);
-static __used__ void locatorEditor_cbCancelSelectLocatorSet(eduimenu_s *menu, eduimenu_s *);
-static __used__ void locatorEditor_cbCancelDeleteLocatorMenu(eduimenu_s *, eduimenu_s *);
-static __used__ void locatorEditor_cbCancelRenameLocatorSetMenu(eduimenu_s *, eduimenu_s *);
+static void locatorEditor_cbCancelRenameMenu(eduimenu_s *menu, eduimenu_s *);
+static void locatorEditor_cbCancelSelectLocatorSet(eduimenu_s *menu, eduimenu_s *);
+static void locatorEditor_cbCancelDeleteLocatorMenu(eduimenu_s *, eduimenu_s *);
+static void locatorEditor_cbCancelRenameLocatorSetMenu(eduimenu_s *, eduimenu_s *);
 static void DestroyLocator(EDLOCATOR_s *locator);
 
 #if defined(__i386__)
@@ -2486,7 +2473,7 @@ extern void (*Punch_HitExtraCodeFn)(GameObject_s *, nuvec_s *);
 #include <stdint.h>
 #include "nu2api/nucore/nulist.h"
 
-__attribute__((force_align_arg_pointer)) void pathEditorDrawNode(nuvec_s *position, float radius, float lower_height,
+void pathEditorDrawNode(nuvec_s *position, float radius, float lower_height,
                                                                  float upper_height, u32 colour, numtl_s *material,
                                                                  i32 segments, i32 solid);
 
@@ -2673,7 +2660,7 @@ extern "C" {
 
 #include "editor/edtoolsall_types.h"
 
-__attribute__((force_align_arg_pointer)) i32 creatureEditor_CalculatePos(EDCREATURE_s *creature, i32 index,
+i32 creatureEditor_CalculatePos(EDCREATURE_s *creature, i32 index,
                                                                          nuvec_s *position, i32 check_path);
 
 #include "legoapi/world/world_shared.h"
@@ -3016,7 +3003,7 @@ static f32 Condition_PathBlocked(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKE
     return packet != NULL && (packet->runtime_flags & AIPACKET_RUNTIME_USING_PATH_WAYPOINT) != 0 ? 1.0f : 0.0f;
 }
 
-__used__ static f32 Condition_InterruptID(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *, char *, void *) {
+static f32 Condition_InterruptID(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *, char *, void *) {
     if (processor != NULL) {
         return static_cast<u32>(processor->interrupt_id);
     }
@@ -3031,7 +3018,7 @@ static f32 Condition_StuckTime(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET 
     return packet != NULL && packet->owner != NULL ? packet->owner->apiobj.respawn_timer : 0.0f;
 }
 
-__used__ static i32 Action_ReturnToState(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *, char **, i32, i32, f32) {
+static i32 Action_ReturnToState(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *, char **, i32, i32, f32) {
     if (processor != NULL && processor->return_to_state != NULL) {
         processor->next_state = processor->return_to_state;
         processor->return_to_state = NULL;
@@ -3070,7 +3057,7 @@ static void FormationMove(AIGROUP *group, i32 (*move)(AIGROUP *, AIROW *, AIROW 
     group->is_row_turning = turning;
 }
 
-static __used__ void areaEditor_cbAreaCylinderToggle(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void areaEditor_cbAreaCylinderToggle(eduimenu_s *, eduiitem_s *item, unsigned int) {
     EDAIAREA_s *selected = area_selected();
     if (selected != NULL) {
         if (item->flags & EDUI_ITEM_HIGHLIGHTED) {
@@ -3081,11 +3068,11 @@ static __used__ void areaEditor_cbAreaCylinderToggle(eduimenu_s *, eduiitem_s *i
     }
 }
 
-static __used__ void pathEditor_cbDrawWallsplinesToggle(eduimenu_s *, eduiitem_s *item, u32) {
+static void pathEditor_cbDrawWallsplinesToggle(eduimenu_s *, eduiitem_s *item, u32) {
     aieditorsettings.draw_wallsplines = item->highlighted;
 }
 
-static __used__ void pathEditor_cbCnxFlagsToggle(eduimenu_s *, eduiitem_s *item, u32) {
+static void pathEditor_cbCnxFlagsToggle(eduimenu_s *, eduiitem_s *item, u32) {
     i32 type_index = item->data;
     if (aieditor->current_path == nullptr) {
         return;
@@ -3130,7 +3117,7 @@ static __used__ void pathEditor_cbCnxFlagsToggle(eduimenu_s *, eduiitem_s *item,
     }
 }
 
-static __used__ void routeEditor_cbSetRouteUsers(eduimenu_s *, eduiitem_s *item, u32) {
+static void routeEditor_cbSetRouteUsers(eduimenu_s *, eduiitem_s *item, u32) {
     if (item == nullptr || aieditor->current_path == nullptr) {
         return;
     }
@@ -3193,41 +3180,41 @@ static void antinodeEditor_cbSetType(eduimenu_s *, eduiitem_s *item, unsigned in
     }
 }
 
-static __used__ void creatureEditor_cbSetActivation(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cbSetActivation(eduimenu_s *, eduiitem_s *item, unsigned int) {
     creatureEditor_Current()->activation = item->data;
 }
 
-static __used__ void creatureEditor_cb_difficulty(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cb_difficulty(eduimenu_s *, eduiitem_s *item, unsigned int) {
     CreatureEditorRecord *creature = creatureEditor_Current();
     if (creature != nullptr)
         creature->difficulty = static_cast<i32>(reinterpret_cast<edui_slider_s *>(item)->value);
 }
 
-static __used__ void creatureEditor_cb_stagger_start(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cb_stagger_start(eduimenu_s *, eduiitem_s *item, unsigned int) {
     CreatureEditorRecord *creature = creatureEditor_Current();
     if (creature != nullptr)
         creature->stagger_start = reinterpret_cast<edui_slider_s *>(item)->value;
 }
 
-static __used__ void creatureEditor_cb_assigntoset(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cb_assigntoset(eduimenu_s *, eduiitem_s *item, unsigned int) {
     CreatureEditorRecord *creature = creatureEditor_Current();
     if (creature != nullptr)
         creature->set = static_cast<i32>(reinterpret_cast<edui_slider_s *>(item)->value);
 }
 
-static __used__ void creatureEditor_cb_maxviewheight(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cb_maxviewheight(eduimenu_s *, eduiitem_s *item, unsigned int) {
     CreatureEditorRecord *creature = creatureEditor_Current();
     if (creature != nullptr)
         creature->max_view_height = reinterpret_cast<edui_slider_s *>(item)->value;
 }
 
-static __used__ void creatureEditor_cb_minviewheight(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cb_minviewheight(eduimenu_s *, eduiitem_s *item, unsigned int) {
     CreatureEditorRecord *creature = creatureEditor_Current();
     if (creature != nullptr)
         creature->negative_min_view_height = -reinterpret_cast<edui_slider_s *>(item)->value;
 }
 
-static __used__ void creatureEditor_cbFlagsToggle(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cbFlagsToggle(eduimenu_s *, eduiitem_s *item, unsigned int) {
     CreatureEditorRecord *creature = creatureEditor_Current();
     if (creature != nullptr) {
         if (creature->flags & item->data) {
@@ -3506,7 +3493,7 @@ static void antinodeEditor_cbAntiNodeFlagsToggle(eduimenu_s *, eduiitem_s *item,
         memset(&node->special, 0, sizeof(node->special));
 }
 
-static __used__ void pathEditor_cbNodeFlagsToggle(eduimenu_s *, eduiitem_s *item, u32) {
+static void pathEditor_cbNodeFlagsToggle(eduimenu_s *, eduiitem_s *item, u32) {
     EDAIPATHNODE_s *node = aieditor->current_path->current_node;
     if (node != nullptr) {
         u8 flags = node->flags;
@@ -3526,7 +3513,7 @@ static __used__ void pathEditor_cbNodeFlagsToggle(eduimenu_s *, eduiitem_s *item
     }
 }
 
-static __used__ void creatureEditor_cbSetRespawnLocator(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cbSetRespawnLocator(eduimenu_s *, eduiitem_s *item, unsigned int) {
     if (item == nullptr)
         return;
     CreatureEditorRecord *creature = creatureEditor_Current();
@@ -3546,7 +3533,7 @@ static __used__ void creatureEditor_cbSetRespawnLocator(eduimenu_s *, eduiitem_s
     }
 }
 
-static __used__ void creatureEditor_cbSetAreaActivation(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cbSetAreaActivation(eduimenu_s *, eduiitem_s *item, unsigned int) {
     if (item == nullptr || creatureEditor_Current() == nullptr)
         return;
     i32 index = 0;
@@ -3561,7 +3548,7 @@ static __used__ void creatureEditor_cbSetAreaActivation(eduimenu_s *, eduiitem_s
     }
 }
 
-static __used__ void creatureEditor_cbSetLocator(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cbSetLocator(eduimenu_s *, eduiitem_s *item, unsigned int) {
     if (item == nullptr)
         return;
     CreatureEditorRecord *creature = creatureEditor_Current();
@@ -3585,7 +3572,7 @@ static __used__ void creatureEditor_cbSetLocator(eduimenu_s *, eduiitem_s *item,
     }
 }
 
-static __used__ void creatureEditor_cbSetTriggerArea(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cbSetTriggerArea(eduimenu_s *, eduiitem_s *item, unsigned int) {
     if (item == nullptr)
         return;
     CreatureEditorRecord *creature = creatureEditor_Current();
@@ -3605,7 +3592,7 @@ static __used__ void creatureEditor_cbSetTriggerArea(eduimenu_s *, eduiitem_s *i
     }
 }
 
-static __used__ void pathEditor_cbRenameNode(eduimenu_s *, eduiitem_s *item, u32) {
+static void pathEditor_cbRenameNode(eduimenu_s *, eduiitem_s *item, u32) {
     EDAIPATH_s *path = aieditor->current_path;
     if (path == nullptr || path->current_node == nullptr) {
         return;
@@ -3625,7 +3612,7 @@ static __used__ void pathEditor_cbRenameNode(eduimenu_s *, eduiitem_s *item, u32
     strcpy(aieditor->current_path->current_node->name, input->name);
 }
 
-static __used__ CREATURE_EDITOR_REGPARM2 void *CreateCreature(i32 type, nuvec_s *position, i32 angle) {
+static void *CreateCreature(i32 type, nuvec_s *position, i32 angle) {
     if (type == -1) {
         return nullptr;
     }
@@ -3662,8 +3649,7 @@ static __used__ CREATURE_EDITOR_REGPARM2 void *CreateCreature(i32 type, nuvec_s 
     return creature;
 }
 
-static __attribute__((noinline,
-                      force_align_arg_pointer)) EDANTINODE_REGPARM1 EDANTINODE_s *CreateAntinode(nuvec_s *position) {
+static EDANTINODE_s *CreateAntinode(nuvec_s *position) {
     EDANTINODE_s *node = reinterpret_cast<EDANTINODE_s *>(NuLinkedListGetHead(antinode_free_list()));
     if (node != nullptr) {
         NuLinkedListRemove(antinode_free_list(), &node->link);
@@ -3729,13 +3715,13 @@ static void pathEditor_DestroySharedNode(EDAISHAREDPATHNODE_s *shared) {
     }
 }
 
-static __used__ void locatorEditor_cbAddLocatorsByName(eduimenu_s *, eduiitem_s *item, u32) {
+static void locatorEditor_cbAddLocatorsByName(eduimenu_s *, eduiitem_s *item, u32) {
     if (aieditor->current_locator_set != nullptr && ((edui_textpicker_s *)item)->value[0] != 0) {
         NuStrNCpy(aieditor->pending_locator_name, ((edui_textpicker_s *)item)->value, 16);
     }
 }
 
-static __used__ __attribute__((force_align_arg_pointer)) void creatureEditor_cbVisionMenu(eduimenu_s *parent,
+static void creatureEditor_cbVisionMenu(eduimenu_s *parent,
                                                                                           eduiitem_s *, unsigned int) {
     CreatureEditorRecord *creature = creatureEditor_Current();
     if (creature == nullptr)
@@ -3755,7 +3741,7 @@ static __used__ __attribute__((force_align_arg_pointer)) void creatureEditor_cbV
     eduiMenuAttach(parent, menu);
 }
 
-static __used__ void creatureEditor_cbGroupMenu(eduimenu_s *parent, eduiitem_s *, unsigned int) {
+static void creatureEditor_cbGroupMenu(eduimenu_s *parent, eduiitem_s *, unsigned int) {
     if (creatureEditor_Current() == nullptr)
         return;
     eduimenu_s *menu = eduiMenuCreate(220, 70, 240, 250, ed_fnt, creatureEditor_cbCancelMenu, "Group Values");
@@ -3774,7 +3760,7 @@ static __used__ void creatureEditor_cbGroupMenu(eduimenu_s *parent, eduiitem_s *
     eduiMenuAttach(parent, menu);
 }
 
-static __used__ void creatureEditor_cbRespawnMenu(eduimenu_s *parent, eduiitem_s *, unsigned int) {
+static void creatureEditor_cbRespawnMenu(eduimenu_s *parent, eduiitem_s *, unsigned int) {
     CreatureEditorRecord *creature = creatureEditor_Current();
     if (creature == nullptr)
         return;
@@ -3804,7 +3790,7 @@ static __used__ void creatureEditor_cbRespawnMenu(eduimenu_s *parent, eduiitem_s
     eduiMenuAttach(parent, menu);
 }
 
-static __used__ void pathEditor_cbShareNodeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+static void pathEditor_cbShareNodeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     EDAIPATH_s *current = aieditor->current_path;
     if (current == nullptr || current->current_node == nullptr) {
         return;
@@ -3842,7 +3828,7 @@ static __used__ void pathEditor_cbShareNodeMenu(eduimenu_s *parent, eduiitem_s *
     eduiMenuAttach(parent, menu);
 }
 
-static __used__ void pathEditor_cbSelectPathMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+static void pathEditor_cbSelectPathMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     eduimenu_s *menu =
         eduiMenuCreate(0xdc, 0x46, 0xf0, 0xfa, ed_fnt, pathEditor_cbCancelSelectMenu, (char *)"Select Path");
     if (menu == nullptr) {
@@ -3859,7 +3845,7 @@ static __used__ void pathEditor_cbSelectPathMenu(eduimenu_s *parent, eduiitem_s 
     eduiMenuAttach(parent, menu);
 }
 
-static __used__ void locatorEditor_cbSelectLocatorSet(eduimenu_s *parent, eduiitem_s *, u32) {
+static void locatorEditor_cbSelectLocatorSet(eduimenu_s *parent, eduiitem_s *, u32) {
     eduimenu_s *menu = eduiMenuCreate(0xdc, 0x46, 0xf0, 0xfa, ed_fnt, locatorEditor_cbCancelSelectLocatorSet,
                                       (char *)"Select Locator Set");
     if (menu == nullptr) {
@@ -3876,7 +3862,7 @@ static __used__ void locatorEditor_cbSelectLocatorSet(eduimenu_s *parent, eduiit
     eduiMenuAttach(parent, menu);
 }
 
-static __used__ void creatureEditor_cb_heardistance(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cb_heardistance(eduimenu_s *, eduiitem_s *item, unsigned int) {
     CreatureEditorRecord *creature = creatureEditor_Current();
     if (creature != nullptr) {
         edui_slider_s *slider = reinterpret_cast<edui_slider_s *>(item);
@@ -3891,7 +3877,7 @@ static __used__ void creatureEditor_cb_heardistance(eduimenu_s *, eduiitem_s *it
     }
 }
 
-static __used__ void creatureEditor_cb_viewdistance(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cb_viewdistance(eduimenu_s *, eduiitem_s *item, unsigned int) {
     CreatureEditorRecord *creature = creatureEditor_Current();
     if (creature != nullptr) {
         edui_slider_s *slider = reinterpret_cast<edui_slider_s *>(item);
@@ -3906,7 +3892,7 @@ static __used__ void creatureEditor_cb_viewdistance(eduimenu_s *, eduiitem_s *it
     }
 }
 
-static __used__ void creatureEditor_cb_max_t_respawn(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cb_max_t_respawn(eduimenu_s *, eduiitem_s *item, unsigned int) {
     CreatureEditorRecord *creature = creatureEditor_Current();
     if (creature != nullptr) {
         edui_slider_s *slider = reinterpret_cast<edui_slider_s *>(item);
@@ -3921,7 +3907,7 @@ static __used__ void creatureEditor_cb_max_t_respawn(eduimenu_s *, eduiitem_s *i
     }
 }
 
-static __used__ void creatureEditor_cb_min_t_respawn(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cb_min_t_respawn(eduimenu_s *, eduiitem_s *item, unsigned int) {
     CreatureEditorRecord *creature = creatureEditor_Current();
     if (creature != nullptr) {
         edui_slider_s *slider = reinterpret_cast<edui_slider_s *>(item);
@@ -3936,7 +3922,7 @@ static __used__ void creatureEditor_cb_min_t_respawn(eduimenu_s *, eduiitem_s *i
     }
 }
 
-static __used__ void creatureEditor_cb_max_n_respawns(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cb_max_n_respawns(eduimenu_s *, eduiitem_s *item, unsigned int) {
     edui_slider_s *slider = reinterpret_cast<edui_slider_s *>(item);
     if (creatureEditor_Current() != nullptr) {
         creatureEditor_Current()->max_respawns = static_cast<i32>(slider->value);
@@ -3948,7 +3934,7 @@ static __used__ void creatureEditor_cb_max_n_respawns(eduimenu_s *, eduiitem_s *
     }
 }
 
-static __used__ void creatureEditor_cb_min_n_respawns(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cb_min_n_respawns(eduimenu_s *, eduiitem_s *item, unsigned int) {
     edui_slider_s *slider = reinterpret_cast<edui_slider_s *>(item);
     if (creatureEditor_Current() != nullptr) {
         creatureEditor_Current()->min_respawns = static_cast<i32>(slider->value);
@@ -3960,7 +3946,7 @@ static __used__ void creatureEditor_cb_min_n_respawns(eduimenu_s *, eduiitem_s *
     }
 }
 
-static __used__ void creatureEditor_cbCancelMenu(eduimenu_s *menu, eduimenu_s *) {
+static void creatureEditor_cbCancelMenu(eduimenu_s *menu, eduimenu_s *) {
     eduiMenuDestroy(menu);
 }
 
@@ -3968,43 +3954,43 @@ static void antinodeEditor_cbCancelMenu(eduimenu_s *menu, eduimenu_s *) {
     eduiMenuDestroy(menu);
 }
 
-static __used__ void aieditor_cbCancelSelectEditorMode(eduimenu_s *menu, eduimenu_s *) {
+static void aieditor_cbCancelSelectEditorMode(eduimenu_s *menu, eduimenu_s *) {
     eduiMenuDestroy(menu);
 }
 
-static __used__ void routeEditor_cbCancelRouteUsers(eduimenu_s *menu, eduimenu_s *) {
+static void routeEditor_cbCancelRouteUsers(eduimenu_s *menu, eduimenu_s *) {
     eduiMenuDestroy(menu);
 }
 
-static __used__ void routeEditor_cbCancelRenameRouteMenu(eduimenu_s *menu, eduimenu_s *) {
+static void routeEditor_cbCancelRenameRouteMenu(eduimenu_s *menu, eduimenu_s *) {
     eduiMenuDestroy(menu);
 }
 
-static __used__ void pathEditor_cbCancelRenamePathMenu(eduimenu_s *menu, eduimenu_s *) {
+static void pathEditor_cbCancelRenamePathMenu(eduimenu_s *menu, eduimenu_s *) {
     eduiMenuDestroy(menu);
 }
 
-static __used__ void pathEditor_cbCancelSelectMenu(eduimenu_s *menu, eduimenu_s *) {
+static void pathEditor_cbCancelSelectMenu(eduimenu_s *menu, eduimenu_s *) {
     eduiMenuDestroy(menu);
 }
 
-static __used__ void pathEditor_cbCancelRenameNodeMenu(eduimenu_s *menu, eduimenu_s *) {
+static void pathEditor_cbCancelRenameNodeMenu(eduimenu_s *menu, eduimenu_s *) {
     eduiMenuDestroy(menu);
 }
 
-static __used__ void locatorEditor_cbCancelSelectLocatorSet(eduimenu_s *menu, eduimenu_s *) {
+static void locatorEditor_cbCancelSelectLocatorSet(eduimenu_s *menu, eduimenu_s *) {
     eduiMenuDestroy(menu);
 }
 
-static __used__ void locatorEditor_cbCancelRenameMenu(eduimenu_s *menu, eduimenu_s *) {
+static void locatorEditor_cbCancelRenameMenu(eduimenu_s *menu, eduimenu_s *) {
     eduiMenuDestroy(menu);
 }
 
-static __used__ void areaEditor_cbCancelRenameMenu(eduimenu_s *menu, eduimenu_s *) {
+static void areaEditor_cbCancelRenameMenu(eduimenu_s *menu, eduimenu_s *) {
     eduiMenuDestroy(menu);
 }
 
-static __used__ void creatureEditor_cbSelectRespawnLocator(eduimenu_s *parent, eduiitem_s *, unsigned int) {
+static void creatureEditor_cbSelectRespawnLocator(eduimenu_s *parent, eduiitem_s *, unsigned int) {
     eduimenu_s *menu = eduiMenuCreate(220, 70, 240, 250, ed_fnt, creatureEditor_cbCancelMenu, "Select Locator");
     if (menu == nullptr)
         return;
@@ -4028,7 +4014,7 @@ static __used__ void creatureEditor_cbSelectRespawnLocator(eduimenu_s *parent, e
     }
 }
 
-static __used__ void creatureEditor_cbActivationMenu(eduimenu_s *parent, eduiitem_s *, unsigned int) {
+static void creatureEditor_cbActivationMenu(eduimenu_s *parent, eduiitem_s *, unsigned int) {
     if (creatureEditor_Current() == nullptr)
         return;
     eduimenu_s *menu = eduiMenuCreate(220, 70, 240, 250, ed_fnt, creatureEditor_cbCancelMenu, "Activation Condition");
@@ -4057,7 +4043,7 @@ static __used__ void creatureEditor_cbActivationMenu(eduimenu_s *parent, eduiite
     eduiMenuAttach(parent, menu);
 }
 
-static __used__ void creatureEditor_cbSelectLocator(eduimenu_s *parent, eduiitem_s *, unsigned int) {
+static void creatureEditor_cbSelectLocator(eduimenu_s *parent, eduiitem_s *, unsigned int) {
     eduimenu_s *menu = eduiMenuCreate(220, 70, 240, 250, ed_fnt, creatureEditor_cbCancelMenu, "Select Locator");
     if (menu == nullptr)
         return;
@@ -4083,7 +4069,7 @@ static __used__ void creatureEditor_cbSelectLocator(eduimenu_s *parent, eduiitem
     }
 }
 
-static __used__ void creatureEditor_cbSelectTriggerArea(eduimenu_s *parent, eduiitem_s *, unsigned int) {
+static void creatureEditor_cbSelectTriggerArea(eduimenu_s *parent, eduiitem_s *, unsigned int) {
     eduimenu_s *menu = eduiMenuCreate(220, 70, 240, 250, ed_fnt, creatureEditor_cbCancelMenu, "Select Trigger Area");
     if (menu == nullptr)
         return;
@@ -4111,7 +4097,7 @@ static __used__ void creatureEditor_cbSelectTriggerArea(eduimenu_s *parent, edui
     }
 }
 
-static __used__ void creatureEditor_cbSelectType(eduimenu_s *parent, eduiitem_s *, unsigned int) {
+static void creatureEditor_cbSelectType(eduimenu_s *parent, eduiitem_s *, unsigned int) {
     if (LevelCharacterGlobalIDFn == nullptr || GlobalCharacterNameFn == nullptr)
         return;
     eduimenu_s *menu = eduiMenuCreate(220, 70, 240, 250, ed_fnt, creatureEditor_cbCancelMenu, "Select AI Type");
@@ -4157,7 +4143,7 @@ extern "C" {
 
 }
 
-static __used__ void creatureEditor_cbRenameCreatureMenu(eduimenu_s *parent, eduiitem_s *, unsigned int) {
+static void creatureEditor_cbRenameCreatureMenu(eduimenu_s *parent, eduiitem_s *, unsigned int) {
     if (creatureEditor_Current() == nullptr)
         return;
     eduimenu_s *menu = eduiMenuCreate(240, 90, 240, 250, ed_fnt, creatureEditor_cbCancelMenu, "Rename Creature");
@@ -4171,7 +4157,7 @@ static __used__ void creatureEditor_cbRenameCreatureMenu(eduimenu_s *parent, edu
     menu->y = parent->y + 40;
 }
 
-static __used__ void routeEditor_cbRenameRouteMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+static void routeEditor_cbRenameRouteMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     EDAIPATH_s *path = aieditor->current_path;
     if (path == nullptr || path->current_route == nullptr) {
         return;
@@ -4190,7 +4176,7 @@ static __used__ void routeEditor_cbRenameRouteMenu(eduimenu_s *parent, eduiitem_
     menu->y = parent->y + 40;
 }
 
-static __used__ void pathEditor_cbRenameNodeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+static void pathEditor_cbRenameNodeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     EDAIPATH_s *path = aieditor->current_path;
     if (path == nullptr || path->current_node == nullptr) {
         return;
@@ -4209,7 +4195,7 @@ static __used__ void pathEditor_cbRenameNodeMenu(eduimenu_s *parent, eduiitem_s 
     menu->y = parent->y + 40;
 }
 
-static __used__ void locatorEditor_cbAddLocatorsByNameMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+static void locatorEditor_cbAddLocatorsByNameMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     if (aieditor->current_locator_set == nullptr) {
         return;
     }
@@ -4233,7 +4219,7 @@ static __used__ void locatorEditor_cbAddLocatorsByNameMenu(eduimenu_s *parent, e
     menu->y = parent->y + 40;
 }
 
-static __used__ void locatorEditor_cbRenameLocatorSetMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+static void locatorEditor_cbRenameLocatorSetMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     if (aieditor->current_locator_set == nullptr) {
         return;
     }
@@ -4252,7 +4238,7 @@ static __used__ void locatorEditor_cbRenameLocatorSetMenu(eduimenu_s *parent, ed
     menu->y = parent->y + 40;
 }
 
-static __used__ void locatorEditor_cbRenameLocatorMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+static void locatorEditor_cbRenameLocatorMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     if (aieditor->current_locator == nullptr) {
         return;
     }
@@ -4271,7 +4257,7 @@ static __used__ void locatorEditor_cbRenameLocatorMenu(eduimenu_s *parent, eduii
     menu->y = parent->y + 40;
 }
 
-static __used__ void areaEditor_cbRenameAreaMenu(eduimenu_s *parent, eduiitem_s *, unsigned int) {
+static void areaEditor_cbRenameAreaMenu(eduimenu_s *parent, eduiitem_s *, unsigned int) {
     EDAIAREA_s *selected = area_selected();
     if (selected == NULL) {
         return;
@@ -4289,7 +4275,7 @@ static __used__ void areaEditor_cbRenameAreaMenu(eduimenu_s *parent, eduiitem_s 
     menu->y = parent->y + 40;
 }
 
-static __attribute__((force_align_arg_pointer)) EDANTINODE_REGPARM1 void
+static void
 antinodeEditor_AntinodeMoved(EDANTINODE_s *node) {
     nuvec_s forward = {0.0f, 0.0f, 1.0f};
     if (static_cast<i8>(node->game_flags) >= 0 && NuSpecialExistsFn(&aieditor->cursor_platform)) {
@@ -4351,7 +4337,7 @@ static __attribute__((noinline, noclone)) EDAIPATHNODE_s *pathEditor_GetNearestN
     return nearest;
 }
 
-static __used__ i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT *leader) {
+static i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT *leader) {
     AIPATHCNX *connection = row->path_info.connection;
     if (connection == NULL)
         return 0;
@@ -4489,7 +4475,7 @@ static __used__ i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, A
     return 0;
 }
 
-static __used__ i32 RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT *leader) {
+static i32 RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT *leader) {
     AIPATHCNX *connection = row->path_info.connection;
     if (connection == NULL)
         return 0;
@@ -4669,7 +4655,7 @@ static void xEndState(NUFPAR *parser) {
     NuFParPopCom(parser);
 }
 
-__used__ static i32 Action_ResetToOrigin(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_ResetToOrigin(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                          i32 param_4, i32 param_5, f32 param_6) {
     (void)processor;
     (void)params;
@@ -4689,7 +4675,7 @@ __used__ static i32 Action_ResetToOrigin(AISYS *sys, AISCRIPTPROCESS *processor,
     return 1;
 }
 
-static __used__ i32 routeEditor_AddToRoute(EDAIPATHNODE_s *node, EDAIPATHNODE_s *other) {
+static i32 routeEditor_AddToRoute(EDAIPATHNODE_s *node, EDAIPATHNODE_s *other) {
     EDAIPATH_s *path = aieditor->current_path;
     if (path->current_route == nullptr)
         return 0;
@@ -4717,7 +4703,7 @@ static __used__ i32 routeEditor_AddToRoute(EDAIPATHNODE_s *node, EDAIPATHNODE_s 
     return -1;
 }
 
-static __used__ void creatureEditor_cbSetType(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cbSetType(eduimenu_s *, eduiitem_s *item, unsigned int) {
     if (item != nullptr)
         aieditorsettings.current_path_type = item->data;
     CreatureEditorRecord *creature = creatureEditor_Current();
@@ -4902,7 +4888,7 @@ static void AISysCheckAntinode_Rectangle(APIOBJECT *object, AIANTINODE *antinode
     }
 }
 
-__used__ static i32 Action_NoShadows(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_NoShadows(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                      i32 param_4, i32 param_5, f32 param_6) {
     (void)sys;
     (void)processor;
@@ -4918,7 +4904,7 @@ __used__ static i32 Action_NoShadows(AISYS *sys, AISCRIPTPROCESS *processor, AIP
     return 1;
 }
 
-__used__ static i32 Action_NoLosCheck(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_NoLosCheck(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                       i32 param_4, i32 param_5, f32 param_6) {
     (void)sys;
     (void)processor;
@@ -4947,7 +4933,7 @@ static i32 Action_SetFullPathSearch(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *
     return 1;
 }
 
-__used__ static i32 Action_RequiresLOS(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_RequiresLOS(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                        i32 param_4, i32 param_5, f32 param_6) {
     (void)sys;
     (void)processor;
@@ -4965,7 +4951,7 @@ __used__ static i32 Action_RequiresLOS(AISYS *sys, AISCRIPTPROCESS *processor, A
     return 1;
 }
 
-__used__ static i32 Action_CanSeeBehind(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_CanSeeBehind(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                         i32 param_4, i32 param_5, f32 param_6) {
     (void)sys;
     (void)processor;
@@ -5022,7 +5008,7 @@ static i32 Action_FlatTerrain(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char
     return 1;
 }
 
-__used__ static i32 Action_NoTerrain(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_NoTerrain(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                      i32 param_4, i32 param_5, f32 param_6) {
     (void)sys;
     (void)processor;
@@ -5038,7 +5024,7 @@ __used__ static i32 Action_NoTerrain(AISYS *sys, AISCRIPTPROCESS *processor, AIP
     return 1;
 }
 
-__used__ static i32 Action_CheckWallSplines(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_CheckWallSplines(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                             i32 param_4, i32 param_5, f32 param_6) {
     if (packet != NULL) {
         if (param_5 != 0) {
@@ -5056,7 +5042,7 @@ __used__ static i32 Action_CheckWallSplines(AISYS *sys, AISCRIPTPROCESS *process
     return 1;
 }
 
-static __used__ i32 Action_IgnoreWallSplines(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **params,
+static i32 Action_IgnoreWallSplines(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **params,
                                              i32 param_count, i32 first_time, f32) {
     if (packet != NULL) {
         if (first_time != 0) {
@@ -5203,7 +5189,7 @@ static f32 Condition_NearestPlayerToLocator(AISYS_s *sys, AISCRIPTPROCESS_s *pro
     return 3.402823466e+38f;
 }
 
-static EDANTINODE_REGPARM1 EDANTINODE_s *antinodeEditor_GetNearestAntinode(i32 require_inside) {
+static EDANTINODE_s *antinodeEditor_GetNearestAntinode(i32 require_inside) {
     EDANTINODE_s *nearest = nullptr;
     f32 nearest_distance = FLT_MAX;
     for (EDANTINODE_s *node = reinterpret_cast<EDANTINODE_s *>(NuLinkedListGetHead(antinode_list())); node != nullptr;
@@ -5576,7 +5562,7 @@ static void *Condition_AlwaysTrueInit(AISYS *sys, char *arg, AISCRIPT *script) {
     return *(void **)&value;
 }
 
-static __used__ void routeEditor_cbRenameRoute(eduimenu_s *, eduiitem_s *item, u32) {
+static void routeEditor_cbRenameRoute(eduimenu_s *, eduiitem_s *item, u32) {
     EDAIPATH_s *path = aieditor->current_path;
     if (path == nullptr || path->current_route == nullptr) {
         return;
@@ -5594,7 +5580,7 @@ static __used__ void routeEditor_cbRenameRoute(eduimenu_s *, eduiitem_s *item, u
     strcpy(aieditor->current_path->current_route->name, input->name);
 }
 
-static __used__ void creatureEditor_cbRenameCreature(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cbRenameCreature(eduimenu_s *, eduiitem_s *item, unsigned int) {
     const char *name = reinterpret_cast<edui_textpicker_s *>(item)->value;
     if (creatureEditor_Current() == nullptr || name[0] == '\0')
         return;
@@ -5607,7 +5593,7 @@ static __used__ void creatureEditor_cbRenameCreature(eduimenu_s *, eduiitem_s *i
     strcpy(creatureEditor_Current()->name, name);
 }
 
-static __used__ void pathEditor_cbRenamePath(eduimenu_s *, eduiitem_s *item, u32) {
+static void pathEditor_cbRenamePath(eduimenu_s *, eduiitem_s *item, u32) {
     EDAIPATH_s *current = aieditor->current_path;
     EdUiNameInputItem *input = static_cast<EdUiNameInputItem *>(item);
     if (current == nullptr || input->name[0] == '\0') {
@@ -5624,7 +5610,7 @@ static __used__ void pathEditor_cbRenamePath(eduimenu_s *, eduiitem_s *item, u32
     strcpy(aieditor->current_path->name, input->name);
 }
 
-static __used__ void locatorEditor_cbRenameLocatorSet(eduimenu_s *, eduiitem_s *item, u32) {
+static void locatorEditor_cbRenameLocatorSet(eduimenu_s *, eduiitem_s *item, u32) {
     char *name = ((edui_textpicker_s *)item)->value;
     if (aieditor->current_locator_set == nullptr || name[0] == 0) {
         return;
@@ -5642,7 +5628,7 @@ static __used__ void locatorEditor_cbRenameLocatorSet(eduimenu_s *, eduiitem_s *
     strcpy(aieditor->current_locator_set->name, name);
 }
 
-static __used__ void locatorEditor_cbRenameLocator(eduimenu_s *, eduiitem_s *item, u32) {
+static void locatorEditor_cbRenameLocator(eduimenu_s *, eduiitem_s *item, u32) {
     char *name = ((edui_textpicker_s *)item)->value;
     if (aieditor->current_locator == nullptr || name[0] == 0) {
         return;
@@ -5657,7 +5643,7 @@ static __used__ void locatorEditor_cbRenameLocator(eduimenu_s *, eduiitem_s *ite
     strcpy(aieditor->current_locator->name, name);
 }
 
-static __used__ void areaEditor_cbRenameArea(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void areaEditor_cbRenameArea(eduimenu_s *, eduiitem_s *item, unsigned int) {
     EDAIAREA_s *selected = area_selected();
     const char *name = static_cast<edui_textpicker_s *>(item)->value;
     if (selected == NULL || name[0] == '\0') {
@@ -5710,7 +5696,7 @@ static void antinodeEditor_cbSelectType(eduimenu_s *parent, eduiitem_s *, unsign
     eduiMenuAttach(parent, menu);
 }
 
-static __used__ void routeEditor_cbRouteUsers(eduimenu_s *parent, eduiitem_s *, u32) {
+static void routeEditor_cbRouteUsers(eduimenu_s *parent, eduiitem_s *, u32) {
     if (SpecialRouteCharacterNameFn == nullptr || aieditor->current_path == nullptr ||
         aieditor->current_path->current_route == nullptr) {
         return;
@@ -5738,7 +5724,7 @@ static __used__ void routeEditor_cbRouteUsers(eduimenu_s *parent, eduiitem_s *, 
     }
 }
 
-static __used__ void pathEditor_cbRenamePathMenu(eduimenu_s *parent, eduiitem_s *, u32) {
+static void pathEditor_cbRenamePathMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     EDAIPATH_s *path = aieditor->current_path;
     if (path == nullptr || (path->flags & 1) != 0) {
         return;
@@ -5825,7 +5811,7 @@ static void DestroyAIPathNodeBody(EDAIPATHNODE_s *node, EDAIPATH_s *path) {
     NuLinkedListAppend(&aieditor->free_path_nodes, &node->link);
 }
 
-static __used__ void creatureEditor_cbSetScriptParam(eduimenu_s *menu, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cbSetScriptParam(eduimenu_s *menu, eduiitem_s *item, unsigned int) {
     if (item == nullptr)
         return;
     CreatureEditorRecord *creature = creatureEditor_Current();
@@ -6677,7 +6663,7 @@ AISTATE *AIStateFind(char *name, AISCRIPT *script) {
     return NULL;
 }
 
-__used__ static i32 Action_SetReturnToState(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *, char **params,
+static i32 Action_SetReturnToState(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *, char **params,
                                             i32 param_count, i32 is_first_time, f32) {
     if (is_first_time) {
         if (processor != NULL) {
@@ -6754,7 +6740,7 @@ AISCRIPT *AIScriptFind(AISYS *sys, char *name, i32 can_use_default, i32 check_le
     return NULL;
 }
 
-static __used__ void creatureEditor_cbScriptParams(eduimenu_s *parent, eduiitem_s *, unsigned int) {
+static void creatureEditor_cbScriptParams(eduimenu_s *parent, eduiitem_s *, unsigned int) {
     char label[64];
     if (creatureEditor_Current() == nullptr)
         return;
@@ -6912,7 +6898,7 @@ extern "C" {
 
 }
 
-static __used__ void creatureEditor_cbSelectScript(eduimenu_s *parent, eduiitem_s *, unsigned int) {
+static void creatureEditor_cbSelectScript(eduimenu_s *parent, eduiitem_s *, unsigned int) {
     eduimenu_s *menu = eduiMenuCreate(220, 70, 240, 250, ed_fnt, creatureEditor_cbCancelMenu, "Select Script");
     if (menu == nullptr)
         return;
@@ -7900,7 +7886,7 @@ f32 AIParamToFloatEx(AIPACKET *packet, AISCRIPTPROCESS *processor, char *param) 
     return result;
 }
 
-__used__ static i32 Action_SetParam(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_SetParam(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                     i32 param_count, i32, f32) {
     i32 index;
     i32 i;
@@ -7948,7 +7934,7 @@ __used__ static i32 Action_SetParam(AISYS *sys, AISCRIPTPROCESS *processor, AIPA
     return 1;
 }
 
-static __used__ i32 Action_OverrideAnimation(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params,
+static i32 Action_OverrideAnimation(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params,
                                              i32 param_count, i32 first_time, f32) {
     if (packet == NULL || packet->owner == NULL || packet->owner->apiobj.objptr == NULL || first_time == 0) {
         return 1;
@@ -7987,7 +7973,7 @@ static __used__ i32 Action_OverrideAnimation(AISYS_s *, AISCRIPTPROCESS_s *proce
     return 1;
 }
 
-__used__ static i32 Action_SetMoveRadius(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_SetMoveRadius(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                          i32 param_4, i32 param_5, f32 param_6) {
     (void)sys;
     (void)processor;
@@ -8005,7 +7991,7 @@ __used__ static i32 Action_SetMoveRadius(AISYS *sys, AISCRIPTPROCESS *processor,
     return 1;
 }
 
-__used__ static i32 Action_SetHearDistance(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_SetHearDistance(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                            i32 param_4, i32 param_5, f32 param_6) {
     (void)param_6;
     if (packet != NULL && packet->owner != NULL && param_5 != 0) {
@@ -8025,7 +8011,7 @@ __used__ static i32 Action_SetHearDistance(AISYS *sys, AISCRIPTPROCESS *processo
     return 1;
 }
 
-__used__ static i32 Action_SetMinViewHeight(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_SetMinViewHeight(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                             i32 param_4, i32 param_5, f32 param_6) {
     (void)param_6;
     if (packet != NULL && packet->owner != NULL && param_5 != 0) {
@@ -8045,7 +8031,7 @@ __used__ static i32 Action_SetMinViewHeight(AISYS *sys, AISCRIPTPROCESS *process
     return 1;
 }
 
-__used__ static i32 Action_SetMaxViewHeight(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_SetMaxViewHeight(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                             i32 param_4, i32 param_5, f32 param_6) {
     (void)param_6;
     if (packet != NULL && packet->owner != NULL && param_5 != 0) {
@@ -8065,7 +8051,7 @@ __used__ static i32 Action_SetMaxViewHeight(AISYS *sys, AISCRIPTPROCESS *process
     return 1;
 }
 
-__used__ static i32 Action_SetViewDistance(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_SetViewDistance(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                            i32 param_4, i32 param_5, f32 param_6) {
     (void)param_6;
     if (packet != NULL && packet->owner != NULL && param_5 != 0) {
@@ -8085,7 +8071,7 @@ __used__ static i32 Action_SetViewDistance(AISYS *sys, AISCRIPTPROCESS *processo
     return 1;
 }
 
-__used__ static i32 Action_FaceOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_FaceOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                         i32 param_count, i32 first_time, f32 elapsed) {
     (void)sys;
     if (packet == NULL) {
@@ -8140,7 +8126,7 @@ __used__ static i32 Action_FaceOpponent(AISYS *sys, AISCRIPTPROCESS *processor, 
     return 0;
 }
 
-__used__ static i32 Action_FacePlayer(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_FacePlayer(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                       i32 param_count, i32 first_time, f32 elapsed) {
     if (packet == NULL) {
         return 1;
@@ -8253,7 +8239,7 @@ static i32 Action_Idle(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, ch
     return result;
 }
 
-__used__ static f32 Condition_Param(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char *arg, void *) {
+static f32 Condition_Param(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char *arg, void *) {
     return AIParamToFloatEx(packet, processor, arg);
 }
 
@@ -8582,7 +8568,7 @@ extern "C" {
 
 }
 
-static __used__ i32 Action_NotifyStateChange(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s *, char **params,
+static i32 Action_NotifyStateChange(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s *, char **params,
                                              i32 param_count, i32, f32) {
     i32 enabled = 1;
     for (i32 i = 0; i < param_count; i++) {
@@ -8720,7 +8706,7 @@ i32 AIScriptSetInterrupt(AISCRIPTPROCESS *processor, u8 priority, u8 id, char *s
     return 1;
 }
 
-__used__ static i32 Action_SetInterrupt(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_SetInterrupt(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                         i32 param_count, i32 is_first_time, f32) {
     if (is_first_time && processor != NULL && param_count > 0) {
         u8 priority = 0;
@@ -8757,7 +8743,7 @@ void AIScriptClearInterrupt(AISCRIPTPROCESS *processor, char *state_name) {
     }
 }
 
-__used__ static i32 Action_ClearInterrupt(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *, char **params,
+static i32 Action_ClearInterrupt(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *, char **params,
                                           i32 param_count, i32 is_first_time, f32) {
     if (is_first_time && processor != NULL && param_count > 0) {
         char *state_name = NULL;
@@ -10062,7 +10048,7 @@ static i32 Action_SetRespawnLocator(AISYS_s *sys, AISCRIPTPROCESS_s *processor, 
     return 1;
 }
 
-__used__ static i32 Action_FaceLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_FaceLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                        i32 param_count, i32 first_time, f32 elapsed) {
     (void)elapsed;
     if (packet == NULL || packet->owner == NULL || packet->owner->apiobj.objptr == NULL ||
@@ -10235,7 +10221,7 @@ found:
     }
 }
 
-__used__ static i32 Action_BlockPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_BlockPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                      i32 param_4, i32 param_5, f32 param_6) {
     (void)processor;
     (void)packet;
@@ -10676,7 +10662,7 @@ static i32 TestPointPathCheck(nuvec_s *point, EDAIPATHNODE_s *first, EDAIPATHNOD
 }
 
 // Retail keeps this one whole: neither inlined nor reduced by IPA-SRA.
-static __attribute__((noinline, noclone)) u32 CalculateIntersection(AISYS *system, AIPACKET *packet, APIOBJECT *object,
+static u32 CalculateIntersection(AISYS *system, AIPACKET *packet, APIOBJECT *object,
                                                                     AIPATHCNX *current_connection,
                                                                     AIPATHCNX *target_connection) {
     if (packet->intersection_connection != current_connection ||
@@ -11551,7 +11537,7 @@ static i32 Action_MoveAwayFromNode(AISYS *sys, AISCRIPTPROCESS *processor, AIPAC
     return 1;
 }
 
-__used__ static i32 Action_FollowPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_FollowPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                       i32 param_count, i32 is_first_time, f32 elapsed) {
     (void)sys;
 
@@ -11603,7 +11589,7 @@ __used__ static i32 Action_FollowPath(AISYS *sys, AISCRIPTPROCESS *processor, AI
     return completion_time >= processor->action_timer;
 }
 
-__used__ static i32 Action_GoToLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_GoToLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                        i32 param_count, i32 is_first_time, f32 elapsed) {
     NUVEC distance_vector;
     enum GO_TO_LOCATOR_FLAGS : u8 {
@@ -11768,7 +11754,7 @@ __used__ static i32 Action_GoToLocator(AISYS *sys, AISCRIPTPROCESS *processor, A
     return 0;
 }
 
-__used__ static i32 Action_GoToOrigin(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_GoToOrigin(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                       i32 param_count, i32 first_time, f32 elapsed) {
     NUVEC difference;
     if (packet == NULL || packet->owner == NULL || packet->path_info.path == NULL ||
@@ -11846,7 +11832,7 @@ __used__ static i32 Action_GoToOrigin(AISYS *sys, AISCRIPTPROCESS *processor, AI
     return 0;
 }
 
-__used__ static i32 Action_GoToNodeRandom(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_GoToNodeRandom(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                           i32 param_count, i32 first_time, f32 elapsed) {
     (void)elapsed;
     NUVEC difference;
@@ -11889,7 +11875,7 @@ __used__ static i32 Action_GoToNodeRandom(AISYS *sys, AISCRIPTPROCESS *processor
     return distance_squared < node->radius_squared;
 }
 
-__used__ static i32 Action_GoToNode(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_GoToNode(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                     i32 param_count, i32 first_time, f32 elapsed) {
     (void)elapsed;
     NUVEC difference;
@@ -12275,7 +12261,7 @@ extern "C" {
 
 }
 
-__used__ static i32 Action_FollowOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
+static i32 Action_FollowOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                           i32 param_count, i32 first_time, f32) {
     if (packet == NULL) {
         return 1;
@@ -13963,9 +13949,9 @@ extern "C" void areaEditorSaveData() {
 }
 
 void DrawAreaBox(nuvec_s *position, nuvec_s *size, i32 rotation, i32 colour) {
-    f32 local_x[4] __attribute__((aligned(16))) = {-size->x, -size->x, size->x, size->x};
-    f32 rotated_x[4] __attribute__((aligned(16)));
-    f32 local_z[4] __attribute__((aligned(16))) = {-size->z, size->z, size->z, -size->z};
+    f32 local_x[4] = {-size->x, -size->x, size->x, size->x};
+    f32 rotated_x[4];
+    f32 local_z[4] = {-size->z, size->z, size->z, -size->z};
     f32 rotated_z[4] __attribute__((aligned(16)));
     const f32 cosine = NU_COS_LUT(rotation);
     const f32 sine = NU_SIN_LUT(rotation);
@@ -14393,7 +14379,7 @@ extern "C" void aieditor_RegisterDefaultPathCnxTypes(void) {
 
 }
 
-__attribute__((force_align_arg_pointer)) void pathEditorDrawNode(nuvec_s *position, float radius, float lower_height,
+void pathEditorDrawNode(nuvec_s *position, float radius, float lower_height,
                                                                  float upper_height, u32 colour, numtl_s *material,
                                                                  i32 segments, i32 solid) {
     NUVEC centre = {position->x, position->y + aiEditor_DrawYOffset, position->z};
@@ -15958,7 +15944,7 @@ extern "C" {
 
 }
 
-static __used__ void creatureEditor_cbDeleteCreature(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cbDeleteCreature(eduimenu_s *, eduiitem_s *item, unsigned int) {
     if (item != nullptr && item->data != 0) {
         CreatureEditorRecord *creature = creatureEditor_Current();
         if (creature != nullptr && creature == *reinterpret_cast<CreatureEditorRecord **>(aieditor->unknown_3692c)) {
@@ -15972,7 +15958,7 @@ static __used__ void creatureEditor_cbDeleteCreature(eduimenu_s *, eduiitem_s *i
     aieditor_ClearMainMenu();
 }
 
-static __used__ void pathEditor_cbCancelDeleteCreatureMenu(eduimenu_s *, eduimenu_s *) {
+static void pathEditor_cbCancelDeleteCreatureMenu(eduimenu_s *, eduimenu_s *) {
     aieditor_ClearMainMenu();
 }
 
@@ -15995,7 +15981,7 @@ static void antinodeEditor_cbCancelDeleteAntinodeMenu(eduimenu_s *, eduimenu_s *
     aieditor_ClearMainMenu();
 }
 
-static __used__ void aieditor_cbCancelSaveMenu(eduimenu_s *, eduiitem_s *, unsigned int) {
+static void aieditor_cbCancelSaveMenu(eduimenu_s *, eduiitem_s *, unsigned int) {
     aieditor_ClearMainMenu();
 }
 
@@ -16021,14 +16007,14 @@ extern "C" {
 
 }
 
-static __used__ void aieditor_cbSetEditorMode(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void aieditor_cbSetEditorMode(eduimenu_s *, eduiitem_s *item, unsigned int) {
     if ((u32)item->data < (u32)aieditorsettings.mode_count) {
         aieditor_SetMode(item->data);
         aieditor_ClearMainMenu();
     }
 }
 
-static __used__ void routeEditor_cbDeleteRoute(eduimenu_s *parent, eduiitem_s *item, u32) {
+static void routeEditor_cbDeleteRoute(eduimenu_s *parent, eduiitem_s *item, u32) {
     if (item == nullptr) {
         return;
     }
@@ -16078,7 +16064,7 @@ static __used__ void routeEditor_cbDeleteRoute(eduimenu_s *parent, eduiitem_s *i
     }
 }
 
-static __used__ void routeEditor_cbCreateRoute(eduimenu_s *, eduiitem_s *, u32) {
+static void routeEditor_cbCreateRoute(eduimenu_s *, eduiitem_s *, u32) {
     EDAIPATH_s *path = aieditor->current_path;
     i32 index = path->current_route != nullptr ? path->current_route - path->routes + 1 : 1;
     EDAIPATHROUTE_s *route;
@@ -16113,7 +16099,7 @@ route_found:
     aieditor_ClearMainMenu();
 }
 
-static __used__ void pathEditor_cbSetShareNode(eduimenu_s *, eduiitem_s *item, u32) {
+static void pathEditor_cbSetShareNode(eduimenu_s *, eduiitem_s *item, u32) {
     if (aieditor->current_path == nullptr || aieditor->current_path->current_node == nullptr) {
         return;
     }
@@ -16221,7 +16207,7 @@ static __used__ void pathEditor_cbSetShareNode(eduimenu_s *, eduiitem_s *item, u
     aieditor_ClearMainMenu();
 }
 
-static __used__ void pathEditor_cbCreatePath(eduimenu_s *, eduiitem_s *, u32) {
+static void pathEditor_cbCreatePath(eduimenu_s *, eduiitem_s *, u32) {
     EDAIPATH_s *path = (EDAIPATH_s *)NuLinkedListGetHead(&aieditor->free_paths);
     if (path == nullptr) {
         return;
@@ -16247,7 +16233,7 @@ static __used__ void pathEditor_cbCreatePath(eduimenu_s *, eduiitem_s *, u32) {
     aieditor_ClearMainMenu();
 }
 
-static __used__ void pathEditor_cbSetCurrentPath(eduimenu_s *, eduiitem_s *item, u32) {
+static void pathEditor_cbSetCurrentPath(eduimenu_s *, eduiitem_s *item, u32) {
     if (item != nullptr) {
         EDAIPATH_s *path = (EDAIPATH_s *)NuLinkedListGetHead(&aieditor->paths);
         for (i32 index = 0; path != nullptr; ++index) {
@@ -16286,15 +16272,15 @@ static __used__ void pathEditor_cbSetCurrentPath(eduimenu_s *, eduiitem_s *item,
     aieditor_ClearMainMenu();
 }
 
-static __used__ void pathEditor_cbCancelDisconnectNodeMenu(eduimenu_s *, eduimenu_s *) {
+static void pathEditor_cbCancelDisconnectNodeMenu(eduimenu_s *, eduimenu_s *) {
     aieditor_ClearMainMenu();
 }
 
-static __used__ void pathEditor_cbCancelDeleteNodeMenu(eduimenu_s *, eduimenu_s *) {
+static void pathEditor_cbCancelDeleteNodeMenu(eduimenu_s *, eduimenu_s *) {
     aieditor_ClearMainMenu();
 }
 
-static __used__ void locatorEditor_cbEmptyLocatorSet(eduimenu_s *parent, eduiitem_s *item, u32) {
+static void locatorEditor_cbEmptyLocatorSet(eduimenu_s *parent, eduiitem_s *item, u32) {
     if (item == nullptr) {
         return;
     }
@@ -16325,11 +16311,11 @@ static __used__ void locatorEditor_cbEmptyLocatorSet(eduimenu_s *parent, eduiite
     }
 }
 
-static __used__ void locatorEditor_cbCancelRenameLocatorSetMenu(eduimenu_s *, eduimenu_s *) {
+static void locatorEditor_cbCancelRenameLocatorSetMenu(eduimenu_s *, eduimenu_s *) {
     aieditor_ClearMainMenu();
 }
 
-static __used__ void locatorEditor_cbDeleteLocatorSet(eduimenu_s *parent, eduiitem_s *item, u32) {
+static void locatorEditor_cbDeleteLocatorSet(eduimenu_s *parent, eduiitem_s *item, u32) {
     if (item == nullptr) {
         return;
     }
@@ -16362,7 +16348,7 @@ static __used__ void locatorEditor_cbDeleteLocatorSet(eduimenu_s *parent, eduiit
     }
 }
 
-static __used__ void locatorEditor_cbSetLocatorSet(eduimenu_s *, eduiitem_s *item, u32) {
+static void locatorEditor_cbSetLocatorSet(eduimenu_s *, eduiitem_s *item, u32) {
     if (item != nullptr) {
         if (item->data != 0) {
             EDLOCATORSET_s *set = (EDLOCATORSET_s *)NuLinkedListGetHead(&aieditor->locator_sets);
@@ -16384,7 +16370,7 @@ static __used__ void locatorEditor_cbSetLocatorSet(eduimenu_s *, eduiitem_s *ite
     aieditor_ClearMainMenu();
 }
 
-static __used__ void locatorEditor_cbCreateLocatorSet(eduimenu_s *, eduiitem_s *, u32) {
+static void locatorEditor_cbCreateLocatorSet(eduimenu_s *, eduiitem_s *, u32) {
     EDLOCATORSET_s *set = (EDLOCATORSET_s *)NuLinkedListGetHead(&aieditor->free_locator_sets);
     if (set == nullptr) {
         return;
@@ -16411,7 +16397,7 @@ static __used__ void locatorEditor_cbCreateLocatorSet(eduimenu_s *, eduiitem_s *
     aieditor_ClearMainMenu();
 }
 
-static __used__ void locatorEditor_cbDeleteLocator(eduimenu_s *, eduiitem_s *item, u32) {
+static void locatorEditor_cbDeleteLocator(eduimenu_s *, eduiitem_s *item, u32) {
     if (item != nullptr && item->data != 0 && aieditor->current_locator != nullptr &&
         aieditor->current_locator == aieditor->nearest_locator) {
         EDCREATURELOCATOR_s *creature = (EDCREATURELOCATOR_s *)NuLinkedListGetHead(&aieditor->creatures);
@@ -16427,11 +16413,11 @@ static __used__ void locatorEditor_cbDeleteLocator(eduimenu_s *, eduiitem_s *ite
     aieditor_ClearMainMenu();
 }
 
-static __used__ void locatorEditor_cbCancelDeleteLocatorMenu(eduimenu_s *, eduimenu_s *) {
+static void locatorEditor_cbCancelDeleteLocatorMenu(eduimenu_s *, eduimenu_s *) {
     aieditor_ClearMainMenu();
 }
 
-static __used__ void
+static void
 locatorEditor_cbAddLocatorsByNameYesNo(eduimenu_s *, eduiitem_s *item, u32) {
     if (item != nullptr && item->data != 0 && NuStrLen(aieditor->pending_locator_name) != 0 &&
         aieditor->current_locator_set != nullptr) {
@@ -16505,7 +16491,7 @@ locatorEditor_cbAddLocatorsByNameYesNo(eduimenu_s *, eduiitem_s *item, u32) {
     aieditor_ClearMainMenu();
 }
 
-static __used__ void areaEditor_cbDeleteArea(eduimenu_s *menu, eduiitem_s *, unsigned int) {
+static void areaEditor_cbDeleteArea(eduimenu_s *menu, eduiitem_s *, unsigned int) {
     if (menu != NULL && menu->field_0c != NULL && area_selected() != NULL && area_selected() == area_hovered()) {
         NULISTHDR *scripts = reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x36924);
         for (NULISTLNK *node = NuLinkedListGetHead(scripts); node != NULL;
@@ -16531,7 +16517,7 @@ static __used__ void areaEditor_cbDeleteArea(eduimenu_s *menu, eduiitem_s *, uns
     aieditor_ClearMainMenu();
 }
 
-static __used__ void pathEditor_cbCancelDeleteAreaMenu(eduimenu_s *, eduimenu_s *) {
+static void pathEditor_cbCancelDeleteAreaMenu(eduimenu_s *, eduimenu_s *) {
     aieditor_ClearMainMenu();
 }
 
@@ -16972,7 +16958,7 @@ eduimenu_s *locatorEditor_Process(nupad_s *pad) {
                 return menu;
             }
         }
-        memset(__builtin_assume_aligned(aieditor->pending_locator_name, 4), 0, sizeof(aieditor->pending_locator_name));
+        memset(aieditor->pending_locator_name, 0, sizeof(aieditor->pending_locator_name));
     }
     goto process_buttons;
 
@@ -17267,7 +17253,7 @@ refresh_hover:
 }
 
 extern "C" {
-    __attribute__((force_align_arg_pointer)) void aieditor_SetCurrentScript(char *name,
+    void aieditor_SetCurrentScript(char *name,
                                                                             const AIEditorScriptSelection *selection) {
         if (NuStrICmp(name, aieditorsettings.current_script_name) != 0) {
             strcpy(aieditorsettings.current_script_name, name);
@@ -17410,7 +17396,7 @@ void creatureEditor_Enter() {
     }
 }
 
-static __used__ __attribute__((force_align_arg_pointer)) void creatureEditor_cbResetParams(eduimenu_s *menu,
+static void creatureEditor_cbResetParams(eduimenu_s *menu,
                                                                                            eduiitem_s *, unsigned int) {
     aieditor_SetCurrentScript(aieditorsettings.current_script_name, nullptr);
     CreatureEditorRecord *creature = creatureEditor_Current();
@@ -17424,7 +17410,7 @@ static __used__ __attribute__((force_align_arg_pointer)) void creatureEditor_cbR
     reset_params_option = nullptr;
 }
 
-static __used__ __attribute__((force_align_arg_pointer)) void creatureEditor_cbSetScript(eduimenu_s *, eduiitem_s *item,
+static void creatureEditor_cbSetScript(eduimenu_s *, eduiitem_s *item,
                                                                                          unsigned int) {
     if (item == nullptr || creatureEditor_Current() == nullptr)
         return;
@@ -17451,7 +17437,7 @@ extern "C" {
         aieditor_SetCurrentScript((char *)"default", 0);
     }
 
-    __attribute__((force_align_arg_pointer)) void
+    void
     creatureEditor_PathNodeMoved(EDAIPATHNODE_s *node) {
         NULISTHDR *list = &aieditor->creatures;
         for (NULISTLNK *link = NuLinkedListGetHead(list); link != nullptr;
@@ -17933,7 +17919,7 @@ extern "C" {
 
 }
 
-static __used__ void pathEditor_cbDisconnectPathNode(eduimenu_s *, eduiitem_s *item, u32) {
+static void pathEditor_cbDisconnectPathNode(eduimenu_s *, eduiitem_s *item, u32) {
     if (item != nullptr && item->data != 0) {
         EDAIPATHNODE_s *node = aieditor->current_path->current_node;
         EDAIPATHNODE_s *other;
@@ -17966,7 +17952,7 @@ static __used__ void pathEditor_cbDisconnectPathNode(eduimenu_s *, eduiitem_s *i
     aieditor_ClearMainMenu();
 }
 
-static __used__ void pathEditor_cbDeletePathNode(eduimenu_s *, eduiitem_s *item, u32) {
+static void pathEditor_cbDeletePathNode(eduimenu_s *, eduiitem_s *item, u32) {
     if (item != nullptr && item->data != 0) {
         EDAIPATH_s *path = aieditor->current_path;
         if (path->current_node != nullptr && path->current_node == path->other_node) {
@@ -18004,7 +17990,7 @@ extern "C" {
 
 }
 
-static __used__ void pathEditor_cbDeletePath(eduimenu_s *parent, eduiitem_s *item, u32) {
+static void pathEditor_cbDeletePath(eduimenu_s *parent, eduiitem_s *item, u32) {
     if (item == nullptr) {
         return;
     }
@@ -18047,7 +18033,7 @@ static __used__ void pathEditor_cbDeletePath(eduimenu_s *parent, eduiitem_s *ite
     }
 }
 
-__attribute__((force_align_arg_pointer)) i32 creatureEditor_CalculatePos(EDCREATURE_s *creature, i32 index,
+i32 creatureEditor_CalculatePos(EDCREATURE_s *creature, i32 index,
                                                                          nuvec_s *position, i32 check_path) {
     CreaturePositionRecord *record = reinterpret_cast<CreaturePositionRecord *>(creature);
     if (index == 0) {
@@ -18197,7 +18183,7 @@ static __used__
     }
 }
 
-static __used__ void creatureEditor_cb_zspacing(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cb_zspacing(eduimenu_s *, eduiitem_s *item, unsigned int) {
     CreatureEditorRecord *creature = creatureEditor_Current();
     if (creature != nullptr) {
         creature->z_spacing = reinterpret_cast<edui_slider_s *>(item)->value;
@@ -18205,7 +18191,7 @@ static __used__ void creatureEditor_cb_zspacing(eduimenu_s *, eduiitem_s *item, 
     }
 }
 
-static __used__ void creatureEditor_cb_xspacing(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cb_xspacing(eduimenu_s *, eduiitem_s *item, unsigned int) {
     CreatureEditorRecord *creature = creatureEditor_Current();
     if (creature != nullptr) {
         creature->x_spacing = reinterpret_cast<edui_slider_s *>(item)->value;
@@ -18213,7 +18199,7 @@ static __used__ void creatureEditor_cb_xspacing(eduimenu_s *, eduiitem_s *item, 
     }
 }
 
-static __used__ void creatureEditor_cb_nacross(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cb_nacross(eduimenu_s *, eduiitem_s *item, unsigned int) {
     CreatureEditorRecord *creature = creatureEditor_Current();
     if (creature != nullptr) {
         creature->across_count = static_cast<i32>(reinterpret_cast<edui_slider_s *>(item)->value);
@@ -18221,7 +18207,7 @@ static __used__ void creatureEditor_cb_nacross(eduimenu_s *, eduiitem_s *item, u
     }
 }
 
-static __used__ void creatureEditor_cb_ngroup(eduimenu_s *, eduiitem_s *item, unsigned int) {
+static void creatureEditor_cb_ngroup(eduimenu_s *, eduiitem_s *item, unsigned int) {
     CreatureEditorRecord *creature = creatureEditor_Current();
     if (creature != nullptr) {
         creature->group_count = static_cast<i32>(reinterpret_cast<edui_slider_s *>(item)->value);
@@ -18229,7 +18215,7 @@ static __used__ void creatureEditor_cb_ngroup(eduimenu_s *, eduiitem_s *item, un
     }
 }
 
-__attribute__((force_align_arg_pointer)) eduimenu_s *creatureEditor_Process(nupad_s *pad) {
+eduimenu_s *creatureEditor_Process(nupad_s *pad) {
     char base_name[0x10];
     if (pad->digital_buttons_pressed & 0x80) {
         eduimenu_s *menu =
@@ -18512,7 +18498,7 @@ __attribute__((force_align_arg_pointer)) eduimenu_s *creatureEditor_Process(nupa
 }
 
 extern "C" {
-    __attribute__((force_align_arg_pointer)) void
+    void
     creatureEditor_RenderAllCreatures(void) {
         if (GlobalCharacterRenderFn == nullptr)
             return;
@@ -18522,11 +18508,11 @@ extern "C" {
             CreatureEditorRecord *record = reinterpret_cast<CreatureEditorRecord *>(link);
             EDCREATURE_s *creature = reinterpret_cast<EDCREATURE_s *>(record);
             for (i32 group = 0; group < record->group_count; ++group) {
-                if (((static_cast<u64>(record->valid_positions) >> group) & 1) == 0)
-                    continue;
                 NURND_VERTEX3D vertices[2];
                 vertices[0].colour = 0xffffffff;
                 vertices[1].colour = 0xffffffff;
+                if (((static_cast<u64>(record->valid_positions) >> group) & 1) == 0)
+                    continue;
                 if (!creatureEditor_IsSelectable(creature))
                     continue;
 

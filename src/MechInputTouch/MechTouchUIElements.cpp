@@ -145,9 +145,6 @@ extern "C" {
 
 struct VuVec;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 // The reference defines these with dynamic initialization in this unit.
 

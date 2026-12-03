@@ -92,7 +92,7 @@ extern i16 tBUNDLESAVINGSAVAILABLE;
 extern f32 text3d_height;
 
 // GCC otherwise rewrites this once-called helper; the original has a separate local body.
-static __attribute__((noinline)) GameObject_s *Tag_FindGameObject_TRANSFER(GameObject_s *object) {
+static GameObject_s *Tag_FindGameObject_TRANSFER(GameObject_s *object) {
     f32 nearest_distance = object->character_context == 0x17 ? 1.44f : 0.48999998f;
     const i32 count = Tag_Mode == 3 ? HIGHGAMEOBJECT : 8;
     GameObject_s *nearest = NULL;
@@ -809,7 +809,7 @@ void TakeOverGameObject(GameObject_s *rider, GameObject_s *vehicle, i32 blend_ca
         TakeOver2GetIn(rider, vehicle);
 }
 
-__attribute__((force_align_arg_pointer)) void TakeOverCode(GameObject_s *object, i32 tag_pressed) {
+void TakeOverCode(GameObject_s *object, i32 tag_pressed) {
     APIOBJECT &api = object->apiobj;
     NUVEC destination;
     if (object->character_context == 0x3c) {

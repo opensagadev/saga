@@ -121,7 +121,7 @@ f32 trench_spawn_distance = 20.0f;
 
 // Death Star escape (DeathStarEscape_A / B / C / D)
 
-__attribute__((force_align_arg_pointer)) void DeathStarEscapeB_Update(WORLDINFO_s *world);
+void DeathStarEscapeB_Update(WORLDINFO_s *world);
 
 struct GameObject_s;
 struct WORLDINFO_s;
@@ -141,7 +141,7 @@ extern speedup_s DogFightSpeedList[9];
 #endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -214,7 +214,7 @@ inline void EdBitControl::operator delete(void *memory) {
 #endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -291,7 +291,7 @@ static i32 PartKill_DrawCreature(PART_s *) {
     return false;
 }
 
-static __used__ void TrenchKilledCallback(GameObject_s *object) {
+static void TrenchKilledCallback(GameObject_s *object) {
     for (i32 i = 0; i < 3; ++i) {
         if (trenchrun.objects[i] == object) {
             trenchrun.objects[i] = NULL;
@@ -312,7 +312,7 @@ static void PartKill_EjectedCreature(PART_s *part, i32) {
     }
 }
 
-static __used__ void TrenchMove(GameObject_s *object) {
+static void TrenchMove(GameObject_s *object) {
     APIOBJECT_s &api = object->apiobj;
     api.field_0x214 = api.field_0x218;
     api.start_position = api.position;

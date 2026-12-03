@@ -58,7 +58,7 @@ bool ValidateShaderProgram(u32 program) {
 }
 
 // Original specialized bodies: 360 bytes at 0x2a5390 and 412 bytes at 0x2a5500.
-static inline __attribute__((always_inline)) i32 GetHLSLRegisterIndexImpl(const char *source, const char *uniform_name,
+static inline i32 GetHLSLRegisterIndexImpl(const char *source, const char *uniform_name,
                                                                           bool texture) {
     char search_name[256];
     sprintf(search_name, "_%s ", uniform_name + 1);

@@ -175,7 +175,7 @@ extern "C" {
     eduimenu_s *edpart_type_menu;
 }
 
-static __attribute__((always_inline)) inline void edpartRemoveInstance(part_typedesc_s *type, i32 index) {
+static inline void edpartRemoveInstance(part_typedesc_s *type, i32 index) {
     for (i32 next = index; next < 7; ++next) {
         type->effect_ids[next] = type->effect_ids[next + 1];
         type->effect_pages[next] = type->effect_pages[next + 1];
@@ -383,7 +383,7 @@ extern "C" {
     i32 part_emits_used;
     NUGSCN *part_scene[32];
     // The editor loader clears these page IDs with aligned vector stores.
-    i32 part_scene_pageid[32] __attribute__((aligned(16)));
+    i32 part_scene_pageid[32];
     i32 part_platimpactcnt;
     i16 part_platimpactlist[4];
 
@@ -409,9 +409,6 @@ extern "C" {
     extern char edbits_general_save_extension[256];
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
     extern u32 edblack[4];
@@ -514,13 +511,10 @@ extern char edbits_general_save_extension[256];
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern EdInputContext * Input;
 extern f32 Scale;
@@ -594,9 +588,6 @@ extern "C" {
     extern char edbits_general_save_extension[256];
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
     extern u32 edblack[4];
@@ -620,7 +611,7 @@ extern char edbits_general_save_extension[256];
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -4149,7 +4140,7 @@ static void edpartFileLoadEffects(eduimenu_s *parent, eduiitem_s *, u32) {
     memset(part_scene, 0, sizeof(NUGSCN *) * 32);
     typedef i32 ScenePageVector __attribute__((vector_size(16)));
     ScenePageVector blank_pages = {-1, -1, -1, -1};
-    ScenePageVector *scene_pages = reinterpret_cast<ScenePageVector *>(__builtin_assume_aligned(part_scene_pageid, 16));
+    ScenePageVector *scene_pages = reinterpret_cast<ScenePageVector *>(part_scene_pageid);
     scene_pages[0] = blank_pages;
     scene_pages[1] = blank_pages;
     scene_pages[2] = blank_pages;

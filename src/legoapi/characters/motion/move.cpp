@@ -678,7 +678,7 @@ f32 zam_smoke_rate = 10.0f;
 f32 test_hoverheight;
 void (*LEGO_SET_SLOWDOWNFN)(GameObject_s *);
 
-static __attribute__((noinline)) void ShieldCode(GameObject_s *object);
+static void ShieldCode(GameObject_s *object);
 
 static bool JediHasAction(const GameObject_s *object, JEDI_ACTION action) {
     return object->apiobj.character_model->model_data_b[action] != NULL;
@@ -1267,7 +1267,7 @@ static void MoveAnim_Check(GameObject_s *object) {
     }
 }
 
-static __attribute__((noinline)) void ShieldCode(GameObject_s *object) {
+static void ShieldCode(GameObject_s *object) {
     f32 target;
     if (object->field_0xe37 == 0) {
         target = 0.0f;
@@ -4064,8 +4064,8 @@ start_loop:
 }
 
 void TurnCodeCamSafe(GameObject_s *object, numtx_s *matrix) {
-    static i32 TURNPITCH __attribute__((used)) = 200;
-    static i16 myang __attribute__((used));
+    static i32 TURNPITCH = 200;
+    static i16 myang;
     TURNPITCH = 200;
     myang = 20;
     const f32 time = object->context_animation_timer;

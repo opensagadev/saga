@@ -153,7 +153,7 @@ extern HashRedirect g_shaderProgramRedirects[417];
 
 ShaderObjectKey NuIOS_GetShaderProgramKey(ShaderObjectKey const &key) {
     ShaderObjectKey result;
-    u32 redirected_key __attribute__((aligned(16)));
+    u32 redirected_key;
     if (LookupHash(key.key, &redirected_key, g_shaderProgramRedirects, 417))
         result.key = redirected_key;
     else

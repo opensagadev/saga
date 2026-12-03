@@ -116,7 +116,7 @@ static float podhurryalpha;         // _ZL13podhurryalpha
 static float podstartracealpha;     // _ZL17podstartracealpha
 static const float mine_generate_d_sock_along[] = {0.0f, 1.5f, 0.75f, 1.5f};
 static i32 podhurry_i;                // _ZL10podhurry_i
-static NUVEC pod_old_pos[2] __used__; // _ZL11pod_old_pos (0x18 bytes of .bss)
+static NUVEC pod_old_pos[2]; // _ZL11pod_old_pos (0x18 bytes of .bss)
 
 // Mushroom-collapse cutscene state (initial values from the .data image;
 // mushroom_time_* are also mutated by Action_MushroomCollapse).
@@ -126,10 +126,10 @@ static i32 mushroom_nattempts_per_increment;               // _ZL32mushroom_natt
 static i32 mushroom_n_attempts;                            // _ZL19mushroom_n_attempts
 static float mushroom_countdown = 15.0f;                   // _ZL18mushroom_countdown
 static float mushroom_time_available = 15.0f;              // _ZL23mushroom_time_available
-static float mushroom_time_increment __used__ = 1.0f;      // _ZL23mushroom_time_increment
-static float mushroom_max_time_available __used__ = 15.0f; // _ZL27mushroom_max_time_available
-static float mushroom0_along __used__ = 65.0f;             // _ZL15mushroom0_along
-static float mushroom2_along __used__ = 85.0f;             // _ZL15mushroom2_along
+static float mushroom_time_increment = 1.0f;      // _ZL23mushroom_time_increment
+static float mushroom_max_time_available = 15.0f; // _ZL27mushroom_max_time_available
+static float mushroom0_along = 65.0f;             // _ZL15mushroom0_along
+static float mushroom2_along = 85.0f;             // _ZL15mushroom2_along
 
 // Retake-G guard counters (net-shared through retakeg_netpacket).
 static GIZAIMESSAGE_s *RetakeG_TotalGuards_msg;    // _ZL23RetakeG_TotalGuards_msg
@@ -155,8 +155,8 @@ static struct {
 
 // Sniper turrets (shared by PodRace C and PodSprint A)
 
-static __used__ void PodRaceSnipersUpdate(void);
-static __used__ void PodRaceSnipersReset(void);
+static void PodRaceSnipersUpdate(void);
+static void PodRaceSnipersReset(void);
 
 #if defined(__i386__)
 #define PODSPRINT_AISPLINE_BODY_ATTR __attribute__((noinline, regparm(1)))
@@ -195,7 +195,7 @@ static inline void UpdatePacemakerDisplay(WORLDINFO_s *world) {
     }
 }
 
-static __used__ void UpdatePodRaceMines(void);
+static void UpdatePodRaceMines(void);
 
 // Pod race core (A/B/C laps)
 
@@ -233,8 +233,7 @@ void SetPodMergeAnims(ANIMPACKET_s *packet, i32 index) {
     a->field_0x44 = fabsf(pod_roll[index]);
 }
 
-// This alignment affects PodRaceAUpdate codegen even though the linked address is 32-byte aligned.
-static i32 PodRaceKey[8] __attribute__((aligned(16))) = {-1, -1, -1, -1, -1, -1, -1, -1};
+static i32 PodRaceKey[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
 
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 
@@ -242,7 +241,7 @@ DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 // Sniper turrets (shared by PodRace C and PodSprint A)
 // ===========================================================================
 
-static __used__ void PodRaceSnipersUpdate(void) {
+static void PodRaceSnipersUpdate(void) {
     NUVEC direction;
     static i32 player_ix;
     i32 bolttype = (WORLD->current_level == PODSPRINTA_LDATA) ? 0x29 : 0x28;
@@ -308,7 +307,7 @@ static __used__ void PodRaceSnipersUpdate(void) {
     }
 }
 
-static __used__ void PodRaceSnipersReset(void) {
+static void PodRaceSnipersReset(void) {
     max_nsnipers = (g_lowEndLevelBehaviour != 0) ? 2 : 5;
     PodRace_nsnipers = 0;
     if (Lap != 0) {
@@ -433,10 +432,10 @@ static void RacePodAlign(racepod_s *pod, _vuv_s *direction, float blend) {
     NuMtxPreRotateX(&pod->matrix, -pitch);
 
     i32 direction_yaw = (i16)NuAtan2D(direction->x, direction->z);
-    NUVEC rotated_direction __attribute__((aligned(16)));
+    NUVEC rotated_direction;
     NuVecRotateY(&rotated_direction, (NUVEC *)direction, -direction_yaw);
     i32 direction_pitch = (i16)NuAtan2D(rotated_direction.y, rotated_direction.z);
-    _vuv_s axis __attribute__((aligned(16))) = {1.0f, 0.0f, 0.0f, 0.0f};
+    _vuv_s axis = {1.0f, 0.0f, 0.0f, 0.0f};
     NuVecRotateZ((NUVEC *)&axis, (NUVEC *)&axis, (i16)(i32)pod->previous_position.w + 0x4000);
     NuVecRotateX((NUVEC *)&axis, (NUVEC *)&axis, -direction_pitch);
     NuVecRotateY((NUVEC *)&axis, (NUVEC *)&axis, direction_yaw);
@@ -462,7 +461,7 @@ static void RacePodAlign(racepod_s *pod, _vuv_s *direction, float blend) {
 // Mine update — mirrors _ZL18UpdatePodRaceMinesv. Host: mines behind the
 // camera despawn, mines touched by a vehicle explode (players die instead).
 // Client: present, unacknowledged mines report every overlapping vehicle.
-static __used__ void UpdatePodRaceMines(void) {
+static void UpdatePodRaceMines(void) {
     GameObject_s *minesarr[64];
     NUVEC_ALIGNED16 delta;
     i32 minecount = 0;
@@ -1350,12 +1349,12 @@ i32 Action_CreatePod(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **
     pod->speed = duration > 0.0f ? (range * spline->length) / duration : 1.0f;
 
     _vuv_s position __attribute__((aligned(16)));
-    _vuv_s next_position __attribute__((aligned(16)));
+    _vuv_s next_position;
     CalcSplinePointFromDist(spline, &position, start * spline->length);
     CalcSplinePointFromDist(spline, &next_position, (start + PODRACE_SPLINEINC) * spline->length);
     NuMtxSetIdentity(&pod->matrix);
     *(_vuv_s *)&pod->matrix.m30 = position;
-    _vuv_s direction __attribute__((aligned(16)));
+    _vuv_s direction;
     direction.x = next_position.x - position.x;
     direction.y = next_position.y - position.y;
     direction.z = next_position.z - position.z;

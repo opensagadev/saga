@@ -378,7 +378,7 @@ void CentreTwoPlayerCamera(nuvec_s *center, nuvec_s *player_a, nuvec_s *player_b
 }
 
 void NarrowSockExceptions_Init(NARROWSOCKEXCEPTION *exceptions) {
-    i32 level_index __attribute__((aligned(16)));
+    i32 level_index;
     if (exceptions == NULL)
         return;
     NarrowSockException = exceptions;

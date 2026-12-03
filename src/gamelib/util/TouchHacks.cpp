@@ -106,7 +106,7 @@ bool TouchHacks::CanThrowBountyBomb(GameObject_s &object) {
 typedef f32 LandingProbeVec4 __attribute__((vector_size(16)));
 
 bool TouchHacks::CheckJumpForLandingSpot(GameObject_s &object, float maximum_drop) {
-    VuVec position __attribute__((aligned(16)))(object.apiobj.position.x, object.apiobj.position.y,
+    VuVec position(object.apiobj.position.x, object.apiobj.position.y,
                                                 object.apiobj.position.z, 1.0f);
     const f32 step_x = object.apiobj.velocity.x * 0.2f;
     const f32 minimum_height = object.apiobj.position.y - maximum_drop;

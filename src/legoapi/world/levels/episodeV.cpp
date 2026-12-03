@@ -183,7 +183,7 @@ static f32 spotLightA_zrot[2];
 static f32 spotLightB_yrot[2] = {0.5f, 0.5f};
 static f32 spotLightB_zrot[2] = {0.5f, 0.5f};
 
-static __used__ void Asteroids_Update();
+static void Asteroids_Update();
 
 static inline void AsteroidChaseD_SetTurretTarget(i32 index, NUVEC *position) {
     GIZTURRET_s *turret = StarDestroyerTurrets[index];
@@ -195,7 +195,7 @@ static inline void AsteroidChaseD_SetTurretTarget(i32 index, NUVEC *position) {
 
 TROOPERCANNON_s troopercannons[4];
 
-static __used__ void KilledTrooperCannon(GameObject_s *object);
+static void KilledTrooperCannon(GameObject_s *object);
 
 struct AISYS_s;
 
@@ -351,7 +351,7 @@ static void Asteroid_AddParts(GIZMOBLOWUP_s *blowup) {
     }
 }
 
-static __used__ void Asteroids_Update() {
+static void Asteroids_Update() {
     ASTEROID_s *asteroid = asteroids;
     for (i32 index = 0; index < nasteroids; ++index, ++asteroid) {
         if (asteroid->blowup == NULL) {
@@ -500,7 +500,7 @@ void Asteroid_PartKill(PART_s *part, i32 reason) {
     }
 }
 
-static __used__ void KilledTrooperCannon(GameObject_s *object) {
+static void KilledTrooperCannon(GameObject_s *object) {
     if (netclient != 0)
         return;
 

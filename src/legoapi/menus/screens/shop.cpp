@@ -221,10 +221,6 @@ static NUVEC HubShopPos = {-26.3f, 0.0f, -49.5f};
 
 static i32 SubItemMenu(MENU_s *);
 
-static inline __attribute__((always_inline)) f32 ShopClamp01(f32 value) {
-    return NuFmax(0.0f, NuFmin(value, 1.0f));
-}
-
 static f32 ShopSinePhase(f32 phase) {
     const i32 angle = static_cast<i32>(phase * 32768.0f + 16384.0f);
     return (NuTrigTable[(angle >> 1) & 0x7fff] + 1.0f) * 0.5f;
@@ -323,7 +319,7 @@ static void Shop_GetInput(SHOPINPUT *input) {
 }
 
 i32 ItemMenu(MENU_s *menu) {
-    static __used__ i32 itemchanged;
+    static i32 itemchanged;
     static i32 movesfxlock;
     static i32 SubMenu;
     SHOPINPUT input;
@@ -433,16 +429,16 @@ i32 ItemMenu(MENU_s *menu) {
         f32 forward_factor = 1.0f - ShopSinePhase(reverse_phase);
 
         if (lastitem != -1) {
-            old_factor = ShopClamp01(old_factor);
+            old_factor = NuFmax(0.0f, NuFmin(old_factor, 1.0f));
             topscale[lastitem] = TopBigScale[lastitem] + (TopShelfScale[lastitem] - TopBigScale[lastitem]) * old_factor;
-            forward_factor = ShopClamp01(forward_factor);
+            forward_factor = NuFmax(0.0f, NuFmin(forward_factor, 1.0f));
             toppush[lastitem] = TopBigPush[lastitem] + (TopShelfPush[lastitem] - TopBigPush[lastitem]) * forward_factor;
         }
 
         if (picked != -1 && lastitem != -1) {
-            old_factor = ShopClamp01(old_factor);
+            old_factor = NuFmax(0.0f, NuFmin(old_factor, 1.0f));
             topscale[picked] = TopShelfScale[picked] + (TopBigScale[picked] - TopShelfScale[picked]) * old_factor;
-            forward_factor = ShopClamp01(forward_factor);
+            forward_factor = NuFmax(0.0f, NuFmin(forward_factor, 1.0f));
             toppush[picked] = TopShelfPush[picked] + (TopBigPush[picked] - TopShelfPush[picked]) * forward_factor;
         }
     }
@@ -525,7 +521,7 @@ void DrawCodeMenu() {
 
 i32 CodeMenu(MENU_s *) {
     static f32 timer;
-    static __used__ i32 itemchanged;
+    static i32 itemchanged;
     static i32 movesfxlock;
     i32 left = 0, right = 0, up = 0, down = 0, confirm = 0, cancel = 0;
     SHOPINPUT input;
@@ -538,9 +534,9 @@ i32 CodeMenu(MENU_s *) {
     if (easesubin) {
         f32 factor = 1.0f - ShopSinePhase(1.0f - 8.0f * slidetimer);
         if (easesubin == 1)
-            inoutscale = 0.0f + ShopClamp01(factor);
+            inoutscale = 0.0f + NuFmax(0.0f, NuFmin(factor, 1.0f));
         else if (easesubin == -1)
-            inoutscale = 1.0f - ShopClamp01(factor);
+            inoutscale = 1.0f - NuFmax(0.0f, NuFmin(factor, 1.0f));
     }
     if (slidetimer <= 0.0f) {
         easesubin = 0;
@@ -688,40 +684,40 @@ i32 CodeMenu(MENU_s *) {
         f32 factor = 1.0f - ShopSinePhase(1.0f - 8.0f * slidetimer);
         if (lastitem != -1) {
             if (easesubin == 1) {
-                factor = ShopClamp01(factor);
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
                 codemenuscale[lastitem] =
                     codeshelfscale[lastitem] + (codebigscale[lastitem] - codeshelfscale[lastitem]) * factor;
-                factor = ShopClamp01(factor);
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
                 subpush[2] = SubNormCharPush + (SubBigCharPush - SubNormCharPush) * factor;
             } else if (easesubin == -1) {
-                factor = ShopClamp01(factor);
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
                 codemenuscale[lastitem] =
                     codebigscale[lastitem] + (codeshelfscale[lastitem] - codebigscale[lastitem]) * factor;
-                factor = ShopClamp01(factor);
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
                 subpush[2] = SubBigCharPush + (SubNormCharPush - SubBigCharPush) * factor;
             } else {
-                factor = ShopClamp01(factor);
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
                 codemenuscale[lastitem] =
                     codebigscale[lastitem] + (codeshelfscale[lastitem] - codebigscale[lastitem]) * factor;
-                factor = ShopClamp01(factor);
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
                 subpush[2] = SubBigCharPush + (SubNormCharPush - SubBigCharPush) * factor;
             }
         }
         if (col != -1) {
             if (easesubin == 1) {
-                factor = ShopClamp01(factor);
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
                 codemenuscale[col] = codeshelfscale[col] + (codebigscale[col] - codeshelfscale[col]) * factor;
-                factor = ShopClamp01(factor);
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
                 subpush[1] = SubNormCharPush + (SubBigCharPush - SubNormCharPush) * factor;
             } else if (easesubin == -1) {
-                factor = ShopClamp01(factor);
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
                 codemenuscale[col] = codebigscale[col] + (codeshelfscale[col] - codebigscale[col]) * factor;
-                factor = ShopClamp01(factor);
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
                 subpush[1] = SubBigCharPush + (SubNormCharPush - SubBigCharPush) * factor;
             } else {
-                factor = ShopClamp01(factor);
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
                 codemenuscale[col] = codeshelfscale[col] + (codebigscale[col] - codeshelfscale[col]) * factor;
-                factor = ShopClamp01(factor);
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
                 subpush[1] = SubNormCharPush + (SubBigCharPush - SubNormCharPush) * factor;
             }
         }
@@ -1620,9 +1616,9 @@ static inline i32 SubItemMenu(MENU_s *menu) {
     if (easesubin != 0) {
         const f32 factor = 1.0f - ShopSinePhase(1.0f - slidetimer * 8.0f);
         if (easesubin == 1)
-            inoutscale = 0.0f + ShopClamp01(factor);
+            inoutscale = 0.0f + NuFmax(0.0f, NuFmin(factor, 1.0f));
         else if (easesubin == -1)
-            inoutscale = 1.0f - ShopClamp01(factor);
+            inoutscale = 1.0f - NuFmax(0.0f, NuFmin(factor, 1.0f));
     }
 
     i32 left = 0, right = 0;

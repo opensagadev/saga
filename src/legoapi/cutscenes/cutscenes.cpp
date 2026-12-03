@@ -159,7 +159,7 @@ static inline i32 CutScene_Start(WORLDINFO_s *world, CUTINFO *cut, i32) {
     return CutScene_StartBody(world, cut);
 }
 
-static __used__ void LocatorFunction_Blaster(instNUGCUTSCENE_s *, NUGCUTLOCATORSYS_s *, instNUGCUTLOCATOR_s *,
+static void LocatorFunction_Blaster(instNUGCUTSCENE_s *, NUGCUTLOCATORSYS_s *, instNUGCUTLOCATOR_s *,
                                              NUGCUTLOCATOR_s *locator, float frame, numtx_s *parent_mtx, int);
 
 static NUGCUTLOCATORFNENTRY_s cutscene_locatorfns[] = {
@@ -425,12 +425,9 @@ extern "C" {
     extern "C++" FadeSystem FadeSys;
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -488,7 +485,7 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -647,7 +644,7 @@ static void bgAckStreamCutScene(bgprocinfo_s *) {
     stream_cut_issued = 0;
 }
 
-static __used__ void LocatorFunction_Blaster(instNUGCUTSCENE_s *, NUGCUTLOCATORSYS_s *, instNUGCUTLOCATOR_s *,
+static void LocatorFunction_Blaster(instNUGCUTSCENE_s *, NUGCUTLOCATORSYS_s *, instNUGCUTLOCATOR_s *,
                                              NUGCUTLOCATOR_s *locator, float frame, numtx_s *parent_mtx, int) {
     nuanimtime_s time;
     NuAnimData2CalcTime(locator->animation, frame, &time);
@@ -1500,10 +1497,10 @@ static void CS_goto_level(NUFPAR *fp) {
         return;
     }
     // Retail realigns the frame (and esp,-16) and keeps both out-parameters in 16-byte aligned slots.
-    i32 level_index __attribute__((aligned(16)));
+    i32 level_index;
     Level_FindByName(fp->word_buf, &level_index);
     if (level_index != -1 && &LDataList[level_index] == HUB_LDATA && CS_area != -1) {
-        i32 status_index __attribute__((aligned(16)));
+        i32 status_index;
         Area_FindStatusLevel(&ADataList[CS_area], &status_index);
         if (status_index != -1) {
             level_index = status_index;
@@ -1701,7 +1698,7 @@ void *CutScenes_Load(char *config, NUGSCN *gscn1, NUGSCN *gscn2, i32 param1, VAR
     void *initial;
     CUTINFO *cut;
     // Retail realigns the frame (and esp,-16) and keeps the name buffer in a 16-byte aligned slot.
-    char name[128] __attribute__((aligned(16)));
+    char name[128];
     CUTINFO *entries[32];
     char full_path[128];
     char config_name[128];

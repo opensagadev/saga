@@ -150,7 +150,7 @@ void MechHintUIButton::Process(float elapsed) {
 
 // The hint icon transitions and the touch icon x position are dynamically
 // initialized in this unit's static constructor in the reference.
-static __used__ i32 Attack_UpdateHint(HINT_s *);
+static i32 Attack_UpdateHint(HINT_s *);
 
 u8 show_unlock_shop_hint = 0;
 u8 show_unlock_customiser_hint = 0;
@@ -161,24 +161,24 @@ static __attribute__((noinline, noclone)) void DrawHint_LSWBody(HINT_s *hint, i3
 
 // Original local callbacks referenced by Hints_LSW.
 extern u8 show_lever_hint;
-static __used__ i32 Jump_UpdateHint(HINT_s *hint);
-static __used__ i32 Move_UpdateHint(HINT_s *hint);
-static __used__ i32 Lever_UpdateHint(HINT_s *);
-static __used__ i32 AutoJump_UpdateHint(HINT_s *hint);
-static __used__ i32 VehicleStuff_UpdateHint(HINT_s *hint);
-static __used__ i32 HoldTag_UpdateHint(HINT_s *);
+static i32 Jump_UpdateHint(HINT_s *hint);
+static i32 Move_UpdateHint(HINT_s *hint);
+static i32 Lever_UpdateHint(HINT_s *);
+static i32 AutoJump_UpdateHint(HINT_s *hint);
+static i32 VehicleStuff_UpdateHint(HINT_s *hint);
+static i32 HoldTag_UpdateHint(HINT_s *);
 
 u8 show_hatmachine_hint;
 
-static __used__ i32 HatMachine_UpdateHint(HINT_s *hint);
+static i32 HatMachine_UpdateHint(HINT_s *hint);
 
 i32 id_HINT_LSW_AUTOJUMP = -1;
 i32 id_HINT_LSW_AUTOJUMP_FAIL = -1;
 
-static __used__ i32 Sith_UpdateHint(HINT_s *);
-static __used__ void PlayerButton_PlayHint(HINT_s *);
-static __used__ i32 UnlockHubStuff_UpdateHint(HINT_s *hint);
-static __used__ i32 PlayerButton_UpdateHint(HINT_s *hint);
+static i32 Sith_UpdateHint(HINT_s *);
+static void PlayerButton_PlayHint(HINT_s *);
+static i32 UnlockHubStuff_UpdateHint(HINT_s *hint);
+static i32 PlayerButton_UpdateHint(HINT_s *hint);
 
 HINT_s Hints_LSW[55] = {
     {{356, 356}, 12, {255, 0, 0}, 0, 6.0f, 2.0f, NULL, NULL, {0, 0, 0, 0}, 0.0f},
@@ -241,7 +241,7 @@ HINT_s Hints_LSW[55] = {
 static i32 updatehints_target_y[2];
 static f32 updatehints_current_y[2];
 
-static __used__ i32 Move_UpdateHint(HINT_s *hint) {
+static i32 Move_UpdateHint(HINT_s *hint) {
     if (MechInputTouchSystem::s_baseControlMode == 0 || player == NULL || player->apiobj.field_0x27d == 0 ||
         player->field_0x7a5 != 0xff || VehicleArea != 0 || !TouchHacks::TouchControlsActive)
         return 0;
@@ -255,7 +255,7 @@ static __used__ i32 Move_UpdateHint(HINT_s *hint) {
     return 0;
 }
 
-static __used__ i32 PlayerButton_UpdateHint(HINT_s *hint) {
+static i32 PlayerButton_UpdateHint(HINT_s *hint) {
     if (WORLD == NULL || WORLD->area == HUB_ADATA || VehicleArea != 0)
         return 0;
     if (hint->control_mode_ids[0] == 0x5f4) {
@@ -268,14 +268,14 @@ static __used__ i32 PlayerButton_UpdateHint(HINT_s *hint) {
     return 0;
 }
 
-static __used__ i32 HoldTag_UpdateHint(HINT_s *) {
+static i32 HoldTag_UpdateHint(HINT_s *) {
     if (MechInputTouchSystem::s_baseControlMode == 0 || WORLD == NULL || WORLD->area == HUB_ADATA) {
         return 0;
     }
     return VehicleArea == 0;
 }
 
-static __used__ i32 UnlockHubStuff_UpdateHint(HINT_s *hint) {
+static i32 UnlockHubStuff_UpdateHint(HINT_s *hint) {
     if (WORLD == NULL || WORLD->current_level != HUB_LDATA)
         return 0;
     switch (hint->control_mode_ids[0]) {
@@ -295,7 +295,7 @@ static __used__ i32 UnlockHubStuff_UpdateHint(HINT_s *hint) {
     return 0;
 }
 
-static __used__ i32 Jump_UpdateHint(HINT_s *hint) {
+static i32 Jump_UpdateHint(HINT_s *hint) {
     if (player == NULL || player->field_0x7a5 != 0xff || VehicleArea != 0)
         return 0;
     const CHARACTERDATA *data = player->apiobj.character_data;
@@ -322,7 +322,7 @@ static __used__ i32 Jump_UpdateHint(HINT_s *hint) {
     return 0;
 }
 
-static __used__ i32 Lever_UpdateHint(HINT_s *) {
+static i32 Lever_UpdateHint(HINT_s *) {
     if (show_lever_hint != 0) {
         show_lever_hint = 0;
         return true;
@@ -330,7 +330,7 @@ static __used__ i32 Lever_UpdateHint(HINT_s *) {
     return false;
 }
 
-static __used__ i32 Attack_UpdateHint(HINT_s *) {
+static i32 Attack_UpdateHint(HINT_s *) {
     if (player == NULL || player->field_0x7a5 != 0xff || VehicleArea != 0)
         return 0;
     const u32 flags = player->apiobj.character_data->model_flags;
@@ -339,12 +339,12 @@ static __used__ i32 Attack_UpdateHint(HINT_s *) {
     return player->ai.opponent != NULL;
 }
 
-static __used__ void PlayerButton_PlayHint(HINT_s *) {
+static void PlayerButton_PlayHint(HINT_s *) {
     const VuVec &position = MechSystems::Get()->PlayerButton().position;
     MechSystems::Get()->NewRadarPulse(position, false);
 }
 
-static __used__ i32 HatMachine_UpdateHint(HINT_s *hint) {
+static i32 HatMachine_UpdateHint(HINT_s *hint) {
     if (show_hatmachine_hint == 5 && hint->control_mode_ids[0] == 0x627) {
         show_hatmachine_hint = 0;
         return TTab[0x627] != NULL;
@@ -356,7 +356,7 @@ static __used__ i32 HatMachine_UpdateHint(HINT_s *hint) {
     return 0;
 }
 
-static __used__ i32 VehicleStuff_UpdateHint(HINT_s *hint) {
+static i32 VehicleStuff_UpdateHint(HINT_s *hint) {
     if (VehicleArea == 0)
         return 0;
     AREADATA_s *area = WORLD->area;
@@ -371,7 +371,7 @@ static __used__ i32 VehicleStuff_UpdateHint(HINT_s *hint) {
     return 0;
 }
 
-static __used__ i32 Sith_UpdateHint(HINT_s *) {
+static i32 Sith_UpdateHint(HINT_s *) {
     if (FreePlay == 0 || (WORLD->area != NULL && WORLD->area == HUB_ADATA) || player == NULL ||
         player->field_0x7a5 != 0xff)
         return 0;
@@ -386,7 +386,7 @@ static __used__ i32 Sith_UpdateHint(HINT_s *) {
     return 0;
 }
 
-static __used__ i32 AutoJump_UpdateHint(HINT_s *hint) {
+static i32 AutoJump_UpdateHint(HINT_s *hint) {
     if (hint->control_mode_ids[0] != show_autojump_hint)
         return false;
     if (SuperOptions.touch_controls == 0 || TestForController()) {

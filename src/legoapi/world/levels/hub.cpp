@@ -468,7 +468,7 @@ static void Hub_FindSpecial(WORLDINFO_s *world, nuhspecial_s *special, const cha
 // Private hub menu and drawing helpers.
 
 extern i16 tARCADE_NAME, tARCADE_NEEDTWOPLAYERS;
-static __used__ void Hub_UpdateSelectMode();
+static void Hub_UpdateSelectMode();
 extern i16 tSELECT, tBACK, tSELECTING;
 extern AREADATA *E1CHARACTER_ADATA, *E2CHARACTER_ADATA, *E3CHARACTER_ADATA, *E4CHARACTER_ADATA, *E5CHARACTER_ADATA, *E6CHARACTER_ADATA;
 extern i16 id_PALPATINE, id_LAMASU, id_WOOKIEE, id_WAMPA, id_BAT, id_HANINCARBONITE;
@@ -594,18 +594,12 @@ extern "C" {
     extern "C++" FadeSystem FadeSys;
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern EdInputContext * Input;
 extern f32 Scale;
@@ -667,12 +661,9 @@ inline void EdBitControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdBitControl));
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -1367,7 +1358,7 @@ done:
     hub_freeplay_area = area;
 }
 
-static __used__ void Hub_UpdateSelectMode() {
+static void Hub_UpdateSelectMode() {
     i16 ids[HUB_VEHICLE_ID_CAPACITY];
     if (FadeSys.fade > 0.0f || MainRenderTime > 0.0f) {
         return;
