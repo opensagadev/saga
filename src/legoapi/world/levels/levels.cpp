@@ -235,11 +235,11 @@ static inline i32 World_AddFreePlayModel(i32 model) {
     return 1;
 }
 
-static inline __attribute__((always_inline)) bool World_FreePlayImperial(i32 model) {
-    const i8 action = static_cast<i8>(GCDataList[model].uses_weapon_action);
-    return action == 8 || action == 1 || model == id_DARTHVADER || model == id_THEEMPEROR ||
-           model == id_GRANDMOFFTARKIN || model == id_IMPERIALOFFICER || model == id_IMPERIALSHUTTLEPILOT;
-}
+#define FREEPLAY_IMPERIAL(model)                                                                                       \
+    (static_cast<i8>(GCDataList[model].uses_weapon_action) == 8 ||                                                     \
+     static_cast<i8>(GCDataList[model].uses_weapon_action) == 1 || (model) == id_DARTHVADER ||                         \
+     (model) == id_THEEMPEROR || (model) == id_GRANDMOFFTARKIN || (model) == id_IMPERIALOFFICER ||                     \
+     (model) == id_IMPERIALSHUTTLEPILOT)
 
 struct APICHARACTERMODELLIST_s;
 
@@ -335,7 +335,7 @@ static AREAFIXUP AreaFixUp_LSW[] = {
 i32 Area = -1;
 
 struct bgprocinfo_s;
-static __used__ void LoadAreaData(bgprocinfo_s *);
+static void LoadAreaData(bgprocinfo_s *);
 extern i32 LevFlag[4];
 
 extern i16 tALLMINIKITSBUILT;
@@ -463,7 +463,7 @@ extern "C" {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -540,7 +540,7 @@ extern "C" {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -628,7 +628,7 @@ extern "C" {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -645,7 +645,7 @@ extern "C" {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -1143,7 +1143,7 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
             }
             bool imperial = false;
             for (APICHARACTERMODELLIST_s *model = FreePlayModelList; model->model_id != -1; ++model) {
-                if (!(Collection_Got(model->model_id) != 0 && World_FreePlayImperial(model->model_id))) {
+                if (!(Collection_Got(model->model_id) != 0 && FREEPLAY_IMPERIAL(model->model_id))) {
                     continue;
                 }
                 imperial = true;
@@ -1155,7 +1155,7 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
                     if (InModelList(FreePlayModelList, i, NULL) == 0 &&
                         (Game_Customiser == NULL ||
                          (i != Game_Customiser->character_ids[0] && i != Game_Customiser->character_ids[1])) &&
-                        CDataList[i].move_fn != Move_DEFAULT && Collection_Got(i) != 0 && World_FreePlayImperial(i) &&
+                        CDataList[i].move_fn != Move_DEFAULT && Collection_Got(i) != 0 && FREEPLAY_IMPERIAL(i) &&
                         count < 500)
                         imperial_ids[count++] = static_cast<i16>(i);
                 }
@@ -1184,7 +1184,7 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
     }
 }
 
-static __used__ void LoadAreaData(bgprocinfo_s *) {
+static void LoadAreaData(bgprocinfo_s *) {
     char pathbuf[0x100];
     APICHARACTERMODELLIST_s ml[3];
     i32 level;
