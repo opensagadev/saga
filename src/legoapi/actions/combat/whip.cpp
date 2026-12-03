@@ -150,6 +150,8 @@ void Whip_MoveCode(GameObject_s *object) {
             target = GizmoBlowUpOpponent(object, 2.0f, 0.75f, 0.25f, 5, 0xc080, 0, 0);
             if (target != NULL) {
                 action = 2;
+            } else {
+                action = 1;
             }
         }
 
