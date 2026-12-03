@@ -21746,11 +21746,6 @@ extern "C" i32 NuTexResolveReference(NUGSCN *scene, i32 tex_id) {
     if ((tex_id & 0x4000) == 0) {
         return scene->texture_ids[tex_id];
     }
-    if (max_textures == 0) {
-        return 0;
-    }
-
-    const i32 reference_index = tex_id & 0x3fff;
     i32 newest_texture_id = 0;
     i32 newest_texture_order = 0;
 
@@ -21760,7 +21755,7 @@ extern "C" i32 NuTexResolveReference(NUGSCN *scene, i32 tex_id) {
             continue;
         }
 
-        NUNATIVETEX *reference = scene->textures[reference_index];
+        NUNATIVETEX *reference = scene->textures[tex_id & 0x3fff];
         bool checksum_matches = true;
         for (i32 byte = 0; byte < 16; ++byte) {
             if (texture->checksum[byte] != reference->checksum[byte]) {
@@ -21776,7 +21771,7 @@ extern "C" i32 NuTexResolveReference(NUGSCN *scene, i32 tex_id) {
 
     if (newest_texture_id != 0) {
         NuTexAddReference(newest_texture_id, scene);
-        scene->texture_ids[reference_index] = newest_texture_id;
+        scene->texture_ids[tex_id & 0x3fff] = newest_texture_id;
     }
     return newest_texture_id;
 }
