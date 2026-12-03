@@ -1853,9 +1853,9 @@ CUTINFO *NewCutScene(CUTINFO *cut, CUTSYS *system, char *name, i32) {
 
 i32 CutScene_PlayingOrRequested(CUTINFO *cut) {
     if (cut == NULL) {
-        if (CutStopInfo != NULL || NewCutInfoCount != 0)
-            return 1;
-        return 0;
+        if (CutStopInfo == NULL && NewCutInfoCount == 0)
+            return 0;
+        return 1;
     }
     if (cut == CutStopInfo)
         return 1;
@@ -1927,7 +1927,13 @@ void CutScenes_Destroy(CUTSYS *system) {
 }
 
 i32 CutScene_IsSkippable(CUTINFO *cut) {
-    return FadeSys.fade == 0.0f && cut != NULL && (cut != CutStopInfo || CutSceneWaiting == 0 || cutaudiopaused == 0);
+    if (FadeSys.fade != 0.0f || cut == NULL) {
+        return 0;
+    }
+    if (CutStopInfo == cut && CutSceneWaiting != 0 && cutaudiopaused != 0) {
+        return 0;
+    }
+    return 1;
 }
 
 void CutScenes_Draw(WORLDINFO_s *world) {
