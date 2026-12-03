@@ -3541,8 +3541,7 @@ f32 ForceAlongSock(GameObject_s *object) {
         return 0.0f;
     f32 speed = (1.0f + object->field_0xc38) * (CurrentSpeed * avg_currentspeed_mul);
     NUVEC force;
-    force.x = 0.0f;
-    force.y = 0.0f;
+    force.x = force.y = 0.0f;
     force.z = speed;
     NuVecRotateX(&force, &force, object->sock_position.midpoint_rotation.x);
     NuVecRotateY(&force, &force, object->sock_position.midpoint_rotation.y);

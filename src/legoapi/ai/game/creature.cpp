@@ -1172,7 +1172,7 @@ static void NewCharacterIdle(GameObject_s *object, i32 default_idle) {
         repetitions = 1;
     } else {
         const i32 maximum = static_cast<u8>(info->maximum_repetitions);
-        if (maximum > repetitions && maximum != 0) {
+        if (maximum != 0 && maximum > repetitions) {
             repetitions += qrand() / (0xffff / (maximum - repetitions) + 1);
         }
     }
