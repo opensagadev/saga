@@ -632,12 +632,12 @@ extern "C" {
                 usize stream_buffer = ALIGN(cutscene->field_4c + buf->addr, 0x10);
                 cutscene->stream_buffer_0 = reinterpret_cast<NUGCUTSCENE_s *>(stream_buffer);
                 stream_buffer += cutscene->stream_buffer_size;
-                if (NumCommonStreamingBuffers != 0) {
-                    buf->addr = stream_buffer + 0x400;
-                } else {
+                if (NumCommonStreamingBuffers == 0) {
                     stream_buffer = ALIGN(stream_buffer + 0x400, 0x10);
                     cutscene->stream_buffer_1 = reinterpret_cast<NUGCUTSCENE_s *>(stream_buffer);
                     buf->addr = stream_buffer + cutscene->stream_buffer_size + 0x400;
+                } else {
+                    buf->addr = stream_buffer + 0x400;
                 }
                 const i32 length = NuStrLen(name);
                 char *filename = reinterpret_cast<char *>(buf->void_ptr);
