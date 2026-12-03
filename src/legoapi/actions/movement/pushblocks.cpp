@@ -705,6 +705,9 @@ static i32 Pushblocks_BoltHitPlat(void *world_ptr, void *push_blocks_ptr, BOLT *
     return 0;
 }
 
+// Stand-in position for blocks whose special is missing from the scene.
+static NUVEC p000;
+
 void ResetSinglePushBlock(WORLDINFO_s *, pushblock_s *block, i32) {
     block->platform_id = FindPlatInst(NuSpecialGetInstanceix(&block->special));
     SetAnimFrame(&block->special, 1.0f);
@@ -716,9 +719,9 @@ void ResetSinglePushBlock(WORLDINFO_s *, pushblock_s *block, i32) {
     block->pushing_object = NULL;
 
     if (NuSpecialExistsFn(&block->special) == 0) {
-        block->bounds_min = v000;
-        block->bounds_max = v000;
-        block->position = &v000;
+        block->bounds_min = p000;
+        block->bounds_max = p000;
+        block->position = &p000;
         return;
     }
 
