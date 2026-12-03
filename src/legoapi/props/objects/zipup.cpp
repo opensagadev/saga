@@ -973,6 +973,7 @@ void DrawRopeSingle(nuvec_s *start, nuvec_s *end, float amount, numtl_s *materia
         material = ropemtl;
     if (end == NULL || start == NULL)
         return;
+    NUVEC position, size;
     amount = NuFmax(0.0f, NuFmin(1.0f, amount));
     NUVEC direction = {end->x - start->x, end->y - start->y, end->z - start->z};
     f32 length = NuVecMag(&direction) * amount;
@@ -992,7 +993,7 @@ void DrawRopeSingle(nuvec_s *start, nuvec_s *end, float amount, numtl_s *materia
     SetRopeVertex(&vertices[8], -0.01f, 0.0f, 0.01f, -0.7071068286895752f, 0.7071068286895752f, ropedif, 0.0f, 4.0f);
     SetRopeVertex(&vertices[9], -0.01f, length, 0.01f, -0.7071068286895752f, 0.7071068286895752f, ropedif, repeats,
                   4.0f);
-    u16 x_rotation, z_rotation;
+    u16 z_rotation, x_rotation;
     FindAnglesZX(&direction, &x_rotation, &z_rotation);
     NUMTX matrix;
     RopeMtxSetRotationZ(&matrix, z_rotation);
@@ -1001,8 +1002,8 @@ void DrawRopeSingle(nuvec_s *start, nuvec_s *end, float amount, numtl_s *materia
     NuRndrTriStrip3dClip(vertices, 10, &matrix, material);
     if (Cheat_IsOn(3) == 0 || VehicleArea != 0)
         return;
-    NUVEC position = v000;
-    NUVEC size = v000;
+    position = v000;
+    size = v000;
     position.y = 0.0f;
     f32 step = spacing * ROPELEN;
     u16 rotation = 0;
@@ -1031,29 +1032,29 @@ void DrawRopeSingle(nuvec_s *start, nuvec_s *end, float amount, numtl_s *materia
 void ZipUps_DrawLines() {
     GameObject_s *object = Obj;
     for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
-        NURND_VERTEX3D start, end;
+        NURND_VERTEX3D line[3];
         if (object->character_context == 0x47) {
             if (object->action_movement_state == 0) {
-                ZipUp_GetStartPoint(object, &start.position);
+                ZipUp_GetStartPoint(object, &line[0].position);
                 f32 time = object->context_animation_timer;
-                start.colour = 0xffffffff;
-                end.position = static_cast<ZIPUP *>(object->field_0x788)->hook_position;
+                line[0].colour = 0xffffffff;
+                line[1].position = static_cast<ZIPUP *>(object->field_0x788)->hook_position;
                 if (time < 0.2f) {
                     f32 fraction = time / 0.2f;
-                    end.position.x = (end.position.x - start.position.x) * fraction + start.position.x;
-                    end.position.y = (end.position.y - start.position.y) * fraction + start.position.y;
-                    end.position.z = (end.position.z - start.position.z) * fraction + start.position.z;
+                    line[1].position.x = (line[1].position.x - line[0].position.x) * fraction + line[0].position.x;
+                    line[1].position.y = (line[1].position.y - line[0].position.y) * fraction + line[0].position.y;
+                    line[1].position.z = (line[1].position.z - line[0].position.z) * fraction + line[0].position.z;
                 }
-                end.colour = 0xff808080;
-                DrawRopeSingle(&start.position, &end.position, 1.0f, ropemtl, time, 0.2f, 3.5f, 1.0f);
+                line[1].colour = 0xff808080;
+                DrawRopeSingle(&line[0].position, &line[1].position, 1.0f, ropemtl, time, 0.2f, 3.5f, 1.0f);
             }
         } else if (object->character_context == 0x35) {
-            end.position = object->external_force;
-            start.colour = 0xffffffff;
-            end.colour = 0xff808080;
-            ZipUp_GetStartPoint(object, &start.position);
-            DrawRopeSingle(&start.position, &end.position, 1.0f, ropemtl, object->context_animation_timer, 0.2f, 3.5f,
-                           1.0f);
+            line[1].position = object->external_force;
+            line[0].colour = 0xffffffff;
+            line[1].colour = 0xff808080;
+            ZipUp_GetStartPoint(object, &line[0].position);
+            DrawRopeSingle(&line[0].position, &line[1].position, 1.0f, ropemtl, object->context_animation_timer, 0.2f,
+                           3.5f, 1.0f);
         }
     }
 }
@@ -1102,4 +1103,3 @@ EXPLOSION *Detonate(nuvec_s *position, u16 flags) {
     }
     return AddExplosion(position, amount_a, amount_b, NULL, -1, (flags & 0xffff) | 0x67);
 }
-

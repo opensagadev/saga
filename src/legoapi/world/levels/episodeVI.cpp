@@ -1737,13 +1737,6 @@ void LegoCity_Reset(WORLDINFO_s *world) {
     prevOnTownCar = 0;
 
     GIZMOPICKUP_s *pickup = world->pickup_sys->pickups;
-    if (pickup == NULL) {
-        return;
-    }
-    if (world->pickup_sys->pickup_count <= 0) {
-        return;
-    }
-
     for (i32 pickup_index = 0; pickup != NULL && pickup_index < world->pickup_sys->pickup_count;
          ++pickup_index, ++pickup) {
         if (!pickup->state_collected) {
@@ -1878,12 +1871,7 @@ void NewTown_Reset(WORLDINFO_s *world) {
     prevOnLifeBoat = 0;
 
     GIZMOPICKUP_s *pickup = world->pickup_sys->pickups;
-    if (pickup == NULL)
-        return;
-    if (world->pickup_sys->pickup_count <= 0)
-        return;
-    auto world_pickup_sys = world->pickup_sys;
-    for (i32 i = 0; pickup != NULL && i < world_pickup_sys->pickup_count; ++i, ++pickup) {
+    for (i32 i = 0; pickup != NULL && i < world->pickup_sys->pickup_count; ++i, ++pickup) {
         if (!pickup->state_collected) {
             switch (pickup->type_id) {
                 case 2:
