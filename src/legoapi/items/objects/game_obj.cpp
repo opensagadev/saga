@@ -3079,8 +3079,8 @@ GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position, nuvec_s 
         if (static_cast<u8>(context - 0x5f) <= 1)
             continue;
         if (arcade == 0 && object->apiobj.player_controlled && !target->cable_released) {
-            u32 *mask = WORLD->api_object_sys->hostility_masks[object->apiobj.field_0x289];
-            u64 hostility = static_cast<u64>(mask[0]) | (static_cast<u64>(mask[1]) << 32);
+            u64 hostility;
+            memcpy(&hostility, WORLD->api_object_sys->hostility_masks[object->apiobj.field_0x289], 8);
             if (((hostility >> target->apiobj.field_0x289) & 1) == 0)
                 continue;
         }
