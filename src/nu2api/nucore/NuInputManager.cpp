@@ -642,9 +642,9 @@ void NuInputDevice::ConvertToEmulatedTouchFromMouse(void) {
     if (mouse_data.buttons[1].active != 0) {
         u32 index = touch_data.touch_count;
         touch_data.touch_events[index].unknown_04 = mouse_data.x;
-        touch_data.touch_events[index].unknown_01 = mouse_data.buttons[1].released;
-        touch_data.touch_events[index].unknown_00 = 1;
         touch_data.touch_events[index].unknown_08 = mouse_data.y;
+        touch_data.touch_events[index].unknown_00 = 1;
+        touch_data.touch_events[index].unknown_01 = mouse_data.buttons[1].released;
         touch_data.touch_events[index].unknown_02 = mouse_data.buttons[1].pressed;
         touch_data.touch_events[index].unknown_14 = 1;
         touch_data.touch_count = index + 1;
