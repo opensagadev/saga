@@ -105,12 +105,12 @@ static void GizSpecial_Activate(GIZMO *gizmo, i32 active) {
     if (active != 0) {
         GameAnimSet_JumpToStart(special->anim_set);
         GameAnimSet_Play(special->anim_set, 1.0f, 1);
-        special->flags = static_cast<GIZSPECIAL_FLAGS>(special->flags | GIZSPECIAL_FLAG_ACTIVE);
+        special->is_active = 1;
         return;
     }
 
     GameAnimSet_Stop(special->anim_set);
-    special->flags = static_cast<GIZSPECIAL_FLAGS>(special->flags & ~GIZSPECIAL_FLAG_ACTIVE);
+    special->is_active = 0;
 }
 
 static i32 GizSpecial_ActivateRev(GIZMO *gizmo, i32 reversed, i32 test_only) {
@@ -130,12 +130,12 @@ static i32 GizSpecial_ActivateRev(GIZMO *gizmo, i32 reversed, i32 test_only) {
 
     if (reversed != 0) {
         GameAnimSet_Play(special->anim_set, -1.0f, 1);
-        special->flags = static_cast<GIZSPECIAL_FLAGS>(special->flags | GIZSPECIAL_FLAG_REVERSED);
+        special->is_reversed = 1;
         return 1;
     }
 
     GameAnimSet_Play(special->anim_set, 1.0f, 1);
-    special->flags = static_cast<GIZSPECIAL_FLAGS>(special->flags & ~GIZSPECIAL_FLAG_REVERSED);
+    special->is_reversed = 0;
     return 1;
 }
 
@@ -210,10 +210,10 @@ static void GizSpecial_StoreProgress(void *world_ptr, void *, void *progress_ptr
         for (i32 i = 0; i < count; ++i, ++special) {
             const i32 word_index = i >> 5;
             const u32 bit = 1u << (i & 31);
-            if ((special->flags & GIZSPECIAL_FLAG_ACTIVE) == 0) {
+            if (!special->is_active) {
                 progress->active[word_index] &= ~bit;
             }
-            if ((special->flags & GIZSPECIAL_FLAG_REVERSED) != 0) {
+            if (special->is_reversed) {
                 progress->reversed[word_index] |= bit;
             }
         }
