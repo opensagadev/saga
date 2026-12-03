@@ -293,7 +293,7 @@ void StartEndOfJump(GameObject_s *object) {
         object->action_movement_state = 0;
         object->jump_sequence = 2;
         object->context_animation = LEGOACT_FALL;
-        object->jump_flags &= ~PLAYER_JUMP_FLAG_SPECIAL_TAKEOFF;
+        object->jump_special_takeoff = 0;
         object->jump_falling = 1;
         object->jump_button_released = 0;
         object->jump_second_jump = 0;

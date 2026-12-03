@@ -1454,9 +1454,8 @@ void UpdateStatusScreen(WORLDINFO_s *) {
     }
 }
 
-i32 UpdateAchievements(STATUSPACKET_s *) {
+void UpdateAchievements(STATUSPACKET_s *) {
     STUBBED();
-    return 0;
 }
 
 void RegisterStatusScreen(STATUS_STAGE_s *stages, i32 *, REGISTERSTATUSPACKET_s *registration) {
