@@ -758,17 +758,15 @@ GRAPPLE *Grapple_AddDynamic(void *attached_object, i32 retain_attachment) {
     return NULL;
 }
 
-void Grapple_RemoveDynamic(void *attached_object) {
-    i32 index;
-    for (index = 0; index < 4; ++index) {
-        if (DynamicGrapple[index].attached_object == attached_object)
-            break;
+GRAPPLE *Grapple_RemoveDynamic(void *attached_object) {
+    for (i32 index = 0; index < 4; ++index) {
+        if (DynamicGrapple[index].attached_object == attached_object) {
+            DynamicGrapple[index].attached_object = NULL;
+            DynamicGrapple[index].flags &= ~GRAPPLE_FLAG_VISIBLE;
+            return &DynamicGrapple[index];
+        }
     }
-    if (index == 4)
-        return;
-
-    DynamicGrapple[index].attached_object = NULL;
-    DynamicGrapple[index].flags &= ~GRAPPLE_FLAG_VISIBLE;
+    return NULL;
 }
 
 void Grapple_MoveCode(GameObject_s *object) {
