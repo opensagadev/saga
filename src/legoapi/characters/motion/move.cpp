@@ -10762,16 +10762,7 @@ void Move_BEAST(GameObject_s *object) {
     ForcedBackCode(object);
     Buck_MoveCode(object, 0);
     DeactivatedCode(object);
-    if (object->character_context == -1 && object->field_0xe31 == 0 && object->apiobj.field_0x27d != 0 &&
-        object->apiobj.field_0x27e == 0) {
-        if ((object->movement_runtime_flags & 4) != 0 ||
-            (object->fall_animation_timer >= 0.2f &&
-             (object->pad_gamepad->input_magnitude == 0.0f ||
-              (!object->apiobj.player_controlled && object->apiobj.character_model->model_data_b[0x59] != NULL))))
-            StartFallLand(object, -1);
-    }
-    if (object->apiobj.field_0x27d != 0)
-        object->movement_runtime_flags &= ~4;
+    CheckFallLand(object);
     if (object->character_context == 0x3f) {
         object->context_animation_timer -= FRAMETIME;
         bool hit = false;
@@ -10918,18 +10909,7 @@ void Move_JEDI(GameObject_s *object) {
         WORLD->debris_sys->entries[124].effect != -1)
         AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[124].effect, &object->apiobj.collision_position, 6,
                                           FRAMETIME, 0, 0, NULL);
-    if (object->character_context == -1 && object->field_0xe31 == 0 && object->apiobj.field_0x27d != 0 &&
-        object->apiobj.field_0x27e == 0) {
-        if (!(object->fall_animation_timer >= 0.2f)) {
-            if ((object->movement_runtime_flags & 4) != 0)
-                StartFallLand(object, -1);
-        } else if ((object->movement_runtime_flags & 4) != 0 || object->pad_gamepad->input_magnitude == 0.0f ||
-                   ((object->apiobj.flags_low & 0x80) == 0 &&
-                    object->apiobj.character_model->model_data_b[0x59] != NULL))
-            StartFallLand(object, -1);
-    }
-    if (object->apiobj.field_0x27d != 0)
-        object->movement_runtime_flags &= ~4;
+    CheckFallLand(object);
     HeadMovement(object);
     CloakMovement(object);
     HairMovement(object);
@@ -11189,15 +11169,7 @@ void Move_WEIRDO(GameObject_s *object) {
                ((object->apiobj.character_data->model_flags & 0x1000000) != 0 || object->field_0x108e == 6)) {
         FireBountyHunterRocket(object);
     }
-    if (object->character_context == -1 && object->field_0xe31 == 0 && object->apiobj.field_0x27d != 0 &&
-        object->apiobj.field_0x27e == 0 &&
-        (object->fall_animation_timer >= 0.2f
-             ? (object->movement_runtime_flags & 4) != 0 || object->pad_gamepad->input_magnitude == 0.0f ||
-                   (!object->apiobj.player_controlled && object->apiobj.character_model->model_data_b[0x59] != NULL)
-             : (object->movement_runtime_flags & 4) != 0))
-        StartFallLand(object, -1);
-    if (object->apiobj.field_0x27d != 0)
-        object->movement_runtime_flags &= ~4;
+    CheckFallLand(object);
     HeadMovement(object);
     CloakMovement(object);
     HairMovement(object);
@@ -11330,16 +11302,7 @@ void Move_CHARACTER(GameObject_s *object) {
                ((object->apiobj.character_data->model_flags & 0x1000000) != 0 || object->field_0x108e == 6)) {
         FireBountyHunterRocket(object);
     }
-    if (object->character_context == -1 && object->field_0xe31 == 0 && object->apiobj.field_0x27d != 0 &&
-        object->apiobj.field_0x27e == 0) {
-        if ((object->movement_runtime_flags & 4) != 0 ||
-            (object->fall_animation_timer >= 0.2f &&
-             (object->pad_gamepad->input_magnitude == 0.0f ||
-              (!object->apiobj.player_controlled && object->apiobj.character_model->model_data_b[0x59] != NULL))))
-            StartFallLand(object, -1);
-    }
-    if (object->apiobj.field_0x27d != 0)
-        object->movement_runtime_flags &= ~4;
+    CheckFallLand(object);
     if (object->character_context == 0x3f) {
         object->context_animation_timer -= FRAMETIME;
         i32 kill = 0;
@@ -12147,17 +12110,7 @@ void Move_DROIDEKA(GameObject_s *object) {
     }
 
     ShieldCode(object);
-    if (object->character_context == -1 && object->field_0xe31 == 0 && object->apiobj.field_0x27d != 0 &&
-        object->apiobj.field_0x27e == 0 &&
-        (object->fall_animation_timer >= 0.2f || (object->movement_runtime_flags & 4) != 0) &&
-        ((object->movement_runtime_flags & 4) != 0 || object->pad_gamepad->input_magnitude == 0.0f ||
-         (static_cast<i8>(object->apiobj.flags_low) >= 0 &&
-          object->apiobj.character_model->model_data_b[0x59] != NULL))) {
-        StartFallLand(object, -1);
-    }
-    if (object->apiobj.field_0x27d != 0) {
-        object->movement_runtime_flags &= ~4;
-    }
+    CheckFallLand(object);
 
     if ((object->apiobj.character_data->model_flags & 0x10) != 0 && (object->movement_runtime_flags & 2) == 0 &&
         Cheat_IsOn(0x20)) {
