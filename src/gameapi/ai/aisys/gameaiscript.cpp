@@ -1790,10 +1790,10 @@ static void *Condition_AIOverrideControlInit(AISYS_s *system, char *name, AISCRI
 
 static f32 Condition_AIOverrideControl(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char *, void *argument) {
     APIOBJECT *object = static_cast<APIOBJECT *>(argument);
-    if (object == NULL) {
-        if (packet != NULL)
-            object = reinterpret_cast<APIOBJECT *>(packet->owner);
-    }
+    if (object != NULL)
+        return (object->flags_high & 1) != 0 ? 1.0f : 0.0f;
+    if (packet != NULL)
+        object = reinterpret_cast<APIOBJECT *>(packet->owner);
     return object != NULL && (object->flags_high & 1) != 0 ? 1.0f : 0.0f;
 }
 
@@ -1805,10 +1805,10 @@ static void *Condition_IsOnScreenInit(AISYS_s *system, char *name, AISCRIPT_s *)
 
 static f32 Condition_IsOnScreen(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char *, void *argument) {
     APIOBJECT *object = static_cast<APIOBJECT *>(argument);
-    if (object == NULL) {
-        if (packet != NULL)
-            object = reinterpret_cast<APIOBJECT *>(packet->owner);
-    }
+    if (object != NULL)
+        return object->model_draw_result != 0 ? 1.0f : 0.0f;
+    if (packet != NULL)
+        object = reinterpret_cast<APIOBJECT *>(packet->owner);
     return object != NULL && object->model_draw_result != 0 ? 1.0f : 0.0f;
 }
 
@@ -2246,7 +2246,7 @@ static f32 Condition_TakeOverTargetInTriggerArea(AISYS *sys, AISCRIPTPROCESS *pr
             GameObject *target = object->takeover_target;
             if (sys->player_1 != NULL && target != NULL) {
                 u64 membership = target->apiobj.ai_area_mask;
-                if (((membership >> (index & 63)) & 1) != 0) {
+                if (((membership >> index) & 1) != 0) {
                     return 1.0f;
                 }
             }
@@ -5346,7 +5346,8 @@ static i32 Action_GoToLevelPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET
     if (node == NULL) {
         return 0;
     }
-    if (NuVecXZDistSqr(&packet->owner->apiobj.position, &node->position, NULL) < node->radius_squared) {
+    NUVEC delta;
+    if (NuVecXZDistSqr(&packet->owner->apiobj.position, &node->position, &delta) < node->radius_squared) {
         memset(&packet->path_info, 0, sizeof(packet->path_info));
         AISysCharacterSetPath(packet, sys->path_sys->active_path);
         if ((node->runtime_flags & 1) != 0) {
@@ -5396,13 +5397,13 @@ static f32 Condition_AngleAboutMyLocatorToPlayer(AISYS_s *, AISCRIPTPROCESS_s *p
             target = player;
         else if ((intptr_t)argument == 1)
             target = Player[1];
-        if (target != NULL) {
-            i32 object_angle = NuAtan2D(object->apiobj.position.x - process->locator->position.x,
-                                        object->apiobj.position.z - process->locator->position.z);
-            i32 player_angle = NuAtan2D(target->apiobj.position.x - process->locator->position.x,
-                                        target->apiobj.position.z - process->locator->position.z);
-            result = (f32)NuAngSub(player_angle, object_angle);
-        }
+        if (target == NULL)
+            return result;
+        i32 object_angle = NuAtan2D(object->apiobj.position.x - process->locator->position.x,
+                                    object->apiobj.position.z - process->locator->position.z);
+        i32 player_angle = NuAtan2D(target->apiobj.position.x - process->locator->position.x,
+                                    target->apiobj.position.z - process->locator->position.z);
+        result = (f32)NuAngSub(player_angle, object_angle);
     }
     return result;
 }
@@ -7438,30 +7439,30 @@ static i32 Action_SelectRandomSpline(AISYS *, AISCRIPTPROCESS *, AIPACKET *, cha
                 unused = 1;
             }
         }
-        if (count != 0) {
-            if (unused != 0) {
-                GameObject_s *object = Obj;
-                for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
-                    if ((object->apiobj.field_0x1f8 & 0x1001) == 0x1001 && object->apiobj.field_0x287 == 0 &&
-                        object->movement_spline != NULL)
-                        object->movement_spline->length |= 0x8000;
-                }
-                i32 unused_count = 0;
-                for (i32 index = 0; index < count; ++index) {
-                    if (splines[index]->length >= 0)
-                        unused_splines[unused_count++] = splines[index];
-                }
-                object = Obj;
-                for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
-                    if ((object->apiobj.field_0x1f8 & 0x1001) == 0x1001 && object->apiobj.field_0x287 == 0 &&
-                        object->movement_spline != NULL)
-                        object->movement_spline->length &= 0x7fff;
-                }
-                if (unused_count != 0)
-                    script_spline_selected = unused_splines[qrand() / (0xffff / unused_count + 1)];
-            } else {
-                script_spline_selected = splines[qrand() / (0xffff / count + 1)];
+        if (count == 0)
+            return 1;
+        if (unused != 0) {
+            GameObject_s *object = Obj;
+            for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
+                if ((object->apiobj.field_0x1f8 & 0x1001) == 0x1001 && object->apiobj.field_0x287 == 0 &&
+                    object->movement_spline != NULL)
+                    object->movement_spline->length |= 0x8000;
             }
+            i32 unused_count = 0;
+            for (i32 index = 0; index < count; ++index) {
+                if (splines[index]->length >= 0)
+                    unused_splines[unused_count++] = splines[index];
+            }
+            object = Obj;
+            for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
+                if ((object->apiobj.field_0x1f8 & 0x1001) == 0x1001 && object->apiobj.field_0x287 == 0 &&
+                    object->movement_spline != NULL)
+                    object->movement_spline->length &= 0x7fff;
+            }
+            if (unused_count != 0)
+                script_spline_selected = unused_splines[qrand() / (0xffff / unused_count + 1)];
+        } else {
+            script_spline_selected = splines[qrand() / (0xffff / count + 1)];
         }
     }
     return 1;
@@ -8991,16 +8992,12 @@ static i32 Action_SetInvulnerable(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
                 (candidate->apiobj.field_0x1f4 & 0x400) == 0) {
                 continue;
             }
-            if (enabled) {
-                for (i32 type_index = 0; type_index < type_count; ++type_index) {
-                    if (candidate->id == types[type_index]) {
+            for (i32 type_index = 0; type_index < type_count; ++type_index) {
+                if (candidate->id == types[type_index]) {
+                    if (enabled) {
                         candidate->invulnerable = 1;
                         candidate->still_take_hit = still_take_hit;
-                    }
-                }
-            } else {
-                for (i32 type_index = 0; type_index < type_count; ++type_index) {
-                    if (candidate->id == types[type_index]) {
+                    } else {
                         candidate->invulnerable = 0;
                     }
                 }

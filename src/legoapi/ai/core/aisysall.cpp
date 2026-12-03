@@ -3426,26 +3426,17 @@ static void pathEditorCalcRouteIterator(AIPATH_s *path, f32 *distances, u8 *visi
     AIPATHNODE_s *node = &path->nodes[current];
     NUVEC difference;
     distance += NuVecDist(&path->nodes[previous].position, &node->position, &difference);
-    if (!(distances[current] < distance)) {
+    if (distances[current] >= distance) {
         distances[current] = distance;
-        if (route_mask == 0) {
-            for (i32 index = 0; index < node->connection_count; ++index) {
-                AIPATHCNX_s *connection = node->connections[index];
-                bool direction = connection->node_indices[0] != current;
-                if ((connection->traversal_flags[direction] & 0x40000000) == 0) {
-                    pathEditorCalcRouteIterator(path, distances, visited, current, connection->node_indices[!direction],
-                                                distance, 0);
-                }
-            }
-        } else {
-            for (i32 index = 0; index < node->connection_count; ++index) {
-                AIPATHCNX_s *connection = node->connections[index];
-                bool direction = connection->node_indices[0] != current;
-                if ((connection->traversal_flags[direction] & 0x40000000) == 0 &&
-                    (connection->route_mask & route_mask) != 0) {
-                    pathEditorCalcRouteIterator(path, distances, visited, current, connection->node_indices[!direction],
-                                                distance, route_mask);
-                }
+        for (i32 index = 0; index < node->connection_count; ++index) {
+            AIPATHCNX_s *connection = node->connections[index];
+            i32 direction = 1;
+            if (connection->node_indices[0] == current)
+                direction = 0;
+            if ((connection->traversal_flags[direction] & 0x40000000) == 0 &&
+                (route_mask == 0 || (connection->route_mask & route_mask) != 0)) {
+                pathEditorCalcRouteIterator(path, distances, visited, current, connection->node_indices[!direction],
+                                            distance, route_mask);
             }
         }
     }
@@ -3538,8 +3529,8 @@ static void creatureEditor_cbSetAreaActivation(eduimenu_s *, eduiitem_s *item, u
         return;
     i32 index = 0;
     for (NULISTLNK *area = NuLinkedListGetHead(creatureEditor_AreaList()); area != nullptr;
-         area = NuLinkedListGetNext(creatureEditor_AreaList(), area), ++index) {
-        if (index == item->data) {
+         area = NuLinkedListGetNext(creatureEditor_AreaList(), area)) {
+        if (index++ == item->data) {
             CreatureEditorRecord *creature = creatureEditor_Current();
             creature->activation_area = area;
             creature->activation = 1;
@@ -3768,7 +3759,7 @@ static void creatureEditor_cbRespawnMenu(eduimenu_s *parent, eduiitem_s *, unsig
     if (menu == nullptr)
         return;
     if (NuLinkedListGetHead(creatureEditor_LocatorList()) != nullptr) {
-        char label[64];
+        char label[32];
         if (creatureEditor_Current()->respawn_locator != nullptr) {
             EDLOCATOR_s *locator = reinterpret_cast<EDLOCATOR_s *>(creatureEditor_Current()->respawn_locator);
             sprintf(label, "Respawn Locator \"%s\"", locator->name);
@@ -4027,7 +4018,7 @@ static void creatureEditor_cbActivationMenu(eduimenu_s *parent, eduiitem_s *, un
     eduiMenuAddItem(menu, eduiItemCheckCreate(2, attr, creatureEditor_Current()->activation == 2, 1,
                                               creatureEditor_cbSetActivation, "SCRIPT"));
     i32 index = 0;
-    char label[64];
+    char label[32];
     for (NULISTLNK *link = NuLinkedListGetHead(creatureEditor_AreaList()); link != nullptr;
          link = NuLinkedListGetNext(creatureEditor_AreaList(), link), ++index) {
         if (creatureEditor_Current()->activation_area == link) {
@@ -4904,17 +4895,13 @@ static i32 Action_NoShadows(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pa
     return 1;
 }
 
-static i32 Action_NoLosCheck(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
-                                      i32 param_4, i32 param_5, f32 param_6) {
-    (void)sys;
-    (void)processor;
-    (void)param_6;
-    if (packet != NULL && packet->owner != NULL && param_5 != 0) {
-        packet->owner->apiobj.flags_high |= 4;
-        for (i32 index = 0; index < param_4; ++index) {
-            if (NuStrICmp(params[index], "false") == 0) {
-                packet->owner->apiobj.flags_high &= static_cast<u8>(~4u);
-            }
+static i32 Action_NoLosCheck(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char **params, i32 param_count,
+                             i32 first_time, f32) {
+    if (packet != NULL && packet->owner != NULL && first_time != 0) {
+        packet->owner->apiobj.skip_los_raycast = 1;
+        for (i32 index = 0; index < param_count; ++index) {
+            if (NuStrICmp(params[index], "false") == 0)
+                packet->owner->apiobj.skip_los_raycast = 0;
         }
     }
     return 1;
@@ -5819,16 +5806,16 @@ static void creatureEditor_cbSetScriptParam(eduimenu_s *menu, eduiitem_s *item, 
         return;
     i32 index = item->data;
     f32 value = reinterpret_cast<edui_slider_s *>(item)->value;
-    if (value == aieditorsettings.current_script_params[index])
-        return;
-    aieditorsettings.current_script_params[index] = value;
-    u32 bit = static_cast<u32>(u64(2) << (index & 63));
-    aieditorsettings.current_script_flags |= bit;
-    creature->script_params[index] = value;
-    creature->flags = (creature->flags & ~0x1e) | aieditorsettings.current_script_flags;
-    if (menu != nullptr && reset_params_option == nullptr) {
-        reset_params_option =
-            eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, 1, 1, creatureEditor_cbResetParams, "Reset Params"));
+    if (value != aieditorsettings.current_script_params[index]) {
+        aieditorsettings.current_script_params[index] = value;
+        u32 bit = static_cast<u32>(u64(2) << index);
+        aieditorsettings.current_script_flags |= bit;
+        creature->script_params[index] = value;
+        creature->flags = (creature->flags & ~0x1e) | aieditorsettings.current_script_flags;
+        if (menu != nullptr && reset_params_option == nullptr) {
+            reset_params_option =
+                eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, 1, 1, creatureEditor_cbResetParams, "Reset Params"));
+        }
     }
 }
 
@@ -6741,7 +6728,7 @@ AISCRIPT *AIScriptFind(AISYS *sys, char *name, i32 can_use_default, i32 check_le
 }
 
 static void creatureEditor_cbScriptParams(eduimenu_s *parent, eduiitem_s *, unsigned int) {
-    char label[64];
+    char label[32];
     if (creatureEditor_Current() == nullptr)
         return;
     eduimenu_s *menu = eduiMenuCreate(220, 70, 240, 250, ed_fnt, creatureEditor_cbCancelMenu, "Script Params");
@@ -9425,7 +9412,9 @@ extern "C" {
             AIANTINODE *active[192];
             i32 count = 0;
             AIANTINODE *antinode = system->antinodes;
-            for (i32 index = 0; index < system->antinode_count && count < 192; ++index, ++antinode) {
+            for (i32 index = 0; index < system->antinode_count; ++index, ++antinode) {
+                if (count >= 192)
+                    break;
                 if (antinode->enabled &&
                     (!antinode->has_special || NuSpecialGetVisibilityFn(&antinode->special_handle))) {
                     active[count++] = antinode;
@@ -10382,8 +10371,11 @@ extern "C" AIPATHCNX *AIPathFindPathCnxFromIX(AISYS *system, AIPATH *path, u8 fr
 }
 
     void AIPathNodeUpdatePos(AISYS *system, AIPATH *path, AIPATHNODE *node) {
+        if (node->has_special == 0) {
+            return;
+        }
         const i32 node_index = static_cast<i32>(node - path->nodes);
-        if (node->has_special == 0 || (path->updated_node_bits[node_index / 8] & (1 << (node_index % 8))) != 0) {
+        if ((path->updated_node_bits[node_index / 8] & (1 << (node_index % 8))) != 0) {
             return;
         }
         path->updated_node_bits[node_index / 8] |= 1 << (node_index % 8);
@@ -10430,18 +10422,13 @@ extern "C" AIPATHCNX *AIPathFindPathCnxFromIX(AISYS *system, AIPATH *path, u8 fr
             AIPATHCNX *connection = node->connections[index];
             AIPATHNODE *other_node;
             NUVEC direction;
-            NUVEC *from;
-            NUVEC *to;
             if (connection->direction_a == node_index) {
                 other_node = &path->nodes[connection->direction_b];
-                from = &other_node->position;
-                to = &node->position;
+                connection->horizontal_distance = NuVecXZDist(&other_node->position, &node->position, &direction);
             } else {
                 other_node = &path->nodes[connection->direction_a];
-                from = &node->position;
-                to = &other_node->position;
+                connection->horizontal_distance = NuVecXZDist(&node->position, &other_node->position, &direction);
             }
-            connection->horizontal_distance = NuVecXZDist(from, to, &direction);
             connection->rotation = static_cast<i16>(NuAtan2(direction.x, direction.z) * 10430.378f);
 
             if (connection->max_horizontal_distance != 0.0f) {
@@ -10456,11 +10443,13 @@ extern "C" AIPATHCNX *AIPathFindPathCnxFromIX(AISYS *system, AIPATH *path, u8 fr
             }
         }
 
-        nuinstanim_s *animation;
         if (previous_position.x != node->position.x || previous_position.y != node->position.y ||
-            previous_position.z != node->position.z ||
-            ((animation = NuSpecialGetInstAnim(special)) != NULL && (animation->flags & NUINSTANIM_FLAG_PLAYING) != 0 &&
-             animation->tfactor != 0.0f)) {
+            previous_position.z != node->position.z) {
+            node->runtime_flags |= AIPATHNODE_RUNTIME_POSITION_CHANGED;
+            return;
+        }
+        nuinstanim_s *animation = NuSpecialGetInstAnim(special);
+        if (animation != NULL && (animation->flags & NUINSTANIM_FLAG_PLAYING) != 0 && animation->tfactor != 0.0f) {
             node->runtime_flags |= AIPATHNODE_RUNTIME_POSITION_CHANGED;
         } else {
             node->runtime_flags &= static_cast<u8>(~AIPATHNODE_RUNTIME_POSITION_CHANGED);
@@ -16491,18 +16480,15 @@ locatorEditor_cbAddLocatorsByNameYesNo(eduimenu_s *, eduiitem_s *item, u32) {
 
 static void areaEditor_cbDeleteArea(eduimenu_s *menu, eduiitem_s *, unsigned int) {
     if (menu != NULL && menu->field_0c != NULL && area_selected() != NULL && area_selected() == area_hovered()) {
-        NULISTHDR *scripts = reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x36924);
-        for (NULISTLNK *node = NuLinkedListGetHead(scripts); node != NULL;
-             node =
-                 NuLinkedListGetNext(reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x36924), node)) {
-            u8 *script = reinterpret_cast<u8 *>(node);
+        for (NULISTLNK *link = NuLinkedListGetHead(&aieditor->creatures); link != NULL;
+             link = NuLinkedListGetNext(&aieditor->creatures, link)) {
+            CreatureEditorRecord *creature = reinterpret_cast<CreatureEditorRecord *>(link);
             EDAIAREA_s *selected = area_selected();
-            if (*reinterpret_cast<EDAIAREA_s **>(script + 0x80) == selected) {
-                *reinterpret_cast<EDAIAREA_s **>(script + 0x80) = NULL;
-            }
-            if (*reinterpret_cast<EDAIAREA_s **>(script + 0x6c) == selected) {
-                *reinterpret_cast<EDAIAREA_s **>(script + 0x6c) = NULL;
-            }
+            if (creature->trigger_area == selected)
+                creature->trigger_area = NULL;
+            if (creature->activation_area == selected)
+                creature->activation_area = NULL;
+            continue;
         }
         EDAIAREA_s *selected = area_selected();
         if (selected != NULL) {
