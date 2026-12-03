@@ -538,41 +538,41 @@ static i32 edpush_Load(void *world_ptr, void *) {
         }
 
         push_block->snap_distance = EdFileReadFloat();
-        push_block->flags_0cb &= ~0x04;
+        push_block->config_0cb_2 = 0;
         if (EdFileReadChar() != 0) {
-            push_block->flags_0cb |= 0x04;
+            push_block->config_0cb_2 = 1;
         }
-        push_block->flags_0cb &= ~0x08;
+        push_block->config_0cb_3 = 0;
         if (EdFileReadChar() != 0) {
-            push_block->flags_0cb |= 0x08;
+            push_block->config_0cb_3 = 1;
         }
-        push_block->flags_0ca &= ~0x10;
+        push_block->config_0ca_4 = 0;
         if (EdFileReadChar() != 0) {
-            push_block->flags_0ca |= 0x10;
+            push_block->config_0ca_4 = 1;
         }
-        push_block->flags_0ca &= ~0x20;
+        push_block->config_0ca_5 = 0;
         if (EdFileReadChar() != 0) {
-            push_block->flags_0ca |= 0x20;
+            push_block->config_0ca_5 = 1;
         }
 
         if (version > 3) {
-            push_block->flags_0cb &= ~0x20;
+            push_block->config_0cb_5 = 0;
             if (EdFileReadChar() != 0) {
-                push_block->flags_0cb |= 0x20;
+                push_block->config_0cb_5 = 1;
             }
-            push_block->flags_0cb &= ~0x40;
+            push_block->config_0cb_6 = 0;
             if (EdFileReadChar() != 0) {
-                push_block->flags_0cb |= 0x40;
+                push_block->config_0cb_6 = 1;
             }
         }
         if (version > 4) {
-            push_block->flags_0ca &= ~0x40;
+            push_block->config_0ca_6 = 0;
             if (EdFileReadChar() != 0) {
-                push_block->flags_0ca |= 0x40;
+                push_block->config_0ca_6 = 1;
             }
-            push_block->flags_0ca &= ~0x80;
+            push_block->config_0ca_7 = 0;
             if (EdFileReadChar() != 0) {
-                push_block->flags_0ca |= 0x80;
+                push_block->config_0ca_7 = 1;
             }
         }
 
