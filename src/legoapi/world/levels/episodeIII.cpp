@@ -305,11 +305,11 @@ static void VaderA_StartCollapseStage(WORLDINFO_s *world) {
 
 void Boulder_Kill(PART_s *part, i32) {
     i32 i;
-    if (boulder_part[0] == part)
-        i = 0;
-    else if (boulder_part[1] == part)
-        i = 1;
-    else
+    for (i = 0; i < 2; i++) {
+        if (boulder_part[i] == part)
+            break;
+    }
+    if (i == 2)
         return;
     if (part == NULL)
         return;
@@ -377,8 +377,8 @@ void CruiserAUpdate(WORLDINFO_s *) {
 
 void CruiserCReset(WORLDINFO_s *) {
     crusiserc_netpacket = static_cast<CRUISERCNETPACKET_s *>(SetLevelHack(4));
-    cruiser_c.count_dooku = NULL;
     cruiser_c.dooku_fight = NULL;
+    cruiser_c.count_dooku = NULL;
     cruiser_c.free_palpatine = NULL;
     cruiser_c.palpatine = NULL;
     cruiser_c.palpatine_locator = NULL;
@@ -853,7 +853,7 @@ void VaderA_Update(WORLDINFO_s *) {
         f32 previous_time = vader_a.timer;
         vader_a.timer -= FRAMETIME;
 
-        if (static_cast<i16>(vader_a.count) <= 2) {
+        if (vader_a.count <= 2) {
             for (i32 i = 0; i < 4; ++i) {
                 if (vader_a.forces[i] != NULL && GizForce_Complete(vader_a.forces[i])) {
                     vader_a.timer += 20.0f;
@@ -865,7 +865,7 @@ void VaderA_Update(WORLDINFO_s *) {
             }
 
             static const f32 time_limits[3] = {30.0f, 15.0f, 0.0f};
-            if (time_limits[static_cast<i16>(vader_a.count)] > vader_a.timer) {
+            if (time_limits[vader_a.count] > vader_a.timer) {
                 if (vader_a.count == 1) {
                     SetGizAIMessage(gizaimessagesys, "ceiling_collapse", 2.0f, vader_a.ceiling_collapse_message);
                 } else if (vader_a.count == 2) {
@@ -911,7 +911,7 @@ void VaderA_Update(WORLDINFO_s *) {
 }
 
 void VaderA_DrawPanel(WORLDINFO_s *) {
-    if (vader_a.count != 0 && static_cast<i16>(vader_a.count) < 3) {
+    if (vader_a.count != 0 && vader_a.count < 3) {
         DrawTimer((i32)vader_a.timer + 1, vader_a.subtitle, 0);
         vader_a.subtitle = 0;
     }

@@ -842,17 +842,17 @@ void EquivalentObjects_Configure(WORLDINFO_s *world, char *config) {
     u8 *cursor = reinterpret_cast<u8 *>(world->giz_buffer.addr);
     world->equivalent_groups = reinterpret_cast<EQUIVALENTOBJECTGROUP_s *>(cursor);
     while (NuFParGetLine(parser) != 0) {
-        if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, const_cast<char *>("equivalentobjects")) == 0) {
-
+        NuFParGetWord(parser);
+        if (NuStrICmp(parser->word_buf, const_cast<char *>("equivalentobjects")) == 0) {
             EQUIVALENTOBJECTGROUP_s *group = reinterpret_cast<EQUIVALENTOBJECTGROUP_s *>(cursor);
             group->object_count = 0;
             group->byte_size = 4;
             while (NuFParGetWord(parser) != 0) {
                 nuhspecial_s *handle = &group->objects[group->object_count];
-                if (NuSpecialFind(world->current_gscn, handle, parser->word_buf, 1) == 0)
-                    break;
-                ++group->object_count;
-                group->byte_size += sizeof(nuhspecial_s);
+                if (NuSpecialFind(world->current_gscn, handle, parser->word_buf, 1) != 0) {
+                    ++group->object_count;
+                    group->byte_size += sizeof(nuhspecial_s);
+                }
             }
             if (group->object_count > 0) {
                 ++world->equivalent_group_count;
@@ -861,10 +861,10 @@ void EquivalentObjects_Configure(WORLDINFO_s *world, char *config) {
         }
     }
     NuFParDestroy(parser);
-    if (world->equivalent_group_count == 0)
-        world->equivalent_groups = NULL;
-    else
+    if (world->equivalent_group_count > 0)
         world->giz_buffer.addr = ALIGN(reinterpret_cast<usize>(cursor), 16);
+    else
+        world->equivalent_groups = NULL;
 }
 
 i32 EquivalentObject_Find(WORLDINFO_s *world, nuhspecial_s *special) {
@@ -915,15 +915,8 @@ void LoadGrassFile(WORLDINFO *world) {
     char *config = world->config_file;
 
     if (g_isLowEndDevice != 0) {
-        char *found = NuStrIStr(config, "Gungan");
-        if (found == NULL)
-            found = NuStrIStr(config, "SpeederChase");
-        if (found == NULL)
-            found = NuStrIStr(config, "EndorBattle");
-        if (found == NULL)
-            found = NuStrIStr(config, "Retake");
-
-        if (found != NULL) {
+        if (NuStrIStr(config, "Gungan") != NULL || NuStrIStr(config, "SpeederChase") != NULL ||
+            NuStrIStr(config, "EndorBattle") != NULL || NuStrIStr(config, "Retake") != NULL) {
             Grass_Available = 0;
         } else {
             Grass_Available = 1;
@@ -936,7 +929,6 @@ void LoadGrassFile(WORLDINFO *world) {
 
     if (NuDeviceSpecs::ms_instance->specs < 3 && NuStrIStr(config, "GunGan_A") != NULL) {
         Grass_Available = 0;
-        return;
     }
 
     if (Grass_Available != 0) {
@@ -1687,14 +1679,12 @@ void LevelObjects_InitForGame(LEVELOBJECT *tab, VARIPTR *buf, VARIPTR *buf_end, 
     LEVELSPLINECOUNT = 0;
 
     for (; tab->kind != 0xff; ++tab, ++LEVELOBJECTCOUNT) {
-        if (tab->reflection != 1) {
-            if (tab->reflection == 2) {
-                if (LEVOBJREF_FIRSTREFOBJ == -1) {
-                    LEVOBJREF_FIRSTREFOBJ = LEVELOBJECTCOUNT;
-                }
-                LEVOBJREF_LASTREFOBJ = LEVELOBJECTCOUNT;
+        if (tab->reflection == 2) {
+            if (LEVOBJREF_FIRSTREFOBJ == -1) {
+                LEVOBJREF_FIRSTREFOBJ = LEVELOBJECTCOUNT;
             }
-        } else {
+            LEVOBJREF_LASTREFOBJ = LEVELOBJECTCOUNT;
+        } else if (tab->reflection == 1) {
             if (LEVOBJREF_FIRSTOBJ == -1) {
                 LEVOBJREF_FIRSTOBJ = LEVELOBJECTCOUNT;
             }
@@ -1774,10 +1764,9 @@ void LevelObjects_InitForLevel(WORLDINFO_s *world) {
                         found = 1;
                     }
                 }
-                if (found) {
-                    goto object_resolved;
+                if (!found) {
+                    scene = big_icon_scene != NULL ? big_icon_scene : world->icons_gscn;
                 }
-                scene = big_icon_scene != NULL ? big_icon_scene : world->icons_gscn;
                 break;
 
             case LEVEL_OBJECT_SCENE_SAVE_ICON:
@@ -1804,15 +1793,16 @@ void LevelObjects_InitForLevel(WORLDINFO_s *world) {
                 break;
         }
 
-        if (scene == NULL) {
-            continue;
-        }
-        if (NuSpecialFind(scene, &world->lev_objs[object_index].special, ObjTabList[object_index].name, 1) == 0 &&
-            area_override != 0) {
-            NuSpecialFind(things_scene, &world->lev_objs[object_index].special, ObjTabList[object_index].name, 1);
+        if (!found) {
+            if (scene == NULL) {
+                continue;
+            }
+            if (NuSpecialFind(scene, &world->lev_objs[object_index].special, ObjTabList[object_index].name, 1) == 0 &&
+                area_override != 0) {
+                NuSpecialFind(things_scene, &world->lev_objs[object_index].special, ObjTabList[object_index].name, 1);
+            }
         }
 
-    object_resolved:
         world->lev_objs[object_index].active =
             static_cast<u8>(NuSpecialExistsFn(&world->lev_objs[object_index].special));
         if (world->lev_objs[object_index].active != 0) {
@@ -1875,8 +1865,10 @@ i32 LevelObject_GetReflection(i32 objId) {
 }
 
 i32 LevelObject_FindIndexFromName_RefOnly(char *name) {
-    if (ObjTabList != NULL && LEVOBJREF_FIRSTOBJ != -1 && LEVOBJREF_FIRSTOBJ <= LEVOBJREF_LASTOBJ) {
-        for (i32 i = LEVOBJREF_FIRSTOBJ; i <= LEVOBJREF_LASTOBJ; ++i) {
+    if (ObjTabList != NULL && LEVOBJREF_FIRSTOBJ != -1) {
+        // ORIG_BUG: the upper bound subtracts the first index again.
+        const i32 last = LEVOBJREF_LASTOBJ - LEVOBJREF_FIRSTOBJ;
+        for (i32 i = LEVOBJREF_FIRSTOBJ; i <= last; ++i) {
             if (NuStrICmp(ObjTabList[i].name, name) == 0) {
                 return i;
             }
@@ -1971,9 +1963,8 @@ void ResetLevel(WORLDINFO_s *world, char *cutscene, i32) {
 
 void NewLevelFromMenu(LEVELDATA_s *level, i32 menu_id, i32 menu_y, i32) {
     if (no_more_loads == 0) {
-        volatile i32 *abort = &abort_load;
+        abort_load = 1;
         no_more_loads = 1;
-        *abort = 1;
     }
 
     Door_Reset();

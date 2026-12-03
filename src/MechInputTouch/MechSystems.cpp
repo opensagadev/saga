@@ -134,6 +134,7 @@ extern void (*preRenderFlashingHack)(void);
 extern void (*postRenderFlashingHack)(void);
 
 u8 MechSystems::SkipTextScroll = 0;
+MechSystems *MechSystems::s_instance = NULL;
 
 // vtable for MechSystems @0x66b320 slot 0x08: returns the static name string
 // @0x573c42 (from MechSystems::GetName @0x45def0).
@@ -286,9 +287,8 @@ void PreRenderFlashHack() {
         while (object != NULL) {
             if (NuSpecialGetVisibilityFn(&object->special) != 0)
                 animSetVisibilityHack[index >> 5] |= 1u << (index & 31);
-            ++index;
             NuSpecialSetVisibility(&object->special, 0);
-            if (index == 0xc0)
+            if (++index == 0xc0)
                 break;
             object = object->next;
         }
@@ -688,11 +688,10 @@ void MechSystems::Process(ThingProcessData *) {
 }
 
 MechSystems *MechSystems::Get() {
-    static MechSystems *instance = NULL;
-    if (instance == NULL) {
-        instance = new MechSystems();
+    if (s_instance == NULL) {
+        s_instance = new MechSystems();
     }
-    return instance;
+    return s_instance;
 }
 
 void HudRadarPulse::Render() {

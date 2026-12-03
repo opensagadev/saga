@@ -574,7 +574,7 @@ static inline i32 GameAudio_OverrideFootStep_LSW(GameObject_s *object, i32 alter
         if (world->current_level != DAGOBAHA_LDATA || object->apiobj.field_0x281 != 0x14) {
             if (world->current_level != DAGOBAHD_LDATA) {
                 if (world->current_level != DAGOBAHE_LDATA ||
-                    (GameCam->sock_position.location.sock != 4 && GameCam->sock_position.location.sock != 1)) {
+                    (GameCam->sock_position.location.sock != 1 && GameCam->sock_position.location.sock != 4)) {
                     return GetSfxId("fs_swamp");
                 }
             }
@@ -582,7 +582,7 @@ static inline i32 GameAudio_OverrideFootStep_LSW(GameObject_s *object, i32 alter
     }
 
     if (world->current_level == JABBASPALACEA_LDATA &&
-        (object->apiobj.field_0x281 == 9 || object->apiobj.field_0x281 == 0x18)) {
+        (object->apiobj.field_0x281 == 0x18 || object->apiobj.field_0x281 == 9)) {
         return GetSfxId("fs_ice");
     }
 

@@ -1486,6 +1486,7 @@ DECOMP_ASSERT(sizeof(MechInputTouchSystem) == 0x5c, "MechInputTouchSystem size")
 //  Effects keep the BaseThing slots).
 struct MechSystems : BaseThing {
     static u8 SkipTextScroll;
+    static MechSystems *s_instance;
     static MechSystems *Get();
     virtual ~MechSystems();
     char const *GetName() override;

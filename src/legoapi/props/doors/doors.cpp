@@ -211,8 +211,7 @@ void Door_Activate(GIZMO *gizmo, i32 value) {
 
 static void D_cut_scene(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
-        WORLDINFO_s *world = WorldInfo_CurrentlyLoading();
-        D_door->cutscene = CutScene_Find(world->cutscene_sys, parser->word_buf);
+        D_door->cutscene = CutScene_Find(WorldInfo_CurrentlyLoading()->cutscene_sys, parser->word_buf);
     }
 }
 
@@ -295,9 +294,9 @@ void Doors_Configure(WORLDINFO_s *world, char *config) {
                 door->camera_spline = NULL;
                 door->camera_wait = 0.0f;
                 door->camera_blend_time = 1.0f;
-                door->vehicle_mask = 0;
-                door->vehicle_mode = 0;
-                door->cutscene = NULL;
+                door->takeover_character_mask = 0;
+                // ORIG_BUG: door->cutscene is not reset; only the cutscene
+                // keyword sets it.
                 in_door = 1;
             }
         }

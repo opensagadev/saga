@@ -197,13 +197,10 @@ void ThingManager::AddThingAfterThis(BaseThing *thing) {
 }
 
 void ThingManager::RemoveTemporaryThings() {
-    i32 i = this->count - 1;
-    if (i >= this->permanent_count) {
-        do {
-            delete this->things[i];
-            this->things[i] = NULL;
-            --i;
-        } while (i >= this->permanent_count);
+    i32 i = this->count;
+    while (--i >= this->permanent_count) {
+        delete this->things[i];
+        this->things[i] = NULL;
     }
     this->count = this->permanent_count;
 }
@@ -485,24 +482,22 @@ BaseThing::BaseThing() {
 // and carves the thing-pointer array from the
 // theMemoryManager linear pool. On allocation failure the array is NULL — the
 // manager then simply never accepts things (AddThing's count < max check).
-ThingManager::ThingManager(i32 max_things) {
-    const usize need = static_cast<usize>(max_things) * sizeof(*things);
-
-    BaseThing **array = NULL;
-    if (*theMemoryManager.end_cell - *theMemoryManager.cursor_cell > need) {
-        const usize aligned = ALIGN(*theMemoryManager.cursor_cell, 0x10);
-        *theMemoryManager.cursor_cell = aligned + need;
-        array = reinterpret_cast<BaseThing **>(aligned);
-        memset(array, 0, need);
-        theMemoryManager.allocated += need;
-        theMemoryManager.remaining -= need;
-        theMemoryManager.high_water = *theMemoryManager.cursor_cell;
+static inline void *ThingManager_AllocLinear(usize size) {
+    if (*theMemoryManager.end_cell - *theMemoryManager.cursor_cell <= size) {
+        return NULL;
     }
-    this->things = array;
+    void *memory = reinterpret_cast<void *>(ALIGN(*theMemoryManager.cursor_cell, 0x10));
+    *theMemoryManager.cursor_cell = reinterpret_cast<usize>(memory) + size;
+    memset(memory, 0, size);
+    theMemoryManager.allocated += size;
+    theMemoryManager.remaining -= size;
+    theMemoryManager.high_water = *theMemoryManager.cursor_cell;
+    return memory;
+}
+
+ThingManager::ThingManager(i32 max_things) {
+    this->things = static_cast<BaseThing **>(ThingManager_AllocLinear(max_things * sizeof(*things)));
     this->max_things = max_things;
-    // Profiling sets are a deferred subsystem; the handle is only ever passed
-    // to the NuTimeBarSlotBegin/End stubs, so NULL behaves like the original
-    // with profiling disabled.
     this->timebar = NuTimeBarCreateSet(0);
     theThingManager = this;
 }
