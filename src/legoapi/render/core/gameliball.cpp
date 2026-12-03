@@ -13051,12 +13051,14 @@ void edbriDetermineNearest(float distance) {
 
 extern "C" {
 extern "C" i32 edbriLoadPage(char *path, void *gscn) {
-    i32 page;
-    for (page = 0; page < 8; ++page) {
-        if (!edbri_page_used[page])
+    i32 page = -1;
+    for (i32 index = 0; index < 8; ++index) {
+        if (!edbri_page_used[index]) {
+            page = index;
             break;
+        }
     }
-    if (page == 8)
+    if (page == -1)
         return -1;
     EdFileSetMedia(1);
     if (!EdFileOpen(path, NUFILE_READ))
@@ -23222,12 +23224,14 @@ static void edanimcbSetBouncyPlayerGrav(eduimenu_s *, eduiitem_s *item, u32) {
 
 extern "C" {
     i32 edanimLoadPage(char *path, NUGSCN *scene) {
-        i32 page;
-        for (page = 0; page < 8; ++page) {
-            if (edanim_page_used[page] == 0)
+        i32 page = -1;
+        for (i32 index = 0; index < 8; ++index) {
+            if (edanim_page_used[index] == 0) {
+                page = index;
                 break;
+            }
         }
-        if (page == 8)
+        if (page == -1)
             return -1;
         EdFileSetMedia(1);
         if (EdFileOpen(path, NUFILE_READ) == 0)
