@@ -1089,8 +1089,9 @@ void GizObstacles_AddTrigger(nuvec_s *position) {
         return;
     }
     if (ngizobstacletriggers >= 16) {
-        AddGameMessage(const_cast<char *>("MAXGIZOBSTACLETRIGGERS needs increasing, ask a programmer!"), &v001, 0.4f,
-                       NULL, 0.4f, 200, 200, 200, 0x2080, 0.0f);
+        NUVEC message_position = v001;
+        AddGameMessage(const_cast<char *>("MAXGIZOBSTACLETRIGGERS needs increasing, ask a programmer!"),
+                       &message_position, 0.4f, NULL, 0.4f, 200, 200, 200, 0x2080, 0.0f);
         return;
     }
     gizobstacletriggers[ngizobstacletriggers++] = position;

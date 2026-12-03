@@ -369,9 +369,10 @@ static void GizSpinner_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *world_p
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
     if (world->spinners != NULL) {
         for (i32 index = 0; index < world->current_level->max_spinners; ++index) {
-            if ((world->spinners[index].flags & GIZSPINNER_FLAG_VALID) != 0 &&
-                NuStrLen(world->spinners[index].name) != 0) {
-                AddGizmo(gizmo_sys, type_id, NULL, &world->spinners[index]);
+            if ((world->spinners[index].flags & GIZSPINNER_FLAG_VALID) != 0) {
+                if (NuStrLen(world->spinners[index].name) != 0) {
+                    AddGizmo(gizmo_sys, type_id, NULL, &world->spinners[index]);
+                }
             }
         }
     }
