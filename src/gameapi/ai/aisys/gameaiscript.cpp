@@ -9247,8 +9247,8 @@ __used__ static i32 Action_ForcePush(AISYS *sys, AISCRIPTPROCESS *processor, AIP
             object->takeover_entry_target != NULL && processor->action_data_3 == NULL) {
             object->pad_gamepad->allocated_5a |= 0x10;
             object->force_push_target = object->takeover_entry_target;
-            object->character_context = -1;
             u8 highlight = processor->action_data_1 & 1;
+            object->character_context = -1;
             object->field_0xe22 &= ~2;
             object->force_highlighted = highlight;
             FindForcePushTarget(object, 0, 0);
