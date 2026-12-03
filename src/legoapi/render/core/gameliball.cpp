@@ -1381,7 +1381,8 @@ extern "C" {
 
 void DebrisProcessAllocation();
 
-static i32 control_stack_lock;
+// Polled by the debris worker thread while the main thread holds it.
+static volatile i32 control_stack_lock;
 
 static void ReleaseChunkControl(debris_chunk_control_s *control) {
     --freechunkcontrolsptr;
