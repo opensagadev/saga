@@ -734,7 +734,7 @@ void ResetPlayerPacket(PLAYERPACKET_s *packet, CHARACTERDATA_s *) {
 
 void SetFlicker(GameObject_s *object, float duration) {
     object->field_0x1024 = duration;
-    object->flicker_flags &= ~7;
+    object->flicker_kind = 0;
 }
 
 void ResetPlayerAI(GameObject_s *object) {

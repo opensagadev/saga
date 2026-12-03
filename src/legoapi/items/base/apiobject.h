@@ -1077,13 +1077,8 @@ typedef struct GameObject_s {
     u8 action_tapped : 1;
     u8 grappling : 1;
     u8 movement_runtime_flags; // 0x0e25
-    union {
-        u8 flicker_flags;
-        struct {
-            u8 flicker_kind : 3;
-            u8 : 5;
-        };
-    };
+    u8 flicker_kind : 3;
+    u8 : 5;
     u8 reserved_e27[4];
     u8 force_glow_kind;
     u8 force_glow_candidate_kind;
@@ -1577,7 +1572,7 @@ DECOMP_ASSERT(offsetof(GameObject_s, field_0xf14) == 0xf14, "GameObject characte
 DECOMP_ASSERT(offsetof(GameObject_s, doomed_escape_locator) == 0xf20, "GameObject character-switch preserved state offset");
 DECOMP_ASSERT(offsetof(GameObject_s, spawn_protection_timer) == 0x100c, "GameObject spawn protection offset");
 DECOMP_ASSERT(offsetof(GameObject_s, flicker_timer) == 0x1024, "GameObject flicker timer offset");
-DECOMP_ASSERT(offsetof(GameObject_s, flicker_flags) == 0xe26, "GameObject flicker flags offset");
+DECOMP_ASSERT(offsetof(GameObject_s, reserved_e27) == 0xe27, "GameObject flicker flags end offset");
 DECOMP_ASSERT(offsetof(AIPACKET, primary_target_ref) == 0xd4, "AI primary target reference offset");
 DECOMP_ASSERT(offsetof(AIPACKET, action_target_ref) == 0xe4, "AI action target reference offset");
 DECOMP_ASSERT(offsetof(GameObject_s, field_0x788) == 0x788, "GameObject field_0x788 offset");
@@ -1672,7 +1667,6 @@ DECOMP_ASSERT(offsetof(GameObject_s, post_terrain_speed) == 0xdf4, "GameObject p
 DECOMP_ASSERT(offsetof(GameObject_s, delayed_turn_timer) == 0xd40, "GameObject delayed turn timer offset");
 DECOMP_ASSERT(offsetof(GameObject_s, pause_input_state) == 0xd5c, "GameObject pause input state offset");
 DECOMP_ASSERT(offsetof(GameObject_s, input_toggle_hold_time) == 0xda4, "GameObject toggle hold time offset");
-DECOMP_ASSERT(offsetof(GameObject_s, flicker_flags) == 0xe26, "GameObject flicker flags offset");
 DECOMP_ASSERT(offsetof(GameObject_s, flicker_time) == 0x1024, "GameObject flicker time offset");
 DECOMP_ASSERT(offsetof(GameObject_s, nearby_floor_distance) == 0xda0, "GameObject nearby-floor offset");
 DECOMP_ASSERT(offsetof(GameObject_s, pre_reset_hover_height) == 0xdb8, "GameObject pre-reset hover offset");
@@ -1733,7 +1727,6 @@ DECOMP_ASSERT(offsetof(GameObject_s, vertical_velocity) == 0x10d4, "GameObject v
 DECOMP_ASSERT(offsetof(GameObject_s, field_0xd24) == 0xd24, "GameObject model-origin state offset");
 DECOMP_ASSERT(offsetof(GameObject_s, timer_d28) == 0xd28, "GameObject D28 timer offset");
 DECOMP_ASSERT(offsetof(GameObject_s, timer_d50) == 0xd50, "GameObject D50 timer offset");
-DECOMP_ASSERT(offsetof(GameObject_s, flicker_flags) == 0xe26, "GameObject flicker flags offset");
 DECOMP_ASSERT(offsetof(GameObject_s, communicate_blend) == 0xd2c, "GameObject communicate blend offset");
 DECOMP_ASSERT(offsetof(GameObject_s, thrust_effect_scale) == 0xdcc, "GameObject thrust-effect scale offset");
 DECOMP_ASSERT(offsetof(GameObject_s, terrain_origin_floor_offset) == 0xd7c, "GameObject terrain-origin floor offset");

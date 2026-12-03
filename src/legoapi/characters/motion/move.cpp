@@ -3710,10 +3710,10 @@ i32 MovePlayer_GUNSHIPIN(GameObject_s *object) {
             } else {
                 object->target_velocity.x = 0.0f;
             }
-            if (object->field_0x1024 > 0.0f && (object->flicker_flags & 7) != 0) {
+            if (object->field_0x1024 > 0.0f && object->flicker_kind != 0) {
                 f32 maximum = 1.5f * data->run_speed;
                 f32 impulse = (object->field_0x1024 / 0.4f) * maximum;
-                if ((object->flicker_flags & 7) == 3) {
+                if (object->flicker_kind == 3) {
                     f32 speed = object->target_velocity.z * 0.5f + impulse;
                     object->target_velocity.z = maximum < speed ? maximum : speed;
                 } else {
@@ -3788,10 +3788,10 @@ i32 MovePlayer_CIRCLE(GameObject_s *object) {
             object->target_velocity.z = 0.0f;
             object->target_velocity.x =
                 pad->input_magnitude > 0.0f ? pad->input_magnitude * pad->input_direction_z : 0.0f;
-            if (object->field_0x1024 > 0.0f && (object->flicker_flags & 7) != 0) {
+            if (object->field_0x1024 > 0.0f && object->flicker_kind != 0) {
                 f32 maximum = 1.5f * data->run_speed;
                 f32 impulse = (object->field_0x1024 / 0.4f) * maximum;
-                if ((object->flicker_flags & 7) == 3) {
+                if (object->flicker_kind == 3) {
                     object->target_velocity.x = object->target_velocity.x * 0.5f - impulse;
                     if (-maximum > object->target_velocity.x)
                         object->target_velocity.x = -maximum;
