@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 85.842354,
+    "fuzzy_match_percent": 85.94748,
     "total_code": "4722419",
-    "matched_code": "734299",
-    "matched_code_percent": 15.549212,
+    "matched_code": "735213",
+    "matched_code_percent": 15.568568,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7365,
-    "matched_functions_percent": 54.72175,
+    "matched_functions": 7369,
+    "matched_functions_percent": 54.75147,
     "total_units": 1
   },
   "text": {
@@ -37291,7 +37291,7 @@
           "address": 5203072,
           "offset": 4313104,
           "size": 875,
-          "match_percent": 97.24878
+          "match_percent": 99.980484
         },
         {
           "name": "_Z21GizPush_GetOutputNameP7GIZMO_si",
@@ -37323,7 +37323,7 @@
           "address": 5204784,
           "offset": 4314816,
           "size": 446,
-          "match_percent": 95.81035
+          "match_percent": 99.94827
         },
         {
           "name": "_Z20ResetSinglePushBlockP11WORLDINFO_sP11pushblock_si",
@@ -37331,7 +37331,7 @@
           "address": 5205232,
           "offset": 4315264,
           "size": 309,
-          "match_percent": 88.169014
+          "match_percent": 94.8169
         },
         {
           "name": "_ZL13Push_ActivateP7GIZMO_si",
@@ -37467,7 +37467,7 @@
           "address": 5219984,
           "offset": 4330016,
           "size": 623,
-          "match_percent": 49.715084
+          "match_percent": 100.0
         },
         {
           "name": "_Z30GizPushBlock_EndFrameCompletedP11pushblock_si",
@@ -46070,7 +46070,7 @@
           "address": 2312672,
           "offset": 1422704,
           "size": 1070,
-          "match_percent": 22.950758
+          "match_percent": 71.38636
         },
         {
           "name": "_Z16ChrisAnakinCInitv",
@@ -46262,7 +46262,7 @@
           "address": 2338688,
           "offset": 1448720,
           "size": 216,
-          "match_percent": 99.152176
+          "match_percent": 99.82609
         },
         {
           "name": "_Z18ChrisAnakinBUpdatev",
@@ -46390,7 +46390,7 @@
           "address": 2340224,
           "offset": 1450256,
           "size": 200,
-          "match_percent": 74.169495
+          "match_percent": 93.81356
         },
         {
           "name": "_ZL22CollideBoltStarFighterP6BOLT_sP13starfighter_sP6_vuv_sS4_",
@@ -46398,7 +46398,7 @@
           "address": 2340432,
           "offset": 1450464,
           "size": 1015,
-          "match_percent": 80.327515
+          "match_percent": 88.68559
         },
         {
           "name": "_Z23ChrisExtraBoltCollisionP6BOLT_sP7nuvec_s",
@@ -49973,7 +49973,7 @@
           "address": 4404832,
           "offset": 3514864,
           "size": 687,
-          "match_percent": 53.635868
+          "match_percent": 56.440216
         },
         {
           "name": "NuGCutSceneLoadAddr",
@@ -50461,7 +50461,7 @@
           "address": 4424192,
           "offset": 3534224,
           "size": 86,
-          "match_percent": 53.5
+          "match_percent": 99.92308
         },
         {
           "name": "_Z23NuGCutCharAnimProcess_3P12NUGCUTCHAR_sfP7numtx_sPiPjPfS5_S5_S3_",
@@ -50501,7 +50501,7 @@
           "address": 4430384,
           "offset": 3540416,
           "size": 678,
-          "match_percent": 56.94382
+          "match_percent": 63.617977
         },
         {
           "name": "_ZL24instNuGCutRigidSysUpdateP17instNUGCUTSCENE_sfi",
@@ -57136,7 +57136,7 @@
           "address": 1858224,
           "offset": 968256,
           "size": 91,
-          "match_percent": 94.3
+          "match_percent": 100.0
         },
         {
           "name": "_ZL23GizForces_ClearProgressPvS_",
@@ -57256,7 +57256,7 @@
           "address": 1864512,
           "offset": 974544,
           "size": 1045,
-          "match_percent": 0.0
+          "match_percent": 84.67063
         },
         {
           "name": "_ZL23GizForces_StoreProgressPvS_S_",
@@ -59622,7 +59622,7 @@
           "address": 4722736,
           "offset": 3832768,
           "size": 54,
-          "match_percent": 81.17647
+          "match_percent": 100.0
         },
         {
           "name": "_Z13Bolt_HitPartsP6BOLT_sP7nuvec_sS2_S2_fi",
@@ -64296,7 +64296,7 @@
           "address": 1296880,
           "offset": 406912,
           "size": 2390,
-          "match_percent": 66.160065
+          "match_percent": 66.61386
         },
         {
           "name": "_Z15GameObj_GetNameiP12GameObject_sPc",
@@ -64440,7 +64440,7 @@
           "address": 1314512,
           "offset": 424544,
           "size": 1150,
-          "match_percent": 55.642242
+          "match_percent": 56.50431
         },
         {
           "name": "_Z16DrawMeleeTargetsPsPcPfi",
@@ -66324,7 +66324,7 @@
           "address": 2033344,
           "offset": 1143376,
           "size": 285,
-          "match_percent": 98.95082
+          "match_percent": 99.934425
         },
         {
           "name": "_Z24LevelComplete_LSW_UpdateP14STATUS_STAGE_sP14STATUSPACKET_sf",
@@ -74126,7 +74126,7 @@
           "address": 3455184,
           "offset": 2565216,
           "size": 70,
-          "match_percent": 98.94118
+          "match_percent": 99.82353
         },
         {
           "name": "_Z29DebrisReleaseControlStackLockv",
@@ -81917,7 +81917,7 @@
           "address": 1529904,
           "offset": 639936,
           "size": 118,
-          "match_percent": 91.26667
+          "match_percent": 91.3
         },
         {
           "name": "_ZL20PodRaceSnipersUpdatev",
@@ -81925,7 +81925,7 @@
           "address": 2074848,
           "offset": 1184880,
           "size": 1117,
-          "match_percent": 86.33969
+          "match_percent": 90.080154
         },
         {
           "name": "_ZL19PodRaceSnipersResetv",
@@ -82173,7 +82173,7 @@
           "address": 2090144,
           "offset": 1200176,
           "size": 995,
-          "match_percent": 86.25481
+          "match_percent": 96.29808
         },
         {
           "name": "_Z14PodRaceCUpdateP11WORLDINFO_s",
@@ -82229,7 +82229,7 @@
           "address": 2096000,
           "offset": 1206032,
           "size": 257,
-          "match_percent": 73.95
+          "match_percent": 99.96667
         },
         {
           "name": "_Z13PodRaceBResetP11WORLDINFO_s",
@@ -82333,7 +82333,7 @@
           "address": 2106432,
           "offset": 1216464,
           "size": 885,
-          "match_percent": 87.314285
+          "match_percent": 87.34286
         },
         {
           "name": "_Z23PodSprint_GetIAlongValsP11nugspline_sPsS1_",
@@ -82341,7 +82341,7 @@
           "address": 2107328,
           "offset": 1217360,
           "size": 255,
-          "match_percent": 80.159424
+          "match_percent": 79.21739
         },
         {
           "name": "_Z17Action_NewSebulbaP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -82732,7 +82732,7 @@
           "address": 2136208,
           "offset": 1246240,
           "size": 5735,
-          "match_percent": 41.469498
+          "match_percent": 64.665634
         },
         {
           "name": "_Z12KaminoD_InitP11WORLDINFO_s",
@@ -84520,7 +84520,7 @@
           "address": 2249344,
           "offset": 1359376,
           "size": 2887,
-          "match_percent": 75.96774
+          "match_percent": 82.74968
         },
         {
           "name": "_Z19JabbasPalaceE_PanelP11WORLDINFO_s",
@@ -84584,7 +84584,7 @@
           "address": 2256592,
           "offset": 1366624,
           "size": 4747,
-          "match_percent": 66.925026
+          "match_percent": 69.62043
         },
         {
           "name": "_Z16SarlaccPitC_InitP11WORLDINFO_s",
@@ -85453,7 +85453,7 @@
           "address": 1201040,
           "offset": 311072,
           "size": 3556,
-          "match_percent": 45.445435
+          "match_percent": 66.39867
         },
         {
           "name": "_ZL12LoadAreaDataP12bgprocinfo_s",
@@ -85469,7 +85469,7 @@
           "address": 1206400,
           "offset": 316432,
           "size": 146,
-          "match_percent": 67.90476
+          "match_percent": 100.0
         },
         {
           "name": "_Z21KillBossCompleteLeveliif",
@@ -85501,7 +85501,7 @@
           "address": 1206848,
           "offset": 316880,
           "size": 804,
-          "match_percent": 47.660286
+          "match_percent": 51.301434
         },
         {
           "name": "_Z23EffectOffProgress_ResetP16LEVEL_PROGRESS_s",
@@ -85589,7 +85589,7 @@
           "address": 1213776,
           "offset": 323808,
           "size": 5414,
-          "match_percent": 59.4842
+          "match_percent": 62.67565
         },
         {
           "name": "_Z18StoreSceneProgressP8nugscn_sP15SCENEPROGRESS_si",
@@ -85605,7 +85605,7 @@
           "address": 1220032,
           "offset": 330064,
           "size": 754,
-          "match_percent": 62.80513
+          "match_percent": 66.410255
         },
         {
           "name": "_Z18StoreLevelProgressP11WORLDINFO_s",
@@ -85637,7 +85637,7 @@
           "address": 1221664,
           "offset": 331696,
           "size": 798,
-          "match_percent": 33.842697
+          "match_percent": 37.842697
         },
         {
           "name": "_Z14WorldInfo_LoadP11WORLDINFO_s",
