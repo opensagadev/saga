@@ -128,12 +128,6 @@
 #include "editor/edlevelall.h"
 #include "gameapi/edtools/edtoolsall.h"
 #include "nu2api/nu3d/nu3d_includes.h"
-#if defined(__i386__) && defined(__SSE__)
-#include <xmmintrin.h>
-#endif
-#if defined(__i386__) && defined(__SSE2__)
-#include <emmintrin.h>
-#endif
 
 static void cbEdLevelSettingsMenu(eduimenu_s *, eduiitem_s *, u32);
 
@@ -177,7 +171,7 @@ SplineHelper theSplineHelper;
 KnotHelper theKnotHelper;
 SplineTool theSplineTool;
 EdSystem theEdSystem;
-PropertyMenuMetrics menu_startmetrics __attribute__((aligned(16))) = {20, 5, 200, 400};
+PropertyMenuMetrics menu_startmetrics = {20, 5, 200, 400};
 eduiiattr_s EdLevelAttr = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
 i32 EdLevelFnt;
 i32 EdLevelFntScale = 24;
@@ -194,9 +188,6 @@ template <typename T> T *CreateObject(MemoryBuffer *buffer) {
 
 eduimenu_s *edLevelNextMenu;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" VuVec SpherePos1;
 extern "C" VuVec SpherePos2;
@@ -546,9 +537,6 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
 
-#if defined(__SSE__) && !defined(__EMSCRIPTEN__)
-#include <xmmintrin.h>
-#endif
 
 inline void SceneInstance::operator delete(void *pointer) {
     theMemoryManager.FreePool(pointer, sizeof(SceneInstance));
@@ -1061,15 +1049,10 @@ VuVec const *SceneInstance::GetInitialPosition() const {
 }
 
 void SceneInstance::SetInitialPosition(VuVec const *position) {
-#if defined(__SSE__) && !defined(__EMSCRIPTEN__)
-    __m128 value = _mm_setzero_ps();
-    value = _mm_loadl_pi(value, reinterpret_cast<__m64 const *>(position));
-    value = _mm_loadh_pi(value, reinterpret_cast<__m64 const *>(reinterpret_cast<u8 const *>(position) + 8));
-    _mm_storel_pi(reinterpret_cast<__m64 *>(&current_transform.m30), value);
-    _mm_storeh_pi(reinterpret_cast<__m64 *>(&current_transform.m32), value);
-#else
-    *reinterpret_cast<VuVec *>(&current_transform.m30) = *position;
-#endif
+    current_transform.m30 = position->x;
+    current_transform.m31 = position->y;
+    current_transform.m32 = position->z;
+    current_transform.m33 = position->w;
 }
 
 VuVec const *SceneInstance::GetCurrentPosition() const {
@@ -1077,15 +1060,10 @@ VuVec const *SceneInstance::GetCurrentPosition() const {
 }
 
 void SceneInstance::SetCurrentPosition(VuVec const *position) {
-#if defined(__SSE__) && !defined(__EMSCRIPTEN__)
-    __m128 value = _mm_setzero_ps();
-    value = _mm_loadl_pi(value, reinterpret_cast<__m64 const *>(position));
-    value = _mm_loadh_pi(value, reinterpret_cast<__m64 const *>(reinterpret_cast<u8 const *>(position) + 8));
-    _mm_storel_pi(reinterpret_cast<__m64 *>(&current_transform.m30), value);
-    _mm_storeh_pi(reinterpret_cast<__m64 *>(&current_transform.m32), value);
-#else
-    *reinterpret_cast<VuVec *>(&current_transform.m30) = *position;
-#endif
+    current_transform.m30 = position->x;
+    current_transform.m31 = position->y;
+    current_transform.m32 = position->z;
+    current_transform.m33 = position->w;
 }
 
 void SceneObjectHelper::ClearLevel(i32 level) {
@@ -2262,14 +2240,10 @@ __attribute__((force_align_arg_pointer)) void ClassEditor::UpdateSnapRay(VuVec &
         snap_ray.y = -1000.0f;
         snap_ray.z = 0.0f;
     } else if (snap_mode == 2) {
-#if defined(__i386__) && defined(__SSE__)
-        __m128 lanes = _mm_loadl_pi(_mm_setzero_ps(), reinterpret_cast<const __m64 *>(&position));
-        lanes = _mm_loadh_pi(lanes, reinterpret_cast<const __m64 *>(&position.z));
-        _mm_storel_pi(reinterpret_cast<__m64 *>(&snap_ray), lanes);
-        _mm_storeh_pi(reinterpret_cast<__m64 *>(&snap_ray.z), lanes);
-#else
-        snap_ray = position;
-#endif
+        snap_ray.x = position.x;
+        snap_ray.y = position.y;
+        snap_ray.z = position.z;
+        snap_ray.w = position.w;
     }
 }
 
@@ -4813,12 +4787,10 @@ void PropertyTool::ediMenuStoreMetrics(eduimenu_s *menu) {
 }
 
 void PropertyTool::ediMenuRetrieveMetrics(eduimenu_s *menu) {
-#if defined(__i386__) && defined(__SSE2__)
-    __m128i metrics = _mm_load_si128(reinterpret_cast<const __m128i *>(&menu_startmetrics));
-    _mm_storeu_si128(reinterpret_cast<__m128i *>(&menu->x), metrics);
-#else
-    memcpy(&menu->x, &menu_startmetrics, sizeof(menu_startmetrics));
-#endif
+    menu->x = menu_startmetrics.x;
+    menu->y = menu_startmetrics.y;
+    menu->width = menu_startmetrics.width;
+    menu->height = menu_startmetrics.height;
 }
 
 void PropertyTool::AutoLocateMenu(PropertyMenu *property_menu) {
@@ -5193,36 +5165,27 @@ __attribute__((force_align_arg_pointer)) void EdRefKnot::GetMemberData(void *obj
             break;
         // The original copies each 16-byte vector with paired SSE half-loads and stores.
         case static_cast<i32>(0x80000003): {
-#if defined(__SSE__)
-            const __m64 *source = reinterpret_cast<const __m64 *>(&knot->position);
-            __m128 lanes = _mm_loadh_pi(_mm_loadl_pi(_mm_setzero_ps(), source), source + 1);
-            _mm_storel_pi(reinterpret_cast<__m64 *>(data), lanes);
-            _mm_storeh_pi(reinterpret_cast<__m64 *>(static_cast<f32 *>(data) + 2), lanes);
-#else
-            *static_cast<VuVec *>(data) = knot->position;
-#endif
+            VuVec *destination = static_cast<VuVec *>(data);
+            destination->x = knot->position.x;
+            destination->y = knot->position.y;
+            destination->z = knot->position.z;
+            destination->w = knot->position.w;
             break;
         }
         case static_cast<i32>(0x80000004): {
-#if defined(__SSE__)
-            const __m64 *source = reinterpret_cast<const __m64 *>(&knot->in_tangent);
-            __m128 lanes = _mm_loadh_pi(_mm_loadl_pi(_mm_setzero_ps(), source), source + 1);
-            _mm_storel_pi(reinterpret_cast<__m64 *>(data), lanes);
-            _mm_storeh_pi(reinterpret_cast<__m64 *>(static_cast<f32 *>(data) + 2), lanes);
-#else
-            *static_cast<VuVec *>(data) = knot->in_tangent;
-#endif
+            VuVec *destination = static_cast<VuVec *>(data);
+            destination->x = knot->in_tangent.x;
+            destination->y = knot->in_tangent.y;
+            destination->z = knot->in_tangent.z;
+            destination->w = knot->in_tangent.w;
             break;
         }
         case static_cast<i32>(0x80000005): {
-#if defined(__SSE__)
-            const __m64 *source = reinterpret_cast<const __m64 *>(&knot->out_tangent);
-            __m128 lanes = _mm_loadh_pi(_mm_loadl_pi(_mm_setzero_ps(), source), source + 1);
-            _mm_storel_pi(reinterpret_cast<__m64 *>(data), lanes);
-            _mm_storeh_pi(reinterpret_cast<__m64 *>(static_cast<f32 *>(data) + 2), lanes);
-#else
-            *static_cast<VuVec *>(data) = knot->out_tangent;
-#endif
+            VuVec *destination = static_cast<VuVec *>(data);
+            destination->x = knot->out_tangent.x;
+            destination->y = knot->out_tangent.y;
+            destination->z = knot->out_tangent.z;
+            destination->w = knot->out_tangent.w;
             break;
         }
         default:
@@ -7867,15 +7830,10 @@ i32 SplinePointList::GetNumPoints() {
 __attribute__((force_align_arg_pointer)) i32 SplinePointList::GetPoint(i32 index, VuVec &point) {
     for (SplinePointBlock *block = first; block != NULL; block = block->next) {
         if (index < block->point_count) {
-#if defined(__i386__) && defined(__SSE__)
-            const VuVec &source = block->points[index];
-            __m128 lanes = _mm_loadl_pi(_mm_setzero_ps(), reinterpret_cast<const __m64 *>(&source));
-            lanes = _mm_loadh_pi(lanes, reinterpret_cast<const __m64 *>(&source.z));
-            _mm_storel_pi(reinterpret_cast<__m64 *>(&point), lanes);
-            _mm_storeh_pi(reinterpret_cast<__m64 *>(&point.z), lanes);
-#else
-            point = block->points[index];
-#endif
+            point.x = block->points[index].x;
+            point.y = block->points[index].y;
+            point.z = block->points[index].z;
+            point.w = block->points[index].w;
             return true;
         }
     }
@@ -7990,14 +7948,10 @@ __attribute__((force_align_arg_pointer)) i32 SplineKnotList::GetPoint(i32 index,
         return false;
     }
 
-#if defined(__i386__) && defined(__SSE__)
-    __m128 lanes = _mm_loadl_pi(_mm_setzero_ps(), reinterpret_cast<const __m64 *>(&knot->position));
-    lanes = _mm_loadh_pi(lanes, reinterpret_cast<const __m64 *>(&knot->position.z));
-    _mm_storel_pi(reinterpret_cast<__m64 *>(&point), lanes);
-    _mm_storeh_pi(reinterpret_cast<__m64 *>(&point.z), lanes);
-#else
-    point = knot->position;
-#endif
+    point.x = knot->position.x;
+    point.y = knot->position.y;
+    point.z = knot->position.z;
+    point.w = knot->position.w;
     return true;
 }
 
@@ -8605,13 +8559,10 @@ __attribute__((force_align_arg_pointer)) void SplineObject::DropPoint(VuVec &poi
         point.y -= 10.0f;
         VuVec direction{0.0f, -1000.0f, 0.0f, 1.0f};
         if (EdTerrRay(start, direction) != 0) {
-#if defined(__i386__) && defined(__SSE__)
-            __m128 lanes = _mm_load_ps(&start.x);
-            _mm_storel_pi(reinterpret_cast<__m64 *>(&point), lanes);
-            _mm_storeh_pi(reinterpret_cast<__m64 *>(&point.z), lanes);
-#else
-            point = start;
-#endif
+            point.x = start.x;
+            point.y = start.y;
+            point.z = start.z;
+            point.w = start.w;
         }
     }
 }
@@ -8913,25 +8864,19 @@ void EdRefKnot::SetMemberData(void *object, i32 type, void *data, i32 data_size,
             break;
         }
         case static_cast<i32>(0x80000004): {
-#if defined(__SSE__)
-            const __m64 *source = reinterpret_cast<const __m64 *>(data);
-            __m128 lanes = _mm_loadh_pi(_mm_loadl_pi(_mm_setzero_ps(), source), source + 1);
-            _mm_storel_pi(reinterpret_cast<__m64 *>(&knot->in_tangent), lanes);
-            _mm_storeh_pi(reinterpret_cast<__m64 *>(&knot->in_tangent) + 1, lanes);
-#else
-            knot->in_tangent = *static_cast<VuVec *>(data);
-#endif
+            const VuVec *source = static_cast<VuVec *>(data);
+            knot->in_tangent.x = source->x;
+            knot->in_tangent.y = source->y;
+            knot->in_tangent.z = source->z;
+            knot->in_tangent.w = source->w;
             break;
         }
         case static_cast<i32>(0x80000005): {
-#if defined(__SSE__)
-            const __m64 *source = reinterpret_cast<const __m64 *>(data);
-            __m128 lanes = _mm_loadh_pi(_mm_loadl_pi(_mm_setzero_ps(), source), source + 1);
-            _mm_storel_pi(reinterpret_cast<__m64 *>(&knot->out_tangent), lanes);
-            _mm_storeh_pi(reinterpret_cast<__m64 *>(&knot->out_tangent) + 1, lanes);
-#else
-            knot->out_tangent = *static_cast<VuVec *>(data);
-#endif
+            const VuVec *source = static_cast<VuVec *>(data);
+            knot->out_tangent.x = source->x;
+            knot->out_tangent.y = source->y;
+            knot->out_tangent.z = source->z;
+            knot->out_tangent.w = source->w;
             break;
         }
         default:
