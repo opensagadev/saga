@@ -283,20 +283,13 @@ static __used__ i32 HoldTag_UpdateHint(HINT_s *) {
 static __used__ i32 UnlockHubStuff_UpdateHint(HINT_s *hint) {
     if (WORLD == NULL || WORLD->current_level != HUB_LDATA)
         return 0;
-    switch (hint->control_mode_ids[0]) {
-        case 0x619:
-            if (show_unlock_shop_hint != 0)
-                return 1;
-            break;
-        case 0x61a:
-            if (show_unlock_customiser_hint != 0)
-                return 1;
-            break;
-        case 0x61b:
-            if (show_unlock_minikitviewer_hint != 0)
-                return 1;
-            break;
-    }
+    const i16 id = hint->control_mode_ids[0];
+    if (id == 0x619)
+        return show_unlock_shop_hint != 0;
+    if (id == 0x61a)
+        return show_unlock_customiser_hint != 0;
+    if (id == 0x61b)
+        return show_unlock_minikitviewer_hint != 0;
     return 0;
 }
 

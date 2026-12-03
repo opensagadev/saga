@@ -273,18 +273,12 @@ static const FLOWCONDITIONTYPE ConditionTypes[] = {
 
 static void xConditionType(nufpar_s *parser) {
     NuFParGetWord(parser);
-    i32 index = 0;
-    const FLOWCONDITIONTYPE *type = ConditionTypes;
-    while (load_conditiontype == -1) {
-        if (NuStrICmp(type->name, parser->word_buf) == 0) {
+    for (i32 index = 0; ConditionTypes[index].type != -1 && load_conditiontype == -1; ++index) {
+        if (NuStrICmp(ConditionTypes[index].name, parser->word_buf) == 0) {
             load_conditiontype = index;
-            if (type->load != NULL)
-                type->load(parser);
+            if (ConditionTypes[index].load != NULL)
+                ConditionTypes[index].load(parser);
         }
-        ++index;
-        ++type;
-        if (type->type == -1)
-            break;
     }
 }
 

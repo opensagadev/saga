@@ -24,6 +24,7 @@ struct NuLegacyInstanceLayout {
     };
     u8 pad_45[3];
     nuinstanim_s *animation;
+    u8 pad_4c[4];
 };
 struct NuSpecialLegacyLayout {
     u8 pad_00[0x40];

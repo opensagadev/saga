@@ -1773,25 +1773,16 @@ f32 NuSpecialGetAnimPos(nuhspecial_s *special) {
 }
 
 void SaveSceneObjectAnimTFactors(NUGSCN *gscn) {
-    i32 count;
-    char *p;
-    void *obj;
-
-    if (gscn == NULL) {
+    if (gscn == NULL || gscn->display_list != NULL)
         return;
-    }
-    if (*(void **)((char *)gscn + 0x110) != NULL) {
-        return;
-    }
-    count = *(i32 *)((char *)gscn + 0x1c);
-    p = *(char **)((char *)gscn + 0x20) + count * 0x50;
+    i32 count = gscn->num_instances;
+    NuLegacyInstanceLayout *instance = reinterpret_cast<NuLegacyInstanceLayout *>(gscn->instances) + count;
     while (count != 0) {
-        p -= 0x50;
-        obj = *(void **)(p + 0x48);
-        if (obj != NULL) {
-            *(f32 *)((char *)obj + 0x54) = *(f32 *)((char *)obj + 0x40);
-        }
         count--;
+        instance--;
+        u8 *animation = reinterpret_cast<u8 *>(instance->animation);
+        if (animation != NULL)
+            *reinterpret_cast<f32 *>(animation + 0x54) = *reinterpret_cast<f32 *>(animation + 0x40);
     }
 }
 
