@@ -1315,8 +1315,10 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
         if (!visible)
             continue;
         GizObstacles_AddTrigger(p->position);
-        if ((p->runtime_flags_0c8 & 0x81) == 0x81)
-            p->runtime_flags_0c8 &= 0x3f;
+        if (p->pushed && p->knocked) {
+            p->knocked = 0;
+            p->flag_0c8_6 = 0;
+        }
         if (p->knocked)
             p->flag_0c8_6 = 1;
         if ((p->runtime_flags_0c9 & 1) || (p->flags_0cb & 2))
@@ -1518,9 +1520,8 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
             else
                 safe += p->terrain_info[i] == 14;
         bool reset = safe != 4;
-        if (world->current_level == HOTHESCAPEB_LDATA && NuVecXZDistSqr(p->position, &hothbtestpos, NULL) < 1.0f) {
-            if (!(corners[0].z < 13.2f && !(corners[1].z >= 13.2f) && !(corners[2].z >= 13.2f) &&
-                  !(corners[3].z >= 13.2f)))
+        if (world->current_level == HOTHESCAPEB_LDATA && NuVecXZDistSqr(pos, &hothbtestpos, NULL) < 1.0f) {
+            if (corners[0].z >= 13.2f || corners[1].z >= 13.2f || corners[2].z >= 13.2f || corners[3].z >= 13.2f)
                 reset = true;
         }
         if (reset)
