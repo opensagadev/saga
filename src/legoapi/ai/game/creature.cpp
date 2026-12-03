@@ -1083,7 +1083,10 @@ i32 GetDefaultIdle(GameObject_s *obj) {
 
     void **animations = obj->apiobj.character_model->model_data_b;
     void *idle = animations[animation];
-    if ((animations[1] == NULL || (obj->field_0xe22 & 1) != 0 || obj->field_0xe32 == 1) && idle != NULL) {
+    if (animations[1] == NULL && idle != NULL) {
+        return animation;
+    }
+    if (((obj->field_0xe22 & 1) != 0 || obj->field_0xe32 == 1) && idle != NULL) {
         return animation;
     }
     return 1;
@@ -1169,7 +1172,7 @@ static void NewCharacterIdle(GameObject_s *object, i32 default_idle) {
         repetitions = 1;
     } else {
         const i32 maximum = static_cast<u8>(info->maximum_repetitions);
-        if (maximum > repetitions && maximum != 0) {
+        if (maximum != 0 && maximum > repetitions) {
             repetitions += qrand() / (0xffff / (maximum - repetitions) + 1);
         }
     }

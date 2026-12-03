@@ -1204,81 +1204,67 @@ static void MoveAnim_Check(GameObject_s *object) {
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
     i16 requested = packet.requested_animation;
     const i16 previous = packet.previous_animation;
-    if (object->released_movement_animation == -1)
-        goto check_hold;
-reset_hold:
-    object->movement_animation_hold_timer = 0.1f;
-    object->held_movement_animation = -1;
-check_release:
+
+    // Briefly hold the previous locomotion clip when switching between moving animations.
+    if (object->released_movement_animation == -1 && requested != previous &&
+        ((ActionInfo[requested].flags & 7) != 0 || requested == CHARACTER_ANIMATION_IDLE ||
+         requested == CHARACTER_ANIMATION_ALT_IDLE) &&
+        (ActionInfo[previous].flags & 7) != 0 && (ActionInfo[requested].flags & 4) == 0) {
+        if (object->held_movement_animation != -1) {
+            object->movement_animation_hold_timer -= FRAMETIME;
+            if (object->movement_animation_hold_timer <= 0.0f) {
+                object->held_movement_animation = -1;
+            } else {
+                packet.requested_animation = object->held_movement_animation;
+            }
+        } else {
+            object->movement_animation_hold_timer = 0.1f;
+            if (packet.blending == 0) {
+                bool retain_previous = false;
+                if (previous == CHARACTER_ANIMATION_RUN) {
+                    retain_previous = requested == CHARACTER_ANIMATION_WALK ||
+                                      requested == CHARACTER_ANIMATION_TIPTOE || requested == CHARACTER_ANIMATION_IDLE;
+                } else if (previous == CHARACTER_ANIMATION_SABER_RUN) {
+                    retain_previous = requested == CHARACTER_ANIMATION_SABER_TIPTOE ||
+                                      requested == CHARACTER_ANIMATION_SABER_WALK ||
+                                      requested == (GetGameCharacterData(object)->field275_0x116 == 0 &&
+                                                            (object->apiobj.character_data->model_flags & 0x80) != 0
+                                                        ? 118
+                                                        : CHARACTER_ANIMATION_ALT_IDLE);
+                }
+                if (retain_previous) {
+                    packet.requested_animation = previous;
+                    object->held_movement_animation = previous;
+                }
+            }
+        }
+    } else {
+        object->movement_animation_hold_timer = 0.1f;
+        object->held_movement_animation = -1;
+    }
+
+    // Briefly keep a moving clip when it is released back to idle.
     requested = packet.requested_animation;
-    {
-        const u32 requested_flags = ActionInfo[requested].flags;
-        if (requested == previous || (requested_flags & 7) == 0 ||
-            (previous != CHARACTER_ANIMATION_ALT_IDLE && previous != CHARACTER_ANIMATION_IDLE) ||
-            (requested_flags & 4) != 0)
-            goto reset_release;
+    if (object->held_movement_animation == -1 && requested != previous && (ActionInfo[requested].flags & 7) != 0 &&
+        (previous == CHARACTER_ANIMATION_IDLE || previous == CHARACTER_ANIMATION_ALT_IDLE) &&
+        (ActionInfo[requested].flags & 4) == 0) {
         if (object->released_movement_animation != -1) {
             object->movement_animation_release_timer -= FRAMETIME;
             if (object->movement_animation_release_timer <= 0.0f)
                 object->movement_animation_release_timer = -1.0f;
             else
                 packet.requested_animation = object->released_movement_animation;
-            return;
-        }
-        object->movement_animation_hold_timer = 0.1f;
-        if (packet.blending == 0 && (requested_flags & 3) != 0) {
-            packet.requested_animation = previous;
-            object->released_movement_animation = previous;
-        }
-        return;
-    }
-reset_release:
-    object->movement_animation_release_timer = 0.1f;
-    object->released_movement_animation = -1;
-    return;
-check_hold:
-    if (requested == previous)
-        goto reset_hold;
-    {
-        const u32 requested_flags = ActionInfo[requested].flags;
-        if (((requested_flags & 7) == 0 && requested != CHARACTER_ANIMATION_ALT_IDLE &&
-             requested != CHARACTER_ANIMATION_IDLE) ||
-            (ActionInfo[previous].flags & 7) == 0 || (requested_flags & 4) != 0)
-            goto reset_hold;
-    }
-    if (object->held_movement_animation != -1) {
-        object->movement_animation_hold_timer -= FRAMETIME;
-        if (object->movement_animation_hold_timer <= 0.0f) {
-            object->held_movement_animation = -1;
         } else {
-            packet.requested_animation = object->held_movement_animation;
-            goto reset_release;
+            object->movement_animation_hold_timer = 0.1f;
+            if (packet.blending == 0 && (ActionInfo[requested].flags & 3) != 0) {
+                packet.requested_animation = previous;
+                object->released_movement_animation = previous;
+            }
         }
     } else {
-        object->movement_animation_hold_timer = 0.1f;
-        if (packet.blending == 0) {
-            bool retain_previous = false;
-            if (previous == CHARACTER_ANIMATION_RUN) {
-                retain_previous = requested == CHARACTER_ANIMATION_WALK || requested == CHARACTER_ANIMATION_TIPTOE ||
-                                  requested == CHARACTER_ANIMATION_IDLE;
-            } else if (previous == CHARACTER_ANIMATION_SABER_RUN) {
-                const GAMECHARACTERDATA *game_character =
-                    static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-                const i16 alternate_idle =
-                    game_character->field275_0x116 != 0
-                        ? CHARACTER_ANIMATION_ALT_IDLE
-                        : static_cast<i16>((object->apiobj.character_data->model_flags & 0x80) != 0 ? 118 : 25);
-                retain_previous = requested == CHARACTER_ANIMATION_SABER_TIPTOE ||
-                                  requested == CHARACTER_ANIMATION_SABER_WALK || requested == alternate_idle;
-            }
-            if (retain_previous) {
-                packet.requested_animation = previous;
-                object->held_movement_animation = previous;
-                goto reset_release;
-            }
-        }
+        object->movement_animation_release_timer = 0.1f;
+        object->released_movement_animation = -1;
     }
-    goto check_release;
 }
 
 static __attribute__((noinline)) void ShieldCode(GameObject_s *object) {
@@ -1804,8 +1790,7 @@ static void JediLightCode(GameObject_s *object) {
 
 static void ShootThisFrame(GameObject_s *object, i32 bolt_id, i32 flags) {
     if (object == Player[0] && nextShootTarget.Get() != NULL) {
-        NuMechPtr<MechObjectInterface, 4> empty_target;
-        nextShootTarget = empty_target;
+        nextShootTarget = NuMechPtr<MechObjectInterface, 4>(NULL);
     }
     if ((object->apiobj.field_0x1f4 & 0x40000) != 0 && object->apiobj.field_0x27c != -1)
         return;
@@ -3057,7 +3042,7 @@ f32 GetVehicleAreaRememberSpeed() {
 
 f32 GetVehicleSpeedMul(GameObject_s *object, f32 speed) {
     f32 effective;
-    if (object->character_context == 0x36 || object->character_context == 0x2a || object->character_context == 0x3a)
+    if (object->character_context == 0x2a || object->character_context == 0x36 || object->character_context == 0x3a)
         effective = ((GAMECHARACTERDATA_s *)object->apiobj.character_data->field11_0x24)->run_speed;
     else if ((object->apiobj.flags_low & 0x80) != 0 && WORLD->current_level == DEATHSTARBATTLED_LDATA &&
              ObjInNarrowSock(object, WORLD->sock_sys, WORLD->level_idx)) {
@@ -3541,16 +3526,14 @@ i32 TwistLevel(LEVELDATA_s *level) {
 void AveragePlayerCurrentSpeedMul() {
     i32 count = 0;
     avg_currentspeed_mul = 0.0f;
-    if (Player[0] != NULL && Player[0]->apiobj.player_controlled) {
-        avg_currentspeed_mul = Player[0]->current_speed_mul + 0.0f;
-        count = 1;
-    }
-    if (Player[1] != NULL && Player[1]->apiobj.player_controlled) {
-        avg_currentspeed_mul = Player[1]->current_speed_mul + avg_currentspeed_mul;
-        ++count;
+    for (i32 i = 0; i < 2; i++) {
+        if (Player[i] != NULL && Player[i]->apiobj.player_controlled) {
+            avg_currentspeed_mul += Player[i]->current_speed_mul;
+            count++;
+        }
     }
     if (count > 1)
-        avg_currentspeed_mul = (1.0f / count) * avg_currentspeed_mul;
+        avg_currentspeed_mul /= count;
 }
 
 f32 ForceAlongSock(GameObject_s *object) {
@@ -3558,8 +3541,7 @@ f32 ForceAlongSock(GameObject_s *object) {
         return 0.0f;
     f32 speed = (1.0f + object->field_0xc38) * (CurrentSpeed * avg_currentspeed_mul);
     NUVEC force;
-    force.x = 0.0f;
-    force.y = 0.0f;
+    force.x = force.y = 0.0f;
     force.z = speed;
     NuVecRotateX(&force, &force, object->sock_position.midpoint_rotation.x);
     NuVecRotateY(&force, &force, object->sock_position.midpoint_rotation.y);
@@ -3635,14 +3617,14 @@ void CurrentStart(GameObject_s *object, i32 require_twist_level, i32 use_socket_
         return;
 
     NUVEC current;
-    current.x = 0.0f;
-    current.y = 0.0f;
+    current.x = current.y = 0.0f;
     current.z = world->sock_sys->sock[static_cast<i8>(object->field_0x661)].current_speed;
     *reinterpret_cast<f32 *>(&object->field_0xc3c) =
         world->sock_sys->sock[static_cast<i8>(object->field_0x661)].current_speed;
-    const f32 multiplier =
-        (object->field_0xf02 & 0x20) == 0 ? object->current_speed_mul : object->current_speed_multiplier;
-    current.z *= multiplier;
+    if ((object->field_0xf02 & 0x20) != 0)
+        current.z *= object->current_speed_multiplier;
+    else
+        current.z *= object->current_speed_mul;
     if (use_socket_rotation != 0) {
         NuVecRotateX(&object->apiobj.velocity, &current, object->sock_position.midpoint_rotation.x);
         NuVecRotateY(&object->apiobj.velocity, &object->apiobj.velocity, object->sock_position.midpoint_rotation.y);
@@ -5793,7 +5775,9 @@ i32 Glide_SetTargetMom(GameObject_s *object) {
     } else {
         object->target_velocity.x = NU_SIN_LUT(object->apiobj.movement_facing_angle) * speed;
         object->target_velocity.z = NU_COS_LUT(object->apiobj.movement_facing_angle) * speed;
-        f32 descent = object->apiobj.player_controlled ? -0.5f : -0.375f;
+        f32 descent = -0.5f;
+        if (!object->apiobj.player_controlled)
+            descent = -0.375f;
         object->target_velocity.y = descent;
         if (object->context_animation_timer < 0.5f)
             object->target_velocity.y = (object->context_animation_timer + object->context_animation_timer) * descent;
@@ -5843,7 +5827,7 @@ void StartLunge(GameObject_s *object, f32 speed, f32 height) {
         }
         SelectOpponent(object, 2.0f, 1.0f, 2, 0);
     }
-    lungeTarget = NuMechPtr<MechObjectInterface, 4>();
+    lungeTarget = NuMechPtr<MechObjectInterface, 4>(NULL);
 
     if ((object->apiobj.character_data->model_flags & 8) != 0)
         SetWeaponOut(object);
@@ -7305,8 +7289,8 @@ i32 SetObjTarget(GameObject_s *object, GameObject_s *target) {
 i32 SetGizmoBlowUpTarget(GameObject_s *object, GIZMOBLOWUP_s *blowup) {
     object->attack_target_position = blowup->mid_position;
     object->attack_target_velocity = v000;
-    object->attack_blowup_target = VehicleArea != 0 ? NULL : blowup;
     object->has_attack_target = 1;
+    object->attack_blowup_target = VehicleArea != 0 ? NULL : blowup;
     return 1;
 }
 
@@ -7510,7 +7494,7 @@ void StartQuickShoot(GameObject_s *object, i32 action) {
     i32 flags = 1 + 2 * fire_now;
     bolt_id = BoltType_FindIDByCreature(object, 0);
     if (object == Player[0] && nextShootTarget.Get() != NULL)
-        nextShootTarget = NuMechPtr<MechObjectInterface, 4>();
+        nextShootTarget = NuMechPtr<MechObjectInterface, 4>(NULL);
     if ((object->apiobj.field_0x1f4 & 0x40000) == 0 || object->apiobj.field_0x27c == -1) {
         if ((object->apiobj.character_data->model_flags & 0x2000) == 0)
             NewBuzzFrames(object->pad_gamepad->pad, 2, 0);
@@ -7947,10 +7931,9 @@ NUVEC *GetZapOrigin(GameObject_s *object) {
     if (object->apiobj.field_0x288 != 0) {
         PLAYERCHARACTERCONFIG_s *config = object->apiobj.character_data->player_config;
         i32 joint = config->weapon_shoot_joints[0];
-        if (joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
-            return reinterpret_cast<NUVEC *>(&object->joint_matrices[joint].m30);
+        if (joint == -1 || object->apiobj.character_model->points_of_interest[joint] == NULL) {
+            joint = config->weapon_joints[0];
         }
-        joint = config->weapon_joints[0];
         if (joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
             return reinterpret_cast<NUVEC *>(&object->joint_matrices[joint].m30);
         }
@@ -10061,7 +10044,7 @@ void Animate_CHARACTER(GameObject_s *object) {
     const i16 animation = packet.requested_animation;
     if (animation == CHARACTER_ANIMATION_FALL ||
         ((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
-         (animation == CHARACTER_ANIMATION_FALL_VARIANT_75 || animation == CHARACTER_ANIMATION_FALL_VARIANT_40 ||
+         (animation == CHARACTER_ANIMATION_FALL_VARIANT_40 || animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
           animation == CHARACTER_ANIMATION_FALL_VARIANT_76))) {
         object->fall_animation_timer += FRAMETIME;
     } else {
@@ -10196,8 +10179,8 @@ void Animate_VEHICLE(GameObject_s *object) {
     if (WORLD->current_level == PLATFORM_LDATA && NeedsPretendAnim(object) != 0) {
         const u16 phase = static_cast<u16>(NuFmod(GameTimer.time_elapsed, 2.1f) / 2.1f * 65536.0f);
         object->render_offset.x = 0.1f * NU_SIN_LUT(phase);
-        object->render_offset.y = 0.05f * NU_SIN_LUT(static_cast<u16>(phase + 0x2000));
-        object->render_offset.z = 0.025f * NU_SIN_LUT(static_cast<u16>(phase ^ 0x8000));
+        object->render_offset.y = 0.05f * NU_SIN_LUT(phase + 0x2000);
+        object->render_offset.z = 0.025f * NU_SIN_LUT(phase + 0x8000);
         NuVecMtxRotate(&object->render_offset, &object->render_offset, &object->apiobj.field_0xb8);
     }
 }
@@ -10272,7 +10255,7 @@ void Animate_BEAST(GameObject_s *object) {
     const i16 animation = packet.requested_animation;
     if (!(animation == CHARACTER_ANIMATION_FALL ||
           ((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
-           (animation == CHARACTER_ANIMATION_FALL_VARIANT_75 || animation == CHARACTER_ANIMATION_FALL_VARIANT_40 ||
+           (animation == CHARACTER_ANIMATION_FALL_VARIANT_40 || animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
             animation == CHARACTER_ANIMATION_FALL_VARIANT_76)))) {
         object->fall_animation_timer = 0.0f;
     } else {
@@ -10352,8 +10335,8 @@ void Animate_WEIRDO(GameObject_s *object) {
 
     if (packet.requested_animation == CHARACTER_ANIMATION_FALL ||
         ((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
-         (packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
-          packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_40 ||
+         (packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_40 ||
+          packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
           packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_76))) {
         object->fall_animation_timer += FRAMETIME;
     } else {
@@ -10380,12 +10363,17 @@ void Move_DRAGBOMB(GameObject_s *object) {
     ApplyGravity(object, NULL, 0.0f, 0.0f, NULL);
     if (WORLD != NULL && WORLD->area == GUNSHIP_ADATA && object->apiobj.velocity.y > 1.0f)
         object->apiobj.velocity.y = 1.0f;
-    if (object->apiobj.supporting_platform_id != -1 ||
-        (object->apiobj.collision_contact_mask != 0 &&
-         (object->apiobj.collision_contact_mask &
-          ~(player2 != NULL ? player->apiobj.collision_identity_mask | player2->apiobj.collision_identity_mask
-                            : player->apiobj.collision_identity_mask)) != 0))
+    if (object->apiobj.supporting_platform_id != -1) {
         KillGameObject(object, 2, 0);
+    } else if (object->apiobj.collision_contact_mask != 0) {
+        u64 player_mask;
+        if (player2 != NULL)
+            player_mask = player->apiobj.collision_identity_mask | player2->apiobj.collision_identity_mask;
+        else
+            player_mask = player->apiobj.collision_identity_mask;
+        if ((object->apiobj.collision_contact_mask & ~player_mask) != 0)
+            KillGameObject(object, 2, 0);
+    }
     if (object->character_context == 0x34) {
         object->context_animation_timer += FRAMETIME;
         if (object->context_animation_timer > 10.0f)
@@ -10492,8 +10480,8 @@ void Animate_JEDI(GameObject_s *object) {
 
     if (packet.requested_animation == CHARACTER_ANIMATION_FALL ||
         ((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
-         (packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
-          packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_40 ||
+         (packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_40 ||
+          packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
           packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_76))) {
         object->fall_animation_timer += FRAMETIME;
     } else {
@@ -10563,7 +10551,7 @@ void Animate_ASTROMECH(GameObject_s *object) {
     const i16 animation = packet.requested_animation;
     if (animation != CHARACTER_ANIMATION_FALL &&
         !((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
-          (animation == CHARACTER_ANIMATION_FALL_VARIANT_75 || animation == CHARACTER_ANIMATION_FALL_VARIANT_40 ||
+          (animation == CHARACTER_ANIMATION_FALL_VARIANT_40 || animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
            animation == CHARACTER_ANIMATION_FALL_VARIANT_76))) {
         object->fall_animation_timer = 0.0f;
     } else {
@@ -11479,7 +11467,7 @@ final_animation:
     const i16 animation = packet.requested_animation;
     if (animation != CHARACTER_ANIMATION_FALL &&
         !((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
-          (animation == CHARACTER_ANIMATION_FALL_VARIANT_75 || animation == CHARACTER_ANIMATION_FALL_VARIANT_40 ||
+          (animation == CHARACTER_ANIMATION_FALL_VARIANT_40 || animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
            animation == CHARACTER_ANIMATION_FALL_VARIANT_76))) {
         object->fall_animation_timer = 0.0f;
     } else {
@@ -11538,7 +11526,7 @@ void Animate_BATTLEDROID(GameObject_s *object) {
     const i32 animation = packet.requested_animation;
     if (animation != CHARACTER_ANIMATION_FALL &&
         !((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
-          (animation == CHARACTER_ANIMATION_FALL_VARIANT_75 || animation == CHARACTER_ANIMATION_FALL_VARIANT_40 ||
+          (animation == CHARACTER_ANIMATION_FALL_VARIANT_40 || animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
            animation == CHARACTER_ANIMATION_FALL_VARIANT_76))) {
         object->fall_animation_timer = 0.0f;
     } else {
@@ -11704,7 +11692,7 @@ void Animate_SUPERBATTLEDROID(GameObject_s *object) {
     bool falling =
         animation == CHARACTER_ANIMATION_FALL ||
         ((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
-         (animation == CHARACTER_ANIMATION_FALL_VARIANT_75 || animation == CHARACTER_ANIMATION_FALL_VARIANT_40 ||
+         (animation == CHARACTER_ANIMATION_FALL_VARIANT_40 || animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
           animation == CHARACTER_ANIMATION_FALL_VARIANT_76));
     if (falling) {
         object->fall_animation_timer += FRAMETIME;
@@ -11723,13 +11711,9 @@ void PeriscodeCode(GameObject_s *object) {
         i32 locator = object->apiobj.character_data->game_character->thingy_locator;
         if (locator != -1 && object->apiobj.character_model->points_of_interest[locator] != NULL &&
             object->apiobj.water_height > object->joint_matrices[locator].m31) {
-            if (object->apiobj.field_0x220 == 2000000.0f) {
+            const f32 clearance = object->apiobj.field_0x220 - object->apiobj.water_height;
+            if (object->apiobj.field_0x220 == 2000000.0f || !(clearance > 0.0f) || !(clearance < 0.26f))
                 target = 1.0f;
-            } else {
-                f32 clearance = object->apiobj.field_0x220 - object->apiobj.water_height;
-                if (!(clearance > 0.0f) || !(clearance < 0.26f))
-                    target = 1.0f;
-            }
         }
     }
     object->communicate_blend = SeekLinearF(previous, target, 5.0f * FRAMETIME);
@@ -12076,6 +12060,7 @@ void Move_ATAT(GameObject_s *object) {
 
 void Animate_ATAT(GameObject_s *object) {
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
+    GAMEPAD_s *pad = object->pad_gamepad;
     if ((CInfo[object->character_context].flags & CHARACTER_CONTEXT_INFO_FLAG_OWNS_ANIMATION) != 0) {
         packet.requested_animation = object->context_animation;
     } else {
@@ -12083,8 +12068,7 @@ void Animate_ATAT(GameObject_s *object) {
         if (object->apiobj.player_controlled && object->apiobj.character_model->model_data_b[15] != NULL) {
             packet.requested_animation = 15;
         }
-        if ((object->pad_gamepad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 &&
-            object->pad_gamepad->input_magnitude > 0.0f) {
+        if ((pad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 && pad->input_magnitude > 0.0f) {
             packet.requested_animation = CHARACTER_ANIMATION_WALK;
         }
     }
@@ -12191,19 +12175,11 @@ void Animate_DROIDEKA(GameObject_s *object) {
         if (object->character_context != CHARACTER_CONTEXT_DOOMED) {
             if (object->apiobj.field_0x27d != 0) {
                 packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
-            } else if (object->ground_contact_grace_timer > 0.0f) {
-                const GAMECHARACTERDATA *game_character =
-                    static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-                if (!(game_character->field_0x28 > 0.0f) ||
-                    object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL) {
-                    packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
-                }
-            } else if (object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL ||
+            } else if (object->ground_contact_grace_timer > 0.0f ||
+                       object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL ||
                        (object->fall_animation_timer < 0.2f && object->nearby_floor_distance != 2000000.0f &&
-                        !(object->nearby_floor_distance >= 0.25f) && object->apiobj.velocity.y < 0.0f)) {
-                const GAMECHARACTERDATA *game_character =
-                    static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-                if (!(game_character->field_0x28 > 0.0f) ||
+                        object->nearby_floor_distance < 0.25f && object->apiobj.velocity.y < 0.0f)) {
+                if (!(GetGameCharacterData(object)->field_0x28 > 0.0f) ||
                     object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_FALL] == NULL) {
                     packet.requested_animation = static_cast<i16>(GetDefaultIdle(object));
                 }
@@ -12212,7 +12188,7 @@ void Animate_DROIDEKA(GameObject_s *object) {
 
         if (!UseFallAnim(object) && !(object->character_context == -1 && object->apiobj.field_0x27d == 0)) {
             if ((object->pad_gamepad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 &&
-                !(object->pad_gamepad->input_magnitude <= 0.0f)) {
+                object->pad_gamepad->input_magnitude > 0.0f) {
                 const GAMECHARACTERDATA *game_character = GetGameCharacterData(object);
                 const f32 walk_threshold = (game_character->tiptoe_speed + game_character->walk_speed) * 0.5f;
                 packet.requested_animation = !(object->pad_gamepad->input_magnitude <= walk_threshold)
@@ -12226,10 +12202,10 @@ void Animate_DROIDEKA(GameObject_s *object) {
     }
 
     if (!(packet.requested_animation != CHARACTER_ANIMATION_FALL &&
-        !((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
-          (packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
-           packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_40 ||
-           packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_76)))) {
+          !((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
+            (packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_40 ||
+             packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
+             packet.requested_animation == CHARACTER_ANIMATION_FALL_VARIANT_76)))) {
         object->fall_animation_timer += FRAMETIME;
     } else {
         object->fall_animation_timer = 0.0f;

@@ -2726,19 +2726,15 @@ i32 Percent_UpdateHint(HINT_s *hint) {
 
     i32 active_players = 0;
     i32 nearby_players = 0;
-    GameObject_s *object = Player[0];
-    if (object != NULL && static_cast<i8>(object->apiobj.flags_low) < 0) {
-        active_players++;
-        if (!(NuVecXZDistSqr(&object->apiobj.position, &PercentHint_TriggerPos, NULL) >= 4.0f))
-            nearby_players++;
+    for (i32 i = 0; i < 2; i++) {
+        GameObject_s *object = Player[i];
+        if (object != NULL && object->apiobj.player_controlled) {
+            active_players++;
+            if (NuVecXZDistSqr(&object->apiobj.position, &PercentHint_TriggerPos, NULL) < 4.0f)
+                nearby_players++;
+        }
     }
-    object = Player[1];
-    if (object != NULL && object->apiobj.player_controlled) {
-        active_players++;
-        if (!(NuVecXZDistSqr(&object->apiobj.position, &PercentHint_TriggerPos, NULL) >= 4.0f))
-            nearby_players++;
-    }
-    if (active_players <= 0 || active_players != nearby_players)
+    if (active_players <= 0 || nearby_players != active_players)
         return 0;
     hint->pad_0x05[0] = 4;
     return 1;
@@ -3790,13 +3786,10 @@ void MenuUpdateSelectMode(MENU_s *) {
 void MenuDrawSelectMode(MENU_s *) {
     if (MenuStopDraw)
         return;
-    if (selectmodemode >= 1 && selectmodemode <= 3) {
-        if (FadeSys.fade > 0.0f)
-            return;
-    } else if (selectmodemode == 4) {
-        if (!(pFadeInfo->fade <= 0.0f))
-            return;
-    }
+    if (selectmodemode >= 1 && selectmodemode <= 3 && FadeSys.fade > 0.0f)
+        return;
+    if (selectmodemode == 4 && pFadeInfo->fade > 0.0f)
+        return;
     f32 alpha = 1.0f;
     switch (selectmodemode) {
         case 1:
@@ -4128,7 +4121,8 @@ void Hub_ActivateDoorMenu(LEVELDATA_s **level) {
 
     i32 menu_id;
     if (area != -1 && (ADataList[area].flags & AREAFLAG_BONUS_AREA) != 0) {
-        menu_id = ADataList[area].episode_index != 0xff ? HUB_DOOR_MENU_EPISODE_BONUS : HUB_DOOR_MENU_BONUS;
+        const i32 episode_bonus = ADataList[area].episode_index != 0xff;
+        menu_id = HUB_DOOR_MENU_BONUS + episode_bonus * (HUB_DOOR_MENU_EPISODE_BONUS - HUB_DOOR_MENU_BONUS);
     } else if (VEHICLES_ADATA != NULL && area == VEHICLES_ADATA->index) {
         // The original sizes this list for 340 vehicle ids.
         i16 vehicle_ids[340];
@@ -4138,11 +4132,11 @@ void Hub_ActivateDoorMenu(LEVELDATA_s **level) {
         menu_id = HUB_DOOR_MENU_VEHICLE;
         hub_freeplaysource = -1;
         Hub_InitFreePlaySelect(area, vehicle_count, -1);
+    } else if (LOSTTEMPLE_ADATA != NULL) {
+        const i32 lost_temple = area == LOSTTEMPLE_ADATA->index;
+        menu_id = HUB_DOOR_MENU_STANDARD + lost_temple * (HUB_DOOR_MENU_EPISODE_BONUS - HUB_DOOR_MENU_STANDARD);
     } else {
         menu_id = HUB_DOOR_MENU_STANDARD;
-        if (LOSTTEMPLE_ADATA != NULL) {
-            menu_id = area == LOSTTEMPLE_ADATA->index ? HUB_DOOR_MENU_EPISODE_BONUS : HUB_DOOR_MENU_STANDARD;
-        }
     }
 
     GameAudio_PlaySfx(HUB_AUDIO_EVENT_OPEN_DOOR_MENU, NULL, 0, 0);
