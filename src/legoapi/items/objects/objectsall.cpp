@@ -1100,21 +1100,10 @@ static void edpartCancelInstanceSettingsMenu(eduimenu_s *, eduimenu_s *) {
 
 static void edpartCancelInstanceOrphansMenu(eduimenu_s *, eduimenu_s *) {
     if (edpart_nearest_type->variant_count == 0) {
-        edpart_nearest_type->effect_pages[0] = 1;
-        edpart_nearest_type->effect_ids[1] = -1;
-        edpart_nearest_type->effect_pages[1] = 1;
-        edpart_nearest_type->effect_ids[2] = -1;
-        edpart_nearest_type->effect_pages[2] = 1;
-        edpart_nearest_type->effect_ids[3] = -1;
-        edpart_nearest_type->effect_pages[3] = 1;
-        edpart_nearest_type->effect_ids[4] = -1;
-        edpart_nearest_type->effect_pages[4] = 1;
-        edpart_nearest_type->effect_ids[5] = -1;
-        edpart_nearest_type->effect_pages[5] = 1;
-        edpart_nearest_type->effect_ids[6] = -1;
-        edpart_nearest_type->effect_pages[6] = 1;
-        edpart_nearest_type->effect_ids[7] = -1;
-        edpart_nearest_type->effect_pages[7] = 1;
+        for (i32 i = 0; i < 8; i++) {
+            edpart_nearest_type->effect_ids[i] = -1;
+            edpart_nearest_type->effect_pages[i] = 1;
+        }
         edpart_nearest_type->effect_ids[0] = 9999;
         edpart_nearest_type->flags |= 0x10;
     }
@@ -3078,35 +3067,12 @@ static void edpartFileSaveEffectsLevel(eduimenu_s *parent, eduiitem_s *, u32) {
     if (!edbits_override_backups)
         backed_up = EdFileBackup(path, backup) != 0;
     bool saved = edpartSaveEffects(path, 1) != 0;
-    if (saved && backed_up) {
-        u32 colours[4] = {0x800000c0u, 0x80ff0000, 0x80808080, 0x80404040};
-        colours[0] = 0x8000c000u;
-        edpart_message_menu = eduiMenuCreate(70, 70, 300, 250, ed_fnt, edpartCancelMessageMenu, "Message");
-        if (edpart_message_menu != NULL) {
-            eduiMenuAddItem(edpart_message_menu, eduiItemSelCreate(1, colours, 0, 0, NULL, "Saved OK"));
-            eduiMenuAttach(parent, edpart_message_menu);
-            edpart_message_menu->x = parent->x + 10;
-            edpart_message_menu->y = parent->y + 40;
-        }
-    } else if (!saved) {
-        u32 colours[4] = {0x800000c0u, 0x80ff0000, 0x80808080, 0x80404040};
-        edpart_message_menu = eduiMenuCreate(70, 70, 300, 250, ed_fnt, edpartCancelMessageMenu, "Message");
-        if (edpart_message_menu != NULL) {
-            eduiMenuAddItem(edpart_message_menu, eduiItemSelCreate(1, colours, 0, 0, NULL, "Save Failed"));
-            eduiMenuAttach(parent, edpart_message_menu);
-            edpart_message_menu->x = parent->x + 10;
-            edpart_message_menu->y = parent->y + 40;
-        }
-    } else {
-        u32 colours[4] = {0x800000c0u, 0x80ff0000, 0x80808080, 0x80404040};
-        edpart_message_menu = eduiMenuCreate(70, 70, 300, 250, ed_fnt, edpartCancelMessageMenu, "Message");
-        if (edpart_message_menu != NULL) {
-            eduiMenuAddItem(edpart_message_menu, eduiItemSelCreate(1, colours, 0, 0, NULL, "Saved OK - Backup Failed"));
-            eduiMenuAttach(parent, edpart_message_menu);
-            edpart_message_menu->x = parent->x + 10;
-            edpart_message_menu->y = parent->y + 40;
-        }
-    }
+    if (saved && backed_up)
+        edpartSaveMessage(parent, "Saved OK", true);
+    else if (!saved)
+        edpartSaveMessage(parent, "Save Failed", false);
+    else
+        edpartSaveMessage(parent, "Saved OK - Backup Failed", false);
 }
 
 static void edpartFileSaveEffectsGeneral(eduimenu_s *parent, eduiitem_s *, u32) {
@@ -3130,35 +3096,12 @@ static void edpartFileSaveEffectsGeneral(eduimenu_s *parent, eduiitem_s *, u32) 
     if (!edbits_override_backups)
         backed_up = EdFileBackup(path, backup) != 0;
     bool saved = edpartSaveEffects(path, 0) != 0;
-    if (saved && backed_up) {
-        u32 colours[4] = {0x800000c0u, 0x80ff0000, 0x80808080, 0x80404040};
-        colours[0] = 0x8000c000u;
-        edpart_message_menu = eduiMenuCreate(70, 70, 300, 250, ed_fnt, edpartCancelMessageMenu, "Message");
-        if (edpart_message_menu != NULL) {
-            eduiMenuAddItem(edpart_message_menu, eduiItemSelCreate(1, colours, 0, 0, NULL, "Saved OK"));
-            eduiMenuAttach(parent, edpart_message_menu);
-            edpart_message_menu->x = parent->x + 10;
-            edpart_message_menu->y = parent->y + 40;
-        }
-    } else if (!saved) {
-        u32 colours[4] = {0x800000c0u, 0x80ff0000, 0x80808080, 0x80404040};
-        edpart_message_menu = eduiMenuCreate(70, 70, 300, 250, ed_fnt, edpartCancelMessageMenu, "Message");
-        if (edpart_message_menu != NULL) {
-            eduiMenuAddItem(edpart_message_menu, eduiItemSelCreate(1, colours, 0, 0, NULL, "Save Failed"));
-            eduiMenuAttach(parent, edpart_message_menu);
-            edpart_message_menu->x = parent->x + 10;
-            edpart_message_menu->y = parent->y + 40;
-        }
-    } else {
-        u32 colours[4] = {0x800000c0u, 0x80ff0000, 0x80808080, 0x80404040};
-        edpart_message_menu = eduiMenuCreate(70, 70, 300, 250, ed_fnt, edpartCancelMessageMenu, "Message");
-        if (edpart_message_menu != NULL) {
-            eduiMenuAddItem(edpart_message_menu, eduiItemSelCreate(1, colours, 0, 0, NULL, "Saved OK - Backup Failed"));
-            eduiMenuAttach(parent, edpart_message_menu);
-            edpart_message_menu->x = parent->x + 10;
-            edpart_message_menu->y = parent->y + 40;
-        }
-    }
+    if (saved && backed_up)
+        edpartSaveMessage(parent, "Saved OK", true);
+    else if (!saved)
+        edpartSaveMessage(parent, "Save Failed", false);
+    else
+        edpartSaveMessage(parent, "Saved OK - Backup Failed", false);
 }
 
 i32 edpartLookupObjectInScene(char *name, nugscn_s *scene) {
