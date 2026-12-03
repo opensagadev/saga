@@ -639,14 +639,13 @@ f32 NuSoundSystem::CalculateCrossfadeHeight(NuSoundSystem::CurveData const &, fl
 NuSoundSystem::FileType NuSoundSystem::DetermineFileType(const char *path) {
     i32 len = NuStrLen(path);
     if (len >= 5) {
-        char ext[4];
+        char ext[4] = {};
         ext[0] = path[len - 3];
         ext[1] = path[len - 2];
         ext[2] = path[len - 1];
-        ext[3] = '\0';
 
         for (i32 i = 0; i < static_cast<i32>(FileType::_COUNT); i++) {
-            if (NuStrICmp(ext, sFileExtensions[i]) == 0) {
+            if (NuStrIStr(ext, const_cast<char *>(sFileExtensions[i])) != NULL) {
                 return static_cast<FileType>(i);
             }
         }
