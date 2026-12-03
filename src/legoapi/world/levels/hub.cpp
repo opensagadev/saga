@@ -2616,12 +2616,12 @@ void Hub_Reset(WORLDINFO_s *world) {
         }
         AREADATA_s *area = HubAreaInfo[i].area;
         i32 open = Episode_CountOpenAreas(static_cast<i8>(area->episode_index), area->index, Game_AreaSave);
-        GIZOBSTACLE_s *obstacle = static_cast<GIZOBSTACLE_s *>(HubAreaInfo[i].door->object);
         if (open != 0) {
-            obstacle->runtime_flags &= static_cast<u8>(~GIZOBSTACLE_RUNTIME_FLAG_BLOCKED);
+            static_cast<GIZOBSTACLE_s *>(HubAreaInfo[i].door->object)->runtime_flags &=
+                static_cast<u8>(~GIZOBSTACLE_RUNTIME_FLAG_BLOCKED);
             NuSpecialSetVisibility(&HubAreaInfo[i].lock, 1);
         } else {
-            obstacle->runtime_flags |= GIZOBSTACLE_RUNTIME_FLAG_BLOCKED;
+            static_cast<GIZOBSTACLE_s *>(HubAreaInfo[i].door->object)->runtime_flags |= GIZOBSTACLE_RUNTIME_FLAG_BLOCKED;
             NuSpecialSetVisibility(&HubAreaInfo[i].lock, 0);
         }
     }
