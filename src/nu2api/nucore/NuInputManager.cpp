@@ -477,21 +477,22 @@ void NuInputDevice::ProcessTouchData() {
             touch_data.touch_events[i].unknown_02 = 1;
     }
     u32 added = 0;
+    u32 space = 10 - count;
     for (u32 i = 0; i < previous_count; ++i) {
         if (unknown_touch_data.touch_events[i].unknown_01 != 0)
             continue;
-        i32 current = 0xff;
+        u32 current = 0xff;
         for (u32 j = 0; j < count; ++j) {
             if (touch_data.touch_events[j].unknown_14 == unknown_touch_data.touch_events[i].unknown_14) {
                 current = j;
                 break;
             }
         }
-        if (current == 0xff && added < 10 - count) {
-            NuInputTouch *touch = &touch_data.touch_events[count + added++];
-            *touch = unknown_touch_data.touch_events[i];
-            touch->unknown_01 = 1;
-            touch->unknown_02 = 0;
+        if (current == 0xff && added < space) {
+            u32 index = count + added++;
+            touch_data.touch_events[index] = unknown_touch_data.touch_events[i];
+            touch_data.touch_events[index].unknown_01 = 1;
+            touch_data.touch_events[index].unknown_02 = 0;
         }
     }
     touch_data.touch_count = count + added;
