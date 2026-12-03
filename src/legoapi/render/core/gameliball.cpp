@@ -15817,8 +15817,7 @@ void FileLoadSingleEffectType(debinftype *effect, i32 version, char category) {
 
 extern "C" {
     // Parts-page loader (edppLoadPage @0x36c630).
-    i32 edppLoadPage(char *path, i32 flag, usize scene) {
-        const i8 page_type = static_cast<i8>(flag);
+    i32 edppLoadPage(char *path, char page_type, usize scene) {
         const i8 category = page_type == 6 ? 1 : page_type;
         i32 page_index;
         if (page_type == 0) {
@@ -15858,7 +15857,7 @@ extern "C" {
         if (requested + edpp_types_used > EDPP_MAX_TYPES) {
             edbits_types_error = 300;
             skipped = requested + edpp_types_used - EDPP_MAX_TYPES;
-            requested = EDPP_MAX_TYPES - edpp_types_used;
+            requested -= skipped;
         }
 
         // The request was clamped to the free slot count above, so the
@@ -15979,17 +15978,12 @@ extern "C" {
         EdFileClose();
         edppDetermineNearest(1.0f);
 
-        switch (page_type) {
-            case 0:
-                edbits_particle_general_page = page_index;
-                break;
-            case 1:
-                edbits_particle_level_page = page_index;
-                break;
-            case 5:
-                edbits_particle_char_page = page_index;
-                break;
-        }
+        if (page_type == 0)
+            edbits_particle_general_page = page_index;
+        else if (page_type == 5)
+            edbits_particle_char_page = page_index;
+        else if (page_type == 1)
+            edbits_particle_level_page = page_index;
         return page_index;
     }
 

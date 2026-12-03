@@ -290,7 +290,7 @@ extern "C" {
     i32 edbitsLookupSound(char *name);
     i32 edbitsLookupSoundFX(char *name);
     i32 edgraBufferUsage(void);
-    i32 edppLoadPage(char *, i32, usize);
+    i32 edppLoadPage(char *, char, usize);
     void *PlatSkinEndReigster(i32 cache_slots);
     void *terraininit(i32 level_num, void *buffer, void *buffer_end, i32 options, char *path, void *scene, i32 group);
     void AddPickupTerr(i32 type, nuvec_s *position);
