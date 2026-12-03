@@ -430,7 +430,7 @@ static i32 GizObstacles_BoltHitPlat(void *world_ptr, void *data, BOLT *bolt, uns
     do {
         GIZOBSTACLE_s *obstacle = static_cast<GIZOBSTACLE_s *>(system->active_gizmos[index]->object);
         if ((obstacle->progress_flags & GIZOBSTACLE_PROGRESS_FLAG_VISIBLE) != 0 && obstacle->progress_enabled &&
-            obstacle->runtime_has_platform && static_cast<i8>(obstacle->runtime_flags) >= 0) {
+            (obstacle->runtime_flags & GIZOBSTACLE_RUNTIME_FLAG_HAS_PLATFORM) != 0 && (obstacle->runtime_flags & GIZOBSTACLE_RUNTIME_FLAG_DESTROYED) == 0) {
             for (GAMEANIMOBJ_s *object = obstacle->anim_set->objects; object != NULL; object = object->next) {
                 i16 *object_data = static_cast<i16 *>(object->object_data);
                 if (object_data[1] == bolt->hit_platform) {
