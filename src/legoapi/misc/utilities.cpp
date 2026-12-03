@@ -667,7 +667,9 @@ float SeekLinearF(float current, float target, float step) {
 }
 
 f32 SeekValF(f32 current, f32 target, f32 rate) {
-    const f32 blend = MIN(1.0f, rate * FRAMETIME);
+    f32 blend = rate * FRAMETIME;
+    if (blend > 1.0f)
+        blend = 1.0f;
     return current + (target - current) * blend;
 }
 

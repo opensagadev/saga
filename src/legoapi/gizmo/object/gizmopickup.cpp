@@ -452,22 +452,29 @@ static void Pup_CollectRedBrick(WORLDINFO_s *, GIZMOPICKUP_s *pickup, i32, GameO
     NewBuzz(object->pad_gamepad->pad, 0.2f, 0);
 }
 
+// Emits the sparkle debris of the blue and purple coins.
+static inline void CoinSparkles(i32 debris_type, NUVEC *position) {
+    i32 effect = WORLD->debris_sys->entries[debris_type].effect;
+    if (effect == -1) {
+        return;
+    }
+    f32 rate;
+    if (WORLD->area != NULL) {
+        rate = (WORLD->area->flags & 0x104) == 4 ? 2.5f : 5.0f;
+    } else {
+        rate = 5.0f;
+    }
+    i32 count = ParticlesPerSecond(rate, FRAMETIME);
+    if (count > 0) {
+        AddVariableShotDebrisEffect(effect, position, count, 0, 0);
+    }
+}
+
 static void Pup_UpdatePurpleCoin(WORLDINFO_s *, GIZMOPICKUP_s *pickup) {
     if ((pickup->state_flags & 0x30) != 0x30) {
         return;
     }
-    i32 effect = WORLD->debris_sys->entries[57].effect;
-    if (effect == -1) {
-        return;
-    }
-    f32 rate = 5.0f;
-    if (WORLD->area != NULL && (WORLD->area->flags & 0x104) == 4) {
-        rate = 2.5f;
-    }
-    i32 count = ParticlesPerSecond(rate, FRAMETIME);
-    if (count > 0) {
-        AddVariableShotDebrisEffect(effect, &pickup->position, count, 0, 0);
-    }
+    CoinSparkles(57, &pickup->position);
 }
 
 static __used__ void PartImpact_Coin(PART_s *part) {
@@ -502,55 +509,20 @@ static __used__ i32 PowerUp_DrawPart(PART_s *part) {
 }
 
 static __used__ void PartExtra_BlueCoin(PART_s *part) {
-    if ((part->render_flags & 2) != 0) {
-        i32 effect = WORLD->debris_sys->entries[56].effect;
-        if (effect == -1)
-            return;
-        f32 rate;
-        if (WORLD->area != NULL) {
-            rate = (WORLD->area->flags & 0x104) == 4 ? 2.5f : 5.0f;
-        } else {
-            rate = 5.0f;
-        }
-        i32 count = ParticlesPerSecond(rate, FRAMETIME);
-        if (count > 0)
-            AddVariableShotDebrisEffect(effect, &part->position, count, 0, 0);
-    }
+    if ((part->render_flags & 2) != 0)
+        CoinSparkles(56, &part->position);
 }
 
 static __used__ void PartExtra_PurpleCoin(PART_s *part) {
-    if ((part->render_flags & 2) != 0) {
-        i32 effect = WORLD->debris_sys->entries[57].effect;
-        if (effect == -1)
-            return;
-        f32 rate;
-        if (WORLD->area != NULL) {
-            rate = (WORLD->area->flags & 0x104) == 4 ? 2.5f : 5.0f;
-        } else {
-            rate = 5.0f;
-        }
-        i32 count = ParticlesPerSecond(rate, FRAMETIME);
-        if (count > 0)
-            AddVariableShotDebrisEffect(effect, &part->position, count, 0, 0);
-    }
+    if ((part->render_flags & 2) != 0)
+        CoinSparkles(57, &part->position);
 }
 
 static void Pup_UpdateBlueCoin(WORLDINFO_s *, GIZMOPICKUP_s *pickup) {
     if ((pickup->state_flags & 0x30) != 0x30) {
         return;
     }
-    i32 effect = WORLD->debris_sys->entries[56].effect;
-    if (effect == -1) {
-        return;
-    }
-    f32 rate = 5.0f;
-    if (WORLD->area != NULL && (WORLD->area->flags & 0x104) == 4) {
-        rate = 2.5f;
-    }
-    i32 count = ParticlesPerSecond(rate, FRAMETIME);
-    if (count > 0) {
-        AddVariableShotDebrisEffect(effect, &pickup->position, count, 0, 0);
-    }
+    CoinSparkles(56, &pickup->position);
 }
 
 static __used__ void PowerUp_EndMsg(GAMEMESSAGE_s *message) {
