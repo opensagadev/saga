@@ -1275,19 +1275,14 @@ typedef struct GameObject_s {
             u8 awkward_shape_override : 1;
         };
     };
-    union {
-        u8 field_0xf01; // 0x0f01
-        struct {
-            u8 model_drawn_last_frame : 1;
-            u8 being_towed : 1;
-            u8 ignore_slide_terrain : 1;
-            u8 is_female : 1;
-            u8 spline_follow_terrain : 1;
-            u8 use_one_at_once : 1;
-            u8 ai_can_use_tightropes : 1;
-            u8 ai_can_use_ledges : 1;
-        };
-    };
+    u8 model_drawn_last_frame : 1; // 0x0f01
+    u8 being_towed : 1;
+    u8 ignore_slide_terrain : 1;
+    u8 is_female : 1;
+    u8 spline_follow_terrain : 1;
+    u8 use_one_at_once : 1;
+    u8 ai_can_use_tightropes : 1;
+    u8 ai_can_use_ledges : 1;
     union {
         u8 field_0xf02;
         struct {
