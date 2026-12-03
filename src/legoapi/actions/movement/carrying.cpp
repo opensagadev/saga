@@ -161,10 +161,9 @@ void SuperCarry_GetObjectPos(GameObject_s *object, NUVEC *position, NUVEC *secon
         const i32 second = config->hand_joints[1];
         if (second != -1 && object->apiobj.character_model->points_of_interest[second] != NULL) {
             *position = *NUMTX_GET_ROW_VEC(&object->joint_matrices[first], 3);
-            NUVEC *other = NUMTX_GET_ROW_VEC(&object->joint_matrices[second], 3);
-            position->z += (other->z - position->z) * 0.5f;
-            position->x += (other->x - position->x) * 0.5f;
-            position->y += (other->y - position->y) * 0.5f;
+            position->x += (object->joint_matrices[second].m30 - position->x) * 0.5f;
+            position->y += (object->joint_matrices[second].m31 - position->y) * 0.5f;
+            position->z += (object->joint_matrices[second].m32 - position->z) * 0.5f;
         }
     }
     if (SuperCarry_AlignObject != 0) {
