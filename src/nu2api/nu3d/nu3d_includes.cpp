@@ -20756,15 +20756,16 @@ NUQFNT *NuQFntReadBuffer(VARIPTR *font, VARIPTR *buf, VARIPTR buf_end) {
 }
 
 void NuQFntInit(VARIPTR *buf, VARIPTR buf_end) {
-    VARIPTR sysfont_ptr;
-
     if (nuqfnt_init != 0) {
         return;
     }
 
     nuqfnt_init = 1;
-    sysfont_ptr.u8_ptr = sysfont;
-    system_qfont = NuQFntReadBuffer(&sysfont_ptr, buf, buf_end);
+    {
+        VARIPTR sysfont_ptr;
+        sysfont_ptr.u8_ptr = sysfont;
+        system_qfont = NuQFntReadBuffer(&sysfont_ptr, buf, buf_end);
+    }
 
     if (system_qfont != NULL) {
         NuQFntSetICGap(system_qfont, 1.0f);
@@ -22076,8 +22077,8 @@ NUQFNT *NuQFntLoadPtr(char *path, char *texture_path, i32, i32, VARIPTR *buf, VA
     if (font != NULL)
         return font;
 
-    VARIPTR saved_buffer = *buf;
     char filename[1024];
+    VARIPTR saved_buffer = *buf;
     buf->addr = ALIGN(buf->addr, 16);
     sprintf(filename, "%s.qfn", path);
     i32 size = NuFileLoadBuffer(filename, buf->void_ptr, buf_end->addr - buf->addr);
@@ -22089,8 +22090,8 @@ NUQFNT *NuQFntLoadPtr(char *path, char *texture_path, i32, i32, VARIPTR *buf, VA
         loaded_font->platform_data = static_cast<VUFNT_ANDROID *>(buf->void_ptr);
         buf->addr += sizeof(VUFNT_ANDROID);
         loaded_font->x_scale = &loaded_font->platform_data->x_scale;
-        loaded_font->color_abgr = &loaded_font->platform_data->colour;
         loaded_font->y_scale = &loaded_font->platform_data->y_scale;
+        loaded_font->color_abgr = &loaded_font->platform_data->colour;
 
         if (texture_path != NULL)
             strcpy(filename, texture_path);
@@ -22117,7 +22118,7 @@ NUQFNT *NuQFntLoadPtr(char *path, char *texture_path, i32, i32, VARIPTR *buf, VA
         }
     }
     *buf = saved_buffer;
-    return font;
+    return NULL;
 }
 
 extern "C" {
