@@ -1632,25 +1632,30 @@ static inline f32 DecodeAni4Quat3Scalar(const ani3_animheader_s *anim, i32 key_s
 
     const u32 first_word = *reinterpret_cast<const u32 *>(keys);
     const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-    const f32 first_value = static_cast<f32>(first_word & 0xff);
-    const f32 next_value = static_cast<f32>(next_word & 0xff);
+    const i32 first_value = first_word & 0xff;
+    const i32 next_value = next_word & 0xff;
     const u32 tangents = first_word >> 8;
     const f32 tangent_scale = 0.01587302f;
     const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
 
-    f32 packed_value;
+    f32 value;
     if (quarter == 3) {
-        const f32 interpolated = (next_value - first_value) * tangent0 + first_value;
+        const f32 start = static_cast<f32>(first_value);
+        const f32 next = static_cast<f32>(next_value);
+        const f32 interpolated = (next - start) * tangent0 + start;
         const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * tangent_scale;
         const i32 after_value = keys[key_stride * 2];
-        const f32 next_interpolated = (after_value - next_value) * tangent1 + next_value;
-        packed_value = (next_interpolated - interpolated) * fraction + interpolated;
+        const f32 next_interpolated = (after_value - next) * tangent1 + next;
+        const f32 packed_value = (next_interpolated - interpolated) * fraction + interpolated;
+        value = packed_value * scale_min->scale + scale_min->minimum;
     } else {
+        const f32 start = static_cast<f32>(first_value);
+        const f32 next = static_cast<f32>(next_value);
         const f32 tangent1 = static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * tangent_scale;
-        packed_value = (next_value - first_value) * ((tangent1 - tangent0) * fraction + tangent0) + first_value;
+        const f32 packed_value = (next - start) * ((tangent1 - tangent0) * fraction + tangent0) + start;
+        value = packed_value * scale_min->scale + scale_min->minimum;
     }
 
-    const f32 value = packed_value * scale_min->scale + scale_min->minimum;
     keys += 4;
     ++scale_min;
     return value;
@@ -7763,47 +7768,21 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint(ani3_animheader_s *anim, f32 frame, n
     nuanimbuffjoint_s *joint = buffer->joints;
     const u8 *skip_flags = node_flags;
     for (; skip_flags < first_flags; ++skip_flags) {
-        const u8 flags = *skip_flags;
-        if (flags & 2) {
-            if (skip_types[0] < 16) {
-                keys += 4;
-                ++skip_scale_min;
-            }
-            if (skip_types[1] < 16) {
-                keys += 4;
-                ++skip_scale_min;
-            }
-            if (skip_types[2] < 16) {
-                keys += 4;
-                ++skip_scale_min;
-            }
-        }
-        if (flags & 1) {
-            if (skip_types[3] < 16) {
-                keys += 4;
-                ++skip_scale_min;
-            }
-            if (skip_types[4] < 16) {
-                keys += 4;
-                ++skip_scale_min;
-            }
-            if (skip_types[5] < 16) {
-                keys += 4;
-                ++skip_scale_min;
-            }
-        }
-        if (flags & 8 != 0) {
-            if (skip_types[6] < 16) {
-                keys += 4;
-                ++skip_scale_min;
-            }
-            if (skip_types[7] < 16) {
-                keys += 4;
-                ++skip_scale_min;
-            }
-            if (skip_types[8] < 16) {
-                keys += 4;
-                ++skip_scale_min;
+        for (i32 group = 0; group < 3; ++group) {
+            if (*skip_flags & CurveGroupMasks[group]) {
+                const u16 *group_types = skip_types + group * 3;
+                if (group_types[0] < 16) {
+                    keys += 4;
+                    ++skip_scale_min;
+                }
+                if (group_types[1] < 16) {
+                    keys += 4;
+                    ++skip_scale_min;
+                }
+                if (group_types[2] < 16) {
+                    keys += 4;
+                    ++skip_scale_min;
+                }
             }
         }
         skip_types += 9;
