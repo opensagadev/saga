@@ -3276,7 +3276,7 @@ static void cbPtlDamageFlagMenu(eduimenu_s *menu, eduiitem_s *, u32) {
     if (edptl_damageflag_menu != NULL) {
         eduiMenuAddItem(edptl_damageflag_menu,
                         eduiItemToggleCreate(1, edblack, effect->field_2f2 & 1, 1, cbPtlChangeDamageFlags, "Good"));
-        eduiMenuAddItem(edptl_damageflag_menu, eduiItemToggleCreate(2, edblack, (effect->field_2f2 >> 1) & 1, 2,
+        eduiMenuAddItem(edptl_damageflag_menu, eduiItemToggleCreate(2, edblack, (effect->field_2f2 & 2) != 0, 2,
                                                                     cbPtlChangeDamageFlags, "Evil"));
     }
     eduiMenuAttach(menu, edptl_damageflag_menu);
@@ -4691,15 +4691,15 @@ static void cbPtlApplyTorusEnv3(eduimenu_s *, eduiitem_s *, u32) {
     if (!torus_env3_item)
         return;
     i32 count = eduiGradPickRead(torus_env3_item, stages, 8);
-    if (count < 2 || count > 8 || edpp_nearest == -1)
-        return;
-    i32 instance = edpp_ptls[edpp_nearest].instance_id;
-    if (instance == -1)
-        return;
-    debinftype *effect = debtab[debkeydata[instance].effect_index];
-    for (i32 i = 0; i < count; ++i) {
-        effect->torus_keys3[i].time = stages[i].time;
-        effect->torus_keys3[i].value = stages[i].red;
+    if (count >= 2 && count <= 8 && edpp_nearest != -1) {
+        i32 instance = edpp_ptls[edpp_nearest].instance_id;
+        if (instance != -1) {
+            debinftype *effect = debtab[debkeydata[instance].effect_index];
+            for (i32 i = 0; i < count; ++i) {
+                effect->torus_keys3[i].time = stages[i].time;
+                effect->torus_keys3[i].value = stages[i].red;
+            }
+        }
     }
 }
 
@@ -4708,15 +4708,15 @@ static void cbPtlApplyTorusEnv2(eduimenu_s *, eduiitem_s *, u32) {
     if (!torus_env2_item)
         return;
     i32 count = eduiGradPickRead(torus_env2_item, stages, 8);
-    if (count < 2 || count > 8 || edpp_nearest == -1)
-        return;
-    i32 instance = edpp_ptls[edpp_nearest].instance_id;
-    if (instance == -1)
-        return;
-    debinftype *effect = debtab[debkeydata[instance].effect_index];
-    for (i32 i = 0; i < count; ++i) {
-        effect->torus_keys2[i].time = stages[i].time;
-        effect->torus_keys2[i].value = stages[i].red;
+    if (count >= 2 && count <= 8 && edpp_nearest != -1) {
+        i32 instance = edpp_ptls[edpp_nearest].instance_id;
+        if (instance != -1) {
+            debinftype *effect = debtab[debkeydata[instance].effect_index];
+            for (i32 i = 0; i < count; ++i) {
+                effect->torus_keys2[i].time = stages[i].time;
+                effect->torus_keys2[i].value = stages[i].red;
+            }
+        }
     }
 }
 
@@ -4725,15 +4725,15 @@ static void cbPtlApplyTorusEnv1(eduimenu_s *, eduiitem_s *, u32) {
     if (!torus_env1_item)
         return;
     i32 count = eduiGradPickRead(torus_env1_item, stages, 8);
-    if (count < 2 || count > 8 || edpp_nearest == -1)
-        return;
-    i32 instance = edpp_ptls[edpp_nearest].instance_id;
-    if (instance == -1)
-        return;
-    debinftype *effect = debtab[debkeydata[instance].effect_index];
-    for (i32 i = 0; i < count; ++i) {
-        effect->torus_keys1[i].time = stages[i].time;
-        effect->torus_keys1[i].value = stages[i].red;
+    if (count >= 2 && count <= 8 && edpp_nearest != -1) {
+        i32 instance = edpp_ptls[edpp_nearest].instance_id;
+        if (instance != -1) {
+            debinftype *effect = debtab[debkeydata[instance].effect_index];
+            for (i32 i = 0; i < count; ++i) {
+                effect->torus_keys1[i].time = stages[i].time;
+                effect->torus_keys1[i].value = stages[i].red;
+            }
+        }
     }
 }
 
@@ -4815,26 +4815,26 @@ static void cbPtlApplyJib(eduimenu_s *, eduiitem_s *, u32) {
 
 static void cbPtlApplyRot(eduimenu_s *, eduiitem_s *, u32) {
     edui_gradient_stage_s stages[8];
-    if (!(!grad_rot_min_item || !grad_rot_max_item || !grad_rot_item)) {
-        i32 count = eduiGradPickRead(grad_rot_item, stages, 8);
-        f32 minimum = grad_rot_min_item->value;
-        f32 maximum = grad_rot_max_item->value;
-        if (minimum == maximum)
-            maximum += 0.1f;
-        if (count < 2 || count > 8 || edpp_nearest == -1)
-            return;
+    if (!grad_rot_min_item || !grad_rot_max_item || !grad_rot_item)
+        return;
+    i32 count = eduiGradPickRead(grad_rot_item, stages, 8);
+    f32 minimum = grad_rot_min_item->value;
+    f32 maximum = grad_rot_max_item->value;
+    if (minimum == maximum)
+        maximum += 0.1f;
+    if (count >= 2 && count <= 8 && edpp_nearest != -1) {
         i32 instance = edpp_ptls[edpp_nearest].instance_id;
-        if (instance == -1)
-            return;
-        debinftype *effect = debtab[debkeydata[instance].effect_index];
-        for (i32 i = 0; i < count; ++i) {
-            effect->rotation_keys[i].time = stages[i].time;
-            effect->rotation_keys[i].value =
-                static_cast<i32>((stages[i].red * (maximum - minimum) + minimum) * (65536.0f / 360.0f));
+        if (instance != -1) {
+            debinftype *effect = debtab[debkeydata[instance].effect_index];
+            for (i32 i = 0; i < count; ++i) {
+                effect->rotation_keys[i].time = stages[i].time;
+                effect->rotation_keys[i].value =
+                    static_cast<i32>((stages[i].red * (maximum - minimum) + minimum) * (65536.0f / 360.0f));
+            }
+            effect->min_rotation = minimum;
+            effect->max_rotation = maximum;
+            GenericDebinfoDmaTypeUpdate(effect);
         }
-        effect->min_rotation = minimum;
-        effect->max_rotation = maximum;
-        GenericDebinfoDmaTypeUpdate(effect);
     }
 }
 
@@ -7781,9 +7781,9 @@ extern "C" void MusicSeekOffset(i32 track, f32 seek_offset) {
     void PlayAltGameMusic(i32 track) {
         Music.update_delay = 1;
         if (Music.requested_track == track && !Music.pause_requested) {
-            i32 stream = 1 - Music.primary_stream;
-            NuSound3ResumeStereoStream(stream);
-            NuSound3SetStereoStreamVolume(stream, static_cast<i32>(g_music[track].index * MusicVolume));
+            NuSound3ResumeStereoStream(1 - Music.primary_stream);
+            NuSound3SetStereoStreamVolume(1 - Music.primary_stream,
+                                          static_cast<i32>(g_music[track].index * MusicVolume));
             Music.resume_track = -1;
         } else {
             PlayAMusic(1 - Music.primary_stream, track, static_cast<i32>(g_music[track].index * MusicVolume), 0);
@@ -8379,15 +8379,16 @@ void AddChunkToRenderStack(particlechunkrendertype_s *chunk, particlechunkrender
         return;
     }
     if (static_cast<u16>(chunk->render_priority) == static_cast<u16>(current->render_priority) &&
-        chunk->effect->particle_type <= current->effect->particle_type) {
+        static_cast<i8>(chunk->effect->particle_type) <= static_cast<i8>(current->effect->particle_type)) {
         chunk->next = current;
         current->previous = chunk;
         *stack = chunk;
         return;
     }
-    while (next != NULL && (static_cast<u16>(chunk->render_priority) < static_cast<u16>(next->render_priority) ||
-                            (static_cast<u16>(chunk->render_priority) == static_cast<u16>(next->render_priority) &&
-                             chunk->effect->particle_type > next->effect->particle_type))) {
+    while (next != NULL &&
+           (static_cast<u16>(chunk->render_priority) < static_cast<u16>(next->render_priority) ||
+            (static_cast<u16>(chunk->render_priority) == static_cast<u16>(next->render_priority) &&
+             static_cast<i8>(chunk->effect->particle_type) > static_cast<i8>(next->effect->particle_type)))) {
         current = next;
         next = next->next;
     }
@@ -9415,9 +9416,7 @@ extern "C" void DebrisStartOffsetEx(debkeydatatype_s *key, f32 offset) {
 }
 
     void DebrisStartOffset(i32 handle, f32 offset) {
-        if (handle != -1) {
-            DebrisStartOffsetEx(debkeydata + handle, offset);
-        }
+        DebrisStartOffsetEx(debkeydata + handle, offset);
     }
 
     void DebrisSetTrigger(i32 handle, i32 first, i32 second, f32 third) {
@@ -9516,9 +9515,6 @@ static void edptlcbSetDetail(eduimenu_s *, eduiitem_s *item, u32) {
 }
 
 void AddDebrisEffectToStack(debkeydatatype_s *key) {
-    if (key == NULL) {
-        return;
-    }
     if (debris_keystack != NULL) {
         debris_keystack->next = key;
     }
@@ -10558,10 +10554,13 @@ void DebrisProcessControlChunks(i32 panel_time) {
 }
 
 void DebrisProcessAllocation() {
-    for (debkeydatatype_s *key = debris_keystack; key != NULL; key = key->previous) {
+    debkeydatatype_s *key = debris_keystack;
+    while (key != NULL) {
+        debkeydatatype_s *previous = key->previous;
         if (key->previous_particle_count != key->particle_count) {
             DebReAlloc2(key);
         }
+        key = previous;
     }
 }
 
@@ -13202,7 +13201,8 @@ static void edbricbSetRopeColour(eduimenu_s *menu, eduiitem_s *item, u32) {
     edBridges[edbri_nearest].blue = static_cast<u8>(colour->blue * 255.0f);
     edbriBridgeUpdate(edbri_nearest, edbits_base_scene);
     eduimenu_s *parent = menu->parent;
-    eduiMenuDetach(menu);
+    if (parent)
+        eduiMenuDetach(menu);
     if (menu->callback)
         menu->callback(menu, parent);
 }
@@ -23751,13 +23751,15 @@ void OffPlat(i32) {
 }
 
 extern "C" {
-extern "C" void PlatImpactInfo(NUVEC *normal, i32 *material0, i32 *material1) {
-    if (PlatImpactId != -1) {
+extern "C" i32 PlatImpactInfo(NUVEC *normal, i32 *material0, i32 *material1) {
+    const i32 platform_id = PlatImpactId;
+    if (platform_id != -1) {
         *normal = PlatImpactNorm;
         *material0 = PlatImpactTer.material[0];
         *material1 = PlatImpactTer.material[1];
     }
     PlatImpactId = -1;
+    return platform_id;
 }
 
 extern "C" i32 PlatformCrush(void) {
