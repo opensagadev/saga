@@ -529,18 +529,20 @@ static i32 GameFindAlternativeSpecialObject(AISYS *, nuhspecial_s *special) {
 }
 
 static void GameAILoad(AISYS *system, i32 version, NUGSCN *, VARIPTR *, VARIPTR *) {
-    if (version < 12 && system->path_sys != NULL && system->path_sys->path_count != 0) {
+    if (version < 12 && system->path_sys != NULL) {
         AIPATHSYS *path_system = system->path_sys;
         AIPATH **paths = path_system->paths;
-        for (u32 path_index = 0; path_index < path_system->path_count; ++path_index) {
+        for (i32 path_index = 0; path_index < path_system->path_count; ++path_index) {
             AIPATH *path = paths[path_index];
-            AIPATHCNX *entries = path->connections;
             const i32 connection_count = path->connection_count;
-            for (i32 connection = 0; connection < connection_count; ++connection) {
-                entries[connection].traversal_flags[0] = 0;
-                entries[connection].original_traversal_flags[0] = 0;
-                entries[connection].traversal_flags[1] = 0;
-                entries[connection].original_traversal_flags[1] = 0;
+            if (connection_count != 0) {
+                AIPATHCNX *entries = path->connections;
+                for (i32 connection = 0; connection < connection_count; ++connection) {
+                    entries[connection].traversal_flags[0] = 0;
+                    entries[connection].original_traversal_flags[0] = 0;
+                    entries[connection].traversal_flags[1] = 0;
+                    entries[connection].original_traversal_flags[1] = 0;
+                }
             }
         }
     }
