@@ -193,10 +193,10 @@ static void TrooperTeamSetStateCode(minitrooperteam_s *team) {
     for (i32 i = 0; i < team->trooper_count; ++i, ++trooper) {
         trooper->stopped = 0;
         if (droid_hack != 0) {
-            trooper->state_flags = (trooper->state_flags & 0x8f) | 0x20;
+            trooper->slot = 2;
         } else {
             const i32 slot = qrand() / (0xffff / 3 + 1) + 1;
-            trooper->state_flags = (trooper->state_flags & 0xcf) | ((slot & 3) << 4);
+            trooper->slot = slot;
         }
         trooper->formation_index = static_cast<u8>(i);
     }
@@ -305,8 +305,8 @@ void InitMiniSnowTroopers(WORLDINFO_s *world, i32 team_count, i32 trooper_count,
             for (i32 i = 0; i < team->trooper_count; ++i) {
                 minisnowtrooper_s *current = &troopers[i];
                 const i32 random_state = qrand() / (0xffff / 3 + 1) + 1;
-                current->state_flags = (current->state_flags & 0xcf) | ((random_state & 3) << 4);
-                team->troopers[i].state_flags &= ~0xc;
+                current->slot = random_state;
+                team->troopers[i].step_frame = 0;
                 team->troopers[i].speed_divisor = 6;
                 troopers = team->troopers;
                 minisnowtrooper_s *trooper = &troopers[i];
@@ -478,7 +478,7 @@ void UpdateMiniSnowTroopers(WORLDINFO_s *world) {
                     if (i == selected && shoot_due != 0)
                         shot = TrooperShoot(world, &teams[team_index], trooper, &shot_angle, team_index);
 
-                    trooper->state_flags = (trooper->state_flags & ~0xc) | 4;
+                    trooper->step_frame = 1;
                     trooper->rotation = SeekRot(trooper->rotation, trooper->target_rotation, MiniTrooperTurnSpeed());
                     if (static_cast<i32>(trooper->rotation) - static_cast<i32>(trooper->target_rotation) <= 0x16c) {
                         if (shot != 0)
