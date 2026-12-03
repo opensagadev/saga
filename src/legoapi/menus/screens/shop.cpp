@@ -1761,7 +1761,6 @@ static inline i32 SubItemMenu(MENU_s *menu) {
 }
 
 i32 DoShopMenu(MENU_s *menu) {
-    i32 done = 0;
     if (menuptr != NULL) {
         i32 result = menuptr(menu);
         if (menu->cancel_pressed != 0) {
@@ -1772,9 +1771,10 @@ i32 DoShopMenu(MENU_s *menu) {
             subitemselected = 0;
         }
 
-        if (result == 5) {
-            done = 1;
-        } else if (result == 6) {
+        switch (result) {
+        case 5:
+            return 1;
+        case 6:
             GameCam_Blend(GameCam, 0.6f, 0.0f, 1);
             drawptr = NULL;
 
@@ -1791,9 +1791,10 @@ i32 DoShopMenu(MENU_s *menu) {
             if (currentdrawlevel < 0) {
                 currentdrawlevel = 0;
             }
+            break;
         }
     }
-    return done;
+    return 0;
 }
 
 i32 UpdateShop(MENU_s *menu) {
