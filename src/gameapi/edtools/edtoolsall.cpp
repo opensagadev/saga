@@ -188,7 +188,7 @@ template <> void EdValueControl<f32>::cbChanged(eduimenu_s *, eduiitem_s *item, 
 }
 
 template <>
-__attribute__((force_align_arg_pointer)) void EdValueControl<f32>::cbButton(eduimenu_s *, eduiitem_s *item, u32) {
+void EdValueControl<f32>::cbButton(eduimenu_s *, eduiitem_s *item, u32) {
     EdValueControl<f32> *control = static_cast<EdValueControl<f32> *>(item->data_ptr);
     nupad_s *pad = EdControl::Input->pad;
     f32 sensitivity = 0.01f;
@@ -198,7 +198,7 @@ __attribute__((force_align_arg_pointer)) void EdValueControl<f32>::cbButton(edui
     f32 initial_value = NuAToF(static_cast<edui_prop_s *>(item)->property_text);
     f32 dx = 0.0f;
     // The original keeps the change, shared with the cursor delta, at a 16-byte aligned stack address.
-    f32 change __attribute__((aligned(16))) = 0.0f;
+    f32 change = 0.0f;
     if (pad && (pad->digital_buttons & EDUI_CURSOR_PRIMARY)) {
         f32 left_y = static_cast<i32>(pad->analog_left_y);
         if (left_y > 128.0f)
@@ -313,12 +313,12 @@ static i32 (*cp_process)(eduimenu_s *, eduiitem_s *, f32, nupad_s *);
 static eduiitem_s *cp_copy;
 static eduiitem_s *cp_paste;
 
-static __attribute__((always_inline)) inline u32 cpPackColour(f32 red, f32 green, f32 blue, f32 alpha) {
+static inline u32 cpPackColour(f32 red, f32 green, f32 blue, f32 alpha) {
     return (static_cast<i32>(alpha * 255.0f) << 24) | ((static_cast<i32>(blue * 255.0f) & 0xff) << 16) |
            ((static_cast<i32>(green * 255.0f) & 0xff) << 8) | (static_cast<i32>(red * 255.0f) & 0xff);
 }
 
-static __attribute__((always_inline)) inline void cpUpdateInfo(eduiitem_s *info, edui_colour_pick_s *picker) {
+static inline void cpUpdateInfo(eduiitem_s *info, edui_colour_pick_s *picker) {
     char text[256];
     if (info->data != 0) {
         sprintf(text, "R:%1.2f G:%1.2f B:%1.2f", picker->red, picker->green, picker->blue);
@@ -328,21 +328,21 @@ static __attribute__((always_inline)) inline void cpUpdateInfo(eduiitem_s *info,
     eduiItemSetText(info, text);
 }
 
-static __used__ void cbColourPickSel(eduimenu_s *menu, eduiitem_s *, u32);
-static __used__ void cbToggleIndicatorMode(eduimenu_s *, eduiitem_s *item, u32);
-static __used__ void cbCopy(eduimenu_s *, eduiitem_s *, u32);
-static __used__ void cbPaste(eduimenu_s *, eduiitem_s *, u32);
-static __used__ i32 cbProcessColourPick(eduimenu_s *menu, eduiitem_s *item, float delta_time, nupad_s *pad);
+static void cbColourPickSel(eduimenu_s *menu, eduiitem_s *, u32);
+static void cbToggleIndicatorMode(eduimenu_s *, eduiitem_s *item, u32);
+static void cbCopy(eduimenu_s *, eduiitem_s *, u32);
+static void cbPaste(eduimenu_s *, eduiitem_s *, u32);
+static i32 cbProcessColourPick(eduimenu_s *menu, eduiitem_s *item, float delta_time, nupad_s *pad);
 
 extern "C" {
-static __used__ void cbGradChange(void);
-static __used__ void cbSel(eduimenu_s *, eduiitem_s *item);
-static __used__ void cbSubMenu(eduimenu_s *menu, eduiitem_s *item);
-static __used__ void cbgpcfgAdd(eduimenu_s *menu, eduiitem_s *item, u32 value);
-static __used__ void cbgpcfgCPPress(eduimenu_s *menu, eduiitem_s *item, u32 value);
-static __used__ void cbgpcfgCopy(eduimenu_s *menu, eduiitem_s *item, u32 value);
-static __used__ void cbgpcfgDel(eduimenu_s *menu, eduiitem_s *item, u32 value);
-static __used__ void cbgpcfgPaste(eduimenu_s *menu, eduiitem_s *item, u32 value);
+static void cbGradChange(void);
+static void cbSel(eduimenu_s *, eduiitem_s *item);
+static void cbSubMenu(eduimenu_s *menu, eduiitem_s *item);
+static void cbgpcfgAdd(eduimenu_s *menu, eduiitem_s *item, u32 value);
+static void cbgpcfgCPPress(eduimenu_s *menu, eduiitem_s *item, u32 value);
+static void cbgpcfgCopy(eduimenu_s *menu, eduiitem_s *item, u32 value);
+static void cbgpcfgDel(eduimenu_s *menu, eduiitem_s *item, u32 value);
+static void cbgpcfgPaste(eduimenu_s *menu, eduiitem_s *item, u32 value);
 } // extern "C"
 
 static i32 editor_return;
@@ -507,7 +507,7 @@ static __attribute__((noinline, noclone)) void eduiFntPrintExEditBuffer(void *fo
                                                                         char *format, ...)
     __asm__("_ZL14eduiFntPrintExPvffiPcz.constprop.66");
 
-static __used__ void eduiFntPrintClipEx(void *font, float x, float y, int alignment, float clip_x, float clip_width,
+static void eduiFntPrintClipEx(void *font, float x, float y, int alignment, float clip_x, float clip_width,
                                         char *format, ...);
 static __attribute__((noinline, noclone)) void eduiFntPrintClipEx(void *font, i32 x, i32 y, i32 alignment, i32 clip_x,
                                                                   i32 clip_width, char *format, ...)
@@ -688,26 +688,26 @@ eduiitem_s *eduiItemTextSelectorCreate(usize data, const void *colours, i32 grou
                                            i32 count, i32 selected, char *text, char **options);
     eduiitem_s *edui_last_item;
 
-static __used__ void cbMMCancel(eduimenu_s *, eduimenu_s *);
-static __used__ i32 cbInteractMenuCancelChild(edui_interact_s *interact);
-static __used__ void cbMMReturnToApp(eduimenu_s *, eduiitem_s *, u32);
-static __used__ void cbmcfgCameraSpeed(eduimenu_s *, eduiitem_s *item, u32);
-static __used__ void cbmcfgCancel(eduimenu_s *menu, eduimenu_s *);
-static __used__ void cbMMRegSel(eduimenu_s *, eduiitem_s *selected, u32);
-static __used__ void cbMMEditorConfig(eduimenu_s *menu, eduiitem_s *, u32);
-static __used__ void eduicbDestroyDirectoryList(eduimenu_s *menu, eduimenu_s *);
-static __used__ i32 eduicbInteractColourPick(edui_interact_s *interact);
-static __used__ i32 eduicbInteractExpander(edui_interact_s *interact);
-static __used__ i32 eduicbInteractProp(struct edui_interact_s *interact);
-static __used__ i32 eduicbInteractFilter(struct edui_interact_s *interact);
-static __used__ i32 eduicbInteractSel(edui_interact_s *interact);
-static __used__ void eduicbItemDestroyExpander(eduimenu_s *menu, eduiitem_s *item);
-static __used__ void eduicbItemDestroyFilter(eduimenu_s *menu, eduiitem_s *item);
-static __used__ void eduicbItemFilePickDestroy(eduimenu_s *menu, eduiitem_s *item);
-static __used__ void eduicbItemGradPickDestroy(eduimenu_s *, eduiitem_s *item);
-static __used__ void eduicbItemSliderDestroy(eduimenu_s *menu, eduiitem_s *item);
-static __used__ void eduicbItemTextPickDestroy(eduimenu_s *menu, eduiitem_s *item);
-static __used__ void eduicbPickCFGCancel(eduimenu_s *menu, eduimenu_s *);
+static void cbMMCancel(eduimenu_s *, eduimenu_s *);
+static i32 cbInteractMenuCancelChild(edui_interact_s *interact);
+static void cbMMReturnToApp(eduimenu_s *, eduiitem_s *, u32);
+static void cbmcfgCameraSpeed(eduimenu_s *, eduiitem_s *item, u32);
+static void cbmcfgCancel(eduimenu_s *menu, eduimenu_s *);
+static void cbMMRegSel(eduimenu_s *, eduiitem_s *selected, u32);
+static void cbMMEditorConfig(eduimenu_s *menu, eduiitem_s *, u32);
+static void eduicbDestroyDirectoryList(eduimenu_s *menu, eduimenu_s *);
+static i32 eduicbInteractColourPick(edui_interact_s *interact);
+static i32 eduicbInteractExpander(edui_interact_s *interact);
+static i32 eduicbInteractProp(struct edui_interact_s *interact);
+static i32 eduicbInteractFilter(struct edui_interact_s *interact);
+static i32 eduicbInteractSel(edui_interact_s *interact);
+static void eduicbItemDestroyExpander(eduimenu_s *menu, eduiitem_s *item);
+static void eduicbItemDestroyFilter(eduimenu_s *menu, eduiitem_s *item);
+static void eduicbItemFilePickDestroy(eduimenu_s *menu, eduiitem_s *item);
+static void eduicbItemGradPickDestroy(eduimenu_s *, eduiitem_s *item);
+static void eduicbItemSliderDestroy(eduimenu_s *menu, eduiitem_s *item);
+static void eduicbItemTextPickDestroy(eduimenu_s *menu, eduiitem_s *item);
+static void eduicbPickCFGCancel(eduimenu_s *menu, eduimenu_s *);
 
     static inline i32 eduiPickerDeadZone32(i32 raw_value) {
         i32 value = raw_value - 128;
@@ -721,47 +721,47 @@ static __used__ void eduicbPickCFGCancel(eduimenu_s *menu, eduimenu_s *);
         return (value + 32) * 255 / 223;
     }
 
-static __used__ i32 eduicbProcessColourPick(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad);
-static __used__ i32 eduicbProcessColourSlider(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad);
-static __used__ i32 eduicbProcessExpander(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad);
-static __used__ i32 eduicbProcessFilePick(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad);
-static __used__ i32 eduicbProcessFilter(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad);
-static __used__ i32 eduicbProcessGradPick(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad);
-static __used__ i32 eduicbProcessGraph(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad);
-static __used__ i32 eduicbProcessGreyPick(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad);
-static __used__ i32 eduicbProcessProp(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad);
-static __used__ i32 eduicbProcessSel(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad);
-static __used__ i32 eduicbProcessSeparator(eduimenu_s *, eduiitem_s *, f32, nupad_s *);
-static __used__ i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad);
-static __used__ i32 eduicbProcessTextPick(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad);
-static __used__ i32 eduicbProcessTexturePick(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad);
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbProcessColourPick(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad);
+static i32 eduicbProcessColourSlider(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad);
+static i32 eduicbProcessExpander(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad);
+static i32 eduicbProcessFilePick(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad);
+static i32 eduicbProcessFilter(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad);
+static i32 eduicbProcessGradPick(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad);
+static i32 eduicbProcessGraph(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad);
+static i32 eduicbProcessGreyPick(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad);
+static i32 eduicbProcessProp(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad);
+static i32 eduicbProcessSel(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad);
+static i32 eduicbProcessSeparator(eduimenu_s *, eduiitem_s *, f32, nupad_s *);
+static i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad);
+static i32 eduicbProcessTextPick(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad);
+static i32 eduicbProcessTexturePick(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad);
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
     static void eduiDrawHueValueBand(i32 x, i32 y, i32 width, i32 height, f32 start, f32 end, u32 first, u32 second)
         __asm__("_ZL19eduiDrawGrad4StepsViiiiffiiiii.constprop.59");
     static i32 edui_grad_steps = 8;
-static __used__ i32 eduicbRenderColourPick(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
-static __used__ i32 eduicbRenderColourSlider(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
-static __used__ i32 eduicbRenderExpander(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
-static __used__ i32 eduicbRenderFilePick(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
-static __used__ i32 eduicbRenderGradPick(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
-static __used__ i32 eduicbRenderGraph(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 selected);
-static __used__ i32 eduicbRenderGreyPick(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
-static __used__ i32 eduicbRenderNumber(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
-static __used__ i32 eduicbRenderProp(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
-static __used__ i32 eduicbRenderFilter(struct eduimenu_s *menu, struct eduiitem_s *item, i32 x, i32 y, i32 scale,
+static i32 eduicbRenderColourPick(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
+static i32 eduicbRenderColourSlider(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
+static i32 eduicbRenderExpander(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
+static i32 eduicbRenderFilePick(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
+static i32 eduicbRenderGradPick(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
+static i32 eduicbRenderGraph(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 selected);
+static i32 eduicbRenderGreyPick(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
+static i32 eduicbRenderNumber(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
+static i32 eduicbRenderProp(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
+static i32 eduicbRenderFilter(struct eduimenu_s *menu, struct eduiitem_s *item, i32 x, i32 y, i32 scale,
                                            i32 selected);
-static __used__ i32 eduicbRenderSel(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
-static __used__ i32 eduicbRenderSelWithClipColour(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width,
+static i32 eduicbRenderSel(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
+static i32 eduicbRenderSelWithClipColour(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width,
                                                       i32);
-static __used__ i32 eduicbRenderSeparator(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
-static __used__ i32 eduicbRenderSlider(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
-static __used__ i32 eduicbRenderSliderInt(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
-static __used__ i32 eduicbRenderTextPick(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
-static __used__ i32 eduicbRenderTextSelector(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
-static __used__ i32 eduicbRenderTexturePick(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
-static __used__ void eduicbSelectDirectoryEntry(eduimenu_s *menu, eduiitem_s *item, u32 value);
-static __used__ void eduicbSelectDirectoryExit(eduimenu_s *menu, eduiitem_s *, u32);
+static i32 eduicbRenderSeparator(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
+static i32 eduicbRenderSlider(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
+static i32 eduicbRenderSliderInt(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
+static i32 eduicbRenderTextPick(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
+static i32 eduicbRenderTextSelector(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
+static i32 eduicbRenderTexturePick(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32);
+static void eduicbSelectDirectoryEntry(eduimenu_s *menu, eduiitem_s *item, u32 value);
+static void eduicbSelectDirectoryExit(eduimenu_s *menu, eduiitem_s *, u32);
 }
 
 // Text-picker commit callbacks. Retail keeps them unmangled and local.
@@ -1003,7 +1003,7 @@ extern "C" {
 }
 
 extern "C" {
-    static __used__ void cbMMRegSel(eduimenu_s *, eduiitem_s *selected, u32) {
+    static void cbMMRegSel(eduimenu_s *, eduiitem_s *selected, u32) {
         ed_curr = static_cast<ed_module_s *>(selected->data_ptr);
         if (!ed_curr->flags) {
             ed_module_active = 1;
@@ -1012,7 +1012,7 @@ extern "C" {
         }
     }
 
-    static __used__ i32 eduicbInteractSel(edui_interact_s *interact) {
+    static i32 eduicbInteractSel(edui_interact_s *interact) {
         eduimenu_s *menu = interact->menu;
         edui_sel_s *item = static_cast<edui_sel_s *>(interact->item);
         if (interact->callback) {
@@ -1024,7 +1024,7 @@ extern "C" {
         return 0;
     }
 
-    static __used__ i32 eduicbProcessTexturePick(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad) {
+    static i32 eduicbProcessTexturePick(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad) {
         edui_texture_pick_s *pick = static_cast<edui_texture_pick_s *>(item);
         i32 stick_x = static_cast<i32>(pad->analog_left_x) - 128;
         i32 stick_y = static_cast<i32>(pad->analog_left_y) - 128;
@@ -1080,7 +1080,7 @@ extern "C" {
         return 0;
     }
 
-    static __used__ i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad) {
+    static i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad) {
         static i32 rep_timer = 30;
         static f32 accel = 1.0f;
         edui_slider_s *slider = static_cast<edui_slider_s *>(item);
@@ -1143,11 +1143,11 @@ extern "C" {
         return 0;
     }
 
-    static __used__ i32 eduicbProcessSeparator(eduimenu_s *, eduiitem_s *, f32, nupad_s *) {
+    static i32 eduicbProcessSeparator(eduimenu_s *, eduiitem_s *, f32, nupad_s *) {
         return 0;
     }
 
-    static __used__ void eduicbItemDestroyExpander(eduimenu_s *menu, eduiitem_s *item) {
+    static void eduicbItemDestroyExpander(eduimenu_s *menu, eduiitem_s *item) {
         edui_expander_s *expander = static_cast<edui_expander_s *>(item);
         if (expander->last_child)
             expander->last_child->next = NULL;
@@ -1158,11 +1158,11 @@ extern "C" {
         }
     }
 
-    static __used__ void cbSel(eduimenu_s *, eduiitem_s *item) {
+    static void cbSel(eduimenu_s *, eduiitem_s *item) {
         selection_value = item->data;
     }
 
-    static __used__ void cbGradChange(void) {
+    static void cbGradChange(void) {
     }
 
     i32 cbInteractMenuTitle(edui_interact_s *interact) {
@@ -1201,7 +1201,7 @@ extern "C" {
         return 0;
     }
 
-    static __used__ i32 cbInteractMenuCancelChild(edui_interact_s *interact) {
+    static i32 cbInteractMenuCancelChild(edui_interact_s *interact) {
         eduimenu_s *menu = interact->menu;
         if (menu && menu->child && menu->child->callback)
             menu->child->callback(menu->child, menu);
@@ -1210,7 +1210,7 @@ extern "C" {
 
 }
 
-static __used__ void cbCopy(eduimenu_s *, eduiitem_s *, u32) {
+static void cbCopy(eduimenu_s *, eduiitem_s *, u32) {
     f32 red = *cp_r;
     f32 green = *cp_g;
     f32 blue = *cp_b;
@@ -1241,7 +1241,7 @@ extern "C" {
         menu->field_0c = menu->first;
     }
 
-    static __used__ void eduicbItemDestroyFilter(eduimenu_s *menu, eduiitem_s *item) {
+    static void eduicbItemDestroyFilter(eduimenu_s *menu, eduiitem_s *item) {
         edui_filter_s *filter = static_cast<edui_filter_s *>(item);
         while (filter->first_child) {
             eduiitem_s *next = filter->first_child->next;
@@ -1267,7 +1267,7 @@ extern "C" {
         menu->field_0c = menu->first;
     }
 
-    static __used__ void eduicbItemSliderDestroy(eduimenu_s *menu, eduiitem_s *item) {
+    static void eduicbItemSliderDestroy(eduimenu_s *menu, eduiitem_s *item) {
         edui_slider_s *slider = static_cast<edui_slider_s *>(item);
         if (slider->format) {
             NU_FREE(slider->format);
@@ -1276,7 +1276,7 @@ extern "C" {
         eduicbItemDestroy(menu, item);
     }
 
-    static __used__ void eduicbItemFilePickDestroy(eduimenu_s *menu, eduiitem_s *item) {
+    static void eduicbItemFilePickDestroy(eduimenu_s *menu, eduiitem_s *item) {
         edui_file_pick_s *file_pick = static_cast<edui_file_pick_s *>(item);
         if (file_pick->format) {
             NU_FREE(file_pick->format);
@@ -1285,7 +1285,7 @@ extern "C" {
         eduicbItemDestroy(menu, item);
     }
 
-    static __used__ void eduicbItemTextPickDestroy(eduimenu_s *menu, eduiitem_s *item) {
+    static void eduicbItemTextPickDestroy(eduimenu_s *menu, eduiitem_s *item) {
         edui_textpicker_s *text_pick = static_cast<edui_textpicker_s *>(item);
         if (text_pick->format) {
             NU_FREE(text_pick->format);
@@ -1297,12 +1297,12 @@ extern "C" {
 }
 
 static __used__ void eduiFntPrintEx(void *font, int x, int y, int alignment, char *format, ...) {
+    va_list arguments;
+    char text[1024];
     if (edui_donotdraw) {
         return;
     }
-    char text[1024] __attribute__((aligned(16)));
     NuQFntPushPrintMode(2);
-    va_list arguments;
     va_start(arguments, format);
     NuVSPrintf(text, format, arguments);
     va_end(arguments);
@@ -1321,7 +1321,7 @@ static __used__ void eduiFntPrintEx(void *font, int x, int y, int alignment, cha
     NuQFntPopPrintMode();
 }
 
-static __used__ void eduiFntPrintClipEx(void *font, float x, float y, int alignment, float clip_x, float clip_width,
+static void eduiFntPrintClipEx(void *font, float x, float y, int alignment, float clip_x, float clip_width,
                                         char *format, ...) {
     va_list arguments;
     if (!edui_donotdraw) {
@@ -1357,7 +1357,7 @@ static __used__ void eduiFntPrintClipEx(void *font, float x, float y, int alignm
 }
 
 extern "C" {
-    static __used__ i32 eduicbProcessGraph(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad) {
+    static i32 eduicbProcessGraph(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad) {
         edui_graph_s *graph_item = static_cast<edui_graph_s *>(item);
         i32 stick_x = pad->analog_left_x;
         i32 stick_y = pad->analog_left_y;
@@ -1441,7 +1441,7 @@ extern "C" {
         return 0;
     }
 
-    static __used__ i32 eduicbProcessGreyPick(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad) {
+    static i32 eduicbProcessGreyPick(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad) {
         edui_colour_pick_s *pick = static_cast<edui_colour_pick_s *>(item);
         i32 left = pad->analog_l2;
         i32 right = pad->analog_r2;
@@ -1512,12 +1512,12 @@ static void HSV2RGBBody(f32 hue, f32 saturation, f32 value, f32 *red, f32 *green
 }
 
 static void eduiFntPrintExLeft(void *font, int x, int y, int, char *format, ...) {
+    va_list arguments;
+    char text[1024];
     if (edui_donotdraw) {
         return;
     }
-    char text[1024] __attribute__((aligned(16)));
     NuQFntPushPrintMode(2);
-    va_list arguments;
     va_start(arguments, format);
     NuVSPrintf(text, format, arguments);
     va_end(arguments);
@@ -1536,12 +1536,12 @@ static void eduiFntPrintExEditBuffer(void *font, float x, float y, int, char *fo
 }
 
 static void eduiFntPrintExCentre(void *font, int x, int y, int, char *format, ...) {
+    va_list arguments;
+    char text[1024];
     if (edui_donotdraw) {
         return;
     }
-    char text[1024] __attribute__((aligned(16)));
     NuQFntPushPrintMode(2);
-    va_list arguments;
     va_start(arguments, format);
     NuVSPrintf(text, format, arguments);
     va_end(arguments);
@@ -1555,7 +1555,7 @@ static void eduiFntPrintExCentre(void *font, int x, int y, int, char *format, ..
 static void eduiFntPrintClipEx(void *font, i32 x, i32 y, i32, i32 clip_x, i32 clip_width, char *format, ...) {
     va_list arguments;
     if (!edui_donotdraw) {
-        char text[1024] __attribute__((aligned(16)));
+        char text[1024];
         NuQFntPushPrintMode(2);
 
         va_start(arguments, format);
@@ -1659,7 +1659,7 @@ extern "C" {
 #undef EDUI_DRAW_VALUE_STRIP
     }
 
-    static __used__ i32 eduicbRenderSeparator(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
+    static i32 eduicbRenderSeparator(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
         NuQFntHeight(edui_font);
         NuQFntBaseline(edui_font);
         item->y = y;
@@ -1669,7 +1669,7 @@ extern "C" {
         return 8;
     }
 
-    static __used__ i32 eduicbRenderGradPick(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
+    static i32 eduicbRenderGradPick(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
         edui_gradient_pick_s *gradient = static_cast<edui_gradient_pick_s *>(item);
         i32 height = static_cast<i32>(NuQFntHeight(edui_font) * 1.25f) >> 2;
         i32 baseline = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font));
@@ -1716,7 +1716,7 @@ extern "C" {
         return height;
     }
 
-    static __used__ i32 eduicbRenderSel(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
+    static i32 eduicbRenderSel(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
         i32 height = static_cast<i32>(NuQFntHeight(edui_font) * 0.15625f);
         i32 baseline = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font));
         item->x = x;
@@ -1738,7 +1738,7 @@ extern "C" {
         return height;
     }
 
-    static __used__ i32 eduicbRenderSliderInt(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
+    static i32 eduicbRenderSliderInt(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
         edui_slider_s *slider = static_cast<edui_slider_s *>(item);
         i32 height = static_cast<i32>(NuQFntHeight(edui_font) * 1.25f) >> 3;
         i32 baseline = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font));
@@ -1764,7 +1764,7 @@ extern "C" {
         return height * 2;
     }
 
-    static __used__ i32 eduicbRenderTexturePick(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
+    static i32 eduicbRenderTexturePick(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
         (void)menu;
         edui_texture_pick_s *picker = static_cast<edui_texture_pick_s *>(item);
         item->x = x;
@@ -1811,7 +1811,7 @@ extern "C" {
         return width + height;
     }
 
-    static __used__ i32 eduicbRenderTextSelector(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
+    static i32 eduicbRenderTextSelector(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
         edui_text_selector_s *selector = static_cast<edui_text_selector_s *>(item);
         i32 height = static_cast<i32>(NuQFntHeight(edui_font) * 1.25f) >> 3;
         i32 baseline = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font));
@@ -1828,7 +1828,7 @@ extern "C" {
         return height;
     }
 
-    static __used__ i32 eduicbRenderNumber(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
+    static i32 eduicbRenderNumber(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
         edui_slider_s *number = static_cast<edui_slider_s *>(item);
         i32 height = static_cast<i32>(NuQFntHeight(edui_font) * 1.25f) >> 3;
         i32 baseline = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font));
@@ -1844,7 +1844,7 @@ extern "C" {
         return height;
     }
 
-    static __used__ i32 eduicbRenderGraph(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 selected) {
+    static i32 eduicbRenderGraph(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32 selected) {
         (void)menu;
         edui_graph_s *picker = static_cast<edui_graph_s *>(item);
         f32 cursor_y = picker->cursor_y;
@@ -1979,7 +1979,7 @@ extern "C" {
         return result;
     }
 
-    static __used__ i32 eduicbRenderFilePick(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
+    static i32 eduicbRenderFilePick(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
         (void)menu;
         edui_file_pick_s *picker = static_cast<edui_file_pick_s *>(item);
         i32 height = static_cast<i32>(NuQFntHeight(edui_font) * 1.25f) >> 3;
@@ -2003,7 +2003,7 @@ extern "C" {
         return height;
     }
 
-    __attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+    static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32) {
         i32 height = static_cast<i32>(NuQFntHeight(edui_font) * 1.25f) >> 3;
         i32 baseline = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font));
@@ -2034,7 +2034,7 @@ extern "C" {
         return height;
     }
 
-    static __used__ i32 eduicbRenderGreyPick(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
+    static i32 eduicbRenderGreyPick(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
         edui_colour_pick_s *pick = static_cast<edui_colour_pick_s *>(item);
         i32 colours[4] = {static_cast<i32>(0x80000000), static_cast<i32>(0x80ffffff), static_cast<i32>(0x80000000),
                           static_cast<i32>(0x80ffffff)};
@@ -2061,7 +2061,7 @@ extern "C" {
         return height;
     }
 
-    static __used__ i32 eduicbRenderColourSlider(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
+    static i32 eduicbRenderColourSlider(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
         edui_colour_slider_s *slider = static_cast<edui_colour_slider_s *>(item);
         i32 height = static_cast<i32>(NuQFntHeight(edui_font) * 1.25f) >> 3;
         i32 baseline = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font));
@@ -2098,7 +2098,7 @@ extern "C" {
         return height * 2;
     }
 
-    static __used__ i32 eduicbRenderTextPick(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
+    static i32 eduicbRenderTextPick(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
         auto *picker = static_cast<edui_textpicker_s *>(item);
         i32 height = static_cast<i32>(NuQFntHeight(edui_font) * 1.25f) >> 3;
         i32 baseline = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font));
@@ -2183,7 +2183,7 @@ extern "C" {
         }
     }
 
-    static __used__ i32 eduicbRenderSlider(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
+    static i32 eduicbRenderSlider(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
         edui_slider_s *slider = static_cast<edui_slider_s *>(item);
         i32 height = static_cast<i32>(NuQFntHeight(edui_font) * 1.25f) >> 3;
         i32 baseline = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font));
@@ -2210,7 +2210,7 @@ extern "C" {
         return height * 2;
     }
 
-    static __used__ i32 eduicbProcessExpander(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad) {
+    static i32 eduicbProcessExpander(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad) {
         (void)delta_time;
         edui_expander_s *expander = static_cast<edui_expander_s *>(item);
         if (pad->digital_buttons_pressed & EDUI_CURSOR_PRIMARY) {
@@ -2232,7 +2232,7 @@ extern "C" {
         return 0;
     }
 
-    static __used__ i32 eduicbInteractExpander(edui_interact_s *interact) {
+    static i32 eduicbInteractExpander(edui_interact_s *interact) {
         eduimenu_s *menu = interact->menu;
         edui_expander_s *expander = static_cast<edui_expander_s *>(interact->item);
         if (edui_cursor_buttons_db & EDUI_CURSOR_PRIMARY) {
@@ -2256,7 +2256,7 @@ extern "C" {
         return 0;
     }
 
-    static __used__ i32 eduicbInteractProp(struct edui_interact_s *interact) {
+    static i32 eduicbInteractProp(struct edui_interact_s *interact) {
         eduimenu_s *menu = interact->menu;
         edui_prop_s *property = static_cast<edui_prop_s *>(interact->item);
         u8 &property_flags = reinterpret_cast<u8 *>(property)[0x4c];
@@ -2309,11 +2309,11 @@ extern "C" {
         return handled || (property_flags & 0x0b);
     }
 
-    static __used__ i32 eduicbInteractFilter(struct edui_interact_s *interact) {
+    static i32 eduicbInteractFilter(struct edui_interact_s *interact) {
         return eduicbInteractProp(interact);
     }
 
-    static __used__ i32 eduicbProcessColourSlider(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad) {
+    static i32 eduicbProcessColourSlider(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad) {
         static i32 rep_timer = 30;
         static f32 dynascale;
         edui_slider_s *slider = static_cast<edui_slider_s *>(item);
@@ -2407,7 +2407,7 @@ extern "C" {
         return 0;
     }
 
-    static __used__ i32 eduicbProcessColourPick(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad) {
+    static i32 eduicbProcessColourPick(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad) {
         edui_colour_pick_s *pick = static_cast<edui_colour_pick_s *>(item);
         if (!edui_cursor_buttons) {
             pick->dragging_colour = 0;
@@ -2435,7 +2435,7 @@ extern "C" {
         return 0;
     }
 
-    static __used__ i32 eduicbInteractColourPick(edui_interact_s *interact) {
+    static i32 eduicbInteractColourPick(edui_interact_s *interact) {
         edui_colour_pick_s *pick = static_cast<edui_colour_pick_s *>(interact->item);
         if (((edui_cursor_x >= interact->x && edui_cursor_y >= interact->y &&
               edui_cursor_x < interact->x + interact->width &&
@@ -2471,7 +2471,7 @@ extern "C" {
         return pick->dragging_colour || pick->dragging_saturation;
     }
 
-    static __used__ i32 eduicbRenderColourPick(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
+    static i32 eduicbRenderColourPick(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
         (void)menu;
         edui_colour_pick_s *picker = static_cast<edui_colour_pick_s *>(item);
         item->x = x;
@@ -2528,7 +2528,7 @@ extern "C" {
         return width;
     }
 
-    static __used__ i32 eduicbRenderSelWithClipColour(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width,
+    static i32 eduicbRenderSelWithClipColour(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width,
                                                       i32) {
         (void)menu;
         i32 height = static_cast<i32>(NuQFntHeight(edui_font) * 1.25f) >> 3;
@@ -2562,14 +2562,14 @@ extern "C" {
         editor_return = result;
     }
 
-    static __used__ void cbMMReturnToApp(eduimenu_s *, eduiitem_s *, u32) {
+    static void cbMMReturnToApp(eduimenu_s *, eduiitem_s *, u32) {
         edmainSetReturn(1);
     }
 
     // The editor UI callbacks share this translation unit with their cursor,
     // menu, and interaction state in the original binary.
 
-    static __used__ void cbMMCancel(eduimenu_s *, eduimenu_s *) {
+    static void cbMMCancel(eduimenu_s *, eduimenu_s *) {
         edmainSetReturn(1);
     }
 
@@ -2929,7 +2929,7 @@ extern "C" {
         }
     }
 
-    static __used__ i32 eduicbProcessSel(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad) {
+    static i32 eduicbProcessSel(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad) {
         edui_sel_s *selection = static_cast<edui_sel_s *>(item);
         if (pad->digital_buttons_pressed & EDUI_CURSOR_PRIMARY) {
             eduiMenuHighlight(menu, item);
@@ -2961,13 +2961,13 @@ extern "C" {
 
 }
 
-static __used__ void cbToggleIndicatorMode(eduimenu_s *, eduiitem_s *item, u32) {
+static void cbToggleIndicatorMode(eduimenu_s *, eduiitem_s *item, u32) {
     edui_colour_pick_s *picker = cp_item;
     item->data = 1 - item->data;
     cpUpdateInfo(item, picker);
 }
 
-static __used__ i32 cbProcessColourPick(eduimenu_s *menu, eduiitem_s *item, float delta_time, nupad_s *pad) {
+static i32 cbProcessColourPick(eduimenu_s *menu, eduiitem_s *item, float delta_time, nupad_s *pad) {
     edui_colour_pick_s *picker = cp_item;
     i32 result = cp_process(menu, item, delta_time, pad);
     char text[256];
@@ -3222,7 +3222,7 @@ extern "C" {
         NU_FREE(stage);
     }
 
-    static __used__ void eduicbItemGradPickDestroy(eduimenu_s *, eduiitem_s *item) {
+    static void eduicbItemGradPickDestroy(eduimenu_s *, eduiitem_s *item) {
         edui_gradient_pick_s *gradient = static_cast<edui_gradient_pick_s *>(item);
         while (gradient->first_stage)
             eduiGradStageDelete(gradient, gradient->first_stage);
@@ -3381,7 +3381,7 @@ extern "C" {
 
 }
 
-static __used__ void cbPaste(eduimenu_s *, eduiitem_s *, u32) {
+static void cbPaste(eduimenu_s *, eduiitem_s *, u32) {
     *cp_r = clipboard_r;
     *cp_g = clipboard_g;
     *cp_b = clipboard_b;
@@ -3722,7 +3722,7 @@ extern "C" {
         }
     }
 
-    static __used__ i32 eduicbProcessProp(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad) {
+    static i32 eduicbProcessProp(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad) {
         (void)delta_time;
         edui_prop_s *property = static_cast<edui_prop_s *>(item);
         u8 *property_flags = reinterpret_cast<u8 *>(property) + 0x4c;
@@ -3950,7 +3950,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         edui_messagemenu = NULL;
     }
 
-    static __used__ void eduicbPickCFGCancel(eduimenu_s *menu, eduimenu_s *) {
+    static void eduicbPickCFGCancel(eduimenu_s *menu, eduimenu_s *) {
         eduiMenuDestroy(menu);
     }
 
@@ -4053,7 +4053,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         child->previous = NULL;
     }
 
-    static __used__ i32 eduicbProcessFilter(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad) {
+    static i32 eduicbProcessFilter(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad) {
         auto *filter = static_cast<edui_filter_s *>(item);
         (void)delta_time;
         u8 *filter_flags = reinterpret_cast<u8 *>(filter) + 0x4c;
@@ -4200,7 +4200,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         return 1;
     }
 
-    static __used__ void cbSubMenu(eduimenu_s *menu, eduiitem_s *item) {
+    static void cbSubMenu(eduimenu_s *menu, eduiitem_s *item) {
         eduiMenuAttach(menu, reinterpret_cast<eduimenu_s *>(item->data_ptr));
     }
 
@@ -4228,8 +4228,8 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
 
     void eduiCreateMessageMenu(eduimenu_s *parent, char *message, i32 highlighted) {
         static const u32 initial_colours[4]
-            __attribute__((aligned(16))) = {0x800000c0u, 0x80ff0000, 0x80808080, 0x80404040};
-        u32 colours[4] __attribute__((aligned(16)));
+            = {0x800000c0u, 0x80ff0000, 0x80808080, 0x80404040};
+        u32 colours[4];
         memcpy(colours, initial_colours, sizeof(colours));
         if (highlighted == 1)
             colours[0] = 0x8000c000u;
@@ -4243,7 +4243,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         edui_messagemenu->y = parent->y + 40;
     }
 
-    static __used__ i32 eduicbProcessGradPick(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad) {
+    static i32 eduicbProcessGradPick(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad) {
         (void)delta_time;
         edui_gradient_pick_s *gradient = static_cast<edui_gradient_pick_s *>(item);
         if (gradient->changed)
@@ -4379,7 +4379,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         eduiMenuAttach(menu, directory_menu);
     }
 
-    static __used__ i32 eduicbProcessFilePick(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad) {
+    static i32 eduicbProcessFilePick(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad) {
         (void)delta_time;
         auto *picker = static_cast<edui_file_pick_s *>(item);
         if ((pad->digital_buttons_pressed & EDUI_CURSOR_PRIMARY) || picker->reopen_directory) {
@@ -4479,7 +4479,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
             picker->keyboard_column = NuStrLen(textrow[picker->keyboard_row]) - 1;
     }
 
-    static __used__ i32 eduicbProcessTextPick(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad) {
+    static i32 eduicbProcessTextPick(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad) {
         auto *picker = static_cast<edui_textpicker_s *>(item);
         u32 modifiers;
         i32 key = NuKeyGet(&modifiers);
@@ -4577,7 +4577,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         return 0;
     }
 
-    static __used__ void cbMMEditorConfig(eduimenu_s *menu, eduiitem_s *, u32) {
+    static void cbMMEditorConfig(eduimenu_s *menu, eduiitem_s *, u32) {
         ed_cfg_menu->x = menu->x + 10;
         ed_cfg_menu->y = menu->y + 10;
         eduiMenuAttach(menu, ed_cfg_menu);
@@ -4804,7 +4804,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         }
     }
 
-    static __used__ i32 eduicbRenderProp(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
+    static i32 eduicbRenderProp(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
         char prefix[256];
         edui_prop_s *property = static_cast<edui_prop_s *>(item);
         f32 draw_x = x;
@@ -4883,7 +4883,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         return static_cast<i32>(height);
     }
 
-    static __used__ i32 eduicbRenderFilter(struct eduimenu_s *menu, struct eduiitem_s *item, i32 x, i32 y, i32 scale,
+    static i32 eduicbRenderFilter(struct eduimenu_s *menu, struct eduiitem_s *item, i32 x, i32 y, i32 scale,
                                            i32 selected) {
         return eduicbRenderProp(menu, item, x, y, scale, selected);
     }
@@ -4904,7 +4904,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
 
 }
 
-static __used__ void cbColourPickSel(eduimenu_s *menu, eduiitem_s *, u32) {
+static void cbColourPickSel(eduimenu_s *menu, eduiitem_s *, u32) {
     *cp_r = cp_item->red;
     *cp_g = cp_item->green;
     *cp_b = cp_item->blue;
@@ -4918,7 +4918,7 @@ extern "C" {
         eduiMenuDetach(menu);
     }
 
-    static __used__ void cbgpcfgPaste(eduimenu_s *menu, eduiitem_s *item, u32 value) {
+    static void cbgpcfgPaste(eduimenu_s *menu, eduiitem_s *item, u32 value) {
         edui_gradient_pick_s *picker = reinterpret_cast<edui_gradient_pick_s *>(item->data_ptr);
         edui_gradient_node_s *stage = picker->selected_stage;
         if (stage != nullptr) {
@@ -4933,7 +4933,7 @@ extern "C" {
         eduiMenuDestroy(menu);
     }
 
-    static __used__ void cbgpcfgCopy(eduimenu_s *menu, eduiitem_s *item, u32 value) {
+    static void cbgpcfgCopy(eduimenu_s *menu, eduiitem_s *item, u32 value) {
         edui_gradient_pick_s *picker = reinterpret_cast<edui_gradient_pick_s *>(item->data_ptr);
         edui_gradient_node_s *stage = picker->selected_stage;
         if (stage != nullptr) {
@@ -4954,7 +4954,7 @@ extern "C" {
         eduiMenuDestroy(menu);
     }
 
-    static __used__ void cbgpcfgDel(eduimenu_s *menu, eduiitem_s *item, u32 value) {
+    static void cbgpcfgDel(eduimenu_s *menu, eduiitem_s *item, u32 value) {
         edui_gradient_pick_s *picker = reinterpret_cast<edui_gradient_pick_s *>(item->data_ptr);
         if (picker->remove != nullptr)
             picker->remove(menu, item, value);
@@ -4964,7 +4964,7 @@ extern "C" {
         eduiMenuDestroy(menu);
     }
 
-    static __used__ void cbgpcfgAdd(eduimenu_s *menu, eduiitem_s *item, u32 value) {
+    static void cbgpcfgAdd(eduimenu_s *menu, eduiitem_s *item, u32 value) {
         edui_gradient_pick_s *picker = reinterpret_cast<edui_gradient_pick_s *>(item->data_ptr);
         edui_gradient_node_s *stage = picker->selected_stage;
         f32 time = 0.0f;
@@ -4984,7 +4984,7 @@ extern "C" {
         eduiMenuDestroy(menu);
     }
 
-    static __used__ void cbgpcfgCPPress(eduimenu_s *menu, eduiitem_s *item, u32 value) {
+    static void cbgpcfgCPPress(eduimenu_s *menu, eduiitem_s *item, u32 value) {
         edui_gradient_pick_s *picker = reinterpret_cast<edui_gradient_pick_s *>(item->data_ptr);
         if (picker->selected_stage != nullptr && (item->type == 10 || item->type == 11)) {
             edui_colour_pick_s *colour = reinterpret_cast<edui_colour_pick_s *>(item);
@@ -4996,12 +4996,12 @@ extern "C" {
         eduiMenuDestroy(menu);
     }
 
-    static __used__ void eduicbSelectDirectoryExit(eduimenu_s *menu, eduiitem_s *, u32) {
+    static void eduicbSelectDirectoryExit(eduimenu_s *menu, eduiitem_s *, u32) {
         eduiMenuDetach(menu);
         eduiMenuDestroy(menu);
     }
 
-    static __used__ void eduicbSelectDirectoryEntry(eduimenu_s *menu, eduiitem_s *item, u32 value) {
+    static void eduicbSelectDirectoryEntry(eduimenu_s *menu, eduiitem_s *item, u32 value) {
         if (!dir_list)
             return;
         if (item->data == 9999) {
@@ -5027,7 +5027,7 @@ extern "C" {
         eduiMenuDestroy(menu);
     }
 
-    static __used__ void eduicbDestroyDirectoryList(eduimenu_s *menu, eduimenu_s *) {
+    static void eduicbDestroyDirectoryList(eduimenu_s *menu, eduimenu_s *) {
         eduiMenuDetach(menu);
         eduiMenuDestroy(menu);
     }
@@ -5058,11 +5058,11 @@ extern "C" {
         eduiMenuDestroy(menu);
     }
 
-    static __used__ void cbmcfgCancel(eduimenu_s *menu, eduimenu_s *) {
+    static void cbmcfgCancel(eduimenu_s *menu, eduimenu_s *) {
         eduiMenuDetach(menu);
     }
 
-    static __used__ i32 eduicbRenderExpander(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
+    static i32 eduicbRenderExpander(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
         edui_expander_s *expander = static_cast<edui_expander_s *>(item);
         u32 button_colours[2] = {0xff000000, 0xffffffff};
         const f32 item_x = static_cast<f32>(x);
@@ -5782,7 +5782,7 @@ extern "C" {
         gp_cam.distance_speed = distance;
     }
 
-    static __used__ void cbmcfgCameraSpeed(eduimenu_s *, eduiitem_s *item, u32) {
+    static void cbmcfgCameraSpeed(eduimenu_s *, eduiitem_s *item, u32) {
         f32 divisor = 512.0f / static_cast<edui_slider_s *>(item)->value;
         f32 speed = 0.2f / divisor;
         edcamSetSpeed(speed, speed, speed, 1.0f / divisor);
@@ -7082,7 +7082,7 @@ void FS_GetDirList(char *path, char *filter, char *filter_out) {
     ++FS_NumFiles;
 
     char *next;
-    char entry[0x118] __attribute__((aligned(16)));
+    char entry[0x118];
     volatile char header[7];
     next = FS_FileList + 10;
     if (directory != 0) {
@@ -7441,7 +7441,7 @@ extern "C" void AddColourPick(eduimenu_s *parent, eduiitem_s *item, f32 *red, f3
 
 extern "C" void CreateColourPicker(void) {
     static i32 initialised;
-    const u32 colours[4] __attribute__((aligned(16))) = {0x80000000u, 0x800000ffu, 0x80808080u, 0x80f0f0f0u};
+    const u32 colours[4] = {0x80000000u, 0x800000ffu, 0x80808080u, 0x80f0f0f0u};
     if (initialised != 0)
         return;
 
