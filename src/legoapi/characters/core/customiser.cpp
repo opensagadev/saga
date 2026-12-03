@@ -148,11 +148,8 @@ void Customiser_DrawAccessories(CUSTOMISER *customiser, GameObject_s *object, nu
     const i32 joint = object->apiobj.character_data->player_config->helmet_locator;
     if (customiser != NULL && joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
         const i32 side = object->id != customiser->character_ids[0];
-        i32 next_category = 0;
-        CUSTOMPIECERESOURCE *next_resource = Accessory[side];
-        do {
-            CUSTOMPIECERESOURCE *resource = next_resource++;
-            const i32 category = next_category++;
+        for (i32 category = 0; category < 9; category++) {
+            CUSTOMPIECERESOURCE *resource = &Accessory[side][category];
             if (customiser->piece_counts[category] <= 0 || category == 2)
                 continue;
             if (category == 0) {
@@ -167,8 +164,6 @@ void Customiser_DrawAccessories(CUSTOMISER *customiser, GameObject_s *object, nu
             if (!NuSpecialExistsFn(special))
                 continue;
 
-            // Retail keeps both draw matrices on a 16-byte-aligned stack.
-
             if (matrices != NULL)
                 matrix = matrices[joint];
             else
@@ -180,7 +175,7 @@ void Customiser_DrawAccessories(CUSTOMISER *customiser, GameObject_s *object, nu
                 NuSpecialDrawAt(special, &reflection);
                 NuRndrEndReflectionRender();
             }
-        } while (next_category != 9);
+        }
     }
 }
 
