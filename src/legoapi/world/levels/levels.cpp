@@ -1105,7 +1105,7 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
             const i32 second = PlayerList[1];
             if (second == -1 || (CDataList[second].model_flags & 0x2000) == 0 || Collection_Got(second) == 0)
                 PlayerList[1] = PlayerList[0];
-            const i32 count = VehicleCollection.count_y < 340 ? VehicleCollection.count_y : 340;
+            const i32 count = VehicleCollection.count_y;
             for (i32 i = 0; i < count; ++i)
                 ids[i] = VehicleCollection.list[i].id;
             ids[count] = -1;
