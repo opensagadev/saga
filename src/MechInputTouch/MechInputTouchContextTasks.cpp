@@ -585,18 +585,19 @@ bool MechTouchTaskUseForce::Update() {
     target.Get()->GetPos(position, room);
     position.x -= player->apiobj.pos_x;
     position.z -= player->apiobj.pos_z;
-    GIZFORCE_s *force = object->GetGizForce();
     bool within_range = false;
-    if (force != NULL && !TouchHacks::CanUseGizForce(*player, *force)) {
-        return false;
+    GIZFORCE_s *force = object->GetGizForce();
+    if (force != NULL) {
+        const f32 distance_squared = position.x * position.x + position.z * position.z;
+        const f32 range = force->interaction_radius * 0.9f;
+        if (!TouchHacks::CanUseGizForce(*player, *force)) {
+            return false;
+        }
+        within_range = distance_squared < range * range;
     }
     if (object->GetTgtVoidPtr() == player->force_glow_object) {
         controller->button_was_pressed[3] = 1;
         return true;
-    }
-    if (force != NULL) {
-        const f32 range = force->interaction_radius * 0.9f;
-        within_range = position.x * position.x + position.z * position.z < range * range;
     }
     if (!within_range && MechTouchTaskGoTo::Update()) {
         return true;
