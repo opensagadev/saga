@@ -146,27 +146,24 @@ static void CC_jedi(NUFPAR *parser);
 static void CC_jump_move_speed_scale(NUFPAR *parser);
 static void CC_layer(NUFPAR *parser);
 
-// Retail lays the named-layer loop out first with the numeric loop and the
-// mask updates as cold out-of-line blocks; always_inline keeps fnsplit from
-// outlining the numeric loop.
-static inline __attribute__((always_inline)) i32 ParseLayerMask(NUFPAR *parser, u32 *mask) {
+static inline i32 ParseLayerMask(NUFPAR *parser, u32 *mask) {
     i32 count = 0;
     *mask = 0;
     if (charconfig.named_layers == 0) {
         while (NuFParGetWord(parser) != 0) {
             const u32 layer = NuAToI(parser->word_buf);
-            if (layer < 32) {
-                ++count;
-                *mask |= 1u << layer;
-            }
+            if (layer >= 32)
+                continue;
+            ++count;
+            *mask |= 1u << layer;
         }
     } else {
         while (NuFParGetWord(parser) != 0) {
             const i32 layer = LayerFromName(charconfig.runtime, parser->word_buf);
-            if (layer != -1) {
-                ++count;
-                *mask |= 1u << layer;
-            }
+            if (layer == -1)
+                continue;
+            ++count;
+            *mask |= 1u << layer;
         }
     }
     return count;
