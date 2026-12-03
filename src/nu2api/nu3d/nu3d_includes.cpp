@@ -3171,7 +3171,7 @@ static void DisplayListMaterialClipUpdate(nudisplayscene_s *scene) {
                 list->mtl_item->id = 0;
             else
                 list->mtl_item->id = 1;
-            if (static_cast<i32>(scene->nmtls) <= index + 1)
+            if (index + 1 >= static_cast<i32>(scene->nmtls))
                 return;
         }
     }
@@ -12817,10 +12817,10 @@ extern "C" {
     void NuCameraTransformView(NUVEC *view, NUVEC *world, i32 count, NUMTX *matrix) {
         NUMTX transform;
         NUVEC *end = world + count;
-        if (matrix == NULL)
-            transform = vmtx;
-        else
+        if (matrix != NULL)
             NuMtxMul(&transform, matrix, &vmtx);
+        else
+            transform = vmtx;
         while (world < end)
             NuVecMtxTransform(view++, world++, &transform);
     }
@@ -12828,10 +12828,10 @@ extern "C" {
     void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count, NUMTX *matrix) {
         NUVEC *end = world + count;
         NUMTX transform;
-        if (matrix == NULL)
-            transform = vpc_vport_mtx;
-        else
+        if (matrix != NULL)
             NuMtxMulH(&transform, matrix, &vpc_vport_mtx);
+        else
+            transform = vpc_vport_mtx;
         while (world < end)
             NuVecMtxTransformH(screen++, world++, &transform);
     }
@@ -12840,10 +12840,10 @@ extern "C++" {
 void NuCameraTransformScissorClip(nuvec_s *screen, nuvec_s *world, i32 count, numtx_s *matrix) {
     NUVEC *end = world + count;
     NUMTX transform;
-    if (matrix == NULL)
-        transform = vpc_sci_mtx;
-    else
+    if (matrix != NULL)
         NuMtxMulH(&transform, matrix, &vpc_sci_mtx);
+    else
+        transform = vpc_sci_mtx;
     while (world < end)
         NuVecMtxTransformH(screen++, world++, &transform);
 }
@@ -12852,10 +12852,10 @@ void NuCameraTransformScissorClip(nuvec_s *screen, nuvec_s *world, i32 count, nu
     void NuCameraTransformScreen(NUVEC *screen, NUVEC *world, i32 count, NUMTX *matrix) {
         NUMTX transform;
         NUVEC *end = world + count;
-        if (matrix == NULL)
-            transform = vpsmtx;
-        else
+        if (matrix != NULL)
             NuMtxMulH(&transform, matrix, &vpsmtx);
+        else
+            transform = vpsmtx;
         while (world < end)
             NuVecMtxTransformH(screen++, world++, &transform);
     }
@@ -12863,10 +12863,10 @@ void NuCameraTransformScissorClip(nuvec_s *screen, nuvec_s *world, i32 count, nu
     void NuCameraTransformScreenVU0(NUVEC4 *screen, NUVEC4 *world, i32 count, NUMTX *matrix) {
         NUMTX_ALIGNED16 transform; // The original realigns the frame for this matrix.
         NUVEC4 *end = world + count;
-        if (matrix == NULL)
-            transform = vpsmtx;
-        else
+        if (matrix != NULL)
             NuMtxMulVU0(&transform, matrix, &vpsmtx);
+        else
+            transform = vpsmtx;
         while (world < end)
             NuVec4MtxTransformHVU0(screen++, world++, &transform);
     }
@@ -16941,36 +16941,35 @@ extern "C" {
         list->mtl_last->next = buf->void_ptr;
 
         nudisplaylistitem_s *item;
-        if (mtl->tex_id < 1 || mtl->tex_id == list->state->tex_id) {
-            item = reinterpret_cast<nudisplaylistitem_s *>(buf->void_ptr);
-            buf->addr += 0x40;
-        } else {
-            auto *bytes = reinterpret_cast<u8 *>(buf->void_ptr);
+        if (mtl->tex_id > 0 && mtl->tex_id != list->state->tex_id) {
+            auto *nop = reinterpret_cast<nudisplaylistitem_s *>(buf->void_ptr);
             buf->addr += 0x60;
 
-            auto *nop = reinterpret_cast<nudisplaylistitem_s *>(bytes);
             nop[0].type = 0x87;
-            nop[0].id = 0;
             nop[0].next = nullptr;
+            nop[0].id = 0;
             nop[1].type = 0x87;
-            nop[1].id = 0;
             nop[1].next = nullptr;
+            nop[1].id = 0;
             list->state->tex_id = mtl->tex_id;
             item = nop + 2;
+        } else {
+            item = reinterpret_cast<nudisplaylistitem_s *>(buf->void_ptr);
+            buf->addr += 0x40;
         }
 
         item[0].type = 0x80;
-        item[0].id = 3;
         item[0].next = mtl;
+        item[0].id = 3;
         item[1].type = 0x87;
-        item[1].id = 0;
         item[1].next = nullptr;
+        item[1].id = 0;
         item[2].type = 0x87;
-        item[2].id = 0;
         item[2].next = nullptr;
+        item[2].id = 0;
         item[3].type = 0x8d;
-        item[3].id = 1;
         item[3].next = nullptr;
+        item[3].id = 1;
 
         list->mtl_last = item + 3;
         list->state->mtl = mtl;
@@ -19490,8 +19489,7 @@ extern "C" void NuTimeBarInitEx(VARIPTR *buffer, VARIPTR unused_buffer) {
     NuTimeBarCreateSetEx(buffer, unused_buffer, NULL);
 
     NuTimeBar_FrameOutMtl = NuMtlCreate(1);
-    u8 *attributes = reinterpret_cast<u8 *>(&NuTimeBar_FrameOutMtl->attribs);
-    attributes[0] = static_cast<u8>((attributes[0] & 0xf0) | 2);
+    NuTimeBar_FrameOutMtl->attribs.alpha_mode = 2;
     NuMtlUpdate(NuTimeBar_FrameOutMtl);
     NuTimeBar_Initialised = 1;
 }
