@@ -1065,15 +1065,12 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
         return false;
     }
 
-    bool dispatch = object.id == id_TRAININGREMOTE;
-    if ((!dispatch) && object.character_context != LEGOCONTEXT_JUMP &&
-        object.character_context != LEGOCONTEXT_BIGJUMP) {
-        dispatch = object.apiobj.field_0x27d != 0 || VehicleArea != 0 ||
-                   (object.apiobj.character_data->model_flags & 0x2000) != 0 || object.field_0xe31 == 1;
-    }
-    if (!dispatch) {
-        if ((object.apiobj.character_data->model_flags & 0x8000) != 0 && (object.id != id_WATTO) &&
-            object.field_0xe31 != 1) {
+    if (object.id != id_TRAININGREMOTE &&
+        (object.character_context == LEGOCONTEXT_JUMP || object.character_context == LEGOCONTEXT_BIGJUMP ||
+         (object.apiobj.field_0x27d == 0 && VehicleArea == 0 &&
+          (object.apiobj.character_data->model_flags & 0x2000) == 0 && object.field_0xe31 != 1))) {
+        if (object.apiobj.character_data != NULL && (object.apiobj.character_data->model_flags & 0x8000) != 0 &&
+            object.id != id_WATTO && object.field_0xe31 != 1) {
             object.touch_jump = 1;
             return true;
         }
@@ -1148,13 +1145,16 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
             if (static_cast<i32>(target->GetCharacterObject()->apiobj.field_0x1f4) < 0) {
                 VuVec target_position;
                 target->GetPos(target_position, -1);
-                NUVEC direction = {player->apiobj.position.x - target_position.x, 0.0f,
-                                   player->apiobj.position.z - target_position.z};
-                NuVecNorm(&direction, &direction);
-                f32 scale = target->GetRadius() * 2.5f;
+                VuVec direction(player->apiobj.position.x - target_position.x, 0.0f,
+                                player->apiobj.position.z - target_position.z, 1.0f);
+                NuVecNorm(&direction.xyz, &direction.xyz);
+                const f32 scale = target->GetRadius() * 2.5f;
+                direction.x *= scale;
+                direction.y *= scale;
+                direction.z *= scale;
                 temporary_position.position =
-                    VuVec(target_position.x + direction.x * scale, target_position.y + direction.y * scale,
-                          target_position.z + direction.z * scale, 0.0f);
+                    VuVec(target_position.x + direction.x, target_position.y + direction.y,
+                          target_position.z + direction.z, 0.0f);
                 MechTouchTaskPlannedGoTo *task = new MechTouchTaskPlannedGoTo(*this, &temporary_position, NULL);
                 task->field_6fd = 1;
                 task->field_6fe = 1;
