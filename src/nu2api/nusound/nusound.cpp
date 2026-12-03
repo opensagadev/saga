@@ -122,11 +122,11 @@ NuSoundSystem *NuSoundSystem::Get() {
 void *NuSoundSystem::ReAllocMemory(NuSoundSystem::MemoryDiscipline encoded_address, u32 size, u32 unused) {
     (void)unused;
     void *address = reinterpret_cast<void *>(static_cast<usize>(encoded_address));
-    NuMemoryManager *manager = NuMemoryGet()->GetThreadMem();
-    u32 old_size = manager->GetBlockSize(address);
-    u32 alignment = manager->GetBlockAlignment(address);
+    u32 old_size = NuMemoryGet()->GetThreadMem()->GetBlockSize(address);
+    u32 alignment = NuMemoryGet()->GetThreadMem()->GetBlockAlignment(address);
     if (old_size < size) {
-        address = manager->_BlockReAlloc(address, size, alignment, 0, NULL, 0);
+        // The block is queried on the thread manager but reallocated from the scratch manager.
+        address = sScratchMemMgr->_BlockReAlloc(address, size, alignment, 0, NULL, 0);
     }
     return address;
 }
