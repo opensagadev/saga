@@ -5815,16 +5815,16 @@ static void creatureEditor_cbSetScriptParam(eduimenu_s *menu, eduiitem_s *item, 
         return;
     i32 index = item->data;
     f32 value = reinterpret_cast<edui_slider_s *>(item)->value;
-    if (value == aieditorsettings.current_script_params[index])
-        return;
-    aieditorsettings.current_script_params[index] = value;
-    u32 bit = static_cast<u32>(u64(2) << (index & 63));
-    aieditorsettings.current_script_flags |= bit;
-    creature->script_params[index] = value;
-    creature->flags = (creature->flags & ~0x1e) | aieditorsettings.current_script_flags;
-    if (menu != nullptr && reset_params_option == nullptr) {
-        reset_params_option =
-            eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, 1, 1, creatureEditor_cbResetParams, "Reset Params"));
+    if (value != aieditorsettings.current_script_params[index]) {
+        aieditorsettings.current_script_params[index] = value;
+        u32 bit = static_cast<u32>(u64(2) << index);
+        aieditorsettings.current_script_flags |= bit;
+        creature->script_params[index] = value;
+        creature->flags = (creature->flags & ~0x1e) | aieditorsettings.current_script_flags;
+        if (menu != nullptr && reset_params_option == nullptr) {
+            reset_params_option =
+                eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, 1, 1, creatureEditor_cbResetParams, "Reset Params"));
+        }
     }
 }
 
