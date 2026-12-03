@@ -23275,9 +23275,13 @@ extern "C" {
                     }
                 } else {
                     i32 interval = EdFileReadInt();
-                    AnimParams[slot].effect_intervals[effect] = interval > 0    ? interval * 60
-                                                                : interval == 0 ? 0
-                                                                                : -60 / interval;
+                    if (interval > 0) {
+                        AnimParams[slot].effect_intervals[effect] = interval * 60;
+                    } else if (interval < 0) {
+                        AnimParams[slot].effect_intervals[effect] = -60 / interval;
+                    } else {
+                        AnimParams[slot].effect_intervals[effect] = 0;
+                    }
                 }
                 AnimParams[slot].effect_flags[effect] = EdFileReadInt();
                 EdFileReadNuVec(reinterpret_cast<NUVEC *>(AnimParams[slot].effect_positions[effect]));
@@ -23323,8 +23327,8 @@ extern "C" {
         EdFileClose();
         edanim_page_used[page] = 1;
         edanim_page_scene[page] = scene;
-        edanim_next_param = count;
         edbits_anim_page = page;
+        edanim_next_param = count;
         edanim_particle_mode = 0;
         edanim_nearest = -1;
         edanim_nearest_param_id = -1;
