@@ -95,11 +95,11 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                 return;
             }
         }
-        if (object->apiobj.character_data->model_flags & 4) {
-            static_cast<LEVER_s *>(object->field_0x788)->baddie = 1;
-        } else {
+        if (!(object->apiobj.character_data->model_flags & 4)) {
             if (!(object->apiobj.character_data->model_flags & 0x200))
                 static_cast<LEVER_s *>(object->field_0x788)->goodie = 1;
+        } else {
+            static_cast<LEVER_s *>(object->field_0x788)->baddie = 1;
         }
         static_cast<LEVER_s *>(object->field_0x788)->flags_high |= 8;
         object->context_flags |= 0x40;
