@@ -1777,10 +1777,7 @@ void Hub_InitMiniKits(WORLDINFO_s *world) {
             kit->scale = 0.0f;
             kit->field_0x10 = 0.0f;
             kit->rotation = qrand();
-            for (HUBAREAINFO_s *info = HubAreaInfo; info->area_name != NULL; ++info) {
-                if (info->area != NULL && area_index == info->area->index)
-                    break;
-            }
+            Hub_FindAreaInfoByIndex(area_index); // retail keeps this dead lookup
             const f32 height = GameShadow(NULL, &kit->position, 5.0f, -1);
             if (height != 2000000.0f)
                 kit->position.y = height;
