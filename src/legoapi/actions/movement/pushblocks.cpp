@@ -1302,11 +1302,11 @@ void PushSeekComplete(pushblock_s *block, i32 index) {
 }
 
 void UpdatePushBlocks(void *world_ptr, void *, float) {
-    static f32 snap_time = 0.25f;
+    static f32 snaptime = 0.25f;
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
     if (!world || !world->push_block_count || !world->push_blocks)
         return;
-    snap_time = 0.25f;
+    snaptime = 0.25f;
     i32 target_seen = 0;
     for (i32 index = 0; index < world->push_block_count; ++index) {
         pushblock_s *p = &world->push_blocks[index];
@@ -1317,14 +1317,14 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
         GizObstacles_AddTrigger(p->position);
         if ((p->runtime_flags_0c8 & 0x81) == 0x81)
             p->runtime_flags_0c8 &= 0x3f;
-        if ((i8)p->runtime_flags_0c8 < 0)
+        if (p->knocked)
             p->flag_0c8_6 = 1;
         if ((p->runtime_flags_0c9 & 1) || (p->flags_0cb & 2))
             continue;
         if (p->snap_positions) {
             if (p->runtime_flags_0c9 & 2) {
-                if (p->snap_timer <= snap_time) {
-                    f32 fraction = NU_SIN_LUT((i32)((p->snap_timer / snap_time) * 16384.0f + 49152.0f + 16384.0f));
+                if (p->snap_timer <= snaptime) {
+                    f32 fraction = NU_SIN_LUT((i32)((p->snap_timer / snaptime) * 16384.0f + 49152.0f + 16384.0f));
                     i32 ix = (p->packed_state_flags >> 15) & 7;
                     p->position->x = p->snap_origin.x + (p->snap_positions[ix].x - p->snap_origin.x) * fraction;
                     p->position->y = p->snap_origin.y + (p->snap_positions[ix].y - p->snap_origin.y) * fraction;
@@ -1344,7 +1344,8 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
             } else {
                 for (i32 i = 1; i < p->snap_position_count; ++i) {
                     NUVEC *target = &p->snap_positions[i];
-                    NUVEC delta = {target->x - p->position->x, target->y - p->position->y, target->z - p->position->z};
+                    NUVEC *pos = p->position;
+                    NUVEC delta = {target->x - pos->x, target->y - pos->y, target->z - pos->z};
                     f32 radius = p->snap_distance;
                     if (world->current_level == HOTHESCAPEB_LDATA &&
                         NuVecXZDistSqr(target, &hothbtestpos, NULL) < 0.0625f)
@@ -1362,8 +1363,8 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
                     p->runtime_flags_0c9 |= 2;
                     if (p->flags_0cb & 0x20)
                         p->flags_0cb |= 0x10;
-                    p->snap_origin.x = p->position->x;
-                    p->snap_origin.z = p->position->z;
+                    p->snap_origin.x = pos->x;
+                    p->snap_origin.z = pos->z;
                     for (i32 j = 0; j < p->end_position_count; ++j)
                         p->end_position_origins[j] = *NuSpecialGetDrawPos(&p->end_position_specials[j]);
                     p->snap_index = i;
@@ -1531,10 +1532,19 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
             continue;
         if (!(p->runtime_flags_0c9 & 4) && (p->runtime_flags_0c8 & 1))
             GameAudio_PlaySfx(72, p->position, GameAudio_GetPlrSfxBits(p->pushing_object), 0);
-        if (p->runtime_flags_0c9 & 0xc) {
-            if (p->flag_0c9_2) {
-                p->position->x = p->snap_origin.x;
-                p->position->z = p->snap_origin.z;
+        if (!(p->runtime_flags_0c9 & 0xc)) {
+            if (p->runtime_flags_0c8 & 1) {
+                if ((p->runtime_flags_0c8 & 3) == 1 && p->pushing_object)
+                    GameAudio_PlaySfx(71, &p->pushing_object->apiobj.collision_position,
+                                      GameAudio_GetPlrSfxBits(p->pushing_object), 0);
+                if (LEGOHINT_PUSHBLOCKS != -1 && p->pushing_object && (p->pushing_object->apiobj.flags_low & 0x81) == 0x81)
+                    Hint_SetComplete(LEGOHINT_PUSHBLOCKS);
+            }
+        } else {
+            NUVEC *pos = p->position;
+            if (p->runtime_flags_0c9 & 4) {
+                pos->x = p->snap_origin.x;
+                pos->z = p->snap_origin.z;
                 p->target_velocity.x = p->target_velocity.z = p->velocity.x = p->velocity.z = 0;
                 memcpy(p->extra_terrain_info, &p->previous_extra_terrain_info, 4);
                 p->runtime_flags_0c8 &= 0x3f;
@@ -1553,19 +1563,13 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
             }
             if (p->runtime_flags_0c9 & 8) {
                 p->ground_height = p->settled_height;
-                p->position->y = p->settled_height - p->bounds_min.y;
+                pos->y = p->settled_height - p->bounds_min.y;
                 p->target_velocity.y = p->velocity.y = 0;
                 p->runtime_flags_0c8 &= ~8;
                 p->runtime_flags_0c9 &= ~8;
-                p->ground_offset = (p->position->y + p->bounds_min.y) - p->settled_height;
+                p->ground_offset = (pos->y + p->bounds_min.y) - p->settled_height;
                 NuSpecialUpdate(&p->special);
             }
-        } else if (p->runtime_flags_0c8 & 1) {
-            if ((p->runtime_flags_0c8 & 3) == 1 && p->pushing_object)
-                GameAudio_PlaySfx(71, &p->pushing_object->apiobj.collision_position,
-                                  GameAudio_GetPlrSfxBits(p->pushing_object), 0);
-            if (LEGOHINT_PUSHBLOCKS != -1 && p->pushing_object && (p->pushing_object->apiobj.flags_low & 0x81) == 0x81)
-                Hint_SetComplete(LEGOHINT_PUSHBLOCKS);
         }
     }
     for (i32 index = 0; index < world->push_block_count; ++index) {
