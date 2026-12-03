@@ -98,9 +98,11 @@ void FreeTorpedoPacket(TORPEDOPACKET_s **packet) {
 void DropTorpedoPickups(TORPEDOPACKET_s *packet, i32 count) {
     if (count == 0 || packet == NULL)
         return;
-    count = MIN(count, packet->count);
-    if (count < 0)
+    if (count > packet->count) {
+        count = packet->count;
+    } else if (count < 0) {
         return;
+    }
     for (i32 index = 1; index <= count; ++index) {
         AddPickups(0, 0, 1, 0, &packet->pickup_positions[packet->count - index], &v010, 5.0f, -1, 1.0f, 2000000.0f,
                    NULL, 1, 0, true);
