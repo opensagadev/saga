@@ -4797,7 +4797,7 @@ __used__ static i32 Action_UseForce(AISYS *, AISCRIPTPROCESS *processor, AIPACKE
     if (force == NULL) {
         return 1;
     }
-    if ((force->progress_flags & GIZFORCE_PROGRESS_ENABLED) == 0) {
+    if (!force->progress_enabled) {
         return 0;
     }
 

@@ -7093,7 +7093,7 @@ static void ForceGlowCode(GameObject_s *object, i32 model) {
     switch (object->force_glow_kind) {
         case 0: {
             GIZFORCE_s *force = static_cast<GIZFORCE_s *>(object->force_glow_object);
-            if ((force->progress_flags & 1) == 0) {
+            if (!force->progress_enabled) {
                 ResetForceGlow(reinterpret_cast<PLAYERPACKET_s *>(object->player_packet));
                 return;
             }

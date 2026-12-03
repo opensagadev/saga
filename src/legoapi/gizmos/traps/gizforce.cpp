@@ -308,7 +308,7 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
         if (user != NULL) {
             being_used = true;
             GIZFORCEGROUP_s *group = force->group;
-            if (group != NULL && (force->progress_flags & GIZFORCE_PROGRESS_GROUP_MEMBER) == 0 &&
+            if (group != NULL && !force->progress_group_member &&
                 (group->field_0x24 & GIZFORCE_GROUP_ACTIVE) != 0 && user->character_context == 8) {
                 user->character_context = -1;
                 force->using_object->gizforce_target = NULL;
@@ -318,11 +318,11 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
         }
         force->state_being_used = being_used;
         force->using_object = NULL;
-        force->progress_flags &= static_cast<u8>(~GIZFORCE_PROGRESS_DRAW_ACTIVE);
+        force->progress_draw_active = 0;
         const i32 was_moving = force->anim_set->flag_stop_requested;
         if ((force->runtime_flags & GIZFORCE_RUNTIME_OFFSET_APPLIED) != 0 && force->field_0x50 == 0.0f) {
             offset.x = 0.0f;
-            if ((force->progress_flags & GIZFORCE_PROGRESS_GROUP_MEMBER) == 0) {
+            if (!force->progress_group_member) {
                 offset.y = 0.0f;
             } else {
                 offset.y = GameAnimSet_GetCompletionRatio(force->anim_set) * force->group->combined_height;
@@ -331,16 +331,16 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
             GameAnimSet_SetOffset(force->anim_set, &offset);
             force->runtime_flags &= static_cast<u8>(~GIZFORCE_RUNTIME_OFFSET_APPLIED);
         }
-        if ((force->progress_flags & GIZFORCE_PROGRESS_VISIBLE) == 0) {
+        if (!force->progress_visible) {
             continue;
         }
-        if ((force->progress_flags & GIZFORCE_PROGRESS_ENABLED) == 0) {
+        if (!force->progress_enabled) {
             continue;
         }
         if (force->anim_set == NULL) {
             continue;
         }
-        if ((force->progress_flags & GIZFORCE_PROGRESS_REVERSE_ACTIVE) != 0) {
+        if (force->progress_reverse_active) {
             continue;
         }
         if ((force->field_0xaa & GIZFORCE_STATE_DESTROYED_OR_THROWN) != 0) {
@@ -348,7 +348,7 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
         }
         if (NuCameraClipTestSphere(&force->position, force->radius, &numtx_identity) == 0) {
             force_sys->visible_forces[force_sys->visible_force_count++] = force;
-            force->progress_flags |= GIZFORCE_PROGRESS_DRAW_ACTIVE;
+            force->progress_draw_active = 1;
         }
 
         bool playing_forwards = false;
@@ -372,7 +372,7 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
             force->field_0x50 = 0.0f;
             if (!GizForce_AnimComplete(force)) {
                 GizForce_PlayBackwards(force);
-            } else if ((force->progress_flags & GIZFORCE_PROGRESS_GROUP_MEMBER) == 0 &&
+            } else if (!force->progress_group_member &&
                        ((force->config_flags & GIZFORCE_CONFIG_WAIT_FOR_FORCE_RANGE) != 0 ||
                         force->field_0x48 > 0.0f)) {
                 force->field_0x48 -= FRAMETIME;
@@ -389,7 +389,7 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
         } else {
             force->runtime_flags &= static_cast<u8>(~GIZFORCE_RUNTIME_COMPLETION_RELEASED);
             GizForce_PlayForwards(force);
-            if ((force->progress_flags & GIZFORCE_PROGRESS_ANIMATION_REVERSED) == 0) {
+            if (!force->progress_animation_reversed) {
                 force->field_0x48 = force->force_strength;
                 if (force->force_range > 0.0f && (force->runtime_flags & GIZFORCE_RUNTIME_FORCE_RANGE_COMPLETE) == 0 &&
                     force->anim_set->state == GAMEANIMSET_STATE_AT_END) {
@@ -417,7 +417,7 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
         if (force->field_0x50 > 0.0f) {
 
             offset.x = qrand() * (1.0f / 65535.0f) * 0.05f - 0.025f;
-            if ((force->progress_flags & GIZFORCE_PROGRESS_GROUP_MEMBER) == 0) {
+            if (!force->progress_group_member) {
                 offset.y = 0.0f;
             } else {
                 offset.y = GameAnimSet_GetCompletionRatio(force->anim_set) * force->group->combined_height;
@@ -437,7 +437,7 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
 
         if (force->anim_set->flag_no_visibility_test || was_moving || force->anim_set->flag_in_system_list) {
             if (force->group != NULL &&
-                ((force->progress_flags & GIZFORCE_PROGRESS_GROUP_MEMBER) != 0 || force->group->count < 8)) {
+                (force->progress_group_member || force->group->count < 8)) {
                 GizForce_AddToGroup(force);
                 force->group->field_0x24 |= GIZFORCE_GROUP_ACTIVE;
                 offset.x = 0.0f;
@@ -476,16 +476,16 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
             }
         } else if (force->anim_set->state != GAMEANIMSET_STATE_AT_END) {
             if (force->anim_set->state == GAMEANIMSET_STATE_AT_START &&
-                (force->progress_flags & GIZFORCE_PROGRESS_GROUP_MEMBER) != 0) {
+                force->progress_group_member) {
                 GizForce_RemoveFromGroup(force);
-                force->progress_flags &= static_cast<u8>(~GIZFORCE_PROGRESS_ANIMATION_REVERSED);
+                force->progress_animation_reversed = 0;
             }
         }
 
         if (force->anim_set->state == GAMEANIMSET_STATE_AT_END) {
-            if ((force->progress_flags & GIZFORCE_PROGRESS_GROUP_MEMBER) != 0) {
+            if (force->progress_group_member) {
                 if (GizForce_Complete(force) && user == NULL) {
-                    force->progress_flags |= GIZFORCE_PROGRESS_ANIMATION_REVERSED;
+                    force->progress_animation_reversed = 1;
                 }
             } else if (!(force->force_range > 0.0f &&
                          (force->runtime_flags & GIZFORCE_RUNTIME_FORCE_RANGE_COMPLETE) == 0) &&
@@ -545,7 +545,7 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
             (force->config_flags & GIZFORCE_CONFIG_HIT_TEST_MASK) != 0) {
             force_sys->hit_test_gizmos[force_sys->hit_test_gizmo_count++] = gizmo;
         }
-        if ((force->progress_flags & GIZFORCE_PROGRESS_DRAW_ACTIVE) != 0 && !GizForce_Complete(force)) {
+        if (force->progress_draw_active && !GizForce_Complete(force)) {
             if ((force->config_flags & 0x400) != 0) {
                 auto force_horizontal_range = force->horizontal_range;
                 for (GAMEANIMOBJ_s *object = force->anim_set->objects; object != NULL; object = object->next) {
@@ -609,7 +609,7 @@ static void GizForces_Draw(void *world_ptr, void *data, float) {
 
     GIZFORCE_s *force = force_sys->forces;
     for (i32 index = 0; index < force_sys->count; ++index, ++force) {
-        if ((force->progress_flags & GIZFORCE_PROGRESS_VISIBLE) == 0 || static_cast<i8>(force->progress_flags) >= 0 ||
+        if (!force->progress_visible || static_cast<i8>(force->progress_flags) >= 0 ||
             (force->room_id >= 0 && world->rooms_visible_ptr[force->room_id] == 0)) {
             continue;
         }
@@ -658,8 +658,8 @@ static char *GizmoForce_GetGizmoName(GIZMO *gizmo) {
 
 static i32 GizmoForce_GetOutput(GIZMO *gizmo, i32 output_index, i32 ignore_activation_state) {
     GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
-    const bool active = ((force->progress_flags & GIZFORCE_PROGRESS_VISIBLE) != 0 || force->blowup_type != -1) &&
-                        (force->progress_flags & GIZFORCE_PROGRESS_ENABLED) != 0;
+    const bool active = (force->progress_visible || force->blowup_type != -1) &&
+                        force->progress_enabled;
     if (!active && ignore_activation_state == 0) {
         return 0;
     }
@@ -758,7 +758,7 @@ static void GizmoForce_Activate(GIZMO *gizmo, i32 activate) {
             force->position = force->file_position;
             GameAnimSet_GetCentreAndRadius(force->anim_set, &force->position, &force->radius, 2, 1, 1);
         } else {
-            force->progress_flags &= static_cast<u8>(~GIZFORCE_PROGRESS_ENABLED);
+            force->progress_enabled = 0;
         }
     }
 }
@@ -839,9 +839,9 @@ static i32 GizForces_HitBody(void *world_ptr, GIZFORCE_s *force, i32 player_inde
 }
 
 static inline i32 GizForces_Hit(void *world_ptr, GIZFORCE_s *force, NUVEC *, i32, i32 player_index) {
-    if ((force->progress_flags & GIZFORCE_PROGRESS_VISIBLE) == 0)
+    if (!force->progress_visible)
         return 0;
-    if ((force->progress_flags & GIZFORCE_PROGRESS_ENABLED) == 0)
+    if (!force->progress_enabled)
         return 0;
     if ((force->state_flags & GIZFORCE_STATE_DESTROYED_OR_THROWN) != 0)
         return 0;
@@ -919,9 +919,9 @@ static i32 *GizForces_GetBestBoltTarget(GIZMOSET *set, float *result_distance, N
     do {
         GIZMO *gizmo = system->hit_test_gizmos[i];
         GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
-        if ((force->progress_flags & GIZFORCE_PROGRESS_VISIBLE) == 0)
+        if (!force->progress_visible)
             continue;
-        if ((force->progress_flags & GIZFORCE_PROGRESS_ENABLED) == 0)
+        if (!force->progress_enabled)
             continue;
         if ((force->state_flags & GIZFORCE_STATE_DESTROYED_OR_THROWN) != 0)
             continue;
@@ -996,9 +996,9 @@ static i32 GizForces_BoltHit(void *world_ptr, void *data, void *object_ptr, NUVE
     f32 nearest_distance = 1000000000.0f;
     for (i32 index = 0; index < force_sys->hit_test_gizmo_count; ++index) {
         GIZFORCE_s *force = static_cast<GIZFORCE_s *>(force_sys->hit_test_gizmos[index]->object);
-        if ((force->progress_flags & GIZFORCE_PROGRESS_VISIBLE) == 0)
+        if (!force->progress_visible)
             continue;
-        if ((force->progress_flags & GIZFORCE_PROGRESS_ENABLED) == 0)
+        if (!force->progress_enabled)
             continue;
         if ((force->state_flags & GIZFORCE_STATE_DESTROYED_OR_THROWN) != 0)
             continue;
@@ -1202,7 +1202,7 @@ static void GizForces_Reset(void *world_ptr, void *data, void *progress_ptr) {
                 }
 
                 GIZFORCE_s &force = force_sys->forces[force_index];
-                if ((force.progress_flags & GIZFORCE_PROGRESS_GROUP_MEMBER) == 0) {
+                if (!force.progress_group_member) {
                     if (force.group == NULL || force.group->count >= 8) {
                         continue;
                     }
@@ -1561,7 +1561,7 @@ GIZFORCE_s *GizForces_FindForce(WORLDINFO_s *world, char *name) {
 
 i32 GizForce_AnimComplete(GIZFORCE_s *force) {
     if (force != NULL && force->anim_set != NULL) {
-        if ((force->progress_flags & GIZFORCE_PROGRESS_ANIMATION_REVERSED) != 0) {
+        if (force->progress_animation_reversed) {
             if (force->anim_set->state == GAMEANIMSET_STATE_AT_START) {
                 return 1;
             }
@@ -1579,7 +1579,7 @@ void GizForce_PlayForwards(GIZFORCE_s *force) {
     if (force == NULL) {
         return;
     }
-    if ((force->progress_flags & GIZFORCE_PROGRESS_ANIMATION_REVERSED) == 0) {
+    if (!force->progress_animation_reversed) {
         GameAnimSet_SetRepeating(force->anim_set, 0);
         f32 speed = force->animation_speed;
         if (force->animation_speed < 0.0f) {
@@ -1613,7 +1613,7 @@ void GizForce_PlayBackwards(GIZFORCE_s *force) {
     if (force == NULL) {
         return;
     }
-    if ((force->progress_flags & GIZFORCE_PROGRESS_ANIMATION_REVERSED) == 0) {
+    if (!force->progress_animation_reversed) {
         GameAnimSet_SetRepeating(force->anim_set, 0);
         if (force->animation_speed < 0.0f) {
             GameAnimSet_Play(force->anim_set, -force->animation_speed * force->start_frame, 0);
