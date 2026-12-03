@@ -3002,14 +3002,14 @@ static NULSTHDR *g_overrideList;
 DECOMP_ASSERT(offsetof(NUMTL, shader_desc) + offsetof(NUSHADERMTLDESC, vtx_desc) == 0x1f0,
               "Material override vertex descriptor offset");
 
-static NUMTL *FindOverrideMaterial(NUMTL *original, const NUVERTEXDESCRIPTOR &descriptor, NUMTL *fallback = NULL) {
+static NUMTL *FindOverrideMaterial(NUMTL *original, const NUVERTEXDESCRIPTOR &descriptor) {
     for (NULNKHDR *node = NuLstGetNext(g_overrideList, NULL); node != NULL; node = NuLstGetNext(g_overrideList, node)) {
         MTL_OVERRIDE_RECORD *entry = reinterpret_cast<MTL_OVERRIDE_RECORD *>(node);
         if (entry->original == original && entry->material->shader_desc.vtx_desc.flags == descriptor.flags) {
             return entry->material;
         }
     }
-    return fallback;
+    return NULL;
 }
 
 i32 numtl_renderplane;
@@ -9987,8 +9987,8 @@ void NuQFntUTF8toQCode(NUQFNT *font, char *text, u16 *encoded) {
     if (font == NULL)
         return;
 
+    NUWCHAR16 character;
     while (*text != '\0') {
-        NUWCHAR16 character __attribute__((aligned(16)));
         text = reinterpret_cast<char *>(NuUnicodeCharFromUTF8(&character, reinterpret_cast<NUWCHAR8 *>(text)));
         *encoded = NuQFntEncodeUnicodeChar(font, character);
         if (*encoded == 0xffff)
@@ -10007,8 +10007,8 @@ f32 NuQFntPrintLenW(NUQFNT *font, u16 *text) {
     VUFNT *vufnt = static_cast<VUFNT *>(font);
     f32 x_scale = *vufnt->x_scale;
     f32 length = 0.0f;
-    u16 character;
-    while ((character = *text++) != 0) {
+    while (*text != 0) {
+        u16 character = *text++;
         f32 width;
         switch (character) {
             case '0':
@@ -10050,21 +10050,33 @@ f32 NuQFntPrintLenU(NUQFNT *font, char *text) {
     VUFNT *vufnt = static_cast<VUFNT *>(font);
     const f32 x_scale = *vufnt->x_scale;
     f32 length = 0.0f;
-    NUWCHAR8 *cursor = reinterpret_cast<NUWCHAR8 *>(text);
-    while (*cursor != '\0') {
-        NUWCHAR16 character __attribute__((aligned(16)));
-        cursor = NuUnicodeCharFromUTF8(&character, cursor);
+    while (*text != '\0') {
+        NUWCHAR16 character;
+        text = reinterpret_cast<char *>(NuUnicodeCharFromUTF8(&character, reinterpret_cast<NUWCHAR8 *>(text)));
         u16 qcode = NuQFntEncodeUnicodeChar(font, character);
         if (qcode == 0xffff)
             qcode = NuQFntEncodeUnicodeChar(font, '?');
 
         f32 width;
-        if (character == ' ' && nuqfnt_space_width != 0.0f) {
-            width = nuqfnt_space_width;
-        } else {
-            if (character >= '0' && character <= '9' && (NuQFntMode & 1) != 0)
-                qcode = NuQFntEncodeUnicodeChar(font, '0');
-            width = vufnt->glyphs[qcode].width;
+        switch (character) {
+            case '0':
+            case '1':
+            case '2':
+            case '3':
+            case '4':
+            case '5':
+            case '6':
+            case '7':
+            case '8':
+            case '9':
+                if ((NuQFntMode & 1) != 0)
+                    qcode = NuQFntEncodeUnicodeChar(font, '0');
+            default:
+                width = vufnt->glyphs[qcode].width;
+                break;
+            case ' ':
+                width = nuqfnt_space_width != 0.0f ? nuqfnt_space_width : vufnt->glyphs[qcode].width;
+                break;
         }
         length += width + vufnt->ic_gap;
     }
@@ -20573,7 +20585,13 @@ extern "C" {
     }
 
 extern "C" NUMTL *NuMtlFindVariantMtlFromDesc(NUMTL *original, NUVERTEXDESCRIPTOR descriptor) {
-    return FindOverrideMaterial(original, descriptor, original);
+    for (NULNKHDR *node = NuLstGetNext(g_overrideList, NULL); node != NULL; node = NuLstGetNext(g_overrideList, node)) {
+        MTL_OVERRIDE_RECORD *entry = reinterpret_cast<MTL_OVERRIDE_RECORD *>(node);
+        if (entry->original == original && entry->material->shader_desc.vtx_desc.flags == descriptor.flags) {
+            return entry->material;
+        }
+    }
+    return original;
 }
 
 extern "C" void NuMtlDestroy(NUMTL *mtl) {
