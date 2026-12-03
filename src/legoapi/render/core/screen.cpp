@@ -1107,19 +1107,17 @@ void DrawPauseFade() {
         return;
 
     f32 current = pause_fade;
+    i32 fade;
     if (Paused != 0 || NetPaused != 0) {
-        i32 fade = static_cast<i32>(current + FRAMETIME * 2.0f);
-        if (fade > 0) {
-            pause_fade = 1.0f;
-        } else {
-            pause_fade = static_cast<f32>(fade);
-        }
+        fade = static_cast<i32>(current + FRAMETIME * 2.0f);
+        if (fade > 0)
+            fade = 1;
     } else {
-        i32 fade = static_cast<i32>(current - FRAMETIME * 2.0f);
+        fade = static_cast<i32>(current - FRAMETIME * 2.0f);
         if (fade < 0)
             fade = 0;
-        pause_fade = static_cast<f32>(fade);
     }
+    pause_fade = static_cast<f32>(fade);
 }
 
 void ClearStill() {
