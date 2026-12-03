@@ -103,21 +103,17 @@ void SetLights(NUCOLOUR3 *colour0, NUVEC *direction0, NUCOLOUR3 *colour1, NUVEC 
     NuRndrSetAmbientLightPS(ambient_colour);
 }
 
-__attribute__((force_align_arg_pointer)) void SetLights_RTLDATA(rtldata_s *data, float scale) {
+void SetLights_RTLDATA(rtldata_s *data, float scale) {
     if (scale == 1.0f) {
         rtlSetLights(data);
         return;
     }
-    rtldata_s scaled __attribute__((aligned(16))) = *data;
-    scaled.intensity[0].r *= scale;
-    scaled.intensity[0].g *= scale;
-    scaled.intensity[0].b *= scale;
-    scaled.intensity[1].r *= scale;
-    scaled.intensity[1].g *= scale;
-    scaled.intensity[1].b *= scale;
-    scaled.intensity[2].r *= scale;
-    scaled.intensity[2].g *= scale;
-    scaled.intensity[2].b *= scale;
+    rtldata_s scaled = *data;
+    for (i32 i = 0; i < 3; i++) {
+        scaled.intensity[i].r *= scale;
+        scaled.intensity[i].g *= scale;
+        scaled.intensity[i].b *= scale;
+    }
     scaled.ambient.x *= scale;
     scaled.ambient.y *= scale;
     scaled.ambient.z *= scale;
@@ -138,8 +134,7 @@ void SetLevelLights(void *set, float scale) {
     NuRndrSetAmbientLightSpecular(&ambient);
 }
 
-// Retail realigns this stack frame for the temporary colour arrays.
-void __attribute__((force_align_arg_pointer)) SetPanelLights(float intensity) {
+void SetPanelLights(float intensity) {
     const f32 scale = 0.5f * intensity;
     NUCOLOUR3 scaled_colours[3];
     NUCOLOUR3 scaled_ambient;
@@ -357,7 +352,7 @@ void LightEverythingInEditor(void *light_set) {
     }
 }
 
-__attribute__((force_align_arg_pointer)) void SetCreatureLights(APIOBJECT_s *object) {
+void SetCreatureLights(APIOBJECT_s *object) {
     GameObject_s *owner = object->objptr;
 
     if (Cheats_CheckFlags(1) != 0) {
