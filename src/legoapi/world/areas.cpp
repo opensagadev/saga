@@ -360,7 +360,7 @@ struct LEVELDATA_s *Area_FindStatusLevel(AREADATA *area, i32 *indexDest) {
         *indexDest = -1;
     }
 
-    if (area == NULL || area->level_count == 0) {
+    if (area == NULL) {
         return NULL;
     }
 
@@ -385,17 +385,9 @@ LEVELDATA *Area_FindNextPlayLevel(i32 levelIdx) {
 
     if (areaIdx != -1) {
         AREADATA *area = &ADataList[areaIdx];
-        if (areaLevelIdx < area->level_count - 1) {
-            LEVELDATA *result = &LDataList[area->levels[areaLevelIdx]];
-            if ((result->flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) == 0) {
-                return result;
-            }
-            while (areaLevelIdx != area->level_count - 2) {
-                result = &LDataList[area->levels[areaLevelIdx + 1]];
-                ++areaLevelIdx;
-                if ((result->flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) == 0) {
-                    return result;
-                }
+        for (i32 i = areaLevelIdx; i < area->level_count - 1; i++) {
+            if ((LDataList[area->levels[i]].flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) == 0) {
+                return &LDataList[area->levels[i]];
             }
         }
     }

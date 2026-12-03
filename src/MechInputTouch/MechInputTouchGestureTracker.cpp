@@ -251,34 +251,28 @@ void MechInputTouchGestureTrackingSystem::RegisterGestureTracker(MechInputTouchG
         return;
     }
 
-    i32 insertion_index;
-    for (insertion_index = 0; insertion_index < 9; ++insertion_index) {
+    for (i32 insertion_index = 0; insertion_index < 9; ++insertion_index) {
         if (trackers[insertion_index].tracker == NULL || priority < trackers[insertion_index].priority) {
-            break;
+            for (i32 index = 9; index != insertion_index; --index) {
+                trackers[index] = trackers[index - 1];
+            }
+            trackers[insertion_index].tracker = &tracker;
+            trackers[insertion_index].priority = priority;
+            return;
         }
     }
-    if (insertion_index == 9) {
-        return;
-    }
-    for (i32 index = 9; index != insertion_index; --index) {
-        trackers[index] = trackers[index - 1];
-    }
-    trackers[insertion_index].tracker = &tracker;
-    trackers[insertion_index].priority = priority;
 }
 
 void MechInputTouchGestureTrackingSystem::UnregisterGestureTracker(MechInputTouchGestureTracker &tracker) {
-    i32 index = 0;
-    while (index < 9 && trackers[index].tracker != &tracker)
-        ++index;
-    if (index == 9)
-        return;
-    do {
-        trackers[index] = trackers[index + 1];
-        ++index;
-    } while (index != 9);
-    trackers[9].tracker = NULL;
-    trackers[9].priority = -1;
+    for (i32 index = 0; index < 9; ++index) {
+        if (trackers[index].tracker == &tracker) {
+            for (; index < 9; ++index)
+                trackers[index] = trackers[index + 1];
+            trackers[9].tracker = NULL;
+            trackers[9].priority = -1;
+            return;
+        }
+    }
 }
 
 void MechInputTouchGestureTrackingSystem::Update(NuInputTouchData const *data) {

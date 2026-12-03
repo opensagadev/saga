@@ -120,8 +120,7 @@ extern "C" void NuShaderObjectSetElementsfv_transpose(NUSHADEROBJECT *shader, i3
 
     switch (parameter.parameter_type) {
         case 1:
-            g_glConstantSetterTable[parameter.element_count_and_setter & 3](parameter.location + first_element, count,
-                                                                            values);
+            g_glConstantSetterTable[parameter.setter_class](parameter.location + first_element, count, values);
             break;
         case 2:
             glUniform4fv(parameter.location + first_element, count, values);
@@ -149,8 +148,7 @@ extern "C" void NuShaderObjectSetElementsfv(NUSHADEROBJECT *shader, i32 semantic
 
     switch (parameter.parameter_type) {
         case 1:
-            g_glConstantSetterTable[parameter.element_count_and_setter & 3](parameter.location + first_element, count,
-                                                                            values);
+            g_glConstantSetterTable[parameter.setter_class](parameter.location + first_element, count, values);
             break;
         case 2:
             glUniform4fv(parameter.location + first_element, count, values);
@@ -617,7 +615,7 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
             }
             case 23: {
                 values23[0] = material[0xfb] == 0 ? 1.0f : -1.0f;
-                g_glConstantSetterTable[parameter.element_count_and_setter & 3](parameter.location, 1, values23);
+                g_glConstantSetterTable[parameter.setter_class](parameter.location, 1, values23);
                 break;
             }
             case 24: {
@@ -654,12 +652,12 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
             }
             case 28: {
                 values28[0] = MaterialFloat(material, 0x114);
-                g_glConstantSetterTable[parameter.element_count_and_setter & 3](parameter.location, 1, values28);
+                g_glConstantSetterTable[parameter.setter_class](parameter.location, 1, values28);
                 break;
             }
             case 29: {
                 values29[0] = MaterialFloat(material, 0x118);
-                g_glConstantSetterTable[parameter.element_count_and_setter & 3](parameter.location, 1, values29);
+                g_glConstantSetterTable[parameter.setter_class](parameter.location, 1, values29);
                 break;
             }
             case 30: {
@@ -719,7 +717,7 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
             }
             case 40: {
                 values40[0] = (MaterialFloat(material, 0x150) - 1.0f) * 0.1f;
-                g_glConstantSetterTable[parameter.element_count_and_setter & 3](parameter.location, 1, values40);
+                g_glConstantSetterTable[parameter.setter_class](parameter.location, 1, values40);
                 break;
             }
             case 41:
@@ -752,7 +750,7 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
             }
             case 47: {
                 values47[0] = MaterialFloat(material, 0x154);
-                g_glConstantSetterTable[parameter.element_count_and_setter & 3](parameter.location, 1, values47);
+                g_glConstantSetterTable[parameter.setter_class](parameter.location, 1, values47);
                 break;
             }
             case 48: {
@@ -984,7 +982,7 @@ extern "C" void NuShaderObjectGLSLSetupMaterial(NUSHADEROBJECT *shader, struct n
 
             switch (parameter.parameter_type) {
                 case 1:
-                    g_glConstantSetterTable[parameter.element_count_and_setter & 3](parameter.location, count, values);
+                    g_glConstantSetterTable[parameter.setter_class](parameter.location, count, values);
                     break;
                 case 2:
                     glUniform4fv(parameter.location, count, values);

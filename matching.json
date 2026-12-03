@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.09192,
+    "fuzzy_match_percent": 86.12526,
     "total_code": "4722419",
-    "matched_code": "748833",
-    "matched_code_percent": 15.856979,
+    "matched_code": "753116",
+    "matched_code_percent": 15.947674,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7463,
-    "matched_functions_percent": 55.449886,
+    "matched_functions": 7484,
+    "matched_functions_percent": 55.60591,
     "total_units": 1
   },
   "text": {
@@ -17018,7 +17018,7 @@
           "address": 5246592,
           "offset": 4356624,
           "size": 602,
-          "match_percent": 91.993546
+          "match_percent": 100.0
         },
         {
           "name": "_ZN35MechInputTouchGestureTrackingSystem24UnregisterGestureTrackerER28MechInputTouchGestureTracker",
@@ -17026,7 +17026,7 @@
           "address": 5247200,
           "offset": 4357232,
           "size": 247,
-          "match_percent": 80.355934
+          "match_percent": 100.0
         },
         {
           "name": "_ZN35MechInputTouchGestureTrackingSystem11LookForDownER12GameObject_s",
@@ -20352,7 +20352,7 @@
           "address": 4544560,
           "offset": 3654592,
           "size": 293,
-          "match_percent": 92.710846
+          "match_percent": 99.96385
         },
         {
           "name": "_ZN11MechTouchUI6OnHoldER12GameObject_sR11TouchHolder",
@@ -20480,7 +20480,7 @@
           "address": 4548752,
           "offset": 3658784,
           "size": 197,
-          "match_percent": 99.69768
+          "match_percent": 99.976746
         },
         {
           "name": "_ZN23MechTouchUIPlayerButtonC2Ev",
@@ -20488,7 +20488,7 @@
           "address": 4548752,
           "offset": 3658784,
           "size": 197,
-          "match_percent": 99.69768
+          "match_percent": 99.976746
         },
         {
           "name": "_ZN23MechTouchUIPlayerButton14TriggerTagNextEv",
@@ -20656,7 +20656,7 @@
           "address": 4557488,
           "offset": 3667520,
           "size": 205,
-          "match_percent": 81.295456
+          "match_percent": 94.931816
         },
         {
           "name": "_ZN22MechTouchUIPauseButtonC2Ev",
@@ -20664,7 +20664,7 @@
           "address": 4557488,
           "offset": 3667520,
           "size": 205,
-          "match_percent": 81.295456
+          "match_percent": 94.931816
         },
         {
           "name": "_Z15DrawTouchPromptPcS_bb",
@@ -20712,7 +20712,7 @@
           "address": 4561184,
           "offset": 3671216,
           "size": 362,
-          "match_percent": 80.22619
+          "match_percent": 80.21429
         },
         {
           "name": "_ZN20MechTouchUITexButtonC2ERK5VuVecf",
@@ -20720,7 +20720,7 @@
           "address": 4561184,
           "offset": 3671216,
           "size": 362,
-          "match_percent": 80.22619
+          "match_percent": 80.21429
         },
         {
           "name": "_ZN20MechTouchUITexButton13UpdateTextureEs",
@@ -20736,7 +20736,7 @@
           "address": 4561600,
           "offset": 3671632,
           "size": 654,
-          "match_percent": 92.45217
+          "match_percent": 93.113045
         },
         {
           "name": "_ZN20MechTouchUITagButtonC2ER12GameObject_sR11TouchHolder",
@@ -20744,7 +20744,7 @@
           "address": 4561600,
           "offset": 3671632,
           "size": 654,
-          "match_percent": 92.45217
+          "match_percent": 93.113045
         },
         {
           "name": "_ZN20MechTouchUITagButton7FadeOutEv",
@@ -35701,7 +35701,7 @@
           "address": 2416064,
           "offset": 1526096,
           "size": 1013,
-          "match_percent": 67.73585
+          "match_percent": 68.721695
         },
         {
           "name": "_Z14GetTakeOverPosP12GameObject_sP7nuvec_s",
@@ -45374,7 +45374,7 @@
           "address": 4848480,
           "offset": 3958512,
           "size": 218,
-          "match_percent": 93.521126
+          "match_percent": 100.0
         },
         {
           "name": "_Z24Customiser_NextPieceLeftP10CUSTOMISERiiii",
@@ -45454,7 +45454,7 @@
           "address": 4856128,
           "offset": 3966160,
           "size": 255,
-          "match_percent": 78.8
+          "match_percent": 81.706665
         },
         {
           "name": "_Z33Customiser_RestoreModelTextureIDsP10CUSTOMISER",
@@ -45502,7 +45502,7 @@
           "address": 4860352,
           "offset": 3970384,
           "size": 132,
-          "match_percent": 89.55556
+          "match_percent": 100.0
         }
       ]
     },
@@ -58937,7 +58937,7 @@
           "address": 5093088,
           "offset": 4203120,
           "size": 133,
-          "match_percent": 85.90566
+          "match_percent": 87.50944
         },
         {
           "name": "_Z20Collection_ConfigurePcP9variptr_uS1_",
@@ -58969,7 +58969,7 @@
           "address": 5096704,
           "offset": 4206736,
           "size": 94,
-          "match_percent": 95.0
+          "match_percent": 100.0
         },
         {
           "name": "_Z17CollectIDUnlockedi",
@@ -58977,7 +58977,7 @@
           "address": 5096800,
           "offset": 4206832,
           "size": 305,
-          "match_percent": 52.30337
+          "match_percent": 59.258427
         },
         {
           "name": "_Z14Collection_Goti",
@@ -59017,7 +59017,7 @@
           "address": 5100528,
           "offset": 4210560,
           "size": 135,
-          "match_percent": 61.121952
+          "match_percent": 97.07317
         },
         {
           "name": "_Z20Collection_GetIDListP12COLLECTION_sjjPsPiS2_i",
@@ -59033,7 +59033,7 @@
           "address": 5101760,
           "offset": 4211792,
           "size": 33,
-          "match_percent": 61.25
+          "match_percent": 100.0
         }
       ]
     },
@@ -59160,7 +59160,7 @@
           "address": 1936928,
           "offset": 1046960,
           "size": 159,
-          "match_percent": 89.75
+          "match_percent": 100.0
         },
         {
           "name": "_Z17Batarang_MoveCodeP12GameObject_s",
@@ -59749,7 +59749,7 @@
           "address": 1925152,
           "offset": 1035184,
           "size": 3211,
-          "match_percent": 43.907352
+          "match_percent": 44.157352
         }
       ]
     },
@@ -60161,7 +60161,7 @@
           "address": 2062096,
           "offset": 1172128,
           "size": 250,
-          "match_percent": 86.63934
+          "match_percent": 100.0
         },
         {
           "name": "_Z14getMaxTorpedosP12GameObject_s",
@@ -60281,7 +60281,7 @@
           "address": 2071568,
           "offset": 1181600,
           "size": 394,
-          "match_percent": 83.360466
+          "match_percent": 98.06977
         }
       ]
     },
@@ -67352,7 +67352,7 @@
           "address": 2451728,
           "offset": 1561760,
           "size": 1760,
-          "match_percent": 10.899729
+          "match_percent": 51.85095
         },
         {
           "name": "_Z10EndMissionP12MISSIONSYS_sii",
@@ -81027,7 +81027,7 @@
           "address": 4681600,
           "offset": 3791632,
           "size": 147,
-          "match_percent": 92.22222
+          "match_percent": 100.0
         },
         {
           "name": "_Z22Area_FindNextPlayLeveli",
@@ -81035,7 +81035,7 @@
           "address": 4681760,
           "offset": 3791792,
           "size": 155,
-          "match_percent": 45.846153
+          "match_percent": 100.0
         },
         {
           "name": "_Z19SuperCounters_Reseti",
@@ -90450,7 +90450,7 @@
           "address": 3186080,
           "offset": 2296112,
           "size": 3196,
-          "match_percent": 92.27406
+          "match_percent": 94.90212
         },
         {
           "name": "NuShaderObjectGLSLCreate",
@@ -90990,7 +90990,7 @@
           "address": 2744528,
           "offset": 1854560,
           "size": 311,
-          "match_percent": 91.16304
+          "match_percent": 100.0
         },
         {
           "name": "_Z23DecompressTextureToRGBAPhjRS_",
@@ -90998,7 +90998,7 @@
           "address": 2744848,
           "offset": 1854880,
           "size": 687,
-          "match_percent": 92.028366
+          "match_percent": 92.3688
         },
         {
           "name": "_Z15CreateTexturePSv",
@@ -91062,7 +91062,7 @@
           "address": 2751728,
           "offset": 1861760,
           "size": 471,
-          "match_percent": 97.85586
+          "match_percent": 100.0
         },
         {
           "name": "_Z37NuIOS_CreateGLTexFromPlatformInMemoryPvPiS0_b",
@@ -91070,7 +91070,7 @@
           "address": 2752208,
           "offset": 1862240,
           "size": 186,
-          "match_percent": 16.632652
+          "match_percent": 37.34694
         },
         {
           "name": "_Z40NuIOS_CreateGLTexFromPlatfomSpecificFilePKc",
@@ -91094,7 +91094,7 @@
           "address": 2753072,
           "offset": 1863104,
           "size": 477,
-          "match_percent": 93.246376
+          "match_percent": 99.985504
         },
         {
           "name": "_Z25NuIOS_CreateGLTexFromHashj",
@@ -100010,7 +100010,7 @@
           "address": 995440,
           "offset": 105472,
           "size": 126,
-          "match_percent": 71.439026
+          "match_percent": 87.65854
         },
         {
           "name": "_ZN15NuMemoryManager18CalculateBlockSizeEj",
@@ -112527,7 +112527,7 @@
           "address": 3249552,
           "offset": 2359584,
           "size": 172,
-          "match_percent": 85.2381
+          "match_percent": 100.0
         },
         {
           "name": "_ZN13NuSoundSystem10FreeMemoryENS_16MemoryDisciplineEjj",
@@ -112631,7 +112631,7 @@
           "address": 3251888,
           "offset": 2361920,
           "size": 105,
-          "match_percent": 99.5
+          "match_percent": 100.0
         },
         {
           "name": "_ZN13NuSoundSystem13ReleaseSampleEP13NuSoundSample",
@@ -112791,7 +112791,7 @@
           "address": 3255136,
           "offset": 2365168,
           "size": 109,
-          "match_percent": 90.21951
+          "match_percent": 100.0
         },
         {
           "name": "_ZN13NuSoundSystem22SetDefaultRoutingTableEP19NuSoundRoutingTable",
@@ -112823,7 +112823,7 @@
           "address": 3255360,
           "offset": 2365392,
           "size": 69,
-          "match_percent": 83.91304
+          "match_percent": 100.0
         },
         {
           "name": "_ZN13NuSoundSystem12GetListenersEv",
@@ -112855,7 +112855,7 @@
           "address": 3255552,
           "offset": 2365584,
           "size": 556,
-          "match_percent": 94.77857
+          "match_percent": 100.0
         },
         {
           "name": "_ZN13NuSoundSystem17DetermineFileTypeE10NUFILETYPE",
@@ -112943,7 +112943,7 @@
           "address": 3258816,
           "offset": 2368848,
           "size": 242,
-          "match_percent": 99.74286
+          "match_percent": 99.98572
         },
         {
           "name": "_ZN13NuSoundSystem23GetNearestFocusListenerERK7NuEListI15NuSoundListener12DefaultElistERK5VuVecRf",
@@ -112951,7 +112951,7 @@
           "address": 3259072,
           "offset": 2369104,
           "size": 237,
-          "match_percent": 99.742424
+          "match_percent": 100.0
         },
         {
           "name": "_ZN13NuSoundSystem13AmplitudeTodBEf",
@@ -112983,7 +112983,7 @@
           "address": 3259568,
           "offset": 2369600,
           "size": 33,
-          "match_percent": 94.454544
+          "match_percent": 100.0
         },
         {
           "name": "_ZN13NuSoundSystem28GetNumAvailableOutputDevicesEv",
@@ -118648,7 +118648,7 @@
           "address": 3295600,
           "offset": 2405632,
           "size": 109,
-          "match_percent": 78.40625
+          "match_percent": 100.0
         },
         {
           "name": "_ZN22NuSoundStreamingSample6UnlockEv",
@@ -118800,7 +118800,7 @@
           "address": 3304016,
           "offset": 2414048,
           "size": 74,
-          "match_percent": 90.16
+          "match_percent": 100.0
         },
         {
           "name": "_ZN15NuSoundStreamer12RequestReCueEP22NuSoundStreamingSamplebf",

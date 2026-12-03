@@ -219,7 +219,7 @@ void Detonator_MoveCode(GameObject_s *object) {
         PlaySfx(const_cast<char *>("imp_thermalDet_attach"), &detonator->position);
         return;
     }
-    if (WORLD->lev_objs[0xec].active == 0 || static_cast<i8>(object->apiobj.flags_low) >= 0 ||
+    if (WORLD->lev_objs[0xec].active == 0 || !object->apiobj.is_player ||
         (object->apiobj.field_0x27d == 0 && object->field_0xe31 != 1) ||
         (ObjLandReady(object) == 0 && (CInfo[object->character_context].flags & 0x2000) == 0)) {
         object->field_0xde0 = 0.0f;

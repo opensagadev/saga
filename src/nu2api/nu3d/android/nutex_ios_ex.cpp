@@ -62,55 +62,58 @@ SAGA_HOST_HOOK void *NuIOS_AllocateDefaultTexturePixels(usize bytes) {
 i32 GetMipOffset(i32 width, i32 height, NUTEXFORMAT format, i32 depth, bool isCubemap, i32 mips, i32 targetMip,
                  i32 targetSlice);
 
-void GetTextureFormatInfo(NUTEXFORMAT texture, u32 &param_2, u32 &param_3) {
-    param_2 = 1;
-    switch (texture) {
+void GetTextureFormatInfo(NUTEXFORMAT format, u32 &block_size, u32 &bits_per_pixel) {
+    block_size = 1;
+    switch (format) {
         case NUTEX_DXT1:
         case NUTEX_DX1A:
-            param_2 = 4;
-            param_3 = 4;
+            block_size = 4;
+            bits_per_pixel = 4;
             return;
         case NUTEX_DXT2:
         case NUTEX_DXT3:
         case NUTEX_DXT4:
         case NUTEX_ETC1:
-            param_2 = 4;
-            param_3 = 8;
+            block_size = 4;
+            bits_per_pixel = 8;
             return;
         case NUTEX_DXT5:
-            param_2 = 4;
-            param_3 = 8;
+            block_size = 4;
+            bits_per_pixel = 8;
             return;
         case NUTEX_RGBA32:
-        case 0x72:
-        case 0x74:
-            param_3 = 0x20;
+        case NUTEX_RT_RGBX32:
+        case NUTEX_RT_RGBA32:
+        case NUTEX_RT_D24S8:
+        case NUTEX_RT_SHADOWMAP_DEPTH:
+        case NUTEX_RT_G16R16F:
+            bits_per_pixel = 32;
             return;
         case NUTEX_FLOAT16:
-        case 0x6e:
-        case 0x75:
-        case 0x76:
-            param_3 = 0x40;
+        case NUTEX_RT_A16B16G16R16:
+        case NUTEX_RT_HDR:
+        case NUTEX_RT_A16B16G16R16F:
+            bits_per_pixel = 64;
             return;
         case NUTEX_FLOAT32:
         case 0x13:
-            param_3 = 0x80;
+            bits_per_pixel = 128;
             return;
-        case 0x10:
-            param_3 = 8;
+        case NUTEX_L8:
+            bits_per_pixel = 8;
             return;
         case NUTEX_PVRTC2:
         case NUTEX_PVRTC2A:
-            param_2 = 8;
-            param_3 = 2;
+            block_size = 8;
+            bits_per_pixel = 2;
             return;
         case NUTEX_PVRTC4:
         case NUTEX_PVRTC4A:
-            param_2 = 8;
-            param_3 = 4;
+            block_size = 8;
+            bits_per_pixel = 4;
             return;
         case 0x6c:
-            param_3 = 0x10;
+            bits_per_pixel = 16;
             return;
     }
 }
@@ -148,13 +151,15 @@ i32 GetMipOffset(NuHardwareTexture *tex, i32 targetMip, i32 targetSlice, NUTEXFO
         tex->depth = 1;
     }
 
-    NUTEXFORMAT format = (overrideFormat != 0) ? overrideFormat : tex->format;
+    NUTEXFORMAT format = tex->format;
+    if (overrideFormat != 0)
+        format = overrideFormat;
     bool isAutoMode = (targetMip < 0 && targetSlice < 0);
 
     // Auto mode walks every mip of every slice; the limits replace the targets.
     if (isAutoMode) {
         targetMip = tex->mips;
-        targetSlice = (tex->flags & 1) ? 5 : tex->depth;
+        targetSlice = tex->is_cubemap ? 5 : tex->depth;
     }
 
     i32 currentSlice = 0;
@@ -163,7 +168,7 @@ i32 GetMipOffset(NuHardwareTexture *tex, i32 targetMip, i32 targetSlice, NUTEXFO
     while (true) {
         i32 innerMipLimit = targetMip;
 
-        if ((tex->flags & 1) && (currentSlice < targetSlice)) {
+        if (tex->is_cubemap && (currentSlice < targetSlice)) {
             innerMipLimit = tex->mips;
         }
 
@@ -189,7 +194,7 @@ i32 GetMipOffset(NuHardwareTexture *tex, i32 targetMip, i32 targetSlice, NUTEXFO
             currentMip++;
         }
 
-        if (!(tex->flags & 1) || currentSlice == targetSlice) {
+        if (!tex->is_cubemap || currentSlice == targetSlice) {
             break;
         }
 
@@ -205,13 +210,12 @@ void DecompressTextureToRGBA(unsigned char *ddsData, u32 size, unsigned char *&o
     NuMemoryManager *threadMem;
     static unsigned char *buffer = nullptr;
 
-    NuHardwareTexture tex;
-
     NUTEXFORMAT format;
     i32 width, height, depth;
     i32 mips;
     bool isCubemap;
     bool unkDesc;
+    NuHardwareTexture tex;
 
     NuDDSGetTextureDescription((char *)ddsData, format, width, height, depth, mips, isCubemap, &unkDesc);
 
@@ -223,18 +227,17 @@ void DecompressTextureToRGBA(unsigned char *ddsData, u32 size, unsigned char *&o
     tex.width = width;
     tex.height = height;
     tex.format = format;
+    tex.is_cubemap = isCubemap;
+    tex.unknown_flags = 0;
     tex.depth = depth;
-
-    tex.flags = (tex.flags & 0x80) | (isCubemap & 1);
-
     tex.lp_raw_data = nullptr;
     tex.lp_device_resource = nullptr;
     tex.data_size = 0;
     tex.ref_count = 0;
     tex.checksum = 0;
     tex.unknown = 0;
-    tex.mips = mips;
     tex.type = 0;
+    tex.mips = mips;
 
     ddsData += 128;
 
@@ -1044,33 +1047,32 @@ void UnlockTexturePS(u32 texID, void *pixels, i32 width, i32 height, i32 depth, 
 
 GLuint NuIOS_CreateGLTexFromMemoryDDS(void *ddsPointer, i32 *out_width, i32 *out_height) {
     GLuint texID = 0;
-    unsigned char *decompressedBuffer = nullptr;
-    unsigned char *pixelData = nullptr;
+    unsigned char *pixelData;
 
     NUTEXFORMAT format;
-    i32 mipCount = 0;
     i32 depth = 0;
+    i32 mipCount = 0;
     bool isCubemap = false;
     bool hasFourCC = false;
+    u32 glInternalFormat;
+    u32 glFormat;
+    u32 glType;
+    i32 bpp;
+    bool isCompressed;
+    NUTEXFORMAT nativeFormat;
 
     bool success = NuDDSGetTextureDescription((char *)ddsPointer, format, *out_width, *out_height, depth, mipCount,
                                               isCubemap, &hasFourCC);
 
     if (success && (*out_width != 0 || *out_height != 0 || mipCount > 1)) {
         texID = CreateTexturePS();
-        i32 bpp;
-        u32 glInternalFormat;
-        u32 glType;
-        u32 glFormat;
-        bool isCompressed;
-        NUTEXFORMAT nativeFormat;
 
         GetNativeTextureFormat(format, bpp, glInternalFormat, glType, glFormat, isCompressed, nativeFormat);
 
         pixelData = (unsigned char *)ddsPointer + sizeof(dds_header_s);
 
         if (format == NUTEX_DXT5) {
-            decompressedBuffer = nullptr;
+            unsigned char *decompressedBuffer = nullptr;
             DecompressTextureToRGBA((unsigned char *)ddsPointer, 0, decompressedBuffer);
 
             format = NUTEX_RGBA32;
@@ -1090,22 +1092,11 @@ GLuint NuIOS_CreateGLTexFromMemoryDDS(void *ddsPointer, i32 *out_width, i32 *out
 GLuint NuIOS_CreateGLTexFromPlatformInMemory(void *data, i32 *width, i32 *height, bool is_pvrtc) {
     const PLATFORMS_SUPPORTED platform = NuPlatform::Get()->GetCurrentPlatform();
     GLuint texture = 0;
-    if (is_pvrtc) {
+    if (is_pvrtc || platform == IOS_PLATFORM || platform == ANDROID_PVRTC_PLATFORM) {
         texture = NuIOS_CreateGLTexFromPVRInMemory(data, width, height);
-    } else {
-        switch (platform) {
-            case IOS_PLATFORM:
-            case ANDROID_PVRTC_PLATFORM:
-                texture = NuIOS_CreateGLTexFromPVRInMemory(data, width, height);
-                break;
-            case ANDROID_ATITC_PLATFORM:
-            case ANDROID_S3TC_PLATFORM:
-            case ANDROID_ETC1_PLATFORM:
-                texture = NuIOS_CreateGLTexFromMemoryDDS(data, width, height);
-                break;
-            default:
-                break;
-        }
+    } else if (platform == ANDROID_ATITC_PLATFORM || platform == ANDROID_S3TC_PLATFORM ||
+               platform == ANDROID_ETC1_PLATFORM) {
+        texture = NuIOS_CreateGLTexFromMemoryDDS(data, width, height);
     }
     if (texture != 0) {
         return texture;
@@ -1222,10 +1213,10 @@ GLuint NuIOS_CreateGLTexFromFile(const char *filename) {
     }
 
     GLuint texture = NuIOS_CreateGLTexFromPlatfomSpecificFile(fixed_filename);
-    if (texture != 0) {
-        return texture;
+    if (texture == 0) {
+        texture = NuIOS_CreateGLTexFromPlatfomSpecificForecPVR(filename);
     }
-    return NuIOS_CreateGLTexFromPlatfomSpecificForecPVR(filename);
+    return texture;
 }
 
 GLuint NuIOS_CreateGLTexFromHash(u32 hash) {

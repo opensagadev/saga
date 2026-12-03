@@ -125,7 +125,9 @@ void NuSoundStreamer::ShutdownThread() {
 }
 
 void NuSoundStreamer::ShutdownAll() {
-    for (NuListNodeBase *node = sStreamers.Head(); node != sStreamers.Tail(); node = node->GetNext()) {
+    NuListNodeBase *node = sStreamers.Head();
+    NuListNodeBase *end = sStreamers.Tail();
+    for (; node != end; node = node->GetNext()) {
         ((NuListNode<NuSoundStreamer *> *)node)->value->ShutdownThread();
     }
 }
@@ -446,11 +448,10 @@ stream_error:
 }
 
 bool NuSoundStreamingSample::IsLocked() const {
-    if (this->sound_buffers[0] != NULL && this->sound_buffers[0]->IsLocked()) {
-        return true;
-    }
-    if (this->sound_buffers[1] != NULL && this->sound_buffers[1]->IsLocked()) {
-        return true;
+    for (i32 i = 0; i < 2; i++) {
+        if (this->sound_buffers[i] != NULL && this->sound_buffers[i]->IsLocked()) {
+            return true;
+        }
     }
     return false;
 }

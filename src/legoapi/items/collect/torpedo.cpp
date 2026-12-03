@@ -98,9 +98,11 @@ void FreeTorpedoPacket(TORPEDOPACKET_s **packet) {
 void DropTorpedoPickups(TORPEDOPACKET_s *packet, i32 count) {
     if (count == 0 || packet == NULL)
         return;
-    count = MIN(count, packet->count);
-    if (count < 0)
+    if (count > packet->count) {
+        count = packet->count;
+    } else if (count < 0) {
         return;
+    }
     for (i32 index = 1; index <= count; ++index) {
         AddPickups(0, 0, 1, 0, &packet->pickup_positions[packet->count - index], &v010, 5.0f, -1, 1.0f, 2000000.0f,
                    NULL, 1, 0, true);
@@ -189,7 +191,7 @@ void Torpedo_UpdateJobbies(GameObject_s *object) {
     i32 player_index = -1;
     for (i32 index = 0; index < 2; ++index) {
         GameObject_s *player = Player[index];
-        if (player == NULL || (player->apiobj.flags_high & 0x10) == 0 || player->apiobj.field_0x287 != 0 ||
+        if (player == NULL || !player->apiobj.character || player->apiobj.field_0x287 != 0 ||
             !player->apiobj.player_controlled || (player->field_0xe20 & 0x20) != 0 || player->torpedo->count > 4 ||
             player->torpedo->steal_timer != 0.0f) {
             continue;
@@ -623,7 +625,7 @@ void DrawTorpedoTargetSprite(void *, unsigned char, float) {
 void DrawTorpedos(GameObject_s *object) {
     if (object->torpedo == NULL)
         return;
-    if (object->torpedo->target != NULL && static_cast<i8>(object->apiobj.flags_low) < 0)
+    if (object->torpedo->target != NULL && object->apiobj.is_player)
         DrawTorpedoTargetSprite(object->torpedo->target, object->torpedo->target_type,
                                 4.0f * object->force_glow_timer);
 
@@ -733,12 +735,22 @@ void Torpedo_Shoot(GameObject_s *object) {
     NUVEC direction;
     const i32 angle = static_cast<u16>(BoltSys->shoot_direction(object, &direction));
     NUMTX matrix;
-    matrix.m00 = matrix.m22 = NU_COS_LUT(angle);
+    matrix.m00 = NU_COS_LUT(angle);
+    matrix.m01 = 0.0f;
+    matrix.m02 = -NU_SIN_LUT(angle);
+    matrix.m03 = 0.0f;
+    matrix.m10 = 0.0f;
+    matrix.m11 = 1.0f;
+    matrix.m12 = 0.0f;
+    matrix.m13 = 0.0f;
     matrix.m20 = NU_SIN_LUT(angle);
-    matrix.m02 = -matrix.m20;
-    matrix.m11 = matrix.m33 = 1.0f;
-    matrix.m01 = matrix.m03 = matrix.m10 = matrix.m12 = matrix.m13 = 0.0f;
-    matrix.m21 = matrix.m23 = matrix.m30 = matrix.m31 = matrix.m32 = 0.0f;
+    matrix.m21 = 0.0f;
+    matrix.m22 = NU_COS_LUT(angle);
+    matrix.m23 = 0.0f;
+    matrix.m30 = 0.0f;
+    matrix.m31 = 0.0f;
+    matrix.m32 = 0.0f;
+    matrix.m33 = 1.0f;
 
     if (WORLD != NULL && WORLD->area != NULL && (WORLD->area->flags & AREAFLAG_BONUS_AREA) != 0)
         Bolt_Add(object, &position, &matrix, 16, 0);
