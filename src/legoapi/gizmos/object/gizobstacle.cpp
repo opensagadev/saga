@@ -54,7 +54,11 @@ namespace {
 
         for (i32 word = 0; word < GIZOBSTACLE_PROGRESS_WORDS; ++word) {
             progress->progress_flag_0[word] = 0xffffffff;
+        }
+        for (i32 word = 0; word < GIZOBSTACLE_PROGRESS_WORDS; ++word) {
             progress->progress_flag_1[word] = 0xffffffff;
+        }
+        for (i32 word = 0; word < GIZOBSTACLE_PROGRESS_WORDS; ++word) {
             progress->runtime_flag_0[word] = 0;
             progress->runtime_flag_2[word] = 0;
             progress->runtime_flag_3[word] = 0;
@@ -239,14 +243,12 @@ static void GizObstacles_Draw(void *world_ptr, void *data, float) {
 
     if (obstacle_sys != NULL) {
         GIZOBSTACLE_s *obstacle = obstacle_sys->obstacles;
-        if (obstacle_sys->count != 0) {
-            for (i32 index = 0; obstacle_sys->count > index; ++index, ++obstacle) {
-                if ((obstacle->progress_flags & GIZOBSTACLE_PROGRESS_FLAG_VISIBLE) != 0 &&
-                    (obstacle->room_id < 0 || world->rooms_visible_ptr[obstacle->room_id] != 0) &&
-                    static_cast<i8>(obstacle->runtime_flags) >= 0 &&
-                    (obstacle->config_flags & GIZOBSTACLE_CONFIG_DRAW_REFLECTION) != 0) {
-                    GameAnimSet_DrawReflection(obstacle->anim_set, 2, obstacle->reflection_alpha, NULL);
-                }
+        for (i32 index = 0; index < obstacle_sys->count; ++index, ++obstacle) {
+            if ((obstacle->progress_flags & GIZOBSTACLE_PROGRESS_FLAG_VISIBLE) != 0 &&
+                (obstacle->room_id < 0 || world->rooms_visible_ptr[obstacle->room_id] != 0) &&
+                static_cast<i8>(obstacle->runtime_flags) >= 0 &&
+                (obstacle->config_flags & GIZOBSTACLE_CONFIG_DRAW_REFLECTION) != 0) {
+                GameAnimSet_DrawReflection(obstacle->anim_set, 2, obstacle->reflection_alpha, NULL);
             }
         }
     }
@@ -329,9 +331,6 @@ static void GizmoObstacle_Activate(GIZMO *gizmo, i32 activate) {
         return;
     }
     GIZOBSTACLE_s *obstacle = static_cast<GIZOBSTACLE_s *>(gizmo->object);
-    if (obstacle == NULL) {
-        return;
-    }
 
     if (activate == 0) {
         obstacle->progress_flags &= static_cast<u8>(~GIZOBSTACLE_PROGRESS_FLAG_ENABLED);
@@ -404,8 +403,7 @@ static void GizmoObstacle_SetVisibility(GIZMO *gizmo, i32 visibility) {
         return;
     }
     GameAnimSet_SetVisibility(obstacle->anim_set, visibility);
-    obstacle->progress_flags = static_cast<u8>((obstacle->progress_flags & ~GIZOBSTACLE_PROGRESS_FLAG_VISIBLE) |
-                                               (visibility != 0 ? GIZOBSTACLE_PROGRESS_FLAG_VISIBLE : 0));
+    obstacle->progress_visible = visibility != 0;
 }
 
 static NUVEC *GizmoObstacle_GetPos(GIZMO *gizmo) {
@@ -432,7 +430,7 @@ static i32 GizObstacles_BoltHitPlat(void *world_ptr, void *data, BOLT *bolt, uns
     do {
         GIZOBSTACLE_s *obstacle = static_cast<GIZOBSTACLE_s *>(system->active_gizmos[index]->object);
         if ((obstacle->progress_flags & GIZOBSTACLE_PROGRESS_FLAG_VISIBLE) != 0 && obstacle->progress_enabled &&
-            obstacle->runtime_has_platform && static_cast<i8>(obstacle->runtime_flags) >= 0) {
+            (obstacle->runtime_flags & GIZOBSTACLE_RUNTIME_FLAG_HAS_PLATFORM) != 0 && (obstacle->runtime_flags & GIZOBSTACLE_RUNTIME_FLAG_DESTROYED) == 0) {
             for (GAMEANIMOBJ_s *object = obstacle->anim_set->objects; object != NULL; object = object->next) {
                 i16 *object_data = static_cast<i16 *>(object->object_data);
                 if (object_data[1] == bolt->hit_platform) {
@@ -761,6 +759,8 @@ static i32 GizObstacles_Load(void *world_ptr, void *data) {
     GIZOBSTACLE_s *obstacle_ptr = obstacle_sys->obstacles;
     for (i32 index = 0; index < obstacle_sys->count; ++index, ++obstacle_ptr) {
         GIZOBSTACLE_s &obstacle = *obstacle_ptr;
+        char blowup_name[32];
+        char sfx_name[64];
         EdFileRead(obstacle.name, sizeof(obstacle.name));
         EdFileReadNuVec(&obstacle.position);
 
@@ -821,7 +821,6 @@ static i32 GizObstacles_Load(void *world_ptr, void *data) {
                 obstacle.pickup_direction_y = EdFileReadShort();
                 EdFileReadNuVec(&obstacle.pickup_offset);
             } else {
-                char blowup_name[32];
                 const i32 name_length = static_cast<i8>(EdFileReadChar());
                 if (name_length != 0) {
                     EdFileRead(blowup_name, name_length);
@@ -846,7 +845,6 @@ static i32 GizObstacles_Load(void *world_ptr, void *data) {
         obstacle.start_sfx_id = -1;
         obstacle.stop_sfx_id = -1;
         if (version > 12) {
-            char sfx_name[32];
             if (GizmoFileReadName(sfx_name) != 0) {
                 obstacle.start_sfx_id = static_cast<i16>(GetSfxId(sfx_name));
             }
@@ -868,10 +866,11 @@ static void Gizobstacle_ReadAnimSetData(GAMEANIMOBJ_s *object, unsigned char ver
         return;
     }
 
-    u16 fallback_data = 0;
-    u16 *object_data = static_cast<u16 *>(object->object_data);
+    i16 fallback_data[2];
+    i16 *object_data = static_cast<i16 *>(object->object_data);
     if (object_data == NULL) {
-        object_data = &fallback_data;
+        memset(fallback_data, 0, sizeof(fallback_data));
+        object_data = fallback_data;
     }
 
     if (version > 7) {
@@ -904,19 +903,14 @@ static void GizObstacles_AddLevelSfx(void *, void *data, i32 *sfx_ids, i32 *sfx_
         return;
     }
     GIZOBSTACLE_s *obstacle = obstacle_sys->obstacles;
-    if (obstacle_sys->count == 0) {
-        return;
-    }
-    do {
+    for (index = 0; index < obstacle_sys->count; ++index, ++obstacle) {
         if (obstacle->start_sfx_id != -1) {
             AddLevelSfxFromId(obstacle->start_sfx_id, sfx_ids, sfx_count, max_sfx);
         }
         if (obstacle->stop_sfx_id != -1) {
             AddLevelSfxFromId(obstacle->stop_sfx_id, sfx_ids, sfx_count, max_sfx);
         }
-        ++index;
-        ++obstacle;
-    } while (obstacle_sys->count > index);
+    }
 }
 
 ADDGIZMOTYPE *GizObstacles_RegisterGizmo(i32 type_id) {
@@ -1019,9 +1013,9 @@ i32 GizObstacles_Hit(void *context, GIZOBSTACLE_s *obstacle, nuvec_s *, i32 play
         GameAnimSet_JumpToEnd(obstacle->anim_set);
         GizObstacle_EvalAveragePosAndRadius(obstacle, 2);
         GameAnimSet_SetVisibility(obstacle->anim_set, 0);
-        obstacle->runtime_flags |= 0x80;
+        obstacle->runtime_destroyed = 1;
     } else {
-        obstacle->runtime_flags |= 0x40;
+        obstacle->runtime_trigger_latched = 1;
     }
     if (player != -1 && static_cast<i8>(Player[player]->apiobj.field_0x1f8) < 0) {
         NewBuzz(Player[player]->pad_gamepad->pad, 0.1f, 0);
@@ -1095,8 +1089,9 @@ void GizObstacles_AddTrigger(nuvec_s *position) {
         return;
     }
     if (ngizobstacletriggers >= 16) {
-        AddGameMessage(const_cast<char *>("MAXGIZOBSTACLETRIGGERS needs increasing, ask a programmer!"), &v001, 0.4f,
-                       NULL, 0.4f, 200, 200, 200, 0x2080, 0.0f);
+        NUVEC message_position = v001;
+        AddGameMessage(const_cast<char *>("MAXGIZOBSTACLETRIGGERS needs increasing, ask a programmer!"),
+                       &message_position, 0.4f, NULL, 0.4f, 200, 200, 200, 0x2080, 0.0f);
         return;
     }
     gizobstacletriggers[ngizobstacletriggers++] = position;
@@ -1152,14 +1147,14 @@ static void GizObstacleUpdate_PushOnly(GIZOBSTACLE_s *) {
 }
 
 static void GizObstacleUpdate_AutoStart(GIZOBSTACLE_s *obstacle) {
-    if ((obstacle->config_flags & GIZOBSTACLE_CONFIG_ALWAYS_RUN_PROXIMITY) != 0) {
+    if ((obstacle->config_flags & GIZOBSTACLE_CONFIG_ALWAYS_RUN_PROXIMITY) == 0) {
+        if (obstacle->anim_set->state == GAMEANIMSET_STATE_AT_START ||
+            obstacle->anim_set->state == GAMEANIMSET_STATE_ACTIVE_BACKWARD) {
+            GizObstacle_PlayForwards(obstacle);
+        }
+    } else {
         obstacle->runtime_flags |= GIZOBSTACLE_RUNTIME_FLAG_BLOCKED;
         GizObstacleUpdate_Proximity(obstacle);
-        return;
-    }
-    if (obstacle->anim_set->state == GAMEANIMSET_STATE_AT_START ||
-        obstacle->anim_set->state == GAMEANIMSET_STATE_ACTIVE_BACKWARD) {
-        GizObstacle_PlayForwards(obstacle);
     }
 }
 

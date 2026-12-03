@@ -506,9 +506,7 @@ static i32 GizmoTurret_ActivateRev(GIZMO *gizmo, i32 active, i32 reverse) {
         turret->flags &= ~0x10;
         return active == 0;
     }
-    u8 active_flag = active == 0;
-    active_flag += active_flag;
-    turret->flags = static_cast<u8>((turret->flags & ~GIZTURRET_FLAG_ACTIVE) | active_flag);
+    turret->active = active == 0;
     return 1;
 }
 
@@ -541,7 +539,6 @@ static i32 GizTurrets_BoltHitPlat(void *world_ptr, void *system_ptr, BOLT *bolt,
     }
 
     GIZTURRET_s *turret = system->turrets;
-    auto bolt_hit_platform = bolt->hit_platform;
     for (i32 index = 0; index < system->count; ++index, ++turret) {
         if (!turret->visible)
             continue;
@@ -550,30 +547,32 @@ static i32 GizTurrets_BoltHitPlat(void *world_ptr, void *system_ptr, BOLT *bolt,
         if ((turret->flags & 0x30) != 0 || (turret->runtime_flags & 2) == 0)
             continue;
 
-        GAMEANIMOBJ_s *object = turret->anim_set->objects;
-        while (object != NULL) {
+        GAMEANIMOBJ_s *object;
+        for (object = turret->anim_set->objects; object != NULL; object = object->next) {
             GizTurretAnimObjectData *data = static_cast<GizTurretAnimObjectData *>(object->object_data);
-            if (data->platform_id == bolt_hit_platform) {
-                BOLTTYPE_s *bolt_type = BoltType_FindByID(bolt->type_id, static_cast<WORLDINFO_s *>(world_ptr));
-                i32 player_index;
-                i32 damage;
-                if (bolt->owner == NULL) {
-                    player_index = -1;
-                    damage = bolt_type->field_3c;
-                } else {
-                    if (((turret->behavior_flags & 0x10000) != 0 && bolt->owner->field_0xcc0 == NULL) ||
-                        ((turret->behavior_flags & 0x20000) != 0 && !bolt->owner->apiobj.player_controlled)) {
-                        damage = 0;
-                    } else {
-                        damage = bolt_type->field_3c;
-                    }
-                    player_index = bolt->owner->apiobj.field_0x27c;
-                }
-                GizTurrets_Hit(world_ptr, turret, &bolt->position, player_index, damage);
-                return 1;
-            }
-            object = object->next;
+            if (data->platform_id == bolt->hit_platform)
+                break;
         }
+        if (object == NULL)
+            continue;
+
+        BOLTTYPE_s *bolt_type = BoltType_FindByID(bolt->type_id, static_cast<WORLDINFO_s *>(world_ptr));
+        i32 player_index;
+        i32 damage;
+        if (bolt->owner == NULL) {
+            player_index = -1;
+            damage = bolt_type->field_3c;
+        } else {
+            if (((turret->behavior_flags & 0x10000) != 0 && bolt->owner->field_0xcc0 == NULL) ||
+                ((turret->behavior_flags & 0x20000) != 0 && !bolt->owner->apiobj.player_controlled)) {
+                damage = 0;
+            } else {
+                damage = bolt_type->field_3c;
+            }
+            player_index = bolt->owner->apiobj.field_0x27c;
+        }
+        GizTurrets_Hit(world_ptr, turret, &bolt->position, player_index, damage);
+        return 1;
     }
     return 0;
 }
@@ -1030,7 +1029,7 @@ static i32 GizTurrets_Load(void *world_ptr, void *system_ptr) {
             }
         }
         turret->field_0x134 = static_cast<i16>(EdFileReadShort());
-        if (version <= 4 && turret->anim_set != NULL) {
+        if (version <= 4) {
             i32 object_index = 0;
             for (GAMEANIMOBJ_s *object = turret->anim_set->objects; object != NULL;
                  object = object->next, ++object_index) {
@@ -1262,9 +1261,11 @@ i32 GizTurrets_UpdateHint(HINT_s *) {
 
     GIZTURRET_s *turret = system->turrets;
     for (i32 i = 0; i < system->count; ++i, ++turret) {
-        if ((turret->flags & 6) == 6 && (turret->behavior_flags & 0x4010) == 0x4000 && turret->field_0xe4 != NULL &&
-            !(36.0f <= NuVecDistSqr(&GameCam->pos, &turret->position, NULL))) {
-            return 1;
+        if ((turret->flags & 6) == 6 && (turret->behavior_flags & 0x4010) == 0x4000 && turret->field_0xe4 != NULL) {
+            f32 distance = NuVecDistSqr(&GameCam->pos, &turret->position, NULL);
+            if (distance < 36.0f) {
+                return 1;
+            }
         }
     }
     return 0;

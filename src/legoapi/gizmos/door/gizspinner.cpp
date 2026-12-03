@@ -112,8 +112,11 @@ i32 GizSpinner_GetNumOutputs(GIZMO *gizmo) {
 
 i32 GizSpinner_GetOutput(GIZMO *gizmo, i32 output_index, i32) {
     GIZSPINNER_s *spinner = static_cast<GIZSPINNER_s *>(gizmo->object);
+    if (spinner == NULL) {
+        return 0;
+    }
     i32 current_output = -1;
-    if (spinner != NULL && spinner->anim_set != NULL && spinner->primary_anim_obj != NULL &&
+    if (spinner->anim_set != NULL && spinner->primary_anim_obj != NULL &&
         spinner->primary_anim_obj->instance_animation != NULL) {
         f32 animation_length = spinner->primary_anim_obj->end_frame - spinner->primary_anim_obj->start_frame + 1.0f;
         f32 margin = animation_length / 40.0f;
@@ -369,9 +372,10 @@ static void GizSpinner_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *world_p
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
     if (world->spinners != NULL) {
         for (i32 index = 0; index < world->current_level->max_spinners; ++index) {
-            if ((world->spinners[index].flags & GIZSPINNER_FLAG_VALID) != 0 &&
-                NuStrLen(world->spinners[index].name) != 0) {
-                AddGizmo(gizmo_sys, type_id, NULL, &world->spinners[index]);
+            if ((world->spinners[index].flags & GIZSPINNER_FLAG_VALID) != 0) {
+                if (NuStrLen(world->spinners[index].name) != 0) {
+                    AddGizmo(gizmo_sys, type_id, NULL, &world->spinners[index]);
+                }
             }
         }
     }
@@ -1285,23 +1289,23 @@ i32 GizSpinner_Spin(GIZSPINNER_s *spinner, i32 context) {
             return 2;
         }
         speed = spinner->animation_speed;
-        if ((context == 0x1e && (flags & 2) != 0) || (context != 0x1e && (flags & 2) == 0)) {
-            flags |= 1;
+        if ((context == 0x1e && (flags & 2) == 0) || (context != 0x1e && (flags & 2) != 0)) {
+            spinner->state_flags = flags & ~1u;
         } else {
-            flags &= ~1u;
+            spinner->state_flags = flags | 1;
         }
     } else {
         if (GameAnimSet_IsAnimationReset(spinner->anim_set) != 0) {
             return 2;
         }
         speed = -spinner->animation_speed;
+        flags = spinner->state_flags;
         if ((context == 0x1f && (flags & 2) == 0) || (context != 0x1f && (flags & 2) != 0)) {
-            flags |= 1;
+            spinner->state_flags = flags | 1;
         } else {
-            flags &= ~1u;
+            spinner->state_flags = flags & ~1u;
         }
     }
-    spinner->state_flags = flags;
 
     u16 step = static_cast<u16>(0x10000 / spinner->type);
     if ((spinner->state_flags & 1) != 0) {
@@ -1428,8 +1432,7 @@ GIZSPINNER_s *GizSpinner_FindNearest(nuvec_s *position, WORLDINFO_s *world, f32 
     f32 nearest_distance;
     if (world->spinners != NULL) {
         nearest_distance = 1000000000.0f;
-        auto world_current_level = world->current_level;
-        for (i32 index = 0; index < world_current_level->max_spinners; ++index) {
+        for (i32 index = 0; index < world->current_level->max_spinners; ++index) {
             GIZSPINNER_s *spinner = &world->spinners[index];
             if ((spinner->flags & GIZSPINNER_FLAG_VALID) == 0) {
                 continue;

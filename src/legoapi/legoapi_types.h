@@ -2050,7 +2050,17 @@ struct GRABBER_s {
     f32 animation_timer;
     f32 platform_contact_timer; // 0x554
     u8 state;
-    u8 flags_559;
+    union {
+        u8 flags_559;
+        struct {
+            u8 grab_matrix_valid : 1;
+            u8 dropped : 1;
+            u8 switch_pending : 1;
+            u8 rotate : 1;
+            u8 shadow : 1;
+            u8 flag_559_reserved : 3;
+        };
+    };
     u16 yaw;
     u16 target_yaw;
     i16 character_id; // 0x55e
@@ -4280,7 +4290,8 @@ struct GIZBUILDIT_s {
         struct {
             u8 available_active : 1;
             u8 available_visible : 1;
-            u8 available_other : 6;
+            u8 available_interacting : 1;
+            u8 available_other : 5;
         };
     };
     union {
@@ -4553,10 +4564,46 @@ struct GIZMOBLOWUP_s {
             union {
                 u32 status_flags; // 0x9c, aggregate tested by the draw pass
                 struct {
-                    u8 output_flags;     // 0x9c, GIZMOBLOWUP_OUTPUT_FLAGS
-                    u8 visibility_flags; // 0x9d, GIZMOBLOWUP_VISIBILITY_FLAGS
-                    u8 state_flags;      // 0x9e, GIZMOBLOWUP_STATE_FLAGS
-                    u8 field_0x9f;       // 0x9f, secondary output/runtime flags
+                    union {
+                        u8 output_flags; // 0x9c, GIZMOBLOWUP_OUTPUT_FLAGS
+                        struct {
+                            u8 output_blown_up : 1;
+                            u8 output_punched : 1;
+                            u8 output_reserved : 6;
+                        };
+                    };
+                    union {
+                        u8 visibility_flags; // 0x9d, GIZMOBLOWUP_VISIBILITY_FLAGS
+                        struct {
+                            u8 visibility_reserved : 6;
+                            u8 visible : 1;
+                            u8 drawn : 1;
+                        };
+                    };
+                    union {
+                        u8 state_flags; // 0x9e, GIZMOBLOWUP_STATE_FLAGS
+                        struct {
+                            u8 state_active : 1;
+                            u8 state_delay_active : 1;
+                            u8 state_bit2 : 1;
+                            u8 state_repeat_animation : 1;
+                            u8 state_animation_playing : 1;
+                            u8 state_bit5 : 1;
+                            u8 state_repeating : 1;
+                            u8 state_activated : 1;
+                        };
+                    };
+                    union {
+                        u8 field_0x9f; // 0x9f, secondary output/runtime flags
+                        struct {
+                            u8 flag_9f_bit0 : 1;
+                            u8 flag_9f_bit1 : 1;
+                            u8 flag_9f_bit2 : 1;
+                            u8 flag_9f_bit3 : 1;
+                            u8 secondary_output : 1;
+                            u8 flag_9f_reserved : 3;
+                        };
+                    };
                 };
             };
         };
@@ -4869,7 +4916,15 @@ struct GIZPANEL_s {
             u8 baddie : 1;
         };
     };
-    GIZPANEL_DRAW_FLAGS draw_flags; // 0x69
+    union {
+        GIZPANEL_DRAW_FLAGS draw_flags; // 0x69
+        struct {
+            u8 alt_model : 1;
+            u8 no_shadow_reset : 1;
+            u8 legacy : 1;
+            u8 draw_reserved : 5;
+        };
+    };
     u8 field_0x6a[2];
     NUVEC floor_position;                       // 0x6c
     NUVEC target_offset;                        // 0x78

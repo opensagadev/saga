@@ -279,14 +279,10 @@ static void GizBuildIts_Draw(void *world_ptr, void *data, float) {
 static void GizBuildIts_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *, void *data) {
     GIZBUILDITSYS_s *buildit_sys = static_cast<GIZBUILDITSYS_s *>(data);
     if (buildit_sys != NULL) {
-        if (buildit_sys->count != 0) {
-            i32 i = 0;
-            do {
-                if (NuStrLen(buildit_sys->buildits[i].name) != 0) {
-                    AddGizmo(gizmo_sys, type_id, NULL, &buildit_sys->buildits[i]);
-                }
-                ++i;
-            } while (buildit_sys->count > i);
+        for (i32 i = 0; i < buildit_sys->count; ++i) {
+            if (NuStrLen(buildit_sys->buildits[i].name) != 0) {
+                AddGizmo(gizmo_sys, type_id, NULL, &buildit_sys->buildits[i]);
+            }
         }
     }
 }
@@ -322,7 +318,7 @@ static void GizBuildIts_StoreProgress(void *, void *data, void *progress_ptr) {
 
 GIZBUILDIT_s *GizBuildIt_Find(WORLDINFO_s *world, char *name) {
     GIZBUILDITSYS_s *buildit_sys = world->giz_buildit_sys;
-    if (buildit_sys != NULL && buildit_sys->count != 0) {
+    if (buildit_sys != NULL) {
         GIZBUILDIT_s *buildit = buildit_sys->buildits;
         for (i32 i = 0; i < world->giz_buildit_sys->count; ++i, ++buildit) {
             if (NuStrICmp(buildit->name, name) == 0) {
@@ -336,7 +332,9 @@ GIZBUILDIT_s *GizBuildIt_Find(WORLDINFO_s *world, char *name) {
 
 GIZBUILDIT_s *GizBuildIt_FindNearest(WORLDINFO_s *world, GameObject_s *player, BUILDIT_FIND_ENUM mode, i32 shadow) {
     GIZBUILDITSYS_s *system = world->giz_buildit_sys;
-    if (system == NULL || player == NULL)
+    if (system == NULL)
+        return NULL;
+    if (player == NULL)
         return NULL;
     NUVEC position = player->apiobj.collision_position;
     const f32 bottom = player->apiobj.lower_position.y;
@@ -727,7 +725,7 @@ void GizBuildIt_SetToEnd(GIZBUILDIT_s *buildit) {
         return;
     }
 
-    buildit->availability_flags |= GIZBUILDIT_AVAILABILITY_VISIBLE;
+    buildit->available_visible = 1;
     if (buildit->linked_buildit == NULL) {
         GameAnimSet_SetVisibility(buildit->anim_set, 1);
         GameAnimSet_JumpToEnd(buildit->anim_set);
@@ -739,9 +737,12 @@ void GizBuildIt_SetToEnd(GIZBUILDIT_s *buildit) {
         }
     }
 
+    buildit->built_object_count = 0;
+    if (buildit->anim_set != NULL) {
+        buildit->built_object_count = buildit->anim_object_count;
+    }
+    buildit->available_interacting = 0;
     buildit->builders_active = 0;
-    buildit->built_object_count = buildit->anim_set != NULL ? buildit->anim_object_count : 0;
-    buildit->availability_flags &= static_cast<u8>(~GIZBUILDIT_AVAILABILITY_INTERACTING);
     GizBuildIt_Finish(buildit);
 }
 
@@ -750,24 +751,24 @@ void GizBuildIt_SetToStart(GIZBUILDIT_s *buildit, i32 emit_debris, i32 keep_buil
         return;
     }
 
-    const u8 restored_built_count = keep_built_pieces != 0 ? buildit->built_object_count : 0;
+    const u8 restored_built_count =
+        keep_built_pieces != 0 && buildit->anim_object_count != 0 ? buildit->built_object_count : 0;
     const i32 first_piece_to_reset = restored_built_count;
     buildit->availability_flags |= GIZBUILDIT_AVAILABILITY_VISIBLE;
 
-    if (emit_debris != 0) {
-        for (i32 index = 0; index < buildit->anim_object_count; ++index) {
-            GIZBUILDITANIMDATA_s *data = static_cast<GIZBUILDITANIMDATA_s *>(buildit->anim_objects[index]->object_data);
-            if (index < buildit->built_object_count) {
-                AddGameDebris(WORLD->debris_sys, GizBuilditGDeb[qrand() / 0x2aab],
-                              reinterpret_cast<NUVEC *>(&data->end_mtx.m30));
-            }
+    for (i32 index = 0; index < buildit->anim_object_count; ++index) {
+        GIZBUILDITANIMDATA_s *data = static_cast<GIZBUILDITANIMDATA_s *>(buildit->anim_objects[index]->object_data);
+        if (emit_debris != 0 && index < buildit->built_object_count) {
+            AddGameDebris(WORLD->debris_sys, GizBuilditGDeb[qrand() / 0x2aab],
+                          reinterpret_cast<NUVEC *>(&data->end_mtx.m30));
         }
     }
 
     if (buildit->linked_buildit == NULL) {
         GameAnimSet_SetVisibility(buildit->anim_set, 1);
+        GAMEANIMOBJ_s **objects = buildit->anim_objects;
         for (i32 index = first_piece_to_reset; index < buildit->anim_object_count; ++index) {
-            GAMEANIMOBJ_s *object = buildit->anim_objects[index];
+            GAMEANIMOBJ_s *object = objects[index];
             object->instance_animation->playing = 0;
             object->instance_animation->ltime = object->start_frame;
         }
@@ -1077,8 +1078,7 @@ void GizBuildit_SetVisibility(GIZBUILDIT_s *buildit, i32 visible) {
     }
 
     GameAnimSet_SetVisibility(buildit->anim_set, visible);
-    buildit->availability_flags = static_cast<u8>((buildit->availability_flags & ~GIZBUILDIT_AVAILABILITY_VISIBLE) |
-                                                  (visible != 0 ? GIZBUILDIT_AVAILABILITY_VISIBLE : 0));
+    buildit->available_visible = visible != 0;
 }
 
 static void GizmoBuildit_SetVisibility(GIZMO *gizmo, i32 visible) {
@@ -1385,6 +1385,7 @@ void GizBuildIt_KillParts(GIZBUILDIT_s *buildit) {
         params.matrix = &matrix;
         params.velocity = &velocity;
         params.special = &object->special;
+        params.time_step = FRAMETIME;
         params.stop_fn = PartStop_Flickerer;
         params.draw_fn = PartDraw_Flickerer;
         params.field_3c = PartImpact_Brick;
@@ -1393,7 +1394,6 @@ void GizBuildIt_KillParts(GIZBUILDIT_s *buildit) {
         params.gravity = -4.0f;
         params.flags = 0x90;
         params.field_c4 = 1;
-        params.time_step = FRAMETIME;
         PART_s *part = AddPart(&params);
         if (part != NULL) {
             f32 random = static_cast<f32>(qrand()) * 1.5259021893143654e-05f;
