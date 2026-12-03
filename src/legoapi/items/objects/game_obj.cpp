@@ -573,7 +573,7 @@ void ManageGameObjects() {
                         AISysGetCharacterPathPos(WORLD->ai_sys, &object->apiobj, &object->ai, 0xff, 1);
                         GameObject_s *vehicle = object->takeover_source;
                         if (vehicle != NULL && (vehicle->field_0xcc0 == NULL || vehicle->field_0xcc0 == object) &&
-                            (vehicle->apiobj.field_0x1f8 & 0x1000) != 0 && vehicle->field_0x7a5 != 0x2b &&
+                            vehicle->apiobj.character && vehicle->field_0x7a5 != 0x2b &&
                             vehicle->apiobj.field_0x287 == 0) {
                             GetTakeOverPos(vehicle, &object->apiobj.position);
                             TakeOverGameObject(object, object->takeover_source, 0, 1);
@@ -614,7 +614,7 @@ void ManageGameObjects() {
                                             (creature->max_respawn_count - creature->min_respawn_count) / 9 +
                                         1;
                             if (limit <= object->ai_respawn_count) {
-                                object->apiobj.field_0x1f8 &= ~0x1000;
+                                object->apiobj.character = 0;
                                 object->ai.reset_mode = 4;
                                 continue;
                             }
@@ -628,7 +628,7 @@ void ManageGameObjects() {
                                 continue;
                             }
                         }
-                        object->apiobj.field_0x1f8 &= ~0x1000;
+                        object->apiobj.character = 0;
                         object->ai.reset_mode = 1;
                         f32 blend = 1.0f - (static_cast<f32>(static_cast<u32>(Game.difficulty)) - 1.0f) / 9.0f;
                         object->ai_spawn_delay =
@@ -735,7 +735,7 @@ void ManageGameObjects() {
                 if (object->ai_spawn_delay <= 0.0f) {
                     object->ai.reset_mode = 2;
                     object->ai_spawn_delay = 0.0f;
-                    object->apiobj.field_0x1f8 |= 0x1000;
+                    object->apiobj.character = 1;
                 }
                 continue;
             }
@@ -752,8 +752,7 @@ void ManageGameObjects() {
                     group->rows[3].is_alive == 0) {
                     DestroyAIGroup(group);
                 } else {
-                    auto group_member_count = group->member_count;
-                    for (i32 j = 0; j < group_member_count; ++j) {
+                    for (i32 j = 0; j < group->member_count; ++j) {
                         if (group->members[j] == &object->apiobj)
                             group->members[j] = NULL;
                     }
