@@ -229,7 +229,7 @@ void SetPodMergeAnims(ANIMPACKET_s *packet, i32 index) {
     a->frame = frame;
     float m = pod_animtime[index];
     a->time = m;
-    a->time_secondary = m;
+    a->time2 = m;
     a->field_0x44 = fabsf(pod_roll[index]);
 }
 
@@ -1505,17 +1505,19 @@ void PodRaceCReset(WORLDINFO_s *world) {
         case 3:
             podrace_section = 8;
             break;
-        default:
-            break;
     }
     pod_pacemaker = 0;
     PodRaceSnipersReset();
     CUTINFO *cs = CutScene_Find(world->cutscene_sys, "ep1_podrace_avalanche");
     if (cs != NULL) {
-        if (Lap == 2)
-            NewCutScene(cs, world->cutscene_sys, 0, 1);
-        else if (Lap == 3)
-            CutScene_SnapToEnd(cs);
+        switch (Lap) {
+            case 2:
+                NewCutScene(cs, world->cutscene_sys, 0, 1);
+                break;
+            case 3:
+                CutScene_SnapToEnd(cs);
+                break;
+        }
     }
 }
 
