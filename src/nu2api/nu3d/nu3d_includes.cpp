@@ -18585,16 +18585,12 @@ extern "C" i32 NuDisplayListAddRenderScene(void) {
     i32 count = 0;
     for (nusortpri_s *sp = mgr->sort_list; sp; sp = sp->sys_next) {
         nudisplayscene_s *sc = sp->display_scene;
-        if (sc == nullptr) {
-            // FX sortpri — carry over unless already captured this frame.
-            if ((*reinterpret_cast<u8 *>(&sp->flags) & 2) == 0) {
+        if (sc == nullptr || (sc->flags & NUDL_SCENE_FLAG_NEEDS_BUILD) == 0) {
+            // FX sortpri (no scene) or already-built scene — carry over unless
+            // already captured this frame.
+            if ((sp->flags & 2) == 0 && (sc == nullptr || (sc->flags & 6) != 0)) {
                 pris[count++] = sp;
-                *reinterpret_cast<u8 *>(&sp->flags) |= 2;
-            }
-        } else if ((sc->flags & NUDL_SCENE_FLAG_NEEDS_BUILD) == 0) {
-            if ((*reinterpret_cast<u8 *>(&sp->flags) & 2) == 0 && (sc->flags & 6) != 0) {
-                pris[count++] = sp;
-                *reinterpret_cast<u8 *>(&sp->flags) |= 2;
+                sp->flags |= 2;
             }
         } else if ((sc->flags & 2) != 0) {
             // Rebuild this sortpri's material chains into the stream buffer.
@@ -18639,22 +18635,21 @@ extern "C" i32 NuDisplayListAddRenderScene(void) {
         return -1;
     }
 
-    auto *rs = reinterpret_cast<nudisplaylistrenderscene_s *>((buf->addr + 3U) & ~0x3U);
-    mgr->front_render_scenes[mgr->nrender_scenes] = rs;
-    buf->addr = reinterpret_cast<usize>(rs + 1);
+    mgr->front_render_scenes[mgr->nrender_scenes] = BUFFER_ALLOC_T(buf, nudisplaylistrenderscene_s);
+    nudisplaylistrenderscene_s *rs = mgr->front_render_scenes[mgr->nrender_scenes];
     rs->nsort_pris = count;
     rs->sort_pris = pris;
 
-    if (mgr->dlist_2d.mtl_last == mgr->dlist_2d.first) {
-        rs->render_2d_first.type = kItemType_Terminator;
-        rs->render_2d_first.id = kItemId_Ret;
-        rs->render_2d_first.next = nullptr;
-    } else {
+    if (mgr->dlist_2d.mtl_last != mgr->dlist_2d.first) {
         mgr->dlist_2d.mtl_last->type = kItemType_Terminator;
         mgr->dlist_2d.mtl_last->id = kItemId_Ret;
         mgr->dlist_2d.mtl_last->next = nullptr;
         rs->render_2d_first = *mgr->dlist_2d.first;
         NuDisplayListReset(&mgr->dlist_2d);
+    } else {
+        rs->render_2d_first.type = kItemType_Terminator;
+        rs->render_2d_first.next = nullptr;
+        rs->render_2d_first.id = kItemId_Ret;
     }
 
     return mgr->nrender_scenes++;
