@@ -3004,13 +3004,13 @@ static void instNuGCutRigidSysRender(instNUGCUTSCENE_s *instance, float frame, i
 
     for (i32 i = 0; i < system->count; ++i) {
         NUGCUTRIGID_s *rigid = &system->rigids[i];
-        instNUGCUTRIGID_s *inst_rigid = &rigid_instance->rigids[i];
         if ((rigid->flags & 2) == 0) {
             continue;
         }
         if ((rigid->flags & 4) == 0) {
             continue;
         }
+        instNUGCUTRIGID_s *inst_rigid = &rigid_instance->rigids[i];
         if (rigid->state_animation != NULL &&
             StateAnimEvaluate(rigid->state_animation, &inst_rigid->state_index, &visible, frame) != 0) {
             if (visible != 0) {
