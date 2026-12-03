@@ -273,7 +273,8 @@ static __used__ void PartMove_VehiclePickup(PART_s *part, f32) {
     GameObject_s *object =
         FindNearestGameObject(&part->position, NULL, 0, 0.0f, 0.0f, -1, -1, 99, NULL, 0, NULL, false);
     if (object != NULL)
-        part->velocity.y = SeekValF(part->velocity.y, (object->apiobj.position.y - part->position.y) * 3.0f, 3.0f);
+        part->velocity.y =
+            SeekValF(part->velocity.y, (object->apiobj.collision_position.y - part->position.y) * 3.0f, 3.0f);
     part->position.x += part->velocity.x * gain * FRAMETIME;
     part->position.y += part->velocity.y * gain * FRAMETIME;
     part->position.z += part->velocity.z * gain * FRAMETIME;
@@ -881,9 +882,9 @@ void PowerUp_AddPart(NUVEC *position, NUVEC *velocity, f32 scale, f32 lifetime) 
     params.field_48 = PowerUp_UpdatePart;
     params.field_3c = PowerUp_ImpactPart;
     params.stop_fn = PartStop_Flickerer;
-    params.draw_fn = PowerUp_DrawPart;
     params.field_28 = 0xd0;
     params.flags = 0x256;
+    params.draw_fn = PowerUp_DrawPart;
     params.field_88 = lifetime;
     if (params.gravity == 0.0f)
         params.move_fn = PartMove_VehiclePickup;

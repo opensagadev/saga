@@ -735,15 +735,13 @@ void CharScenes_AreaLoad(APICHARACTERMODELLIST_s *list, variptr_u *buf, variptr_
 }
 
 nuhspecial_s *CharScene_FindHSpecial(WORLDINFO_s *world, i32 character_id) {
-    nuhspecial_s *special;
+    nuhspecial_s *special = NULL;
     if (CharScene_Area != NULL && CharScene_Area[character_id].scene != NULL) {
         special = &CharScene_Area[character_id].special_scene;
     } else if (world->minikit.character_scenes[character_id].scene != NULL) {
         special = &world->minikit.character_scenes[character_id].special_scene;
-    } else {
-        return NULL;
     }
-    if (NuSpecialExistsFn(special) == 0) {
+    if (special != NULL && NuSpecialExistsFn(special) == 0) {
         special = NULL;
     }
     return special;

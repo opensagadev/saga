@@ -1924,7 +1924,8 @@ i32 DrawPanel3DObjectNoAlpha(float x, float y, float z, float scale_x, float sca
     return 0;
 }
 
-void DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *matrix, float alpha) {
+// Retail always returns 0, even after drawing.
+i32 DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *matrix, float alpha) {
     if (!(alpha <= 0.0f)) {
         NUVEC scale = {1.0f / CameraZoom, 1.0f / CameraZoom, 1.0f / CameraZoom};
         NuMtxPreScale(matrix, &scale);
@@ -1933,6 +1934,7 @@ void DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *matrix, float alpha) {
             NuSpecialDrawAtAlpha(special, matrix, alpha);
         }
     }
+    return 0;
 }
 
 i32 DrawPanel3DObjectMtxNoAlpha(nuhspecial_s *special, numtx_s *matrix) {

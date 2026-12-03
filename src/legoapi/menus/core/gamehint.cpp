@@ -245,12 +245,14 @@ static __used__ i32 Move_UpdateHint(HINT_s *hint) {
     if (MechInputTouchSystem::s_baseControlMode == 0 || player == NULL || player->apiobj.field_0x27d == 0 ||
         player->field_0x7a5 != 0xff || VehicleArea != 0 || !TouchHacks::TouchControlsActive)
         return 0;
-    switch (hint->control_mode_ids[0]) {
-        case 0x5f1:
-        case 0x5f2:
-            return MechInputTouchSystem::s_actualTouchMode == 2;
-        case 0x5f3:
+    if (hint->control_mode_ids[0] == 0x5f1) {
+        if (MechInputTouchSystem::s_actualTouchMode == 2)
             return 1;
+    } else if (hint->control_mode_ids[0] == 0x5f2) {
+        if (MechInputTouchSystem::s_actualTouchMode == 2)
+            return 1;
+    } else if (hint->control_mode_ids[0] == 0x5f3) {
+        return 1;
     }
     return 0;
 }
@@ -258,12 +260,15 @@ static __used__ i32 Move_UpdateHint(HINT_s *hint) {
 static __used__ i32 PlayerButton_UpdateHint(HINT_s *hint) {
     if (WORLD == NULL || WORLD->area == HUB_ADATA || VehicleArea != 0)
         return 0;
-    if (hint->control_mode_ids[0] == 0x5f4) {
-        if (FreePlay == 0)
-            return 1;
-    } else if (hint->control_mode_ids[0] == 0x5f5) {
-        if (FreePlay != 0)
-            return 1;
+    switch (hint->control_mode_ids[0]) {
+        case 0x5f4:
+            if (FreePlay == 0)
+                return 1;
+            break;
+        case 0x5f5:
+            if (FreePlay != 0)
+                return 1;
+            break;
     }
     return 0;
 }
@@ -345,15 +350,15 @@ static __used__ void PlayerButton_PlayHint(HINT_s *) {
 }
 
 static __used__ i32 HatMachine_UpdateHint(HINT_s *hint) {
+    bool result = false;
     if (show_hatmachine_hint == 5 && hint->control_mode_ids[0] == 0x627) {
         show_hatmachine_hint = 0;
-        return TTab[0x627] != NULL;
-    }
-    if (show_hatmachine_hint == 6 && hint->control_mode_ids[0] == 0x628) {
+        result = TTab[0x627] != NULL;
+    } else if (show_hatmachine_hint == 6 && hint->control_mode_ids[0] == 0x628) {
         show_hatmachine_hint = 0;
-        return TTab[0x628] != NULL;
+        result = TTab[0x628] != NULL;
     }
-    return 0;
+    return result;
 }
 
 static __used__ i32 VehicleStuff_UpdateHint(HINT_s *hint) {
