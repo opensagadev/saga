@@ -2246,7 +2246,7 @@ static f32 Condition_TakeOverTargetInTriggerArea(AISYS *sys, AISCRIPTPROCESS *pr
             GameObject *target = object->takeover_target;
             if (sys->player_1 != NULL && target != NULL) {
                 u64 membership = target->apiobj.ai_area_mask;
-                if (((membership >> (index & 63)) & 1) != 0) {
+                if (((membership >> index) & 1) != 0) {
                     return 1.0f;
                 }
             }
