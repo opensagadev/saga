@@ -211,10 +211,11 @@ static void UpdateCustomPieceAnim(CUSTOMPIECEANIM *anim, u16 minimum, u16 maximu
             anim->elapsed = anim->duration;
             anim->hold_time = static_cast<f32>(qrand()) * 1.5259021893143654e-05f * 0.5f + 0.5f;
         }
-        i32 difference = RotDiff(anim->start_angle, anim->target_angle);
+        const u16 start_angle = anim->start_angle;
+        i32 difference = RotDiff(start_angle, anim->target_angle);
         f32 blend =
             1.0f - (NU_SIN_LUT(static_cast<i32>(anim->elapsed / anim->duration * 32768.0f + 16384.0f)) + 1.0f) * 0.5f;
-        anim->current_angle = static_cast<i32>(static_cast<f32>(difference) * blend + anim->start_angle);
+        anim->current_angle = static_cast<i32>(start_angle + static_cast<f32>(difference) * blend);
     } else {
         anim->hold_time -= FRAMETIME;
         if (anim->hold_time <= 0.0f) {
@@ -764,15 +765,22 @@ i32 Customiser_MenuAvailable(CUSTOMISER *customiser) {
     if (customiser == NULL || APICharacterLoaded(customiser->character_ids[0]) == NULL) {
         return 0;
     }
-    const i16 first_animation = customiser->animation_packets[0].requested_animation;
-    if (first_animation != 99 && first_animation != 190) {
-        return 0;
+    switch (customiser->animation_packets[0].requested_animation) {
+        case 99:
+        case 190:
+            break;
+        default:
+            return 0;
     }
     if (APICharacterLoaded(customiser->character_ids[1]) == NULL) {
         return 0;
     }
-    const i16 second_animation = customiser->animation_packets[1].requested_animation;
-    return second_animation == 99 || second_animation == 190;
+    switch (customiser->animation_packets[1].requested_animation) {
+        case 99:
+        case 190:
+            return 1;
+    }
+    return 0;
 }
 
 i32 Customise_GetToggleString(i32 index) {
