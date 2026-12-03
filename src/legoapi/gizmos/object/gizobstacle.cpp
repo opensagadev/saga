@@ -1013,9 +1013,9 @@ i32 GizObstacles_Hit(void *context, GIZOBSTACLE_s *obstacle, nuvec_s *, i32 play
         GameAnimSet_JumpToEnd(obstacle->anim_set);
         GizObstacle_EvalAveragePosAndRadius(obstacle, 2);
         GameAnimSet_SetVisibility(obstacle->anim_set, 0);
-        obstacle->runtime_flags |= 0x80;
+        obstacle->runtime_destroyed = 1;
     } else {
-        obstacle->runtime_flags |= 0x40;
+        obstacle->runtime_trigger_latched = 1;
     }
     if (player != -1 && static_cast<i8>(Player[player]->apiobj.field_0x1f8) < 0) {
         NewBuzz(Player[player]->pad_gamepad->pad, 0.1f, 0);
