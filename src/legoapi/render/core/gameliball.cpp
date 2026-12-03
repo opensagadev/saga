@@ -17386,11 +17386,7 @@ extern "C" {
             } else {
                 clump->unknown_25 = EdFileReadChar();
                 clump->unknown_26 = EdFileReadChar();
-                if (version == 5) {
-                    clump->kind = 1;
-                } else {
-                    clump->kind = EdFileReadChar();
-                }
+                clump->kind = version == 5 ? 1 : EdFileReadChar();
             }
 
             if (version < 4) {
@@ -17428,7 +17424,7 @@ extern "C" {
                     clump->field_42 = 1;
                     clump->field_43 = 1;
                     clump->field_44 = 0.05f;
-                } else {
+                } else if (clump->kind == 3) {
                     clump->field_42 = 0;
                     clump->field_43 = 0;
                     clump->field_44 = 0.0f;
@@ -17440,7 +17436,7 @@ extern "C" {
             }
 
             i32 skipped_individuals = 0;
-            if (clump->kind == 3) {
+            if (version >= 6 && clump->kind == 3) {
                 if (edgra_ind_clumps_used == EDGRA_MAX_INDIVIDUAL_CLUMPS) {
                     skipped_individuals = clump->element_count;
                     clump->element_count = 0;
@@ -17485,6 +17481,7 @@ extern "C" {
             } else {
                 edgra_page_vectors_valid[page] = 0;
             }
+            const i32 edit_mode = edbits_editmode;
             if (clump->element_count < 4) {
                 clump->element_count = 4;
             }
@@ -17492,9 +17489,9 @@ extern "C" {
             if (clump->special_index == -1) {
                 clump->element_count = 0;
             }
-            if (file_index % edgra_clumpthin != 0 && edbits_editmode == 0) {
+            if (file_index % edgra_clumpthin != 0 && edit_mode == 0) {
                 clump->element_count = 0;
-            } else if (edgra_elementthin != 1 && edbits_editmode == 0) {
+            } else if (edgra_elementthin != 1 && edit_mode == 0) {
                 clump->element_count = (clump->element_count + edgra_elementthin - 1) / edgra_elementthin;
             }
 
