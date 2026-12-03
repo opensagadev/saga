@@ -3002,14 +3002,14 @@ static NULSTHDR *g_overrideList;
 DECOMP_ASSERT(offsetof(NUMTL, shader_desc) + offsetof(NUSHADERMTLDESC, vtx_desc) == 0x1f0,
               "Material override vertex descriptor offset");
 
-static NUMTL *FindOverrideMaterial(NUMTL *original, const NUVERTEXDESCRIPTOR &descriptor, NUMTL *fallback = NULL) {
+static NUMTL *FindOverrideMaterial(NUMTL *original, const NUVERTEXDESCRIPTOR &descriptor) {
     for (NULNKHDR *node = NuLstGetNext(g_overrideList, NULL); node != NULL; node = NuLstGetNext(g_overrideList, node)) {
         MTL_OVERRIDE_RECORD *entry = reinterpret_cast<MTL_OVERRIDE_RECORD *>(node);
         if (entry->original == original && entry->material->shader_desc.vtx_desc.flags == descriptor.flags) {
             return entry->material;
         }
     }
-    return fallback;
+    return NULL;
 }
 
 i32 numtl_renderplane;
@@ -5413,7 +5413,7 @@ void NuDynamicLight::bindShaderResources(nushaderprogram_s *program) {
     PostBlurSetVertexParam(program, 0x8086, &parameters.x, 4);
     NUVEC4 split = {active_render_set_count == 1 ? 1000.0f : split_distances[1], 0, 0, 0};
     PostBlurSetVertexParam(program, 0x8088, &split.x, 4);
-    NUMTX bias __attribute__((aligned(16))) = {0.5f, 0, 0, 0, 0, -0.5f, 0, 0, 0, 0, 0.5f, 0, 0.5f, 0.5f, 0.5f, 1};
+    NUMTX bias = {0.5f, 0, 0, 0, 0, -0.5f, 0, 0, 0, 0, 0.5f, 0, 0.5f, 0.5f, 0.5f, 1};
     i32 semantic = 0x8e;
     for (i32 i = 0; i < active_render_set_count; ++i, semantic += 7) {
         RenderSet &set = render_sets[i];
@@ -6308,7 +6308,6 @@ extern "C" {
         u8 *data = static_cast<u8 *>(animation);
         const f32 duration = *reinterpret_cast<f32 *>(data);
         f32 clamped_frame;
-        i32 chunk;
         if (duration <= frame) {
             if (duration == 1.0f) {
                 time->time = 1.0f;
@@ -6319,17 +6318,15 @@ extern "C" {
             }
             clamped_frame = duration - 0.01f;
             time->time = clamped_frame;
-            chunk = (static_cast<i32>(clamped_frame) - 1) >> 5;
         } else if (frame < 1.0f) {
             clamped_frame = 1.0f;
             time->time = 1.0f;
-            chunk = 0;
         } else {
             clamped_frame = frame;
             time->time = frame;
-            chunk = (static_cast<i32>(frame) - 1) >> 5;
         }
 
+        i32 chunk = (static_cast<i32>(clamped_frame) - 1) >> 5;
         time->chunk = chunk;
         const i32 chunk_count = *reinterpret_cast<i32 *>(data + 8);
         if (chunk_count <= chunk) {
@@ -6364,7 +6361,6 @@ extern "C" {
         }
 
         f32 clamped_frame;
-        i32 chunk;
         if (header.duration <= frame) {
             if (header.duration == 1.0f) {
                 time->time = 1.0f;
@@ -6375,16 +6371,14 @@ extern "C" {
             }
             clamped_frame = header.duration - 0.01f;
             time->time = clamped_frame;
-            chunk = (static_cast<i32>(clamped_frame) - 1) >> 5;
         } else if (frame < 1.0f) {
             clamped_frame = 1.0f;
             time->time = 1.0f;
-            chunk = 0;
         } else {
             clamped_frame = frame;
             time->time = frame;
-            chunk = (static_cast<i32>(frame) - 1) >> 5;
         }
+        i32 chunk = (static_cast<i32>(clamped_frame) - 1) >> 5;
         time->chunk = chunk;
         if (chunk >= anim->chunk_count) {
             chunk = anim->chunk_count - 1;
@@ -6851,7 +6845,7 @@ extern "C" void *NuAnimData2Relocate(void **data, VARIPTR *buf) {
 extern "C" void *NuAnimData2Fixup(i32 file_size, void **data) {
     u32 *header = static_cast<u32 *>(*data);
     u32 magic = header[0];
-    if (static_cast<i32>(header[1]) > static_cast<i32>(0x414e4934)) {
+    if (reinterpret_cast<i32 *>(header)[1] > 0x414e4934) {
         return NuPtrBlockFix(header);
     }
     if (magic == 0x414e4933 || magic == 0x414e4934) {
@@ -7018,12 +7012,13 @@ i32 findrange(nugscn_s *scene, i32 first_joint) {
     // This helper's original C++ ABI names nugscn_s, but animation callers
     // pass the hierarchy object whose joint table starts at the same offsets.
     nuhgobj_s *object = reinterpret_cast<nuhgobj_s *>(scene);
-    const i32 joint_count = object->joint_count;
-    nuhgobjjoint_s *joints = object->joints;
-    const i32 parent_index = joints[first_joint].parent_index;
-    i32 end_joint = first_joint + 1;
-    while (end_joint < joint_count && joints[end_joint].parent_index != parent_index) {
-        ++end_joint;
+    i32 joint_count = object->joint_count;
+    i32 parent_index = object->joints[first_joint].parent_index;
+    i32 end_joint;
+    for (end_joint = first_joint + 1; end_joint < joint_count; end_joint++) {
+        if (parent_index == object->joints[end_joint].parent_index) {
+            break;
+        }
     }
     return end_joint - 1;
 }
@@ -9933,10 +9928,10 @@ i32 UnicodeToIndexFast(vucharidx_s *map, i32 count, u16 unicode) {
         while (map[middle].unicode != unicode) {
             if (low + 1 == high) {
                 if (map[high].unicode == unicode)
-                    return map[high].index;
-                if (map[low].unicode == unicode)
-                    return map[low].index;
-                return -1;
+                    index = map[high].index;
+                else if (map[low].unicode == unicode)
+                    index = map[low].index;
+                return index;
             }
             if (unicode < map[middle].unicode) {
                 high = middle;
@@ -9945,7 +9940,7 @@ i32 UnicodeToIndexFast(vucharidx_s *map, i32 count, u16 unicode) {
                 low = middle;
                 middle = (high + middle) >> 1;
             } else if (high == low) {
-                return -1;
+                return index;
             }
         }
         index = map[middle].index;
@@ -9987,8 +9982,8 @@ void NuQFntUTF8toQCode(NUQFNT *font, char *text, u16 *encoded) {
     if (font == NULL)
         return;
 
+    NUWCHAR16 character;
     while (*text != '\0') {
-        NUWCHAR16 character __attribute__((aligned(16)));
         text = reinterpret_cast<char *>(NuUnicodeCharFromUTF8(&character, reinterpret_cast<NUWCHAR8 *>(text)));
         *encoded = NuQFntEncodeUnicodeChar(font, character);
         if (*encoded == 0xffff)
@@ -10007,8 +10002,8 @@ f32 NuQFntPrintLenW(NUQFNT *font, u16 *text) {
     VUFNT *vufnt = static_cast<VUFNT *>(font);
     f32 x_scale = *vufnt->x_scale;
     f32 length = 0.0f;
-    u16 character;
-    while ((character = *text++) != 0) {
+    while (*text != 0) {
+        u16 character = *text++;
         f32 width;
         switch (character) {
             case '0':
@@ -10050,21 +10045,33 @@ f32 NuQFntPrintLenU(NUQFNT *font, char *text) {
     VUFNT *vufnt = static_cast<VUFNT *>(font);
     const f32 x_scale = *vufnt->x_scale;
     f32 length = 0.0f;
-    NUWCHAR8 *cursor = reinterpret_cast<NUWCHAR8 *>(text);
-    while (*cursor != '\0') {
-        NUWCHAR16 character __attribute__((aligned(16)));
-        cursor = NuUnicodeCharFromUTF8(&character, cursor);
+    while (*text != '\0') {
+        NUWCHAR16 character;
+        text = reinterpret_cast<char *>(NuUnicodeCharFromUTF8(&character, reinterpret_cast<NUWCHAR8 *>(text)));
         u16 qcode = NuQFntEncodeUnicodeChar(font, character);
         if (qcode == 0xffff)
             qcode = NuQFntEncodeUnicodeChar(font, '?');
 
         f32 width;
-        if (character == ' ' && nuqfnt_space_width != 0.0f) {
-            width = nuqfnt_space_width;
-        } else {
-            if (character >= '0' && character <= '9' && (NuQFntMode & 1) != 0)
-                qcode = NuQFntEncodeUnicodeChar(font, '0');
-            width = vufnt->glyphs[qcode].width;
+        switch (character) {
+            case '0':
+            case '1':
+            case '2':
+            case '3':
+            case '4':
+            case '5':
+            case '6':
+            case '7':
+            case '8':
+            case '9':
+                if ((NuQFntMode & 1) != 0)
+                    qcode = NuQFntEncodeUnicodeChar(font, '0');
+            default:
+                width = vufnt->glyphs[qcode].width;
+                break;
+            case ' ':
+                width = nuqfnt_space_width != 0.0f ? nuqfnt_space_width : vufnt->glyphs[qcode].width;
+                break;
         }
         length += width + vufnt->ic_gap;
     }
@@ -11205,7 +11212,7 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
         if (animation == NULL || render_count == 0)
             return NULL;
 
-        nuanimtime_s time __attribute__((aligned(16)));
+        nuanimtime_s time;
         NuAnimDataCalcTime(animation, frame, &time);
 
         f32 **weights_by_render;
@@ -11316,8 +11323,8 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
                                f32 frame_b, f32 blend) {
         if ((animation_a == NULL && animation_b == NULL) || render_count == 0)
             return NULL;
-        nuanimtime_s time_a __attribute__((aligned(16)));
-        nuanimtime_s time_b __attribute__((aligned(16)));
+        nuanimtime_s time_a;
+        nuanimtime_s time_b;
         if (animation_a != NULL)
             NuAnimDataCalcTime(animation_a, frame_a, &time_a);
         if (animation_b != NULL)
@@ -13198,10 +13205,8 @@ void NuHtmlTitle(char *title) {
 }
 
 void NuHtmlGraphArray(char **strings) {
-    char *text = *strings++;
-    while (text != NULL) {
-        NuHtmlWrite(text);
-        text = *strings++;
+    for (i32 i = 0; strings[i] != NULL; i++) {
+        NuHtmlWrite(strings[i]);
     }
 }
 
@@ -13467,7 +13472,9 @@ extern "C" i32 NuTimeBarCreateSet(i32 *colours) {
 
 extern "C" void NuTimeBarDestroySet(i32 set) {
     TimeBarSet *timebar = NuTimeBar_SetList[set + 1];
-    if (timebar->uses_buffer == 0) {
+    // The original frees the arrays only for sets carved from a caller buffer
+    // (the inverse of what the flag implies).
+    if (timebar->uses_buffer != 0) {
         NU_FREE(timebar->accumulators[0]);
         NU_FREE(timebar->accumulators[1]);
         NU_FREE(timebar->start_times);
@@ -13527,13 +13534,13 @@ extern "C" void _NuTimeBarSlotBegin(i32 set, i32 slot, const char *name) {
 // updated accumulator value.  Returns 0 when profiling is disabled.
 extern "C" u32 _NuTimeBarSlotEnd(i32 set, i32 slot) {
     NUTIME now;
+    NUTIME delta;
     u32 value = 0;
     if (NuTimeBar_Initialised != 0) {
         TimeBarSet *timebar = NuTimeBar_SetList[set + 1];
 
         NuTimeGet(&now);
 
-        NUTIME delta;
         NuTimeSub(&delta, &now, &timebar->start_times[slot]);
         f32 elapsed_us = NuTimeMicroSeconds(&delta);
 
@@ -15303,32 +15310,12 @@ extern "C" void NuRndrGradRect2di(i32 x, i32 y, i32 w, i32 h, i32 *colour, numtl
 
 extern "C" i32 NuRndrLine3d(NURND_VERTEX3D *vertices, NUMTL *material, NUMTX *matrix) {
     NuPrim3DBegin(2, 7, material, matrix);
-    {
-        NuRndrPrimSetColour(vertices[0].colour);
-        NuRndrPrimUV(vertices[0].u, vertices[0].v);
-        f32 x = vertices[0].position.x;
-        f32 y = vertices[0].position.y;
-        f32 z = vertices[0].position.z;
-        PrimVertexRaw *vertex = (PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr;
-        vertex->x = x;
-        vertex->y = y;
-        vertex->z = z;
-        g_NuPrim_StreamBufferPtr->u8_ptr += sizeof(PrimVertexRaw);
-        ++g_NuPrim_VertexCount;
-    }
-    {
-        NuRndrPrimSetColour(vertices[1].colour);
-        NuRndrPrimUV(vertices[1].u, vertices[1].v);
-        f32 x = vertices[1].position.x;
-        f32 y = vertices[1].position.y;
-        f32 z = vertices[1].position.z;
-        PrimVertexRaw *vertex = (PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr;
-        vertex->x = x;
-        vertex->y = y;
-        vertex->z = z;
-        g_NuPrim_StreamBufferPtr->u8_ptr += sizeof(PrimVertexRaw);
-        ++g_NuPrim_VertexCount;
-    }
+    NuRndrPrimSetColour(vertices[0].colour);
+    NuRndrPrimUV(vertices[0].u, vertices[0].v);
+    NuRndrPrimPosition(vertices[0].position.x, vertices[0].position.y, vertices[0].position.z);
+    NuRndrPrimSetColour(vertices[1].colour);
+    NuRndrPrimUV(vertices[1].u, vertices[1].v);
+    NuRndrPrimPosition(vertices[1].position.x, vertices[1].position.y, vertices[1].position.z);
     NuPrim3DEnd();
     return 1;
 }
@@ -15346,28 +15333,10 @@ extern "C" void NuRndr3dLine(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, i32
 
 extern "C" void NuRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, i32 colour) {
     NuPrim3DBegin(2, 5, nullptr, &numtx_identity);
-    if (!g_NuPrim_NeedsOverbrightening)
-        ((PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr)->color =
-            ((colour >> 1) & 0x007f7f7f) | (colour & 0xff000000);
-    else
-        ((PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr)->color = colour;
-    PrimVertexRaw *vertex = (PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr;
-    vertex->x = x0;
-    vertex->y = y0;
-    vertex->z = z0;
-    g_NuPrim_StreamBufferPtr->u8_ptr += sizeof(PrimVertexRaw);
-    ++g_NuPrim_VertexCount;
-    if (g_NuPrim_NeedsOverbrightening != 0)
-        ((PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr)->color = colour;
-    else
-        ((PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr)->color =
-            ((colour >> 1) & 0x007f7f7f) | (colour & 0xff000000);
-    vertex = (PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr;
-    vertex->x = x1;
-    vertex->y = y1;
-    vertex->z = z1;
-    g_NuPrim_StreamBufferPtr->u8_ptr += sizeof(PrimVertexRaw);
-    ++g_NuPrim_VertexCount;
+    NuRndrPrimSetColour(colour);
+    NuRndrPrimPosition(x0, y0, z0);
+    NuRndrPrimSetColour(colour);
+    NuRndrPrimPosition(x1, y1, z1);
     NuPrim3DEnd();
 }
 
@@ -16146,18 +16115,9 @@ extern "C" i32 NuRndrStrip3d(NURND_VERTEX3D *vertices, numtl_s *material, NUMTX 
         return 1;
     NuPrim3DBegin(1, 7, material, matrix);
     for (i32 i = 0; i < count; ++i) {
-        NURND_VERTEX3D *source = &vertices[i];
-        NuRndrPrimSetColour(source->colour);
-        NuRndrPrimUV(source->u, source->v);
-        f32 z = source->position.z;
-        f32 y = source->position.y;
-        f32 x = source->position.x;
-        PrimVertexRaw *vertex = (PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr;
-        vertex->x = x;
-        vertex->y = y;
-        vertex->z = z;
-        g_NuPrim_StreamBufferPtr->u8_ptr += sizeof(PrimVertexRaw);
-        ++g_NuPrim_VertexCount;
+        NuRndrPrimSetColour(vertices[i].colour);
+        NuRndrPrimUV(vertices[i].u, vertices[i].v);
+        NuRndrPrimPosition(vertices[i].position.x, vertices[i].position.y, vertices[i].position.z);
     }
     NuPrim3DEnd();
     return 1;
@@ -16174,15 +16134,7 @@ extern "C" i32 NuRndrTri3dClip(NURND_VERTEX3D *vertices, i32 count, NUMTX *matri
     for (i32 i = 0; i < count; ++i) {
         NuRndrPrimSetColour(vertices[i].colour);
         NuRndrPrimUV(vertices[i].u, vertices[i].v);
-        f32 z = vertices[i].position.z;
-        f32 y = vertices[i].position.y;
-        f32 x = vertices[i].position.x;
-        PrimVertexRaw *vertex = (PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr;
-        vertex->x = x;
-        vertex->y = y;
-        vertex->z = z;
-        g_NuPrim_StreamBufferPtr->u8_ptr += sizeof(PrimVertexRaw);
-        ++g_NuPrim_VertexCount;
+        NuRndrPrimPosition(vertices[i].position.x, vertices[i].position.y, vertices[i].position.z);
     }
     NuPrim3DEnd();
     return 1;
@@ -16383,12 +16335,11 @@ extern "C" {
 // original 0x2e6e90 — rotate to the next stream buffer, recording the high
 // watermark. The infinite-loop tail is the original's buffer-overflow trap.
 extern "C" void NuRndrSwapStreamBuffers(void) {
-    u32 last_used;
-
-    last_used = rndrstream_free.addr - rndrstream[rndrstream_buffid].addr;
+    const u32 max_used = rndrstream_max_used;
+    const u32 last_used = rndrstream_free.addr - rndrstream[rndrstream_buffid].addr;
     rndrstream_used = last_used;
     rndrstream_last_used = last_used;
-    if (last_used > rndrstream_max_used) {
+    if (last_used > max_used) {
         rndrstream_max_used = last_used;
     }
     if (static_cast<u32>(nurndr_maxstreamsize) < last_used) {
@@ -17919,16 +17870,12 @@ extern "C" void NuDisplayListSwapBuffersBeginFrame(void) {
     NuThreadCriticalSectionBegin(global_dlist_manager.loading_critical_section);
 
     // Flip the dynamic-material scene's render buffer.
-    u32 flip = (~global_dlist_manager.dyn_mtl_dlist.render_buffer) & 0x80;
-    global_dlist_manager.dyn_mtl_dlist.render_buffer &= 0x7f;
-    global_dlist_manager.dyn_mtl_dlist.render_buffer |= flip;
+    global_dlist_manager.dyn_mtl_dlist.current_buffer = !global_dlist_manager.dyn_mtl_dlist.current_buffer;
     DisplayListBeforeFrameFlip(&global_dlist_manager.dyn_mtl_dlist);
 
     for (i32 i = 0; i < global_dlist_manager.ndisplay_lists; ++i) {
         nudisplayscene_s *sc = global_dlist_manager.dlists[i];
-        u32 nv = (~static_cast<u32>(static_cast<u8>(sc->render_buffer))) & 0xffffff80;
-        sc->render_buffer &= 0x7f;
-        sc->render_buffer |= nv;
+        sc->current_buffer = !sc->current_buffer;
         DisplayListBeforeFrameFlip(sc);
         if (sc->gscene) {
             *reinterpret_cast<u32 *>(reinterpret_cast<u8 *>(sc->gscene) + 0x44) = 0;
@@ -20579,7 +20526,13 @@ extern "C" {
     }
 
 extern "C" NUMTL *NuMtlFindVariantMtlFromDesc(NUMTL *original, NUVERTEXDESCRIPTOR descriptor) {
-    return FindOverrideMaterial(original, descriptor, original);
+    for (NULNKHDR *node = NuLstGetNext(g_overrideList, NULL); node != NULL; node = NuLstGetNext(g_overrideList, node)) {
+        MTL_OVERRIDE_RECORD *entry = reinterpret_cast<MTL_OVERRIDE_RECORD *>(node);
+        if (entry->original == original && entry->material->shader_desc.vtx_desc.flags == descriptor.flags) {
+            return entry->material;
+        }
+    }
+    return original;
 }
 
 extern "C" void NuMtlDestroy(NUMTL *mtl) {
@@ -20760,15 +20713,16 @@ NUQFNT *NuQFntReadBuffer(VARIPTR *font, VARIPTR *buf, VARIPTR buf_end) {
 }
 
 void NuQFntInit(VARIPTR *buf, VARIPTR buf_end) {
-    VARIPTR sysfont_ptr;
-
     if (nuqfnt_init != 0) {
         return;
     }
 
     nuqfnt_init = 1;
-    sysfont_ptr.u8_ptr = sysfont;
-    system_qfont = NuQFntReadBuffer(&sysfont_ptr, buf, buf_end);
+    {
+        VARIPTR sysfont_ptr;
+        sysfont_ptr.u8_ptr = sysfont;
+        system_qfont = NuQFntReadBuffer(&sysfont_ptr, buf, buf_end);
+    }
 
     if (system_qfont != NULL) {
         NuQFntSetICGap(system_qfont, 1.0f);
@@ -20776,11 +20730,9 @@ void NuQFntInit(VARIPTR *buf, VARIPTR buf_end) {
 }
 
 NUQFNT *NuQFntRead(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
-    char *platform;
-    char *ext;
+    char fixed_path[1204];
     VARIPTR aligned;
     i32 bytes_read;
-    char fixed_path[1204];
 
     if (NuPlatform::Get()->GetCurrentPlatform() != ANDROID_PVRTC_PLATFORM) {
         // ORIG_BUG: While `fixed_path` is 1204 bytes, its size is passed as 1024.
@@ -21158,13 +21110,16 @@ extern "C" {
         vsprintf(text, format, arguments);
         va_end(arguments);
         i32 width = static_cast<i32>(NuQFntPrintLenU(font, text));
-        if (alignment == 0x20) {
-            x -= width;
+        i32 left = x;
+        switch (alignment) {
+            case 0x20:
+                left = x - width;
+                break;
+            case 0x40:
+                left = x - width / 2;
+                break;
         }
-        if (alignment == 0x40) {
-            x -= width / 2;
-        }
-        NuQFntMove(font, static_cast<f32>(x), static_cast<f32>(y), 0.0f);
+        NuQFntMove(font, static_cast<f32>(left), static_cast<f32>(y), 0.0f);
         NuQFntPrintU(font, text);
         NuQFntPopPrintMode();
     }
@@ -21412,7 +21367,7 @@ f32 NuQFntPrintJustifiedRSW(RNDRSTREAM *stream, void *font_ptr, u16 *text, f32 x
                             f32 width, f32 line_spacing, u32 colour, NUMTX *mtx) {
     VUFNT *font = static_cast<VUFNT *>(font_ptr);
     f32 saved_space_width = nuqfnt_space_width;
-    u16 encoded_space[2] __attribute__((aligned(16))) = {0x20, 0};
+    u16 encoded_space[2] = {0x20, 0};
     f32 saved_ic_gap = font->ic_gap;
     f32 space_width = saved_space_width == 0.0f ? font->space_width : saved_space_width;
 
@@ -21428,7 +21383,7 @@ f32 NuQFntPrintJustifiedRSW(RNDRSTREAM *stream, void *font_ptr, u16 *text, f32 x
     for (;;) {
         NuQFntSetICGap(font, saved_ic_gap);
         NuQFntSetScaleRS(stream, font, sx, sy);
-        u16 line[256] __attribute__((aligned(16)));
+        u16 line[256];
         u16 *next = text;
         i32 words = 0, punctuation_spaces = 0;
         f32 words_width = 0.0f;
@@ -22082,8 +22037,8 @@ NUQFNT *NuQFntLoadPtr(char *path, char *texture_path, i32, i32, VARIPTR *buf, VA
     if (font != NULL)
         return font;
 
-    VARIPTR saved_buffer = *buf;
     char filename[1024];
+    VARIPTR saved_buffer = *buf;
     buf->addr = ALIGN(buf->addr, 16);
     sprintf(filename, "%s.qfn", path);
     i32 size = NuFileLoadBuffer(filename, buf->void_ptr, buf_end->addr - buf->addr);
@@ -22095,8 +22050,8 @@ NUQFNT *NuQFntLoadPtr(char *path, char *texture_path, i32, i32, VARIPTR *buf, VA
         loaded_font->platform_data = static_cast<VUFNT_ANDROID *>(buf->void_ptr);
         buf->addr += sizeof(VUFNT_ANDROID);
         loaded_font->x_scale = &loaded_font->platform_data->x_scale;
-        loaded_font->color_abgr = &loaded_font->platform_data->colour;
         loaded_font->y_scale = &loaded_font->platform_data->y_scale;
+        loaded_font->color_abgr = &loaded_font->platform_data->colour;
 
         if (texture_path != NULL)
             strcpy(filename, texture_path);
@@ -22123,7 +22078,7 @@ NUQFNT *NuQFntLoadPtr(char *path, char *texture_path, i32, i32, VARIPTR *buf, VA
         }
     }
     *buf = saved_buffer;
-    return font;
+    return NULL;
 }
 
 extern "C" {
