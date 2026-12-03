@@ -5522,11 +5522,11 @@ static f32 Condition_PlayerToLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIP
     NUVEC difference;
     if (packet != NULL) {
         if (sys != NULL && sys->player_1 != NULL) {
-            if (void_arg == NULL) {
-                void_arg = processor->unknown_a4;
+            AILOCATOR *locator = static_cast<AILOCATOR *>(void_arg);
+            if (locator == NULL) {
+                locator = static_cast<AILOCATOR *>(processor->unknown_a4);
             }
-            if (void_arg != NULL) {
-                AILOCATOR *locator = static_cast<AILOCATOR *>(void_arg);
+            if (locator != NULL) {
                 return NuVecDist(&sys->player_1->position, &locator->position, &difference);
             }
         }
