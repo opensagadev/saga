@@ -5413,7 +5413,7 @@ void NuDynamicLight::bindShaderResources(nushaderprogram_s *program) {
     PostBlurSetVertexParam(program, 0x8086, &parameters.x, 4);
     NUVEC4 split = {active_render_set_count == 1 ? 1000.0f : split_distances[1], 0, 0, 0};
     PostBlurSetVertexParam(program, 0x8088, &split.x, 4);
-    NUMTX bias __attribute__((aligned(16))) = {0.5f, 0, 0, 0, 0, -0.5f, 0, 0, 0, 0, 0.5f, 0, 0.5f, 0.5f, 0.5f, 1};
+    NUMTX bias = {0.5f, 0, 0, 0, 0, -0.5f, 0, 0, 0, 0, 0.5f, 0, 0.5f, 0.5f, 0.5f, 1};
     i32 semantic = 0x8e;
     for (i32 i = 0; i < active_render_set_count; ++i, semantic += 7) {
         RenderSet &set = render_sets[i];
@@ -11217,7 +11217,7 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
         if (animation == NULL || render_count == 0)
             return NULL;
 
-        nuanimtime_s time __attribute__((aligned(16)));
+        nuanimtime_s time;
         NuAnimDataCalcTime(animation, frame, &time);
 
         f32 **weights_by_render;
@@ -21423,7 +21423,7 @@ f32 NuQFntPrintJustifiedRSW(RNDRSTREAM *stream, void *font_ptr, u16 *text, f32 x
                             f32 width, f32 line_spacing, u32 colour, NUMTX *mtx) {
     VUFNT *font = static_cast<VUFNT *>(font_ptr);
     f32 saved_space_width = nuqfnt_space_width;
-    u16 encoded_space[2] __attribute__((aligned(16))) = {0x20, 0};
+    u16 encoded_space[2] = {0x20, 0};
     f32 saved_ic_gap = font->ic_gap;
     f32 space_width = saved_space_width == 0.0f ? font->space_width : saved_space_width;
 
@@ -21439,7 +21439,7 @@ f32 NuQFntPrintJustifiedRSW(RNDRSTREAM *stream, void *font_ptr, u16 *text, f32 x
     for (;;) {
         NuQFntSetICGap(font, saved_ic_gap);
         NuQFntSetScaleRS(stream, font, sx, sy);
-        u16 line[256] __attribute__((aligned(16)));
+        u16 line[256];
         u16 *next = text;
         i32 words = 0, punctuation_spaces = 0;
         f32 words_width = 0.0f;
