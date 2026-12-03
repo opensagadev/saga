@@ -1007,17 +1007,18 @@ pushblock_s *BlockInBlock(WORLDINFO_s *world, pushblock_s *block, i32 excluded, 
         bool overlapx = x > xmin + 0.01f && x < xmax - 0.01f;
         bool overlapy = y > ymin && y < ymax;
         bool overlapz = z > zmin + 0.01f && z < zmax - 0.01f;
-        bool inside = overlapx && overlapy && overlapz;
-        if (support && overlapz && overlapx && y - ymax > 0.0f) {
-            if (!*support)
-                *support = other;
-            else if ((position->y - (*support)->position->y) - ((*support)->bounds_max.y - block->bounds_min.y) >
-                     y - ymax) {
-                other->supporting_block = *support;
-                *support = other;
+        if (support != NULL) {
+            if (overlapz && overlapx && y - ymax > 0.0f) {
+                if (!*support)
+                    *support = other;
+                else if ((position->y - (*support)->position->y) - ((*support)->bounds_max.y - block->bounds_min.y) >
+                         y - ymax) {
+                    other->supporting_block = *support;
+                    *support = other;
+                }
             }
         }
-        if (inside)
+        if (overlapx && overlapy && overlapz)
             return other;
     }
     return NULL;
