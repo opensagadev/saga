@@ -10963,11 +10963,12 @@ void DebrisProcessGeneration() {
                 key->field_184 = 1;
             if (key->field_184 != 0 && key->previous_allocated_chunk_count == 0) {
                 DebReAlloc(key, effect->max_particles);
-                const f32 thinning =
-                    forced_debris_thinning != 0
-                        ? debris_thinning_level
-                        : (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level);
-                DebReAlloc(key, static_cast<i32>(effect->max_particles / thinning));
+                if (forced_debris_thinning != 0)
+                    DebReAlloc(key, static_cast<i32>(effect->max_particles / debris_thinning_level));
+                else
+                    DebReAlloc(key, static_cast<i32>(effect->max_particles /
+                                                     (effect->thinning < debris_thinning_level ? effect->thinning
+                                                                                               : debris_thinning_level)));
             }
         }
         const f32 elapsed = now - key->last_update_time;
@@ -10984,6 +10985,7 @@ void DebrisProcessGeneration() {
             const f32 thinning = effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level;
             emission_interval = 1.0f / (frequency / thinning);
         }
+
         f32 emission_time = key->emission_epoch + emission_interval;
         f32 pause = 0.0f;
         i32 emission = 1;
