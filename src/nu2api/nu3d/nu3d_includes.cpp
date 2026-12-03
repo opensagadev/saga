@@ -6308,7 +6308,6 @@ extern "C" {
         u8 *data = static_cast<u8 *>(animation);
         const f32 duration = *reinterpret_cast<f32 *>(data);
         f32 clamped_frame;
-        i32 chunk;
         if (duration <= frame) {
             if (duration == 1.0f) {
                 time->time = 1.0f;
@@ -6319,17 +6318,15 @@ extern "C" {
             }
             clamped_frame = duration - 0.01f;
             time->time = clamped_frame;
-            chunk = (static_cast<i32>(clamped_frame) - 1) >> 5;
         } else if (frame < 1.0f) {
             clamped_frame = 1.0f;
             time->time = 1.0f;
-            chunk = 0;
         } else {
             clamped_frame = frame;
             time->time = frame;
-            chunk = (static_cast<i32>(frame) - 1) >> 5;
         }
 
+        i32 chunk = (static_cast<i32>(clamped_frame) - 1) >> 5;
         time->chunk = chunk;
         const i32 chunk_count = *reinterpret_cast<i32 *>(data + 8);
         if (chunk_count <= chunk) {
@@ -6364,7 +6361,6 @@ extern "C" {
         }
 
         f32 clamped_frame;
-        i32 chunk;
         if (header.duration <= frame) {
             if (header.duration == 1.0f) {
                 time->time = 1.0f;
@@ -6375,16 +6371,14 @@ extern "C" {
             }
             clamped_frame = header.duration - 0.01f;
             time->time = clamped_frame;
-            chunk = (static_cast<i32>(clamped_frame) - 1) >> 5;
         } else if (frame < 1.0f) {
             clamped_frame = 1.0f;
             time->time = 1.0f;
-            chunk = 0;
         } else {
             clamped_frame = frame;
             time->time = frame;
-            chunk = (static_cast<i32>(frame) - 1) >> 5;
         }
+        i32 chunk = (static_cast<i32>(clamped_frame) - 1) >> 5;
         time->chunk = chunk;
         if (chunk >= anim->chunk_count) {
             chunk = anim->chunk_count - 1;
