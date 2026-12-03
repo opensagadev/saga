@@ -17919,16 +17919,12 @@ extern "C" void NuDisplayListSwapBuffersBeginFrame(void) {
     NuThreadCriticalSectionBegin(global_dlist_manager.loading_critical_section);
 
     // Flip the dynamic-material scene's render buffer.
-    u32 flip = (~global_dlist_manager.dyn_mtl_dlist.render_buffer) & 0x80;
-    global_dlist_manager.dyn_mtl_dlist.render_buffer &= 0x7f;
-    global_dlist_manager.dyn_mtl_dlist.render_buffer |= flip;
+    global_dlist_manager.dyn_mtl_dlist.current_buffer = !global_dlist_manager.dyn_mtl_dlist.current_buffer;
     DisplayListBeforeFrameFlip(&global_dlist_manager.dyn_mtl_dlist);
 
     for (i32 i = 0; i < global_dlist_manager.ndisplay_lists; ++i) {
         nudisplayscene_s *sc = global_dlist_manager.dlists[i];
-        u32 nv = (~static_cast<u32>(static_cast<u8>(sc->render_buffer))) & 0xffffff80;
-        sc->render_buffer &= 0x7f;
-        sc->render_buffer |= nv;
+        sc->current_buffer = !sc->current_buffer;
         DisplayListBeforeFrameFlip(sc);
         if (sc->gscene) {
             *reinterpret_cast<u32 *>(reinterpret_cast<u8 *>(sc->gscene) + 0x44) = 0;
@@ -20776,11 +20772,9 @@ void NuQFntInit(VARIPTR *buf, VARIPTR buf_end) {
 }
 
 NUQFNT *NuQFntRead(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
-    char *platform;
-    char *ext;
+    char fixed_path[1204];
     VARIPTR aligned;
     i32 bytes_read;
-    char fixed_path[1204];
 
     if (NuPlatform::Get()->GetCurrentPlatform() != ANDROID_PVRTC_PLATFORM) {
         // ORIG_BUG: While `fixed_path` is 1204 bytes, its size is passed as 1024.
