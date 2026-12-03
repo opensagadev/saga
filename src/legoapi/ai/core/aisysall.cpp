@@ -3759,7 +3759,7 @@ static void creatureEditor_cbRespawnMenu(eduimenu_s *parent, eduiitem_s *, unsig
     if (menu == nullptr)
         return;
     if (NuLinkedListGetHead(creatureEditor_LocatorList()) != nullptr) {
-        char label[64];
+        char label[32];
         if (creatureEditor_Current()->respawn_locator != nullptr) {
             EDLOCATOR_s *locator = reinterpret_cast<EDLOCATOR_s *>(creatureEditor_Current()->respawn_locator);
             sprintf(label, "Respawn Locator \"%s\"", locator->name);
@@ -4018,7 +4018,7 @@ static void creatureEditor_cbActivationMenu(eduimenu_s *parent, eduiitem_s *, un
     eduiMenuAddItem(menu, eduiItemCheckCreate(2, attr, creatureEditor_Current()->activation == 2, 1,
                                               creatureEditor_cbSetActivation, "SCRIPT"));
     i32 index = 0;
-    char label[64];
+    char label[32];
     for (NULISTLNK *link = NuLinkedListGetHead(creatureEditor_AreaList()); link != nullptr;
          link = NuLinkedListGetNext(creatureEditor_AreaList(), link), ++index) {
         if (creatureEditor_Current()->activation_area == link) {
@@ -6728,7 +6728,7 @@ AISCRIPT *AIScriptFind(AISYS *sys, char *name, i32 can_use_default, i32 check_le
 }
 
 static void creatureEditor_cbScriptParams(eduimenu_s *parent, eduiitem_s *, unsigned int) {
-    char label[64];
+    char label[32];
     if (creatureEditor_Current() == nullptr)
         return;
     eduimenu_s *menu = eduiMenuCreate(220, 70, 240, 250, ed_fnt, creatureEditor_cbCancelMenu, "Script Params");
