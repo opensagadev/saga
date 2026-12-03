@@ -759,6 +759,8 @@ static i32 GizObstacles_Load(void *world_ptr, void *data) {
     GIZOBSTACLE_s *obstacle_ptr = obstacle_sys->obstacles;
     for (i32 index = 0; index < obstacle_sys->count; ++index, ++obstacle_ptr) {
         GIZOBSTACLE_s &obstacle = *obstacle_ptr;
+        char blowup_name[32];
+        char sfx_name[64];
         EdFileRead(obstacle.name, sizeof(obstacle.name));
         EdFileReadNuVec(&obstacle.position);
 
@@ -819,7 +821,6 @@ static i32 GizObstacles_Load(void *world_ptr, void *data) {
                 obstacle.pickup_direction_y = EdFileReadShort();
                 EdFileReadNuVec(&obstacle.pickup_offset);
             } else {
-                char blowup_name[32];
                 const i32 name_length = static_cast<i8>(EdFileReadChar());
                 if (name_length != 0) {
                     EdFileRead(blowup_name, name_length);
@@ -844,7 +845,6 @@ static i32 GizObstacles_Load(void *world_ptr, void *data) {
         obstacle.start_sfx_id = -1;
         obstacle.stop_sfx_id = -1;
         if (version > 12) {
-            char sfx_name[32];
             if (GizmoFileReadName(sfx_name) != 0) {
                 obstacle.start_sfx_id = static_cast<i16>(GetSfxId(sfx_name));
             }
