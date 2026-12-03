@@ -3635,13 +3635,14 @@ __used__ static i32 Action_WalkBackwards(AISYS *sys, AISCRIPTPROCESS *processor,
         }
     }
 
-    GameObject_s *owner = packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
-    GameObject_s *opponent = static_cast<GameObject_s *>(packet->opponent);
-    if (owner != NULL && opponent != NULL) {
-        AIMoveInstruction(packet, &opponent->ai.last_path_position, opponent->ai.mover_height, &opponent->ai.path_info,
+    APIOBJECT *opponent = packet->opponent_object;
+    if (opponent != NULL && opponent->ai != NULL) {
+        GameObject_s *owner = packet->owner->apiobj.objptr;
+        AIPACKET *opponent_ai = opponent->ai;
+        AIMoveInstruction(packet, &opponent_ai->last_path_position, opponent_ai->mover_height, &opponent_ai->path_info,
                           AIPACKET_MOVEMENT_RETREAT, packet->movement_instruction_parameter);
         owner->field_0xefd |= 0x80;
-        packet->goal_speed_mode = 1; // GameAIActionParseSpeed's WALK mode.
+        owner->ai.goal_speed_mode = 1; // GameAIActionParseSpeed's WALK mode.
     }
     return 0;
 }
