@@ -58,7 +58,7 @@ static char *GizmoBombGen_GetGizmoName(GIZMO *gizmo) {
 }
 
 static i32 GizmoBombGen_GetOutput(GIZMO *gizmo, i32, i32) {
-    return static_cast<GIZBOMBGEN *>(gizmo->object)->flags & GIZBOMBGEN_FLAG_ACTIVE;
+    return static_cast<GIZBOMBGEN *>(gizmo->object)->active;
 }
 
 static char *GizmoBombGen_GetOutputName(GIZMO *, i32) {
@@ -244,10 +244,10 @@ static void GizBombGens_Update(void *world_ptr, void *system_ptr, float) {
 
         GIZBOMBGEN *bomb_generator = system->bomb_generators;
         for (i32 index = 0; index < system->count; ++index, ++bomb_generator) {
-            if ((bomb_generator->flags & GIZBOMBGEN_FLAG_VISIBLE) == 0) {
+            if (!bomb_generator->visible) {
                 continue;
             }
-            if ((bomb_generator->flags & GIZBOMBGEN_FLAG_ACTIVE) == 0) {
+            if (!bomb_generator->active) {
                 continue;
             }
             if (bomb_generator->anim_set == NULL) {
@@ -315,10 +315,10 @@ static void GizBombGens_StoreProgress(void *, void *system_ptr, void *progress_p
     for (i32 index = 0; index < system->count && index != 96; ++index, ++bomb_generator) {
         const i32 word_index = index >> 5;
         const u32 mask = 1u << (index & 31);
-        if ((bomb_generator->flags & GIZBOMBGEN_FLAG_VISIBLE) == 0) {
+        if (!bomb_generator->visible) {
             progress->visible_masks[word_index] &= ~mask;
         }
-        if ((bomb_generator->flags & GIZBOMBGEN_FLAG_ACTIVE) == 0) {
+        if (!bomb_generator->active) {
             progress->active_masks[word_index] &= ~mask;
         }
     }
