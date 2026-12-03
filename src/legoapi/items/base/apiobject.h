@@ -373,7 +373,8 @@ typedef struct AIPACKET_s {
         u8 runtime_flags;
         u8 field_0x1e6;
         struct {
-            u8 : 2;
+            u8 : 1;
+            u8 requires_los : 1;
             u8 zero_acceleration : 1;
             u8 : 5;
         };
@@ -528,7 +529,11 @@ typedef struct APIOBJECT_s {
                     u8 : 1;
                     // Objects with this bit are not pushed apart by 2D collision resolution.
                     u8 flags_low_bit1 : 1;
-                    u8 : 5;
+                    u8 : 1;
+                    u8 shadow_terrain : 1;
+                    u8 flat_terrain : 1;
+                    u8 : 1;
+                    u8 dont_use_shadow_terrain : 1;
                     u8 is_player : 1;
                 };
             };
@@ -550,7 +555,9 @@ typedef struct APIOBJECT_s {
                 struct {
                     u8 object_flag_1fa_0 : 1;
                     u8 ignore_antinodes : 1;
-                    u8 object_flags_1fa_2_7 : 6;
+                    u8 : 1;
+                    u8 no_full_path_search : 1;
+                    u8 : 4;
                 };
             };
             u8 field_0x1fb;
@@ -1344,9 +1351,13 @@ typedef struct GameObject_s {
     union {
         u8 field_0xef8; // 0x0ef8, GAMEOBJECT_EF8_FLAGS
         struct {
-            u8 : 4;
+            u8 : 1;
+            u8 can_defend : 1;
+            u8 : 1;
+            u8 can_use_weapon : 1;
             u8 keep_weapon_out : 1;
-            u8 : 3;
+            u8 : 2;
+            u8 shoot_opponents : 1;
         };
     };
     union {
@@ -1354,13 +1365,17 @@ typedef struct GameObject_s {
         struct {
             u8 : 1;
             u8 can_attack : 1;
-            u8 : 6;
+            u8 : 4;
+            u8 update_sock_pos : 1;
+            u8 : 1;
         };
     };
     union {
         u8 field_0xefa; // 0x0efa
         struct {
-            u8 : 4;
+            u8 : 2;
+            u8 immune_to_kill_terrain : 1;
+            u8 : 1;
             u8 respawnable : 1;
             u8 respawn_at_origin : 1;
             u8 portal_enabled : 1;
@@ -1439,7 +1454,7 @@ typedef struct GameObject_s {
     union {
         u8 field_0xf00; // 0x0f00
         struct {
-            u8 : 1;
+            u8 dont_aim_at : 1;
             u8 can_be_carried : 1;
             u8 : 3;
             u8 time_based_update_disabled : 1;
@@ -1463,7 +1478,9 @@ typedef struct GameObject_s {
     union {
         u8 field_0xf02;
         struct {
-            u8 : 4;
+            u8 : 2;
+            u8 can_help_with_triggers : 1;
+            u8 : 1;
             u8 force_repeat_requested : 1;
             u8 : 3;
         };
