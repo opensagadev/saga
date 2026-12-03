@@ -1191,16 +1191,14 @@ typedef struct GameObject_s {
     u8 action_pressed : 1;
     u8 can_hit_force_objects : 1;
     u8 shoot_opponents : 1;
-    union {
-        u8 field_0xef9; // 0x0ef9
-        struct {
-            u8 : 1;
-            u8 can_attack : 1;
-            u8 : 4;
-            u8 update_sock_pos : 1;
-            u8 : 1;
-        };
-    };
+    u8 speeder_hack : 1; // 0x0ef9
+    u8 can_attack : 1;
+    u8 attack_this_frame : 1;
+    u8 made_noise : 1;
+    u8 jump_on_descent : 1;
+    u8 : 1;
+    u8 update_sock_pos : 1;
+    u8 fire_at_position : 1;
     union {
         u8 field_0xefa; // 0x0efa
         struct {

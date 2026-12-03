@@ -850,7 +850,7 @@ void GameCreatureOpponentSelection(AISYS_s *system, i32 count, APIOBJECT_s **obj
                                diff_x * goody->objptr->facing_direction.x +
                                        diff_z * goody->objptr->facing_direction.z >=
                                    0.0f ||
-                               (goody->heardistance > distance && (baddy->objptr->field_0xef9 & 8)))))) {
+                               (goody->heardistance > distance && (baddy->objptr->made_noise)))))) {
                             goody->ai_awareness_mask |= (u64)1 << baddy->field_0x289;
                             awareness |= goody->ai_awareness_mask;
                         }
@@ -880,7 +880,7 @@ void GameCreatureOpponentSelection(AISYS_s *system, i32 count, APIOBJECT_s **obj
                                -diff_z * baddy->objptr->facing_direction.z -
                                        diff_x * baddy->objptr->facing_direction.x >=
                                    0.0f ||
-                               (baddy->heardistance > distance && (goody->objptr->field_0xef9 & 8)))))) {
+                               (baddy->heardistance > distance && (goody->objptr->made_noise)))))) {
                             baddy->ai_awareness_mask |= (u64)1 << goody->field_0x289;
                             awareness |= baddy->ai_awareness_mask;
                         }
@@ -1034,7 +1034,7 @@ void GameCreatureOpponentSelection(AISYS_s *system, i32 count, APIOBJECT_s **obj
                 object->ai->field_0x1e5 |= 0x40;
             else
                 object->ai->field_0x1e5 &= ~0x40;
-            object->objptr->field_0xef9 &= ~8;
+            object->objptr->made_noise = 0;
             GameObject_s *game_object = object->objptr;
             game_object->ai_opponent_exclusion_mask = 0;
             if ((player != NULL && ((game_object->ai_seen_mask >> player->apiobj.field_0x289) & 1)) ||
@@ -2018,8 +2018,6 @@ void GameAIProcess() {
     }
     u64 awareness = 0;
     NUVEC wall_direction;
-    u8 shifted_flag;
-    u8 cleared_flag;
     object = Obj;
     APIOBJECT **interactive_cursor = interactive_objects;
     for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
@@ -2101,13 +2099,10 @@ void GameAIProcess() {
         ai_update_flags = object->field_0xf00;
         if ((ai_update_flags & GAME_OBJECT_AI_UPDATE_PROCESS) != 0) {
             object->script_fire_target = NULL;
-            shifted_flag = (object->field_0xef9 << 1) & 4;
-            cleared_flag = object->field_0xef9 & ~4;
-            cleared_flag |= shifted_flag;
-            object->field_0xef9 = cleared_flag;
+            object->attack_this_frame = object->can_attack;
             object->action_pressed = 0;
-            if ((cleared_flag & 0x80) != 0) {
-                object->field_0xef9 &= ~0x80;
+            if (object->fire_at_position) {
+                object->fire_at_position = 0;
                 object->field_0xe64 = object->field_0xe58;
             }
             object->field_0xefa &= ~3;
@@ -2450,7 +2445,7 @@ void GameAIProcess() {
                 object->pad_gamepad->input_magnitude >
                     (WALKSTEALTH != 0 ? object->apiobj.character_data->game_character->walk_speed
                                       : object->apiobj.character_data->game_character->tiptoe_speed))
-                object->field_0xef9 |= 8;
+                object->made_noise = 1;
         } else if (object->field_0x101c > 0.0f) {
             object->ai.field_0x1e5 |= 0x20;
         } else {
@@ -2627,7 +2622,7 @@ GameObject_s *AddDynamicCreature(i32 model, nuvec_s *position, i32 angle, char *
     object->apiobj.heardistance = game_character.heardistance;
     object->apiobj.maxviewheight = game_character.maxviewheight;
     object->apiobj.minviewheight = game_character.minviewheight;
-    object->field_0xef9 &= static_cast<u8>(~8u);
+    object->made_noise = 0;
     object->ai.pending_nearest_metric = 1000000000.0f;
     object->ai.pending_opponent_metric = 1000000000.0f;
     object->been_hit = 0;

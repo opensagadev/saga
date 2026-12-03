@@ -1388,7 +1388,7 @@ i32 Action_Sebulba(AISYS_s *, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, ch
     static nuhspecial_s special;
     if (first_time != 0) {
         NuSpecialFind(vehicle_scene, &special, "mine", 1);
-        object->field_0xef9 |= 0x40;
+        object->update_sock_pos = 1;
         object->field_0xf02 |= 0x20;
         object->ai.movement_stopped = 1;
         object->current_speed_multiplier = 1.0f;

@@ -1573,7 +1573,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
             object->context_target_position = NULL;
             if (TimingBarSet == 2)
                 TBCLOSEFN("TA", 2);
-            if (world->sock_sys != NULL && (object->field_0xef9 & 0x40) != 0) {
+            if (world->sock_sys != NULL && object->update_sock_pos) {
                 ComplexSockPosition(world->sock_sys, &object->apiobj.position, static_cast<i8>(object->field_0x661),
                                     object->sock_segment, &object->sock_position);
                 ComplexSockAngles(&object->sock_angles);

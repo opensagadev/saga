@@ -1016,7 +1016,7 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
     }
     f32 target_distance = 0.0f;
     if ((object->field_0xe21 & 8) != 0) {
-        if (static_cast<i8>(object->field_0xef9) >= 0 && object->script_fire_target == NULL &&
+        if (!object->fire_at_position && object->script_fire_target == NULL &&
             object->apiobj.field_0x27c != -1 &&
             (object->attack_target_velocity.x != 0.0f || object->attack_target_velocity.y != 0.0f ||
              object->attack_target_velocity.z != 0.0f)) {
@@ -1032,7 +1032,7 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
     NUVEC *target_position = NULL;
     NUVEC *intercept_position = NULL;
     NUVEC *velocity = NULL;
-    if (static_cast<i8>(object->field_0xef9) >= 0) {
+    if (!object->fire_at_position) {
         if (object->script_fire_target != NULL) {
             GameObject_s *target = object->script_fire_target;
             velocity = &target->apiobj.velocity;

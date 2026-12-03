@@ -2534,7 +2534,7 @@ static i32 Action_PressActionButton(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet
         GameObject_s *object = packet->owner->apiobj.objptr;
         if (object != NULL) {
             object->pad_gamepad->buttons_pressed |= GAMEPAD_ACTION;
-            object->field_0xef9 |= 4;
+            object->attack_this_frame = 1;
             object->action_pressed = 1;
         }
     }
@@ -3139,11 +3139,11 @@ __used__ static i32 Action_AlwaysBackFlip(AISYS *sys, AISCRIPTPROCESS *processor
     (void)param_6;
     if (packet != NULL && packet->owner != NULL && packet->owner->apiobj.objptr != NULL) {
         GameObject_s *object = packet->owner->apiobj.objptr;
-        object->field_0xef9 |= 0x01;
+        object->speeder_hack = 1;
         if (param_4 != 0) {
             for (i32 index = 0; index < param_4; ++index) {
                 if (NuStrICmp(params[index], "FALSE") == 0) {
-                    object->field_0xef9 &= static_cast<u8>(~0x01u);
+                    object->speeder_hack = 0;
                 }
             }
         }
@@ -4438,7 +4438,7 @@ __used__ static i32 Action_UseCurrentSpeed(AISYS *sys, AISCRIPTPROCESS *processo
         }
     }
 
-    if ((object->field_0xf02 & 0x20) != 0 && (object->field_0xef9 & 0x40) == 0) {
+    if ((object->field_0xf02 & 0x20) != 0 && !object->update_sock_pos) {
         object->update_sock_pos = 1;
         if (snap_to_speed) {
             ComplexSockPosition(WORLD->sock_sys, &object->apiobj.position, static_cast<i8>(object->field_0x661),
@@ -4938,7 +4938,7 @@ __used__ static i32 Action_EngageObject(AISYS *sys, AISCRIPTPROCESS *processor, 
     packet->movement_look_target = target;
     processor->action_timer -= param_6;
     object->field_0xe58 = *target;
-    object->field_0xef9 |= 0x80;
+    object->fire_at_position = 1;
     object->action_pressed = 1;
     if (processor->action_timer <= 0.0f) {
         object->field_0xefa = static_cast<u8>((object->field_0xefa & ~2u) | ((processor->action_data_1 & 1) << 1));
@@ -5052,7 +5052,7 @@ __used__ static i32 Action_AttackOpponent(AISYS *sys, AISCRIPTPROCESS *processor
         object->pad_gamepad->buttons_pressed |= GAMEPAD_ACTION;
 
         if (processor->action_data_2 != 0) {
-            object->field_0xef9 |= 4;
+            object->attack_this_frame = 1;
         }
     }
     return 0;

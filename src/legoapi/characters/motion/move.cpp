@@ -711,7 +711,7 @@ static inline i32 ComboJump(GameObject_s *object) {
     PlayJumpSfx(object, 2);
     ResetAnimPacket(&object->apiobj.anim_packet, object->context_animation);
     if (object->apiobj.player_controlled)
-        object->field_0xef9 |= 8;
+        object->made_noise = 1;
     return 1;
 }
 
@@ -1799,7 +1799,7 @@ static void ShootThisFrame(GameObject_s *object, i32 bolt_id, i32 flags) {
     } else {
         NewBuzzFrames(object->pad_gamepad->pad, 2, 0);
     }
-    object->field_0xef9 |= 8;
+    object->made_noise = 1;
     object->quick_shoot_bolt_id = bolt_id;
     object->quick_shoot_flags = flags;
     if ((object->apiobj.character_data->game_character->flags_098[0] & 2) != 0) {
@@ -5331,7 +5331,7 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
     const u8 previous_context_flags = object->context_flags;
     object->context_flags &= ~2;
     if (object->character_context == CHARACTER_CONTEXT_COMBO) {
-        object->field_0xef9 |= 8;
+        object->made_noise = 1;
         if ((object->context_flags & 4) != 0) {
             if (!((action_pressed == 0 && object->combo_input_latched == 0) || object->combo_stage > 1)) {
                 if (!(object->combo_stage == 1)) {
@@ -5589,7 +5589,7 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
         }
         if (!player_active &&
             ((object->field_0xf04 & 2) != 0 || (object->apiobj.character_data->model_flags & 4) == 0) &&
-            (object->field_0xef9 & 4) == 0)
+            !object->attack_this_frame)
             goto combo_finished;
         SetComboOpponent(object, 1.0f, 1, 0);
         if (object->apiobj.player_controlled && object->force_target != NULL &&
@@ -5796,7 +5796,7 @@ void StartLunge(GameObject_s *object, f32 speed, f32 height) {
     object->action_movement_state = 3;
     object->context_animation = 0x1f;
     if (object->apiobj.player_controlled)
-        object->field_0xef9 |= 8;
+        object->made_noise = 1;
     object->jump_flags |= 1;
     object->apiobj.velocity.y = speed;
     object->jump_sequence = 0;
@@ -7502,7 +7502,7 @@ void StartQuickShoot(GameObject_s *object, i32 action) {
             NewBuzzFrames(object->pad_gamepad->pad, 1, 0);
         object->quick_shoot_flags = flags;
         object->quick_shoot_bolt_id = bolt_id;
-        object->field_0xef9 |= 8;
+        object->made_noise = 1;
         if ((object->apiobj.character_data->game_character->flags_098[0] & 2) != 0)
             SetWeaponIn(object);
         if (object->field_0x7e4 != NULL && object->field_0x7e4[8] == 2 && object->field_0x7e8 != 0)
@@ -9068,7 +9068,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                 api.movement_facing_angle = NuAtan2D(GameCam->pos.x - api.position.x, GameCam->pos.z - api.position.z);
             } else if (pad->input_magnitude > 0.0f &&
                        ((CInfo[object->character_context].flags & 1) == 0 || SuperCarry_Carrying(object) ||
-                        (object->character_context == 0x20 && (object->field_0xef9 & 1) != 0)) &&
+                        (object->character_context == 0x20 && object->speeder_hack)) &&
                        object->delayed_turn_timer <= 0.0f && object->character_context != 0x13 &&
                        (object->field_0xf01 & 2) == 0 &&
                        (object->character_context != 0 || object->context_variant_flags < 0 ||
@@ -9077,7 +9077,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                 if ((api.flags_low & 0x80) != 0 || object->character_context != -1 || api.field_0x27d != 0 ||
                     IsAFallAnim(CurrentAnim(&api.anim_packet)) == 0)
                     api.movement_facing_angle = input_angle;
-                if (object->character_context == 0x20 && (object->field_0xef9 & 1) != 0)
+                if (object->character_context == 0x20 && object->speeder_hack)
                     api.movement_facing_angle += 0x8000;
             }
             break;

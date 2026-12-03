@@ -1496,7 +1496,7 @@ void Players_Init(void) {
                     g->timer_ed8 = 0;
                     g->field_0xec8 = 0;
                     g->ai.field_0x1e5 &= 0xaf;
-                    g->field_0xef9 &= 0xf7;
+                    g->made_noise = 0;
                     g->field_0xf00 |= 0x40;
                     g->been_hit = 0;
                 }

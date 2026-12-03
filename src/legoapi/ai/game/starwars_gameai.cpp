@@ -474,9 +474,9 @@ static i32 StarWars_MidSpecialMove_Default(AISYS_s *system, AIPACKET_s *packet, 
                     gamepad->buttons_pressed |= GAMEPAD_JUMP;
                 }
             }
-        } else if ((owner->field_0xef9 & 0x10) != 0 && 0.0f > owner->apiobj.velocity.y) {
+        } else if (owner->jump_on_descent && 0.0f > owner->apiobj.velocity.y) {
             owner->pad_gamepad->buttons_pressed |= GAMEPAD_JUMP;
-            owner->field_0xef9 &= ~0x10;
+            owner->jump_on_descent = 0;
         }
     }
     owner->ai.movement_destination = node->position;
@@ -658,12 +658,12 @@ i32 StarWars_PrepareJump(AIPACKET_s *packet, APIOBJECT_s *object, i32 checks) {
             if ((flags & 0x22) != 0) {
                 if (0.0f >= owner->jump_reentry_timer) {
                     packet->path_connection_state = 5;
-                    owner->field_0xef9 |= 0x10;
+                    owner->jump_on_descent = 1;
                 }
                 break;
             }
             packet->path_connection_state = 5;
-            owner->field_0xef9 &= ~0x10;
+            owner->jump_on_descent = 0;
             // Single jumps immediately enter the launch state.
         case 5:
             if (TryToTeleportToNextNode(owner, destination, 0) != 0) {
