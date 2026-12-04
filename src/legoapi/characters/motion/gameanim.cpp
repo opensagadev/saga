@@ -920,7 +920,10 @@ i32 GameAnimSet_IsAnimationReset(GAMEANIMSET_s *set) {
     if (animated_count == 0) {
         return 1;
     }
-    return animated_count != repeating_count;
+    if (animated_count == repeating_count) {
+        return 0;
+    }
+    return 1;
 }
 
 i32 GameAnimSet_Reset(GAMEANIMSET_s *set) {
@@ -999,8 +1002,7 @@ i32 GameAnimSet_Stop(GAMEANIMSET_s *set) {
         return 1;
     }
 
-    GAMEANIMSET_STATE state = static_cast<GAMEANIMSET_STATE>(set->state & ~GAMEANIMSET_STATE_AT_END);
-    if (state != GAMEANIMSET_STATE_ACTIVE_FORWARD) {
+    if (set->state != GAMEANIMSET_STATE_ACTIVE_FORWARD && set->state != GAMEANIMSET_STATE_ACTIVE_BACKWARD) {
         return 1;
     }
 
@@ -1166,12 +1168,9 @@ f32 GameAnimSet_GetCompletionRatio(GAMEANIMSET_s *set) {
             f32 ratio =
                 (object->instance_animation->ltime - object->start_frame) / (object->end_frame - object->start_frame);
             if (ratio > 1.0f) {
-                ratio = 1.0f;
+                return 1.0f;
             }
-            if (ratio < 0.0f) {
-                ratio = 0.0f;
-            }
-            return ratio;
+            return (ratio < 0.0f) ? 0.0f : ratio;
         }
     }
     return 0.0f;
