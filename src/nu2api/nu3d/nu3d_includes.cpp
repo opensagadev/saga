@@ -16355,6 +16355,153 @@ extern "C" {
 
 }
 
+// Adds one queued material to the dynamic material list (or bumps its use count).
+static void DynMtlLink(NUMTL *mtl) {
+    NUDLIST_MANAGER *mgr = &global_dlist_manager;
+
+    // Already present? bump refcount.
+    const i32 idx = DynMtlFind(mtl);
+    if (idx != -1) {
+        ++mgr->material_used[idx];
+        return;
+    }
+
+    // Find free slot.
+    i32 pos = -1;
+    for (i32 j = 0; j < static_cast<i32>(mgr->dyn_mtl_dlist.nmtls); ++j) {
+        if (mgr->material_used[j] == 0) {
+            pos = j;
+            break;
+        }
+    }
+    if (pos < 0)
+        return;
+
+    // Find free stream buffer.
+    i32 buf_off = -0x80;
+    for (i32 j = 0; j < static_cast<i32>(mgr->dyn_mtl_dlist.nmtls); ++j) {
+        if (mgr->mtl_buffers_used[j] == 0) {
+            mgr->mtl_buffers_used[j] = 1;
+            buf_off = j * 0x80;
+            break;
+        }
+    }
+
+    i32 key = MtlSortKey(mtl);
+    i32 sp_idx = -1;
+    if (mgr->dyn_mtl_dlist.nsort_pris > 0) {
+        for (i32 j = 0; j < mgr->dyn_mtl_dlist.nsort_pris; ++j) {
+            if (key == mgr->dyn_mtl_dlist.sort_pris[j].sort_pri)
+                sp_idx = j;
+        }
+    }
+
+    // Insertion position — before first used material with key >= ours.
+    i32 insert = pos;
+    for (i32 j = 0; j < static_cast<i32>(mgr->dyn_mtl_dlist.nmtls); ++j) {
+        if (mgr->material_used[j] != 0) {
+            if (key <= MtlSortKey(mgr->dyn_mtl_dlist.mtls[j])) {
+                insert = j;
+                break;
+            }
+        }
+    }
+
+    // Make room: shift [insert .. nmtls-2] right, tail goes to insert.
+    NUDISPLAYLIST *old_tail = mgr->dyn_mtl_dlist.dlist_mtls[mgr->dyn_mtl_dlist.nmtls - 1];
+    for (i32 j = static_cast<i32>(mgr->dyn_mtl_dlist.nmtls) - 2; j >= insert; --j) {
+        mgr->dyn_mtl_dlist.mtls[j + 1] = mgr->dyn_mtl_dlist.mtls[j];
+        mgr->dyn_mtl_dlist.dlist_mtls[j + 1] = mgr->dyn_mtl_dlist.dlist_mtls[j];
+        mgr->material_used[j + 1] = mgr->material_used[j];
+    }
+    mgr->dyn_mtl_dlist.dlist_mtls[insert] = old_tail;
+    mgr->material_used[insert] = 0;
+
+    {
+        for (i32 i = 0; i < static_cast<i32>(mgr->dyn_mtl_dlist.nmtls); ++i) {
+            if (mgr->material_used[i] != 0) {
+                mgr->dyn_mtl_dlist.mtls[i]->display_list->mtl_id = i;
+            }
+        }
+    }
+    mgr->material_used[insert] = 1;
+
+    NUDISPLAYLIST *dl = mgr->dyn_mtl_dlist.dlist_mtls[insert];
+    mtl->display_list = dl;
+
+    VARIPTR buf_ptr{reinterpret_cast<void *>(reinterpret_cast<u8 *>(mgr->mtlbuff.addr) + buf_off)};
+    nudisplaylistitem_s *items = NuDisplayListCreateMtlDlist(dl->mtl_item, mtl, &buf_ptr, mgr->mtlbuffend);
+
+    mgr->dyn_mtl_dlist.mtls[insert] = mtl;
+    mtl->display_list->dyn_geom = items + 6;
+    mtl->display_list->dlist = &mgr->dyn_mtl_dlist;
+    mtl->display_list->mtl_item = items;
+    mtl->display_list->mtl_id = insert;
+
+    nusortpri_s *sp;
+    if (sp_idx == -1) {
+        sp = &mgr->dyn_mtl_dlist.sort_pris[mgr->dyn_mtl_dlist.nsort_pris];
+        sp->items = items;
+        sp->field_18 = mgr->field_4a8;
+        sp->sort_pri = key;
+        sp->nmtls = 0;
+
+        nusortpri_s *prev = nullptr;
+        nusortpri_s *cur = mgr->sort_list;
+        if (cur == nullptr) {
+            mgr->sort_list = sp;
+            sp->sys_next = nullptr;
+        } else {
+            while (cur != nullptr && key > cur->sort_pri) {
+                prev = cur;
+                cur = cur->sys_next;
+            }
+            if (prev == nullptr) {
+                sp->sys_next = mgr->sort_list;
+                mgr->sort_list = sp;
+            } else {
+                sp->sys_next = cur;
+                prev->sys_next = sp;
+            }
+        }
+        ++mgr->nused_sort_pris;
+        ++mgr->dyn_mtl_dlist.nsort_pris;
+    } else {
+        if (insert != 0 && MtlSortKey(mgr->dyn_mtl_dlist.mtls[insert - 1]) == key) {
+            // Splice after previous material's block.
+            auto *anchor = mgr->dyn_mtl_dlist.mtls[insert - 1]->display_list->mtl_item;
+            auto *follow = static_cast<NUDISPLAYLISTITEM *>(anchor[7].next);
+            NuDisplayListSetItem(&items[7], kItemType_Link, kItemId_Next, follow);
+            NuDisplayListSetNext(&anchor[7], items);
+        } else {
+            // Head of chain.
+            NuDisplayListSetItem(&items[7], kItemType_Link, kItemId_Next, mgr->dyn_mtl_dlist.sort_pris[sp_idx].items);
+            mgr->dyn_mtl_dlist.sort_pris[sp_idx].items = items;
+        }
+        sp = &mgr->dyn_mtl_dlist.sort_pris[sp_idx];
+    }
+    // New sortpri arm folds its nmtls = 0 store into this increment.
+    ++sp->nmtls;
+
+    {
+        u32 total = 0;
+        for (i32 i = 0; i < mgr->dyn_mtl_dlist.nsort_pris; ++i) {
+            total += mgr->dyn_mtl_dlist.sort_pris[i].nmtls;
+        }
+        for (i32 i = 0; i < mgr->dyn_mtl_dlist.nsort_pris; ++i) {
+            nusortpri_s *sp = &mgr->dyn_mtl_dlist.sort_pris[i];
+            if (sp->nmtls == 0)
+                continue;
+            for (u32 k = 0; k < total; ++k) {
+                if (MtlSortKey(mgr->dyn_mtl_dlist.mtls[k]) == sp->sort_pri) {
+                    sp->mtl_first = static_cast<u16>(k);
+                    break;
+                }
+            }
+        }
+    }
+}
+
 void DisplayListLinkDynamicMtls(void) {
     NUDLIST_MANAGER *mgr = &global_dlist_manager;
     if (mgr->nnew_materials == 0 && mgr->ndel_materials == 0)
@@ -16475,149 +16622,7 @@ void DisplayListLinkDynamicMtls(void) {
 
     // ── Addition pass ──
     for (i32 ni = 0; ni < mgr->nnew_materials; ++ni) {
-        NUMTL *mtl = mgr->new_materials[ni];
-
-        // Already present? bump refcount.
-        const i32 idx = DynMtlFind(mtl);
-        if (idx != -1) {
-            ++mgr->material_used[idx];
-            continue;
-        }
-
-        // Find free slot.
-        i32 pos = -1;
-        for (i32 j = 0; j < static_cast<i32>(mgr->dyn_mtl_dlist.nmtls); ++j) {
-            if (mgr->material_used[j] == 0) {
-                pos = j;
-                break;
-            }
-        }
-        if (pos < 0)
-            continue;
-
-        // Find free stream buffer.
-        i32 buf_off = -0x80;
-        for (i32 j = 0; j < static_cast<i32>(mgr->dyn_mtl_dlist.nmtls); ++j) {
-            if (mgr->mtl_buffers_used[j] == 0) {
-                mgr->mtl_buffers_used[j] = 1;
-                buf_off = j * 0x80;
-                break;
-            }
-        }
-
-        i32 key = MtlSortKey(mtl);
-        i32 sp_idx = -1;
-        if (mgr->dyn_mtl_dlist.nsort_pris > 0) {
-            for (i32 j = 0; j < mgr->dyn_mtl_dlist.nsort_pris; ++j) {
-                if (key == mgr->dyn_mtl_dlist.sort_pris[j].sort_pri)
-                    sp_idx = j;
-            }
-        }
-
-        // Insertion position — before first used material with key >= ours.
-        i32 insert = pos;
-        for (i32 j = 0; j < static_cast<i32>(mgr->dyn_mtl_dlist.nmtls); ++j) {
-            if (mgr->material_used[j] != 0) {
-                if (key <= MtlSortKey(mgr->dyn_mtl_dlist.mtls[j])) {
-                    insert = j;
-                    break;
-                }
-            }
-        }
-
-        // Make room: shift [insert .. nmtls-2] right, tail goes to insert.
-        NUDISPLAYLIST *old_tail = mgr->dyn_mtl_dlist.dlist_mtls[mgr->dyn_mtl_dlist.nmtls - 1];
-        for (i32 j = static_cast<i32>(mgr->dyn_mtl_dlist.nmtls) - 2; j >= insert; --j) {
-            mgr->dyn_mtl_dlist.mtls[j + 1] = mgr->dyn_mtl_dlist.mtls[j];
-            mgr->dyn_mtl_dlist.dlist_mtls[j + 1] = mgr->dyn_mtl_dlist.dlist_mtls[j];
-            mgr->material_used[j + 1] = mgr->material_used[j];
-        }
-        mgr->dyn_mtl_dlist.dlist_mtls[insert] = old_tail;
-        mgr->material_used[insert] = 0;
-
-        {
-            for (i32 i = 0; i < static_cast<i32>(mgr->dyn_mtl_dlist.nmtls); ++i) {
-                if (mgr->material_used[i] != 0) {
-                    mgr->dyn_mtl_dlist.mtls[i]->display_list->mtl_id = i;
-                }
-            }
-        }
-        mgr->material_used[insert] = 1;
-
-        NUDISPLAYLIST *dl = mgr->dyn_mtl_dlist.dlist_mtls[insert];
-        mtl->display_list = dl;
-
-        VARIPTR buf_ptr{reinterpret_cast<void *>(reinterpret_cast<u8 *>(mgr->mtlbuff.addr) + buf_off)};
-        nudisplaylistitem_s *items = NuDisplayListCreateMtlDlist(dl->mtl_item, mtl, &buf_ptr, mgr->mtlbuffend);
-
-        mgr->dyn_mtl_dlist.mtls[insert] = mtl;
-        mtl->display_list->dyn_geom = items + 6;
-        mtl->display_list->dlist = &mgr->dyn_mtl_dlist;
-        mtl->display_list->mtl_item = items;
-        mtl->display_list->mtl_id = insert;
-
-        nusortpri_s *sp;
-        if (sp_idx == -1) {
-            sp = &mgr->dyn_mtl_dlist.sort_pris[mgr->dyn_mtl_dlist.nsort_pris];
-            sp->items = items;
-            sp->field_18 = mgr->field_4a8;
-            sp->sort_pri = key;
-            sp->nmtls = 0;
-
-            nusortpri_s *prev = nullptr;
-            nusortpri_s *cur = mgr->sort_list;
-            if (cur == nullptr) {
-                mgr->sort_list = sp;
-                sp->sys_next = nullptr;
-            } else {
-                while (cur != nullptr && key > cur->sort_pri) {
-                    prev = cur;
-                    cur = cur->sys_next;
-                }
-                if (prev == nullptr) {
-                    sp->sys_next = mgr->sort_list;
-                    mgr->sort_list = sp;
-                } else {
-                    sp->sys_next = cur;
-                    prev->sys_next = sp;
-                }
-            }
-            ++mgr->nused_sort_pris;
-            ++mgr->dyn_mtl_dlist.nsort_pris;
-        } else {
-            if (insert != 0 && MtlSortKey(mgr->dyn_mtl_dlist.mtls[insert - 1]) == key) {
-                // Splice after previous material's block.
-                auto *anchor = mgr->dyn_mtl_dlist.mtls[insert - 1]->display_list->mtl_item;
-                auto *follow = static_cast<NUDISPLAYLISTITEM *>(anchor[7].next);
-                NuDisplayListSetItem(&items[7], kItemType_Link, kItemId_Next, follow);
-                NuDisplayListSetNext(&anchor[7], items);
-            } else {
-                // Head of chain.
-                NuDisplayListSetItem(&items[7], kItemType_Link, kItemId_Next, mgr->dyn_mtl_dlist.sort_pris[sp_idx].items);
-                mgr->dyn_mtl_dlist.sort_pris[sp_idx].items = items;
-            }
-            sp = &mgr->dyn_mtl_dlist.sort_pris[sp_idx];
-        }
-        // New sortpri arm folds its nmtls = 0 store into this increment.
-        ++sp->nmtls;
-
-        {
-            u32 total = 0;
-            for (i32 i = 0; i < mgr->dyn_mtl_dlist.nsort_pris; ++i) {
-                total += mgr->dyn_mtl_dlist.sort_pris[i].nmtls;
-            }
-            for (i32 i = 0; i < mgr->dyn_mtl_dlist.nsort_pris; ++i) {
-                nusortpri_s *sp = &mgr->dyn_mtl_dlist.sort_pris[i];
-                if (sp->nmtls == 0)
-                    continue;
-                for (u32 k = 0; k < total; ++k) {
-                    if (MtlSortKey(mgr->dyn_mtl_dlist.mtls[k]) == sp->sort_pri) {
-                        sp->mtl_first = static_cast<u16>(k);
-                        break;
-                    }
-                }
-            }
-        }
+        DynMtlLink(mgr->new_materials[ni]);
     }
     mgr->nnew_materials = 0;
 }
