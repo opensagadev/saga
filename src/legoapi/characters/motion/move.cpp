@@ -3083,14 +3083,15 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
     GameObject_s *other;
     NUVEC carwash_delta, a, b, direction, separation;
     if (CarWashHack == NULL && object->id == id_LANDSPEEDER && WORLD->current_level == MOSEISLEYB_LDATA &&
-        NuSpecialExistsFn(&LevHSpecial[0]) &&
-        NuVecXZDistSqr(NuSpecialGetDrawPos(&LevHSpecial[0]), &api.collision_position, &carwash_delta) < 0.36f) {
-        CarWashHack = object;
-        if (!(pad->input_magnitude <=
-              (api.character_data->game_character->walk_speed + api.character_data->game_character->run_speed) *
-                  0.5f) &&
-            (LevGizObst[0] == NULL || LevGizObst[0]->anim_set == NULL || (LevGizObst[0]->anim_set->flags & 1) == 0))
-            CarWashHack = NULL;
+        NuSpecialExistsFn(&LevHSpecial[0])) {
+        if (NuVecXZDistSqr(NuSpecialGetDrawPos(&LevHSpecial[0]), &api.collision_position, &carwash_delta) < 0.36f) {
+            CarWashHack = object;
+            if (!(pad->input_magnitude <=
+                  (api.character_data->game_character->walk_speed + api.character_data->game_character->run_speed) *
+                      0.5f) &&
+                (LevGizObst[0] == NULL || LevGizObst[0]->anim_set == NULL || (LevGizObst[0]->anim_set->flags & 1) == 0))
+                CarWashHack = NULL;
+        }
     }
     if (object->id == id_WOOKIEFLYER && object->character_context == 0x17)
         ApplyGravity(object, NULL, 0.0f, 10.0f, NULL);
@@ -3469,13 +3470,14 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
             object->movement_lean_angle = SeekRot(object->movement_lean_angle, special_lean, 3.0f);
         else if ((api.character_data->game_character->flags_090 & 1) != 0) {
             i32 angular_speed = 0;
-            if (object->character_context != 0x36 && object->character_context != 0x2a &&
-                object->character_context != 0x3a) {
-                angular_speed = (i32)(RotDiff(object->previous_movement_angle, api.field_0x276) / FRAMETIME);
-                if (WORLD->current_level == PLATFORM_LDATA && NeedsPretendAnim(object)) {
-                    u16 phase = (i32)(NuFmod(GameTimer.time_elapsed, 2.1f) / 2.1f * 65536.0f);
-                    angular_speed =
-                        (i32)(angular_speed + 4551.0f * NuTrigTable[((phase - 0x2000) >> 1) & 0x7fff]);
+            if (object->character_context != 0x36 && object->character_context != 0x2a) {
+                if (object->character_context != 0x3a) {
+                    angular_speed = (i32)(RotDiff(object->previous_movement_angle, api.field_0x276) / FRAMETIME);
+                    if (WORLD->current_level == PLATFORM_LDATA && NeedsPretendAnim(object)) {
+                        u16 phase = (i32)(NuFmod(GameTimer.time_elapsed, 2.1f) / 2.1f * 65536.0f);
+                        angular_speed =
+                            (i32)(angular_speed + 4551.0f * NuTrigTable[((phase - 0x2000) >> 1) & 0x7fff]);
+                    }
                 }
             }
             f32 rate = 8.0f;
