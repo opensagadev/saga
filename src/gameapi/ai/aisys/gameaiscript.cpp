@@ -10725,10 +10725,10 @@ i32 Action_AssignLocatorInSet(AISYS_s *sys, AISCRIPTPROCESS_s *, AIPACKET_s *pac
         return 1;
     }
 
+    i32 assignment = -1;
     GameObject_s *object = NULL;
     AILOCATOR *locator = NULL;
     AILOCATORSET *locator_set = NULL;
-    i32 assignment = 0xff;
     if (packet != NULL && packet->owner != NULL) {
         object = packet->owner->apiobj.objptr;
         assignment = object->apiobj.field_0x289;
