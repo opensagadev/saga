@@ -341,19 +341,3 @@ SAGA_HOST_WEAK char *NuIOS_GetDocumentsPath(void) {
     return g_internalPath;
 }
 
-extern "C" {
-    void NuIOS_RecordFlurryEvent(char *event_name) {
-        JNIEnv *env = NULL;
-        if (g_javaVM->functions->GetEnv(g_javaVM, (void **)&env, JNI_VERSION_1_6) < 0) {
-            return;
-        }
-
-        jclass activity_class = g_activityClass;
-        jstring event = env->functions->NewStringUTF(env, event_name);
-        jmethodID method =
-            env->functions->GetStaticMethodID(env, activity_class, "FlurryEvent", "(Ljava/lang/String;)V");
-        env->CallStaticVoidMethod(activity_class, method, event);
-        env->functions->DeleteLocalRef(env, event);
-    }
-
-}
