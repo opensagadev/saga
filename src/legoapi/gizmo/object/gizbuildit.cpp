@@ -728,15 +728,15 @@ void GizBuildIt_SetToEnd(GIZBUILDIT_s *buildit) {
     }
 
     buildit->available_visible = 1;
-    if (buildit->linked_buildit == NULL) {
-        GameAnimSet_SetVisibility(buildit->anim_set, 1);
-        GameAnimSet_JumpToEnd(buildit->anim_set);
-        GizBuildIt_SetStepTime(buildit, NULL);
-    } else {
+    if (buildit->linked_buildit != NULL) {
         for (i32 index = 0; index < buildit->anim_object_count; ++index) {
             GIZBUILDITANIMDATA_s *data = static_cast<GIZBUILDITANIMDATA_s *>(buildit->anim_objects[index]->object_data);
             data->draw_mtx = data->start_mtx;
         }
+    } else {
+        GameAnimSet_SetVisibility(buildit->anim_set, 1);
+        GameAnimSet_JumpToEnd(buildit->anim_set);
+        GizBuildIt_SetStepTime(buildit, NULL);
     }
 
     buildit->built_object_count = 0;
