@@ -76,9 +76,14 @@ NUCOLOUR3 panelcol[3] = {{1.0f, 0.5f, 0.5f}, {0.5f, 1.0f, 0.5f}, {0.5f, 0.5f, 1.
 
 static constexpr u32 kNeutralSpotLightFade = 0x80808080u;
 
+u32 ZeroRTL[0x51] = {};
+
 i32 Lighting_HighlightFlash;
 i32 (*Lighting_BlueFlickerFn)(GameObject_s *);
 i32 Lighting_FlashRedOnLastHeart;
+
+i32 ResetOldFStop = 0;
+
 extern f32 GhostLightMul;
 
 #if defined(__i386__) && defined(__SSE__)

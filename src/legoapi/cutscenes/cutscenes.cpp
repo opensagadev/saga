@@ -132,6 +132,13 @@ static f32 CutBlobShadowFadeFar;
 static f32 CutReflectRange;
 static f32 CutReflectRange2;
 
+void *CutStopInfo = NULL;
+i32 CUTSTOPGAME = 0;
+i32 CUTDRAWWORLD = 0;
+i32 CUTSKIPLOCK = 0;
+i32 CutSceneWaiting = 0;
+CUTINFO *newmode_cutinfo = NULL;
+
 i32 CutInstEndCount;
 static instNUGCUTSCENE_s *CutInstEnd[4];
 static i32 CutInstEndStop;
@@ -143,6 +150,14 @@ static i32 CutFrame;
 static i32 stream_cut_issued;
 i32 NewCutInfoCount;
 static CUTINFO *NewCutInfo[8];
+
+// Cut-scene / gameplay hook wiring (original .data function pointers).
+i32 (*CutScene_StartFn)(CUTINFO *) = NULL;
+void (*CutScene_PreUpdateFn)(CUTINFO *) = NULL;
+void (*CutScene_PostUpdateFn)(void) = NULL;
+void (*CutScene_StoppedFn)(CUTINFO *) = NULL;
+i32 (*CutScene_ReplaceCharacterModelFn)(CUTINFO *, NUGCUTCHAR_s *) = NULL;
+
 u8 cutskip_dontplaylevelintro;
 i32 CUTNOFOG;
 f32 LevelNameMul;
@@ -160,6 +175,8 @@ static NUGCUTLOCATORFNENTRY_s cutscene_locatorfns[] = {
 
 // The loop re-reads the active cut through CutStopInfo after each SmartTextEx call.
 #define CUT_STOP static_cast<CUTINFO *>(CutStopInfo)
+
+i32 newlevel_resumecutaudio = 1;
 
 i32 STATUS_R = 255;
 i32 STATUS_G = 191;

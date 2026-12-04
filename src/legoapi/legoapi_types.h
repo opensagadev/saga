@@ -3720,6 +3720,71 @@ struct speedup_s {
 struct terrsitu_s {};
 struct uv1deb {};
 struct uv1debdata;
+struct PropertyMenuMetrics {
+    i32 x;
+    i32 y;
+    i32 width;
+    i32 height;
+};
+struct PropertyTool : EdTool {
+    PropertyMenu *active_menu;
+    PropertyMenu *last_menu;
+    i32 menu_count;
+    i32 show_type_names;
+    eduiiattr_s menu_attr;
+    eduiiattr_s selected_attr;
+    eduiiattr_s unselected_attr;
+
+    void AddPropertyMenuItems(eduimenu_s *, EdClass *, void *, eduiitem_s *);
+    void AutoLocateMenu(PropertyMenu *);
+    void BringToFront(PropertyMenu *);
+    PropertyMenu *CreatePropertyMenu(ClassObject &);
+    PropertyMenu *FindItemMenu(PropertyMenu *, ClassItem *);
+    PropertyMenu *GetActiveMenu(PropertyMenu *);
+    void GetClassName(EdRef *, char *);
+    PropertyMenu *GetNextActiveMenu();
+    eduimenu_s *GetNextDefaultActiveMenu(eduimenu_s *);
+    void GetTypeName(EdRef *, char *);
+    bool HasActiveMenu();
+    void Initialise(variptr_u &, variptr_u &, i32);
+    i32 Process(EdInputContext &);
+    i32 ProcessControls(EdInputContext &);
+    i32 ProcessMenu(EdInputContext &);
+    PropertyTool();
+    const char *GetName() override {
+        return "Property Tool";
+    }
+    void RefreshMenuControls(PropertyMenu *);
+    void Render();
+    void RenderMenu(PropertyMenu *);
+    PropertyMenu *RetrievePropertyMenu(ClassObject *, PropertyMenuList *);
+    void SelectAttr(i32);
+    void SetDefaultActiveMenu(PropertyMenu *);
+    void SetMenuControl(eduimenu_s *, EdControl *);
+    void ToggleActiveMenu();
+    PropertyMenuMetrics ediGetMenuStartMetrics();
+    void ediMenuRetrieveMetrics(eduimenu_s *);
+    void ediMenuStoreMetrics(eduimenu_s *);
+};
+struct CursorTool : EdTool {
+    void Initialise(variptr_u &, variptr_u &, i32) override;
+    const char *GetName() override {
+        return "Cursor Tool";
+    }
+    i32 Process(EdInputContext &) override;
+    void Render() override;
+};
+struct SplineTool : PropertyTool {
+    void Initialise(variptr_u &, variptr_u &, i32) override;
+    const char *GetName() override {
+        return "Spline Tool";
+    }
+    i32 Process(EdInputContext &) override;
+    void Render() override;
+};
+DECOMP_ASSERT(sizeof(PropertyTool) == 0x4c, "PropertyTool ABI");
+DECOMP_ASSERT(offsetof(PropertyTool, active_menu) == 0xc, "PropertyTool menu list offset");
+DECOMP_ASSERT(offsetof(PropertyTool, selected_attr) == 0x2c, "PropertyTool selected attributes offset");
 struct BaseEditor {
     virtual ~BaseEditor() {
     }
@@ -3892,14 +3957,6 @@ struct ClassEditor : BaseEditor {
 DECOMP_ASSERT(offsetof(ClassEditor, selected_objects) == 0x24, "ClassEditor selection offset");
 DECOMP_ASSERT(offsetof(ClassEditor, snap_ray) == 0x50, "ClassEditor snap-ray offset");
 DECOMP_ASSERT(sizeof(ClassEditor) == 0x70, "ClassEditor ABI");
-struct CursorTool : EdTool {
-    void Initialise(variptr_u &, variptr_u &, i32) override;
-    const char *GetName() override {
-        return "Cursor Tool";
-    }
-    i32 Process(EdInputContext &) override;
-    void Render() override;
-};
 struct Fade : FadeBase {
     FADETYPE_VALUE GetFadeType() const override;
     void DrawFade();
@@ -5003,108 +5060,6 @@ DECOMP_ASSERT(sizeof(LevelEditorScene) == 0xa8, "LevelEditorScene ABI");
 DECOMP_ASSERT(offsetof(LevelEditorScene, directory) == 0x20, "LevelEditorScene directory offset");
 DECOMP_ASSERT(sizeof(LevelEditorScene::directory) == 0x80, "LevelEditorScene directory size");
 
-struct LevelEditor : BaseThing {
-    f32 background_colour[4];
-    i32 field_0x20;
-    i32 field_0x24;
-    i32 field_0x28;
-    i32 field_0x2c;
-    i32 field_0x30;
-    f32 overlay_alpha;
-    i32 field_0x38;
-    i32 editor_buffer_from_front;
-    EdInputContext input;
-    u8 reserved_0x298;
-    u8 destroying_objects;
-    u8 reserved_0x29a[2];
-    i32 editable_scene_count;
-    i32 reset_pending;
-    LevelEditorScene scenes[10]; // 0x2a4
-    BaseEditor *first_editor;
-    BaseEditor *last_editor;
-    i32 editor_count;
-    BaseEditor *active_editor;
-    char save_filename[0x80];
-    char editor_filename[0x80];
-    i32 file_version;
-    i32 multi_load_active;
-    i16 current_led_file;
-    u8 reserved_0xa4e[2];
-    variptr_u editor_buffer_cursor;
-    variptr_u editor_buffer_begin;
-    variptr_u editor_buffer_end;
-    char text_buffer[0x400];
-    i32 text_length;
-    char *info_text[32];
-    i32 info_x;
-    i32 info_y;
-    i32 info_width;
-    i32 info_height;
-    u32 info_colour;
-    u32 info_background;
-    u8 reserved_0xef8[0x100];
-    i32 pad_x;
-    i32 pad_y;
-    i32 pad_width;
-    i32 pad_height;
-    u32 pad_background;
-    u32 pad_colour;
-    u8 reserved_0x1010[4];
-    char *pad_text[32];
-    EditorSettings settings;
-    i32 editors_entered;
-    i32 active;
-
-    virtual char const *GetName() {
-        return "LevelEditor";
-    }
-
-    void AddInfoText(char *);
-    i32 AddScene(char *, nugscn_s *, i32);
-    char *AddText(char *);
-    void BeginMultiLoad(variptr_u *, variptr_u *);
-    void ClearLevel(i32);
-    void CloseMenu();
-    void CreateEditorList(eduimenu_s *, eduiitem_s *);
-    void CreateMenu();
-    void Display(ThingRenderData *) override;
-    void DrawInfoText(char **, i32, i32, i32, i32, i32, i32, i32);
-    void EndMultiLoad(variptr_u *, variptr_u *);
-    void Enter();
-    void Exit();
-    i32 FindSceneId(char *);
-    void Flush();
-    LevelEditorScene *GetEdScene(i32);
-    nugscn_s *GetScene(char *);
-    nugscn_s *GetScene(i32);
-    void Initalise(variptr_u &, variptr_u &, i32);
-    i32 IsActiveScene(nugscn_s *);
-    i32 IsEditable(i32);
-    LevelEditor();
-    i32 Load(char *, variptr_u *, variptr_u *, i32);
-    i32 LoadState(variptr_u *, variptr_u *, variptr_u *, variptr_u *, variptr_u *, variptr_u *);
-    void ProcessEvenWhenPaused(ThingProcessData *) override;
-    i32 ReadStream(EdFileInputStream &);
-    void RegisterEditor(BaseEditor &);
-    void Reset();
-    i32 Save();
-    i32 SaveState(i32, variptr_u *, variptr_u *);
-    i32 SaveState(variptr_u *, variptr_u *);
-    void SetNextMenu(eduimenu_s *);
-    void SetPadText(i32, char *);
-    void SetSaveFilename(char *);
-    i32 WriteStream(EdFileOutputStream &);
-};
-DECOMP_ASSERT(offsetof(LevelEditor, reset_pending) == 0x2a0, "LevelEditor reset_pending offset");
-DECOMP_ASSERT(offsetof(LevelEditor, destroying_objects) == 0x299, "LevelEditor destruction flag offset");
-DECOMP_ASSERT(offsetof(LevelEditor, editable_scene_count) == 0x29c, "LevelEditor editable scene count offset");
-DECOMP_ASSERT(offsetof(LevelEditor, scenes) == 0x2a4, "LevelEditor scenes offset");
-DECOMP_ASSERT(offsetof(LevelEditor, save_filename) == 0x944, "LevelEditor save filename offset");
-DECOMP_ASSERT(offsetof(LevelEditor, text_buffer) == 0xa5c, "LevelEditor text buffer offset");
-DECOMP_ASSERT(offsetof(LevelEditor, info_text) == 0xe60, "LevelEditor info text offset");
-DECOMP_ASSERT(offsetof(LevelEditor, pad_text) == 0x1014, "LevelEditor pad text offset");
-DECOMP_ASSERT(sizeof(LevelEditor) == 0x10a8, "LevelEditor ABI");
-DECOMP_ASSERT(offsetof(LevelEditor, current_led_file) == 0xa4c, "LevelEditor current LED file offset");
 extern LevelEditor theLevelEditor;
 struct MemoryManager {
     usize cursor;
@@ -5515,63 +5470,6 @@ struct PropertyMenu {
 };
 DECOMP_ASSERT(sizeof(PropertyMenu) == 0x78, "PropertyMenu ABI");
 DECOMP_ASSERT(offsetof(PropertyMenu, object_count) == 0x70, "PropertyMenu object count offset");
-struct PropertyMenuMetrics {
-    i32 x;
-    i32 y;
-    i32 width;
-    i32 height;
-};
-struct PropertyTool : EdTool {
-    PropertyMenu *active_menu;
-    PropertyMenu *last_menu;
-    i32 menu_count;
-    i32 show_type_names;
-    eduiiattr_s menu_attr;
-    eduiiattr_s selected_attr;
-    eduiiattr_s unselected_attr;
-
-    void AddPropertyMenuItems(eduimenu_s *, EdClass *, void *, eduiitem_s *);
-    void AutoLocateMenu(PropertyMenu *);
-    void BringToFront(PropertyMenu *);
-    PropertyMenu *CreatePropertyMenu(ClassObject &);
-    PropertyMenu *FindItemMenu(PropertyMenu *, ClassItem *);
-    PropertyMenu *GetActiveMenu(PropertyMenu *);
-    void GetClassName(EdRef *, char *);
-    PropertyMenu *GetNextActiveMenu();
-    eduimenu_s *GetNextDefaultActiveMenu(eduimenu_s *);
-    void GetTypeName(EdRef *, char *);
-    bool HasActiveMenu();
-    void Initialise(variptr_u &, variptr_u &, i32);
-    i32 Process(EdInputContext &);
-    i32 ProcessControls(EdInputContext &);
-    i32 ProcessMenu(EdInputContext &);
-    PropertyTool();
-    const char *GetName() override {
-        return "Property Tool";
-    }
-    void RefreshMenuControls(PropertyMenu *);
-    void Render();
-    void RenderMenu(PropertyMenu *);
-    PropertyMenu *RetrievePropertyMenu(ClassObject *, PropertyMenuList *);
-    void SelectAttr(i32);
-    void SetDefaultActiveMenu(PropertyMenu *);
-    void SetMenuControl(eduimenu_s *, EdControl *);
-    void ToggleActiveMenu();
-    PropertyMenuMetrics ediGetMenuStartMetrics();
-    void ediMenuRetrieveMetrics(eduimenu_s *);
-    void ediMenuStoreMetrics(eduimenu_s *);
-};
-struct SplineTool : PropertyTool {
-    void Initialise(variptr_u &, variptr_u &, i32) override;
-    const char *GetName() override {
-        return "Spline Tool";
-    }
-    i32 Process(EdInputContext &) override;
-    void Render() override;
-};
-DECOMP_ASSERT(sizeof(PropertyTool) == 0x4c, "PropertyTool ABI");
-DECOMP_ASSERT(offsetof(PropertyTool, active_menu) == 0xc, "PropertyTool menu list offset");
-DECOMP_ASSERT(offsetof(PropertyTool, selected_attr) == 0x2c, "PropertyTool selected attributes offset");
 // Retake-G network packet (retakeg_netpacket).
 struct RETAKEGNETPACKET_s {
     i16 guard_a; // 0x00
@@ -5704,6 +5602,108 @@ struct SceneInstance : SceneObject {
     void SetVisibility(i32) override;
 };
 DECOMP_ASSERT(sizeof(void *) != 4 || sizeof(SceneInstance) == 0xb8, "SceneInstance size");
+struct LevelEditor : BaseThing {
+    f32 background_colour[4];
+    i32 field_0x20;
+    i32 field_0x24;
+    i32 field_0x28;
+    i32 field_0x2c;
+    i32 field_0x30;
+    f32 overlay_alpha;
+    i32 field_0x38;
+    i32 editor_buffer_from_front;
+    EdInputContext input;
+    u8 reserved_0x298;
+    u8 destroying_objects;
+    u8 reserved_0x29a[2];
+    i32 editable_scene_count;
+    i32 reset_pending;
+    LevelEditorScene scenes[10]; // 0x2a4
+    BaseEditor *first_editor;
+    BaseEditor *last_editor;
+    i32 editor_count;
+    BaseEditor *active_editor;
+    char save_filename[0x80];
+    char editor_filename[0x80];
+    i32 file_version;
+    i32 multi_load_active;
+    i16 current_led_file;
+    u8 reserved_0xa4e[2];
+    variptr_u editor_buffer_cursor;
+    variptr_u editor_buffer_begin;
+    variptr_u editor_buffer_end;
+    char text_buffer[0x400];
+    i32 text_length;
+    char *info_text[32];
+    i32 info_x;
+    i32 info_y;
+    i32 info_width;
+    i32 info_height;
+    u32 info_colour;
+    u32 info_background;
+    u8 reserved_0xef8[0x100];
+    i32 pad_x;
+    i32 pad_y;
+    i32 pad_width;
+    i32 pad_height;
+    u32 pad_background;
+    u32 pad_colour;
+    u8 reserved_0x1010[4];
+    char *pad_text[32];
+    EditorSettings settings;
+    i32 editors_entered;
+    i32 active;
+
+    virtual char const *GetName() {
+        return "LevelEditor";
+    }
+
+    void AddInfoText(char *);
+    i32 AddScene(char *, nugscn_s *, i32);
+    char *AddText(char *);
+    void BeginMultiLoad(variptr_u *, variptr_u *);
+    void ClearLevel(i32);
+    void CloseMenu();
+    void CreateEditorList(eduimenu_s *, eduiitem_s *);
+    void CreateMenu();
+    void Display(ThingRenderData *) override;
+    void DrawInfoText(char **, i32, i32, i32, i32, i32, i32, i32);
+    void EndMultiLoad(variptr_u *, variptr_u *);
+    void Enter();
+    void Exit();
+    i32 FindSceneId(char *);
+    void Flush();
+    LevelEditorScene *GetEdScene(i32);
+    nugscn_s *GetScene(char *);
+    nugscn_s *GetScene(i32);
+    void Initalise(variptr_u &, variptr_u &, i32);
+    i32 IsActiveScene(nugscn_s *);
+    i32 IsEditable(i32);
+    LevelEditor();
+    i32 Load(char *, variptr_u *, variptr_u *, i32);
+    i32 LoadState(variptr_u *, variptr_u *, variptr_u *, variptr_u *, variptr_u *, variptr_u *);
+    void ProcessEvenWhenPaused(ThingProcessData *) override;
+    i32 ReadStream(EdFileInputStream &);
+    void RegisterEditor(BaseEditor &);
+    void Reset();
+    i32 Save();
+    i32 SaveState(i32, variptr_u *, variptr_u *);
+    i32 SaveState(variptr_u *, variptr_u *);
+    void SetNextMenu(eduimenu_s *);
+    void SetPadText(i32, char *);
+    void SetSaveFilename(char *);
+    i32 WriteStream(EdFileOutputStream &);
+};
+DECOMP_ASSERT(offsetof(LevelEditor, reset_pending) == 0x2a0, "LevelEditor reset_pending offset");
+DECOMP_ASSERT(offsetof(LevelEditor, destroying_objects) == 0x299, "LevelEditor destruction flag offset");
+DECOMP_ASSERT(offsetof(LevelEditor, editable_scene_count) == 0x29c, "LevelEditor editable scene count offset");
+DECOMP_ASSERT(offsetof(LevelEditor, scenes) == 0x2a4, "LevelEditor scenes offset");
+DECOMP_ASSERT(offsetof(LevelEditor, save_filename) == 0x944, "LevelEditor save filename offset");
+DECOMP_ASSERT(offsetof(LevelEditor, text_buffer) == 0xa5c, "LevelEditor text buffer offset");
+DECOMP_ASSERT(offsetof(LevelEditor, info_text) == 0xe60, "LevelEditor info text offset");
+DECOMP_ASSERT(offsetof(LevelEditor, pad_text) == 0x1014, "LevelEditor pad text offset");
+DECOMP_ASSERT(sizeof(LevelEditor) == 0x10a8, "LevelEditor ABI");
+DECOMP_ASSERT(offsetof(LevelEditor, current_led_file) == 0xa4c, "LevelEditor current LED file offset");
 struct TELEPORT_s {
     char name[0x40];
     struct nugspline_s *path;

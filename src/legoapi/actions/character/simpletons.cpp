@@ -37,6 +37,10 @@
 
 #include "legoapi/actions/character/simpletons.h"
 
+nuhspecial_s *hothtroopers = NULL;
+i16 trooper_boltid[2] = {0};
+i8 trooper_side[10] = {0};
+
 i32 droid_hack;
 static i32 trooperteamcount;
 static f32 teamswitchtimer;

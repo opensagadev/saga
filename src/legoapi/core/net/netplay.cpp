@@ -113,9 +113,17 @@
 #include "nu2api/nu3d/nuspecial_internal.h"
 #include "nu2api/nu3d/nurendercontext.h"
 
+i32 nethost = 0;
+i32 netnewgame = 0;
+
 APICHARACTERMODELLIST_s NetFreePlayModelList[49];
 i8 net_FreePlayModelCount;
 u8 net_recievedFreePlayList;
+
+void *LevelHackData = NULL;
+void *OldLevelHackData = NULL;
+i32 LevelHackSize = 0;
+i32 LevelHackSendTimer = 0;
 
 extern i32 LevFlag[4];
 

@@ -65,6 +65,8 @@ extern "C" {
     extern i32 part_page_on[8];
 }
 
+i32 newlevelfrommenu_newmenuid = -1;
+
 /// @brief Pointer to the currently loading world info
 static WORLDINFO *LWORLD = &WorldInfo[0];
 

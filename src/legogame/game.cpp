@@ -212,7 +212,7 @@ NARROWSOCKEXCEPTION NarrowSockException_LSW[] = {
     {const_cast<char *>("deathstar2battle_c"), -1, 0, 30.0f, 999.0f},
     {NULL, 0, 0, 0.0f, 0.0f},
 };
-extern BOLTTYPE_s GlobalBoltType[44];
+extern BOLTTYPE_s GlobalBoltType[];
 static BOLTSYS BoltSys_LSW = {GlobalBoltType,
                               44,
                               AlertSurroundingCreatures,
@@ -236,6 +236,13 @@ extern AREADATA *E2CHARACTER_ADATA;
 extern AREADATA *E3CHARACTER_ADATA;
 
 i32 drawautosaveicon = 0;
+
+i32 LSW1 = 0;
+i32 LSW2 = 0;
+i32 adaptivedifficulty[3] = {0};
+GAMESAVE_s Game = {0};
+GAMESAVE_s BackupGame = {0};
+i32 NewMode = 0;
 
 SUPEROPTIONS_s SuperOptions = {};
 static CUTSCENESYS CutSceneSys_LSW = {0x5b, 0x5c, 0xe7, 2};
@@ -610,9 +617,25 @@ u16 TargetDeg_Near;
 u16 TargetDeg_Mid;
 u16 TargetDeg_Far;
 extern i32 party_under_cover;
+
+OPTIONSSAVE TempOptions = {};
+i32 ChallengeMode = 0;
+TIMER ChallengeTimer;
+i32 BonusScore[2] = {0};
+i32 OldBonusScore[2] = {0};
+i32 BonusWinFlag = 0;
+i32 BonusCoinTotal = 0;
+u32 BonusCoinTarget = 0;
+
 i32 makebaddiesforgetinresetbits;
 extern i32 nbaddies_can_see_players;
+
+i32 reset_restart = 0;
+
 i32 reset_reimport;
+
+i32 come_from_an_editor = 0;
+GAMECUTSCENES_s game_cutscenes;
 
 extern "C" {
     extern i16 id_LANDSPEEDER;
@@ -768,6 +791,9 @@ NUFPCOMJMP LevelConfigKeywords_BeforeLoad[] = {
     {const_cast<char *>("windsize"), LC_BL_wind_size},
     {NULL, NULL},
 };
+
+i32 PLAYERHITPOINTS_2HEARTSIN1 = 1;
+i16 id_DEFAULTCHARACTER[2] = {-1, -1};
 
 u16 MakeSaveHash(void) {
     return Game.completion;

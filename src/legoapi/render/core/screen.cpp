@@ -179,6 +179,9 @@ f32 backdrop_top_g = 0.0f;
 f32 backdrop_top_b = 0.0f;
 f32 backdrop_bot_r = 0.0f;
 f32 backdrop_bot_g = 0.0f;
+
+i32 FinishLoop_On = 1;
+
 f32 backdrop_bot_b = 24.0f;
 
 static f32 backdrop_top_tr = 0.0f;
@@ -188,6 +191,8 @@ static f32 backdrop_bot_tr = 0.0f;
 static f32 backdrop_bot_tg = 0.0f;
 static f32 backdrop_bot_tb = 24.0f;
 
+i32 back_rgba[2] = {0};
+
 i32 backdrop_black = 0;
 
 void (*BackDrop_AlphaFn)(float *) = nullptr;
@@ -196,6 +201,15 @@ void (*BackDrop_AlphaFn)(float *) = nullptr;
 
 GAMEFOG_STATE GameFog = {};
 f32 dof_fstop;
+
+f32 MainRenderTime = 0.0f;
+f32 MainRenderTargetTime = 0.0f;
+i32 screendump = 0;
+i32 pause_rndr_on = 0;
+i32 finishloop_backdroponly = 0;
+f32 CutBorderScale = 0.0f;
+i32 grab_screen_image = 0;
+f32 pause_fade = 0.0f;
 
 static i32 GameFogSnap;
 static rtlfog_s *GameFogSet;

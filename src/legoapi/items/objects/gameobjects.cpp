@@ -120,6 +120,9 @@
 #include <ctype.h>
 #include <limits.h>
 
+GameObject_s *Obj = NULL;
+i32 HIGHGAMEOBJECT = 0;
+
 i32 lightning_type;
 
 // Enabled in the target data image.  Ordinary background characters are

@@ -64,6 +64,34 @@
 #include "legoapi/world/levels/episodeI.h"
 #include "legoapi/ai/core/aisysall.h"
 #include "nu2api/numath/nuvu0.h"
+
+PODRACENETPACKET_s *podrace_netpacket = NULL;
+extern "C" {
+i32 podrace_section = 0;
+}
+i32 Lap = 0;
+extern "C" {
+SNIPER_s PodRace_snipers[10];
+i32 PodRace_nsnipers = 0;
+i32 max_nsnipers = 0;
+}
+CLIENTMINES_s client_mines = {};
+i32 pod_mines_bitfield[2] = {0};
+i32 clients_mines_bitfield[2] = {0};
+MINESYS_s minesys;
+i32 mine_count = 0;
+PODSPRINT_s podsprint;
+PODSPRINTNETPACKET_s *podsprint_netpacket = NULL;
+RETAKEGNETPACKET_s *retakeg_netpacket = NULL;
+float gungan_a_time_Normal = 0.5f;
+float gungan_a_time_LowEnd = 0.75f;
+extern "C" {
+float PodRace_sniper_fire_time = 0.25f;
+float PodRace_sniper_fire_range_time = 2.0f;
+float PodRace_sniper_fire_radius = 2.5f;
+float PodRace_sniper_start_fire_radius = 90.0f;
+}
+
 extern struct LEVFLAGBYTES_s LevFlag;
 
 extern "C" {
@@ -184,18 +212,6 @@ static void InitPodRaceMines() {
         mines->mine_debris = FindGameDebris(WORLD->debris_sys, "MINE_POP");
         mines->mine_part = PARTLookupType("POD_MINE_PART");
     }
-}
-
-// Original TU near 0x175830.
-void SetPodMergeAnims(ANIMPACKET_s *packet, i32 index) {
-    ANIMPACKET_s *a = packet;
-    i16 frame = (pod_roll[index] < 0.0f) ? 0x26 : 0x4f;
-    a->requested_animation = 1;
-    a->frame = frame;
-    float m = pod_animtime[index];
-    a->blend_source_time = m;
-    a->blend_target_time = m;
-    a->field_0x44 = fabsf(pod_roll[index]);
 }
 
 static i32 PodRaceKey[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
@@ -439,6 +455,16 @@ static void RacePodAlign(racepod_s *pod, _vuv_s *direction, float blend, i32 mod
     NuMtxPreRotateZ(&pod->matrix, angle);
 }
 
+static void ExplodePodRaceMine(NUVEC *pos, GameObject_s *obj) {
+    if (minesys.mine_debris != -1)
+        AddGameDebris(WORLD->debris_sys, minesys.mine_debris, pos);
+    if (minesys.mine_part != -1)
+        AddFiniteShotPART(minesys.mine_part, pos, 1);
+    GameCam_HitJudder();
+    GameCam_NewShake(NULL, 0.75f, 1.0f, 1.0f);
+    PlaySfx("Explode1", &obj->apiobj.collision_position);
+}
+
 // Mine update — mirrors _ZL18UpdatePodRaceMinesv. Host: mines behind the
 // camera despawn, mines touched by a vehicle explode (players die instead).
 // Client: present, unacknowledged mines report every overlapping vehicle.
@@ -503,13 +529,7 @@ static void UpdatePodRaceMines(void) {
                     continue;
                 }
 
-                if (mines->mine_debris != -1)
-                    AddGameDebris(WORLD->debris_sys, mines->mine_debris, &entry->pos);
-                if (mines->mine_part != -1)
-                    AddFiniteShotPART(mines->mine_part, &entry->pos, 1);
-                GameCam_HitJudder();
-                GameCam_NewShake(NULL, 0.75f, 1.0f, 1.0f);
-                PlaySfx("Explode1", &obj->apiobj.collision_position);
+                ExplodePodRaceMine(&entry->pos, obj);
                 PodLoseSpeed(obj, 1, 1);
 
                 i32 slot = (i32)(entry - &mines->mines[0]);
@@ -542,14 +562,7 @@ static void UpdatePodRaceMines(void) {
             float rr = obj->apiobj.field_0x1dc + radius;
             if (!(rr * rr > delta.x * delta.x + delta.z * delta.z))
                 continue;
-            NUVEC *pos = &client_mines.positions[idx];
-            if (mines->mine_debris != -1)
-                AddGameDebris(WORLD->debris_sys, mines->mine_debris, pos);
-            if (mines->mine_part != -1)
-                AddFiniteShotPART(mines->mine_part, pos, 1);
-            GameCam_HitJudder();
-            GameCam_NewShake(NULL, 0.75f, 1.0f, 1.0f);
-            PlaySfx("Explode1", &obj->apiobj.collision_position);
+            ExplodePodRaceMine(&client_mines.positions[idx], obj);
             client_mines.exploded_words[0] |= mask;
             client_mines.exploded_words[1] |= high_mask;
         }
@@ -760,6 +773,17 @@ void PodRace_IncreaseLap() {
     Lap++;
 }
 
+// Out of time or pod destroyed: restart the race with the matching message.
+static void PodRaceRestartLevel(WORLDINFO_s *world) {
+    PodRace->flags |= 1;
+    char reason[0xc8];
+    if ((PodRace->flags & 2) != 0)
+        NuStrCpy(reason, "Ep1_PodRace_OutOfTime");
+    else
+        NuStrCpy(reason, "EP1_PODRACE_PODEXPLODE");
+    ResetLevel(world, reason, 1);
+}
+
 void PodRaceUpdate(WORLDINFO_s *world, float dt) {
     if (netclient != 0) {
         PodRace->lap_countdown = podrace_netpacket->start_countdown;
@@ -894,7 +918,7 @@ void PodRaceUpdate(WORLDINFO_s *world, float dt) {
                                                          &object->apiobj.collision_position, &difference);
                         if (distance_sq > 36.0f) {
                             NUVEC target;
-                            target.x = 3.0f - NuRandFloat() * 3.0f;
+                            target.x = 3.0f - NuRandFloat() * 6.0f;
                             target.y = 0.0f;
                             target.z = 3.0f;
                             NuVecRotateY(&target, &target, player->yrot);
@@ -946,10 +970,7 @@ void PodRaceUpdate(WORLDINFO_s *world, float dt) {
     }
     if ((PodRace->flags & 1) == 0 && ((Player[0] != NULL && Player[0]->apiobj.field_0x287 != 0) ||
                                       (Player[1] != NULL && Player[1]->apiobj.field_0x287 != 0))) {
-        PodRace->flags |= 1;
-        char reason[0xc8];
-        NuStrCpy(reason, (PodRace->flags & 2) == 0 ? "EP1_PODRACE_PODEXPLODE" : "Ep1_PodRace_OutOfTime");
-        ResetLevel(world, reason, 1);
+        PodRaceRestartLevel(world);
     }
     if (netclient == 0) {
         podrace_netpacket->start_countdown = PodRace->lap_countdown;
@@ -1032,7 +1053,7 @@ void PodRaceAlwasyUpdate(WORLDINFO_s *world) { // original spelling
 
 i32 PodRace_InStartCountdown(WORLDINFO_s *world) {
     if (world->area != NULL && world->area == PODRACE_ADATA && PodRace != NULL &&
-        PodRace->lap_countdown > 4.158760129802644e+21f)
+        PodRace->lap_countdown > 0.0f)
         return 1;
     return 0;
 }
@@ -2442,3 +2463,14 @@ void AnakinsFlightB_Draw(WORLDINFO_s *world) {
     }
 }
 
+// Original TU near 0x175830.
+void SetPodMergeAnims(ANIMPACKET_s *packet, i32 index) {
+    ANIMPACKET_s *a = packet;
+    i16 frame = (pod_roll[index] < 0.0f) ? 0x26 : 0x4f;
+    a->requested_animation = 1;
+    a->frame = frame;
+    float m = pod_animtime[index];
+    a->blend_source_time = m;
+    a->blend_target_time = m;
+    a->field_0x44 = fabsf(pod_roll[index]);
+}

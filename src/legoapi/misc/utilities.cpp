@@ -137,6 +137,15 @@
 #include "nu2api/nu3d/nu3d_includes.h"
 #include "nu2api/numath/nuvu0.h"
 
+i32 texanimbits = 0;
+i32 RAYCASTCALLS = 0;
+i32 SHADOWCALLS = 0;
+i32 TERRAINCALLS = 0;
+i32 (*MatrixReflection_CanOverrideFn)(f32) = NULL;
+i16 temp_zrot = 0;
+i16 temp_yrot = 0;
+i16 temp_xrot = 0;
+
 i32 i_temp_xrot;
 
 char *IToX(char *output, i32 value) {
@@ -253,6 +262,8 @@ i64 XToI64(char *input) {
     result |= HexDigitValue(&input[15]);
     return result;
 }
+
+u8 Reflections_On = 1;
 
 i32 qseed = 0x3039;
 
@@ -519,12 +530,17 @@ i32 dco_reflectaxis;
 i32 dco_wearinghat;
 u16 dco_prerotatez;
 f32 dco_reflectcoord = 2000000.0f;
+
+i32 GAMERAND = 0x1f3ad27f;
+
 GAMECHARACTERDATA_s *dco_gcdata;
 CHARACTERMODEL_s *dco_cmodel;
 void (*DisguiseAdjustFn)(i32, i32, NUVEC *, NUVEC *);
 
 NUMTL *SolidMtl;
 NUMTL *SolidMtl3D;
+
+OPTIONSSAVE *Game_OptionsSave = NULL;
 
 extern "C" {
 extern u32 LAYER_HOVERIGNORE;

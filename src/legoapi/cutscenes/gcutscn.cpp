@@ -81,6 +81,8 @@ struct NUGCUTCHAR_s;
 struct NUGCUTRIGID_s;
 struct instNUGCUTRIGID_s;
 
+u8 CutSceneCameraCTRL = 0;
+
 NUMTX cutscenecammtx = {};
 i32 cutscenecamchange = 0;
 f32 cutscenecam_fstop = 0.0f;

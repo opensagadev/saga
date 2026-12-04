@@ -336,13 +336,9 @@ void DeathStar2BattleD_Update(WORLDINFO_s *) {
         rtlDynamicSetRadii((*player)->dynamic_light_id, radius, radius + 5.0f);
         qrand();
         colour.x = 0.0f;
-        if (qrand() > 0x7fff) {
-            colour.y = 0.25f;
-            colour.z = 0.25f;
-        } else {
-            colour.z = 2.0f;
-            colour.y = 2.0f;
-        }
+        f32 brightness = qrand() <= 0x7fff ? 2.0f : 0.25f;
+        colour.y = brightness;
+        colour.z = brightness;
         rtlDynamicSetColours((*player)->dynamic_light_id, &colour, NULL);
         position.x = (*player)->apiobj.collision_position.x + delta.x * 0.5f;
         position.y = (*player)->apiobj.collision_position.y + delta.y * 0.5f;
@@ -432,9 +428,9 @@ void DeathStar2BattleFire_UpdateSlowDownMul(f32 dt) {
 void DeathStar2BattleFire_Update(WORLDINFO_s *world) {
     u16 yaw = 0;
     u16 pitch = 0;
+    NUVEC difference;
     NUVEC point = v000;
     NUMTX matrix;
-    NUVEC difference;
     DeathStar2BattleFire_UpdateSlowDownMul(FRAMETIME);
     if (Player[0] != NULL)
         fireDeltaPos =
@@ -512,14 +508,14 @@ void DeathStar2BattleFire_Update(WORLDINFO_s *world) {
     MoveSplinePosition(&fireBackPos, -(fireDeltaPos * FRAMETIME));
     if (NuFloatRand(reinterpret_cast<NURAND *>(&GAMERAND)) > 0.95f) {
         switch (static_cast<i32>(NuFloatRand(reinterpret_cast<NURAND *>(&GAMERAND)) * 3.0f)) {
+            default:
+                PlaySfx("exp_asteroid", &fireSplinePos.position);
+                break;
             case 1:
                 PlaySfx("explode_SDest", &fireSplinePos.position);
                 break;
             case 2:
                 PlaySfx("explode_SDG", &fireSplinePos.position);
-                break;
-            default:
-                PlaySfx("exp_asteroid", &fireSplinePos.position);
                 break;
         }
     }
@@ -1384,6 +1380,13 @@ static i32 SarlaccDiscoPickPanel(i32 state, i32 exclude) {
     return count != 0 ? candidates[NuRand(NULL) % count] : -1;
 }
 
+static void SarlaccDiscoSeekHeight(void) {
+    f32 amount = (discoheight - sarlaccdisco.height) / (discoheight - sarlaccdisco.initial_height);
+    amount = amount < 0.0f ? 0.0f : amount > 1.0f ? 1.0f : amount;
+    f32 rate = 1.0f - (NU_SIN_LUT(amount * 32768.0f + 16384.0f) + 1.0f) * 0.5f;
+    sarlaccdisco.height = SeekValF(sarlaccdisco.height, discoheight, rate * discoheightseek);
+}
+
 void SarlaccPitB_Update(WORLDINFO_s *world) {
 
     static NUVEC lumppos;
@@ -1480,7 +1483,21 @@ void SarlaccPitB_Update(WORLDINFO_s *world) {
                         NUMTX_GET_ROW_VEC(NuSpecialGetDrawMtx(&sarlaccdisco.on[sarlaccdisco.second_panel]), 3);
                     sarlaccb_netpacket->sound_mask |= 1 << sarlaccdisco.second_panel;
                 }
-                if (!(first_occupied && second_occupied)) {
+                if (first_occupied && second_occupied) {
+                    sarlaccdisco.timer = 0.0f;
+                    sarlaccdisco.panel_state[sarlaccdisco.first_panel] = 3;
+                    sarlaccdisco.panel_state[sarlaccdisco.second_panel] = 3;
+                    sarlaccdisco.first_panel = SarlaccDiscoPickPanel(0, -1);
+                    sarlaccdisco.second_panel = SarlaccDiscoPickPanel(0, sarlaccdisco.first_panel);
+                    if (sarlaccdisco.first_panel == -1 || sarlaccdisco.second_panel == -1) {
+                        sarlaccdisco.phase = 2;
+                        for (i32 index = 0; index < sarlaccdisco.count; ++index)
+                            sarlaccdisco.panel_state[index] = 4;
+                    } else {
+                        sarlaccdisco.panel_state[sarlaccdisco.first_panel] = 1;
+                        sarlaccdisco.panel_state[sarlaccdisco.second_panel] = 1;
+                    }
+                } else {
                     sarlaccdisco.timer += FRAMETIME;
                     if (sarlaccdisco.timer > 2.5f) {
                         sarlaccdisco.timer = 0.0f;
@@ -1507,20 +1524,6 @@ void SarlaccPitB_Update(WORLDINFO_s *world) {
                             }
                         }
                     }
-                } else {
-                    sarlaccdisco.timer = 0.0f;
-                    sarlaccdisco.panel_state[sarlaccdisco.first_panel] = 3;
-                    sarlaccdisco.panel_state[sarlaccdisco.second_panel] = 3;
-                    sarlaccdisco.first_panel = SarlaccDiscoPickPanel(0, -1);
-                    sarlaccdisco.second_panel = SarlaccDiscoPickPanel(0, sarlaccdisco.first_panel);
-                    if (sarlaccdisco.first_panel == -1 || sarlaccdisco.second_panel == -1) {
-                        sarlaccdisco.phase = 2;
-                        for (i32 index = 0; index < sarlaccdisco.count; ++index)
-                            sarlaccdisco.panel_state[index] = 4;
-                    } else {
-                        sarlaccdisco.panel_state[sarlaccdisco.first_panel] = 1;
-                        sarlaccdisco.panel_state[sarlaccdisco.second_panel] = 1;
-                    }
                 }
                 break;
             }
@@ -1535,10 +1538,7 @@ void SarlaccPitB_Update(WORLDINFO_s *world) {
                 break;
         }
         if (sarlaccdisco.phase != 0) {
-            f32 amount = (discoheight - sarlaccdisco.height) / (discoheight - sarlaccdisco.initial_height);
-            amount = amount < 0.0f ? 0.0f : amount > 1.0f ? 1.0f : amount;
-            f32 rate = 1.0f - (NU_SIN_LUT(amount * 32768.0f + 16384.0f) + 1.0f) * 0.5f;
-            sarlaccdisco.height = SeekValF(sarlaccdisco.height, discoheight, rate * discoheightseek);
+            SarlaccDiscoSeekHeight();
         }
         sarlaccb_netpacket->off_mask = 0;
         sarlaccb_netpacket->flash_mask = 0;

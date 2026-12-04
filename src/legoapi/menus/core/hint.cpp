@@ -288,11 +288,21 @@
 #include "legoapi/menus/core/hint.h"
 #include "legoapi/world/levels/episodeV.h"
 
+i32 HINTS_ON = 1;
+
+i32 LEGOHINT_SHOOTCAMERAS = -1;
+i32 LEGOHINT_PUSHBLOCKS = -1;
+i32 LEGOHINT_BUILD = -1;
+i32 LEGOHINT_GRAPPLE = -1;
+i32 LEGOHINT_FREEPLAYTOGGLE = -1;
+
 i32 only_process_this_hint_id = -1;
 f32 ICONXPOS_VIRTUALS = -0.61500001f;
 f32 ICONYPOS_VIRTUALS = 0.47f;
 f32 ICONYPOS_TOUCHYFEELY = -0.699999988f;
 f32 AlphaBlendTime = 1.0f;
+
+void *theGameThings = NULL;
 
 // The hint icon transitions and the touch icon x position are dynamically
 // initialized in this unit's static constructor in the reference.

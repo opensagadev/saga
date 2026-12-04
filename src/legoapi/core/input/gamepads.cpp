@@ -47,6 +47,9 @@ extern "C" {
     extern i32 CutSceneWaiting;
 }
 
+// Original bss @0x127bd00. Selected by ReadPad's successful normal path.
+struct nupad_s *pActivePad = NULL;
+
 // Original bss @0x127a500: 64 pads x 0x60 bytes.
 GAMEPAD_s GamePad[64];
 // Original bss @0x127a4e0.
@@ -58,6 +61,9 @@ u32 GAMEPAD_DDOWN = 0x4000;
 u32 GAMEPAD_DUP = 0x1000;
 u32 GAMEPAD_TOGGLERIGHT = 10;
 u32 GAMEPAD_TOGGLELEFT = 5;
+
+u32 GAMEPAD_SKIP = GAMEPAD_BUTTON_START | GAMEPAD_BUTTON_JUMP | GAMEPAD_BUTTON_TAG;
+
 u32 GAMEPAD_LIFT = 8;
 u32 GAMEPAD_TAG = 16;
 u32 GAMEPAD_SPECIAL = 32;
@@ -76,6 +82,8 @@ f32 PadOldSpeed2[2] = {};
 f32 PadOldSpeed[2] = {};
 u16 PadOldAngle2[2] = {};
 u16 PadOldAngle[2] = {};
+
+i32 (*GamePads_IgnoreInputFn)(void) = NULL;
 
 static i32 RotationDistance(i32 difference) {
     return difference < 0 ? -difference : difference;
