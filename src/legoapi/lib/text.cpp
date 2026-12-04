@@ -634,7 +634,6 @@ void Text_ExpandAllButtonStrings(char *input, char *output) {
             ++token_length;
         }
 
-        char literal = '[';
         if (input[token_length] != '\0') {
             token[token_length] = ']';
             token[token_length + 1] = '\0';
@@ -653,10 +652,9 @@ void Text_ExpandAllButtonStrings(char *input, char *output) {
                     continue;
                 }
             }
-            literal = *input;
         }
 
-        *output = literal;
+        *output = *input;
         output[1] = '\0';
         ++input;
         ++output;

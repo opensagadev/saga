@@ -3631,14 +3631,21 @@ static void edanimcbMCTBMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     edanim_mctb_menu->y = parent->y + 40;
 }
 
-static inline void edanimAddSwitchType(u32 *colours, u32 type, const char *name) {
-    const bool selected = AnimParams[edanim_nearest_param_id].field_00c == type;
-    eduiMenuAddItem(edanim_switchtype_menu,
-                    eduiItemCheckCreate(type, colours, selected, 1, edanimcbSetSwitchType, const_cast<char *>(name)));
-    if (edui_last_item->highlighted & 1) {
-        edanim_switchtype_menu->selected = edui_last_item;
-    }
-}
+static const char *const edanim_switch_type_names[13] = {
+    "None",
+    "Switch",
+    "Switch One Cycle",
+    "Switch Continuous",
+    "Proximity",
+    "Proximity One Cycle",
+    "Proximity Continuous",
+    "Terrain",
+    "Terrain One Cycle",
+    "Terrain Continuous",
+    "Override NoAnim",
+    "Override Play",
+    "Override PlayCont",
+};
 
 static void edanimcbSwitchTypeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
@@ -3648,19 +3655,14 @@ static void edanimcbSwitchTypeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
         return;
     }
 
-    edanimAddSwitchType(colours, 0, "None");
-    edanimAddSwitchType(colours, 1, "Switch");
-    edanimAddSwitchType(colours, 2, "Switch One Cycle");
-    edanimAddSwitchType(colours, 3, "Switch Continuous");
-    edanimAddSwitchType(colours, 4, "Proximity");
-    edanimAddSwitchType(colours, 5, "Proximity One Cycle");
-    edanimAddSwitchType(colours, 6, "Proximity Continuous");
-    edanimAddSwitchType(colours, 7, "Terrain");
-    edanimAddSwitchType(colours, 8, "Terrain One Cycle");
-    edanimAddSwitchType(colours, 9, "Terrain Continuous");
-    edanimAddSwitchType(colours, 10, "Override NoAnim");
-    edanimAddSwitchType(colours, 11, "Override Play");
-    edanimAddSwitchType(colours, 12, "Override PlayCont");
+    for (u32 type = 0; type < 13; ++type) {
+        const bool selected = AnimParams[edanim_nearest_param_id].field_00c == type;
+        eduiMenuAddItem(edanim_switchtype_menu, eduiItemCheckCreate(type, colours, selected, 1, edanimcbSetSwitchType,
+                                                                    const_cast<char *>(edanim_switch_type_names[type])));
+        if (edui_last_item->highlighted & 1) {
+            edanim_switchtype_menu->selected = edui_last_item;
+        }
+    }
 
     eduiMenuAttach(parent, edanim_switchtype_menu);
     edanim_switchtype_menu->x = parent->x + 10;
