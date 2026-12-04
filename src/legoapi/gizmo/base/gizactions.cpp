@@ -192,10 +192,11 @@ static void GizActions_PlayForce(GIZFLOW_s *flow, FLOWBOX_s *, char **params, in
     if (count <= 0) {
         return;
     }
-    char *name = NULL;
+    i32 index;
     i32 forwards = 1;
     i32 snap = 0;
-    for (i32 index = 0; index < count; ++index) {
+    char *name = NULL;
+    for (index = 0; index < count; ++index) {
         char *value = NuStrIStr(params[index], "Name");
         if (value != NULL) {
             name = value + NuStrLen("Name") + 1;
@@ -233,10 +234,11 @@ static void GizActions_PlaySpecial(GIZFLOW_s *flow, FLOWBOX_s *, char **params, 
     if (count <= 0) {
         return;
     }
-    char *name = NULL;
+    i32 index;
     i32 forwards = 1;
     i32 snap = 0;
-    for (i32 index = 0; index < count; ++index) {
+    char *name = NULL;
+    for (index = 0; index < count; ++index) {
         char *value = NuStrIStr(params[index], "Name");
         if (value != NULL) {
             name = value + NuStrLen("Name") + 1;
@@ -344,10 +346,10 @@ static void GizActions_GoToNewLevel(GIZFLOW_s *, FLOWBOX_s *, char **params, int
         return;
     }
 
+    i32 param_index;
     char *cutscene_name = NULL;
     LEVELDATA *level = NULL;
-
-    for (i32 param_index = 0; param_index < param_count; ++param_index) {
+    for (param_index = 0; param_index < param_count; ++param_index) {
         char *value = NuStrIStr(params[param_index], "level=");
         if (value != NULL) {
             level = Level_FindByName(value + NuStrLen("level="), NULL);
@@ -658,10 +660,11 @@ static void GizAction_SetPickupVisibility(GIZFLOW_s *, FLOWBOX_s *, char **param
     if (count <= 0) {
         return;
     }
-    GIZMOPICKUP_s *pickup = NULL;
-    i32 visible = 1;
+    i32 index;
     i32 id = -1;
-    for (i32 index = 0; index < count; ++index) {
+    i32 visible = 1;
+    GIZMOPICKUP_s *pickup = NULL;
+    for (index = 0; index < count; ++index) {
         char *value = NuStrIStr(params[index], "name=");
         if (value != NULL) {
             pickup = GizmoPickup_FindByName(WORLD, value + NuStrLen("name="));
