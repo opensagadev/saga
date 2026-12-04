@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.58846,
+    "fuzzy_match_percent": 86.59578,
     "total_code": "4722419",
-    "matched_code": "785469",
-    "matched_code_percent": 16.632769,
+    "matched_code": "785994",
+    "matched_code_percent": 16.643885,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7642,
-    "matched_functions_percent": 56.77985,
+    "matched_functions": 7646,
+    "matched_functions_percent": 56.80957,
     "total_units": 1
   },
   "text": {
@@ -36024,7 +36024,7 @@
           "address": 4867328,
           "offset": 3977360,
           "size": 368,
-          "match_percent": 65.28696
+          "match_percent": 78.069565
         },
         {
           "name": "_Z11DrawStreaksv",
@@ -53829,7 +53829,7 @@
           "address": 4980768,
           "offset": 4090800,
           "size": 2037,
-          "match_percent": 47.767555
+          "match_percent": 55.784504
         },
         {
           "name": "_ZL17GizmoPickups_DrawPvS_f",
@@ -54714,7 +54714,7 @@
           "address": 2000608,
           "offset": 1110640,
           "size": 3337,
-          "match_percent": 80.37461
+          "match_percent": 80.498436
         },
         {
           "name": "_Z24GizPanel_GetAbsPlayerPosP10GIZPANEL_sP7nuvec_s",
@@ -63307,7 +63307,7 @@
           "address": 2284464,
           "offset": 1394496,
           "size": 143,
-          "match_percent": 77.560974
+          "match_percent": 100.0
         },
         {
           "name": "_ZL23PlayerButton_UpdateHintP6HINT_s",
@@ -63315,7 +63315,7 @@
           "address": 2284608,
           "offset": 1394640,
           "size": 126,
-          "match_percent": 81.60465
+          "match_percent": 100.0
         },
         {
           "name": "_ZL18HoldTag_UpdateHintP6HINT_s",
@@ -63331,7 +63331,7 @@
           "address": 2284832,
           "offset": 1394864,
           "size": 141,
-          "match_percent": 86.70731
+          "match_percent": 100.0
         },
         {
           "name": "_ZL15Jump_UpdateHintP6HINT_s",
@@ -63379,7 +63379,7 @@
           "address": 2285552,
           "offset": 1395584,
           "size": 195,
-          "match_percent": 99.753845
+          "match_percent": 99.98462
         },
         {
           "name": "_ZL15Sith_UpdateHintP6HINT_s",
@@ -63387,7 +63387,7 @@
           "address": 2285760,
           "offset": 1395792,
           "size": 293,
-          "match_percent": 88.86842
+          "match_percent": 99.13158
         },
         {
           "name": "_ZL19AutoJump_UpdateHintP6HINT_s",
@@ -114715,7 +114715,7 @@
           "address": 3269488,
           "offset": 2379520,
           "size": 115,
-          "match_percent": 76.46667
+          "match_percent": 100.0
         },
         {
           "name": "_ZN13NuSoundBuffer17GetCurrentContextEv",
