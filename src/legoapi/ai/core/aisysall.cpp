@@ -11935,9 +11935,9 @@ void AIMoveToDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *objec
     AIPATHCNX *connection = packet->path_info.connection;
     NUVEC difference;
     f32 distance_squared = NuVecDistSqr(&packet->fallback_destination, &object->position, &difference);
-    if ((object->supporting_platform_id == -1 ||
-         (path->nodes[connection->node_indices[0]].has_special != 0 &&
-          path->nodes[connection->node_indices[1]].has_special != 0)) &&
+    const bool on_special = path->nodes[connection->node_indices[0]].has_special != 0 &&
+                            path->nodes[connection->node_indices[1]].has_special != 0;
+    if ((object->supporting_platform_id == -1 || on_special) &&
         packet->movement_parameter != 0.0f && difference.y < 0.5f && difference.y > -0.5f &&
         distance_squared < packet->movement_parameter * packet->movement_parameter) {
         if (diverted == 0) {
