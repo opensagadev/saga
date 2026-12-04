@@ -162,6 +162,33 @@ DECOMP_ASSERT(offsetof(NUMTL, shader_desc) + offsetof(NUSHADERMTLDESC, vtx_desc)
               "Material override vertex descriptor offset");
 
 // Shader / texture / vertex state
+extern "C" void NuShaderGetDirtyMask(NUSHADERUSAGEMASK *mask, NUSHADEROBJECT *shader) {
+    memmove(mask, shader->usage_mask, sizeof(*mask));
+    const i32 frame = NuRndrGlobalFrameCount();
+    if (shader->last_uniform_frame != frame) {
+        shader->last_uniform_frame = frame;
+        return;
+    }
+    void *light_packet = *g_packetToShaderStateMappings[0].packet;
+    if (shader->last_light_packet == light_packet) {
+        mask->semantics[0] &= ~g_packetToShaderStateMappings[0].mask.semantics[0];
+        mask->semantics[1] &= ~g_packetToShaderStateMappings[0].mask.semantics[1];
+        mask->semantics[2] &= ~g_packetToShaderStateMappings[0].mask.semantics[2];
+        mask->semantics[3] &= ~g_packetToShaderStateMappings[0].mask.semantics[3];
+    } else {
+        shader->last_light_packet = light_packet;
+    }
+    void *camera_packet = *g_packetToShaderStateMappings[1].packet;
+    if (shader->last_camera_packet == camera_packet) {
+        mask->semantics[0] &= ~g_packetToShaderStateMappings[1].mask.semantics[0];
+        mask->semantics[1] &= ~g_packetToShaderStateMappings[1].mask.semantics[1];
+        mask->semantics[2] &= ~g_packetToShaderStateMappings[1].mask.semantics[2];
+        mask->semantics[3] &= ~g_packetToShaderStateMappings[1].mask.semantics[3];
+    } else {
+        shader->last_camera_packet = camera_packet;
+    }
+}
+
 static void NuTexGenTexture(void) {
     STUBBED();
 }
