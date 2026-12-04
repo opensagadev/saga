@@ -37,6 +37,7 @@
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/numath/nuquat.h"
 #include "nu2api/nu3d/nutex.h"
+#include "nu2api/numath/nuvu0.h"
 
 f32 GIZBUILDITWOBBLEJUMPHEIGHT = 0.05f;
 i16 GizBuilditGDeb[6] = {0x4c, 0x4d, 0x4e, 0x4f, 0x50, 0x51};
@@ -260,13 +261,14 @@ static void GizBuildIts_Draw(void *world_ptr, void *data, float) {
 
         while (object != NULL) {
             GIZBUILDITANIMDATA_s *object_data = static_cast<GIZBUILDITANIMDATA_s *>(object->object_data);
-            NUMTX_ALIGNED16 draw_mtx = object_data->draw_mtx;
-            object_data->was_drawn = static_cast<u8>(NuSpecialDrawAt(&object->special, &draw_mtx));
+            NUMTXVU0 draw_mtx;
+            draw_mtx.mtx = object_data->draw_mtx;
+            object_data->was_drawn = static_cast<u8>(NuSpecialDrawAt(&object->special, &draw_mtx.mtx));
 
             if ((buildit.state_flags & GIZBUILDIT_STATE_DRAW_REFLECTION) != 0 && (object->flags & 2) == 0) {
                 if (MatrixReflection(&object_data->draw_mtx, 2, reflection_plane, WORLD->current_level->unknown_0cc,
-                                     &draw_mtx) != 0) {
-                    NuSpecialDrawAt(&object->special, &draw_mtx);
+                                     &draw_mtx.mtx) != 0) {
+                    NuSpecialDrawAt(&object->special, &draw_mtx.mtx);
                 }
             }
             object = object->next;
@@ -474,37 +476,40 @@ void GizDrawBuildItPiece(GameObject_s *player, i32 draw_reflection) {
     f32 progress = 1.0f - buildit->step_timer / buildit->step_duration;
     GAMEANIMOBJ_s *object = buildit->anim_objects[buildit->built_object_count];
     GIZBUILDITANIMDATA_s *data = static_cast<GIZBUILDITANIMDATA_s *>(object->object_data);
-    NUMTX_ALIGNED16 matrix = data->start_mtx;
+    NUMTXVU0 matrix;
+    matrix.mtx = data->start_mtx;
     if (progress > 0.0f) {
-        NUMTX_ALIGNED16 start = data->start_mtx;
-        start.m30 = start.m31 = start.m32 = 0.0f;
-        NUMTX_ALIGNED16 end = data->end_mtx;
-        end.m30 = end.m31 = end.m32 = 0.0f;
+        NUMTXVU0 start;
+        start.mtx = data->start_mtx;
+        start.mtx.m30 = start.mtx.m31 = start.mtx.m32 = 0.0f;
+        NUMTXVU0 end;
+        end.mtx = data->end_mtx;
+        end.mtx.m30 = end.mtx.m31 = end.mtx.m32 = 0.0f;
         NUQUAT from, to, rotation;
-        NuMtxToQuat(&start, &from);
-        NuMtxToQuat(&end, &to);
+        NuMtxToQuat(&start.mtx, &from);
+        NuMtxToQuat(&end.mtx, &to);
         NuQuatSlerp(&rotation, &from, &to, progress);
-        NUMTX_ALIGNED16 interpolated;
-        NuQuatToMtx(&rotation, &interpolated);
-        const f32 x = matrix.m30 + (data->end_mtx.m30 - matrix.m30) * progress;
-        const f32 y = matrix.m31 + (data->end_mtx.m31 - matrix.m31) * progress;
-        const f32 z = matrix.m32 + (data->end_mtx.m32 - matrix.m32) * progress;
+        NUMTXVU0 interpolated;
+        NuQuatToMtx(&rotation, &interpolated.mtx);
+        const f32 x = matrix.mtx.m30 + (data->end_mtx.m30 - matrix.mtx.m30) * progress;
+        const f32 y = matrix.mtx.m31 + (data->end_mtx.m31 - matrix.mtx.m31) * progress;
+        const f32 z = matrix.mtx.m32 + (data->end_mtx.m32 - matrix.mtx.m32) * progress;
         const f32 bob = 0.1f * NU_SIN_LUT(static_cast<i32>(32768.0f * progress));
-        interpolated.m30 = x;
-        interpolated.m31 = y + bob;
-        interpolated.m32 = z;
-        matrix = interpolated;
+        interpolated.mtx.m30 = x;
+        interpolated.mtx.m31 = y + bob;
+        interpolated.mtx.m32 = z;
+        matrix.mtx = interpolated.mtx;
     }
     if (buildit->linked_buildit != NULL) {
-        data->draw_mtx = matrix;
+        data->draw_mtx = matrix.mtx;
     } else {
-        NuSpecialDrawAt(&object->special, &matrix);
+        NuSpecialDrawAt(&object->special, &matrix.mtx);
         if (draw_reflection != 0) {
-            NUMTX_ALIGNED16 reflection;
-            if (MatrixReflection(&matrix, player->field_0x1087, player->field_0x1020, WORLD->current_level->unknown_0cc,
-                                 &reflection) != 0) {
+            NUMTXVU0 reflection;
+            if (MatrixReflection(&matrix.mtx, player->field_0x1087, player->field_0x1020,
+                                 WORLD->current_level->unknown_0cc, &reflection.mtx) != 0) {
                 NuRndrStartReflectionRender(0);
-                NuSpecialDrawAt(&object->special, &reflection);
+                NuSpecialDrawAt(&object->special, &reflection.mtx);
                 NuRndrEndReflectionRender();
             }
         }
@@ -1103,9 +1108,9 @@ void GizBuildit_Reset(GIZBUILDIT_s *buildit, void *world_ptr) {
             GIZBUILDITANIMDATA_s *data = static_cast<GIZBUILDITANIMDATA_s *>(object->object_data);
             memset(data, 0, sizeof(*data));
 
-            NUMTX_ALIGNED16 evaluated;
-            EvalAnim(&object->special, object->start_frame, &evaluated, 1);
-            data->start_mtx = evaluated;
+            NUMTXVU0 evaluated;
+            EvalAnim(&object->special, object->start_frame, &evaluated.mtx, 1);
+            data->start_mtx = evaluated.mtx;
             if (buildit->linked_buildit != NULL) {
                 data->start_mtx.m30 -= buildit->linked_buildit->file_position.x;
                 data->start_mtx.m31 -= buildit->linked_buildit->file_position.y;
@@ -1117,8 +1122,8 @@ void GizBuildit_Reset(GIZBUILDIT_s *buildit, void *world_ptr) {
                 data->draw_mtx = data->start_mtx;
             }
 
-            EvalAnim(&object->special, object->end_frame, &evaluated, 1);
-            data->end_mtx = evaluated;
+            EvalAnim(&object->special, object->end_frame, &evaluated.mtx, 1);
+            data->end_mtx = evaluated.mtx;
             if (buildit->linked_buildit != NULL) {
                 data->end_mtx.m30 -= buildit->linked_buildit->file_position.x;
                 data->end_mtx.m31 -= buildit->linked_buildit->file_position.y;
@@ -1374,8 +1379,9 @@ void GizBuildIt_KillParts(GIZBUILDIT_s *buildit) {
         return;
     for (GAMEANIMOBJ_s *object = buildit->anim_set->objects; object != NULL; object = object->next) {
         ADDPART_s params = Default_ADDPART;
-        NUMTX_ALIGNED16 matrix = static_cast<GIZBUILDITANIMDATA_s *>(object->object_data)->end_mtx;
-        params.matrix = &matrix;
+        NUMTXVU0 matrix;
+        matrix.mtx = static_cast<GIZBUILDITANIMDATA_s *>(object->object_data)->end_mtx;
+        params.matrix = &matrix.mtx;
         params.velocity = &velocity;
         params.special = &object->special;
         params.time_step = FRAMETIME;

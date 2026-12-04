@@ -84,6 +84,7 @@
 #include "legoapi/misc/legoapi_status.h"
 #include "legogame/game.h"
 #include "nu2api/nuandroid/ios_device.h"
+#include "nu2api/numath/nuvu0.h"
 
 extern "C" {
     i32 DEVCDDVDROM_Interrogate(NUFILE_DEVICE *device) {
@@ -929,9 +930,10 @@ void DrawStatusMiniKit(float x, float y, float z, float built_scale, float new_s
         i32 i = 0;
         do {
             HUBMINIKITPIECE_s &piece = pieces[i];
-            NUMTX_ALIGNED16 matrix = piece.matrix;
+            NUMTXVU0 matrix;
+            matrix.mtx = piece.matrix;
             if (i >= currentminikit) {
-                NuMtxScale(&matrix, &new_size);
+                NuMtxScale(&matrix.mtx, &new_size);
                 i32 piece_angle = 0x2000;
                 if (i == currentminikit) {
                     const f32 phase = slideseek * 16384.0f + 49152.0f + 16384.0f;
@@ -942,66 +944,67 @@ void DrawStatusMiniKit(float x, float y, float z, float built_scale, float new_s
                 const HUBMINIKITPIECE_s &animated_piece = animated_pieces[i];
                 switch (animated_piece.direction) {
                     case 0:
-                        matrix.m30 -=
+                        matrix.mtx.m30 -=
                             (static_cast<f32>(static_cast<i32>(animated_piece.direction_index)) * 0.025f + 0.25f) *
                             oscillation;
                         break;
                     case 1:
-                        matrix.m30 +=
+                        matrix.mtx.m30 +=
                             (static_cast<f32>(static_cast<i32>(animated_piece.direction_index)) * 0.025f + 0.25f) *
                             oscillation;
                         break;
                     case 2:
-                        matrix.m31 -=
+                        matrix.mtx.m31 -=
                             (static_cast<f32>(static_cast<i32>(animated_piece.direction_index)) * 0.025f + 0.25f) *
                             oscillation;
                         break;
                     case 3:
-                        matrix.m31 +=
+                        matrix.mtx.m31 +=
                             (static_cast<f32>(static_cast<i32>(animated_piece.direction_index)) * 0.025f + 0.25f) *
                             oscillation;
                         break;
                     case 4:
-                        matrix.m32 +=
+                        matrix.mtx.m32 +=
                             (static_cast<f32>(static_cast<i32>(animated_piece.direction_index)) * 0.025f + 0.25f) *
                             oscillation;
                         break;
                     case 5:
-                        matrix.m32 -=
+                        matrix.mtx.m32 -=
                             (static_cast<f32>(static_cast<i32>(animated_piece.direction_index)) * 0.025f + 0.25f) *
                             oscillation;
                         break;
                 }
             } else {
-                NuMtxScale(&matrix, &built_size);
+                NuMtxScale(&matrix.mtx, &built_size);
             }
             if (i <= currentminikit) {
-                matrix.m30 += offset.x;
-                matrix.m31 += offset.y;
-                matrix.m32 += offset.z;
+                matrix.mtx.m30 += offset.x;
+                matrix.mtx.m31 += offset.y;
+                matrix.mtx.m32 += offset.z;
             }
 
-            NuMtxRotateYInline(&matrix,
-                               static_cast<u16>(static_cast<i32>(NuFmod(GameTimer.time_elapsed, 2.0f) * 0.5f * 65536.0f)));
+            NuMtxRotateYInline(&matrix.mtx, static_cast<u16>(static_cast<i32>(NuFmod(GameTimer.time_elapsed, 2.0f) *
+                                                                              0.5f * 65536.0f)));
             const u16 z_phase =
                 static_cast<u16>(static_cast<i32>(NuFmod(GameTimer.time_elapsed, 2.24f) / 2.24f * 65536.0f));
-            NuMtxRotateZInline(&matrix, static_cast<u16>(static_cast<i32>(2730.0f * NU_SIN_LUT(z_phase))));
+            NuMtxRotateZInline(&matrix.mtx, static_cast<u16>(static_cast<i32>(2730.0f * NU_SIN_LUT(z_phase))));
             const u16 x_phase =
                 static_cast<u16>(static_cast<i32>(NuFmod(GameTimer.time_elapsed, 1.87f) / 1.87f * 65536.0f));
-            NuMtxRotateXInline(&matrix, static_cast<u16>(static_cast<i32>(2730.0f * NU_SIN_LUT(x_phase) - 5461.0f)));
+            NuMtxRotateXInline(&matrix.mtx,
+                               static_cast<u16>(static_cast<i32>(2730.0f * NU_SIN_LUT(x_phase) - 5461.0f)));
 
-            matrix.m30 += x * PANEL3DMULX;
-            matrix.m31 += y * PANEL3DMULY;
-            matrix.m32 += z;
+            matrix.mtx.m30 += x * PANEL3DMULX;
+            matrix.mtx.m31 += y * PANEL3DMULY;
+            matrix.mtx.m32 += z;
 
             if (i < 10) {
-                KitPart[i].matrix = matrix;
+                KitPart[i].matrix = matrix.mtx;
                 KitPart[i].special = &static_cast<HUBMINIKITPIECE_s *>(WORLD->minikit.field_0x4)[i].special;
                 KitPart[i].enabled = 1;
             }
             if (WORLD->lev_objs[206].active != 0)
                 DrawPanel3DObjectMtxNoAlpha(&static_cast<HUBMINIKITPIECE_s *>(WORLD->minikit.field_0x4)[i].special,
-                                            &matrix);
+                                            &matrix.mtx);
             ++i;
             if (i >= packet->minikit_max || i >= WORLD->minikit.field_0x8 || i == count)
                 break;
