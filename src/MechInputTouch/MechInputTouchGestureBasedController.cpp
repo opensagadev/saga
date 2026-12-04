@@ -809,10 +809,11 @@ void MechInputTouchGestureBasedController::ProcessAutoJumpOverGap(GameObject_s *
         if (!danger && !TouchHacks::CheckForAboutToRunOffAnEdge(*object, 0.3f)) {
             return;
         }
-        if ((object->apiobj.character_data->model_flags & 0x40) == 0 && object->id != id_WATTO &&
-            MechAutoJumpGetBest(packet, object->apiobj.facing_angle) == NULL &&
-            !TouchHacks::CheckJumpForLandingSpot(*object, danger ? 2.0f : 0.05f)) {
-            return;
+        if ((object->apiobj.character_data->model_flags & 0x40) == 0) {
+            if (object->id != id_WATTO && MechAutoJumpGetBest(packet, object->apiobj.facing_angle) == NULL &&
+                !TouchHacks::CheckJumpForLandingSpot(*object, danger ? 2.0f : 0.05f)) {
+                return;
+            }
         }
         f32 speed =
             object->apiobj.character_data->game_character->run_speed;
@@ -1018,7 +1019,7 @@ bool MechInputTouchGestureBasedController::PerformCloseMechanic(GameObject_s &ob
 
     distance = 1000000000.0f;
     GIZPANEL_s *panel = GizPanel_FindNearest(WORLD, &object.apiobj.position, &object, &distance, 0);
-    if (panel != NULL && GizPanel_CanUsePanel(&object, panel)) {
+    if (panel != NULL && GizPanel_CanUsePanel(&object, panel) == 1) {
         f32 range = object.field_0x1008 + 0.2f;
         if (distance <= range * range) {
             StartNewTask(new MechTouchTaskPanel(*this, panel->GetMechObjectInterface(), position), holder, true, true);
