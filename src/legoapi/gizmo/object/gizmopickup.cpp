@@ -1093,7 +1093,7 @@ void AddCoinsToPanel(i32 coins, nuvec_s *position, i32 player, float, GameObject
             coins = 512000;
         if (coins > 0)
             PlaySfx("CoinsLand", position);
-        if (random_types) {
+        if (random_types != 0) {
             while (coins > 0) {
                 i32 type = GetRandomCoinType();
                 i32 remaining = coins - GizmoPickupType[type].score;
@@ -1102,7 +1102,7 @@ void AddCoinsToPanel(i32 coins, nuvec_s *position, i32 player, float, GameObject
                 ++counts[type];
                 coins = remaining;
             }
-        } else if (coins > 0) {
+        } else {
             for (i32 i = 3; coins > 0; --i) {
                 i32 type = CoinTab[i];
                 while (coins - GizmoPickupType[type].score >= 0) {
