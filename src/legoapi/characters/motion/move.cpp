@@ -5502,8 +5502,8 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
         if (object->apiobj.player_controlled && object->force_target != NULL &&
             object->force_target->apiobj.field_0x27c == -1)
             Hint_SetComplete(0x277);
-        object->combo_stage = 0;
         object->character_context = CHARACTER_CONTEXT_COMBO;
+        object->combo_stage = 0;
         object->combo_input_timer = 0.0f;
 
         const u8 alternate = JediHasAction(object, JEDI_ACTION_COMBO_2_1) && object->combo_alternate == 0;
@@ -5516,8 +5516,8 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
         object->combo_alternate = alternate;
         object->combo_branch = 0;
         object->weapon_scale = 1.0f;
-        object->combo_input_latched = 0;
         object->weapon_scale_state = WEAPON_SCALE_IDLE;
+        object->combo_input_latched = 0;
         object->apiobj.velocity.y = 0.0f;
         if (object->id != id_IMPERIALGUARD)
             PlaySabreSfx(NULL, object, NULL, 1);
@@ -7411,10 +7411,10 @@ void StartQuickShoot(GameObject_s *object, i32 action) {
     if (object == Player[0] && nextShootTarget.Get() != NULL)
         nextShootTarget = NuMechPtr<MechObjectInterface, 4>(NULL);
     if ((object->apiobj.field_0x1f4 & 0x40000) == 0 || object->apiobj.field_0x27c == -1) {
-        if ((object->apiobj.character_data->model_flags & 0x2000) == 0)
-            NewBuzzFrames(object->pad_gamepad->pad, 2, 0);
-        else
+        if ((object->apiobj.character_data->model_flags & 0x2000) != 0)
             NewBuzzFrames(object->pad_gamepad->pad, 1, 0);
+        else
+            NewBuzzFrames(object->pad_gamepad->pad, 2, 0);
         object->quick_shoot_flags = flags;
         object->quick_shoot_bolt_id = bolt_id;
         object->made_noise = 1;
