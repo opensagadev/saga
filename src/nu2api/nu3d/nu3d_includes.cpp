@@ -19651,17 +19651,13 @@ void NuDynamicLight::addShadowCasterScene(nugscn_s *scene) {
         if (set.scene_first[0]) {
             NUDISPLAYLIST *list = &set.display_lists[0];
             NuDisplayListLinkItems(list, 1);
-            NUMTL *material = scene->mtls[0];
-            NuDisplayListSetItem(list->items, 0x80, 3, material);
-            ++list->items;
+            NuDisplayListAddItem(list, 0x80, scene->mtls[0]);
             NuDisplayListLinkList(list, set.scene_first[0], set.scene_cursor[0]);
         }
         if (set.scene_first[1]) {
             NUDISPLAYLIST *list = &set.display_lists[1];
             NuDisplayListLinkItems(list, 1);
-            NUMTL *material = scene->mtls[0];
-            NuDisplayListSetItem(list->items, 0x80, 3, material);
-            ++list->items;
+            NuDisplayListAddItem(list, 0x80, scene->mtls[0]);
             NuDisplayListLinkList(list, set.scene_first[1], set.scene_cursor[1]);
         }
     }
