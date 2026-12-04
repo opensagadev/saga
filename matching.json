@@ -97526,22 +97526,6 @@
           "match_percent": 100.0
         },
         {
-          "name": "_ZN15NuPostFilterGen5resetEv",
-          "demangled_name": "NuPostFilterGen::reset()",
-          "address": 3128992,
-          "offset": 2239024,
-          "size": 13,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN15NuPostFilterGen8resetAllEv",
-          "demangled_name": "NuPostFilterGen::resetAll()",
-          "address": 3129008,
-          "offset": 2239040,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
           "name": "_ZN12NuPostFilterD1Ev",
           "demangled_name": "NuPostFilter::~NuPostFilter()",
           "address": 3129072,
@@ -98103,7 +98087,7 @@
           "address": 3182736,
           "offset": 2292768,
           "size": 430,
-          "match_percent": 79.431816
+          "match_percent": 79.469696
         }
       ]
     },
@@ -122269,6 +122253,36 @@
       ]
     },
     {
+      "name": "_ZN15NuPostFilterGen5resetEv",
+      "demangled_name": "NuPostFilterGen::reset()",
+      "address": 3128992,
+      "offset": 2239024,
+      "size": 13,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nu3d/nu3d_includes.cpp.o",
+        "nu2api/nucore/nudeferredfilter.cpp.o",
+        "nu2api/nucore/numotionaccumfilter.cpp.o",
+        "nu2api/nucore/numotionfilter.cpp.o",
+        "nu2api/nucore/nuspeedblurfilter.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN15NuPostFilterGen8resetAllEv",
+      "demangled_name": "NuPostFilterGen::resetAll()",
+      "address": 3129008,
+      "offset": 2239040,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nu3d/nu3d_includes.cpp.o",
+        "nu2api/nucore/numainfilter.cpp.o",
+        "nu2api/nucore/numotionaccumfilter.cpp.o",
+        "nu2api/nucore/numotionfilter.cpp.o",
+        "nu2api/nucore/nuspeedblurfilter.cpp.o"
+      ]
+    },
+    {
       "name": "_ZN15NuPostFilterGen9isEnabledEv",
       "demangled_name": "NuPostFilterGen::isEnabled()",
       "address": 3129024,
@@ -128881,8 +128895,8 @@
   "summary": {
     "bazel_units": 361,
     "functions": 13454,
-    "assigned_functions": 12795,
-    "ambiguous_functions": 260,
+    "assigned_functions": 12793,
+    "ambiguous_functions": 262,
     "unassigned_functions": 399
   }
 }
