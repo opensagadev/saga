@@ -3449,7 +3449,9 @@ f32 ForceAlongSock(GameObject_s *object) {
 i32 MovePlayer_TWIST(GameObject_s *object) {
     WORLDINFO *world = WorldInfo_CurrentlyActive();
     GAMEPAD_s *pad = object->pad_gamepad;
-    if (object->apiobj.field_0x27c == -1 || !TwistLevel(world->current_level))
+    if (object->apiobj.field_0x27c == -1)
+        return 0;
+    if (!TwistLevel(world->current_level))
         return 0;
     if (world->sock_sys != NULL) {
         object->field_0x1086 = 4;
@@ -8509,6 +8511,11 @@ static void CommunicateCode(GameObject_s *object, i32 pressed, i32 animation) {
     }
 }
 
+static void CommunicateCheck(GameObject_s *object, i32 pressed) {
+    if (static_cast<i8>(object->apiobj.character_data->game_character->flags_094[0]) < 0)
+        CommunicateCode(object, pressed, 0x6b);
+}
+
 bool FireBountyHunterRocket(GameObject_s *object) {
     if (object->character_context != -1)
         return false;
@@ -10977,10 +10984,7 @@ void Move_WEIRDO(GameObject_s *object) {
         } else if (object->batarang != NULL)
             Batarang_MoveCode(object);
     }
-    if (static_cast<i8>(object->apiobj.character_data->game_character->flags_094[0]) <
-        0) {
-        CommunicateCode(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed, 0x6b);
-    }
+    CommunicateCheck(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed);
     BountyHunterRocketCode(object);
     CheckFallLand(object);
     HeadMovement(object);
@@ -11092,10 +11096,7 @@ void Move_CHARACTER(GameObject_s *object) {
         ShootCode(object, action_pressed, special_pressed, 1, 1, 0);
     } else if (object->batarang != NULL)
         Batarang_MoveCode(object);
-    if (static_cast<i8>(object->apiobj.character_data->game_character->flags_094[0]) <
-        0) {
-        CommunicateCode(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed, 0x6b);
-    }
+    CommunicateCheck(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed);
     BountyHunterRocketCode(object);
     CheckFallLand(object);
     EatCode(object);
@@ -11472,8 +11473,7 @@ zap:
             PeriscodeCode(object);
         }
     }
-    if (static_cast<i8>(object->apiobj.character_data->game_character->flags_094[0]) < 0)
-        CommunicateCode(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed, 0x6b);
+    CommunicateCheck(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed);
     if ((object->apiobj.character_data->model_flags & 0x20) != 0) {
         GizPanel_MoveCode(WORLD, object, (GAMEPAD_SPECIAL | GAMEPAD_ACTION) & object->pad_gamepad->buttons_pressed);
         if (WORLD->current_level == HOTHESCAPEB_LDATA)
@@ -11874,8 +11874,7 @@ void Move_GEONOSIAN(GameObject_s *object) {
         ShootCode(object, pressed & action_mask, special_pressed, 0, 1, 0);
     else if (object->id == id_WATTO)
         ZapCode(object, pressed & action_mask, 0);
-    if (static_cast<i8>(object->apiobj.character_data->game_character->flags_094[0]) < 0)
-        CommunicateCode(object, special_pressed, 0x6b);
+    CommunicateCheck(object, special_pressed);
     CheckFallLand(object);
     HeadMovement(object);
     CloakMovement(object);
