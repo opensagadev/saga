@@ -401,7 +401,7 @@ NUMTX LevMtx = {};
 float MiscTime = 0.0f;
 i32 LevFlag[4] = {0};
 i32 LevSfxFlag[4] = {0};
-nuinstanim_s *LevInstAnim[12] = {0};
+nuinstanim_s *LevInstAnim[4] = {0};
 nuhspecial_s LevHSpecial[88] = {};
 u64 LevHSpecialExists = 0;
 AIAREA_s *LevArea[4] = {0};
@@ -1701,7 +1701,8 @@ void ClearLevData() {
     LevSfxFlag[3] = 0;
     memset(LevHSpecial, 0, sizeof(LevHSpecial));
     memset(dynamic_antinodes, 0, 0x1500);
-    memset(LevInstAnim, 0, sizeof(LevInstAnim));
+    // ORIG_BUG: clears 12 entries of the 4-entry table, running into LevSfxFlag and LevFlag.
+    memset(LevInstAnim, 0, 0x30);
     LevArea[0] = 0;
     LevArea[1] = 0;
     LevArea[2] = 0;
