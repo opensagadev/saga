@@ -429,7 +429,7 @@ void CruiserDInit(WORLDINFO_s *world) {
     LevGizmo[0] = GizmoFindByName(world->gizmo_sys, gizpanel_gizmotype_id, "panel1");
     cruiserd_netpacket = static_cast<CRUISERDNETPACKET_s *>(SetLevelHack(12));
 
-    char name[16] __attribute__((aligned(16)));
+    char name[16];
     for (i32 index = 1; index < 11; ++index) {
         sprintf(name, "Tube%d", index);
         TUBE *tube = Tube_FindByName(world, name);

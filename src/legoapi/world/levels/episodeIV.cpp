@@ -1167,7 +1167,7 @@ void DeathStarEscapeB_AlwaysUpdate(WORLDINFO_s *) {
 }
 
 void DeathStarEscapeB_Draw(WORLDINFO_s *) {
-    NUMTX_ALIGNED16 matrix;
+    NUMTX matrix;
     if (LevGameObject[0] != NULL && *static_cast<u8 *>(deathstarescapeb_netpacket) == 0) {
         matrix = LevGameObject[0]->joint_matrices[1];
         NuSpecialDrawAt(&LevHSpecial[2], &matrix);
@@ -1275,8 +1275,8 @@ void DeathStarBattleDReset(WORLDINFO_s *) {
 }
 
 void DeathStarBattleDUpdate(WORLDINFO_s *world) {
-    NUVEC_ALIGNED16 spawn;
-    NUVEC_ALIGNED16 offset;
+    NUVEC spawn;
+    NUVEC offset;
     if (netclient == 0) {
         trenchrun.position.y = -10.5f;
         trenchrun.position.x = player->apiobj.collision_position.x;

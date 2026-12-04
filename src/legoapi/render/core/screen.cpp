@@ -141,6 +141,7 @@
 #include <ctype.h>
 #include <limits.h>
 #include "nu2api/nu3d/nu3d_includes.h"
+#include "nu2api/numath/nuvu0.h"
 
 // The fade system and the four fade effects handed to FadeSystem::AddFade()
 // are screen.cpp globals in the original: its static initializer registers
@@ -368,10 +369,10 @@ i32 FadeLoop_UsingObj() {
 void FadeLoop_DrawObj(float alpha) {
     if (FadeLoop_ObjScene != NULL && NuSpecialExistsFn(&FadeLoop_ObjHSpecial)) {
         NUVEC scale = {0.125f, 0.125f, 0.125f};
-        NUMTX_ALIGNED16 matrix;
-        NuMtxSetScale(&matrix, &scale);
-        matrix.m32 = 1.0f;
-        NuSpecialDrawAtAlpha(&FadeLoop_ObjHSpecial, &matrix, alpha);
+        NUMTXVU0 matrix;
+        NuMtxSetScale(&matrix.mtx, &scale);
+        matrix.mtx.m32 = 1.0f;
+        NuSpecialDrawAtAlpha(&FadeLoop_ObjHSpecial, &matrix.mtx, alpha);
     }
 }
 
@@ -512,17 +513,18 @@ void BackDrop_Draw(float alpha, i32 flags) {
             continue;
         }
         // Retail realigns the frame (and esp,-16) for this matrix.
-        NUMTX_ALIGNED16 mtx = *NuSpecialGetDrawMtx(special);
-        NuSpecialDrawAtAlpha(special, &mtx, alpha);
-        f32 x = mtx.m30;
-        f32 y = mtx.m31;
-        f32 z = mtx.m32;
+        NUMTXVU0 mtx;
+        mtx.mtx = *NuSpecialGetDrawMtx(special);
+        NuSpecialDrawAtAlpha(special, &mtx.mtx, alpha);
+        f32 x = mtx.mtx.m30;
+        f32 y = mtx.mtx.m31;
+        f32 z = mtx.mtx.m32;
         u16 angle = (u16)qrand();
         for (i32 i = 0; i < 3; ++i) {
-            mtx.m30 = NU_SIN_LUT(angle) * 0.01f + x;
-            mtx.m31 = NU_COS_LUT(angle) * 0.01f + y;
-            mtx.m32 = z;
-            NuSpecialDrawAtAlpha(special, &mtx, alpha);
+            mtx.mtx.m30 = NU_SIN_LUT(angle) * 0.01f + x;
+            mtx.mtx.m31 = NU_COS_LUT(angle) * 0.01f + y;
+            mtx.mtx.m32 = z;
+            NuSpecialDrawAtAlpha(special, &mtx.mtx, alpha);
             angle = (u16)(angle + 0x5555);
         }
     }
@@ -645,13 +647,13 @@ void DrawParallax(nuhspecial_s *special) {
 
     const f32 uniform_scale = pNuCam->far_clip * 0.1f * 0.5f;
     NUVEC scale = {uniform_scale, uniform_scale, uniform_scale};
-    NUMTX_ALIGNED16 matrix;
-    NuMtxSetScale(&matrix, &scale);
-    matrix.m30 = pNuCam->mtx.m30;
-    matrix.m31 = pNuCam->mtx.m31;
-    matrix.m32 = pNuCam->mtx.m32;
+    NUMTXVU0 matrix;
+    NuMtxSetScale(&matrix.mtx, &scale);
+    matrix.mtx.m30 = pNuCam->mtx.m30;
+    matrix.mtx.m31 = pNuCam->mtx.m31;
+    matrix.mtx.m32 = pNuCam->mtx.m32;
     NuRndrStateSetFogEnabled(0);
-    NuSpecialDrawAt(special, &matrix);
+    NuSpecialDrawAt(special, &matrix.mtx);
     NuRndrStateSetFogEnabled(1);
 }
 
