@@ -1969,10 +1969,10 @@ void DrawTopShelf(i32) {
     Shop_DrawSpecial(&TopShelf[2].special, &ShelfPos[2], topscale[2] * alpha_scale, toppush[2] + 0.005f, 0, shelfang, 0);
 
     if (SHOPGOLDBRICKS > 0) {
+        const f32 scale_value = topscale[4] * alpha_scale;
         const f32 ypush = toppush[4];
         const u16 angle = shelfang;
         if (NuSpecialExistsFn(&TopShelf[4].special) != 0) {
-            const f32 scale_value = topscale[4] * alpha_scale;
             NUVEC scale = {scale_value, scale_value, scale_value};
             NUMTX matrix;
             NuMtxSetScale(&matrix, &scale);
