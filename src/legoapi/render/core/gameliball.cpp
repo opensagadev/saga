@@ -11581,7 +11581,7 @@ extern "C" {
                 key->allocation_index = -1;
             }
             if (key->field_184 != 0) {
-                if (DebrisSingleCollisionCheckScaleYFlag(key_index, position, radius, 1.0f, 3) != 0) {
+                if (DebrisSingleCollisionCheckScaleYFlag(key_index, position, radius, 1.0f, 3) == 1) {
                     const i32 count = numspherecolldata;
                     u32 *entry = spherecolldata + count * 2;
                     entry[0] = key_index;
