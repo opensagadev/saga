@@ -682,6 +682,7 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
     GAMECHARACTERDATA *game_data = character_data->game_character;
     // Retail realigns this frame with `and esp, -32` for the world matrix.
     NUMTXVU0 world_matrix;
+    NUVEC shadow_position;
     u32 animation_index;
     f32 animation_rate;
     f32 blend_time;
@@ -939,7 +940,6 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
                     if (alpha > 0.0f) {
                         for (i32 i = 0; i < 16; ++i) {
                             if ((game_data->shadow_locators & (1 << i)) != 0 && model->points_of_interest[i] != NULL) {
-                                NUVEC shadow_position;
                                 shadow_position.x = locator_positions[i].x;
                                 f32 locator_ground = GameShadow(NULL, &locator_positions[i], 5.0f, -1);
                                 shadow_position.z = locator_positions[i].z;
@@ -970,7 +970,7 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
                         platform = NewShadowOnPlatform();
                         surface = ShadowInfo();
                         if (ShadNorm.y > 0.0f) {
-                            NUVEC shadow_position = *reinterpret_cast<NUVEC *>(&world_matrix.mtx.m30);
+                            shadow_position = *reinterpret_cast<NUVEC *>(&world_matrix.mtx.m30);
                             shadow_position.y = ground_height + 0.005f;
                             f32 alpha = BlobShadowFade(&shadow_position, CutBlobShadowFadeNear, CutBlobShadowFadeFar,
                                                        ShadNorm.y);
@@ -1392,7 +1392,7 @@ static void CS_tex_anim(NUFPAR *fp) {
     if ((CS_CutInfo->texture_animations[CS_texanimcount].index = NuFParGetInt(fp)) == -1) {
         return;
     }
-    if ((CS_CutInfo->texture_animations[CS_texanimcount].frame = static_cast<f32>(NuFParGetInt(fp))) >= 0.0f) {
+    if ((CS_CutInfo->texture_animations[CS_texanimcount].frame = static_cast<f32>(NuFParGetInt(fp))) >= 1.0f) {
         ++CS_texanimcount;
     }
 }

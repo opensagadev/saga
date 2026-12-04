@@ -58,6 +58,8 @@ struct HATMACHINEPROGRESS {
     u32 visible_mask[1];
 };
 
+f32 HATMACHINE_OUTTIME = 0.5f;
+f32 HATMACHINE_DOWNTIME = 0.5f;
 i32 hatmachine_gizmotype_id = -1;
 
 static i32 HatMachine_GetMaxGizmos(void *world_ptr) {

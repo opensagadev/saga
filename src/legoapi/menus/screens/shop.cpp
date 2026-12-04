@@ -103,6 +103,7 @@ static f32 codebigscale[6];
 static f32 codeshelfscale[6];
 static f32 codemenuscale[6];
 i32 codevalid;
+u8 currententry;
 i32 codechar;
 char codechars[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
@@ -123,6 +124,7 @@ i32 SHOPCHARCOUNT = 0;
 i32 SHOPHINTCOUNT = 0;
 i32 SHOPEXTRACOUNT = 0;
 i32 CutScenePlayCount = 0;
+i32 CodeItem = 11;
 i16 HintTab[24] = {-1};
 
 i32 CharShelfIds[7] = {};
@@ -144,6 +146,8 @@ NUVEC SubShelfPos[7] = {};
 NUVEC CodePos[7] = {};
 u16 shelfang = 0;
 
+NUVEC highlight;
+NUVEC codespecial;
 nuhspecial_s iconback = {};
 nuhspecial_s infoblank = {};
 nuhspecial_s cutblank = {};
@@ -166,6 +170,7 @@ static f32 TopShelfPush[6] = {};
 static f32 TopBigPush[6] = {};
 static f32 toppush[6] = {};
 i32 oldpicked = 1;
+i16 ShopHintTab = -1;
 i32 picked = 1;
 i32 subpicked = 0;
 i32 subitemselected = 0;
@@ -177,6 +182,7 @@ static f32 scale3 = 0.0f;
 static f32 scale4 = 0.0f;
 static f32 subpush[3] = {};
 static i32 moveitems = 0;
+f32 codebingtime = 0.25f;
 NUVEC selectedoff = {-0.08f, 0.0f, -0.12f};
 void *shopcutsceneplayer = NULL;
 
@@ -185,6 +191,7 @@ f32 ShopNameAlpha = 0.0f;
 i32 enteredshop = 0;
 i32 SHOPACTIVE = 0;
 i32 shopmenu = 0;
+NUVEC specialtab[12];
 i32 col = 0;
 char usercode[6] = {'A', 'A', 'A', 'A', 'A', 'A'};
 i32 shop_from_cutsceneplayer = 0;
@@ -1666,11 +1673,13 @@ static inline i32 SubItemMenu(MENU_s *menu) {
             moved = MoveSubItemsRight(ids, positions, *count);
             right = moveitems != 0 && previous != moveitems;
         }
-        if (moved && (items != NULL)) {
-            shopitem_s *selected = &items[ids[3]];
-            if (selected->type == 0) {
-                if (selected->unlocked == 1)
-                    SelectSubItem();
+        if (moved) {
+            if ((items != NULL)) {
+                shopitem_s *selected = &items[ids[3]];
+                if (selected->type == 0) {
+                    if (selected->unlocked == 1)
+                        SelectSubItem();
+                }
             }
         }
     } else
@@ -2042,13 +2051,15 @@ void DrawSubItems() {
     NUMTX item_matrix_a;
     NUMTX item_matrix_b;
     f32 alpha = 1.0f;
-    if (GetMenuID() == 13 && !TestForController()) {
-        const f32 since_touch = GlobalTimer.time_elapsed - (LastTouchTime + 2.64f);
-        if (since_touch > 4.0f) {
-            const f32 phase = NuFmod(since_touch, 4.0f);
-            const i32 angle = static_cast<i32>(phase * 0.25f * 65536.0f);
-            const f32 pulse = NuTrigTable[(angle >> 1) & 0x7fff] - 0.8f;
-            alpha = pulse < 0.0f ? 1.0f : pulse + 1.0f;
+    if (GetMenuID() == 13) {
+        if (!TestForController()) {
+            const f32 since_touch = GlobalTimer.time_elapsed - (LastTouchTime + 2.64f);
+            if (since_touch > 4.0f) {
+                const f32 phase = NuFmod(since_touch, 4.0f);
+                const i32 angle = static_cast<i32>(phase * 0.25f * 65536.0f);
+                const f32 pulse = NuTrigTable[(angle >> 1) & 0x7fff] - 0.8f;
+                alpha = pulse < 0.0f ? 1.0f : pulse + 1.0f;
+            }
         }
     }
 
@@ -2249,7 +2260,7 @@ void DrawSubItems() {
             }
             case 4: {
                 if (items[shelf_ids[slot]].unlocked == 1) {
-                    if (!(pickedbing <= 0.0f) && slot == 3)
+                    if (pickedbing > 0.0f && slot == 3)
                         rotation += static_cast<i32>(NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25f * 65536.0f);
                     else
                         rotation = static_cast<i32>(NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25f * 65536.0f);

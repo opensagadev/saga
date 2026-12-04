@@ -601,6 +601,7 @@ extern i16 id_CAPTAINTARPALS;
 extern "C" i16 id_BAT;
 extern i16 id_WATTO;
 f32 FORCEGLOWTIME = 0.1f;
+f32 MOVELIMIT = 0.85f;
 f32 ForceThrowGravity = -2.5f;
 f32 ForceThrowSpeed = 5.0f;
 f32 MaulF_ForceThrowSpeed = 1.0f;
@@ -609,6 +610,7 @@ f32 DookuC_ForceThrowSpeed = 2.5f;
 f32 DookuC_ForceThrowGravity = -2.5f;
 f32 DEACTIVATEDTIME = 8.0f;
 i32 ForcePush_SuperMindTrick;
+i32 fast_forceglow_centre_and_radius;
 i32 ForcePush_SuperPush;
 i32 objopponent_ignoreaiopponent;
 i32 ForcePush_Waft;
@@ -655,6 +657,8 @@ static inline void CheckFallLand(GameObject_s *object) {
 
 extern f32 CurrentSpeed;
 
+f32 speeder_hp_recover_time = 10.0f;
+i32 speeder_angle_tolerance = 0x3330;
 f32 speeder_smoke_rate = 5.0f;
 f32 speeder_offset_speed = 2.0f;
 
@@ -670,6 +674,9 @@ i32 PODSPRINTDEB = 117;
 f32 PosSeekPitch[2] = {1.0f, 1.0f};
 f32 PODBOOSTHEIGHT = 1.0f;
 
+f32 spider_fall_max_ymom = -2.0f;
+f32 spider_land_max_ymom = -0.4f;
+f32 spider_startland_y = 1.0f;
 f32 zam_smoke_rate = 10.0f;
 f32 test_hoverheight;
 void (*LEGO_SET_SLOWDOWNFN)(GameObject_s *);
@@ -1443,7 +1450,7 @@ static void LightSabreStreakCode(GameObject_s *object, i32 blade, i32 effect) {
         if ((object->apiobj.field_0x27c != -1) && Cheat_IsOn(25)) {
             object->blade_states[blade] = 0;
             colour = 0;
-        } else if (object->apiobj.field_0x27c != -1 && (Player_HasPurpleForce(object) != 0)) {
+        } else if (Player_HasPurpleForce(object) != 0 && object->apiobj.field_0x27c != -1) {
             object->blade_states[blade] = 3;
             colour = 3;
         } else if (object->id == id_GRIEVOUS && ((blade == 3 || blade == 0) != 0)) {
@@ -2076,8 +2083,8 @@ static void PooCode(GameObject_s *object) {
                     }
                 }
             }
-        } else if ((object->pad_gamepad->buttons_pressed & GAMEPAD_SPECIAL) != 0 &&
-                   static_cast<i8>(game_character->flags_094[3]) < 0 && object->character_context == -1 &&
+        } else if (object->character_context == -1 && static_cast<i8>(game_character->flags_094[3]) < 0 &&
+                   (object->pad_gamepad->buttons_pressed & GAMEPAD_SPECIAL) != 0 &&
                    object->apiobj.field_0x27d != 0 && object->apiobj.player_controlled &&
                    (Cheat[1].enabled != 0 || Cheat[9].enabled != 0)) {
             object->character_context = 0x37;
@@ -5255,8 +5262,8 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
                         NewRumble(object->pad_gamepad->pad, 0.35f, 0);
                     }
                     object->context_animation = object->queued_context_animation + object->combo_branch;
-                    object->combo_input_latched = 0;
                     object->field_0xe20 |= 0x40;
+                    object->combo_input_latched = 0;
                     object->context_flags &= ~0x50;
                 } else {
                     SetComboOpponent(object, 1.0f, 1, 0);
@@ -5291,8 +5298,8 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
                             object->field_0xe20 &= ~0x40;
                     }
                     object->context_animation = object->queued_context_animation + object->combo_branch;
-                    object->combo_input_latched = 0;
                     object->field_0xe20 |= 0x40;
+                    object->combo_input_latched = 0;
                     object->context_flags &= ~0x50;
                 }
             } else {
@@ -5468,8 +5475,8 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
                 if ((object->apiobj.flags_low & 0x80) != 0)
                     Hint_SetComplete(0x5dd);
             } else if (object->incoming_part != NULL) {
-                object->blocked_bolt = NULL;
                 object->block_attacker = NULL;
+                object->blocked_bolt = NULL;
                 object->blocked_part = object->incoming_part;
                 object->blocked_attack_stage = 0;
                 object->context_animation_timer = 0.3f;
@@ -5504,12 +5511,12 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
         object->queued_context_animation = action;
         object->context_animation = action;
         object->field_0xe22 |= GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION;
-        object->field_0xe20 |= GAMEOBJECT_E20_FLAG_COMBO_MOVEMENT;
         object->context_flags &= GAMEOBJECT_CONTEXT_FLAGS_COMBO_START_RETAIN_MASK;
+        object->field_0xe20 |= GAMEOBJECT_E20_FLAG_COMBO_MOVEMENT;
         object->combo_alternate = alternate;
         object->combo_branch = 0;
-        object->combo_input_latched = 0;
         object->weapon_scale = 1.0f;
+        object->combo_input_latched = 0;
         object->weapon_scale_state = WEAPON_SCALE_IDLE;
         object->apiobj.velocity.y = 0.0f;
         if (object->id != id_IMPERIALGUARD)
@@ -5520,7 +5527,7 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
         }
     }
 combo_finished:
-    if (object->weapon_scale == 1.0f && (object->field_0xe22 & 8) == 0 && object->character_context == 5 &&
+    if (object->weapon_scale == 1.0f && object->character_context == 5 && (object->field_0xe22 & 8) == 0 &&
         (object->context_flags & 4) != 0)
         object->field_0xe22 |= 8;
 }
@@ -6111,7 +6118,7 @@ static void DrawLightningBolts(GameObject_s *object, GameObject_s *target, i32 l
     f32 height = target->apiobj.field_0x194 - target->apiobj.lower_position.y;
     if (primary.y != 1000000000.0f) {
         target_position.y =
-            target->apiobj.lower_position.y + height * 0.25f + height * (1.0f / 17.0f) * (qrand() * 1.5259022e-05f);
+            target->apiobj.lower_position.y + height * 0.25f + height * 0.5f * (qrand() * 1.5259022e-05f);
         f32 distance = NuVecDist(&target_position, &primary, &delta);
         NuLgtLaser(lightning_type, lightning_sizew[lightning_index], lightning_sizel[lightning_index],
                    lightning_sizewab[lightning_index], &primary, &delta, lightning_col[lightning_index],
@@ -6137,7 +6144,7 @@ static void DrawLightningBolts(GameObject_s *object, GameObject_s *target, i32 l
         return;
     }
     target_position.y =
-        target->apiobj.lower_position.y + height * 0.25f + height * (1.0f / 17.0f) * (qrand() * 1.5259022e-05f);
+        target->apiobj.lower_position.y + height * 0.25f + height * 0.5f * (qrand() * 1.5259022e-05f);
     f32 distance = NuVecDist(&target_position, &secondary, &delta);
     NuLgtLaser(lightning_type, lightning_sizew[lightning_index], lightning_sizel[lightning_index],
                lightning_sizewab[lightning_index], &secondary, &delta, lightning_col[lightning_index],
@@ -10061,7 +10068,8 @@ void TractorBeamCode(GameObject_s *object) {
             AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[128].effect, &object->apiobj.position, 90,
                                               FRAMETIME, z_rotation, y_rotation, NULL);
 
-            const f32 seek_rate = (1.0f + NU_SIN_LUT((1.0f - distance / range_squared) * 16384.0f + 49152.0f)) * 25.0f;
+            const f32 seek_rate =
+                (1.0f + NU_SIN_LUT((1.0f - distance / range_squared) * 16384.0f + 32768.0f + 16384.0f)) * 25.0f;
             NuVecNeg(&direction, &direction);
             NuVecAdd(&direction, &direction, &object->apiobj.velocity);
             SeekVec(&candidate->apiobj.velocity, &candidate->apiobj.velocity, &direction, seek_rate);
@@ -10305,43 +10313,32 @@ void Animate_JEDI(GameObject_s *object) {
             JumpAnimCode(object);
         } else if (UseFallAnim(object) != 0) {
             packet.requested_animation = CHARACTER_ANIMATION_FALL;
-        } else {
-            switch (object->character_context) {
-                case CHARACTER_CONTEXT_FORCE_PUSH:
-                    if ((object->action_flags & GAMEOBJECT_ACTION_FLAG_FORCE_PUSH_WEAPON_IDLE_MASK) != 0) {
-                        JediWeaponIdle(object);
-                    } else {
-                        packet.requested_animation =
-                            object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_ALT_WEAPON_IDLE] != NULL
-                                ? CHARACTER_ANIMATION_ALT_WEAPON_IDLE
-                                : CHARACTER_ANIMATION_WEAPON_IDLE;
-                    }
-                    break;
-                case CHARACTER_CONTEXT_FORCE_DEFLECT:
-                case CHARACTER_CONTEXT_FORCE_THROW:
-                case CHARACTER_CONTEXT_FORCE:
-                    JediWeaponIdle(object);
-                    break;
-                default:
-                    if (packet.requested_animation != CHARACTER_ANIMATION_FALL) {
-                        GAMEPAD_s *pad = object->pad_gamepad;
-                        if ((pad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 && pad->input_magnitude > 0.0f) {
-                            if (object->id == id_YODA || object->id == id_YODAGHOST) {
-                                packet.requested_animation = CHARACTER_ANIMATION_SABER_TIPTOE;
-                            } else {
-                                const GAMECHARACTERDATA *game_character =
-                                    object->apiobj.character_data->game_character;
-                                const i32 allow_tiptoe =
-                                    (game_character->flags_090 & GAMECHARACTER_FLAG_DISABLE_TIPTOE) == 0 ? 1 : 0;
-                                MoveAnim_Manage(object, pad->input_magnitude, allow_tiptoe, 1);
-                            }
-                        } else if (((object->field_0xe22 & GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION) != 0 ||
-                                    object->weapon_scale_state == WEAPON_SCALE_EXTENDING) &&
-                                   object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_ALT_IDLE] != NULL) {
-                            packet.requested_animation = CHARACTER_ANIMATION_ALT_IDLE;
-                        }
-                    }
-                    break;
+        } else if (object->character_context == CHARACTER_CONTEXT_FORCE_PUSH &&
+                   (object->action_flags & GAMEOBJECT_ACTION_FLAG_FORCE_PUSH_WEAPON_IDLE_MASK) == 0) {
+            packet.requested_animation =
+                object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_ALT_WEAPON_IDLE] != NULL
+                    ? CHARACTER_ANIMATION_ALT_WEAPON_IDLE
+                    : CHARACTER_ANIMATION_WEAPON_IDLE;
+        } else if (object->character_context == CHARACTER_CONTEXT_FORCE_PUSH ||
+                   object->character_context == CHARACTER_CONTEXT_FORCE_DEFLECT ||
+                   object->character_context == CHARACTER_CONTEXT_FORCE_THROW ||
+                   object->character_context == CHARACTER_CONTEXT_FORCE) {
+            JediWeaponIdle(object);
+        } else if (packet.requested_animation != CHARACTER_ANIMATION_FALL) {
+            GAMEPAD_s *pad = object->pad_gamepad;
+            if ((pad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 && pad->input_magnitude > 0.0f) {
+                if (object->id == id_YODA || object->id == id_YODAGHOST) {
+                    packet.requested_animation = CHARACTER_ANIMATION_SABER_TIPTOE;
+                } else {
+                    const GAMECHARACTERDATA *game_character = object->apiobj.character_data->game_character;
+                    const i32 allow_tiptoe =
+                        (game_character->flags_090 & GAMECHARACTER_FLAG_DISABLE_TIPTOE) == 0 ? 1 : 0;
+                    MoveAnim_Manage(object, pad->input_magnitude, allow_tiptoe, 1);
+                }
+            } else if (((object->field_0xe22 & GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION) != 0 ||
+                        object->weapon_scale_state == WEAPON_SCALE_EXTENDING) &&
+                       object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_ALT_IDLE] != NULL) {
+                packet.requested_animation = CHARACTER_ANIMATION_ALT_IDLE;
             }
         }
 

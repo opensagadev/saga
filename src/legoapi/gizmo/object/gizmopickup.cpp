@@ -1115,7 +1115,7 @@ void AddCoinsToPanel(i32 coins, nuvec_s *position, i32 player, float, GameObject
         target.x = player == 1 ? PANEL_COINX : -PANEL_COINX;
         i32 main_total;
         f32 target_scale;
-        if (CoinsGoToMainTotal()) {
+        if (CoinsGoToMainTotal() == 1) {
             main_total = 1;
             target.y = STATSPOSY;
             target_scale = COINTOTAL_COINSIZE;

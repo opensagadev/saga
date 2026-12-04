@@ -106,6 +106,8 @@ extern "C" STATUSPACKET_s StatusPacket;
 static i32 gamedemo_option;
 static i32 goldbrickmsgcount;
 
+i32 status_coin_total[8];
+i32 status_plr_ids[8];
 u8 status_plr_active[8] = {0};
 STATUSPACKET_s StatusPacket = {0};
 STATUSCOLLECTLIST_s StatusCollectList = {};
@@ -1126,7 +1128,7 @@ void Status_DrawPromptMenu(STATUSPACKET_s *packet, i32 selected, float alpha) {
     for (i32 i = 0; i < count; ++i) {
         i32 red, green, blue;
         if (selected != 0 && status_prompt == i && (TestForController())) {
-            if (!(menu_pulsate <= 0.0f)) {
+            if (menu_pulsate > 0.0f) {
                 const f32 inverse = 1.0f - menu_pulsate;
                 red = static_cast<u32>(MENUFLASH0R) * menu_pulsate + static_cast<u32>(MENUFLASH1R) * inverse;
                 green = static_cast<u32>(MENUFLASH0G) * menu_pulsate + static_cast<u32>(MENUFLASH1G) * inverse;

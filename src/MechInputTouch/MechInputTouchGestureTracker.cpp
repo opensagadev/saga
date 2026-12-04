@@ -93,7 +93,7 @@ void MechInputTouchGestureTrackingSystem::LookForClicks(GameObject_s &object) {
         holder.click_candidate = 1;
         f32 dx = holder.touch_position.x - holder.down_position.x;
         f32 dy = holder.touch_position.y - holder.down_position.y;
-        if (!(dy * dy + dx * dx < 0.0025f)) {
+        if (!(dy * dy + dx * dx < 0.05f * 0.05f)) {
             continue;
         }
         bool first_recent = holder.click_timer < 0.3f;

@@ -157,10 +157,12 @@ HUBCALLBACK Hub_InitAIFn = NULL;
 
 f32 Hub_PadSpeed[2];
 u16 Hub_PadAngle[2];
+i32 next_hub_unlockepisodes;
 u8 Hub_LowEnd_IconsInsteadOfModels = 0;
 f32 Hub_PreventDropOutTime = 0.0f;
 f32 Hub_HologramTargetAlpha = 0.0f;
 f32 Hub_HologramAlpha = 0.0f;
+i32 hub_newgoldbricks;
 f32 hub_jabbaawake = 0.0f;
 i32 hub_new_level = 0;
 f32 hub_buildit_time = 0.0f;
@@ -168,6 +170,7 @@ i32 hub_buildit = 0;
 f32 hub_area_time = 0.0f;
 i32 hub_area = 0;
 f32 hub_episode_time = 0.0f;
+i32 no_crawl_episode_heading;
 i32 hub_episode = 0;
 f32 hub_minikitarea_opentime = 0.0f;
 f32 hub_minikitarea_time = 0.0f;
@@ -234,6 +237,7 @@ ARCADEITEM_s ArcadeItem[ARCADEITEM_COUNT] = {{&tLEVEL, 0, 12, 0}, {&tMODE, 0, 3,
 
 u32 HUB_EPISODER = 255;
 u32 HUB_EPISODEG = 191;
+f32 HUB_MINIKITNAMESIZE = 0.5f;
 u32 HUB_EPISODEB = 0;
 f32 HUB_EPISODETITLESIZE = 0.5f;
 f32 HUB_EPISODESUBTITLESIZE = 0.6f;
@@ -2033,16 +2037,18 @@ void Hub_DrawMiniKits(WORLDINFO_s *world) {
         NuMtxPreRotateZ(&matrix, (i32)(RotDiff(0, kit->rotation_velocity) * scale));
         for (i32 piece = 0; piece < pieces->piece_count; ++piece) {
             if (pieces->pieces[piece].enabled) {
-                if (NuSpecialExistsFn(&pieces->pieces[piece].special) && piece < kit->displayed_piece_count) {
-                    piece_matrix = pieces->pieces[piece].matrix;
-                    NuMtxMulVU0(&piece_matrix, &piece_matrix, &matrix);
-                    NUMTX reflected;
-                    const i32 drawn = NuSpecialDrawAt(&pieces->pieces[piece].special, &piece_matrix);
-                    if (HUB_MINIKITVIEWER_REFLECTY != 2000000.0f &&
-                        MatrixReflection(&piece_matrix, 2, HUB_MINIKITVIEWER_REFLECTY, 2000000.0f, &reflected)) {
-                        NuRndrStartReflectionRender(drawn);
-                        NuSpecialDrawAt(&pieces->pieces[piece].special, &reflected);
-                        NuRndrEndReflectionRender();
+                if (NuSpecialExistsFn(&pieces->pieces[piece].special)) {
+                    if (piece < kit->displayed_piece_count) {
+                        piece_matrix = pieces->pieces[piece].matrix;
+                        NuMtxMulVU0(&piece_matrix, &piece_matrix, &matrix);
+                        NUMTX reflected;
+                        const i32 drawn = NuSpecialDrawAt(&pieces->pieces[piece].special, &piece_matrix);
+                        if (HUB_MINIKITVIEWER_REFLECTY != 2000000.0f &&
+                            MatrixReflection(&piece_matrix, 2, HUB_MINIKITVIEWER_REFLECTY, 2000000.0f, &reflected)) {
+                            NuRndrStartReflectionRender(drawn);
+                            NuSpecialDrawAt(&pieces->pieces[piece].special, &reflected);
+                            NuRndrEndReflectionRender();
+                        }
                     }
                 }
             }
@@ -3557,9 +3563,7 @@ void MenuUpdateEpisodes(MENU_s *) {
                     MenuRepeat(&down_held, &down, downrepeattime, downrepeatcount, 0.1f, FRAMETIME);
                     MenuRepeat(&left_held, &left, leftrepeattime, leftrepeatcount, 0.1f, FRAMETIME);
                     MenuRepeat(&right_held, &right, rightrepeattime, rightrepeatcount, 0.1f, FRAMETIME);
-                    if (up) {
-                        i_clip[i_episodes] = ClipGridUp(previous, count);
-                    } else {
+                    if (!up) {
                         if (down) {
                             i_clip[i_episodes] = ClipGridDown(previous, count);
                         } else if (left) {
@@ -3567,6 +3571,8 @@ void MenuUpdateEpisodes(MENU_s *) {
                         } else if (right) {
                             i_clip[i_episodes] = ClipGridRight(previous, count);
                         }
+                    } else {
+                        i_clip[i_episodes] = ClipGridUp(previous, count);
                     }
                 }
             }

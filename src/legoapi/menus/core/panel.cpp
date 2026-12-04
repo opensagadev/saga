@@ -59,6 +59,7 @@ f32 goldbricktime = 0.0f;
 i32 drawautosaveicon = 0;
 f32 cointotal_x[2] = {0.0f, 0.0f};
 i32 drawbosshitpoints_2rows = 0;
+i32 testhalf;
 i32 DoubleScore = 0;
 
 // Gameplay panel layout and animation state.  The non-zero constants are the
@@ -74,6 +75,13 @@ f32 PANEL_HITPOINTSX = 0.65f;
 f32 PANEL_HEARTY = -0.045f;
 f32 STATSPOSY = 0.745f;
 f32 STATSPOS2Y = 1.255f;
+i32 CUSTOMR1 = 255;
+i32 CUSTOMG1 = 255;
+i32 CUSTOMB1 = 255;
+i32 CUSTOMR2 = 223;
+i32 CUSTOMG2 = 223;
+i32 CUSTOMB2 = 223;
+f32 ICONPROMPTX = 0.65f;
 f32 COINTOTAL_SCORESIZE = 0.5f;
 f32 COINTOTAL_COINSIZE = 0.5f;
 f32 COINTOTAL_COINDX = 0.05f;
@@ -421,16 +429,7 @@ void UpdateStats() {
             stats_target = 1.0f;
     }
     statstime = SeekLinearF(statstime, stats_target, FRAMETIME);
-    if (SuperStory != 0) {
-        DrawMiniKitTime = 0.0f;
-        MiniKitScale = 1.0f;
-        DrawBuildUpTime = 0.0f;
-        builduptime = 0.0f;
-        BuildUpScale = 1.0f;
-        DrawRedBrickTime = 0.0f;
-        redbrickslidetime = 0.0f;
-        RedBrickScale = 1.0f;
-    } else {
+    if (SuperStory == 0) {
         if (ChallengeMode != 0)
             DrawMiniKitTime = 2.0f;
         if (DrawMiniKitTime > 0.0f)
@@ -475,7 +474,7 @@ void UpdateStats() {
                 DrawBuildUpTime -= FRAMETIME;
             target = 1.0f;
             if (FadeSys.fade != 0.0f || CUTSTOPGAME != 0 ||
-                (Paused == 0 && NetPaused == 0 && !(DrawBuildUpTime > 0.0f)) || screendump != 0 ||
+                (Paused == 0 && NetPaused == 0 && DrawBuildUpTime <= 0.0f) || screendump != 0 ||
                 GetMenuID() == PANEL_MENU_SAVE || GetMenuID() == PANEL_MENU_LOAD ||
                 GetMenuID() == PANEL_MENU_EPISODE_I || GetMenuID() == PANEL_MENU_EPISODE_II ||
                 GetMenuID() == PANEL_MENU_EPISODE_III || GetMenuID() == PANEL_MENU_EPISODE_IV)
@@ -507,6 +506,15 @@ void UpdateStats() {
                 }
             }
         }
+    } else {
+        DrawMiniKitTime = 0.0f;
+        MiniKitScale = 1.0f;
+        DrawBuildUpTime = 0.0f;
+        builduptime = 0.0f;
+        BuildUpScale = 1.0f;
+        DrawRedBrickTime = 0.0f;
+        redbrickslidetime = 0.0f;
+        RedBrickScale = 1.0f;
     }
     if (SuperStory != 0 && (WORLD->current_level->flags & LEVEL_SHOW_COIN_TOTAL) != 0)
         DrawCoinTotalTime = 1.0f;
@@ -803,12 +811,7 @@ void DrawMeleeTargetsNumber(i16 *targets, u8 *counts, i32 count, u8 reset, nuhsp
                     meleeTarg_flashTime[i] = 0.01f;
                 meleeTarg_flashTime[i] += FRAMETIME;
 
-                if (meleeTarg_flashTime[i] < 0.375f) {
-                    const f32 phase = meleeTarg_flashTime[i] / 0.375f * 255.0f;
-                    green = static_cast<i32>(phase);
-                    red = static_cast<i32>(255.0f - phase);
-                    meleeTarg_scaleSize[i] = SeekLinearF(meleeTarg_scaleSize[i], 0.0f, 0.1f);
-                } else {
+                if (meleeTarg_flashTime[i] >= 0.375f) {
                     if (meleeTarg_flashTime[i] < 0.625f) {
                         meleeTarg_localCount[i] = counts[i];
                         red = 0;
@@ -824,6 +827,11 @@ void DrawMeleeTargetsNumber(i16 *targets, u8 *counts, i32 count, u8 reset, nuhsp
                         red = 255;
                         green = 0;
                     }
+                } else {
+                    const f32 phase = meleeTarg_flashTime[i] / 0.375f * 255.0f;
+                    green = static_cast<i32>(phase);
+                    red = static_cast<i32>(255.0f - phase);
+                    meleeTarg_scaleSize[i] = SeekLinearF(meleeTarg_scaleSize[i], 0.0f, 0.1f);
                 }
             }
 
@@ -1026,7 +1034,7 @@ void DrawPanel() {
                     f32 name_x = -(ICONX + 0.075f);
                     if (object->apiobj.player_controlled && object->apiobj.character_data->name_id != -1) {
                         if (paused || (object->hud_icon_timer > 0.0f && object->hud_icon_timer < 2.0f &&
-                                       NuFmod(object->hud_icon_timer, 0.4f) < 0.2f)) {
+                                       !(NuFmod(object->hud_icon_timer, 0.4f) >= 0.2f))) {
                             const i32 name_alpha = static_cast<i32>(base_alpha * 128.0f);
                             f32 width = Game.options_save.widescreen ? 0.7f : 0.5f;
                             f32 name_y = status_y - 0.125f;
@@ -1037,7 +1045,7 @@ void DrawPanel() {
                     }
                     if (!paused && (FadeSys.fade == 0.0f) && object->apiobj.player_controlled &&
                         MechSystems::Get()->PlayerButton().panel_state == NULL) {
-                        if (ONEPLAYERPOWERUPS && object->field_0xdec > 0.0f) {
+                        if (ONEPLAYERPOWERUPS && !(object->field_0xdec <= 0.0f)) {
                             if (!FindGameMsgsWithID(7, 0, object->apiobj.field_0x27c, NULL) &&
                                 (object->field_0xdec >= 3.0f ||
                                  PickupFlickerFrame % PickUpFlickerFrames < PickUpFlickerTest)) {
