@@ -111,9 +111,6 @@ u8 show_unlock_shop_hint = 0;
 u8 show_unlock_customiser_hint = 0;
 u8 show_unlock_minikitviewer_hint = 0;
 
-static __attribute__((noinline, noclone)) void DrawHint_LSWBody(HINT_s *hint, i32 max_lines)
-    __asm__("_Z12DrawHint_LSWP6HINT_si.part.19");
-
 // Original local callbacks referenced by Hints_LSW.
 extern u8 show_lever_hint;
 static i32 Jump_UpdateHint(HINT_s *hint);
@@ -367,7 +364,9 @@ f32 CurrentHintAlpha() {
     return alpha * hintsys.alpha;
 }
 
-static void DrawHint_LSWBody(HINT_s *hint, i32 max_lines) {
+void DrawHint_LSW(HINT_s *hint, i32 max_lines) {
+    if (hint == NULL || (FadeSys.fade != 0.0f))
+        return;
     const f32 alpha = CurrentHintAlpha();
     if (!(alpha > 0.0f))
         return;
@@ -448,12 +447,6 @@ static void DrawHint_LSWBody(HINT_s *hint, i32 max_lines) {
         const u16 mirrored_rotation = static_cast<u16>((NuFmod(GameTimer.time_elapsed, 2.5f) / 2.5f) * 65536.0f);
         DrawPanel3DObjectNoAlpha(-wave_x, text_y, 1.0f, 0.5f, 0.5f, 0.5f, 0, mirrored_rotation, 0, &mirror->special, 2);
     }
-}
-
-void DrawHint_LSW(HINT_s *hint, i32 max_lines) {
-    if (hint == NULL || (FadeSys.fade != 0.0f))
-        return;
-    DrawHint_LSWBody(hint, max_lines);
 }
 
 void initGameHintSys_LSW() {
