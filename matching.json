@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.04447,
+    "fuzzy_match_percent": 87.06213,
     "total_code": "4722419",
     "matched_code": "790390",
     "matched_code_percent": 16.736975,
@@ -51455,7 +51455,7 @@
           "address": 4915328,
           "offset": 4025360,
           "size": 589,
-          "match_percent": 59.16568
+          "match_percent": 72.12426
         },
         {
           "name": "_Z14ResetGizmoTypeP10GIZMOSYS_siPc",
@@ -52938,7 +52938,7 @@
           "address": 1990272,
           "offset": 1100304,
           "size": 1142,
-          "match_percent": 55.42963
+          "match_percent": 73.81111
         },
         {
           "name": "_Z10AddPickupsiiiiP7nuvec_sS0_fiffP12GameObject_siib",
@@ -52946,7 +52946,7 @@
           "address": 1991424,
           "offset": 1101456,
           "size": 2283,
-          "match_percent": 51.74907
+          "match_percent": 63.293682
         },
         {
           "name": "_Z14AddMiscPickupsP7nuvec_siii",
@@ -63817,7 +63817,7 @@
           "address": 5145728,
           "offset": 4255760,
           "size": 1526,
-          "match_percent": 44.01262
+          "match_percent": 52.908516
         },
         {
           "name": "_ZN16GameThingManagerD1Ev",
@@ -112103,7 +112103,7 @@
           "address": 3254288,
           "offset": 2364320,
           "size": 716,
-          "match_percent": 48.735634
+          "match_percent": 67.17816
         },
         {
           "name": "_ZN13NuSoundSystem14ReleaseDecoderEP14NuSoundDecoder",
@@ -113414,7 +113414,7 @@
           "address": 3214256,
           "offset": 2324288,
           "size": 580,
-          "match_percent": 62.407894
+          "match_percent": 65.414474
         },
         {
           "name": "NuSound3SetRequestTable",
