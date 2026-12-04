@@ -122,18 +122,6 @@ namespace {
     constexpr i32 kExtraGizAIMessageCount = 0x40;
     constexpr usize kSmallHeapSize = 0x200;
     constexpr usize kLegalTextureReserve = 0x400000; // carved from top of super buffer
-    constexpr f32 kLegalFadeInDuration = 0.3f;
-    constexpr f32 kLegalHoldEnd = 5.3f;
-    constexpr f32 kLegalFadeOutDuration = 0.30000019f;
-    constexpr f32 kLegalVisibleEnd = 5.6f;
-    constexpr f32 kLegalTimerMax = 5.80000019f;
-    constexpr f32 kIntroFadeInStart = 0.3f;
-    constexpr f32 kIntroFadeInDuration = 0.29999995f;
-    constexpr f32 kIntroHoldEnd = 3.3f;
-    constexpr f32 kIntroFadeOutDuration = 0.29999995f;
-    constexpr f32 kIntroDuration = 3.8f;
-    constexpr f32 kMenuFlashPeriod = 0.2f;
-    constexpr f32 kMenuFlashThreshold = 0.1f;
 
     // Convert IEEE-754 f32 -> IEEE-754 binary16 (half) for the half-UV vertex
     // format used by `LegalVertex` when `g_NuPrim_NeedsHalfUVs` is set.
@@ -153,6 +141,14 @@ namespace {
         }
         return static_cast<u16>(sign | (static_cast<u32>(exp) << 10) | (mant >> 13));
     }
+
+    // Loading-screen page timings (seconds): fade in, hold, fade out.
+    constexpr f32 kLegalFadeIn = 0.3f;
+    constexpr f32 kLegalHoldEnd = 5.3f;
+    constexpr f32 kLegalFadeOutEnd = kLegalHoldEnd + 0.3f;
+    constexpr f32 kIntroFadeIn = 0.3f;
+    constexpr f32 kIntroHoldEnd = 3.3f;
+    constexpr f32 kIntroFadeOutEnd = kIntroHoldEnd + 0.3f;
 
 } // namespace
 
@@ -439,11 +435,11 @@ void LoadPerm(void) {
 
     bgPostRequest(LoadPermData, nullptr, nullptr, 0);
 
-    f32 intro_timer = 0.0f;
-    f32 legal_timer = 0.0f;
-    f32 ready_timer = 0.0f;
-    f32 language_timer = 0.0f;
     f32 tail_timer = 0.2f;
+    f32 language_timer = 0.0f;
+    f32 ready_timer = 0.0f;
+    f32 legal_timer = 0.0f;
+    f32 intro_timer = 0.0f;
 
     while (PermDataLoaded == 0 || tail_timer > 0.0f) {
         NuFrameBegin();
@@ -480,21 +476,7 @@ void LoadPerm(void) {
         }
 
         if (legal_timer < 5.8f && LoadPerm_LanguageSelect == 3 && ready_timer >= 1.0f && loadlegal_done) {
-            if ((legal_timer != 0.0f) || legal_mtl != nullptr) {
-                if (PermDataLoaded != 0 &&
-                    ((GamePad[0].buttons_down_08 &
-                      (GAMEPAD_JUMP | GAMEPAD_START | GAMEPAD_SPECIAL | GAMEPAD_ACTION | GAMEPAD_TAG)) != 0 ||
-                     MechInputTouchMenuController::AnyTouchesThisFrame > 0)) {
-                    MechInputTouchMenuController::AnyTouchesThisFrame = 0;
-                    if (legal_timer >= 0.3f && legal_timer < 5.3f) {
-                        legal_timer = 5.3f;
-                    }
-                }
-                legal_timer += FRAMETIME;
-                if (legal_timer > 5.8f) {
-                    legal_timer = 5.8f;
-                }
-            } else {
+            if (legal_timer == 0.0f && legal_mtl == nullptr) {
                 const i32 texture_id = legal_tid;
                 if (texture_id != 0) {
                     NUMTL *mtl = NuMtlCreate(1);
@@ -513,6 +495,25 @@ void LoadPerm(void) {
                         legal_timer = 5.8f;
                     }
                 } else {
+                    legal_timer = 5.8f;
+                }
+            } else {
+                if (PermDataLoaded != 0 &&
+                    ((GamePad[0].buttons_down_08 &
+                      (GAMEPAD_JUMP | GAMEPAD_START | GAMEPAD_SPECIAL | GAMEPAD_ACTION | GAMEPAD_TAG)) != 0 ||
+                     MechInputTouchMenuController::AnyTouchesThisFrame > 0)) {
+                    MechInputTouchMenuController::AnyTouchesThisFrame = 0;
+                    if (legal_timer < 0.0f) {
+                        // Ratings-warning phase. ORIG_BUG: tests the legal page's fade-in time, so it never skips.
+                        if (legal_timer >= 0.3f && legal_timer < -0.3f) {
+                            legal_timer = -0.3f;
+                        }
+                    } else if (legal_timer >= 0.3f && legal_timer < 5.3f) {
+                        legal_timer = 5.3f;
+                    }
+                }
+                legal_timer += FRAMETIME;
+                if (legal_timer > 5.8f) {
                     legal_timer = 5.8f;
                 }
             }
@@ -547,18 +548,18 @@ void LoadPerm(void) {
         if (tail_timer == 0.2f) {
             DrawMenu(0);
 
-            if (legal_timer > 0.0f && legal_timer < 5.8f && legal_mtl != nullptr) {
+            if (legal_timer > 0.0f && legal_timer < 5.8f) {
                 f32 alpha;
-                if (!(legal_timer < 0.3f)) {
-                    if (legal_timer < 5.3f) {
+                if (legal_timer >= kLegalFadeIn) {
+                    if (legal_timer < kLegalHoldEnd) {
                         alpha = 1.0f;
-                    } else if (legal_timer < 5.6000003814697266f) {
-                        alpha = 1.0f - (legal_timer - 5.3f) / 0.30000019f;
+                    } else if (legal_timer < kLegalFadeOutEnd) {
+                        alpha = 1.0f - (legal_timer - kLegalHoldEnd) / (kLegalFadeOutEnd - kLegalHoldEnd);
                     } else {
                         alpha = 0.0f;
                     }
                 } else {
-                    alpha = legal_timer / 0.3f;
+                    alpha = legal_timer / kLegalFadeIn;
                 }
 
                 if (alpha > 0.0f) {
@@ -649,14 +650,16 @@ void LoadPerm(void) {
 
             if (intro_timer > 0.0f && intro_timer < 3.8f) {
                 f32 alpha;
-                if (!(intro_timer >= 0.3f)) {
-                    alpha = intro_timer / 0.3f;
-                } else if (intro_timer < 3.3f) {
-                    alpha = 1.0f;
-                } else if (!(intro_timer < 3.6f)) {
-                    alpha = 0.0f;
+                if (intro_timer >= kIntroFadeIn) {
+                    if (intro_timer < kIntroHoldEnd) {
+                        alpha = 1.0f;
+                    } else if (intro_timer < kIntroFadeOutEnd) {
+                        alpha = 1.0f - (intro_timer - kIntroHoldEnd) / (kIntroFadeOutEnd - kIntroHoldEnd);
+                    } else {
+                        alpha = 0.0f;
+                    }
                 } else {
-                    alpha = 1.0f - (intro_timer - 3.3f) / 0.29999995f;
+                    alpha = intro_timer / kIntroFadeIn;
                 }
                 if (alpha > 0.0f) {
                     IntroText_Draw(alpha);
