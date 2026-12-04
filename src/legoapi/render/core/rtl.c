@@ -1110,6 +1110,8 @@ static void rtlApplyModifiersToSingleLight(rtl_s *light) {
 }
 
 static void rtlProcessLight(rtl_s *light, f32 elapsed) {
+    f32 blend;
+
     if (light->field_79 != -1 && light->field_7a == -1)
         rtlApplyModifiersToChainLight(light);
 
@@ -1138,7 +1140,7 @@ static void rtlProcessLight(rtl_s *light, f32 elapsed) {
             }
             if (light->field_64 > 0.0f) {
                 light->parameter_54 += elapsed;
-                f32 blend = MIN(1.0f, MAX(0.0f, light->parameter_54 / light->field_64));
+                blend = MIN(1.0f, MAX(0.0f, light->parameter_54 / light->field_64));
                 light->ambient.x = light->colour.x * blend + light->secondary_colour.x * (1.0f - blend);
                 light->ambient.y = light->colour.y * blend + light->secondary_colour.y * (1.0f - blend);
                 light->ambient.z = light->colour.z * blend + light->secondary_colour.z * (1.0f - blend);
@@ -1148,7 +1150,7 @@ static void rtlProcessLight(rtl_s *light, f32 elapsed) {
                 }
             } else {
                 light->parameter_54 -= elapsed;
-                f32 blend = MIN(1.0f, MAX(0.0f, light->parameter_54 / light->field_64));
+                blend = MIN(1.0f, MAX(0.0f, light->parameter_54 / light->field_64));
                 light->ambient.x = light->secondary_colour.x * blend + light->colour.x * (1.0f - blend);
                 light->ambient.y = light->secondary_colour.y * blend + light->colour.y * (1.0f - blend);
                 light->ambient.z = light->secondary_colour.z * blend + light->colour.z * (1.0f - blend);
@@ -1163,7 +1165,7 @@ static void rtlProcessLight(rtl_s *light, f32 elapsed) {
             light->ambient.y = light->secondary_colour.y * light->blend + light->colour.y * (1.0f - light->blend);
             light->ambient.z = light->secondary_colour.z * light->blend + light->colour.z * (1.0f - light->blend);
             light->blend += light->blend_rate * elapsed;
-            light->blend = MIN(1.0f, MAX(0.0f, light->blend));
+            light->blend = MAX(0.0f, MIN(1.0f, light->blend));
             light->parameter_54 -= elapsed;
             if (light->parameter_54 <= 0.0f) {
                 light->parameter_54 = light->parameters[2];
