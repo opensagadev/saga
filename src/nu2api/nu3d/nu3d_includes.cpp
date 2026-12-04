@@ -19480,7 +19480,7 @@ static f32 DisplayListFadeAlpha(f32 fade_start, f32 fade_end, f32 distance_sqr) 
                                 if (fade_end > fade_start) {
                                     if (fade_start * fade_start < distance_sqr) {
                                         value = (fade_end - NuFsqrt(distance_sqr)) / (fade_end - fade_start);
-                                        value = value > 0.0f ? value : 0.0f;
+                                        value = value <= 0.0f ? 0.0f : value;
                                     } else {
                                         value = 1.0f;
                                     }
