@@ -455,6 +455,16 @@ static void RacePodAlign(racepod_s *pod, _vuv_s *direction, float blend, i32 mod
     NuMtxPreRotateZ(&pod->matrix, angle);
 }
 
+static void ExplodePodRaceMine(NUVEC *pos, GameObject_s *obj) {
+    if (minesys.mine_debris != -1)
+        AddGameDebris(WORLD->debris_sys, minesys.mine_debris, pos);
+    if (minesys.mine_part != -1)
+        AddFiniteShotPART(minesys.mine_part, pos, 1);
+    GameCam_HitJudder();
+    GameCam_NewShake(NULL, 0.75f, 1.0f, 1.0f);
+    PlaySfx("Explode1", &obj->apiobj.collision_position);
+}
+
 // Mine update — mirrors _ZL18UpdatePodRaceMinesv. Host: mines behind the
 // camera despawn, mines touched by a vehicle explode (players die instead).
 // Client: present, unacknowledged mines report every overlapping vehicle.
@@ -519,13 +529,7 @@ static void UpdatePodRaceMines(void) {
                     continue;
                 }
 
-                if (mines->mine_debris != -1)
-                    AddGameDebris(WORLD->debris_sys, mines->mine_debris, &entry->pos);
-                if (mines->mine_part != -1)
-                    AddFiniteShotPART(mines->mine_part, &entry->pos, 1);
-                GameCam_HitJudder();
-                GameCam_NewShake(NULL, 0.75f, 1.0f, 1.0f);
-                PlaySfx("Explode1", &obj->apiobj.collision_position);
+                ExplodePodRaceMine(&entry->pos, obj);
                 PodLoseSpeed(obj, 1, 1);
 
                 i32 slot = (i32)(entry - &mines->mines[0]);
@@ -558,14 +562,7 @@ static void UpdatePodRaceMines(void) {
             float rr = obj->apiobj.field_0x1dc + radius;
             if (!(rr * rr > delta.x * delta.x + delta.z * delta.z))
                 continue;
-            NUVEC *pos = &client_mines.positions[idx];
-            if (mines->mine_debris != -1)
-                AddGameDebris(WORLD->debris_sys, mines->mine_debris, pos);
-            if (mines->mine_part != -1)
-                AddFiniteShotPART(mines->mine_part, pos, 1);
-            GameCam_HitJudder();
-            GameCam_NewShake(NULL, 0.75f, 1.0f, 1.0f);
-            PlaySfx("Explode1", &obj->apiobj.collision_position);
+            ExplodePodRaceMine(&client_mines.positions[idx], obj);
             client_mines.exploded_words[0] |= mask;
             client_mines.exploded_words[1] |= high_mask;
         }
@@ -776,6 +773,17 @@ void PodRace_IncreaseLap() {
     Lap++;
 }
 
+// Out of time or pod destroyed: restart the race with the matching message.
+static void PodRaceRestartLevel(WORLDINFO_s *world) {
+    PodRace->flags |= 1;
+    char reason[0xc8];
+    if ((PodRace->flags & 2) != 0)
+        NuStrCpy(reason, "Ep1_PodRace_OutOfTime");
+    else
+        NuStrCpy(reason, "EP1_PODRACE_PODEXPLODE");
+    ResetLevel(world, reason, 1);
+}
+
 void PodRaceUpdate(WORLDINFO_s *world, float dt) {
     if (netclient != 0) {
         PodRace->lap_countdown = podrace_netpacket->start_countdown;
@@ -962,10 +970,7 @@ void PodRaceUpdate(WORLDINFO_s *world, float dt) {
     }
     if ((PodRace->flags & 1) == 0 && ((Player[0] != NULL && Player[0]->apiobj.field_0x287 != 0) ||
                                       (Player[1] != NULL && Player[1]->apiobj.field_0x287 != 0))) {
-        PodRace->flags |= 1;
-        char reason[0xc8];
-        NuStrCpy(reason, (PodRace->flags & 2) == 0 ? "EP1_PODRACE_PODEXPLODE" : "Ep1_PodRace_OutOfTime");
-        ResetLevel(world, reason, 1);
+        PodRaceRestartLevel(world);
     }
     if (netclient == 0) {
         podrace_netpacket->start_countdown = PodRace->lap_countdown;
