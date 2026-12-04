@@ -19322,16 +19322,18 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
         NUDISPLAYLISTITEM *first_and_last[3];
         if (geometry->type == 0x8f) {
             DisplayListProcessFaceon(material, list, geometry, first_and_last, mtx, distance_alpha);
-        } else if (skin_matrices != NULL) {
+        } else if (skin_matrices == NULL) {
+            if (static_cast<i32>(material->shader_desc.flags) < 0 && geometry_index > 1 &&
+                (geometry[-2].type == 0xae || geometry[-2].type == 0xb0 || geometry[-2].type == 0xaf)) {
+                DisplayListProcessLightmapped(material, list, geometry, first_and_last, mtx, transform_packet,
+                                              distance_alpha);
+            } else {
+                DisplayListProcessRigid(material, list, geometry, first_and_last, mtx, transform_packet,
+                                        distance_alpha, shadow_caster);
+            }
+        } else {
             DisplayListProcessSkin(material, list, geometry, first_and_last, mtx, transform_packet, skin_matrices,
                                    blend_values, shadow_caster);
-        } else if (static_cast<i32>(material->shader_desc.flags) < 0 && geometry_index > 1 &&
-                   (geometry[-2].type == 0xae || geometry[-2].type == 0xb0 || geometry[-2].type == 0xaf)) {
-            DisplayListProcessLightmapped(material, list, geometry, first_and_last, mtx, transform_packet,
-                                          distance_alpha);
-        } else {
-            DisplayListProcessRigid(material, list, geometry, first_and_last, mtx, transform_packet, distance_alpha,
-                                    shadow_caster);
         }
     }
 
