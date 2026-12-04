@@ -29,6 +29,11 @@ SHT_NOBITS = 8
 SHT_SYMTAB = 2
 STT_FUNC = 2
 
+# GCC numbers specialized clones (foo.constprop.3, foo.isra.7, foo.part.12) with
+# a counter that runs across the whole translation unit, so the suffix depends
+# on unrelated code elsewhere in the file rather than on the cloned function.
+CLONE_SUFFIX = re.compile(r"\.(constprop|isra|part)\.\d+")
+
 
 def workspace_root() -> Path:
     """Return the source workspace both under `bazel run` and direct Python."""
@@ -152,6 +157,58 @@ def bazel_target_output(root: Path, bazel: str, target: str) -> Path:
     return files[0].resolve()
 
 
+def clone_key(name: str) -> str | None:
+    """Return the clone name without its counter values, or None for non-clones."""
+    if not CLONE_SUFFIX.search(name):
+        return None
+    return CLONE_SUFFIX.sub(lambda match: "." + match.group(1), name)
+
+
+def clone_renames(original: Path, current: Path) -> dict[str, str]:
+    """Pair current clones with original clones that differ only in counter values.
+
+    A pair is made only when the counter-less name identifies exactly one
+    function in each binary, so distinct clones are never merged.
+    """
+
+    def clones(path: Path) -> dict[str, list[str]]:
+        _sections, symbols = read_elf32(path)
+        grouped: dict[str, set[str]] = defaultdict(set)
+        for symbol in symbols:
+            if symbol["type"] != STT_FUNC:
+                continue
+            key = clone_key(symbol["name"])
+            if key is not None:
+                grouped[key].add(symbol["name"])
+        return {key: sorted(names) for key, names in grouped.items()}
+
+    original_clones = clones(original)
+    current_clones = clones(current)
+    renames = {}
+    for key, current_names in current_clones.items():
+        original_names = original_clones.get(key, [])
+        if len(current_names) == 1 and len(original_names) == 1:
+            if current_names[0] != original_names[0]:
+                renames[current_names[0]] = original_names[0]
+    return renames
+
+
+def apply_renames(current: Path, renames: dict[str, str], directory: Path) -> Path:
+    """Copy the current binary with clone symbols renamed to their original names."""
+    if not renames:
+        return current
+    renamed = directory / current.name
+    map_file = directory / "clone_renames.txt"
+    map_file.write_text(
+        "".join(f"{old} {new}\n" for old, new in sorted(renames.items())),
+        encoding="utf-8",
+    )
+    command = ["objcopy", f"--redefine-syms={map_file}", str(current), str(renamed)]
+    if subprocess.run(command, check=False).returncode:
+        raise RuntimeError("objcopy failed to rename clone symbols")
+    return renamed
+
+
 def whole_binary_report(
     root: Path, objdiff: str, original: Path, current: Path
 ) -> dict:
@@ -219,7 +276,12 @@ def update_readme(path: Path, report: dict) -> None:
     path.write_text(content, encoding="utf-8")
 
 
-def build_custom_report(original: Path, report: dict, units: list[dict]) -> dict:
+def build_custom_report(
+    original: Path,
+    report: dict,
+    units: list[dict],
+    renames: dict[str, str] | None = None,
+) -> dict:
     """Combine whole-binary scores, original addresses, and Bazel ownership."""
     sections, original_symbols = read_elf32(original)
     text_section = next(
@@ -245,7 +307,8 @@ def build_custom_report(original: Path, report: dict, units: list[dict]) -> dict
         _object_sections, object_symbols = read_elf32(unit["object_path"])
         for symbol in object_symbols:
             if symbol["type"] == STT_FUNC:
-                symbol_units[symbol["name"]].add(unit["name"])
+                name = (renames or {}).get(symbol["name"], symbol["name"])
+                symbol_units[name].add(unit["name"])
         public_units.append(
             {
                 "name": unit["name"],
@@ -381,9 +444,12 @@ def main() -> int:
         for binary in (original, current):
             if not binary.is_file():
                 raise ValueError(f"missing binary {binary}")
-        report = whole_binary_report(root, args.objdiff, original, current)
+        renames = clone_renames(original, current)
+        with tempfile.TemporaryDirectory(prefix="saga-clones-") as rename_dir:
+            compared = apply_renames(current, renames, Path(rename_dir))
+            report = whole_binary_report(root, args.objdiff, original, compared)
         units = bazel_units(root, args.bazel, args.target)
-        custom_report = build_custom_report(original, report, units)
+        custom_report = build_custom_report(original, report, units, renames)
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(custom_report, indent=2) + "\n", encoding="utf-8")
         if not args.no_readme:

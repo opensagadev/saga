@@ -759,7 +759,7 @@ void StarWars_AutoSetAICapabilities(GameObject_s *object) {
         object->ai.capabilities |= STARWARS_AI_CAPABILITY_MODEL_ATTACHMENT;
     }
 
-    if ((character->model_flags & 0x00200008) == 0x8) {
+    if ((character->model_flags & 0x8) != 0 && (character->model_flags & 0x00200000) == 0) {
         object->ai.capabilities |= STARWARS_AI_CAPABILITY_MODEL_FLAG_8_EXCLUSIVE;
     }
     const u32 model_flags = character->model_flags;

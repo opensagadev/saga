@@ -22,6 +22,9 @@
 #include <math.h>
 #include <float.h>
 #include <GLES2/gl2.h>
+#if defined(__SSE__)
+#include <xmmintrin.h>
+#endif
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/numemory.h"
 #include "nu2api/numath/nufloat.h"
