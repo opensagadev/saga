@@ -2028,17 +2028,18 @@ void Hub_DrawMiniKits(WORLDINFO_s *world) {
         matrix.m32 = hub_minikitviewer_pos.z + kit->offset_z;
         NuMtxPreRotateZ(&matrix, (i32)(RotDiff(0, kit->rotation_velocity) * scale));
         for (i32 piece = 0; piece < pieces->piece_count; ++piece) {
-            if (pieces->pieces[piece].enabled && NuSpecialExistsFn(&pieces->pieces[piece].special) &&
-                piece < kit->displayed_piece_count) {
-                piece_matrix = pieces->pieces[piece].matrix;
-                NuMtxMulVU0(&piece_matrix, &piece_matrix, &matrix);
-                NUMTX reflected;
-                const i32 drawn = NuSpecialDrawAt(&pieces->pieces[piece].special, &piece_matrix);
-                if (HUB_MINIKITVIEWER_REFLECTY != 2000000.0f &&
-                    MatrixReflection(&piece_matrix, 2, HUB_MINIKITVIEWER_REFLECTY, 2000000.0f, &reflected)) {
-                    NuRndrStartReflectionRender(drawn);
-                    NuSpecialDrawAt(&pieces->pieces[piece].special, &reflected);
-                    NuRndrEndReflectionRender();
+            if (pieces->pieces[piece].enabled) {
+                if (NuSpecialExistsFn(&pieces->pieces[piece].special) && piece < kit->displayed_piece_count) {
+                    piece_matrix = pieces->pieces[piece].matrix;
+                    NuMtxMulVU0(&piece_matrix, &piece_matrix, &matrix);
+                    NUMTX reflected;
+                    const i32 drawn = NuSpecialDrawAt(&pieces->pieces[piece].special, &piece_matrix);
+                    if (HUB_MINIKITVIEWER_REFLECTY != 2000000.0f &&
+                        MatrixReflection(&piece_matrix, 2, HUB_MINIKITVIEWER_REFLECTY, 2000000.0f, &reflected)) {
+                        NuRndrStartReflectionRender(drawn);
+                        NuSpecialDrawAt(&pieces->pieces[piece].special, &reflected);
+                        NuRndrEndReflectionRender();
+                    }
                 }
             }
         }
