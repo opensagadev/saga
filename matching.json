@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.71069,
+    "fuzzy_match_percent": 87.71182,
     "total_code": "4722419",
-    "matched_code": "822225",
-    "matched_code_percent": 17.411098,
+    "matched_code": "823866",
+    "matched_code_percent": 17.445847,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7770,
-    "matched_functions_percent": 57.73089,
+    "matched_functions": 7775,
+    "matched_functions_percent": 57.768036,
     "total_units": 1
   },
   "text": {
@@ -15469,7 +15469,7 @@
           "address": 4463824,
           "offset": 3573856,
           "size": 828,
-          "match_percent": 94.590645
+          "match_percent": 94.60234
         },
         {
           "name": "_ZN17MechTouchTaskGoTo12UpdateTargetER19MechObjectInterface",
@@ -17869,7 +17869,7 @@
           "address": 4533312,
           "offset": 3643344,
           "size": 328,
-          "match_percent": 89.08046
+          "match_percent": 89.14942
         },
         {
           "name": "_Z34VirtualControlDPad_OnDown_CallbackR18MechTouchUIElementR11TouchHolder",
@@ -17917,7 +17917,7 @@
           "address": 4533856,
           "offset": 3643888,
           "size": 361,
-          "match_percent": 77.448715
+          "match_percent": 77.551285
         },
         {
           "name": "_ZN38MechInputTouchVirtualConsoleControllerD1Ev",
@@ -18085,7 +18085,7 @@
           "address": 4538768,
           "offset": 3648800,
           "size": 317,
-          "match_percent": 99.973335
+          "match_percent": 100.0
         },
         {
           "name": "_ZN18VirtualControlDPadC2ERK6NuVec2fR38MechInputTouchVirtualConsoleController",
@@ -18093,7 +18093,7 @@
           "address": 4538768,
           "offset": 3648800,
           "size": 317,
-          "match_percent": 99.973335
+          "match_percent": 100.0
         },
         {
           "name": "_ZN38MechInputTouchVirtualConsoleControllerC1Ei",
@@ -18133,7 +18133,7 @@
           "address": 4539584,
           "offset": 3649616,
           "size": 396,
-          "match_percent": 95.10112
+          "match_percent": 95.146065
         },
         {
           "name": "_ZN38MechInputTouchVirtualConsoleController29ResetButtonPositionsToDefaultEv",
@@ -18300,7 +18300,7 @@
           "address": 4496704,
           "offset": 3606736,
           "size": 211,
-          "match_percent": 99.92308
+          "match_percent": 100.0
         },
         {
           "name": "_ZN22MechJumpAutoPilotAddonC2ER19MechObjectInterface",
@@ -18308,7 +18308,7 @@
           "address": 4496704,
           "offset": 3606736,
           "size": 211,
-          "match_percent": 99.92308
+          "match_percent": 100.0
         },
         {
           "name": "_ZN22MechJumpAutoPilotAddon16LookForBottomIntERK5VuVec",
@@ -20576,7 +20576,7 @@
           "address": 4554128,
           "offset": 3664160,
           "size": 878,
-          "match_percent": 89.13661
+          "match_percent": 89.79235
         },
         {
           "name": "_ZN24MechTouchUIPartySelectorC2ER23MechTouchUIPlayerButtonPi",
@@ -20584,7 +20584,7 @@
           "address": 4554128,
           "offset": 3664160,
           "size": 878,
-          "match_percent": 89.13661
+          "match_percent": 89.79235
         },
         {
           "name": "_ZN23MechTouchUIPlayerButton11ShowChooserEv",
@@ -20712,7 +20712,7 @@
           "address": 4561184,
           "offset": 3671216,
           "size": 362,
-          "match_percent": 80.21429
+          "match_percent": 80.2619
         },
         {
           "name": "_ZN20MechTouchUITexButtonC2ERK5VuVecf",
@@ -20720,7 +20720,7 @@
           "address": 4561184,
           "offset": 3671216,
           "size": 362,
-          "match_percent": 80.21429
+          "match_percent": 80.2619
         },
         {
           "name": "_ZN20MechTouchUITexButton13UpdateTextureEs",
@@ -34440,7 +34440,7 @@
           "address": 5466064,
           "offset": 4576096,
           "size": 1320,
-          "match_percent": 85.38095
+          "match_percent": 85.56863
         }
       ]
     },
@@ -35589,7 +35589,7 @@
           "address": 2413840,
           "offset": 1523872,
           "size": 2222,
-          "match_percent": 98.240906
+          "match_percent": 98.51363
         },
         {
           "name": "_Z12TagCharacterP12GameObject_sS0_i",
@@ -36182,7 +36182,7 @@
           "address": 5236464,
           "offset": 4346496,
           "size": 311,
-          "match_percent": 99.89231
+          "match_percent": 99.92308
         },
         {
           "name": "_Z10Buck_StartP12GameObject_sS0_",
@@ -55065,7 +55065,7 @@
           "address": 2017840,
           "offset": 1127872,
           "size": 1955,
-          "match_percent": 92.74425
+          "match_percent": 92.74936
         }
       ]
     },
@@ -55176,7 +55176,7 @@
           "address": 1899008,
           "offset": 1009040,
           "size": 585,
-          "match_percent": 99.98561
+          "match_percent": 100.0
         },
         {
           "name": "_ZL20Levers_StoreProgressPvS_S_",
@@ -56331,7 +56331,7 @@
           "address": 5139808,
           "offset": 4249840,
           "size": 529,
-          "match_percent": 94.818184
+          "match_percent": 94.86869
         }
       ]
     },
@@ -58752,7 +58752,7 @@
           "address": 1933344,
           "offset": 1043376,
           "size": 914,
-          "match_percent": 95.49056
+          "match_percent": 96.0566
         },
         {
           "name": "_Z14Batarangs_Drawv",
@@ -63530,7 +63530,7 @@
           "address": 4869344,
           "offset": 3979376,
           "size": 1129,
-          "match_percent": 87.57647
+          "match_percent": 87.592155
         },
         {
           "name": "_Z14AddGameMessagePcP7nuvec_sfS1_fhhhjf",
@@ -75918,7 +75918,7 @@
           "address": 3584336,
           "offset": 2694368,
           "size": 5342,
-          "match_percent": 99.97573
+          "match_percent": 99.98738
         },
         {
           "name": "edppLoadPage",
@@ -76886,7 +76886,7 @@
           "address": 3676704,
           "offset": 2786736,
           "size": 2545,
-          "match_percent": 87.301956
+          "match_percent": 87.30906
         },
         {
           "name": "_Z21TerrainImpactPlatformPh",
@@ -81871,7 +81871,7 @@
           "address": 2103248,
           "offset": 1213280,
           "size": 535,
-          "match_percent": 86.85586
+          "match_percent": 86.89189
         },
         {
           "name": "_Z17PodSprintA_UpdateP11WORLDINFO_s",
@@ -84552,7 +84552,7 @@
           "address": 1736304,
           "offset": 846336,
           "size": 4058,
-          "match_percent": 56.272118
+          "match_percent": 56.406494
         },
         {
           "name": "_Z8Hub_LoadP11WORLDINFO_sP9variptr_uS2_",
@@ -84967,7 +84967,7 @@
           "address": 1198720,
           "offset": 308752,
           "size": 1249,
-          "match_percent": 98.35959
+          "match_percent": 98.770546
         },
         {
           "name": "_ZL17Credits_Init_GameP11WORLDINFO_s",
@@ -88527,7 +88527,7 @@
           "address": 2735968,
           "offset": 1846000,
           "size": 265,
-          "match_percent": 99.69231
+          "match_percent": 99.92308
         },
         {
           "name": "NuIOS_SetVertexFormat",
@@ -97277,7 +97277,7 @@
           "address": 3121072,
           "offset": 2231104,
           "size": 833,
-          "match_percent": 67.62666
+          "match_percent": 67.63556
         },
         {
           "name": "NuTexGetNative",
@@ -115769,7 +115769,7 @@
           "address": 3338464,
           "offset": 2448496,
           "size": 64,
-          "match_percent": 81.71429
+          "match_percent": 91.42857
         },
         {
           "name": "_ZN13NuSoundHandleC2Ev",
@@ -115777,7 +115777,7 @@
           "address": 3338464,
           "offset": 2448496,
           "size": 64,
-          "match_percent": 81.71429
+          "match_percent": 91.42857
         },
         {
           "name": "_ZN13NuSoundHandleD1Ev",
