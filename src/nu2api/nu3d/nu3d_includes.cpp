@@ -19797,7 +19797,7 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
     i32 NuDisplayListRndrSpecial(nuhspecial_s *special_handle, NUMTX *mtx, i32 skinned, NUMTX *skin_matrices,
                                  DEFORMERWEIGHTSARRAY *blend_values) {
         (void)skinned;
-        if (special_handle == NULL || mtx == NULL)
+        if (special_handle == NULL)
             return 0;
         NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special_handle);
         NuSpecialBoundsDisplayLayout *special = static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special);
@@ -19807,9 +19807,9 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
             mtx = &wind_matrix;
         }
         i32 clip_state = nuspecial_clip_state;
-        NUDLDLISTSCENE *scene = reinterpret_cast<NUDLDLISTSCENE *>(handle->scene->display_list);
         if (clip_state == -1)
             clip_state = NuCameraClipTestExtents(&special->min, &special->max, mtx, 0.0f, 0);
+        NUDLDLISTSCENE *scene = reinterpret_cast<NUDLDLISTSCENE *>(handle->scene->display_list);
 
         i32 shadow_clip = 0;
         i32 previous_shadow_results = 0;
@@ -19830,18 +19830,20 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
         f32 distance_sqr = NuCameraDistSqr(&center);
         distance_sqr = !(distance_sqr < 0.0f) ? distance_sqr : 0.0f;
 
-        NUCLIPOBJECT *clip_object = special->clip_objects;
-        if (special->clip_range != NULL && special->clip_range[0] != 0.0f) {
+        NUCLIPOBJECT *clip_object;
+        if (special->clip_range[0] == 0.0f) {
+            clip_object = special->clip_objects;
+        } else {
             i32 lod = 0;
-            if (nurndr_force_lod == 0) {
-                while (distance_sqr < special->clip_range[lod])
-                    ++lod;
-            } else {
+            if (nurndr_force_lod != 0) {
                 do {
                     ++lod;
                 } while (special->clip_range[lod] != 0.0f && lod != nurndr_force_lod);
+            } else {
+                while (distance_sqr < special->clip_range[lod])
+                    ++lod;
             }
-            clip_object += lod;
+            clip_object = &special->clip_objects[lod];
         }
 
         f32 distance_alpha = 1.0f;
