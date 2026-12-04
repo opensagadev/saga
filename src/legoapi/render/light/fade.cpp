@@ -186,8 +186,10 @@ void FadeSystem::Update() {
     f32 next = fade + rate * FRAMETIME;
     if (next > 1.0f)
         fade = 1.0f;
+    else if (next < 0.0f)
+        fade = 0.0f;
     else
-        fade = next < 0.0f ? 0.0f : next;
+        fade = next;
 
     if (old_fade < 1.0f && fade == 1.0f)
         busy = 1;
