@@ -601,7 +601,7 @@ i32 ForcePush_SuperPush;
 i32 ForcePush_Waft;
 i16 *objhitobj_killparts_yrot;
 i32 objhitobj_noimpactsfx;
-static void CommunicateCode(GameObject_s *, i32);
+static void CommunicateCode(GameObject_s *, i32, i32);
 static void AwkwardShapeCode(GameObject_s *);
 static void ForceCode(GameObject_s *, i32, i32, i32);
 extern i16 tCHEAT_SELFDESTRUCT;
@@ -8473,80 +8473,74 @@ static void ZapCode(GameObject_s *object, i32 pressed, i32 retract_weapon) {
     }
 }
 
-static void CommunicateCode(GameObject_s *object, i32 pressed) {
+static void CommunicateCode(GameObject_s *object, i32 pressed, i32 animation) {
     i8 context = object->character_context;
-    if (context != 0x1a) {
-        if (pressed == 0)
+    if (context == 0x1a) {
+        f32 *frame = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
+        if (frame == NULL)
             return;
-        if (context != -1)
-            return;
-        if (static_cast<i8>(
-                static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->flags_094[0]) >= 0)
-            return;
-        if (object->apiobj.character_model->model_data_b[0x6b] == NULL)
-            return;
-        object->context_animation_timer = 0.0f;
-        object->character_context = 0x1a;
-        object->context_animation = 0x6b;
-        object->airborne_action_duration = AnimDuration(object->id, 0x6b, 0.0f, 0.0f, 1);
-        return;
-    }
-    f32 *frame = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
-    if (frame == NULL)
-        return;
-    f32 *events = AnimListFrameArray(object->apiobj.character_model, object->context_animation);
-    if (events != NULL && events[0] >= 1.0f && events[1] >= 1.0f && events[2] >= 1.0f && events[3] >= 1.0f) {
-        f32 time = *frame;
-        if (!(events[0] >= time)) {
-            if (time < events[1])
-                object->communicate_blend = (time - events[0]) / (events[1] - events[0]);
-            else if (time < events[2])
-                object->communicate_blend = 1.0f;
-            else if (time < events[3])
-                object->communicate_blend = 1.0f - (time - events[2]) / (events[3] - events[2]);
-            else
+        f32 *events = AnimListFrameArray(object->apiobj.character_model, object->context_animation);
+        if (events != NULL && events[0] >= 1.0f && events[1] >= 1.0f && events[2] >= 1.0f && events[3] >= 1.0f) {
+            f32 time = *frame;
+            if (!(events[0] >= time)) {
+                if (time < events[1])
+                    object->communicate_blend = (time - events[0]) / (events[1] - events[0]);
+                else if (time < events[2])
+                    object->communicate_blend = 1.0f;
+                else if (time < events[3])
+                    object->communicate_blend = 1.0f - (time - events[2]) / (events[3] - events[2]);
+                else
+                    object->communicate_blend = 0.0f;
+            } else
                 object->communicate_blend = 0.0f;
-        } else
+        }
+        object->context_animation_timer += FRAMETIME;
+        if (object->context_animation_timer >= object->airborne_action_duration) {
+            object->character_context = -1;
             object->communicate_blend = 0.0f;
-    }
-    object->context_animation_timer += FRAMETIME;
-    if (object->context_animation_timer >= object->airborne_action_duration) {
-        object->character_context = -1;
-        object->communicate_blend = 0.0f;
-        if (object->apiobj.player_controlled && Cheat_IsOn(10)) {
-            GameObject_s *target = Obj;
-            for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++target) {
-                if (ZapTarget(target) && object != target && target->apiobj.field_0x27c == -1 &&
-                    !target->is_boss && !CannotKill(target)) {
-                    u32 flags =
-                        static_cast<GAMECHARACTERDATA *>(target->apiobj.character_data->field11_0x24)->flags_090;
-                    if ((flags & 0x40) != 0)
-                        continue;
-                    i8 context = target->character_context;
-                    if (context == 0xf)
-                        continue;
-                    if (context == 0x3c)
-                        continue;
-                    if (context == 0x47)
-                        continue;
-                    if (context == 0x46)
-                        continue;
-                    if ((flags & 0x8000) == 0 &&
-                        NuVecDistSqr(&object->apiobj.collision_position, &target->apiobj.collision_position, NULL) <
-                            9.0f &&
-                        DeactivatePlayer(target, DEACTIVATEDTIME, object)) {
-                        PlaySfx("R2Zap", &target->apiobj.collision_position);
-                        AddGameDebris(WORLD->debris_sys, 1, &target->apiobj.collision_position);
-                        GameCam_HitJudder();
-                        target->action_movement_state = 2;
-                        f32 random = static_cast<f32>(qrand()) * (1.0f / 65535.0f);
-                        target->context_variant_flags |= 1;
-                        target->field_0x768 = random * 0.3f + 0.2f;
-                        return;
+            if (object->apiobj.player_controlled && Cheat_IsOn(10)) {
+                GameObject_s *target = Obj;
+                for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++target) {
+                    if (ZapTarget(target) && object != target && target->apiobj.field_0x27c == -1 &&
+                        !target->is_boss && !CannotKill(target)) {
+                        u32 flags =
+                            static_cast<GAMECHARACTERDATA *>(target->apiobj.character_data->field11_0x24)->flags_090;
+                        if ((flags & 0x40) != 0)
+                            continue;
+                        i8 context = target->character_context;
+                        if (context == 0xf)
+                            continue;
+                        if (context == 0x3c)
+                            continue;
+                        if (context == 0x47)
+                            continue;
+                        if (context == 0x46)
+                            continue;
+                        if ((flags & 0x8000) == 0 &&
+                            NuVecDistSqr(&object->apiobj.collision_position, &target->apiobj.collision_position, NULL) <
+                                9.0f &&
+                            DeactivatePlayer(target, DEACTIVATEDTIME, object)) {
+                            PlaySfx("R2Zap", &target->apiobj.collision_position);
+                            AddGameDebris(WORLD->debris_sys, 1, &target->apiobj.collision_position);
+                            GameCam_HitJudder();
+                            target->action_movement_state = 2;
+                            f32 random = static_cast<f32>(qrand()) * (1.0f / 65535.0f);
+                            target->context_variant_flags |= 1;
+                            target->field_0x768 = random * 0.3f + 0.2f;
+                            return;
+                        }
                     }
                 }
             }
         }
+    } else if (pressed != 0 && context == -1 &&
+               static_cast<i8>(
+                   static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->flags_094[0]) < 0 &&
+               object->apiobj.character_model->model_data_b[animation] != NULL) {
+        object->context_animation_timer = 0.0f;
+        object->character_context = 0x1a;
+        object->context_animation = animation;
+        object->airborne_action_duration = AnimDuration(object->id, animation, 0.0f, 0.0f, 1);
     }
 }
 
@@ -11019,7 +11013,7 @@ void Move_WEIRDO(GameObject_s *object) {
     }
     if (static_cast<i8>(static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->flags_094[0]) <
         0) {
-        CommunicateCode(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed);
+        CommunicateCode(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed, 0x6b);
     }
     if (object->character_context == 0x14) {
         f32 *frame = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
@@ -11152,7 +11146,7 @@ void Move_CHARACTER(GameObject_s *object) {
         Batarang_MoveCode(object);
     if (static_cast<i8>(static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->flags_094[0]) <
         0) {
-        CommunicateCode(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed);
+        CommunicateCode(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed, 0x6b);
     }
     if (object->character_context == 0x14) {
         f32 *frame = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
@@ -11570,7 +11564,7 @@ zap:
         }
     }
     if (static_cast<i8>(object->apiobj.character_data->game_character->flags_094[0]) < 0)
-        CommunicateCode(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed);
+        CommunicateCode(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed, 0x6b);
     if ((object->apiobj.character_data->model_flags & 0x20) != 0) {
         GizPanel_MoveCode(WORLD, object, (GAMEPAD_SPECIAL | GAMEPAD_ACTION) & object->pad_gamepad->buttons_pressed);
         if (WORLD->current_level == HOTHESCAPEB_LDATA)
@@ -11972,7 +11966,7 @@ void Move_GEONOSIAN(GameObject_s *object) {
     else if (object->id == id_WATTO)
         ZapCode(object, pressed & action_mask, 0);
     if (static_cast<i8>(object->apiobj.character_data->game_character->flags_094[0]) < 0)
-        CommunicateCode(object, special_pressed);
+        CommunicateCode(object, special_pressed, 0x6b);
     CheckFallLand(object);
     HeadMovement(object);
     CloakMovement(object);
