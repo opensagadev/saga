@@ -675,7 +675,7 @@ void Tag_Check(GameObject_s *object) {
                             message.blue = 0;
                             message.flags = 0x1083;
                             message.field_0x4e = pack_index;
-                            message.field_0x44 = reinterpret_cast<void *>(DrawPackButton);
+                            message.draw_callback = DrawPackButton;
                             message.scale = 0.4f;
                             AddGameMsg(&message);
                             Hint_CancelCurrent();

@@ -1006,7 +1006,7 @@ void MiniKitDetector(nuvec_s *position) {
     message.position = position;
     message.flags = 0x40083;
     message.scale = 0.6f;
-    message.field_0x44 = reinterpret_cast<void *>(GameMsg_Draw_MiniKitDetector);
+    message.draw_callback = GameMsg_Draw_MiniKitDetector;
     message.field_0x4f = 4;
     AddGameMsg(&message);
 }

@@ -144,7 +144,7 @@ static GameObject_s *Maul_obj;             // _ZL8Maul_obj
 static struct {
     undefined pad_0x00[2];
     i16 count;         // 0x02 number of origin/target locator pairs
-    void *origins[32]; // 0x04 AIPathFindLocator("origin_N")
+    AILOCATOR_s *origins[32]; // 0x04 AIPathFindLocator("origin_N")
     AILOCATOR_s *targets[32]; // 0x84 AIPathFindLocator("target_N")
     float spawn_timer; // 0x104
     i16 model_index;   // 0x108
@@ -391,11 +391,8 @@ static void UpdatePacemakerDisplay(WORLDINFO_s *world) {
     if (msg != NULL) {
         msg->alpha = (u8)(128.0f * NU_SIN_LUT(16384.0f * pod_pacemaker_alpha));
         msg->icon = 0x134;
-        PACEMAKERDATA_s *data = (PACEMAKERDATA_s *)world->lev_objs;
-        if (data->enabled != 0) {
-            msg->color1 = data->color1;
-            msg->color2 = data->color2;
-            msg->color3 = data->color3;
+        if (world->lev_objs[0x134].active != 0) {
+            msg->special = world->lev_objs[0x134].special;
         }
     }
 }
@@ -637,18 +634,19 @@ void GunganA_Update(WORLDINFO_s *world) {
             i32 nv = (gungan_a.model_index + 1) % 4;
             gungan_a.model_index = (i16)nv;
             i32 model = gungan_a.models[nv];
-            GUNGAN_GROUP_s *grp = (GUNGAN_GROUP_s *)gungan_a.origins[r];
-            obj = AddDynamicCreature(model, &grp->pos, grp->rot, "Wildlife", &grp->pathinfo, NULL, 0, NULL, NULL, 0, 0);
+            AILOCATOR_s *origin = gungan_a.origins[r];
+            obj = AddDynamicCreature(model, &origin->position, origin->direction, "Wildlife", &origin->path_info, NULL,
+                                     0, NULL, NULL, 0, 0);
         } else if (nh > active_baddy_count) {
             i32 pick = NuRand(NULL);
             if ((pick & 1) != 0) {
-                GUNGAN_GROUP_s *grp = (GUNGAN_GROUP_s *)gungan_a.origins[r];
-                obj =
-                    AddDynamicCreature(id_STAP, &grp->pos, grp->rot, "STAP", &grp->pathinfo, NULL, 0, NULL, NULL, 0, 0);
+                AILOCATOR_s *origin = gungan_a.origins[r];
+                obj = AddDynamicCreature(id_STAP, &origin->position, origin->direction, "STAP", &origin->path_info,
+                                         NULL, 0, NULL, NULL, 0, 0);
             } else {
-                GUNGAN_GROUP_s *grp = (GUNGAN_GROUP_s *)gungan_a.origins[r];
-                obj = AddDynamicCreature(id_BATTLEDROID, &grp->pos, grp->rot, "Battledroid", &grp->pathinfo, NULL, 0,
-                                         NULL, NULL, 0, 0);
+                AILOCATOR_s *origin = gungan_a.origins[r];
+                obj = AddDynamicCreature(id_BATTLEDROID, &origin->position, origin->direction, "Battledroid",
+                                         &origin->path_info, NULL, 0, NULL, NULL, 0, 0);
             }
         }
         if (obj != NULL) {
@@ -738,7 +736,7 @@ void ResetPodStuff() {
     float *fp = NULL;
     if (val != -1) {
         APICHARACTERMODEL *entry = &apicharsys->models[val];
-        fp = ((PODMODELDATA_s *)entry->model_data_b)->value;
+        fp = static_cast<float *>(entry->model_data_b[1]);
     }
     if (fp != NULL && *fp > 0.0f) {
         float duration = *fp;
@@ -1574,7 +1572,7 @@ void PodRaceInit(WORLDINFO_s *world) {
     i16 id = apicharsys->playermodelids[id_ANAKINSPOD];
     if (id != -1) {
         APICHARACTERMODEL *entry = &apicharsys->models[id];
-        if (((PODMODELDATA_s *)entry->model_data_b)->value != NULL)
+        if (entry->model_data_b[1] != NULL)
             podanimendframe = AnimEndFrame(entry, 1);
     }
 }
@@ -1792,7 +1790,7 @@ void PodSprintA_Reset(WORLDINFO_s *world) {
             p->field_0xdc8 = 1.0f;
             p->apiobj.velocity.y = 0.0f;
             p->apiobj.velocity.x = 0.0f;
-            p->apiobj.velocity.z = ((PLAYERSUBOBJ2_s *)((PLAYERSUBOBJ_s *)p->apiobj.character_data)->field_0x24)->value;
+            p->apiobj.velocity.z = p->apiobj.character_data->game_character->run_speed;
             NuVecRotateY(&p->apiobj.velocity, &p->apiobj.velocity, p->apiobj.field_0x276);
         }
         if (player2 != NULL && (player2->apiobj.field_0x1f8 & 0x1000)) {
@@ -1800,8 +1798,7 @@ void PodSprintA_Reset(WORLDINFO_s *world) {
             p2->field_0xdc8 = 1.0f;
             p2->apiobj.velocity.y = 0.0f;
             p2->apiobj.velocity.x = 0.0f;
-            p2->apiobj.velocity.z =
-                ((PLAYERSUBOBJ2_s *)((PLAYERSUBOBJ_s *)p2->apiobj.character_data)->field_0x24)->value;
+            p2->apiobj.velocity.z = p2->apiobj.character_data->game_character->run_speed;
             NuVecRotateY(&p2->apiobj.velocity, &p2->apiobj.velocity, p2->apiobj.field_0x276);
         }
         if (game_cutscenes.cutscene != NULL) {
@@ -1940,11 +1937,8 @@ speed_section:
                         msg->icon = 0x134;
                         i32 idx = ((i32)(16384.0f * ps->field_0x80) >> 1) & 0x7fff;
                         msg->alpha = (u8)(128.0f * NuTrigTable[idx]);
-                        PACEMAKERDATA_s *pd = (PACEMAKERDATA_s *)world->lev_objs;
-                        if (pd->enabled) {
-                            msg->color1 = pd->color1;
-                            msg->color2 = pd->color2;
-                            msg->color3 = pd->color3;
+                        if (world->lev_objs[0x134].active) {
+                            msg->special = world->lev_objs[0x134].special;
                         }
                     }
                 }
@@ -2300,14 +2294,14 @@ void RetakeG_Update(WORLDINFO_s *world) {
     if (LevGizForce[0] != NULL && LevGizForce[0]->group != NULL && LevGizForce[1] != NULL &&
         LevGizForce[1]->group != NULL) {
         for (i32 i = 0; i < 6; i++) {
-            PATHCNXDATA_s *cnx = (PATHCNXDATA_s *)LevPathCnx[i];
-            if (cnx != NULL) {
-                if (((GIZFORCEOBJ_s *)LevGizForce[i / 3]->group)->flags & 4) {
-                    cnx->flags0 &= 0x7fffffff;
-                    cnx->flags4 &= 0x7fffffff;
+            AIPATHCNX_s *connection = static_cast<AIPATHCNX_s *>(LevPathCnx[i]);
+            if (connection != NULL) {
+                if (LevGizForce[i / 3]->group->field_0x24 & GIZFORCE_GROUP_STACK_COMPLETE_IN_ORDER) {
+                    connection->traversal_flags[0] &= 0x7fffffff;
+                    connection->traversal_flags[1] &= 0x7fffffff;
                 } else {
-                    cnx->flags0 |= 0x80000000;
-                    cnx->flags4 |= 0x80000000;
+                    connection->traversal_flags[0] |= 0x80000000;
+                    connection->traversal_flags[1] |= 0x80000000;
                 }
             }
         }

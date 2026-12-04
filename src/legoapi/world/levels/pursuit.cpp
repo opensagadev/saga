@@ -59,13 +59,6 @@ struct PURSUIT_TRAFFIC_s {
     i8 side;
 };
 
-struct PURSUIT_ARROW_COLOURS_s {
-    u8 pad_0x0000[0x1340];
-    u32 colour[3];
-    u8 pad_0x134c[2];
-    u8 enabled;
-};
-
 ZAMARROW_s zamarrow;
 i32 pursuit_c_hack = 1;
 f32 traffic_test_z = -360.0f;
@@ -86,11 +79,8 @@ static void UpdateZamArrow(WORLDINFO_s *world) {
                 if (message != NULL) {
                     message->alpha = static_cast<u8>(NU_SIN_LUT(static_cast<i32>(zamarrow.timer * 16384.0f)) * 128.0f);
                     message->icon = 0x134;
-                    PURSUIT_ARROW_COLOURS_s *colours = reinterpret_cast<PURSUIT_ARROW_COLOURS_s *>(world->lev_objs);
-                    if (colours->enabled != 0) {
-                        message->color1 = colours->colour[0];
-                        message->color2 = colours->colour[1];
-                        message->color3 = colours->colour[2];
+                    if (world->lev_objs[0x134].active != 0) {
+                        message->special = world->lev_objs[0x134].special;
                     }
                 }
             }

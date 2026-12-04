@@ -370,7 +370,7 @@ struct ADDGAMEMSG {
     void (*delay_fn)(GAMEMESSAGE_s *);  // 0x38, called when the delay expires
     void (*tick_fn)(GAMEMESSAGE_s *);   // 0x3c, called by UpdateGameMessages
     void (*update_fn)(GAMEMESSAGE_s *); // 0x40, position adjustment during drawing
-    void *field_0x44;                   // 0x44
+    void (*draw_callback)(GAMEMESSAGE_s *, NUVEC *, f32); // 0x44
     void (*end_fn)(GAMEMESSAGE_s *);    // 0x48
     i8 player_index;                    // 0x4c
     u8 field_0x4d;
@@ -1448,11 +1448,6 @@ struct GAMEMESSAGE_s {
     union {
         NUVEC color;
         nuhspecial_s special; // model messages store a handle, not three float coordinates
-        struct {
-            u32 color1;
-            u32 color2;
-            u32 color3;
-        };
     };
     u8 red;
     u8 green;
@@ -4682,49 +4677,6 @@ struct GIZOBSTACLENODE_s {
     void *field_0x18; // 0x18
 };
 
-// Compatibility view of a force group used by older level-specific code.
-struct GIZFORCEOBJ_s {
-    char pad_0x00[0x24];
-    u32 flags; // 0x24
-};
-
-// Path connection flags (LevPathCnx entries).
-struct PATHCNXDATA_s {
-    u32 flags0; // 0x00
-    u32 flags4; // 0x04
-};
-
-// Cutscene scene data (byte flag at 0x89).
-struct CUTSCENEDATA_s {
-    char pad_0x00[0x88];
-    u8 field_0x88; // 0x88  flags byte
-    u8 flags;      // 0x89
-};
-
-// Player sub-object (through APIOBJECT::field_0x54).
-struct PLAYERSUBOBJ_s {
-    char pad_0x00[0x24];
-    void *field_0x24; // 0x24
-};
-
-// Second-level player sub-object (float at 0x1c).
-struct PLAYERSUBOBJ2_s {
-    char pad_0x00[0x1c];
-    float value; // 0x1c
-};
-
-// Character entry inside apicharsys character-data array (stride 0x54).
-struct PODCHARENTRY_s {
-    char pad_0x00[0xc];
-    void *model;                // 0x0c
-    char pad_0x10[0x54 - 0x10]; // pad to the 0x54-byte stride
-};
-
-// Model data referenced by PODCHARENTRY_s::model.
-struct PODMODELDATA_s {
-    char pad_0x00[0x4];
-    float *value; // 0x04 pointer to the pod model's speed value
-};
 enum GIZPANEL_FLAGS : u8 {
     GIZPANEL_FLAG_STATE = 1 << 1,
     GIZPANEL_FLAG_VISIBLE = 1 << 2,
