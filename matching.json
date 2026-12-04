@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.41742,
+    "fuzzy_match_percent": 87.47621,
     "total_code": "4722419",
-    "matched_code": "804301",
-    "matched_code_percent": 17.031548,
+    "matched_code": "804166",
+    "matched_code_percent": 17.028688,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7724,
-    "matched_functions_percent": 57.38911,
+    "matched_functions": 7723,
+    "matched_functions_percent": 57.381676,
     "total_units": 1
   },
   "text": {
@@ -36551,7 +36551,7 @@
           "address": 5226400,
           "offset": 4336432,
           "size": 4691,
-          "match_percent": 70.40515
+          "match_percent": 73.15154
         },
         {
           "name": "_Z23SuperCarry_SetTargetMomP12GameObject_sf",
@@ -36702,7 +36702,7 @@
           "address": 5185696,
           "offset": 4295728,
           "size": 1530,
-          "match_percent": 84.990715
+          "match_percent": 89.773994
         },
         {
           "name": "_Z18Climb_SetTargetMomP12GameObject_st",
@@ -46614,6 +46614,14 @@
           "match_percent": 99.979164
         },
         {
+          "name": "_ZL16SelfDestructCodeP12GameObject_si.part.10",
+          "demangled_name": "SelfDestructCode(GameObject_s*, int) [clone .part.10]",
+          "address": 1348928,
+          "offset": 458960,
+          "size": 260,
+          "match_percent": 99.69811
+        },
+        {
           "name": "_ZL20LightSabreStreakCodeP12GameObject_sii",
           "demangled_name": "LightSabreStreakCode(GameObject_s*, int, int)",
           "address": 1351008,
@@ -46652,6 +46660,14 @@
           "offset": 471088,
           "size": 1017,
           "match_percent": 96.328575
+        },
+        {
+          "name": "_ZL14ForceThrowCodeP12GameObject_sii.isra.13",
+          "demangled_name": "ForceThrowCode(GameObject_s*, int, int) [clone .isra.13]",
+          "address": 1362080,
+          "offset": 472112,
+          "size": 2778,
+          "match_percent": 78.72791
         },
         {
           "name": "_ZL7PooCodeP12GameObject_s",
@@ -47787,7 +47803,7 @@
           "address": 1510928,
           "offset": 620960,
           "size": 2051,
-          "match_percent": 78.78993
+          "match_percent": 85.122536
         },
         {
           "name": "_Z11Move_WALKERP12GameObject_s",
@@ -47819,7 +47835,7 @@
           "address": 1514208,
           "offset": 624240,
           "size": 135,
-          "match_percent": 100.0
+          "match_percent": 99.60526
         },
         {
           "name": "_Z12Move_CRITTERP12GameObject_s",
@@ -47827,7 +47843,7 @@
           "address": 1514352,
           "offset": 624384,
           "size": 707,
-          "match_percent": 92.06338
+          "match_percent": 91.95775
         },
         {
           "name": "_Z15Animate_CRITTERP12GameObject_s",
@@ -126066,14 +126082,6 @@
       "match_percent": 0.0
     },
     {
-      "name": "_ZL16SelfDestructCodeP12GameObject_si.part.10",
-      "demangled_name": "SelfDestructCode(GameObject_s*, int) [clone .part.10]",
-      "address": 1348928,
-      "offset": 458960,
-      "size": 260,
-      "match_percent": 0.0
-    },
-    {
       "name": "_ZL8GrabCodeP12GameObject_s.part.15",
       "demangled_name": "GrabCode(GameObject_s*) [clone .part.15]",
       "address": 1349200,
@@ -126087,14 +126095,6 @@
       "address": 1350160,
       "offset": 460192,
       "size": 833,
-      "match_percent": 0.0
-    },
-    {
-      "name": "_ZL14ForceThrowCodeP12GameObject_sii.isra.13",
-      "demangled_name": "ForceThrowCode(GameObject_s*, int, int) [clone .isra.13]",
-      "address": 1362080,
-      "offset": 472112,
-      "size": 2778,
       "match_percent": 0.0
     },
     {
@@ -128901,8 +128901,8 @@
   "summary": {
     "bazel_units": 354,
     "functions": 13454,
-    "assigned_functions": 12800,
+    "assigned_functions": 12802,
     "ambiguous_functions": 261,
-    "unassigned_functions": 393
+    "unassigned_functions": 391
   }
 }
