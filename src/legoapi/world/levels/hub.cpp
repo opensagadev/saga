@@ -4071,32 +4071,28 @@ void Hub_Update(WORLDINFO_s *world) {
 
     // Loading completion is tracked separately from the per-frame spawn pass.
     if (hub_custodians_finished_loading == 0) {
-        if (BGLOAD != 0) {
+        if (BGLOAD == 0) {
+            hub_custodians_finished_loading = 1;
+        } else {
             i32 required = 0;
             i32 loaded = 0;
             for (i32 pack = 0; pack < 11; ++pack) {
-                if (Store_IsPackUnlocked(pack) == 0 && StorePack[pack].id != NULL) {
-                    const i32 id = *StorePack[pack].id;
-                    if (id != -1) {
-                        ++required;
-                        if (APICharacterLoaded(id) != NULL) {
-                            ++loaded;
-                        }
-                    }
+                if (Store_IsPackUnlocked(pack) == 0 && StorePack[pack].id != NULL && *StorePack[pack].id != -1) {
+                    ++required;
+                    if (APICharacterLoaded(*StorePack[pack].id) != NULL)
+                        ++loaded;
                 }
             }
             if (loaded == required) {
                 hub_custodians_finished_loading = 1;
             }
-        } else {
-            hub_custodians_finished_loading = 1;
         }
     }
 
     for (i32 pack = 0; pack < 11; ++pack) {
-        if (StorePack[pack].id != NULL) {
+        if (StorePack[pack].id != NULL && *StorePack[pack].id != -1) {
             const i32 id = *StorePack[pack].id;
-            if (id != -1 && Store_IsPackUnlocked(pack) == 0 &&
+            if (Store_IsPackUnlocked(pack) == 0 &&
                 (StorePack[pack].field44_0x32 == 0xff ||
                  StorePack[pack].field44_0x32 == static_cast<u8>(GameCam->sock_position.location.sock)) &&
                 APICharacterLoaded(id) != NULL && FindGameObject(id, 0, 0, 0, 0) == NULL) {
@@ -4252,8 +4248,10 @@ void Hub_Update(WORLDINFO_s *world) {
     } else {
         i32 selected_episode = -1;
         for (i32 i = 0; static_cast<u16>(HubEpisodeInfo[i].episode) <= 8; ++i) {
-            if (HubEpisodeInfo[i].door != NULL && GizmoGetOutput(world->gizmo_sys, HubEpisodeInfo[i].door,
-                                                                 static_cast<u16>(HubEpisodeInfo[i].flags), 0) != 0) {
+            if (HubEpisodeInfo[i].door == NULL)
+                continue;
+            if (GizmoGetOutput(world->gizmo_sys, HubEpisodeInfo[i].door, static_cast<u16>(HubEpisodeInfo[i].flags),
+                               0) != 0) {
                 selected_episode = HubEpisodeInfo[i].episode;
                 break;
             }
@@ -4321,15 +4319,18 @@ void Hub_Update(WORLDINFO_s *world) {
         const f32 target = hub_episode != -1 && hub_episode == selected_episode ? 1.0f : 0.0f;
         hub_episode_time = SeekLinearF(hub_episode_time, target, FRAMETIME * 2.0f);
     }
-    if (GameCam->sock_position.location.sock == 0) {
-        NuSpecialSetVisibility(&LevHSpecial[16], Store_IsPackUnlocked(6));
-    } else if (GameCam->sock_position.location.sock == 7) {
-        if (NuSpecialExistsFn(&LevHSpecial[6]) != 0) {
-            NuSpecialSetVisibility(&LevHSpecial[6], missions_available == 0);
-        }
-        if (NuSpecialExistsFn(&LevHSpecial[7]) != 0) {
-            NuSpecialSetVisibility(&LevHSpecial[7], missions_available != 0);
-        }
+    switch (GameCam->sock_position.location.sock) {
+        case 0:
+            NuSpecialSetVisibility(&LevHSpecial[16], Store_IsPackUnlocked(6));
+            break;
+        case 7:
+            if (NuSpecialExistsFn(&LevHSpecial[6]) != 0) {
+                NuSpecialSetVisibility(&LevHSpecial[6], missions_available == 0);
+            }
+            if (NuSpecialExistsFn(&LevHSpecial[7]) != 0) {
+                NuSpecialSetVisibility(&LevHSpecial[7], missions_available != 0);
+            }
+            break;
     }
     i32 completed_areas;
     for (i32 i = 0; i < 6; ++i) {
@@ -4379,14 +4380,16 @@ void Hub_Update(WORLDINFO_s *world) {
     }
     const i32 area_menu = GetMenuID();
     if (FadeSys.fade == 0.0f && area_menu == -1) {
-        if (hub_episode != -1 && hub_episode_time > 0.0f) {
+        if (hub_episode != -1 && !(hub_episode_time <= 0.0f)) {
             selected_area = -1;
         }
         if (hub_area_time == 0.0f) {
             hub_area = selected_area;
             last_hub_area = selected_area;
         }
-        const f32 target = hub_area != -1 && hub_area == selected_area ? 1.0f : 0.0f;
+        f32 target = 0.0f;
+        if (hub_area != -1 && hub_area == selected_area)
+            target = 1.0f;
         hub_area_time = SeekLinearF(hub_area_time, target, FRAMETIME * 2.0f);
         if (hub_area_time == 1.0f && VEHICLES_ADATA != NULL && VEHICLES_ADATA->index == hub_area &&
             PLATFORM_LDATA != NULL) {
@@ -4410,7 +4413,7 @@ void Hub_Update(WORLDINFO_s *world) {
             break;
         }
         if (Player[1] != NULL && Player[1]->apiobj.player_controlled &&
-            !(NuVecDistSqr(&Player[1]->apiobj.position, position, NULL) >= 0.25f)) {
+            NuVecDistSqr(&Player[1]->apiobj.position, position, NULL) < 0.25f) {
             break;
         }
     }
