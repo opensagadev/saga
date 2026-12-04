@@ -1087,36 +1087,33 @@ static i32 CheckMusicOther() {
         return 0;
     }
     LEVELDATA_s *level = WORLD->current_level;
+    i32 result = 0;
     if (level == HUB_LDATA) {
-        return Hub_Outside() != 0;
-    }
-    if (level == KAMINOA_LDATA) {
-        return KaminoInside() != 0;
-    }
-    if (level == KAMINOC_LDATA) {
-        return KaminoDiscoOn() != 0;
-    }
-    if (level == KAMINOE_LDATA) {
-        return KaminoInside() == 0;
-    }
-    if (level == MOSEISLEYD_LDATA) {
-        return socket_position.location.sock == 3;
-    }
-    if (level == DEATHSTARBATTLED_LDATA) {
-        if (DeathStarShieldDown() != 0) {
+        result = Hub_Outside() != 0;
+    } else if (level == KAMINOA_LDATA) {
+        result = KaminoInside() != 0;
+    } else if (level == KAMINOC_LDATA) {
+        result = KaminoDiscoOn() != 0;
+    } else if (level == KAMINOE_LDATA) {
+        result = KaminoInside() == 0;
+    } else if (level == MOSEISLEYD_LDATA) {
+        result = socket_position.location.sock == 3;
+    } else if (level == DEATHSTARBATTLED_LDATA) {
+        if (DeathStarShieldDown() == 0) {
+            if (deathstar_hold_count > 0) {
+                --deathstar_hold_count;
+                result = 1;
+            }
+        } else {
             deathstar_hold_count = 30;
-            return 1;
-        }
-        if (deathstar_hold_count > 0) {
-            --deathstar_hold_count;
-            return 1;
+            result = 1;
         }
     } else if (level == ASTEROIDCHASEB_LDATA) {
-        return GameCam->sock_position.location.sock == 4;
+        result = GameCam->sock_position.location.sock == 4;
     } else if (level == SARLACCPITB_LDATA) {
-        return SarlaccPitDiscoActive(WORLD) != 0;
+        result = SarlaccPitDiscoActive(WORLD) != 0;
     }
-    return 0;
+    return result;
 }
 
 static void PauseGame_ExtraCode() {

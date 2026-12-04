@@ -801,12 +801,13 @@ static NUVEC *GizmoForce_GetPos(GIZMO *gizmo) {
     return NULL;
 }
 
-// Retail keeps this body as GCC's split-out clone; the inline head stays in
-// the caller.
-static __attribute__((noinline, noclone)) i32 GizForces_HitBody(void *world_ptr, GIZFORCE_s *force, i32 player_index)
-    __asm__("_ZL13GizForces_HitPvP10GIZFORCE_sP7nuvec_sii.isra.3.part.4");
-
-static i32 GizForces_HitBody(void *world_ptr, GIZFORCE_s *force, i32 player_index) {
+static i32 GizForces_Hit(void *world_ptr, GIZFORCE_s *force, NUVEC *, i32, i32 player_index) {
+    if (!force->progress_visible)
+        return 0;
+    if (!force->progress_enabled)
+        return 0;
+    if (force->state_destroyed_or_thrown)
+        return 0;
     if ((force->config_flags & GIZFORCE_CONFIG_HIT_TEST_TYPE_0) != 0) {
         force->runtime_pending_completion = 1;
     } else {
@@ -837,16 +838,6 @@ static i32 GizForces_HitBody(void *world_ptr, GIZFORCE_s *force, i32 player_inde
         NewBuzz(Player[player_index]->pad_gamepad->pad, 0.1f, 0);
     }
     return 1;
-}
-
-static inline i32 GizForces_Hit(void *world_ptr, GIZFORCE_s *force, NUVEC *, i32, i32 player_index) {
-    if (!force->progress_visible)
-        return 0;
-    if (!force->progress_enabled)
-        return 0;
-    if (force->state_destroyed_or_thrown)
-        return 0;
-    return GizForces_HitBody(world_ptr, force, player_index);
 }
 
 static i32 GizForces_BoltHitPlat(void *world_ptr, void *data, BOLT *bolt, unsigned char *) {

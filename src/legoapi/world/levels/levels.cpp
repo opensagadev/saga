@@ -409,8 +409,6 @@ extern i16 id_GRANDMOFFTARKIN;
 
 }
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
-
 extern i16 id_GAMORREANGUARD;
 
 extern "C" {
