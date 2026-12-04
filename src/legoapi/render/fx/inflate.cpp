@@ -260,7 +260,7 @@ i32 DecompressHuffmanTrees(DEFLATECONTEXT *ctx) {
     do {
         i32 symbol;
         if (ctx->num_bits_available < 0x10) {
-            PEEKBITS(ctx, 0x10);
+            FillBits(ctx);
         }
         u32 bits = ctx->bit_buffer;
         u32 lookupIndex = ctx->temp_code_length.fast_lookup[bits & 0x1ff];
