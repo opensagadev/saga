@@ -453,9 +453,7 @@ static bool IsTextBreak(unsigned char *text, i32 index) {
         return !IsTrailingPunctuation(text[index + 1]);
     if (ch == '.')
         return text[index + 1] != '.';
-    if (ch == ',' || ch == '-')
-        return true;
-    return false;
+    return ch == ',' || ch == '-';
 }
 
 
@@ -2891,7 +2889,8 @@ i32 FindNextBreak(unsigned char *text, i32 index) {
     while (static_cast<u8>(text[index] - 0x80) <= 0x3f)
         --index;
 
-    if (IsTextBreak(text, index))
+    if ((text[index] == ' ' && !IsTrailingPunctuation(text[index + 1])) ||
+        (text[index] == '.' && text[index + 1] != '.') || (text[index] == ',' || text[index] == '-'))
         return index;
 
     i32 count = 20;
@@ -2901,7 +2900,8 @@ i32 FindNextBreak(unsigned char *text, i32 index) {
             return length;
         while (static_cast<u8>(text[index] - 0x80) <= 0x3f)
             ++index;
-        if (IsTextBreak(text, index))
+        if ((text[index] == ' ' && !IsTrailingPunctuation(text[index + 1])) ||
+            (text[index] == '.' && text[index + 1] != '.') || (text[index] == ',' || text[index] == '-'))
             return index;
     } while (--count != 0);
 

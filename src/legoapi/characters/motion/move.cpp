@@ -666,7 +666,7 @@ static bool JediHasAction(const GameObject_s *object, JEDI_ACTION action) {
 static i32 ComboOpponent_Behind;
 static f32 ComboOpponent_Range2;
 static f32 PlayerOpponent_Range2;
-static u8 SetComboOpponent(GameObject_s *object, f32 range, i32 update_heading, i32 mode);
+static i32 SetComboOpponent(GameObject_s *object, f32 range, i32 update_heading, i32 mode);
 
 static inline i32 ComboJump(GameObject_s *object) {
     if (object->apiobj.character_model->model_data_b[0x12] == NULL)
@@ -2109,17 +2109,18 @@ float GetHoverPosY(GameObject_s *obj) {
 }
 
 float GetVehicleHoverHeight(GameObject_s *object, float *separation_offset) {
-    LEVELDATA *level = WORLD->current_level;
     float height = object->hover_height_override;
     if (height == 1.0e9f) {
-        height = level->hover_height;
+        height = WORLD->current_level->hover_height;
         if (height == 0.0f) {
-            height = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->field_0x28;
-            if (object->id == id_SPEEDERBIKE && level == SPEEDERCHASEA_LDATA && disable_narrow_socks != 0) {
+            height = object->apiobj.character_data->game_character->field_0x28;
+            if (object->id == id_SPEEDERBIKE && WORLD->current_level == SPEEDERCHASEA_LDATA &&
+                disable_narrow_socks != 0) {
                 height *= 0.5f;
             }
         }
     }
+    LEVELDATA *level = WORLD->current_level;
 
     bool separate;
     if (level != SPEEDERCHASEA_LDATA) {
@@ -2130,8 +2131,8 @@ float GetVehicleHoverHeight(GameObject_s *object, float *separation_offset) {
                    (Player[1]->apiobj.player_controlled || Player[1]->character_context == 0x24);
     } else {
         separate = disable_narrow_socks == 0 && object->apiobj.field_0x27c != -1 && object->movement_spline == NULL &&
-                   Player[0] != NULL && Player[0]->takeover_source != NULL && Player[0]->id == id_SPEEDERBIKE &&
-                   Player[1] != NULL && Player[1]->takeover_source != NULL && Player[0]->id == Player[1]->id;
+                   Player[0] != NULL && Player[0]->field_0xcc0 != NULL && Player[0]->id == id_SPEEDERBIKE &&
+                   Player[1] != NULL && Player[1]->field_0xcc0 != NULL && Player[0]->id == Player[1]->id;
     }
     if (separate) {
         float combined_height = (Player[0]->apiobj.field_0x1e0 + Player[1]->apiobj.field_0x1e0) * 0.6f;
@@ -2150,26 +2151,29 @@ float GetVehicleHoverHeight(GameObject_s *object, float *separation_offset) {
         }
         float offset = blend * combined_height;
         float correction = 0.0f;
-        float adjusted_height = height - offset;
-        if (adjusted_height < offset) {
-            correction = offset - adjusted_height;
+        float lowered_height = height - offset;
+        if (lowered_height < offset) {
+            correction = offset - lowered_height;
         }
         if (Player[0] == object) {
-            adjusted_height = height + offset;
+            height += offset;
             if (separation_offset != NULL) {
                 *separation_offset = offset;
             }
-        } else if (separation_offset != NULL) {
-            *separation_offset = -offset;
+        } else {
+            if (separation_offset != NULL) {
+                *separation_offset = -offset;
+            }
+            height = lowered_height;
         }
-        height = adjusted_height + correction;
+        height += correction;
         level = WORLD->current_level;
     } else if (separation_offset != NULL) {
         *separation_offset = 0.0f;
     }
 
     i32 hoth_battle = 0;
-    if (level == HOTHBATTLEA_LDATA && (TerLayer[static_cast<i8>(object->apiobj.field_0x27f)].flags & 1) != 0) {
+    if (HOTHBATTLEA_LDATA == level && (TerLayer[static_cast<i8>(object->apiobj.field_0x27f)].flags & 1) != 0) {
         height = 0.0f;
         hoth_battle = 1;
     }
@@ -3044,7 +3048,7 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
                        object->character_context != 0x23 && object->character_context != 0x24 &&
                        (object->character_context != 0x17 || object->can_move_when_deactivated) &&
                        !AnimPlaying(&api.anim_packet, 12, 1, 1) && !AnimPlaying(&api.anim_packet, 6, 1, 1)) {
-                if ((object->in_narrow_socket && api.player_controlled &&
+                if ((object->in_narrow_socket && (api.flags_low & 0x80) != 0 &&
                      WORLD->current_level == DEATHSTARBATTLED_LDATA &&
                      ObjInNarrowSock(object, WORLD->sock_sys, WORLD->level_idx)) ||
                     (object->in_narrow_socket && (WORLD->current_level == DEATHSTAR2BATTLEE_LDATA ||
@@ -4944,101 +4948,90 @@ start_attack:
     }
 }
 
-static u8 SetComboOpponent(GameObject_s *object, f32 range, i32 update_heading, i32 mode) {
+static i32 SetComboOpponent(GameObject_s *object, f32 range, i32 update_heading, i32 mode) {
     NUVEC delta;
     object->force_target = NULL;
     object->blowup_target = NULL;
-    bool searched;
-    i32 result;
+    i32 searched = 0;
+    i32 result = 0;
     if (object->apiobj.player_controlled && mode == 0 && object->pad_gamepad->input_magnitude > 0.0f) {
         object->force_target = ObjOpponent(object, range, 0.0f, 0, 0, 1);
-        searched = true;
-        if (object->force_target != NULL) {
-            result = 1;
-            if ((object->apiobj.flags_low & 0x80) != 0)
-                goto finished;
-            goto nonplayer_target;
-        }
-    } else {
-        searched = false;
+        searched = 1;
     }
-    if (object->ai.primary_target_ref != NULL && !(object->ai.nearest_opponent_metric >= range)) {
+    if (object->force_target == NULL && object->ai.primary_target_ref != NULL &&
+        range > object->ai.nearest_opponent_metric) {
         ComboOpponent_Range2 = object->ai.nearest_opponent_metric;
         object->force_target = *object->ai.primary_target_ref;
         result = 1;
-        goto finished;
-    }
-    if (!object->apiobj.player_controlled) {
-        result = 0;
-    nonplayer_target:
-        if (object->can_hit_force_objects || object->use_action == 5) {
-            object->blowup_target = GizmoBlowUpOpponent(object, range, 0.0f, 0.0f, mode, 0, 0, 0);
-            if (object->blowup_target != NULL) {
-                ComboOpponent_Range2 = GizmoBlowUpOpponent_Range2;
-                result = 4;
-            }
-        }
-        goto finished;
-    }
-    if (!searched) {
-        object->force_target = ObjOpponent(object, range, 0.0f, 0, 0, 1);
-        if (object->force_target != NULL) {
+    } else {
+        if (object->force_target != NULL)
             result = 1;
-            goto finished;
-        }
-    }
-    object->blowup_target = GizmoBlowUpOpponent(object, range, 0.0f, 0.0f, mode, 0, 0, 0);
-    if (object->blowup_target != NULL) {
-        ComboOpponent_Range2 = GizmoBlowUpOpponent_Range2;
-        result = 4;
-        goto finished;
-    }
-    {
-        NUVEC forward;
-        f32 range_squared = range * range;
-        if (object->pad_gamepad->input_magnitude > 0.0f) {
-            NuVecRotateY(&forward, &v001, GamePad_InputAngle(object, object->pad_gamepad));
-        }
-        GameObject_s *nearest = NULL;
-        f32 nearest_distance = 1.0e8f;
-        GameObject_s *target = Obj;
-        for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++target) {
-            if (target == object || (target->apiobj.field_0x1f8 & 0x1001) != 0x1001 ||
-                target->apiobj.field_0x287 != 0 || (target->apiobj.field_0x1f4 & 1) != 0)
-                continue;
-            i8 context = target->character_context;
-            if ((context & ~2) == 0x39 || context == 0x3c || (GetGameCharacterData(target)->flags_090 & 0x8000) != 0 ||
-                (CInfo[context].flags & 0x8000) != 0 || (object->field_0xcc0 != NULL && target == object->field_0xcc0))
-                continue;
+        if ((object->apiobj.flags_low & 0x80) != 0) {
+            if (!searched) {
+                object->force_target = ObjOpponent(object, range, 0.0f, 0, 0, 1);
+                if (object->force_target != NULL)
+                    result = 1;
+            }
+            if (object->force_target == NULL) {
+                object->blowup_target = GizmoBlowUpOpponent(object, range, 0.0f, 0.0f, mode, 0, 0, 0);
+                if (object->blowup_target != NULL) {
+                    ComboOpponent_Range2 = GizmoBlowUpOpponent_Range2;
+                    result = 4;
+                } else {
+                    NUVEC forward;
+                    f32 range_squared = range * range;
+                    if (object->pad_gamepad->input_magnitude > 0.0f) {
+                        NuVecRotateY(&forward, &v001, GamePad_InputAngle(object, object->pad_gamepad));
+                    }
+                    GameObject_s *nearest = NULL;
+                    f32 nearest_distance = 1.0e8f;
+                    GameObject_s *target = Obj;
+                    for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++target) {
+                        if (target == object || (target->apiobj.field_0x1f8 & 0x1001) != 0x1001 ||
+                            target->apiobj.field_0x287 != 0 || (target->apiobj.field_0x1f4 & 1) != 0)
+                            continue;
+                        i8 context = target->character_context;
+                        if ((context & ~2) == 0x39 || context == 0x3c ||
+                            (GetGameCharacterData(target)->flags_090 & 0x8000) != 0 ||
+                            (CInfo[context].flags & 0x8000) != 0 ||
+                            (object->field_0xcc0 != NULL && target == object->field_0xcc0))
+                            continue;
 
-            f32 distance = NuVecDistSqr(&target->apiobj.position, &object->apiobj.position, &delta);
-            if (!(distance < range_squared) ||
-                (object->pad_gamepad->input_magnitude > 0.0f && forward.x * delta.x + forward.z * delta.z < 0.0f))
-                continue;
-            u16 angle = NuAtan2D(target->apiobj.position.x - object->apiobj.position.x,
-                                 target->apiobj.position.z - object->apiobj.position.z);
-            i32 difference = RotDiff(object->apiobj.movement_facing_angle, angle);
-            if (difference >= -0x2000) {
-                if (difference <= 0x2000 && distance < nearest_distance) {
-                    nearest = target;
-                    nearest_distance = distance;
+                        f32 distance = NuVecDistSqr(&target->apiobj.position, &object->apiobj.position, &delta);
+                        if (!(distance < range_squared) || (object->pad_gamepad->input_magnitude > 0.0f &&
+                                                            forward.x * delta.x + forward.z * delta.z < 0.0f))
+                            continue;
+                        u16 angle = NuAtan2D(target->apiobj.position.x - object->apiobj.position.x,
+                                             target->apiobj.position.z - object->apiobj.position.z);
+                        i32 difference = RotDiff(object->apiobj.movement_facing_angle, angle);
+                        if (difference >= -0x2000) {
+                            if (difference <= 0x2000 && distance < nearest_distance) {
+                                nearest = target;
+                                nearest_distance = distance;
+                            }
+                        }
+                    }
+                    PlayerOpponent_Range2 = nearest_distance;
+                    object->force_target = nearest;
+                    if (nearest != NULL) {
+                        ComboOpponent_Range2 = nearest_distance;
+                        result = 2;
+                    } else if (!searched) {
+                        object->force_target = ObjOpponent(object, range, 0.0f, 0, 0, 1);
+                        result = object->force_target != NULL;
+                    }
+                }
+            }
+        } else {
+            if (object->can_hit_force_objects || object->use_action == 5) {
+                object->blowup_target = GizmoBlowUpOpponent(object, range, 0.0f, 0.0f, mode, 0, 0, 0);
+                if (object->blowup_target != NULL) {
+                    ComboOpponent_Range2 = GizmoBlowUpOpponent_Range2;
+                    result = 4;
                 }
             }
         }
-        PlayerOpponent_Range2 = nearest_distance;
-        object->force_target = nearest;
-        if (nearest != NULL) {
-            ComboOpponent_Range2 = nearest_distance;
-            result = 2;
-            goto finished;
-        }
     }
-    result = 0;
-    if (!searched) {
-        object->force_target = ObjOpponent(object, range, 0.0f, 0, 0, 1);
-        result = object->force_target != NULL;
-    }
-finished:
     if (update_heading != 0 && object->force_target == NULL && object->pad_gamepad->input_magnitude > 0.0f &&
         (object->field_0xe22 & 0x20) != 0) {
         object->apiobj.movement_facing_angle = object->current_input_angle;
@@ -5077,7 +5070,7 @@ static void BlockCode(GameObject_s *object, i32 pressed, i32 held, i32 jump_pres
             }
             return;
         }
-        if (object->id == id_GAMORREANGUARD && (object->apiobj.flags_low & 0x80) == 0) {
+        if (object->id == id_GAMORREANGUARD && !object->apiobj.player_controlled) {
             object->context_animation_timer -= FRAMETIME;
             if (object->context_animation_timer <= 0.0f) {
                 object->character_context = -1;
@@ -8577,7 +8570,7 @@ void CableCode(GameObject_s *object, i32 special_pressed, f32) {
 
     ForceGlowCode(object, 0xe3);
 
-    if (object->apiobj.player_controlled && object->force_glow_candidate_kind != 0 &&
+    if ((object->apiobj.flags_low & 0x80) != 0 && object->force_glow_candidate_kind != 0 &&
         object->force_glow_candidate != NULL && object->force_glow_timer > 0.0f) {
         GameObject_s *target = static_cast<GameObject_s *>(object->force_glow_candidate);
         GAMEMESSAGE_s *message = static_cast<GAMEMESSAGE_s *>(
