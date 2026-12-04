@@ -6341,17 +6341,19 @@ static i32 Action_AddToSet(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pac
                                     i32 param_4, i32 param_5, f32 param_6) {
     (void)sys;
     (void)param_6;
-    GameObject_s *object = packet != NULL && packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
-    if (param_5 != 0 && object != NULL && param_4 > 0) {
-        for (i32 index = 0; index < param_4; ++index) {
-            if (NuStrICmp(params[index], "Reset") == 0) {
-                object->ai.creature_set = 0;
-                continue;
-            }
-            const i32 creature_set = static_cast<i32>(AIParamToFloat(processor, params[index]));
-            if (static_cast<u32>(creature_set - 1) < 16) {
-                object->ai.creature_set = static_cast<u8>(creature_set);
-                ++aicreature_sets_alive[creature_set - 1];
+    if (param_5 != 0 && packet != NULL && packet->owner != NULL) {
+        GameObject_s *object = packet->owner->apiobj.objptr;
+        if (object != NULL && param_4 > 0) {
+            for (i32 index = 0; index < param_4; ++index) {
+                if (NuStrICmp(params[index], "Reset") == 0) {
+                    object->ai.creature_set = 0;
+                    continue;
+                }
+                const i32 creature_set = static_cast<i32>(AIParamToFloat(processor, params[index]));
+                if (static_cast<u32>(creature_set - 1) < 16) {
+                    object->ai.creature_set = static_cast<u8>(creature_set);
+                    ++aicreature_sets_alive[creature_set - 1];
+                }
             }
         }
     }
