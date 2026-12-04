@@ -38,6 +38,7 @@
 
 extern "C" {
     void *DVD = NULL;
+    i32 g_disableFurtherUpdates;
     extern nupad_s *Game_NuPad_Store[2];
 }
 

@@ -787,6 +787,7 @@ i32 edfile_mcresult;
 extern i32 memcard_deleteneeded, memcard_deletestarted, memcard_deletefailed;
 extern i32 memcard_formatme, memcard_formatting, memcard_formatfailed;
 i32 numfilteroutblocks;
+char DriveList[0x402];
 char filteroutblocks[8][12];
 i32 numfilterblocks;
 char filterblocks[8][96];
@@ -1321,7 +1322,9 @@ extern "C" {
 
 static void HSV2RGB(f32 hue, f32 saturation, f32 value, f32 *red, f32 *green, f32 *blue) {
     if (saturation == 0.0f) {
-        *red = *green = *blue = value;
+        *red = value;
+        *green = value;
+        *blue = value;
     } else {
         if (hue == 360.0f)
             hue = 0.0f;
@@ -2340,11 +2343,11 @@ extern "C" {
         i32 bar_height = width / 8;
         f32 red, green, blue;
         HSV2RGB(picker->hue, 1.0f, picker->value, &red, &green, &blue);
-        i32 full = (static_cast<i32>(blue * 255.0f) << 16) + (static_cast<i32>(green * 255.0f) << 8) +
-                   static_cast<i32>(red * 255.0f) + static_cast<i32>(0x80000000u);
+        i32 full = static_cast<i32>(red * 255.0f) + (static_cast<i32>(green * 255.0f) << 8) +
+                   (static_cast<i32>(blue * 255.0f) << 16) + static_cast<i32>(0x80000000u);
         HSV2RGB(picker->hue, 0.0f, picker->value, &red, &green, &blue);
-        i32 grey = (static_cast<i32>(blue * 255.0f) << 16) + (static_cast<i32>(green * 255.0f) << 8) +
-                   static_cast<i32>(red * 255.0f) + static_cast<i32>(0x80000000u);
+        i32 grey = static_cast<i32>(red * 255.0f) + (static_cast<i32>(green * 255.0f) << 8) +
+                   (static_cast<i32>(blue * 255.0f) << 16) + static_cast<i32>(0x80000000u);
         i32 colours[4] = {grey, full, grey, full};
         i32 saturation_y = y + main_height;
         i32 left = static_cast<i32>(0.0f * (width << 4));
@@ -2363,8 +2366,8 @@ extern "C" {
             }
         }
         HSV2RGB(picker->hue, picker->saturation, picker->value, &red, &green, &blue);
-        i32 selected = (static_cast<i32>(blue * 255.0f) << 16) + (static_cast<i32>(green * 255.0f) << 8) +
-                       static_cast<i32>(red * 255.0f) + static_cast<i32>(0x80000000u);
+        i32 selected = static_cast<i32>(red * 255.0f) + (static_cast<i32>(green * 255.0f) << 8) +
+                       (static_cast<i32>(blue * 255.0f) << 16) + static_cast<i32>(0x80000000u);
         for (i32 i = 0; i < 4; ++i)
             colours[i] = selected;
         eduiDrawGradRect((x << 4) + left, (saturation_y + bar_height) << 3, right - left, bar_height << 3, colours,
@@ -4545,8 +4548,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         eduiFntPrintClipEx(edui_font, value_x, draw_y + baseline, 32, clip_x, value_x - clip_x,
                            property->property_text);
         if (property->button_type == 3) {
-            u32 fill_colour;
-            memcpy(&fill_colour, property->unknown_4e + 2, sizeof(fill_colour));
+            u32 fill_colour = property->button_colour;
             eduiDrawRect(static_cast<i32>(property->button_x * 16.0f), static_cast<i32>(property->button_y * 8.0f),
                          static_cast<i32>(property->button_size * 16.0f),
                          static_cast<i32>(property->button_size * 8.0f), fill_colour, uimtls[0]);

@@ -254,7 +254,9 @@ void TrueHero_LSW_Skip(STATUS_STAGE_s *, STATUSPACKET_s *packet) {
 void ChallangeCash_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw) {
     NUVEC position = {0.0f, -0.5f, 1.0f};
     if (draw != 0) {
-        if (stage->field_0x14 != 0) {
+        if (stage->field_0x14 == 0) {
+            iconalphaoverride = 0.0f;
+        } else {
             const f32 time = stage->field_0x18;
             iconalphaoverride = time >= 0.5f ? 1.0f : time * 2.0f;
             if ((time < 2.0f) && NuFmod(time, 0.2f) >= 0.1f) {
@@ -265,8 +267,6 @@ void ChallangeCash_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw)
             if (stage->field_0x14 == 1) {
                 AddGameMessage(TTab[tCHALLENGECOMPLETE], &position, 0.7f, &position, 0.7f, 255, 0, 127, 0x4020, 2.0f);
             }
-        } else {
-            iconalphaoverride = 0.0f;
         }
     }
 }
@@ -809,13 +809,13 @@ void SuperStoryScore_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32
         char text[256], previous[256];
         const f32 time = stage->field_0x18;
         f32 alpha;
-        if (!(time < 0.5f)) {
+        if (time < 0.5f) {
+            alpha = time + time;
+        } else {
             if (time < 4.5f)
                 alpha = 1.0f;
             else
                 alpha = coin_progress = 1.0f - ((time - 4.5f) + (time - 4.5f));
-        } else {
-            alpha = time + time;
         }
         const i32 opacity = static_cast<i32>(alpha * 128.0f);
         char *heading;
@@ -1795,7 +1795,7 @@ void MiniKit_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current
             case 1: {
                 title_alpha = stage->field_0x18;
                 i32 angle = 0x6000;
-                if (!(title_alpha >= 1.0f))
+                if (title_alpha < 1.0f)
                     angle = (static_cast<i32>(title_alpha * 32768.0f + 16384.0f) >> 1) & 0x7fff;
                 const f32 blend = 1.0f - (NuTrigTable[angle] + 1.0f) * 0.5f;
                 if (title_alpha <= stage->field_0x1c)
