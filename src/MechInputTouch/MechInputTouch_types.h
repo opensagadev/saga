@@ -387,7 +387,13 @@ DECOMP_ASSERT(sizeof(MechInputTouchGestureTrackingSystem) == 0x25d8, "Gesture tr
 DECOMP_ASSERT(offsetof(MechInputTouchGestureTrackingSystem, holders) == 0x30, "Gesture touch holder offset");
 DECOMP_ASSERT(offsetof(MechInputTouchGestureTrackingSystem, trackers) == 0x2588, "Gesture tracker registration offset");
 struct MechInputTouchMainController : NuTouchInputElement {
-    enum eButtonTypes : u32 {};
+    // Names follow the diamond layout of the virtual console's face buttons.
+    enum eButtonTypes {
+        BUTTON_LEFT = 0,
+        BUTTON_UP = 1,
+        BUTTON_DOWN = 2,
+        BUTTON_RIGHT = 3,
+    };
     f32 stick_values[4];
     union {
         u32 buttons_pressed;
@@ -419,6 +425,12 @@ struct MechInputTouchMainController : NuTouchInputElement {
     }
     float GetStickY() const override {
         return stick_values[1];
+    }
+    void SetStickX(float x) {
+        stick_values[0] = x;
+    }
+    void SetStickY(float y) {
+        stick_values[1] = y;
     }
     virtual i32 GetPlayerId() const {
         return player_id;
