@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.24555,
+    "fuzzy_match_percent": 86.233444,
     "total_code": "4722419",
-    "matched_code": "768663",
-    "matched_code_percent": 16.276892,
+    "matched_code": "769463",
+    "matched_code_percent": 16.29383,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7581,
-    "matched_functions_percent": 56.326622,
+    "matched_functions": 7583,
+    "matched_functions_percent": 56.34148,
     "total_units": 1
   },
   "text": {
@@ -20106,7 +20106,7 @@
           "address": 4578624,
           "offset": 3688656,
           "size": 296,
-          "match_percent": 90.1194
+          "match_percent": 99.95522
         },
         {
           "name": "_ZN11MechSystems23HookUpClickToPressStartEv",
@@ -36158,7 +36158,7 @@
           "address": 5234352,
           "offset": 4344384,
           "size": 2111,
-          "match_percent": 73.10145
+          "match_percent": 76.54831
         },
         {
           "name": "_Z19Buck_StartRiderJumpP12GameObject_sS0_",
@@ -42186,7 +42186,7 @@
           "address": 1079344,
           "offset": 189376,
           "size": 3212,
-          "match_percent": 94.61353
+          "match_percent": 94.26767
         },
         {
           "name": "_ZL24DrawCharacterAttachmentsP12GameObject_sP7numtx_s",
@@ -45158,7 +45158,7 @@
           "address": 4850080,
           "offset": 3960112,
           "size": 909,
-          "match_percent": 23.534883
+          "match_percent": 56.260464
         },
         {
           "name": "_Z29Customiser_AddPartAccessoriesP10CUSTOMISERP12GameObject_siif",
@@ -45766,7 +45766,7 @@
           "address": 2309392,
           "offset": 1419424,
           "size": 2796,
-          "match_percent": 90.07455
+          "match_percent": 87.611824
         },
         {
           "name": "_Z12DrawLine_NowP6_vuv_sS0_ii",
@@ -45862,7 +45862,7 @@
           "address": 2314208,
           "offset": 1424240,
           "size": 1092,
-          "match_percent": 71.64609
+          "match_percent": 72.57613
         },
         {
           "name": "_ZL15DrawStarFighterP13starfighter_s",
@@ -45878,7 +45878,7 @@
           "address": 2317520,
           "offset": 1427552,
           "size": 5520,
-          "match_percent": 79.50626
+          "match_percent": 81.321106
         },
         {
           "name": "_ZL18ProcessStarFighterP13starfighter_sP13quickboltinfo",
@@ -45886,7 +45886,7 @@
           "address": 2323040,
           "offset": 1433072,
           "size": 5805,
-          "match_percent": 54.785297
+          "match_percent": 54.92732
         },
         {
           "name": "_Z23CalcSplinePointFromDistP14flightspline_sP6_vuv_sf",
@@ -46006,7 +46006,7 @@
           "address": 2338688,
           "offset": 1448720,
           "size": 216,
-          "match_percent": 99.82609
+          "match_percent": 99.71739
         },
         {
           "name": "_Z18ChrisAnakinBUpdatev",
@@ -46118,7 +46118,7 @@
           "address": 2339728,
           "offset": 1449760,
           "size": 435,
-          "match_percent": 97.06383
+          "match_percent": 96.797874
         },
         {
           "name": "_Z22ChrisUnallocLevelStuffP11WORLDINFO_s",
@@ -46142,7 +46142,7 @@
           "address": 2340432,
           "offset": 1450464,
           "size": 1015,
-          "match_percent": 88.68559
+          "match_percent": 88.66376
         },
         {
           "name": "_Z23ChrisExtraBoltCollisionP6BOLT_sP7nuvec_s",
@@ -49038,7 +49038,7 @@
           "address": 4820032,
           "offset": 3930064,
           "size": 360,
-          "match_percent": 100.0
+          "match_percent": 98.53658
         },
         {
           "name": "_ZL22CutScene_DrawCharacterP17instNUGCUTSCENE_sP13NUGCUTSCENE_sP16instNUGCUTCHAR_sP12NUGCUTCHAR_sfi",
@@ -49046,7 +49046,7 @@
           "address": 4820400,
           "offset": 3930432,
           "size": 6588,
-          "match_percent": 12.361813
+          "match_percent": 12.36107
         },
         {
           "name": "_ZL20bgLoadStreamCutSceneP12bgprocinfo_s",
@@ -50101,7 +50101,7 @@
           "address": 4428704,
           "offset": 3538736,
           "size": 1665,
-          "match_percent": 65.739456
+          "match_percent": 65.75434
         },
         {
           "name": "_ZL24instNuGCutRigidSysRenderP17instNUGCUTSCENE_sfi",
@@ -51836,7 +51836,7 @@
           "address": 5037712,
           "offset": 4147744,
           "size": 1574,
-          "match_percent": 94.21172
+          "match_percent": 79.11075
         },
         {
           "name": "_Z22GizGetBuildItPlayerPosP12GameObject_sP7nuvec_sS2_",
@@ -52427,7 +52427,7 @@
           "address": 4961312,
           "offset": 4071344,
           "size": 1935,
-          "match_percent": 87.92544
+          "match_percent": 87.99561
         },
         {
           "name": "_Z15GizmoBlowupDrawPvS_f",
@@ -52435,7 +52435,7 @@
           "address": 4963248,
           "offset": 4073280,
           "size": 495,
-          "match_percent": 67.575
+          "match_percent": 86.308334
         },
         {
           "name": "_Z20GizmoBlowup_FindTypePcP11WORLDINFO_s",
@@ -52714,7 +52714,7 @@
           "address": 1982032,
           "offset": 1092064,
           "size": 243,
-          "match_percent": 77.38356
+          "match_percent": 100.0
         },
         {
           "name": "_ZL18PartExtra_BlueCoinP6PART_s",
@@ -52993,7 +52993,7 @@
           "address": 2071968,
           "offset": 1182000,
           "size": 290,
-          "match_percent": 99.98781
+          "match_percent": 74.46342
         },
         {
           "name": "_ZL21GizTorp_SetVisibilityP7GIZMO_si",
@@ -56784,7 +56784,7 @@
           "address": 1860800,
           "offset": 970832,
           "size": 486,
-          "match_percent": 88.565575
+          "match_percent": 99.87705
         },
         {
           "name": "_ZL19GizForces_AddGizmosP10GIZMOSYS_siPvS1_",
@@ -56856,7 +56856,7 @@
           "address": 1864512,
           "offset": 974544,
           "size": 1045,
-          "match_percent": 99.9881
+          "match_percent": 99.92857
         },
         {
           "name": "_ZL23GizForces_StoreProgressPvS_S_",
@@ -56984,7 +56984,7 @@
           "address": 1871904,
           "offset": 981936,
           "size": 5493,
-          "match_percent": 54.363716
+          "match_percent": 54.362854
         },
         {
           "name": "_Z28GizForce_FindBestForceTargetP13GIZFORCESYS_sP12GameObject_s",
@@ -58106,7 +58106,7 @@
           "address": 3975225,
           "offset": 3085257,
           "size": 228,
-          "match_percent": 93.359375
+          "match_percent": 100.0
         },
         {
           "name": "AddGameDebrisMom",
@@ -58242,7 +58242,7 @@
           "address": 3986924,
           "offset": 3096956,
           "size": 326,
-          "match_percent": 93.85567
+          "match_percent": 100.0
         },
         {
           "name": "EvalModelAnim",
@@ -58728,7 +58728,7 @@
           "address": 1934272,
           "offset": 1044304,
           "size": 937,
-          "match_percent": 74.208145
+          "match_percent": 100.0
         },
         {
           "name": "_Z23Batarangs_CheckLostDataPv",
@@ -59396,7 +59396,7 @@
           "address": 4808448,
           "offset": 3918480,
           "size": 488,
-          "match_percent": 94.333336
+          "match_percent": 92.40151
         },
         {
           "name": "_Z22CharacterMiniKits_LoadP12COLLECTION_sP11WORLDINFO_sP9variptr_uS4_",
@@ -59841,7 +59841,7 @@
           "address": 2069760,
           "offset": 1179792,
           "size": 961,
-          "match_percent": 94.178406
+          "match_percent": 99.94836
         },
         {
           "name": "_Z16Torpedo_InitBoltP6BOLT_s",
@@ -60468,7 +60468,7 @@
           "address": 1277744,
           "offset": 387776,
           "size": 3949,
-          "match_percent": 98.42002
+          "match_percent": 98.4188
         },
         {
           "name": "_Z16InstantKillPartsP12GameObject_sif",
@@ -62401,7 +62401,7 @@
           "address": 4316512,
           "offset": 3426544,
           "size": 834,
-          "match_percent": 88.08543
+          "match_percent": 99.984924
         },
         {
           "name": "AddPart",
@@ -62887,7 +62887,7 @@
           "address": 2365584,
           "offset": 1475616,
           "size": 580,
-          "match_percent": 97.92667
+          "match_percent": 97.06
         }
       ]
     },
@@ -68390,7 +68390,7 @@
           "address": 4801536,
           "offset": 3911568,
           "size": 400,
-          "match_percent": 93.71698
+          "match_percent": 100.0
         },
         {
           "name": "_Z12Draw3DObjectP11WORLDINFO_siP7nuvec_stttfffi",
@@ -68398,7 +68398,7 @@
           "address": 4801936,
           "offset": 3911968,
           "size": 392,
-          "match_percent": 93.59615
+          "match_percent": 100.0
         },
         {
           "name": "_Z15Draw3DObjectMtxP11WORLDINFO_siP7numtx_s",
@@ -68414,7 +68414,7 @@
           "address": 4802480,
           "offset": 3912512,
           "size": 431,
-          "match_percent": 63.632076
+          "match_percent": 100.0
         },
         {
           "name": "_Z24DrawPanel3DObjectNoAlphafffffftttP12nuhspecial_si",
@@ -68422,7 +68422,7 @@
           "address": 4802912,
           "offset": 3912944,
           "size": 377,
-          "match_percent": 61.73196
+          "match_percent": 100.0
         },
         {
           "name": "_Z20DrawPanel3DObjectMtxP12nuhspecial_sP7numtx_sf",
@@ -74206,7 +74206,7 @@
           "address": 3477408,
           "offset": 2587440,
           "size": 6320,
-          "match_percent": 55.08923
+          "match_percent": 52.182476
         },
         {
           "name": "AddVariableShotDebrisEffectMtx4",
@@ -74238,7 +74238,7 @@
           "address": 3484160,
           "offset": 2594192,
           "size": 586,
-          "match_percent": 100.0
+          "match_percent": 74.751724
         },
         {
           "name": "AddVariableShotDebrisEffectMtx",
@@ -74246,7 +74246,7 @@
           "address": 3484752,
           "offset": 2594784,
           "size": 575,
-          "match_percent": 100.0
+          "match_percent": 74.44056
         },
         {
           "name": "AddVariableShotDebrisEffect",
@@ -74518,7 +74518,7 @@
           "address": 3502656,
           "offset": 2612688,
           "size": 2266,
-          "match_percent": 86.65703
+          "match_percent": 72.78306
         },
         {
           "name": "AddFiniteShotDebrisEffect2",
@@ -74574,7 +74574,7 @@
           "address": 3507920,
           "offset": 2617952,
           "size": 1987,
-          "match_percent": 95.65802
+          "match_percent": 95.528305
         },
         {
           "name": "DebrisTorusCollisionCheckScaleYFlag",
@@ -75870,7 +75870,7 @@
           "address": 3584336,
           "offset": 2694368,
           "size": 5342,
-          "match_percent": 99.97087
+          "match_percent": 99.90777
         },
         {
           "name": "edppLoadPage",
@@ -76022,7 +76022,7 @@
           "address": 3595984,
           "offset": 2706016,
           "size": 1463,
-          "match_percent": 85.12234
+          "match_percent": 85.268616
         },
         {
           "name": "_Z9TerrFlushv",
@@ -76054,7 +76054,7 @@
           "address": 3597696,
           "offset": 2707728,
           "size": 4578,
-          "match_percent": 55.460217
+          "match_percent": 54.97742
         },
         {
           "name": "terraininit",
@@ -76494,7 +76494,7 @@
           "address": 3631280,
           "offset": 2741312,
           "size": 138,
-          "match_percent": 100.0
+          "match_percent": 82.25
         },
         {
           "name": "_Z19TerrainSkinAllocateP10terrsitu_s",
@@ -82515,7 +82515,7 @@
           "address": 2156208,
           "offset": 1266240,
           "size": 729,
-          "match_percent": 99.979485
+          "match_percent": 78.52308
         },
         {
           "name": "_Z13CruiserDResetP11WORLDINFO_s",
@@ -83090,7 +83090,7 @@
           "address": 2190448,
           "offset": 1300480,
           "size": 462,
-          "match_percent": 100.0
+          "match_percent": 95.07619
         },
         {
           "name": "_Z23DeathStarEscapeA_UpdateP11WORLDINFO_s",
@@ -83170,7 +83170,7 @@
           "address": 2192160,
           "offset": 1302192,
           "size": 1502,
-          "match_percent": 76.756096
+          "match_percent": 70.52134
         },
         {
           "name": "_Z20DeathStarBattleDDrawP11WORLDINFO_s",
@@ -105224,7 +105224,7 @@
           "address": 2519577,
           "offset": 1629609,
           "size": 6312,
-          "match_percent": 99.08707
+          "match_percent": 91.78614
         },
         {
           "name": "NuTimeWait",
@@ -115484,7 +115484,7 @@
           "address": 3277856,
           "offset": 2387888,
           "size": 413,
-          "match_percent": 100.0
+          "match_percent": 79.53333
         },
         {
           "name": "_ZN20NuSoundEffectDopplerC1Ev",
