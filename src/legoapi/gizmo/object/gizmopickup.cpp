@@ -1196,9 +1196,9 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups, nuvec_s *pos
         coins = 0;
     if (speed == 1.0f)
         speed = scale;
-    u8 counts[10] = {};
     if (netclient != 0)
         return;
+    u8 counts[10] = {};
     i32 remainder = coins % 10;
     if (remainder > 0)
         coins -= remainder;
