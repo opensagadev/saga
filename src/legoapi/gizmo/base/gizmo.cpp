@@ -1001,11 +1001,11 @@ i32 GizmoGetGuid(GIZMOSYS_s *, GIZMO_s *) {
 i32 GizmoSysWriteInfo(GIZMOSYS_s *gizmo_sys, char *path, nugscn_s *scene) {
     nuhspecial_s special;
     GIZMO gizmo;
+    char backup[256];
     if (gizmotypes == NULL) {
         return 0;
     }
     if (NuFileExists(path)) {
-        char backup[256];
         sprintf(backup, "%s.bak", path);
         NuFileCopy(backup, path);
     }

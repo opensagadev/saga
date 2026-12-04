@@ -66,6 +66,12 @@ because inlining, IPA clones and clone ordinals depend on the whole TU. Before
 moving a stray into the unit it sits in, follow the restructuring checklist
 below.
 
+Clone ordinals (`foo.part.12`, `bar.constprop.3`) are never forced from source
+with asm labels. The report generator pairs a current clone with the original
+clone whose name differs only in those counters, provided the counter-less name
+is unique in both binaries, so a naturally produced clone is scored against its
+original body.
+
 ## Current source hierarchy
 
 The current layout is domain-oriented. Important roots are:
