@@ -2157,9 +2157,11 @@ extern "C" {
         if (edui_cursor_buttons_db & EDUI_CURSOR_PRIMARY) {
             if (expander->changed)
                 expander->changed(menu, expander, 0);
-            if (edui_cursor_x >= expander->button_x && edui_cursor_y >= expander->button_y * 0.5f &&
-                edui_cursor_x < expander->button_x + expander->button_size &&
-                edui_cursor_y < (expander->button_y + expander->button_size) * 0.5f && expander->first_child) {
+            const bool over_button = edui_cursor_x >= expander->button_x &&
+                                     edui_cursor_y >= expander->button_y * 0.5f &&
+                                     edui_cursor_x < expander->button_x + expander->button_size &&
+                                     edui_cursor_y < (expander->button_y + expander->button_size) * 0.5f;
+            if (over_button && expander->first_child) {
                 if (!expander->open) {
                     expander->last_child->next = expander->next;
                     if (expander->next)
@@ -2206,11 +2208,11 @@ extern "C" {
                         NuStrCpy(eduiPropTextEdit, property->property_text);
                         eduiPropTextPos = NuStrLen(property->property_text);
                     }
-                    if (((edui_cursor_x >= property->button_x && edui_cursor_y >= property->button_y * 0.5f &&
-                          edui_cursor_x < property->button_x + property->button_size &&
-                          edui_cursor_y < (property->button_y + property->button_size) * 0.5f) ||
-                         eduiInteractLocked) &&
-                        property->button) {
+                    const bool over_button = edui_cursor_x >= property->button_x &&
+                                             edui_cursor_y >= property->button_y * 0.5f &&
+                                             edui_cursor_x < property->button_x + property->button_size &&
+                                             edui_cursor_y < (property->button_y + property->button_size) * 0.5f;
+                    if ((over_button || eduiInteractLocked) && property->button) {
                         property->button(menu, property, 0);
                         if (property->dragging)
                             handled = true;
