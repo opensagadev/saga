@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.47764,
+    "fuzzy_match_percent": 87.4833,
     "total_code": "4722419",
-    "matched_code": "808256",
-    "matched_code_percent": 17.115297,
+    "matched_code": "809355",
+    "matched_code_percent": 17.138567,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7729,
-    "matched_functions_percent": 57.426254,
+    "matched_functions": 7731,
+    "matched_functions_percent": 57.441116,
     "total_units": 1
   },
   "text": {
@@ -17545,110 +17545,6 @@
           "offset": 3643216,
           "size": 114,
           "match_percent": 100.0
-        },
-        {
-          "name": "_ZN29VirtualControlDPad_LockButton7ProcessEf",
-          "demangled_name": "VirtualControlDPad_LockButton::Process(float)",
-          "address": 4533312,
-          "offset": 3643344,
-          "size": 328,
-          "match_percent": 89.08046
-        },
-        {
-          "name": "_Z34VirtualControlDPad_OnDown_CallbackR18MechTouchUIElementR11TouchHolder",
-          "demangled_name": "VirtualControlDPad_OnDown_Callback(MechTouchUIElement&, TouchHolder&)",
-          "address": 4533648,
-          "offset": 3643680,
-          "size": 45,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_Z36VirtualControlButton_OnDown_CallbackR18MechTouchUIElementR11TouchHolder",
-          "demangled_name": "VirtualControlButton_OnDown_Callback(MechTouchUIElement&, TouchHolder&)",
-          "address": 4533696,
-          "offset": 3643728,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_Z41VirtualControlButtonMover_OnDown_CallbackR18MechTouchUIElementR11TouchHolder",
-          "demangled_name": "VirtualControlButtonMover_OnDown_Callback(MechTouchUIElement&, TouchHolder&)",
-          "address": 4533712,
-          "offset": 3643744,
-          "size": 42,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN20VirtualControlButton6RenderEv",
-          "demangled_name": "VirtualControlButton::Render()",
-          "address": 4533760,
-          "offset": 3643792,
-          "size": 34,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN29VirtualControlDPad_LockButton6RenderEv",
-          "demangled_name": "VirtualControlDPad_LockButton::Render()",
-          "address": 4533808,
-          "offset": 3643840,
-          "size": 34,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN20VirtualControlButton7ProcessEf",
-          "demangled_name": "VirtualControlButton::Process(float)",
-          "address": 4533856,
-          "offset": 3643888,
-          "size": 361,
-          "match_percent": 77.448715
-        },
-        {
-          "name": "_ZN29VirtualControlDPad_LockButtonD1Ev",
-          "demangled_name": "VirtualControlDPad_LockButton::~VirtualControlDPad_LockButton()",
-          "address": 4543408,
-          "offset": 3653440,
-          "size": 45,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN29VirtualControlDPad_LockButtonD2Ev",
-          "demangled_name": "VirtualControlDPad_LockButton::~VirtualControlDPad_LockButton()",
-          "address": 4543408,
-          "offset": 3653440,
-          "size": 45,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN20VirtualControlButtonD1Ev",
-          "demangled_name": "VirtualControlButton::~VirtualControlButton()",
-          "address": 4543456,
-          "offset": 3653488,
-          "size": 45,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN20VirtualControlButtonD2Ev",
-          "demangled_name": "VirtualControlButton::~VirtualControlButton()",
-          "address": 4543456,
-          "offset": 3653488,
-          "size": 45,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN20VirtualControlButtonD0Ev",
-          "demangled_name": "VirtualControlButton::~VirtualControlButton()",
-          "address": 4543504,
-          "offset": 3653536,
-          "size": 67,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN29VirtualControlDPad_LockButtonD0Ev",
-          "demangled_name": "VirtualControlDPad_LockButton::~VirtualControlDPad_LockButton()",
-          "address": 4543584,
-          "offset": 3653616,
-          "size": 67,
-          "match_percent": 100.0
         }
       ]
     },
@@ -17968,6 +17864,62 @@
           "match_percent": 99.42105
         },
         {
+          "name": "_ZN29VirtualControlDPad_LockButton7ProcessEf",
+          "demangled_name": "VirtualControlDPad_LockButton::Process(float)",
+          "address": 4533312,
+          "offset": 3643344,
+          "size": 328,
+          "match_percent": 89.08046
+        },
+        {
+          "name": "_Z34VirtualControlDPad_OnDown_CallbackR18MechTouchUIElementR11TouchHolder",
+          "demangled_name": "VirtualControlDPad_OnDown_Callback(MechTouchUIElement&, TouchHolder&)",
+          "address": 4533648,
+          "offset": 3643680,
+          "size": 45,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_Z36VirtualControlButton_OnDown_CallbackR18MechTouchUIElementR11TouchHolder",
+          "demangled_name": "VirtualControlButton_OnDown_Callback(MechTouchUIElement&, TouchHolder&)",
+          "address": 4533696,
+          "offset": 3643728,
+          "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_Z41VirtualControlButtonMover_OnDown_CallbackR18MechTouchUIElementR11TouchHolder",
+          "demangled_name": "VirtualControlButtonMover_OnDown_Callback(MechTouchUIElement&, TouchHolder&)",
+          "address": 4533712,
+          "offset": 3643744,
+          "size": 42,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN20VirtualControlButton6RenderEv",
+          "demangled_name": "VirtualControlButton::Render()",
+          "address": 4533760,
+          "offset": 3643792,
+          "size": 34,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN29VirtualControlDPad_LockButton6RenderEv",
+          "demangled_name": "VirtualControlDPad_LockButton::Render()",
+          "address": 4533808,
+          "offset": 3643840,
+          "size": 34,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN20VirtualControlButton7ProcessEf",
+          "demangled_name": "VirtualControlButton::Process(float)",
+          "address": 4533856,
+          "offset": 3643888,
+          "size": 361,
+          "match_percent": 77.448715
+        },
+        {
           "name": "_ZN38MechInputTouchVirtualConsoleControllerD1Ev",
           "demangled_name": "MechInputTouchVirtualConsoleController::~MechInputTouchVirtualConsoleController()",
           "address": 4534224,
@@ -17997,7 +17949,7 @@
           "address": 4534464,
           "offset": 3644496,
           "size": 1309,
-          "match_percent": 89.85441
+          "match_percent": 89.91188
         },
         {
           "name": "_ZN18VirtualControlDPad7ProcessEf",
@@ -18005,7 +17957,7 @@
           "address": 4535776,
           "offset": 3645808,
           "size": 1139,
-          "match_percent": 99.89668
+          "match_percent": 99.95203
         },
         {
           "name": "_Z46VirtualControlDPad_LockButton_OnClick_CallbackR18MechTouchUIElementR11TouchHolder",
@@ -18117,7 +18069,7 @@
           "address": 4538608,
           "offset": 3648640,
           "size": 159,
-          "match_percent": 99.94444
+          "match_percent": 99.97222
         },
         {
           "name": "_ZN25VirtualControlButtonMoverC2ER38MechInputTouchVirtualConsoleController",
@@ -18125,7 +18077,7 @@
           "address": 4538608,
           "offset": 3648640,
           "size": 159,
-          "match_percent": 99.94444
+          "match_percent": 99.97222
         },
         {
           "name": "_ZN18VirtualControlDPadC1ERK6NuVec2fR38MechInputTouchVirtualConsoleController",
@@ -18197,7 +18149,7 @@
           "address": 4540208,
           "offset": 3650240,
           "size": 315,
-          "match_percent": 99.44444
+          "match_percent": 100.0
         },
         {
           "name": "_ZN38MechInputTouchVirtualConsoleController19ProcessDragMovementER12GameObject_s",
@@ -18245,6 +18197,54 @@
           "address": 4543360,
           "offset": 3653392,
           "size": 45,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN29VirtualControlDPad_LockButtonD1Ev",
+          "demangled_name": "VirtualControlDPad_LockButton::~VirtualControlDPad_LockButton()",
+          "address": 4543408,
+          "offset": 3653440,
+          "size": 45,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN29VirtualControlDPad_LockButtonD2Ev",
+          "demangled_name": "VirtualControlDPad_LockButton::~VirtualControlDPad_LockButton()",
+          "address": 4543408,
+          "offset": 3653440,
+          "size": 45,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN20VirtualControlButtonD1Ev",
+          "demangled_name": "VirtualControlButton::~VirtualControlButton()",
+          "address": 4543456,
+          "offset": 3653488,
+          "size": 45,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN20VirtualControlButtonD2Ev",
+          "demangled_name": "VirtualControlButton::~VirtualControlButton()",
+          "address": 4543456,
+          "offset": 3653488,
+          "size": 45,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN20VirtualControlButtonD0Ev",
+          "demangled_name": "VirtualControlButton::~VirtualControlButton()",
+          "address": 4543504,
+          "offset": 3653536,
+          "size": 67,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN29VirtualControlDPad_LockButtonD0Ev",
+          "demangled_name": "VirtualControlDPad_LockButton::~VirtualControlDPad_LockButton()",
+          "address": 4543584,
+          "offset": 3653616,
+          "size": 67,
           "match_percent": 100.0
         },
         {
@@ -20050,7 +20050,7 @@
           "address": 4576624,
           "offset": 3686656,
           "size": 770,
-          "match_percent": 95.71597
+          "match_percent": 97.25444
         },
         {
           "name": "_ZN11MechSystems6RenderEP15ThingRenderData",
@@ -20576,7 +20576,7 @@
           "address": 4554128,
           "offset": 3664160,
           "size": 878,
-          "match_percent": 88.568306
+          "match_percent": 89.13115
         },
         {
           "name": "_ZN24MechTouchUIPartySelectorC2ER23MechTouchUIPlayerButtonPi",
@@ -20584,7 +20584,7 @@
           "address": 4554128,
           "offset": 3664160,
           "size": 878,
-          "match_percent": 88.568306
+          "match_percent": 89.13115
         },
         {
           "name": "_ZN23MechTouchUIPlayerButton11ShowChooserEv",
@@ -30056,6 +30056,22 @@
           "match_percent": 99.35294
         },
         {
+          "name": "_Z16GetAnimDirectionP12nuinstanim_s",
+          "demangled_name": "GetAnimDirection(nuinstanim_s*)",
+          "address": 5118320,
+          "offset": 4228352,
+          "size": 52,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_Z9DrawCrossP7nuvec_sfP7numtl_si",
+          "demangled_name": "DrawCross(nuvec_s*, float, numtl_s*, int)",
+          "address": 5118384,
+          "offset": 4228416,
+          "size": 338,
+          "match_percent": 99.98718
+        },
+        {
           "name": "_Z13edbobsDrawBoxP7nuvec_sS0_i",
           "demangled_name": "edbobsDrawBox(nuvec_s*, nuvec_s*, int)",
           "address": 5118736,
@@ -30069,7 +30085,7 @@
           "address": 5119536,
           "offset": 4229568,
           "size": 245,
-          "match_percent": 99.91071
+          "match_percent": 100.0
         },
         {
           "name": "_Z24GizmoFileReadGameAnimSetP13GAMEANIMSET_sPvPFvP13GAMEANIMOBJ_shEhPcS6_",
@@ -31380,7 +31396,7 @@
           "address": 3790832,
           "offset": 2900864,
           "size": 253,
-          "match_percent": 84.16129
+          "match_percent": 99.96774
         },
         {
           "name": "eduicbProcessGradPick",
@@ -31828,7 +31844,7 @@
           "address": 3813872,
           "offset": 2923904,
           "size": 1047,
-          "match_percent": 92.60081
+          "match_percent": 92.5
         },
         {
           "name": "edmainInitEx",
@@ -31860,7 +31876,7 @@
           "address": 3815136,
           "offset": 2925168,
           "size": 1119,
-          "match_percent": 99.92958
+          "match_percent": 99.64789
         },
         {
           "name": "TestMenu",
@@ -32348,7 +32364,7 @@
           "address": 3827024,
           "offset": 2937056,
           "size": 117,
-          "match_percent": 100.0
+          "match_percent": 99.83871
         },
         {
           "name": "_Z17FS_MakeTimeStringP15FS_FILEENTRYHDRPc",
@@ -32356,7 +32372,7 @@
           "address": 3827152,
           "offset": 2937184,
           "size": 81,
-          "match_percent": 100.0
+          "match_percent": 99.77273
         },
         {
           "name": "_Z17FS_MakeDateStringP15FS_FILEENTRYHDRPc",
@@ -32364,7 +32380,7 @@
           "address": 3827248,
           "offset": 2937280,
           "size": 84,
-          "match_percent": 100.0
+          "match_percent": 99.77273
         },
         {
           "name": "_Z17FS_MoveCursorDowni",
@@ -32596,7 +32612,7 @@
           "address": 3838304,
           "offset": 2948336,
           "size": 457,
-          "match_percent": 99.64948
+          "match_percent": 99.85567
         },
         {
           "name": "RndrOSphere",
@@ -34590,7 +34606,7 @@
           "address": 4502976,
           "offset": 3613008,
           "size": 274,
-          "match_percent": 98.76923
+          "match_percent": 99.92308
         },
         {
           "name": "_ZN10TouchHacks27PlaySmartBombBuildupEffectsER12GameObject_sff",
@@ -48026,7 +48042,7 @@
           "address": 5116320,
           "offset": 4226352,
           "size": 283,
-          "match_percent": 69.936844
+          "match_percent": 99.91579
         },
         {
           "name": "_Z17Cheats_CheckFlagsj",
@@ -48106,7 +48122,7 @@
           "address": 5117840,
           "offset": 4227872,
           "size": 146,
-          "match_percent": 85.947365
+          "match_percent": 99.89474
         },
         {
           "name": "_Z12Cheats_Resetv",
@@ -48131,22 +48147,6 @@
           "offset": 4228288,
           "size": 60,
           "match_percent": 99.89474
-        },
-        {
-          "name": "_Z16GetAnimDirectionP12nuinstanim_s",
-          "demangled_name": "GetAnimDirection(nuinstanim_s*)",
-          "address": 5118320,
-          "offset": 4228352,
-          "size": 52,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_Z9DrawCrossP7nuvec_sfP7numtl_si",
-          "demangled_name": "DrawCross(nuvec_s*, float, numtl_s*, int)",
-          "address": 5118384,
-          "offset": 4228416,
-          "size": 338,
-          "match_percent": 99.98718
         }
       ]
     },
@@ -49957,7 +49957,7 @@
           "address": 4418016,
           "offset": 3528048,
           "size": 313,
-          "match_percent": 91.73684
+          "match_percent": 94.8421
         },
         {
           "name": "NuGCutLocatorIsVisble",
@@ -56920,7 +56920,7 @@
           "address": 1870112,
           "offset": 980144,
           "size": 302,
-          "match_percent": 99.775
+          "match_percent": 99.9625
         },
         {
           "name": "_Z22GizForce_SetVisibilityP10GIZFORCE_si",
@@ -63014,7 +63014,7 @@
           "address": 5080512,
           "offset": 4190544,
           "size": 195,
-          "match_percent": 94.975
+          "match_percent": 99.975
         },
         {
           "name": "_Z21CentreTwoPlayerCameraP7nuvec_sS0_S0_S0_",
@@ -73406,7 +73406,7 @@
           "address": 3444592,
           "offset": 2554624,
           "size": 2807,
-          "match_percent": 97.2721
+          "match_percent": 97.3895
         },
         {
           "name": "_Z7LoadSfxPKcP9variptr_uS1_",
@@ -74910,7 +74910,7 @@
           "address": 3516800,
           "offset": 2626832,
           "size": 414,
-          "match_percent": 99.90667
+          "match_percent": 99.973335
         },
         {
           "name": "edanimRegisterBaseScene",
@@ -74934,7 +74934,7 @@
           "address": 3517344,
           "offset": 2627376,
           "size": 825,
-          "match_percent": 99.77844
+          "match_percent": 99.98802
         },
         {
           "name": "edanimStartPage",
@@ -75158,7 +75158,7 @@
           "address": 3528528,
           "offset": 2638560,
           "size": 425,
-          "match_percent": 99.951454
+          "match_percent": 100.0
         },
         {
           "name": "_ZL25edanimcbSetLocalSoundTypeP10eduimenu_sP10eduiitem_sj",
@@ -75174,7 +75174,7 @@
           "address": 3529152,
           "offset": 2639184,
           "size": 472,
-          "match_percent": 99.94827
+          "match_percent": 99.99138
         },
         {
           "name": "_Z16edanimDrawCursorv",
@@ -75182,7 +75182,7 @@
           "address": 3529632,
           "offset": 2639664,
           "size": 1777,
-          "match_percent": 99.88791
+          "match_percent": 99.961655
         },
         {
           "name": "_Z17edanimSoundCreateP7nuvec_s",
@@ -75294,7 +75294,7 @@
           "address": 3537504,
           "offset": 2647536,
           "size": 194,
-          "match_percent": 99.803925
+          "match_percent": 100.0
         },
         {
           "name": "edbitsStartCubemapDump",
@@ -75342,7 +75342,7 @@
           "address": 3539488,
           "offset": 2649520,
           "size": 422,
-          "match_percent": 99.9079
+          "match_percent": 99.97369
         },
         {
           "name": "edbriStopPage",
@@ -75510,7 +75510,7 @@
           "address": 3544384,
           "offset": 2654416,
           "size": 1838,
-          "match_percent": 99.90625
+          "match_percent": 99.99148
         },
         {
           "name": "_ZL11edbriRenderv",
@@ -75526,7 +75526,7 @@
           "address": 3546384,
           "offset": 2656416,
           "size": 1591,
-          "match_percent": 93.24931
+          "match_percent": 93.31781
         },
         {
           "name": "_ZL9edbriProcfP7nupad_s",
@@ -75598,7 +75598,7 @@
           "address": 3553520,
           "offset": 2663552,
           "size": 414,
-          "match_percent": 99.90667
+          "match_percent": 99.973335
         },
         {
           "name": "edGraEnableTerrainSwap",
@@ -75638,7 +75638,7 @@
           "address": 3554064,
           "offset": 2664096,
           "size": 2133,
-          "match_percent": 99.87105
+          "match_percent": 99.95621
         },
         {
           "name": "_ZL11edgraRenderv",
@@ -75806,7 +75806,7 @@
           "address": 3563696,
           "offset": 2673728,
           "size": 7459,
-          "match_percent": 99.56047
+          "match_percent": 99.595024
         },
         {
           "name": "_Z20edppDetermineNearestf",
@@ -75910,7 +75910,7 @@
           "address": 3582784,
           "offset": 2692816,
           "size": 1552,
-          "match_percent": 99.85313
+          "match_percent": 99.91563
         },
         {
           "name": "_Z24FileLoadSingleEffectTypeP10debinftypeic",
@@ -75918,7 +75918,7 @@
           "address": 3584336,
           "offset": 2694368,
           "size": 5342,
-          "match_percent": 99.97087
+          "match_percent": 99.97573
         },
         {
           "name": "edppLoadPage",
@@ -76022,7 +76022,7 @@
           "address": 3594352,
           "offset": 2704384,
           "size": 1025,
-          "match_percent": 93.15094
+          "match_percent": 93.17453
         },
         {
           "name": "ParticleReset",
@@ -76366,7 +76366,7 @@
           "address": 3612000,
           "offset": 2722032,
           "size": 3387,
-          "match_percent": 74.86432
+          "match_percent": 74.89573
         },
         {
           "name": "_ZL9edgraProcfP7nupad_s",
@@ -77358,7 +77358,7 @@
           "address": 3705328,
           "offset": 2815360,
           "size": 457,
-          "match_percent": 99.91954
+          "match_percent": 99.97701
         },
         {
           "name": "_Z17edanimParamCreatei",
@@ -78021,7 +78021,7 @@
           "address": 3858121,
           "offset": 2968153,
           "size": 2238,
-          "match_percent": 99.88026
+          "match_percent": 99.94013
         },
         {
           "name": "rtlProcessLights",
@@ -85127,7 +85127,7 @@
           "address": 1213776,
           "offset": 323808,
           "size": 5414,
-          "match_percent": 63.816914
+          "match_percent": 63.48606
         },
         {
           "name": "_Z18StoreSceneProgressP8nugscn_sP15SCENEPROGRESS_si",
@@ -85191,7 +85191,7 @@
           "address": 1225584,
           "offset": 335616,
           "size": 8758,
-          "match_percent": 99.57216
+          "match_percent": 99.99949
         },
         {
           "name": "_Z17Level_SetDefaultsP11LEVELDATA_s",
@@ -86137,7 +86137,7 @@
           "address": 1185280,
           "offset": 295312,
           "size": 630,
-          "match_percent": 91.5137
+          "match_percent": 91.92466
         },
         {
           "name": "_Z13Areas_OpenAlli",
@@ -89224,7 +89224,7 @@
           "address": 2711531,
           "offset": 1821563,
           "size": 2032,
-          "match_percent": 99.369514
+          "match_percent": 99.946884
         },
         {
           "name": "NuRndrSwapScreen",
@@ -89519,7 +89519,7 @@
           "address": 2706942,
           "offset": 1816974,
           "size": 692,
-          "match_percent": 99.0
+          "match_percent": 99.995026
         },
         {
           "name": "_Z26NuIOSDLDeferredMtlCallbackPv",
@@ -98690,14 +98690,21 @@
           "offset": 42624,
           "size": 261,
           "match_percent": 99.98412
-        },
+        }
+      ]
+    },
+    {
+      "name": "nu2api/nuandroid/ios_flurry.cpp.o",
+      "source": "src/nu2api/nuandroid/ios_flurry.cpp",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/ios_flurry.o",
+      "functions": [
         {
           "name": "NuIOS_RecordFlurryEvent",
           "demangled_name": "NuIOS_RecordFlurryEvent",
           "address": 932880,
           "offset": 42912,
           "size": 202,
-          "match_percent": 99.82143
+          "match_percent": 100.0
         },
         {
           "name": "_ZN7_JNIEnv20CallStaticVoidMethodEP7_jclassP10_jmethodIDz",
@@ -105620,7 +105627,7 @@
           "address": 2531300,
           "offset": 1641332,
           "size": 730,
-          "match_percent": 97.55248
+          "match_percent": 99.95028
         },
         {
           "name": "NuRegisterEndFrameCallBackFn",
@@ -128899,7 +128906,7 @@
     }
   ],
   "summary": {
-    "bazel_units": 354,
+    "bazel_units": 355,
     "functions": 13454,
     "assigned_functions": 12802,
     "ambiguous_functions": 261,
