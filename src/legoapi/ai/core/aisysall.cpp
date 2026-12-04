@@ -876,7 +876,7 @@ static char *AISysLoadString(AISYS *system, i32 length) {
 
 static void AISysLoadPathRoutes(AISYS *system, AIPATH *path, i32 version, char *name_buffer) {
     path->route_matrix = static_cast<u8 **>(AISysLoadAlloc(system, path->node_count * sizeof(u8 *)));
-    for (i32 i = 0; i < path->node_count; ++i) {
+    for (u32 i = 0; i < path->node_count; ++i) {
         path->route_matrix[i] = static_cast<u8 *>(AISysLoadAlloc(system, path->node_count));
         EdFileRead(path->route_matrix[i], path->node_count);
     }
@@ -8706,7 +8706,7 @@ extern "C" {
         char pak_path[128];
         char ai2_path[128];
         char script_path[128];
-        char packed_name[256];
+        char packed_name[255];
         char character_name[32];
         char area_name[16];
         VARIPTR pak_start = *end;
