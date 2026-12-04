@@ -1414,7 +1414,7 @@ static void CC_anim_start(NUFPAR *parser) {
         NuStrCpy(name, parser->word_buf);
         ANIMLIST_s animation;
         memset(&animation, 0, sizeof(animation));
-        animation.action_id = -1;
+        animation.animation_id = -1;
         animation.flags = 6;
         if (charconfig.bsa_default)
             animation.flags |= 8;
@@ -1426,8 +1426,8 @@ static void CC_anim_start(NUFPAR *parser) {
             if (NuFParGetWord(parser) != 0) {
                 if (NuStrICmp(parser->word_buf, "action") == 0) {
                     if (NuFParGetWord(parser) != 0)
-                        animation.action_id = static_cast<i16>(ActionFromName(parser->word_buf));
-                    if (animation.action_id == -1)
+                        animation.animation_id = static_cast<i16>(ActionFromName(parser->word_buf));
+                    if (animation.animation_id == -1)
                         return;
                 } else if (NuStrICmp(parser->word_buf, "bsa") == 0) {
                     if (NuFParGetWord(parser) != 0) {
@@ -1532,7 +1532,7 @@ static void CC_anim_start(NUFPAR *parser) {
                     CC_SetAnimMiscFlags(parser, &animation, 8);
                 } else if (NuStrICmp(parser->word_buf, "effect_start") == 0) {
                     if (charconfig.collect_animations && charconfig.permanent) {
-                        if (charconfig.effect_count < 32 && animation.action_id != -1) {
+                        if (charconfig.effect_count < 32 && animation.animation_id != -1) {
                             CHARACTER_EFFECT_s *effect = &charconfig.effect_scratch[charconfig.effect_count];
                             effect->frame_1 = 1.0f;
                             effect->frame_2 = 1.0f;
@@ -1543,7 +1543,7 @@ static void CC_anim_start(NUFPAR *parser) {
                             effect->maximum = 0.0f;
                             effect->character_id = charconfig.character_id;
                             effect->debris_id = -1;
-                            effect->action_id = animation.action_id;
+                            effect->action_id = animation.animation_id;
                             effect->flags = 0x8000;
                             effect->locators = 0;
                             effect->random = 0;
@@ -1689,7 +1689,7 @@ static void CC_anim_start(NUFPAR *parser) {
                         }
                     }
                 } else if (NuStrICmp(parser->word_buf, "anim_end") == 0) {
-                    if (animation.action_id == -1)
+                    if (animation.animation_id == -1)
                         return;
                     if (charconfig.collect_animations) {
                         NuStrCpy(charconfig.animation_names[charconfig.animation_count], name);
@@ -2796,7 +2796,7 @@ static i32 CharConfig(i32 character_id, char *directory, char *filename, VARIPTR
         ANIMLIST_s *sentinel = &charconfig.character->animations[charconfig.animation_count];
         charconfig.character->field5_0x14 = charconfig.animation_count;
         sentinel->name = NULL;
-        sentinel->action_id = -1;
+        sentinel->animation_id = -1;
         charconfig.animation_count++;
         charconfig.arena->void_ptr = character->animations + charconfig.animation_count;
         for (i32 i = 0; i < charconfig.animation_count - 1; ++i) {

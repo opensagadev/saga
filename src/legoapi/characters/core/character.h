@@ -74,10 +74,7 @@ typedef f32 CHARACTERDISTANCEFN(i32 character_type);
 struct ANIMLIST_s {
     char *name;
     u32 flags;
-    union {
-        i16 animation_id;
-        i16 action_id;
-    };
+    i16 animation_id;
     u8 field_0x0a;
     u8 priority;
     i8 minimum_repetitions;
