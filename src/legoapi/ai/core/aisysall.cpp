@@ -1745,6 +1745,15 @@ static inline bool pathEditor_ConnectNodes(EDAIPATHNODE_s *node, EDAIPATHNODE_s 
     return false;
 }
 
+static inline i32 pathEditor_FindConnection(EDAIPATHNODE_s *node, EDAIPATHNODE_s *other) {
+    for (i32 slot = 0; slot < 8; ++slot) {
+        if (node->connections[slot].node == other) {
+            return slot;
+        }
+    }
+    return -1;
+}
+
 static inline bool pathEditor_HasConnection(EDAIPATHNODE_s *node, EDAIPATHNODE_s *other) {
     return node->connections[0].node == other || node->connections[1].node == other ||
            node->connections[2].node == other || node->connections[3].node == other ||
@@ -2969,18 +2978,13 @@ static void pathEditor_cbCnxFlagsToggle(eduimenu_s *, eduiitem_s *item, u32) {
     if (aieditor->current_path == nullptr) {
         return;
     }
-    EDAIPATHNODE_s *node = aieditor->current_path->current_node;
     EDAIPATHNODE_s *other = aieditor->current_path->other_node;
-    if (other == nullptr || node == nullptr) {
+    EDAIPATHNODE_s *node = aieditor->current_path->current_node;
+    if (node == nullptr || other == nullptr) {
         return;
     }
-    i32 i;
-    for (i = 0; i < 8; ++i) {
-        if (node->connections[i].node == other) {
-            break;
-        }
-    }
-    if (i == 8) {
+    i32 i = pathEditor_FindConnection(node, other);
+    if (i == -1) {
         return;
     }
     AIPATHCNXTYPE_s *type = &aipathcnxtypes[type_index];
@@ -2988,17 +2992,12 @@ static void pathEditor_cbCnxFlagsToggle(eduimenu_s *, eduiitem_s *item, u32) {
     u32 flags = connection->flags;
     u32 mask = type->connection_flag;
     u32 updated_flags = flags | mask;
-    if (flags & mask != 0)
+    if ((flags & mask) != 0)
         updated_flags = flags & ~mask;
     connection->flags = updated_flags;
     if (type->flags != 0) {
-        i32 j;
-        for (j = 0; j < 8; ++j) {
-            if (other->connections[j].node == node) {
-                break;
-            }
-        }
-        if (j == 8) {
+        i32 j = pathEditor_FindConnection(other, node);
+        if (j == -1) {
             return;
         }
         if (!(connection->flags & mask)) {
