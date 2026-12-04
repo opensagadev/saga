@@ -1884,7 +1884,10 @@ i32 NuGCutLocatorIsVisble_3(NUGCUTLOCATOR_s *locator, float frame, float *scale,
         *scale = values[6];
     }
     if (rate != NULL) {
-        *rate = reinterpret_cast<ani3_animheader_s *>(locator->animation)->curve_count < 9 ? 1.0f : values[8];
+        if (reinterpret_cast<ani3_animheader_s *>(locator->animation)->curve_count > 8)
+            *rate = values[8];
+        else
+            *rate = 1.0f;
     }
     return result;
 }
