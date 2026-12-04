@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.03134,
+    "fuzzy_match_percent": 86.03899,
     "total_code": "4722419",
-    "matched_code": "768972",
-    "matched_code_percent": 16.283434,
+    "matched_code": "769998",
+    "matched_code_percent": 16.30516,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7566,
-    "matched_functions_percent": 56.21517,
+    "matched_functions": 7569,
+    "matched_functions_percent": 56.237457,
     "total_units": 1
   },
   "text": {
@@ -73542,7 +73542,7 @@
           "address": 3449232,
           "offset": 2559264,
           "size": 601,
-          "match_percent": 81.67424
+          "match_percent": 90.954544
         },
         {
           "name": "MusicPreSeekNow",
@@ -73550,7 +73550,7 @@
           "address": 3449840,
           "offset": 2559872,
           "size": 255,
-          "match_percent": 99.47369
+          "match_percent": 100.0
         },
         {
           "name": "MusicSeekOffset",
@@ -73670,7 +73670,7 @@
           "address": 3452736,
           "offset": 2562768,
           "size": 673,
-          "match_percent": 97.779144
+          "match_percent": 99.98773
         },
         {
           "name": "SwapMusic",
@@ -73822,7 +73822,7 @@
           "address": 3460432,
           "offset": 2570464,
           "size": 2485,
-          "match_percent": 89.294685
+          "match_percent": 90.49919
         },
         {
           "name": "DebReAlloc",
@@ -73998,7 +73998,7 @@
           "address": 3468336,
           "offset": 2578368,
           "size": 755,
-          "match_percent": 90.775955
+          "match_percent": 91.459015
         },
         {
           "name": "DebFreeOrphansInstantly",
@@ -74262,7 +74262,7 @@
           "address": 3477408,
           "offset": 2587440,
           "size": 6320,
-          "match_percent": 50.8963
+          "match_percent": 55.08923
         },
         {
           "name": "AddVariableShotDebrisEffectMtx4",
@@ -74366,7 +74366,7 @@
           "address": 3489040,
           "offset": 2599072,
           "size": 3233,
-          "match_percent": 92.35624
+          "match_percent": 92.44039
         },
         {
           "name": "_Z23DebrisProcessAllocationv",
@@ -74566,7 +74566,7 @@
           "address": 3501584,
           "offset": 2611616,
           "size": 1059,
-          "match_percent": 82.29185
+          "match_percent": 79.85837
         },
         {
           "name": "DebrisDraw",
@@ -75366,7 +75366,7 @@
           "address": 3540048,
           "offset": 2650080,
           "size": 134,
-          "match_percent": 79.190475
+          "match_percent": 100.0
         },
         {
           "name": "edbriBridgesReset",
@@ -76166,7 +76166,7 @@
           "address": 3604384,
           "offset": 2714416,
           "size": 637,
-          "match_percent": 79.92815
+          "match_percent": 100.0
         },
         {
           "name": "edgraInitAllClumps",
@@ -77110,7 +77110,7 @@
           "address": 3694496,
           "offset": 2804528,
           "size": 2403,
-          "match_percent": 61.514736
+          "match_percent": 55.50295
         },
         {
           "name": "NewRayCastGetTOFI",
