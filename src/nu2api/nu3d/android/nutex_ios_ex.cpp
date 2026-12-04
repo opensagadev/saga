@@ -33,6 +33,7 @@ GLuint g_earlyColorMSAAFramebuffer;
 SAGA_HOST_WEAK GLuint g_earlyColorTexture = 0;
 
 u32 g_textureHash;
+i32 skipLoop;
 bool comeFromHash;
 i32 g_logoTexture;
 const char *g_textureName;

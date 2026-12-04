@@ -501,6 +501,7 @@ DECOMP_ASSERT(sizeof(api_aiactiondefs) == 0x294, "API action registry size");
 
 DECOMP_ASSERT(sizeof(api_aiconditiondefs) == 0x258, "API condition registry size");
 
+i32 AiEvalExpressionFailed;
 AIANTINODE dynamic_antinodes[64] = {};
 
 static void *load_pakfile;
@@ -1799,6 +1800,7 @@ extern "C" {
     i32 AIEDITOR_ANTINODES = -1;
 }
 
+i32 DodgyCaspianFix;
 aieditor_settings_s aieditorsettings;
 static i16 disable_cylinder_check;
 extern "C" {
@@ -2264,6 +2266,7 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
     AIFINDALTERNATIVESPECIALOBJECT *FindAlternativeSpecialObjectFn;
     AIGETNAMEDAPIOBJECT *GetNamedAPIObjectFn;
     AIGETCREATUREORIGIN *GetAICreatureOriginFn;
+    i32 lset_test;
 }
 
 static SCRIPT_ERROR_LEVEL ScriptErrorLevel;

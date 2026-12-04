@@ -48,6 +48,7 @@
 
 numtl_s *g_boundMaterial = nullptr;
 void *g_boundLightPacket = nullptr;
+i32 g_boundSkinPacket;
 NuVertexFormatPS *g_boundVertexFormat = NULL;
 u32 g_activeAttributes = 0;
 u32 g_boundShader = 0;

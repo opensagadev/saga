@@ -610,6 +610,7 @@ f32 DookuC_ForceThrowSpeed = 2.5f;
 f32 DookuC_ForceThrowGravity = -2.5f;
 f32 DEACTIVATEDTIME = 8.0f;
 i32 ForcePush_SuperMindTrick;
+i32 fast_forceglow_centre_and_radius;
 i32 ForcePush_SuperPush;
 i32 objopponent_ignoreaiopponent;
 i32 ForcePush_Waft;

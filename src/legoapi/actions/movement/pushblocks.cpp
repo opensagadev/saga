@@ -139,6 +139,8 @@ pushblock_s *BlockInBlock(WORLDINFO_s *, pushblock_s *, i32, pushblock_s **);
 
 u32 (*CanPushBlocksFn)(GameObject_s *) = NULL;
 i32 pushposincrease;
+i32 pushselected;
+i32 linki;
 i32 runoutofpostabspace;
 
 void ResetPushProgress(WORLDINFO_s *, void *);
@@ -168,6 +170,8 @@ enum PUSHBLOCK_CONFIG_FLAGS {
     PUSHBLOCK_FLAG_STATE = 1 << 1,
 };
 
+NUVEC tervec;
+i32 h;
 i32 pushblock_gizmotype_id;
 
 void ResetPushProgress(WORLDINFO_s *world, void *progress);

@@ -103,6 +103,7 @@ static f32 codebigscale[6];
 static f32 codeshelfscale[6];
 static f32 codemenuscale[6];
 i32 codevalid;
+u8 currententry;
 i32 codechar;
 char codechars[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
@@ -145,6 +146,8 @@ NUVEC SubShelfPos[7] = {};
 NUVEC CodePos[7] = {};
 u16 shelfang = 0;
 
+NUVEC highlight;
+NUVEC codespecial;
 nuhspecial_s iconback = {};
 nuhspecial_s infoblank = {};
 nuhspecial_s cutblank = {};
@@ -188,6 +191,7 @@ f32 ShopNameAlpha = 0.0f;
 i32 enteredshop = 0;
 i32 SHOPACTIVE = 0;
 i32 shopmenu = 0;
+NUVEC specialtab[12];
 i32 col = 0;
 char usercode[6] = {'A', 'A', 'A', 'A', 'A', 'A'};
 i32 shop_from_cutsceneplayer = 0;

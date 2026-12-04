@@ -658,6 +658,9 @@ static NUFPCOMJMP nutexanimcomtab[] = {
     {NULL, NULL},
 };
 
+i32 system_font;
+i32 NuFntHeight;
+i32 NuFntBase;
 NURAND texanim_rand;
 
 static bool TextureCondition(i32 condition, i32 texture, i32 value) {
@@ -816,6 +819,8 @@ static constexpr u8 kItemType_Nop = 0x87;
 static constexpr u8 kItemType_Link = 0x8d;
 
 extern "C" {
+    i32 NumShadowOccluders;
+    i32 clip_sticky;
     VARIPTR *display_list_buffer = nullptr;
     VARIPTR *display_list_buffer_end = nullptr;
 
@@ -825,6 +830,8 @@ extern "C" {
 
 // Capture debug state (bss @0x11a0070 / @0x11a0068).
 extern "C" {
+    i32 global_sticky_alpha;
+    i32 pre_pass_enable;
     i32 do_capture;
     i32 capture_fh;
     i32 nudlist_debug_level = 2;
@@ -923,7 +930,13 @@ static inline i32 DynMtlFind(const NUMTL *mtl) {
 
 // Temporary C-linkage compatibility surface for unresolved engine owners.
 extern "C" {
+    i32 NuLgtFlareCnt;
+    i32 NuLgtFlareOldCnt;
+    i32 NuLgtPackOut;
+    i32 NuLgtPackIn;
+    i32 packidx;
     NULGTARCMATERIAL NuLgtArcMtl[4] = {};
+    i32 HazeValue;
     i32 NuLgtLaserOldCnt;
 }
 //
@@ -935,6 +948,7 @@ struct ani3_animheader_s;
 struct nuanimdatachunk_s;
 
 extern "C" {
+    i32 debug_object;
     u8 CutSceneBoundingBoxTrackRoot = 0;
     NUANIMBUFFEVALUATECB AnimBuffEvalCB = NULL;
     void **AnimBuffEvalData = NULL;
@@ -960,6 +974,7 @@ extern "C" {
 
     extern nurenderscene_s currentScene;
     i32 NuRndrDoingScreenGrab;
+    i32 hideShadows;
     i32 motionBlurAccumActiveThisFrame;
 
     i32 PS2_SREZ_W = 4096;
@@ -979,6 +994,14 @@ extern "C" {
     i32 NuLgtArcLaserCnt;
     i32 NuLgtArcLaserOldCnt;
     i32 NuLgtArcLaserFrame;
+    i32 NuLgtArcU0;
+    i32 NuLgtArcV0;
+    i32 NuLgtArcU1;
+    i32 NuLgtArcV1;
+    i32 buglight_distance;
+    i32 buglight_falloff;
+    i32 buglight_fadein;
+    i32 buglight_brightness;
     NULGTLASER NuLgtLaserData[64];
 
     static inline void NuLgtVertex(NUVEC4 *position, i32 colour, f32 u, f32 v) {
@@ -987,6 +1010,7 @@ extern "C" {
         NuPrim2DAddXYZ(position->x, -position->y, position->z * 0.91f);
     }
 
+    i32 nutexanim_onlyusepakfile;
     i32 ddmaxjoints;
 
 #include "nu2api/nucore/nucore_plain_types.h"
@@ -998,6 +1022,7 @@ extern "C" {
 
     i32 VisiSysCameraLock;
     i32 LoadedOcclusionData;
+    i32 Online_Bsp_Terrain_Pointer;
     i32 UsingOcclusionData;
     f32 gfov = 0.0199993327f;
     i32 CurrentViewBox = -1;
@@ -1005,6 +1030,8 @@ extern "C" {
     i32 do_InstTree = 1;
     i32 do_occlusion = 1;
     i32 do_visibility = 1;
+    NULIGHTINGSTATE NuRndrLightingStateStack[12];
+    i32 NuRndrLightingStateStackLevel;
     NULIGHTINGSTATE NuRndrLightingStateCurrent = {};
     i32 do_octree;
 
@@ -1322,6 +1349,11 @@ extern WORLDINFO WorldInfo[2];
 
 void NuAnimDataChunkDestroy(nuanimdatachunk_s *chunk);
 
+i32 force_proj_params;
+i32 force_fovy;
+i32 force_aspect;
+i32 force_zNear;
+i32 force_zFar;
 u8 BitCountTable[256] = {};
 
 extern "C" {
@@ -2236,6 +2268,7 @@ static i32 dump_state = -1;
 
 extern "C" {
     i32 NuRndrStopUpdate;
+    i32 DRAWBOUNDINGBOXS;
     NUVEC NuRndrDebBase;
     NUVEC NuRndrDebRange;
     NUVEC NuRndrDebRangeInv;
@@ -2254,6 +2287,7 @@ i32 global_GobjWasDrawnUnreflected;
 
 struct nuvec4_s;
 
+i32 g_testNested;
 i32 nurndr_pixel_width;
 i32 nurndr_pixel_height;
 i32 nurndr_nforced_mtls;
@@ -2339,6 +2373,7 @@ f32 zxs;
 f32 zys;
 
 extern "C" {
+    i32 draw_InstTree;
     i32 TreeInitialised;
     NUMTX CamSpaceFrustrumPlanes;
     NUMTX CamSpaceScissorPlanes;
@@ -2481,6 +2516,7 @@ f32 mtl_animation_speed_scale = 1.0f;
 
 f32 PANEL_REDBRICKSCALE = 0.4f;
 
+i32 test_enabled;
 i32 noscenespecials = 0;
 
 u16 PowerUp_PanelYRot[2] = {0, 0};
@@ -2594,6 +2630,8 @@ static NUMTL *FindOverrideMaterial(NUMTL *original, const NUVERTEXDESCRIPTOR &de
     return NULL;
 }
 
+i32 newerskin;
+i32 clip_mtls;
 i32 numtl_renderplane;
 
 NUMTL *numtl_defaultmtl2d;

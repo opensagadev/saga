@@ -216,6 +216,8 @@ static void MenuRefreshPauseCutTarget() {
 i32 ShowPlayerCoordinate = 0;
 i32 new_level_from_menu = 0;
 i32 from_save_and_exit;
+i32 memtest_done;
+i32 loadsave_iSlot;
 f32 uprepeattime[2] = {};
 f32 downrepeattime[2] = {};
 f32 leftrepeattime[2] = {};

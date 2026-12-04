@@ -238,6 +238,7 @@ extern AREADATA *E3CHARACTER_ADATA;
 i32 LSW1 = 0;
 i32 LSW2 = 0;
 i32 adaptivedifficulty[3] = {0};
+i32 Unused[4];
 GAMESAVE_s Game = {0};
 GAMESAVE_s TempGame = {};
 GAMESAVE_s BackupGame = {0};
@@ -622,6 +623,7 @@ TIMER ChallengeTimer;
 i32 BonusScore[2] = {0};
 i32 OldBonusScore[2] = {0};
 i32 BonusWinFlag = 0;
+i16 BonusWinnerCamAng;
 i32 BonusCoinTotal = 0;
 u32 BonusCoinTarget = 0;
 

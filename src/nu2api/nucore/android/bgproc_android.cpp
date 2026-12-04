@@ -55,6 +55,7 @@
 #include "nu2api/nu3d/nuportal.h"
 #include "nu2api/nucore/nuhgobj.h"
 
+i32 loadthread_running;
 NuThreadBase *g_bgProcThread;
 i32 bgproc_frozen;
 i32 bgproc_freeze;

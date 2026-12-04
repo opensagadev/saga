@@ -25,10 +25,20 @@ extern "C" {
     f32 g_renderContext_preViewProj[16];
     f32 g_renderContext_position[4];
     f32 g_renderContext_kTint[4];
+    f32 g_renderContext_fogParams[5];
     i32 g_renderContext_eventStack[8];
 }
 numtl_s *g_renderContext_materialInUse = nullptr;
 extern "C" {
+    i32 g_renderContext_counterFrequency;
+    i32 g_renderContext_beginRender;
+    i32 g_renderContext_endRender;
+    i32 g_renderContext_begin3d;
+    i32 g_renderContext_end3d;
+    i32 g_renderContext_beginPostEffect;
+    i32 g_renderContext_endPostEffect;
+    i32 g_renderContext_beginGameTime;
+    i32 g_renderContext_endGameTime;
     f32 g_renderContext_gpuTime;
     f32 g_renderContext_3dTime;
     f32 g_renderContext_postEffectTime;

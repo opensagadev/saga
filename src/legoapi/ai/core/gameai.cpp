@@ -171,6 +171,7 @@ u8 aicreature_sets_alive[16] = {};
 f32 drop_back_in_timer = 0.0f;
 i32 active_neutral_count = 0;
 
+i32 testyodaup;
 i32 test_new_interaction;
 i32 debug_ignore_players;
 i32 WALKSTEALTH;
@@ -191,6 +192,7 @@ GameObject_s *alert_obj;
 NUVEC alert_pos;
 f32 alert_timer;
 
+i32 chain_tolerance;
 f32 fakeanimframe[1];
 f32 fakeanimendframe[1];
 

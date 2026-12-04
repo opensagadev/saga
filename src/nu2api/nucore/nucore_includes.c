@@ -79,6 +79,8 @@ char *implode_inbuffer;
 char *implode_outbuffer;
 usize implode_origsize;
 usize implode_compsize;
+i32 write_byte;
+i32 get_next_block;
 
 static i32 bytes_to_copy;
 static void decode_start();
@@ -116,6 +118,8 @@ static u8 literal_len[0x1fe];
 
 u16 implode_left[0x3fb];
 u16 implode_right[0x3fb];
+char *xbox_command_line_ptrs[64];
+char xbox_command_line_buffer[4096];
 
 u32 implode_bitbuf;
 static u32 subbitbuf;
@@ -169,6 +173,7 @@ i32 read_critical_section = -1;
 
 static NUDATHDR *curr_dat;
 i32 nufile_try_packed = 0;
+i32 nufile_validate_name;
 static FILEINFO file_info[33];
 i32 nufile_buffering_enabled;
 static i32 nufile_lasterror = 0;
@@ -361,6 +366,13 @@ NUAPI nuapi;
 
 i32 nuapi_use_target_manager;
 char *nuapi_target_manager_mac_address;
+i32 g_frameCount;
+i32 PadRecInfo;
+i32 PadDemoEnd;
+i32 NuPS2OffDPad;
+i32 multi_touch_enabled;
+i32 padrec_end;
+i32 elapsedShaderTimeAPI;
 i32 nuapi_deferspotfxload;
 i32 nuapi_use_target_manager_for_sound;
 

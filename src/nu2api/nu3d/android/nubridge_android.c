@@ -43,6 +43,7 @@ extern "C" {
     DECOMP_ASSERT(sizeof(NUBRIDGE) == 0xb0c, "NUBRIDGE size");
     NUBRIDGE Bridges[8];
     i32 NuBridgeProc;
+    NUMTX ropemat;
 }
 
 f32 ropeu1 = 0.25f;

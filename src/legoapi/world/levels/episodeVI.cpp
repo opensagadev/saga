@@ -67,6 +67,7 @@ struct SarlaccBattlePacket {
 DECOMP_ASSERT(sizeof(SarlaccBattlePacket) == 20, "Sarlacc battle packet size");
 DECOMP_ASSERT(offsetof(SarlaccBattlePacket, disco_active) == 0x10, "Sarlacc disco active offset");
 DECOMP_ASSERT(offsetof(SarlaccBattlePacket, completion_sound_played) == 0x12, "Sarlacc sound latch offset");
+i32 debug_disco_built;
 SarlaccBattlePacket *sarlaccb_netpacket;
 struct SarlaccDisco {
     AIAREA_s *area;
@@ -112,6 +113,7 @@ f32 discoheight = 1.27f;
 GIZMO *obstMirrorBall;
 GIZMO *forceMirrorBall;
 nuhspecial_s LevSpecial[7];
+u8 LevPickupFlag[128];
 void *LevelBuildits[2];
 static i32 power;
 static i32 recharging;
@@ -177,6 +179,7 @@ static inline u64 EmperorFloorAreaMask(WORLDINFO_s *world) {
 // Fire / slow-down helpers (Death Star 2 fire)
 // ===========================================================================
 
+i32 prevUpSpline;
 SPLINEPOS_s fireSplinePos;
 SPLINEPOS_s fireBackPos;
 f32 runningTotalPos;
