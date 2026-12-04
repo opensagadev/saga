@@ -895,6 +895,10 @@ extern "C" {
     f32 debug_condition;
 }
 
+f32 idealgoalrange = 1.5f;
+f32 engagefiretime = 2.0f;
+f32 aitol = 0.5f;
+
 NUVEC test_launch = {0.0f, 0.0f, 1.0f};
 
 f32 test_missile_scale = 8.0f;
@@ -1454,6 +1458,8 @@ extern i8 (*adtab)[4];
 extern "C" {
     extern i32 freechunkcontrolsptr;
 }
+
+nugspline_s *script_spline_selected = NULL;
 
 f32 party_follow_offsets[8];
 
@@ -5198,7 +5204,7 @@ static i32 Action_SnapToSockPosition(AISYS *, AISCRIPTPROCESS *processor, AIPACK
             object->apiobj.start_position = position;
             object->apiobj.respawn_position = position;
             object->apiobj.last_safe_position = position;
-            object->ai_update_position = position;
+            object->saved_position = position;
             object->apiobj.velocity = v000;
             InitSurfaceInfo(object);
             SetObjOnSurface(object, 0);
@@ -5770,7 +5776,7 @@ static void HelpWithTriggersRequestSwap(AISCRIPTPROCESS_s *processor, GameObject
         processor->action_timer -= elapsed;
         if (processor->action_timer < 0.0f) {
             processor->action_timer = 0.5f;
-            object->pad_gamepad->buttons_down_08 |= GAMEPAD_TOGGLERIGHT;
+            object->pad_gamepad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
         }
     }
 }
@@ -5849,7 +5855,7 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
         LEVER_s *lever = static_cast<LEVER_s *>(gizmo->object);
         if (NuVecXZDistSqr(&packet->terrain_origin, &target->position, &offset) < ai_moveradius * ai_moveradius) {
             packet->movement_look_target = &lever->position;
-            object->pad_gamepad->buttons_down_08 |= GAMEPAD_SPECIAL;
+            object->pad_gamepad->buttons_pressed |= GAMEPAD_SPECIAL;
         }
     } else if (gizmo->type_id == spinner_gizmotype_id) {
         if (object->apiobj.field_0x27d != 0 &&
@@ -5891,7 +5897,7 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
         if (NuVecXZDistSqr(&packet->terrain_origin, &target->position, &offset) < ai_moveradius * ai_moveradius) {
             processor->action_data_1 = 1;
             GameObjectSetCanUse(object, grapple, 1, 50, 0.0f);
-            object->pad_gamepad->buttons_down_08 |= GAMEPAD_JUMP;
+            object->pad_gamepad->buttons_pressed |= GAMEPAD_JUMP;
         }
     }
     return 0;
@@ -8899,7 +8905,7 @@ static i32 Action_CreateSplineCreatures(AISYS_s *system, AISCRIPTPROCESS_s *proc
             object->apiobj.start_position = position;
             GameObjectOrigin(object);
             object->apiobj.last_safe_position = object->apiobj.position;
-            object->ai_update_position = object->apiobj.position;
+            object->saved_position = object->apiobj.position;
         }
         if (rider != NULL)
             TakeOverGameObject(rider, object, 0, 1);

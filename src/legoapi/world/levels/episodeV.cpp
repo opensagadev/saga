@@ -126,6 +126,11 @@
 
 extern i32 LevFlag[4];
 #define LEV_FLAG_U8 (reinterpret_cast<u8 *>(LevFlag))
+
+i32 dagobah_training = 0;
+u8 minikitCounter_A = 0;
+u8 minikitCounter_C = 0;
+
 GIZPANEL_s *LevGizPanel;
 AILOCATOR_s *locator;
 GameObject_s *gameobj;
@@ -1147,9 +1152,11 @@ void CloudCityEscapeA_Reset(WORLDINFO_s *world) {
 }
 
 void CloudCityEscapeA_Update(WORLDINFO_s *) {
-    if (LEV_FLAG_U8[0] == 0 && NuSpecialGetVisibilityFn(&LevHSpecial[0]) != 0) {
-        PlaySfx("env_ctrl_desk_on", NuSpecialGetDrawPos(&LevHSpecial[0]));
-        LEV_FLAG_U8[0] = 1;
+    if (LEV_FLAG_U8[0] == 0) {
+        if (NuSpecialGetVisibilityFn(&LevHSpecial[0]) != 0) {
+            PlaySfx("env_ctrl_desk_on", NuSpecialGetDrawPos(&LevHSpecial[0]));
+            LEV_FLAG_U8[0] = 1;
+        }
     }
     TerSurface[14].flags = 0x2002;
     if (LevGizPanel == NULL || !LevGizPanel->state) {

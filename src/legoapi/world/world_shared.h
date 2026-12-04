@@ -33,7 +33,7 @@ struct SCENEPROGRESS_s;
 extern LEVELDATA *PLATFORM_LDATA;
 
 // Terrain subsystem (defined in terrain.cpp, used by world.cpp)
-extern char *debris_name[400];
+extern char *debris_name[];
 
 // Gizmo subsystem (defined in gizmo_sys.cpp, used by world.cpp)
 extern COLLECTION_s MiniKitCollection;

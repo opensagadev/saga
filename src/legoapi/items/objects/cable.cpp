@@ -211,6 +211,88 @@ void ReleaseCable(CABLE_s *cable, i32 snapped) {
     }
 }
 
+static void UpdateATATCableWrap(CABLE_s *cable, NUVEC *origin, i32 *lost_target) {
+    GameObject_s *target = cable->target;
+    NUVEC delta;
+    if (cable->wrap_count == 0) {
+        f32 nearest = NuVecDistSqr(
+            origin, NUMTX_GET_ROW_VEC(&cable->target->joint_matrices[atat_locators[0]], 3), &delta);
+        if (!(nearest < 1000000000.0f))
+            nearest = 1000000000.0f;
+        i32 selected = 0;
+        for (i32 i = 1; i < 4; ++i) {
+            f32 distance = NuVecDistSqr(
+                origin, NUMTX_GET_ROW_VEC(&cable->target->joint_matrices[atat_locators[i]], 3), &delta);
+            if (!(nearest <= distance)) {
+                nearest = distance;
+                selected = i;
+            }
+        }
+        // Distance callbacks can replace the target; geometry uses the resulting target snapshot.
+        cable->wrap_indices[cable->wrap_count++] = static_cast<u8>(selected);
+        target = cable->target;
+    }
+    i32 last = cable->wrap_indices[cable->wrap_count - 1];
+    NUVEC *last_position = NUMTX_GET_ROW_VEC(&target->joint_matrices[atat_locators[last]], 3);
+    if (cable->wrap_count > 1) {
+        i32 next = (last + 1) & 3;
+        i32 previous = cable->wrap_indices[cable->wrap_count - 2];
+        i32 direction = 1;
+        if (next == previous) {
+            next = (last + 3) & 3;
+            direction = -1;
+        }
+        i32 next_locator = atat_locators[next];
+        i32 previous_locator = atat_locators[previous];
+        NuVecSub(&delta, origin, last_position);
+        i32 angle = NuAtan2D(delta.x, delta.z);
+        NuVecSub(&delta, NUMTX_GET_ROW_VEC(&target->joint_matrices[next_locator], 3), last_position);
+        i32 next_angle = NuAtan2D(delta.x, delta.z);
+        i32 turn = NuAngSub(next_angle, angle);
+        if (!(cable->wrap_count < 15 && turn * direction > 0)) {
+            NuVecSub(&delta, last_position, NUMTX_GET_ROW_VEC(&target->joint_matrices[previous_locator], 3));
+            i32 previous_angle = NuAtan2D(delta.x, delta.z);
+            if (NuAngSub(previous_angle, angle) * direction < 0) {
+                // The original clears the slot at the old count, which overlaps point_count at 15.
+                if (cable->wrap_count == 15)
+                    cable->point_count = 0xff;
+                else
+                    cable->wrap_indices[cable->wrap_count] = 0xff;
+                --cable->wrap_count;
+            }
+        } else {
+            cable->wrap_indices[cable->wrap_count++] = static_cast<u8>(next);
+            if (cable->wrap_count == 15) {
+                if (WORLD->current_level == HOTHBATTLED_LDATA)
+                    DeactivatePlayer(cable->target, 60.0f, NULL);
+                else
+                    DeactivatePlayer(cable->target, 30.0f, NULL);
+                PlaySfx("AT_AT_FALL", &cable->target->apiobj.collision_position);
+                *lost_target = 1;
+            }
+        }
+    } else {
+        f32 along0, along1;
+        i32 next = (last + 1) & 3;
+        i32 previous = (last + 3) & 3;
+        // Preserve the reverse-edge locators across the first intersection callback.
+        i32 previous_locator = atat_locators[previous];
+        i32 opposite_locator = atat_locators[(previous + 3) & 3];
+        if (XZLinesIntersect(origin, last_position,
+                             NUMTX_GET_ROW_VEC(&target->joint_matrices[atat_locators[next]], 3),
+                             NUMTX_GET_ROW_VEC(&target->joint_matrices[atat_locators[(last + 2) & 3]], 3),
+                             &along0, &along1)) {
+            cable->wrap_indices[cable->wrap_count++] = static_cast<u8>(next);
+        } else {
+            if (XZLinesIntersect(
+                    origin, last_position, NUMTX_GET_ROW_VEC(&target->joint_matrices[previous_locator], 3),
+                    NUMTX_GET_ROW_VEC(&target->joint_matrices[opposite_locator], 3), &along0, &along1)) {
+                cable->wrap_indices[cable->wrap_count++] = static_cast<u8>(previous);
+            }
+        }
+    }
+}
+
 void UpdateCables() {
     NUVEC closest;
     for (CABLE_s *cable = cables; cable != cables + 8; ++cable) {
@@ -272,83 +354,7 @@ void UpdateCables() {
                 cable->target->context_animation_timer = 0.0f;
             }
         } else {
-            if (cable->wrap_count == 0) {
-                f32 nearest = NuVecDistSqr(
-                    &path[0], NUMTX_GET_ROW_VEC(&cable->target->joint_matrices[atat_locators[0]], 3), &delta);
-                if (!(nearest < 1000000000.0f))
-                    nearest = 1000000000.0f;
-                i32 selected = 0;
-                for (i32 i = 1; i < 4; ++i) {
-                    f32 distance = NuVecDistSqr(
-                        &path[0], NUMTX_GET_ROW_VEC(&cable->target->joint_matrices[atat_locators[i]], 3), &delta);
-                    if (!(nearest <= distance)) {
-                        nearest = distance;
-                        selected = i;
-                    }
-                }
-                // Distance callbacks can replace the target; geometry uses the resulting target snapshot.
-                cable->wrap_indices[cable->wrap_count++] = static_cast<u8>(selected);
-                target = cable->target;
-            }
-            i32 last = cable->wrap_indices[cable->wrap_count - 1];
-            NUVEC *last_position = NUMTX_GET_ROW_VEC(&target->joint_matrices[atat_locators[last]], 3);
-            if (cable->wrap_count > 1) {
-                i32 next = (last + 1) & 3;
-                i32 previous = cable->wrap_indices[cable->wrap_count - 2];
-                i32 direction = 1;
-                if (next == previous) {
-                    next = (last + 3) & 3;
-                    direction = -1;
-                }
-                i32 next_locator = atat_locators[next];
-                i32 previous_locator = atat_locators[previous];
-                NuVecSub(&delta, &path[0], last_position);
-                i32 angle = NuAtan2D(delta.x, delta.z);
-                NuVecSub(&delta, NUMTX_GET_ROW_VEC(&target->joint_matrices[next_locator], 3), last_position);
-                i32 next_angle = NuAtan2D(delta.x, delta.z);
-                i32 turn = NuAngSub(next_angle, angle);
-                if (!(cable->wrap_count < 15 && turn * direction > 0)) {
-                    NuVecSub(&delta, last_position, NUMTX_GET_ROW_VEC(&target->joint_matrices[previous_locator], 3));
-                    i32 previous_angle = NuAtan2D(delta.x, delta.z);
-                    if (NuAngSub(previous_angle, angle) * direction < 0) {
-                        // The original clears the slot at the old count, which overlaps point_count at 15.
-                        if (cable->wrap_count == 15)
-                            cable->point_count = 0xff;
-                        else
-                            cable->wrap_indices[cable->wrap_count] = 0xff;
-                        --cable->wrap_count;
-                    }
-                } else {
-                    cable->wrap_indices[cable->wrap_count++] = static_cast<u8>(next);
-                    if (cable->wrap_count == 15) {
-                        if (WORLD->current_level == HOTHBATTLED_LDATA)
-                            DeactivatePlayer(cable->target, 60.0f, NULL);
-                        else
-                            DeactivatePlayer(cable->target, 30.0f, NULL);
-                        PlaySfx("AT_AT_FALL", &cable->target->apiobj.collision_position);
-                        lost_target = true;
-                    }
-                }
-            } else {
-                f32 along0, along1;
-                i32 next = (last + 1) & 3;
-                i32 previous = (last + 3) & 3;
-                // Preserve the reverse-edge locators across the first intersection callback.
-                i32 previous_locator = atat_locators[previous];
-                i32 opposite_locator = atat_locators[(previous + 3) & 3];
-                if (XZLinesIntersect(&path[0], last_position,
-                                     NUMTX_GET_ROW_VEC(&target->joint_matrices[atat_locators[next]], 3),
-                                     NUMTX_GET_ROW_VEC(&target->joint_matrices[atat_locators[(last + 2) & 3]], 3),
-                                     &along0, &along1)) {
-                    cable->wrap_indices[cable->wrap_count++] = static_cast<u8>(next);
-                } else {
-                    if (XZLinesIntersect(
-                            &path[0], last_position, NUMTX_GET_ROW_VEC(&target->joint_matrices[previous_locator], 3),
-                            NUMTX_GET_ROW_VEC(&target->joint_matrices[opposite_locator], 3), &along0, &along1)) {
-                        cable->wrap_indices[cable->wrap_count++] = static_cast<u8>(previous);
-                    }
-                }
-            }
+            UpdateATATCableWrap(cable, &path[0], &lost_target);
         }
         i32 path_count;
         if (cable->wrap_count != 0) {

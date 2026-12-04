@@ -421,7 +421,7 @@ DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, layer_mask_dead) == 0xac, "GAMECHARACT
 DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, hitpoints) == 0xf4, "GAMECHARACTERDATA hitpoints offset");
 DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, layer_count) == 0x11f, "GAMECHARACTERDATA layer-count offset");
 
-struct characterdata_s { /* PlaceHolder Structure */
+struct CHARACTERDATA_s {
     i32 name_id;
     u32 model_flags;
     char *dir;
@@ -440,13 +440,14 @@ struct characterdata_s { /* PlaceHolder Structure */
     f32 bounds_min_y; // 0x34
     f32 bounds_max_y; // 0x38
     f32 model_scale; // 0x3c
-    byte flags;
+    u8 has_scene_element : 1; // 0x40
+    u8 : 7;
     undefined field19_0x41;
     i16 field20_0x42;
     u32 ai_path_capabilities;
     undefined4 field22_0x48;
 };
-typedef struct characterdata_s CHARACTERDATA;
+typedef struct CHARACTERDATA_s CHARACTERDATA;
 
 DECOMP_ASSERT(sizeof(CHARACTERDATA) == 0x4c, "CHARACTERDATA size");
 DECOMP_ASSERT(offsetof(CHARACTERDATA, model_flags) == 0x04, "CHARACTERDATA model-flags offset");

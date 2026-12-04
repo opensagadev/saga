@@ -26,6 +26,10 @@
 #include <string.h>
 #include "nu2api/numath/nuvu0.h"
 
+CUSTOMISER *Game_Customiser = NULL;
+i32 Customiser_AccessoriesLoaded = 0;
+i32 CUSTOMISER_USEBIGSCENES = 1;
+
 DECOMP_ASSERT(sizeof(CUSTOMPIECERESOURCE) == 0x20, "CUSTOMPIECERESOURCE size");
 DECOMP_ASSERT(offsetof(CUSTOMPIECERESOURCE, texture_id) == 0x14, "Customiser texture offset");
 DECOMP_ASSERT(offsetof(CUSTOMPIECERESOURCE, character_model) == 0x1c, "Customiser model offset");

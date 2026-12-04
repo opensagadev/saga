@@ -84,6 +84,23 @@
 extern i32 LevFlag[4];
 // The original keeps this scale in an aligned vector slot and copies it with movaps.
 static spacelevel_scale_s STARFIGHTERDRAWSCALE;
+
+dogfight_doors_s DogFightDoors = {
+    {
+        {"door_to_a2", 33.036f, 11.5f},
+        {"door_to_a3", 121.77f, 31.24f},
+        {"door_to_b", 196.73f, 60.332f},
+        {"door_to_b2", 334.37f, 97.5582f},
+        {"door_to_c", 435.12f, 131.43f},
+        {"door_to_c1", 508.68f, 147.05f},
+        {"door_to_c2", 583.73f, 167.5f},
+    },
+    0,
+};
+anakin_action_config_s Actions_AnakinA = {
+    {0.0f, 1.0f, 2, 7.5f, 0.0f, 1.5f, 2, 7.5f, 7.5f, 1, 8.0f, 0}, 4, 8.0f, 8.0f, 0, {0, 0, 0, 0},
+};
+
 NUVEC Jetpos = {0.15f, 0.08f, 0.32f};
 // Four debug door keys start enabled and are restored by each restart.
 i32 DogDebKey[4] = {-1, -1, -1, -1};
@@ -217,6 +234,9 @@ extern "C" {
 f32 MulDist = 0.5f;
 f32 SpeedAdd = 1.0f;
 f32 SpeedDist = 5.0f;
+
+f32 SpaceRumbleTimer = 0.0f;
+
 f32 MulAdd = 0.0f;
 
 // This alignment affects PodRaceAUpdate codegen even though the linked address is 32-byte aligned.

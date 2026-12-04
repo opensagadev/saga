@@ -141,9 +141,15 @@ namespace {
 } // namespace
 
 i32 gizmopickup_typeid = -1;
+
+f32 AddCoinDelay[2] = {0};
+
 f32 AreaPickupScale;
 i32 PickUpFlickerTest = 3;
 i32 PickUpFlickerFrames = 6;
+
+f32 AreaPickupGravity = 0.0f;
+
 i32 PickupFlickerFrame;
 
 static void GizmoPickups_Update(void *world_ptr, void *, float);
@@ -999,7 +1005,7 @@ void MiniKitDetector(nuvec_s *position) {
     message.position = position;
     message.flags = 0x40083;
     message.scale = 0.6f;
-    message.field_0x44 = reinterpret_cast<void *>(GameMsg_Draw_MiniKitDetector);
+    message.draw_callback = GameMsg_Draw_MiniKitDetector;
     message.field_0x4f = 4;
     AddGameMsg(&message);
 }

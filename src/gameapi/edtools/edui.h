@@ -266,7 +266,8 @@ struct edui_textpicker_s : eduiitem_s {
     i16 max_length;
     EdUiItemCallback callback;
     char *format;
-    u32 keyboard_flags;
+    u32 compact : 1;
+    u32 copy_paste : 1;
 };
 
 struct edui_gradient_stage_s {

@@ -16,6 +16,8 @@
 
 MISSIONSYS *MissionSys = NULL;
 
+MISSIONSAVE *Game_MissionSave = NULL;
+
 MISSIONSYS *Missions_Configure(char *file, VARIPTR *bufferStart, VARIPTR *bufferEnd, MISSIONSAVE *save) {
     nufpar_s *fp;
     i32 i;
