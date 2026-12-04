@@ -84,20 +84,6 @@ MechInputTouchButton::MechInputTouchButton(i32 index, u32 id, float x, float y, 
     possible_triggering_touches[9] = false;
 }
 
-__attribute__((weak)) void MechInputTouchButton::Render() {
-}
-
-__attribute__((weak)) void MechInputTouchButton::Update(NuInputTouchData const *) {
-}
-
-__attribute__((weak)) char const *MechInputTouchButton::GetName() {
-    return "UNKNOWN";
-}
-
-__attribute__((weak)) char const *MechInputTouchButton::GetDebugText() {
-    return "";
-}
-
 void MechInputTouchButton::Reset() {
     if (has_pending_touches) {
         possible_triggering_touch_ids[0] = 0xff;
@@ -195,17 +181,3 @@ MechInputTouchButtonControlled::MechInputTouchButtonControlled(MechInputTouchMai
     : MechInputTouchButton(NuTouchInputElement::TYPE(), 2, 0), controller_index(index) {
 }
 
-__attribute__((weak)) bool MechInputTouchButtonControlled::ControlledUpdate(NuInputTouchData const *) {
-    return has_pending_touches;
-}
-
-__attribute__((weak)) void MechInputTouchButtonControlled::ControlledRender() {
-}
-
-__attribute__((weak)) void MechInputTouchButtonControlled::Reset() {
-    ControlledReset();
-}
-
-__attribute__((weak)) void MechInputTouchButtonControlled::ControlledReset() {
-    MechInputTouchButton::Reset();
-}

@@ -323,11 +323,17 @@ struct MechInputTouchButton : NuTouchInputElement {
     MechInputTouchButton(i32, u32, float, float, float, float, i32);
     virtual ~MechInputTouchButton() {
     }
-    virtual void Render();
-    virtual void Update(NuInputTouchData const *);
+    virtual void Render() {
+    }
+    virtual void Update(NuInputTouchData const *) {
+    }
     virtual void Reset();
-    virtual char const *GetName();
-    virtual char const *GetDebugText();
+    virtual char const *GetName() {
+        return "UNKNOWN";
+    }
+    virtual char const *GetDebugText() {
+        return "";
+    }
     void SetTouchLocked(u32, bool);
 
     bool possible_triggering_touches[10];
@@ -342,10 +348,17 @@ struct MechInputTouchButtonControlled : MechInputTouchButton {
     MechInputTouchButtonControlled(MechInputTouchMainController &, i32);
     virtual ~MechInputTouchButtonControlled() {
     }
-    virtual void Reset();
-    virtual bool ControlledUpdate(NuInputTouchData const *);
-    virtual void ControlledRender();
-    virtual void ControlledReset();
+    virtual void Reset() {
+        ControlledReset();
+    }
+    virtual bool ControlledUpdate(NuInputTouchData const *) {
+        return has_pending_touches;
+    }
+    virtual void ControlledRender() {
+    }
+    virtual void ControlledReset() {
+        MechInputTouchButton::Reset();
+    }
 
     i32 controller_index;
 };
@@ -1556,16 +1569,10 @@ struct MechSystems : BaseThing {
     MechInputTouchMenuController *menu_controller;
     MechInputTouchSystem input_touch_system;
     MechInputTouchGestureTrackingSystem gesture_tracking_system;
-    // Placement-constructed polymorphic objects need their actual native size
-    // and alignment, not the smaller Android byte counts. GCC 4.7 lacks alignas.
-    u8 ui_storage[sizeof(MechTouchUI)] __attribute__((aligned(__alignof__(MechTouchUI))));
-    u8 player_button_storage[sizeof(MechTouchUIPlayerButton)]
-        __attribute__((aligned(__alignof__(MechTouchUIPlayerButton))));
-    u8 pause_button_storage[sizeof(MechTouchUIPauseButton)]
-        __attribute__((aligned(__alignof__(MechTouchUIPauseButton))));
-    // Constructed after the UI controls, as in the original MechSystems ctor.
-    u8 click_to_press_start_tracker_storage[sizeof(ClickToPressStartGestureTracker)]
-        __attribute__((aligned(__alignof__(ClickToPressStartGestureTracker))));
+    MechTouchUI touch_ui;
+    MechTouchUIPlayerButton player_button;
+    MechTouchUIPauseButton pause_button;
+    ClickToPressStartGestureTracker click_to_press_start_tracker;
     MoveToMarker *move_to_markers[32];
     SwipeDecalRenderer *swipe_markers[4];
     MechTouchUITagButton *level_ui_elements[3];
@@ -1574,20 +1581,20 @@ struct MechSystems : BaseThing {
     u8 field_0x2939[3];
 
     MechTouchUI &TouchUI() {
-        return *reinterpret_cast<MechTouchUI *>(ui_storage);
+        return touch_ui;
     }
     MechTouchUIPlayerButton &PlayerButton() {
-        return *reinterpret_cast<MechTouchUIPlayerButton *>(player_button_storage);
+        return player_button;
     }
     MechTouchUIPauseButton &PauseButton() {
-        return *reinterpret_cast<MechTouchUIPauseButton *>(pause_button_storage);
+        return pause_button;
     }
     ClickToPressStartGestureTracker &ClickToPressStartTracker() {
-        return *reinterpret_cast<ClickToPressStartGestureTracker *>(click_to_press_start_tracker_storage);
+        return click_to_press_start_tracker;
     }
 };
 DECOMP_ASSERT(sizeof(ClickToPressStartGestureTracker) == sizeof(u32), "click-to-start tracker size");
-DECOMP_ASSERT(offsetof(MechSystems, click_to_press_start_tracker_storage) == 0x2888, "click-to-start tracker offset");
+DECOMP_ASSERT(offsetof(MechSystems, click_to_press_start_tracker) == 0x2888, "click-to-start tracker offset");
 DECOMP_ASSERT(offsetof(MechSystems, gesture_tracking_system) == 0x84, "MechSystems gesture tracking system offset");
 DECOMP_ASSERT(offsetof(MechSystems, gesture_controller) == 0x20, "MechSystems gesture controller offset");
 DECOMP_ASSERT(offsetof(MechSystems, move_to_markers) == 0x288c, "MechSystems move markers offset");
