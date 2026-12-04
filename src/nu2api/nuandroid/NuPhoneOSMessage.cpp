@@ -14,9 +14,6 @@ DECOMP_ASSERT(offsetof(NuPhoneOSQueue, read_count) == 0x54, "PhoneOS queue read 
 DECOMP_ASSERT(offsetof(NuPhoneOSQueue, records) == 0x58, "PhoneOS queue records");
 DECOMP_ASSERT(offsetof(NuPhoneOSQueue, waiting_token) == 0xe58, "PhoneOS queue token");
 
-i32 g_systemPauseReceived;
-i32 g_systemResumeReceived;
-i32 g_systemDidBecomeActiveReceived;
 
 void NuPhoneOSRegisterEventCallback(i32 type, PHONEEVENTCALLBACK *callback_fn) {
     s_phoneOSEventCallbacks[type] = callback_fn;

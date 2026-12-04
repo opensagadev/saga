@@ -136,7 +136,6 @@ BOLT_s Bolt[32] = {};
 i32 i_bolt = 0;
 
 i32 addbolt_nosfx;
-BOLT_s *objhitobj_bolt;
 
 void Bolt_AddDeflectedBolt(BOLT_s *bolt, nuvec_s *direction, nuvec_s *normal, unsigned char *processed);
 

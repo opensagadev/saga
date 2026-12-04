@@ -217,6 +217,7 @@ extern "C" {
     u8 MENUENTRYB = 0xff;
     u8 MENUNORMALR = 0xff;
     u8 MENUNORMALG = 0x7f;
+    f32 sfx_wait;
     u8 MENUNORMALB;
     u8 dme_r;
     u8 dme_g;
@@ -248,6 +249,7 @@ extern i16 tPOWERBRICK, tLOCKED, tGOLDBRICK;
 
 extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
 
+i32 MenuStopDraw;
 MENU GameMenu[10];
 
 i32 MenuSFX = -1;
@@ -259,7 +261,6 @@ i32 GameMenuLevel = -1;
 i32 MenuValidated;
 i32 MenuResult;
 i32 CurrentMenuId;
-i32 from_save_and_exit;
 i32 pausecut_skip_to_level = -1;
 u8 pausecut_skip_to_gameplay;
 i32 startnewgame;
@@ -382,7 +383,6 @@ f32 ICONSIZE = 0.16f;
 f32 DROPINALPHA = 0.75f;
 i32 shop_quit;
 i32 shop_save_done;
-GAMESAVE_s TempGame = {};
 
 extern "C" {
     extern "C++" FadeSystem FadeSys;
@@ -421,7 +421,6 @@ f32 memcard_createresult_delay;
 f32 memcard_message_delay;
 f32 memcard_result_delay;
 i32 memcard_justformatted;
-i32 saveload_autosavedisabled;
 
 extern "C" {
     void (*savesuccessfn)(void);
@@ -448,7 +447,7 @@ f32 smarttextex_longestwidth;
 i32 smarttext_fwn;
 static i32 followon_line;
 static u32 current_rgba = 0x80808080;
-i32 apitext_half_rgb;
+i32 apitext_half_rgb = 1;
 u8 text_preset_b[10] = {128, 0, 0, 128, 128, 128, 0, 0, 0, 0};
 u8 text_preset_g[10] = {128, 0, 128, 0, 128, 0, 128, 96, 0, 0};
 u8 text_preset_r[10] = {128, 128, 0, 0, 0, 128, 128, 128, 0, 0};

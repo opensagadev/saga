@@ -56,6 +56,7 @@ f32 DEFAULTFRAMETIME = 0;
 f32 MAXFRAMETIME = 0;
 f32 DEFAULTFPS = 0;
 f32 FRAMETIME = 0;
+i32 FPSDISPLAY = 0;
 f32 game_pulse = 0.0f;
 f32 global_pulse = 0.0f;
 
@@ -69,12 +70,20 @@ TIMER PauseTimer = {0};
 TIMER JoinInTimer = {0};
 TIMER SuperStoryTimer = {};
 TIMER BonusTimer = {0};
+TIMER LevelTimer;
 TIMER AreaTimer;
 f32 DoubleScoreTime = 0.0f;
 
+f32 LevelNameTime;
+f32 LevelNameMul;
 f32 LastTouchTime;
 
 i32 TimingBarSet = 0;
+i32 app_tbgameset;
+i32 app_tbplayerset;
+i32 app_tbaiset;
+i32 app_tbdrawset;
+i32 do_multiframe_update;
 MAIN_FRAME_COUNTERS_s MainFrameCounters = {};
 
 

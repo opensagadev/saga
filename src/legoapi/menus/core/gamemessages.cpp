@@ -57,7 +57,7 @@
 
 GAMEMESSAGE_s GameMessage[128] = {};
 
-static i32 GameMessageIndex;
+static i32 i_gamemsg;
 
 ADDGAMEMSG AddGameMsg_Default = {
     NULL, &v000, &v000, 1.0f, 1.0f, 0xff, 0xff, 0xff, 0x80, 0,  1.0f, 0.0f, 0, -1,
@@ -84,12 +84,12 @@ GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message) {
     i32 temporary = 0;
     i32 slot_index = -1;
     f32 best = 1000000.0f;
-    i32 index = GameMessageIndex;
+    i32 index = i_gamemsg;
 
     for (i32 count = 128; count != 0; --count) {
         slot = &GameMessage[index];
         if (slot->active == 0) {
-            GameMessageIndex = index;
+            i_gamemsg = index;
             goto initialise_slot;
         }
 
@@ -121,7 +121,7 @@ GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message) {
         slot = &fallback;
         temporary = 1;
     } else {
-        GameMessageIndex = slot_index;
+        i_gamemsg = slot_index;
         slot = &GameMessage[slot_index];
         if (slot->active != 0 && slot->score != 0 && static_cast<u8>(slot->player_index) <= 1 && slot->end_fn != NULL) {
             slot->end_fn(slot);

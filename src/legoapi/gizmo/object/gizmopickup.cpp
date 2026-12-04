@@ -779,7 +779,7 @@ void AddTorpedoAsPart(nuvec_s *position, nuvec_s *velocity, float scale, float l
     ADDPART_s params = Default_ADDPART;
     params.position = position;
     params.velocity = velocity;
-    f32 torpedo_scale = 0.1f * WORLD->giz_torp_machine_sys->scale;
+    f32 torpedo_scale = 4.0f * WORLD->giz_torp_machine_sys->scale;
     params.field_14 = torpedo_scale * GizmoPickupType[8].shadow_radius_x;
     params.field_18 = torpedo_scale * GizmoPickupType[8].shadow_extent_x;
     params.special = &world->lev_objs[0x79].special;
@@ -802,7 +802,7 @@ void AddTorpedoAsPart(nuvec_s *position, nuvec_s *velocity, float scale, float l
     if (part != NULL) {
         part->rotation_y = qrand();
         part->force_player_mask = 3;
-        part->field_214 = 0.1f * WORLD->giz_torp_machine_sys->scale * NU_SIN_LUT(0x4000);
+        part->field_214 = 4.0f * WORLD->giz_torp_machine_sys->scale * NU_SIN_LUT(0x4000);
     }
 }
 

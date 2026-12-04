@@ -52,6 +52,7 @@ struct GameObject_s;
 struct WORLDINFO_s;
 struct NuIOS_InAppProduct;
 
+i32 LEGOMENU_TITLES = -1;
 i32 LEGOMENU_NEWGAME = -1;
 
 i32 LEGOMENU_PAUSEMAIN = -1;
@@ -60,11 +61,14 @@ i32 LEGOMENU_PAUSECUT = -1;
 i32 LEGOMENU_PAUSESYNC = -1;
 
 i32 LEGOMENU_CREDITS = -1;
+i32 LEGOMENU_CHARINFO = -1;
+i32 LEGOMENU_RESTORE_NEWGAME = -1;
 
 i32 SuperStoryEpisode = -1;
 i32 pause_i_pad = -1;
 i32 menu_i_pack = -1;
 
+i32 LEGOMENU_STORE_RESTORING = 0x16;
 i32 LEGOMENU_STORE_PURCHASE = 0x17;
 extern i16 tCONTINUE;
 extern i16 tACCEPT;
@@ -366,6 +370,7 @@ i32 POINTS_PER_TRUEJEDI = 0;
 i32 POINTS_PER_REDBRICK = 0;
 i32 POINTS_PER_MISSION = 0;
 i32 POINTS_PER_CHEAT = 0;
+i32 POINTS_PER_HINT;
 i32 POINTS_PER_GOLDBRICK = 0;
 i32 GOLDBRICKPOINTS = 0;
 i32 SHOPGOLDBRICKS = 0;
@@ -382,6 +387,7 @@ void (*PauseGame_ExtraCodeFn)(void) = NULL;
 void (*ResumeGame_ExtraCodeFn)(void) = NULL;
 u32 SuperStoryScore = 0;
 
+i32 GAMEDEMO = 0;
 u16 restoring_pack_bits;
 u8 restoring_pack_count;
 u8 restoring_pack_list[16];

@@ -213,7 +213,17 @@ static void MenuRefreshPauseCutTarget() {
     }
 }
 
+i32 ShowPlayerCoordinate = 0;
 i32 new_level_from_menu = 0;
+i32 from_save_and_exit;
+f32 uprepeattime[2] = {};
+f32 downrepeattime[2] = {};
+f32 leftrepeattime[2] = {};
+f32 rightrepeattime[2] = {};
+u8 uprepeatcount[2] = {};
+u8 downrepeatcount[2] = {};
+u8 leftrepeatcount[2] = {};
+u8 rightrepeatcount[2] = {};
 u8 MENUEXITB;
 u8 MENULOSTB1;
 u8 MENULOSTB2;
@@ -691,7 +701,7 @@ void MenuExitNewGame(MENU_s *) {
 }
 
 static void MenuUpdateBonusComplete(MENU *menu) {
-    if (menu->menu_time >= 12.0f) {
+    if (menu->menu_time >= 5.0f) {
         CompleteLevel(WORLD);
     } else if (menu->menu_time >= 1.5f && BonusWinFlag == 0) {
         PlaySfx(const_cast<char *>("Victory"), NULL);
@@ -700,7 +710,7 @@ static void MenuUpdateBonusComplete(MENU *menu) {
 }
 
 static void MenuUpdateBonusWin(MENU *menu) {
-    if (menu->menu_time >= 12.0f) {
+    if (menu->menu_time >= 5.0f) {
         CompleteLevel(WORLD);
     } else if (menu->menu_time >= 1.5f && BonusWinFlag == 0) {
         PlaySfx(const_cast<char *>("Victory"), NULL);

@@ -977,6 +977,7 @@ extern "C" {
     NULGTARCLASER NuLgtArcLaserData[16];
     i32 NuLgtLaserCnt;
     i32 NuLgtArcLaserCnt;
+    i32 NuLgtArcLaserOldCnt;
     i32 NuLgtArcLaserFrame;
     NULGTLASER NuLgtLaserData[64];
 
@@ -1003,6 +1004,7 @@ extern "C" {
     i32 do_InstTree = 1;
     i32 do_occlusion = 1;
     i32 do_visibility = 1;
+    NULIGHTINGSTATE NuRndrLightingStateCurrent = {};
     i32 do_octree;
 
     NuVisibilityResult *myvisi;
@@ -2252,6 +2254,8 @@ NUMTL **nurndr_forced_mtl_table;
 NUMTL *nurndr_forced_mtl;
 i32 nurndr_force_lod;
 
+i32 global_frame_count = 0;
+i32 global_frame_count_paused = 0;
 i32 global_GobjIsReflectedGeometry;
 i32 global_GobjIsShadowReceive;
 
@@ -2467,18 +2471,14 @@ f32 PANEL_REDBRICKSCALE = 0.4f;
 
 i32 noscenespecials = 0;
 
-i32 DRAWBGLOAD = 0;
 u16 PowerUp_PanelYRot[2] = {0, 0};
 f32 PowerUp_PanelPosMul[2] = {0.0f, 0.0f};
-f32 POWERUPOBJSIZE = 0.0f;
-f32 REDBRICKPOSX = 0.0f;
+f32 POWERUPOBJSIZE = 0.25f;
+f32 REDBRICKPOSX = 0.725f;
 f32 REDBRICKPOSY = -0.5f;
 f32 REDBRICKPOS2X = 1.25f;
-f32 REDBRICKPOS2Y = 0.0f;
-i32 Arcade_Points[2] = {0};
-f32 BOSSICONY = 0.0f;
-i32 FPSDISPLAY = 0;
-i32 ShowPlayerCoordinate = 0;
+f32 REDBRICKPOS2Y = -1.255f;
+f32 BOSSICONY = 0.6125f;
 
 extern "C" {
     extern nurenderscene_s currentScene;

@@ -1014,10 +1014,12 @@ void Grapple_MoveCode(GameObject_s *object) {
             return;
         if (!object->apiobj.player_controlled && object->use_action != 1)
             return;
-        if (ObjLandReady(object) == 0 && (LEGOCONTEXT_JUMP == -1 || object->character_context != LEGOCONTEXT_JUMP)) {
-            if (LEGOCONTEXT_GLIDE == -1 || object->character_context != LEGOCONTEXT_GLIDE || LEGOACT_GLIDE == -1 ||
-                object->context_animation != LEGOACT_GLIDE || object->field_0x788 != NULL)
-                return;
+        if (ObjLandReady(object) == 0) {
+            if (LEGOCONTEXT_JUMP == -1 || object->character_context != LEGOCONTEXT_JUMP) {
+                if (LEGOCONTEXT_GLIDE == -1 || object->character_context != LEGOCONTEXT_GLIDE ||
+                    LEGOACT_GLIDE == -1 || object->context_animation != LEGOACT_GLIDE || object->field_0x788 != NULL)
+                    return;
+            }
         }
         GRAPPLE *grapple = Grapple_FindNearest(WORLD, &object->apiobj.collision_position, object, NULL);
         if (grapple == NULL)
