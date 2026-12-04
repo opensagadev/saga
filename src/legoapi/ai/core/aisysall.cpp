@@ -1831,23 +1831,20 @@ static i32 routeEditor_AddToRoute(EDAIPATHNODE_s *node, EDAIPATHNODE_s *other);
 static void pathEditor_DestroySharedNode(EDAISHAREDPATHNODE_s *shared);
 
 static inline bool pathEditor_ConnectNodes(EDAIPATHNODE_s *node, EDAIPATHNODE_s *other) {
-    i32 node_slot;
-    for (node_slot = 0; node_slot < 8; ++node_slot)
-        if (node->connections[node_slot].node == NULL)
-            break;
-    if (node_slot == 8)
-        return false;
-    i32 other_slot;
-    for (other_slot = 0; other_slot < 8; ++other_slot)
-        if (other->connections[other_slot].node == NULL)
-            break;
-    if (other_slot == 8)
-        return false;
-    node->connections[node_slot].node = other;
-    node->connections[node_slot].flags = 0;
-    other->connections[other_slot].node = node;
-    other->connections[other_slot].flags = 0;
-    return true;
+    for (i32 node_slot = 0; node_slot < 8; ++node_slot) {
+        if (node->connections[node_slot].node != NULL)
+            continue;
+        for (i32 other_slot = 0; other_slot < 8; ++other_slot) {
+            if (other->connections[other_slot].node != NULL)
+                continue;
+            node->connections[node_slot].node = other;
+            node->connections[node_slot].flags = 0;
+            other->connections[other_slot].node = node;
+            other->connections[other_slot].flags = 0;
+            return true;
+        }
+    }
+    return false;
 }
 
 static inline bool pathEditor_HasConnection(EDAIPATHNODE_s *node, EDAIPATHNODE_s *other) {
