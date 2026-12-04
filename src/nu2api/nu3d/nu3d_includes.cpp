@@ -8283,7 +8283,11 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
             NuMtxSetIdentity(matrix);
         if (flags & 0x20)
             NuMtxMulRVU0(matrix, matrix, &joint->animation_bind_matrix);
-        if ((flags & 8) || rescale) {
+        if (!(flags & 8) && !rescale) {
+            scale->x = parent_scale->x;
+            scale->y = parent_scale->y;
+            scale->z = parent_scale->z;
+        } else {
             if (flags & 8) {
                 scale->x = types[6] ? NuAnimCurve2CalcValEx(curves + 6, time, types[6]) : curves[6].data.constant;
                 scale->y = types[7] ? NuAnimCurve2CalcValEx(curves + 7, time, types[7]) : curves[7].data.constant;
@@ -8299,10 +8303,6 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
             scale->x *= parent_scale->x;
             scale->y *= parent_scale->y;
             scale->z *= parent_scale->z;
-        } else {
-            scale->x = parent_scale->x;
-            scale->y = parent_scale->y;
-            scale->z = parent_scale->z;
         }
         if ((flags & 0x10) && parent_scale) {
             if (parent_scale->x != 0.0f && parent_scale->y != 0.0f && parent_scale->z != 0.0f) {
