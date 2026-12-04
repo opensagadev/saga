@@ -468,19 +468,18 @@ void NuVoiceAndroid::OnPlayerEvent(u32 event) {
     if (this->sound_source->feed_type == NuSoundSource::FeedType::STREAMING) {
         NuSoundMutexLock(&this->mutex);
         if (!this->source_flags.looping && this->source_flags.last_buffer_queued) {
-            goto finished;
+            this->hardware_state.stop = 1;
+        } else {
+            this->hardware_state.request_buffer = 1;
         }
     } else {
         NuSoundMutexLock(&this->mutex);
         if (!this->source_flags.looping) {
-            goto finished;
+            this->hardware_state.stop = 1;
+        } else {
+            this->hardware_state.request_buffer = 1;
         }
     }
-    this->hardware_state.request_buffer = 1;
-    goto unlock;
-finished:
-    this->hardware_state.stop = 1;
-unlock:
     NuSoundMutexUnlock(&this->mutex);
 }
 
