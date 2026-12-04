@@ -3997,16 +3997,11 @@ extern "C" {
             return;
         }
         for (i32 index = 0; index < aieditorsettings.mode_count; ++index) {
-            if ((i16)aieditorsettings.current_mode == index) {
-                eduiitem_s *item = eduiItemCheckCreate(index, &attr, 1, 1, aieditor_cbSetEditorMode,
-                                                       aieditorsettings.modes[index].name);
-                eduiMenuAddItem(menu, item);
+            const i32 selected = (i16)aieditorsettings.current_mode == index ? 1 : 0;
+            eduiMenuAddItem(menu, eduiItemCheckCreate(index, &attr, selected, 1, aieditor_cbSetEditorMode,
+                                                      aieditorsettings.modes[index].name));
+            if (selected)
                 menu->selected = edui_last_item;
-            } else {
-                eduiitem_s *item = eduiItemCheckCreate(index, &attr, 0, 1, aieditor_cbSetEditorMode,
-                                                       aieditorsettings.modes[index].name);
-                eduiMenuAddItem(menu, item);
-            }
             eduiMenuAttach(parent, menu);
         }
     }
