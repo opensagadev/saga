@@ -46,7 +46,6 @@
 #include "nu2api/nufile/nufilepak.h"
 #include "nu2api/nufile/nufpar.h"
 #include "legoapi/ai/core/aisysall_types.h"
-#include "legoapi/ai/core/ai_sys_stubs_types.h"
 #include "gameapi/edtools/edtoolsall.h"
 #include "legoapi/ai/core/aisysall.h"
 #include "legoapi/ai/core/gameai.h"
@@ -1841,7 +1840,7 @@ extern "C" {
     typedef void AIEDITORMOVEPLAYERS(NUVEC *position);
     AIEDITORMOVEPLAYERS *AIEditorMovePlayersFn;
 
-    void aieditor_SetCurrentScript(char *, const AIEditorScriptSelection *);
+    void aieditor_SetCurrentScript(char *, const EDCREATURE_s *);
 
 void InitFn_AIEditorMovePlayers(AIEDITORMOVEPLAYERS *function);
 
@@ -1849,7 +1848,7 @@ i32 aieditor_Register(const char *name, void (*enter)(), void (*callback_24)(), 
                           void (*leave)());
 
 void aieditor_SetCurrentScript(char *name,
-                                                                            const AIEditorScriptSelection *selection);
+                                                                            const EDCREATURE_s *selection);
 } // extern "C"
 
 #include "decomp.h"
@@ -1881,15 +1880,15 @@ static inline NULISTHDR *creatureEditor_LocatorList() {
     return &aieditor->locators;
 }
 
-static inline CreatureEditorRecord *creatureEditor_Current() {
-    return reinterpret_cast<CreatureEditorRecord *>(aieditor->mode_selection_36930);
+static inline EDCREATURE_s *creatureEditor_Current() {
+    return reinterpret_cast<EDCREATURE_s *>(aieditor->mode_selection_36930);
 }
 
-static inline CreatureEditorRecord *creatureEditor_Nearest() {
-    return *reinterpret_cast<CreatureEditorRecord **>(aieditor->unknown_3692c);
+static inline EDCREATURE_s *creatureEditor_Nearest() {
+    return *reinterpret_cast<EDCREATURE_s **>(aieditor->unknown_3692c);
 }
 
-extern "C" void aieditor_SetCurrentScript(char *, const AIEditorScriptSelection *);
+extern "C" void aieditor_SetCurrentScript(char *, const EDCREATURE_s *);
 static eduiitem_s *reset_params_option;
 static void creatureEditor_cb_ngroup(eduimenu_s *, eduiitem_s *, u32);
 static void creatureEditor_cb_nacross(eduimenu_s *, eduiitem_s *, u32);
@@ -1907,7 +1906,7 @@ static void creatureEditor_cb_max_n_respawns(eduimenu_s *, eduiitem_s *, u32);
 static void creatureEditor_cb_min_t_respawn(eduimenu_s *, eduiitem_s *, u32);
 static void creatureEditor_cb_max_t_respawn(eduimenu_s *, eduiitem_s *, u32);
 
-static void *CreateCreature(i32 type, nuvec_s *position, i32 angle);
+static EDCREATURE_s *CreateCreature(i32 type, nuvec_s *position, i32 angle);
 
 static inline void *FindCreatureArea(const char *name) {
     if (name == nullptr)
@@ -2033,7 +2032,7 @@ extern "C" {
     struct EDCREATURE_s;
     EDCREATURE_s *creatureEditor_GetNearest(i32);
     void creatureEditor_RenderAllCreatures();
-    void aieditor_SetCurrentScript(char *, const AIEditorScriptSelection *);
+    void aieditor_SetCurrentScript(char *, const EDCREATURE_s *);
 }
 
 extern "C" {
@@ -2100,7 +2099,7 @@ static unsigned int AddLocatorToSet(EDLOCATORSET_s *set, EDLOCATOR_s *locator, E
     if (locator == nullptr || set == nullptr || set->locators[63] != nullptr) {
         return 0;
     }
-    if (set->locators[0] != nullptr && set->locators[0]->path != locator->path) {
+    if (set->locators[0] != nullptr && set->locators[0]->path_check.path != locator->path_check.path) {
         return 0;
     }
     if (LocatorSetContains(set, locator)) {
@@ -3071,37 +3070,37 @@ static void creatureEditor_cbSetActivation(eduimenu_s *, eduiitem_s *item, unsig
 }
 
 static void creatureEditor_cb_difficulty(eduimenu_s *, eduiitem_s *item, unsigned int) {
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature != nullptr)
         creature->difficulty = static_cast<i32>(reinterpret_cast<edui_slider_s *>(item)->value);
 }
 
 static void creatureEditor_cb_stagger_start(eduimenu_s *, eduiitem_s *item, unsigned int) {
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature != nullptr)
         creature->stagger_start = reinterpret_cast<edui_slider_s *>(item)->value;
 }
 
 static void creatureEditor_cb_assigntoset(eduimenu_s *, eduiitem_s *item, unsigned int) {
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature != nullptr)
         creature->set = static_cast<i32>(reinterpret_cast<edui_slider_s *>(item)->value);
 }
 
 static void creatureEditor_cb_maxviewheight(eduimenu_s *, eduiitem_s *item, unsigned int) {
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature != nullptr)
         creature->max_view_height = reinterpret_cast<edui_slider_s *>(item)->value;
 }
 
 static void creatureEditor_cb_minviewheight(eduimenu_s *, eduiitem_s *item, unsigned int) {
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature != nullptr)
         creature->negative_min_view_height = -reinterpret_cast<edui_slider_s *>(item)->value;
 }
 
 static void creatureEditor_cbFlagsToggle(eduimenu_s *, eduiitem_s *item, unsigned int) {
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature != nullptr) {
         if (creature->flags & item->data) {
             creature->flags &= ~item->data;
@@ -3390,7 +3389,7 @@ static void pathEditor_cbNodeFlagsToggle(eduimenu_s *, eduiitem_s *item, u32) {
 static void creatureEditor_cbSetRespawnLocator(eduimenu_s *, eduiitem_s *item, unsigned int) {
     if (item == nullptr)
         return;
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature == nullptr)
         return;
     if (item->data == -1) {
@@ -3401,7 +3400,7 @@ static void creatureEditor_cbSetRespawnLocator(eduimenu_s *, eduiitem_s *item, u
     for (NULISTLNK *locator = NuLinkedListGetHead(creatureEditor_LocatorList()); locator != nullptr;
          locator = NuLinkedListGetNext(creatureEditor_LocatorList(), locator), ++index) {
         if (index == item->data) {
-            creatureEditor_Current()->respawn_locator = locator;
+            creatureEditor_Current()->respawn_locator = reinterpret_cast<EDLOCATOR_s *>(locator);
             return;
         }
     }
@@ -3416,8 +3415,8 @@ static void creatureEditor_cbSetAreaActivation(eduimenu_s *, eduiitem_s *item, u
     for (NULISTLNK *area = NuLinkedListGetHead(creatureEditor_AreaList()); area != nullptr;
          area = NuLinkedListGetNext(creatureEditor_AreaList(), area)) {
         if (index == item->data) {
-            CreatureEditorRecord *creature = creatureEditor_Current();
-            creature->activation_area = area;
+            EDCREATURE_s *creature = creatureEditor_Current();
+            creature->activation_area = reinterpret_cast<EDAIAREA_s *>(area);
             creature->activation = 1;
             return;
         }
@@ -3428,7 +3427,7 @@ static void creatureEditor_cbSetAreaActivation(eduimenu_s *, eduiitem_s *item, u
 static void creatureEditor_cbSetLocator(eduimenu_s *, eduiitem_s *item, unsigned int) {
     if (item == nullptr)
         return;
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature == nullptr)
         return;
     if (item->data == -1) {
@@ -3439,9 +3438,9 @@ static void creatureEditor_cbSetLocator(eduimenu_s *, eduiitem_s *item, unsigned
     for (NULISTLNK *locator = NuLinkedListGetHead(creatureEditor_LocatorList()); locator != nullptr;
          locator = NuLinkedListGetNext(creatureEditor_LocatorList(), locator)) {
         creature = creatureEditor_Current();
-        if (creature->path == *reinterpret_cast<void **>(reinterpret_cast<u8 *>(locator) + 0x2c)) {
+        if (creature->path_check.path == reinterpret_cast<EDLOCATOR_s *>(locator)->path_check.path) {
             if (index == item->data) {
-                creature->locator = locator;
+                creature->locator = reinterpret_cast<EDLOCATOR_s *>(locator);
                 return;
             }
             ++index;
@@ -3452,7 +3451,7 @@ static void creatureEditor_cbSetLocator(eduimenu_s *, eduiitem_s *item, unsigned
 static void creatureEditor_cbSetTriggerArea(eduimenu_s *, eduiitem_s *item, unsigned int) {
     if (item == nullptr)
         return;
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature == nullptr)
         return;
     if (item->data == -1) {
@@ -3463,7 +3462,7 @@ static void creatureEditor_cbSetTriggerArea(eduimenu_s *, eduiitem_s *item, unsi
     for (NULISTLNK *area = NuLinkedListGetHead(creatureEditor_AreaList()); area != nullptr;
          area = NuLinkedListGetNext(creatureEditor_AreaList(), area), ++index) {
         if (index == item->data) {
-            creatureEditor_Current()->trigger_area = area;
+            creatureEditor_Current()->trigger_area = reinterpret_cast<EDAIAREA_s *>(area);
             return;
         }
     }
@@ -3489,11 +3488,11 @@ static void pathEditor_cbRenameNode(eduimenu_s *, eduiitem_s *item, u32) {
     strcpy(aieditor->current_path->current_node->name, input->name);
 }
 
-static void *CreateCreature(i32 type, nuvec_s *position, i32 angle) {
+static EDCREATURE_s *CreateCreature(i32 type, nuvec_s *position, i32 angle) {
     if (type == -1) {
         return nullptr;
     }
-    CreatureEditorRecord *creature = (CreatureEditorRecord *)NuLinkedListGetHead(&aieditor->free_creatures);
+    EDCREATURE_s *creature = (EDCREATURE_s *)NuLinkedListGetHead(&aieditor->free_creatures);
     if (creature != nullptr) {
         NuLinkedListRemove(&aieditor->free_creatures, &creature->link);
         NuLinkedListAppend(&aieditor->creatures, &creature->link);
@@ -3611,7 +3610,7 @@ static void locatorEditor_cbAddLocatorsByName(eduimenu_s *, eduiitem_s *item, u3
 
 static void creatureEditor_cbVisionMenu(eduimenu_s *parent,
                                                                                           eduiitem_s *, unsigned int) {
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature == nullptr)
         return;
     eduimenu_s *menu = eduiMenuCreate(220, 70, 240, 250, ed_fnt, creatureEditor_cbCancelMenu, "Vision");
@@ -3649,7 +3648,7 @@ static void creatureEditor_cbGroupMenu(eduimenu_s *parent, eduiitem_s *, unsigne
 }
 
 static void creatureEditor_cbRespawnMenu(eduimenu_s *parent, eduiitem_s *, unsigned int) {
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature == nullptr)
         return;
     eduimenu_s *menu = eduiMenuCreate(220, 70, 240, 250, ed_fnt, creatureEditor_cbCancelMenu, "Respawn Values");
@@ -3751,7 +3750,7 @@ static void locatorEditor_cbSelectLocatorSet(eduimenu_s *parent, eduiitem_s *, u
 }
 
 static void creatureEditor_cb_heardistance(eduimenu_s *, eduiitem_s *item, unsigned int) {
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature != nullptr) {
         edui_slider_s *slider = reinterpret_cast<edui_slider_s *>(item);
         f32 value = slider->value;
@@ -3766,7 +3765,7 @@ static void creatureEditor_cb_heardistance(eduimenu_s *, eduiitem_s *item, unsig
 }
 
 static void creatureEditor_cb_viewdistance(eduimenu_s *, eduiitem_s *item, unsigned int) {
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature != nullptr) {
         edui_slider_s *slider = reinterpret_cast<edui_slider_s *>(item);
         f32 value = slider->value;
@@ -3781,7 +3780,7 @@ static void creatureEditor_cb_viewdistance(eduimenu_s *, eduiitem_s *item, unsig
 }
 
 static void creatureEditor_cb_max_t_respawn(eduimenu_s *, eduiitem_s *item, unsigned int) {
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature != nullptr) {
         edui_slider_s *slider = reinterpret_cast<edui_slider_s *>(item);
         f32 value = slider->value;
@@ -3796,7 +3795,7 @@ static void creatureEditor_cb_max_t_respawn(eduimenu_s *, eduiitem_s *item, unsi
 }
 
 static void creatureEditor_cb_min_t_respawn(eduimenu_s *, eduiitem_s *item, unsigned int) {
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature != nullptr) {
         edui_slider_s *slider = reinterpret_cast<edui_slider_s *>(item);
         f32 value = slider->value;
@@ -3814,7 +3813,7 @@ static void creatureEditor_cb_max_n_respawns(eduimenu_s *, eduiitem_s *item, uns
     edui_slider_s *slider = reinterpret_cast<edui_slider_s *>(item);
     if (creatureEditor_Current() != nullptr) {
         creatureEditor_Current()->max_respawns = static_cast<i32>(slider->value);
-        CreatureEditorRecord *creature = creatureEditor_Current();
+        EDCREATURE_s *creature = creatureEditor_Current();
         if (creature->max_respawns < creature->min_respawns) {
             creature->max_respawns = creature->min_respawns;
             eduiItemSliderSetVal(slider, creatureEditor_Current()->max_respawns);
@@ -3826,7 +3825,7 @@ static void creatureEditor_cb_min_n_respawns(eduimenu_s *, eduiitem_s *item, uns
     edui_slider_s *slider = reinterpret_cast<edui_slider_s *>(item);
     if (creatureEditor_Current() != nullptr) {
         creatureEditor_Current()->min_respawns = static_cast<i32>(slider->value);
-        CreatureEditorRecord *creature = creatureEditor_Current();
+        EDCREATURE_s *creature = creatureEditor_Current();
         if (creature->min_respawns > creature->max_respawns) {
             creature->min_respawns = creature->max_respawns;
             eduiItemSliderSetVal(slider, creatureEditor_Current()->min_respawns);
@@ -3882,14 +3881,14 @@ static void creatureEditor_cbSelectRespawnLocator(eduimenu_s *parent, eduiitem_s
     eduimenu_s *menu = eduiMenuCreate(220, 70, 240, 250, ed_fnt, creatureEditor_cbCancelMenu, "Select Locator");
     if (menu == nullptr)
         return;
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     eduiMenuAddItem(menu, eduiItemCheckCreate(-1, attr, creature->respawn_locator == nullptr, 1,
                                               creatureEditor_cbSetRespawnLocator, "NONE"));
     i32 index = 0;
     for (NULISTLNK *link = NuLinkedListGetHead(creatureEditor_LocatorList()); link != nullptr;
          link = NuLinkedListGetNext(creatureEditor_LocatorList(), link)) {
         EDLOCATOR_s *locator = reinterpret_cast<EDLOCATOR_s *>(link);
-        const i32 selected = creatureEditor_Current()->respawn_locator == link ? 1 : 0;
+        const i32 selected = creatureEditor_Current()->respawn_locator == reinterpret_cast<EDLOCATOR_s *>(link) ? 1 : 0;
         eduiMenuAddItem(
             menu, eduiItemCheckCreate(index, attr, selected, 1, creatureEditor_cbSetRespawnLocator, locator->name));
         if (selected)
@@ -3915,7 +3914,7 @@ static void creatureEditor_cbActivationMenu(eduimenu_s *parent, eduiitem_s *, un
     char label[32];
     for (NULISTLNK *link = NuLinkedListGetHead(creatureEditor_AreaList()); link != nullptr;
          link = NuLinkedListGetNext(creatureEditor_AreaList(), link), ++index) {
-        const i32 selected = creatureEditor_Current()->activation_area == link ? 1 : 0;
+        const i32 selected = creatureEditor_Current()->activation_area == reinterpret_cast<EDAIAREA_s *>(link) ? 1 : 0;
         sprintf(label, "AREA \"%s\"", reinterpret_cast<char *>(link) + 8);
         eduiMenuAddItem(menu, eduiItemCheckCreate(index, attr, selected, 1, creatureEditor_cbSetAreaActivation, label));
         if (selected)
@@ -3929,18 +3928,18 @@ static void creatureEditor_cbSelectLocator(eduimenu_s *parent, eduiitem_s *, uns
     eduimenu_s *menu = eduiMenuCreate(220, 70, 240, 250, ed_fnt, creatureEditor_cbCancelMenu, "Select Locator");
     if (menu == nullptr)
         return;
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     eduiMenuAddItem(
         menu, eduiItemCheckCreate(-1, attr, creature->locator == nullptr, 1, creatureEditor_cbSetLocator, "NONE"));
     i32 index = 0;
     for (NULISTLNK *link = NuLinkedListGetHead(creatureEditor_LocatorList()); link != nullptr;
          link = NuLinkedListGetNext(creatureEditor_LocatorList(), link)) {
         EDLOCATOR_s *locator = reinterpret_cast<EDLOCATOR_s *>(link);
-        void *locator_path = *reinterpret_cast<void **>(reinterpret_cast<u8 *>(locator) + 0x2c);
-        CreatureEditorRecord *current = creatureEditor_Current();
-        if (locator_path != current->path)
+        EDAIPATH_s *locator_path = locator->path_check.path;
+        EDCREATURE_s *current = creatureEditor_Current();
+        if (locator_path != current->path_check.path)
             continue;
-        const i32 selected = current->locator == link ? 1 : 0;
+        const i32 selected = current->locator == reinterpret_cast<EDLOCATOR_s *>(link) ? 1 : 0;
         eduiMenuAddItem(menu,
                         eduiItemCheckCreate(index, attr, selected, 1, creatureEditor_cbSetLocator, locator->name));
         if (selected)
@@ -3954,7 +3953,7 @@ static void creatureEditor_cbSelectTriggerArea(eduimenu_s *parent, eduiitem_s *,
     eduimenu_s *menu = eduiMenuCreate(220, 70, 240, 250, ed_fnt, creatureEditor_cbCancelMenu, "Select Trigger Area");
     if (menu == nullptr)
         return;
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     const i32 none_selected = creature->trigger_area == nullptr ? 1 : 0;
     eduiMenuAddItem(menu, eduiItemCheckCreate(-1, attr, none_selected, 1, creatureEditor_cbSetTriggerArea, "NONE"));
     if (none_selected)
@@ -3964,7 +3963,7 @@ static void creatureEditor_cbSelectTriggerArea(eduimenu_s *parent, eduiitem_s *,
     NULISTHDR *list = creatureEditor_AreaList();
     for (NULISTLNK *link = NuLinkedListGetHead(list); link != nullptr;
          link = NuLinkedListGetNext(creatureEditor_AreaList(), link), ++index) {
-        const i32 selected = creatureEditor_Current()->trigger_area == link ? 1 : 0;
+        const i32 selected = creatureEditor_Current()->trigger_area == reinterpret_cast<EDAIAREA_s *>(link) ? 1 : 0;
         eduiMenuAddItem(menu, eduiItemCheckCreate(index, attr, selected, 1, creatureEditor_cbSetTriggerArea,
                                                   reinterpret_cast<char *>(link) + 8));
         if (selected)
@@ -4557,10 +4556,10 @@ static i32 routeEditor_AddToRoute(EDAIPATHNODE_s *node, EDAIPATHNODE_s *other) {
 static void creatureEditor_cbSetType(eduimenu_s *, eduiitem_s *item, unsigned int) {
     if (item != nullptr)
         aieditorsettings.current_path_type = item->data;
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature == nullptr)
         return;
-    CreatureEditorRecord *nearest = *reinterpret_cast<CreatureEditorRecord **>(aieditor->unknown_3692c);
+    EDCREATURE_s *nearest = *reinterpret_cast<EDCREATURE_s **>(aieditor->unknown_3692c);
     if (creature != nearest)
         return;
     i32 type = aieditorsettings.current_path_type;
@@ -5435,7 +5434,7 @@ static void creatureEditor_cbRenameCreature(eduimenu_s *, eduiitem_s *item, unsi
         return;
     for (NULISTLNK *link = NuLinkedListGetHead(&aieditor->creatures); link != nullptr;
          link = NuLinkedListGetNext(&aieditor->creatures, link)) {
-        CreatureEditorRecord *other = reinterpret_cast<CreatureEditorRecord *>(link);
+        EDCREATURE_s *other = reinterpret_cast<EDCREATURE_s *>(link);
         if (NuStrICmp(other->name, name) == 0)
             return;
     }
@@ -5678,7 +5677,7 @@ static void DestroyAIPathNode(EDAIPATHNODE_s *node, EDAIPATH_s *path) {
 static void creatureEditor_cbSetScriptParam(eduimenu_s *menu, eduiitem_s *item, unsigned int) {
     if (item == nullptr)
         return;
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature == nullptr)
         return;
     i32 index = item->data;
@@ -6501,7 +6500,7 @@ extern "C" {
 }
 
 static bool creatureEditor_IsCurrentScript(char *name) {
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     return creature != nullptr && NuStrICmp(creature->script_name, name) == 0;
 }
 
@@ -13578,7 +13577,7 @@ extern "C" void areaEditorDrawAreas() {
         EDLOCATOR_s *locator = (EDLOCATOR_s *)NuLinkedListGetHead(&aieditor->locators);
         while (locator != nullptr) {
             locator->runtime_index = 0xff;
-            if (locator->path != nullptr) {
+            if (locator->path_check.path != nullptr) {
                 locator->runtime_index = locator_count++;
             }
             locator = (EDLOCATOR_s *)NuLinkedListGetNext(&aieditor->locators, &locator->link);
@@ -13586,23 +13585,23 @@ extern "C" void areaEditorDrawAreas() {
         EdFileWriteInt(locator_count);
         locator = (EDLOCATOR_s *)NuLinkedListGetHead(&aieditor->locators);
         while (locator != nullptr) {
-            if (locator->path != nullptr) {
+            if (locator->path_check.path != nullptr) {
                 EdFileWrite(locator->name, 16);
                 EdFileWriteFloat(locator->position.x);
                 EdFileWriteFloat(locator->position.y);
                 EdFileWriteFloat(locator->position.z);
                 EdFileWriteShort(locator->direction);
-                EdFileWriteChar(locator->path->draw_index);
+                EdFileWriteChar(locator->path_check.path->draw_index);
                 i32 connection_index = 0;
                 i32 connection_direction = 0;
-                AIPATH_s *path = path_system->paths[locator->path->draw_index];
+                AIPATH_s *path = path_system->paths[locator->path_check.path->draw_index];
                 for (i32 index = 0; index < path->connection_count; ++index) {
                     AIPATHCNX_s *connection = &path->connections[index];
-                    i32 first = locator->first_node->index;
-                    i32 second = locator->second_node->index;
+                    i32 first = locator->path_check.first->index;
+                    i32 second = locator->path_check.second->index;
                     if (connection->node_indices[0] == first && connection->node_indices[1] == second) {
                         connection_index = index;
-                        i32 angle = locator->path_angle;
+                        i32 angle = locator->path_check.angle;
                         i32 magnitude = angle < 0 ? -angle : angle;
                         if (magnitude > 0x3fff) {
                             connection_direction = 1;
@@ -13613,7 +13612,7 @@ extern "C" void areaEditorDrawAreas() {
                     }
                     if (connection->node_indices[0] == second && connection->node_indices[1] == first) {
                         connection_index = index;
-                        i32 angle = locator->path_angle;
+                        i32 angle = locator->path_check.angle;
                         i32 magnitude = angle < 0 ? -angle : angle;
                         if (magnitude > 0x3fff) {
                             connection_direction = 0;
@@ -13625,10 +13624,10 @@ extern "C" void areaEditorDrawAreas() {
                 }
                 EdFileWriteChar(connection_direction);
                 EdFileWriteShort(connection_index);
-                EdFileWriteFloat(locator->path_fraction);
-                EdFileWriteFloat(locator->path_width);
+                EdFileWriteFloat(locator->path_check.fraction);
+                EdFileWriteFloat(locator->path_check.width);
                 if (aidata_version > 14) {
-                    EdFileWriteInt(locator->path_angle);
+                    EdFileWriteInt(locator->path_check.angle);
                 }
             }
             locator = (EDLOCATOR_s *)NuLinkedListGetNext(&aieditor->locators, &locator->link);
@@ -13712,31 +13711,31 @@ extern "C" void areaEditorDrawAreas() {
     void locatorEditor_PathNodeMoved(EDAIPATHNODE_s *node) {
         EDLOCATOR_s *locator = (EDLOCATOR_s *)NuLinkedListGetHead(&aieditor->locators);
         while (locator != nullptr) {
-            if (locator->first_node == node || locator->second_node == node) {
+            if (locator->path_check.first == node || locator->path_check.second == node) {
                 NUVEC difference;
                 NUVEC direction;
                 NUVEC movement;
-                NuVecSub(&difference, &locator->second_node->position, &locator->first_node->position);
+                NuVecSub(&difference, &locator->path_check.second->position, &locator->path_check.first->position);
                 NuVecNorm(&direction, &difference);
                 f32 radius;
-                if (locator->path_fraction > 1.0f) {
-                    radius = locator->second_node->radius;
-                } else if (locator->path_fraction < 0.0f) {
-                    radius = locator->first_node->radius;
+                if (locator->path_check.fraction > 1.0f) {
+                    radius = locator->path_check.second->radius;
+                } else if (locator->path_check.fraction < 0.0f) {
+                    radius = locator->path_check.first->radius;
                 } else {
-                    radius = locator->second_node->radius * locator->path_fraction +
-                             locator->first_node->radius * (1.0f - locator->path_fraction);
+                    radius = locator->path_check.second->radius * locator->path_check.fraction +
+                             locator->path_check.first->radius * (1.0f - locator->path_check.fraction);
                 }
-                locator->position = locator->first_node->position;
+                locator->position = locator->path_check.first->position;
                 f32 normalized_x = direction.x;
                 direction.x = direction.z * radius;
                 direction.z = -normalized_x * radius;
-                NuVecScale(&movement, &difference, locator->path_fraction);
+                NuVecScale(&movement, &difference, locator->path_check.fraction);
                 NuVecAdd(&locator->position, &locator->position, &movement);
-                NuVecScale(&movement, &direction, locator->path_width);
+                NuVecScale(&movement, &direction, locator->path_check.width);
                 NuVecAdd(&locator->position, &locator->position, &movement);
                 locator->direction =
-                    NuAngAdd((i32)(NuAtan2(difference.x, difference.z) * 10430.378f), locator->path_angle);
+                    NuAngAdd((i32)(NuAtan2(difference.x, difference.z) * 10430.378f), locator->path_check.angle);
             }
             locator = (EDLOCATOR_s *)NuLinkedListGetNext(&aieditor->locators, &locator->link);
         }
@@ -13746,7 +13745,7 @@ extern "C" void areaEditorDrawAreas() {
         EDLOCATOR_s *locator = (EDLOCATOR_s *)NuLinkedListGetHead(&aieditor->locators);
         while (locator != nullptr) {
             EDLOCATOR_s *next = (EDLOCATOR_s *)NuLinkedListGetNext(&aieditor->locators, &locator->link);
-            if (locator->path == path) {
+            if (locator->path_check.path == path) {
                 DestroyLocator(locator);
                 if (aieditor->current_locator == locator) {
                     aieditor->current_locator = nullptr;
@@ -14478,10 +14477,10 @@ extern "C" {
         EDLOCATOR_s *locator = (EDLOCATOR_s *)NuLinkedListGetHead(&aieditor->locators);
         while (locator != nullptr) {
             EDLOCATOR_s *next = (EDLOCATOR_s *)NuLinkedListGetNext(&aieditor->locators, &locator->link);
-            if (locator->first_node == node || locator->second_node == node) {
-                pathEditor_OnPathCheck(&locator->position, (EDAIPATHCHECK_s *)locator->path_check,
+            if (locator->path_check.first == node || locator->path_check.second == node) {
+                pathEditor_OnPathCheck(&locator->position, &locator->path_check,
                                        aieditor->current_path, 0.0f);
-                if (!locator->on_path) {
+                if (!locator->path_check.on_path) {
                     DestroyLocator(locator);
                     if (aieditor->current_locator == locator) {
                         aieditor->current_locator = nullptr;
@@ -14698,12 +14697,12 @@ void locatorEditor_Enter(void) {
             strcpy(locator->name, source->name);
             path = pathEditor_GetPath((const char *)source->path_info.path);
             offset = 0.0f;
-            pathEditor_OnPathCheck(&locator->position, (EDAIPATHCHECK_s *)locator->path_check, path, offset);
-            while (!locator->on_path) {
+            pathEditor_OnPathCheck(&locator->position, &locator->path_check, path, offset);
+            while (!locator->path_check.on_path) {
                 offset += 0.01f;
-                pathEditor_OnPathCheck(&locator->position, (EDAIPATHCHECK_s *)locator->path_check, path, offset);
+                pathEditor_OnPathCheck(&locator->position, &locator->path_check, path, offset);
             }
-            locator->path_angle = NuAngSub(locator->direction, locator->path_angle);
+            locator->path_check.angle = NuAngSub(locator->direction, locator->path_check.angle);
         }
         for (i = 0; i < aieditor->ai_system->locator_set_count; ++i) {
             source_set = &aieditor->ai_system->locator_sets[i];
@@ -15049,7 +15048,7 @@ extern "C" {
             aieditor->ai_system->locator_count = 0;
             for (EDLOCATOR_s *locator = locator_head; locator != NULL;
                  locator = reinterpret_cast<EDLOCATOR_s *>(NuLinkedListGetNext(&aieditor->locators, &locator->link))) {
-                if (locator->path != NULL) {
+                if (locator->path_check.path != NULL) {
                     ++aieditor->ai_system->locator_count;
                 }
             }
@@ -15062,7 +15061,7 @@ extern "C" {
                      locator != NULL; locator = reinterpret_cast<EDLOCATOR_s *>(
                                           NuLinkedListGetNext(&aieditor->locators, &locator->link))) {
                     locator->runtime_index = 0xff;
-                    if (locator->path == NULL) {
+                    if (locator->path_check.path == NULL) {
                         continue;
                     }
                     locator->runtime_index = index;
@@ -15070,26 +15069,26 @@ extern "C" {
                     strcpy(runtime->name, locator->name);
                     runtime->position = locator->position;
                     runtime->direction = locator->direction;
-                    runtime->locator_flags = locator->path_angle;
-                    runtime->path_info.path = aieditor->ai_system->path_sys->paths[locator->path->draw_index];
-                    runtime->path_info.dist = locator->path_fraction;
-                    runtime->path_info.width = locator->path_width;
+                    runtime->locator_flags = locator->path_check.angle;
+                    runtime->path_info.path = aieditor->ai_system->path_sys->paths[locator->path_check.path->draw_index];
+                    runtime->path_info.dist = locator->path_check.fraction;
+                    runtime->path_info.width = locator->path_check.width;
                     AIPATH *path = runtime->path_info.path;
                     if (path != NULL && path->connection_count != 0) {
                         for (u32 connection_index = 0; connection_index < path->connection_count; ++connection_index) {
                             AIPATHCNX *connection = &path->connections[connection_index];
-                            i32 first = locator->first_node->index;
-                            i32 second = locator->second_node->index;
+                            i32 first = locator->path_check.first->index;
+                            i32 second = locator->path_check.second->index;
                             if (connection->node_indices[0] == first && connection->node_indices[1] == second) {
                                 runtime->path_info.connection = connection;
-                                runtime->path_info.direction = abs(locator->path_angle) > 0x3fff;
+                                runtime->path_info.direction = abs(locator->path_check.angle) > 0x3fff;
                                 break;
                             }
                             if (connection->node_indices[0] == second && connection->node_indices[1] == first) {
                                 runtime->path_info.connection = connection;
-                                runtime->path_info.dist = 1.0f - locator->path_fraction;
-                                runtime->path_info.width = -locator->path_width;
-                                runtime->path_info.direction = abs(locator->path_angle) <= 0x3fff;
+                                runtime->path_info.dist = 1.0f - locator->path_check.fraction;
+                                runtime->path_info.width = -locator->path_check.width;
+                                runtime->path_info.direction = abs(locator->path_check.angle) <= 0x3fff;
                                 break;
                             }
                         }
@@ -15142,11 +15141,11 @@ extern "C" {
                     }
                 }
             }
-            RebuildEditorCreature *creature_head =
-                reinterpret_cast<RebuildEditorCreature *>(NuLinkedListGetHead(&aieditor->creatures));
+            EDCREATURE_s *creature_head =
+                reinterpret_cast<EDCREATURE_s *>(NuLinkedListGetHead(&aieditor->creatures));
             aieditor->ai_system->creature_count = 0;
-            for (RebuildEditorCreature *creature = creature_head; creature != NULL;
-                 creature = reinterpret_cast<RebuildEditorCreature *>(
+            for (EDCREATURE_s *creature = creature_head; creature != NULL;
+                 creature = reinterpret_cast<EDCREATURE_s *>(
                      NuLinkedListGetNext(&aieditor->creatures, &creature->link))) {
                 ++aieditor->ai_system->creature_count;
             }
@@ -15155,9 +15154,9 @@ extern "C" {
                     AISysBufferAlloc(&aieditor->ai_system->storage_cursor, &aieditor->ai_system->storage_end,
                                      aieditor->ai_system->creature_count * sizeof(AICREATURE)));
                 i32 index = 0;
-                for (RebuildEditorCreature *creature =
-                         reinterpret_cast<RebuildEditorCreature *>(NuLinkedListGetHead(&aieditor->creatures));
-                     creature != NULL; creature = reinterpret_cast<RebuildEditorCreature *>(
+                for (EDCREATURE_s *creature =
+                         reinterpret_cast<EDCREATURE_s *>(NuLinkedListGetHead(&aieditor->creatures));
+                     creature != NULL; creature = reinterpret_cast<EDCREATURE_s *>(
                                            NuLinkedListGetNext(&aieditor->creatures, &creature->link))) {
                     AICREATURE *runtime = &aieditor->ai_system->creatures[index++];
                     strcpy(runtime->name, creature->name);
@@ -15494,7 +15493,7 @@ extern "C" {
 
 static void creatureEditor_cbDeleteCreature(eduimenu_s *, eduiitem_s *item, unsigned int) {
     if (item != nullptr && item->data != 0) {
-        CreatureEditorRecord *creature = creatureEditor_Current();
+        EDCREATURE_s *creature = creatureEditor_Current();
         if (creature != nullptr) {
             if (creature == creatureEditor_Nearest()) {
                 NuLinkedListRemove(&aieditor->creatures, &creature->link);
@@ -15909,7 +15908,7 @@ static void locatorEditor_cbSetLocatorSet(eduimenu_s *, eduiitem_s *item, u32) {
                 aieditor->current_locator_set = set;
                 aieditor->current_locator = set->locators[0];
                 if (aieditor->current_locator != nullptr) {
-                    aieditor->current_path = aieditor->current_locator->path;
+                    aieditor->current_path = aieditor->current_locator->path_check.path;
                     edcamSetPos(&aieditor->current_locator->position);
                 }
             }
@@ -15950,12 +15949,12 @@ static void locatorEditor_cbCreateLocatorSet(eduimenu_s *, eduiitem_s *, u32) {
 static void locatorEditor_cbDeleteLocator(eduimenu_s *, eduiitem_s *item, u32) {
     if (item != nullptr && item->data != 0 && aieditor->current_locator != nullptr &&
         aieditor->current_locator == aieditor->nearest_locator) {
-        EDCREATURELOCATOR_s *creature = (EDCREATURELOCATOR_s *)NuLinkedListGetHead(&aieditor->creatures);
+        EDCREATURE_s *creature = (EDCREATURE_s *)NuLinkedListGetHead(&aieditor->creatures);
         while (creature != nullptr) {
             if (creature->locator == aieditor->current_locator) {
                 creature->locator = nullptr;
             }
-            creature = (EDCREATURELOCATOR_s *)NuLinkedListGetNext(&aieditor->creatures, &creature->link);
+            creature = (EDCREATURE_s *)NuLinkedListGetNext(&aieditor->creatures, &creature->link);
         }
         DestroyLocator(aieditor->current_locator);
         aieditor->current_locator = nullptr;
@@ -15994,7 +15993,7 @@ locatorEditor_cbAddLocatorsByNameYesNo(eduimenu_s *, eduiitem_s *item, u32) {
         }
         aieditor->current_locator = aieditor->current_locator_set->locators[0];
         if (aieditor->current_locator != nullptr) {
-            aieditor->current_path = aieditor->current_locator->path;
+            aieditor->current_path = aieditor->current_locator->path_check.path;
             edcamSetPos(&aieditor->current_locator->position);
         }
     }
@@ -16006,7 +16005,7 @@ static void areaEditor_cbDeleteArea(eduimenu_s *menu, eduiitem_s *, unsigned int
     if (menu != NULL && menu->field_0c != NULL && area_selected() != NULL && area_selected() == area_hovered()) {
         for (NULISTLNK *link = NuLinkedListGetHead(&aieditor->creatures); link != NULL;
              link = NuLinkedListGetNext(&aieditor->creatures, link)) {
-            CreatureEditorRecord *creature = reinterpret_cast<CreatureEditorRecord *>(link);
+            EDCREATURE_s *creature = reinterpret_cast<EDCREATURE_s *>(link);
             EDAIAREA_s *selected = area_selected();
             if (creature->trigger_area == selected)
                 creature->trigger_area = NULL;
@@ -16191,17 +16190,17 @@ extern "C" {
         i32 count = 0;
         for (NULISTLNK *link = NuLinkedListGetHead(&aieditor->creatures); link != nullptr;
              link = NuLinkedListGetNext(&aieditor->creatures, link)) {
-            CreatureEditorRecord *creature = reinterpret_cast<CreatureEditorRecord *>(link);
-            if (creature->path != nullptr && GlobalCharacterNameFn(creature->character_type) != nullptr)
+            EDCREATURE_s *creature = reinterpret_cast<EDCREATURE_s *>(link);
+            if (creature->path_check.path != nullptr && GlobalCharacterNameFn(creature->character_type) != nullptr)
                 ++count;
         }
         EdFileWriteInt(count);
 
         for (NULISTLNK *link = NuLinkedListGetHead(&aieditor->creatures); link != nullptr;
              link = NuLinkedListGetNext(&aieditor->creatures, link)) {
-            CreatureEditorRecord *creature = reinterpret_cast<CreatureEditorRecord *>(link);
+            EDCREATURE_s *creature = reinterpret_cast<EDCREATURE_s *>(link);
             char *character_name = GlobalCharacterNameFn(creature->character_type);
-            if (creature->path == nullptr || character_name == nullptr)
+            if (creature->path_check.path == nullptr || character_name == nullptr)
                 continue;
 
             EdFileWrite(creature->name, 0x10);
@@ -16223,8 +16222,8 @@ extern "C" {
             EdFileWriteFloat(creature->z_spacing);
             EdFileWriteInt(creature->flags);
 
-            EdFileWriteChar(reinterpret_cast<EDAIPATH_s *>(creature->path)->draw_index);
-            AIPATH *runtime_path = system->paths[reinterpret_cast<EDAIPATH_s *>(creature->path)->draw_index];
+            EdFileWriteChar(creature->path_check.path->draw_index);
+            AIPATH *runtime_path = system->paths[creature->path_check.path->draw_index];
             EDAIPATHCHECK_s *check = reinterpret_cast<EDAIPATHCHECK_s *>(reinterpret_cast<u8 *>(creature) + 0x38);
             i16 connection_index = 0;
             i32 direction = 0;
@@ -16407,8 +16406,7 @@ extern "C" {
             EDCREATURE_s *creature = reinterpret_cast<EDCREATURE_s *>(link);
             if (!creatureEditor_IsSelectable(creature))
                 continue;
-            CreatureEditorRecord *record = reinterpret_cast<CreatureEditorRecord *>(creature);
-            u8 *model = reinterpret_cast<u8 *>(GlobalCharacterHGobjFn(record->character_type));
+            u8 *model = reinterpret_cast<u8 *>(GlobalCharacterHGobjFn(creature->character_type));
             f32 height = 0.4f;
             f32 min_height = 0.0f;
             f32 radius = 0.4f;
@@ -16418,14 +16416,14 @@ extern "C" {
                 radius = *reinterpret_cast<f32 *>(model + 0x1cc);
             }
             NUVEC delta;
-            f32 distance = NuVecXZDistSqr(&aieditor->camera_position, &record->position, &delta);
+            f32 distance = NuVecXZDistSqr(&aieditor->camera_position, &creature->position, &delta);
             if (!(distance < nearest_distance))
                 continue;
             if (use_radius != 0) {
-                f32 lower = record->position.y + min_height;
-                if (lower > record->position.y) {
-                    height += lower - record->position.y;
-                    lower = record->position.y;
+                f32 lower = creature->position.y + min_height;
+                if (lower > creature->position.y) {
+                    height += lower - creature->position.y;
+                    lower = creature->position.y;
                 }
                 if (!(distance < radius * radius))
                     continue;
@@ -16447,7 +16445,7 @@ extern "C" {
 static void locatorEditor_FocusCurrent() {
     EDLOCATOR_s *next = aieditor->current_locator;
     if (next != nullptr) {
-        aieditor->current_path = next->path;
+        aieditor->current_path = next->path_check.path;
         edcamSetPos(&next->position);
     }
 }
@@ -16456,7 +16454,7 @@ static void locatorEditor_ApplyRotation() {
     EDLOCATOR_s *current = aieditor->current_locator;
     if (current != nullptr && aieditor->nearest_locator == current) {
         current->direction = aieditorsettings.area_rotation;
-        current->path_angle =
+        current->path_check.angle =
             NuAngSub(current->direction, *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(aieditor) + 0x60));
     }
 }
@@ -16523,15 +16521,15 @@ eduimenu_s *locatorEditor_Process(nupad_s *pad) {
         if (aieditor->nearest_locator != nullptr) {
             if ((pad->digital_buttons_pressed & 0x40) != 0) {
                 aieditor->current_locator = aieditor->nearest_locator;
-                aieditor->current_path = aieditor->current_locator->path;
+                aieditor->current_path = aieditor->current_locator->path_check.path;
                 aieditorsettings.area_rotation = aieditor->current_locator->direction;
                 edcamSetPos(&aieditor->current_locator->position);
             } else if (aieditor->current_locator != nullptr &&
                        *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(aieditor) + 0x48) != 0) {
                 EDLOCATOR_s *locator = aieditor->current_locator;
                 locator->position = aieditor->camera_position;
-                memcpy(locator->path_check, reinterpret_cast<u8 *>(aieditor) + 0x48, 0x1c);
-                locator->path_angle = NuAngSub(locator->direction, locator->path_angle);
+                memcpy(&locator->path_check, reinterpret_cast<u8 *>(aieditor) + 0x48, 0x1c);
+                locator->path_check.angle = NuAngSub(locator->direction, locator->path_check.angle);
             } else if (aieditor->current_locator != nullptr) {
                 edcamSetPos(&aieditor->current_locator->position);
             }
@@ -16575,8 +16573,8 @@ eduimenu_s *locatorEditor_Process(nupad_s *pad) {
                 } while (other != nullptr);
                 strcpy(aieditor->current_locator->name, name);
                 locator = aieditor->current_locator;
-                memcpy(locator->path_check, reinterpret_cast<u8 *>(aieditor) + 0x48, 0x1c);
-                locator->path_angle = NuAngSub(locator->direction, locator->path_angle);
+                memcpy(&locator->path_check, reinterpret_cast<u8 *>(aieditor) + 0x48, 0x1c);
+                locator->path_check.angle = NuAngSub(locator->direction, locator->path_check.angle);
                 if (previous != nullptr && aieditor->current_locator != previous) {
                     AddLocatorToSet(aieditor->current_locator_set, aieditor->current_locator, previous);
                 } else {
@@ -16744,7 +16742,7 @@ eduimenu_s *locatorEditor_Process(nupad_s *pad) {
         if (before != nullptr && before != nearest) {
             if (AddLocatorToSet(set, nearest, before) != 0) {
                 aieditor->current_locator = nearest;
-                aieditor->current_path = nearest->path;
+                aieditor->current_path = nearest->path_check.path;
                 aieditorsettings.area_rotation = nearest->direction;
                 edcamSetPos(&nearest->position);
             }
@@ -16759,7 +16757,7 @@ eduimenu_s *locatorEditor_Process(nupad_s *pad) {
 
 extern "C" {
     void aieditor_SetCurrentScript(char *name,
-                                                                            const AIEditorScriptSelection *selection) {
+                                                                            const EDCREATURE_s *selection) {
         if (NuStrICmp(name, aieditorsettings.current_script_name) != 0) {
             strcpy(aieditorsettings.current_script_name, name);
         }
@@ -16795,21 +16793,19 @@ void creatureEditor_Enter() {
     if (system != nullptr) {
         for (i32 i = 0; i < system->creature_count; ++i, system = aieditor->ai_system) {
             AICREATURE *source = &system->creatures[i];
-            CreatureEditorRecord *creature =
-                (CreatureEditorRecord *)CreateCreature(source->type, &source->pos, source->y_rot);
+            EDCREATURE_s *creature = CreateCreature(source->type, &source->pos, source->y_rot);
             if (creature == nullptr)
                 continue;
             EDAIPATH_s *path = pathEditor_GetPath(reinterpret_cast<const char *>(source->path_info.path));
             f32 tolerance = 0.0f;
-            auto creature_path_check = creature->path_check;
+            EDAIPATHCHECK_s *creature_path_check = &creature->path_check;
             for (;;) {
-                pathEditor_OnPathCheck(&creature->position, (EDAIPATHCHECK_s *)creature_path_check, path, tolerance);
-                if (*reinterpret_cast<i32 *>(creature_path_check) != 0)
+                pathEditor_OnPathCheck(&creature->position, creature_path_check, path, tolerance);
+                if (creature_path_check->on_path != 0)
                     break;
                 tolerance += 0.01f;
             }
-            i32 *path_angle = reinterpret_cast<i32 *>(creature->path_check + 0x18);
-            *path_angle = NuAngSub(creature->angle, *path_angle);
+            creature->path_check.angle = NuAngSub(creature->angle, creature->path_check.angle);
             strcpy(creature->name, source->name);
             strcpy(creature->script_name, source->script_name);
             creature->set = source->set;
@@ -16830,13 +16826,13 @@ void creatureEditor_Enter() {
                 }
             }
             if (source->area != nullptr) {
-                EditorNamedEntry *area = (EditorNamedEntry *)NuLinkedListGetHead(&aieditor->area_list);
+                EDAIAREA_s *area = (EDAIAREA_s *)NuLinkedListGetHead(&aieditor->area_list);
                 while (area != nullptr) {
                     if (NuStrICmp(area->name, source->area->name) == 0) {
                         creature->trigger_area = area;
                         break;
                     }
-                    area = (EditorNamedEntry *)NuLinkedListGetNext(&aieditor->area_list, &area->link);
+                    area = (EDAIAREA_s *)NuLinkedListGetNext(&aieditor->area_list, &area->link);
                 }
             }
             if (source->locator != nullptr) {
@@ -16863,14 +16859,14 @@ void creatureEditor_Enter() {
             if (source->activate_type == 1) {
                 creature->activation = 0;
                 if (source->activate_area != nullptr) {
-                    EditorNamedEntry *area = (EditorNamedEntry *)NuLinkedListGetHead(&aieditor->area_list);
+                    EDAIAREA_s *area = (EDAIAREA_s *)NuLinkedListGetHead(&aieditor->area_list);
                     while (area != nullptr) {
                         if (NuStrICmp(area->name, source->activate_area->name) == 0) {
                             creature->activation_area = area;
                             creature->activation = 1;
                             break;
                         }
-                        area = (EditorNamedEntry *)NuLinkedListGetNext(&aieditor->area_list, &area->link);
+                        area = (EDAIAREA_s *)NuLinkedListGetNext(&aieditor->area_list, &area->link);
                     }
                 }
             }
@@ -16891,14 +16887,14 @@ void creatureEditor_Enter() {
     if (ClearAICreaturesFn != nullptr)
         ClearAICreaturesFn();
     if (aieditorsettings.current_area_name[0] != 0) {
-        CreatureEditorRecord *creature = (CreatureEditorRecord *)NuLinkedListGetHead(&aieditor->creatures);
+        EDCREATURE_s *creature = (EDCREATURE_s *)NuLinkedListGetHead(&aieditor->creatures);
         while (creature != nullptr) {
             if (NuStrICmp(creature->name, aieditorsettings.current_area_name) == 0) {
                 aieditor->mode_selection_36930 = (EditorNamedEntry *)creature;
-                aieditor_SetCurrentScript(creature->script_name, (AIEditorScriptSelection *)creature);
+                aieditor_SetCurrentScript(creature->script_name, creature);
                 break;
             }
-            creature = (CreatureEditorRecord *)NuLinkedListGetNext(&aieditor->creatures, &creature->link);
+            creature = (EDCREATURE_s *)NuLinkedListGetNext(&aieditor->creatures, &creature->link);
         }
     }
 }
@@ -16906,7 +16902,7 @@ void creatureEditor_Enter() {
 static void creatureEditor_cbResetParams(eduimenu_s *menu,
                                                                                            eduiitem_s *, unsigned int) {
     aieditor_SetCurrentScript(aieditorsettings.current_script_name, nullptr);
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature != nullptr) {
         creature->flags &= ~0x1e;
         for (i32 index = 0; index < 4; index++)
@@ -16949,7 +16945,7 @@ extern "C" {
         NULISTHDR *list = &aieditor->creatures;
         for (NULISTLNK *link = NuLinkedListGetHead(list); link != nullptr;
              link = NuLinkedListGetNext(&aieditor->creatures, link)) {
-            CreatureEditorRecord *record = reinterpret_cast<CreatureEditorRecord *>(link);
+            EDCREATURE_s *record = reinterpret_cast<EDCREATURE_s *>(link);
             EDAIPATHCHECK_s *check = reinterpret_cast<EDAIPATHCHECK_s *>(reinterpret_cast<u8 *>(record) + 0x38);
             if (check->first != node && check->second != node)
                 continue;
@@ -17371,7 +17367,7 @@ extern "C" {
     void creatureEditor_PathNodeDeleted(EDAIPATHNODE_s *node) {
         for (NULISTLNK *link = NuLinkedListGetHead(&aieditor->creatures); link != nullptr;) {
             NULISTLNK *next = NuLinkedListGetNext(&aieditor->creatures, link);
-            CreatureEditorRecord *record = reinterpret_cast<CreatureEditorRecord *>(link);
+            EDCREATURE_s *record = reinterpret_cast<EDCREATURE_s *>(link);
             EDAIPATHCHECK_s *check = reinterpret_cast<EDAIPATHCHECK_s *>(reinterpret_cast<u8 *>(record) + 0x38);
             if (check->first == node || check->second == node) {
                 pathEditor_OnPathCheck(&record->position, check, aieditor->current_path, 0.0f);
@@ -17445,8 +17441,8 @@ extern "C" {
     void creatureEditor_PathDeleted(EDAIPATH_s *path) {
         for (NULISTLNK *link = NuLinkedListGetHead(&aieditor->creatures); link != nullptr;) {
             NULISTLNK *next = NuLinkedListGetNext(&aieditor->creatures, link);
-            CreatureEditorRecord *record = reinterpret_cast<CreatureEditorRecord *>(link);
-            if (record->path == path) {
+            EDCREATURE_s *record = reinterpret_cast<EDCREATURE_s *>(link);
+            if (record->path_check.path == path) {
                 NuLinkedListRemove(&aieditor->creatures, link);
                 memset(record, 0, sizeof(*record));
                 NuLinkedListAppend(&aieditor->free_creatures, link);
@@ -17590,37 +17586,35 @@ void creatureEditor_Render(i32 x, i32 y, float xscale, float yscale) {
 
     for (NULISTLNK *link = NuLinkedListGetHead(&aieditor->creatures); link != nullptr;
          link = NuLinkedListGetNext(&aieditor->creatures, link)) {
-        u8 *record = reinterpret_cast<u8 *>(link);
-        EDCREATURE_s *creature = reinterpret_cast<EDCREATURE_s *>(record);
-        i32 render_colour =
-            record == reinterpret_cast<u8 *>(aieditor->mode_selection_36930)
-                ? (record == *reinterpret_cast<u8 **>(aieditor->unknown_3692c) ? 0xff0000ff : 0x800000ff)
-                : (record == *reinterpret_cast<u8 **>(aieditor->unknown_3692c) ? -1 : 0);
-        for (i32 group = 0; group < record[0x5b]; ++group, render_colour = 0) {
-            u32 valid_positions = *reinterpret_cast<u32 *>(record + 0x54);
+        EDCREATURE_s *creature = reinterpret_cast<EDCREATURE_s *>(link);
+        i32 render_colour = creature == creatureEditor_Current()
+                                ? (creature == creatureEditor_Nearest() ? 0xff0000ff : 0x800000ff)
+                                : (creature == creatureEditor_Nearest() ? -1 : 0);
+        for (i32 group = 0; group < creature->group_count; ++group, render_colour = 0) {
+            u32 valid_positions = creature->valid_positions;
             if (!((static_cast<u64>(valid_positions) >> group) & 1) || !creatureEditor_IsSelectable(creature)) {
                 continue;
             }
             nuvec_s position;
             creatureEditor_CalculatePos(creature, group, &position, 0);
-            i16 angle = *reinterpret_cast<i16 *>(record + 0x34);
-            i16 type = *reinterpret_cast<i16 *>(record + 0x58);
+            i16 angle = creature->angle;
+            i16 type = creature->character_type;
             GlobalCharacterRenderFn(&position, angle, type, render_colour, creature);
-            EDLOCATOR_s *locator = *reinterpret_cast<EDLOCATOR_s **>(record + 0x84);
+            EDLOCATOR_s *locator = creature->locator;
             if (locator != nullptr) {
                 NURND_VERTEX3D line[2];
                 line[0].colour = render_colour;
                 line[1].colour = render_colour;
-                line[0].position = *reinterpret_cast<nuvec_s *>(record + 0x28);
+                line[0].position = creature->position;
                 line[1].position = locator->position;
                 AiRndrLine3d(line, nullptr, nullptr);
             }
-            EDLOCATOR_s *respawn = *reinterpret_cast<EDLOCATOR_s **>(record + 0x88);
+            EDLOCATOR_s *respawn = creature->respawn_locator;
             if (respawn != nullptr) {
                 NURND_VERTEX3D line[2];
                 line[0].colour = render_colour + 0x8000;
                 line[1].colour = render_colour + 0x8000;
-                line[0].position = *reinterpret_cast<nuvec_s *>(record + 0x28);
+                line[0].position = creature->position;
                 line[1].position = respawn->position;
                 line[0].position.y += 0.1f;
                 line[1].position.y += 0.1f;
@@ -17642,59 +17636,58 @@ void creatureEditor_Render(i32 x, i32 y, float xscale, float yscale) {
 }
 
 static void creatureEditor_Updated(EDCREATURE_s *creature) {
-    CreatureEditorRecord *record = reinterpret_cast<CreatureEditorRecord *>(creature);
     nuvec_s position;
-    record->valid_positions = 1;
-    for (i32 i = 1; i < record->group_count; ++i) {
+    creature->valid_positions = 1;
+    for (i32 i = 1; i < creature->group_count; ++i) {
         if (creatureEditor_CalculatePos(creature, i, &position, 1)) {
-            record->valid_positions |= static_cast<u32>(1ULL << i);
+            creature->valid_positions |= static_cast<u32>(1ULL << i);
         }
     }
 }
 
 static void creatureEditor_ApplyRotation() {
-    CreatureEditorRecord *selected = creatureEditor_Current();
-    CreatureEditorRecord *hover = *reinterpret_cast<CreatureEditorRecord **>(aieditor->unknown_3692c);
+    EDCREATURE_s *selected = creatureEditor_Current();
+    EDCREATURE_s *hover = *reinterpret_cast<EDCREATURE_s **>(aieditor->unknown_3692c);
     if (selected != nullptr) {
         if (selected == hover) {
             selected->angle = aieditorsettings.area_rotation;
-            EDAIPATHCHECK_s *check = reinterpret_cast<EDAIPATHCHECK_s *>(selected->path_check);
+            EDAIPATHCHECK_s *check = &selected->path_check;
             check->angle = NuAngSub(aieditorsettings.area_rotation,
                                     reinterpret_cast<EDAIPATHCHECK_s *>(reinterpret_cast<u8 *>(aieditor) + 0x48)->angle);
-            creatureEditor_Updated(reinterpret_cast<EDCREATURE_s *>(creatureEditor_Current()));
+            creatureEditor_Updated(creatureEditor_Current());
         }
     }
 }
 
 static void creatureEditor_cb_zspacing(eduimenu_s *, eduiitem_s *item, unsigned int) {
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature != nullptr) {
         creature->z_spacing = reinterpret_cast<edui_slider_s *>(item)->value;
-        creatureEditor_Updated(reinterpret_cast<EDCREATURE_s *>(creature));
+        creatureEditor_Updated(creature);
     }
 }
 
 static void creatureEditor_cb_xspacing(eduimenu_s *, eduiitem_s *item, unsigned int) {
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature != nullptr) {
         creature->x_spacing = reinterpret_cast<edui_slider_s *>(item)->value;
-        creatureEditor_Updated(reinterpret_cast<EDCREATURE_s *>(creature));
+        creatureEditor_Updated(creature);
     }
 }
 
 static void creatureEditor_cb_nacross(eduimenu_s *, eduiitem_s *item, unsigned int) {
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature != nullptr) {
         creature->across_count = static_cast<i32>(reinterpret_cast<edui_slider_s *>(item)->value);
-        creatureEditor_Updated(reinterpret_cast<EDCREATURE_s *>(creatureEditor_Current()));
+        creatureEditor_Updated(creatureEditor_Current());
     }
 }
 
 static void creatureEditor_cb_ngroup(eduimenu_s *, eduiitem_s *item, unsigned int) {
-    CreatureEditorRecord *creature = creatureEditor_Current();
+    EDCREATURE_s *creature = creatureEditor_Current();
     if (creature != nullptr) {
         creature->group_count = static_cast<i32>(reinterpret_cast<edui_slider_s *>(item)->value);
-        creatureEditor_Updated(reinterpret_cast<EDCREATURE_s *>(creatureEditor_Current()));
+        creatureEditor_Updated(creatureEditor_Current());
     }
 }
 
@@ -17714,7 +17707,7 @@ eduimenu_s *creatureEditor_Process(nupad_s *pad) {
                         eduiItemSelCreate(1, attr, 0, 0, aieditor_cbMovePlayer, const_cast<char *>("Move Player")));
         eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, creatureEditor_cbSelectType,
                                                 const_cast<char *>("Select Creature Type")));
-        CreatureEditorRecord *creature = creatureEditor_Current();
+        EDCREATURE_s *creature = creatureEditor_Current();
         if (creature != nullptr) {
             if (AIScriptNameFromIx(aieditor->ai_system, 0) != nullptr) {
                 eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, creatureEditor_cbSelectScript,
@@ -17758,11 +17751,11 @@ eduimenu_s *creatureEditor_Process(nupad_s *pad) {
     }
 
     if ((pad->digital_buttons & 0x40) != 0) {
-        CreatureEditorRecord *nearest = *reinterpret_cast<CreatureEditorRecord **>(aieditor->unknown_3692c);
+        EDCREATURE_s *nearest = *reinterpret_cast<EDCREATURE_s **>(aieditor->unknown_3692c);
         if (nearest == nullptr) {
             if ((pad->digital_buttons_pressed & 0x40) != 0 &&
                 reinterpret_cast<EDAIPATHCHECK_s *>(reinterpret_cast<u8 *>(aieditor) + 0x48)->on_path != 0) {
-                CreatureEditorRecord *previous = creatureEditor_Current();
+                EDCREATURE_s *previous = creatureEditor_Current();
 
                 i32 set = 0;
                 if (previous != nullptr) {
@@ -17777,8 +17770,8 @@ eduimenu_s *creatureEditor_Process(nupad_s *pad) {
                 }
 
                 AIEDITOR_RENDER_STATE *context = aieditor;
-                CreatureEditorRecord *created = static_cast<CreatureEditorRecord *>(CreateCreature(
-                    aieditorsettings.current_path_type, &aieditor->camera_position, aieditorsettings.area_rotation));
+                EDCREATURE_s *created = CreateCreature(aieditorsettings.current_path_type, &aieditor->camera_position,
+                                                       aieditorsettings.area_rotation);
                 context->mode_selection_36930 = reinterpret_cast<EditorNamedEntry *>(created);
                 created = creatureEditor_Current();
                 if (created != nullptr) {
@@ -17788,7 +17781,7 @@ eduimenu_s *creatureEditor_Process(nupad_s *pad) {
                         bool in_use = false;
                         for (NULISTLNK *link = NuLinkedListGetHead(&aieditor->creatures); link != nullptr;
                              link = NuLinkedListGetNext(&aieditor->creatures, link)) {
-                            if (NuStrICmp(name, reinterpret_cast<CreatureEditorRecord *>(link)->name) != 0) {
+                            if (NuStrICmp(name, reinterpret_cast<EDCREATURE_s *>(link)->name) != 0) {
                                 continue;
                             }
                             in_use = true;
@@ -17804,35 +17797,35 @@ eduimenu_s *creatureEditor_Process(nupad_s *pad) {
                     memcpy(created->script_params, aieditorsettings.current_script_params,
                            sizeof(created->script_params));
                     created->flags = (created->flags & ~0x1eu) | aieditorsettings.current_script_flags;
-                    created->path = aieditor->current_path;
-                    EDAIPATHCHECK_s *dst = reinterpret_cast<EDAIPATHCHECK_s *>(created->path_check);
+                    created->path_check.path = aieditor->current_path;
+                    EDAIPATHCHECK_s *dst = &created->path_check;
                     *dst = *reinterpret_cast<EDAIPATHCHECK_s *>(reinterpret_cast<u8 *>(aieditor) + 0x48);
                     dst->angle = NuAngSub(created->angle, dst->angle);
                     creatureEditor_Current()->set = set;
-                    creatureEditor_Updated(reinterpret_cast<EDCREATURE_s *>(creatureEditor_Current()));
+                    creatureEditor_Updated(creatureEditor_Current());
                 }
             }
         } else {
             if (pad->digital_buttons_pressed & 0x40) {
                 aieditor->mode_selection_36930 = reinterpret_cast<EditorNamedEntry *>(nearest);
-                aieditor->current_path = reinterpret_cast<EDAIPATH_s *>(nearest->path);
+                aieditor->current_path = nearest->path_check.path;
                 aieditorsettings.area_rotation = nearest->angle;
                 edcamSetPos(&nearest->position);
-                CreatureEditorRecord *current = creatureEditor_Current();
+                EDCREATURE_s *current = creatureEditor_Current();
                 aieditorsettings.current_path_type = current->character_type;
                 aieditor_SetCurrentScript(current->script_name,
-                                          reinterpret_cast<const AIEditorScriptSelection *>(current));
+                                          current);
             } else {
-                CreatureEditorRecord *selected = creatureEditor_Current();
+                EDCREATURE_s *selected = creatureEditor_Current();
                 if (selected != nullptr) {
                     EDAIPATHCHECK_s *check =
                         reinterpret_cast<EDAIPATHCHECK_s *>(reinterpret_cast<u8 *>(aieditor) + 0x48);
                     if (check->on_path != 0) {
                         selected->position = aieditor->camera_position;
-                        EDAIPATHCHECK_s *dst = reinterpret_cast<EDAIPATHCHECK_s *>(selected->path_check);
+                        EDAIPATHCHECK_s *dst = &selected->path_check;
                         *dst = *check;
                         dst->angle = NuAngSub(selected->angle, dst->angle);
-                        creatureEditor_Updated(reinterpret_cast<EDCREATURE_s *>(creatureEditor_Current()));
+                        creatureEditor_Updated(creatureEditor_Current());
                     } else {
                         edcamSetPos(&selected->position);
                     }
@@ -17841,8 +17834,8 @@ eduimenu_s *creatureEditor_Process(nupad_s *pad) {
         }
     } else {
         if (pad->digital_buttons_pressed & 0x10) {
-            CreatureEditorRecord *selected = creatureEditor_Current();
-            CreatureEditorRecord *nearest = *reinterpret_cast<CreatureEditorRecord **>(aieditor->unknown_3692c);
+            EDCREATURE_s *selected = creatureEditor_Current();
+            EDCREATURE_s *nearest = *reinterpret_cast<EDCREATURE_s **>(aieditor->unknown_3692c);
             if (selected == nullptr) {
                 aieditor->mode_selection_36930 = nullptr;
             } else if (selected == nearest) {
@@ -17861,16 +17854,16 @@ eduimenu_s *creatureEditor_Process(nupad_s *pad) {
                     aieditor->mode_selection_36930 = nullptr;
                 else if (selected->respawn_locator == locator)
                     selected->respawn_locator = nullptr;
-                else if (selected->path == locator->path)
+                else if (selected->path_check.path == locator->path_check.path)
                     selected->respawn_locator = locator;
             }
         } else if (pad->digital_buttons_pressed & 0x20) {
-            CreatureEditorRecord *selected = creatureEditor_Current();
+            EDCREATURE_s *selected = creatureEditor_Current();
             EDLOCATOR_s *locator = aieditor->nearest_locator;
             if (locator != nullptr && selected != nullptr) {
                 if (selected->locator == locator)
                     selected->locator = nullptr;
-                else if (selected->path == locator->path)
+                else if (selected->path_check.path == locator->path_check.path)
                     selected->locator = locator;
             }
         } else {
@@ -17878,7 +17871,7 @@ eduimenu_s *creatureEditor_Process(nupad_s *pad) {
             if ((pad->digital_buttons_pressed & 0x1000) == 0 &&
                                      !((pad->digital_buttons & 0x100) != 0 && (pad->digital_buttons_pressed & 8) != 0)) {
                 if ((pad->digital_buttons & 0x100) != 0 && (pad->digital_buttons_pressed & 2) != 0) {
-                    CreatureEditorRecord *selected = creatureEditor_Current();
+                    EDCREATURE_s *selected = creatureEditor_Current();
                     if (selected != nullptr)
                         aieditor->mode_selection_36930 = reinterpret_cast<EditorNamedEntry *>(
                             NuLinkedListGetPrev(&aieditor->creatures, &selected->link));
@@ -17891,7 +17884,7 @@ eduimenu_s *creatureEditor_Process(nupad_s *pad) {
                     change_selection = true;
                 }
             } else {
-                CreatureEditorRecord *selected = creatureEditor_Current();
+                EDCREATURE_s *selected = creatureEditor_Current();
                 if (selected != nullptr)
                     aieditor->mode_selection_36930 = reinterpret_cast<EditorNamedEntry *>(
                         NuLinkedListGetNext(&aieditor->creatures, &selected->link));
@@ -17902,20 +17895,20 @@ eduimenu_s *creatureEditor_Process(nupad_s *pad) {
             }
 
             if (change_selection) {
-                CreatureEditorRecord *next = creatureEditor_Current();
+                EDCREATURE_s *next = creatureEditor_Current();
                 if (next != nullptr) {
-                    aieditor->current_path = reinterpret_cast<EDAIPATH_s *>(next->path);
+                    aieditor->current_path = next->path_check.path;
                     edcamSetPos(&next->position);
                     next = creatureEditor_Current();
                     aieditorsettings.current_path_type = next->character_type;
                     aieditor_SetCurrentScript(next->script_name,
-                                              reinterpret_cast<const AIEditorScriptSelection *>(next));
+                                              next);
                 }
             } else if ((pad->digital_buttons & 0x100) == 0) {
                 EDAIPATHCHECK_s *check = reinterpret_cast<EDAIPATHCHECK_s *>(reinterpret_cast<u8 *>(aieditor) + 0x48);
                 if (pad->digital_buttons & 0x2000) {
-                    CreatureEditorRecord *hover = *reinterpret_cast<CreatureEditorRecord **>(aieditor->unknown_3692c);
-                    CreatureEditorRecord *current = creatureEditor_Current();
+                    EDCREATURE_s *hover = *reinterpret_cast<EDCREATURE_s **>(aieditor->unknown_3692c);
+                    EDCREATURE_s *current = creatureEditor_Current();
                     if (current != nullptr && current == hover)
                         aieditorsettings.area_rotation = current->angle;
                     i32 &step = *reinterpret_cast<i32 *>(aieditor->unknown_36934);
@@ -17928,8 +17921,8 @@ eduimenu_s *creatureEditor_Process(nupad_s *pad) {
                     aieditorsettings.area_rotation = NuAngAdd(aieditorsettings.area_rotation, step);
                     creatureEditor_ApplyRotation();
                 } else if (pad->digital_buttons & 0x8000) {
-                    CreatureEditorRecord *hover = *reinterpret_cast<CreatureEditorRecord **>(aieditor->unknown_3692c);
-                    CreatureEditorRecord *current = creatureEditor_Current();
+                    EDCREATURE_s *hover = *reinterpret_cast<EDCREATURE_s **>(aieditor->unknown_3692c);
+                    EDCREATURE_s *current = creatureEditor_Current();
                     if (current != nullptr && current == hover)
                         aieditorsettings.area_rotation = current->angle;
                     i32 &step = *reinterpret_cast<i32 *>(aieditor->unknown_36934);
@@ -17970,33 +17963,32 @@ extern "C" {
 
         for (NULISTLNK *link = NuLinkedListGetHead(&aieditor->creatures); link != nullptr;
              link = NuLinkedListGetNext(&aieditor->creatures, link)) {
-            CreatureEditorRecord *record = reinterpret_cast<CreatureEditorRecord *>(link);
-            EDCREATURE_s *creature = reinterpret_cast<EDCREATURE_s *>(record);
-            for (i32 group = 0; group < record->group_count; ++group) {
+            EDCREATURE_s *creature = reinterpret_cast<EDCREATURE_s *>(link);
+            for (i32 group = 0; group < creature->group_count; ++group) {
                 NURND_VERTEX3D vertices[2];
                 vertices[0].colour = 0xffffffff;
                 vertices[1].colour = 0xffffffff;
-                if (((static_cast<u64>(record->valid_positions) >> group) & 1) == 0)
+                if (((static_cast<u64>(creature->valid_positions) >> group) & 1) == 0)
                     continue;
                 if (!creatureEditor_IsSelectable(creature))
                     continue;
 
                 NUVEC position;
                 creatureEditor_CalculatePos(creature, group, &position, 0);
-                GlobalCharacterRenderFn(&position, static_cast<i16>(record->angle), record->character_type, 0,
+                GlobalCharacterRenderFn(&position, static_cast<i16>(creature->angle), creature->character_type, 0,
                                         creature);
 
-                if (record->locator != nullptr) {
-                    EDLOCATOR_s *locator = reinterpret_cast<EDLOCATOR_s *>(record->locator);
-                    vertices[0].position = record->position;
+                if (creature->locator != nullptr) {
+                    EDLOCATOR_s *locator = reinterpret_cast<EDLOCATOR_s *>(creature->locator);
+                    vertices[0].position = creature->position;
                     vertices[1].position = locator->position;
                     AiRndrLine3d(vertices, nullptr, nullptr);
                 }
-                if (record->respawn_locator != nullptr) {
-                    EDLOCATOR_s *locator = reinterpret_cast<EDLOCATOR_s *>(record->respawn_locator);
+                if (creature->respawn_locator != nullptr) {
+                    EDLOCATOR_s *locator = reinterpret_cast<EDLOCATOR_s *>(creature->respawn_locator);
                     vertices[0].colour = 0x8000;
                     vertices[1].colour = 0x8000;
-                    vertices[0].position = record->position;
+                    vertices[0].position = creature->position;
                     vertices[1].position = locator->position;
                     vertices[0].position.y += 0.1f;
                     vertices[1].position.y += 0.1f;

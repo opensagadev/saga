@@ -1018,7 +1018,6 @@ struct DETONATOR_s {
     GAMEANTINODE_s *antinode; // 0x34, blocks AI paths while the detonator is armed
 };
 DECOMP_ASSERT(sizeof(DETONATOR_s) == 0x38, "DETONATOR_s size");
-struct EDCREATURE_s {};
 struct EPISODEDATA;
 struct EXPLOSION {
     i32 field_0x00;

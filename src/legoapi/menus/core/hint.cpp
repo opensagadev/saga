@@ -444,7 +444,6 @@ DECOMP_ASSERT(sizeof(api_aiactiondefs) == 0x294, "API action registry size");
 DECOMP_ASSERT(sizeof(api_aiconditiondefs) == 0x258, "API condition registry size");
 
 extern "C" {
-#include "legoapi/ai/core/ai_sys_stubs_types.h"
 } // extern "C"
 
 struct eduimenu_s;
