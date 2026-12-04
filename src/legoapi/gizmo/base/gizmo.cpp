@@ -670,16 +670,15 @@ void LoadGizmoSys(GIZMOSYS_s *gizmo_sys, void *world, char *config_file) {
 
                     i32 data_length = EdFileReadInt();
                     i32 type_id = GizmoGetTypeIDByName(gizmo_sys, gizmo_name);
-                    if (data_length > 0 && type_id >= 0 && type_id < gizmotypes->count &&
-                        gizmotypes->types[type_id].fns.load_fn != NULL &&
-                        gizmotypes->types[type_id].fns.load_fn(world, gizmo_sys->sets[type_id].unknown) != 0) {
-                        name_length = EdFileReadInt();
-                        continue;
-                    }
-
-                    while (data_length != 0) {
-                        EdFileReadChar();
-                        --data_length;
+                    if (data_length > 0) {
+                        if (type_id < 0 || type_id >= gizmotypes->count ||
+                            gizmotypes->types[type_id].fns.load_fn == NULL ||
+                            gizmotypes->types[type_id].fns.load_fn(world, gizmo_sys->sets[type_id].unknown) == 0) {
+                            while (data_length != 0) {
+                                EdFileReadChar();
+                                --data_length;
+                            }
+                        }
                     }
                     name_length = EdFileReadInt();
                 }
