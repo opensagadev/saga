@@ -728,7 +728,8 @@ static inline void Prepend16(NetMessage &message, i16 const &value) {
     }
 }
 
-static inline void PrependObjectCallHeader(NetMessage &outgoing, i16 object_id, i16 class_id, i32 call_id) {
+static inline void PrependObjectCallHeader(NetMessage &outgoing, i16 const &object_id, i16 const &class_id,
+                                           i32 call_id) {
     Prepend16(outgoing, class_id);
     Prepend16(outgoing, object_id);
     Prepend8(outgoing, static_cast<u8>(call_id));

@@ -6873,34 +6873,8 @@ i32 ANI_SimpleAni3PlayerV4Joint_Quat3(ani3_animheader_s *anim, f32 frame, nuanim
             } else {
                 for (i32 component = 0; component < 3; ++component) {
                     const u16 type = *curve_types++;
-                    if (type != 6) {
-                        const u32 constant = constants[type];
-                        output[component] = static_cast<f32>(constant) * anim->scale + anim->minimum;
-                    } else {
-                        const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-                        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-                        const f32 first_value = static_cast<f32>(first_word & 0xff);
-                        const f32 next_value = static_cast<f32>(next_word & 0xff);
-                        const u32 tangents = first_word >> 8;
-                        const f32 tangent_scale = 0.01587302f;
-                        const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
-                        f32 packed_value;
-                        if (quarter == 3) {
-                            const f32 interpolated = (next_value - first_value) * tangent0 + first_value;
-                            const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * tangent_scale;
-                            const i32 after_value = keys[key_stride * 2];
-                            const f32 next_interpolated = (after_value - next_value) * tangent1 + next_value;
-                            packed_value = (next_interpolated - interpolated) * fraction + interpolated;
-                        } else {
-                            const f32 tangent1 =
-                                static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * tangent_scale;
-                            packed_value = (next_value - first_value) * ((tangent1 - tangent0) * fraction + tangent0) +
-                                           first_value;
-                        }
-                        output[component] = packed_value * scale_min->scale + scale_min->minimum;
-                        keys += 4;
-                        ++scale_min;
-                    }
+                    output[component] =
+                        DecodeAni4Quat3Scalar(anim, key_stride, constants, type, quarter, fraction, keys, scale_min);
                 }
             }
         }
@@ -7480,39 +7454,8 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3(ani3_animheader_s *anim, f32 frame, 
             } else {
                 for (i32 component = 0; component < 3; ++component) {
                     const u16 type = curve_types[component];
-                    f32 sampled;
-                    if (type != 6) {
-                        const u32 constant = constants[type];
-                        sampled = static_cast<f32>(constant) * anim->scale + anim->minimum;
-                    } else {
-                        const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-                        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-                        const i32 first_value = first_word & 0xff;
-                        const i32 next_value = next_word & 0xff;
-                        const u32 tangents = first_word >> 8;
-                        const f32 tangent_scale = 0.01587302f;
-                        const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
-                        if (quarter == 3) {
-                            const f32 start = static_cast<f32>(first_value);
-                            const f32 next = static_cast<f32>(next_value);
-                            const f32 interpolated = (next - start) * tangent0 + start;
-                            const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * tangent_scale;
-                            const i32 after_value = keys[key_stride * 2];
-                            const f32 next_interpolated = (after_value - next) * tangent1 + next;
-                            const f32 packed_value = (next_interpolated - interpolated) * fraction + interpolated;
-                            sampled = packed_value * scale_min->scale + scale_min->minimum;
-                        } else {
-                            const f32 start = static_cast<f32>(first_value);
-                            const f32 next = static_cast<f32>(next_value);
-                            const f32 tangent1 =
-                                static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * tangent_scale;
-                            const f32 packed_value =
-                                (next - start) * ((tangent1 - tangent0) * fraction + tangent0) + start;
-                            sampled = packed_value * scale_min->scale + scale_min->minimum;
-                        }
-                        keys += 4;
-                        ++scale_min;
-                    }
+                    const f32 sampled =
+                        DecodeAni4Quat3Scalar(anim, key_stride, constants, type, quarter, fraction, keys, scale_min);
                     const f32 delta = sampled - output[component];
                     if (root_translation) {
                         reinterpret_cast<f32 *>(root_translation)[component] = component == 2 ? -sampled : sampled;
@@ -7630,35 +7573,8 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3W(ani3_animheader_s *anim, f32 frame,
             } else if (group != 1) {
                 for (i32 component = 0; component < 3; ++component) {
                     const u16 type = curve_types[component];
-                    f32 sampled;
-                    if (type != 6) {
-                        const u32 constant = constants[type];
-                        sampled = static_cast<f32>(constant) * anim->scale + anim->minimum;
-                    } else {
-                        const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-                        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-                        const f32 first_value = static_cast<f32>(first_word & 0xff);
-                        const f32 next_value = static_cast<f32>(next_word & 0xff);
-                        const u32 tangents = first_word >> 8;
-                        const f32 tangent_scale = 0.01587302f;
-                        const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
-                        f32 packed_value;
-                        if (quarter == 3) {
-                            const f32 interpolated = (next_value - first_value) * tangent0 + first_value;
-                            const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * tangent_scale;
-                            const i32 after_value = keys[key_stride * 2];
-                            const f32 next_interpolated = (after_value - next_value) * tangent1 + next_value;
-                            packed_value = (next_interpolated - interpolated) * fraction + interpolated;
-                        } else {
-                            const f32 tangent1 =
-                                static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * tangent_scale;
-                            packed_value = (next_value - first_value) * ((tangent1 - tangent0) * fraction + tangent0) +
-                                           first_value;
-                        }
-                        sampled = packed_value * scale_min->scale + scale_min->minimum;
-                        keys += 4;
-                        ++scale_min;
-                    }
+                    const f32 sampled =
+                        DecodeAni4Quat3Scalar(anim, key_stride, constants, type, quarter, fraction, keys, scale_min);
                     const f32 delta = sampled - output[component];
                     if (root_translation) {
                         reinterpret_cast<f32 *>(root_translation)[component] = component == 2 ? -sampled : sampled;
@@ -7782,42 +7698,8 @@ extern "C" {
                 } else if (group != 1) {
                     for (i32 component = 0; component < 3; ++component) {
                         const u16 type = curve_types[component];
-                        f32 decoded;
-                        if (type != 6) {
-                            const u32 constant = constants[type];
-                            decoded = static_cast<f32>(constant) * anim->scale + anim->minimum;
-                        } else {
-                            const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-                            const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-                            const i32 first_value = first_word & 0xff;
-                            const i32 next_value = next_word & 0xff;
-                            const u32 tangents = first_word >> 8;
-                            const f32 tangent_scale = 0.01587302f;
-                            const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
-                            f32 value;
-                            if (quarter == 3) {
-                                const f32 start = static_cast<f32>(first_value);
-                                const f32 next = static_cast<f32>(next_value);
-                                const f32 interpolated = (next - start) * tangent0 + start;
-                                const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * tangent_scale;
-                                const i32 after_value = keys[key_stride * 2];
-                                const f32 next_interpolated = (after_value - next) * tangent1 + next;
-                                const f32 packed_value = (next_interpolated - interpolated) * fraction + interpolated;
-                                value = packed_value * scale_min->scale + scale_min->minimum;
-                            } else {
-                                const f32 start = static_cast<f32>(first_value);
-                                const f32 next = static_cast<f32>(next_value);
-                                const f32 tangent1 =
-                                    static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) *
-                                    tangent_scale;
-                                const f32 packed_value =
-                                    (next - start) * ((tangent1 - tangent0) * fraction + tangent0) + start;
-                                value = packed_value * scale_min->scale + scale_min->minimum;
-                            }
-                            decoded = value;
-                            keys += 4;
-                            ++scale_min;
-                        }
+                        const f32 decoded = DecodeAni4Quat3Scalar(anim, key_stride, constants, type, quarter,
+                                                                  fraction, keys, scale_min);
                         const f32 delta = decoded - output[component];
                         if (root_translation != NULL) {
                             reinterpret_cast<f32 *>(root_translation)[component] = component == 2 ? -decoded : decoded;
@@ -19322,16 +19204,18 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
         NUDISPLAYLISTITEM *first_and_last[3];
         if (geometry->type == 0x8f) {
             DisplayListProcessFaceon(material, list, geometry, first_and_last, mtx, distance_alpha);
-        } else if (skin_matrices != NULL) {
+        } else if (skin_matrices == NULL) {
+            if (static_cast<i32>(material->shader_desc.flags) < 0 && geometry_index > 1 &&
+                (geometry[-2].type == 0xae || geometry[-2].type == 0xb0 || geometry[-2].type == 0xaf)) {
+                DisplayListProcessLightmapped(material, list, geometry, first_and_last, mtx, transform_packet,
+                                              distance_alpha);
+            } else {
+                DisplayListProcessRigid(material, list, geometry, first_and_last, mtx, transform_packet,
+                                        distance_alpha, shadow_caster);
+            }
+        } else {
             DisplayListProcessSkin(material, list, geometry, first_and_last, mtx, transform_packet, skin_matrices,
                                    blend_values, shadow_caster);
-        } else if (static_cast<i32>(material->shader_desc.flags) < 0 && geometry_index > 1 &&
-                   (geometry[-2].type == 0xae || geometry[-2].type == 0xb0 || geometry[-2].type == 0xaf)) {
-            DisplayListProcessLightmapped(material, list, geometry, first_and_last, mtx, transform_packet,
-                                          distance_alpha);
-        } else {
-            DisplayListProcessRigid(material, list, geometry, first_and_last, mtx, transform_packet, distance_alpha,
-                                    shadow_caster);
         }
     }
 
@@ -19767,17 +19651,13 @@ void NuDynamicLight::addShadowCasterScene(nugscn_s *scene) {
         if (set.scene_first[0]) {
             NUDISPLAYLIST *list = &set.display_lists[0];
             NuDisplayListLinkItems(list, 1);
-            NUMTL *material = scene->mtls[0];
-            NuDisplayListSetItem(list->items, 0x80, 3, material);
-            ++list->items;
+            NuDisplayListAddItem(list, 0x80, scene->mtls[0]);
             NuDisplayListLinkList(list, set.scene_first[0], set.scene_cursor[0]);
         }
         if (set.scene_first[1]) {
             NUDISPLAYLIST *list = &set.display_lists[1];
             NuDisplayListLinkItems(list, 1);
-            NUMTL *material = scene->mtls[0];
-            NuDisplayListSetItem(list->items, 0x80, 3, material);
-            ++list->items;
+            NuDisplayListAddItem(list, 0x80, scene->mtls[0]);
             NuDisplayListLinkList(list, set.scene_first[1], set.scene_cursor[1]);
         }
     }
