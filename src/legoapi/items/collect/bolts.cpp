@@ -178,7 +178,7 @@ static inline i32 Bolt_HitScenery(BOLT_s *bolt, NUVEC *points, u8 *processed, WO
                          Bolt_HitPartMode(bolt)) != NULL;
 }
 
-extern BOLTTYPE_s GlobalBoltType[44];
+extern BOLTTYPE_s GlobalBoltType[];
 
 // Retail keeps the whole body of RenderFileSel3 as the split-out .part clone;
 // the exported function only tests FS_Active.

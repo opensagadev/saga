@@ -69,7 +69,7 @@ typedef struct playerstart_s {
     i16 angle;                  // 0x0c
 } PLAYERSTARTENTRY;
 
-extern PLAYERSTARTENTRY PlayerStart[8];
+extern PLAYERSTARTENTRY PlayerStart[];
 
 // ---- Globals used by Players_Init ----
 
@@ -82,20 +82,20 @@ extern i16 PlayerList[];
 extern i32 PlayerID[2];
 extern i32 GAMEDEMO;
 extern i16 Area_PlayerIDList[9];
-extern APICHARACTERMODELLIST_s Area_StoryModelList[52];
-extern PLAYERPROGRESS PlayerProgress[8];
+extern APICHARACTERMODELLIST_s Area_StoryModelList[];
+extern PLAYERPROGRESS PlayerProgress[];
 extern i32 Hub_UsePlayerList;
 extern i32 LevelChangesInArea;
 extern i32 bonusmodearcade;
 extern i32 VehicleArea;
-extern SOCKPOSITION OldPlrSPos[8];
+extern SOCKPOSITION OldPlrSPos[];
 struct BATARANG_s;
 extern BATARANG_s Batarang[];
-extern void *PlayerSuit[8];
-extern u8 PlayerTorpedoCount[8];
-extern COINPACKET CoinPacket[2];
+extern void *PlayerSuit[];
+extern u8 PlayerTorpedoCount[];
+extern COINPACKET CoinPacket[];
 extern u32 BackUpPlayers[];
-extern GizForceLOSState_s GizForceLOSInfo[2];
+extern GizForceLOSState_s GizForceLOSInfo[];
 extern i32 DEFAULT_PLAYERHITPOINTS;
 extern u32 LEGOOBJ_DEFAULTLASTCOIN;
 

@@ -123,7 +123,7 @@ extern "C" i32 DoubleScore;
 extern i32 FalconDebKey[2];
 extern u16 TargetDeg_Near, TargetDeg_Mid, TargetDeg_Far;
 extern f32 TargetDist_Near2, TargetDist_Mid2;
-extern "C" i32 adaptivedifficulty[3];
+extern "C" i32 adaptivedifficulty[];
 extern i8 (*adtab)[4];
 extern GameObject_s *player_tag_from, *player_tag_to;
 extern i16 id_ANAKINJEDI, id_ANAKINJEDISCARRED, id_GAMORREANGUARD, id_MOUSEDROID, id_OBIWANKENOBIEP3, id_PKDROID, id_SNAKE,

@@ -112,7 +112,7 @@ extern "C" {
 
 // Globals / objects declared elsewhere.
 extern i16 id_OBIWANKENOBI;
-extern "C" GAMEPAD_s GamePad[64]; // gamepads.cpp, bss @0x127a500
+extern "C" GAMEPAD_s GamePad[]; // gamepads.cpp, bss @0x127a500
 extern u8 RAP_WARNING_R, RAP_WARNING_G, RAP_WARNING_B;
 
 struct CHARFIXUP;

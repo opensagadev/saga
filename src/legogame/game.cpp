@@ -212,7 +212,7 @@ NARROWSOCKEXCEPTION NarrowSockException_LSW[] = {
     {const_cast<char *>("deathstar2battle_c"), -1, 0, 30.0f, 999.0f},
     {NULL, 0, 0, 0.0f, 0.0f},
 };
-extern BOLTTYPE_s GlobalBoltType[44];
+extern BOLTTYPE_s GlobalBoltType[];
 static BOLTSYS BoltSys_LSW = {GlobalBoltType,
                               44,
                               AlertSurroundingCreatures,
