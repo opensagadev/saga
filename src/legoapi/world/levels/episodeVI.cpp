@@ -336,13 +336,9 @@ void DeathStar2BattleD_Update(WORLDINFO_s *) {
         rtlDynamicSetRadii((*player)->dynamic_light_id, radius, radius + 5.0f);
         qrand();
         colour.x = 0.0f;
-        if (qrand() > 0x7fff) {
-            colour.y = 0.25f;
-            colour.z = 0.25f;
-        } else {
-            colour.z = 2.0f;
-            colour.y = 2.0f;
-        }
+        f32 brightness = qrand() <= 0x7fff ? 2.0f : 0.25f;
+        colour.y = brightness;
+        colour.z = brightness;
         rtlDynamicSetColours((*player)->dynamic_light_id, &colour, NULL);
         position.x = (*player)->apiobj.collision_position.x + delta.x * 0.5f;
         position.y = (*player)->apiobj.collision_position.y + delta.y * 0.5f;
@@ -432,9 +428,9 @@ void DeathStar2BattleFire_UpdateSlowDownMul(f32 dt) {
 void DeathStar2BattleFire_Update(WORLDINFO_s *world) {
     u16 yaw = 0;
     u16 pitch = 0;
+    NUVEC difference;
     NUVEC point = v000;
     NUMTX matrix;
-    NUVEC difference;
     DeathStar2BattleFire_UpdateSlowDownMul(FRAMETIME);
     if (Player[0] != NULL)
         fireDeltaPos =
@@ -512,14 +508,14 @@ void DeathStar2BattleFire_Update(WORLDINFO_s *world) {
     MoveSplinePosition(&fireBackPos, -(fireDeltaPos * FRAMETIME));
     if (NuFloatRand(reinterpret_cast<NURAND *>(&GAMERAND)) > 0.95f) {
         switch (static_cast<i32>(NuFloatRand(reinterpret_cast<NURAND *>(&GAMERAND)) * 3.0f)) {
+            default:
+                PlaySfx("exp_asteroid", &fireSplinePos.position);
+                break;
             case 1:
                 PlaySfx("explode_SDest", &fireSplinePos.position);
                 break;
             case 2:
                 PlaySfx("explode_SDG", &fireSplinePos.position);
-                break;
-            default:
-                PlaySfx("exp_asteroid", &fireSplinePos.position);
                 break;
         }
     }
