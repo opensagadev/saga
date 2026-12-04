@@ -4268,7 +4268,8 @@ static i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT 
         } else {
             AIPATHNODE *end =
                 &row->path_info.path->nodes[row->path_info.connection->node_indices[row->path_info.direction == 0]];
-            f32 distance = NuVecXZDistSqr(&row->pos, &end->position, &rotated);
+            NUVEC delta;
+            f32 distance = NuVecXZDistSqr(&row->pos, &end->position, &delta);
             if (end->radius_squared > distance) {
                 for (i32 i = 0; i < group->row_count; ++i) {
                     group->rows[i].next_connection = NULL;
@@ -4419,7 +4420,14 @@ static i32 RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT
     NuVecRotateY(&rotated, &offset, row->y_rot);
     NuVecAdd(&centre, &rotated, &row->pos);
     if (!row->is_turning) {
-        if (!(row->path_info.connection != row->next_connection)) {
+        if (row->path_info.connection != row->next_connection) {
+            AIPATHNODE *nodes = row->path_info.path->nodes;
+            f32 distance =
+                NuInfiniteLineToPointDistSqr(&nodes[row->next_connection->node_indices[0]].position,
+                                             &nodes[row->next_connection->node_indices[1]].position, &centre);
+            if (group->radius * group->radius >= distance)
+                row->is_turning = 1;
+        } else {
             AIPATHNODE *node =
                 &row->path_info.path->nodes[row->path_info.connection->node_indices[row->path_info.direction == 0]];
             f32 distance = NuVecXZDistSqr(&row->pos, &node->position, &rotated);
@@ -4451,13 +4459,6 @@ static i32 RowMoveTowards(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT
                 }
                 return 1;
             }
-        } else {
-            AIPATHNODE *nodes = row->path_info.path->nodes;
-            f32 distance =
-                NuInfiniteLineToPointDistSqr(&nodes[row->next_connection->node_indices[0]].position,
-                                             &nodes[row->next_connection->node_indices[1]].position, &centre);
-            if (group->radius * group->radius >= distance)
-                row->is_turning = 1;
         }
     }
     if (row->is_turning) {
@@ -10145,7 +10146,7 @@ extern "C" i32 WithinConnection(AISYS *system, NUVEC *position, AIPATH *path, AI
                 return 0;
         } else if (!(wall.z > NU_COS_LUT(angle) * connection->horizontal_distance)) {
             f32 minimum, maximum;
-            if (first_radius > local.z) {
+            if (!(first_radius <= local.z)) {
                 minimum = first->min_height;
                 maximum = first->max_height;
             } else if (local.z > connection->horizontal_distance - second_radius) {
@@ -10628,7 +10629,7 @@ static u32 AISysCharacterTestPathCnx(AISYS *system, APIOBJECT *object, AIPACKET 
         if (height_distance > 0.0f && (minimum > packet->terrain_origin.y || packet->terrain_origin.y > maximum)) {
             clearance = wall.x - first_radius;
             clearance = height_distance > clearance ? height_distance : clearance;
-        } else if (first_radius > wall.x) {
+        } else if (!(first_radius <= wall.x)) {
             packet->path_info.on_path = 1;
             packet->path_info.narrow_path = narrow;
             AISysCharacterSetPathCnx(packet, &object->position, connection, direction);
@@ -12360,10 +12361,7 @@ void AIRetreatFromDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *
     }
     AIPATH *path = packet->path_info.path;
     AIPATHCNX *destination_connection = packet->fallback_path_info.connection;
-    if (connection == destination_connection) {
-        AISysCharacterSetPathCnx(packet, &object->position, connection,
-                                 packet->fallback_path_info.dist > packet->path_info.dist);
-    } else {
+    if (connection != destination_connection) {
         f32 length = connection->distance;
         f32 parameter = packet->path_info.dist;
         if (parameter > 1.0f) {
@@ -12431,6 +12429,9 @@ void AIRetreatFromDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *
             connection = packet->path_info.connection;
         }
         AISysCharacterSetPathCnx(packet, &object->position, connection, direction);
+    } else {
+        AISysCharacterSetPathCnx(packet, &object->position, connection,
+                                 packet->fallback_path_info.dist > packet->path_info.dist);
     }
 
     connection = packet->path_info.connection;
@@ -14155,7 +14156,7 @@ static void pathEditorDrawPath(EDAIPATH_s *path, i32 path_index) {
                         edge_colour = 0xff0000ff;
                     }
                 }
-                if (solid) {
+                if (!solid) {
                     NURND_VERTEX3D vertices[2];
                     NUVEC direction;
                     other = node->connections[slot].node;
@@ -14172,59 +14173,47 @@ static void pathEditorDrawPath(EDAIPATH_s *path, i32 path_index) {
                         vertices[0].colour = edge_colour;
                         vertices[0].position.x += node->radius * side.x;
                         vertices[0].position.z += node->radius * side.z;
+                        vertices[0].position.y += aiEditor_DrawYOffset;
                         vertices[1].position = other->position;
                         vertices[1].colour = edge_colour;
                         vertices[1].position.x += other->radius * side.x;
+                        vertices[1].position.y += aiEditor_DrawYOffset;
                         vertices[1].position.z += other->radius * side.z;
-                        vertices[0].position.y = node->position.y + node->lower_height;
-                        vertices[1].position.y = other->position.y + other->lower_height;
-                        AiRndrLine3d(vertices, nullptr, nullptr);
-                        vertices[0].position.y = node->position.y + node->upper_height;
-                        vertices[1].position.y = other->position.y + other->upper_height;
                         AiRndrLine3d(vertices, nullptr, nullptr);
                         NuVecRotateY(&side, &direction, -angle);
                         vertices[0].position = node->position;
                         vertices[0].colour = edge_colour;
                         vertices[0].position.x += node->radius * side.x;
                         vertices[0].position.z += node->radius * side.z;
+                        vertices[0].position.y += aiEditor_DrawYOffset;
                         vertices[1].position = other->position;
                         vertices[1].colour = edge_colour;
                         vertices[1].position.x += other->radius * side.x;
+                        vertices[1].position.y += aiEditor_DrawYOffset;
                         vertices[1].position.z += other->radius * side.z;
-                        vertices[0].position.y = node->position.y + node->lower_height;
-                        vertices[1].position.y = other->position.y + other->lower_height;
-                        AiRndrLine3d(vertices, nullptr, nullptr);
-                        vertices[0].position.y = node->position.y + node->upper_height;
-                        vertices[1].position.y = other->position.y + other->upper_height;
                         AiRndrLine3d(vertices, nullptr, nullptr);
                     } else {
                         vertices[0].position = node->position;
                         vertices[0].colour = edge_colour;
                         vertices[0].position.x += node->radius * direction.z;
+                        vertices[0].position.y += aiEditor_DrawYOffset;
                         vertices[0].position.z -= node->radius * direction.x;
                         vertices[1].position = other->position;
                         vertices[1].colour = edge_colour;
                         vertices[1].position.x += other->radius * direction.z;
+                        vertices[1].position.y += aiEditor_DrawYOffset;
                         vertices[1].position.z -= other->radius * direction.x;
-                        vertices[0].position.y = node->position.y + node->lower_height;
-                        vertices[1].position.y = other->position.y + other->lower_height;
-                        AiRndrLine3d(vertices, nullptr, nullptr);
-                        vertices[0].position.y = node->position.y + node->upper_height;
-                        vertices[1].position.y = other->position.y + other->upper_height;
                         AiRndrLine3d(vertices, nullptr, nullptr);
                         vertices[0].position = node->position;
                         vertices[0].colour = edge_colour;
                         vertices[0].position.x -= node->radius * direction.z;
+                        vertices[0].position.y += aiEditor_DrawYOffset;
                         vertices[0].position.z += node->radius * direction.x;
                         vertices[1].position = other->position;
                         vertices[1].colour = edge_colour;
                         vertices[1].position.x -= other->radius * direction.z;
+                        vertices[1].position.y += aiEditor_DrawYOffset;
                         vertices[1].position.z += other->radius * direction.x;
-                        vertices[0].position.y = node->position.y + node->lower_height;
-                        vertices[1].position.y = other->position.y + other->lower_height;
-                        AiRndrLine3d(vertices, nullptr, nullptr);
-                        vertices[0].position.y = node->position.y + node->upper_height;
-                        vertices[1].position.y = other->position.y + other->upper_height;
                         AiRndrLine3d(vertices, nullptr, nullptr);
                     }
                 } else {
@@ -14244,47 +14233,59 @@ static void pathEditorDrawPath(EDAIPATH_s *path, i32 path_index) {
                         vertices[0].colour = edge_colour;
                         vertices[0].position.x += node->radius * side.x;
                         vertices[0].position.z += node->radius * side.z;
-                        vertices[0].position.y += aiEditor_DrawYOffset;
                         vertices[1].position = other->position;
                         vertices[1].colour = edge_colour;
                         vertices[1].position.x += other->radius * side.x;
-                        vertices[1].position.y += aiEditor_DrawYOffset;
                         vertices[1].position.z += other->radius * side.z;
+                        vertices[0].position.y = node->position.y + node->lower_height;
+                        vertices[1].position.y = other->position.y + other->lower_height;
+                        AiRndrLine3d(vertices, nullptr, nullptr);
+                        vertices[0].position.y = node->position.y + node->upper_height;
+                        vertices[1].position.y = other->position.y + other->upper_height;
                         AiRndrLine3d(vertices, nullptr, nullptr);
                         NuVecRotateY(&side, &direction, -angle);
                         vertices[0].position = node->position;
                         vertices[0].colour = edge_colour;
                         vertices[0].position.x += node->radius * side.x;
                         vertices[0].position.z += node->radius * side.z;
-                        vertices[0].position.y += aiEditor_DrawYOffset;
                         vertices[1].position = other->position;
                         vertices[1].colour = edge_colour;
                         vertices[1].position.x += other->radius * side.x;
-                        vertices[1].position.y += aiEditor_DrawYOffset;
                         vertices[1].position.z += other->radius * side.z;
+                        vertices[0].position.y = node->position.y + node->lower_height;
+                        vertices[1].position.y = other->position.y + other->lower_height;
+                        AiRndrLine3d(vertices, nullptr, nullptr);
+                        vertices[0].position.y = node->position.y + node->upper_height;
+                        vertices[1].position.y = other->position.y + other->upper_height;
                         AiRndrLine3d(vertices, nullptr, nullptr);
                     } else {
                         vertices[0].position = node->position;
                         vertices[0].colour = edge_colour;
                         vertices[0].position.x += node->radius * direction.z;
-                        vertices[0].position.y += aiEditor_DrawYOffset;
                         vertices[0].position.z -= node->radius * direction.x;
                         vertices[1].position = other->position;
                         vertices[1].colour = edge_colour;
                         vertices[1].position.x += other->radius * direction.z;
-                        vertices[1].position.y += aiEditor_DrawYOffset;
                         vertices[1].position.z -= other->radius * direction.x;
+                        vertices[0].position.y = node->position.y + node->lower_height;
+                        vertices[1].position.y = other->position.y + other->lower_height;
+                        AiRndrLine3d(vertices, nullptr, nullptr);
+                        vertices[0].position.y = node->position.y + node->upper_height;
+                        vertices[1].position.y = other->position.y + other->upper_height;
                         AiRndrLine3d(vertices, nullptr, nullptr);
                         vertices[0].position = node->position;
                         vertices[0].colour = edge_colour;
                         vertices[0].position.x -= node->radius * direction.z;
-                        vertices[0].position.y += aiEditor_DrawYOffset;
                         vertices[0].position.z += node->radius * direction.x;
                         vertices[1].position = other->position;
                         vertices[1].colour = edge_colour;
                         vertices[1].position.x -= other->radius * direction.z;
-                        vertices[1].position.y += aiEditor_DrawYOffset;
                         vertices[1].position.z += other->radius * direction.x;
+                        vertices[0].position.y = node->position.y + node->lower_height;
+                        vertices[1].position.y = other->position.y + other->lower_height;
+                        AiRndrLine3d(vertices, nullptr, nullptr);
+                        vertices[0].position.y = node->position.y + node->upper_height;
+                        vertices[1].position.y = other->position.y + other->upper_height;
                         AiRndrLine3d(vertices, nullptr, nullptr);
                     }
                 }
@@ -14593,7 +14594,7 @@ void pathEditor_Enter(void) {
                     node->index = node_index;
                     if (source->name != nullptr)
                         strcpy(node->name, source->name);
-                    if (source->special_route_index < runtime_path->special_route_count) {
+                    if (runtime_path->special_route_count > source->special_route_index) {
                         AIPATHNODELINK_s *link = &runtime_path->special_routes[source->special_route_index];
                         if (shared_nodes[link->special_route_index] == nullptr) {
                             EDAISHAREDPATHNODE_s *created =
@@ -15203,22 +15204,24 @@ extern "C" {
 
                     AIPATH *path = runtime->path_info.path;
                     i32 connection_count;
-                    if (path != NULL && (connection_count = path->connection_count) != 0) {
-                        for (i32 connection_index = 0; connection_index < connection_count; ++connection_index) {
-                            AIPATHCNX *connection = &path->connections[connection_index];
-                            i32 first = creature->path_check.first->index;
-                            i32 second = creature->path_check.second->index;
-                            if (connection->node_indices[0] == first && connection->node_indices[1] == second) {
-                                runtime->path_info.connection = connection;
-                                runtime->path_info.direction = abs(creature->path_check.angle) > 0x3fff;
-                                break;
-                            }
-                            if (connection->node_indices[0] == second && connection->node_indices[1] == first) {
-                                runtime->path_info.connection = connection;
-                                runtime->path_info.dist = 1.0f - creature->path_check.fraction;
-                                runtime->path_info.width = -creature->path_check.width;
-                                runtime->path_info.direction = abs(creature->path_check.angle) <= 0x3fff;
-                                break;
+                    if (path != NULL) {
+                        if ((connection_count = path->connection_count) != 0) {
+                            for (i32 connection_index = 0; connection_index < connection_count; ++connection_index) {
+                                AIPATHCNX *connection = &path->connections[connection_index];
+                                i32 first = creature->path_check.first->index;
+                                i32 second = creature->path_check.second->index;
+                                if (connection->node_indices[0] == first && connection->node_indices[1] == second) {
+                                    runtime->path_info.connection = connection;
+                                    runtime->path_info.direction = abs(creature->path_check.angle) > 0x3fff;
+                                    break;
+                                }
+                                if (connection->node_indices[0] == second && connection->node_indices[1] == first) {
+                                    runtime->path_info.connection = connection;
+                                    runtime->path_info.dist = 1.0f - creature->path_check.fraction;
+                                    runtime->path_info.width = -creature->path_check.width;
+                                    runtime->path_info.direction = abs(creature->path_check.angle) <= 0x3fff;
+                                    break;
+                                }
                             }
                         }
                     }
@@ -16024,24 +16027,26 @@ locatorEditor_cbAddLocatorsByNameYesNo(eduimenu_s *, eduiitem_s *item, u32) {
 }
 
 static void areaEditor_cbDeleteArea(eduimenu_s *menu, eduiitem_s *, unsigned int) {
-    if (menu != NULL && menu->field_0c != NULL && area_selected() != NULL && area_selected() == area_hovered()) {
-        for (NULISTLNK *link = NuLinkedListGetHead(&aieditor->creatures); link != NULL;
-             link = NuLinkedListGetNext(&aieditor->creatures, link)) {
-            EDCREATURE_s *creature = reinterpret_cast<EDCREATURE_s *>(link);
+    if (menu != NULL && menu->field_0c != NULL && area_selected() != NULL) {
+        if (area_selected() == area_hovered()) {
+            for (NULISTLNK *link = NuLinkedListGetHead(&aieditor->creatures); link != NULL;
+                 link = NuLinkedListGetNext(&aieditor->creatures, link)) {
+                EDCREATURE_s *creature = reinterpret_cast<EDCREATURE_s *>(link);
+                EDAIAREA_s *selected = area_selected();
+                if (creature->trigger_area == selected)
+                    creature->trigger_area = NULL;
+                if (creature->activation_area == selected)
+                    creature->activation_area = NULL;
+                continue;
+            }
             EDAIAREA_s *selected = area_selected();
-            if (creature->trigger_area == selected)
-                creature->trigger_area = NULL;
-            if (creature->activation_area == selected)
-                creature->activation_area = NULL;
-            continue;
+            if (selected != NULL) {
+                NuLinkedListRemove(area_list(), &selected->link);
+                memset(selected, 0, sizeof(*selected));
+                NuLinkedListAppend(area_free_list(), &selected->link);
+            }
+            area_selected() = NULL;
         }
-        EDAIAREA_s *selected = area_selected();
-        if (selected != NULL) {
-            NuLinkedListRemove(area_list(), &selected->link);
-            memset(selected, 0, sizeof(*selected));
-            NuLinkedListAppend(area_free_list(), &selected->link);
-        }
-        area_selected() = NULL;
     }
     aieditor_ClearMainMenu();
 }
@@ -16519,13 +16524,14 @@ static eduimenu_s *locatorEditor_OptionsMenu() {
 }
 
 eduimenu_s *locatorEditor_Process(nupad_s *pad) {
-    char base[32];
+    char name[16];
+    char base[16];
+    char title[128];
     if ((pad->digital_buttons_pressed & 0x80) != 0) {
         return locatorEditor_OptionsMenu();
     }
     if (NuStrLen(aieditor->pending_locator_name) != 0) {
         if (aieditor->current_locator_set != nullptr) {
-            char title[128];
             sprintf(title, "Add locators \"%s\" to set \"%s\"?", aieditor->pending_locator_name,
                     aieditor->current_locator_set->name);
             eduimenu_s *menu = eduiMenuCreate(100, 70, 440, 270, ed_fnt, aieditor_cbCancelMainMenu, title);
@@ -16583,7 +16589,6 @@ eduimenu_s *locatorEditor_Process(nupad_s *pad) {
             context->current_locator = locator;
             locator = aieditor->current_locator;
             if (locator != nullptr) {
-                char name[16];
                 i32 index = 0;
                 EDLOCATOR_s *other;
                 do {
@@ -16649,9 +16654,7 @@ eduimenu_s *locatorEditor_Process(nupad_s *pad) {
             if (set != nullptr) {
                 EDLOCATOR_s *current = aieditor->current_locator;
                 EDLOCATOR_s *next = nullptr;
-                if (current == nullptr) {
-                    next = set->locators[0];
-                } else {
+                if (current != nullptr) {
                     i32 index = -1;
                     for (i32 i = 0; i < 64; ++i) {
                         if (set->locators[i] == current) {
@@ -16659,9 +16662,7 @@ eduimenu_s *locatorEditor_Process(nupad_s *pad) {
                             break;
                         }
                     }
-                    if (index > 0) {
-                        next = set->locators[index - 1];
-                    } else {
+                    if (index <= 0) {
                         for (i32 i = 63; i >= 0; --i) {
                             if (set->locators[i] != nullptr) {
                                 next = set->locators[i];
@@ -16671,7 +16672,11 @@ eduimenu_s *locatorEditor_Process(nupad_s *pad) {
                         if (next == nullptr) {
                             next = set->locators[0];
                         }
+                    } else {
+                        next = set->locators[index - 1];
                     }
+                } else {
+                    next = set->locators[0];
                 }
                 aieditor->current_locator = next;
             } else {
@@ -17184,19 +17189,24 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
         if (pad->digital_buttons_pressed & 0x20) {
             path = aieditor->current_path;
             EDAIPATHNODE_s *node = path->current_node, *nearest = path->nearest_node;
-            if (node && nearest && node != nearest) {
-                bool connected = pathEditor_HasConnection(node, nearest);
-                if (connected) {
-                    eduimenu_s *menu = eduiMenuCreate(200, 70, 240, 270, ed_fnt, pathEditor_cbCancelDisconnectNodeMenu,
-                                                      "Disconnect current path node??");
-                    if (menu) {
-                        eduiMenuAddItem(menu, eduiItemSelCreate(0, attr, 0, 0, pathEditor_cbDisconnectPathNode, "No"));
-                        eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, pathEditor_cbDisconnectPathNode, "Yes"));
+            if (node) {
+                if (nearest && node != nearest) {
+                    bool connected = pathEditor_HasConnection(node, nearest);
+                    if (connected) {
+                        eduimenu_s *menu = eduiMenuCreate(200, 70, 240, 270, ed_fnt,
+                                                          pathEditor_cbCancelDisconnectNodeMenu,
+                                                          "Disconnect current path node??");
+                        if (menu) {
+                            eduiMenuAddItem(menu,
+                                            eduiItemSelCreate(0, attr, 0, 0, pathEditor_cbDisconnectPathNode, "No"));
+                            eduiMenuAddItem(menu,
+                                            eduiItemSelCreate(1, attr, 0, 0, pathEditor_cbDisconnectPathNode, "Yes"));
+                        }
+                        return menu;
                     }
-                    return menu;
+                    connected = pathEditor_ConnectNodes(node, nearest);
+                    pathEditorSetCamPos(&nearest->position, 1);
                 }
-                connected = pathEditor_ConnectNodes(node, nearest);
-                pathEditorSetCamPos(&nearest->position, 1);
             }
         }
         if (pad->digital_buttons_pressed & 0x10) {
@@ -17311,8 +17321,8 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
             path = aieditor->current_path;
             if (path->current_node)
                 path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
-                    direction > 0 ? NuLinkedListGetNext(&path->nodes, &path->current_node->link)
-                                  : NuLinkedListGetPrev(&path->nodes, &path->current_node->link));
+                    direction <= 0 ? NuLinkedListGetPrev(&path->nodes, &path->current_node->link)
+                                   : NuLinkedListGetNext(&path->nodes, &path->current_node->link));
             path = aieditor->current_path;
             if (!path->current_node)
                 path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
@@ -17774,60 +17784,7 @@ eduimenu_s *creatureEditor_Process(nupad_s *pad) {
 
     if ((pad->digital_buttons & 0x40) != 0) {
         EDCREATURE_s *nearest = *reinterpret_cast<EDCREATURE_s **>(aieditor->unknown_3692c);
-        if (nearest == nullptr) {
-            if ((pad->digital_buttons_pressed & 0x40) != 0 &&
-                reinterpret_cast<EDAIPATHCHECK_s *>(reinterpret_cast<u8 *>(aieditor) + 0x48)->on_path != 0) {
-                EDCREATURE_s *previous = creatureEditor_Current();
-
-                i32 set = 0;
-                if (previous != nullptr) {
-                    NuStrCpy(base_name, previous->name);
-                    char *suffix = strrchr(base_name, '_');
-                    if (suffix != nullptr)
-                        *suffix = 0;
-                    base_name[12] = 0;
-                    set = creatureEditor_Current()->set;
-                } else {
-                    NuStrNCpy(base_name, GlobalCharacterNameFn(aieditorsettings.current_path_type), 0xd);
-                }
-
-                AIEDITOR_RENDER_STATE *context = aieditor;
-                EDCREATURE_s *created = CreateCreature(aieditorsettings.current_path_type, &aieditor->camera_position,
-                                                       aieditorsettings.area_rotation);
-                context->mode_selection_36930 = reinterpret_cast<EditorNamedEntry *>(created);
-                created = creatureEditor_Current();
-                if (created != nullptr) {
-                    char name[0x20];
-                    for (i32 number = 1;; ++number) {
-                        sprintf(name, "%s_%d", base_name, number);
-                        bool in_use = false;
-                        for (NULISTLNK *link = NuLinkedListGetHead(&aieditor->creatures); link != nullptr;
-                             link = NuLinkedListGetNext(&aieditor->creatures, link)) {
-                            if (NuStrICmp(name, reinterpret_cast<EDCREATURE_s *>(link)->name) != 0) {
-                                continue;
-                            }
-                            in_use = true;
-                            break;
-                        }
-                        if (!in_use)
-                            break;
-                    }
-                    strcpy(creatureEditor_Current()->name, name);
-                    if (aieditorsettings.current_script_name[0] != 0)
-                        strcpy(creatureEditor_Current()->script_name, aieditorsettings.current_script_name);
-                    created = creatureEditor_Current();
-                    memcpy(created->script_params, aieditorsettings.current_script_params,
-                           sizeof(created->script_params));
-                    created->flags = (created->flags & ~0x1eu) | aieditorsettings.current_script_flags;
-                    created->path_check.path = aieditor->current_path;
-                    EDAIPATHCHECK_s *dst = &created->path_check;
-                    *dst = *reinterpret_cast<EDAIPATHCHECK_s *>(reinterpret_cast<u8 *>(aieditor) + 0x48);
-                    dst->angle = NuAngSub(created->angle, dst->angle);
-                    creatureEditor_Current()->set = set;
-                    creatureEditor_Updated(creatureEditor_Current());
-                }
-            }
-        } else {
+        if (nearest != nullptr) {
             if (pad->digital_buttons_pressed & 0x40) {
                 aieditor->mode_selection_36930 = reinterpret_cast<EditorNamedEntry *>(nearest);
                 aieditor->current_path = nearest->path_check.path;
@@ -17851,6 +17808,60 @@ eduimenu_s *creatureEditor_Process(nupad_s *pad) {
                     } else {
                         edcamSetPos(&selected->position);
                     }
+                }
+            }
+        } else {
+            if ((pad->digital_buttons_pressed & 0x40) != 0 &&
+                reinterpret_cast<EDAIPATHCHECK_s *>(reinterpret_cast<u8 *>(aieditor) + 0x48)->on_path != 0) {
+                EDCREATURE_s *previous = creatureEditor_Current();
+
+                i32 set = 0;
+                if (previous != nullptr) {
+                    NuStrCpy(base_name, previous->name);
+                    char *suffix = strrchr(base_name, '_');
+                    if (suffix != nullptr)
+                        *suffix = 0;
+                    base_name[12] = 0;
+                    set = creatureEditor_Current()->set;
+                } else {
+                    NuStrNCpy(base_name, GlobalCharacterNameFn(aieditorsettings.current_path_type), 0xd);
+                }
+
+                AIEDITOR_RENDER_STATE *context = aieditor;
+                EDCREATURE_s *created = CreateCreature(aieditorsettings.current_path_type, &aieditor->camera_position,
+                                                       aieditorsettings.area_rotation);
+                context->mode_selection_36930 = reinterpret_cast<EditorNamedEntry *>(created);
+                created = creatureEditor_Current();
+                if (created != nullptr) {
+                    char name[0x10];
+                    for (i32 number = 1;; ++number) {
+                        sprintf(name, "%s_%d", base_name, number);
+                        bool in_use = false;
+                        for (NULISTLNK *link = NuLinkedListGetHead(&aieditor->creatures); link != nullptr;
+                             link = NuLinkedListGetNext(&aieditor->creatures, link)) {
+                            if (NuStrICmp(name, reinterpret_cast<EDCREATURE_s *>(link)->name) != 0) {
+                                continue;
+                            }
+                            in_use = true;
+                            break;
+                        }
+                        if (!in_use)
+                            break;
+                    }
+                    strcpy(creatureEditor_Current()->name, name);
+                    if (aieditorsettings.current_script_name[0] != 0)
+                        strcpy(creatureEditor_Current()->script_name, aieditorsettings.current_script_name);
+                    for (i32 i = 0; i < 4; i++)
+                        creatureEditor_Current()->script_params[i] = aieditorsettings.current_script_params[i];
+                    creatureEditor_Current()->flags =
+                        (creatureEditor_Current()->flags & ~0x1eu) | aieditorsettings.current_script_flags;
+                    creatureEditor_Current()->path_check.path = aieditor->current_path;
+                    created = creatureEditor_Current();
+                    EDAIPATHCHECK_s *dst = &created->path_check;
+                    *dst = *reinterpret_cast<EDAIPATHCHECK_s *>(reinterpret_cast<u8 *>(aieditor) + 0x48);
+                    dst->angle = NuAngSub(created->angle, dst->angle);
+                    creatureEditor_Current()->set = set;
+                    creatureEditor_Updated(creatureEditor_Current());
                 }
             }
         }
@@ -18237,6 +18248,7 @@ void pathEditor_Render(i32 x, i32 y, float x_scale, float y_scale) {
 
 void locatorEditor_Render(i32 x, i32 y, float x_scale, float y_scale) {
     i32 text_x = (x + 10) * 16;
+    NUVEC delta;
     if (aieditor->current_locator_set != nullptr) {
         NuQFntPrintEx(system_qfont, text_x, y * 8 - 40, 16, "Locator Editor: Set=\"%s\"",
                       aieditor->current_locator_set->name);
@@ -18248,7 +18260,6 @@ void locatorEditor_Render(i32 x, i32 y, float x_scale, float y_scale) {
     EDLOCATOR_s *display_locator =
         aieditor->current_locator != nullptr ? aieditor->current_locator : aieditor->nearest_locator;
     if (display_locator != nullptr) {
-        NUVEC delta;
         f32 distance = NuVecXZDist(&display_locator->position, &aieditor->camera_position, &delta);
         NuQFntPrintEx(system_qfont, text_x, (y + 15) * 8, 16, "\"%s\", xzrng=%.2f", display_locator->name,
                       static_cast<f64>(distance));

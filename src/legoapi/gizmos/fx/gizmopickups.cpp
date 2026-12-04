@@ -1174,16 +1174,16 @@ void UpdateCoinPacket(COINPACKET_s *packet, i32 active, i32 player_index) {
     }
 
     packet->scale = SeekLinearF(packet->scale, 1.0f, 3.0f * FRAMETIME);
-    if (((DoubleScore >> player_index) & 1) == 0) {
-        packet->double_score_timer = 0.0f;
-        packet->active = 1;
-    } else {
+    if (((DoubleScore >> player_index) & 1) != 0) {
         if (packet->double_score_timer > 0.0f) {
             packet->double_score_timer -= FRAMETIME;
             if (packet->double_score_timer <= 0.0f) {
                 packet->active = 1;
             }
         }
+    } else {
+        packet->double_score_timer = 0.0f;
+        packet->active = 1;
     }
 }
 

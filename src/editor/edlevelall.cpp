@@ -264,7 +264,7 @@ static inline void set_colour_preview(eduiitem_s *item, const NUVEC &colour) {
     u32 green_blue = ((static_cast<u32>(static_cast<i32>(colour.y * 255.0f)) << 8) & 0xffff) |
                      ((static_cast<i32>(colour.z * 255.0f) & 0xff) << 16);
     u32 value = red_alpha | green_blue;
-    *reinterpret_cast<u32 *>(reinterpret_cast<u8 *>(item) + 0x50) = value;
+    static_cast<edui_prop_s *>(item)->button_colour = value;
 }
 
 inline EdMatrixControl::~EdMatrixControl() {
@@ -7384,23 +7384,25 @@ SceneObject::SceneObject() {
     scene_id = static_cast<i16>(theSceneObjectHelper.scene_id);
 }
 
+static inline void *AllocLinear(usize size) {
+    if (*theMemoryManager.end_cell - *theMemoryManager.cursor_cell <= size) {
+        return NULL;
+    }
+    void *memory = reinterpret_cast<void *>(ALIGN(*theMemoryManager.cursor_cell, 0x10));
+    *theMemoryManager.cursor_cell = reinterpret_cast<usize>(memory) + size;
+    memset(memory, 0, size);
+    theMemoryManager.allocated += size;
+    theMemoryManager.remaining -= size;
+    theMemoryManager.high_water = *theMemoryManager.cursor_cell;
+    return memory;
+}
+
 void SceneObjectHelper::PreLoadInitialisation(MemoryBuffer *, MemoryBuffer *) {
     for (i32 level = 0; level < 10; ++level) {
         nugscn_s *scene = theLevelEditor.GetScene(level);
         if (scene != NULL && (scene_counts[level] == 0)) {
             scene_counts[level] = NuGScnNumSpecials(scene);
-            const usize bytes = scene_counts[level] * sizeof(SceneObject);
-            SceneObject *objects = NULL;
-            if (bytes < *theMemoryManager.end_cell - *theMemoryManager.cursor_cell) {
-                const usize aligned = ALIGN(*theMemoryManager.cursor_cell, 0x10);
-                *theMemoryManager.cursor_cell = aligned + bytes;
-                objects = reinterpret_cast<SceneObject *>(aligned);
-                memset(objects, 0, bytes);
-                theMemoryManager.allocated += bytes;
-                theMemoryManager.remaining -= bytes;
-                theMemoryManager.high_water = *theMemoryManager.cursor_cell;
-            }
-            scenes[level] = objects;
+            scenes[level] = static_cast<SceneObject *>(AllocLinear(scene_counts[level] * sizeof(SceneObject)));
             for (i32 index = 0; index < scene_counts[level]; ++index)
                 new (&scenes[level][index]) SceneObject();
         }
@@ -8701,8 +8703,12 @@ void ClassEditor::SnapPoint(VuVec &point) {
     candidate.y = ray.y + point.y;
     candidate.x = ray.x + point.x;
     candidate.z = ray.z + point.z;
-    if (EdTerrRay(candidate, snap_ray))
-        point = candidate;
+    if (EdTerrRay(candidate, snap_ray)) {
+        point.x = candidate.x;
+        point.y = candidate.y;
+        point.z = candidate.z;
+        point.w = candidate.w;
+    }
 }
 
 void EdRefKnot::SetMemberData(void *object, i32 type, void *data, i32 data_size, i16 *) {
