@@ -10376,12 +10376,12 @@ extern "C" void NuTexAnimEnvProc(nutexanimenv_s *env) {
                 env->loop_starts[env->loop_depth++] = env->instruction_index;
                 continue;
             case 14:
-                if (!(env->loop_counts[env->loop_depth - 1] == 0)) {
-                    env->instruction_index = env->loop_starts[env->loop_depth - 1];
-                    --env->loop_counts[env->loop_depth - 1];
-                } else {
+                if (env->loop_counts[env->loop_depth - 1] == 0) {
                     --env->loop_depth;
                     ++env->instruction_index;
+                } else {
+                    env->instruction_index = env->loop_starts[env->loop_depth - 1];
+                    --env->loop_counts[env->loop_depth - 1];
                 }
                 continue;
             case 15:
