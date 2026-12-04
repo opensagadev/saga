@@ -274,7 +274,8 @@ static void SpeederPart_Update(PART_s *part) {
         previous_position = bike->spline_position.position;
         MoveSplinePosition(&bike->spline_position, distance);
         u16 yaw, pitch;
-        PointAlongSpline(bike->spline_position.spline, bike->spline_position.along, &position, &yaw, &pitch, 1);
+        PointAlongSpline(bike->spline_position.spline, bike->spline_position.normalized_position, &position, &yaw,
+                         &pitch, 1);
         yaw -= 0x8000;
         if (distance < 0.0f) {
             yaw += 0x8000;
@@ -1486,8 +1487,8 @@ void UpdateGameObjects(WORLDINFO_s *world) {
             object->field_0xe20 |= 0x20;
         else
             object->field_0xe20 &= ~0x20;
-        if (object->timer_d5c > 0.0f)
-            object->timer_d5c -= FRAMETIME;
+        if (object->hud_icon_timer > 0.0f)
+            object->hud_icon_timer -= FRAMETIME;
         if (object->tag_cooldown > 0.0f)
             object->tag_cooldown -= FRAMETIME;
         if (object->spawn_protection_timer > 0.0f)
@@ -1974,8 +1975,8 @@ void KillParts_SpeederBike(ADDPART_s *params, i32, i32, GameObject_s *object) {
             NUVEC position;
             u16 yaw;
             u16 pitch;
-            PointAlongSpline(bikeParts[bike_index].spline_position.spline, bikeParts[bike_index].spline_position.along,
-                             &position, &yaw, &pitch, 1);
+            PointAlongSpline(bikeParts[bike_index].spline_position.spline,
+                             bikeParts[bike_index].spline_position.normalized_position, &position, &yaw, &pitch, 1);
             part->rotation_y = distance < 0.0f ? yaw : yaw - 0x8000;
             part->rotation_x = -pitch;
             part->field_13c = 0;
@@ -2391,7 +2392,7 @@ i32 KillGameObject(GameObject_s *object, i32 requested_reason, i32) {
         GameObjectOrigin(object);
         AISysGetCharacterPathPos(WORLD->ai_sys, &object->apiobj, &object->ai, 255, 1);
     }
-    object->field_0x1014 = 0;
+    object->timer_1014 = 0.0f;
     if (object->apiobj.field_0x287 == 2) {
         object->movement_lean_angle = 0;
         object->field_0x1018 = 0.0f;
@@ -3095,7 +3096,7 @@ GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position, nuvec_s 
                             ? near_angle
                             : (mid_distance > distance ? mid_angle : far_angle);
             if (dot > NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff]) {
-                if (object->collision_target == target)
+                if (object->attack_target == target)
                     previous = target;
                 else {
                     nearest_distance = distance;

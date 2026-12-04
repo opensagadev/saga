@@ -427,6 +427,7 @@ static void GizPanel_Draw(void *world_ptr, void *, float) {
     const f32 pulse_phase = NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0f;
     const f32 target_alpha = 0.8f + NuTrigTable[(static_cast<i32>(pulse_phase) >> 1) & 0x7fff] * 0.2f;
 
+    NUVEC target_position;
     for (i32 index = 0; index < panel_sys->count; ++index) {
         GIZPANEL &panel = panel_sys->panels[index];
         if ((panel.flags & GIZPANEL_FLAG_VISIBLE) == 0 && editor_active == 0) {
@@ -434,13 +435,16 @@ static void GizPanel_Draw(void *world_ptr, void *, float) {
         }
 
         TouchHacks::TintStack tint;
+        NUVEC special_tint;
         panel.flash_timer -= FRAMETIME;
         const bool flashing = TouchHacks::ShouldFlash(panel.flash_timer);
         if (flashing) {
             NUCOLOUR3 *flash_colour = TouchHacks::GetFlashColour();
             NuRndrLightingStateCurrent.ambient = *flash_colour;
             NuRndrSetAmbientLightPS(flash_colour);
-            NUVEC special_tint = {0.5f, 0.5f, 2.0f};
+            special_tint.x = 0.5f;
+            special_tint.y = 0.5f;
+            special_tint.z = 2.0f;
             NuSpecialConstTint(1, &special_tint);
         }
 
@@ -553,7 +557,6 @@ static void GizPanel_Draw(void *world_ptr, void *, float) {
 
         if ((panel.flags & (GIZPANEL_FLAG_TRACK_PLAYER | GIZPANEL_FLAG_HIDE_TARGET)) == GIZPANEL_FLAG_TRACK_PLAYER &&
             panel.target_offset.y != 2000000.0f && models.target != -1 && world->lev_objs[models.target].active != 0) {
-            NUVEC target_position;
             GizPanel_GetAbsTargetPos(&panel, &target_position, 0);
             NuMtxSetRotationY(&base_matrix.mtx, target_spin);
             if (panel.target_roll != 0) {

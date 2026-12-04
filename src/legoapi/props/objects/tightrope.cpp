@@ -100,14 +100,14 @@ static i32 TightRope_MoveUpdate(GameObject_s *object, i32 jumping) {
     }
     previous = object->context_destination;
     rope = static_cast<TIGHTROPE *>(object->field_0x788);
-    rotation = rope->rotation;
+    rotation = rope->y_rotation;
     input = PushingTowardsAngle(GamePad_InputAngle(object, object->pad_gamepad), rotation);
     if (input > NuTrigTable[0x3000]) {
         if (jumping != 0) {
             speed = 0.6f;
         } else {
             rope = static_cast<TIGHTROPE *>(object->field_0x788);
-            object->apiobj.movement_facing_angle = rope->rotation;
+            object->apiobj.movement_facing_angle = rope->y_rotation;
             object->context_animation = 0x89;
             speed = AnimSpeed(object->apiobj.character_model, 0x89);
         }
@@ -117,7 +117,7 @@ static i32 TightRope_MoveUpdate(GameObject_s *object, i32 jumping) {
             speed = 0.6f;
         } else {
             rope = static_cast<TIGHTROPE *>(object->field_0x788);
-            object->apiobj.movement_facing_angle = rope->rotation + 0x8000;
+            object->apiobj.movement_facing_angle = rope->y_rotation + 0x8000;
             object->context_animation = 0x89;
             speed = AnimSpeed(object->apiobj.character_model, 0x89);
         }
@@ -134,13 +134,13 @@ static i32 TightRope_MoveUpdate(GameObject_s *object, i32 jumping) {
     margin = (object->apiobj.character_data->game_character->flags_090 & 0x10000000) != 0 ? object->apiobj.field_0x1e0
                                                                                           : object->apiobj.field_0x1dc;
     result = 1;
-    if (!(object->context_destination.z > rope->horizontal_length - margin)) {
+    if (!(object->context_destination.z > rope->length - margin)) {
         if (margin > object->context_destination.z) {
             object->context_destination.z = margin;
             result = 0;
         }
     } else {
-        object->context_destination.z = rope->horizontal_length - margin;
+        object->context_destination.z = rope->length - margin;
         result = 0;
     }
     NuVecScale(&object->context_destination, &rope->direction, object->context_destination.z);
@@ -164,7 +164,7 @@ static void TightRopes_Reset(void *world_info, void *, void *progress_data) {
     TIGHTROPEPROGRESS *progress = static_cast<TIGHTROPEPROGRESS *>(progress_data);
     TIGHTROPE *rope = world->tightropes;
     for (i32 i = 0; i < world->tightrope_count; ++i, ++rope) {
-        NuVecSub(&rope->direction, &rope->end_position, &rope->start_position);
+        NuVecSub(&rope->direction, &rope->end, &rope->start);
         rope->y_rotation = NuAtan2D(rope->direction.x, rope->direction.z);
         rope->length = NuVecMag(&rope->direction);
         NuVecScale(&rope->direction, &rope->direction, 1.0f / rope->length);
@@ -290,8 +290,8 @@ static i32 TightRopes_Load(void *world_info, void *) {
     world->tightrope_count = EdFileReadInt();
     for (i32 i = 0; i < world->tightrope_count; ++i) {
         EdFileRead(world->tightropes[i].name, 16);
-        EdFileReadNuVec(&world->tightropes[i].start_position);
-        EdFileReadNuVec(&world->tightropes[i].end_position);
+        EdFileReadNuVec(&world->tightropes[i].start);
+        EdFileReadNuVec(&world->tightropes[i].end);
         if (version > 1) {
             world->tightropes[i].field_0x28 = EdFileReadUnsignedShort();
             world->tightropes[i].field_0x2a = EdFileReadUnsignedShort();
@@ -358,30 +358,30 @@ TIGHTROPE *TightRope_InRange(GameObject_s *object, WORLDINFO_s *world, NUVEC *po
     f32 width = 3.0f * object->apiobj.field_0x1dc;
     NUVEC origin = object->apiobj.collision_position;
     for (i32 index = 0; index < world->tightrope_count; ++index, ++rope) {
-        if (rope->enabled == 0 || rope->available == 0) {
+        if (rope->visible == 0 || rope->active == 0) {
             continue;
         }
         NUVEC offset;
         offset.x = origin.x - rope->start.x;
         offset.y = 0.0f;
         offset.z = origin.z - rope->start.z;
-        NuVecRotateY(&offset, &offset, -rope->rotation);
-        if (!(offset.z >= 0.0f && rope->horizontal_length >= offset.z && offset.x >= -width && width >= offset.x)) {
+        NuVecRotateY(&offset, &offset, -rope->y_rotation);
+        if (!(offset.z >= 0.0f && rope->length >= offset.z && offset.x >= -width && width >= offset.x)) {
             continue;
         }
         offset.x = 0.0f;
-        offset.y = (rope->end.y - rope->start.y) * (offset.z / rope->horizontal_length) + rope->start.y;
+        offset.y = (rope->end.y - rope->start.y) * (offset.z / rope->length) + rope->start.y;
         if (object->apiobj.field_0x1e0 > fabsf(offset.y - origin.y)) {
             if (position != NULL) {
                 f32 margin = (object->apiobj.character_data->game_character->flags_090 & 0x10000000) != 0
                                  ? object->apiobj.field_0x1e0
                                  : object->apiobj.field_0x1dc;
-                if (offset.z > rope->horizontal_length - margin) {
-                    offset.z = rope->horizontal_length - margin;
+                if (offset.z > rope->length - margin) {
+                    offset.z = rope->length - margin;
                 } else if (margin > offset.z) {
                     offset.z = margin;
                 }
-                NuVecRotateY(position, &offset, rope->rotation);
+                NuVecRotateY(position, &offset, rope->y_rotation);
                 position->x += rope->start.x;
                 position->z += rope->start.z;
             }
@@ -412,12 +412,12 @@ static i32 TightRope_Attach(GameObject_s *object, WORLDINFO_s *world) {
     }
     object->context_destination = position;
     rope = static_cast<TIGHTROPE *>(object->field_0x788);
-    i32 difference = RotDiff(rope->rotation, object->apiobj.movement_facing_angle);
+    i32 difference = RotDiff(rope->y_rotation, object->apiobj.movement_facing_angle);
     if (difference < 0) {
         difference = -difference;
     }
     rope = static_cast<TIGHTROPE *>(object->field_0x788);
-    u16 rotation = rope->rotation;
+    u16 rotation = rope->y_rotation;
     if (difference > 0x4000) {
         rotation += 0x8000;
     }
@@ -429,7 +429,7 @@ static i32 TightRope_Attach(GameObject_s *object, WORLDINFO_s *world) {
     i32 slope = NuAtan2D(rope->direction.y, horizontal_length);
     NuVecRotateX(&position, &v010, -slope);
     rope = static_cast<TIGHTROPE *>(object->field_0x788);
-    NuVecRotateY(&position, &position, rope->rotation);
+    NuVecRotateY(&position, &position, rope->y_rotation);
     FindAnglesZX(&position, &object->context_x_rotation, &object->context_z_rotation);
     if ((object->apiobj.character_data->game_character->flags_090 & 0x10000000) != 0) {
         position.x = 0.0f;
@@ -574,7 +574,7 @@ void TightRope_MoveCode(GameObject_s *object, i32 jump_pressed) {
                 f32 frame = AnimListFrame(object->apiobj.character_model, object->context_animation, 0);
                 if (frame >= 1.0f && *playing >= frame && object->pad_gamepad->input_magnitude > 0.0f &&
                     fabsf(PushingTowardsAngle(GamePad_InputAngle(object, object->pad_gamepad),
-                                              static_cast<TIGHTROPE *>(object->field_0x788)->rotation)) >
+                                              static_cast<TIGHTROPE *>(object->field_0x788)->y_rotation)) >
                         NuTrigTable[0x3000]) {
                     TightRope_MoveUpdate(object, 0);
                 } else {
@@ -625,8 +625,8 @@ i32 TightRope_SetTargetMom(GameObject_s *object) {
     object->target_velocity.y = (object->context_destination.y - anchor->y) * 3.0f;
     object->target_velocity.z = (object->context_destination.z - anchor->z) * 3.0f;
     TIGHTROPE *rope = static_cast<TIGHTROPE *>(object->field_0x788);
-    u16 rotation = rope->rotation + 0x4000;
-    f32 fraction = object->field_0x768 / rope->horizontal_length;
+    u16 rotation = rope->y_rotation + 0x4000;
+    f32 fraction = object->field_0x768 / rope->length;
     if (fraction > 1.0f) {
         fraction = 1.0f;
     }

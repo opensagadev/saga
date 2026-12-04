@@ -1241,7 +1241,7 @@ void MoveGameCamera(GAMECAMERA_s *camera) {
             if (object == NULL || static_cast<i8>(object->apiobj.flags_low) >= 0)
                 continue;
             if (FadeSys.fade != 0.0f || object->apiobj.field_0x287 != 0 || object->character_context == 0x2b ||
-                object->timer_d5c > 0.0f || GetMenuID() != -1 || object->character_context == 0x0f ||
+                object->hud_icon_timer > 0.0f || GetMenuID() != -1 || object->character_context == 0x0f ||
                 object->field_0xcc0 != NULL || !object->locators_updated ||
                 ((object->apiobj.character_data->model_flags & 0x40) != 0 && object->communicate_blend > 0.0f)) {
                 object->field_0xef0 = 0.0f;
