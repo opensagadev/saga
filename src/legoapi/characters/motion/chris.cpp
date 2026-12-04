@@ -283,8 +283,7 @@ static void MakeWingFormation(_vuv_s *start, _vuv_s *target, f32 duration, i32 m
     }
 }
 
-static __attribute__((noinline, noclone)) void StarFighterAlign(starfighter_s *fighter, _vuv_s *direction, f32 distance,
-                                                                i32 mode) {
+static void StarFighterAlign(starfighter_s *fighter, _vuv_s *direction, f32 distance, i32 mode) {
     NUVEC4_ALIGNED16 local, up;
     NuVecInvMtxRotate(reinterpret_cast<NUVEC *>(&local), reinterpret_cast<NUVEC *>(direction), &fighter->matrix);
     const i16 yaw = static_cast<i16>(NuAtan2D(local.x, local.z));
@@ -539,11 +538,9 @@ void CalcSplinePoint(flightspline_s *spline, _vuv_s *result, float along) {
     const f32 scaled = (spline->point_count - 1) * along;
     i32 index = static_cast<i32>(scaled);
     const f32 fraction = scaled - index;
-    // Retail keeps both endpoints and the direction in one aligned stack array.
-    _vuv_s ends[3] __attribute__((aligned(16)));
-    _vuv_s &first = ends[0];
-    _vuv_s &last = ends[1];
-    NUVEC &direction = *reinterpret_cast<NUVEC *>(&ends[2]);
+    _vuv_s first;
+    _vuv_s last;
+    NUVEC4_ALIGNED16 direction;
     _vuv_s *previous;
     if (!(index <= 0)) {
         // Retail retains the pre-clamp fraction and permits index == count;
@@ -555,7 +552,7 @@ void CalcSplinePoint(flightspline_s *spline, _vuv_s *result, float along) {
         direction.x = spline->points[0].x - spline->points[1].x;
         direction.y = spline->points[0].y - spline->points[1].y;
         direction.z = spline->points[0].z - spline->points[1].z;
-        NuVecNorm(&direction, &direction);
+        NuVecNorm(reinterpret_cast<NUVEC *>(&direction), reinterpret_cast<NUVEC *>(&direction));
         direction.x *= 10.0f;
         direction.y *= 10.0f;
         direction.z *= 10.0f;
@@ -575,7 +572,7 @@ void CalcSplinePoint(flightspline_s *spline, _vuv_s *result, float along) {
         direction.x = spline->points[end].x - spline->points[end - 1].x;
         direction.y = spline->points[end].y - spline->points[end - 1].y;
         direction.z = spline->points[end].z - spline->points[end - 1].z;
-        NuVecNorm(&direction, &direction);
+        NuVecNorm(reinterpret_cast<NUVEC *>(&direction), reinterpret_cast<NUVEC *>(&direction));
         direction.x *= 10.0f;
         direction.y *= 10.0f;
         direction.z *= 10.0f;

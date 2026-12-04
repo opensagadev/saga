@@ -973,7 +973,6 @@ bool MechInputTouchGestureBasedController::PerformCloseMechanic(GameObject_s &ob
 
     VuVec position(holder.down_position.x, holder.down_position.y, 0.0f, 1.0f);
     f32 distance = 1000000000.0f;
-    MechTouchTask *task;
     VuVec delta;
     if (TouchHacks::CanUseTeleport(object) && Teleport_Find(&object, 0.05f * 0.05f, &delta) != NULL) {
         delta.x -= object.apiobj.position.x;
@@ -982,9 +981,7 @@ bool MechInputTouchGestureBasedController::PerformCloseMechanic(GameObject_s &ob
         if (fabsf(delta.y) < object.apiobj.scaled_height) {
             delta.y = 0.0f;
             if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < 0.35f * 0.35f) {
-                task = new MechTouchTaskUseTeleport(*this, NULL, position);
-            start_task:
-                StartNewTask(task, holder, true, true);
+                StartNewTask(new MechTouchTaskUseTeleport(*this, NULL, position), holder, true, true);
                 return true;
             }
         }
@@ -1001,8 +998,8 @@ bool MechInputTouchGestureBasedController::PerformCloseMechanic(GameObject_s &ob
         if (machine != NULL) {
             f32 range = object.field_0x1008 + 0.2f;
             if (distance <= range * range) {
-                task = new MechTouchTaskHatMachine(*this, machine->GetMechObjectInterface(), position);
-                goto start_task;
+                StartNewTask(new MechTouchTaskHatMachine(*this, machine->GetMechObjectInterface(), position), holder, true, true);
+                return true;
             }
         }
     }
@@ -1013,8 +1010,8 @@ bool MechInputTouchGestureBasedController::PerformCloseMechanic(GameObject_s &ob
         if (lever != NULL) {
             f32 range = object.field_0x1008 + 0.2f;
             if (distance <= range * range) {
-                task = new MechTouchTaskPullLever(*this, lever->GetMechObjectInterface(), position);
-                goto start_task;
+                StartNewTask(new MechTouchTaskPullLever(*this, lever->GetMechObjectInterface(), position), holder, true, true);
+                return true;
             }
         }
     }
@@ -1024,8 +1021,8 @@ bool MechInputTouchGestureBasedController::PerformCloseMechanic(GameObject_s &ob
     if (panel != NULL && GizPanel_CanUsePanel(&object, panel)) {
         f32 range = object.field_0x1008 + 0.2f;
         if (distance <= range * range) {
-            task = new MechTouchTaskPanel(*this, panel->GetMechObjectInterface(), position);
-            goto start_task;
+            StartNewTask(new MechTouchTaskPanel(*this, panel->GetMechObjectInterface(), position), holder, true, true);
+            return true;
         }
     }
 

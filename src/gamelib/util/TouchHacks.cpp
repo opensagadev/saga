@@ -102,20 +102,17 @@ bool TouchHacks::CanThrowBountyBomb(GameObject_s &object) {
             (CInfo[object.character_context].flags & 4) != 0);
 }
 
-// The original advances the probe position with one packed vector store.
-typedef f32 LandingProbeVec4 __attribute__((vector_size(16)));
-
 bool TouchHacks::CheckJumpForLandingSpot(GameObject_s &object, float maximum_drop) {
     VuVec position(object.apiobj.position.x, object.apiobj.position.y,
                                                 object.apiobj.position.z, 1.0f);
-    const f32 step_x = object.apiobj.velocity.x * 0.2f;
     const f32 minimum_height = object.apiobj.position.y - maximum_drop;
     const GAMECHARACTERDATA *character = object.apiobj.character_data->game_character;
-    const f32 step_z = object.apiobj.velocity.z * 0.2f;
     f32 vertical_velocity = character->jump_speed + object.apiobj.velocity.y;
+    const f32 step_x = object.apiobj.velocity.x * 0.2f;
+    const f32 step_z = object.apiobj.velocity.z * 0.2f;
 
     while (position.y >= minimum_height) {
-        const VuVec next(position.x + step_x, position.y + vertical_velocity * 0.2f, position.z + step_z, 1.0f);
+        const VuVec next(position.x + step_x, position.y + vertical_velocity * 0.2f, position.z + step_z, 0.0f);
         VuVec displacement(next.x - position.x, next.y - position.y, next.z - position.z, 1.0f);
         if (GameRayCast(&position.xyz, &displacement.xyz, 0.0f, 0) != 0) {
             VuVec normal = VuVec_Zero;
@@ -129,7 +126,7 @@ bool TouchHacks::CheckJumpForLandingSpot(GameObject_s &object, float maximum_dro
                 }
             }
         }
-        *reinterpret_cast<LandingProbeVec4 *>(&position) = (LandingProbeVec4){next.x, next.y, next.z, 0.0f};
+        position = next;
         vertical_velocity += character->gravity * 0.2f;
     }
     return false;

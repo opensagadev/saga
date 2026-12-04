@@ -4790,32 +4790,30 @@ static i32 Action_UseForce(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet
         return 0;
     }
 
-    if ((force->config_flags & GIZFORCE_CONFIG_JEDI_BADDIE_ONLY) != 0) {
-        if (CharCategory_IsCategory(object, 1) == 0) {
-            goto invalid_category;
+    i32 right_character;
+    if ((force->config_flags & GIZFORCE_CONFIG_JEDI_BADDIE_ONLY) != 0)
+        right_character = CharCategory_IsCategory(object, 1);
+    else
+        right_character = CharCategory_IsCategory(object, 0);
+    if (right_character != 0) {
+        if (triggered_by_hit != 0) {
+            force->runtime_pending_completion = 1;
+            return 0;
         }
-    } else if (CharCategory_IsCategory(object, 0) == 0) {
-        goto invalid_category;
+
+        packet->movement_look_target = &force->position;
+        object->pad_gamepad->allocated_5a |= 4;
+        object->gizforce_target = force;
+        if (processor->action_data_1 == 0) {
+            return GizForce_Complete(force) != 0;
+        }
+        if (packet->nearest_opponent == NULL) {
+            object->pad_gamepad->allocated_5a &= static_cast<u8>(~4u);
+            object->gizforce_target = NULL;
+        }
+        return 1;
     }
 
-    if (triggered_by_hit != 0) {
-        force->runtime_pending_completion = 1;
-        return 0;
-    }
-
-    packet->movement_look_target = &force->position;
-    object->pad_gamepad->allocated_5a |= 4;
-    object->gizforce_target = force;
-    if (processor->action_data_1 == 0) {
-        return GizForce_Complete(force) != 0;
-    }
-    if (packet->nearest_opponent == NULL) {
-        object->pad_gamepad->allocated_5a &= static_cast<u8>(~4u);
-        object->gizforce_target = NULL;
-    }
-    return 1;
-
-invalid_category:
     if (triggered_by_hit != 0) {
         force->runtime_pending_completion = 1;
     } else if (FreePlay != 0) {
@@ -5840,8 +5838,16 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
         return 0;
     NUVEC offset;
     if (gizmo->type_id == lever_gizmotype_id) {
-        if (object->apiobj.character_model->model_data_b[0x5d] == NULL)
-            goto change_character;
+        if (object->apiobj.character_model->model_data_b[0x5d] == NULL) {
+            if (FreePlay != 0) {
+                processor->action_timer -= elapsed;
+                if (!(processor->action_timer >= 0.0f)) {
+                    processor->action_timer = 0.5f;
+                    object->pad_gamepad->buttons_down_08 |= GAMEPAD_TOGGLERIGHT;
+                }
+            }
+            return 0;
+        }
         LEVER_s *lever = static_cast<LEVER_s *>(gizmo->object);
         if (NuVecXZDistSqr(&packet->terrain_origin, &target->position, &offset) < ai_moveradius * ai_moveradius) {
             packet->movement_look_target = &lever->position;
@@ -5857,11 +5863,16 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
         }
     } else if (gizmo->type_id == force_gizmotype_id) {
         GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
-        if ((force->config_flags & 0x10) != 0) {
-            if (CharCategory_IsCategory(object, 1) == 0)
-                goto change_character;
-        } else if (CharCategory_IsCategory(object, 0) == 0) {
-            goto change_character;
+        if ((force->config_flags & 0x10) != 0 ? CharCategory_IsCategory(object, 1) == 0
+                                              : CharCategory_IsCategory(object, 0) == 0) {
+            if (FreePlay != 0) {
+                processor->action_timer -= elapsed;
+                if (!(processor->action_timer >= 0.0f)) {
+                    processor->action_timer = 0.5f;
+                    object->pad_gamepad->buttons_down_08 |= GAMEPAD_TOGGLERIGHT;
+                }
+            }
+            return 0;
         }
         if (NuVecXZDistSqr(&packet->terrain_origin, &target->position, &offset) < ai_moveradius * ai_moveradius) {
             packet->movement_look_target = &force->position;
@@ -5885,15 +5896,6 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
             processor->action_data_1 = 1;
             GameObjectSetCanUse(object, grapple, 1, 50, 0.0f);
             object->pad_gamepad->buttons_down_08 |= GAMEPAD_JUMP;
-        }
-    }
-    return 0;
-change_character:
-    if (FreePlay != 0) {
-        processor->action_timer -= elapsed;
-        if (!(processor->action_timer >= 0.0f)) {
-            processor->action_timer = 0.5f;
-            object->pad_gamepad->buttons_down_08 |= GAMEPAD_TOGGLERIGHT;
         }
     }
     return 0;
@@ -11074,32 +11076,33 @@ i32 Action_CameraCut(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKET_s *
         target = &target_position;
     }
 
+    bool have_camera = false;
     if (use_current_camera != 0) {
         NUMTX *matrix = NuCameraGetMtx();
         if (matrix != NULL) {
             camera_position = *reinterpret_cast<NUVEC *>(&matrix->m30);
             NuVecAdd(&camera_position, &camera_position, &camera_delta);
-            goto camera_ready;
+            have_camera = true;
         }
-    } else {
-        if (camera_position.x != 1000000000.0f && camera_position.y != 1000000000.0f &&
-            camera_position.z != 1000000000.0f)
-            goto camera_ready;
-        if (camera_locator != NULL) {
-            AILOCATOR *locator = AIPathFindLocator(system, camera_locator);
-            if (locator != NULL) {
-                camera_position = locator->position;
-                goto camera_ready;
-            }
+    } else if (camera_position.x != 1000000000.0f && camera_position.y != 1000000000.0f &&
+               camera_position.z != 1000000000.0f) {
+        have_camera = true;
+    } else if (camera_locator != NULL) {
+        AILOCATOR *locator = AIPathFindLocator(system, camera_locator);
+        if (locator != NULL) {
+            camera_position = locator->position;
+            have_camera = true;
         }
     }
-    camera_position.x = 0.0f;
-    camera_position.y = 0.0f;
-    camera_position.z = range;
-    NuVecRotateX(&camera_position, &camera_position, rotation_x);
-    NuVecRotateY(&camera_position, &camera_position, rotation_y);
-    NuVecAdd(&camera_position, &camera_position, target);
-camera_ready:
+    if (!have_camera) {
+        // Orbit the target at the requested range.
+        camera_position.x = 0.0f;
+        camera_position.y = 0.0f;
+        camera_position.z = range;
+        NuVecRotateX(&camera_position, &camera_position, rotation_x);
+        NuVecRotateY(&camera_position, &camera_position, rotation_y);
+        NuVecAdd(&camera_position, &camera_position, target);
+    }
     GameCameraMakeMiniCut2(&camera_position, target, 0, start, end, blend_in, blend_out, follow_target, 0, borders);
     return 1;
 }

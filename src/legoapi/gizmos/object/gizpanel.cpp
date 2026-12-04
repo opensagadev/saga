@@ -177,7 +177,7 @@ static void *GizPanels_AllocateProgressData(VARIPTR *buffer, VARIPTR *buffer_end
     return GizmoBufferAlloc(buffer, buffer_end, sizeof(GIZPANELPROGRESS));
 }
 
-static __attribute__((noinline)) void GizPanel_CreateTerrain(GIZPANEL *panel) {
+static void GizPanel_CreateTerrain(GIZPANEL *panel) {
     if (panel == NULL) {
         return;
     }
@@ -188,18 +188,20 @@ static __attribute__((noinline)) void GizPanel_CreateTerrain(GIZPANEL *panel) {
     switch (panel->model_variant) {
         case 0:
             panel->platform_id = NewPlatPickupInst(panel, 4);
-            break;
+            PlatInstRotate(panel->platform_id, 1);
+            return;
         case 1:
             panel->platform_id = NewPlatPickupInst(panel, 7);
-            break;
+            PlatInstRotate(panel->platform_id, 1);
+            return;
         case 2:
             panel->platform_id = NewPlatPickupInst(panel, 5);
-            break;
+            PlatInstRotate(panel->platform_id, 1);
+            return;
         case 3:
             panel->platform_id = NewPlatPickupInst(panel, 6);
-            break;
-        default:
-            break;
+            PlatInstRotate(panel->platform_id, 1);
+            return;
     }
     PlatInstRotate(panel->platform_id, 1);
 }

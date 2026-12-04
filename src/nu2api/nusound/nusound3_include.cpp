@@ -263,7 +263,6 @@ struct nuvec_s;
 
 struct EDCREATURE_s;
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
 
 extern AIACTIONDEF api_aiactiondefs[55];
 extern AICONDITIONDEF api_aiconditiondefs[50];
@@ -2484,7 +2483,10 @@ i32 NuMusic::PlayTrackI(TRACK_CLASS clazz, u32 unused) {
             if ((target->status & 0xfffffffdU) != 1) {
                 return -5;
             }
-            goto load_and_play;
+            if (target->Load(track, this->track_index) == 0) {
+                return -5;
+            }
+            return target->Play();
         }
     }
 
@@ -2497,7 +2499,6 @@ i32 NuMusic::PlayTrackI(TRACK_CLASS clazz, u32 unused) {
         return -5;
     }
 
-load_and_play:
     if (target->Load(track, this->track_index) == 0) {
         return -5;
     }

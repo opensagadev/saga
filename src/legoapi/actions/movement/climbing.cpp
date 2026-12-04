@@ -547,31 +547,34 @@ void LedgeTerrain_MoveCode(GameObject_s *object) {
                 object->apiobj.character_model->model_data_b[LEGOACT_LEDGE_RIGHT] != NULL) {
                 object->context_animation = LEGOACT_LEDGE_RIGHT;
                 speed = fabsf(AnimSpeed(object->apiobj.character_model, LEGOACT_LEDGE_RIGHT));
+                if (speed == 0.0f)
+                    return;
+                if (LedgeTerrain_CheckAnims &&
+                    !AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0))
+                    return;
             } else {
                 if (LedgeTerrain_CheckAnims != 0)
                     return;
                 speed = 0.5f;
-                goto move;
             }
         } else if (push < -NuTrigTable[0x3555]) {
             if (LEGOACT_LEDGE_LEFT != -1 && object->apiobj.character_model->model_data_b[LEGOACT_LEDGE_LEFT] != NULL) {
                 object->context_animation = LEGOACT_LEDGE_LEFT;
                 speed = -fabsf(AnimSpeed(object->apiobj.character_model, LEGOACT_LEDGE_LEFT));
+                if (speed == 0.0f)
+                    return;
+                if (LedgeTerrain_CheckAnims &&
+                    !AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0))
+                    return;
             } else {
                 if (LedgeTerrain_CheckAnims)
                     return;
                 speed = -0.5f;
-                goto move;
             }
         } else {
             object->context_animation = LEGOACT_LEDGE_IDLE;
             return;
         }
-        if (speed == 0.0f)
-            return;
-        if (LedgeTerrain_CheckAnims && !AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0))
-            return;
-    move:
         if (speed < 0.0f)
             travelled = -travelled;
         f32 distance = speed * FRAMETIME + travelled;
@@ -673,19 +676,14 @@ void Climb_MoveCode(GameObject_s *object) {
     if (LEGOCONTEXT_CLIMB == -1)
         return;
     if (object->character_context != LEGOCONTEXT_CLIMB) {
-        if (object->character_context == -1)
-            goto enter_climb;
-        if (LEGOCONTEXT_WALLSHUFFLE != -1 && object->character_context == LEGOCONTEXT_WALLSHUFFLE)
-            goto enter_climb;
-        if (LEGOCONTEXT_JUMP != -1 && object->character_context == LEGOCONTEXT_JUMP) {
-            if (object->context_animation_timer >= 1.0f ||
-                (object->context_animation_timer >= 0.1f && object->apiobj.velocity.y <= 0.0f))
-                goto enter_climb;
-        }
-        if (LEGOCONTEXT_GLIDE != -1 && object->character_context == LEGOCONTEXT_GLIDE && object->field_0x788 == NULL)
-            goto enter_climb;
-        return;
-    enter_climb:
+        if (!(object->character_context == -1 ||
+              (LEGOCONTEXT_WALLSHUFFLE != -1 && object->character_context == LEGOCONTEXT_WALLSHUFFLE) ||
+              (LEGOCONTEXT_JUMP != -1 && object->character_context == LEGOCONTEXT_JUMP &&
+               (object->context_animation_timer >= 1.0f ||
+                (object->context_animation_timer >= 0.1f && object->apiobj.velocity.y <= 0.0f))) ||
+              (LEGOCONTEXT_GLIDE != -1 && object->character_context == LEGOCONTEXT_GLIDE &&
+               object->field_0x788 == NULL)))
+            return;
         if (!(object->pad_gamepad->input_magnitude > 0.0f) || object->field_0x1084 == 0 ||
             !(fabsf(object->contact_normal.y) < NuTrigTable[0x3000]) ||
             CanClimbSurface(object, static_cast<i8>(object->field_0x6b0)) == 0)
@@ -796,92 +794,52 @@ i32 Climb_SetTargetMom(GameObject_s *object, u16 input_angle) {
 }
 
 void Hang_MoveCode(GameObject_s *object) {
-    i16 animation;
-    i8 context;
-    i32 *hang_context = &LEGOCONTEXT_HANG;
-    if (*hang_context == -1) {
+    if (LEGOCONTEXT_HANG == -1)
         return;
-    }
-
-    if (*hang_context != static_cast<i8>(object->character_context))
-        goto try_start_hang;
-
-    if ((object->pad_gamepad->buttons_pressed & GAMEPAD_JUMP) != 0)
-        goto check_hang_jump;
-
-check_hang_contact:
-    if (object->apiobj.field_0x27d == 0) {
-        if (object->apiobj.field_0x280 != object->field_0x7a6)
-            goto cancel_hang_velocity;
-
-        if (object->pad_gamepad->input_magnitude > 0.0f) {
-            animation = LEGOACT_HANG_MOVE;
-            if (animation != -1)
-                goto animation_selected;
+    if (object->character_context == LEGOCONTEXT_HANG) {
+        if ((object->pad_gamepad->buttons_pressed & GAMEPAD_JUMP) != 0 && object->field_0x7a6 != 5) {
+            object->apiobj.velocity.y = 0.0f;
+            object->character_context = -1;
+            return;
         }
-        animation = LEGOACT_HANG_IDLE;
-    animation_selected:
-        object->context_animation = animation;
+        if (object->apiobj.field_0x27d != 0) {
+            object->character_context = -1;
+            return;
+        }
+        if (object->apiobj.field_0x280 != object->field_0x7a6) {
+            object->apiobj.velocity.y = 0.0f;
+            object->character_context = -1;
+            return;
+        }
+        if (object->pad_gamepad->input_magnitude > 0.0f && LEGOACT_HANG_MOVE != -1)
+            object->context_animation = LEGOACT_HANG_MOVE;
+        else
+            object->context_animation = LEGOACT_HANG_IDLE;
         if (object->field_0x1084 != 0 && object->apiobj.field_0x280 == object->field_0x6b0) {
             object->airborne_action_duration = 0.25f;
-            goto copy_hang_force;
+            object->external_force = object->contact_normal;
+        } else {
+            object->airborne_action_duration -= FRAMETIME;
+            if (object->airborne_action_duration <= 0.0f)
+                object->character_context = -1;
         }
-
-        const f32 duration = object->airborne_action_duration;
-        const f32 frame_time = FRAMETIME;
-        object->airborne_action_duration = duration - frame_time;
-        if (duration - frame_time <= 0.0f)
-            goto cancel_hang;
         return;
     }
-
-cancel_hang:
-    object->character_context = -1;
-    return;
-
-cancel_hang_velocity:
-    object->apiobj.velocity.y = 0.0f;
-    object->character_context = -1;
-    return;
-
-check_hang_jump:
-    if (object->field_0x7a6 != 5)
-        goto cancel_hang_velocity;
-    goto check_hang_contact;
-
-try_start_hang:
-    if (object->apiobj.field_0x27d != 0)
-        return;
-    if (object->field_0x1084 == 0)
-        return;
-    if (CanClimbSurface(object, static_cast<i8>(object->field_0x6b0)) == 0)
-        return;
-    if (-NuTrigTable[0x3000] > object->contact_normal.y)
-        goto hang_normal_valid;
-    return;
-
-hang_normal_valid:
-    context = object->character_context;
-    if (context != -1) {
-        const i32 climb_context = LEGOCONTEXT_CLIMB;
-        if (climb_context != -1 && climb_context == context)
-            goto start_hang;
-        const i32 jump_context = LEGOCONTEXT_JUMP;
-        if (jump_context == -1 || jump_context != context)
-            return;
-        if (object->context_animation_timer >= 0.1f)
-            goto start_hang;
-        return;
+    if (object->apiobj.field_0x27d == 0 && object->field_0x1084 != 0 &&
+        CanClimbSurface(object, static_cast<i8>(object->field_0x6b0)) != 0 &&
+        -NuTrigTable[0x3000] > object->contact_normal.y) {
+        if (object->character_context != -1 &&
+            !(LEGOCONTEXT_CLIMB != -1 && object->character_context == LEGOCONTEXT_CLIMB)) {
+            if (LEGOCONTEXT_JUMP == -1 || object->character_context != LEGOCONTEXT_JUMP ||
+                !(object->context_animation_timer >= 0.1f))
+                return;
+        }
+        object->airborne_action_duration = 0.25f;
+        object->character_context = LEGOCONTEXT_HANG;
+        object->context_animation = LEGOACT_HANG_IDLE;
+        object->field_0x7a6 = object->field_0x6b0;
+        object->external_force = object->contact_normal;
     }
-
-start_hang:
-    object->airborne_action_duration = 0.25f;
-    object->character_context = static_cast<i8>(*hang_context);
-    object->context_animation = LEGOACT_HANG_IDLE;
-    object->field_0x7a6 = object->field_0x6b0;
-
-copy_hang_force:
-    object->external_force = object->contact_normal;
 }
 
 i32 Hang_SetTargetMom(GameObject_s *object) {
@@ -1089,16 +1047,17 @@ void WeaponOutCode(GameObject_s *object) {
                 if (models[action] != NULL &&
                     (object->character_context == -1 || (CInfo[object->character_context].flags & 4) != 0)) {
                     SlowWeaponOut(object);
-                    goto after_weapon_touch;
+                } else {
+                    FastWeaponOut(object, 1);
                 }
+            } else {
+                FastWeaponOut(object, 1);
             }
-            FastWeaponOut(object, 1);
         }
     } else if (TouchHacks::ShouldPutWeaponAway(*object) &&
                (object->field_0xe22 & GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION) != 0 && object->character_context != 6) {
         SlowWeaponIn(object);
     }
-after_weapon_touch:
     if (LEGOCONTEXT_WEAPONOUT == -1 || object->character_context != LEGOCONTEXT_WEAPONOUT)
         return;
     if (object->pad_gamepad->input_magnitude > 0.0f &&

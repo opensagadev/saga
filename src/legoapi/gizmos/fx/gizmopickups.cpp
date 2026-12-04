@@ -139,16 +139,6 @@ namespace {
 
 } // namespace
 
-static __attribute__((noinline, noclone)) void GizmoPickups_UpdateListBody(WORLDINFO *world, GIZMOPICKUP_s *pickups, i32 count, i32 play_nearby_sfx)
-    __asm__("_ZL23GizmoPickups_UpdateListP11WORLDINFO_sP13GIZMOPICKUP_sii.part.9");
-
-static inline void GizmoPickups_UpdateList(WORLDINFO *world, GIZMOPICKUP_s *pickups, i32 count, i32 play_nearby_sfx) {
-    if (world == NULL || pickups == NULL) {
-        return;
-    }
-    GizmoPickups_UpdateListBody(world, pickups, count, play_nearby_sfx);
-}
-
 i32 gizmopickup_typeid = -1;
 f32 AreaPickupScale;
 i32 PickUpFlickerTest = 3;
@@ -1022,7 +1012,10 @@ void MiniKitDetector(nuvec_s *position) {
     AddGameMsg(&message);
 }
 
-static void GizmoPickups_UpdateListBody(WORLDINFO *world, GIZMOPICKUP_s *pickups, i32 count, i32 play_nearby_sfx) {
+static void GizmoPickups_UpdateList(WORLDINFO *world, GIZMOPICKUP_s *pickups, i32 count, i32 play_nearby_sfx) {
+    if (world == NULL || pickups == NULL) {
+        return;
+    }
 
     const bool detector_phase =
         play_nearby_sfx && FadeSys.fade == 0.0f && !(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.2f) >= 0.1f);
@@ -1221,7 +1214,7 @@ void SpecialMiniKits_Configure(WORLDINFO_s *world, char *config) {
     world->giz_buffer.addr = ALIGN(world->giz_buffer.addr, 4);
     SPECIALMINIKIT_s *items = static_cast<SPECIALMINIKIT_s *>(world->giz_buffer.void_ptr);
     SPECIALMINIKIT_s *next = items;
-    i32 count __attribute__((aligned(16))) = 0;
+    i32 count = 0;
 
     while (NuFParGetLine(parser) != 0 && NuFParGetWord(parser) != 0) {
         if (NuStrICmp(parser->word_buf, const_cast<char *>("specialminikit")) != 0) {

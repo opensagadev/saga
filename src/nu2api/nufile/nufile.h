@@ -15,6 +15,7 @@ typedef struct nufile_info_s {
     i8 month;
     u8 unknown_15;
     i16 year;
+    u8 unknown_18[0x100]; // size from aieditor_Save's stack frame
 } NUFILE_INFO;
 
 typedef enum nufilemode_e {

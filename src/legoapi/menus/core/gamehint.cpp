@@ -45,61 +45,7 @@
 LSW_HINTCONDITIONS_s LSW_HintConditions;
 HINTSYS_s hintsys = {};
 
-extern "C" i32 editor_active, CutSceneWaiting, PANELOFF;
-
 #include "legoapi/menus/core/gamehint_types.h"
-
-void MechHintUIButton::Render() {
-    if (NewMode != 0 || NewLData != NULL)
-        return;
-    LEVEL_OBJECT_RUNTIME *icon = &WORLD->lev_objs[0xd4];
-    if (icon->active == 0)
-        return;
-    const f32 opacity = alpha;
-    const u16 angle = static_cast<u16>((NuFmod(GameTimer.time_elapsed, 2.5f) / 2.5f) * 65536.0f);
-    DrawPanel3DObject(position.x, position.y, 1.0f, scale, scale, scale, 0, angle, 0, &icon->special, 2, opacity);
-}
-
-void MechHintUIButton::Process(float elapsed) {
-    if (active_hint != NULL) {
-        display_elapsed += elapsed;
-        if (MechSystems::Get()->PlayerButton().selector != NULL ||
-            (active_hint->display_duration > 0.0f && display_elapsed >= active_hint->display_duration))
-            Hide();
-    }
-    HINT_s *next_hint = pending_hint;
-    const u8 was_pulsing = pulse_active;
-    if (hovered) {
-        scale_to = 0.6f;
-        scale = scale_to;
-    } else {
-        scale_to = 0.5f;
-        scale = scale_to;
-    }
-    scale_elapsed = scale_duration;
-    ProcessSlide(elapsed);
-    position.x = slide;
-    if (next_hint != NULL && (slide_duration < 0.0f || slide_elapsed >= slide_duration + slide_delay))
-        Show(next_hint);
-    if (was_pulsing) {
-        pulse_remaining -= elapsed;
-        if (0.0f >= pulse_remaining)
-            StartPulse();
-    }
-    MechTouchUITexButton::Process(elapsed);
-    if (visible) {
-        visible = 0;
-        if (NewMode == 0 && NewLData == NULL && editor_active == 0 && GameTimer.time_elapsed > 0.0f &&
-            GameTimer.update_count != 0 && WORLD != NULL && WORLD->current_level != TITLES_LDATA &&
-            CutSceneWaiting == 0 && Paused == 0 && CUTSTOPGAME == 0 && MiniCutCam == 0 && PANELOFF == 0 &&
-            WORLD->current_level != STATUS_LDATA && (WORLD->current_level->flags & 0x400) == 0)
-            visible = 1;
-    }
-    disabled = (GetMenuID() != -1 && GetMenuID() != 13) || Paused != 0 || NewMode != 0 || NewLData != NULL ||
-               CUTSTOPGAME != 0 || MiniCutCam != 0 || FadeSys.fade > 0.0f || player == NULL;
-    if (!pulse_active && (slide_duration < 0.0f || slide_elapsed >= slide_duration + slide_delay) && slide > -1.0f)
-        StartPulse();
-}
 
 // Static game message and hint helpers. Stubbed to satisfy the symbol baseline.
 
@@ -110,9 +56,6 @@ static i32 Attack_UpdateHint(HINT_s *);
 u8 show_unlock_shop_hint = 0;
 u8 show_unlock_customiser_hint = 0;
 u8 show_unlock_minikitviewer_hint = 0;
-
-static __attribute__((noinline, noclone)) void DrawHint_LSWBody(HINT_s *hint, i32 max_lines)
-    __asm__("_Z12DrawHint_LSWP6HINT_si.part.19");
 
 // Original local callbacks referenced by Hints_LSW.
 extern u8 show_lever_hint;
@@ -367,7 +310,9 @@ f32 CurrentHintAlpha() {
     return alpha * hintsys.alpha;
 }
 
-static void DrawHint_LSWBody(HINT_s *hint, i32 max_lines) {
+void DrawHint_LSW(HINT_s *hint, i32 max_lines) {
+    if (hint == NULL || (FadeSys.fade != 0.0f))
+        return;
     const f32 alpha = CurrentHintAlpha();
     if (!(alpha > 0.0f))
         return;
@@ -448,12 +393,6 @@ static void DrawHint_LSWBody(HINT_s *hint, i32 max_lines) {
         const u16 mirrored_rotation = static_cast<u16>((NuFmod(GameTimer.time_elapsed, 2.5f) / 2.5f) * 65536.0f);
         DrawPanel3DObjectNoAlpha(-wave_x, text_y, 1.0f, 0.5f, 0.5f, 0.5f, 0, mirrored_rotation, 0, &mirror->special, 2);
     }
-}
-
-void DrawHint_LSW(HINT_s *hint, i32 max_lines) {
-    if (hint == NULL || (FadeSys.fade != 0.0f))
-        return;
-    DrawHint_LSWBody(hint, max_lines);
 }
 
 void initGameHintSys_LSW() {

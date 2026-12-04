@@ -19,6 +19,7 @@
 #include "legoapi/world/world.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nu3d/nutex.h"
+#include "nu2api/numath/numtx_inline.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/nu3d/nuspecial.h"
@@ -197,29 +198,6 @@ extern i16 tPOWERBRICK, tLOCKED, tGOLDBRICK;
 extern void (*DisguiseAdjustFn)(i32, i32, NUVEC *, NUVEC *);
 
 u8 CharClipToBlobShadows;
-
-static inline void DrawSetRotationY(NUMTX *matrix, NUANG angle) {
-    const f32 cosine = NU_COS_LUT(angle);
-    const f32 sine = NU_SIN_LUT(angle);
-    typedef f32 __attribute__((may_alias)) af32;
-    af32 *m = reinterpret_cast<af32 *>(matrix);
-    m[5] = 1.0f;
-    m[15] = 1.0f;
-    m[0] = cosine;
-    m[1] = 0.0f;
-    m[2] = -sine;
-    m[3] = 0.0f;
-    m[4] = 0.0f;
-    m[6] = 0.0f;
-    m[7] = 0.0f;
-    m[8] = sine;
-    m[9] = 0.0f;
-    m[10] = cosine;
-    m[11] = 0.0f;
-    m[12] = 0.0f;
-    m[13] = 0.0f;
-    m[14] = 0.0f;
-}
 
 extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
 
@@ -2370,16 +2348,12 @@ void MovePlayer(GameObject_s *object) {
         } else {
             f32 x = object->ai.movement_position.x - api.position.x;
             f32 z = object->ai.movement_position.z - api.position.z;
-            if (x == 0.0f) {
-                if (z == 0.0f) {
-                    pad->input_magnitude = 0.0f;
-                    pad->input_angle = 0;
-                    pad->input_direction_z = 0.0f;
-                    pad->input_direction_x = 0.0f;
-                    goto ai_input_done;
-                }
-            }
-            {
+            if (x == 0.0f && z == 0.0f) {
+                pad->input_magnitude = 0.0f;
+                pad->input_angle = 0;
+                pad->input_direction_z = 0.0f;
+                pad->input_direction_x = 0.0f;
+            } else {
                 f32 distance = NuFsqrt(x * x + z * z);
                 f32 inverse = 1.0f / distance;
                 pad->input_magnitude = distance / ai_moveradius;
@@ -2390,7 +2364,6 @@ void MovePlayer(GameObject_s *object) {
                 pad->input_angle = NuAtan2D(pad->input_direction_x, pad->input_direction_z);
                 pad->input_angle = NuAngSub(pad->input_angle, GameCam->input_yaw);
             }
-        ai_input_done:
             pad->input_mode = 1;
         }
         if (object->context_target_position != NULL) {
@@ -3384,7 +3357,7 @@ i32 DrawGameObjectsProcess() {
             NuMtxSetScale(&matrix, &scale);
             switch (object->field_0x1086) {
                 case 0:
-                    DrawSetRotationY(&orientation, NUANG_180DEG);
+                    NuMtxSetRotationYInline(&orientation, NUANG_180DEG);
                     if (object->apiobj.pitch_angle != 0)
                         ShopRotateX(&orientation, object->apiobj.pitch_angle);
                     if (const NUANG yaw = object->apiobj.field_0x276)
@@ -3395,7 +3368,7 @@ i32 DrawGameObjectsProcess() {
                     NuMtxTranslate(&matrix, &position);
                     break;
                 case 1:
-                    DrawSetRotationY(&orientation, object->apiobj.field_0x276 + NUANG_180DEG);
+                    NuMtxSetRotationYInline(&orientation, object->apiobj.field_0x276 + NUANG_180DEG);
                     if (object->apiobj.pitch_angle != 0)
                         ShopRotateX(&orientation, object->apiobj.pitch_angle);
                     if (object->apiobj.roll_angle != 0)
@@ -3405,7 +3378,7 @@ i32 DrawGameObjectsProcess() {
                     break;
                 default:
                 case 2:
-                    DrawSetRotationY(&orientation, object->apiobj.field_0x276 + NUANG_180DEG);
+                    NuMtxSetRotationYInline(&orientation, object->apiobj.field_0x276 + NUANG_180DEG);
                     if (object->apiobj.roll_angle != 0)
                         ShopRotateZ(&orientation, object->apiobj.roll_angle);
                     if (object->apiobj.pitch_angle != 0)
@@ -3414,7 +3387,7 @@ i32 DrawGameObjectsProcess() {
                     NuMtxTranslate(&matrix, &position);
                     break;
                 case 3:
-                    DrawSetRotationY(&orientation, NUANG_180DEG);
+                    NuMtxSetRotationYInline(&orientation, NUANG_180DEG);
                     if (object->apiobj.roll_angle != 0)
                         ShopRotateZ(&orientation, object->apiobj.roll_angle);
                     if (object->apiobj.pitch_angle != 0)

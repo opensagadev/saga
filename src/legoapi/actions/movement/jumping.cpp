@@ -677,86 +677,88 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
                     object->field_0x7a3 = 1;
             }
         }
-        if (object->character_context == LEGOCONTEXT_LAND_COMBATROLL &&
-            (object->action_input_state & 0xff00ff00) == 0x01000100)
-            goto jump_takeoff;
-        if (jump_pressed != 0 &&
-            (LEGOCONTEXT_LAND_LUNGE == -1 || object->character_context != LEGOCONTEXT_LAND_LUNGE) &&
-            (LEGOCONTEXT_LAND_SLAM == -1 || object->character_context != LEGOCONTEXT_LAND_SLAM) &&
-            (LEGOCONTEXT_LAND_COMBATROLL == -1 || object->character_context != LEGOCONTEXT_LAND_COMBATROLL))
-            goto jump_takeoff;
-        if ((LEGOCONTEXT_LAND_LUNGE == -1 || object->character_context != LEGOCONTEXT_LAND_LUNGE) &&
-            (LEGOCONTEXT_LAND_SLAM == -1 || object->character_context != LEGOCONTEXT_LAND_SLAM) &&
-            ((object->apiobj.flags_low & 0x80) != 0 || object->character_context != LEGOCONTEXT_LAND_JUMP ||
-             object->context_animation == -1 ||
-             (object->context_animation != LEGOACT_FALLLAND &&
-              object->context_animation != LEGOACT_BACKPACKFALLLAND)) &&
-            ((LEGOCONTEXT_LAND_COMBATROLL == -1 || object->character_context != LEGOCONTEXT_LAND_COMBATROLL) ||
-             ((static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->flags_094[2] & 8) != 0 &&
-              (object->action_input_state & 0xff00ff00) != 0x01000000)) &&
-            object->pad_gamepad->input_magnitude > 0.0f && (object->movement_runtime_flags & 8) == 0) {
-            object->character_context = -1;
-            return;
-        }
-        if (object->character_context == LEGOCONTEXT_LAND_COMBATROLL) {
-            if (jump_pressed != 0)
-                object->landing_followup = 1;
-            else if (action_pressed != 0 && LEGOACT_COMBATROLL_FIRE != -1 &&
-                     object->apiobj.character_model->model_data_b[LEGOACT_COMBATROLL_FIRE] != NULL)
-                object->landing_followup = 2;
-        }
-        object->context_animation_timer -= FRAMETIME;
-        if (object->context_animation_timer <= 0.0f) {
-            if (Jump_EndOfLandContextFn != NULL)
-                Jump_EndOfLandContextFn(object);
-            if (object->character_context == LEGOCONTEXT_LAND_COMBATROLL) {
-                if (object->landing_followup == 2) {
-                    object->action_suppressed = 0;
-                    const u16 angle = GamePad_InputAngle(object, object->pad_gamepad);
-                    object->apiobj.field_0x276 = angle;
-                    object->apiobj.movement_facing_angle = angle;
-                    object->apiobj.facing_angle = angle;
-                    StartQuickShoot(object, LEGOACT_COMBATROLL_FIRE);
-                    object->quick_shoot_timer = 0.1f;
-                    return;
-                }
-                if (object->landing_followup == 1)
-                    goto jump_takeoff;
+        if (!(object->character_context == LEGOCONTEXT_LAND_COMBATROLL &&
+              (object->action_input_state & 0xff00ff00) == 0x01000100) &&
+            !(jump_pressed != 0 &&
+              (LEGOCONTEXT_LAND_LUNGE == -1 || object->character_context != LEGOCONTEXT_LAND_LUNGE) &&
+              (LEGOCONTEXT_LAND_SLAM == -1 || object->character_context != LEGOCONTEXT_LAND_SLAM) &&
+              (LEGOCONTEXT_LAND_COMBATROLL == -1 || object->character_context != LEGOCONTEXT_LAND_COMBATROLL))) {
+            if ((LEGOCONTEXT_LAND_LUNGE == -1 || object->character_context != LEGOCONTEXT_LAND_LUNGE) &&
+                (LEGOCONTEXT_LAND_SLAM == -1 || object->character_context != LEGOCONTEXT_LAND_SLAM) &&
+                ((object->apiobj.flags_low & 0x80) != 0 || object->character_context != LEGOCONTEXT_LAND_JUMP ||
+                 object->context_animation == -1 ||
+                 (object->context_animation != LEGOACT_FALLLAND &&
+                  object->context_animation != LEGOACT_BACKPACKFALLLAND)) &&
+                ((LEGOCONTEXT_LAND_COMBATROLL == -1 || object->character_context != LEGOCONTEXT_LAND_COMBATROLL) ||
+                 ((static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->flags_094[2] & 8) !=
+                      0 &&
+                  (object->action_input_state & 0xff00ff00) != 0x01000000)) &&
+                object->pad_gamepad->input_magnitude > 0.0f && (object->movement_runtime_flags & 8) == 0) {
                 object->character_context = -1;
                 return;
             }
-            if (object->character_context == LEGOCONTEXT_LAND_LUNGE && (object->context_flags & 0x40) == 0 &&
-                (object->apiobj.character_data->model_flags & 8) != 0)
-                ComboHitFrame(object, 1);
-            if (((object->character_context == LEGOCONTEXT_LAND_LUNGE ||
-                  object->character_context == LEGOCONTEXT_LAND_SLAM) != 0) &&
-                action_held != 0) {
-                StartHold(object);
+            if (object->character_context == LEGOCONTEXT_LAND_COMBATROLL) {
+                if (jump_pressed != 0)
+                    object->landing_followup = 1;
+                else if (action_pressed != 0 && LEGOACT_COMBATROLL_FIRE != -1 &&
+                         object->apiobj.character_model->model_data_b[LEGOACT_COMBATROLL_FIRE] != NULL)
+                    object->landing_followup = 2;
+            }
+            object->context_animation_timer -= FRAMETIME;
+            if (object->context_animation_timer <= 0.0f) {
+                if (Jump_EndOfLandContextFn != NULL)
+                    Jump_EndOfLandContextFn(object);
+                if (object->character_context == LEGOCONTEXT_LAND_COMBATROLL) {
+                    if (object->landing_followup == 2) {
+                        object->action_suppressed = 0;
+                        const u16 angle = GamePad_InputAngle(object, object->pad_gamepad);
+                        object->apiobj.field_0x276 = angle;
+                        object->apiobj.movement_facing_angle = angle;
+                        object->apiobj.facing_angle = angle;
+                        StartQuickShoot(object, LEGOACT_COMBATROLL_FIRE);
+                        object->quick_shoot_timer = 0.1f;
+                        return;
+                    }
+                    if (object->landing_followup != 1) {
+                        object->character_context = -1;
+                        return;
+                    }
+                } else {
+                    if (object->character_context == LEGOCONTEXT_LAND_LUNGE && (object->context_flags & 0x40) == 0 &&
+                        (object->apiobj.character_data->model_flags & 8) != 0)
+                        ComboHitFrame(object, 1);
+                    if (((object->character_context == LEGOCONTEXT_LAND_LUNGE ||
+                          object->character_context == LEGOCONTEXT_LAND_SLAM) != 0) &&
+                        action_held != 0) {
+                        StartHold(object);
+                        return;
+                    }
+                    object->character_context = CHARACTER_CONTEXT_NONE;
+                    return;
+                }
+            } else {
+                if (object->character_context == LEGOCONTEXT_LAND_SLAM) {
+                    i32 count = ParticlesPerSecond(25.0f, FRAMETIME);
+                    NUVEC start, end;
+                    FindSlamOrigin(object, &start, &end);
+                    AddGameDebrisRot(world->debris_sys, hit_effect, &start, ParticlesPerSecond(20.0f, FRAMETIME), 0, 0);
+                    auto world_debris_sys = world->debris_sys;
+                    while (count > 0) {
+                        const f32 t = qrand() * 1.5259022e-05f;
+                        NUVEC position;
+                        position.x = (end.x - start.x) * t + start.x;
+                        position.y = (end.y - start.y) * t + start.y;
+                        position.z = (end.z - start.z) * t + start.z;
+                        AddGameDebrisRot(world_debris_sys, hit_effect, &position, 1, 0, 0);
+                        --count;
+                    }
+                }
                 return;
             }
-            object->character_context = CHARACTER_CONTEXT_NONE;
-        } else if (object->character_context == LEGOCONTEXT_LAND_SLAM) {
-            i32 count = ParticlesPerSecond(25.0f, FRAMETIME);
-            NUVEC start, end;
-            FindSlamOrigin(object, &start, &end);
-            AddGameDebrisRot(world->debris_sys, hit_effect, &start, ParticlesPerSecond(20.0f, FRAMETIME), 0, 0);
-            auto world_debris_sys = world->debris_sys;
-            while (count > 0) {
-                const f32 t = qrand() * 1.5259022e-05f;
-                NUVEC position;
-                position.x = (end.x - start.x) * t + start.x;
-                position.y = (end.y - start.y) * t + start.y;
-                position.z = (end.z - start.z) * t + start.z;
-                AddGameDebrisRot(world_debris_sys, hit_effect, &position, 1, 0, 0);
-                --count;
-            }
         }
+    } else if (LEGOCONTEXT_JUMP == -1) {
         return;
-    }
-
-    if (LEGOCONTEXT_JUMP == -1)
-        return;
-    if (!(object->character_context != LEGOCONTEXT_JUMP)) {
+    } else if (!(object->character_context != LEGOCONTEXT_JUMP)) {
         i8 variant_flags = object->context_variant_flags;
         if ((variant_flags & 0x10) != 0)
             object->movement_runtime_flags |= 0x80;
@@ -1101,110 +1103,103 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
                 }
             }
         }
-        if (restart_jump) {
-            UpdateLastSafePosition(object);
-            goto jump_takeoff;
-        }
-        return;
-    } else {
-        if ((animation_set & 0x80) == 0 && object->fall_acceleration_timer <= 0.0f &&
-            (jump_pressed != 0 || (object->always_back_flip && flip_kind != 0)) &&
-            (object->apiobj.field_0x27d != 0 || object->ground_contact_grace_timer > 0.0f) &&
-            (CInfo[object->character_context].flags & 0x1000) != 0 &&
-            ((animation_set & 4) == 0 ||
-             (!(chain_timer > 0.0f) && (object->apiobj.is_underwater == 0 || object->communicate_blend == 0.0f)))) {
-        jump_takeoff:
-            if (Jump_PreventJumpFn != NULL && Jump_PreventJumpFn(object))
-                return;
-            if (LEGOCONTEXT_WEAPONOUT != -1 && object->character_context == LEGOCONTEXT_WEAPONOUT)
-                FastWeaponOut(object, 0);
-            else if (LEGOCONTEXT_WEAPONIN != -1 && object->character_context == LEGOCONTEXT_WEAPONIN)
-                FastWeaponIn(object, 0);
-            if (object->apiobj.field_0x27d != 0)
-                object->obstacle_terrain_valid = 1;
-            if (object->jump_reentry_timer <= 0.0f)
-                object->jump_sequence = 0;
-            if (flip_kind == 0 ||
-                (!(object->delayed_turn_timer > 0.0f) && force_flip != 1 && !object->always_back_flip)) {
-                object->action_movement_state = (animation_set & 4) != 0 ? 5 : 0;
-                if (UsingExtraActionsFn != NULL && UsingExtraActionsFn(object) && LEGOACT_EXTRA_JUMP != -1 &&
-                    object->apiobj.character_model->model_data_b[LEGOACT_EXTRA_JUMP] != NULL)
-                    object->context_animation = LEGOACT_EXTRA_JUMP;
-                else
-                    object->context_animation = LEGOACT_JUMP;
-                if (CanMagnetClimbFn != NULL && CanMagnetClimbFn(object) && LEGOACT_MAGNET_JUMP != -1 &&
-                    object->apiobj.character_model->model_data_b[LEGOACT_MAGNET_JUMP] != NULL)
-                    object->context_animation = LEGOACT_MAGNET_JUMP;
-                object->jump_start_height = object->apiobj.collision_min.y;
-                if ((animation_set & 1) == 0)
-                    object->jump_sequence = 1;
-                else
-                    ++object->jump_sequence;
-                if (((animation_set & 1) != 0) && object->jump_sequence > 1) {
-                    if (UsingExtraActionsFn != NULL && UsingExtraActionsFn(object) && LEGOACT_EXTRA_JUMP2 != -1 &&
-                        object->apiobj.character_model->model_data_b[LEGOACT_EXTRA_JUMP2] != NULL)
-                        object->context_animation = LEGOACT_EXTRA_JUMP2;
-                    else if (LEGOACT_JUMP2 != -1 && object->apiobj.character_model->model_data_b[LEGOACT_JUMP2] != NULL)
-                        object->context_animation = LEGOACT_JUMP2;
-                    else
-                        object->context_animation = LEGOACT_JUMP;
-                    object->apiobj.velocity.y =
-                        static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)
-                            ->second_jump_speed;
-                    ResetAnimPacket(&object->apiobj.anim_packet, object->context_animation);
-                    object->context_variant_flags &= ~0x40;
-                    if ((animation_set & 0x100) != 0)
-                        MakeJumpReachHeight(object, HIGHJUMPHEIGHT, 1);
-                } else {
-                    if ((animation_set & 0x40) != 0 &&
-                        (object->context_animation == -1 ||
-                         object->apiobj.character_model->model_data_b[object->context_animation] == NULL))
-                        object->context_animation = LEGOACT_FALL;
-                    object->apiobj.velocity.y =
-                        static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->jump_speed;
-                    if (object->action_movement_state != 5)
-                        ResetAnimPacket(&object->apiobj.anim_packet, object->context_animation);
-                    if ((animation_set & 0x101) == 0x100)
-                        MakeJumpReachHeight(object, HIGHJUMPHEIGHT, 1);
-                    if ((object->apiobj.flags_low & 0x80) != 0)
-                        Hint_SetComplete(0x604);
-                }
-            } else {
-                if (flip_kind == 1 && StartBackFlip(object))
-                    return;
-                object->action_movement_state = 1;
-                object->context_animation = LEGOACT_FLIP;
-                ResetAnimPacket(&object->apiobj.anim_packet, LEGOACT_FLIP);
-                object->apiobj.velocity.y =
-                    static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->second_jump_speed;
-            }
-            const u8 variant_flags = object->context_variant_flags;
-            object->context_animation_timer = 0.0f;
-            object->jump_flags &= ~1;
-            object->character_context = LEGOCONTEXT_JUMP;
-            object->context_variant_flags = variant_flags & ~0x10;
-            if (object->action_movement_state == 1 && (LEGOACT_FLIP != -1) &&
-                object->apiobj.character_model->model_data_b[LEGOACT_FLIP] != NULL)
-                object->context_animation = LEGOACT_FLIP;
-            object->field_0xe22 |= 0x10;
-            object->apiobj.field_0x27d = 0;
-            object->field_0x105c = 0;
-            object->delayed_turn_timer = 0.0f;
-            if ((animation_set & 4) != 0) {
-                object->jump_variant_timer =
-                    static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->field_0x48;
-                if ((object->apiobj.flags_low & 0x80) == 0)
-                    object->jump_variant_timer *= 1.5f;
-                object->field_0xe31 = 1;
-            }
-            object->airborne_input_timer = 0.0f;
-            object->airborne_collision_target = NULL;
-            object->context_variant_flags = variant_flags & 0x6f;
-            PlayJumpSfx(object, object->jump_sequence > 1);
-            if (object->apiobj.field_0x27f == 1 && object->apiobj.collision_min.y < object->apiobj.water_height)
-                AddWaterSplash(object, &object->apiobj.collision_position);
+        if (!restart_jump)
             return;
-        }
+        UpdateLastSafePosition(object);
+    } else if (!((animation_set & 0x80) == 0 && object->fall_acceleration_timer <= 0.0f &&
+                 (jump_pressed != 0 || (object->always_back_flip && flip_kind != 0)) &&
+                 (object->apiobj.field_0x27d != 0 || object->ground_contact_grace_timer > 0.0f) &&
+                 (CInfo[object->character_context].flags & 0x1000) != 0 &&
+                 ((animation_set & 4) == 0 || (!(chain_timer > 0.0f) && (object->apiobj.is_underwater == 0 ||
+                                                                         object->communicate_blend == 0.0f))))) {
+        return;
     }
+    if (Jump_PreventJumpFn != NULL && Jump_PreventJumpFn(object))
+        return;
+    if (LEGOCONTEXT_WEAPONOUT != -1 && object->character_context == LEGOCONTEXT_WEAPONOUT)
+        FastWeaponOut(object, 0);
+    else if (LEGOCONTEXT_WEAPONIN != -1 && object->character_context == LEGOCONTEXT_WEAPONIN)
+        FastWeaponIn(object, 0);
+    if (object->apiobj.field_0x27d != 0)
+        object->obstacle_terrain_valid = 1;
+    if (object->jump_reentry_timer <= 0.0f)
+        object->jump_sequence = 0;
+    if (flip_kind == 0 || (!(object->delayed_turn_timer > 0.0f) && force_flip != 1 && !object->always_back_flip)) {
+        object->action_movement_state = (animation_set & 4) != 0 ? 5 : 0;
+        if (UsingExtraActionsFn != NULL && UsingExtraActionsFn(object) && LEGOACT_EXTRA_JUMP != -1 &&
+            object->apiobj.character_model->model_data_b[LEGOACT_EXTRA_JUMP] != NULL)
+            object->context_animation = LEGOACT_EXTRA_JUMP;
+        else
+            object->context_animation = LEGOACT_JUMP;
+        if (CanMagnetClimbFn != NULL && CanMagnetClimbFn(object) && LEGOACT_MAGNET_JUMP != -1 &&
+            object->apiobj.character_model->model_data_b[LEGOACT_MAGNET_JUMP] != NULL)
+            object->context_animation = LEGOACT_MAGNET_JUMP;
+        object->jump_start_height = object->apiobj.collision_min.y;
+        if ((animation_set & 1) == 0)
+            object->jump_sequence = 1;
+        else
+            ++object->jump_sequence;
+        if (((animation_set & 1) != 0) && object->jump_sequence > 1) {
+            if (UsingExtraActionsFn != NULL && UsingExtraActionsFn(object) && LEGOACT_EXTRA_JUMP2 != -1 &&
+                object->apiobj.character_model->model_data_b[LEGOACT_EXTRA_JUMP2] != NULL)
+                object->context_animation = LEGOACT_EXTRA_JUMP2;
+            else if (LEGOACT_JUMP2 != -1 && object->apiobj.character_model->model_data_b[LEGOACT_JUMP2] != NULL)
+                object->context_animation = LEGOACT_JUMP2;
+            else
+                object->context_animation = LEGOACT_JUMP;
+            object->apiobj.velocity.y =
+                static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->second_jump_speed;
+            ResetAnimPacket(&object->apiobj.anim_packet, object->context_animation);
+            object->context_variant_flags &= ~0x40;
+            if ((animation_set & 0x100) != 0)
+                MakeJumpReachHeight(object, HIGHJUMPHEIGHT, 1);
+        } else {
+            if ((animation_set & 0x40) != 0 &&
+                (object->context_animation == -1 ||
+                 object->apiobj.character_model->model_data_b[object->context_animation] == NULL))
+                object->context_animation = LEGOACT_FALL;
+            object->apiobj.velocity.y =
+                static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->jump_speed;
+            if (object->action_movement_state != 5)
+                ResetAnimPacket(&object->apiobj.anim_packet, object->context_animation);
+            if ((animation_set & 0x101) == 0x100)
+                MakeJumpReachHeight(object, HIGHJUMPHEIGHT, 1);
+            if ((object->apiobj.flags_low & 0x80) != 0)
+                Hint_SetComplete(0x604);
+        }
+    } else {
+        if (flip_kind == 1 && StartBackFlip(object))
+            return;
+        object->action_movement_state = 1;
+        object->context_animation = LEGOACT_FLIP;
+        ResetAnimPacket(&object->apiobj.anim_packet, LEGOACT_FLIP);
+        object->apiobj.velocity.y =
+            static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->second_jump_speed;
+    }
+    const u8 variant_flags = object->context_variant_flags;
+    object->context_animation_timer = 0.0f;
+    object->jump_flags &= ~1;
+    object->character_context = LEGOCONTEXT_JUMP;
+    object->context_variant_flags = variant_flags & ~0x10;
+    if (object->action_movement_state == 1 && (LEGOACT_FLIP != -1) &&
+        object->apiobj.character_model->model_data_b[LEGOACT_FLIP] != NULL)
+        object->context_animation = LEGOACT_FLIP;
+    object->field_0xe22 |= 0x10;
+    object->apiobj.field_0x27d = 0;
+    object->field_0x105c = 0;
+    object->delayed_turn_timer = 0.0f;
+    if ((animation_set & 4) != 0) {
+        object->jump_variant_timer =
+            static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->field_0x48;
+        if ((object->apiobj.flags_low & 0x80) == 0)
+            object->jump_variant_timer *= 1.5f;
+        object->field_0xe31 = 1;
+    }
+    object->airborne_input_timer = 0.0f;
+    object->airborne_collision_target = NULL;
+    object->context_variant_flags = variant_flags & 0x6f;
+    PlayJumpSfx(object, object->jump_sequence > 1);
+    if (object->apiobj.field_0x27f == 1 && object->apiobj.collision_min.y < object->apiobj.water_height)
+        AddWaterSplash(object, &object->apiobj.collision_position);
 }
 
