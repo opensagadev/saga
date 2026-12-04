@@ -7035,8 +7035,6 @@ void AIScriptLoadAllPakFile(void *pak, char *path, VARIPTR *buf, VARIPTR *buf_en
     LOG_INFO("script load path=%s system=%p", path != NULL ? path : "<none>", (void *)sys);
     NULISTHDR *scripts;
     i32 item_idx;
-    void *memfile;
-    i32 memfile_size;
     NUFILE file;
     char filepath[0x80];
     char script_files[0x80][0x18];
@@ -7055,10 +7053,15 @@ void AIScriptLoadAllPakFile(void *pak, char *path, VARIPTR *buf, VARIPTR *buf_en
     }
 
     file = 0;
-    if (pak != NULL && (item_idx = NuFilePakGetItem(pak, "script.txt")) != 0) {
-        NuFilePakGetItemInfo(pak, item_idx, &memfile, &memfile_size);
+    if (pak != NULL) {
+        item_idx = NuFilePakGetItem(pak, "script.txt");
+        if (item_idx != 0) {
+            void *memfile;
+            i32 memfile_size;
+            NuFilePakGetItemInfo(pak, item_idx, &memfile, &memfile_size);
 
-        file = NuMemFileOpen(memfile, memfile_size, NUFILE_READ);
+            file = NuMemFileOpen(memfile, memfile_size, NUFILE_READ);
+        }
     }
 
     if (file == 0) {
