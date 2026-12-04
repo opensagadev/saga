@@ -692,24 +692,17 @@ char const *GetNativeTextureFormatName(NUTEXFORMAT format) {
 
 void GetNativeTextureFormat(NUTEXFORMAT inFormat, i32 &outBpp, u32 &outInternalFormat, u32 &outType, u32 &outFormat,
                             bool &outIsCompressed, NUTEXFORMAT &outFormatEnum) {
-    i32 formatToCheck = inFormat;
-
-    if (inFormat != NUTEX_DXT1) {
-        outIsCompressed = false;
-        outBpp = 0;
-    } else {
-        if (g_renderDevice.enabled_extensions[NUTEX_DXT1]) {
-            outBpp = 0;
-        } else if (g_renderDevice.enabled_extensions[NUTEX_ETC1]) {
+    if (inFormat == NUTEX_DXT1 && !g_renderDevice.enabled_extensions[NUTEX_DXT1]) {
+        if (g_renderDevice.enabled_extensions[NUTEX_ETC1]) {
             inFormat = NUTEX_ETC1;
-            formatToCheck = NUTEX_ETC1;
-            outBpp = 0;
         } else {
             outIsCompressed = false;
             inFormat = NUTEX_RGBA32;
-            outBpp = 0;
         }
+    } else if (inFormat != NUTEX_DXT1) {
+        outIsCompressed = false;
     }
+    outBpp = 0;
 
     bool check = false;
 
@@ -820,7 +813,7 @@ void GetNativeTextureFormat(NUTEXFORMAT inFormat, i32 &outBpp, u32 &outInternalF
             break;
     }
 
-    if (check && (!NuIOS_TextureFormatSupported(formatToCheck))) {
+    if (check && (!NuIOS_TextureFormatSupported(inFormat))) {
         while (true) {
         }
     }

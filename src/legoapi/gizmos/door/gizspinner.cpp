@@ -1204,10 +1204,10 @@ i32 GizSpinner_Push(GIZSPINNER_s *spinner, i32 context) {
         }
     }
 
-    if (!(RotDiff(spinner->rotation, spinner->previous_rotation) < 0)) {
-        spinner->state_flags &= ~1u;
-    } else {
+    if (RotDiff(spinner->rotation, spinner->previous_rotation) < 0) {
         spinner->state_flags |= 1;
+    } else {
+        spinner->state_flags &= ~1u;
     }
     spinner->room_index = static_cast<i8>(context);
     spinner->target_rotation = spinner->rotation;

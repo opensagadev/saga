@@ -2059,20 +2059,20 @@ void PodSprint_GetIAlongVals(nugspline_s *spline, i16 *out1, i16 *out2) {
         idx = 5;
     else
         return;
-    i32 b = (i8)ps->ai_index;
-    if (b == 0) {
+    if (ps->ai_index == 0) {
         *out1 = 0;
         *out2 = ps->ai[idx].vals[0];
     } else {
-        i32 a = b, esi;
-        if (b <= 4)
-            esi = b - 1;
-        else {
-            esi = 4;
-            a = 5;
+        i32 next = (i8)ps->ai_index;
+        i32 previous;
+        if (next <= 4) {
+            previous = next - 1;
+        } else {
+            previous = 4;
+            next = 5;
         }
-        *out1 = ps->ai[idx].vals[esi];
-        *out2 = ps->ai[idx].vals[a];
+        *out1 = ps->ai[idx].vals[previous];
+        *out2 = ps->ai[idx].vals[next];
     }
 }
 

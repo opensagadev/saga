@@ -184,47 +184,48 @@ static void GizObstacles_Update(void *world_ptr, void *data, float) {
             obstacle->runtime_flags &= static_cast<u8>(~GIZOBSTACLE_RUNTIME_FLAG_TRIGGER_LATCHED);
         }
 
-        if ((obstacle->state == 0 || obstacle->state == 3 ||
-             ((obstacle->config_flags & GIZOBSTACLE_CONFIG_RESET_AFTER_COMPLETION) != 0)) &&
-            ((obstacle->anim_set->flags & GAMEANIMSET_FLAG_STOP_REQUESTED) != 0 ||
-             obstacle->anim_set->animated_object_count == 0) &&
-            (obstacle->anim_set->state == GAMEANIMSET_STATE_AT_END)) {
-            if (obstacle->blowup_type != -1 || obstacle->pickup_count != 0) {
-                if (obstacle->blowup_type != -1) {
-                    if ((obstacle->config_flags & GIZOBSTACLE_CONFIG_BLOWUP_AT_ANIM_OBJECTS) == 0) {
-                        GizmoBlowUpTypeBlowUp(world, obstacle->blowup_type, &obstacle->evaluated_position);
-                    } else {
-                        for (GAMEANIMOBJ_s *object = obstacle->anim_set->objects; object != NULL;
-                             object = object->next) {
-                            NUVEC *draw_position = NuSpecialGetDrawPos(&object->special);
-                            if (draw_position != NULL) {
-                                GizmoBlowUpTypeBlowUp(world, obstacle->blowup_type, draw_position);
+        if (obstacle->state == 0 || obstacle->state == 3 ||
+            (obstacle->config_flags & GIZOBSTACLE_CONFIG_RESET_AFTER_COMPLETION) != 0) {
+            if (((obstacle->anim_set->flags & GAMEANIMSET_FLAG_STOP_REQUESTED) != 0 ||
+                 obstacle->anim_set->animated_object_count == 0) &&
+                obstacle->anim_set->state == GAMEANIMSET_STATE_AT_END) {
+                if (obstacle->blowup_type != -1 || obstacle->pickup_count != 0) {
+                    if (obstacle->blowup_type != -1) {
+                        if ((obstacle->config_flags & GIZOBSTACLE_CONFIG_BLOWUP_AT_ANIM_OBJECTS) == 0) {
+                            GizmoBlowUpTypeBlowUp(world, obstacle->blowup_type, &obstacle->evaluated_position);
+                        } else {
+                            for (GAMEANIMOBJ_s *object = obstacle->anim_set->objects; object != NULL;
+                                 object = object->next) {
+                                NUVEC *draw_position = NuSpecialGetDrawPos(&object->special);
+                                if (draw_position != NULL) {
+                                    GizmoBlowUpTypeBlowUp(world, obstacle->blowup_type, draw_position);
+                                }
                             }
                         }
+                        GameAnimSet_SetVisibility(obstacle->anim_set, 0);
+                        obstacle->runtime_flags |= GIZOBSTACLE_RUNTIME_FLAG_DESTROYED;
                     }
-                    GameAnimSet_SetVisibility(obstacle->anim_set, 0);
-                    obstacle->runtime_flags |= GIZOBSTACLE_RUNTIME_FLAG_DESTROYED;
+
+                    if (obstacle->pickup_count != 0 &&
+                        ((obstacle->runtime_flags & GIZOBSTACLE_RUNTIME_FLAG_PICKUPS_SPAWNED) == 0 ||
+                         (obstacle->config_flags & GIZOBSTACLE_CONFIG_RESET_AFTER_COMPLETION) != 0)) {
+                        NUVEC pickup_position;
+                        NUVEC pickup_direction;
+                        NuVecAdd(&pickup_position, &obstacle->evaluated_position, &obstacle->pickup_offset);
+                        NuVecRotateX(&pickup_direction, &v010, static_cast<u16>(obstacle->pickup_direction_x));
+                        NuVecRotateY(&pickup_direction, &pickup_direction, static_cast<u16>(obstacle->pickup_direction_y));
+                        AddPickups(static_cast<u16>(obstacle->pickup_count), 0, 0, 0, &pickup_position, &pickup_direction,
+                                   2.0f, -1, obstacle->pickup_scatter_height, 2000000.0f, NULL, 1, 0, true);
+                        obstacle->runtime_flags |= GIZOBSTACLE_RUNTIME_FLAG_PICKUPS_SPAWNED;
+                    }
                 }
 
-                if (obstacle->pickup_count != 0 &&
-                    ((obstacle->runtime_flags & GIZOBSTACLE_RUNTIME_FLAG_PICKUPS_SPAWNED) == 0 ||
-                     (obstacle->config_flags & GIZOBSTACLE_CONFIG_RESET_AFTER_COMPLETION) != 0)) {
-                    NUVEC pickup_position;
-                    NUVEC pickup_direction;
-                    NuVecAdd(&pickup_position, &obstacle->evaluated_position, &obstacle->pickup_offset);
-                    NuVecRotateX(&pickup_direction, &v010, static_cast<u16>(obstacle->pickup_direction_x));
-                    NuVecRotateY(&pickup_direction, &pickup_direction, static_cast<u16>(obstacle->pickup_direction_y));
-                    AddPickups(static_cast<u16>(obstacle->pickup_count), 0, 0, 0, &pickup_position, &pickup_direction,
-                               2.0f, -1, obstacle->pickup_scatter_height, 2000000.0f, NULL, 1, 0, true);
-                    obstacle->runtime_flags |= GIZOBSTACLE_RUNTIME_FLAG_PICKUPS_SPAWNED;
+                if (obstacle->state == 3) {
+                    GameAnimSet_JumpToStart(obstacle->anim_set);
+                    GizObstacle_EvalAveragePosAndRadius(obstacle, 2);
+                    GameAnimSet_SetVisibility(obstacle->anim_set, 1);
+                    obstacle->runtime_flags &= static_cast<u8>(~GIZOBSTACLE_RUNTIME_FLAG_DESTROYED);
                 }
-            }
-
-            if (obstacle->state == 3) {
-                GameAnimSet_JumpToStart(obstacle->anim_set);
-                GizObstacle_EvalAveragePosAndRadius(obstacle, 2);
-                GameAnimSet_SetVisibility(obstacle->anim_set, 1);
-                obstacle->runtime_flags &= static_cast<u8>(~GIZOBSTACLE_RUNTIME_FLAG_DESTROYED);
             }
         }
 
@@ -487,7 +488,7 @@ static i32 *GizObstacles_GetBestBoltTarget(GIZMOSET *set, float *result_distance
     }
 
     GameObject_s *object = static_cast<GameObject_s *>(object_ptr);
-    float nearest_distance = 100000000.0f;
+    float nearest_distance = 1000000000.0f;
     NUVEC *best_position = NULL, *previous_position = NULL;
     GIZMO *best = NULL, *previous = NULL;
     i32 i = 0;
@@ -606,9 +607,11 @@ static i32 GizObstacles_BoltHit(void *world, void *data, void *attacker_ptr, NUV
     if (nearest == NULL) {
         return 0;
     }
-    if ((hit_type != 7) && hit_type != 2 && bolt != NULL) {
-        BoltType_FindByID(bolt->type_id, WORLD);
-        Cheats_CheckFlags(2);
+    if (hit_type != 7) {
+        if (hit_type != 2 && bolt != NULL) {
+            BoltType_FindByID(bolt->type_id, WORLD);
+            Cheats_CheckFlags(2);
+        }
     }
     const i32 damage = BoltType_FindByID(bolt->type_id, static_cast<WORLDINFO_s *>(world))->field_3c;
     const i32 player_index = bolt->owner != NULL ? static_cast<i8>(bolt->owner->apiobj.field_0x27c) : -1;
@@ -1332,12 +1335,10 @@ static void GizObstacleUpdate_Proximity(GIZOBSTACLE_s *obstacle) {
         return;
     }
 
-    if (obstacle->auto_return_timer > 0.0f) {
-        if (state == GAMEANIMSET_STATE_AT_END) {
-            obstacle->auto_return_timer -= FRAMETIME;
-        }
-    } else {
+    if (!(obstacle->auto_return_timer > 0.0f)) {
         GizObstacle_PlayBackwards(obstacle);
+    } else if (state == GAMEANIMSET_STATE_AT_END) {
+        obstacle->auto_return_timer -= FRAMETIME;
     }
 }
 

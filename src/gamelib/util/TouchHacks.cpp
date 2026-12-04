@@ -84,7 +84,7 @@ bool TouchHacks::CanUseVehicleSmartBomb(GameObject_s &object) {
 void TouchHacks::TriggerVehicleSmartBomb(GameObject_s &object) {
     AddExplosion(&object.apiobj.collision_position, 7.5f * AreaPickupScale, 1.0f, NULL, -1, 0x4021);
     NewRumbleAllPlayers(1.0f, 0.1f, 0, 0);
-    GameCam_Judder(GameCam, qrand() > 0x7fff ? 1.5f : -1.5f, 2, NULL);
+    GameCam_Judder(GameCam, qrand() < 0x8000 ? -1.5f : 1.5f, 2, NULL);
     GameCam_NewShake(GameCam, 2.0f, 1.0f, 1.0f);
     PlaySfx("Explode1", NULL);
     Hint_SetComplete(0x5e1);

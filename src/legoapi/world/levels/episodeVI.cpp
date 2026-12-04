@@ -889,12 +889,12 @@ void EmperorFightA_Update(WORLDINFO_s *world) {
                         connection->traversal_flags[1] |= 0x80000000;
                     }
                 } else if (connection->route_mask & static_cast<u32>(routemask_efloor_off)) {
-                    if (!(floor_route_on)) {
-                        connection->traversal_flags[0] &= 0x7fffffff;
-                        connection->traversal_flags[1] &= 0x7fffffff;
-                    } else {
+                    if (floor_route_on) {
                         connection->traversal_flags[0] |= 0x80000000;
                         connection->traversal_flags[1] |= 0x80000000;
+                    } else {
+                        connection->traversal_flags[0] &= 0x7fffffff;
+                        connection->traversal_flags[1] &= 0x7fffffff;
                     }
                 }
             }
@@ -1413,19 +1413,20 @@ void SarlaccPitB_Update(WORLDINFO_s *world) {
         switch (sarlaccdisco.phase) {
             case 0:
                 sarlaccb_netpacket->disco_active = 0;
-                if (NuSpecialExistsFn(&LevSpecial[0]) && ready &&
-                    ((player != NULL && (player->apiobj.ai_area_mask &
-                                         static_cast<i32>(1u << ((sarlaccdisco.area - world->ai_sys->areas) & 31)))) ||
-                     (player2 != NULL &&
-                      (player2->apiobj.ai_area_mask &
-                       static_cast<i32>(1u << ((sarlaccdisco.area - world->ai_sys->areas) & 31)))))) {
-                    sarlaccdisco.phase = 1;
-                    sarlaccdisco.timer = 0.0f;
-                    sarlaccdisco.first_panel = SarlaccDiscoPickPanel(0, -1);
-                    sarlaccdisco.second_panel = SarlaccDiscoPickPanel(0, sarlaccdisco.first_panel);
-                    if (sarlaccdisco.first_panel != -1 && sarlaccdisco.second_panel != -1) {
-                        sarlaccdisco.panel_state[sarlaccdisco.first_panel] = 1;
-                        sarlaccdisco.panel_state[sarlaccdisco.second_panel] = 1;
+                if (NuSpecialExistsFn(&LevSpecial[0]) && ready) {
+                    if ((player != NULL && (player->apiobj.ai_area_mask &
+                                            static_cast<i32>(1u << ((sarlaccdisco.area - world->ai_sys->areas) & 31)))) ||
+                        (player2 != NULL &&
+                         (player2->apiobj.ai_area_mask &
+                          static_cast<i32>(1u << ((sarlaccdisco.area - world->ai_sys->areas) & 31))))) {
+                        sarlaccdisco.phase = 1;
+                        sarlaccdisco.timer = 0.0f;
+                        sarlaccdisco.first_panel = SarlaccDiscoPickPanel(0, -1);
+                        sarlaccdisco.second_panel = SarlaccDiscoPickPanel(0, sarlaccdisco.first_panel);
+                        if (sarlaccdisco.first_panel != -1 && sarlaccdisco.second_panel != -1) {
+                            sarlaccdisco.panel_state[sarlaccdisco.first_panel] = 1;
+                            sarlaccdisco.panel_state[sarlaccdisco.second_panel] = 1;
+                        }
                     }
                 }
                 break;

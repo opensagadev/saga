@@ -8324,7 +8324,7 @@ static i32 Action_TakeOver(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pac
 
     if (object != NULL && target != NULL && release == 0) {
         if ((target->apiobj.character_data->model_flags & 0x40000000) != 0 &&
-            (target->character_context == 0x3e || target->character_context == 0x17)) {
+            (target->character_context == 0x17 || target->character_context == 0x3e)) {
             return 0;
         }
         GAMECHARACTERDATA_s *target_config = target->apiobj.character_data->game_character;
@@ -9183,10 +9183,10 @@ static i32 Action_Kill(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
                 candidate->respawn_at_origin = respawn_at_origin;
                 if (parts_on != 0)
                     KillParts(candidate, -1, -1, 1, 0.0f, 0, NULL);
-                if (debris)
-                    KillGameObject(candidate, 2, 0);
-                else
+                if (!debris)
                     KillGameObject(candidate, 4, 0);
+                else
+                    KillGameObject(candidate, 2, 0);
             }
         }
         return 1;
@@ -10725,10 +10725,10 @@ i32 Action_AssignLocatorInSet(AISYS_s *sys, AISCRIPTPROCESS_s *, AIPACKET_s *pac
         return 1;
     }
 
+    i32 assignment = -1;
     GameObject_s *object = NULL;
     AILOCATOR *locator = NULL;
     AILOCATORSET *locator_set = NULL;
-    i32 assignment = 0xff;
     if (packet != NULL && packet->owner != NULL) {
         object = packet->owner->apiobj.objptr;
         assignment = object->apiobj.field_0x289;

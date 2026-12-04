@@ -775,12 +775,12 @@ MechTouchUIPartySelector::MechTouchUIPartySelector(MechTouchUIPlayerButton &butt
     memset(icons, 0, sizeof(icons));
 
     Cleanup();
-    const VuVec button_position = button.position;
-    const f32 button_bottom = button.position.y - button.radius_y;
-    const bool small_screen = NuIOS_IsSmallScreen() != 0;
-    const f32 scale = small_screen ? 0.16f : 0.15f;
-    const f32 gap = small_screen ? 0.11f : 0.06f;
-    const i32 icons_per_row = small_screen ? 5 : 7;
+    const VuVec button_position = player_button->position;
+    const f32 button_bottom = player_button->position.y - player_button->radius_y;
+    const bool large_screen = NuIOS_IsSmallScreen() == 0;
+    const f32 scale = large_screen ? 0.15f : 0.16f;
+    const f32 gap = large_screen ? 0.06f : 0.11f;
+    const i32 icons_per_row = large_screen ? 7 : 5;
     const f32 first_y = (button_bottom - gap) - gap;
     f32 x = button_position.x;
     f32 y = first_y;

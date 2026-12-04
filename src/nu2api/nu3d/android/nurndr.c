@@ -43,7 +43,7 @@ extern "C" i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUCOLOUR4 
         rndrstream_specular_dir = *direction;
     if (intensity != NULL)
         rndrstream_specular_intensity = *intensity;
-    NUVEC view_direction, half_direction, light_direction, eye_direction;
+    NUVEC view_direction, half_direction, eye_direction, light_direction;
     NuVecInvMtxRotate(&view_direction, &rndrstream_specular_dir, &global_camera.mtx);
     NuVecLerp(&half_direction, &view_direction, &camvec, 0.5f);
     NuVecMtxRotate(&half_direction, &half_direction, &global_camera.mtx);
@@ -64,14 +64,15 @@ extern "C" i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUCOLOUR4 
         matrix.m11 = horizontal;
         matrix.m21 = axis.y;
         matrix.m02 = axis.x / horizontal;
-        matrix.m12 = (axis.z * -axis.y) / horizontal;
+        matrix.m12 = (-axis.y * axis.z) / horizontal;
         matrix.m22 = axis.z;
     } else {
-        matrix.m22 = matrix.m11 = 0.0f;
+        matrix.m11 = matrix.m22 = 0.0f;
         matrix.m21 = axis.y;
         matrix.m12 = -axis.y;
     }
-    matrix.m30 = matrix.m31 = 0.5f;
+    matrix.m30 = 0.5f;
+    matrix.m31 = 0.5f;
     if (0.0f > facing) {
         f32 weight = facing * facing;
         weight *= weight;
