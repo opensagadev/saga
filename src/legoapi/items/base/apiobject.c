@@ -2100,9 +2100,6 @@ extern "C" {
                     sys->entries[i].effect = LookupDebrisEffectPage(sys->entries[i].name, page);
                 }
                 for (i32 j = 1; i < sys->capacity && j < EDPP_MAX_TYPES; j++) {
-                    if (debtab == NULL) {
-                        break;
-                    }
                     sys->entries[i].effect = -1;
                     if (debtab[j] != NULL) {
                         NuStrCpy(sys->entries[i].name, debtab[j]->name);
