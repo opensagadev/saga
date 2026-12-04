@@ -301,8 +301,8 @@ void *NuMemoryManager::_TryBlockAlloc(u32 size, u32 alignment, u32 flags, const 
     // The allocation is carved from the end of the free block, leaving the
     // front of it in the bins.
     BinUnlink(block);
-    block->block_header.value = (block->block_header.value & ALLOC_MASK) |
-                                ((BLOCK_SIZE(block->block_header.value) - block_size - slack) / 4);
+    block->block_header.value =
+        (block->block_header.value & ALLOC_MASK) | ((BLOCK_SIZE(block->block_header.value) - block_size - slack) / 4);
     SetEndTag(block);
     BinLink(block, true);
 
