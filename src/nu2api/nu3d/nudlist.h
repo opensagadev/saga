@@ -35,7 +35,10 @@ typedef struct nudisplaylistitem_s {
     u8 type;
     u8 id;
     i16 size;
-    void *next;
+    union {
+        void *next;                       // CALL: packet handed to handler[type]
+        struct nudisplaylistitem_s *link; // NEXT: item execution continues at
+    };
     u32 p[2];
 } NUDISPLAYLISTITEM;
 

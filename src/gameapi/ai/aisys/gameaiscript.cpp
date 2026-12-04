@@ -1746,11 +1746,11 @@ static void *Condition_AIOverrideControlInit(AISYS_s *system, char *name, AISCRI
 static f32 Condition_AIOverrideControl(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char *, void *argument) {
     APIOBJECT *object = static_cast<APIOBJECT *>(argument);
     if (object != NULL) {
-        if ((object->flags_high & 1) != 0)
+        if (object->ai_override_control)
             return 1.0f;
     } else if (packet != NULL) {
         object = reinterpret_cast<APIOBJECT *>(packet->owner);
-        if (object != NULL && (object->flags_high & 1) != 0)
+        if (object != NULL && object->ai_override_control)
             return 1.0f;
     }
     return 0.0f;
@@ -3268,11 +3268,9 @@ static f32 Condition_TakenOver(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packe
 
 static i32 Action_SetAIOverrideControl(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                        i32 param_count, i32 first_time, f32) {
-    APIOBJECT *object;
+    APIOBJECT *object = static_cast<APIOBJECT *>(processor->action_data_3);
     i32 enabled = 1;
-    if (!first_time) {
-        object = static_cast<APIOBJECT *>(processor->action_data_3);
-    } else {
+    if (first_time) {
         object = packet != NULL ? reinterpret_cast<APIOBJECT *>(packet->owner) : NULL;
         for (i32 index = 0; index < param_count; ++index) {
             char *value = NuStrIStr(params[index], "character");
@@ -3310,7 +3308,7 @@ static i32 Action_SetAIOverrideControl(AISYS *system, AISCRIPTPROCESS *processor
                 }
             }
         }
-        object->flags_high = (object->flags_high & ~1u) | (enabled & 1);
+        object->ai_override_control = enabled;
     }
     return 1;
 }
@@ -5780,7 +5778,9 @@ static void HelpWithTriggersRequestSwap(AISCRIPTPROCESS_s *processor, GameObject
 i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **, i32, i32,
                             f32 elapsed) {
     AITRIGGERSETSYS_s *system = WORLD->ai_trigger_set_sys;
-    if (system == NULL || packet == NULL || packet->owner == NULL || packet->owner->apiobj.objptr == NULL)
+    if (system == NULL)
+        return 0;
+    if (packet == NULL || packet->owner == NULL || packet->owner->apiobj.objptr == NULL)
         return 0;
     GameObject_s *object = packet->owner->apiobj.objptr;
     u8 object_index = packet->owner->apiobj.field_0x289;
