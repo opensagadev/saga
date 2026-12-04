@@ -15000,9 +15000,7 @@ static void roomRecursive(NUGSCN *scene, NUFRUSTRUM *frustum, i16 room_id, i16 p
             if (in_front == 0) {
                 continue;
             }
-            if (in_front != portal->vertex_count) {
-                roomRecursive(scene, copyFrustrum(frustum, next_room), next_room, room_id, depth + 1);
-            } else {
+            if (in_front == portal->vertex_count) {
                 NUVEC portal_minimum;
                 NUVEC portal_maximum;
                 if (!clipPortalExtents(frustum, portal, &portal_minimum, &portal_maximum)) {
@@ -15011,6 +15009,8 @@ static void roomRecursive(NUGSCN *scene, NUFRUSTRUM *frustum, i16 room_id, i16 p
                 drawClippedPortal(portal, next, &portal_minimum, &portal_maximum, depth);
                 roomRecursive(scene, buildFrustrum(&portal_minimum, &portal_maximum, next_room), next_room, room_id,
                               depth + 1);
+            } else {
+                roomRecursive(scene, copyFrustrum(frustum, next_room), next_room, room_id, depth + 1);
             }
         } else {
             drawPortal(portal, next);
