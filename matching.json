@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.28092,
+    "fuzzy_match_percent": 86.29069,
     "total_code": "4722419",
-    "matched_code": "771857",
-    "matched_code_percent": 16.344526,
+    "matched_code": "774390",
+    "matched_code_percent": 16.398163,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7595,
-    "matched_functions_percent": 56.430645,
+    "matched_functions": 7606,
+    "matched_functions_percent": 56.512375,
     "total_units": 1
   },
   "text": {
@@ -21439,7 +21439,7 @@
           "address": 5471168,
           "offset": 4581200,
           "size": 416,
-          "match_percent": 99.81111
+          "match_percent": 99.94444
         },
         {
           "name": "_ZN15EdColourControl7RefreshEv",
@@ -21791,7 +21791,7 @@
           "address": 5478832,
           "offset": 4588864,
           "size": 316,
-          "match_percent": 99.375
+          "match_percent": 99.90278
         },
         {
           "name": "_ZN15EdColourControl9cbChangedEP10eduimenu_sP10eduiitem_sj",
@@ -22247,7 +22247,7 @@
           "address": 5488400,
           "offset": 4598432,
           "size": 330,
-          "match_percent": 96.734695
+          "match_percent": 100.0
         },
         {
           "name": "_ZN14EdInputContext9GetRepeatEi",
@@ -22863,7 +22863,7 @@
           "address": 5517008,
           "offset": 4627040,
           "size": 613,
-          "match_percent": 95.6
+          "match_percent": 100.0
         },
         {
           "name": "_ZN11ClassEditor18cbEdLevelSelectAllEP10eduimenu_sP10eduiitem_sj",
@@ -22871,7 +22871,7 @@
           "address": 5517632,
           "offset": 4627664,
           "size": 613,
-          "match_percent": 95.6
+          "match_percent": 100.0
         },
         {
           "name": "_ZN11LevelEditor13IsActiveSceneEP8nugscn_s",
@@ -22943,7 +22943,7 @@
           "address": 5519072,
           "offset": 4629104,
           "size": 498,
-          "match_percent": 98.47414
+          "match_percent": 99.85345
         },
         {
           "name": "_ZN11LevelEditor9CloseMenuEv",
@@ -23447,7 +23447,7 @@
           "address": 5532592,
           "offset": 4642624,
           "size": 145,
-          "match_percent": 99.68421
+          "match_percent": 100.0
         },
         {
           "name": "_ZN12PropertyTool12FindItemMenuEP12PropertyMenuP9ClassItem",
@@ -23599,7 +23599,7 @@
           "address": 5534848,
           "offset": 4644880,
           "size": 291,
-          "match_percent": 71.77109
+          "match_percent": 91.89156
         },
         {
           "name": "_ZN10EdRegistry10InitialiseER9variptr_uS1_iiii",
@@ -23927,7 +23927,7 @@
           "address": 5541408,
           "offset": 4651440,
           "size": 225,
-          "match_percent": 95.378784
+          "match_percent": 99.92424
         },
         {
           "name": "_Z19cbCEDeleteConfirmedP10eduimenu_sP10eduiitem_sj",
@@ -24191,7 +24191,7 @@
           "address": 5552112,
           "offset": 4662144,
           "size": 392,
-          "match_percent": 97.5977
+          "match_percent": 98.08046
         },
         {
           "name": "_ZN11ClassEditor22cbEdCopySelectedObjectER14EdInputContext",
@@ -24335,7 +24335,7 @@
           "address": 5560496,
           "offset": 4670528,
           "size": 186,
-          "match_percent": 88.85714
+          "match_percent": 100.0
         },
         {
           "name": "_ZN12PropertyTool10RenderMenuEP12PropertyMenu",
@@ -24951,7 +24951,7 @@
           "address": 5585536,
           "offset": 4695568,
           "size": 3600,
-          "match_percent": 71.26581
+          "match_percent": 71.465805
         },
         {
           "name": "_ZN11LevelEditor21ProcessEvenWhenPausedEP16ThingProcessData",
@@ -25103,7 +25103,7 @@
           "address": 5595136,
           "offset": 4705168,
           "size": 483,
-          "match_percent": 82.726494
+          "match_percent": 82.68376
         },
         {
           "name": "_ZN12SplineHelper22PostLoadInitialisationEP12MemoryBufferS1_",
@@ -26471,7 +26471,7 @@
           "address": 5618512,
           "offset": 4728544,
           "size": 77,
-          "match_percent": 96.85714
+          "match_percent": 100.0
         }
       ]
     },
@@ -31508,7 +31508,7 @@
           "address": 3803664,
           "offset": 2913696,
           "size": 238,
-          "match_percent": 92.42105
+          "match_percent": 99.929825
         },
         {
           "name": "cbgpcfgCopy",
@@ -31516,7 +31516,7 @@
           "address": 3803904,
           "offset": 2913936,
           "size": 177,
-          "match_percent": 90.723404
+          "match_percent": 99.914894
         },
         {
           "name": "cbgpcfgDel",
@@ -31524,7 +31524,7 @@
           "address": 3804096,
           "offset": 2914128,
           "size": 114,
-          "match_percent": 99.4375
+          "match_percent": 100.0
         },
         {
           "name": "cbgpcfgAdd",
@@ -31532,7 +31532,7 @@
           "address": 3804224,
           "offset": 2914256,
           "size": 242,
-          "match_percent": 85.68965
+          "match_percent": 93.06896
         },
         {
           "name": "cbgpcfgCPPress",
@@ -31540,7 +31540,7 @@
           "address": 3804480,
           "offset": 2914512,
           "size": 171,
-          "match_percent": 90.37778
+          "match_percent": 99.888885
         },
         {
           "name": "eduicbSelectDirectoryExit",
@@ -31556,7 +31556,7 @@
           "address": 3804720,
           "offset": 2914752,
           "size": 359,
-          "match_percent": 95.03615
+          "match_percent": 96.72289
         },
         {
           "name": "eduicbDestroyDirectoryList",
@@ -32548,7 +32548,7 @@
           "address": 3837248,
           "offset": 2947280,
           "size": 111,
-          "match_percent": 99.6129
+          "match_percent": 100.0
         },
         {
           "name": "cbCancelSubMenuFromItem",
@@ -37735,7 +37735,7 @@
           "address": 4009648,
           "offset": 3119680,
           "size": 499,
-          "match_percent": 72.09524
+          "match_percent": 72.68254
         },
         {
           "name": "_ZL27routeEditor_cbSetRouteUsersP10eduimenu_sP10eduiitem_sj",
@@ -59674,7 +59674,7 @@
           "address": 1839296,
           "offset": 949328,
           "size": 504,
-          "match_percent": 80.492424
+          "match_percent": 98.47727
         },
         {
           "name": "_Z27PartUpdate_ThermalDetonatorP6PART_s",
@@ -72558,7 +72558,7 @@
           "address": 3415024,
           "offset": 2525056,
           "size": 488,
-          "match_percent": 84.057144
+          "match_percent": 88.86667
         },
         {
           "name": "_ZL20edptlcbClipboardMenuP10eduimenu_sP10eduiitem_sj",
@@ -72582,7 +72582,7 @@
           "address": 3416256,
           "offset": 2526288,
           "size": 187,
-          "match_percent": 99.61702
+          "match_percent": 100.0
         },
         {
           "name": "_ZL15cbPtlCopyEffectP10eduimenu_sP10eduiitem_sj",
@@ -75670,7 +75670,7 @@
           "address": 3557600,
           "offset": 2667632,
           "size": 872,
-          "match_percent": 91.2212
+          "match_percent": 94.03226
         },
         {
           "name": "_Z13edppPtlCreateP7nuvec_si",
@@ -75822,7 +75822,7 @@
           "address": 3574928,
           "offset": 2684960,
           "size": 94,
-          "match_percent": 98.81481
+          "match_percent": 100.0
         },
         {
           "name": "_ZL17cbPtlDeleteEffectP10eduimenu_sP10eduiitem_sj",
@@ -76238,7 +76238,7 @@
           "address": 3606720,
           "offset": 2716752,
           "size": 63,
-          "match_percent": 85.47369
+          "match_percent": 100.0
         },
         {
           "name": "_Z20edgraInstanceDestroyi",
@@ -80183,7 +80183,7 @@
           "address": 4774224,
           "offset": 3884256,
           "size": 408,
-          "match_percent": 85.245285
+          "match_percent": 99.9434
         }
       ]
     },
