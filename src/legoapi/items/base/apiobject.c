@@ -867,18 +867,6 @@ static nuanimdata2_s *LoadAnim(char *path, i32 area_animation, VARIPTR *buf, VAR
     return NULL;
 }
 
-static void GetAnimationPath(char *path, const char *default_dir, ANIMLIST_s *animation, const char *extension) {
-    if (RedirectAnimFn == NULL || RedirectAnimFn(RedirectAnimDir, RedirectAnimList, animation, path) == 0) {
-        NuStrCpy(path, default_dir);
-        NuStrCat(path, animation->name);
-    }
-    NuStrCat(path, extension);
-}
-
-static bool ShouldLoadAnimation(const ANIMLIST_s &animation, i32 area_animation) {
-    return (animation.flags & 0x8000) == 0 && ((animation.flags & 1) != 0) == (area_animation != 0);
-}
-
 extern "C" {
 
     void APIObjectRegisterAnimRedirect(ANIMREDIRECTFN fn, void *list, char *directory) {
@@ -1415,8 +1403,9 @@ extern "C" {
 static f32 UpdateAnimTimer(CHARACTERMODEL_s *model, ANIMPACKET_s *packet, i16 animation, f32 time, f32 frame_step,
                            f32 movement_speed, i32 report_events, char *reversed, i32 backwards,
                            f32 backwards_multiplier) {
+    f32 rate;
     i32 looped = 0;
-    f32 rate = static_cast<ANIMLIST_s *>(model->model_data_a[animation])->playback_rate;
+    rate = static_cast<ANIMLIST_s *>(model->model_data_a[animation])->playback_rate;
     f32 reference_speed = static_cast<ANIMLIST_s *>(model->model_data_a[animation])->movement_speed;
     if (reference_speed > 0.0f) {
         rate *= movement_speed / reference_speed;
@@ -1557,106 +1546,100 @@ extern "C" {
                     packet->current_time = packet->blend_target_time;
                     packet->current_reversed = packet->blend_target_reversed;
                     packet->flags |= ANIMPACKET_FLAG_BLEND_FINISHED;
-                    goto update_timers;
+                } else if (AnimBlendMode == 1 && packet->requested_animation != packet->blend_animation_b &&
+                           model->model_data_b[packet->requested_animation] != NULL) {
+                    if (packet->blend_elapsed < packet->blend_duration * 0.5f) {
+                        packet->previous_animation = packet->blend_animation_a;
+                        interrupted_reversed = static_cast<i8>(packet->blend_source_reversed);
+                        interrupted = 1;
+                    } else {
+                        packet->previous_animation = packet->blend_animation_b;
+                        interrupted_reversed = static_cast<i8>(packet->blend_target_reversed);
+                        packet->blend_source_time = packet->blend_target_time;
+                        interrupted = 1;
+                    }
+                    goto begin_transition;
                 }
+            } else if (packet->requested_animation != packet->previous_animation) {
+            begin_transition:
 
-                if (AnimBlendMode != 1 || packet->requested_animation == packet->blend_animation_b ||
-                    model->model_data_b[packet->requested_animation] == NULL) {
-                    goto update_timers;
-                }
+                if (packet->previous_animation != -1 && packet->requested_animation != -1 &&
+                    model->model_data_b[packet->previous_animation] != NULL &&
+                    model->model_data_b[packet->requested_animation] != NULL &&
+                    static_cast<ANIMLIST_s *>(model->model_data_a[packet->previous_animation])->blend_out_time >
+                        blend_step &&
+                    static_cast<ANIMLIST_s *>(model->model_data_a[packet->requested_animation])->blend_in_time >
+                        blend_step) {
+                    packet->blending = 1;
+                    packet->blend_animation_a = packet->previous_animation;
+                    packet->blend_source_reversed = static_cast<u8>(interrupted_reversed);
+                    packet->blend_animation_b = packet->requested_animation;
+                    if (interrupted == 0) {
+                        packet->blend_source_time = packet->current_time;
+                    }
+                    packet->blend_source_reversed = packet->current_reversed;
 
-                if (packet->blend_elapsed < packet->blend_duration * 0.5f) {
-                    packet->previous_animation = packet->blend_animation_a;
-                    interrupted_reversed = static_cast<i8>(packet->blend_source_reversed);
-                    interrupted = 1;
-                } else {
-                    packet->previous_animation = packet->blend_animation_b;
-                    interrupted_reversed = static_cast<i8>(packet->blend_target_reversed);
-                    packet->blend_source_time = packet->blend_target_time;
-                    interrupted = 1;
-                }
-            } else if (packet->requested_animation == packet->previous_animation) {
-                goto check_force_restart;
-            }
-
-        begin_transition:
-
-            if (packet->previous_animation != -1 && packet->requested_animation != -1 &&
-                model->model_data_b[packet->previous_animation] != NULL &&
-                model->model_data_b[packet->requested_animation] != NULL &&
-                static_cast<ANIMLIST_s *>(model->model_data_a[packet->previous_animation])->blend_out_time >
-                    blend_step &&
-                static_cast<ANIMLIST_s *>(model->model_data_a[packet->requested_animation])->blend_in_time >
-                    blend_step) {
-                packet->blending = 1;
-                packet->blend_animation_a = packet->previous_animation;
-                packet->blend_source_reversed = static_cast<u8>(interrupted_reversed);
-                packet->blend_animation_b = packet->requested_animation;
-                if (interrupted == 0) {
-                    packet->blend_source_time = packet->current_time;
-                }
-                packet->blend_source_reversed = packet->current_reversed;
-
-                // End-frame callbacks can change the animation entries and packet indices.
-                if ((static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_a])->flags &
-                     CHARACTER_ANIMATION_FLAG_SYNCHRONISED) != 0 &&
-                    (static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_b])->flags &
-                     CHARACTER_ANIMATION_FLAG_SYNCHRONISED) != 0 &&
-                    static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_a])->playback_rate ==
-                        static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_b])
-                            ->playback_rate &&
-                    NuAnimEndFrame(model->model_data_b[packet->blend_animation_a]) ==
-                        NuAnimEndFrame(model->model_data_b[packet->blend_animation_b])) {
-                    packet->blend_target_time = packet->blend_source_time;
-                    if (backwards != 0 && model->model_data_b[packet->blend_animation_b] != NULL &&
+                    // End-frame callbacks can change the animation entries and packet indices.
+                    if ((static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_a])->flags &
+                         CHARACTER_ANIMATION_FLAG_SYNCHRONISED) != 0 &&
                         (static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_b])->flags &
-                         CHARACTER_ANIMATION_FLAG_REVERSE_WITH_MOVEMENT) != 0) {
+                         CHARACTER_ANIMATION_FLAG_SYNCHRONISED) != 0 &&
+                        static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_a])->playback_rate ==
+                            static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_b])
+                                ->playback_rate &&
+                        NuAnimEndFrame(model->model_data_b[packet->blend_animation_a]) ==
+                            NuAnimEndFrame(model->model_data_b[packet->blend_animation_b])) {
+                        packet->blend_target_time = packet->blend_source_time;
+                        if (backwards != 0 && model->model_data_b[packet->blend_animation_b] != NULL &&
+                            (static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_b])->flags &
+                             CHARACTER_ANIMATION_FLAG_REVERSE_WITH_MOVEMENT) != 0) {
+                            packet->blend_target_reversed = 1;
+                        } else {
+                            packet->blend_target_reversed = 0;
+                        }
+                    } else if (backwards != 0 && model->model_data_b[packet->blend_animation_b] != NULL &&
+                               (static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_b])->flags &
+                                CHARACTER_ANIMATION_FLAG_REVERSE_WITH_MOVEMENT) != 0) {
                         packet->blend_target_reversed = 1;
+                        packet->blend_target_time = NuAnimEndFrame(model->model_data_b[packet->blend_animation_b]);
                     } else {
                         packet->blend_target_reversed = 0;
+                        packet->blend_target_time = 1.0f;
                     }
-                } else if (backwards != 0 && model->model_data_b[packet->blend_animation_b] != NULL &&
-                           (static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_b])->flags &
-                            CHARACTER_ANIMATION_FLAG_REVERSE_WITH_MOVEMENT) != 0) {
-                    packet->blend_target_reversed = 1;
-                    packet->blend_target_time = NuAnimEndFrame(model->model_data_b[packet->blend_animation_b]);
-                } else {
-                    packet->blend_target_reversed = 0;
-                    packet->blend_target_time = 1.0f;
-                }
-                packet->blend_elapsed = 0.0f;
-                packet->blend_duration =
-                    static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_b])->blend_in_time;
-                if (static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_a])->blend_out_time <
-                    packet->blend_duration) {
+                    packet->blend_elapsed = 0.0f;
                     packet->blend_duration =
-                        static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_a])
-                            ->blend_out_time;
+                        static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_b])->blend_in_time;
+                    if (static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_a])->blend_out_time <
+                        packet->blend_duration) {
+                        packet->blend_duration =
+                            static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_a])
+                                ->blend_out_time;
+                    }
+                } else {
+                    packet->animation_index = packet->requested_animation;
+                    if (backwards != 0 && model->model_data_b[packet->animation_index] != NULL &&
+                        (static_cast<ANIMLIST_s *>(model->model_data_a[packet->animation_index])->flags &
+                         CHARACTER_ANIMATION_FLAG_REVERSE_WITH_MOVEMENT) != 0) {
+                        packet->current_reversed = 1;
+                        packet->current_time = NuAnimEndFrame(model->model_data_b[packet->animation_index]);
+                    } else {
+                        packet->current_reversed = 0;
+                        packet->current_time = 1.0f;
+                    }
+                    packet->blending = 0;
+                    packet->previous_time = packet->current_time;
                 }
+                packet->flags |= ANIMPACKET_FLAG_ANIMATION_CHANGED;
+                goto update_timers;
+            } else if (force_restart != 0 && packet->requested_animation == packet->animation_index &&
+                       model->model_data_b[packet->animation_index] != NULL) {
+                goto begin_transition;
             } else {
                 packet->animation_index = packet->requested_animation;
-                if (backwards != 0 && model->model_data_b[packet->animation_index] != NULL &&
-                    (static_cast<ANIMLIST_s *>(model->model_data_a[packet->animation_index])->flags &
-                     CHARACTER_ANIMATION_FLAG_REVERSE_WITH_MOVEMENT) != 0) {
-                    packet->current_reversed = 1;
-                    packet->current_time = NuAnimEndFrame(model->model_data_b[packet->animation_index]);
-                } else {
-                    packet->current_reversed = 0;
-                    packet->current_time = 1.0f;
-                }
                 packet->blending = 0;
-                packet->previous_time = packet->current_time;
+                goto update_timers;
             }
-            packet->flags |= ANIMPACKET_FLAG_ANIMATION_CHANGED;
             goto update_timers;
-
-        check_force_restart:
-            if (force_restart != 0 && packet->requested_animation == packet->animation_index &&
-                model->model_data_b[packet->animation_index] != NULL) {
-                goto begin_transition;
-            }
-            packet->animation_index = packet->requested_animation;
-            packet->blending = 0;
         }
 
     update_timers:
@@ -2529,14 +2512,15 @@ extern "C" {
 
     void APITransparentCharDraw(nuhgobj_s *object, NUMTX *world_matrix, i32 render_count, i16 *render_indices,
                                 NUMTX *joint_matrices, void **dwa, i32 render_flags) {
-        i32 layer_zero = 0;
+        i32 i;
         i32 layer_six = 0;
+        i32 layer_zero = 0;
         if (notransparentchardraw == 1 || APITrans_Mtl[0] == NULL) {
             return;
         }
 
         if (render_count > 1) {
-            for (i32 i = 0; i < render_count; ++i) {
+            for (i = 0; i < render_count; ++i) {
                 if (render_indices[i] == 6) {
                     render_indices[i] = render_indices[render_count - 1];
                     layer_six = render_count - 1;
@@ -2572,8 +2556,10 @@ extern "C" {
                               i32 joint_override_count, i32 paused, f32 frame_time, NUMTX *output_matrices,
                               void (*footprint_callback)(void *, GameObject_s *, i32, i32),
                               APIDEBRISSYS_s *debris_sys) {
-        i32 result = 0;
-        void **dwa;
+        void **dwa = NULL;
+        i32 result;
+        i32 render_flags;
+        i32 i;
         i32 evaluate_only = 0;
         drawcharactermodel_locatorsupdated = 0;
         if (model == NULL)
@@ -2621,7 +2607,7 @@ extern "C" {
                     evaluate_only = 1;
             }
         }
-        dwa = NULL;
+        result = 0;
         if (matrix == NULL)
             goto cleanup;
 
@@ -2804,7 +2790,6 @@ extern "C" {
                                debris_sys);
             }
 
-            i32 render_flags;
             if (object != NULL && (object->apiobj.field_0x1f4 & 0x200) != 0)
                 render_flags = 0;
             else
@@ -2830,7 +2815,7 @@ extern "C" {
                     NUVEC points[16];
                     NuHGobjRndrRandShadowSurfacePoints(model->hierarchy, matrix, output_matrices,
                                                        object->apiobj.surface_effect_count, points, 0);
-                    for (i32 i = 0; i < object->apiobj.surface_effect_count; ++i) {
+                    for (i = 0; i < object->apiobj.surface_effect_count; ++i) {
                         AddVariableShotDebrisEffect(object->apiobj.surface_effect_id, &points[i], 1, 0, 0);
                     }
                     object->apiobj.surface_effect_count = 0;

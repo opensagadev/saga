@@ -701,10 +701,10 @@ static inline i32 ComboJump(GameObject_s *object) {
 
 static void FindIncomingThreats(GameObject_s *object) {
     void **animations = object->apiobj.character_model->model_data_b;
+    BOLT_s *bolt = NULL;
     if (HAS_BLOCK_ANIMS(animations))
-        object->incoming_bolt = FindIncomingBolt(object, 0, 0);
-    else
-        object->incoming_bolt = NULL;
+        bolt = FindIncomingBolt(object, 0, 0);
+    object->incoming_bolt = bolt;
     animations = object->apiobj.character_model->model_data_b;
     GameObject_s *melee = NULL;
     if (HAS_BLOCK_ANIMS(animations)) {
@@ -719,10 +719,10 @@ static void FindIncomingThreats(GameObject_s *object) {
         }
     }
     object->incoming_melee = melee;
+    GameObject_s *special = NULL;
     if (((object->apiobj.character_data->model_flags & 8) != 0 || object->id == id_BODYGUARD ||
          (object->id == id_IMPERIALGUARD)) &&
         HAS_BLOCK_ANIMS(animations)) {
-        GameObject_s *special = NULL;
         GameObject_s *target = Obj;
         for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++target) {
             if (target != object && (target->apiobj.field_0x1f8 & 0x1000) != 0 && target->apiobj.field_0x287 == 0 &&
@@ -733,9 +733,8 @@ static void FindIncomingThreats(GameObject_s *object) {
                 break;
             }
         }
-        object->incoming_special = special;
-    } else
-        object->incoming_special = NULL;
+    }
+    object->incoming_special = special;
     if (object->incoming_bolt == NULL && melee == NULL) {
         if (object->apiobj.field_0x27c == -1 || !HAS_BLOCK_ANIMS(animations))
             object->incoming_part = NULL;
@@ -1090,7 +1089,7 @@ static void MoveAnim_Check(GameObject_s *object) {
     if (GetAnimBlendMode() == 1)
         return;
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
-    i16 requested = packet.requested_animation;
+    i32 requested = packet.requested_animation;
     const i16 previous = packet.previous_animation;
 
     // Briefly hold the previous locomotion clip when switching between moving animations.
@@ -1121,8 +1120,8 @@ static void MoveAnim_Check(GameObject_s *object) {
                                                         : CHARACTER_ANIMATION_ALT_IDLE);
                 }
                 if (retain_previous) {
-                    packet.requested_animation = previous;
                     object->held_movement_animation = previous;
+                    packet.requested_animation = previous;
                 }
             }
         }
@@ -1132,10 +1131,10 @@ static void MoveAnim_Check(GameObject_s *object) {
     }
 
     // Briefly keep a moving clip when it is released back to idle.
-    requested = packet.requested_animation;
-    if (object->held_movement_animation == -1 && requested != previous && (ActionInfo[requested].flags & 7) != 0 &&
+    if (object->held_movement_animation == -1 && packet.requested_animation != previous &&
+        (ActionInfo[packet.requested_animation].flags & 7) != 0 &&
         (previous == CHARACTER_ANIMATION_IDLE || previous == CHARACTER_ANIMATION_ALT_IDLE) &&
-        (ActionInfo[requested].flags & 4) == 0) {
+        (ActionInfo[packet.requested_animation].flags & 4) == 0) {
         if (object->released_movement_animation != -1) {
             object->movement_animation_release_timer -= FRAMETIME;
             if (object->movement_animation_release_timer <= 0.0f)
@@ -1144,7 +1143,7 @@ static void MoveAnim_Check(GameObject_s *object) {
                 packet.requested_animation = object->released_movement_animation;
         } else {
             object->movement_animation_hold_timer = 0.1f;
-            if (packet.blending == 0 && (ActionInfo[requested].flags & 3) != 0) {
+            if (packet.blending == 0 && (ActionInfo[packet.requested_animation].flags & 3) != 0) {
                 packet.requested_animation = previous;
                 object->released_movement_animation = previous;
             }
@@ -8541,20 +8540,17 @@ void CableCode(GameObject_s *object, i32 special_pressed, f32) {
 }
 
 i32 DragBomb_UpdateHint(HINT_s *hint) {
-    if (VehicleArea == 0 || player == NULL)
-        return 0;
-    if ((player->apiobj.character_data->player_config->flags_090 & 0x400) == 0 ||
-        player->force_glow_candidate_kind == 0 || player->force_glow_candidate == NULL || player->force_glow_timer <= 0.0f)
-        return 0;
-    const i32 id = static_cast<GameObject_s *>(player->force_glow_candidate)->id;
-    if (hint->control_mode_ids[0] != 0x5ee) {
-        if (hint->control_mode_ids[0] == 0x28e) {
+    if (VehicleArea != 0 && player != NULL && (player->apiobj.character_data->player_config->flags_090 & 0x400) != 0 &&
+        player->force_glow_candidate_kind != 0 && player->force_glow_candidate != NULL &&
+        player->force_glow_timer > 0.0f) {
+        const i32 id = static_cast<GameObject_s *>(player->force_glow_candidate)->id;
+        if (hint->control_mode_ids[0] == 0x5ee) {
+            if (id == id_DRAGBOMB)
+                return 1;
+        } else if (hint->control_mode_ids[0] == 0x28e) {
             if (id != id_DRAGBOMB)
                 return 1;
         }
-    } else {
-        if (id == id_DRAGBOMB)
-            return 1;
     }
     return 0;
 }

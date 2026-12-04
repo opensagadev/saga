@@ -428,9 +428,12 @@ static void Asteroids_Reset(WORLDINFO_s *world) {
         }
     }
 
+    if (world->gizmo_blowup_count <= 0)
+        return;
+
     for (i32 blowup_index = 0; blowup_index < world->gizmo_blowup_count; ++blowup_index) {
-        GIZMOBLOWUP_s *blowup = &world->gizmo_blowups[blowup_index];
         ASTEROID_s *asteroid = &asteroids[nasteroids];
+        GIZMOBLOWUP_s *blowup = &world->gizmo_blowups[blowup_index];
         char *name = blowup->name;
         i32 asteroid_type = 0;
         if (name != NULL) {
