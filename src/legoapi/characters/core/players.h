@@ -78,7 +78,7 @@ extern i32 PLAYERCOUNT;
 extern i32 netclient;
 extern i32 UsePlayerList;
 extern i32 makeplayerlist_freeplay;
-extern i16 PlayerList[8];
+extern i16 PlayerList[];
 extern i32 PlayerID[2];
 extern i32 GAMEDEMO;
 extern i16 Area_PlayerIDList[9];
