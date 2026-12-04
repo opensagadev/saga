@@ -43,7 +43,6 @@
 #include "legoapi/menus/screens/shop.h"
 
 LSW_HINTCONDITIONS_s LSW_HintConditions;
-HINTSYS_s hintsys = {};
 
 #include "legoapi/menus/core/gamehint_types.h"
 
@@ -58,7 +57,6 @@ u8 show_unlock_customiser_hint = 0;
 u8 show_unlock_minikitviewer_hint = 0;
 
 // Original local callbacks referenced by Hints_LSW.
-extern u8 show_lever_hint;
 static i32 Jump_UpdateHint(HINT_s *hint);
 static i32 Move_UpdateHint(HINT_s *hint);
 static i32 Lever_UpdateHint(HINT_s *);
@@ -66,6 +64,7 @@ static i32 AutoJump_UpdateHint(HINT_s *hint);
 static i32 VehicleStuff_UpdateHint(HINT_s *hint);
 static i32 HoldTag_UpdateHint(HINT_s *);
 
+u8 show_lever_hint = 0;
 u8 show_hatmachine_hint;
 
 static i32 HatMachine_UpdateHint(HINT_s *hint);

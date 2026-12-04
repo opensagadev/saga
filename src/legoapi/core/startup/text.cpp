@@ -128,7 +128,6 @@ char *apitxt_DANISH = const_cast<char *>("Dansk");
 extern i16 tALONGTIMEAGO;
 
 i32 (*Tag_NoHiddenIconFn)(GameObject_s *) = NULL;
-char *LEGOASCII_UP = NULL;
 
 i16 tBATMANSUIT = 0;
 i16 tSHADOWSUIT = 0;

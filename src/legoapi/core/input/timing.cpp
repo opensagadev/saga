@@ -124,7 +124,7 @@
 #include <ctype.h>
 #include <limits.h>
 
-i32 do_multiframe_update;
+extern i32 do_multiframe_update;
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];

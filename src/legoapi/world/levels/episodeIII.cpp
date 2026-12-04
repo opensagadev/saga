@@ -124,6 +124,7 @@ extern "C" {
 static CRUISERC_s cruiser_c;
 
 extern "C" {
+    i32 CruiserD_LiftChase;
     CRUISERDNETPACKET_s *cruiserd_netpacket;
 }
 static i32 CruiserE_ix;

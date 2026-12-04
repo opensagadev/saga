@@ -155,6 +155,8 @@ HUBCALLBACK Hub_UpdateAIFn = NULL;
 HUBCALLBACK Hub_ResetAIFn = NULL;
 HUBCALLBACK Hub_InitAIFn = NULL;
 
+f32 Hub_PadSpeed[2];
+u16 Hub_PadAngle[2];
 u8 Hub_LowEnd_IconsInsteadOfModels = 0;
 f32 Hub_PreventDropOutTime = 0.0f;
 f32 Hub_HologramTargetAlpha = 0.0f;
@@ -174,12 +176,12 @@ i32 last_hub_area = 0;
 
 APICHARACTERMODELLIST_s Hub_ModelList[6] = {0};
 
-f32 statstime = 0.0f;
-f32 cointotaltime = 0.0f;
-f32 goldbricktime = 0.0f;
 u8 hub_custodians_finished_loading = 0;
 i32 hub_freeplay_area = 0;
 f32 COLLECTION_Y_HUB = -0.3f;
+i32 Arcade_Points[2] = {0};
+u32 arcade_placed_stud_total = 0;
+i32 bonusmodearcade = 0;
 i32 freeplaymode = 0;
 i32 hub_selectmode = 0;
 f32 selectmodetime = 0.0f;
@@ -191,14 +193,6 @@ i8 episodesmode;
 i8 i_episodes;
 i8 i_clip[6];
 i32 freeplay_selected[2] = {};
-f32 uprepeattime[2] = {};
-f32 rightrepeattime[2] = {};
-f32 downrepeattime[2] = {};
-f32 leftrepeattime[2] = {};
-u8 uprepeatcount[2] = {};
-u8 rightrepeatcount[2] = {};
-u8 downrepeatcount[2] = {};
-u8 leftrepeatcount[2] = {};
 u8 hub_makefreeplaylist_addotherid = 0;
 
 static i32 buildits_reset = 0;
@@ -223,7 +217,6 @@ static i32 hub_drawminikitcount_charkit = 0;
 static i8 i_selectminikitepisode = 0;
 static i32 hub_minikitviewer_area = 0;
 static f32 hub_minikitviewer_alpha = 0.0f;
-extern f32 Hub_PadSpeed[2];
 f32 hub_minikitviewer_movewait;
 f32 hub_minikitviewer_move;
 static NUVEC hub_minikitviewer_pos = {-27.0f, 0.1f, -22.125f};
@@ -256,8 +249,8 @@ extern i32 EpRedBrickCount, EpRedBrickTotal, EpGoldBrickCount, EpGoldBrickTotal,
 
 static void Hub_DrawBonusStats(f32 alpha, i32 area, i32 episode, i32);
 
-static const NUVEC Hub_PercentPos = {-26.713f, 0.7f, -48.777f};
-static const NUVEC ClipsSignOffset = {-0.114f, -0.0385f, -0.045f};
+static NUVEC Hub_PercentPos = {-26.713f, 0.7f, -48.777f};
+static NUVEC ClipsSignOffset = {-0.114f, -0.0385f, -0.045f};
 
 static inline void Hub_SetStatsTextMtx(NUMTX *mtx, i32 angle) {
     const f32 cosine = NU_COS_LUT(angle);
@@ -493,10 +486,6 @@ ARCADE_LEVEL_s ArcadeLevel[12] = {{&E1CHARACTER_ADATA, &id_GUNGAN},
                                   {&E6CHARACTER_ADATA, &id_EWOK}};
 extern i16 tSUPERSTORY, tCHARACTERBONUS, tVEHICLEBONUS;
 i32 hub_bonusmode = 0;
-f32 BlipL[2] = {};
-f32 BlipR[2] = {};
-f32 BlipU[2] = {};
-f32 BlipD[2] = {};
 
 extern i16 tCHALLENGE, tLOCKED;
 extern i16 tBESTTIME;
@@ -2723,7 +2712,7 @@ void Hub_Draw3D(WORLDINFO_s *world) {
         sign_mtx = *NuSpecialGetDrawMtx(special);
         NUVEC direction;
         memcpy(&direction, reinterpret_cast<const byte *>(&sign_mtx) + offsetof(NUMTX, m20), sizeof(direction));
-        NuMtxSetTranslation(&sign_mtx, const_cast<NUVEC *>(&ClipsSignOffset));
+        NuMtxSetTranslation(&sign_mtx, &ClipsSignOffset);
         NuMtxRotateY(&sign_mtx, NuAtan2D(direction.x, direction.z) + NUANG_90DEG);
         NuMtxTranslate(&sign_mtx, NuSpecialGetDrawPos(special));
         Draw3DObjectMtx(world, 316, &sign_mtx);
@@ -2761,7 +2750,7 @@ void Hub_Draw3D(WORLDINFO_s *world) {
 
         NUMTX text_mtx;
         Hub_SetStatsTextMtx(&text_mtx, angle);
-        NuMtxTranslate(&text_mtx, const_cast<NUVEC *>(&Hub_PercentPos));
+        NuMtxTranslate(&text_mtx, &Hub_PercentPos);
         text_mtx.m31 += bob;
 
         NuQFntPushPrintMode(NUQFNT_CSMODE_ABSOLUTE);
@@ -2778,7 +2767,7 @@ void Hub_Draw3D(WORLDINFO_s *world) {
         Text_MakeTime(Game.gameplay_seconds, 1, 1, 1, text);
         Text_LocaliseDecimalPoint(text);
         Hub_SetStatsTextMtx(&text_mtx, angle);
-        NuMtxTranslate(&text_mtx, const_cast<NUVEC *>(&Hub_PercentPos));
+        NuMtxTranslate(&text_mtx, &Hub_PercentPos);
         text_mtx.m31 += bob;
         text_mtx.m31 += 0.16f;
 

@@ -143,16 +143,11 @@ extern "C" {
 static const f32 AI_RESPAWN_DELAY = 2.0f;
 
 extern "C" {
-extern i32 nbaddies_can_see_players;
 }
 
 extern "C" {
     f32 default_path_heighttol = 0.2f;
     u8 default_activate_difficulty = AI_DEFAULT_ACTIVATE_DIFFICULTY;
-    u8 default_min_n_respawns;
-    u8 default_max_n_respawns;
-    f32 default_min_t_respawn;
-    f32 default_max_t_respawn;
 
 }
 
@@ -165,7 +160,9 @@ f32 draw_attention_distance = 2.0f;
 extern "C" i32 party_under_cover;
 
 i32 party_cant_be_under_cover = 0;
+f32 party_follow_offsets[8];
 i32 ai_fighting = 0;
+i32 nbaddies_can_see_players;
 u8 aicreature_sets_alive[16] = {};
 f32 drop_back_in_timer = 0.0f;
 i32 active_neutral_count = 0;
@@ -173,7 +170,6 @@ i32 active_neutral_count = 0;
 i32 test_new_interaction;
 i32 debug_ignore_players;
 i32 WALKSTEALTH;
-i32 active_goody_count;
 f32 timetogetlos;
 
 extern i16 id_BUGGY, id_RADIOCAR, id_POLICECAR, id_MOWER;
@@ -232,7 +228,6 @@ extern "C" {
 }
 
 extern "C" {
-extern i32 nbaddies_can_see_players;
 }
 
 extern "C" {

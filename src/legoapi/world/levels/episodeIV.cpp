@@ -114,6 +114,7 @@ static_assert(sizeof(BLOCKADERUNNERD_LEVFLAG_s) == 0x10, "LevFlag size");
 extern i32 LevFlag[4];
 #define LEV_FLAG_BR (*reinterpret_cast<BLOCKADERUNNERD_LEVFLAG_s *>(LevFlag))
 i32 test_tb = 1;
+GameObject_s *CarWashHack;
 void *deathstarescapeb_netpacket;
 
 TRENCHRUN_s trenchrun = {};

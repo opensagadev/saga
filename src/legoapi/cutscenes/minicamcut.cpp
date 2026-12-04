@@ -57,6 +57,7 @@
 #include "legoapi/characters/motion/camera.h"
 
 NUVEC *ObstacleCamCutCamPtr = NULL;
+NUVEC ObstacleCamCutPts[2];
 NUVEC *ObstacleCamCutTgtPtr = NULL;
 i32 ObstacleCamBorders = 0;
 i32 ObstacleCamHoldUntilPlayersMove = 0;
