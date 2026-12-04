@@ -115,7 +115,6 @@ static void *Plugs_ReserveBufferSpace(void *world_ptr) {
     return world->plug_sys;
 }
 
-
 static void Plugs_ClearProgress(void *, void *progress_ptr) {
     PLUGPROGRESS *progress = static_cast<PLUGPROGRESS *>(progress_ptr);
     if (progress == NULL) {
