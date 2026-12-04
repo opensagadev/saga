@@ -6755,18 +6755,16 @@ char *FS_GetFilterString(char *input, char *output) {
     }
 
     char *end = input;
-    if (*end != '|' && *end != '\0') {
-        do {
-            ++end;
-        } while (*end != '\0' && *end != '|' && *end != '*');
+    while (*end != '\0' && *end != '|' && *end != '*') {
+        ++end;
+    }
 
-        char *trimmed = end;
-        while (trimmed != input && trimmed[-1] == ' ') {
-            --trimmed;
-        }
-        for (; input < trimmed; ++input) {
-            *output++ = *input;
-        }
+    char *trimmed = end;
+    while (trimmed != input && trimmed[-1] == ' ') {
+        --trimmed;
+    }
+    while (input != trimmed) {
+        *output++ = *input++;
     }
     *output = '\0';
     return end;
