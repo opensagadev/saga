@@ -8324,7 +8324,7 @@ static i32 Action_TakeOver(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pac
 
     if (object != NULL && target != NULL && release == 0) {
         if ((target->apiobj.character_data->model_flags & 0x40000000) != 0 &&
-            (target->character_context == 0x3e || target->character_context == 0x17)) {
+            (target->character_context == 0x17 || target->character_context == 0x3e)) {
             return 0;
         }
         GAMECHARACTERDATA_s *target_config = target->apiobj.character_data->game_character;
