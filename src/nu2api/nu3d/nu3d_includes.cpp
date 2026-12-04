@@ -577,6 +577,35 @@ static i32 NuTexAnimLabelIndex(char *name, char (*table)[21], i32 *count) {
     return *count - 1;
 }
 
+// Maps a script comparison operator (<, >, <=, >=, <>, !=) to its condition code.
+static i32 NuTexAnimCondition(const char *comparison) {
+    i32 condition = 0;
+    switch (comparison[0]) {
+        case '<':
+            switch (comparison[1]) {
+                case '=':
+                    condition = 3;
+                    break;
+                case '>':
+                    condition = 5;
+                    break;
+                default:
+                    condition = 1;
+                    break;
+            }
+            break;
+        case '>':
+            condition = comparison[1] == '=' ? 4 : 2;
+            break;
+        case '!':
+            condition = 5;
+            break;
+        default:
+            break;
+    }
+    return condition;
+}
+
 static void pftaRepeat(nufpar_s *parser);
 static void pftaRepend(nufpar_s *parser);
 static void pftaTexAdj(nufpar_s *parser);
@@ -3142,31 +3171,7 @@ static i32 CreateTimeBar(VARIPTR *buffer, VARIPTR buffer_end, i32 *colours, i32 
 
 static void pftaUntiltex(nufpar_s *parser) {
     NuFParGetWord(parser);
-    char *comparison = parser->word_buf;
-    i32 condition = 0;
-    switch (comparison[0]) {
-        case '<':
-            switch (comparison[1]) {
-                case '=':
-                    condition = 3;
-                    break;
-                case '>':
-                    condition = 5;
-                    break;
-                default:
-                    condition = 1;
-                    break;
-            }
-            break;
-        case '>':
-            condition = comparison[1] == '=' ? 4 : 2;
-            break;
-        case '!':
-            condition = 5;
-            break;
-        default:
-            break;
-    }
+    i32 condition = NuTexAnimCondition(parser->word_buf);
     i32 value = NuFParGetInt(parser);
     i16 index = parprog->instruction_count;
     parprog->instructions[index] = 15;
@@ -3305,31 +3310,7 @@ static void pftaLabel(nufpar_s *parser) {
 
 static void pftaBtex(nufpar_s *parser) {
     NuFParGetWord(parser);
-    char *comparison = parser->word_buf;
-    i32 condition = 0;
-    switch (comparison[0]) {
-        case '<':
-            switch (comparison[1]) {
-                case '=':
-                    condition = 3;
-                    break;
-                case '>':
-                    condition = 5;
-                    break;
-                default:
-                    condition = 1;
-                    break;
-            }
-            break;
-        case '>':
-            condition = comparison[1] == '=' ? 4 : 2;
-            break;
-        case '!':
-            condition = 5;
-            break;
-        default:
-            break;
-    }
+    i32 condition = NuTexAnimCondition(parser->word_buf);
     i32 value = NuFParGetInt(parser);
     NuFParGetWord(parser);
     i32 label = NuTexAnimLabelIndex(parser->word_buf, labtab, &labtabcnt);
@@ -3655,9 +3636,7 @@ extern "C" void NuPostEffectRender(nuframebuffer_s *output) {
             NuFramebufferAttachTex2D(motionAccumFilter->getInputFbo(), 0, color, 0);
         }
     }
-    g_boundShader = 0;
-    glUseProgram(0);
-    g_currentShaderProgram = NULL;
+    PostBindProgram(NULL);
     for (i32 i = 0; i < count; ++i) {
         NuPostFilterGen::portOutFramebuffer.set(i + 1 < count ? filters[i + 1]->getInputFbo() : output);
         filters[i]->render();
@@ -3801,12 +3780,7 @@ void NuPostFilterGen::blur7x7Separate(nueffecttex_s *source, i32 source_lod, nue
             PostBlurSetVertexParam(program, 0xad, &bias.x, 4);
             PostBlurDrawQuad();
             {
-                {
-                    nushaderprogram_s *bound = NuPostFilterGen::blurGuardProgram;
-                    g_boundShader = bound != NULL ? bound->program : 0;
-                    glUseProgram(g_boundShader);
-                    g_currentShaderProgram = bound;
-                }
+                PostBindProgram(NuPostFilterGen::blurGuardProgram);
                 if (out_height < work_height) {
                     const VuVec edge(1, 0, 0, 1);
                     PostBlurSetVertexParam(NuPostFilterGen::blurGuardProgram, 0x80, &edge.x, 4);
@@ -3998,9 +3972,7 @@ void NuMainFilterGen::render() {
             program = programs[7];
             break;
     }
-    g_boundShader = program != NULL ? program->program : 0;
-    glUseProgram(g_boundShader);
-    g_currentShaderProgram = program;
+    PostBindProgram(program);
     if (dof_enabled) {
         f32 params[4] = {dof_blur, 1, 0, 0};
         f32 jitter[4] = {static_cast<f32>(lrand48()) * 4.656613e-10f, static_cast<f32>(lrand48()) * 4.656613e-10f, 0,
@@ -17916,11 +17888,8 @@ void NuDeferredFilterGen::render() {
             NuFramebufferClear(0x900, 0x00ff0000);
         i32 type = light->parameter_5;
         nushaderprogram_s *program = programs[type == 0 || type == 1 ? 0 : 1];
-        if (!first) {
-            g_boundShader = 0;
-            glUseProgram(0);
-            g_currentShaderProgram = NULL;
-        }
+        if (!first)
+            PostBindProgram(NULL);
         PostBindProgram(program);
         light->bindShaderResources(program);
         PostBlurDrawQuad();
@@ -17933,12 +17902,7 @@ void NuDeferredFilterGen::render() {
     i32 width = NuFramebufferGetWidth(output);
     i32 height = NuFramebufferGetHeight(output);
     NuRenderContextSetViewport(0, 0, width, height);
-    {
-        nushaderprogram_s *bound = programs[2];
-        g_boundShader = bound != NULL ? bound->program : 0;
-        glUseProgram(g_boundShader);
-        g_currentShaderProgram = bound;
-    }
+    PostBindProgram(programs[2]);
     f32 params[4] = {parameters[1], last_sample, parameters[2], parameters[3]};
     PostBlurSetVertexParam(programs[2], 0x80a0, params, 4);
     PostBlurDrawQuad();
