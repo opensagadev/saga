@@ -2849,15 +2849,14 @@ extern "C" {
     }
 
     void eduiItemTextPickSetFmt(edui_textpicker_s *item, char *format) {
-        if (item->format) {
-            i32 old_length = NuStrLen(item->format);
-            i32 new_length = NuStrLen(format);
-            if (old_length >= new_length)
-                goto copy;
+        if (!item->format) {
+            u32 size = NuStrLen(format) + 1;
+            item->format = static_cast<char *>(NU_ALLOC(size, 4, 1, "", 0));
+        } else if (NuStrLen(item->format) < NuStrLen(format)) {
             NU_FREE(item->format);
+            u32 size = NuStrLen(format) + 1;
+            item->format = static_cast<char *>(NU_ALLOC(size, 4, 1, "", 0));
         }
-        item->format = static_cast<char *>(NU_ALLOC(NuStrLen(format) + 1, 4, 1, "", 0));
-    copy:
         NuStrCpy(item->format, format);
     }
 
@@ -2928,15 +2927,14 @@ extern "C" {
     }
 
     void eduiItemFilePickSetFmt(edui_file_pick_s *item, char *format) {
-        if (item->format) {
-            i32 old_length = NuStrLen(item->format);
-            i32 new_length = NuStrLen(format);
-            if (old_length >= new_length)
-                goto copy;
+        if (!item->format) {
+            u32 size = NuStrLen(format) + 1;
+            item->format = static_cast<char *>(NU_ALLOC(size, 4, 1, "", 0));
+        } else if (NuStrLen(item->format) < NuStrLen(format)) {
             NU_FREE(item->format);
+            u32 size = NuStrLen(format) + 1;
+            item->format = static_cast<char *>(NU_ALLOC(size, 4, 1, "", 0));
         }
-        item->format = static_cast<char *>(NU_ALLOC(NuStrLen(format) + 1, 4, 1, "", 0));
-    copy:
         NuStrCpy(item->format, format);
     }
 
@@ -6477,14 +6475,11 @@ void RenderFileSel3(i32 draw_title) {
                     }
                 }
                 length = NuQFntPrintLenU(system_qfont, text) / 16.0f;
-                if (!(length > available)) {
-                    goto path_done;
-                }
                 scale = available / length;
             }
-            NuQFntSetPointSize(system_qfont, scale, 1.0f);
+            if (length > available)
+                NuQFntSetPointSize(system_qfont, scale, 1.0f);
         }
-    path_done:;
     }
     NuQFntSet(system_qfont);
     NuQFntMove(system_qfont, text_x, path_y, 0.0f);

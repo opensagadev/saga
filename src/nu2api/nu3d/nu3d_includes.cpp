@@ -6599,6 +6599,7 @@ extern "C" {
             animation->node_count < object->joint_count ? animation->node_count : object->joint_count;
         scale_array[0xff] = {1.0f, 1.0f, 1.0f};
         NUVEC root_values = {0.0f, 0.0f, 0.0f};
+        NUVEC inverse_parent_scale;
         nuanimbuffjoint_s *joint = buffer->joints;
         const u8 *joint_flags = buffer->joint_flags;
         nuhgobjjoint_s *object_joint = object->joints;
@@ -6626,7 +6627,9 @@ extern "C" {
                 NuMtxSetIdentity(local_matrix);
             }
 
-            if ((flags & NUANIMBUFF_JOINT_SCALE) != 0) {
+            if ((flags & NUANIMBUFF_JOINT_SCALE) == 0) {
+                *scale = scale_array[object->joints[joint_index].parent_index];
+            } else {
                 scale->x = joint->scale.x;
                 scale->y = joint->scale.y;
                 scale->z = joint->scale.z;
@@ -6634,13 +6637,10 @@ extern "C" {
                 scale->x *= scale_array[parent_index].x;
                 scale->y *= scale_array[parent_index].y;
                 scale->z *= scale_array[parent_index].z;
-            } else {
-                *scale = scale_array[object->joints[joint_index].parent_index];
             }
 
             if ((flags & NUANIMBUFF_JOINT_CANCEL_PARENT_SCALE) != 0) {
                 const NUVEC &parent_scale = scale_array[parent_index];
-                NUVEC inverse_parent_scale;
                 if (parent_scale.x != 0.0f && parent_scale.y != 0.0f && parent_scale.z != 0.0f) {
                     inverse_parent_scale = {1.0f / parent_scale.x, 1.0f / parent_scale.y, 1.0f / parent_scale.z};
                     scale->x *= inverse_parent_scale.x;
@@ -6848,13 +6848,13 @@ i32 ANI_SimpleAni3PlayerV4Joint_Quat3(ani3_animheader_s *anim, f32 frame, nuanim
         f32 key = (frame - anim->first_frame) * static_cast<f32>(last) / static_cast<f32>(anim->frame_count - 1);
         key = key < 0.0f ? 0.0f : key;
         i32 whole;
-        if (static_cast<f32>(last) <= key) {
+        if (key < static_cast<f32>(last)) {
+            whole = static_cast<i32>(key);
+            fraction = key - static_cast<f32>(whole);
+        } else {
             const f32 final_key = static_cast<f32>(last);
             whole = static_cast<i32>(final_key);
             fraction = final_key - static_cast<f32>(whole);
-        } else {
-            whole = static_cast<i32>(key);
-            fraction = key - static_cast<f32>(whole);
         }
         quarter = static_cast<u32>(whole) & 3;
         key_offset = (whole / 4) * anim->key_stride;
@@ -8296,7 +8296,11 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
             NuMtxSetIdentity(matrix);
         if (flags & 0x20)
             NuMtxMulRVU0(matrix, matrix, &joint->animation_bind_matrix);
-        if ((flags & 8) || rescale) {
+        if (!(flags & 8) && !rescale) {
+            scale->x = parent_scale->x;
+            scale->y = parent_scale->y;
+            scale->z = parent_scale->z;
+        } else {
             if (flags & 8) {
                 scale->x = types[6] ? NuAnimCurve2CalcValEx(curves + 6, time, types[6]) : curves[6].data.constant;
                 scale->y = types[7] ? NuAnimCurve2CalcValEx(curves + 7, time, types[7]) : curves[7].data.constant;
@@ -8312,10 +8316,6 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
             scale->x *= parent_scale->x;
             scale->y *= parent_scale->y;
             scale->z *= parent_scale->z;
-        } else {
-            scale->x = parent_scale->x;
-            scale->y = parent_scale->y;
-            scale->z = parent_scale->z;
         }
         if ((flags & 0x10) && parent_scale) {
             if (parent_scale->x != 0.0f && parent_scale->y != 0.0f && parent_scale->z != 0.0f) {
@@ -10389,12 +10389,12 @@ extern "C" void NuTexAnimEnvProc(nutexanimenv_s *env) {
                 env->loop_starts[env->loop_depth++] = env->instruction_index;
                 continue;
             case 14:
-                if (!(env->loop_counts[env->loop_depth - 1] == 0)) {
-                    env->instruction_index = env->loop_starts[env->loop_depth - 1];
-                    --env->loop_counts[env->loop_depth - 1];
-                } else {
+                if (env->loop_counts[env->loop_depth - 1] == 0) {
                     --env->loop_depth;
                     ++env->instruction_index;
+                } else {
+                    env->instruction_index = env->loop_starts[env->loop_depth - 1];
+                    --env->loop_counts[env->loop_depth - 1];
                 }
                 continue;
             case 15:
@@ -10930,12 +10930,12 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
                 }
 
                 i32 count_b;
-                if (animation_b != NULL && node < NuAnimNumNodes(animation_b)) {
+                if (animation_b == NULL || node >= NuAnimNumNodes(animation_b)) {
+                    count_b = 0;
+                } else {
                     count_b = static_cast<i16>(animation_b->curve_count);
                     curves_b = animation_b->curves + count_b * node;
                     types_b = animation_b->curve_types + count_b * node;
-                } else {
-                    count_b = 0;
                 }
 
                 i32 curve_count = count_a < count_b ? count_b : count_a;
@@ -15013,9 +15013,7 @@ static void roomRecursive(NUGSCN *scene, NUFRUSTRUM *frustum, i16 room_id, i16 p
             if (in_front == 0) {
                 continue;
             }
-            if (in_front != portal->vertex_count) {
-                roomRecursive(scene, copyFrustrum(frustum, next_room), next_room, room_id, depth + 1);
-            } else {
+            if (in_front == portal->vertex_count) {
                 NUVEC portal_minimum;
                 NUVEC portal_maximum;
                 if (!clipPortalExtents(frustum, portal, &portal_minimum, &portal_maximum)) {
@@ -15024,6 +15022,8 @@ static void roomRecursive(NUGSCN *scene, NUFRUSTRUM *frustum, i16 room_id, i16 p
                 drawClippedPortal(portal, next, &portal_minimum, &portal_maximum, depth);
                 roomRecursive(scene, buildFrustrum(&portal_minimum, &portal_maximum, next_room), next_room, room_id,
                               depth + 1);
+            } else {
+                roomRecursive(scene, copyFrustrum(frustum, next_room), next_room, room_id, depth + 1);
             }
         } else {
             drawPortal(portal, next);
@@ -16050,19 +16050,19 @@ extern "C" {
             for (;;) {
                 f32 next_fraction = fraction + step;
                 i32 end_alpha = start_alpha;
-                if (next_fraction >= 1.0f) {
+                if (next_fraction < 1.0f) {
+                    if (laser->arc)
+                        end_alpha = (i32)((1.0f - fraction - step) * (f32)alpha);
+                    vertices[5].x = next_fraction * vertices[7].x + vertices[6].x;
+                    vertices[5].y = next_fraction * vertices[7].y + vertices[6].y;
+                    vertices[5].z = next_fraction * vertices[7].z + vertices[6].z;
+                } else {
                     if (laser->arc)
                         end_alpha = 0;
                     vertices[5].x = vertices[6].x + vertices[7].x;
                     vertices[5].y = vertices[6].y + vertices[7].y;
                     vertices[5].z = vertices[6].z + vertices[7].z;
                     u0 = NuLgtArcMtl[0].u1 + (1.0f - fraction) * (NuLgtArcMtl[0].u0 - NuLgtArcMtl[0].u1) / step;
-                } else {
-                    if (laser->arc)
-                        end_alpha = (i32)((1.0f - fraction - step) * (f32)alpha);
-                    vertices[5].x = next_fraction * vertices[7].x + vertices[6].x;
-                    vertices[5].y = next_fraction * vertices[7].y + vertices[6].y;
-                    vertices[5].z = next_fraction * vertices[7].z + vertices[6].z;
                 }
                 vertices[5].w = 1.0f;
                 NuVec4MtxTransformVU0(&vertices[5], &vertices[5], &clip_matrix);
@@ -16691,10 +16691,7 @@ extern "C" {
         record->nmtls = 0;
         NUSORTPRI *previous = NULL;
         NUSORTPRI *current = global_dlist_manager.sort_list;
-        if (!(current)) {
-            global_dlist_manager.sort_list = record;
-            record->sys_next = NULL;
-        } else {
+        if (current) {
             while (current && record->sort_pri > current->sort_pri) {
                 previous = current;
                 current = current->sys_next;
@@ -16706,6 +16703,9 @@ extern "C" {
                 record->sys_next = global_dlist_manager.sort_list;
                 global_dlist_manager.sort_list = record;
             }
+        } else {
+            global_dlist_manager.sort_list = record;
+            record->sys_next = NULL;
         }
         ++global_dlist_manager.nused_sort_pris;
         DisplayListCreateFxItemPS(item, type);
@@ -17007,13 +17007,7 @@ void xxxNuDisplayListUpdateSpecial(nuhspecial_s *special) {
     NuVecMax(as_vec(&maximum), as_vec(&maximum), as_vec(&corners[6]));
     NuVecMax(as_vec(&maximum), as_vec(&maximum), as_vec(&corners[7]));
 
-    if ((scene->render_buffer & NUDL_SCENE_RENDER_FLAG_CENTER_EXTENT_BOUNDS) == 0) {
-        NUVEC4 *clip_bounds = reinterpret_cast<NUVEC4 *>(scene->clip_bounds);
-        const i32 bounds_index = display->instance_ix * 2;
-        clip_bounds[bounds_index] = minimum;
-        clip_bounds[bounds_index + 1] = maximum;
-        // Retail copies the whole 16-byte slots, including the unused W components.
-    } else {
+    if ((scene->render_buffer & NUDL_SCENE_RENDER_FLAG_CENTER_EXTENT_BOUNDS) != 0) {
         NUVEC lo = *as_vec(&minimum);
         NUVEC hi = *as_vec(&maximum);
         NUVEC extent;
@@ -17030,6 +17024,12 @@ void xxxNuDisplayListUpdateSpecial(nuhspecial_s *special) {
         clip_bounds[bounds_index + 1].x = extent.x;
         clip_bounds[bounds_index + 1].y = extent.y;
         clip_bounds[bounds_index + 1].z = extent.z;
+    } else {
+        NUVEC4 *clip_bounds = reinterpret_cast<NUVEC4 *>(scene->clip_bounds);
+        const i32 bounds_index = display->instance_ix * 2;
+        clip_bounds[bounds_index] = minimum;
+        clip_bounds[bounds_index + 1] = maximum;
+        // Retail copies the whole 16-byte slots, including the unused W components.
     }
     DisplayListUpdateSpecialTransformPS(special, &matrix.mtx);
 }
@@ -19316,10 +19316,10 @@ static f32 DisplayListFadeAlpha(f32 fade_start, f32 fade_end, f32 distance_sqr) 
         distance_sqr = !(distance_sqr < 0.0f) ? distance_sqr : 0.0f;
 
         NUCLIPOBJECT *clip_object;
-        if (special->clip_range[0] == 0.0f) {
-            clip_object = special->clip_objects;
-        } else {
+        if (special->clip_range[0] != 0.0f) {
             clip_object = &special->clip_objects[DisplayListSelectSpecialLod(special->clip_range, distance_sqr)];
+        } else {
+            clip_object = special->clip_objects;
         }
 
         f32 distance_alpha = 1.0f;

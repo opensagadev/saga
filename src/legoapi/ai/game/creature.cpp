@@ -2202,7 +2202,7 @@ void KeepOnScreen(GameObject_s *object) {
         } else if (OnOrInsidePlane(&object->apiobj.collision_position, &PlayPlane[3].point, &PlayPlane[3].normal, NULL,
                                    -object->apiobj.field_0x1e0, NULL) != 0) {
             // The upper screen plane uses the opposite depth response.
-            depth_index = GameCam->dir.y <= 0.0f ? 5 : 0;
+            depth_index = GameCam->dir.y > 0.0f ? 0 : 5;
         }
 
         if (depth_index >= 0) {
@@ -2484,7 +2484,7 @@ void MovePlayer(GameObject_s *object) {
         }
     }
     if (api.is_player && menu_id == 0x0e && (object == Player[0] || object == Player[1])) {
-        i32 index = object == Player[0] ? 0 : 1;
+        i32 index = object != Player[0] ? 1 : 0;
         Hub_PadSpeed[index] = pad->input_magnitude;
         Hub_PadAngle[index] = pad->input_angle;
         pad->input_mode = 1;
@@ -3150,9 +3150,10 @@ void TerrainPlayer(GameObject_s *object) {
                     const bool exempt_context =
                         static_cast<i8>(api.flags_low) >= 0 &&
                         (object->character_context == 0x46 || object->character_context == 0x47);
-                    const bool rescue_below =
-                        ((layer_flags & 1) != 0 || tractor_swamp) && api.water_height > api.position.y &&
-                        !(VehicleArea != 0 && BonusArea != 0 && api.character_data->game_character->field_0x28 > 0.0f);
+                    const bool rescue_below = ((layer_flags & 1) != 0 || tractor_swamp) &&
+                                              api.water_height > api.position.y &&
+                                              !(VehicleArea != 0 && BonusArea != 0 &&
+                                                !(api.character_data->game_character->field_0x28 <= 0.0f));
                     const bool rescue_above = (layer_flags & 0x20) != 0 && api.collision_max.y > api.water_height;
                     if (!((rescue_below || rescue_above) && !exempt_context)) {
                         if ((api.character_data->model_flags & 0x40) == 0 && object->id != id_SNAKE &&
@@ -4048,9 +4049,7 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
                     sabre = true;
                 }
             } else {
-                if ((object->apiobj.character_data->model_flags & 0x90) == 0x80) {
-                    models[0] = 0xd;
-                } else {
+                if ((object->apiobj.character_data->model_flags & 0x90) != 0x80) {
                     i32 red = 0, green = 0, blue = 0, purple = 0;
                     if (object->id == id_BOB) {
                         if (object->deflect_players)
@@ -4060,8 +4059,7 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
                     } else if (AnakinGreenSabre(object)) {
                         green = 1;
                     } else {
-                        const u8 color =
-                            object->apiobj.character_data->game_character->variant;
+                        const u8 color = object->apiobj.character_data->game_character->variant;
                         if (color == 0)
                             red = 1;
                         else if (color == 1)
@@ -4087,6 +4085,8 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
                         DrawWeapon_SetSabreObjects(object, red, green, blue, purple, models, &hilt);
                         sabre = true;
                     }
+                } else {
+                    models[0] = 0xd;
                 }
             }
             i32 count = 0;
@@ -4145,7 +4145,7 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
                         }
                     }
                     if (side || object->id != id_DARTHMAUL || object->apiobj.field_0x27c == -1 ||
-                        (!Cheat_IsOn(25) && (object->apiobj.field_0x27c == -1 || !Player_HasPurpleForce(object)))) {
+                        (Cheat_IsOn(25) != 1 && (object->apiobj.field_0x27c == -1 || !Player_HasPurpleForce(object)))) {
                         break;
                     }
                     memcpy(&blade_matrix, saved_matrix, sizeof(blade_matrix));
@@ -4288,16 +4288,17 @@ static void DrawParaphernalia(GameObject_s *object) {
     } else {
         f32 scale = 0.0f;
         f32 *weapon_time = NULL;
-        if (object->apiobj.character_data->game_character->uses_weapon_action == 9 &&
-            (weapon_time = AnimPlaying(&object->apiobj.anim_packet, 0x5e, 1, 0)) != NULL) {
-            f32 frame = *weapon_time;
-            if (frame >= 18.0f && frame <= 65.0f) {
-                if (frame <= 27.0f)
-                    scale = (frame - 18.0f) / 9.0f;
-                else if (frame < 55.0f)
-                    scale = 1.0f;
-                else
-                    scale = 1.0f - (frame - 55.0f) / 10.0f;
+        if (object->apiobj.character_data->game_character->uses_weapon_action == 9) {
+            if ((weapon_time = AnimPlaying(&object->apiobj.anim_packet, 0x5e, 1, 0)) != NULL) {
+                f32 frame = *weapon_time;
+                if (frame >= 18.0f && frame <= 65.0f) {
+                    if (frame <= 27.0f)
+                        scale = (frame - 18.0f) / 9.0f;
+                    else if (frame < 55.0f)
+                        scale = 1.0f;
+                    else
+                        scale = 1.0f - (frame - 55.0f) / 10.0f;
+                }
             }
         }
         DrawWeapons(object, object->field_0x1088, scale);
@@ -4513,7 +4514,7 @@ static void DrawParaphernalia(GameObject_s *object) {
                                 f32 last = AnimListFrame(object->apiobj.character_model, object->context_animation, 2);
                                 if (last < finish)
                                     last = finish;
-                                f32 decay_start = animation_end < finish ? animation_end : finish;
+                                f32 decay_start = animation_end >= finish ? finish : animation_end;
                                 f32 decay_end = animation_end < last ? animation_end : last;
                                 bool show = true;
                                 if (!(decay_start >= *placement_time)) {
