@@ -3423,7 +3423,9 @@ f32 ForceAlongSock(GameObject_s *object) {
 i32 MovePlayer_TWIST(GameObject_s *object) {
     WORLDINFO *world = WorldInfo_CurrentlyActive();
     GAMEPAD_s *pad = object->pad_gamepad;
-    if (object->apiobj.field_0x27c == -1 || !TwistLevel(world->current_level) || world->sock_sys == NULL)
+    if (object->apiobj.field_0x27c == -1 || !TwistLevel(world->current_level))
+        return 0;
+    if (world->sock_sys == NULL)
         return 0;
     object->field_0x1086 = 4;
     if (object->sock_position.location.sock == -1 ||
@@ -3456,7 +3458,7 @@ i32 MovePlayer_TWIST(GameObject_s *object) {
             previous_lean = object->tertiary_lean_angle;
         }
     } else {
-        object->target_velocity = {0.0f, 0.0f, 0.0f};
+        object->target_velocity.x = object->target_velocity.y = object->target_velocity.z = 0.0f;
         f32 speed = (pad->input_magnitude / object->apiobj.character_data->game_character->run_speed) * 8.0f;
         if (speed > 0.0f) {
             object->target_velocity.x = pad->input_direction_z * speed;
