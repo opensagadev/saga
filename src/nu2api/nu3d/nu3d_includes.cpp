@@ -20002,7 +20002,7 @@ extern "C" {
                 part_index = 0;
                 render_count = 1;
             }
-            NUMTX *skin_matrices = NULL;
+            NUMTX *skin_matrices;
             if (object->render_parts[part_index].smooth_skin_special != NULL ||
                 object->render_parts[part_index].alternate_smooth_skin_special != NULL) {
                 display_list_buffer->addr = ALIGN(ALIGN(display_list_buffer->addr, 0x10), 0x80);
