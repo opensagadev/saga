@@ -466,9 +466,9 @@ void MechHintUIButton_OnClick_Callback(MechTouchUIElement &element, TouchHolder 
     const f32 y = button.position.y;
     hintIconPos.from = VuVec(x, y, 1.0f, 1.0f);
     hintIconPos.to = VuVec(-ICONX, -0.7f, 1.0f, 1.0f);
+    hintIconPos.elapsed = 0.0f;
     hintIconPos.duration = 0.5f;
     hintIconPos.delay = 0.0f;
-    hintIconPos.elapsed = 0.0f;
     hintIconPos.target->z = 1.0f;
     hintIconPos.target->w = 1.0f;
     hintIconPos.target->x = x;
