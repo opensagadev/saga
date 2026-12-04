@@ -4244,6 +4244,15 @@ void OccluderSet::PrepareForQueries(numtx_s const *query, numtx_s const *project
     queries_prepared = true;
 }
 
+static float OccluderEdgeDistance(const NUVEC4 *start, const NUVEC4 *end, const NUVEC4 *point, float radius) {
+    NUVEC4 normal;
+    normal.y = -(end->x - start->x);
+    normal.x = end->y - start->y;
+    normal.z = normal.w = 0.0f;
+    NuVecNorm(reinterpret_cast<NUVEC *>(&normal), reinterpret_cast<NUVEC *>(&normal));
+    return (point->x - start->x) * normal.x + (point->y - start->y) * normal.y + 0.0f - radius;
+}
+
 bool OccluderSet::IsOccludedSphere(nuvec_s const *center, float radius) {
     if (!queries_prepared)
         return false;
@@ -4256,7 +4265,6 @@ bool OccluderSet::IsOccludedSphere(nuvec_s const *center, float radius) {
     projected.y /= projected.w;
     projected.z /= projected.w;
     float screen_radius = radius / projected.w;
-    NUVEC4 normal;
     for (i32 i = 0; i != limit; ++i) {
         if (indices[i] == 0xffffffffu)
             continue;
@@ -4270,35 +4278,19 @@ bool OccluderSet::IsOccludedSphere(nuvec_s const *center, float radius) {
         float winding = (v[1].y - v[0].y) * (v[2].x - v[0].x) - (v[1].x - v[0].x) * (v[2].y - v[0].y);
         NUVEC4 *start = &v[(!(winding > 0.0f)) * 3];
         NUVEC4 *end = &v[(winding <= 0.0f) + 1];
-        normal.y = -(end->x - start->x);
-        normal.x = end->y - start->y;
-        normal.z = normal.w = 0.0f;
-        NuVecNorm(reinterpret_cast<NUVEC *>(&normal), reinterpret_cast<NUVEC *>(&normal));
-        if ((projected.x - start->x) * normal.x + (projected.y - start->y) * normal.y + 0.0f - screen_radius < 0.0f)
+        if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
             continue;
         start = &v[(!(winding > 0.0f)) + 1];
         end = &v[(winding > 0.0f) + 1];
-        normal.y = -(end->x - start->x);
-        normal.x = end->y - start->y;
-        normal.z = normal.w = 0.0f;
-        NuVecNorm(reinterpret_cast<NUVEC *>(&normal), reinterpret_cast<NUVEC *>(&normal));
-        if ((projected.x - start->x) * normal.x + (projected.y - start->y) * normal.y + 0.0f - screen_radius < 0.0f)
+        if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
             continue;
         start = &v[(winding > 0.0f) + 1];
         end = &v[(winding > 0.0f) * 3];
-        normal.x = end->y - start->y;
-        normal.y = -(end->x - start->x);
-        normal.z = normal.w = 0.0f;
-        NuVecNorm(reinterpret_cast<NUVEC *>(&normal), reinterpret_cast<NUVEC *>(&normal));
-        if ((projected.x - start->x) * normal.x + (projected.y - start->y) * normal.y + 0.0f - screen_radius < 0.0f)
+        if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
             continue;
         start = &v[(winding > 0.0f) * 3];
         end = &v[(!(winding > 0.0f)) * 3];
-        normal.x = end->y - start->y;
-        normal.y = -(end->x - start->x);
-        normal.z = normal.w = 0.0f;
-        NuVecNorm(reinterpret_cast<NUVEC *>(&normal), reinterpret_cast<NUVEC *>(&normal));
-        if ((projected.x - start->x) * normal.x + (projected.y - start->y) * normal.y + 0.0f - screen_radius < 0.0f)
+        if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
             continue;
         return true;
     }
