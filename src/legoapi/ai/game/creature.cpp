@@ -848,12 +848,12 @@ void InitPlayerAI(GameObject_s *object) {
                    (b[0x27c] == 0xff || *reinterpret_cast<void **>(b + 0xcc0));
     object->apiobj.flags_low_bit1 = special;
     GAMECHARACTERDATA *config = object->apiobj.character_data->game_character;
+    object->high_collision_priority = (config->flags_090 >> 13) & 1;
     b[0x1f9] &= 0xf7;
     b[0x1fa] &= 0xe7;
     object->skip_safe_position = 0;
     object->invulnerable = 0;
     object->hide_shadow = 0;
-    object->high_collision_priority = (config->flags_090 >> 13) & 1;
     b[0x108f] = 0;
     *reinterpret_cast<u32 *>(b + 0x10c0) = 0;
     *reinterpret_cast<u32 *>(b + 0x10d8) = 0;
@@ -1530,7 +1530,7 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
     AICREATURE &creature = system->creatures[object->ai.field_0x134];
     object->ai.creature_set = creature.set;
     object->ai.zero_acceleration = 0;
-    object->ai.wall_spline_mode = creature.flags & AI_CREATURE_FLAG_FORMATION_REVERSED;
+    object->ai.wall_spline_mode = (creature.flags & AI_CREATURE_FLAG_FORMATION_REVERSED) != 0;
     object->apiobj.heardistance = creature.hear_distance;
     object->apiobj.maxviewheight = creature.max_view_height;
     object->apiobj.minviewheight = creature.min_view_height;
@@ -2455,7 +2455,7 @@ void MovePlayer(GameObject_s *object) {
             pad->input_mode = 1;
         }
     }
-    if ((static_cast<i8>(api.flags_low) < 0) && menu_id == 0x0e && (object == Player[0] || object == Player[1])) {
+    if (api.is_player && menu_id == 0x0e && (object == Player[0] || object == Player[1])) {
         i32 index = object == Player[0] ? 0 : 1;
         Hub_PadSpeed[index] = pad->input_magnitude;
         Hub_PadAngle[index] = pad->input_angle;
@@ -2472,10 +2472,20 @@ void MovePlayer(GameObject_s *object) {
         return;
     object->field_0x1086 = 2;
     ShoveSystemCheckGameObject(object);
+    i32 moved = 0;
     if (object->id == id_DRAGBOMB) {
         MovePlayer_ROLLING(object);
-    } else if ((MovePlayer_TWIST(object) == 0) && (MovePlayer_CIRCLE(object) == 0) &&
-               (MovePlayer_GUNSHIPIN(object) == 0) && (MovePlayer_POD(object) == 0)) {
+        moved = 1;
+    }
+    if (!moved)
+        moved = MovePlayer_TWIST(object);
+    if (!moved)
+        moved = MovePlayer_CIRCLE(object);
+    if (!moved)
+        moved = MovePlayer_GUNSHIPIN(object);
+    if (!moved)
+        moved = MovePlayer_POD(object);
+    if (!moved) {
         if ((api.character_data->model_flags & 0x2000) != 0)
             MovePlayer_VEHICLEDIRECTIONAL(object);
         else
@@ -3289,8 +3299,9 @@ void AnimatePlayer(GameObject_s *object) {
                      time_multiplier * FRAMETIME,
                      object->apiobj.character_data->game_character->backwards_speed_multiplier);
     if (((packet.flags & ANIMPACKET_FLAG_ANIMATION_CHANGED) != 0) &&
-        ((packet.blending != 0 ? packet.blend_animation_b : packet.animation_index) == 0x5f)) {
-        f32 *time = packet.blending != 0 ? &packet.blend_target_time : &packet.current_time;
+        ((packet.blending == 0 ? packet.animation_index : packet.blend_animation_b) == 0x5f)) {
+        f32 *time = packet.blending == 0 ? &packet.current_time : &packet.blend_target_time;
+
         const f32 duration = AnimDuration(object->id, 0x5f, 0.0f, 0.0f, 0);
         i32 count = static_cast<i32>(duration / 0.3f);
         if (NuFmod(duration, 3.0f) > 0.15f)

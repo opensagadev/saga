@@ -1035,7 +1035,7 @@ struct EXPLOSION {
     u16 field_0x2e;
     u16 field_0x30;
     u8 field_0x32;
-    u8 field_0x33;
+    i8 player_index; // owning player slot (-1 = none)
 };
 DECOMP_ASSERT(sizeof(EXPLOSION) == 0x34, "EXPLOSION size");
 struct EXTRAMODEL {

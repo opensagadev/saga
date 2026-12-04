@@ -9313,13 +9313,18 @@ static i32 Action_ShootAtOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
         }
     }
     GameObject_s *opponent = static_cast<GameObject_s *>(processor->action_data_3);
-    if (opponent == NULL || (opponent->apiobj.field_0x1f8 & 0x1001) != 0x1001 ||
-        (opponent->apiobj.field_0x287 != 0 && !(opponent->field_0x101c > 0.0f))) {
-        if (packet->opponent_object == NULL || packet->opponent_object->ai == NULL ||
-            packet->opponent_object->objptr == NULL)
-            return 0;
-        opponent = packet->opponent_object->objptr;
+    if (opponent != NULL) {
+        if ((opponent->apiobj.field_0x1f8 & 0x1001) != 0x1001 ||
+            (opponent->apiobj.field_0x287 != 0 && !(opponent->field_0x101c > 0.0f)))
+            opponent = NULL;
     }
+    if (opponent == NULL) {
+        if (packet->opponent_object != NULL && packet->opponent_object->ai != NULL)
+            opponent = packet->opponent_object->objptr;
+    }
+    if (opponent == NULL)
+        return 0;
+
     NUVEC difference;
     const f32 distance = NuVecDistSqr(&packet->owner->apiobj.position, &opponent->apiobj.position, &difference);
     object->action_pressed = 1;

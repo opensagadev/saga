@@ -2043,13 +2043,13 @@ extern "C" {
         memcard_hashfn = reinterpret_cast<hashfn_t>(makeSaveHash);
         memcard_savedata = save;
         memcard_savedatasize = saveSize;
-        memcard_savedatabuffer = NU_ALLOC(saveSize + 4, 4, 1, "Main", 0);
+        memcard_savedatabuffer = NU_ALLOC(saveSize + 4, 4, 1, "", 0);
 
         memcard_autosave = autosave;
         memcard_drawasiconfn = drawSaveIcon;
         memcard_headerdata = header;
         memcard_headerdatasize = headerSize;
-        memcard_headerdatabuffer = NU_ALLOC(headerSize + 4, 4, 1, "Main", 0);
+        memcard_headerdatabuffer = NU_ALLOC(headerSize + 4, 4, 1, "", 0);
 
         i32 saveSlots;
         if (header == nullptr) {
@@ -2577,7 +2577,7 @@ extern "C" {
     }
 
     void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32, u32 alignment, u8 red, u8 green,
-                  u8 blue, i32 alpha) {
+                  u8 blue, u8 alpha) {
         text3d_width = 0.0f;
         text3d_height = 0.0f;
         if ((SmartTextFont == NULL && QFont2D == NULL) || text == NULL || text[0] == '\0' || MenuStopDraw != 0)

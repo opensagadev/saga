@@ -61,7 +61,7 @@ extern "C" {
     void eduiSetCameraEnabled(i32);
     void eduiSetCursorColour(u32);
     void eduiSetFontScale(f32, f32);
-    void eduiSetRenderPlane(i8 plane);
+    void eduiSetRenderPlane(i32 plane);
     void eduiShowCursor(i32 show);
     void eduicbCancelMessageMenu(eduimenu_s *, eduimenu_s *);
     void eduicbItemDestroy(eduimenu_s *, eduiitem_s *);

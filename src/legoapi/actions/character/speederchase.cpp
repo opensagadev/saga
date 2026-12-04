@@ -39,7 +39,7 @@
 #include "legoapi/gizmo/object/gizmoblowups.h"
 
 static i32 snaphack[2];
-static i32 snaphacktimer[2];
+static f32 snaphacktimer[2];
 
 SPEEDERCHASEANETPACKET_s *speederchasea_netpacket;
 
@@ -101,7 +101,7 @@ void SpeederChaseA_Init(WORLDINFO_s *world) {
 
     snaphack[1] = 0;
     snaphack[0] = 0;
-    snaphacktimer[1] = 0;
+    snaphacktimer[1] = 0.0f;
     reinterpret_cast<u8 *>(LevSfxFlag)[0] = 0;
     reinterpret_cast<u8 *>(LevSfxFlag)[1] = 0;
     reinterpret_cast<u8 *>(LevSfxFlag)[2] = 0;
@@ -111,7 +111,7 @@ void SpeederChaseA_Init(WORLDINFO_s *world) {
     reinterpret_cast<u8 *>(LevSfxFlag)[6] = 0;
     reinterpret_cast<u8 *>(LevSfxFlag)[7] = 0;
     reinterpret_cast<u8 *>(LevSfxFlag)[8] = 0;
-    snaphacktimer[0] = 0;
+    snaphacktimer[0] = 0.0f;
 
     GIZOBSTACLE_s *obstacle = GizObstacle_FindByName(world->giz_obstacle_sys, "RAISEPLAT");
     if (obstacle != NULL) {
