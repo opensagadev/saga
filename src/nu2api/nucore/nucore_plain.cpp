@@ -58,23 +58,6 @@ extern "C" {
         // Retail no-op.
     }
 
-    static void *dirnames[16];
-    static i32 numdirs;
-
-    i32 NuSysDirClose(i32 index) {
-        NuMemoryGet()->GetThreadMem()->BlockFree(dirnames[index], 0);
-        dirnames[index] = NULL;
-        --numdirs;
-        return 0;
-    }
-    i32 NuSysDirOpen(void) {
-        // Retail returns zero.
-        return 0;
-    }
-    i32 NuSysDirRead(void) {
-        // Retail returns zero.
-        return 0;
-    }
 
     extern nurenderscene_s currentScene;
 
