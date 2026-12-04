@@ -1470,7 +1470,7 @@ static void AwkwardShapeCode(GameObject_s *object) {
 }
 
 static void LightSabreStreakCode(GameObject_s *object, i32 blade, i32 effect) {
-    if (object->weapon_scale < 1.0f)
+    if (!(object->weapon_scale >= 1.0f))
         return;
     const i8 context = object->character_context;
     if ((context == 0 && (object->action_movement_state == 4 || object->action_movement_state == 2)) || context == 4 ||
