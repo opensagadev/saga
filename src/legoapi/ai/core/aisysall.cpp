@@ -876,7 +876,7 @@ static char *AISysLoadString(AISYS *system, i32 length) {
 
 static void AISysLoadPathRoutes(AISYS *system, AIPATH *path, i32 version, char *name_buffer) {
     path->route_matrix = static_cast<u8 **>(AISysLoadAlloc(system, path->node_count * sizeof(u8 *)));
-    for (u32 i = 0; i < path->node_count; ++i) {
+    for (i32 i = 0; i < path->node_count; ++i) {
         path->route_matrix[i] = static_cast<u8 *>(AISysLoadAlloc(system, path->node_count));
         EdFileRead(path->route_matrix[i], path->node_count);
     }
@@ -1505,14 +1505,17 @@ static void pathEditor_cbCancelDeleteAreaMenu(eduimenu_s *, eduimenu_s *);
 
 void areaEditor_Enter();
 
+struct SignedFlagBits {
+    i8 unknown_bits0_3 : 4;
+    i8 snap_height_display : 1;
+    i8 unknown_bit5 : 1;
+    i8 stop_platforms : 1;
+    i8 unknown_bit7 : 1;
+    i8 solid_antinode_display : 1;
+    i8 unknown_draw_bits1_7 : 7;
+};
+
 static eduimenu_s *areaEditorOptionsMenu() {
-    struct SignedFlagBits {
-        i8 unknown_bits0_3 : 4;
-        i8 snap_height_display : 1;
-        i8 unknown_bit5 : 1;
-        i8 stop_platforms : 1;
-        i8 unknown_bit7 : 1;
-    };
     const SignedFlagBits &flag_bits = reinterpret_cast<const SignedFlagBits &>(aieditorsettings.path_flags);
     eduimenu_s *menu =
         eduiMenuCreate(200, 70, 240, 270, ed_fnt, aieditor_cbCancelMainMenu, const_cast<char *>("Options"));
@@ -5104,6 +5107,7 @@ static bool antinodeEditor_SelectedIsNearest() {
 }
 
 static eduimenu_s *antinodeEditor_OptionsMenu() {
+    const SignedFlagBits &flag_bits = reinterpret_cast<const SignedFlagBits &>(aieditorsettings.path_flags);
     eduimenu_s *menu =
         eduiMenuCreate(200, 70, 240, 270, ed_fnt, aieditor_cbCancelMainMenu, const_cast<char *>("Options"));
     if (menu == nullptr)
@@ -5117,19 +5121,19 @@ static eduimenu_s *antinodeEditor_OptionsMenu() {
     if (selected != nullptr)
         eduiMenuAddItem(menu, eduiItemSelCreate(1, &attr, 0, 0, antinodeEditor_cbSelectType,
                                                 const_cast<char *>("Select Antinode Type")));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, i32(u32(aieditorsettings.path_draw_flags) << 31) >> 31, 1,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, flag_bits.solid_antinode_display, 1,
                                                aieditor_cbSolidAntinodeDisplayToggle,
                                                const_cast<char *>("Solid Antinode Display")));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, -i32(aieditorsettings.stop_platforms), 2,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, flag_bits.stop_platforms, 2,
                                                aieditor_cbStopPlatformsToggle, const_cast<char *>("Stop Platforms")));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, -i32(aieditorsettings.snap_height_display), 3,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, flag_bits.snap_height_display, 3,
                                                aieditor_cbSnapHeightToggle, const_cast<char *>("Snap Height")));
     selected = antinode_selected();
     if (selected != nullptr) {
         eduiMenuAddItem(menu, eduiItemToggleCreate(0x80, &attr, (selected->game_flags & 0x80) != 0, 4,
                                                    antinodeEditor_cbAntiNodeFlagsToggle,
                                                    const_cast<char *>("Never On A Platform")));
-        eduiMenuAddItem(menu, eduiItemToggleCreate(2, &attr, (antinode_selected()->game_flags >> 1) & 1, 5,
+        eduiMenuAddItem(menu, eduiItemToggleCreate(2, &attr, (antinode_selected()->game_flags & 2) != 0, 5,
                                                    antinodeEditor_cbAntiNodeFlagsToggle,
                                                    const_cast<char *>("Disbale direction memory")));
     }
@@ -11790,8 +11794,8 @@ extern "C" {
             packet = object->ai;
             target_packet = target->ai;
             bool use_target_path_position = false;
-            AIPATH *path = packet->path_info.path;
-            if (path != NULL && path == target_packet->path_info.path) {
+            if (packet->path_info.path != NULL && packet->path_info.path == target_packet->path_info.path) {
+                AIPATH *path = packet->path_info.path;
                 if (((target_packet->path_info.flags & AIPATHINFO_FLAG_ON_PATH) != 0 ||
                      packet->path_info.connection != target_packet->path_info.connection) &&
                     packet->path_info.connection != NULL && target_packet->path_info.connection != NULL &&
@@ -11813,8 +11817,8 @@ extern "C" {
                 movement_mode = AIPACKET_MOVEMENT_DIRECT;
             }
         } else {
-            packet = object->ai;
             target_packet = target->ai;
+            packet = object->ai;
             destination = &target_packet->last_path_position;
             movement_mode = AIPACKET_MOVEMENT_TO_DESTINATION;
         }
@@ -14968,7 +14972,7 @@ extern "C" {
             AIPATHINFO info;
             AIPATH_s *first_path = system->paths[0];
             memset(&info, 0, sizeof(info));
-            for (u32 path_index = 1; path_index < system->path_count; ++path_index) {
+            for (i32 path_index = 1; path_index < system->path_count; ++path_index) {
                 AIPATH_s *path = system->paths[path_index];
                 for (i32 node_index = 0; node_index < path->node_count; ++node_index) {
                     AIPATHNODE_s *node = &path->nodes[node_index];
@@ -15069,8 +15073,7 @@ extern "C" {
                     strcpy(runtime->name, locator->name);
                     runtime->position = locator->position;
                     runtime->direction = locator->direction;
-                    i32 angle = locator->path_angle;
-                    runtime->locator_flags = angle;
+                    runtime->locator_flags = locator->path_angle;
                     runtime->path_info.path = aieditor->ai_system->path_sys->paths[locator->path->draw_index];
                     runtime->path_info.dist = locator->path_fraction;
                     runtime->path_info.width = locator->path_width;
@@ -15082,14 +15085,14 @@ extern "C" {
                             i32 second = locator->second_node->index;
                             if (connection->node_indices[0] == first && connection->node_indices[1] == second) {
                                 runtime->path_info.connection = connection;
-                                runtime->path_info.direction = (angle < 0 ? -angle : angle) > 0x3fff;
+                                runtime->path_info.direction = abs(locator->path_angle) > 0x3fff;
                                 break;
                             }
                             if (connection->node_indices[0] == second && connection->node_indices[1] == first) {
                                 runtime->path_info.connection = connection;
                                 runtime->path_info.dist = 1.0f - locator->path_fraction;
                                 runtime->path_info.width = -locator->path_width;
-                                runtime->path_info.direction = (angle < 0 ? -angle : angle) <= 0x3fff;
+                                runtime->path_info.direction = abs(locator->path_angle) <= 0x3fff;
                                 break;
                             }
                         }
@@ -15188,17 +15191,15 @@ extern "C" {
                             i32 first = creature->path_check.first->index;
                             i32 second = creature->path_check.second->index;
                             if (connection->node_indices[0] == first && connection->node_indices[1] == second) {
-                                i32 angle = creature->path_check.angle;
                                 runtime->path_info.connection = connection;
-                                runtime->path_info.direction = (angle < 0 ? -angle : angle) > 0x3fff;
+                                runtime->path_info.direction = abs(creature->path_check.angle) > 0x3fff;
                                 break;
                             }
                             if (connection->node_indices[0] == second && connection->node_indices[1] == first) {
-                                i32 angle = creature->path_check.angle;
                                 runtime->path_info.connection = connection;
                                 runtime->path_info.dist = 1.0f - creature->path_check.fraction;
                                 runtime->path_info.width = -creature->path_check.width;
-                                runtime->path_info.direction = (angle < 0 ? -angle : angle) <= 0x3fff;
+                                runtime->path_info.direction = abs(creature->path_check.angle) <= 0x3fff;
                                 break;
                             }
                         }
