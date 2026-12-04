@@ -4439,7 +4439,7 @@ struct GIZMOBLOWUP_s {
                         struct {
                             u8 state_active : 1;
                             u8 state_delay_active : 1;
-                            u8 state_bit2 : 1;
+                            u8 state_activation_pending : 1;
                             u8 state_repeat_animation : 1;
                             u8 state_animation_playing : 1;
                             u8 state_bit5 : 1;
@@ -4450,7 +4450,7 @@ struct GIZMOBLOWUP_s {
                     union {
                         u8 field_0x9f; // 0x9f, secondary output/runtime flags
                         struct {
-                            u8 flag_9f_bit0 : 1;
+                            u8 blowup_pending : 1;
                             u8 flag_9f_bit1 : 1;
                             u8 flag_9f_bit2 : 1;
                             u8 flag_9f_bit3 : 1;

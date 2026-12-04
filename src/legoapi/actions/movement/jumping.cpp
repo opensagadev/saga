@@ -740,7 +740,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
               (LEGOCONTEXT_LAND_LUNGE == -1 || object->character_context != LEGOCONTEXT_LAND_LUNGE) &&
               (LEGOCONTEXT_LAND_SLAM == -1 || object->character_context != LEGOCONTEXT_LAND_SLAM) &&
               (LEGOCONTEXT_LAND_COMBATROLL == -1 || object->character_context != LEGOCONTEXT_LAND_COMBATROLL))) {
-            if (((object->apiobj.flags_low & 0x80) != 0 || object->character_context != LEGOCONTEXT_LAND_JUMP ||
+            if ((object->apiobj.player_controlled || object->character_context != LEGOCONTEXT_LAND_JUMP ||
                  object->context_animation == -1 ||
                  (object->context_animation != LEGOACT_FALLLAND &&
                   object->context_animation != LEGOACT_BACKPACKFALLLAND)) &&

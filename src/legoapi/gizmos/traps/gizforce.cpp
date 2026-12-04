@@ -350,18 +350,14 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
             force->progress_draw_active = 1;
         }
 
-        bool playing_forwards = false;
+        bool playing_forwards;
         bool started_shaking = false;
-        f32 target_speed = 1.0f;
-        if ((user == NULL) && force->effect_scale > 1.0f &&
-            (force->config_flags & GIZFORCE_CONFIG_WAIT_FOR_FORCE_RANGE) == 0 && force->group == NULL &&
-            GameAnimSet_GetCurrentFrame(force->anim_set) > force->effect_scale && !GizForce_AnimComplete(force)) {
-            goto seek_and_play;
-        }
-        if (being_used && (Cheats_CheckFlags(0x400000) != 0 || user->field_0xdec > 0.0f)) {
-            target_speed = 3.0f;
-        seek_and_play:
-            force->animation_speed = SeekValF(force->animation_speed, target_speed, 5.0f);
+        const bool auto_play = (user == NULL) && force->effect_scale > 1.0f &&
+                               (force->config_flags & GIZFORCE_CONFIG_WAIT_FOR_FORCE_RANGE) == 0 && force->group == NULL &&
+                               GameAnimSet_GetCurrentFrame(force->anim_set) > force->effect_scale &&
+                               !GizForce_AnimComplete(force);
+        if (auto_play || (being_used && (Cheats_CheckFlags(0x400000) != 0 || user->field_0xdec > 0.0f))) {
+            force->animation_speed = SeekValF(force->animation_speed, auto_play ? 1.0f : 3.0f, 5.0f);
             playing_forwards = true;
         } else {
             force->animation_speed = SeekValF(force->animation_speed, 1.0f, 5.0f);
