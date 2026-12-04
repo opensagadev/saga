@@ -327,7 +327,7 @@ static i32 StarWars_PrepareHoverTube(AIPACKET_s *packet, APIOBJECT_s *apiobject,
                 break;
         }
     }
-    apiobject->movement_request_flags |= 0x2000;
+    apiobject->collision_priority |= 0x2000;
     return 1;
 }
 
