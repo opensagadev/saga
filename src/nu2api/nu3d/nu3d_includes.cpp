@@ -13570,7 +13570,7 @@ extern "C" {
                 continue;
             }
 
-            if ((first.flags & NUROOM_FLAG_OVERLAPPING) == 0 && (second.flags & NUROOM_FLAG_OVERLAPPING) == 0) {
+            if (!first.overlapping && !second.overlapping) {
                 break;
             }
         }
@@ -15103,7 +15103,7 @@ static void roomRecursive(NUGSCN *scene, NUFRUSTRUM *frustum, i16 room_id, i16 p
     } else {
         clipRoomAgainstFrustrum(scene, room, frustum);
     }
-    room->flags |= NUROOM_FLAG_VISITED;
+    room->visited = true;
     if (depth >= scene->portal_depth || room->portal_count == 0) {
         return;
     }
@@ -15312,7 +15312,7 @@ extern "C" i32 NuPortalVisibility(NUGSCN *scene) {
         NuCameraRelock();
     }
     for (u32 i = 0; i < static_cast<u32>(scene->num_rooms); ++i) {
-        scene->rooms[i].flags &= ~NUROOM_FLAG_VISITED;
+        scene->rooms[i].visited = false;
     }
     roomRecursive(scene, frustum, camera_roomid, -1, 0);
     return 1;
