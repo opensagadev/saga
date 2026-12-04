@@ -376,7 +376,7 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
-extern SUIT_s Suit[10];
+extern SUIT_s Suit[];
 extern i16 tBATMANSUIT;
 extern i16 tSHADOWSUIT;
 extern i16 tGLIDESUIT;
@@ -419,8 +419,8 @@ extern i32 GOLDBRICKFORCHALLENGE;
 extern i32 POINTS_PER_SUPERSTORY;
 extern i32 GOLDBRICKPOINTS;
 extern i32 CompletionPointInfo[7];
-extern i32 OldBonusScore[2];
-extern i32 BonusScore[2];
+extern i32 OldBonusScore[];
+extern i32 BonusScore[];
 extern i32 BonusCoinTotal;
 extern u32 BonusCoinTarget;
 
@@ -443,7 +443,7 @@ extern f32 PANEL_COINSCALE_START;
 extern f32 PANEL_COINY;
 extern f32 PANEL_COINX;
 extern f32 CoinTotalScale;
-extern f32 cointotal_x[2];
+extern f32 cointotal_x[];
 extern i32 cointotal_i_obj[2];
 extern i32 SuperStoryEpisode;
 #ifdef __cplusplus
@@ -564,7 +564,7 @@ extern u8 ObstacleCamAlwaysSnapAngles;
 extern GAMECAMERA_s *GameCam;
 extern i32 (*GameCam_ObjLookingWithLeftStick)(GameObject_s *object);
 extern i32 LookAtBoth;
-extern PLAYPLANE_s PlayPlane[6];
+extern PLAYPLANE_s PlayPlane[];
 extern i32 KEEPONSCREEN_SIDESONLY;
 extern NUVEC GunshipANorm;
 extern u32 ZeroRTL[0x51];
@@ -626,7 +626,7 @@ extern i32 BuildUpTotal;
 extern i32 BuildUpDone;
 extern CUTINFO *newmode_cutinfo;
 extern i32 LevelChange;
-extern GameObject_s *BombGenerator_PlayerBomb[2];
+extern GameObject_s *BombGenerator_PlayerBomb[];
 
 // ------------------------------------------------------------------------
 // Player & character objects
@@ -644,7 +644,7 @@ extern nuhspecial_s *hothtroopers;
 extern u8 PlayerRGB[2][3];
 extern char *LEGOASCII_DOWN;
 extern char *txt_UNKNOWN;
-extern struct playerprogress_s PlayerProgress[8];
+extern struct playerprogress_s PlayerProgress[];
 extern i32 DEFAULT_PLAYERHITPOINTS;
 extern struct MISSIONSYS_s *MissionSys;
 extern i32 CHARSHADOWS_ON;
@@ -691,13 +691,13 @@ extern APICHARACTERMODELLIST_s *CurrentCList;
 extern APICHARACTERMODELLIST_s *CurrentStoryCList;
 extern i32 Area_PlayerModelCount;
 extern i32 Area_StoryModelCount;
-extern i16 Area_PlayerModelList[18];
+extern i16 Area_PlayerModelList[];
 extern i32 Area_FreePlayModelCount;
-extern i16 Area_FreePlayModelList[104];
+extern i16 Area_FreePlayModelList[];
 extern i32 hub_freeplaysource;
 extern i32 Area_MissionModelCount;
-extern APICHARACTERMODELLIST_s Area_MissionModelList[49];
-extern APICHARACTERMODELLIST_s Area_StoryModelList[52];
+extern APICHARACTERMODELLIST_s Area_MissionModelList[];
+extern APICHARACTERMODELLIST_s Area_StoryModelList[];
 
 // ------------------------------------------------------------------------
 // Level object tables
@@ -938,7 +938,7 @@ extern void *CutStopInfo;
 extern f32 WaitingForLevelTime;
 extern f32 WaitingForCharacterTime;
 extern f32 g_BgLoadDelayHackTimer;
-extern LEVELLOAD_s LevelLoad[12];
+extern LEVELLOAD_s LevelLoad[];
 extern i32 LevelLoadCount;
 
 // Main game loop state (read/written by NuMain; see batman.h for the rest).
@@ -960,14 +960,14 @@ extern i32 MenuLoadOccurred;
 extern i32 MenuSaveOccurred;
 extern i32 Tag_DoneFirst;
 extern i32 Tag_DoneAny;
-extern i32 LevSfxFlag[4];
+extern i32 LevSfxFlag[];
 extern struct AIANTINODE_s dynamic_antinodes[64]; // Dynamic AI obstacle pool, cleared per level.
 extern nuinstanim_s *LevInstAnim[12];
 DECOMP_ASSERT(sizeof(LevInstAnim) == 0x30, "LevInstAnim clear extent");
-extern AIAREA_s *LevArea[4];
+extern AIAREA_s *LevArea[];
 extern i32 LevPathNodes[8];
 extern void *LevPathCnx[16];
-extern GameObject_s *LevGameObject[8];
+extern GameObject_s *LevGameObject[];
 extern PART_s *LevGamePart[8];
 extern GIZAIMESSAGE_s *LevAIMessage[8];
 extern GIZBUILDIT_s *LevBuildIt[4];
@@ -977,7 +977,7 @@ extern GIZMOBLOWUP_s *LevBlowUp[5];
 extern i32 LevSfxId[4];
 extern NUGSPLINE *LevelCodeSpline[8];
 extern GIZFORCE_s *LevGizForce[4];
-extern GIZMO *LevGizmo[12];
+extern GIZMO *LevGizmo[];
 extern void *LevAIPathNode[4];
 extern i32 LevBoltIgnorePlatIds[2];
 extern i32 LevPlatID[2];
@@ -1137,7 +1137,7 @@ extern EXPLOSION Explosion[8];
 extern f32 PauseMenus_X;
 extern f32 SpaceRumbleTimer;
 extern f32 pause_fade;
-extern i16 id_DEFAULTCHARACTER[2];
+extern i16 id_DEFAULTCHARACTER[];
 extern i32 AreaDataLoaded;
 extern i32 CHARPAK;
 extern i32 CUTSKIPLOCK;

@@ -64,6 +64,34 @@
 #include "legoapi/world/levels/episodeI.h"
 #include "legoapi/ai/core/aisysall.h"
 #include "nu2api/numath/nuvu0.h"
+
+PODRACENETPACKET_s *podrace_netpacket = NULL;
+extern "C" {
+i32 podrace_section = 0;
+}
+i32 Lap = 0;
+extern "C" {
+SNIPER_s PodRace_snipers[10];
+i32 PodRace_nsnipers = 0;
+i32 max_nsnipers = 0;
+}
+CLIENTMINES_s client_mines = {};
+i32 pod_mines_bitfield[2] = {0};
+i32 clients_mines_bitfield[2] = {0};
+MINESYS_s minesys;
+i32 mine_count = 0;
+PODSPRINT_s podsprint;
+PODSPRINTNETPACKET_s *podsprint_netpacket = NULL;
+RETAKEGNETPACKET_s *retakeg_netpacket = NULL;
+float gungan_a_time_Normal = 0.5f;
+float gungan_a_time_LowEnd = 0.75f;
+extern "C" {
+float PodRace_sniper_fire_time = 0.25f;
+float PodRace_sniper_fire_range_time = 2.0f;
+float PodRace_sniper_fire_radius = 2.5f;
+float PodRace_sniper_start_fire_radius = 90.0f;
+}
+
 extern struct LEVFLAGBYTES_s LevFlag;
 
 extern "C" {
@@ -144,7 +172,7 @@ static GameObject_s *Maul_obj;             // _ZL8Maul_obj
 static struct {
     undefined pad_0x00[2];
     i16 count;         // 0x02 number of origin/target locator pairs
-    void *origins[32]; // 0x04 AIPathFindLocator("origin_N")
+    AILOCATOR_s *origins[32]; // 0x04 AIPathFindLocator("origin_N")
     AILOCATOR_s *targets[32]; // 0x84 AIPathFindLocator("target_N")
     float spawn_timer; // 0x104
     i16 model_index;   // 0x108
@@ -184,18 +212,6 @@ static void InitPodRaceMines() {
         mines->mine_debris = FindGameDebris(WORLD->debris_sys, "MINE_POP");
         mines->mine_part = PARTLookupType("POD_MINE_PART");
     }
-}
-
-// Original TU near 0x175830.
-void SetPodMergeAnims(ANIMPACKET_s *packet, i32 index) {
-    ANIMPACKET_s *a = packet;
-    i16 frame = (pod_roll[index] < 0.0f) ? 0x26 : 0x4f;
-    a->requested_animation = 1;
-    a->frame = frame;
-    float m = pod_animtime[index];
-    a->blend_source_time = m;
-    a->blend_target_time = m;
-    a->field_0x44 = fabsf(pod_roll[index]);
 }
 
 static i32 PodRaceKey[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
@@ -391,11 +407,8 @@ static void UpdatePacemakerDisplay(WORLDINFO_s *world) {
     if (msg != NULL) {
         msg->alpha = (u8)(128.0f * NU_SIN_LUT(16384.0f * pod_pacemaker_alpha));
         msg->icon = 0x134;
-        PACEMAKERDATA_s *data = (PACEMAKERDATA_s *)world->lev_objs;
-        if (data->enabled != 0) {
-            msg->color1 = data->color1;
-            msg->color2 = data->color2;
-            msg->color3 = data->color3;
+        if (world->lev_objs[0x134].active != 0) {
+            msg->special = world->lev_objs[0x134].special;
         }
     }
 }
@@ -637,18 +650,19 @@ void GunganA_Update(WORLDINFO_s *world) {
             i32 nv = (gungan_a.model_index + 1) % 4;
             gungan_a.model_index = (i16)nv;
             i32 model = gungan_a.models[nv];
-            GUNGAN_GROUP_s *grp = (GUNGAN_GROUP_s *)gungan_a.origins[r];
-            obj = AddDynamicCreature(model, &grp->pos, grp->rot, "Wildlife", &grp->pathinfo, NULL, 0, NULL, NULL, 0, 0);
+            AILOCATOR_s *origin = gungan_a.origins[r];
+            obj = AddDynamicCreature(model, &origin->position, origin->direction, "Wildlife", &origin->path_info, NULL,
+                                     0, NULL, NULL, 0, 0);
         } else if (nh > active_baddy_count) {
             i32 pick = NuRand(NULL);
             if ((pick & 1) != 0) {
-                GUNGAN_GROUP_s *grp = (GUNGAN_GROUP_s *)gungan_a.origins[r];
-                obj =
-                    AddDynamicCreature(id_STAP, &grp->pos, grp->rot, "STAP", &grp->pathinfo, NULL, 0, NULL, NULL, 0, 0);
+                AILOCATOR_s *origin = gungan_a.origins[r];
+                obj = AddDynamicCreature(id_STAP, &origin->position, origin->direction, "STAP", &origin->path_info,
+                                         NULL, 0, NULL, NULL, 0, 0);
             } else {
-                GUNGAN_GROUP_s *grp = (GUNGAN_GROUP_s *)gungan_a.origins[r];
-                obj = AddDynamicCreature(id_BATTLEDROID, &grp->pos, grp->rot, "Battledroid", &grp->pathinfo, NULL, 0,
-                                         NULL, NULL, 0, 0);
+                AILOCATOR_s *origin = gungan_a.origins[r];
+                obj = AddDynamicCreature(id_BATTLEDROID, &origin->position, origin->direction, "Battledroid",
+                                         &origin->path_info, NULL, 0, NULL, NULL, 0, 0);
             }
         }
         if (obj != NULL) {
@@ -738,7 +752,7 @@ void ResetPodStuff() {
     float *fp = NULL;
     if (val != -1) {
         APICHARACTERMODEL *entry = &apicharsys->models[val];
-        fp = ((PODMODELDATA_s *)entry->model_data_b)->value;
+        fp = static_cast<float *>(entry->model_data_b[1]);
     }
     if (fp != NULL && *fp > 0.0f) {
         float duration = *fp;
@@ -896,7 +910,7 @@ void PodRaceUpdate(WORLDINFO_s *world, float dt) {
                                                          &object->apiobj.collision_position, &difference);
                         if (distance_sq > 36.0f) {
                             NUVEC target;
-                            target.x = 3.0f - NuRandFloat() * 3.0f;
+                            target.x = 3.0f - NuRandFloat() * 6.0f;
                             target.y = 0.0f;
                             target.z = 3.0f;
                             NuVecRotateY(&target, &target, player->yrot);
@@ -1034,7 +1048,7 @@ void PodRaceAlwasyUpdate(WORLDINFO_s *world) { // original spelling
 
 i32 PodRace_InStartCountdown(WORLDINFO_s *world) {
     if (world->area != NULL && world->area == PODRACE_ADATA && PodRace != NULL &&
-        PodRace->lap_countdown > 4.158760129802644e+21f)
+        PodRace->lap_countdown > 0.0f)
         return 1;
     return 0;
 }
@@ -1576,7 +1590,7 @@ void PodRaceInit(WORLDINFO_s *world) {
     i16 id = apicharsys->playermodelids[id_ANAKINSPOD];
     if (id != -1) {
         APICHARACTERMODEL *entry = &apicharsys->models[id];
-        if (((PODMODELDATA_s *)entry->model_data_b)->value != NULL)
+        if (entry->model_data_b[1] != NULL)
             podanimendframe = AnimEndFrame(entry, 1);
     }
 }
@@ -1794,7 +1808,7 @@ void PodSprintA_Reset(WORLDINFO_s *world) {
             p->field_0xdc8 = 1.0f;
             p->apiobj.velocity.y = 0.0f;
             p->apiobj.velocity.x = 0.0f;
-            p->apiobj.velocity.z = ((PLAYERSUBOBJ2_s *)((PLAYERSUBOBJ_s *)p->apiobj.character_data)->field_0x24)->value;
+            p->apiobj.velocity.z = p->apiobj.character_data->game_character->run_speed;
             NuVecRotateY(&p->apiobj.velocity, &p->apiobj.velocity, p->apiobj.field_0x276);
         }
         if (player2 != NULL && (player2->apiobj.field_0x1f8 & 0x1000)) {
@@ -1802,8 +1816,7 @@ void PodSprintA_Reset(WORLDINFO_s *world) {
             p2->field_0xdc8 = 1.0f;
             p2->apiobj.velocity.y = 0.0f;
             p2->apiobj.velocity.x = 0.0f;
-            p2->apiobj.velocity.z =
-                ((PLAYERSUBOBJ2_s *)((PLAYERSUBOBJ_s *)p2->apiobj.character_data)->field_0x24)->value;
+            p2->apiobj.velocity.z = p2->apiobj.character_data->game_character->run_speed;
             NuVecRotateY(&p2->apiobj.velocity, &p2->apiobj.velocity, p2->apiobj.field_0x276);
         }
         if (game_cutscenes.cutscene != NULL) {
@@ -1944,11 +1957,8 @@ void PodSprintA_Update(WORLDINFO_s *world) {
                         msg->icon = 0x134;
                         i32 idx = ((i32)(16384.0f * ps->field_0x80) >> 1) & 0x7fff;
                         msg->alpha = (u8)(128.0f * NuTrigTable[idx]);
-                        PACEMAKERDATA_s *pd = (PACEMAKERDATA_s *)world->lev_objs;
-                        if (pd->enabled) {
-                            msg->color1 = pd->color1;
-                            msg->color2 = pd->color2;
-                            msg->color3 = pd->color3;
+                        if (world->lev_objs[0x134].active) {
+                            msg->special = world->lev_objs[0x134].special;
                         }
                     }
                 }
@@ -2209,17 +2219,17 @@ void RetakeE_Init(WORLDINFO_s *world) {
     // obstacle3 shifts specials -0.5 on z, obstacle12 +0.5, and 12/11/13
     // copy the last obstacle3 position.
     GIZOBSTACLE_s *obs;
-    GIZOBSTACLENODE_s *n;
+    GAMEANIMOBJ_s *object;
     struct nuvec_s *pos;
 
     obs = GizObstacle_FindByName(world->giz_obstacle_sys, "obstacle3");
     if (obs != NULL) {
-        n = (GIZOBSTACLENODE_s *)((GIZOBSTACLENODE_s *)obs->anim_set)->field_0x18;
-        while (n != NULL) {
-            pos = NuSpecialGetPos(&n->special);
+        object = obs->anim_set->objects;
+        while (object != NULL) {
+            pos = NuSpecialGetPos(&object->special);
             pos->z -= 0.5f;
             GizObstacle_EvalAveragePosAndRadius(obs, 2);
-            n = (GIZOBSTACLENODE_s *)n->next;
+            object = object->next;
             obs->field_0x18 = pos->z;
             obs->field_0x24 = pos->z;
             obs->auto_return_delay = 15.0f;
@@ -2228,12 +2238,12 @@ void RetakeE_Init(WORLDINFO_s *world) {
 
     obs = GizObstacle_FindByName(world->giz_obstacle_sys, "obstacle12");
     if (obs != NULL) {
-        n = (GIZOBSTACLENODE_s *)((GIZOBSTACLENODE_s *)obs->anim_set)->field_0x18;
-        while (n != NULL) {
-            NUVEC *shift_pos = NuSpecialGetPos(&n->special);
+        object = obs->anim_set->objects;
+        while (object != NULL) {
+            NUVEC *shift_pos = NuSpecialGetPos(&object->special);
             shift_pos->z += 0.5f;
             GizObstacle_EvalAveragePosAndRadius(obs, 2);
-            n = (GIZOBSTACLENODE_s *)n->next;
+            object = object->next;
             obs->field_0x18 = shift_pos->z;
             obs->secondary_position = *pos;
             obs->auto_return_delay = 15.0f;
@@ -2242,9 +2252,9 @@ void RetakeE_Init(WORLDINFO_s *world) {
 
     obs = GizObstacle_FindByName(world->giz_obstacle_sys, "obstacle11");
     if (obs != NULL) {
-        n = (GIZOBSTACLENODE_s *)((GIZOBSTACLENODE_s *)obs->anim_set)->field_0x18;
-        while (n != NULL) {
-            n = (GIZOBSTACLENODE_s *)n->next;
+        object = obs->anim_set->objects;
+        while (object != NULL) {
+            object = object->next;
             obs->secondary_position = *pos;
             obs->auto_return_delay = 15.0f;
         }
@@ -2252,9 +2262,9 @@ void RetakeE_Init(WORLDINFO_s *world) {
 
     obs = GizObstacle_FindByName(world->giz_obstacle_sys, "obstacle13");
     if (obs != NULL) {
-        n = (GIZOBSTACLENODE_s *)((GIZOBSTACLENODE_s *)obs->anim_set)->field_0x18;
-        while (n != NULL) {
-            n = (GIZOBSTACLENODE_s *)n->next;
+        object = obs->anim_set->objects;
+        while (object != NULL) {
+            object = object->next;
             obs->secondary_position = *pos;
             obs->auto_return_delay = 15.0f;
         }
@@ -2300,14 +2310,14 @@ void RetakeG_Update(WORLDINFO_s *world) {
     if (LevGizForce[0] != NULL && LevGizForce[0]->group != NULL && LevGizForce[1] != NULL &&
         LevGizForce[1]->group != NULL) {
         for (i32 i = 0; i < 6; i++) {
-            PATHCNXDATA_s *cnx = (PATHCNXDATA_s *)LevPathCnx[i];
-            if (cnx != NULL) {
-                if (((GIZFORCEOBJ_s *)LevGizForce[i / 3]->group)->flags & 4) {
-                    cnx->flags0 &= 0x7fffffff;
-                    cnx->flags4 &= 0x7fffffff;
+            AIPATHCNX_s *connection = static_cast<AIPATHCNX_s *>(LevPathCnx[i]);
+            if (connection != NULL) {
+                if (LevGizForce[i / 3]->group->field_0x24 & GIZFORCE_GROUP_STACK_COMPLETE_IN_ORDER) {
+                    connection->traversal_flags[0] &= 0x7fffffff;
+                    connection->traversal_flags[1] &= 0x7fffffff;
                 } else {
-                    cnx->flags0 |= 0x80000000;
-                    cnx->flags4 |= 0x80000000;
+                    connection->traversal_flags[0] |= 0x80000000;
+                    connection->traversal_flags[1] |= 0x80000000;
                 }
             }
         }
@@ -2448,3 +2458,14 @@ void AnakinsFlightB_Draw(WORLDINFO_s *world) {
     }
 }
 
+// Original TU near 0x175830.
+void SetPodMergeAnims(ANIMPACKET_s *packet, i32 index) {
+    ANIMPACKET_s *a = packet;
+    i16 frame = (pod_roll[index] < 0.0f) ? 0x26 : 0x4f;
+    a->requested_animation = 1;
+    a->frame = frame;
+    float m = pod_animtime[index];
+    a->blend_source_time = m;
+    a->blend_target_time = m;
+    a->field_0x44 = fabsf(pod_roll[index]);
+}

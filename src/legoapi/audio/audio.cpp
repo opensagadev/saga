@@ -153,6 +153,18 @@ static i32 MusicFindCut;
 static i32 MusicRestoreTrack;
 static i32 MusicOnFlag = 1;
 static i32 MusicPlrsHoldAttack;
+
+i32 last_chatter_sfx = -1;
+i32 LevMusicOtherAmbient = 0;
+i32 LevMusicOtherAction = 0;
+i32 LevMusicAmbient = 0;
+i32 LevMusicAction = 0;
+i32 AreaMusic = 0;
+NUSOUND_FILENAME_INFO *MusicInfo = NULL;
+i32 BeenAttacked = 0;
+f32 chattersfxwait = 0.0f;
+i32 (*SetSoundFadeDistCallBackFn)(WORLDINFO_s *world) = NULL;
+
 // The reference constructs the music manager in this unit's static constructor.
 NuMusic music_man;
 

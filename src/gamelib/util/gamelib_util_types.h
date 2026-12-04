@@ -762,9 +762,10 @@ struct V2SessionManager {
     i32 host_visibility;
     i32 num_local_players;
     i32 field_40;
-    i32 fields_44[9];
+    i32 field_44;
+    i32 host_game_data[8];
     i32 field_68;
-    i32 field_6c;
+    f32 field_6c;
     u8 reserved_70[0x74 - 0x70];
     i32 field_74;
     u8 field_78;

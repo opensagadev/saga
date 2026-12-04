@@ -51,7 +51,20 @@
 struct GameObject_s;
 struct WORLDINFO_s;
 struct NuIOS_InAppProduct;
+
+i32 LEGOMENU_NEWGAME = -1;
+
+i32 LEGOMENU_PAUSEMAIN = -1;
+i32 LEGOMENU_PAUSECUT = -1;
+
 i32 LEGOMENU_PAUSESYNC = -1;
+
+i32 LEGOMENU_CREDITS = -1;
+
+i32 SuperStoryEpisode = -1;
+i32 pause_i_pad = -1;
+i32 menu_i_pack = -1;
+
 i32 LEGOMENU_STORE_PURCHASE = 0x17;
 extern i16 tCONTINUE;
 extern i16 tACCEPT;
@@ -74,7 +87,6 @@ struct STORE_PRODUCT_s {
 };
 DECOMP_ASSERT(sizeof(STORE_PRODUCT_s) == 0x304, "STORE_PRODUCT_s size");
 static STOREIAP_s StoreIAP[3];
-extern "C" i32 menu_i_pack;
 i32 menu_i_bundle = -1;
 static char *menu_storepurchase_iap_name;
 extern f32 MENUENTRYEXWIDTH;
@@ -334,6 +346,42 @@ static void StoreUnlockEp4() {
 
 void (*Game_100PercentFn)();
 void (*Game_AllGoldBricksFn)();
+
+i32 FreePlay = 0;
+i32 NextArea_FreePlay = 0;
+i32 SuperStory = 0;
+u32 ResetBits = 0;
+void (*CheckLostDataFn)(GIZMOBLOWUP_s *) = NULL;
+u16 *Game_CompletionSave = NULL;
+i32 COMPLETIONPOINTS = 0;
+i32 CompletionPointInfo[7] = {0};
+i32 POINTS_PER_CHARACTER = 0;
+i32 POINTS_PER_SUPERSTORY = 0;
+i32 POINTS_PER_SUPERBONUSCOMPLETE = 0;
+i32 POINTS_PER_TIMETRIAL = 0;
+i32 POINTS_PER_STORY = 0;
+i32 POINTS_PER_CHALLENGE = 0;
+i32 POINTS_PER_MINIKIT = 0;
+i32 POINTS_PER_TRUEJEDI = 0;
+i32 POINTS_PER_REDBRICK = 0;
+i32 POINTS_PER_MISSION = 0;
+i32 POINTS_PER_CHEAT = 0;
+i32 POINTS_PER_GOLDBRICK = 0;
+i32 GOLDBRICKPOINTS = 0;
+i32 SHOPGOLDBRICKS = 0;
+i32 BOTHTRUEJEDIGOLDBRICKS = 0;
+i32 GOLDBRICKFORSUPERBONUS = 0;
+i32 GOLDBRICKFORSUPERSTORY = 0;
+i32 GOLDBRICKFORCHALLENGE = 0;
+i32 Arcade = 0;
+i32 Paused = 0;
+// Shared symbols recovered from the original global data surface.
+i32 NetPaused = 0;
+i32 save_paused = 0;
+void (*PauseGame_ExtraCodeFn)(void) = NULL;
+void (*ResumeGame_ExtraCodeFn)(void) = NULL;
+u32 SuperStoryScore = 0;
+
 u16 restoring_pack_bits;
 u8 restoring_pack_count;
 u8 restoring_pack_list[16];

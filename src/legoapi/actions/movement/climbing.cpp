@@ -137,6 +137,8 @@
 #include "legoapi/actions/movement/climbing.h"
 struct CLIMBOBJECT_s;
 
+i32 LedgeTerrain_On = 0;
+
 f32 MAGNETOFFSET;
 
 static void ClimbObject_FindNormal(CLIMBOBJECT_s *object);

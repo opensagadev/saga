@@ -63,6 +63,9 @@
 
 // Character takeover and tag swapping (original legoapi_tag.cpp translation unit).
 
+i32 Tag_DoneAny = 0;
+i32 Tag_DoneFirst = 0;
+
 i32 players_cannot_exit_speeder;
 
 static NUVEC SpeederChaseATATExitLandPos = {-159.0f, 6.869999885559082f, -17.600000381469727f};
@@ -675,7 +678,7 @@ void Tag_Check(GameObject_s *object) {
                             message.blue = 0;
                             message.flags = 0x1083;
                             message.field_0x4e = pack_index;
-                            message.field_0x44 = reinterpret_cast<void *>(DrawPackButton);
+                            message.draw_callback = DrawPackButton;
                             message.scale = 0.4f;
                             AddGameMsg(&message);
                             Hint_CancelCurrent();
