@@ -1219,10 +1219,10 @@ static void AISysLoadCreatures(AISYS *system, i32 version, char *character_name,
         if (creature->script_name[0] == '\0') {
             strcpy(creature->script_name, "default");
         }
-        if (version < 14)
-            EdFileRead(character_name, 16);
-        else
+        if (version > 13)
             EdFileRead(character_name, 32);
+        else
+            EdFileRead(character_name, 16);
         if (GlobalCharacterTypeIDFn != NULL)
             creature->type = static_cast<i16>(GlobalCharacterTypeIDFn(character_name));
 
@@ -13843,12 +13843,12 @@ extern "C" {
                 i32 colour;
                 if ((*state)->current_locator_set != nullptr) {
                     if (locator == (*state)->current_locator) {
-                        colour = locator == (*state)->nearest_locator ? 0x50 : 0x28;
+                        colour = locator != (*state)->nearest_locator ? 0x28 : 0x50;
                     } else {
                         colour = locator == (*state)->nearest_locator ? 0x64646464 : 0x32323232;
                     }
                 } else if (locator == (*state)->current_locator) {
-                    colour = locator == (*state)->nearest_locator ? 0xff0000ff : 0x800000ff;
+                    colour = locator != (*state)->nearest_locator ? 0x800000ff : 0xff0000ff;
                 } else {
                     colour = locator == (*state)->nearest_locator ? -1 : 0x32323232;
                 }
