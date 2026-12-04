@@ -3745,12 +3745,7 @@ void NuPostFilterGen::blur7x7Separate(nueffecttex_s *source, i32 source_lod, nue
     i32 guard = static_cast<i32>(ceil(radius)) * 3;
     i32 work_width = workTex->width;
     i32 work_height = workTex->height;
-    {
-        nushaderprogram_s *bound = program;
-        g_boundShader = bound != NULL ? bound->program : 0;
-        glUseProgram(g_boundShader);
-        g_currentShaderProgram = bound;
-    }
+    PostBindProgram(program);
     for (i32 lod = 0; lod < levels; ++lod) {
         i32 level = first_lod + lod;
         nueffecttex_s *input;
@@ -3829,12 +3824,7 @@ void NuPostFilterGen::blur7x7Separate(nueffecttex_s *source, i32 source_lod, nue
             NuFramebufferAttachTex2D(NuPostFilterGen::blurFbo, 0, output, output_lod);
             NuFramebufferBind(NuPostFilterGen::blurFbo);
             NuRenderContextSetViewport(0, 0, out_width, out_height);
-            {
-                nushaderprogram_s *bound = program;
-                g_boundShader = bound != NULL ? bound->program : 0;
-                glUseProgram(g_boundShader);
-                g_currentShaderProgram = bound;
-            }
+            PostBindProgram(program);
             PostBlurSetVertexParam(program, 0xa0, &vertical[0].x, 28);
             PostBlurSetVertexParam(program, 0xad, &output_bias.x, 4);
             PostBlurDrawQuad();
@@ -3848,12 +3838,7 @@ void NuPostFilterGen::blur7x7Separate(nueffecttex_s *source, i32 source_lod, nue
 void NuPostFilterGen::blur7x7Loopback(nueffecttex_s *source, i32 source_lod, nueffecttex_s *textures, i32 first_lod,
                                       i32 iterations, i32 levels, bool mip_chain, float radius,
                                       nushaderprogram_s *program) {
-    {
-        nushaderprogram_s *bound = program;
-        g_boundShader = bound != NULL ? bound->program : 0;
-        glUseProgram(g_boundShader);
-        g_currentShaderProgram = bound;
-    }
+    PostBindProgram(program);
     for (i32 lod = 0; lod < levels; ++lod) {
         i32 level = first_lod + lod;
         i32 input_lod = level == first_lod ? source_lod : (mip_chain ? level - 1 : 0);
@@ -17936,12 +17921,7 @@ void NuDeferredFilterGen::render() {
             glUseProgram(0);
             g_currentShaderProgram = NULL;
         }
-        {
-            nushaderprogram_s *bound = program;
-            g_boundShader = bound != NULL ? bound->program : 0;
-            glUseProgram(g_boundShader);
-            g_currentShaderProgram = bound;
-        }
+        PostBindProgram(program);
         light->bindShaderResources(program);
         PostBlurDrawQuad();
         NuFramebufferResolve(0, false);
