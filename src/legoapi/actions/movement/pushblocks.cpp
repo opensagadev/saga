@@ -184,6 +184,8 @@ void UpdatePushBlocks(void *world_ptr, void *, float);
 i32 GizPush_GetNumOutputs(GIZMO *gizmo);
 
 static char outputName[13] = "Any Complete";
+char *pushcirclemodetxt = (char *)"Snap Radius";
+char *pushcirclemodestatetxt = (char *)"Radius = ";
 
 char *GizPush_GetOutputName(GIZMO *gizmo, i32 output_index);
 

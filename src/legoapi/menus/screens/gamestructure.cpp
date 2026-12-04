@@ -66,6 +66,7 @@ i32 LEGOMENU_RESTORE_NEWGAME = -1;
 
 i32 SuperStoryEpisode = -1;
 i32 pause_i_pad = -1;
+i32 iap_version = 2;
 i32 menu_i_pack = -1;
 
 i32 LEGOMENU_STORE_RESTORING = 0x16;

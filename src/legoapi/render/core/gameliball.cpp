@@ -216,6 +216,8 @@ extern "C" {
     debinftype *effecttypes = NULL;
     debinftype **debtab = NULL;
     i32 EDPP_MAX_TYPES = 0;
+    i32 debrisstackoverride = -1;
+    i32 DEBRIS_GENERATEONLY = -1;
     i32 EDPP_SCALE_TYPES = 20;
     i32 LEGOGDEB_SPLASH = -1;
     i32 DEBPAGE_AREA = -1;
@@ -1101,6 +1103,7 @@ extern "C" {
 
     extern f32 globaltime;
 
+    u32 edred[4] = {0x800000c0, 0x80ff0000, 0x80808080, 0x80404040};
     i32 edqseed = 12345;
 
 }

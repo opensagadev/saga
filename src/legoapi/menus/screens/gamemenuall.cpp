@@ -314,6 +314,8 @@ NUMTL *MenuFadeMtl;
 
 i32 MenuDrawDropShadows;
 
+f32 BlinkU[4] = {0.0f, 0.5f, 0.0f, 0.5f};
+f32 BlinkV[4] = {0.0f, 0.0f, 0.5f, 0.5f};
 char *apiGameName = "Game";
 char *apiGameTitle = "Game";
 char *apiGameSubTitle = "";
@@ -377,6 +379,8 @@ char *apitxt_SAVING = " ";
 
 f32 AUTOSAVEICONY = 0.745f;
 f32 AUTOSAVEICONX = 0.775f;
+f32 MENULEFTX = -0.8f;
+f32 MENURIGHTX = 0.8f;
 f32 AUTOSAVEICONSIZE = 0.075f;
 f32 ICONX = 0.775f;
 f32 ICONSIZE = 0.16f;
@@ -442,6 +446,7 @@ extern "C" {
 static f32 QFONTSCALEX = 1.0f;
 static f32 QFONTSCALEY = 1.0f;
 static f32 STCOORDSCALE = 1.0f;
+f32 BUTTONSCALEUP = 1.0f;
 f32 g_buttonFontScalePulse = 1.0f;
 f32 smarttextex_longestwidth;
 i32 smarttext_fwn;

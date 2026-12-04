@@ -1441,6 +1441,7 @@ extern "C" {
 
 static char *default_modifier_names[] = {"default"};
 char **modifier_names = default_modifier_names;
+char *tempenv[3] = {(char *)"foo", (char *)"bar", NULL};
 static eduimenu_s *associd_menu;
 static char *camdir_id_names[16] = {"ID 0", "ID 1", "ID 2",  "ID 3",  "ID 4",  "ID 5",  "ID 6",  "ID 7",
                                     "ID 8", "ID 9", "ID 10", "ID 11", "ID 12", "ID 13", "ID 14", "ID 15"};

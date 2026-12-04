@@ -999,6 +999,7 @@ extern "C" {
     i32 VisiSysCameraLock;
     i32 LoadedOcclusionData;
     i32 UsingOcclusionData;
+    f32 gfov = 0.0199993327f;
     i32 CurrentViewBox = -1;
     u8 OcclusionBitArray[0x320];
     i32 do_InstTree = 1;
@@ -1054,6 +1055,10 @@ static i32 NuTimeBar_PeakReset;
 static i32 NuTimeBar_GpuFrameOutEnabled;
 static i32 NuTimeBar_EngineEnabled;
 static i32 NuTimeBar_RenderPeakReset = 30;
+static u32 NuTimeBar_EngineColours[7] = {
+    0x7f00007f, 0x7f007f00, 0x7f007f50, 0x7f507f50, 0x7f000050, 0x7f40407f, 0x7f7f0000,
+};
+
 static u32 NuTimeBar_DefaultColours[kMaxTimeBarSets] = {
     0x00000040, 0x22222240, 0x00004440, 0x00008840, 0x44000040, 0x88000040, 0x44004440, 0x88008840,
     0x00440040, 0x00880040, 0x00444440, 0x00888840, 0x44440040, 0x88880040, 0x44444440, 0x88888840,
@@ -2152,6 +2157,7 @@ static constexpr i32 kSceneRingCapacity = 16;
 
 extern "C" {
     i32 PS2_REZ_W = 1280;
+    i32 PS2_ZMIN = 0x7fffff;
     i32 PS2_REZ_H = 720;
     // Scene currently being built.  Size is 0x218 bytes; original lives in BSS
     // and is referenced as a plain object by all render/present code.
@@ -2236,6 +2242,7 @@ extern "C" {
 }
 
 extern "C" {
+    i32 g_maxanisotropy = 1;
     i32 g_minmiplevel = 13;
     f32 g_mipmapbias;
 }
@@ -2289,6 +2296,10 @@ NUMTX vpsmtx = {
     1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
 };
 f32 nucamera_farclip_hack = 0.1f;
+f32 vw = 320.0f;
+f32 vh = 112.0f;
+f32 sw = 2047.0f;
+f32 sh = 2047.0f;
 NUMTX pc_vport_mtx = {
     1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
 };
@@ -2344,6 +2355,7 @@ static char *txt;           // original @0xb9d720-rel
 static char *flush;         // original @0xb9d730-rel
 extern "C" {
     NUFILE hfh;
+    i32 draw_boxtree = 1;
     char unknown[8] = "unknown";
 }
 
@@ -2500,6 +2512,7 @@ NUVIEWPORT vpCurrent = {0};
 NUVIEWPORT vpDevice = {0};
 i32 vport_inval = 0;
 NUMTX vp_smtx = {0}; // scaling matrix
+i32 testspeed = 1;
 NUMTX vp_cmtx = {
     1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
 };
@@ -3087,6 +3100,8 @@ static i32 CreateTimeBar(VARIPTR *buffer, VARIPTR buffer_end, i32 *colours, i32 
 
     if (colours != NULL) {
         std::memcpy(timebar->colours, colours, static_cast<usize>(slot_count) * sizeof(i32));
+    } else if (list_index == 0) {
+        std::memcpy(timebar->colours, NuTimeBar_EngineColours, static_cast<usize>(slot_count) * sizeof(i32));
     } else {
         std::memcpy(timebar->colours, NuTimeBar_DefaultColours, static_cast<usize>(slot_count) * sizeof(i32));
     }

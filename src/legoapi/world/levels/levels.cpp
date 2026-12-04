@@ -602,6 +602,7 @@ i32 AreaDataLoaded = 1;
 
 // The original table at 0x006281a0.  These are the material animation
 // scripts made available before the permanent things scene is loaded.
+char *TexAnimList_Batman[3] = {(char *)"coin", (char *)"coin_pause", NULL};
 char *TexAnimList_LSW[32] = {
     (char *)"arrow",          (char *)"blink_01",      (char *)"blink_02",    (char *)"blink_03",
     (char *)"coin",           (char *)"coin_pause",    (char *)"control",     (char *)"ds_esc_intro_1",
@@ -1136,10 +1137,11 @@ static void Pictures_FixUp(WORLDINFO *world) {
     LevTime[1] = 0.0f;
 }
 
+static const char *const credits_music[] = {
+    "Ep1_EndCredits", "Ep2_EndCredits", "Ep3_EndCredits", "Ep4_EndCredits", "Ep5_EndCredits", "Ep6_EndCredits",
+};
+
 static void Credits_Init_Game(WORLDINFO *world) {
-    static const char *const credit_music[] = {
-        "Ep1_EndCredits", "Ep2_EndCredits", "Ep3_EndCredits", "Ep4_EndCredits", "Ep5_EndCredits", "Ep6_EndCredits",
-    };
     i32 episode = 0;
     if (LastAData != NULL) {
         const i32 last_episode = static_cast<i8>(LastAData->episode_index);
@@ -1147,7 +1149,7 @@ static void Credits_Init_Game(WORLDINFO *world) {
             episode = last_episode;
         }
     }
-    const char *music_name = credit_music[episode];
+    const char *music_name = credits_music[episode];
     world->current_level->music_index = GetMusicIndex(const_cast<char *>(music_name), MusicInfo, -1);
     world->current_level->music_tracks[0][0] = world->current_level->music_tracks[0][1] =
         music_man.GetTrackHandle(TRACK_CLASS_QUIET, music_name);

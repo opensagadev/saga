@@ -279,6 +279,7 @@ static void edpartDeleteAllInstanceOrphans(eduimenu_s *, eduiitem_s *, u32);
 static void edpartDeleteAllInstanceDuplicates(eduimenu_s *, eduiitem_s *, u32);
 
 extern "C" {
+    i32 edpart_repeatboxxzlock = 1;
     i32 edpart_which_scene = 1;
     i32 edpart_set_debris;
     i32 edpart_part_list;
@@ -405,6 +406,7 @@ extern "C" {
     i16 part_platimpactlist[4];
 
     i32 edpart_load_particle_page = -1;
+    i32 edpart_clipboard_entry = -1;
 } // extern "C"
 
 extern "C" {

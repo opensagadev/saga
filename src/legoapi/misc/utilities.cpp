@@ -534,6 +534,8 @@ i32 dco_wearinghat;
 u16 dco_prerotatez;
 f32 dco_reflectcoord = 2000000.0f;
 
+f32 EDGIZMOGRIDSIZE = 0.00762f;
+f32 editor_qfont_size = 0.9f;
 i32 GAMERAND = 0x1f3ad27f;
 
 GAMECHARACTERDATA_s *dco_gcdata;

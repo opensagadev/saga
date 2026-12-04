@@ -45,6 +45,11 @@ extern "C" {
     i32 NuBridgeProc;
 }
 
+f32 ropeu1 = 0.25f;
+f32 ropev1 = 0.75f;
+f32 ropeu2 = 0.375f;
+f32 ropev2 = 1.0f;
+
 i32 NuBridgeAlloc(void) {
     i32 index;
     NUBRIDGE *bridge = Bridges;

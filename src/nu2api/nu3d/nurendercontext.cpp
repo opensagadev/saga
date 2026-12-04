@@ -34,6 +34,9 @@ extern "C" {
     f32 g_renderContext_postEffectTime;
 }
 i32 g_renderContext_zFunc = 3;
+f32 g_renderContext_frameTime = 0.03f;
+i32 *g_renderContext_currentEvent = g_renderContext_eventStack;
+i32 g_renderContext_fogIsBlack = 1;
 i32 g_renderContext_currentShaderGPR = 0x40;
 
 extern "C" {

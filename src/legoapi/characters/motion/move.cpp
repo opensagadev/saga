@@ -601,6 +601,7 @@ extern i16 id_CAPTAINTARPALS;
 extern "C" i16 id_BAT;
 extern i16 id_WATTO;
 f32 FORCEGLOWTIME = 0.1f;
+f32 MOVELIMIT = 0.85f;
 f32 ForceThrowGravity = -2.5f;
 f32 ForceThrowSpeed = 5.0f;
 f32 MaulF_ForceThrowSpeed = 1.0f;
@@ -655,6 +656,8 @@ static inline void CheckFallLand(GameObject_s *object) {
 
 extern f32 CurrentSpeed;
 
+f32 speeder_hp_recover_time = 10.0f;
+i32 speeder_angle_tolerance = 0x3330;
 f32 speeder_smoke_rate = 5.0f;
 f32 speeder_offset_speed = 2.0f;
 
@@ -670,6 +673,9 @@ i32 PODSPRINTDEB = 117;
 f32 PosSeekPitch[2] = {1.0f, 1.0f};
 f32 PODBOOSTHEIGHT = 1.0f;
 
+f32 spider_fall_max_ymom = -2.0f;
+f32 spider_land_max_ymom = -0.4f;
+f32 spider_startland_y = 1.0f;
 f32 zam_smoke_rate = 10.0f;
 f32 test_hoverheight;
 void (*LEGO_SET_SLOWDOWNFN)(GameObject_s *);

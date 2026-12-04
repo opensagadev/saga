@@ -97,6 +97,8 @@ extern "C" i32 editor_active;
 extern "C" i32 PANELOFF;
 f32 TagButtonSize = ICONSIZE;
 f32 BorderWidth = 0.02f;
+u32 MechWhiteCol = 0x32ffffff;
+u32 MechGreyCol = 0x32646464;
 f32 RadMult = 0.7f;
 f32 GiveUpTime = 4.0f;
 extern "C" {

@@ -123,6 +123,7 @@ i32 SHOPCHARCOUNT = 0;
 i32 SHOPHINTCOUNT = 0;
 i32 SHOPEXTRACOUNT = 0;
 i32 CutScenePlayCount = 0;
+i32 CodeItem = 11;
 i16 HintTab[24] = {-1};
 
 i32 CharShelfIds[7] = {};
@@ -166,6 +167,7 @@ static f32 TopShelfPush[6] = {};
 static f32 TopBigPush[6] = {};
 static f32 toppush[6] = {};
 i32 oldpicked = 1;
+i16 ShopHintTab = -1;
 i32 picked = 1;
 i32 subpicked = 0;
 i32 subitemselected = 0;
@@ -177,6 +179,7 @@ static f32 scale3 = 0.0f;
 static f32 scale4 = 0.0f;
 static f32 subpush[3] = {};
 static i32 moveitems = 0;
+f32 codebingtime = 0.25f;
 NUVEC selectedoff = {-0.08f, 0.0f, -0.12f};
 void *shopcutsceneplayer = NULL;
 

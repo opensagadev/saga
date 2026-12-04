@@ -790,6 +790,7 @@ extern "C" void NuRndrPspDraw(void) {
 
 i32 rndr_blend_shape_deformer_wt_cnt = 0x3f00;
 i32 rndr_blend_shape_deformer_wt_ptrs_cnt = 0x800;
+i32 nurndr_half_scale = 8;
 static f32 rndr_blend_shape_deformer_wts[0x4000][0x21];
 static f32 *rndr_blend_shape_deformer_wt_ptrs[0x800];
 

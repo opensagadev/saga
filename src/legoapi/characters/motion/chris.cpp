@@ -233,6 +233,7 @@ extern "C" {
 
 f32 MulDist = 0.5f;
 f32 SpeedAdd = 1.0f;
+NUVEC Missilepos = {0.0f, 0.0f, 0.32f};
 f32 SpeedDist = 5.0f;
 
 f32 SpaceRumbleTimer = 0.0f;

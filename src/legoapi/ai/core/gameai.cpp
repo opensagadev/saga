@@ -121,8 +121,11 @@
 #include "legoapi/actions/character/suit.h"
 #include "nu2api/numath/nuvu0.h"
 
+f32 DROP_BACK_IN_TIME = 2.0f;
 f32 OFFSCREEN_CATCHUP_TIME = 1.0f;
 
+f32 plrhit = 0.01f;
+f32 hitplr = -0.025f;
 i8 adtabentries[9][4] = {{-1, -1, -1, -1}, {-1, -1, -1, 0}, {-1, -1, 0, 0}, {-1, 0, 0, 0}, {0, 0, 0, 0},
                          {1, 0, 0, 0},     {1, 1, 0, 0},    {1, 1, 1, 0},   {1, 1, 1, 1}};
 i8 (*adtab)[4] = &adtabentries[4];
@@ -157,6 +160,7 @@ extern "C" {
 static const char *skip_chars[] = {"Batman", "Robin", "Glide_Pack", NULL};
 
 f32 draw_attention_distance = 2.0f;
+NUVEC testdrawpos = {-0.7f, 0.5f, 1.0f};
 extern "C" i32 party_under_cover;
 
 i32 party_cant_be_under_cover = 0;

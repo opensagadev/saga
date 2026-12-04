@@ -201,6 +201,7 @@ NUFILE_DEVICE host_device = {
 };
 
 NUFILE_DEVICE *default_device = &host_device;
+i32 language_selected = 1;
 
 static i32 file_time_count;
 static FILEBUFF file_buff[4];
@@ -256,6 +257,7 @@ static i32 num_extensions;
 static void NuFileExtInit(void);
 
 char *iop_image_name = "ioprp300.img";
+char *nu_platform_name = (char *)"PC";
 
 struct NuFileAddress {
     void *address;
@@ -592,6 +594,9 @@ void NuMemFree(void *ptr) {
     }
 }
 
+static char blk_hdr[13] = "MEMBLKHEADER";
+static char blk_end[13] = "MEMBLKTAIL01";
+
 void *NuMemValidateFn(void) {
     i32 result;
     NUMEMALLOCATION *block;
@@ -604,11 +609,11 @@ void *NuMemValidateFn(void) {
         // The original also computes the data following the tail guard;
         // its diagnostic reporting body is absent in this build.
         tail_data = (u8 *)tail.void_ptr + 12;
-        result = memcmp(block->guard, "MEMBLKHEADER", 12);
+        result = memcmp(block->guard, blk_hdr, 12);
         if (result != 0) {
             return block;
         }
-        result = memcmp(tail.void_ptr, "MEMBLKTAIL01", 12);
+        result = memcmp(tail.void_ptr, blk_end, 12);
         if (result != 0) {
             return tail.void_ptr;
         }

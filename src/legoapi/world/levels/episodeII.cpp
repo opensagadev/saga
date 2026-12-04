@@ -105,6 +105,7 @@ struct JEDIBNETPACKET_s;
 extern "C" {
     // Facing angle applied to each restrained hero when it is teleported.
     i32 jedib_yrot[3] = {0x6000, 0xa000, 0xe000};
+    f32 jedib_exclusion_r = 3.0f;
     nuvec_s jedib_offsets[3] = {{0.1f, -0.1f, -0.1f}, {-0.1f, -0.1f, -0.1f}, {-0.1f, -0.1f, 0.1f}};
     // Radius around the arena centre inside which a player still draws baddies.
     f32 jedib_safe_r = 9.0f;
