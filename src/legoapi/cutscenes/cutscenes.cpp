@@ -206,7 +206,6 @@ GameObject_s *CutDeadVehiclePlayer;
 CutSceneListEntry *CutList = NULL;
 void (*CutScene_OverrideConfigFileNameFn)(char *, i32, i32) = NULL;
 i32 ACTIVECUTCOUNT = 0;
-f32 CutSceneScale = 1.0f;
 extern "C" {
     u8 CUTSUBTITLEDEFAULT_R = 0xff;
     u8 CUTSUBTITLEDEFAULT_G = 0xff;

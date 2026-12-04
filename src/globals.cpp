@@ -74,7 +74,6 @@ TERRAIN_LAYER_s TerLayer[17] = {
     {1.0f, 0, -1, 0}, {1.0f, 0, -1, 0}, {1.0f, 0, -1, 0}, {1.0f, 0, -1, 0}, {1.0f, 0, -1, 0},
 };
 extern GameObject_s *CutDeadVehiclePlayer;
-GameObject_s **game_objects = NULL;
 f32 PUNCHGAP = 0.3f;
 f32 PUNCHCHARGAP = 0.6f;
 
@@ -105,12 +104,6 @@ i32 LevSafePlatID[2] = {-1, -1};
 // ------------------------------------------------------------------------
 i32 troopers_gdeb[4] = {-1, -1, -1, -1};
 i16 id_STAP = -1;
-// Unmangled globals from the original binary (C linkage). Initial values
-// match the .data image of res/libTTapp.so.
-extern "C" {
-}
-float pacemaker_alpha_table[0x8000] = {0};
-
 // ------------------------------------------------------------------------
 // Loading screen (LoadPerm) globals
 // ------------------------------------------------------------------------

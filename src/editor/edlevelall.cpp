@@ -148,7 +148,7 @@ static inline i32 get_class_object_attribute(ClassObject &object, i32 attribute,
 
 ClassEditor theClassEditor;
 CursorTool theCursorTool;
-static i32 class_editor_create_pending = -1;
+static i32 xClassId;
 
 i32 BaseEditor::blockDepth;
 i32 BaseEditor::blockStart[8];
@@ -3537,7 +3537,7 @@ void ClassEditor::SelectLED(i32 class_id) {
     f32 x;
     f32 y;
     eduiGetCursorCoords(&x, &y);
-    class_editor_create_pending = class_id;
+    xClassId = class_id;
     eduimenu_s *led_menu = eduiMenuCreate(static_cast<i32>(x * 640.0f), static_cast<i32>(y * 448.0f), 300, 250,
                                           reinterpret_cast<void *>(static_cast<usize>(EdLevelFnt)), cbEdLevelDestroy,
                                           const_cast<char *>("Select LED File"));
@@ -5957,8 +5957,8 @@ void ClassEditor::cbFileSelected(eduimenu_s *, eduiitem_s *item, u32) {
     if (item == NULL)
         return;
     theLevelEditor.current_led_file = static_cast<i16>(item->data);
-    if (class_editor_create_pending != -1) {
-        theClassEditor.CreateObject(class_editor_create_pending);
+    if (xClassId != -1) {
+        theClassEditor.CreateObject(xClassId);
     } else if (theClassEditor.selected_objects.first != NULL) {
         ClassObjectListEntry *entry = theClassEditor.selected_objects.first;
         theClassEditor.CreateObject(entry->item);

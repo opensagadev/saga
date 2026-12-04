@@ -2763,7 +2763,6 @@ i32 edpartSaveEffects(char *filename, char page) {
     EdFileWriteInt(16);
     EdFileWriteInt(type_count);
 
-    static char null_instance_name[16] = "NULL instance";
     for (i32 index = 0; index < 128; ++index) {
         if (part_types[index].name[0] == '\0' || part_types[index].field_b3 != static_cast<u8>(page))
             continue;
@@ -2782,7 +2781,7 @@ i32 edpartSaveEffects(char *filename, char page) {
             if (effect_id == -1)
                 EdFileWrite(empty_name, 16);
             else if (effect_id == 9999)
-                EdFileWrite(null_instance_name, 16);
+                EdFileWrite(nullobjectname, 16);
             else if (effect_id == 9998)
                 EdFileWrite(part_types[index].object_names[variant], 16);
             else if (part_types[index].effect_pages[variant] == 0) {
