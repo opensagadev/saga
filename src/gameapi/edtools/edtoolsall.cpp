@@ -5204,43 +5204,44 @@ extern "C" {
         numInteracts = 0;
     }
 
-    i32 eduiProcessInteracts(eduimenu_s *menu, nupad_s *pad) {
-        i32 result = 0;
-        if (edmainGetCursorEnabled()) {
-            if (eduiInteractLocked) {
-                if ((!eduiInteractLocked->menu || !eduiInteractLocked->item) && eduiInteractLocked->field_20)
-                    eduiInteractLocked = NULL;
+    static i32 eduiProcessCursorInteracts(eduimenu_s *menu, nupad_s *pad) {
+        if (eduiInteractLocked) {
+            if ((!eduiInteractLocked->menu || !eduiInteractLocked->item) && eduiInteractLocked->field_20)
+                eduiInteractLocked = NULL;
+        }
+        if (eduiInteractLocked) {
+            if (menu == eduiInteractLocked->menu || menu->parent == eduiInteractLocked->menu) {
+                eduiInteractLocked = eduiInteractLocked->callback(eduiInteractLocked) ? eduiInteractLocked : NULL;
+                return eduiInteractLocked != NULL;
             }
-            if (eduiInteractLocked) {
-                result = 1;
-                if (menu == eduiInteractLocked->menu || menu->parent == eduiInteractLocked->menu) {
-                    eduiInteractLocked = eduiInteractLocked->callback(eduiInteractLocked) ? eduiInteractLocked : NULL;
-                    result = eduiInteractLocked != NULL;
+            return 1;
+        }
+        edui_interact_s *interact = eduiInteracts + numInteracts - 1;
+        for (i32 i = 0; i < numInteracts; ++i, --interact) {
+            if (interact->menu == menu && (interact->buttons & edui_cursor_buttons_db) &&
+                edui_cursor_x >= interact->x && edui_cursor_y >= interact->y &&
+                edui_cursor_x < interact->x + interact->width &&
+                edui_cursor_y < interact->y + interact->height) {
+                if (menu && interact->item && interact->item->type != 0x12)
+                    menu->selected = interact->item;
+                if (!interact->field_20) {
+                    if (!(interact->buttons & edui_cursor_buttons))
+                        return 1;
+                    if (eduiGetActiveMenu() != menu)
+                        eduiSetActiveMenu(menu);
                 }
-            } else {
-                edui_interact_s *interact = eduiInteracts + numInteracts - 1;
-                for (i32 i = 0; i < numInteracts; ++i, --interact) {
-                    if (interact->menu == menu && (interact->buttons & edui_cursor_buttons_db) &&
-                        edui_cursor_x >= interact->x && edui_cursor_y >= interact->y &&
-                        edui_cursor_x < interact->x + interact->width &&
-                        edui_cursor_y < interact->y + interact->height) {
-                        if (menu && interact->item && interact->item->type != 0x12)
-                            menu->selected = interact->item;
-                        result = 1;
-                        if (!interact->field_20) {
-                            if (!(interact->buttons & edui_cursor_buttons))
-                                break;
-                            if (eduiGetActiveMenu() != menu)
-                                eduiSetActiveMenu(menu);
-                        }
-                        if (interact->callback && interact->callback(interact))
-                            eduiInteractLocked = interact;
-                        break;
-                    }
-                }
+                if (interact->callback && interact->callback(interact))
+                    eduiInteractLocked = interact;
+                return 1;
             }
         }
-        return result;
+        return 0;
+    }
+
+    i32 eduiProcessInteracts(eduimenu_s *menu, nupad_s *pad) {
+        if (edmainGetCursorEnabled())
+            return eduiProcessCursorInteracts(menu, pad);
+        return 0;
     }
 
     i32 eduiMenuProcessAux(eduimenu_s *menu, f32 delta_time, nupad_s *pad) {
