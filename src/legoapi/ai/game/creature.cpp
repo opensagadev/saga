@@ -238,16 +238,6 @@ extern i32 LevFlag[4];
 namespace {
 
     constexpr f32 kInvalidSurfaceHeight = 2000000.0f;
-
-    void SyncPlayerSpawnPosition(GameObject_s *obj) {
-        const NUVEC &position = obj->apiobj.position;
-
-        obj->apiobj.initial_position = position;
-        obj->apiobj.collision_position = position;
-        plr_lastpos = position;
-        obj->apiobj.start_position = position;
-    }
-
 } // namespace
 
 static inline PlayerAIFlagBits *PlayerAIFlags(u8 *object, i32 offset) {
@@ -1853,11 +1843,13 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
         restore_hitpoints = obj->field_0x7a5 == 0x2b;
 
     if (reset_moves != 0) {
-        if (position == NULL) {
-            position = Player_StartPos(obj);
-        }
         if (position != NULL) {
             obj->apiobj.position = *position;
+        } else {
+            const NUVEC *start_position = Player_StartPos(obj);
+            if (start_position != NULL) {
+                obj->apiobj.position = *start_position;
+            }
         }
 
         if (obj->apiobj.field_0x27c != -1) {
@@ -1865,7 +1857,10 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
         }
 
         ResetPlayerMoves(obj);
-        SyncPlayerSpawnPosition(obj);
+        obj->apiobj.initial_position = obj->apiobj.position;
+        obj->apiobj.collision_position = obj->apiobj.position;
+        plr_lastpos = obj->apiobj.position;
+        obj->apiobj.start_position = obj->apiobj.position;
 
         obj->reset_velocity = v000;
         obj->apiobj.velocity = v000;
@@ -1891,10 +1886,11 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
             }
             ComplexSockPosition(WORLD->sock_sys, &obj->apiobj.position, -1, -1, &obj->sock_position);
             ComplexSockAngles(&obj->sock_angles);
-            if (obj->apiobj.field_0x27c < 2 && obj->sock_position.location.sock != -1) {
+            const i8 sock_index = obj->sock_position.location.sock;
+            if (obj->apiobj.field_0x27c < 2 && sock_index != -1) {
                 if (!(BONUS_GUNSHIP_ADATA != NULL && BONUS_GUNSHIP_ADATA == WORLD->area)) {
                     if (BATTLEOVERCORUSCANT_ADATA != NULL && BATTLEOVERCORUSCANT_ADATA == WORLD->area) {
-                        SOCK *sock = &WORLD->sock_sys->sock[obj->sock_position.location.sock];
+                        SOCK *sock = &WORLD->sock_sys->sock[sock_index];
                         if ((sock->flags & SOCK_FLAG_MISSING_C_OR_D) == 0) {
                             obj->apiobj.position = obj->sock_position.midpoint;
                             if (Player[0] != NULL && Player[0]->apiobj.player_controlled && Player[1] != NULL &&
@@ -1905,7 +1901,10 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
                                 NuVecScale(&offset, &offset, side);
                                 NuVecAdd(&obj->apiobj.position, &obj->apiobj.position, &offset);
                             }
-                            SyncPlayerSpawnPosition(obj);
+                            obj->apiobj.initial_position = obj->apiobj.position;
+                            obj->apiobj.collision_position = obj->apiobj.position;
+                            plr_lastpos = obj->apiobj.position;
+                            obj->apiobj.start_position = obj->apiobj.position;
                         }
                         snap_to_surface = 0;
                     }
@@ -1920,15 +1919,14 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
             }
         }
 
-        u8 player_index = static_cast<u8>(obj->apiobj.field_0x27c);
-        if (player_index > 7) {
+        i32 player_index = obj->apiobj.field_0x27c;
+        if (static_cast<u8>(player_index) > 7) {
             player_index = obj->apiobj.field_0x289;
         }
-        player_index &= 7;
 
         const u16 facing = static_cast<u16>(PlayerStart[player_index].angle);
-        obj->apiobj.roll_angle = 0;
         obj->apiobj.pitch_angle = 0;
+        obj->apiobj.roll_angle = 0;
         obj->apiobj.movement_facing_angle = facing;
         obj->apiobj.facing_angle = facing;
         obj->apiobj.field_0x276 = facing;
@@ -1952,7 +1950,10 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
         if (snap_to_surface == 0 || (obj->apiobj.character_data->model_flags & 0x2000) != 0) {
             if (surface_y != kInvalidSurfaceHeight) {
                 obj->apiobj.position.y = surface_y;
-                SyncPlayerSpawnPosition(obj);
+                obj->apiobj.initial_position = obj->apiobj.position;
+                obj->apiobj.collision_position = obj->apiobj.position;
+                plr_lastpos = obj->apiobj.position;
+                obj->apiobj.start_position = obj->apiobj.position;
             }
         } else {
             SetObjOnSurface(obj, 0);
@@ -1966,13 +1967,11 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
             obj->field_0xe38 = 4;
         }
         if ((ResetBits & 8) != 0) {
-            const i32 progress_index = static_cast<i8>(obj->apiobj.field_0x27c);
-            if (progress_index >= 0 && progress_index < 8) {
-                if (PlayerProgress[progress_index].field_0xb != 0) {
-                    obj->field_0xe31 = 1;
-                }
-                obj->field_0xe38 = PlayerProgress[progress_index].field_0x9;
+            const i32 progress_index = obj->apiobj.field_0x27c;
+            if (PlayerProgress[progress_index].field_0xb != 0) {
+                obj->field_0xe31 = 1;
             }
+            obj->field_0xe38 = PlayerProgress[progress_index].field_0x9;
         }
 
         ResetPlayerAI(obj);
@@ -2005,9 +2004,11 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
     obj->apiobj.field_0x287 = 0;
     obj->field_0xe36 = 0;
     obj->apiobj.field_0x285 = 0;
-    obj->apiobj.field_0x1f8 &= 0xfa83;
-    obj->apiobj.field_0x1fa &= static_cast<u8>(~2u);
-    obj->apiobj.field_0x1f4 &= ~0x100u;
+    obj->apiobj.flags_low &= 0x83;
+    obj->apiobj.flags_high &= 0xfa;
+    obj->apiobj.ignore_antinodes = 0;
+    obj->apiobj.field_0x1f4 |= 0x100u;
+    obj->apiobj.field_0x1f4 ^= 0x100u;
     obj->reset_lighting = 1;
     obj->field_0xe21_bit7 = 1;
 }
