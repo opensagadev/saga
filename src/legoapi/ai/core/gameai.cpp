@@ -166,23 +166,13 @@ i32 WALKSTEALTH;
 i32 active_goody_count;
 f32 timetogetlos;
 
-#if defined(__i386__)
-#define GAMEOBJECTS_CLONE_ATTR2_SSE __attribute__((noinline, noclone, regparm(2), sseregparm))
-#else
-#define GAMEOBJECTS_CLONE_ATTR2_SSE __attribute__((noinline, noclone))
-#endif
-
-static GAMEOBJECTS_CLONE_ATTR2_SSE void TestWalkAround(APIOBJECT *object, f32 *other_x, f32 *other_z,
-                                                       NUVEC *difference, f32 radius)
-    __asm__("_ZL14TestWalkAroundP11APIOBJECT_sS0_P7nuvec_sf.isra.10");
-
-static void TestWalkAround(APIOBJECT *object, f32 *other_x, f32 *other_z, NUVEC *difference, f32 radius) {
+static void TestWalkAround(APIOBJECT *object, APIOBJECT *other, NUVEC *difference, f32 radius) {
     if (difference->x * difference->x + difference->z * difference->z < radius * radius) {
-        difference->x = object->position.x - *other_x;
-        difference->z = object->position.z - *other_z;
+        difference->x = object->position.x - other->position.x;
+        difference->z = object->position.z - other->position.z;
         i32 angle = NuAtan2D(difference->x, difference->z);
-        difference->x = object->ai->movement_destination.x - *other_x;
-        difference->z = object->ai->movement_destination.z - *other_z;
+        difference->x = object->ai->movement_destination.x - other->position.x;
+        difference->z = object->ai->movement_destination.z - other->position.z;
         i32 turn = NuAngSub(NuAtan2D(difference->x, difference->z), angle);
         i32 limit = static_cast<i32>((ai_moveradius / radius) * 10430.378f);
         if (turn > limit)
@@ -194,9 +184,9 @@ static void TestWalkAround(APIOBJECT *object, f32 *other_x, f32 *other_z, NUVEC 
         difference->y = 0.0f;
         difference->z = radius;
         NuVecRotateY(difference, difference, angle);
-        object->ai->movement_position.x = difference->x + *other_x;
+        object->ai->movement_position.x = difference->x + other->position.x;
         object->ai->movement_position.y = object->ai->movement_destination.y;
-        object->ai->movement_position.z = difference->z + *other_z;
+        object->ai->movement_position.z = difference->z + other->position.z;
     }
 }
 
@@ -1159,6 +1149,59 @@ i32 CanFightLikeAJedi(GameObject_s *object) {
            object->id == id_IMPERIALGUARD;
 }
 
+static void GameAISysUpdateArea(AISYS_s *system) {
+    AIAREA *area = &system->areas[system->next_area_check];
+    const i32 area_index = static_cast<i32>(area - WORLD->ai_sys->areas);
+    area->runtime_flags &= static_cast<u8>(
+        ~(AIAREA_RUNTIME_PLAYER_PRESENT | AIAREA_RUNTIME_OBJECT_STATE_CLEAR | AIAREA_RUNTIME_OBJECT_STATE_SET));
+
+    GameObject_s *object = Obj;
+    for (i32 object_index = 0; object_index < HIGHGAMEOBJECT; ++object_index, ++object) {
+        if ((object->apiobj.field_0x1f8 & (APIOBJECT_FLAG_CHARACTER | APIOBJECT_FLAG_IN_USE)) !=
+            (APIOBJECT_FLAG_CHARACTER | APIOBJECT_FLAG_IN_USE)) {
+            continue;
+        }
+        if (object->apiobj.field_0x287 != 0 && !(object->field_0x101c > 0.0f) &&
+            !object->apiobj.player_controlled) {
+            continue;
+        }
+
+        NUVEC local_position;
+        NuVecSub(&local_position, &object->apiobj.position, &area->position);
+        NuVecRotateY(&local_position, &local_position, -area->rotation);
+        if (local_position.x >= -area->half_width && local_position.y >= -0.1f &&
+            local_position.z >= -area->half_depth && local_position.x <= area->half_width &&
+            local_position.y <= area->height && local_position.z <= area->half_depth) {
+            // Inside occupancy uses the signed, wrapping 32-bit area bit.
+            const i64 inside_area_bit = static_cast<i32>(1u << (area_index & 31));
+            object->apiobj.ai_area_mask_low |= static_cast<u32>(inside_area_bit);
+            object->apiobj.ai_area_mask_high |= static_cast<u32>(inside_area_bit >> 32);
+            if (object->apiobj.player_controlled) {
+                area->runtime_flags |= AIAREA_RUNTIME_PLAYER_PRESENT;
+            }
+            if (object->apiobj.field_0x27c != -1) {
+                area->runtime_flags |= AIAREA_RUNTIME_CHARACTER_SLOT_SEEN;
+            }
+            if ((object->apiobj.field_0x1f4 & 1) != 0) {
+                area->runtime_flags |= AIAREA_RUNTIME_OBJECT_STATE_SET;
+            } else if ((object->apiobj.field_0x1f4 & 4) == 0) {
+                area->runtime_flags |= AIAREA_RUNTIME_OBJECT_STATE_CLEAR;
+            }
+            continue;
+        }
+
+        // Outside removal addresses the full 64-bit area bit.
+        const u64 area_bit = 1ULL << area_index;
+        object->apiobj.ai_area_mask_low &= ~static_cast<u32>(area_bit);
+        object->apiobj.ai_area_mask_high &= ~static_cast<u32>(area_bit >> 32);
+    }
+
+    ++system->next_area_check;
+    if (system->next_area_check >= system->area_count) {
+        system->next_area_check = 0;
+    }
+}
+
 void GameAISysStartFrame(AISYS_s *system) {
     if (system == NULL || netclient != 0) {
         return;
@@ -1198,56 +1241,7 @@ void GameAISysStartFrame(AISYS_s *system) {
     // summarize the kinds of live characters inside it, while every object
     // retains a 64-area occupancy mask for script queries.
     if (system->next_area_check < system->area_count) {
-        AIAREA *area = &system->areas[system->next_area_check];
-        const i32 area_index = static_cast<i32>(area - WORLD->ai_sys->areas);
-        area->runtime_flags &= static_cast<u8>(
-            ~(AIAREA_RUNTIME_PLAYER_PRESENT | AIAREA_RUNTIME_OBJECT_STATE_CLEAR | AIAREA_RUNTIME_OBJECT_STATE_SET));
-
-        GameObject_s *object = Obj;
-        for (i32 object_index = 0; object_index < HIGHGAMEOBJECT; ++object_index, ++object) {
-            if ((object->apiobj.field_0x1f8 & (APIOBJECT_FLAG_CHARACTER | APIOBJECT_FLAG_IN_USE)) !=
-                (APIOBJECT_FLAG_CHARACTER | APIOBJECT_FLAG_IN_USE)) {
-                continue;
-            }
-            if (object->apiobj.field_0x287 != 0 && !(object->field_0x101c > 0.0f) &&
-                !object->apiobj.player_controlled) {
-                continue;
-            }
-
-            NUVEC local_position;
-            NuVecSub(&local_position, &object->apiobj.position, &area->position);
-            NuVecRotateY(&local_position, &local_position, -area->rotation);
-            if (local_position.x >= -area->half_width && local_position.y >= -0.1f &&
-                local_position.z >= -area->half_depth && local_position.x <= area->half_width &&
-                local_position.y <= area->height && local_position.z <= area->half_depth) {
-                // Inside occupancy uses the signed, wrapping 32-bit area bit.
-                const i64 inside_area_bit = static_cast<i32>(1u << (area_index & 31));
-                object->apiobj.ai_area_mask_low |= static_cast<u32>(inside_area_bit);
-                object->apiobj.ai_area_mask_high |= static_cast<u32>(inside_area_bit >> 32);
-                if (object->apiobj.player_controlled) {
-                    area->runtime_flags |= AIAREA_RUNTIME_PLAYER_PRESENT;
-                }
-                if (object->apiobj.field_0x27c != -1) {
-                    area->runtime_flags |= AIAREA_RUNTIME_CHARACTER_SLOT_SEEN;
-                }
-                if ((object->apiobj.field_0x1f4 & 1) != 0) {
-                    area->runtime_flags |= AIAREA_RUNTIME_OBJECT_STATE_SET;
-                } else if ((object->apiobj.field_0x1f4 & 4) == 0) {
-                    area->runtime_flags |= AIAREA_RUNTIME_OBJECT_STATE_CLEAR;
-                }
-                continue;
-            }
-
-            // Outside removal addresses the full 64-bit area bit.
-            const u64 area_bit = 1ULL << area_index;
-            object->apiobj.ai_area_mask_low &= ~static_cast<u32>(area_bit);
-            object->apiobj.ai_area_mask_high &= ~static_cast<u32>(area_bit >> 32);
-        }
-
-        ++system->next_area_check;
-        if (system->next_area_check >= system->area_count) {
-            system->next_area_check = 0;
-        }
+        GameAISysUpdateArea(system);
     }
 
     // Level scripts are ordinary AI processors without an object or packet.
@@ -2509,16 +2503,16 @@ void GameAIProcess() {
                             first->resolved_collision_priority = second->collision_priority;
                             difference.x = -difference.x;
                             difference.z = -difference.z;
-                            TestWalkAround(second, &first->position.x, &first->position.z, &difference, radius);
+                            TestWalkAround(second, first, &difference, radius);
                         } else if (second->collision_priority > first->resolved_collision_priority) {
                             first->resolved_collision_priority = second->collision_priority;
-                            TestWalkAround(first, &second->position.x, &second->position.z, &difference, radius);
+                            TestWalkAround(first, second, &difference, radius);
                         }
                     } else if (first->collision_priority > second->resolved_collision_priority) {
                         second->resolved_collision_priority = first->collision_priority;
                         difference.x = -difference.x;
                         difference.z = -difference.z;
-                        TestWalkAround(second, &first->position.x, &first->position.z, &difference, radius);
+                        TestWalkAround(second, first, &difference, radius);
                     }
                     AIPACKET *first_ai = first->ai;
                     f32 first_timer = first_ai->antinode_timer;

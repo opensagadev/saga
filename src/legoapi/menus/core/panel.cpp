@@ -252,14 +252,10 @@ char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer) {
     return TTab[CDataList[model].name_id];
 }
 
-// Retail only has the constant-propagated clone of
-// DrawHitPoints(GameObject_s *, float, float, float, float, i32, float, i32); every caller passes 0.0f and 0
-// for the two trailing (unused) arguments, so the clone drops them.
-static __attribute__((noinline, noclone)) void
-DrawHitPoints(GameObject_s *object, float x, float y, float scale, float alpha,
-              i32 alignment) __asm__("_ZL13DrawHitPointsP12GameObject_sffffifi.constprop.39");
-
-static void DrawHitPoints(GameObject_s *object, float x, float y, float scale, float alpha, i32 alignment) {
+// Every caller passes 0.0f and 0 for the two trailing (unused) arguments, so
+// GCC only emits a constant-propagated clone.
+static void DrawHitPoints(GameObject_s *object, float x, float y, float scale, float alpha, i32 alignment, float,
+                          i32) {
     // Retail has no NULL guards here; both callers pass a live object.
     i32 two_rows = 0;
     if (SuperStory != 0 && WORLD->current_level == VADERC_LDATA && object->hitpoints == 10) {
@@ -1039,7 +1035,7 @@ void DrawPanel() {
                     }
                     if (object->apiobj.player_controlled) {
                         DrawHitPoints(object, -PANEL_HITPOINTSX, raised_hearts ? status_y : status_y + PANEL_HEARTY,
-                                      0.195f, alpha, 2);
+                                      0.195f, alpha, 2, 0.0f, 0);
                     } else if (!paused && !CUTSTOPGAME) {
                         i32 dropin_alpha = static_cast<i32>(DROPINALPHA * 128.0f);
                         if (dropin_alpha > 0) {
@@ -1172,7 +1168,7 @@ void DrawPanel() {
                 if (FadeSys.fade == 0.0f) {
                     f32 boss_alpha = statstime;
                     DrawCharIcon(boss->id, 0.0f, BOSSICONY, 0.0f, 0.16f, 0xa7, boss_alpha, boss_alpha, 1, NULL);
-                    DrawHitPoints(boss, 0.0f, 0.47f, 0.2f, boss_alpha, 0);
+                    DrawHitPoints(boss, 0.0f, 0.47f, 0.2f, boss_alpha, 0, 0.0f, 0);
                     hide_target = 1;
                 } else
                     drawbosshitpoints_2rows = 0;
