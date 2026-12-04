@@ -210,15 +210,15 @@ BGPROCINFO *bgPostRequestV(bgprocdofn *do_fn, bgprocackfn *ack_fn, i32 first_typ
 }
 
 BGPROCINFO *bgPostRequest(bgprocdofn *do_fn, bgprocackfn *ack_fn, void *data, i32 data_size) {
-    BGPROCINFO local __attribute__((aligned(16)));
+    BGPROCINFO local;
     BGPROCINFO *info;
 
     if (!multithreaded) {
-        local.work_started = false;
-        local.unknown_flag_2 = false;
-
         local.do_fn = do_fn;
         local.ack_fn = ack_fn;
+
+        local.work_started = false;
+        local.unknown_flag_2 = false;
 
         local.vars = NULL;
         local.var_count = 0;
