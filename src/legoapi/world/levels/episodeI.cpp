@@ -1037,31 +1037,35 @@ i32 PodRace_InStartCountdown(WORLDINFO_s *world) {
     return 0;
 }
 
+static void GeneratePodRaceMines() {
+    if (Lap <= 3 && MiniCutCam == 0) {
+        MINESYS_s *mines = &minesys;
+        float t = mines->update_timer + FRAMETIME;
+        mines->update_timer = t;
+        if (t > 1.0f) {
+            if (mines->spawn_timer == 1000000000.0f) {
+                mines->spawn_timer = GameCam->sock_position.distance;
+            }
+            if (GameCam->sock_position.distance < 100.0f && GameCam->sock_position.distance >= mines->spawn_timer) {
+                nuvec_s vec;
+                vec.x = (0.5f - NuRandFloat()) * 60.0f;
+                vec.y = 0.0f;
+                vec.z = 100.0f;
+                NuVecRotateY(&vec, &vec, player->yrot);
+                NuVecAdd(&vec, &vec, &player->apiobj.collision_position);
+                if (CreatePodRaceMine(&vec) != NULL) {
+                    mines->spawn_timer = GameCam->sock_position.distance + mine_generate_d_sock_along[Lap];
+                }
+            }
+        }
+    }
+}
+
 void PodRaceAUpdate(WORLDINFO_s *world) {
     UpdatePacemakerDisplay(world);
     PodRaceUpdate(world, FRAMETIME);
     if (netclient == 0) {
-        if (Lap <= 3 && MiniCutCam == 0) {
-            MINESYS_s *mines = &minesys;
-            float t = mines->update_timer + FRAMETIME;
-            mines->update_timer = t;
-            if (t > 1.0f) {
-                if (mines->spawn_timer == 1000000000.0f) {
-                    mines->spawn_timer = GameCam->sock_position.distance;
-                }
-                if (GameCam->sock_position.distance < 100.0f && GameCam->sock_position.distance >= mines->spawn_timer) {
-                    nuvec_s vec;
-                    vec.x = (0.5f - NuRandFloat()) * 60.0f;
-                    vec.y = 0.0f;
-                    vec.z = 100.0f;
-                    NuVecRotateY(&vec, &vec, player->yrot);
-                    NuVecAdd(&vec, &vec, &player->apiobj.collision_position);
-                    if (CreatePodRaceMine(&vec) != NULL) {
-                        mines->spawn_timer = GameCam->sock_position.distance + mine_generate_d_sock_along[Lap];
-                    }
-                }
-            }
-        }
+        GeneratePodRaceMines();
     }
     UpdatePodRaceMines();
 }
