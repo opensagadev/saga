@@ -278,7 +278,7 @@ static void GizForce_RemoveFromGroup(GIZFORCE_s *force) {
 
 static void GizForces_Update(void *world_ptr, void *data, float) {
     NUVEC offset;
-    NUVEC_ALIGNED16 glow_offset;
+    NUVEC glow_offset;
     NUVEC direction;
     NUVEC position;
     NUVEC centre;
@@ -634,7 +634,7 @@ static void GizForces_Draw(void *world_ptr, void *data, float) {
             NUMTX *draw_matrix = NuSpecialGetDrawMtx(&anim_object->special);
             NuSpecialDrawAt(&force->along_socket, draw_matrix);
             if ((force->config_flags & GIZFORCE_CONFIG_DRAW_REFLECTION) != 0) {
-                NUMTX_ALIGNED16 reflection_matrix;
+                NUMTX reflection_matrix;
                 if (MatrixReflection(draw_matrix, 2, draw_matrix->m31 + force->vertical_range,
                                      WORLD->current_level->unknown_0cc, &reflection_matrix) == 0) {
                     continue;

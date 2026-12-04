@@ -248,18 +248,6 @@ inline void EdClassObjectNameControl::operator delete(void *memory) {
 inline EdSubSystem::~EdSubSystem() {
 }
 
-__attribute__((weak)) void EdSubSystem::SubInitialise(variptr_u &, variptr_u &, i32) {
-}
-
-__attribute__((weak)) void EdSubSystem::SubReset() {
-}
-
-__attribute__((weak)) void EdSubSystem::SubProcess(float) {
-}
-
-__attribute__((weak)) void EdSubSystem::SubRender() {
-}
-
 SAGA_HOST_LINKABLE_DTOR
 EdControl::~EdControl() {
 }
@@ -389,8 +377,8 @@ extern "C" {
 // Particle list editor subsystem stubs (static, internal linkage).
 
 extern "C" {
-    __attribute__((visibility("hidden"))) void tpentOnEnter(eduimenu_s *, eduiitem_s *, u32);
-    __attribute__((visibility("hidden"))) void tpentPropOnEnter(eduimenu_s *, eduiitem_s *, u32);
+    static void tpentOnEnter(eduimenu_s *, eduiitem_s *, u32);
+    static void tpentPropOnEnter(eduimenu_s *, eduiitem_s *, u32);
 }
 
 // The editor's draw helpers evaluate their arguments even during layout-only
@@ -743,10 +731,9 @@ static void eduicbSelectDirectoryExit(eduimenu_s *menu, eduiitem_s *, u32);
 
 // Text-picker commit callbacks. Retail keeps them unmangled and local.
 extern "C" {
-    __attribute__((visibility("hidden"))) void tpentOnEnter(eduimenu_s *menu, eduiitem_s *item, unsigned int buttons);
+    static void tpentOnEnter(eduimenu_s *menu, eduiitem_s *item, unsigned int buttons);
 
-    __attribute__((visibility("hidden"))) void tpentPropOnEnter(eduimenu_s *menu, eduiitem_s *item,
-                                                                unsigned int buttons);
+    static void tpentPropOnEnter(eduimenu_s *menu, eduiitem_s *item, unsigned int buttons);
 }
 
 extern f32 HUB_EPISODETITLEY;
@@ -4917,8 +4904,7 @@ extern "C" {
         eduiMenuDestroy(menu);
     }
 
-    __attribute__((visibility("hidden"))) void tpentPropOnEnter(eduimenu_s *menu, eduiitem_s *item,
-                                                                unsigned int buttons) {
+    static void tpentPropOnEnter(eduimenu_s *menu, eduiitem_s *item, unsigned int buttons) {
         void *original = *(void **)((char *)item + 0x0c);
         NuStrCpy(*(char **)((char *)original + 0x64), (char *)item + 0x4c);
         void (*callback)(void *, void *, unsigned int) =
@@ -4932,7 +4918,7 @@ extern "C" {
             eduiSetActiveMenu(parent);
     }
 
-    __attribute__((visibility("hidden"))) void tpentOnEnter(eduimenu_s *menu, eduiitem_s *item, unsigned int buttons) {
+    static void tpentOnEnter(eduimenu_s *menu, eduiitem_s *item, unsigned int buttons) {
         void *original = *(void **)((char *)item + 0x0c);
         NuStrCpy((char *)original + 0x4c, (char *)item + 0x4c);
         void (*callback)(void *, void *, unsigned int) =
@@ -7345,7 +7331,7 @@ extern "C" void CreateColourPicker(void) {
 }
 
 extern "C" void RndrOSphere(NUVEC *centre, f32 radius, i32 colour, i32 segments, numtl_s *) {
-    NUMTX_ALIGNED32 matrix = global_camera.mtx;
+    NUMTX matrix = global_camera.mtx;
     matrix.m30 = centre->x;
     matrix.m31 = centre->y;
     matrix.m32 = centre->z;
@@ -7358,8 +7344,8 @@ extern "C" void RndrOSphere(NUVEC *centre, f32 radius, i32 colour, i32 segments,
     vertices[1].colour = colour;
     NuVecRotateZ(&vertices[1].position, &vertices[0].position, step);
     for (i32 i = 0; i < segments; ++i) {
-        NUVEC_ALIGNED16 start = vertices[0].position;
-        NUVEC_ALIGNED16 end = vertices[1].position;
+        NUVEC start = vertices[0].position;
+        NUVEC end = vertices[1].position;
         NuVecMtxTransform(&start, &start, &matrix);
         NuVecMtxTransform(&end, &end, &matrix);
         NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, vertices[0].colour);
@@ -7369,7 +7355,7 @@ extern "C" void RndrOSphere(NUVEC *centre, f32 radius, i32 colour, i32 segments,
 }
 
 extern "C" void RndrCircleXZ(NUVEC *centre, f32 radius, i32 colour, i32 segments) {
-    NUMTX_ALIGNED32 matrix = numtx_identity;
+    NUMTX matrix = numtx_identity;
     matrix.m30 = centre->x;
     matrix.m31 = centre->y;
     matrix.m32 = centre->z;
@@ -7382,8 +7368,8 @@ extern "C" void RndrCircleXZ(NUVEC *centre, f32 radius, i32 colour, i32 segments
     vertices[1].colour = colour;
     NuVecRotateY(&vertices[1].position, &vertices[0].position, step);
     for (i32 i = 0; i < segments; ++i) {
-        NUVEC_ALIGNED16 start = vertices[0].position;
-        NUVEC_ALIGNED16 end = vertices[1].position;
+        NUVEC start = vertices[0].position;
+        NUVEC end = vertices[1].position;
         NuVecMtxTransform(&start, &start, &matrix);
         NuVecMtxTransform(&end, &end, &matrix);
         NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, vertices[0].colour);
@@ -7394,14 +7380,14 @@ extern "C" void RndrCircleXZ(NUVEC *centre, f32 radius, i32 colour, i32 segments
 
 extern "C" void RndrOSquare(NUVEC *centre, f32 radius, i32 colour, numtl_s *) {
     f32 corners[4][2] = {{-1.0f, -1.0f}, {1.0f, -1.0f}, {1.0f, 1.0f}, {-1.0f, 1.0f}};
-    NUMTX_ALIGNED32 matrix = global_camera.mtx;
+    NUMTX matrix = global_camera.mtx;
     matrix.m31 = centre->y;
     matrix.m30 = centre->x;
     matrix.m32 = centre->z;
     for (i32 remaining = 4; remaining > 0; --remaining) {
         const i32 i = 4 - remaining;
-        NUVEC_ALIGNED16 start;
-        NUVEC_ALIGNED16 end;
+        NUVEC start;
+        NUVEC end;
         if (i == 0) {
             start = NUVEC{-radius, -radius, 0.0f};
             end = NUVEC{radius, -radius, 0.0f};

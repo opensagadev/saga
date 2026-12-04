@@ -148,6 +148,8 @@ void bgSuspendMain(i32) {
 }
 
 BGPROCINFO *bgPostRequestV(bgprocdofn *do_fn, bgprocackfn *ack_fn, i32 first_type, ...) {
+    BGPROCARGTYPE type = static_cast<BGPROCARGTYPE>(first_type);
+
     NuThreadCriticalSectionBegin(g_bgCritSec);
 
     BGPROCINFO *info = reinterpret_cast<BGPROCINFO *>(NuLstAllocTail(procinfo_pool));
@@ -156,12 +158,11 @@ BGPROCINFO *bgPostRequestV(bgprocdofn *do_fn, bgprocackfn *ack_fn, i32 first_typ
         info->ack_fn = ack_fn;
         info->work_started = false;
         info->unknown_flag_2 = false;
-        info->var_count = 0;
         info->vars = reinterpret_cast<BGVAR *>(info->data);
+        info->var_count = 0;
 
         BGVAR *var = info->vars;
         char *string_end = reinterpret_cast<char *>(&info->vars);
-        BGPROCARGTYPE type = static_cast<BGPROCARGTYPE>(first_type);
         va_list args;
         va_start(args, first_type);
 
@@ -172,8 +173,8 @@ BGPROCINFO *bgPostRequestV(bgprocdofn *do_fn, bgprocackfn *ack_fn, i32 first_typ
                     var->value.i32_value = va_arg(args, i32);
                     break;
                 case BGPROC_ARG_FLOAT:
-                    // C varargs promote float to double.
-                    var->value.float_value = static_cast<f32>(va_arg(args, f64));
+                    // ORIG_BUG: C varargs promote float to double, so this va_arg aborts at runtime.
+                    var->value.float_value = va_arg(args, f32);
                     break;
                 case BGPROC_ARG_STRING: {
                     char *string = va_arg(args, char *);
@@ -209,15 +210,15 @@ BGPROCINFO *bgPostRequestV(bgprocdofn *do_fn, bgprocackfn *ack_fn, i32 first_typ
 }
 
 BGPROCINFO *bgPostRequest(bgprocdofn *do_fn, bgprocackfn *ack_fn, void *data, i32 data_size) {
-    BGPROCINFO local __attribute__((aligned(16)));
+    BGPROCINFO local;
     BGPROCINFO *info;
 
     if (!multithreaded) {
-        local.work_started = false;
-        local.unknown_flag_2 = false;
-
         local.do_fn = do_fn;
         local.ack_fn = ack_fn;
+
+        local.work_started = false;
+        local.unknown_flag_2 = false;
 
         local.vars = NULL;
         local.var_count = 0;
