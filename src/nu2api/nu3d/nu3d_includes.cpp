@@ -6598,7 +6598,9 @@ extern "C" {
             }
 
             if ((flags & NUANIMBUFF_JOINT_SCALE) != 0) {
-                *scale = joint->scale;
+                scale->x = joint->scale.x;
+                scale->y = joint->scale.y;
+                scale->z = joint->scale.z;
                 NuMtxPreScaleVU0(local_matrix, scale);
                 scale->x *= scale_array[parent_index].x;
                 scale->y *= scale_array[parent_index].y;
@@ -8400,8 +8402,11 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
             scale->x *= parent_scale->x;
             scale->y *= parent_scale->y;
             scale->z *= parent_scale->z;
-        } else
-            *scale = *parent_scale;
+        } else {
+            scale->x = parent_scale->x;
+            scale->y = parent_scale->y;
+            scale->z = parent_scale->z;
+        }
         if ((flags & 0x10) && parent_scale) {
             if (parent_scale->x != 0.0f && parent_scale->y != 0.0f && parent_scale->z != 0.0f) {
                 temporary.x = 1.0f / parent_scale->x;
