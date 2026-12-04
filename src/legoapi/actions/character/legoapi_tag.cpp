@@ -396,8 +396,8 @@ i32 TagCode(GameObject_s *source, GameObject_s *destination, i32 takeover, i32 b
             destination->takeover_target = NULL;
             source->character_context = 0x3b;
             TakeOver_SetAction(source, source->field_0xcc0);
-            source->external_force = source->apiobj.position;
             source->takeover_timer = 1.0f;
+            source->external_force = source->apiobj.position;
             if (blend_camera != 0)
                 GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
             if (destination->apiobj.character_data->game_character->field_0x28 > 0.0f)

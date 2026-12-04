@@ -362,8 +362,8 @@ void Buck_StartRiderJump(GameObject_s *rider, GameObject_s *mount) {
     StartJump(rider, 0);
     rider->airborne_collision_target = mount;
     rider->tag_flags |= 1;
-    rider->apiobj.velocity.z = 0.0f;
     rider->apiobj.velocity.x = 0.0f;
+    rider->apiobj.velocity.z = 0.0f;
     GAMEPAD_s *pad = rider->pad_gamepad;
     pad->buttons_held = 0;
     pad->buttons_pressed = 0;

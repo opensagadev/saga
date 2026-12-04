@@ -1774,14 +1774,14 @@ extern "C" {
             return 0;
 
         MENU *menu = &GameMenu[GameMenuLevel];
-        if (MenuFadeEnabled != 0) {
+        if (MenuFadeEnabled == 0) {
+            MenuAlpha = 1.0f;
+        } else {
             if (MenuAlpha < 1.0f) {
                 MenuAlpha += elapsed + elapsed;
                 if (MenuAlpha > 1.0f)
                     MenuAlpha = 1.0f;
             }
-        } else {
-            MenuAlpha = 1.0f;
         }
 
         const i32 alpha_angle = static_cast<i32>(MenuAlpha * 16384.0f);
@@ -2287,11 +2287,11 @@ extern "C" {
                 memcard_deletefailed = 0;
             }
         } else if (memcard_deletestarted != 0 && saveload_status == 1) {
-            if (saveload_error != 0) {
-                memcard_deletefailed = 1;
+            if (saveload_error == 0) {
+                memcard_deletefailed = 0;
                 memcard_deletestarted = 0;
             } else {
-                memcard_deletefailed = 0;
+                memcard_deletefailed = 1;
                 memcard_deletestarted = 0;
             }
         }
@@ -3261,11 +3261,11 @@ extern "C" {
             }
             if (last_line != 0)
                 last_line -= lines[last_line][0] == '\0';
-            if (available_width < width) {
+            if (available_width >= width) {
+                smarttextex_longestwidth = width;
+            } else {
                 smarttextex_longestwidth = available_width;
                 draw_x_scale = (available_width / width) * draw_x_scale;
-            } else {
-                smarttextex_longestwidth = width;
             }
             if (box != NULL) {
                 NuQFntSetScale(SmartTextFont != NULL ? SmartTextFont : QFont2D, draw_x_scale, y_scale);
