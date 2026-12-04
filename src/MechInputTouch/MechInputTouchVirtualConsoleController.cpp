@@ -79,9 +79,9 @@ void VirtualControlDPad_LockButton::Process(float) {
     const f32 desired_y = position.y - (dpad->radius_y * 0.75f + button_radius_y);
     position.x = MAX(button_radius_x - 0.975f, MIN(desired_x, 0.1f));
     position.y = MAX(button_radius_y - 0.975f, MIN(desired_y, 1.0f - button_radius_y));
-    alpha = alpha_to = hovered != 0 ? 1.0f : 0.4f;
+    alpha_to = alpha = hovered != 0 ? 1.0f : 0.4f;
     alpha_elapsed = alpha_duration;
-    scale = scale_to = hovered != 0 ? 1.2f : 1.0f;
+    scale_to = scale = hovered != 0 ? 1.2f : 1.0f;
     scale_elapsed = scale_duration;
 }
 
@@ -114,15 +114,15 @@ void VirtualControlButton::Process(float) {
         MechInputTouchVirtualConsoleController::s_noInputTimer = 20.0f;
     }
 
-    alpha = alpha_to = hovered != 0 || MechInputTouchVirtualConsoleController::s_noInputTimer < 0.0f ? 1.0f : 0.4f;
+    alpha_to = alpha = hovered != 0 || MechInputTouchVirtualConsoleController::s_noInputTimer < 0.0f ? 1.0f : 0.4f;
     alpha_elapsed = alpha_duration;
-    scale = scale_to = hovered != 0 ? 1.2f : 1.0f;
+    scale_to = scale = hovered != 0 ? 1.2f : 1.0f;
     scale_elapsed = scale_duration;
     if (MechInputTouchVirtualConsoleController::s_noInputTimer < 0.0f) {
         const f32 pulse =
             1.0f +
             0.05f * NU_SIN_LUT(static_cast<i32>(MechInputTouchVirtualConsoleController::s_noInputTimer * 65536.0f));
-        scale = scale_to = scale * pulse;
+        scale_to = scale = scale * pulse;
     }
 }
 
@@ -407,7 +407,7 @@ VirtualControlButtonMover::VirtualControlButtonMover(MechInputTouchVirtualConsol
 VirtualControlDPad::VirtualControlDPad(NuVec2 const &pos, float radius, MechInputTouchVirtualConsoleController &console)
     : MechTouchUITexButton(VuVec(pos.x, pos.y, 0.0f, 1.0f), radius), controller(&console), mover(console) {
     on_down = VirtualControlDPad_OnDown_Callback;
-    scale = scale_to = 0.0f;
+    scale_to = scale = 0.0f;
     scale_elapsed = scale_duration;
     stick_values.x = 0.0f;
     stick_values.y = 0.0f;
@@ -474,11 +474,11 @@ void MechInputTouchVirtualConsoleController::UpdateButtonPositions() {
 void VirtualControlButtonMover::Process(float elapsed) {
     pulse_phase += static_cast<i32>(elapsed * 65536.0f);
     f32 pulse = 1.0f + 0.1f * NU_SIN_LUT(pulse_phase);
-    scale = scale_to = pulse;
+    scale_to = scale = pulse;
     scale_elapsed = scale_duration;
 
     if (owner != NULL) {
-        scale = scale_to = 1.1f;
+        scale_to = scale = 1.1f;
         position.x = owner->touch_position.x + drag_offset.x;
         position.y = owner->touch_position.y + drag_offset.y;
         if (NuIOS_IsSmallScreen()) {

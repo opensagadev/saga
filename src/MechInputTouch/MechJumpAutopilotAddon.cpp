@@ -182,8 +182,9 @@ void MechJumpAutoPilotAddon::LookForTerrInt(VuVec const &point) {
 }
 
 MechJumpAutoPilotAddon::MechJumpAutoPilotAddon(MechObjectInterface &object)
-    : MechAddon(object, s_hashId), character(object.GetCharacterObject()), state(0), elapsed_time(0.0f),
-      speed_scale(1.0f), started(false) {
+    : MechAddon(object, s_hashId), character(object.GetCharacterObject()), state(0), speed_scale(1.0f),
+      started(false) {
+    elapsed_time = 0.0f;
     character->touch_jump = 0;
 }
 

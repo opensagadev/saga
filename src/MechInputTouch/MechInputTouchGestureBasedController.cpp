@@ -1101,7 +1101,7 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
         }
     }
     holder.target_object = target;
-    holder.previous_target_object = holder.target_object;
+    holder.previous_target_object = target;
     if (target == NULL) {
         return false;
     }
@@ -1109,10 +1109,6 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
         button_was_pressed[0] = 1;
     target->TargetedFlash();
     switch (target->GetObjectType()) {
-        case 1:
-        case 5:
-            StartNewTask(new MechTouchTaskPlannedGoTo(*this, target, NULL), holder, false, true);
-            return true;
         case 2: {
             GameObject_s *character = target->GetCharacterObject();
             if (character == player) {
@@ -1135,10 +1131,8 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
                 }
                 return true;
             }
-            if (target->GetCharacterObject() == NULL) {
-                return false;
-            }
-            if (static_cast<i32>(target->GetCharacterObject()->apiobj.field_0x1f4) < 0) {
+            if (target->GetCharacterObject() != NULL &&
+                static_cast<i32>(target->GetCharacterObject()->apiobj.field_0x1f4) < 0) {
                 VuVec target_position;
                 target->GetPos(target_position, -1);
                 VuVec direction(player->apiobj.position.x - target_position.x, 0.0f,
@@ -1157,6 +1151,7 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
                 StartNewTask(task, holder, false, true);
                 return true;
             }
+            // ORIG_BUG: unlike the test above, this one does not check the character object for NULL.
             if (static_cast<i32>(target->GetCharacterObject()->apiobj.field_0x1f4) < 0)
                 return false;
             StartNewTask(new MechTouchTaskAttack(*this, target, position), holder, false, true);
@@ -1174,6 +1169,10 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
         }
         case 7:
             StartNewTask(new MechTouchTaskPullLever(*this, target, position), holder, false, true);
+            return true;
+        case 1:
+        case 5:
+            StartNewTask(new MechTouchTaskPlannedGoTo(*this, target, NULL), holder, false, true);
             return true;
         case 8:
             StartNewTask(new MechTouchTaskUseTeleport(*this, target, position), holder, false, true);

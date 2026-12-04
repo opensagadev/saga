@@ -1813,16 +1813,16 @@ void PodSprintA_Reset(WORLDINFO_s *world) {
         GameObject_s *p = player;
         if (p != NULL && (p->apiobj.field_0x1f8 & 0x1000)) {
             p->field_0xdc8 = 1.0f;
-            p->apiobj.velocity.y = 0.0f;
             p->apiobj.velocity.x = 0.0f;
+            p->apiobj.velocity.y = 0.0f;
             p->apiobj.velocity.z = p->apiobj.character_data->game_character->run_speed;
             NuVecRotateY(&p->apiobj.velocity, &p->apiobj.velocity, p->apiobj.field_0x276);
         }
         if (player2 != NULL && (player2->apiobj.field_0x1f8 & 0x1000)) {
             GameObject_s *p2 = player2;
             p2->field_0xdc8 = 1.0f;
-            p2->apiobj.velocity.y = 0.0f;
             p2->apiobj.velocity.x = 0.0f;
+            p2->apiobj.velocity.y = 0.0f;
             p2->apiobj.velocity.z = p2->apiobj.character_data->game_character->run_speed;
             NuVecRotateY(&p2->apiobj.velocity, &p2->apiobj.velocity, p2->apiobj.field_0x276);
         }
