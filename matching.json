@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.53336,
+    "fuzzy_match_percent": 87.558136,
     "total_code": "4722419",
     "matched_code": "819684",
     "matched_code_percent": 17.357292,
@@ -42082,7 +42082,7 @@
           "address": 1043088,
           "offset": 153120,
           "size": 1561,
-          "match_percent": 73.286125
+          "match_percent": 74.65029
         },
         {
           "name": "_Z16ResetAICreaturesP7AISYS_s",
@@ -42090,7 +42090,7 @@
           "address": 1044656,
           "offset": 154688,
           "size": 589,
-          "match_percent": 80.798615
+          "match_percent": 85.46528
         },
         {
           "name": "_Z17ActivateCharacterPcP7nuvec_si",
@@ -42154,7 +42154,7 @@
           "address": 1055232,
           "offset": 165264,
           "size": 3219,
-          "match_percent": 39.67442
+          "match_percent": 42.097385
         },
         {
           "name": "_Z13TerrainPlayerP12GameObject_s",
@@ -42162,7 +42162,7 @@
           "address": 1058464,
           "offset": 168496,
           "size": 12323,
-          "match_percent": 25.900364
+          "match_percent": 26.666801
         },
         {
           "name": "_Z13AnimatePlayerP12GameObject_s",
@@ -42290,7 +42290,7 @@
           "address": 1091424,
           "offset": 201456,
           "size": 4100,
-          "match_percent": 71.03089
+          "match_percent": 71.26898
         },
         {
           "name": "_ZL17DrawParaphernaliaP12GameObject_s",
@@ -42298,7 +42298,7 @@
           "address": 1095536,
           "offset": 205568,
           "size": 12138,
-          "match_percent": 69.46039
+          "match_percent": 73.942184
         },
         {
           "name": "_Z19DrawGameObjectsDrawi",
@@ -50539,7 +50539,7 @@
           "address": 1849312,
           "offset": 959344,
           "size": 547,
-          "match_percent": 92.46622
+          "match_percent": 94.02027
         },
         {
           "name": "_ZL24GizActions_GoThroughDoorP9GIZFLOW_sP9FLOWBOX_sPPci",
@@ -51932,7 +51932,7 @@
           "address": 5043648,
           "offset": 4153680,
           "size": 6532,
-          "match_percent": 81.96491
+          "match_percent": 82.5921
         },
         {
           "name": "_Z24GizBuildit_SetVisibilityP12GIZBUILDIT_si",
@@ -52347,7 +52347,7 @@
           "address": 4953152,
           "offset": 4063184,
           "size": 2985,
-          "match_percent": 84.76529
+          "match_percent": 86.15537
         },
         {
           "name": "_Z12UpdateMidPosP13GIZMOBLOWUP_s",
@@ -52451,7 +52451,7 @@
           "address": 4961312,
           "offset": 4071344,
           "size": 1935,
-          "match_percent": 87.92544
+          "match_percent": 88.7807
         },
         {
           "name": "_Z15GizmoBlowupDrawPvS_f",
@@ -52954,7 +52954,7 @@
           "address": 1990272,
           "offset": 1100304,
           "size": 1142,
-          "match_percent": 73.81111
+          "match_percent": 74.08518
         },
         {
           "name": "_Z10AddPickupsiiiiP7nuvec_sS0_fiffP12GameObject_siib",
@@ -53997,7 +53997,7 @@
           "address": 4988368,
           "offset": 4098400,
           "size": 302,
-          "match_percent": 84.51316
+          "match_percent": 88.07895
         },
         {
           "name": "_Z18CoinsGoToMainTotalv",
@@ -54379,7 +54379,7 @@
           "address": 4894976,
           "offset": 4005008,
           "size": 187,
-          "match_percent": 85.61818
+          "match_percent": 87.70909
         },
         {
           "name": "_ZL26GizObstacles_StoreProgressPvS_S_",
@@ -54427,7 +54427,7 @@
           "address": 4896608,
           "offset": 4006640,
           "size": 1556,
-          "match_percent": 69.30914
+          "match_percent": 69.6586
         },
         {
           "name": "_Z25GizObstacle_PlayBackwardsP13GIZOBSTACLE_s",
@@ -80738,7 +80738,7 @@
           "address": 4662256,
           "offset": 3772288,
           "size": 1305,
-          "match_percent": 72.21069
+          "match_percent": 72.691826
         },
         {
           "name": "_Z21PortalDoors_ConfigureP11WORLDINFO_sPc",
@@ -81631,7 +81631,7 @@
           "address": 2082688,
           "offset": 1192720,
           "size": 3669,
-          "match_percent": 51.725033
+          "match_percent": 51.997265
         },
         {
           "name": "_Z12PodRacePanelP11WORLDINFO_s",
@@ -81879,7 +81879,7 @@
           "address": 2103792,
           "offset": 1213824,
           "size": 2633,
-          "match_percent": 63.627274
+          "match_percent": 69.66
         },
         {
           "name": "_Z16PodSprintA_PanelP11WORLDINFO_s",
@@ -81895,7 +81895,7 @@
           "address": 2107328,
           "offset": 1217360,
           "size": 255,
-          "match_percent": 80.31884
+          "match_percent": 81.26087
         },
         {
           "name": "_Z17Action_NewSebulbaP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -81903,7 +81903,7 @@
           "address": 2107584,
           "offset": 1217616,
           "size": 1463,
-          "match_percent": 73.6732
+          "match_percent": 74.088234
         },
         {
           "name": "_Z12RetakeD_InitP11WORLDINFO_s",
@@ -84592,7 +84592,7 @@
           "address": 1744512,
           "offset": 854544,
           "size": 2959,
-          "match_percent": 98.11415
+          "match_percent": 98.339226
         },
         {
           "name": "_Z19Hub_LockUnlockDoorsP11WORLDINFO_s",
@@ -84784,7 +84784,7 @@
           "address": 1785920,
           "offset": 895952,
           "size": 3429,
-          "match_percent": 74.403206
+          "match_percent": 75.01068
         },
         {
           "name": "_Z16MenuDrawEpisodesP6MENU_s",
@@ -85127,7 +85127,7 @@
           "address": 1213776,
           "offset": 323808,
           "size": 5414,
-          "match_percent": 63.48606
+          "match_percent": 64.16636
         },
         {
           "name": "_Z18StoreSceneProgressP8nugscn_sP15SCENEPROGRESS_si",
@@ -85286,7 +85286,7 @@
           "address": 2359728,
           "offset": 1469760,
           "size": 276,
-          "match_percent": 93.953125
+          "match_percent": 99.96875
         },
         {
           "name": "_Z25BountyHunterPursuitC_InitP11WORLDINFO_s",
