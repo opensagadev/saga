@@ -1450,7 +1450,7 @@ static void LightSabreStreakCode(GameObject_s *object, i32 blade, i32 effect) {
         if ((object->apiobj.field_0x27c != -1) && Cheat_IsOn(25)) {
             object->blade_states[blade] = 0;
             colour = 0;
-        } else if (object->apiobj.field_0x27c != -1 && (Player_HasPurpleForce(object) != 0)) {
+        } else if (Player_HasPurpleForce(object) != 0 && object->apiobj.field_0x27c != -1) {
             object->blade_states[blade] = 3;
             colour = 3;
         } else if (object->id == id_GRIEVOUS && ((blade == 3 || blade == 0) != 0)) {
@@ -2083,8 +2083,8 @@ static void PooCode(GameObject_s *object) {
                     }
                 }
             }
-        } else if ((object->pad_gamepad->buttons_pressed & GAMEPAD_SPECIAL) != 0 &&
-                   static_cast<i8>(game_character->flags_094[3]) < 0 && object->character_context == -1 &&
+        } else if (object->character_context == -1 && static_cast<i8>(game_character->flags_094[3]) < 0 &&
+                   (object->pad_gamepad->buttons_pressed & GAMEPAD_SPECIAL) != 0 &&
                    object->apiobj.field_0x27d != 0 && object->apiobj.player_controlled &&
                    (Cheat[1].enabled != 0 || Cheat[9].enabled != 0)) {
             object->character_context = 0x37;
@@ -5262,8 +5262,8 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
                         NewRumble(object->pad_gamepad->pad, 0.35f, 0);
                     }
                     object->context_animation = object->queued_context_animation + object->combo_branch;
-                    object->combo_input_latched = 0;
                     object->field_0xe20 |= 0x40;
+                    object->combo_input_latched = 0;
                     object->context_flags &= ~0x50;
                 } else {
                     SetComboOpponent(object, 1.0f, 1, 0);
@@ -5298,8 +5298,8 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
                             object->field_0xe20 &= ~0x40;
                     }
                     object->context_animation = object->queued_context_animation + object->combo_branch;
-                    object->combo_input_latched = 0;
                     object->field_0xe20 |= 0x40;
+                    object->combo_input_latched = 0;
                     object->context_flags &= ~0x50;
                 }
             } else {
@@ -5475,8 +5475,8 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
                 if ((object->apiobj.flags_low & 0x80) != 0)
                     Hint_SetComplete(0x5dd);
             } else if (object->incoming_part != NULL) {
-                object->blocked_bolt = NULL;
                 object->block_attacker = NULL;
+                object->blocked_bolt = NULL;
                 object->blocked_part = object->incoming_part;
                 object->blocked_attack_stage = 0;
                 object->context_animation_timer = 0.3f;
@@ -5511,12 +5511,12 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
         object->queued_context_animation = action;
         object->context_animation = action;
         object->field_0xe22 |= GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION;
-        object->field_0xe20 |= GAMEOBJECT_E20_FLAG_COMBO_MOVEMENT;
         object->context_flags &= GAMEOBJECT_CONTEXT_FLAGS_COMBO_START_RETAIN_MASK;
+        object->field_0xe20 |= GAMEOBJECT_E20_FLAG_COMBO_MOVEMENT;
         object->combo_alternate = alternate;
         object->combo_branch = 0;
-        object->combo_input_latched = 0;
         object->weapon_scale = 1.0f;
+        object->combo_input_latched = 0;
         object->weapon_scale_state = WEAPON_SCALE_IDLE;
         object->apiobj.velocity.y = 0.0f;
         if (object->id != id_IMPERIALGUARD)
@@ -5527,7 +5527,7 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
         }
     }
 combo_finished:
-    if (object->weapon_scale == 1.0f && (object->field_0xe22 & 8) == 0 && object->character_context == 5 &&
+    if (object->weapon_scale == 1.0f && object->character_context == 5 && (object->field_0xe22 & 8) == 0 &&
         (object->context_flags & 4) != 0)
         object->field_0xe22 |= 8;
 }
@@ -10313,43 +10313,32 @@ void Animate_JEDI(GameObject_s *object) {
             JumpAnimCode(object);
         } else if (UseFallAnim(object) != 0) {
             packet.requested_animation = CHARACTER_ANIMATION_FALL;
-        } else {
-            switch (object->character_context) {
-                case CHARACTER_CONTEXT_FORCE_PUSH:
-                    if ((object->action_flags & GAMEOBJECT_ACTION_FLAG_FORCE_PUSH_WEAPON_IDLE_MASK) != 0) {
-                        JediWeaponIdle(object);
-                    } else {
-                        packet.requested_animation =
-                            object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_ALT_WEAPON_IDLE] != NULL
-                                ? CHARACTER_ANIMATION_ALT_WEAPON_IDLE
-                                : CHARACTER_ANIMATION_WEAPON_IDLE;
-                    }
-                    break;
-                case CHARACTER_CONTEXT_FORCE_DEFLECT:
-                case CHARACTER_CONTEXT_FORCE_THROW:
-                case CHARACTER_CONTEXT_FORCE:
-                    JediWeaponIdle(object);
-                    break;
-                default:
-                    if (packet.requested_animation != CHARACTER_ANIMATION_FALL) {
-                        GAMEPAD_s *pad = object->pad_gamepad;
-                        if ((pad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 && pad->input_magnitude > 0.0f) {
-                            if (object->id == id_YODA || object->id == id_YODAGHOST) {
-                                packet.requested_animation = CHARACTER_ANIMATION_SABER_TIPTOE;
-                            } else {
-                                const GAMECHARACTERDATA *game_character =
-                                    object->apiobj.character_data->game_character;
-                                const i32 allow_tiptoe =
-                                    (game_character->flags_090 & GAMECHARACTER_FLAG_DISABLE_TIPTOE) == 0 ? 1 : 0;
-                                MoveAnim_Manage(object, pad->input_magnitude, allow_tiptoe, 1);
-                            }
-                        } else if (((object->field_0xe22 & GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION) != 0 ||
-                                    object->weapon_scale_state == WEAPON_SCALE_EXTENDING) &&
-                                   object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_ALT_IDLE] != NULL) {
-                            packet.requested_animation = CHARACTER_ANIMATION_ALT_IDLE;
-                        }
-                    }
-                    break;
+        } else if (object->character_context == CHARACTER_CONTEXT_FORCE_PUSH &&
+                   (object->action_flags & GAMEOBJECT_ACTION_FLAG_FORCE_PUSH_WEAPON_IDLE_MASK) == 0) {
+            packet.requested_animation =
+                object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_ALT_WEAPON_IDLE] != NULL
+                    ? CHARACTER_ANIMATION_ALT_WEAPON_IDLE
+                    : CHARACTER_ANIMATION_WEAPON_IDLE;
+        } else if (object->character_context == CHARACTER_CONTEXT_FORCE_PUSH ||
+                   object->character_context == CHARACTER_CONTEXT_FORCE_DEFLECT ||
+                   object->character_context == CHARACTER_CONTEXT_FORCE_THROW ||
+                   object->character_context == CHARACTER_CONTEXT_FORCE) {
+            JediWeaponIdle(object);
+        } else if (packet.requested_animation != CHARACTER_ANIMATION_FALL) {
+            GAMEPAD_s *pad = object->pad_gamepad;
+            if ((pad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 && pad->input_magnitude > 0.0f) {
+                if (object->id == id_YODA || object->id == id_YODAGHOST) {
+                    packet.requested_animation = CHARACTER_ANIMATION_SABER_TIPTOE;
+                } else {
+                    const GAMECHARACTERDATA *game_character = object->apiobj.character_data->game_character;
+                    const i32 allow_tiptoe =
+                        (game_character->flags_090 & GAMECHARACTER_FLAG_DISABLE_TIPTOE) == 0 ? 1 : 0;
+                    MoveAnim_Manage(object, pad->input_magnitude, allow_tiptoe, 1);
+                }
+            } else if (((object->field_0xe22 & GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION) != 0 ||
+                        object->weapon_scale_state == WEAPON_SCALE_EXTENDING) &&
+                       object->apiobj.character_model->model_data_b[CHARACTER_ANIMATION_ALT_IDLE] != NULL) {
+                packet.requested_animation = CHARACTER_ANIMATION_ALT_IDLE;
             }
         }
 
