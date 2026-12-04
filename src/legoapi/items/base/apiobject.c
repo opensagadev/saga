@@ -39,6 +39,10 @@ static f32 MAXFORCEAPART = 0.666f;
 static i32 AnimBlendMode = 1;
 static ACTIONINFO_s *APIActionInfo;
 static EXTRAACTIONDATA_s *APIExtraActionData;
+
+MAKELAYERLISTFN MakeLayerList = MakeLayerList_Index;
+i32 DRAWCMODELCALLS = 0;
+
 APICHARACTERSYS *apicharsys;
 extern "C" {
     i32 apiloadcharactermodels_append = 0;
@@ -2980,7 +2984,7 @@ extern "C" {
                     cdata->bounds_min_y = -0.5f;
                     cdata->bounds_max_y = 0.5f;
                     cdata->model_scale = 1.0f;
-                    cdata->flags = cdata->flags & 0xfe;
+                    cdata->has_scene_element = 0;
                     cdata->field20_0x42 = -1;
                     cdata->ai_path_capabilities = 0;
                     cdata->field22_0x48 = 0;

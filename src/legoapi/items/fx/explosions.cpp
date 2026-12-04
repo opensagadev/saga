@@ -58,6 +58,9 @@
 #include "legoapi/lib/camera.h"
 #include "legoapi/misc/utilities.h"
 
+EXPLOSION Explosion[8] = {};
+i32 i_explosion = 0;
+
 void ResetExplosions() {
     memset(Explosion, 0, sizeof(Explosion));
     i_explosion = 0;

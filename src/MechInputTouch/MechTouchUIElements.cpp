@@ -1291,7 +1291,7 @@ void MechTouchUITagButton::Process(float dt) {
 }
 
 bool ClickToPressStartGestureTracker::OnClick(GameObject_s &, TouchHolder &) {
-    GamePad[0].buttons_down_08 |= GAMEPAD_START;
+    GamePad[0].buttons_pressed |= GAMEPAD_START;
     MechSystems::SkipTextScroll = 1;
     return true;
 }

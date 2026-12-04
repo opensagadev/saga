@@ -73,6 +73,8 @@
 
 static i32 gExplodeInitialised = 1;
 
+i32 highallocaddr = 0;
+
 char *implode_inbuffer;
 char *implode_outbuffer;
 usize implode_origsize;
@@ -140,7 +142,6 @@ static i32 totalloc;
 
 extern "C" {
     void *NuMem_Heap;
-    extern i32 highallocaddr;
 }
 
 void memmove(void *dest, const void *source, i32 size);
