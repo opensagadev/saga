@@ -44,6 +44,9 @@
 // Filesystem paths; the Android documents selection is cached after first use.
 // ---------------------------------------------------------------------------
 
+u8 Controller_iOSFirmwareSupportsMFIGamepad;
+u8 Controller_IOSMFIControllerPausePressed;
+u8 Controller_IOSMFIControllerConnected;
 char g_internalPath[256];
 
 // Native diagnostics supply a strong host-configured documents-path override.
@@ -91,11 +94,13 @@ i32 g_mainThread;
 i32 g_contextLockDepth;
 i32 g_glContextMutex;
 i64 g_renderStartTime;
+i32 g_renderCallbackStartCount;
 
 void (*NuSoundAppTerminateCallback)(void) = NULL;
 
 extern "C" {
     // Locale string is owned by the Android/JNI TU; cache only its index here.
+    u8 flipflop = 1;
     i32 g_languageIndex = -1; // original .data @0x616b80
 
 #include "nu2api/nucore/nucore_plain_types.h"

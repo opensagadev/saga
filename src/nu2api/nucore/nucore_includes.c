@@ -140,6 +140,7 @@ static unsigned char *len;
 static NUMEMALLOCATION *alloc_list;
 static NUMEMEXTERNAL *memexternal;
 static NUMEMEXTERNAL memext;
+static i32 alloccnt;
 static NUMEMDISCARDABLE *discardbuff;
 static isize peakallocaddr;
 static i32 totalloc;
