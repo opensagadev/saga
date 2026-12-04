@@ -3616,69 +3616,71 @@ i32 MovePlayer_CIRCLE(GameObject_s *object) {
     GAMEPAD_s *pad = object->pad_gamepad;
     if (object->apiobj.field_0x27c == -1)
         return 0;
-    if (!CircleLevel(world->current_level) || world->sock_sys == NULL || object->sock_position.location.sock == -1)
-        return 0;
-    object->field_0x1086 = 3;
-    u16 heading = world->sock_sys->sock[object->sock_position.location.sock].input_yaw +
-                  object->sock_position.midpoint_rotation.y;
-    object->current_input_angle = heading + pad->input_angle;
-    object->field_0xe22 |= GAMEOBJECT_E22_FLAG_INPUT_ANGLE_VALID;
-    object->apiobj.movement_facing_angle = heading;
-    object->apiobj.facing_angle = SeekRot(object->apiobj.facing_angle, heading, 8.0f);
-    object->apiobj.field_0x276 = object->apiobj.facing_angle;
-    object->movement_lean_angle = SeekRot(object->movement_lean_angle,
-                                          static_cast<u16>(static_cast<i32>(5461.0f * pad->input_direction_z)), 8.0f);
-    GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
-    f32 seek_rate = data->velocity_seek_rate;
-    if (object->character_context == 0x23 || object->character_context == 0x24) {
-        object->target_velocity = {0.0f, 0.0f, 0.0f};
-    } else if (object->field_0xe20 & 0x20) {
-        GameObject_s *vehicle;
-        MoveInactiveVehicle(object, 0, &vehicle);
-        if (vehicle != NULL) {
-            object->apiobj.field_0x276 = vehicle->apiobj.field_0x276;
-            object->apiobj.movement_facing_angle = vehicle->apiobj.field_0x276;
-            object->apiobj.facing_angle = vehicle->apiobj.field_0x276;
-            object->apiobj.velocity = vehicle->apiobj.velocity;
-            object->field_0xdc8 = vehicle->field_0xdc8;
-            object->movement_lean_angle = 0;
-            object->tertiary_lean_angle = 0;
-            object->secondary_lean_angle = 0;
-            object->apiobj.pitch_angle = 0;
-            object->apiobj.roll_angle = 0;
-        }
-        return 1;
-    } else {
-        object->target_velocity.y = 0.0f;
-        if (object->apiobj.movement_direction.x != 0.0f || object->apiobj.movement_direction.z != 0.0f) {
-            object->target_velocity.x = object->apiobj.movement_direction.x;
-            object->target_velocity.z = object->apiobj.movement_direction.z;
-            object->apiobj.movement_direction.x = 0.0f;
-            object->apiobj.movement_direction.z = 0.0f;
-        } else {
-            object->target_velocity.z = 0.0f;
-            object->target_velocity.x =
-                pad->input_magnitude > 0.0f ? pad->input_magnitude * pad->input_direction_z : 0.0f;
-            if (object->field_0x1024 > 0.0f && object->flicker_kind != 0) {
-                f32 maximum = 1.5f * data->run_speed;
-                f32 impulse = (object->field_0x1024 / 0.4f) * maximum;
-                if (object->flicker_kind == 3) {
-                    object->target_velocity.x = object->target_velocity.x * 0.5f - impulse;
-                    if (-maximum > object->target_velocity.x)
-                        object->target_velocity.x = -maximum;
-                } else {
-                    f32 speed = object->target_velocity.x * 0.5f + impulse;
-                    object->target_velocity.x = maximum < speed ? maximum : speed;
-                }
+    if (CircleLevel(world->current_level) && world->sock_sys != NULL && object->sock_position.location.sock != -1) {
+        object->field_0x1086 = 3;
+        u16 heading = object->sock_position.midpoint_rotation.y +
+                      world->sock_sys->sock[object->sock_position.location.sock].input_yaw;
+        object->current_input_angle = heading + pad->input_angle;
+        object->field_0xe22 |= GAMEOBJECT_E22_FLAG_INPUT_ANGLE_VALID;
+        object->apiobj.movement_facing_angle = heading;
+        object->apiobj.facing_angle = SeekRot(object->apiobj.facing_angle, heading, 8.0f);
+        object->apiobj.field_0x276 = object->apiobj.facing_angle;
+        object->movement_lean_angle =
+            SeekRot(object->movement_lean_angle, static_cast<u16>(static_cast<i32>(5461.0f * pad->input_direction_z)),
+                    8.0f);
+        GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
+        f32 seek_rate = data->velocity_seek_rate;
+        if (object->character_context == 0x23 || object->character_context == 0x24) {
+            object->target_velocity = {0.0f, 0.0f, 0.0f};
+        } else if (object->field_0xe20 & 0x20) {
+            GameObject_s *vehicle;
+            MoveInactiveVehicle(object, 0, &vehicle);
+            if (vehicle != NULL) {
+                object->apiobj.field_0x276 = vehicle->apiobj.field_0x276;
+                object->apiobj.movement_facing_angle = vehicle->apiobj.field_0x276;
+                object->apiobj.facing_angle = vehicle->apiobj.field_0x276;
+                object->apiobj.velocity = vehicle->apiobj.velocity;
+                object->field_0xdc8 = vehicle->field_0xdc8;
+                object->movement_lean_angle = 0;
+                object->tertiary_lean_angle = 0;
+                object->secondary_lean_angle = 0;
+                object->apiobj.pitch_angle = 0;
+                object->apiobj.roll_angle = 0;
             }
-            KeepVehicleOnScreen(object, 1, 0, 0);
-            NuVecRotateY(&object->target_velocity, &object->target_velocity, heading);
+            return 1;
+        } else {
+            object->target_velocity.y = 0.0f;
+            if (object->apiobj.movement_direction.x != 0.0f || object->apiobj.movement_direction.z != 0.0f) {
+                object->target_velocity.x = object->apiobj.movement_direction.x;
+                object->target_velocity.z = object->apiobj.movement_direction.z;
+                object->apiobj.movement_direction.x = 0.0f;
+                object->apiobj.movement_direction.z = 0.0f;
+            } else {
+                object->target_velocity.x =
+                    pad->input_magnitude > 0.0f ? pad->input_magnitude * pad->input_direction_z : 0.0f;
+                if (object->field_0x1024 > 0.0f && object->flicker_kind != 0) {
+                    f32 maximum = 1.5f * data->run_speed;
+                    f32 impulse = (object->field_0x1024 / 0.4f) * maximum;
+                    if (object->flicker_kind == 3) {
+                        object->target_velocity.x = object->target_velocity.x * 0.5f - impulse;
+                        if (-maximum > object->target_velocity.x)
+                            object->target_velocity.x = -maximum;
+                    } else {
+                        f32 speed = object->target_velocity.x * 0.5f + impulse;
+                        object->target_velocity.x = maximum < speed ? maximum : speed;
+                    }
+                }
+                object->target_velocity.z = 0.0f;
+                KeepVehicleOnScreen(object, 1, 0, 0);
+                NuVecRotateY(&object->target_velocity, &object->target_velocity, heading);
+            }
+            ForceTowardsMid(object);
         }
-        ForceTowardsMid(object);
+        object->apiobj.velocity.x = SeekValF(object->apiobj.velocity.x, object->target_velocity.x, seek_rate);
+        object->apiobj.velocity.z = SeekValF(object->apiobj.velocity.z, object->target_velocity.z, seek_rate);
+        return 1;
     }
-    object->apiobj.velocity.x = SeekValF(object->apiobj.velocity.x, object->target_velocity.x, seek_rate);
-    object->apiobj.velocity.z = SeekValF(object->apiobj.velocity.z, object->target_velocity.z, seek_rate);
-    return 1;
+    return 0;
 }
 
 // Original: 2,011 bytes.
