@@ -341,8 +341,6 @@ GLuint loadDefaultTexture(GLuint texture, GLint level, GLsizei size, GLenum text
     return textures[0];
 }
 
-// PVR metadata records are packed, so their u32 fields can sit at any alignment.
-typedef u32 __attribute__((aligned(1), may_alias)) pvr_unaligned_u32;
 
 GLuint NuIOS_CreateGLTexFromPVRInMemory(void *data, i32 *out_width, i32 *out_height) {
     extern bool comeFromHash;
@@ -371,10 +369,11 @@ GLuint NuIOS_CreateGLTexFromPVRInMemory(void *data, i32 *out_width, i32 *out_hei
         u8 *record = metadata_start;
         while (record < pixels) {
             const usize remaining = pixels - record;
-            if (remaining < 12 || *(const pvr_unaligned_u32 *)(record + 8) > remaining - 12) {
+            if (remaining < 12 || *(const u32 *)(record + 8) > remaining - 12) {
                 break;
             }
-            if (*(const pvr_unaligned_u32 *)record == 0x03525650 && *(const pvr_unaligned_u32 *)(record + 4) == 2 && *(const pvr_unaligned_u32 *)(record + 8) == 6) {
+            if (*(const u32 *)record == 0x03525650 && *(const u32 *)(record + 4) == 2 &&
+                *(const u32 *)(record + 8) == 6) {
                 const u8 *metadata = record + 12;
                 switch (metadata[0]) {
                     case 'X':
@@ -502,7 +501,7 @@ GLuint NuIOS_CreateGLTexFromPVRInMemory(void *data, i32 *out_width, i32 *out_hei
                         break;
                 }
             }
-            record += *(const pvr_unaligned_u32 *)(record + 8) + 12;
+            record += *(const u32 *)(record + 8) + 12;
         }
     }
 
@@ -1222,8 +1221,6 @@ GLuint NuIOS_CreateGLTexFromFile(const char *filename) {
 GLuint NuIOS_CreateGLTexFromHash(u32 hash) {
     char filename[0x10c];
     GLuint texture;
-    const char *extension;
-
     comeFromHash = true;
     g_textureHash = hash;
     if (hash == 0x280145f0) {
@@ -1245,19 +1242,21 @@ GLuint NuIOS_CreateGLTexFromHash(u32 hash) {
             }
             break;
         case ANDROID_S3TC_PLATFORM:
-            extension = "S3TC";
-            goto load_dds_format;
-        case ANDROID_ETC1_PLATFORM: {
-            extension = "ETC1";
-        load_dds_format:
-            sprintf(filename, "SHAREDTEXTURES/0X%08X.%s", hash, extension);
+            sprintf(filename, "SHAREDTEXTURES/0X%08X.%s", hash, "S3TC");
             texture = NuIOS_CreateGLTexFromPlatfomSpecificFile(filename);
             if (texture == 0) {
                 sprintf(filename, "SHAREDTEXTURES/0X%08X.%s", hash, "PVRNC");
                 texture = NuIOS_CreateGLTexFromPlatfomSpecificForecPVR(filename);
             }
             break;
-        }
+        case ANDROID_ETC1_PLATFORM:
+            sprintf(filename, "SHAREDTEXTURES/0X%08X.%s", hash, "ETC1");
+            texture = NuIOS_CreateGLTexFromPlatfomSpecificFile(filename);
+            if (texture == 0) {
+                sprintf(filename, "SHAREDTEXTURES/0X%08X.%s", hash, "PVRNC");
+                texture = NuIOS_CreateGLTexFromPlatfomSpecificForecPVR(filename);
+            }
+            break;
         default:
             sprintf(filename, "SHAREDTEXTURES/0X%08X.%s", hash, "PVR");
             texture = NuIOS_CreateGLTexFromPlatfomSpecificFile(filename);
