@@ -33,7 +33,7 @@ EPISODEDATA *Episodes_ConfigureList(char *file, VARIPTR *bufferStart, VARIPTR *b
     }
 
     i32 count = 0;
-    i32 in_episode = 0;
+    bool in_episode = false;
     EPISODEDATA *episode = (EPISODEDATA *)ALIGN((usize)bufferStart->void_ptr, 4);
     bufferStart->void_ptr = (void *)episode;
     EPISODEDATA *list = episode;
@@ -46,7 +46,7 @@ EPISODEDATA *Episodes_ConfigureList(char *file, VARIPTR *bufferStart, VARIPTR *b
 
         if (in_episode) {
             if (NuStrICmp(fp->word_buf, "episode_end") == 0) {
-                in_episode = 0;
+                in_episode = false;
                 if (episode->area_count != 0) {
                     count++;
                     episode++;
@@ -86,7 +86,7 @@ EPISODEDATA *Episodes_ConfigureList(char *file, VARIPTR *bufferStart, VARIPTR *b
             episode->text_id = -1;
             episode->area_count = 0;
             episode->index = (u8)count;
-            in_episode = 1;
+            in_episode = true;
         }
     }
 

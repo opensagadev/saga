@@ -87,20 +87,6 @@ NuMemoryManager *NuMemory::GetThreadMem() {
     return this->mem1_manager;
 }
 
-NuMemoryManager *NuMemory::SetThreadMem(NuMemoryManager *manager) {
-    NuThreadBase *thread;
-    void *storage;
-
-    InitalizeThreadLocalStorage();
-
-    thread = NuCore::m_threadManager->GetCurrentThread();
-
-    storage = thread->GetLocalStorage(this->tls_index);
-    thread->SetLocalStorage(this->tls_index, manager);
-
-    return (NuMemoryManager *)storage;
-}
-
 static char g_memoryBuffer[0x10000];
 
 NuMemory *NuMemoryGet() {
@@ -122,6 +108,10 @@ void NuMemory::InitalizeThreadLocalStorage() {
     if (this->tls_index == -1 && NuCore::m_threadManager != NULL) {
         this->tls_index = NuCore::m_threadManager->AllocTLS();
     }
+}
+
+void NuMemory::SetSoakTestMode() {
+    in_soak_test_mode = true;
 }
 
 i32 NuMemory::FixedPoolEventHandler::AllocatePage(NuMemoryPool *pool, u32 _unknown, u32 _unknown2,
@@ -175,6 +165,30 @@ void NuMemory::DynamicPoolEventHandler::FreeLargeBlock(NuMemoryPool *pool, void 
     NuMemoryGet()->GetThreadMem()->BlockFree(ptr, 0);
 }
 
+NuMemoryManager *NuMemory::SetThreadMem(NuMemoryManager *manager) {
+    NuThreadBase *thread;
+    void *storage;
+
+    InitalizeThreadLocalStorage();
+
+    thread = NuCore::m_threadManager->GetCurrentThread();
+
+    storage = thread->GetLocalStorage(this->tls_index);
+    thread->SetLocalStorage(this->tls_index, manager);
+
+    return (NuMemoryManager *)storage;
+}
+
+u32 NuMemory::MoveFreeMem2IntoMem1() {
+    u32 size = mem2_manager->CalculateLargestFragmentSize();
+    if (size != 0) {
+        void *page = mem2_manager->_BlockAlloc(size, 4, 0,
+                                               "i:/SagaTouch-Android_9176564/nu2api.2013/numemory/numemory.cpp:487", 0);
+        mem1_manager->AddPage(page, size, false);
+    }
+    return size;
+}
+
 NuMemoryManager *NuMemory::CreateMemoryManager(NuMemoryManager::IEventHandler *event_handler, const char *name) {
     NuMemoryManager *manager = (NuMemoryManager *)GetThreadMem()->_BlockAlloc(
         sizeof(NuMemoryManager), 4, 0, "i:/SagaTouch-Android_9176564/nu2api.2013/numemory/numemory.cpp:501", 0);
@@ -186,11 +200,9 @@ NuMemoryManager *NuMemory::CreateMemoryManager(NuMemoryManager::IEventHandler *e
     return manager;
 }
 
-NuMemoryPool *NuMemory::CreateDynamicMemoryPool(u32 size, const char *name) {
-    NuMemoryPool *pool = static_cast<NuMemoryPool *>(GetThreadMem()->_BlockAlloc(
-        sizeof(NuMemoryPool), 4, 0, "i:/SagaTouch-Android_9176564/nu2api.2013/numemory/numemory.cpp:539", 0));
-    new (pool) NuMemoryPool(dynamic_pool_event_handler, size, name);
-    return pool;
+void NuMemory::DestroyMemoryManager(NuMemoryManager *manager) {
+    manager->~NuMemoryManager();
+    GetThreadMem()->BlockFree(manager, 0);
 }
 
 NuMemoryPool *NuMemory::CreateFixedMemoryPool(u32 size, u32 block_size, const char *name) {
@@ -212,28 +224,16 @@ NuMemoryPool *NuMemory::CreateMemoryPool(NuMemoryPool::IEventHandler *handler, u
     return pool;
 }
 
-void NuMemory::DestroyMemoryManager(NuMemoryManager *manager) {
-    manager->~NuMemoryManager();
-    GetThreadMem()->BlockFree(manager, 0);
+NuMemoryPool *NuMemory::CreateDynamicMemoryPool(u32 size, const char *name) {
+    NuMemoryPool *pool = static_cast<NuMemoryPool *>(GetThreadMem()->_BlockAlloc(
+        sizeof(NuMemoryPool), 4, 0, "i:/SagaTouch-Android_9176564/nu2api.2013/numemory/numemory.cpp:539", 0));
+    new (pool) NuMemoryPool(dynamic_pool_event_handler, size, name);
+    return pool;
 }
 
 void NuMemory::DestroyMemoryPool(NuMemoryPool *pool) {
     pool->~NuMemoryPool();
     GetThreadMem()->BlockFree(pool, 0);
-}
-
-u32 NuMemory::MoveFreeMem2IntoMem1() {
-    u32 size = mem2_manager->CalculateLargestFragmentSize();
-    if (size != 0) {
-        void *page = mem2_manager->_BlockAlloc(size, 4, 0,
-                                               "i:/SagaTouch-Android_9176564/nu2api.2013/numemory/numemory.cpp:487", 0);
-        mem1_manager->AddPage(page, size, false);
-    }
-    return size;
-}
-
-void NuMemory::SetSoakTestMode() {
-    in_soak_test_mode = true;
 }
 
 typedef struct NUHEAPBLOCK NUHEAPBLOCK;

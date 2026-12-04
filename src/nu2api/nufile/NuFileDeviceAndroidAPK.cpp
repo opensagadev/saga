@@ -17,6 +17,7 @@
 #include "java/asset_manager.h"
 #include "java/android.h"
 
+NuFileDeviceAndroidAPK *g_apkFileDevice;
 NuFileAndroidAPK *NuFileAndroidAPK::ms_fileId[0x400];
 
 NuFileDeviceAndroidAPK::~NuFileDeviceAndroidAPK() {
