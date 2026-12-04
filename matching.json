@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.25378,
+    "fuzzy_match_percent": 86.26726,
     "total_code": "4722419",
-    "matched_code": "770518",
-    "matched_code_percent": 16.316172,
+    "matched_code": "771857",
+    "matched_code_percent": 16.344526,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7586,
-    "matched_functions_percent": 56.363773,
+    "matched_functions": 7595,
+    "matched_functions_percent": 56.430645,
     "total_units": 1
   },
   "text": {
@@ -36284,7 +36284,7 @@
           "address": 5195376,
           "offset": 4305408,
           "size": 1185,
-          "match_percent": 83.84496
+          "match_percent": 83.4186
         }
       ]
     },
@@ -36307,7 +36307,7 @@
           "address": 4814880,
           "offset": 3924912,
           "size": 100,
-          "match_percent": 87.29412
+          "match_percent": 100.0
         },
         {
           "name": "_Z16RegenerateHeartsP12GameObject_s",
@@ -36339,7 +36339,7 @@
           "address": 4815296,
           "offset": 3925328,
           "size": 116,
-          "match_percent": 85.17242
+          "match_percent": 100.0
         }
       ]
     },
@@ -36527,7 +36527,7 @@
           "address": 5222880,
           "offset": 4332912,
           "size": 2147,
-          "match_percent": 97.25553
+          "match_percent": 97.167076
         },
         {
           "name": "_Z19SuperCarry_PossibleP12GameObject_si",
@@ -43354,6 +43354,14 @@
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/charconfig.o",
       "functions": [
         {
+          "name": "_ZL19CC_SetAnimMiscFlagsP8nufpar_sP10ANIMLIST_st.isra.5",
+          "demangled_name": "CC_SetAnimMiscFlags(nufpar_s*, ANIMLIST_s*, unsigned short) [clone .isra.5]",
+          "address": 891624,
+          "offset": 1656,
+          "size": 84,
+          "match_percent": 99.96667
+        },
+        {
           "name": "_GLOBAL__sub_I_charconfig.cpp",
           "demangled_name": "_GLOBAL__sub_I_charconfig.cpp",
           "address": 917520,
@@ -46204,7 +46212,7 @@
           "address": 4882480,
           "offset": 3992512,
           "size": 148,
-          "match_percent": 91.5625
+          "match_percent": 100.0
         },
         {
           "name": "_Z27GameAnimSys_GetProgressDatai",
@@ -46268,7 +46276,7 @@
           "address": 4883392,
           "offset": 3993424,
           "size": 211,
-          "match_percent": 78.21918
+          "match_percent": 84.0411
         },
         {
           "name": "_Z28GameAnimSet_CreateObjectPoolP9variptr_uS0_ii",
@@ -46380,7 +46388,7 @@
           "address": 4887056,
           "offset": 3997088,
           "size": 55,
-          "match_percent": 74.7619
+          "match_percent": 100.0
         },
         {
           "name": "_Z24GameAnimSet_SetRepeatingP13GAMEANIMSET_si",
@@ -46460,7 +46468,7 @@
           "address": 4888192,
           "offset": 3998224,
           "size": 173,
-          "match_percent": 54.307693
+          "match_percent": 56.51923
         },
         {
           "name": "_Z25GameAnimSet_GetVisibilityP13GAMEANIMSET_s",
@@ -46611,7 +46619,7 @@
           "address": 1351008,
           "offset": 461040,
           "size": 5689,
-          "match_percent": 57.558796
+          "match_percent": 57.69238
         },
         {
           "name": "_ZL13JediLightCodeP12GameObject_s",
@@ -46651,7 +46659,7 @@
           "address": 1364864,
           "offset": 474896,
           "size": 2334,
-          "match_percent": 83.4897
+          "match_percent": 83.66361
         },
         {
           "name": "_Z20ForceNextShootTargetR19MechObjectInterface",
@@ -47083,7 +47091,7 @@
           "address": 1418672,
           "offset": 528704,
           "size": 486,
-          "match_percent": 75.85981
+          "match_percent": 77.4486
         },
         {
           "name": "_Z10PopBalloonP12GameObject_s",
@@ -47395,7 +47403,7 @@
           "address": 1455728,
           "offset": 565760,
           "size": 8481,
-          "match_percent": 54.568428
+          "match_percent": 54.36915
         },
         {
           "name": "_Z9ZapTargetP12GameObject_s",
@@ -51367,7 +51375,7 @@
           "address": 4913392,
           "offset": 4023424,
           "size": 229,
-          "match_percent": 90.346664
+          "match_percent": 100.0
         },
         {
           "name": "_Z21GizmoSysStoreProgressP10GIZMOSYS_sPvi",
@@ -51375,7 +51383,7 @@
           "address": 4913632,
           "offset": 4023664,
           "size": 317,
-          "match_percent": 47.072166
+          "match_percent": 85.49484
         },
         {
           "name": "_Z13GizmoSysResetP10GIZMOSYS_sPvi",
@@ -51383,7 +51391,7 @@
           "address": 4913952,
           "offset": 4023984,
           "size": 285,
-          "match_percent": 44.144444
+          "match_percent": 84.78889
         },
         {
           "name": "_Z19GizmoSysEarlyUpdateP10GIZMOSYS_sPvf",
@@ -51487,7 +51495,7 @@
           "address": 4916688,
           "offset": 4026720,
           "size": 352,
-          "match_percent": 85.51588
+          "match_percent": 100.0
         },
         {
           "name": "_Z12GizmoGetNameP7GIZMO_s",
@@ -51503,7 +51511,7 @@
           "address": 4917120,
           "offset": 4027152,
           "size": 119,
-          "match_percent": 99.5946
+          "match_percent": 100.0
         },
         {
           "name": "_Z14GizmoGetOutputP10GIZMOSYS_sP7GIZMO_sii",
@@ -51567,7 +51575,7 @@
           "address": 4918224,
           "offset": 4028256,
           "size": 183,
-          "match_percent": 72.53425
+          "match_percent": 100.0
         },
         {
           "name": "_Z12GizmoGetGuidP10GIZMOSYS_sP7GIZMO_s",
@@ -53837,7 +53845,7 @@
           "address": 4983104,
           "offset": 4093136,
           "size": 671,
-          "match_percent": 94.543625
+          "match_percent": 97.630875
         },
         {
           "name": "_Z20GizmoPickups_InitSysP16GIZMOPICKUPSYS_s",
@@ -54977,7 +54985,7 @@
           "address": 2013504,
           "offset": 1123536,
           "size": 37,
-          "match_percent": 45.0
+          "match_percent": 100.0
         },
         {
           "name": "_ZL15HatMachine_DrawPvS_f",
@@ -58545,7 +58553,7 @@
           "address": 5093088,
           "offset": 4203120,
           "size": 133,
-          "match_percent": 87.50944
+          "match_percent": 99.962265
         },
         {
           "name": "_Z20Collection_ConfigurePcP9variptr_uS1_",
@@ -59690,7 +59698,7 @@
           "address": 1841056,
           "offset": 951088,
           "size": 2052,
-          "match_percent": 85.67561
+          "match_percent": 85.7
         },
         {
           "name": "_Z25ThermalDetonator_ThrowMomP12GameObject_sP7nuvec_s",
@@ -59698,7 +59706,7 @@
           "address": 1843120,
           "offset": 953152,
           "size": 1065,
-          "match_percent": 90.97345
+          "match_percent": 91.41593
         },
         {
           "name": "_Z25ThermalDetonator_MoveCodeP12GameObject_s",
@@ -60340,7 +60348,7 @@
           "address": 1250112,
           "offset": 360144,
           "size": 506,
-          "match_percent": 93.045456
+          "match_percent": 96.454544
         },
         {
           "name": "_Z17ManageGameObjectsv",
@@ -63291,7 +63299,7 @@
           "address": 2284608,
           "offset": 1394640,
           "size": 126,
-          "match_percent": 78.139534
+          "match_percent": 81.60465
         },
         {
           "name": "_ZL18HoldTag_UpdateHintP6HINT_s",
@@ -90186,7 +90194,7 @@
           "address": 3197856,
           "offset": 2307888,
           "size": 2381,
-          "match_percent": 70.905
+          "match_percent": 72.53333
         },
         {
           "name": "_ZN13GLSLParameter17setElementsMatrixEiiPKf",
@@ -125919,14 +125927,6 @@
       "match_percent": 0.0
     },
     {
-      "name": "_ZL19CC_SetAnimMiscFlagsP8nufpar_sP10ANIMLIST_st.isra.5",
-      "demangled_name": "CC_SetAnimMiscFlags(nufpar_s*, ANIMLIST_s*, unsigned short) [clone .isra.5]",
-      "address": 891624,
-      "offset": 1656,
-      "size": 84,
-      "match_percent": 0.0
-    },
-    {
       "name": "_ZN6squish17CompressAlphaDxt3EPKhiPv",
       "demangled_name": "squish::CompressAlphaDxt3(unsigned char const*, int, void*)",
       "address": 933632,
@@ -129098,8 +129098,8 @@
   "summary": {
     "bazel_units": 361,
     "functions": 13454,
-    "assigned_functions": 12789,
+    "assigned_functions": 12790,
     "ambiguous_functions": 266,
-    "unassigned_functions": 399
+    "unassigned_functions": 398
   }
 }
