@@ -582,8 +582,8 @@ i32 CodeMenu(MENU_s *) {
             timer = 0.125f;
             movesfxlock = 1;
             const i32 next = codechar + 1;
-            codechar = next < 36 ? next : 0;
             codevalid = 0;
+            codechar = next < 36 ? next : 0;
             usercode[col] = codechars[codechar];
             GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
         }
@@ -634,8 +634,8 @@ i32 CodeMenu(MENU_s *) {
             }
         }
         if (cancel) {
-            easesubin = -1;
             slidetimer = 0.125f;
+            easesubin = -1;
             codevalid = 0;
             ExitMenu = 1;
             codechar = 0;
@@ -1769,8 +1769,8 @@ static inline i32 SubItemMenu(MENU_s *menu) {
             AddGameDebris(WORLD->debris_sys, qrand() / 10923 + 76, &pos);
             if (moveitems == 0)
                 moveitems = 1;
-            slidetimer = 0.125f;
             hintdrawwait = 0.2f;
+            slidetimer = 0.125f;
             scrolling = 1;
         }
         if (cancel) {
