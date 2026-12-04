@@ -306,10 +306,10 @@ static void GizActions_PlayObstacle(GIZFLOW_s *flow, FLOWBOX_s *, char **params,
         return;
     }
     if (forwards != 0) {
-        if (snap != 0) {
-            GizObstacle_JumpToEnd(obstacle);
-        } else {
+        if (snap == 0) {
             GizObstacle_PlayForwards(obstacle);
+        } else {
+            GizObstacle_JumpToEnd(obstacle);
         }
     } else if (snap != 0) {
         GizObstacle_JumpToStart(obstacle);
