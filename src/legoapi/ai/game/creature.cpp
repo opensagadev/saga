@@ -2104,20 +2104,19 @@ void KeepOnScreen(GameObject_s *object) {
         f32 count = 0.0f;
         NUVEC response;
         NUVEC normal;
-#define KEEPONSCREEN_GUNSHIP_PLANE(plane_index, rotation)                                                              \
-    if (OnOrInsidePlane(&object->apiobj.collision_position, &PlayPlane[plane_index].point,                             \
-                        &PlayPlane[plane_index].normal, NULL, 0.0f, NULL) != 0) {                                      \
-        NuVecRotateY(&normal, &GunshipANorm, rotation);                                                                \
-        Surface_Deflect(&normal, &object->apiobj.velocity, &response, 0);                                              \
-        response.x += normal.x * push_speed;                                                                           \
-        response.z += normal.z * push_speed;                                                                           \
-        count += 1.0f;                                                                                                 \
-    }
-        KEEPONSCREEN_GUNSHIP_PLANE(3, 0x6000)
-        KEEPONSCREEN_GUNSHIP_PLANE(2, 0xa000)
-        KEEPONSCREEN_GUNSHIP_PLANE(1, 0x2000)
-        KEEPONSCREEN_GUNSHIP_PLANE(4, 0xe000)
-#undef KEEPONSCREEN_GUNSHIP_PLANE
+        static const i32 planes[4] = {3, 2, 1, 4};
+        static const NUANG rotations[4] = {0x6000, 0xa000, 0x2000, 0xe000};
+        for (i32 i = 0; i < 4; ++i) {
+            PLAYPLANE_s &plane = PlayPlane[planes[i]];
+            if (OnOrInsidePlane(&object->apiobj.collision_position, &plane.point, &plane.normal, NULL, 0.0f, NULL) ==
+                0)
+                continue;
+            NuVecRotateY(&normal, &GunshipANorm, rotations[i]);
+            Surface_Deflect(&normal, &object->apiobj.velocity, &response, 0);
+            response.x += normal.x * push_speed;
+            response.z += normal.z * push_speed;
+            count += 1.0f;
+        }
         if (count > 0.0f) {
             const f32 inverse_count = 1.0f / count;
             // The original retains the last response, then divides by the
@@ -2509,7 +2508,7 @@ void MovePlayer(GameObject_s *object) {
 }
 
 void TerrainPlayer(GameObject_s *object) {
-    NUVEC next_position;
+    NUVEC position;
     GAMEPAD_s *const entry_pad = object->pad_gamepad;
     const u8 entry_is_underwater = object->apiobj.is_underwater;
     const u8 entry_intersects_water = object->apiobj.intersects_water;
@@ -2601,10 +2600,10 @@ void TerrainPlayer(GameObject_s *object) {
             if (probe_edge && api.movement_direction.x == 0.0f && api.movement_direction.z == 0.0f &&
                 (api.velocity.x != 0.0f || api.velocity.z != 0.0f)) {
 
-                next_position.x = api.position.x + api.velocity.x * FRAMETIME;
-                next_position.z = api.position.z + api.velocity.z * FRAMETIME;
-                next_position.y = api.position.y;
-                const f32 next_floor = GameShadow(object, &next_position, 5.0f, terrain_mask | 0x1f);
+                position.x = api.position.x + api.velocity.x * FRAMETIME;
+                position.z = api.position.z + api.velocity.z * FRAMETIME;
+                position.y = api.position.y;
+                const f32 next_floor = GameShadow(object, &position, 5.0f, terrain_mask | 0x1f);
                 if (next_floor != 2000000.0f && ShadNorm.y > NuTrigTable[0x238e] &&
                     (player_edge_probe ? api.collision_min.y : api.field_0x218) - next_floor > 0.2f) {
                     object->stopped_at_edge = 1;
@@ -2637,6 +2636,7 @@ void TerrainPlayer(GameObject_s *object) {
               object->character_context != 0x0b && object->character_context != 0x1e);
         api.field_0x1f8 = (api.field_0x1f8 & ~4u) | (perform_motion ? 0u : 4u);
         object->field_0x1084 = 0;
+        NUVEC incoming_velocity = api.velocity;
         const u8 integration_flags = object->field_0xe20;
         // Original 0x102952/0x102bfb carries this byte through the call-free
         // integration selection before setting its terrain-update bit.
@@ -2673,11 +2673,10 @@ void TerrainPlayer(GameObject_s *object) {
                 const i32 object_index =
                     static_cast<u32>(reinterpret_cast<uintptr_t>(object) - reinterpret_cast<uintptr_t>(Obj)) /
                     sizeof(GameObject_s);
-                NUVEC collision_position = api.position;
-                collision_position.y += lower_bound;
+                position = api.position;
+                position.y += lower_bound;
 
                 NUVEC movement;
-                NUVEC incoming_velocity = api.velocity;
                 NuVecScale(&movement, &api.velocity, FRAMETIME);
 
                 // Original 0x1048e9 clears the complete contact metadata word.
@@ -2771,7 +2770,7 @@ void TerrainPlayer(GameObject_s *object) {
                     PlatOnOff(excluded_platforms[i], 0);
                 }
 
-                NewTerrainScaleYMask(&collision_position, &movement, reinterpret_cast<u8 *>(&object->field_0x105c),
+                NewTerrainScaleYMask(&position, &movement, reinterpret_cast<u8 *>(&object->field_0x105c),
                                      object_index,
                                      entry_pad->input_magnitude > 0.0f ? 0.0f : movement_threshold * FRAMETIME,
                                      api.collision_radius, object->collision_y_scale, 0, 0, terrain_mask);
@@ -2799,9 +2798,9 @@ void TerrainPlayer(GameObject_s *object) {
                     object->field_0x1084 = 0;
                 }
                 NuVecScale(&api.velocity, &movement, 1.0f / FRAMETIME);
-                api.position.x = collision_position.x;
-                const f32 updated_y = collision_position.y - object->character_bottom * api.field_0xa8;
-                api.position.z = collision_position.z;
+                api.position.x = position.x;
+                const f32 updated_y = position.y - object->character_bottom * api.field_0xa8;
+                api.position.z = position.z;
                 api.position.y = updated_y;
                 // Original 0x104eb0..0x10501a carries all three headings with the
                 // rotation of the supporting platform.
@@ -2899,7 +2898,7 @@ void TerrainPlayer(GameObject_s *object) {
             // grounding path.  Full swept collision is reserved for path
             // connections whose traversal flags require special collision.
             api.respawn_timer = 0.0f;
-            if (perform_motion) {
+            if ((api.flags_low & 4) == 0) {
                 if (TimingBarSet == 2)
                     TBOPENFN("Ter", 2);
                 object->field_0xe20 |= 2;
@@ -2915,13 +2914,13 @@ void TerrainPlayer(GameObject_s *object) {
                     if (testshadowfix == 0) {
                         api.field_0x218 = GameShadow(object, &api.collision_position, 5.0f, terrain_mask | 0x1f);
                     } else {
-                        NUVEC shadow_position = api.collision_position;
+                        position = api.collision_position;
                         if (api.initial_position.y > api.collision_position.y) {
-                            shadow_position.y = api.initial_position.y;
+                            position.y = api.initial_position.y;
                         } else {
-                            shadow_position.y = api.collision_position.y;
+                            position.y = api.collision_position.y;
                         }
-                        api.field_0x218 = GameShadow(object, &shadow_position, 5.0f, terrain_mask | 0x1f);
+                        api.field_0x218 = GameShadow(object, &position, 5.0f, terrain_mask | 0x1f);
                     }
                     api.supporting_platform_id = static_cast<i16>(NewShadowOnPlatform());
                     GetSurfaceInfo(object, api.field_0x218 != 2000000.0f ? 1 : 0, api.field_0x218);
@@ -3013,7 +3012,7 @@ void TerrainPlayer(GameObject_s *object) {
 
         // Original 0x102a01..0x102a9a handles a moving character platform
         // above the player before dispatching the normal movement callback.
-        if (VehicleArea == 0 && static_cast<i8>(api.flags_low) < 0 && api.supporting_platform_id != -1) {
+        if (VehicleArea == 0 && api.is_player && api.supporting_platform_id != -1) {
             GameObject_s *platform_owner =
                 CharPlatform_FindObjFromPlatID(WORLD->char_platform_sys, api.supporting_platform_id);
             if (platform_owner != NULL) {
@@ -3030,7 +3029,7 @@ void TerrainPlayer(GameObject_s *object) {
                 api.velocity.y = 0.0f;
                 api.flags_low |= 4;
             }
-            if ((api.flags_low & 4) == 0) {
+            if ((api.object_flags & 4) == 0) {
                 ApplyGravity(object, NULL, 0.0f, 0.0f, NULL);
             }
         } else {
@@ -4211,7 +4210,6 @@ static void DrawParaphernalia(GameObject_s *object) {
         }
     }
     GAMECHARACTERDATA_s *config = object->apiobj.character_data->game_character;
-    NUMTX *joints = object->joint_matrices;
     if ((config->flags_094[0] & 1) != 0) {
         if (BonusArea && VehicleArea) {
             CharMiniKit_Draw(object->id, &object->apiobj.field_0xb8, object->field_0x1087, object->field_0x1020,
@@ -4222,7 +4220,7 @@ static void DrawParaphernalia(GameObject_s *object) {
             matrix = config->thingy_locator != -1 &&
                              object->apiobj.character_model->points_of_interest[config->thingy_locator] != NULL &&
                              object->apiobj.model_draw_result
-                         ? joints[config->thingy_locator]
+                         ? object->joint_matrices[config->thingy_locator]
                          : object->apiobj.field_0xb8;
             reflected = object->apiobj.field_0x138;
             CharScene_Draw(WORLD, object->id, &matrix, object->field_0x1088 ? &reflected : NULL);
@@ -4232,10 +4230,11 @@ static void DrawParaphernalia(GameObject_s *object) {
                                                   PickupFlickerFrame % PickUpFlickerFrames < PickUpFlickerTest))) {
             dco_prerotatez = 0xc000;
             DrawObjectOnCharacter(WORLD, object, 0xf0, NULL,
-                                  object->apiobj.character_data->game_character->weapon_shoot_joints[0], -1, joints, 0,
-                                  object->field_0x1054, NULL, NULL, 1.0f, 1.0f);
+                                  object->apiobj.character_data->game_character->weapon_shoot_joints[0], -1,
+                                  object->joint_matrices, 0, object->field_0x1054, NULL, NULL, 1.0f, 1.0f);
         }
     }
+    NUMTX *joints = object->joint_matrices;
     config = object->apiobj.character_data->game_character;
     if (config->uses_weapon_action == 1 && AnimPlaying(&object->apiobj.anim_packet, 0x60, 1, 1)) {
         DrawObjectOnCharacter(WORLD, object, 9, NULL, object->apiobj.character_data->game_character->weapon_joints[0],
@@ -4271,15 +4270,11 @@ static void DrawParaphernalia(GameObject_s *object) {
         const u8 render_reflection = object->field_0x1088;
         const i32 locator = shield_config->shield_locator;
         f32 scale;
-        bool show;
-        if (object->field_0xe37 != 0 || (shield_config->field_0xf5 == 0) || !(object->timer_d28 > 0.0f)) {
+        if (object->field_0xe37 != 0 || (shield_config->field_0xf5 == 0) || !(object->timer_d28 > 0.0f))
             scale = object->field_0xd24;
-            show = !(scale <= 0.0f);
-        } else {
-            scale = 1.0f;
-            show = (GameTimer.update_count & 3) < 2;
-        }
-        if (show != 0) {
+        else
+            scale = (GameTimer.update_count & 3) < 2 ? 1.0f : 0.0f;
+        if (!(scale <= 0.0f)) {
             NUVEC scaling = {scale, scale, scale};
             NuMtxSetScale(&shield_matrix, &scaling);
             if (locator != -1 && object->apiobj.character_model->points_of_interest[locator] != NULL)

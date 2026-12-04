@@ -27,18 +27,18 @@ NetAddress NetAddress::EmptyAddress = MakeEmptyAddress();
 TTNetwork theNetwork;
 extern MemoryManager theMemoryManager;
 
-static __used__ i32 NOSGetGuid() {
+static i32 NOSGetGuid() {
     return theNos->GetNextGuid();
 }
 
-__attribute__((weak)) void EdRefNosGuid::SetMemberData(void *object, i32, void *data, i32, i16 *) {
+void EdRefNosGuid::SetMemberData(void *object, i32, void *data, i32, i16 *) {
     void *member = static_cast<u8 *>(object) + member_offset;
     if (attributes & 0x40000000)
         member = *static_cast<void **>(member);
     *static_cast<void **>(member) = theNos->GetObject(*static_cast<i16 *>(data));
 }
 
-__attribute__((weak)) void EdRefNosGuid::GetMemberData(void *object, i32 type, void *data, i32) {
+void EdRefNosGuid::GetMemberData(void *object, i32 type, void *data, i32) {
     CheckType(type);
     void *member = static_cast<u8 *>(object) + member_offset;
     if (attributes & 0x40000000)
@@ -478,10 +478,10 @@ void NetChangedReplicator::CheckSumObject(EdClass const *object_class, void cons
     EdRef *member = object_class->members;
     while (member != NULL) {
         if (!(member->attributes < 0)) {
-            if (static_cast<u16>(member->replication_group) == replication_group) {
+            if (member->replication_group == id) {
                 EdType *type = theRegistry.GetType(member->type_id);
                 i32 size = member->size > 0 ? member->size : type->size;
-                u8 data[256] __attribute__((aligned(16)));
+                u8 data[256];
                 member->GetMemberData(const_cast<void *>(object), member->type_id, data, sizeof(data));
                 CheckSum(data, static_cast<u32>(size), checksum);
             }
@@ -623,10 +623,10 @@ void NetworkObjectManager::ChangeContext(NOSContext &new_context) {
 }
 
 void NetworkObjectManager::ConstructObject(NetworkObject *object, NetworkObjectManager::NetPeerPush *peer_push) {
-    u8 constructor_data[256] __attribute__((aligned(16)));
+    i16 size;
+    u8 constructor_data[256];
     EdClassInterface *interface = object->object_class->interface;
-    i16 size =
-        static_cast<i16>(interface->GetConstructorData(object->object, constructor_data, sizeof(constructor_data)));
+    size = static_cast<i16>(interface->GetConstructorData(object->object, constructor_data, sizeof(constructor_data)));
     i16 class_id = static_cast<i16>(theRegistry.GetClassId(object->object_class));
     NetMessage *message = peer_push->GetReliableMessage(size + 10);
     message->Write8(1);
@@ -830,21 +830,27 @@ void NetworkObjectManager::NotifyDestroyObject(void *object, EdClass *object_cla
     }
 }
 
-static inline void PrependObjectCallHeader(NetMessage &outgoing, i16 object_id, i16 class_id, i32 call_id) {
-    if (outgoing.data != NULL) {
-        outgoing.read_offset -= 2;
-        memcpy(outgoing.data->bytes + outgoing.read_offset, &class_id, sizeof(class_id));
-        if (outgoing.swap_endianness != 0) {
-            EdFileSwapEndianess16(outgoing.data->bytes + outgoing.read_offset);
-        }
-        outgoing.read_offset -= 2;
-        memcpy(outgoing.data->bytes + outgoing.read_offset, &object_id, sizeof(object_id));
-        if (outgoing.swap_endianness != 0) {
-            EdFileSwapEndianess16(outgoing.data->bytes + outgoing.read_offset);
-        }
-        outgoing.data->bytes[--outgoing.read_offset] = static_cast<u8>(call_id);
-        outgoing.data->bytes[--outgoing.read_offset] = 8;
+static inline void Prepend8(NetMessage &message, u8 value) {
+    if (message.data != NULL) {
+        message.data->bytes[--message.read_offset] = value;
     }
+}
+
+static inline void Prepend16(NetMessage &message, i16 const &value) {
+    if (message.data != NULL) {
+        message.read_offset -= 2;
+        memmove(message.data->bytes + message.read_offset, &value, 2);
+        if (message.swap_endianness != 0) {
+            EdFileSwapEndianess16(message.data->bytes + message.read_offset);
+        }
+    }
+}
+
+static inline void PrependObjectCallHeader(NetMessage &outgoing, i16 object_id, i16 class_id, i32 call_id) {
+    Prepend16(outgoing, class_id);
+    Prepend16(outgoing, object_id);
+    Prepend8(outgoing, static_cast<u8>(call_id));
+    Prepend8(outgoing, 8);
 }
 
 i32 NetworkObjectManager::ObjectCall(void *instance, i32 call_id, NetMessage message, NetPeer const *peer) {
@@ -1526,7 +1532,7 @@ i32 NetworkObjectManager::SendPushMessage(NetMessage *message, NetPeerPush const
         } else {
             theNetwork.Send(*message, 3, *peer);
         }
-        return peer->vtable->get_available_messages(peer) > 15;
+        return peer->GetAvailableMessages() > 15;
     }
     i32 available = 1;
     for (NetPeerPush *entry = peer_push; entry != peer_push + 8; ++entry) {
@@ -1542,7 +1548,7 @@ i32 NetworkObjectManager::SendPushMessage(NetMessage *message, NetPeerPush const
         } else {
             theNetwork.ReliableSend(*message, 3, *peer, NULL, 0);
         }
-        if (peer->vtable->get_available_messages(peer) <= 15) {
+        if (peer->GetAvailableMessages() <= 15) {
             available = 0;
         }
     }
@@ -1650,7 +1656,7 @@ void NetworkObjectManager::Update() {
                 }
 
                 NetPeer *peer = const_cast<NetPeer *>(push->peer);
-                if (peer->vtable->get_available_messages(peer) <= 15) {
+                if (peer->GetAvailableMessages() <= 15) {
                     break;
                 }
 

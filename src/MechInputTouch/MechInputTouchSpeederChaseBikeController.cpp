@@ -34,11 +34,17 @@ bool MechInputTouchSpeederChaseController::IsDownSwipe(NuVec2 const &start, NuVe
 
 i32 MechInputTouchSpeederChaseController::IsSwipeAgainstDirection(NuVec2 const &start, NuVec2 const &end,
                                                                   bool direction) {
-    return direction ? IsDownSwipe(start, end) : IsUpSwipe(start, end);
+    if ((!direction && IsUpSwipe(start, end)) || (direction && IsDownSwipe(start, end))) {
+        return 1;
+    }
+    return 0;
 }
 
 i32 MechInputTouchSpeederChaseController::IsSwipeWithDirection(NuVec2 const &start, NuVec2 const &end, bool direction) {
-    return direction ? IsUpSwipe(start, end) : IsDownSwipe(start, end);
+    if ((direction && IsUpSwipe(start, end)) || (!direction && IsDownSwipe(start, end))) {
+        return 1;
+    }
+    return 0;
 }
 
 bool MechInputTouchSpeederChaseController::IsUpSwipe(NuVec2 const &start, NuVec2 const &end) {
