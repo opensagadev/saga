@@ -975,7 +975,7 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
     i16 imperial_ids[500];
     u32 flags = 0;
     if (WORLD != NULL && WORLD->area != NULL && WORLD->area == HUB_ADATA && bonusmodearcade != 0)
-        flags = Arcade_Mode[static_cast<i8>(ArcadeItem.field_c_0xc)].field8_0x8;
+        flags = Arcade_Mode[ArcadeItem[ARCADEITEM_MODE].value].field8_0x8;
 
     FreePlayModelCount = 0;
     FreePlayResidentCount = 0;

@@ -664,22 +664,23 @@ static void Hub_DrawBonusModeMenu(int selected, float alpha) {
         AREADATA *area;
         const i32 menu_level = GameMenuLevel;
         for (i32 i = 0; i < 3; ++i) {
-            i16 *label;
-            memcpy(&label, reinterpret_cast<const u8 *>(&ArcadeItem) + i * 8, sizeof(label));
-            if (label)
-                NuStrCpy(text[0], TTab[*label]);
+            if (ArcadeItem[i].text)
+                NuStrCpy(text[0], TTab[*ArcadeItem[i].text]);
             else
                 text[0][0] = 0;
             i32 opacity = full_opacity;
             if (i == 1) {
                 if (text[0][0])
                     NuStrCat(text[0], ": ");
-                char *mode_text = TTab[*Arcade_Mode[static_cast<i8>(ArcadeItem.field_c_0xc)].text];
-                NuStrCat(text[0], mode_text ? mode_text : "?");
+                char *mode_text = TTab[*Arcade_Mode[ArcadeItem[ARCADEITEM_MODE].value].text];
+                if (mode_text)
+                    NuStrCat(text[0], mode_text);
+                else
+                    NuStrCat(text[0], "?");
                 if (area && Game_LevelSave && area->levels[0] != -1) {
                     const i32 level = area->levels[0];
                     if ((reinterpret_cast<LEVELSAVE_s *>(Game_LevelSave)[level].arcade_flags &
-                         (1u << (static_cast<i8>(ArcadeItem.field_c_0xc) & 31))) != 0)
+                         (1u << (ArcadeItem[ARCADEITEM_MODE].value & 31))) != 0)
                         NuStrCat(text[0], " ~2$");
                     if ((reinterpret_cast<LEVELSAVE_s *>(Game_LevelSave)[level].arcade_flags & 7) == 7) {
                         const f32 scale = NU_SIN_LUT(static_cast<i32>(alpha * 16384.0f)) * PANEL_REDBRICKSCALE;
@@ -691,12 +692,12 @@ static void Hub_DrawBonusModeMenu(int selected, float alpha) {
                     }
                 }
             } else if (i == 2) {
-                if (*ArcadeLevel[ArcadeItem.level].area == NULL)
+                if (*ArcadeLevel[ArcadeItem[ARCADEITEM_LEVEL].value].area == NULL)
                     opacity = full_opacity / 3;
             } else {
                 if (text[0][0])
                     NuStrCat(text[0], ": ");
-                area = *ArcadeLevel[ArcadeItem.level].area;
+                area = *ArcadeLevel[ArcadeItem[ARCADEITEM_LEVEL].value].area;
                 if (area && area->name_id != 0 && TTab[area->name_id])
                     NuStrCat(text[0], TTab[area->name_id]);
                 else
@@ -1076,9 +1077,9 @@ i32 Arcade_GetMode(u32 *flags) {
         return -1;
     }
     if (flags != NULL) {
-        *flags = Arcade_Mode[ArcadeItem.field_c_0xc].field8_0x8;
+        *flags = Arcade_Mode[ArcadeItem[ARCADEITEM_MODE].value].field8_0x8;
     }
-    return ArcadeItem.field_c_0xc;
+    return ArcadeItem[ARCADEITEM_MODE].value;
 }
 
 void Arcade_ResetPanel() {
@@ -1141,7 +1142,7 @@ void Arcade_AwardPoint(i32 player_index, i32 reset_score, i32) {
 }
 
 void Arcade_PlayerKilled(i32 player_index, i32 extra) {
-    if (static_cast<u32>(player_index) > 1 || (Arcade_Mode[ArcadeItem.field_c_0xc].field8_0x8 & 1) == 0) {
+    if (static_cast<u32>(player_index) > 1 || (Arcade_Mode[ArcadeItem[ARCADEITEM_MODE].value].field8_0x8 & 1) == 0) {
         return;
     }
     if (Arcade_BothPlayersActive()) {
@@ -1153,7 +1154,7 @@ void Arcade_PlayerKilled(i32 player_index, i32 extra) {
 }
 
 void Arcade_AIKilled(i32 player_index) {
-    if (static_cast<u32>(player_index) > 1 || (Arcade_Mode[ArcadeItem.field_c_0xc].field8_0x8 & 2) == 0) {
+    if (static_cast<u32>(player_index) > 1 || (Arcade_Mode[ArcadeItem[ARCADEITEM_MODE].value].field8_0x8 & 2) == 0) {
         return;
     }
     if (Arcade_BothPlayersActive()) {
@@ -1163,7 +1164,7 @@ void Arcade_AIKilled(i32 player_index) {
             Player[player_index]->coinpacket->scale = 1.5f;
         }
         if (AreaGlobals.values.arcade_ai_kills[player_index] >=
-            static_cast<u32>(Arcade_Mode[ArcadeItem.field_c_0xc].target)) {
+            static_cast<u32>(Arcade_Mode[ArcadeItem[ARCADEITEM_MODE].value].target)) {
             Arcade_AwardPoint(player_index, 0, 0);
             AreaGlobals.values.arcade_ai_kills[0] = 0;
             AreaGlobals.values.arcade_ai_kills[1] = 0;
@@ -1185,7 +1186,7 @@ void Arcade_CoinCollected(i32 player_index, u32 *score, u32 previous_score) {
     if (static_cast<u32>(player_index) > 1) {
         return;
     }
-    i32 flags = Arcade_Mode[ArcadeItem.field_c_0xc].field8_0x8;
+    i32 flags = Arcade_Mode[ArcadeItem[ARCADEITEM_MODE].value].field8_0x8;
     if ((flags & 8) != 0) {
         if (Player[player_index] != NULL && Player[player_index]->coinpacket != NULL &&
             Player[player_index]->coinpacket->coins >= arcade_placed_stud_total) {
@@ -1195,7 +1196,7 @@ void Arcade_CoinCollected(i32 player_index, u32 *score, u32 previous_score) {
         if (Arcade_BothPlayersActive()) {
             if (Player[player_index] != NULL && Player[player_index]->coinpacket != NULL &&
                 Player[player_index]->coinpacket->coins >=
-                    static_cast<u32>(Arcade_Mode[ArcadeItem.field_c_0xc].target)) {
+                    static_cast<u32>(Arcade_Mode[ArcadeItem[ARCADEITEM_MODE].value].target)) {
                 Arcade_AwardPoint(player_index, 0, 0);
                 if (Player[0] != NULL && Player[0]->coinpacket != NULL) {
                     Player[0]->coinpacket->coins = 0;
@@ -3849,7 +3850,7 @@ void MenuUpdateBonusMode(MENU_s *) {
     if (menu->input_activity) {
         if (bonusmodearcade) {
             const i32 item = menu->selected_item;
-            const u8 choices = reinterpret_cast<u8 *>(&ArcadeItem)[item * 8 + 5];
+            const u8 choices = ArcadeItem[item].count;
             if (menu->left_pressed && choices >= 2)
                 right = 1;
             if (menu->right_pressed && choices >= 2)
@@ -3894,7 +3895,7 @@ void MenuUpdateBonusMode(MENU_s *) {
         if (confirm) {
             if (hub_bonusmode != 2)
                 return;
-            AREADATA *area = *ArcadeLevel[ArcadeItem.level].area;
+            AREADATA *area = *ArcadeLevel[ArcadeItem[ARCADEITEM_LEVEL].value].area;
             if (area == NULL) {
                 GameAudio_PlaySfx(0x32, NULL, 0, 0);
                 return;
@@ -3949,19 +3950,18 @@ void MenuUpdateBonusMode(MENU_s *) {
         ++hub_bonusmode;
         return;
     }
-    i8 *entries = reinterpret_cast<i8 *>(&ArcadeItem);
-    const i32 count = static_cast<u8>(entries[hub_bonusmode * 8 + 5]);
+    const i32 count = ArcadeItem[hub_bonusmode].count;
     if (count > 1) {
         if (!left) {
             if (right) {
                 GameAudio_PlaySfx(0x2f, NULL, 0, 0);
-                if (++entries[hub_bonusmode * 8 + 4] >= count)
-                    entries[hub_bonusmode * 8 + 4] = 0;
+                if (++ArcadeItem[hub_bonusmode].value >= count)
+                    ArcadeItem[hub_bonusmode].value = 0;
             }
         } else {
             GameAudio_PlaySfx(0x2f, NULL, 0, 0);
-            if (--entries[hub_bonusmode * 8 + 4] < 0)
-                entries[hub_bonusmode * 8 + 4] = count - 1;
+            if (--ArcadeItem[hub_bonusmode].value < 0)
+                ArcadeItem[hub_bonusmode].value = count - 1;
         }
     }
 }
@@ -4002,7 +4002,7 @@ void MenuDrawBonusMode(MENU_s *) {
         return;
     if (bonusmodemode == 0 && alpha == 1.0f) {
         f32 prompt_alpha = 0.333f;
-        if (bonusmodearcade && hub_bonusmode == 2 && *ArcadeLevel[ArcadeItem.level].area != NULL)
+        if (bonusmodearcade && hub_bonusmode == 2 && *ArcadeLevel[ArcadeItem[ARCADEITEM_LEVEL].value].area != NULL)
             prompt_alpha = alpha;
         DrawPlayerIconPrompts(MenuPacket.active_player[0], tSELECT, prompt_alpha, -1, tBACK, -1, -1,
                               MenuPacket.active_player[1], tSELECT, prompt_alpha, -1, tBACK, -1, -1);
