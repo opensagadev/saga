@@ -13391,10 +13391,7 @@ extern "C" void BuildWorldSpaceClipPlanes(void) {
             return 1;
         }
 
-        if (use_scissor != 0) {
-            return 1;
-        }
-        if (far_distance > -near_radius || near_radius > near_distance) {
+        if (use_scissor == 0 && (far_distance > -near_radius || near_radius > near_distance)) {
             return 2;
         }
         return 1;
