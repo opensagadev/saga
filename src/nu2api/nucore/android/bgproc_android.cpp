@@ -55,6 +55,7 @@
 #include "nu2api/nu3d/nuportal.h"
 #include "nu2api/nucore/nuhgobj.h"
 
+i32 loadthread_running;
 NuThreadBase *g_bgProcThread;
 i32 bgproc_frozen;
 i32 bgproc_freeze;
@@ -65,6 +66,7 @@ static i32 g_bgCritSec;
 i32 multithreaded = 1;
 
 i32 g_performingBgProcWorkCritSec = -1;
+i32 bgproc_no_warnings = 1;
 
 char *g_CrashDumpId = "CRASHDUMP_ID=LEGOSAGAANDROID_ANDROID_Feb_17_2014_01_01_01$";
 

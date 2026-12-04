@@ -338,7 +338,7 @@ static void TrenchMove(GameObject_s *object) {
 
     if ((api.character_data->game_character->flags_090 & 1) != 0) {
         i32 roll = 0;
-        if (object->character_context != 0x36 && object->character_context != 0x2a &&
+        if (object->character_context != 0x2a && object->character_context != 0x36 &&
             object->character_context != 0x3a) {
             roll = static_cast<i32>(api.velocity.z * trench_roll_f);
         }

@@ -658,6 +658,9 @@ static NUFPCOMJMP nutexanimcomtab[] = {
     {NULL, NULL},
 };
 
+i32 system_font;
+i32 NuFntHeight;
+i32 NuFntBase;
 NURAND texanim_rand;
 
 static bool TextureCondition(i32 condition, i32 texture, i32 value) {
@@ -708,12 +711,11 @@ i32 g_BackgroundColour = 0;
 NUPLANE cam_plane;
 i16 rooms_visited[18];
 
-static NUFRUSTRUM *allocateFrustrum(i16 plane_count, i16 room_id) {
-    NUFRUSTRUM *frustum = reinterpret_cast<NUFRUSTRUM *>(ALIGN(fstack_top.addr, 16));
-    frustum->planes = reinterpret_cast<NUPLANE *>(reinterpret_cast<u8 *>(frustum) + sizeof(NUFRUSTRUM));
-    fstack_top.addr = reinterpret_cast<usize>(frustum->planes + plane_count);
+static NUFRUSTRUM *allocateFrustrum(i16 plane_count) {
+    NUFRUSTRUM *frustum = static_cast<NUFRUSTRUM *>(fstack_top.void_ptr);
     frustum->plane_count = plane_count;
-    frustum->room_id = room_id;
+    frustum->planes = reinterpret_cast<NUPLANE *>(ALIGN(fstack_top.addr, 16) + sizeof(NUFRUSTRUM));
+    fstack_top.addr = reinterpret_cast<usize>(frustum->planes + plane_count);
     frustra[*nfrustra] = frustum;
     ++*nfrustra;
     return frustum;
@@ -747,7 +749,8 @@ struct NuPortalLineVertex2D {
 static void drawClippedPortal(NUPORTAL *portal, NUROOM *room, NUVEC *minimum, NUVEC *maximum, i32 depth);
 
 static NUFRUSTRUM *buildPortalFrustrum(NUPORTAL *portal, i16 room_id) {
-    NUFRUSTRUM *frustum = allocateFrustrum(portal->vertex_count, room_id);
+    NUFRUSTRUM *frustum = allocateFrustrum(portal->vertex_count);
+    frustum->room_id = room_id;
     NUVEC camera_position = {
         local_inv_view_mtx.m30,
         local_inv_view_mtx.m31,
@@ -781,10 +784,10 @@ static NUFRUSTRUM *buildPortalFrustrum(NUPORTAL *portal, i16 room_id) {
 }
 
 static NUFRUSTRUM *copyFrustrum(NUFRUSTRUM *source, i16 room_id) {
-    NUFRUSTRUM *copy = reinterpret_cast<NUFRUSTRUM *>(ALIGN(fstack_top.addr, 16));
-    copy->planes = reinterpret_cast<NUPLANE *>(reinterpret_cast<u8 *>(copy) + sizeof(NUFRUSTRUM));
-    fstack_top.addr = reinterpret_cast<usize>(copy->planes + source->plane_count);
+    NUFRUSTRUM *copy = static_cast<NUFRUSTRUM *>(fstack_top.void_ptr);
     copy->plane_count = source->plane_count;
+    copy->planes = reinterpret_cast<NUPLANE *>(ALIGN(fstack_top.addr, 16) + sizeof(NUFRUSTRUM));
+    fstack_top.addr = reinterpret_cast<usize>(copy->planes + source->plane_count);
     frustra[*nfrustra] = copy;
     ++*nfrustra;
     *copy = *source;
@@ -816,6 +819,8 @@ static constexpr u8 kItemType_Nop = 0x87;
 static constexpr u8 kItemType_Link = 0x8d;
 
 extern "C" {
+    i32 NumShadowOccluders;
+    i32 clip_sticky;
     VARIPTR *display_list_buffer = nullptr;
     VARIPTR *display_list_buffer_end = nullptr;
 
@@ -825,6 +830,8 @@ extern "C" {
 
 // Capture debug state (bss @0x11a0070 / @0x11a0068).
 extern "C" {
+    i32 global_sticky_alpha;
+    i32 pre_pass_enable;
     i32 do_capture;
     i32 capture_fh;
     i32 nudlist_debug_level = 2;
@@ -923,7 +930,13 @@ static inline i32 DynMtlFind(const NUMTL *mtl) {
 
 // Temporary C-linkage compatibility surface for unresolved engine owners.
 extern "C" {
+    i32 NuLgtFlareCnt;
+    i32 NuLgtFlareOldCnt;
+    i32 NuLgtPackOut;
+    i32 NuLgtPackIn;
+    i32 packidx;
     NULGTARCMATERIAL NuLgtArcMtl[4] = {};
+    i32 HazeValue;
     i32 NuLgtLaserOldCnt;
 }
 //
@@ -935,6 +948,7 @@ struct ani3_animheader_s;
 struct nuanimdatachunk_s;
 
 extern "C" {
+    i32 debug_object;
     u8 CutSceneBoundingBoxTrackRoot = 0;
     NUANIMBUFFEVALUATECB AnimBuffEvalCB = NULL;
     void **AnimBuffEvalData = NULL;
@@ -960,6 +974,7 @@ extern "C" {
 
     extern nurenderscene_s currentScene;
     i32 NuRndrDoingScreenGrab;
+    i32 hideShadows;
     i32 motionBlurAccumActiveThisFrame;
 
     i32 PS2_SREZ_W = 4096;
@@ -979,6 +994,14 @@ extern "C" {
     i32 NuLgtArcLaserCnt;
     i32 NuLgtArcLaserOldCnt;
     i32 NuLgtArcLaserFrame;
+    i32 NuLgtArcU0;
+    i32 NuLgtArcV0;
+    i32 NuLgtArcU1;
+    i32 NuLgtArcV1;
+    i32 buglight_distance;
+    i32 buglight_falloff;
+    i32 buglight_fadein;
+    i32 buglight_brightness;
     NULGTLASER NuLgtLaserData[64];
 
     static inline void NuLgtVertex(NUVEC4 *position, i32 colour, f32 u, f32 v) {
@@ -987,6 +1010,7 @@ extern "C" {
         NuPrim2DAddXYZ(position->x, -position->y, position->z * 0.91f);
     }
 
+    i32 nutexanim_onlyusepakfile;
     i32 ddmaxjoints;
 
 #include "nu2api/nucore/nucore_plain_types.h"
@@ -998,12 +1022,16 @@ extern "C" {
 
     i32 VisiSysCameraLock;
     i32 LoadedOcclusionData;
+    i32 Online_Bsp_Terrain_Pointer;
     i32 UsingOcclusionData;
+    f32 gfov = 0.0199993327f;
     i32 CurrentViewBox = -1;
     u8 OcclusionBitArray[0x320];
     i32 do_InstTree = 1;
     i32 do_occlusion = 1;
     i32 do_visibility = 1;
+    NULIGHTINGSTATE NuRndrLightingStateStack[12];
+    i32 NuRndrLightingStateStackLevel;
     NULIGHTINGSTATE NuRndrLightingStateCurrent = {};
     i32 do_octree;
 
@@ -1054,6 +1082,10 @@ static i32 NuTimeBar_PeakReset;
 static i32 NuTimeBar_GpuFrameOutEnabled;
 static i32 NuTimeBar_EngineEnabled;
 static i32 NuTimeBar_RenderPeakReset = 30;
+static u32 NuTimeBar_EngineColours[7] = {
+    0x7f00007f, 0x7f007f00, 0x7f007f50, 0x7f507f50, 0x7f000050, 0x7f40407f, 0x7f7f0000,
+};
+
 static u32 NuTimeBar_DefaultColours[kMaxTimeBarSets] = {
     0x00000040, 0x22222240, 0x00004440, 0x00008840, 0x44000040, 0x88000040, 0x44004440, 0x88008840,
     0x00440040, 0x00880040, 0x00444440, 0x00888840, 0x44440040, 0x88880040, 0x44444440, 0x88888840,
@@ -1317,6 +1349,11 @@ extern WORLDINFO WorldInfo[2];
 
 void NuAnimDataChunkDestroy(nuanimdatachunk_s *chunk);
 
+i32 force_proj_params;
+i32 force_fovy;
+i32 force_aspect;
+i32 force_zNear;
+i32 force_zFar;
 u8 BitCountTable[256] = {};
 
 extern "C" {
@@ -2152,6 +2189,7 @@ static constexpr i32 kSceneRingCapacity = 16;
 
 extern "C" {
     i32 PS2_REZ_W = 1280;
+    i32 PS2_ZMIN = 0x7fffff;
     i32 PS2_REZ_H = 720;
     // Scene currently being built.  Size is 0x218 bytes; original lives in BSS
     // and is referenced as a plain object by all render/present code.
@@ -2230,12 +2268,14 @@ static i32 dump_state = -1;
 
 extern "C" {
     i32 NuRndrStopUpdate;
+    i32 DRAWBOUNDINGBOXS;
     NUVEC NuRndrDebBase;
     NUVEC NuRndrDebRange;
     NUVEC NuRndrDebRangeInv;
 }
 
 extern "C" {
+    i32 g_maxanisotropy = 1;
     i32 g_minmiplevel = 13;
     f32 g_mipmapbias;
 }
@@ -2247,6 +2287,7 @@ i32 global_GobjWasDrawnUnreflected;
 
 struct nuvec4_s;
 
+i32 g_testNested;
 i32 nurndr_pixel_width;
 i32 nurndr_pixel_height;
 i32 nurndr_nforced_mtls;
@@ -2289,6 +2330,10 @@ NUMTX vpsmtx = {
     1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
 };
 f32 nucamera_farclip_hack = 0.1f;
+f32 vw = 320.0f;
+f32 vh = 112.0f;
+f32 sw = 2047.0f;
+f32 sh = 2047.0f;
 NUMTX pc_vport_mtx = {
     1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
 };
@@ -2328,6 +2373,7 @@ f32 zxs;
 f32 zys;
 
 extern "C" {
+    i32 draw_InstTree;
     i32 TreeInitialised;
     NUMTX CamSpaceFrustrumPlanes;
     NUMTX CamSpaceScissorPlanes;
@@ -2344,6 +2390,7 @@ static char *txt;           // original @0xb9d720-rel
 static char *flush;         // original @0xb9d730-rel
 extern "C" {
     NUFILE hfh;
+    i32 draw_boxtree = 1;
     char unknown[8] = "unknown";
 }
 
@@ -2469,6 +2516,7 @@ f32 mtl_animation_speed_scale = 1.0f;
 
 f32 PANEL_REDBRICKSCALE = 0.4f;
 
+i32 test_enabled;
 i32 noscenespecials = 0;
 
 u16 PowerUp_PanelYRot[2] = {0, 0};
@@ -2500,6 +2548,7 @@ NUVIEWPORT vpCurrent = {0};
 NUVIEWPORT vpDevice = {0};
 i32 vport_inval = 0;
 NUMTX vp_smtx = {0}; // scaling matrix
+i32 testspeed = 1;
 NUMTX vp_cmtx = {
     1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
 };
@@ -2581,6 +2630,8 @@ static NUMTL *FindOverrideMaterial(NUMTL *original, const NUVERTEXDESCRIPTOR &de
     return NULL;
 }
 
+i32 newerskin;
+i32 clip_mtls;
 i32 numtl_renderplane;
 
 NUMTL *numtl_defaultmtl2d;
@@ -3087,6 +3138,8 @@ static i32 CreateTimeBar(VARIPTR *buffer, VARIPTR buffer_end, i32 *colours, i32 
 
     if (colours != NULL) {
         std::memcpy(timebar->colours, colours, static_cast<usize>(slot_count) * sizeof(i32));
+    } else if (list_index == 0) {
+        std::memcpy(timebar->colours, NuTimeBar_EngineColours, static_cast<usize>(slot_count) * sizeof(i32));
     } else {
         std::memcpy(timebar->colours, NuTimeBar_DefaultColours, static_cast<usize>(slot_count) * sizeof(i32));
     }
@@ -3109,31 +3162,33 @@ static void pftaUntiltex(nufpar_s *parser) {
 }
 
 static NUFRUSTRUM *buildFrustrum(NUVEC *minimum, NUVEC *maximum, i16 room_id) {
-    NUFRUSTRUM *frustum = allocateFrustrum(4, room_id);
+    NUFRUSTRUM *frustum = allocateFrustrum(4);
+    NUPLANE *planes = frustum->planes;
     frustum->minimum = *minimum;
     frustum->maximum = *maximum;
+    frustum->room_id = room_id;
 
     const f32 tangent = NU_TAN_LUT(cam->fov * 0.5f * 10430.378f);
     const f32 horizontal_tangent = tangent / cam->aspect;
 
     f32 edge = minimum->y * tangent;
     f32 inverse_length = 1.0f / NuFsqrt(edge * edge + 1.0f);
-    frustum->planes[2] = {0.0f, inverse_length, -edge * inverse_length, 0.0f};
+    planes[2] = {0.0f, inverse_length, -edge * inverse_length, 0.0f};
 
     edge = maximum->y * tangent;
     inverse_length = 1.0f / NuFsqrt(edge * edge + 1.0f);
-    frustum->planes[3] = {0.0f, -inverse_length, edge * inverse_length, 0.0f};
+    planes[3] = {0.0f, -inverse_length, edge * inverse_length, 0.0f};
 
     edge = maximum->x * horizontal_tangent;
     inverse_length = 1.0f / NuFsqrt(edge * edge + 1.0f);
-    frustum->planes[0] = {-inverse_length, 0.0f, edge * inverse_length, 0.0f};
+    planes[0] = {-inverse_length, 0.0f, edge * inverse_length, 0.0f};
 
     edge = minimum->x * horizontal_tangent;
     inverse_length = 1.0f / NuFsqrt(edge * edge + 1.0f);
-    frustum->planes[1] = {inverse_length, 0.0f, -edge * inverse_length, 0.0f};
+    planes[1] = {inverse_length, 0.0f, -edge * inverse_length, 0.0f};
 
     for (i32 i = 0; i < 4; ++i) {
-        transformFrustrumPlane(&frustum->planes[i]);
+        transformFrustrumPlane(&planes[i]);
     }
     transposeClipPlanes(frustum);
     return frustum;
@@ -19169,7 +19224,7 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
             DisplayListProcessFaceon(material, list, geometry, first_and_last, mtx, distance_alpha);
         } else if (skin_matrices == NULL) {
             if (static_cast<i32>(material->shader_desc.flags) < 0 && geometry_index > 1 &&
-                (geometry[-2].type == 0xae || geometry[-2].type == 0xb0 || geometry[-2].type == 0xaf)) {
+                (geometry[-2].type == 0xb0 || geometry[-2].type == 0xae || geometry[-2].type == 0xaf)) {
                 DisplayListProcessLightmapped(material, list, geometry, first_and_last, mtx, transform_packet,
                                               distance_alpha);
             } else {
