@@ -572,10 +572,7 @@ typedef struct APIOBJECT_s {
     u8 field_0x289; // 0x289
     u16 surface_effect_count;
     u16 surface_effect_id;
-    union {
-        u16 movement_request_flags;
-        u16 collision_priority;
-    };
+    u16 collision_priority;
     u16 resolved_collision_priority;
     u16 reserved_0x292;
     union {
