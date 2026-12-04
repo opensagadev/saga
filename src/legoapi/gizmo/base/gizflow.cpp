@@ -507,11 +507,11 @@ static inline bool ChildrenFinished(FLOWBOX_s *parent, FLOWBOX_s *box) {
     FLOWBOX_s **children = parent->children;
     for (i32 i = 0; i < parent->child_count; ++i) {
         FLOWBOX_s *child = children[i];
-        if ((child->state_flags_low & 0xc0) == 0) {
-            if ((child->state_flags_low & 1) != 0 && child != box) {
+        if ((child->state_flags_low & 0xc0) != 0) {
+            if ((child->state_flags & 0x102) != 2) {
                 return false;
             }
-        } else if ((child->state_flags & 0x102) != 2) {
+        } else if ((child->state_flags_low & 1) != 0 && child != box) {
             return false;
         }
     }
