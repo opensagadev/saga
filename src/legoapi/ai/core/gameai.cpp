@@ -2128,6 +2128,7 @@ void GameAIProcess() {
     APIOBJECT **interactive_objects = object_lists[1];
     APIOBJECT **goodies = object_lists[2];
     APIOBJECT **baddies = object_lists[3];
+    NUVEC direction;
     i32 neutral_count = 0;
     i32 interactive_count = 0;
     i32 goody_count = 0;
@@ -2182,7 +2183,6 @@ void GameAIProcess() {
     object = Obj;
     APIOBJECT **interactive_cursor = interactive_objects;
     for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
-        NUVEC direction;
         i32 ground_checks;
         GAMEPAD_s *pad;
         const u16 character_flags = APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER;
