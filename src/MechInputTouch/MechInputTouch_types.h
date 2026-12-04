@@ -360,7 +360,7 @@ struct MechInputTouchButtonControlled : MechInputTouchButton {
         MechInputTouchButton::Reset();
     }
 
-    i32 controller_index;
+    MechInputTouchMainController *controller;
 };
 struct MechInputTouchButtonFaker : MechInputTouchButton {
     MechInputTouchButtonFaker(i32, u32, float, float, float, float);
@@ -466,7 +466,7 @@ struct MechInputTouchDeathStarTurretController : MechInputTouchMainController, M
     void Update(NuInputTouchData const *) override;
     ~MechInputTouchDeathStarTurretController() override;
 
-    u8 active;
+    bool active;
     u8 pad_71[3];
     TouchHolder *aim_touch;
     GIZTURRET_s *turret;
@@ -485,7 +485,7 @@ struct MechInputTouchBonusCavalryController : MechInputTouchMainController, Mech
     void Update(NuInputTouchData const *) override;
     ~MechInputTouchBonusCavalryController() override;
 
-    u8 active;
+    bool active;
     u8 pad_71[3];
     TouchHolder *touch;
 };
@@ -564,7 +564,7 @@ struct MechInputTouchPodraceController : MechInputTouchMainController, MechInput
     void Update(NuInputTouchData const *) override;
     ~MechInputTouchPodraceController() override;
 
-    u8 active;
+    bool active;
     u8 pad_71[3];
     TouchHolder *steering_touch;
 };

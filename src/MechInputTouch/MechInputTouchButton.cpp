@@ -2,6 +2,7 @@
 #include <stddef.h>
 
 #include "MechInputTouch_types.h"
+#include "MechInputTouchMainController.h"
 #include "nu2api/nucore/NuInputDevice.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nu3d/nu3d_includes.h"
@@ -177,7 +178,8 @@ void MechInputTouchButtonFaker::Update(NuInputTouchData const *data) {
     }
 }
 
-MechInputTouchButtonControlled::MechInputTouchButtonControlled(MechInputTouchMainController &, i32 index)
-    : MechInputTouchButton(NuTouchInputElement::TYPE(), 2, 0), controller_index(index) {
+MechInputTouchButtonControlled::MechInputTouchButtonControlled(MechInputTouchMainController &main_controller,
+                                                               i32 id)
+    : MechInputTouchButton(NuTouchInputElement::TYPE_BUTTON, colourPurple, id), controller(&main_controller) {
 }
 
