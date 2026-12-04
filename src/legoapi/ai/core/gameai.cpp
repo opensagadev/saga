@@ -285,28 +285,28 @@ static f32 GetViewRange(i32 character_type) {
     if (character_type == -1) {
         return 0.0f;
     }
-    return static_cast<GAMECHARACTERDATA *>(apicharsys->char_data[character_type].field11_0x24)->viewdistance;
+    return apicharsys->char_data[character_type].game_character->viewdistance;
 }
 
 static f32 GetHearDistance(i32 character_type) {
     if (character_type == -1) {
         return 0.0f;
     }
-    return static_cast<GAMECHARACTERDATA *>(apicharsys->char_data[character_type].field11_0x24)->heardistance;
+    return apicharsys->char_data[character_type].game_character->heardistance;
 }
 
 static f32 GetMaxViewHeight(i32 character_type) {
     if (character_type == -1) {
         return 0.0f;
     }
-    return static_cast<GAMECHARACTERDATA *>(apicharsys->char_data[character_type].field11_0x24)->maxviewheight;
+    return apicharsys->char_data[character_type].game_character->maxviewheight;
 }
 
 static f32 GetMinViewHeight(i32 character_type) {
     if (character_type == -1) {
         return 0.0f;
     }
-    return static_cast<GAMECHARACTERDATA *>(apicharsys->char_data[character_type].field11_0x24)->minviewheight;
+    return apicharsys->char_data[character_type].game_character->minviewheight;
 }
 
 APIOBJECT *GameAPIOBJECTFromObjID(u8 object_id) {
@@ -558,11 +558,11 @@ static f32 GetCharacterGoalSpeed(APIOBJECT *object) {
 
     switch (object->ai->goal_speed_mode) {
         case AI_ACTION_SPEED_RUN:
-            return static_cast<GAMECHARACTERDATA *>(object->character_data->field11_0x24)->run_speed * FRAMETIME;
+            return object->character_data->game_character->run_speed * FRAMETIME;
         case AI_ACTION_SPEED_WALK:
-            return static_cast<GAMECHARACTERDATA *>(object->character_data->field11_0x24)->walk_speed * FRAMETIME;
+            return object->character_data->game_character->walk_speed * FRAMETIME;
         case AI_ACTION_SPEED_TIPTOE:
-            return static_cast<GAMECHARACTERDATA *>(object->character_data->field11_0x24)->tiptoe_speed * FRAMETIME;
+            return object->character_data->game_character->tiptoe_speed * FRAMETIME;
         default:
             return 0.0f;
     }
@@ -725,7 +725,7 @@ static i32 SpecialRouteCharacterTypeID(char *name) {
 void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *position) {
     if (object != NULL &&
         ((object->apiobj.field_0x1f8 & 0x1001) != 0x1001 || (object->apiobj.field_0x1f4 & 5) != 0 ||
-         (static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->flags_090 & 0x8000) != 0))
+         (object->apiobj.character_data->game_character->flags_090 & 0x8000) != 0))
         return;
     alert_obj = object;
     alert_pos = *position;
@@ -743,7 +743,7 @@ void GameCreatureOpponentSelection(AISYS_s *system, i32 count, APIOBJECT_s **obj
         i32 complete = baddy_count == 0;
         if (alert_obj != NULL && (alert_obj->apiobj.flags_high & 0x10) != 0 &&
             (alert_obj->apiobj.field_0x1f4 & 5) == 0 &&
-            (static_cast<GAMECHARACTERDATA *>(alert_obj->apiobj.character_data->field11_0x24)->flags_090 & 0x8000) ==
+            (alert_obj->apiobj.character_data->game_character->flags_090 & 0x8000) ==
                 0) {
             const u64 alert_mask = (u64)1 << alert_obj->apiobj.field_0x289;
             for (i32 i = 0; i < baddy_count; ++i) {
@@ -1892,7 +1892,7 @@ static void GameAIWallShuffle(GameObject_s *object, AIPATHCNX *connection) {
         }
         angle = NuAtan2D(wall_direction.x, wall_direction.z);
     } else {
-        angle = object->takeover_start_angle;
+        angle = object->context_y_rotation;
         wall_direction = v001;
         NuVecRotateY(&wall_direction, &wall_direction, angle);
     }
@@ -2593,7 +2593,7 @@ GameObject_s *AddDynamicCreature(i32 model, nuvec_s *position, i32 angle, char *
     else
         object->field_0x1050 |= 5;
 
-    GAMECHARACTERDATA &game_character = *(GAMECHARACTERDATA *)character->field11_0x24;
+    GAMECHARACTERDATA &game_character = *character->game_character;
     object->apiobj.viewdistance = game_character.viewdistance;
     object->apiobj.heardistance = game_character.heardistance;
     object->apiobj.maxviewheight = game_character.maxviewheight;
@@ -2686,8 +2686,8 @@ GameObject_s *AddDynamicCreature(i32 model, nuvec_s *position, i32 angle, char *
     PortalGameObject(object, 1, 1, -1, WORLD->current_gscn);
     if (reset_restart != 0) {
         CHARACTERDATA *character = object->apiobj.character_data;
-        object->current_hp = object->hitpoints = ((GAMECHARACTERDATA *)character->field11_0x24)->hitpoints;
-        object->field_0xe37 = ((GAMECHARACTERDATA *)character->field11_0x24)->field_0xf5;
+        object->current_hp = object->hitpoints = character->game_character->hitpoints;
+        object->field_0xe37 = character->game_character->field_0xf5;
         object->field_0xe38 = 4;
     }
 
@@ -2805,7 +2805,7 @@ u32 GameAI_TotalScore() {
         if ((object->apiobj.flags_low & 1) == 0 || (object->apiobj.field_0x1f4 & 0x400) == 0 ||
             object->ai.field_0x134 == 0xff)
             continue;
-        GAMECHARACTERDATA_s *config = static_cast<GAMECHARACTERDATA_s *>(object->apiobj.character_data->field11_0x24);
+        GAMECHARACTERDATA_s *config = object->apiobj.character_data->game_character;
         if ((config->flags_090 & 0x40) == 0 && object->id != id_GONKDROID)
             total += static_cast<u16>(config->coin_value);
     }

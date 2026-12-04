@@ -662,7 +662,7 @@ void Climb_SetMagnetAction(GameObject_s *object) {
 void Climb_UpdateMagnetRotation(GameObject_s *object) {
     object->field_0x1086 = 0;
     object->apiobj.pitch_angle =
-        SeekRot(object->apiobj.pitch_angle, static_cast<u16>(-0x4000 - object->magnet_surface_angle), 6.0f);
+        SeekRot(object->apiobj.pitch_angle, static_cast<u16>(-0x4000 - object->context_x_rotation), 6.0f);
     object->apiobj.roll_angle = SeekRot(object->apiobj.roll_angle, 0, 10.0f);
 }
 
@@ -709,7 +709,7 @@ void Climb_MoveCode(GameObject_s *object) {
         }
         object->external_force = normal;
         object->launch_origin = object->contact_position;
-        FindAnglesXY(&object->external_force, &object->magnet_surface_angle, NULL);
+        FindAnglesXY(&object->external_force, &object->context_x_rotation, NULL);
         object->apiobj.velocity.z = 0.0f;
         object->apiobj.velocity.x = 0.0f;
         return;
@@ -736,7 +736,7 @@ void Climb_MoveCode(GameObject_s *object) {
                                                         object->contact_position.z - object->apiobj.position.z);
         object->external_force = object->contact_normal;
         object->launch_origin = object->contact_position;
-        FindAnglesXY(&object->external_force, &object->magnet_surface_angle, NULL);
+        FindAnglesXY(&object->external_force, &object->context_x_rotation, NULL);
     } else {
         object->airborne_action_duration -= FRAMETIME;
         if (object->airborne_action_duration <= 0.0f)
@@ -1105,7 +1105,7 @@ void WeaponOutCode(GameObject_s *object) {
 void WeaponInCode(GameObject_s *object) {
     if (LEGOCONTEXT_WEAPONIN == -1 || object->character_context != LEGOCONTEXT_WEAPONIN)
         return;
-    GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+    GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
     if (object->pad_gamepad->input_magnitude > 0.0f && (data->field_0x94 & 0x1000) == 0) {
         if (object->weapon_scale == 1.0f && object->weapon_scale_state != WEAPON_SCALE_RETRACTING) {
             FastWeaponIn(object, 0);
@@ -1247,7 +1247,7 @@ i32 CanStepBack(GameObject_s *object) {
         (LEGOCONTEXT_JUMP != -1 && LEGOCONTEXT_JUMP == context && object->action_movement_state == 3)) {
         return 1;
     }
-    GAMECHARACTERDATA *character = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+    GAMECHARACTERDATA *character = object->apiobj.character_data->game_character;
     if ((character->flags_090 & 0x8000) != 0 && LEGOCONTEXT_COMBO != 0 && LEGOCONTEXT_COMBO == context) {
         return 1;
     }
@@ -1271,7 +1271,7 @@ i32 StepBackFromTarget(GameObject_s *object) {
             outer_distance = object->apiobj.collision_radius * 1.25f + object->blowup_target->target_scale;
         }
     } else {
-        GAMECHARACTERDATA *character = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+        GAMECHARACTERDATA *character = object->apiobj.character_data->game_character;
         if ((character->flags_090 & 0x8000) == 0 || object->force_target == NULL) {
             return 0;
         }

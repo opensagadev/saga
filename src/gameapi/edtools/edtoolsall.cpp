@@ -2020,12 +2020,11 @@ extern "C" {
 
         char letter[2] = "0";
         if (picker->editing) {
-            NUMTL *material = uimtls[ui_bgmtl];
-            item_width = width > height * 10 ? width : height * 10;
+            item_width = height * 10 >= width ? height * 10 : width;
             if (picker->keyboard_flags & 2)
-                eduiDrawRect(x << 4, y << 3, item_width << 4, (height * 6) << 3, item->colours[2], material);
+                eduiDrawRect(x << 4, y << 3, item_width << 4, (height * 6) << 3, item->colours[2], uimtls[ui_bgmtl]);
             else
-                eduiDrawRect(x << 4, y << 3, item_width << 4, (height * 5) << 3, item->colours[2], material);
+                eduiDrawRect(x << 4, y << 3, item_width << 4, (height * 5) << 3, item->colours[2], uimtls[ui_bgmtl]);
             for (i32 row = 0; row < 4; ++row) {
                 for (i32 column = 0; column < 10; ++column) {
                     if (row == picker->keyboard_row && column == picker->keyboard_column) {
@@ -2073,26 +2072,25 @@ extern "C" {
             }
             return height * 5;
         } else {
-            if (picker->keyboard_flags & 1) {
-                eduiDrawRect(x << 4, y << 3, width << 4, height << 4, item->colours[2 + item->highlighted],
+            if (!(picker->keyboard_flags & 1)) {
+                eduiDrawRect(x << 4, y << 3, width << 4, height << 3, item->colours[2 + item->highlighted],
                              uimtls[ui_bgmtl]);
+                char formatted[256];
+                sprintf(formatted, picker->format, picker->value);
                 eduiDrawFontSet(edui_font);
                 eduiSetFontColour(edui_font, item->colours[item->highlighted]);
-                i32 centre = (x * 2 + width) << 3;
-                eduiFntPrintEx(edui_font, centre, (y << 3) + baseline, 64, item->text);
-                eduiFntPrintEx(edui_font, centre, ((y + height) << 3) + baseline, 64, picker->format,
-                                     picker->value);
-                return height * 2;
+                eduiFntPrintEx(edui_font, x << 4, (y << 3) + baseline, 16, const_cast<char *>("%s %s"), item->text,
+                               formatted);
+                return height;
             }
-            eduiDrawRect(x << 4, y << 3, width << 4, height << 3, item->colours[2 + item->highlighted],
+            eduiDrawRect(x << 4, y << 3, width << 4, height << 4, item->colours[2 + item->highlighted],
                          uimtls[ui_bgmtl]);
-            char formatted[256];
-            sprintf(formatted, picker->format, picker->value);
             eduiDrawFontSet(edui_font);
             eduiSetFontColour(edui_font, item->colours[item->highlighted]);
-            eduiFntPrintEx(edui_font, x << 4, (y << 3) + baseline, 16, const_cast<char *>("%s %s"), item->text,
-                               formatted);
-            return height;
+            i32 centre = (x * 2 + width) << 3;
+            eduiFntPrintEx(edui_font, centre, (y << 3) + baseline, 64, item->text);
+            eduiFntPrintEx(edui_font, centre, ((y + height) << 3) + baseline, 64, picker->format, picker->value);
+            return height * 2;
         }
     }
 
@@ -4312,12 +4310,9 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
     static inline void TextPickInsertCharacter(edui_textpicker_s *picker, char character) {
         if (NuStrLen(picker->value) >= picker->max_length)
             return;
-        // The original includes the cursor slot in the shift before
-        // overwriting it. Read the enclosing object's bytes so cursor zero
-        // accesses the preceding object byte rather than value[-1].
-        const char *picker_bytes = reinterpret_cast<const char *>(picker);
+        // ORIG_BUG: the shift also copies value[cursor - 1], which reads value[-1] when the cursor is at 0.
         for (i32 index = 0xff; index >= picker->cursor; --index)
-            picker->value[index] = picker_bytes[offsetof(edui_textpicker_s, value) + index - 1];
+            picker->value[index] = picker->value[index - 1];
         picker->value[picker->cursor++] = character;
     }
 

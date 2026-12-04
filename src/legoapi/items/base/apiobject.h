@@ -224,10 +224,7 @@ typedef struct AIPACKET_s {
     };
     GameObject_s *dont_avoid_character; // 0xf4
     NUVEC creature_origin; // 0xf8, cached formation position
-    union {
-        NUVEC movement_destination; // 0x104
-        NUVEC reset_position;
-    };
+    NUVEC movement_destination; // 0x104
     f32 movement_stopping_distance; // 0x110
     NUVEC movement_position; // 0x114
     f32 mover_height;        // 0x120
@@ -790,20 +787,9 @@ typedef struct GameObject_s {
         void *big_jump_data;
         void *tube_entry_data;
     }; // 0x0790
-    union {
-        u16 context_x_rotation;
-        u16 magnet_surface_angle;
-        u16 tightrope_x_rotation;
-    }; // 0x794
-    union {
-        u16 takeover_start_angle;
-        u16 carried_object_angle;
-    }; // 0x796
-    union {
-        u16 context_z_rotation;
-        u16 grapple_swing_phase;
-        u16 tightrope_z_rotation;
-    }; // 0x798
+    u16 context_x_rotation; // 0x794
+    u16 context_y_rotation; // 0x796
+    u16 context_z_rotation; // 0x798
     i16 context_animation;        // 0x079a, action-owned animation index
     i16 queued_context_animation; // 0x079c, base action used by combo branches
     u8 combo_branch;              // 0x079e, selected offset from the base combo action
@@ -1563,8 +1549,6 @@ DECOMP_ASSERT(offsetof(GameObject_s, landing_followup) == 0x7a1, "GameObject lan
 DECOMP_ASSERT(offsetof(GameObject_s, combo_stage) == 0x7a2, "GameObject combo stage offset");
 DECOMP_ASSERT(offsetof(GameObject_s, field_0x7a3) == 0x7a3, "GameObject camera-look selector offset");
 DECOMP_ASSERT(offsetof(GameObject_s, build_button_taps) == 0x7a4, "GameObject Build-It tap count offset");
-DECOMP_ASSERT(offsetof(GameObject_s, grapple_swing_phase) == 0x798, "GameObject grapple swing phase offset");
-DECOMP_ASSERT(offsetof(GameObject_s, magnet_surface_angle) == 0x794, "GameObject magnet surface angle offset");
 DECOMP_ASSERT(offsetof(GameObject_s, grapple_swing_degrees) == 0x7a4, "GameObject grapple swing amplitude offset");
 DECOMP_ASSERT(offsetof(GameObject_s, movement_context_state) == 0x7a4, "GameObject packed movement context offset");
 DECOMP_ASSERT(offsetof(GameObject_s, build_context) == 0x7a5, "GameObject Build-It context offset");
@@ -1576,7 +1560,7 @@ DECOMP_ASSERT(offsetof(GameObject_s, context_position_offset) == 0x750, "GameObj
 DECOMP_ASSERT(offsetof(GameObject_s, context_x_rotation) == 0x794, "GameObject context X rotation offset");
 DECOMP_ASSERT(offsetof(GameObject_s, context_z_rotation) == 0x798, "GameObject context Z rotation offset");
 DECOMP_ASSERT(offsetof(GameObject_s, carried_object_basis) == 0x738, "GameObject carried basis offset");
-DECOMP_ASSERT(offsetof(GameObject_s, carried_object_angle) == 0x796, "GameObject carried angle offset");
+DECOMP_ASSERT(offsetof(GameObject_s, context_y_rotation) == 0x796, "GameObject context Y rotation offset");
 DECOMP_ASSERT(offsetof(GameObject_s, hit_variant) == 0x7ab, "GameObject hit variant offset");
 DECOMP_ASSERT(offsetof(GameObject_s, context_flags) == 0x7ac, "GameObject context flags offset");
 DECOMP_ASSERT(offsetof(GameObject_s, context_variant_flags) == 0x7ad, "GameObject context variant flags offset");
@@ -1678,7 +1662,7 @@ DECOMP_ASSERT(offsetof(GameObject_s, apiobj.start_position) == 0x8c, "GameObject
 DECOMP_ASSERT(offsetof(GameObject_s, joint_matrices[0].m30) == 0x824, "GameObject pivot point position offset");
 DECOMP_ASSERT(offsetof(GameObject_s, ai.terrain_origin) == 0x408, "GameObject terrain origin offset");
 DECOMP_ASSERT(offsetof(GameObject_s, ai.path_info) == 0x414, "GameObject AI path-info offset");
-DECOMP_ASSERT(offsetof(GameObject_s, ai.reset_position) == 0x3c4, "GameObject AI reset-position offset");
+DECOMP_ASSERT(offsetof(GameObject_s, ai.movement_destination) == 0x3c4, "GameObject AI movement destination offset");
 DECOMP_ASSERT(offsetof(GameObject_s, ai_respawn_count) == 0x4b8, "GameObject AI respawn-count offset");
 DECOMP_ASSERT(offsetof(GameObject_s, ai_spawn_delay) == 0x4bc, "GameObject AI spawn-delay offset");
 DECOMP_ASSERT(offsetof(GameObject_s, collision_y_scale) == 0x1010, "GameObject collision Y scale offset");

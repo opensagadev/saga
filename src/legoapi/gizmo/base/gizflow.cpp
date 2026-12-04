@@ -825,6 +825,13 @@ void RegisterGizActions(GIZACTIONDEFN_s *definitions) {
     gizactiondefs = definitions;
 }
 
+static void ClearLoadState() {
+    load_buff = NULL;
+    load_endbuff = NULL;
+    load_gizflow = NULL;
+    load_flowbox = NULL;
+}
+
 void *LoadGizFlow(void *, GIZMOSYS_s *system, char *path, VARIPTR *buffer, VARIPTR *end) {
     FLOWREMAP remaps[96];
     numRemaps = 0;
@@ -844,35 +851,35 @@ void *LoadGizFlow(void *, GIZMOSYS_s *system, char *path, VARIPTR *buffer, VARIP
             }
             NuFParClose(parser);
         }
-        if (load_nflowboxes != 0) {
-            parser = NuFParOpen(file);
-            if (parser != NULL) {
-                flow = reinterpret_cast<GIZFLOW_s *>(GizmoBufferAlloc(load_buff, load_endbuff, sizeof(GIZFLOW_s)));
-                if (flow != NULL) {
-                    flow->flowbox_count = load_nflowboxes;
-                    flow->gizmo_sys = system;
-                    flow->flowboxes = reinterpret_cast<FLOWBOX_s *>(
-                        GizmoBufferAlloc(load_buff, load_endbuff, load_nflowboxes * sizeof(FLOWBOX_s)));
-                    load_flowbox = flow->flowboxes;
-                    load_gizflow = flow;
-                    NuFParPushCom(parser, cfgtab_Git);
-                    while (NuFParGetLine(parser)) {
-                        NuFParGetWord(parser);
-                        NuFParInterpretWord(parser);
-                    }
-                }
+        if (load_nflowboxes != 0 && (parser = NuFParOpen(file)) != NULL) {
+            flow = reinterpret_cast<GIZFLOW_s *>(GizmoBufferAlloc(load_buff, load_endbuff, sizeof(GIZFLOW_s)));
+            if (flow == NULL) {
                 NuFParClose(parser);
+                NuFileClose(file);
+                ClearLoadState();
+                return flow;
             }
+            flow->flowbox_count = load_nflowboxes;
+            flow->gizmo_sys = system;
+            flow->flowboxes = reinterpret_cast<FLOWBOX_s *>(
+                GizmoBufferAlloc(load_buff, load_endbuff, load_nflowboxes * sizeof(FLOWBOX_s)));
+            load_flowbox = flow->flowboxes;
+            load_gizflow = flow;
+            NuFParPushCom(parser, cfgtab_Git);
+            while (NuFParGetLine(parser)) {
+                NuFParGetWord(parser);
+                NuFParInterpretWord(parser);
+            }
+            NuFParClose(parser);
+            NuFileClose(file);
+            flow->pointers_need_reset = 1;
+            ClearLoadState();
+            return flow;
         }
         NuFileClose(file);
-        if (flow != NULL)
-            flow->pointers_need_reset = 1;
     }
-    load_buff = NULL;
-    load_endbuff = NULL;
-    load_gizflow = NULL;
-    load_flowbox = NULL;
-    return flow;
+    ClearLoadState();
+    return NULL;
 }
 
 void ResetGizFlowPointers(GIZFLOW_s *system) {

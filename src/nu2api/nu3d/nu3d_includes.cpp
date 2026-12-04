@@ -650,20 +650,31 @@ NURAND texanim_rand;
 static bool TextureCondition(i32 condition, i32 texture, i32 value) {
     switch (condition) {
         case 0:
-            return texture == value;
+            if (texture == value)
+                return true;
+            break;
         case 1:
-            return texture < value;
+            if (texture < value)
+                return true;
+            break;
         case 2:
-            return texture > value;
+            if (texture > value)
+                return true;
+            break;
         case 3:
-            return texture <= value;
+            if (texture <= value)
+                return true;
+            break;
         case 4:
-            return texture >= value;
+            if (texture >= value)
+                return true;
+            break;
         case 5:
-            return texture != value;
-        default:
-            return false;
+            if (texture != value)
+                return true;
+            break;
     }
+    return false;
 }
 
 static VARIPTR fstack;
@@ -4233,6 +4244,15 @@ void OccluderSet::PrepareForQueries(numtx_s const *query, numtx_s const *project
     queries_prepared = true;
 }
 
+static float OccluderEdgeDistance(const NUVEC4 *start, const NUVEC4 *end, const NUVEC4 *point, float radius) {
+    NUVEC4 normal;
+    normal.y = -(end->x - start->x);
+    normal.x = end->y - start->y;
+    normal.z = normal.w = 0.0f;
+    NuVecNorm(reinterpret_cast<NUVEC *>(&normal), reinterpret_cast<NUVEC *>(&normal));
+    return (point->x - start->x) * normal.x + (point->y - start->y) * normal.y + 0.0f - radius;
+}
+
 bool OccluderSet::IsOccludedSphere(nuvec_s const *center, float radius) {
     if (!queries_prepared)
         return false;
@@ -4245,7 +4265,6 @@ bool OccluderSet::IsOccludedSphere(nuvec_s const *center, float radius) {
     projected.y /= projected.w;
     projected.z /= projected.w;
     float screen_radius = radius / projected.w;
-    NUVEC4 normal;
     for (i32 i = 0; i != limit; ++i) {
         if (indices[i] == 0xffffffffu)
             continue;
@@ -4259,35 +4278,19 @@ bool OccluderSet::IsOccludedSphere(nuvec_s const *center, float radius) {
         float winding = (v[1].y - v[0].y) * (v[2].x - v[0].x) - (v[1].x - v[0].x) * (v[2].y - v[0].y);
         NUVEC4 *start = &v[(!(winding > 0.0f)) * 3];
         NUVEC4 *end = &v[(winding <= 0.0f) + 1];
-        normal.y = -(end->x - start->x);
-        normal.x = end->y - start->y;
-        normal.z = normal.w = 0.0f;
-        NuVecNorm(reinterpret_cast<NUVEC *>(&normal), reinterpret_cast<NUVEC *>(&normal));
-        if ((projected.x - start->x) * normal.x + (projected.y - start->y) * normal.y + 0.0f - screen_radius < 0.0f)
+        if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
             continue;
         start = &v[(!(winding > 0.0f)) + 1];
         end = &v[(winding > 0.0f) + 1];
-        normal.y = -(end->x - start->x);
-        normal.x = end->y - start->y;
-        normal.z = normal.w = 0.0f;
-        NuVecNorm(reinterpret_cast<NUVEC *>(&normal), reinterpret_cast<NUVEC *>(&normal));
-        if ((projected.x - start->x) * normal.x + (projected.y - start->y) * normal.y + 0.0f - screen_radius < 0.0f)
+        if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
             continue;
         start = &v[(winding > 0.0f) + 1];
         end = &v[(winding > 0.0f) * 3];
-        normal.x = end->y - start->y;
-        normal.y = -(end->x - start->x);
-        normal.z = normal.w = 0.0f;
-        NuVecNorm(reinterpret_cast<NUVEC *>(&normal), reinterpret_cast<NUVEC *>(&normal));
-        if ((projected.x - start->x) * normal.x + (projected.y - start->y) * normal.y + 0.0f - screen_radius < 0.0f)
+        if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
             continue;
         start = &v[(winding > 0.0f) * 3];
         end = &v[(!(winding > 0.0f)) * 3];
-        normal.x = end->y - start->y;
-        normal.y = -(end->x - start->x);
-        normal.z = normal.w = 0.0f;
-        NuVecNorm(reinterpret_cast<NUVEC *>(&normal), reinterpret_cast<NUVEC *>(&normal));
-        if ((projected.x - start->x) * normal.x + (projected.y - start->y) * normal.y + 0.0f - screen_radius < 0.0f)
+        if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
             continue;
         return true;
     }
@@ -4576,10 +4579,10 @@ extern "C" i32 NuDynamicLightIsEnabled(void *light) {
                 break;
             case 6:
             case 7:
-                light->render_sets[0].parameter_110 = value;
+                light->render_sets[0].warp_factor = value;
                 break;
             case 8:
-                light->render_sets[1].parameter_110 = value;
+                light->render_sets[1].warp_factor = value;
                 break;
             case 9:
             case 10:
@@ -4620,9 +4623,9 @@ extern "C" i32 NuDynamicLightIsEnabled(void *light) {
                 return light->parameter_7cc;
             case 6:
             case 7:
-                return light->render_sets[0].parameter_110;
+                return light->render_sets[0].warp_factor;
             case 8:
-                return light->render_sets[1].parameter_110;
+                return light->render_sets[1].warp_factor;
             case 9:
             case 10:
             case 11:
@@ -4669,7 +4672,7 @@ extern "C" i32 NuDynamicLightIsEnabled(void *light) {
 
     void NuDynamicLightAddRenderScene(NuDynamicLight *light, i32 index, i32 scene_id) {
         NuDynamicLight::RenderSet &set = light->render_sets[index];
-        set.reserved_33c[set.geometry_count++] = scene_id;
+        set.render_scenes[set.geometry_count++] = scene_id;
     }
 
     i32 NuDynamicLightIsUsedOnSpecials(NuDynamicLight *light) {
@@ -4825,10 +4828,10 @@ void NuDynamicLight::bindShaderResources(nushaderprogram_s *program) {
     }
     PostBlurSetVertexParam(program, 0x8085, &light.x, 4);
     NUVEC4 parameters;
-    parameters.x = reserved_7c0[0];
-    parameters.y = reserved_7c0[1] > 0.0f ? 1.0f / reserved_7c0[1] : 0.0f;
-    parameters.z = 1.0f - reserved_7c8.x;
-    parameters.w = reserved_7c8.y;
+    parameters.x = parameter_7c0;
+    parameters.y = parameter_7c4 > 0.0f ? 1.0f / parameter_7c4 : 0.0f;
+    parameters.z = 1.0f - parameter_7c8;
+    parameters.w = parameter_7cc;
     PostBlurSetVertexParam(program, 0x8086, &parameters.x, 4);
     NUVEC4 split = {active_render_set_count == 1 ? 1000.0f : split_distances[1], 0, 0, 0};
     PostBlurSetVertexParam(program, 0x8088, &split.x, 4);
@@ -4850,8 +4853,8 @@ void NuDynamicLight::bindShaderResources(nushaderprogram_s *program) {
         NUVEC4 shadow_parameters;
         shadow_parameters.x = set.parameter_100;
         shadow_parameters.y = 1.0f - set.parameter_104;
-        shadow_parameters.z = reserved_7c8.z;
-        shadow_parameters.w = reserved_7c8.w - reserved_7c8.z;
+        shadow_parameters.z = parameter_7d0;
+        shadow_parameters.w = parameter_7d4 - parameter_7d0;
         PostBlurSetVertexParam(program, (semantic + 1) | 0x8000, &shadow_parameters.x, 4);
     }
 }
@@ -10417,18 +10420,18 @@ extern "C" void NuTexAnimEnvProc(nutexanimenv_s *env) {
             // Each texture opcode commits the material and yields.
             case 0:
                 env->texture_index = program->instructions[env->instruction_index + 1];
-                env->instruction_index += 2;
                 material->tex_id = env->texture_ids[env->texture_index];
                 material->shader_desc.diffuse_map_tex_id[0] = env->texture_ids[env->texture_index] & 0x7fff;
+                env->instruction_index += 2;
                 env->wait_remaining += env->wait_base;
                 if (env->wait_random != 0)
                     env->wait_remaining += NuRand(&texanim_rand) % env->wait_random;
                 break;
             case 1:
                 env->texture_index = NuRand(&texanim_rand) % program->instructions[env->instruction_index + 1];
-                env->instruction_index += 2;
                 material->tex_id = env->texture_ids[env->texture_index];
                 material->shader_desc.diffuse_map_tex_id[0] = env->texture_ids[env->texture_index] & 0x7fff;
+                env->instruction_index += 2;
                 env->wait_remaining += env->wait_base;
                 if (env->wait_random != 0)
                     env->wait_remaining += NuRand(&texanim_rand) % env->wait_random;
@@ -10440,9 +10443,9 @@ extern "C" void NuTexAnimEnvProc(nutexanimenv_s *env) {
                 if (texture > program->instructions[env->instruction_index + 3])
                     texture = program->instructions[env->instruction_index + 3];
                 env->texture_index = texture;
-                env->instruction_index += 4;
                 material->tex_id = env->texture_ids[env->texture_index];
                 material->shader_desc.diffuse_map_tex_id[0] = env->texture_ids[env->texture_index] & 0x7fff;
+                env->instruction_index += 4;
                 env->wait_remaining += env->wait_base;
                 if (env->wait_random != 0)
                     env->wait_remaining += NuRand(&texanim_rand) % env->wait_random;
@@ -10451,16 +10454,16 @@ extern "C" void NuTexAnimEnvProc(nutexanimenv_s *env) {
             case 3: {
                 i32 range = program->instructions[env->instruction_index + 2] -
                             program->instructions[env->instruction_index + 1];
-                i32 texture = NuRand(&texanim_rand) % (range + 1);
-                texture += program->instructions[env->instruction_index + 1] + env->texture_index;
+                i32 texture = NuRand(&texanim_rand) % (range + 1) + program->instructions[env->instruction_index + 1] +
+                              env->texture_index;
                 if (texture < program->instructions[env->instruction_index + 3])
                     texture = program->instructions[env->instruction_index + 3];
                 if (texture > program->instructions[env->instruction_index + 4])
                     texture = program->instructions[env->instruction_index + 4];
                 env->texture_index = texture;
-                env->instruction_index += 5;
                 material->tex_id = env->texture_ids[env->texture_index];
                 material->shader_desc.diffuse_map_tex_id[0] = env->texture_ids[env->texture_index] & 0x7fff;
+                env->instruction_index += 5;
                 env->wait_remaining += env->wait_base;
                 if (env->wait_random != 0)
                     env->wait_remaining += NuRand(&texanim_rand) % env->wait_random;
@@ -10529,7 +10532,8 @@ extern "C" void NuTexAnimEnvProc(nutexanimenv_s *env) {
                 for (nutexanimlist_s *list = ntal_first; list != NULL; list = list->next) {
                     for (nutexanim_s *anim = list->first; anim != NULL; anim = anim->next) {
                         nutexanimenv_s *other = anim->env;
-                        if (other == NULL || other == env || other->program == NULL)
+                        if (other == env || other == NULL || other->program == NULL ||
+                            other->program->label_count == 0)
                             continue;
                         for (i32 i = 0; i < other->program->label_count; ++i) {
                             if (other->program->label_ids[i] == label) {
@@ -18005,7 +18009,7 @@ void NuDynamicLight::renderShadowMap(i32 index, nuframebuffer_s *) {
         set.display_lists[1].mtl_last = set.display_lists[1].first;
     }
     for (i32 i = 0; i < set.geometry_count; ++i)
-        NuDisplayListDrawRenderScene(set.reserved_33c[i]);
+        NuDisplayListDrawRenderScene(set.render_scenes[i]);
     NuDisplayListSetItemTable(0);
 }
 
@@ -18485,14 +18489,14 @@ NuDynamicLight *NuDynamicLight::clone(variptr_u *arena, variptr_u) {
             *reinterpret_cast<const PointerPair *>(source.scene_first);
         *reinterpret_cast<PointerPair *>(destination.scene_end) =
             *reinterpret_cast<const PointerPair *>(source.scene_end);
-        destination.reserved_33c[0] = source.reserved_33c[0];
-        destination.reserved_33c[1] = source.reserved_33c[1];
-        destination.reserved_33c[2] = source.reserved_33c[2];
-        destination.reserved_33c[3] = source.reserved_33c[3];
-        destination.reserved_33c[4] = source.reserved_33c[4];
-        destination.reserved_33c[5] = source.reserved_33c[5];
-        destination.reserved_33c[6] = source.reserved_33c[6];
-        destination.reserved_33c[7] = source.reserved_33c[7];
+        destination.render_scenes[0] = source.render_scenes[0];
+        destination.render_scenes[1] = source.render_scenes[1];
+        destination.render_scenes[2] = source.render_scenes[2];
+        destination.render_scenes[3] = source.render_scenes[3];
+        destination.render_scenes[4] = source.render_scenes[4];
+        destination.render_scenes[5] = source.render_scenes[5];
+        destination.render_scenes[6] = source.render_scenes[6];
+        destination.render_scenes[7] = source.render_scenes[7];
         destination.geometry_count = source.geometry_count;
         ++source_ptr;
         ++destination_ptr;
@@ -18500,7 +18504,7 @@ NuDynamicLight *NuDynamicLight::clone(variptr_u *arena, variptr_u) {
     struct Reserved6c0 {
         u32 words[5];
     };
-    *reinterpret_cast<Reserved6c0 *>(copy->reserved_6c0) = *reinterpret_cast<const Reserved6c0 *>(reserved_6c0);
+    *reinterpret_cast<Reserved6c0 *>(copy->split_distances) = *reinterpret_cast<const Reserved6c0 *>(split_distances);
     CloneLightVector(copy->split_planes[0], split_planes[0]);
     CloneLightVector(copy->split_planes[1], split_planes[1]);
     CloneLightVector(copy->camera_position, camera_position);
@@ -18515,8 +18519,8 @@ NuDynamicLight *NuDynamicLight::clone(variptr_u *arena, variptr_u) {
     copy->parameter_4 = parameter_4;
     copy->parameter_5 = parameter_5;
     copy->enabled = enabled;
-    copy->reserved_7c0[0] = reserved_7c0[0];
-    copy->reserved_7c0[1] = reserved_7c0[1];
+    copy->parameter_7c0 = parameter_7c0;
+    copy->parameter_7c4 = parameter_7c4;
     copy->parameter_7c8 = parameter_7c8;
     copy->parameter_7cc = parameter_7cc;
     copy->parameter_7d0 = parameter_7d0;
@@ -18606,12 +18610,12 @@ NuDynamicLight::NuDynamicLight() {
     parameter_4 = 0;
     parameter_5 = 0;
     used_on_specials = 0;
-    reserved_7c0[1] = 4.0f;
-    reserved_7c8.x = 0.25f;
-    reserved_7c0[0] = 0.8f;
-    reserved_7c8.y = 0.0f;
-    reserved_7c8.z = 100.0f;
-    reserved_7c8.w = 110.0f;
+    parameter_7c4 = 4.0f;
+    parameter_7c8 = 0.25f;
+    parameter_7c0 = 0.8f;
+    parameter_7cc = 0.0f;
+    parameter_7d0 = 100.0f;
+    parameter_7d4 = 110.0f;
 }
 
 NuDynamicLight *NuDynamicLight::create() {

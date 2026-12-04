@@ -270,7 +270,7 @@ void MakeJumpReachHeight(GameObject_s *object, float height, i32 force) {
     const f32 remaining_height = height - current_height;
     if (remaining_height > 0.0f) {
         const GAMECHARACTERDATA *game_character =
-            static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+            object->apiobj.character_data->game_character;
         const f32 vertical_speed = NuFsqrt(-2.0f * game_character->gravity * remaining_height);
         if (force != 0 || vertical_speed > object->apiobj.velocity.y) {
             object->apiobj.velocity.y = vertical_speed;
@@ -363,7 +363,7 @@ void FindSlamOrigin(GameObject_s *object, NUVEC *start, NUVEC *end) {
         start->z = object->apiobj.collision_position.z;
     } else {
         const i32 joint =
-            static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->streak_joints[0][0];
+            object->apiobj.character_data->game_character->streak_joints[0][0];
         if (joint == -1 || object->apiobj.field_0x288 == 0 || object->apiobj.character_model == NULL ||
             object->apiobj.character_model->points_of_interest[joint] == NULL) {
             start->x = object->apiobj.position.x;
@@ -376,7 +376,7 @@ void FindSlamOrigin(GameObject_s *object, NUVEC *start, NUVEC *end) {
     start->y = object->apiobj.field_0x218;
     if (end != NULL) {
         const i32 joint =
-            static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->streak_joints[0][1];
+            object->apiobj.character_data->game_character->streak_joints[0][1];
         if (joint == -1 || object->apiobj.field_0x288 == 0 || object->apiobj.character_model == NULL ||
             object->apiobj.character_model->points_of_interest[joint] == NULL) {
             *end = *start;

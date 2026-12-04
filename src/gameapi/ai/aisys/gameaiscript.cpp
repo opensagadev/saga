@@ -2881,7 +2881,7 @@ static i32 Action_SetHoverPhase(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET
     (void)param_6;
     GameObject_s *object = packet != NULL && packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
     if (object == NULL ||
-        static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->uses_weapon_action != 2) {
+        object->apiobj.character_data->game_character->uses_weapon_action != 2) {
         return 1;
     }
 
@@ -4497,9 +4497,9 @@ static i32 Action_SetRunSpeed(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *pac
                     multiplier = AIParamToFloat(processor, value + 9);
                     multiply = 1;
                 } else if (NuStrICmp(params[i], "max=default") == 0)
-                    maximum = ((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->run_speed;
+                    maximum = object->apiobj.character_data->game_character->run_speed;
                 else if (NuStrICmp(params[i], "default") == 0)
-                    speed = ((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->run_speed;
+                    speed = object->apiobj.character_data->game_character->run_speed;
                 else if (NuStrICmp(params[i], "clear") == 0) {
                 } else if ((value = NuStrIStr(params[i], "max=")) != NULL)
                     maximum = AIParamToFloat(processor, value + 4);
@@ -4508,7 +4508,7 @@ static i32 Action_SetRunSpeed(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *pac
                 else if ((value = NuStrIStr(params[i], "seek=")) != NULL)
                     processor->action_data_4 = AIParamToFloat(processor, value + 5);
                 else if (NuStrIStr(params[i], "player_run_speed") != NULL)
-                    speed = ((GAMECHARACTERDATA *)player->apiobj.character_data->field11_0x24)->run_speed;
+                    speed = player->apiobj.character_data->game_character->run_speed;
                 else
                     speed = AIParamToFloat(processor, params[i]);
             }
@@ -4519,7 +4519,7 @@ static i32 Action_SetRunSpeed(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *pac
             if (multiply) {
                 if (object->run_speed_override == 1000000000.0f)
                     object->run_speed_override =
-                        ((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->run_speed;
+                        object->apiobj.character_data->game_character->run_speed;
                 object->run_speed_override *= multiplier;
                 if (object->run_speed_override < 0.0f) {
                     if (object->run_speed_override < -maximum)
@@ -4539,7 +4539,7 @@ static i32 Action_SetRunSpeed(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *pac
         if (multiply) {
             if (object->run_speed_override == 1000000000.0f)
                 processor->action_data_5 =
-                    ((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->run_speed;
+                    object->apiobj.character_data->game_character->run_speed;
             processor->action_data_5 *= multiplier;
             if (processor->action_data_5 < 0.0f) {
                 if (processor->action_data_5 < -maximum)
@@ -4774,10 +4774,10 @@ static i32 Action_UseForce(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet
     }
 
     i32 right_character;
-    if ((force->config_flags & GIZFORCE_CONFIG_JEDI_BADDIE_ONLY) != 0)
-        right_character = CharCategory_IsCategory(object, 1);
-    else
+    if ((force->config_flags & GIZFORCE_CONFIG_JEDI_BADDIE_ONLY) == 0)
         right_character = CharCategory_IsCategory(object, 0);
+    else
+        right_character = CharCategory_IsCategory(object, 1);
     if (right_character != 0) {
         if (triggered_by_hit != 0) {
             force->runtime_pending_completion = 1;
@@ -5928,15 +5928,16 @@ void GuidedMissile_Kill(PART_s *part, i32 reason) {
 
 void GuidedMissile_Move(PART_s *part, float time) {
     GameObject_s *recipient = part->recipient;
+    NUVEC position;
+    NUVEC vector;
     if (part->scale_time > guided_life) {
         part->field_124[3] = static_cast<i32>(SeekValF(static_cast<f32>(part->field_124[3]), 0.0f, 2.0f));
     } else if (recipient != NULL && part->scale_time > guided_start_time) {
-        NUVEC direction;
-        NuVecSub(&direction, &recipient->apiobj.collision_position, &part->position);
-        i32 yaw = NuAtan2D(direction.x, direction.z);
-        NuVecRotateY(&direction, &direction, -yaw);
-        direction.y = recipient->apiobj.collision_position.y + 0.5f - part->position.y;
-        i32 pitch = -NuAtan2D(direction.y, direction.z);
+        NuVecSub(&vector, &recipient->apiobj.collision_position, &part->position);
+        i32 yaw = NuAtan2D(vector.x, vector.z);
+        NuVecRotateY(&vector, &vector, -yaw);
+        vector.y = recipient->apiobj.collision_position.y + 0.5f - part->position.y;
+        i32 pitch = -NuAtan2D(vector.y, vector.z);
         part->rotation_x = SeekRot(part->rotation_x, static_cast<u16>(pitch), 1.0f);
         part->rotation_y = SeekRot(part->rotation_y, static_cast<u16>(yaw), 3.0f);
         part->field_124[3] = guided_rotate_speed;
@@ -5952,7 +5953,6 @@ void GuidedMissile_Move(PART_s *part, float time) {
     NuVecRotateX(&part->velocity, &part->velocity, part->rotation_x);
     NuVecRotateY(&part->velocity, &part->velocity, part->rotation_y);
 
-    NUVEC position;
     position.x = part->position.x + part->velocity.x * time;
     position.y = part->position.y + part->velocity.y * time + part->gravity * time;
     position.z = part->position.z + part->velocity.z * time;
@@ -5963,13 +5963,16 @@ void GuidedMissile_Move(PART_s *part, float time) {
     NuMtxTranslate(&part->transform, &position);
 
     if (part->scale_time < 0.2f) {
-        NUVEC scale = {part->scale_time / 0.2f, part->scale_time / 0.2f, part->scale_time / 0.2f};
+        NUVEC scale;
+        scale.x = scale.y = scale.z = part->scale_time / 0.2f;
         NuMtxPreScale(&part->transform, &scale);
     }
     if (part->active_bit7) {
         i32 count = ParticlesPerFrame(1.0f, FRAMETIME);
-        NUVEC momentum = {-part->velocity.x, -part->velocity.y, -part->velocity.z};
-        AddGameDebrisMom(WORLD->debris_sys, 0xb, &position, count, &momentum);
+        vector.x = -part->velocity.x;
+        vector.y = -part->velocity.y;
+        vector.z = -part->velocity.z;
+        AddGameDebrisMom(WORLD->debris_sys, 0xb, &position, count, &vector);
     }
 }
 
@@ -8307,7 +8310,7 @@ static i32 Action_TakeOver(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pac
             (target->character_context == 0x3e || target->character_context == 0x17)) {
             return 0;
         }
-        PLAYERCHARACTERCONFIG_s *target_config = target->apiobj.character_data->player_config;
+        GAMECHARACTERDATA_s *target_config = target->apiobj.character_data->game_character;
         if (target->field_0xcc0 == NULL && (target_config->flags_090 & 0x40) != 0 &&
             (object->apiobj.character_data->model_flags & 0x10) == 0) {
             TakeOverGameObject(object, target, 1, 0);
@@ -8714,7 +8717,7 @@ static i32 Action_SetHitPoints(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET 
     }
     if (object != NULL) {
         if (hitpoints == -1)
-            hitpoints = ((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->hitpoints;
+            hitpoints = object->apiobj.character_data->game_character->hitpoints;
         if (set_max)
             object->hitpoints = (u8)hitpoints;
         object->current_hp = (i8)hitpoints;
@@ -8746,11 +8749,11 @@ static i32 Action_SetCurrentSpeed(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
     }
     if (object != NULL) {
         if (speed_mode == 2)
-            speed = ((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->tiptoe_speed;
+            speed = object->apiobj.character_data->game_character->tiptoe_speed;
         else if (speed_mode == 1)
-            speed = ((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->walk_speed;
+            speed = object->apiobj.character_data->game_character->walk_speed;
         else if (speed_mode == 0) {
-            speed = ((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->run_speed;
+            speed = object->apiobj.character_data->game_character->run_speed;
             object->field_0xdc8 = 1.0f;
         }
         object->apiobj.velocity.x = 0.0f;
@@ -9580,7 +9583,7 @@ static i32 Action_SetOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *
 
     GameObject_s *object = packet->owner->apiobj.objptr;
     GameObject_s *opponent = NULL;
-    GameObject_s *droids[10];
+    GameObject_s *droids[8];
     i32 droid_count = 0;
     static i32 prev_droid_ix;
     for (i32 index = 0; index < param_4; ++index) {
@@ -9593,7 +9596,7 @@ static i32 Action_SetOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *
                     !candidate->not_with_party && (candidate->apiobj.character_data->model_flags & 0x10) != 0)
                     droids[droid_count++] = candidate;
             }
-            // Retail accumulates candidates across parameters without bounding the ten-entry array.
+            // Retail accumulates candidates across parameters without bounding the eight-entry array (ORIG_BUG).
             if (droid_count != 0) {
                 prev_droid_ix = (prev_droid_ix + 1) % droid_count;
                 opponent = droids[prev_droid_ix];
@@ -10657,9 +10660,9 @@ i32 Action_GetLocatorFromSet(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKE
                         object->apiobj.ai->locator = NULL;
                         return 1;
                     }
+                    candidate = locator_set->locator_count - 2;
                     target->field_0x1fa |= 0x10;
                     direction = -1;
-                    candidate = locator_set->locator_count - 2;
                 } else if (candidate < 0) {
                     target->field_0x1fa &= static_cast<u8>(~0x10);
                     direction = 1;
@@ -11474,7 +11477,7 @@ static i32 Action_CreateCreatures(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
             for (i32 member = 0; member < members; ++member) {
                 if (member == 0 && make_group != 0) {
                     GAMECHARACTERDATA *data =
-                        static_cast<GAMECHARACTERDATA *>(apicharsys->char_data[model].field11_0x24);
+                        apicharsys->char_data[model].game_character;
                     group = CreateAIGroup(sys, across, xspacing, zspacing, data->run_speed);
                 }
                 GameObject_s *object = AddDynamicCreature(model, &position, yaw, script, path, group, surface, NULL,

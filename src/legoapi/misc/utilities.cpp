@@ -945,7 +945,7 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 te
         }
 
         if (LAYER_HOVERIGNORE != 0xffffffff &&
-            static_cast<GAMECHARACTERDATA_s *>(object->apiobj.character_data->field11_0x24)->field_0x28 == 0.0f) {
+            object->apiobj.character_data->game_character->field_0x28 == 0.0f) {
             terrain_mask &= ~LAYER_HOVERIGNORE;
         }
     }

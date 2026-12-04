@@ -287,7 +287,7 @@ i32 CannotKill(GameObject_s *object) {
     if ((CInfo[object->character_context].flags & 0x2000000) != 0) {
         return 1;
     }
-    GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+    GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
     if ((data->field_0x94 & 0x800) != 0 && object->apiobj.field_0x27c == -1) {
         return 1;
     }
@@ -295,7 +295,7 @@ i32 CannotKill(GameObject_s *object) {
 }
 
 i32 NoLayerKill(GameObject_s *object) {
-    GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+    GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
     return data->flag094_2_7 && object->apiobj.field_0x27f == 6;
 }
 

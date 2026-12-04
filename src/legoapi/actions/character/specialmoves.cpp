@@ -24,13 +24,13 @@ i32 SpecialMove_Check(GameObject_s *attacker, GameObject_s *victim) {
             if ((move->attacker_id == attacker->id ||
                  (move->attacker_action_type != -1 &&
                   move->attacker_action_type ==
-                      static_cast<i8>(static_cast<GAMECHARACTERDATA *>(attacker->apiobj.character_data->field11_0x24)
+                      static_cast<i8>(attacker->apiobj.character_data->game_character
                                           ->uses_weapon_action))) &&
                 attacker->apiobj.character_model->model_data_b[move->attacker_animation] != NULL &&
                 (move->victim_id == victim->id ||
                  (move->victim_action_type != -1 &&
                   move->victim_action_type ==
-                      static_cast<i8>(static_cast<GAMECHARACTERDATA *>(victim->apiobj.character_data->field11_0x24)
+                      static_cast<i8>(victim->apiobj.character_data->game_character
                                           ->uses_weapon_action))) &&
                 victim->apiobj.character_model->model_data_b[move->victim_animation] != NULL &&
                 ((victim->apiobj.flags_low & 0x80) == 0 ||
