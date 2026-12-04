@@ -2402,7 +2402,7 @@ void Hub_DrawFreePlaySelect() {
         Collection_Draw(collection, 0.0f, COLLECTION_Y_HUB, collection->field_10, list, 1.0f, 1);
         Hub_DrawIconCursors(collection, 0, 1.0f, 1.0f);
         i32 status = -1, select = -1, cancel = -1;
-        if (freeplay_selected[0] == 0 && freeplay_time[0] <= 0.0f) {
+        if (freeplay_selected[0] == 0 && !(freeplay_time[0] > 0.0f)) {
             select = tSELECT;
             status = tSELECTING;
             cancel = tEXIT;
@@ -2431,7 +2431,7 @@ void Hub_DrawFreePlaySelect() {
                 if (!(freeplaytime >= freeplayduration - 0.1f))
                     alpha = 1.0f - freeplaytime / (freeplayduration - 0.1f);
                 Collection_Draw(collection, 0.0f, COLLECTION_Y_HUB, collection->field_10, list, alpha, 1);
-                if (!(alpha < 0.0f))
+                if (alpha >= 0.0f)
                     Hub_DrawIconCursors(collection, 0, 1.0f, alpha);
             }
             return;
@@ -2972,7 +2972,7 @@ void Hub_DrawPanel(WORLDINFO_s *) {
         f32 alpha = 0.0f;
         if (newgamecamtime < 2.0f)
             alpha = 0.0f;
-        else if (!(newgamecamtime >= 2.5f))
+        else if (newgamecamtime < 2.5f)
             alpha = (newgamecamtime - 2.0f) * 2.0f;
         else if (newgamecamtime < 7.5f)
             alpha = 1.0f;
@@ -3137,7 +3137,7 @@ void Hub_DrawPanel(WORLDINFO_s *) {
     }
     if (GetMenuID() == 14)
         Hub_DrawMiniKitViewer();
-    if (hub_buildit != -1 && hub_buildit_time > 0.0f) {
+    if (hub_buildit != -1 && !(hub_buildit_time <= 0.0f)) {
         i32 total;
         if (hub_buildit == 999)
             total = LevBuildIt[0]->anim_object_count * 2;
@@ -4374,7 +4374,7 @@ void Hub_Update(WORLDINFO_s *world) {
             }
         }
         static NUVEC minikit_hubpos = {-27.0f, 0.0f, -24.6f};
-        if (E1VEHICLE_ADATA != NULL && !(NuVecXZDistSqr(&player->apiobj.position, &minikit_hubpos, NULL) >= 0.25f)) {
+        if (E1VEHICLE_ADATA != NULL && NuVecXZDistSqr(&player->apiobj.position, &minikit_hubpos, NULL) < 0.25f) {
             selected_area = E1VEHICLE_ADATA->index;
             if (!HubMinikitViewerUnlocked()) {
                 Hub_ShowOnlyHint(0x61b);
@@ -4385,7 +4385,7 @@ void Hub_Update(WORLDINFO_s *world) {
     }
     const i32 area_menu = GetMenuID();
     if (FadeSys.fade == 0.0f && area_menu == -1) {
-        if (hub_episode != -1 && !(hub_episode_time <= 0.0f)) {
+        if (hub_episode != -1 && hub_episode_time > 0.0f) {
             selected_area = -1;
         }
         if (hub_area_time == 0.0f) {
