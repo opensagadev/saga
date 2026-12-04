@@ -3190,18 +3190,18 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
                     i32 degrees = static_cast<i32>(-30.0f * object->field_0xdc8 + 60.0f);
                     if (degrees < 0)
                         degrees = 0;
-                    if (api.player_controlled && ((PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA) != 0))
+                    if (api.player_controlled && PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA)
                         degrees = 0;
                     else if (turn_multiplier != 0.0f)
                         degrees = (i32)(degrees * turn_multiplier);
-                    i32 limit = static_cast<i32>(static_cast<u32>(degrees) << 16) / 360;
                     if (abs(delta) <= 0x4000) {
+                        i32 limit = static_cast<i32>(static_cast<u32>(degrees) << 16) / 360;
                         if (delta < -limit)
                             api.movement_facing_angle = narrow_yaw - limit;
                         else if (delta > limit)
                             api.movement_facing_angle = narrow_yaw + limit;
                     } else {
-                        limit = static_cast<i32>(static_cast<u32>(180 - degrees) << 16) / 360;
+                        i32 limit = static_cast<i32>(static_cast<u32>(180 - degrees) << 16) / 360;
                         if (delta > 0 && delta < limit)
                             api.movement_facing_angle = narrow_yaw + limit;
                         else if (delta < 0 && delta > -limit)
