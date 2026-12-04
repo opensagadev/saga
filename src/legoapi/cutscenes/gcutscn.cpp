@@ -980,8 +980,8 @@ extern "C" {
         instance->field_c8 = extra;
         if (cutscene->version > 1 && (cutscene->flags & 1) != 0) {
             instance->stream_buffer_1 = cutscene->stream_buffer_1;
-            instance->stream_buffer_0 = cutscene->stream_buffer_0;
             instance->pending_stream_buffer = cutscene->stream_buffer_1;
+            instance->stream_buffer_0 = cutscene->stream_buffer_0;
             instance->flags_8b &= ~0x10U;
         }
         const bool swap = cutscene->version > 1 && ((cutscene->flags & 9) != 0);
@@ -1729,8 +1729,8 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
     NUGCUTCAMERASYS_s *system = instance->cutscene->camera_system;
     cutscenecam_focusDistance = 0.0f;
     cutscenecam_focalLength = 0.0f;
-    cutscenecam_usefocusloc = 0;
     cutscenecam_fstop = 0.0f;
+    cutscenecam_usefocusloc = 0;
 
     u8 focus_index;
     u8 next_camera_index;
