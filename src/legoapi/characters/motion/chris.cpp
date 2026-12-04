@@ -430,9 +430,9 @@ static void ResetSpaceLevel(WORLDINFO_s *world, spacelevel_s *space) {
         fighter->parent = NULL;
         fighter->spline = NULL;
     }
-    for (spacelevel_large_record_s *record = space->large_records; record != space->large_records + 256; ++record) {
-        record->saved_value = record->reset_value;
-        record->reset_state = record->saved_state;
+    for (flightspline_s *spline = space->flight_splines; spline != space->flight_splines + 256; ++spline) {
+        spline->spawn_time = spline->initial_spawn_time;
+        spline->repeat_count = spline->initial_repeat_count;
     }
     SpaceRumbleTimer = NuRandFloat() * 10.0f + 3.0f;
 }
@@ -1169,15 +1169,15 @@ void FlightSpline_Init(WORLDINFO_s *world, flightspline_s *splines, i32 capacity
     for (i32 i = 0; i < count; ++i) {
         flightspline_s *spline = &splines[i];
         spline->point_count = EdFileReadInt();
-        spline->field_0x408 = EdFileReadFloat();
+        spline->initial_spawn_time = EdFileReadFloat();
         spline->id = EdFileReadInt();
         spline->unknown_528 = 1;
         if (version > 1) {
-            spline->field_0x40c = EdFileReadFloat();
-            spline->field_0x514 = EdFileReadInt();
+            spline->repeat_interval = EdFileReadFloat();
+            spline->initial_repeat_count = EdFileReadInt();
         } else {
-            spline->field_0x40c = 0.0f;
-            spline->field_0x514 = 0;
+            spline->repeat_interval = 0.0f;
+            spline->initial_repeat_count = 0;
         }
         if (version > 2) {
             spline->field_0x51c = EdFileReadInt();
@@ -1598,16 +1598,16 @@ static void ProcessSpaceLevel(spacelevel_s *space) {
                     fighter->scale = 2.0f;
             }
         }
-        if (spline->field_0x40c == 0.0f)
+        if (spline->repeat_interval == 0.0f)
             spline->spawn_time = -1.0f;
         else {
-            if (spline->field_0x514 != 0) {
+            if (spline->initial_repeat_count != 0) {
                 if (--spline->repeat_count == 0) {
                     spline->spawn_time = -1.0f;
                     continue;
                 }
             }
-            spline->spawn_time += spline->field_0x40c;
+            spline->spawn_time += spline->repeat_interval;
         }
     }
     for (i32 i = 0; i != 96; ++i) {
@@ -1782,19 +1782,19 @@ void ChrisDogFightAInit(WORLDINFO_s *world) {
     ResetSpaceLevel(world, world->space_level);
 
     for (i32 i = 0; i < 256; ++i) {
-        *reinterpret_cast<i32 *>(&world->space_level->large_records[i].unknown_000[0x400]) = 0;
+        world->space_level->flight_splines[i].point_count = 0;
     }
 
     if (world->current_level == DOGFIGHTA_LDATA) {
-        FlightSpline_Init(world, reinterpret_cast<flightspline_s *>(world->space_level->large_records), 256);
+        FlightSpline_Init(world, world->space_level->flight_splines, 256);
     }
 
     spacelevel_s *current_space = WORLD->space_level;
-    spacelevel_large_record_s *record = current_space->large_records;
-    spacelevel_large_record_s *end = &current_space->large_records[256];
-    for (; record != end; ++record) {
-        record->saved_value = record->reset_value;
-        record->reset_state = record->saved_state;
+    flightspline_s *spline = current_space->flight_splines;
+    flightspline_s *end = &current_space->flight_splines[256];
+    for (; spline != end; ++spline) {
+        spline->spawn_time = spline->initial_spawn_time;
+        spline->repeat_count = spline->initial_repeat_count;
     }
 
     LevBlowUp[0] = GizmoBlowUp_FindByName(world, "Shoot_a11");
