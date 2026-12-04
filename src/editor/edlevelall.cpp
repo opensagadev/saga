@@ -4677,33 +4677,31 @@ void PropertyTool::ediMenuRetrieveMetrics(eduimenu_s *menu) {
 
 void PropertyTool::AutoLocateMenu(PropertyMenu *property_menu) {
     eduimenu_s *menu = property_menu->menu;
-    menu->x = 70;
+    i32 x = 70;
+    menu->x = x;
     menu->y = 30;
     bool use_stored_metrics = true;
-    PropertyMenu *other = active_menu;
-    while (other != NULL) {
-        if (other->menu != menu) {
-            if (menu->x + menu->width >= other->menu->x && other->menu->x + other->menu->width >= menu->x) {
-                menu->x += 10;
-                if (static_cast<float>(menu->x + menu->width) > 590.0f) {
-                    menu->x = 20;
-                    menu->y = 5;
-                    return;
-                }
-                use_stored_metrics = false;
-                other = active_menu;
-                continue;
-            }
+restart:
+    for (PropertyMenu *other = active_menu; other != NULL; other = other->next) {
+        if (other->menu == menu)
+            continue;
+        if (x + menu->width >= other->menu->x && other->menu->x + other->menu->width >= x) {
+            x += 10;
+            menu->x = x;
             use_stored_metrics = false;
+            if (static_cast<float>(x + menu->width) > 590.0f)
+                break;
+            goto restart;
         }
-        other = other->next;
+        use_stored_metrics = false;
     }
     if (use_stored_metrics) {
         ediMenuRetrieveMetrics(menu);
+        x = menu->x;
     }
-    if (static_cast<float>(menu->x + menu->width) > 590.0f) {
-        menu->y = 5;
+    if (static_cast<float>(x + menu->width) > 590.0f) {
         menu->x = 20;
+        menu->y = 5;
     }
 }
 
