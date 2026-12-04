@@ -776,7 +776,7 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type, i32 dama
         blowup->animation_time = 1.0f;
         if (object != NULL) {
             if (blowup->saved_state_0 != 0 &&
-                (object->id != id_SPEEDERBIKE || ((object->apiobj.flags_low & 0x80) == 0) ||
+                (object->id != id_SPEEDERBIKE || !object->apiobj.player_controlled ||
                  WORLD->current_level != SPEEDERCHASEA_LDATA || disable_narrow_socks != 0)) {
                 ObjHitObj(NULL, object, blowup->saved_state_0, 1, 0, hit_context);
             }
@@ -2098,7 +2098,7 @@ GIZMOBLOWUP_s *GizmoBlowUp_Target(GameObject_s *object, nuvec_s *position, nuvec
                                                                  : far_angle;
         if (!(dot > NuTrigTable[((i32)angle + 0x4000) >> 1 & 0x7fff]) || !(nearest_distance > distance))
             continue;
-        if (object != NULL && object->attack_blowup_target == blowup) {
+        if (object != NULL && object->attack_target == blowup) {
             fallback = blowup;
         } else {
             nearest_distance = distance;

@@ -1325,71 +1325,96 @@ i32 BuyShopItem(shopitem_s *items, i32 index, i32 charge) {
 i32 SelectShopItem(shopitem_s *items, i32 index) {
     shopitem_s *item = &items[index];
     char event[128];
-    i32 id;
-    i8 area;
+    i32 result;
     switch (item->type) {
         case 0: {
-            id = static_cast<u16>(item->item_id);
+            const i32 id = static_cast<u16>(item->item_id);
             if (item->unlocked == 1 || item->price == 0)
                 return 1;
-            if (!CheckCash(items, index))
-                break;
-            AddToCompletionPoints(POINTS_PER_HINT);
-            if (HINT_s *hint = Hint_FindHint(HintTab[id]))
-                hint->flags |= HINT_SHOP_PURCHASED;
-            goto buy;
+            if (CheckCash(items, index)) {
+                AddToCompletionPoints(POINTS_PER_HINT);
+                HINT_s *hint = Hint_FindHint(HintTab[id]);
+                if (hint != NULL)
+                    hint->flags |= HINT_SHOP_PURCHASED;
+                BuyShopItem(items, index, 1);
+                result = 1;
+            } else {
+                CoinTotalScale = 1.5f;
+                result = -1;
+            }
+            break;
         }
         case 1: {
-            id = static_cast<u16>(item->item_id);
-            if (item->unlocked == 1 || id >= CHARCOUNT)
-                return 0;
-            if (!CollectIDUnlocked(id))
-                goto locked;
-            if (!CheckCash(items, index))
+            result = 0;
+            if (item->unlocked == 1)
                 break;
-            if (!AddToCollection(id))
-                return 1;
-            AddToCompletionPoints(POINTS_PER_CHARACTER);
-            sprintf(event, "hubshop_buychar_%s", CDataList[id].file);
-            NuIOS_RecordFlurryEvent(event);
-            BuyShopItem(items, index, 1);
-            return 1;
+            const i32 id = static_cast<u16>(item->item_id);
+            if (id >= CHARCOUNT)
+                break;
+            if (!CollectIDUnlocked(id)) {
+                GameAudio_PlaySfx(0x32, NULL, 0, 0);
+                ShopLockedScale = 1.5f;
+            } else if (CheckCash(items, index)) {
+                if (AddToCollection(id)) {
+                    AddToCompletionPoints(POINTS_PER_CHARACTER);
+                    sprintf(event, "hubshop_buychar_%s", CDataList[id].file);
+                    NuIOS_RecordFlurryEvent(event);
+                    BuyShopItem(items, index, 1);
+                }
+                result = 1;
+            } else {
+                CoinTotalScale = 1.5f;
+                result = -1;
+            }
+            break;
         }
         case 2: {
-            id = static_cast<u16>(item->item_id);
+            const i32 id = static_cast<u16>(item->item_id);
+            result = 0;
             if (item->unlocked == 1 || ((Game.extra_purchased_bits[id >> 5] >> (id & 31)) & 1))
-                return 0;
-            area = Cheat[id].area;
-            if (area != -1 && !Game.area_save[area].red_brick_collected)
-                goto locked;
-            if (!CheckCash(items, index))
                 break;
-            Game.extra_purchased_bits[id >> 5] |= 1U << (id & 31);
-            AddToCompletionPoints(POINTS_PER_CHEAT);
-            sprintf(event, "hubshop_buyextra_%s", Cheat[id].name);
-            NuIOS_RecordFlurryEvent(event);
-            BuyShopItem(items, index, 1);
-            return 1;
+            const i8 area = Cheat[id].area;
+            if (area != -1 && !Game.area_save[area].red_brick_collected) {
+                GameAudio_PlaySfx(0x32, NULL, 0, 0);
+                ShopLockedScale = 1.5f;
+            } else if (CheckCash(items, index)) {
+                Game.extra_purchased_bits[id >> 5] |= 1U << (id & 31);
+                AddToCompletionPoints(POINTS_PER_CHEAT);
+                sprintf(event, "hubshop_buyextra_%s", Cheat[id].name);
+                NuIOS_RecordFlurryEvent(event);
+                BuyShopItem(items, index, 1);
+                result = 1;
+            } else {
+                CoinTotalScale = 1.5f;
+                result = -1;
+            }
+            break;
         }
         case 4:
+            result = 0;
             if (item->unlocked == 1 || item->price == 0)
-                return 0;
-            if (static_cast<f32>(index * 3600) > Game.gameplay_seconds)
-                goto locked;
-            if (!CheckCash(items, index))
                 break;
-            AddToCompletionPoints(POINTS_PER_GOLDBRICK);
-            AddToGoldBricks();
-            sprintf(event, "hubshop_buygoldbrick_%i", index + 1);
-            NuIOS_RecordFlurryEvent(event);
-        buy:
-            BuyShopItem(items, index, 1);
-            return 1;
+            if (static_cast<f32>(index * 3600) > Game.gameplay_seconds) {
+                GameAudio_PlaySfx(0x32, NULL, 0, 0);
+                ShopLockedScale = 1.5f;
+            } else if (CheckCash(items, index)) {
+                AddToCompletionPoints(POINTS_PER_GOLDBRICK);
+                AddToGoldBricks();
+                sprintf(event, "hubshop_buygoldbrick_%i", index + 1);
+                NuIOS_RecordFlurryEvent(event);
+                BuyShopItem(items, index, 1);
+                result = 1;
+            } else {
+                CoinTotalScale = 1.5f;
+                result = -1;
+            }
+            break;
         case 5:
             if (!CutScenePlayer_CanStart(index)) {
                 PlaySfx("MenuNoEntry", 0);
                 ShopLockedScale = 1.5f;
-                return 0;
+                result = 0;
+                break;
             }
             oldmenuptr = menuptr;
             for (i32 i = 0; i < 3; ++i) {
@@ -1417,16 +1442,13 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
             if (memcmp(&TempGame, &Game, sizeof(Game)))
                 hub_forceshopsave = 1;
             CutScenePlayer_Start(index, -1);
-            return 1;
+            result = 1;
+            break;
         default:
-            return -1;
+            result = -1;
+            break;
     }
-    CoinTotalScale = 1.5f;
-    return -1;
-locked:
-    GameAudio_PlaySfx(0x32, NULL, 0, 0);
-    ShopLockedScale = 1.5f;
-    return 0;
+    return result;
 }
 
 i32 MoveSubItemsRight(i32 *ids, NUVEC *positions, i32 count) {

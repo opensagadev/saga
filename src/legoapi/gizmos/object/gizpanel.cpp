@@ -427,6 +427,7 @@ static void GizPanel_Draw(void *world_ptr, void *, float) {
     const f32 pulse_phase = NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0f;
     const f32 target_alpha = 0.8f + NuTrigTable[(static_cast<i32>(pulse_phase) >> 1) & 0x7fff] * 0.2f;
 
+    NUVEC target_position;
     for (i32 index = 0; index < panel_sys->count; ++index) {
         GIZPANEL &panel = panel_sys->panels[index];
         if ((panel.flags & GIZPANEL_FLAG_VISIBLE) == 0 && editor_active == 0) {
@@ -434,13 +435,16 @@ static void GizPanel_Draw(void *world_ptr, void *, float) {
         }
 
         TouchHacks::TintStack tint;
+        NUVEC special_tint;
         panel.flash_timer -= FRAMETIME;
         const bool flashing = TouchHacks::ShouldFlash(panel.flash_timer);
         if (flashing) {
             NUCOLOUR3 *flash_colour = TouchHacks::GetFlashColour();
             NuRndrLightingStateCurrent.ambient = *flash_colour;
             NuRndrSetAmbientLightPS(flash_colour);
-            NUVEC special_tint = {0.5f, 0.5f, 2.0f};
+            special_tint.x = 0.5f;
+            special_tint.y = 0.5f;
+            special_tint.z = 2.0f;
             NuSpecialConstTint(1, &special_tint);
         }
 
@@ -553,7 +557,6 @@ static void GizPanel_Draw(void *world_ptr, void *, float) {
 
         if ((panel.flags & (GIZPANEL_FLAG_TRACK_PLAYER | GIZPANEL_FLAG_HIDE_TARGET)) == GIZPANEL_FLAG_TRACK_PLAYER &&
             panel.target_offset.y != 2000000.0f && models.target != -1 && world->lev_objs[models.target].active != 0) {
-            NUVEC target_position;
             GizPanel_GetAbsTargetPos(&panel, &target_position, 0);
             NuMtxSetRotationY(&base_matrix.mtx, target_spin);
             if (panel.target_roll != 0) {
@@ -960,10 +963,10 @@ i32 GizPanel_UpdateHint(HINT_s *hint) {
     bool droid = false;
     i32 droid_type = -1;
     bool bountyhunter = false;
+    f32 distance;
     for (i32 index = 0; index < 8; ++index) {
         if (Player[index] == NULL)
             continue;
-        f32 distance;
         GIZPANEL_s *panel = GizPanel_FindNearest(WORLD, &Player[index]->apiobj.position, Player[index], &distance, 0);
         if (panel == NULL || panel->reserved_flag || panel->state || !panel->track_player)
             continue;
@@ -994,14 +997,13 @@ i32 GizPanel_UpdateHint(HINT_s *hint) {
             return hint->control_mode_ids[0] == 0x261;
         return hint->control_mode_ids[0] == 0x26a;
     }
-    if (droid) {
+    if (droid && (hint->control_mode_ids[0] == 0x25f || hint->control_mode_ids[0] == 0x624 ||
+                  hint->control_mode_ids[0] == 0x625)) {
         if (hint->control_mode_ids[0] == 0x624)
             return droid_type == 1 && FreePlay != 0 && AvailableToPlayer(0x30, -1, 0, 1) == 0;
-        if (hint->control_mode_ids[0] == 0x625 || hint->control_mode_ids[0] == 0x25f) {
-            if (hint->control_mode_ids[0] == 0x25f)
-                return LSW_HintConditions.tc14_present;
+        if (hint->control_mode_ids[0] == 0x625)
             return droid_type == 0 && FreePlay != 0 && AvailableToPlayer(0x50, -1, 0, 1) == 0;
-        }
+        return LSW_HintConditions.tc14_present;
     }
     return 0;
 }

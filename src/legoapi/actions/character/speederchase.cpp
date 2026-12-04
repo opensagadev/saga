@@ -363,13 +363,13 @@ i32 Action_SpeederBeingChased(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_
         seek = speedervals[processor->action_data_1].ahead_seek;
     }
     object->run_speed_override = SeekValF(object->run_speed_override, speed * base_speed, seek);
-    if (processor->speeder_ahead_latched != 0)
+    if (processor->action_data_3 != NULL)
         speeder_mode_ahead_timer += elapsed;
     else if (distance > 0.0f)
-        processor->speeder_ahead_latched = 1;
+        processor->action_data_3 = reinterpret_cast<void *>(1);
     else
         processor->action_timer = 0.0f;
-    if (processor->action_data_1 == 1 || processor->speeder_ahead_latched == 0)
+    if (processor->action_data_1 == 1 || processor->action_data_3 == NULL)
         object->movement_spline_offset.y =
             SeekValF(object->movement_spline_offset.y, speeder_level_height, speeder_level_height_lerpf);
     else

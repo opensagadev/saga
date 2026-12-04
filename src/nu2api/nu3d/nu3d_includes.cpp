@@ -16406,9 +16406,10 @@ nudisplaylistitem_s *NuDisplayListCreateMtlDlist(nudisplaylistitem_s * /*item*/,
 
     out->type = 0x85;
     out->id = kItemId_Next;
-    out->next = out + 7;
+    const i32 clut_id = mtl->tex_id;
+    out->link = out + 7;
 
-    NuDisplayListAddClut(out + 1, mtl->tex_id);
+    NuDisplayListAddClut(out + 1, clut_id);
     NuDisplayListAddTexture(out + 2, mtl->tex_id);
     NuDisplayListAddMaterialState(out + 3, mtl);
     NuDisplayListAddMicrocode(out + 4, mtl);
@@ -16416,9 +16417,9 @@ nudisplaylistitem_s *NuDisplayListCreateMtlDlist(nudisplaylistitem_s * /*item*/,
 
     out[6].type = 0x8b;
     out[6].id = kItemId_Next;
-    out[6].next = out + 7;
     out[7].type = kItemType_Terminator;
     out[7].id = kItemId_Ret;
+    out[6].link = out + 7;
     out[7].next = nullptr;
 
     return out;
@@ -16553,7 +16554,7 @@ void DisplayListLinkDynamicMtls(void) {
                     }
                 }
             } else {
-                mgr->dyn_mtl_dlist.sort_pris[sp_idx].items = static_cast<nudisplaylistitem_s *>(mtl_item[7].next);
+                mgr->dyn_mtl_dlist.sort_pris[sp_idx].items = mtl_item[7].link;
                 mtl_item[7].type = kItemType_Terminator;
                 mtl_item[7].id = kItemId_Ret;
                 mtl_item[7].next = nullptr;
@@ -16744,7 +16745,7 @@ void DisplayListLinkDynamicMtls(void) {
             if (insert != 0 && MtlSortKey(mgr->dyn_mtl_dlist.mtls[insert - 1]) == key) {
                 // Splice after previous material's block.
                 auto *anchor = mgr->dyn_mtl_dlist.mtls[insert - 1]->display_list->mtl_item;
-                auto *follow = static_cast<nudisplaylistitem_s *>(anchor[7].next);
+                auto *follow = anchor[7].link;
                 items[7].type = kItemType_Link;
                 items[7].id = kItemId_Next;
                 items[7].next = follow;
@@ -17851,7 +17852,7 @@ extern "C" {
                 do {
                     DisplayListPrintItem(item, item_index, depth, state, 0);
                     if (item->id == 1) {
-                        item = static_cast<NUDISPLAYLISTITEM *>(item->next);
+                        item = item->link;
                     } else {
                         ++item;
                     }
@@ -17876,7 +17877,7 @@ extern "C" {
                     do {
                         DisplayListPrintItem(item, item_index, depth, state, 0);
                         if (item->id == 1) {
-                            item = static_cast<NUDISPLAYLISTITEM *>(item->next);
+                            item = item->link;
                         } else {
                             ++item;
                         }
@@ -17898,7 +17899,7 @@ extern "C" void NuDisplayListDebugToFile(NUDISPLAYLISTITEM *item, i32 file) {
         do {
             DisplayListPrintItem(item, index, 0, nullptr, file);
             if (item->id == kItemId_Next)
-                item = (NUDISPLAYLISTITEM *)item->next;
+                item = item->link;
             else
                 ++item;
             ++index;
@@ -17935,7 +17936,7 @@ extern "C" void NuDisplayListCaptureSortPriority(nusortpri_s *sort_pri) {
     while (true) {
         DisplayListPrintItem(item, idx, 0, nullptr, fh);
         if (item->id == kItemId_Next) {
-            item = static_cast<nudisplaylistitem_s *>(item->next);
+            item = item->link;
         } else {
             ++item;
         }
@@ -18521,7 +18522,7 @@ NuDynamicLight *NuDynamicLight::clone(variptr_u *arena, variptr_u) {
     copy->parameter_7d0 = parameter_7d0;
     copy->parameter_7d4 = parameter_7d4;
     copy->used_on_specials = used_on_specials;
-    for (i32 i = 0; i < render_set_capacity; ++i) {
+    for (i32 i = 0; i < render_set_count; ++i) {
         RenderSet &set = render_sets[i];
         set.geometry_count = 0;
         NuDisplayListReset(&set.display_lists[0]);
@@ -18546,7 +18547,7 @@ extern "C" {
 }
 
 void NuDynamicLight::resetGeometry() {
-    for (i32 i = 0; i < render_set_capacity; ++i) {
+    for (i32 i = 0; i < render_set_count; ++i) {
         RenderSet &set = render_sets[i];
         set.geometry_count = 0;
         NuDisplayListReset(&set.display_lists[0]);
@@ -18600,7 +18601,7 @@ NuDynamicLight::RenderSet::RenderSet() {
 
 NuDynamicLight::NuDynamicLight() {
     enabled = 0;
-    render_set_capacity = 2;
+    render_set_count = 2;
     active_render_set_count = 0;
     parameter_4 = 0;
     parameter_5 = 0;
@@ -18653,7 +18654,7 @@ extern "C" void NuDisplayListExecute(nudisplaylistitem_s *item, const nudl_handl
     for (;;) {
         switch (item->id) {
             case kItemId_Next:
-                item = static_cast<nudisplaylistitem_s *>(item->next);
+                item = item->link;
                 break;
             case kItemId_Cnt:
                 ++item;
@@ -18806,7 +18807,7 @@ extern "C" NUDLDLISTSCENE *NuDisplaySceneClone(NUDLDLISTSCENE *source, VARIPTR *
                 }
                 break;
             case 0x85:
-                item->next = scene->items + (static_cast<NUDISPLAYLISTITEM *>(source->items[i].next) - source->items);
+                item->next = scene->items + (source->items[i].link - source->items);
                 break;
         }
     }
@@ -19776,18 +19777,13 @@ extern "C" void NuGScnRndr(NUGSCN *scene) {
 }
 
 void NuDynamicLight::addShadowCasterScene(nugscn_s *scene) {
-    if (render_set_capacity > 0) {
-        RenderSet *current = render_sets;
-        RenderSet *end = render_sets + render_set_capacity;
-        for (; current != end; ++current) {
-            RenderSet &set = *current;
-            set.scene_cursor[0] = NULL;
-            set.scene_first[0] = NULL;
-            set.scene_end[0] = NULL;
-            set.scene_cursor[1] = NULL;
-            set.scene_first[1] = NULL;
-            set.scene_end[1] = NULL;
-        }
+    for (i32 i = 0; i < render_set_count; ++i) {
+        render_sets[i].scene_cursor[0] = NULL;
+        render_sets[i].scene_first[0] = NULL;
+        render_sets[i].scene_end[0] = NULL;
+        render_sets[i].scene_cursor[1] = NULL;
+        render_sets[i].scene_first[1] = NULL;
+        render_sets[i].scene_end[1] = NULL;
     }
     NUDLDLISTSCENE *dl = scene->display_list;
     i32 instance = 0;
@@ -19806,7 +19802,7 @@ void NuDynamicLight::addShadowCasterScene(nugscn_s *scene) {
                 ++lod;
         }
         NUCLIPOBJECT *object = &dl->clip_objects[lod];
-        for (i32 i = 0; i < render_set_capacity; ++i) {
+        for (i32 i = 0; i < render_set_count; ++i) {
             RenderSet &set = render_sets[i];
             NUPORTALBOX &box = scene->portal_boxes[instance];
             f32 sx = set.capsule_end.x - set.capsule_center.x;
@@ -19866,7 +19862,7 @@ void NuDynamicLight::addShadowCasterScene(nugscn_s *scene) {
             ++lod;
     }
     DisplaySceneRndrSpecials(dl, 0, NULL);
-    for (i32 i = 0; i < render_set_capacity; ++i) {
+    for (i32 i = 0; i < render_set_count; ++i) {
         RenderSet &set = render_sets[i];
         if (set.scene_first[0]) {
             NUDISPLAYLIST *list = &set.display_lists[0];

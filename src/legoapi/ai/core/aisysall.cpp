@@ -7982,7 +7982,7 @@ extern "C" {
                             packet->goal_path_node = NULL;
                             packet->goal_speed_mode = 0;
                             packet->movement_instruction_parameter = 0.0f;
-                            packet->frame_flags = 0;
+                            packet->movement_look_target = NULL;
                             if (first_time_fn != NULL) {
                                 first_time_fn(system, packet, processor);
                             }
@@ -12694,7 +12694,7 @@ extern "C" {
             const u8 runtime_flags = packet->field_0x1e6;
             packet->movement_transient = 0;
             packet->circle_active = 0;
-            packet->frame_flags = 0;
+            packet->movement_look_target = NULL;
             packet->field_0x1e6 = runtime_flags & static_cast<u8>(~AIPACKET_RUNTIME_SPECIAL_MOVE);
 
             if ((object->field_0x1f8 & APIOBJECT_FLAG_AI_PLAYER_MASK) == APIOBJECT_FLAG_PLAYER_ACTIVE) {
