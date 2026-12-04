@@ -394,7 +394,7 @@ void NetworkSyncPause() {
     for (i32 i = 0; i < 8; ++i) {
         GameObject_s *player = Player[i];
         if (player != NULL) {
-            player->pause_input_state = 0;
+            player->hud_icon_timer = 0.0f;
             player->pause_context_state = 0;
             player->input_toggle_hold_time = hold_time;
         }

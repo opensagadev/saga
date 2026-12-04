@@ -194,7 +194,7 @@ void EdValueControl<f32>::cbButton(eduimenu_s *, eduiitem_s *item, u32) {
     f32 sensitivity = 0.01f;
     if (control->maximum - control->minimum < 5.0f)
         sensitivity = 0.001f;
-    static_cast<edui_prop_s *>(item)->unknown_property_flags |= 0x20;
+    static_cast<edui_prop_s *>(item)->dragging = 1;
     f32 initial_value = NuAToF(static_cast<edui_prop_s *>(item)->property_text);
     f32 dx = 0.0f;
     // The original keeps the change, shared with the cursor delta, at a 16-byte aligned stack address.
@@ -2172,11 +2172,10 @@ extern "C" {
     static i32 eduicbInteractProp(struct edui_interact_s *interact) {
         eduimenu_s *menu = interact->menu;
         edui_prop_s *property = static_cast<edui_prop_s *>(interact->item);
-        u8 &property_flags = reinterpret_cast<u8 *>(property)[0x4c];
         bool handled = false;
         if (edui_cursor_buttons & EDUI_CURSOR_PRIMARY) {
-            if (!(property_flags & 0x0a)) {
-                if (!(property_flags & 1)) {
+            if (!property->resizing && !property->pressed) {
+                if (!property->editing) {
                     if ((edui_cursor_x >= interact->x) && edui_cursor_y >= interact->y &&
                         edui_cursor_x < interact->x + property->label_width - 1.0f &&
                         edui_cursor_y < interact->y + interact->height && property->selected) {
@@ -2186,16 +2185,17 @@ extern "C" {
                         edui_cursor_y >= interact->y &&
                         edui_cursor_x < interact->x + property->label_width + 1.0f &&
                         edui_cursor_y < interact->y + interact->height) {
-                        property_flags |= 0x06;
+                        property->resizing = 1;
+                        property->divider_highlighted = 1;
                     }
                     if (edui_cursor_x >= static_cast<edui_prop_s *>(interact->item)->label_width + interact->x + 1.0f &&
                         edui_cursor_y >= interact->y &&
                         edui_cursor_x < static_cast<edui_prop_s *>(interact->item)->button_x &&
-                        edui_cursor_y < interact->y + interact->height && !(property_flags & 1)) {
+                        edui_cursor_y < interact->y + interact->height && !property->editing) {
                         if (property->selected)
                             property->selected(menu, property, 0);
                         NuKeyFlush();
-                        property_flags |= 1;
+                        property->editing = 1;
                         NuStrCpy(eduiPropTextStore, property->property_text);
                         NuStrCpy(eduiPropTextEdit, property->property_text);
                         eduiPropTextPos = NuStrLen(property->property_text);
@@ -2206,20 +2206,20 @@ extern "C" {
                          eduiInteractLocked) &&
                         property->button) {
                         property->button(menu, property, 0);
-                        if (property_flags & 0x20)
+                        if (property->dragging)
                             handled = true;
                     }
                 } else {
                     if (edui_cursor_x >= interact->x + property->label_width + 1.0f && edui_cursor_y >= interact->y &&
                         edui_cursor_x < property->button_x && edui_cursor_y < interact->y + interact->height) {
                         eduiPropTextPos = -1;
-                        property_flags |= 1;
+                        property->editing = 1;
                         handled = true;
                     }
                 }
             }
         }
-        return handled || (property_flags & 0x0b);
+        return handled || property->editing || property->resizing || property->pressed;
     }
 
     static i32 eduicbInteractFilter(struct edui_interact_s *interact) {
@@ -3529,7 +3529,7 @@ extern "C" {
     static i32 eduicbProcessPropKeyboard(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad) {
         edui_prop_s *property = static_cast<edui_prop_s *>(item);
         u32 modifiers;
-        if (!(property->unknown_property_flags & 1))
+        if (!property->editing)
             return 0;
         i32 length = NuStrLen(eduiPropTextEdit);
         if (eduiPropTextPos < 0)
@@ -3558,7 +3558,7 @@ extern "C" {
                 if (property->changed)
                     property->changed(menu, property, 0);
             case 1:
-                property->unknown_property_flags &= ~1;
+                property->editing = 0;
                 eduiPropTextPos = -1;
                 return 0;
             case 0xe:
@@ -3597,8 +3597,7 @@ extern "C" {
 
     static i32 eduicbProcessProp(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad) {
         edui_prop_s *property = static_cast<edui_prop_s *>(item);
-        u8 *property_flags = reinterpret_cast<u8 *>(property) + 0x4c;
-        if (*property_flags & 2) {
+        if (property->resizing) {
             property->label_width = edui_cursor_x - static_cast<f32>(item->x);
             if (property->label_width < 5.0f)
                 property->label_width = 5.0f;
@@ -3607,19 +3606,19 @@ extern "C" {
                     static_cast<edui_prop_s *>(other)->label_width = property->label_width;
             }
             if (!(edui_cursor_buttons & EDUI_CURSOR_PRIMARY))
-                *property_flags &= ~2;
+                property->resizing = 0;
         }
         eduicbProcessPropKeyboard(menu, item, delta_time, pad);
         eduiSetCameraEnabled(1);
-        if ((property->unknown_property_flags & 8) ||
+        if ((property->pressed) ||
             (item->type == 17 && (pad->digital_buttons & EDUI_CURSOR_PRIMARY))) {
             if (property->button) {
                 eduiSetCameraEnabled(0);
                 property->button(menu, item, edui_cursor_buttons);
-                property->unknown_property_flags &= ~8;
+                property->pressed = 0;
             }
             if (!(edui_cursor_buttons & EDUI_CURSOR_PRIMARY))
-                property->unknown_property_flags &= ~8;
+                property->pressed = 0;
         }
         return 0;
     }
@@ -3927,8 +3926,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
 
     static i32 eduicbProcessFilter(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad) {
         auto *filter = static_cast<edui_filter_s *>(item);
-        u8 *filter_flags = reinterpret_cast<u8 *>(filter) + 0x4c;
-        if (*filter_flags & 2) {
+        if (filter->resizing) {
             filter->label_width = edui_cursor_x - static_cast<f32>(item->x);
             if (filter->label_width < 5.0f)
                 filter->label_width = 5.0f;
@@ -3937,21 +3935,21 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
                     static_cast<edui_prop_s *>(other)->label_width = filter->label_width;
             }
             if (!(edui_cursor_buttons & EDUI_CURSOR_PRIMARY))
-                *filter_flags &= ~2;
+                filter->resizing = 0;
         }
         eduicbProcessPropKeyboard(menu, item, delta_time, pad);
         eduiSetCameraEnabled(1);
-        if ((filter->unknown_property_flags & 8) ||
+        if ((filter->pressed) ||
             (pad && item->type == 17 && (pad->digital_buttons & EDUI_CURSOR_PRIMARY))) {
             if (filter->button) {
                 eduiSetCameraEnabled(0);
                 filter->button(menu, item, edui_cursor_buttons);
-                filter->unknown_property_flags &= ~8;
+                filter->pressed = 0;
             }
             if (!(edui_cursor_buttons & EDUI_CURSOR_PRIMARY))
-                filter->unknown_property_flags &= ~8;
+                filter->pressed = 0;
         }
-        char *query = (filter->unknown_property_flags & 1) ? eduiPropTextEdit : filter->property_text;
+        char *query = filter->editing ? eduiPropTextEdit : filter->property_text;
         i32 changed = 0;
         if (!(!*query)) {
             for (eduiitem_s *candidate = menu->first; candidate;) {
@@ -4617,7 +4615,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
                 break;
             }
         }
-        u32 divider_colour = divider_colours[(property->unknown_property_flags >> 2) & 1];
+        u32 divider_colour = divider_colours[property->divider_highlighted];
         if (!edui_donotdraw)
             NuRndrLine2di(static_cast<i32>((draw_x + property->label_width) * 16.0f), static_cast<i32>(draw_y * 8.0f),
                           static_cast<i32>((draw_x + property->label_width) * 16.0f),
@@ -4651,7 +4649,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
             points[1] = static_cast<i32>((property->button_y + property->button_size * 0.1f) * 8.0f);
             points[2] = static_cast<i32>((property->button_x + property->button_size * 0.9f) * 16.0f);
             points[3] = static_cast<i32>((property->button_y + property->button_size * 0.5f) * 8.0f);
-            u32 colour = button_colours[(property->unknown_property_flags >> 4) & 1];
+            u32 colour = button_colours[property->button_highlighted];
             points[4] = static_cast<i32>((property->button_x + property->button_size * 0.1f) * 16.0f);
             points[5] = static_cast<i32>((property->button_y + property->button_size * 0.9f) * 8.0f);
             eduiDrawTriStrip(points, NULL, 3, colour, uimtls[0]);
@@ -4663,7 +4661,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
             points[3] = static_cast<i32>((property->button_y + property->button_size * 0.1f) * 8.0f);
             points[4] = static_cast<i32>((property->button_x + property->button_size * 0.9f) * 16.0f);
             points[5] = static_cast<i32>((property->button_y + property->button_size * 0.45f) * 8.0f);
-            u32 colour = button_colours[(property->unknown_property_flags >> 4) & 1];
+            u32 colour = button_colours[property->button_highlighted];
             eduiDrawTriStrip(points, NULL, 3, colour, uimtls[0]);
             points[0] = static_cast<i32>((property->button_x + property->button_size * 0.1f) * 16.0f);
             points[1] = static_cast<i32>((property->button_y + property->button_size * 0.55f) * 8.0f);
@@ -4671,7 +4669,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
             points[3] = static_cast<i32>((property->button_y + property->button_size * 0.9f) * 8.0f);
             points[4] = static_cast<i32>((property->button_x + property->button_size * 0.9f) * 16.0f);
             points[5] = static_cast<i32>((property->button_y + property->button_size * 0.55f) * 8.0f);
-            colour = button_colours[(property->unknown_property_flags >> 4) & 1];
+            colour = button_colours[property->button_highlighted];
             eduiDrawTriStrip(points, NULL, 3, colour, uimtls[0]);
         }
     }
@@ -4686,15 +4684,12 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         u32 button_colours[2] = {0xff000000, 0xffffffff};
         item->x = x;
         item->y = y;
-        u8 *flags = reinterpret_cast<u8 *>(property) + 0x4c;
-        u32 highlighted;
         if (edui_cursor_x >= property->button_x && edui_cursor_y >= property->button_y * 0.5f &&
             edui_cursor_x < property->button_x + property->button_size &&
             edui_cursor_y < (property->button_y + property->button_size) * 0.5f && !eduiInteractLocked)
-            highlighted = 1;
+            property->button_highlighted = 1;
         else
-            highlighted = (*flags >> 3) & 1;
-        *flags = (*flags & ~16u) | (highlighted << 4);
+            property->button_highlighted = property->pressed;
         eduiDrawFontSetLikely(edui_font);
         if (item->unknown_10 == 2) {
             eduiSetFontColour(edui_font, 0xff006000);
@@ -4711,7 +4706,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         f32 baseline = (NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font)) * 0.125f;
         f32 indent_width = height - 2.0f;
         f32 indentation = property->depth * indent_width;
-        if (!(property->unknown_property_flags & 1)) {
+        if (!property->editing) {
             eduiRenderPropButton(menu, property, draw_x, draw_y, draw_width, height, baseline, indent_width,
                                  indentation, divider_colours, button_colours);
         } else {
@@ -4733,7 +4728,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
                                   static_cast<i32>(guide_x * 16.0f), static_cast<i32>((draw_y + height) * 8.0f),
                                   0xff000000, uimtls[0]);
             }
-            u32 divider_colour = divider_colours[(property->unknown_property_flags >> 2) & 1];
+            u32 divider_colour = divider_colours[property->divider_highlighted];
             if (!edui_donotdraw)
                 NuRndrLine2di(static_cast<i32>((draw_x + property->label_width) * 16.0f),
                               static_cast<i32>(draw_y * 8.0f),

@@ -265,7 +265,7 @@ PART_s *TargetPart(GameObject_s *object, nuvec_s *position, nuvec_s *direction, 
             angle = TargetDeg_Far;
         if (!(dot > NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff]) || !(nearest_distance > distance))
             continue;
-        if (object->attack_part_target == part)
+        if (object->attack_target == part)
             previous = part;
         else {
             nearest_distance = distance;

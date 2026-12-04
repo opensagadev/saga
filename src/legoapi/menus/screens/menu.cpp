@@ -199,7 +199,11 @@ static void MenuRefreshPauseCutTarget() {
             if (level != WORLD->current_level) {
                 pausecut_skip_to_level = level->idx;
             }
-        } else if ((level_flags & LEVEL_MIDTRO) != 0 || (cut->flags & 0x80000) != 0) {
+        } else if ((level_flags & LEVEL_MIDTRO) != 0) {
+            if (cut->skip_level != -1 && cut->skip_level != WORLD->level_idx) {
+                pausecut_skip_to_level = cut->skip_level;
+            }
+        } else if ((cut->flags & 0x80000) != 0) {
             if (cut->skip_level != -1 && cut->skip_level != WORLD->level_idx) {
                 pausecut_skip_to_level = cut->skip_level;
             }
@@ -262,16 +266,14 @@ static void MenuEnterTitles(MENU *) {
 
 static void MenuUpdatePauseCut(MENU *menu) {
     MenuRefreshPauseCutTarget();
-    if (menu->confirm_pressed != 0 && menu->selected_item == 0) {
-        ResumeGame(1, 1);
-        return;
-    }
-    if (menu->confirm_pressed != 0 && menu->selected_item == 1) {
-        if (CutScenePlayer_Active() != 0) {
-            NewLevelFromMenu(HUB_LDATA, -1, -1, 1);
-            hub_from_cutsceneplayer = 1;
-        } else {
-            if (pausecut_skip_to_level != -1) {
+    if (menu->confirm_pressed != 0) {
+        if (menu->selected_item == 0) {
+            ResumeGame(1, 1);
+        } else if (menu->selected_item == 1) {
+            if (CutScenePlayer_Active() != 0) {
+                NewLevelFromMenu(HUB_LDATA, -1, -1, 1);
+                hub_from_cutsceneplayer = 1;
+            } else if (pausecut_skip_to_level != -1) {
                 NewLData = &LDataList[pausecut_skip_to_level];
                 cutskip_dontplaylevelintro = 1;
                 music_man.StopTrack(0x10, 0);

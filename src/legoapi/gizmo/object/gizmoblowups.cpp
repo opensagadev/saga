@@ -2098,7 +2098,7 @@ GIZMOBLOWUP_s *GizmoBlowUp_Target(GameObject_s *object, nuvec_s *position, nuvec
                                                                  : far_angle;
         if (!(dot > NuTrigTable[((i32)angle + 0x4000) >> 1 & 0x7fff]) || !(nearest_distance > distance))
             continue;
-        if (object != NULL && object->attack_blowup_target == blowup) {
+        if (object != NULL && object->attack_target == blowup) {
             fallback = blowup;
         } else {
             nearest_distance = distance;

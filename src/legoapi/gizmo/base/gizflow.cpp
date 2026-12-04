@@ -772,9 +772,8 @@ static i32 ProcessConditionFlowBox(GIZFLOW_s *flow, FLOWBOX_s *box, u8) {
         return 1;
     }
 
-    i32 count;
+    i32 required = 1;
     switch (condition[0]) {
-        i32 required;
         case 0: {
             if (box->parent_count != 0) {
                 FLOWBOX_s **parents = box->parents;
@@ -785,6 +784,30 @@ static i32 ProcessConditionFlowBox(GIZFLOW_s *flow, FLOWBOX_s *box, u8) {
                         return 0;
                     }
                 }
+            }
+            break;
+        }
+        case 3:
+        case 5:
+            required = condition[1];
+            // fall through
+        case 1: {
+            i32 count = 0;
+            if (box->parent_count != 0) {
+                FLOWBOX_s **parents = box->parents;
+                u8 *outputs = box->output_indices;
+                for (i32 i = 0; i < box->parent_count; ++i) {
+                    FLOWBOX_s *parent = parents[i];
+                    if (flowboxtypes[parent->type].check_output(flow, parent, outputs[i]) != 0)
+                        count++;
+                }
+            }
+            if (condition[0] == 5) {
+                if (count != required) {
+                    return 0;
+                }
+            } else if (count < required) {
+                return 0;
             }
             break;
         }
@@ -801,41 +824,8 @@ static i32 ProcessConditionFlowBox(GIZFLOW_s *flow, FLOWBOX_s *box, u8) {
             }
             break;
         }
-        case 1:
-            if (box->parent_count == 0) {
-                return 0;
-            }
-            required = 1;
-            goto count_conditions;
-        case 3:
-        case 5:
-            required = condition[1];
-            if (box->parent_count == 0) {
-                count = 0;
-                goto count_done;
-            }
-            goto count_conditions;
-        count_conditions: {
-            FLOWBOX_s **parents = box->parents;
-            u8 *outputs = box->output_indices;
-            count = 0;
-            for (i32 i = 0; i < box->parent_count; ++i) {
-                FLOWBOX_s *parent = parents[i];
-                if (flowboxtypes[parent->type].check_output(flow, parent, outputs[i]) != 0)
-                    count++;
-            }
-        }
-        count_done:
-            if (condition[0] == 5) {
-                if (count != required) {
-                    return 0;
-                }
-            } else if (count < required) {
-                return 0;
-            }
-            break;
         case 4: {
-            i32 required = box->parent_count;
+            required = box->parent_count;
             if ((box->state_flags_high & 4) != 0) {
                 required -= box->loop_parent_count;
             }
