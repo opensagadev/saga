@@ -8113,7 +8113,7 @@ void GameObjectStuffAfterAnimation() {
                     object->character_context != 13 && object->character_context != 14 &&
                     (CInfo[object->character_context].flags & 0x4000000) == 0 &&
                     ((CInfo[object->character_context].flags & 0x8000000) == 0 || (object->jump_flags & 2) == 0)) {
-                    PlaySabreSfx(const_cast<char *>("SaberSparks"), object, &points[blade], 1);
+                    PlaySabreSfx(const_cast<char *>("SaberSparks"), object, points + blade, 1);
                     sabrerubwait = 0.3f + 0.3f * (static_cast<f32>(qrand()) * (1.0f / 65535.0f));
                     if (GetMenuID() == -1)
                         NewRumble(object->pad_gamepad->pad,
