@@ -15,6 +15,11 @@ void HostSetMsaaEnabled(bool enabled) {
     host_msaa_enabled = enabled;
 }
 
+// Native GL accepts the original Android vertex attribute types unchanged.
+GLenum NuIOS_PlatformVertexAttributeType(GLenum type) {
+    return type;
+}
+
 extern "C" void NuRenderInspectEGLConfig(EGLDisplay display, EGLConfig config) {
     EGLint red = 0;
     EGLint green = 0;
