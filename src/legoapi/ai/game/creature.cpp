@@ -2104,20 +2104,19 @@ void KeepOnScreen(GameObject_s *object) {
         f32 count = 0.0f;
         NUVEC response;
         NUVEC normal;
-#define KEEPONSCREEN_GUNSHIP_PLANE(plane_index, rotation)                                                              \
-    if (OnOrInsidePlane(&object->apiobj.collision_position, &PlayPlane[plane_index].point,                             \
-                        &PlayPlane[plane_index].normal, NULL, 0.0f, NULL) != 0) {                                      \
-        NuVecRotateY(&normal, &GunshipANorm, rotation);                                                                \
-        Surface_Deflect(&normal, &object->apiobj.velocity, &response, 0);                                              \
-        response.x += normal.x * push_speed;                                                                           \
-        response.z += normal.z * push_speed;                                                                           \
-        count += 1.0f;                                                                                                 \
-    }
-        KEEPONSCREEN_GUNSHIP_PLANE(3, 0x6000)
-        KEEPONSCREEN_GUNSHIP_PLANE(2, 0xa000)
-        KEEPONSCREEN_GUNSHIP_PLANE(1, 0x2000)
-        KEEPONSCREEN_GUNSHIP_PLANE(4, 0xe000)
-#undef KEEPONSCREEN_GUNSHIP_PLANE
+        static const i32 planes[4] = {3, 2, 1, 4};
+        static const NUANG rotations[4] = {0x6000, 0xa000, 0x2000, 0xe000};
+        for (i32 i = 0; i < 4; ++i) {
+            PLAYPLANE_s &plane = PlayPlane[planes[i]];
+            if (OnOrInsidePlane(&object->apiobj.collision_position, &plane.point, &plane.normal, NULL, 0.0f, NULL) ==
+                0)
+                continue;
+            NuVecRotateY(&normal, &GunshipANorm, rotations[i]);
+            Surface_Deflect(&normal, &object->apiobj.velocity, &response, 0);
+            response.x += normal.x * push_speed;
+            response.z += normal.z * push_speed;
+            count += 1.0f;
+        }
         if (count > 0.0f) {
             const f32 inverse_count = 1.0f / count;
             // The original retains the last response, then divides by the
