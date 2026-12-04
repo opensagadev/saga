@@ -911,7 +911,7 @@ static i32 *GizForces_GetBestBoltTarget(GIZMOSET *set, float *result_distance, N
     GIZMO *best = NULL, *previous = NULL;
     i32 i = 0;
     NUVEC *best_position = NULL, *previous_position = NULL;
-    float nearest_distance = 100000000.0f;
+    float nearest_distance = 1000000000.0f;
     do {
         GIZMO *gizmo = system->hit_test_gizmos[i];
         GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);

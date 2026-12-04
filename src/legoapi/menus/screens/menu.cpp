@@ -674,7 +674,7 @@ void MenuExitNewGame(MENU_s *) {
 }
 
 static void MenuUpdateBonusComplete(MENU *menu) {
-    if (menu->menu_time >= 12.0f) {
+    if (menu->menu_time >= 5.0f) {
         CompleteLevel(WORLD);
     } else if (menu->menu_time >= 1.5f && BonusWinFlag == 0) {
         PlaySfx(const_cast<char *>("Victory"), NULL);
@@ -683,7 +683,7 @@ static void MenuUpdateBonusComplete(MENU *menu) {
 }
 
 static void MenuUpdateBonusWin(MENU *menu) {
-    if (menu->menu_time >= 12.0f) {
+    if (menu->menu_time >= 5.0f) {
         CompleteLevel(WORLD);
     } else if (menu->menu_time >= 1.5f && BonusWinFlag == 0) {
         PlaySfx(const_cast<char *>("Victory"), NULL);
