@@ -1339,12 +1339,13 @@ void UpdateGameMenu(GAMEPAD_s *pad, i32 a2) {
                Player[1]->apiobj.player_controlled) {
         both_pads = true;
     } else if (pad == &GamePad[0]) {
+        bool no_player = false;
         if (WORLD->current_level == CREDITS_LDATA) {
             if (PlayerProgress[1].active != 0) {
                 if (PlayerProgress[0].active == 0)
                     pad = &GamePad[1];
             } else if (PlayerProgress[0].active == 0) {
-                goto no_player;
+                no_player = true;
             }
         } else if (Player[0] != NULL && Player[1] != NULL) {
             const u8 first_controlled = Player[0]->apiobj.player_controlled;
@@ -1354,10 +1355,12 @@ void UpdateGameMenu(GAMEPAD_s *pad, i32 a2) {
                 if (!first_active)
                     pad = Player[1]->pad_gamepad;
             } else if (!first_active) {
-                goto no_player;
+                no_player = true;
             }
         } else {
-        no_player:
+            no_player = true;
+        }
+        if (no_player) {
             readpads_always = 1;
             both_pads = true;
         }
