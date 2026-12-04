@@ -1132,8 +1132,8 @@ static void Pictures_FixUp(WORLDINFO *world) {
             Pictures_NumLevels++;
         }
     }
-    LevTime[0] = 0.0f;
     LevTime[1] = 0.0f;
+    LevTime[0] = 0.0f;
 }
 
 static void Credits_Init_Game(WORLDINFO *world) {
