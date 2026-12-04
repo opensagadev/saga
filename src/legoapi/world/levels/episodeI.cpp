@@ -745,6 +745,17 @@ void PodRace_IncreaseLap() {
     Lap++;
 }
 
+// Out of time or pod destroyed: restart the race with the matching message.
+static void PodRaceRestartLevel(WORLDINFO_s *world) {
+    PodRace->flags |= 1;
+    char reason[0xc8];
+    if ((PodRace->flags & 2) != 0)
+        NuStrCpy(reason, "Ep1_PodRace_OutOfTime");
+    else
+        NuStrCpy(reason, "EP1_PODRACE_PODEXPLODE");
+    ResetLevel(world, reason, 1);
+}
+
 void PodRaceUpdate(WORLDINFO_s *world, float dt) {
     if (netclient != 0) {
         PodRace->lap_countdown = podrace_netpacket->start_countdown;
@@ -931,10 +942,7 @@ void PodRaceUpdate(WORLDINFO_s *world, float dt) {
     }
     if ((PodRace->flags & 1) == 0 && ((Player[0] != NULL && Player[0]->apiobj.field_0x287 != 0) ||
                                       (Player[1] != NULL && Player[1]->apiobj.field_0x287 != 0))) {
-        PodRace->flags |= 1;
-        char reason[0xc8];
-        NuStrCpy(reason, (PodRace->flags & 2) == 0 ? "EP1_PODRACE_PODEXPLODE" : "Ep1_PodRace_OutOfTime");
-        ResetLevel(world, reason, 1);
+        PodRaceRestartLevel(world);
     }
     if (netclient == 0) {
         podrace_netpacket->start_countdown = PodRace->lap_countdown;
