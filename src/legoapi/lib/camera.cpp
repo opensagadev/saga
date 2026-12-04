@@ -361,13 +361,13 @@ void SetCameraMatrices() {
     NuRndrSetSpecularLightPS(NULL, NULL);
 
     NUMTX effect_matrix;
-    NUVEC scale = {1.0f, 1.0f, 1.0f};
+    NUVEC scale = {0.5f, 0.5f, 0.5f};
     NuMtxInvR(&effect_matrix, &global_camera.mtx);
     NuMtxScale(&effect_matrix, &scale);
-    effect_matrix.m30 = 1.0f;
-    effect_matrix.m31 = 1.0f;
-    effect_matrix.m33 = 1.0f;
+    effect_matrix.m30 = 0.5f;
+    effect_matrix.m31 = 0.5f;
     effect_matrix.m32 = 0.0f;
+    effect_matrix.m33 = 1.0f;
     effect_matrix.m23 = 0.0f;
     effect_matrix.m13 = 0.0f;
     effect_matrix.m03 = 0.0f;

@@ -121,9 +121,9 @@
 #include <limits.h>
 
 GameObject_s *Obj = NULL;
+u32 BackUpPlayers[0x872];
 i32 HIGHGAMEOBJECT = 0;
 
-i32 lightning_type;
 
 // Enabled in the target data image.  Ordinary background characters are
 // staggered across frames; special movement states opt back into full-rate
@@ -197,13 +197,9 @@ GameObject_s *player_tag_from;
 f32 player_tag_timer;
 i32 do_player_tag;
 
-f32 Hub_PadSpeed[2];
-u16 Hub_PadAngle[2];
-GameObject_s *CarWashHack;
 f32 AIFireIntervalMul = 1.0f;
 f32 GhostLightMul = 1.0f;
 f32 GhostLightTargetMul = 1.0f;
-f32 CurrentSpeedOverride;
 f32 lightning_sizew[2] = {0.02f, 0.02f};
 f32 lightning_sizel[2] = {0.1f, 0.1f};
 f32 lightning_sizewab[2] = {0.01f, 0.01f};
@@ -218,7 +214,6 @@ extern "C" {
     extern i16 id_TROOPERCANNON;
 }
 
-i32 addcreature_override_id_check;
 f32 default_mover_extra = 0.05f;
 
 extern "C" i16 id_LANDSPEEDER;

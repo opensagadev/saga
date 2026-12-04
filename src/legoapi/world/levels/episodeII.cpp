@@ -480,10 +480,10 @@ void UpdatePaintPuzzle(WORLDINFO_s *world) {
                     GAMEANIMSET_STATE_AT_END) {
                     if (paintmixed == painttarget) {
                         ++painttry;
-                        if (painttry == 3) {
-                            PAINTPUZZLESTAGE = 4;
-                        } else {
+                        if (painttry != 3) {
                             PAINTPUZZLESTAGE = 0;
+                        } else {
+                            PAINTPUZZLESTAGE = 4;
                         }
                     } else {
                         randpaints[0] = qrand() / 21846;
@@ -1034,10 +1034,10 @@ void JediB_Update(WORLDINFO_s *world) {
                 if (baddie->id == id_BOB) {
                     if (baddie->field_0x58 == 0) {
                         baddie->field_0x58 = object->field_0x1054;
-                        if (!object->random_layer_variant) {
-                            baddie->two_row_hp = 0;
-                        } else {
+                        if (object->random_layer_variant) {
                             baddie->two_row_hp = 1;
+                        } else {
+                            baddie->two_row_hp = 0;
                         }
                     } else {
                         object->field_0x1054 = baddie->field_0x58;
@@ -1601,21 +1601,7 @@ void KaminoC_Update(WORLDINFO_s *world) {
         if (old_state != kaminodisco.tile_state[kaminodisco.second_tile] &&
             (kaminodisco.tile_state[kaminodisco.second_tile] == 2))
             kaminoc_netpacket->sound_mask |= 1u << (kaminodisco.second_tile & 31);
-        if (first_occupied && second_occupied) {
-            kaminodisco.timer = 0.0f;
-            kaminodisco.tile_state[kaminodisco.first_tile] = 3;
-            kaminodisco.tile_state[kaminodisco.second_tile] = 3;
-            kaminodisco.first_tile = KaminoDiscoChooseTile(-1, 0);
-            kaminodisco.second_tile = KaminoDiscoChooseTile(kaminodisco.first_tile, 0);
-            if (kaminodisco.first_tile != -1 && kaminodisco.second_tile != -1) {
-                kaminodisco.tile_state[kaminodisco.first_tile] = 1;
-                kaminodisco.tile_state[kaminodisco.second_tile] = 1;
-            } else {
-                kaminodisco.phase = 2;
-                for (i32 i = 0; i < kaminodisco.tile_count; ++i)
-                    kaminodisco.tile_state[i] = 0;
-            }
-        } else {
+        if (!first_occupied || !second_occupied) {
             kaminodisco.timer += FRAMETIME;
             if (kaminodisco.timer > 2.5f) {
                 kaminodisco.timer = 0.0f;
@@ -1637,6 +1623,20 @@ void KaminoC_Update(WORLDINFO_s *world) {
                         SetGizAIMessage(gizaimessagesys, "NextDiscoTile", static_cast<f32>(kaminodisco.first_tile + 1),
                                         kaminodisco.next_tile_message);
                 }
+            }
+        } else {
+            kaminodisco.timer = 0.0f;
+            kaminodisco.tile_state[kaminodisco.first_tile] = 3;
+            kaminodisco.tile_state[kaminodisco.second_tile] = 3;
+            kaminodisco.first_tile = KaminoDiscoChooseTile(-1, 0);
+            kaminodisco.second_tile = KaminoDiscoChooseTile(kaminodisco.first_tile, 0);
+            if (kaminodisco.first_tile == -1 || kaminodisco.second_tile == -1) {
+                kaminodisco.phase = 2;
+                for (i32 i = 0; i < kaminodisco.tile_count; ++i)
+                    kaminodisco.tile_state[i] = 0;
+            } else {
+                kaminodisco.tile_state[kaminodisco.first_tile] = 1;
+                kaminodisco.tile_state[kaminodisco.second_tile] = 1;
             }
         }
     } else if (kaminodisco.phase == 2) {
@@ -2220,8 +2220,8 @@ void BonusGunshipA_Reset(WORLDINFO_s *) {
 
 void BonusGunshipA_Update(WORLDINFO_s *world) {
     if (LevFlag.progress == GUNSHIP_INACTIVE) {
-        if ((Player[0] != NULL && Player[0]->field_0x661 == 0 && Player[0]->field_0x68c > 0.001f) ||
-            (Player[1] != NULL && Player[1]->field_0x661 == 0 && Player[1]->field_0x68c > 0.001f)) {
+        if ((Player[0] != NULL && Player[0]->field_0x661 == 0 && Player[0]->field_0x68c > 12.1f) ||
+            (Player[1] != NULL && Player[1]->field_0x661 == 0 && Player[1]->field_0x68c > 12.1f)) {
             if (netclient == 0) {
                 Doors_SetLastDoor((DOOR_s *)Door_FindByName(world, "gunshipa_mid"));
                 bonus_gunship_store_progress_flag = 1;

@@ -1018,7 +1018,6 @@ struct DETONATOR_s {
     GAMEANTINODE_s *antinode; // 0x34, blocks AI paths while the detonator is armed
 };
 DECOMP_ASSERT(sizeof(DETONATOR_s) == 0x38, "DETONATOR_s size");
-struct EDCREATURE_s {};
 struct EPISODEDATA;
 struct EXPLOSION {
     i32 field_0x00;
@@ -1492,14 +1491,9 @@ struct GAMEPAD_s {
     u32 right_directions;
     u32 previous_right_directions;
     u32 unknown_20;
-    union {
-        struct {
-            u8 input_state;
-            u8 input_mode;
-            u16 input_angle;
-        };
-        u32 unknown_24;
-    };
+    u8 input_state;
+    u8 input_mode;
+    u16 input_angle;
     f32 input_magnitude;
     f32 input_direction_z; // 0x2c
     f32 input_direction_x; // 0x30

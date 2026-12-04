@@ -688,8 +688,9 @@ void Climb_MoveCode(GameObject_s *object) {
               (LEGOCONTEXT_GLIDE != -1 && object->character_context == LEGOCONTEXT_GLIDE &&
                object->field_0x788 == NULL)))
             return;
-        if (!(object->pad_gamepad->input_magnitude > 0.0f) || object->field_0x1084 == 0 ||
-            !(fabsf(object->contact_normal.y) < NuTrigTable[0x3000]) ||
+        if (!(object->pad_gamepad->input_magnitude > 0.0f) || object->field_0x1084 == 0)
+            return;
+        if (!(fabsf(object->contact_normal.y) < NuTrigTable[0x3000]) ||
             CanClimbSurface(object, static_cast<i8>(object->field_0x6b0)) == 0)
             return;
         const NUVEC normal = object->contact_normal;

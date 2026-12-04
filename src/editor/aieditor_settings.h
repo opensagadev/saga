@@ -2,12 +2,6 @@
 
 #include "decomp.h"
 
-struct AIEditorScriptSelection {
-    u8 unknown_000[0x68];
-    u32 flags;
-    u8 unknown_06c[4];
-    f32 script_params[4];
-};
 struct numtl_s;
 
 struct aieditor_settings_s {
@@ -63,8 +57,6 @@ struct aieditor_settings_s {
 };
 
 DECOMP_ASSERT(sizeof(aieditor_settings_s) == 0x200, "aieditor settings size");
-DECOMP_ASSERT(offsetof(AIEditorScriptSelection, flags) == 0x68, "editor script selection flags offset");
-DECOMP_ASSERT(offsetof(AIEditorScriptSelection, script_params) == 0x70, "editor script selection params offset");
 DECOMP_ASSERT(offsetof(aieditor_settings_s, current_script_name) == 0x30, "editor current script name offset");
 DECOMP_ASSERT(offsetof(aieditor_settings_s, area_rotation) == 0x40, "editor area rotation offset");
 DECOMP_ASSERT(offsetof(aieditor_settings_s, current_script_params) == 0x4c, "editor current script params offset");

@@ -124,7 +124,8 @@
 #include "nu2api/numath/nuvu0.h"
 
 extern i32 CUTCAMONLY;
-CUTSCENESYS *CutSceneSys;
+static CUTSCENESYS CutSceneSys_Default = {-1, -1, -1, 0xff};
+CUTSCENESYS *CutSceneSys = &CutSceneSys_Default;
 
 static u8 CutBlobShadowAlpha;
 static f32 CutBlobShadowFadeNear;
@@ -137,6 +138,7 @@ i32 CUTSTOPGAME = 0;
 i32 CUTDRAWWORLD = 0;
 i32 CUTSKIPLOCK = 0;
 i32 CutSceneWaiting = 0;
+i32 cut_waiting_for_new_level;
 CUTINFO *newmode_cutinfo = NULL;
 
 i32 CutInstEndCount;
@@ -160,8 +162,8 @@ i32 (*CutScene_ReplaceCharacterModelFn)(CUTINFO *, NUGCUTCHAR_s *) = NULL;
 
 u8 cutskip_dontplaylevelintro;
 i32 CUTNOFOG;
-f32 LevelNameMul;
-f32 LevelNameTime;
+extern f32 LevelNameMul;
+extern f32 LevelNameTime;
 
 static i32 CutScene_Start(WORLDINFO_s *world, CUTINFO *cut, i32);
 
@@ -200,10 +202,10 @@ static void CS_play_sfx(NUFPAR *fp);
 static void CS_sfx(NUFPAR *fp);
 
 i32 CUTCOUNT = 0;
+GameObject_s *CutDeadVehiclePlayer;
 CutSceneListEntry *CutList = NULL;
 void (*CutScene_OverrideConfigFileNameFn)(char *, i32, i32) = NULL;
 i32 ACTIVECUTCOUNT = 0;
-f32 CutSceneScale = 1.0f;
 extern "C" {
     u8 CUTSUBTITLEDEFAULT_R = 0xff;
     u8 CUTSUBTITLEDEFAULT_G = 0xff;

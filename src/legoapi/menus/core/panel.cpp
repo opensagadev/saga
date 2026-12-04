@@ -42,7 +42,9 @@ static f32 redbrickslidetime;
 
 f32 PANEL3DMULX = 0.0f;
 f32 PANEL3DMULY = 0.0f;
+f32 statstime = 0.0f;
 f32 DrawMiniKitTime = 0.0f;
+f32 minikittime;
 f32 DrawBuildUpTime = 0.0f;
 f32 builduptime = 0.0f;
 i32 BuildUpTotal = 0;
@@ -50,8 +52,11 @@ f32 BuildUpScale = 0.0f;
 i32 BuildUpDone = 0;
 f32 DrawCoinTotalTime = 0.0f;
 f32 CoinTotalScale = 0.0f;
+f32 cointotaltime = 0.0f;
 f32 DrawRedBrickTime = 0.0f;
 f32 RedBrickScale = 0.0f;
+f32 goldbricktime = 0.0f;
+i32 drawautosaveicon = 0;
 f32 cointotal_x[2] = {0.0f, 0.0f};
 i32 drawbosshitpoints_2rows = 0;
 i32 DoubleScore = 0;
@@ -75,7 +80,7 @@ f32 COINTOTAL_COINDX = 0.05f;
 f32 COINTOTAL_SCOREDY = -0.005f;
 i32 cointotal_i_obj[2] = {187, 187};
 
-f32 TimerAlpha = 0.0f;
+f32 TimerAlpha = 1.0f;
 f32 TimerScale = 1.0f;
 
 namespace {

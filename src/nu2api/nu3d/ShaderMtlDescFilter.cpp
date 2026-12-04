@@ -39,21 +39,20 @@ void ShaderMtlDescFilter::internalInit(nushadermtldesc_s const *material_desc, n
 
 bool ShaderMtlDescFilter::hasLayer(i32 layer) const {
     if (variant != 0) {
-        if (layer == 0) {
-            return desc->unknown_1b4 & 1;
-        }
-        return false;
+        return layer == 0 && (desc->unknown_1b4 & 1) != 0;
+    }
+
+    if (layer == 0) {
+        return true;
     }
 
     switch (layer) {
-        case 0:
-            return true;
-        case 3:
-            return (desc->byte4 & 1) != 0 && desc->blend_op4 != 0xff;
         case 1:
             return (desc->flagsbits_1b8 & 0x40) != 0 && desc->blend_op2 != 0xff;
         case 2:
             return static_cast<i8>(desc->flagsbits_1b8) < 0 && desc->blend_op3 != 0xff;
+        case 3:
+            return (desc->byte4 & 1) != 0 && desc->blend_op4 != 0xff;
         default:
             return false;
     }

@@ -27,7 +27,6 @@ CHARPIVOT CharPivot_LSW[32] = {
     {"clonewalker", 0, 1, 0.0f, 4.0f, 0, 0},    {NULL, 0, 0, 0.0f, 0.0f, 0, 0},
 };
 
-CHARPIVOT CharPivot_Batman;
 
 void CharPivot_Init(CHARPIVOT *table) {
     CharPivot = table;

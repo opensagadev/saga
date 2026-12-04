@@ -447,9 +447,9 @@ MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object
                         minimum.x = special->display_special->bounds_min.x + mid_z[-2];
                         minimum.y = special->display_special->bounds_min.y + mid_z[-1];
                         minimum.z = special->display_special->bounds_min.z + mid_z[0];
-                        minimum.w = special->display_special->bounds_min.w;
+                        minimum.w = special->display_special->bounds_min_w;
                         maximum.y = special->display_special->bounds_max.y + mid_z[-1];
-                        maximum.w = special->display_special->bounds_max.w;
+                        maximum.w = special->display_special->bounds_max_w;
                         maximum.z = special->display_special->bounds_max.z + mid_z[0];
                         maximum.x = special->display_special->bounds_max.x + mid_z[-2];
                         hit = CalculateRayBoxIntersection(minimum, maximum, start, direction, 30.0f, distance);
