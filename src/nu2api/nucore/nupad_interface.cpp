@@ -22,6 +22,7 @@
 #include <math.h>
 #include <float.h>
 #include <GLES2/gl2.h>
+#include <xmmintrin.h>
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/numemory.h"
 #include "nu2api/numath/nufloat.h"
