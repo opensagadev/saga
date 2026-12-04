@@ -14992,6 +14992,41 @@ static void drawClippedPortal(NUPORTAL *portal, NUROOM *room, NUVEC *minimum, NU
     NuCameraRelock();
 }
 
+// Debug view of an unclipped portal: its outline and rays from its vertices to
+// the next room's walls.
+static void drawPortal(NUPORTAL *portal, NUROOM *room) {
+    if (draw_portals == 0)
+        return;
+
+    NuCameraUnlock();
+    NUVEC direction;
+    for (i32 i = 0; i < portal->vertex_count; ++i) {
+        NUVEC *first = &portal->vertices[i];
+        NUVEC *second = &portal->vertices[(i + 1) % portal->vertex_count];
+        NuVecSub(&direction, first, second);
+        NuRndrLine3dDbg(first->x, first->y, first->z, second->x, second->y, second->z,
+                        static_cast<i32>(0xffff00ffU));
+    }
+    NUVEC nearest_point = {0.0f, 0.0f, 0.0f};
+    for (i32 i = 0; i < portal->vertex_count; ++i) {
+        NUVEC *vertex = &portal->vertices[i];
+        NuVecSub(&direction, vertex, &world_campos);
+        NuVecNorm(&direction, &direction);
+        f32 nearest_distance = FLT_MAX;
+        for (i32 plane_index = 0; plane_index < room->plane_count; ++plane_index) {
+            NUVEC point;
+            const f32 distance = NuPlnLine3(&room->planes[plane_index], vertex, &direction, &point);
+            if (!(distance <= 0.0f) && distance < nearest_distance) {
+                nearest_point = point;
+                nearest_distance = distance;
+            }
+        }
+        NuRndrLine3dDbg(nearest_point.x, nearest_point.y, nearest_point.z, vertex->x, vertex->y, vertex->z,
+                        static_cast<i32>(0xffff00ffU));
+    }
+    NuCameraRelock();
+}
+
 // Clips a portal's screen extents against the current frustum's extents.
 // Returns false when the two rectangles do not overlap.
 static bool clipPortalExtents(NUFRUSTRUM *frustum, NUPORTAL *portal, NUVEC *minimum, NUVEC *maximum) {
@@ -15096,35 +15131,7 @@ static void roomRecursive(NUGSCN *scene, NUFRUSTRUM *frustum, i16 room_id, i16 p
                               depth + 1);
             }
         } else {
-            if (draw_portals != 0) {
-                NuCameraUnlock();
-                NUVEC direction;
-                for (i32 i = 0; i < portal->vertex_count; ++i) {
-                    NUVEC *first = &portal->vertices[i];
-                    NUVEC *second = &portal->vertices[(i + 1) % portal->vertex_count];
-                    NuVecSub(&direction, first, second);
-                    NuRndrLine3dDbg(first->x, first->y, first->z, second->x, second->y, second->z,
-                                    static_cast<i32>(0xffff00ffU));
-                }
-                NUVEC nearest_point = {0.0f, 0.0f, 0.0f};
-                for (i32 i = 0; i < portal->vertex_count; ++i) {
-                    NUVEC *vertex = &portal->vertices[i];
-                    NuVecSub(&direction, vertex, &world_campos);
-                    NuVecNorm(&direction, &direction);
-                    f32 nearest_distance = FLT_MAX;
-                    for (i32 plane_index = 0; plane_index < next->plane_count; ++plane_index) {
-                        NUVEC point;
-                        const f32 distance = NuPlnLine3(&next->planes[plane_index], vertex, &direction, &point);
-                        if (!(distance <= 0.0f) && distance < nearest_distance) {
-                            nearest_point = point;
-                            nearest_distance = distance;
-                        }
-                    }
-                    NuRndrLine3dDbg(nearest_point.x, nearest_point.y, nearest_point.z, vertex->x, vertex->y, vertex->z,
-                                    static_cast<i32>(0xffff00ffU));
-                }
-                NuCameraRelock();
-            }
+            drawPortal(portal, next);
             roomRecursive(scene, buildPortalFrustrum(portal, next_room), next_room, room_id, depth + 1);
         }
     }
