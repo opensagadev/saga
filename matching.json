@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.14441,
+    "fuzzy_match_percent": 87.14689,
     "total_code": "4722419",
-    "matched_code": "795669",
-    "matched_code_percent": 16.848759,
+    "matched_code": "798193",
+    "matched_code_percent": 16.902206,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7697,
-    "matched_functions_percent": 57.1885,
+    "matched_functions": 7703,
+    "matched_functions_percent": 57.233078,
     "total_units": 1
   },
   "text": {
@@ -54411,7 +54411,7 @@
           "address": 4896608,
           "offset": 4006640,
           "size": 1556,
-          "match_percent": 22.14516
+          "match_percent": 23.782259
         },
         {
           "name": "_Z25GizObstacle_PlayBackwardsP13GIZOBSTACLE_s",
@@ -81519,7 +81519,7 @@
           "address": 2079728,
           "offset": 1189760,
           "size": 133,
-          "match_percent": 99.55882
+          "match_percent": 100.0
         },
         {
           "name": "_Z18NegotiationsB_InitP11WORLDINFO_s",
@@ -81527,7 +81527,7 @@
           "address": 2079872,
           "offset": 1189904,
           "size": 61,
-          "match_percent": 99.6875
+          "match_percent": 100.0
         },
         {
           "name": "_Z12GunganA_InitP11WORLDINFO_s",
@@ -81543,7 +81543,7 @@
           "address": 2080416,
           "offset": 1190448,
           "size": 630,
-          "match_percent": 99.28467
+          "match_percent": 99.39416
         },
         {
           "name": "_Z12RescueA_InitP11WORLDINFO_s",
@@ -81551,7 +81551,7 @@
           "address": 2081056,
           "offset": 1191088,
           "size": 144,
-          "match_percent": 99.47369
+          "match_percent": 100.0
         },
         {
           "name": "_Z12RescueB_InitP11WORLDINFO_s",
@@ -81567,7 +81567,7 @@
           "address": 2081216,
           "offset": 1191248,
           "size": 938,
-          "match_percent": 99.74429
+          "match_percent": 99.99543
         },
         {
           "name": "_Z12RescueE_InitP11WORLDINFO_s",
@@ -81575,7 +81575,7 @@
           "address": 2082160,
           "offset": 1192192,
           "size": 55,
-          "match_percent": 99.666664
+          "match_percent": 100.0
         },
         {
           "name": "_Z17GetClientMineInfoPP7nuvec_sPPyS3_",
@@ -81607,7 +81607,7 @@
           "address": 2082688,
           "offset": 1192720,
           "size": 3669,
-          "match_percent": 48.254444
+          "match_percent": 48.321476
         },
         {
           "name": "_Z12PodRacePanelP11WORLDINFO_s",
@@ -81671,7 +81671,7 @@
           "address": 2089072,
           "offset": 1199104,
           "size": 562,
-          "match_percent": 99.642334
+          "match_percent": 99.86131
         },
         {
           "name": "_Z19PodSeekMushCutSoundv",
@@ -81703,7 +81703,7 @@
           "address": 2090144,
           "offset": 1200176,
           "size": 995,
-          "match_percent": 96.29808
+          "match_percent": 96.37019
         },
         {
           "name": "_Z14PodRaceCUpdateP11WORLDINFO_s",
@@ -81711,7 +81711,7 @@
           "address": 2091152,
           "offset": 1201184,
           "size": 869,
-          "match_percent": 90.19905
+          "match_percent": 90.22275
         },
         {
           "name": "_Z17Action_SetLapTimeP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -81719,7 +81719,7 @@
           "address": 2092032,
           "offset": 1202064,
           "size": 456,
-          "match_percent": 99.811966
+          "match_percent": 99.94017
         },
         {
           "name": "_Z16Action_CreatePodP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -81727,7 +81727,7 @@
           "address": 2092496,
           "offset": 1202528,
           "size": 1815,
-          "match_percent": 91.345085
+          "match_percent": 91.420654
         },
         {
           "name": "_Z14Action_SebulbaP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -81767,7 +81767,7 @@
           "address": 2096272,
           "offset": 1206304,
           "size": 217,
-          "match_percent": 99.755104
+          "match_percent": 99.95918
         },
         {
           "name": "_Z13PodRaceAResetP11WORLDINFO_s",
@@ -81783,7 +81783,7 @@
           "address": 2097056,
           "offset": 1207088,
           "size": 1155,
-          "match_percent": 99.91532
+          "match_percent": 99.995964
         },
         {
           "name": "_Z12PodRaceCInitP11WORLDINFO_s",
@@ -81791,7 +81791,7 @@
           "address": 2098224,
           "offset": 1208256,
           "size": 1869,
-          "match_percent": 99.98812
+          "match_percent": 100.0
         },
         {
           "name": "_Z12PodRaceBInitP11WORLDINFO_s",
@@ -81839,7 +81839,7 @@
           "address": 2102688,
           "offset": 1212720,
           "size": 555,
-          "match_percent": 75.95556
+          "match_percent": 76.251854
         },
         {
           "name": "_Z16PodSprintA_ResetP11WORLDINFO_s",
@@ -81847,7 +81847,7 @@
           "address": 2103248,
           "offset": 1213280,
           "size": 535,
-          "match_percent": 86.810814
+          "match_percent": 86.85586
         },
         {
           "name": "_Z17PodSprintA_UpdateP11WORLDINFO_s",
@@ -81855,7 +81855,7 @@
           "address": 2103792,
           "offset": 1213824,
           "size": 2633,
-          "match_percent": 63.590908
+          "match_percent": 63.618183
         },
         {
           "name": "_Z16PodSprintA_PanelP11WORLDINFO_s",
@@ -81887,7 +81887,7 @@
           "address": 2109056,
           "offset": 1219088,
           "size": 262,
-          "match_percent": 99.48276
+          "match_percent": 100.0
         },
         {
           "name": "_Z12RetakeE_InitP11WORLDINFO_s",
@@ -81895,7 +81895,7 @@
           "address": 2109328,
           "offset": 1219360,
           "size": 519,
-          "match_percent": 99.92254
+          "match_percent": 99.95775
         },
         {
           "name": "_Z12RetakeG_InitP11WORLDINFO_s",
@@ -81903,7 +81903,7 @@
           "address": 2109856,
           "offset": 1219888,
           "size": 640,
-          "match_percent": 99.520836
+          "match_percent": 99.97222
         },
         {
           "name": "_Z13RetakeG_ResetP11WORLDINFO_s",
@@ -81935,7 +81935,7 @@
           "address": 2111360,
           "offset": 1221392,
           "size": 268,
-          "match_percent": 99.47541
+          "match_percent": 99.96722
         },
         {
           "name": "_Z11MaulA_ResetP11WORLDINFO_s",
@@ -82007,7 +82007,7 @@
           "address": 2112080,
           "offset": 1222112,
           "size": 208,
-          "match_percent": 99.61364
+          "match_percent": 99.954544
         },
         {
           "name": "_Z11MaulF_ResetP11WORLDINFO_s",
@@ -82222,7 +82222,7 @@
           "address": 2132800,
           "offset": 1242832,
           "size": 448,
-          "match_percent": 97.33663
+          "match_percent": 97.38614
         },
         {
           "name": "_Z20KaminoA_AlwaysUpdateP11WORLDINFO_s",
@@ -83579,7 +83579,7 @@
           "address": 2212560,
           "offset": 1322592,
           "size": 531,
-          "match_percent": 99.912
+          "match_percent": 99.952
         },
         {
           "name": "_Z22CloudCityEscapeA_PanelP11WORLDINFO_s",
@@ -83898,7 +83898,7 @@
           "address": 2231760,
           "offset": 1341792,
           "size": 1136,
-          "match_percent": 93.91983
+          "match_percent": 94.181435
         },
         {
           "name": "_Z25DeathStar2BattleFire_InitP11WORLDINFO_s",
@@ -83930,7 +83930,7 @@
           "address": 2234880,
           "offset": 1344912,
           "size": 4549,
-          "match_percent": 99.41373
+          "match_percent": 99.975784
         },
         {
           "name": "_Z35DeathStar2BattleFire_GetSlowDownMulP12GameObject_s",
@@ -84106,7 +84106,7 @@
           "address": 2256592,
           "offset": 1366624,
           "size": 4747,
-          "match_percent": 69.62043
+          "match_percent": 70.48266
         },
         {
           "name": "_Z16SarlaccPitC_InitP11WORLDINFO_s",
