@@ -9682,13 +9682,7 @@ extern "C" {
         bool allocate_key = false;
 
         for (i32 slot = 0; slot < 8; ++slot) {
-            if (effect->particle_keys[slot] == -1) {
-                if (freedebkeyptr < maxdebkeys) {
-                    particle_key_slot = slot;
-                    allocate_key = true;
-                    break;
-                }
-            } else {
+            if (effect->particle_keys[slot] != -1) {
                 key = &debkeydata[effect->particle_keys[slot]];
                 if (effect->particle_type == 7) {
                     if (key->particle_count + particle_count <= 0x180) {
@@ -9699,6 +9693,10 @@ extern "C" {
                     particle_key_slot = slot;
                     break;
                 }
+            } else if (freedebkeyptr < maxdebkeys) {
+                particle_key_slot = slot;
+                allocate_key = true;
+                break;
             }
         }
         if (allocate_key) {
