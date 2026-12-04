@@ -2127,6 +2127,13 @@ extern "C" {
         return eduicbInteractProp(interact);
     }
 
+    static inline void eduiColourSliderChanged(eduimenu_s *menu, eduiitem_s *item, edui_slider_s *slider,
+                                               nupad_s *pad) {
+        slider->change_timer = 60;
+        if (slider->changed)
+            slider->changed(menu, item, pad->digital_buttons);
+    }
+
     static i32 eduicbProcessColourSlider(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad) {
         static i32 rep_timer = 30;
         static f32 dynascale;
@@ -2135,18 +2142,14 @@ extern "C" {
             if (slider && slider->minimum <= 0.0f && slider->minimum + slider->range >= 0.0f) {
                 slider->value = 0.0f;
                 slider->normalized_value = (slider->value - slider->minimum) / slider->range;
-                slider->change_timer = 60;
-                if (slider->changed)
-                    slider->changed(menu, item, *(volatile u32 *)&pad->digital_buttons);
+                eduiColourSliderChanged(menu, item, slider, pad);
             }
             rep_timer = 30;
         } else if ((pad->digital_buttons & 0x03) == 0x03) {
             if (slider && slider->minimum <= 0.0f && slider->minimum + slider->range >= 255.0f) {
                 slider->value = 255.0f;
                 slider->normalized_value = (slider->value - slider->minimum) / slider->range;
-                slider->change_timer = 60;
-                if (slider->changed)
-                    slider->changed(menu, item, *(volatile u32 *)&pad->digital_buttons);
+                eduiColourSliderChanged(menu, item, slider, pad);
             }
             rep_timer = 30;
         } else if (pad->digital_buttons & 0x04) {
@@ -2161,9 +2164,7 @@ extern "C" {
                 f32 rounded = value > 0.0f ? value + slider->granularity * 0.5f : value - slider->granularity * 0.5f;
                 slider->value = static_cast<i32>(rounded / slider->granularity) * slider->granularity;
                 slider->normalized_value = (slider->value - slider->minimum) / slider->range;
-                slider->change_timer = 60;
-                if (slider->changed)
-                    slider->changed(menu, item, *(volatile u32 *)&pad->digital_buttons);
+                eduiColourSliderChanged(menu, item, slider, pad);
             }
         } else if (pad->digital_buttons & 0x08) {
             if (rep_timer > 0)
@@ -2177,9 +2178,7 @@ extern "C" {
                 f32 rounded = value > 0.0f ? value + slider->granularity * 0.5f : value - slider->granularity * 0.5f;
                 slider->value = static_cast<i32>(rounded / slider->granularity) * slider->granularity;
                 slider->normalized_value = (slider->value - slider->minimum) / slider->range;
-                slider->change_timer = 60;
-                if (slider->changed)
-                    slider->changed(menu, item, *(volatile u32 *)&pad->digital_buttons);
+                eduiColourSliderChanged(menu, item, slider, pad);
             }
         } else {
             rep_timer = 30;
@@ -2214,9 +2213,7 @@ extern "C" {
             }
             slider->normalized_value = value;
             slider->value = value * slider->range + slider->minimum;
-            slider->change_timer = 60;
-            if (slider->changed)
-                slider->changed(menu, item, *(volatile u32 *)&pad->digital_buttons);
+            eduiColourSliderChanged(menu, item, slider, pad);
         }
         return 0;
     }
