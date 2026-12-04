@@ -40,7 +40,7 @@ struct GameObject_s;
 struct CHARACTERMODEL_s;
 struct ANIMPACKET_s;
 struct MINIANIMPACKET_s;
-struct characterdata_s;
+struct CHARACTERDATA_s;
 struct nugscn_s;
 struct nuhspecial_s;
 struct numtx_s;
@@ -129,7 +129,7 @@ extern "C" {
     f32 AnimSpeed(CHARACTERMODEL_s *model, i32 animation);
     void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini_packet, ANIMPACKET_s *packet);
     void AnimPacket_FullToMini(ANIMPACKET_s *packet, MINIANIMPACKET_s *mini_packet);
-    i16 FindAnimIX(characterdata_s *character, char *name);
+    i16 FindAnimIX(CHARACTERDATA_s *character, char *name);
     f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame, f32 end_frame, i32 subtract_frame_time);
     f32 GetAnimTimeRandom(CHARACTERMODEL_s *model, i32 animation);
     void SetAnimTimeRandom(CHARACTERMODEL_s *model, ANIMPACKET_s *packet);

@@ -115,6 +115,9 @@ extern i32 LevFlag[4];
 #define LEV_FLAG_BR (*reinterpret_cast<BLOCKADERUNNERD_LEVFLAG_s *>(LevFlag))
 i32 test_tb = 1;
 void *deathstarescapeb_netpacket;
+
+TRENCHRUN_s trenchrun = {};
+
 u8 tatooineA_nodesNeedUpdating = 1;
 u8 mosEisleyB_nodesNeedUpdating = 1;
 f32 trench_spawn_height = 40.0f;

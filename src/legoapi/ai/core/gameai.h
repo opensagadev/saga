@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 
-extern "C" i32 adaptivedifficulty[3];
+extern "C" i32 adaptivedifficulty[];
 extern i8 (*adtab)[4];
 
 // Declared here for the other units that use them.

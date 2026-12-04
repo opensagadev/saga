@@ -103,6 +103,25 @@
 #include "legoapi/lib/text.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 
+i32 MenuLoadOccurred = 0;
+i32 MenuSaveOccurred = 0;
+// Original bss @0x124f9c0.
+i32 menu_flash = 0;
+i32 memcard_autosavedisabled = 0;
+i32 memcard_autosaveenabled = 0;
+vufnt_s *QFont2D = nullptr;
+vufnt_s *QFont2DLower = nullptr;
+vufnt_s *QFont2DZ = nullptr;
+vufnt_s *QFont3D = nullptr;
+vufnt_s *QFont3DZ = nullptr;
+vufnt_s *SmartTextFont = nullptr;
+vufnt_s *QFont2DButtons = nullptr;
+i32 create_qfont2dlower = 0;
+i32 create_qfont2dz = 0;
+i32 create_qfont3d = 0;
+i32 create_qfont3dz = 0;
+f32 QFont3DTime = 0.0f;
+
 MENUPACKET_s MenuPacket = {};
 extern f32 HUB_EPISODETITLEY;
 extern i16 tSELECT, tSELECTED, tSELECTING;
@@ -2043,13 +2062,13 @@ extern "C" {
         memcard_hashfn = reinterpret_cast<hashfn_t>(makeSaveHash);
         memcard_savedata = save;
         memcard_savedatasize = saveSize;
-        memcard_savedatabuffer = NU_ALLOC(saveSize + 4, 4, 1, "Main", 0);
+        memcard_savedatabuffer = NU_ALLOC(saveSize + 4, 4, 1, "", 0);
 
         memcard_autosave = autosave;
         memcard_drawasiconfn = drawSaveIcon;
         memcard_headerdata = header;
         memcard_headerdatasize = headerSize;
-        memcard_headerdatabuffer = NU_ALLOC(headerSize + 4, 4, 1, "Main", 0);
+        memcard_headerdatabuffer = NU_ALLOC(headerSize + 4, 4, 1, "", 0);
 
         i32 saveSlots;
         if (header == nullptr) {

@@ -574,6 +574,8 @@ static NUFPCOMJMP ConfigChar_Keywords[] = {
 static CHARVARIANT *CharVariant;
 static i32 CHARVARIANTCOUNT;
 
+i32 CHARPAK = 0;
+
 CHARCONFIG_s charconfig;
 i32 SecondCharConfigure;
 i32 configureallcharacters_perm;
@@ -888,7 +890,7 @@ static void CC_atatheadmovement(NUFPAR *parser) {
 }
 
 static void CC_has_scene_element(NUFPAR *parser) {
-    charconfig.character->flags |= 1;
+    charconfig.character->has_scene_element = 1;
 }
 
 static void CC_no_start_punch_sfx(NUFPAR *parser) {

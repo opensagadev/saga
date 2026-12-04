@@ -99,6 +99,15 @@
 #include "nu2api/numath/nuang.h"
 #include "legoapi/characters/core/characters.h"
 
+CHARCAT_s *CharCategory = NULL;
+i32 CHARCATEGORYCOUNT = 0;
+u8 *Game_CharacterSave = NULL;
+i32 drawcharicon_find = 0;
+f32 drawcharicon_hspecial_dz = 0.0f;
+i16 drawcharicon_hspecial_spin = 0;
+i32 drawcharicon_i_panel = -1;
+f32 drawcharicon_hspecial_scale = 1.0f;
+
 static CHARSCENE_s *CharScene_Area;
 
 // The original table at 0x006281a0.  These are the material animation
@@ -182,7 +191,7 @@ void CharScenes_LevelLoad(WORLDINFO *world) {
         entry->scene = NULL;
 
         // Check if we should load this character scene
-        if ((CharScene_Area == NULL || CharScene_Area[i].scene == NULL) && (CDataList[i].flags & 1) != 0 &&
+        if ((CharScene_Area == NULL || CharScene_Area[i].scene == NULL) && CDataList[i].has_scene_element &&
             world->cutscene_sys != NULL) {
             // Check if this character is in a cutscene
             u32 *cutscene_flags = *(u32 **)((char *)world->cutscene_sys + 8);
@@ -298,7 +307,7 @@ void CharScenes_AreaLoad(APICHARACTERMODELLIST_s *list, variptr_u *buf, variptr_
     for (i32 i = 0; i < apicharsys->loaded_model_count; ++i) {
         const i32 model_id = apicharsys->models[i].model_id;
         CHARSCENE_s &entry = CharScene_Area[model_id];
-        if (entry.scene == NULL && (CDataList[model_id].flags & 1) != 0) {
+        if (entry.scene == NULL && CDataList[model_id].has_scene_element) {
             // The original reuses the loop counter as InModelList's output index.
             if (InModelList(list, model_id, &i) == 0 || list[i].count == 0) {
                 continue;

@@ -10,6 +10,8 @@
 #include "nu2api/nucore/nulist.h"
 #include "nu2api/nucore/nustring.h"
 
+GIZAIMESSAGESYS_s *gizaimessagesys = NULL;
+
 i32 gizaimessage_gizmotype_id = -1;
 static char gizaimessage_prefix[] = "msg_";
 

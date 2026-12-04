@@ -118,6 +118,9 @@
 #include "legoapi/items/fx/explosions.h"
 
 i32 DoubleJump_JediSlam = 0;
+
+f32 HIGHJUMPHEIGHT = 1.14f;
+
 f32 SLAMJUMPSPEED = 3.0f;
 i32 (*IsWearingBackPackFn)(GameObject_s *) = NULL;
 i32 (*Jump_PreventJumpFn)(GameObject_s *) = NULL;
