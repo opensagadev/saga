@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.6314,
+    "fuzzy_match_percent": 86.51755,
     "total_code": "4722419",
     "matched_code": "767475",
     "matched_code_percent": 16.251734,
@@ -28350,7 +28350,7 @@
           "address": 1610624,
           "offset": 720656,
           "size": 1363,
-          "match_percent": 98.11656
+          "match_percent": 98.20859
         },
         {
           "name": "_ZL29Condition_NearestPartyXZRangeP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPcPv",
@@ -29214,7 +29214,7 @@
           "address": 1646032,
           "offset": 756064,
           "size": 627,
-          "match_percent": 88.40351
+          "match_percent": 88.43275
         },
         {
           "name": "_ZL18ParseAIPathCnxFlagPc",
@@ -29230,7 +29230,7 @@
           "address": 1646880,
           "offset": 756912,
           "size": 1968,
-          "match_percent": 98.21622
+          "match_percent": 98.22661
         },
         {
           "name": "_ZL24Condition_CategoryIsInitP7AISYS_sPcP10AISCRIPT_s",
@@ -29279,14 +29279,6 @@
           "offset": 760800,
           "size": 401,
           "match_percent": 98.52631
-        },
-        {
-          "name": "_ZL14Action_AddPartP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif.part.58",
-          "demangled_name": "Action_AddPart(AISYS_s*, AISCRIPTPROCESS_s*, AIPACKET_s*, char**, int, int, float) [clone .part.58]",
-          "address": 1651184,
-          "offset": 761216,
-          "size": 683,
-          "match_percent": 94.388535
         },
         {
           "name": "_ZL14Action_AddPartP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -29343,14 +29335,6 @@
           "offset": 764432,
           "size": 262,
           "match_percent": 99.985916
-        },
-        {
-          "name": "_ZL16PartyMemberInWayP12GameObject_sS0_.part.65",
-          "demangled_name": "PartyMemberInWay(GameObject_s*, GameObject_s*) [clone .part.65]",
-          "address": 1654672,
-          "offset": 764704,
-          "size": 1623,
-          "match_percent": 92.22788
         },
         {
           "name": "_ZL21Action_SnapToPositionP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -29422,7 +29406,7 @@
           "address": 1659392,
           "offset": 769424,
           "size": 797,
-          "match_percent": 99.791664
+          "match_percent": 99.81481
         },
         {
           "name": "_Z14GetGenericGooni",
@@ -39975,7 +39959,7 @@
           "address": 4121600,
           "offset": 3231632,
           "size": 456,
-          "match_percent": 99.245766
+          "match_percent": 99.28814
         },
         {
           "name": "AIPAthFindPathCnx",
@@ -41441,14 +41425,6 @@
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gameai.o",
       "functions": [
         {
-          "name": "_ZL14TestWalkAroundP11APIOBJECT_sS0_P7nuvec_sf.isra.10",
-          "demangled_name": "TestWalkAround(APIOBJECT_s*, APIOBJECT_s*, nuvec_s*, float) [clone .isra.10]",
-          "address": 890716,
-          "offset": 748,
-          "size": 365,
-          "match_percent": 99.98837
-        },
-        {
           "name": "_GLOBAL__sub_I_gameai.cpp",
           "demangled_name": "_GLOBAL__sub_I_gameai.cpp",
           "address": 895968,
@@ -41598,7 +41574,7 @@
           "address": 1539744,
           "offset": 649776,
           "size": 850,
-          "match_percent": 95.57826
+          "match_percent": 95.77391
         },
         {
           "name": "_ZL21GlobalCharacterTypeIDPc",
@@ -41622,7 +41598,7 @@
           "address": 1540768,
           "offset": 650800,
           "size": 252,
-          "match_percent": 86.16883
+          "match_percent": 86.233765
         },
         {
           "name": "_ZL21GlobalCharacterRenderP7nuvec_ssiiP12EDCREATURE_s",
@@ -41734,7 +41710,7 @@
           "address": 1553088,
           "offset": 663120,
           "size": 1352,
-          "match_percent": 47.13687
+          "match_percent": 86.24023
         },
         {
           "name": "_Z14CheckPosAIAreaP8AIAREA_sP7nuvec_sf",
@@ -41902,7 +41878,7 @@
           "address": 1560992,
           "offset": 671024,
           "size": 14477,
-          "match_percent": 51.62177
+          "match_percent": 51.77227
         },
         {
           "name": "_Z18AddDynamicCreatureiP7nuvec_siPcP12AIPATHINFO_sP9AIGROUP_siP11nugspline_sS0_ii",
@@ -46113,14 +46089,6 @@
           "match_percent": 72.66255
         },
         {
-          "name": "_ZL17FlightSpline_DrawP14flightspline_siiii.constprop.39",
-          "demangled_name": "FlightSpline_Draw(flightspline_s*, int, int, int, int) [clone .constprop.39]",
-          "address": 2315312,
-          "offset": 1425344,
-          "size": 1424,
-          "match_percent": 97.16456
-        },
-        {
           "name": "_ZL15DrawStarFighterP13starfighter_s",
           "demangled_name": "DrawStarFighter(starfighter_s*)",
           "address": 2316736,
@@ -46134,7 +46102,7 @@
           "address": 2317520,
           "offset": 1427552,
           "size": 5520,
-          "match_percent": 79.7746
+          "match_percent": 79.50626
         },
         {
           "name": "_ZL18ProcessStarFighterP13starfighter_sP13quickboltinfo",
@@ -46158,7 +46126,7 @@
           "address": 2329040,
           "offset": 1439072,
           "size": 3057,
-          "match_percent": 97.863335
+          "match_percent": 97.81333
         },
         {
           "name": "_Z19ChrisAfterBurnerCamP7nuvec_sS0_",
@@ -46206,7 +46174,7 @@
           "address": 2334272,
           "offset": 1444304,
           "size": 3813,
-          "match_percent": 65.554985
+          "match_percent": 65.574165
         },
         {
           "name": "_Z16DogFightARestartv",
@@ -49761,20 +49729,12 @@
           "match_percent": 55.03252
         },
         {
-          "name": "_ZL14CutScene_StartP11WORLDINFO_sP7CUTINFOi.isra.24.part.25",
-          "demangled_name": "CutScene_Start(WORLDINFO_s*, CUTINFO*, int) [clone .isra.24] [clone .part.25]",
-          "address": 4845808,
-          "offset": 3955840,
-          "size": 839,
-          "match_percent": 99.96517
-        },
-        {
           "name": "_Z15CutScenes_ResetP11WORLDINFO_s",
           "demangled_name": "CutScenes_Reset(WORLDINFO_s*)",
           "address": 4846656,
           "offset": 3956688,
           "size": 1487,
-          "match_percent": 91.12
+          "match_percent": 89.424
         },
         {
           "name": "_Z15CutScenes_StartP11WORLDINFO_s",
@@ -49782,7 +49742,7 @@
           "address": 4848144,
           "offset": 3958176,
           "size": 266,
-          "match_percent": 99.986115
+          "match_percent": 95.09722
         }
       ]
     },
@@ -49837,7 +49797,7 @@
           "address": 4402272,
           "offset": 3512304,
           "size": 736,
-          "match_percent": 80.5123
+          "match_percent": 74.86066
         },
         {
           "name": "_ZL18NuGCutSceneFixPtrsP13NUGCUTSCENE_sii.constprop.44",
@@ -50405,7 +50365,7 @@
           "address": 4427152,
           "offset": 3537184,
           "size": 1546,
-          "match_percent": 66.39264
+          "match_percent": 66.38957
         },
         {
           "name": "instNuGCutLocatorUpdate",
@@ -61290,7 +61250,7 @@
           "address": 2272848,
           "offset": 1382880,
           "size": 1293,
-          "match_percent": 90.42857
+          "match_percent": 93.447365
         },
         {
           "name": "_Z14Grabber_UpdateP11WORLDINFO_s",
@@ -64185,14 +64145,6 @@
           "offset": 409312,
           "size": 474,
           "match_percent": 99.99174
-        },
-        {
-          "name": "_ZL13DrawHitPointsP12GameObject_sffffifi.constprop.39",
-          "demangled_name": "DrawHitPoints(GameObject_s*, float, float, float, float, int, float, int) [clone .constprop.39]",
-          "address": 1299760,
-          "offset": 409792,
-          "size": 1717,
-          "match_percent": 0.0
         },
         {
           "name": "_Z17PowerUp_GetPanelYi",
@@ -81789,7 +81741,7 @@
           "address": 2075968,
           "offset": 1186000,
           "size": 386,
-          "match_percent": 77.58878
+          "match_percent": 77.63551
         },
         {
           "name": "_ZL17CreatePodRaceMineP7nuvec_s",
@@ -81806,30 +81758,6 @@
           "offset": 1187056,
           "size": 130,
           "match_percent": 100.0
-        },
-        {
-          "name": "_ZL22PodSprint_InitAISplineP11WORLDINFO_sP20PODSPRINT_AISPLINE_sPc.part.0",
-          "demangled_name": "PodSprint_InitAISpline(WORLDINFO_s*, PODSPRINT_AISPLINE_s*, char*) [clone .part.0]",
-          "address": 2077168,
-          "offset": 1187200,
-          "size": 203,
-          "match_percent": 29.704918
-        },
-        {
-          "name": "_ZL22UpdatePacemakerDisplayP11WORLDINFO_s.isra.7.part.8",
-          "demangled_name": "UpdatePacemakerDisplay(WORLDINFO_s*) [clone .isra.7] [clone .part.8]",
-          "address": 2077376,
-          "offset": 1187408,
-          "size": 287,
-          "match_percent": 99.296295
-        },
-        {
-          "name": "_ZL12RacePodAlignP9racepod_sP6_vuv_sfi.constprop.39",
-          "demangled_name": "RacePodAlign(racepod_s*, _vuv_s*, float, int) [clone .constprop.39]",
-          "address": 2077664,
-          "offset": 1187696,
-          "size": 569,
-          "match_percent": 93.9589
         },
         {
           "name": "_ZL18UpdatePodRaceMinesv",
@@ -82053,7 +81981,7 @@
           "address": 2092496,
           "offset": 1202528,
           "size": 1815,
-          "match_percent": 99.09068
+          "match_percent": 91.345085
         },
         {
           "name": "_Z14Action_SebulbaP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -82165,7 +82093,7 @@
           "address": 2102688,
           "offset": 1212720,
           "size": 555,
-          "match_percent": 99.62963
+          "match_percent": 75.95556
         },
         {
           "name": "_Z16PodSprintA_ResetP11WORLDINFO_s",
@@ -82181,7 +82109,7 @@
           "address": 2103792,
           "offset": 1213824,
           "size": 2633,
-          "match_percent": 51.30182
+          "match_percent": 51.374546
         },
         {
           "name": "_Z16PodSprintA_PanelP11WORLDINFO_s",
@@ -82197,7 +82125,7 @@
           "address": 2107328,
           "offset": 1217360,
           "size": 255,
-          "match_percent": 79.21739
+          "match_percent": 80.159424
         },
         {
           "name": "_Z17Action_NewSebulbaP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -126047,6 +125975,14 @@
   ],
   "unassigned_functions": [
     {
+      "name": "_ZL14TestWalkAroundP11APIOBJECT_sS0_P7nuvec_sf.isra.10",
+      "demangled_name": "TestWalkAround(APIOBJECT_s*, APIOBJECT_s*, nuvec_s*, float) [clone .isra.10]",
+      "address": 890716,
+      "offset": 748,
+      "size": 365,
+      "match_percent": 0.0
+    },
+    {
       "name": "_ZL35GizObstacle_SatisfyingTerrainChecksP13GIZOBSTACLE_sP12GameObject_s",
       "demangled_name": "GizObstacle_SatisfyingTerrainChecks(GIZOBSTACLE_s*, GameObject_s*)",
       "address": 891848,
@@ -126343,6 +126279,14 @@
       "match_percent": 100.0
     },
     {
+      "name": "_ZL13DrawHitPointsP12GameObject_sffffifi.constprop.39",
+      "demangled_name": "DrawHitPoints(GameObject_s*, float, float, float, float, int, float, int) [clone .constprop.39]",
+      "address": 1299760,
+      "offset": 409792,
+      "size": 1717,
+      "match_percent": 0.0
+    },
+    {
       "name": "_ZL16SelfDestructCodeP12GameObject_si.part.10",
       "demangled_name": "SelfDestructCode(GameObject_s*, int) [clone .part.10]",
       "address": 1348928,
@@ -126423,6 +126367,22 @@
       "match_percent": 0.0
     },
     {
+      "name": "_ZL14Action_AddPartP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif.part.58",
+      "demangled_name": "Action_AddPart(AISYS_s*, AISCRIPTPROCESS_s*, AIPACKET_s*, char**, int, int, float) [clone .part.58]",
+      "address": 1651184,
+      "offset": 761216,
+      "size": 683,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL16PartyMemberInWayP12GameObject_sS0_.part.65",
+      "demangled_name": "PartyMemberInWay(GameObject_s*, GameObject_s*) [clone .part.65]",
+      "address": 1654672,
+      "offset": 764704,
+      "size": 1623,
+      "match_percent": 0.0
+    },
+    {
       "name": "_ZL13GizForces_HitPvP10GIZFORCE_sP7nuvec_sii.isra.3.part.4",
       "demangled_name": "GizForces_Hit(void*, GIZFORCE_s*, nuvec_s*, int, int) [clone .isra.3] [clone .part.4]",
       "address": 1863792,
@@ -126455,6 +126415,30 @@
       "match_percent": 0.0
     },
     {
+      "name": "_ZL22PodSprint_InitAISplineP11WORLDINFO_sP20PODSPRINT_AISPLINE_sPc.part.0",
+      "demangled_name": "PodSprint_InitAISpline(WORLDINFO_s*, PODSPRINT_AISPLINE_s*, char*) [clone .part.0]",
+      "address": 2077168,
+      "offset": 1187200,
+      "size": 203,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL22UpdatePacemakerDisplayP11WORLDINFO_s.isra.7.part.8",
+      "demangled_name": "UpdatePacemakerDisplay(WORLDINFO_s*) [clone .isra.7] [clone .part.8]",
+      "address": 2077376,
+      "offset": 1187408,
+      "size": 287,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL12RacePodAlignP9racepod_sP6_vuv_sfi.constprop.39",
+      "demangled_name": "RacePodAlign(racepod_s*, _vuv_s*, float, int) [clone .constprop.39]",
+      "address": 2077664,
+      "offset": 1187696,
+      "size": 569,
+      "match_percent": 0.0
+    },
+    {
       "name": "_ZL16JediBInitLocatorP11WORLDINFO_sP7nuvec_siP11AILOCATOR_sf.isra.5.part.6",
       "demangled_name": "JediBInitLocator(WORLDINFO_s*, nuvec_s*, int, AILOCATOR_s*, float) [clone .isra.5] [clone .part.6]",
       "address": 2112848,
@@ -126468,6 +126452,14 @@
       "address": 2274144,
       "offset": 1384176,
       "size": 867,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL17FlightSpline_DrawP14flightspline_siiii.constprop.39",
+      "demangled_name": "FlightSpline_Draw(flightspline_s*, int, int, int, int) [clone .constprop.39]",
+      "address": 2315312,
+      "offset": 1425344,
+      "size": 1424,
       "match_percent": 0.0
     },
     {
@@ -126620,6 +126612,14 @@
       "address": 4751360,
       "offset": 3861392,
       "size": 42,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL14CutScene_StartP11WORLDINFO_sP7CUTINFOi.isra.24.part.25",
+      "demangled_name": "CutScene_Start(WORLDINFO_s*, CUTINFO*, int) [clone .isra.24] [clone .part.25]",
+      "address": 4845808,
+      "offset": 3955840,
+      "size": 839,
       "match_percent": 0.0
     },
     {
@@ -128882,8 +128882,8 @@
   "summary": {
     "bazel_units": 361,
     "functions": 13454,
-    "assigned_functions": 12840,
+    "assigned_functions": 12831,
     "ambiguous_functions": 260,
-    "unassigned_functions": 354
+    "unassigned_functions": 363
   }
 }
