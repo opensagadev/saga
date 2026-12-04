@@ -4980,12 +4980,12 @@ static i32 Action_AttackOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKE
             NuVecDistSqr(&opponent->apiobj.position, &packet->owner->apiobj.position, &difference);
         if (object->use_one_at_once) {
             APIOBJECT *attack_opponent = static_cast<APIOBJECT *>(object->ai.opponent);
-            if (!(!oneAtOnce_CanAttack(object, attack_opponent->objptr))) {
-                packet->movement_instruction_parameter = 0.0f;
-                processor->action_data_1 &= static_cast<u8>(~2u);
-            } else {
+            if (!oneAtOnce_CanAttack(object, attack_opponent->objptr)) {
                 packet->movement_instruction_parameter = oneAtOnce_GetHoldRange(object);
                 processor->action_data_1 |= 2;
+            } else {
+                packet->movement_instruction_parameter = 0.0f;
+                processor->action_data_1 &= static_cast<u8>(~2u);
             }
         }
 
@@ -5201,8 +5201,8 @@ static i32 Action_SnapToSockPosition(AISYS *, AISCRIPTPROCESS *processor, AIPACK
             object->apiobj.start_position = position;
             object->apiobj.respawn_position = position;
             object->apiobj.last_safe_position = position;
-            object->saved_position = position;
             object->apiobj.velocity = v000;
+            object->saved_position = position;
             InitSurfaceInfo(object);
             SetObjOnSurface(object, 0);
         }
@@ -5776,25 +5776,7 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
     gizmo = set->triggers[trigger_index];
     if (gizmo == NULL)
         return 0;
-    if (gizmo->type_id == lever_gizmotype_id) {
-        if (object->apiobj.character_model->model_data_b[0x5d] == NULL) {
-            HelpWithTriggersRequestSwap(processor, object, elapsed);
-            return 0;
-        }
-        LEVER_s *lever = static_cast<LEVER_s *>(gizmo->object);
-        if (NuVecXZDistSqr(&packet->terrain_origin, &target->position, &offset) < ai_moveradius * ai_moveradius) {
-            packet->movement_look_target = &lever->position;
-            object->pad_gamepad->buttons_pressed |= GAMEPAD_SPECIAL;
-        }
-    } else if (gizmo->type_id == spinner_gizmotype_id) {
-        if (object->apiobj.field_0x27d != 0 &&
-            NuVecXZDistSqr(spinner_origin, &spinner_position, NULL) < packet->mover_height) {
-            NuVecAddScale(&spinner_position, &spinner_position, &spinner_direction, -0.5f);
-            AIMoveInstruction(packet, &spinner_position, 0.0f, &target->path, 1, 0.0f);
-            object->spinner_pushing = 1;
-            object->apiobj.respawn_timer = 0.0f;
-        }
-    } else if (gizmo->type_id == force_gizmotype_id) {
+    if (gizmo->type_id == force_gizmotype_id) {
         GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
         i32 is_category;
         if ((force->config_flags & 0x10) == 0)
@@ -5809,6 +5791,24 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
             packet->movement_look_target = &force->position;
             object->pad_gamepad->allocated_5a |= 4;
             object->gizforce_target = force;
+        }
+    } else if (gizmo->type_id == spinner_gizmotype_id) {
+        if (object->apiobj.field_0x27d != 0 &&
+            NuVecXZDistSqr(spinner_origin, &spinner_position, NULL) < packet->mover_height) {
+            NuVecAddScale(&spinner_position, &spinner_position, &spinner_direction, -0.5f);
+            AIMoveInstruction(packet, &spinner_position, 0.0f, &target->path, 1, 0.0f);
+            object->spinner_pushing = 1;
+            object->apiobj.respawn_timer = 0.0f;
+        }
+    } else if (gizmo->type_id == lever_gizmotype_id) {
+        if (object->apiobj.character_model->model_data_b[0x5d] == NULL) {
+            HelpWithTriggersRequestSwap(processor, object, elapsed);
+            return 0;
+        }
+        LEVER_s *lever = static_cast<LEVER_s *>(gizmo->object);
+        if (NuVecXZDistSqr(&packet->terrain_origin, &target->position, &offset) < ai_moveradius * ai_moveradius) {
+            packet->movement_look_target = &lever->position;
+            object->pad_gamepad->buttons_pressed |= GAMEPAD_SPECIAL;
         }
     } else if (gizmo->type_id == grapple_gizmotype_id) {
         GRAPPLE *grapple = static_cast<GRAPPLE *>(gizmo->object);
@@ -6343,16 +6343,18 @@ static i32 Action_AddToSet(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pac
     (void)param_6;
     if (param_5 != 0 && packet != NULL && packet->owner != NULL) {
         GameObject_s *object = packet->owner->apiobj.objptr;
-        if (object != NULL && param_4 > 0) {
-            for (i32 index = 0; index < param_4; ++index) {
-                if (NuStrICmp(params[index], "Reset") == 0) {
-                    object->ai.creature_set = 0;
-                    continue;
-                }
-                const i32 creature_set = static_cast<i32>(AIParamToFloat(processor, params[index]));
-                if (static_cast<u32>(creature_set - 1) < 16) {
-                    object->ai.creature_set = static_cast<u8>(creature_set);
-                    ++aicreature_sets_alive[creature_set - 1];
+        if (object != NULL) {
+            if (param_4 > 0) {
+                for (i32 index = 0; index < param_4; ++index) {
+                    if (NuStrICmp(params[index], "Reset") == 0) {
+                        object->ai.creature_set = 0;
+                        continue;
+                    }
+                    const i32 creature_set = static_cast<i32>(AIParamToFloat(processor, params[index]));
+                    if (static_cast<u32>(creature_set - 1) < 16) {
+                        object->ai.creature_set = static_cast<u8>(creature_set);
+                        ++aicreature_sets_alive[creature_set - 1];
+                    }
                 }
             }
         }
@@ -7350,10 +7352,10 @@ static i32 Action_EnableSock(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *p
                 enabled = 0;
             }
         }
-        if (enabled == 0) {
-            SockOff(WORLD->sock_sys, sock_index);
-        } else {
+        if (enabled != 0) {
             SockOn(WORLD->sock_sys, sock_index);
+        } else {
+            SockOff(WORLD->sock_sys, sock_index);
         }
     }
     return 1;
@@ -7638,7 +7640,13 @@ static i32 PartyMemberInWay(GameObject_s *object, GameObject_s *opponent) {
     NuVecScale(&direction, &difference, length != 0.0f ? 1.0f / length : 0.0f);
     for (i32 index = 0; index < 8; ++index) {
         GameObject_s *member = Player[index];
-        if (member == NULL || (member->apiobj.field_0x1f8 & 0x1001) != 0x1001 || member == object || member == opponent)
+        if (member == NULL)
+            continue;
+        if ((member->apiobj.field_0x1f8 & 0x1001) != 0x1001)
+            continue;
+        if (member == object)
+            continue;
+        if (member == opponent)
             continue;
         if (NuVecDistSqr(&object->apiobj.collision_position, &member->apiobj.collision_position, &difference) <
             target_distance) {
@@ -9239,8 +9247,8 @@ static i32 Action_ForcePush(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pa
             object->force_push_target = object->takeover_entry_target;
             u8 highlight = processor->action_data_1 & 1;
             object->character_context = -1;
-            object->field_0xe22 &= ~2;
             object->force_highlighted = highlight;
+            object->field_0xe22 &= ~2;
             FindForcePushTarget(object, 0, 0);
         }
     }
@@ -10246,11 +10254,11 @@ static i32 Action_SnapToOrigin(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET 
     object->apiobj.facing_angle = rotation;
     object->apiobj.movement_facing_angle = rotation;
     object->ai.path_info.on_path = 0;
-    object->apiobj.collision_position = object->apiobj.position;
     object->apiobj.initial_position = object->apiobj.position;
+    object->apiobj.collision_position = object->apiobj.position;
     plr_lastpos = object->apiobj.position;
-    object->apiobj.respawn_position = object->apiobj.position;
     object->apiobj.start_position = object->apiobj.position;
+    object->apiobj.respawn_position = object->apiobj.position;
     object->apiobj.last_safe_position = object->apiobj.position;
     object->saved_position = object->apiobj.position;
     object->apiobj.velocity = v000;

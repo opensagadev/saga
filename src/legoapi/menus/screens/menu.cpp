@@ -1405,7 +1405,7 @@ void UpdateGameMenu(GAMEPAD_s *pad, i32 a2) {
     // after the save loader has selected the destination level.
     if (!(FadeSys.fade > 0.0f) && NewMode == 0 && NewLData == NULL && editor_active == 0) {
         u32 held = 0, pressed = 0, alternate_held = 0, alternate_pressed = 0;
-        if (menu_id != 1 || !(GameTimer.time_elapsed < 4.0f)) {
+        if (menu_id != 1 || GameTimer.time_elapsed >= 4.0f) {
             if (both_pads) {
                 held = GamePad[0].buttons_held | GamePad[1].buttons_held;
                 pressed = GamePad[0].buttons_pressed | GamePad[1].buttons_pressed;

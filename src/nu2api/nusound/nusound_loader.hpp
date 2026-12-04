@@ -133,13 +133,7 @@ class NuSoundHeaderWAV : public NuSoundFileStreamDesc<FileHeaderWAV, FILEHEADERW
     DataFormat GetDecodedDataFormat() const override {
         return DataFormat::ZERO;
     }
-    DataFormat GetEncodedDataFormat() const override {
-        return DataFormat::ZERO;
-    }
     u64 GetEncodedLengthBytes() const override {
-        return this->encoded_length_bytes;
-    }
-    u64 GetDecodedLengthBytes() const override {
         return this->encoded_length_bytes;
     }
     u64 GetLengthSamples() const override {
@@ -162,18 +156,6 @@ class NuSoundHeaderWAV : public NuSoundFileStreamDesc<FileHeaderWAV, FILEHEADERW
     }
     u32 GetBlockSize() const override {
         return this->block_size;
-    }
-    u32 GetInterleaveSize() const override {
-        return 0;
-    }
-    u16 GetFormatID() const override {
-        return this->format_id;
-    }
-    u16 GetExtendedDataSize() const override {
-        return this->extended_data_size;
-    }
-    void *GetExtendedData() const override {
-        return (void *)&this->extended_data;
     }
 };
 

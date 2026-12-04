@@ -173,16 +173,17 @@ static void Signals_Update(void *world_info, void *, float) {
             for (player_index = 0; player_index < 8; ++player_index) {
                 GameObject_s *player = Player[player_index];
                 if (player != NULL && (player->apiobj.field_0x1f8 & 0x1001) == 0x1001 &&
-                    player->id == signal->suit->character_id &&
-                    NuVecDistSqr(&player->apiobj.collision_position, &signal->target_position, NULL) <
+                    player->id == signal->suit->character_id) {
+                    if (NuVecDistSqr(&player->apiobj.collision_position, &signal->target_position, NULL) <
                         (0.6f + 0.1f) * (0.6f + 0.1f)) {
-                    NUVEC offset;
-                    NuVecSub(&offset, &player->apiobj.collision_position, &signal->position);
-                    f32 along_normal = NuVecDot(&offset, &signal->normal);
-                    f32 distance = NuVecMag(&offset);
-                    f32 radius = player->apiobj.field_0x1dc + 0.3f;
-                    if (distance * distance - along_normal * along_normal < radius * radius) {
-                        break;
+                        NUVEC offset;
+                        NuVecSub(&offset, &player->apiobj.collision_position, &signal->position);
+                        f32 along_normal = NuVecDot(&offset, &signal->normal);
+                        f32 distance = NuVecMag(&offset);
+                        f32 radius = player->apiobj.field_0x1dc + 0.3f;
+                        if (distance * distance - along_normal * along_normal < radius * radius) {
+                            break;
+                        }
                     }
                 }
             }
