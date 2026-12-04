@@ -27,6 +27,7 @@
 #include "nu2api/numath/nutrig.h"
 #include "legoapi/characters/core/players.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/numath/nuvu0.h"
 #include "legoapi/world/area.h"
 #include "legoapi/world/mission.h"
 #include "legoapi/world/levels/levels.h"
@@ -65,19 +66,20 @@ void PartKill_ThermalDetonator(PART_s *part, i32) {
 
 i32 PartDraw_ThermalDetonator(PART_s *part) {
     const i32 draw = PartDraw_Flickerer(part);
-    NUMTX matrix = part->transform;
+    NUMTXVU0 matrix;
+    matrix.mtx = part->transform;
 
     NUMTX reflection;
     i32 reflected = 0;
     if ((part->reflection_flags & 2) != 0 && part->reflection_height != 2000000.0f &&
-        MatrixReflection(&matrix, 2, part->reflection_height, WORLD->current_level->unknown_0cc, &reflection)) {
+        MatrixReflection(&matrix.mtx, 2, part->reflection_height, WORLD->current_level->unknown_0cc, &reflection)) {
         reflected = 1;
     }
 
     i32 level_index = -1;
     if (WORLD->lev_objs[0xea].active != 0 && WORLD->lev_objs[0xeb].active != 0) {
-        level_index = draw == 1 ? 0xea : 0xeb;
-        NuSpecialDrawAt(&WORLD->lev_objs[level_index].special, &matrix);
+        level_index = draw != 0 ? 0xea : 0xeb;
+        NuSpecialDrawAt(&WORLD->lev_objs[level_index].special, &matrix.mtx);
     }
 
     if (reflected != 0) {
