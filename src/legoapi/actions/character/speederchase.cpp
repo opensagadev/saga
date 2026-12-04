@@ -300,9 +300,9 @@ i32 Action_SpeederBeingChased(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_
         processor->action_data_2 = object->current_hp;
         speeder_hitpoints_lost = 0;
         speeder_mode_ahead_timer = 0.0f;
-    } else if (processor->action_data_1 > 4) {
-        processor->action_data_1 = 0;
     }
+    if (processor->action_data_1 > 4)
+        processor->action_data_1 = 0;
     const f32 base_speed = object->apiobj.character_data->game_character->run_speed;
     f32 distance = 0.0f;
     f32 error = 0.0f;

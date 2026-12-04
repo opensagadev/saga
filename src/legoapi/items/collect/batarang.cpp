@@ -487,8 +487,8 @@ void Batarangs_Update() {
         if (batarang->flight_time >= 2.0f && batarang->flight_time > 4.0f)
             batarang->flight_time = 4.0f;
 
-        while (batarang->targets[batarang->current_target].lost != 0 && batarang->current_target < batarang->active) {
-            ++batarang->current_target;
+        for (u8 index = batarang->current_target; batarang->targets[index].lost != 0 && index < batarang->active;) {
+            batarang->current_target = ++index;
         }
 
         if (!Batarang_SeekToTarget(batarang)) {
