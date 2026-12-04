@@ -9582,10 +9582,10 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                             walking_speed = (0.7f * character->run_speed) / 3.0f;
                             const f32 magnitude = object->pad_gamepad->input_magnitude;
                             if (!((character->tiptoe_speed + character->walk_speed) * 0.5f >= magnitude)) {
-                                if (!((character->walk_speed + character->run_speed) * 0.5f >= magnitude))
-                                    walking_speed *= 3.0f;
-                                else
+                                if ((character->walk_speed + character->run_speed) * 0.5f >= magnitude)
                                     walking_speed += walking_speed;
+                                else
+                                    walking_speed *= 3.0f;
                             }
                         }
                     } else {
