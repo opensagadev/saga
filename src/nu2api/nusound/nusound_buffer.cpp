@@ -85,10 +85,9 @@ u32 NuSoundBuffer::GetSegmentSize(u32 segments, u32 alignment) const {
 }
 
 void *NuSoundBuffer::GetSegmentAddress(u32 index, u32 segments, u32 alignment) const {
-    void *address = this->address;
-    u64 segment_size = GetBufferSize() / segments;
-    usize segment = (usize)address + (u32)segment_size * index;
-    return (void *)((segment + alignment - 1) & -alignment);
+    u8 *address = (u8 *)this->address;
+    u8 *segment = address + (u32)(GetBufferSize() / segments) * index;
+    return (void *)ALIGN((usize)segment, alignment);
 }
 
 NuSoundBuffer::Context &NuSoundBuffer::GetCurrentContext() {
