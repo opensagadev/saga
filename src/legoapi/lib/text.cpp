@@ -420,11 +420,11 @@ void Text_InitStringTable(i32 count, variptr_u *buf, variptr_u *) {
     usize table_size = (count + 1) * sizeof(char *);
     buf->addr = ALIGN(buf->addr + table_size, 4);
     memset(TTab_Original, 0, table_size);
-    Text_MaxStrings_Overall = count;
     TTab_Original[0] = "Err...";
+    Text_MaxStrings_Overall = count;
     TTab = TTab_Original + 1;
 
-    i32 flags_size = ((count + 31) >> 5) * sizeof(u32);
+    i32 flags_size = (count + 31) / 32 * 4;
     Text_StringBits = buf->u32_ptr;
     memset(Text_StringBits, 0, flags_size);
     buf->addr += flags_size;

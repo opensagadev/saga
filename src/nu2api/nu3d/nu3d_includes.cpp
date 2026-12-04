@@ -2977,17 +2977,17 @@ extern "C++" {
                                             NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix,
                                             void **transform_packet, f32 alpha, i32 shadow_caster) {
             VARIPTR *buffer = NuDisplayListLinkItems(list, 2);
-            void *packet = DisplayListCreateGeomTransformPS(buffer, world_matrix, list->dlist->mtls[list->mtl_id],
-                                                            geometry->next, *transform_packet);
+            void *geometry_packet = geometry->next;
+            *transform_packet = DisplayListCreateGeomTransformPS(buffer, world_matrix, list->dlist->mtls[list->mtl_id],
+                                                                 geometry_packet, *transform_packet);
             list->items->type = 0x8c;
             list->items->id = 3;
-            list->items->next = packet;
+            list->items->next = *transform_packet;
             first_and_last[0] = list->items++;
             list->items->type = 0x82;
             list->items->id = 3;
-            list->items->next = geometry->next;
+            list->items->next = geometry_packet;
             first_and_last[1] = list->items++;
-            *transform_packet = packet;
             DisplayListSetAlphaPS(first_and_last[0], first_and_last[1], alpha);
             DisplayListSetShadowCasterFlagPS(first_and_last[0], first_and_last[1], shadow_caster);
         }
@@ -6865,31 +6865,23 @@ i32 ANI_SimpleAni3PlayerV4Joint_Quat3(ani3_animheader_s *anim, f32 frame, nuanim
     u8 *joint_flags = buffer->joint_flags + first_joint;
     const u8 *first_flags = node_flags + first_joint;
     for (; node_flags < first_flags; ++node_flags, ++joint) {
-        if (*node_flags & 2) {
-            SkipAni4V4Curve(curve_types[0], keys, scale_min);
-            SkipAni4V4Curve(curve_types[1], keys, scale_min);
-            SkipAni4V4Curve(curve_types[2], keys, scale_min);
+        for (i32 group = 0; group < 3; ++group) {
+            if (!(*node_flags & CurveGroupMasks[group]))
+                curve_types += 3;
+            else {
+                for (i32 component = 0; component < 3; ++component) {
+                    SkipAni4V4Curve(*curve_types++, keys, scale_min);
+                }
+            }
         }
-        if (*node_flags & 1) {
-            SkipAni4V4Curve(curve_types[3], keys, scale_min);
-            SkipAni4V4Curve(curve_types[4], keys, scale_min);
-            SkipAni4V4Curve(curve_types[5], keys, scale_min);
-        }
-        if (*node_flags & 8) {
-            SkipAni4V4Curve(curve_types[6], keys, scale_min);
-            SkipAni4V4Curve(curve_types[7], keys, scale_min);
-            SkipAni4V4Curve(curve_types[8], keys, scale_min);
-        }
-        curve_types += 9;
     }
     const u8 *end_flags = first_flags + count;
-    for (; node_flags < end_flags; ++node_flags, ++joint) {
+    f32 *output = &joint->translation.x;
+    for (; node_flags < end_flags; ++node_flags) {
         const u8 flags = *node_flags;
         *joint_flags++ = flags;
-        f32 *output = &joint->translation.x;
         for (i32 group = 0; group < 3; ++group, output += 4) {
             if (!(flags & CurveGroupMasks[group])) {
-                curve_types += 3;
                 if (group == 0) {
                     output[0] = output[1] = output[2] = 0.0f;
                 } else if (group == 1) {
@@ -6898,6 +6890,7 @@ i32 ANI_SimpleAni3PlayerV4Joint_Quat3(ani3_animheader_s *anim, f32 frame, nuanim
                 } else {
                     output[0] = output[1] = output[2] = 1.0f;
                 }
+                curve_types += 3;
             } else if (group == 1) {
                 DecodeAni4Quat3Rotation(anim, key_stride, constants, curve_types, quarter, fraction, keys, scale_min,
                                         output);
@@ -7181,22 +7174,16 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_EulerQuat(ani3_animheader_s *anim, f3
     i32 count = joint_count < anim->node_count ? joint_count : anim->node_count;
     const u8 *first_flags = node_flags + first_joint;
     u8 *joint_flags = buffer->joint_flags + first_joint;
-    for (; node_flags < first_flags; ++node_flags, ++joint, curve_types += 9) {
+    for (; node_flags < first_flags; ++node_flags, ++joint) {
         const u8 flags = *node_flags;
-        if ((flags & 2) != 0) {
-            SkipAni4V4Curve(curve_types[0], keys, scale_min);
-            SkipAni4V4Curve(curve_types[1], keys, scale_min);
-            SkipAni4V4Curve(curve_types[2], keys, scale_min);
-        }
-        if ((flags & 1) != 0) {
-            SkipAni4V4Curve(curve_types[3], keys, scale_min);
-            SkipAni4V4Curve(curve_types[4], keys, scale_min);
-            SkipAni4V4Curve(curve_types[5], keys, scale_min);
-        }
-        if ((flags & 8) != 0) {
-            SkipAni4V4Curve(curve_types[6], keys, scale_min);
-            SkipAni4V4Curve(curve_types[7], keys, scale_min);
-            SkipAni4V4Curve(curve_types[8], keys, scale_min);
+        for (i32 group = 0; group < 3; ++group) {
+            if (!(flags & CurveGroupMasks[group]))
+                curve_types += 3;
+            else {
+                for (i32 component = 0; component < 3; ++component) {
+                    SkipAni4V4Curve(*curve_types++, keys, scale_min);
+                }
+            }
         }
     }
     const u8 *end_flags = first_flags + count;
@@ -7470,22 +7457,15 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3(ani3_animheader_s *anim, f32 frame, 
     if (first_joint != 0)
         root_translation = NULL;
     for (; node_flags < first_flags; ++node_flags, ++joint) {
-        if (*node_flags & 2 != 0) {
-            SkipAni4V4Curve(curve_types[0], keys, scale_min);
-            SkipAni4V4Curve(curve_types[1], keys, scale_min);
-            SkipAni4V4Curve(curve_types[2], keys, scale_min);
+        for (i32 group = 0; group < 3; ++group) {
+            if (!(*node_flags & CurveGroupMasks[group]))
+                curve_types += 3;
+            else {
+                for (i32 component = 0; component < 3; ++component) {
+                    SkipAni4V4Curve(*curve_types++, keys, scale_min);
+                }
+            }
         }
-        if (*node_flags & 1) {
-            SkipAni4V4Curve(curve_types[3], keys, scale_min);
-            SkipAni4V4Curve(curve_types[4], keys, scale_min);
-            SkipAni4V4Curve(curve_types[5], keys, scale_min);
-        }
-        if (*node_flags & 8) {
-            SkipAni4V4Curve(curve_types[6], keys, scale_min);
-            SkipAni4V4Curve(curve_types[7], keys, scale_min);
-            SkipAni4V4Curve(curve_types[8], keys, scale_min);
-        }
-        curve_types += 9;
     }
     f32 *output = &joint->translation.x;
     for (; node_flags < end_flags; ++node_flags) {
@@ -7638,10 +7618,10 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3W(ani3_animheader_s *anim, f32 frame,
     node_flags += skipped_joints;
     joint += skipped_joints;
     const u8 *end_flags = first_flags + count;
-    for (; node_flags < end_flags; ++node_flags, ++joint) {
+    f32 *output = &joint->translation.x;
+    for (; node_flags < end_flags; ++node_flags) {
         const u8 flags = *node_flags;
         *joint_flags++ |= flags;
-        f32 *output = &joint->translation.x;
         for (i32 group = 0; group < 3; ++group, output += 4) {
             if (!(flags & CurveGroupMasks[group])) {
                 if (group == 0) {
@@ -7783,22 +7763,15 @@ extern "C" {
         if (first_joint != 0)
             root_translation = NULL;
         for (; node_flags < first_flags; ++node_flags, output += 12) {
-            if (*node_flags & 2) {
-                SkipAni4V4Curve(curve_types[0], keys, scale_min);
-                SkipAni4V4Curve(curve_types[1], keys, scale_min);
-                SkipAni4V4Curve(curve_types[2], keys, scale_min);
+            for (i32 group = 0; group < 3; ++group) {
+                if (!(*node_flags & CurveGroupMasks[group]))
+                    curve_types += 3;
+                else {
+                    for (i32 component = 0; component < 3; ++component) {
+                        SkipAni4V4Curve(*curve_types++, keys, scale_min);
+                    }
+                }
             }
-            if (*node_flags & 1) {
-                SkipAni4V4Curve(curve_types[3], keys, scale_min);
-                SkipAni4V4Curve(curve_types[4], keys, scale_min);
-                SkipAni4V4Curve(curve_types[5], keys, scale_min);
-            }
-            if (*node_flags & 8 != 0) {
-                SkipAni4V4Curve(curve_types[6], keys, scale_min);
-                SkipAni4V4Curve(curve_types[7], keys, scale_min);
-                SkipAni4V4Curve(curve_types[8], keys, scale_min);
-            }
-            curve_types += 9;
         }
         const u8 *end_flags = first_flags + count;
         for (; node_flags < end_flags; ++node_flags) {
@@ -7930,22 +7903,15 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
     u8 *skip_end = node_flags + first_joint;
     for (; node_flags < skip_end; ++node_flags) {
         const u8 flags = *node_flags;
-        if ((flags & NUANIMBUFF_JOINT_TRANSLATION) != 0) {
-            SkipAni4V4Curve(curve_types[0], keys, scale_min);
-            SkipAni4V4Curve(curve_types[1], keys, scale_min);
-            SkipAni4V4Curve(curve_types[2], keys, scale_min);
+        for (i32 group = 0; group < 3; ++group) {
+            if (!(flags & CurveGroupMasks[group]))
+                curve_types += 3;
+            else {
+                for (i32 component = 0; component < 3; ++component) {
+                    SkipAni4V4Curve(*curve_types++, keys, scale_min);
+                }
+            }
         }
-        if ((flags & NUANIMBUFF_JOINT_ROTATION) != 0) {
-            SkipAni4V4Curve(curve_types[3], keys, scale_min);
-            SkipAni4V4Curve(curve_types[4], keys, scale_min);
-            SkipAni4V4Curve(curve_types[5], keys, scale_min);
-        }
-        if ((flags & NUANIMBUFF_JOINT_SCALE) != 0) {
-            SkipAni4V4Curve(curve_types[6], keys, scale_min);
-            SkipAni4V4Curve(curve_types[7], keys, scale_min);
-            SkipAni4V4Curve(curve_types[8], keys, scale_min);
-        }
-        curve_types += 9;
         ++joint;
     }
 
@@ -10441,8 +10407,11 @@ extern "C" void NuTexAnimEnvProc(nutexanimenv_s *env) {
             }
         }
     }
-    if ((env->wait_remaining != 0) && (env->wait_remaining -= nta_iframetime) > 0)
-        return;
+    if (env->wait_remaining != 0) {
+        env->wait_remaining -= nta_iframetime;
+        if (env->wait_remaining > 0)
+            return;
+    }
     for (;;) {
         switch (static_cast<u16>(program->instructions[env->instruction_index])) {
             // Each texture opcode commits the material and yields.
@@ -13570,7 +13539,7 @@ extern "C" {
                 continue;
             }
 
-            if ((first.flags & NUROOM_FLAG_OVERLAPPING) == 0 && (second.flags & NUROOM_FLAG_OVERLAPPING) == 0) {
+            if (!first.overlapping && !second.overlapping) {
                 break;
             }
         }
@@ -15103,7 +15072,7 @@ static void roomRecursive(NUGSCN *scene, NUFRUSTRUM *frustum, i16 room_id, i16 p
     } else {
         clipRoomAgainstFrustrum(scene, room, frustum);
     }
-    room->flags |= NUROOM_FLAG_VISITED;
+    room->visited = true;
     if (depth >= scene->portal_depth || room->portal_count == 0) {
         return;
     }
@@ -15312,7 +15281,7 @@ extern "C" i32 NuPortalVisibility(NUGSCN *scene) {
         NuCameraRelock();
     }
     for (u32 i = 0; i < static_cast<u32>(scene->num_rooms); ++i) {
-        scene->rooms[i].flags &= ~NUROOM_FLAG_VISITED;
+        scene->rooms[i].visited = false;
     }
     roomRecursive(scene, frustum, camera_roomid, -1, 0);
     return 1;
@@ -18552,7 +18521,7 @@ NuDynamicLight *NuDynamicLight::clone(variptr_u *arena, variptr_u) {
     copy->parameter_7d0 = parameter_7d0;
     copy->parameter_7d4 = parameter_7d4;
     copy->used_on_specials = used_on_specials;
-    for (i32 i = 0; i < render_set_capacity; ++i) {
+    for (i32 i = 0; i < render_set_count; ++i) {
         RenderSet &set = render_sets[i];
         set.geometry_count = 0;
         NuDisplayListReset(&set.display_lists[0]);
@@ -18577,7 +18546,7 @@ extern "C" {
 }
 
 void NuDynamicLight::resetGeometry() {
-    for (i32 i = 0; i < render_set_capacity; ++i) {
+    for (i32 i = 0; i < render_set_count; ++i) {
         RenderSet &set = render_sets[i];
         set.geometry_count = 0;
         NuDisplayListReset(&set.display_lists[0]);
@@ -18631,7 +18600,7 @@ NuDynamicLight::RenderSet::RenderSet() {
 
 NuDynamicLight::NuDynamicLight() {
     enabled = 0;
-    render_set_capacity = 2;
+    render_set_count = 2;
     active_render_set_count = 0;
     parameter_4 = 0;
     parameter_5 = 0;
@@ -19442,24 +19411,51 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
                                            i32 geometry_index, NUMTX *mtx, void **transform_packet,
                                            NUMTX *skin_matrices, DEFORMERWEIGHTSARRAY *blend_values,
                                            f32 distance_alpha, i32 shadow_caster) {
+        NUDISPLAYLISTITEM *first_and_last[3];
         if (geometry->type == 0x8f) {
-            NUDISPLAYLISTITEM *first_and_last[2];
             DisplayListProcessFaceon(material, list, geometry, first_and_last, mtx, distance_alpha);
         } else if (skin_matrices != NULL) {
-            NUDISPLAYLISTITEM *first_and_last[3];
             DisplayListProcessSkin(material, list, geometry, first_and_last, mtx, transform_packet, skin_matrices,
                                    blend_values, shadow_caster);
         } else if (static_cast<i32>(material->shader_desc.flags) < 0 && geometry_index > 1 &&
                    (geometry[-2].type == 0xae || geometry[-2].type == 0xb0 || geometry[-2].type == 0xaf)) {
-            NUDISPLAYLISTITEM *first_and_last[3];
             DisplayListProcessLightmapped(material, list, geometry, first_and_last, mtx, transform_packet,
                                           distance_alpha);
         } else {
-            NUDISPLAYLISTITEM *first_and_last[2];
             DisplayListProcessRigid(material, list, geometry, first_and_last, mtx, transform_packet, distance_alpha,
                                     shadow_caster);
         }
     }
+
+static i32 DisplayListSelectSpecialLod(const f32 *clip_range, f32 distance_sqr) {
+    i32 lod = 0;
+    if (nurndr_force_lod != 0) {
+        do {
+            ++lod;
+        } while (clip_range[lod] != 0.0f && lod != nurndr_force_lod);
+    } else {
+        while (distance_sqr < clip_range[lod])
+            ++lod;
+    }
+    return lod;
+}
+
+static f32 DisplayListFadeAlpha(f32 fade_start, f32 fade_end, f32 distance_sqr) {
+    f32 alpha = 1.0f;
+    if (fade_end > fade_start) {
+        if (distance_sqr > fade_start * fade_start) {
+            alpha = (fade_end - NuFsqrt(distance_sqr)) / (fade_end - fade_start);
+            alpha = alpha >= 0.0f ? alpha : 0.0f;
+        }
+    } else {
+        if (distance_sqr <= fade_end * fade_end)
+            return 0.0f;
+        alpha = (NuFsqrt(distance_sqr) - fade_end) / (fade_start - fade_end);
+        if (alpha > 1.0f)
+            alpha = 1.0f;
+    }
+    return alpha;
+}
 
     i32 NuDisplayListRndrSpecial(nuhspecial_s *special_handle, NUMTX *mtx, i32 skinned, NUMTX *skin_matrices,
                                  DEFORMERWEIGHTSARRAY *blend_values) {
@@ -19501,32 +19497,13 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
         if (special->clip_range[0] == 0.0f) {
             clip_object = special->clip_objects;
         } else {
-            i32 lod = 0;
-            if (nurndr_force_lod != 0) {
-                do {
-                    ++lod;
-                } while (special->clip_range[lod] != 0.0f && lod != nurndr_force_lod);
-            } else {
-                while (distance_sqr < special->clip_range[lod])
-                    ++lod;
-            }
-            clip_object = &special->clip_objects[lod];
+            clip_object = &special->clip_objects[DisplayListSelectSpecialLod(special->clip_range, distance_sqr)];
         }
 
         f32 distance_alpha = 1.0f;
         if (scene->fade_ranges != NULL && (scene->visibility_flags[special->instance_ix] & 0x40) != 0) {
-            const f32 fade_end = scene->fade_ranges[special->instance_ix * 2 + 1];
-            const f32 fade_start = scene->fade_ranges[special->instance_ix * 2];
-            if (fade_end <= fade_start) {
-                if (distance_sqr <= fade_end * fade_end)
-                    return 0;
-                distance_alpha = (NuFsqrt(distance_sqr) - fade_end) / (fade_start - fade_end);
-                if (distance_alpha > 1.0f)
-                    distance_alpha = 1.0f;
-            } else if (!(distance_sqr <= fade_start * fade_start)) {
-                distance_alpha = (fade_end - NuFsqrt(distance_sqr)) / (fade_end - fade_start);
-                distance_alpha = distance_alpha >= 0.0f ? distance_alpha : 0.0f;
-            }
+            distance_alpha = DisplayListFadeAlpha(scene->fade_ranges[special->instance_ix * 2],
+                                                  scene->fade_ranges[special->instance_ix * 2 + 1], distance_sqr);
             if (distance_alpha == 0.0f)
                 return 0;
         }
@@ -19546,27 +19523,25 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
                     material = replacement;
             }
             for (; material != NULL; material = material->next) {
-                NUDISPLAYLIST *list = material->display_list;
-                if (list == NULL)
-                    continue;
-                NUDISPLAYLISTITEM *geometry = scene->items + clip_object->indices[i];
                 if (clip_state != 0) {
+                    NUDISPLAYLIST *list = material->display_list;
                     NUDLDLISTSCENE *material_scene = list->dlist;
                     material_scene->flags |= NUDL_SCENE_FLAG_CLIP_MATERIALS;
                     const i32 used_material = list->mtl_id;
                     u8 *used = material_scene->mtl_used[NuDisplaySceneCurrentBuffer(material_scene)];
-                    used[used_material >> 3] |= static_cast<u8>(1U << (used_material & 7));
+                    used[used_material / 8] |= static_cast<u8>(1 << (used_material % 8));
                     RndrStateSetConstAlphaTint(nuspecial_const_alpha_enabled, nuspecial_const_tint_enabled,
                                                nuspecial_const_alpha, &nuspecial_const_tint, material);
                     DisplayListUpdateRenderState(list, &render_state);
                     const i32 shadow_caster =
                         (scene->visibility_flags[special->instance_ix] & 0x20) != 0 && nuspecial_reflection == 0;
+                    NUDISPLAYLISTITEM *geometry = scene->items + clip_object->indices[i];
                     DisplayListProcessGeometry(material, list, geometry, clip_object->indices[i], mtx, &transform_packet,
                                                skin_matrices, blend_values, distance_alpha, shadow_caster);
                 }
 
                 if (shadow_clip != 0 && nuspecial_reflection == 0) {
-                    for (i32 light_index = 0; light_index < NuSpecialGetActiveShadowLights(); ++light_index) {
+                    for (i32 light_index = 0; light_index != NuSpecialGetActiveShadowLights(); ++light_index) {
                         NuDynamicLight *light = static_cast<NuDynamicLight *>(NuSpecialGetShadowLight(light_index));
                         const i32 render_set_count = NuDynamicLightGetActiveRenderSetCount(light);
                         const u32 visible_sets = static_cast<u32>(NuSpecialGetShadowClipTestResult(light_index));
@@ -19576,13 +19551,12 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
                             NUDISPLAYLIST *shadow_list = NuDynamicLightGetDList(light, render_set, material);
                             shadow_list->dlist = scene;
                             NuDisplayListLinkItems(shadow_list, 1);
-                            NUDISPLAYLISTITEM *item = shadow_list->items;
-                            item->type = 0x80;
-                            item->id = 3;
-                            item->next = material;
-                            shadow_list->items = item + 1;
+                            shadow_list->items->type = 0x80;
+                            shadow_list->items->id = 3;
+                            shadow_list->items->next = material;
+                            shadow_list->items++;
                             DisplayListUpdateRenderStateShadow(shadow_list, &render_state.state);
-                            geometry = scene->items + clip_object->indices[i];
+                            NUDISPLAYLISTITEM *geometry = scene->items + clip_object->indices[i];
                             DisplayListProcessGeometry(material, shadow_list, geometry, clip_object->indices[i], mtx,
                                                        &transform_packet, skin_matrices, blend_values, distance_alpha,
                                                        1);
@@ -19802,9 +19776,9 @@ extern "C" void NuGScnRndr(NUGSCN *scene) {
 }
 
 void NuDynamicLight::addShadowCasterScene(nugscn_s *scene) {
-    if (render_set_capacity > 0) {
+    if (render_set_count > 0) {
         RenderSet *current = render_sets;
-        RenderSet *end = render_sets + render_set_capacity;
+        RenderSet *end = render_sets + render_set_count;
         for (; current != end; ++current) {
             RenderSet &set = *current;
             set.scene_cursor[0] = NULL;
@@ -19832,7 +19806,7 @@ void NuDynamicLight::addShadowCasterScene(nugscn_s *scene) {
                 ++lod;
         }
         NUCLIPOBJECT *object = &dl->clip_objects[lod];
-        for (i32 i = 0; i < render_set_capacity; ++i) {
+        for (i32 i = 0; i < render_set_count; ++i) {
             RenderSet &set = render_sets[i];
             NUPORTALBOX &box = scene->portal_boxes[instance];
             f32 sx = set.capsule_end.x - set.capsule_center.x;
@@ -19892,7 +19866,7 @@ void NuDynamicLight::addShadowCasterScene(nugscn_s *scene) {
             ++lod;
     }
     DisplaySceneRndrSpecials(dl, 0, NULL);
-    for (i32 i = 0; i < render_set_capacity; ++i) {
+    for (i32 i = 0; i < render_set_count; ++i) {
         RenderSet &set = render_sets[i];
         if (set.scene_first[0]) {
             NUDISPLAYLIST *list = &set.display_lists[0];

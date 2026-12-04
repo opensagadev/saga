@@ -969,8 +969,7 @@ i32 Shop_UpdateHint(HINT_s *hint) {
             if (SHOPGOLDBRICKS > 0) {
                 const u32 coins = Game.coins;
                 shopitem_s *item = BrickItems;
-                i32 time_required = 0;
-                for (i32 i = 0; i != SHOPGOLDBRICKS; ++i, time_required += 3600, ++item) {
+                for (i32 i = 0, time_required = 0; i < SHOPGOLDBRICKS; ++i, time_required += 3600, ++item) {
                     if (!(static_cast<u64>((&Game.shop_gold_brick_purchased_bits)[i >> 5]) >> (i & 31) & 1) &&
                         !(static_cast<f32>(time_required) > Game.gameplay_seconds) &&
                         coins >= static_cast<u32>(item->price))
@@ -1326,71 +1325,96 @@ i32 BuyShopItem(shopitem_s *items, i32 index, i32 charge) {
 i32 SelectShopItem(shopitem_s *items, i32 index) {
     shopitem_s *item = &items[index];
     char event[128];
-    i32 id;
-    i8 area;
+    i32 result;
     switch (item->type) {
         case 0: {
-            id = static_cast<u16>(item->item_id);
+            const i32 id = static_cast<u16>(item->item_id);
             if (item->unlocked == 1 || item->price == 0)
                 return 1;
-            if (!CheckCash(items, index))
-                break;
-            AddToCompletionPoints(POINTS_PER_HINT);
-            if (HINT_s *hint = Hint_FindHint(HintTab[id]))
-                hint->flags |= HINT_SHOP_PURCHASED;
-            goto buy;
+            if (CheckCash(items, index)) {
+                AddToCompletionPoints(POINTS_PER_HINT);
+                HINT_s *hint = Hint_FindHint(HintTab[id]);
+                if (hint != NULL)
+                    hint->flags |= HINT_SHOP_PURCHASED;
+                BuyShopItem(items, index, 1);
+                result = 1;
+            } else {
+                CoinTotalScale = 1.5f;
+                result = -1;
+            }
+            break;
         }
         case 1: {
-            id = static_cast<u16>(item->item_id);
-            if (item->unlocked == 1 || id >= CHARCOUNT)
-                return 0;
-            if (!CollectIDUnlocked(id))
-                goto locked;
-            if (!CheckCash(items, index))
+            result = 0;
+            if (item->unlocked == 1)
                 break;
-            if (!AddToCollection(id))
-                return 1;
-            AddToCompletionPoints(POINTS_PER_CHARACTER);
-            sprintf(event, "hubshop_buychar_%s", CDataList[id].file);
-            NuIOS_RecordFlurryEvent(event);
-            BuyShopItem(items, index, 1);
-            return 1;
+            const i32 id = static_cast<u16>(item->item_id);
+            if (id >= CHARCOUNT)
+                break;
+            if (!CollectIDUnlocked(id)) {
+                GameAudio_PlaySfx(0x32, NULL, 0, 0);
+                ShopLockedScale = 1.5f;
+            } else if (CheckCash(items, index)) {
+                if (AddToCollection(id)) {
+                    AddToCompletionPoints(POINTS_PER_CHARACTER);
+                    sprintf(event, "hubshop_buychar_%s", CDataList[id].file);
+                    NuIOS_RecordFlurryEvent(event);
+                    BuyShopItem(items, index, 1);
+                }
+                result = 1;
+            } else {
+                CoinTotalScale = 1.5f;
+                result = -1;
+            }
+            break;
         }
         case 2: {
-            id = static_cast<u16>(item->item_id);
+            const i32 id = static_cast<u16>(item->item_id);
+            result = 0;
             if (item->unlocked == 1 || ((Game.extra_purchased_bits[id >> 5] >> (id & 31)) & 1))
-                return 0;
-            area = Cheat[id].area;
-            if (area != -1 && !Game.area_save[area].red_brick_collected)
-                goto locked;
-            if (!CheckCash(items, index))
                 break;
-            Game.extra_purchased_bits[id >> 5] |= 1U << (id & 31);
-            AddToCompletionPoints(POINTS_PER_CHEAT);
-            sprintf(event, "hubshop_buyextra_%s", Cheat[id].name);
-            NuIOS_RecordFlurryEvent(event);
-            BuyShopItem(items, index, 1);
-            return 1;
+            const i8 area = Cheat[id].area;
+            if (area != -1 && !Game.area_save[area].red_brick_collected) {
+                GameAudio_PlaySfx(0x32, NULL, 0, 0);
+                ShopLockedScale = 1.5f;
+            } else if (CheckCash(items, index)) {
+                Game.extra_purchased_bits[id >> 5] |= 1U << (id & 31);
+                AddToCompletionPoints(POINTS_PER_CHEAT);
+                sprintf(event, "hubshop_buyextra_%s", Cheat[id].name);
+                NuIOS_RecordFlurryEvent(event);
+                BuyShopItem(items, index, 1);
+                result = 1;
+            } else {
+                CoinTotalScale = 1.5f;
+                result = -1;
+            }
+            break;
         }
         case 4:
+            result = 0;
             if (item->unlocked == 1 || item->price == 0)
-                return 0;
-            if (static_cast<f32>(index * 3600) > Game.gameplay_seconds)
-                goto locked;
-            if (!CheckCash(items, index))
                 break;
-            AddToCompletionPoints(POINTS_PER_GOLDBRICK);
-            AddToGoldBricks();
-            sprintf(event, "hubshop_buygoldbrick_%i", index + 1);
-            NuIOS_RecordFlurryEvent(event);
-        buy:
-            BuyShopItem(items, index, 1);
-            return 1;
+            if (static_cast<f32>(index * 3600) > Game.gameplay_seconds) {
+                GameAudio_PlaySfx(0x32, NULL, 0, 0);
+                ShopLockedScale = 1.5f;
+            } else if (CheckCash(items, index)) {
+                AddToCompletionPoints(POINTS_PER_GOLDBRICK);
+                AddToGoldBricks();
+                sprintf(event, "hubshop_buygoldbrick_%i", index + 1);
+                NuIOS_RecordFlurryEvent(event);
+                BuyShopItem(items, index, 1);
+                result = 1;
+            } else {
+                CoinTotalScale = 1.5f;
+                result = -1;
+            }
+            break;
         case 5:
             if (!CutScenePlayer_CanStart(index)) {
                 PlaySfx("MenuNoEntry", 0);
                 ShopLockedScale = 1.5f;
-                return 0;
+                result = 0;
+                break;
             }
             oldmenuptr = menuptr;
             for (i32 i = 0; i < 3; ++i) {
@@ -1418,16 +1442,13 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
             if (memcmp(&TempGame, &Game, sizeof(Game)))
                 hub_forceshopsave = 1;
             CutScenePlayer_Start(index, -1);
-            return 1;
+            result = 1;
+            break;
         default:
-            return -1;
+            result = -1;
+            break;
     }
-    CoinTotalScale = 1.5f;
-    return -1;
-locked:
-    GameAudio_PlaySfx(0x32, NULL, 0, 0);
-    ShopLockedScale = 1.5f;
-    return 0;
+    return result;
 }
 
 i32 MoveSubItemsRight(i32 *ids, NUVEC *positions, i32 count) {
@@ -1973,7 +1994,8 @@ void DrawTopShelf(i32) {
         const f32 ypush = toppush[4];
         const u16 angle = shelfang;
         if (NuSpecialExistsFn(&TopShelf[4].special) != 0) {
-            NUVEC scale = {scale_value, scale_value, scale_value};
+            NUVEC scale;
+            scale.x = scale.y = scale.z = scale_value;
             NUMTX matrix;
             NuMtxSetScale(&matrix, &scale);
             NuMtxRotateXInline(&matrix, 0);
@@ -1997,13 +2019,13 @@ void DrawTopShelf(i32) {
             continue;
         }
 
+        NUVEC screen_position;
         NUVEC world_position;
         world_position = ShelfPos[shelf_index];
         world_position.y += toppush[shelf_index];
         const f32 size = topscale[shelf_index] / TopShelfScale[shelf_index] * 0.15f;
         const f32 aspect_ratio = GetAspectRatio();
         const f32 width = size / aspect_ratio;
-        NUVEC screen_position;
         NuCameraTransformScreenClip(&screen_position, &world_position, 1, NULL);
         menu->item_x[menu_index] = screen_position.x;
         menu->item_y[menu_index] = screen_position.y;
@@ -2094,8 +2116,8 @@ void DrawSubItems() {
             slot = index - 1;
         }
 
-        f32 scale = item_scale * inoutscale;
-        f32 ypush = normal_push;
+        f32 scale;
+        f32 ypush;
         u16 rotation = 0;
         if (moveitems > 0 && slot == 0)
             continue;
@@ -2114,6 +2136,9 @@ void DrawSubItems() {
         } else if (slot == 4) {
             scale = item_scale * scale4 * inoutscale;
             ypush = subpush[2];
+        } else {
+            scale = item_scale * inoutscale;
+            ypush = normal_push;
         }
         if (!subitemselected)
             scale *= alpha;
@@ -2179,7 +2204,6 @@ void DrawSubItems() {
                           !Game.area_save[static_cast<i8>(Cheat[id].area)].red_brick_collected)) {
                         if (NuSpecialExistsFn(&current_item->special) != 0) {
                             NUANGVEC item_rotation;
-                            
                             NUVEC item_scale;
                             item_rotation.y = angle;
                             item_rotation.x = 0;
@@ -2206,7 +2230,6 @@ void DrawSubItems() {
                     if (current_item != NULL) {
                         if (NuSpecialExistsFn(&current_item->special) != 0) {
                             NUANGVEC item_rotation;
-                            
                             NUVEC item_scale;
                             item_rotation.y = angle;
                             item_rotation.x = 0;
