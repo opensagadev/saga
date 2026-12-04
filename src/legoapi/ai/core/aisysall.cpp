@@ -8847,8 +8847,8 @@ extern "C" {
 
     void AddToAIGroup(AIGROUP *group, APIOBJECT *object) {
         if (object != NULL && group != NULL && group->member_count < 16) {
-            const i32 member_index = group->member_count;
-            const u32 count_across = group->count_across;
+            const u8 member_index = group->member_count;
+            const u8 count_across = group->count_across;
             i32 row_count =
                 static_cast<i32>(NuFdiv(static_cast<f32>(member_index + 1), static_cast<f32>(count_across)));
             if ((member_index + 1) % group->count_across != 0)
