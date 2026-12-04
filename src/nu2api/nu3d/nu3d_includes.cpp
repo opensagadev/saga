@@ -1043,7 +1043,7 @@ static u32 NuTimeBar_DefaultColours[kMaxTimeBarSets] = {
 
 static void *timebar_allocate(VARIPTR *buffer, usize size, usize alignment) {
     if (buffer == NULL) {
-        return NU_ALLOC(size, alignment, 1, "Main", 0);
+        return NU_ALLOC(size, alignment, 1, "", 0);
     }
 
     usize address = ALIGN(buffer->addr, alignment);
