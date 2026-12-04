@@ -4009,11 +4009,12 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
                         purple = 1;
                         red = green = blue = 0;
                     } else {
-                        red = models[0] == 0x65;
-                        green = models[0] == 0x67;
-                        blue = models[0] == 0x69;
-                        purple = models[0] == 0x6b;
+                        red = models[0] == 0x65 ? 1 : 0;
+                        green = models[0] == 0x67 ? 1 : 0;
+                        blue = models[0] == 0x69 ? 1 : 0;
+                        purple = models[0] == 0x6b ? 1 : 0;
                     }
+
                     DrawWeapon_SetSabreObjects(object, red, green, blue, purple, models, &hilt);
                     sabre = true;
                 }
