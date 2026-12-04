@@ -4021,11 +4021,7 @@ void MenuDrawBonusMode(MENU_s *) {
     }
 }
 
-void MenuInitFreePlay(MENU_s *menu) {
-    menu->first_row = 0;
-    menu->last_row = 2;
-    menu->selected_row = 0;
-    menu->selected_item = 0;
+void MenuInitFreePlay(MENU_s *) {
 }
 
 void MenuUpdateFreePlay(MENU_s *) {
