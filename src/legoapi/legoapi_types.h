@@ -1491,14 +1491,9 @@ struct GAMEPAD_s {
     u32 right_directions;
     u32 previous_right_directions;
     u32 unknown_20;
-    union {
-        struct {
-            u8 input_state;
-            u8 input_mode;
-            u16 input_angle;
-        };
-        u32 unknown_24;
-    };
+    u8 input_state;
+    u8 input_mode;
+    u16 input_angle;
     f32 input_magnitude;
     f32 input_direction_z; // 0x2c
     f32 input_direction_x; // 0x30
