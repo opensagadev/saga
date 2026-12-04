@@ -4786,12 +4786,6 @@ static void PunchCode(GameObject_s *object, i32 pressed, i32 held, i32 require_t
                 object->context_flags &= ~0x80;
                 goto start_attack;
             }
-            if (object->force_target == NULL) {
-                goto check_blowup_target;
-            }
-        }
-        if (ComboOpponent_Behind != 0) {
-            goto behind_attack_reset;
         }
     } else {
         if (!object->apiobj.player_controlled && object->attack_override == 0 && object->use_action != 5) {
@@ -4799,11 +4793,9 @@ static void PunchCode(GameObject_s *object, i32 pressed, i32 held, i32 require_t
         }
     }
 
-check_blowup_target:
-    if (object->blowup_target != NULL && GizmoBlowUpOpponent_Behind != 0) {
-    behind_attack_reset:
+    if ((object->force_target != NULL && ComboOpponent_Behind != 0) ||
+        (object->blowup_target != NULL && GizmoBlowUpOpponent_Behind != 0)) {
         object->field_0x7a7 = -1;
-    behind_attack:
         object->context_animation = 0x94;
         object->combo_stage = 0;
         object->context_flags |= 0x80;
@@ -4831,7 +4823,10 @@ check_blowup_target:
                     object->context_flags &= ~0x80;
                     break;
                 case 4:
-                    goto behind_attack;
+                    object->context_animation = 0x94;
+                    object->combo_stage = 0;
+                    object->context_flags |= 0x80;
+                    break;
                 case 5:
                     object->context_animation = 0x64;
                     break;
