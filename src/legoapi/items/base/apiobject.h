@@ -30,7 +30,7 @@ struct MechAddonCollection;
 struct GAMEANIMOBJ_s;
 struct GIZFORCE_s;
 struct CABLE_s;
-struct characterdata_s;
+struct CHARACTERDATA_s;
 struct ANIMLIST_s;
 struct AIAREA_s;
 struct AILOCATOR_s;
@@ -382,7 +382,7 @@ typedef struct APIOBJECT_s {
     PAI *ai;                           // 0x04
     ANIMPACKET_s anim_packet;          // 0x08
     CHARACTERMODEL_s *character_model; // 0x50
-    characterdata_s *character_data;   // 0x54
+    CHARACTERDATA_s *character_data;   // 0x54
     u16 facing_angle;                  // 0x58
     u16 movement_facing_angle;         // 0x5a
     NUVEC position;                    // 0x5c

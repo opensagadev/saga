@@ -3214,7 +3214,7 @@ static f32 Condition_IAm(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *arg
         if (packet->owner == void_arg) {
             return 1.0f;
         }
-        characterdata_s *character = packet->owner->apiobj.character_data;
+        CHARACTERDATA_s *character = packet->owner->apiobj.character_data;
         if (character != NULL && character->file != NULL && NuStrICmp(character->file, arg) == 0) {
             return 1.0f;
         }

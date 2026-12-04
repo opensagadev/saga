@@ -1007,7 +1007,7 @@ static void CC_atatheadmovement(NUFPAR *parser) {
 }
 
 static void CC_has_scene_element(NUFPAR *parser) {
-    charconfig.character->flags |= 1;
+    charconfig.character->has_scene_element = 1;
 }
 
 static void CC_no_start_punch_sfx(NUFPAR *parser) {

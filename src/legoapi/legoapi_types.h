@@ -705,7 +705,6 @@ DECOMP_ASSERT(offsetof(CABLE_s, target) == 0x04, "CABLE_s target offset");
 DECOMP_ASSERT(offsetof(CABLE_s, max_length) == 0x1c4, "CABLE_s max length offset");
 DECOMP_ASSERT(offsetof(CABLE_s, unknown_1ea) == 0x1ea, "CABLE_s flags size");
 DECOMP_ASSERT(sizeof(CABLE_s) == 0x1ec, "CABLE_s ABI");
-struct CHARACTERDATA_s {};
 struct CHARCATEGORY {
     union {
         char *name;

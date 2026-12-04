@@ -1175,7 +1175,7 @@ i32 InitCreature(GameObject_s *obj, i32 id, i32 param) {
     obj->hitpoints = hitpoints;
     obj->current_hp = hitpoints;
     ResetPlayerPacket(reinterpret_cast<PLAYERPACKET_s *>(obj->player_packet),
-                      reinterpret_cast<CHARACTERDATA_s *>(obj->apiobj.character_data));
+                      obj->apiobj.character_data);
 
     obj->apiobj.movement_direction = v000;
     const u8 field_0xf5 = obj->apiobj.character_data->game_character->field_0xf5;
@@ -1481,7 +1481,7 @@ void Players_Init(void) {
 
 void ResetPlayerMoves(GameObject_s *object) {
     ResetPlayerPacket(reinterpret_cast<PLAYERPACKET_s *>(object->player_packet),
-                      reinterpret_cast<CHARACTERDATA_s *>(object->apiobj.character_data));
+                      object->apiobj.character_data);
     object->fall_acceleration_timer = 0.0f;
     object->hud_icon_timer = 0.0f;
     object->apiobj.movement_direction = v000;
@@ -4213,7 +4213,7 @@ static void DrawParaphernalia(GameObject_s *object) {
                              WORLD->current_level->unknown_0cc);
         }
     } else {
-        if (object->apiobj.character_data->flags & 1) {
+        if (object->apiobj.character_data->has_scene_element) {
             matrix = config->thingy_locator != -1 &&
                              object->apiobj.character_model->points_of_interest[config->thingy_locator] != NULL &&
                              object->apiobj.model_draw_result

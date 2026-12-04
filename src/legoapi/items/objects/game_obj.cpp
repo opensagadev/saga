@@ -2153,7 +2153,7 @@ void KillParts(GameObject_s *object, i32 animation, i32 excluded_layer, i32 mode
         }
     }
 
-    if ((object->apiobj.character_data->flags & 1) != 0 && VehicleArea != 0 &&
+    if (object->apiobj.character_data->has_scene_element && VehicleArea != 0 &&
         (object->apiobj.character_data->model_flags & 0x2000) != 0 &&
         object->apiobj.character_data->game_character->field_0x28 > 0.0f) {
         nuhspecial_s *special = CharScene_FindHSpecial(WORLD, object->id);

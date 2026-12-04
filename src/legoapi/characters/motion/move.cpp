@@ -7067,7 +7067,7 @@ i32 GetShootDirection_LSW(GameObject_s *object, nuvec_s *direction) {
         NuVecMtxRotate(direction, &v001, &matrix);
         return object->apiobj.facing_angle;
     }
-    characterdata_s *model = object->apiobj.character_data;
+    CHARACTERDATA_s *model = object->apiobj.character_data;
     GAMECHARACTERDATA *data = model->game_character;
     if (data->weapon_shoot_joints[0] != -1 &&
         ((object->id == id_ATAT && (object->apiobj.flags_low & 0x80) == 0) || object->id == id_CLONEWALKER ||
@@ -8462,7 +8462,7 @@ static void CommunicateCode(GameObject_s *object, i32 pressed, i32 animation) {
 bool FireBountyHunterRocket(GameObject_s *object) {
     if (object->character_context != -1)
         return false;
-    characterdata_s *data = object->apiobj.character_data;
+    CHARACTERDATA_s *data = object->apiobj.character_data;
     if ((data->model_flags & 0x01000000) == 0 && object->field_0x108e != 6)
         return false;
     i32 locator = data->game_character->rocket_locator;
