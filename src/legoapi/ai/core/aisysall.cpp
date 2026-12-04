@@ -10143,7 +10143,7 @@ extern "C" i32 WithinConnection(AISYS *system, NUVEC *position, AIPATH *path, AI
                 return 0;
         } else if (!(wall.z > NU_COS_LUT(angle) * connection->horizontal_distance)) {
             f32 minimum, maximum;
-            if (first_radius > local.z) {
+            if (!(first_radius <= local.z)) {
                 minimum = first->min_height;
                 maximum = first->max_height;
             } else if (local.z > connection->horizontal_distance - second_radius) {
@@ -14591,7 +14591,7 @@ void pathEditor_Enter(void) {
                     node->index = node_index;
                     if (source->name != nullptr)
                         strcpy(node->name, source->name);
-                    if (source->special_route_index < runtime_path->special_route_count) {
+                    if (runtime_path->special_route_count > source->special_route_index) {
                         AIPATHNODELINK_s *link = &runtime_path->special_routes[source->special_route_index];
                         if (shared_nodes[link->special_route_index] == nullptr) {
                             EDAISHAREDPATHNODE_s *created =
@@ -15201,22 +15201,24 @@ extern "C" {
 
                     AIPATH *path = runtime->path_info.path;
                     i32 connection_count;
-                    if (path != NULL && (connection_count = path->connection_count) != 0) {
-                        for (i32 connection_index = 0; connection_index < connection_count; ++connection_index) {
-                            AIPATHCNX *connection = &path->connections[connection_index];
-                            i32 first = creature->path_check.first->index;
-                            i32 second = creature->path_check.second->index;
-                            if (connection->node_indices[0] == first && connection->node_indices[1] == second) {
-                                runtime->path_info.connection = connection;
-                                runtime->path_info.direction = abs(creature->path_check.angle) > 0x3fff;
-                                break;
-                            }
-                            if (connection->node_indices[0] == second && connection->node_indices[1] == first) {
-                                runtime->path_info.connection = connection;
-                                runtime->path_info.dist = 1.0f - creature->path_check.fraction;
-                                runtime->path_info.width = -creature->path_check.width;
-                                runtime->path_info.direction = abs(creature->path_check.angle) <= 0x3fff;
-                                break;
+                    if (path != NULL) {
+                        if ((connection_count = path->connection_count) != 0) {
+                            for (i32 connection_index = 0; connection_index < connection_count; ++connection_index) {
+                                AIPATHCNX *connection = &path->connections[connection_index];
+                                i32 first = creature->path_check.first->index;
+                                i32 second = creature->path_check.second->index;
+                                if (connection->node_indices[0] == first && connection->node_indices[1] == second) {
+                                    runtime->path_info.connection = connection;
+                                    runtime->path_info.direction = abs(creature->path_check.angle) > 0x3fff;
+                                    break;
+                                }
+                                if (connection->node_indices[0] == second && connection->node_indices[1] == first) {
+                                    runtime->path_info.connection = connection;
+                                    runtime->path_info.dist = 1.0f - creature->path_check.fraction;
+                                    runtime->path_info.width = -creature->path_check.width;
+                                    runtime->path_info.direction = abs(creature->path_check.angle) <= 0x3fff;
+                                    break;
+                                }
                             }
                         }
                     }
@@ -16022,24 +16024,26 @@ locatorEditor_cbAddLocatorsByNameYesNo(eduimenu_s *, eduiitem_s *item, u32) {
 }
 
 static void areaEditor_cbDeleteArea(eduimenu_s *menu, eduiitem_s *, unsigned int) {
-    if (menu != NULL && menu->field_0c != NULL && area_selected() != NULL && area_selected() == area_hovered()) {
-        for (NULISTLNK *link = NuLinkedListGetHead(&aieditor->creatures); link != NULL;
-             link = NuLinkedListGetNext(&aieditor->creatures, link)) {
-            EDCREATURE_s *creature = reinterpret_cast<EDCREATURE_s *>(link);
+    if (menu != NULL && menu->field_0c != NULL && area_selected() != NULL) {
+        if (area_selected() == area_hovered()) {
+            for (NULISTLNK *link = NuLinkedListGetHead(&aieditor->creatures); link != NULL;
+                 link = NuLinkedListGetNext(&aieditor->creatures, link)) {
+                EDCREATURE_s *creature = reinterpret_cast<EDCREATURE_s *>(link);
+                EDAIAREA_s *selected = area_selected();
+                if (creature->trigger_area == selected)
+                    creature->trigger_area = NULL;
+                if (creature->activation_area == selected)
+                    creature->activation_area = NULL;
+                continue;
+            }
             EDAIAREA_s *selected = area_selected();
-            if (creature->trigger_area == selected)
-                creature->trigger_area = NULL;
-            if (creature->activation_area == selected)
-                creature->activation_area = NULL;
-            continue;
+            if (selected != NULL) {
+                NuLinkedListRemove(area_list(), &selected->link);
+                memset(selected, 0, sizeof(*selected));
+                NuLinkedListAppend(area_free_list(), &selected->link);
+            }
+            area_selected() = NULL;
         }
-        EDAIAREA_s *selected = area_selected();
-        if (selected != NULL) {
-            NuLinkedListRemove(area_list(), &selected->link);
-            memset(selected, 0, sizeof(*selected));
-            NuLinkedListAppend(area_free_list(), &selected->link);
-        }
-        area_selected() = NULL;
     }
     aieditor_ClearMainMenu();
 }
@@ -17182,19 +17186,24 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
         if (pad->digital_buttons_pressed & 0x20) {
             path = aieditor->current_path;
             EDAIPATHNODE_s *node = path->current_node, *nearest = path->nearest_node;
-            if (node && nearest && node != nearest) {
-                bool connected = pathEditor_HasConnection(node, nearest);
-                if (connected) {
-                    eduimenu_s *menu = eduiMenuCreate(200, 70, 240, 270, ed_fnt, pathEditor_cbCancelDisconnectNodeMenu,
-                                                      "Disconnect current path node??");
-                    if (menu) {
-                        eduiMenuAddItem(menu, eduiItemSelCreate(0, attr, 0, 0, pathEditor_cbDisconnectPathNode, "No"));
-                        eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, pathEditor_cbDisconnectPathNode, "Yes"));
+            if (node) {
+                if (nearest && node != nearest) {
+                    bool connected = pathEditor_HasConnection(node, nearest);
+                    if (connected) {
+                        eduimenu_s *menu = eduiMenuCreate(200, 70, 240, 270, ed_fnt,
+                                                          pathEditor_cbCancelDisconnectNodeMenu,
+                                                          "Disconnect current path node??");
+                        if (menu) {
+                            eduiMenuAddItem(menu,
+                                            eduiItemSelCreate(0, attr, 0, 0, pathEditor_cbDisconnectPathNode, "No"));
+                            eduiMenuAddItem(menu,
+                                            eduiItemSelCreate(1, attr, 0, 0, pathEditor_cbDisconnectPathNode, "Yes"));
+                        }
+                        return menu;
                     }
-                    return menu;
+                    connected = pathEditor_ConnectNodes(node, nearest);
+                    pathEditorSetCamPos(&nearest->position, 1);
                 }
-                connected = pathEditor_ConnectNodes(node, nearest);
-                pathEditorSetCamPos(&nearest->position, 1);
             }
         }
         if (pad->digital_buttons_pressed & 0x10) {
