@@ -784,19 +784,6 @@ static inline void ForcePushCode(GameObject_s *object, i32 held) {
         ForcePushCodeBody(object, held);
 }
 
-static inline __attribute__((always_inline)) void ForceThrowConsiderTarget(GameObject_s *object, i32 i, f32 &distance) {
-    if (Player[i] == NULL || (Player[i]->apiobj.field_0x1f8 & 0x1001) != 0x1001 || Player[i]->apiobj.field_0x287 != 0 ||
-        (Player[i]->apiobj.character_data->model_flags & 0x80000) != 0)
-        return;
-    f32 next_distance = NuVecDistSqr(&object->apiobj.position, &Player[i]->apiobj.position, NULL);
-    if (object->force_throw_target == NULL ||
-        (((object->apiobj.flags_low & 0x80) != 0 || (object->force_throw_target->apiobj.flags_low & 0x80) == 0) &&
-         next_distance < distance)) {
-        object->force_throw_target = Player[i];
-        distance = next_distance;
-    }
-}
-
 // Retail keeps only the IPA-SRA clone of this function.
 static MOVE_CLONE_ATTR2 void ForceThrowCode(GameObject_s *object, i32 pressed)
     __asm__("_ZL14ForceThrowCodeP12GameObject_sii.isra.13");
@@ -1899,13 +1886,11 @@ void BobaRocket_Move(PART_s *part, f32 elapsed) {
     }
 }
 
-static __attribute__((noinline)) void ForcePushed_MoveCode(GameObject_s *object) {
+static void ForcePushed_MoveCode(GameObject_s *object) {
     NuFmax(NuFmax(0.4f, 1.2f), 0.8f);
-    if (object->character_context != 0x1c)
-        return;
     GameObject_s *source = object->force_target;
-    if (source == NULL || source->character_context != 0x1b || source->force_choke_target ||
-        (object->action_flags & 0x280) != 0)
+    if (object->character_context != 0x1c || source == NULL || source->character_context != 0x1b ||
+        source->force_choke_target || (object->action_flags & 0x280) != 0)
         return;
     if (object->action_movement_state == 4 && Cheat_IsOn(0x13)) {
         if ((source->apiobj.collision_identity_mask & object->apiobj.collision_contact_mask) != 0) {
@@ -2038,16 +2023,19 @@ static void ForceThrowCode(GameObject_s *object, i32 pressed) {
     object->field_0x788 = NULL;
     object->force_throw_target = NULL;
     object->context_animation_timer = 2.0f;
-    // Retail unrolls the scan over all eight player slots.
     f32 distance = 1.0e9f;
-    ForceThrowConsiderTarget(object, 0, distance);
-    ForceThrowConsiderTarget(object, 1, distance);
-    ForceThrowConsiderTarget(object, 2, distance);
-    ForceThrowConsiderTarget(object, 3, distance);
-    ForceThrowConsiderTarget(object, 4, distance);
-    ForceThrowConsiderTarget(object, 5, distance);
-    ForceThrowConsiderTarget(object, 6, distance);
-    ForceThrowConsiderTarget(object, 7, distance);
+    for (i32 i = 0; i < 8; i++) {
+        if (Player[i] == NULL || (Player[i]->apiobj.field_0x1f8 & 0x1001) != 0x1001 ||
+            Player[i]->apiobj.field_0x287 != 0 || (Player[i]->apiobj.character_data->model_flags & 0x80000) != 0)
+            continue;
+        f32 next_distance = NuVecDistSqr(&object->apiobj.position, &Player[i]->apiobj.position, NULL);
+        if (object->force_throw_target == NULL ||
+            (((object->apiobj.flags_low & 0x80) != 0 || (object->force_throw_target->apiobj.flags_low & 0x80) == 0) &&
+             next_distance < distance)) {
+            object->force_throw_target = Player[i];
+            distance = next_distance;
+        }
+    }
     NewRumble(object->pad_gamepad->pad, 0.6f, 0);
     object->gizforce_target->using_object = object;
     GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
@@ -3822,7 +3810,7 @@ void MovePlayer_ROLLING(GameObject_s *object) {
         NUVEC position;
         NUVEC velocity;
         NUMTX matrix;
-    } local __attribute__((aligned(16)));
+    } local;
     object->has_movement_input = 0;
     object->target_velocity.y = ObjInTube(object) ? 1.25f : 0.0f;
     f32 seek_rate = object->id == id_DRAGBOMB && object->being_towed
