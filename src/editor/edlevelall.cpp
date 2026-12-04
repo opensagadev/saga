@@ -4668,9 +4668,10 @@ void EdRef::Serialise(EdStream &stream, i32 *class_mapping) {
 }
 
 i32 EdRef::GetAttributeData(void *object, i32 attribute, i32 requested_type, void *data, i32 data_size) {
+    i16 value;
     if ((attributes & attribute) != 0) {
         if ((attribute & 8) && type_id == EdType_VuMtx) {
-            NUMTX_ALIGNED16 matrix;
+            NUMTX matrix;
             GetMemberData(object, type_id, &matrix, 0);
             u32 *out = static_cast<u32 *>(data);
             const u32 *row = reinterpret_cast<const u32 *>(&matrix.m30);
@@ -4681,7 +4682,6 @@ i32 EdRef::GetAttributeData(void *object, i32 attribute, i32 requested_type, voi
             return 1;
         }
         if (attribute & 0x100) {
-            i16 value;
             GetMemberData(object, EdType_Short, &value, 0);
             *static_cast<i16 *>(data) = value;
             return 1;
@@ -4697,7 +4697,7 @@ i32 EdRef::SetAttributeData(void *object, i32 attribute, i32 requested_type, voi
         return 0;
     }
     if ((attribute & 8) && type_id == EdType_VuMtx) {
-        NUMTX_ALIGNED16 matrix;
+        NUMTX matrix;
         GetMemberData(object, type_id, &matrix, 0);
         memmove(&matrix.m30, data, sizeof(VuVec));
         SetMemberData(object, EdType_VuMtx, &matrix, 0, NULL);
