@@ -32,6 +32,7 @@
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/numtx_inline.h"
+#include "nu2api/numath/nuvu0.h"
 
 #include <string.h>
 #include <stdio.h>
@@ -905,8 +906,6 @@ static void Shop_DrawCharacter(shopitem_s *item, NUVEC *position, f32 scale_valu
     if (!NuSpecialExistsFn(&iconback))
         return;
 
-    NUVEC scale;
-    scale.x = scale.y = scale.z = scale_value;
     i32 top_shelf_character = 0;
     if (item == &TopShelf[1]) {
         top_shelf_character = 1;
@@ -915,21 +914,24 @@ static void Shop_DrawCharacter(shopitem_s *item, NUVEC *position, f32 scale_valu
     }
 
     const i32 character_id = static_cast<u16>(item->item_id);
-    const bool unlocked = CollectIDUnlocked(character_id) != NULL;
-    const i32 unavailable = !unlocked || item->unlocked != 1;
+    i32 unavailable = 0;
+    if (!CollectIDUnlocked(character_id) || item->unlocked != 1)
+        unavailable = 1;
     f32 alpha = 1.0f;
     if (!CollectIDUnlocked(character_id))
         alpha = 0.5f;
 
-    NUMTX matrix;
-    NuMtxSetScale(&matrix, &scale);
-    NuMtxRotateXInline(&matrix, xrot);
-    NuMtxRotateYInline(&matrix, yrot);
-    NuMtxRotateZInline(&matrix, zrot);
-    NuMtxTranslate(&matrix, position);
-    matrix.m31 += ypush;
+    NUVEC scale;
+    scale.x = scale.y = scale.z = scale_value;
+    NUMTXVU0 matrix;
+    NuMtxSetScale(&matrix.mtx, &scale);
+    NuMtxRotateXInline(&matrix.mtx, xrot);
+    NuMtxRotateYInline(&matrix.mtx, yrot);
+    NuMtxRotateZInline(&matrix.mtx, zrot);
+    NuMtxTranslate(&matrix.mtx, position);
+    matrix.mtx.m31 += ypush;
 
-    NuSpecialDrawAtAlpha(&iconback, &matrix, top_shelf_character ? 1.0f : alpha);
+    NuSpecialDrawAtAlpha(&iconback, &matrix.mtx, top_shelf_character ? 1.0f : alpha);
 
     i32 icon_object_id = CDataList[character_id].field20_0x42;
     if (icon_object_id != -1) {
@@ -938,7 +940,7 @@ static void Shop_DrawCharacter(shopitem_s *item, NUVEC *position, f32 scale_valu
         WORLDINFO_s *world = WORLD;
         LEVEL_OBJECT_RUNTIME_s *icon = &world->lev_objs[icon_object_id];
         if (icon->active != 0) {
-            NuSpecialDrawAtAlpha(&icon->special, &matrix, alpha);
+            NuSpecialDrawAtAlpha(&icon->special, &matrix.mtx, alpha);
         }
     }
 }
@@ -1856,17 +1858,17 @@ void DrawItem(nuhspecial_s *special, nuvec_s *position, float scale_value, float
               u16 z_rot) {
     NUVEC scale;
     NUANGVEC rotation;
-    NUMTX matrix;
-    scale.x = scale.y = scale.z = scale_value;
+    NUMTXVU0 matrix;
     if (position != NULL && NuSpecialExistsFn(special) != 0) {
-        rotation.y = y_rot;
         rotation.x = x_rot;
+        rotation.y = y_rot;
         rotation.z = z_rot;
-        NuMtxSetRotateXYZVU0(&matrix, &rotation);
-        NuMtxScaleVU0(&matrix, &scale);
-        *reinterpret_cast<NUVEC *>(&matrix.m30) = *position;
-        matrix.m31 += y_push;
-        NuSpecialDrawAt(special, &matrix);
+        NuMtxSetRotateXYZVU0(&matrix.mtx, &rotation);
+        scale.x = scale.y = scale.z = scale_value;
+        NuMtxScaleVU0(&matrix.mtx, &scale);
+        *reinterpret_cast<NUVEC *>(&matrix.mtx.m30) = *position;
+        matrix.mtx.m31 += y_push;
+        NuSpecialDrawAt(special, &matrix.mtx);
     }
 }
 
@@ -1912,14 +1914,14 @@ void DrawCodeMenu3D() {
 
 void DrawQuestion(nuvec_s *position, float scale_value, float y_push) {
     NUVEC scale;
-    scale.x = scale.y = scale.z = scale_value;
     if (position && NuSpecialExistsFn(&question)) {
-        NUMTX matrix;
-        NuMtxSetIdentity(&matrix);
-        NuMtxSetScale(&matrix, &scale);
-        *reinterpret_cast<NUVEC *>(&matrix.m30) = *position;
-        matrix.m31 += y_push;
-        NuSpecialDrawAt(&question, &matrix);
+        NUMTXVU0 matrix;
+        NuMtxSetIdentity(&matrix.mtx);
+        scale.x = scale.y = scale.z = scale_value;
+        NuMtxSetScale(&matrix.mtx, &scale);
+        *reinterpret_cast<NUVEC *>(&matrix.mtx.m30) = *position;
+        matrix.mtx.m31 += y_push;
+        NuSpecialDrawAt(&question, &matrix.mtx);
     }
 }
 
@@ -1939,19 +1941,18 @@ static void Shop_DrawSpecial(nuhspecial_s *special, NUVEC *position, f32 scale_v
         rotation.y = y_rot;
         rotation.x = x_rot;
         rotation.z = z_rot;
-        NUMTX matrix;
-        NuMtxSetRotateXYZVU0(&matrix, &rotation);
+        NUMTXVU0 matrix;
+        NuMtxSetRotateXYZVU0(&matrix.mtx, &rotation);
         NUVEC scale;
         scale.x = scale.y = scale.z = scale_value;
-        NuMtxScaleVU0(&matrix, &scale);
-        *reinterpret_cast<NUVEC *>(&matrix.m30) = *position;
-        matrix.m31 += y_push;
-        NuSpecialDrawAt(special, &matrix);
+        NuMtxScaleVU0(&matrix.mtx, &scale);
+        *reinterpret_cast<NUVEC *>(&matrix.mtx.m30) = *position;
+        matrix.mtx.m31 += y_push;
+        NuSpecialDrawAt(special, &matrix.mtx);
     }
 }
 
 void DrawTopShelf(i32) {
-    NUMTX brick_matrix;
     f32 alpha_scale = 1.0f;
     if (GetMenuID() == 13 && subitemselected == 0 && TestForController() == 0) {
         const f32 elapsed_since_touch = GlobalTimer.time_elapsed - (LastTouchTime + 1.32f);
@@ -1967,13 +1968,13 @@ void DrawTopShelf(i32) {
 
     Shop_DrawSpecial(&TopShelf[2].special, &ShelfPos[2], topscale[2] * alpha_scale, toppush[2] + 0.005f, 0, shelfang, 0);
 
-    const f32 scale_value = topscale[4] * alpha_scale;
-    NUVEC scale = {scale_value, scale_value, scale_value};
     if (SHOPGOLDBRICKS > 0) {
         const f32 ypush = toppush[4];
         const u16 angle = shelfang;
         if (NuSpecialExistsFn(&TopShelf[4].special) != 0) {
-            NUMTX &matrix = brick_matrix;
+            const f32 scale_value = topscale[4] * alpha_scale;
+            NUVEC scale = {scale_value, scale_value, scale_value};
+            NUMTX matrix;
             NuMtxSetScale(&matrix, &scale);
             NuMtxRotateXInline(&matrix, 0);
             NuMtxRotateYInline(&matrix, static_cast<u16>(angle + 0x2000));
