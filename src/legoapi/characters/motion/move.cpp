@@ -5255,8 +5255,8 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
                         NewRumble(object->pad_gamepad->pad, 0.35f, 0);
                     }
                     object->context_animation = object->queued_context_animation + object->combo_branch;
-                    object->combo_input_latched = 0;
                     object->field_0xe20 |= 0x40;
+                    object->combo_input_latched = 0;
                     object->context_flags &= ~0x50;
                 } else {
                     SetComboOpponent(object, 1.0f, 1, 0);
@@ -5291,8 +5291,8 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
                             object->field_0xe20 &= ~0x40;
                     }
                     object->context_animation = object->queued_context_animation + object->combo_branch;
-                    object->combo_input_latched = 0;
                     object->field_0xe20 |= 0x40;
+                    object->combo_input_latched = 0;
                     object->context_flags &= ~0x50;
                 }
             } else {
@@ -5468,8 +5468,8 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
                 if ((object->apiobj.flags_low & 0x80) != 0)
                     Hint_SetComplete(0x5dd);
             } else if (object->incoming_part != NULL) {
-                object->blocked_bolt = NULL;
                 object->block_attacker = NULL;
+                object->blocked_bolt = NULL;
                 object->blocked_part = object->incoming_part;
                 object->blocked_attack_stage = 0;
                 object->context_animation_timer = 0.3f;
@@ -5504,12 +5504,12 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
         object->queued_context_animation = action;
         object->context_animation = action;
         object->field_0xe22 |= GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION;
-        object->field_0xe20 |= GAMEOBJECT_E20_FLAG_COMBO_MOVEMENT;
         object->context_flags &= GAMEOBJECT_CONTEXT_FLAGS_COMBO_START_RETAIN_MASK;
+        object->field_0xe20 |= GAMEOBJECT_E20_FLAG_COMBO_MOVEMENT;
         object->combo_alternate = alternate;
         object->combo_branch = 0;
-        object->combo_input_latched = 0;
         object->weapon_scale = 1.0f;
+        object->combo_input_latched = 0;
         object->weapon_scale_state = WEAPON_SCALE_IDLE;
         object->apiobj.velocity.y = 0.0f;
         if (object->id != id_IMPERIALGUARD)
