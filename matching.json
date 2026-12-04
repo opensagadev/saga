@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.70083,
+    "fuzzy_match_percent": 86.70727,
     "total_code": "4722419",
-    "matched_code": "786482",
-    "matched_code_percent": 16.654219,
+    "matched_code": "786326",
+    "matched_code_percent": 16.650915,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7651,
-    "matched_functions_percent": 56.84672,
+    "matched_functions": 7650,
+    "matched_functions_percent": 56.839287,
     "total_units": 1
   },
   "text": {
@@ -96227,7 +96227,7 @@
           "address": 3049424,
           "offset": 2159456,
           "size": 681,
-          "match_percent": 80.331604
+          "match_percent": 79.96891
         },
         {
           "name": "_Z27NuDisplayListCreateMtlDlistP19nudisplaylistitem_sP7numtl_sP9variptr_uS3_",
@@ -96275,7 +96275,7 @@
           "address": 3050688,
           "offset": 2160720,
           "size": 243,
-          "match_percent": 83.98485
+          "match_percent": 99.09091
         },
         {
           "name": "_Z26DisplayListLinkDynamicMtlsv",
@@ -96411,7 +96411,7 @@
           "address": 3059440,
           "offset": 2169472,
           "size": 1746,
-          "match_percent": 76.18901
+          "match_percent": 81.27033
         },
         {
           "name": "NuDisplayListSwapBuffersBeginFrame",
@@ -96459,7 +96459,7 @@
           "address": 3063792,
           "offset": 2173824,
           "size": 1261,
-          "match_percent": 78.91071
+          "match_percent": 79.39286
         },
         {
           "name": "NuSpecialBurstDrawAt",
@@ -96539,7 +96539,7 @@
           "address": 3071776,
           "offset": 2181808,
           "size": 887,
-          "match_percent": 78.62128
+          "match_percent": 85.697876
         },
         {
           "name": "NuDisplayListDrawAll",
@@ -96587,7 +96587,7 @@
           "address": 3078288,
           "offset": 2188320,
           "size": 4659,
-          "match_percent": 93.15777
+          "match_percent": 92.920525
         },
         {
           "name": "NuDynamicLightClone",
@@ -96603,7 +96603,7 @@
           "address": 3083024,
           "offset": 2193056,
           "size": 156,
-          "match_percent": 100.0
+          "match_percent": 95.0
         },
         {
           "name": "_ZN19NuDeferredFilterGen8resetAllEv",
@@ -96715,7 +96715,7 @@
           "address": 3085104,
           "offset": 2195136,
           "size": 2118,
-          "match_percent": 82.26456
+          "match_percent": 80.97837
         },
         {
           "name": "RndrMaskScreen",
@@ -96915,7 +96915,7 @@
           "address": 3093312,
           "offset": 2203344,
           "size": 3273,
-          "match_percent": 76.10677
+          "match_percent": 76.85677
         },
         {
           "name": "NuDisplaySceneRndr",
@@ -96947,7 +96947,7 @@
           "address": 3099968,
           "offset": 2210000,
           "size": 1877,
-          "match_percent": 38.806377
+          "match_percent": 39.785877
         },
         {
           "name": "NuDynamicLightAddShadowCasterScene",
@@ -97227,7 +97227,7 @@
           "address": 3121072,
           "offset": 2231104,
           "size": 833,
-          "match_percent": 53.875557
+          "match_percent": 67.62666
         },
         {
           "name": "NuTexGetNative",
