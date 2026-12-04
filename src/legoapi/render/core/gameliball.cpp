@@ -23925,14 +23925,7 @@ i16 *NewScanHandelFull(nuvec_s *position, nuvec_s *movement, f32 radius, i32 sca
                 continue;
             NUMTX *matrix = static_cast<NUMTX *>(platform.scene_object);
             TerrainScanBounds local;
-            if (matrix == NULL) {
-                local.min_x = bounds.min_x - group.origin.x;
-                local.max_x = bounds.max_x - group.origin.x;
-                local.max_y = bounds.max_y - group.origin.y;
-                local.min_y = bounds.min_y - group.origin.y;
-                local.min_z = bounds.min_z - group.origin.z;
-                local.max_z = bounds.max_z - group.origin.z;
-            } else {
+            if (matrix != NULL) {
                 if (!(matrix->m30 > platform.previous_matrix.m30)) {
                     local.max_x = bounds.max_x - group.origin.x;
                     local.min_x = (matrix->m30 - platform.previous_matrix.m30) * 1.5f + bounds.min_x - group.origin.x;
@@ -23954,6 +23947,13 @@ i16 *NewScanHandelFull(nuvec_s *position, nuvec_s *movement, f32 radius, i32 sca
                     local.min_z = (matrix->m32 - platform.previous_matrix.m32) * 1.5f + bounds.min_z - group.origin.z;
                     local.max_z = bounds.max_z - group.origin.z;
                 }
+            } else {
+                local.min_x = bounds.min_x - group.origin.x;
+                local.max_x = bounds.max_x - group.origin.x;
+                local.max_y = bounds.max_y - group.origin.y;
+                local.min_y = bounds.min_y - group.origin.y;
+                local.min_z = bounds.min_z - group.origin.z;
+                local.max_z = bounds.max_z - group.origin.z;
             }
             if ((flags & TERRAIN_PLATFORM_FLAG_ROTATING) == 0) {
                 if (!TerrainBoundsOverlap(local, group.bounds_min, group.bounds_max) || group.chunk_type == -1)
@@ -24157,12 +24157,12 @@ i16 *NewScanHandelSubset(i16 *subset, nuvec_s *position, nuvec_s *movement, f32 
                 local.max_y = (matrix->m31 - platform->previous_matrix.m31) * 1.5f + bounds.max_y - group.origin.y;
                 local.min_y = bounds.min_y - group.origin.y;
             }
-            if (matrix->m32 > platform->previous_matrix.m32) {
-                local.max_z = (matrix->m32 - platform->previous_matrix.m32) * 1.5f + bounds.max_z - group.origin.z;
-                local.min_z = bounds.min_z - group.origin.z;
-            } else {
+            if (matrix->m32 <= platform->previous_matrix.m32) {
                 local.min_z = (matrix->m32 - platform->previous_matrix.m32) * 1.5f + bounds.min_z - group.origin.z;
                 local.max_z = bounds.max_z - group.origin.z;
+            } else {
+                local.max_z = (matrix->m32 - platform->previous_matrix.m32) * 1.5f + bounds.max_z - group.origin.z;
+                local.min_z = bounds.min_z - group.origin.z;
             }
             if ((platform->flags & TERRAIN_PLATFORM_FLAG_ROTATING) == 0) {
                 if (!TerrainBoundsOverlap(local, group.bounds_min, group.bounds_max))

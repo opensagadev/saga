@@ -1673,11 +1673,13 @@ static inline i32 SubItemMenu(MENU_s *menu) {
             moved = MoveSubItemsRight(ids, positions, *count);
             right = moveitems != 0 && previous != moveitems;
         }
-        if (moved && (items != NULL)) {
-            shopitem_s *selected = &items[ids[3]];
-            if (selected->type == 0) {
-                if (selected->unlocked == 1)
-                    SelectSubItem();
+        if (moved) {
+            if ((items != NULL)) {
+                shopitem_s *selected = &items[ids[3]];
+                if (selected->type == 0) {
+                    if (selected->unlocked == 1)
+                        SelectSubItem();
+                }
             }
         }
     } else
@@ -2049,13 +2051,15 @@ void DrawSubItems() {
     NUMTX item_matrix_a;
     NUMTX item_matrix_b;
     f32 alpha = 1.0f;
-    if (GetMenuID() == 13 && !TestForController()) {
-        const f32 since_touch = GlobalTimer.time_elapsed - (LastTouchTime + 2.64f);
-        if (since_touch > 4.0f) {
-            const f32 phase = NuFmod(since_touch, 4.0f);
-            const i32 angle = static_cast<i32>(phase * 0.25f * 65536.0f);
-            const f32 pulse = NuTrigTable[(angle >> 1) & 0x7fff] - 0.8f;
-            alpha = pulse < 0.0f ? 1.0f : pulse + 1.0f;
+    if (GetMenuID() == 13) {
+        if (!TestForController()) {
+            const f32 since_touch = GlobalTimer.time_elapsed - (LastTouchTime + 2.64f);
+            if (since_touch > 4.0f) {
+                const f32 phase = NuFmod(since_touch, 4.0f);
+                const i32 angle = static_cast<i32>(phase * 0.25f * 65536.0f);
+                const f32 pulse = NuTrigTable[(angle >> 1) & 0x7fff] - 0.8f;
+                alpha = pulse < 0.0f ? 1.0f : pulse + 1.0f;
+            }
         }
     }
 
@@ -2256,7 +2260,7 @@ void DrawSubItems() {
             }
             case 4: {
                 if (items[shelf_ids[slot]].unlocked == 1) {
-                    if (!(pickedbing <= 0.0f) && slot == 3)
+                    if (pickedbing > 0.0f && slot == 3)
                         rotation += static_cast<i32>(NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25f * 65536.0f);
                     else
                         rotation = static_cast<i32>(NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25f * 65536.0f);
