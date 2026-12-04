@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.32016,
+    "fuzzy_match_percent": 87.32479,
     "total_code": "4722419",
-    "matched_code": "799976",
-    "matched_code_percent": 16.939962,
+    "matched_code": "801884",
+    "matched_code_percent": 16.980366,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7714,
-    "matched_functions_percent": 57.314808,
+    "matched_functions": 7717,
+    "matched_functions_percent": 57.3371,
     "total_units": 1
   },
   "text": {
@@ -14888,7 +14888,7 @@
           "address": 4448432,
           "offset": 3558464,
           "size": 7833,
-          "match_percent": 59.970318
+          "match_percent": 59.8252
         },
         {
           "name": "_ZN20MechInputTouchSystemD1Ev",
@@ -15773,7 +15773,7 @@
           "address": 4476784,
           "offset": 3586816,
           "size": 1135,
-          "match_percent": 64.242424
+          "match_percent": 64.31439
         },
         {
           "name": "_ZN24MechTouchTaskPlannedGoTo6UpdateEv",
@@ -17552,7 +17552,7 @@
           "address": 4533312,
           "offset": 3643344,
           "size": 328,
-          "match_percent": 91.425285
+          "match_percent": 89.08046
         },
         {
           "name": "_Z34VirtualControlDPad_OnDown_CallbackR18MechTouchUIElementR11TouchHolder",
@@ -18332,7 +18332,7 @@
           "address": 4497440,
           "offset": 3607472,
           "size": 336,
-          "match_percent": 73.915665
+          "match_percent": 80.03615
         },
         {
           "name": "_ZN22MechJumpAutoPilotAddon29LookForLandingSpotAroundPointERK5VuVec",
@@ -18380,7 +18380,7 @@
           "address": 4501376,
           "offset": 3611408,
           "size": 663,
-          "match_percent": 64.677216
+          "match_percent": 65.860756
         },
         {
           "name": "_ZN22MechJumpAutoPilotAddon11RecalculateEv",
@@ -18811,7 +18811,7 @@
           "address": 4485984,
           "offset": 3596016,
           "size": 156,
-          "match_percent": 85.945946
+          "match_percent": 100.0
         },
         {
           "name": "_ZN23GizPanelObjectInterfaceD1Ev",
@@ -19914,7 +19914,7 @@
           "address": 4568656,
           "offset": 3678688,
           "size": 876,
-          "match_percent": 99.0
+          "match_percent": 100.0
         },
         {
           "name": "_ZN12MoveToMarkerC2ER19MechObjectInterface",
@@ -19922,7 +19922,7 @@
           "address": 4568656,
           "offset": 3678688,
           "size": 876,
-          "match_percent": 99.0
+          "match_percent": 100.0
         },
         {
           "name": "_ZN12MoveToMarker7FadeOutEv",
@@ -21439,7 +21439,7 @@
           "address": 5471168,
           "offset": 4581200,
           "size": 416,
-          "match_percent": 99.94444
+          "match_percent": 98.611115
         },
         {
           "name": "_ZN15EdColourControl7RefreshEv",
@@ -25183,7 +25183,7 @@
           "address": 5598208,
           "offset": 4708240,
           "size": 910,
-          "match_percent": 90.66169
+          "match_percent": 92.30846
         },
         {
           "name": "_Z19LineToPointDistanceR5VuVecS0_S0_PS_",
@@ -41119,7 +41119,7 @@
           "address": 4249232,
           "offset": 3359264,
           "size": 4175,
-          "match_percent": 70.21797
+          "match_percent": 71.05269
         },
         {
           "name": "creatureEditor_RenderAllCreatures",
@@ -42138,7 +42138,7 @@
           "address": 1055232,
           "offset": 165264,
           "size": 3219,
-          "match_percent": 38.860466
+          "match_percent": 39.67442
         },
         {
           "name": "_Z13TerrainPlayerP12GameObject_s",
@@ -56315,7 +56315,7 @@
           "address": 5139808,
           "offset": 4249840,
           "size": 529,
-          "match_percent": 90.94949
+          "match_percent": 94.818184
         }
       ]
     },
@@ -91989,7 +91989,7 @@
           "address": 2847120,
           "offset": 1957152,
           "size": 5050,
-          "match_percent": 71.10026
+          "match_percent": 72.217224
         },
         {
           "name": "_ZN14NuDynamicLight18computeFrustumCubeEPK10nucamera_sP5VuVecS4_",
@@ -92005,7 +92005,7 @@
           "address": 2853008,
           "offset": 1963040,
           "size": 2734,
-          "match_percent": 86.80696
+          "match_percent": 87.64715
         },
         {
           "name": "_ZN14NuDynamicLight28computeShadowFrustrumCapsuleERK5VuVecPS1_RS0_S4_Rf",
