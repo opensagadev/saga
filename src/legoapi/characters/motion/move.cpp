@@ -721,7 +721,10 @@ static inline i32 ComboJump(GameObject_s *object) {
 
 static void FindIncomingThreats(GameObject_s *object) {
     void **animations = object->apiobj.character_model->model_data_b;
-    object->incoming_bolt = HAS_BLOCK_ANIMS(animations) ? FindIncomingBolt(object, 0, 0) : NULL;
+    if (HAS_BLOCK_ANIMS(animations))
+        object->incoming_bolt = FindIncomingBolt(object, 0, 0);
+    else
+        object->incoming_bolt = NULL;
     animations = object->apiobj.character_model->model_data_b;
     GameObject_s *melee = NULL;
     if (HAS_BLOCK_ANIMS(animations)) {
@@ -6442,7 +6445,7 @@ static void ForcePushCodeBody(GameObject_s *object, i32 held) {
                                      target->apiobj.position.z - object->apiobj.position.z);
                 i32 difference = RotDiff(GamePad_InputAngle(object, object->pad_gamepad), angle);
                 if (abs(difference) >= 0xaaa) {
-                    if (duration - 0.3f <= object->context_animation_timer)
+                    if (!(duration - 0.3f > object->context_animation_timer))
                         object->context_animation_timer = duration - 0.3f;
                 } else
                     throw_target = true;
@@ -6533,7 +6536,7 @@ static void ForcePushCodeBody(GameObject_s *object, i32 held) {
         object->airborne_action_duration -= FRAMETIME;
         if (object->airborne_action_duration <= 0.0f) {
             target = object->force_target;
-            if (object->context_animation_timer >= 0.4f) {
+            if (!(object->context_animation_timer < 0.4f)) {
                 if (target == NULL) {
                     ReleaseForce(object, 0);
                     return;
@@ -10729,7 +10732,7 @@ static void DeactivatedCode(GameObject_s *object) {
                 (static_cast<GAMECHARACTERDATA *>(target->apiobj.character_data->field11_0x24)->flags_094[1] & 2) != 0)
                 continue;
         }
-        if (NuVecDistSqr(&target->apiobj.collision_position, &object->apiobj.collision_position, NULL) < range)
+        if (!(NuVecDistSqr(&target->apiobj.collision_position, &object->apiobj.collision_position, NULL) >= range))
             targets[count++] = target;
     }
     i32 selected = count > 1 ? qrand() / (0xffff / count + 1) : count == 1 ? 0 : -1;
