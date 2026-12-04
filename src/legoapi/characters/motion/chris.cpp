@@ -160,26 +160,23 @@ static inline void DrawSpaceJet(i32 player_index, i32 key_index, bool left) {
             if (DogDebKey[key_index] == -1) {
                 AddDebrisEffect(&DogDebKey[key_index], WORLD->debris_sys->entries[47].effect, 0.0f, 0.0f, 0.0f);
             } else {
-                NUMTXVU0 matrix = {
-                    {}, {player->apiobj.field_0xb8.m00, player->apiobj.field_0xb8.m01, player->apiobj.field_0xb8.m02,
-                     player->apiobj.field_0xb8.m03, player->apiobj.field_0xb8.m20, player->apiobj.field_0xb8.m21,
-                     player->apiobj.field_0xb8.m22, player->apiobj.field_0xb8.m23, -player->apiobj.field_0xb8.m10,
-                     -player->apiobj.field_0xb8.m11, -player->apiobj.field_0xb8.m12, -player->apiobj.field_0xb8.m13,
-                     player->apiobj.field_0xb8.m30, player->apiobj.field_0xb8.m31, player->apiobj.field_0xb8.m32,
-                     player->apiobj.field_0xb8.m33}};
+                NUMTX matrix = {
+                    player->apiobj.field_0xb8.m00,  player->apiobj.field_0xb8.m01,  player->apiobj.field_0xb8.m02,
+                    player->apiobj.field_0xb8.m03,  player->apiobj.field_0xb8.m20,  player->apiobj.field_0xb8.m21,
+                    player->apiobj.field_0xb8.m22,  player->apiobj.field_0xb8.m23,  -player->apiobj.field_0xb8.m10,
+                    -player->apiobj.field_0xb8.m11, -player->apiobj.field_0xb8.m12, -player->apiobj.field_0xb8.m13,
+                    player->apiobj.field_0xb8.m30,  player->apiobj.field_0xb8.m31,  player->apiobj.field_0xb8.m32,
+                    player->apiobj.field_0xb8.m33};
                 if (left) {
-                    matrix.mtx.m30 +=
-                        (matrix.mtx.m20 * Jetpos.y - matrix.mtx.m00 * Jetpos.x) + matrix.mtx.m10 * Jetpos.z;
-                    matrix.mtx.m31 +=
-                        (matrix.mtx.m21 * Jetpos.y - matrix.mtx.m01 * Jetpos.x) + matrix.mtx.m11 * Jetpos.z;
-                    matrix.mtx.m32 +=
-                        (matrix.mtx.m22 * Jetpos.y - matrix.mtx.m02 * Jetpos.x) + matrix.mtx.m12 * Jetpos.z;
+                    matrix.m30 += (matrix.m20 * Jetpos.y - matrix.m00 * Jetpos.x) + matrix.m10 * Jetpos.z;
+                    matrix.m31 += (matrix.m21 * Jetpos.y - matrix.m01 * Jetpos.x) + matrix.m11 * Jetpos.z;
+                    matrix.m32 += (matrix.m22 * Jetpos.y - matrix.m02 * Jetpos.x) + matrix.m12 * Jetpos.z;
                 } else {
-                    matrix.mtx.m31 += matrix.mtx.m01 * Jetpos.x + matrix.mtx.m21 * Jetpos.y + matrix.mtx.m11 * Jetpos.z;
-                    matrix.mtx.m30 += matrix.mtx.m00 * Jetpos.x + matrix.mtx.m20 * Jetpos.y + matrix.mtx.m10 * Jetpos.z;
-                    matrix.mtx.m32 += matrix.mtx.m02 * Jetpos.x + matrix.mtx.m22 * Jetpos.y + matrix.mtx.m12 * Jetpos.z;
+                    matrix.m31 += matrix.m01 * Jetpos.x + matrix.m21 * Jetpos.y + matrix.m11 * Jetpos.z;
+                    matrix.m30 += matrix.m00 * Jetpos.x + matrix.m20 * Jetpos.y + matrix.m10 * Jetpos.z;
+                    matrix.m32 += matrix.m02 * Jetpos.x + matrix.m22 * Jetpos.y + matrix.m12 * Jetpos.z;
                 }
-                DebrisPosOrientationMtx(DogDebKey[key_index], &matrix.mtx);
+                DebrisPosOrientationMtx(DogDebKey[key_index], &matrix);
             }
         } else if (DogDebKey[key_index] != -1) {
             DebFreeInstantly(&DogDebKey[key_index]);
@@ -775,7 +772,7 @@ static i32 ProcessStarFighter(starfighter_s *fighter, quickboltinfo *info) {
     NUVEC4VU0 parent_position;
     NUVEC4VU0 direction;
 
-    NUVECVU0 local;
+    NUVEC local;
     NUMTXVU0 aim_matrix;
     if (Player[0] != NULL && Player[0]->sock_position.distance > 435.0f)
         MissileDist = 2.0f;
@@ -979,7 +976,7 @@ static i32 ProcessStarFighter(starfighter_s *fighter, quickboltinfo *info) {
     if (info == NULL)
         return 1;
     {
-        NUVECVU0 offset;
+        NUVEC offset;
         NUVEC *target_position, *target_velocity;
         switch (fighter->target_id) {
             case -1:
@@ -1007,16 +1004,13 @@ static i32 ProcessStarFighter(starfighter_s *fighter, quickboltinfo *info) {
                 target_position = reinterpret_cast<NUVEC *>(&fighter->target->matrix.m30);
                 break;
         }
-        offset.vec.x = target_position->x - fighter->matrix.m30;
-        offset.vec.y = target_position->y - fighter->matrix.m31;
-        offset.vec.z = target_position->z - fighter->matrix.m32;
-        f32 forward = offset.vec.x * fighter->matrix.m20 + offset.vec.y * fighter->matrix.m21 +
-                      offset.vec.z * fighter->matrix.m22;
+        offset.x = target_position->x - fighter->matrix.m30;
+        offset.y = target_position->y - fighter->matrix.m31;
+        offset.z = target_position->z - fighter->matrix.m32;
+        f32 forward = offset.x * fighter->matrix.m20 + offset.y * fighter->matrix.m21 + offset.z * fighter->matrix.m22;
         if (forward < 5.0f || forward > 100.0f)
             goto lost_target;
-        if (forward * forward /
-                (offset.vec.x * offset.vec.x + offset.vec.y * offset.vec.y + offset.vec.z * offset.vec.z) <
-            0.969f)
+        if (forward * forward / (offset.x * offset.x + offset.y * offset.y + offset.z * offset.z) < 0.969f)
             return 1;
         const f32 closing_speed =
             50.0f - (fighter->matrix.m20 * target_velocity->x + fighter->matrix.m21 * target_velocity->y +
@@ -1024,19 +1018,19 @@ static i32 ProcessStarFighter(starfighter_s *fighter, quickboltinfo *info) {
         if (closing_speed < 1.0f)
             return 1;
         forward /= closing_speed;
-        local.vec.x = target_velocity->x * forward;
-        local.vec.y = target_velocity->y * forward;
-        local.vec.z = target_velocity->z * forward;
-        offset.vec.x += local.vec.x;
-        offset.vec.y += local.vec.y;
-        offset.vec.z += local.vec.z;
+        local.x = target_velocity->x * forward;
+        local.y = target_velocity->y * forward;
+        local.z = target_velocity->z * forward;
+        offset.x += local.x;
+        offset.y += local.y;
+        offset.z += local.z;
         if (fighter->fired == 0) {
             NUVEC *axis = reinterpret_cast<NUVEC *>(&fighter->matrix.m00);
             NUVEC *up = reinterpret_cast<NUVEC *>(&fighter->matrix.m10);
             NUVEC *front = reinterpret_cast<NUVEC *>(&fighter->matrix.m20);
-            const f32 side_dot = NuFabs(axis->x * offset.vec.x + axis->y * offset.vec.y + axis->z * offset.vec.z);
-            const f32 up_dot = NuFabs(up->x * offset.vec.x + up->y * offset.vec.y + up->z * offset.vec.z);
-            const f32 front_dot = NuFabs(front->x * offset.vec.x + front->y * offset.vec.y + front->z * offset.vec.z);
+            const f32 side_dot = NuFabs(axis->x * offset.x + axis->y * offset.y + axis->z * offset.z);
+            const f32 up_dot = NuFabs(up->x * offset.x + up->y * offset.y + up->z * offset.z);
+            const f32 front_dot = NuFabs(front->x * offset.x + front->y * offset.y + front->z * offset.z);
             if (up_dot > side_dot) {
                 if (!(front_dot > side_dot))
                     axis = front;
@@ -1045,25 +1039,25 @@ static i32 ProcessStarFighter(starfighter_s *fighter, quickboltinfo *info) {
                 if (!(front_dot > up_dot))
                     axis = front;
             }
-            fighter->aim_direction.y = offset.vec.z * axis->x - axis->z * offset.vec.x;
-            fighter->aim_direction.x = offset.vec.y * axis->z - offset.vec.z * axis->y;
-            fighter->aim_direction.z = offset.vec.x * axis->y - axis->x * offset.vec.y;
+            fighter->aim_direction.y = offset.z * axis->x - axis->z * offset.x;
+            fighter->aim_direction.x = offset.y * axis->z - offset.z * axis->y;
+            fighter->aim_direction.z = offset.x * axis->y - axis->x * offset.y;
             NuVecNorm(reinterpret_cast<NUVEC *>(&fighter->aim_direction),
                       reinterpret_cast<NUVEC *>(&fighter->aim_direction));
         }
         if (fighter->aim_bias != 0.0f) {
-            local.vec.x = fighter->aim_bias * fighter->aim_direction.x;
-            local.vec.y = fighter->aim_bias * fighter->aim_direction.y;
-            local.vec.z = fighter->aim_bias * fighter->aim_direction.z;
-            offset.vec.x += local.vec.x;
-            offset.vec.y += local.vec.y;
-            offset.vec.z += local.vec.z;
+            local.x = fighter->aim_bias * fighter->aim_direction.x;
+            local.y = fighter->aim_bias * fighter->aim_direction.y;
+            local.z = fighter->aim_bias * fighter->aim_direction.z;
+            offset.x += local.x;
+            offset.y += local.y;
+            offset.z += local.z;
         }
         aim_matrix.mtx = fighter->matrix;
-        NuVecInvMtxRotate(&local.vec, &offset.vec, &aim_matrix.mtx);
-        const i16 yaw = static_cast<i16>(NuAtan2D(local.vec.x, local.vec.z));
-        NuVecRotateY(&local.vec, &local.vec, -yaw);
-        const i16 pitch = static_cast<i16>(NuAtan2D(local.vec.y, local.vec.z));
+        NuVecInvMtxRotate(&local, &offset, &aim_matrix.mtx);
+        const i16 yaw = static_cast<i16>(NuAtan2D(local.x, local.z));
+        NuVecRotateY(&local, &local, -yaw);
+        const i16 pitch = static_cast<i16>(NuAtan2D(local.y, local.z));
         NuMtxPreRotateY(&aim_matrix.mtx, yaw);
         NuMtxPreRotateX(&aim_matrix.mtx, -pitch);
     }
@@ -1930,4 +1924,3 @@ i32 ChrisExtraBoltCollision(BOLT_s *bolt, nuvec_s *points) {
     }
     return 0;
 }
-
