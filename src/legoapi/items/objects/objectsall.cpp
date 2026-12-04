@@ -1252,14 +1252,10 @@ static void edpartSoundsMenu(eduimenu_s *menu, eduiitem_s *, u32) {
         edpart_sounds_menu = eduiMenuCreate(70, 70, 250, 300, ed_fnt, edpartCancelSoundsMenu, "Attached Sounds");
         if (edpart_sounds_menu != NULL) {
             char text[16];
-            sprintf(text, "Sound %d...", 1);
-            eduiMenuAddItem(edpart_sounds_menu, eduiItemSelCreate(0, edblack, 0, 0, edpartSoundXMenu, text));
-            sprintf(text, "Sound %d...", 2);
-            eduiMenuAddItem(edpart_sounds_menu, eduiItemSelCreate(1, edblack, 0, 0, edpartSoundXMenu, text));
-            sprintf(text, "Sound %d...", 3);
-            eduiMenuAddItem(edpart_sounds_menu, eduiItemSelCreate(2, edblack, 0, 0, edpartSoundXMenu, text));
-            sprintf(text, "Sound %d...", 4);
-            eduiMenuAddItem(edpart_sounds_menu, eduiItemSelCreate(3, edblack, 0, 0, edpartSoundXMenu, text));
+            for (i32 sound = 0; sound < 4; sound++) {
+                sprintf(text, "Sound %d...", sound + 1);
+                eduiMenuAddItem(edpart_sounds_menu, eduiItemSelCreate(sound, edblack, 0, 0, edpartSoundXMenu, text));
+            }
             eduiMenuAttach(menu, edpart_sounds_menu);
             edpart_sounds_menu->x = menu->x + 10;
             edpart_sounds_menu->y = menu->y + 40;
@@ -1521,10 +1517,11 @@ static void edpartInstanceFlagsMenu(eduimenu_s *menu, eduiitem_s *, u32) {
         eduiMenuAddItem(edpart_instanceflags_menu,
                         eduiItemToggleCreate(0x10000, edblack, (edpart_nearest_type->flags & 0x10000) != 0, group++,
                                              edpartChangeInstanceFlag, "Can Damage Owner"));
-        eduiMenuAttach(menu, edpart_instanceflags_menu);
-        edpart_instanceflags_menu->x = menu->x + 10;
-        edpart_instanceflags_menu->y = menu->y + 40;
     }
+    // ORIG_BUG: attaches and positions the menu even when eduiMenuCreate failed.
+    eduiMenuAttach(menu, edpart_instanceflags_menu);
+    edpart_instanceflags_menu->x = menu->x + 10;
+    edpart_instanceflags_menu->y = menu->y + 40;
 }
 
 static void edpartInstanceOrphansMenu(eduimenu_s *parent, eduiitem_s *, u32) {
@@ -1723,7 +1720,7 @@ static void edpartEmitTimeMenu(eduimenu_s *menu, eduiitem_s *, u32) {
         edpart_emittime_menu = eduiMenuCreate(70, 70, 260, 300, ed_fnt, edpartCancelEmitTimeMenu, "Emitter Timing");
         if (edpart_emittime_menu != NULL) {
             eduiMenuAddItem(edpart_emittime_menu,
-                            eduiItemToggleCreate(0x400000, edblack, (edpart_nearest_type->flags >> 22) & 1, 1,
+                            eduiItemToggleCreate(0x400000, edblack, (edpart_nearest_type->flags & 0x400000) ? 1 : 0, 1,
                                                  edpartChangeInstanceFlag, "Trigger effect inside cutoff"));
             eduiMenuAddItem(edpart_emittime_menu,
                             eduiItemSliderCreate(0, edblack, 0, edpartChangeIvalOn, 0.01f, edpart_superscale * 5.0f,
@@ -1773,40 +1770,20 @@ static void edpartSwitchTypeMenu(eduimenu_s *menu, eduiitem_s *, u32) {
 }
 
 static void edpartSoundControlMenu(eduimenu_s *menu, eduiitem_s *item, u32) {
+    static const char *const control_names[5] = {"Off", "On Edge", "Off Edge", "Per PART", "Continuous"};
+
     if (edpart_nearest_type != NULL) {
         edpart_soundcontrol_menu =
             eduiMenuCreate(70, 70, 250, 250, ed_fnt, edpartCancelSoundControlMenu, "Sound Control");
         if (edpart_soundcontrol_menu != NULL) {
-            eduiMenuAddItem(edpart_soundcontrol_menu,
-                            eduiItemCheckCreate(static_cast<u32>(item->data) << 16, edblack,
-                                                edpart_nearest_type->sound_modes[item->data] == 0, 1,
-                                                edpartSetSoundControl, "Off"));
-            if (edui_last_item->highlighted)
-                edpart_soundcontrol_menu->selected = edui_last_item;
-            eduiMenuAddItem(edpart_soundcontrol_menu,
-                            eduiItemCheckCreate((static_cast<u32>(item->data) << 16) + 1, edblack,
-                                                edpart_nearest_type->sound_modes[item->data] == 1, 1,
-                                                edpartSetSoundControl, "On Edge"));
-            if (edui_last_item->highlighted)
-                edpart_soundcontrol_menu->selected = edui_last_item;
-            eduiMenuAddItem(edpart_soundcontrol_menu,
-                            eduiItemCheckCreate((static_cast<u32>(item->data) << 16) + 2, edblack,
-                                                edpart_nearest_type->sound_modes[item->data] == 2, 1,
-                                                edpartSetSoundControl, "Off Edge"));
-            if (edui_last_item->highlighted)
-                edpart_soundcontrol_menu->selected = edui_last_item;
-            eduiMenuAddItem(edpart_soundcontrol_menu,
-                            eduiItemCheckCreate((static_cast<u32>(item->data) << 16) + 3, edblack,
-                                                edpart_nearest_type->sound_modes[item->data] == 3, 1,
-                                                edpartSetSoundControl, "Per PART"));
-            if (edui_last_item->highlighted)
-                edpart_soundcontrol_menu->selected = edui_last_item;
-            eduiMenuAddItem(edpart_soundcontrol_menu,
-                            eduiItemCheckCreate((static_cast<u32>(item->data) << 16) + 4, edblack,
-                                                edpart_nearest_type->sound_modes[item->data] == 4, 1,
-                                                edpartSetSoundControl, "Continuous"));
-            if (edui_last_item->highlighted)
-                edpart_soundcontrol_menu->selected = edui_last_item;
+            for (i32 mode = 0; mode < 5; mode++) {
+                eduiMenuAddItem(edpart_soundcontrol_menu,
+                                eduiItemCheckCreate((static_cast<u32>(item->data) << 16) + mode, edblack,
+                                                    edpart_nearest_type->sound_modes[item->data] == mode, 1,
+                                                    edpartSetSoundControl, const_cast<char *>(control_names[mode])));
+                if (edui_last_item->highlighted)
+                    edpart_soundcontrol_menu->selected = edui_last_item;
+            }
             eduiMenuAttach(menu, edpart_soundcontrol_menu);
             edpart_soundcontrol_menu->x = menu->x + 10;
             edpart_soundcontrol_menu->y = menu->y + 40;
@@ -1992,8 +1969,9 @@ static void edpartSwitchMenu(eduimenu_s *menu, eduiitem_s *, u32) {
 }
 
 static void edpartSoundXMenu(eduimenu_s *menu, eduiitem_s *item, u32) {
+    char title[16];
+
     if (edpart_nearest_type != NULL) {
-        char title[16];
         sprintf(title, "Sound %d Menu", item->data + 1);
         edpart_soundx_menu = eduiMenuCreate(70, 70, 250, 300, ed_fnt, edpartCancelSoundXMenu, title);
         if (edpart_soundx_menu != NULL) {
@@ -2193,13 +2171,14 @@ static void edpartPartIndexMenu(eduimenu_s *menu, eduiitem_s *, u32) {
     if (edpart_partindex_menu == NULL || edpart_nearest_type == NULL)
         return;
     i32 selected = edpart_set_part == 3 ? edpart_nearest_type->impact_part : -1;
-    eduiMenuAddItem(edpart_partindex_menu, eduiItemCheckCreate(static_cast<usize>(-1), edblack, selected == -1, 1,
-                                                               edpartChangePartIndex, "None"));
+    eduiMenuAddItem(edpart_partindex_menu, eduiItemCheckCreate(static_cast<usize>(-1), edblack,
+                                                               selected == -1 ? 1 : 0, 1, edpartChangePartIndex,
+                                                               "None"));
     for (i32 index = 0; index < 128; ++index) {
         if (part_types[index].name[0] == '\0' ||
             static_cast<signed char>(part_types[index].field_b3) != edpart_part_list)
             continue;
-        i32 is_selected = index == selected;
+        i32 is_selected = index == selected ? 1 : 0;
         if (index == edpart_nearest_emit->effect_id)
             eduiMenuAddItem(edpart_partindex_menu,
                             eduiItemCheckCreate(index, edgrey, 0, 0, NULL, part_types[index].name));
@@ -2240,21 +2219,18 @@ static void edpartDebrisIndexMenu(eduimenu_s *menu, eduiitem_s *, u32) {
     else if (edpart_set_debris == 4)
         selected = edpart_nearest_type->kill_effect;
     i32 found_selected = 0;
-    i32 count = EDPP_MAX_TYPES;
-    for (i32 index = 1; index < count; ++index) {
+    for (i32 index = 1; index < EDPP_MAX_TYPES; ++index) {
         debinftype *type = debtab[index];
         if (type == NULL || static_cast<i8>(type->category) != edpart_particle_list)
             continue;
         if (index == selected) {
             eduiMenuAddItem(edpart_debrisindex_menu,
                             eduiItemCheckCreate(index, edblack, 1, 1, edpartChangeDebrisIndex, type->name));
-            count = EDPP_MAX_TYPES;
             edpart_debrisindex_menu->selected = edui_last_item;
             found_selected = 1;
         } else {
             eduiMenuAddItem(edpart_debrisindex_menu,
                             eduiItemCheckCreate(index, edblack, 0, 1, edpartChangeDebrisIndex, type->name));
-            count = EDPP_MAX_TYPES;
         }
     }
     eduiMenuSortItemsByTxt(edpart_debrisindex_menu);
