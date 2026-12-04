@@ -28,6 +28,7 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/numtx_inline.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/numath/nuvu0.h"
 #include "legoapi/characters/core/players.h"
 #include "legoapi/gizmo/base/gizmo.h"
 #include "legoapi/gizmo/base/GizBlowupObjectInterface.h"
@@ -1159,8 +1160,8 @@ void Bolt_AddDeflectedBolt(BOLT_s *bolt, nuvec_s *direction, nuvec_s *normal, un
     NUANGVEC angles;
     angles.y = static_cast<u16>(temp_yrot);
     angles.x = i_temp_xrot;
-    NUMTX matrix;
-    NuMtxSetRotationXYVU0(&matrix, &angles);
+    NUMTXVU0 matrix;
+    NuMtxSetRotationXYVU0(&matrix.mtx, &angles);
 
     i32 type_id = static_cast<i8>(type->field_3d);
     if (type_id < 0 || type_id >= BoltSys->count)
@@ -1172,7 +1173,7 @@ void Bolt_AddDeflectedBolt(BOLT_s *bolt, nuvec_s *direction, nuvec_s *normal, un
     position.y += reflected.y * offset;
     position.z += reflected.z * offset;
     addbolt_nosfx = 1;
-    BOLT_s *deflected = Bolt_Add(NULL, &position, &matrix, type_id, bolt->hit_flags);
+    BOLT_s *deflected = Bolt_Add(NULL, &position, &matrix.mtx, type_id, bolt->hit_flags);
     if (deflected != NULL) {
         deflected->flags |= 0x10000000;
         if (processed != NULL)
