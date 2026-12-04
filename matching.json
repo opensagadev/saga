@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.21733,
+    "fuzzy_match_percent": 86.21789,
     "total_code": "4722419",
-    "matched_code": "767191",
-    "matched_code_percent": 16.245722,
+    "matched_code": "767629",
+    "matched_code_percent": 16.254995,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7574,
-    "matched_functions_percent": 56.274612,
+    "matched_functions": 7575,
+    "matched_functions_percent": 56.282043,
     "total_units": 1
   },
   "text": {
@@ -83074,7 +83074,7 @@
           "address": 2189888,
           "offset": 1299920,
           "size": 438,
-          "match_percent": 96.888
+          "match_percent": 100.0
         },
         {
           "name": "_Z29DeathStarEscapeB_AlwaysUpdateP11WORLDINFO_s",
@@ -83170,7 +83170,7 @@
           "address": 2192160,
           "offset": 1302192,
           "size": 1502,
-          "match_percent": 75.92988
+          "match_percent": 76.756096
         },
         {
           "name": "_Z20DeathStarBattleDDrawP11WORLDINFO_s",
