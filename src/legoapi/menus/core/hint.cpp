@@ -296,9 +296,9 @@ f32 AlphaBlendTime = 1.0f;
 
 // The hint icon transitions and the touch icon x position are dynamically
 // initialized in this unit's static constructor in the reference.
-HintVectorTransition hintIconPos;
-HintScalarTransition hintIconScale;
-HintScalarTransition hintYPop;
+MechTouchColourAnimation hintIconPos;
+MechTouchUIAnimation hintIconScale;
+MechTouchUIAnimation hintYPop;
 f32 ICONXPOS_TOUCHYFEELY = -ICONX;
 i32 Tilt_UpdateHint(HINT_s *) {
     return 0;
@@ -836,9 +836,9 @@ void Hint_Process(float elapsed) {
     WORLDINFO *world = WorldInfo_CurrentlyActive();
     const i32 only_hint = only_process_this_hint_id;
     only_process_this_hint_id = -1;
-    hintIconPos.Update(elapsed);
-    hintIconScale.Update(elapsed);
-    hintYPop.Update(elapsed);
+    hintIconPos.Process(elapsed);
+    hintIconScale.Process(elapsed);
+    hintYPop.Process(elapsed);
     if (hintsys.hints == NULL)
         return;
 
