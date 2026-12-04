@@ -693,15 +693,6 @@ f32 guided_life = 8.0f;
 
 f32 guided_speed = 30.0f;
 
-static f32 Condition_IAmAPartyCharacter(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *, void *) {
-    return packet != NULL && packet->owner != NULL && static_cast<i8>(packet->owner->apiobj.field_0x27c) != -1 ? 1.0f
-                                                                                                               : 0.0f;
-}
-
-static f32 Condition_OpponentIsAThreat(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *void_arg) {
-    return packet != NULL ? static_cast<f32>(packet->opponent_is_threat) : 0.0f;
-}
-
 static void *Condition_LocatorRangeInit(AISYS *sys, char *arg, AISCRIPT *) {
     return arg != NULL ? AIPathFindLocator(sys, arg) : NULL;
 }
@@ -1559,6 +1550,11 @@ static f32 Condition_TurretAlive(AISYS *, AISCRIPTPROCESS *, AIPACKET *, char *,
     return turret != NULL && (turret->flags & 0x30) == 0 ? 1.0f : 0.0f;
 }
 
+static f32 Condition_IAmAPartyCharacter(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *, void *) {
+    return packet != NULL && packet->owner != NULL && static_cast<i8>(packet->owner->apiobj.field_0x27c) != -1 ? 1.0f
+                                                                                                               : 0.0f;
+}
+
 static f32 Condition_IAmA(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *, void *argument) {
     if (packet != NULL && packet->owner != NULL) {
         GameObject_s *object = packet->owner->apiobj.objptr;
@@ -1575,6 +1571,10 @@ static f32 Condition_OpponentIsA(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, c
             return 1.0f;
     }
     return 0.0f;
+}
+
+static f32 Condition_OpponentIsAThreat(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *void_arg) {
+    return packet != NULL ? static_cast<f32>(packet->opponent_is_threat) : 0.0f;
 }
 
 static f32 Condition_IAmAGoody(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *, void *) {
@@ -5614,161 +5614,96 @@ static void *Condition_OnObjectInit(AISYS_s *, char *name, AISCRIPT_s *) {
     return reinterpret_cast<void *>(static_cast<intptr_t>(platform));
 }
 
-i32 Action_PullLever(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 param_count,
-                     i32 first_time, f32 elapsed) {
-    i32 instant = 0;
-    if (first_time != 0) {
-        for (i32 index = 0; index < param_count; ++index) {
-            char *name = NuStrIStr(params[index], "lever=");
-            if (name != NULL) {
-                GIZMO *gizmo = GizmoFindByName(WORLD->gizmo_sys, lever_gizmotype_id, name + 6);
-                if (gizmo == NULL || gizmo->object == NULL)
-                    continue;
-                LEVER *lever = static_cast<LEVER *>(gizmo->object);
-                processor->action_data_3 = lever;
-                if (lever->being_pulled)
-                    continue;
-                processor->action_pos = lever->floor_position;
-                f32 height = GameShadow(NULL, &processor->action_pos, 5.0f, -1);
-                if (height != 2000000.0f)
-                    processor->action_pos.y = height;
-                AISysGetPathPos2(system, &processor->action_pos, &processor->path_info, &processor->action_pos, NULL,
-                                 0xff);
-            } else if (NuStrICmp(params[index], "instant") == 0) {
-                instant = 1;
-            }
-        }
-    }
-    LEVER *lever = static_cast<LEVER *>(processor->action_data_3);
-    if (lever == NULL)
-        return 1;
-    if (instant != 0) {
-        lever->being_pulled = 1;
-        lever->animation_frame = 0x8000;
-        lever->pull_progress = 1.0f;
-        return 1;
-    }
-    if (packet == NULL || packet->owner == NULL || packet->owner->apiobj.objptr == NULL)
-        return 1;
-    GameObject_s *object = packet->owner->apiobj.objptr;
-    AIMoveInstruction(packet, &processor->action_pos, 0.0f, &processor->path_info, 1, 0.0f);
-    if (object->can_pull_levers) {
-        f32 distance = NuVecDistSqr(&packet->terrain_origin, &processor->action_pos, NULL);
-        if (distance < ai_moveradius * ai_moveradius) {
-            packet->movement_look_target = &lever->position;
-            object->pad_gamepad->buttons_pressed |= GAMEPAD_SPECIAL;
-        }
-    } else if (FreePlay != 0) {
-        processor->action_timer -= elapsed;
-        if (processor->action_timer < 0.0f) {
-            processor->action_timer = 0.5f;
-            object->pad_gamepad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
-        }
-    }
-    if (object->field_0x7a5 == 0x4a && object->field_0x788 == lever) {
-        return 1;
-    }
-    return 0;
-}
-
-i32 Action_UseTechno(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 param_count,
-                     i32 first_time, f32 elapsed) {
-    if (packet == NULL || packet->owner == NULL || packet->owner->apiobj.objptr == NULL)
-        return 1;
-    GameObject_s *object = packet->owner->apiobj.objptr;
-    if (first_time != 0) {
-        for (i32 index = 0; index < param_count; ++index) {
-            char *name = NuStrIStr(params[index], "name=");
-            if (name == NULL)
-                continue;
-            GIZMO *gizmo = GizmoFindByName(WORLD->gizmo_sys, techno_gizmotype_id, name + 5);
-            if (gizmo == NULL || gizmo->object == NULL)
-                continue;
-            TECHNO *techno = static_cast<TECHNO *>(gizmo->object);
-            processor->action_data_3 = techno;
-            processor->action_pos = techno->ground_position;
-            f32 height = GameShadow(NULL, &processor->action_pos, 5.0f, -1);
-            if (height != 2000000.0f)
-                processor->action_pos.y = height;
-            AISysGetPathPos2(system, &processor->action_pos, &processor->path_info, &processor->action_pos, NULL, 0xff);
-        }
-    }
-    TECHNO *techno = static_cast<TECHNO *>(processor->action_data_3);
-    if (techno == NULL)
-        return 1;
-    if (!techno->active)
-        return 1;
-    if (!techno->visible)
-        return 1;
-    if (techno->complete != 0)
-        return 1;
-    AIMoveInstruction(packet, &processor->action_pos, 0.0f, &processor->path_info, 1, 0.0f);
-    if (GizTechno_CanUseTechno(object, techno) == 0) {
-        if (FreePlay != 0) {
-            processor->action_timer -= elapsed;
-            if (processor->action_timer < 0.0f) {
-                processor->action_timer = 0.5f;
-                object->pad_gamepad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
-            }
-        }
+void GuidedMissile_Move(PART_s *part, float time) {
+    GameObject_s *recipient = part->recipient;
+    NUVEC position;
+    NUVEC vector;
+    if (part->scale_time > guided_life) {
+        part->field_124[3] = static_cast<i32>(SeekValF(static_cast<f32>(part->field_124[3]), 0.0f, 2.0f));
+    } else if (recipient != NULL && part->scale_time > guided_start_time) {
+        NuVecSub(&vector, &recipient->apiobj.collision_position, &part->position);
+        i32 yaw = NuAtan2D(vector.x, vector.z);
+        NuVecRotateY(&vector, &vector, -yaw);
+        vector.y = recipient->apiobj.collision_position.y + 0.5f - part->position.y;
+        i32 pitch = -NuAtan2D(vector.y, vector.z);
+        part->rotation_x = SeekRot(part->rotation_x, static_cast<u16>(pitch), 1.0f);
+        part->rotation_y = SeekRot(part->rotation_y, static_cast<u16>(yaw), 3.0f);
+        part->field_124[3] = guided_rotate_speed;
     } else {
-        f32 distance = NuVecDistSqr(&packet->terrain_origin, &processor->action_pos, NULL);
-        if (distance < ai_moveradius * ai_moveradius) {
-            packet->movement_look_target = &techno->position;
-            GameObjectSetCanUse(object, techno, 2, 1, 0.0f);
-        }
+        part->field_124[3] = guided_rotate_speed;
     }
-    return 0;
+
+    part->field_13c += static_cast<i32>(static_cast<f32>(part->field_124[3]) * FRAMETIME);
+
+    part->velocity.x = 0.0f;
+    part->velocity.y = 0.0f;
+    part->velocity.z = guided_speed;
+    NuVecRotateX(&part->velocity, &part->velocity, part->rotation_x);
+    NuVecRotateY(&part->velocity, &part->velocity, part->rotation_y);
+
+    position.x = part->position.x + part->velocity.x * time;
+    position.y = part->position.y + part->velocity.y * time + part->gravity * time;
+    position.z = part->position.z + part->velocity.z * time;
+
+    NuMtxSetRotationX(&part->transform, NuAngAdd(part->rotation_x, 0x4000));
+    NuMtxRotateY(&part->transform, part->rotation_y);
+    NuMtxPreRotateY(&part->transform, part->field_13c);
+    NuMtxTranslate(&part->transform, &position);
+
+    if (part->scale_time < 0.2f) {
+        NUVEC scale;
+        scale.x = scale.y = scale.z = part->scale_time / 0.2f;
+        NuMtxPreScale(&part->transform, &scale);
+    }
+    if (part->active_bit7) {
+        i32 count = ParticlesPerFrame(1.0f, FRAMETIME);
+        vector.x = -part->velocity.x;
+        vector.y = -part->velocity.y;
+        vector.z = -part->velocity.z;
+        AddGameDebrisMom(WORLD->debris_sys, 0xb, &position, count, &vector);
+    }
 }
 
-i32 Action_UsePanel(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 param_count,
-                    i32 first_time, f32 elapsed) {
-    if (packet == NULL || packet->owner == NULL || packet->owner->apiobj.objptr == NULL)
+void GuidedMissile_Kill(PART_s *part, i32 reason) {
+    AddGameDebris(WORLD->debris_sys, 0x7d, &part->position);
+    AddGameDebris(WORLD->debris_sys, 0x21, &part->position);
+    GameCam_Judder(GameCam, 0.2f, 0, NULL);
+    Game_KillPart(part, reason);
+    NewRumbleAllPlayers(0.7f, 0.1f, 0, 0);
+}
+
+void GuidedMissile_Deflect(PART_s *part) {
+    part->flags &= ~0x4000;
+    part->flags |= 0x80;
+    NewPartRotation(part);
+}
+
+i32 Action_UseTriggerSet(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params,
+                         i32 param_count, i32 first_time, f32 elapsed) {
+    if (packet == NULL || packet->owner == NULL || packet->owner->apiobj.objptr == NULL || system == NULL ||
+        system->player_1 == NULL)
         return 1;
     GameObject_s *object = packet->owner->apiobj.objptr;
-    if (first_time != 0) {
-        for (i32 index = 0; index < param_count; ++index) {
-            char *name = NuStrIStr(params[index], "name=");
-            if (name == NULL)
-                continue;
-            GIZMO *gizmo = GizmoFindByName(WORLD->gizmo_sys, gizpanel_gizmotype_id, name + 5);
-            if (gizmo == NULL || gizmo->object == NULL)
-                continue;
-            GIZPANEL *panel = static_cast<GIZPANEL *>(gizmo->object);
-            processor->action_data_3 = panel;
-            if ((panel->flags & 2) != 0)
-                continue;
-            processor->action_pos = panel->floor_position;
-            f32 height = GameShadow(NULL, &processor->action_pos, 5.0f, -1);
-            if (height != 2000000.0f)
-                processor->action_pos.y = height;
-            AISysGetPathPos2(system, &processor->action_pos, &processor->path_info, &processor->action_pos, NULL, 0xff);
+    if (first_time != 0 && WORLD->ai_trigger_set_sys != NULL) {
+        for (i32 i = 0; i < param_count; ++i) {
+            char *value = NuStrIStr(params[i], "set=");
+            if (value != NULL) {
+                i32 index = static_cast<i32>(AIParamToFloat(processor, value + 4)) - 1;
+                if (static_cast<u32>(index) < 32) {
+                    processor->action_data_3 = &WORLD->ai_trigger_set_sys->sets[index];
+                }
+            }
         }
     }
-    GIZPANEL *panel = static_cast<GIZPANEL *>(processor->action_data_3);
-    if (panel == NULL || (panel->flags & 2) != 0)
-        return 1;
-    AIMoveInstruction(packet, &processor->action_pos, 0.0f, &processor->path_info, 1, 0.0f);
-    if (GizPanel_CanUsePanel(object, panel) != 0) {
-        f32 distance = NuVecDistSqr(&packet->terrain_origin, &processor->action_pos, NULL);
-        if (distance < ai_moveradius * ai_moveradius) {
-            packet->movement_look_target = &panel->position;
-            object->pad_gamepad->buttons_pressed |= GAMEPAD_SPECIAL;
-        }
-    } else if (FreePlay != 0) {
-        processor->action_timer -= elapsed;
-        if (processor->action_timer < 0.0f) {
-            processor->action_timer = 0.5f;
-            object->pad_gamepad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
-        }
-    }
-    if (object->field_0x7a5 == 0x0b && object->field_0x788 == panel) {
-        return 1;
+    AITRIGGERSET_s *set = static_cast<AITRIGGERSET_s *>(processor->action_data_3);
+    if (set != NULL) {
+        object->active_trigger_set = set;
+        set->flags |= 2;
+        Action_HelpWithTriggers(system, processor, packet, params, param_count, first_time, elapsed);
     }
     return 0;
 }
 
-// Free-play AI that cannot use a trigger keeps asking to swap character.
 static void HelpWithTriggersRequestSwap(AISCRIPTPROCESS_s *processor, GameObject_s *object, f32 elapsed) {
     if (FreePlay != 0) {
         processor->action_timer -= elapsed;
@@ -5901,94 +5836,159 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
     return 0;
 }
 
-i32 Action_UseTriggerSet(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params,
-                         i32 param_count, i32 first_time, f32 elapsed) {
-    if (packet == NULL || packet->owner == NULL || packet->owner->apiobj.objptr == NULL || system == NULL ||
-        system->player_1 == NULL)
+i32 Action_UsePanel(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 param_count,
+                    i32 first_time, f32 elapsed) {
+    if (packet == NULL || packet->owner == NULL || packet->owner->apiobj.objptr == NULL)
         return 1;
     GameObject_s *object = packet->owner->apiobj.objptr;
-    if (first_time != 0 && WORLD->ai_trigger_set_sys != NULL) {
-        for (i32 i = 0; i < param_count; ++i) {
-            char *value = NuStrIStr(params[i], "set=");
-            if (value != NULL) {
-                i32 index = static_cast<i32>(AIParamToFloat(processor, value + 4)) - 1;
-                if (static_cast<u32>(index) < 32) {
-                    processor->action_data_3 = &WORLD->ai_trigger_set_sys->sets[index];
-                }
-            }
+    if (first_time != 0) {
+        for (i32 index = 0; index < param_count; ++index) {
+            char *name = NuStrIStr(params[index], "name=");
+            if (name == NULL)
+                continue;
+            GIZMO *gizmo = GizmoFindByName(WORLD->gizmo_sys, gizpanel_gizmotype_id, name + 5);
+            if (gizmo == NULL || gizmo->object == NULL)
+                continue;
+            GIZPANEL *panel = static_cast<GIZPANEL *>(gizmo->object);
+            processor->action_data_3 = panel;
+            if ((panel->flags & 2) != 0)
+                continue;
+            processor->action_pos = panel->floor_position;
+            f32 height = GameShadow(NULL, &processor->action_pos, 5.0f, -1);
+            if (height != 2000000.0f)
+                processor->action_pos.y = height;
+            AISysGetPathPos2(system, &processor->action_pos, &processor->path_info, &processor->action_pos, NULL, 0xff);
         }
     }
-    AITRIGGERSET_s *set = static_cast<AITRIGGERSET_s *>(processor->action_data_3);
-    if (set != NULL) {
-        object->active_trigger_set = set;
-        set->flags |= 2;
-        Action_HelpWithTriggers(system, processor, packet, params, param_count, first_time, elapsed);
+    GIZPANEL *panel = static_cast<GIZPANEL *>(processor->action_data_3);
+    if (panel == NULL || (panel->flags & 2) != 0)
+        return 1;
+    AIMoveInstruction(packet, &processor->action_pos, 0.0f, &processor->path_info, 1, 0.0f);
+    if (GizPanel_CanUsePanel(object, panel) != 0) {
+        f32 distance = NuVecDistSqr(&packet->terrain_origin, &processor->action_pos, NULL);
+        if (distance < ai_moveradius * ai_moveradius) {
+            packet->movement_look_target = &panel->position;
+            object->pad_gamepad->buttons_pressed |= GAMEPAD_SPECIAL;
+        }
+    } else if (FreePlay != 0) {
+        processor->action_timer -= elapsed;
+        if (processor->action_timer < 0.0f) {
+            processor->action_timer = 0.5f;
+            object->pad_gamepad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
+        }
+    }
+    if (object->field_0x7a5 == 0x0b && object->field_0x788 == panel) {
+        return 1;
     }
     return 0;
 }
 
-void GuidedMissile_Deflect(PART_s *part) {
-    part->flags &= ~0x4000;
-    part->flags |= 0x80;
-    NewPartRotation(part);
-}
-
-void GuidedMissile_Kill(PART_s *part, i32 reason) {
-    AddGameDebris(WORLD->debris_sys, 0x7d, &part->position);
-    AddGameDebris(WORLD->debris_sys, 0x21, &part->position);
-    GameCam_Judder(GameCam, 0.2f, 0, NULL);
-    Game_KillPart(part, reason);
-    NewRumbleAllPlayers(0.7f, 0.1f, 0, 0);
-}
-
-void GuidedMissile_Move(PART_s *part, float time) {
-    GameObject_s *recipient = part->recipient;
-    NUVEC position;
-    NUVEC vector;
-    if (part->scale_time > guided_life) {
-        part->field_124[3] = static_cast<i32>(SeekValF(static_cast<f32>(part->field_124[3]), 0.0f, 2.0f));
-    } else if (recipient != NULL && part->scale_time > guided_start_time) {
-        NuVecSub(&vector, &recipient->apiobj.collision_position, &part->position);
-        i32 yaw = NuAtan2D(vector.x, vector.z);
-        NuVecRotateY(&vector, &vector, -yaw);
-        vector.y = recipient->apiobj.collision_position.y + 0.5f - part->position.y;
-        i32 pitch = -NuAtan2D(vector.y, vector.z);
-        part->rotation_x = SeekRot(part->rotation_x, static_cast<u16>(pitch), 1.0f);
-        part->rotation_y = SeekRot(part->rotation_y, static_cast<u16>(yaw), 3.0f);
-        part->field_124[3] = guided_rotate_speed;
+// Free-play AI that cannot use a trigger keeps asking to swap character.
+i32 Action_UseTechno(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 param_count,
+                     i32 first_time, f32 elapsed) {
+    if (packet == NULL || packet->owner == NULL || packet->owner->apiobj.objptr == NULL)
+        return 1;
+    GameObject_s *object = packet->owner->apiobj.objptr;
+    if (first_time != 0) {
+        for (i32 index = 0; index < param_count; ++index) {
+            char *name = NuStrIStr(params[index], "name=");
+            if (name == NULL)
+                continue;
+            GIZMO *gizmo = GizmoFindByName(WORLD->gizmo_sys, techno_gizmotype_id, name + 5);
+            if (gizmo == NULL || gizmo->object == NULL)
+                continue;
+            TECHNO *techno = static_cast<TECHNO *>(gizmo->object);
+            processor->action_data_3 = techno;
+            processor->action_pos = techno->ground_position;
+            f32 height = GameShadow(NULL, &processor->action_pos, 5.0f, -1);
+            if (height != 2000000.0f)
+                processor->action_pos.y = height;
+            AISysGetPathPos2(system, &processor->action_pos, &processor->path_info, &processor->action_pos, NULL, 0xff);
+        }
+    }
+    TECHNO *techno = static_cast<TECHNO *>(processor->action_data_3);
+    if (techno == NULL)
+        return 1;
+    if (!techno->active)
+        return 1;
+    if (!techno->visible)
+        return 1;
+    if (techno->complete != 0)
+        return 1;
+    AIMoveInstruction(packet, &processor->action_pos, 0.0f, &processor->path_info, 1, 0.0f);
+    if (GizTechno_CanUseTechno(object, techno) == 0) {
+        if (FreePlay != 0) {
+            processor->action_timer -= elapsed;
+            if (processor->action_timer < 0.0f) {
+                processor->action_timer = 0.5f;
+                object->pad_gamepad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
+            }
+        }
     } else {
-        part->field_124[3] = guided_rotate_speed;
+        f32 distance = NuVecDistSqr(&packet->terrain_origin, &processor->action_pos, NULL);
+        if (distance < ai_moveradius * ai_moveradius) {
+            packet->movement_look_target = &techno->position;
+            GameObjectSetCanUse(object, techno, 2, 1, 0.0f);
+        }
     }
+    return 0;
+}
 
-    part->field_13c += static_cast<i32>(static_cast<f32>(part->field_124[3]) * FRAMETIME);
-
-    part->velocity.x = 0.0f;
-    part->velocity.y = 0.0f;
-    part->velocity.z = guided_speed;
-    NuVecRotateX(&part->velocity, &part->velocity, part->rotation_x);
-    NuVecRotateY(&part->velocity, &part->velocity, part->rotation_y);
-
-    position.x = part->position.x + part->velocity.x * time;
-    position.y = part->position.y + part->velocity.y * time + part->gravity * time;
-    position.z = part->position.z + part->velocity.z * time;
-
-    NuMtxSetRotationX(&part->transform, NuAngAdd(part->rotation_x, 0x4000));
-    NuMtxRotateY(&part->transform, part->rotation_y);
-    NuMtxPreRotateY(&part->transform, part->field_13c);
-    NuMtxTranslate(&part->transform, &position);
-
-    if (part->scale_time < 0.2f) {
-        NUVEC scale;
-        scale.x = scale.y = scale.z = part->scale_time / 0.2f;
-        NuMtxPreScale(&part->transform, &scale);
+i32 Action_PullLever(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 param_count,
+                     i32 first_time, f32 elapsed) {
+    i32 instant = 0;
+    if (first_time != 0) {
+        for (i32 index = 0; index < param_count; ++index) {
+            char *name = NuStrIStr(params[index], "lever=");
+            if (name != NULL) {
+                GIZMO *gizmo = GizmoFindByName(WORLD->gizmo_sys, lever_gizmotype_id, name + 6);
+                if (gizmo == NULL || gizmo->object == NULL)
+                    continue;
+                LEVER *lever = static_cast<LEVER *>(gizmo->object);
+                processor->action_data_3 = lever;
+                if (lever->being_pulled)
+                    continue;
+                processor->action_pos = lever->floor_position;
+                f32 height = GameShadow(NULL, &processor->action_pos, 5.0f, -1);
+                if (height != 2000000.0f)
+                    processor->action_pos.y = height;
+                AISysGetPathPos2(system, &processor->action_pos, &processor->path_info, &processor->action_pos, NULL,
+                                 0xff);
+            } else if (NuStrICmp(params[index], "instant") == 0) {
+                instant = 1;
+            }
+        }
     }
-    if (part->active_bit7) {
-        i32 count = ParticlesPerFrame(1.0f, FRAMETIME);
-        vector.x = -part->velocity.x;
-        vector.y = -part->velocity.y;
-        vector.z = -part->velocity.z;
-        AddGameDebrisMom(WORLD->debris_sys, 0xb, &position, count, &vector);
+    LEVER *lever = static_cast<LEVER *>(processor->action_data_3);
+    if (lever == NULL)
+        return 1;
+    if (instant != 0) {
+        lever->being_pulled = 1;
+        lever->animation_frame = 0x8000;
+        lever->pull_progress = 1.0f;
+        return 1;
     }
+    if (packet == NULL || packet->owner == NULL || packet->owner->apiobj.objptr == NULL)
+        return 1;
+    GameObject_s *object = packet->owner->apiobj.objptr;
+    AIMoveInstruction(packet, &processor->action_pos, 0.0f, &processor->path_info, 1, 0.0f);
+    if (object->can_pull_levers) {
+        f32 distance = NuVecDistSqr(&packet->terrain_origin, &processor->action_pos, NULL);
+        if (distance < ai_moveradius * ai_moveradius) {
+            packet->movement_look_target = &lever->position;
+            object->pad_gamepad->buttons_pressed |= GAMEPAD_SPECIAL;
+        }
+    } else if (FreePlay != 0) {
+        processor->action_timer -= elapsed;
+        if (processor->action_timer < 0.0f) {
+            processor->action_timer = 0.5f;
+            object->pad_gamepad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
+        }
+    }
+    if (object->field_0x7a5 == 0x4a && object->field_0x788 == lever) {
+        return 1;
+    }
+    return 0;
 }
 
 static f32 Condition_OnForcePlatform(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char *, void *argument) {
@@ -10518,6 +10518,404 @@ static void *Condition_OffScreenTimerInit(AISYS *system, char *name, AISCRIPT *)
     return name != NULL ? GetNamedGameObject(system, name) : NULL;
 }
 
+i32 Action_CameraCut(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 param_count,
+                     i32 first_time, f32) {
+    NUVEC target_position = {1000000000.0f, 1000000000.0f, 1000000000.0f};
+    NUVEC camera_position = {1000000000.0f, 1000000000.0f, 1000000000.0f};
+    NUVEC camera_delta = {0.0f, 0.0f, 0.0f};
+    if (first_time == 0 || (param_count <= 0))
+        return 1;
+
+    i32 rotation_x = 0;
+    f32 range = 1.0f;
+    i32 rotation_y = 0;
+    char *target_locator = NULL;
+    char *target_character = NULL;
+    char *target_object = NULL;
+    char *camera_locator = NULL;
+    i32 follow_target = 0;
+    i32 borders = 1;
+    i32 use_current_camera = 0;
+    f32 start = 0.0f;
+    f32 end = 1000000000.0f;
+    f32 blend_in = 0.0f;
+    f32 blend_out = 0.0f;
+    for (i32 index = 0; index < param_count; ++index) {
+        char *value;
+        if (NuStrICmp("Reset", params[index]) == 0) {
+            GameCameraMakeMiniCut2(NULL, NULL, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+            return 1;
+        } else if (NuStrICmp("use_current_campos", params[index]) == 0) {
+            use_current_camera = 1;
+        } else if ((value = NuStrIStr(params[index], "start_time=")) != NULL) {
+            start = AIParamToFloat(processor, value + 11);
+        } else if (NuStrICmp("end_time=infinite", params[index]) == 0) {
+            end = 1000000000.0f;
+        } else if ((value = NuStrIStr(params[index], "end_time=")) != NULL) {
+            end = AIParamToFloat(processor, value + 9);
+        } else if ((value = NuStrIStr(params[index], "blend_in_time=")) != NULL) {
+            blend_in = AIParamToFloat(processor, value + 14);
+        } else if ((value = NuStrIStr(params[index], "blend_out_time=")) != NULL) {
+            blend_out = AIParamToFloat(processor, value + 15);
+        } else if ((value = NuStrIStr(params[index], "tgt_locator=")) != NULL) {
+            target_locator = value + 12;
+        } else if ((value = NuStrIStr(params[index], "tgt_character=")) != NULL) {
+            target_character = value + 14;
+        } else if ((value = NuStrIStr(params[index], "tgt_obj=")) != NULL) {
+            target_object = value + 8;
+        } else if ((value = NuStrIStr(params[index], "cam_locator=")) != NULL) {
+            camera_locator = value + 12;
+        } else if ((value = NuStrIStr(params[index], "range=")) != NULL) {
+            range = AIParamToFloat(processor, value + 6);
+        } else if ((value = NuStrIStr(params[index], "roty=")) != NULL) {
+            rotation_y = static_cast<i32>(AIParamToFloat(processor, value + 5)) * (65536 / 360.0f);
+        } else if ((value = NuStrIStr(params[index], "rotx=")) != NULL) {
+            rotation_x = -static_cast<i32>(AIParamToFloat(processor, value + 5)) * (65536 / 360.0f);
+        } else if (NuStrICmp(params[index], "FollowTgt") == 0) {
+            follow_target = 1;
+        } else if ((value = NuStrIStr(params[index], "dcampos_x=")) != NULL) {
+            camera_delta.x = AIParamToFloat(processor, value + 10);
+        } else if ((value = NuStrIStr(params[index], "dcampos_y=")) != NULL) {
+            camera_delta.y = AIParamToFloat(processor, value + 10);
+        } else if ((value = NuStrIStr(params[index], "dcampos_z=")) != NULL) {
+            camera_delta.z = AIParamToFloat(processor, value + 10);
+        } else if ((value = NuStrIStr(params[index], "campos_x=")) != NULL) {
+            camera_position.x = AIParamToFloat(processor, value + 9);
+        } else if ((value = NuStrIStr(params[index], "campos_y=")) != NULL) {
+            camera_position.y = AIParamToFloat(processor, value + 9);
+        } else if ((value = NuStrIStr(params[index], "campos_z=")) != NULL) {
+            camera_position.z = AIParamToFloat(processor, value + 9);
+        } else if ((value = NuStrIStr(params[index], "tgtpos_x=")) != NULL) {
+            target_position.x = AIParamToFloat(processor, value + 9);
+        } else if ((value = NuStrIStr(params[index], "tgtpos_y=")) != NULL) {
+            target_position.y = AIParamToFloat(processor, value + 9);
+        } else if ((value = NuStrIStr(params[index], "tgtpos_z=")) != NULL) {
+            target_position.z = AIParamToFloat(processor, value + 9);
+        } else if (NuStrICmp("no_borders", params[index]) == 0) {
+            borders = 0;
+        }
+    }
+
+    NUVEC *target;
+    if (target_locator != NULL) {
+        AILOCATOR *locator = AIPathFindLocator(system, target_locator);
+        if (locator == NULL)
+            return 1;
+        target = &locator->position;
+    } else if (target_character != NULL) {
+        GameObject_s *object;
+        if (packet != NULL && packet->owner != NULL && NuStrICmp(target_character, "myself") == 0)
+            object = packet->owner->apiobj.objptr;
+        else
+            object = GetNamedGameObject(system, target_character);
+        if (object == NULL)
+            return 1;
+        target = &object->apiobj.position;
+    } else if (target_object != NULL) {
+        nuhspecial_s special;
+        if (NuSpecialFind(WORLD->current_gscn, &special, target_object, 1) == 0)
+            return 1;
+        target = NuSpecialGetDrawPos(&special);
+        if (target == NULL)
+            return 1;
+    } else {
+        if (target_position.x == 1000000000.0f || target_position.y == 1000000000.0f ||
+            target_position.z == 1000000000.0f)
+            return 1;
+        target = &target_position;
+    }
+
+    bool have_camera = false;
+    if (use_current_camera != 0) {
+        NUMTX *matrix = NuCameraGetMtx();
+        if (matrix != NULL) {
+            camera_position = *reinterpret_cast<NUVEC *>(&matrix->m30);
+            NuVecAdd(&camera_position, &camera_position, &camera_delta);
+            have_camera = true;
+        }
+    } else if (camera_position.x != 1000000000.0f && camera_position.y != 1000000000.0f &&
+               camera_position.z != 1000000000.0f) {
+        have_camera = true;
+    } else if (camera_locator != NULL) {
+        AILOCATOR *locator = AIPathFindLocator(system, camera_locator);
+        if (locator != NULL) {
+            camera_position = locator->position;
+            have_camera = true;
+        }
+    }
+    if (!have_camera) {
+        // Orbit the target at the requested range.
+        camera_position.x = 0.0f;
+        camera_position.y = 0.0f;
+        camera_position.z = range;
+        NuVecRotateX(&camera_position, &camera_position, rotation_x);
+        NuVecRotateY(&camera_position, &camera_position, rotation_y);
+        NuVecAdd(&camera_position, &camera_position, target);
+    }
+    GameCameraMakeMiniCut2(&camera_position, target, 0, start, end, blend_in, blend_out, follow_target, 0, borders);
+    return 1;
+}
+
+i32 Action_DynamicCameraCut(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params,
+                            i32 param_count, i32 first_time, float) {
+    NUVEC target_position = {1000000000.0f, 1000000000.0f, 1000000000.0f};
+    NUVEC camera_position = {1000000000.0f, 1000000000.0f, 1000000000.0f};
+    NUVEC camera_offset = {0.0f, 0.0f, 0.0f};
+    if (first_time != 0) {
+        i32 rotation_x = 0, rotation_y = 0, rotation_z = 0;
+        f32 start_time = 0.0f, blend_in_time = 0.0f, end_time = 1000000000.0f;
+        f32 blend_out_time = 0.0f, blend_time = 0.0f, hold_time = 0.0f, max_time = 0.0f;
+        i32 borders = 1, use_current_position = 0;
+        char mode = -1, interpolation = -1;
+        NUGSPLINE *spline = NULL;
+        char *target_locator = NULL, *target_character = NULL, *target_object = NULL, *camera_locator = NULL;
+        f32 range = 1.0f;
+        u32 flags = 0;
+        for (i32 index = 0; index < param_count; ++index) {
+            char *value;
+            if (NuStrICmp("use_current_campos", params[index]) == 0) {
+                flags |= 0x100;
+                use_current_position = 1;
+            } else if ((value = NuStrIStr(params[index], "attach_to_spline=")) != NULL) {
+                flags |= 0x2000;
+                spline = NuSplineFind(WORLD->current_gscn, value + 17);
+            } else if ((value = NuStrIStr(params[index], "spline_dist_offset=")) != NULL) {
+                flags |= 0x4000;
+                range = AIParamToFloat(processor, value + 17);
+            } else if ((value = NuStrIStr(params[index], "start_time=")) != NULL) {
+                flags |= 0x200;
+                start_time = AIParamToFloat(processor, value + 11);
+            } else if ((value = NuStrIStr(params[index], "blend_time=")) != NULL) {
+                flags |= 0x800;
+                blend_time = AIParamToFloat(processor, value + 11);
+            } else if ((value = NuStrIStr(params[index], "blend_in_time=")) != NULL) {
+                blend_in_time = AIParamToFloat(processor, value + 14);
+            } else if ((value = NuStrIStr(params[index], "blend_out_time=")) != NULL) {
+                blend_out_time = AIParamToFloat(processor, value + 15);
+            } else if ((value = NuStrIStr(params[index], "end_time=")) != NULL) {
+                flags |= 0x400;
+                end_time = AIParamToFloat(processor, value + 9);
+            } else if ((value = NuStrIStr(params[index], "max_time=")) != NULL) {
+                max_time = AIParamToFloat(processor, value + 9);
+            } else if ((value = NuStrIStr(params[index], "hold_time=")) != NULL) {
+                flags |= 0x1000;
+                hold_time = AIParamToFloat(processor, value + 10);
+            } else if ((value = NuStrIStr(params[index], "tgt_locator=")) != NULL) {
+                target_locator = value + 12;
+            } else if ((value = NuStrIStr(params[index], "tgt_character=")) != NULL) {
+                target_character = value + 14;
+            } else if ((value = NuStrIStr(params[index], "tgt_obj=")) != NULL) {
+                target_object = value + 8;
+            } else if ((value = NuStrIStr(params[index], "cam_locator=")) != NULL) {
+                camera_locator = value + 12;
+            } else if ((value = NuStrIStr(params[index], "range=")) != NULL) {
+                flags |= 1;
+                range = AIParamToFloat(processor, value + 6);
+            } else if ((value = NuStrIStr(params[index], "cont_roty=")) != NULL) {
+                flags |= 0x20;
+                rotation_y =
+                    static_cast<i32>(static_cast<i32>(AIParamToFloat(processor, value + 10)) * 182.0444488525390625f);
+            } else if ((value = NuStrIStr(params[index], "roty=")) != NULL) {
+                flags |= 0x4;
+                rotation_y =
+                    static_cast<i32>(static_cast<i32>(AIParamToFloat(processor, value + 5)) * 182.0444488525390625f);
+            } else if ((value = NuStrIStr(params[index], "cont_rotx=")) != NULL) {
+                flags |= 0x10;
+                rotation_x =
+                    static_cast<i32>(static_cast<i32>(AIParamToFloat(processor, value + 10)) * 182.0444488525390625f);
+            } else if ((value = NuStrIStr(params[index], "rotx=")) != NULL) {
+                flags |= 0x2;
+                rotation_x =
+                    static_cast<i32>(-static_cast<i32>(AIParamToFloat(processor, value + 5)) * 182.0444488525390625f);
+            } else if ((value = NuStrIStr(params[index], "cont_rotz=")) != NULL) {
+                flags |= 0x40;
+                rotation_z =
+                    static_cast<i32>(static_cast<i32>(AIParamToFloat(processor, value + 10)) * 182.0444488525390625f);
+            } else if ((value = NuStrIStr(params[index], "rotz=")) != NULL) {
+                flags |= 0x8;
+                rotation_z =
+                    static_cast<i32>(-static_cast<i32>(AIParamToFloat(processor, value + 5)) * 182.0444488525390625f);
+            } else if ((value = NuStrIStr(params[index], "campos_x=")) != NULL) {
+                camera_position.x = AIParamToFloat(processor, value + 9);
+            } else if ((value = NuStrIStr(params[index], "campos_y=")) != NULL) {
+                camera_position.y = AIParamToFloat(processor, value + 9);
+            } else if ((value = NuStrIStr(params[index], "campos_z=")) != NULL) {
+                camera_position.z = AIParamToFloat(processor, value + 9);
+            } else if ((value = NuStrIStr(params[index], "tgtpos_x=")) != NULL) {
+                target_position.x = AIParamToFloat(processor, value + 9);
+            } else if ((value = NuStrIStr(params[index], "tgtpos_y=")) != NULL) {
+                target_position.y = AIParamToFloat(processor, value + 9);
+            } else if ((value = NuStrIStr(params[index], "tgtpos_z=")) != NULL) {
+                target_position.z = AIParamToFloat(processor, value + 9);
+            } else if ((value = NuStrIStr(params[index], "dcampos_x=")) != NULL) {
+                camera_offset.x = AIParamToFloat(processor, value + 10);
+            } else if ((value = NuStrIStr(params[index], "dcampos_y=")) != NULL) {
+                camera_offset.y = AIParamToFloat(processor, value + 10);
+            } else if ((value = NuStrIStr(params[index], "dcampos_z=")) != NULL) {
+                camera_offset.z = AIParamToFloat(processor, value + 10);
+            } else if (NuStrICmp("no_borders", params[index]) == 0) {
+                borders = 0;
+            } else if (NuStrICmp("mode=follow", params[index]) == 0) {
+                mode = 0;
+            } else if (NuStrICmp("mode=static", params[index]) == 0) {
+                mode = 1;
+            } else if (NuStrICmp("linear", params[index]) == 0) {
+                interpolation = 0;
+            } else if (NuStrICmp("slowfastslow", params[index]) == 0) {
+                interpolation = 2;
+            } else if (NuStrICmp("slowfast", params[index]) == 0) {
+                interpolation = 1;
+            } else if (NuStrICmp("fastslowfast", params[index]) == 0) {
+                interpolation = 4;
+            } else if (NuStrICmp("fastslow", params[index]) == 0) {
+                interpolation = 3;
+            }
+        }
+        NUVEC *target = NULL;
+        if (target_locator != NULL) {
+            AILOCATOR *locator = AIPathFindLocator(system, target_locator);
+            if (locator != NULL)
+                target = &locator->position;
+        } else if (target_character != NULL) {
+            GameObject_s *object;
+            if (packet != NULL && packet->owner != NULL && NuStrICmp(target_character, "myself") == 0)
+                object = packet->owner->apiobj.objptr;
+            else
+                object = GetNamedGameObject(system, target_character);
+            if (object != NULL)
+                target = &object->apiobj.collision_position;
+        } else if (target_object != NULL) {
+            nuhspecial_s special;
+            if (NuSpecialFind(WORLD->current_gscn, &special, target_object, 1) != 0)
+                target = NuSpecialGetDrawPos(&special);
+        } else if (target_position.x != 1000000000.0f && target_position.y != 1000000000.0f &&
+                   target_position.z != 1000000000.0f) {
+            target = &target_position;
+        }
+        if (target != NULL)
+            flags |= 0x80;
+
+        i32 have_camera_position = 0;
+        if (use_current_position != 0) {
+            NUMTX *matrix = NuCameraGetMtx();
+            if (matrix != NULL) {
+                camera_position = *reinterpret_cast<NUVEC *>(&matrix->m30);
+                have_camera_position = 1;
+            }
+        } else if (camera_position.x != 1000000000.0f && camera_position.y != 1000000000.0f &&
+                   camera_position.z != 1000000000.0f) {
+            have_camera_position = 1;
+        } else if (camera_locator != NULL) {
+            AILOCATOR *locator = AIPathFindLocator(system, camera_locator);
+            if (locator != NULL) {
+                camera_position = locator->position;
+                have_camera_position = 1;
+            }
+        }
+        if (spline != NULL) {
+            PointAlongSpline(spline, 0.0f, &camera_position, NULL, NULL, 0);
+            if (mode == -1)
+                mode = 2;
+        } else if (have_camera_position != 0) {
+            flags |= 0x100;
+            NuVecAdd(&camera_position, &camera_position, &camera_offset);
+            if (mode == -1)
+                mode = 1;
+        } else {
+            if (target != NULL) {
+                camera_position.x = 0.0f;
+                camera_position.y = 0.0f;
+                camera_position.z = range;
+                NuVecRotateX(&camera_position, &camera_position, rotation_x);
+                NuVecRotateY(&camera_position, &camera_position, rotation_y);
+                NuVecAdd(&camera_position, &camera_position, target);
+            }
+            if (mode == -1)
+                mode = 0;
+        }
+        GameCameraMakeMiniCut3(flags, range, rotation_x, rotation_y, rotation_z, target, 0, &camera_position,
+                               start_time, blend_in_time, end_time, blend_out_time, blend_time, hold_time, max_time,
+                               borders, spline, mode, interpolation);
+    }
+    return 1;
+}
+
+i32 Action_ReleaseLocator(AISYS_s *sys, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **params, i32 param_count,
+                          i32 first_time, float) {
+    if (first_time == 0) {
+        return 1;
+    }
+
+    GameObject_s *object = packet != NULL && packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
+    for (i32 index = 0; index < param_count; ++index) {
+        char *value = NuStrIStr(params[index], "character=");
+        if (value != NULL) {
+            object = GetNamedGameObject(sys, value + sizeof("character=") - 1);
+        }
+    }
+    if (object != NULL) {
+        object->ai.locator = NULL;
+    }
+    return 1;
+}
+
+i32 Action_AssignLocatorInSet(AISYS_s *sys, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **params, i32 param_count,
+                              i32 first_time, float) {
+    if (first_time == 0) {
+        return 1;
+    }
+
+    i32 assignment = -1;
+    GameObject_s *object = NULL;
+    AILOCATOR *locator = NULL;
+    AILOCATORSET *locator_set = NULL;
+    if (packet != NULL && packet->owner != NULL) {
+        object = packet->owner->apiobj.objptr;
+        assignment = object->apiobj.field_0x289;
+    }
+
+    for (i32 index = 0; index < param_count; ++index) {
+        if (NuStrICmp(params[index], "locator=mylocator") == 0) {
+            if (object != NULL) {
+                locator = object->ai.locator;
+            }
+            continue;
+        }
+        char *value = NuStrIStr(params[index], "locator");
+        if (value != NULL) {
+            locator = AIPathFindLocator(sys, value + NuStrLen("locator") + 1);
+            continue;
+        }
+        value = NuStrIStr(params[index], "character");
+        if (value != NULL) {
+            object = GetNamedGameObject(sys, value + NuStrLen("character") + 1);
+            assignment = object->apiobj.field_0x289;
+            continue;
+        }
+        value = NuStrIStr(params[index], "set");
+        if (value != NULL) {
+            locator_set = AIPathFindLocatorSet(sys, value + NuStrLen("set") + 1);
+            continue;
+        }
+        if (NuStrICmp(params[index], "reserve") == 0) {
+            assignment = 0x80;
+        }
+    }
+
+    if (locator == NULL || locator_set == NULL) {
+        return 1;
+    }
+    // Retail writes the slot after the search even when the locator is not in the set.
+    i32 index;
+    for (index = 0; index < locator_set->locator_count; ++index) {
+        if (&sys->locators[locator_set->locator_entries[index]] == locator) {
+            break;
+        }
+    }
+    locator_set->assigned[index] = assignment;
+    return 1;
+}
+
 i32 Action_GetLocatorFromSet(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params,
                              i32 param_count, i32 first_time, float) {
     if (first_time == 0) {
@@ -10714,404 +11112,6 @@ i32 Action_GetLocatorFromSet(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKE
             }
         }
     }
-    return 1;
-}
-
-i32 Action_AssignLocatorInSet(AISYS_s *sys, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **params, i32 param_count,
-                              i32 first_time, float) {
-    if (first_time == 0) {
-        return 1;
-    }
-
-    i32 assignment = -1;
-    GameObject_s *object = NULL;
-    AILOCATOR *locator = NULL;
-    AILOCATORSET *locator_set = NULL;
-    if (packet != NULL && packet->owner != NULL) {
-        object = packet->owner->apiobj.objptr;
-        assignment = object->apiobj.field_0x289;
-    }
-
-    for (i32 index = 0; index < param_count; ++index) {
-        if (NuStrICmp(params[index], "locator=mylocator") == 0) {
-            if (object != NULL) {
-                locator = object->ai.locator;
-            }
-            continue;
-        }
-        char *value = NuStrIStr(params[index], "locator");
-        if (value != NULL) {
-            locator = AIPathFindLocator(sys, value + NuStrLen("locator") + 1);
-            continue;
-        }
-        value = NuStrIStr(params[index], "character");
-        if (value != NULL) {
-            object = GetNamedGameObject(sys, value + NuStrLen("character") + 1);
-            assignment = object->apiobj.field_0x289;
-            continue;
-        }
-        value = NuStrIStr(params[index], "set");
-        if (value != NULL) {
-            locator_set = AIPathFindLocatorSet(sys, value + NuStrLen("set") + 1);
-            continue;
-        }
-        if (NuStrICmp(params[index], "reserve") == 0) {
-            assignment = 0x80;
-        }
-    }
-
-    if (locator == NULL || locator_set == NULL) {
-        return 1;
-    }
-    // Retail writes the slot after the search even when the locator is not in the set.
-    i32 index;
-    for (index = 0; index < locator_set->locator_count; ++index) {
-        if (&sys->locators[locator_set->locator_entries[index]] == locator) {
-            break;
-        }
-    }
-    locator_set->assigned[index] = assignment;
-    return 1;
-}
-
-i32 Action_ReleaseLocator(AISYS_s *sys, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **params, i32 param_count,
-                          i32 first_time, float) {
-    if (first_time == 0) {
-        return 1;
-    }
-
-    GameObject_s *object = packet != NULL && packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
-    for (i32 index = 0; index < param_count; ++index) {
-        char *value = NuStrIStr(params[index], "character=");
-        if (value != NULL) {
-            object = GetNamedGameObject(sys, value + sizeof("character=") - 1);
-        }
-    }
-    if (object != NULL) {
-        object->ai.locator = NULL;
-    }
-    return 1;
-}
-
-i32 Action_DynamicCameraCut(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params,
-                            i32 param_count, i32 first_time, float) {
-    NUVEC target_position = {1000000000.0f, 1000000000.0f, 1000000000.0f};
-    NUVEC camera_position = {1000000000.0f, 1000000000.0f, 1000000000.0f};
-    NUVEC camera_offset = {0.0f, 0.0f, 0.0f};
-    if (first_time != 0) {
-        i32 rotation_x = 0, rotation_y = 0, rotation_z = 0;
-        f32 start_time = 0.0f, blend_in_time = 0.0f, end_time = 1000000000.0f;
-        f32 blend_out_time = 0.0f, blend_time = 0.0f, hold_time = 0.0f, max_time = 0.0f;
-        i32 borders = 1, use_current_position = 0;
-        char mode = -1, interpolation = -1;
-        NUGSPLINE *spline = NULL;
-        char *target_locator = NULL, *target_character = NULL, *target_object = NULL, *camera_locator = NULL;
-        f32 range = 1.0f;
-        u32 flags = 0;
-        for (i32 index = 0; index < param_count; ++index) {
-            char *value;
-            if (NuStrICmp("use_current_campos", params[index]) == 0) {
-                flags |= 0x100;
-                use_current_position = 1;
-            } else if ((value = NuStrIStr(params[index], "attach_to_spline=")) != NULL) {
-                flags |= 0x2000;
-                spline = NuSplineFind(WORLD->current_gscn, value + 17);
-            } else if ((value = NuStrIStr(params[index], "spline_dist_offset=")) != NULL) {
-                flags |= 0x4000;
-                range = AIParamToFloat(processor, value + 17);
-            } else if ((value = NuStrIStr(params[index], "start_time=")) != NULL) {
-                flags |= 0x200;
-                start_time = AIParamToFloat(processor, value + 11);
-            } else if ((value = NuStrIStr(params[index], "blend_time=")) != NULL) {
-                flags |= 0x800;
-                blend_time = AIParamToFloat(processor, value + 11);
-            } else if ((value = NuStrIStr(params[index], "blend_in_time=")) != NULL) {
-                blend_in_time = AIParamToFloat(processor, value + 14);
-            } else if ((value = NuStrIStr(params[index], "blend_out_time=")) != NULL) {
-                blend_out_time = AIParamToFloat(processor, value + 15);
-            } else if ((value = NuStrIStr(params[index], "end_time=")) != NULL) {
-                flags |= 0x400;
-                end_time = AIParamToFloat(processor, value + 9);
-            } else if ((value = NuStrIStr(params[index], "max_time=")) != NULL) {
-                max_time = AIParamToFloat(processor, value + 9);
-            } else if ((value = NuStrIStr(params[index], "hold_time=")) != NULL) {
-                flags |= 0x1000;
-                hold_time = AIParamToFloat(processor, value + 10);
-            } else if ((value = NuStrIStr(params[index], "tgt_locator=")) != NULL) {
-                target_locator = value + 12;
-            } else if ((value = NuStrIStr(params[index], "tgt_character=")) != NULL) {
-                target_character = value + 14;
-            } else if ((value = NuStrIStr(params[index], "tgt_obj=")) != NULL) {
-                target_object = value + 8;
-            } else if ((value = NuStrIStr(params[index], "cam_locator=")) != NULL) {
-                camera_locator = value + 12;
-            } else if ((value = NuStrIStr(params[index], "range=")) != NULL) {
-                flags |= 1;
-                range = AIParamToFloat(processor, value + 6);
-            } else if ((value = NuStrIStr(params[index], "cont_roty=")) != NULL) {
-                flags |= 0x20;
-                rotation_y =
-                    static_cast<i32>(static_cast<i32>(AIParamToFloat(processor, value + 10)) * 182.0444488525390625f);
-            } else if ((value = NuStrIStr(params[index], "roty=")) != NULL) {
-                flags |= 0x4;
-                rotation_y =
-                    static_cast<i32>(static_cast<i32>(AIParamToFloat(processor, value + 5)) * 182.0444488525390625f);
-            } else if ((value = NuStrIStr(params[index], "cont_rotx=")) != NULL) {
-                flags |= 0x10;
-                rotation_x =
-                    static_cast<i32>(static_cast<i32>(AIParamToFloat(processor, value + 10)) * 182.0444488525390625f);
-            } else if ((value = NuStrIStr(params[index], "rotx=")) != NULL) {
-                flags |= 0x2;
-                rotation_x =
-                    static_cast<i32>(-static_cast<i32>(AIParamToFloat(processor, value + 5)) * 182.0444488525390625f);
-            } else if ((value = NuStrIStr(params[index], "cont_rotz=")) != NULL) {
-                flags |= 0x40;
-                rotation_z =
-                    static_cast<i32>(static_cast<i32>(AIParamToFloat(processor, value + 10)) * 182.0444488525390625f);
-            } else if ((value = NuStrIStr(params[index], "rotz=")) != NULL) {
-                flags |= 0x8;
-                rotation_z =
-                    static_cast<i32>(-static_cast<i32>(AIParamToFloat(processor, value + 5)) * 182.0444488525390625f);
-            } else if ((value = NuStrIStr(params[index], "campos_x=")) != NULL) {
-                camera_position.x = AIParamToFloat(processor, value + 9);
-            } else if ((value = NuStrIStr(params[index], "campos_y=")) != NULL) {
-                camera_position.y = AIParamToFloat(processor, value + 9);
-            } else if ((value = NuStrIStr(params[index], "campos_z=")) != NULL) {
-                camera_position.z = AIParamToFloat(processor, value + 9);
-            } else if ((value = NuStrIStr(params[index], "tgtpos_x=")) != NULL) {
-                target_position.x = AIParamToFloat(processor, value + 9);
-            } else if ((value = NuStrIStr(params[index], "tgtpos_y=")) != NULL) {
-                target_position.y = AIParamToFloat(processor, value + 9);
-            } else if ((value = NuStrIStr(params[index], "tgtpos_z=")) != NULL) {
-                target_position.z = AIParamToFloat(processor, value + 9);
-            } else if ((value = NuStrIStr(params[index], "dcampos_x=")) != NULL) {
-                camera_offset.x = AIParamToFloat(processor, value + 10);
-            } else if ((value = NuStrIStr(params[index], "dcampos_y=")) != NULL) {
-                camera_offset.y = AIParamToFloat(processor, value + 10);
-            } else if ((value = NuStrIStr(params[index], "dcampos_z=")) != NULL) {
-                camera_offset.z = AIParamToFloat(processor, value + 10);
-            } else if (NuStrICmp("no_borders", params[index]) == 0) {
-                borders = 0;
-            } else if (NuStrICmp("mode=follow", params[index]) == 0) {
-                mode = 0;
-            } else if (NuStrICmp("mode=static", params[index]) == 0) {
-                mode = 1;
-            } else if (NuStrICmp("linear", params[index]) == 0) {
-                interpolation = 0;
-            } else if (NuStrICmp("slowfastslow", params[index]) == 0) {
-                interpolation = 2;
-            } else if (NuStrICmp("slowfast", params[index]) == 0) {
-                interpolation = 1;
-            } else if (NuStrICmp("fastslowfast", params[index]) == 0) {
-                interpolation = 4;
-            } else if (NuStrICmp("fastslow", params[index]) == 0) {
-                interpolation = 3;
-            }
-        }
-        NUVEC *target = NULL;
-        if (target_locator != NULL) {
-            AILOCATOR *locator = AIPathFindLocator(system, target_locator);
-            if (locator != NULL)
-                target = &locator->position;
-        } else if (target_character != NULL) {
-            GameObject_s *object;
-            if (packet != NULL && packet->owner != NULL && NuStrICmp(target_character, "myself") == 0)
-                object = packet->owner->apiobj.objptr;
-            else
-                object = GetNamedGameObject(system, target_character);
-            if (object != NULL)
-                target = &object->apiobj.collision_position;
-        } else if (target_object != NULL) {
-            nuhspecial_s special;
-            if (NuSpecialFind(WORLD->current_gscn, &special, target_object, 1) != 0)
-                target = NuSpecialGetDrawPos(&special);
-        } else if (target_position.x != 1000000000.0f && target_position.y != 1000000000.0f &&
-                   target_position.z != 1000000000.0f) {
-            target = &target_position;
-        }
-        if (target != NULL)
-            flags |= 0x80;
-
-        i32 have_camera_position = 0;
-        if (use_current_position != 0) {
-            NUMTX *matrix = NuCameraGetMtx();
-            if (matrix != NULL) {
-                camera_position = *reinterpret_cast<NUVEC *>(&matrix->m30);
-                have_camera_position = 1;
-            }
-        } else if (camera_position.x != 1000000000.0f && camera_position.y != 1000000000.0f &&
-                   camera_position.z != 1000000000.0f) {
-            have_camera_position = 1;
-        } else if (camera_locator != NULL) {
-            AILOCATOR *locator = AIPathFindLocator(system, camera_locator);
-            if (locator != NULL) {
-                camera_position = locator->position;
-                have_camera_position = 1;
-            }
-        }
-        if (spline != NULL) {
-            PointAlongSpline(spline, 0.0f, &camera_position, NULL, NULL, 0);
-            if (mode == -1)
-                mode = 2;
-        } else if (have_camera_position != 0) {
-            flags |= 0x100;
-            NuVecAdd(&camera_position, &camera_position, &camera_offset);
-            if (mode == -1)
-                mode = 1;
-        } else {
-            if (target != NULL) {
-                camera_position.x = 0.0f;
-                camera_position.y = 0.0f;
-                camera_position.z = range;
-                NuVecRotateX(&camera_position, &camera_position, rotation_x);
-                NuVecRotateY(&camera_position, &camera_position, rotation_y);
-                NuVecAdd(&camera_position, &camera_position, target);
-            }
-            if (mode == -1)
-                mode = 0;
-        }
-        GameCameraMakeMiniCut3(flags, range, rotation_x, rotation_y, rotation_z, target, 0, &camera_position,
-                               start_time, blend_in_time, end_time, blend_out_time, blend_time, hold_time, max_time,
-                               borders, spline, mode, interpolation);
-    }
-    return 1;
-}
-
-i32 Action_CameraCut(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 param_count,
-                     i32 first_time, f32) {
-    NUVEC target_position = {1000000000.0f, 1000000000.0f, 1000000000.0f};
-    NUVEC camera_position = {1000000000.0f, 1000000000.0f, 1000000000.0f};
-    NUVEC camera_delta = {0.0f, 0.0f, 0.0f};
-    if (first_time == 0 || (param_count <= 0))
-        return 1;
-
-    i32 rotation_x = 0;
-    f32 range = 1.0f;
-    i32 rotation_y = 0;
-    char *target_locator = NULL;
-    char *target_character = NULL;
-    char *target_object = NULL;
-    char *camera_locator = NULL;
-    i32 follow_target = 0;
-    i32 borders = 1;
-    i32 use_current_camera = 0;
-    f32 start = 0.0f;
-    f32 end = 1000000000.0f;
-    f32 blend_in = 0.0f;
-    f32 blend_out = 0.0f;
-    for (i32 index = 0; index < param_count; ++index) {
-        char *value;
-        if (NuStrICmp("Reset", params[index]) == 0) {
-            GameCameraMakeMiniCut2(NULL, NULL, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-            return 1;
-        } else if (NuStrICmp("use_current_campos", params[index]) == 0) {
-            use_current_camera = 1;
-        } else if ((value = NuStrIStr(params[index], "start_time=")) != NULL) {
-            start = AIParamToFloat(processor, value + 11);
-        } else if (NuStrICmp("end_time=infinite", params[index]) == 0) {
-            end = 1000000000.0f;
-        } else if ((value = NuStrIStr(params[index], "end_time=")) != NULL) {
-            end = AIParamToFloat(processor, value + 9);
-        } else if ((value = NuStrIStr(params[index], "blend_in_time=")) != NULL) {
-            blend_in = AIParamToFloat(processor, value + 14);
-        } else if ((value = NuStrIStr(params[index], "blend_out_time=")) != NULL) {
-            blend_out = AIParamToFloat(processor, value + 15);
-        } else if ((value = NuStrIStr(params[index], "tgt_locator=")) != NULL) {
-            target_locator = value + 12;
-        } else if ((value = NuStrIStr(params[index], "tgt_character=")) != NULL) {
-            target_character = value + 14;
-        } else if ((value = NuStrIStr(params[index], "tgt_obj=")) != NULL) {
-            target_object = value + 8;
-        } else if ((value = NuStrIStr(params[index], "cam_locator=")) != NULL) {
-            camera_locator = value + 12;
-        } else if ((value = NuStrIStr(params[index], "range=")) != NULL) {
-            range = AIParamToFloat(processor, value + 6);
-        } else if ((value = NuStrIStr(params[index], "roty=")) != NULL) {
-            rotation_y = static_cast<i32>(AIParamToFloat(processor, value + 5)) * (65536 / 360.0f);
-        } else if ((value = NuStrIStr(params[index], "rotx=")) != NULL) {
-            rotation_x = -static_cast<i32>(AIParamToFloat(processor, value + 5)) * (65536 / 360.0f);
-        } else if (NuStrICmp(params[index], "FollowTgt") == 0) {
-            follow_target = 1;
-        } else if ((value = NuStrIStr(params[index], "dcampos_x=")) != NULL) {
-            camera_delta.x = AIParamToFloat(processor, value + 10);
-        } else if ((value = NuStrIStr(params[index], "dcampos_y=")) != NULL) {
-            camera_delta.y = AIParamToFloat(processor, value + 10);
-        } else if ((value = NuStrIStr(params[index], "dcampos_z=")) != NULL) {
-            camera_delta.z = AIParamToFloat(processor, value + 10);
-        } else if ((value = NuStrIStr(params[index], "campos_x=")) != NULL) {
-            camera_position.x = AIParamToFloat(processor, value + 9);
-        } else if ((value = NuStrIStr(params[index], "campos_y=")) != NULL) {
-            camera_position.y = AIParamToFloat(processor, value + 9);
-        } else if ((value = NuStrIStr(params[index], "campos_z=")) != NULL) {
-            camera_position.z = AIParamToFloat(processor, value + 9);
-        } else if ((value = NuStrIStr(params[index], "tgtpos_x=")) != NULL) {
-            target_position.x = AIParamToFloat(processor, value + 9);
-        } else if ((value = NuStrIStr(params[index], "tgtpos_y=")) != NULL) {
-            target_position.y = AIParamToFloat(processor, value + 9);
-        } else if ((value = NuStrIStr(params[index], "tgtpos_z=")) != NULL) {
-            target_position.z = AIParamToFloat(processor, value + 9);
-        } else if (NuStrICmp("no_borders", params[index]) == 0) {
-            borders = 0;
-        }
-    }
-
-    NUVEC *target;
-    if (target_locator != NULL) {
-        AILOCATOR *locator = AIPathFindLocator(system, target_locator);
-        if (locator == NULL)
-            return 1;
-        target = &locator->position;
-    } else if (target_character != NULL) {
-        GameObject_s *object;
-        if (packet != NULL && packet->owner != NULL && NuStrICmp(target_character, "myself") == 0)
-            object = packet->owner->apiobj.objptr;
-        else
-            object = GetNamedGameObject(system, target_character);
-        if (object == NULL)
-            return 1;
-        target = &object->apiobj.position;
-    } else if (target_object != NULL) {
-        nuhspecial_s special;
-        if (NuSpecialFind(WORLD->current_gscn, &special, target_object, 1) == 0)
-            return 1;
-        target = NuSpecialGetDrawPos(&special);
-        if (target == NULL)
-            return 1;
-    } else {
-        if (target_position.x == 1000000000.0f || target_position.y == 1000000000.0f ||
-            target_position.z == 1000000000.0f)
-            return 1;
-        target = &target_position;
-    }
-
-    bool have_camera = false;
-    if (use_current_camera != 0) {
-        NUMTX *matrix = NuCameraGetMtx();
-        if (matrix != NULL) {
-            camera_position = *reinterpret_cast<NUVEC *>(&matrix->m30);
-            NuVecAdd(&camera_position, &camera_position, &camera_delta);
-            have_camera = true;
-        }
-    } else if (camera_position.x != 1000000000.0f && camera_position.y != 1000000000.0f &&
-               camera_position.z != 1000000000.0f) {
-        have_camera = true;
-    } else if (camera_locator != NULL) {
-        AILOCATOR *locator = AIPathFindLocator(system, camera_locator);
-        if (locator != NULL) {
-            camera_position = locator->position;
-            have_camera = true;
-        }
-    }
-    if (!have_camera) {
-        // Orbit the target at the requested range.
-        camera_position.x = 0.0f;
-        camera_position.y = 0.0f;
-        camera_position.z = range;
-        NuVecRotateX(&camera_position, &camera_position, rotation_x);
-        NuVecRotateY(&camera_position, &camera_position, rotation_y);
-        NuVecAdd(&camera_position, &camera_position, target);
-    }
-    GameCameraMakeMiniCut2(&camera_position, target, 0, start, end, blend_in, blend_out, follow_target, 0, borders);
     return 1;
 }
 
