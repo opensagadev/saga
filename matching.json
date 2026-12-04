@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.42151,
+    "fuzzy_match_percent": 86.42587,
     "total_code": "4722419",
-    "matched_code": "778854",
-    "matched_code_percent": 16.492691,
+    "matched_code": "779855",
+    "matched_code_percent": 16.51389,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7623,
-    "matched_functions_percent": 56.638683,
+    "matched_functions": 7628,
+    "matched_functions_percent": 56.675827,
     "total_units": 1
   },
   "text": {
@@ -43139,7 +43139,7 @@
           "address": 5010576,
           "offset": 4120608,
           "size": 215,
-          "match_percent": 96.90196
+          "match_percent": 99.60784
         },
         {
           "name": "_Z13SpecialSfxAddi",
@@ -54937,7 +54937,7 @@
           "address": 2012208,
           "offset": 1122240,
           "size": 170,
-          "match_percent": 89.79592
+          "match_percent": 100.0
         },
         {
           "name": "_ZL20HatMachine_AddGizmosP10GIZMOSYS_siPvS1_",
@@ -58601,7 +58601,7 @@
           "address": 5097120,
           "offset": 4207152,
           "size": 153,
-          "match_percent": 61.43182
+          "match_percent": 100.0
         },
         {
           "name": "_Z15Collection_DrawP12COLLECTION_sfffP23APICHARACTERMODELLIST_sfi",
@@ -63180,7 +63180,7 @@
           "address": 4776928,
           "offset": 3886960,
           "size": 141,
-          "match_percent": 99.90566
+          "match_percent": 100.0
         },
         {
           "name": "_Z13Text_MakeTimefiiiPc",
@@ -63260,7 +63260,7 @@
           "address": 4783856,
           "offset": 3893888,
           "size": 101,
-          "match_percent": 86.80556
+          "match_percent": 99.888885
         },
         {
           "name": "_Z17GameDrawMenuEntryP6MENU_sPc",
@@ -115508,7 +115508,7 @@
           "address": 3277856,
           "offset": 2387888,
           "size": 413,
-          "match_percent": 79.53333
+          "match_percent": 100.0
         },
         {
           "name": "_ZN20NuSoundEffectDopplerC1Ev",
@@ -117396,7 +117396,7 @@
           "address": 3283296,
           "offset": 2393328,
           "size": 124,
-          "match_percent": 78.77419
+          "match_percent": 100.0
         },
         {
           "name": "_ZN20NuSoundMemoryManager11FreeAddressEPv",
