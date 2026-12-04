@@ -787,13 +787,6 @@ GIZSPINNER_s *GizSpinner_FindBySpecialName(void *world_ptr, char *name) {
     return NULL;
 }
 
-static void GizSpinner_PlayAnimation(GIZSPINNER_s *spinner, f32 speed) {
-    if (speed != 0.0f)
-        GameAnimSet_Play(spinner->anim_set, speed, 1);
-    else
-        GameAnimSet_Stop(spinner->anim_set);
-}
-
 i32 GizSpinner_GetState(GIZSPINNER_s *spinner) {
     i32 state = 0;
     if (GameAnimSet_IsAnimationReset(spinner->anim_set) == 0) {
@@ -886,40 +879,40 @@ int GizSpinner_Update(GIZSPINNER_s *spinner) {
                 spinner->rotation = static_cast<u16>(static_cast<f32>(spinner->previous_rotation) +
                                                      static_cast<f32>(difference) * blend);
             }
-        } else if (spinner->room_index != -1) {
-            const bool forward = spinner->room_index == 0x1e
-                                     ? (spinner->state_flags & SPINNER_STATE_INVERT_ANIMATION) == 0
-                                     : (spinner->state_flags & SPINNER_STATE_INVERT_ANIMATION) != 0;
-            if (forward) {
-                if (spinner->anim_set->state == GAMEANIMSET_STATE_AT_END)
-                    GameAnimSet_Stop(spinner->anim_set);
-                else
-                    GizSpinner_PlayAnimation(spinner, spinner->animation_speed);
-            } else {
-                if (GameAnimSet_IsAnimationReset(spinner->anim_set) != 0)
-                    GameAnimSet_Stop(spinner->anim_set);
-                else
-                    GizSpinner_PlayAnimation(spinner, -spinner->animation_speed);
-            }
-        } else if ((spinner->flags & SPINNER_RUNTIME_AUTO_RETURN) == 0 ||
-                   ((spinner->state_flags & 0x400) != 0 && spinner->anim_set->state == GAMEANIMSET_STATE_AT_END) ||
-                   spinner->field_0x090 > 0.0f) {
+        } else if (spinner->room_index == -1 &&
+                   ((spinner->flags & SPINNER_RUNTIME_AUTO_RETURN) == 0 ||
+                    ((spinner->state_flags & 0x400) != 0 && spinner->anim_set->state == GAMEANIMSET_STATE_AT_END) ||
+                    spinner->field_0x090 > 0.0f)) {
             GameAnimSet_Stop(spinner->anim_set);
             spinner->state_flags &= ~SPINNER_STATE_ROTATING;
-        } else if (spinner->field_0x090 > 0.0f) {
-            spinner->field_0x090 -= FRAMETIME;
-            GameAnimSet_Stop(spinner->anim_set);
-        } else if (GameAnimSet_IsAnimationReset(spinner->anim_set) != 0) {
-            GameAnimSet_Stop(spinner->anim_set);
         } else {
-            const i32 rotation_step =
-                static_cast<i32>(5461.0f * FRAMETIME * (spinner->return_speed / spinner->animation_speed));
-            const u32 direction = spinner->state_flags & (SPINNER_STATE_REVERSE | SPINNER_STATE_INVERT_ANIMATION);
-            if (direction == 0 || direction == (SPINNER_STATE_REVERSE | SPINNER_STATE_INVERT_ANIMATION))
-                spinner->rotation = static_cast<u16>(spinner->rotation + rotation_step);
+            f32 play_speed = 0.0f;
+            if (spinner->room_index != -1) {
+                const bool forward = spinner->room_index == 0x1e
+                                         ? (spinner->state_flags & SPINNER_STATE_INVERT_ANIMATION) == 0
+                                         : (spinner->state_flags & SPINNER_STATE_INVERT_ANIMATION) != 0;
+                if (forward) {
+                    if (spinner->anim_set->state != GAMEANIMSET_STATE_AT_END)
+                        play_speed = spinner->animation_speed;
+                } else if (GameAnimSet_IsAnimationReset(spinner->anim_set) == 0) {
+                    play_speed = -spinner->animation_speed;
+                }
+            } else if (spinner->field_0x090 > 0.0f) {
+                spinner->field_0x090 -= FRAMETIME;
+            } else if (GameAnimSet_IsAnimationReset(spinner->anim_set) == 0) {
+                const i32 rotation_step =
+                    static_cast<i32>(5461.0f * FRAMETIME * (spinner->return_speed / spinner->animation_speed));
+                const u32 direction = spinner->state_flags & (SPINNER_STATE_REVERSE | SPINNER_STATE_INVERT_ANIMATION);
+                if (direction == 0 || direction == (SPINNER_STATE_REVERSE | SPINNER_STATE_INVERT_ANIMATION))
+                    spinner->rotation = static_cast<u16>(spinner->rotation + rotation_step);
+                else
+                    spinner->rotation = static_cast<u16>(spinner->rotation - rotation_step);
+                play_speed = -spinner->return_speed;
+            }
+            if (play_speed != 0.0f)
+                GameAnimSet_Play(spinner->anim_set, play_speed, 1);
             else
-                spinner->rotation = static_cast<u16>(spinner->rotation - rotation_step);
-            GizSpinner_PlayAnimation(spinner, -spinner->return_speed);
+                GameAnimSet_Stop(spinner->anim_set);
         }
 
         NUMTX matrix;
