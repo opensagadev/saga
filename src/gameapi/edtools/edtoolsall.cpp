@@ -1321,7 +1321,9 @@ extern "C" {
 
 static void HSV2RGB(f32 hue, f32 saturation, f32 value, f32 *red, f32 *green, f32 *blue) {
     if (saturation == 0.0f) {
-        *red = *green = *blue = value;
+        *red = value;
+        *green = value;
+        *blue = value;
     } else {
         if (hue == 360.0f)
             hue = 0.0f;
