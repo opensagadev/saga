@@ -133,7 +133,7 @@ i32 Customiser_NextPieceLeft(CUSTOMISER *customiser, i32 index, i32 count, i32 u
             }
             if (available) {
                 if (!(customiser->piece_sets[category][index].availability_flags & 0x180) ||
-                    Game_100PercentComplete()) {
+                    Game_100PercentComplete() == 1) {
                     if (customiser->piece_available(&customiser->piece_sets[category][index]))
                         found = 1;
                     else
@@ -151,39 +151,41 @@ void Customiser_DrawAccessories(CUSTOMISER *customiser, GameObject_s *object, nu
     NUMTXVU0 matrix;
     NUMTXVU0 reflection;
     const i32 joint = object->apiobj.character_data->game_character->helmet_locator;
-    if (customiser != NULL && joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
-        const i32 side = object->id != customiser->character_ids[0];
-        i32 category = 0;
-        CUSTOMPIECERESOURCE *resource = Accessory[side];
-        do {
-            if (customiser->piece_counts[category] <= 0 || category == 2)
-                continue;
-            if (category == 0) {
-                const u16 *pieces = customiser->save[side].pieces;
-                if ((customiser->piece_sets[0][static_cast<u16>(pieces[0])].layer_flags & 0x20) != 0 ||
-                    (customiser->piece_sets[1][static_cast<u16>(pieces[1])].layer_flags & 1) != 0 ||
-                    object->field_0x108e != 0)
+    if (customiser != NULL) {
+        if (joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
+            const i32 side = object->id != customiser->character_ids[0];
+            i32 category = 0;
+            CUSTOMPIECERESOURCE *resource = Accessory[side];
+            do {
+                if (customiser->piece_counts[category] <= 0 || category == 2)
                     continue;
-            }
-
-            nuhspecial_s *special = &resource->special;
-            if (!NuSpecialExistsFn(special))
-                continue;
-
-            if (matrices != NULL)
-                matrix.mtx = matrices[joint];
-            else
-                matrix.mtx = object->joint_matrices[joint];
-            NuSpecialDrawAt(special, &matrix.mtx);
-            if (object->field_0x1088 != 0) {
-                if (MatrixReflection(&matrix.mtx, object->field_0x1087, object->field_0x1020,
-                                     WORLD->current_level->unknown_0cc, &reflection.mtx)) {
-                    NuRndrStartReflectionRender(0);
-                    NuSpecialDrawAt(special, &reflection.mtx);
-                    NuRndrEndReflectionRender();
+                if (category == 0) {
+                    const u16 *pieces = customiser->save[side].pieces;
+                    if ((customiser->piece_sets[0][static_cast<u16>(pieces[0])].layer_flags & 0x20) != 0 ||
+                        (customiser->piece_sets[1][static_cast<u16>(pieces[1])].layer_flags & 1) != 0 ||
+                        object->field_0x108e != 0)
+                        continue;
                 }
-            }
-        } while (++resource, ++category < 9);
+
+                nuhspecial_s *special = &resource->special;
+                if (!NuSpecialExistsFn(special))
+                    continue;
+
+                if (matrices != NULL)
+                    matrix.mtx = matrices[joint];
+                else
+                    matrix.mtx = object->joint_matrices[joint];
+                NuSpecialDrawAt(special, &matrix.mtx);
+                if (object->field_0x1088 != 0) {
+                    if (MatrixReflection(&matrix.mtx, object->field_0x1087, object->field_0x1020,
+                                         WORLD->current_level->unknown_0cc, &reflection.mtx)) {
+                        NuRndrStartReflectionRender(0);
+                        NuSpecialDrawAt(special, &reflection.mtx);
+                        NuRndrEndReflectionRender();
+                    }
+                }
+            } while (++resource, ++category < 9);
+        }
     }
 }
 
