@@ -118,16 +118,15 @@ static i32 GizSpinner_GetCurrentOutput(GIZSPINNER_s *spinner) {
     }
     f32 animation_length = spinner->primary_anim_obj->end_frame - spinner->primary_anim_obj->start_frame + 1.0f;
     f32 margin = animation_length / 40.0f;
-    i32 last_output = spinner->output_count - 1;
     f32 frame = spinner->primary_anim_obj->instance_animation->ltime;
-    for (i32 output = 0; output < last_output; ++output) {
+    for (i32 output = 0; output < spinner->output_count - 1; ++output) {
         f32 output_frame = spinner->output_points[output];
         if (margin + output_frame > frame && frame > output_frame - margin) {
             return output;
         }
     }
     if (animation_length + margin > frame && frame > animation_length - margin) {
-        return last_output;
+        return spinner->output_count - 1;
     }
     return -1;
 }
@@ -796,9 +795,9 @@ i32 GizSpinner_GetState(GIZSPINNER_s *spinner) {
     return state;
 }
 
-int GizSpinner_Update(GIZSPINNER_s *spinner) {
+void GizSpinner_Update(GIZSPINNER_s *spinner) {
     if (spinner == NULL || spinner->anim_set == NULL) {
-        return 0;
+        return;
     }
 
     const u32 old_flags = spinner->state_flags;
@@ -935,7 +934,6 @@ int GizSpinner_Update(GIZSPINNER_s *spinner) {
 
     spinner->room_index = -1;
     spinner->field_70 = GameAnimSet_GetCompletionRatio(spinner->anim_set);
-    return 0;
 }
 
 void GizSpinners_Update(void *world_ptr, void *, float) {

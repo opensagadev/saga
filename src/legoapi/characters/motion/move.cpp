@@ -701,10 +701,10 @@ static inline i32 ComboJump(GameObject_s *object) {
 
 static void FindIncomingThreats(GameObject_s *object) {
     void **animations = object->apiobj.character_model->model_data_b;
+    BOLT_s *bolt = NULL;
     if (HAS_BLOCK_ANIMS(animations))
-        object->incoming_bolt = FindIncomingBolt(object, 0, 0);
-    else
-        object->incoming_bolt = NULL;
+        bolt = FindIncomingBolt(object, 0, 0);
+    object->incoming_bolt = bolt;
     animations = object->apiobj.character_model->model_data_b;
     GameObject_s *melee = NULL;
     if (HAS_BLOCK_ANIMS(animations)) {
@@ -719,10 +719,10 @@ static void FindIncomingThreats(GameObject_s *object) {
         }
     }
     object->incoming_melee = melee;
+    GameObject_s *special = NULL;
     if (((object->apiobj.character_data->model_flags & 8) != 0 || object->id == id_BODYGUARD ||
          (object->id == id_IMPERIALGUARD)) &&
         HAS_BLOCK_ANIMS(animations)) {
-        GameObject_s *special = NULL;
         GameObject_s *target = Obj;
         for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++target) {
             if (target != object && (target->apiobj.field_0x1f8 & 0x1000) != 0 && target->apiobj.field_0x287 == 0 &&
@@ -733,9 +733,8 @@ static void FindIncomingThreats(GameObject_s *object) {
                 break;
             }
         }
-        object->incoming_special = special;
-    } else
-        object->incoming_special = NULL;
+    }
+    object->incoming_special = special;
     if (object->incoming_bolt == NULL && melee == NULL) {
         if (object->apiobj.field_0x27c == -1 || !HAS_BLOCK_ANIMS(animations))
             object->incoming_part = NULL;
@@ -1090,7 +1089,7 @@ static void MoveAnim_Check(GameObject_s *object) {
     if (GetAnimBlendMode() == 1)
         return;
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
-    i16 requested = packet.requested_animation;
+    i32 requested = packet.requested_animation;
     const i16 previous = packet.previous_animation;
 
     // Briefly hold the previous locomotion clip when switching between moving animations.
@@ -1121,8 +1120,8 @@ static void MoveAnim_Check(GameObject_s *object) {
                                                         : CHARACTER_ANIMATION_ALT_IDLE);
                 }
                 if (retain_previous) {
-                    packet.requested_animation = previous;
                     object->held_movement_animation = previous;
+                    packet.requested_animation = previous;
                 }
             }
         }
@@ -1132,10 +1131,10 @@ static void MoveAnim_Check(GameObject_s *object) {
     }
 
     // Briefly keep a moving clip when it is released back to idle.
-    requested = packet.requested_animation;
-    if (object->held_movement_animation == -1 && requested != previous && (ActionInfo[requested].flags & 7) != 0 &&
+    if (object->held_movement_animation == -1 && packet.requested_animation != previous &&
+        (ActionInfo[packet.requested_animation].flags & 7) != 0 &&
         (previous == CHARACTER_ANIMATION_IDLE || previous == CHARACTER_ANIMATION_ALT_IDLE) &&
-        (ActionInfo[requested].flags & 4) == 0) {
+        (ActionInfo[packet.requested_animation].flags & 4) == 0) {
         if (object->released_movement_animation != -1) {
             object->movement_animation_release_timer -= FRAMETIME;
             if (object->movement_animation_release_timer <= 0.0f)
@@ -1144,7 +1143,7 @@ static void MoveAnim_Check(GameObject_s *object) {
                 packet.requested_animation = object->released_movement_animation;
         } else {
             object->movement_animation_hold_timer = 0.1f;
-            if (packet.blending == 0 && (ActionInfo[requested].flags & 3) != 0) {
+            if (packet.blending == 0 && (ActionInfo[packet.requested_animation].flags & 3) != 0) {
                 packet.requested_animation = previous;
                 object->released_movement_animation = previous;
             }
@@ -2472,6 +2471,39 @@ void DrawOffsetCode(GameObject_s *obj, i32 param) {
     obj->render_offset = target;
 }
 
+static bool PreReset_ShouldSlideOff(GameObject_s *obj, u8 ground_flags) {
+    if (static_cast<i8>(obj->apiobj.field_0x1f8) >= 0 || VehicleArea != 0)
+        return false;
+    if (obj->field_0x7a5 == 0 &&
+        sPreReset1048Scale * obj->apiobj.character_data->game_character->jump_duration > obj->context_animation_timer)
+        return false;
+    const f32 input_magnitude = obj->pad_gamepad->input_magnitude;
+    if (input_magnitude > 0.0f) {
+        if ((ground_flags & 2) != 0 || obj->field_0x1084 == 0)
+            return false;
+    } else if ((obj->apiobj.velocity.x == 0.0f && obj->apiobj.velocity.z == 0.0f) || (ground_flags & 2) != 0 ||
+               obj->field_0x1084 == 0) {
+        return false;
+    }
+    if (!(obj->contact_normal.y > NuTrigTable[0x4000]) || !(NuTrigTable[0x3000] > obj->contact_normal.y))
+        return false;
+    const f32 min_drop = obj->apiobj.field_0x1e0 / sPreResetDivF * sPreResetMulG;
+    if (!(obj->apiobj.collision_min.y - obj->apiobj.field_0x218 > min_drop))
+        return false;
+    NUVEC dir;
+    if (!(input_magnitude > 0.0f)) {
+        dir.x = obj->apiobj.velocity.x;
+        dir.y = 0.0f;
+        dir.z = obj->apiobj.velocity.z;
+        NuVecNorm(&dir, &dir);
+    } else {
+        NuVecRotateY(&dir, &v001, obj->apiobj.movement_facing_angle);
+    }
+    return (obj->contact_position.x - obj->apiobj.position.x) * dir.x +
+               (obj->contact_position.z - obj->apiobj.position.z) * dir.z >
+           0.0f;
+}
+
 void PreResetCode(GameObject_s *obj) {
     u8 t23 = (u8)(obj->field_0xe23 & 0xf8);
     obj->field_0xe20 &= 0xef;
@@ -2526,88 +2558,22 @@ void PreResetCode(GameObject_s *obj) {
         }
 
         {
-            u8 al = obj->apiobj.field_0x27d;
+            const u8 ground_flags = obj->apiobj.field_0x27d;
             obj->movement_runtime_flags &= 0xfd;
             obj->action_tapped = 0;
             obj->field_0x1089 = 0;
 
-            if (al != 0) {
+            if (ground_flags != 0) {
                 obj->ground_contact_grace_timer = 0.2f;
             } else if (obj->ground_contact_grace_timer > 0.0f) {
                 obj->ground_contact_grace_timer -= FRAMETIME;
             }
 
-            if ((i8) static_cast<u8>(obj->apiobj.field_0x1f8) >= 0 || VehicleArea != 0) {
-                goto finish_dfd;
-            }
-
-            if (obj->field_0x7a5 == 0 && sPreReset1048Scale * obj->apiobj.character_data->game_character->jump_duration >
-                                             obj->context_animation_timer) {
-                goto finish_dfd;
-            }
-
-            {
-                f32 f28v = obj->pad_gamepad->input_magnitude;
-                if (f28v > 0.0f) {
-                    if ((al & 2) != 0) {
-                        goto finish_dfd;
-                    }
-                    if (obj->field_0x1084 == 0) {
-                        goto finish_dfd;
-                    }
-                } else {
-                    if (obj->apiobj.velocity.x == 0.0f && obj->apiobj.velocity.z == 0.0f) {
-                        goto finish_dfd;
-                    }
-                    if ((al & 2) != 0) {
-                        goto finish_dfd;
-                    }
-                    if (obj->field_0x1084 == 0) {
-                        goto finish_dfd;
-                    }
-                }
-
-                {
-                    f32 t1 = obj->contact_normal.y;
-                    if (!(t1 > NuTrigTable[0x4000])) {
-                        goto finish_dfd;
-                    }
-                    f32 t2 = NuTrigTable[0x3000];
-                    if (!(t2 > t1)) {
-                        goto finish_dfd;
-                    }
-                    t1 = obj->apiobj.field_0x1e0 / sPreResetDivF;
-                    f32 diff = obj->apiobj.collision_min.y - obj->apiobj.field_0x218;
-                    t1 *= sPreResetMulG;
-                    if (!(diff > t1)) {
-                        goto finish_dfd;
-                    }
-                    NUVEC dir;
-                    if (!(f28v > 0.0f)) {
-                        dir.x = obj->apiobj.velocity.x;
-                        dir.y = 0.0f;
-                        dir.z = obj->apiobj.velocity.z;
-                        NuVecNorm(&dir, &dir);
-                    } else {
-                        NuVecRotateY(&dir, &v001, obj->apiobj.movement_facing_angle);
-                    }
-                    if (!((obj->contact_position.x - obj->apiobj.position.x) * dir.x +
-                              (obj->contact_position.z - obj->apiobj.position.z) * dir.z >
-                          0.0f)) {
-                        goto finish_dfd;
-                    }
-                    obj->fall_acceleration_timer = 0.1f;
-                }
-            }
-            goto finish_e1e;
-
-        finish_dfd:
-            if (obj->fall_acceleration_timer > 0.0f) {
+            if (PreReset_ShouldSlideOff(obj, ground_flags))
+                obj->fall_acceleration_timer = 0.1f;
+            else if (obj->fall_acceleration_timer > 0.0f)
                 obj->fall_acceleration_timer -= FRAMETIME;
-            }
-            goto finish_e1e;
 
-        finish_e1e:
             GameObjectNearFloor(obj, 1.0f, &obj->nearby_floor_distance);
             obj->pre_reset_hover_height = GetHoverPosY(obj);
             {
@@ -4819,12 +4785,6 @@ static void PunchCode(GameObject_s *object, i32 pressed, i32 held, i32 require_t
                 object->context_flags &= ~0x80;
                 goto start_attack;
             }
-            if (object->force_target == NULL) {
-                goto check_blowup_target;
-            }
-        }
-        if (ComboOpponent_Behind != 0) {
-            goto behind_attack_reset;
         }
     } else {
         if (!object->apiobj.player_controlled && object->attack_override == 0 && object->use_action != 5) {
@@ -4832,11 +4792,9 @@ static void PunchCode(GameObject_s *object, i32 pressed, i32 held, i32 require_t
         }
     }
 
-check_blowup_target:
-    if (object->blowup_target != NULL && GizmoBlowUpOpponent_Behind != 0) {
-    behind_attack_reset:
+    if ((object->force_target != NULL && ComboOpponent_Behind != 0) ||
+        (object->blowup_target != NULL && GizmoBlowUpOpponent_Behind != 0)) {
         object->field_0x7a7 = -1;
-    behind_attack:
         object->context_animation = 0x94;
         object->combo_stage = 0;
         object->context_flags |= 0x80;
@@ -4864,7 +4822,10 @@ check_blowup_target:
                     object->context_flags &= ~0x80;
                     break;
                 case 4:
-                    goto behind_attack;
+                    object->context_animation = 0x94;
+                    object->combo_stage = 0;
+                    object->context_flags |= 0x80;
+                    break;
                 case 5:
                     object->context_animation = 0x64;
                     break;
@@ -8579,20 +8540,17 @@ void CableCode(GameObject_s *object, i32 special_pressed, f32) {
 }
 
 i32 DragBomb_UpdateHint(HINT_s *hint) {
-    if (VehicleArea == 0 || player == NULL)
-        return 0;
-    if ((player->apiobj.character_data->game_character->flags_090 & 0x400) == 0 ||
-        player->force_glow_candidate_kind == 0 || player->force_glow_candidate == NULL || player->force_glow_timer <= 0.0f)
-        return 0;
-    const i32 id = static_cast<GameObject_s *>(player->force_glow_candidate)->id;
-    if (hint->control_mode_ids[0] != 0x5ee) {
-        if (hint->control_mode_ids[0] == 0x28e) {
+    if (VehicleArea != 0 && player != NULL && (player->apiobj.character_data->game_character->flags_090 & 0x400) != 0 &&
+        player->force_glow_candidate_kind != 0 && player->force_glow_candidate != NULL &&
+        player->force_glow_timer > 0.0f) {
+        const i32 id = static_cast<GameObject_s *>(player->force_glow_candidate)->id;
+        if (hint->control_mode_ids[0] == 0x5ee) {
+            if (id == id_DRAGBOMB)
+                return 1;
+        } else if (hint->control_mode_ids[0] == 0x28e) {
             if (id != id_DRAGBOMB)
                 return 1;
         }
-    } else {
-        if (id == id_DRAGBOMB)
-            return 1;
     }
     return 0;
 }

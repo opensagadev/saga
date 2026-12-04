@@ -963,10 +963,10 @@ i32 GizPanel_UpdateHint(HINT_s *hint) {
     bool droid = false;
     i32 droid_type = -1;
     bool bountyhunter = false;
+    f32 distance;
     for (i32 index = 0; index < 8; ++index) {
         if (Player[index] == NULL)
             continue;
-        f32 distance;
         GIZPANEL_s *panel = GizPanel_FindNearest(WORLD, &Player[index]->apiobj.position, Player[index], &distance, 0);
         if (panel == NULL || panel->reserved_flag || panel->state || !panel->track_player)
             continue;
@@ -997,14 +997,13 @@ i32 GizPanel_UpdateHint(HINT_s *hint) {
             return hint->control_mode_ids[0] == 0x261;
         return hint->control_mode_ids[0] == 0x26a;
     }
-    if (droid) {
+    if (droid && (hint->control_mode_ids[0] == 0x25f || hint->control_mode_ids[0] == 0x624 ||
+                  hint->control_mode_ids[0] == 0x625)) {
         if (hint->control_mode_ids[0] == 0x624)
             return droid_type == 1 && FreePlay != 0 && AvailableToPlayer(0x30, -1, 0, 1) == 0;
-        if (hint->control_mode_ids[0] == 0x625 || hint->control_mode_ids[0] == 0x25f) {
-            if (hint->control_mode_ids[0] == 0x25f)
-                return LSW_HintConditions.tc14_present;
+        if (hint->control_mode_ids[0] == 0x625)
             return droid_type == 0 && FreePlay != 0 && AvailableToPlayer(0x50, -1, 0, 1) == 0;
-        }
+        return LSW_HintConditions.tc14_present;
     }
     return 0;
 }

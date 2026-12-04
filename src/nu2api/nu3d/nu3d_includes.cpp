@@ -650,20 +650,31 @@ NURAND texanim_rand;
 static bool TextureCondition(i32 condition, i32 texture, i32 value) {
     switch (condition) {
         case 0:
-            return texture == value;
+            if (texture == value)
+                return true;
+            break;
         case 1:
-            return texture < value;
+            if (texture < value)
+                return true;
+            break;
         case 2:
-            return texture > value;
+            if (texture > value)
+                return true;
+            break;
         case 3:
-            return texture <= value;
+            if (texture <= value)
+                return true;
+            break;
         case 4:
-            return texture >= value;
+            if (texture >= value)
+                return true;
+            break;
         case 5:
-            return texture != value;
-        default:
-            return false;
+            if (texture != value)
+                return true;
+            break;
     }
+    return false;
 }
 
 static VARIPTR fstack;
@@ -4233,6 +4244,15 @@ void OccluderSet::PrepareForQueries(numtx_s const *query, numtx_s const *project
     queries_prepared = true;
 }
 
+static float OccluderEdgeDistance(const NUVEC4 *start, const NUVEC4 *end, const NUVEC4 *point, float radius) {
+    NUVEC4 normal;
+    normal.y = -(end->x - start->x);
+    normal.x = end->y - start->y;
+    normal.z = normal.w = 0.0f;
+    NuVecNorm(reinterpret_cast<NUVEC *>(&normal), reinterpret_cast<NUVEC *>(&normal));
+    return (point->x - start->x) * normal.x + (point->y - start->y) * normal.y + 0.0f - radius;
+}
+
 bool OccluderSet::IsOccludedSphere(nuvec_s const *center, float radius) {
     if (!queries_prepared)
         return false;
@@ -4245,7 +4265,6 @@ bool OccluderSet::IsOccludedSphere(nuvec_s const *center, float radius) {
     projected.y /= projected.w;
     projected.z /= projected.w;
     float screen_radius = radius / projected.w;
-    NUVEC4 normal;
     for (i32 i = 0; i != limit; ++i) {
         if (indices[i] == 0xffffffffu)
             continue;
@@ -4259,35 +4278,19 @@ bool OccluderSet::IsOccludedSphere(nuvec_s const *center, float radius) {
         float winding = (v[1].y - v[0].y) * (v[2].x - v[0].x) - (v[1].x - v[0].x) * (v[2].y - v[0].y);
         NUVEC4 *start = &v[(!(winding > 0.0f)) * 3];
         NUVEC4 *end = &v[(winding <= 0.0f) + 1];
-        normal.y = -(end->x - start->x);
-        normal.x = end->y - start->y;
-        normal.z = normal.w = 0.0f;
-        NuVecNorm(reinterpret_cast<NUVEC *>(&normal), reinterpret_cast<NUVEC *>(&normal));
-        if ((projected.x - start->x) * normal.x + (projected.y - start->y) * normal.y + 0.0f - screen_radius < 0.0f)
+        if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
             continue;
         start = &v[(!(winding > 0.0f)) + 1];
         end = &v[(winding > 0.0f) + 1];
-        normal.y = -(end->x - start->x);
-        normal.x = end->y - start->y;
-        normal.z = normal.w = 0.0f;
-        NuVecNorm(reinterpret_cast<NUVEC *>(&normal), reinterpret_cast<NUVEC *>(&normal));
-        if ((projected.x - start->x) * normal.x + (projected.y - start->y) * normal.y + 0.0f - screen_radius < 0.0f)
+        if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
             continue;
         start = &v[(winding > 0.0f) + 1];
         end = &v[(winding > 0.0f) * 3];
-        normal.x = end->y - start->y;
-        normal.y = -(end->x - start->x);
-        normal.z = normal.w = 0.0f;
-        NuVecNorm(reinterpret_cast<NUVEC *>(&normal), reinterpret_cast<NUVEC *>(&normal));
-        if ((projected.x - start->x) * normal.x + (projected.y - start->y) * normal.y + 0.0f - screen_radius < 0.0f)
+        if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
             continue;
         start = &v[(winding > 0.0f) * 3];
         end = &v[(!(winding > 0.0f)) * 3];
-        normal.x = end->y - start->y;
-        normal.y = -(end->x - start->x);
-        normal.z = normal.w = 0.0f;
-        NuVecNorm(reinterpret_cast<NUVEC *>(&normal), reinterpret_cast<NUVEC *>(&normal));
-        if ((projected.x - start->x) * normal.x + (projected.y - start->y) * normal.y + 0.0f - screen_radius < 0.0f)
+        if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
             continue;
         return true;
     }
@@ -10417,18 +10420,18 @@ extern "C" void NuTexAnimEnvProc(nutexanimenv_s *env) {
             // Each texture opcode commits the material and yields.
             case 0:
                 env->texture_index = program->instructions[env->instruction_index + 1];
-                env->instruction_index += 2;
                 material->tex_id = env->texture_ids[env->texture_index];
                 material->shader_desc.diffuse_map_tex_id[0] = env->texture_ids[env->texture_index] & 0x7fff;
+                env->instruction_index += 2;
                 env->wait_remaining += env->wait_base;
                 if (env->wait_random != 0)
                     env->wait_remaining += NuRand(&texanim_rand) % env->wait_random;
                 break;
             case 1:
                 env->texture_index = NuRand(&texanim_rand) % program->instructions[env->instruction_index + 1];
-                env->instruction_index += 2;
                 material->tex_id = env->texture_ids[env->texture_index];
                 material->shader_desc.diffuse_map_tex_id[0] = env->texture_ids[env->texture_index] & 0x7fff;
+                env->instruction_index += 2;
                 env->wait_remaining += env->wait_base;
                 if (env->wait_random != 0)
                     env->wait_remaining += NuRand(&texanim_rand) % env->wait_random;
@@ -10440,9 +10443,9 @@ extern "C" void NuTexAnimEnvProc(nutexanimenv_s *env) {
                 if (texture > program->instructions[env->instruction_index + 3])
                     texture = program->instructions[env->instruction_index + 3];
                 env->texture_index = texture;
-                env->instruction_index += 4;
                 material->tex_id = env->texture_ids[env->texture_index];
                 material->shader_desc.diffuse_map_tex_id[0] = env->texture_ids[env->texture_index] & 0x7fff;
+                env->instruction_index += 4;
                 env->wait_remaining += env->wait_base;
                 if (env->wait_random != 0)
                     env->wait_remaining += NuRand(&texanim_rand) % env->wait_random;
@@ -10451,16 +10454,16 @@ extern "C" void NuTexAnimEnvProc(nutexanimenv_s *env) {
             case 3: {
                 i32 range = program->instructions[env->instruction_index + 2] -
                             program->instructions[env->instruction_index + 1];
-                i32 texture = NuRand(&texanim_rand) % (range + 1);
-                texture += program->instructions[env->instruction_index + 1] + env->texture_index;
+                i32 texture = NuRand(&texanim_rand) % (range + 1) + program->instructions[env->instruction_index + 1] +
+                              env->texture_index;
                 if (texture < program->instructions[env->instruction_index + 3])
                     texture = program->instructions[env->instruction_index + 3];
                 if (texture > program->instructions[env->instruction_index + 4])
                     texture = program->instructions[env->instruction_index + 4];
                 env->texture_index = texture;
-                env->instruction_index += 5;
                 material->tex_id = env->texture_ids[env->texture_index];
                 material->shader_desc.diffuse_map_tex_id[0] = env->texture_ids[env->texture_index] & 0x7fff;
+                env->instruction_index += 5;
                 env->wait_remaining += env->wait_base;
                 if (env->wait_random != 0)
                     env->wait_remaining += NuRand(&texanim_rand) % env->wait_random;
@@ -10529,7 +10532,8 @@ extern "C" void NuTexAnimEnvProc(nutexanimenv_s *env) {
                 for (nutexanimlist_s *list = ntal_first; list != NULL; list = list->next) {
                     for (nutexanim_s *anim = list->first; anim != NULL; anim = anim->next) {
                         nutexanimenv_s *other = anim->env;
-                        if (other == NULL || other == env || other->program == NULL)
+                        if (other == env || other == NULL || other->program == NULL ||
+                            other->program->label_count == 0)
                             continue;
                         for (i32 i = 0; i < other->program->label_count; ++i) {
                             if (other->program->label_ids[i] == label) {
@@ -16406,9 +16410,10 @@ nudisplaylistitem_s *NuDisplayListCreateMtlDlist(nudisplaylistitem_s * /*item*/,
 
     out->type = 0x85;
     out->id = kItemId_Next;
-    out->next = out + 7;
+    const i32 clut_id = mtl->tex_id;
+    out->link = out + 7;
 
-    NuDisplayListAddClut(out + 1, mtl->tex_id);
+    NuDisplayListAddClut(out + 1, clut_id);
     NuDisplayListAddTexture(out + 2, mtl->tex_id);
     NuDisplayListAddMaterialState(out + 3, mtl);
     NuDisplayListAddMicrocode(out + 4, mtl);
@@ -16416,9 +16421,9 @@ nudisplaylistitem_s *NuDisplayListCreateMtlDlist(nudisplaylistitem_s * /*item*/,
 
     out[6].type = 0x8b;
     out[6].id = kItemId_Next;
-    out[6].next = out + 7;
     out[7].type = kItemType_Terminator;
     out[7].id = kItemId_Ret;
+    out[6].link = out + 7;
     out[7].next = nullptr;
 
     return out;
@@ -16553,7 +16558,7 @@ void DisplayListLinkDynamicMtls(void) {
                     }
                 }
             } else {
-                mgr->dyn_mtl_dlist.sort_pris[sp_idx].items = static_cast<nudisplaylistitem_s *>(mtl_item[7].next);
+                mgr->dyn_mtl_dlist.sort_pris[sp_idx].items = mtl_item[7].link;
                 mtl_item[7].type = kItemType_Terminator;
                 mtl_item[7].id = kItemId_Ret;
                 mtl_item[7].next = nullptr;
@@ -16744,7 +16749,7 @@ void DisplayListLinkDynamicMtls(void) {
             if (insert != 0 && MtlSortKey(mgr->dyn_mtl_dlist.mtls[insert - 1]) == key) {
                 // Splice after previous material's block.
                 auto *anchor = mgr->dyn_mtl_dlist.mtls[insert - 1]->display_list->mtl_item;
-                auto *follow = static_cast<nudisplaylistitem_s *>(anchor[7].next);
+                auto *follow = anchor[7].link;
                 items[7].type = kItemType_Link;
                 items[7].id = kItemId_Next;
                 items[7].next = follow;
@@ -17851,7 +17856,7 @@ extern "C" {
                 do {
                     DisplayListPrintItem(item, item_index, depth, state, 0);
                     if (item->id == 1) {
-                        item = static_cast<NUDISPLAYLISTITEM *>(item->next);
+                        item = item->link;
                     } else {
                         ++item;
                     }
@@ -17876,7 +17881,7 @@ extern "C" {
                     do {
                         DisplayListPrintItem(item, item_index, depth, state, 0);
                         if (item->id == 1) {
-                            item = static_cast<NUDISPLAYLISTITEM *>(item->next);
+                            item = item->link;
                         } else {
                             ++item;
                         }
@@ -17898,7 +17903,7 @@ extern "C" void NuDisplayListDebugToFile(NUDISPLAYLISTITEM *item, i32 file) {
         do {
             DisplayListPrintItem(item, index, 0, nullptr, file);
             if (item->id == kItemId_Next)
-                item = (NUDISPLAYLISTITEM *)item->next;
+                item = item->link;
             else
                 ++item;
             ++index;
@@ -17935,7 +17940,7 @@ extern "C" void NuDisplayListCaptureSortPriority(nusortpri_s *sort_pri) {
     while (true) {
         DisplayListPrintItem(item, idx, 0, nullptr, fh);
         if (item->id == kItemId_Next) {
-            item = static_cast<nudisplaylistitem_s *>(item->next);
+            item = item->link;
         } else {
             ++item;
         }
@@ -18653,7 +18658,7 @@ extern "C" void NuDisplayListExecute(nudisplaylistitem_s *item, const nudl_handl
     for (;;) {
         switch (item->id) {
             case kItemId_Next:
-                item = static_cast<nudisplaylistitem_s *>(item->next);
+                item = item->link;
                 break;
             case kItemId_Cnt:
                 ++item;
@@ -18806,7 +18811,7 @@ extern "C" NUDLDLISTSCENE *NuDisplaySceneClone(NUDLDLISTSCENE *source, VARIPTR *
                 }
                 break;
             case 0x85:
-                item->next = scene->items + (static_cast<NUDISPLAYLISTITEM *>(source->items[i].next) - source->items);
+                item->next = scene->items + (source->items[i].link - source->items);
                 break;
         }
     }
@@ -19776,18 +19781,13 @@ extern "C" void NuGScnRndr(NUGSCN *scene) {
 }
 
 void NuDynamicLight::addShadowCasterScene(nugscn_s *scene) {
-    if (render_set_count > 0) {
-        RenderSet *current = render_sets;
-        RenderSet *end = render_sets + render_set_count;
-        for (; current != end; ++current) {
-            RenderSet &set = *current;
-            set.scene_cursor[0] = NULL;
-            set.scene_first[0] = NULL;
-            set.scene_end[0] = NULL;
-            set.scene_cursor[1] = NULL;
-            set.scene_first[1] = NULL;
-            set.scene_end[1] = NULL;
-        }
+    for (i32 i = 0; i < render_set_count; ++i) {
+        render_sets[i].scene_cursor[0] = NULL;
+        render_sets[i].scene_first[0] = NULL;
+        render_sets[i].scene_end[0] = NULL;
+        render_sets[i].scene_cursor[1] = NULL;
+        render_sets[i].scene_first[1] = NULL;
+        render_sets[i].scene_end[1] = NULL;
     }
     NUDLDLISTSCENE *dl = scene->display_list;
     i32 instance = 0;

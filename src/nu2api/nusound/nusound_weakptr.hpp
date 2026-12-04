@@ -196,6 +196,10 @@ template <typename T> void NuSoundWeakPtr<T>::Set(T *ptr) {
     NuSoundWeakPtrListNode::sPtrListLock.Unlock();
 }
 
+// Set is instantiated once, in nusound_weakptr.cpp; every other user calls it.
+class NuSoundBufferCallback;
+extern template class NuSoundWeakPtr<NuSoundBufferCallback>;
+
 // Builds a weak pointer whose target is registered in place (Assign) rather
 // than through the out-of-line Set; used when a temporary callback pointer is
 // handed straight to RequestBuffer.
