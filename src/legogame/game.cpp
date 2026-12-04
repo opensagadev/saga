@@ -2891,7 +2891,7 @@ void PartKill_ForceThrow(PART_s *part, i32) {
     if (part_debris != -1)
         AddPartDebris(WORLD->part_debris_sys, part_debris, &part->position);
     NewRumbleAllPlayers(0.7f, 0.0f, 0, 0);
-    GameCam_Judder(GameCam, qrand() > 0x7fff ? -0.4f : 0.4f, 2, NULL);
+    GameCam_Judder(GameCam, qrand() < 0x8000 ? 0.4f : -0.4f, 2, NULL);
     GameCam_NewShake(GameCam, 0.6f, 0.6f, 1.0f);
     PlaySfx("Explode1", &part->position);
 }

@@ -1650,7 +1650,7 @@ static void JediLightCode(GameObject_s *object) {
             rtlDynamicEnable(object->dynamic_light_id, 1);
             f32 radius = 3.0f * object->sabre_collision_radius * object->weapon_scale * object->apiobj.field_0xa8;
             rtlDynamicSetRadii(object->dynamic_light_id, radius + 0.25f, radius + 0.5f);
-            f32 brightness = qrand() < 0x8000 ? 0.003921569f : 0.007843138f;
+            f32 brightness = qrand() > 0x7fff ? 0.007843138f : 0.003921569f;
             i32 blade = -1;
             if (object->apiobj.field_0x27c != -1 && Cheat_IsOn(0x19))
                 blade = 0;
