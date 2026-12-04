@@ -159,12 +159,12 @@ static i32 PlayerButton_UpdateHint(HINT_s *hint) {
     if (WORLD == NULL || WORLD->area == HUB_ADATA || VehicleArea != 0)
         return 0;
     switch (hint->control_mode_ids[0]) {
-        case 0x5f4:
-            if (FreePlay == 0)
-                return 1;
-            break;
         case 0x5f5:
             if (FreePlay != 0)
+                return 1;
+            break;
+        case 0x5f4:
+            if (FreePlay == 0)
                 return 1;
             break;
     }
