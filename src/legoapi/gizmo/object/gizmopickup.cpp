@@ -56,6 +56,7 @@
 #include "nu2api/nu3d/nucamera.h"
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/numath/numtx.h"
+#include "nu2api/numath/nuvu0.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/nuhgobj.h"
 #include <stdio.h>
@@ -379,43 +380,36 @@ void EndScoreMessage(GAMEMESSAGE_s *message) {
         }
     } else {
         const i8 player_index = static_cast<i8>(data->field_0xfd);
-        if (static_cast<u8>(player_index) > 1 || Player[player_index] == NULL ||
-            Player[player_index]->coinpacket == NULL) {
-            goto play_counter_sound;
-        }
+        if (static_cast<u8>(player_index) <= 1 && Player[player_index] != NULL &&
+            Player[player_index]->coinpacket != NULL) {
+            GameObject_s *object = Player[player_index];
+            COINPACKET *packet = object->coinpacket;
+            const u32 old_coins = packet->coins;
+            if (static_cast<i16>(data->icon) != -1) {
+                packet->lastcoin = data->icon;
+            }
 
-        GameObject_s *object = Player[player_index];
-        COINPACKET *packet = object->coinpacket;
-        const u32 old_coins = packet->coins;
-        if (static_cast<i16>(data->icon) != -1) {
-            packet->lastcoin = data->icon;
+            if (BonusWinner == -1) {
+                IncreaseScore(&packet->coins, data->score, 1);
+                packet = object->coinpacket;
+                packet->scale = 1.5f;
+            }
+            if (BuildUpDone == 0) {
+                BuildUpScale = 1.5f;
+            }
+            if (Arcade != 0) {
+                Arcade_CoinCollected(static_cast<i8>(data->field_0xfd), &packet->coins, old_coins);
+            } else if (BonusArea != 0 && BonusWinner == -1 && packet->coins > 999999) {
+                packet->coins = 1000000;
+                SetBonusWinner(static_cast<i8>(data->field_0xfd));
+                BonusWinFlag = 0;
+                NewMenu(31, -1, -1);
+                PlaySfx("MK-Panel", NULL);
+                ResetGameMessages();
+            }
         }
-
-        if (BonusWinner == -1) {
-            IncreaseScore(&packet->coins, data->score, 1);
-            packet = object->coinpacket;
-            packet->scale = 1.5f;
-        }
-        if (BuildUpDone == 0) {
-            BuildUpScale = 1.5f;
-        }
-        if (Arcade != 0) {
-            Arcade_CoinCollected(static_cast<i8>(data->field_0xfd), &packet->coins, old_coins);
-            goto play_counter_sound;
-        }
-        if (BonusArea == 0 || BonusWinner != -1 || packet->coins <= 999999) {
-            goto play_counter_sound;
-        }
-
-        packet->coins = 1000000;
-        SetBonusWinner(static_cast<i8>(data->field_0xfd));
-        BonusWinFlag = 0;
-        NewMenu(31, -1, -1);
-        PlaySfx("MK-Panel", NULL);
-        ResetGameMessages();
     }
 
-play_counter_sound:
     if (DoubleScoreTime > 0.0f) {
         PlayRepeatSfx("Counter", -1, 0.0f, 2, 0.1f, NULL);
     } else {
