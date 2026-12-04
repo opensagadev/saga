@@ -624,8 +624,8 @@ static i32 Levers_Load(void *world_ptr, void *) {
             EdFileReadNuVec(&world->levers[index].target_offset);
             world->levers[index].target_indicator_scale = EdFileReadFloat();
         } else {
-            world->levers[index].target_offset.x = 0.0f;
             world->levers[index].target_offset.y = 0.0f;
+            world->levers[index].target_offset.x = 0.0f;
             world->levers[index].target_offset.z = -0.1441f;
             world->levers[index].target_indicator_scale = 1.0f;
         }
