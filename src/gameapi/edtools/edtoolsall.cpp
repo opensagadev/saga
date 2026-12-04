@@ -2426,12 +2426,13 @@ extern "C" {
             eduiDrawLine(hue_x, y << 3, hue_x, ((y + main_height) << 3) - 8, 0x80ffffff, uimtls[0]);
         }
         i32 bar_height = width / 8;
-        f32 full_red, full_green, full_blue;
-        HSV2RGB(picker->hue, 1.0f, picker->value, &full_red, &full_green, &full_blue);
-        i32 grey_byte = static_cast<i32>(picker->value * 255.0f);
-        i32 grey = (grey_byte << 16) + (grey_byte << 8) + grey_byte + static_cast<i32>(0x80000000u);
-        i32 full = (static_cast<i32>(full_blue * 255.0f) << 16) + (static_cast<i32>(full_green * 255.0f) << 8) +
-                   static_cast<i32>(full_red * 255.0f) + static_cast<i32>(0x80000000u);
+        f32 red, green, blue;
+        HSV2RGB(picker->hue, 1.0f, picker->value, &red, &green, &blue);
+        i32 full = (static_cast<i32>(blue * 255.0f) << 16) + (static_cast<i32>(green * 255.0f) << 8) +
+                   static_cast<i32>(red * 255.0f) + static_cast<i32>(0x80000000u);
+        HSV2RGB(picker->hue, 0.0f, picker->value, &red, &green, &blue);
+        i32 grey = (static_cast<i32>(blue * 255.0f) << 16) + (static_cast<i32>(green * 255.0f) << 8) +
+                   static_cast<i32>(red * 255.0f) + static_cast<i32>(0x80000000u);
         i32 colours[4] = {grey, full, grey, full};
         i32 saturation_y = y + main_height;
         i32 left = static_cast<i32>(0.0f * (width << 4));
@@ -2449,7 +2450,6 @@ extern "C" {
                               uimtls[0]);
             }
         }
-        f32 red, green, blue;
         HSV2RGB(picker->hue, picker->saturation, picker->value, &red, &green, &blue);
         i32 selected = (static_cast<i32>(blue * 255.0f) << 16) + (static_cast<i32>(green * 255.0f) << 8) +
                        static_cast<i32>(red * 255.0f) + static_cast<i32>(0x80000000u);
@@ -2475,13 +2475,10 @@ extern "C" {
         }
         eduiFntPrintEx(edui_font, (x * 2 + width) << 3, (y << 3) + baseline, 64, item->text);
         f32 red, green, blue;
-        if (item->type != 7) {
-            red = clipg;
-            green = clipg;
-            blue = clipg;
-        } else {
+        if (item->type != 7)
+            HSV2RGB(0.0f, 0.0f, clipg, &red, &green, &blue);
+        else
             HSV2RGB(cliph, clips, clipv, &red, &green, &blue);
-        }
         u32 colour = (static_cast<i32>(blue * 255.0f) << 16) + (static_cast<i32>(green * 255.0f) << 8) +
                      static_cast<i32>(red * 255.0f) + 0x80000000u;
         i32 colours[4] = {static_cast<i32>(colour), static_cast<i32>(colour), static_cast<i32>(colour),

@@ -1653,6 +1653,7 @@ namespace {
                                            source->normals[1].y * source->normals[1].y * TerI->object_scale_sq +       \
                                            source->normals[1].z * source->normals[1].z);                               \
                 const f32 inverse_length = length == 0.0f ? 0.0f : 1.0f / length;                                      \
+                scale_candidate = &ScaleTerrain[scale_writer->scaled_shape_count];                                     \
                 scale_candidate->normals[1].x = source->normals[1].x * inverse_length;                                 \
                 scale_candidate->normals[1].y = source->normals[1].y * TerI->object_scale * inverse_length;            \
                 scale_candidate->normals[1].z = source->normals[1].z * inverse_length;                                 \
@@ -1664,6 +1665,7 @@ namespace {
                                        source->normals[0].y * source->normals[0].y * TerI->object_scale_sq +           \
                                        source->normals[0].z * source->normals[0].z);                                   \
             const f32 inverse_length = length == 0.0f ? 0.0f : 1.0f / length;                                          \
+            scale_candidate = &ScaleTerrain[scale_writer->scaled_shape_count];                                         \
             scale_candidate->normals[0].x = source->normals[0].x * inverse_length;                                     \
             scale_candidate->normals[0].y = source->normals[0].y * TerI->object_scale * inverse_length;                \
             scale_candidate->normals[0].z = source->normals[0].z * inverse_length;                                     \
@@ -7486,7 +7488,7 @@ extern "C" {
             Music.resume_track = static_cast<i16>(track);
             Music.queued_track = static_cast<i16>(track);
             Music.requested_track = static_cast<i16>(track);
-            reinterpret_cast<u8 *>(&Music)[Music.primary_stream + 0x12] = 0;
+            Music.stream_status_delay[Music.primary_stream] = 0;
             if (Music.transition_frames < 64 && Music.state != MUSIC_PLAYBACK_STOPPED) {
                 Music.pause_requested = true;
             } else {
@@ -7503,7 +7505,7 @@ extern "C" {
             Music.queued_track = static_cast<i16>(track);
             Music.requested_track = static_cast<i16>(track);
             Music.state = MUSIC_PLAYBACK_DUAL_STREAM;
-            reinterpret_cast<u8 *>(&Music)[Music.primary_stream + 0x12] = 0;
+            Music.stream_status_delay[Music.primary_stream] = 0;
             if (Music.transition_frames >= 64) {
                 Music.pause_requested = false;
                 MusicPlayStream(Music.primary_stream, track, Music.seek_offset);
@@ -7798,21 +7800,10 @@ extern "C" void MusicSeekOffset(i32 track, f32 seek_offset) {
         Music.queued_track = Music.current_track;
         Music.current_track = static_cast<i16>(track);
 
-        i32 requested;
-        i32 stream;
-        i16 primary_stream;
-        if (Music.state == MUSIC_PLAYBACK_STOPPED) {
-            requested = Music.requested_track;
-            primary_stream = Music.primary_stream;
-            stream = primary_stream;
-            Music.stream_status_delay[stream] = 0;
-            if (requested == track)
-                goto flip_primary_stream;
-            goto start_primary_music;
-        } else if (mode != 1 && NUSOUND_STREAM_3 != -1) {
-            requested = Music.requested_track;
+        if (Music.state != MUSIC_PLAYBACK_STOPPED && mode != 1 && NUSOUND_STREAM_3 != -1) {
+            i32 requested = Music.requested_track;
             Music.primary_stream = 1 - Music.primary_stream;
-            stream = Music.primary_stream;
+            i32 stream = Music.primary_stream;
             Music.stream_status_delay[stream] = 0;
             if (requested == track && !Music.pause_requested) {
                 Music.state = static_cast<MusicPlaybackState>((mode == 3) * 2 + 7);
@@ -7823,31 +7814,25 @@ extern "C" void MusicSeekOffset(i32 track, f32 seek_offset) {
                 PlayAMusic(stream, track, 0, 0);
             }
             Music.transition = 0.0f;
-            goto clear_music_flags;
         } else {
-            requested = Music.requested_track;
-            primary_stream = Music.primary_stream;
-            stream = primary_stream;
+            i32 requested = Music.requested_track;
+            i32 stream = Music.primary_stream;
             Music.stream_status_delay[stream] = 0;
-            if (requested != track || Music.state == MUSIC_PLAYBACK_DUAL_STREAM)
-                goto start_primary_music;
+            if (requested == track && Music.state != MUSIC_PLAYBACK_DUAL_STREAM) {
+                Music.primary_stream = 1 - stream;
+                stream = Music.primary_stream;
+            }
+            NuSound3StopStereoStream(1 - stream);
+            if (Music.requested_track == track && !Music.pause_requested &&
+                NuSound3GetStereoStreamStatus(Music.primary_stream) != NUSOUND_STEREO_STREAM_FINISHED) {
+                NuSound3ResumeStereoStream(Music.primary_stream);
+                NuSound3SetStereoStreamVolume(Music.primary_stream, static_cast<i32>(g_music[track].index * MusicVolume));
+            } else {
+                PlayAMusic(Music.primary_stream, track, static_cast<i32>(g_music[track].index * MusicVolume), 0);
+            }
+            Music.transition = 1.0f;
+            Music.state = MUSIC_PLAYBACK_ACTIVE;
         }
-
-    flip_primary_stream:
-        Music.primary_stream = 1 - primary_stream;
-        stream = Music.primary_stream;
-    start_primary_music:
-        NuSound3StopStereoStream(1 - stream);
-        if (Music.requested_track == track && !Music.pause_requested &&
-            NuSound3GetStereoStreamStatus(Music.primary_stream) != NUSOUND_STEREO_STREAM_FINISHED) {
-            NuSound3ResumeStereoStream(Music.primary_stream);
-            NuSound3SetStereoStreamVolume(Music.primary_stream, static_cast<i32>(g_music[track].index * MusicVolume));
-        } else {
-            PlayAMusic(Music.primary_stream, track, static_cast<i32>(g_music[track].index * MusicVolume), 0);
-        }
-        Music.transition = 1.0f;
-        Music.state = MUSIC_PLAYBACK_ACTIVE;
-    clear_music_flags:
         Music.requested_track = -1;
         Music.pause_requested = false;
         Music.restore_requested = false;
@@ -7950,13 +7935,7 @@ extern "C" void SoundUpdate(float frame_time) {
             } else {
                 if (NuSound3GetStereoStreamStatus(1 - Music.primary_stream) == NUSOUND_STEREO_STREAM_FINISHED) {
                     Music.resume_frames = 0;
-                } else {
-                    if (Music.resume_frames <= 0x3f) {
-                        ++Music.resume_frames;
-                        if (Music.resume_frames <= 8) {
-                            goto update_secondary_stream;
-                        }
-                    }
+                } else if (Music.resume_frames > 0x3f || ++Music.resume_frames > 8) {
                     if (Music.current_track != -1 && Music.state != MUSIC_PLAYBACK_DUAL_STREAM_PENDING &&
                         NuSound3GetStereoStreamStatus(Music.primary_stream) != NUSOUND_STEREO_STREAM_FINISHED &&
                         !Music.pause_requested) {
@@ -7979,7 +7958,6 @@ extern "C" void SoundUpdate(float frame_time) {
                 }
             }
 
-        update_secondary_stream:
             UpdateSecondaryMusicStream();
             return;
         }
@@ -8480,7 +8458,6 @@ void AddChunkControlToStack(debris_chunk_control_s *control, debris_chunk_contro
 
 extern "C" {
     void DebReAlloc2(debkeydatatype_s *key) {
-        typedef dma_particle_chunk_s *__attribute__((may_alias)) DebChunkPtr;
         debinftype *effect = debtab[key->effect_index];
         const i32 old_chunk_count = key->allocated_chunk_count;
         const i32 requested_chunk_count = key->previous_allocated_chunk_count;
@@ -8500,14 +8477,10 @@ extern "C" {
                 const i32 particles_per_chunk = 32;
                 for (i32 i = 0; i < additional_chunks; ++i) {
                     dma_particle_chunk_s *chunk = free_chunks[free_chunk_count + i];
-                    ((DebChunkPtr *)key->particle_chunks)[old_chunk_count + i] = chunk;
+                    key->particle_chunks[old_chunk_count + i] = chunk;
                     for (i32 particle_index = 0; particle_index < particles_per_chunk; ++particle_index) {
-                        ((DebChunkPtr *)key->particle_chunks)[old_chunk_count + i]
-                            ->particles[particle_index]
-                            .start_time = 0.0f;
-                        ((DebChunkPtr *)key->particle_chunks)[old_chunk_count + i]
-                            ->particles[particle_index]
-                            .inverse_lifetime = 32768.0f;
+                        key->particle_chunks[old_chunk_count + i]->particles[particle_index].start_time = 0.0f;
+                        key->particle_chunks[old_chunk_count + i]->particles[particle_index].inverse_lifetime = 32768.0f;
                     }
                 }
 
@@ -8548,14 +8521,10 @@ extern "C" {
                 const i32 particles_per_chunk = 12;
                 for (i32 i = 0; i < additional_chunks; ++i) {
                     dma_particle_chunk_s *chunk = free_chunks[free_chunk_count + i];
-                    ((DebChunkPtr *)key->particle_chunks)[old_chunk_count + i] = chunk;
+                    key->particle_chunks[old_chunk_count + i] = chunk;
                     for (i32 particle_index = 0; particle_index < particles_per_chunk; ++particle_index) {
-                        ((DebChunkPtr *)key->particle_chunks)[old_chunk_count + i]
-                            ->particles[particle_index]
-                            .start_time = 0.0f;
-                        ((DebChunkPtr *)key->particle_chunks)[old_chunk_count + i]
-                            ->particles[particle_index]
-                            .inverse_lifetime = 32768.0f;
+                        key->particle_chunks[old_chunk_count + i]->particles[particle_index].start_time = 0.0f;
+                        key->particle_chunks[old_chunk_count + i]->particles[particle_index].inverse_lifetime = 32768.0f;
                     }
                 }
 
@@ -9145,10 +9114,8 @@ void DebFreeChunksInstantly(i32 *handle) {
         }
     }
 
-    // Retail clears the chunk slots as pointer-sized integers, so *handle is re-read
-    // after each store.
     for (i32 i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i) {
-        *reinterpret_cast<isize *>(&debkeydata[*handle].particle_chunks[i]) = 0;
+        debkeydata[*handle].particle_chunks[i] = NULL;
     }
     debkeydata[*handle].particle_count = 0;
     debkeydata[*handle].allocated_chunk_count = 0;
@@ -9607,10 +9574,8 @@ extern "C" {
         }
         if (linked == 0)
             RemoveDebrisEffectFromStack(&debkeydata[*handle]);
-        // Retail clears the chunk slots as pointer-sized integers, so *handle is re-read
-        // after each store.
         for (i32 i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i)
-            *reinterpret_cast<isize *>(&debkeydata[*handle].particle_chunks[i]) = 0;
+            debkeydata[*handle].particle_chunks[i] = NULL;
         debkeydata[*handle].allocated_chunk_count = 0;
         debkeydata[*handle].effect_index = 0;
         debkeydata[*handle].allocation_index = -1;
@@ -9676,9 +9641,11 @@ extern "C" {
             }
         }
 
-        const f32 thinning = forced_debris_thinning == 0
-                                 ? (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level)
-                                 : debris_thinning_level;
+        f32 thinning;
+        if (forced_debris_thinning != 0)
+            thinning = debris_thinning_level;
+        else
+            thinning = effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level;
         const f32 emission_rate = NuFdiv(static_cast<f32>(count), thinning);
         const f32 emission_interval = NuFdiv(1.0f, emission_rate);
 
@@ -9717,54 +9684,47 @@ extern "C" {
 
         i32 particle_key_slot = -1;
         debkeydatatype_s *key = NULL;
-        i32 new_key_index;
+        bool allocate_key = false;
 
         for (i32 slot = 0; slot < 8; ++slot) {
             if (effect->particle_keys[slot] == -1) {
                 if (freedebkeyptr < maxdebkeys) {
                     particle_key_slot = slot;
-                    goto allocate_debris_key;
+                    allocate_key = true;
+                    break;
                 }
             } else {
                 key = &debkeydata[effect->particle_keys[slot]];
                 if (effect->particle_type == 7) {
                     if (key->particle_count + particle_count <= 0x180) {
                         particle_key_slot = slot;
-                        goto debris_key_found;
+                        break;
                     }
                 } else if (key->particle_count + particle_count <= 0x400) {
                     particle_key_slot = slot;
-                    goto debris_key_found;
+                    break;
                 }
             }
         }
-        goto debris_keys_searched;
-
-    allocate_debris_key:
-        new_key_index = DebAlloc();
-        effect->particle_keys[particle_key_slot] = static_cast<i16>(new_key_index);
-        key = &debkeydata[effect->particle_keys[particle_key_slot]];
-        key->effect_index = static_cast<i16>(effect_index);
-        key->generator = gensorttab[static_cast<i8>(effect->generator_type)];
-        key->field_1d4 = 0;
-        key->momentum_adjuster = gencodetab[static_cast<i8>(effect->momentum_adjustment_type)];
-        key->effect_orientation = *particle_orientation;
-        key->effect_orientation.m30 = 0.0f;
-        key->effect_orientation.m31 = 0.0f;
-        key->effect_orientation.m32 = 0.0f;
-        DebrisEmitterPos(effect->particle_keys[particle_key_slot], 0.0f, 0.0f, 0.0f);
-        key->timed_flags = timed_flags;
-        key->render_priority = render_priority;
-
-    debris_keys_searched:
-        if (key == NULL) {
+        if (allocate_key) {
+            const i32 new_key_index = DebAlloc();
+            effect->particle_keys[particle_key_slot] = static_cast<i16>(new_key_index);
+            key = &debkeydata[effect->particle_keys[particle_key_slot]];
+            key->effect_index = static_cast<i16>(effect_index);
+            key->generator = gensorttab[static_cast<i8>(effect->generator_type)];
+            key->field_1d4 = 0;
+            key->momentum_adjuster = gencodetab[static_cast<i8>(effect->momentum_adjustment_type)];
+            key->effect_orientation = *particle_orientation;
+            key->effect_orientation.m30 = 0.0f;
+            key->effect_orientation.m31 = 0.0f;
+            key->effect_orientation.m32 = 0.0f;
+            DebrisEmitterPos(effect->particle_keys[particle_key_slot], 0.0f, 0.0f, 0.0f);
+            key->timed_flags = timed_flags;
+            key->render_priority = render_priority;
+        } else if (key == NULL) {
             return;
         }
 
-    debris_key_found:
-
-        // DMA particle words are written through an alias-everything type, so retail reloads the chunk pointer.
-        typedef f32 __attribute__((may_alias)) dma_word_f32;
         const i32 required_particles = key->particle_count + particle_count;
 
 #define GROW_DEBRIS_CHUNKS(width, free_count, capacity, free_list)                                                     \
@@ -9784,11 +9744,8 @@ extern "C" {
             for (i32 i = 0; i < new_chunk_count; ++i) {                                                                \
                 key->particle_chunks[allocated_chunks + i] = free_list[first_free_chunk + i];                          \
                 for (i32 particle = 0; particle < width; ++particle) {                                                 \
-                    *(dma_word_f32 *)&key->particle_chunks[allocated_chunks + i]->particles[particle].start_time =     \
-                        0.0f;                                                                                          \
-                    *(dma_word_f32 *)&key->particle_chunks[allocated_chunks + i]                                       \
-                         ->particles[particle]                                                                         \
-                         .inverse_lifetime = 32768.0f;                                                                 \
+                    key->particle_chunks[allocated_chunks + i]->particles[particle].start_time = 0.0f;                 \
+                    key->particle_chunks[allocated_chunks + i]->particles[particle].inverse_lifetime = 32768.0f;       \
                 }                                                                                                      \
             }                                                                                                          \
             free_count = first_free_chunk + new_chunk_count;                                                           \
@@ -10363,9 +10320,9 @@ void DebrisProcessControlChunks(i32 panel_time) {
             }
 
             for (i32 i = chunk_index; i < control->owner->allocated_chunk_count - 1; ++i) {
-                ((void **)control->owner->particle_chunks)[i] = ((void **)control->owner->particle_chunks)[i + 1];
+                control->owner->particle_chunks[i] = control->owner->particle_chunks[i + 1];
             }
-            (*(void *(*)[32])control->owner->particle_chunks)[control->owner->allocated_chunk_count - 1] = NULL;
+            control->owner->particle_chunks[control->owner->allocated_chunk_count - 1] = NULL;
             --control->owner->previous_allocated_chunk_count;
             --control->owner->controlled_chunk_count;
             --control->owner->allocated_chunk_count;
@@ -10545,18 +10502,17 @@ void DebrisTimeSlip(i32 group) {
         key->emission_time -= 800.0f;
         key->previous_emission_time -= 800.0f;
         key->field_1e4 -= 800.0f;
-        typedef f32 __attribute__((may_alias)) af32;
         for (i32 chunk = 0; chunk < 32; ++chunk) {
             if (key->particle_chunks[chunk] == NULL)
                 continue;
             switch (type != 7) {
                 case 1:
                     for (i32 particle = 0; particle < 32; ++particle)
-                        *(af32 *)&key->particle_chunks[chunk]->particles[particle].start_time -= 800.0f;
+                        key->particle_chunks[chunk]->particles[particle].start_time -= 800.0f;
                     break;
                 default:
                     for (i32 particle = 0; particle < 12; ++particle)
-                        *(af32 *)&key->particle_chunks[chunk]->particles[particle].start_time -= 800.0f;
+                        key->particle_chunks[chunk]->particles[particle].start_time -= 800.0f;
             }
         }
     }
@@ -11077,6 +11033,38 @@ void DebrisProcessGeneration() {
     }
 }
 
+static void DebrisRestartEmission(debkeydatatype_s *key, debinftype *effect) {
+    DebrisStartOffsetEx(key, 0.0f);
+    f32 shift = key->emission_time - globaltime;
+    key->field_1d8 = 0;
+    key->emission_time -= shift;
+    key->field_1e4 -= shift;
+    key->emission_epoch = globaltime;
+    if (key->process_collision_sound != 0) {
+        key->cutoff_distance = CameraEmitterDistance(&key->position);
+        f32 range = effect->sound_range_override;
+        if (range == 0.0f) {
+            range = effect->sound_range;
+            if (range == 0.0f)
+                range = effect->clip_extent;
+        }
+        f32 volume = 0.0f;
+        if (range > key->cutoff_distance) {
+            for (i32 i = 0; i < 4; i++) {
+                if (effect->sounds[i].sfx_id != -1)
+                    SetSfxBit_On(effect->sounds[i].sfx_id);
+            }
+            volume = (range - key->cutoff_distance) / range;
+        }
+        if (range > key->cutoff_distance) {
+            for (i32 i = 0; i < 4; i++) {
+                if (effect->sounds[i].sfx_id != -1 && effect->sounds[i].control == 1)
+                    PlaySfxByIdEx(effect->sounds[i].sfx_id, &key->position, volume, 1.0f);
+            }
+        }
+    }
+}
+
 void DebrisProcessTriggers() {
     i32 switch_changes[32][2];
     i32 last_switch_change = -1;
@@ -11101,44 +11089,15 @@ void DebrisProcessTriggers() {
                     key->field_184 = 2;
                     switch_changes[last_switch_change][0] = key->trigger_second;
                     switch_changes[last_switch_change][1] = 3;
-                    goto restart_emission;
-                case 4: {
+                    DebrisRestartEmission(key, effect);
+                    break;
+                case 4:
                     last_switch_change = (last_switch_change + 1) & 31;
                     key->field_184 = 2;
                     switch_changes[last_switch_change][0] = key->trigger_second;
                     switch_changes[last_switch_change][1] = 0;
-                restart_emission:
-                    DebrisStartOffsetEx(key, 0.0f);
-                    f32 shift = key->emission_time - globaltime;
-                    key->field_1d8 = 0;
-                    key->emission_time -= shift;
-                    key->field_1e4 -= shift;
-                    key->emission_epoch = globaltime;
-                    if (key->process_collision_sound != 0) {
-                        key->cutoff_distance = CameraEmitterDistance(&key->position);
-                        f32 range = effect->sound_range_override;
-                        if (range == 0.0f) {
-                            range = effect->sound_range;
-                            if (range == 0.0f)
-                                range = effect->clip_extent;
-                        }
-                        f32 volume = 0.0f;
-                        if (range > key->cutoff_distance) {
-                            for (i32 i = 0; i < 4; i++) {
-                                if (effect->sounds[i].sfx_id != -1)
-                                    SetSfxBit_On(effect->sounds[i].sfx_id);
-                            }
-                            volume = (range - key->cutoff_distance) / range;
-                        }
-                        if (range > key->cutoff_distance) {
-                            for (i32 i = 0; i < 4; i++) {
-                                if (effect->sounds[i].sfx_id != -1 && effect->sounds[i].control == 1)
-                                    PlaySfxByIdEx(effect->sounds[i].sfx_id, &key->position, volume, 1.0f);
-                            }
-                        }
-                    }
+                    DebrisRestartEmission(key, effect);
                     break;
-                }
             }
         }
         key = next;
@@ -11503,11 +11462,8 @@ i32 DebrisSingleCollisionCheckScaleYFlag(i32 key_index, NUVEC *position, f32 rad
     debris_process_sphere_s *sphere = key->process_spheres;
     i32 index = 1;
     do {
-        {
-            f32 age = globaltime - sphere->time;
-            if (!(age >= 0.0f && !(age > effect->particle_lifetime)))
-                goto next_sphere;
-
+        f32 age = globaltime - sphere->time;
+        if (age >= 0.0f && !(age > effect->particle_lifetime)) {
             const f32 x = sphere->momentum.x * age + sphere->position.x;
             const f32 y = sphere->momentum.y * age + age * age * effect->field_0a0 + sphere->position.y;
             const f32 z = sphere->momentum.z * age + sphere->position.z;
@@ -11526,19 +11482,17 @@ i32 DebrisSingleCollisionCheckScaleYFlag(i32 key_index, NUVEC *position, f32 rad
                     break;
                 }
             }
-            if (effect_radius <= 0.0f)
-                goto next_sphere;
-
-            f32 dy = position->y - y;
-            f32 dx = position->x - x;
-            f32 dz = position->z - z;
-            f32 combined_radius = radius + effect_radius;
-            if (y_scale != 1.0f)
-                dy *= combined_radius / (radius * y_scale + effect_radius);
-            if (combined_radius * combined_radius > dx * dx + dy * dy + dz * dz)
-                return 1;
+            if (!(effect_radius <= 0.0f)) {
+                f32 dy = position->y - y;
+                f32 dx = position->x - x;
+                f32 dz = position->z - z;
+                f32 combined_radius = radius + effect_radius;
+                if (y_scale != 1.0f)
+                    dy *= combined_radius / (radius * y_scale + effect_radius);
+                if (combined_radius * combined_radius > dx * dx + dy * dy + dz * dz)
+                    return 1;
+            }
         }
-    next_sphere:
         ++sphere;
         ++index;
     } while (index != sphere_count + 1);
@@ -12988,9 +12942,10 @@ extern "C" {
     }
 
     void edbriClearPage(i8 page) {
+        const u8 connection = page;
         edbriStopPage(page);
         for (i32 i = 0; i < 64; ++i) {
-            if (edBridges[i].connection_index == static_cast<u8>(page)) {
+            if (edBridges[i].connection_index == connection) {
                 edBridges[i].connection_index = 0xff;
                 --edbri_bridges_used;
             }
@@ -13542,7 +13497,7 @@ void edgraCalculatePage(char page, i32 calculate_vectors) {
                 sample.y = GetIndGrassClump(GrassClumps[clump_index].individual_index, element)->position.y;
                 sample.z = GetIndGrassClump(GrassClumps[clump_index].individual_index, element)->position.z;
             } else {
-
+                bool rotate = true;
                 switch (static_cast<i8>(GrassClumps[clump_index].unknown_25)) {
                     case 1: {
                         i32 angle = NuRandIntSeeded(&seed) & 0xffff;
@@ -13584,15 +13539,17 @@ void edgraCalculatePage(char page, i32 calculate_vectors) {
                         break;
                     }
                     default:
-                        goto translate_sample;
+                        rotate = false;
+                        break;
                 }
-                NuVecRotateZ(&offset, &offset, GrassClumps[clump_index].rotation_z);
-                NuVecRotateY(&offset, &offset, GrassClumps[clump_index].rotation_y);
-                sample.x = offset.x;
-                sample.y = offset.y;
-                sample.z = offset.z;
+                if (rotate) {
+                    NuVecRotateZ(&offset, &offset, GrassClumps[clump_index].rotation_z);
+                    NuVecRotateY(&offset, &offset, GrassClumps[clump_index].rotation_y);
+                    sample.x = offset.x;
+                    sample.y = offset.y;
+                    sample.z = offset.z;
+                }
             }
-        translate_sample:
             const bool individual_kind = GrassClumps[clump_index].kind == 3;
             samples[element].x += GrassClumps[clump_index].position.x;
             samples[element].y += GrassClumps[clump_index].position.y;
@@ -16935,14 +16892,15 @@ extern "C" void TerrainSetCur(void *terrain) {
     void edgraStartPage(i8 page) {
         if (!edgra_page_used[page] || !edgra_page_scene[page] || edgra_page_on[page])
             return;
+        nuhspecial_s special;
         void *terrain = TerrainGetCur();
         TerrainSetCur(edgra_page_terrain[page]);
         if (!edgra_page_calculate_done[page]) {
-            if (edgra_page_vectors_valid[page] != 0) {
-                edgraCalculatePage(page, 0);
-            } else {
+            if (edgra_page_vectors_valid[page] == 0) {
                 edgraCalculatePage(page, 1);
                 edgra_page_vectors_valid[page] = 1;
+            } else {
+                edgraCalculatePage(page, 0);
             }
             edgra_page_calculate_done[page] = 1;
         }
@@ -16953,7 +16911,6 @@ extern "C" void TerrainSetCur(void *terrain) {
                     count = 0x3000 - edgra_units_used;
                 if (count > 0) {
                     NUGSCN *scene = edgra_page_scene[page];
-                    nuhspecial_s special;
                     special.scene = scene;
                     if (scene->display_list == NULL) {
                         special.special =
@@ -20491,7 +20448,8 @@ void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
         }
 
         const i16 *group_indices = CurTerr->group_indices + cell.first_group;
-        for (i32 cell_group = 0; cell_group < static_cast<i16>(cell.group_count); ++cell_group) {
+        for (i32 cell_group = 0; cell_group < static_cast<i16>(CurTerr->cells[cell_index].group_count);
+             ++cell_group) {
             const i32 group_index = group_indices[cell_group];
             TERRAIN_GROUP &group = terrain_groups[group_index];
             if (!(bounds.max_x >= group.bounds_min.x && bounds.max_y >= group.bounds_min.y &&
@@ -20547,7 +20505,14 @@ void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                 }
                 batch = reinterpret_cast<TERRAIN_SHAPE_BATCH *>(shapes + shape_count);
             }
-            TerrainFinishScanGroup(&writer, group_index);
+            if (writer.group_shape_count != 0) {
+                i16 *header = reinterpret_cast<i16 *>(writer.group_header);
+                header[0] = static_cast<i16>(writer.group_shape_count);
+                header[1] = group_indices[cell_group];
+                writer.group_shape_count = 0;
+                writer.group_header = reinterpret_cast<u8 *>(writer.cursor);
+                writer.cursor = reinterpret_cast<TERRAIN_SHAPE **>(writer.group_header + sizeof(TERRAIN_SHAPE *));
+            }
         }
     }
 
@@ -20567,7 +20532,7 @@ void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
         local_bounds_min_z -= group.origin.z;
         local_bounds_max_z -= group.origin.z;
         if (!(local_bounds_max_x >= group.bounds_min.x && local_bounds_max_y >= group.bounds_min.y &&
-              !(local_bounds_max_z < group.bounds_min.z) && group.bounds_max.x >= local_bounds_min_x &&
+              local_bounds_max_z >= group.bounds_min.z && group.bounds_max.x >= local_bounds_min_x &&
               group.bounds_max.y > local_bounds_min_y && group.bounds_max.z > local_bounds_min_z) ||
             group.chunk_type == -1) {
             continue;
@@ -20602,7 +20567,14 @@ void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
             }
             batch = reinterpret_cast<TERRAIN_SHAPE_BATCH *>(shapes + shape_count);
         }
-        TerrainFinishScanGroup(&writer, group_index);
+        if (writer.group_shape_count != 0) {
+            i16 *header = reinterpret_cast<i16 *>(writer.group_header);
+            header[0] = static_cast<i16>(writer.group_shape_count);
+            header[1] = static_cast<i16>(CurTerr->max_groups + pick_index);
+            writer.group_shape_count = 0;
+            writer.group_header = reinterpret_cast<u8 *>(writer.cursor);
+            writer.cursor = reinterpret_cast<TERRAIN_SHAPE **>(writer.group_header + sizeof(TERRAIN_SHAPE *));
+        }
     }
 
     // The saved pointer marks the start of platform groups, after the fixed
@@ -20684,7 +20656,7 @@ void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                     if (group.chunk_type == -1)
                         continue;
                     const f32 reach = group.radius + scan_radius;
-                    if (!(reach * reach > distance_sq) || matrix == NULL)
+                    if (!(reach * reach > distance_sq))
                         continue;
                 } else {
                     if (!(local_max_x >= group.bounds_min.x && local_max_y >= group.bounds_min.y &&
@@ -20698,18 +20670,24 @@ void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                     TERRAIN_SHAPE_BATCH *batch = static_cast<TERRAIN_SHAPE_BATCH *>(group.data);
                     while (batch->marker >= 0) {
                         TERRAIN_SHAPE *shapes = reinterpret_cast<TERRAIN_SHAPE *>(batch + 1);
-                        if ((local_max_x >= batch->min_x && batch->max_x > local_min_x && local_max_z >= batch->min_z &&
-                             batch->max_z > local_min_z) != 0) {
-                            for (i32 i = 0; i < batch->shape_count; ++i) {
-                                TERRAIN_SHAPE *shape = &shapes[i];
+                        const i32 shape_count = batch->shape_count;
+                        if (local_max_x >= batch->min_x && batch->max_x > local_min_x && local_max_z >= batch->min_z &&
+                            batch->max_z > local_min_z) {
+                            TERRAIN_SHAPE *shape_cursor = shapes;
+                            for (i32 remaining = shape_count; remaining > 0; --remaining, ++shape_cursor) {
+                                TERRAIN_SHAPE *shape = shape_cursor;
                                 if (!(local_max_x >= shape->min_x && shape->max_x > local_min_x &&
                                       local_max_z >= shape->min_z && shape->max_z > local_min_z &&
-                                      local_max_y >= shape->min_y && shape->max_y > local_min_y))
+                                      local_max_y >= shape->min_y && shape->max_y > local_min_y) ||
+                                    reinterpret_cast<u8 *>(scan_writer->cursor) >= scan_writer->limit) {
                                     continue;
-                                if (reinterpret_cast<u8 *>(scan_writer->cursor) >= scan_writer->limit ||
-                                    (shape->material[1] != 0 && (shape->material[1] & terrain_mask) == 0) ||
-                                    (shape->flags & scan_flags) == 0x40)
+                                }
+                                if (shape->material[1] != 0 && (shape->material[1] & terrain_mask) == 0) {
                                     continue;
+                                }
+                                if ((shape->flags & scan_flags) == 0x40) {
+                                    continue;
+                                }
 
                                 platinrange = 1;
                                 TERRAIN_SCALE_SCAN_SHAPE(shape, group, scan_writer);
@@ -20718,7 +20696,7 @@ void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                                 ++scan_writer->group_shape_count;
                             }
                         }
-                        batch = reinterpret_cast<TERRAIN_SHAPE_BATCH *>(shapes + batch->shape_count);
+                        batch = reinterpret_cast<TERRAIN_SHAPE_BATCH *>(shapes + shape_count);
                     }
                 } else {
                     TERRAIN_SHAPE_BATCH *batch = static_cast<TERRAIN_SHAPE_BATCH *>(group.data);
@@ -20742,14 +20720,18 @@ void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                                         vertices[v].z = shape->vectors[v].z;
                                         vertices[v].w = 0.0f;
                                     }
-                                    NuVec4MtxTransformVU0x3(vertices, vertices, matrix);
+                                    NuVec4MtxTransformVU0x3(vertices, vertices,
+                                                            static_cast<NUMTX *>(
+                                                                CurTerr->platforms[group.scene_index].scene_object));
                                     quad = shape->normals[1].y < 65535.0f;
                                     if (quad) {
                                         vertices[3].x = shape->vectors[3].x;
                                         vertices[3].y = shape->vectors[3].y;
                                         vertices[3].w = 0.0f;
                                         vertices[3].z = shape->vectors[3].z;
-                                        NuVec4MtxTransformVU0(&vertices[3], &vertices[3], matrix);
+                                        NuVec4MtxTransformVU0(
+                                            &vertices[3], &vertices[3],
+                                            static_cast<NUMTX *>(CurTerr->platforms[group.scene_index].scene_object));
                                     } else
                                         vertices[3] = vertices[2];
                                     if (!(vertices[0].x > local_min_x || vertices[1].x > local_min_x ||
@@ -20793,9 +20775,9 @@ void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
 
                                     if (!quad)
                                         transformed->normals[1].y = 65536.0f;
-                                }
                                 if (quad) {
-                                    NUVEC a, b;
+                                    NUVEC &a = *reinterpret_cast<NUVEC *>(&vertices[0]);
+                                    NUVEC &b = *reinterpret_cast<NUVEC *>(&vertices[1]);
                                     a.x = transformed->vectors[1].x - transformed->vectors[3].x;
                                     b.x = transformed->vectors[2].x - transformed->vectors[3].x;
                                     a.y = transformed->vectors[1].y - transformed->vectors[3].y;
@@ -20812,7 +20794,8 @@ void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                                     normal.z *= inverse;
                                 }
                                 {
-                                    NUVEC a, b;
+                                    NUVEC &a = *reinterpret_cast<NUVEC *>(&vertices[0]);
+                                    NUVEC &b = *reinterpret_cast<NUVEC *>(&vertices[1]);
                                     a.x = transformed->vectors[2].x - transformed->vectors[0].x;
                                     b.x = transformed->vectors[1].x - transformed->vectors[0].x;
                                     a.y = transformed->vectors[2].y - transformed->vectors[0].y;
@@ -20827,6 +20810,7 @@ void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                                     normal.x *= inverse;
                                     normal.y *= inverse;
                                     normal.z *= inverse;
+                                }
                                 }
                                 shape = transformed;
 
@@ -22598,6 +22582,7 @@ extern "C" void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_f
         StorePlatImpact();
 
         u8 hit_type = TerI->hit_type;
+        bool platform_moved = false;
         if (hit_type > TERRAIN_HIT_TYPE_SECOND_NORMAL && TerI->terrain_group_index != -1) {
             TERRAIN_GROUP *group = &CurTerr->groups[TerI->terrain_group_index];
             if (group->chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
@@ -22608,72 +22593,73 @@ extern "C" void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_f
                 hit_type = TerI->hit_type;
                 if (embedded == 0 &&
                     (before.x != TerI->position.x || before.y != TerI->position.y || before.z != TerI->position.z)) {
-                    goto impact_resolved;
+                    platform_moved = true;
                 }
             }
         }
 
-        if (TerI->hit_type != TERRAIN_HIT_TYPE_NONE) {
-            const i16 group_index = TerI->terrain_group_index;
-            if (group_index >= 0) {
-                ShadNorm = TerI->impact_normal;
+        if (!platform_moved) {
+            if (TerI->hit_type != TERRAIN_HIT_TYPE_NONE) {
+                const i16 group_index = TerI->terrain_group_index;
+                if (group_index >= 0) {
+                    ShadNorm = TerI->impact_normal;
 
-                f32 slope = 0.707f;
-                if (TerI->surface != NULL) {
-                    slope = TerI->movement_normal.x * TerI->surface->normals[0].x +
-                            TerI->movement_normal.y * TerI->surface->normals[0].y +
-                            TerI->movement_normal.z * TerI->surface->normals[0].z;
-                }
-
-                const u8 hit_class = hit_type & TERRAIN_HIT_TYPE_CLASS_MASK;
-                f32 wall_limit;
-                if (CurTerr->groups[group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
-                    wall_limit = 0.707f;
-                    if (hit_class > TERRAIN_HIT_TYPE_FACE && 0.95f > slope) {
-                        wall_limit = 0.98f;
+                    f32 slope = 0.707f;
+                    if (TerI->surface != NULL) {
+                        slope = TerI->movement_normal.x * TerI->surface->normals[0].x +
+                                TerI->movement_normal.y * TerI->surface->normals[0].y +
+                                TerI->movement_normal.z * TerI->surface->normals[0].z;
                     }
-                } else {
-                    wall_limit = 1.1f;
-                    if (TerI->shape_adjusted == 0) {
-                        wall_limit = -1.1f;
+
+                    const u8 hit_class = hit_type & TERRAIN_HIT_TYPE_CLASS_MASK;
+                    f32 wall_limit;
+                    if (CurTerr->groups[group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
+                        wall_limit = 0.707f;
+                        if (hit_class > TERRAIN_HIT_TYPE_FACE && 0.95f > slope) {
+                            wall_limit = 0.98f;
+                        }
+                    } else {
+                        wall_limit = 1.1f;
+                        if (TerI->shape_adjusted == 0) {
+                            wall_limit = -1.1f;
+                        }
                     }
-                }
 
-                wall_limit = wallover != 0.0f ? wallover : wall_limit;
-                if (hit_class != TERRAIN_HIT_TYPE_FACE) {
-                    wall_limit = 0.707f;
-                }
-                if (TerI->surface != NULL && ((TerI->surface->normal_flags & TERRAIN_SURFACE_CLASS_MASK) ==
-                                              TERRAIN_SURFACE_CLASS_WALL_OVERRIDE)) {
-                    TerI->position.x += TerI->movement_normal.x * 0.001f;
-                    TerI->position.z += TerI->movement_normal.z * 0.001f;
-                    wall_limit = 1.1f;
-                }
+                    wall_limit = wallover != 0.0f ? wallover : wall_limit;
+                    if (hit_class != TERRAIN_HIT_TYPE_FACE) {
+                        wall_limit = 0.707f;
+                    }
+                    if (TerI->surface != NULL && ((TerI->surface->normal_flags & TERRAIN_SURFACE_CLASS_MASK) ==
+                                                  TERRAIN_SURFACE_CLASS_WALL_OVERRIDE)) {
+                        TerI->position.x += TerI->movement_normal.x * 0.001f;
+                        TerI->position.z += TerI->movement_normal.z * 0.001f;
+                        wall_limit = 1.1f;
+                    }
 
-                if (TerI->impact_normal.y >= wall_limit &&
-                    CurTerr->groups[group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
-                    CurTerr->platforms[CurTerr->groups[group_index].scene_index].flags |=
-                        TERRAIN_PLATFORM_FLAG_COLLIDED;
+                    if (TerI->impact_normal.y >= wall_limit &&
+                        CurTerr->groups[group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
+                        CurTerr->platforms[CurTerr->groups[group_index].scene_index].flags |=
+                            TERRAIN_PLATFORM_FLAG_COLLIDED;
+                    }
                 }
             }
-        }
 
-        if (TerrShapeAdjCnt != 0) {
-            if (TerrShapeSideStep(position, movement, hit_flags) != 0) {
+            if (TerrShapeAdjCnt != 0) {
+                if (TerrShapeSideStep(position, movement, hit_flags) != 0) {
+                    TerrainImpact(position, movement, hit_flags);
+                }
+            } else {
                 TerrainImpact(position, movement, hit_flags);
             }
-        } else {
-            TerrainImpact(position, movement, hit_flags);
+
+            --scan_count;
+            TerrLastImpact.position.x = TerI->position.x - TerI->movement_normal.x * TerI->collision_radius;
+            TerrLastImpact.position.y =
+                (TerI->position.y - TerI->movement_normal.y * TerI->collision_radius) * TerI->object_scale;
+            TerrLastImpact.position.z = TerI->position.z - TerI->movement_normal.z * TerI->collision_radius;
+            TerrLastImpact.hit_type = static_cast<f32>(static_cast<u32>(TerI->hit_type));
         }
 
-        --scan_count;
-        TerrLastImpact.position.x = TerI->position.x - TerI->movement_normal.x * TerI->collision_radius;
-        TerrLastImpact.position.y =
-            (TerI->position.y - TerI->movement_normal.y * TerI->collision_radius) * TerI->object_scale;
-        TerrLastImpact.position.z = TerI->position.z - TerI->movement_normal.z * TerI->collision_radius;
-        TerrLastImpact.hit_type = static_cast<f32>(static_cast<u32>(TerI->hit_type));
-
-    impact_resolved:
         hit_type = TerI->hit_type;
         if (hit_type == TERRAIN_HIT_TYPE_NONE) {
             if (scan_count > 3 && hit_flags[0] == 0 && hit_flags[1] == 0 && embedded_retry != 0) {

@@ -27,7 +27,7 @@ NetAddress NetAddress::EmptyAddress = MakeEmptyAddress();
 TTNetwork theNetwork;
 extern MemoryManager theMemoryManager;
 
-static __used__ i32 NOSGetGuid() {
+static i32 NOSGetGuid() {
     return theNos->GetNextGuid();
 }
 
@@ -481,7 +481,7 @@ void NetChangedReplicator::CheckSumObject(EdClass const *object_class, void cons
             if (static_cast<u16>(member->replication_group) == replication_group) {
                 EdType *type = theRegistry.GetType(member->type_id);
                 i32 size = member->size > 0 ? member->size : type->size;
-                u8 data[256] __attribute__((aligned(16)));
+                u8 data[256];
                 member->GetMemberData(const_cast<void *>(object), member->type_id, data, sizeof(data));
                 CheckSum(data, static_cast<u32>(size), checksum);
             }
@@ -623,7 +623,7 @@ void NetworkObjectManager::ChangeContext(NOSContext &new_context) {
 }
 
 void NetworkObjectManager::ConstructObject(NetworkObject *object, NetworkObjectManager::NetPeerPush *peer_push) {
-    u8 constructor_data[256] __attribute__((aligned(16)));
+    u8 constructor_data[256];
     EdClassInterface *interface = object->object_class->interface;
     i16 size =
         static_cast<i16>(interface->GetConstructorData(object->object, constructor_data, sizeof(constructor_data)));

@@ -53,13 +53,9 @@ void MechInputTouchMenuController::Update(NuInputTouchData const *input) {
         stick_values[index] = 0.0f;
     }
     if (input != NULL) {
-        i32 *counter = &AnyTouchesThisFrame;
-        i32 zero = 0;
-        i32 remaining = *counter - 1;
-        if (remaining < 0) {
-            *counter = zero;
-        } else {
-            *counter = remaining;
+        AnyTouchesThisFrame--;
+        if (AnyTouchesThisFrame < 0) {
+            AnyTouchesThisFrame = 0;
         }
     }
 }

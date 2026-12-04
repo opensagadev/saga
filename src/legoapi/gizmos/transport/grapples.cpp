@@ -201,8 +201,7 @@ static void Grapples_Update(void *world_ptr, void *, float) {
                         attachment_source = NUMTX_GET_ROW_VEC(&occupant->joint_matrices[joint_a], 3);
                         const i32 joint_b = character_config->grapple_joint_b;
                         if (joint_b != -1 && occupant->apiobj.character_model->points_of_interest[joint_b] != NULL) {
-                            attachment_position = *NUMTX_GET_ROW_VEC(&occupant->joint_matrices[joint_b], 3);
-                            goto attachment_ready;
+                            attachment_source = NUMTX_GET_ROW_VEC(&occupant->joint_matrices[joint_b], 3);
                         }
                     } else {
                         GRAPPLE *occupied_grapple = static_cast<GRAPPLE *>(occupant->field_0x788);
@@ -212,7 +211,6 @@ static void Grapples_Update(void *world_ptr, void *, float) {
                         }
                     }
                     attachment_position = *attachment_source;
-                attachment_ready:;
                 } else {
                     const f32 rope_length = grapple->rope_length;
                     const f32 sway = rope_length * 0.0125f;

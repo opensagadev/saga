@@ -799,51 +799,16 @@ pushblock_s *NearestFacingPushBlock(WORLDINFO_s *world, GameObject_s *object, fl
     f32 max_y = upper - adjust;
     f32 min_y = lower + adjust;
     i32 mode;
-    if (facing == 0) {
+    if (facing == 0 || facing > 0xfc72 || facing <= 0x38d)
         mode = 2;
-    } else {
-        u16 angle16 = facing;
-        i32 angle = facing;
-        if (angle > 0xfc72) {
-            mode = 2;
-        } else if (angle16 <= 0x38d) {
-            mode = 2;
-        } else if (angle16 == 0x4000) {
-            mode = 0;
-            goto have_mode;
-        } else if (angle <= 0x3c72) {
-            goto check_8000;
-        } else if (angle > 0x438d) {
-            goto check_8000;
-        } else {
-            mode = 0;
-            goto have_mode;
-        }
-    check_8000:
-        if (angle16 == 0x8000) {
-            mode = 3;
-            goto have_mode;
-        } else if (angle <= 0x7c72) {
-            goto check_c000;
-        } else if (angle > 0x838d) {
-            goto check_c000;
-        } else {
-            mode = 3;
-            goto have_mode;
-        }
-    check_c000:
-        if (angle16 == 0xc000) {
-            mode = 1;
-            goto have_mode;
-        } else if (angle <= 0xbc72) {
-            return nearest;
-        } else if (angle > 0xc38d) {
-            return nearest;
-        } else {
-            mode = 1;
-        }
-    have_mode:;
-    }
+    else if (facing == 0x4000 || (facing > 0x3c72 && facing <= 0x438d))
+        mode = 0;
+    else if (facing == 0x8000 || (facing > 0x7c72 && facing <= 0x838d))
+        mode = 3;
+    else if (facing == 0xc000 || (facing > 0xbc72 && facing <= 0xc38d))
+        mode = 1;
+    else
+        return nearest;
     nearest = NULL;
     if (world->push_block_count <= 0)
         return nearest;
@@ -883,71 +848,54 @@ pushblock_s *NearestFacingPushBlock(WORLDINFO_s *world, GameObject_s *object, fl
         delta.z = dz;
         f32 gap;
         if (mode == 2) {
-            goto mode2_geometry;
+            f32 block_max_x = block->bounds_max.x + px - 0.01f;
+            f32 block_min_x = px + min_x - 0.01f;
+            if (cx >= block_max_x)
+                continue;
+            if (block_min_x >= cx)
+                continue;
+            if ((block->flags_0ca & 0x10) != 0)
+                continue;
+            if ((block->flags_0ca & 0xa0) == 0xa0)
+                continue;
+            gap = dz - fabsf(min_z);
+        } else if (mode == 3) {
+            f32 block_min_x = min_x + px - 0.01f;
+            f32 block_max_x = px + block->bounds_max.x - 0.01f;
+            if (block_min_x >= cx)
+                continue;
+            if (cx >= block_max_x)
+                continue;
+            if ((block->flags_0ca & 0x10) != 0)
+                continue;
+            if ((block->flags_0ca & 0x60) == 0x60)
+                continue;
+            gap = fabsf(dz) - max_z;
+        } else if (mode == 1) {
+            f32 block_max_z = max_z + pz - 0.01f;
+            f32 block_min_z = pz + min_z - 0.01f;
+            if (cz >= block_max_z)
+                continue;
+            if (block_min_z >= cz)
+                continue;
+            if ((block->flags_0ca & 0x20) != 0)
+                continue;
+            if ((block->flags_0ca & 0x50) == 0x50)
+                continue;
+            gap = fabsf(dx) - block->bounds_max.x;
+        } else {
+            f32 block_min_z = min_z + pz - 0.01f;
+            f32 block_max_z = pz + max_z - 0.01f;
+            if (block_min_z >= cz)
+                continue;
+            if (cz >= block_max_z)
+                continue;
+            if ((block->flags_0ca & 0x20) != 0)
+                continue;
+            if ((block->flags_0ca & 0x90) == 0x90)
+                continue;
+            gap = dx - fabsf(min_x);
         }
-        if (mode == 3) {
-            goto mode3_geometry;
-        }
-        if (mode == 1) {
-            goto mode1_geometry;
-        }
-    mode0_geometry: {
-        f32 block_min_z = min_z + pz - 0.01f;
-        f32 block_max_z = pz + max_z - 0.01f;
-        if (block_min_z >= cz)
-            continue;
-        if (cz >= block_max_z)
-            continue;
-        if ((block->flags_0ca & 0x20) != 0)
-            continue;
-        if ((block->flags_0ca & 0x90) == 0x90)
-            continue;
-        gap = dx - fabsf(min_x);
-        goto have_gap;
-    }
-    mode1_geometry: {
-        f32 block_max_z = max_z + pz - 0.01f;
-        f32 block_min_z = pz + min_z - 0.01f;
-        if (cz >= block_max_z)
-            continue;
-        if (block_min_z >= cz)
-            continue;
-        if ((block->flags_0ca & 0x20) != 0)
-            continue;
-        if ((block->flags_0ca & 0x50) == 0x50)
-            continue;
-        gap = fabsf(dx) - block->bounds_max.x;
-        goto have_gap;
-    }
-    mode3_geometry: {
-        f32 block_min_x = min_x + px - 0.01f;
-        f32 block_max_x = px + block->bounds_max.x - 0.01f;
-        if (block_min_x >= cx)
-            continue;
-        if (cx >= block_max_x)
-            continue;
-        if ((block->flags_0ca & 0x10) != 0)
-            continue;
-        if ((block->flags_0ca & 0x60) == 0x60)
-            continue;
-        gap = fabsf(dz) - max_z;
-        goto have_gap;
-    }
-    mode2_geometry: {
-        f32 block_max_x = block->bounds_max.x + px - 0.01f;
-        f32 block_min_x = px + min_x - 0.01f;
-        if (cx >= block_max_x)
-            continue;
-        if (block_min_x >= cx)
-            continue;
-        if ((block->flags_0ca & 0x10) != 0)
-            continue;
-        if ((block->flags_0ca & 0xa0) == 0xa0)
-            continue;
-        gap = dz - fabsf(min_z);
-        goto have_gap;
-    }
-    have_gap: {
         if (gap > (object->apiobj.field_0x1dc + 0.01f) * 2.0f)
             continue;
         i32 yaw = NuAtan2D(delta.x, delta.z);
@@ -970,7 +918,6 @@ pushblock_s *NearestFacingPushBlock(WORLDINFO_s *world, GameObject_s *object, fl
             continue;
         nearest_dist = dist2;
         nearest = block;
-    }
     }
     return nearest;
 }

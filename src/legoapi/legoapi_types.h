@@ -3219,7 +3219,12 @@ struct debkeydatatype_s {
     NUMTX effect_orientation;                  // 0x040
     NUMTX emitter_orientation;                 // 0x080
     NUMTX particle_orientation;                // 0x0c0
-    dma_particle_chunk_s *particle_chunks[32]; // 0x100 (target)
+    // Retail accesses the chunk slots through a union: every slot load/store
+    // may alias the particle data written through it (reloads in DebReAlloc2).
+    union {
+        dma_particle_chunk_s *particle_chunks[32]; // 0x100 (target)
+        isize particle_chunk_addresses[32];
+    };
     i16 allocated_chunk_count;                 // 0x180 (target)
     i16 effect_index;                          // 0x182
     u8 field_184;

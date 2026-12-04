@@ -309,9 +309,6 @@ MechSystems::~MechSystems() {
     tag_hold_background_material = NULL;
     NuMtlDestroy(radar_pulse_material);
     radar_pulse_material = NULL;
-    PauseButton().MechTouchUIPauseButton::~MechTouchUIPauseButton();
-    PlayerButton().MechTouchUIPlayerButton::~MechTouchUIPlayerButton();
-    TouchUI().~MechTouchUI();
 }
 
 HudRadarPulse::HudRadarPulse(VuVec const &initial_position) : position(initial_position) {
@@ -511,12 +508,7 @@ void MoveToMarker::BlowUp() {
     scale.Start(*scale.target, 1.0f, 0.3f);
 }
 
-MechSystems::MechSystems() {
-    new (ui_storage) MechTouchUI();
-    new (player_button_storage) MechTouchUIPlayerButton();
-    new (pause_button_storage) MechTouchUIPauseButton();
-    initialized = 0;
-    new (click_to_press_start_tracker_storage) ClickToPressStartGestureTracker();
+MechSystems::MechSystems() : initialized(0) {
     gesture_controller = NULL;
     location_ping_material = NULL;
     swipe_material = NULL;

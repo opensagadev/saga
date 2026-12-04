@@ -552,7 +552,7 @@ MechTouchTaskUseForce::MechTouchTaskUseForce(MechInputTouchGestureBasedControlle
                                              VuVec const &)
     : MechTouchTaskGoTo(owner, object) {
     flags |= 1;
-    field_60 = 0;
+    field_60 = false;
 }
 
 void MechTouchTaskUseForce::OnStart() {
@@ -579,7 +579,7 @@ bool MechTouchTaskUseForce::Update() {
         return false;
     }
     if (player->character_context == 8) {
-        field_60 = 1;
+        field_60 = true;
     }
     VuVec position;
     target.Get()->GetPos(position, room);
@@ -767,6 +767,7 @@ void MechTouchTaskPlannedGoTo::BackgroundProcess() {
 void MechTouchTaskPlannedGoTo::GenerateWaypoints() {
     i32 current = 0;
     i32 waypoint_index = 0;
+    bool ends_with_step = false;
     f32 previous_y = path_points[0].y;
     if (path_count > 0 && path_points[1].y != -1000000000.0f) {
         current = 1;
@@ -797,7 +798,8 @@ void MechTouchTaskPlannedGoTo::GenerateWaypoints() {
                 waypoint->target_position.position.z = current_point.z;
                 waypoint->target_position.position.w = current_point.w;
                 if (current == path_count || path_points[current + 1].y == -1000000000.0f) {
-                    goto cleanup;
+                    ends_with_step = true;
+                    break;
                 }
                 waypoint_index += 2;
             }
@@ -810,7 +812,7 @@ void MechTouchTaskPlannedGoTo::GenerateWaypoints() {
         }
     }
 
-    {
+    if (!ends_with_step) {
         MechTouchPlannedWaypoint *waypoint = &waypoints[waypoint_index];
         waypoint->active = 1;
         const VuVec final_point = path_points[current];
@@ -829,7 +831,6 @@ void MechTouchTaskPlannedGoTo::GenerateWaypoints() {
         target_position.position.w = final_point.w;
     }
 
-cleanup:
     if (field_6fd == 0) {
         move_to_marker = NuMechPtr<MoveToMarker, 4>(MechSystems::Get()->NewMoveToMarker(target_position));
     }

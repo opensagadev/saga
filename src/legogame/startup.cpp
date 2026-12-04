@@ -214,7 +214,7 @@ static void LoadLegal(void) {
     VARIPTR legal_tex_base;
     legal_tex_base.addr = legal_tex_end.addr - kLegalTextureReserve;
 
-    char legal_path[128] __attribute__((aligned(16)));
+    char legal_path[128];
     char legal_name[64];
     NuStrCpy(legal_path, "stuff\\legal\\");
     NuIOS_GetDeviceLanguage();
@@ -407,7 +407,7 @@ void LoadPerm(void) {
     InitPanel(Game.options_save.widescreen);
     NuQFntSetCoordinateSystem(static_cast<NUQFNT_CSMODE>(3));
 
-    NUMTX scale __attribute__((aligned(16)));
+    NUMTX scale;
     NUVEC scale_vec[2];
     scale_vec[1] = {0.0f, 0.0f, 0.0f};
     scale_vec[0] = {0.125f, 0.125f, 0.125f};

@@ -995,23 +995,22 @@ void MenuUpdateAutoSaveCancel(MENU_s *menu) {
         BackupMenu();
     } else {
         switch (memcard_savefailed) {
-            default: {
+            default:
                 if (firstTimeIn) {
                     firstTimeIn = false;
                     memcard_autosavecanceldelay = 5.0f;
                     g_enableButtonPrompts = 0;
-                } else if (!(memcard_autosavecanceldelay > 0.0f)) {
-                    g_enableButtonPrompts = 1;
-                    NewMenu(1000, -1, -1);
-                    MenuASCancelFinished = 1;
-                    firstTimeIn = true;
-                    memcard_autosavecanceldelay = 5.0f;
-                    goto check_input;
+                    break;
                 }
-                break;
-            }
+                if (memcard_autosavecanceldelay > 0.0f)
+                    break;
+                g_enableButtonPrompts = 1;
+                NewMenu(1000, -1, -1);
+                MenuASCancelFinished = 1;
+                firstTimeIn = true;
+                memcard_autosavecanceldelay = 5.0f;
+                // fall through
             case 0:
-            check_input:
                 if (menu->confirm_pressed != 0 || menu->cancel_pressed != 0) {
                     MenuASCancelFinished = 1;
                     MenuSFX = MENUSFX_MENUSELECT;
@@ -2886,6 +2885,19 @@ void APIMenuDrawMemCardSlots(MENU *menu, f32 y) {
     }
 }
 
+// Punctuation that stays attached to the word before a space.
+static bool IsTrailingPunctuation(u8 ch) {
+    if (ch == '?')
+        return true;
+    if (ch == '!')
+        return true;
+    if (ch == ';')
+        return true;
+    if (ch == ':')
+        return true;
+    return false;
+}
+
 // The break index is a byte offset. Never return a UTF-8 continuation byte.
 i32 FindNextBreak(unsigned char *text, i32 index) {
     i32 length = NuStrLen(reinterpret_cast<char *>(text));
@@ -2895,15 +2907,8 @@ i32 FindNextBreak(unsigned char *text, i32 index) {
     u8 ch = text[index];
     if (ch == ' ') {
         u8 next = text[index + 1];
-        if (next == '?')
-            goto begin_scan;
-        if (next == '!')
-            goto begin_scan;
-        if (next == ';')
-            goto begin_scan;
-        if (next == ':')
-            goto begin_scan;
-        return index;
+        if (next != '?' && next != '!' && next != ';' && next != ':')
+            return index;
     } else if (ch == '.') {
         if (text[index + 1] != '.')
             return index;
@@ -2911,7 +2916,6 @@ i32 FindNextBreak(unsigned char *text, i32 index) {
         return index;
     }
 
-begin_scan:
     i32 count = 20;
     do {
         ++index;
@@ -2921,23 +2925,14 @@ begin_scan:
             ++index;
         ch = text[index];
         if (ch == ' ') {
-            u8 next = text[index + 1];
-            if (next == '?')
-                goto continue_scan;
-            if (next == '!')
-                goto continue_scan;
-            if (next == ';')
-                goto continue_scan;
-            if (next == ':')
-                goto continue_scan;
-            return index;
+            if (!IsTrailingPunctuation(text[index + 1]))
+                return index;
         } else if (ch == '.') {
             if (text[index + 1] != '.')
                 return index;
         } else if (static_cast<u8>(ch - ',') <= 1) {
             return index;
         }
-    continue_scan:;
     } while (--count != 0);
 
     if (text[index] == '~') {
@@ -3906,32 +3901,18 @@ extern "C" void SetQFont2D(void) {
 
 i32 SplitTextFindNextWS(unsigned char *text, i32 position) {
     unsigned char character = text[position];
-check_character:
-    if (character == ' ') {
-        const unsigned char next = text[position + 1];
-        if (next == '?')
-            goto next_character;
-        if (next == '!')
-            goto next_character;
-        if (next == ';')
-            goto next_character;
-        if (next == ':')
-            goto next_character;
-        return position;
+    for (;;) {
+        if (character == ' ') {
+            if (!IsTrailingPunctuation(text[position + 1]))
+                return position;
+        } else if (character == '\0' || (character == '\\' && text[position + 1] == 'n')) {
+            return position;
+        }
+        do {
+            ++position;
+            character = text[position];
+        } while (static_cast<u8>(character - 0x80) <= 0x3f);
     }
-    if (character == '\0') {
-        return position;
-    }
-    if (character == '\\' && text[position + 1] == 'n') {
-        return position;
-    }
-
-next_character:
-    do {
-        ++position;
-        character = text[position];
-    } while (static_cast<u8>(character - 0x80) <= 0x3f);
-    goto check_character;
 }
 
 extern "C" {

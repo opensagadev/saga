@@ -137,8 +137,10 @@ build:target --per_file_copt=^src/legoapi/characters/motion/contexts\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/misc/buffers\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/characters/motion/chris\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/characters/motion/chris\.cpp$@-fno-ipa-sra
+build:target --per_file_copt=^src/legoapi/characters/motion/chris\.cpp$@-fno-ipa-cp-clone
 # The original keeps ResetSpaceLevel's full local symbol and passes its two
 # pointer arguments in eax/edx; disabling IPA-SRA reproduces that exact shape.
+# Retail keeps StarFighterAlign unspecialized although one caller passes constants (no -fipa-cp-clone).
 # The retail static constructor stores its VuVec constants with movaps.
 # Both pivot routines use optimized loop and vector lowering in the target.
 build:target --per_file_copt=^src/legoapi/characters/motion/charpivot\.cpp$@-O3
@@ -221,7 +223,9 @@ build:target --per_file_copt=^src/legoapi/gizmos/transport/tubes\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/characters/motion/camera\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/characters/motion/camera\.cpp$@-ftree-vectorize
 build:target --per_file_copt=^src/legoapi/characters/motion/charplatforms\.cpp$@-O3
+# gcutscn keeps every non-inline static helper out of line, even on hot paths (no -finline-functions).
 build:target --per_file_copt=^src/legoapi/cutscenes/gcutscn\.cpp$@-O3
+build:target --per_file_copt=^src/legoapi/cutscenes/gcutscn\.cpp$@-fno-inline-functions
 build:target --per_file_copt=^src/legoapi/render/light/fade\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/render/light/fade\.cpp$@-ftree-vectorize
 build:target --per_file_copt=^src/legoapi/render/light/lighting\.cpp$@-O3

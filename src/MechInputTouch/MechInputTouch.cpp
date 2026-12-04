@@ -380,11 +380,11 @@ void MechInputTouchSystem::FindTargetForce(WORLDINFO_s *world, GameObject_s &obj
                                            VuVec const &direction, f32 &best_distance,
                                            MechObjectInterface *&best_target, bool &found, bool keep_current_target) {
     GIZFORCESYS_s *force_system = world->giz_force_sys;
-    if (force_system == NULL || force_system->visible_force_count == 0) {
+    if (force_system == NULL) {
         return;
     }
 
-    for (u32 index = 0; index < force_system->visible_force_count; ++index) {
+    for (i32 index = 0; index < force_system->visible_force_count; ++index) {
         GIZFORCE_s *force = force_system->visible_forces[index];
         if (force == NULL || !TouchHacks::CanUseGizForce(object, *force)) {
             continue;
@@ -405,7 +405,7 @@ void MechInputTouchSystem::FindTargetForce(WORLDINFO_s *world, GameObject_s &obj
                 if (radius <= 0.0f) {
                     radius = NuSpecialGetOriginRadius(&animation->special);
                 }
-                VuVec target_position __attribute__((aligned(16)))(draw_position->x, draw_position->y, draw_position->z, 1.0f);
+                VuVec target_position(draw_position->x, draw_position->y, draw_position->z, 1.0f);
                 f32 distance = CalcCapsuleIntersectDistance(start, direction, best_distance, target_position, radius);
                 if (best_distance > distance) {
                     best_distance = distance;
@@ -422,9 +422,13 @@ void MechInputTouchSystem::FindTargetForce(WORLDINFO_s *world, GameObject_s &obj
             continue;
         }
 
-        f32 radius = force->strength_0x6c > 0.0f ? force->strength_0x6c : force->radius;
+        const f32 strength = force->strength_0x6c;
+        f32 radius = force->radius;
+        VuVec target_position(force->position.x, force->position.y, force->position.z, 1.0f);
+        if (strength > 0.0f) {
+            radius = strength;
+        }
         radius = MAX(0.2f, radius);
-        VuVec target_position __attribute__((aligned(16)))(force->position.x, force->position.y, force->position.z, 1.0f);
         f32 distance = CalcCapsuleIntersectDistance(start, direction, best_distance, target_position, radius);
         if (best_distance > distance) {
             best_distance = distance;

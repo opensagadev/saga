@@ -1330,7 +1330,10 @@ static void GizObstacleUpdate_Proximity(GIZOBSTACLE_s *obstacle) {
 static void GizObstacleUpdate_TechnoOnly(GIZOBSTACLE_s *) {
 }
 
-static i32 GizObstacle_SatisfyingTerrainChecks(GIZOBSTACLE_s *obstacle, GameObject_s *object) {
+// TODO: retail keeps this out of line in .text.unlikely (its call edges are cold there); find the
+// GizObstacleUpdate_Proximity shape that reproduces that without noinline.
+static __attribute__((noinline)) i32 GizObstacle_SatisfyingTerrainChecks(GIZOBSTACLE_s *obstacle,
+                                                                         GameObject_s *object) {
     const i8 trigger_mode = static_cast<i8>(obstacle->trigger_mode);
     if (trigger_mode >= 0) {
         if ((object->apiobj.field_0x27d == 0 && !object->obstacle_terrain_valid) ||
