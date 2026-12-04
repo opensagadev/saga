@@ -3551,8 +3551,8 @@ extern "C" PART_s *HitParts(GameObject_s *owner, NUVEC *positions, i32 count, f3
                 velocity.z += (random + random) * type->velocity_random.z - type->velocity_random.z;
                 NuVecMtxTransformVU0(&velocity, &velocity, orientation);
 
-                params.gravity = type->gravity;
                 params.position = &part_position;
+                params.gravity = type->gravity;
                 params.velocity = &velocity;
                 params.field_20 = type->bounce;
 
