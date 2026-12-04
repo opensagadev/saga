@@ -10917,12 +10917,12 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
                 }
 
                 i32 count_b;
-                if (animation_b != NULL && node < NuAnimNumNodes(animation_b)) {
+                if (animation_b == NULL || node >= NuAnimNumNodes(animation_b)) {
+                    count_b = 0;
+                } else {
                     count_b = static_cast<i16>(animation_b->curve_count);
                     curves_b = animation_b->curves + count_b * node;
                     types_b = animation_b->curve_types + count_b * node;
-                } else {
-                    count_b = 0;
                 }
 
                 i32 curve_count = count_a < count_b ? count_b : count_a;
