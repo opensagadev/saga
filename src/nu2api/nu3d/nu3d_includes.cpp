@@ -14913,7 +14913,7 @@ static void drawPortal(NUPORTAL *portal, NUROOM *room) {
         for (i32 plane_index = 0; plane_index < room->plane_count; ++plane_index) {
             NUVEC point;
             const f32 distance = NuPlnLine3(&room->planes[plane_index], vertex, &direction, &point);
-            if (!(distance <= 0.0f) && distance < nearest_distance) {
+            if (distance > 0.0f && distance < nearest_distance) {
                 nearest_point = point;
                 nearest_distance = distance;
             }
@@ -14979,7 +14979,7 @@ static void roomRecursive(NUGSCN *scene, NUFRUSTRUM *frustum, i16 room_id, i16 p
         NUROOM *next = &scene->rooms[next_room];
         if (scene->rooms[room_id].priority < next->priority) {
             const f32 camera_side = planeDistance(portal->plane, world_campos);
-            if ((room_id == static_cast<i16>(portal->back_room) && camera_side < 0.0f) ||
+            if ((room_id == static_cast<i16>(portal->back_room) && !(camera_side >= 0.0f)) ||
                 (room_id == static_cast<i16>(portal->front_room) && camera_side > 0.0f)) {
                 continue;
             }
