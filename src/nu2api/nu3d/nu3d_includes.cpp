@@ -288,10 +288,14 @@ static const VuVec halfUnitCube[8] = {
     {-1, -1, 1, 1}, {-1, 1, 1, 1}, {1, 1, 1, 1}, {1, -1, 1, 1},
 };
 
+// Four-float SIMD value; only used to give pool slots vector alignment.
+typedef f32 SlotAlignmentVector __attribute__((vector_size(16)));
+
 template <typename T> struct LightObjectPool {
-    struct __attribute__((aligned(16))) Slot {
+    union Slot {
         // Construction is explicit; reserving the pool must not construct every light.
         u8 storage[sizeof(T)];
+        SlotAlignmentVector alignment;
     } slots[8];
     i8 occupied;
     i32 next;
@@ -506,8 +510,6 @@ struct OccluderVertex {
 };
 } // namespace
 
-// The material setup is split out of Init by GCC (retail keeps it as Init.part.100).
-static __attribute__((noinline, noclone)) void OccluderSetInitMaterials() __asm__("_ZN11OccluderSet4InitEjP9variptr_uS0_.part.100");
 
 struct nuvisiboxtreenode_s {
     NUVEC minimum;
@@ -677,12 +679,9 @@ static void transformFrustrumPlane(NUPLANE *plane) {
         -(local_inv_view_mtx.m30 * plane->a + local_inv_view_mtx.m31 * plane->b + local_inv_view_mtx.m32 * plane->c);
 }
 
-static __used__ NUFRUSTRUM *buildFrustrum(NUVEC *minimum, NUVEC *maximum, i16 room_id);
+static NUFRUSTRUM *buildFrustrum(NUVEC *minimum, NUVEC *maximum, i16 room_id);
 
-// IPA-SRA passes the portal's vertex pointer and count fields by reference.
-static __attribute__((noinline, noclone)) void computePortalExtents(NUVEC **vertices, i16 *vertex_count,
-                                                                    NUVEC *maximum, NUVEC *minimum)
-    __asm__("_ZL20computePortalExtentsP10nuportal_sP7nuvec_sS2_.isra.89");
+static void computePortalExtents(NUPORTAL *portal, NUVEC *maximum, NUVEC *minimum);
 
 static f32 planeDistance(const NUPLANE &plane, const NUVEC &point) {
     return plane.a * point.x + plane.b * point.y + plane.c * point.z + plane.d;
@@ -697,9 +696,7 @@ struct NuPortalLineVertex2D {
 
 // Debug view of a clipped portal: its screen rectangle, the rectangle cast onto
 // the portal plane, and rays from there to the next room's walls.
-static __attribute__((noinline, noclone)) void
-drawClippedPortal(NUPORTAL *portal, NUPLANE **planes, u8 *plane_count, NUVEC *minimum,
-                  NUVEC *maximum) __asm__("_ZL17drawClippedPortalP10nuportal_sP8nuroom_sP7nuvec_sS4_i.isra.95");
+static void drawClippedPortal(NUPORTAL *portal, NUROOM *room, NUVEC *minimum, NUVEC *maximum, i32 depth);
 
 static NUFRUSTRUM *buildPortalFrustrum(NUPORTAL *portal, i16 room_id) {
     NUFRUSTRUM *frustum = allocateFrustrum(portal->vertex_count, room_id);
@@ -730,7 +727,7 @@ static NUFRUSTRUM *buildPortalFrustrum(NUPORTAL *portal, i16 room_id) {
                 first.x * camera_position.x + first.y * camera_position.y + first.z * camera_position.z;
         }
     }
-    computePortalExtents(&portal->vertices, &portal->vertex_count, &frustum->maximum, &frustum->minimum);
+    computePortalExtents(portal, &frustum->maximum, &frustum->minimum);
     transposeClipPlanes(frustum);
     return frustum;
 }
@@ -807,8 +804,8 @@ static i32 ClipUsedBlockCount(i32 nclip) {
     return (((nclip + 7) / 8) << 1) / 16 + 1;
 }
 
-static inline void ResetSceneBeforeFrame(nudisplayscene_s *scene, bool gated) {
-    if (gated && (scene->flags & 6) == 0) {
+static void DisplayListBeforeFrame(nudisplayscene_s *scene, i32 flip) {
+    if (flip && (scene->flags & 6) == 0) {
         return;
     }
 
@@ -816,11 +813,11 @@ static inline void ResetSceneBeforeFrame(nudisplayscene_s *scene, bool gated) {
         NuMemSet128(scene->mtl_used[NuDisplaySceneCurrentBuffer(scene)], 0, ((scene->nmtls + 7) >> 7) + 1);
     }
 
-    if (gated ? (scene->nclip_objects != 0) : scene->nclip_objects != 0) {
+    if (scene->nclip_objects != 0) {
         i32 blocks = ClipUsedBlockCount(scene->nclip_objects);
         NuMemSet128(scene->clip_used[NuDisplaySceneCurrentBuffer(scene)], 0, blocks);
-        if (!gated) {
-            // Ungated variant re-initialises the back buffer to all-ones.
+        if (!flip) {
+            // A full reset also re-initialises the back buffer to all-ones.
             NuMemSet128(scene->clip_used[NuDisplaySceneCurrentBuffer(scene) ^ 1], 0xff, blocks);
         }
     }
@@ -828,7 +825,7 @@ static inline void ResetSceneBeforeFrame(nudisplayscene_s *scene, bool gated) {
     for (u32 i = 0; i < scene->nmtls; ++i) {
         NUDISPLAYLIST *dl = scene->dlist_mtls[i];
         dl->mtl_last = dl->first;
-        if (!gated) {
+        if (!flip) {
             dl->scene_buffer = 0;
         } else {
             u32 new_buf = (dl->scene_buffer == 0) ? 1 : 0;
@@ -839,18 +836,6 @@ static inline void ResetSceneBeforeFrame(nudisplayscene_s *scene, bool gated) {
     }
     scene->flags &= 0xf1;
 }
-
-// Retail keeps DisplayListBeforeFrame only as its two constant-propagated
-// clones: .173 resets every buffer, .174 is the gated per-frame flip.
-#if defined(__i386__)
-#define DLIST_BEFORE_FRAME_ATTR __attribute__((noinline, noclone, regparm(1)))
-#else
-#define DLIST_BEFORE_FRAME_ATTR __attribute__((noinline, noclone))
-#endif
-static DLIST_BEFORE_FRAME_ATTR void DisplayListBeforeFrameReset(nudisplayscene_s *scene)
-    __asm__("_ZL22DisplayListBeforeFrameP16nudisplayscene_si.constprop.173");
-static DLIST_BEFORE_FRAME_ATTR void DisplayListBeforeFrameFlip(nudisplayscene_s *scene)
-    __asm__("_ZL22DisplayListBeforeFrameP16nudisplayscene_si.constprop.174");
 
 template <typename T> static T *CloneSceneAllocate(VARIPTR *buffer, usize count, usize alignment = 4) {
     buffer->addr = (buffer->addr + alignment - 1) & ~(alignment - 1);
@@ -935,21 +920,6 @@ extern "C" {
 } // extern "C"
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
 
     extern "C++" void NuAnimDataChunkDestroy(nuanimdatachunk_s *chunk);
 
@@ -1013,12 +983,6 @@ extern "C" {
     i32 do_octree;
 
     NuVisibilityResult *myvisi;
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        ClipInstTree(NuInstanceTree_s *tree,
-                     i32 tree_index) __asm__("_ZL12ClipInstTreeP16NuInstanceTree_siP16nudisplayscene_sPc.isra.92");
-    }
-
     extern "C++" void OctreeRndr(u8 *visibility, nuoctreenode_s *root, i32 enabled);
 
 #ifndef ANDROID
@@ -1084,9 +1048,7 @@ template <typename T> static T *timebar_allocate_array(VARIPTR *buffer, i32 coun
     return static_cast<T *>(timebar_allocate(buffer, static_cast<usize>(count) * sizeof(T), alignof(T)));
 }
 
-// Retail only has the IPA-SRA clone (the unused end-of-buffer argument dropped).
-static __attribute__((noinline, noclone)) i32
-CreateTimeBar(VARIPTR *buffer, i32 *colours, i32 slot_count) __asm__("_ZL13CreateTimeBarP9variptr_uS_Pii.isra.40");
+static i32 CreateTimeBar(VARIPTR *buffer, VARIPTR buffer_end, i32 *colours, i32 slot_count);
 
 extern "C" i32 NuTimeBarCreateSetEx(VARIPTR *buffer, VARIPTR unused_buffer, i32 *colours);
 
@@ -1104,8 +1066,6 @@ static f32 timebar_unsigned_float(u32 value) {
 static const i32 cubeEdgeIndices[12][2] = {
     {0, 1}, {1, 2}, {2, 3}, {3, 0}, {4, 5}, {5, 6}, {6, 7}, {7, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7},
 };
-
-typedef f32 RawClipVec4 __attribute__((vector_size(16), aligned(4)));
 
 i32 findrange(nugscn_s *scene, i32 first_joint);
 
@@ -1156,11 +1116,6 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 struct VuVec;
 
-#if defined(__i386__)
-#define NU_READ_GRAPHICS_DATA_ATTR __attribute__((noinline, noclone, regparm(2)))
-#else
-#define NU_READ_GRAPHICS_DATA_ATTR __attribute__((noinline, noclone))
-#endif
 
 #define ALPHA_GRID_VERTEX(vx, vy)                                                                                      \
     do {                                                                                                               \
@@ -1283,45 +1238,7 @@ static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-static NU_READ_GRAPHICS_DATA_ATTR NUGSCN *NuReadGraphicsData(VARIPTR *buf, VARIPTR *buf_end, char *path,
-                                                             char *scene_data)
-    __asm__("_ZL18NuReadGraphicsDataP9variptr_uS0_PcS1_S1_.isra.104");
+static NUGSCN *NuReadGraphicsData(VARIPTR *buf, VARIPTR *buf_end, char *path, char *scene_data, char *name);
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -1397,7 +1314,6 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
 
 extern "C" {
     struct EDCREATURE_s;
@@ -1419,42 +1335,6 @@ static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
 static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
@@ -1463,60 +1343,6 @@ extern "C" {
 static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -1537,42 +1363,6 @@ extern "C" {
 static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -2392,42 +2182,6 @@ static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
@@ -2441,42 +2195,6 @@ extern "C" {
 static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -2565,8 +2283,6 @@ extern "C" {
 
     extern nurenderscene_s currentScene;
 
-    static __attribute__((noinline, noclone)) void NuDisplaySceneRndrBody(NUDLDLISTSCENE *scene)
-        __asm__("NuDisplaySceneRndr.part.101");
 
 }
 
@@ -2881,42 +2597,6 @@ static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
@@ -2930,42 +2610,6 @@ extern "C" {
 static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -3411,7 +3055,7 @@ void NuMainFilterGen::initTextureResources(i32 width, i32 height) {
 
 extern "C" {
 extern "C++" {
-        static void DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
+        static void DisplayListProcessLightmapped(NUMTL *material, NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
                                                   NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix,
                                                   void **transform_packet, f32 alpha) {
             display_list_buffer->addr = ALIGN(display_list_buffer->addr, 0x10);
@@ -3438,7 +3082,7 @@ extern "C++" {
             DisplayListSetAlphaPS(first_and_last[1], first_and_last[2], alpha);
         }
 
-        static void DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
+        static void DisplayListProcessSkin(NUMTL *material, NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
                                            NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix,
                                            void **transform_packet, NUMTX *skin_matrices,
                                            DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster) {
@@ -3474,7 +3118,7 @@ extern "C++" {
 }
 }
 
-static i32 CreateTimeBar(VARIPTR *buffer, i32 *colours, i32 slot_count) {
+static i32 CreateTimeBar(VARIPTR *buffer, VARIPTR buffer_end, i32 *colours, i32 slot_count) {
 
     TimeBarSet *timebar = timebar_allocate_array<TimeBarSet>(buffer, 1);
     std::memset(timebar, 0, sizeof(*timebar));
@@ -3521,14 +3165,6 @@ static i32 CreateTimeBar(VARIPTR *buffer, i32 *colours, i32 slot_count) {
     return set;
 }
 
-static void DisplayListBeforeFrameReset(nudisplayscene_s *scene) {
-    ResetSceneBeforeFrame(scene, false);
-}
-
-static void DisplayListBeforeFrameFlip(nudisplayscene_s *scene) {
-    ResetSceneBeforeFrame(scene, true);
-}
-
 static void pftaUntiltex(nufpar_s *parser) {
     NuFParGetWord(parser);
     char *comparison = parser->word_buf;
@@ -3564,7 +3200,7 @@ static void pftaUntiltex(nufpar_s *parser) {
     parprog->instruction_count = index + 3;
 }
 
-static __used__ NUFRUSTRUM *buildFrustrum(NUVEC *minimum, NUVEC *maximum, i16 room_id) {
+static NUFRUSTRUM *buildFrustrum(NUVEC *minimum, NUVEC *maximum, i16 room_id) {
     NUFRUSTRUM *frustum = allocateFrustrum(4, room_id);
     frustum->minimum = *minimum;
     frustum->maximum = *maximum;
@@ -5449,7 +5085,10 @@ i32 rawClip(VuVec const *input, VuVec *output, i32, VuVec const &plane) {
             output[count].z = a.z;
             output[count].w = a.w;
             if (db > 0.0f) {
-                *reinterpret_cast<RawClipVec4 *>(&output[count + 1]) = *reinterpret_cast<const RawClipVec4 *>(&b);
+                output[count + 1].x = b.x;
+                output[count + 1].y = b.y;
+                output[count + 1].z = b.z;
+                output[count + 1].w = b.w;
                 count += 2;
             } else {
                 count += 2;
@@ -11052,7 +10691,7 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
 
         for (u8 joint_index = 0; joint_index < object->joint_count; ++joint_index) {
             NUMTX *output = &matrices[joint_index];
-            NUMTX_ALIGNED16 transformed_matrix;
+            NUMTX transformed_matrix;
             NUMTX *local_matrix;
             nuhgobjjointoverride_s *joint_override = override_count != 0 ? override_by_joint[joint_index] : NULL;
             if (joint_override != NULL) {
@@ -11111,7 +10750,7 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
         nuanimdata2_s *legacy = reinterpret_cast<nuanimdata2_s *>(animation);
         NUVEC scales[256];
         NUJOINTANIM_s *joint_overrides[256];
-        NUMTX local_matrix __attribute__((aligned(16)));
+        NUMTX local_matrix;
         nuanimtime_s anim_time;
         NUVEC translation, locator_translation;
         scales[255] = {1.0f, 1.0f, 1.0f};
@@ -11433,7 +11072,7 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
         }
         NUVEC scales[256];
         NUJOINTANIM_s *joint_overrides[256];
-        NUMTX local_matrix __attribute__((aligned(16)));
+        NUMTX local_matrix;
         nuanimtime_s time_a;
         nuanimtime_s time_b;
         scales[255] = {1.0f, 1.0f, 1.0f};
@@ -12701,16 +12340,16 @@ void NuCameraGetClipMtx(NUMTX *viewport, NUMTX *scissor) {
     }
 }
 
-static void computePortalExtents(NUVEC **vertices, i16 *vertex_count, NUVEC *maximum, NUVEC *minimum) {
+static void computePortalExtents(NUPORTAL *portal, NUVEC *maximum, NUVEC *minimum) {
     static NUMTX clip;
     static NUMTX inv_clip_mtx;
     NuCameraGetClipMtx(&clip, NULL);
     NuMtxInvH(&inv_clip_mtx, &clip);
-    NuVecMtxTransformH(maximum, &(*vertices)[0], &clip);
+    NuVecMtxTransformH(maximum, &portal->vertices[0], &clip);
     *minimum = *maximum;
-    for (i32 i = 1; i < *vertex_count; ++i) {
+    for (i32 i = 1; i < portal->vertex_count; ++i) {
         NUVEC point;
-        NuVecMtxTransformH(&point, &(*vertices)[i], &clip);
+        NuVecMtxTransformH(&point, &portal->vertices[i], &clip);
         NuVecMax(maximum, maximum, &point);
         NuVecMin(minimum, minimum, &point);
     }
@@ -12808,7 +12447,7 @@ void NuCameraTransformScissorClip(nuvec_s *screen, nuvec_s *world, i32 count, nu
     }
 
     void NuCameraTransformScreenVU0(NUVEC4 *screen, NUVEC4 *world, i32 count, NUMTX *matrix) {
-        NUMTX_ALIGNED16 transform; // The original realigns the frame for this matrix.
+        NUMTX transform;
         NUVEC4 *end = world + count;
         if (matrix != NULL)
             NuMtxMulVU0(&transform, matrix, &vpsmtx);
@@ -13418,9 +13057,8 @@ extern "C" {
         NuHtmlWrite(text);
     }
 
-// Retail does not turn the clone call into a sibling call.
-    extern "C" i32 NuTimeBarCreateSetEx(VARIPTR *buffer, VARIPTR unused_buffer, i32 *colours) {
-        return CreateTimeBar(buffer, colours, 16);
+    extern "C" i32 NuTimeBarCreateSetEx(VARIPTR *buffer, VARIPTR buffer_end, i32 *colours) {
+        return CreateTimeBar(buffer, buffer_end, colours, 16);
     }
 
 extern "C" i32 NuTimeBarCreateSetEx2(VARIPTR *buffer, VARIPTR unused_buffer, i32 field_28) {
@@ -13721,7 +13359,8 @@ extern "C" void BuildWorldSpaceClipPlanes(void) {
 
 extern "C" {
 extern "C++" {
-        static void ClipInstTree(NuInstanceTree_s *tree, i32 tree_index) {
+        static void ClipInstTree(NuInstanceTree_s *tree, i32 tree_index, NUDLDLISTSCENE *display_scene,
+                                 char *visibility) {
             NuInstanceTreeNode *pending[100];
             NuInstanceTreeNode **end = pending;
             *end++ = &tree->nodes[tree->roots[tree_index]];
@@ -13774,7 +13413,8 @@ extern "C" {
             BuildWorldSpaceClipPlanes();
             NuInstanceTree_s *tree = static_cast<NuInstanceTree_s *>(result->instance_tree);
             for (i32 i = tree->tree_count - 1; i >= 0; --i) {
-                ClipInstTree(static_cast<NuInstanceTree_s *>(result->instance_tree), i);
+                ClipInstTree(static_cast<NuInstanceTree_s *>(result->instance_tree), i, scene->display_list,
+                             static_cast<char *>(result->visibility_context));
             }
         }
     }
@@ -14427,7 +14067,7 @@ i32 NuCameraClipHGobj(nugscn_s *scene, numtx_s *world_matrix, numtx_s *root_matr
     NUVEC min;
     NuVecNeg(&min, &half_extents);
 
-    NUMTX_ALIGNED16 translated_world = *world_matrix;
+    NUMTX translated_world = *world_matrix;
     NuMtxPreTranslate(&translated_world, NUMTX_GET_ROW_VEC(root_matrix, 3));
     return NuCameraClipTestExtents(&min, &half_extents, &translated_world, 0.0f, 0);
 }
@@ -15284,7 +14924,7 @@ extern "C" void NuRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, 
 
 }
 
-static void drawClippedPortal(NUPORTAL *portal, NUPLANE **planes, u8 *plane_count, NUVEC *minimum, NUVEC *maximum) {
+static void drawClippedPortal(NUPORTAL *portal, NUROOM *room, NUVEC *minimum, NUVEC *maximum, i32 depth) {
     if (draw_portals == 0)
         return;
 
@@ -15335,11 +14975,11 @@ static void drawClippedPortal(NUPORTAL *portal, NUPLANE **planes, u8 *plane_coun
     NUVEC nearest_point;
     for (i32 i = 0; i < 4; ++i) {
         NuVecNorm(&rays[i], &rays[i]);
-        if (*plane_count != 0) {
+        if (room->plane_count != 0) {
             f32 nearest_distance = FLT_MAX;
-            for (u32 plane_index = 0; plane_index < *plane_count; ++plane_index) {
+            for (u32 plane_index = 0; plane_index < room->plane_count; ++plane_index) {
                 NUVEC point;
-                const f32 distance = NuPlnLine3(&(*planes)[plane_index], &hits[i], &rays[i], &point);
+                const f32 distance = NuPlnLine3(&room->planes[plane_index], &hits[i], &rays[i], &point);
                 if (distance > 0.0f && distance < nearest_distance) {
                     nearest_point = point;
                     nearest_distance = distance;
@@ -15355,7 +14995,7 @@ static void drawClippedPortal(NUPORTAL *portal, NUPLANE **planes, u8 *plane_coun
 // Clips a portal's screen extents against the current frustum's extents.
 // Returns false when the two rectangles do not overlap.
 static bool clipPortalExtents(NUFRUSTRUM *frustum, NUPORTAL *portal, NUVEC *minimum, NUVEC *maximum) {
-    computePortalExtents(&portal->vertices, &portal->vertex_count, maximum, minimum);
+    computePortalExtents(portal, maximum, minimum);
     if (frustum->minimum.x >= maximum->x || frustum->minimum.y >= maximum->y || minimum->x >= frustum->maximum.x ||
         minimum->y >= frustum->maximum.y) {
         return false;
@@ -15451,7 +15091,7 @@ static void roomRecursive(NUGSCN *scene, NUFRUSTRUM *frustum, i16 room_id, i16 p
                 if (!clipPortalExtents(frustum, portal, &portal_minimum, &portal_maximum)) {
                     continue;
                 }
-                drawClippedPortal(portal, &next->planes, &next->plane_count, &portal_minimum, &portal_maximum);
+                drawClippedPortal(portal, next, &portal_minimum, &portal_maximum, depth);
                 roomRecursive(scene, buildFrustrum(&portal_minimum, &portal_maximum, next_room), next_room, room_id,
                               depth + 1);
             }
@@ -15851,8 +15491,8 @@ extern "C" void NuRndrBoundingBox(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix,
 void DrawAABox(_vuv_s *position, _vuv_s *size, i32 colour) {
     const NUVEC *centre = reinterpret_cast<const NUVEC *>(position);
     const NUVEC *extent = reinterpret_cast<const NUVEC *>(size);
-    NUVEC minimum __attribute__((aligned(16)));
-    NUVEC maximum __attribute__((aligned(16)));
+    NUVEC minimum;
+    NUVEC maximum;
     maximum.x = centre->x + extent->x;
     maximum.y = centre->y + extent->y;
     maximum.z = centre->z + extent->z;
@@ -16091,7 +15731,7 @@ extern "C" i32 NuRndrTri3dClip(NURND_VERTEX3D *vertices, i32 count, NUMTX *matri
     return 1;
 }
 
-extern "C" __attribute__((force_align_arg_pointer)) i32 NuRndrCircle(f32 x, f32 y, f32 radius, f32 aspect, i32 count, f32 u0, f32 v0, f32 u1, f32 v1, i32 colour,
+extern "C" i32 NuRndrCircle(f32 x, f32 y, f32 radius, f32 aspect, i32 count, f32 u0, f32 v0, f32 u1, f32 v1, i32 colour,
                             numtl_s *material) {
     NuPrim2DBegin(0, 7, material);
     radius *= circle_scale_radius;
@@ -16737,7 +16377,7 @@ void NuDisplayListCreate(nudisplayscene_s *raw_scene, variptr_u *buffer, variptr
     }
 
     DisplayListCreatePS(scene, buffer, buffer_end);
-    DisplayListBeforeFrameReset(scene);
+    DisplayListBeforeFrame(scene, 0);
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
@@ -17238,7 +16878,7 @@ extern "C" void NuDisplaySceneAdd(NUDLDLISTSCENE *scene) {
     NuThreadCriticalSectionBegin(global_dlist_manager.loading_critical_section);
 
     global_dlist_manager.dlists[global_dlist_manager.ndisplay_lists++] = scene;
-    DisplayListBeforeFrameReset(scene);
+    DisplayListBeforeFrame(scene, 0);
 
     if (scene->nsort_pris > 0) {
         NUSORTPRI *sort_list = global_dlist_manager.sort_list;
@@ -17446,7 +17086,7 @@ static inline NUVEC *as_vec(NUVEC4 *v) {
 void xxxNuDisplayListUpdateSpecial(nuhspecial_s *special) {
     NUDLDLISTSCENE *scene = special->scene->display_list;
     NUDISPLAYSPECIAL *display = special->display_special;
-    NUMTX_ALIGNED16 matrix = *NuSpecialGetDrawMtx(special);
+    NUMTX matrix = *NuSpecialGetDrawMtx(special);
     // The retail corner, minimum and maximum vectors use 16-byte stack slots.
     NUVEC4 corners[8];
     set_corner(&corners[0], display->bounds_min.x, display->bounds_min.y, display->bounds_min.z);
@@ -17822,12 +17462,12 @@ extern "C" void NuDisplayListSwapBuffersBeginFrame(void) {
 
     // Flip the dynamic-material scene's render buffer.
     global_dlist_manager.dyn_mtl_dlist.current_buffer = !global_dlist_manager.dyn_mtl_dlist.current_buffer;
-    DisplayListBeforeFrameFlip(&global_dlist_manager.dyn_mtl_dlist);
+    DisplayListBeforeFrame(&global_dlist_manager.dyn_mtl_dlist, 1);
 
     for (i32 i = 0; i < global_dlist_manager.ndisplay_lists; ++i) {
         nudisplayscene_s *sc = global_dlist_manager.dlists[i];
         sc->current_buffer = !sc->current_buffer;
-        DisplayListBeforeFrameFlip(sc);
+        DisplayListBeforeFrame(sc, 1);
         if (sc->gscene) {
             *reinterpret_cast<u32 *>(reinterpret_cast<u8 *>(sc->gscene) + 0x44) = 0;
         }
@@ -19214,7 +18854,7 @@ extern "C" NUDLDLISTSCENE *NuDisplaySceneClone(NUDLDLISTSCENE *source, VARIPTR *
     memset(local_state, 0, sizeof(NUGLOBALRNDRSTATE));
     NuDisplaySceneClonePS(source, scene, buffer);
     global_dlist_manager.dlists[global_dlist_manager.ndisplay_lists++] = scene;
-    DisplayListBeforeFrameReset(scene);
+    DisplayListBeforeFrame(scene, 0);
     if (scene->nsort_pris > 0) {
         NUSORTPRI *sort_list = global_dlist_manager.sort_list;
         NUSORTPRI *sort = scene->sort_pris;
@@ -19368,10 +19008,10 @@ NUMTL *NuMtlCreate(i32 count) {
 }
 
 extern "C" {
-extern "C" void NuTimeBarInitEx(VARIPTR *buffer, VARIPTR unused_buffer) {
+extern "C" void NuTimeBarInitEx(VARIPTR *buffer, VARIPTR buffer_end) {
     std::memset(NuTimeBar_SetList, 0, sizeof(NuTimeBar_SetList));
-    CreateTimeBar(buffer, NULL, 7);
-    NuTimeBarCreateSetEx(buffer, unused_buffer, NULL);
+    CreateTimeBar(buffer, buffer_end, NULL, 7);
+    NuTimeBarCreateSetEx(buffer, buffer_end, NULL);
 
     NuTimeBar_FrameOutMtl = NuMtlCreate(1);
     NuTimeBar_FrameOutMtl->attribs.alpha_mode = 2;
@@ -19566,45 +19206,43 @@ void NuMtlInitEx(VARIPTR *buf, i32 mtl_count) {
     EndCriticalSectionGL("i:/SagaTouch-Android_9176564/nu2api.saga/nu3d/numtl_gen.c", 0xee);
 }
 
-static void OccluderSetInitMaterials() {
-    OccluderSet::ms_pZOnlyMtl3D = NuMtlCreate3D(1);
-    OccluderSet::ms_pZOnlyMtl2D = NuMtlCreate(1);
-    OccluderSet::ms_pAlphaMtl2D = NuMtlCreate(1);
-    NUSHADERMTLDESC desc2d;
-    memset(&desc2d, 0, sizeof(desc2d));
-    desc2d.flags = 0x1000;
-    desc2d.vtx_desc.has_position = 1;
-    desc2d.vtx_desc.has_no_transform = 1;
-    NuMtlSetShaderDescPS(OccluderSet::ms_pZOnlyMtl2D, &desc2d);
-    OccluderSet::ms_pZOnlyMtl2D->attribs.cull_mode = 2;
-    OccluderSet::ms_pZOnlyMtl2D->attribs.alpha_mode = 13;
-    OccluderSet::ms_pZOnlyMtl2D->attribs.z_mode = 0;
-    OccluderSet::ms_pZOnlyMtl2D->attribs.unknown_2_8 = 0;
-    NuMtlUpdate(OccluderSet::ms_pZOnlyMtl2D);
-    NUSHADERMTLDESC desc3d;
-    memset(&desc3d, 0, sizeof(desc3d));
-    desc3d.flags = 0x1000;
-    desc3d.vtx_desc.has_position = 1;
-    NuMtlSetShaderDescPS(OccluderSet::ms_pZOnlyMtl3D, &desc3d);
-    OccluderSet::ms_pZOnlyMtl3D->attribs.cull_mode = 2;
-    OccluderSet::ms_pZOnlyMtl3D->attribs.alpha_mode = 13;
-    OccluderSet::ms_pZOnlyMtl3D->attribs.z_mode = 0;
-    OccluderSet::ms_pZOnlyMtl3D->attribs.unknown_2_8 = 0;
-    NuMtlUpdate(OccluderSet::ms_pZOnlyMtl3D);
-    OccluderSet::ms_pAlphaMtl2D->attribs.cull_mode = 2;
-    OccluderSet::ms_pAlphaMtl2D->attribs.alpha_mode = 1;
-    OccluderSet::ms_pAlphaMtl2D->attribs.z_mode = 1;
-    NuMtlUpdate(OccluderSet::ms_pAlphaMtl2D);
-}
-
 void OccluderSet::Init(u32 max_occluders, VARIPTR *buffer, VARIPTR buffer_end) {
     capacity = max_occluders;
     count = 0;
     occluders = reinterpret_cast<OccluderRecord *>((buffer->addr + 15) & ~(usize)15);
     indices = reinterpret_cast<u32 *>(occluders + max_occluders);
     buffer->addr = reinterpret_cast<usize>(indices + max_occluders);
-    if (ms_pZOnlyMtl3D == NULL)
-        OccluderSetInitMaterials();
+    if (ms_pZOnlyMtl3D != NULL)
+        return;
+
+    ms_pZOnlyMtl3D = NuMtlCreate3D(1);
+    ms_pZOnlyMtl2D = NuMtlCreate(1);
+    ms_pAlphaMtl2D = NuMtlCreate(1);
+    NUSHADERMTLDESC desc2d;
+    memset(&desc2d, 0, sizeof(desc2d));
+    desc2d.flags = 0x1000;
+    desc2d.vtx_desc.has_position = 1;
+    desc2d.vtx_desc.has_no_transform = 1;
+    NuMtlSetShaderDescPS(ms_pZOnlyMtl2D, &desc2d);
+    ms_pZOnlyMtl2D->attribs.cull_mode = 2;
+    ms_pZOnlyMtl2D->attribs.alpha_mode = 13;
+    ms_pZOnlyMtl2D->attribs.z_mode = 0;
+    ms_pZOnlyMtl2D->attribs.unknown_2_8 = 0;
+    NuMtlUpdate(ms_pZOnlyMtl2D);
+    NUSHADERMTLDESC desc3d;
+    memset(&desc3d, 0, sizeof(desc3d));
+    desc3d.flags = 0x1000;
+    desc3d.vtx_desc.has_position = 1;
+    NuMtlSetShaderDescPS(ms_pZOnlyMtl3D, &desc3d);
+    ms_pZOnlyMtl3D->attribs.cull_mode = 2;
+    ms_pZOnlyMtl3D->attribs.alpha_mode = 13;
+    ms_pZOnlyMtl3D->attribs.z_mode = 0;
+    ms_pZOnlyMtl3D->attribs.unknown_2_8 = 0;
+    NuMtlUpdate(ms_pZOnlyMtl3D);
+    ms_pAlphaMtl2D->attribs.cull_mode = 2;
+    ms_pAlphaMtl2D->attribs.alpha_mode = 1;
+    ms_pAlphaMtl2D->attribs.z_mode = 1;
+    NuMtlUpdate(ms_pAlphaMtl2D);
 }
 
 void OcclusionManager::Init(u32 capacity, VARIPTR *buffer, VARIPTR buffer_end) {
@@ -19912,12 +19550,12 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
                         DisplayListSetAlphaPS(first, last, distance_alpha);
                     } else if (skin_matrices != NULL) {
                         NUDISPLAYLISTITEM *first_and_last[3];
-                        DisplayListProcessSkin(list, geometry, first_and_last, mtx, &transform_packet,
+                        DisplayListProcessSkin(material, list, geometry, first_and_last, mtx, &transform_packet,
                                                skin_matrices, blend_values, shadow_caster);
                     } else if (static_cast<i32>(material->shader_desc.flags) < 0 && clip_object->indices[i] > 1 &&
                                (geometry[-2].type == 0xae || geometry[-2].type == 0xb0 || geometry[-2].type == 0xaf)) {
                         NUDISPLAYLISTITEM *first_and_last[3];
-                        DisplayListProcessLightmapped(list, geometry, first_and_last, mtx, &transform_packet,
+                        DisplayListProcessLightmapped(material, list, geometry, first_and_last, mtx, &transform_packet,
                                                       distance_alpha);
                     } else {
                         VARIPTR *buffer = NuDisplayListLinkItems(list, 2);
@@ -19975,14 +19613,14 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
                                 DisplayListSetAlphaPS(first, last, distance_alpha);
                             } else if (skin_matrices != NULL) {
                                 NUDISPLAYLISTITEM *first_and_last[3];
-                                DisplayListProcessSkin(shadow_list, geometry, first_and_last, mtx,
+                                DisplayListProcessSkin(material, shadow_list, geometry, first_and_last, mtx,
                                                        &transform_packet, skin_matrices, blend_values, 1);
                             } else if (static_cast<i32>(material->shader_desc.flags) < 0 &&
                                        clip_object->indices[i] > 1 &&
                                        (geometry[-2].type == 0xae || geometry[-2].type == 0xb0 ||
                                         geometry[-2].type == 0xaf)) {
                                 NUDISPLAYLISTITEM *first_and_last[3];
-                                DisplayListProcessLightmapped(shadow_list, geometry, first_and_last, mtx,
+                                DisplayListProcessLightmapped(material, shadow_list, geometry, first_and_last, mtx,
                                                               &transform_packet, distance_alpha);
                             } else {
                                 VARIPTR *buffer = NuDisplayListLinkItems(shadow_list, 2);
@@ -20014,8 +19652,10 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
         return clip_state;
     }
 
-    static void NuDisplaySceneRndrBody(NUDLDLISTSCENE *scene) {
-
+    void NuDisplaySceneRndr(void *display_scene) {
+        NUDLDLISTSCENE *scene = static_cast<NUDLDLISTSCENE *>(display_scene);
+        if ((scene->flags & NUDL_SCENE_FLAG_CLIPPING) != 0)
+            return;
         u8 visibility_context[0x2800];
         RndrStateCopyGlobalState(scene->local_state);
         NuVisibilityResult *visibility =
@@ -20155,13 +19795,6 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
                 NuDisplayListRndrSpecial(&handle, &special->draw_mtx, 0, NULL, NULL);
             }
         }
-    }
-
-    void NuDisplaySceneRndr(void *display_scene) {
-        NUDLDLISTSCENE *scene = static_cast<NUDLDLISTSCENE *>(display_scene);
-        if ((scene->flags & NUDL_SCENE_FLAG_CLIPPING) != 0)
-            return;
-        NuDisplaySceneRndrBody(scene);
     }
 
 extern "C" void NuGScnRndr(NUGSCN *scene) {
@@ -20389,7 +20022,7 @@ extern "C" {
     // matrices, then build skin matrices for the smooth hierarchy pieces.
     i32 NuHGobjRndrMtxDwa(nuhgobj_s *object, NUMTX *world_matrix, i32 render_count, i16 *render_indices,
                           NUMTX *joint_matrices, void **blend_values, i32) {
-        NUMTX_ALIGNED16 draw_matrix; // The original realigns the frame for this matrix.
+        NUMTX draw_matrix;
         i32 clip_state = nuspecial_clip_state;
         if (clip_state == -1) {
             clip_state = NuCameraClipHGobj(reinterpret_cast<nugscn_s *>(object), world_matrix, joint_matrices);
@@ -21732,7 +21365,7 @@ void NuGScnFixupTIDs(nugscn_s *scene) {
     NuGScnFixupTIDsPS(scene);
 }
 
-static NUGSCN *NuReadGraphicsData(VARIPTR *buf, VARIPTR *buf_end, char *path, char *scene_data) {
+static NUGSCN *NuReadGraphicsData(VARIPTR *buf, VARIPTR *buf_end, char *path, char *scene_data, char *name) {
     NUGSCN *scene = reinterpret_cast<NUGSCN *>(scene_data);
     if (scene == NULL) {
         char converted_path[1033];
@@ -21815,16 +21448,16 @@ static NUGSCN *NuReadGraphicsData(VARIPTR *buf, VARIPTR *buf_end, char *path, ch
 
 extern "C" {
     NUGSCN *NuGHGFixup(NUGSCN *scene, void *) {
-        return NuReadGraphicsData(NULL, NULL, NULL, reinterpret_cast<char *>(scene));
+        return NuReadGraphicsData(NULL, NULL, NULL, reinterpret_cast<char *>(scene), NULL);
     }
 
     void NuGScnReadFromMemory(NUGSCN *scene) {
-        NuReadGraphicsData(NULL, NULL, NULL, reinterpret_cast<char *>(scene));
+        NuReadGraphicsData(NULL, NULL, NULL, reinterpret_cast<char *>(scene), NULL);
     }
 
     nuhgobj_s *NuGHGRead(char *path, VARIPTR *buf, VARIPTR buf_end) {
         nuapi.loading_hgobj = 1;
-        nuhgobj_s *object = reinterpret_cast<nuhgobj_s *>(NuReadGraphicsData(buf, &buf_end, path, NULL));
+        nuhgobj_s *object = reinterpret_cast<nuhgobj_s *>(NuReadGraphicsData(buf, &buf_end, path, NULL, NULL));
         if (object != NULL && nuapi.force_shadows_on_characters != 0) {
             for (i32 i = 0; i != object->display_list->nspecials; ++i) {
                 object->display_list->visibility_flags[i] |= 0x20;
@@ -21835,7 +21468,7 @@ extern "C" {
     }
 
     NUGSCN *NuGScnReadForMultiRender(VARIPTR *buf, VARIPTR buf_end, char *path, i32 render_count) {
-        NUGSCN *scene = NuReadGraphicsData(buf, &buf_end, path, NULL);
+        NUGSCN *scene = NuReadGraphicsData(buf, &buf_end, path, NULL, NULL);
         if (scene != NULL && render_count > 1) {
             NUGSCN **additional_scenes = reinterpret_cast<NUGSCN **>(ALIGN(buf->addr, 32));
             buf->addr = reinterpret_cast<usize>(additional_scenes + render_count);
@@ -21856,7 +21489,7 @@ extern "C" {
     NUGSCN *NuGScnRead(VARIPTR *buf, VARIPTR buf_end, char *path) {
         RemoveDirectionalMaps = 1;
         RemoveNormalMaps = 1;
-        NUGSCN *scene = NuReadGraphicsData(buf, &buf_end, path, NULL);
+        NUGSCN *scene = NuReadGraphicsData(buf, &buf_end, path, NULL, NULL);
         RemoveNormalMaps = 0;
         RemoveDirectionalMaps = 0;
         return scene;
