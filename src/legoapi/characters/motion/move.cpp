@@ -8932,129 +8932,125 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                (object->character_context != 0x29 || api.character_model->model_data_b[0x57] != NULL ||
                 (api.character_data->game_character->flags_094[2] & 0x10) != 0) &&
                (object->touched_ground || CurrentAnim(&api.anim_packet) != 5) && object->character_context != 0x35) {
-        // Retail uses ordered context tests here. The labels also retain the
-        // ordinary opponent-facing fallthrough from context 0x1b to 0x16.
+        // Retail uses ordered context tests here; cases that do not break fall
+        // through to the shared heading code at the end.
         do {
-            if (object->character_context == 0x46)
-                goto directional_heading_0x46;
-            if (api.player_controlled && object->character_context == 0x1b && !object->force_direct_target)
-                goto directional_heading_0x1b;
-            if (object->character_context == 0x1c)
-                goto directional_heading_0x1c;
-            if (object->character_context == 0x1b || object->character_context == 0x16)
-                goto directional_heading_0x16;
-            if (object->character_context == 0x22)
-                goto directional_heading_0x22;
-            if (object->character_context == 0x1d)
-                goto directional_heading_0x1d;
-            if (object->character_context == 0x12)
-                goto directional_heading_0x12;
-            if (object->character_context == 8)
-                goto directional_heading_8;
-            if (object->character_context == 0x2d)
-                goto directional_heading_0x2d;
-            if (object->character_context == 0x10)
-                goto directional_heading_0x10;
-            if (object->character_context == 0x33)
-                goto directional_heading_0x33;
-            if (object->character_context == 5)
-                goto directional_heading_5;
-            if (object->character_context == 0x26)
-                goto directional_heading_0x26;
-            if (object->character_context == 0x58)
-                goto directional_heading_0x58;
-            if ((CInfo[object->character_context].flags & 0x2000) != 0)
-                goto directional_common_heading;
-            if (object->character_context == 0x0a)
-                goto directional_heading_0x0a;
-            if (object->character_context == 0x0c)
-                goto directional_heading_0x0c;
-            if (object->character_context == 0x18)
-                goto directional_heading_0x18;
-            if (object->character_context == 0x25)
-                goto directional_heading_0x25;
-            if (object->character_context == 0)
-                goto directional_heading_0;
-            goto directional_common_heading;
-        directional_heading_0:
-            if (object->action_movement_state == 3) {
+            if (object->character_context == 0x46) {
+                if (object->field_0x7a3 == 1 || GrappleSwingMode == 1)
+                    break;
+            } else if (api.player_controlled && object->character_context == 0x1b && !object->force_direct_target) {
+                if (object->field_0x7a3 == 1)
+                    api.movement_facing_angle = input_angle;
+                else
+                    FaceOpponent(object, NULL);
+                turn_override = 0.333f;
+                break;
+            } else if (object->character_context == 0x1c) {
+                heading_handled = ForcePushed_YRotation(object);
+                break;
+            } else if (object->character_context == 0x1b || object->character_context == 0x16) {
                 FaceOpponent(object, NULL);
                 break;
-            }
-            goto directional_common_heading;
-        directional_heading_0x46:
-            if (object->field_0x7a3 == 1 || GrappleSwingMode == 1)
+            } else if (object->character_context == 0x22) {
+                if (ForceBackPos != NULL)
+                    FaceOpponent(object, ForceBackPos);
                 break;
-            goto directional_common_heading;
-        directional_heading_0x0a:
-            if (static_cast<u16>(object->context_animation - 0x5a) > 2)
-                goto directional_common_heading;
-            api.movement_facing_angle = NuAtan2D(object->attack_target_position.x - api.position.x,
-                                                 object->attack_target_position.z - api.position.z);
-            if (object->context_animation == 0x5a)
-                api.movement_facing_angle += 0x4000;
-            else if (object->context_animation == 0x5b)
-                api.movement_facing_angle -= 0x4000;
-            else
-                api.movement_facing_angle += 0x8000;
-            break;
-        directional_heading_0x18: {
-            NUVEC *position = NULL;
-            if (object->incoming_bolt != NULL) {
-                if (object->incoming_bolt->active != 0)
-                    position = &object->incoming_bolt->position;
-            } else if (object->incoming_melee != NULL) {
-                if ((object->incoming_melee->apiobj.field_0x1f8 & 0x1000) != 0 &&
-                    object->incoming_melee->apiobj.field_0x287 == 0)
-                    position = &object->incoming_melee->apiobj.position;
-            } else if (object->incoming_part != NULL && (object->incoming_part->active & 1) != 0) {
-                position = &object->incoming_part->position;
-            }
-            if (position != NULL)
-                api.movement_facing_angle = NuAtan2D(position->x - api.position.x, position->z - api.position.z);
-            break;
-        }
-        directional_heading_0x0c: {
-            if (object->block_latch != 0)
+            } else if (object->character_context == 0x1d) {
+                if (object->force_part != NULL && (object->force_part->active & 1) != 0)
+                    api.movement_facing_angle = NuAtan2D(object->force_part->position.x - api.collision_position.x,
+                                                         object->force_part->position.z - api.collision_position.z);
                 break;
-            NUVEC *position = NULL;
-            if (object->blocked_bolt != NULL) {
-                if (object->blocked_bolt->active != 0)
-                    position = &object->blocked_bolt->position;
-            } else if (object->block_attacker != NULL) {
-                if ((object->block_attacker->apiobj.field_0x1f8 & 0x1000) != 0 &&
-                    object->block_attacker->apiobj.field_0x287 == 0)
-                    position = &object->block_attacker->apiobj.position;
-            } else if (object->blocked_part != NULL && (object->blocked_part->active & 1) != 0) {
-                position = &object->blocked_part->position;
-            }
-            if (position != NULL)
-                api.movement_facing_angle = NuAtan2D(position->x - api.position.x, position->z - api.position.z);
-            break;
-        }
-        directional_heading_0x10:
-            if ((object->context_flags & 0x40) != 0)
-                goto directional_common_heading;
-            if (FaceOpponent(object, NULL) != 0)
-                api.movement_facing_angle += 0x8000;
-            break;
-        directional_heading_0x25:
-            if (object->context_animation != 0x58) {
-                FaceOpponent(object, NULL);
+            } else if (object->character_context == 0x12 || object->character_context == 8) {
+                if ((api.field_0x1f4 & 0x40000) == 0)
+                    api.movement_facing_angle = object->force_heading;
                 break;
+            } else if (object->character_context == 0x2d) {
+                if ((api.field_0x1f4 & 0x40000) == 0) {
+                    NUVEC centre;
+                    GizGetBuildItPlayerPos(object, NULL, &centre);
+                    GIZBUILDIT_s *buildit = static_cast<GIZBUILDIT_s *>(object->field_0x788);
+                    if ((buildit->state_flags & 0x20) != 0)
+                        GizBuildItPushAwayFromStart(object, buildit);
+                    api.movement_facing_angle = NuAtan2D(centre.x - api.position.x, centre.z - api.position.z);
+                }
+                break;
+            } else if (object->character_context == 0x10) {
+                if ((object->context_flags & 0x40) == 0) {
+                    if (FaceOpponent(object, NULL) != 0)
+                        api.movement_facing_angle += 0x8000;
+                    break;
+                }
+            } else if (object->character_context == 0x33) {
+                if (api.velocity.x != 0.0f || api.velocity.z != 0.0f)
+                    api.movement_facing_angle = NuAtan2D(api.velocity.x, api.velocity.z);
+                break;
+            } else if (object->character_context == 5) {
+                if ((object->context_flags & 0x0c) == 0)
+                    FaceOpponent(object, NULL);
+                break;
+            } else if (object->character_context == 0x26) {
+                if (object->field_0x7a7 == -1 && FaceOpponent(object, NULL) != 0 && (object->context_flags & 0x80) != 0)
+                    api.movement_facing_angle += 0x8000;
+                break;
+            } else if (object->character_context == 0x58) {
+                heading_handled = SuperCarry_YRotation(object, input_angle);
+                break;
+            } else if ((CInfo[object->character_context].flags & 0x2000) != 0) {
+            } else if (object->character_context == 0x0a) {
+                if (static_cast<u16>(object->context_animation - 0x5a) <= 2) {
+                    api.movement_facing_angle = NuAtan2D(object->attack_target_position.x - api.position.x,
+                                                         object->attack_target_position.z - api.position.z);
+                    if (object->context_animation == 0x5a)
+                        api.movement_facing_angle += 0x4000;
+                    else if (object->context_animation == 0x5b)
+                        api.movement_facing_angle -= 0x4000;
+                    else
+                        api.movement_facing_angle += 0x8000;
+                    break;
+                }
+            } else if (object->character_context == 0x0c) {
+                if (object->block_latch != 0)
+                    break;
+                NUVEC *position = NULL;
+                if (object->blocked_bolt != NULL) {
+                    if (object->blocked_bolt->active != 0)
+                        position = &object->blocked_bolt->position;
+                } else if (object->block_attacker != NULL) {
+                    if ((object->block_attacker->apiobj.field_0x1f8 & 0x1000) != 0 &&
+                        object->block_attacker->apiobj.field_0x287 == 0)
+                        position = &object->block_attacker->apiobj.position;
+                } else if (object->blocked_part != NULL && (object->blocked_part->active & 1) != 0) {
+                    position = &object->blocked_part->position;
+                }
+                if (position != NULL)
+                    api.movement_facing_angle = NuAtan2D(position->x - api.position.x, position->z - api.position.z);
+                break;
+            } else if (object->character_context == 0x18) {
+                NUVEC *position = NULL;
+                if (object->incoming_bolt != NULL) {
+                    if (object->incoming_bolt->active != 0)
+                        position = &object->incoming_bolt->position;
+                } else if (object->incoming_melee != NULL) {
+                    if ((object->incoming_melee->apiobj.field_0x1f8 & 0x1000) != 0 &&
+                        object->incoming_melee->apiobj.field_0x287 == 0)
+                        position = &object->incoming_melee->apiobj.position;
+                } else if (object->incoming_part != NULL && (object->incoming_part->active & 1) != 0) {
+                    position = &object->incoming_part->position;
+                }
+                if (position != NULL)
+                    api.movement_facing_angle = NuAtan2D(position->x - api.position.x, position->z - api.position.z);
+                break;
+            } else if (object->character_context == 0x25) {
+                if (object->context_animation != 0x58) {
+                    FaceOpponent(object, NULL);
+                    break;
+                }
+            } else if (object->character_context == 0) {
+                if (object->action_movement_state == 3) {
+                    FaceOpponent(object, NULL);
+                    break;
+                }
             }
-            // The original falls through to the shared push/input heading path.
-            goto directional_common_heading;
-        directional_heading_0x22:
-            if (ForceBackPos != NULL)
-                FaceOpponent(object, ForceBackPos);
-            break;
-        directional_heading_0x1d:
-            if (object->force_part != NULL && (object->force_part->active & 1) != 0)
-                api.movement_facing_angle = NuAtan2D(object->force_part->position.x - api.collision_position.x,
-                                                     object->force_part->position.z - api.collision_position.z);
-            break;
-        directional_common_heading:
             if ((CInfo[object->character_context].flags & 0x2000) != 0) {
                 SetPushAngle(object);
             } else if (object->context_target_position != NULL) {
@@ -9078,49 +9074,6 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                     api.movement_facing_angle = input_angle;
                 if (object->character_context == 0x20 && object->always_back_flip)
                     api.movement_facing_angle += 0x8000;
-            }
-            break;
-        directional_heading_5:
-            if ((object->context_flags & 0x0c) == 0)
-                FaceOpponent(object, NULL);
-            break;
-        directional_heading_0x26:
-            if (object->field_0x7a7 == -1 && FaceOpponent(object, NULL) != 0 && (object->context_flags & 0x80) != 0)
-                api.movement_facing_angle += 0x8000;
-            break;
-        directional_heading_0x33:
-            if (api.velocity.x != 0.0f || api.velocity.z != 0.0f)
-                api.movement_facing_angle = NuAtan2D(api.velocity.x, api.velocity.z);
-            break;
-        directional_heading_0x1c:
-            heading_handled = ForcePushed_YRotation(object);
-            break;
-        directional_heading_0x58:
-            heading_handled = SuperCarry_YRotation(object, input_angle);
-            break;
-        directional_heading_0x1b:
-            if (object->field_0x7a3 == 1)
-                api.movement_facing_angle = input_angle;
-            else
-                FaceOpponent(object, NULL);
-            turn_override = 0.333f;
-            break;
-        directional_heading_0x16:
-            FaceOpponent(object, NULL);
-            break;
-        directional_heading_8:
-        directional_heading_0x12:
-            if ((api.field_0x1f4 & 0x40000) == 0)
-                api.movement_facing_angle = object->force_heading;
-            break;
-        directional_heading_0x2d:
-            if ((api.field_0x1f4 & 0x40000) == 0) {
-                NUVEC centre;
-                GizGetBuildItPlayerPos(object, NULL, &centre);
-                GIZBUILDIT_s *buildit = static_cast<GIZBUILDIT_s *>(object->field_0x788);
-                if ((buildit->state_flags & 0x20) != 0)
-                    GizBuildItPushAwayFromStart(object, buildit);
-                api.movement_facing_angle = NuAtan2D(centre.x - api.position.x, centre.z - api.position.z);
             }
             break;
         } while (false);
