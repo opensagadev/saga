@@ -248,7 +248,7 @@ struct nuvec_s;
 struct MechAddon {
     enum ProcessStage : i32 { PROCESS_STAGE_0 = 0 };
     enum RenderStage : i32 { RENDER_STAGE_0 = 0 };
-    MechAddon(MechObjectInterface &object, u32 id) : target(&object), hash_id(id), next(NULL) {
+    MechAddon(MechObjectInterface &object, const HashedKey &id) : target(&object), hash_id(id.value), next(NULL) {
     }
     virtual ~MechAddon() {
     }
