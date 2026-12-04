@@ -3900,10 +3900,10 @@ u32 AdjustLayerBits(u32 mask, GameObject_s *object) {
         else
             mask |= 0x40;
     } else if (CharacterCustomiser != NULL && object->id == CharacterCustomiser->character_ids[0]) {
-        if ((CharacterCustomiser->pieces[static_cast<u16>(Game.customizer[0].pieces[5])].layer_flags & 0x40) == 0)
+        if ((CharacterCustomiser->piece_sets[5][static_cast<u16>(Game.customizer[0].pieces[5])].layer_flags & 0x40) == 0)
             mask |= cape;
     } else if (CharacterCustomiser != NULL && object->id == CharacterCustomiser->character_ids[1]) {
-        if ((CharacterCustomiser->pieces[static_cast<u16>(Game.customizer[1].pieces[5])].layer_flags & 0x40) == 0)
+        if ((CharacterCustomiser->piece_sets[5][static_cast<u16>(Game.customizer[1].pieces[5])].layer_flags & 0x40) == 0)
             mask |= cape;
     } else if (object->id == id_CHEWBACCA) {
         if (Cheat_IsOn(4) != 0)

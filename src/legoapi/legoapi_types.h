@@ -775,19 +775,9 @@ struct CUSTOMPIECECATEGORY {
 DECOMP_ASSERT(offsetof(CUSTOMPIECECATEGORY, material_tag) == 5, "Customiser material tag offset");
 DECOMP_ASSERT(offsetof(CUSTOMPIECECATEGORY, shared_scene) == 8, "Customiser shared scene offset");
 struct CUSTOMISER {
-    union {
-        u8 pad_0x00[0x6c];
-        struct {
-            CUSTOMPIECECATEGORY *categories[9];
-            CUSTOMPIECE *piece_sets[9];
-            i32 piece_counts[9];
-        };
-        struct {
-            u8 pad_custom_pieces[0x38];
-            struct CUSTOMPIECE *pieces;
-            u8 pad_custom_after_pieces[0x30];
-        };
-    };
+    CUSTOMPIECECATEGORY *categories[9]; // 0x00
+    CUSTOMPIECE *piece_sets[9];         // 0x24
+    i32 piece_counts[9];                // 0x48
     i16 character_ids[2];
     char display_names[2][0x80];
     i32 (*piece_available)(CUSTOMPIECE *);
@@ -1494,10 +1484,7 @@ DECOMP_ASSERT(offsetof(RUMBLEPACKET, buzz_time) == 0x0c, "RUMBLEPACKET buzz time
 DECOMP_ASSERT(offsetof(RUMBLEPACKET, priority) == 0x10, "RUMBLEPACKET priority offset");
 struct GAMEPAD_s {
     nupad_s *pad; // 0x00  the bound input pad (fields 0x00..0x1f)
-    union {
-        u32 buttons_held;
-        u32 unknown_04;
-    };
+    u32 buttons_held;
     union {
         u32 buttons_pressed;
         u32 buttons_down_08;
@@ -1531,10 +1518,7 @@ struct GAMEPAD_s {
         };
         u32 unknown_24;
     };
-    union {
-        f32 input_magnitude;
-        f32 unknown_28;
-    };
+    f32 input_magnitude;
     f32 input_direction_z; // 0x2c
     f32 input_direction_x; // 0x30
     f32 animation_input_magnitude; // 0x34, speed consumed by AnimatePlayer
