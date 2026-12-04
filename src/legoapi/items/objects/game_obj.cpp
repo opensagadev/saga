@@ -670,8 +670,8 @@ void ManageGameObjects() {
                         object->apiobj.field_0x287 = 0;
                         object->apiobj.field_0x1f8 = (object->apiobj.field_0x1f8 & ~0x2000) | saved_flags;
                         object->current_hp = object->hitpoints;
-                        object->field_0xe38 = 4;
                         object->field_0xe37 = object->apiobj.character_data->game_character->field_0xf5;
+                        object->field_0xe38 = 4;
                         object->reset_lighting = 1;
                         object->field_0x7a5 = 0xff;
                         if (object->apiobj.field_0x27c != -1)
@@ -1657,8 +1657,8 @@ void UpdateGameObjects(WORLDINFO_s *world) {
             object->sock_segment = -1;
             object->field_0x661 = 0xff;
             if (object->oldpos != NULL) {
-                object->oldpos->location.segment = -1;
                 object->oldpos->location.sock = -1;
+                object->oldpos->location.segment = -1;
             }
         } else {
             ComplexSockPosition(world->sock_sys, &object->apiobj.position, static_cast<i8>(object->field_0x661),
@@ -2445,8 +2445,8 @@ i32 KillGameObject(GameObject_s *object, i32 requested_reason, i32) {
         }
     }
     object->ai.alerted = 0;
-    object->ai.field_0x1e5_bit6 = 0;
     object->ai.pending_nearest_opponent = NULL;
+    object->ai.field_0x1e5_bit6 = 0;
     object->ai.nearest_opponent = NULL;
     object->ai.pending_opponent = NULL;
     object->ai.pending_nearest_metric = 1000000000.0f;
