@@ -52,7 +52,7 @@ struct GLSLParameter {
     u8 reserved[2];
 
 #ifdef __cplusplus
-    void setElementsMatrix(i32 first_element, i32 count, const f32 *values) __attribute__((weak));
+    void setElementsMatrix(i32 first_element, i32 count, const f32 *values);
 #endif
 };
 
