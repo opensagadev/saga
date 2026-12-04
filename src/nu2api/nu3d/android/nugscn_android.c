@@ -23,7 +23,6 @@
 #include "nu2api/numath/numath.h"
 
 i32 g_vaoLifetimeMutex = -1;
-u32 g_lastBoundVAO;
 
 static void NuIOSBindVAO(u32 vao_handle) {
     if (vao_handle != g_lastBoundVAO) {

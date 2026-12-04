@@ -163,7 +163,6 @@ static i32 pause_rt;
 static NUMTL *pause_rndr_mtl;
 static i32 old_pause_state;
 i32 (*PauseRenderOffFn)(void);
-i32 cut_waiting_for_new_level;
 
 nugscn_s *FadeLoop_ObjScene;
 nuhspecial_s FadeLoop_ObjHSpecial;
@@ -206,6 +205,7 @@ f32 MainRenderTime = 0.0f;
 f32 MainRenderTargetTime = 0.0f;
 i32 screendump = 0;
 i32 pause_rndr_on = 0;
+i32 GrabScreenWhenFading = 0;
 i32 finishloop_backdroponly = 0;
 f32 CutBorderScale = 0.0f;
 i32 grab_screen_image = 0;

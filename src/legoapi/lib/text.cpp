@@ -149,18 +149,21 @@ static LANGUAGEDATA Text_LanguageList_Default[7] = {{1, apitxt_ENGLISH}, {2, api
 LANGUAGEDATA *Text_LanguageList = Text_LanguageList_Default;
 void (*Text_GameSetLanguageFn)(i32);
 static VUFNT *app_fnt;
-static TEXTCRAWL_s *s_crawlPtr = nullptr;
-static NUMTX s_textcrawl_mtx;
-static NUVEC s_textcrawl_offset = {0.0f, -1.0f, 10.0f};
+static TEXTCRAWL_s *TextCrawl;
+static NUMTX textcrawl_mtx;
+static NUVEC textcrawl_offset = {0.0f, -1.0f, 10.0f};
 f32 APITEXTSCALEX = 1.0f;
 f32 APITEXTSCALEY = 1.0f;
 
 // BSS 0x127c200 / 0x124f6f0 — QFont & string table pointers
 char **TTab = nullptr;
 // Original defaults: LEGOASCII_DOWN is null; txt_UNKNOWN points to "?".
+char *LEGOASCII_UP = NULL;
 char *LEGOASCII_DOWN = NULL;
+char *LEGOASCII_LEFT = NULL;
+char *LEGOASCII_RIGHT = NULL;
+char *LEGOASCII_BIGARROW = NULL;
 
-i32 textcrawlactive = 0;
 i32 Arcade_TextCrawlID = 0x1f1;
 i32 Arcade_TextCrawlParagraphs = 2;
 
@@ -168,7 +171,6 @@ static char **TTab_Original;
 static i32 Text_MaxStrings_Overall;
 static u32 *Text_StringBits;
 
-i32 MenuStopDraw;
 
 char *txtpath_JAPANESE = const_cast<char *>("japanese");
 char *txtpath_DANISH = const_cast<char *>("danish");
@@ -720,19 +722,19 @@ void TextCrawl_Init(TEXTCRAWL_s *crawl, i32 id, i32 unk) {
     if (crawl == nullptr || QFont3DZ == nullptr) {
         return;
     }
-    s_crawlPtr = crawl;
+    TextCrawl = crawl;
     reinterpret_cast<i8 *>(crawl)[0x0d] = id >= 0 && id < AREACOUNT ? static_cast<i8>(id) : -1;
-    NuMtxSetRotationX(&s_textcrawl_mtx, 0x3333);
-    NuMtxRotateY(&s_textcrawl_mtx, 0);
-    NuMtxRotateZ(&s_textcrawl_mtx, 0);
-    NuMtxTranslate(&s_textcrawl_mtx, &s_textcrawl_offset);
+    NuMtxSetRotationX(&textcrawl_mtx, 0x3333);
+    NuMtxRotateY(&textcrawl_mtx, 0);
+    NuMtxRotateZ(&textcrawl_mtx, 0);
+    NuMtxTranslate(&textcrawl_mtx, &textcrawl_offset);
     if (unk != 0) {
         QFont3DTime = 0.0f;
     }
 }
 
 void TextCrawl_Draw(float dt, i32 paragraphs, float alpha, char *text) {
-    if (s_crawlPtr == nullptr || QFont3DZ == nullptr) {
+    if (TextCrawl == nullptr || QFont3DZ == nullptr) {
         return;
     }
     NuQFntSetJustifiedTolerances(1.2f, 1.2f);
@@ -744,7 +746,7 @@ void TextCrawl_Draw(float dt, i32 paragraphs, float alpha, char *text) {
     i32 episode_index = -1;
     i32 body_text_id = -1;
     i32 area_index = -1;
-    const i8 crawl_area = reinterpret_cast<i8 *>(s_crawlPtr)[0x0d];
+    const i8 crawl_area = reinterpret_cast<i8 *>(TextCrawl)[0x0d];
     if (crawl_area != -1) {
         area = &ADataList[crawl_area];
         area_index = static_cast<i8>(area->area_index);
@@ -785,14 +787,14 @@ void TextCrawl_Draw(float dt, i32 paragraphs, float alpha, char *text) {
             }
             if (area_index != -1) {
                 if ((area->flags & AREAFLAG_BONUS_AREA) != 0) {
-                    i16 *bonus_text = (area->flags & AREAFLAG_VEHICLE_AREA) != 0 ? s_crawlPtr->vehicle_bonus_text
-                                                                                 : s_crawlPtr->character_bonus_text;
+                    i16 *bonus_text = (area->flags & AREAFLAG_VEHICLE_AREA) != 0 ? TextCrawl->vehicle_bonus_text
+                                                                                 : TextCrawl->character_bonus_text;
                     if (bonus_text != NULL) {
                         chapter_text = TTab[*bonus_text];
                     }
                 } else {
-                    if (s_crawlPtr->heading_text != NULL) {
-                        sprintf(chapter_buffer, "%s %i", TTab[*s_crawlPtr->heading_text], area_index + 1);
+                    if (TextCrawl->heading_text != NULL) {
+                        sprintf(chapter_buffer, "%s %i", TTab[*TextCrawl->heading_text], area_index + 1);
                         chapter_text = chapter_buffer;
                     }
                 }
@@ -818,7 +820,7 @@ void TextCrawl_Draw(float dt, i32 paragraphs, float alpha, char *text) {
     }
 
     NUMTX matrix;
-    NuMtxMul(&matrix, &s_textcrawl_mtx, NuCameraGetMtx());
+    NuMtxMul(&matrix, &textcrawl_mtx, NuCameraGetMtx());
     NuQFntSet(QFont3DZ);
     NuQFntSetMtx(QFont3DZ, &matrix);
     NuQFntPushPrintMode(4);
@@ -882,7 +884,7 @@ void TextCrawl_Draw(float dt, i32 paragraphs, float alpha, char *text) {
     if (body_text_id != -1) {
         NuQFntSetScale(QFont3DZ, x_scale, y_scale);
         if (paragraph_count == 0) {
-            paragraph_count = area == NULL ? s_crawlPtr->paragraph_count : area->text_id_value;
+            paragraph_count = area == NULL ? TextCrawl->paragraph_count : area->text_id_value;
         }
         for (i32 i = 0; i < paragraph_count; ++i) {
             char *paragraph = TTab[body_text_id + i];

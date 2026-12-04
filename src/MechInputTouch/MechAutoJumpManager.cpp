@@ -100,7 +100,7 @@
 i32 mechAutoJumpFlags = 0;
 i32 mechAutoJumpCantReachFlags = 0;
 
-i32 testStreakAlpha = 32;
+u8 testStreakAlpha = 32;
 
 f32 testAutoJumpXZCanUseRangeSqr = 0.25f;
 f32 testAutoJumpXZCanDisplayRangeSqr = 4.0f;
@@ -349,7 +349,7 @@ void MechAutoJumpManager::PreProcessJumpConnections() {
                 if (world != NULL && world->mech_auto_jump_manager != NULL) {
                     MechAutoJumpConnection *active = world->mech_auto_jump_manager->AddAutoJumpConnection(
                         jump->path, jump->connection, jump->direction == 0, false,
-                        (static_cast<u32>(static_cast<u8>(testStreakAlpha)) << 24) | 0x808080, false);
+                        (static_cast<u32>(testStreakAlpha) << 24) | 0x808080, false);
                     if (active != NULL) {
                         active->cooldown = 2.0f;
                     }
@@ -429,7 +429,7 @@ void MechAutoJumpManager::Process() {
                     if (checks == 0) {
                         continue;
                     }
-                    u32 colour = static_cast<u32>(static_cast<u8>(testStreakAlpha)) << 24;
+                    u32 colour = static_cast<u32>(testStreakAlpha) << 24;
                     bool allow_streak;
                     if ((checks & 4) != 0) {
                         colour |= 0xff00;

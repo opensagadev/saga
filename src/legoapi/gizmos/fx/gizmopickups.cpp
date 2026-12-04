@@ -83,6 +83,8 @@
 
 f32 COINMAGNETSCALE = 3.0f;
 f32 COINMSGTIME = 1.0f;
+i32 CNSFILEEXISTS = 0;
+i32 CONVERTOLDPICKUPS = 0;
 f32 (*GizmoPickups_Collide2DFn)(GameObject_s *) = NULL;
 static GIZMOPICKUPSYS_s *GizmoPickupSys = &GizmoPickupSys_Game;
 

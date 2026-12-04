@@ -12,7 +12,7 @@ typedef struct nushaderobjectkey_s NUSHADEROBJECTKEY;
 struct nushaderobjectbase_s {
     i32 field0;
     i32 field1;
-    u32 key;
+    i32 key;
     i32 field3;
 };
 

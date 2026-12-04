@@ -8285,14 +8285,14 @@ extern "C" {
 
         i32 done = 0;
         i32 has_error = NuHasError();
+        NUTIME now;
+        NUTIME delta;
 
         if (nuapi.max_fps != 0) {
             // Wait until at least 1/max_fps seconds have elapsed since frame
             // begin (nuapi.time), then record the elapsed time.
             f32 target = 1.0f / (f32)nuapi.max_fps;
 
-            NUTIME now;
-            NUTIME delta;
             NuTimeGet(&now);
             NuTimeSub(&delta, &now, &nuapi.time);
             while (target > NuTimeSeconds(&delta)) {
@@ -8319,15 +8319,15 @@ extern "C" {
 
         NuRndrSwapScreenEx(-1, nuapi_endframe_callbackfn);
 
-        NUTIME end;
-        NUTIME delta2;
-        NuTimeGet(&end);
-        NuTimeSub(&delta2, &end, &nuapi.time);
-        nuapi.frametime = NuTimeSeconds(&delta2);
-        nuapi.time = end;
+        NuTimeGet(&now);
+        NuTimeSub(&delta, &now, &nuapi.time);
+        nuapi.frametime = NuTimeSeconds(&delta);
+        nuapi.time = now;
 
-        if (nuapi.frametime > 0.1f) {
-            nuapi.frametime = 0.1f;
+        const f32 max_frametime = 0.1f;
+        const f32 min_framerate = 1.0f / max_frametime;
+        if (nuapi.frametime > max_frametime) {
+            nuapi.frametime = max_frametime;
         }
 
         NuTimeGet(&nuapi.time2);

@@ -71,6 +71,7 @@ i32 podrace_section = 0;
 }
 i32 Lap = 0;
 extern "C" {
+f32 PodCamDist = 0.0f;
 SNIPER_s PodRace_snipers[10];
 i32 PodRace_nsnipers = 0;
 i32 max_nsnipers = 0;
@@ -103,7 +104,7 @@ extern "C" {
 void ResetPodStuff(void); // below
 // PodSprintA_Update boulder-seek state.
 extern "C" {
-    float boulder_offset_y = 0.0f;
+    float boulder_offset_y = 1.0f;
     float boulder_offset_y_seek = 15.0f;
     float PODRACE_SPLINEINC = 0.001f;
     float sebulba_goal_ahead_vals[4] = {100.0f, 75.0f, 50.0f, 25.0f};
@@ -2057,20 +2058,20 @@ void PodSprint_GetIAlongVals(nugspline_s *spline, i16 *out1, i16 *out2) {
         idx = 5;
     else
         return;
-    i32 b = (i8)ps->ai_index;
-    if (b == 0) {
+    if (ps->ai_index == 0) {
         *out1 = 0;
         *out2 = ps->ai[idx].vals[0];
     } else {
-        i32 a = b, esi;
-        if (b <= 4)
-            esi = b - 1;
-        else {
-            esi = 4;
-            a = 5;
+        i32 next = (i8)ps->ai_index;
+        i32 previous;
+        if (next <= 4) {
+            previous = next - 1;
+        } else {
+            previous = 4;
+            next = 5;
         }
-        *out1 = ps->ai[idx].vals[esi];
-        *out2 = ps->ai[idx].vals[a];
+        *out1 = ps->ai[idx].vals[previous];
+        *out2 = ps->ai[idx].vals[next];
     }
 }
 
