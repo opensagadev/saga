@@ -9118,16 +9118,13 @@ static i32 Action_Kill(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
         }
     }
 
-    const auto has_group_flags = [](GameObject_s *candidate) {
-        return (candidate->apiobj.field_0x1f8 & (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER)) ==
-               (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER);
-    };
     // Group scans require the object array; the reference checks group
     // membership before applying the optional dead-state filter.
     if (all_ai) {
         GameObject_s *candidate = Obj;
         for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++candidate) {
-            if (has_group_flags(candidate)) {
+            if ((candidate->apiobj.field_0x1f8 & (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER)) ==
+                (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER)) {
                 if ((candidate->apiobj.field_0x1f4 & 0x400u) != 0 && candidate != excluded &&
                     (!check_if_dead || (candidate->apiobj.field_0x287 == 0 && candidate->field_0x101c <= 0.0f))) {
                     candidate->respawnable = respawn;
@@ -9146,7 +9143,8 @@ static i32 Action_Kill(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
     if (creature_set != 0) {
         GameObject_s *candidate = Obj;
         for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++candidate) {
-            if (has_group_flags(candidate)) {
+            if ((candidate->apiobj.field_0x1f8 & (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER)) ==
+                (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER)) {
                 if (candidate->ai.creature_set == creature_set &&
                     (!check_if_dead || (candidate->apiobj.field_0x287 == 0 && candidate->field_0x101c <= 0.0f))) {
                     candidate->respawnable = respawn;
@@ -9165,7 +9163,9 @@ static i32 Action_Kill(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
     if (area != NULL) {
         GameObject_s *candidate = Obj;
         for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++candidate) {
-            if (candidate == NULL || !has_group_flags(candidate)) {
+            if (candidate == NULL ||
+                (candidate->apiobj.field_0x1f8 & (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER)) !=
+                    (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER)) {
                 continue;
             }
             const isize area_index = area - area->system->areas;

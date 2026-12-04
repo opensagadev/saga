@@ -222,15 +222,18 @@ void ViewCamDraw() {
 
 // Function prefix and mode selection. MainRenderTime guard precedes cutscenes.
 void MoveGameCamera(GAMECAMERA_s *camera) {
+    f32 walker_distance_sq = 0.0f;
     i32 shared_count = 0;
+    f32 position_seek, angle_seek;
+    i32 index;
+    f32 blend_duration = 0.5f;
+    f32 camera_shake = 0.0f;
 
     NUVEC player_focus[2], player_positions[2];
     GameObject_s *camera_players[2];
     i32 player_roll[2], vehicle_player[2];
     u16 player_yaw[2];
-    f32 walker_distance_sq = 0.0f;
-    f32 blend_duration = 0.5f;
-    f32 camera_shake = 0.0f;
+    f32 separation_scale;
     MiniCutCam = 0;
     nucamera_farclip_hack = WORLD->current_level->data_display.unknown_00;
     i32 menu_id = GetMenuID();
@@ -367,12 +370,14 @@ void MoveGameCamera(GAMECAMERA_s *camera) {
         MiniCutCam = 4;
     LEVELDATA *seek_level = WORLD->current_level;
     NUVEC position = *PlayerStart[0].pos;
+    NUVEC target;
     NUVEC offset, direction, mode_scratch;
     // The per-mode camera blend duration starts afresh after transition selection.
     blend_duration = 0.5f;
-    f32 position_seek = static_cast<u32>(static_cast<u8>(seek_level->cam_pos_seek));
-    f32 angle_seek = static_cast<u32>(static_cast<u8>(seek_level->cam_angle_seek));
-    NUVEC target = v000;
+    position_seek = static_cast<u32>(static_cast<u8>(seek_level->cam_pos_seek));
+    angle_seek = static_cast<u32>(static_cast<u8>(seek_level->cam_angle_seek));
+    target = v000;
+
     GAMEPAD_s *selected_pad = camera->mode == 5 ? ViewCam.gamepad : &GamePad[0];
     f32 left_y = static_cast<f32>(static_cast<i32>(selected_pad->pad->analog_left_y)) - 127.5f;
     left_y = NuFabs(left_y) < 34.0f ? 0.0f : left_y / 127.5f;
@@ -387,8 +392,6 @@ void MoveGameCamera(GAMECAMERA_s *camera) {
     f32 roll_seek_override = 0.0f, stop_blend_rate = 0.1f;
     i32 roll_hint_valid = 0;
     switch (camera->mode) {
-        i32 index;
-
         case 1: {
             // Case 1 prefix. Original 0x111314..0x1129bf and its child branches.
 
@@ -454,7 +457,7 @@ void MoveGameCamera(GAMECAMERA_s *camera) {
             }
             if (player_count != 0) {
                 complexsockposition_forcesock = movegamecamera_forcesock;
-                f32 separation_scale;
+
                 index =
                     SockSysCamera(WORLD->sock_sys, &camera->pos, camera->mode != camera->previous_mode, player_focus,
                                   player_positions, player_count, &camera->sock_position, &position, &target,
@@ -1229,6 +1232,9 @@ void MoveGameCamera(GAMECAMERA_s *camera) {
     pNuCam->mtx = camera->render_mtx;
     NuCameraSet(pNuCam);
     MakePlayPlanes(camera);
+    // TODO: retail has two inlined copies of this loop body (Player[0] then Player[1],
+    // frame parity tested against a constant) sharing one SeekLinearF tail, i.e. an inline
+    // per-player helper called twice; that shape currently scores lower here (block layout).
     if (!VehicleArea) {
         for (i32 i = 0; i < 2; i++) {
             GameObject_s *object = Player[i];
