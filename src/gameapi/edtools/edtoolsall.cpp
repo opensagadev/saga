@@ -4693,14 +4693,19 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         else
             property->button_highlighted = property->pressed;
         eduiDrawFontSetLikely(edui_font);
-        if (item->unknown_10 == 2) {
+        switch (item->unknown_10) {
+        case 2:
             eduiSetFontColour(edui_font, 0xff006000);
-        } else if (item->unknown_10 == 3) {
+            break;
+        case 3:
             eduiSetFontColour(edui_font, 0xff600000);
-        } else if (item->unknown_10 == 1) {
+            break;
+        case 1:
             eduiSetFontColour(edui_font, 0xff000060);
-        } else {
+            break;
+        default:
             eduiSetFontColour(edui_font, item->attr.text[item->highlighted]);
+            break;
         }
         f32 height = NuQFntHeight(edui_font) * 1.25f * 0.125f;
         f32 baseline = (NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font)) * 0.125f;
@@ -4723,10 +4728,10 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
                               static_cast<i32>((height - 4.0f) * 8.0f), 0xffffffff, uimtls[0]);
             for (i32 depth = 0; depth < property->depth; ++depth) {
                 f32 guide_x = draw_x + (depth + 0.5f) * indent_width;
+                f32 guide_bottom = draw_y + height;
                 if (!edui_donotdraw)
-                    NuRndrLine2di(static_cast<i32>(guide_x * 16.0f), static_cast<i32>(draw_y * 8.0f),
-                                  static_cast<i32>(guide_x * 16.0f), static_cast<i32>((draw_y + height) * 8.0f),
-                                  0xff000000, uimtls[0]);
+                    NuRndrLine2di(static_cast<i32>(guide_x * 16.0f), static_cast<i32>(draw_y * 8.0f), static_cast<i32>(guide_x * 16.0f),
+                                  static_cast<i32>(guide_bottom * 8.0f), 0xff000000, uimtls[0]);
             }
             u32 divider_colour = divider_colours[property->divider_highlighted];
             if (!edui_donotdraw)
