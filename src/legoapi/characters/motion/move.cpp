@@ -1666,7 +1666,10 @@ static void LightSabreStreakCode(GameObject_s *object, i32 blade, i32 effect) {
         }
         if (nearest != NULL && (object->sabre_flags & 4) != 0) {
             AddGameDebris(WORLD->debris_sys, effect, &points[nearest_point]);
-            if (!CannotKill(nearest)) {
+            if (CannotKill(nearest)) {
+                NewRumble(object->pad_gamepad->pad, 0.5f, 0);
+                NewRumble(nearest->pad_gamepad->pad, 0.5f, 0);
+            } else {
                 i32 damage = object->sabre_damage;
                 if (damage != 0 && nearest->apiobj.player_controlled) {
                     if (object->apiobj.player_controlled && Player_HasDoubleWeaponDamage(object)) {
@@ -1676,9 +1679,6 @@ static void LightSabreStreakCode(GameObject_s *object, i32 blade, i32 effect) {
                     }
                 }
                 ObjHitObj(object, nearest, damage, ObjHitObj_Flags(object) | 0x100, 0, 1);
-            } else {
-                NewRumble(object->pad_gamepad->pad, 0.5f, 0);
-                NewRumble(nearest->pad_gamepad->pad, 0.5f, 0);
             }
             return;
         }
@@ -5320,15 +5320,15 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
                                 i32 buttons_pressed) {
     const u8 player_active = object->apiobj.flags_low & 0x80;
     f32 cooldown;
-    if (player_active != 0) {
-        cooldown = 0.0f;
-        object->ai_combo_cooldown = cooldown;
-    } else {
+    if (player_active == 0) {
         cooldown = object->ai_combo_cooldown;
         if (cooldown > 0.0f) {
             cooldown -= FRAMETIME;
             object->ai_combo_cooldown = cooldown;
         }
+    } else {
+        cooldown = 0.0f;
+        object->ai_combo_cooldown = cooldown;
     }
     const u8 previous_context_flags = object->context_flags;
     object->context_flags &= ~2;
