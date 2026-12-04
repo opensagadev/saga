@@ -726,16 +726,16 @@ static i32 GizTurrets_BoltHit(void *world, void *system_ptr, void *object_ptr, N
     }
     i32 damage = BoltType_FindByID(bolt->type_id, static_cast<WORLDINFO_s *>(world))->field_3c;
     i32 player_index = bolt->owner != NULL ? static_cast<i8>(bolt->owner->apiobj.field_0x27c) : -1;
-    if (GizTurrets_Hit(world, nearest, &bolt->position, player_index, damage) == 0) {
-        NUVEC direction;
-        NuVecSub(&direction, &nearest->position, &bolt->position);
-        NuVecNorm(&direction, &direction);
-        Bolt_AddDeflectedBolt(bolt, &bolt->field_0xac, &direction, hit_data);
-    } else {
+    if (GizTurrets_Hit(world, nearest, &bolt->position, player_index, damage) != 0) {
         if (object != NULL) {
             NewRumble(object->pad_gamepad->pad, 0.4f, 0);
             GameCam_HitJudder();
         }
+    } else {
+        NUVEC direction;
+        NuVecSub(&direction, &nearest->position, &bolt->position);
+        NuVecNorm(&direction, &direction);
+        Bolt_AddDeflectedBolt(bolt, &bolt->field_0xac, &direction, hit_data);
     }
     if (BoltSys->stop_targeting != NULL) {
         BoltSys->stop_targeting(object, points);
@@ -842,10 +842,13 @@ static void GizTurrets_Reset(void *world_ptr, void *system_ptr, void *progress_p
                     turret->secondary_anim_obj = object;
                 }
                 object_data->platform_id = -1;
-                if (world->terrain != NULL && NuSpecialExistsFn(&object->special) != 0) {
-                    object_data->platform_id = static_cast<i16>(FindPlatInst(NuSpecialGetInstanceix(&object->special)));
-                    if (object_data->platform_id != -1) {
-                        turret->runtime_flags |= 2;
+                if (world->terrain != NULL) {
+                    if (NuSpecialExistsFn(&object->special) != 0) {
+                        object_data->platform_id =
+                            static_cast<i16>(FindPlatInst(NuSpecialGetInstanceix(&object->special)));
+                        if (object_data->platform_id != -1) {
+                            turret->runtime_flags |= 2;
+                        }
                     }
                 }
                 object = object->next;
@@ -865,12 +868,14 @@ static void GizTurrets_Reset(void *world_ptr, void *system_ptr, void *progress_p
             }
             GameAnimSet_EvaluateState(turret->anim_set);
 
-            if (turret->primary_anim_obj != NULL && NuSpecialExistsFn(&turret->primary_anim_obj->special) != 0 &&
-                turret->secondary_anim_obj != NULL && NuSpecialExistsFn(&turret->secondary_anim_obj->special) != 0) {
-                NUMTX *primary_mtx = NuSpecialGetMtx(&turret->primary_anim_obj->special);
-                NUMTX *secondary_mtx = NuSpecialGetMtx(&turret->secondary_anim_obj->special);
-                NuMtxInv(&turret->field_0xa4, secondary_mtx);
-                NuMtxMul(&turret->field_0xa4, primary_mtx, &turret->field_0xa4);
+            if (turret->primary_anim_obj != NULL) {
+                if (NuSpecialExistsFn(&turret->primary_anim_obj->special) != 0 && turret->secondary_anim_obj != NULL &&
+                    NuSpecialExistsFn(&turret->secondary_anim_obj->special) != 0) {
+                    NUMTX *primary_mtx = NuSpecialGetMtx(&turret->primary_anim_obj->special);
+                    NUMTX *secondary_mtx = NuSpecialGetMtx(&turret->secondary_anim_obj->special);
+                    NuMtxInv(&turret->field_0xa4, secondary_mtx);
+                    NuMtxMul(&turret->field_0xa4, primary_mtx, &turret->field_0xa4);
+                }
             }
         }
 

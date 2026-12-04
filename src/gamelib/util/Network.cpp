@@ -327,6 +327,7 @@ void NetChangedReplicator::CheckSum(unsigned char const *bytes, u32 size, u32 &c
 void NetChangedReplicator::CheckSumObject(EdClass const *object_class, void const *object, u32 &checksum) const {
     EdRef *member = object_class->members;
     while (member != NULL) {
+        EdRef *next = member->next;
         if (!(member->attributes < 0)) {
             if (member->replication_group == id) {
                 EdType *type = theRegistry.GetType(member->type_id);
@@ -342,7 +343,7 @@ void NetChangedReplicator::CheckSumObject(EdClass const *object_class, void cons
                 CheckSumObject(member_class, member_object, checksum);
             }
         }
-        member = member->next;
+        member = next;
     }
 }
 

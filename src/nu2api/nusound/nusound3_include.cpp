@@ -433,10 +433,12 @@ void NuSound3SampleLoadThread(void *arg) {
                         reinterpret_cast<NuSoundSample *>(info.sample)->GetLoadState();
                     reinterpret_cast<NuSoundSample *>(info.sample)->GetLastErrorState();
 
-                    if (request == 0 && load_state != NuSoundSample::LoadState::NOT_LOADED && info.sample != NULL &&
-                        reinterpret_cast<NuSoundSample *>(info.sample)->field_0x18 == 0) {
-                        reinterpret_cast<NuSoundSample *>(info.sample)->Release();
-                        reinterpret_cast<NuSoundSample *>(info.sample)->Unload();
+                    if (request == 0) {
+                        if (load_state != NuSoundSample::LoadState::NOT_LOADED && info.sample != NULL &&
+                            reinterpret_cast<NuSoundSample *>(info.sample)->field_0x18 == 0) {
+                            reinterpret_cast<NuSoundSample *>(info.sample)->Release();
+                            reinterpret_cast<NuSoundSample *>(info.sample)->Unload();
+                        }
                     }
                 }
             }
@@ -450,10 +452,12 @@ void NuSound3SampleLoadThread(void *arg) {
                     NuSoundSample::ErrorState error =
                         reinterpret_cast<NuSoundSample *>(info.sample)->GetLastErrorState();
 
-                    if (request != 0 && error != NuSoundSample::ErrorState::FILE_NOT_FOUND &&
-                        load_state == NuSoundSample::LoadState::NOT_LOADED && info.sample != NULL) {
-                        reinterpret_cast<NuSoundSample *>(info.sample)->Reference();
-                        reinterpret_cast<NuSoundSample *>(info.sample)->Load(NULL, 0, NULL);
+                    if (request != 0) {
+                        if (error != NuSoundSample::ErrorState::FILE_NOT_FOUND &&
+                            load_state == NuSoundSample::LoadState::NOT_LOADED && info.sample != NULL) {
+                            reinterpret_cast<NuSoundSample *>(info.sample)->Reference();
+                            reinterpret_cast<NuSoundSample *>(info.sample)->Load(NULL, 0, NULL);
+                        }
                     }
                 }
             }
@@ -2678,9 +2682,11 @@ void NuSound3Update(void) {
 
         // Slot cleanup: fully unloaded streams free their node.
         if (stream->stream->GetLoadState() == NuSoundSample::LoadState::NOT_LOADED &&
-            stream->stream->GetResourceCount() == 0 && stream->stream->GetThreadQueueCount() == 0) {
-            delete stream;
-            g_NuSoundStreams[i] = NULL;
+            stream->stream->GetResourceCount() == 0) {
+            if (stream->stream->GetThreadQueueCount() == 0) {
+                delete stream;
+                g_NuSoundStreams[i] = NULL;
+            }
         }
     }
 
