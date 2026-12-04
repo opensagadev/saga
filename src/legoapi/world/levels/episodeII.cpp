@@ -105,10 +105,12 @@ struct JEDIBNETPACKET_s;
 extern "C" {
     // Facing angle applied to each restrained hero when it is teleported.
     i32 jedib_yrot[3] = {0x6000, 0xa000, 0xe000};
+    f32 jedib_exclusion_r = 3.0f;
     nuvec_s jedib_offsets[3] = {{0.1f, -0.1f, -0.1f}, {-0.1f, -0.1f, -0.1f}, {-0.1f, -0.1f, 0.1f}};
     // Radius around the arena centre inside which a player still draws baddies.
     f32 jedib_safe_r = 9.0f;
     i16 *JediB_playerids[3] = {&id_PADMECLAWED, &id_ANAKINPADAWAN, &id_OBIWANKENOBIJEDIMASTER};
+    i32 jedib_n_drawn;
     i32 jedib_n_active;
     // Grid spacing of the initial spawn sweep, in world units.
     f32 jedib_create_step_LowEnd = 3.0f;
@@ -137,6 +139,7 @@ void *kaminoe_netpacket = NULL;
 void *factoryb_netpacket = NULL;
 CUTINFO *factoryb_cut = NULL;
 void *factoryb_conveyor_stopped_msg = NULL;
+i32 FactoryBConveyorStopFrameStoppedAt;
 GameObject_s *ObiWan = NULL;
 
 nuhspecial_s disco_on_spin[3];

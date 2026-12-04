@@ -1959,7 +1959,7 @@ GIZMOBLOWUP_s *GizmoBlowUp_Hit(GameObject_s *object, NUVEC *points, i32 point_co
     }
     i32 damage;
     i32 cause;
-    if (hit_type == 7 || hit_type == 2) {
+    if (hit_type == 2 || hit_type == 7) {
         damage = -1;
         cause = 9;
     } else {

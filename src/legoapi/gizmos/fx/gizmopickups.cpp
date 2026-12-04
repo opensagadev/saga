@@ -82,6 +82,9 @@
 #include "nu2api/numath/nuvu0.h"
 
 f32 COINMAGNETSCALE = 3.0f;
+char LSW1PickupRemap[6] = {'s', 'g', 'b', 0, 'h', 'm'};
+char LSW2PickupRemap[10] = {'s', 'g', 'b', 'h', 'm', 'r', 'p', 0, 0, 'c'};
+i32 OLDPICKUPHACK = 1;
 f32 COINMSGTIME = 1.0f;
 i32 CNSFILEEXISTS = 0;
 i32 CONVERTOLDPICKUPS = 0;

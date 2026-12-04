@@ -207,11 +207,15 @@ COLLECTION_s JediCollection = {};
 COLLECTION_s BlasterCollection = {};
 COLLECTION_s BountyHunterCollection = {};
 EXTRAMODEL ExtraModelList[1] = {{0}};
+ANIMREDIRECT AnimRedirectList_Batman[1];
 f32 DEFAULT_MOVE_RANGE = 0.0f;
+i32 DEFAULT_MOVE_RANGE_TYPE;
 void *PlayerSuit[8];
 i32 makeplayerlist_freeplay = 0;
 COINPACKET CoinPacket[2];
+i32 cc;
 i32 addcreature_override_id_check;
+i32 rotorder;
 i32 game_keepmergeaction = 0;
 
 u8 CharClipToBlobShadows;

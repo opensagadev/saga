@@ -139,6 +139,8 @@ pushblock_s *BlockInBlock(WORLDINFO_s *, pushblock_s *, i32, pushblock_s **);
 
 u32 (*CanPushBlocksFn)(GameObject_s *) = NULL;
 i32 pushposincrease;
+i32 pushselected;
+i32 linki;
 i32 runoutofpostabspace;
 
 void ResetPushProgress(WORLDINFO_s *, void *);
@@ -168,6 +170,8 @@ enum PUSHBLOCK_CONFIG_FLAGS {
     PUSHBLOCK_FLAG_STATE = 1 << 1,
 };
 
+NUVEC tervec;
+i32 h;
 i32 pushblock_gizmotype_id;
 
 void ResetPushProgress(WORLDINFO_s *world, void *progress);
@@ -184,6 +188,8 @@ void UpdatePushBlocks(void *world_ptr, void *, float);
 i32 GizPush_GetNumOutputs(GIZMO *gizmo);
 
 static char outputName[13] = "Any Complete";
+char *pushcirclemodetxt = (char *)"Snap Radius";
+char *pushcirclemodestatetxt = (char *)"Radius = ";
 
 char *GizPush_GetOutputName(GIZMO *gizmo, i32 output_index);
 

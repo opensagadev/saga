@@ -216,6 +216,8 @@ extern "C" {
     debinftype *effecttypes = NULL;
     debinftype **debtab = NULL;
     i32 EDPP_MAX_TYPES = 0;
+    i32 debrisstackoverride = -1;
+    i32 DEBRIS_GENERATEONLY = -1;
     i32 EDPP_SCALE_TYPES = 20;
     i32 LEGOGDEB_SPLASH = -1;
     i32 DEBPAGE_AREA = -1;
@@ -226,6 +228,7 @@ extern "C" {
     i32 freedebkeyptr = 0;
     i32 maxdebkeys = 0;
     debkeydatatype_s *debris_keystack = NULL;
+    i32 debris_suspenddelay;
     f32 globaltime = 0.0f;
     f32 panelglobaltime = 0.0f;
     f32 renderglobaltime = 0.0f;
@@ -248,6 +251,8 @@ extern "C" {
         GenDebIndexSpheroid,   GenDebIndexBounceY, GenDebIndexBounceXZ, GenDebIndexImprovedRadial,
         GenDebIndexRadialStar,
     };
+    i32 curdeba;
+    i32 curdebb;
     PartHeader **DmaDebTypes = NULL;
     i32 EDPP_MAX_DMADEBTYPES = 0x40;
     i32 freeDmaDebType = 0;
@@ -382,6 +387,7 @@ extern "C" {
     static f32 debrisu1;
     static f32 debrisv1;
     static i32 DebrisCutSceneMode;
+    i32 flamehandel[8];
     i32 g_renderingDebris;
 
 }
@@ -1101,6 +1107,7 @@ extern "C" {
 
     extern f32 globaltime;
 
+    u32 edred[4] = {0x800000c0, 0x80ff0000, 0x80808080, 0x80404040};
     i32 edqseed = 12345;
 
 }

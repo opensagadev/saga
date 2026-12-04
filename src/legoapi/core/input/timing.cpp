@@ -326,7 +326,7 @@ void UpdateFrameCounters() {
 }
 
 void UpdatePickupFlicker() {
-    i32 frames = static_cast<i32>(31.5f / FRAMETIME);
+    i32 frames = static_cast<i32>(1.0f / FRAMETIME);
     i32 flicker_test;
 
     if (frames > 30) {

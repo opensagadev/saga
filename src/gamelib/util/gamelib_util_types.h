@@ -698,6 +698,7 @@ DECOMP_ASSERT(offsetof(NetworkObjectManager::RegisteredCall, callback) == 8, "Re
 extern NetworkObjectManager *theNos;
 struct TouchHacks {
     static bool TouchControlsActive;
+    static bool DisableHints;
 
     struct TintStack {
         NUCOLOUR3 ambient;

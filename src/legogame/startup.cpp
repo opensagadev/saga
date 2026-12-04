@@ -100,6 +100,7 @@
 i32 PermDataLoaded = 1;
 
 // Original bss @0x6a3f54 / @0x6a3f50.
+i32 hw_memcardicon;
 volatile i32 LoadPerm_LanguageSelect = 0;
 i32 LoadPerm_StringsLoaded = 0;
 
