@@ -133,6 +133,7 @@ HUBAI_s hub_ai = {};
 
 char *hub_areas[10] = {"MAINROOM", "EPISODE1", "EPISODE2", "EPISODE3", "EPISODE4",
                        "EPISODE5", "EPISODE6", "JUNKYARD", "BONUS",    "BOUNTY"};
+f32 hub_ai_create_time = 5.0f;
 
 enum HUB_AI_CONSTANTS {
     HUB_AREA_COUNT = 10,

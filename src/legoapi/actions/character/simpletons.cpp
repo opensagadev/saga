@@ -177,7 +177,7 @@ static void TrooperTeamSetStateCode(minitrooperteam_s *team) {
 
     team->route_point = &team->path->pts[team->route_index];
     team->formation_mode = qrand() / 0x4000;
-    team->state_timer = static_cast<f32>(qrand()) * (4.0f / 65536.0f) + 1.0f;
+    team->state_timer = static_cast<f32>(qrand()) * (4.0f / 65535.0f) + 1.0f;
 
     const NUVEC &destination = team->path->pts[team->waypoint_index];
     const NUVEC &origin = team->path->pts[team->route_index];

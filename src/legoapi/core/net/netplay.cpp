@@ -116,8 +116,11 @@
 i32 netclient = 0;
 i32 nethost = 0;
 i32 netcamera;
+i32 netskipfrontend;
 i32 netnewgame = 0;
 
+i32 autohost;
+i32 autoclient;
 APICHARACTERMODELLIST_s NetFreePlayModelList[49];
 i8 net_FreePlayModelCount;
 u8 net_recievedFreePlayList;

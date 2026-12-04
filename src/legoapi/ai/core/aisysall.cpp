@@ -501,6 +501,7 @@ DECOMP_ASSERT(sizeof(api_aiactiondefs) == 0x294, "API action registry size");
 
 DECOMP_ASSERT(sizeof(api_aiconditiondefs) == 0x258, "API condition registry size");
 
+i32 AiEvalExpressionFailed;
 AIANTINODE dynamic_antinodes[64] = {};
 
 static void *load_pakfile;
@@ -1219,10 +1220,10 @@ static void AISysLoadCreatures(AISYS *system, i32 version, char *character_name,
         if (creature->script_name[0] == '\0') {
             strcpy(creature->script_name, "default");
         }
-        if (version < 14)
-            EdFileRead(character_name, 16);
-        else
+        if (version > 13)
             EdFileRead(character_name, 32);
+        else
+            EdFileRead(character_name, 16);
         if (GlobalCharacterTypeIDFn != NULL)
             creature->type = static_cast<i16>(GlobalCharacterTypeIDFn(character_name));
 
@@ -1799,6 +1800,7 @@ extern "C" {
     i32 AIEDITOR_ANTINODES = -1;
 }
 
+i32 DodgyCaspianFix;
 aieditor_settings_s aieditorsettings;
 static i16 disable_cylinder_check;
 extern "C" {
@@ -2264,6 +2266,7 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
     AIFINDALTERNATIVESPECIALOBJECT *FindAlternativeSpecialObjectFn;
     AIGETNAMEDAPIOBJECT *GetNamedAPIObjectFn;
     AIGETCREATUREORIGIN *GetAICreatureOriginFn;
+    i32 lset_test;
 }
 
 static SCRIPT_ERROR_LEVEL ScriptErrorLevel;
@@ -13843,12 +13846,12 @@ extern "C" {
                 i32 colour;
                 if ((*state)->current_locator_set != nullptr) {
                     if (locator == (*state)->current_locator) {
-                        colour = locator == (*state)->nearest_locator ? 0x50 : 0x28;
+                        colour = locator != (*state)->nearest_locator ? 0x28 : 0x50;
                     } else {
                         colour = locator == (*state)->nearest_locator ? 0x64646464 : 0x32323232;
                     }
                 } else if (locator == (*state)->current_locator) {
-                    colour = locator == (*state)->nearest_locator ? 0xff0000ff : 0x800000ff;
+                    colour = locator != (*state)->nearest_locator ? 0x800000ff : 0xff0000ff;
                 } else {
                     colour = locator == (*state)->nearest_locator ? -1 : 0x32323232;
                 }
@@ -17643,7 +17646,7 @@ void creatureEditor_Render(i32 x, i32 y, float xscale, float yscale) {
     }
     if (*reinterpret_cast<u8 **>(aieditor->unknown_3692c) == nullptr &&
         *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(aieditor) + 0x48) != 0 &&
-        *reinterpret_cast<f32 *>(reinterpret_cast<u8 *>(aieditor) + 0x42ea4) < 1.0f &&
+        *reinterpret_cast<f32 *>(reinterpret_cast<u8 *>(aieditor) + 0x42ea4) < 0.5f &&
         aieditorsettings.current_path_type >= 0) {
         GlobalCharacterRenderFn(&aieditor->camera_position, static_cast<i16>(aieditorsettings.area_rotation),
                                 aieditorsettings.current_path_type, 0, nullptr);

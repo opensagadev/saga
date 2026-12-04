@@ -339,7 +339,7 @@ static i32 StarWars_PrepareHatch(AIPACKET_s *packet, APIOBJECT_s *object, i32) {
     } else {
         AIPATHNODE *destination =
             &packet->path_info.path->nodes[packet->path_info.connection->node_indices[packet->path_info.direction == 0]];
-        if (owner->character_context == 0x47 || owner->character_context == 0x0f ||
+        if (owner->character_context == 0x0f || owner->character_context == 0x47 ||
             (owner->character_context == 0 && owner->action_movement_state == 6)) {
             packet->movement_destination = destination->position;
             packet->movement_stopping_distance = 0.0f;
@@ -383,7 +383,7 @@ static i32 StarWars_MidSpecialMove_UseHatch(AISYS_s *, AIPACKET_s *, APIOBJECT_s
     GameObject_s *owner = object->objptr;
     switch (owner->field_0x1093) {
         case 0:
-            if (owner->character_context == 0x47 || owner->character_context == 0x0f ||
+            if (owner->character_context == 0x0f || owner->character_context == 0x47 ||
                 (owner->character_context == 0 && owner->action_movement_state == 6)) {
                 owner->ai.movement_destination = owner->ai.special_move_node->position;
                 owner->ai.movement_stopping_distance = 0.0f;

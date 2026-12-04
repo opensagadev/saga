@@ -59,6 +59,7 @@ f32 goldbricktime = 0.0f;
 i32 drawautosaveicon = 0;
 f32 cointotal_x[2] = {0.0f, 0.0f};
 i32 drawbosshitpoints_2rows = 0;
+i32 testhalf;
 i32 DoubleScore = 0;
 
 // Gameplay panel layout and animation state.  The non-zero constants are the
@@ -74,6 +75,13 @@ f32 PANEL_HITPOINTSX = 0.65f;
 f32 PANEL_HEARTY = -0.045f;
 f32 STATSPOSY = 0.745f;
 f32 STATSPOS2Y = 1.255f;
+i32 CUSTOMR1 = 255;
+i32 CUSTOMG1 = 255;
+i32 CUSTOMB1 = 255;
+i32 CUSTOMR2 = 223;
+i32 CUSTOMG2 = 223;
+i32 CUSTOMB2 = 223;
+f32 ICONPROMPTX = 0.65f;
 f32 COINTOTAL_SCORESIZE = 0.5f;
 f32 COINTOTAL_COINSIZE = 0.5f;
 f32 COINTOTAL_COINDX = 0.05f;

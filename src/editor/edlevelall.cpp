@@ -166,6 +166,9 @@ EdManScale theScaleManipulator;
 PlaceableHelper thePlaceableHelper;
 PropertyTool thePropertyTool;
 EdRegistry theRegistry;
+i32 EdType_Vec3;
+i32 EdType_Vec4;
+i32 EdType_Mtx;
 SceneObjectHelper theSceneObjectHelper;
 SplineHelper theSplineHelper;
 KnotHelper theKnotHelper;
@@ -7381,23 +7384,25 @@ SceneObject::SceneObject() {
     scene_id = static_cast<i16>(theSceneObjectHelper.scene_id);
 }
 
+static inline void *AllocLinear(usize size) {
+    if (*theMemoryManager.end_cell - *theMemoryManager.cursor_cell <= size) {
+        return NULL;
+    }
+    void *memory = reinterpret_cast<void *>(ALIGN(*theMemoryManager.cursor_cell, 0x10));
+    *theMemoryManager.cursor_cell = reinterpret_cast<usize>(memory) + size;
+    memset(memory, 0, size);
+    theMemoryManager.allocated += size;
+    theMemoryManager.remaining -= size;
+    theMemoryManager.high_water = *theMemoryManager.cursor_cell;
+    return memory;
+}
+
 void SceneObjectHelper::PreLoadInitialisation(MemoryBuffer *, MemoryBuffer *) {
     for (i32 level = 0; level < 10; ++level) {
         nugscn_s *scene = theLevelEditor.GetScene(level);
         if (scene != NULL && (scene_counts[level] == 0)) {
             scene_counts[level] = NuGScnNumSpecials(scene);
-            const usize bytes = scene_counts[level] * sizeof(SceneObject);
-            SceneObject *objects = NULL;
-            if (bytes < *theMemoryManager.end_cell - *theMemoryManager.cursor_cell) {
-                const usize aligned = ALIGN(*theMemoryManager.cursor_cell, 0x10);
-                *theMemoryManager.cursor_cell = aligned + bytes;
-                objects = reinterpret_cast<SceneObject *>(aligned);
-                memset(objects, 0, bytes);
-                theMemoryManager.allocated += bytes;
-                theMemoryManager.remaining -= bytes;
-                theMemoryManager.high_water = *theMemoryManager.cursor_cell;
-            }
-            scenes[level] = objects;
+            scenes[level] = static_cast<SceneObject *>(AllocLinear(scene_counts[level] * sizeof(SceneObject)));
             for (i32 index = 0; index < scene_counts[level]; ++index)
                 new (&scenes[level][index]) SceneObject();
         }

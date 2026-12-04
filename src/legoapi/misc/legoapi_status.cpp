@@ -106,6 +106,8 @@ extern "C" STATUSPACKET_s StatusPacket;
 static i32 gamedemo_option;
 static i32 goldbrickmsgcount;
 
+i32 status_coin_total[8];
+i32 status_plr_ids[8];
 u8 status_plr_active[8] = {0};
 STATUSPACKET_s StatusPacket = {0};
 STATUSCOLLECTLIST_s StatusCollectList = {};

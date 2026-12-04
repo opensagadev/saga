@@ -113,6 +113,8 @@ extern i16 tPLAYER1, tPLAYER2;
 
 // Animations the customiser cycles through on the game's character preview, terminated by -1.
 i16 CustomiserActionList_Game[] = {97, 190, 98, 99, -1};
+f32 CUSTOMPROMPTTEXTWIDTH = 0.57f;
+f32 CUSTOMPROMPTTEXTDY = -0.091f;
 
 struct CUSTOMISER_GAMESETTING {
     char *name;
