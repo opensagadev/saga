@@ -6111,7 +6111,7 @@ static void DrawLightningBolts(GameObject_s *object, GameObject_s *target, i32 l
     f32 height = target->apiobj.field_0x194 - target->apiobj.lower_position.y;
     if (primary.y != 1000000000.0f) {
         target_position.y =
-            target->apiobj.lower_position.y + height * 0.25f + height * (1.0f / 17.0f) * (qrand() * 1.5259022e-05f);
+            target->apiobj.lower_position.y + height * 0.25f + height * 0.5f * (qrand() * 1.5259022e-05f);
         f32 distance = NuVecDist(&target_position, &primary, &delta);
         NuLgtLaser(lightning_type, lightning_sizew[lightning_index], lightning_sizel[lightning_index],
                    lightning_sizewab[lightning_index], &primary, &delta, lightning_col[lightning_index],
@@ -6137,7 +6137,7 @@ static void DrawLightningBolts(GameObject_s *object, GameObject_s *target, i32 l
         return;
     }
     target_position.y =
-        target->apiobj.lower_position.y + height * 0.25f + height * (1.0f / 17.0f) * (qrand() * 1.5259022e-05f);
+        target->apiobj.lower_position.y + height * 0.25f + height * 0.5f * (qrand() * 1.5259022e-05f);
     f32 distance = NuVecDist(&target_position, &secondary, &delta);
     NuLgtLaser(lightning_type, lightning_sizew[lightning_index], lightning_sizel[lightning_index],
                lightning_sizewab[lightning_index], &secondary, &delta, lightning_col[lightning_index],
@@ -10079,7 +10079,8 @@ void TractorBeamCode(GameObject_s *object) {
             AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[128].effect, &object->apiobj.position, 90,
                                               FRAMETIME, z_rotation, y_rotation, NULL);
 
-            const f32 seek_rate = (1.0f + NU_SIN_LUT((1.0f - distance / range_squared) * 16384.0f + 49152.0f)) * 25.0f;
+            const f32 seek_rate =
+                (1.0f + NU_SIN_LUT((1.0f - distance / range_squared) * 16384.0f + 32768.0f + 16384.0f)) * 25.0f;
             NuVecNeg(&direction, &direction);
             NuVecAdd(&direction, &direction, &object->apiobj.velocity);
             SeekVec(&candidate->apiobj.velocity, &candidate->apiobj.velocity, &direction, seek_rate);
