@@ -1746,11 +1746,11 @@ static void *Condition_AIOverrideControlInit(AISYS_s *system, char *name, AISCRI
 static f32 Condition_AIOverrideControl(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char *, void *argument) {
     APIOBJECT *object = static_cast<APIOBJECT *>(argument);
     if (object != NULL) {
-        if ((object->flags_high & 1) != 0)
+        if (object->ai_override_control)
             return 1.0f;
     } else if (packet != NULL) {
         object = reinterpret_cast<APIOBJECT *>(packet->owner);
-        if (object != NULL && (object->flags_high & 1) != 0)
+        if (object != NULL && object->ai_override_control)
             return 1.0f;
     }
     return 0.0f;
