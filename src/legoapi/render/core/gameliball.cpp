@@ -18451,40 +18451,41 @@ NUVEC TerrainStaticMtx(PLATSKININFO *info, nuvec_s *position, i32) {
 
 void TerrainSkinAllocate(terrsitu_s *terrain_group) {
     TERRAIN_GROUP *group = reinterpret_cast<TERRAIN_GROUP *>(terrain_group);
-    i32 skin_index = ~static_cast<i32>(group->scene_index);
+    const i16 scene_index = group->scene_index;
+    i32 skin_index = ~scene_index;
     if (skin_index >= PlatSkinCnt)
         return;
     ++TerrainUpadteCnt;
+    i32 slot;
     if (group->data != NULL) {
-        PLATSKININFO *info = &PlatSkinInfo[skin_index];
-        SkinMemInfo[info->cache_slot].last_used = TerrainUpadteCnt;
-        return;
-    }
-    i32 slot = 0;
-    if (SkinMemInfo[0].skin_index != -1) {
-        i32 oldest = SkinMemInfo[0].last_used;
-        for (i32 i = 1; i < PlatSkinMaxStore; ++i) {
-            if (SkinMemInfo[i].skin_index == -1) {
-                slot = i;
-                break;
-            }
-            if (SkinMemInfo[i].last_used < oldest) {
-                oldest = SkinMemInfo[i].last_used;
-                slot = i;
+        slot = PlatSkinInfo[skin_index].cache_slot;
+    } else {
+        slot = 0;
+        if (SkinMemInfo[0].skin_index != -1) {
+            i32 oldest = SkinMemInfo[0].last_used;
+            for (i32 i = 1; i < PlatSkinMaxStore; ++i) {
+                if (SkinMemInfo[i].skin_index == -1) {
+                    slot = i;
+                    break;
+                }
+                if (SkinMemInfo[i].last_used < oldest) {
+                    oldest = SkinMemInfo[i].last_used;
+                    slot = i;
+                }
             }
         }
+        PLATSKINMEMINFO *cache = &SkinMemInfo[slot];
+        if (cache->skin_index >= 0) {
+            CurTerr->groups[PlatSkinInfo[cache->skin_index].terrain_group].data = NULL;
+            for (i32 i = 0; i < 16; ++i)
+                CurTerr->index_levels[i].entry_count = 0;
+        }
+        PLATSKININFO *info = &PlatSkinInfo[skin_index];
+        group->data = info->terrain_data;
+        info->cache_slot = slot;
+        cache->skin_index = ~scene_index;
+        SkinPlatform(terrain_group, PlatSkinMem + slot * PlatSkinMaxSize, info);
     }
-    PLATSKINMEMINFO *cache = &SkinMemInfo[slot];
-    if (cache->skin_index >= 0) {
-        CurTerr->groups[PlatSkinInfo[cache->skin_index].terrain_group].data = NULL;
-        for (i32 i = 0; i < 16; ++i)
-            CurTerr->index_levels[i].entry_count = 0;
-    }
-    PLATSKININFO *info = &PlatSkinInfo[skin_index];
-    info->cache_slot = slot;
-    cache->skin_index = skin_index;
-    group->data = info->terrain_data;
-    SkinPlatform(terrain_group, PlatSkinMem + slot * PlatSkinMaxSize, info);
     SkinMemInfo[slot].last_used = TerrainUpadteCnt;
 }
 
