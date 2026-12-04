@@ -684,7 +684,6 @@ extern i16 id_GAMORREANGUARD, id_PRINCESSLEIASLAVE, id_LAMASU, id_TAUNWE;
 
 extern "C" {
 
-#include "legoapi/ai/core/ai_sys_stubs_types.h"
 } // extern "C"
 
 extern i16 tEPISODEVUNLOCKED, tEPISODEVIUNLOCKED, tCHALLENGECOMPLETE, tOUTOFTIME;

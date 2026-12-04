@@ -6227,22 +6227,19 @@ void ClassEditor::UpdateSelectedObjects(EdInputContext &input) {
             object = entry->item.ed_class->interface->GetNextObject(object);
             if (object == NULL)
                 object = entry->item.ed_class->interface->GetNextObject(NULL);
-            if (Editable(object, entry->item.ed_class, -1) != 0)
-                break;
-        } while (--remaining != 0);
+        } while (Editable(object, entry->item.ed_class, -1) == 0 && --remaining != 0);
     }
     if (input.GetPress(20) != 0.0f) {
         void *current = entry->item.object;
-        void *previous = NULL;
-        for (i32 remaining = 4096; remaining != 0; --remaining) {
+        void *previous; // ORIG_BUG: never initialised, used if no object is editable
+        i32 remaining = 4096;
+        do {
             if (Editable(current, entry->item.ed_class, -1))
                 previous = current;
             current = entry->item.ed_class->interface->GetNextObject(current);
             if (current == NULL)
                 current = entry->item.ed_class->interface->GetNextObject(NULL);
-            if (current == entry->item.object)
-                break;
-        }
+        } while (current != entry->item.object && --remaining != 0);
         object = previous;
     }
     if (object != NULL) {

@@ -428,9 +428,10 @@ MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object
                     f32 distance;
                     bool hit;
                     LEVELDATA_s *level = world->current_level;
-                    if (item->field_0x124 != 0 || (level == MOSEISLEYB_LDATA && index <= 31) ||
-                        (level == VADERB_LDATA && index <= 1) || (level == CLOUDCITYESCAPEA_LDATA && index == 0) ||
-                        VehicleArea) {
+                    bool use_sphere = item->field_0x124 != 0 || (level == MOSEISLEYB_LDATA && index <= 31) ||
+                                      (level == VADERB_LDATA && index <= 1) ||
+                                      (level == CLOUDCITYESCAPEA_LDATA && index == 0) || VehicleArea;
+                    if (use_sphere) {
                         NUVEC *position = item->field_0x120 ? static_cast<NUVEC *>(item->field_0x120)
                                                             : reinterpret_cast<NUVEC *>(mid_z - 2);
                         VuVec center(position->x, position->y, position->z, 1.0f);
@@ -446,9 +447,9 @@ MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object
                         minimum.x = special->display_special->bounds_min.x + mid_z[-2];
                         minimum.y = special->display_special->bounds_min.y + mid_z[-1];
                         minimum.z = special->display_special->bounds_min.z + mid_z[0];
-                        minimum.w = special->display_special->bounds_min.w;
+                        minimum.w = special->display_special->bounds_min_w;
                         maximum.y = special->display_special->bounds_max.y + mid_z[-1];
-                        maximum.w = special->display_special->bounds_max.w;
+                        maximum.w = special->display_special->bounds_max_w;
                         maximum.z = special->display_special->bounds_max.z + mid_z[0];
                         maximum.x = special->display_special->bounds_max.x + mid_z[-2];
                         hit = CalculateRayBoxIntersection(minimum, maximum, start, direction, 30.0f, distance);

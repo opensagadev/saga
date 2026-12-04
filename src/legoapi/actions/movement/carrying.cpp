@@ -359,6 +359,25 @@ static void SuperCarry_IdleOrWalk(GameObject_s *object) {
     }
 }
 
+// Put-down drop: respawn the carried blowup and seat it in the nearest plug, or drop it if none is close.
+static void SuperCarry_PutDownInPlug(GameObject_s *object) {
+    GIZMOBLOWUP_s *blowup = static_cast<GIZMOBLOWUP_s *>(object->field_0x788);
+    blowup->state_flags |= 0x80;
+    blowup->visibility_flags |= 0x40;
+    GizBlowup_Respawn(blowup);
+    blowup->state_flags |= 1;
+    f32 distance;
+    PLUG *plug = Plug_FindNearest(WORLD->plug_sys, &object->carried_object_drop_position, &distance, 1);
+    if (plug != NULL && distance < 0.5625f) {
+        Plug_MakeDrawMtx(plug, &blowup->transform);
+        plug->plugged = 1;
+        blowup->state_flags &= static_cast<u8>(~0x80);
+        blowup->field_0x9f |= 0x10;
+    } else {
+        SuperCarry_Throw(object, 2);
+    }
+}
+
 // Original 0x4fbfa0, 4691 bytes. Original carry state machine.
 void SuperCarry_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
     if (LEGOCONTEXT_SUPERCARRY == -1)
@@ -471,21 +490,7 @@ void SuperCarry_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                 object->context_flags |= 0x40;
                 NewBuzzFrames(object->pad_gamepad->pad, 1, 0);
                 if (SuperCarry_PutDownDrop != 0) {
-                    GIZMOBLOWUP_s *blowup = static_cast<GIZMOBLOWUP_s *>(object->field_0x788);
-                    blowup->state_flags |= 0x80;
-                    blowup->visibility_flags |= 0x40;
-                    GizBlowup_Respawn(blowup);
-                    blowup->state_flags |= 1;
-                    f32 distance;
-                    PLUG *plug = Plug_FindNearest(WORLD->plug_sys, &object->carried_object_drop_position, &distance, 1);
-                    if (plug != NULL && distance < 0.5625f) {
-                        Plug_MakeDrawMtx(plug, &blowup->transform);
-                        plug->plugged = 1;
-                        blowup->state_flags &= static_cast<u8>(~0x80);
-                        blowup->field_0x9f |= 0x10;
-                    } else {
-                        SuperCarry_Throw(object, 2);
-                    }
+                    SuperCarry_PutDownInPlug(object);
                 } else {
                     SuperCarry_TurnBlowupBackOn(static_cast<GIZMOBLOWUP_s *>(object->field_0x788),
                                                 &object->carried_object_drop_position,

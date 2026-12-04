@@ -2182,47 +2182,53 @@ extern "C" {
         edui_prop_s *property = static_cast<edui_prop_s *>(interact->item);
         bool handled = false;
         if (edui_cursor_buttons & EDUI_CURSOR_PRIMARY) {
-            if (!property->resizing && !property->pressed) {
-                if (!property->editing) {
-                    if ((edui_cursor_x >= interact->x) && edui_cursor_y >= interact->y &&
-                        edui_cursor_x < interact->x + property->label_width - 1.0f &&
-                        edui_cursor_y < interact->y + interact->height && property->selected) {
-                        property->selected(menu, property, 0);
-                    }
-                    if (edui_cursor_x >= interact->x + static_cast<edui_prop_s *>(interact->item)->label_width - 1.0f &&
-                        edui_cursor_y >= interact->y &&
-                        edui_cursor_x < interact->x + static_cast<edui_prop_s *>(interact->item)->label_width + 1.0f &&
-                        edui_cursor_y < interact->y + interact->height) {
-                        property->resizing = 1;
-                        property->divider_highlighted = 1;
-                    }
-                    if (edui_cursor_x >= static_cast<edui_prop_s *>(interact->item)->label_width + interact->x + 1.0f &&
-                        edui_cursor_y >= interact->y &&
-                        edui_cursor_x < static_cast<edui_prop_s *>(interact->item)->button_x &&
-                        edui_cursor_y < interact->y + interact->height && !property->editing) {
-                        if (property->selected)
+            if (!property->resizing) {
+                if (!property->pressed) {
+                    if (!property->editing) {
+                        if ((edui_cursor_x >= interact->x) && edui_cursor_y >= interact->y &&
+                            edui_cursor_x < interact->x + property->label_width - 1.0f &&
+                            edui_cursor_y < interact->y + interact->height && property->selected) {
                             property->selected(menu, property, 0);
-                        NuKeyFlush();
-                        property->editing = 1;
-                        NuStrCpy(eduiPropTextStore, property->property_text);
-                        NuStrCpy(eduiPropTextEdit, property->property_text);
-                        eduiPropTextPos = NuStrLen(property->property_text);
-                    }
-                    const bool over_button = edui_cursor_x >= property->button_x &&
-                                             edui_cursor_y >= property->button_y * 0.5f &&
-                                             edui_cursor_x < property->button_x + property->button_size &&
-                                             edui_cursor_y < (property->button_y + property->button_size) * 0.5f;
-                    if ((over_button || eduiInteractLocked) && property->button) {
-                        property->button(menu, property, 0);
-                        if (property->dragging)
+                        }
+                        if (edui_cursor_x >=
+                                interact->x + static_cast<edui_prop_s *>(interact->item)->label_width - 1.0f &&
+                            edui_cursor_y >= interact->y &&
+                            edui_cursor_x <
+                                interact->x + static_cast<edui_prop_s *>(interact->item)->label_width + 1.0f &&
+                            edui_cursor_y < interact->y + interact->height) {
+                            property->resizing = 1;
+                            property->divider_highlighted = 1;
+                        }
+                        if (edui_cursor_x >=
+                                static_cast<edui_prop_s *>(interact->item)->label_width + interact->x + 1.0f &&
+                            edui_cursor_y >= interact->y &&
+                            edui_cursor_x < static_cast<edui_prop_s *>(interact->item)->button_x &&
+                            edui_cursor_y < interact->y + interact->height && !property->editing) {
+                            if (property->selected)
+                                property->selected(menu, property, 0);
+                            NuKeyFlush();
+                            property->editing = 1;
+                            NuStrCpy(eduiPropTextStore, property->property_text);
+                            NuStrCpy(eduiPropTextEdit, property->property_text);
+                            eduiPropTextPos = NuStrLen(property->property_text);
+                        }
+                        const bool over_button = edui_cursor_x >= property->button_x &&
+                                                 edui_cursor_y >= property->button_y * 0.5f &&
+                                                 edui_cursor_x < property->button_x + property->button_size &&
+                                                 edui_cursor_y < (property->button_y + property->button_size) * 0.5f;
+                        if ((over_button || eduiInteractLocked) && property->button) {
+                            property->button(menu, property, 0);
+                            if (property->dragging)
+                                handled = true;
+                        }
+                    } else {
+                        if (edui_cursor_x >= interact->x + property->label_width + 1.0f &&
+                            edui_cursor_y >= interact->y &&
+                            edui_cursor_x < property->button_x && edui_cursor_y < interact->y + interact->height) {
+                            property->editing = 1;
+                            eduiPropTextPos = -1;
                             handled = true;
-                    }
-                } else {
-                    if (edui_cursor_x >= interact->x + property->label_width + 1.0f && edui_cursor_y >= interact->y &&
-                        edui_cursor_x < property->button_x && edui_cursor_y < interact->y + interact->height) {
-                        property->editing = 1;
-                        eduiPropTextPos = -1;
-                        handled = true;
+                        }
                     }
                 }
             }
@@ -5198,43 +5204,44 @@ extern "C" {
         numInteracts = 0;
     }
 
-    i32 eduiProcessInteracts(eduimenu_s *menu, nupad_s *pad) {
-        i32 result = 0;
-        if (edmainGetCursorEnabled()) {
-            if (eduiInteractLocked) {
-                if ((!eduiInteractLocked->menu || !eduiInteractLocked->item) && eduiInteractLocked->field_20)
-                    eduiInteractLocked = NULL;
+    static i32 eduiProcessCursorInteracts(eduimenu_s *menu, nupad_s *pad) {
+        if (eduiInteractLocked) {
+            if ((!eduiInteractLocked->menu || !eduiInteractLocked->item) && eduiInteractLocked->field_20)
+                eduiInteractLocked = NULL;
+        }
+        if (eduiInteractLocked) {
+            if (menu == eduiInteractLocked->menu || menu->parent == eduiInteractLocked->menu) {
+                eduiInteractLocked = eduiInteractLocked->callback(eduiInteractLocked) ? eduiInteractLocked : NULL;
+                return eduiInteractLocked != NULL;
             }
-            if (eduiInteractLocked) {
-                result = 1;
-                if (menu == eduiInteractLocked->menu || menu->parent == eduiInteractLocked->menu) {
-                    eduiInteractLocked = eduiInteractLocked->callback(eduiInteractLocked) ? eduiInteractLocked : NULL;
-                    result = eduiInteractLocked != NULL;
+            return 1;
+        }
+        edui_interact_s *interact = eduiInteracts + numInteracts - 1;
+        for (i32 i = 0; i < numInteracts; ++i, --interact) {
+            if (interact->menu == menu && (interact->buttons & edui_cursor_buttons_db) &&
+                edui_cursor_x >= interact->x && edui_cursor_y >= interact->y &&
+                edui_cursor_x < interact->x + interact->width &&
+                edui_cursor_y < interact->y + interact->height) {
+                if (menu && interact->item && interact->item->type != 0x12)
+                    menu->selected = interact->item;
+                if (!interact->field_20) {
+                    if (!(interact->buttons & edui_cursor_buttons))
+                        return 1;
+                    if (eduiGetActiveMenu() != menu)
+                        eduiSetActiveMenu(menu);
                 }
-            } else {
-                edui_interact_s *interact = eduiInteracts + numInteracts - 1;
-                for (i32 i = 0; i < numInteracts; ++i, --interact) {
-                    if (interact->menu == menu && (interact->buttons & edui_cursor_buttons_db) &&
-                        edui_cursor_x >= interact->x && edui_cursor_y >= interact->y &&
-                        edui_cursor_x < interact->x + interact->width &&
-                        edui_cursor_y < interact->y + interact->height) {
-                        if (menu && interact->item && interact->item->type != 0x12)
-                            menu->selected = interact->item;
-                        result = 1;
-                        if (!interact->field_20) {
-                            if (!(interact->buttons & edui_cursor_buttons))
-                                break;
-                            if (eduiGetActiveMenu() != menu)
-                                eduiSetActiveMenu(menu);
-                        }
-                        if (interact->callback && interact->callback(interact))
-                            eduiInteractLocked = interact;
-                        break;
-                    }
-                }
+                if (interact->callback && interact->callback(interact))
+                    eduiInteractLocked = interact;
+                return 1;
             }
         }
-        return result;
+        return 0;
+    }
+
+    i32 eduiProcessInteracts(eduimenu_s *menu, nupad_s *pad) {
+        if (edmainGetCursorEnabled())
+            return eduiProcessCursorInteracts(menu, pad);
+        return 0;
     }
 
     i32 eduiMenuProcessAux(eduimenu_s *menu, f32 delta_time, nupad_s *pad) {

@@ -65,24 +65,12 @@ NUSHADERUSAGEMASK *GetUsageMask(NUSHADERUSAGEMASK *mask) {
 }
 
 extern "C" const GLSLTypeInfo *GetGLSLTypeInfo(GLenum type) {
-    if (type == GL_FLOAT)
-        return &typeInfoTable[0];
-    if (type == GL_FLOAT_VEC2)
-        return &typeInfoTable[1];
-    if (type == GL_FLOAT_VEC3)
-        return &typeInfoTable[2];
-    if (type == GL_FLOAT_VEC4)
-        return &typeInfoTable[3];
-    if (type == GL_FLOAT_MAT2)
-        return &typeInfoTable[4];
-    if (type == GL_FLOAT_MAT3)
-        return &typeInfoTable[5];
-    if (type == GL_FLOAT_MAT4)
-        return &typeInfoTable[6];
-    if (type == GL_SAMPLER_2D)
-        return &typeInfoTable[7];
-    if (type == GL_SAMPLER_CUBE)
-        return &typeInfoTable[8];
+    const GLSLTypeInfo *info = typeInfoTable;
+    for (u32 i = 0; i < sizeof(typeInfoTable) / sizeof(typeInfoTable[0]); i++, info++) {
+        if (info->gl_type == type) {
+            return info;
+        }
+    }
     return NULL;
 }
 
@@ -550,6 +538,27 @@ static u32 TextureSemantics(const NUSHADERUSAGEMASK *usage) {
     return usage->semantics[0] & 0xfffff;
 }
 
+// Uniform upload helpers for the custom setter semantics.
+static inline void SetUniform4(const GLSLParameter &parameter, const f32 *values) {
+    glUniform4fv(parameter.location, 1, values);
+}
+
+static inline void SetUniform4Array(const GLSLParameter &parameter, i32 count, const f32 *values) {
+    glUniform4fv(parameter.location, count, values);
+}
+
+static inline void SetUniform3(const GLSLParameter &parameter, const f32 *values) {
+    glUniform3fv(parameter.location, 1, values);
+}
+
+static inline void SetUniform2(const GLSLParameter &parameter, const f32 *values) {
+    glUniform2fv(parameter.location, 1, values);
+}
+
+static inline void SetUniformScalar(const GLSLParameter &parameter, const f32 *values) {
+    g_glConstantSetterTable[parameter.setter_class](parameter.location, 1, values);
+}
+
 static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *glsl, NUSHADERUSAGEMASK &usage,
                                                         numtl_s *mtl) {
     NUSHADEROBJECT *shader = reinterpret_cast<NUSHADEROBJECT *>(glsl);
@@ -596,18 +605,18 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
         switch (semantic) {
             case 21: {
                 UnpackColour(MaterialU32(material, 0x11c), values21);
-                glUniform4fv(parameter.location, 1, values21);
+                SetUniform4(parameter, values21);
                 break;
             }
             case 22: {
                 UnpackColour(MaterialU32(material, 0x120), values22);
                 values22[3] = MaterialFloat(material, 0x1b4);
-                glUniform4fv(parameter.location, 1, values22);
+                SetUniform4(parameter, values22);
                 break;
             }
             case 23: {
-                values23[0] = material[0xfb] == 0 ? 1.0f : -1.0f;
-                g_glConstantSetterTable[parameter.setter_class](parameter.location, 1, values23);
+                values23[0] = material[0xfb] != 0 ? -1.0f : 1.0f;
+                SetUniformScalar(parameter, values23);
                 break;
             }
             case 24: {
@@ -615,7 +624,7 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
                 values24[1] = 1.0f;
                 values24[2] = 0.035f * MaterialFloat(material, 0x138);
                 values24[3] = MaterialFloat(material, 0x14c);
-                glUniform4fv(parameter.location, 1, values24);
+                SetUniform4(parameter, values24);
                 break;
             }
             case 25: {
@@ -623,7 +632,7 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
                 values25[3] = 0.0f;
                 values25[0] = MaterialFloat(material, 0xf0);
                 values25[1] = MaterialFloat(material, 0x284) / MaterialFloat(material, 0x274);
-                glUniform4fv(parameter.location, 1, values25);
+                SetUniform4(parameter, values25);
                 break;
             }
             case 26: {
@@ -631,7 +640,7 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
                 values26[1] = MaterialFloat(material, 0x12c);
                 values26[2] = MaterialFloat(material, 0x144);
                 values26[3] = MaterialFloat(material, 0x148);
-                glUniform4fv(parameter.location, 1, values26);
+                SetUniform4(parameter, values26);
                 break;
             }
             case 27: {
@@ -639,17 +648,17 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
                 values27[0] = MaterialFloat(material, 0x140);
                 values27[1] = MaterialFloat(material, 0x13c);
                 values27[2] = MaterialFloat(material, 0x248);
-                glUniform4fv(parameter.location, 1, values27);
+                SetUniform4(parameter, values27);
                 break;
             }
             case 28: {
                 values28[0] = MaterialFloat(material, 0x114);
-                g_glConstantSetterTable[parameter.setter_class](parameter.location, 1, values28);
+                SetUniformScalar(parameter, values28);
                 break;
             }
             case 29: {
                 values29[0] = MaterialFloat(material, 0x118);
-                g_glConstantSetterTable[parameter.setter_class](parameter.location, 1, values29);
+                SetUniformScalar(parameter, values29);
                 break;
             }
             case 30: {
@@ -657,7 +666,7 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
                 values30[1] = MaterialFloat(material, 0x1bc);
                 values30[2] = 0.0f;
                 values30[3] = 0.0f;
-                glUniform4fv(parameter.location, 1, values30);
+                SetUniform4(parameter, values30);
                 break;
             }
             case 31:
@@ -665,22 +674,22 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
                 break;
             case 32: {
                 UnpackColour(MaterialU32(material, 0xc8), values32);
-                glUniform4fv(parameter.location, 1, values32);
+                SetUniform4(parameter, values32);
                 break;
             }
             case 33: {
                 UnpackColour(MaterialU32(material, 0xcc), values33);
-                glUniform4fv(parameter.location, 1, values33);
+                SetUniform4(parameter, values33);
                 break;
             }
             case 34: {
                 UnpackColour(MaterialU32(material, 0xd0), values34);
-                glUniform4fv(parameter.location, 1, values34);
+                SetUniform4(parameter, values34);
                 break;
             }
             case 35: {
                 UnpackColour(MaterialU32(material, 0xd4), values35);
-                glUniform4fv(parameter.location, 1, values35);
+                SetUniform4(parameter, values35);
                 break;
             }
             case 36: {
@@ -688,48 +697,48 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
                 values36[1] = MaterialFloat(material, 0xdc);
                 values36[2] = MaterialFloat(material, 0xe0);
                 values36[3] = MaterialFloat(material, 0xe4);
-                glUniform4fv(parameter.location, 1, values36);
+                SetUniform4(parameter, values36);
                 break;
             }
             case 37: {
                 UnpackColour(MaterialU32(material, 0x128), values37);
-                glUniform3fv(parameter.location, 1, values37);
+                SetUniform3(parameter, values37);
                 break;
             }
             case 38: {
                 UnpackColour(MaterialU32(material, 0xf4), values38);
-                glUniform3fv(parameter.location, 1, values38);
+                SetUniform3(parameter, values38);
                 break;
             }
             case 39: {
                 UnpackColour(MaterialU32(material, 0x124), values39);
                 values39[3] = MaterialFloat(material, 0x158);
-                glUniform4fv(parameter.location, 1, values39);
+                SetUniform4(parameter, values39);
                 break;
             }
             case 40: {
                 values40[0] = (MaterialFloat(material, 0x150) - 1.0f) * 0.1f;
-                g_glConstantSetterTable[parameter.setter_class](parameter.location, 1, values40);
+                SetUniformScalar(parameter, values40);
                 break;
             }
             case 41:
-                glUniform2fv(parameter.location, 1, reinterpret_cast<const f32 *>(material + 0x1d0));
+                SetUniform2(parameter, reinterpret_cast<const f32 *>(material + 0x1d0));
                 break;
             case 42:
-                glUniform2fv(parameter.location, 1, reinterpret_cast<const f32 *>(material + 0x1d8));
+                SetUniform2(parameter, reinterpret_cast<const f32 *>(material + 0x1d8));
                 break;
             case 43:
-                glUniform2fv(parameter.location, 1, reinterpret_cast<const f32 *>(material + 0x1e0));
+                SetUniform2(parameter, reinterpret_cast<const f32 *>(material + 0x1e0));
                 break;
             case 44:
-                glUniform2fv(parameter.location, 1, reinterpret_cast<const f32 *>(material + 0x1e8));
+                SetUniform2(parameter, reinterpret_cast<const f32 *>(material + 0x1e8));
                 break;
             case 45: {
                 values45[0] = 0.05f;
                 values45[2] = 0.2f;
                 values45[3] = 0.8f;
                 values45[1] = 0.32f * MaterialFloat(material, 0x60);
-                glUniform4fv(parameter.location, 1, values45);
+                SetUniform4(parameter, values45);
                 break;
             }
             case 46: {
@@ -737,12 +746,12 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
                 values46[1] = MaterialFloat(material, 0x64);
                 values46[2] = MaterialFloat(material, 0x68);
                 values46[3] = (values46[2] * values46[1]) * 0.2f;
-                glUniform4fv(parameter.location, 1, values46);
+                SetUniform4(parameter, values46);
                 break;
             }
             case 47: {
                 values47[0] = MaterialFloat(material, 0x154);
-                g_glConstantSetterTable[parameter.setter_class](parameter.location, 1, values47);
+                SetUniformScalar(parameter, values47);
                 break;
             }
             case 48: {
@@ -750,14 +759,14 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
                 values48[1] = MaterialFloat(material, 0x264);
                 values48[2] = 0.0f;
                 values48[3] = 0.0f;
-                glUniform4fv(parameter.location, 1, values48);
+                SetUniform4(parameter, values48);
                 break;
             }
             case 49: {
                 for (i32 colour = 0; colour < 4; ++colour) {
                     UnpackColour(MaterialU32(material, 0x250 + colour * 4), values49 + colour * 4);
                 }
-                glUniform4fv(parameter.location, 4, values49);
+                SetUniform4Array(parameter, 4, values49);
                 break;
             }
             case 50: {
@@ -765,7 +774,7 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
                 values50[1] = MaterialFloat(material, 0x288);
                 values50[2] = MaterialFloat(material, 0x28c);
                 values50[3] = MaterialFloat(material, 0x294);
-                glUniform4fv(parameter.location, 1, values50);
+                SetUniform4(parameter, values50);
                 break;
             }
             case 51: {
@@ -773,7 +782,7 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
                 values51[1] = MaterialFloat(material, 0x27c);
                 values51[2] = MaterialFloat(material, 0x280);
                 values51[3] = MaterialFloat(material, 0x278);
-                glUniform4fv(parameter.location, 1, values51);
+                SetUniform4(parameter, values51);
                 break;
             }
             case 52: {
@@ -808,7 +817,7 @@ static void NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s *gl
                             break;
                     }
                 }
-                glUniform2fv(parameter.location, 1, values52);
+                SetUniform2(parameter, values52);
                 break;
             }
         }

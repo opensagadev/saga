@@ -657,29 +657,6 @@ void Store_HubInitFloorTargets(WORLDINFO_s *world) {
     }
 }
 
-void MenuUpdateDebugStore(MENU_s *menu) {
-    if (menu->cancel_pressed == 0) {
-        if (menu->confirm_pressed == 0) {
-            return;
-        }
-        if (menu->selected_item <= 10) {
-            if (Store_IsPackUnlocked(menu->selected_item)) {
-                GameAudio_PlaySfx(0x32, NULL, 0, 0);
-            } else {
-                Store_UnlockPack(menu->selected_item, true);
-                GameAudio_PlaySfx(0x30, NULL, 0, 0);
-                ReCalculateCompletionPoints();
-                BackupMenu();
-            }
-            return;
-        }
-        SuperOptions.store_pack_flags = 0xffff;
-        SuperOptions.store_bundle_flags = 0xff;
-        TriggerExtraDataSave();
-    }
-    BackupMenu();
-}
-
 void Store_HubDrawFloorTargets(WORLDINFO_s *world) {
     (void)NuFmod(GameTimer.time_elapsed, 4.0f);
     const i32 alpha_angle = static_cast<i32>(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0f);
@@ -729,6 +706,29 @@ void Store_HubDrawFloorTargets(WORLDINFO_s *world) {
         }
         Draw3DObjectAlpha(world, 0xa7, &position, 0, facing, 0, 0.45f, 0.45f, 0.45f, 0, 1.0f);
     }
+}
+
+void MenuUpdateDebugStore(MENU_s *menu) {
+    if (menu->cancel_pressed == 0) {
+        if (menu->confirm_pressed == 0) {
+            return;
+        }
+        if (menu->selected_item <= 10) {
+            if (Store_IsPackUnlocked(menu->selected_item)) {
+                GameAudio_PlaySfx(0x32, NULL, 0, 0);
+            } else {
+                Store_UnlockPack(menu->selected_item, true);
+                GameAudio_PlaySfx(0x30, NULL, 0, 0);
+                ReCalculateCompletionPoints();
+                BackupMenu();
+            }
+            return;
+        }
+        SuperOptions.store_pack_flags = 0xffff;
+        SuperOptions.store_bundle_flags = 0xff;
+        TriggerExtraDataSave();
+    }
+    BackupMenu();
 }
 
 void MenuDrawDebugStore(MENU_s *menu) {
@@ -825,6 +825,72 @@ void MenuInitStore(MENU_s *) {
     sprintf(event, "pack_%s_tapped", StorePack[menu_i_pack].product_id);
     NuIOS_RecordFlurryEvent(event);
     GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
+}
+
+void MenuUpdateStore(MENU_s *menu) {
+    char event[128];
+    NUVEC position;
+    if (menu->cancel_pressed != 0 || StoreIAP[0].text[0] == 'x') {
+        GameAudio_PlaySfx(0x31, NULL, 0, 0);
+        GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
+        MenuReset();
+        return;
+    }
+
+    const f32 time = NuFmod(menu->menu_time, 12.0f);
+    i32 hit;
+    for (hit = 0; hit < 3; ++hit) {
+        STOREIAP_s &entry = StoreIAP[hit];
+        if (entry.text[0] == 0) {
+            return;
+        }
+        position.x = entry.x;
+        position.y = entry.y;
+        if (time < 8.0f) {
+            const f32 trigger = 8.0f - (position.y + 1.0f) * 4.0f;
+            if (time >= trigger && time - FRAMETIME < trigger) {
+                VuVec pulse = VuVec(position.x, position.y, 1.0f, 1.0f);
+                MechSystems::Get()->NewRadarPulse(pulse, false);
+            }
+        }
+        if (MenuAlpha >= 1.0f && MechInputTouchMenuController::AnyTouchesThisFrame > 0) {
+            const f32 dx = MechInputTouchMenuController::LastTouchPos.x - position.x;
+            const f32 dy = MechInputTouchMenuController::LastTouchPos.y - position.y;
+            if (dx * dx + dy * dy < 0.1f * 0.1f) {
+                goto store_touch_selected;
+            }
+        }
+    }
+    return;
+
+store_touch_selected:
+    if (NuIOS_AreInAppPurchasesAvailable() == 0 || NuIOS_CanMakeInAppPurchases() == 0) {
+        if (TTab[0x60f] != NULL) {
+            position.x = 0.0f;
+            position.y = -0.6f;
+            position.z = 1.0f;
+            GAMEMESSAGE_s *message = static_cast<GAMEMESSAGE_s *>(
+                AddGameMessage(TTab[0x60f], &position, 0.5f, &position, 0.55f, 255, 31, 31, 0x20, 2.5f));
+            if (message != NULL) {
+                message->target_type = 0xff;
+            }
+        }
+        GameAudio_PlaySfx(0x32, NULL, 0, 0);
+        GameCam_HitRoll();
+        MenuReset();
+        return;
+    }
+    menu_storepurchase_iap_name = StoreIAP[hit].text;
+    menu_i_bundle = StoreBundle_FindByName(menu_storepurchase_iap_name);
+    NewMenu(LEGOMENU_STORE_PURCHASE, -1, -1);
+
+    if (menu_i_bundle != -1) {
+        sprintf(event, "bundle_%s_bought", StoreBundle[menu_i_bundle].name);
+        NuIOS_RecordFlurryEvent(event);
+    } else if (menu_i_pack != -1) {
+        sprintf(event, "pack_%s_bought", StorePack[menu_i_pack].product_id);
+        NuIOS_RecordFlurryEvent(event);
+    }
 }
 
 void MenuDrawStore(MENU_s *) {
@@ -970,72 +1036,6 @@ void MenuDrawStore(MENU_s *) {
             return;
         }
     }
-}
-
-void MenuUpdateStore(MENU_s *menu) {
-    char event[128];
-    NUVEC position;
-    if (menu->cancel_pressed != 0 || StoreIAP[0].text[0] == 'x') {
-        GameAudio_PlaySfx(0x31, NULL, 0, 0);
-        GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
-        MenuReset();
-        return;
-    }
-
-    const f32 time = NuFmod(menu->menu_time, 12.0f);
-    i32 hit;
-    for (hit = 0; hit < 3; ++hit) {
-        STOREIAP_s &entry = StoreIAP[hit];
-        if (entry.text[0] == 0) {
-            return;
-        }
-        position.x = entry.x;
-        position.y = entry.y;
-        if (time < 8.0f) {
-            const f32 trigger = 8.0f - (position.y + 1.0f) * 4.0f;
-            if (time >= trigger && time - FRAMETIME < trigger) {
-                VuVec pulse = VuVec(position.x, position.y, 1.0f, 1.0f);
-                MechSystems::Get()->NewRadarPulse(pulse, false);
-            }
-        }
-        if (MenuAlpha >= 1.0f && MechInputTouchMenuController::AnyTouchesThisFrame > 0) {
-            const f32 dx = MechInputTouchMenuController::LastTouchPos.x - position.x;
-            const f32 dy = MechInputTouchMenuController::LastTouchPos.y - position.y;
-            if (dx * dx + dy * dy < 0.01f) {
-                goto store_touch_selected;
-            }
-        }
-    }
-    return;
-
-store_touch_selected:
-    if ((NuIOS_AreInAppPurchasesAvailable() != 0) && NuIOS_CanMakeInAppPurchases() != 0) {
-        menu_storepurchase_iap_name = StoreIAP[hit].text;
-        menu_i_bundle = StoreBundle_FindByName(menu_storepurchase_iap_name);
-        NewMenu(LEGOMENU_STORE_PURCHASE, -1, -1);
-
-        if (menu_i_bundle != -1) {
-            sprintf(event, "bundle_%s_bought", StoreBundle[menu_i_bundle].name);
-            NuIOS_RecordFlurryEvent(event);
-        } else if (menu_i_pack != -1) {
-            sprintf(event, "pack_%s_bought", StorePack[menu_i_pack].product_id);
-            NuIOS_RecordFlurryEvent(event);
-        }
-        return;
-    }
-    if (TTab[0x60f] != NULL) {
-        position.x = 0.0f;
-        position.y = -0.6f;
-        position.z = 1.0f;
-        GAMEMESSAGE_s *message = static_cast<GAMEMESSAGE_s *>(
-            AddGameMessage(TTab[0x60f], &position, 0.5f, &position, 0.55f, 255, 31, 31, 0x20, 2.5f));
-        if (message != NULL) {
-            message->target_type = 0xff;
-        }
-    }
-    GameAudio_PlaySfx(0x32, NULL, 0, 0);
-    GameCam_HitRoll();
-    MenuReset();
 }
 
 void MenuExitStore(MENU_s *) {
