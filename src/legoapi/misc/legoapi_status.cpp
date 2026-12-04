@@ -617,8 +617,8 @@ void InitStatusScreen(WORLDINFO_s *world) {
             return;
         }
         if (p.mission_state != 0) {
-            p.elapsed_time = MissionSys->timer.time_elapsed;
             p.newly_completed = 0;
+            p.elapsed_time = MissionSys->timer.time_elapsed;
             p.original_score = *p.score;
             p.reward_score = p.original_score;
             i32 gold = 0;
