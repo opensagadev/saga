@@ -321,6 +321,7 @@ build:target --per_file_copt=^src/nu2api/nufile/android/nufile_android\.cpp$@-O2
 build:target --per_file_copt=^src/nu2api/numusic/numusic\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/audio/sfx\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/audio/audio\.cpp$@-O2
+build:target --per_file_copt=^src/legoapi/audio/audio\.cpp$@-ftree-vectorize
 build:target --per_file_copt=^src/legoapi/audio/specialsfx\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nuplatform/NuPlatform\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nuplatform/nudevicespecs\.cpp$@-O3

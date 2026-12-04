@@ -1083,17 +1083,18 @@ void UpdateRepeatSfx() {
 void SetSoundFadeDist(WORLDINFO_s *world, OPTIONSSAVE_s *options) {
     options->sound_volume = 8;
     options->music_volume = 6;
-    if (SetSoundFadeDistCallBackFn != NULL && SetSoundFadeDistCallBackFn(world) != 0) {
-        GameSetSoundVolume(options);
-        GameSetMusicVolume(options);
-        return;
+    i32 handled = 0;
+    if (SetSoundFadeDistCallBackFn != NULL) {
+        handled = SetSoundFadeDistCallBackFn(world);
     }
-    if (VehicleArea == 0) {
-        nusound_fade_start = 2.0f;
-        nusound_fade_end = 15.0f;
-    } else {
-        nusound_fade_start = 10.0f;
-        nusound_fade_end = 80.0f;
+    if (handled == 0) {
+        if (VehicleArea != 0) {
+            nusound_fade_start = 10.0f;
+            nusound_fade_end = 80.0f;
+        } else {
+            nusound_fade_start = 2.0f;
+            nusound_fade_end = 15.0f;
+        }
     }
     GameSetSoundVolume(options);
     GameSetMusicVolume(options);
@@ -1106,8 +1107,9 @@ void NewAreaMusicChanges(void) {
 i32 ActionFromQuiet(i32 idx) {
     if (idx != -1) {
         for (i32 entry = 0; ActionPairTab[entry * 14] != -1; entry++) {
-            if (ActionPairTab[entry * 14] == idx) {
-                return ActionPairTab[entry * 14 + 1];
+            i16 *pair = &ActionPairTab[entry * 14];
+            if (pair[0] == idx) {
+                return pair[1];
             }
         }
     }
@@ -1117,8 +1119,9 @@ i32 ActionFromQuiet(i32 idx) {
 i32 AmbientFromQuiet(i32 idx) {
     if (idx != -1) {
         for (i32 entry = 0; AmbientPairTab[entry * 2] != -1; entry++) {
-            if (AmbientPairTab[entry * 2] == idx) {
-                return AmbientPairTab[entry * 2 + 1];
+            i16 *pair = &AmbientPairTab[entry * 2];
+            if (pair[0] == idx) {
+                return pair[1];
             }
         }
     }
