@@ -23,6 +23,7 @@
 #include <cstring>
 #include <new>
 
+f32 g_NuSoundTripwireVolume = 1.0f;
 const char *theEmptyString = "";
 
 NuSoundBus *NuSoundSystem::sMasterBus = NULL;

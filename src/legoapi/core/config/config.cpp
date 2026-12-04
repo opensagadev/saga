@@ -61,3 +61,4 @@ NUFPCOMJMP ConfigChar_GameKeywords[] = {
     {"variant", CC_variant},
     {NULL, NULL},
 };
+i32 config_setlanguage = -1;

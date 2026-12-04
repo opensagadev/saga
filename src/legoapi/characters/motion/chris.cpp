@@ -233,6 +233,7 @@ extern "C" {
 
 f32 MulDist = 0.5f;
 f32 SpeedAdd = 1.0f;
+NUVEC Missilepos = {0.0f, 0.0f, 0.32f};
 f32 SpeedDist = 5.0f;
 
 f32 SpaceRumbleTimer = 0.0f;
@@ -243,6 +244,7 @@ f32 MulAdd = 0.0f;
 
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 
+i32 DRAWMOVEBOX;
 anakin_door_s *volatile AnakinC = NULL;
 
 static void MakeWingFormation(_vuv_s *start, _vuv_s *target, f32 duration, i32 mode) {

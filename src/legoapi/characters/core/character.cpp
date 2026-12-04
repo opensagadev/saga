@@ -98,6 +98,7 @@ extern "C" {
     i16 id_EWOK = -1;
     i16 id_CATAPULT = -1;
     i16 id_BASKETCANNON = -1;
+    i16 id_R2D2 = -1;
     i16 id_R2Q5 = -1;
     i16 id_BANTHA = -1;
     i16 id_BOMARRMONK = -1;

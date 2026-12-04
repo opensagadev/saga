@@ -58,6 +58,7 @@ SPEEDERCHASEVALUES speedervals[4] = {
     {4.0f, -3.0f, 1.5f, 5.0f, 10.0f, 0.5f, 5.0f},
 };
 f32 speederfirerange = -1.0f;
+f32 speeder_dist_ahead = 5.0f;
 f32 speeder_shootrate = 1.0f;
 f32 speeder_kill_dist = 75.0f;
 f32 speeder_midrange_time = 10.0f;

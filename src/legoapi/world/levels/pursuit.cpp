@@ -66,7 +66,9 @@ f32 traffic_test_z = -360.0f;
 static void UpdateZamArrow(WORLDINFO_s *world) {
     if (zamarrow.object != NULL && (zamarrow.object->apiobj.field_0x1f8 & 0x1000) != 0 &&
         zamarrow.object->apiobj.field_0x287 == 0) {
-        if (FadeSys.fade == 0.0f && pause_rndr_on == 0) {
+        if (!(FadeSys.fade == 0.0f && pause_rndr_on == 0)) {
+            zamarrow.timer = 0.0f;
+        } else {
             zamarrow.timer = (FRAMETIME + FRAMETIME) + zamarrow.timer;
             if (zamarrow.timer > 1.0f) {
                 zamarrow.timer = 1.0f;
@@ -84,8 +86,6 @@ static void UpdateZamArrow(WORLDINFO_s *world) {
                     }
                 }
             }
-        } else {
-            zamarrow.timer = 0.0f;
         }
     }
 }
