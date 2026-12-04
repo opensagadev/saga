@@ -571,27 +571,3 @@ void Cheat_SetArea(i32 cheat, i32 area_id) {
     }
 }
 
-i32 GetAnimDirection(nuinstanim_s *animation) {
-    if (animation == NULL) {
-        return -1;
-    }
-    if (animation->tfactor < 0.0f) {
-        return 1;
-    }
-    if (animation->tfactor > 0.0f) {
-        return 0;
-    }
-    return -1;
-}
-
-void DrawCross(nuvec_s *centre, float radius, numtl_s *material, i32 colour) {
-    if (material != NULL) {
-        colour = (static_cast<u8>(material->diffuse_color.b * 255.0f) << 16) |
-                 (static_cast<u8>(material->diffuse_color.g * 255.0f) << 8) |
-                 static_cast<u8>(material->diffuse_color.r * 255.0f);
-    }
-    NuRndrLine3dDbg(centre->x - radius, centre->y, centre->z, centre->x + radius, centre->y, centre->z, colour);
-    NuRndrLine3dDbg(centre->x, centre->y - radius, centre->z, centre->x, centre->y + radius, centre->z, colour);
-    NuRndrLine3dDbg(centre->x, centre->y, centre->z - radius, centre->x, centre->y, centre->z + radius, colour);
-}
-
