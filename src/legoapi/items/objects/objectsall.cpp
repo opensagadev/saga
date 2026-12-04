@@ -1758,10 +1758,10 @@ static void edpartSwitchTypeMenu(eduimenu_s *menu, eduiitem_s *, u32) {
     edpart_switchtype_menu = eduiMenuCreate(70, 70, 180, 250, ed_fnt, edpartCancelSwitchTypeMenu, "Switch Type");
     if (edpart_switchtype_menu != NULL) {
         eduiMenuAddItem(edpart_switchtype_menu,
-                        eduiItemCheckCreate(0, edblack, part_emits[edpart_nearest].switch_type == 0, 1,
+                        eduiItemCheckCreate(0, edblack, part_emits[edpart_nearest].switch_type == 0 ? 1 : 0, 1,
                                             edpartSetSwitchType, "None"));
         eduiMenuAddItem(edpart_switchtype_menu,
-                        eduiItemCheckCreate(1, edblack, part_emits[edpart_nearest].switch_type == 1, 1,
+                        eduiItemCheckCreate(1, edblack, part_emits[edpart_nearest].switch_type == 1 ? 1 : 0, 1,
                                             edpartSetSwitchType, "Global Switch"));
         eduiMenuAttach(menu, edpart_switchtype_menu);
         edpart_switchtype_menu->x = menu->x + 10;
@@ -1794,9 +1794,10 @@ static void edpartSoundControlMenu(eduimenu_s *menu, eduiitem_s *item, u32) {
 static void edpartInstanceMenu(eduimenu_s *menu, eduiitem_s *, u32) {
     edpart_instance_menu = eduiMenuCreate(70, 70, 250, 250, ed_fnt, edpartCancelInstanceMenu, "Instance Select");
     if (edpart_instance_menu != NULL && edpart_nearest_type != NULL) {
-        edpart_nullobject_highlight = eduiItemToggleCreate(9999, edblack, edpart_nearest_type->effect_ids[0] == 9999, 2,
-                                                           edpartSetInstanceType, nullobjectname);
-        eduiMenuAddItem(edpart_instance_menu, edpart_nullobject_highlight);
+        eduiMenuAddItem(edpart_instance_menu,
+                        eduiItemToggleCreate(9999, edblack, edpart_nearest_type->effect_ids[0] == 9999 ? 1 : 0, 2,
+                                             edpartSetInstanceType, nullobjectname));
+        edpart_nullobject_highlight = edui_last_item;
         if (edpart_nearest_type->field_b3 == 1)
             eduiMenuAddItem(edpart_instance_menu,
                             eduiItemSelCreate(1, edblack, 0, 0, edpartWorldInstanceMenu, "World Scene..."));
@@ -1810,9 +1811,9 @@ static void edpartInstanceMenu(eduimenu_s *menu, eduiitem_s *, u32) {
         else
             eduiMenuAddItem(edpart_instance_menu, eduiItemSelCreate(1, edblack, 0, 0, edpartInstanceOrphansMenu,
                                                                     "Instance Orphans/Dupes..."));
-        eduiMenuAddItem(edpart_instance_menu, eduiItemCheckCreate(0, edblack, edpart_nearest_type->variant_mode == 0, 1,
+        eduiMenuAddItem(edpart_instance_menu, eduiItemCheckCreate(0, edblack, edpart_nearest_type->variant_mode == 0 ? 1 : 0, 1,
                                                                   edpartSetDistribution, "Random Distribution"));
-        eduiMenuAddItem(edpart_instance_menu, eduiItemCheckCreate(1, edblack, edpart_nearest_type->variant_mode == 1, 1,
+        eduiMenuAddItem(edpart_instance_menu, eduiItemCheckCreate(1, edblack, edpart_nearest_type->variant_mode == 1 ? 1 : 0, 1,
                                                                   edpartSetDistribution, "Sequential Distribution"));
         eduiMenuAttach(menu, edpart_instance_menu);
         edpart_instance_menu->x = menu->x + 10;
