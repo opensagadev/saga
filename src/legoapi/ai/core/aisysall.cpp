@@ -3413,17 +3413,20 @@ static void creatureEditor_cbSetRespawnLocator(eduimenu_s *, eduiitem_s *item, u
 }
 
 static void creatureEditor_cbSetAreaActivation(eduimenu_s *, eduiitem_s *item, unsigned int) {
-    if (item == nullptr || creatureEditor_Current() == nullptr)
+    if (item == nullptr)
+        return;
+    if (creatureEditor_Current() == nullptr)
         return;
     i32 index = 0;
     for (NULISTLNK *area = NuLinkedListGetHead(creatureEditor_AreaList()); area != nullptr;
          area = NuLinkedListGetNext(creatureEditor_AreaList(), area)) {
-        if (index++ == item->data) {
+        if (index == item->data) {
             CreatureEditorRecord *creature = creatureEditor_Current();
             creature->activation_area = area;
             creature->activation = 1;
             return;
         }
+        ++index;
     }
 }
 
@@ -5357,8 +5360,8 @@ eduimenu_s *antinodeEditor_Process(nupad_s *pad) {
 }
 
 static f32 Condition_PlayerToLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *void_arg) {
-    NUVEC difference;
     if (packet != NULL && sys != NULL && sys->player_1 != NULL) {
+        NUVEC difference;
         if (void_arg == NULL) {
             void_arg = processor->locator;
         }
@@ -5440,7 +5443,9 @@ static void routeEditor_cbRenameRoute(eduimenu_s *, eduiitem_s *item, u32) {
 
 static void creatureEditor_cbRenameCreature(eduimenu_s *, eduiitem_s *item, unsigned int) {
     const char *name = reinterpret_cast<edui_textpicker_s *>(item)->value;
-    if (creatureEditor_Current() == nullptr || name[0] == '\0')
+    if (creatureEditor_Current() == nullptr)
+        return;
+    if (name[0] == '\0')
         return;
     for (NULISTLNK *link = NuLinkedListGetHead(&aieditor->creatures); link != nullptr;
          link = NuLinkedListGetNext(&aieditor->creatures, link)) {
