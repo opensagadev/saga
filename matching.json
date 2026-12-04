@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.18322,
+    "fuzzy_match_percent": 87.197845,
     "total_code": "4722419",
-    "matched_code": "799437",
-    "matched_code_percent": 16.928549,
+    "matched_code": "799564",
+    "matched_code_percent": 16.931238,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7708,
-    "matched_functions_percent": 57.27023,
+    "matched_functions": 7713,
+    "matched_functions_percent": 57.30738,
     "total_units": 1
   },
   "text": {
@@ -24271,7 +24271,7 @@
           "address": 5555584,
           "offset": 4665616,
           "size": 749,
-          "match_percent": 17.464647
+          "match_percent": 87.65151
         },
         {
           "name": "_ZN11ClassEditor17FindNearestObjectER5VuVecR11ClassObjectS3_i",
@@ -25103,7 +25103,7 @@
           "address": 5595136,
           "offset": 4705168,
           "size": 483,
-          "match_percent": 82.68376
+          "match_percent": 82.726494
         },
         {
           "name": "_ZN12SplineHelper22PostLoadInitialisationEP12MemoryBufferS1_",
@@ -25583,7 +25583,7 @@
           "address": 5612336,
           "offset": 4722368,
           "size": 22,
-          "match_percent": 99.375
+          "match_percent": 100.0
         },
         {
           "name": "_ZN10CursorToolD1Ev",
@@ -25631,7 +25631,7 @@
           "address": 5612464,
           "offset": 4722496,
           "size": 22,
-          "match_percent": 99.375
+          "match_percent": 100.0
         },
         {
           "name": "_ZN10BaseEditorD1Ev",
@@ -25759,7 +25759,7 @@
           "address": 5612752,
           "offset": 4722784,
           "size": 22,
-          "match_percent": 99.375
+          "match_percent": 100.0
         },
         {
           "name": "_ZN14EditorSettingsD1Ev",
@@ -25799,7 +25799,7 @@
           "address": 5612848,
           "offset": 4722880,
           "size": 39,
-          "match_percent": 99.583336
+          "match_percent": 100.0
         },
         {
           "name": "_ZNK9Placeable9GetRadiusEv",
@@ -25903,7 +25903,7 @@
           "address": 5613248,
           "offset": 4723280,
           "size": 22,
-          "match_percent": 99.375
+          "match_percent": 100.0
         },
         {
           "name": "_ZN15EdStringControlD1Ev",
@@ -30428,7 +30428,7 @@
           "address": 3762016,
           "offset": 2872048,
           "size": 761,
-          "match_percent": 80.570656
+          "match_percent": 86.902176
         },
         {
           "name": "eduicbInteractFilter",
@@ -30452,7 +30452,7 @@
           "address": 3763856,
           "offset": 2873888,
           "size": 1024,
-          "match_percent": 99.29482
+          "match_percent": 99.932274
         },
         {
           "name": "eduicbInteractColourPick",
@@ -31700,7 +31700,7 @@
           "address": 3808992,
           "offset": 2919024,
           "size": 422,
-          "match_percent": 46.0
+          "match_percent": 71.56489
         },
         {
           "name": "eduiMenuProcessAux",
