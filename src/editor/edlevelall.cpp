@@ -4366,8 +4366,7 @@ i32 ClassEditor::SelectObject(ClassObject &object, i32 mode) {
     if (mode == 1) {
         if (object.object == NULL) {
             selected = 0;
-            goto update_property_selection;
-        }
+        } else {
         for (ClassObjectListEntry *entry = selected_objects.first; entry != NULL; entry = entry->next) {
             if (entry->item.object == object.object && entry->item.reference == object.reference) {
                 if (entry->next != NULL) {
@@ -4385,8 +4384,9 @@ i32 ClassEditor::SelectObject(ClassObject &object, i32 mode) {
                 --selected_objects.count;
                 theMemoryManager.FreePool(entry, sizeof(*entry));
                 selected = 0;
-                goto update_property_selection;
+                break;
             }
+        }
         }
     } else if (mode == 2) {
         for (ClassObjectListEntry *entry = selected_objects.first; entry != NULL;) {
@@ -4429,7 +4429,7 @@ i32 ClassEditor::SelectObject(ClassObject &object, i32 mode) {
         }
     }
 
-    if (object.object != NULL) {
+    if (selected && object.object != NULL) {
         ClassObjectListEntry *entry =
             new (theMemoryManager.AllocPool(sizeof(ClassObjectListEntry), 1)) ClassObjectListEntry;
         memset(&entry->item, 0, sizeof(entry->item));
@@ -4446,7 +4446,6 @@ i32 ClassEditor::SelectObject(ClassObject &object, i32 mode) {
         }
         ++selected_objects.count;
     }
-update_property_selection:
     thePropertyTool.SelectAttr(manipulator->selected_attribute);
     return selected;
 }
@@ -4685,20 +4684,22 @@ void PropertyTool::AutoLocateMenu(PropertyMenu *property_menu) {
     menu->x = x;
     menu->y = 30;
     bool use_stored_metrics = true;
-restart:
-    for (PropertyMenu *other = active_menu; other != NULL; other = other->next) {
-        if (other->menu == menu)
-            continue;
-        if (x + menu->width >= other->menu->x && other->menu->x + other->menu->width >= x) {
-            x += 10;
-            menu->x = x;
+    bool moved;
+    do {
+        moved = false;
+        for (PropertyMenu *other = active_menu; other != NULL; other = other->next) {
+            if (other->menu == menu)
+                continue;
             use_stored_metrics = false;
-            if (static_cast<float>(x + menu->width) > 590.0f)
+            if (x + menu->width >= other->menu->x && other->menu->x + other->menu->width >= x) {
+                x += 10;
+                menu->x = x;
+                if (static_cast<float>(x + menu->width) <= 590.0f)
+                    moved = true;
                 break;
-            goto restart;
+            }
         }
-        use_stored_metrics = false;
-    }
+    } while (moved);
     if (use_stored_metrics) {
         ediMenuRetrieveMetrics(menu);
         x = menu->x;
@@ -5419,7 +5420,9 @@ void EdClass::SerialiseObject(EdStream &stream, void *object) {
     }
     if (object != NULL) {
         u8 data[256];
-        for (EdRef *member = members; member != NULL; member = member->next) {
+        EdRef *next;
+        for (EdRef *member = members; member != NULL; member = next) {
+            next = member->next;
             if (!((stream.flags & 0x400000) != 0 ? (member->attributes & 0x400000) != 0
                                                  : (member->attributes & 0x10000000) != 0)) {
                 if (member->attributes < 0) {
@@ -5691,15 +5694,17 @@ void EdRegistry::Serialise(EdStream &stream) {
 }
 
 EdRef *EdClass::FindTypeRef(char *member_name, i32 recursive) {
-    for (EdRef *member = members; member != NULL; member = member->next) {
-        if (recursive == 0 || member->attributes >= 0) {
-            if (NuStrICmp(member->name, member_name) == 0) {
-                return member;
-            }
-        } else {
+    EdRef *next;
+    for (EdRef *member = members; member != NULL; member = next) {
+        next = member->next;
+        if (recursive != 0 && member->attributes < 0) {
             EdRef *reference = theRegistry.GetClass(member->type_id)->FindTypeRef(member_name, 1);
             if (reference != NULL) {
                 return reference;
+            }
+        } else {
+            if (NuStrICmp(member->name, member_name) == 0) {
+                return member;
             }
         }
     }

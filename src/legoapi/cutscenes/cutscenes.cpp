@@ -760,8 +760,8 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
                 }
             } else {
                 instance->field_16 = instance->field_17;
-                instance->animation_frame_a = instance->animation_frame_b;
                 animation_index = instance->field_17;
+                instance->animation_frame_a = instance->animation_frame_b;
             }
             if (!(animation_start_frame > 1.0f)) {
                 animation_start_frame = 1.0f;
@@ -783,8 +783,8 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
     u32 animation_a_index = instance->field_16;
     if (blending) {
         if (!(blend_time > 0.0f)) {
-            instance->blend_progress = 0;
             animation_a_index = instance->field_17;
+            instance->blend_progress = 0;
             instance->field_14 ^= 1;
             instance->field_16 = instance->field_17;
             instance->animation_frame_a = instance->animation_frame_b;
@@ -1084,8 +1084,8 @@ static void CutScene_Configure(CUTINFO *cut, char *name, VARIPTR *buf, VARIPTR *
     cut->debris_render_group = 2;
     cut->linked_audio = 0;
     cut->door_name[0] = '\0';
-    cut->next_cutscene[0] = '\0';
     cut->music_handle = -1;
+    cut->next_cutscene[0] = '\0';
 
     for (i32 i = 0; i < 6; ++i) {
         cut->sfx[i].id = -1;
@@ -2187,8 +2187,8 @@ void CutScenes_Update(WORLDINFO_s *world, i32 paused) {
 
     CutInstEnd[0] = NULL;
     CutInstEndStop = -1;
-    CUTSTOPGAME = 0;
     CutInstEndCount = 0;
+    CUTSTOPGAME = 0;
     CUTCAMONLY = 0;
     CutStopInfo = NULL;
     CUTCAM = 0;
@@ -2278,8 +2278,8 @@ void CutScenes_Update(WORLDINFO_s *world, i32 paused) {
                 }
 
                 if (i == stop_index && CutSceneWaiting != 0) {
-                    CutSceneWaiting = 0;
                     cutaudiopaused = 0;
+                    CutSceneWaiting = 0;
                 }
             } else {
                 static_cast<instNUGCUTSCENE_s *>(cut->instance)->rate = 0.0f;
