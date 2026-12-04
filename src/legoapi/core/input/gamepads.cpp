@@ -48,6 +48,8 @@ extern "C" {
 }
 
 // Original bss @0x127bd00. Selected by ReadPad's successful normal path.
+nupad_s *Game_NuPad_Store[2];
+nupad_s **Game_NuPad;
 struct nupad_s *pActivePad = NULL;
 
 // Original bss @0x127a500: 64 pads x 0x60 bytes.

@@ -208,6 +208,10 @@ COLLECTION_s BlasterCollection = {};
 COLLECTION_s BountyHunterCollection = {};
 EXTRAMODEL ExtraModelList[1] = {{0}};
 f32 DEFAULT_MOVE_RANGE = 0.0f;
+void *PlayerSuit[8];
+i32 makeplayerlist_freeplay = 0;
+COINPACKET CoinPacket[2];
+i32 addcreature_override_id_check;
 i32 game_keepmergeaction = 0;
 
 u8 CharClipToBlobShadows;
@@ -228,9 +232,10 @@ static u32 LayerBit(const u8 *layer) {
     return 1u << *layer;
 }
 
+i32 g_loadingCharacterInHub;
 f32 WaitingForCharacterTime = 0;
 
-i32 NOTERRAINSTOP;
+extern i32 NOTERRAINSTOP;
 extern "C" i16 id_SNAKE;
 
 i32 testshadowfix = 1;

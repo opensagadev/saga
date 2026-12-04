@@ -48,6 +48,9 @@ char g_internalPath[256];
 
 // Native diagnostics supply a strong host-configured documents-path override.
 
+i32 g_systemPauseReceived;
+i32 g_systemResumeReceived;
+i32 g_systemDidBecomeActiveReceived;
 i32 g_bgloadAsFastAsPossibleHack;
 
 // ---------------------------------------------------------------------------

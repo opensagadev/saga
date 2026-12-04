@@ -170,7 +170,6 @@ extern "C" char ConfigBuffer[0x10000];
 
 // These are extern (U) in the original level.cpp.o — defined here as stubs
 // until the original defining file is decompiled.
-LEVELDATA *levelconfig_ldata = NULL;
 
 extern "C" {
     struct LEVELDATA_s *PODRACELEVELS[11]; // Arrival1-4, Intro, B, C, A, Outro1, Outro2, Status
@@ -179,9 +178,7 @@ extern "C" {
 static i32 Pictures_NumLevels;
 static NUVEC titlesstartpos;
 
-LEVELDATA *LDataList = NULL;
 
-i32 LEVELCOUNT;
 
 AREADATA *NEGOTIATIONS_ADATA = NULL;
 AREADATA *GUNGAN_ADATA = NULL;
@@ -425,7 +422,13 @@ GIZOBSTACLE_s *LevGizObst[8] = {0};
 GIZFORCE_s *LevGizForce[4] = {0};
 void *LevAIPathNode[4] = {0};
 i32 LevBoltIgnorePlatIds[2] = {0};
+GIZPANEL_s *LevGizPanel;
 u32 areaSuitBits = 0;
+f32 TargetDist_Near2;
+f32 TargetDist_Mid2;
+u16 TargetDeg_Near;
+u16 TargetDeg_Mid;
+u16 TargetDeg_Far;
 i32 FreePlayModelCount = 0;
 i32 FreePlayResidentCount = 0;
 i32 FreePlayBonusCount = 0;
@@ -442,14 +445,12 @@ LEVELFIXUP LevFixUp;
 
 LEVELDATA *ANEWHOPELEVELS[4];
 
-volatile i32 abort_load = 0;
-char ConfigBuffer[0x10000];
-i32 numtl_force_mipmode = 0;
-i32 GAMEDEMO = 0;
+extern char ConfigBuffer[0x10000];
+extern i32 numtl_force_mipmode;
 LEVELDATA *PLATFORM_LDATA = NULL;
 LEVELDATA *RETAKED_LDATA = NULL;
-LEVELDATA *CREDITS_LDATA = NULL;
 i32 Text_Language = 1;
+i32 textcrawlactive = 0;
 nufpcomjmp_s LevelConfigKeywords_AfterLoad;
 
 // --- Players globals ---
@@ -459,9 +460,6 @@ nufpcomjmp_s LevelConfigKeywords_AfterLoad;
 // with the world.h layout but its level/area guard bytes will differ until that
 // WORLDINFO drift is corrected.
 
-GameObject_s *Player[8] = {NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
-i16 PlayerList[8];
-i32 bonusmodearcade = 0;
 extern BATARANG_s Batarang[];
 extern u32 BackUpPlayers[];
 
@@ -511,7 +509,6 @@ extern AREADATA *E5CHARACTER_ADATA;
 extern AREADATA *E6CHARACTER_ADATA;
 extern i16 tTOUCHTOSTART;
 
-AREADATA *HUB_ADATA = NULL;
 i32 loadareacharacters_no_backdrop_reset = 0;
 
 static f32 LoadTime;
@@ -618,6 +615,7 @@ char *TexAnimList_LSW[32] = {
 
 APICHARACTERMODELLIST_s PermModelList[] = {{-1, 0}};
 
+i32 LevelChangesInArea = 0;
 NUMTL *lightningmat;
 extern "C" NUMTL *DebMat[10];
 

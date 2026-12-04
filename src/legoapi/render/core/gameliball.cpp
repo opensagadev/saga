@@ -232,8 +232,6 @@ extern "C" {
     f32 timeincrement = 1.0f / 60.0f;
     i32 globalframes = 0;
     i32 update_debris_enabled = 1;
-    i32 processdeb = 0;
-    f32 glyntestha = 0.0f;
     DEBRISMOMENTUMADJUSTER gencodetab[7] = {
         NULL,
         GenDebMomAdjFromPos,
@@ -249,7 +247,6 @@ extern "C" {
         GenDebIndexSpheroid,   GenDebIndexBounceY, GenDebIndexBounceXZ, GenDebIndexImprovedRadial,
         GenDebIndexRadialStar,
     };
-    void *perm_debrissys = NULL;
     PartHeader **DmaDebTypes = NULL;
     i32 EDPP_MAX_DMADEBTYPES = 0x40;
     i32 freeDmaDebType = 0;
@@ -1364,6 +1361,7 @@ static NUFPCOMJMP audioCom[] = {
 };
 
 static i32 g_crc_initialised = 0;
+i32 NOMUSIC = 0;
 i32 *g_crc_table = NULL;
 
 #define CRC32_POLY 0x04C11DB7
@@ -1455,6 +1453,8 @@ extern "C" {
     extern f32 globaltime;
 }
 
+i32 IgnoreWallSplines;
+i32 WallSplinesOnly;
 TERRSET *CurTerr;
 static PLATSKININFO *PlatSkinInfo;
 static PLATSKINMEMINFO *SkinMemInfo;
@@ -1473,6 +1473,9 @@ static i32 debris_update_this_stack;
 // Runtime-selected groups appended after the fixed terrain allocation.
 f32 TerrPlatScanDist = 10.0f;
 
+i32 terrhitflags;
+NUVEC ShadNorm;
+NUVEC EShadNorm;
 f32 EShadY = 0.0f;
 
 i32 cntrots;
@@ -1650,6 +1653,10 @@ static TERRAIN_SHAPE *ShadPoly;
 static TERRAIN_SHAPE *TerrPoly;
 static u8 TerrWallInfo;
 static u8 TerrWallTab[4];
+NUVEC ShadRoofNorm;
+f32 ShadRoofY;
+NUVEC EShadRoofNorm;
+f32 EShadRoofY;
 NUVEC TerrWallNorm;
 static i32 PlatImpactId;
 static TERRAIN_SHAPE PlatImpactTer;
@@ -1841,6 +1848,10 @@ namespace {
 
 } // namespace
 
+TerrainLastImpact_s TerrLastImpact;
+i16 TerrImpact;
+NUVEC TerrImpactPos;
+NUVEC TerrImpactNormal;
 i16 debug_index;
 
 #define IS_SNAN(x) (*(u32 *)&(x) == 0xffc00000)

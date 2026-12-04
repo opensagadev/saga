@@ -158,9 +158,9 @@ f32 APITEXTSCALEY = 1.0f;
 // BSS 0x127c200 / 0x124f6f0 — QFont & string table pointers
 char **TTab = nullptr;
 // Original defaults: LEGOASCII_DOWN is null; txt_UNKNOWN points to "?".
+char *LEGOASCII_UP = NULL;
 char *LEGOASCII_DOWN = NULL;
 
-i32 textcrawlactive = 0;
 i32 Arcade_TextCrawlID = 0x1f1;
 i32 Arcade_TextCrawlParagraphs = 2;
 
@@ -168,7 +168,6 @@ static char **TTab_Original;
 static i32 Text_MaxStrings_Overall;
 static u32 *Text_StringBits;
 
-i32 MenuStopDraw;
 
 char *txtpath_JAPANESE = const_cast<char *>("japanese");
 char *txtpath_DANISH = const_cast<char *>("danish");

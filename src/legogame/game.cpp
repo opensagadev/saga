@@ -223,7 +223,6 @@ static BOLTSYS BoltSys_LSW = {GlobalBoltType,
                               Bolt_AlternateFire_LSW};
 extern i16 tALLEXTRASUNLOCKED;
 
-f32 minikittime;
 static PLAYERITEMTYPE_s PlayerItemType_INDY[] = {
     {15, 6, 0, const_cast<char *>("blue"), 2, 0, 0, 0},
     {-1, 0, 0, NULL, 0, 0, 0, 0},
@@ -235,15 +234,17 @@ extern AREADATA *E1CHARACTER_ADATA;
 extern AREADATA *E2CHARACTER_ADATA;
 extern AREADATA *E3CHARACTER_ADATA;
 
-i32 drawautosaveicon = 0;
 
 i32 LSW1 = 0;
 i32 LSW2 = 0;
 i32 adaptivedifficulty[3] = {0};
 GAMESAVE_s Game = {0};
+GAMESAVE_s TempGame = {};
 GAMESAVE_s BackupGame = {0};
+GAMESAVE_s OldCustomiseGame = {};
 i32 NewMode = 0;
 
+CHARPIVOT CharPivot_Batman;
 SUPEROPTIONS_s SuperOptions = {};
 static CUTSCENESYS CutSceneSys_LSW = {0x5b, 0x5c, 0xe7, 2};
 
@@ -604,16 +605,15 @@ extern "C" {
     extern u32 arcade_placed_stud_total;
 }
 
-u32 arcade_placed_stud_total = 0;
 i32 FalconDebKey[2] = {-1, -1};
 extern f32 LevelNameTime;
 extern f32 LevelNameMul;
 
-f32 TargetDist_Near2;
-f32 TargetDist_Mid2;
-u16 TargetDeg_Near;
-u16 TargetDeg_Mid;
-u16 TargetDeg_Far;
+extern f32 TargetDist_Near2;
+extern f32 TargetDist_Mid2;
+extern u16 TargetDeg_Near;
+extern u16 TargetDeg_Mid;
+extern u16 TargetDeg_Far;
 extern i32 party_under_cover;
 
 OPTIONSSAVE TempOptions = {};

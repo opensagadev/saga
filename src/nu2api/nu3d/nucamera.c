@@ -10,6 +10,7 @@
 // The original unit constructs its six homogeneous vectors.
 #include "nu2api/nucore/nuvuvec.hpp"
 
+void *g_boundCameraPacket;
 NUMTX clip_test_mtx;
 
 void NuCameraSetProjectionMtx(NUMTX *mtx, f32 fov, f32 aspect, f32 near_clip, f32 far_clip) {

@@ -54,8 +54,10 @@
 
 AREADATA *LastAData = NULL;
 i32 AREACOUNT = 0;
+AREADATA *HUB_ADATA = NULL;
 i32 last_area = 0;
 i32 reset_area = 0;
+i32 VehicleArea = 0;
 i32 BonusArea = 0;
 AREA_GLOBALS AreaGlobals = {};
 i32 Area_PlayerModelCount = 0;
@@ -70,7 +72,6 @@ AREASAVE_s *Game_AreaSave = NULL;
 APICHARACTERMODELLIST_s *CurrentCList = NULL;
 APICHARACTERMODELLIST_s *CurrentStoryCList = NULL;
 
-i32 openlevels = 0;
 
 
 struct APICHARACTERMODELLIST_s;

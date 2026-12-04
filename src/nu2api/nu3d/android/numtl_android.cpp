@@ -74,6 +74,7 @@ static i32 g_DebrisGlassDistortTID;
 u32 g_lastAlphaBlend = 0xffffffffu;
 u32 g_lastAlphaRef = 0xffffffffu;
 i32 g_renderingReflection = 0;
+i32 numtl_force_mipmode = 0;
 numtl_s *g_LastMtl = nullptr;
 i32 g_alphaTestEnabled = 0;
 u32 g_alphaFunc = 0;
@@ -87,6 +88,7 @@ NuVertexFormatPS *g_nuPrimVertexFormat;
 
 // Material display-list backend (original numtl_android.cpp, 0x29bf60..).
 extern "C" {
+    u32 g_lastBoundVAO;
     NUSHADERPROGRAM *g_ps3default_2d_t0xc0;
 }
 static inline i32 NuApiFrameCount() {

@@ -94,7 +94,6 @@
 #include "legoapi/menus/core/gamemessage.h"
 extern f32 HUB_EPISODETITLEY;
 extern f32 HUB_EPISODESUBTITLEY;
-i32 POINTS_PER_HINT;
 // Shop state is file-local, matching the original _ZL symbols.
 static f32 pickedbing;
 static i32 charcheatix;

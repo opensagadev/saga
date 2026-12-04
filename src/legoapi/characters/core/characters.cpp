@@ -98,8 +98,11 @@
 #include "nu2api/numath/nuang.h"
 #include "legoapi/characters/core/characters.h"
 
+CHARACTERDATA *CDataList = NULL;
+i32 CHARCOUNT = 0;
 CHARCAT_s *CharCategory = NULL;
 i32 CHARCATEGORYCOUNT = 0;
+GAMECHARACTERDATA *GCDataList = NULL;
 u8 *Game_CharacterSave = NULL;
 i32 drawcharicon_find = 0;
 f32 drawcharicon_hspecial_dz = 0.0f;

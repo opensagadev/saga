@@ -277,6 +277,8 @@ extern "C" {
     instNUGCUTSCENE_s *(*DefragGetInstFn)(void *);
     void *(*DefragCreateInstFn)(void *, NUGCUTSCENE_s *, VARIPTR *);
     void (*DefragInstDestroyedFn)(void *);
+    f32 glyntestha = 0.0f;
+    i32 processdeb = 0;
     i32 DefragCutSceneListSize;
 
 }

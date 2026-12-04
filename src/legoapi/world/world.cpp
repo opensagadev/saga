@@ -27,7 +27,6 @@
 #include "MechInputTouch/MechInputTouch_types.h"
 
 // Globals shared across world loading — defined here until moved to globals.cpp
-TIMER LevelTimer;
 
 void (*WorldInfo_InitMenuFn)(WORLDINFO *, i32 *, i32 *) = NULL;
 void (*WorldInfo_InitLastFn)(WORLDINFO *) = NULL;
@@ -39,31 +38,15 @@ void (*WorldInfo_InitLastFn)(WORLDINFO *) = NULL;
 // with the world.h layout but its level/area guard bytes will differ until that
 // WORLDINFO drift is corrected.
 
-i32 PLAYERCOUNT = 0;
-i32 netclient = 0;
-i32 UsePlayerList = 0;
-i32 makeplayerlist_freeplay = 0;
 i32 PlayerID[2] = {-1, -1};
 APICHARACTERMODELLIST_s Area_StoryModelList[52];
-PLAYERPROGRESS PlayerProgress[8];
-i32 Hub_UsePlayerList = 0;
-i32 LevelChangesInArea = 0;
-i32 VehicleArea = 0;
-SOCKPOSITION OldPlrSPos[8];
 BATARANG_s Batarang[8];
-void *PlayerSuit[8];
 u8 PlayerTorpedoCount[8];
-COINPACKET CoinPacket[2];
-u32 BackUpPlayers[0x872];
 GizForceLOSState_s GizForceLOSInfo[2];
 i32 DEFAULT_PLAYERHITPOINTS = 8;
 u32 LEGOOBJ_DEFAULTLASTCOIN = -1;
 
-WORLDINFO WorldInfo[2];
 
-f32 g_BgLoadDelayHackTimer;
 
-volatile i32 waiting_for_level;
 i32 level_already_loaded = -1;
-i32 next_level;
 

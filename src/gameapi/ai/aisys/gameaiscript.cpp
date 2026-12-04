@@ -1133,7 +1133,7 @@ static f32 Condition_PlayerInSock(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, 
 static void *Condition_PlayerInSockInit(AISYS_s *, char *name, AISCRIPT_s *);
 
 extern "C" {
-    i32 nbaddies_can_see_players;
+    extern i32 nbaddies_can_see_players;
 }
 
 static f32 Condition_NumBaddiesThatCanSeePlayers(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, char *, void *);
@@ -1432,7 +1432,6 @@ extern "C" {
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
 
-    AIGETNAMEDAPIOBJECT *GetNamedAPIObjectFn;
 }
 
 extern f32 LevelNameTime, LevelNameMul;
@@ -1461,7 +1460,6 @@ extern "C" {
 
 nugspline_s *script_spline_selected = NULL;
 
-f32 party_follow_offsets[8];
 
 struct GIZSPINNER_s;
 

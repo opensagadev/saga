@@ -163,7 +163,6 @@ static i32 pause_rt;
 static NUMTL *pause_rndr_mtl;
 static i32 old_pause_state;
 i32 (*PauseRenderOffFn)(void);
-i32 cut_waiting_for_new_level;
 
 nugscn_s *FadeLoop_ObjScene;
 nuhspecial_s FadeLoop_ObjHSpecial;

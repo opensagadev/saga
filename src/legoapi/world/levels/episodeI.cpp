@@ -71,6 +71,7 @@ i32 podrace_section = 0;
 }
 i32 Lap = 0;
 extern "C" {
+f32 PodCamDist = 0.0f;
 SNIPER_s PodRace_snipers[10];
 i32 PodRace_nsnipers = 0;
 i32 max_nsnipers = 0;

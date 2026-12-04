@@ -138,6 +138,7 @@ i32 CUTSTOPGAME = 0;
 i32 CUTDRAWWORLD = 0;
 i32 CUTSKIPLOCK = 0;
 i32 CutSceneWaiting = 0;
+i32 cut_waiting_for_new_level;
 CUTINFO *newmode_cutinfo = NULL;
 
 i32 CutInstEndCount;
@@ -161,8 +162,8 @@ i32 (*CutScene_ReplaceCharacterModelFn)(CUTINFO *, NUGCUTCHAR_s *) = NULL;
 
 u8 cutskip_dontplaylevelintro;
 i32 CUTNOFOG;
-f32 LevelNameMul;
-f32 LevelNameTime;
+extern f32 LevelNameMul;
+extern f32 LevelNameTime;
 
 static i32 CutScene_Start(WORLDINFO_s *world, CUTINFO *cut, i32);
 
@@ -201,6 +202,7 @@ static void CS_play_sfx(NUFPAR *fp);
 static void CS_sfx(NUFPAR *fp);
 
 i32 CUTCOUNT = 0;
+GameObject_s *CutDeadVehiclePlayer;
 CutSceneListEntry *CutList = NULL;
 void (*CutScene_OverrideConfigFileNameFn)(char *, i32, i32) = NULL;
 i32 ACTIVECUTCOUNT = 0;

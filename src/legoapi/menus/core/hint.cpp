@@ -306,6 +306,7 @@ void *theGameThings = NULL;
 
 // The hint icon transitions and the touch icon x position are dynamically
 // initialized in this unit's static constructor in the reference.
+HINTSYS_s hintsys = {};
 MechTouchColourAnimation hintIconPos;
 MechTouchUIAnimation hintIconScale;
 MechTouchUIAnimation hintYPop;

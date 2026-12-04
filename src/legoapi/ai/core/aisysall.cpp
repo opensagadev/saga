@@ -527,6 +527,7 @@ static i32 ExpressionNameLookupFailed;
 
 i32 AiParseExpressionFailed;
 
+i32 active_goody_count;
 i32 active_baddy_count = 0;
 
 GAMEPARAMTOFLOAT *GameParamToFloatFn;
@@ -2048,6 +2049,10 @@ extern "C" {
     u8 default_nacross = 2;
     f32 default_xspacing = 0.4f;
     f32 default_zspacing = 0.4f;
+    u8 default_min_n_respawns;
+    u8 default_max_n_respawns;
+    f32 default_min_t_respawn;
+    f32 default_max_t_respawn;
     f32 default_stagger_start;
 }
 
@@ -2258,6 +2263,7 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
     AICLEARCREATURES *ClearAICreaturesFn;
     APIOBJECTFROMOBJID *APIOBJECTFromObjIDFn;
     AIFINDALTERNATIVESPECIALOBJECT *FindAlternativeSpecialObjectFn;
+    AIGETNAMEDAPIOBJECT *GetNamedAPIObjectFn;
     AIGETCREATUREORIGIN *GetAICreatureOriginFn;
 }
 

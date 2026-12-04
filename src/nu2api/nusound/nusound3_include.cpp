@@ -236,7 +236,6 @@ NUFPCOMJMPCTX NuMusic::track_jmp_tab[15] = {
 };
 
 // Globals driving GamePlayMusic. The original keeps these in the batman TU.
-i32 NOMUSIC = 0;
 
 NUVEC nusound_special_positions[5];
 i32 NUSOUND_STREAM_3 = 0;

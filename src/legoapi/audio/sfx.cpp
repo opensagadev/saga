@@ -117,14 +117,11 @@
 #include "legoapi/items/fx/pulses.h"
 
 extern "C" {
-    SoundTable CurrentSFXTAB;
-    i32 CruiserD_LiftChase;
 }
 
 extern "C" i16 id_GAMORREANGUARD;
 
 extern "C" {
-    f32 sfx_wait;
 } // extern "C"
 
 void AddFootSteps(GameObject_s *object) {

@@ -366,6 +366,7 @@ i32 POINTS_PER_TRUEJEDI = 0;
 i32 POINTS_PER_REDBRICK = 0;
 i32 POINTS_PER_MISSION = 0;
 i32 POINTS_PER_CHEAT = 0;
+i32 POINTS_PER_HINT;
 i32 POINTS_PER_GOLDBRICK = 0;
 i32 GOLDBRICKPOINTS = 0;
 i32 SHOPGOLDBRICKS = 0;
@@ -382,6 +383,7 @@ void (*PauseGame_ExtraCodeFn)(void) = NULL;
 void (*ResumeGame_ExtraCodeFn)(void) = NULL;
 u32 SuperStoryScore = 0;
 
+i32 GAMEDEMO = 0;
 u16 restoring_pack_bits;
 u8 restoring_pack_count;
 u8 restoring_pack_list[16];
