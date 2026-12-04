@@ -45,8 +45,12 @@ extern i16 id_ANAKINJEDI;
 i32 MechInputTouchSystem::s_baseControlMode = 1;
 i32 MechInputTouchSystem::s_actualTouchMode = 2;
 
-char const *MechInputTouchSystem::GetName() {
-    return "MechInputTouchSystem";
+MechInputTouchSystem::MechInputTouchSystem() {
+    initialized = 0;
+    for (i32 index = 0; index < 10; ++index) {
+        locked_buttons[index] = NULL;
+        locked_touch_ids[index] = 0xff;
+    }
 }
 
 static inline NuButtonLayout &GetTouchLayout(NuVirtualTouchDevice &device, i32 index) {
@@ -69,14 +73,6 @@ static inline void AppendMainControls(NuButtonLayout &layout, MechInputTouchMain
                                    controller, 0x40, static_cast<MechInputTouchMainController::eButtonTypes>(2)));
     AppendTouchElement(layout, new MechInputTouchMainDummyButton(
                                    controller, 0x10, static_cast<MechInputTouchMainController::eButtonTypes>(1)));
-}
-
-MechInputTouchSystem::MechInputTouchSystem() {
-    initialized = 0;
-    for (i32 index = 0; index < 10; ++index) {
-        locked_buttons[index] = NULL;
-        locked_touch_ids[index] = 0xff;
-    }
 }
 
 void MechInputTouchSystem::AddChangeLayoutButtons(NuVirtualTouchDevice &, i32) {
@@ -181,68 +177,6 @@ void MechInputTouchSystem::CreateGamePanels() {
 void MechInputTouchSystem::Init() {
     CreateGamePanels();
     initialized = 1;
-}
-
-bool CalculateRayBoxIntersection(VuVec const &minimum, VuVec const &maximum, VuVec const &start, VuVec const &direction,
-                                 float maximum_distance, float &distance) {
-    f32 near_distance;
-    f32 far_distance;
-    if (direction.x >= 0.0f) {
-        near_distance = (minimum.x - start.x) / direction.x;
-        far_distance = (maximum.x - start.x) / direction.x;
-    } else {
-        near_distance = (maximum.x - start.x) / direction.x;
-        far_distance = (minimum.x - start.x) / direction.x;
-    }
-
-    f32 axis_near_distance;
-    f32 axis_far_distance;
-    if (direction.y >= 0.0f) {
-        axis_near_distance = (minimum.y - start.y) / direction.y;
-        axis_far_distance = (maximum.y - start.y) / direction.y;
-    } else {
-        axis_near_distance = (maximum.y - start.y) / direction.y;
-        axis_far_distance = (minimum.y - start.y) / direction.y;
-    }
-
-    if (near_distance > axis_far_distance || axis_near_distance > far_distance) {
-        return false;
-    }
-    near_distance = MAX(axis_near_distance, near_distance);
-    far_distance = MIN(axis_far_distance, far_distance);
-
-    if (direction.z >= 0.0f) {
-        axis_near_distance = (minimum.z - start.z) / direction.z;
-        axis_far_distance = (maximum.z - start.z) / direction.z;
-    } else {
-        axis_near_distance = (maximum.z - start.z) / direction.z;
-        axis_far_distance = (minimum.z - start.z) / direction.z;
-    }
-
-    if (near_distance > axis_far_distance || axis_near_distance > far_distance) {
-        return false;
-    }
-    far_distance = MIN(axis_far_distance, far_distance);
-    near_distance = MAX(axis_near_distance, near_distance);
-    distance = near_distance;
-    return maximum_distance > near_distance && far_distance > 0.0f;
-}
-
-f32 CalcCapsuleIntersectDistance(VuVec const &start, VuVec const &direction, f32 maximum_distance, VuVec const &centre,
-                                 f32 radius) {
-    const f32 delta_x = centre.x - start.x;
-    const f32 delta_y = centre.y - start.y;
-    const f32 delta_z = centre.z - start.z;
-    f32 distance = direction.x * delta_x + direction.y * delta_y + direction.z * delta_z;
-
-    if (distance >= 0.0f && distance < maximum_distance) {
-        const f32 distance_from_axis_squared =
-            delta_x * delta_x + delta_y * delta_y + delta_z * delta_z - distance * distance;
-        if (radius * radius >= distance_from_axis_squared) {
-            return distance;
-        }
-    }
-    return 1.0e9f;
 }
 
 void MechInputTouchSystem::ConvertToScreenCoords(float x, float y, float &screen_x, float &screen_y) {
@@ -371,17 +305,6 @@ void MechInputTouchSystem::ResetAllOwners() {
         if (locked_buttons[index] != NULL) {
             locked_buttons[index]->Reset();
         }
-    }
-}
-
-void MechInputTouchSystem::ProcessEvenWhenPaused(ThingProcessData *data) {
-    if (inputTouchDevice == NULL) {
-        return;
-    }
-    const i32 layout = ChooseTouchLayout(data->paused != 0);
-    if (inputTouchDevice->GetCurrentLayoutIndex() != static_cast<u32>(layout)) {
-        ResetAllOwners();
-        inputTouchDevice->SetCurrentLayoutIndex(layout);
     }
 }
 
@@ -771,5 +694,82 @@ MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object
         }
     }
     return required_target == NULL || required_target == best ? best : NULL;
+}
+
+char const *MechInputTouchSystem::GetName() {
+    return "MechInputTouchSystem";
+}
+
+void MechInputTouchSystem::ProcessEvenWhenPaused(ThingProcessData *data) {
+    if (inputTouchDevice == NULL) {
+        return;
+    }
+    const i32 layout = ChooseTouchLayout(data->paused != 0);
+    if (inputTouchDevice->GetCurrentLayoutIndex() != static_cast<u32>(layout)) {
+        ResetAllOwners();
+        inputTouchDevice->SetCurrentLayoutIndex(layout);
+    }
+}
+
+bool CalculateRayBoxIntersection(VuVec const &minimum, VuVec const &maximum, VuVec const &start, VuVec const &direction,
+                                 float maximum_distance, float &distance) {
+    f32 near_distance;
+    f32 far_distance;
+    if (direction.x >= 0.0f) {
+        near_distance = (minimum.x - start.x) / direction.x;
+        far_distance = (maximum.x - start.x) / direction.x;
+    } else {
+        near_distance = (maximum.x - start.x) / direction.x;
+        far_distance = (minimum.x - start.x) / direction.x;
+    }
+
+    f32 axis_near_distance;
+    f32 axis_far_distance;
+    if (direction.y >= 0.0f) {
+        axis_near_distance = (minimum.y - start.y) / direction.y;
+        axis_far_distance = (maximum.y - start.y) / direction.y;
+    } else {
+        axis_near_distance = (maximum.y - start.y) / direction.y;
+        axis_far_distance = (minimum.y - start.y) / direction.y;
+    }
+
+    if (near_distance > axis_far_distance || axis_near_distance > far_distance) {
+        return false;
+    }
+    near_distance = MAX(axis_near_distance, near_distance);
+    far_distance = MIN(axis_far_distance, far_distance);
+
+    if (direction.z >= 0.0f) {
+        axis_near_distance = (minimum.z - start.z) / direction.z;
+        axis_far_distance = (maximum.z - start.z) / direction.z;
+    } else {
+        axis_near_distance = (maximum.z - start.z) / direction.z;
+        axis_far_distance = (minimum.z - start.z) / direction.z;
+    }
+
+    if (near_distance > axis_far_distance || axis_near_distance > far_distance) {
+        return false;
+    }
+    far_distance = MIN(axis_far_distance, far_distance);
+    near_distance = MAX(axis_near_distance, near_distance);
+    distance = near_distance;
+    return maximum_distance > near_distance && far_distance > 0.0f;
+}
+
+f32 CalcCapsuleIntersectDistance(VuVec const &start, VuVec const &direction, f32 maximum_distance, VuVec const &centre,
+                                 f32 radius) {
+    const f32 delta_x = centre.x - start.x;
+    const f32 delta_y = centre.y - start.y;
+    const f32 delta_z = centre.z - start.z;
+    f32 distance = direction.x * delta_x + direction.y * delta_y + direction.z * delta_z;
+
+    if (distance >= 0.0f && distance < maximum_distance) {
+        const f32 distance_from_axis_squared =
+            delta_x * delta_x + delta_y * delta_y + delta_z * delta_z - distance * distance;
+        if (radius * radius >= distance_from_axis_squared) {
+            return distance;
+        }
+    }
+    return 1.0e9f;
 }
 

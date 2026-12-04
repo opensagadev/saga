@@ -579,8 +579,7 @@ static void GizmoPickups_DrawList(WORLDINFO *world, GIZMOPICKUP_s *pickups, i32 
         }
 
         const i32 model_index = static_cast<i16>(type->first_model_id) + pickup.model_variant;
-        LEVEL_OBJECT_RUNTIME_s &model = world->lev_objs[model_index];
-        if (model.active != 0) {
+        if (world->lev_objs[model_index].active != 0) {
 
             if ((type->flags & GIZMOPICKUP_TYPE_DRAW_TUMBLING) != 0) {
                 const u16 y_rotation = pickup.draw_rotation;
@@ -626,7 +625,7 @@ static void GizmoPickups_DrawList(WORLDINFO *world, GIZMOPICKUP_s *pickups, i32 
             if ((pickup.config_flags & GIZMOPICKUP_CONFIG_DISABLE_SHADOW_MAP) != 0) {
                 ResetShadowMapRendering();
             }
-            const i32 drawn = NuSpecialDrawAt(&model.special, &matrix);
+            const i32 drawn = NuSpecialDrawAt(&world->lev_objs[model_index].special, &matrix);
             pickup.state_flags = static_cast<u8>((pickup.state_flags & ~GIZMOPICKUP_STATE_DRAWN) |
                                                  (drawn != 0 ? GIZMOPICKUP_STATE_DRAWN : 0));
 

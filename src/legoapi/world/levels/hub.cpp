@@ -1720,6 +1720,8 @@ void Hub_UpdateFreePlaySelect() {
                 }
             }
             break;
+        default:
+            break;
     }
     for (i32 player = 0; player < 2; ++player) {
         if (freeplaymode == 1)
@@ -2673,7 +2675,9 @@ i32 Percent_UpdateHint(HINT_s *hint) {
                 nearby_players++;
         }
     }
-    if (active_players <= 0 || nearby_players != active_players)
+    if (nearby_players != active_players)
+        return 0;
+    if (active_players <= 0)
         return 0;
     hint->pad_0x05[0] = 4;
     return 1;
@@ -2888,33 +2892,31 @@ static void Hub_DrawMiniKitViewer() {
     AREADATA *area = &ADataList[index];
     AREASAVE_s *save = &Game.area_save[index];
     const i32 alpha = static_cast<i32>(phase * 128.0f);
+    char *text = NULL;
+    f32 scale;
     if (save->minikit_complete) {
-        const f32 scale = HUB_EPISODETITLESIZE;
+        scale = HUB_EPISODETITLESIZE;
         if (area->minikit_id != -1 && CDataList[area->minikit_id].name_id != -1)
             SmartTextEx(TTab[CDataList[area->minikit_id].name_id], 0.0f, HUB_EPISODETITLEY, 1.0f,
                         HUB_EPISODESUBTITLESIZE, HUB_EPISODESUBTITLESIZE, HUB_EPISODESUBTITLESIZE, 0, HUB_EPISODER,
                         HUB_EPISODEG, HUB_EPISODEB, 1.7f, 1, NULL, 0, alpha);
         sprintf(title, "(%s)", TTab[area->name_id]);
-        if (scale > 0.0f)
-            SmartTextEx(title, 0.0f, HUB_EPISODESUBTITLEY, 1.0f, scale, scale, scale, 0, HUB_EPISODER, HUB_EPISODEG,
-                        HUB_EPISODEB, 1.7f, 1, NULL, 0, alpha);
+        text = title;
     } else if (save->minikit_count) {
-        const f32 scale = HUB_EPISODESUBTITLESIZE;
+        scale = HUB_EPISODESUBTITLESIZE;
         Hub_DrawMiniKitCount(0.0f, HUB_EPISODETITLEY, save->minikit_count, 10, phase);
-        char *name = TTab[area->name_id];
-        if (scale > 0.0f && name)
-            SmartTextEx(name, 0.0f, HUB_EPISODESUBTITLEY, 1.0f, scale, scale, scale, 0, HUB_EPISODER, HUB_EPISODEG,
-                        HUB_EPISODEB, 1.7f, 1, NULL, 0, alpha);
+        text = TTab[area->name_id];
     } else if (area->area_index != 0xff && area->episode_index != 0xff) {
-        const f32 scale = HUB_EPISODESUBTITLESIZE;
+        scale = HUB_EPISODESUBTITLESIZE;
         const i8 episode = area->episode_index;
         Hub_DrawMiniKitCount(0.0f, HUB_EPISODETITLEY, 0, 10, phase);
         sprintf(title, "%s, %s %i", TTab[EDataList[episode].name_id], TTab[tCHAPTER],
                 static_cast<i8>(ADataList[index].area_index) + 1);
-        if (!(scale <= 0.0f))
-            SmartTextEx(title, 0.0f, HUB_EPISODESUBTITLEY, 1.0f, scale, scale, scale, 0, HUB_EPISODER, HUB_EPISODEG,
-                        HUB_EPISODEB, 1.7f, 1, NULL, 0, alpha);
+        text = title;
     }
+    if (scale > 0.0f && text != NULL)
+        SmartTextEx(text, 0.0f, HUB_EPISODESUBTITLEY, 1.0f, scale, scale, scale, 0, HUB_EPISODER, HUB_EPISODEG,
+                    HUB_EPISODEB, 1.7f, 1, NULL, 0, alpha);
     MENU *menu = &GameMenu[GameMenuLevel];
     if (!Game_AreaSave || Game_AreaSave[index].minikit_complete) {
         NUVEC minimum, maximum;

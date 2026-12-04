@@ -9,19 +9,78 @@
 
 f32 TimeSampleDelta = 0.05f;
 
-TouchHolder *MechInputTouchGestureTrackingSystem::GetTouch(NuInputTouch const &touch) {
+MechInputTouchGestureTrackingSystem::~MechInputTouchGestureTrackingSystem() {
+}
+
+MechInputTouchGestureTrackingSystem::MechInputTouchGestureTrackingSystem()
+    : NuTouchInputElement(static_cast<NuTouchInputElement::TYPE>(3), 0xffff00ff, 0) {
     for (i32 index = 0; index < 10; ++index) {
-        if (holders[index].touch_id == static_cast<i32>(touch.unknown_14)) {
-            return &holders[index];
+        trackers[index].tracker = NULL;
+        trackers[index].priority = -1;
+    }
+}
+
+void MechInputTouchGestureTrackingSystem::RegisterGestureTracker(MechInputTouchGestureTracker &tracker, i32 priority) {
+    bool has_vacancy = false;
+    for (i32 index = 0; index < 10; ++index) {
+        has_vacancy |= trackers[index].tracker == NULL;
+    }
+    if (!has_vacancy) {
+        return;
+    }
+
+    for (i32 insertion_index = 0; insertion_index < 9; ++insertion_index) {
+        if (trackers[insertion_index].tracker == NULL || priority < trackers[insertion_index].priority) {
+            for (i32 index = 9; index != insertion_index; --index) {
+                trackers[index] = trackers[index - 1];
+            }
+            trackers[insertion_index].tracker = &tracker;
+            trackers[insertion_index].priority = priority;
+            return;
         }
     }
-    for (i32 index = 0; index < 10; ++index) {
-        if (holders[index].touch_id == -1) {
-            holders[index].touch_id = touch.unknown_14;
-            return &holders[index];
+}
+
+void MechInputTouchGestureTrackingSystem::UnregisterGestureTracker(MechInputTouchGestureTracker &tracker) {
+    for (i32 index = 0; index < 9; ++index) {
+        if (trackers[index].tracker == &tracker) {
+            for (; index < 9; ++index)
+                trackers[index] = trackers[index + 1];
+            trackers[9].tracker = NULL;
+            trackers[9].priority = -1;
+            return;
         }
     }
-    return holders;
+}
+
+void MechInputTouchGestureTrackingSystem::LookForDown(GameObject_s &object) {
+    GestureTrackerRegistration *entries = trackers;
+    for (i32 index = 0; index < 10; ++index) {
+        TouchHolder &holder = holders[index];
+        if (holder.is_down && !holder.field_0x6) {
+            for (i32 priority = 0; priority < 10; ++priority) {
+                MechInputTouchGestureTracker *tracker = entries[priority].tracker;
+                if (tracker != NULL && tracker->OnDown(object, holder)) {
+                    break;
+                }
+            }
+        }
+    }
+}
+
+void MechInputTouchGestureTrackingSystem::LookForRelease(GameObject_s &object) {
+    GestureTrackerRegistration *entries = trackers;
+    for (i32 index = 0; index < 10; ++index) {
+        TouchHolder &holder = holders[index];
+        if (!holder.is_down && holder.field_0x6) {
+            for (i32 priority = 0; priority < 10; ++priority) {
+                MechInputTouchGestureTracker *tracker = entries[priority].tracker;
+                if (tracker != NULL && tracker->OnRelease(object, holder)) {
+                    break;
+                }
+            }
+        }
+    }
 }
 
 void MechInputTouchGestureTrackingSystem::LookForClicks(GameObject_s &object) {
@@ -59,29 +118,6 @@ void MechInputTouchGestureTrackingSystem::LookForClicks(GameObject_s &object) {
     }
 }
 
-void MechInputTouchGestureTrackingSystem::LookForDown(GameObject_s &object) {
-    GestureTrackerRegistration *entries = trackers;
-    for (i32 index = 0; index < 10; ++index) {
-        TouchHolder &holder = holders[index];
-        if (holder.is_down && !holder.field_0x6) {
-            for (i32 priority = 0; priority < 10; ++priority) {
-                MechInputTouchGestureTracker *tracker = entries[priority].tracker;
-                if (tracker != NULL && tracker->OnDown(object, holder)) {
-                    break;
-                }
-            }
-        }
-    }
-}
-
-void MechInputTouchGestureTrackingSystem::LookForGestures(GameObject_s &object) {
-    LookForDown(object);
-    LookForClicks(object);
-    LookForRelease(object);
-    LookForHold(object);
-    LookForSwipe(object);
-}
-
 void MechInputTouchGestureTrackingSystem::LookForHold(GameObject_s &object) {
     GestureTrackerRegistration *entries = trackers;
     for (i32 index = 0; index < 10; ++index) {
@@ -90,21 +126,6 @@ void MechInputTouchGestureTrackingSystem::LookForHold(GameObject_s &object) {
             for (i32 priority = 0; priority < 10; ++priority) {
                 MechInputTouchGestureTracker *tracker = entries[priority].tracker;
                 if (tracker != NULL && tracker->OnHold(object, holder)) {
-                    break;
-                }
-            }
-        }
-    }
-}
-
-void MechInputTouchGestureTrackingSystem::LookForRelease(GameObject_s &object) {
-    GestureTrackerRegistration *entries = trackers;
-    for (i32 index = 0; index < 10; ++index) {
-        TouchHolder &holder = holders[index];
-        if (!holder.is_down && holder.field_0x6) {
-            for (i32 priority = 0; priority < 10; ++priority) {
-                MechInputTouchGestureTracker *tracker = entries[priority].tracker;
-                if (tracker != NULL && tracker->OnRelease(object, holder)) {
                     break;
                 }
             }
@@ -145,19 +166,6 @@ void MechInputTouchGestureTrackingSystem::LookForSwipe(GameObject_s &object) {
     }
 }
 
-MechInputTouchGestureTrackingSystem::MechInputTouchGestureTrackingSystem()
-    : NuTouchInputElement(static_cast<NuTouchInputElement::TYPE>(3), 0xffff00ff, 0) {
-    for (i32 index = 0; index < 10; ++index) {
-        trackers[index].tracker = NULL;
-        trackers[index].priority = -1;
-    }
-}
-
-void MechInputTouchGestureTrackingSystem::Process(GameObject_s &object, NuInputTouchData const &data) {
-    ReadData(object, data);
-    LookForGestures(object);
-}
-
 static inline void StoreObjectMotion(TouchSwipeSample &sample, const GameObject_s *object) {
     if (object == NULL) {
         return;
@@ -166,6 +174,29 @@ static inline void StoreObjectMotion(TouchSwipeSample &sample, const GameObject_
         VuVec(object->apiobj.position.x, object->apiobj.position.y, object->apiobj.position.z, 1.0f);
     sample.object_velocity =
         VuVec(object->apiobj.velocity.x, object->apiobj.velocity.y, object->apiobj.velocity.z, 1.0f);
+}
+
+void MechInputTouchGestureTrackingSystem::LookForGestures(GameObject_s &object) {
+    LookForDown(object);
+    LookForClicks(object);
+    LookForRelease(object);
+    LookForHold(object);
+    LookForSwipe(object);
+}
+
+TouchHolder *MechInputTouchGestureTrackingSystem::GetTouch(NuInputTouch const &touch) {
+    for (i32 index = 0; index < 10; ++index) {
+        if (holders[index].touch_id == static_cast<i32>(touch.unknown_14)) {
+            return &holders[index];
+        }
+    }
+    for (i32 index = 0; index < 10; ++index) {
+        if (holders[index].touch_id == -1) {
+            holders[index].touch_id = touch.unknown_14;
+            return &holders[index];
+        }
+    }
+    return holders;
 }
 
 void MechInputTouchGestureTrackingSystem::ReadData(GameObject_s &object, NuInputTouchData const &data) {
@@ -242,37 +273,9 @@ void MechInputTouchGestureTrackingSystem::ReadData(GameObject_s &object, NuInput
     }
 }
 
-void MechInputTouchGestureTrackingSystem::RegisterGestureTracker(MechInputTouchGestureTracker &tracker, i32 priority) {
-    bool has_vacancy = false;
-    for (i32 index = 0; index < 10; ++index) {
-        has_vacancy |= trackers[index].tracker == NULL;
-    }
-    if (!has_vacancy) {
-        return;
-    }
-
-    for (i32 insertion_index = 0; insertion_index < 9; ++insertion_index) {
-        if (trackers[insertion_index].tracker == NULL || priority < trackers[insertion_index].priority) {
-            for (i32 index = 9; index != insertion_index; --index) {
-                trackers[index] = trackers[index - 1];
-            }
-            trackers[insertion_index].tracker = &tracker;
-            trackers[insertion_index].priority = priority;
-            return;
-        }
-    }
-}
-
-void MechInputTouchGestureTrackingSystem::UnregisterGestureTracker(MechInputTouchGestureTracker &tracker) {
-    for (i32 index = 0; index < 9; ++index) {
-        if (trackers[index].tracker == &tracker) {
-            for (; index < 9; ++index)
-                trackers[index] = trackers[index + 1];
-            trackers[9].tracker = NULL;
-            trackers[9].priority = -1;
-            return;
-        }
-    }
+void MechInputTouchGestureTrackingSystem::Process(GameObject_s &object, NuInputTouchData const &data) {
+    ReadData(object, data);
+    LookForGestures(object);
 }
 
 void MechInputTouchGestureTrackingSystem::Update(NuInputTouchData const *data) {
@@ -284,7 +287,4 @@ void MechInputTouchGestureTrackingSystem::Update(NuInputTouchData const *data) {
         object = Obj;
     }
     Process(*object, *data);
-}
-
-MechInputTouchGestureTrackingSystem::~MechInputTouchGestureTrackingSystem() {
 }
