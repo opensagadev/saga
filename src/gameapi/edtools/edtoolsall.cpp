@@ -4505,7 +4505,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         eduiitem_s *item = menu->field_0c;
         i32 max_item_height = 0;
         if (item) {
-            i32 find_selected = menu->selected != NULL;
+            bool find_selected = menu->selected != NULL;
 
             if (item != menu->first) {
                 const i32 scroll_height = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f);
@@ -4524,7 +4524,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
             while (item) {
                 menu->field_10 = item;
                 if (item == menu->selected)
-                    find_selected = 0;
+                    find_selected = false;
 
                 const i32 item_height =
                     eduiItemRender(item, menu, x, y, menu->width, item == menu->selected && !menu->child);
