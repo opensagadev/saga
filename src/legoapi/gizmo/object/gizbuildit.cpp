@@ -630,14 +630,14 @@ void GizBuildItPushAwayFromEnd(GameObject_s *player) {
     f32 player_z = player->apiobj.collision_position.z;
     f32 radius_squared = -1000000000.0f;
     i32 nearest = 0;
+    f32 radius;
+    NUVEC maximum, minimum;
     for (i32 i = 0; i < WORLD->giz_buildit_sys->count; ++i, ++buildit) {
         NUVEC centre = v000;
         if (buildit->state_flags & 8 && buildit->available_visible && buildit->built_object_count != 0) {
             NUVEC end_position = buildit->position;
-            NUVEC minimum, maximum;
-            minimum.x = minimum.z = 1000000000.0f;
-            maximum.x = maximum.z = -1000000000.0f;
-            f32 radius;
+            minimum.z = minimum.x = 1000000000.0f;
+            maximum.z = maximum.x = -1000000000.0f;
             if (buildit->state_flags & 0x10) {
                 f32 nearest_distance;
                 nearest_distance = 1000000000.0f;
