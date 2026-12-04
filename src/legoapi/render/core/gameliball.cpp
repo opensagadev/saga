@@ -11586,7 +11586,10 @@ extern "C" {
         if (debris_initialised != 0)
             return;
         if (debris_rt == 0) {
-            NUTEX texture = {NUTEX_RTT24, PS2_REZ_W, PS2_REZ_H};
+            NUTEX texture;
+            texture.type = NUTEX_RTT24;
+            texture.width = PS2_REZ_W;
+            texture.height = PS2_REZ_H;
             debris_rt = NuTexCreate(&texture);
         }
         i32 texture_width = NuPower2(PS2_REZ_W);
@@ -12991,7 +12994,6 @@ static void edbriInit() {
 void edbriDetermineNearest(float distance) {
     NUVEC delta;
     if (edbri_nearest != -1) {
-
         NuVecSub(&delta, &edbri_cam_pos, &edBridges[edbri_nearest].position);
         if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z == 0.0f)
             return;
@@ -13000,7 +13002,6 @@ void edbriDetermineNearest(float distance) {
     for (i32 index = 0; index < 64; ++index) {
         if (edBridges[index].instance_id == -1)
             continue;
-        NUVEC delta;
         NuVecSub(&delta, &edbri_cam_pos, &edBridges[index].position);
         f32 length_squared = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
         if (distance < 0.0f || length_squared < distance) {
@@ -23079,7 +23080,7 @@ extern "C" u8 *CrashDataPtr(void) {
         return terrain->group_count - 1;
     }
 
-extern "C" i16 NewPlatPickupInst(void *object, i32 type) {
+extern "C" i32 NewPlatPickupInst(void *object, i32 type) {
     TERRSET *terrain = CurTerr;
     if (terrain == NULL)
         return -1;

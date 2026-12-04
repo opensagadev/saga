@@ -21,15 +21,13 @@ typedef struct nutex_s {
     NUTEXTYPE type;
     i32 width;
     i32 height;
+    i32 mmcnt;
+    void *bits;
+    i32 *pal;
 } NUTEX;
 
-// Bitmap loader results carry a separate allocation at offset 0x10. Plain
-// NUTEX descriptors (such as render targets) contain only the first 12 bytes.
-typedef struct nutexbitmap_s {
-    NUTEX texture;
-    u32 unknown_0c;
-    void *pixels;
-} NUTEXBITMAP;
+DECOMP_ASSERT(sizeof(NUTEX) == 0x18, "texture descriptor size");
+DECOMP_ASSERT(offsetof(NUTEX, bits) == 0x10, "texture descriptor bits");
 
 struct nutexmanager_s {
     NUVEC grid_centre;
@@ -184,7 +182,7 @@ i32 NuTexGetReqSize(i32 tex_id, i32 level);
 
 i32 NuTexReserve(i32 size);
 void NuTexUnReserve();
-NUTEXBITMAP *NuTexReadBitmap(char *name);
+NUTEX *NuTexReadBitmap(char *name);
 
 bool NuDDSGetTextureDescription(const char *dds_data, NUTEXFORMAT &out_format, i32 &out_width, i32 &out_height,
                                i32 &out_depth, i32 &out_mip_count, bool &out_is_cube_map, bool *out_has_four_cc);
