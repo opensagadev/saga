@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.92555,
+    "fuzzy_match_percent": 86.93294,
     "total_code": "4722419",
-    "matched_code": "765677",
-    "matched_code_percent": 16.213661,
+    "matched_code": "766397",
+    "matched_code_percent": 16.228907,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7542,
-    "matched_functions_percent": 56.036854,
+    "matched_functions": 7544,
+    "matched_functions_percent": 56.051712,
     "total_units": 1
   },
   "text": {
@@ -35677,7 +35677,7 @@
           "address": 2413232,
           "offset": 1523264,
           "size": 574,
-          "match_percent": 78.746376
+          "match_percent": 100.0
         },
         {
           "name": "_Z11Tag_SetModei",
@@ -36065,7 +36065,7 @@
           "address": 2345792,
           "offset": 1455824,
           "size": 3125,
-          "match_percent": 91.44615
+          "match_percent": 93.17902
         },
         {
           "name": "_Z19SpeederChaseA_PanelP11WORLDINFO_s",
@@ -36105,7 +36105,7 @@
           "address": 2349568,
           "offset": 1459600,
           "size": 2436,
-          "match_percent": 58.02174
+          "match_percent": 64.17984
         },
         {
           "name": "_Z24SpeederChaseATATInOutMulP7nuvec_sS0_",
@@ -43448,7 +43448,7 @@
           "address": 4587136,
           "offset": 3697168,
           "size": 146,
-          "match_percent": 91.15385
+          "match_percent": 100.0
         },
         {
           "name": "_Z15CharScenes_InitP9variptr_uS0_",
@@ -59152,7 +59152,7 @@
           "address": 1935920,
           "offset": 1045952,
           "size": 1006,
-          "match_percent": 99.651375
+          "match_percent": 99.97248
         },
         {
           "name": "_Z21Batarang_GetSightInfoiPiS_S_Pc",
@@ -60193,7 +60193,7 @@
           "address": 2064864,
           "offset": 1174896,
           "size": 2068,
-          "match_percent": 60.61087
+          "match_percent": 60.9
         },
         {
           "name": "_Z21HomeNearestTorpTargetP6BOLT_sP15TORPEDOPACKET_s",
