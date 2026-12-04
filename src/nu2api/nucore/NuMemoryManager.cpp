@@ -611,9 +611,7 @@ void *NuMemoryManager::_TryBlockAlloc(u32 size, u32 alignment, u32 flags, const 
     ValidateAllocAlignment(alignment);
     ValidateAllocSize(size);
 
-    if (alignment < 4) {
-        alignment = 4;
-    }
+    alignment = MAX(alignment, 4u);
 
     u32 block_size = CalculateBlockSize(size);
     u32 min_fragment_size = m_headerSize + sizeof(FreeHeader);

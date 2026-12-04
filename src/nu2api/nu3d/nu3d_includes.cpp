@@ -7921,17 +7921,17 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
                 if (key < 0.0f) {
                     key = 0.0f;
                 }
-                if (last_key > key) {
-                    i32 whole_key = static_cast<i32>(key);
-                    fraction = key - static_cast<float>(whole_key);
-                    quarter = static_cast<u32>(whole_key) & 3;
-                    stride = anim->key_stride;
-                    key_offset = (whole_key / 4) * stride;
-                } else {
+                if (key >= last_key) {
                     i32 whole_key = static_cast<i32>(last_key);
                     fraction = last_key - static_cast<float>(whole_key);
                     stride = anim->key_stride;
                     quarter = static_cast<u32>(whole_key) & 3;
+                    key_offset = (whole_key / 4) * stride;
+                } else {
+                    i32 whole_key = static_cast<i32>(key);
+                    fraction = key - static_cast<float>(whole_key);
+                    quarter = static_cast<u32>(whole_key) & 3;
+                    stride = anim->key_stride;
                     key_offset = (whole_key / 4) * stride;
                 }
             }
@@ -7941,8 +7941,7 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
         u8 *force_zero = reinterpret_cast<u8 *>(types + anim->node_count * curve_count);
         ani3_scalemin_s *scale_min = anim->scale_min;
         i16 *constants = anim->constants;
-        const i32 constant_offset = anim->constant_index - 16;
-        u16 *constant_values = reinterpret_cast<u16 *>(constants);
+        u16 *constant_values = reinterpret_cast<u16 *>(constants) + anim->constant_index - 16;
         u8 *keys = anim->keys + key_offset;
 
         for (i32 n = 0; n < node; ++n) {
@@ -8042,7 +8041,7 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
                     break;
                 }
                 default:
-                    u16 constant = constant_values[constant_offset + type];
+                    u16 constant = constant_values[type];
                     *values = static_cast<float>(constant) * anim->scale + anim->minimum;
                     break;
             }

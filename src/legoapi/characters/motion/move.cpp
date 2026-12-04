@@ -7229,7 +7229,7 @@ static void FireCode(GameObject_s *object, i32 pressed, i32 held, f32 fire_delay
     }
 
     const i8 context = object->character_context;
-    if (context == -1 || context == 0x2a || context == 0x36) {
+    if (context == -1 || context == 0x36 || context == 0x2a) {
         if (object->apiobj.field_0x287 != 0) {
             return;
         }
@@ -9063,8 +9063,8 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                 object->target_velocity.z = (object->launch_origin.z - api.upper_position.z) * 20.0f;
                 move_vertical = 1;
                 break;
-            } else if (object->character_context == 0x27 || object->character_context == 0x28 ||
-                       object->character_context == 0x59) {
+            } else if (object->character_context == 0x27 || object->character_context == 0x59 ||
+                       object->character_context == 0x28) {
                 {
                     const u16 angle = api.movement_facing_angle;
                     object->target_velocity.x = NU_SIN_LUT(angle);
@@ -10178,8 +10178,8 @@ void Animate_BEAST(GameObject_s *object) {
     const i16 animation = packet.requested_animation;
     if (animation == CHARACTER_ANIMATION_FALL ||
         ((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
-         (animation == CHARACTER_ANIMATION_FALL_VARIANT_40 || animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
-          animation == CHARACTER_ANIMATION_FALL_VARIANT_76))) {
+         (animation == CHARACTER_ANIMATION_FALL_VARIANT_75 || animation == CHARACTER_ANIMATION_FALL_VARIANT_76 ||
+          animation == CHARACTER_ANIMATION_FALL_VARIANT_40))) {
         object->fall_animation_timer += FRAMETIME;
     } else {
         object->fall_animation_timer = 0.0f;
