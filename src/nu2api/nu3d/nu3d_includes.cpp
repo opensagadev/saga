@@ -6586,6 +6586,7 @@ extern "C" {
             animation->node_count < object->joint_count ? animation->node_count : object->joint_count;
         scale_array[0xff] = {1.0f, 1.0f, 1.0f};
         NUVEC root_values = {0.0f, 0.0f, 0.0f};
+        NUVEC inverse_parent_scale;
         nuanimbuffjoint_s *joint = buffer->joints;
         const u8 *joint_flags = buffer->joint_flags;
         nuhgobjjoint_s *object_joint = object->joints;
@@ -6627,7 +6628,6 @@ extern "C" {
 
             if ((flags & NUANIMBUFF_JOINT_CANCEL_PARENT_SCALE) != 0) {
                 const NUVEC &parent_scale = scale_array[parent_index];
-                NUVEC inverse_parent_scale;
                 if (parent_scale.x != 0.0f && parent_scale.y != 0.0f && parent_scale.z != 0.0f) {
                     inverse_parent_scale = {1.0f / parent_scale.x, 1.0f / parent_scale.y, 1.0f / parent_scale.z};
                     scale->x *= inverse_parent_scale.x;
