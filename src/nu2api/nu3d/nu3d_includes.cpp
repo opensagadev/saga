@@ -18521,7 +18521,7 @@ NuDynamicLight *NuDynamicLight::clone(variptr_u *arena, variptr_u) {
     copy->parameter_7d0 = parameter_7d0;
     copy->parameter_7d4 = parameter_7d4;
     copy->used_on_specials = used_on_specials;
-    for (i32 i = 0; i < render_set_capacity; ++i) {
+    for (i32 i = 0; i < render_set_count; ++i) {
         RenderSet &set = render_sets[i];
         set.geometry_count = 0;
         NuDisplayListReset(&set.display_lists[0]);
@@ -18546,7 +18546,7 @@ extern "C" {
 }
 
 void NuDynamicLight::resetGeometry() {
-    for (i32 i = 0; i < render_set_capacity; ++i) {
+    for (i32 i = 0; i < render_set_count; ++i) {
         RenderSet &set = render_sets[i];
         set.geometry_count = 0;
         NuDisplayListReset(&set.display_lists[0]);
@@ -18600,7 +18600,7 @@ NuDynamicLight::RenderSet::RenderSet() {
 
 NuDynamicLight::NuDynamicLight() {
     enabled = 0;
-    render_set_capacity = 2;
+    render_set_count = 2;
     active_render_set_count = 0;
     parameter_4 = 0;
     parameter_5 = 0;
@@ -19776,9 +19776,9 @@ extern "C" void NuGScnRndr(NUGSCN *scene) {
 }
 
 void NuDynamicLight::addShadowCasterScene(nugscn_s *scene) {
-    if (render_set_capacity > 0) {
+    if (render_set_count > 0) {
         RenderSet *current = render_sets;
-        RenderSet *end = render_sets + render_set_capacity;
+        RenderSet *end = render_sets + render_set_count;
         for (; current != end; ++current) {
             RenderSet &set = *current;
             set.scene_cursor[0] = NULL;
@@ -19806,7 +19806,7 @@ void NuDynamicLight::addShadowCasterScene(nugscn_s *scene) {
                 ++lod;
         }
         NUCLIPOBJECT *object = &dl->clip_objects[lod];
-        for (i32 i = 0; i < render_set_capacity; ++i) {
+        for (i32 i = 0; i < render_set_count; ++i) {
             RenderSet &set = render_sets[i];
             NUPORTALBOX &box = scene->portal_boxes[instance];
             f32 sx = set.capsule_end.x - set.capsule_center.x;
@@ -19866,7 +19866,7 @@ void NuDynamicLight::addShadowCasterScene(nugscn_s *scene) {
             ++lod;
     }
     DisplaySceneRndrSpecials(dl, 0, NULL);
-    for (i32 i = 0; i < render_set_capacity; ++i) {
+    for (i32 i = 0; i < render_set_count; ++i) {
         RenderSet &set = render_sets[i];
         if (set.scene_first[0]) {
             NUDISPLAYLIST *list = &set.display_lists[0];

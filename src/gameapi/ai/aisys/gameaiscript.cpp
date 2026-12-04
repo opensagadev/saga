@@ -3268,7 +3268,7 @@ static f32 Condition_TakenOver(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packe
 
 static i32 Action_SetAIOverrideControl(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                        i32 param_count, i32 first_time, f32) {
-    APIOBJECT *object = processor->override_control_object;
+    APIOBJECT *object = static_cast<APIOBJECT *>(processor->action_data_3);
     i32 enabled = 1;
     if (first_time) {
         object = packet != NULL ? reinterpret_cast<APIOBJECT *>(packet->owner) : NULL;
@@ -3281,7 +3281,7 @@ static i32 Action_SetAIOverrideControl(AISYS *system, AISCRIPTPROCESS *processor
                 enabled = 0;
             }
         }
-        processor->override_control_object = object;
+        processor->action_data_3 = object;
     }
     if (object != NULL) {
         if (enabled) {
@@ -8866,8 +8866,8 @@ static i32 Action_CreateSplineCreatures(AISYS_s *system, AISCRIPTPROCESS_s *proc
         if (distance != 0.0f) {
             MoveSplinePosition(&object->movement_spline_position, distance);
             NUVEC position, offset;
-            PointAlongSpline(object->movement_spline, object->movement_spline_position.along, &position, &angle, &pitch,
-                             object->movement_spline_position.looping);
+            PointAlongSpline(object->movement_spline, object->movement_spline_position.normalized_position, &position,
+                             &angle, &pitch, object->movement_spline_position.looping);
             object->apiobj.movement_facing_angle = angle;
             object->apiobj.facing_angle = angle;
             object->apiobj.field_0x276 = angle;

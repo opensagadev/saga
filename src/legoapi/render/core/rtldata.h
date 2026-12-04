@@ -9,41 +9,36 @@ struct rtl_s;
 // Both original ABI tags share this runtime layout. Pointer-bearing storage
 // grows naturally on diagnostic hosts instead of retaining Android byte offsets.
 struct rtlidata_s {
+    rtl_s *directional_lights[3];
+    f32 directional_strengths[3];
+    rtl_s *ambient_lights[3];
+    f32 ambient_strengths[3];
+    rtl_s *anti_lights[3];
+    f32 anti_strengths[3];
+    i32 anti_light_count;
+    rtl_s *cached_light;
+    NUVEC shadow_direction;
+    f32 cached_value;
+    NUVEC previous_shadow_direction;
+    f32 previous_shadow_value;
+    f32 shadow_blend;
+    u16 cached_light_uid;
+    u8 reserved_76[2];
     union {
-        u8 data[0x144];
-        struct {
-            rtl_s *directional_lights[3];
-            f32 directional_strengths[3];
-            rtl_s *ambient_lights[3];
-            f32 ambient_strengths[3];
-            rtl_s *anti_lights[3];
-            f32 anti_strengths[3];
-            i32 anti_light_count;
-            rtl_s *cached_light;
-            NUVEC shadow_direction;
-            f32 cached_value;
-            NUVEC previous_shadow_direction;
-            f32 previous_shadow_value;
-            f32 shadow_blend;
-            u16 cached_light_uid;
-            u8 reserved_76[2];
-            union {
-                NUCOLOUR3 intensity[3];
-                NUVEC intensity_vectors[3];
-            };
-            NUVEC direction[3];
-            union {
-                NUVEC ambient;
-                NUCOLOUR3 ambient_colour;
-            };
-            u8 reserved_cc[0x54];
-            f32 field_120;
-            NUVEC blended_shadow_direction;
-            f32 blended_shadow_value;
-            NUVEC field_134;
-            f32 specular_value;
-        };
+        NUCOLOUR3 intensity[3];
+        NUVEC intensity_vectors[3];
     };
+    NUVEC direction[3];
+    union {
+        NUVEC ambient;
+        NUCOLOUR3 ambient_colour;
+    };
+    u8 reserved_cc[0x54];
+    f32 field_120;
+    NUVEC blended_shadow_direction;
+    f32 blended_shadow_value;
+    NUVEC field_134;
+    f32 specular_value;
 };
 
 struct rtldata_s : rtlidata_s {};

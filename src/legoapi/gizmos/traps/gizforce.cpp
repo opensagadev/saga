@@ -351,7 +351,7 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
         }
 
         bool playing_forwards;
-        bool started_shaking = false;
+        i32 started_shaking = 0;
         const bool auto_play = (user == NULL) && force->effect_scale > 1.0f &&
                                (force->config_flags & GIZFORCE_CONFIG_WAIT_FOR_FORCE_RANGE) == 0 && force->group == NULL &&
                                GameAnimSet_GetCurrentFrame(force->anim_set) > force->effect_scale &&
@@ -373,6 +373,8 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
                 force->field_0x48 -= FRAMETIME;
                 if (force->field_0x48 <= 0.0f) {
                     force->field_0x48 = 0.0f;
+                }
+                if (force->field_0x48 == 0.0f) {
                     if ((force->config_flags & 0x40) != 0 && (force->runtime_flags & 8) != 0) {
                         GameAnimSet_SetVisibility(force->anim_set, 1);
                         force->runtime_flags &= static_cast<u8>(~8);
@@ -948,7 +950,7 @@ static i32 *GizForces_GetBestBoltTarget(GIZMOSET *set, float *result_distance, N
             angle = far_angle;
         }
         if (dot > NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff] && nearest_distance > distance) {
-            if (object != NULL && object->attack_gizmo_target == gizmo) {
+            if (object != NULL && object->attack_target == gizmo) {
                 previous = gizmo;
                 previous_position = target_position;
             } else {
@@ -1652,7 +1654,7 @@ i32 GizForce_FindBestForceTarget(GIZFORCESYS_s *force_sys, GameObject_s *object)
         return 0;
     }
     i32 super_force = 0;
-    if (SuperWeirdo(object) != 0 || (((object->apiobj.flags_low & 0x80) != 0) && Cheat_IsOn(25) != 0))
+    if (SuperWeirdo(object) != 0 || (object->apiobj.player_controlled && Cheat_IsOn(25) != 0))
         super_force = 1;
     object->gizforce_target = NULL;
     object->gizforce_target_object = NULL;

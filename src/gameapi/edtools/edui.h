@@ -236,7 +236,12 @@ struct edui_file_pick_s : eduiitem_s {
 
 struct edui_prop_s : eduiitem_s {
     i32 (*interact)(edui_interact_s *);
-    u16 unknown_property_flags : 6;
+    u16 editing : 1;             // value text is being edited
+    u16 resizing : 1;            // label divider is being dragged
+    u16 divider_highlighted : 1;
+    u16 pressed : 1;             // button press waiting to be processed
+    u16 button_highlighted : 1;
+    u16 dragging : 1;            // button callback drags the value
     u16 button_type : 3;
     u16 remaining_property_flags : 7;
     u8 unknown_4e[6];

@@ -1305,7 +1305,7 @@ i32 TryToTeleportToNextNode(GameObject_s *object, AIPATHNODE_s *node, i32 tightr
         if (TightRope_SnapTo(object, &node->position) == 0) {
             return 0;
         }
-        object->field_0x109c = 0;
+        object->special_move_timer = 0.0f;
         object->field_0x1092 = 0;
         object->field_0x1093 = 0;
         object->ai.path_connection_state = 0;
@@ -1321,7 +1321,7 @@ i32 TryToTeleportToNextNode(GameObject_s *object, AIPATHNODE_s *node, i32 tightr
     SetObjOnSurface(object, 0);
     object->field_0x1092 = 0;
     object->field_0x1093 = 0;
-    object->field_0x109c = 0;
+    object->special_move_timer = 0.0f;
     object->ai.path_connection_state = 0;
     if (object->field_0xcc0 == NULL) {
         Player_ClearContext(object, 0);
@@ -1335,11 +1335,11 @@ void SetSpecialMove(GameObject_s *object, AIPATHNODE_s *target, AIPATHNODE_s *no
     object->field_0x1092 = move;
     object->field_0x1093 = 0;
     object->special_move_node = node;
-    object->special_move_progress = 0.0f;
+    object->special_move_timer = 0.0f;
 }
 
 void ClearSpecialMove(GameObject_s *object) {
-    object->special_move_progress = 1.0f;
+    object->special_move_timer = 1.0f;
     object->ai.special_move_node = NULL;
     object->field_0x1092 = 0;
     object->field_0x1093 = 0;

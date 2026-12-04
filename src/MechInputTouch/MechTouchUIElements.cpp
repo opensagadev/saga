@@ -389,7 +389,7 @@ void MechTouchUITagButton_OnClick_Callback(MechTouchUIElement &element, TouchHol
     }
 
     Hint_SetComplete(0x5f6);
-    player->pause_input_state = 0;
+    player->hud_icon_timer = 0.0f;
     bool tagged = false;
     if (target->can_be_carried) {
         TakeOver2GetIn(target, player);
@@ -401,7 +401,7 @@ void MechTouchUITagButton_OnClick_Callback(MechTouchUIElement &element, TouchHol
     if (tagged) {
         GameAudio_PlaySfx(0x21, NULL, 0, 0);
     }
-    target->pause_input_state = 0;
+    target->hud_icon_timer = 0.0f;
 }
 
 void MechTouchUICharIcon::Render() {
@@ -489,12 +489,12 @@ void MechTouchUIPartySelector_OnRelease_Callback(MechTouchUIElement &element, To
                         GameAudio_PlaySfx(0x21, NULL, 0, 0);
                     }
                 }
-                Player[i]->pause_input_state = 0;
+                Player[i]->hud_icon_timer = 0.0f;
                 break;
             }
         }
     }
-    player->pause_input_state = 0;
+    player->hud_icon_timer = 0.0f;
 }
 
 void MechTouchUITexButton::Process(float) {

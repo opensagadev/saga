@@ -1296,7 +1296,7 @@ void EdBitControl::cbButton(eduimenu_s *menu, eduiitem_s *item, u32) {
         choices->flags |= 1;
         eduiMenuAttach(menu, choices);
         eduiMenuFitWidth(choices, 5);
-        reinterpret_cast<u8 *>(item)[0x4c] &= ~8;
+        static_cast<edui_prop_s *>(item)->pressed = 0;
     }
 }
 
@@ -1314,7 +1314,7 @@ void EdEnumControl::cbButton(eduimenu_s *menu, eduiitem_s *item, u32) {
     eduiMenuAttach(menu, choices);
     eduiMenuFitWidth(choices, 5);
     eduiMenuFitOnScreen(choices, 30);
-    static_cast<edui_prop_s *>(item)->unknown_property_flags &= ~8u;
+    static_cast<edui_prop_s *>(item)->pressed = 0;
 }
 
 void ClassEditor::cbEdClassNewMenu(eduimenu_s *parent, eduiitem_s *item, u32) {
@@ -1440,7 +1440,7 @@ void Placeable::SetInitialPosition(VuVec const *position) {
 }
 
 void EdVectorControl::cbButton(eduimenu_s *menu, eduiitem_s *item, u32 value) {
-    static_cast<edui_prop_s *>(item)->unknown_property_flags |= 0x20;
+    static_cast<edui_prop_s *>(item)->dragging = 1;
     nupad_s *pad = EdControl::Input->pad;
     f32 changed = NuAToF(static_cast<edui_prop_s *>(item)->property_text);
     f32 dx;
@@ -1499,7 +1499,7 @@ void EdColourControl::cbButton(eduimenu_s *menu, eduiitem_s *item, u32) {
     eduiItemColourPickSetRGB(static_cast<edui_colour_pick_s *>(picker), colour.x, colour.y, colour.z);
     eduiMenuAddItem(picker_menu, picker);
     eduiMenuAttach(menu, picker_menu);
-    static_cast<edui_prop_s *>(item)->unknown_property_flags &= ~8;
+    static_cast<edui_prop_s *>(item)->pressed = 0;
 }
 
 void EdColourControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
@@ -1942,7 +1942,7 @@ void EdMatrixControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
 }
 
 void EdMatrixControl::cbButton(eduimenu_s *menu, eduiitem_s *item, u32 value) {
-    static_cast<edui_prop_s *>(item)->unknown_property_flags |= 0x20;
+    static_cast<edui_prop_s *>(item)->dragging = 1;
     nupad_s *pad = EdControl::Input->pad;
     f32 changed = NuAToF(static_cast<edui_prop_s *>(item)->property_text);
     f32 dx;
@@ -2473,7 +2473,7 @@ void EdSfxNameControl::cbButton(eduimenu_s *menu, eduiitem_s *item, u32) {
         choices->flags |= 1;
         eduiMenuAttach(menu, choices);
         eduiMenuFitWidth(choices, 5);
-        reinterpret_cast<u8 *>(item)[0x4c] &= ~8;
+        static_cast<edui_prop_s *>(item)->pressed = 0;
     }
 }
 
@@ -2742,27 +2742,18 @@ void EdDrawLineSphere(VuVec const &center, float radius, float scale, i32 colour
             second_height = -second_height;
         first_height += center.y;
         second_height += center.y;
-#define ED_DRAW_SPHERE_LONGITUDE(angle, next_angle)                                                                    \
-    {                                                                                                                  \
-        first = VuVec(center.x + first_radius * NU_COS_LUT(angle), first_height,                                       \
-                      center.z + first_radius * NU_SIN_LUT(angle), 1.0f);                                              \
-        second = VuVec(center.x + second_radius * NU_COS_LUT(angle), second_height,                                    \
-                       center.z + second_radius * NU_SIN_LUT(angle), 1.0f);                                            \
-        EdDrawLineSegment(first, second, colour);                                                                      \
-        if (latitude != 0) {                                                                                           \
-            second = VuVec(center.x + first_radius * NU_COS_LUT(next_angle), first_height,                             \
-                           center.z + first_radius * NU_SIN_LUT(next_angle), 1.0f);                                    \
-            EdDrawLineSegment(first, second, colour);                                                                  \
-        }                                                                                                              \
-    }
-        ED_DRAW_SPHERE_LONGITUDE(0x0000, 0x2000);
-        ED_DRAW_SPHERE_LONGITUDE(0x2000, 0x4000);
-        ED_DRAW_SPHERE_LONGITUDE(0x4000, 0x6000);
-        ED_DRAW_SPHERE_LONGITUDE(0x6000, 0x8000);
-        ED_DRAW_SPHERE_LONGITUDE(0x8000, 0xa000);
-        ED_DRAW_SPHERE_LONGITUDE(0xa000, 0xc000);
-        ED_DRAW_SPHERE_LONGITUDE(0xc000, 0xe000);
-        ED_DRAW_SPHERE_LONGITUDE(0xe000, 0x10000);
+        for (i32 angle = 0; angle < 0x10000; angle += 0x2000) {
+            first = VuVec(center.x + first_radius * NU_COS_LUT(angle), first_height,
+                          center.z + first_radius * NU_SIN_LUT(angle), 1.0f);
+            second = VuVec(center.x + second_radius * NU_COS_LUT(angle), second_height,
+                           center.z + second_radius * NU_SIN_LUT(angle), 1.0f);
+            EdDrawLineSegment(first, second, colour);
+            if (latitude != 0) {
+                second = VuVec(center.x + first_radius * NU_COS_LUT(angle + 0x2000), first_height,
+                               center.z + first_radius * NU_SIN_LUT(angle + 0x2000), 1.0f);
+                EdDrawLineSegment(first, second, colour);
+            }
+        }
     }
 }
 
@@ -3996,7 +3987,7 @@ void PlaceableNameControl::cbButton(eduimenu_s *parent, eduiitem_s *item, u32) {
     menu->flags |= 1;
     eduiMenuAttach(parent, menu);
     eduiMenuFitWidth(menu, 5);
-    static_cast<edui_prop_s *>(item)->unknown_property_flags &= ~8;
+    static_cast<edui_prop_s *>(item)->pressed = 0;
 }
 
 void PlaceableNameControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
@@ -4094,7 +4085,7 @@ void EdSpecialObjectControl::cbButton(eduimenu_s *parent, eduiitem_s *item, u32)
     eduiMenuAttach(parent, choices);
     eduiMenuFitWidth(choices, 5);
     eduiMenuFitOnScreen(choices, 30);
-    static_cast<edui_prop_s *>(item)->unknown_property_flags &= ~8;
+    static_cast<edui_prop_s *>(item)->pressed = 0;
 }
 
 void EdSpecialObjectControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
@@ -4662,11 +4653,13 @@ void EdRef::Serialise(EdStream &stream, i32 *class_mapping) {
 }
 
 i32 EdRef::GetAttributeData(void *object, i32 attribute, i32 requested_type, void *data, i32 data_size) {
-    i16 value;
-    if ((attributes & attribute) != 0) {
-        if ((attribute & 8) && type_id == EdType_VuMtx) {
+    if ((attributes & attribute) == 0)
+        return 0;
+    const i32 type = type_id;
+    if (attribute & 8) {
+        if (type == EdType_VuMtx) {
             NUMTXVU0 matrix;
-            GetMemberData(object, type_id, &matrix.mtx, 0);
+            GetMemberData(object, type, &matrix.mtx, 0);
             u32 *out = static_cast<u32 *>(data);
             const u32 *row = reinterpret_cast<const u32 *>(&matrix.mtx.m30);
             out[0] = row[0];
@@ -4675,15 +4668,15 @@ i32 EdRef::GetAttributeData(void *object, i32 attribute, i32 requested_type, voi
             out[3] = row[3];
             return 1;
         }
-        if (attribute & 0x100) {
-            GetMemberData(object, EdType_Short, &value, 0);
-            *static_cast<i16 *>(data) = value;
-            return 1;
-        }
-        GetMemberData(object, requested_type, data, data_size);
+    }
+    if (attribute & 0x100) {
+        i16 value;
+        GetMemberData(object, EdType_Short, &value, 0);
+        *static_cast<i16 *>(data) = value;
         return 1;
     }
-    return 0;
+    GetMemberData(object, requested_type, data, data_size);
+    return 1;
 }
 
 i32 EdRef::SetAttributeData(void *object, i32 attribute, i32 requested_type, void *data, i32 data_size) {
@@ -5098,7 +5091,7 @@ void EdClassObjectNameControl::cbButton(eduimenu_s *parent, eduiitem_s *item, u3
     eduiMenuAttach(parent, menu);
     eduiMenuFitWidth(menu, 5);
     eduiMenuFitOnScreen(menu, 5);
-    static_cast<edui_prop_s *>(item)->unknown_property_flags &= ~8;
+    static_cast<edui_prop_s *>(item)->pressed = 0;
 }
 
 EdRef::EdRef(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes,
