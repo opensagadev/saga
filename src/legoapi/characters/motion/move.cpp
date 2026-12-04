@@ -196,6 +196,15 @@ static f32 ForceBackRadius2 = 0.0f;
 
 // The retail move.cpp initializer owns these four managed references.
 MechWeakPtr<MechObjectInterface, 4> nextShootTarget(NULL);
+
+f32 sabrerubwait = 0.0f;
+f32 VehicleAreaRememberSpeed = 0;
+f32 avg_currentspeed_mul = 0.0f;
+extern "C" {
+float pod_roll[2] = {0.0f, 0.0f};
+float pod_roll_target[2] = {0.0f, 0.0f};
+}
+
 MechWeakPtr<MechObjectInterface, 4> forceNextAttackOpponent;
 MechWeakPtr<MechObjectInterface, 4> lungeTarget(NULL);
 MechWeakPtr<MechObjectInterface, 4> BobaRocketTarget(NULL);
@@ -615,6 +624,11 @@ f32 DIEAIRSPEED = 1.5f;
 f32 DIEAIRJUMPSPEED = 2.0f;
 extern i16 id_PKDROID, id_PITDROID;
 
+extern "C" {
+float pod_animtime[2] = {1.0f, 1.0f};
+}
+float podanimendframe = 1.0f;
+
 // Multiplies the ordinary camera's per-frame position blend.  The original
 // keeps this as writable camera state (default 1.0), rather than folding it
 // into the socket seek rate.
@@ -951,7 +965,7 @@ static inline void RotateForceGlowMatrix(NUMTX *matrix, i32 angle) {
     matrix->m31 = x3 * sine + matrix->m31 * cosine;
 }
 
-extern BATARANG_s Batarang[8];
+extern BATARANG_s Batarang[];
 
 // Original writable flagremaptab at 0x668520, 32 pairs of 32-bit masks.
 extern "C" {
@@ -7108,7 +7122,7 @@ i32 GetShootDirection_LSW(GameObject_s *object, nuvec_s *direction) {
         NuVecMtxRotate(direction, &v001, &matrix);
         return object->apiobj.facing_angle;
     }
-    characterdata_s *model = object->apiobj.character_data;
+    CHARACTERDATA_s *model = object->apiobj.character_data;
     GAMECHARACTERDATA *data = model->game_character;
     if (data->weapon_shoot_joints[0] != -1 &&
         ((object->id == id_ATAT && (object->apiobj.flags_low & 0x80) == 0) || object->id == id_CLONEWALKER ||
@@ -8519,7 +8533,7 @@ static void CommunicateCheck(GameObject_s *object, i32 pressed) {
 bool FireBountyHunterRocket(GameObject_s *object) {
     if (object->character_context != -1)
         return false;
-    characterdata_s *data = object->apiobj.character_data;
+    CHARACTERDATA_s *data = object->apiobj.character_data;
     if ((data->model_flags & 0x01000000) == 0 && object->field_0x108e != 6)
         return false;
     i32 locator = data->game_character->rocket_locator;

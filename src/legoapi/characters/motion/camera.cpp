@@ -87,6 +87,10 @@ extern i32 LevFlag[4];
 extern NUMTX cutscenecammtx, CutCamMtx;
 
 static NUVEC GunshipAOffset = {12.0f, 22.5f, -12.0f};
+
+i32 MiniCutCam = 0;
+i32 KEEPONSCREEN_SIDESONLY = 0;
+
 NUVEC CustomisePos[2];
 f32 HUB_MINIKITVIEWER_CAMDY = 0.3f;
 f32 PodCamDist = 0.0f;

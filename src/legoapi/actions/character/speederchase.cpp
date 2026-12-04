@@ -43,6 +43,8 @@ static f32 snaphacktimer[2];
 
 SPEEDERCHASEANETPACKET_s *speederchasea_netpacket;
 
+i32 set_speedermode = 0;
+
 u8 troopercannons_beenReset = 0;
 i32 players_going_forward = 1;
 
@@ -435,7 +437,7 @@ i32 Action_SpeederBeingChased(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_
             } else if (processor->action_timer < 0.0f) {
                 processor->action_timer = 0.0f;
             press_jump:
-                object->pad_gamepad->buttons_down_08 |= GAMEPAD_JUMP;
+                object->pad_gamepad->buttons_pressed |= GAMEPAD_JUMP;
             }
             break;
         case 2:
@@ -461,7 +463,7 @@ i32 Action_SpeederBeingChased(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_
                     const f32 random = NuRandFloat();
                     processor->action_timer = shoot_interval * 0.5f + random * speeder_shootrate;
                     if (can_fire != 0)
-                        object->pad_gamepad->buttons_down_08 |= GAMEPAD_ACTION;
+                        object->pad_gamepad->buttons_pressed |= GAMEPAD_ACTION;
                 }
             }
             break;

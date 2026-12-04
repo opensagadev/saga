@@ -127,6 +127,13 @@
 #include <limits.h>
 #include "legoapi/lib/text.h"
 #include "nu2api/nuandroid/ios_device.h"
+
+char *txt_UNKNOWN = const_cast<char *>("?");
+i32 LANGUAGECOUNT = 6;
+i32 IntroText_TextID = -1;
+f32 INTROTEXT_SCALE = 0.79f;
+f32 INTROTEXT_Y = 0.175f;
+
 char *ASCII_UP = "\xc2\xac";
 extern char * apitxt_ENGLISH;
 extern char * apitxt_FRENCH;
@@ -147,6 +154,12 @@ static NUMTX s_textcrawl_mtx;
 static NUVEC s_textcrawl_offset = {0.0f, -1.0f, 10.0f};
 f32 APITEXTSCALEX = 1.0f;
 f32 APITEXTSCALEY = 1.0f;
+
+// BSS 0x127c200 / 0x124f6f0 — QFont & string table pointers
+char **TTab = nullptr;
+// Original defaults: LEGOASCII_DOWN is null; txt_UNKNOWN points to "?".
+char *LEGOASCII_DOWN = NULL;
+
 i32 textcrawlactive = 0;
 i32 Arcade_TextCrawlID = 0x1f1;
 i32 Arcade_TextCrawlParagraphs = 2;

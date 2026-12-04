@@ -97,6 +97,12 @@
 #include "legoapi/menus/screens/movies.h"
 #include "nu2api/nucore/nuapi.h"
 
+i32 PermDataLoaded = 1;
+
+// Original bss @0x6a3f54 / @0x6a3f50.
+volatile i32 LoadPerm_LanguageSelect = 0;
+i32 LoadPerm_StringsLoaded = 0;
+
 // buffer globals owned by the batman TU (batman.h declares them extern "C")
 extern "C" {
     extern VARIPTR characterbuffer_ptr;
@@ -106,7 +112,7 @@ extern "C" {
 
 // Globals / objects declared elsewhere.
 extern i16 id_OBIWANKENOBI;
-extern "C" GAMEPAD_s GamePad[64]; // gamepads.cpp, bss @0x127a500
+extern "C" GAMEPAD_s GamePad[]; // gamepads.cpp, bss @0x127a500
 extern u8 RAP_WARNING_R, RAP_WARNING_G, RAP_WARNING_B;
 
 struct CHARFIXUP;
@@ -507,7 +513,7 @@ void LoadPerm(void) {
                 }
             } else {
                 if (PermDataLoaded != 0 &&
-                    ((GamePad[0].buttons_down_08 &
+                    ((GamePad[0].buttons_pressed &
                       (GAMEPAD_JUMP | GAMEPAD_START | GAMEPAD_SPECIAL | GAMEPAD_ACTION | GAMEPAD_TAG)) != 0 ||
                      MechInputTouchMenuController::AnyTouchesThisFrame > 0)) {
                     MechInputTouchMenuController::AnyTouchesThisFrame = 0;
@@ -529,7 +535,7 @@ void LoadPerm(void) {
 
         if (intro_timer < 3.8f && LoadPerm_LanguageSelect == 3 && ready_timer >= 1.0f && legal_timer >= 5.8f &&
             Text_IsFontLoaded() != nullptr && LoadPerm_StringsLoaded != 0 && IntroText_TextID != -1) {
-            if (PermDataLoaded != 0 && ((GamePad[0].buttons_down_08 & (GAMEPAD_JUMP | GAMEPAD_START | GAMEPAD_SPECIAL |
+            if (PermDataLoaded != 0 && ((GamePad[0].buttons_pressed & (GAMEPAD_JUMP | GAMEPAD_START | GAMEPAD_SPECIAL |
                                                                        GAMEPAD_ACTION | GAMEPAD_TAG)) != 0 ||
                                         MechInputTouchMenuController::AnyTouchesThisFrame > 0)) {
                 MechInputTouchMenuController::AnyTouchesThisFrame = 0;

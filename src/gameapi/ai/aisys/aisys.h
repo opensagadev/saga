@@ -46,10 +46,7 @@ typedef struct AIPATHCNX_s {
         f32 distance;
         f32 width;
     };
-    union {
-        f32 horizontal_distance;
-        f32 cost;
-    };
+    f32 horizontal_distance;
     f32 max_horizontal_distance;
 } AIPATHCNX;
 

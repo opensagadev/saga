@@ -174,7 +174,6 @@ struct GizTurretObjectInterface;
 struct HATMACHINE_s;
 struct HINT_s;
 struct HINTSYS_s;
-struct HINTUIBUTTON_s;
 struct HOTHBATTLE_MELEE_s;
 struct HashRedirect;
 struct HashedKey;
@@ -370,7 +369,7 @@ struct ADDGAMEMSG {
     void (*delay_fn)(GAMEMESSAGE_s *);  // 0x38, called when the delay expires
     void (*tick_fn)(GAMEMESSAGE_s *);   // 0x3c, called by UpdateGameMessages
     void (*update_fn)(GAMEMESSAGE_s *); // 0x40, position adjustment during drawing
-    void *field_0x44;                   // 0x44
+    void (*draw_callback)(GAMEMESSAGE_s *, NUVEC *, f32); // 0x44
     void (*end_fn)(GAMEMESSAGE_s *);    // 0x48
     i8 player_index;                    // 0x4c
     u8 field_0x4d;
@@ -705,7 +704,6 @@ DECOMP_ASSERT(offsetof(CABLE_s, target) == 0x04, "CABLE_s target offset");
 DECOMP_ASSERT(offsetof(CABLE_s, max_length) == 0x1c4, "CABLE_s max length offset");
 DECOMP_ASSERT(offsetof(CABLE_s, unknown_1ea) == 0x1ea, "CABLE_s flags size");
 DECOMP_ASSERT(sizeof(CABLE_s) == 0x1ec, "CABLE_s ABI");
-struct CHARACTERDATA_s {};
 struct CHARCATEGORY {
     union {
         char *name;
@@ -777,19 +775,9 @@ struct CUSTOMPIECECATEGORY {
 DECOMP_ASSERT(offsetof(CUSTOMPIECECATEGORY, material_tag) == 5, "Customiser material tag offset");
 DECOMP_ASSERT(offsetof(CUSTOMPIECECATEGORY, shared_scene) == 8, "Customiser shared scene offset");
 struct CUSTOMISER {
-    union {
-        u8 pad_0x00[0x6c];
-        struct {
-            CUSTOMPIECECATEGORY *categories[9];
-            CUSTOMPIECE *piece_sets[9];
-            i32 piece_counts[9];
-        };
-        struct {
-            u8 pad_custom_pieces[0x38];
-            struct CUSTOMPIECE *pieces;
-            u8 pad_custom_after_pieces[0x30];
-        };
-    };
+    CUSTOMPIECECATEGORY *categories[9]; // 0x00
+    CUSTOMPIECE *piece_sets[9];         // 0x24
+    i32 piece_counts[9];                // 0x48
     i16 character_ids[2];
     char display_names[2][0x80];
     i32 (*piece_available)(CUSTOMPIECE *);
@@ -1027,7 +1015,7 @@ struct DETONATOR_s {
     u16 rotation_y;
     u16 rotation_z;
     f32 timer;
-    void *field_0x34;
+    GAMEANTINODE_s *antinode; // 0x34, blocks AI paths while the detonator is armed
 };
 DECOMP_ASSERT(sizeof(DETONATOR_s) == 0x38, "DETONATOR_s size");
 struct EDCREATURE_s {};
@@ -1449,11 +1437,6 @@ struct GAMEMESSAGE_s {
     union {
         NUVEC color;
         nuhspecial_s special; // model messages store a handle, not three float coordinates
-        struct {
-            u32 color1;
-            u32 color2;
-            u32 color3;
-        };
     };
     u8 red;
     u8 green;
@@ -1501,34 +1484,13 @@ DECOMP_ASSERT(offsetof(RUMBLEPACKET, buzz_time) == 0x0c, "RUMBLEPACKET buzz time
 DECOMP_ASSERT(offsetof(RUMBLEPACKET, priority) == 0x10, "RUMBLEPACKET priority offset");
 struct GAMEPAD_s {
     nupad_s *pad; // 0x00  the bound input pad (fields 0x00..0x1f)
-    union {
-        u32 buttons_held;
-        u32 unknown_04;
-    };
-    union {
-        u32 buttons_pressed;
-        u32 buttons_down_08;
-    };
-    union {
-        u32 buttons_released;
-        u32 unknown_0c;
-    };
-    union {
-        u32 left_directions;
-        u32 unknown_10;
-    };
-    union {
-        u32 previous_left_directions;
-        u32 unknown_14;
-    };
-    union {
-        u32 right_directions;
-        u32 unknown_18;
-    };
-    union {
-        u32 previous_right_directions;
-        u32 unknown_1c;
-    };
+    u32 buttons_held;
+    u32 buttons_pressed;
+    u32 buttons_released;
+    u32 left_directions;
+    u32 previous_left_directions;
+    u32 right_directions;
+    u32 previous_right_directions;
     u32 unknown_20;
     union {
         struct {
@@ -1538,10 +1500,7 @@ struct GAMEPAD_s {
         };
         u32 unknown_24;
     };
-    union {
-        f32 input_magnitude;
-        f32 unknown_28;
-    };
+    f32 input_magnitude;
     f32 input_direction_z; // 0x2c
     f32 input_direction_x; // 0x30
     f32 animation_input_magnitude; // 0x34, speed consumed by AnimatePlayer
@@ -2063,30 +2022,6 @@ struct HINTSYS_s {
     f32 alpha;
 };
 DECOMP_ASSERT(sizeof(HINTSYS_s) == 0x20, "HINTSYS_s size");
-struct HINTUIBUTTON_s {
-    u8 pad_0x00[0x40];
-    f32 *field_0x40;
-    f32 field_0x44;
-    f32 field_0x48;
-    f32 field_0x4c;
-    f32 field_0x50;
-    f32 field_0x54;
-    u8 pad_0x58[0x78 - 0x58];
-    void *field_0x78;
-    HINT_s *field_0x7c;
-    u8 pad_0x80[0x84 - 0x80];
-    f32 *field_0x84;
-    f32 field_0x88;
-    f32 field_0x8c;
-    f32 field_0x90;
-    f32 field_0x94;
-    f32 field_0x98;
-    u8 pad_0x9c[0xa0 - 0x9c];
-    u8 field_0xa0;
-    f32 field_0xa4;
-};
-DECOMP_ASSERT(sizeof(HINTUIBUTTON_s) == 0xa8, "HINTUIBUTTON_s size");
-DECOMP_ASSERT(offsetof(HINTUIBUTTON_s, field_0x7c) == 0x7c, "HINTUIBUTTON_s pending hint offset");
 struct HOTHBATTLE_MELEE_WAVE_s {
     i16 character_id;
     u8 reserved_02[2];
@@ -3791,6 +3726,71 @@ struct speedup_s {
 struct terrsitu_s {};
 struct uv1deb {};
 struct uv1debdata;
+struct PropertyMenuMetrics {
+    i32 x;
+    i32 y;
+    i32 width;
+    i32 height;
+};
+struct PropertyTool : EdTool {
+    PropertyMenu *active_menu;
+    PropertyMenu *last_menu;
+    i32 menu_count;
+    i32 show_type_names;
+    eduiiattr_s menu_attr;
+    eduiiattr_s selected_attr;
+    eduiiattr_s unselected_attr;
+
+    void AddPropertyMenuItems(eduimenu_s *, EdClass *, void *, eduiitem_s *);
+    void AutoLocateMenu(PropertyMenu *);
+    void BringToFront(PropertyMenu *);
+    PropertyMenu *CreatePropertyMenu(ClassObject &);
+    PropertyMenu *FindItemMenu(PropertyMenu *, ClassItem *);
+    PropertyMenu *GetActiveMenu(PropertyMenu *);
+    void GetClassName(EdRef *, char *);
+    PropertyMenu *GetNextActiveMenu();
+    eduimenu_s *GetNextDefaultActiveMenu(eduimenu_s *);
+    void GetTypeName(EdRef *, char *);
+    bool HasActiveMenu();
+    void Initialise(variptr_u &, variptr_u &, i32);
+    i32 Process(EdInputContext &);
+    i32 ProcessControls(EdInputContext &);
+    i32 ProcessMenu(EdInputContext &);
+    PropertyTool();
+    const char *GetName() override {
+        return "Property Tool";
+    }
+    void RefreshMenuControls(PropertyMenu *);
+    void Render();
+    void RenderMenu(PropertyMenu *);
+    PropertyMenu *RetrievePropertyMenu(ClassObject *, PropertyMenuList *);
+    void SelectAttr(i32);
+    void SetDefaultActiveMenu(PropertyMenu *);
+    void SetMenuControl(eduimenu_s *, EdControl *);
+    void ToggleActiveMenu();
+    PropertyMenuMetrics ediGetMenuStartMetrics();
+    void ediMenuRetrieveMetrics(eduimenu_s *);
+    void ediMenuStoreMetrics(eduimenu_s *);
+};
+struct CursorTool : EdTool {
+    void Initialise(variptr_u &, variptr_u &, i32) override;
+    const char *GetName() override {
+        return "Cursor Tool";
+    }
+    i32 Process(EdInputContext &) override;
+    void Render() override;
+};
+struct SplineTool : PropertyTool {
+    void Initialise(variptr_u &, variptr_u &, i32) override;
+    const char *GetName() override {
+        return "Spline Tool";
+    }
+    i32 Process(EdInputContext &) override;
+    void Render() override;
+};
+DECOMP_ASSERT(sizeof(PropertyTool) == 0x4c, "PropertyTool ABI");
+DECOMP_ASSERT(offsetof(PropertyTool, active_menu) == 0xc, "PropertyTool menu list offset");
+DECOMP_ASSERT(offsetof(PropertyTool, selected_attr) == 0x2c, "PropertyTool selected attributes offset");
 struct BaseEditor {
     virtual ~BaseEditor() {
     }
@@ -3963,14 +3963,6 @@ struct ClassEditor : BaseEditor {
 DECOMP_ASSERT(offsetof(ClassEditor, selected_objects) == 0x24, "ClassEditor selection offset");
 DECOMP_ASSERT(offsetof(ClassEditor, snap_ray) == 0x50, "ClassEditor snap-ray offset");
 DECOMP_ASSERT(sizeof(ClassEditor) == 0x70, "ClassEditor ABI");
-struct CursorTool : EdTool {
-    void Initialise(variptr_u &, variptr_u &, i32) override;
-    const char *GetName() override {
-        return "Cursor Tool";
-    }
-    i32 Process(EdInputContext &) override;
-    void Render() override;
-};
 struct Fade : FadeBase {
     FADETYPE_VALUE GetFadeType() const override;
     void DrawFade();
@@ -4675,57 +4667,6 @@ struct GIZOBSTACLESYS_s {
 };
 DECOMP_ASSERT(sizeof(GIZOBSTACLESYS_s) == 0x14, "GIZOBSTACLESYS_s ABI");
 
-// Node in the obstacle linked list (field_0x34 → field_0x18 chain).
-struct GIZOBSTACLENODE_s {
-    void *next;    // 0x00
-    void *special; // 0x04
-    char pad_0x08[0x18 - 0x08];
-    void *field_0x18; // 0x18
-};
-
-// Compatibility view of a force group used by older level-specific code.
-struct GIZFORCEOBJ_s {
-    char pad_0x00[0x24];
-    u32 flags; // 0x24
-};
-
-// Path connection flags (LevPathCnx entries).
-struct PATHCNXDATA_s {
-    u32 flags0; // 0x00
-    u32 flags4; // 0x04
-};
-
-// Cutscene scene data (byte flag at 0x89).
-struct CUTSCENEDATA_s {
-    char pad_0x00[0x88];
-    u8 field_0x88; // 0x88  flags byte
-    u8 flags;      // 0x89
-};
-
-// Player sub-object (through APIOBJECT::field_0x54).
-struct PLAYERSUBOBJ_s {
-    char pad_0x00[0x24];
-    void *field_0x24; // 0x24
-};
-
-// Second-level player sub-object (float at 0x1c).
-struct PLAYERSUBOBJ2_s {
-    char pad_0x00[0x1c];
-    float value; // 0x1c
-};
-
-// Character entry inside apicharsys character-data array (stride 0x54).
-struct PODCHARENTRY_s {
-    char pad_0x00[0xc];
-    void *model;                // 0x0c
-    char pad_0x10[0x54 - 0x10]; // pad to the 0x54-byte stride
-};
-
-// Model data referenced by PODCHARENTRY_s::model.
-struct PODMODELDATA_s {
-    char pad_0x00[0x4];
-    float *value; // 0x04 pointer to the pod model's speed value
-};
 enum GIZPANEL_FLAGS : u8 {
     GIZPANEL_FLAG_STATE = 1 << 1,
     GIZPANEL_FLAG_VISIBLE = 1 << 2,
@@ -5125,108 +5066,6 @@ DECOMP_ASSERT(sizeof(LevelEditorScene) == 0xa8, "LevelEditorScene ABI");
 DECOMP_ASSERT(offsetof(LevelEditorScene, directory) == 0x20, "LevelEditorScene directory offset");
 DECOMP_ASSERT(sizeof(LevelEditorScene::directory) == 0x80, "LevelEditorScene directory size");
 
-struct LevelEditor : BaseThing {
-    f32 background_colour[4];
-    i32 field_0x20;
-    i32 field_0x24;
-    i32 field_0x28;
-    i32 field_0x2c;
-    i32 field_0x30;
-    f32 overlay_alpha;
-    i32 field_0x38;
-    i32 editor_buffer_from_front;
-    EdInputContext input;
-    u8 reserved_0x298;
-    u8 destroying_objects;
-    u8 reserved_0x29a[2];
-    i32 editable_scene_count;
-    i32 reset_pending;
-    LevelEditorScene scenes[10]; // 0x2a4
-    BaseEditor *first_editor;
-    BaseEditor *last_editor;
-    i32 editor_count;
-    BaseEditor *active_editor;
-    char save_filename[0x80];
-    char editor_filename[0x80];
-    i32 file_version;
-    i32 multi_load_active;
-    i16 current_led_file;
-    u8 reserved_0xa4e[2];
-    variptr_u editor_buffer_cursor;
-    variptr_u editor_buffer_begin;
-    variptr_u editor_buffer_end;
-    char text_buffer[0x400];
-    i32 text_length;
-    char *info_text[32];
-    i32 info_x;
-    i32 info_y;
-    i32 info_width;
-    i32 info_height;
-    u32 info_colour;
-    u32 info_background;
-    u8 reserved_0xef8[0x100];
-    i32 pad_x;
-    i32 pad_y;
-    i32 pad_width;
-    i32 pad_height;
-    u32 pad_background;
-    u32 pad_colour;
-    u8 reserved_0x1010[4];
-    char *pad_text[32];
-    EditorSettings settings;
-    i32 editors_entered;
-    i32 active;
-
-    virtual char const *GetName() {
-        return "LevelEditor";
-    }
-
-    void AddInfoText(char *);
-    i32 AddScene(char *, nugscn_s *, i32);
-    char *AddText(char *);
-    void BeginMultiLoad(variptr_u *, variptr_u *);
-    void ClearLevel(i32);
-    void CloseMenu();
-    void CreateEditorList(eduimenu_s *, eduiitem_s *);
-    void CreateMenu();
-    void Display(ThingRenderData *) override;
-    void DrawInfoText(char **, i32, i32, i32, i32, i32, i32, i32);
-    void EndMultiLoad(variptr_u *, variptr_u *);
-    void Enter();
-    void Exit();
-    i32 FindSceneId(char *);
-    void Flush();
-    LevelEditorScene *GetEdScene(i32);
-    nugscn_s *GetScene(char *);
-    nugscn_s *GetScene(i32);
-    void Initalise(variptr_u &, variptr_u &, i32);
-    i32 IsActiveScene(nugscn_s *);
-    i32 IsEditable(i32);
-    LevelEditor();
-    i32 Load(char *, variptr_u *, variptr_u *, i32);
-    i32 LoadState(variptr_u *, variptr_u *, variptr_u *, variptr_u *, variptr_u *, variptr_u *);
-    void ProcessEvenWhenPaused(ThingProcessData *) override;
-    i32 ReadStream(EdFileInputStream &);
-    void RegisterEditor(BaseEditor &);
-    void Reset();
-    i32 Save();
-    i32 SaveState(i32, variptr_u *, variptr_u *);
-    i32 SaveState(variptr_u *, variptr_u *);
-    void SetNextMenu(eduimenu_s *);
-    void SetPadText(i32, char *);
-    void SetSaveFilename(char *);
-    i32 WriteStream(EdFileOutputStream &);
-};
-DECOMP_ASSERT(offsetof(LevelEditor, reset_pending) == 0x2a0, "LevelEditor reset_pending offset");
-DECOMP_ASSERT(offsetof(LevelEditor, destroying_objects) == 0x299, "LevelEditor destruction flag offset");
-DECOMP_ASSERT(offsetof(LevelEditor, editable_scene_count) == 0x29c, "LevelEditor editable scene count offset");
-DECOMP_ASSERT(offsetof(LevelEditor, scenes) == 0x2a4, "LevelEditor scenes offset");
-DECOMP_ASSERT(offsetof(LevelEditor, save_filename) == 0x944, "LevelEditor save filename offset");
-DECOMP_ASSERT(offsetof(LevelEditor, text_buffer) == 0xa5c, "LevelEditor text buffer offset");
-DECOMP_ASSERT(offsetof(LevelEditor, info_text) == 0xe60, "LevelEditor info text offset");
-DECOMP_ASSERT(offsetof(LevelEditor, pad_text) == 0x1014, "LevelEditor pad text offset");
-DECOMP_ASSERT(sizeof(LevelEditor) == 0x10a8, "LevelEditor ABI");
-DECOMP_ASSERT(offsetof(LevelEditor, current_led_file) == 0xa4c, "LevelEditor current LED file offset");
 extern LevelEditor theLevelEditor;
 struct MemoryManager {
     usize cursor;
@@ -5637,63 +5476,6 @@ struct PropertyMenu {
 };
 DECOMP_ASSERT(sizeof(PropertyMenu) == 0x78, "PropertyMenu ABI");
 DECOMP_ASSERT(offsetof(PropertyMenu, object_count) == 0x70, "PropertyMenu object count offset");
-struct PropertyMenuMetrics {
-    i32 x;
-    i32 y;
-    i32 width;
-    i32 height;
-};
-struct PropertyTool : EdTool {
-    PropertyMenu *active_menu;
-    PropertyMenu *last_menu;
-    i32 menu_count;
-    i32 show_type_names;
-    eduiiattr_s menu_attr;
-    eduiiattr_s selected_attr;
-    eduiiattr_s unselected_attr;
-
-    void AddPropertyMenuItems(eduimenu_s *, EdClass *, void *, eduiitem_s *);
-    void AutoLocateMenu(PropertyMenu *);
-    void BringToFront(PropertyMenu *);
-    PropertyMenu *CreatePropertyMenu(ClassObject &);
-    PropertyMenu *FindItemMenu(PropertyMenu *, ClassItem *);
-    PropertyMenu *GetActiveMenu(PropertyMenu *);
-    void GetClassName(EdRef *, char *);
-    PropertyMenu *GetNextActiveMenu();
-    eduimenu_s *GetNextDefaultActiveMenu(eduimenu_s *);
-    void GetTypeName(EdRef *, char *);
-    bool HasActiveMenu();
-    void Initialise(variptr_u &, variptr_u &, i32);
-    i32 Process(EdInputContext &);
-    i32 ProcessControls(EdInputContext &);
-    i32 ProcessMenu(EdInputContext &);
-    PropertyTool();
-    const char *GetName() override {
-        return "Property Tool";
-    }
-    void RefreshMenuControls(PropertyMenu *);
-    void Render();
-    void RenderMenu(PropertyMenu *);
-    PropertyMenu *RetrievePropertyMenu(ClassObject *, PropertyMenuList *);
-    void SelectAttr(i32);
-    void SetDefaultActiveMenu(PropertyMenu *);
-    void SetMenuControl(eduimenu_s *, EdControl *);
-    void ToggleActiveMenu();
-    PropertyMenuMetrics ediGetMenuStartMetrics();
-    void ediMenuRetrieveMetrics(eduimenu_s *);
-    void ediMenuStoreMetrics(eduimenu_s *);
-};
-struct SplineTool : PropertyTool {
-    void Initialise(variptr_u &, variptr_u &, i32) override;
-    const char *GetName() override {
-        return "Spline Tool";
-    }
-    i32 Process(EdInputContext &) override;
-    void Render() override;
-};
-DECOMP_ASSERT(sizeof(PropertyTool) == 0x4c, "PropertyTool ABI");
-DECOMP_ASSERT(offsetof(PropertyTool, active_menu) == 0xc, "PropertyTool menu list offset");
-DECOMP_ASSERT(offsetof(PropertyTool, selected_attr) == 0x2c, "PropertyTool selected attributes offset");
 // Retake-G network packet (retakeg_netpacket).
 struct RETAKEGNETPACKET_s {
     i16 guard_a; // 0x00
@@ -5826,6 +5608,108 @@ struct SceneInstance : SceneObject {
     void SetVisibility(i32) override;
 };
 DECOMP_ASSERT(sizeof(void *) != 4 || sizeof(SceneInstance) == 0xb8, "SceneInstance size");
+struct LevelEditor : BaseThing {
+    f32 background_colour[4];
+    i32 field_0x20;
+    i32 field_0x24;
+    i32 field_0x28;
+    i32 field_0x2c;
+    i32 field_0x30;
+    f32 overlay_alpha;
+    i32 field_0x38;
+    i32 editor_buffer_from_front;
+    EdInputContext input;
+    u8 reserved_0x298;
+    u8 destroying_objects;
+    u8 reserved_0x29a[2];
+    i32 editable_scene_count;
+    i32 reset_pending;
+    LevelEditorScene scenes[10]; // 0x2a4
+    BaseEditor *first_editor;
+    BaseEditor *last_editor;
+    i32 editor_count;
+    BaseEditor *active_editor;
+    char save_filename[0x80];
+    char editor_filename[0x80];
+    i32 file_version;
+    i32 multi_load_active;
+    i16 current_led_file;
+    u8 reserved_0xa4e[2];
+    variptr_u editor_buffer_cursor;
+    variptr_u editor_buffer_begin;
+    variptr_u editor_buffer_end;
+    char text_buffer[0x400];
+    i32 text_length;
+    char *info_text[32];
+    i32 info_x;
+    i32 info_y;
+    i32 info_width;
+    i32 info_height;
+    u32 info_colour;
+    u32 info_background;
+    u8 reserved_0xef8[0x100];
+    i32 pad_x;
+    i32 pad_y;
+    i32 pad_width;
+    i32 pad_height;
+    u32 pad_background;
+    u32 pad_colour;
+    u8 reserved_0x1010[4];
+    char *pad_text[32];
+    EditorSettings settings;
+    i32 editors_entered;
+    i32 active;
+
+    virtual char const *GetName() {
+        return "LevelEditor";
+    }
+
+    void AddInfoText(char *);
+    i32 AddScene(char *, nugscn_s *, i32);
+    char *AddText(char *);
+    void BeginMultiLoad(variptr_u *, variptr_u *);
+    void ClearLevel(i32);
+    void CloseMenu();
+    void CreateEditorList(eduimenu_s *, eduiitem_s *);
+    void CreateMenu();
+    void Display(ThingRenderData *) override;
+    void DrawInfoText(char **, i32, i32, i32, i32, i32, i32, i32);
+    void EndMultiLoad(variptr_u *, variptr_u *);
+    void Enter();
+    void Exit();
+    i32 FindSceneId(char *);
+    void Flush();
+    LevelEditorScene *GetEdScene(i32);
+    nugscn_s *GetScene(char *);
+    nugscn_s *GetScene(i32);
+    void Initalise(variptr_u &, variptr_u &, i32);
+    i32 IsActiveScene(nugscn_s *);
+    i32 IsEditable(i32);
+    LevelEditor();
+    i32 Load(char *, variptr_u *, variptr_u *, i32);
+    i32 LoadState(variptr_u *, variptr_u *, variptr_u *, variptr_u *, variptr_u *, variptr_u *);
+    void ProcessEvenWhenPaused(ThingProcessData *) override;
+    i32 ReadStream(EdFileInputStream &);
+    void RegisterEditor(BaseEditor &);
+    void Reset();
+    i32 Save();
+    i32 SaveState(i32, variptr_u *, variptr_u *);
+    i32 SaveState(variptr_u *, variptr_u *);
+    void SetNextMenu(eduimenu_s *);
+    void SetPadText(i32, char *);
+    void SetSaveFilename(char *);
+    i32 WriteStream(EdFileOutputStream &);
+};
+DECOMP_ASSERT(offsetof(LevelEditor, reset_pending) == 0x2a0, "LevelEditor reset_pending offset");
+DECOMP_ASSERT(offsetof(LevelEditor, destroying_objects) == 0x299, "LevelEditor destruction flag offset");
+DECOMP_ASSERT(offsetof(LevelEditor, editable_scene_count) == 0x29c, "LevelEditor editable scene count offset");
+DECOMP_ASSERT(offsetof(LevelEditor, scenes) == 0x2a4, "LevelEditor scenes offset");
+DECOMP_ASSERT(offsetof(LevelEditor, save_filename) == 0x944, "LevelEditor save filename offset");
+DECOMP_ASSERT(offsetof(LevelEditor, text_buffer) == 0xa5c, "LevelEditor text buffer offset");
+DECOMP_ASSERT(offsetof(LevelEditor, info_text) == 0xe60, "LevelEditor info text offset");
+DECOMP_ASSERT(offsetof(LevelEditor, pad_text) == 0x1014, "LevelEditor pad text offset");
+DECOMP_ASSERT(sizeof(LevelEditor) == 0x10a8, "LevelEditor ABI");
+DECOMP_ASSERT(offsetof(LevelEditor, current_led_file) == 0xa4c, "LevelEditor current LED file offset");
 struct TELEPORT_s {
     char name[0x40];
     struct nugspline_s *path;

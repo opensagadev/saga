@@ -60,7 +60,7 @@ static inline i16 NuASin(f32 sin) {
 
 /// @brief The sine lookup table
 /// @details The sine lookup table is a table of the sine function for the angles 0 to 2π.
-extern f32 NuTrigTable[NUTRIGTABLE_COUNT];
+extern f32 NuTrigTable[];
 
 #define NU_SIN_LUT(ang) NuTrigTable[(i32)(ang) >> 1 & 0x7fff]
 #define NU_COS_LUT(ang) NuTrigTable[((i32)(ang) + NUANG_90DEG) >> 1 & 0x7fff]

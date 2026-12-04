@@ -51,14 +51,8 @@ struct EDAIPATHNODE_s {
     char name[0x10];
     NUVEC position;
     f32 radius;
-    union {
-        f32 lower_height;
-        f32 height_min;
-    };
-    union {
-        f32 upper_height;
-        f32 height_max;
-    };
+    f32 lower_height;
+    f32 upper_height;
     union {
         u8 unknown_030[0x90 - 0x30];
         EDAIPATHCNX_s connections[8];

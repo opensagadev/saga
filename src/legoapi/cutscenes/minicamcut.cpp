@@ -56,6 +56,19 @@
 #include "nu2api/nu3d/nupostparams.h"
 #include "legoapi/characters/motion/camera.h"
 
+NUVEC *ObstacleCamCutCamPtr = NULL;
+NUVEC *ObstacleCamCutTgtPtr = NULL;
+i32 ObstacleCamBorders = 0;
+i32 ObstacleCamHoldUntilPlayersMove = 0;
+u8 ObstacleCamAlwaysSnapAngles = 0;
+u16 ObstacleCamRotZ = 0;
+f32 ObstacleCamBlendOutTime = 0.0f;
+f32 ObstacleCamBlendInTime = 0.0f;
+f32 ObstacleCamTime = 0.0f;
+f32 ObstacleCamEnd = 0.0f;
+f32 ObstacleCamStart = 0.0f;
+nugspline_s *ObstacleCamSpl = NULL;
+
 MINICAM_s MiniCam = {};
 
 nugspline_s ObstacleCamCutSpline;
