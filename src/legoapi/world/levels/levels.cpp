@@ -1935,7 +1935,7 @@ void LoadAreaCharacters() {
                     if (icon_time < icon_end_time) {
                         f32 alpha = 1.0f;
                         f32 x = -icon_x;
-                        if (!(icon_time >= 0.6f)) {
+                        if (icon_time < 0.6f) {
                             const f32 progress = icon_time / 0.6f;
                             const i32 angle = static_cast<i32>(progress * 16384.0f);
                             x = -(NuTrigTable[(angle >> 1) & 0x7fff] * -0.3f + icon_travel);
