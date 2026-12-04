@@ -5068,8 +5068,30 @@ static i32 Action_SetCircleDirection(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s 
 }
 
 static void AIMoveFindDivertNode(AIPATH *path, AIPACKET *packet, NUVEC *destination) {
-    if (path->special_route_count != 0 &&
-        (packet->navigation_flags & AIPACKET_NAVIGATION_FLAG_USE_SPECIAL_ROUTES) != 0) {
+    if (path->special_route_count == 0 ||
+        (packet->navigation_flags & AIPACKET_NAVIGATION_FLAG_USE_SPECIAL_ROUTES) == 0) {
+        if (packet->divert_node_index >= path->node_count) {
+            packet->divert_node_index = 0xff;
+        }
+        if (packet->divert_search_index >= path->node_count) {
+            packet->divert_search_index = 0;
+        }
+        f32 nearest = FLT_MAX;
+        if (packet->divert_node_index < path->node_count) {
+            nearest = NuVecDistSqr(&path->nodes[packet->divert_node_index].position, destination, NULL);
+        }
+        for (i32 index = 0; index < 4; ++index) {
+            f32 distance = NuVecDistSqr(&path->nodes[packet->divert_search_index].position, destination, NULL);
+            if (distance < nearest) {
+                nearest = distance;
+                packet->divert_node_index = packet->divert_search_index;
+            }
+            ++packet->divert_search_index;
+            if (packet->divert_search_index > path->node_count) {
+                packet->divert_search_index = 0;
+            }
+        }
+    } else {
         AIPATHNODELINK *links = path->special_routes;
         if (packet->divert_node_index >= path->node_count) {
             packet->divert_node_index = 0xff;
@@ -5097,28 +5119,6 @@ static void AIMoveFindDivertNode(AIPATH *path, AIPACKET *packet, NUVEC *destinat
             }
             if (packet->divert_search_index == initial_index) {
                 break;
-            }
-        }
-    } else {
-        if (packet->divert_node_index >= path->node_count) {
-            packet->divert_node_index = 0xff;
-        }
-        if (packet->divert_search_index >= path->node_count) {
-            packet->divert_search_index = 0;
-        }
-        f32 nearest = FLT_MAX;
-        if (packet->divert_node_index < path->node_count) {
-            nearest = NuVecDistSqr(&path->nodes[packet->divert_node_index].position, destination, NULL);
-        }
-        for (i32 index = 0; index < 4; ++index) {
-            f32 distance = NuVecDistSqr(&path->nodes[packet->divert_search_index].position, destination, NULL);
-            if (distance < nearest) {
-                nearest = distance;
-                packet->divert_node_index = packet->divert_search_index;
-            }
-            ++packet->divert_search_index;
-            if (packet->divert_search_index > path->node_count) {
-                packet->divert_search_index = 0;
             }
         }
     }
