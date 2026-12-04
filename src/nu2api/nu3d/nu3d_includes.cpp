@@ -19430,6 +19430,36 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
         }
     }
 
+static i32 DisplayListSelectSpecialLod(const f32 *clip_range, f32 distance_sqr) {
+    i32 lod = 0;
+    if (nurndr_force_lod != 0) {
+        do {
+            ++lod;
+        } while (clip_range[lod] != 0.0f && lod != nurndr_force_lod);
+    } else {
+        while (distance_sqr < clip_range[lod])
+            ++lod;
+    }
+    return lod;
+}
+
+static f32 DisplayListFadeAlpha(f32 fade_start, f32 fade_end, f32 distance_sqr) {
+    f32 alpha = 1.0f;
+    if (fade_end > fade_start) {
+        if (distance_sqr > fade_start * fade_start) {
+            alpha = (fade_end - NuFsqrt(distance_sqr)) / (fade_end - fade_start);
+            alpha = alpha >= 0.0f ? alpha : 0.0f;
+        }
+    } else {
+        if (distance_sqr <= fade_end * fade_end)
+            return 0.0f;
+        alpha = (NuFsqrt(distance_sqr) - fade_end) / (fade_start - fade_end);
+        if (alpha > 1.0f)
+            alpha = 1.0f;
+    }
+    return alpha;
+}
+
     i32 NuDisplayListRndrSpecial(nuhspecial_s *special_handle, NUMTX *mtx, i32 skinned, NUMTX *skin_matrices,
                                  DEFORMERWEIGHTSARRAY *blend_values) {
         (void)skinned;
@@ -19470,32 +19500,13 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
         if (special->clip_range[0] == 0.0f) {
             clip_object = special->clip_objects;
         } else {
-            i32 lod = 0;
-            if (nurndr_force_lod != 0) {
-                do {
-                    ++lod;
-                } while (special->clip_range[lod] != 0.0f && lod != nurndr_force_lod);
-            } else {
-                while (distance_sqr < special->clip_range[lod])
-                    ++lod;
-            }
-            clip_object = &special->clip_objects[lod];
+            clip_object = &special->clip_objects[DisplayListSelectSpecialLod(special->clip_range, distance_sqr)];
         }
 
         f32 distance_alpha = 1.0f;
         if (scene->fade_ranges != NULL && (scene->visibility_flags[special->instance_ix] & 0x40) != 0) {
-            const f32 fade_end = scene->fade_ranges[special->instance_ix * 2 + 1];
-            const f32 fade_start = scene->fade_ranges[special->instance_ix * 2];
-            if (fade_end <= fade_start) {
-                if (distance_sqr <= fade_end * fade_end)
-                    return 0;
-                distance_alpha = (NuFsqrt(distance_sqr) - fade_end) / (fade_start - fade_end);
-                if (distance_alpha > 1.0f)
-                    distance_alpha = 1.0f;
-            } else if (!(distance_sqr <= fade_start * fade_start)) {
-                distance_alpha = (fade_end - NuFsqrt(distance_sqr)) / (fade_end - fade_start);
-                distance_alpha = distance_alpha >= 0.0f ? distance_alpha : 0.0f;
-            }
+            distance_alpha = DisplayListFadeAlpha(scene->fade_ranges[special->instance_ix * 2],
+                                                  scene->fade_ranges[special->instance_ix * 2 + 1], distance_sqr);
             if (distance_alpha == 0.0f)
                 return 0;
         }
@@ -19515,11 +19526,8 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
                     material = replacement;
             }
             for (; material != NULL; material = material->next) {
-                NUDISPLAYLIST *list = material->display_list;
-                if (list == NULL)
-                    continue;
-                NUDISPLAYLISTITEM *geometry = scene->items + clip_object->indices[i];
                 if (clip_state != 0) {
+                    NUDISPLAYLIST *list = material->display_list;
                     NUDLDLISTSCENE *material_scene = list->dlist;
                     material_scene->flags |= NUDL_SCENE_FLAG_CLIP_MATERIALS;
                     const i32 used_material = list->mtl_id;
@@ -19530,6 +19538,7 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
                     DisplayListUpdateRenderState(list, &render_state);
                     const i32 shadow_caster =
                         (scene->visibility_flags[special->instance_ix] & 0x20) != 0 && nuspecial_reflection == 0;
+                    NUDISPLAYLISTITEM *geometry = scene->items + clip_object->indices[i];
                     DisplayListProcessGeometry(material, list, geometry, clip_object->indices[i], mtx, &transform_packet,
                                                skin_matrices, blend_values, distance_alpha, shadow_caster);
                 }
@@ -19551,7 +19560,7 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
                             item->next = material;
                             shadow_list->items = item + 1;
                             DisplayListUpdateRenderStateShadow(shadow_list, &render_state.state);
-                            geometry = scene->items + clip_object->indices[i];
+                            NUDISPLAYLISTITEM *geometry = scene->items + clip_object->indices[i];
                             DisplayListProcessGeometry(material, shadow_list, geometry, clip_object->indices[i], mtx,
                                                        &transform_packet, skin_matrices, blend_values, distance_alpha,
                                                        1);
