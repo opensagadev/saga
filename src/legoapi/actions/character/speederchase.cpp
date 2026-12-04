@@ -39,7 +39,7 @@
 #include "legoapi/gizmo/object/gizmoblowups.h"
 
 static i32 snaphack[2];
-static i32 snaphacktimer[2];
+static f32 snaphacktimer[2];
 
 SPEEDERCHASEANETPACKET_s *speederchasea_netpacket;
 
@@ -101,7 +101,7 @@ void SpeederChaseA_Init(WORLDINFO_s *world) {
 
     snaphack[1] = 0;
     snaphack[0] = 0;
-    snaphacktimer[1] = 0;
+    snaphacktimer[1] = 0.0f;
     reinterpret_cast<u8 *>(LevSfxFlag)[0] = 0;
     reinterpret_cast<u8 *>(LevSfxFlag)[1] = 0;
     reinterpret_cast<u8 *>(LevSfxFlag)[2] = 0;
@@ -111,7 +111,7 @@ void SpeederChaseA_Init(WORLDINFO_s *world) {
     reinterpret_cast<u8 *>(LevSfxFlag)[6] = 0;
     reinterpret_cast<u8 *>(LevSfxFlag)[7] = 0;
     reinterpret_cast<u8 *>(LevSfxFlag)[8] = 0;
-    snaphacktimer[0] = 0;
+    snaphacktimer[0] = 0.0f;
 
     GIZOBSTACLE_s *obstacle = GizObstacle_FindByName(world->giz_obstacle_sys, "RAISEPLAT");
     if (obstacle != NULL) {
@@ -435,7 +435,7 @@ i32 Action_SpeederBeingChased(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_
             } else if (processor->action_timer < 0.0f) {
                 processor->action_timer = 0.0f;
             press_jump:
-                object->pad_gamepad->buttons_down_08 |= GAMEPAD_JUMP;
+                object->pad_gamepad->buttons_pressed |= GAMEPAD_JUMP;
             }
             break;
         case 2:
@@ -461,7 +461,7 @@ i32 Action_SpeederBeingChased(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_
                     const f32 random = NuRandFloat();
                     processor->action_timer = shoot_interval * 0.5f + random * speeder_shootrate;
                     if (can_fire != 0)
-                        object->pad_gamepad->buttons_down_08 |= GAMEPAD_ACTION;
+                        object->pad_gamepad->buttons_pressed |= GAMEPAD_ACTION;
                 }
             }
             break;

@@ -544,7 +544,7 @@ void ManageGameObjects() {
                         if (WORLD->current_level == PODSPRINTA_LDATA)
                             other = GetOtherActivePlayer(object);
                         if (other != NULL) {
-                            object->ai_update_position = object->apiobj.position = object->apiobj.start_position =
+                            object->saved_position = object->apiobj.position = object->apiobj.start_position =
                                 other->apiobj.position;
                             GameObjectOrigin(object);
                             object->apiobj.velocity = other->apiobj.velocity;
@@ -606,13 +606,13 @@ void ManageGameObjects() {
                     } else {
                         AICREATURE *creature = &WORLD->ai_sys->creatures[object->ai.field_0x134];
                         if (!(object->respawnable)) {
-                            u32 limit = object->ai_respawn_count + 1;
+                            u32 limit = object->ai.respawn_count + 1;
                             if (creature->max_respawn_count != -1 && object->ai.respawn_locator == NULL)
                                 limit = creature->min_respawn_count +
                                         (Game.difficulty - 1) *
                                             (creature->max_respawn_count - creature->min_respawn_count) / 9 +
                                         1;
-                            if (limit <= object->ai_respawn_count) {
+                            if (limit <= object->ai.respawn_count) {
                                 object->apiobj.character = 0;
                                 object->ai.reset_mode = 4;
                                 continue;
@@ -630,7 +630,7 @@ void ManageGameObjects() {
                         object->apiobj.character = 0;
                         object->ai.reset_mode = 1;
                         f32 blend = 1.0f - (static_cast<f32>(static_cast<u32>(Game.difficulty)) - 1.0f) / 9.0f;
-                        object->ai_spawn_delay =
+                        object->ai.spawn_delay =
                             creature->max_respawn_time * blend + creature->min_respawn_time * (1.0f - blend);
                     }
                     continue;
@@ -663,7 +663,7 @@ void ManageGameObjects() {
                                         } else if (creature->count > 1 && creature->start_stagger > 0.0f &&
                                                    object->ai.group_member_index != 0) {
                                             object->ai.reset_mode = 1;
-                                            object->ai_spawn_delay =
+                                            object->ai.spawn_delay =
                                                 static_cast<f32>(static_cast<u32>(object->ai.group_member_index)) *
                                                 creature->start_stagger;
                                         } else {
@@ -688,14 +688,14 @@ void ManageGameObjects() {
                             if (player == NULL || (player->apiobj.ai_area_mask & mask) == 0 ||
                                 Game.difficulty < creature->activation_difficulty) {
                                 if (creature->count > 1 && (!(creature->start_stagger <= 0.0f)))
-                                    object->ai_spawn_delay =
+                                    object->ai.spawn_delay =
                                         static_cast<f32>(static_cast<u32>(object->ai.group_member_index)) *
                                         creature->start_stagger;
                                 continue;
                             }
                         }
-                        object->ai_spawn_delay -= FRAMETIME;
-                        if (!(object->ai_spawn_delay <= 0.0f))
+                        object->ai.spawn_delay -= FRAMETIME;
+                        if (!(object->ai.spawn_delay <= 0.0f))
                             continue;
                         if (group != NULL) {
                             AILOCATOR *locator = object->ai.locator;
@@ -704,7 +704,7 @@ void ManageGameObjects() {
                                 APIOBJECT *member = group->members[j];
                                 if (member != NULL) {
                                     GameObject_s *target = member->objptr;
-                                    target->ai_spawn_delay = 0.0f;
+                                    target->ai.spawn_delay = 0.0f;
                                     target->ai.respawn_locator = respawn_locator;
                                     target->ai.locator = locator;
                                     ResetAICreature(target, WORLD->ai_sys);
@@ -717,7 +717,7 @@ void ManageGameObjects() {
                             group->is_in_formation = 0;
                             object->ai.group->is_reversed = 0;
                         } else {
-                            object->ai_spawn_delay = 0.0f;
+                            object->ai.spawn_delay = 0.0f;
                             if (!(object->id != id_PKDROID)) {
                                 ResetAICreature(object, system);
                                 SpawnCreatureFromCrate(object, 3.0f, 0.0f);
@@ -729,10 +729,10 @@ void ManageGameObjects() {
                     continue;
                 }
                 if (object->ai.reset_mode == 1) {
-                    object->ai_spawn_delay -= FRAMETIME;
-                    if (object->ai_spawn_delay <= 0.0f) {
+                    object->ai.spawn_delay -= FRAMETIME;
+                    if (object->ai.spawn_delay <= 0.0f) {
                         object->ai.reset_mode = 2;
-                        object->ai_spawn_delay = 0.0f;
+                        object->ai.spawn_delay = 0.0f;
                         object->apiobj.character = 1;
                     }
                     continue;
@@ -1403,7 +1403,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
         const u32 authoritative_position_flags =
             APIOBJECT_MOTION_FLAG_AI_CONTROLLED | APIOBJECT_STATE_FLAG_IGNORE_DOORS;
         if ((object->apiobj.field_0x1f4 & authoritative_position_flags) == APIOBJECT_MOTION_FLAG_AI_CONTROLLED) {
-            object->apiobj.position = object->ai_update_position;
+            object->apiobj.position = object->saved_position;
         }
     }
 
@@ -1559,7 +1559,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
                 FRAMETIME = object->ai_elapsed_time;
                 TerrainPlayer(object);
 
-                object->ai_update_position = object->apiobj.position;
+                object->saved_position = object->apiobj.position;
 
                 const f32 vertical_displacement = object->apiobj.position.y - object->apiobj.start_position.y;
                 object->vertical_velocity = NuFdiv(vertical_displacement, object->ai_elapsed_time);
@@ -1633,7 +1633,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
         if (TimingBarSet == 2)
             TBOPENFN("TA", 2);
         TerrainPlayer(object);
-        object->ai_update_position = object->apiobj.position;
+        object->saved_position = object->apiobj.position;
         const f32 vertical_displacement = object->apiobj.position.y - object->apiobj.start_position.y;
         object->vertical_velocity = NuFdiv(vertical_displacement, object->ai_elapsed_time);
         AnimatePlayer(object);
@@ -2153,7 +2153,7 @@ void KillParts(GameObject_s *object, i32 animation, i32 excluded_layer, i32 mode
         }
     }
 
-    if ((object->apiobj.character_data->flags & 1) != 0 && VehicleArea != 0 &&
+    if (object->apiobj.character_data->has_scene_element && VehicleArea != 0 &&
         (object->apiobj.character_data->model_flags & 0x2000) != 0 &&
         object->apiobj.character_data->game_character->field_0x28 > 0.0f) {
         nuhspecial_s *special = CharScene_FindHSpecial(WORLD, object->id);
@@ -2514,8 +2514,8 @@ i32 KillGameObject(GameObject_s *object, i32 requested_reason, i32) {
                             ((creature->max_respawn_count - creature->min_respawn_count) * (Game.difficulty - 1)) / 9 +
                             1;
                     else
-                        limit = object->ai_respawn_count + 1;
-                    respawn = limit > object->ai_respawn_count;
+                        limit = object->ai.respawn_count + 1;
+                    respawn = limit > object->ai.respawn_count;
                     remove = !respawn;
                 }
             } else {
@@ -2528,13 +2528,13 @@ i32 KillGameObject(GameObject_s *object, i32 requested_reason, i32) {
         } else if (respawn && (creature != NULL)) {
             object->apiobj.character = 0;
             object->ai.reset_mode = 1;
-            object->ai_spawn_delay = 1.0f - (static_cast<f32>(static_cast<u32>(Game.difficulty)) - 1.0f) / 9.0f;
+            object->ai.spawn_delay = 1.0f - (static_cast<f32>(static_cast<u32>(Game.difficulty)) - 1.0f) / 9.0f;
             if (creature->min_respawn_time > 0.0f && creature->max_respawn_time > 0.0f)
-                object->ai_spawn_delay = creature->max_respawn_time * object->ai_spawn_delay +
-                                         creature->min_respawn_time * (1.0f - object->ai_spawn_delay);
+                object->ai.spawn_delay = creature->max_respawn_time * object->ai.spawn_delay +
+                                         creature->min_respawn_time * (1.0f - object->ai.spawn_delay);
             else {
                 const f32 random_fraction = static_cast<f32>(qrand()) * (1.0f / 65535.0f);
-                object->ai_spawn_delay = (random_fraction + random_fraction) * object->ai_spawn_delay;
+                object->ai.spawn_delay = (random_fraction + random_fraction) * object->ai.spawn_delay;
             }
         } else {
             object->field_0x101c = 1.0f;

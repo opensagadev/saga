@@ -335,14 +335,14 @@ i32 ReadPad(i32 port) {
     gamepad->right_directions = 0;
     gamepad->previous_right_directions = 0;
     gamepad->buttons_held = 0;
-    gamepad->buttons_down_08 = 0;
+    gamepad->buttons_pressed = 0;
 
     if (pad == NULL || NuPadRead(pad) == 0 || input_mode == 1) {
         return result;
     }
 
     if (input_mode == 3) {
-        gamepad->buttons_down_08 |= pad->digital_buttons_pressed & GAMEPAD_START;
+        gamepad->buttons_pressed |= pad->digital_buttons_pressed & GAMEPAD_START;
         return 3;
     }
 
@@ -381,7 +381,7 @@ i32 ReadPad(i32 port) {
     gamepad->unknown_20 = gamepad->right_directions;
     gamepad->input_state = 1;
 
-    gamepad->buttons_down_08 = pad->digital_buttons_pressed;
+    gamepad->buttons_pressed = pad->digital_buttons_pressed;
     gamepad->buttons_held = pad->digital_buttons;
     pActivePad = gamepad->pad;
     return 2;

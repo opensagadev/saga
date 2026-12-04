@@ -682,7 +682,7 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
             if (NuVecDistSqr(&api.position, hook, NULL) < 0.01f || object->context_animation_timer >= 5.0f) {
                 StartJump(object, 6);
                 PlaySfx("GrapDetach", &api.collision_position);
-                if (api.player_controlled)
+                if (static_cast<i8>(api.flags_low) < 0)
                     Hint_SetComplete(0x262);
                 u16 angle = NuAtan2D(destination->x - api.position.x, destination->z - api.position.z);
                 api.field_0x276 = angle;
@@ -725,7 +725,7 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
             if (difference < 0)
                 difference = -difference;
             i32 half = static_cast<i32>(difference * 0.5f);
-            u16 axis = start_angle > 0x8000 ? start_angle + half : start_angle - half;
+            u16 axis = start_angle <= 0x8000 ? start_angle - half : start_angle + half;
             NUVEC offset = zipup->rider_start_offset;
             NuVecRotateY(&offset, &offset, static_cast<u16>(-axis));
             f32 phase = object->context_animation_timer / 1.5f * 32768.0f;
@@ -788,7 +788,7 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
             object->context_variant_flags |= 1;
         return;
     }
-    if ((api.flags_low & 0x80) != 0)
+    if (api.player_controlled)
         Hint_SetComplete(0x262);
     object->field_0x788 = zipup;
     object->character_context = 0x47;

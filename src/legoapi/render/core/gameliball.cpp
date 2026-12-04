@@ -17882,94 +17882,91 @@ NUVEC TerCrossProduct(NUVEC *a, NUVEC *b) {
 }
 
 void TerrDraw(tertype *terrain, i16 index) {
-    TERRAIN_DEBUG_RECORD *record = reinterpret_cast<TERRAIN_DEBUG_RECORD *>(terrain);
     i32 colour = (index & 0x80) + (static_cast<u8>(index * 64) << 8);
-    if (!(record->normals[1].y > 65535.0f)) {
+    if (!(terrain->normals[1].y > 65535.0f)) {
         for (i32 i = 0; i < 2; ++i) {
             f32 t = static_cast<f32>(i);
             NUVEC *origin = &CurTerr->groups[index].origin;
-            NuRndrLine3dDbg(origin->x + record->vertices[0].x + (record->vertices[1].x - record->vertices[0].x) * t,
-                            origin->y + record->vertices[0].y + (record->vertices[1].y - record->vertices[0].y) * t,
-                            origin->z + record->vertices[0].z + (record->vertices[1].z - record->vertices[0].z) * t,
-                            origin->x + record->vertices[2].x + (record->vertices[3].x - record->vertices[2].x) * t,
-                            origin->y + record->vertices[2].y + (record->vertices[3].y - record->vertices[2].y) * t,
-                            origin->z + record->vertices[2].z + (record->vertices[3].z - record->vertices[2].z) * t,
+            NuRndrLine3dDbg(origin->x + terrain->vectors[0].x + (terrain->vectors[1].x - terrain->vectors[0].x) * t,
+                            origin->y + terrain->vectors[0].y + (terrain->vectors[1].y - terrain->vectors[0].y) * t,
+                            origin->z + terrain->vectors[0].z + (terrain->vectors[1].z - terrain->vectors[0].z) * t,
+                            origin->x + terrain->vectors[2].x + (terrain->vectors[3].x - terrain->vectors[2].x) * t,
+                            origin->y + terrain->vectors[2].y + (terrain->vectors[3].y - terrain->vectors[2].y) * t,
+                            origin->z + terrain->vectors[2].z + (terrain->vectors[3].z - terrain->vectors[2].z) * t,
                             colour);
         }
         for (i32 i = 0; i < 2; ++i) {
             f32 t = static_cast<f32>(i);
             NUVEC *origin = &CurTerr->groups[index].origin;
-            NuRndrLine3dDbg(origin->x + record->vertices[0].x + (record->vertices[2].x - record->vertices[0].x) * t,
-                            origin->y + record->vertices[0].y + (record->vertices[2].y - record->vertices[0].y) * t,
-                            origin->z + record->vertices[0].z + (record->vertices[2].z - record->vertices[0].z) * t,
-                            origin->x + record->vertices[1].x + (record->vertices[3].x - record->vertices[1].x) * t,
-                            origin->y + record->vertices[1].y + (record->vertices[3].y - record->vertices[1].y) * t,
-                            origin->z + record->vertices[1].z + (record->vertices[3].z - record->vertices[1].z) * t,
+            NuRndrLine3dDbg(origin->x + terrain->vectors[0].x + (terrain->vectors[2].x - terrain->vectors[0].x) * t,
+                            origin->y + terrain->vectors[0].y + (terrain->vectors[2].y - terrain->vectors[0].y) * t,
+                            origin->z + terrain->vectors[0].z + (terrain->vectors[2].z - terrain->vectors[0].z) * t,
+                            origin->x + terrain->vectors[1].x + (terrain->vectors[3].x - terrain->vectors[1].x) * t,
+                            origin->y + terrain->vectors[1].y + (terrain->vectors[3].y - terrain->vectors[1].y) * t,
+                            origin->z + terrain->vectors[1].z + (terrain->vectors[3].z - terrain->vectors[1].z) * t,
                             colour);
         }
     }
     NUVEC *origin = &CurTerr->groups[index].origin;
-    f32 z = origin->z + record->vertices[0].z;
-    f32 y = origin->y + record->vertices[0].y;
-    f32 x = origin->x + record->vertices[0].x;
-    NuRndrLine3dDbg(x, y, z, x + record->normals[0].x * 0.4f, y + record->normals[0].y * 0.4f,
-                    z + record->normals[0].z * 0.4f, colour);
-    if (record->normals[1].y < 65536.0f) {
+    f32 z = origin->z + terrain->vectors[0].z;
+    f32 y = origin->y + terrain->vectors[0].y;
+    f32 x = origin->x + terrain->vectors[0].x;
+    NuRndrLine3dDbg(x, y, z, x + terrain->normals[0].x * 0.4f, y + terrain->normals[0].y * 0.4f,
+                    z + terrain->normals[0].z * 0.4f, colour);
+    if (terrain->normals[1].y < 65536.0f) {
         origin = &CurTerr->groups[index].origin;
-        z = origin->z + record->vertices[3].z;
-        y = origin->y + record->vertices[3].y;
-        x = origin->x + record->vertices[3].x;
-        NuRndrLine3dDbg(x, y, z, x + record->normals[1].x * 0.4f, y + record->normals[1].y * 0.4f,
-                        z + record->normals[1].z * 0.4f, colour);
+        z = origin->z + terrain->vectors[3].z;
+        y = origin->y + terrain->vectors[3].y;
+        x = origin->x + terrain->vectors[3].x;
+        NuRndrLine3dDbg(x, y, z, x + terrain->normals[1].x * 0.4f, y + terrain->normals[1].y * 0.4f,
+                        z + terrain->normals[1].z * 0.4f, colour);
     }
 }
 
 void TerrDrawSitu(tertype *terrain, terrsitu_s *situation) {
-    TERRAIN_DEBUG_RECORD *record = reinterpret_cast<TERRAIN_DEBUG_RECORD *>(terrain);
     NUVEC *origin = reinterpret_cast<NUVEC *>(situation);
-    if (record->normals[1].y > 65535.0f) {
+    if (terrain->normals[1].y > 65535.0f) {
         for (i32 i = 0; i < 2; ++i) {
             f32 t = static_cast<f32>(i);
             NuRndrLine3dDbg(
-                origin->x + record->vertices[0].x, origin->y + record->vertices[0].y, origin->z + record->vertices[0].z,
-                origin->x + record->vertices[1].x + (record->vertices[2].x - record->vertices[1].x) * t,
-                origin->y + record->vertices[1].y + (record->vertices[2].y - record->vertices[1].y) * t,
-                origin->z + record->vertices[1].z + (record->vertices[2].z - record->vertices[1].z) * t, 0x003f7f80);
+                origin->x + terrain->vectors[0].x, origin->y + terrain->vectors[0].y, origin->z + terrain->vectors[0].z,
+                origin->x + terrain->vectors[1].x + (terrain->vectors[2].x - terrain->vectors[1].x) * t,
+                origin->y + terrain->vectors[1].y + (terrain->vectors[2].y - terrain->vectors[1].y) * t,
+                origin->z + terrain->vectors[1].z + (terrain->vectors[2].z - terrain->vectors[1].z) * t, 0x003f7f80);
         }
         for (i32 i = 0; i < 2; ++i) {
             f32 t = static_cast<f32>(i);
             NuRndrLine3dDbg(
-                origin->x + record->vertices[1].x, origin->y + record->vertices[1].y, origin->z + record->vertices[1].z,
-                origin->x + record->vertices[0].x + (record->vertices[2].x - record->vertices[0].x) * t,
-                origin->y + record->vertices[0].y + (record->vertices[2].y - record->vertices[0].y) * t,
-                origin->z + record->vertices[0].z + (record->vertices[2].z - record->vertices[0].z) * t, 0x003f7f80);
+                origin->x + terrain->vectors[1].x, origin->y + terrain->vectors[1].y, origin->z + terrain->vectors[1].z,
+                origin->x + terrain->vectors[0].x + (terrain->vectors[2].x - terrain->vectors[0].x) * t,
+                origin->y + terrain->vectors[0].y + (terrain->vectors[2].y - terrain->vectors[0].y) * t,
+                origin->z + terrain->vectors[0].z + (terrain->vectors[2].z - terrain->vectors[0].z) * t, 0x003f7f80);
         }
     } else {
         for (i32 i = 0; i < 2; ++i) {
             f32 t = static_cast<f32>(i);
-            NuRndrLine3dDbg(origin->x + record->vertices[0].x + (record->vertices[1].x - record->vertices[0].x) * t,
-                            origin->y + record->vertices[0].y + (record->vertices[1].y - record->vertices[0].y) * t,
-                            origin->z + record->vertices[0].z + (record->vertices[1].z - record->vertices[0].z) * t,
-                            origin->x + record->vertices[2].x + (record->vertices[3].x - record->vertices[2].x) * t,
-                            origin->y + record->vertices[2].y + (record->vertices[3].y - record->vertices[2].y) * t,
-                            origin->z + record->vertices[2].z + (record->vertices[3].z - record->vertices[2].z) * t,
+            NuRndrLine3dDbg(origin->x + terrain->vectors[0].x + (terrain->vectors[1].x - terrain->vectors[0].x) * t,
+                            origin->y + terrain->vectors[0].y + (terrain->vectors[1].y - terrain->vectors[0].y) * t,
+                            origin->z + terrain->vectors[0].z + (terrain->vectors[1].z - terrain->vectors[0].z) * t,
+                            origin->x + terrain->vectors[2].x + (terrain->vectors[3].x - terrain->vectors[2].x) * t,
+                            origin->y + terrain->vectors[2].y + (terrain->vectors[3].y - terrain->vectors[2].y) * t,
+                            origin->z + terrain->vectors[2].z + (terrain->vectors[3].z - terrain->vectors[2].z) * t,
                             0xffff7f80);
         }
         for (i32 i = 0; i < 2; ++i) {
             f32 t = static_cast<f32>(i);
-            NuRndrLine3dDbg(origin->x + record->vertices[0].x + (record->vertices[2].x - record->vertices[0].x) * t,
-                            origin->y + record->vertices[0].y + (record->vertices[2].y - record->vertices[0].y) * t,
-                            origin->z + record->vertices[0].z + (record->vertices[2].z - record->vertices[0].z) * t,
-                            origin->x + record->vertices[1].x + (record->vertices[3].x - record->vertices[1].x) * t,
-                            origin->y + record->vertices[1].y + (record->vertices[3].y - record->vertices[1].y) * t,
-                            origin->z + record->vertices[1].z + (record->vertices[3].z - record->vertices[1].z) * t,
+            NuRndrLine3dDbg(origin->x + terrain->vectors[0].x + (terrain->vectors[2].x - terrain->vectors[0].x) * t,
+                            origin->y + terrain->vectors[0].y + (terrain->vectors[2].y - terrain->vectors[0].y) * t,
+                            origin->z + terrain->vectors[0].z + (terrain->vectors[2].z - terrain->vectors[0].z) * t,
+                            origin->x + terrain->vectors[1].x + (terrain->vectors[3].x - terrain->vectors[1].x) * t,
+                            origin->y + terrain->vectors[1].y + (terrain->vectors[3].y - terrain->vectors[1].y) * t,
+                            origin->z + terrain->vectors[1].z + (terrain->vectors[3].z - terrain->vectors[1].z) * t,
                             0xffff7f80);
         }
     }
 }
 
 void TerrDrawPlat(tertype *terrain, i16 index) {
-    TERRAIN_DEBUG_RECORD *record = reinterpret_cast<TERRAIN_DEBUG_RECORD *>(terrain);
     TERRAIN_PLATFORM *platform = &CurTerr->platforms[CurTerr->groups[index].scene_index];
     if (platform->scene_transform != NULL) {
         if (!(platform->flags & TERRAIN_PLATFORM_FLAG_DISPLAY_LIST_BACKED)) {
@@ -17979,27 +17976,27 @@ void TerrDrawPlat(tertype *terrain, i16 index) {
             return;
     }
     NUVEC4 points[5];
-    points[0].x = record->vertices[0].x;
-    points[0].y = record->vertices[0].y;
-    points[0].z = record->vertices[0].z;
+    points[0].x = terrain->vectors[0].x;
+    points[0].y = terrain->vectors[0].y;
+    points[0].z = terrain->vectors[0].z;
     points[0].w = 0.0f;
-    points[1].x = record->vertices[1].x;
-    points[1].y = record->vertices[1].y;
-    points[1].z = record->vertices[1].z;
+    points[1].x = terrain->vectors[1].x;
+    points[1].y = terrain->vectors[1].y;
+    points[1].z = terrain->vectors[1].z;
     points[1].w = 0.0f;
-    points[2].x = record->vertices[2].x;
-    points[2].y = record->vertices[2].y;
-    points[2].z = record->vertices[2].z;
+    points[2].x = terrain->vectors[2].x;
+    points[2].y = terrain->vectors[2].y;
+    points[2].z = terrain->vectors[2].z;
     points[2].w = 0.0f;
-    points[3].x = record->vertices[3].x;
-    points[3].y = record->vertices[3].y;
-    points[3].z = record->vertices[3].z;
+    points[3].x = terrain->vectors[3].x;
+    points[3].y = terrain->vectors[3].y;
+    points[3].z = terrain->vectors[3].z;
     points[3].w = 0.0f;
     NUVEC4 &normal = points[4];
-    normal.x = record->normals[0].x * 0.4f;
-    normal.y = record->normals[0].y * 0.4f;
-    normal.z = record->normals[0].z * 0.4f;
-    i32 colour = static_cast<i8>(record->unknown_60[2]) < 0 ? 0x0000ffff : 0x00ff0000;
+    normal.x = terrain->normals[0].x * 0.4f;
+    normal.y = terrain->normals[0].y * 0.4f;
+    normal.z = terrain->normals[0].z * 0.4f;
+    i32 colour = static_cast<i8>(terrain->flags) < 0 ? 0x0000ffff : 0x00ff0000;
     normal.w = 0.0f;
     if (platform->flags & TERRAIN_PLATFORM_FLAG_ROTATING) {
         NuVec4MtxTransformVU0(&points[0], &points[0], static_cast<NUMTX *>(platform->scene_object));
@@ -18017,7 +18014,7 @@ void TerrDrawPlat(tertype *terrain, i16 index) {
             static_cast<NUMTX *>(CurTerr->platforms[CurTerr->groups[index].scene_index].scene_object));
     }
     NUVEC *origin;
-    if (record->normals[1].y > 65535.0f) {
+    if (terrain->normals[1].y > 65535.0f) {
         for (i32 i = 0; i < 2; ++i) {
             f32 t = static_cast<f32>(i);
             origin = &CurTerr->groups[index].origin;
@@ -18065,7 +18062,6 @@ void TerrDrawPlat(tertype *terrain, i16 index) {
 }
 
 void TerrDrawPlatCol(tertype *terrain, i16 index, i32 colour) {
-    TERRAIN_DEBUG_RECORD *record = reinterpret_cast<TERRAIN_DEBUG_RECORD *>(terrain);
     TERRAIN_GROUP &group = CurTerr->groups[index];
     TERRAIN_PLATFORM &platform = CurTerr->platforms[group.scene_index];
     if (platform.scene_transform == NULL ||
@@ -18075,15 +18071,15 @@ void TerrDrawPlatCol(tertype *terrain, i16 index, i32 colour) {
 
         NUVEC4 points[4];
         for (i32 i = 0; i < 3; ++i) {
-            points[i].x = record->vertices[i].x;
-            points[i].y = record->vertices[i].y;
-            points[i].z = record->vertices[i].z;
+            points[i].x = terrain->vectors[i].x;
+            points[i].y = terrain->vectors[i].y;
+            points[i].z = terrain->vectors[i].z;
             points[i].w = 0.0f;
         }
         NUVEC4 normals[2];
-        normals[0].x = record->normals[0].x * 0.4f;
-        normals[0].y = record->normals[0].y * 0.4f;
-        normals[0].z = record->normals[0].z * 0.4f;
+        normals[0].x = terrain->normals[0].x * 0.4f;
+        normals[0].y = terrain->normals[0].y * 0.4f;
+        normals[0].z = terrain->normals[0].z * 0.4f;
         normals[0].w = 0.0f;
         if ((platform.flags & TERRAIN_PLATFORM_FLAG_ROTATING) != 0) {
             NuVec4MtxTransformVU0(&points[0], &points[0], static_cast<NUMTX *>(platform.scene_object));
@@ -18097,18 +18093,18 @@ void TerrDrawPlatCol(tertype *terrain, i16 index, i32 colour) {
                 &normals[0], &normals[0],
                 static_cast<NUMTX *>(CurTerr->platforms[CurTerr->groups[index].scene_index].scene_object));
         }
-        const bool quad = record->normals[1].y <= 65535.0f;
+        const bool quad = terrain->normals[1].y <= 65535.0f;
         if (quad) {
-            points[3].x = record->vertices[3].x;
-            points[3].y = record->vertices[3].y;
-            points[3].z = record->vertices[3].z;
+            points[3].x = terrain->vectors[3].x;
+            points[3].y = terrain->vectors[3].y;
+            points[3].z = terrain->vectors[3].z;
             points[3].w = 0.0f;
             NuVec4MtxTransformVU0(
                 &points[3], &points[3],
                 static_cast<NUMTX *>(CurTerr->platforms[CurTerr->groups[index].scene_index].scene_object));
-            normals[1].x = record->normals[1].x * 0.4f;
-            normals[1].y = record->normals[1].y * 0.4f;
-            normals[1].z = record->normals[1].z * 0.4f;
+            normals[1].x = terrain->normals[1].x * 0.4f;
+            normals[1].y = terrain->normals[1].y * 0.4f;
+            normals[1].z = terrain->normals[1].z * 0.4f;
             normals[1].w = 0.0f;
             // Retail transforms the first normal again here, leaving the second in local space.
             NuVec4MtxTransformVU0(
