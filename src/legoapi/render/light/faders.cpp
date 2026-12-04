@@ -7,6 +7,7 @@
 #include "nu2api/nu3d/nutex.h"
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/numath/nuvu0.h"
 #include "globals.h"
 
 void Faders_Draw(WORLDINFO_s *world) {
@@ -14,26 +15,25 @@ void Faders_Draw(WORLDINFO_s *world) {
         return;
     }
     FADER_s *fader = world->faders;
-    NUMTX matrix;
+    NUMTXVU0 matrix;
     for (i32 i = 0; i < world->fader_count; ++i, ++fader) {
-        matrix = *NuSpecialGetDrawMtx(&fader->special);
+        matrix.mtx = *NuSpecialGetDrawMtx(&fader->special);
         f32 alpha;
         if (NuSpecialExistsFn(&fader->while_animating) != 0) {
             alpha = 1.0f - NuSpecialGetAnimPos(&fader->while_animating);
         } else {
-            const f32 distance =
-                NuVecDist(reinterpret_cast<NUVEC *>(&matrix.m30), reinterpret_cast<NUVEC *>(&pNuCam->mtx.m30), NULL);
+            const f32 distance = NuVecDist(reinterpret_cast<NUVEC *>(&matrix.mtx.m30),
+                                           reinterpret_cast<NUVEC *>(&pNuCam->mtx.m30), NULL);
             if (distance < 0.5f) {
-                continue;
+                alpha = 0.0f;
+            } else if (distance < 2.0f) {
+                alpha = (distance - 0.5f) / 1.5f;
+            } else {
+                alpha = 1.0f;
             }
-            if (!(distance < 2.0f)) {
-                NuSpecialDrawAtAlpha(&fader->special, &matrix, 1.0f);
-                continue;
-            }
-            alpha = (distance - 0.5f) / 1.5f;
         }
         if (alpha > 0.0f) {
-            NuSpecialDrawAtAlpha(&fader->special, &matrix, alpha);
+            NuSpecialDrawAtAlpha(&fader->special, &matrix.mtx, alpha);
         }
     }
 }
