@@ -16,7 +16,6 @@ _ZL9count_leni
 # its game-animation callers; the terrain predicate is emitted as the
 # equivalent `.part` clone.
 _ZL15MoveAnim_ManageP12GameObject_sfii
-_ZL35GizObstacle_SatisfyingTerrainChecksP13GIZOBSTACLE_sP12GameObject_s
 
 # Current PlayerCamPos and DrawParaphernalia bodies are inlined into their
 # callers at O3. BlockCode is emitted as a constant-propagated clone.
