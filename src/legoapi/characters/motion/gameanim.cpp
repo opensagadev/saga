@@ -134,29 +134,24 @@ void Animate_POD(GameObject_s *object) {
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
     packet.requested_animation = 1;
 
-    {
-        if (!object->apiobj.player_controlled) {
-            goto normal_animation;
-        }
+    if (object->apiobj.player_controlled) {
         const i8 index = object->apiobj.field_0x27c;
-        if (index == -1 || (object->id != id_ANAKINSPOD && object->id != id_ANAKINSPODGREEN)) {
-            goto normal_animation;
+        if (index != -1 && (object->id == id_ANAKINSPOD || object->id == id_ANAKINSPODGREEN)) {
+            f32 delta = FRAMETIME * 30.0f;
+            CHARACTERMODEL_s *model = object->apiobj.character_model;
+            if (model->model_data_b[1] != NULL) {
+                CHARACTERANIM_s *info = static_cast<CHARACTERANIM_s *>(model->model_data_a[1]);
+                delta *= info->playback_rate / 30.0f;
+            }
+            pod_animtime[index] += delta;
+            if (pod_animtime[index] >= podanimendframe) {
+                pod_animtime[index] -= podanimendframe - 1.0f;
+            }
+            SetPodMergeAnims(&packet, index);
+            return;
         }
-        f32 delta = FRAMETIME * 30.0f;
-        CHARACTERMODEL_s *model = object->apiobj.character_model;
-        if (model->model_data_b[1] != NULL) {
-            CHARACTERANIM_s *info = static_cast<CHARACTERANIM_s *>(model->model_data_a[1]);
-            delta *= info->playback_rate / 30.0f;
-        }
-        pod_animtime[index] += delta;
-        if (pod_animtime[index] >= podanimendframe) {
-            pod_animtime[index] -= podanimendframe - 1.0f;
-        }
-        SetPodMergeAnims(&packet, index);
-        return;
     }
 
-normal_animation:
     if (PodSprint_InStartCountdown(WORLD) > 0.0f || PodRace_InStartCountdown(WORLD) != 0) {
         packet.requested_animation = 1;
     } else if (object->camera_shake_strength > 0.0f) {
