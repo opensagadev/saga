@@ -50,6 +50,7 @@ numtl_s *g_LastMtl = nullptr;
 i32 g_alphaTestEnabled = 0;
 u32 g_alphaFunc = 0;
 u32 g_alphaRef = 0;
+i32 g_skipLoop;
 
 NuVertexFormatPS *g_nuDebrisVertexFormat;
 NuVertexFormatPS *g_nuFaceOnVertexFormat;

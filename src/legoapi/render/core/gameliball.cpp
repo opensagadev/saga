@@ -1487,6 +1487,8 @@ NUVEC EShadNorm;
 f32 EShadY = 0.0f;
 
 i32 cntrots;
+i32 DrawOnlyThisPlatPol;
+i32 DrawPlatPolOnly;
 static i32 PlatCodeCallback;
 static TERRAIN_PLATFORM_CALLBACK PlatCallback[8];
 
