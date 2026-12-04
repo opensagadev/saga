@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.042274,
+    "fuzzy_match_percent": 86.05912,
     "total_code": "4722419",
     "matched_code": "769998",
     "matched_code_percent": 16.30516,
@@ -28398,7 +28398,7 @@
           "address": 1615696,
           "offset": 725728,
           "size": 920,
-          "match_percent": 89.233185
+          "match_percent": 82.30493
         },
         {
           "name": "_ZL23Condition_ForceCompleteP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPcPv",
@@ -28838,7 +28838,7 @@
           "address": 1630000,
           "offset": 740032,
           "size": 1996,
-          "match_percent": 29.304245
+          "match_percent": 28.523584
         },
         {
           "name": "_Z20Action_UseTriggerSetP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -41694,7 +41694,7 @@
           "address": 1560992,
           "offset": 671024,
           "size": 14477,
-          "match_percent": 51.77227
+          "match_percent": 62.11602
         },
         {
           "name": "_Z18AddDynamicCreatureiP7nuvec_siPcP12AIPATHINFO_sP9AIGROUP_siP11nugspline_sS0_ii",
@@ -45610,7 +45610,7 @@
           "address": 1110000,
           "offset": 220032,
           "size": 23545,
-          "match_percent": 55.54649
+          "match_percent": 52.991302
         },
         {
           "name": "_Z24InitCameraTargetMaterialv",
@@ -63507,47 +63507,7 @@
           "address": 2289456,
           "offset": 1399488,
           "size": 1672,
-          "match_percent": 96.43894
-        },
-        {
-          "name": "_ZN16MechHintUIButtonD1Ev",
-          "demangled_name": "MechHintUIButton::~MechHintUIButton()",
-          "address": 5145312,
-          "offset": 4255344,
-          "size": 45,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN16MechHintUIButtonD2Ev",
-          "demangled_name": "MechHintUIButton::~MechHintUIButton()",
-          "address": 5145312,
-          "offset": 4255344,
-          "size": 45,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN16MechHintUIButton6RenderEv",
-          "demangled_name": "MechHintUIButton::Render()",
-          "address": 5145360,
-          "offset": 4255392,
-          "size": 283,
-          "match_percent": 99.706894
-        },
-        {
-          "name": "_ZN16MechHintUIButtonD0Ev",
-          "demangled_name": "MechHintUIButton::~MechHintUIButton()",
-          "address": 5145648,
-          "offset": 4255680,
-          "size": 67,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN16MechHintUIButton7ProcessEf",
-          "demangled_name": "MechHintUIButton::Process(float)",
-          "address": 5145728,
-          "offset": 4255760,
-          "size": 1526,
-          "match_percent": 43.9653
+          "match_percent": 96.9835
         }
       ]
     },
@@ -63852,6 +63812,46 @@
           "match_percent": 100.0
         },
         {
+          "name": "_ZN16MechHintUIButtonD1Ev",
+          "demangled_name": "MechHintUIButton::~MechHintUIButton()",
+          "address": 5145312,
+          "offset": 4255344,
+          "size": 45,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN16MechHintUIButtonD2Ev",
+          "demangled_name": "MechHintUIButton::~MechHintUIButton()",
+          "address": 5145312,
+          "offset": 4255344,
+          "size": 45,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN16MechHintUIButton6RenderEv",
+          "demangled_name": "MechHintUIButton::Render()",
+          "address": 5145360,
+          "offset": 4255392,
+          "size": 283,
+          "match_percent": 99.965515
+        },
+        {
+          "name": "_ZN16MechHintUIButtonD0Ev",
+          "demangled_name": "MechHintUIButton::~MechHintUIButton()",
+          "address": 5145648,
+          "offset": 4255680,
+          "size": 67,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN16MechHintUIButton7ProcessEf",
+          "demangled_name": "MechHintUIButton::Process(float)",
+          "address": 5145728,
+          "offset": 4255760,
+          "size": 1526,
+          "match_percent": 44.01262
+        },
+        {
           "name": "_ZN16GameThingManagerD1Ev",
           "demangled_name": "GameThingManager::~GameThingManager()",
           "address": 5147264,
@@ -63952,7 +63952,7 @@
           "address": 1301680,
           "offset": 411712,
           "size": 3254,
-          "match_percent": 65.54189
+          "match_percent": 64.825676
         },
         {
           "name": "_Z21DrawPlayerIconPromptsiifiiiiiifiiii",
@@ -65109,7 +65109,7 @@
           "address": 4378816,
           "offset": 3488848,
           "size": 352,
-          "match_percent": 63.51695
+          "match_percent": 61.152542
         },
         {
           "name": "_Z16FindNearestBreakPhi",
