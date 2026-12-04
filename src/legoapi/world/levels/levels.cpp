@@ -892,7 +892,6 @@ extern "C" {
 
 extern "C" {
 
-#include "legoapi/ai/core/ai_sys_stubs_types.h"
 } // extern "C"
 
 extern "C" {
@@ -1242,16 +1241,7 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
     const i32 models[2] = {model1, model2};
     // ORIG_BUG: area -1 still reads ADataList[-1] here.
     AREADATA *data = &ADataList[area];
-    if ((data->flags & 5) == 5) {
-        for (i32 i = 0; i < 2; ++i)
-            World_AddFreePlayModel(models[i]);
-        Collection_GetIDList(&MiniKitCollection, 0x4000000, 0x4000000, ids, NULL, NULL, makefreeplaymodellist != 0);
-        for (i16 *id = ids; *id != -1; ++id)
-            World_AddFreePlayModel(*id);
-        if (FreePlayModelCount == 1)
-            PlayerList[1] = PlayerList[0];
-        PlayerList[2] = -1;
-    } else {
+    if ((data->flags & 5) != 5) {
         for (i32 i = 0; i < 2; ++i) {
             i32 model = models[i];
             if (model == -1 && Player[i] != NULL)
@@ -1264,6 +1254,15 @@ void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 para
         } else {
             PlayerList[FreePlayModelCount] = -1;
         }
+    } else {
+        for (i32 i = 0; i < 2; ++i)
+            World_AddFreePlayModel(models[i]);
+        Collection_GetIDList(&MiniKitCollection, 0x4000000, 0x4000000, ids, NULL, NULL, makefreeplaymodellist != 0);
+        for (i16 *id = ids; *id != -1; ++id)
+            World_AddFreePlayModel(*id);
+        if (FreePlayModelCount == 1)
+            PlayerList[1] = PlayerList[0];
+        PlayerList[2] = -1;
     }
 
     if (area != -1 && (flags & 0x10) == 0 && data->hub_player_ids != NULL) {
@@ -2191,7 +2190,7 @@ void LoadAreaCharacters() {
                     if (icon_time < icon_end_time) {
                         f32 alpha = 1.0f;
                         f32 x = -icon_x;
-                        if (!(icon_time >= 0.6f)) {
+                        if (icon_time < 0.6f) {
                             const f32 progress = icon_time / 0.6f;
                             const i32 angle = static_cast<i32>(progress * 16384.0f);
                             x = -(NuTrigTable[(angle >> 1) & 0x7fff] * -0.3f + icon_travel);

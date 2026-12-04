@@ -1380,6 +1380,13 @@ static i32 SarlaccDiscoPickPanel(i32 state, i32 exclude) {
     return count != 0 ? candidates[NuRand(NULL) % count] : -1;
 }
 
+static void SarlaccDiscoSeekHeight(void) {
+    f32 amount = (discoheight - sarlaccdisco.height) / (discoheight - sarlaccdisco.initial_height);
+    amount = amount < 0.0f ? 0.0f : amount > 1.0f ? 1.0f : amount;
+    f32 rate = 1.0f - (NU_SIN_LUT(amount * 32768.0f + 16384.0f) + 1.0f) * 0.5f;
+    sarlaccdisco.height = SeekValF(sarlaccdisco.height, discoheight, rate * discoheightseek);
+}
+
 void SarlaccPitB_Update(WORLDINFO_s *world) {
 
     static NUVEC lumppos;
@@ -1531,10 +1538,7 @@ void SarlaccPitB_Update(WORLDINFO_s *world) {
                 break;
         }
         if (sarlaccdisco.phase != 0) {
-            f32 amount = (discoheight - sarlaccdisco.height) / (discoheight - sarlaccdisco.initial_height);
-            amount = amount < 0.0f ? 0.0f : amount > 1.0f ? 1.0f : amount;
-            f32 rate = 1.0f - (NU_SIN_LUT(amount * 32768.0f + 16384.0f) + 1.0f) * 0.5f;
-            sarlaccdisco.height = SeekValF(sarlaccdisco.height, discoheight, rate * discoheightseek);
+            SarlaccDiscoSeekHeight();
         }
         sarlaccb_netpacket->off_mask = 0;
         sarlaccb_netpacket->flash_mask = 0;
