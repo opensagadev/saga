@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.76066,
+    "fuzzy_match_percent": 86.768456,
     "total_code": "4722419",
     "matched_code": "786447",
     "matched_code_percent": 16.653479,
@@ -53176,7 +53176,7 @@
           "address": 5012096,
           "offset": 4122128,
           "size": 203,
-          "match_percent": 81.40678
+          "match_percent": 84.932205
         },
         {
           "name": "_Z19GizSpinner_ActivateP7GIZMO_si",
@@ -53328,7 +53328,7 @@
           "address": 5024544,
           "offset": 4134576,
           "size": 3087,
-          "match_percent": 61.449253
+          "match_percent": 61.479103
         },
         {
           "name": "_ZL19GizSpinner_ResetAllPvS_S_",
@@ -81653,7 +81653,7 @@
           "address": 2087968,
           "offset": 1198000,
           "size": 629,
-          "match_percent": 54.315384
+          "match_percent": 99.90769
         },
         {
           "name": "_Z21PodRaceA_AlwaysUpdateP11WORLDINFO_s",
@@ -83241,7 +83241,7 @@
           "address": 2194880,
           "offset": 1304912,
           "size": 878,
-          "match_percent": 89.352425
+          "match_percent": 97.48018
         },
         {
           "name": "_ZL20DrawFalconSpotLightsP12GameObject_s",
@@ -83281,7 +83281,7 @@
           "address": 2197120,
           "offset": 1307152,
           "size": 2776,
-          "match_percent": 97.40872
+          "match_percent": 97.497574
         },
         {
           "name": "_Z20UpdateTrooperCannonsP11WORLDINFO_s",
