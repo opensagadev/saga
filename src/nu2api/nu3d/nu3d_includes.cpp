@@ -19251,13 +19251,13 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
 
 static i32 DisplayListSelectSpecialLod(const f32 *clip_range, f32 distance_sqr) {
     i32 lod = 0;
-    if (nurndr_force_lod != 0) {
+    if (nurndr_force_lod == 0) {
+        while (distance_sqr < clip_range[lod])
+            ++lod;
+    } else {
         do {
             ++lod;
         } while (clip_range[lod] != 0.0f && lod != nurndr_force_lod);
-    } else {
-        while (distance_sqr < clip_range[lod])
-            ++lod;
     }
     return lod;
 }
