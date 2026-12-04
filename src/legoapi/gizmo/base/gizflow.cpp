@@ -519,10 +519,9 @@ static FLOWBOXTYPE flowboxtypes[] = {
 };
 DECOMP_ASSERT(sizeof(flowboxtypes) == 0x24, "Flow-box callback table ABI");
 
-static void ProcessFlowBox(GIZFLOW_s *system, FLOWBOX_s *box, u8 frame) {
-    if (box->state_flags_high & 1) {
-        FLOWBOXGIZMODATA_s *data = box->data;
-        bool all_finished = true;
+static void ReverseFlowBox(GIZFLOW_s *system, FLOWBOX_s *box) {
+    bool all_finished = true;
+    if (box->parent_count != 0) {
         for (i32 i = 0; i < box->parent_count; ++i) {
             FLOWBOX_s *parent = box->parents[i];
             if (!flowboxtypes[parent->type].check_output(system, parent, box->output_indices[0])) {
@@ -530,47 +529,51 @@ static void ProcessFlowBox(GIZFLOW_s *system, FLOWBOX_s *box, u8 frame) {
                 break;
             }
         }
-        if (!all_finished) {
-            for (i32 j = 0; j < data->gizmo_count; ++j)
-                GizmoActivateReverse(system->gizmo_sys, data->gizmos[j]->gizmo, 1, box->state_flags_low >> 7, 1);
-        } else {
-            for (i32 j = 0; j < data->gizmo_count; ++j)
-                GizmoActivateReverse(system->gizmo_sys, data->gizmos[j]->gizmo, 0, box->state_flags_low >> 7, 1);
-        }
     }
-    if ((box->state_flags_low & 1) == 0)
-        return;
-    if (!flowboxtypes[box->type].process(system, box, frame))
+    if (!all_finished) {
+        FLOWBOXGIZMODATA_s *data = box->data;
+        for (i32 j = 0; j < data->gizmo_count; ++j)
+            GizmoActivateReverse(system->gizmo_sys, data->gizmos[j]->gizmo, 1, box->reverse_invisible, 1);
+    } else {
+        FLOWBOXGIZMODATA_s *data = box->data;
+        for (i32 j = 0; j < data->gizmo_count; ++j)
+            GizmoActivateReverse(system->gizmo_sys, data->gizmos[j]->gizmo, 0, box->reverse_invisible, 1);
+    }
+}
+
+static void ProcessFlowBox(GIZFLOW_s *system, FLOWBOX_s *box, u8 frame) {
+    if (box->state_flags_high & 1)
+        ReverseFlowBox(system, box);
+    if ((box->state_flags_low & 1) == 0 || !flowboxtypes[box->type].process(system, box, frame))
         return;
 
     if ((box->state_flags_high & 0xc) == 0xc)
-        box->state_flags_high &= ~4;
+        box->output_state = 0;
     box->state_flags_high |= 8;
-    box->state_flags_low = (box->state_flags_low & ~1) | 2;
+    box->active = 0;
+    box->completed = 1;
     if (box->type == 0) {
         if (box->state_flags_low & 0x18) {
-            if (box->child_count != 0) {
-                box->state_flags_low |= 0x20;
-            } else {
-                FLOWBOXGIZMODATA_s *data = box->data;
-                if (!(box->state_flags_low & 8)) {
-                    if (box->state_flags_low & 0x10) {
-                        for (i32 i = 0; i < data->gizmo_count; ++i)
-                            GizmoActivate(system->gizmo_sys, data->gizmos[i]->gizmo, 0, 1);
-                    }
-                } else {
+            if (box->child_count == 0) {
+                if (box->state_flags_low & 8) {
+                    FLOWBOXGIZMODATA_s *data = box->data;
                     for (i32 i = 0; i < data->gizmo_count; ++i)
                         GizmoSetVisibility(system->gizmo_sys, data->gizmos[i]->gizmo, 0, 1);
+                } else if (box->state_flags_low & 0x10) {
+                    FLOWBOXGIZMODATA_s *data = box->data;
+                    for (i32 i = 0; i < data->gizmo_count; ++i)
+                        GizmoActivate(system->gizmo_sys, data->gizmos[i]->gizmo, 0, 1);
                 }
                 box->state_flags_low &= ~0x20;
+            } else {
+                box->state_flags_low |= 0x20;
             }
         }
         if (box->state_flags_low & 0xc0) {
-            box->state_flags_low |= 0x20;
+            box->state_low_bit5 = 1;
             box->state_flags_high |= 1;
             FLOWBOX_s **parents = box->parents;
-            i32 count = box->parent_count;
-            for (i32 i = 0; i < count; ++i) {
+            for (i32 i = 0; i < box->parent_count; ++i) {
                 if (parents[i]->type == 1)
                     parents[i]->state_flags_high |= 2;
                 if (parents[i]->type == 0 && (parents[i]->state_flags_low & 0x40)) {
