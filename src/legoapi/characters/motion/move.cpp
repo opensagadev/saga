@@ -3223,8 +3223,21 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
                 api.movement_facing_angle = TurnRot(api.movement_facing_angle, desired, (i32)(rate * 65536.0f), NULL);
             }
             u8 boundary_player = api.is_player;
-            if (object->character_context == -1 && object->field_0x1084 &&
-                fabsf(object->contact_normal.y) < NuTrigTable[0x3aaa]) {
+            if (object->character_context != -1 || !object->field_0x1084 ||
+                !(fabsf(object->contact_normal.y) < NuTrigTable[0x3aaa])) {
+                if (boundary_player != 0 && (api.character_data->game_character->flags_090 & 0x10000) == 0 &&
+                    static_cast<i8>(object->field_0xf03) >= 0) {
+                    i32 outside = OutSideSplineArea(&api.collision_position, WORLD->camera_splines[16], &a, &b, 0);
+                    i32 inside = 0;
+                    if (!outside)
+                        inside = OutSideSplineArea(&api.collision_position, WORLD->camera_splines[17], &a, &b, 1);
+                    if ((api.field_0x1f4 & 0x400) == 0 && !object->boundary_turn && (outside || inside)) {
+                        api.movement_facing_angle = NuAtan2D(-(b.z - a.z), b.x - a.x);
+                        object->boundary_turn = 1;
+                        object->field_0xddc = 0.1f;
+                    }
+                }
+            } else {
                 if (boundary_player != 0 && (PODSPRINT_ADATA == NULL || WORLD->area != PODSPRINT_ADATA) &&
                     (api.character_data->game_character->flags_090 & 0x10000) == 0 &&
                     WORLD->current_level != SPEEDERCHASEA_LDATA) {
@@ -3247,19 +3260,6 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
                                 object->field_0xddc = 0.1f;
                             }
                         }
-                    }
-                }
-            } else {
-                if (boundary_player != 0 && (api.character_data->game_character->flags_090 & 0x10000) == 0 &&
-                    static_cast<i8>(object->field_0xf03) >= 0) {
-                    i32 outside = OutSideSplineArea(&api.collision_position, WORLD->camera_splines[16], &a, &b, 0);
-                    i32 inside = 0;
-                    if (!outside)
-                        inside = OutSideSplineArea(&api.collision_position, WORLD->camera_splines[17], &a, &b, 1);
-                    if ((api.field_0x1f4 & 0x400) == 0 && !object->boundary_turn && (outside || inside)) {
-                        api.movement_facing_angle = NuAtan2D(-(b.z - a.z), b.x - a.x);
-                        object->boundary_turn = 1;
-                        object->field_0xddc = 0.1f;
                     }
                 }
             }
