@@ -366,7 +366,7 @@ static void Asteroids_Update() {
                 }
             }
         } else {
-            if ((static_cast<u16>(asteroid->blowup->status_flags) & 0x4001) == 0x4000) {
+            if (!asteroid->blowup->output_blown_up && asteroid->blowup->visible) {
                 asteroid->activated = 0;
                 asteroid->blowup->field_0xf0 +=
                     static_cast<i16>(static_cast<f32>(asteroid->rotation_speed_x) * FRAMETIME);
