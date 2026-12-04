@@ -10817,7 +10817,7 @@ extern "C" {
         }
 
         for (i32 i = 1; i < EDPP_MAX_TYPES; ++i) {
-            if (i == ignore || debtab[i] == NULL || edpp_page_used[static_cast<i8>(debtab[i]->page)] == 0)
+            if (i == ignore || debtab[i] == NULL || edpp_page_used[debtab[i]->page] == 0)
                 continue;
             if (NuStrICmp(debtab[i]->name, name) == 0)
                 return i;
@@ -10838,7 +10838,7 @@ extern "C" {
         if (static_cast<u8>(page) < 8 && edpp_page_used[page] != 0) {
             for (i32 i = 1; i < EDPP_MAX_TYPES; ++i) {
                 debinftype *effect = debtab[i];
-                if (effect != NULL && effect->page == static_cast<u8>(page)) {
+                if (effect != NULL && effect->page == static_cast<i8>(page)) {
                     if (NuStrICmp(effect->name, name) == 0)
                         return i;
                 }
@@ -16066,12 +16066,12 @@ extern "C" {
             if (edpp_ptls[index].page == page) {
                 edppPtlShelve(index);
             } else if (edpp_ptls[index].effect_index > 0 && debtab[edpp_ptls[index].effect_index] != NULL &&
-                       debtab[edpp_ptls[index].effect_index]->page == static_cast<u8>(page)) {
+                       debtab[edpp_ptls[index].effect_index]->page == static_cast<i8>(page)) {
                 edppPtlDestroy(index);
             }
         }
         for (i32 index = 1; index < EDPP_MAX_TYPES; ++index) {
-            if (debtab[index] != NULL && debtab[index]->page == static_cast<u8>(page)) {
+            if (debtab[index] != NULL && debtab[index]->page == static_cast<i8>(page)) {
                 for (i32 key = 0; key < maxdebkeys; ++key) {
                     if (debkeydata[key].effect_index != index) {
                         continue;
@@ -16099,7 +16099,7 @@ extern "C" {
                 edppPtlDestroy(index);
         }
         for (i32 index = 1; index < EDPP_MAX_TYPES; ++index) {
-            if (debtab[index] == NULL || debtab[index]->page != static_cast<u8>(page))
+            if (debtab[index] == NULL || debtab[index]->page != static_cast<i8>(page))
                 continue;
             debtab[index]->disabled = 1;
             for (i32 key = 0; key < maxdebkeys; ++key) {

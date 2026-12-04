@@ -3032,7 +3032,7 @@ DECOMP_ASSERT(sizeof(debris_sound_s) == 0xc, "debris_sound_s ABI");
 struct debinftype {
     char name[16];               // 0x000
     u8 category;                 // 0x010
-    u8 page;                     // 0x011
+    i8 page;                     // 0x011
     u8 cutscene_only;            // 0x012
     u8 disabled;                 // 0x013
     i16 max_particles;           // 0x014
