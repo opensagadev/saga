@@ -826,36 +826,36 @@ void EdControl::SetMenuItemAttr(i32 mask, eduiitem_s *menu_item, eduiiattr_s *se
                 continue;
             ++subobject_count;
             if (entry->item.reference == reference) {
-                memcpy(menu_item->colours, unselected, sizeof(*unselected));
+                menu_item->attr = *unselected;
                 return;
             }
         }
         if (subobject_count == 0) {
-            memcpy(menu_item->colours, unselected, sizeof(*unselected));
+            menu_item->attr = *unselected;
             return;
         }
     }
-    memcpy(menu_item->colours, selected, sizeof(*selected));
+    menu_item->attr = *selected;
 }
 
 void EdMatrixControl::SetMenuItemAttr(i32 mask, eduiitem_s *menu_item, eduiiattr_s *selected, eduiiattr_s *unselected) {
     if (menu_item == components[0] || menu_item == components[1] || menu_item == components[2]) {
         if (!(mask & 8))
-            memcpy(menu_item->colours, selected, sizeof(*selected));
+            menu_item->attr = *selected;
         else
-            memcpy(menu_item->colours, unselected, sizeof(*selected));
+            menu_item->attr = *unselected;
     }
     if (menu_item == components[3] || menu_item == components[4] || menu_item == components[5]) {
         if (mask && (mask & 0x10))
-            memcpy(menu_item->colours, unselected, sizeof(*selected));
+            menu_item->attr = *unselected;
         else
-            memcpy(menu_item->colours, selected, sizeof(*selected));
+            menu_item->attr = *selected;
     }
     if (menu_item == components[6] || menu_item == components[7] || menu_item == components[8]) {
         if (mask && (mask & 0x20))
-            memcpy(menu_item->colours, unselected, sizeof(*selected));
+            menu_item->attr = *unselected;
         else
-            memcpy(menu_item->colours, selected, sizeof(*selected));
+            menu_item->attr = *selected;
     }
 }
 
@@ -4524,7 +4524,7 @@ void EdControl::cbSelected(eduimenu_s *menu, eduiitem_s *menu_item, u32) {
     i32 selected = control->SelectSubObject();
     theClassEditor.SetMode(0);
     if (selected != 0)
-        memcpy(menu_item->colours, &thePropertyTool.unselected_attr, sizeof(eduiiattr_s));
+        menu_item->attr = thePropertyTool.unselected_attr;
     thePropertyTool.SetMenuControl(menu, control);
 }
 

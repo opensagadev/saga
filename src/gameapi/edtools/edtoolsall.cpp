@@ -4174,7 +4174,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
             return;
         NuStrCpy(picker->value, static_cast<edui_prop_s *>(source)->property_text);
         picker->cursor = NuStrLen(picker->value);
-        memcpy(picker->colours, source->colours, sizeof(picker->colours));
+        picker->attr = source->attr;
     }
 
     void eduiAddTextPickEnt(eduimenu_s *menu, eduiitem_s *source) {
@@ -4183,7 +4183,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
             return;
         NuStrCpy(picker->value, static_cast<edui_textpicker_s *>(source)->value);
         picker->cursor = NuStrLen(picker->value);
-        memcpy(picker->colours, source->colours, sizeof(picker->colours));
+        picker->attr = source->attr;
         picker->max_length = static_cast<edui_textpicker_s *>(source)->max_length;
         picker->copy_paste = static_cast<edui_textpicker_s *>(source)->copy_paste;
     }
