@@ -16678,10 +16678,7 @@ extern "C" {
         record->nmtls = 0;
         NUSORTPRI *previous = NULL;
         NUSORTPRI *current = global_dlist_manager.sort_list;
-        if (!(current)) {
-            global_dlist_manager.sort_list = record;
-            record->sys_next = NULL;
-        } else {
+        if (current) {
             while (current && record->sort_pri > current->sort_pri) {
                 previous = current;
                 current = current->sys_next;
@@ -16693,6 +16690,9 @@ extern "C" {
                 record->sys_next = global_dlist_manager.sort_list;
                 global_dlist_manager.sort_list = record;
             }
+        } else {
+            global_dlist_manager.sort_list = record;
+            record->sys_next = NULL;
         }
         ++global_dlist_manager.nused_sort_pris;
         DisplayListCreateFxItemPS(item, type);
