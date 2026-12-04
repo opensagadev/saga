@@ -3086,6 +3086,25 @@ extern "C++" {
             DisplayListSetAlphaPS(first_and_last[1], first_and_last[2], alpha);
         }
 
+        static void DisplayListProcessRigid(NUMTL *material, NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
+                                            NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix,
+                                            void **transform_packet, f32 alpha, i32 shadow_caster) {
+            VARIPTR *buffer = NuDisplayListLinkItems(list, 2);
+            void *packet = DisplayListCreateGeomTransformPS(buffer, world_matrix, list->dlist->mtls[list->mtl_id],
+                                                            geometry->next, *transform_packet);
+            list->items->type = 0x8c;
+            list->items->id = 3;
+            list->items->next = packet;
+            first_and_last[0] = list->items++;
+            list->items->type = 0x82;
+            list->items->id = 3;
+            list->items->next = geometry->next;
+            first_and_last[1] = list->items++;
+            *transform_packet = packet;
+            DisplayListSetAlphaPS(first_and_last[0], first_and_last[1], alpha);
+            DisplayListSetShadowCasterFlagPS(first_and_last[0], first_and_last[1], shadow_caster);
+        }
+
         static void DisplayListProcessSkin(NUMTL *material, NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
                                            NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix,
                                            void **transform_packet, NUMTX *skin_matrices,
@@ -3117,6 +3136,23 @@ extern "C++" {
 
             DisplayListSetAlphaPS(first_and_last[0], first_and_last[1], 1.0f);
             DisplayListSetShadowCasterFlagPS(first_and_last[0], first_and_last[1], shadow_caster);
+        }
+
+        static void DisplayListProcessFaceon(NUMTL *material, NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
+                                             NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, f32 alpha) {
+            VARIPTR *buffer = NuDisplayListLinkItems(list, 2);
+            void *faceon = DisplayListCreateFaceonTransformPS(buffer, world_matrix, list->dlist->mtls[list->mtl_id],
+                                                              geometry->next);
+            list->items->type = 0x90;
+            list->items->id = 3;
+            list->items->next = faceon;
+            first_and_last[0] = list->items++;
+            void *packet = NuDisplayListPrepareFaceonPS(buffer, geometry->next, world_matrix);
+            list->items->type = 0x8f;
+            list->items->id = 3;
+            list->items->next = packet;
+            first_and_last[1] = list->items++;
+            DisplayListSetAlphaPS(first_and_last[0], first_and_last[1], alpha);
         }
 
 }
@@ -19254,21 +19290,8 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
                                            NUMTX *skin_matrices, DEFORMERWEIGHTSARRAY *blend_values,
                                            f32 distance_alpha, i32 shadow_caster) {
         if (geometry->type == 0x8f) {
-            VARIPTR *buffer = NuDisplayListLinkItems(list, 2);
-            void *faceon =
-                DisplayListCreateFaceonTransformPS(buffer, mtx, list->dlist->mtls[list->mtl_id], geometry->next);
-            NUDISPLAYLISTITEM *first = list->items;
-            first->type = 0x90;
-            first->id = 3;
-            first->next = faceon;
-            list->items = first + 1;
-            void *packet = NuDisplayListPrepareFaceonPS(buffer, geometry->next, mtx);
-            NUDISPLAYLISTITEM *last = list->items;
-            last->type = 0x8f;
-            last->id = 3;
-            last->next = packet;
-            list->items = last + 1;
-            DisplayListSetAlphaPS(first, last, distance_alpha);
+            NUDISPLAYLISTITEM *first_and_last[2];
+            DisplayListProcessFaceon(material, list, geometry, first_and_last, mtx, distance_alpha);
         } else if (skin_matrices != NULL) {
             NUDISPLAYLISTITEM *first_and_last[3];
             DisplayListProcessSkin(material, list, geometry, first_and_last, mtx, transform_packet, skin_matrices,
@@ -19279,22 +19302,9 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
             DisplayListProcessLightmapped(material, list, geometry, first_and_last, mtx, transform_packet,
                                           distance_alpha);
         } else {
-            VARIPTR *buffer = NuDisplayListLinkItems(list, 2);
-            void *packet = DisplayListCreateGeomTransformPS(buffer, mtx, list->dlist->mtls[list->mtl_id],
-                                                            geometry->next, *transform_packet);
-            NUDISPLAYLISTITEM *first = list->items;
-            first->type = 0x8c;
-            first->id = 3;
-            first->next = packet;
-            list->items = first + 1;
-            NUDISPLAYLISTITEM *last = list->items;
-            last->type = 0x82;
-            last->id = 3;
-            last->next = geometry->next;
-            list->items = last + 1;
-            *transform_packet = packet;
-            DisplayListSetAlphaPS(first, last, distance_alpha);
-            DisplayListSetShadowCasterFlagPS(first, last, shadow_caster);
+            NUDISPLAYLISTITEM *first_and_last[2];
+            DisplayListProcessRigid(material, list, geometry, first_and_last, mtx, transform_packet, distance_alpha,
+                                    shadow_caster);
         }
     }
 
