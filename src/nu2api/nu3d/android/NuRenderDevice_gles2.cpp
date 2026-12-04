@@ -449,14 +449,14 @@ void NuRenderDevice::ResizeDevice(i32 w, i32 h, i32, bool, bool, bool, bool) {
                                       0x452);
 }
 
-SAGA_HOST_HOOK void NuRenderInspectEGLConfig(EGLDisplay display, EGLConfig config) {
+SAGA_HOST_HOOK void NuRenderInspectEGLConfig(const EGLDisplay *display, const EGLConfig *config) {
     EGLint config_attribs[6] = {};
-    eglGetConfigAttrib(display, config, EGL_RED_SIZE, &config_attribs[0]);
-    eglGetConfigAttrib(display, config, EGL_BLUE_SIZE, &config_attribs[1]);
-    eglGetConfigAttrib(display, config, EGL_GREEN_SIZE, &config_attribs[2]);
-    eglGetConfigAttrib(display, config, EGL_ALPHA_SIZE, &config_attribs[3]);
-    eglGetConfigAttrib(display, config, EGL_DEPTH_SIZE, &config_attribs[4]);
-    eglGetConfigAttrib(display, config, EGL_STENCIL_SIZE, &config_attribs[5]);
+    eglGetConfigAttrib(*display, *config, EGL_RED_SIZE, &config_attribs[0]);
+    eglGetConfigAttrib(*display, *config, EGL_BLUE_SIZE, &config_attribs[1]);
+    eglGetConfigAttrib(*display, *config, EGL_GREEN_SIZE, &config_attribs[2]);
+    eglGetConfigAttrib(*display, *config, EGL_ALPHA_SIZE, &config_attribs[3]);
+    eglGetConfigAttrib(*display, *config, EGL_DEPTH_SIZE, &config_attribs[4]);
+    eglGetConfigAttrib(*display, *config, EGL_STENCIL_SIZE, &config_attribs[5]);
 }
 
 void NuRenderDevice::Initialize() {
@@ -481,7 +481,7 @@ void NuRenderDevice::Initialize() {
     // attribute ids are the standard EGL_*_SIZE values:
     //  0x3024 EGL_RED_SIZE, 0x3022 EGL_BLUE_SIZE, 0x3023 EGL_GREEN_SIZE,
     //  0x3021 EGL_ALPHA_SIZE, 0x3025 EGL_DEPTH_SIZE, 0x3026 EGL_STENCIL_SIZE.
-    NuRenderInspectEGLConfig(this->egl_display, this->egl_config);
+    NuRenderInspectEGLConfig(&this->egl_display, &this->egl_config);
 
     this->nominal_aspect_ratio = DetermineNominalAspectRatio(this->width, this->height);
     this->aspect_ratio = static_cast<f32>(this->width) / static_cast<f32>(this->height);
@@ -491,17 +491,16 @@ void NuRenderDevice::Initialize() {
 
     this->extensions = reinterpret_cast<const char *>(glGetString(GL_EXTENSIONS));
 
-    bool has_dxt1 = false;
-    bool has_atc = false;
-    bool has_pvrtc = false;
-    bool has_etc1 = false;
+    u8 has_dxt1 = 0;
+    u8 has_atc = 0;
+    u8 has_pvrtc = 0;
+    u8 has_etc1 = 0;
 
     if (this->extensions != nullptr) {
-        const bool dxt1_ext = IsExtensionSupported("EXT_texture_compression_dxt1");
-        const bool dxt1_gl = IsExtensionSupported("GL_EXT_texture_compression_dxt1");
+        has_dxt1 = IsExtensionSupported("EXT_texture_compression_dxt1");
+        has_dxt1 |= IsExtensionSupported("GL_EXT_texture_compression_dxt1");
         has_etc1 = IsExtensionSupported("GL_OES_compressed_ETC1_RGB8_texture");
         has_pvrtc = IsExtensionSupported("GL_IMG_texture_compression_pvrtc");
-        has_dxt1 = dxt1_ext | dxt1_gl;
         has_atc = IsExtensionSupported("GL_AMD_compressed_ATC_texture");
     }
 

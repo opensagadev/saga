@@ -1029,7 +1029,7 @@ static i32 GizForces_BoltHit(void *world_ptr, void *data, void *object_ptr, NUVE
     }
 
     i32 damage = -1;
-    if ((hit_type != 7) && hit_type != 2 && bolt != NULL) {
+    if (hit_type != 2 && hit_type != 7 && bolt != NULL) {
         damage = BoltType_FindByID(bolt->type_id, WORLD)->field_3c;
         if (Player_HasDoubleBoltDamage_FromBolt(bolt) != 0) {
             damage *= 2;

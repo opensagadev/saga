@@ -601,6 +601,7 @@ extern i16 id_CAPTAINTARPALS;
 extern "C" i16 id_BAT;
 extern i16 id_WATTO;
 f32 FORCEGLOWTIME = 0.1f;
+f32 MOVELIMIT = 0.85f;
 f32 ForceThrowGravity = -2.5f;
 f32 ForceThrowSpeed = 5.0f;
 f32 MaulF_ForceThrowSpeed = 1.0f;
@@ -609,6 +610,7 @@ f32 DookuC_ForceThrowSpeed = 2.5f;
 f32 DookuC_ForceThrowGravity = -2.5f;
 f32 DEACTIVATEDTIME = 8.0f;
 i32 ForcePush_SuperMindTrick;
+i32 fast_forceglow_centre_and_radius;
 i32 ForcePush_SuperPush;
 i32 objopponent_ignoreaiopponent;
 i32 ForcePush_Waft;
@@ -655,6 +657,8 @@ static inline void CheckFallLand(GameObject_s *object) {
 
 extern f32 CurrentSpeed;
 
+f32 speeder_hp_recover_time = 10.0f;
+i32 speeder_angle_tolerance = 0x3330;
 f32 speeder_smoke_rate = 5.0f;
 f32 speeder_offset_speed = 2.0f;
 
@@ -670,6 +674,9 @@ i32 PODSPRINTDEB = 117;
 f32 PosSeekPitch[2] = {1.0f, 1.0f};
 f32 PODBOOSTHEIGHT = 1.0f;
 
+f32 spider_fall_max_ymom = -2.0f;
+f32 spider_land_max_ymom = -0.4f;
+f32 spider_startland_y = 1.0f;
 f32 zam_smoke_rate = 10.0f;
 f32 test_hoverheight;
 void (*LEGO_SET_SLOWDOWNFN)(GameObject_s *);
@@ -1178,8 +1185,8 @@ static void ShieldCode(GameObject_s *object) {
         target = 5.0f;
     } else {
         const i32 animation = CurrentAnim(&object->apiobj.anim_packet);
-        if ((object->apiobj.field_0x27d == 0 && !(object->ground_contact_grace_timer > 0.0f)) || animation == 3 ||
-            animation == -1 || animation == 5 || animation == 0x23 || animation == 0x6a ||
+        if ((object->apiobj.field_0x27d == 0 && !(object->ground_contact_grace_timer > 0.0f)) || animation == -1 ||
+            animation == 3 || animation == 0x23 || animation == 5 || animation == 0x6a ||
             object->character_context == 0x17 || object->character_context == 0x3d) {
             target = 0.0f;
         } else {
@@ -3383,7 +3390,7 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
             object->movement_lean_angle = SeekRot(object->movement_lean_angle, special_lean, 3.0f);
         else if ((api.character_data->game_character->flags_090 & 1) != 0) {
             i32 angular_speed = 0;
-            if (object->character_context != 0x36 && object->character_context != 0x2a) {
+            if (object->character_context != 0x2a && object->character_context != 0x36) {
                 if (object->character_context != 0x3a) {
                     angular_speed = (i32)(RotDiff(object->previous_movement_angle, api.field_0x276) / FRAMETIME);
                     if (WORLD->current_level == PLATFORM_LDATA && NeedsPretendAnim(object)) {
@@ -5188,7 +5195,7 @@ static void SwipeCode(GameObject_s *object, i32 pressed, i32 held) {
         }
     } else if ((object->field_0xe22 & 1) != 0 && object->weapon_scale_state == WEAPON_SCALE_IDLE && pressed &&
                object->apiobj.field_0x27d != 0 && object->apiobj.character_model != NULL &&
-               (object->character_context == 1 || object->character_context == -1 || object->character_context == 2 ||
+               (object->character_context == -1 || object->character_context == 1 || object->character_context == 2 ||
                 object->character_context == 4 || object->character_context == 3) &&
                SetComboOpponent(object, 0.6f, 0, 2) == 1) {
         NUVEC *position;
@@ -5434,7 +5441,7 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
                                                (object->apiobj.character_data->model_flags & 0x80) != 0
                                            ? 127
                                            : 17] != NULL &&
-                (object->character_context == 1 || object->character_context == -1 || object->character_context == 2 ||
+                (object->character_context == -1 || object->character_context == 1 || object->character_context == 2 ||
                  object->character_context == 4 || object->character_context == 3)) {
                 SlowWeaponOut(object);
             } else {
@@ -6111,7 +6118,7 @@ static void DrawLightningBolts(GameObject_s *object, GameObject_s *target, i32 l
     f32 height = target->apiobj.field_0x194 - target->apiobj.lower_position.y;
     if (primary.y != 1000000000.0f) {
         target_position.y =
-            target->apiobj.lower_position.y + height * 0.25f + height * (1.0f / 17.0f) * (qrand() * 1.5259022e-05f);
+            target->apiobj.lower_position.y + height * 0.25f + height * 0.5f * (qrand() * 1.5259022e-05f);
         f32 distance = NuVecDist(&target_position, &primary, &delta);
         NuLgtLaser(lightning_type, lightning_sizew[lightning_index], lightning_sizel[lightning_index],
                    lightning_sizewab[lightning_index], &primary, &delta, lightning_col[lightning_index],
@@ -6137,7 +6144,7 @@ static void DrawLightningBolts(GameObject_s *object, GameObject_s *target, i32 l
         return;
     }
     target_position.y =
-        target->apiobj.lower_position.y + height * 0.25f + height * (1.0f / 17.0f) * (qrand() * 1.5259022e-05f);
+        target->apiobj.lower_position.y + height * 0.25f + height * 0.5f * (qrand() * 1.5259022e-05f);
     f32 distance = NuVecDist(&target_position, &secondary, &delta);
     NuLgtLaser(lightning_type, lightning_sizew[lightning_index], lightning_sizel[lightning_index],
                lightning_sizewab[lightning_index], &secondary, &delta, lightning_col[lightning_index],
@@ -7857,6 +7864,21 @@ NUVEC *GetZapOrigin(GameObject_s *object) {
     return &object->apiobj.collision_position;
 }
 
+// Landspeeder skid debris: kick up dust under a hover point that is skimming the ground.
+static void SkimDebris(GameObject_s *object, i32 joint, i32 effect, f32 ratio) {
+    f32 height = object->joint_matrices[joint].m31 - object->apiobj.field_0x218;
+    if (height > 0.0f && height <= 0.2f) {
+        f32 amount = 25.0f;
+        if (!(height < 0.1f))
+            amount = (1.0f - (height - 0.1f) / 0.1f) * 25.0f;
+        if (static_cast<i32>(amount * ratio) > 0) {
+            NUVEC position = {object->joint_matrices[joint].m30, object->apiobj.field_0x218,
+                              object->joint_matrices[joint].m32};
+            AddVariableShotDebrisEffectTimed1(effect, &position, 60, FRAMETIME, 0, 0, NULL);
+        }
+    }
+}
+
 void GameObjectStuffAfterAnimation() {
     GameObject_s *object = Obj;
     i32 count = HIGHGAMEOBJECT;
@@ -8173,45 +8195,12 @@ void GameObjectStuffAfterAnimation() {
             }
             effect = WORLD->debris_sys->entries[103].effect;
             if (effect != -1 && object->apiobj.field_0x218 != 2000000.0f) {
-                if (object->apiobj.character_model->points_of_interest[2] != NULL) {
-                    f32 height = object->joint_matrices[2].m31 - object->apiobj.field_0x218;
-                    if (height > 0.0f && height <= 0.2f) {
-                        f32 amount = 25.0f;
-                        if (!(height < 0.1f))
-                            amount = (1.0f - (height - 0.1f) / 0.1f) * 25.0f;
-                        if (static_cast<i32>(amount * ratio) > 0) {
-                            NUVEC position = {object->joint_matrices[2].m30, object->apiobj.field_0x218,
-                                              object->joint_matrices[2].m32};
-                            AddVariableShotDebrisEffectTimed1(effect, &position, 60, FRAMETIME, 0, 0, NULL);
-                        }
-                    }
-                }
-                if (object->apiobj.character_model->points_of_interest[3] != NULL) {
-                    f32 height = object->joint_matrices[3].m31 - object->apiobj.field_0x218;
-                    if (height > 0.0f && height <= 0.2f) {
-                        f32 amount = 25.0f;
-                        if (!(height < 0.1f))
-                            amount = (1.0f - (height - 0.1f) / 0.1f) * 25.0f;
-                        if (static_cast<i32>(amount * ratio) > 0) {
-                            NUVEC position = {object->joint_matrices[3].m30, object->apiobj.field_0x218,
-                                              object->joint_matrices[3].m32};
-                            AddVariableShotDebrisEffectTimed1(effect, &position, 60, FRAMETIME, 0, 0, NULL);
-                        }
-                    }
-                }
-                if (object->apiobj.character_model->points_of_interest[4] != NULL) {
-                    f32 height = object->joint_matrices[4].m31 - object->apiobj.field_0x218;
-                    if (height > 0.0f && height <= 0.2f) {
-                        f32 amount = 25.0f;
-                        if (!(height < 0.1f))
-                            amount = (1.0f - (height - 0.1f) / 0.1f) * 25.0f;
-                        if (static_cast<i32>(ratio * amount) > 0) {
-                            NUVEC position = {object->joint_matrices[4].m30, object->apiobj.field_0x218,
-                                              object->joint_matrices[4].m32};
-                            AddVariableShotDebrisEffectTimed1(effect, &position, 60, FRAMETIME, 0, 0, NULL);
-                        }
-                    }
-                }
+                if (object->apiobj.character_model->points_of_interest[2] != NULL)
+                    SkimDebris(object, 2, effect, ratio);
+                if (object->apiobj.character_model->points_of_interest[3] != NULL)
+                    SkimDebris(object, 3, effect, ratio);
+                if (object->apiobj.character_model->points_of_interest[4] != NULL)
+                    SkimDebris(object, 4, effect, ratio);
             }
         }
         if (VehicleArea != 0 && static_cast<u8>(object->apiobj.field_0x27c) <= 1) {
@@ -10079,7 +10068,8 @@ void TractorBeamCode(GameObject_s *object) {
             AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[128].effect, &object->apiobj.position, 90,
                                               FRAMETIME, z_rotation, y_rotation, NULL);
 
-            const f32 seek_rate = (1.0f + NU_SIN_LUT((1.0f - distance / range_squared) * 16384.0f + 49152.0f)) * 25.0f;
+            const f32 seek_rate =
+                (1.0f + NU_SIN_LUT((1.0f - distance / range_squared) * 16384.0f + 32768.0f + 16384.0f)) * 25.0f;
             NuVecNeg(&direction, &direction);
             NuVecAdd(&direction, &direction, &object->apiobj.velocity);
             SeekVec(&candidate->apiobj.velocity, &candidate->apiobj.velocity, &direction, seek_rate);
@@ -11524,7 +11514,7 @@ void Move_WALKER(GameObject_s *object) {
     DeactivatedCode(object);
     if (ShootCode(object, GAMEPAD_ACTION & pad->buttons_pressed, 0, 0, 0, 0))
         object->bolt_fire_phase = !object->bolt_fire_phase;
-    if (object->character_context != 0x41 && object->character_context != 0x17)
+    if (object->character_context != 0x17 && object->character_context != 0x41)
         GameAudio_PlaySfxById(object->apiobj.character_data->game_character->sfx_engine,
                               &object->apiobj.collision_position, 0, 0);
     if (WORLD->current_level == ENDORBATTLEC_LDATA && object->apiobj.player_controlled) {

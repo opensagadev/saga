@@ -120,6 +120,7 @@ extern "C" {
     float max_speed_mul = 1.3f;
     float test_seek_rate = 0.01f;
     float test_factor = 10.0f;
+    f32 last_packet_frametime = 0.1f;
     float sebulba_lerpf = 0.5f;
     float sockstep = 10.0f;
     float dthrow_time = 1.0f;

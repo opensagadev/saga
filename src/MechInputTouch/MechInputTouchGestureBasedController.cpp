@@ -460,7 +460,7 @@ void MechInputTouchGestureBasedController::ProcessDragMovement(GameObject_s &obj
     if (field_90->target_object.Get() == NULL && isBucking) {
         moving = true;
     }
-    const bool dragged = down_drag.x * down_drag.x + down_drag.y * down_drag.y > 0.0025f;
+    const bool dragged = down_drag.x * down_drag.x + down_drag.y * down_drag.y > 0.05f * 0.05f;
     if (!dragged) {
         if (field_90->held_time > 0.2f || field_90->target_object.Get() == NULL) {
             if (object.character_context != -1 && (object.character_context != LEGOCONTEXT_JUMP || !isBucking)) {

@@ -8,6 +8,7 @@ i32 fmv_exitframe;
 i32 fmv_pause;
 i32 fmv_playing;
 i32 queue_cnt;
+f32 fmv_volume = 1.0f;
 
 void NuFmvInit(void) {
     STUBBED();

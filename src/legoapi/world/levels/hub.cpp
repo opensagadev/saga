@@ -157,10 +157,12 @@ HUBCALLBACK Hub_InitAIFn = NULL;
 
 f32 Hub_PadSpeed[2];
 u16 Hub_PadAngle[2];
+i32 next_hub_unlockepisodes;
 u8 Hub_LowEnd_IconsInsteadOfModels = 0;
 f32 Hub_PreventDropOutTime = 0.0f;
 f32 Hub_HologramTargetAlpha = 0.0f;
 f32 Hub_HologramAlpha = 0.0f;
+i32 hub_newgoldbricks;
 f32 hub_jabbaawake = 0.0f;
 i32 hub_new_level = 0;
 f32 hub_buildit_time = 0.0f;
@@ -168,6 +170,7 @@ i32 hub_buildit = 0;
 f32 hub_area_time = 0.0f;
 i32 hub_area = 0;
 f32 hub_episode_time = 0.0f;
+i32 no_crawl_episode_heading;
 i32 hub_episode = 0;
 f32 hub_minikitarea_opentime = 0.0f;
 f32 hub_minikitarea_time = 0.0f;
@@ -234,6 +237,7 @@ ARCADEITEM_s ArcadeItem[ARCADEITEM_COUNT] = {{&tLEVEL, 0, 12, 0}, {&tMODE, 0, 3,
 
 u32 HUB_EPISODER = 255;
 u32 HUB_EPISODEG = 191;
+f32 HUB_MINIKITNAMESIZE = 0.5f;
 u32 HUB_EPISODEB = 0;
 f32 HUB_EPISODETITLESIZE = 0.5f;
 f32 HUB_EPISODESUBTITLESIZE = 0.6f;

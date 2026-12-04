@@ -48,9 +48,13 @@ char g_internalPath[256];
 
 // Native diagnostics supply a strong host-configured documents-path override.
 
+i32 g_waitingOnRenderWake;
+i32 g_exitRenderImmediately;
+i32 g_shouldDisableFurtherUpdates;
 i32 g_systemPauseReceived;
 i32 g_systemResumeReceived;
 i32 g_systemDidBecomeActiveReceived;
+i32 g_waitingOnRenderSem;
 i32 g_bgloadAsFastAsPossibleHack;
 
 // ---------------------------------------------------------------------------
@@ -83,6 +87,9 @@ i32 g_isLowestEndDevice = 0;
 // Timestamp when the current frame's render was kicked — original
 // @0x66c9a8, set in NuIOS_WakeRenderThread and sampled in
 // NuIOS_WaitForRenderThreadCompletion for 60 Hz pacing.
+i32 g_mainThread;
+i32 g_contextLockDepth;
+i32 g_glContextMutex;
 i64 g_renderStartTime;
 
 void (*NuSoundAppTerminateCallback)(void) = NULL;

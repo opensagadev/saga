@@ -8,6 +8,8 @@
 #include "nu2api/nu3d/nu3d_includes.h"
 
 u32 colourWhite = 0xffffffff;
+u32 colourBlue = 0xffff0000;
+u32 colourGreen = 0xff00ff00;
 u32 colourBlack = 0xff000000;
 u32 colourRed = 0xff0000ff;
 struct numtl_s *g_nuMtlHandleNull;
