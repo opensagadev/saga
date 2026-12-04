@@ -257,6 +257,7 @@ struct PLAYERPACKET_s;
 extern i32 complexsockposition_forcesock;
 extern i32 movegamecamera_forcesock;
 extern i32 LevFlag[4];
+extern PLAYERSTARTENTRY PlayerStart[8];
 
 // ---- Misc player/gameobject helpers relocated from doorstubs.cpp ----
 

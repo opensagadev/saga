@@ -64,6 +64,8 @@ static VARIPTR minikits_savecharacterbufferptr;
 extern "C" VARIPTR characterbuffer_ptr;
 extern "C" VARIPTR characterbuffer_end;
 
+i32 MiniKitDrawTime;
+i32 MiniKitFlashTime;
 f32 MiniKitScale = 0.0f;
 
 
