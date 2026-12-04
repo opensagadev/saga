@@ -437,62 +437,7 @@ extern "C" {
 }
 
 extern "C" {
-    // GCC 4.7 emits these file-scope objects in reverse declaration order, so
-    // each group below mirrors the original linked order in reverse.
     f32 edpp_copy_size = 0.2f;
-
-extern u32 edblack[4];
-extern u32 edgrey[4];
-
-    eduimenu_s *edgra_instance_menu;
-    eduimenu_s *edgra_changeinstance_menu;
-    eduimenu_s *edgra_clumpproperties_menu;
-    eduimenu_s *edgra_clumpsizes_menu;
-    eduimenu_s *edgra_clumparea_menu;
-    eduimenu_s *edgra_clumpdist_menu;
-    eduimenu_s *edgra_clumpfade_menu;
-    eduimenu_s *edgra_clumpterrain_menu;
-    eduimenu_s *edgra_clumpmode_menu;
-    eduimenu_s *edgra_dpadmode_menu;
-    eduimenu_s *edgra_sscale_menu;
-    eduimenu_s *edgra_globals_menu;
-    i32 edgra_filter;
-    NUVEC edgra_cam_pos;
-    f32 edgra_cam_dist;
-    i32 edgra_cam_ax;
-    i32 edgra_cam_ay;
-    i32 edgra_fadeunits_used;
-    i32 edgra_fadeclumps_used;
-    i32 edgra_pageid;
-    i32 edgra_rotz;
-    i32 edgra_roty;
-    i32 edgra_dpadmode;
-
-    i32 edpp_copy_source[8];
-    NUVEC edpp_cam_pos;
-    f32 edpp_cam_dist;
-    i32 edpp_cam_ax;
-    i32 edpp_cam_ay;
-    i32 edpp_numparticles;
-    i32 edpp_copy_mode;
-    i32 edpp_copy_enclosed;
-    i32 edpp_copy_source_count;
-    NUVEC edpp_copy_source_vec;
-    eduimenu_s *memcardmenu;
-    eduimenu_s *loadeffectsmenu;
-    eduimenu_s *mergeeffectsmenu;
-    eduimenu_s *deleteeffectsmenu;
-    eduimenu_s *filenamemenu;
-    eduimenu_s *confirmmenu;
-    eduimenu_s *totalptlsmenu;
-    i32 edpp_rotz;
-    i32 edpp_roty;
-    f32 edpp_offset;
-    i32 edpp_refrotz;
-    i32 edpp_refroty;
-    i32 edpp_copyrotz;
-    i32 edpp_copyroty;
-
 }
 
 extern "C" {
@@ -500,31 +445,12 @@ extern "C" {
     i32 part_page_on[8];
     i32 part_page_used[8];
     i32 edpart_instances_used;
-    NUVEC edanim_cam_pos;
-    f32 edanim_cam_dist;
-    i32 edanim_cam_ax;
-    i32 edanim_cam_ay;
-    i32 edanim_emitrotz;
-    i32 edanim_emitroty;
 }
 
 extern "C" {
 extern char edbits_general_save_directory[256];
 extern char edbits_general_save_name[256];
 extern char edbits_general_save_extension[256];
-    i32 edbits_part_general_page;
-    i32 edbits_duplicates_error;
-    eduimenu_s *edbri_dpadmode_menu;
-    eduimenu_s *edbri_plankinstance_menu;
-    eduimenu_s *edbri_postinstance_menu;
-    eduimenu_s *edbri_plankcount_menu;
-    eduimenu_s *edbri_bridgeproperties_menu;
-    eduimenu_s *edbri_ropecolour_menu;
-    NUVEC edbri_cam_pos;
-    f32 edbri_cam_dist;
-    i32 edbri_cam_ax;
-    i32 edbri_cam_ay;
-    i32 edbri_mode;
 }
 
 extern "C" {
