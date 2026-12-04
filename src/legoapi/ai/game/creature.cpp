@@ -4211,7 +4211,6 @@ static void DrawParaphernalia(GameObject_s *object) {
         }
     }
     GAMECHARACTERDATA_s *config = object->apiobj.character_data->game_character;
-    NUMTX *joints = object->joint_matrices;
     if ((config->flags_094[0] & 1) != 0) {
         if (BonusArea && VehicleArea) {
             CharMiniKit_Draw(object->id, &object->apiobj.field_0xb8, object->field_0x1087, object->field_0x1020,
@@ -4222,7 +4221,7 @@ static void DrawParaphernalia(GameObject_s *object) {
             matrix = config->thingy_locator != -1 &&
                              object->apiobj.character_model->points_of_interest[config->thingy_locator] != NULL &&
                              object->apiobj.model_draw_result
-                         ? joints[config->thingy_locator]
+                         ? object->joint_matrices[config->thingy_locator]
                          : object->apiobj.field_0xb8;
             reflected = object->apiobj.field_0x138;
             CharScene_Draw(WORLD, object->id, &matrix, object->field_0x1088 ? &reflected : NULL);
@@ -4232,10 +4231,11 @@ static void DrawParaphernalia(GameObject_s *object) {
                                                   PickupFlickerFrame % PickUpFlickerFrames < PickUpFlickerTest))) {
             dco_prerotatez = 0xc000;
             DrawObjectOnCharacter(WORLD, object, 0xf0, NULL,
-                                  object->apiobj.character_data->game_character->weapon_shoot_joints[0], -1, joints, 0,
-                                  object->field_0x1054, NULL, NULL, 1.0f, 1.0f);
+                                  object->apiobj.character_data->game_character->weapon_shoot_joints[0], -1,
+                                  object->joint_matrices, 0, object->field_0x1054, NULL, NULL, 1.0f, 1.0f);
         }
     }
+    NUMTX *joints = object->joint_matrices;
     config = object->apiobj.character_data->game_character;
     if (config->uses_weapon_action == 1 && AnimPlaying(&object->apiobj.anim_packet, 0x60, 1, 1)) {
         DrawObjectOnCharacter(WORLD, object, 9, NULL, object->apiobj.character_data->game_character->weapon_joints[0],
@@ -4271,15 +4271,11 @@ static void DrawParaphernalia(GameObject_s *object) {
         const u8 render_reflection = object->field_0x1088;
         const i32 locator = shield_config->shield_locator;
         f32 scale;
-        bool show;
-        if (object->field_0xe37 != 0 || (shield_config->field_0xf5 == 0) || !(object->timer_d28 > 0.0f)) {
+        if (object->field_0xe37 != 0 || (shield_config->field_0xf5 == 0) || !(object->timer_d28 > 0.0f))
             scale = object->field_0xd24;
-            show = !(scale <= 0.0f);
-        } else {
-            scale = 1.0f;
-            show = (GameTimer.update_count & 3) < 2;
-        }
-        if (show != 0) {
+        else
+            scale = (GameTimer.update_count & 3) < 2 ? 1.0f : 0.0f;
+        if (!(scale <= 0.0f)) {
             NUVEC scaling = {scale, scale, scale};
             NuMtxSetScale(&shield_matrix, &scaling);
             if (locator != -1 && object->apiobj.character_model->points_of_interest[locator] != NULL)
