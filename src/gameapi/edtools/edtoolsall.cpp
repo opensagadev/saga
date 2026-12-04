@@ -175,7 +175,7 @@ template <> void EdValueControl<f32>::Refresh() {
 }
 
 template <> void EdValueControl<f32>::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
-    EdValueControl<f32> *control = static_cast<EdValueControl<f32> *>(item->data_ptr);
+    EdValueControl<f32> *control = reinterpret_cast<EdValueControl<f32> *>(item->data);
     f32 value = NuAToF(static_cast<edui_prop_s *>(item)->property_text);
     if (value < control->minimum)
         value = control->minimum;
@@ -189,7 +189,7 @@ template <> void EdValueControl<f32>::cbChanged(eduimenu_s *, eduiitem_s *item, 
 
 template <>
 void EdValueControl<f32>::cbButton(eduimenu_s *, eduiitem_s *item, u32) {
-    EdValueControl<f32> *control = static_cast<EdValueControl<f32> *>(item->data_ptr);
+    EdValueControl<f32> *control = reinterpret_cast<EdValueControl<f32> *>(item->data);
     nupad_s *pad = EdControl::Input->pad;
     f32 sensitivity = 0.01f;
     if (control->maximum - control->minimum < 5.0f)
@@ -218,7 +218,7 @@ void EdValueControl<f32>::cbButton(eduimenu_s *, eduiitem_s *item, u32) {
     char text[128];
     sprintf(text, control->format, initial_value);
     eduiItemPropSetText(static_cast<edui_prop_s *>(item), text);
-    control = static_cast<EdValueControl<f32> *>(item->data_ptr);
+    control = reinterpret_cast<EdValueControl<f32> *>(item->data);
     f32 value = NuAToF(static_cast<edui_prop_s *>(item)->property_text);
     if (value < control->minimum)
         value = control->minimum;
@@ -944,7 +944,7 @@ extern "C" {
 
 extern "C" {
     static void cbMMRegSel(eduimenu_s *, eduiitem_s *selected, u32) {
-        ed_curr = static_cast<ed_module_s *>(selected->data_ptr);
+        ed_curr = reinterpret_cast<ed_module_s *>(selected->data);
         if (!ed_curr->flags) {
             ed_module_active = 1;
             if (ed_curr->activate)
@@ -4072,7 +4072,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
     }
 
     static void cbSubMenu(eduimenu_s *menu, eduiitem_s *item) {
-        eduiMenuAttach(menu, reinterpret_cast<eduimenu_s *>(item->data_ptr));
+        eduiMenuAttach(menu, reinterpret_cast<eduimenu_s *>(item->data));
     }
 
     void eduiCreate3LineMessageMenu(eduimenu_s *parent, char *first, char *second, char *third, i32 first_highlight,
@@ -4791,7 +4791,7 @@ extern "C" {
     }
 
     static void cbgpcfgPaste(eduimenu_s *menu, eduiitem_s *item, u32 value) {
-        edui_gradient_pick_s *picker = reinterpret_cast<edui_gradient_pick_s *>(item->data_ptr);
+        edui_gradient_pick_s *picker = reinterpret_cast<edui_gradient_pick_s *>(item->data);
         edui_gradient_node_s *stage = picker->selected_stage;
         if (stage != nullptr) {
             if (item->type == 7)
@@ -4806,7 +4806,7 @@ extern "C" {
     }
 
     static void cbgpcfgCopy(eduimenu_s *menu, eduiitem_s *item, u32 value) {
-        edui_gradient_pick_s *picker = reinterpret_cast<edui_gradient_pick_s *>(item->data_ptr);
+        edui_gradient_pick_s *picker = reinterpret_cast<edui_gradient_pick_s *>(item->data);
         edui_gradient_node_s *stage = picker->selected_stage;
         if (stage != nullptr) {
             switch (item->type) {
@@ -4827,7 +4827,7 @@ extern "C" {
     }
 
     static void cbgpcfgDel(eduimenu_s *menu, eduiitem_s *item, u32 value) {
-        edui_gradient_pick_s *picker = reinterpret_cast<edui_gradient_pick_s *>(item->data_ptr);
+        edui_gradient_pick_s *picker = reinterpret_cast<edui_gradient_pick_s *>(item->data);
         if (picker->remove != nullptr)
             picker->remove(menu, item, value);
         if (picker->selected_stage != nullptr)
@@ -4837,7 +4837,7 @@ extern "C" {
     }
 
     static void cbgpcfgAdd(eduimenu_s *menu, eduiitem_s *item, u32 value) {
-        edui_gradient_pick_s *picker = reinterpret_cast<edui_gradient_pick_s *>(item->data_ptr);
+        edui_gradient_pick_s *picker = reinterpret_cast<edui_gradient_pick_s *>(item->data);
         edui_gradient_node_s *stage = picker->selected_stage;
         f32 time = 0.0f;
         f32 hue = 0.0f;
@@ -4857,7 +4857,7 @@ extern "C" {
     }
 
     static void cbgpcfgCPPress(eduimenu_s *menu, eduiitem_s *item, u32 value) {
-        edui_gradient_pick_s *picker = reinterpret_cast<edui_gradient_pick_s *>(item->data_ptr);
+        edui_gradient_pick_s *picker = reinterpret_cast<edui_gradient_pick_s *>(item->data);
         if (picker->selected_stage != nullptr && (item->type == 10 || item->type == 11)) {
             edui_colour_pick_s *colour = reinterpret_cast<edui_colour_pick_s *>(item);
             eduiGradStageSetHSV(picker->selected_stage, colour->hue, colour->saturation, colour->value);
@@ -5405,8 +5405,8 @@ extern "C" {
 
         if (ed_main_menu) {
             for (eduiitem_s *item = ed_main_menu->first; item; item = item->next) {
-                if (item->data_ptr) {
-                    ed_module_s *module = static_cast<ed_module_s *>(item->data_ptr);
+                if (item->data) {
+                    ed_module_s *module = reinterpret_cast<ed_module_s *>(item->data);
                     item->disabled = (module->flags & 1) != 0;
                 }
             }
@@ -7233,7 +7233,7 @@ eduiitem_s *eduiItemFileSelectorCreate(u32 data, eduiiattr_s *colours, EdUiItemC
 
 extern "C" {
     void cbTriggerSubMenu(eduimenu_s *menu, eduiitem_s *item, u32) {
-        eduimenu_s *submenu = static_cast<eduimenu_s *>(item->data_ptr);
+        eduimenu_s *submenu = reinterpret_cast<eduimenu_s *>(item->data);
         if (submenu != NULL) {
             eduiMenuAttach(menu, submenu);
             submenu->x = item->x + 10;
