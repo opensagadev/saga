@@ -54,6 +54,7 @@ u32 GizForce_TotalScore(void *world) {
 #include "nu2api/nufile/nufpar.h"
 
 #include <string.h>
+#include "nu2api/numath/nuvu0.h"
 
 i32 force_gizmotype_id = -1;
 
@@ -278,7 +279,7 @@ static void GizForce_RemoveFromGroup(GIZFORCE_s *force) {
 
 static void GizForces_Update(void *world_ptr, void *data, float) {
     NUVEC offset;
-    NUVEC glow_offset;
+    NUVECVU0 glow_offset;
     NUVEC direction;
     NUVEC position;
     NUVEC centre;
@@ -552,12 +553,12 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
                     NuSpecialGetRadius(&object->special, &centre, &radius);
                     radius = 1.2f * force_horizontal_range * radius;
                     NuVecMtxTransformVU0(&centre, &centre, NuSpecialGetDrawMtx(&object->special));
-                    glow_offset = {0.0f, 0.0f, 0.0f};
+                    glow_offset.vec = {0.0f, 0.0f, 0.0f};
                     if (radius != 0.0f)
-                        glow_offset.y = qrand() / (65535.0f / (0.5f * radius) + 1.0f);
-                    NuVecRotateZ(&glow_offset, &glow_offset, qrand());
-                    NuVecRotateY(&glow_offset, &glow_offset, qrand() & 0xffff);
-                    NuVecAdd(&centre, &centre, &glow_offset);
+                        glow_offset.vec.y = qrand() / (65535.0f / (0.5f * radius) + 1.0f);
+                    NuVecRotateZ(&glow_offset.vec, &glow_offset.vec, qrand());
+                    NuVecRotateY(&glow_offset.vec, &glow_offset.vec, qrand() & 0xffff);
+                    NuVecAdd(&centre, &centre, &glow_offset.vec);
                     if ((force->field_0xaa & 2) == 0) {
                         if ((force->config_flags & 0x10) != 0) {
                             AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[110].effect, &centre,
@@ -572,12 +573,12 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
                 radius = 0.0f;
                 GameAnimSet_GetCentreAndRadius(force->anim_set, &centre, &radius, 2, 1, 1);
                 radius = 1.2f * force->horizontal_range * radius;
-                glow_offset = {0.0f, 0.0f, 0.0f};
+                glow_offset.vec = {0.0f, 0.0f, 0.0f};
                 if (radius != 0.0f)
-                    glow_offset.y = qrand() / (65535.0f / (0.5f * radius) + 1.0f);
-                NuVecRotateZ(&glow_offset, &glow_offset, qrand());
-                NuVecRotateY(&glow_offset, &glow_offset, qrand() & 0xffff);
-                NuVecAdd(&centre, &centre, &glow_offset);
+                    glow_offset.vec.y = qrand() / (65535.0f / (0.5f * radius) + 1.0f);
+                NuVecRotateZ(&glow_offset.vec, &glow_offset.vec, qrand());
+                NuVecRotateY(&glow_offset.vec, &glow_offset.vec, qrand() & 0xffff);
+                NuVecAdd(&centre, &centre, &glow_offset.vec);
                 if ((force->config_flags & 0x10) == 0) {
                     AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[109].effect, &centre,
                                                       static_cast<i32>(90.0f * radius), FRAMETIME, 0, 0, NULL);
@@ -634,13 +635,13 @@ static void GizForces_Draw(void *world_ptr, void *data, float) {
             NUMTX *draw_matrix = NuSpecialGetDrawMtx(&anim_object->special);
             NuSpecialDrawAt(&force->along_socket, draw_matrix);
             if ((force->config_flags & GIZFORCE_CONFIG_DRAW_REFLECTION) != 0) {
-                NUMTX reflection_matrix;
+                NUMTXVU0 reflection_matrix;
                 if (MatrixReflection(draw_matrix, 2, draw_matrix->m31 + force->vertical_range,
-                                     WORLD->current_level->unknown_0cc, &reflection_matrix) == 0) {
+                                     WORLD->current_level->unknown_0cc, &reflection_matrix.mtx) == 0) {
                     continue;
                 }
                 NuRndrStartReflectionRender(0);
-                NuSpecialDrawAt(&force->along_socket, &reflection_matrix);
+                NuSpecialDrawAt(&force->along_socket, &reflection_matrix.mtx);
                 NuRndrEndReflectionRender();
             }
         }
