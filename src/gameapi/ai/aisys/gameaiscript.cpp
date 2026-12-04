@@ -223,17 +223,6 @@ static inline void ActionApplySide(AISYS *system, GameObject_s *object, i32 side
     }
 }
 
-static void ResetAIOverrideCharacter(GameObject_s *object) {
-    object->field_0x101c = 0.0f;
-    object->field_0x1014 = 0;
-    if (object->apiobj.field_0x287 != 0) {
-        object->apiobj.field_0x287 = 0;
-        object->current_hp = object->hitpoints;
-        object->field_0xe37 = object->apiobj.character_data->game_character->field_0xf5;
-        object->field_0xe38 = 4;
-    }
-}
-
 static GameObject_s *ActionOwner(AIPACKET_s *packet) {
     return packet != NULL && packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
 }
@@ -3316,9 +3305,25 @@ static i32 Action_SetAIOverrideControl(AISYS *system, AISCRIPTPROCESS *processor
         if (enabled) {
             GameObject_s *character = object->objptr;
             if (character != NULL) {
-                ResetAIOverrideCharacter(character);
-                if (character->field_0xcc0 != NULL)
-                    ResetAIOverrideCharacter(character->field_0xcc0);
+                character->field_0x101c = 0.0f;
+                character->field_0x1014 = 0;
+                if (character->apiobj.field_0x287 != 0) {
+                    character->apiobj.field_0x287 = 0;
+                    character->current_hp = character->hitpoints;
+                    character->field_0xe37 = character->apiobj.character_data->game_character->field_0xf5;
+                    character->field_0xe38 = 4;
+                }
+                GameObject_s *carried = character->field_0xcc0;
+                if (carried != NULL) {
+                    carried->field_0x101c = 0.0f;
+                    carried->field_0x1014 = 0;
+                    if (carried->apiobj.field_0x287 != 0) {
+                        carried->apiobj.field_0x287 = 0;
+                        carried->current_hp = carried->hitpoints;
+                        carried->field_0xe37 = carried->apiobj.character_data->game_character->field_0xf5;
+                        carried->field_0xe38 = 4;
+                    }
+                }
             }
         }
         object->flags_high = (object->flags_high & ~1u) | (enabled & 1);
