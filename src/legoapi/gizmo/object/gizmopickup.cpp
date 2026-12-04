@@ -1341,23 +1341,31 @@ i32 IsACoinType(i32 type) {
 }
 
 i32 LoseCoins(GameObject_s *object, i32 cause) {
-    if (Player_HasInvincibility(object) != 0 ||
-        (object->apiobj.character_data->game_character->flags_090 & 0x8000) != 0 || object->coinpacket == NULL ||
-        ((Arcade != 0 && (Arcade_Mode[static_cast<i8>(ArcadeItem.field_c_0xc)].field8_0x8 & 8) != 0) != 0)) {
+    if (Player_HasInvincibility(object) != 0)
         return 0;
-    }
+    if ((object->apiobj.character_data->game_character->flags_090 & 0x8000) != 0)
+        return 0;
+    if (object->coinpacket == NULL)
+        return 0;
+    if (Arcade != 0 && (Arcade_Mode[static_cast<i8>(ArcadeItem.field_c_0xc)].field8_0x8 & 8) != 0)
+        return 0;
     u32 lost = 0;
-    if (cause == 1) {
-        lost = static_cast<u32>(TouchHacks::GetLoseStudsDieValue());
-    } else if (cause == 2) {
-        lost = static_cast<u32>(TouchHacks::GetLoseStudsFallValue());
+    switch (cause) {
+    case 1:
+        lost = TouchHacks::GetLoseStudsDieValue();
+        break;
+    case 2:
+        lost = TouchHacks::GetLoseStudsFallValue();
+        break;
     }
     if (lost != 0) {
-        const i32 adjustment = adtab[adaptivedifficulty[0]][0];
-        if (adjustment == 1) {
+        switch (adtab[adaptivedifficulty[0]][0]) {
+        case 1:
             lost *= 2;
-        } else if (adjustment == -1) {
+            break;
+        case -1:
             lost >>= 1;
+            break;
         }
         if (lost > object->coinpacket->coins) {
             lost = object->coinpacket->coins;

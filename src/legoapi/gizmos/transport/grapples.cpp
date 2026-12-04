@@ -298,9 +298,9 @@ static void Grapples_Update(void *world_ptr, void *, float) {
 static void Grapples_DrawList(WORLDINFO *world, GRAPPLE *grapples, i32 grapple_count, u16 target_rotation,
                               f32 target_alpha) {
     f32 distance_squared;
-    NUVEC rope_start;
+    NURND_VERTEX3D vertices[2];
     GameObject_s *nearest_player = NULL;
-    NUMTX matrix;
+    NUMTX_ALIGNED16 matrix;
     if (!(grapples != NULL && world != NULL)) {
         return;
     }
@@ -325,8 +325,8 @@ static void Grapples_DrawList(WORLDINFO *world, GRAPPLE *grapples, i32 grapple_c
 
         if (grapple->disabled && !grapple->reversed) {
             if (Grapple_Occupied(grapple, NULL, NULL) == NULL) {
-                rope_start = grapple->hook_position;
-                DrawRopeCurved(&rope_start, grapple->rope_points, 6, 0, NULL);
+                vertices[0].position = grapple->hook_position;
+                DrawRopeCurved(&vertices[0].position, grapple->rope_points, 6, 0, NULL);
             }
         }
 

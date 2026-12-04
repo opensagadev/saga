@@ -444,15 +444,14 @@ static void ClimbObject_FindNormal(CLIMBOBJECT_s *object) {
         origin.y = (node->max_height + node->min_height) * 0.5f;
         origin.z = node->position.z;
         if (GameRayCast(&origin, &displacement, 0.0f, TERRAINMASK_NONWEAPON | TERRAINMASK_NONDROID | 0x5f) != 0 &&
-            ((TerSurface[static_cast<i8>(NewRayCastGetImpactTerrainType())].flags & 0x10000) != 0))
-            goto found_normal;
+            ((TerSurface[static_cast<i8>(NewRayCastGetImpactTerrainType())].flags & 0x10000) != 0)) {
+            object->flags |= 1;
+            object->normal = ShadNorm;
+            object->impact_x = origin.x + displacement.x;
+            object->impact_z = origin.z + displacement.z;
+            return;
+        }
     }
-    return;
-found_normal:
-    object->flags |= 1;
-    object->normal = ShadNorm;
-    object->impact_x = origin.x + displacement.x;
-    object->impact_z = origin.z + displacement.z;
 }
 
 static i32 LedgeTerrain_Attach(GameObject_s *object, u16 facing, NUVEC *position, u16 *wall_angle) {

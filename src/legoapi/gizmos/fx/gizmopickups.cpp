@@ -984,8 +984,8 @@ GIZMOPICKUP_s *GizmoPickups_Collide(WORLDINFO_s *world, GameObject_s *object, i3
 
     GIZMOPICKUP_s *pickup = GizmoPickups_CollideList(object, world->gizmo_pickup_sys->temporary_pickups, 64);
     if (pickup != NULL) {
-        pickup->state_flags =
-            static_cast<u8>((pickup->state_flags | GIZMOPICKUP_STATE_COLLECTED) & ~GIZMOPICKUP_STATE_ACTIVE);
+        pickup->state_collected = 1;
+        pickup->state_active = 0;
     } else {
         pickup =
             GizmoPickups_CollideList(object, world->gizmo_pickup_sys->pickups, world->gizmo_pickup_sys->pickup_count);
@@ -1130,13 +1130,17 @@ static void GizmoPickups_Update(void *world_ptr, void *, float) {
     }
 
     // Retail does not test gizmo_pickup_sys for NULL here.
-    GIZMOPICKUPRUNTIMESYS_s *pickup_sys = world->gizmo_pickup_sys;
-    if (pickup_sys->pickups != NULL && Missions_PickupsOff(MissionSys) == 0) {
-        GizmoPickups_UpdateList(world, pickup_sys->pickups, pickup_sys->pickup_count, 1);
+    GIZMOPICKUP_s *pickups = world->gizmo_pickup_sys->pickups;
+    i32 pickup_count = world->gizmo_pickup_sys->pickup_count;
+    if (pickups != NULL) {
+        if (Missions_PickupsOff(MissionSys) == 0) {
+            GizmoPickups_UpdateList(world, pickups, pickup_count, 1);
+        }
     }
-    if (!(pickup_sys->temporary_pickups != NULL && Missions_PickupsOff(MissionSys) == 0))
+    GIZMOPICKUP_s *temporary_pickups = world->gizmo_pickup_sys->temporary_pickups;
+    if (temporary_pickups == NULL || Missions_PickupsOff(MissionSys) != 0)
         return;
-    GizmoPickups_UpdateList(world, pickup_sys->temporary_pickups, GIZMOPICKUP_TEMPORARY_CAPACITY, 0);
+    GizmoPickups_UpdateList(world, temporary_pickups, GIZMOPICKUP_TEMPORARY_CAPACITY, 0);
 }
 
 void ResetCoinPacket(COINPACKET_s *packet) {
