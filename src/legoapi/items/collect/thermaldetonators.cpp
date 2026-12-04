@@ -60,7 +60,7 @@ void PartKill_ThermalDetonator(PART_s *part, i32) {
 
     EXPLOSION *explosion = Detonate(&part->position, flags);
     if (explosion != NULL && part->owner != NULL && static_cast<u8>(part->owner->apiobj.field_0x27c) <= 1) {
-        explosion->field_0x33 = static_cast<u8>(part->owner->apiobj.field_0x27c);
+        explosion->player_index = part->owner->apiobj.field_0x27c;
     }
 }
 

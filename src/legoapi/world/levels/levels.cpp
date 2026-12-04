@@ -915,11 +915,15 @@ static void Titles_Init(WORLDINFO *world) {
 
     NewGame();
     switch (Text_Language) {
+        default:
+            if (Text_Language == 0x12) {
+                NuStrCpy(title_name, "titles_us");
+            } else {
+                NuStrCpy(title_name, "titles_uk");
+            }
+            break;
         case 2:
             NuStrCpy(title_name, "titles_french");
-            break;
-        case 3:
-            NuStrCpy(title_name, "titles_spanish");
             break;
         case 4:
             NuStrCpy(title_name, "titles_german");
@@ -927,15 +931,11 @@ static void Titles_Init(WORLDINFO *world) {
         case 5:
             NuStrCpy(title_name, "titles_italian");
             break;
+        case 3:
+            NuStrCpy(title_name, "titles_spanish");
+            break;
         case 8:
             NuStrCpy(title_name, "titles_danish");
-            break;
-        default:
-            if (Text_Language == 0x12) {
-                NuStrCpy(title_name, "titles_us");
-            } else {
-                NuStrCpy(title_name, "titles_uk");
-            }
             break;
     }
 
@@ -1316,13 +1316,12 @@ void LevelProgress_ReserveBufferSpace(variptr_u *buf, variptr_u) {
 
 void ClearLevelProgress(i32 index, WORLDINFO *world) {
     if (index >= 0) {
-        i32 offset = index * sizeof(LEVEL_PROGRESS_s);
-        memset((u8 *)LevelProgressData + offset, 0, sizeof(LEVEL_PROGRESS_s));
-        u8 *entry = (u8 *)LevelProgressData + offset;
-        *(u32 *)(entry + 0x281c) = 0;
-        *(u32 *)(entry + 0x2810) = 0x49f42400;
+        memset(static_cast<LEVEL_PROGRESS_s *>(LevelProgressData) + index, 0, sizeof(LEVEL_PROGRESS_s));
+        LEVEL_PROGRESS_s *progress = static_cast<LEVEL_PROGRESS_s *>(LevelProgressData) + index;
+        progress->played_cutscene_mask = 0;
+        progress->grabber_field_0x484 = 2000000.0f;
         if (world != NULL) {
-            *reinterpret_cast<LEVEL_PROGRESS_DATA_s *>(entry) = world->progress_data;
+            progress->data = world->progress_data;
         }
     }
     GizmoSysClearLevelProgress(NULL, index);

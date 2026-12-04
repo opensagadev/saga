@@ -21,28 +21,20 @@ CRC16::CRC16() {
     }
 }
 
-u32 CRC16::hash(unsigned char const *data, i32 length) {
-    u32 result = 0xffffffffu;
-    if (length > 0) {
-        unsigned char const *end = data + length;
-        result = 0xffff;
-        do {
-            u32 input = *data++;
-            result = ((result << 8) ^ crcTable[((result >> 8) ^ input) & 0xff]) & 0xffff;
-        } while (data != end);
+u16 CRC16::hash(unsigned char const *data, i32 length) {
+    u32 result = 0xffff;
+    for (i32 i = 0; i < length; ++i) {
+        u32 input = *data++;
+        result = ((result << 8) ^ crcTable[((result >> 8) ^ input) & 0xff]) & 0xffff;
     }
     return result;
 }
 
-u32 CRC16::hashInverse(unsigned char const *data, i32 length) {
-    u32 result = 0xffffffffu;
+u16 CRC16::hashInverse(unsigned char const *data, i32 length) {
+    u32 result = 0xffff;
     unsigned char const *cursor = data + length;
-    if (length > 0) {
-        result = 0xffff;
-        do {
-            --cursor;
-            result = ((result << 8) ^ crcTable[((result >> 8) ^ *cursor) & 0xff]) & 0xffff;
-        } while (cursor != data);
+    for (i32 i = 0; i < length; ++i) {
+        result = ((result << 8) ^ crcTable[((result >> 8) ^ *--cursor) & 0xff]) & 0xffff;
     }
     return result;
 }
