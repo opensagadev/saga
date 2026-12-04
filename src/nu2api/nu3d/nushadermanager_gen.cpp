@@ -32,6 +32,7 @@ using nu2api::HashRedirect;
 using nu2api::LoadedUniqueShaderRecord;
 
 void *g_shaderManager = nullptr;
+u8 uberShader2_md5_caspian[16] = {0x13, 0xa8, 0x53, 0xf4, 0xd2, 0x2a, 0xe2, 0x97, 0x85, 0x4b, 0xf6, 0x81, 0x07, 0xae, 0x63, 0x09};
 char g_shaderSaveFolder[256] = "shaders";
 
 #include <GLES2/gl2.h>

@@ -66,6 +66,7 @@ i32 LEGOMENU_RESTORE_NEWGAME = -1;
 
 i32 SuperStoryEpisode = -1;
 i32 pause_i_pad = -1;
+i32 iap_version = 2;
 i32 menu_i_pack = -1;
 
 i32 LEGOMENU_STORE_RESTORING = 0x16;
@@ -388,6 +389,7 @@ void (*ResumeGame_ExtraCodeFn)(void) = NULL;
 u32 SuperStoryScore = 0;
 
 i32 GAMEDEMO = 0;
+u8 iap_visited;
 u16 restoring_pack_bits;
 u8 restoring_pack_count;
 u8 restoring_pack_list[16];

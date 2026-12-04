@@ -18,10 +18,10 @@
 
 struct CUSTOMISER;
 struct GIZAIMESSAGESYS_s;
-char *ASCII_DOWN = const_cast<char *>("\xc2\xa3");
-char *ASCII_LEFT = const_cast<char *>("<");
-char *ASCII_RIGHT = const_cast<char *>(">");
 char *ASCII_BIGARROW = const_cast<char *>("\xc2\xa4");
+char *ASCII_RIGHT = const_cast<char *>(">");
+char *ASCII_LEFT = const_cast<char *>("<");
+char *ASCII_DOWN = const_cast<char *>("\xc2\xa3");
 u8 PlayerRGB[2][3] = {{0, 127, 255}, {0, 255, 0}};
 
 // ------------------------------------------------------------------------
@@ -29,6 +29,8 @@ u8 PlayerRGB[2][3] = {{0, 127, 255}, {0, 255, 0}};
 // ------------------------------------------------------------------------
 extern "C" {
 }
+f32 nusound_mono_end = 0.2f;
+f32 nusound_mono_start = 0.1f;
 f32 nusound_fade_start = 2.0f;
 f32 nusound_fade_end = 15.0f;
 USING_EXTRA_ACTIONS_FN UsingExtraActionsFn = NULL;
@@ -66,6 +68,7 @@ i32 LEGOCAMMODE_OBSTACLE = -1;
 // Bonus / arcade / challenge mode
 // ------------------------------------------------------------------------
 i32 BonusWinner = -1;
+i32 GAMESTATE_Version = 1;
 
 // ------------------------------------------------------------------------
 // Player & character objects
@@ -78,6 +81,8 @@ TERRAIN_LAYER_s TerLayer[17] = {
 };
 extern GameObject_s *CutDeadVehiclePlayer;
 f32 PUNCHGAP = 0.3f;
+i32 ternum = -1;
+i32 layertype = -1;
 f32 PUNCHCHARGAP = 0.6f;
 
 // ------------------------------------------------------------------------
@@ -93,9 +98,12 @@ i32 LEGOOBJ_FLOORTARGET = -1;
 // Level streaming & loading
 // ------------------------------------------------------------------------
 i32 other_level = -1;
+i32 net_other_level = -1;
 i32 other_level_override = -1;
 // The original .data initialises BGLOAD to 1 (background loading enabled).
 i32 BGLOAD = 1;
+i32 override_level = -1;
+i32 VERSION = 35;
 
 // ------------------------------------------------------------------------
 // Level script arrays (Lev*)
@@ -105,6 +113,9 @@ i32 LevSafePlatID[2] = {-1, -1};
 // ------------------------------------------------------------------------
 // Network / multiplayer (podrace, gunship, mines)
 // ------------------------------------------------------------------------
+f32 SYNC_TIMEOUT_TIME = 300.0f;
+i32 internetplay = 1;
+char netname[128] = "default";
 i32 troopers_gdeb[4] = {-1, -1, -1, -1};
 i16 id_STAP = -1;
 // ------------------------------------------------------------------------

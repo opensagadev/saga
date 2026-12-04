@@ -46,16 +46,31 @@ extern "C" {
 
 char prodcode[16] = {0};
 FadeSystem *pFadeInfo = NULL;
+u8 memdump_enabled;
 i32 editor_active = 0;
 i32 peak_poly_count = 0;
 i32 poly_count = 0;
 i32 openlevels = 0;
+i32 collectallsuits;
+i32 collectallcharacters;
+i32 initsuperstory;
+i32 allminikits;
+i32 alloldminikits;
+i32 allshopextras;
+i32 cheatprogress;
 i32 NOAICREATURES = 0;
+i32 PAUSEDEBRISINEDITOR;
 i32 NOTERRAINSTOP;
 i32 DRAWBGLOAD = 0;
+i32 HAZE;
 i32 PANELOFF = 0;
 i32 LOADEROFF = 0;
+i32 APITXTOFF;
+i32 HIGHRESGRAB;
+i32 numgameloops_since_newmode;
+i32 numgameloops_since_newlevel;
 i32 HubMainRenderTimeHack = 0;
+i32 DRAWSHOVEOBJECTS;
 i32 enable_zero_frametime = 0;
 f32 g_val = 0.0f;
 

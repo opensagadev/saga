@@ -135,6 +135,8 @@ i32 Menu_InLoadFlow;
 i32 Menu_InWarningFlow;
 i32 Menu_LastFlow;
 i32 MenuLoadStarted;
+i32 SaveSlotPointer;
+i32 SaveSlotSize;
 i32 memcard_slot;
 i32 Menu_InSaveFlow;
 i32 Menu_DisableCancel;
@@ -144,6 +146,8 @@ i32 memcard_slotsused;
 i32 memcard_saveneeded;
 i32 memcard_savestarted;
 i32 memcard_savefailed;
+i32 memcard_in;
+i32 memcard_formatted;
 i32 memcard_loadneeded;
 i32 memcard_loadstarted;
 i32 memcard_loadfailed;
@@ -160,6 +164,9 @@ f32 memcard_formatmessage_delay;
 f32 memcard_formatresult_delay;
 f32 memcard_savemessage_delay;
 f32 memcard_saveresult_delay;
+i32 memcard_createme;
+i32 memcard_creating;
+i32 memcard_createfailed;
 f32 memcard_loadmessage_delay;
 f32 memcard_loadresult_delay;
 i32 SAVESIZE = 50;
@@ -314,6 +321,8 @@ NUMTL *MenuFadeMtl;
 
 i32 MenuDrawDropShadows;
 
+f32 BlinkU[4] = {0.0f, 0.5f, 0.0f, 0.5f};
+f32 BlinkV[4] = {0.0f, 0.0f, 0.5f, 0.5f};
 char *apiGameName = "Game";
 char *apiGameTitle = "Game";
 char *apiGameSubTitle = "";
@@ -377,6 +386,8 @@ char *apitxt_SAVING = " ";
 
 f32 AUTOSAVEICONY = 0.745f;
 f32 AUTOSAVEICONX = 0.775f;
+f32 MENULEFTX = -0.8f;
+f32 MENURIGHTX = 0.8f;
 f32 AUTOSAVEICONSIZE = 0.075f;
 f32 ICONX = 0.775f;
 f32 ICONSIZE = 0.16f;
@@ -442,6 +453,7 @@ extern "C" {
 static f32 QFONTSCALEX = 1.0f;
 static f32 QFONTSCALEY = 1.0f;
 static f32 STCOORDSCALE = 1.0f;
+f32 BUTTONSCALEUP = 1.0f;
 f32 g_buttonFontScalePulse = 1.0f;
 f32 smarttextex_longestwidth;
 i32 smarttext_fwn;
@@ -3178,7 +3190,7 @@ extern "C" {
                             while (decoded[end] == ' ')
                                 --end;
                         }
-                        while (decoded[begin] == '-' || decoded[begin] == ' ' || decoded[begin] == '.' ||
+                        while (decoded[begin] == ' ' || decoded[begin] == '-' || decoded[begin] == '.' ||
                                decoded[begin] == ',')
                             ++begin;
                         i32 length = end - begin + 1;

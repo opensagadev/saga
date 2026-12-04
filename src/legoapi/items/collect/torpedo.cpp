@@ -47,6 +47,8 @@
 static TORPEDOPACKET TorpedoPackets[16];
 
 f32 TORPEDOGRABRANGE2 = 36.0f;
+f32 AREATORPEDOSCALE = 1.0f;
+i32 giztorp_gizmotype_id = -1;
 f32 steal_torpedo_timer = 2.0f;
 f32 steal_torpedo_range = 2.0f;
 

@@ -83,6 +83,7 @@ i32 app_tbgameset;
 i32 app_tbplayerset;
 i32 app_tbaiset;
 i32 app_tbdrawset;
+i32 ENGINETIMEBAR;
 i32 do_multiframe_update;
 MAIN_FRAME_COUNTERS_s MainFrameCounters = {};
 

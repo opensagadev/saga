@@ -207,7 +207,11 @@ i32 screendump = 0;
 i32 pause_rndr_on = 0;
 i32 GrabScreenWhenFading = 0;
 i32 finishloop_backdroponly = 0;
+i32 BreakFinishLoopNetwork;
+i32 NET_DISCONNECT_MSG_TIMER;
 f32 CutBorderScale = 0.0f;
+i32 NextFadeUp_Wipe;
+i32 pause_fade_mtl;
 i32 grab_screen_image = 0;
 f32 pause_fade = 0.0f;
 

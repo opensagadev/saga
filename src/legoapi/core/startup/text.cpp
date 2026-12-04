@@ -124,6 +124,7 @@ char *apitxt_ITALIAN = const_cast<char *>("Italiano");
 char *apitxt_SPANISH = const_cast<char *>("Espa\xc3\xb1"
                                           "ol");
 char *apitxt_DANISH = const_cast<char *>("Dansk");
+char *apitxt_DUTCH = const_cast<char *>("Nederlands");
 
 extern i16 tALONGTIMEAGO;
 
