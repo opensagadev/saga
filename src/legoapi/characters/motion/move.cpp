@@ -3711,12 +3711,10 @@ i32 MovePlayer_CIRCLE(GameObject_s *object) {
 
 // Original: 2,011 bytes.
 void MovePlayer_ROLLING(GameObject_s *object) {
-    struct {
-        NUANGVEC angles;
-        NUVEC position;
-        NUVEC velocity;
-        NUMTX matrix;
-    } local;
+    NUANGVEC angles;
+    NUVEC position;
+    NUVEC local_velocity;
+    NUMTXVU0 matrix;
     object->has_movement_input = 0;
     object->target_velocity.y = ObjInTube(object) ? 1.25f : 0.0f;
     f32 seek_rate = object->id == id_DRAGBOMB && object->being_towed
@@ -3739,7 +3737,6 @@ void MovePlayer_ROLLING(GameObject_s *object) {
             if (effect != -1) {
                 i32 count = ParticlesPerSecond(60.0f, FRAMETIME);
                 if (count > 0) {
-                    NUVEC &position = local.position;
                     position.x = object->apiobj.collision_position.x;
                     position.y = object->apiobj.water_height;
                     position.z = object->apiobj.collision_position.z;
@@ -3753,18 +3750,16 @@ void MovePlayer_ROLLING(GameObject_s *object) {
     if (WORLD->area != NULL && WORLD->area == GUNSHIP_ADATA)
         GunShip_DragBombSeekBlowUp(object);
     object->field_0x1086 = 0;
-    local.matrix = object->apiobj.field_0xb8;
-    NUMTX &matrix = local.matrix;
-    matrix.m30 = matrix.m31 = matrix.m32 = 0.0f;
-    NUANGVEC &angles = local.angles;
+    matrix.mtx = object->apiobj.field_0xb8;
+    matrix.mtx.m30 = matrix.mtx.m31 = matrix.mtx.m32 = 0.0f;
     angles.y = NuAtan2D(object->apiobj.velocity.x, object->apiobj.velocity.z);
-    NUVEC &local_velocity = local.velocity;
     NuVecRotateY(&local_velocity, &object->apiobj.velocity, -angles.y);
-    NuMtxRotateYInline(&matrix, -angles.y);
-    NuMtxRotateXInline(&matrix, static_cast<i32>(((local_velocity.z * FRAMETIME) / object->apiobj.collision_radius) *
-                                                 10430.3779296875f));
-    NuMtxRotateYInline(&matrix, angles.y);
-    NuMtxGetEulerXYZ(&matrix, &angles.x, &angles.y, &angles.z);
+    NuMtxRotateYInline(&matrix.mtx, -angles.y);
+    NuMtxRotateXInline(&matrix.mtx,
+                       static_cast<i32>(((local_velocity.z * FRAMETIME) / object->apiobj.collision_radius) *
+                                        10430.3779296875f));
+    NuMtxRotateYInline(&matrix.mtx, angles.y);
+    NuMtxGetEulerXYZ(&matrix.mtx, &angles.x, &angles.y, &angles.z);
     object->apiobj.pitch_angle = angles.x;
     object->apiobj.field_0x276 = angles.y;
     object->apiobj.roll_angle = angles.z;
