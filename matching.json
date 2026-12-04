@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.964325,
+    "fuzzy_match_percent": 87.01958,
     "total_code": "4722419",
-    "matched_code": "790061",
-    "matched_code_percent": 16.730005,
+    "matched_code": "790390",
+    "matched_code_percent": 16.736975,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7675,
-    "matched_functions_percent": 57.02504,
+    "matched_functions": 7677,
+    "matched_functions_percent": 57.039898,
     "total_units": 1
   },
   "text": {
@@ -17942,7 +17942,7 @@
           "address": 4586608,
           "offset": 3696640,
           "size": 241,
-          "match_percent": 92.29032
+          "match_percent": 100.0
         },
         {
           "name": "_ZThn108_N36MechInputTouchSpeederChaseController7OnSwipeER12GameObject_sR11TouchHolderi",
@@ -33110,7 +33110,7 @@
           "address": 3203824,
           "offset": 2313856,
           "size": 88,
-          "match_percent": 86.71875
+          "match_percent": 99.53125
         },
         {
           "name": "_ZN5CRC1611hashInverseEPKhi",
@@ -33118,7 +33118,7 @@
           "address": 3203920,
           "offset": 2313952,
           "size": 88,
-          "match_percent": 75.454544
+          "match_percent": 100.0
         }
       ]
     },
@@ -33883,7 +33883,7 @@
           "address": 5440992,
           "offset": 4551024,
           "size": 487,
-          "match_percent": 57.053032
+          "match_percent": 73.97727
         },
         {
           "name": "_ZN20NetworkObjectManager15ObjectOwnerCallEPvi10NetMessage",
@@ -33891,7 +33891,7 @@
           "address": 5441488,
           "offset": 4551520,
           "size": 554,
-          "match_percent": 56.02027
+          "match_percent": 69.99324
         },
         {
           "name": "_ZN20NetworkObjectManager10ObjectCallEPvi10NetMessagePK7NetPeer",
@@ -36654,7 +36654,7 @@
           "address": 5182864,
           "offset": 4292896,
           "size": 2172,
-          "match_percent": 27.89569
+          "match_percent": 91.76644
         },
         {
           "name": "_Z25LedgeTerrain_SetTargetMomP12GameObject_s",
@@ -59936,7 +59936,7 @@
           "address": 5126704,
           "offset": 4236736,
           "size": 3728,
-          "match_percent": 43.379402
+          "match_percent": 69.94394
         },
         {
           "name": "_Z16UpdateExplosionsv",
@@ -87201,7 +87201,7 @@
           "address": 3184160,
           "offset": 2294192,
           "size": 1201,
-          "match_percent": 62.127388
+          "match_percent": 63.245224
         },
         {
           "name": "NuShaderObjectKeyGenerate2",
@@ -87217,7 +87217,7 @@
           "address": 3185488,
           "offset": 2295520,
           "size": 249,
-          "match_percent": 75.236115
+          "match_percent": 78.013885
         },
         {
           "name": "NuShaderObjectKeySetUberShaderHash",
