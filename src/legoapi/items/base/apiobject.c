@@ -1186,7 +1186,7 @@ extern "C" {
         }
     }
 
-    i32 FindAnimIX(CHARACTERDATA *character, char *name) {
+    i16 FindAnimIX(CHARACTERDATA *character, char *name) {
         if (character != NULL) {
             ANIMLIST_s *animation = character->animations;
             while (animation != NULL && animation->name != NULL) {
@@ -1367,7 +1367,7 @@ extern "C" {
         return time;
     }
 
-    void ResetAnimPacket(ANIMPACKET_s *packet, i16 animation) {
+    void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation) {
         if (packet != NULL) {
             packet->requested_animation = animation;
             packet->previous_animation = packet->requested_animation;
