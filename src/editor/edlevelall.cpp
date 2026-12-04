@@ -39,6 +39,7 @@
 #include "nu2api/nu3d/nucamera.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/numtx.h"
+#include "nu2api/numath/nuvu0.h"
 #include "nu2api/numath/nufloat.h"
 #include "legoapi/render/fx/game_deb.h"
 #include "nu2api/nucore/nuthread.h"
@@ -4664,10 +4665,10 @@ i32 EdRef::GetAttributeData(void *object, i32 attribute, i32 requested_type, voi
     i16 value;
     if ((attributes & attribute) != 0) {
         if ((attribute & 8) && type_id == EdType_VuMtx) {
-            NUMTX matrix;
-            GetMemberData(object, type_id, &matrix, 0);
+            NUMTXVU0 matrix;
+            GetMemberData(object, type_id, &matrix.mtx, 0);
             u32 *out = static_cast<u32 *>(data);
-            const u32 *row = reinterpret_cast<const u32 *>(&matrix.m30);
+            const u32 *row = reinterpret_cast<const u32 *>(&matrix.mtx.m30);
             out[0] = row[0];
             out[1] = row[1];
             out[2] = row[2];
@@ -4690,10 +4691,11 @@ i32 EdRef::SetAttributeData(void *object, i32 attribute, i32 requested_type, voi
         return 0;
     }
     if ((attribute & 8) && type_id == EdType_VuMtx) {
-        NUMTX matrix;
-        GetMemberData(object, type_id, &matrix, 0);
-        memmove(&matrix.m30, data, sizeof(VuVec));
-        SetMemberData(object, EdType_VuMtx, &matrix, 0, NULL);
+        NUMTXVU0 matrix;
+        GetMemberData(object, type_id, &matrix.mtx, 0);
+        memmove(&matrix.mtx.m30, data, sizeof(VuVec));
+        SetMemberData(object, EdType_VuMtx, &matrix.mtx, 0, NULL);
+
         return 1;
     }
     if (attribute & 0x100) {
