@@ -64,9 +64,7 @@ extern "C++" float FRAMETIME;
 // Static grabber victim-pos helper. Moved from gizmisc_stubs.cpp.
 
 extern ADDPART_s Default_ADDPART;
-// Retail only has the IPA-SRA clone of this function.
-static __attribute__((noinline, noclone)) void Grabber_Drop(GRABBER_s *grabber, NUVEC *previous_position)
-    __asm__("_ZL12Grabber_DropP9GRABBER_sP7nuvec_s.isra.4");
+static void Grabber_Drop(GRABBER_s *grabber, NUVEC *previous_position);
 
 // ===========================================================================
 // Episode bookkeeping
@@ -263,6 +261,8 @@ static void Grabber_SetVictimPos(GRABBER_s *grabber) {
     }
 }
 
+static const char *const direction_names[4] = {"pad_n", "pad_s", "pad_e", "pad_w"};
+
 void Grabber_Reset(WORLDINFO_s *world) {
     GRABBER_s *g = world->grabber;
     if (g == NULL)
@@ -275,34 +275,15 @@ void Grabber_Reset(WORLDINFO_s *world) {
         Grab_grabber->action_switch = NULL;
     if (Grab_grabber->action_switch && !Grab_grabber->action_switch->anim_set)
         Grab_grabber->action_switch = NULL;
-    handle = GizmoFindByName(world->gizmo_sys, obstacle_gizmotype_id, (char *)"pad_n");
-    if (handle)
-        Grab_grabber->direction_switches[0] = (GIZOBSTACLE_s *)handle->object;
-    else
-        Grab_grabber->direction_switches[0] = NULL;
-    if (Grab_grabber->direction_switches[0] && !Grab_grabber->direction_switches[0]->anim_set)
-        Grab_grabber->direction_switches[0] = NULL;
-    handle = GizmoFindByName(world->gizmo_sys, obstacle_gizmotype_id, (char *)"pad_s");
-    if (handle)
-        Grab_grabber->direction_switches[1] = (GIZOBSTACLE_s *)handle->object;
-    else
-        Grab_grabber->direction_switches[1] = NULL;
-    if (Grab_grabber->direction_switches[1] && !Grab_grabber->direction_switches[1]->anim_set)
-        Grab_grabber->direction_switches[1] = NULL;
-    handle = GizmoFindByName(world->gizmo_sys, obstacle_gizmotype_id, (char *)"pad_e");
-    if (handle)
-        Grab_grabber->direction_switches[2] = (GIZOBSTACLE_s *)handle->object;
-    else
-        Grab_grabber->direction_switches[2] = NULL;
-    if (Grab_grabber->direction_switches[2] && !Grab_grabber->direction_switches[2]->anim_set)
-        Grab_grabber->direction_switches[2] = NULL;
-    handle = GizmoFindByName(world->gizmo_sys, obstacle_gizmotype_id, (char *)"pad_w");
-    if (handle)
-        Grab_grabber->direction_switches[3] = (GIZOBSTACLE_s *)handle->object;
-    else
-        Grab_grabber->direction_switches[3] = NULL;
-    if (Grab_grabber->direction_switches[3] && !Grab_grabber->direction_switches[3]->anim_set)
-        Grab_grabber->direction_switches[3] = NULL;
+    for (i32 i = 0; i < 4; i++) {
+        handle = GizmoFindByName(world->gizmo_sys, obstacle_gizmotype_id, (char *)direction_names[i]);
+        if (handle)
+            Grab_grabber->direction_switches[i] = (GIZOBSTACLE_s *)handle->object;
+        else
+            Grab_grabber->direction_switches[i] = NULL;
+        if (Grab_grabber->direction_switches[i] && !Grab_grabber->direction_switches[i]->anim_set)
+            Grab_grabber->direction_switches[i] = NULL;
+    }
     LEVEL_PROGRESS_s *progress = world->level_progress;
     g->grab_position.y = g->initial_position.y;
     f32 x, z;
@@ -337,10 +318,10 @@ void Grabber_Reset(WORLDINFO_s *world) {
         if ((u32)surface <= 31 && (TerSurface[surface].flags & 0x200)) {
             g->shadow_height = height;
             FindAnglesZX(&ShadNorm, &g->shadow_z_angle, &g->shadow_x_angle);
-            if (TerSurface[surface].flags & 2)
-                g->floor_height = height;
-            else
+            if ((TerSurface[surface].flags & 2) == 0)
                 g->floor_height = 2000000.0f;
+            else
+                g->floor_height = height;
         }
     }
     g->grab_matrix_valid = 0;
