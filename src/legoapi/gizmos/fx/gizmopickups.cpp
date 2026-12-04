@@ -544,7 +544,6 @@ static void GizmoPickups_DrawList(WORLDINFO *world, GIZMOPICKUP_s *pickups, i32 
         shadow_distance_squared = shadow_distance * shadow_distance;
     }
     const f32 maximum_distance_squared = maximum_distance * maximum_distance;
-    auto world_current_level = world->current_level;
     for (i32 index = 0; index < count; ++index) {
         GIZMOPICKUP_s &pickup = pickups[index];
         if ((pickup.state_flags & GIZMOPICKUP_STATE_ACTIVE) == 0) {
@@ -552,25 +551,26 @@ static void GizmoPickups_DrawList(WORLDINFO *world, GIZMOPICKUP_s *pickups, i32 
         }
         pickup.state_flags &= static_cast<u8>(~GIZMOPICKUP_STATE_DRAWN);
         if ((pickup.state_flags & (GIZMOPICKUP_STATE_VISIBLE | GIZMOPICKUP_STATE_COLLECTED)) !=
-                GIZMOPICKUP_STATE_VISIBLE ||
-            (pickup.state_flags & GIZMOPICKUP_STATE_DRAW_VISIBLE) == 0) {
+            GIZMOPICKUP_STATE_VISIBLE) {
             continue;
         }
-        if (pickup.room_index >= 0 && world->rooms_visible_ptr != NULL &&
-            world->rooms_visible_ptr[pickup.room_index] == 0) {
+        if ((pickup.state_flags & GIZMOPICKUP_STATE_DRAW_VISIBLE) == 0) {
+            continue;
+        }
+        if (pickup.room_index >= 0 && world->rooms_visible_ptr[pickup.room_index] == 0) {
             continue;
         }
 
-        i32 type_index = pickup.type_index;
-        if ((pickup.state_flags & GIZMOPICKUP_STATE_ALTERNATE_TYPE) != 0 && GizmoPickupSys->alternate_type >= 0) {
-            type_index = GizmoPickupSys->alternate_type;
+        GIZMO_PICKUP_TYPE *type;
+        if ((pickup.state_flags & GIZMOPICKUP_STATE_ALTERNATE_TYPE) != 0 && GizmoPickupSys->alternate_type != -1) {
+            type = &GizmoPickupSys->types[GizmoPickupSys->alternate_type];
+        } else {
+            type = &GizmoPickupSys->types[pickup.type_index];
         }
-        if (type_index < 0 || type_index >= GizmoPickupSys->type_count) {
-            type_index = 0;
-        }
-        GIZMO_PICKUP_TYPE *type = &GizmoPickupSys->types[type_index];
-        if (type->field_0x0f != 0 && pickups != WorldInfo_CurrentlyActive()->gizmo_pickup_sys->temporary_pickups) {
-            continue;
+        if (type->field_0x0f != 0) {
+            if (pickups != WorldInfo_CurrentlyActive()->gizmo_pickup_sys->temporary_pickups) {
+                continue;
+            }
         }
         const f32 camera_z = pickup.position.z - GameCam->pos.z;
         const f32 camera_x = pickup.position.x - GameCam->pos.x;
@@ -578,7 +578,7 @@ static void GizmoPickups_DrawList(WORLDINFO *world, GIZMOPICKUP_s *pickups, i32 
             continue;
         }
 
-        const i32 model_index = type->first_model_id + pickup.model_variant;
+        const i32 model_index = static_cast<i16>(type->first_model_id) + pickup.model_variant;
         LEVEL_OBJECT_RUNTIME_s &model = world->lev_objs[model_index];
         if (model.active != 0) {
 
@@ -648,7 +648,7 @@ static void GizmoPickups_DrawList(WORLDINFO *world, GIZMOPICKUP_s *pickups, i32 
             NUVEC shadow_position = pickup.position;
             shadow_position.y = pickup.floor_height + 0.005f;
             const i32 opacity = static_cast<i32>(
-                (1.0f - distance_ratio) * static_cast<f32>(static_cast<u8>(world_current_level->blob_shadow_alpha)));
+                (1.0f - distance_ratio) * static_cast<f32>(static_cast<u8>(world->current_level->blob_shadow_alpha)));
             NuRndrAddShadow(&shadow_position, type->shadow_radius_x, opacity, pickup.shadow_x_rotation, 0,
                             pickup.shadow_z_rotation);
         }
