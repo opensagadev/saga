@@ -476,37 +476,40 @@ void GizDrawBuildItPiece(GameObject_s *player, i32 draw_reflection) {
     f32 progress = 1.0f - buildit->step_timer / buildit->step_duration;
     GAMEANIMOBJ_s *object = buildit->anim_objects[buildit->built_object_count];
     GIZBUILDITANIMDATA_s *data = static_cast<GIZBUILDITANIMDATA_s *>(object->object_data);
-    NUMTX matrix = data->start_mtx;
+    NUMTXVU0 matrix;
+    matrix.mtx = data->start_mtx;
     if (progress > 0.0f) {
-        NUMTX start = data->start_mtx;
-        start.m30 = start.m31 = start.m32 = 0.0f;
-        NUMTX end = data->end_mtx;
-        end.m30 = end.m31 = end.m32 = 0.0f;
+        NUMTXVU0 start;
+        start.mtx = data->start_mtx;
+        start.mtx.m30 = start.mtx.m31 = start.mtx.m32 = 0.0f;
+        NUMTXVU0 end;
+        end.mtx = data->end_mtx;
+        end.mtx.m30 = end.mtx.m31 = end.mtx.m32 = 0.0f;
         NUQUAT from, to, rotation;
-        NuMtxToQuat(&start, &from);
-        NuMtxToQuat(&end, &to);
+        NuMtxToQuat(&start.mtx, &from);
+        NuMtxToQuat(&end.mtx, &to);
         NuQuatSlerp(&rotation, &from, &to, progress);
-        NUMTX interpolated;
-        NuQuatToMtx(&rotation, &interpolated);
-        const f32 x = matrix.m30 + (data->end_mtx.m30 - matrix.m30) * progress;
-        const f32 y = matrix.m31 + (data->end_mtx.m31 - matrix.m31) * progress;
-        const f32 z = matrix.m32 + (data->end_mtx.m32 - matrix.m32) * progress;
+        NUMTXVU0 interpolated;
+        NuQuatToMtx(&rotation, &interpolated.mtx);
+        const f32 x = matrix.mtx.m30 + (data->end_mtx.m30 - matrix.mtx.m30) * progress;
+        const f32 y = matrix.mtx.m31 + (data->end_mtx.m31 - matrix.mtx.m31) * progress;
+        const f32 z = matrix.mtx.m32 + (data->end_mtx.m32 - matrix.mtx.m32) * progress;
         const f32 bob = 0.1f * NU_SIN_LUT(static_cast<i32>(32768.0f * progress));
-        interpolated.m30 = x;
-        interpolated.m31 = y + bob;
-        interpolated.m32 = z;
-        matrix = interpolated;
+        interpolated.mtx.m30 = x;
+        interpolated.mtx.m31 = y + bob;
+        interpolated.mtx.m32 = z;
+        matrix.mtx = interpolated.mtx;
     }
     if (buildit->linked_buildit != NULL) {
-        data->draw_mtx = matrix;
+        data->draw_mtx = matrix.mtx;
     } else {
-        NuSpecialDrawAt(&object->special, &matrix);
+        NuSpecialDrawAt(&object->special, &matrix.mtx);
         if (draw_reflection != 0) {
-            NUMTX reflection;
-            if (MatrixReflection(&matrix, player->field_0x1087, player->field_0x1020, WORLD->current_level->unknown_0cc,
-                                 &reflection) != 0) {
+            NUMTXVU0 reflection;
+            if (MatrixReflection(&matrix.mtx, player->field_0x1087, player->field_0x1020,
+                                 WORLD->current_level->unknown_0cc, &reflection.mtx) != 0) {
                 NuRndrStartReflectionRender(0);
-                NuSpecialDrawAt(&object->special, &reflection);
+                NuSpecialDrawAt(&object->special, &reflection.mtx);
                 NuRndrEndReflectionRender();
             }
         }

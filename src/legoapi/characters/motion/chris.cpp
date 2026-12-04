@@ -161,7 +161,7 @@ static inline void DrawSpaceJet(i32 player_index, i32 key_index, bool left) {
                 AddDebrisEffect(&DogDebKey[key_index], WORLD->debris_sys->entries[47].effect, 0.0f, 0.0f, 0.0f);
             } else {
                 NUMTXVU0 matrix = {
-                    {player->apiobj.field_0xb8.m00, player->apiobj.field_0xb8.m01, player->apiobj.field_0xb8.m02,
+                    {}, {player->apiobj.field_0xb8.m00, player->apiobj.field_0xb8.m01, player->apiobj.field_0xb8.m02,
                      player->apiobj.field_0xb8.m03, player->apiobj.field_0xb8.m20, player->apiobj.field_0xb8.m21,
                      player->apiobj.field_0xb8.m22, player->apiobj.field_0xb8.m23, -player->apiobj.field_0xb8.m10,
                      -player->apiobj.field_0xb8.m11, -player->apiobj.field_0xb8.m12, -player->apiobj.field_0xb8.m13,
@@ -263,7 +263,7 @@ static void MakeWingFormation(_vuv_s *start, _vuv_s *target, f32 duration, i32 m
     group->velocity.y *= speed;
     group->velocity.z *= speed;
     group->duration = duration;
-    NUVEC4VU0 offset = {{-5.0f, 0.0f, 0.0f, 0.0f}};
+    NUVEC4VU0 offset = {{}, {-5.0f, 0.0f, 0.0f, 0.0f}};
     i16 angle = static_cast<i16>(qrand());
     const i16 step = static_cast<i16>(qrand() / 21) + 0x2666;
     for (i32 index = 0; index < 5; ++index) {
