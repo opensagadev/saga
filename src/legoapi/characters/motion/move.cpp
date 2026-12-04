@@ -1616,7 +1616,7 @@ static void JediLightCode(GameObject_s *object) {
             f32 distance = NuVecDist(&target->apiobj.collision_position, &object->apiobj.collision_position, &delta);
             rtlDynamicSetRadii(object->dynamic_light_id, distance * 0.5f, distance * 0.5f + 0.5f);
             colour.x = 0.0f;
-            colour.y = qrand() < 0x8000 ? 2.0f : 0.25f;
+            colour.y = qrand() >= 0x8000 ? 0.25f : 2.0f;
             colour.z = colour.y;
             rtlDynamicSetColours(object->dynamic_light_id, &colour, NULL);
             position.x = 0.5f * delta.x + object->apiobj.pos_x;
@@ -1650,7 +1650,7 @@ static void JediLightCode(GameObject_s *object) {
             rtlDynamicEnable(object->dynamic_light_id, 1);
             f32 radius = 3.0f * object->sabre_collision_radius * object->weapon_scale * object->apiobj.field_0xa8;
             rtlDynamicSetRadii(object->dynamic_light_id, radius + 0.25f, radius + 0.5f);
-            f32 brightness = qrand() < 0x8000 ? 0.003921569f : 0.007843138f;
+            f32 brightness = qrand() >= 0x8000 ? 0.007843138f : 0.003921569f;
             i32 blade = -1;
             if (object->apiobj.field_0x27c != -1 && Cheat_IsOn(0x19))
                 blade = 0;
@@ -3111,7 +3111,7 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
                     if (requested_speed == 0.0f || (abs(RotDiff(normal_yaw, object->current_input_angle)) > 0x4000)) {
                         i32 delta = RotDiff(normal_yaw, api.field_0x276);
                         if (abs(delta) > 0x4000) {
-                            i32 tangent = delta < 0 ? normal_yaw - 0x4000 : normal_yaw + 0x4000;
+                            i32 tangent = delta >= 0 ? normal_yaw + 0x4000 : normal_yaw - 0x4000;
                             if (object->field_0xddc > 0.0f &&
                                 RotDiff(object->previous_boundary_angle, normal_yaw) > 0x2aaa &&
                                 abs(RotDiff(api.field_0x276, normal_yaw)) > 0x3fff) {
@@ -6644,7 +6644,7 @@ void FindForcePushTarget(GameObject_s *object, i32 activate, i32 target_filter) 
                 } else {
                     best->context_animation = best->apiobj.character_model->model_data_b[0x2b] != NULL
                                                   ? 0x2b
-                                                  : (best->apiobj.character_model->model_data_b[5] != NULL ? 5 : 0x2b);
+                                                  : (best->apiobj.character_model->model_data_b[5] == NULL ? 0x2b : 5);
                     best->action_movement_state = 0;
                     if (object->apiobj.player_controlled) {
                         if (Cheat_IsOn(0x13)) {
