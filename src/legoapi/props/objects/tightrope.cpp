@@ -24,6 +24,7 @@
 #include "nu2api/numath/nuvec.h"
 
 #include <math.h>
+#include "nu2api/numath/nuvu0.h"
 
 DECOMP_ASSERT(offsetof(WORLDINFO, tightropes) == 0x505c, "World tightrope array offset");
 DECOMP_ASSERT(offsetof(WORLDINFO, tightrope_count) == 0x5060, "World tightrope count offset");
@@ -198,7 +199,7 @@ static void TightRopes_Draw(void *world_info, void *, float) {
         return;
     }
 
-    NUMTX_ALIGNED16 matrix;
+    NUMTXVU0 matrix;
     NUVEC *positions[64];
     f32 distances[64];
     NURND_VERTEX3D vertices[66];
@@ -210,19 +211,19 @@ static void TightRopes_Draw(void *world_info, void *, float) {
         if (rope->visible != 0 || rope->field_0x32 != 0) {
             i32 endpoint_model = rope->field_0x30 == 0 ? 63 : 64;
             if (WORLD->lev_objs[endpoint_model].active != 0) {
-                NuMtxSetRotationX(&matrix, rope->field_0x28);
-                NuMtxRotateY(&matrix, rope->field_0x2c);
-                NuMtxTranslate(&matrix, &rope->start);
-                NuSpecialDrawAt(&WORLD->lev_objs[endpoint_model].special, &matrix);
+                NuMtxSetRotationX(&matrix.mtx, rope->field_0x28);
+                NuMtxRotateY(&matrix.mtx, rope->field_0x2c);
+                NuMtxTranslate(&matrix.mtx, &rope->start);
+                NuSpecialDrawAt(&WORLD->lev_objs[endpoint_model].special, &matrix.mtx);
             }
         }
         if (rope->visible != 0) {
             i32 endpoint_model = rope->field_0x31 == 0 ? 63 : 64;
             if (WORLD->lev_objs[endpoint_model].active != 0) {
-                NuMtxSetRotationX(&matrix, rope->field_0x2a);
-                NuMtxRotateY(&matrix, rope->field_0x2e);
-                NuMtxTranslate(&matrix, &rope->end);
-                NuSpecialDrawAt(&WORLD->lev_objs[endpoint_model].special, &matrix);
+                NuMtxSetRotationX(&matrix.mtx, rope->field_0x2a);
+                NuMtxRotateY(&matrix.mtx, rope->field_0x2e);
+                NuMtxTranslate(&matrix.mtx, &rope->end);
+                NuSpecialDrawAt(&WORLD->lev_objs[endpoint_model].special, &matrix.mtx);
             }
         }
         if (rope->active == 0 || rope->visible == 0) {

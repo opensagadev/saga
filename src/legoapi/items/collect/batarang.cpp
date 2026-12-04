@@ -21,12 +21,14 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/numath/nuvu0.h"
 #include "nu2api/nucore/nustring.h"
 #include <math.h>
 #include <string.h>
 #include "legoapi/items/collect/detonator.h"
 #include "legoapi/items/objects/game_obj.h"
 #include "legoapi/gizmo/object/gizmoblowups.h"
+#include "nu2api/numath/nuvu0.h"
 
 extern BATARANG_s Batarang[8];
 extern i16 id_CATWOMAN;
@@ -408,9 +410,9 @@ void Batarangs_Draw() {
     for (i32 i = 0; i < 8; ++i) {
         BATARANG_s *batarang = &Batarang[i];
         if (batarang->field_0x7d != 0 && WORLD->lev_objs[batarang->cooldown].active != 0) {
-            NUMTX matrix;
-            NuMtxSetTranslation(&matrix, &batarang->position);
-            NuSpecialDrawAt(&WORLD->lev_objs[batarang->cooldown].special, &matrix);
+            NUMTXVU0 matrix;
+            NuMtxSetTranslation(&matrix.mtx, &batarang->position);
+            NuSpecialDrawAt(&WORLD->lev_objs[batarang->cooldown].special, &matrix.mtx);
         }
     }
 }
@@ -691,49 +693,51 @@ void Batarang_MoveCode(GameObject_s *object) {
         if ((object->pad_gamepad->buttons_pressed & GAMEPAD_JUMP) != 0) {
             object->landing_followup = 1;
         }
+        bool jumped = false;
         if ((object->context_flags & 0x40) != 0) {
             if (object->landing_followup == 1 && 0.2f <= object->context_animation_timer) {
                 StartJump(object, 0);
                 object->movement_runtime_flags |= 0x10;
-                goto finish;
-            }
-            if (0.0f < object->pad_gamepad->input_magnitude && 0.3f <= object->context_animation_timer) {
+                jumped = true;
+            } else if (0.0f < object->pad_gamepad->input_magnitude && 0.3f <= object->context_animation_timer) {
                 object->character_context = -1;
                 return;
             }
         }
-        f32 *frame = NULL;
-        if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL) {
-            frame = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
-            if (frame == NULL) {
-                goto finish;
-            }
-        }
-        object->context_animation_timer += FRAMETIME;
-        if (object->airborne_action_duration <= object->context_animation_timer) {
-            object->character_context = -1;
-            if ((object->context_flags & 0x40) != 0) {
-                return;
-            }
-            object->pad_e3c[0] = 1;
-            object->context_flags |= 0x40;
-            return;
-        } else {
-            if ((object->context_flags & 0x40) != 0) {
-                return;
-            }
-            if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL) {
-                f32 marker = AnimListFrame(object->apiobj.character_model, object->context_animation, 2);
-                if (frame == NULL || !(0.0f < *frame) || !(marker <= *frame)) {
-                    goto finish;
+        if (!jumped) {
+            f32 *frame = NULL;
+            if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL)
+                frame = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
+            if (object->apiobj.character_model->model_data_b[object->context_animation] == NULL || frame != NULL) {
+                object->context_animation_timer += FRAMETIME;
+                if (object->airborne_action_duration <= object->context_animation_timer) {
+                    object->character_context = -1;
+                    if ((object->context_flags & 0x40) != 0) {
+                        return;
+                    }
+                    object->pad_e3c[0] = 1;
+                    object->context_flags |= 0x40;
+                    return;
+                } else {
+                    if ((object->context_flags & 0x40) != 0) {
+                        return;
+                    }
+                    if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL) {
+                        f32 marker = AnimListFrame(object->apiobj.character_model, object->context_animation, 2);
+                        if (frame != NULL && 0.0f < *frame && marker <= *frame) {
+                            object->pad_e3c[0] = 1;
+                            object->context_flags |= 0x40;
+                            return;
+                        }
+                    } else {
+                        object->pad_e3c[0] = 1;
+                        object->context_flags |= 0x40;
+                        return;
+                    }
                 }
             }
         }
-        object->pad_e3c[0] = 1;
-        object->context_flags |= 0x40;
-        return;
     }
-finish:
     if ((object->context_flags & 0x40) == 0 && object->pad_e3c[0] == 0) {
         object->field_0xe22 |= 0x40;
     }

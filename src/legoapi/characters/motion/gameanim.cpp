@@ -126,6 +126,7 @@
 #include <ctype.h>
 #include <limits.h>
 #include "legoapi/world/levels/episodeI.h"
+#include "nu2api/numath/nuvu0.h"
 
 // Retail uses translation-unit-local helpers with compiler-inferred private
 // calling conventions; keep their shared animation-mode call sites intact.
@@ -140,7 +141,7 @@ void Animate_POD(GameObject_s *object) {
             f32 delta = FRAMETIME * 30.0f;
             CHARACTERMODEL_s *model = object->apiobj.character_model;
             if (model->model_data_b[1] != NULL) {
-                CHARACTERANIM_s *info = static_cast<CHARACTERANIM_s *>(model->model_data_a[1]);
+                ANIMLIST_s *info = static_cast<ANIMLIST_s *>(model->model_data_a[1]);
                 delta *= info->playback_rate / 30.0f;
             }
             pod_animtime[index] += delta;
@@ -433,9 +434,10 @@ void GameAnimSys_StoreProgress(GAMEANIMSYS_s *system, i32 index) {
     u8 *progress = gameanimsysprogress.entries[index];
     for (i32 i = 0; i < gameanimsysprogress.entry_size; ++i) {
         GAMEANIMSET_s *set = system->sets[i];
-        if (set == NULL)
+        if (set != NULL)
+            progress[i] = static_cast<u8>(set->state);
+        else
             return;
-        progress[i] = static_cast<u8>(set->state);
     }
 }
 
@@ -543,15 +545,17 @@ void GameAnimSys_ReStoreProgress(GAMEANIMSYS_s *system, i32 index) {
     u8 *progress = gameanimsysprogress.entries[index];
     for (i32 i = 0; i < gameanimsysprogress.entry_size; ++i) {
         GAMEANIMSET_s *set = system->sets[i];
-        if (set == NULL)
+        if (set != NULL) {
+            const i8 state = static_cast<i8>(progress[i]);
+            set->state = static_cast<GAMEANIMSET_STATE>(state);
+            if (state == GAMEANIMSET_STATE_ACTIVE_FORWARD || state == GAMEANIMSET_STATE_ACTIVE_BACKWARD) {
+                if ((set->flags & GAMEANIMSET_FLAG_IN_SYSTEM_LIST) == 0)
+                    GameAnimSet_AddToSystemList(set);
+            } else if ((set->flags & GAMEANIMSET_FLAG_IN_SYSTEM_LIST) != 0)
+                GameAnimSet_RemoveFromSystemList(set);
+        } else {
             return;
-        const i8 state = static_cast<i8>(progress[i]);
-        set->state = static_cast<GAMEANIMSET_STATE>(state);
-        if (state == GAMEANIMSET_STATE_ACTIVE_FORWARD || state == GAMEANIMSET_STATE_ACTIVE_BACKWARD) {
-            if ((set->flags & GAMEANIMSET_FLAG_IN_SYSTEM_LIST) == 0)
-                GameAnimSet_AddToSystemList(set);
-        } else if ((set->flags & GAMEANIMSET_FLAG_IN_SYSTEM_LIST) != 0)
-            GameAnimSet_RemoveFromSystemList(set);
+        }
     }
 }
 
@@ -917,7 +921,10 @@ i32 GameAnimSet_IsAnimationReset(GAMEANIMSET_s *set) {
     if (animated_count == 0) {
         return 1;
     }
-    return animated_count != repeating_count;
+    if (animated_count == repeating_count) {
+        return 0;
+    }
+    return 1;
 }
 
 i32 GameAnimSet_Reset(GAMEANIMSET_s *set) {
@@ -996,8 +1003,7 @@ i32 GameAnimSet_Stop(GAMEANIMSET_s *set) {
         return 1;
     }
 
-    GAMEANIMSET_STATE state = static_cast<GAMEANIMSET_STATE>(set->state & ~GAMEANIMSET_STATE_AT_END);
-    if (state != GAMEANIMSET_STATE_ACTIVE_FORWARD) {
+    if (set->state != GAMEANIMSET_STATE_ACTIVE_FORWARD && set->state != GAMEANIMSET_STATE_ACTIVE_BACKWARD) {
         return 1;
     }
 
@@ -1163,12 +1169,9 @@ f32 GameAnimSet_GetCompletionRatio(GAMEANIMSET_s *set) {
             f32 ratio =
                 (object->instance_animation->ltime - object->start_frame) / (object->end_frame - object->start_frame);
             if (ratio > 1.0f) {
-                ratio = 1.0f;
+                return 1.0f;
             }
-            if (ratio < 0.0f) {
-                ratio = 0.0f;
-            }
-            return ratio;
+            return (ratio < 0.0f) ? 0.0f : ratio;
         }
     }
     return 0.0f;
@@ -1246,10 +1249,11 @@ void GameAnimSet_DrawReflection(GAMEANIMSET_s *set, i32 axis, float offset, numt
     for (GAMEANIMOBJ_s *object = set->objects; object != NULL; object = object->next) {
         if ((object->flags & 2) == 0) {
             if (NuSpecialGetVisibilityFn(&object->special) != 0) {
-                NUMTX_ALIGNED16 reflection;
+                NUMTXVU0 reflection;
                 NUMTX *draw_matrix = NuSpecialGetDrawMtx(&object->special);
-                if (MatrixReflection(draw_matrix, axis, plane, WORLD->current_level->unknown_0cc, &reflection) != 0) {
-                    NuSpecialDrawAt(&object->special, &reflection);
+                if (MatrixReflection(draw_matrix, axis, plane, WORLD->current_level->unknown_0cc, &reflection.mtx) !=
+                    0) {
+                    NuSpecialDrawAt(&object->special, &reflection.mtx);
                 }
             }
         }

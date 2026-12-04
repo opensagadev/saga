@@ -119,6 +119,7 @@
 #include "legoapi/world/levels.h"
 #include "legoapi/world/levels/hub.h"
 #include "legoapi/actions/character/suit.h"
+#include "nu2api/numath/nuvu0.h"
 
 i8 adtabentries[9][4] = {{-1, -1, -1, -1}, {-1, -1, -1, 0}, {-1, -1, 0, 0}, {-1, 0, 0, 0}, {0, 0, 0, 0},
                          {1, 0, 0, 0},     {1, 1, 0, 0},    {1, 1, 1, 0},   {1, 1, 1, 1}};
@@ -540,11 +541,11 @@ static void GlobalCharacterRender(NUVEC *position, i16 angle, i32 character, i32
                 angle = NuAngAdd(angle, 0x8000);
                 NUVEC scale;
                 scale.x = scale.y = scale.z = CDataList[character].model_scale;
-                NUMTX_ALIGNED16 matrix;
-                NuMtxSetScale(&matrix, &scale);
-                NuMtxTranslate(&matrix, position);
-                NuMtxPreRotateY(&matrix, angle);
-                NuHGobjRndr(model->hierarchy, &matrix, layer_count, layers);
+                NUMTXVU0 matrix;
+                NuMtxSetScale(&matrix.mtx, &scale);
+                NuMtxTranslate(&matrix.mtx, position);
+                NuMtxPreRotateY(&matrix.mtx, angle);
+                NuHGobjRndr(model->hierarchy, &matrix.mtx, layer_count, layers);
             }
         }
     }

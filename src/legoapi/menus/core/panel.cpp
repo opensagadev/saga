@@ -984,10 +984,8 @@ void DrawPanel() {
                     }
                     f32 name_x = -(ICONX + 0.075f);
                     if (object->apiobj.player_controlled && object->apiobj.character_data->name_id != -1) {
-                        bool draw_name = paused != 0;
-                        if (!draw_name && object->hud_icon_timer > 0.0f && !(object->hud_icon_timer >= 2.0f))
-                            draw_name = !(NuFmod(object->hud_icon_timer, 0.4f) >= 0.2f);
-                        if (draw_name) {
+                        if (paused || (object->hud_icon_timer > 0.0f && object->hud_icon_timer < 2.0f &&
+                                       NuFmod(object->hud_icon_timer, 0.4f) < 0.2f)) {
                             const i32 name_alpha = static_cast<i32>(base_alpha * 128.0f);
                             f32 width = Game.options_save.widescreen ? 0.7f : 0.5f;
                             f32 name_y = status_y - 0.125f;
@@ -1042,7 +1040,7 @@ void DrawPanel() {
                     if (!raised_hearts) {
                         if (arcade_flags & 2) {
                             sprintf(text, "%i/%i", AreaGlobals.values.field_0x2c,
-                                    Arcade_Mode[static_cast<i8>(ArcadeItem.field_c_0xc)].target);
+                                    Arcade_Mode[ArcadeItem[ARCADEITEM_MODE].value].target);
                             f32 coin_x = -PANEL_COINX;
                             f32 scale = object->coinpacket->scale * PANEL_SCORESCALE;
                             f32 y = status_y + PANEL_COINY;
@@ -1080,7 +1078,7 @@ void DrawPanel() {
                                 if (arcade_flags & 8)
                                     target = arcade_placed_stud_total;
                                 else if (arcade_flags & 4)
-                                    target = Arcade_Mode[static_cast<i8>(ArcadeItem.field_c_0xc)].target;
+                                    target = Arcade_Mode[ArcadeItem[ARCADEITEM_MODE].value].target;
                                 if (target != 0) {
                                     Text_MakeScore(target, auxiliary);
                                     sprintf(text, "(%s)", auxiliary);

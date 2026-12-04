@@ -129,6 +129,7 @@
 #include <limits.h>
 #include "MechInputTouch/MechSystems.h"
 #include "MechInputTouch/MechTouchUIElements.h"
+#include "nu2api/numath/nuvu0.h"
 
 extern void (*preRenderFlashingHack)(void);
 extern void (*postRenderFlashingHack)(void);
@@ -776,7 +777,7 @@ void MechSystems::Display(ThingRenderData *) {
 void MoveToMarker::Render() {
     NUVEC draw_position = {position.x, position.y, position.z};
     NUMTX ping_matrix;
-    NUMTX text_matrix;
+    NUMTXVU0 text_matrix;
     if (temporary_target) {
         MechSystems *systems = MechSystems::Get();
         if (systems->location_ping_material != NULL) {
@@ -797,14 +798,14 @@ void MoveToMarker::Render() {
         const f32 marker_scale =
             (NuTrigTable[(static_cast<i32>(secondary_rotation.value) >> 1) & 0x7fff] * 0.25f + 1.0f) * 0.1f;
         NUVEC text_scale = {marker_scale, marker_scale, marker_scale};
-        NuMtxSetRotationY(&text_matrix, field_fc);
-        NuMtxScale(&text_matrix, &text_scale);
-        NuMtxTranslate(&text_matrix, &draw_position);
+        NuMtxSetRotationY(&text_matrix.mtx, field_fc);
+        NuMtxScale(&text_matrix.mtx, &text_scale);
+        NuMtxTranslate(&text_matrix.mtx, &draw_position);
 
         extern char *ASCII_DOWN;
         NuQFntPushPrintMode(4);
         NuQFntSet(QFont3DZ);
-        NuQFntSetMtx(QFont3DZ, &text_matrix);
+        NuQFntSetMtx(QFont3DZ, &text_matrix.mtx);
         NuQFntSetCoordinateSystem(NUQFNT_CSMODE_ABSOLUTE);
         const i32 colour = static_cast<u8>(this->colour.value.x) |
                            (static_cast<u8>(this->colour.value.y) << 8) |
@@ -915,17 +916,17 @@ MechTouchUITagButton *MechSystems::NewTagButton(GameObject_s &object, TouchHolde
 }
 
 void MechSystems::RenderCurrentPlayerHighlight() {
-    NUVEC scale = {0.6f, 0.6f, 0.6f};
     if (player != NULL && WORLD->lev_objs[166].active != 0) {
+        NUVEC scale = {0.6f, 0.6f, 0.6f};
         NUVEC position = player->apiobj.position;
         position.y = GameShadow(player, &position, 2.0f, -1) + 0.001f;
 
-        NUMTX matrix;
-        NuMtxSetRotationY(&matrix, 0);
-        NuMtxRotateX(&matrix, 0x4000);
-        NuMtxScale(&matrix, &scale);
-        NuMtxTranslate(&matrix, &position);
-        NuSpecialDrawAtAlpha(&WORLD->lev_objs[166].special, &matrix, 0.25f);
+        NUMTXVU0 matrix;
+        NuMtxSetRotationY(&matrix.mtx, 0);
+        NuMtxRotateX(&matrix.mtx, 0x4000);
+        NuMtxScale(&matrix.mtx, &scale);
+        NuMtxTranslate(&matrix.mtx, &position);
+        NuSpecialDrawAtAlpha(&WORLD->lev_objs[166].special, &matrix.mtx, 0.25f);
     }
 }
 

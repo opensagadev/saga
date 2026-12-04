@@ -303,9 +303,9 @@ i32 InCollectList_Index(i32 id, COLLECTID *list, i32 count) {
     if (list == NULL) {
         list = CollectList;
         count = CollectCount;
-        if (list == NULL)
-            return id;
     }
+    if (list == NULL)
+        return id;
 
     for (i32 i = 0; i < count; i++, list++) {
         if (list->id == id) {
