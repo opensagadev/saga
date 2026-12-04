@@ -1510,8 +1510,6 @@ void BuckStartExtra_LSW(GameObject_s *object) {
 }
 
 void InitGameAfterConfig(void) {
-    AREADATA *pAVar5 = ADataList;
-
     POINTS_PER_CHARACTER = 1;
     POINTS_PER_SUPERBONUSCOMPLETE = 3;
     POINTS_PER_TIMETRIAL = 2;
@@ -1535,149 +1533,86 @@ void InitGameAfterConfig(void) {
     GOLDBRICKFORSUPERSTORY = 0;
     GOLDBRICKFORCHALLENGE = 1;
 
-    if (EPISODECOUNT > 0) {
-        i32 p = (EPISODECOUNT - 1) * POINTS_PER_SUPERSTORY;
-        COMPLETIONPOINTS = p + (POINTS_PER_SUPERSTORY + COMPLETIONPOINTS);
-        CompletionPointInfo[0] = POINTS_PER_SUPERSTORY + CompletionPointInfo[0] + p;
+    for (i32 episode = 0; episode < EPISODECOUNT; ++episode) {
+        COMPLETIONPOINTS += POINTS_PER_SUPERSTORY;
+        CompletionPointInfo[0] += POINTS_PER_SUPERSTORY;
     }
 
-    AREADATA *pAVar10 = ADataList;
+    i32 area_index;
+    for (i32 area_id = 0; area_id < AREACOUNT; ++area_id) {
+        AREADATA *area = &ADataList[area_id];
+        area->episode_index = Episode_ContainsArea(area_id, &area_index);
+        area->area_index = area_index;
+        if (area == HUB_ADATA)
+            continue;
+        const u16 flags = area->flags;
+        if ((flags & 0x2022) != 0)
+            continue;
+        if ((flags & 0x100) != 0) {
+            COMPLETIONPOINTS += POINTS_PER_SUPERBONUSCOMPLETE;
+            CompletionPointInfo[1] += POINTS_PER_SUPERBONUSCOMPLETE;
+            if (GOLDBRICKFORSUPERBONUS != 0)
+                ++GOLDBRICKPOINTS;
+        } else if ((flags & 4) != 0) {
+            COMPLETIONPOINTS += POINTS_PER_TIMETRIAL;
+            CompletionPointInfo[1] += POINTS_PER_TIMETRIAL;
+            ++GOLDBRICKPOINTS;
+        } else {
+            COMPLETIONPOINTS += POINTS_PER_STORY;
+            CompletionPointInfo[1] += POINTS_PER_STORY;
+            if ((flags & AREAFLAG_NO_GOLDBRICK) == 0)
+                ++GOLDBRICKPOINTS;
+            if ((ADataList[area_id].flags & 0x10) != 0) {
+                COMPLETIONPOINTS += POINTS_PER_MINIKIT + POINTS_PER_TRUEJEDI;
+                CompletionPointInfo[1] += POINTS_PER_MINIKIT + POINTS_PER_TRUEJEDI;
+                GOLDBRICKPOINTS += 2;
+                if (BOTHTRUEJEDIGOLDBRICKS != 0) {
+                    COMPLETIONPOINTS += POINTS_PER_TRUEJEDI;
+                    CompletionPointInfo[1] += POINTS_PER_TRUEJEDI;
+                    ++GOLDBRICKPOINTS;
+                }
+                COMPLETIONPOINTS += POINTS_PER_REDBRICK + POINTS_PER_CHALLENGE;
+                CompletionPointInfo[1] += POINTS_PER_REDBRICK + POINTS_PER_CHALLENGE;
+                if (GOLDBRICKFORCHALLENGE != 0)
+                    ++GOLDBRICKPOINTS;
+            } else if ((ADataList[area_id].flags & 0x4000) != 0) {
+                COMPLETIONPOINTS += POINTS_PER_TRUEJEDI;
+                CompletionPointInfo[1] += POINTS_PER_TRUEJEDI;
+                ++GOLDBRICKPOINTS;
+            }
+        }
+        if (area->cheat != 0xff)
+            Cheat_SetArea(static_cast<i8>(area->cheat), area_id);
+    }
 
-    i32 areaIndex;
-    if (0 < AREACOUNT) {
-        i32 areaId = 0;
-        AREADATA *area = pAVar10;
-        u16 areaFlags;
-        do {
-            i32 episode = Episode_ContainsArea(areaId, &areaIndex);
-            area->episode_index = episode;
-            area->area_index = (byte)areaIndex;
-            if (area != HUB_ADATA) {
-                if ((areaFlags = area->flags, (areaFlags & 0x2022) == 0)) {
-                    if ((areaFlags & 0x100) != 0) {
-                        COMPLETIONPOINTS = COMPLETIONPOINTS + POINTS_PER_SUPERBONUSCOMPLETE;
-                        CompletionPointInfo[1] = CompletionPointInfo[1] + POINTS_PER_SUPERBONUSCOMPLETE;
-                        if (GOLDBRICKFORSUPERBONUS == 0)
-                            goto LAB_0012ca68;
-                    LAB_0012ca5f:
-                        GOLDBRICKPOINTS = GOLDBRICKPOINTS + 1;
-                    } else {
-                        if ((areaFlags & 4) != 0) {
-                            COMPLETIONPOINTS = COMPLETIONPOINTS + POINTS_PER_TIMETRIAL;
-                            CompletionPointInfo[1] = CompletionPointInfo[1] + POINTS_PER_TIMETRIAL;
-                            goto LAB_0012ca5f;
-                        }
-                        COMPLETIONPOINTS = POINTS_PER_STORY + COMPLETIONPOINTS;
-                        CompletionPointInfo[1] = POINTS_PER_STORY + CompletionPointInfo[1];
-                        if ((areaFlags & AREAFLAG_NO_GOLDBRICK) == 0) {
-                            GOLDBRICKPOINTS = GOLDBRICKPOINTS + 1;
-                        }
-
-                        if ((areaFlags & 0x10) != 0) {
-                            i32 local_24 = COMPLETIONPOINTS + POINTS_PER_MINIKIT + POINTS_PER_TRUEJEDI;
-                            i32 iVar4 = GOLDBRICKPOINTS + 2;
-                            i32 local_28 = POINTS_PER_MINIKIT + POINTS_PER_TRUEJEDI + CompletionPointInfo[1];
-                            if (BOTHTRUEJEDIGOLDBRICKS != 0) {
-                                local_24 = local_24 + POINTS_PER_TRUEJEDI;
-                                local_28 = local_28 + POINTS_PER_TRUEJEDI;
-                                iVar4 = GOLDBRICKPOINTS + 3;
-                            }
-                            COMPLETIONPOINTS = POINTS_PER_REDBRICK + local_24 + POINTS_PER_CHALLENGE;
-                            GOLDBRICKPOINTS = iVar4;
-                            CompletionPointInfo[1] = POINTS_PER_REDBRICK + POINTS_PER_CHALLENGE + local_28;
-                            if (GOLDBRICKFORCHALLENGE != 0) {
-                                GOLDBRICKPOINTS = GOLDBRICKPOINTS + 1;
-                            }
-                        } else {
-                            if ((areaFlags & 0x4000) != 0) {
-                                COMPLETIONPOINTS = COMPLETIONPOINTS + POINTS_PER_TRUEJEDI;
-                                CompletionPointInfo[1] = POINTS_PER_TRUEJEDI + CompletionPointInfo[1];
-                                GOLDBRICKPOINTS = GOLDBRICKPOINTS + 1;
-                            }
-                        }
+    for (i32 level_id = 0; level_id < LEVELCOUNT; ++level_id) {
+        LEVELDATA *level = &LDataList[level_id];
+        if (static_cast<u16>(level->unknown_060) > 799)
+            level->unknown_060 = tUNKNOWN;
+        level->area_index = 0xff;
+        level->area_level_index = 0xff;
+        bool found = false;
+        for (area_index = 0; area_index < AREACOUNT && !found; ++area_index) {
+            AREADATA *area = &ADataList[area_index];
+            for (i32 area_level = 0; area_level < area->level_count && !found; ++area_level) {
+                if (area->levels[area_level] == level_id) {
+                    level->area_level_index = area_level;
+                    level->area_index = area_index;
+                }
+                if (level->area_index != 0xff) {
+                    AREADATA *level_area = &ADataList[static_cast<i8>(level->area_index)];
+                    level->episode_index = level_area->episode_index;
+                    if ((level_area->flags & 1) != 0) {
+                        level->camera_judder_distance = 0x32;
+                        level->unknown_0da = 0x14;
                     }
-                LAB_0012ca68:
-                    if (area->cheat != 0xff) {
-                        Cheat_SetArea((i32)(char)area->cheat, areaId);
-                    }
+                    if (level->episode_index != 0xff && (level_area->flags & 0x106) == 0 &&
+                        (level->flags & (LEVEL_STATUS | LEVEL_OUTRO | LEVEL_MIDTRO | LEVEL_INTRO)) == 0)
+                        level->flags |= 0x2000;
+                    found = true;
                 }
             }
-            areaId = areaId + 1;
-            area = area + 1;
-        } while (areaId < AREACOUNT);
-    }
-
-    // char cVar1;
-    // char cVar2;
-    // ushort uVar3;
-    // i32 iVar8;
-
-    // i32 local_28;
-    // i32 local_24;
-    // i32 local_20[3];
-
-    // i16 uVar4 = tUNKNOWN;
-
-    LEVELDATA *level = LDataList;
-    i32 iVar3 = AREACOUNT;
-    i32 areaId = LEVELCOUNT;
-
-    // i16 tab = tUNKNOWN;
-    AREADATA *area;
-    u8 episode;
-    u8 bVar1;
-
-    if (0 < LEVELCOUNT) {
-        i32 i = 0;
-        AREADATA *pAVar2 = ADataList;
-        do {
-            if (static_cast<u16>(level->unknown_060) > 799) {
-                level->unknown_060 = tUNKNOWN;
-            }
-            level->area_index = 0xff;
-            level->area_level_index = 0xff;
-            if (iVar3 < 1) {
-                areaIndex = 0;
-            } else {
-                areaIndex = 0;
-                area = pAVar2;
-                do {
-                    if (area->level_count != 0) {
-                        i32 iVar4 = 0;
-                        auto area_level_count = area->level_count;
-                        do {
-                            if (area->levels[iVar4] == i) {
-                                level->area_level_index = (byte)iVar4;
-                                level->area_index = (byte)areaIndex;
-                                episode = (byte)areaIndex;
-                            } else {
-                                episode = level->area_index;
-                            }
-                            if (episode != 0xff) {
-                                areaIndex = areaIndex + 1;
-                                bVar1 = pAVar2[(char)episode].episode_index;
-                                level->episode_index = bVar1;
-                                if ((pAVar2[(char)episode].flags & 1) != 0) {
-                                    level->camera_judder_distance = 0x32;
-                                    level->unknown_0da = 0x14;
-                                }
-                                if ((((bVar1 != 0xff) && ((pAVar2[(char)episode].flags & 0x106) == 0)) != 0) &&
-                                    ((level->flags & (LEVEL_STATUS | LEVEL_OUTRO | LEVEL_MIDTRO | LEVEL_INTRO)) == 0)) {
-                                    level->flags |= 0x2000;
-                                }
-                                goto LAB_0012cb40;
-                            }
-                            iVar4 = iVar4 + 1;
-                        } while (iVar4 < (i32)(u32)area_level_count);
-                    }
-                    areaIndex = areaIndex + 1;
-                    area = area + 1;
-                } while (areaIndex != iVar3);
-            }
-        LAB_0012cb40:
-            level = level + 1;
-            i = i + 1;
-        } while (i < areaId);
+        }
     }
 
     Level_RegisterGameConfigKeywords(LevelConfigKeywords_BeforeLoad, &LevelConfigKeywords_AfterLoad);
@@ -1691,9 +1626,9 @@ void InitGameAfterConfig(void) {
 
     MissionSys = Missions_Configure("levels\\missions.txt", &permbuffer_ptr, &permbuffer_end, &Game.mission_save);
     if (MissionSys != NULL) {
-        areaId = (u32)MissionSys->count * POINTS_PER_MISSION;
-        COMPLETIONPOINTS = COMPLETIONPOINTS + areaId;
-        CompletionPointInfo[3] = CompletionPointInfo[3] + areaId;
+        const i32 mission_points = MissionSys->count * POINTS_PER_MISSION;
+        COMPLETIONPOINTS += mission_points;
+        CompletionPointInfo[3] += mission_points;
         GOLDBRICKPOINTS = GOLDBRICKPOINTS + (u32)MissionSys->count;
     }
 
@@ -2000,11 +1935,10 @@ void InitGameAfterConfig(void) {
 
     COMPLETIONPOINTS = POINTS_PER_CHEAT * 0x2c + COMPLETIONPOINTS;
     CompletionPointInfo[4] = POINTS_PER_CHEAT * 0x2c + CompletionPointInfo[4];
-    if (0 < SHOPGOLDBRICKS) {
-        areaId = (SHOPGOLDBRICKS + -1) * POINTS_PER_GOLDBRICK;
-        CompletionPointInfo[6] = CompletionPointInfo[6] + POINTS_PER_GOLDBRICK + areaId;
-        COMPLETIONPOINTS = POINTS_PER_GOLDBRICK + COMPLETIONPOINTS + areaId;
-        GOLDBRICKPOINTS = SHOPGOLDBRICKS + -1 + GOLDBRICKPOINTS + 1;
+    for (i32 brick = 0; brick < SHOPGOLDBRICKS; ++brick) {
+        CompletionPointInfo[6] += POINTS_PER_GOLDBRICK;
+        COMPLETIONPOINTS += POINTS_PER_GOLDBRICK;
+        ++GOLDBRICKPOINTS;
     }
 
     CUTSCENEPLAYER_s *clip_player = static_cast<CUTSCENEPLAYER_s *>(CutScenePlayer_Available());
@@ -2733,21 +2667,19 @@ void DeflectPart(PART_s *part, GameObject_s *object, float speed, float gravity,
     if (deflect != 0 && owner != NULL) {
         NUVEC velocity;
         f32 facing;
-        if (object->apiobj.player_controlled) {
-            if (owner->apiobj.field_0x27c == -1) {
-                MakeThrowVector(&velocity, reinterpret_cast<NUVEC *>(&matrix.m30), &owner->apiobj.collision_position,
-                                &owner->apiobj.velocity, speed, gravity);
-                goto velocity_ready;
-            }
+        if (object->apiobj.player_controlled && owner->apiobj.field_0x27c == -1) {
+            MakeThrowVector(&velocity, reinterpret_cast<NUVEC *>(&matrix.m30), &owner->apiobj.collision_position,
+                            &owner->apiobj.velocity, speed, gravity);
+        } else {
+            velocity.y = 0.0f;
+            velocity.x = 0.0f;
+            velocity.z = 2.0f;
+            NuVecRotateX(&velocity, &velocity,
+                         static_cast<i32>(static_cast<f32>(qrand()) * (1.0f / 65535.0f) * -5461.0f));
+            facing = static_cast<f32>(object->apiobj.movement_facing_angle - 0x1555);
+            NuVecRotateY(&velocity, &velocity,
+                         static_cast<i32>(static_cast<f32>(qrand()) * (1.0f / 65535.0f) * 10922.0f + facing));
         }
-        velocity.y = 0.0f;
-        velocity.x = 0.0f;
-        velocity.z = 2.0f;
-        NuVecRotateX(&velocity, &velocity, static_cast<i32>(static_cast<f32>(qrand()) * (1.0f / 65535.0f) * -5461.0f));
-        facing = static_cast<f32>(object->apiobj.movement_facing_angle - 0x1555);
-        NuVecRotateY(&velocity, &velocity,
-                     static_cast<i32>(static_cast<f32>(qrand()) * (1.0f / 65535.0f) * 10922.0f + facing));
-    velocity_ready:
         ADDPART_s params = Default_ADDPART;
         params.matrix = &matrix;
         params.velocity = &velocity;
@@ -2813,9 +2745,8 @@ static void PartCollide(PART_s *part, i32 three_dimensional) {
         if (minimum.x > api->collision_max.x || api->collision_min.x > maximum.x || minimum.z > api->collision_max.z ||
             api->collision_min.z > maximum.z)
             continue;
-        if (three_dimensional != 0) {
-            if ((api->character_data->model_flags & 0x2000) != 0 && (part->flags & 0x40) != 0)
-                goto collect_pickup;
+        const bool ignore_height = (api->character_data->model_flags & 0x2000) != 0 && (part->flags & 0x40) != 0;
+        if (three_dimensional != 0 && !ignore_height) {
             if (minimum.y > api->collision_max.y || api->collision_min.y > maximum.y)
                 continue;
         }
@@ -2871,7 +2802,6 @@ static void PartCollide(PART_s *part, i32 three_dimensional) {
                 api->field_0x204 = NU_COS_LUT(angle) * speed;
             }
         } else {
-        collect_pickup:
             if ((part->active & 2) == 0) {
                 if (part->pickup_type == 0xcb) {
                     if (part->scale_time < 0.5f)

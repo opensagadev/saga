@@ -858,7 +858,6 @@ int GizSpinner_Update(GIZSPINNER_s *spinner) {
 
     const u8 previous_state = spinner->state;
     if (!stop_animation) {
-        f32 play_speed;
         if (spinner->field_0x090 > 0.0f) {
             spinner->field_0x090 -= FRAMETIME;
             if (spinner->field_0x090 <= 0.0f) {
@@ -880,51 +879,41 @@ int GizSpinner_Update(GIZSPINNER_s *spinner) {
                 spinner->rotation = static_cast<u16>(static_cast<f32>(spinner->previous_rotation) +
                                                      static_cast<f32>(difference) * blend);
             }
-            goto animation_updated;
-        }
-        if (spinner->room_index != -1) {
-            const bool forward = spinner->room_index == 0x1e
-                                     ? (spinner->state_flags & SPINNER_STATE_INVERT_ANIMATION) == 0
-                                     : (spinner->state_flags & SPINNER_STATE_INVERT_ANIMATION) != 0;
-            if (forward) {
-                if (spinner->anim_set->state == GAMEANIMSET_STATE_AT_END)
-                    goto stop_animation;
-                play_speed = spinner->animation_speed;
-            } else {
-                if (GameAnimSet_IsAnimationReset(spinner->anim_set) != 0)
-                    goto stop_animation;
-                play_speed = -spinner->animation_speed;
-            }
-            goto play_animation;
-        }
-        if ((spinner->flags & SPINNER_RUNTIME_AUTO_RETURN) == 0 || spinner->field_0x090 > 0.0f ||
-            ((spinner->state_flags & 0x400) != 0 && spinner->anim_set->state == GAMEANIMSET_STATE_AT_END)) {
+        } else if (spinner->room_index == -1 &&
+                   ((spinner->flags & SPINNER_RUNTIME_AUTO_RETURN) == 0 ||
+                    ((spinner->state_flags & 0x400) != 0 && spinner->anim_set->state == GAMEANIMSET_STATE_AT_END) ||
+                    spinner->field_0x090 > 0.0f)) {
             GameAnimSet_Stop(spinner->anim_set);
             spinner->state_flags &= ~SPINNER_STATE_ROTATING;
-            goto animation_updated;
-        }
-        if (GameAnimSet_IsAnimationReset(spinner->anim_set) != 0)
-            goto stop_animation;
-        if (spinner->animation_speed == 0.0f || spinner->return_speed == 0.0f)
-            goto stop_animation;
-        {
-            const i32 rotation_step =
-                static_cast<i32>(5461.0f * FRAMETIME * (spinner->return_speed / spinner->animation_speed));
-            const u32 direction = spinner->state_flags & (SPINNER_STATE_REVERSE | SPINNER_STATE_INVERT_ANIMATION);
-            if (direction == 0 || direction == (SPINNER_STATE_REVERSE | SPINNER_STATE_INVERT_ANIMATION))
-                spinner->rotation = static_cast<u16>(spinner->rotation + rotation_step);
+        } else {
+            f32 play_speed = 0.0f;
+            if (spinner->room_index != -1) {
+                const bool forward = spinner->room_index == 0x1e
+                                         ? (spinner->state_flags & SPINNER_STATE_INVERT_ANIMATION) == 0
+                                         : (spinner->state_flags & SPINNER_STATE_INVERT_ANIMATION) != 0;
+                if (forward) {
+                    if (spinner->anim_set->state != GAMEANIMSET_STATE_AT_END)
+                        play_speed = spinner->animation_speed;
+                } else if (GameAnimSet_IsAnimationReset(spinner->anim_set) == 0) {
+                    play_speed = -spinner->animation_speed;
+                }
+            } else if (spinner->field_0x090 > 0.0f) {
+                spinner->field_0x090 -= FRAMETIME;
+            } else if (GameAnimSet_IsAnimationReset(spinner->anim_set) == 0) {
+                const i32 rotation_step =
+                    static_cast<i32>(5461.0f * FRAMETIME * (spinner->return_speed / spinner->animation_speed));
+                const u32 direction = spinner->state_flags & (SPINNER_STATE_REVERSE | SPINNER_STATE_INVERT_ANIMATION);
+                if (direction == 0 || direction == (SPINNER_STATE_REVERSE | SPINNER_STATE_INVERT_ANIMATION))
+                    spinner->rotation = static_cast<u16>(spinner->rotation + rotation_step);
+                else
+                    spinner->rotation = static_cast<u16>(spinner->rotation - rotation_step);
+                play_speed = -spinner->return_speed;
+            }
+            if (play_speed != 0.0f)
+                GameAnimSet_Play(spinner->anim_set, play_speed, 1);
             else
-                spinner->rotation = static_cast<u16>(spinner->rotation - rotation_step);
+                GameAnimSet_Stop(spinner->anim_set);
         }
-        play_speed = -spinner->return_speed;
-    play_animation:
-        if (play_speed != 0.0f) {
-            GameAnimSet_Play(spinner->anim_set, play_speed, 1);
-            goto animation_updated;
-        }
-    stop_animation:
-        GameAnimSet_Stop(spinner->anim_set);
-    animation_updated:
 
         NUMTX matrix;
         NuMtxSetRotationYInline(&matrix, spinner->rotation);
@@ -1154,91 +1143,68 @@ i32 GizSpinner_Push(GIZSPINNER_s *spinner, i32 context) {
     i32 result = 0;
     if ((spinner->state_flags & 0x20) != 0) {
         spinner->state_flags &= ~0x20u;
-        goto finalize;
-    }
-
-    {
+    } else {
         i32 rotation_step = static_cast<i32>(frame_time * 5461.0f);
         i32 at_start = GameAnimSet_IsAnimationReset(spinner->anim_set);
         bool at_end = spinner->anim_set->state == GAMEANIMSET_STATE_AT_END;
         u32 flags = spinner->state_flags;
         u32 locked = flags & 0x400;
         i32 clear_context = 0;
-
+        bool stop = false;
         if (context != 0x1e) {
             if ((flags & 4) != 0) {
-                if (!at_end || spinner->anim_set->object_count == 0) {
-                    goto rotate;
-                }
-                goto stop_at_endpoint;
+                if (at_end && spinner->anim_set->object_count != 0)
+                    stop = true;
+            } else if (at_start != 0) {
+                if (spinner->anim_set->object_count != 0)
+                    stop = true;
+            } else if (locked != 0 && at_end) {
+                stop = true;
+                clear_context = 1;
             }
-            if (at_start != 0) {
-                if (spinner->anim_set->object_count == 0) {
-                    goto rotate;
-                }
-                goto stop_at_endpoint;
-            }
-            if (!at_end || locked == 0) {
-                goto rotate;
-            }
-            clear_context = 1;
-
-        stop_at_endpoint:
-            flags &= ~0x40u;
-            flags = (flags & 2) == 0 ? flags | 0x100u : flags | 0x200u;
-            spinner->state_flags = flags;
-            if (clear_context != 0) {
-                context = -1;
-            }
-            goto finalize;
-
-        rotate:
-            if ((flags & 2) != 0) {
-                spinner->rotation -= rotation_step;
+            if (stop) {
+                flags &= ~0x40u;
+                flags = (flags & 2) == 0 ? flags | 0x100u : flags | 0x200u;
+                spinner->state_flags = flags;
+                if (clear_context != 0)
+                    context = -1;
             } else {
-                spinner->rotation += rotation_step;
+                if ((flags & 2) != 0)
+                    spinner->rotation -= rotation_step;
+                else
+                    spinner->rotation += rotation_step;
+                spinner->state_flags = flags | 0x40;
+                result = 1;
             }
-            spinner->state_flags = flags | 0x40;
-            result = 1;
         } else {
             if ((flags & 4) != 0) {
                 if (at_start != 0) {
-                    if (spinner->anim_set->object_count == 0) {
-                        goto rotate_rev;
-                    }
-                    goto stop_at_endpoint_rev;
+                    if (spinner->anim_set->object_count != 0)
+                        stop = true;
+                } else if (locked != 0 && at_end) {
+                    stop = true;
+                    clear_context = 1;
                 }
-                if (!at_end || locked == 0) {
-                    goto rotate_rev;
-                }
-                clear_context = 1;
-                goto stop_at_endpoint_rev;
+            } else if (at_end && spinner->anim_set->object_count != 0) {
+                stop = true;
             }
-            if (!at_end || spinner->anim_set->object_count == 0) {
-                goto rotate_rev;
-            }
-
-        stop_at_endpoint_rev:
-            flags &= ~0x40u;
-            flags = (flags & 2) == 0 ? flags | 0x200u : flags | 0x100u;
-            spinner->state_flags = flags;
-            if (clear_context != 0) {
-                context = -1;
-            }
-            goto finalize;
-
-        rotate_rev:
-            if ((flags & 2) != 0) {
-                spinner->rotation += rotation_step;
+            if (stop) {
+                flags &= ~0x40u;
+                flags = (flags & 2) == 0 ? flags | 0x200u : flags | 0x100u;
+                spinner->state_flags = flags;
+                if (clear_context != 0)
+                    context = -1;
             } else {
-                spinner->rotation -= rotation_step;
+                if ((flags & 2) != 0)
+                    spinner->rotation += rotation_step;
+                else
+                    spinner->rotation -= rotation_step;
+                spinner->state_flags = flags | 0x40;
+                result = 1;
             }
-            spinner->state_flags = flags | 0x40;
-            result = 1;
         }
     }
 
-finalize:
     if (!(RotDiff(spinner->rotation, spinner->previous_rotation) < 0)) {
         spinner->state_flags &= ~1u;
     } else {

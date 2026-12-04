@@ -652,24 +652,22 @@ void SuperCarry_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                 object->context_variant_flags = static_cast<i8>(object->context_variant_flags | 0x80);
             if (!(object->context_animation_timer >= 0.1f) || (object->apiobj.field_0x27d == 0))
                 return;
-            if (object->context_variant_flags < 0) {
+            if (object->context_variant_flags < 0 && LEGOACT_SUPERCARRY_FALLLAND != -1 &&
+                object->apiobj.character_model->model_data_b[LEGOACT_SUPERCARRY_FALLLAND] != NULL) {
                 object->field_0x7a3 = 7;
-                if (LEGOACT_SUPERCARRY_FALLLAND != -1 &&
-                    object->apiobj.character_model->model_data_b[LEGOACT_SUPERCARRY_FALLLAND] != NULL) {
-                    object->context_animation = LEGOACT_SUPERCARRY_FALLLAND;
-                    goto landing;
+                object->context_animation = LEGOACT_SUPERCARRY_FALLLAND;
+            } else {
+                if (object->context_variant_flags >= 0 && object->pad_gamepad->input_magnitude != 0.0f) {
+                    SuperCarry_IdleOrWalk(object);
+                    return;
                 }
-            } else if (object->pad_gamepad->input_magnitude != 0.0f) {
-                SuperCarry_IdleOrWalk(object);
-                return;
+                object->field_0x7a3 = 7;
+                object->context_animation = LEGOACT_SUPERCARRY_LAND;
+                if (object->context_animation == -1) {
+                    SuperCarry_IdleOrWalk(object);
+                    return;
+                }
             }
-            object->field_0x7a3 = 7;
-            object->context_animation = LEGOACT_SUPERCARRY_LAND;
-            if (object->context_animation == -1) {
-                SuperCarry_IdleOrWalk(object);
-                return;
-            }
-        landing:
             f32 duration = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 1);
             object->context_animation_timer = duration;
             if (duration <= 0.0f)

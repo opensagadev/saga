@@ -1165,36 +1165,39 @@ static void LoadAreaData(bgprocinfo_s *) {
         story_list = Area_StoryModelList;
         makefreeplaymodellist = 0;
         list = FreePlayModelList;
-        goto icon_scenes;
-    } else {
-        if (area != -1 && area == last_area) {
-            CharacterDataLoad = 2;
-            goto loadareadata_check;
+    } else if (area != -1 && area == last_area) {
+        CharacterDataLoad = 2;
+        if (loadareadata_loadlevel != 0) {
+            next_level = Level;
+            abort_load = 0;
+            WorldInfo_StreamLevel(0);
         }
-    }
-model_select:
-    if (HUB_ADATA != NULL && HUB_ADATA->index == area) {
-        list = Hub_ModelList;
-        story_list = Hub_ModelList;
+        AreaDataLoaded = 1;
+        nuapi.max_fps = saved_max_fps;
+        return;
     } else {
-        list = FreePlayModelList;
-        if (FreePlay == 0) {
-            if (Mission_Active(0) != 0)
-                list = Area_MissionModelList;
-            else
-                list = Area_StoryModelList;
-        }
         if (HUB_ADATA != NULL && HUB_ADATA->index == area) {
+            list = Hub_ModelList;
             story_list = Hub_ModelList;
         } else {
-            if (Mission_Active(0) != 0)
-                story_list = Area_MissionModelList;
-            else
-                story_list = Area_StoryModelList;
+            list = FreePlayModelList;
+            if (FreePlay == 0) {
+                if (Mission_Active(0) != 0)
+                    list = Area_MissionModelList;
+                else
+                    list = Area_StoryModelList;
+            }
+            if (HUB_ADATA != NULL && HUB_ADATA->index == area) {
+                story_list = Hub_ModelList;
+            } else {
+                if (Mission_Active(0) != 0)
+                    story_list = Area_MissionModelList;
+                else
+                    story_list = Area_StoryModelList;
+            }
         }
     }
 
-icon_scenes:
     CurrentCList = list;
     IconScenes_Load(list, 1, &characterbuffer_ptr, &characterbuffer_end);
 
@@ -1221,7 +1224,6 @@ icon_scenes:
         Customiser_LoadAccessories(CharacterCustomiser, list);
     Customiser_ResetModelTextureIDs(CharacterCustomiser);
     CurrentStoryCList = story_list;
-loadareadata_check:
     if (loadareadata_loadlevel != 0) {
         next_level = Level;
         abort_load = 0;
@@ -1702,32 +1704,18 @@ void LoadAreaCharacters() {
 
     i32 load_type;
     if (Area != -1 && Area != last_area && (ADataList[Area].flags & AREAFLAG_ENDING_AREA) == 0 &&
-        new_level_from_menu == 0) {
-        if (HUB_ADATA != NULL && last_area == HUB_ADATA->index) {
-            load_type = 2;
-            goto load_type_done;
-        }
-        if (netnewgame != 0) {
-            load_type = 2;
-            goto load_type_done;
-        }
-        if (GAMEDEMO != 0 && (LastLData == TITLES_LDATA || LastLData == STATUS_LDATA)) {
-            load_type = 2;
-            goto load_type_done;
-        }
-    }
-
-    if (SuperStory != 0 && (ADataList[Area].flags & AREAFLAG_ENDING_AREA) != 0) {
+        new_level_from_menu == 0 &&
+        ((HUB_ADATA != NULL && last_area == HUB_ADATA->index) || netnewgame != 0 ||
+         (GAMEDEMO != 0 && (LastLData == TITLES_LDATA || LastLData == STATUS_LDATA)))) {
+        load_type = 2;
+    } else if (SuperStory != 0 && (ADataList[Area].flags & AREAFLAG_ENDING_AREA) != 0) {
         load_type = 1;
-        goto load_type_done;
     } else if (last_area != -1 && LastLData != NULL && (LastLData->flags & 0x400) != 0 &&
                ADataList[Area].flags != AREAFLAG_ENDING_AREA && HUB_ADATA != NULL && Area != HUB_ADATA->index) {
         load_type = 2;
-        goto load_type_done;
+    } else {
+        load_type = 0;
     }
-    load_type = 0;
-
-load_type_done:
     const i32 reload_same_area = Area != -1 && Area == last_area;
     netnewgame = 0;
 
@@ -2047,34 +2035,34 @@ void StoreLevelProgressFn(WORLDINFO_s *world, LEVEL_PROGRESS_s *progress, i32 ar
         if (world == NULL)
             return;
         index = (i8)world->current_level->area_level_index;
-        if (world->area != NULL && (world->area->flags & 4) != 0)
-            goto store_flags;
     }
-    StoreProgressAICharacter(progress);
-    Grabber_StoreProgress(world, progress);
-    GizmoSysStoreProgress(world->gizmo_sys, world, index);
-    if (progress != NULL) {
-        GizFlowStoreProgress(world->giz_flow, &progress->giz_flow_progress);
-        StoreSceneProgress(world->current_gscn, reinterpret_cast<SCENEPROGRESS_s *>(progress), 0);
-    }
-    GameAnimSys_StoreProgress(world->game_anim_sys, index);
-    for (i32 i = 0; i < world->processor_count; ++i) {
-        if (progress == NULL)
-            continue;
-        LEVELSCRIPTPROCESS &processor = world->processors[i];
-        if (NuStrLen(processor.name) == 0)
-            continue;
-        for (i32 j = 0; j < 32; ++j) {
-            if (NuStrLen(progress->scripts[j].name) == 0 || NuStrICmp(progress->scripts[j].name, processor.name) == 0) {
-                if (NuStrLen(progress->scripts[j].name) == 0)
-                    NuStrCpy(world->level_progress->scripts[j].name, processor.name);
-                for (i32 k = 0; k < 4; ++k)
-                    progress->scripts[j].params[k] = processor.processor.params[k];
-                break;
+    if (area_progress != 0 || world->area == NULL || (world->area->flags & 4) == 0) {
+        StoreProgressAICharacter(progress);
+        Grabber_StoreProgress(world, progress);
+        GizmoSysStoreProgress(world->gizmo_sys, world, index);
+        if (progress != NULL) {
+            GizFlowStoreProgress(world->giz_flow, &progress->giz_flow_progress);
+            StoreSceneProgress(world->current_gscn, reinterpret_cast<SCENEPROGRESS_s *>(progress), 0);
+        }
+        GameAnimSys_StoreProgress(world->game_anim_sys, index);
+        for (i32 i = 0; i < world->processor_count; ++i) {
+            if (progress == NULL)
+                continue;
+            LEVELSCRIPTPROCESS &processor = world->processors[i];
+            if (NuStrLen(processor.name) == 0)
+                continue;
+            for (i32 j = 0; j < 32; ++j) {
+                if (NuStrLen(progress->scripts[j].name) == 0 ||
+                    NuStrICmp(progress->scripts[j].name, processor.name) == 0) {
+                    if (NuStrLen(progress->scripts[j].name) == 0)
+                        NuStrCpy(world->level_progress->scripts[j].name, processor.name);
+                    for (i32 k = 0; k < 4; ++k)
+                        progress->scripts[j].params[k] = processor.processor.params[k];
+                    break;
+                }
             }
         }
     }
-store_flags:
     if (progress != NULL) {
         if (world->level_progress != progress)
             memmove(progress->disabled_effect_names, world->level_progress->disabled_effect_names, 0xc0);
@@ -2317,26 +2305,22 @@ void WorldInfo_Load(WORLDINFO *world) {
         goto abort;
 
     // Area-specific loading
-    if (world->area == NULL) {
-        goto after_area;
-    }
-    if (world->area == HUB_ADATA && GAMEDEMO == 0) {
-        Hub_LoadAndFixUpMiniKits(world, &world->giz_buffer, &world->unknown_0108);
-        if (abort_load != 0)
-            goto abort;
-        goto after_area;
-    }
-    if ((world->current_level->flags & LEVEL_STATUS) != 0 && world->area->minikit_id != -1) {
-        MiniKit_Load(&world->minikit, (i32)(i16)world->area->minikit_id, &world->giz_buffer, &world->unknown_0108,
-                     NULL);
-        if (world->minikit.gscn != NULL) {
-            MiniKit_InitPieces(&world->minikit, 10, &world->giz_buffer, &world->unknown_0108);
+    if (world->area != NULL) {
+        if (world->area == HUB_ADATA && GAMEDEMO == 0) {
+            Hub_LoadAndFixUpMiniKits(world, &world->giz_buffer, &world->unknown_0108);
+            if (abort_load != 0)
+                goto abort;
+        } else if ((world->current_level->flags & LEVEL_STATUS) != 0 && world->area->minikit_id != -1) {
+            MiniKit_Load(&world->minikit, (i32)(i16)world->area->minikit_id, &world->giz_buffer, &world->unknown_0108,
+                         NULL);
+            if (world->minikit.gscn != NULL) {
+                MiniKit_InitPieces(&world->minikit, 10, &world->giz_buffer, &world->unknown_0108);
+            }
+            if (abort_load != 0)
+                goto abort;
         }
-        if (abort_load != 0)
-            goto abort;
     }
 
-after_area:
     // Load big icon scene for hub/status levels
     if ((world->current_level == HUB_LDATA || (world->current_level->flags & LEVEL_STATUS) != 0) &&
         big_icon_scene == NULL) {
