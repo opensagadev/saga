@@ -1249,9 +1249,9 @@ i32 DeathStarShieldDown() {
         return 0;
 
     GIZMOBLOWUP_s *blowup = static_cast<GIZMOBLOWUP_s *>(LevGizmo[0]->object);
-    if (blowup->output_flags & 1)
+    if (blowup->output_blown_up)
         return 1;
-    if (static_cast<i8>(blowup->state_flags) < 0) {
+    if (blowup->state_activated) {
         if (Player[0] != NULL && (WORLD->current_level != DEATHSTARBATTLED_LDATA ||
                                   !ObjInNarrowSock(Player[0], WORLD->sock_sys, WORLD->level_idx))) {
             TORPEDOPACKET_s *packet = Player[0]->torpedo;
