@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.690475,
+    "fuzzy_match_percent": 87.69545,
     "total_code": "4722419",
     "matched_code": "822225",
     "matched_code_percent": 17.411098,
@@ -14888,7 +14888,7 @@
           "address": 4448432,
           "offset": 3558464,
           "size": 7833,
-          "match_percent": 60.55475
+          "match_percent": 60.922825
         },
         {
           "name": "_ZN20MechInputTouchSystemD1Ev",
@@ -64909,7 +64909,7 @@
           "address": 4360288,
           "offset": 3470320,
           "size": 3870,
-          "match_percent": 52.21447
+          "match_percent": 52.625324
         },
         {
           "name": "SaveSystemInitialise",
@@ -64949,7 +64949,7 @@
           "address": 4365072,
           "offset": 3475104,
           "size": 2782,
-          "match_percent": 93.8736
+          "match_percent": 93.9472
         },
         {
           "name": "loadsaveCallEachFrame",
@@ -65141,7 +65141,7 @@
           "address": 4381664,
           "offset": 3491696,
           "size": 4373,
-          "match_percent": 57.472767
+          "match_percent": 59.411766
         },
         {
           "name": "SmartText",
@@ -65724,7 +65724,7 @@
           "address": 2020448,
           "offset": 1130480,
           "size": 554,
-          "match_percent": 98.97369
+          "match_percent": 99.39474
         },
         {
           "name": "_Z20ChallangeCash_UpdateP14STATUS_STAGE_sP14STATUSPACKET_sf",
@@ -65788,7 +65788,7 @@
           "address": 2024512,
           "offset": 1134544,
           "size": 1134,
-          "match_percent": 93.22467
+          "match_percent": 94.14978
         },
         {
           "name": "_Z18MiniKit_LSW_UpdateP14STATUS_STAGE_sP14STATUSPACKET_sf",
@@ -65796,7 +65796,7 @@
           "address": 2025648,
           "offset": 1135680,
           "size": 1130,
-          "match_percent": 91.909874
+          "match_percent": 91.97425
         },
         {
           "name": "_Z15Fade_LSW_UpdateP14STATUS_STAGE_sP14STATUSPACKET_sf",
@@ -65836,7 +65836,7 @@
           "address": 2027584,
           "offset": 1137616,
           "size": 493,
-          "match_percent": 99.93137
+          "match_percent": 99.78432
         },
         {
           "name": "_Z19BonusWin_LSW_UpdateP14STATUS_STAGE_sP14STATUSPACKET_sf",
@@ -65940,7 +65940,7 @@
           "address": 2034592,
           "offset": 1144624,
           "size": 329,
-          "match_percent": 93.45588
+          "match_percent": 99.95588
         },
         {
           "name": "_Z17Prompt_LSW_UpdateP14STATUS_STAGE_sP14STATUSPACKET_sf",
@@ -65956,7 +65956,7 @@
           "address": 2035824,
           "offset": 1145856,
           "size": 1047,
-          "match_percent": 93.13333
+          "match_percent": 95.43077
         },
         {
           "name": "_Z17RedBrick_LSW_DrawP14STATUS_STAGE_sP14STATUSPACKET_si",
@@ -65964,7 +65964,7 @@
           "address": 2036880,
           "offset": 1146912,
           "size": 745,
-          "match_percent": 90.3
+          "match_percent": 87.24286
         },
         {
           "name": "_Z17TrueHero_LSW_DrawP14STATUS_STAGE_sP14STATUSPACKET_si",
@@ -65988,7 +65988,7 @@
           "address": 2043872,
           "offset": 1153904,
           "size": 722,
-          "match_percent": 90.888115
+          "match_percent": 99.94405
         },
         {
           "name": "_Z18BonusTime_LSW_DrawP14STATUS_STAGE_sP14STATUSPACKET_si",
@@ -66020,7 +66020,7 @@
           "address": 2046832,
           "offset": 1156864,
           "size": 1467,
-          "match_percent": 92.357635
+          "match_percent": 92.46181
         },
         {
           "name": "_Z16MiniKit_LSW_DrawP14STATUS_STAGE_sP14STATUSPACKET_si",
@@ -66028,7 +66028,7 @@
           "address": 2048304,
           "offset": 1158336,
           "size": 2863,
-          "match_percent": 74.53819
+          "match_percent": 74.572914
         },
         {
           "name": "_Z24LSW_registerStatusScreenv",
