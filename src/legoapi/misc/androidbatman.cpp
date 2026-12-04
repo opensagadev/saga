@@ -38,17 +38,12 @@
 
 extern "C" {
     void *DVD = NULL;
-    nupad_s *Game_NuPad_Store[2];
-    nupad_s **Game_NuPad;
+    extern nupad_s *Game_NuPad_Store[2];
 }
 
 i32 CHARACTERBUFFERSIZE = 0x800000;
 i32 SUPERBUFFERSIZE = 0x2EB8EEB;
 
-i32 app_tbgameset;
-i32 app_tbplayerset;
-i32 app_tbaiset;
-i32 app_tbdrawset;
 
 static u8 s_SystemPausedTracks[2];
 

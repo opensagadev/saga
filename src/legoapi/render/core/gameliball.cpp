@@ -217,6 +217,7 @@ extern "C" {
     debinftype **debtab = NULL;
     i32 EDPP_MAX_TYPES = 0;
     i32 EDPP_SCALE_TYPES = 20;
+    i32 LEGOGDEB_SPLASH = -1;
     i32 DEBPAGE_AREA = -1;
     i32 DEBPAGE_CHARACTER = -1;
     i32 DEBPAGE_GENERAL = -1;
@@ -229,11 +230,9 @@ extern "C" {
     f32 panelglobaltime = 0.0f;
     f32 renderglobaltime = 0.0f;
     f32 renderpanelglobaltime = 0.0f;
-    f32 timeincrement = 0.0f;
+    f32 timeincrement = 1.0f / 60.0f;
     i32 globalframes = 0;
     i32 update_debris_enabled = 1;
-    i32 processdeb = 0;
-    f32 glyntestha = 0.0f;
     DEBRISMOMENTUMADJUSTER gencodetab[7] = {
         NULL,
         GenDebMomAdjFromPos,
@@ -249,7 +248,6 @@ extern "C" {
         GenDebIndexSpheroid,   GenDebIndexBounceY, GenDebIndexBounceXZ, GenDebIndexImprovedRadial,
         GenDebIndexRadialStar,
     };
-    void *perm_debrissys = NULL;
     PartHeader **DmaDebTypes = NULL;
     i32 EDPP_MAX_DMADEBTYPES = 0x40;
     i32 freeDmaDebType = 0;
@@ -842,14 +840,37 @@ extern "C" {
 
     eduimenu_s *edgra_active_menu;
     eduimenu_s *edgra_options_menu;
+    eduimenu_s *edgra_instance_menu;
+    eduimenu_s *edgra_changeinstance_menu;
+    eduimenu_s *edgra_clumpproperties_menu;
+    eduimenu_s *edgra_clumpsizes_menu;
+    eduimenu_s *edgra_clumparea_menu;
+    eduimenu_s *edgra_clumpdist_menu;
+    eduimenu_s *edgra_clumpfade_menu;
+    eduimenu_s *edgra_clumpterrain_menu;
+    eduimenu_s *edgra_clumpmode_menu;
+    eduimenu_s *edgra_dpadmode_menu;
+    eduimenu_s *edgra_sscale_menu;
+    eduimenu_s *edgra_globals_menu;
+    i32 edgra_filter;
     struct numtl_s *edgra_mtl;
     NUMTL *edgra_mtl_zoff;
+    NUVEC edgra_cam_pos;
+    f32 edgra_cam_dist;
+    i32 edgra_cam_ax;
+    i32 edgra_cam_ay;
     f32 edgra_size;
     i32 edgra_nearest;
     i32 edgra_nearest_instance;
     i32 edgra_instance_type;
+    i32 edgra_fadeunits_used;
     i32 edgra_clumps_used;
+    i32 edgra_fadeclumps_used;
     i32 edgra_clump_size;
+    i32 edgra_pageid;
+    i32 edgra_rotz;
+    i32 edgra_roty;
+    i32 edgra_dpadmode;
     i32 edgra_editormode;
     void *edgra_free_vecbuffer;
     NUMTX *edgra_mtxbuffer;
@@ -869,9 +890,15 @@ extern "C" {
     i32 edpp_page_on[8];
     usize edpp_page_scene[8];
     i32 edpp_types_used;
+    i32 edpp_copy_source[8];
     i32 edpp_usememcard;
     edpp_particle_s edpp_ptls[512];
+    NUVEC edpp_cam_pos;
+    f32 edpp_cam_dist;
+    i32 edpp_cam_ax;
+    i32 edpp_cam_ay;
     i32 edpp_first_time_this_level;
+    i32 edpp_numparticles;
     NUMTL *edpp_mtl;
     NUMTL *edpp_boxmtl;
     i32 edpp_nearest;
@@ -879,9 +906,10 @@ extern "C" {
     i32 edpp_snap_enabled;
     u8 edpp_effect_list;
     i32 edpp_instances_used;
-extern i32 edpp_copy_mode;
-extern i32 edpp_copy_enclosed;
-extern i32 edpp_copy_source_count;
+    i32 edpp_copy_mode;
+    i32 edpp_copy_enclosed;
+    i32 edpp_copy_source_count;
+    NUVEC edpp_copy_source_vec;
     i32 edpp_num_orphans;
     i32 edpp_showAllPlaced;
     i32 edpp_dpad_mode;
@@ -904,9 +932,16 @@ extern i32 edpp_copy_source_count;
     eduimenu_s *ptlcutoffmenu;
     eduimenu_s *ptldatamenu;
     eduimenu_s *ptlreadoutmenu;
+    eduimenu_s *memcardmenu;
     eduimenu_s *messagemenu;
+    eduimenu_s *loadeffectsmenu;
+    eduimenu_s *mergeeffectsmenu;
+    eduimenu_s *deleteeffectsmenu;
+    eduimenu_s *filenamemenu;
     eduimenu_s *namemenu;
+    eduimenu_s *confirmmenu;
     eduimenu_s *changegenratemenu;
+    eduimenu_s *totalptlsmenu;
     eduimenu_s *etimemenu;
     eduimenu_s *emittimemenu;
     eduimenu_s *sscalemenu;
@@ -941,8 +976,13 @@ extern i32 edpp_copy_source_count;
     i32 edpp_emitrotz;
     i32 edpp_emitroty;
     i32 edpp_emitrotx;
-extern i32 edpp_copyrotz;
-extern i32 edpp_copyroty;
+    i32 edpp_rotz;
+    i32 edpp_roty;
+    f32 edpp_offset;
+    i32 edpp_refrotz;
+    i32 edpp_refroty;
+    i32 edpp_copyrotz;
+    i32 edpp_copyroty;
     i32 edpp_facrotx;
     i32 edpp_facroty;
 
@@ -975,6 +1015,10 @@ extern "C" {
     i32 edanim_page_on[8];
     NUMTL *edanim_mtl;
     NUMTL *edanim_mtl_zoff;
+    NUVEC edanim_cam_pos;
+    f32 edanim_cam_dist;
+    i32 edanim_cam_ax;
+    i32 edanim_cam_ay;
     i32 edanim_nearest;
     i32 edanim_nearest_param_id;
     i32 edanim_nearest_particle;
@@ -987,6 +1031,8 @@ extern "C" {
     i32 edanim_params_used;
 }
 
+i32 edanim_emitrotz;
+i32 edanim_emitroty;
 u8 object_switches[0x80];
 
 extern "C" {
@@ -1006,8 +1052,10 @@ extern "C" {
     i32 edbits_particle_general_page;
     i32 edbits_anim_page;
     i32 edbits_editmode;
+    i32 edbits_part_general_page;
     NUCAMERA *cubemapcam;
     i32 edbits_types_error;
+    i32 edbits_duplicates_error;
     EDBITS_GAME_SOUND edbitsGameSound[320];
     i32 edbits_numsounds;
     EDBITSPLAYSOUNDCALLBACK edbitsPlaySound;
@@ -1015,16 +1063,18 @@ extern "C" {
     i32 edbits_override_backups;
     eduimenu_s *edbri_active_menu;
     eduimenu_s *edbri_options_menu;
-extern eduimenu_s * edbri_dpadmode_menu;
-extern eduimenu_s * edbri_plankinstance_menu;
-extern eduimenu_s * edbri_postinstance_menu;
-extern eduimenu_s * edbri_plankcount_menu;
-extern eduimenu_s * edbri_bridgeproperties_menu;
-extern eduimenu_s * edbri_ropecolour_menu;
+    eduimenu_s *edbri_dpadmode_menu;
+    eduimenu_s *edbri_plankinstance_menu;
+    eduimenu_s *edbri_postinstance_menu;
+    eduimenu_s *edbri_plankcount_menu;
+    eduimenu_s *edbri_bridgeproperties_menu;
+    eduimenu_s *edbri_ropecolour_menu;
     NUMTL *edbri_mtl;
     NUMTL *edbri_mtl_zoff;
-extern i32 edbri_cam_ax;
-extern i32 edbri_cam_ay;
+    NUVEC edbri_cam_pos;
+    f32 edbri_cam_dist;
+    i32 edbri_cam_ax;
+    i32 edbri_cam_ay;
     i32 edbri_nearest;
     i32 edbri_plank_instance_type;
     i32 edbri_post_instance_type;
@@ -1034,7 +1084,7 @@ extern i32 edbri_cam_ay;
     i32 edbri_pageid;
     i32 edbri_rotz;
     i32 edbri_roty;
-extern i32 edbri_mode;
+    i32 edbri_mode;
     NUGSCN *edbri_page_scene[8];
     edbridge_s edBridges[64];
     f32 edbri_length = 1.0f;
@@ -1312,6 +1362,7 @@ static NUFPCOMJMP audioCom[] = {
 };
 
 static i32 g_crc_initialised = 0;
+i32 NOMUSIC = 0;
 i32 *g_crc_table = NULL;
 
 #define CRC32_POLY 0x04C11DB7
@@ -1403,6 +1454,8 @@ extern "C" {
     extern f32 globaltime;
 }
 
+i32 IgnoreWallSplines;
+i32 WallSplinesOnly;
 TERRSET *CurTerr;
 static PLATSKININFO *PlatSkinInfo;
 static PLATSKINMEMINFO *SkinMemInfo;
@@ -1421,6 +1474,9 @@ static i32 debris_update_this_stack;
 // Runtime-selected groups appended after the fixed terrain allocation.
 f32 TerrPlatScanDist = 10.0f;
 
+i32 terrhitflags;
+NUVEC ShadNorm;
+NUVEC EShadNorm;
 f32 EShadY = 0.0f;
 
 i32 cntrots;
@@ -1530,7 +1586,7 @@ extern "C" {
     f32 edgra_global_fadein = 15.0f, edgra_global_fadeout = 25.0f;
     extern i32 edpp_copy_mode, edpp_copyrotz, edpp_copyroty, edpp_copy_source_count, edpp_copy_enclosed;
     extern NUMTL *edpp_mtl, *edpp_boxmtl;
-    i32 edbits_particle_level_page;
+    i32 edbits_particle_level_page = 2;
 }
 
 extern EdEnumControl::Item OpenClosedItems[3];
@@ -1598,6 +1654,10 @@ static TERRAIN_SHAPE *ShadPoly;
 static TERRAIN_SHAPE *TerrPoly;
 static u8 TerrWallInfo;
 static u8 TerrWallTab[4];
+NUVEC ShadRoofNorm;
+f32 ShadRoofY;
+NUVEC EShadRoofNorm;
+f32 EShadRoofY;
 NUVEC TerrWallNorm;
 static i32 PlatImpactId;
 static TERRAIN_SHAPE PlatImpactTer;
@@ -1718,7 +1778,7 @@ namespace {
                 scan_bounds.min_y = scan_query.position.y - 0.02f - radius;                                            \
                 scan_bounds.max_y = scan_query.position.y + scan_query.movement.y + 0.02f + radius;                    \
             }                                                                                                          \
-            if (!(scan_query.movement.z > 0.0f)) {                                                                     \
+            if (scan_query.movement.z <= 0.0f) {                                                                       \
                 scan_bounds.min_z = scan_query.position.z + scan_query.movement.z - 0.02f - radius;                    \
                 scan_bounds.max_z = scan_query.position.z + 0.02f + radius;                                            \
             } else {                                                                                                   \
@@ -1789,6 +1849,10 @@ namespace {
 
 } // namespace
 
+TerrainLastImpact_s TerrLastImpact;
+i16 TerrImpact;
+NUVEC TerrImpactPos;
+NUVEC TerrImpactNormal;
 i16 debug_index;
 
 #define IS_SNAN(x) (*(u32 *)&(x) == 0xffc00000)
@@ -3912,7 +3976,7 @@ static void edptlcbTestDetailMenu(eduimenu_s *parent, eduiitem_s *, u32) {
 }
 
 static void edptlcbBounceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
-    u32 colours[4] = {0xc479c000, 0xc479c000, 0xc479c000, 0xc479c000};
+    u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     if (!(edpp_nearest == -1 || edpp_ptls[edpp_nearest].instance_id == -1)) {
         debkeydatatype_s *key = &debkeydata[edpp_ptls[edpp_nearest].instance_id];
         edptl_bounce_menu = eduiMenuCreate(70, 70, 200, 300, ed_fnt, edptlcbCancelBounceMenu, "Particle Bounce");
@@ -4191,7 +4255,7 @@ static void edptlcbGroupMenu(eduimenu_s *parent, eduiitem_s *, u32) {
 }
 
 static void edptlcbSwitchMenu(eduimenu_s *parent, eduiitem_s *, u32) {
-    u32 colours[4] = {0xc479c000, 0xc479c000, 0xc479c000, 0xc479c000};
+    u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     if (!(edpp_nearest == -1 || edpp_ptls[edpp_nearest].instance_id == -1)) {
         edptl_switch_menu = eduiMenuCreate(70, 70, 180, 250, ed_fnt, edptlcbCancelSwitchMenu, "Switch Menu");
         if (edptl_switch_menu != NULL) {
@@ -4222,7 +4286,7 @@ static void cbPtlSScaleMenu(eduimenu_s *menu, eduiitem_s *, u32) {
 }
 
 static void edptlcbStarMenu(eduimenu_s *parent, eduiitem_s *, u32) {
-    u32 colours[4] = {0xc479c000, 0xc479c000, 0xc479c000, 0xc479c000};
+    u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     if (!(edpp_nearest == -1 || edpp_ptls[edpp_nearest].instance_id == -1)) {
         debinftype *effect = debtab[debkeydata[edpp_ptls[edpp_nearest].instance_id].effect_index];
         edptl_star_menu = eduiMenuCreate(70, 70, 200, 300, ed_fnt, edptlcbCancelStarMenu, "Star Settings");
@@ -4240,7 +4304,7 @@ static void edptlcbStarMenu(eduimenu_s *parent, eduiitem_s *, u32) {
 }
 
 static void edptlcbGhostMenu(eduimenu_s *parent, eduiitem_s *, u32) {
-    u32 colours[4] = {0xc479c000, 0xc479c000, 0xc479c000, 0xc479c000};
+    u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     if (!(edpp_nearest == -1 || edpp_ptls[edpp_nearest].instance_id == -1)) {
         debinftype *effect = debtab[debkeydata[edpp_ptls[edpp_nearest].instance_id].effect_index];
         edptl_ghost_menu = eduiMenuCreate(70, 70, 200, 300, ed_fnt, edptlcbCancelGhostMenu, "Particle Ghosts");
@@ -4727,7 +4791,7 @@ static void cbPtlApplyCollEnv(eduimenu_s *, eduiitem_s *, u32) {
 }
 
 static void edptlcbSoundsMenu(eduimenu_s *parent, eduiitem_s *, u32) {
-    const u32 colours[4] = {0xc479c000, 0xc479c000, 0xc479c000, 0xc479c000};
+    const u32 colours[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
     if (!(edpp_nearest == -1 || edpp_ptls[edpp_nearest].instance_id == -1)) {
         edptl_sounds_menu = eduiMenuCreate(70, 70, 250, 300, ed_fnt, edptlcbCancelSoundsMenu, "Attached Sounds");
         if (edptl_sounds_menu != NULL) {
@@ -9690,13 +9754,7 @@ extern "C" {
         bool allocate_key = false;
 
         for (i32 slot = 0; slot < 8; ++slot) {
-            if (effect->particle_keys[slot] == -1) {
-                if (freedebkeyptr < maxdebkeys) {
-                    particle_key_slot = slot;
-                    allocate_key = true;
-                    break;
-                }
-            } else {
+            if (effect->particle_keys[slot] != -1) {
                 key = &debkeydata[effect->particle_keys[slot]];
                 if (effect->particle_type == 7) {
                     if (key->particle_count + particle_count <= 0x180) {
@@ -9707,6 +9765,10 @@ extern "C" {
                     particle_key_slot = slot;
                     break;
                 }
+            } else if (freedebkeyptr < maxdebkeys) {
+                particle_key_slot = slot;
+                allocate_key = true;
+                break;
             }
         }
         if (allocate_key) {
@@ -14270,7 +14332,6 @@ extern "C" {
 
 void edppMultipleCopyCopy() {
     extern i32 edpp_copy_source_count, edpp_copy_source[8], edpp_copyroty;
-    extern NUVEC edpp_copy_source_vec;
 
     edpp_copy_source_count = 0;
     for (i32 index = 0; index < 512; ++index) {
@@ -14292,7 +14353,6 @@ void edppMultipleCopyCopy() {
 
 void edppMultipleCopyPaste() {
     extern i32 edpp_copy_source_count, edpp_copy_source[8], edpp_copyroty;
-    extern NUVEC edpp_copy_source_vec;
 
     if (edpp_copy_source_count == 0)
         return;
@@ -14676,8 +14736,6 @@ void edppDetermineNearest(float max_distance_squared) {
 void edppDoInput(nupad_s *pad) {
     extern i32 edpp_copy_mode, edpp_copy_source_count, edpp_snap_enabled;
     extern i32 edpp_cam_ax, edpp_cam_ay;
-    extern i32 edpp_copyroty;
-    extern f32 edpp_offset;
     extern eduimenu_s *edpp_active_menu, *ptloptmenu;
 
     if ((pad->digital_buttons & 0x100) == 0)
@@ -14839,7 +14897,6 @@ void edppHighlightNearest() {
     NUVEC delta;
     extern i32 edpp_copy_mode, edpp_copy_enclosed, edpp_copy_source_count, edpp_copy_source[8], edpp_copyroty;
     extern i32 edpp_showAllPlaced;
-    extern NUVEC edpp_copy_source_vec;
     extern NUMTL *edpp_mtl;
 
     if (edpp_copy_mode != 0) {
@@ -17530,17 +17587,7 @@ void edgraDoInput(nupad_s *pad) {
             }
         }
 
-        if (edgra_editormode == 1) {
-            if (edgra_nearest != -1 && edgra_nearest_instance != -1) {
-                const i32 individual_index = GrassClumps[edgra_nearest].individual_index;
-                NUVEC *instance_position = &GetIndGrassClump(individual_index, edgra_nearest_instance)->position;
-                NUVEC position;
-                NuVecAdd(&position, &GrassClumps[edgra_nearest].position, instance_position);
-                edcamSetPos(&position);
-                edgra_rotz = GetIndGrassClump(individual_index, edgra_nearest_instance)->field_10;
-                edgra_roty = GetIndGrassClump(individual_index, edgra_nearest_instance)->field_12;
-            }
-        } else {
+        if (edgra_editormode != 1) {
             if (edgra_nearest != -1) {
                 edcamSetPos(&GrassClumps[edgra_nearest].position);
                 const i32 kind = static_cast<i8>(GrassClumps[edgra_nearest].kind);
@@ -17553,6 +17600,14 @@ void edgraDoInput(nupad_s *pad) {
                     edgra_roty = GrassClumps[edgra_nearest].rotation_y;
                 }
             }
+        } else if (edgra_nearest != -1 && edgra_nearest_instance != -1) {
+            const i32 individual_index = GrassClumps[edgra_nearest].individual_index;
+            NUVEC *instance_position = &GetIndGrassClump(individual_index, edgra_nearest_instance)->position;
+            NUVEC position;
+            NuVecAdd(&position, &GrassClumps[edgra_nearest].position, instance_position);
+            edcamSetPos(&position);
+            edgra_rotz = GetIndGrassClump(individual_index, edgra_nearest_instance)->field_10;
+            edgra_roty = GetIndGrassClump(individual_index, edgra_nearest_instance)->field_12;
         }
     }
 
@@ -19357,7 +19412,7 @@ f32 NewCast(nuvec_s *position, f32 height_above, f32 roof_range) {
         shape_count = *reinterpret_cast<i16 *>(scan);
     }
 
-    if (!(eroof_y >= 2000000.0f) && eroof_ny < 0.0f && roof_range + position->y > eroof_y) {
+    if (eroof_y < 2000000.0f && eroof_ny < 0.0f && roof_range + position->y > eroof_y) {
         if (roof_y < 2000000.0f && roof_ny < 0.0f && roof_range + position->y > roof_y && eroof_y > roof_y) {
             EShadRoofPoly = NULL;
             EShadRoofY = 2000000.0f;
@@ -20013,7 +20068,7 @@ i32 HitWallSpline() {
         const f32 radius = query->collision_radius;
         const f32 start_distance = (query->position.x - WallSplList[i].position.x) * normal.x +
                                    (query->position.z - WallSplList[i].position.z) * normal.z - radius;
-        if ((end_distance < 0.0f || start_distance < 0.0f) && start_distance > -radius) {
+        if ((end_distance < 0.0f || !(start_distance >= 0.0f)) && start_distance > -radius) {
             f32 time, x, z;
             edge.x = WallSplList[i + 1].position.x - WallSplList[i].position.x;
             edge.z = WallSplList[i + 1].position.z - WallSplList[i].position.z;
@@ -20420,7 +20475,7 @@ void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
             bounds.min_y = scan_query->position.y - 0.02f - radius;
             bounds.max_y = scan_query->position.y + scan_query->movement.y + 0.02f + radius;
         }
-        if (!(scan_query->movement.z > 0.0f)) {
+        if (scan_query->movement.z <= 0.0f) {
             bounds.min_z = scan_query->position.z + scan_query->movement.z - 0.02f - radius;
             bounds.max_z = scan_query->position.z + 0.02f + radius;
         } else {
@@ -20836,9 +20891,7 @@ void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
     wall_bounds_max_x += 0.02f;
     wall_bounds_max_z += 0.02f;
 
-    if (IgnoreWallSplines != 0) {
-        IgnoreWallSplines = 0;
-    } else {
+    if (IgnoreWallSplines == 0) {
 
         WallSplCount = 0;
         for (TERRAIN_SPATIAL_NODE *node = CurTerr->spatial_nodes; node != NULL;
@@ -20879,6 +20932,8 @@ void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                 }
             }
         }
+    } else {
+        IgnoreWallSplines = 0;
     }
     TerrOverRideScan = NULL;
 }
@@ -21609,9 +21664,7 @@ i32 TerrainPlatformEmbedded(nuvec_s *movement_delta) {
                             CurTerr->platforms[CurTerr->groups[old_query->terrain_group_index].scene_index]
                                 .scene_object));
                     bool quad = !(source->normals[1].y >= 65535.0f);
-                    if (!quad) {
-                        vertices[3] = vertices[2];
-                    } else {
+                    if (quad) {
                         vertices[3].x = source->vectors[3].x;
                         vertices[3].y = source->vectors[3].y;
                         vertices[3].z = source->vectors[3].z;
@@ -21621,6 +21674,8 @@ i32 TerrainPlatformEmbedded(nuvec_s *movement_delta) {
                             static_cast<NUMTX *>(
                                 CurTerr->platforms[CurTerr->groups[old_query->terrain_group_index].scene_index]
                                     .scene_object));
+                    } else {
+                        vertices[3] = vertices[2];
                     }
                     TERRAIN_SHAPE *surface = &ScaleTerrain[transformed_count];
                     memcpy(surface->material, source->material, 4);
@@ -21890,7 +21945,7 @@ i32 TerrainPlatformEmbedded(nuvec_s *movement_delta) {
         TerI = old_query;
         if (!(query->start_position.y >= 2000000.0f)) {
             f32 delta = query->start_position.y - query->position.y;
-            if (!(delta < -0.008f) &&
+            if (delta >= -0.008f &&
                 (delta < 0.01f || query->movement.x * query->movement.x + query->movement.z * query->movement.z >
                                       (delta - 0.0025f) * (delta - 0.0025f))) {
                 query->position.y += delta;
@@ -23874,12 +23929,12 @@ i16 *NewScanHandelFull(nuvec_s *position, nuvec_s *movement, f32 radius, i32 sca
                     local.max_y = bounds.max_y - group.origin.y;
                     local.min_y = (matrix->m31 - platform.previous_matrix.m31) * 1.5f + bounds.min_y - group.origin.y;
                 }
-                if (matrix->m32 > platform.previous_matrix.m32) {
-                    local.min_z = bounds.min_z - group.origin.z;
-                    local.max_z = (matrix->m32 - platform.previous_matrix.m32) * 1.5f + bounds.max_z - group.origin.z;
-                } else {
+                if (matrix->m32 <= platform.previous_matrix.m32) {
                     local.min_z = (matrix->m32 - platform.previous_matrix.m32) * 1.5f + bounds.min_z - group.origin.z;
                     local.max_z = bounds.max_z - group.origin.z;
+                } else {
+                    local.min_z = bounds.min_z - group.origin.z;
+                    local.max_z = (matrix->m32 - platform.previous_matrix.m32) * 1.5f + bounds.max_z - group.origin.z;
                 }
             }
             if ((flags & TERRAIN_PLATFORM_FLAG_ROTATING) == 0) {
@@ -24075,12 +24130,12 @@ i16 *NewScanHandelSubset(i16 *subset, nuvec_s *position, nuvec_s *movement, f32 
                 local.min_x = (matrix->m30 - platform->previous_matrix.m30) * 1.5f + bounds.min_x - group.origin.x;
                 local.max_x = bounds.max_x - group.origin.x;
             }
-            if (matrix->m31 > platform->previous_matrix.m31) {
-                local.max_y = (matrix->m31 - platform->previous_matrix.m31) * 1.5f + bounds.max_y - group.origin.y;
-                local.min_y = bounds.min_y - group.origin.y;
-            } else {
+            if (matrix->m31 <= platform->previous_matrix.m31) {
                 local.min_y = (matrix->m31 - platform->previous_matrix.m31) * 1.5f + bounds.min_y - group.origin.y;
                 local.max_y = bounds.max_y - group.origin.y;
+            } else {
+                local.max_y = (matrix->m31 - platform->previous_matrix.m31) * 1.5f + bounds.max_y - group.origin.y;
+                local.min_y = bounds.min_y - group.origin.y;
             }
             if (matrix->m32 > platform->previous_matrix.m32) {
                 local.max_z = (matrix->m32 - platform->previous_matrix.m32) * 1.5f + bounds.max_z - group.origin.z;
@@ -24259,12 +24314,12 @@ void ScanTerrainHandel(i32 terrain_mask, i16 *handle) {
                 local.max_y = bounds.max_y - group.origin.y;
                 local.min_y = (matrix->m31 - platform->previous_matrix.m31) * 1.5f + bounds.min_y - group.origin.y;
             }
-            if (!(matrix->m32 > platform->previous_matrix.m32)) {
-                local.min_z = (matrix->m32 - platform->previous_matrix.m32) * 1.5f + bounds.min_z - group.origin.z;
-                local.max_z = bounds.max_z - group.origin.z;
-            } else {
+            if (matrix->m32 > platform->previous_matrix.m32) {
                 local.min_z = bounds.min_z - group.origin.z;
                 local.max_z = (matrix->m32 - platform->previous_matrix.m32) * 1.5f + bounds.max_z - group.origin.z;
+            } else {
+                local.min_z = (matrix->m32 - platform->previous_matrix.m32) * 1.5f + bounds.min_z - group.origin.z;
+                local.max_z = bounds.max_z - group.origin.z;
             }
             if (group.scene_index == TerrPlatDis)
                 continue;
@@ -24505,7 +24560,7 @@ void ScanTerrainPlatform(i32 group_index, i32 terrain_mask) {
             bounds.max_y = query->position.y + query->movement.y + 0.02f + radius;
             bounds.min_y = (query->position.y - 0.02f) - radius;
         }
-        if (!(query->movement.z > 0.0f)) {
+        if (query->movement.z <= 0.0f) {
             bounds.min_z = (query->movement.z + query->position.z - 0.02f) - radius;
             bounds.max_z = query->position.z + 0.02f + radius;
         } else {

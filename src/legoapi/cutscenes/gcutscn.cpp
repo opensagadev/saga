@@ -277,6 +277,8 @@ extern "C" {
     instNUGCUTSCENE_s *(*DefragGetInstFn)(void *);
     void *(*DefragCreateInstFn)(void *, NUGCUTSCENE_s *, VARIPTR *);
     void (*DefragInstDestroyedFn)(void *);
+    f32 glyntestha = 0.0f;
+    i32 processdeb = 0;
     i32 DefragCutSceneListSize;
 
 }
@@ -293,7 +295,7 @@ extern "C" {
 struct ani3_animheader_s;
 
 extern "C" {
-    i32 NuGCutAudioStream = 0;
+    i32 NuGCutAudioStream = -1;
 }
 
 extern "C" {
@@ -1886,7 +1888,10 @@ i32 NuGCutLocatorIsVisble_3(NUGCUTLOCATOR_s *locator, float frame, float *scale,
         *scale = values[6];
     }
     if (rate != NULL) {
-        *rate = reinterpret_cast<ani3_animheader_s *>(locator->animation)->curve_count < 9 ? 1.0f : values[8];
+        if (reinterpret_cast<ani3_animheader_s *>(locator->animation)->curve_count > 8)
+            *rate = values[8];
+        else
+            *rate = 1.0f;
     }
     return result;
 }

@@ -34,10 +34,10 @@ class NuThreadEvent {
         if (!a) {
             bool broadcast = b;
             a = true;
-            if (broadcast) {
-                pthread_cond_broadcast(&cond);
-            } else {
+            if (!broadcast) {
                 pthread_cond_signal(&cond);
+            } else {
+                pthread_cond_broadcast(&cond);
             }
         }
         pthread_mutex_unlock(&mutex);

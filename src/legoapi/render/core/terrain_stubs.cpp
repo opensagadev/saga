@@ -13,20 +13,5 @@
 #include <math.h>
 #include <stddef.h>
 
-i16 TerrImpact;
-i32 terrhitflags;
 i32 TERRAINMASK_NONWEAPON = 0x20;
 i32 TERRAINMASK_NONDROID;
-NUVEC TerrImpactPos;
-NUVEC TerrImpactNormal;
-NUVEC ShadNorm;
-NUVEC ShadRoofNorm;
-NUVEC EShadNorm;
-NUVEC EShadRoofNorm;
-f32 ShadRoofY;
-f32 EShadRoofY;
-TerrainLastImpact_s TerrLastImpact;
-i32 WallSplinesOnly;
-extern "C" {
-    i32 IgnoreWallSplines;
-}

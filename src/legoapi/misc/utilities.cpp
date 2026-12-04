@@ -146,6 +146,9 @@ i16 temp_zrot = 0;
 i16 temp_yrot = 0;
 i16 temp_xrot = 0;
 
+void *perm_debrissys = NULL;
+char MiniBuffer[0x4000];
+char ConfigBuffer[0x10000];
 i32 i_temp_xrot;
 
 char *IToX(char *output, i32 value) {
@@ -540,6 +543,7 @@ void (*DisguiseAdjustFn)(i32, i32, NUVEC *, NUVEC *);
 NUMTL *SolidMtl;
 NUMTL *SolidMtl3D;
 
+NUVEC v000 = {0};
 OPTIONSSAVE *Game_OptionsSave = NULL;
 
 extern "C" {

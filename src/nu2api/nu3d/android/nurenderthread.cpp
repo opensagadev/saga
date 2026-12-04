@@ -50,8 +50,8 @@ static i32 nuspecial_vertex_noffsets_safe;
 
 f32 nuvec4_one[4] = {1.0f, 1.0f, 1.0f, 1.0f};
 
-i32 global_frame_count = 0;
-i32 global_frame_count_paused = 0;
+extern i32 global_frame_count;
+extern i32 global_frame_count_paused;
 
 void NuRenderThreadCreate(void) {
     NuIOS_InitRenderThread();

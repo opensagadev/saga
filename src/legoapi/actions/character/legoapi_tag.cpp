@@ -66,7 +66,6 @@
 i32 Tag_DoneAny = 0;
 i32 Tag_DoneFirst = 0;
 
-i32 players_cannot_exit_speeder;
 
 static NUVEC SpeederChaseATATExitLandPos = {-159.0f, 6.869999885559082f, -17.600000381469727f};
 
