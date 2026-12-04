@@ -656,6 +656,21 @@ extern "C" {
 #include "nu2api/nucore/nucore_plain_types.h"
 } // extern "C"
 
+static inline void Hub_MenuEntryColour(i32 *red, i32 *green, i32 *blue) {
+    if (menu_pulse <= 0.0f) {
+        *red = MENUENTRYR;
+        *green = MENUENTRYG;
+        *blue = MENUENTRYB;
+    } else {
+        *red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulse +
+                                static_cast<u32>(MENUNORMALR) * (1.0f - menu_pulse));
+        *green = static_cast<i32>(static_cast<u32>(MENUFLASH0G) * menu_pulse +
+                                  static_cast<u32>(MENUNORMALG) * (1.0f - menu_pulse));
+        *blue = static_cast<i32>(static_cast<u32>(MENUFLASH0B) * menu_pulse +
+                                 static_cast<u32>(MENUNORMALB) * (1.0f - menu_pulse));
+    }
+}
+
 static inline void Hub_MenuFlashColour(i32 *red, i32 *green, i32 *blue) {
     if (menu_pulsate > 0.0f) {
         *red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulsate +
@@ -721,17 +736,8 @@ static void Hub_DrawBonusModeMenu(int selected, float alpha) {
             i32 red, green, blue;
             if (selected && i == hub_bonusmode && TestForController()) {
                 Hub_MenuFlashColour(&red, &green, &blue);
-            } else if (menu_pulse > 0.0f) {
-                red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulse +
-                                       static_cast<u32>(MENUNORMALR) * (1.0f - menu_pulse));
-                green = static_cast<i32>(static_cast<u32>(MENUFLASH0G) * menu_pulse +
-                                         static_cast<u32>(MENUNORMALG) * (1.0f - menu_pulse));
-                blue = static_cast<i32>(static_cast<u32>(MENUFLASH0B) * menu_pulse +
-                                        static_cast<u32>(MENUNORMALB) * (1.0f - menu_pulse));
             } else {
-                red = MENUENTRYR;
-                blue = MENUENTRYB;
-                green = MENUENTRYG;
+                Hub_MenuEntryColour(&red, &green, &blue);
             }
 
             smarttextex_drawmessagebox = 1;
@@ -2851,22 +2857,6 @@ static void Hub_DrawEpisodeStats(f32 phase, i32 alpha) {
     }
 }
 
-// Touch selection and the other entries share the normal menu pulse.
-static void Hub_MenuPulseColour(i32 *red, i32 *green, i32 *blue) {
-    if (!(menu_pulse <= 0.0f)) {
-        *red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulse +
-                                static_cast<u32>(MENUNORMALR) * (1.0f - menu_pulse));
-        *green = static_cast<i32>(static_cast<u32>(MENUFLASH0G) * menu_pulse +
-                                  static_cast<u32>(MENUNORMALG) * (1.0f - menu_pulse));
-        *blue = static_cast<i32>(static_cast<u32>(MENUFLASH0B) * menu_pulse +
-                                 static_cast<u32>(MENUNORMALB) * (1.0f - menu_pulse));
-    } else {
-        *red = MENUENTRYR;
-        *green = MENUENTRYG;
-        *blue = MENUENTRYB;
-    }
-}
-
 static void Hub_DrawMiniKitViewer() {
     char title[128];
     const f32 phase = hub_minikitviewer_alpha;
@@ -2941,10 +2931,10 @@ static void Hub_DrawMiniKitViewer() {
                         }
                     }
                 } else {
-                    Hub_MenuPulseColour(&red, &green, &blue);
+                    Hub_MenuEntryColour(&red, &green, &blue);
                 }
             } else {
-                Hub_MenuPulseColour(&red, &green, &blue);
+                Hub_MenuEntryColour(&red, &green, &blue);
             }
             size *= grow;
             f32 opacity = phase;
