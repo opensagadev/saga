@@ -7929,7 +7929,7 @@ extern "C" {
         }
 
         if (processor->active_ref_count != 0 && processor->next_state == NULL) {
-            if (processor->state == processor->script->base_state) {
+            if (processor->script->base_state == processor->state) {
                 const i32 completed_index = processor->active_ref_count - 1;
                 AIREFSCRIPT *completed_reference = processor->active_refs[completed_index];
                 processor->active_ref_count = completed_index;
@@ -8080,14 +8080,15 @@ extern "C" {
             }
         }
 
-        if (processor->interrupt_timer > 0.0f) {
+        f32 timer = processor->interrupt_timer;
+        if (timer > 0.0f) {
             processor->interrupt_timer -= elapsed;
-            if (processor->interrupt_timer <= 0.0f && processor->interrupt_state != NULL) {
-                AIScriptSetState(processor, processor->interrupt_state);
-                processor->interrupt_priority = 0;
-                processor->interrupt_state = NULL;
-                return;
-            }
+        }
+        if (timer > 0.0f && processor->interrupt_timer <= 0.0f && processor->interrupt_state != NULL) {
+            AIScriptSetState(processor, processor->interrupt_state);
+            processor->interrupt_priority = 0;
+            processor->interrupt_state = NULL;
+            return;
         }
 
         if (processor->state != NULL) {
