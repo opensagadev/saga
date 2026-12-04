@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.83949,
+    "fuzzy_match_percent": 86.765526,
     "total_code": "4722419",
     "matched_code": "767176",
     "matched_code_percent": 16.245403,
@@ -46862,36 +46862,12 @@
           "match_percent": 99.979164
         },
         {
-          "name": "_ZL16SelfDestructCodeP12GameObject_si.part.10",
-          "demangled_name": "SelfDestructCode(GameObject_s*, int) [clone .part.10]",
-          "address": 1348928,
-          "offset": 458960,
-          "size": 260,
-          "match_percent": 99.98113
-        },
-        {
-          "name": "_ZL8GrabCodeP12GameObject_s.part.15",
-          "demangled_name": "GrabCode(GameObject_s*) [clone .part.15]",
-          "address": 1349200,
-          "offset": 459232,
-          "size": 950,
-          "match_percent": 78.60526
-        },
-        {
-          "name": "_ZL16AwkwardShapeCodeP12GameObject_si.constprop.78",
-          "demangled_name": "AwkwardShapeCode(GameObject_s*, int) [clone .constprop.78]",
-          "address": 1350160,
-          "offset": 460192,
-          "size": 833,
-          "match_percent": 64.81633
-        },
-        {
           "name": "_ZL20LightSabreStreakCodeP12GameObject_sii",
           "demangled_name": "LightSabreStreakCode(GameObject_s*, int, int)",
           "address": 1351008,
           "offset": 461040,
           "size": 5689,
-          "match_percent": 56.418625
+          "match_percent": 57.558796
         },
         {
           "name": "_ZL13JediLightCodeP12GameObject_s",
@@ -46923,15 +46899,7 @@
           "address": 1361056,
           "offset": 471088,
           "size": 1017,
-          "match_percent": 96.09048
-        },
-        {
-          "name": "_ZL14ForceThrowCodeP12GameObject_sii.isra.13",
-          "demangled_name": "ForceThrowCode(GameObject_s*, int, int) [clone .isra.13]",
-          "address": 1362080,
-          "offset": 472112,
-          "size": 2778,
-          "match_percent": 91.32862
+          "match_percent": 96.328575
         },
         {
           "name": "_ZL7PooCodeP12GameObject_s",
@@ -46971,7 +46939,7 @@
           "address": 1368032,
           "offset": 478064,
           "size": 296,
-          "match_percent": 49.25714
+          "match_percent": 99.957146
         },
         {
           "name": "_Z21GetVehicleHoverHeightP12GameObject_sPf",
@@ -46979,7 +46947,7 @@
           "address": 1368336,
           "offset": 478368,
           "size": 960,
-          "match_percent": 78.46847
+          "match_percent": 78.51351
         },
         {
           "name": "_Z12ApplyGravityP12GameObject_sPfffS1_",
@@ -47059,7 +47027,7 @@
           "address": 1377264,
           "offset": 487296,
           "size": 1218,
-          "match_percent": 84.19753
+          "match_percent": 90.983536
         },
         {
           "name": "_Z27GetVehicleAreaRememberSpeedv",
@@ -47091,7 +47059,7 @@
           "address": 1379152,
           "offset": 489184,
           "size": 9744,
-          "match_percent": 14.945708
+          "match_percent": 64.840225
         },
         {
           "name": "_Z10TwistLevelP11LEVELDATA_s",
@@ -47179,7 +47147,7 @@
           "address": 1393456,
           "offset": 503488,
           "size": 2011,
-          "match_percent": 92.81462
+          "match_percent": 92.10705
         },
         {
           "name": "_Z14MovePlayer_PODP12GameObject_s",
@@ -47219,7 +47187,7 @@
           "address": 1398608,
           "offset": 508640,
           "size": 2045,
-          "match_percent": 60.215645
+          "match_percent": 60.57928
         },
         {
           "name": "_Z18ApplyExtraRotationP12GameObject_sP7numtx_s",
@@ -47307,7 +47275,7 @@
           "address": 1406096,
           "offset": 516128,
           "size": 3368,
-          "match_percent": 56.08235
+          "match_percent": 79.47059
         },
         {
           "name": "_ZL16SetComboOpponentP12GameObject_sfii",
@@ -47323,7 +47291,7 @@
           "address": 1410976,
           "offset": 521008,
           "size": 2148,
-          "match_percent": 46.130154
+          "match_percent": 47.049892
         },
         {
           "name": "_ZL9SwipeCodeP12GameObject_sii",
@@ -47339,7 +47307,7 @@
           "address": 1413984,
           "offset": 524016,
           "size": 4225,
-          "match_percent": 63.665913
+          "match_percent": 67.99774
         },
         {
           "name": "_Z23SetForcedAttackOpponentP19MechObjectInterface",
@@ -47419,7 +47387,7 @@
           "address": 1420688,
           "offset": 530720,
           "size": 801,
-          "match_percent": 95.31737
+          "match_percent": 98.0
         },
         {
           "name": "_Z16StartJetPackFallP12GameObject_si",
@@ -47486,14 +47454,6 @@
           "match_percent": 100.0
         },
         {
-          "name": "_ZL9ForceCodeP12GameObject_siii.isra.29",
-          "demangled_name": "ForceCode(GameObject_s*, int, int, int) [clone .isra.29]",
-          "address": 1425824,
-          "offset": 535856,
-          "size": 1999,
-          "match_percent": 42.923267
-        },
-        {
           "name": "_Z21ForceLightning_OriginP12GameObject_sP7nuvec_sS2_",
           "demangled_name": "ForceLightning_Origin(GameObject_s*, nuvec_s*, nuvec_s*)",
           "address": 1427824,
@@ -47516,22 +47476,6 @@
           "offset": 539824,
           "size": 363,
           "match_percent": 100.0
-        },
-        {
-          "name": "_ZL16ForceDeflectCodeP12GameObject_siii.isra.31",
-          "demangled_name": "ForceDeflectCode(GameObject_s*, int, int, int) [clone .isra.31]",
-          "address": 1430160,
-          "offset": 540192,
-          "size": 1422,
-          "match_percent": 42.46479
-        },
-        {
-          "name": "_ZL13ForcePushCodeP12GameObject_sii.isra.32.part.33",
-          "demangled_name": "ForcePushCode(GameObject_s*, int, int) [clone .isra.32] [clone .part.33]",
-          "address": 1431584,
-          "offset": 541616,
-          "size": 3184,
-          "match_percent": 54.562397
         },
         {
           "name": "_Z19FindForcePushTargetP12GameObject_sii",
@@ -47606,14 +47550,6 @@
           "match_percent": 100.0
         },
         {
-          "name": "_ZL13ForceGlowCodeP12GameObject_si.part.34",
-          "demangled_name": "ForceGlowCode(GameObject_s*, int) [clone .part.34]",
-          "address": 1441104,
-          "offset": 551136,
-          "size": 1428,
-          "match_percent": 98.965034
-        },
-        {
           "name": "_Z19DrawForceGlowSpriteP7nuvec_sfifP12GameObject_s",
           "demangled_name": "DrawForceGlowSprite(nuvec_s*, float, int, float, GameObject_s*)",
           "address": 1442544,
@@ -47675,7 +47611,7 @@
           "address": 1445952,
           "offset": 555984,
           "size": 2473,
-          "match_percent": 80.099236
+          "match_percent": 80.39122
         },
         {
           "name": "_Z15StartQuickShootP12GameObject_si",
@@ -47683,7 +47619,7 @@
           "address": 1448432,
           "offset": 558464,
           "size": 1263,
-          "match_percent": 68.057144
+          "match_percent": 85.935715
         },
         {
           "name": "_ZL9DodgeCodeP12GameObject_sii",
@@ -47699,7 +47635,7 @@
           "address": 1450864,
           "offset": 560896,
           "size": 4744,
-          "match_percent": 53.74772
+          "match_percent": 56.221886
         },
         {
           "name": "_Z12GetZapOriginP12GameObject_s",
@@ -47715,7 +47651,7 @@
           "address": 1455728,
           "offset": 565760,
           "size": 8481,
-          "match_percent": 53.34874
+          "match_percent": 54.568428
         },
         {
           "name": "_Z9ZapTargetP12GameObject_s",
@@ -47723,7 +47659,7 @@
           "address": 1464224,
           "offset": 574256,
           "size": 243,
-          "match_percent": 87.65151
+          "match_percent": 92.07576
         },
         {
           "name": "_ZL7ZapCodeP12GameObject_sii",
@@ -47731,15 +47667,7 @@
           "address": 1464480,
           "offset": 574512,
           "size": 2709,
-          "match_percent": 88.10899
-        },
-        {
-          "name": "_ZL15CommunicateCodeP12GameObject_sii.constprop.74",
-          "demangled_name": "CommunicateCode(GameObject_s*, int, int) [clone .constprop.74]",
-          "address": 1467200,
-          "offset": 577232,
-          "size": 903,
-          "match_percent": 99.60591
+          "match_percent": 88.247406
         },
         {
           "name": "_Z22FireBountyHunterRocketP12GameObject_s",
@@ -47747,7 +47675,7 @@
           "address": 1468112,
           "offset": 578144,
           "size": 391,
-          "match_percent": 97.1358
+          "match_percent": 97.320984
         },
         {
           "name": "_Z18GetShootOrigin_LSWP12GameObject_sP7nuvec_s",
@@ -47763,7 +47691,7 @@
           "address": 1468688,
           "offset": 578720,
           "size": 691,
-          "match_percent": 90.330986
+          "match_percent": 90.54225
         },
         {
           "name": "_Z19DragBomb_UpdateHintP6HINT_s",
@@ -47811,7 +47739,7 @@
           "address": 1470672,
           "offset": 580704,
           "size": 14602,
-          "match_percent": 47.56
+          "match_percent": 49.19143
         },
         {
           "name": "_Z9FloatCodeP12GameObject_s",
@@ -47843,7 +47771,7 @@
           "address": 1486160,
           "offset": 596192,
           "size": 265,
-          "match_percent": 96.30357
+          "match_percent": 99.96429
         },
         {
           "name": "_Z17Animate_CHARACTERP12GameObject_s",
@@ -47971,7 +47899,7 @@
           "address": 1495152,
           "offset": 605184,
           "size": 2431,
-          "match_percent": 84.94778
+          "match_percent": 85.24565
         },
         {
           "name": "_Z10Move_BEASTP12GameObject_s",
@@ -47979,7 +47907,7 @@
           "address": 1497584,
           "offset": 607616,
           "size": 753,
-          "match_percent": 95.19497
+          "match_percent": 99.974846
         },
         {
           "name": "_Z9Move_JEDIP12GameObject_s",
@@ -48011,7 +47939,7 @@
           "address": 1502368,
           "offset": 612400,
           "size": 2140,
-          "match_percent": 80.16929
+          "match_percent": 61.62008
         },
         {
           "name": "_Z14Move_CHARACTERP12GameObject_s",
@@ -48019,7 +47947,7 @@
           "address": 1504512,
           "offset": 614544,
           "size": 2399,
-          "match_percent": 73.748146
+          "match_percent": 68.405556
         },
         {
           "name": "_Z31SetProtocolDroidInterfaceActionP12GameObject_s",
@@ -48043,7 +47971,7 @@
           "address": 1507040,
           "offset": 617072,
           "size": 639,
-          "match_percent": 59.00625
+          "match_percent": 58.9125
         },
         {
           "name": "_Z19Animate_BATTLEDROIDP12GameObject_s",
@@ -48051,7 +47979,7 @@
           "address": 1507680,
           "offset": 617712,
           "size": 533,
-          "match_percent": 85.91971
+          "match_percent": 85.70073
         },
         {
           "name": "_Z22FindGunshipHoverHeightP12GameObject_s",
@@ -48107,7 +48035,7 @@
           "address": 1510928,
           "offset": 620960,
           "size": 2051,
-          "match_percent": 91.4267
+          "match_percent": 82.087524
         },
         {
           "name": "_Z11Move_WALKERP12GameObject_s",
@@ -48155,7 +48083,7 @@
           "address": 1515072,
           "offset": 625104,
           "size": 529,
-          "match_percent": 92.9771
+          "match_percent": 94.46565
         },
         {
           "name": "_Z11Move_BARMANP12GameObject_s",
@@ -48219,7 +48147,7 @@
           "address": 1518928,
           "offset": 628960,
           "size": 939,
-          "match_percent": 78.20642
+          "match_percent": 65.88074
         },
         {
           "name": "_Z17Animate_GEONOSIANP12GameObject_s",
@@ -48227,7 +48155,7 @@
           "address": 1519872,
           "offset": 629904,
           "size": 501,
-          "match_percent": 96.269844
+          "match_percent": 96.150795
         },
         {
           "name": "_Z11CatchUpCodeP12GameObject_sffi",
@@ -126487,6 +126415,78 @@
       "match_percent": 100.0
     },
     {
+      "name": "_ZL16SelfDestructCodeP12GameObject_si.part.10",
+      "demangled_name": "SelfDestructCode(GameObject_s*, int) [clone .part.10]",
+      "address": 1348928,
+      "offset": 458960,
+      "size": 260,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL8GrabCodeP12GameObject_s.part.15",
+      "demangled_name": "GrabCode(GameObject_s*) [clone .part.15]",
+      "address": 1349200,
+      "offset": 459232,
+      "size": 950,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL16AwkwardShapeCodeP12GameObject_si.constprop.78",
+      "demangled_name": "AwkwardShapeCode(GameObject_s*, int) [clone .constprop.78]",
+      "address": 1350160,
+      "offset": 460192,
+      "size": 833,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL14ForceThrowCodeP12GameObject_sii.isra.13",
+      "demangled_name": "ForceThrowCode(GameObject_s*, int, int) [clone .isra.13]",
+      "address": 1362080,
+      "offset": 472112,
+      "size": 2778,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL9ForceCodeP12GameObject_siii.isra.29",
+      "demangled_name": "ForceCode(GameObject_s*, int, int, int) [clone .isra.29]",
+      "address": 1425824,
+      "offset": 535856,
+      "size": 1999,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL16ForceDeflectCodeP12GameObject_siii.isra.31",
+      "demangled_name": "ForceDeflectCode(GameObject_s*, int, int, int) [clone .isra.31]",
+      "address": 1430160,
+      "offset": 540192,
+      "size": 1422,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL13ForcePushCodeP12GameObject_sii.isra.32.part.33",
+      "demangled_name": "ForcePushCode(GameObject_s*, int, int) [clone .isra.32] [clone .part.33]",
+      "address": 1431584,
+      "offset": 541616,
+      "size": 3184,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL13ForceGlowCodeP12GameObject_si.part.34",
+      "demangled_name": "ForceGlowCode(GameObject_s*, int) [clone .part.34]",
+      "address": 1441104,
+      "offset": 551136,
+      "size": 1428,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL15CommunicateCodeP12GameObject_sii.constprop.74",
+      "demangled_name": "CommunicateCode(GameObject_s*, int, int) [clone .constprop.74]",
+      "address": 1467200,
+      "offset": 577232,
+      "size": 903,
+      "match_percent": 0.0
+    },
+    {
       "name": "_ZN9NuMechPtrI19MechObjectInterfaceLi4EE6UnlinkEv",
       "demangled_name": "NuMechPtr<MechObjectInterface, 4>::Unlink()",
       "address": 1530656,
@@ -128882,8 +128882,8 @@
   "summary": {
     "bazel_units": 361,
     "functions": 13454,
-    "assigned_functions": 12858,
+    "assigned_functions": 12849,
     "ambiguous_functions": 260,
-    "unassigned_functions": 336
+    "unassigned_functions": 345
   }
 }
