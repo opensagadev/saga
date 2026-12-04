@@ -394,7 +394,7 @@ void SetCreatureLights(APIOBJECT_s *object) {
             green = 1.85f;
             blue = 2.0f;
         }
-    } else if ((static_cast<GAMECHARACTERDATA *>(owner->apiobj.character_data->field11_0x24)->flags_090 & 0x8000) !=
+    } else if ((owner->apiobj.character_data->game_character->flags_090 & 0x8000) !=
                    0 &&
                !owner->apiobj.player_controlled) {
         red = 1.4f;
@@ -408,7 +408,7 @@ void SetCreatureLights(APIOBJECT_s *object) {
             red = 0.25f;
             blue = 0.5f;
         }
-        character = static_cast<GAMECHARACTERDATA *>(owner->apiobj.character_data->field11_0x24);
+        character = owner->apiobj.character_data->game_character;
         green = blue;
         if ((character->flags_094[2] & 1) != 0)
             red = blue;
@@ -435,7 +435,7 @@ void SetCreatureLights(APIOBJECT_s *object) {
         red *= scale;
         blue *= scale;
     }
-    character = static_cast<GAMECHARACTERDATA *>(owner->apiobj.character_data->field11_0x24);
+    character = owner->apiobj.character_data->game_character;
     if ((character->flags_090 & 0x8000) != 0) {
         red *= GhostLightMul;
         green *= GhostLightMul;

@@ -660,7 +660,7 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
 
     const i32 character_id = model->model_id;
     CHARACTERDATA *character_data = &apicharsys->char_data[character_id];
-    GAMECHARACTERDATA *game_data = static_cast<GAMECHARACTERDATA *>(character_data->field11_0x24);
+    GAMECHARACTERDATA *game_data = character_data->game_character;
     // Retail realigns this frame with `and esp, -32` for the world matrix.
     NUMTXVU0 world_matrix;
     u32 animation_index;
@@ -905,11 +905,11 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
     if ((character->flags & 0x10) != 0 && CutBlobShadowAlpha != 0 && (character_data->model_flags & 0x10000) == 0 &&
         g_isLowEndDevice == 0) {
         u8 shadow_alpha = CutBlobShadowAlpha;
-        if (game_data->field_0xf6 != 0xff) {
-            shadow_alpha = game_data->field_0xf6;
+        if (game_data->blob_shadow_alpha != 0xff) {
+            shadow_alpha = game_data->blob_shadow_alpha;
         }
         if (shadow_alpha != 0) {
-            f32 shadow_radius = game_data->field_0x8c;
+            f32 shadow_radius = game_data->shadow_radius;
             if (game_data->shadow_locators != 0) {
                 if (!(shadow_radius < 99.0f)) {
                     shadow_radius = character_data->collision_radius * character_data->model_scale;

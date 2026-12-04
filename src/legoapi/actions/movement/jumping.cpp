@@ -270,7 +270,7 @@ void MakeJumpReachHeight(GameObject_s *object, float height, i32 force) {
     const f32 remaining_height = height - current_height;
     if (remaining_height > 0.0f) {
         const GAMECHARACTERDATA *game_character =
-            static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+            object->apiobj.character_data->game_character;
         const f32 vertical_speed = NuFsqrt(-2.0f * game_character->gravity * remaining_height);
         if (force != 0 || vertical_speed > object->apiobj.velocity.y) {
             object->apiobj.velocity.y = vertical_speed;
@@ -363,7 +363,7 @@ void FindSlamOrigin(GameObject_s *object, NUVEC *start, NUVEC *end) {
         start->z = object->apiobj.collision_position.z;
     } else {
         const i32 joint =
-            static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->streak_joints[0][0];
+            object->apiobj.character_data->game_character->streak_joints[0][0];
         if (joint == -1 || object->apiobj.field_0x288 == 0 || object->apiobj.character_model == NULL ||
             object->apiobj.character_model->points_of_interest[joint] == NULL) {
             start->x = object->apiobj.position.x;
@@ -376,7 +376,7 @@ void FindSlamOrigin(GameObject_s *object, NUVEC *start, NUVEC *end) {
     start->y = object->apiobj.field_0x218;
     if (end != NULL) {
         const i32 joint =
-            static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->streak_joints[0][1];
+            object->apiobj.character_data->game_character->streak_joints[0][1];
         if (joint == -1 || object->apiobj.field_0x288 == 0 || object->apiobj.character_model == NULL ||
             object->apiobj.character_model->points_of_interest[joint] == NULL) {
             *end = *start;
@@ -684,6 +684,119 @@ static void LandFromJump(GameObject_s *object, i32 restart_jump) {
     }
 }
 
+static void LungeLandCode(GameObject_s *object, i32 restart_jump) {
+    NewRumble(object->pad_gamepad->pad, 0.6f, 0);
+    object->character_context = LEGOCONTEXT_LAND_LUNGE;
+    object->context_animation = LEGOACT_LUNGELAND;
+    object->context_animation_timer = AnimDuration(object->id, LEGOACT_LUNGELAND, 0.0f, 0.0f, 1);
+    object->context_flags &= ~0x40;
+    object->jump_reentry_timer = 0.0f;
+    if (!restart_jump)
+        ResetAnimPacket(&object->apiobj.anim_packet, -1);
+    if ((object->apiobj.character_data->model_flags & 8) == 0 &&
+        AnimListFrame(object->apiobj.character_model, object->context_animation, 0) == 0.0f)
+        Punch_Hit(object, object->force_target, PUNCHCHARGAP, PUNCHCHARGAP);
+}
+
+static void SlamDebrisCode(GameObject_s *object, WORLDINFO *world, i32 hit_effect) {
+    i32 count = ParticlesPerSecond(25.0f, FRAMETIME);
+    NUVEC start, end;
+    FindSlamOrigin(object, &start, &end);
+    AddGameDebrisRot(world->debris_sys, hit_effect, &start, ParticlesPerSecond(20.0f, FRAMETIME), 0, 0);
+    auto world_debris_sys = world->debris_sys;
+    while (count > 0) {
+        const f32 t = qrand() * 1.5259022e-05f;
+        NUVEC position;
+        position.x = (end.x - start.x) * t + start.x;
+        position.y = (end.y - start.y) * t + start.y;
+        position.z = (end.z - start.z) * t + start.z;
+        AddGameDebrisRot(world_debris_sys, hit_effect, &position, 1, 0, 0);
+        --count;
+    }
+}
+
+static void DoubleJumpCode(GameObject_s *object, u32 animation_set) {
+    if (LEGOCONTEXT_DOOMED != -1 && (object->character_context == LEGOCONTEXT_DOOMED))
+        return;
+    GAMECHARACTERDATA *game_character = object->apiobj.character_data->game_character;
+    if ((game_character->flags_094[1] & 0x20) != 0) {
+        object->jump_variant_timer = 0.0f;
+        object->character_context = -1;
+        object->field_0xe31 = 1;
+        FastWeaponOut(object, 1);
+        return;
+    }
+    if ((animation_set & 0x110) == 0 && (game_character->flags_090 & 0x40400000) == 0)
+        return;
+    if ((animation_set & 0x100) != 0) {
+        MakeJumpReachHeight(object, HIGHJUMPHEIGHT, 1);
+    } else if ((animation_set & 0x200) != 0) {
+        MakeJumpReachHeight(object, game_character->jump_height, 0);
+    } else if (DoubleJump_AlwaysReachJump2Height != 0 || object->apiobj.velocity.y > 0.0f) {
+        MakeJumpReachHeight(object, game_character->second_jump_height, 0);
+    } else {
+        object->apiobj.velocity.y = 0.0f;
+    }
+    if (CanGlideFn != NULL && CanGlideFn(object) && Glide_Start(object))
+        return;
+    object->jump_sequence++;
+    object->context_variant_flags |= 0x40;
+    game_character = object->apiobj.character_data->game_character;
+    if ((animation_set & 0x110) != 0 || (game_character->flags_090 & 0x400000) != 0) {
+        object->action_movement_state = 0;
+        i16 action;
+        if (LEGOACT_JUMP3 != -1 && object->apiobj.character_model->model_data_b[LEGOACT_JUMP3] != NULL)
+            action = LEGOACT_JUMP3;
+        else if (UsingExtraActionsFn != NULL && UsingExtraActionsFn(object) && LEGOACT_EXTRA_JUMP2 != -1 &&
+                 object->apiobj.character_model->model_data_b[LEGOACT_EXTRA_JUMP2] != NULL)
+            action = LEGOACT_EXTRA_JUMP2;
+        else if (LEGOACT_JUMP2 != -1 && object->apiobj.character_model->model_data_b[LEGOACT_JUMP2] != NULL)
+            action = LEGOACT_JUMP2;
+        else
+            action = LEGOACT_JUMP;
+        object->context_animation = action;
+        if ((object->apiobj.flags_low & 0x80) != 0)
+            Hint_SetComplete(0x606);
+    } else if ((game_character->flags_090 & 0x40000000) != 0) {
+        object->action_movement_state = 8;
+        object->context_animation = LEGOACT_COMBATROLL_JUMP;
+        object->context_variant_flags &= ~0x80;
+        object->airborne_action_duration = AnimDuration(object->id, LEGOACT_COMBATROLL_JUMP, 0.0f, 0.0f, 1);
+    }
+    object->context_animation_timer = 0.0f;
+    object->field_0xe22 |= 0x10;
+    PlayJumpSfx(object, 1);
+    if ((animation_set & 0x10) == 0) {
+        object->context_variant_flags |= 0x10;
+    }
+}
+
+static void SlamLandCode(GameObject_s *object, i32 restart_jump, i32 hit_effect) {
+    GameCam_Judder(GameCam, 0.5f, 0, &object->apiobj.collision_position);
+    NewRumble(object->pad_gamepad->pad, 0.75f, 0);
+    object->slam_debris_effect = hit_effect;
+    if (Slam_GetDebrisFn != NULL)
+        object->slam_debris_effect = Slam_GetDebrisFn(object, hit_effect);
+    object->character_context = LEGOCONTEXT_LAND_SLAM;
+    object->context_animation = LEGOACT_SLAMLAND;
+    const f32 duration = AnimDuration(object->id, LEGOACT_SLAMLAND, 0.0f, 0.0f, 1);
+    object->context_animation_timer = duration <= 0.0f ? 0.75f : duration;
+    object->jump_reentry_timer = 0.0f;
+    if (!restart_jump) {
+        ResetAnimPacket(&object->apiobj.anim_packet, -1);
+        ResetMiniAnimPacket(&object->mini_animation, -1);
+    }
+}
+
+static void CombatRollStopCode(GameObject_s *object) {
+    const f32 frame = AnimStopFrame(object->apiobj.character_model, object->context_animation);
+    if (frame > 0.0f) {
+        f32 *time = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
+        if (time != NULL && frame <= *time)
+            object->field_0x7a3 = 1;
+    }
+}
+
 void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animation_set, i32 action_pressed,
               i32 action_held, i32 hit_effect) {
     if ((object->movement_runtime_flags & 0x10) != 0) {
@@ -727,12 +840,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
                 }
             }
         } else if (object->character_context == LEGOCONTEXT_LAND_COMBATROLL) {
-            const f32 frame = AnimStopFrame(object->apiobj.character_model, object->context_animation);
-            if (frame > 0.0f) {
-                f32 *time = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
-                if (time != NULL && frame <= *time)
-                    object->field_0x7a3 = 1;
-            }
+            CombatRollStopCode(object);
         }
         if (!(object->character_context == LEGOCONTEXT_LAND_COMBATROLL &&
               (object->action_input_state & 0xff00ff00) == 0x01000100) &&
@@ -794,20 +902,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
                 }
             } else {
                 if (object->character_context == LEGOCONTEXT_LAND_SLAM) {
-                    i32 count = ParticlesPerSecond(25.0f, FRAMETIME);
-                    NUVEC start, end;
-                    FindSlamOrigin(object, &start, &end);
-                    AddGameDebrisRot(world->debris_sys, hit_effect, &start, ParticlesPerSecond(20.0f, FRAMETIME), 0, 0);
-                    auto world_debris_sys = world->debris_sys;
-                    while (count > 0) {
-                        const f32 t = qrand() * 1.5259022e-05f;
-                        NUVEC position;
-                        position.x = (end.x - start.x) * t + start.x;
-                        position.y = (end.y - start.y) * t + start.y;
-                        position.z = (end.z - start.z) * t + start.z;
-                        AddGameDebrisRot(world_debris_sys, hit_effect, &position, 1, 0, 0);
-                        --count;
-                    }
+                    SlamDebrisCode(object, world, hit_effect);
                 }
                 return;
             }
@@ -895,60 +990,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
             if ((jump_pressed != 0 || object->touch_jump) && (animation_set & 8) != 0 &&
                 object->action_movement_state == PLAYER_JUMP_MOVEMENT_BASIC && object->jump_sequence <= 1 &&
                 (object->apiobj.velocity.y > -1.25f || object->touch_jump)) {
-                if (LEGOCONTEXT_DOOMED != -1 && (object->character_context == LEGOCONTEXT_DOOMED))
-                    return;
-                GAMECHARACTERDATA *game_character = object->apiobj.character_data->game_character;
-                if ((game_character->flags_094[1] & 0x20) != 0) {
-                    object->jump_variant_timer = 0.0f;
-                    object->character_context = -1;
-                    object->field_0xe31 = 1;
-                    FastWeaponOut(object, 1);
-                    return;
-                }
-                if ((animation_set & 0x110) == 0 && (game_character->flags_090 & 0x40400000) == 0)
-                    return;
-                if ((animation_set & 0x100) != 0) {
-                    MakeJumpReachHeight(object, HIGHJUMPHEIGHT, 1);
-                } else if ((animation_set & 0x200) != 0) {
-                    MakeJumpReachHeight(object, game_character->jump_height, 0);
-                } else if (DoubleJump_AlwaysReachJump2Height != 0 || object->apiobj.velocity.y > 0.0f) {
-                    MakeJumpReachHeight(object, game_character->second_jump_height, 0);
-                } else {
-                    object->apiobj.velocity.y = 0.0f;
-                }
-                if (CanGlideFn != NULL && CanGlideFn(object) && Glide_Start(object))
-                    return;
-                object->jump_sequence++;
-                object->context_variant_flags |= 0x40;
-                game_character = object->apiobj.character_data->game_character;
-                if ((animation_set & 0x110) != 0 || (game_character->flags_090 & 0x400000) != 0) {
-                    object->action_movement_state = 0;
-                    i16 action;
-                    if (LEGOACT_JUMP3 != -1 && object->apiobj.character_model->model_data_b[LEGOACT_JUMP3] != NULL)
-                        action = LEGOACT_JUMP3;
-                    else if (UsingExtraActionsFn != NULL && UsingExtraActionsFn(object) && LEGOACT_EXTRA_JUMP2 != -1 &&
-                             object->apiobj.character_model->model_data_b[LEGOACT_EXTRA_JUMP2] != NULL)
-                        action = LEGOACT_EXTRA_JUMP2;
-                    else if (LEGOACT_JUMP2 != -1 && object->apiobj.character_model->model_data_b[LEGOACT_JUMP2] != NULL)
-                        action = LEGOACT_JUMP2;
-                    else
-                        action = LEGOACT_JUMP;
-                    object->context_animation = action;
-                    if ((object->apiobj.flags_low & 0x80) != 0)
-                        Hint_SetComplete(0x606);
-                } else if ((game_character->flags_090 & 0x40000000) != 0) {
-                    object->action_movement_state = 8;
-                    object->context_animation = LEGOACT_COMBATROLL_JUMP;
-                    object->context_variant_flags &= ~0x80;
-                    object->airborne_action_duration = AnimDuration(object->id, LEGOACT_COMBATROLL_JUMP, 0.0f, 0.0f, 1);
-                }
-                object->context_animation_timer = 0.0f;
-                object->field_0xe22 |= 0x10;
-                PlayJumpSfx(object, 1);
-                if ((animation_set & 0x10) == 0) {
-                    object->context_variant_flags |= 0x10;
-                }
-                return;
+                DoubleJumpCode(object, animation_set);
             }
             return;
         }
@@ -974,20 +1016,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
                 if (!(object->action_movement_state != 4)) {
                     if (LEGOCONTEXT_LAND_SLAM != -1 && LEGOACT_SLAMLAND != -1 &&
                         object->apiobj.character_model->model_data_b[LEGOACT_SLAMLAND] != NULL) {
-                        GameCam_Judder(GameCam, 0.5f, 0, &object->apiobj.collision_position);
-                        NewRumble(object->pad_gamepad->pad, 0.75f, 0);
-                        object->slam_debris_effect = hit_effect;
-                        if (Slam_GetDebrisFn != NULL)
-                            object->slam_debris_effect = Slam_GetDebrisFn(object, hit_effect);
-                        object->character_context = LEGOCONTEXT_LAND_SLAM;
-                        object->context_animation = LEGOACT_SLAMLAND;
-                        const f32 duration = AnimDuration(object->id, LEGOACT_SLAMLAND, 0.0f, 0.0f, 1);
-                        object->context_animation_timer = duration <= 0.0f ? 0.75f : duration;
-                        object->jump_reentry_timer = 0.0f;
-                        if (!restart_jump) {
-                            ResetAnimPacket(&object->apiobj.anim_packet, -1);
-                            ResetMiniAnimPacket(&object->mini_animation, -1);
-                        }
+                        SlamLandCode(object, restart_jump, hit_effect);
                         land_sfx = 2;
                     } else {
                         object->character_context = -1;
@@ -1072,17 +1101,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
                         object->jump_reentry_timer = 0.2f;
                     }
                 } else {
-                    NewRumble(object->pad_gamepad->pad, 0.6f, 0);
-                    object->character_context = LEGOCONTEXT_LAND_LUNGE;
-                    object->context_animation = LEGOACT_LUNGELAND;
-                    object->context_animation_timer = AnimDuration(object->id, LEGOACT_LUNGELAND, 0.0f, 0.0f, 1);
-                    object->context_flags &= ~0x40;
-                    object->jump_reentry_timer = 0.0f;
-                    if (!restart_jump)
-                        ResetAnimPacket(&object->apiobj.anim_packet, -1);
-                    if ((object->apiobj.character_data->model_flags & 8) == 0 &&
-                        AnimListFrame(object->apiobj.character_model, object->context_animation, 0) == 0.0f)
-                        Punch_Hit(object, object->force_target, PUNCHCHARGAP, PUNCHCHARGAP);
+                    LungeLandCode(object, restart_jump);
                     land_sfx = 1;
                 }
             }

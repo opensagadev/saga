@@ -38,7 +38,7 @@ static unsigned int Batarang_GetTargetPos(BATARANG_s *batarang, int index, nuvec
         GameObject_s *owner = batarang->owner;
         *position = owner->apiobj.collision_position;
         if (owner->locators_updated) {
-            i32 joint = owner->apiobj.character_data->player_config->batarang_joint;
+            i32 joint = owner->apiobj.character_data->game_character->throw_locator;
             if (joint != -1 && owner->apiobj.character_model->points_of_interest[joint] != NULL)
                 *position = *NUMTX_GET_ROW_VEC(&owner->joint_matrices[joint], 3);
         }
@@ -252,7 +252,7 @@ void Batarang_Release(GameObject_s *object, i32 mode) {
     batarang = static_cast<BATARANG_s *>(object->batarang);
     batarang->position = object->apiobj.collision_position;
     if (object->locators_updated) {
-        i32 joint = object->apiobj.character_data->player_config->batarang_joint;
+        i32 joint = object->apiobj.character_data->game_character->throw_locator;
         if (joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
             batarang->position = *NUMTX_GET_ROW_VEC(&object->joint_matrices[joint], 3);
         }

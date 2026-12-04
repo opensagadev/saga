@@ -196,7 +196,7 @@ static i32 Jump_UpdateHint(HINT_s *hint) {
         return 0;
     const CHARACTERDATA *data = player->apiobj.character_data;
     const u32 flags = data->model_flags;
-    if ((flags & 0x2010) != 0 || (data->player_config->flags_094 & 4) != 0)
+    if ((flags & 0x2010) != 0 || (data->game_character->field_0x94 & 4) != 0)
         return 0;
     switch (hint->control_mode_ids[0]) {
         case 0x604:
@@ -206,7 +206,7 @@ static i32 Jump_UpdateHint(HINT_s *hint) {
                 return 0;
             // This hint shares the double-jump eligibility check below.
         case 0x606:
-            if ((flags & 8) != 0 || (data->player_config->flags_090 & 0x400000) != 0)
+            if ((flags & 8) != 0 || (data->game_character->flags_090 & 0x400000) != 0)
                 return 1;
             break;
         case 0x26b:

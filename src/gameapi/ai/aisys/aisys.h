@@ -316,15 +316,9 @@ typedef struct AIGROUP_s {
 struct AIANTINODE_s {
     NUVEC position;
     f32 radius;
-    union {
-        f32 min_y;
-        f32 height;
-    };
+    f32 min_y;
     f32 min_y_offset;
-    union {
-        f32 max_y;
-        f32 max_height;
-    };
+    f32 max_y;
     f32 max_y_offset;
     union {
         nuhspecial_s special_handle;

@@ -686,7 +686,7 @@ i32 GizPanel_CanUsePanel(GameObject_s *object, GIZPANEL_s *panel) {
             return (object->apiobj.character_data->model_flags & 0x1000000) != 0 || object->field_0x108e == 6;
         case 3:
             if (object->field_0x108e == 5 ||
-                (static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->flags_090 & 0x40000) !=
+                (object->apiobj.character_data->game_character->flags_090 & 0x40000) !=
                     0)
                 return 1;
             if (GCDataList[object->id].uses_weapon_action == 8 || GCDataList[object->id].uses_weapon_action == 1)

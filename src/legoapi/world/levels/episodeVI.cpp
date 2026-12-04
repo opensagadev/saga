@@ -438,7 +438,7 @@ void DeathStar2BattleFire_Update(WORLDINFO_s *world) {
     DeathStar2BattleFire_UpdateSlowDownMul(FRAMETIME);
     if (Player[0] != NULL)
         fireDeltaPos =
-            1.25f * static_cast<GAMECHARACTERDATA *>(Player[0]->apiobj.character_data->field11_0x24)->run_speed;
+            1.25f * Player[0]->apiobj.character_data->game_character->run_speed;
     else
         fireDeltaPos = 30.0f;
 

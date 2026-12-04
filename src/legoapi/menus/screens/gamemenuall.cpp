@@ -2577,7 +2577,7 @@ extern "C" {
     }
 
     void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32, u32 alignment, u8 red, u8 green,
-                  u8 blue, i32 alpha) {
+                  u8 blue, u8 alpha) {
         text3d_width = 0.0f;
         text3d_height = 0.0f;
         if ((SmartTextFont == NULL && QFont2D == NULL) || text == NULL || text[0] == '\0' || MenuStopDraw != 0)

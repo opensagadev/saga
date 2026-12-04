@@ -214,7 +214,7 @@ static void TakeOver_SetAction(GameObject_s *rider, GameObject_s *vehicle) {
         action = 0x70;
     else if (vehicle->id == id_GYROCOPTER)
         action = 0x83;
-    else if (static_cast<GAMECHARACTERDATA *>(vehicle->apiobj.character_data->field11_0x24)->uses_weapon_action == 12) {
+    else if (vehicle->apiobj.character_data->game_character->uses_weapon_action == 12) {
         if (CurrentAnim(&vehicle->apiobj.anim_packet) == 3 || CurrentAnim(&vehicle->apiobj.anim_packet) == 0x17) {
             action = 0xc4;
         } else {
@@ -328,23 +328,23 @@ i32 TagCode(GameObject_s *source, GameObject_s *destination, i32 takeover, i32 b
                 Player[static_cast<i8>(source->apiobj.field_0x27c)] = source;
                 if (source->field_0xcc0 != NULL)
                     source->hitpoints =
-                        static_cast<GAMECHARACTERDATA *>(source->apiobj.character_data->field11_0x24)->hitpoints;
+                        source->apiobj.character_data->game_character->hitpoints;
                 else if (WORLD->current_level != VADERC_LDATA)
                     source->hitpoints = DEFAULT_PLAYERHITPOINTS;
             } else
                 source->hitpoints =
-                    static_cast<GAMECHARACTERDATA *>(source->apiobj.character_data->field11_0x24)->hitpoints;
+                    source->apiobj.character_data->game_character->hitpoints;
             if (static_cast<i8>(destination->apiobj.field_0x27c) != -1) {
                 Player[static_cast<i8>(destination->apiobj.field_0x27c)] = destination;
                 if (destination->field_0xcc0 != NULL)
                     destination->hitpoints =
-                        static_cast<GAMECHARACTERDATA *>(destination->apiobj.character_data->field11_0x24)->hitpoints;
+                        destination->apiobj.character_data->game_character->hitpoints;
                 else if (WORLD->current_level != VADERC_LDATA)
                     destination->hitpoints = DEFAULT_PLAYERHITPOINTS;
                 GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
             } else
                 destination->hitpoints =
-                    static_cast<GAMECHARACTERDATA *>(destination->apiobj.character_data->field11_0x24)->hitpoints;
+                    destination->apiobj.character_data->game_character->hitpoints;
             destination->current_hp = source_hp;
             if (source_hp > destination->hitpoints)
                 destination->current_hp = source_hp = destination->hitpoints;
@@ -398,9 +398,9 @@ i32 TagCode(GameObject_s *source, GameObject_s *destination, i32 takeover, i32 b
             source->takeover_timer = 1.0f;
             if (blend_camera != 0)
                 GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
-            if (static_cast<GAMECHARACTERDATA *>(destination->apiobj.character_data->field11_0x24)->field_0x28 > 0.0f)
+            if (destination->apiobj.character_data->game_character->field_0x28 > 0.0f)
                 destination->apiobj.velocity.y -=
-                    0.5f * static_cast<GAMECHARACTERDATA *>(source->apiobj.character_data->field11_0x24)->jump_speed;
+                    0.5f * source->apiobj.character_data->game_character->jump_speed;
         }
     }
     return 1;
@@ -441,7 +441,7 @@ i32 TagCharacter(GameObject_s *source, GameObject_s *target, i32 mode) {
 }
 
 void GetTakeOverPos(GameObject_s *object, nuvec_s *position) {
-    i32 locator = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->ride_locator;
+    i32 locator = object->apiobj.character_data->game_character->ride_locator;
     if (locator != -1 && object->apiobj.character_model->points_of_interest[locator] != NULL) {
         NUMTX *matrix = &object->joint_matrices[locator];
         *position = *NUMTX_GET_ROW_VEC(matrix, 3);
@@ -607,7 +607,7 @@ void TakeOver2GetIn(GameObject_s *rider, GameObject_s *vehicle) {
     rider->context_animation_timer = 0.0f;
     rider->takeover_target = NULL;
     rider->external_force = rider->apiobj.position;
-    rider->takeover_start_angle = rider->apiobj.field_0x276;
+    rider->context_y_rotation = rider->apiobj.field_0x276;
     rider->field_0x780 = vehicle;
     vehicle->takeover_target = NULL;
     PlayJumpSfx(rider, 0);
@@ -853,7 +853,7 @@ void TakeOverCode(GameObject_s *object, i32 tag_pressed) {
         }
         const f32 phase = fraction * 32768.0f;
         api.position.y += height * NU_SIN_LUT(static_cast<i32>(phase));
-        const i32 start_angle = object->takeover_start_angle;
+        const i32 start_angle = object->context_y_rotation;
         const i32 difference = RotDiff(start_angle, target->apiobj.field_0x276);
         const f32 blend = 1.0f - (NU_SIN_LUT(static_cast<i32>(phase + 16384.0f)) + 1.0f) * 0.5f;
         const u16 angle = static_cast<u16>(static_cast<f32>(start_angle) + static_cast<f32>(difference) * blend);

@@ -85,8 +85,8 @@ void GameAntinode_Update(GAMEANTINODESYS_s *system) {
                 active->base_radius = node->extent_x;
                 active->base_height = node->extent_z;
                 active->type = node->shape;
-                active->height = node->min_y;
-                active->max_height = node->max_y;
+                active->min_y = node->min_y;
+                active->max_y = node->max_y;
                 active->flags = node->angle;
                 active->user_data[0] = node->user_data[0];
                 active->user_data[1] = node->user_data[1];
