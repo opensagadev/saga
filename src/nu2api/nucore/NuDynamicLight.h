@@ -91,10 +91,7 @@ struct NuDynamicLight {
         u32 reserved_6c0[3];
         f32 split_distances[3];
     };
-    union {
-        i32 render_set_capacity;
-        i32 render_set_count;
-    };
+    i32 render_set_count;
     i32 active_render_set_count;
     union {
         f32 reserved_6d4[20];
@@ -164,7 +161,7 @@ DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, far_plane) == 0x258, "Dynamic 
 DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, capsule_radius) == 0x288, "Dynamic light capsule radius offset");
 DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, display_lists) == 0x28c, "Dynamic light display lists offset");
 DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, geometry_count) == 0x35c, "Dynamic light geometry count offset");
-DECOMP_ASSERT(offsetof(NuDynamicLight, render_set_capacity) == 0x6cc, "Dynamic light render set capacity offset");
+DECOMP_ASSERT(offsetof(NuDynamicLight, render_set_count) == 0x6cc, "Dynamic light render set count offset");
 DECOMP_ASSERT(sizeof(NuDynamicLight) == 0x7dc, "Dynamic light state size before arena alignment");
 
 DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, render_states) == 0x314,
