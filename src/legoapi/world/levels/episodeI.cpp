@@ -852,7 +852,7 @@ void PodRaceUpdate(WORLDINFO_s *world, float dt) {
                     direction.x * pod->matrix.m20 + direction.y * pod->matrix.m21 + direction.z * pod->matrix.m22;
                 while (length_sq < 1.0f || (dot < 0.0f)) {
                     pod->start += PODRACE_SPLINEINC;
-                    if (!(pod->start <= 1.0f)) {
+                    if (pod->start > 1.0f) {
                         pod->start = 1.0f;
                         break;
                     }
@@ -1884,7 +1884,7 @@ static void PodSprintA_CheckLaps(WORLDINFO_s *world) {
 
 static i32 PodSprintA_Finished(WORLDINFO_s *world) {
     PODSPRINT_s *ps = &podsprint;
-    if (CutScene_PlayingOrRequested(NULL))
+    if (CutScene_PlayingOrRequested(NULL) == 1)
         return 1;
     if ((ps->flags & 0xc) != 0) {
         if (!(ps->flags & 0x10)) {
@@ -2134,7 +2134,7 @@ static void NewSebulba_SeekSpeed(GameObject_s *object, PODSPRINT_s *ps) {
         }
         float ratio = distance / sebulba_catchup_dist;
         float base = 0.0f;
-        if (!(ratio <= 1.0f))
+        if (ratio > 1.0f)
             ratio = 1.0f;
         else
             base = 1.0f - ratio;
