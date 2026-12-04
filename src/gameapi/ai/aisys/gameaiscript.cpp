@@ -1746,11 +1746,11 @@ static void *Condition_AIOverrideControlInit(AISYS_s *system, char *name, AISCRI
 static f32 Condition_AIOverrideControl(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char *, void *argument) {
     APIOBJECT *object = static_cast<APIOBJECT *>(argument);
     if (object != NULL) {
-        if ((object->flags_high & 1) != 0)
+        if (object->ai_override_control)
             return 1.0f;
     } else if (packet != NULL) {
         object = reinterpret_cast<APIOBJECT *>(packet->owner);
-        if (object != NULL && (object->flags_high & 1) != 0)
+        if (object != NULL && object->ai_override_control)
             return 1.0f;
     }
     return 0.0f;
@@ -3268,11 +3268,9 @@ static f32 Condition_TakenOver(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packe
 
 static i32 Action_SetAIOverrideControl(AISYS *system, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
                                        i32 param_count, i32 first_time, f32) {
-    APIOBJECT *object;
+    APIOBJECT *object = static_cast<APIOBJECT *>(processor->action_data_3);
     i32 enabled = 1;
-    if (!first_time) {
-        object = static_cast<APIOBJECT *>(processor->action_data_3);
-    } else {
+    if (first_time) {
         object = packet != NULL ? reinterpret_cast<APIOBJECT *>(packet->owner) : NULL;
         for (i32 index = 0; index < param_count; ++index) {
             char *value = NuStrIStr(params[index], "character");
@@ -3310,7 +3308,7 @@ static i32 Action_SetAIOverrideControl(AISYS *system, AISCRIPTPROCESS *processor
                 }
             }
         }
-        object->flags_high = (object->flags_high & ~1u) | (enabled & 1);
+        object->ai_override_control = enabled;
     }
     return 1;
 }
@@ -4776,10 +4774,10 @@ static i32 Action_UseForce(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet
     }
 
     i32 right_character;
-    if ((force->config_flags & GIZFORCE_CONFIG_JEDI_BADDIE_ONLY) != 0)
-        right_character = CharCategory_IsCategory(object, 1);
-    else
+    if ((force->config_flags & GIZFORCE_CONFIG_JEDI_BADDIE_ONLY) == 0)
         right_character = CharCategory_IsCategory(object, 0);
+    else
+        right_character = CharCategory_IsCategory(object, 1);
     if (right_character != 0) {
         if (triggered_by_hit != 0) {
             force->runtime_pending_completion = 1;
@@ -5780,7 +5778,9 @@ static void HelpWithTriggersRequestSwap(AISCRIPTPROCESS_s *processor, GameObject
 i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **, i32, i32,
                             f32 elapsed) {
     AITRIGGERSETSYS_s *system = WORLD->ai_trigger_set_sys;
-    if (system == NULL || packet == NULL || packet->owner == NULL || packet->owner->apiobj.objptr == NULL)
+    if (system == NULL)
+        return 0;
+    if (packet == NULL || packet->owner == NULL || packet->owner->apiobj.objptr == NULL)
         return 0;
     GameObject_s *object = packet->owner->apiobj.objptr;
     u8 object_index = packet->owner->apiobj.field_0x289;
@@ -5928,15 +5928,16 @@ void GuidedMissile_Kill(PART_s *part, i32 reason) {
 
 void GuidedMissile_Move(PART_s *part, float time) {
     GameObject_s *recipient = part->recipient;
+    NUVEC position;
+    NUVEC vector;
     if (part->scale_time > guided_life) {
         part->field_124[3] = static_cast<i32>(SeekValF(static_cast<f32>(part->field_124[3]), 0.0f, 2.0f));
     } else if (recipient != NULL && part->scale_time > guided_start_time) {
-        NUVEC direction;
-        NuVecSub(&direction, &recipient->apiobj.collision_position, &part->position);
-        i32 yaw = NuAtan2D(direction.x, direction.z);
-        NuVecRotateY(&direction, &direction, -yaw);
-        direction.y = recipient->apiobj.collision_position.y + 0.5f - part->position.y;
-        i32 pitch = -NuAtan2D(direction.y, direction.z);
+        NuVecSub(&vector, &recipient->apiobj.collision_position, &part->position);
+        i32 yaw = NuAtan2D(vector.x, vector.z);
+        NuVecRotateY(&vector, &vector, -yaw);
+        vector.y = recipient->apiobj.collision_position.y + 0.5f - part->position.y;
+        i32 pitch = -NuAtan2D(vector.y, vector.z);
         part->rotation_x = SeekRot(part->rotation_x, static_cast<u16>(pitch), 1.0f);
         part->rotation_y = SeekRot(part->rotation_y, static_cast<u16>(yaw), 3.0f);
         part->field_124[3] = guided_rotate_speed;
@@ -5952,7 +5953,6 @@ void GuidedMissile_Move(PART_s *part, float time) {
     NuVecRotateX(&part->velocity, &part->velocity, part->rotation_x);
     NuVecRotateY(&part->velocity, &part->velocity, part->rotation_y);
 
-    NUVEC position;
     position.x = part->position.x + part->velocity.x * time;
     position.y = part->position.y + part->velocity.y * time + part->gravity * time;
     position.z = part->position.z + part->velocity.z * time;
@@ -5963,13 +5963,16 @@ void GuidedMissile_Move(PART_s *part, float time) {
     NuMtxTranslate(&part->transform, &position);
 
     if (part->scale_time < 0.2f) {
-        NUVEC scale = {part->scale_time / 0.2f, part->scale_time / 0.2f, part->scale_time / 0.2f};
+        NUVEC scale;
+        scale.x = scale.y = scale.z = part->scale_time / 0.2f;
         NuMtxPreScale(&part->transform, &scale);
     }
     if (part->active_bit7) {
         i32 count = ParticlesPerFrame(1.0f, FRAMETIME);
-        NUVEC momentum = {-part->velocity.x, -part->velocity.y, -part->velocity.z};
-        AddGameDebrisMom(WORLD->debris_sys, 0xb, &position, count, &momentum);
+        vector.x = -part->velocity.x;
+        vector.y = -part->velocity.y;
+        vector.z = -part->velocity.z;
+        AddGameDebrisMom(WORLD->debris_sys, 0xb, &position, count, &vector);
     }
 }
 
@@ -9580,7 +9583,7 @@ static i32 Action_SetOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *
 
     GameObject_s *object = packet->owner->apiobj.objptr;
     GameObject_s *opponent = NULL;
-    GameObject_s *droids[10];
+    GameObject_s *droids[8];
     i32 droid_count = 0;
     static i32 prev_droid_ix;
     for (i32 index = 0; index < param_4; ++index) {
@@ -9593,7 +9596,7 @@ static i32 Action_SetOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *
                     !candidate->not_with_party && (candidate->apiobj.character_data->model_flags & 0x10) != 0)
                     droids[droid_count++] = candidate;
             }
-            // Retail accumulates candidates across parameters without bounding the ten-entry array.
+            // Retail accumulates candidates across parameters without bounding the eight-entry array (ORIG_BUG).
             if (droid_count != 0) {
                 prev_droid_ix = (prev_droid_ix + 1) % droid_count;
                 opponent = droids[prev_droid_ix];
@@ -10657,9 +10660,9 @@ i32 Action_GetLocatorFromSet(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKE
                         object->apiobj.ai->locator = NULL;
                         return 1;
                     }
+                    candidate = locator_set->locator_count - 2;
                     target->field_0x1fa |= 0x10;
                     direction = -1;
-                    candidate = locator_set->locator_count - 2;
                 } else if (candidate < 0) {
                     target->field_0x1fa &= static_cast<u8>(~0x10);
                     direction = 1;

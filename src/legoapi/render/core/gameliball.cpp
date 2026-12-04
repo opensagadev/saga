@@ -6399,12 +6399,13 @@ static void cbCancelChangeNameMenu(eduimenu_s *menu, eduimenu_s *) {
     }
     u32 colours[4] = {0x800000c0, 0x80ff0000, 0x80808080, 0x80404040};
     messagemenu = eduiMenuCreate(70, 70, 180, 250, ed_fnt, cbCancelMessageMenu, "Message");
-    if (messagemenu != NULL) {
-        eduiMenuAddItem(messagemenu, eduiItemSelCreate(1, colours, 0, 0, NULL, "Name Duplicate"));
-        eduiMenuAttach(menu, messagemenu);
-        messagemenu->x = menu->x + 10;
-        messagemenu->y = menu->y + 40;
+    if (messagemenu == NULL) {
+        return;
     }
+    eduiMenuAddItem(messagemenu, eduiItemSelCreate(1, colours, 0, 0, NULL, "Name Duplicate"));
+    eduiMenuAttach(menu, messagemenu);
+    messagemenu->x = menu->x + 10;
+    messagemenu->y = menu->y + 40;
 }
 
 void CRC_Init(VARIPTR *buffer_start, VARIPTR) {
@@ -24928,10 +24929,10 @@ void SkinPlatformSize(i32 group_index, unsigned char *buffer, PLATSKININFO *info
 
 extern "C" {
     void PlatSkinMemRigister(void *start, void *end, i32 maximum) {
-        PlatSkinMax = maximum;
         PlatSkinInfo = static_cast<PLATSKININFO *>(start);
+        PlatSkinMem = reinterpret_cast<u8 *>(static_cast<PLATSKININFO *>(start) + maximum);
         PlatSkinMemEnd = static_cast<u8 *>(end);
-        PlatSkinMem = reinterpret_cast<u8 *>(PlatSkinInfo + maximum);
+        PlatSkinMax = maximum;
         PlatSkinMaxSize = 0;
         PlatSkinCnt = 0;
         PlatSkinResetTotal = CurTerr->group_count;

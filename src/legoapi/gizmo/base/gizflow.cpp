@@ -445,84 +445,22 @@ static void xFlowBox(nufpar_s *parser) {
 static NUFPCOMJMP cfgtab_GitCount[] = {{"FlowBox", xFlowBoxCount}, {NULL, NULL}};
 static NUFPCOMJMP cfgtab_Git[] = {{"FlowBox", xFlowBox}, {"Collapse", xCollapse}, {NULL, NULL}};
 
-FLOWBOX_s *FlowBoxFindByName(GIZFLOW_s *system, char *name) {
-    if (name != NULL && system != NULL) {
-        for (i32 i = 0; i < system->flowbox_count; ++i) {
-            if (NuStrICmp(system->flowboxes[i].name, name) == 0)
-                return &system->flowboxes[i];
-        }
-    }
-    return NULL;
-}
-
-void SetGizFlowVisible(GIZFLOW_s *system) {
-    if (system == NULL)
-        return;
-    FLOWBOX_s *box = system->flowboxes;
-    for (i32 i = 0; i < system->flowbox_count; ++i, ++box) {
-        if (box->type == 0 && box->data != NULL) {
-            FLOWBOXGIZMODATA_s *data = box->data;
-            for (i32 j = 0; j < data->gizmo_count; ++j) {
-                FLOWBOXGIZMOREF_s *ref = data->gizmos[j];
-                if (ref != NULL && ref->gizmo != NULL)
-                    GizmoSetVisibility(system->gizmo_sys, ref->gizmo, 1, 1);
-            }
-        }
-    }
-}
-
-void GizFlowStoreProgress(GIZFLOW_s *system, GIZFLOWPROGRESS_s *progress) {
-    if (progress == NULL || system == NULL)
-        return;
-    memset(progress, 0, sizeof(*progress));
-    FLOWBOX_s *box = system->flowboxes;
-    i32 count = system->flowbox_count;
-    progress->valid = 1;
-    for (i32 i = 0; i < count; ++i, ++box) {
-        i32 word = i >> 5;
-        u32 bit = 1u << (i & 31);
-        if ((box->state_flags_low & 1) != 0)
-            progress->active[word] |= bit;
-        if ((box->state_flags_high & 1) != 0)
-            progress->triggered[word] |= bit;
-        if ((box->state_flags_low & 2) != 0)
-            progress->completed[word] |= bit;
-        if ((box->state_flags_low & 0x20) != 0)
-            progress->latched[word] |= bit;
-        if ((box->state_flags_high & 4) != 0)
-            progress->output_state[word] |= bit;
-    }
-}
-
-void PerformActionFlowBox(GIZFLOW_s *system, FLOWBOX_s *box) {
-    if (box != NULL && box->type == 2) {
-        for (FLOWBOXACTION_s *action = box->actions; action != NULL; action = action->next) {
-            if (action->definition != NULL && action->definition->action_fn != NULL) {
-                action->definition->action_fn(system, box, action->parameters, action->parameter_count);
-            }
-        }
-    }
-}
-
-static inline bool ChildrenFinished(FLOWBOX_s *parent, FLOWBOX_s *box) {
-    FLOWBOX_s **children = parent->children;
-    for (i32 i = 0; i < parent->child_count; ++i) {
-        FLOWBOX_s *child = children[i];
-        if ((child->state_flags_low & 0xc0) != 0) {
-            if ((child->state_flags & 0x102) != 2) {
-                return false;
-            }
-        } else if ((child->state_flags_low & 1) != 0 && child != box) {
-            return false;
-        }
-    }
-    return true;
-}
-
 static void CheckIfParentsFinished(GIZFLOW_s *system, FLOWBOX_s *box) {
     for (i32 i = 0; i < box->parent_count; ++i) {
         FLOWBOX_s *parent = box->parents[i];
-        if ((parent->state_flags_low & 0x20) == 0 || !ChildrenFinished(parent, box))
+        if ((parent->state_flags_low & 0x20) == 0)
+            continue;
+        bool finished = true;
+        for (i32 j = 0; j < parent->child_count && finished; ++j) {
+            FLOWBOX_s *child = parent->children[j];
+            if ((child->state_flags_low & 0xc0) != 0) {
+                if ((child->state_flags & 0x102) != 2)
+                    finished = false;
+            } else if ((child->state_flags_low & 1) != 0 && box != child) {
+                finished = false;
+            }
+        }
+        if (!finished)
             continue;
 
         if ((parent->state_flags_low & 8) != 0) {
@@ -581,10 +519,9 @@ static FLOWBOXTYPE flowboxtypes[] = {
 };
 DECOMP_ASSERT(sizeof(flowboxtypes) == 0x24, "Flow-box callback table ABI");
 
-static void ProcessFlowBox(GIZFLOW_s *system, FLOWBOX_s *box, u8 frame) {
-    if (box->state_flags_high & 1) {
-        FLOWBOXGIZMODATA_s *data = box->data;
-        bool all_finished = true;
+static void ReverseFlowBox(GIZFLOW_s *system, FLOWBOX_s *box) {
+    bool all_finished = true;
+    if (box->parent_count != 0) {
         for (i32 i = 0; i < box->parent_count; ++i) {
             FLOWBOX_s *parent = box->parents[i];
             if (!flowboxtypes[parent->type].check_output(system, parent, box->output_indices[0])) {
@@ -592,47 +529,51 @@ static void ProcessFlowBox(GIZFLOW_s *system, FLOWBOX_s *box, u8 frame) {
                 break;
             }
         }
-        if (!all_finished) {
-            for (i32 j = 0; j < data->gizmo_count; ++j)
-                GizmoActivateReverse(system->gizmo_sys, data->gizmos[j]->gizmo, 1, box->state_flags_low >> 7, 1);
-        } else {
-            for (i32 j = 0; j < data->gizmo_count; ++j)
-                GizmoActivateReverse(system->gizmo_sys, data->gizmos[j]->gizmo, 0, box->state_flags_low >> 7, 1);
-        }
     }
-    if ((box->state_flags_low & 1) == 0)
-        return;
-    if (!flowboxtypes[box->type].process(system, box, frame))
+    if (!all_finished) {
+        FLOWBOXGIZMODATA_s *data = box->data;
+        for (i32 j = 0; j < data->gizmo_count; ++j)
+            GizmoActivateReverse(system->gizmo_sys, data->gizmos[j]->gizmo, 1, box->reverse_invisible, 1);
+    } else {
+        FLOWBOXGIZMODATA_s *data = box->data;
+        for (i32 j = 0; j < data->gizmo_count; ++j)
+            GizmoActivateReverse(system->gizmo_sys, data->gizmos[j]->gizmo, 0, box->reverse_invisible, 1);
+    }
+}
+
+static void ProcessFlowBox(GIZFLOW_s *system, FLOWBOX_s *box, u8 frame) {
+    if (box->state_flags_high & 1)
+        ReverseFlowBox(system, box);
+    if ((box->state_flags_low & 1) == 0 || !flowboxtypes[box->type].process(system, box, frame))
         return;
 
     if ((box->state_flags_high & 0xc) == 0xc)
-        box->state_flags_high &= ~4;
+        box->output_state = 0;
     box->state_flags_high |= 8;
-    box->state_flags_low = (box->state_flags_low & ~1) | 2;
+    box->active = 0;
+    box->completed = 1;
     if (box->type == 0) {
         if (box->state_flags_low & 0x18) {
-            if (box->child_count != 0) {
-                box->state_flags_low |= 0x20;
-            } else {
-                FLOWBOXGIZMODATA_s *data = box->data;
-                if (!(box->state_flags_low & 8)) {
-                    if (box->state_flags_low & 0x10) {
-                        for (i32 i = 0; i < data->gizmo_count; ++i)
-                            GizmoActivate(system->gizmo_sys, data->gizmos[i]->gizmo, 0, 1);
-                    }
-                } else {
+            if (box->child_count == 0) {
+                if (box->state_flags_low & 8) {
+                    FLOWBOXGIZMODATA_s *data = box->data;
                     for (i32 i = 0; i < data->gizmo_count; ++i)
                         GizmoSetVisibility(system->gizmo_sys, data->gizmos[i]->gizmo, 0, 1);
+                } else if (box->state_flags_low & 0x10) {
+                    FLOWBOXGIZMODATA_s *data = box->data;
+                    for (i32 i = 0; i < data->gizmo_count; ++i)
+                        GizmoActivate(system->gizmo_sys, data->gizmos[i]->gizmo, 0, 1);
                 }
                 box->state_flags_low &= ~0x20;
+            } else {
+                box->state_flags_low |= 0x20;
             }
         }
         if (box->state_flags_low & 0xc0) {
-            box->state_flags_low |= 0x20;
+            box->state_low_bit5 = 1;
             box->state_flags_high |= 1;
             FLOWBOX_s **parents = box->parents;
-            i32 count = box->parent_count;
-            for (i32 i = 0; i < count; ++i) {
+            for (i32 i = 0; i < box->parent_count; ++i) {
                 if (parents[i]->type == 1)
                     parents[i]->state_flags_high |= 2;
                 if (parents[i]->type == 0 && (parents[i]->state_flags_low & 0x40)) {
@@ -653,18 +594,6 @@ static void ProcessFlowBox(GIZFLOW_s *system, FLOWBOX_s *box, u8 frame) {
             ProcessFlowBox(system, *child, frame);
             child_count = box->child_count;
         }
-    }
-}
-
-void ProcessGizFlow(GIZFLOW_s *system, float) {
-    if (system == NULL)
-        return;
-    ++system->field_0x0c;
-    FLOWBOX_s *box = system->flowboxes;
-    for (i32 i = 0; i < system->flowbox_count; ++i, ++box) {
-        if (box->last_process_frame != system->field_0x0c && (box->state_flags & 0x101))
-            ProcessFlowBox(system, box, system->field_0x0c);
-        box->last_process_frame = system->field_0x0c;
     }
 }
 
@@ -700,60 +629,6 @@ static i32 ProcessActionFlowBox(GIZFLOW_s *system, FLOWBOX_s *box, u8) {
     }
     PerformActionFlowBox(system, box);
     return 1;
-}
-
-void RegisterGizActions(GIZACTIONDEFN_s *definitions) {
-    gizactiondefs = definitions;
-}
-
-void *LoadGizFlow(void *, GIZMOSYS_s *system, char *path, VARIPTR *buffer, VARIPTR *end) {
-    FLOWREMAP remaps[96];
-    numRemaps = 0;
-    remap = remaps;
-    load_buff = buffer;
-    load_endbuff = end;
-    load_nflowboxes = 0;
-    GIZFLOW_s *flow = NULL;
-    NUFILE file = NuFileOpen(path, NUFILE_READ);
-    if (file != 0) {
-        nufpar_s *parser = NuFParOpen(file);
-        if (parser != NULL) {
-            NuFParPushCom(parser, cfgtab_GitCount);
-            while (NuFParGetLine(parser)) {
-                NuFParGetWord(parser);
-                NuFParInterpretWord(parser);
-            }
-            NuFParClose(parser);
-        }
-        if (load_nflowboxes != 0) {
-            parser = NuFParOpen(file);
-            if (parser != NULL) {
-                flow = reinterpret_cast<GIZFLOW_s *>(GizmoBufferAlloc(load_buff, load_endbuff, sizeof(GIZFLOW_s)));
-                if (flow != NULL) {
-                    flow->flowbox_count = load_nflowboxes;
-                    flow->gizmo_sys = system;
-                    flow->flowboxes = reinterpret_cast<FLOWBOX_s *>(
-                        GizmoBufferAlloc(load_buff, load_endbuff, load_nflowboxes * sizeof(FLOWBOX_s)));
-                    load_flowbox = flow->flowboxes;
-                    load_gizflow = flow;
-                    NuFParPushCom(parser, cfgtab_Git);
-                    while (NuFParGetLine(parser)) {
-                        NuFParGetWord(parser);
-                        NuFParInterpretWord(parser);
-                    }
-                }
-                NuFParClose(parser);
-            }
-        }
-        NuFileClose(file);
-        if (flow != NULL)
-            flow->pointers_need_reset = 1;
-    }
-    load_buff = NULL;
-    load_endbuff = NULL;
-    load_gizflow = NULL;
-    load_flowbox = NULL;
-    return flow;
 }
 
 static i32 ProcessConditionFlowBox(GIZFLOW_s *flow, FLOWBOX_s *box, u8) {
@@ -855,13 +730,14 @@ static i32 ProcessConditionFlowBox(GIZFLOW_s *flow, FLOWBOX_s *box, u8) {
 }
 
 static i32 CheckOutputGizmoFlowBox(GIZFLOW_s *system, FLOWBOX_s *box, u8 output) {
-    if (((box->state_flags_high & 0x40) == 0 && FreePlay == 0) ||
-        ((box->state_flags_high & 0x20) == 0 && FreePlay != 0))
-        return 1;
     FLOWBOXGIZMODATA_s *data = box->data;
     i32 result = 1;
+    if (!box->story_mode && FreePlay == 0)
+        return result;
+    if (!box->freeplay && FreePlay != 0)
+        return result;
     for (i32 i = 0; i < data->gizmo_count; ++i) {
-        if (!GizmoGetOutput(system->gizmo_sys, data->gizmos[i]->gizmo, output, (box->state_flags_high >> 4) & 1))
+        if (!GizmoGetOutput(system->gizmo_sys, data->gizmos[i]->gizmo, output, box->output_only))
             result = 0;
     }
     return result;
@@ -909,6 +785,96 @@ static i32 Loop_CountLoopingInputs(FLOWBOX_s *box) {
     return count;
 }
 
+void DynamicAddGizmoToFlow(GIZFLOW_s *system, GIZMO_s *gizmo) {
+    if (gizmo == NULL || system == NULL || gizmotypes == NULL || gizmo->type_id >= gizmotypes->count ||
+        gizmotypes->types[gizmo->type_id].fns.get_gizmo_name_fn == NULL)
+        return;
+    FLOWBOX_s *box = system->flowboxes;
+    for (i32 i = 0; i < system->flowbox_count; ++i, ++box) {
+        FLOWBOXGIZMODATA_s *data = box->data;
+        if (data == NULL)
+            continue;
+        for (i32 j = 0; j < data->gizmo_count; ++j) {
+            if (data->gizmos[j]->gizmo != NULL)
+                continue;
+            char *name = gizmotypes->types[gizmo->type_id].fns.get_gizmo_name_fn(gizmo);
+            if (NuStrICmp(data->gizmos[j]->name, name) != 0)
+                continue;
+            data->gizmos[j]->gizmo = gizmo;
+            if ((box->state_flags_low & 1) == 0) {
+                if (flowboxtypes[box->type].reset != NULL)
+                    flowboxtypes[box->type].reset(system, box);
+                if ((box->state_flags_low & 5) == 4 && box->type == 0)
+                    GizmoSetVisibility(system->gizmo_sys, data->gizmos[j]->gizmo, 0, 1);
+            }
+        }
+    }
+}
+
+void PerformActionFlowBox(GIZFLOW_s *system, FLOWBOX_s *box) {
+    if (box != NULL && box->type == 2) {
+        for (FLOWBOXACTION_s *action = box->actions; action != NULL; action = action->next) {
+            if (action->definition != NULL && action->definition->action_fn != NULL) {
+                action->definition->action_fn(system, box, action->parameters, action->parameter_count);
+            }
+        }
+    }
+}
+
+void RegisterGizActions(GIZACTIONDEFN_s *definitions) {
+    gizactiondefs = definitions;
+}
+
+void *LoadGizFlow(void *, GIZMOSYS_s *system, char *path, VARIPTR *buffer, VARIPTR *end) {
+    FLOWREMAP remaps[96];
+    numRemaps = 0;
+    remap = remaps;
+    load_buff = buffer;
+    load_endbuff = end;
+    load_nflowboxes = 0;
+    GIZFLOW_s *flow = NULL;
+    NUFILE file = NuFileOpen(path, NUFILE_READ);
+    if (file != 0) {
+        nufpar_s *parser = NuFParOpen(file);
+        if (parser != NULL) {
+            NuFParPushCom(parser, cfgtab_GitCount);
+            while (NuFParGetLine(parser)) {
+                NuFParGetWord(parser);
+                NuFParInterpretWord(parser);
+            }
+            NuFParClose(parser);
+        }
+        if (load_nflowboxes != 0) {
+            parser = NuFParOpen(file);
+            if (parser != NULL) {
+                flow = reinterpret_cast<GIZFLOW_s *>(GizmoBufferAlloc(load_buff, load_endbuff, sizeof(GIZFLOW_s)));
+                if (flow != NULL) {
+                    flow->flowbox_count = load_nflowboxes;
+                    flow->gizmo_sys = system;
+                    flow->flowboxes = reinterpret_cast<FLOWBOX_s *>(
+                        GizmoBufferAlloc(load_buff, load_endbuff, load_nflowboxes * sizeof(FLOWBOX_s)));
+                    load_flowbox = flow->flowboxes;
+                    load_gizflow = flow;
+                    NuFParPushCom(parser, cfgtab_Git);
+                    while (NuFParGetLine(parser)) {
+                        NuFParGetWord(parser);
+                        NuFParInterpretWord(parser);
+                    }
+                }
+                NuFParClose(parser);
+            }
+        }
+        NuFileClose(file);
+        if (flow != NULL)
+            flow->pointers_need_reset = 1;
+    }
+    load_buff = NULL;
+    load_endbuff = NULL;
+    load_gizflow = NULL;
+    load_flowbox = NULL;
+    return flow;
+}
+
 void ResetGizFlowPointers(GIZFLOW_s *system) {
     if (system == NULL || system->flowbox_count == 0)
         return;
@@ -934,27 +900,40 @@ void ResetGizFlowPointers(GIZFLOW_s *system) {
     }
 }
 
-void DynamicAddGizmoToFlow(GIZFLOW_s *system, GIZMO_s *gizmo) {
-    if (gizmo == NULL || system == NULL || gizmotypes == NULL || gizmo->type_id >= gizmotypes->count ||
-        gizmotypes->types[gizmo->type_id].fns.get_gizmo_name_fn == NULL)
+void GizFlowStoreProgress(GIZFLOW_s *system, GIZFLOWPROGRESS_s *progress) {
+    if (progress == NULL || system == NULL)
+        return;
+    memset(progress, 0, sizeof(*progress));
+    FLOWBOX_s *box = system->flowboxes;
+    i32 count = system->flowbox_count;
+    progress->valid = 1;
+    for (i32 i = 0; i < count; ++i, ++box) {
+        i32 word = i >> 5;
+        u32 bit = 1u << (i & 31);
+        if ((box->state_flags_low & 1) != 0)
+            progress->active[word] |= bit;
+        if ((box->state_flags_high & 1) != 0)
+            progress->triggered[word] |= bit;
+        if ((box->state_flags_low & 2) != 0)
+            progress->completed[word] |= bit;
+        if ((box->state_flags_low & 0x20) != 0)
+            progress->latched[word] |= bit;
+        if ((box->state_flags_high & 4) != 0)
+            progress->output_state[word] |= bit;
+    }
+}
+
+void SetGizFlowVisible(GIZFLOW_s *system) {
+    if (system == NULL)
         return;
     FLOWBOX_s *box = system->flowboxes;
     for (i32 i = 0; i < system->flowbox_count; ++i, ++box) {
-        FLOWBOXGIZMODATA_s *data = box->data;
-        if (data == NULL)
-            continue;
-        for (i32 j = 0; j < data->gizmo_count; ++j) {
-            if (data->gizmos[j]->gizmo != NULL)
-                continue;
-            char *name = gizmotypes->types[gizmo->type_id].fns.get_gizmo_name_fn(gizmo);
-            if (NuStrICmp(data->gizmos[j]->name, name) != 0)
-                continue;
-            data->gizmos[j]->gizmo = gizmo;
-            if ((box->state_flags_low & 1) == 0) {
-                if (flowboxtypes[box->type].reset != NULL)
-                    flowboxtypes[box->type].reset(system, box);
-                if ((box->state_flags_low & 5) == 4 && box->type == 0)
-                    GizmoSetVisibility(system->gizmo_sys, data->gizmos[j]->gizmo, 0, 1);
+        if (box->type == 0 && box->data != NULL) {
+            FLOWBOXGIZMODATA_s *data = box->data;
+            for (i32 j = 0; j < data->gizmo_count; ++j) {
+                FLOWBOXGIZMOREF_s *ref = data->gizmos[j];
+                if (ref != NULL && ref->gizmo != NULL)
+                    GizmoSetVisibility(system->gizmo_sys, ref->gizmo, 1, 1);
             }
         }
     }
@@ -1015,4 +994,26 @@ void ResetGizFlow(GIZFLOW_s *system, GIZFLOWPROGRESS_s *progress) {
             }
         }
     }
+}
+
+void ProcessGizFlow(GIZFLOW_s *system, float) {
+    if (system == NULL)
+        return;
+    ++system->field_0x0c;
+    FLOWBOX_s *box = system->flowboxes;
+    for (i32 i = 0; i < system->flowbox_count; ++i, ++box) {
+        if (box->last_process_frame != system->field_0x0c && (box->state_flags & 0x101))
+            ProcessFlowBox(system, box, system->field_0x0c);
+        box->last_process_frame = system->field_0x0c;
+    }
+}
+
+FLOWBOX_s *FlowBoxFindByName(GIZFLOW_s *system, char *name) {
+    if (name != NULL && system != NULL) {
+        for (i32 i = 0; i < system->flowbox_count; ++i) {
+            if (NuStrICmp(system->flowboxes[i].name, name) == 0)
+                return &system->flowboxes[i];
+        }
+    }
+    return NULL;
 }

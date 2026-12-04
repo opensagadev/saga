@@ -5533,6 +5533,28 @@ static void antinodeEditor_cbSelectType(eduimenu_s *parent, eduiitem_s *, unsign
     }
 }
 
+static eduimenu_s *routeEditor_OptionsMenu() {
+    eduimenu_s *menu =
+        eduiMenuCreate(200, 70, 240, 270, ed_fnt, aieditor_cbCancelMainMenu, const_cast<char *>("Options"));
+    if (menu == nullptr)
+        return nullptr;
+    eduiMenuAddItem(menu, eduiItemSelCreate(AIEDITOR_ROUTES, attr, 0, 0, aieditor_cvSelectEditorMode,
+                                            const_cast<char *>("Select Editor Mode")));
+    eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, aieditor_cbSave, const_cast<char *>("Save AI Data")));
+    eduiMenuAddItem(
+        menu, eduiItemSelCreate(1, attr, 0, 0, routeEditor_cbCreateRoute, const_cast<char *>("Create New Route")));
+    EDAIPATH_s *selected_path = aieditor->current_path;
+    if (selected_path != nullptr && selected_path->current_route != nullptr) {
+        eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, routeEditor_cbRenameRouteMenu,
+                                                const_cast<char *>("Rename Current Route")));
+        eduiMenuAddItem(menu, eduiItemSelCreate(0, attr, 0, 0, routeEditor_cbDeleteRoute,
+                                                const_cast<char *>("Destroy Current Route")));
+        eduiMenuAddItem(
+            menu, eduiItemSelCreate(1, attr, 0, 0, routeEditor_cbRouteUsers, const_cast<char *>("Route Users")));
+    }
+    return menu;
+}
+
 static void routeEditor_cbRouteUsers(eduimenu_s *parent, eduiitem_s *, u32) {
     if (SpecialRouteCharacterNameFn == nullptr || aieditor->current_path == nullptr ||
         aieditor->current_path->current_route == nullptr) {
@@ -6045,27 +6067,8 @@ static void routeEditor_LinkNearestNode() {
 }
 
 eduimenu_s *routeEditor_Process(nupad_s *pad) {
-    if (pad->digital_buttons_pressed & 0x80) {
-        eduimenu_s *menu =
-            eduiMenuCreate(200, 70, 240, 270, ed_fnt, aieditor_cbCancelMainMenu, const_cast<char *>("Options"));
-        if (menu == nullptr)
-            return nullptr;
-        eduiMenuAddItem(menu, eduiItemSelCreate(AIEDITOR_ROUTES, attr, 0, 0, aieditor_cvSelectEditorMode,
-                                                const_cast<char *>("Select Editor Mode")));
-        eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, aieditor_cbSave, const_cast<char *>("Save AI Data")));
-        eduiMenuAddItem(
-            menu, eduiItemSelCreate(1, attr, 0, 0, routeEditor_cbCreateRoute, const_cast<char *>("Create New Route")));
-        EDAIPATH_s *selected_path = aieditor->current_path;
-        if (selected_path != nullptr && selected_path->current_route != nullptr) {
-            eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, routeEditor_cbRenameRouteMenu,
-                                                    const_cast<char *>("Rename Current Route")));
-            eduiMenuAddItem(menu, eduiItemSelCreate(0, attr, 0, 0, routeEditor_cbDeleteRoute,
-                                                    const_cast<char *>("Destroy Current Route")));
-            eduiMenuAddItem(
-                menu, eduiItemSelCreate(1, attr, 0, 0, routeEditor_cbRouteUsers, const_cast<char *>("Route Users")));
-        }
-        return menu;
-    }
+    if (pad->digital_buttons_pressed & 0x80)
+        return routeEditor_OptionsMenu();
     EDAIPATH_s *path = aieditor->current_path;
     if (path == nullptr)
         return nullptr;
@@ -6494,25 +6497,24 @@ extern "C" {
 
 }
 
+static bool creatureEditor_IsCurrentScript(char *name) {
+    CreatureEditorRecord *creature = creatureEditor_Current();
+    return creature != nullptr && NuStrICmp(creature->script_name, name) == 0;
+}
+
 static void creatureEditor_cbSelectScript(eduimenu_s *parent, eduiitem_s *, unsigned int) {
     eduimenu_s *menu = eduiMenuCreate(220, 70, 240, 250, ed_fnt, creatureEditor_cbCancelMenu, "Select Script");
     if (menu == nullptr)
         return;
-    for (i32 index = 0;; ++index) {
-        char *name = AIScriptNameFromIx(aieditor->ai_system, index);
-        if (name == nullptr)
-            break;
+    char *name;
+    for (i32 index = 0; (name = AIScriptNameFromIx(aieditor->ai_system, index)) != nullptr; ++index) {
         if (NuStrICmp(name, "Level") == 0)
             continue;
-        CreatureEditorRecord *creature = creatureEditor_Current();
-        if (!(creature != nullptr && NuStrICmp(creature->script_name, name) == 0)) {
-            eduiMenuAddItem(menu, eduiItemCheckCreate(index, attr, 0, 1, creatureEditor_cbSetScript, name));
-            eduiMenuAttach(parent, menu);
-        } else {
-            eduiMenuAddItem(menu, eduiItemCheckCreate(index, attr, 1, 1, creatureEditor_cbSetScript, name));
+        const i32 selected = creatureEditor_IsCurrentScript(name) ? 1 : 0;
+        eduiMenuAddItem(menu, eduiItemCheckCreate(index, attr, selected, 1, creatureEditor_cbSetScript, name));
+        if (selected)
             menu->selected = edui_last_item;
-            eduiMenuAttach(parent, menu);
-        }
+        eduiMenuAttach(parent, menu);
     }
 }
 
@@ -17021,76 +17023,80 @@ static void pathEditor_PathNodeMoved(EDAIPATHNODE_s *node) {
     }
 }
 
+static eduimenu_s *pathEditor_OptionsMenu() {
+    eduimenu_s *menu = eduiMenuCreate(200, 70, 240, 270, ed_fnt, aieditor_cbCancelMainMenu, "Options");
+    if (menu == NULL)
+        return NULL;
+    eduiMenuAddItem(
+        menu, eduiItemSelCreate(AIEDITOR_ROUTES, attr, 0, 0, aieditor_cvSelectEditorMode, "Select Editor Mode"));
+    if (aieditor->current_path && aieditor->current_path->current_node)
+        eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, pathEditor_cbRenameNodeMenu, "Rename Node"));
+    eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, pathEditor_cbSelectPathMenu, "Select Path Network"));
+    eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, aieditor_cbSave, "Save AI Data"));
+    eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, aieditor_cbGoToPlayer, "Go To Player"));
+    eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, aieditor_cbMovePlayer, "Move Player"));
+    eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, pathEditor_cbCreatePath, "Create Path Network"));
+    if (aieditor->current_path) {
+        if (aieditor->current_path->current_node)
+            eduiMenuAddItem(menu,
+                            eduiItemSelCreate(1, attr, 0, 0, pathEditor_cbShareNodeMenu, "Share node with..."));
+        if (aieditor->current_path && !(aieditor->current_path->flags & 1))
+            eduiMenuAddItem(menu, eduiItemSelCreate(0, attr, 0, 0, pathEditor_cbDeletePath, "Delete Path Network"));
+        if ((aieditor->current_path != 0) && !(aieditor->current_path->flags & 1))
+            eduiMenuAddItem(menu,
+                            eduiItemSelCreate(1, attr, 0, 0, pathEditor_cbRenamePathMenu, "Rename Path Network"));
+    }
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, static_cast<i8>(aieditorsettings.path_flags) >> 7, 1,
+                                               aieditor_cbSolidPathDisplayToggle, "Solid Path Display"));
+    i32 row = 2;
+    if (aieditor->current_path) {
+        EDAIPATHNODE_s *node = aieditor->current_path->current_node;
+        EDAIPATHNODE_s *nearest = aieditor->current_path->nearest_node;
+        EDAIPATHCNX_s *connection = NULL;
+        if (node && nearest) {
+            for (i32 i = 0; i < 8; ++i)
+                if (node->connections[i].node == nearest) {
+                    connection = &node->connections[i];
+                    break;
+                }
+        }
+        if (connection && naipathcnxtypes != 0) {
+            eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, NULL, "================="));
+            for (i32 i = 0; i < naipathcnxtypes; ++i) {
+                eduiMenuAddItem(menu, eduiItemToggleCreate(
+                                          i, attr, (connection->flags & aipathcnxtypes[i].connection_flag) != 0,
+                                          i + 2, pathEditor_cbCnxFlagsToggle, aipathcnxtypes[i].name));
+                row = i + 3;
+            }
+            eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, NULL, "================="));
+        }
+        node = aieditor->current_path->current_node;
+        if (node) {
+            eduiMenuAddItem(menu, eduiItemToggleCreate(0x80, attr, (node->flags >> 7) & 1, row,
+                                                       pathEditor_cbNodeFlagsToggle, "Never On A Platform"));
+            ++row;
+        }
+    }
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -((aieditorsettings.path_flags >> 6) & 1), row,
+                                               aieditor_cbStopPlatformsToggle, "Stop Platforms"));
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -((aieditorsettings.path_flags2 >> 1) & 1), row + 1,
+                                               pathEditor_cbDrawWallsplinesToggle, "Draw Wallsplines"));
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -((aieditorsettings.path_flags >> 1) & 1), row + 2,
+                                               aieditor_cbDrawAllToggle, "Draw All Paths"));
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -((aieditorsettings.path_flags >> 4) & 1), row + 3,
+                                               aieditor_cbSnapHeightToggle, "Snap Height"));
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -((aieditorsettings.path_flags >> 3) & 1), row + 4,
+                                               aieditor_cbShowCreaturesToggle, "Show Creatures"));
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, near_clip_at_cursor, row + 5, cbNearClipAtCursor,
+                                               "Near Clip At Cursor"));
+    return menu;
+
+}
+
 eduimenu_s *pathEditor_Process(nupad_s *pad) {
     NUVEC delta;
-    if (pad->digital_buttons_pressed & 0x80) {
-        eduimenu_s *menu = eduiMenuCreate(200, 70, 240, 270, ed_fnt, aieditor_cbCancelMainMenu, "Options");
-        if (menu == NULL)
-            return NULL;
-        eduiMenuAddItem(
-            menu, eduiItemSelCreate(AIEDITOR_ROUTES, attr, 0, 0, aieditor_cvSelectEditorMode, "Select Editor Mode"));
-        if (aieditor->current_path && aieditor->current_path->current_node)
-            eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, pathEditor_cbRenameNodeMenu, "Rename Node"));
-        eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, pathEditor_cbSelectPathMenu, "Select Path Network"));
-        eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, aieditor_cbSave, "Save AI Data"));
-        eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, aieditor_cbGoToPlayer, "Go To Player"));
-        eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, aieditor_cbMovePlayer, "Move Player"));
-        eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, pathEditor_cbCreatePath, "Create Path Network"));
-        if (aieditor->current_path) {
-            if (aieditor->current_path->current_node)
-                eduiMenuAddItem(menu,
-                                eduiItemSelCreate(1, attr, 0, 0, pathEditor_cbShareNodeMenu, "Share node with..."));
-            if (aieditor->current_path && !(aieditor->current_path->flags & 1))
-                eduiMenuAddItem(menu, eduiItemSelCreate(0, attr, 0, 0, pathEditor_cbDeletePath, "Delete Path Network"));
-            if ((aieditor->current_path != 0) && !(aieditor->current_path->flags & 1))
-                eduiMenuAddItem(menu,
-                                eduiItemSelCreate(1, attr, 0, 0, pathEditor_cbRenamePathMenu, "Rename Path Network"));
-        }
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, static_cast<i8>(aieditorsettings.path_flags) >> 7, 1,
-                                                   aieditor_cbSolidPathDisplayToggle, "Solid Path Display"));
-        i32 row = 2;
-        if (aieditor->current_path) {
-            EDAIPATHNODE_s *node = aieditor->current_path->current_node;
-            EDAIPATHNODE_s *nearest = aieditor->current_path->nearest_node;
-            EDAIPATHCNX_s *connection = NULL;
-            if (node && nearest) {
-                for (i32 i = 0; i < 8; ++i)
-                    if (node->connections[i].node == nearest) {
-                        connection = &node->connections[i];
-                        break;
-                    }
-            }
-            if (connection && naipathcnxtypes != 0) {
-                eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, NULL, "================="));
-                for (i32 i = 0; i < naipathcnxtypes; ++i) {
-                    eduiMenuAddItem(menu, eduiItemToggleCreate(
-                                              i, attr, (connection->flags & aipathcnxtypes[i].connection_flag) != 0,
-                                              i + 2, pathEditor_cbCnxFlagsToggle, aipathcnxtypes[i].name));
-                    row = i + 3;
-                }
-                eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, NULL, "================="));
-            }
-            node = aieditor->current_path->current_node;
-            if (node) {
-                eduiMenuAddItem(menu, eduiItemToggleCreate(0x80, attr, (node->flags >> 7) & 1, row,
-                                                           pathEditor_cbNodeFlagsToggle, "Never On A Platform"));
-                ++row;
-            }
-        }
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -((aieditorsettings.path_flags >> 6) & 1), row,
-                                                   aieditor_cbStopPlatformsToggle, "Stop Platforms"));
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -((aieditorsettings.path_flags2 >> 1) & 1), row + 1,
-                                                   pathEditor_cbDrawWallsplinesToggle, "Draw Wallsplines"));
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -((aieditorsettings.path_flags >> 1) & 1), row + 2,
-                                                   aieditor_cbDrawAllToggle, "Draw All Paths"));
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -((aieditorsettings.path_flags >> 4) & 1), row + 3,
-                                                   aieditor_cbSnapHeightToggle, "Snap Height"));
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -((aieditorsettings.path_flags >> 3) & 1), row + 4,
-                                                   aieditor_cbShowCreaturesToggle, "Show Creatures"));
-        eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, near_clip_at_cursor, row + 5, cbNearClipAtCursor,
-                                                   "Near Clip At Cursor"));
-        return menu;
-    }
+    if (pad->digital_buttons_pressed & 0x80)
+        return pathEditor_OptionsMenu();
     EDAIPATH_s *path = aieditor->current_path;
     if (!path)
         return NULL;
