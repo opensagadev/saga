@@ -1255,8 +1255,6 @@ CHARVARIANT CharVariants_Game[23] = {
     {"walker_2legs"}, {"walker_4legs"}, {"hoverdroid"}, {"critter"},   {"naboostarfighter"},
     {"henchman"},     {NULL},           {NULL},
 };
-#include "legoapi/menus/core/lsw_text_data.inc"
-TEXTCRAWL_s TextCrawl_LSW = {&tCHAPTER, &tVEHICLEBONUS, &tCHARACTERBONUS, 3};
 
 void *theGameThings = NULL;
 
