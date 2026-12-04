@@ -202,7 +202,7 @@ struct AISYS_s;
 extern i16 tALLMINIKITSBUILT;
 
 static inline void IncrementMinikitCounterFor(WORLDINFO_s *world, NUVEC *average, i32 gizmo_index, u8 *counter,
-                                              f32 camera_distance, u16 camera_pitch, u16 camera_yaw) {
+                                              f32 camera_distance, NUANG camera_pitch, NUANG camera_yaw) {
     GIZMO *gizmo = LevGizmo[gizmo_index];
     if (gizmo == NULL || gizmo->object == NULL) {
         return;
@@ -214,14 +214,14 @@ static inline void IncrementMinikitCounterFor(WORLDINFO_s *world, NUVEC *average
     }
     ++*counter;
     if (*counter == 10) {
+        // ORIG_BUG: the completion message is placed at a position that is never set.
+        NUVEC message_pos;
         NUVEC camera = {0.0f, 0.0f, camera_distance};
         NuVecRotateX(&camera, &camera, camera_pitch);
         NuVecRotateY(&camera, &camera, camera_yaw);
         NuVecAdd(&camera, &camera, &pickup->position);
         GameCameraMakeMiniCut2(&camera, &pickup->position, 0, 0.0f, 4.0f, 0.0f, 0.0f, 0, 0, 0);
         GizmoActivate(world->gizmo_sys, LevGizmo[gizmo_index], 1, 1);
-        // ORIG_BUG: the completion message is placed at a position that is never set.
-        NUVEC message_pos;
         AddGameMsgCount(&message_pos, *counter, 10, 200, 100, 30, 0.75f);
         return;
     }
@@ -454,7 +454,7 @@ static void DrawFalconSpotLights(GameObject_s *object) {
     if (static_cast<u8>(object->apiobj.field_0x27c) > 1 || object->id != id_MILLENNIUMFALCON ||
         WORLD->lev_objs[0x127].active == 0)
         return;
-    NUMTX matrix __attribute__((aligned(16)));
+    NUMTX_ALIGNED16 matrix;
     if (object->apiobj.character_model->points_of_interest[4] != NULL) {
         matrix = object->joint_matrices[4];
         NuSpecialDrawAt(&WORLD->lev_objs[0x127].special, &matrix);
@@ -1429,9 +1429,9 @@ void IncrementMinikitCounter(GameObject_s *) {
     NUVEC average;
     Players_AveragePos(&average, NULL);
     if (world->current_level == HOTHBATTLEA_LDATA) {
-        IncrementMinikitCounterFor(world, &average, 0, &minikitCounter_A, 10.0f, 0xf1c8, 0xe000);
+        IncrementMinikitCounterFor(world, &average, 0, &minikitCounter_A, 10.0f, -0xe38, -0x2000);
     } else if (world->current_level == HOTHBATTLEC_LDATA) {
-        IncrementMinikitCounterFor(world, &average, 1, &minikitCounter_C, 25.0f, 0xeaab, 0x78e4);
+        IncrementMinikitCounterFor(world, &average, 1, &minikitCounter_C, 25.0f, -0x1555, -0x871c);
     }
 }
 
