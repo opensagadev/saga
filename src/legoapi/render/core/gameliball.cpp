@@ -6999,11 +6999,11 @@ extern "C" void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pit
 
     if (g_soundInfo[sfx_id].pitch_rnd != 0.0f) {
         f32 pitch_variation = NuRandFloatSeeded(&seed) * g_soundInfo[sfx_id].pitch_rnd;
-        if (NuRandIntSeeded(&seed) & 1) {
-            pitch_variation = 1.0f + pitch_variation;
-        } else {
+        if (!(NuRandIntSeeded(&seed) & 1)) {
             pitch_variation *= 0.5f;
             pitch_variation = 1.0f - pitch_variation;
+        } else {
+            pitch_variation = 1.0f + pitch_variation;
         }
         pitch = pitch_variation * pitch;
     }
@@ -7014,18 +7014,7 @@ extern "C" void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pit
     }
 
     if (static_cast<u32>(sample_index) <= 1599) {
-        if (position != NULL) {
-            if (loop) {
-                NuSound3Play3dLoopSfx(position, sample_index, falloff_near, falloff_far, voice_volume, voice_volume,
-                                      pitch, buzz_timer, rumble_strength, rumble_sustain, rumble_release);
-            } else if (priority != 0) {
-                NuSound3Play3dPri(position, sample_index, falloff_near, falloff_far, voice_volume, voice_volume, pitch,
-                                  buzz_timer, rumble_strength, rumble_sustain, rumble_release, priority);
-            } else {
-                NuSound3Play3d(position, sample_index, falloff_near, falloff_far, voice_volume, voice_volume, pitch,
-                               buzz_timer, rumble_strength, rumble_sustain, rumble_release);
-            }
-        } else {
+        if (position == NULL) {
             i32 volume_left =
                 pan < 0.0f ? voice_volume : static_cast<i32>((1.0f - pan) * static_cast<f32>(voice_volume));
             i32 volume_right =
@@ -7044,6 +7033,17 @@ extern "C" void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pit
             } else {
                 NuSound3Play(sample_index, volume_left, volume_right, pitch, buzz_timer, rumble_strength,
                              rumble_sustain, rumble_release);
+            }
+        } else {
+            if (loop) {
+                NuSound3Play3dLoopSfx(position, sample_index, falloff_near, falloff_far, voice_volume, voice_volume,
+                                      pitch, buzz_timer, rumble_strength, rumble_sustain, rumble_release);
+            } else if (priority != 0) {
+                NuSound3Play3dPri(position, sample_index, falloff_near, falloff_far, voice_volume, voice_volume, pitch,
+                                  buzz_timer, rumble_strength, rumble_sustain, rumble_release, priority);
+            } else {
+                NuSound3Play3d(position, sample_index, falloff_near, falloff_far, voice_volume, voice_volume, pitch,
+                               buzz_timer, rumble_strength, rumble_sustain, rumble_release);
             }
         }
     }
@@ -17304,10 +17304,10 @@ extern "C" {
         }
         const i32 matrix_count = version >= 8 ? EdFileReadInt() : 0x3000;
         usize vector_cursor;
-        if (edbits_editmode == 1 && edgra_vecbuffer != NULL) {
-            vector_cursor = reinterpret_cast<usize>(edgra_vecbuffer);
-        } else {
+        if (!(edbits_editmode == 1 && edgra_vecbuffer != NULL)) {
             vector_cursor = matrix_base + static_cast<usize>(matrix_count) * sizeof(NUMTX);
+        } else {
+            vector_cursor = reinterpret_cast<usize>(edgra_vecbuffer);
         }
 
         i32 slot = 0;
@@ -19413,7 +19413,7 @@ f32 NewCast(nuvec_s *position, f32 height_above, f32 roof_range) {
         ShadRoofY = 2000000.0f;
     }
 
-    if (roof_y < 2000000.0f && roof_ny > 0.0f && height_above + position->y > roof_y) {
+    if (roof_y < 2000000.0f && !(roof_ny <= 0.0f) && height_above + position->y > roof_y) {
         position->y = roof_y;
         ShadNorm.y = roof_ny;
         ShadNorm.x = roof_nx;
@@ -19591,10 +19591,10 @@ i32 CheckCylinder(i32 first_vertex, i32 second_vertex, i32 *vertex_mask, i32 rem
     const f32 height_numerator =
         line_cross_vector.x * horizontal_perpendicular.x + line_cross_vector.y * horizontal_perpendicular.y;
     f32 negative_closest_height;
-    if (horizontal_direction_sq == 0.0f || height_numerator == 0.0f) {
-        negative_closest_height = 0.0f;
-    } else {
+    if (!(horizontal_direction_sq == 0.0f || height_numerator == 0.0f)) {
         negative_closest_height = height_numerator / horizontal_direction_sq;
+    } else {
+        negative_closest_height = 0.0f;
     }
     const f32 closest_height = -negative_closest_height;
 
@@ -20631,12 +20631,12 @@ void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                         local_min_y = (matrix->m31 - platform.previous_matrix.m31) + bounds.min_y - group.origin.y;
                         local_max_y = bounds.max_y - group.origin.y;
                     }
-                    if (matrix->m32 > platform.previous_matrix.m32) {
-                        local_max_z = (matrix->m32 - platform.previous_matrix.m32) + bounds.max_z - group.origin.z;
-                        local_min_z = bounds.min_z - group.origin.z;
-                    } else {
+                    if (matrix->m32 <= platform.previous_matrix.m32) {
                         local_min_z = (matrix->m32 - platform.previous_matrix.m32) + bounds.min_z - group.origin.z;
                         local_max_z = bounds.max_z - group.origin.z;
+                    } else {
+                        local_max_z = (matrix->m32 - platform.previous_matrix.m32) + bounds.max_z - group.origin.z;
+                        local_min_z = bounds.min_z - group.origin.z;
                     }
                 }
                 const bool rotating = (platform.flags & TERRAIN_PLATFORM_FLAG_ROTATING) != 0;
