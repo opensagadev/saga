@@ -742,82 +742,81 @@ static void Hub_DrawBonusModeMenu(int selected, float alpha) {
 
             y -= 0.175f;
         }
-    } else {
-        const i32 menu_level = GameMenuLevel;
-        const i32 area = hub_new_level != -1 ? LDataList[hub_new_level].area_index : -1;
-        if (area != -1 && (ADataList[area].flags & 0x100) != 0) {
-            i32 count;
-            if (hub_bonusepisode != -1) {
-                NuStrCpy(text[0], TTab[tSUPERSTORY]);
-                NuStrCpy(text[1], TTab[tCHARACTERBONUS]);
-                NuStrCpy(text[2], TTab[tVEHICLEBONUS]);
-                const i32 character_area = Episode_FindAreaFromFlags(&EDataList[hub_bonusepisode], 5, 4);
-                const i32 vehicle_area = Episode_FindAreaFromFlags(&EDataList[hub_bonusepisode], 5, 5);
-                if (character_area != -1 && ADataList[character_area].name_id != -1 &&
-                    TTab[ADataList[character_area].name_id]) {
-                    const i32 name = ADataList[character_area].name_id;
-                    NuStrCat(text[1], " (");
-                    NuStrCat(text[1], TTab[name]);
-                    NuStrCat(text[1], ")");
-                }
-                if (vehicle_area != -1 && ADataList[vehicle_area].name_id != -1 &&
-                    TTab[ADataList[vehicle_area].name_id]) {
-                    const i32 name = ADataList[vehicle_area].name_id;
-                    NuStrCat(text[2], " (");
-                    NuStrCat(text[2], TTab[name]);
-                    NuStrCat(text[2], ")");
-                }
-                count = 3;
-            } else {
-                NuStrCpy(text[0], TTab[hub_bonusarea != -1 ? ADataList[hub_bonusarea].name_id : -1]);
-                count = 1;
-            }
-            f32 y = (count - 1) * 0.1f + 0.125f;
-            const i32 full_opacity = static_cast<i32>(alpha * 128.0f);
-            for (i32 i = 0; i < count; ++i) {
-                i32 red, green, blue;
-                if (selected && i == hub_bonusmode && TestForController()) {
-                    if (menu_pulsate > 0.0f) {
-                        red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulsate +
-                                               static_cast<u32>(MENUFLASH1R) * (1.0f - menu_pulsate));
-                        green = static_cast<i32>(static_cast<u32>(MENUFLASH0G) * menu_pulsate +
-                                                 static_cast<u32>(MENUFLASH1G) * (1.0f - menu_pulsate));
-                        blue = static_cast<i32>(static_cast<u32>(MENUFLASH0B) * menu_pulsate +
-                                                static_cast<u32>(MENUFLASH1B) * (1.0f - menu_pulsate));
-                    } else {
-                        red = menu_flash ? MENUFLASH0R : MENUFLASH1R;
-                        green = menu_flash ? MENUFLASH0G : MENUFLASH1G;
-                        blue = menu_flash ? MENUFLASH0B : MENUFLASH1B;
-                    }
-                } else if (menu_pulse > 0.0f) {
-                    green = static_cast<i32>(static_cast<u32>(MENUFLASH0G) * menu_pulse +
-                                             static_cast<u32>(MENUNORMALG) * (1.0f - menu_pulse));
-                    red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulse +
-                                           static_cast<u32>(MENUNORMALR) * (1.0f - menu_pulse));
-                    blue = static_cast<i32>(static_cast<u32>(MENUFLASH0B) * menu_pulse +
-                                            static_cast<u32>(MENUNORMALB) * (1.0f - menu_pulse));
-                } else {
-                    red = MENUENTRYR;
-                    green = MENUENTRYG;
-                    blue = MENUENTRYB;
-                }
-
-                i32 opacity = full_opacity;
-                if (i == 2 && Collection_GetIDList(&MiniKitCollection, 0x4000000, 0x4000000, NULL, NULL, NULL, 0) <= 0)
-                    opacity = full_opacity / 4;
-                smarttextex_drawmessagebox = 1;
-                SmartTextEx(text[i], 0.0f, y, 1.0f, 0.7f, 0.7f, 0.7f, 0, static_cast<u8>(red), static_cast<u8>(green),
-                            static_cast<u8>(blue), 1.7f, 1, 0, 0, opacity);
-                GameMenu[menu_level].item_x[i] = 0.0f;
-                GameMenu[menu_level].item_y[i] = y;
-                GameMenu[menu_level].item_width[i] = text3d_width;
-                GameMenu[menu_level].item_height[i] = text3d_height;
-                GameMenu[menu_level].item_column[i] = 0;
-                GameMenu[menu_level].item_row[i] = i;
-
-                y -= 0.2f;
-            }
+        return;
+    }
+    const i32 menu_level = GameMenuLevel;
+    const i32 area = hub_new_level != -1 ? LDataList[hub_new_level].area_index : -1;
+    if (area == -1 || (ADataList[area].flags & 0x100) == 0)
+        return;
+    i32 count;
+    if (hub_bonusepisode != -1) {
+        NuStrCpy(text[0], TTab[tSUPERSTORY]);
+        NuStrCpy(text[1], TTab[tCHARACTERBONUS]);
+        NuStrCpy(text[2], TTab[tVEHICLEBONUS]);
+        const i32 character_area = Episode_FindAreaFromFlags(&EDataList[hub_bonusepisode], 5, 4);
+        const i32 vehicle_area = Episode_FindAreaFromFlags(&EDataList[hub_bonusepisode], 5, 5);
+        if (character_area != -1 && ADataList[character_area].name_id != -1 &&
+            TTab[ADataList[character_area].name_id]) {
+            const i32 name = ADataList[character_area].name_id;
+            NuStrCat(text[1], " (");
+            NuStrCat(text[1], TTab[name]);
+            NuStrCat(text[1], ")");
         }
+        if (vehicle_area != -1 && ADataList[vehicle_area].name_id != -1 && TTab[ADataList[vehicle_area].name_id]) {
+            const i32 name = ADataList[vehicle_area].name_id;
+            NuStrCat(text[2], " (");
+            NuStrCat(text[2], TTab[name]);
+            NuStrCat(text[2], ")");
+        }
+        count = 3;
+    } else {
+        NuStrCpy(text[0], TTab[hub_bonusarea != -1 ? ADataList[hub_bonusarea].name_id : -1]);
+        count = 1;
+    }
+    f32 y = (count - 1) * 0.1f + 0.125f;
+    const i32 full_opacity = static_cast<i32>(alpha * 128.0f);
+    for (i32 i = 0; i < count; ++i) {
+        i32 red, green, blue;
+        if (selected && i == hub_bonusmode && TestForController()) {
+            if (menu_pulsate > 0.0f) {
+                red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulsate +
+                                       static_cast<u32>(MENUFLASH1R) * (1.0f - menu_pulsate));
+                green = static_cast<i32>(static_cast<u32>(MENUFLASH0G) * menu_pulsate +
+                                         static_cast<u32>(MENUFLASH1G) * (1.0f - menu_pulsate));
+                blue = static_cast<i32>(static_cast<u32>(MENUFLASH0B) * menu_pulsate +
+                                        static_cast<u32>(MENUFLASH1B) * (1.0f - menu_pulsate));
+            } else {
+                red = menu_flash ? MENUFLASH0R : MENUFLASH1R;
+                green = menu_flash ? MENUFLASH0G : MENUFLASH1G;
+                blue = menu_flash ? MENUFLASH0B : MENUFLASH1B;
+            }
+        } else if (menu_pulse > 0.0f) {
+            green = static_cast<i32>(static_cast<u32>(MENUFLASH0G) * menu_pulse +
+                                     static_cast<u32>(MENUNORMALG) * (1.0f - menu_pulse));
+            red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulse +
+                                   static_cast<u32>(MENUNORMALR) * (1.0f - menu_pulse));
+            blue = static_cast<i32>(static_cast<u32>(MENUFLASH0B) * menu_pulse +
+                                    static_cast<u32>(MENUNORMALB) * (1.0f - menu_pulse));
+        } else {
+            red = MENUENTRYR;
+            green = MENUENTRYG;
+            blue = MENUENTRYB;
+        }
+
+        i32 opacity = full_opacity;
+        if (i == 2 && Collection_GetIDList(&MiniKitCollection, 0x4000000, 0x4000000, NULL, NULL, NULL, 0) <= 0)
+            opacity = full_opacity / 4;
+        smarttextex_drawmessagebox = 1;
+        SmartTextEx(text[i], 0.0f, y, 1.0f, 0.7f, 0.7f, 0.7f, 0, static_cast<u8>(red), static_cast<u8>(green),
+                    static_cast<u8>(blue), 1.7f, 1, 0, 0, opacity);
+        GameMenu[menu_level].item_x[i] = 0.0f;
+        GameMenu[menu_level].item_y[i] = y;
+        GameMenu[menu_level].item_width[i] = text3d_width;
+        GameMenu[menu_level].item_height[i] = text3d_height;
+        GameMenu[menu_level].item_column[i] = 0;
+        GameMenu[menu_level].item_row[i] = i;
+
+        y -= 0.2f;
     }
 }
 
