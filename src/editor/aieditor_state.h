@@ -28,18 +28,7 @@ struct EDLOCATOR_s {
     char name[0x10];
     NUVEC position;
     i32 direction;
-    union {
-        u8 path_check[0x1c];
-        struct {
-            i32 on_path;
-            EDAIPATH_s *path;
-            EDAIPATHNODE_s *first_node;
-            EDAIPATHNODE_s *second_node;
-            f32 path_fraction;
-            f32 path_width;
-            i32 path_angle;
-        };
-    };
+    EDAIPATHCHECK_s path_check;
     u16 runtime_index;
     u8 drawn;
     u8 unknown_47;
@@ -51,21 +40,53 @@ struct EDLOCATORSET_s {
     EDLOCATOR_s *locators[64];
 };
 
-struct EDCREATURELOCATOR_s {
+struct EDCREATURE_s {
     NULISTLNK link;
-    u8 unknown_08[0x84 - 0x08];
+    char name[0x10];
+    char script_name[0x10];
+    NUVEC position;
+    i32 angle;
+    EDAIPATHCHECK_s path_check;
+    u32 valid_positions;
+    i16 character_type;
+    u8 set;
+    u8 group_count;
+    u8 across_count;
+    u8 padding_5d[3];
+    f32 x_spacing;
+    f32 z_spacing;
+    i32 flags;
+    EDAIAREA_s *activation_area;
+    f32 script_params[4];
+    EDAIAREA_s *trigger_area;
     EDLOCATOR_s *locator;
+    EDLOCATOR_s *respawn_locator;
+    u8 difficulty;
+    i8 min_respawns;
+    i8 max_respawns;
+    u8 activation;
+    f32 min_respawn_time;
+    f32 max_respawn_time;
+    f32 stagger_start;
+    f32 view_distance;
+    f32 hear_distance;
+    f32 max_view_height;
+    f32 negative_min_view_height;
 };
 
 DECOMP_ASSERT(sizeof(EDLOCATOR_s) == 0x48, "editor locator stride");
-DECOMP_ASSERT(offsetof(EDLOCATOR_s, path) == 0x2c, "editor locator path offset");
-DECOMP_ASSERT(offsetof(EDLOCATOR_s, first_node) == 0x30, "editor locator first path node offset");
-DECOMP_ASSERT(offsetof(EDLOCATOR_s, second_node) == 0x34, "editor locator second path node offset");
-DECOMP_ASSERT(offsetof(EDLOCATOR_s, path_fraction) == 0x38, "editor locator path fraction offset");
-DECOMP_ASSERT(offsetof(EDLOCATOR_s, path_width) == 0x3c, "editor locator path width offset");
-DECOMP_ASSERT(offsetof(EDLOCATOR_s, path_angle) == 0x40, "editor locator path angle offset");
+DECOMP_ASSERT(offsetof(EDLOCATOR_s, path_check) == 0x28, "editor locator path check offset");
 DECOMP_ASSERT(offsetof(EDLOCATOR_s, runtime_index) == 0x44, "editor locator runtime index offset");
 DECOMP_ASSERT(sizeof(EDLOCATORSET_s) == 0x118, "editor locator set stride");
+DECOMP_ASSERT(offsetof(EDCREATURE_s, path_check) == 0x38, "editor creature path check offset");
+DECOMP_ASSERT(offsetof(EDCREATURE_s, valid_positions) == 0x54, "editor creature valid position mask offset");
+DECOMP_ASSERT(offsetof(EDCREATURE_s, flags) == 0x68, "editor creature flags offset");
+DECOMP_ASSERT(offsetof(EDCREATURE_s, activation_area) == 0x6c, "editor creature activation area offset");
+DECOMP_ASSERT(offsetof(EDCREATURE_s, script_params) == 0x70, "editor creature script params offset");
+DECOMP_ASSERT(offsetof(EDCREATURE_s, locator) == 0x84, "editor creature locator offset");
+DECOMP_ASSERT(offsetof(EDCREATURE_s, activation) == 0x8f, "editor creature activation offset");
+DECOMP_ASSERT(offsetof(EDCREATURE_s, view_distance) == 0x9c, "editor creature view distance offset");
+DECOMP_ASSERT(sizeof(EDCREATURE_s) == 0xac, "editor creature stride");
 
 struct AIEDITOR_RENDER_STATE {
     u8 unknown_00[0x04];
@@ -116,7 +137,7 @@ struct AIEDITOR_RENDER_STATE {
         struct {
             AIPATHSYS_s *cached_path_system;
             AIPATH_s *runtime_path;
-            CreatureEditorRecord creature_pool[128];
+            EDCREATURE_s creature_pool[128];
             NULISTHDR free_creatures;
         };
     };

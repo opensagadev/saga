@@ -5121,82 +5121,19 @@ i32 NuDynamicLight::computeShadowClippingPlanes(const VuVec &direction, const Vu
     NUVEC extrusion = {direction.x * -120.0f, direction.y * -120.0f, direction.z * -120.0f};
     i32 count = 0;
     bool front[6];
-    {
-        NUVEC normal = ShadowCross(corners[1], corners[2], corners[0]);
-        front[0] = extrusion.x * normal.x + extrusion.y * normal.y + extrusion.z * normal.z >= 0.0f;
-        if (!front[0]) {
+    static const i32 face_vertices[6][3] = {{1, 2, 0}, {2, 6, 3}, {6, 5, 7}, {5, 1, 4}, {5, 6, 1}, {0, 3, 4}};
+    for (i32 face = 0; face < 6; ++face) {
+        const VuVec &origin = corners[face_vertices[face][2]];
+        NUVEC normal = ShadowCross(corners[face_vertices[face][0]], corners[face_vertices[face][1]], origin);
+        front[face] = extrusion.x * normal.x + extrusion.y * normal.y + extrusion.z * normal.z >= 0.0f;
+        if (!front[face]) {
             VuVec &plane = planes[count++];
             plane.x = -normal.x;
             plane.y = -normal.y;
             plane.z = -normal.z;
             plane.w = 0.0f;
             NuVecNorm(&plane.xyz, &plane.xyz);
-            plane.w = -(plane.x * corners[0].x + plane.y * corners[0].y + plane.z * corners[0].z);
-        }
-    }
-    {
-        NUVEC normal = ShadowCross(corners[2], corners[6], corners[3]);
-        front[1] = extrusion.x * normal.x + extrusion.y * normal.y + extrusion.z * normal.z >= 0.0f;
-        if (!front[1]) {
-            VuVec &plane = planes[count++];
-            plane.x = -normal.x;
-            plane.y = -normal.y;
-            plane.z = -normal.z;
-            plane.w = 0.0f;
-            NuVecNorm(&plane.xyz, &plane.xyz);
-            plane.w = -(plane.x * corners[3].x + plane.y * corners[3].y + plane.z * corners[3].z);
-        }
-    }
-    {
-        NUVEC normal = ShadowCross(corners[6], corners[5], corners[7]);
-        front[2] = extrusion.x * normal.x + extrusion.y * normal.y + extrusion.z * normal.z >= 0.0f;
-        if (!front[2]) {
-            VuVec &plane = planes[count++];
-            plane.x = -normal.x;
-            plane.y = -normal.y;
-            plane.z = -normal.z;
-            plane.w = 0.0f;
-            NuVecNorm(&plane.xyz, &plane.xyz);
-            plane.w = -(plane.x * corners[7].x + plane.y * corners[7].y + plane.z * corners[7].z);
-        }
-    }
-    {
-        NUVEC normal = ShadowCross(corners[5], corners[1], corners[4]);
-        front[3] = extrusion.x * normal.x + extrusion.y * normal.y + extrusion.z * normal.z >= 0.0f;
-        if (!front[3]) {
-            VuVec &plane = planes[count++];
-            plane.x = -normal.x;
-            plane.y = -normal.y;
-            plane.z = -normal.z;
-            plane.w = 0.0f;
-            NuVecNorm(&plane.xyz, &plane.xyz);
-            plane.w = -(plane.x * corners[4].x + plane.y * corners[4].y + plane.z * corners[4].z);
-        }
-    }
-    {
-        NUVEC normal = ShadowCross(corners[5], corners[6], corners[1]);
-        front[4] = extrusion.x * normal.x + extrusion.y * normal.y + extrusion.z * normal.z >= 0.0f;
-        if (!front[4]) {
-            VuVec &plane = planes[count++];
-            plane.x = -normal.x;
-            plane.y = -normal.y;
-            plane.z = -normal.z;
-            plane.w = 0.0f;
-            NuVecNorm(&plane.xyz, &plane.xyz);
-            plane.w = -(plane.x * corners[1].x + plane.y * corners[1].y + plane.z * corners[1].z);
-        }
-    }
-    {
-        NUVEC normal = ShadowCross(corners[0], corners[3], corners[4]);
-        front[5] = extrusion.x * normal.x + extrusion.y * normal.y + extrusion.z * normal.z >= 0.0f;
-        if (!front[5]) {
-            VuVec &plane = planes[count++];
-            plane.x = -normal.x;
-            plane.y = -normal.y;
-            plane.z = -normal.z;
-            plane.w = 0.0f;
-            NuVecNorm(&plane.xyz, &plane.xyz);
-            plane.w = -(plane.x * corners[4].x + plane.y * corners[4].y + plane.z * corners[4].z);
+            plane.w = -(plane.x * origin.x + plane.y * origin.y + plane.z * origin.z);
         }
     }
     static const i32 edge_faces[12][2] = {{3, 0}, {4, 0}, {1, 0}, {5, 0}, {2, 3}, {2, 4},
@@ -8511,9 +8448,9 @@ extern "C" i32 NuSpecialTestAnim(nuhspecial_s *special) {
 }
 
 extern "C" NUVEC *NuSpecialGetPos(void *special) {
-    NuSpecialHandleLayout *handle = static_cast<NuSpecialHandleLayout *>(special);
+    nuhspecial_s *handle = static_cast<nuhspecial_s *>(special);
     if (handle->display_special != NULL) {
-        return reinterpret_cast<NUVEC *>(&static_cast<NUMTX *>(handle->display_special)->m30);
+        return reinterpret_cast<NUVEC *>(&handle->display_special->instance_mtx.m30);
     }
     if (handle->special != NULL) {
         return reinterpret_cast<NUVEC *>(&static_cast<NUMTX *>(handle->special)->m30);
@@ -8522,8 +8459,8 @@ extern "C" NUVEC *NuSpecialGetPos(void *special) {
 }
 
 extern "C" NUVEC *NuSpecialGetDrawPos(void *special) {
-    NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special);
-    NuSpecialBoundsDisplayLayout *display = static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special);
+    nuhspecial_s *handle = reinterpret_cast<nuhspecial_s *>(special);
+    NUDISPLAYSPECIAL *display = handle->display_special;
     if (display != NULL) {
         NUMTX *instance_animation = reinterpret_cast<NUMTX *>(display->instance_animation);
         if (instance_animation != NULL && instance_animation != reinterpret_cast<NUMTX *>(-1)) {
@@ -8532,12 +8469,12 @@ extern "C" NUVEC *NuSpecialGetDrawPos(void *special) {
         return NUMTX_GET_ROW_VEC(&display->draw_mtx, 3);
     }
 
-    NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(handle->special);
+    NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(handle->special);
     if (legacy == NULL) {
         return NULL;
     }
     NUMTX *instance = reinterpret_cast<NUMTX *>(legacy->instance);
-    NUMTX *draw_mtx = *reinterpret_cast<NUMTX **>(legacy->instance + 0x48);
+    NUMTX *draw_mtx = reinterpret_cast<NUMTX *>(static_cast<NuLegacyInstanceLayout *>(legacy->instance)->animation);
     if (draw_mtx != NULL) {
         return NUMTX_GET_ROW_VEC(draw_mtx, 3);
     }
@@ -8545,9 +8482,9 @@ extern "C" NUVEC *NuSpecialGetDrawPos(void *special) {
 }
 
 extern "C" NUMTX *NuSpecialGetMtx(void *special) {
-    NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special);
+    nuhspecial_s *handle = reinterpret_cast<nuhspecial_s *>(special);
     if (handle->display_special != NULL) {
-        return static_cast<NUMTX *>(handle->display_special);
+        return &handle->display_special->instance_mtx;
     }
     return static_cast<NUMTX *>(handle->special);
 }
@@ -8852,8 +8789,8 @@ extern "C" void NuSpecialSetAlphaTest(void) {
 }
 
 extern "C" i32 NuSpecialGetInstanceix(nuhspecial_s *special) {
-    NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special);
-    NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(handle->special);
+    nuhspecial_s *handle = reinterpret_cast<nuhspecial_s *>(special);
+    NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(handle->special);
     if (legacy != NULL) {
         NuSpecialLegacySceneLayout *scene = reinterpret_cast<NuSpecialLegacySceneLayout *>(handle->scene);
         for (i32 i = 0; i < scene->instance_count; ++i) {
@@ -8864,12 +8801,12 @@ extern "C" i32 NuSpecialGetInstanceix(nuhspecial_s *special) {
         return -1;
     }
 
-    NuSpecialBoundsDisplayLayout *display = static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special);
+    NUDISPLAYSPECIAL *display = handle->display_special;
     return display != NULL ? display->instance_ix : -1;
 }
 
 extern "C" i32 NuSpecialNumMtls(nuhspecial_s *special) {
-    NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(special->special);
+    NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(special->special);
     if (legacy != NULL) {
         NuSpecialLegacySceneLayout *scene = reinterpret_cast<NuSpecialLegacySceneLayout *>(special->scene);
         NuSpecialLegacyInstanceBoundsLayout *instance =
@@ -8897,7 +8834,7 @@ extern "C" i32 NuSpecialNumMtls(nuhspecial_s *special) {
 }
 
 extern "C" NUMTL *NuSpecialGetMtl(nuhspecial_s *special, i32 index) {
-    NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(special->special);
+    NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(special->special);
     if (legacy != NULL) {
         NuSpecialLegacySceneLayout *scene = reinterpret_cast<NuSpecialLegacySceneLayout *>(special->scene);
         NuSpecialLegacyInstanceBoundsLayout *instance =
@@ -8928,18 +8865,18 @@ extern "C" NUMTL *NuSpecialGetMtl(nuhspecial_s *special, i32 index) {
 }
 
 extern "C" void NuSpecialGetBounds(void *special, NUVEC *minimum, NUVEC *maximum) {
-    NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special);
+    nuhspecial_s *handle = reinterpret_cast<nuhspecial_s *>(special);
     if (handle->special == NULL) {
-        NuSpecialBoundsDisplayLayout *display = static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special);
+        NUDISPLAYSPECIAL *display = handle->display_special;
         if (display != NULL) {
-            *minimum = display->min;
-            *maximum = display->max;
+            *minimum = display->bounds_min;
+            *maximum = display->bounds_max;
         }
         return;
     }
 
     NuSpecialLegacySceneLayout *scene = reinterpret_cast<NuSpecialLegacySceneLayout *>(handle->scene);
-    NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(handle->special);
+    NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(handle->special);
     NuSpecialLegacyInstanceBoundsLayout *instance =
         reinterpret_cast<NuSpecialLegacyInstanceBoundsLayout *>(legacy->instance);
     NuSpecialLegacyObjectBoundsLayout *object =
@@ -8961,7 +8898,7 @@ extern "C" void NuDynamicLightTestShadowExtrusionsSpecial(NuDynamicLight *light,
 }
 
 extern "C" void NuSpecialSetBounds(nuhspecial_s *special, NUVEC *minimum, NUVEC *maximum) {
-    NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(special->special);
+    NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(special->special);
     if (legacy != NULL) {
         NuSpecialLegacySceneLayout *scene = reinterpret_cast<NuSpecialLegacySceneLayout *>(special->scene);
         NuSpecialLegacyInstanceBoundsLayout *instance =
@@ -8974,18 +8911,17 @@ extern "C" void NuSpecialSetBounds(nuhspecial_s *special, NUVEC *minimum, NUVEC 
             object = object->next;
         }
     } else {
-        NuSpecialBoundsDisplayLayout *display =
-            reinterpret_cast<NuSpecialBoundsDisplayLayout *>(special->display_special);
-        display->min = *minimum;
-        display->max = *maximum;
+        NUDISPLAYSPECIAL *display = special->display_special;
+        display->bounds_min = *minimum;
+        display->bounds_max = *maximum;
     }
 }
 
 extern "C" void NuSpecialGetRadius(void *special, NUVEC *position, f32 *radius) {
-    NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special);
+    nuhspecial_s *handle = reinterpret_cast<nuhspecial_s *>(special);
     if (handle->special != NULL) {
         NuSpecialLegacySceneLayout *scene = reinterpret_cast<NuSpecialLegacySceneLayout *>(handle->scene);
-        NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(handle->special);
+        NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(handle->special);
         NuSpecialLegacyInstanceBoundsLayout *instance =
             reinterpret_cast<NuSpecialLegacyInstanceBoundsLayout *>(legacy->instance);
         NuSpecialLegacyObjectBoundsLayout *object =
@@ -8993,15 +8929,15 @@ extern "C" void NuSpecialGetRadius(void *special, NUVEC *position, f32 *radius) 
         *radius = object->radius;
         *position = object->center;
     } else {
-        NuSpecialBoundsDisplayLayout *display = static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special);
+        NUDISPLAYSPECIAL *display = handle->display_special;
         *position = display->center;
         *radius = display->radius;
     }
 }
 
 extern "C" f32 NuSpecialGetOriginRadius(void *special) {
-    NuSpecialHandleLayout *handle = static_cast<NuSpecialHandleLayout *>(special);
-    NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(handle->special);
+    nuhspecial_s *handle = static_cast<nuhspecial_s *>(special);
+    NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(handle->special);
     if (legacy != NULL) {
         NuSpecialLegacySceneLayout *scene = reinterpret_cast<NuSpecialLegacySceneLayout *>(handle->scene);
         NuSpecialLegacyInstanceBoundsLayout *instance =
@@ -9010,19 +8946,18 @@ extern "C" f32 NuSpecialGetOriginRadius(void *special) {
             static_cast<NuSpecialLegacyObjectBoundsLayout *>(scene->objects[instance->object_index]);
         return object->origin_radius;
     }
-    return NuVecMag(&static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special)->center) +
-           static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special)->radius;
+    return NuVecMag(&handle->display_special->center) + handle->display_special->radius;
 }
 
 extern "C" NUMTX *NuSpecialGetDrawMtx(void *special) {
-    NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special);
-    NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(handle->special);
+    nuhspecial_s *handle = reinterpret_cast<nuhspecial_s *>(special);
+    NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(handle->special);
     if (legacy != NULL) {
         NUMTX *instance = reinterpret_cast<NUMTX *>(legacy->instance);
-        NUMTX *draw_mtx = *reinterpret_cast<NUMTX **>(legacy->instance + 0x48);
+        NUMTX *draw_mtx = reinterpret_cast<NUMTX *>(static_cast<NuLegacyInstanceLayout *>(legacy->instance)->animation);
         return draw_mtx != NULL ? draw_mtx : instance;
     }
-    NuSpecialBoundsDisplayLayout *display = static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special);
+    NUDISPLAYSPECIAL *display = handle->display_special;
     if (display != NULL) {
         usize draw_mtx = reinterpret_cast<usize>(display->instance_animation);
         if (draw_mtx != 0 && draw_mtx != static_cast<usize>(-1)) {
@@ -9055,18 +8990,18 @@ extern "C" void NuSpecialSetInstanceMtx(nuhspecial_s *special, NUMTX *matrix) {
 
 extern "C" i32 NuSpecialClipTestExtents(void *special, void *matrix_arg) {
     NUMTX *matrix = static_cast<NUMTX *>(matrix_arg);
-    NuSpecialHandleLayout *handle = static_cast<NuSpecialHandleLayout *>(special);
+    nuhspecial_s *handle = static_cast<nuhspecial_s *>(special);
     if (handle->special != NULL) {
         NuSpecialLegacySceneLayout *scene = reinterpret_cast<NuSpecialLegacySceneLayout *>(handle->scene);
-        NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(handle->special);
+        NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(handle->special);
         NuSpecialLegacyInstanceBoundsLayout *instance =
             reinterpret_cast<NuSpecialLegacyInstanceBoundsLayout *>(legacy->instance);
         NuSpecialLegacyObjectBoundsLayout *object =
             static_cast<NuSpecialLegacyObjectBoundsLayout *>(scene->objects[instance->object_index]);
         return NuCameraClipTestExtents(&object->minimum, &object->maximum, matrix, 0.0f, 0);
     }
-    NuSpecialBoundsDisplayLayout *display = static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special);
-    return NuCameraClipTestExtents(&display->min, &display->max, matrix, 0.0f, 0);
+    NUDISPLAYSPECIAL *display = handle->display_special;
+    return NuCameraClipTestExtents(&display->bounds_min, &display->bounds_max, matrix, 0.0f, 0);
 }
 
 extern "C" nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special) {
@@ -9123,7 +9058,7 @@ extern "C" i32 NuSpecialCompare(nuhspecial_s *first, nuhspecial_s *second) {
 }
 
 extern "C" void NuSpecialClear(void *special) {
-    NuSpecialHandleLayout *handle = static_cast<NuSpecialHandleLayout *>(special);
+    nuhspecial_s *handle = static_cast<nuhspecial_s *>(special);
     handle->scene = NULL;
     handle->special = NULL;
     handle->display_special = NULL;
@@ -16379,6 +16314,153 @@ extern "C" {
 
 }
 
+// Adds one queued material to the dynamic material list (or bumps its use count).
+static void DynMtlLink(NUMTL *mtl) {
+    NUDLIST_MANAGER *mgr = &global_dlist_manager;
+
+    // Already present? bump refcount.
+    const i32 idx = DynMtlFind(mtl);
+    if (idx != -1) {
+        ++mgr->material_used[idx];
+        return;
+    }
+
+    // Find free slot.
+    i32 pos = -1;
+    for (i32 j = 0; j < static_cast<i32>(mgr->dyn_mtl_dlist.nmtls); ++j) {
+        if (mgr->material_used[j] == 0) {
+            pos = j;
+            break;
+        }
+    }
+    if (pos < 0)
+        return;
+
+    // Find free stream buffer.
+    i32 buf_off = -0x80;
+    for (i32 j = 0; j < static_cast<i32>(mgr->dyn_mtl_dlist.nmtls); ++j) {
+        if (mgr->mtl_buffers_used[j] == 0) {
+            mgr->mtl_buffers_used[j] = 1;
+            buf_off = j * 0x80;
+            break;
+        }
+    }
+
+    i32 key = MtlSortKey(mtl);
+    i32 sp_idx = -1;
+    if (mgr->dyn_mtl_dlist.nsort_pris > 0) {
+        for (i32 j = 0; j < mgr->dyn_mtl_dlist.nsort_pris; ++j) {
+            if (key == mgr->dyn_mtl_dlist.sort_pris[j].sort_pri)
+                sp_idx = j;
+        }
+    }
+
+    // Insertion position — before first used material with key >= ours.
+    i32 insert = pos;
+    for (i32 j = 0; j < static_cast<i32>(mgr->dyn_mtl_dlist.nmtls); ++j) {
+        if (mgr->material_used[j] != 0) {
+            if (key <= MtlSortKey(mgr->dyn_mtl_dlist.mtls[j])) {
+                insert = j;
+                break;
+            }
+        }
+    }
+
+    // Make room: shift [insert .. nmtls-2] right, tail goes to insert.
+    NUDISPLAYLIST *old_tail = mgr->dyn_mtl_dlist.dlist_mtls[mgr->dyn_mtl_dlist.nmtls - 1];
+    for (i32 j = static_cast<i32>(mgr->dyn_mtl_dlist.nmtls) - 2; j >= insert; --j) {
+        mgr->dyn_mtl_dlist.mtls[j + 1] = mgr->dyn_mtl_dlist.mtls[j];
+        mgr->dyn_mtl_dlist.dlist_mtls[j + 1] = mgr->dyn_mtl_dlist.dlist_mtls[j];
+        mgr->material_used[j + 1] = mgr->material_used[j];
+    }
+    mgr->dyn_mtl_dlist.dlist_mtls[insert] = old_tail;
+    mgr->material_used[insert] = 0;
+
+    {
+        for (i32 i = 0; i < static_cast<i32>(mgr->dyn_mtl_dlist.nmtls); ++i) {
+            if (mgr->material_used[i] != 0) {
+                mgr->dyn_mtl_dlist.mtls[i]->display_list->mtl_id = i;
+            }
+        }
+    }
+    mgr->material_used[insert] = 1;
+
+    NUDISPLAYLIST *dl = mgr->dyn_mtl_dlist.dlist_mtls[insert];
+    mtl->display_list = dl;
+
+    VARIPTR buf_ptr{reinterpret_cast<void *>(reinterpret_cast<u8 *>(mgr->mtlbuff.addr) + buf_off)};
+    nudisplaylistitem_s *items = NuDisplayListCreateMtlDlist(dl->mtl_item, mtl, &buf_ptr, mgr->mtlbuffend);
+
+    mgr->dyn_mtl_dlist.mtls[insert] = mtl;
+    mtl->display_list->dyn_geom = items + 6;
+    mtl->display_list->dlist = &mgr->dyn_mtl_dlist;
+    mtl->display_list->mtl_item = items;
+    mtl->display_list->mtl_id = insert;
+
+    nusortpri_s *sp;
+    if (sp_idx == -1) {
+        sp = &mgr->dyn_mtl_dlist.sort_pris[mgr->dyn_mtl_dlist.nsort_pris];
+        sp->items = items;
+        sp->field_18 = mgr->field_4a8;
+        sp->sort_pri = key;
+        sp->nmtls = 0;
+
+        nusortpri_s *prev = nullptr;
+        nusortpri_s *cur = mgr->sort_list;
+        if (cur == nullptr) {
+            mgr->sort_list = sp;
+            sp->sys_next = nullptr;
+        } else {
+            while (cur != nullptr && key > cur->sort_pri) {
+                prev = cur;
+                cur = cur->sys_next;
+            }
+            if (prev == nullptr) {
+                sp->sys_next = mgr->sort_list;
+                mgr->sort_list = sp;
+            } else {
+                sp->sys_next = cur;
+                prev->sys_next = sp;
+            }
+        }
+        ++mgr->nused_sort_pris;
+        ++mgr->dyn_mtl_dlist.nsort_pris;
+    } else {
+        if (insert != 0 && MtlSortKey(mgr->dyn_mtl_dlist.mtls[insert - 1]) == key) {
+            // Splice after previous material's block.
+            auto *anchor = mgr->dyn_mtl_dlist.mtls[insert - 1]->display_list->mtl_item;
+            auto *follow = static_cast<NUDISPLAYLISTITEM *>(anchor[7].next);
+            NuDisplayListSetItem(&items[7], kItemType_Link, kItemId_Next, follow);
+            NuDisplayListSetNext(&anchor[7], items);
+        } else {
+            // Head of chain.
+            NuDisplayListSetItem(&items[7], kItemType_Link, kItemId_Next, mgr->dyn_mtl_dlist.sort_pris[sp_idx].items);
+            mgr->dyn_mtl_dlist.sort_pris[sp_idx].items = items;
+        }
+        sp = &mgr->dyn_mtl_dlist.sort_pris[sp_idx];
+    }
+    // New sortpri arm folds its nmtls = 0 store into this increment.
+    ++sp->nmtls;
+
+    {
+        u32 total = 0;
+        for (i32 i = 0; i < mgr->dyn_mtl_dlist.nsort_pris; ++i) {
+            total += mgr->dyn_mtl_dlist.sort_pris[i].nmtls;
+        }
+        for (i32 i = 0; i < mgr->dyn_mtl_dlist.nsort_pris; ++i) {
+            nusortpri_s *sp = &mgr->dyn_mtl_dlist.sort_pris[i];
+            if (sp->nmtls == 0)
+                continue;
+            for (u32 k = 0; k < total; ++k) {
+                if (MtlSortKey(mgr->dyn_mtl_dlist.mtls[k]) == sp->sort_pri) {
+                    sp->mtl_first = static_cast<u16>(k);
+                    break;
+                }
+            }
+        }
+    }
+}
+
 void DisplayListLinkDynamicMtls(void) {
     NUDLIST_MANAGER *mgr = &global_dlist_manager;
     if (mgr->nnew_materials == 0 && mgr->ndel_materials == 0)
@@ -16499,149 +16581,7 @@ void DisplayListLinkDynamicMtls(void) {
 
     // ── Addition pass ──
     for (i32 ni = 0; ni < mgr->nnew_materials; ++ni) {
-        NUMTL *mtl = mgr->new_materials[ni];
-
-        // Already present? bump refcount.
-        const i32 idx = DynMtlFind(mtl);
-        if (idx != -1) {
-            ++mgr->material_used[idx];
-            continue;
-        }
-
-        // Find free slot.
-        i32 pos = -1;
-        for (i32 j = 0; j < static_cast<i32>(mgr->dyn_mtl_dlist.nmtls); ++j) {
-            if (mgr->material_used[j] == 0) {
-                pos = j;
-                break;
-            }
-        }
-        if (pos < 0)
-            continue;
-
-        // Find free stream buffer.
-        i32 buf_off = -0x80;
-        for (i32 j = 0; j < static_cast<i32>(mgr->dyn_mtl_dlist.nmtls); ++j) {
-            if (mgr->mtl_buffers_used[j] == 0) {
-                mgr->mtl_buffers_used[j] = 1;
-                buf_off = j * 0x80;
-                break;
-            }
-        }
-
-        i32 key = MtlSortKey(mtl);
-        i32 sp_idx = -1;
-        if (mgr->dyn_mtl_dlist.nsort_pris > 0) {
-            for (i32 j = 0; j < mgr->dyn_mtl_dlist.nsort_pris; ++j) {
-                if (key == mgr->dyn_mtl_dlist.sort_pris[j].sort_pri)
-                    sp_idx = j;
-            }
-        }
-
-        // Insertion position — before first used material with key >= ours.
-        i32 insert = pos;
-        for (i32 j = 0; j < static_cast<i32>(mgr->dyn_mtl_dlist.nmtls); ++j) {
-            if (mgr->material_used[j] != 0) {
-                if (key <= MtlSortKey(mgr->dyn_mtl_dlist.mtls[j])) {
-                    insert = j;
-                    break;
-                }
-            }
-        }
-
-        // Make room: shift [insert .. nmtls-2] right, tail goes to insert.
-        NUDISPLAYLIST *old_tail = mgr->dyn_mtl_dlist.dlist_mtls[mgr->dyn_mtl_dlist.nmtls - 1];
-        for (i32 j = static_cast<i32>(mgr->dyn_mtl_dlist.nmtls) - 2; j >= insert; --j) {
-            mgr->dyn_mtl_dlist.mtls[j + 1] = mgr->dyn_mtl_dlist.mtls[j];
-            mgr->dyn_mtl_dlist.dlist_mtls[j + 1] = mgr->dyn_mtl_dlist.dlist_mtls[j];
-            mgr->material_used[j + 1] = mgr->material_used[j];
-        }
-        mgr->dyn_mtl_dlist.dlist_mtls[insert] = old_tail;
-        mgr->material_used[insert] = 0;
-
-        {
-            for (i32 i = 0; i < static_cast<i32>(mgr->dyn_mtl_dlist.nmtls); ++i) {
-                if (mgr->material_used[i] != 0) {
-                    mgr->dyn_mtl_dlist.mtls[i]->display_list->mtl_id = i;
-                }
-            }
-        }
-        mgr->material_used[insert] = 1;
-
-        NUDISPLAYLIST *dl = mgr->dyn_mtl_dlist.dlist_mtls[insert];
-        mtl->display_list = dl;
-
-        VARIPTR buf_ptr{reinterpret_cast<void *>(reinterpret_cast<u8 *>(mgr->mtlbuff.addr) + buf_off)};
-        nudisplaylistitem_s *items = NuDisplayListCreateMtlDlist(dl->mtl_item, mtl, &buf_ptr, mgr->mtlbuffend);
-
-        mgr->dyn_mtl_dlist.mtls[insert] = mtl;
-        mtl->display_list->dyn_geom = items + 6;
-        mtl->display_list->dlist = &mgr->dyn_mtl_dlist;
-        mtl->display_list->mtl_item = items;
-        mtl->display_list->mtl_id = insert;
-
-        nusortpri_s *sp;
-        if (sp_idx == -1) {
-            sp = &mgr->dyn_mtl_dlist.sort_pris[mgr->dyn_mtl_dlist.nsort_pris];
-            sp->items = items;
-            sp->field_18 = mgr->field_4a8;
-            sp->sort_pri = key;
-            sp->nmtls = 0;
-
-            nusortpri_s *prev = nullptr;
-            nusortpri_s *cur = mgr->sort_list;
-            if (cur == nullptr) {
-                mgr->sort_list = sp;
-                sp->sys_next = nullptr;
-            } else {
-                while (cur != nullptr && key > cur->sort_pri) {
-                    prev = cur;
-                    cur = cur->sys_next;
-                }
-                if (prev == nullptr) {
-                    sp->sys_next = mgr->sort_list;
-                    mgr->sort_list = sp;
-                } else {
-                    sp->sys_next = cur;
-                    prev->sys_next = sp;
-                }
-            }
-            ++mgr->nused_sort_pris;
-            ++mgr->dyn_mtl_dlist.nsort_pris;
-        } else {
-            if (insert != 0 && MtlSortKey(mgr->dyn_mtl_dlist.mtls[insert - 1]) == key) {
-                // Splice after previous material's block.
-                auto *anchor = mgr->dyn_mtl_dlist.mtls[insert - 1]->display_list->mtl_item;
-                auto *follow = static_cast<NUDISPLAYLISTITEM *>(anchor[7].next);
-                NuDisplayListSetItem(&items[7], kItemType_Link, kItemId_Next, follow);
-                NuDisplayListSetNext(&anchor[7], items);
-            } else {
-                // Head of chain.
-                NuDisplayListSetItem(&items[7], kItemType_Link, kItemId_Next, mgr->dyn_mtl_dlist.sort_pris[sp_idx].items);
-                mgr->dyn_mtl_dlist.sort_pris[sp_idx].items = items;
-            }
-            sp = &mgr->dyn_mtl_dlist.sort_pris[sp_idx];
-        }
-        // New sortpri arm folds its nmtls = 0 store into this increment.
-        ++sp->nmtls;
-
-        {
-            u32 total = 0;
-            for (i32 i = 0; i < mgr->dyn_mtl_dlist.nsort_pris; ++i) {
-                total += mgr->dyn_mtl_dlist.sort_pris[i].nmtls;
-            }
-            for (i32 i = 0; i < mgr->dyn_mtl_dlist.nsort_pris; ++i) {
-                nusortpri_s *sp = &mgr->dyn_mtl_dlist.sort_pris[i];
-                if (sp->nmtls == 0)
-                    continue;
-                for (u32 k = 0; k < total; ++k) {
-                    if (MtlSortKey(mgr->dyn_mtl_dlist.mtls[k]) == sp->sort_pri) {
-                        sp->mtl_first = static_cast<u16>(k);
-                        break;
-                    }
-                }
-            }
-        }
+        DynMtlLink(mgr->new_materials[ni]);
     }
     mgr->nnew_materials = 0;
 }
@@ -17127,19 +17067,19 @@ extern "C" void NuSpecialSetDrawPos(nuhspecial_s *special, NUVEC *pos) {
 }
 
     void NuSpecialSetDrawMtx(void *special, NUMTX *mtx) {
-        NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special);
+        nuhspecial_s *handle = reinterpret_cast<nuhspecial_s *>(special);
         if (handle == NULL || handle->scene == NULL) {
             return;
         }
-        NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(handle->special);
+        NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(handle->special);
         if (legacy != NULL) {
             *reinterpret_cast<NUMTX *>(legacy->instance) = *mtx;
             return;
         }
-        static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special)->draw_mtx = *mtx;
+        handle->display_special->draw_mtx = *mtx;
         if ((handle->scene->display_list->instance_visibility_enabled & 1) != 0) {
             NuDisplayListUpdateSpecial(static_cast<nuhspecial_s *>(special));
-            static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special)->flags |= 0x400;
+            handle->display_special->flags |= 0x400;
         }
     }
 
@@ -17460,8 +17400,7 @@ extern "C" void NuDisplayListBurstRndrSpecial(nuhspecial_s *handle, u32 count, N
     } else {
         visible_count = 0;
         for (u32 i = 0; i != count; ++i) {
-            i32 result = NuCameraClipTestExtents(reinterpret_cast<NUVEC *>(&special->bounds_min),
-                                                 reinterpret_cast<NUVEC *>(&special->bounds_max), &matrices[i], 0, 0);
+            i32 result = NuCameraClipTestExtents(&special->bounds_min, &special->bounds_max, &matrices[i], 0, 0);
             if (static_cast<u8>(result) != 0)
                 visible[visible_count++] = static_cast<u16>(i | (result << 8));
         }
@@ -17519,12 +17458,12 @@ extern "C" void NuDisplayListBurstRndrSpecial(nuhspecial_s *handle, u32 count, N
 }
 
     void NuSpecialBurstDrawAt(nuhspecial_s *special, u32 count, NUMTX *matrices, i32 clip) {
-        NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special);
+        nuhspecial_s *handle = reinterpret_cast<nuhspecial_s *>(special);
         if (handle == NULL || handle->scene == NULL) {
             return;
         }
 
-        NuSpecialLegacyRuntimeLayout *runtime = static_cast<NuSpecialLegacyRuntimeLayout *>(handle->special);
+        NuSpecialLegacyLayout *runtime = static_cast<NuSpecialLegacyLayout *>(handle->special);
         if (runtime != NULL && runtime->instance != NULL) {
             return;
         }
@@ -19278,8 +19217,8 @@ static f32 DisplayListFadeAlpha(f32 fade_start, f32 fade_end, f32 distance_sqr) 
         (void)skinned;
         if (special_handle == NULL)
             return 0;
-        NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special_handle);
-        NuSpecialBoundsDisplayLayout *special = static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special);
+        nuhspecial_s *handle = reinterpret_cast<nuhspecial_s *>(special_handle);
+        NUDISPLAYSPECIAL *special = handle->display_special;
         NUMTX wind_matrix;
         if (special->wind_scale != 0) {
             WindShear(&wind_matrix, mtx, special->wind_scale, special->wind_speed);
@@ -19287,7 +19226,7 @@ static f32 DisplayListFadeAlpha(f32 fade_start, f32 fade_end, f32 distance_sqr) 
         }
         i32 clip_state = nuspecial_clip_state;
         if (clip_state == -1)
-            clip_state = NuCameraClipTestExtents(&special->min, &special->max, mtx, 0.0f, 0);
+            clip_state = NuCameraClipTestExtents(&special->bounds_min, &special->bounds_max, mtx, 0.0f, 0);
         NUDLDLISTSCENE *scene = reinterpret_cast<NUDLDLISTSCENE *>(handle->scene->display_list);
 
         i32 shadow_clip = 0;
@@ -19295,15 +19234,15 @@ static f32 DisplayListFadeAlpha(f32 fade_start, f32 fade_end, f32 distance_sqr) 
         if ((scene->visibility_flags[special->instance_ix] & 0x20) != 0 && NuSpecialHasActiveShadowLights() != 0) {
             previous_shadow_results = NuSpecialHaveShadowClipTestResults();
             NUVEC minimum, maximum;
-            NuVecMtxTransform(&minimum, &special->min, mtx);
-            NuVecMtxTransform(&maximum, &special->max, mtx);
+            NuVecMtxTransform(&minimum, &special->bounds_min, mtx);
+            NuVecMtxTransform(&maximum, &special->bounds_max, mtx);
             shadow_clip = NuSpecialClipTestShadowLights(&minimum, &maximum, 0);
         }
         if (shadow_clip == 0 && clip_state == 0)
             return 0;
 
         NUVEC center;
-        NuVecAdd(&center, &special->min, &special->max);
+        NuVecAdd(&center, &special->bounds_min, &special->bounds_max);
         NuVecScale(&center, &center, 0.5f);
         NuVecMtxTransform(&center, &center, mtx);
         f32 distance_sqr = NuCameraDistSqr(&center);
@@ -19693,13 +19632,13 @@ extern "C" {
     }
 
     i32 NuSpecialDrawWith(void *special, NUMTX *mtx) {
-        NuSpecialHandleLayout *handle = static_cast<NuSpecialHandleLayout *>(special);
+        nuhspecial_s *handle = static_cast<nuhspecial_s *>(special);
         if (handle->scene == NULL) {
             return 0;
         }
         NUMTX combined;
         if (handle->display_special != NULL) {
-            NuMtxMul(&combined, static_cast<NUMTX *>(handle->display_special), mtx);
+            NuMtxMul(&combined, &handle->display_special->instance_mtx, mtx);
             return NuDisplayListRndrSpecial(reinterpret_cast<nuhspecial_s *>(special), &combined, 0, NULL, NULL);
         }
         NuMtxMul(&combined, static_cast<NUMTX *>(handle->special), mtx);
@@ -19708,7 +19647,7 @@ extern "C" {
 
     i32 NuSpecialDrawSmoothSkinDwa(void *special, NUMTX *skin_matrices, NUMTX *world_matrix,
                                    DEFORMERWEIGHTSARRAY *blend_values) {
-        NuSpecialHandleLayout *handle = static_cast<NuSpecialHandleLayout *>(special);
+        nuhspecial_s *handle = static_cast<nuhspecial_s *>(special);
         if (handle->scene == NULL || handle->display_special == NULL) {
             return 0;
         }
@@ -19717,7 +19656,7 @@ extern "C" {
     }
 
     i32 NuSpecialDrawSmoothSkin(void *special, NUMTX *skin_matrices, NUMTX *world_matrix) {
-        NuSpecialHandleLayout *handle = static_cast<NuSpecialHandleLayout *>(special);
+        nuhspecial_s *handle = static_cast<nuhspecial_s *>(special);
         if (handle->scene == NULL || handle->display_special == NULL) {
             return 0;
         }
@@ -19726,7 +19665,7 @@ extern "C" {
     }
 
     i32 NuSpecialDrawAt(void *special, NUMTX *mtx) {
-        NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special);
+        nuhspecial_s *handle = reinterpret_cast<nuhspecial_s *>(special);
         if (handle == NULL || handle->scene == NULL || handle->display_special == NULL) {
             return 0;
         }
