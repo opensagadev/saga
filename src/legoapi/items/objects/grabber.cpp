@@ -380,6 +380,21 @@ static bool Grabber_SwitchActive(GIZOBSTACLE_s *button) {
     return button != NULL && (button->progress_flags & 2) && button->anim_set->state == 2;
 }
 
+static bool Grabber_IsMoving(GRABBER_s *grabber) {
+    return grabber->target_velocity.x != 0.0f || grabber->target_velocity.y != 0.0f ||
+           grabber->target_velocity.z != 0.0f;
+}
+
+static bool Grabber_ActionSwitchReset(GRABBER_s *grabber) {
+    return grabber->switch_pending && grabber->action_switch && (grabber->action_switch->progress_flags & 2) &&
+           GameAnimSet_IsAnimationReset(grabber->action_switch->anim_set);
+}
+
+static bool Grabber_ActionSwitchPressed(GRABBER_s *grabber) {
+    return grabber->action_switch && (grabber->action_switch->progress_flags & 2) &&
+           !(grabber->action_switch->anim_set->flags & 1);
+}
+
 static void Grabber_GrabVictim(GameObject_s *victim) {
     victim->character_context = 47;
     victim->context_animation = 104;
@@ -482,8 +497,7 @@ void Grabber_Update(WORLDINFO_s *world) {
     }
     i32 moved = 0;
     if (next.x != g->grab_position.x || next.y != g->grab_position.y || next.z != g->grab_position.z) {
-        if (world->current_level != JABBASPALACEB_LDATA &&
-            (g->target_velocity.x != 0.0f || g->target_velocity.y != 0.0f || g->target_velocity.z != 0.0f))
+        if (world->current_level != JABBASPALACEB_LDATA && Grabber_IsMoving(g))
             PlaySfx(const_cast<char *>(world->current_level == CLOUDCITYTRAPA_LDATA ? "CarbonFreezeCraneLp"
                                                                                     : "env_crane_mvt_lp"),
                     &g->grab_position);
@@ -499,8 +513,7 @@ void Grabber_Update(WORLDINFO_s *world) {
             FindAnglesZX(&ShadNorm, &g->shadow_z_angle, &g->shadow_x_angle);
             g->floor_height = (TerSurface[surface].flags & 2) ? height : 2000000.0f;
             g->grab_position = next;
-            if ((g->target_velocity.x != 0.0f || g->target_velocity.y != 0.0f || g->target_velocity.z != 0.0f) &&
-                !Cheat_PowerUpActive(-1)) {
+            if (Grabber_IsMoving(g) && !Cheat_PowerUpActive(-1)) {
                 i32 random = qrand();
                 f32 mag = NuVecMag(&g->velocity);
                 ConstantRumble(NULL, ((f32)random * 0.000015259021893143654f * 0.4f) * (mag / g->speed), 0.15f);
@@ -531,13 +544,11 @@ void Grabber_Update(WORLDINFO_s *world) {
     switch (g->state) {
         case 0:
             if (pad == NULL) {
-                if (g->switch_pending && g->action_switch && (g->action_switch->progress_flags & 2) &&
-                    (GameAnimSet_IsAnimationReset(g->action_switch->anim_set) != 0))
+                if (Grabber_ActionSwitchReset(g))
                     g->switch_pending = 0;
                 if (g->switch_pending)
                     break;
-                if (!g->action_switch || !(g->action_switch->progress_flags & 2) ||
-                    (g->action_switch->anim_set->flags & 1))
+                if (!Grabber_ActionSwitchPressed(g))
                     break;
             } else {
                 if (!(pad->buttons_pressed & (GAMEPAD_SPECIAL | GAMEPAD_ACTION)))
@@ -626,8 +637,7 @@ void Grabber_Update(WORLDINFO_s *world) {
             } else
                 g->stuck_timer = 0;
             if (!control) {
-                if (g->switch_pending && g->action_switch && (g->action_switch->progress_flags & 2) &&
-                    GameAnimSet_IsAnimationReset(g->action_switch->anim_set))
+                if (Grabber_ActionSwitchReset(g))
                     g->switch_pending = 0;
             }
             if (!g->victim && !g->carried_blowup) {
@@ -637,8 +647,7 @@ void Grabber_Update(WORLDINFO_s *world) {
             if (control) {
                 if (!(pad->buttons_pressed & (GAMEPAD_SPECIAL | GAMEPAD_ACTION)))
                     break;
-            } else if (g->switch_pending || !g->action_switch || !(g->action_switch->progress_flags & 2) ||
-                       (g->action_switch->anim_set->flags & 1))
+            } else if (g->switch_pending || !Grabber_ActionSwitchPressed(g))
                 break;
         opening:
             if (!(g->character_model && g->character_model->model_data_b[103])) {
