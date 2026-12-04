@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.416664,
+    "fuzzy_match_percent": 87.41742,
     "total_code": "4722419",
-    "matched_code": "802289",
-    "matched_code_percent": 16.988941,
+    "matched_code": "804301",
+    "matched_code_percent": 17.031548,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7720,
-    "matched_functions_percent": 57.359386,
+    "matched_functions": 7724,
+    "matched_functions_percent": 57.38911,
     "total_units": 1
   },
   "text": {
@@ -45672,7 +45672,7 @@
           "address": 4811376,
           "offset": 3921408,
           "size": 419,
-          "match_percent": 99.76415
+          "match_percent": 100.0
         },
         {
           "name": "_Z19CharPlatforms_ResetP17CHARPLATFORMSYS_s",
@@ -45680,7 +45680,7 @@
           "address": 4811808,
           "offset": 3921840,
           "size": 261,
-          "match_percent": 99.77941
+          "match_percent": 100.0
         },
         {
           "name": "_Z20CharPlatforms_UpdateP17CHARPLATFORMSYS_s",
@@ -66315,7 +66315,7 @@
           "address": 4697744,
           "offset": 3807776,
           "size": 1240,
-          "match_percent": 84.89272
+          "match_percent": 84.83525
         },
         {
           "name": "_Z20MenuUpdateDebugStoreP6MENU_s",
@@ -66323,7 +66323,7 @@
           "address": 4698992,
           "offset": 3809024,
           "size": 230,
-          "match_percent": 99.72222
+          "match_percent": 100.0
         },
         {
           "name": "_Z18MenuDrawDebugStoreP6MENU_s",
@@ -66379,7 +66379,7 @@
           "address": 4703248,
           "offset": 3813280,
           "size": 1858,
-          "match_percent": 99.88732
+          "match_percent": 99.91549
         },
         {
           "name": "_Z13MenuDrawStoreP6MENU_s",
@@ -66387,7 +66387,7 @@
           "address": 4705120,
           "offset": 3815152,
           "size": 5064,
-          "match_percent": 98.88357
+          "match_percent": 99.50598
         },
         {
           "name": "_Z13MenuExitStoreP6MENU_s",
@@ -66411,7 +66411,7 @@
           "address": 4710320,
           "offset": 3820352,
           "size": 1102,
-          "match_percent": 99.902596
+          "match_percent": 100.0
         },
         {
           "name": "_Z22MenuDrawStoreRestoringP6MENU_s",
@@ -66419,7 +66419,7 @@
           "address": 4711424,
           "offset": 3821456,
           "size": 944,
-          "match_percent": 99.86413
+          "match_percent": 99.972824
         },
         {
           "name": "_Z22MenuExitStoreRestoringP6MENU_s",
