@@ -892,7 +892,6 @@ extern "C" {
 
 extern "C" {
 
-#include "legoapi/ai/core/ai_sys_stubs_types.h"
 } // extern "C"
 
 extern "C" {

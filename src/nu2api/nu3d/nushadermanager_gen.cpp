@@ -67,7 +67,7 @@ namespace nu2api {
     inline i32 &SlotRefCount(NUSHADEROBJECT *slot) {
         return slot->glsl.base.field1;
     }
-    inline u32 &SlotProgramKey(NUSHADEROBJECT *slot) {
+    inline i32 &SlotProgramKey(NUSHADEROBJECT *slot) {
         return slot->glsl.base.key;
     }
     inline GLuint &SlotGlProgram(NUSHADEROBJECT *slot) {

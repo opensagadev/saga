@@ -1727,6 +1727,12 @@ static void JediLightCode(GameObject_s *object) {
     }
 }
 
+// Bolt weapons with a limited clip (record kind 2) use up one round per shot.
+static inline void UseClipRound(GameObject_s *object) {
+    if (object->field_0x7e4 != NULL && object->field_0x7e4[8] == 2 && object->field_0x7e8 != 0)
+        --object->field_0x7e8;
+}
+
 static void ShootThisFrame(GameObject_s *object, i32 bolt_id, i32 flags) {
     if (object == Player[0] && nextShootTarget.Get() != NULL) {
         nextShootTarget = NuMechPtr<MechObjectInterface, 4>(NULL);
@@ -1744,8 +1750,7 @@ static void ShootThisFrame(GameObject_s *object, i32 bolt_id, i32 flags) {
     if ((object->apiobj.character_data->game_character->flags_098[0] & 2) != 0) {
         SetWeaponIn(object);
     }
-    if (object->field_0x7e4 != NULL && object->field_0x7e4[8] == 2 && object->field_0x7e8 != 0)
-        --object->field_0x7e8;
+    UseClipRound(object);
 }
 
 void BobaRocket_Move(PART_s *part, f32 elapsed) {
@@ -7406,8 +7411,7 @@ void StartQuickShoot(GameObject_s *object, i32 action) {
         object->made_noise = 1;
         if ((object->apiobj.character_data->game_character->flags_098[0] & 2) != 0)
             SetWeaponIn(object);
-        if (object->field_0x7e4 != NULL && object->field_0x7e4[8] == 2 && object->field_0x7e8 != 0)
-            --object->field_0x7e8;
+        UseClipRound(object);
     }
     object->quick_shoot_timer = 0.0f;
     ++object->action_suppressed;
@@ -11487,13 +11491,13 @@ zap:
             PeriscodeCode(object);
         }
     }
-    CommunicateCheck(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed);
     if ((object->apiobj.character_data->model_flags & 0x20) != 0) {
         GizPanel_MoveCode(WORLD, object, (GAMEPAD_SPECIAL | GAMEPAD_ACTION) & object->pad_gamepad->buttons_pressed);
         if (WORLD->current_level == HOTHESCAPEB_LDATA)
             BigJumpCode(object);
     }
     const i32 special_pressed = GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed;
+    CommunicateCheck(object, special_pressed);
     SelfDestructCode(object, special_pressed);
     GizmoBlowupCheckProximity(WORLD, object);
 }

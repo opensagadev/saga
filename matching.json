@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.31978,
+    "fuzzy_match_percent": 87.47621,
     "total_code": "4722419",
-    "matched_code": "799976",
-    "matched_code_percent": 16.939962,
+    "matched_code": "804166",
+    "matched_code_percent": 17.028688,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7714,
-    "matched_functions_percent": 57.314808,
+    "matched_functions": 7723,
+    "matched_functions_percent": 57.381676,
     "total_units": 1
   },
   "text": {
@@ -14888,7 +14888,7 @@
           "address": 4448432,
           "offset": 3558464,
           "size": 7833,
-          "match_percent": 59.970318
+          "match_percent": 59.8252
         },
         {
           "name": "_ZN20MechInputTouchSystemD1Ev",
@@ -15773,7 +15773,7 @@
           "address": 4476784,
           "offset": 3586816,
           "size": 1135,
-          "match_percent": 64.242424
+          "match_percent": 64.31439
         },
         {
           "name": "_ZN24MechTouchTaskPlannedGoTo6UpdateEv",
@@ -17552,7 +17552,7 @@
           "address": 4533312,
           "offset": 3643344,
           "size": 328,
-          "match_percent": 91.425285
+          "match_percent": 89.08046
         },
         {
           "name": "_Z34VirtualControlDPad_OnDown_CallbackR18MechTouchUIElementR11TouchHolder",
@@ -18332,7 +18332,7 @@
           "address": 4497440,
           "offset": 3607472,
           "size": 336,
-          "match_percent": 73.915665
+          "match_percent": 80.03615
         },
         {
           "name": "_ZN22MechJumpAutoPilotAddon29LookForLandingSpotAroundPointERK5VuVec",
@@ -18380,7 +18380,7 @@
           "address": 4501376,
           "offset": 3611408,
           "size": 663,
-          "match_percent": 64.677216
+          "match_percent": 65.860756
         },
         {
           "name": "_ZN22MechJumpAutoPilotAddon11RecalculateEv",
@@ -18811,7 +18811,7 @@
           "address": 4485984,
           "offset": 3596016,
           "size": 156,
-          "match_percent": 85.945946
+          "match_percent": 100.0
         },
         {
           "name": "_ZN23GizPanelObjectInterfaceD1Ev",
@@ -19914,7 +19914,7 @@
           "address": 4568656,
           "offset": 3678688,
           "size": 876,
-          "match_percent": 99.0
+          "match_percent": 100.0
         },
         {
           "name": "_ZN12MoveToMarkerC2ER19MechObjectInterface",
@@ -19922,7 +19922,7 @@
           "address": 4568656,
           "offset": 3678688,
           "size": 876,
-          "match_percent": 99.0
+          "match_percent": 100.0
         },
         {
           "name": "_ZN12MoveToMarker7FadeOutEv",
@@ -21439,7 +21439,7 @@
           "address": 5471168,
           "offset": 4581200,
           "size": 416,
-          "match_percent": 99.94444
+          "match_percent": 98.611115
         },
         {
           "name": "_ZN15EdColourControl7RefreshEv",
@@ -25183,7 +25183,7 @@
           "address": 5598208,
           "offset": 4708240,
           "size": 910,
-          "match_percent": 90.66169
+          "match_percent": 92.30846
         },
         {
           "name": "_Z19LineToPointDistanceR5VuVecS0_S0_PS_",
@@ -36551,7 +36551,7 @@
           "address": 5226400,
           "offset": 4336432,
           "size": 4691,
-          "match_percent": 70.40515
+          "match_percent": 73.15154
         },
         {
           "name": "_Z23SuperCarry_SetTargetMomP12GameObject_sf",
@@ -36702,7 +36702,7 @@
           "address": 5185696,
           "offset": 4295728,
           "size": 1530,
-          "match_percent": 84.990715
+          "match_percent": 89.773994
         },
         {
           "name": "_Z18Climb_SetTargetMomP12GameObject_st",
@@ -41119,7 +41119,7 @@
           "address": 4249232,
           "offset": 3359264,
           "size": 4175,
-          "match_percent": 70.21797
+          "match_percent": 71.05269
         },
         {
           "name": "creatureEditor_RenderAllCreatures",
@@ -41382,7 +41382,7 @@
           "address": 1540768,
           "offset": 650800,
           "size": 252,
-          "match_percent": 86.233765
+          "match_percent": 93.50649
         },
         {
           "name": "_ZL21GlobalCharacterRenderP7nuvec_ssiiP12EDCREATURE_s",
@@ -42138,7 +42138,7 @@
           "address": 1055232,
           "offset": 165264,
           "size": 3219,
-          "match_percent": 38.860466
+          "match_percent": 39.67442
         },
         {
           "name": "_Z13TerrainPlayerP12GameObject_s",
@@ -45672,7 +45672,7 @@
           "address": 4811376,
           "offset": 3921408,
           "size": 419,
-          "match_percent": 99.76415
+          "match_percent": 100.0
         },
         {
           "name": "_Z19CharPlatforms_ResetP17CHARPLATFORMSYS_s",
@@ -45680,7 +45680,7 @@
           "address": 4811808,
           "offset": 3921840,
           "size": 261,
-          "match_percent": 99.77941
+          "match_percent": 100.0
         },
         {
           "name": "_Z20CharPlatforms_UpdateP17CHARPLATFORMSYS_s",
@@ -46614,6 +46614,14 @@
           "match_percent": 99.979164
         },
         {
+          "name": "_ZL16SelfDestructCodeP12GameObject_si.part.10",
+          "demangled_name": "SelfDestructCode(GameObject_s*, int) [clone .part.10]",
+          "address": 1348928,
+          "offset": 458960,
+          "size": 260,
+          "match_percent": 99.69811
+        },
+        {
           "name": "_ZL20LightSabreStreakCodeP12GameObject_sii",
           "demangled_name": "LightSabreStreakCode(GameObject_s*, int, int)",
           "address": 1351008,
@@ -46652,6 +46660,14 @@
           "offset": 471088,
           "size": 1017,
           "match_percent": 96.328575
+        },
+        {
+          "name": "_ZL14ForceThrowCodeP12GameObject_sii.isra.13",
+          "demangled_name": "ForceThrowCode(GameObject_s*, int, int) [clone .isra.13]",
+          "address": 1362080,
+          "offset": 472112,
+          "size": 2778,
+          "match_percent": 78.72791
         },
         {
           "name": "_ZL7PooCodeP12GameObject_s",
@@ -47787,7 +47803,7 @@
           "address": 1510928,
           "offset": 620960,
           "size": 2051,
-          "match_percent": 78.78993
+          "match_percent": 85.122536
         },
         {
           "name": "_Z11Move_WALKERP12GameObject_s",
@@ -47819,7 +47835,7 @@
           "address": 1514208,
           "offset": 624240,
           "size": 135,
-          "match_percent": 100.0
+          "match_percent": 99.60526
         },
         {
           "name": "_Z12Move_CRITTERP12GameObject_s",
@@ -47827,7 +47843,7 @@
           "address": 1514352,
           "offset": 624384,
           "size": 707,
-          "match_percent": 92.06338
+          "match_percent": 91.95775
         },
         {
           "name": "_Z15Animate_CRITTERP12GameObject_s",
@@ -56315,7 +56331,7 @@
           "address": 5139808,
           "offset": 4249840,
           "size": 529,
-          "match_percent": 90.94949
+          "match_percent": 94.818184
         }
       ]
     },
@@ -66315,7 +66331,7 @@
           "address": 4697744,
           "offset": 3807776,
           "size": 1240,
-          "match_percent": 84.89272
+          "match_percent": 84.83525
         },
         {
           "name": "_Z20MenuUpdateDebugStoreP6MENU_s",
@@ -66323,7 +66339,7 @@
           "address": 4698992,
           "offset": 3809024,
           "size": 230,
-          "match_percent": 99.72222
+          "match_percent": 100.0
         },
         {
           "name": "_Z18MenuDrawDebugStoreP6MENU_s",
@@ -66379,7 +66395,7 @@
           "address": 4703248,
           "offset": 3813280,
           "size": 1858,
-          "match_percent": 99.88732
+          "match_percent": 99.91549
         },
         {
           "name": "_Z13MenuDrawStoreP6MENU_s",
@@ -66387,7 +66403,7 @@
           "address": 4705120,
           "offset": 3815152,
           "size": 5064,
-          "match_percent": 98.88357
+          "match_percent": 99.50598
         },
         {
           "name": "_Z13MenuExitStoreP6MENU_s",
@@ -66411,7 +66427,7 @@
           "address": 4710320,
           "offset": 3820352,
           "size": 1102,
-          "match_percent": 99.902596
+          "match_percent": 100.0
         },
         {
           "name": "_Z22MenuDrawStoreRestoringP6MENU_s",
@@ -66419,7 +66435,7 @@
           "address": 4711424,
           "offset": 3821456,
           "size": 944,
-          "match_percent": 99.86413
+          "match_percent": 99.972824
         },
         {
           "name": "_Z22MenuExitStoreRestoringP6MENU_s",
@@ -86885,6 +86901,233 @@
           "offset": 1889120,
           "size": 37,
           "match_percent": 100.0
+        }
+      ]
+    },
+    {
+      "name": "nu2api/nu3d/NuScreen.cpp.o",
+      "source": "src/nu2api/nu3d/NuScreen.cpp",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuScreen.o",
+      "functions": [
+        {
+          "name": "_GLOBAL__sub_I_NuScreen.cpp",
+          "demangled_name": "_GLOBAL__sub_I_NuScreen.cpp",
+          "address": 892496,
+          "offset": 2528,
+          "size": 93,
+          "match_percent": 99.35294
+        },
+        {
+          "name": "_ZN8NuScreen6CreateEv",
+          "demangled_name": "NuScreen::Create()",
+          "address": 978304,
+          "offset": 88336,
+          "size": 75,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN8NuScreen6ExistsEv",
+          "demangled_name": "NuScreen::Exists()",
+          "address": 978384,
+          "offset": 88416,
+          "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN8NuScreen7DestroyEv",
+          "demangled_name": "NuScreen::Destroy()",
+          "address": 978400,
+          "offset": 88432,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN8NuScreenC1Ev",
+          "demangled_name": "NuScreen::NuScreen()",
+          "address": 978464,
+          "offset": 88496,
+          "size": 17,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN8NuScreenC2Ev",
+          "demangled_name": "NuScreen::NuScreen()",
+          "address": 978464,
+          "offset": 88496,
+          "size": 17,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN8NuScreenD1Ev",
+          "demangled_name": "NuScreen::~NuScreen()",
+          "address": 978496,
+          "offset": 88528,
+          "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN8NuScreenD2Ev",
+          "demangled_name": "NuScreen::~NuScreen()",
+          "address": 978496,
+          "offset": 88528,
+          "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN8NuScreen19SetSceeenDimensionsEff",
+          "demangled_name": "NuScreen::SetSceeenDimensions(float, float)",
+          "address": 978512,
+          "offset": 88544,
+          "size": 26,
+          "match_percent": 100.0
+        }
+      ]
+    },
+    {
+      "name": "nu2api/nu3d/ShaderMtlDescFilter.cpp.o",
+      "source": "src/nu2api/nu3d/ShaderMtlDescFilter.cpp",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/ShaderMtlDescFilter.o",
+      "functions": [
+        {
+          "name": "_GLOBAL__sub_I_ShaderMtlDescFilter.cpp",
+          "demangled_name": "_GLOBAL__sub_I_ShaderMtlDescFilter.cpp",
+          "address": 907280,
+          "offset": 17312,
+          "size": 93,
+          "match_percent": 99.35294
+        },
+        {
+          "name": "_ZN19ShaderMtlDescFilter12internalInitEPK17nushadermtldesc_sPK7numtl_sii",
+          "demangled_name": "ShaderMtlDescFilter::internalInit(nushadermtldesc_s const*, numtl_s const*, int, int)",
+          "address": 3183168,
+          "offset": 2293200,
+          "size": 374,
+          "match_percent": 87.63441
+        },
+        {
+          "name": "_ZNK19ShaderMtlDescFilter8hasLayerEi",
+          "demangled_name": "ShaderMtlDescFilter::hasLayer(int) const",
+          "address": 3183552,
+          "offset": 2293584,
+          "size": 153,
+          "match_percent": 63.90566
+        },
+        {
+          "name": "_ZNK19ShaderMtlDescFilter13hasDiffuseMapEi",
+          "demangled_name": "ShaderMtlDescFilter::hasDiffuseMap(int) const",
+          "address": 3183712,
+          "offset": 2293744,
+          "size": 125,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZNK19ShaderMtlDescFilter14getVertexFlagsEv",
+          "demangled_name": "ShaderMtlDescFilter::getVertexFlags() const",
+          "address": 3183840,
+          "offset": 2293872,
+          "size": 318,
+          "match_percent": 89.908165
+        }
+      ]
+    },
+    {
+      "name": "nu2api/nu3d/ShaderObjectKey.cpp.o",
+      "source": "src/nu2api/nu3d/ShaderObjectKey.cpp",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/ShaderObjectKey.o",
+      "functions": [
+        {
+          "name": "_GLOBAL__sub_I_ShaderObjectKey.cpp",
+          "demangled_name": "_GLOBAL__sub_I_ShaderObjectKey.cpp",
+          "address": 907376,
+          "offset": 17408,
+          "size": 93,
+          "match_percent": 99.35294
+        },
+        {
+          "name": "NuShaderObjectKeyGenerate3",
+          "demangled_name": "NuShaderObjectKeyGenerate3",
+          "address": 3184160,
+          "offset": 2294192,
+          "size": 1201,
+          "match_percent": 63.245224
+        },
+        {
+          "name": "NuShaderObjectKeyGenerate2",
+          "demangled_name": "NuShaderObjectKeyGenerate2",
+          "address": 3185376,
+          "offset": 2295408,
+          "size": 104,
+          "match_percent": 100.0
+        },
+        {
+          "name": "NuShaderObjectKeyGenerate4",
+          "demangled_name": "NuShaderObjectKeyGenerate4",
+          "address": 3185488,
+          "offset": 2295520,
+          "size": 249,
+          "match_percent": 78.013885
+        },
+        {
+          "name": "NuShaderObjectKeySetUberShaderHash",
+          "demangled_name": "NuShaderObjectKeySetUberShaderHash",
+          "address": 3185744,
+          "offset": 2295776,
+          "size": 186,
+          "match_percent": 100.0
+        }
+      ]
+    },
+    {
+      "name": "nu2api/nu3d/android/NuGLES2Extensions.cpp.o",
+      "source": "src/nu2api/nu3d/android/NuGLES2Extensions.cpp",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuGLES2Extensions.o",
+      "functions": [
+        {
+          "name": "_GLOBAL__sub_I_NuGLES2Extensions.cpp",
+          "demangled_name": "_GLOBAL__sub_I_NuGLES2Extensions.cpp",
+          "address": 904176,
+          "offset": 14208,
+          "size": 93,
+          "match_percent": 99.35294
+        },
+        {
+          "name": "_Z21NuGLES2ExtensionsInitv",
+          "demangled_name": "NuGLES2ExtensionsInit()",
+          "address": 2784672,
+          "offset": 1894704,
+          "size": 154,
+          "match_percent": 100.0
+        },
+        {
+          "name": "glGenVertexArraysOESC",
+          "demangled_name": "glGenVertexArraysOESC",
+          "address": 2784832,
+          "offset": 1894864,
+          "size": 45,
+          "match_percent": 100.0
+        },
+        {
+          "name": "glDeleteVertexArraysOESC",
+          "demangled_name": "glDeleteVertexArraysOESC",
+          "address": 2784880,
+          "offset": 1894912,
+          "size": 45,
+          "match_percent": 100.0
+        }
+      ]
+    },
+    {
+      "name": "nu2api/nu3d/android/NuRenderDevice_gles2.cpp.o",
+      "source": "src/nu2api/nu3d/android/NuRenderDevice_gles2.cpp",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuRenderDevice_gles2.o",
+      "functions": [
+        {
+          "name": "_GLOBAL__sub_I_NuRenderDevice_gles2.cpp",
+          "demangled_name": "_GLOBAL__sub_I_NuRenderDevice_gles2.cpp",
+          "address": 904080,
+          "offset": 14112,
+          "size": 93,
+          "match_percent": 99.35294
         },
         {
           "name": "_ZN14NuRenderDeviceC1Ev",
@@ -86924,7 +87167,7 @@
           "address": 2779456,
           "offset": 1889488,
           "size": 164,
-          "match_percent": 78.14
+          "match_percent": 100.0
         },
         {
           "name": "_ZN14NuRenderDevice19OpenglErrorCallbackEjjjjiPKcPv",
@@ -86940,7 +87183,7 @@
           "address": 2779648,
           "offset": 1889680,
           "size": 96,
-          "match_percent": 99.44444
+          "match_percent": 100.0
         },
         {
           "name": "_ZN14NuRenderDevice15SelectEGLConfigEv",
@@ -86948,7 +87191,7 @@
           "address": 2779744,
           "offset": 1889776,
           "size": 247,
-          "match_percent": 96.03846
+          "match_percent": 99.98077
         },
         {
           "name": "_ZNK14NuRenderDevice14IsContextValidEv",
@@ -87069,233 +87312,6 @@
           "offset": 1892432,
           "size": 9,
           "match_percent": 100.0
-        }
-      ]
-    },
-    {
-      "name": "nu2api/nu3d/NuScreen.cpp.o",
-      "source": "src/nu2api/nu3d/NuScreen.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuScreen.o",
-      "functions": [
-        {
-          "name": "_GLOBAL__sub_I_NuScreen.cpp",
-          "demangled_name": "_GLOBAL__sub_I_NuScreen.cpp",
-          "address": 892496,
-          "offset": 2528,
-          "size": 93,
-          "match_percent": 99.35294
-        },
-        {
-          "name": "_ZN8NuScreen6CreateEv",
-          "demangled_name": "NuScreen::Create()",
-          "address": 978304,
-          "offset": 88336,
-          "size": 75,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN8NuScreen6ExistsEv",
-          "demangled_name": "NuScreen::Exists()",
-          "address": 978384,
-          "offset": 88416,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN8NuScreen7DestroyEv",
-          "demangled_name": "NuScreen::Destroy()",
-          "address": 978400,
-          "offset": 88432,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN8NuScreenC1Ev",
-          "demangled_name": "NuScreen::NuScreen()",
-          "address": 978464,
-          "offset": 88496,
-          "size": 17,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN8NuScreenC2Ev",
-          "demangled_name": "NuScreen::NuScreen()",
-          "address": 978464,
-          "offset": 88496,
-          "size": 17,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN8NuScreenD1Ev",
-          "demangled_name": "NuScreen::~NuScreen()",
-          "address": 978496,
-          "offset": 88528,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN8NuScreenD2Ev",
-          "demangled_name": "NuScreen::~NuScreen()",
-          "address": 978496,
-          "offset": 88528,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN8NuScreen19SetSceeenDimensionsEff",
-          "demangled_name": "NuScreen::SetSceeenDimensions(float, float)",
-          "address": 978512,
-          "offset": 88544,
-          "size": 26,
-          "match_percent": 100.0
-        }
-      ]
-    },
-    {
-      "name": "nu2api/nu3d/ShaderMtlDescFilter.cpp.o",
-      "source": "src/nu2api/nu3d/ShaderMtlDescFilter.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/ShaderMtlDescFilter.o",
-      "functions": [
-        {
-          "name": "_GLOBAL__sub_I_ShaderMtlDescFilter.cpp",
-          "demangled_name": "_GLOBAL__sub_I_ShaderMtlDescFilter.cpp",
-          "address": 907280,
-          "offset": 17312,
-          "size": 93,
-          "match_percent": 99.35294
-        },
-        {
-          "name": "_ZN19ShaderMtlDescFilter12internalInitEPK17nushadermtldesc_sPK7numtl_sii",
-          "demangled_name": "ShaderMtlDescFilter::internalInit(nushadermtldesc_s const*, numtl_s const*, int, int)",
-          "address": 3183168,
-          "offset": 2293200,
-          "size": 374,
-          "match_percent": 87.63441
-        },
-        {
-          "name": "_ZNK19ShaderMtlDescFilter8hasLayerEi",
-          "demangled_name": "ShaderMtlDescFilter::hasLayer(int) const",
-          "address": 3183552,
-          "offset": 2293584,
-          "size": 153,
-          "match_percent": 42.83019
-        },
-        {
-          "name": "_ZNK19ShaderMtlDescFilter13hasDiffuseMapEi",
-          "demangled_name": "ShaderMtlDescFilter::hasDiffuseMap(int) const",
-          "address": 3183712,
-          "offset": 2293744,
-          "size": 125,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZNK19ShaderMtlDescFilter14getVertexFlagsEv",
-          "demangled_name": "ShaderMtlDescFilter::getVertexFlags() const",
-          "address": 3183840,
-          "offset": 2293872,
-          "size": 318,
-          "match_percent": 89.908165
-        }
-      ]
-    },
-    {
-      "name": "nu2api/nu3d/ShaderObjectKey.cpp.o",
-      "source": "src/nu2api/nu3d/ShaderObjectKey.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/ShaderObjectKey.o",
-      "functions": [
-        {
-          "name": "_GLOBAL__sub_I_ShaderObjectKey.cpp",
-          "demangled_name": "_GLOBAL__sub_I_ShaderObjectKey.cpp",
-          "address": 907376,
-          "offset": 17408,
-          "size": 93,
-          "match_percent": 99.35294
-        },
-        {
-          "name": "NuShaderObjectKeyGenerate3",
-          "demangled_name": "NuShaderObjectKeyGenerate3",
-          "address": 3184160,
-          "offset": 2294192,
-          "size": 1201,
-          "match_percent": 63.245224
-        },
-        {
-          "name": "NuShaderObjectKeyGenerate2",
-          "demangled_name": "NuShaderObjectKeyGenerate2",
-          "address": 3185376,
-          "offset": 2295408,
-          "size": 104,
-          "match_percent": 100.0
-        },
-        {
-          "name": "NuShaderObjectKeyGenerate4",
-          "demangled_name": "NuShaderObjectKeyGenerate4",
-          "address": 3185488,
-          "offset": 2295520,
-          "size": 249,
-          "match_percent": 78.013885
-        },
-        {
-          "name": "NuShaderObjectKeySetUberShaderHash",
-          "demangled_name": "NuShaderObjectKeySetUberShaderHash",
-          "address": 3185744,
-          "offset": 2295776,
-          "size": 186,
-          "match_percent": 100.0
-        }
-      ]
-    },
-    {
-      "name": "nu2api/nu3d/android/NuGLES2Extensions.cpp.o",
-      "source": "src/nu2api/nu3d/android/NuGLES2Extensions.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuGLES2Extensions.o",
-      "functions": [
-        {
-          "name": "_GLOBAL__sub_I_NuGLES2Extensions.cpp",
-          "demangled_name": "_GLOBAL__sub_I_NuGLES2Extensions.cpp",
-          "address": 904176,
-          "offset": 14208,
-          "size": 93,
-          "match_percent": 99.35294
-        },
-        {
-          "name": "_Z21NuGLES2ExtensionsInitv",
-          "demangled_name": "NuGLES2ExtensionsInit()",
-          "address": 2784672,
-          "offset": 1894704,
-          "size": 154,
-          "match_percent": 100.0
-        },
-        {
-          "name": "glGenVertexArraysOESC",
-          "demangled_name": "glGenVertexArraysOESC",
-          "address": 2784832,
-          "offset": 1894864,
-          "size": 45,
-          "match_percent": 100.0
-        },
-        {
-          "name": "glDeleteVertexArraysOESC",
-          "demangled_name": "glDeleteVertexArraysOESC",
-          "address": 2784880,
-          "offset": 1894912,
-          "size": 45,
-          "match_percent": 100.0
-        }
-      ]
-    },
-    {
-      "name": "nu2api/nu3d/android/NuRenderDevice_gles2.cpp.o",
-      "source": "src/nu2api/nu3d/android/NuRenderDevice_gles2.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuRenderDevice_gles2.o",
-      "functions": [
-        {
-          "name": "_GLOBAL__sub_I_NuRenderDevice_gles2.cpp",
-          "demangled_name": "_GLOBAL__sub_I_NuRenderDevice_gles2.cpp",
-          "address": 904080,
-          "offset": 14112,
-          "size": 93,
-          "match_percent": 99.35294
         },
         {
           "name": "_Z16_NuCheckGLErrorsPKc",
@@ -87351,7 +87367,7 @@
           "address": 2782992,
           "offset": 1893024,
           "size": 145,
-          "match_percent": 99.69697
+          "match_percent": 100.0
         },
         {
           "name": "NuRenderDeviceSwapBuffers",
@@ -87375,7 +87391,7 @@
           "address": 2783264,
           "offset": 1893296,
           "size": 266,
-          "match_percent": 96.22414
+          "match_percent": 96.39655
         },
         {
           "name": "_ZN14NuRenderDevice10InitializeEv",
@@ -87383,7 +87399,7 @@
           "address": 2783536,
           "offset": 1893568,
           "size": 1133,
-          "match_percent": 80.97802
+          "match_percent": 80.091576
         }
       ]
     },
@@ -89991,6 +90007,14 @@
           "match_percent": 99.35294
         },
         {
+          "name": "_ZL43NuShaderObjectGLSLSetCustomSetterParametersP20nushaderobjectglsl_sR19NuShaderUsageMask_sP7numtl_s.isra.6",
+          "demangled_name": "NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s*, NuShaderUsageMask_s&, numtl_s*) [clone .isra.6]",
+          "address": 3186080,
+          "offset": 2296112,
+          "size": 3196,
+          "match_percent": 96.92659
+        },
+        {
           "name": "NuShaderObjectGLSLCreate",
           "demangled_name": "NuShaderObjectGLSLCreate",
           "address": 3189280,
@@ -90576,7 +90600,7 @@
           "address": 2750192,
           "offset": 1860224,
           "size": 1536,
-          "match_percent": 26.698795
+          "match_percent": 98.99097
         },
         {
           "name": "_Z30NuIOS_CreateGLTexFromMemoryDDSPvPiS0_",
@@ -91989,7 +92013,7 @@
           "address": 2847120,
           "offset": 1957152,
           "size": 5050,
-          "match_percent": 71.10026
+          "match_percent": 72.217224
         },
         {
           "name": "_ZN14NuDynamicLight18computeFrustumCubeEPK10nucamera_sP5VuVecS4_",
@@ -92005,7 +92029,7 @@
           "address": 2853008,
           "offset": 1963040,
           "size": 2734,
-          "match_percent": 86.80696
+          "match_percent": 87.64715
         },
         {
           "name": "_ZN14NuDynamicLight28computeShadowFrustrumCapsuleERK5VuVecPS1_RS0_S4_Rf",
@@ -98318,7 +98342,7 @@
           "address": 3204016,
           "offset": 2314048,
           "size": 32,
-          "match_percent": 8.222222
+          "match_percent": 99.888885
         },
         {
           "name": "NuShaderObjectBaseDestroy",
@@ -111720,7 +111744,7 @@
           "address": 987856,
           "offset": 97888,
           "size": 813,
-          "match_percent": 86.62032
+          "match_percent": 88.117645
         },
         {
           "name": "_ZN13NuDeviceSpecsC1Ev",
@@ -114334,7 +114358,7 @@
           "address": 3228928,
           "offset": 2338960,
           "size": 2933,
-          "match_percent": 35.937584
+          "match_percent": 36.645863
         },
         {
           "name": "_ZN14NuSoundWeakPtrI12NuSoundVoiceE5ClearEv",
@@ -126058,14 +126082,6 @@
       "match_percent": 0.0
     },
     {
-      "name": "_ZL16SelfDestructCodeP12GameObject_si.part.10",
-      "demangled_name": "SelfDestructCode(GameObject_s*, int) [clone .part.10]",
-      "address": 1348928,
-      "offset": 458960,
-      "size": 260,
-      "match_percent": 0.0
-    },
-    {
       "name": "_ZL8GrabCodeP12GameObject_s.part.15",
       "demangled_name": "GrabCode(GameObject_s*) [clone .part.15]",
       "address": 1349200,
@@ -126079,14 +126095,6 @@
       "address": 1350160,
       "offset": 460192,
       "size": 833,
-      "match_percent": 0.0
-    },
-    {
-      "name": "_ZL14ForceThrowCodeP12GameObject_sii.isra.13",
-      "demangled_name": "ForceThrowCode(GameObject_s*, int, int) [clone .isra.13]",
-      "address": 1362080,
-      "offset": 472112,
-      "size": 2778,
       "match_percent": 0.0
     },
     {
@@ -126375,14 +126383,6 @@
       "address": 3124304,
       "offset": 2234336,
       "size": 838,
-      "match_percent": 0.0
-    },
-    {
-      "name": "_ZL43NuShaderObjectGLSLSetCustomSetterParametersP20nushaderobjectglsl_sR19NuShaderUsageMask_sP7numtl_s.isra.6",
-      "demangled_name": "NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s*, NuShaderUsageMask_s&, numtl_s*) [clone .isra.6]",
-      "address": 3186080,
-      "offset": 2296112,
-      "size": 3196,
       "match_percent": 0.0
     },
     {
@@ -128901,8 +128901,8 @@
   "summary": {
     "bazel_units": 354,
     "functions": 13454,
-    "assigned_functions": 12799,
+    "assigned_functions": 12802,
     "ambiguous_functions": 261,
-    "unassigned_functions": 394
+    "unassigned_functions": 391
   }
 }
