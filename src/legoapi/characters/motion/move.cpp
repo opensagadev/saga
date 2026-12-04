@@ -1473,7 +1473,7 @@ static void AwkwardShapeCode(GameObject_s *object) {
 }
 
 static void LightSabreStreakCode(GameObject_s *object, i32 blade, i32 effect) {
-    if (!(object->weapon_scale >= 1.0f))
+    if (object->weapon_scale < 1.0f)
         return;
     const i8 context = object->character_context;
     if ((context == 0 && (object->action_movement_state == 4 || object->action_movement_state == 2)) || context == 4 ||
@@ -9812,7 +9812,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                     multiplier = 1.0f;
             }
             object->field_0xd78 = SeekLinearF(object->field_0xd78, multiplier, 5.0f * FRAMETIME);
-            if (!(object->field_0xd78 <= 1.0f)) {
+            if (object->field_0xd78 > 1.0f) {
                 seek_rates.x *= object->field_0xd78;
                 seek_rates.z *= object->field_0xd78;
             }
