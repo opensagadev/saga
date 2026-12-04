@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.76243,
+    "fuzzy_match_percent": 87.782265,
     "total_code": "4722419",
-    "matched_code": "825165",
-    "matched_code_percent": 17.473354,
+    "matched_code": "825504",
+    "matched_code_percent": 17.480534,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7777,
-    "matched_functions_percent": 57.782894,
+    "matched_functions": 7780,
+    "matched_functions_percent": 57.805187,
     "total_units": 1
   },
   "text": {
@@ -20991,7 +20991,7 @@
           "address": 5467888,
           "offset": 4577920,
           "size": 175,
-          "match_percent": 80.30303
+          "match_percent": 99.07576
         },
         {
           "name": "_ZN15EdMatrixControl15SetMenuItemAttrEiP10eduiitem_sP11eduiiattr_sS3_",
@@ -20999,7 +20999,7 @@
           "address": 5468064,
           "offset": 4578096,
           "size": 340,
-          "match_percent": 82.4434
+          "match_percent": 97.01887
         },
         {
           "name": "_ZN12EdBitControl7RefreshEv",
@@ -21527,7 +21527,7 @@
           "address": 5473024,
           "offset": 4583056,
           "size": 367,
-          "match_percent": 85.62791
+          "match_percent": 86.30232
         },
         {
           "name": "_ZN13EdInputStream15SerialiseStringEPci",
@@ -22647,7 +22647,7 @@
           "address": 5502080,
           "offset": 4612112,
           "size": 808,
-          "match_percent": 74.78919
+          "match_percent": 75.88649
         },
         {
           "name": "_Z18EdDrawPolyCylinderRK5VuMtxfffiiii",
@@ -24071,7 +24071,7 @@
           "address": 5547040,
           "offset": 4657072,
           "size": 203,
-          "match_percent": 34.791668
+          "match_percent": 40.27778
         },
         {
           "name": "_ZN7EdClass15SerialiseObjectER8EdStreamPvPS_P10EdRegistry",
@@ -24279,7 +24279,7 @@
           "address": 5556336,
           "offset": 4666368,
           "size": 749,
-          "match_percent": 83.341705
+          "match_percent": 98.9196
         },
         {
           "name": "_ZN11ClassEditor17FindNearestObjectER5VuVecR11ClassObjecti",
@@ -24415,7 +24415,7 @@
           "address": 5565888,
           "offset": 4675920,
           "size": 905,
-          "match_percent": 59.3399
+          "match_percent": 60.738914
         },
         {
           "name": "_ZN13EdManipulator6RenderER15ClassObjectList",
@@ -28518,7 +28518,7 @@
           "address": 1618000,
           "offset": 728032,
           "size": 1470,
-          "match_percent": 80.0
+          "match_percent": 80.0858
         },
         {
           "name": "_ZL21Action_AnimTimeRandomP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -28550,7 +28550,7 @@
           "address": 1620544,
           "offset": 730576,
           "size": 1718,
-          "match_percent": 84.98025
+          "match_percent": 85.38025
         },
         {
           "name": "_ZL23Action_GoToOriginalPathP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -28918,7 +28918,7 @@
           "address": 1630000,
           "offset": 740032,
           "size": 1996,
-          "match_percent": 65.129715
+          "match_percent": 68.9434
         },
         {
           "name": "_Z20Action_UseTriggerSetP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -29118,7 +29118,7 @@
           "address": 1638160,
           "offset": 748192,
           "size": 222,
-          "match_percent": 88.666664
+          "match_percent": 99.92063
         },
         {
           "name": "_Z19Action_EndCameraCutP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -29358,7 +29358,7 @@
           "address": 1650768,
           "offset": 760800,
           "size": 401,
-          "match_percent": 98.92105
+          "match_percent": 99.97369
         },
         {
           "name": "_ZL14Action_AddPartP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -29766,7 +29766,7 @@
           "address": 1681776,
           "offset": 791808,
           "size": 712,
-          "match_percent": 86.3262
+          "match_percent": 87.23529
         },
         {
           "name": "_ZL17Action_GrabVictimP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -31508,7 +31508,7 @@
           "address": 3793600,
           "offset": 2903632,
           "size": 144,
-          "match_percent": 98.97436
+          "match_percent": 100.0
         },
         {
           "name": "eduiAddTextPickEnt",
@@ -31516,7 +31516,7 @@
           "address": 3793744,
           "offset": 2903776,
           "size": 186,
-          "match_percent": 94.510635
+          "match_percent": 100.0
         },
         {
           "name": "eduicbProcessTextPick",
@@ -32564,7 +32564,7 @@
           "address": 3833664,
           "offset": 2943696,
           "size": 251,
-          "match_percent": 82.47369
+          "match_percent": 77.88158
         },
         {
           "name": "_Z13FS_GetDirListPcS_S_",
@@ -32572,7 +32572,7 @@
           "address": 3833920,
           "offset": 2943952,
           "size": 984,
-          "match_percent": 78.088806
+          "match_percent": 97.62548
         },
         {
           "name": "_Z19FS_GetPadWithRepeatP7nupad_sff",
@@ -33691,7 +33691,7 @@
           "address": 5435248,
           "offset": 4545280,
           "size": 293,
-          "match_percent": 82.31111
+          "match_percent": 85.68889
         },
         {
           "name": "_ZN20NetChangedReplicator9AllowPushEPK7EdClassPKvR14ReplicatorDataii",
@@ -37339,7 +37339,7 @@
           "address": 5213680,
           "offset": 4323712,
           "size": 5832,
-          "match_percent": 57.852394
+          "match_percent": 58.207623
         },
         {
           "name": "_Z16NearestPushBlockP11WORLDINFO_sP7nuvec_sf",
@@ -48644,7 +48644,7 @@
           "address": 5423136,
           "offset": 4533168,
           "size": 586,
-          "match_percent": 81.09333
+          "match_percent": 85.64
         },
         {
           "name": "_ZN9TTNetwork9BroadcastE10NetMessageh",
@@ -48652,7 +48652,7 @@
           "address": 5423728,
           "offset": 4533760,
           "size": 570,
-          "match_percent": 82.060814
+          "match_percent": 86.11487
         },
         {
           "name": "_ZN9TTNetwork12ReliableSendE10NetMessagehR7NetPeerPKcj",
@@ -49070,7 +49070,7 @@
           "address": 4820400,
           "offset": 3930432,
           "size": 6588,
-          "match_percent": 16.793463
+          "match_percent": 17.190937
         },
         {
           "name": "_ZL20bgLoadStreamCutSceneP12bgprocinfo_s",
@@ -49086,7 +49086,7 @@
           "address": 4827040,
           "offset": 3937072,
           "size": 674,
-          "match_percent": 93.74603
+          "match_percent": 93.82539
         },
         {
           "name": "_ZL10CS_farclipP8nufpar_s",
@@ -49510,7 +49510,7 @@
           "address": 4842512,
           "offset": 3952544,
           "size": 3284,
-          "match_percent": 58.707317
+          "match_percent": 59.07317
         },
         {
           "name": "_Z15CutScenes_ResetP11WORLDINFO_s",
@@ -55853,7 +55853,7 @@
           "address": 1965664,
           "offset": 1075696,
           "size": 1578,
-          "match_percent": 77.29358
+          "match_percent": 78.058105
         }
       ]
     },
@@ -57207,7 +57207,7 @@
           "address": 4992528,
           "offset": 4102560,
           "size": 975,
-          "match_percent": 86.05639
+          "match_percent": 97.42105
         },
         {
           "name": "_ZL31GizTurrets_AllocateProgressDataP9variptr_uS0_",
@@ -57327,7 +57327,7 @@
           "address": 5002848,
           "offset": 4112880,
           "size": 936,
-          "match_percent": 83.41081
+          "match_percent": 76.951355
         },
         {
           "name": "_ZL18GizTurrets_BoltHitPvS_S_P7nuvec_sifS1_S1_P6BOLT_sjPh",
@@ -57335,7 +57335,7 @@
           "address": 5003792,
           "offset": 4113824,
           "size": 1146,
-          "match_percent": 65.367424
+          "match_percent": 65.405304
         },
         {
           "name": "_ZL22GizTurrets_BoltHitPlatPvS_P6BOLT_sPh",
@@ -69083,7 +69083,7 @@
           "address": 1889968,
           "offset": 1000000,
           "size": 2426,
-          "match_percent": 95.95568
+          "match_percent": 99.95954
         },
         {
           "name": "_ZL17Signals_AddGizmosP10GIZMOSYS_siPvS1_",
@@ -84289,7 +84289,7 @@
           "address": 4689712,
           "offset": 3799744,
           "size": 872,
-          "match_percent": 57.773914
+          "match_percent": 58.15652
         },
         {
           "name": "_Z20Episode_ContainsAreaiPi",
@@ -89177,7 +89177,7 @@
           "address": 2777504,
           "offset": 1887536,
           "size": 1420,
-          "match_percent": 99.62783
+          "match_percent": 99.78641
         },
         {
           "name": "_Z17renderThread_mainPv",
@@ -90671,7 +90671,7 @@
           "address": 3131808,
           "offset": 2241840,
           "size": 3473,
-          "match_percent": 78.386566
+          "match_percent": 78.48358
         }
       ]
     },
@@ -92469,7 +92469,7 @@
           "address": 2871680,
           "offset": 1981712,
           "size": 1800,
-          "match_percent": 73.89016
+          "match_percent": 74.26316
         },
         {
           "name": "_Z23CalcValue1648Get2ValuesPciiP15ani3_scalemin_sPfS2_",
@@ -92493,7 +92493,7 @@
           "address": 2874720,
           "offset": 1984752,
           "size": 5389,
-          "match_percent": 57.9339
+          "match_percent": 58.09443
         },
         {
           "name": "_Z34ANI_SimpleAni3PlayerV4Joint_Quat3WP17ani3_animheader_sfP12nuanimbuff_sii",
@@ -92605,7 +92605,7 @@
           "address": 2914704,
           "offset": 2024736,
           "size": 2117,
-          "match_percent": 83.51961
+          "match_percent": 84.6647
         },
         {
           "name": "NuAnimCurve2SetApplyToJoint",
@@ -93821,7 +93821,7 @@
           "address": 2932768,
           "offset": 2042800,
           "size": 2235,
-          "match_percent": 79.06358
+          "match_percent": 79.17341
         },
         {
           "name": "NuTexAnimSetSignals",
@@ -93989,7 +93989,7 @@
           "address": 2940816,
           "offset": 2050848,
           "size": 1214,
-          "match_percent": 72.5
+          "match_percent": 72.72174
         },
         {
           "name": "NuHGobjEvalAnimBlend",
@@ -95893,7 +95893,7 @@
           "address": 3010896,
           "offset": 2120928,
           "size": 3068,
-          "match_percent": 64.2052
+          "match_percent": 64.91185
         },
         {
           "name": "NuRndrSphereEx",
@@ -96205,7 +96205,7 @@
           "address": 3043840,
           "offset": 2153872,
           "size": 4706,
-          "match_percent": 79.30273
+          "match_percent": 79.76388
         },
         {
           "name": "_Z23NuLightMotionBlurEffectif",
@@ -96277,7 +96277,7 @@
           "address": 3049424,
           "offset": 2159456,
           "size": 681,
-          "match_percent": 80.331604
+          "match_percent": 79.445595
         },
         {
           "name": "_Z27NuDisplayListCreateMtlDlistP19nudisplaylistitem_sP7numtl_sP9variptr_uS3_",
@@ -96349,7 +96349,7 @@
           "address": 3054368,
           "offset": 2164400,
           "size": 328,
-          "match_percent": 90.22549
+          "match_percent": 90.59804
         },
         {
           "name": "NuDisplayListDestroyFx",
@@ -96421,7 +96421,7 @@
           "address": 3056512,
           "offset": 2166544,
           "size": 1536,
-          "match_percent": 88.86149
+          "match_percent": 89.53716
         },
         {
           "name": "NuDisplayListUpdateSpecial",
@@ -96965,7 +96965,7 @@
           "address": 3093312,
           "offset": 2203344,
           "size": 3273,
-          "match_percent": 82.99349
+          "match_percent": 83.186195
         },
         {
           "name": "NuDisplaySceneRndr",
@@ -102606,38 +102606,6 @@
           "offset": 43616,
           "size": 9,
           "match_percent": 100.0
-        },
-        {
-          "name": "_ZN8NuMemory15MemErrorHandler11HandleErrorEP15NuMemoryManagerNS1_9ErrorCodeEPKc",
-          "demangled_name": "NuMemory::MemErrorHandler::HandleError(NuMemoryManager*, NuMemoryManager::ErrorCode, char const*)",
-          "address": 988816,
-          "offset": 98848,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN8NuMemory15MemErrorHandler8OpenDumpEP15NuMemoryManagerPKcRj",
-          "demangled_name": "NuMemory::MemErrorHandler::OpenDump(NuMemoryManager*, char const*, unsigned int&)",
-          "address": 988832,
-          "offset": 98864,
-          "size": 9,
-          "match_percent": 62.5
-        },
-        {
-          "name": "_ZN8NuMemory15MemErrorHandler9CloseDumpEP15NuMemoryManagerj",
-          "demangled_name": "NuMemory::MemErrorHandler::CloseDump(NuMemoryManager*, unsigned int)",
-          "address": 988848,
-          "offset": 98880,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN8NuMemory15MemErrorHandler4DumpEP15NuMemoryManagerjPKc",
-          "demangled_name": "NuMemory::MemErrorHandler::Dump(NuMemoryManager*, unsigned int, char const*)",
-          "address": 988864,
-          "offset": 98896,
-          "size": 9,
-          "match_percent": 100.0
         }
       ]
     },
@@ -106944,6 +106912,38 @@
           "offset": 3488,
           "size": 93,
           "match_percent": 99.35294
+        },
+        {
+          "name": "_ZN8NuMemory15MemErrorHandler11HandleErrorEP15NuMemoryManagerNS1_9ErrorCodeEPKc",
+          "demangled_name": "NuMemory::MemErrorHandler::HandleError(NuMemoryManager*, NuMemoryManager::ErrorCode, char const*)",
+          "address": 988816,
+          "offset": 98848,
+          "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN8NuMemory15MemErrorHandler8OpenDumpEP15NuMemoryManagerPKcRj",
+          "demangled_name": "NuMemory::MemErrorHandler::OpenDump(NuMemoryManager*, char const*, unsigned int&)",
+          "address": 988832,
+          "offset": 98864,
+          "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN8NuMemory15MemErrorHandler9CloseDumpEP15NuMemoryManagerj",
+          "demangled_name": "NuMemory::MemErrorHandler::CloseDump(NuMemoryManager*, unsigned int)",
+          "address": 988848,
+          "offset": 98880,
+          "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN8NuMemory15MemErrorHandler4DumpEP15NuMemoryManagerjPKc",
+          "demangled_name": "NuMemory::MemErrorHandler::Dump(NuMemoryManager*, unsigned int, char const*)",
+          "address": 988864,
+          "offset": 98896,
+          "size": 9,
+          "match_percent": 100.0
         },
         {
           "name": "_ZN8NuMemory21FixedPoolEventHandler12AllocatePageEP12NuMemoryPooljjPKc",
@@ -117931,14 +117931,6 @@
           "match_percent": 100.0
         },
         {
-          "name": "_ZN13NuSoundSource16GetMaxBufferSizeEv",
-          "demangled_name": "NuSoundSource::GetMaxBufferSize()",
-          "address": 3294896,
-          "offset": 2404928,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
           "name": "_ZNK13NuSoundSource20GetNumInitialBuffersEv",
           "demangled_name": "NuSoundSource::GetNumInitialBuffers() const",
           "address": 3294912,
@@ -123549,6 +123541,19 @@
       ]
     },
     {
+      "name": "_ZN13NuSoundSource16GetMaxBufferSizeEv",
+      "demangled_name": "NuSoundSource::GetMaxBufferSize()",
+      "address": 3294896,
+      "offset": 2404928,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound_sample.cpp.o",
+        "nu2api/nusound/nusound_source.cpp.o",
+        "nu2api/nusound/nusound_streamer.cpp.o"
+      ]
+    },
+    {
       "name": "_ZN13NuSoundSample10OpenStreamEb",
       "demangled_name": "NuSoundSample::OpenStream(bool)",
       "address": 3294944,
@@ -128899,8 +128904,8 @@
   "summary": {
     "bazel_units": 355,
     "functions": 13454,
-    "assigned_functions": 12802,
-    "ambiguous_functions": 261,
+    "assigned_functions": 12801,
+    "ambiguous_functions": 262,
     "unassigned_functions": 391
   }
 }

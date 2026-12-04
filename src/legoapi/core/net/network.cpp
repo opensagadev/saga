@@ -127,9 +127,10 @@ void TTNetwork::ReliableBroadcast(NetMessage message, unsigned char channel) {
 
     NetPeer *peer = V2SessionManager::mpSessionManager->first_peer;
     while (peer != NULL) {
+        NetPeer *next = peer->next;
         CloneMessageData(message);
         peer->ReliableSend(message, NULL, 0);
-        peer = peer->next;
+        peer = next;
     }
 }
 
@@ -143,9 +144,10 @@ void TTNetwork::Broadcast(NetMessage message, unsigned char channel) {
 
     NetPeer *peer = V2SessionManager::mpSessionManager->first_peer;
     while (peer != NULL) {
+        NetPeer *next = peer->next;
         CloneMessageData(message);
         peer->Send(message);
-        peer = peer->next;
+        peer = next;
     }
 }
 
