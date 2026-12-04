@@ -3077,10 +3077,10 @@ extern "C" {
         for (; node; node = node->next) {
             if (count < capacity) {
                 edui_gradient_stage_s *stage = &stages[count];
-                stage->hue = node->hue;
-                stage->value = node->value;
                 stage->time = node->time;
+                stage->hue = node->hue;
                 stage->saturation = node->saturation;
+                stage->value = node->value;
                 HSV2RGB(node->hue, node->saturation, node->value, &red, &green, &blue);
                 stage->red = red;
                 stage->green = green;
@@ -3088,10 +3088,8 @@ extern "C" {
                 stage->colour = 0x80000000u + static_cast<i32>(red * 255.0f) + (static_cast<i32>(green * 255.0f) << 8) +
                                 (static_cast<i32>(blue * 255.0f) << 16);
                 stage->metadata = node->metadata;
-                ++count;
-            } else {
-                ++count;
             }
+            ++count;
         }
         return count;
     }
