@@ -572,7 +572,9 @@ void legoSetCutVolume(float v) {
 // Original: reads the user's music volume from the options save as the product
 // of two 0..10 sliders scaled to 0..1 (option bytes at 0x4 and 0x5).
 f32 GameGetMusicVolume(OPTIONSSAVE_s *options) {
-    return ((f32)(u8)options->master_volume / 10.0f) * ((f32)(u8)options->music_volume / 10.0f);
+    f32 volume = (f32)(u8)options->music_volume / 10.0f;
+    volume *= (f32)(u8)options->master_volume / 10.0f;
+    return volume;
 }
 
 // Original: applies GameGetMusicVolume, zeroing it while the title logos are
@@ -884,16 +886,8 @@ extra:
 void PlayDieSfx(GameObject_s *object) {
     CHARACTERDATA *character = object->apiobj.character_data;
     GAMECHARACTERDATA_s *config = character->game_character;
-    i32 sfx;
-    {
-        const i16 configured_sfx = config->sfx_die;
-        if (configured_sfx != -1) {
-            sfx = configured_sfx;
-            goto play;
-        }
-    }
-    {
-        sfx = -1;
+    i32 sfx = config->sfx_die;
+    if (sfx == -1) {
         if ((config->flags_090 & 0x800) != 0) {
             sfx = GameAudio->sfx_ids[0x18];
         } else {
@@ -912,13 +906,10 @@ void PlayDieSfx(GameObject_s *object) {
                 }
             }
         }
-        if (sfx == -1) {
-            goto extra;
-        }
     }
-play:
-    GameAudio_PlaySfxById(sfx, &object->apiobj.collision_position, 0, 0);
-extra:
+    if (sfx != -1) {
+        GameAudio_PlaySfxById(sfx, &object->apiobj.collision_position, 0, 0);
+    }
     auto extra_sfx = ExtraDieSfxFn;
     if (extra_sfx != NULL) {
         extra_sfx(object);
