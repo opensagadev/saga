@@ -1504,7 +1504,13 @@ static inline f32 DecodeAni4Quat3Scalar(const ani3_animheader_s *anim, i32 key_s
     const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
 
     f32 value;
-    if (quarter == 3) {
+    if (quarter != 3) {
+        const f32 start = static_cast<f32>(first_value);
+        const f32 next = static_cast<f32>(next_value);
+        const f32 tangent1 = static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * tangent_scale;
+        const f32 packed_value = (next - start) * ((tangent1 - tangent0) * fraction + tangent0) + start;
+        value = packed_value * scale_min->scale + scale_min->minimum;
+    } else {
         const f32 start = static_cast<f32>(first_value);
         const f32 next = static_cast<f32>(next_value);
         const f32 interpolated = (next - start) * tangent0 + start;
@@ -1512,12 +1518,6 @@ static inline f32 DecodeAni4Quat3Scalar(const ani3_animheader_s *anim, i32 key_s
         const i32 after_value = keys[key_stride * 2];
         const f32 next_interpolated = (after_value - next) * tangent1 + next;
         const f32 packed_value = (next_interpolated - interpolated) * fraction + interpolated;
-        value = packed_value * scale_min->scale + scale_min->minimum;
-    } else {
-        const f32 start = static_cast<f32>(first_value);
-        const f32 next = static_cast<f32>(next_value);
-        const f32 tangent1 = static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * tangent_scale;
-        const f32 packed_value = (next - start) * ((tangent1 - tangent0) * fraction + tangent0) + start;
         value = packed_value * scale_min->scale + scale_min->minimum;
     }
 
