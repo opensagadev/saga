@@ -6865,22 +6865,15 @@ i32 ANI_SimpleAni3PlayerV4Joint_Quat3(ani3_animheader_s *anim, f32 frame, nuanim
     u8 *joint_flags = buffer->joint_flags + first_joint;
     const u8 *first_flags = node_flags + first_joint;
     for (; node_flags < first_flags; ++node_flags, ++joint) {
-        if (*node_flags & 2) {
-            SkipAni4V4Curve(curve_types[0], keys, scale_min);
-            SkipAni4V4Curve(curve_types[1], keys, scale_min);
-            SkipAni4V4Curve(curve_types[2], keys, scale_min);
+        for (i32 group = 0; group < 3; ++group) {
+            if (!(*node_flags & CurveGroupMasks[group]))
+                curve_types += 3;
+            else {
+                for (i32 component = 0; component < 3; ++component) {
+                    SkipAni4V4Curve(*curve_types++, keys, scale_min);
+                }
+            }
         }
-        if (*node_flags & 1) {
-            SkipAni4V4Curve(curve_types[3], keys, scale_min);
-            SkipAni4V4Curve(curve_types[4], keys, scale_min);
-            SkipAni4V4Curve(curve_types[5], keys, scale_min);
-        }
-        if (*node_flags & 8) {
-            SkipAni4V4Curve(curve_types[6], keys, scale_min);
-            SkipAni4V4Curve(curve_types[7], keys, scale_min);
-            SkipAni4V4Curve(curve_types[8], keys, scale_min);
-        }
-        curve_types += 9;
     }
     const u8 *end_flags = first_flags + count;
     for (; node_flags < end_flags; ++node_flags, ++joint) {
@@ -7181,22 +7174,16 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_EulerQuat(ani3_animheader_s *anim, f3
     i32 count = joint_count < anim->node_count ? joint_count : anim->node_count;
     const u8 *first_flags = node_flags + first_joint;
     u8 *joint_flags = buffer->joint_flags + first_joint;
-    for (; node_flags < first_flags; ++node_flags, ++joint, curve_types += 9) {
+    for (; node_flags < first_flags; ++node_flags, ++joint) {
         const u8 flags = *node_flags;
-        if ((flags & 2) != 0) {
-            SkipAni4V4Curve(curve_types[0], keys, scale_min);
-            SkipAni4V4Curve(curve_types[1], keys, scale_min);
-            SkipAni4V4Curve(curve_types[2], keys, scale_min);
-        }
-        if ((flags & 1) != 0) {
-            SkipAni4V4Curve(curve_types[3], keys, scale_min);
-            SkipAni4V4Curve(curve_types[4], keys, scale_min);
-            SkipAni4V4Curve(curve_types[5], keys, scale_min);
-        }
-        if ((flags & 8) != 0) {
-            SkipAni4V4Curve(curve_types[6], keys, scale_min);
-            SkipAni4V4Curve(curve_types[7], keys, scale_min);
-            SkipAni4V4Curve(curve_types[8], keys, scale_min);
+        for (i32 group = 0; group < 3; ++group) {
+            if (!(flags & CurveGroupMasks[group]))
+                curve_types += 3;
+            else {
+                for (i32 component = 0; component < 3; ++component) {
+                    SkipAni4V4Curve(*curve_types++, keys, scale_min);
+                }
+            }
         }
     }
     const u8 *end_flags = first_flags + count;
@@ -7470,22 +7457,15 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3(ani3_animheader_s *anim, f32 frame, 
     if (first_joint != 0)
         root_translation = NULL;
     for (; node_flags < first_flags; ++node_flags, ++joint) {
-        if (*node_flags & 2 != 0) {
-            SkipAni4V4Curve(curve_types[0], keys, scale_min);
-            SkipAni4V4Curve(curve_types[1], keys, scale_min);
-            SkipAni4V4Curve(curve_types[2], keys, scale_min);
+        for (i32 group = 0; group < 3; ++group) {
+            if (!(*node_flags & CurveGroupMasks[group]))
+                curve_types += 3;
+            else {
+                for (i32 component = 0; component < 3; ++component) {
+                    SkipAni4V4Curve(*curve_types++, keys, scale_min);
+                }
+            }
         }
-        if (*node_flags & 1) {
-            SkipAni4V4Curve(curve_types[3], keys, scale_min);
-            SkipAni4V4Curve(curve_types[4], keys, scale_min);
-            SkipAni4V4Curve(curve_types[5], keys, scale_min);
-        }
-        if (*node_flags & 8) {
-            SkipAni4V4Curve(curve_types[6], keys, scale_min);
-            SkipAni4V4Curve(curve_types[7], keys, scale_min);
-            SkipAni4V4Curve(curve_types[8], keys, scale_min);
-        }
-        curve_types += 9;
     }
     f32 *output = &joint->translation.x;
     for (; node_flags < end_flags; ++node_flags) {
@@ -7783,22 +7763,15 @@ extern "C" {
         if (first_joint != 0)
             root_translation = NULL;
         for (; node_flags < first_flags; ++node_flags, output += 12) {
-            if (*node_flags & 2) {
-                SkipAni4V4Curve(curve_types[0], keys, scale_min);
-                SkipAni4V4Curve(curve_types[1], keys, scale_min);
-                SkipAni4V4Curve(curve_types[2], keys, scale_min);
+            for (i32 group = 0; group < 3; ++group) {
+                if (!(*node_flags & CurveGroupMasks[group]))
+                    curve_types += 3;
+                else {
+                    for (i32 component = 0; component < 3; ++component) {
+                        SkipAni4V4Curve(*curve_types++, keys, scale_min);
+                    }
+                }
             }
-            if (*node_flags & 1) {
-                SkipAni4V4Curve(curve_types[3], keys, scale_min);
-                SkipAni4V4Curve(curve_types[4], keys, scale_min);
-                SkipAni4V4Curve(curve_types[5], keys, scale_min);
-            }
-            if (*node_flags & 8 != 0) {
-                SkipAni4V4Curve(curve_types[6], keys, scale_min);
-                SkipAni4V4Curve(curve_types[7], keys, scale_min);
-                SkipAni4V4Curve(curve_types[8], keys, scale_min);
-            }
-            curve_types += 9;
         }
         const u8 *end_flags = first_flags + count;
         for (; node_flags < end_flags; ++node_flags) {
@@ -7930,22 +7903,15 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
     u8 *skip_end = node_flags + first_joint;
     for (; node_flags < skip_end; ++node_flags) {
         const u8 flags = *node_flags;
-        if ((flags & NUANIMBUFF_JOINT_TRANSLATION) != 0) {
-            SkipAni4V4Curve(curve_types[0], keys, scale_min);
-            SkipAni4V4Curve(curve_types[1], keys, scale_min);
-            SkipAni4V4Curve(curve_types[2], keys, scale_min);
+        for (i32 group = 0; group < 3; ++group) {
+            if (!(flags & CurveGroupMasks[group]))
+                curve_types += 3;
+            else {
+                for (i32 component = 0; component < 3; ++component) {
+                    SkipAni4V4Curve(*curve_types++, keys, scale_min);
+                }
+            }
         }
-        if ((flags & NUANIMBUFF_JOINT_ROTATION) != 0) {
-            SkipAni4V4Curve(curve_types[3], keys, scale_min);
-            SkipAni4V4Curve(curve_types[4], keys, scale_min);
-            SkipAni4V4Curve(curve_types[5], keys, scale_min);
-        }
-        if ((flags & NUANIMBUFF_JOINT_SCALE) != 0) {
-            SkipAni4V4Curve(curve_types[6], keys, scale_min);
-            SkipAni4V4Curve(curve_types[7], keys, scale_min);
-            SkipAni4V4Curve(curve_types[8], keys, scale_min);
-        }
-        curve_types += 9;
         ++joint;
     }
 
