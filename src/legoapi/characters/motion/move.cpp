@@ -2968,9 +2968,7 @@ void NewSeekHalfLife(i32 &current, i32 target, float fraction) {
 
 void VehicleCollisionCode(GameObject_s *object) {
     static f32 magdif;
-    if (object->character_context != -1 && object->character_context != 0x3a)
-        return;
-    if (GamePlayTimer.time_elapsed < 1.0f)
+    if ((object->character_context != -1 && object->character_context != 0x3a) || GamePlayTimer.time_elapsed < 1.0f)
         return;
     LEVELDATA_s *level = WORLD->current_level;
     LEVELDATA_s *speeder_level = SPEEDERCHASEA_LDATA;
@@ -6299,10 +6297,9 @@ static void ForceDeflectCode(GameObject_s *object, i32 pressed, i32 held) {
                 return;
             assist = player->force_part;
         }
-        if (object->apiobj.field_0x27d == 0)
-            return;
-        if (context != -1 && ((CInfo[context].flags & 4) == 0) && context != 6 && object->character_context != 7 &&
-            !objInNetWaitContext(object, 0x1d))
+        if (object->apiobj.field_0x27d == 0 ||
+            (context != -1 && (CInfo[context].flags & 4) == 0 && context != 6 && object->character_context != 7 &&
+             !objInNetWaitContext(object, 0x1d)))
             return;
         PART_s *part;
         if (waiting)
@@ -7903,7 +7900,9 @@ shoot_weapon_in:
         return 0;
     if (object->character_context == 8)
         return 0;
-    if (object->character_context == 0x1b || object->character_context == 0x1d)
+    if (object->character_context == 0x1b)
+        return 0;
+    if (object->character_context == 0x1d)
         return 0;
     if (TouchHacks::ShouldKeepWeaponOut(*object))
         return 0;
@@ -8337,9 +8336,7 @@ i32 ZapTarget(GameObject_s *object) {
         return 0;
     if ((flags & 0x20) != 0 && (animations[0x42] == NULL || animations[0x43] == NULL || animations[0x44] == NULL))
         return 0;
-    if (context == 0x15)
-        return 0;
-    if (context == 0x17)
+    if (context == 0x15 || context == 0x17)
         return 0;
     if (context == 0x41)
         return 0;
