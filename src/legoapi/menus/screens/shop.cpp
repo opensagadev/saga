@@ -2095,34 +2095,23 @@ void DrawSubItems() {
         f32 scale = item_scale * inoutscale;
         f32 ypush = normal_push;
         u16 rotation = 0;
-        switch (slot) {
-            case 0:
-                if (moveitems > 0)
-                    continue;
-                scale = item_scale * inoutscale * scaleoverride[0];
-                ypush = normal_push * scaleoverride[0];
-                break;
-            case 1:
-                if (moveitems > 0) {
-                    scale = item_scale * inoutscale * scaleoverride[0];
-                    ypush = normal_push * scaleoverride[0];
-                }
-                break;
-            case 2:
-                scale = item_scale * scale2 * inoutscale;
-                ypush = subpush[0];
-                break;
-            case 3:
-                if (pickedbing >= 0.0f)
-                    rotation = static_cast<i32>(-bing * 65536.0f);
-                scale = item_scale * scale3 * inoutscale;
-                scale += 0.5f * bing_scale;
-                ypush = subpush[1];
-                break;
-            case 4:
-                scale = item_scale * scale4 * inoutscale;
-                ypush = subpush[2];
-                break;
+        if (moveitems > 0 && slot == 0)
+            continue;
+        if (slot == (moveitems > 0 ? 1 : 0)) {
+            scale = item_scale * inoutscale * scaleoverride[0];
+            ypush = normal_push * scaleoverride[0];
+        } else if (slot == 2) {
+            scale = item_scale * scale2 * inoutscale;
+            ypush = subpush[0];
+        } else if (slot == 3) {
+            if (pickedbing >= 0.0f)
+                rotation = static_cast<i32>(-bing * 65536.0f);
+            scale = item_scale * scale3 * inoutscale;
+            scale += 0.5f * bing_scale;
+            ypush = subpush[1];
+        } else if (slot == 4) {
+            scale = item_scale * scale4 * inoutscale;
+            ypush = subpush[2];
         }
         if (!subitemselected)
             scale *= alpha;
