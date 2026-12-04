@@ -9183,10 +9183,10 @@ static i32 Action_Kill(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
                 candidate->respawn_at_origin = respawn_at_origin;
                 if (parts_on != 0)
                     KillParts(candidate, -1, -1, 1, 0.0f, 0, NULL);
-                if (debris)
-                    KillGameObject(candidate, 2, 0);
-                else
+                if (!debris)
                     KillGameObject(candidate, 4, 0);
+                else
+                    KillGameObject(candidate, 2, 0);
             }
         }
         return 1;
