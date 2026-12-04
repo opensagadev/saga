@@ -96,7 +96,7 @@ enum NUTEXFORMAT : i32 {
     NUTEX_RT_A2R10G10B10 = 119
 };
 
-struct __attribute__((packed)) dds_pixelformat_s {
+struct dds_pixelformat_s {
     u32 dw_size;
     u32 dw_flags;
     u32 dw_four_cc;
@@ -107,7 +107,7 @@ struct __attribute__((packed)) dds_pixelformat_s {
     u32 dw_a_bit_mask;
 };
 
-struct __attribute__((packed)) dds_header_s {
+struct dds_header_s {
     char magic[4];
     u32 dw_size;
     u32 dw_flags;
@@ -124,6 +124,8 @@ struct __attribute__((packed)) dds_header_s {
     u32 dw_caps4;
     u32 dw_reserved2;
 };
+DECOMP_ASSERT(sizeof(dds_pixelformat_s) == 0x20, "DDS pixel format size");
+DECOMP_ASSERT(sizeof(dds_header_s) == 0x80, "DDS header size");
 
 #ifdef __cplusplus
 class NuCriticalSection;
