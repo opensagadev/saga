@@ -4082,9 +4082,9 @@ static inline i32 Hub_PlayerIdleOnTrigger(u8 trigger) {
     i32 on_trigger = 0;
     for (i32 player_index = 0; player_index < 2; ++player_index) {
         GameObject_s *player = Player[player_index];
-        if (player != NULL && player->apiobj.player_controlled && player->apiobj.field_0x27d != 0) {
-            on_trigger = player->pad_gamepad->input_magnitude == 0.0f &&
-                         player->pad_gamepad->previous_input_magnitude == 0.0f &&
+        if (player != NULL && player->apiobj.player_controlled && player->apiobj.field_0x27d != 0 &&
+            player->pad_gamepad->input_magnitude == 0.0f) {
+            on_trigger = player->pad_gamepad->previous_input_magnitude == 0.0f &&
                          (player->field_0x7a5 == 0xff || player->field_0x7a5 == 0x31 || player->field_0x7a5 == 0x32) &&
                          player->apiobj.field_0x281 == trigger;
         }

@@ -601,8 +601,8 @@ i32 ForcePush_SuperPush;
 i32 ForcePush_Waft;
 i16 *objhitobj_killparts_yrot;
 i32 objhitobj_noimpactsfx;
-static void CommunicateCode(GameObject_s *, i32);
-static void AwkwardShapeCode(GameObject_s *);
+static void CommunicateCode(GameObject_s *, i32, i32);
+static void AwkwardShapeCode(GameObject_s *, i32);
 static void ForceCode(GameObject_s *, i32, i32, i32);
 extern i16 tCHEAT_SELFDESTRUCT;
 extern i16 id_BUZZDROID;
@@ -1031,40 +1031,9 @@ static void MoveAnim_Manage(GameObject_s *object, f32 movement_speed, i32 allow_
         }
     }
 
-    // The target applies this bounded fallback exactly three times. Keeping
-    // the passes explicit preserves its finite walk/run alternation when a
-    // model supplies none of the ordinary locomotion clips.
-    if (object->apiobj.character_model->model_data_b[animation] == NULL) {
-        switch (animation) {
-            case CHARACTER_ANIMATION_TIPTOE:
-                *requested = animation = CHARACTER_ANIMATION_WALK;
-                break;
-            case CHARACTER_ANIMATION_WALK:
-                *requested = animation = CHARACTER_ANIMATION_RUN;
-                break;
-            case CHARACTER_ANIMATION_RUN:
-                *requested = animation = CHARACTER_ANIMATION_WALK;
-                break;
-            default:
-                return;
-        }
-    }
-    if (object->apiobj.character_model->model_data_b[animation] == NULL) {
-        switch (animation) {
-            case CHARACTER_ANIMATION_TIPTOE:
-                *requested = animation = CHARACTER_ANIMATION_WALK;
-                break;
-            case CHARACTER_ANIMATION_WALK:
-                *requested = animation = CHARACTER_ANIMATION_RUN;
-                break;
-            case CHARACTER_ANIMATION_RUN:
-                *requested = animation = CHARACTER_ANIMATION_WALK;
-                break;
-            default:
-                return;
-        }
-    }
-    if (object->apiobj.character_model->model_data_b[animation] == NULL) {
+    // Fall back between the plain locomotion clips when the model lacks the chosen one.
+    i32 attempts = 0;
+    while (object->apiobj.character_model->model_data_b[animation] == NULL && attempts++ < 3) {
         switch (animation) {
             case CHARACTER_ANIMATION_TIPTOE:
                 *requested = animation = CHARACTER_ANIMATION_WALK;
@@ -1341,7 +1310,7 @@ static void GrabCode(GameObject_s *object) {
     }
 }
 
-static void AwkwardShapeCode(GameObject_s *object) {
+static void AwkwardShapeCode(GameObject_s *object, i32 push_type) {
     i32 joints[8] = {};
     u32 flags[8] = {};
     f32 radii[8] = {};
@@ -1371,7 +1340,7 @@ static void AwkwardShapeCode(GameObject_s *object) {
             if (object->apiobj.character_model->points_of_interest[joints[i]] != NULL) {
                 f32 radius = radii[i];
                 NUVEC *position = NUMTX_GET_ROW_VEC(&object->joint_matrices[joints[i]], 3);
-                PushAway(position, radius, NULL, NULL, NULL, object, 2.0f, 5);
+                PushAway(position, radius, NULL, NULL, NULL, object, 2.0f, push_type);
                 if (flags[i] != 0 && (object->apiobj.player_controlled || object->awkward_shape_override)) {
                     NUVEC displacement;
                     NUVEC extension;
@@ -2009,8 +1978,8 @@ static void PooCode(GameObject_s *object) {
                     AddPickups(count, 0, 0, 0, &position, &direction, 1.0f, -1, 2000000.0f, 0.0f, object, 0, 0, true);
                 }
                 if (Cheat_IsOn(1)) {
-                    ADDPART_ALIGNED16 params = Default_ADDPART;
-                    NUMTX_ALIGNED16 matrix;
+                    ADDPART_s params = Default_ADDPART;
+                    NUMTX matrix;
                     i32 angle_x = qrand();
                     f32 sinx = NU_SIN_LUT(angle_x);
                     f32 cosx = NU_COS_LUT(angle_x);
@@ -2466,7 +2435,7 @@ void ApplyGravity(GameObject_s *object, float *gravity, float hover_height, floa
 
 void DrawOffsetCode(GameObject_s *obj, i32 param) {
     NUVEC delta;
-    NUVEC_ALIGNED16 target = v000;
+    NUVEC target = v000;
     u8 *bytes = reinterpret_cast<u8 *>(obj);
     void *route = *reinterpret_cast<void **>(bytes + 0xcac);
     if (route != NULL) {
@@ -2608,7 +2577,7 @@ void PreResetCode(GameObject_s *obj) {
                     if (!(diff > t1)) {
                         goto finish_dfd;
                     }
-                    NUVEC_ALIGNED16 dir;
+                    NUVEC dir;
                     if (!(f28v > 0.0f)) {
                         dir.x = obj->apiobj.velocity.x;
                         dir.y = 0.0f;
@@ -5575,7 +5544,7 @@ void LetGoOfBalloon(GameObject_s *object) {
         return;
     }
 
-    NUMTX_ALIGNED16 matrix;
+    NUMTX matrix;
     NuMtxSetTranslation(&matrix, NUMTX_GET_ROW_VEC(&object->joint_matrices[hand], 3));
     NUVEC velocity = {0.0f, 0.0f, 0.2f};
     NuVecMtxRotate(&velocity, &velocity, &matrix);
@@ -5948,11 +5917,9 @@ void LightSabreDebris(GameObject_s *object) {
         hit_effect = BladeTab[object->blade_index].hit_effect;
     if (object->id != id_GRIEVOUS)
         blade_count = object->id == id_DARTHMAUL ? 2 : 1;
-    auto object_id = object->id;
-    auto object_field_0xe23 = object->field_0xe23;
     for (i32 blade = 0; blade < blade_count; ++blade) {
         i32 effect = hit_effect;
-        if (object_id == id_GRIEVOUS && !(object->apiobj.field_0x27c != -1 && Cheat_IsOn(0x19)) &&
+        if (object->id == id_GRIEVOUS && !(object->apiobj.field_0x27c != -1 && Cheat_IsOn(0x19)) &&
             !(object->apiobj.field_0x27c != -1 && Player_HasPurpleForce(object))) {
             if (blade == 3 || blade == 0) {
                 effect = 3;
@@ -5960,7 +5927,7 @@ void LightSabreDebris(GameObject_s *object) {
                 effect = 2;
             }
         }
-        if (effect == -1 || object->apiobj.field_0x288 == 0 || (object_field_0xe23 & 8) == 0)
+        if (effect == -1 || object->apiobj.field_0x288 == 0 || (object->field_0xe23 & 8) == 0)
             continue;
         GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
         i8 first = data->streak_joints[blade][0];
@@ -7100,7 +7067,7 @@ void DrawForceGlowSprite(nuvec_s *position, float radius, i32 model, float alpha
         return;
     }
     ResetShadowMapRendering();
-    NUVEC_ALIGNED16 scale;
+    NUVEC scale;
     NUVEC direction;
     NUVEC draw_position;
     NuVecSub(&direction, position, reinterpret_cast<NUVEC *>(&pNuCam->mtx.m30));
@@ -7120,7 +7087,7 @@ void DrawForceGlowSprite(nuvec_s *position, float radius, i32 model, float alpha
     }
     scale.x = scale.y = scale.z = radius;
 draw_glow:
-    NUMTX_ALIGNED16 matrix;
+    NUMTX matrix;
     NuMtxSetScale(&matrix, &scale);
     u16 angle = static_cast<i32>(NuFmod(GameTimer.time_elapsed, 20.0f) / 20.0f * 65536.0f);
     RotateForceGlowMatrix(&matrix, -angle);
@@ -8473,80 +8440,74 @@ static void ZapCode(GameObject_s *object, i32 pressed, i32 retract_weapon) {
     }
 }
 
-static void CommunicateCode(GameObject_s *object, i32 pressed) {
+static void CommunicateCode(GameObject_s *object, i32 pressed, i32 animation) {
     i8 context = object->character_context;
-    if (context != 0x1a) {
-        if (pressed == 0)
+    if (context == 0x1a) {
+        f32 *frame = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
+        if (frame == NULL)
             return;
-        if (context != -1)
-            return;
-        if (static_cast<i8>(
-                static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->flags_094[0]) >= 0)
-            return;
-        if (object->apiobj.character_model->model_data_b[0x6b] == NULL)
-            return;
-        object->context_animation_timer = 0.0f;
-        object->character_context = 0x1a;
-        object->context_animation = 0x6b;
-        object->airborne_action_duration = AnimDuration(object->id, 0x6b, 0.0f, 0.0f, 1);
-        return;
-    }
-    f32 *frame = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
-    if (frame == NULL)
-        return;
-    f32 *events = AnimListFrameArray(object->apiobj.character_model, object->context_animation);
-    if (events != NULL && events[0] >= 1.0f && events[1] >= 1.0f && events[2] >= 1.0f && events[3] >= 1.0f) {
-        f32 time = *frame;
-        if (!(events[0] >= time)) {
-            if (time < events[1])
-                object->communicate_blend = (time - events[0]) / (events[1] - events[0]);
-            else if (time < events[2])
-                object->communicate_blend = 1.0f;
-            else if (time < events[3])
-                object->communicate_blend = 1.0f - (time - events[2]) / (events[3] - events[2]);
-            else
+        f32 *events = AnimListFrameArray(object->apiobj.character_model, object->context_animation);
+        if (events != NULL && events[0] >= 1.0f && events[1] >= 1.0f && events[2] >= 1.0f && events[3] >= 1.0f) {
+            f32 time = *frame;
+            if (!(events[0] >= time)) {
+                if (time < events[1])
+                    object->communicate_blend = (time - events[0]) / (events[1] - events[0]);
+                else if (time < events[2])
+                    object->communicate_blend = 1.0f;
+                else if (time < events[3])
+                    object->communicate_blend = 1.0f - (time - events[2]) / (events[3] - events[2]);
+                else
+                    object->communicate_blend = 0.0f;
+            } else
                 object->communicate_blend = 0.0f;
-        } else
+        }
+        object->context_animation_timer += FRAMETIME;
+        if (object->context_animation_timer >= object->airborne_action_duration) {
+            object->character_context = -1;
             object->communicate_blend = 0.0f;
-    }
-    object->context_animation_timer += FRAMETIME;
-    if (object->context_animation_timer >= object->airborne_action_duration) {
-        object->character_context = -1;
-        object->communicate_blend = 0.0f;
-        if (object->apiobj.player_controlled && Cheat_IsOn(10)) {
-            GameObject_s *target = Obj;
-            for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++target) {
-                if (ZapTarget(target) && object != target && target->apiobj.field_0x27c == -1 &&
-                    !target->is_boss && !CannotKill(target)) {
-                    u32 flags =
-                        static_cast<GAMECHARACTERDATA *>(target->apiobj.character_data->field11_0x24)->flags_090;
-                    if ((flags & 0x40) != 0)
-                        continue;
-                    i8 context = target->character_context;
-                    if (context == 0xf)
-                        continue;
-                    if (context == 0x3c)
-                        continue;
-                    if (context == 0x47)
-                        continue;
-                    if (context == 0x46)
-                        continue;
-                    if ((flags & 0x8000) == 0 &&
-                        NuVecDistSqr(&object->apiobj.collision_position, &target->apiobj.collision_position, NULL) <
-                            9.0f &&
-                        DeactivatePlayer(target, DEACTIVATEDTIME, object)) {
-                        PlaySfx("R2Zap", &target->apiobj.collision_position);
-                        AddGameDebris(WORLD->debris_sys, 1, &target->apiobj.collision_position);
-                        GameCam_HitJudder();
-                        target->action_movement_state = 2;
-                        f32 random = static_cast<f32>(qrand()) * (1.0f / 65535.0f);
-                        target->context_variant_flags |= 1;
-                        target->field_0x768 = random * 0.3f + 0.2f;
-                        return;
+            if (object->apiobj.player_controlled && Cheat_IsOn(10)) {
+                GameObject_s *target = Obj;
+                for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++target) {
+                    if (ZapTarget(target) && object != target && target->apiobj.field_0x27c == -1 &&
+                        !target->is_boss && !CannotKill(target)) {
+                        u32 flags =
+                            static_cast<GAMECHARACTERDATA *>(target->apiobj.character_data->field11_0x24)->flags_090;
+                        if ((flags & 0x40) != 0)
+                            continue;
+                        i8 context = target->character_context;
+                        if (context == 0xf)
+                            continue;
+                        if (context == 0x3c)
+                            continue;
+                        if (context == 0x47)
+                            continue;
+                        if (context == 0x46)
+                            continue;
+                        if ((flags & 0x8000) == 0 &&
+                            NuVecDistSqr(&object->apiobj.collision_position, &target->apiobj.collision_position, NULL) <
+                                9.0f &&
+                            DeactivatePlayer(target, DEACTIVATEDTIME, object)) {
+                            PlaySfx("R2Zap", &target->apiobj.collision_position);
+                            AddGameDebris(WORLD->debris_sys, 1, &target->apiobj.collision_position);
+                            GameCam_HitJudder();
+                            target->action_movement_state = 2;
+                            f32 random = static_cast<f32>(qrand()) * (1.0f / 65535.0f);
+                            target->context_variant_flags |= 1;
+                            target->field_0x768 = random * 0.3f + 0.2f;
+                            return;
+                        }
                     }
                 }
             }
         }
+    } else if (pressed != 0 && context == -1 &&
+               static_cast<i8>(
+                   static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->flags_094[0]) < 0 &&
+               object->apiobj.character_model->model_data_b[animation] != NULL) {
+        object->context_animation_timer = 0.0f;
+        object->character_context = 0x1a;
+        object->context_animation = animation;
+        object->airborne_action_duration = AnimDuration(object->id, animation, 0.0f, 0.0f, 1);
     }
 }
 
@@ -9980,16 +9941,17 @@ void Animate_CHARACTER(GameObject_s *object) {
     }
     if (object->id != id_PENGUIN) {
         if (object->suit != NULL && (static_cast<SUIT_s *>(object->suit)->flags & 2) != 0) {
-            if (id_GLIDEPACK < 0 || apicharsys == NULL)
-                return;
             i16 model_id = apicharsys->playermodelids[id_GLIDEPACK];
             if (model_id == -1)
                 return;
-            object->mini_animation.requested_animation_id =
-                object->character_context == 0x4f                                                           ? 45
-                : object->character_context == CHARACTER_CONTEXT_JUMP && object->action_movement_state == 4 ? 33
-                : object->character_context == 14                                                           ? 34
-                                                                                                            : 44;
+            if (object->character_context == 0x4f)
+                object->mini_animation.requested_animation_id = 45;
+            else if (object->character_context == CHARACTER_CONTEXT_JUMP && object->action_movement_state == 4)
+                object->mini_animation.requested_animation_id = 33;
+            else if (object->character_context == 14)
+                object->mini_animation.requested_animation_id = 34;
+            else
+                object->mini_animation.requested_animation_id = 44;
             UpdateMiniAnimPacket(&apicharsys->models[model_id], &object->mini_animation, FRAMETIME * 30.0f, 0.0f,
                                  FRAMETIME);
         }
@@ -10477,7 +10439,7 @@ void PostAnimate_ASTROMECH(GameObject_s *object) {
             if (count > 0) {
                 const i32 locator = object->apiobj.character_data->game_character->thingy_locator;
                 if (locator != -1) {
-                    NUVEC_ALIGNED16 position = *NUMTX_GET_ROW_VEC(&object->joint_matrices[locator], 3);
+                    NUVEC position = *NUMTX_GET_ROW_VEC(&object->joint_matrices[locator], 3);
                     if (object->apiobj.field_0x27f == 9 && object->apiobj.water_height > position.y) {
                         position.y = object->apiobj.water_height;
                     }
@@ -10670,7 +10632,7 @@ void Move_BEAST(GameObject_s *object) {
     PunchCode(object, GAMEPAD_ACTION & object->pad_gamepad->buttons_pressed, 0, 0, 1,
               object->apiobj.player_controlled ? 1.0f : 2.0f);
     PooCode(object);
-    AwkwardShapeCode(object);
+    AwkwardShapeCode(object, 5);
     GizmoBlowupCheckProximity(WORLD, object);
 }
 
@@ -10842,7 +10804,7 @@ void Move_SPEEDERBIKE(GameObject_s *object) {
     }
 
     if (object->id == id_SPEEDERBIKE) {
-        AwkwardShapeCode(object);
+        AwkwardShapeCode(object, 5);
         if (object->current_hp <= 2) {
             const i32 effect = WORLD->debris_sys->entries[134].effect;
             if (effect != -1) {
@@ -10907,7 +10869,7 @@ void Move_CANNON(GameObject_s *object) {
             ShootCode(object, (GAMEPAD_ACTION | GAMEPAD_SPECIAL) & object->pad_gamepad->buttons_pressed, 0, 0, 0, 0);
         FireCode(object, GAMEPAD_ACTION & object->pad_gamepad->buttons_pressed, 0, 0.4f, 1);
     }
-    AwkwardShapeCode(object);
+    AwkwardShapeCode(object, 5);
     if (object->pad_gamepad->input_magnitude > 0.0f &&
         abs(RotDiff(object->previous_movement_angle, object->apiobj.field_0x276)) > 910.0f * FRAMETIME) {
         if (object->id == id_CATAPULT || object->id == id_BASKETCANNON)
@@ -11019,7 +10981,7 @@ void Move_WEIRDO(GameObject_s *object) {
     }
     if (static_cast<i8>(static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->flags_094[0]) <
         0) {
-        CommunicateCode(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed);
+        CommunicateCode(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed, 0x6b);
     }
     if (object->character_context == 0x14) {
         f32 *frame = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
@@ -11152,7 +11114,7 @@ void Move_CHARACTER(GameObject_s *object) {
         Batarang_MoveCode(object);
     if (static_cast<i8>(static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->flags_094[0]) <
         0) {
-        CommunicateCode(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed);
+        CommunicateCode(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed, 0x6b);
     }
     if (object->character_context == 0x14) {
         f32 *frame = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
@@ -11198,7 +11160,7 @@ void Move_CHARACTER(GameObject_s *object) {
     }
     GrabCode(object);
     if (object->id == id_RANCOR)
-        AwkwardShapeCode(object);
+        AwkwardShapeCode(object, 5);
     HeadMovement(object);
     CloakMovement(object);
     HairMovement(object);
@@ -11570,7 +11532,7 @@ zap:
         }
     }
     if (static_cast<i8>(object->apiobj.character_data->game_character->flags_094[0]) < 0)
-        CommunicateCode(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed);
+        CommunicateCode(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed, 0x6b);
     if ((object->apiobj.character_data->model_flags & 0x20) != 0) {
         GizPanel_MoveCode(WORLD, object, (GAMEPAD_SPECIAL | GAMEPAD_ACTION) & object->pad_gamepad->buttons_pressed);
         if (WORLD->current_level == HOTHESCAPEB_LDATA)
@@ -11801,7 +11763,7 @@ void Move_ATAT(GameObject_s *object) {
     DeactivatedCode(object);
     if (ShootCode(object, GAMEPAD_ACTION & pad->buttons_pressed, 0, 0, 0, 0))
         object->bolt_fire_phase = !object->bolt_fire_phase;
-    AwkwardShapeCode(object);
+    AwkwardShapeCode(object, 5);
     HeadMovement(object);
     if (CurrentAnim(&object->apiobj.anim_packet) == 0 && object->character_context != 0x17 &&
         object->character_context != 0x41)
@@ -11972,7 +11934,7 @@ void Move_GEONOSIAN(GameObject_s *object) {
     else if (object->id == id_WATTO)
         ZapCode(object, pressed & action_mask, 0);
     if (static_cast<i8>(object->apiobj.character_data->game_character->flags_094[0]) < 0)
-        CommunicateCode(object, special_pressed);
+        CommunicateCode(object, special_pressed, 0x6b);
     CheckFallLand(object);
     HeadMovement(object);
     CloakMovement(object);
@@ -12416,7 +12378,7 @@ void Move_VEHICLE(GameObject_s *object) {
         }
     }
 
-    AwkwardShapeCode(object);
+    AwkwardShapeCode(object, 5);
     EngineNoiseCode(object, object->character_context == 0x17);
 
     if (((object->apiobj.player_controlled && object->current_hp == 1) ||
