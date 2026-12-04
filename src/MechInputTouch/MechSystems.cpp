@@ -775,8 +775,8 @@ void MechSystems::Display(ThingRenderData *) {
 
 void MoveToMarker::Render() {
     NUVEC draw_position = {position.x, position.y, position.z};
-    NUMTX_ALIGNED16 ping_matrix;
-    NUMTX_ALIGNED16 text_matrix;
+    NUMTX ping_matrix;
+    NUMTX text_matrix;
     if (temporary_target) {
         MechSystems *systems = MechSystems::Get();
         if (systems->location_ping_material != NULL) {
@@ -915,12 +915,12 @@ MechTouchUITagButton *MechSystems::NewTagButton(GameObject_s &object, TouchHolde
 }
 
 void MechSystems::RenderCurrentPlayerHighlight() {
+    NUVEC scale = {0.6f, 0.6f, 0.6f};
     if (player != NULL && WORLD->lev_objs[166].active != 0) {
-        NUVEC scale = {0.6f, 0.6f, 0.6f};
         NUVEC position = player->apiobj.position;
         position.y = GameShadow(player, &position, 2.0f, -1) + 0.001f;
 
-        NUMTX_ALIGNED16 matrix;
+        NUMTX matrix;
         NuMtxSetRotationY(&matrix, 0);
         NuMtxRotateX(&matrix, 0x4000);
         NuMtxScale(&matrix, &scale);

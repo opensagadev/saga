@@ -455,8 +455,8 @@ static void ClimbObject_FindNormal(CLIMBOBJECT_s *object) {
 static i32 LedgeTerrain_Attach(GameObject_s *object, u16 facing, NUVEC *position, u16 *wall_angle) {
     if (!object->field_0x1084)
         return 0;
-    i32 surface = static_cast<i8>(object->field_0x6b0);
-    if (static_cast<u32>(surface) < 32 && (TerSurface[surface].flags & 0x581))
+    const i8 surface = object->field_0x6b0;
+    if (surface >= 0 && surface < 32 && (TerSurface[surface].flags & 0x581))
         return 0;
     if (object->apiobj.collision_position.y - 0.05f >= object->contact_position.y ||
         fabsf(object->contact_normal.y) > NuTrigTable[0x3000])

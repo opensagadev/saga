@@ -706,7 +706,7 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
     }
 
     if (NuIOS_IsLowEndDevice() != 0 && RETAKEINTRO2_LDATA != NULL && RETAKEINTRO2_LDATA == world->current_level) {
-        static f32 lastFrameTime;
+        static f32 lastFrameTime = -1.0f;
         static i32 gungansRenderedThisFrame;
         layer_mask = static_cast<i32>(game_data->layer_mask_medium);
         if (frame != lastFrameTime) {
@@ -728,11 +728,12 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
 
     if (instance->field_15 != animation_index) {
         const u8 requested_animation = static_cast<u8>(animation_index);
-        if (blend_time <= 0.0f || instance->field_15 == 0xff) {
-            instance->animation_frame_a = animation_start_frame <= 1.0f ? 1.0f : animation_start_frame;
-            instance->field_16 = requested_animation;
-        } else {
-            if ((instance->field_14 & 1) == 0) {
+        if (blend_time > 0.0f && instance->field_15 != 0xff) {
+            if ((instance->field_14 & 1) != 0) {
+                instance->field_16 = instance->field_17;
+                instance->animation_frame_a = instance->animation_frame_b;
+                animation_index = instance->field_17;
+            } else {
                 if (instance->field_15 != 0) {
                     instance->field_16 = instance->field_15;
                     animation_index = instance->field_15;
@@ -740,10 +741,6 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
                     instance->animation_frame_a = frame;
                     instance->field_16 = requested_animation;
                 }
-            } else {
-                instance->field_16 = instance->field_17;
-                instance->animation_frame_a = instance->animation_frame_b;
-                animation_index = instance->field_17;
             }
             if (!(animation_start_frame > 1.0f)) {
                 animation_start_frame = 1.0f;
@@ -754,6 +751,9 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
                 instance->blend_progress = 0;
                 instance->field_14 |= 1;
             }
+        } else {
+            instance->animation_frame_a = animation_start_frame <= 1.0f ? 1.0f : animation_start_frame;
+            instance->field_16 = requested_animation;
         }
         instance->field_15 = requested_animation;
     }
