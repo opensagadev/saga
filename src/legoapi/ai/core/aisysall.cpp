@@ -17532,272 +17532,272 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
     EDAIPATHNODE_s *previous = path->current_node;
     if (!(path->flags & 1))
         aieditorsettings.path_flags &= ~1;
-    if (aieditorsettings.path_flags & 1) {
-        AIPATH_s *runtime = aieditor->runtime_path;
-        f32 best = 3.402823466e38f;
-        i32 nearest = -1;
-        if (runtime && runtime->node_count) {
-            for (u32 i = 0; i < runtime->node_count; ++i) {
-                NUVEC delta;
-                AIPATHNODE_s *node = &runtime->nodes[i];
-                f32 distance = NuVecXZDistSqr(&aieditor->cursor_position, &node->position, &delta);
-                if (!(distance < best && distance < node->radius_squared)) {
-                    continue;
+    if (!(aieditorsettings.path_flags & 1)) {
+        if (pad->digital_buttons & 0x40) {
+            EDAIPATHNODE_s *nearest = path->nearest_node;
+            if (!nearest) {
+                if (pad->digital_buttons_pressed & 0x40) {
+                    EDAIPATHNODE_s *node = NULL;
+                    if (path->node_count <= 253) {
+                        node = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetHead(&aieditor->free_path_nodes));
+                        if (node) {
+                            NuLinkedListRemove(&aieditor->free_path_nodes, &node->link);
+                            NuLinkedListAppend(&path->nodes, &node->link);
+                            ++path->node_count;
+                            node->position = aieditor->camera_position;
+                            node->radius = default_path_node_radius;
+                            node->height_max = default_path_heighttol;
+                            node->height_min = -default_path_heighttol;
+                        }
+                    }
+                    path->current_node = node;
+                    if (previous) {
+                        path = aieditor->current_path;
+                        node = path->current_node;
+                        if (node) {
+                            node->radius = previous->radius;
+                            node->height_max = previous->height_max;
+                            node->height_min = previous->height_min;
+                            bool connected = pathEditor_ConnectNodes(node, previous);
+                            if (!connected) {
+                                DestroyAIPathNode(node, path);
+                                aieditor->current_path->current_node = previous;
+                            }
+                        } else
+                            aieditor->current_path->current_node = previous;
+                    }
                 }
-                best = distance;
-                nearest = i;
+            } else if (pad->digital_buttons_pressed & 0x40) {
+                path->current_node = nearest;
+                NUVEC position = {nearest->position.x, aieditor->cursor_position.y, nearest->position.z};
+                edcamSetPos(&position);
+            } else if (path->current_node && path->current_node == nearest) {
+                f32 old_x = nearest->position.x, old_z = nearest->position.z;
+                nearest->position = aieditor->camera_position;
+                pathEditor_PathNodeMoved(nearest);
+                locatorEditor_PathNodeMoved(aieditor->current_path->current_node);
+                if (AIPathNodeDeletedFn)
+                    AIPathNodeDeletedFn(aieditor->current_path->current_node);
+                if (pad->digital_buttons & 0x200) {
+                    path = aieditor->current_path;
+                    f32 dx = path->current_node->position.x - old_x, dz = path->current_node->position.z - old_z;
+                    for (EDAIPATHNODE_s *node = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetHead(&path->nodes));
+                         node; node = reinterpret_cast<EDAIPATHNODE_s *>(
+                                   NuLinkedListGetNext(&aieditor->current_path->nodes, &node->link))) {
+                        if (node != aieditor->current_path->current_node) {
+                            node->position.x += dx;
+                            node->position.z += dz;
+                            locatorEditor_PathNodeMoved(node);
+                            if (AIPathNodeDeletedFn != 0)
+                                AIPathNodeDeletedFn(node);
+                        }
+                    }
+                }
             }
         }
-        path->runtime_nearest = static_cast<i16>(nearest);
-        if (pad->digital_buttons_pressed & 0x40) {
+        if (pad->digital_buttons_pressed & 0x20) {
             path = aieditor->current_path;
-            if (path->runtime_nearest >= 0)
-                path->runtime_start = path->runtime_nearest;
+            EDAIPATHNODE_s *node = path->current_node, *nearest = path->nearest_node;
+            if (node && nearest && node != nearest) {
+                bool connected = pathEditor_HasConnection(node, nearest);
+                if (connected) {
+                    eduimenu_s *menu = eduiMenuCreate(200, 70, 240, 270, ed_fnt, pathEditor_cbCancelDisconnectNodeMenu,
+                                                      "Disconnect current path node??");
+                    if (menu) {
+                        eduiMenuAddItem(menu, eduiItemSelCreate(0, attr, 0, 0, pathEditor_cbDisconnectPathNode, "No"));
+                        eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, pathEditor_cbDisconnectPathNode, "Yes"));
+                    }
+                    return menu;
+                }
+                connected = pathEditor_ConnectNodes(node, nearest);
+                NUVEC position = {nearest->position.x, aieditor->cursor_position.y, nearest->position.z};
+                edcamSetPos(&position);
+            }
         }
         if (pad->digital_buttons_pressed & 0x10) {
             path = aieditor->current_path;
-            if (path->runtime_nearest >= 0)
-                path->runtime_end = path->runtime_nearest;
-        }
-        if (pad->digital_buttons_pressed & 0x100) {
-            path = aieditor->current_path;
-            if (path->runtime_nearest >= 0) {
-                path->runtime_start = path->runtime_nearest;
-                edcamSetPos(&aieditor->runtime_path->nodes[path->runtime_nearest].position);
-                path = aieditor->current_path;
-            }
-            path->current_node = pathEditor_GetNearestNode(path, 0);
-            if (aieditor->current_path->current_node)
-                edcamSetPos(&aieditor->current_path->current_node->position);
-        }
-        return NULL;
-    }
-    if (pad->digital_buttons & 0x40) {
-        EDAIPATHNODE_s *nearest = path->nearest_node;
-        if (!nearest) {
-            if (pad->digital_buttons_pressed & 0x40) {
-                EDAIPATHNODE_s *node = NULL;
-                if (path->node_count <= 253) {
-                    node = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetHead(&aieditor->free_path_nodes));
-                    if (node) {
-                        NuLinkedListRemove(&aieditor->free_path_nodes, &node->link);
-                        NuLinkedListAppend(&path->nodes, &node->link);
-                        ++path->node_count;
-                        node->position = aieditor->camera_position;
-                        node->radius = default_path_node_radius;
-                        node->height_max = default_path_heighttol;
-                        node->height_min = -default_path_heighttol;
-                    }
-                }
-                path->current_node = node;
-                if (previous) {
-                    path = aieditor->current_path;
-                    node = path->current_node;
-                    if (node) {
-                        node->radius = previous->radius;
-                        node->height_max = previous->height_max;
-                        node->height_min = previous->height_min;
-                        bool connected = pathEditor_ConnectNodes(node, previous);
-                        if (!connected) {
-                            DestroyAIPathNode(node, path);
-                            aieditor->current_path->current_node = previous;
-                        }
-                    } else
-                        aieditor->current_path->current_node = previous;
-                }
-            }
-        } else if (pad->digital_buttons_pressed & 0x40) {
-            path->current_node = nearest;
-            NUVEC position = {nearest->position.x, aieditor->cursor_position.y, nearest->position.z};
-            edcamSetPos(&position);
-        } else if (path->current_node && path->current_node == nearest) {
-            f32 old_x = nearest->position.x, old_z = nearest->position.z;
-            nearest->position = aieditor->camera_position;
-            pathEditor_PathNodeMoved(nearest);
-            locatorEditor_PathNodeMoved(aieditor->current_path->current_node);
-            if (AIPathNodeDeletedFn)
-                AIPathNodeDeletedFn(aieditor->current_path->current_node);
-            if (pad->digital_buttons & 0x200) {
-                path = aieditor->current_path;
-                f32 dx = path->current_node->position.x - old_x, dz = path->current_node->position.z - old_z;
-                for (EDAIPATHNODE_s *node = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetHead(&path->nodes)); node;
-                     node = reinterpret_cast<EDAIPATHNODE_s *>(
-                         NuLinkedListGetNext(&aieditor->current_path->nodes, &node->link))) {
-                    if (node != aieditor->current_path->current_node) {
-                        node->position.x += dx;
-                        node->position.z += dz;
-                        locatorEditor_PathNodeMoved(node);
-                        if (AIPathNodeDeletedFn != 0)
-                            AIPathNodeDeletedFn(node);
-                    }
-                }
-            }
-        }
-    }
-    if (pad->digital_buttons_pressed & 0x20) {
-        path = aieditor->current_path;
-        EDAIPATHNODE_s *node = path->current_node, *nearest = path->nearest_node;
-        if (node && nearest && node != nearest) {
-            bool connected = pathEditor_HasConnection(node, nearest);
-            if (connected) {
-                eduimenu_s *menu = eduiMenuCreate(200, 70, 240, 270, ed_fnt, pathEditor_cbCancelDisconnectNodeMenu,
-                                                  "Disconnect current path node??");
+            if (path->current_node && path->current_node == path->nearest_node) {
+                eduimenu_s *menu = eduiMenuCreate(200, 70, 240, 270, ed_fnt, pathEditor_cbCancelDeleteNodeMenu,
+                                                  "Delete current path node??");
                 if (menu) {
-                    eduiMenuAddItem(menu, eduiItemSelCreate(0, attr, 0, 0, pathEditor_cbDisconnectPathNode, "No"));
-                    eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, pathEditor_cbDisconnectPathNode, "Yes"));
+                    eduiMenuAddItem(menu, eduiItemSelCreate(0, attr, 0, 0, pathEditor_cbDeletePathNode, "No"));
+                    eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, pathEditor_cbDeletePathNode, "Yes"));
                 }
                 return menu;
             }
-            connected = pathEditor_ConnectNodes(node, nearest);
-            NUVEC position = {nearest->position.x, aieditor->cursor_position.y, nearest->position.z};
-            edcamSetPos(&position);
         }
+        if (pad->digital_buttons_pressed & 0x100) {
+            if (aieditorsettings.path_flags & 2) {
+                EDAIPATHNODE_s *nearest_node = NULL;
+                EDAIPATH_s *nearest_path = NULL;
+                f32 best = 3.402823466e38f;
+                for (path = reinterpret_cast<EDAIPATH_s *>(NuLinkedListGetHead(&aieditor->paths)); path;
+                     path = reinterpret_cast<EDAIPATH_s *>(NuLinkedListGetNext(&aieditor->paths, &path->link))) {
+                    EDAIPATHNODE_s *node = pathEditor_GetNearestNode(path, 0);
+                    if (node) {
+                        NUVEC delta;
+                        f32 distance = NuVecXZDistSqr(&aieditor->cursor_position, &node->position, &delta);
+                        if (distance < best) {
+                            nearest_path = path;
+                            nearest_node = node;
+                            best = distance;
+                        }
+                    }
+                }
+                if (nearest_path && nearest_node) {
+                    aieditor->current_path = nearest_path;
+                    nearest_path->current_node = nearest_node;
+                    edcamSetPos(&nearest_node->position);
+                }
+            } else {
+                path = aieditor->current_path;
+                path->current_node = pathEditor_GetNearestNode(path, 0);
+                EDAIPATHNODE_s *node = aieditor->current_path->current_node;
+                if (node) {
+                    if (edpath_addoffset.x != 0 || edpath_addoffset.y != 0 || edpath_addoffset.z != 0) {
+                        NuVecAdd(&node->position, &node->position, &edpath_addoffset);
+                        pathEditor_PathNodeMoved(aieditor->current_path->current_node);
+                        locatorEditor_PathNodeMoved(aieditor->current_path->current_node);
+                    }
+                    edcamSetPos(&aieditor->current_path->current_node->position);
+                }
+            }
+        }
+        aieditor->current_node_is_nearest = 0;
+        path = aieditor->current_path;
+        EDAIPATHNODE_s *node = path->current_node;
+        if (node && node == path->nearest_node) {
+            if (pad->digital_buttons & (0x8000 | 0x2000)) {
+                node->radius *= (pad->digital_buttons & 0x8000) ? .99f : 1.01f;
+                if (node->radius < .01f)
+                    node->radius = .01f;
+                pathEditor_PathNodeMoved(node);
+                locatorEditor_PathNodeMoved(aieditor->current_path->current_node);
+                if (AIPathNodeDeletedFn)
+                    AIPathNodeDeletedFn(aieditor->current_path->current_node);
+                path = aieditor->current_path;
+            }
+            if (aieditorsettings.path_flags & 0x80) {
+                if (pad->digital_buttons & 0x1000) {
+                    aieditor->adjusting_selection = 1;
+                    node = path->current_node;
+                    f32 step = node->height_max * .05f;
+                    if (pad->digital_buttons & 4)
+                        node->height_max += step;
+                    else if (pad->digital_buttons & 1)
+                        node->height_max -= step;
+                    if (node->height_max < .01f)
+                        node->height_max = .01f;
+                } else if (pad->digital_buttons & 0x4000 != 0) {
+                    aieditor->adjusting_selection = 1;
+                    node = path->current_node;
+                    f32 step = -node->height_min * .05f;
+                    if ((pad->digital_buttons & 4) != 0)
+                        node->height_min += step;
+                    else if (pad->digital_buttons & 1)
+                        node->height_min -= step;
+                    if (node->height_min > -.01f)
+                        node->height_min = -.01f;
+                }
+            }
+            aieditor->current_node_is_nearest = 1;
+        }
+        bool named_only = false;
+        i32 direction = 0;
+        if (pad->digital_buttons & 0x100) {
+            if (pad->digital_buttons_pressed & 8)
+                direction = 1;
+            else if (pad->digital_buttons_pressed & 2)
+                direction = -1;
+            else if (pad->digital_buttons_pressed & 4) {
+                direction = 1;
+                named_only = true;
+            } else if (pad->digital_buttons_pressed & 1) {
+                direction = -1;
+                named_only = true;
+            }
+        }
+        if (!direction && !(aieditorsettings.path_flags & 0x80)) {
+            if (pad->digital_buttons_pressed & 0x1000)
+                direction = 1;
+            else if (pad->digital_buttons_pressed & 0x4000)
+                direction = -1;
+        }
+        if (direction) {
+            path = aieditor->current_path;
+            if (path->current_node)
+                path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
+                    direction > 0 ? NuLinkedListGetNext(&path->nodes, &path->current_node->link)
+                                  : NuLinkedListGetPrev(&path->nodes, &path->current_node->link));
+            path = aieditor->current_path;
+            if (!path->current_node)
+                path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
+                    direction > 0 ? NuLinkedListGetHead(&path->nodes) : NuLinkedListGetTail(&path->nodes));
+            path = aieditor->current_path;
+            if (named_only && path->current_node) {
+                if (NuStrLen(path->current_node->name) == 0) {
+                    path = aieditor->current_path;
+                    EDAIPATHNODE_s *start = path->current_node;
+                    do {
+                        path = aieditor->current_path;
+                        path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
+                            direction > 0 ? NuLinkedListGetNext(&path->nodes, &path->current_node->link)
+                                          : NuLinkedListGetPrev(&path->nodes, &path->current_node->link));
+                        path = aieditor->current_path;
+                        if (!path->current_node)
+                            path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
+                                direction > 0 ? NuLinkedListGetHead(&path->nodes) : NuLinkedListGetTail(&path->nodes));
+                        path = aieditor->current_path;
+                        if (!path->current_node || path->current_node == start)
+                            break;
+                    } while (NuStrLen(path->current_node->name) == 0);
+                }
+            }
+            path = aieditor->current_path;
+            if (path->current_node)
+                edcamSetPos(&path->current_node->position);
+        }
+        path = aieditor->current_path;
+        path->nearest_node = pathEditor_GetNearestNode(path, 1);
+        return NULL;
+    }
+    AIPATH_s *runtime = aieditor->runtime_path;
+    f32 best = 3.402823466e38f;
+    i32 nearest = -1;
+    if (runtime && runtime->node_count) {
+        for (u32 i = 0; i < runtime->node_count; ++i) {
+            NUVEC delta;
+            AIPATHNODE_s *node = &runtime->nodes[i];
+            f32 distance = NuVecXZDistSqr(&aieditor->cursor_position, &node->position, &delta);
+            if (!(distance < best && distance < node->radius_squared)) {
+                continue;
+            }
+            best = distance;
+            nearest = i;
+        }
+    }
+    path->runtime_nearest = static_cast<i16>(nearest);
+    if (pad->digital_buttons_pressed & 0x40) {
+        path = aieditor->current_path;
+        if (path->runtime_nearest >= 0)
+            path->runtime_start = path->runtime_nearest;
     }
     if (pad->digital_buttons_pressed & 0x10) {
         path = aieditor->current_path;
-        if (path->current_node && path->current_node == path->nearest_node) {
-            eduimenu_s *menu = eduiMenuCreate(200, 70, 240, 270, ed_fnt, pathEditor_cbCancelDeleteNodeMenu,
-                                              "Delete current path node??");
-            if (menu) {
-                eduiMenuAddItem(menu, eduiItemSelCreate(0, attr, 0, 0, pathEditor_cbDeletePathNode, "No"));
-                eduiMenuAddItem(menu, eduiItemSelCreate(1, attr, 0, 0, pathEditor_cbDeletePathNode, "Yes"));
-            }
-            return menu;
-        }
+        if (path->runtime_nearest >= 0)
+            path->runtime_end = path->runtime_nearest;
     }
     if (pad->digital_buttons_pressed & 0x100) {
-        if (aieditorsettings.path_flags & 2) {
-            EDAIPATHNODE_s *nearest_node = NULL;
-            EDAIPATH_s *nearest_path = NULL;
-            f32 best = 3.402823466e38f;
-            for (path = reinterpret_cast<EDAIPATH_s *>(NuLinkedListGetHead(&aieditor->paths)); path;
-                 path = reinterpret_cast<EDAIPATH_s *>(NuLinkedListGetNext(&aieditor->paths, &path->link))) {
-                EDAIPATHNODE_s *node = pathEditor_GetNearestNode(path, 0);
-                if (node) {
-                    NUVEC delta;
-                    f32 distance = NuVecXZDistSqr(&aieditor->cursor_position, &node->position, &delta);
-                    if (distance < best) {
-                        nearest_path = path;
-                        nearest_node = node;
-                        best = distance;
-                    }
-                }
-            }
-            if (nearest_path && nearest_node) {
-                aieditor->current_path = nearest_path;
-                nearest_path->current_node = nearest_node;
-                edcamSetPos(&nearest_node->position);
-            }
-        } else {
-            path = aieditor->current_path;
-            path->current_node = pathEditor_GetNearestNode(path, 0);
-            EDAIPATHNODE_s *node = aieditor->current_path->current_node;
-            if (node) {
-                if (edpath_addoffset.x != 0 || edpath_addoffset.y != 0 || edpath_addoffset.z != 0) {
-                    NuVecAdd(&node->position, &node->position, &edpath_addoffset);
-                    pathEditor_PathNodeMoved(aieditor->current_path->current_node);
-                    locatorEditor_PathNodeMoved(aieditor->current_path->current_node);
-                }
-                edcamSetPos(&aieditor->current_path->current_node->position);
-            }
-        }
-    }
-    aieditor->current_node_is_nearest = 0;
-    path = aieditor->current_path;
-    EDAIPATHNODE_s *node = path->current_node;
-    if (node && node == path->nearest_node) {
-        if (pad->digital_buttons & (0x8000 | 0x2000)) {
-            node->radius *= (pad->digital_buttons & 0x8000) ? .99f : 1.01f;
-            if (node->radius < .01f)
-                node->radius = .01f;
-            pathEditor_PathNodeMoved(node);
-            locatorEditor_PathNodeMoved(aieditor->current_path->current_node);
-            if (AIPathNodeDeletedFn)
-                AIPathNodeDeletedFn(aieditor->current_path->current_node);
+        path = aieditor->current_path;
+        if (path->runtime_nearest >= 0) {
+            path->runtime_start = path->runtime_nearest;
+            edcamSetPos(&aieditor->runtime_path->nodes[path->runtime_nearest].position);
             path = aieditor->current_path;
         }
-        if (aieditorsettings.path_flags & 0x80) {
-            if (pad->digital_buttons & 0x1000) {
-                aieditor->adjusting_selection = 1;
-                node = path->current_node;
-                f32 step = node->height_max * .05f;
-                if (pad->digital_buttons & 4)
-                    node->height_max += step;
-                else if (pad->digital_buttons & 1)
-                    node->height_max -= step;
-                if (node->height_max < .01f)
-                    node->height_max = .01f;
-            } else if (pad->digital_buttons & 0x4000 != 0) {
-                aieditor->adjusting_selection = 1;
-                node = path->current_node;
-                f32 step = -node->height_min * .05f;
-                if ((pad->digital_buttons & 4) != 0)
-                    node->height_min += step;
-                else if (pad->digital_buttons & 1)
-                    node->height_min -= step;
-                if (node->height_min > -.01f)
-                    node->height_min = -.01f;
-            }
-        }
-        aieditor->current_node_is_nearest = 1;
+        path->current_node = pathEditor_GetNearestNode(path, 0);
+        if (aieditor->current_path->current_node)
+            edcamSetPos(&aieditor->current_path->current_node->position);
     }
-    bool named_only = false;
-    i32 direction = 0;
-    if (pad->digital_buttons & 0x100) {
-        if (pad->digital_buttons_pressed & 8)
-            direction = 1;
-        else if (pad->digital_buttons_pressed & 2)
-            direction = -1;
-        else if (pad->digital_buttons_pressed & 4) {
-            direction = 1;
-            named_only = true;
-        } else if (pad->digital_buttons_pressed & 1) {
-            direction = -1;
-            named_only = true;
-        }
-    }
-    if (!direction && !(aieditorsettings.path_flags & 0x80)) {
-        if (pad->digital_buttons_pressed & 0x1000)
-            direction = 1;
-        else if (pad->digital_buttons_pressed & 0x4000)
-            direction = -1;
-    }
-    if (direction) {
-        path = aieditor->current_path;
-        if (path->current_node)
-            path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
-                direction > 0 ? NuLinkedListGetNext(&path->nodes, &path->current_node->link)
-                              : NuLinkedListGetPrev(&path->nodes, &path->current_node->link));
-        path = aieditor->current_path;
-        if (!path->current_node)
-            path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(direction > 0 ? NuLinkedListGetHead(&path->nodes)
-                                                                                  : NuLinkedListGetTail(&path->nodes));
-        path = aieditor->current_path;
-        if (named_only && path->current_node) {
-            if (NuStrLen(path->current_node->name) == 0) {
-                path = aieditor->current_path;
-                EDAIPATHNODE_s *start = path->current_node;
-                do {
-                    path = aieditor->current_path;
-                    path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
-                        direction > 0 ? NuLinkedListGetNext(&path->nodes, &path->current_node->link)
-                                      : NuLinkedListGetPrev(&path->nodes, &path->current_node->link));
-                    path = aieditor->current_path;
-                    if (!path->current_node)
-                        path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
-                            direction > 0 ? NuLinkedListGetHead(&path->nodes) : NuLinkedListGetTail(&path->nodes));
-                    path = aieditor->current_path;
-                    if (!path->current_node || path->current_node == start)
-                        break;
-                } while (NuStrLen(path->current_node->name) == 0);
-            }
-        }
-        path = aieditor->current_path;
-        if (path->current_node)
-            edcamSetPos(&path->current_node->position);
-    }
-    path = aieditor->current_path;
-    path->nearest_node = pathEditor_GetNearestNode(path, 1);
     return NULL;
 }
 
@@ -17821,7 +17821,6 @@ extern "C" {
             link = next;
         }
     }
-
 }
 
 static void pathEditor_cbDisconnectPathNode(eduimenu_s *, eduiitem_s *item, u32) {
