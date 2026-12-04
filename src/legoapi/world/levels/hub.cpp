@@ -656,6 +656,21 @@ extern "C" {
 #include "nu2api/nucore/nucore_plain_types.h"
 } // extern "C"
 
+static inline void Hub_MenuFlashColour(i32 *red, i32 *green, i32 *blue) {
+    if (menu_pulsate > 0.0f) {
+        *red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulsate +
+                                static_cast<u32>(MENUFLASH1R) * (1.0f - menu_pulsate));
+        *green = static_cast<i32>(static_cast<u32>(MENUFLASH0G) * menu_pulsate +
+                                  static_cast<u32>(MENUFLASH1G) * (1.0f - menu_pulsate));
+        *blue = static_cast<i32>(static_cast<u32>(MENUFLASH0B) * menu_pulsate +
+                                 static_cast<u32>(MENUFLASH1B) * (1.0f - menu_pulsate));
+    } else {
+        *red = menu_flash ? MENUFLASH0R : MENUFLASH1R;
+        *green = menu_flash ? MENUFLASH0G : MENUFLASH1G;
+        *blue = menu_flash ? MENUFLASH0B : MENUFLASH1B;
+    }
+}
+
 static void Hub_DrawBonusModeMenu(int selected, float alpha) {
     char text[3][128];
     const i32 menu_level = GameMenuLevel;
@@ -705,18 +720,7 @@ static void Hub_DrawBonusModeMenu(int selected, float alpha) {
             }
             i32 red, green, blue;
             if (selected && i == hub_bonusmode && TestForController()) {
-                if (menu_pulsate > 0.0f) {
-                    red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulsate +
-                                           static_cast<u32>(MENUFLASH1R) * (1.0f - menu_pulsate));
-                    green = static_cast<i32>(static_cast<u32>(MENUFLASH0G) * menu_pulsate +
-                                             static_cast<u32>(MENUFLASH1G) * (1.0f - menu_pulsate));
-                    blue = static_cast<i32>(static_cast<u32>(MENUFLASH0B) * menu_pulsate +
-                                            static_cast<u32>(MENUFLASH1B) * (1.0f - menu_pulsate));
-                } else {
-                    red = menu_flash ? MENUFLASH0R : MENUFLASH1R;
-                    green = menu_flash ? MENUFLASH0G : MENUFLASH1G;
-                    blue = menu_flash ? MENUFLASH0B : MENUFLASH1B;
-                }
+                Hub_MenuFlashColour(&red, &green, &blue);
             } else if (menu_pulse > 0.0f) {
                 red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulse +
                                        static_cast<u32>(MENUNORMALR) * (1.0f - menu_pulse));
@@ -776,18 +780,7 @@ static void Hub_DrawBonusModeMenu(int selected, float alpha) {
             for (i32 i = 0; i < count; ++i) {
                 i32 red, green, blue;
                 if (selected && i == hub_bonusmode && TestForController()) {
-                    if (menu_pulsate > 0.0f) {
-                        red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulsate +
-                                               static_cast<u32>(MENUFLASH1R) * (1.0f - menu_pulsate));
-                        green = static_cast<i32>(static_cast<u32>(MENUFLASH0G) * menu_pulsate +
-                                                 static_cast<u32>(MENUFLASH1G) * (1.0f - menu_pulsate));
-                        blue = static_cast<i32>(static_cast<u32>(MENUFLASH0B) * menu_pulsate +
-                                                static_cast<u32>(MENUFLASH1B) * (1.0f - menu_pulsate));
-                    } else {
-                        red = menu_flash ? MENUFLASH0R : MENUFLASH1R;
-                        green = menu_flash ? MENUFLASH0G : MENUFLASH1G;
-                        blue = menu_flash ? MENUFLASH0B : MENUFLASH1B;
-                    }
+                    Hub_MenuFlashColour(&red, &green, &blue);
                 } else if (menu_pulse > 0.0f) {
                     green = static_cast<i32>(static_cast<u32>(MENUFLASH0G) * menu_pulse +
                                              static_cast<u32>(MENUNORMALG) * (1.0f - menu_pulse));
@@ -873,18 +866,7 @@ static void Hub_DrawSelectModeMenu(int selected, float alpha) {
     for (i32 i = 0; i < count; ++i) {
         i32 red, green, blue;
         if (selected && hub_selectmode == i && TestForController()) {
-            if (menu_pulsate > 0.0f) {
-                red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulsate +
-                                       static_cast<u32>(MENUFLASH1R) * (1.0f - menu_pulsate));
-                green = static_cast<i32>(static_cast<u32>(MENUFLASH0G) * menu_pulsate +
-                                         static_cast<u32>(MENUFLASH1G) * (1.0f - menu_pulsate));
-                blue = static_cast<i32>(static_cast<u32>(MENUFLASH0B) * menu_pulsate +
-                                        static_cast<u32>(MENUFLASH1B) * (1.0f - menu_pulsate));
-            } else {
-                red = menu_flash ? MENUFLASH0R : MENUFLASH1R;
-                green = menu_flash ? MENUFLASH0G : MENUFLASH1G;
-                blue = menu_flash ? MENUFLASH0B : MENUFLASH1B;
-            }
+            Hub_MenuFlashColour(&red, &green, &blue);
         } else if (menu_pulse > 0.0f) {
             red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulse +
                                    static_cast<u32>(MENUNORMALR) * (1.0f - menu_pulse));
@@ -2120,8 +2102,8 @@ static void Hub_DrawArcadeStats(float alpha) {
     }
     if (menu_id != -1 || Arcade_BothPlayersActive())
         return;
-    i32 text_id = tARCADE_NEEDTWOPLAYERS;
-    if (text_id == -1)
+    u32 text_id = tARCADE_NEEDTWOPLAYERS;
+    if (text_id == 0xffffffff)
         return;
     const f32 pulse = 0.75f + 0.25f * NU_SIN_LUT(static_cast<u16>(static_cast<i32>(
                                           NuFmod(GlobalTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0f)));
@@ -3344,20 +3326,9 @@ static void DrawEpisodesMenu(i32 selected, f32 alpha) {
             f32 x = first_x;
             for (i32 column = 0; column < 3; ++column, x += dx) {
                 const i32 episode = row * 3 + column;
-                u32 red, green, blue;
+                i32 red, green, blue;
                 if (selected && episode == i_episodes && TestForController()) {
-                    if (menu_pulsate > 0.0f) {
-                        red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulsate +
-                                               static_cast<u32>(MENUFLASH1R) * (1.0f - menu_pulsate));
-                        green = static_cast<i32>(static_cast<u32>(MENUFLASH0G) * menu_pulsate +
-                                                 static_cast<u32>(MENUFLASH1G) * (1.0f - menu_pulsate));
-                        blue = static_cast<i32>(static_cast<u32>(MENUFLASH0B) * menu_pulsate +
-                                                static_cast<u32>(MENUFLASH1B) * (1.0f - menu_pulsate));
-                    } else {
-                        red = menu_flash ? MENUFLASH0R : MENUFLASH1R;
-                        green = menu_flash ? MENUFLASH0G : MENUFLASH1G;
-                        blue = menu_flash ? MENUFLASH0B : MENUFLASH1B;
-                    }
+                    Hub_MenuFlashColour(&red, &green, &blue);
                 } else if (menu_pulse <= 0.0f) {
                     red = MENUENTRYR;
                     green = MENUENTRYG;
@@ -4239,10 +4210,12 @@ void Hub_Update(WORLDINFO_s *world) {
     i32 customiser_available = 0;
     if (Customiser_MenuAvailable(CharacterCustomiser) != 0) {
         customiser_available = Hub_PlayerIdleOnTrigger(0x0f);
-        if (customiser_available && !HubCustomiserUnlocked()) {
-            Hub_ShowOnlyHint(0x61a);
-            show_unlock_customiser_hint = 1;
-            customiser_available = 0;
+        if (customiser_available) {
+            if (!HubCustomiserUnlocked()) {
+                Hub_ShowOnlyHint(0x61a);
+                show_unlock_customiser_hint = 1;
+                customiser_available = 0;
+            }
         }
     }
     if (LevTime[1] > 0.0f) {
