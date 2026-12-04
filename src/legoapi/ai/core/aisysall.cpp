@@ -13029,22 +13029,23 @@ extern "C" AIMESSAGE_s *QueryAIMessage(AIMESSAGESYS_s *system, AIMESSAGE_s *mess
 
 extern "C" void RemoveAIMessage(AIMESSAGESYS_s *system, char *name, AIMESSAGE_s *message) {
     if (system != NULL) {
-        if (message == NULL) {
+        AIMESSAGE_s *target = message;
+        if (target == NULL) {
             if (name != NULL) {
-                message = reinterpret_cast<AIMESSAGE_s *>(NuLinkedListGetHead(&system->active_list));
-                while (message != NULL) {
-                    if (NuStrNICmp(name, message->name, 32) == 0) {
+                target = reinterpret_cast<AIMESSAGE_s *>(NuLinkedListGetHead(&system->active_list));
+                while (target != NULL) {
+                    if (NuStrNICmp(name, target->name, 32) == 0) {
                         break;
                     }
-                    message =
-                        reinterpret_cast<AIMESSAGE_s *>(NuLinkedListGetNext(&system->active_list, &message->links));
+                    target =
+                        reinterpret_cast<AIMESSAGE_s *>(NuLinkedListGetNext(&system->active_list, &target->links));
                 }
             }
         }
-        if (message != NULL) {
-            NuLinkedListRemove(&system->active_list, &message->links);
-            memset(message, 0, sizeof(*message));
-            NuLinkedListAppend(&system->free_list, &message->links);
+        if (target != NULL) {
+            NuLinkedListRemove(&system->active_list, &target->links);
+            memset(target, 0, sizeof(*target));
+            NuLinkedListAppend(&system->free_list, &target->links);
         }
     }
 }
@@ -16806,7 +16807,9 @@ extern "C" {
                 aieditorsettings.current_script_params[index] = script->params[index].default_val;
             }
         } else {
-            memset(aieditorsettings.current_script_params, 0, sizeof(aieditorsettings.current_script_params));
+            for (i32 index = 0; index < 4; ++index) {
+                aieditorsettings.current_script_params[index] = 0.0f;
+            }
         }
         aieditorsettings.current_script_flags = 0;
     }
