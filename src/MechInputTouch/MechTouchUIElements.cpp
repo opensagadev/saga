@@ -769,7 +769,8 @@ MechTouchUIPartySelector::~MechTouchUIPartySelector() {
 }
 
 MechTouchUIPartySelector::MechTouchUIPartySelector(MechTouchUIPlayerButton &button, i32 *target_ids)
-    : icon_count(0), player_button(&button), field_0x88(0) {
+    : player_button(&button), field_0x88(0) {
+    icon_count = 0;
     memset(icons, 0, sizeof(icons));
 
     Cleanup();
@@ -1141,8 +1142,8 @@ MechTouchUITexButton::MechTouchUITexButton(VuVec const &pos, float radius) : Mec
     scale_elapsed = 0.0f;
     scale_duration = -1.0f;
     scale_delay = 0.0f;
-    alpha = alpha_to = alpha_from = 1.0f;
-    scale = scale_to = scale_from = 1.0f;
+    alpha_from = alpha_to = alpha = 1.0f;
+    scale_from = scale_to = scale = 1.0f;
     material = NuMtlCreate(1);
     material->attribs.cull_mode = 2;
     material->attribs.z_mode = 1;
