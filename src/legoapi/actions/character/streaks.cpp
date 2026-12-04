@@ -225,16 +225,17 @@ void UpdateStreaks(float elapsed) {
         }
         header->has_new_streak = 0;
 
+        // Only the oldest (last) streak point can expire.
         STREAK_s *streak = header->streaks;
         while (streak != NULL) {
-            STREAK_s *next_streak = streak->next;
             streak->remaining_time -= elapsed;
-            if (streak->remaining_time <= 0.0f && next_streak == NULL) {
+            if (streak->remaining_time <= 0.0f && streak->next == NULL) {
                 UnlinkStreak(&header->streaks, streak);
                 streak->next = streaks_free;
                 streaks_free = streak;
+                break;
             }
-            streak = next_streak;
+            streak = streak->next;
         }
 
         if (header->streaks == NULL) {
