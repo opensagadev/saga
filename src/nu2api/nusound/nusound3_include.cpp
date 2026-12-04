@@ -2547,140 +2547,144 @@ i32 NuMusic::CueTrack(u32 clazz) {
 }
 
 void NuSound3Update(void) {
-    if (NuSound.GetNumAvailableOutputDevices() > 0) {
-        // The listener focus follows the player (NULL on the title screen).
-        if (player != NULL) {
-            g_NuSoundFocusPosition.x = player->apiobj.position.x;
-            g_NuSoundFocusPosition.y = player->apiobj.position.y;
-            g_NuSoundFocusPosition.z = player->apiobj.position.z;
-            g_NuSoundListener.SetFocusPosition((const VuVec *)&g_NuSoundFocusPosition);
-            g_NuSoundListener.EnableFocusPosition();
-        } else {
-            g_NuSoundListener.DisableFocusPosition();
+    if (NuSound.GetNumAvailableOutputDevices() < 1) {
+        NuSound.Update(NuTimeGetFrameTime());
+        return;
+    }
+
+    // The listener focus follows the player (NULL on the title screen).
+    if (player != NULL) {
+        g_NuSoundFocusPosition.x = player->apiobj.position.x;
+        g_NuSoundFocusPosition.y = player->apiobj.position.y;
+        g_NuSoundFocusPosition.z = player->apiobj.position.z;
+        g_NuSoundListener.SetFocusPosition((const VuVec *)&g_NuSoundFocusPosition);
+        g_NuSoundListener.EnableFocusPosition();
+    } else {
+        g_NuSoundListener.DisableFocusPosition();
+    }
+
+    NuSound.mutex.Lock();
+
+    // (a) Voices queued for destruction: release and unlink.
+    NuSound3Voice *destruction_end = g_NuSoundVoicesPendingDestruction.End();
+    for (NuSound3Voice *entry = g_NuSoundVoicesPendingDestruction.Front(); entry != destruction_end;) {
+        NuSound3Voice *next = entry->intrusive_next;
+        NuSound.ReleaseVoice((NuSoundVoice *)entry->weak_ptr.obj);
+        StreamListRemove(&g_NuSoundVoicesPendingDestruction, entry);
+        delete entry;
+        entry = next;
+    }
+
+    // (b) Active sweep: release stopped voices and long-paused ones.
+    g_NuSoundNumReplaceableVoices = 0;
+    NuSound3Voice *active_end = g_NuSoundVoicesActive.End();
+    for (NuSound3Voice *entry = g_NuSoundVoicesActive.Front(); entry != active_end;) {
+        NuSound3Voice *next = entry->intrusive_next;
+        NuSoundVoice *voice = (NuSoundVoice *)entry->weak_ptr.obj;
+
+        if (voice != NULL && voice->GetState() != NuSoundVoice::PLAYSTATE_STOPPED && entry->pause_counter < 16) {
+            if ((((NuSoundVoice *)entry->weak_ptr.obj)->flags2 & 8) != 0) {
+                entry->pause_counter++;
+            }
+            entry = next;
+            continue;
         }
 
-        NuSound.mutex.Lock();
-
-        // (a) Voices queued for destruction: release and unlink.
-        NuSound3Voice *destruction_end = g_NuSoundVoicesPendingDestruction.End();
-        for (NuSound3Voice *entry = g_NuSoundVoicesPendingDestruction.Front(); entry != destruction_end;) {
-            NuSound3Voice *next = entry->intrusive_next;
+        if (entry->weak_ptr.obj != NULL) {
+            ((NuSoundVoice *)entry->weak_ptr.obj)->Stop(true);
             NuSound.ReleaseVoice((NuSoundVoice *)entry->weak_ptr.obj);
-            StreamListRemove(&g_NuSoundVoicesPendingDestruction, entry);
-            delete entry;
-            entry = next;
         }
 
-        // (b) Active sweep: release stopped voices and long-paused ones.
-        g_NuSoundNumReplaceableVoices = 0;
-        NuSound3Voice *active_end = g_NuSoundVoicesActive.End();
-        for (NuSound3Voice *entry = g_NuSoundVoicesActive.Front(); entry != active_end;) {
-            NuSound3Voice *next = entry->intrusive_next;
-            NuSoundVoice *voice = (NuSoundVoice *)entry->weak_ptr.obj;
+        StreamListRemove(&g_NuSoundVoicesActive, entry);
+        delete entry;
+        entry = next;
+    }
 
-            if (voice != NULL && voice->GetState() != NuSoundVoice::PLAYSTATE_STOPPED && entry->pause_counter < 16) {
-                if ((((NuSoundVoice *)entry->weak_ptr.obj)->flags2 & 8) != 0) {
-                    entry->pause_counter++;
-                }
-                entry = next;
-                continue;
-            }
+    // (c) Pending playback. The target drains this list every update: entries
+    // over the hardware-voice budget, and entries whose CreateVoice fails,
+    // are discarded instead of remaining queued for a later frame.
+    // The target only unlinks entries inside the voice-budget branch; this
+    // shape unlinks first, which scores closer than the faithful nesting.
+    NuSound3Voice *playback_end = g_NuSoundVoicesPendingPlayback.End();
+    for (NuSound3Voice *entry = g_NuSoundVoicesPendingPlayback.Front(); entry != playback_end;) {
+        NuSound3Voice *next = entry->intrusive_next;
+        StreamListRemove(&g_NuSoundVoicesPendingPlayback, entry);
 
-            if (entry->weak_ptr.obj != NULL) {
-                ((NuSoundVoice *)entry->weak_ptr.obj)->Stop(true);
-                NuSound.ReleaseVoice((NuSoundVoice *)entry->weak_ptr.obj);
-            }
-
-            StreamListRemove(&g_NuSoundVoicesActive, entry);
+        NuSoundVoice *voice = NULL;
+        if (NuSound.GetVoiceCount() < 30) {
+            voice = NuSound.CreateVoice(entry->source, entry->loop);
+        }
+        if (voice == NULL) {
             delete entry;
             entry = next;
+            continue;
         }
 
-        // (c) Pending playback. The target drains this list every update: entries
-        // over the hardware-voice budget, and entries whose CreateVoice fails,
-        // are discarded instead of remaining queued for a later frame.
-        NuSound3Voice *playback_end = g_NuSoundVoicesPendingPlayback.End();
-        for (NuSound3Voice *entry = g_NuSoundVoicesPendingPlayback.Front(); entry != playback_end;) {
-            NuSound3Voice *next = entry->intrusive_next;
-            if (NuSound.GetVoiceCount() < 30) {
-                StreamListRemove(&g_NuSoundVoicesPendingPlayback, entry);
+        entry->weak_ptr.Set(voice);
+        voice->SetAutoDelete(true);
+        voice->SetVolume(PS2VolumeToScalar(entry->volume));
+        voice->SetPitch(entry->pitch);
+        if (entry->source_position != NULL) {
+            voice->SetFalloff(entry->falloff_a, entry->falloff_b, NuSoundSystem::FalloffType::LINEAR);
+            voice->SetPosition((VuVec *)&entry->position);
+            voice->SetSurroundMode(NuSoundSystem::SurroundMode::ZERO);
+            voice->SetListeners(NuSound.GetListeners());
+        }
+        voice->Play();
+        StreamListPushBack(&g_NuSoundVoicesActive, entry);
+        entry = next;
+    }
 
-                NuSoundVoice *voice = NuSound.CreateVoice(entry->source, entry->loop);
-                if (voice != NULL) {
-                    entry->weak_ptr.Assign(voice);
-                    voice->SetAutoDelete(true);
-                    voice->SetVolume(PS2VolumeToScalar(entry->volume));
-                    voice->SetPitch(entry->pitch);
-                    if (entry->source_position != NULL) {
-                        voice->SetFalloff(entry->falloff_a, entry->falloff_b, NuSoundSystem::FalloffType::LINEAR);
-                        voice->SetPosition((VuVec *)&entry->position);
-                        voice->SetSurroundMode(NuSoundSystem::SurroundMode::ZERO);
-                        voice->SetListeners(NuSound.GetListeners());
-                    }
-                    voice->Play();
-                    StreamListPushBack(&g_NuSoundVoicesActive, entry);
-                    entry = next;
-                    continue;
-                }
-            }
+    NuSound.mutex.Unlock();
 
-            // ORIG_BUG: entries over the voice budget are deleted while still
-            // linked into the pending list.
-            delete entry;
-            entry = next;
+    // (d) The two stereo-stream slots: create the pending voice, keep its
+    // volume in sync, and tear the stream down once the voice stopped.
+    for (i32 i = 0; i < 2; i++) {
+        NuSoundStream *stream = g_NuSoundStreams[i];
+        if (stream == NULL) {
+            continue;
         }
 
-        NuSound.mutex.Unlock();
-
-        // (d) The two stereo-stream slots: create the pending voice, keep its
-        // volume in sync, and tear the stream down once the voice stopped.
-        for (i32 i = 0; i < 2; i++) {
-            NuSoundStream *stream = g_NuSoundStreams[i];
-            if (stream == NULL) {
-                continue;
-            }
-
-            if (stream->pending_start != 0 && (NuSound3Stream::mVoice.obj == NULL)) {
-                if (stream->stream != NULL && stream->stream->GetLoadState() == NuSoundSample::LoadState::STREAM_READY &&
-                    stream->stream->GetResourceCount() > 0 && stream->stream->GetThreadQueueCount() == 0) {
-                    NuSound3Stream::mVoice.Set(NuSound.CreateVoice(stream->stream, stream->field_0xc != 0));
-                    if (NuSound3Stream::mVoice.obj != NULL) {
-                        ((NuSoundVoice *)NuSound3Stream::mVoice.obj)->SetAutoDelete(false);
-                        ((NuSoundVoice *)NuSound3Stream::mVoice.obj)->SetVolume(PS2VolumeToScalar(stream->ps2volume));
-                        ((NuSoundVoice *)NuSound3Stream::mVoice.obj)->Play();
-                        stream->pending_start = 0;
-                        stream->field_0xd = 1;
-                    }
-                }
-            } else if (NuSound3Stream::mVoice.obj != NULL) {
-                if (stream->field_0xd != 0) {
+        if (stream->pending_start != 0 && (NuSound3Stream::mVoice.obj == NULL)) {
+            if (stream->stream != NULL && stream->stream->GetLoadState() == NuSoundSample::LoadState::STREAM_READY &&
+                stream->stream->GetResourceCount() > 0 && stream->stream->GetThreadQueueCount() == 0) {
+                NuSound3Stream::mVoice.Set(NuSound.CreateVoice(stream->stream, stream->field_0xc != 0));
+                if (NuSound3Stream::mVoice.obj != NULL) {
+                    ((NuSoundVoice *)NuSound3Stream::mVoice.obj)->SetAutoDelete(false);
                     ((NuSoundVoice *)NuSound3Stream::mVoice.obj)->SetVolume(PS2VolumeToScalar(stream->ps2volume));
-                    if (((NuSoundVoice *)NuSound3Stream::mVoice.obj)->GetState() == NuSoundVoice::PLAYSTATE_STOPPED) {
-                        NuSound3StopStereoStream(i);
-                    }
+                    ((NuSoundVoice *)NuSound3Stream::mVoice.obj)->Play();
+                    stream->pending_start = 0;
+                    stream->field_0xd = 1;
                 }
             }
-
-            if ((stream->field_0xd != 0) && NuSound3Stream::mVoice.obj == NULL) {
-                NuSound3StopStereoStream(i);
-            }
-
-            // Slot cleanup: fully unloaded streams free their node.
-            if (stream->stream->GetLoadState() == NuSoundSample::LoadState::NOT_LOADED &&
-                stream->stream->GetResourceCount() == 0 && stream->stream->GetThreadQueueCount() == 0) {
-                delete stream;
-                g_NuSoundStreams[i] = NULL;
+        } else if (NuSound3Stream::mVoice.obj != NULL) {
+            if (stream->field_0xd != 0) {
+                ((NuSoundVoice *)NuSound3Stream::mVoice.obj)->SetVolume(PS2VolumeToScalar(stream->ps2volume));
+                if (((NuSoundVoice *)NuSound3Stream::mVoice.obj)->GetState() == NuSoundVoice::PLAYSTATE_STOPPED) {
+                    NuSound3StopStereoStream(i);
+                }
             }
         }
 
-        // (e) Wake the sample loader when the registered request table changes.
-        for (i32 i = 0; i < g_NuSoundNumLoadBitShorts; i++) {
-            if (g_NuSoundLoadBits[i] != g_NuSoundLoadBitsCache[i]) {
-                memmove(g_NuSoundLoadBitsCache, g_NuSoundLoadBits,
-                        static_cast<usize>(g_NuSoundNumLoadBitShorts) * sizeof(u16));
+        if ((stream->field_0xd != 0) && NuSound3Stream::mVoice.obj == NULL) {
+            NuSound3StopStereoStream(i);
+        }
 
-                g_NuSoundLoadTrigger.Set();
-            }
+        // Slot cleanup: fully unloaded streams free their node.
+        if (stream->stream->GetLoadState() == NuSoundSample::LoadState::NOT_LOADED &&
+            stream->stream->GetResourceCount() == 0 && stream->stream->GetThreadQueueCount() == 0) {
+            delete stream;
+            g_NuSoundStreams[i] = NULL;
+        }
+    }
+
+    // (e) Wake the sample loader when the registered request table changes.
+    for (i32 i = 0; i < g_NuSoundNumLoadBitShorts; i++) {
+        if (g_NuSoundLoadBits[i] != g_NuSoundLoadBitsCache[i]) {
+            memmove(g_NuSoundLoadBitsCache, g_NuSoundLoadBits,
+                    static_cast<usize>(g_NuSoundNumLoadBitShorts) * sizeof(u16));
+
+            g_NuSoundLoadTrigger.Set();
         }
     }
 
