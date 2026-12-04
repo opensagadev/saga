@@ -8519,8 +8519,8 @@ bool FireBountyHunterRocket(GameObject_s *object) {
         if (!Cheat_IsOn(39))
             return false;
     }
-    if (object->timer_d5c == 2.0f) {
-        object->timer_d5c = 0.0f;
+    if (object->hud_icon_timer == 2.0f) {
+        object->hud_icon_timer = 0.0f;
         FindGameMsgsWithID(2, 1, -1, NULL);
     }
     const i32 animation = object->apiobj.field_0x27d == 0 ? 77 : 2;

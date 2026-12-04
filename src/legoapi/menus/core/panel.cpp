@@ -498,11 +498,11 @@ void UpdateStats() {
         PowerUp_PanelYRot[1] =
             static_cast<u16>(static_cast<i32>(static_cast<f32>(static_cast<i32>(PowerUp_PanelYRot[1])) + rotation));
     }
-    f32 target = Paused == 0 && Player[0] != NULL && Player[0]->timer_d5c <= 0.0f ? 1.0f : 0.0f;
+    f32 target = Paused == 0 && Player[0] != NULL && Player[0]->hud_icon_timer <= 0.0f ? 1.0f : 0.0f;
     PowerUp_PanelPosMul[0] = SeekLinearF(PowerUp_PanelPosMul[0], target, FRAMETIME + FRAMETIME);
     const f32 frametime = FRAMETIME;
     target = 0.0f;
-    if (Paused == 0 && Player[1] != NULL && Player[1]->timer_d5c <= 0.0f)
+    if (Paused == 0 && Player[1] != NULL && Player[1]->hud_icon_timer <= 0.0f)
         target = 1.0f;
     PowerUp_PanelPosMul[1] = SeekLinearF(PowerUp_PanelPosMul[1], target, frametime + frametime);
 }

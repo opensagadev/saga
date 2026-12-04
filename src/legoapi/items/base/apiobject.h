@@ -966,12 +966,7 @@ typedef struct GameObject_s {
     f32 timer_d50;
     f32 quick_shoot_timer; // 0x0d54
     f32 torpedo_fire_cooldown;
-    union {
-        i32 pause_input_state; // 0x0d5c, cleared when entering pause
-        f32 timer_d5c;
-        f32 hud_icon_timer; // countdown controlling the portrait blink during death/drop transitions
-        f32 tag_state;      // PLAYERPACKET_s + 0x6a8, tag/input transition state
-    };
+    f32 hud_icon_timer; // 0x0d5c, countdown controlling the portrait blink during death/drop transitions
     f32 targeted_flash; // 0x0d60 .. 0x0d64
     f32 jump_variant_timer;               // 0x0d64
     f32 jump_chain_timer;                 // 0x0d68
@@ -1661,7 +1656,7 @@ DECOMP_ASSERT(offsetof(GameObject_s, platform_separation_timer) == 0xdc4,
               "GameObject platform separation timer offset");
 DECOMP_ASSERT(offsetof(GameObject_s, post_terrain_speed) == 0xdf4, "GameObject post-terrain speed offset");
 DECOMP_ASSERT(offsetof(GameObject_s, delayed_turn_timer) == 0xd40, "GameObject delayed turn timer offset");
-DECOMP_ASSERT(offsetof(GameObject_s, pause_input_state) == 0xd5c, "GameObject pause input state offset");
+DECOMP_ASSERT(offsetof(GameObject_s, hud_icon_timer) == 0xd5c, "GameObject HUD icon timer offset");
 DECOMP_ASSERT(offsetof(GameObject_s, input_toggle_hold_time) == 0xda4, "GameObject toggle hold time offset");
 DECOMP_ASSERT(offsetof(GameObject_s, flicker_time) == 0x1024, "GameObject flicker time offset");
 DECOMP_ASSERT(offsetof(GameObject_s, nearby_floor_distance) == 0xda0, "GameObject nearby-floor offset");

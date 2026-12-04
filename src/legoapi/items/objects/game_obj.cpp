@@ -1486,8 +1486,8 @@ void UpdateGameObjects(WORLDINFO_s *world) {
             object->field_0xe20 |= 0x20;
         else
             object->field_0xe20 &= ~0x20;
-        if (object->timer_d5c > 0.0f)
-            object->timer_d5c -= FRAMETIME;
+        if (object->hud_icon_timer > 0.0f)
+            object->hud_icon_timer -= FRAMETIME;
         if (object->tag_cooldown > 0.0f)
             object->tag_cooldown -= FRAMETIME;
         if (object->spawn_protection_timer > 0.0f)
