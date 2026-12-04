@@ -242,7 +242,7 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original);
 extern "C" NUMTL *NuMtlFindVariantMtlFromDesc(NUMTL *original, NUVERTEXDESCRIPTOR descriptor);
 extern "C" void NuMtlDestroy(NUMTL *mtl);
 void NuMtlInsert(NUMTL *mtl, i32 plane);
-extern "C" void NuMtlSetRenderPlane(NUMTL *mtl, i8 plane);
+extern "C" void NuMtlSetRenderPlane(NUMTL *mtl, i32 plane);
 extern "C" void NuMtlCopy(NUMTL *destination, const NUMTL *source);
 extern "C" void NuDisplayListCreateMtl(NUMTL *mtl);
 extern "C" void NuDisplayListDestroyMtl(NUMTL *mtl);
