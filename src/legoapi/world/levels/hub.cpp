@@ -239,9 +239,7 @@ extern i32 EpMiniKitCount, EpMiniKitTotal, EpCharKitCount, EpCharKitTotal, EpBui
 extern i32 EpStoryBuildUpCount, EpStoryBuildUpTotal, EpFreePlayBuildUpCount, EpFreePlayBuildUpTotal;
 extern i32 EpRedBrickCount, EpRedBrickTotal, EpGoldBrickCount, EpGoldBrickTotal, EpCompleteCount;
 
-// Retail only has the IPA-SRA clone (the unused fourth argument dropped).
-static __attribute__((noinline, noclone)) void
-Hub_DrawBonusStats(f32 alpha, i32 area, i32 episode) __asm__("_ZL18Hub_DrawBonusStatsfiii.isra.3");
+static void Hub_DrawBonusStats(f32 alpha, i32 area, i32 episode, i32);
 
 static const NUVEC Hub_PercentPos = {-26.713f, 0.7f, -48.777f};
 static const NUVEC ClipsSignOffset = {-0.114f, -0.0385f, -0.045f};
@@ -451,13 +449,7 @@ static inline HUBAREAINFO_s *Hub_FindAreaInfoByIndex(i32 area) {
     return NULL;
 }
 
-// All recovered callers use player zero and full opacity. Keeping this private
-// allows the compiler to specialize those constant arguments naturally.
-// Retail only keeps the player-one, full-alpha specialisation of the cursor
-// drawing body; its name records the partial-inlining and constprop clones.
-static __attribute__((noinline, noclone)) void
-Hub_DrawIconCursors(COLLECTION_s *collection,
-                    f32 scale) __asm__("_ZL19Hub_DrawIconCursorsP12COLLECTION_siff.part.9.constprop.51");
+static void Hub_DrawIconCursors(COLLECTION_s *collection, i32 player, f32 alpha, f32 scale);
 
 extern i16 tSELECT, tSELECTED, tSELECTING, tCONFIRMED, tYES, tNO;
 
@@ -995,7 +987,7 @@ static void Hub_MakeFreePlayList(i32 first_model, i32 second_model) {
     }
 }
 
-static void Hub_DrawBonusStats(f32 alpha, i32 area, i32 episode) {
+static void Hub_DrawBonusStats(f32 alpha, i32 area, i32 episode, i32) {
     if (episode == -1 && area != -1)
         episode = static_cast<i8>(ADataList[area].episode_index);
     if (episode != -1) {
@@ -1007,9 +999,9 @@ static void Hub_DrawBonusStats(f32 alpha, i32 area, i32 episode) {
     }
 }
 
-static void Hub_DrawIconCursors(COLLECTION_s *collection, f32 scale) {
-    const i32 player = 0;
-    const f32 alpha = 1.0f;
+static void Hub_DrawIconCursors(COLLECTION_s *collection, i32 player, f32 alpha, f32 scale) {
+    if (scale < 0.0f)
+        return;
     i32 model = MenuPacket.player_model[player];
     const i32 index = InCollectList_Index(model, collection->list, collection->count_y);
     if (index == -1)
@@ -1272,6 +1264,11 @@ void ResetIconWibble() {
     hub_icontime[3] = 0.0f;
 }
 
+static void Hub_SetPlayerModels() {
+    MenuPacket.player_model[0] = Player[0] != NULL ? Player[0]->id : -1;
+    MenuPacket.player_model[1] = Player[1] != NULL ? Player[1]->id : -1;
+}
+
 void Hub_InitFreePlaySelect(i32 area, i32 first_model, i32 second_model) {
     COLLECTION_s *collection = GetFreePlayCollection(area);
     i32 first = -1;
@@ -1288,12 +1285,12 @@ void Hub_InitFreePlaySelect(i32 area, i32 first_model, i32 second_model) {
         if (second != -1) {
             MenuPacket.player_model[0] = static_cast<i16>(first);
             MenuPacket.player_model[1] = static_cast<i16>(second);
-            goto done;
+        } else {
+            Hub_SetPlayerModels();
         }
+    } else {
+        Hub_SetPlayerModels();
     }
-    MenuPacket.player_model[0] = Player[0] != NULL ? Player[0]->id : -1;
-    MenuPacket.player_model[1] = Player[1] != NULL ? Player[1]->id : -1;
-done:
     freeplaytime = 0.0f;
     freeplaymode = 0;
     freeplayduration = 1.0f;
@@ -2302,7 +2299,7 @@ void Hub_DrawFreePlaySelect() {
                     if (bonusmodearcade != 0) {
                         Hub_DrawArcadeStats(alpha);
                     } else {
-                        Hub_DrawBonusStats(alpha, -1, hub_bonusepisode);
+                        Hub_DrawBonusStats(alpha, -1, hub_bonusepisode, 0);
                     }
                     Hub_DrawBonusModeMenu(0, alpha);
                 } else {
@@ -2404,14 +2401,14 @@ void Hub_DrawFreePlaySelect() {
             (COLLECTION_Y_HUB + offset) * NU_SIN_LUT(static_cast<i32>((freeplaytime / freeplayduration) * 16384.0f)) -
             offset;
         Collection_Draw(collection, 0.0f, y, collection->field_10, list, 1.0f, 1);
-        Hub_DrawIconCursors(collection, 1.0f);
+        Hub_DrawIconCursors(collection, 0, 1.0f, 1.0f);
         return;
     }
     if (freeplaymode == 1) {
         list[0].model_id = MenuPacket.player_model[0];
         list[1].model_id = -1;
         Collection_Draw(collection, 0.0f, COLLECTION_Y_HUB, collection->field_10, list, 1.0f, 1);
-        Hub_DrawIconCursors(collection, 1.0f);
+        Hub_DrawIconCursors(collection, 0, 1.0f, 1.0f);
         i32 status = -1, select = -1, cancel = -1;
         if (freeplay_selected[0] == 0 && freeplay_time[0] <= 0.0f) {
             select = tSELECT;
@@ -2442,7 +2439,7 @@ void Hub_DrawFreePlaySelect() {
                 alpha = 1.0f - freeplaytime / (freeplayduration - 0.1f);
             Collection_Draw(collection, 0.0f, COLLECTION_Y_HUB, collection->field_10, list, alpha, 1);
             if (!(alpha < 0.0f))
-                Hub_DrawIconCursors(collection, alpha);
+                Hub_DrawIconCursors(collection, 0, 1.0f, alpha);
         }
         return;
     }
@@ -2867,6 +2864,22 @@ static void Hub_DrawEpisodeStats(f32 phase, i32 alpha) {
     }
 }
 
+// Touch selection and the other entries share the normal menu pulse.
+static void Hub_MenuPulseColour(i32 *red, i32 *green, i32 *blue) {
+    if (!(menu_pulse <= 0.0f)) {
+        *red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulse +
+                                static_cast<u32>(MENUNORMALR) * (1.0f - menu_pulse));
+        *green = static_cast<i32>(static_cast<u32>(MENUFLASH0G) * menu_pulse +
+                                  static_cast<u32>(MENUNORMALG) * (1.0f - menu_pulse));
+        *blue = static_cast<i32>(static_cast<u32>(MENUFLASH0B) * menu_pulse +
+                                 static_cast<u32>(MENUNORMALB) * (1.0f - menu_pulse));
+    } else {
+        *red = MENUENTRYR;
+        *green = MENUENTRYG;
+        *blue = MENUENTRYB;
+    }
+}
+
 static void Hub_DrawMiniKitViewer() {
     char title[128];
     const f32 phase = hub_minikitviewer_alpha;
@@ -2942,23 +2955,12 @@ static void Hub_DrawMiniKitViewer() {
                             blue = MENUFLASH1B;
                         }
                     }
-                    goto hub_episode_colour_ready;
+                } else {
+                    Hub_MenuPulseColour(&red, &green, &blue);
                 }
-            }
-            // Touch selection and the other entries share the normal menu pulse.
-            if (!(menu_pulse <= 0.0f)) {
-                red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulse +
-                                       static_cast<u32>(MENUNORMALR) * (1.0f - menu_pulse));
-                green = static_cast<i32>(static_cast<u32>(MENUFLASH0G) * menu_pulse +
-                                         static_cast<u32>(MENUNORMALG) * (1.0f - menu_pulse));
-                blue = static_cast<i32>(static_cast<u32>(MENUFLASH0B) * menu_pulse +
-                                        static_cast<u32>(MENUNORMALB) * (1.0f - menu_pulse));
             } else {
-                red = MENUENTRYR;
-                green = MENUENTRYG;
-                blue = MENUENTRYB;
+                Hub_MenuPulseColour(&red, &green, &blue);
             }
-        hub_episode_colour_ready:
             size *= grow;
             f32 opacity = phase;
             if (!Episode_CountOpenAreas(i, -1, Game_AreaSave))
@@ -3149,7 +3151,7 @@ void Hub_DrawPanel(WORLDINFO_s *) {
                 if (SENATE_ADATA && SENATE_ADATA->index == hub_area)
                     Hub_DrawArcadeStats(hub_area_time);
                 else
-                    Hub_DrawBonusStats(hub_area_time, hub_area, -1);
+                    Hub_DrawBonusStats(hub_area_time, hub_area, -1, 0);
             } else {
                 Hub_DrawAreaStats(hub_area_time, hub_area, -1);
             }
@@ -3325,19 +3327,8 @@ void CutScenePlayer_DrawGrid(COLLECTION_s *collection, i16 *ids, float x, float 
 static void DrawEpisodesMenu(i32 selected, f32 alpha) {
     const i32 menu_level = GameMenuLevel;
     MENU *menu = &GameMenu[menu_level];
-    if (episodesmode != 0) {
-        if (episodesmode == 1) {
-            if ((hub_new_level != -1) && LDataList[hub_new_level].episode_index != -1)
-                goto draw_clips;
-        } else if (episodesmode == 2) {
-            goto draw_clips;
-        } else if (episodesmode == 3) {
-            goto draw_play;
-        } else {
-            return;
-        }
-    }
-    {
+    if (episodesmode == 0 ||
+        (episodesmode == 1 && (hub_new_level == -1 || LDataList[hub_new_level].episode_index == -1))) {
         NUVEC minimum, maximum;
         NuSpecialGetBounds(&WORLD->lev_objs[167].special, &minimum, &maximum);
         f32 dx = (maximum.x - minimum.x) * 0.35f;
@@ -3397,39 +3388,39 @@ static void DrawEpisodesMenu(i32 selected, f32 alpha) {
         memset(heights + 6, 0, 394 * sizeof(f32));
         return;
     }
-draw_clips: {
-    COLLECTION_s collection = CharacterCollection;
-    i16 clips[128];
-    const i32 all = hub_new_level == -1 || LDataList[hub_new_level].episode_index == -1;
-    collection.count_y = CutScenePlayer_CountEpisodeClips(i_episodes, all, clips);
-    collection.field_10 = 1.0f;
-    collection.count_x = 7;
-    if (episodesmode != 1 && episodestime < episodesduration)
-        alpha = (episodestime / episodesduration) * alpha;
-    CutScenePlayer_DrawGrid(&collection, clips, 0.0f, 0.05f, i_clip[i_episodes], alpha);
-    return;
-}
-draw_play: {
-    f32 fade = alpha;
-    if (episodestime < episodesduration)
-        fade = (episodestime / episodesduration) * fade;
-    const f32 time = NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f);
-    alpha = (0.15f * NU_SIN_LUT(static_cast<i32>((time + time) * 65536.0f)) + 0.85f) * fade;
-    const u8 text_alpha = static_cast<i32>(128.0f * alpha);
-    Text3DEx(TTab[tPLAY], 0.0f, -0.15f, 1.0f, HUB_EPISODESUBTITLESIZE, HUB_EPISODESUBTITLESIZE, HUB_EPISODESUBTITLESIZE,
-             0, 255, 255, 255, text_alpha);
-    DrawPanel3DObject(0.0f, 0.15f, 1.0f, 0.35f, 0.35f, 0.35f, 0, 0, 0, &WORLD->lev_objs[167].special, 0, alpha);
-    menu->item_x[0] = 0.0f;
-    menu->item_y[0] = 0.15f;
-    menu->item_width[0] = 0.175f;
-    menu->item_height[0] = 0.0f;
-    const f32 text_scale = 0.35f * 3.0f;
-    Text3DEx(">", text_scale * 0.01f, 0.15f, 1.0f, text_scale * 1.5f, text_scale, text_scale, 0, 255, 255, 255,
-             text_alpha);
-    memset(menu->item_width + 1, 0, 399 * sizeof(f32));
-    f32 *heights = GameMenu[menu_level].item_height;
-    memset(heights + 1, 0, 399 * sizeof(f32));
-}
+    if (episodesmode == 1 || episodesmode == 2) {
+        COLLECTION_s collection = CharacterCollection;
+        i16 clips[128];
+        const i32 all = hub_new_level == -1 || LDataList[hub_new_level].episode_index == -1;
+        collection.count_y = CutScenePlayer_CountEpisodeClips(i_episodes, all, clips);
+        collection.field_10 = 1.0f;
+        collection.count_x = 7;
+        if (episodesmode != 1 && episodestime < episodesduration)
+            alpha = (episodestime / episodesduration) * alpha;
+        CutScenePlayer_DrawGrid(&collection, clips, 0.0f, 0.05f, i_clip[i_episodes], alpha);
+        return;
+    }
+    if (episodesmode == 3) {
+        f32 fade = alpha;
+        if (episodestime < episodesduration)
+            fade = (episodestime / episodesduration) * fade;
+        const f32 time = NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f);
+        alpha = (0.15f * NU_SIN_LUT(static_cast<i32>((time + time) * 65536.0f)) + 0.85f) * fade;
+        const u8 text_alpha = static_cast<i32>(128.0f * alpha);
+        Text3DEx(TTab[tPLAY], 0.0f, -0.15f, 1.0f, HUB_EPISODESUBTITLESIZE, HUB_EPISODESUBTITLESIZE, HUB_EPISODESUBTITLESIZE,
+                 0, 255, 255, 255, text_alpha);
+        DrawPanel3DObject(0.0f, 0.15f, 1.0f, 0.35f, 0.35f, 0.35f, 0, 0, 0, &WORLD->lev_objs[167].special, 0, alpha);
+        menu->item_x[0] = 0.0f;
+        menu->item_y[0] = 0.15f;
+        menu->item_width[0] = 0.175f;
+        menu->item_height[0] = 0.0f;
+        const f32 text_scale = 0.35f * 3.0f;
+        Text3DEx(">", text_scale * 0.01f, 0.15f, 1.0f, text_scale * 1.5f, text_scale, text_scale, 0, 255, 255, 255,
+                 text_alpha);
+        memset(menu->item_width + 1, 0, 399 * sizeof(f32));
+        f32 *heights = GameMenu[menu_level].item_height;
+        memset(heights + 1, 0, 399 * sizeof(f32));
+    }
 }
 
 void MenuInitEpisodes(MENU_s *) {
@@ -3748,7 +3739,7 @@ void MenuDrawSelectMode(MENU_s *) {
     if (area->flags & 0x100)
         Hub_DrawSuperBonusStats(area, alpha);
     else if (area->flags & 4)
-        Hub_DrawBonusStats(alpha, -1, hub_bonusepisode);
+        Hub_DrawBonusStats(alpha, -1, hub_bonusepisode, 0);
     else
         Hub_DrawAreaStats(alpha, last_hub_area, hub_selectmode);
 
@@ -3780,25 +3771,21 @@ void MenuUpdateBonusMode(MENU_s *) {
     if (FadeSys.fade > 0.0f || MainRenderTime > 0.0f)
         return;
 
-    const f32 blip_frame_time = *reinterpret_cast<volatile const f32 *>(&FRAMETIME);
-    if (BlipL[0] > 0.0f)
-        BlipL[0] -= blip_frame_time;
-    if (BlipR[0] > 0.0f)
-        BlipR[0] -= blip_frame_time;
-    if (BlipU[0] > 0.0f)
-        BlipU[0] -= blip_frame_time;
-    if (BlipD[0] > 0.0f)
-        BlipD[0] -= blip_frame_time;
-    i32 player_up[2] = {}, player_down[2] = {};
-    if (BlipL[1] > 0.0f)
-        BlipL[1] -= blip_frame_time;
-    if (BlipR[1] > 0.0f)
-        BlipR[1] -= blip_frame_time;
-    if (BlipU[1] > 0.0f)
-        BlipU[1] -= blip_frame_time;
-    if (BlipD[1] > 0.0f)
-        BlipD[1] -= blip_frame_time;
-    i32 player_left[2] = {}, player_right[2] = {};
+    i32 player_up[2], player_down[2], player_left[2], player_right[2];
+    for (i32 player = 0; player < 2; ++player) {
+        if (BlipL[player] > 0.0f)
+            BlipL[player] -= FRAMETIME;
+        if (BlipR[player] > 0.0f)
+            BlipR[player] -= FRAMETIME;
+        if (BlipU[player] > 0.0f)
+            BlipU[player] -= FRAMETIME;
+        if (BlipD[player] > 0.0f)
+            BlipD[player] -= FRAMETIME;
+        player_up[player] = 0;
+        player_down[player] = 0;
+        player_left[player] = 0;
+        player_right[player] = 0;
+    }
 
     switch (bonusmodemode) {
         case 1:
@@ -3997,7 +3984,7 @@ void MenuDrawBonusMode(MENU_s *) {
     if (bonusmodearcade)
         Hub_DrawArcadeStats(alpha);
     else if (hub_bonusepisode != -1)
-        Hub_DrawBonusStats(alpha, -1, hub_bonusepisode);
+        Hub_DrawBonusStats(alpha, -1, hub_bonusepisode, 0);
     else
         Hub_DrawSuperBonusStats(hub_bonusarea == -1 ? NULL : &ADataList[hub_bonusarea], alpha);
 
