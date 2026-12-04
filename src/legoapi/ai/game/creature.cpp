@@ -239,16 +239,6 @@ extern i32 LevFlag[4];
 namespace {
 
     constexpr f32 kInvalidSurfaceHeight = 2000000.0f;
-
-    void SyncPlayerSpawnPosition(GameObject_s *obj) {
-        const NUVEC &position = obj->apiobj.position;
-
-        obj->apiobj.initial_position = position;
-        obj->apiobj.collision_position = position;
-        plr_lastpos = position;
-        obj->apiobj.start_position = position;
-    }
-
 } // namespace
 
 static inline PlayerAIFlagBits *PlayerAIFlags(u8 *object, i32 offset) {
@@ -1070,11 +1060,11 @@ void ResetCharacterIdle(GameObject_s *object, i32 mode, i32 animation) {
     object->idle_animation_time = 0.0f;
 
     CHARACTERMODEL_s *model = object->apiobj.character_model;
-    CHARACTERANIM_s *animation_info;
+    ANIMLIST_s *animation_info;
     i32 repetitions;
     // The signed > 0 test (rather than != 0) keeps the retail branch layout.
     if (model->model_data_b[object->idle_animation] != NULL &&
-        (animation_info = static_cast<CHARACTERANIM_s *>(model->model_data_a[object->idle_animation]),
+        (animation_info = static_cast<ANIMLIST_s *>(model->model_data_a[object->idle_animation]),
          repetitions = static_cast<u8>(animation_info->minimum_repetitions)) > 0) {
         const i32 maximum = static_cast<u8>(animation_info->maximum_repetitions);
         if (repetitions < maximum) {
@@ -1106,7 +1096,7 @@ static void NewCharacterIdle(GameObject_s *object, i32 default_idle) {
         if (model->model_data_b[animation] == NULL) {
             continue;
         }
-        CHARACTERANIM_s *info = static_cast<CHARACTERANIM_s *>(model->model_data_a[animation]);
+        ANIMLIST_s *info = static_cast<ANIMLIST_s *>(model->model_data_a[animation]);
         if ((info->flags & 0x10) == 0) {
             continue;
         }
@@ -1132,8 +1122,8 @@ static void NewCharacterIdle(GameObject_s *object, i32 default_idle) {
         object->idle_animation = static_cast<i16>(candidates[0]);
     }
 
-    CHARACTERANIM_s *info =
-        static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[object->idle_animation]);
+    ANIMLIST_s *info =
+        static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[object->idle_animation]);
     i32 repetitions = static_cast<u8>(info->minimum_repetitions);
     if (repetitions == 0) {
         repetitions = 1;
@@ -1145,7 +1135,7 @@ static void NewCharacterIdle(GameObject_s *object, i32 default_idle) {
     }
     object->previous_idle_animation = object->idle_animation;
     if (repetitions > 1 &&
-        (static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[object->idle_animation])->flags &
+        (static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[object->idle_animation])->flags &
          2) == 0) {
         repetitions = 1;
     }
@@ -1854,11 +1844,13 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
         restore_hitpoints = obj->field_0x7a5 == 0x2b;
 
     if (reset_moves != 0) {
-        if (position == NULL) {
-            position = Player_StartPos(obj);
-        }
         if (position != NULL) {
             obj->apiobj.position = *position;
+        } else {
+            const NUVEC *start_position = Player_StartPos(obj);
+            if (start_position != NULL) {
+                obj->apiobj.position = *start_position;
+            }
         }
 
         if (obj->apiobj.field_0x27c != -1) {
@@ -1866,7 +1858,10 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
         }
 
         ResetPlayerMoves(obj);
-        SyncPlayerSpawnPosition(obj);
+        obj->apiobj.initial_position = obj->apiobj.position;
+        obj->apiobj.collision_position = obj->apiobj.position;
+        plr_lastpos = obj->apiobj.position;
+        obj->apiobj.start_position = obj->apiobj.position;
 
         obj->reset_velocity = v000;
         obj->apiobj.velocity = v000;
@@ -1892,10 +1887,11 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
             }
             ComplexSockPosition(WORLD->sock_sys, &obj->apiobj.position, -1, -1, &obj->sock_position);
             ComplexSockAngles(&obj->sock_angles);
-            if (obj->apiobj.field_0x27c < 2 && obj->sock_position.location.sock != -1) {
+            const i8 sock_index = obj->sock_position.location.sock;
+            if (obj->apiobj.field_0x27c < 2 && sock_index != -1) {
                 if (!(BONUS_GUNSHIP_ADATA != NULL && BONUS_GUNSHIP_ADATA == WORLD->area)) {
                     if (BATTLEOVERCORUSCANT_ADATA != NULL && BATTLEOVERCORUSCANT_ADATA == WORLD->area) {
-                        SOCK *sock = &WORLD->sock_sys->sock[obj->sock_position.location.sock];
+                        SOCK *sock = &WORLD->sock_sys->sock[sock_index];
                         if ((sock->flags & SOCK_FLAG_MISSING_C_OR_D) == 0) {
                             obj->apiobj.position = obj->sock_position.midpoint;
                             if (Player[0] != NULL && Player[0]->apiobj.player_controlled && Player[1] != NULL &&
@@ -1906,7 +1902,10 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
                                 NuVecScale(&offset, &offset, side);
                                 NuVecAdd(&obj->apiobj.position, &obj->apiobj.position, &offset);
                             }
-                            SyncPlayerSpawnPosition(obj);
+                            obj->apiobj.initial_position = obj->apiobj.position;
+                            obj->apiobj.collision_position = obj->apiobj.position;
+                            plr_lastpos = obj->apiobj.position;
+                            obj->apiobj.start_position = obj->apiobj.position;
                         }
                         snap_to_surface = 0;
                     }
@@ -1921,15 +1920,14 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
             }
         }
 
-        u8 player_index = static_cast<u8>(obj->apiobj.field_0x27c);
-        if (player_index > 7) {
+        i32 player_index = obj->apiobj.field_0x27c;
+        if (static_cast<u8>(player_index) > 7) {
             player_index = obj->apiobj.field_0x289;
         }
-        player_index &= 7;
 
         const u16 facing = static_cast<u16>(PlayerStart[player_index].angle);
-        obj->apiobj.roll_angle = 0;
         obj->apiobj.pitch_angle = 0;
+        obj->apiobj.roll_angle = 0;
         obj->apiobj.movement_facing_angle = facing;
         obj->apiobj.facing_angle = facing;
         obj->apiobj.field_0x276 = facing;
@@ -1953,7 +1951,10 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
         if (snap_to_surface == 0 || (obj->apiobj.character_data->model_flags & 0x2000) != 0) {
             if (surface_y != kInvalidSurfaceHeight) {
                 obj->apiobj.position.y = surface_y;
-                SyncPlayerSpawnPosition(obj);
+                obj->apiobj.initial_position = obj->apiobj.position;
+                obj->apiobj.collision_position = obj->apiobj.position;
+                plr_lastpos = obj->apiobj.position;
+                obj->apiobj.start_position = obj->apiobj.position;
             }
         } else {
             SetObjOnSurface(obj, 0);
@@ -1967,13 +1968,11 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
             obj->field_0xe38 = 4;
         }
         if ((ResetBits & 8) != 0) {
-            const i32 progress_index = static_cast<i8>(obj->apiobj.field_0x27c);
-            if (progress_index >= 0 && progress_index < 8) {
-                if (PlayerProgress[progress_index].field_0xb != 0) {
-                    obj->field_0xe31 = 1;
-                }
-                obj->field_0xe38 = PlayerProgress[progress_index].field_0x9;
+            const i32 progress_index = obj->apiobj.field_0x27c;
+            if (PlayerProgress[progress_index].field_0xb != 0) {
+                obj->field_0xe31 = 1;
             }
+            obj->field_0xe38 = PlayerProgress[progress_index].field_0x9;
         }
 
         ResetPlayerAI(obj);
@@ -2006,9 +2005,11 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
     obj->apiobj.field_0x287 = 0;
     obj->field_0xe36 = 0;
     obj->apiobj.field_0x285 = 0;
-    obj->apiobj.field_0x1f8 &= 0xfa83;
-    obj->apiobj.field_0x1fa &= static_cast<u8>(~2u);
-    obj->apiobj.field_0x1f4 &= ~0x100u;
+    obj->apiobj.flags_low &= 0x83;
+    obj->apiobj.flags_high &= 0xfa;
+    obj->apiobj.ignore_antinodes = 0;
+    obj->apiobj.field_0x1f4 |= 0x100u;
+    obj->apiobj.field_0x1f4 ^= 0x100u;
     obj->reset_lighting = 1;
     obj->field_0xe21_bit7 = 1;
 }
@@ -3302,7 +3303,7 @@ void AnimatePlayer(GameObject_s *object) {
         CHARACTERMODEL_s *current_model = object->apiobj.character_model;
         const f32 start =
             static_cast<f32>(phase) *
-                (0.3f * static_cast<CHARACTERANIM_s *>(current_model->model_data_a[0x5f])->playback_rate) +
+                (0.3f * static_cast<ANIMLIST_s *>(current_model->model_data_a[0x5f])->playback_rate) +
             1.0f;
         if (NuAnimEndFrame(current_model->model_data_b[0x5f]) > start)
             *time = start;
@@ -3634,7 +3635,7 @@ static void DrawCharacterAttachments(GameObject_s *object, NUMTX *joint_matrices
         return;
     i32 current_animation = CurrentAnim(&object->apiobj.anim_packet);
     CHARACTERMODEL_s *model = object->apiobj.character_model;
-    CHARACTERANIM_s *configuration = static_cast<CHARACTERANIM_s *>(model->model_data_a[current_animation]);
+    ANIMLIST_s *configuration = static_cast<ANIMLIST_s *>(model->model_data_a[current_animation]);
     if (configuration != NULL && (configuration->misc_flags & 8) != 0)
         return;
     i32 locator = object->apiobj.character_data->game_character->extra_character_locator;
@@ -3818,6 +3819,16 @@ GameObject_s *GetOtherActivePlayer(GameObject_s *object) {
     return NULL;
 }
 
+// Replaces the first layer of `from` present in the mask with the matching layer of `to`.
+static u32 SwapSpecialLayer(u32 mask, const SPECIAL_LAYER_s *from, const SPECIAL_LAYER_s *to, i32 count) {
+    for (i32 i = 0; i < count; i++) {
+        if ((mask & from[i].mask) != 0) {
+            return (mask & ~from[i].mask) | to[i].mask;
+        }
+    }
+    return mask;
+}
+
 // Shares the original translation-unit-local layer table with FixUpLayers.
 u32 AdjustLayerBits(u32 mask, GameObject_s *object) {
     GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
@@ -3836,61 +3847,30 @@ u32 AdjustLayerBits(u32 mask, GameObject_s *object) {
         if ((suit->flags & 4) != 0) {
             mask = (mask & ~cape) | SpecialLayer[0].mask;
             mask = (mask & ~SpecialLayer[3].mask) | SpecialLayer[5].mask;
-            if ((mask & SpecialLayer[20].mask) != 0)
-                mask = (mask & ~SpecialLayer[20].mask) | SpecialLayer[24].mask;
-            else if ((mask & SpecialLayer[21].mask) != 0)
-                mask = (mask & ~SpecialLayer[21].mask) | SpecialLayer[25].mask;
+            mask = SwapSpecialLayer(mask, &SpecialLayer[20], &SpecialLayer[24], 2);
             mask = (mask & ~SpecialLayer[17].mask) | SpecialLayer[19].mask;
         } else if ((suit->flags & 2) != 0) {
             mask &= ~cape;
         } else if ((suit->flags & 8) != 0) {
             mask = (mask & ~cape) | SpecialLayer[1].mask | SpecialLayer[7].mask;
             mask = (mask & ~SpecialLayer[3].mask) | SpecialLayer[4].mask;
-            if ((mask & SpecialLayer[20].mask) != 0)
-                mask = (mask & ~SpecialLayer[20].mask) | SpecialLayer[22].mask;
-            else if ((mask & SpecialLayer[21].mask) != 0)
-                mask = (mask & ~SpecialLayer[21].mask) | SpecialLayer[23].mask;
+            mask = SwapSpecialLayer(mask, &SpecialLayer[20], &SpecialLayer[22], 2);
             mask = (mask & ~SpecialLayer[17].mask) | SpecialLayer[18].mask;
-            if ((mask & SpecialLayer[8].mask) != 0)
-                mask = (mask & ~SpecialLayer[8].mask) | SpecialLayer[14].mask;
-            else if ((mask & SpecialLayer[9].mask) != 0)
-                mask = (mask & ~SpecialLayer[9].mask) | SpecialLayer[15].mask;
-            else if ((mask & SpecialLayer[10].mask) != 0)
-                mask = (mask & ~SpecialLayer[10].mask) | SpecialLayer[16].mask;
+            mask = SwapSpecialLayer(mask, &SpecialLayer[8], &SpecialLayer[14], 3);
         } else if ((suit->flags & 1) != 0) {
             mask |= SpecialLayer[2].mask;
-            if ((mask & SpecialLayer[8].mask) != 0)
-                mask = (mask & ~SpecialLayer[8].mask) | SpecialLayer[11].mask;
-            else if ((mask & SpecialLayer[9].mask) != 0)
-                mask = (mask & ~SpecialLayer[9].mask) | SpecialLayer[12].mask;
-            else if ((mask & SpecialLayer[10].mask) != 0)
-                mask = (mask & ~SpecialLayer[10].mask) | SpecialLayer[13].mask;
+            mask = SwapSpecialLayer(mask, &SpecialLayer[8], &SpecialLayer[11], 3);
         }
     } else if (suit != NULL && object->id == id_ROBIN) {
         if ((suit->flags & 0x10) != 0) {
             mask = (mask & ~(hair | cape)) | SpecialLayer[27].mask;
-            if ((mask & SpecialLayer[30].mask) != 0)
-                mask = (mask & ~SpecialLayer[30].mask) | SpecialLayer[39].mask;
-            else if ((mask & SpecialLayer[31].mask) != 0)
-                mask = (mask & ~SpecialLayer[31].mask) | SpecialLayer[40].mask;
-            else if ((mask & SpecialLayer[32].mask) != 0)
-                mask = (mask & ~SpecialLayer[32].mask) | SpecialLayer[41].mask;
+            mask = SwapSpecialLayer(mask, &SpecialLayer[30], &SpecialLayer[39], 3);
         } else if ((suit->flags & 0x40) != 0) {
             mask = (mask & ~cape) | SpecialLayer[26].mask;
-            if ((mask & SpecialLayer[30].mask) != 0)
-                mask = (mask & ~SpecialLayer[30].mask) | SpecialLayer[36].mask;
-            else if ((mask & SpecialLayer[31].mask) != 0)
-                mask = (mask & ~SpecialLayer[31].mask) | SpecialLayer[37].mask;
-            else if ((mask & SpecialLayer[32].mask) != 0)
-                mask = (mask & ~SpecialLayer[32].mask) | SpecialLayer[38].mask;
+            mask = SwapSpecialLayer(mask, &SpecialLayer[30], &SpecialLayer[36], 3);
         } else if ((suit->flags & 0x20) != 0) {
             mask = (mask & ~cape) | SpecialLayer[28].mask;
-            if ((mask & SpecialLayer[30].mask) != 0)
-                mask = (mask & ~SpecialLayer[30].mask) | SpecialLayer[33].mask;
-            else if ((mask & SpecialLayer[31].mask) != 0)
-                mask = (mask & ~SpecialLayer[31].mask) | SpecialLayer[34].mask;
-            else if ((mask & SpecialLayer[32].mask) != 0)
-                mask = (mask & ~SpecialLayer[32].mask) | SpecialLayer[35].mask;
+            mask = SwapSpecialLayer(mask, &SpecialLayer[30], &SpecialLayer[33], 3);
         } else if ((suit->flags & 0x80) != 0) {
             mask = (mask & ~cape) | SpecialLayer[29].mask;
         }

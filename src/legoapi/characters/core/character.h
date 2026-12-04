@@ -34,7 +34,7 @@ extern "C" i16 id_MACEWINDU;
 extern "C" i16 id_C3PO;
 extern "C" i16 id_TC14;
 extern "C" i16 id_LUKESKYWALKERDAGOBAH;
-i32 RedirectAnim(char *path, ANIMREDIRECT *redirects, ANIMLIST_s *animation_list, char *directory);
+i32 RedirectAnim(char *directory, ANIMREDIRECT *redirects, ANIMLIST_s *animation, char *path);
 struct BLADE_s {
     i16 model;
     i16 glow_model;
@@ -71,7 +71,7 @@ typedef f32 CHARACTERGOALSPEEDFN(struct APIOBJECT_s *object);
 typedef i32 CHARACTERTYPEIDFN(char *name);
 typedef f32 CHARACTERDISTANCEFN(i32 character_type);
 
-struct CHARACTERANIM_s {
+struct ANIMLIST_s {
     char *name;
     u32 flags;
     union {
@@ -108,11 +108,11 @@ struct CHARACTERANIM_s {
     u8 field_0x4b;
 };
 
-DECOMP_ASSERT(sizeof(CHARACTERANIM_s) == 0x4c, "CHARACTERANIM_s size");
-DECOMP_ASSERT(offsetof(CHARACTERANIM_s, blend_in_time) == 0x10, "CHARACTERANIM_s blend-in offset");
-DECOMP_ASSERT(offsetof(CHARACTERANIM_s, playback_rate) == 0x18, "CHARACTERANIM_s playback-rate offset");
-DECOMP_ASSERT(offsetof(CHARACTERANIM_s, root_translation) == 0x3c, "CHARACTERANIM_s root translation offset");
-DECOMP_ASSERT(offsetof(CHARACTERANIM_s, misc_flags) == 0x48, "CHARACTERANIM_s misc-flags offset");
+DECOMP_ASSERT(sizeof(ANIMLIST_s) == 0x4c, "ANIMLIST_s size");
+DECOMP_ASSERT(offsetof(ANIMLIST_s, blend_in_time) == 0x10, "ANIMLIST_s blend-in offset");
+DECOMP_ASSERT(offsetof(ANIMLIST_s, playback_rate) == 0x18, "ANIMLIST_s playback-rate offset");
+DECOMP_ASSERT(offsetof(ANIMLIST_s, root_translation) == 0x3c, "ANIMLIST_s root translation offset");
+DECOMP_ASSERT(offsetof(ANIMLIST_s, misc_flags) == 0x48, "ANIMLIST_s misc-flags offset");
 
 enum CHARACTER_ANIMATION_CONFIG_FLAGS : u32 {
     CHARACTER_ANIMATION_FLAG_CYCLING = 0x00000002,
@@ -485,7 +485,7 @@ struct characterdata_s { /* PlaceHolder Structure */
     u32 model_flags;
     char *dir;
     char *file;
-    CHARACTERANIM_s *animations;
+    ANIMLIST_s *animations;
     undefined2 field5_0x14;
     undefined field6_0x16;
     undefined field7_0x17;

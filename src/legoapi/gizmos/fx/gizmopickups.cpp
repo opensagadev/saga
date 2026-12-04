@@ -695,8 +695,7 @@ static void GizmoPickups_StoreProgress(void *world_ptr, void *, void *progress_p
         memset(progress->activated, 0, sizeof(progress->activated));
     }
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
-    if (progress == NULL || world == NULL || world->gizmo_pickup_sys == NULL ||
-        world->gizmo_pickup_sys->pickups == NULL) {
+    if (progress == NULL || world == NULL || world->gizmo_pickup_sys->pickups == NULL) {
         return;
     }
 

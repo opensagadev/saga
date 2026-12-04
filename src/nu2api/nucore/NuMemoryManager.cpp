@@ -1122,37 +1122,36 @@ u32 NuMemoryManager::CalculateFreeBytes() {
 }
 
 NuMemoryManager::FreeHeader *NuMemoryManager::FindLargestFragment() {
-    FreeHeader *frag;
+    FreeHeader *frag = NULL;
 
     if ((m_flags & MEM_MANAGER_IN_ERROR_STATE) != 0) {
-        return NULL;
+        return frag;
     }
 
     pthread_mutex_lock(&this->mutex);
 
-    for (i32 i = 0x15; i >= 0; i--) {
+    for (i32 i = 0x15; i >= 0 && frag == NULL; i--) {
         FreeHeader *header = &this->large_bins[i];
 
-        do {
-            frag = header;
+        while (header->next != NULL) {
             header = header->next;
-        } while (header != NULL);
+        }
 
-        if (BLOCK_SIZE(frag->block_header.value) != 0) {
-            goto done;
+        if (BLOCK_SIZE(header->block_header.value) != 0) {
+            frag = header;
         }
     }
 
-    for (i32 i = 0xff; i >= 0; i--) {
-        frag = this->small_bins[i].next;
+    if (frag == NULL) {
+        for (i32 i = 0xff; i >= 0; i--) {
+            frag = this->small_bins[i].next;
 
-        if (frag == NULL) {
-            continue;
+            if (frag != NULL) {
+                break;
+            }
         }
-        break;
     }
 
-done:
     pthread_mutex_unlock(&this->mutex);
 
     return frag;

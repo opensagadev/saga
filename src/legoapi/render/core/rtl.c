@@ -1584,12 +1584,12 @@ static void RefreshUI() {
                 break;
             case 3:
                 eduiMenuHighlight(type_menu, pointflicker_item);
-                flicker_item->data_ptr = flicker_menu;
+                flicker_item->data = (i32)flicker_menu;
                 flicker_item->disabled = 0;
                 break;
             case 6:
                 eduiMenuHighlight(type_menu, pointblend_item);
-                flicker_item->data_ptr = flicker_menu;
+                flicker_item->data = (i32)flicker_menu;
                 flicker_item->disabled = 0;
                 break;
             case 4:
@@ -1603,7 +1603,7 @@ static void RefreshUI() {
                 break;
             case 8:
                 eduiMenuHighlight(type_menu, jonflicker_item);
-                flicker_item->data_ptr = jonflicker_menu;
+                flicker_item->data = (i32)jonflicker_menu;
                 flicker_item->disabled = 0;
                 break;
             default:

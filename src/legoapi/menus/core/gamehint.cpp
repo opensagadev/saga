@@ -159,12 +159,12 @@ static i32 PlayerButton_UpdateHint(HINT_s *hint) {
     if (WORLD == NULL || WORLD->area == HUB_ADATA || VehicleArea != 0)
         return 0;
     switch (hint->control_mode_ids[0]) {
-        case 0x5f4:
-            if (FreePlay == 0)
-                return 1;
-            break;
         case 0x5f5:
             if (FreePlay != 0)
+                return 1;
+            break;
+        case 0x5f4:
+            if (FreePlay == 0)
                 return 1;
             break;
     }
@@ -293,7 +293,7 @@ static i32 AutoJump_UpdateHint(HINT_s *hint) {
 }
 
 f32 CurrentHintButtonScale() {
-    return __builtin_fabsf(NuSinf(GlobalTimer.time_elapsed * 3.0f)) * 0.45f + 1.0f;
+    return NuFabs(NuSinf(GlobalTimer.time_elapsed * 3.0f)) * 0.45f + 1.0f;
 }
 
 f32 CurrentHintAlpha() {
@@ -465,8 +465,7 @@ void MenuUpdateHints(MENU_s *menu) {
         if (updatehints_target_y[MechInputTouchSystem::s_baseControlMode] > 0)
             --updatehints_target_y[MechInputTouchSystem::s_baseControlMode];
     } else if (menu->down_pressed != 0) {
-        i32 &target = updatehints_target_y[MechInputTouchSystem::s_baseControlMode];
-        target = static_cast<i32>(static_cast<u32>(target) + 1U);
+        ++updatehints_target_y[MechInputTouchSystem::s_baseControlMode];
     }
 
     const i32 mode = MechInputTouchSystem::s_baseControlMode;
@@ -496,7 +495,7 @@ void MenuDrawHints(MENU_s *menu) {
     const u8 blue =
         static_cast<u8>(static_cast<i32>(HintRGB[2][2] + ((HintRGB[2][2] + 255.0f) * 0.5f - HintRGB[2][2]) * pulse));
     if (MenuAlpha < 1.0f) {
-        const f32 start_x = -1.0f - (1.0f - __builtin_fabsf(icon_x));
+        const f32 start_x = -1.0f - (1.0f - NuFabs(icon_x));
         icon_x = start_x + (icon_x - start_x) * NU_SIN_LUT(static_cast<i32>(MenuAlpha * 16384.0f));
     }
     const f32 scroll = -0.35f * updatehints_current_y[MechInputTouchSystem::s_baseControlMode];

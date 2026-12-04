@@ -216,15 +216,13 @@ static void HatMachine_SetVisibility(GIZMO *gizmo, i32 visible) {
     }
 
     HATMACHINE *machine = static_cast<HATMACHINE *>(gizmo->object);
-    const u8 was_visible = machine->progress_state1;
+    const i32 was_visible = machine->progress_state1;
     machine->progress_state1 = visible != 0;
 
-    if (machine->progress_state1 != 0) {
-        if (was_visible == 0) {
-            machine->platform_id = NewPlatPickupInst(machine, HATMACHINE_PLATFORM_COLLISION);
-            PlatInstRotate(machine->platform_id, 1);
-        }
-    } else if (was_visible != 0) {
+    if (machine->progress_state1 != 0 && was_visible == 0) {
+        machine->platform_id = NewPlatPickupInst(&machine->matrix, HATMACHINE_PLATFORM_COLLISION);
+        PlatInstRotate(machine->platform_id, 1);
+    } else if (machine->progress_state1 == 0 && was_visible != 0) {
         DeletePlatinst(machine->platform_id);
     }
 }
@@ -358,9 +356,11 @@ static void HatMachine_Activate(GIZMO *gizmo, i32 enabled) {
     HATMACHINE *machine = static_cast<HATMACHINE *>(gizmo->object);
     if (enabled != 0) {
         machine->progress_state0 = 1;
-        HatMachine_Reset(machine);
     } else {
         machine->progress_state0 = 0;
+    }
+    if (enabled != 0) {
+        HatMachine_Reset(machine);
     }
 }
 
