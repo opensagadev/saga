@@ -1927,13 +1927,14 @@ void LoadAreaCharacters() {
                 } else if (CharacterDataLoad != 0 && icon_time > 0.0f && icon_time < icons_end_time) {
                     const f32 wobble = wobble_sin * 0.15f;
                     const bool widescreen = Game_OptionsSave != NULL && Game_OptionsSave->widescreen != 0;
+                    const f32 first_x = widescreen ? -0.106875f : -0.1425f;
                     const f32 icon_travel = widescreen ? 0.406875f : 0.4425f;
-                    const f32 icon_x = widescreen ? 0.106875f : 0.1425f;
                     const f32 icon_scale = widescreen ? 0.35f : 0.4f;
+                    const f32 second_x = widescreen ? 0.106875f : 0.1425f;
 
                     if (icon_time < icon_end_time) {
                         f32 alpha = 1.0f;
-                        f32 x = -icon_x;
+                        f32 x = first_x;
                         if (!(icon_time >= 0.6f)) {
                             const f32 progress = icon_time / 0.6f;
                             const i32 angle = static_cast<i32>(progress * 16384.0f);
@@ -1950,7 +1951,7 @@ void LoadAreaCharacters() {
                     const f32 second_time = icon_time - 0.25f;
                     if (!(second_time <= 0.0f) && second_time < icon_end_time) {
                         f32 alpha = 1.0f;
-                        f32 x = icon_x;
+                        f32 x = second_x;
                         if (!(second_time >= 0.6f)) {
                             const f32 progress = second_time / 0.6f;
                             const i32 angle = static_cast<i32>(progress * 16384.0f);
