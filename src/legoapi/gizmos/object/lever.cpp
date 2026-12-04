@@ -43,7 +43,7 @@ struct LEVERPROGRESS {
 
 DECOMP_ASSERT(sizeof(LEVERPROGRESS) == 0xc, "LEVER progress ABI");
 
-LEVER_CONFIG LeverSys = {0x55, 0};
+LEVER_CONFIG LeverSys = {0x55};
 
 extern "C" u8 show_lever_hint;
 

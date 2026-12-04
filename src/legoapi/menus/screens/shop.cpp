@@ -178,7 +178,7 @@ static f32 scale3 = 0.0f;
 static f32 scale4 = 0.0f;
 static f32 subpush[3] = {};
 static i32 moveitems = 0;
-NUVEC selectedoff = {};
+NUVEC selectedoff = {-0.08f, 0.0f, -0.12f};
 void *shopcutsceneplayer = NULL;
 
 f32 ShopLockedScale = 0.0f;
@@ -1927,7 +1927,7 @@ void DrawCodeMenu3D() {
         DrawItem(&codeblank, &CodePos[i], scale, 1.0f, push, 0, angle, 0);
         DrawItem(&atoz0to9icon[letters[i]], &CodePos[i], scale, 1.0f, push, 0, angle, 0);
     }
-    static f32 arrowbing;
+    static f32 arrowbing = 0.5f;
     arrowbing = 0.5f * NuTrigTable[(static_cast<i32>(inoutscale * 32768.0f) >> 1) & 0x7fff];
     f32 scale = inoutscale * 0.76f;
     Draw3DObject(WORLD, 317, &CodePos[6], 0, shelfang, 0, scale, scale, scale, 2);

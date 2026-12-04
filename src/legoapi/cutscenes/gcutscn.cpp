@@ -293,7 +293,7 @@ extern "C" {
 struct ani3_animheader_s;
 
 extern "C" {
-    i32 NuGCutAudioStream = 0;
+    i32 NuGCutAudioStream = -1;
 }
 
 extern "C" {

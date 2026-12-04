@@ -448,7 +448,7 @@ f32 smarttextex_longestwidth;
 i32 smarttext_fwn;
 static i32 followon_line;
 static u32 current_rgba = 0x80808080;
-i32 apitext_half_rgb;
+i32 apitext_half_rgb = 1;
 u8 text_preset_b[10] = {128, 0, 0, 128, 128, 128, 0, 0, 0, 0};
 u8 text_preset_g[10] = {128, 0, 128, 0, 128, 0, 128, 96, 0, 0};
 u8 text_preset_r[10] = {128, 128, 0, 0, 0, 128, 128, 128, 0, 0};

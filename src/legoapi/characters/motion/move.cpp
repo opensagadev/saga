@@ -664,9 +664,8 @@ extern "C" i16 id_LANDSPEEDER;
 
 i32 PODSPRINTDEB = 117;
 
-// These pod tuning values are zero-initialized in the original image.
-f32 PosSeekPitch[2];
-f32 PODBOOSTHEIGHT;
+f32 PosSeekPitch[2] = {1.0f, 1.0f};
+f32 PODBOOSTHEIGHT = 1.0f;
 
 f32 zam_smoke_rate = 10.0f;
 f32 test_hoverheight;

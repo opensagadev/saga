@@ -75,7 +75,7 @@ f32 COINTOTAL_COINDX = 0.05f;
 f32 COINTOTAL_SCOREDY = -0.005f;
 i32 cointotal_i_obj[2] = {187, 187};
 
-f32 TimerAlpha = 0.0f;
+f32 TimerAlpha = 1.0f;
 f32 TimerScale = 1.0f;
 
 namespace {

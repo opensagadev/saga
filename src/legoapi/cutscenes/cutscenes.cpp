@@ -124,7 +124,8 @@
 #include "nu2api/numath/nuvu0.h"
 
 extern i32 CUTCAMONLY;
-CUTSCENESYS *CutSceneSys;
+static CUTSCENESYS CutSceneSys_Default = {-1, -1, -1, 0xff};
+CUTSCENESYS *CutSceneSys = &CutSceneSys_Default;
 
 static u8 CutBlobShadowAlpha;
 static f32 CutBlobShadowFadeNear;

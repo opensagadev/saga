@@ -2470,13 +2470,13 @@ i32 noscenespecials = 0;
 i32 DRAWBGLOAD = 0;
 u16 PowerUp_PanelYRot[2] = {0, 0};
 f32 PowerUp_PanelPosMul[2] = {0.0f, 0.0f};
-f32 POWERUPOBJSIZE = 0.0f;
-f32 REDBRICKPOSX = 0.0f;
+f32 POWERUPOBJSIZE = 0.25f;
+f32 REDBRICKPOSX = 0.725f;
 f32 REDBRICKPOSY = -0.5f;
 f32 REDBRICKPOS2X = 1.25f;
-f32 REDBRICKPOS2Y = 0.0f;
+f32 REDBRICKPOS2Y = -1.255f;
 i32 Arcade_Points[2] = {0};
-f32 BOSSICONY = 0.0f;
+f32 BOSSICONY = 0.6125f;
 i32 FPSDISPLAY = 0;
 i32 ShowPlayerCoordinate = 0;
 

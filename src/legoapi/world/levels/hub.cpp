@@ -256,8 +256,8 @@ extern i32 EpRedBrickCount, EpRedBrickTotal, EpGoldBrickCount, EpGoldBrickTotal,
 
 static void Hub_DrawBonusStats(f32 alpha, i32 area, i32 episode, i32);
 
-static const NUVEC Hub_PercentPos = {-26.713f, 0.7f, -48.777f};
-static const NUVEC ClipsSignOffset = {-0.114f, -0.0385f, -0.045f};
+static NUVEC Hub_PercentPos = {-26.713f, 0.7f, -48.777f};
+static NUVEC ClipsSignOffset = {-0.114f, -0.0385f, -0.045f};
 
 static inline void Hub_SetStatsTextMtx(NUMTX *mtx, i32 angle) {
     const f32 cosine = NU_COS_LUT(angle);
@@ -2714,7 +2714,7 @@ void Hub_Draw3D(WORLDINFO_s *world) {
         sign_mtx = *NuSpecialGetDrawMtx(special);
         NUVEC direction;
         memcpy(&direction, reinterpret_cast<const byte *>(&sign_mtx) + offsetof(NUMTX, m20), sizeof(direction));
-        NuMtxSetTranslation(&sign_mtx, const_cast<NUVEC *>(&ClipsSignOffset));
+        NuMtxSetTranslation(&sign_mtx, &ClipsSignOffset);
         NuMtxRotateY(&sign_mtx, NuAtan2D(direction.x, direction.z) + NUANG_90DEG);
         NuMtxTranslate(&sign_mtx, NuSpecialGetDrawPos(special));
         Draw3DObjectMtx(world, 316, &sign_mtx);
@@ -2752,7 +2752,7 @@ void Hub_Draw3D(WORLDINFO_s *world) {
 
         NUMTX text_mtx;
         Hub_SetStatsTextMtx(&text_mtx, angle);
-        NuMtxTranslate(&text_mtx, const_cast<NUVEC *>(&Hub_PercentPos));
+        NuMtxTranslate(&text_mtx, &Hub_PercentPos);
         text_mtx.m31 += bob;
 
         NuQFntPushPrintMode(NUQFNT_CSMODE_ABSOLUTE);
@@ -2769,7 +2769,7 @@ void Hub_Draw3D(WORLDINFO_s *world) {
         Text_MakeTime(Game.gameplay_seconds, 1, 1, 1, text);
         Text_LocaliseDecimalPoint(text);
         Hub_SetStatsTextMtx(&text_mtx, angle);
-        NuMtxTranslate(&text_mtx, const_cast<NUVEC *>(&Hub_PercentPos));
+        NuMtxTranslate(&text_mtx, &Hub_PercentPos);
         text_mtx.m31 += bob;
         text_mtx.m31 += 0.16f;
 

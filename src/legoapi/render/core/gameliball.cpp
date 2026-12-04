@@ -229,7 +229,7 @@ extern "C" {
     f32 panelglobaltime = 0.0f;
     f32 renderglobaltime = 0.0f;
     f32 renderpanelglobaltime = 0.0f;
-    f32 timeincrement = 0.0f;
+    f32 timeincrement = 1.0f / 60.0f;
     i32 globalframes = 0;
     i32 update_debris_enabled = 1;
     i32 processdeb = 0;
@@ -1530,7 +1530,7 @@ extern "C" {
     f32 edgra_global_fadein = 15.0f, edgra_global_fadeout = 25.0f;
     extern i32 edpp_copy_mode, edpp_copyrotz, edpp_copyroty, edpp_copy_source_count, edpp_copy_enclosed;
     extern NUMTL *edpp_mtl, *edpp_boxmtl;
-    i32 edbits_particle_level_page;
+    i32 edbits_particle_level_page = 2;
 }
 
 extern EdEnumControl::Item OpenClosedItems[3];
