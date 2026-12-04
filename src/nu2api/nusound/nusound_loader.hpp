@@ -15,8 +15,8 @@ class NuThreadEvent {
   public:
     pthread_mutex_t mutex;
     pthread_cond_t cond;
-    volatile bool a;
-    volatile bool b;
+    bool a;
+    bool b;
 
     NuThreadEvent() {
         pthread_mutex_init(&mutex, NULL);
@@ -27,6 +27,20 @@ class NuThreadEvent {
     ~NuThreadEvent() {
         pthread_mutex_destroy(&mutex);
         pthread_cond_destroy(&cond);
+    }
+
+    void Set() {
+        pthread_mutex_lock(&mutex);
+        if (!a) {
+            bool broadcast = b;
+            a = true;
+            if (broadcast) {
+                pthread_cond_broadcast(&cond);
+            } else {
+                pthread_cond_signal(&cond);
+            }
+        }
+        pthread_mutex_unlock(&mutex);
     }
 };
 
