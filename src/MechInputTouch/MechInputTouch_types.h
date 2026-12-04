@@ -979,11 +979,11 @@ struct MechTempPosInterface : MechObjectInterface {
     f32 GetRadius() const override {
         return radius;
     }
-    f32 GetHeight() const override {
-        return 0.2f;
-    }
     const char *GetTargetName() const override {
         return "(TEMPPOS)";
+    }
+    f32 GetHeight() const override {
+        return 0.2f;
     }
     i32 GetObjectType() const override {
         return 1;
