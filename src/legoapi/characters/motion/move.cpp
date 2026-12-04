@@ -1031,40 +1031,9 @@ static void MoveAnim_Manage(GameObject_s *object, f32 movement_speed, i32 allow_
         }
     }
 
-    // The target applies this bounded fallback exactly three times. Keeping
-    // the passes explicit preserves its finite walk/run alternation when a
-    // model supplies none of the ordinary locomotion clips.
-    if (object->apiobj.character_model->model_data_b[animation] == NULL) {
-        switch (animation) {
-            case CHARACTER_ANIMATION_TIPTOE:
-                *requested = animation = CHARACTER_ANIMATION_WALK;
-                break;
-            case CHARACTER_ANIMATION_WALK:
-                *requested = animation = CHARACTER_ANIMATION_RUN;
-                break;
-            case CHARACTER_ANIMATION_RUN:
-                *requested = animation = CHARACTER_ANIMATION_WALK;
-                break;
-            default:
-                return;
-        }
-    }
-    if (object->apiobj.character_model->model_data_b[animation] == NULL) {
-        switch (animation) {
-            case CHARACTER_ANIMATION_TIPTOE:
-                *requested = animation = CHARACTER_ANIMATION_WALK;
-                break;
-            case CHARACTER_ANIMATION_WALK:
-                *requested = animation = CHARACTER_ANIMATION_RUN;
-                break;
-            case CHARACTER_ANIMATION_RUN:
-                *requested = animation = CHARACTER_ANIMATION_WALK;
-                break;
-            default:
-                return;
-        }
-    }
-    if (object->apiobj.character_model->model_data_b[animation] == NULL) {
+    // Fall back between the plain locomotion clips when the model lacks the chosen one.
+    i32 attempts = 0;
+    while (object->apiobj.character_model->model_data_b[animation] == NULL && attempts++ < 3) {
         switch (animation) {
             case CHARACTER_ANIMATION_TIPTOE:
                 *requested = animation = CHARACTER_ANIMATION_WALK;
