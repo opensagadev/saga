@@ -1546,7 +1546,7 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
 
     i32 angle;
     AIPATHINFO *path_info;
-    if (!(object->ai_respawn_count != 0 && object->ai.respawn_locator != NULL)) {
+    if (!(object->ai.respawn_count != 0 && object->ai.respawn_locator != NULL)) {
         angle = creature.y_rot;
         NuVecRotateY(&offset, &offset, angle);
         NuVecAdd(&object->apiobj.position, &offset, &creature.pos);
@@ -1598,7 +1598,7 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
     PortalGameObject(object, 1, 1, -1, WORLD->current_gscn);
 
     object->apiobj.flags_high |= APIOBJECT_HIGH_FLAG_CHARACTER;
-    ++object->ai_respawn_count;
+    ++object->ai.respawn_count;
     object->ai.reset_mode = AI_CREATURE_RESET_ACTIVE;
 
     if (object->ai.group != NULL) {
@@ -1654,7 +1654,7 @@ void ResetAICreatures(AISYS_s *system) {
         }
 
         AICREATURE &creature = system->creatures[object.ai.field_0x134];
-        object.ai_respawn_count = 0;
+        object.ai.respawn_count = 0;
         object.ai.reset_mode = AI_CREATURE_RESET_READY;
 
         AIPACKET *packet = reinterpret_cast<AIPACKET *>(&object.ai);
@@ -1677,7 +1677,7 @@ void ResetAICreatures(AISYS_s *system) {
             const f32 start_stagger = creature.start_stagger;
             if (start_stagger > 0.0f && object.ai.group_member_index != 0) {
                 object.ai.reset_mode = AI_CREATURE_RESET_STAGGERED;
-                object.ai_spawn_delay =
+                object.ai.spawn_delay =
                     static_cast<f32>(static_cast<u32>(object.ai.group_member_index)) * start_stagger;
                 continue;
             }

@@ -675,15 +675,7 @@ typedef struct GameObject_s {
     f32 idle_animation_limit;    // 0x02b8
     i16 idle_animation;          // 0x02bc
     i16 previous_idle_animation; // 0x02be
-    union {
-        PAI ai; // 0x02c0 .. 0x04c8
-        struct {
-            u8 ai_packet_prefix[0x1f8];
-            u32 ai_respawn_count; // 0x04b8
-            f32 ai_spawn_delay;   // 0x04bc
-            u8 ai_packet_suffix[8];
-        };
-    };
+    PAI ai;                      // 0x02c0
     rtldata_s light_data;                 // 0x04c8
     OBJECTLIGHTINGSTATE_s lighting_state; // 0x060c
     union {
@@ -1648,8 +1640,8 @@ DECOMP_ASSERT(offsetof(GameObject_s, joint_matrices[0].m30) == 0x824, "GameObjec
 DECOMP_ASSERT(offsetof(GameObject_s, ai.terrain_origin) == 0x408, "GameObject terrain origin offset");
 DECOMP_ASSERT(offsetof(GameObject_s, ai.path_info) == 0x414, "GameObject AI path-info offset");
 DECOMP_ASSERT(offsetof(GameObject_s, ai.movement_destination) == 0x3c4, "GameObject AI movement destination offset");
-DECOMP_ASSERT(offsetof(GameObject_s, ai_respawn_count) == 0x4b8, "GameObject AI respawn-count offset");
-DECOMP_ASSERT(offsetof(GameObject_s, ai_spawn_delay) == 0x4bc, "GameObject AI spawn-delay offset");
+DECOMP_ASSERT(offsetof(GameObject_s, ai.respawn_count) == 0x4b8, "GameObject AI respawn-count offset");
+DECOMP_ASSERT(offsetof(GameObject_s, ai.spawn_delay) == 0x4bc, "GameObject AI spawn-delay offset");
 DECOMP_ASSERT(offsetof(GameObject_s, collision_y_scale) == 0x1010, "GameObject collision Y scale offset");
 DECOMP_ASSERT(offsetof(GameObject_s, cable) == 0x104c, "GameObject cable offset");
 DECOMP_ASSERT(offsetof(GameObject_s, animation_speed_multiplier) == 0x1040,
