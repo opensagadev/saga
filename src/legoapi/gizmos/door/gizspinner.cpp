@@ -28,6 +28,7 @@
 
 #include <string.h>
 #include "legoapi/items/collect/bolts.h"
+#include "nu2api/numath/nuvu0.h"
 
 namespace {
     enum SPINNER_PROGRESS_FLAGS : u8 {
@@ -321,7 +322,7 @@ static i32 *GizSpinner_GetBestBoltTarget(GIZMOSET *, float *, NUVEC *result_posi
 }
 
 static void GizSpinner_Draw(void *world_ptr, void *, float) {
-    NUMTX_ALIGNED16 reflection_matrix;
+    NUMTXVU0 reflection_matrix;
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
     if (world->spinners == NULL || world->current_level->max_spinners == 0) {
         return;
@@ -355,11 +356,11 @@ static void GizSpinner_Draw(void *world_ptr, void *, float) {
 
         WORLDINFO *reflection_world = WORLD != NULL && WORLD->current_level != NULL ? WORLD : world;
         if (MatrixReflectionVU0_AXISY(&spinner->matrix, spinner->ground_height,
-                                      reflection_world->current_level->unknown_0cc, &reflection_matrix) == 0) {
+                                      reflection_world->current_level->unknown_0cc, &reflection_matrix.mtx) == 0) {
             continue;
         }
         NuRndrStartReflectionRender(0);
-        NuSpecialDrawAt(&spinner->special, &reflection_matrix);
+        NuSpecialDrawAt(&spinner->special, &reflection_matrix.mtx);
         if (spinner->type != 0 && NuSpecialCompare(&spinner->special, &thingsSceneBase) != 0 &&
             NuSpecialExistsFn(&thingsSceneArm) != 0) {
             GIZSPINNERARM_s *arms = spinner->arms;
@@ -395,12 +396,12 @@ void GizSpinner_SetVisibility(GIZMO *gizmo, i32 visible) {
         if (spinner->platform_id == -1) {
             i32 instance = NuSpecialGetInstanceix(&spinner->special);
             FindPlatInst(instance);
-            NUMTX_ALIGNED16 matrix;
-            NuMtxSetIdentity(&matrix);
-            NuMtxSetRotationY(&matrix, 0);
-            NuMtxRotateY(&matrix, spinner->rotation);
-            NuMtxTranslate(&matrix, &spinner->position);
-            spinner->matrix = matrix;
+            NUMTXVU0 matrix;
+            NuMtxSetIdentity(&matrix.mtx);
+            NuMtxSetRotationY(&matrix.mtx, 0);
+            NuMtxRotateY(&matrix.mtx, spinner->rotation);
+            NuMtxTranslate(&matrix.mtx, &spinner->position);
+            spinner->matrix = matrix.mtx;
 
             if (NuSpecialCompare(&spinner->special, &thingsSceneBase) != 0) {
                 if (LEGOTHINGSSCENE_TER_SPINBASE != -1) {
@@ -736,12 +737,12 @@ void GizSpinners_InitTerrain(WORLDINFO_s *world) {
         if ((world->spinners[index].flags & GIZSPINNER_FLAG_VALID) != 0) {
             i32 instance = NuSpecialGetInstanceix(&world->spinners[index].special);
             FindPlatInst(instance);
-            NUMTX_ALIGNED16 matrix;
-            NuMtxSetIdentity(&matrix);
-            NuMtxSetRotationY(&matrix, 0);
-            NuMtxRotateY(&matrix, world->spinners[index].rotation);
-            NuMtxTranslate(&matrix, &world->spinners[index].position);
-            world->spinners[index].matrix = matrix;
+            NUMTXVU0 matrix;
+            NuMtxSetIdentity(&matrix.mtx);
+            NuMtxSetRotationY(&matrix.mtx, 0);
+            NuMtxRotateY(&matrix.mtx, world->spinners[index].rotation);
+            NuMtxTranslate(&matrix.mtx, &world->spinners[index].position);
+            world->spinners[index].matrix = matrix.mtx;
 
             if (NuSpecialCompare(&world->spinners[index].special, &thingsSceneBase) != 0) {
                 use_default_terrain = 1;

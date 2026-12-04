@@ -886,69 +886,69 @@ static void AISysLoadPathRoutes(AISYS *system, AIPATH *path, i32 version, char *
         EdFileRead(path->route_matrix[i], path->node_count);
     }
 
-    if (version <= 4)
-        return;
-    path->route_count = static_cast<u8>(EdFileReadChar());
-    if (path->route_count != 0) {
-        path->routes = static_cast<AIPATHROUTE *>(AISysLoadAlloc(system, path->route_count * sizeof(AIPATHROUTE)));
-        for (i32 i = 0; i < path->route_count; ++i) {
-            AIPATHROUTE *route = &path->routes[i];
-            i32 name_length = EdFileReadChar();
-            if (name_length != 0) {
-                route->name = static_cast<char *>(AISysLoadAlloc(system, name_length));
-                EdFileRead(route->name, name_length);
-                route->route_count = static_cast<u8>(EdFileReadChar());
-                route->exit_node_count = static_cast<u8>(EdFileReadChar());
-                EdFileReadChar();
-                EdFileReadChar();
+    if (version > 4) {
+        path->route_count = static_cast<u8>(EdFileReadChar());
+        if (path->route_count != 0) {
+            path->routes = static_cast<AIPATHROUTE *>(AISysLoadAlloc(system, path->route_count * sizeof(AIPATHROUTE)));
+            for (i32 i = 0; i < path->route_count; ++i) {
+                AIPATHROUTE *route = &path->routes[i];
+                i32 name_length = EdFileReadChar();
+                if (name_length != 0) {
+                    route->name = static_cast<char *>(AISysLoadAlloc(system, name_length));
+                    EdFileRead(route->name, name_length);
+                    route->route_count = static_cast<u8>(EdFileReadChar());
+                    route->exit_node_count = static_cast<u8>(EdFileReadChar());
+                    EdFileReadChar();
+                    EdFileReadChar();
 
-                if (path->node_count != 0 && route->route_count != 0) {
-                    route->node_routes = static_cast<u8 *>(AISysLoadAlloc(system, path->node_count));
-                    EdFileRead(route->node_routes, path->node_count);
-                    route->node_directions = static_cast<u8 *>(AISysLoadAlloc(system, route->route_count));
-                    EdFileRead(route->node_directions, route->route_count);
-                    route->route_nodes = static_cast<u8 **>(AISysLoadAlloc(system, route->route_count * sizeof(u8 *)));
-                    for (i32 route_index = 0; route_index < route->route_count; ++route_index) {
-                        route->route_nodes[route_index] = static_cast<u8 *>(AISysLoadAlloc(system, route->route_count));
-                        EdFileRead(route->route_nodes[route_index], route->route_count);
-                    }
-                    if (route->exit_node_count != 0) {
-                        route->exit_nodes = static_cast<u8 *>(AISysLoadAlloc(system, route->exit_node_count));
-                        EdFileRead(route->exit_nodes, route->exit_node_count);
+                    if (path->node_count != 0 && route->route_count != 0) {
+                        route->node_routes = static_cast<u8 *>(AISysLoadAlloc(system, path->node_count));
+                        EdFileRead(route->node_routes, path->node_count);
+                        route->node_directions = static_cast<u8 *>(AISysLoadAlloc(system, route->route_count));
+                        EdFileRead(route->node_directions, route->route_count);
+                        route->route_nodes = static_cast<u8 **>(AISysLoadAlloc(system, route->route_count * sizeof(u8 *)));
+                        for (i32 route_index = 0; route_index < route->route_count; ++route_index) {
+                            route->route_nodes[route_index] = static_cast<u8 *>(AISysLoadAlloc(system, route->route_count));
+                            EdFileRead(route->route_nodes[route_index], route->route_count);
+                        }
+                        if (route->exit_node_count != 0) {
+                            route->exit_nodes = static_cast<u8 *>(AISysLoadAlloc(system, route->exit_node_count));
+                            EdFileRead(route->exit_nodes, route->exit_node_count);
+                        }
                     }
                 }
-            }
 
-            i32 character_count = EdFileReadChar();
-            for (i32 character_index = 0; character_index < character_count; ++character_index) {
-                char *character_name = name_buffer;
-                i32 character_name_length = EdFileReadChar();
-                EdFileRead(character_name, character_name_length);
-                if (SpecialRouteCharacterTypeIDFn != NULL) {
-                    u8 type = SpecialRouteCharacterTypeIDFn(character_name);
-                    if (type < 64) {
-                        route->character_masks[0] |= static_cast<u64>(1) << type;
-                        route->character_masks[1] |= static_cast<u64>(1) << type;
-                    } else {
-                        route->character_mask[0] = 0xffffffff;
-                        route->character_mask[1] = 0xffffffff;
-                        route->character_masks[1] |= static_cast<u64>(1) << 63;
+                i32 character_count = EdFileReadChar();
+                for (i32 character_index = 0; character_index < character_count; ++character_index) {
+                    char *character_name = name_buffer;
+                    i32 character_name_length = EdFileReadChar();
+                    EdFileRead(character_name, character_name_length);
+                    if (SpecialRouteCharacterTypeIDFn != NULL) {
+                        u8 type = SpecialRouteCharacterTypeIDFn(character_name);
+                        if (type < 64) {
+                            route->character_masks[0] |= static_cast<u64>(1) << type;
+                            route->character_masks[1] |= static_cast<u64>(1) << type;
+                        } else {
+                            route->character_mask[0] = 0xffffffff;
+                            route->character_mask[1] = 0xffffffff;
+                            route->character_masks[1] |= static_cast<u64>(1) << 63;
+                        }
                     }
                 }
             }
         }
     }
 
-    if (version <= 18)
-        return;
-    path->special_route_count = static_cast<u8>(EdFileReadChar());
-    if (path->special_route_count != 0) {
-        path->special_routes =
-            static_cast<AIPATHNODELINK *>(AISysLoadAlloc(system, path->special_route_count * sizeof(AIPATHNODELINK)));
-        AIPATHNODELINK *route = path->special_routes;
-        for (i32 i = 0; i < path->special_route_count; ++i, ++route) {
-            route->node_index = EdFileReadUnsignedChar();
-            route->special_route_index = EdFileReadShort();
+    if (version > 18) {
+        path->special_route_count = static_cast<u8>(EdFileReadChar());
+        if (path->special_route_count != 0) {
+            path->special_routes =
+                static_cast<AIPATHNODELINK *>(AISysLoadAlloc(system, path->special_route_count * sizeof(AIPATHNODELINK)));
+            AIPATHNODELINK *route = path->special_routes;
+            for (i32 i = 0; i < path->special_route_count; ++i, ++route) {
+                route->node_index = EdFileReadUnsignedChar();
+                route->special_route_index = EdFileReadShort();
+            }
         }
     }
 }
@@ -1103,16 +1103,6 @@ static AIPATHSYS *AISysLoadPaths(AISYS *system, i32 version, NUGSCN *scene, char
     return path_system;
 }
 
-static AIAREA *AISysLoadFindArea(AISYS *system, char *name) {
-    for (i32 index = 0; index < system->area_count; ++index) {
-        AIAREA *area = &system->areas[index];
-        if (NuStrICmp(name, area->name) == 0) {
-            return area;
-        }
-    }
-    return NULL;
-}
-
 #include "legoapi/ai/core/ai_pathgeometry.h"
 
 static void AISysResetPathSearchConnectionChecks(AIPATH *path) {
@@ -1134,32 +1124,6 @@ static void AISysResetPathSearchConnectionChecks(AIPATH *path) {
     for (i32 connection_index = 0; connection_index < node.connection_count; ++connection_index) {
         node.connections[connection_index]->last_search_checksum = 0;
     }
-}
-
-static AILOCATOR *AISysLoadFindLocator(AISYS *system, char *name) {
-    for (i32 index = 0; index < system->locator_count; ++index) {
-        AILOCATOR *locator = &system->locators[index];
-        if (NuStrICmp(name, locator->name) == 0) {
-            return locator;
-        }
-    }
-    return NULL;
-}
-
-static AIAREA *AISysLoadAreaReference(AISYS *system, char *name) {
-    if (EdFileReadInt() == 0) {
-        return NULL;
-    }
-    EdFileRead(name, 16);
-    return AISysLoadFindArea(system, name);
-}
-
-static AILOCATOR *AISysLoadLocatorReference(AISYS *system, char *name) {
-    if (EdFileReadInt() == 0) {
-        return NULL;
-    }
-    EdFileRead(name, 16);
-    return AISysLoadFindLocator(system, name);
 }
 
 static void AISysLoadAreas(AISYS *system, i32 version) {
@@ -1293,13 +1257,40 @@ static void AISysLoadCreatures(AISYS *system, i32 version, char *character_name,
         }
 
         if (version > 3) {
-            creature->area = AISysLoadAreaReference(system, area_name);
+            if (EdFileReadInt() != 0) {
+                EdFileRead(area_name, 16);
+                for (i32 area_index = 0; area_index < system->area_count; ++area_index) {
+                    AIAREA *area = &system->areas[area_index];
+                    if (NuStrICmp(area_name, area->name) == 0) {
+                        creature->area = area;
+                        break;
+                    }
+                }
+            }
         }
         if (version > 5) {
-            creature->locator = AISysLoadLocatorReference(system, area_name);
+            if (EdFileReadInt() != 0) {
+                EdFileRead(area_name, 16);
+                for (i32 locator_index = 0; locator_index < system->locator_count; ++locator_index) {
+                    AILOCATOR *locator = &system->locators[locator_index];
+                    if (NuStrICmp(area_name, locator->name) == 0) {
+                        creature->locator = locator;
+                        break;
+                    }
+                }
+            }
         }
         if (version > 16) {
-            creature->respawn_locator = AISysLoadLocatorReference(system, area_name);
+            if (EdFileReadInt() != 0) {
+                EdFileRead(area_name, 16);
+                for (i32 locator_index = 0; locator_index < system->locator_count; ++locator_index) {
+                    AILOCATOR *locator = &system->locators[locator_index];
+                    if (NuStrICmp(area_name, locator->name) == 0) {
+                        creature->respawn_locator = locator;
+                        break;
+                    }
+                }
+            }
         }
 
         if (version > 7) {
@@ -1323,7 +1314,13 @@ static void AISysLoadCreatures(AISYS *system, i32 version, char *character_name,
         }
         if (creature->activate_type == 1) {
             EdFileRead(area_name, 16);
-            creature->activate_area = AISysLoadFindArea(system, area_name);
+            for (i32 area_index = 0; area_index < system->area_count; ++area_index) {
+                AIAREA *area = &system->areas[area_index];
+                if (NuStrICmp(area_name, area->name) == 0) {
+                    creature->activate_area = area;
+                    break;
+                }
+            }
         }
         if (version > 10) {
             creature->view_distance = EdFileReadFloat();
@@ -3416,17 +3413,20 @@ static void creatureEditor_cbSetRespawnLocator(eduimenu_s *, eduiitem_s *item, u
 }
 
 static void creatureEditor_cbSetAreaActivation(eduimenu_s *, eduiitem_s *item, unsigned int) {
-    if (item == nullptr || creatureEditor_Current() == nullptr)
+    if (item == nullptr)
+        return;
+    if (creatureEditor_Current() == nullptr)
         return;
     i32 index = 0;
     for (NULISTLNK *area = NuLinkedListGetHead(creatureEditor_AreaList()); area != nullptr;
          area = NuLinkedListGetNext(creatureEditor_AreaList(), area)) {
-        if (index++ == item->data) {
+        if (index == item->data) {
             CreatureEditorRecord *creature = creatureEditor_Current();
             creature->activation_area = area;
             creature->activation = 1;
             return;
         }
+        ++index;
     }
 }
 
@@ -5339,7 +5339,7 @@ eduimenu_s *antinodeEditor_Process(nupad_s *pad) {
                     selected->upper_height = selected->lower_height + 0.01f;
             }
         }
-    } else if (pad->digital_buttons & 0x4000 != 0) {
+    } else if ((pad->digital_buttons & 0x4000) != 0) {
         if (aieditorsettings.solid_antinode_display) {
             if (antinodeEditor_SelectedIsNearest()) {
                 EDANTINODE_s *selected = antinode_selected();
@@ -5360,8 +5360,8 @@ eduimenu_s *antinodeEditor_Process(nupad_s *pad) {
 }
 
 static f32 Condition_PlayerToLocator(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *void_arg) {
-    NUVEC difference;
     if (packet != NULL && sys != NULL && sys->player_1 != NULL) {
+        NUVEC difference;
         if (void_arg == NULL) {
             void_arg = processor->locator;
         }
@@ -5443,7 +5443,9 @@ static void routeEditor_cbRenameRoute(eduimenu_s *, eduiitem_s *item, u32) {
 
 static void creatureEditor_cbRenameCreature(eduimenu_s *, eduiitem_s *item, unsigned int) {
     const char *name = reinterpret_cast<edui_textpicker_s *>(item)->value;
-    if (creatureEditor_Current() == nullptr || name[0] == '\0')
+    if (creatureEditor_Current() == nullptr)
+        return;
+    if (name[0] == '\0')
         return;
     for (NULISTLNK *link = NuLinkedListGetHead(&aieditor->creatures); link != nullptr;
          link = NuLinkedListGetNext(&aieditor->creatures, link)) {
@@ -10369,8 +10371,8 @@ static i32 TestPointPathCheck(nuvec_s *point, EDAIPATHNODE_s *first, EDAIPATHNOD
     nodes[0].radius = first->radius + tolerance;
     nodes[0].min_height = first->position.y + first->lower_height - tolerance;
     nodes[0].max_height = first->position.y + first->upper_height + tolerance;
-    nodes[1].position = second->position;
     nodes[1].radius = second->radius + tolerance;
+    nodes[1].position = second->position;
     nodes[1].min_height = second->position.y + second->lower_height - tolerance;
     nodes[1].max_height = second->position.y + second->upper_height + tolerance;
     path.nodes = nodes;
@@ -10380,7 +10382,9 @@ static i32 TestPointPathCheck(nuvec_s *point, EDAIPATHNODE_s *first, EDAIPATHNOD
     connection.node_indices[0] = 1;
     NUVEC horizontal;
     f32 distance = NuVecXZDist(&first->position, &second->position, &horizontal);
-    connection.horizontal_distance = distance != 0.0f ? distance : 0.0001f;
+    connection.horizontal_distance = distance;
+    if (connection.horizontal_distance == 0.0f)
+        connection.horizontal_distance = 0.0001f;
     connection.rotation = (i16)(NuAtan2(horizontal.x, horizontal.z) * 10430.378f);
     if (!WithinConnection(nullptr, point, &path, &connection, 1, nullptr, 0xff, 0xff, &info, 0.0f, 0)) {
         return 0;
@@ -10409,7 +10413,7 @@ static i32 TestPointPathCheck(nuvec_s *point, EDAIPATHNODE_s *first, EDAIPATHNOD
     }
     NUVEC radial;
     f32 distance_squared = NuVecXZDistSqr(&nearest, point, &radial);
-    radius += tolerance;
+    radius = tolerance + radius;
     *angle = (i32)(NuAtan2(direction.x, direction.z) * 10430.378f);
     NuVecRotateY(&relative, &relative, -*angle);
     if (*fraction <= 0.0f) {
@@ -10423,7 +10427,7 @@ static i32 TestPointPathCheck(nuvec_s *point, EDAIPATHNODE_s *first, EDAIPATHNOD
     } else {
         *width = NuFsqrt(distance_squared) / radius;
     }
-    if (!(relative.x >= 0.0f)) {
+    if (relative.x < 0.0f) {
         *width = -*width;
     }
     return 1;
@@ -17215,6 +17219,7 @@ static void pathEditor_PathNodeMoved(EDAIPATHNODE_s *node) {
 }
 
 eduimenu_s *pathEditor_Process(nupad_s *pad) {
+    NUVEC delta;
     if (pad->digital_buttons_pressed & 0x80) {
         eduimenu_s *menu = eduiMenuCreate(200, 70, 240, 270, ed_fnt, aieditor_cbCancelMainMenu, "Options");
         if (menu == NULL)
@@ -17390,7 +17395,6 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
                      path = reinterpret_cast<EDAIPATH_s *>(NuLinkedListGetNext(&aieditor->paths, &path->link))) {
                     EDAIPATHNODE_s *node = pathEditor_GetNearestNode(path, 0);
                     if (node) {
-                        NUVEC delta;
                         f32 distance = NuVecXZDistSqr(&aieditor->cursor_position, &node->position, &delta);
                         if (distance < best) {
                             nearest_path = path;
@@ -17443,7 +17447,7 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
                         node->height_max -= step;
                     if (node->height_max < .01f)
                         node->height_max = .01f;
-                } else if (pad->digital_buttons & 0x4000 != 0) {
+                } else if ((pad->digital_buttons & 0x4000) != 0) {
                     aieditor->adjusting_selection = 1;
                     node = path->current_node;
                     f32 step = -node->height_min * .05f;

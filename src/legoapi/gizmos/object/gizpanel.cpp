@@ -40,6 +40,7 @@
 #include "legoapi/render/core/gameliball.h"
 #include "legoapi/misc/supportall.h"
 #include "legoapi/misc/utilities.h"
+#include "nu2api/numath/nuvu0.h"
 
 #define GIZPANEL_PROGRESS_WORDS 1
 
@@ -491,22 +492,22 @@ static void GizPanel_Draw(void *world_ptr, void *, float) {
                 break;
         }
 
-        NUMTX_ALIGNED16 base_matrix;
-        NuMtxSetRotationY(&base_matrix, panel.y_rotation);
-        NuMtxTranslate(&base_matrix, &panel.position);
+        NUMTXVU0 base_matrix;
+        NuMtxSetRotationY(&base_matrix.mtx, panel.y_rotation);
+        NuMtxTranslate(&base_matrix.mtx, &panel.position);
         if ((panel.flags & GIZPANEL_FLAG_HIDE_BASE) == 0 && models.base != -1 &&
             world->lev_objs[models.base].active != 0) {
-            NuSpecialDrawAt(&world->lev_objs[models.base].special, &base_matrix);
+            NuSpecialDrawAt(&world->lev_objs[models.base].special, &base_matrix.mtx);
         }
 
         if ((panel.flags & GIZPANEL_FLAG_HIDE_BASE) == 0) {
             if ((panel.flags & GIZPANEL_FLAG_STATE) != 0) {
                 if (models.state_on != -1 && world->lev_objs[models.state_on].active != 0) {
-                    NuSpecialDrawAt(&world->lev_objs[models.state_on].special, &base_matrix);
+                    NuSpecialDrawAt(&world->lev_objs[models.state_on].special, &base_matrix.mtx);
                 }
             } else {
                 if (models.state_off != -1 && world->lev_objs[models.state_off].active != 0) {
-                    NuSpecialDrawAt(&world->lev_objs[models.state_off].special, &base_matrix);
+                    NuSpecialDrawAt(&world->lev_objs[models.state_off].special, &base_matrix.mtx);
                 }
             }
         }
@@ -517,8 +518,8 @@ static void GizPanel_Draw(void *world_ptr, void *, float) {
             NuVecRotateY(&picture_offset, &picture_offset, panel.y_rotation);
             NuVecRotateY(&transition_offset, &transition_offset, panel.y_rotation);
 
-            NUMTX transition_base = base_matrix;
-            NuMtxTranslate(&base_matrix, &picture_offset);
+            NUMTX transition_base = base_matrix.mtx;
+            NuMtxTranslate(&base_matrix.mtx, &picture_offset);
             NuMtxTranslate(&transition_base, &transition_offset);
 
             NUMTX animated_matrix;
@@ -537,7 +538,7 @@ static void GizPanel_Draw(void *world_ptr, void *, float) {
                 animated_matrix.m30 = 0.0f;
                 animated_matrix.m31 = 0.0f;
                 animated_matrix.m32 = 0.0f;
-                NuMtxMulVU0(&animated_matrix, &animated_matrix, &base_matrix);
+                NuMtxMulVU0(&animated_matrix, &animated_matrix, &base_matrix.mtx);
                 NuSpecialDrawAtAlpha(&world->lev_objs[models.animated].special, &animated_matrix, 1.0f);
             } else {
                 EvalAnim(&world->lev_objs[models.animated].special, panel.activation_time / 0.8f * 24.0f + 1.0f,
@@ -545,7 +546,7 @@ static void GizPanel_Draw(void *world_ptr, void *, float) {
                 animated_matrix.m30 = 0.0f;
                 animated_matrix.m31 = 0.0f;
                 animated_matrix.m32 = 0.0f;
-                NuMtxMulVU0(&animated_matrix, &animated_matrix, &base_matrix);
+                NuMtxMulVU0(&animated_matrix, &animated_matrix, &base_matrix.mtx);
                 NuSpecialDrawAtAlpha(&world->lev_objs[models.animated].special, &animated_matrix, 1.0f);
             }
         }
@@ -554,16 +555,16 @@ static void GizPanel_Draw(void *world_ptr, void *, float) {
             panel.target_offset.y != 2000000.0f && models.target != -1 && world->lev_objs[models.target].active != 0) {
             NUVEC target_position;
             GizPanel_GetAbsTargetPos(&panel, &target_position, 0);
-            NuMtxSetRotationY(&base_matrix, target_spin);
+            NuMtxSetRotationY(&base_matrix.mtx, target_spin);
             if (panel.target_roll != 0) {
-                NuMtxRotateZ(&base_matrix, panel.target_roll);
+                NuMtxRotateZ(&base_matrix.mtx, panel.target_roll);
             }
             if (panel.target_pitch != 0) {
-                NuMtxRotateX(&base_matrix, panel.target_pitch);
+                NuMtxRotateX(&base_matrix.mtx, panel.target_pitch);
             }
-            NuMtxTranslate(&base_matrix, &target_position);
-            NuMtxPreScaleU(&base_matrix, panel.target_scale);
-            NuSpecialDrawAtAlpha(&world->lev_objs[models.target].special, &base_matrix,
+            NuMtxTranslate(&base_matrix.mtx, &target_position);
+            NuMtxPreScaleU(&base_matrix.mtx, panel.target_scale);
+            NuSpecialDrawAtAlpha(&world->lev_objs[models.target].special, &base_matrix.mtx,
                                  ((panel.flags & 1) != 0) ? 0.0f : target_alpha);
         }
 
@@ -572,13 +573,13 @@ static void GizPanel_Draw(void *world_ptr, void *, float) {
             NUVEC arm_offset = models.arm_offset;
             NuVecRotateX(&arm_offset, &arm_offset, panel.arm_x_rotation);
             NuVecRotateY(&arm_offset, &arm_offset, panel.y_rotation);
-            NuMtxSetRotationX(&base_matrix, panel.arm_x_rotation);
-            NuMtxRotateY(&base_matrix, panel.y_rotation);
-            NuMtxPreRotateX(&base_matrix, panel.target_x_rotation);
-            NuMtxRotateY(&base_matrix, panel.target_y_rotation);
-            NuMtxTranslate(&base_matrix, &panel.position);
-            NuMtxTranslate(&base_matrix, &arm_offset);
-            NuSpecialDrawAt(&world->lev_objs[models.arm].special, &base_matrix);
+            NuMtxSetRotationX(&base_matrix.mtx, panel.arm_x_rotation);
+            NuMtxRotateY(&base_matrix.mtx, panel.y_rotation);
+            NuMtxPreRotateX(&base_matrix.mtx, panel.target_x_rotation);
+            NuMtxRotateY(&base_matrix.mtx, panel.target_y_rotation);
+            NuMtxTranslate(&base_matrix.mtx, &panel.position);
+            NuMtxTranslate(&base_matrix.mtx, &arm_offset);
+            NuSpecialDrawAt(&world->lev_objs[models.arm].special, &base_matrix.mtx);
         }
         if (flashing) {
             NuSpecialConstTint(0, NULL);

@@ -276,6 +276,6 @@ void TTNetwork::ProcessEvenWhenPaused(ThingProcessData *data) {
     }
 }
 
-char const *TTNetwork::GetName() {
+inline char const *TTNetwork::GetName() {
     return "Network";
 }
