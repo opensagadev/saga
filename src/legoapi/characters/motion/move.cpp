@@ -8540,20 +8540,17 @@ void CableCode(GameObject_s *object, i32 special_pressed, f32) {
 }
 
 i32 DragBomb_UpdateHint(HINT_s *hint) {
-    if (VehicleArea == 0 || player == NULL)
-        return 0;
-    if ((player->apiobj.character_data->player_config->flags_090 & 0x400) == 0 ||
-        player->force_glow_candidate_kind == 0 || player->force_glow_candidate == NULL || player->force_glow_timer <= 0.0f)
-        return 0;
-    const i32 id = static_cast<GameObject_s *>(player->force_glow_candidate)->id;
-    if (hint->control_mode_ids[0] != 0x5ee) {
-        if (hint->control_mode_ids[0] == 0x28e) {
+    if (VehicleArea != 0 && player != NULL && (player->apiobj.character_data->player_config->flags_090 & 0x400) != 0 &&
+        player->force_glow_candidate_kind != 0 && player->force_glow_candidate != NULL &&
+        player->force_glow_timer > 0.0f) {
+        const i32 id = static_cast<GameObject_s *>(player->force_glow_candidate)->id;
+        if (hint->control_mode_ids[0] == 0x5ee) {
+            if (id == id_DRAGBOMB)
+                return 1;
+        } else if (hint->control_mode_ids[0] == 0x28e) {
             if (id != id_DRAGBOMB)
                 return 1;
         }
-    } else {
-        if (id == id_DRAGBOMB)
-            return 1;
     }
     return 0;
 }
