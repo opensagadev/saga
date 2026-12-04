@@ -735,45 +735,45 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
         ++attempts;
         i32 collected = InCollectList_Index(id, NULL, 0);
         if (!apicharsys->models[index].used_in_area) {
-            goto next_character;
+            continue;
         }
         if (collected == -1 && (i32)GCDataList[id].flags_090 >= 0 && (GCDataList[id].flags_094[3] & 1) == 0 &&
             !(VehicleArea != 0 && BonusArea != 0 && Cheats_CheckFlags(0x100) != 0 &&
               (GCDataList[id].flags_094[3] & 2) != 0)) {
-            goto next_character;
+            continue;
         }
         if (VehicleArea != 0) {
             if ((CDataList[id].model_flags & 0x2000) == 0 &&
                 !(BonusArea != 0 && (CDataList[id].model_flags & 0x4000000) != 0) &&
                 (i32)GCDataList[id].flags_090 >= 0 &&
                 (!(BonusArea != 0 && Cheats_CheckFlags(0x100) != 0 && (GCDataList[id].flags_094[3] & 2) != 0))) {
-                goto next_character;
+                continue;
             }
             if (BonusArea != 0) {
                 i32 area = AreaFromMiniKitID(id);
                 if (area != -1) {
                     if (Game_AreaSave == NULL || Game_AreaSave[area].minikit_complete == 0) {
-                        goto next_character;
+                        continue;
                     }
                 } else if ((i32)GCDataList[id].flags_090 >= 0 && !(BonusArea != 0 && Cheats_CheckFlags(0x100) != 0 &&
                                                                    (GCDataList[id].flags_094[3] & 2) != 0)) {
-                    goto next_character;
+                    continue;
                 }
                 if (object->apiobj.field_0x27f <= 16 && (TerLayer[(i8)object->apiobj.field_0x27f].flags & 1) != 0 &&
                     GCDataList[id].field_0x28 <= 0.0f) {
-                    goto next_character;
+                    continue;
                 }
             }
         } else if ((CDataList[id].model_flags & 0x2000) != 0 || (GCDataList[id].flags_090 & 0x40) != 0) {
-            goto next_character;
+            continue;
         }
         if (BonusArea == 0 || VehicleArea == 0) {
             if ((i32)GCDataList[id].flags_090 < 0) {
                 if ((object->apiobj.flags_low & 0x80) == 0 || Cheats_CheckFlags(0x100) == 0) {
-                    goto next_character;
+                    continue;
                 }
             } else if ((GCDataList[id].flags_094[3] & 1) == 0 && (collected == -1 || Collection_Got(id) == 0)) {
-                goto next_character;
+                continue;
             }
         }
         if ((object->apiobj.field_0x218 != 2000000.0f) && object->apiobj.field_0x220 != 2000000.0f &&
@@ -781,7 +781,7 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
             (CDataList[id].bounds_max_y - CDataList[id].bounds_min_y >=
              object->apiobj.field_0x220 - object->apiobj.field_0x218)) {
             GameAudio_PlaySfx(0x32, &object->apiobj.collision_position, 0, 0);
-            goto next_character;
+            continue;
         }
         if (attempts >= apicharsys->loaded_model_count) {
             return;
@@ -806,7 +806,6 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
             }
         }
         return;
-    next_character:;
     } while (attempts <= apicharsys->loaded_model_count && id != object->id);
 }
 
