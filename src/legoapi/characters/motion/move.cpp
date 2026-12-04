@@ -198,7 +198,9 @@ static f32 ForceBackRadius2 = 0.0f;
 MechWeakPtr<MechObjectInterface, 4> nextShootTarget(NULL);
 
 f32 sabrerubwait = 0.0f;
+i32 lightning_type;
 f32 VehicleAreaRememberSpeed = 0;
+f32 CurrentSpeedOverride;
 f32 avg_currentspeed_mul = 0.0f;
 extern "C" {
 float pod_roll[2] = {0.0f, 0.0f};
@@ -608,9 +610,10 @@ f32 DookuC_ForceThrowGravity = -2.5f;
 f32 DEACTIVATEDTIME = 8.0f;
 i32 ForcePush_SuperMindTrick;
 i32 ForcePush_SuperPush;
+i32 objopponent_ignoreaiopponent;
 i32 ForcePush_Waft;
 i16 *objhitobj_killparts_yrot;
-i32 objhitobj_noimpactsfx;
+extern i32 objhitobj_noimpactsfx;
 static void CommunicateCode(GameObject_s *, i32, i32);
 static void AwkwardShapeCode(GameObject_s *, i32);
 static void ForceCode(GameObject_s *, i32, i32, i32);
@@ -633,7 +636,7 @@ float podanimendframe = 1.0f;
 // keeps this as writable camera state (default 1.0), rather than folding it
 // into the socket seek rate.
 f32 CamStopBlend = 1.0f;
-i32 netcamera;
+extern i32 netcamera;
 
 static GAMECHARACTERDATA *GetGameCharacterData(GameObject_s *object) {
     return object->apiobj.character_data->game_character;
@@ -664,9 +667,8 @@ extern "C" i16 id_LANDSPEEDER;
 
 i32 PODSPRINTDEB = 117;
 
-// These pod tuning values are zero-initialized in the original image.
-f32 PosSeekPitch[2];
-f32 PODBOOSTHEIGHT;
+f32 PosSeekPitch[2] = {1.0f, 1.0f};
+f32 PODBOOSTHEIGHT = 1.0f;
 
 f32 zam_smoke_rate = 10.0f;
 f32 test_hoverheight;

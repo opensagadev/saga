@@ -28,8 +28,6 @@ extern NUFPCOMJMPCTX top_jmp_tab[11];
 extern NUFPCOMJMPCTX track_jmp_tab[15];
 
 // Globals driving GamePlayMusic. The original keeps these in the batman TU.
-i32 MusicOther = 0;
-i32 PlayersUnderAttack = 0;
 i32 (*CheckMusicOtherFn)(void) = NULL;
 
 // i32 GamePlayMusic(LEVELDATA_s *level, i32 check, OPTIONSSAVE_s *options)

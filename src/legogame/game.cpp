@@ -223,7 +223,6 @@ static BOLTSYS BoltSys_LSW = {GlobalBoltType,
                               Bolt_AlternateFire_LSW};
 extern i16 tALLEXTRASUNLOCKED;
 
-f32 minikittime;
 static PLAYERITEMTYPE_s PlayerItemType_INDY[] = {
     {15, 6, 0, const_cast<char *>("blue"), 2, 0, 0, 0},
     {-1, 0, 0, NULL, 0, 0, 0, 0},
@@ -235,19 +234,19 @@ extern AREADATA *E1CHARACTER_ADATA;
 extern AREADATA *E2CHARACTER_ADATA;
 extern AREADATA *E3CHARACTER_ADATA;
 
-i32 drawautosaveicon = 0;
 
 i32 LSW1 = 0;
 i32 LSW2 = 0;
 i32 adaptivedifficulty[3] = {0};
 GAMESAVE_s Game = {0};
+GAMESAVE_s TempGame = {};
 GAMESAVE_s BackupGame = {0};
+GAMESAVE_s OldCustomiseGame = {};
 i32 NewMode = 0;
 
+CHARPIVOT CharPivot_Batman;
 SUPEROPTIONS_s SuperOptions = {};
 static CUTSCENESYS CutSceneSys_LSW = {0x5b, 0x5c, 0xe7, 2};
-
-static i32 deathstar_hold_count;
 
 // Retail data @0x617200: common animations shared by the old and new characters.
 ANIMREDIRECT AnimRedirectList_LSW[] = {
@@ -606,16 +605,15 @@ extern "C" {
     extern u32 arcade_placed_stud_total;
 }
 
-u32 arcade_placed_stud_total = 0;
 i32 FalconDebKey[2] = {-1, -1};
 extern f32 LevelNameTime;
 extern f32 LevelNameMul;
 
-f32 TargetDist_Near2;
-f32 TargetDist_Mid2;
-u16 TargetDeg_Near;
-u16 TargetDeg_Mid;
-u16 TargetDeg_Far;
+extern f32 TargetDist_Near2;
+extern f32 TargetDist_Mid2;
+extern u16 TargetDeg_Near;
+extern u16 TargetDeg_Mid;
+extern u16 TargetDeg_Far;
 extern i32 party_under_cover;
 
 OPTIONSSAVE TempOptions = {};
@@ -1121,13 +1119,14 @@ static i32 CheckMusicOther() {
     } else if (level == MOSEISLEYD_LDATA) {
         result = socket_position.location.sock == 3;
     } else if (level == DEATHSTARBATTLED_LDATA) {
+        static i32 DEATHSTAR_HOLDCOUNT;
         if (DeathStarShieldDown() == 0) {
-            if (deathstar_hold_count > 0) {
-                --deathstar_hold_count;
+            if (DEATHSTAR_HOLDCOUNT > 0) {
+                --DEATHSTAR_HOLDCOUNT;
                 result = 1;
             }
         } else {
-            deathstar_hold_count = 30;
+            DEATHSTAR_HOLDCOUNT = 30;
             result = 1;
         }
     } else if (level == ASTEROIDCHASEB_LDATA) {
@@ -1498,12 +1497,13 @@ void InitGameBeforeConfig(void) {
     MENUDY *= 1.5f;
 }
 
+static NUVEC buck_offset = {0.0f, 0.0f, 1.0f};
+
 i32 DoBuckStart(GameObject_s *object) {
     NUVEC delta;
     WORLDINFO_s *world = WorldInfo_CurrentlyActive();
     if (world->current_level != HOTHESCAPEB_LDATA || object->id != id_SNOWMOB)
         return 0;
-    static NUVEC forward = {0.0f, 0.0f, 1.0f};
     i32 jumped = 0;
     for (i32 i = 0; i < 8; ++i) {
         GameObject_s *player = Player[i];
@@ -1514,7 +1514,7 @@ i32 DoBuckStart(GameObject_s *object) {
         NuVecSub(&delta, &player->apiobj.lower_position, reinterpret_cast<NUVEC *>(&object->joint_matrices[1].m30));
         if (delta.y > -0.01f && delta.y < 0.1f && delta.x * delta.x + delta.z * delta.z < 0.04000000283122063f) {
             NUVEC destination;
-            NuVecRotateY(&destination, &forward, object->apiobj.field_0x276);
+            NuVecRotateY(&destination, &buck_offset, object->apiobj.field_0x276);
             NuVecAdd(&destination, &destination, &Player[i]->apiobj.collision_position);
             f32 height = GameShadow(NULL, &destination, 5.0f, -1);
             if (height != 2000000.0f)
@@ -1677,8 +1677,9 @@ void InitGameAfterConfig(void) {
     extern f32 KITPOSX, KITPOS2X;
     KITPOSX = 0;
     KITPOS2X = 0;
-    //  CONVERTOLDPICKUPS = 1;
-    //  GrabScreenWhenFading = 1;
+    extern i32 CONVERTOLDPICKUPS, GrabScreenWhenFading;
+    CONVERTOLDPICKUPS = 1;
+    GrabScreenWhenFading = 1;
     troopers_gdeb[0] = 0x83;
     troopers_gdeb[1] = 0x49;
     troopers_gdeb[2] = 0x4a;
@@ -1857,14 +1858,16 @@ void InitGameAfterConfig(void) {
     LEGOCONTEXT_BUCK = 0x3e;
     LEGOCONTEXT_WHIP = 0x62;
     LEGOCONTEXT_NETWAIT = 99;
-    //  LEGOMENU_TITLES = 0;
+    extern i32 LEGOMENU_TITLES;
+    LEGOMENU_TITLES = LEGO_MENU_TITLES;
     LEGOMENU_NEWGAME = LEGO_MENU_NEW_GAME;
     LEGOMENU_PAUSEMAIN = LEGO_MENU_PAUSE_MAIN;
     LEGOMENU_PAUSECUT = LEGO_MENU_PAUSE_CUTSCENE;
     LEGOMENU_CREDITS = LEGO_MENU_CREDITS;
-    //  LEGOMENU_STORE_RESTORING = 0x16;
-    //  LEGOMENU_STORE_PURCHASE = 0x17;
-    //  LEGOMENU_RESTORE_NEWGAME = 0x1d;
+    extern i32 LEGOMENU_STORE_RESTORING, LEGOMENU_STORE_PURCHASE, LEGOMENU_RESTORE_NEWGAME;
+    LEGOMENU_STORE_RESTORING = 0x16;
+    LEGOMENU_STORE_PURCHASE = 0x17;
+    LEGOMENU_RESTORE_NEWGAME = 0x1d;
     LEGOCAMMODE_DOORCUT = 4;
     LEGOCAMMODE_OBSTACLE = 2;
     extern i32 LEGOOBJ_ICON_FRAME_NEUTRAL, LEGOOBJ_ICON_FRAME_GREEN, LEGOOBJ_ICON_FRAME_BLUE;
@@ -1878,7 +1881,8 @@ void InitGameAfterConfig(void) {
     LEGOOBJ_MINIKIT = 0xce;
     LEGOSPL_SPLIT = 5;
     LEGOSPL_START = 0;
-    //  LEGOGDEB_SPLASH = 0xd;
+    extern i32 LEGOGDEB_SPLASH;
+    LEGOGDEB_SPLASH = 0xd;
     GizBuilditGDeb[0] = 0x4c;
     GizBuilditGDeb[1] = 0x4d;
     GizBuilditGDeb[2] = 0x4e;
@@ -1895,9 +1899,11 @@ void InitGameAfterConfig(void) {
     LEGOASCII_UP = ASCII_UP;
     extern char *ASCII_DOWN;
     LEGOASCII_DOWN = ASCII_DOWN;
-    //  LEGOASCII_LEFT = ASCII_LEFT;
-    //  LEGOASCII_RIGHT = ASCII_RIGHT;
-    //  LEGOASCII_BIGARROW = ASCII_BIGARROW;
+    extern char *ASCII_LEFT, *ASCII_RIGHT, *ASCII_BIGARROW;
+    extern char *LEGOASCII_LEFT, *LEGOASCII_RIGHT, *LEGOASCII_BIGARROW;
+    LEGOASCII_LEFT = ASCII_LEFT;
+    LEGOASCII_RIGHT = ASCII_RIGHT;
+    LEGOASCII_BIGARROW = ASCII_BIGARROW;
     KEEPONSCREEN_SIDESONLY = 1;
     CutScenePlayer_AcceptFn = CutScenePlayer_Accept;
     CutScenePlayer_Configure("cut\\clips.txt", &permbuffer_ptr, &permbuffer_end, &tCLIPi, &tINTRO, &tMIDTRO, &tOUTRO,

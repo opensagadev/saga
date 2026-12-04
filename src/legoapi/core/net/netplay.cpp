@@ -113,7 +113,9 @@
 #include "nu2api/nu3d/nuspecial_internal.h"
 #include "nu2api/nu3d/nurendercontext.h"
 
+i32 netclient = 0;
 i32 nethost = 0;
+i32 netcamera;
 i32 netnewgame = 0;
 
 APICHARACTERMODELLIST_s NetFreePlayModelList[49];

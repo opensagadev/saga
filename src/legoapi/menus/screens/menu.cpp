@@ -213,7 +213,17 @@ static void MenuRefreshPauseCutTarget() {
     }
 }
 
+i32 ShowPlayerCoordinate = 0;
 i32 new_level_from_menu = 0;
+i32 from_save_and_exit;
+f32 uprepeattime[2] = {};
+f32 downrepeattime[2] = {};
+f32 leftrepeattime[2] = {};
+f32 rightrepeattime[2] = {};
+u8 uprepeatcount[2] = {};
+u8 downrepeatcount[2] = {};
+u8 leftrepeatcount[2] = {};
+u8 rightrepeatcount[2] = {};
 u8 MENUEXITB;
 u8 MENULOSTB1;
 u8 MENULOSTB2;

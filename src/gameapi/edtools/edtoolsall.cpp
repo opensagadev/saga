@@ -888,7 +888,7 @@ char FS_Path[256];
 i32 FS_NumFiles;
 i32 FS_CurrentPosFileNum;
 i32 FS_CursorLine;
-char FS_ParentEntry[8] = "D######";
+char DotDotDir[7] = {'D', '#', '#', '#', '#', '#', '#'};
 i32 FS_SortMode = 3;
 char *FS_CurrentCursorPos = FS_FileList;
 char *FS_CurrentPos = FS_FileList;
@@ -6945,7 +6945,7 @@ void FS_GetDirList(char *path, char *filter, char *filter_out) {
     FS_CursorLine = 0;
 
     NUFILE directory = NuFileOpenDir(path);
-    __builtin_memcpy(FS_FileList, FS_ParentEntry, 7);
+    __builtin_memcpy(FS_FileList, DotDotDir, 7);
     NuStrCpy(FS_FileList + 7, "..");
     ++FS_NumFiles;
 

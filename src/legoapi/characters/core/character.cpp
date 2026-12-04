@@ -455,8 +455,6 @@ extern "C" {
     };
 }
 
-i32 CHARCOUNT = 0;
-GAMECHARACTERDATA *GCDataList = NULL;
 // Original 0x120-byte data record @0x00666960. FixUpCharacters copies this
 // canonical prefix into every character before character-specific overrides.
 // These values cover the fully typed common movement and perception fields.
@@ -542,5 +540,4 @@ GAMECHARACTERDATA GCDATA_DEFAULT = {
     0,
 };
 
-i32 g_loadingCharacterInHub;
 

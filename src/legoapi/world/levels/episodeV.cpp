@@ -131,7 +131,7 @@ i32 dagobah_training = 0;
 u8 minikitCounter_A = 0;
 u8 minikitCounter_C = 0;
 
-GIZPANEL_s *LevGizPanel;
+extern GIZPANEL_s *LevGizPanel;
 AILOCATOR_s *locator;
 GameObject_s *gameobj;
 static GameObject_s *Vader_obj;
@@ -173,6 +173,7 @@ static inline void HothBattle_AssignSpawnLocator(GameObject_s *object, AILOCATOR
 }
 
 i32 nasteroids;
+u8 troopercannons_beenReset = 0;
 ASTEROID_s asteroids[128];
 FINALASTEROID_s finalAsteroid;
 ASTEROIDCNETPACKET_s *asteroidc_netpacket;

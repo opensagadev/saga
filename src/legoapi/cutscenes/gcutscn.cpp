@@ -277,6 +277,8 @@ extern "C" {
     instNUGCUTSCENE_s *(*DefragGetInstFn)(void *);
     void *(*DefragCreateInstFn)(void *, NUGCUTSCENE_s *, VARIPTR *);
     void (*DefragInstDestroyedFn)(void *);
+    f32 glyntestha = 0.0f;
+    i32 processdeb = 0;
     i32 DefragCutSceneListSize;
 
 }
@@ -293,7 +295,7 @@ extern "C" {
 struct ani3_animheader_s;
 
 extern "C" {
-    i32 NuGCutAudioStream = 0;
+    i32 NuGCutAudioStream = -1;
 }
 
 extern "C" {
