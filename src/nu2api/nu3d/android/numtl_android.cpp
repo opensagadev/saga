@@ -284,13 +284,13 @@ extern "C" {
 // shader strings compiled into libTTapp.so rather than from scene resources.
 extern "C" void NuIOSMtlInit(void) {
     g_packetToShaderStateMappings[0].mask.semantics[0] = 0;
+    g_packetToShaderStateMappings[0].mask.semantics[3] = 0;
     g_packetToShaderStateMappings[0].mask.semantics[1] = 0x0fe00000;
     g_packetToShaderStateMappings[0].mask.semantics[2] = 0x00806800;
-    g_packetToShaderStateMappings[0].mask.semantics[3] = 0;
     g_packetToShaderStateMappings[1].mask.semantics[0] = 0;
+    g_packetToShaderStateMappings[1].mask.semantics[3] = 0;
     g_packetToShaderStateMappings[1].mask.semantics[1] = 0x60000000;
     g_packetToShaderStateMappings[1].mask.semantics[2] = 0x00400600;
-    g_packetToShaderStateMappings[1].mask.semantics[3] = 0;
     BeginCriticalSectionGL("i:/SagaTouch-Android_9176564/nu2api.saga/nu3d/android/numtl_android.cpp", 0x1d0);
     g_ps3default_2d_t0xc0 = nullptr;
     g_faceonProgram = NuShaderProgramCreateIOS(reinterpret_cast<const char *>(FaceOn_vx),
