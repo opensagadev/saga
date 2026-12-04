@@ -6614,7 +6614,9 @@ extern "C" {
                 NuMtxSetIdentity(local_matrix);
             }
 
-            if ((flags & NUANIMBUFF_JOINT_SCALE) != 0) {
+            if ((flags & NUANIMBUFF_JOINT_SCALE) == 0) {
+                *scale = scale_array[object->joints[joint_index].parent_index];
+            } else {
                 scale->x = joint->scale.x;
                 scale->y = joint->scale.y;
                 scale->z = joint->scale.z;
@@ -6622,8 +6624,6 @@ extern "C" {
                 scale->x *= scale_array[parent_index].x;
                 scale->y *= scale_array[parent_index].y;
                 scale->z *= scale_array[parent_index].z;
-            } else {
-                *scale = scale_array[object->joints[joint_index].parent_index];
             }
 
             if ((flags & NUANIMBUFF_JOINT_CANCEL_PARENT_SCALE) != 0) {
