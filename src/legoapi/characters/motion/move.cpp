@@ -3081,7 +3081,7 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
     NUVEC carwash_delta, a, b, direction, separation;
     if (CarWashHack == NULL && object->id == id_LANDSPEEDER && WORLD->current_level == MOSEISLEYB_LDATA &&
         NuSpecialExistsFn(&LevHSpecial[0]) &&
-        !(NuVecXZDistSqr(NuSpecialGetDrawPos(&LevHSpecial[0]), &api.collision_position, &carwash_delta) >= 0.36f)) {
+        NuVecXZDistSqr(NuSpecialGetDrawPos(&LevHSpecial[0]), &api.collision_position, &carwash_delta) < 0.36f) {
         CarWashHack = object;
         if (!(pad->input_magnitude <=
               (api.character_data->game_character->walk_speed + api.character_data->game_character->run_speed) *
@@ -3427,7 +3427,7 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
                        object->in_narrow_socket) {
                 special_lean = (i32)(8192.0f * pad->input_direction_z);
                 object->target_velocity.x =
-                    !(PodSprint_InStartCountdown(WORLD) <= 0.0f) ? 0.0f : 35.0f * pad->input_direction_z * 0.25f;
+                    PodSprint_InStartCountdown(WORLD) > 0.0f ? 0.0f : 35.0f * pad->input_direction_z * 0.25f;
                 NuVecRotateY(&object->target_velocity, &object->target_velocity, object->yrot);
             } else {
                 object->target_velocity.x = 0.0f;
@@ -4788,7 +4788,7 @@ static void PunchCode(GameObject_s *object, i32 pressed, i32 held, i32 require_t
                 return;
             }
             f32 hit_frame = AnimListFrame(object->apiobj.character_model, object->context_animation, 0);
-            if (!(hit_frame > 0.0f) || !(*frame >= hit_frame)) {
+            if (!(hit_frame > 0.0f) || *frame < hit_frame) {
                 return;
             }
             Punch_Hit(object, object->force_target, punch_gap, punch_charge_gap);
@@ -5794,7 +5794,7 @@ void StartLunge(GameObject_s *object, f32 speed, f32 height) {
     object->jump_flags |= 1;
     object->apiobj.velocity.y = speed;
     object->jump_sequence = 0;
-    if (!(height <= 0.0f))
+    if (height > 0.0f)
         MakeJumpReachHeight(object, height, 0);
     PlayJumpSfx(object, 3);
     NewRumble(object->pad_gamepad->pad, 0.5f, 0);
@@ -6076,7 +6076,7 @@ static void ForceCode(GameObject_s *object, i32 pressed, i32 held) {
             AlertSurroundingCreatures(object, &object->apiobj.collision_position);
             if (usable &&
                 (WORLD->current_level == VADERC_LDATA || !object->apiobj.player_controlled ||
-                 object->apiobj.model_draw_result == 0 || !(object->field_0xc54 > 0.0f) ||
+                 object->apiobj.model_draw_result == 0 || object->field_0xc54 <= 0.0f ||
                  !(object->head_target_facing < -0.85f || object->head_target_facing > 0.85f)) &&
                 !(WORLD->current_level == DAGOBAHC_LDATA && object->id == id_LUKESKYWALKERDAGOBAH &&
                   LevGizmo[0] != NULL && object->gizforce_target == LevGizmo[0]->object &&
@@ -7484,7 +7484,7 @@ void StartQuickShoot(GameObject_s *object, i32 action) {
     object->context_animation_timer = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, action != 0x57);
     ResetAnimPacket(&object->apiobj.anim_packet, -1);
     object->apiobj.anim_packet.flags |= 0x10;
-    i32 fire_now = !(AnimListFrame(object->apiobj.character_model, object->context_animation, 1) > 1.0f);
+    i32 fire_now = AnimListFrame(object->apiobj.character_model, object->context_animation, 1) <= 1.0f;
     i32 flags = 1 + 2 * fire_now;
     bolt_id = BoltType_FindIDByCreature(object, 0);
     if (object == Player[0] && nextShootTarget.Get() != NULL)
