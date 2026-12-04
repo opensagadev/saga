@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.98848,
+    "fuzzy_match_percent": 87.00219,
     "total_code": "4722419",
-    "matched_code": "766480",
-    "matched_code_percent": 16.230665,
+    "matched_code": "767602",
+    "matched_code_percent": 16.254423,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7544,
-    "matched_functions_percent": 56.051712,
+    "matched_functions": 7550,
+    "matched_functions_percent": 56.09629,
     "total_units": 1
   },
   "text": {
@@ -14594,7 +14594,7 @@
           "address": 4580736,
           "offset": 3690768,
           "size": 171,
-          "match_percent": 74.34042
+          "match_percent": 100.0
         },
         {
           "name": "_ZN17MechAutofireAddonC2ER19MechObjectInterface",
@@ -14602,7 +14602,7 @@
           "address": 4580736,
           "offset": 3690768,
           "size": 171,
-          "match_percent": 74.34042
+          "match_percent": 100.0
         },
         {
           "name": "_ZN24CantPickupBombTimerAddonC1ER19MechObjectInterfacef",
@@ -14610,7 +14610,7 @@
           "address": 4580912,
           "offset": 3690944,
           "size": 211,
-          "match_percent": 64.69643
+          "match_percent": 100.0
         },
         {
           "name": "_ZN24CantPickupBombTimerAddonC2ER19MechObjectInterfacef",
@@ -14618,7 +14618,7 @@
           "address": 4580912,
           "offset": 3690944,
           "size": 211,
-          "match_percent": 64.69643
+          "match_percent": 100.0
         }
       ]
     },
@@ -14673,7 +14673,7 @@
           "address": 5245312,
           "offset": 4355344,
           "size": 179,
-          "match_percent": 79.591835
+          "match_percent": 100.0
         },
         {
           "name": "_ZN17MechEdgeStopAddonC2ER19MechObjectInterface",
@@ -14681,7 +14681,7 @@
           "address": 5245312,
           "offset": 4355344,
           "size": 179,
-          "match_percent": 79.591835
+          "match_percent": 100.0
         }
       ]
     },
@@ -18300,7 +18300,7 @@
           "address": 4496704,
           "offset": 3606736,
           "size": 211,
-          "match_percent": 80.69231
+          "match_percent": 99.92308
         },
         {
           "name": "_ZN22MechJumpAutoPilotAddonC2ER19MechObjectInterface",
@@ -18308,7 +18308,7 @@
           "address": 4496704,
           "offset": 3606736,
           "size": 211,
-          "match_percent": 80.69231
+          "match_percent": 99.92308
         },
         {
           "name": "_ZN22MechJumpAutoPilotAddon16LookForBottomIntERK5VuVec",
@@ -51967,7 +51967,7 @@
           "address": 4918432,
           "offset": 4028464,
           "size": 1064,
-          "match_percent": 90.12811
+          "match_percent": 90.32028
         },
         {
           "name": "_Z17GizmoIsNameUniqueP10GIZMOSYS_sPc",
@@ -56929,7 +56929,7 @@
           "address": 2301232,
           "offset": 1411264,
           "size": 98,
-          "match_percent": 92.413795
+          "match_percent": 94.13793
         },
         {
           "name": "_ZL24GizBombGens_GetMaxGizmosPv",
@@ -87695,7 +87695,7 @@
           "address": 3184160,
           "offset": 2294192,
           "size": 1201,
-          "match_percent": 41.461784
+          "match_percent": 62.127388
         },
         {
           "name": "NuShaderObjectKeyGenerate2",
@@ -87711,7 +87711,7 @@
           "address": 3185488,
           "offset": 2295520,
           "size": 249,
-          "match_percent": 73.02778
+          "match_percent": 75.236115
         },
         {
           "name": "NuShaderObjectKeySetUberShaderHash",
