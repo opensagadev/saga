@@ -415,6 +415,23 @@ void InitPaintPuzzle(WORLDINFO_s *world) {
     ResetPaintPuzzle(world);
 }
 
+static void PaintPuzzleMixPaints(void) {
+    i32 a = paintsused[0];
+    i32 b = paintsused[1];
+    i32 mixed;
+    if ((a == 0 && b == 1) || (a == 1 && b == 0)) {
+        mixed = 3;
+    } else if ((b == 1 && a == 2) || (a == 1 && b == 2)) {
+        mixed = 4;
+    } else if ((a == 0 && b == 2) || (b == 0 && a == 2)) {
+        mixed = 5;
+    } else {
+        mixed = -1;
+    }
+    PAINTPUZZLESTAGE = 3;
+    paintmixed = mixed;
+}
+
 void UpdatePaintPuzzle(WORLDINFO_s *world) {
     switch (PAINTPUZZLESTAGE) {
         case 0:
@@ -442,20 +459,7 @@ void UpdatePaintPuzzle(WORLDINFO_s *world) {
                 }
             }
             if (used == 2) {
-                i32 a = paintsused[0];
-                i32 b = paintsused[1];
-                i32 mixed;
-                if ((a == 0 && b == 1) || (a == 1 && b == 0)) {
-                    mixed = 3;
-                } else if ((b == 1 && a == 2) || (a == 1 && b == 2)) {
-                    mixed = 4;
-                } else if ((a == 0 && b == 2) || (b == 0 && a == 2)) {
-                    mixed = 5;
-                } else {
-                    mixed = -1;
-                }
-                PAINTPUZZLESTAGE = 3;
-                paintmixed = mixed;
+                PaintPuzzleMixPaints();
             } else {
                 for (i32 index = 0; index < 3; ++index) {
                     if (GizmoGetOutput(world->gizmo_sys, paintpanel[index], 0, 0) &&
@@ -647,6 +651,26 @@ void JediB_Reset(WORLDINFO_s *world) {
     jedi_b.unique_spawned &= ~3;
 }
 
+static void JediBSetExclusionMask(void) {
+    if (player != NULL) {
+        jedi_b.exclusion_mask = 1ULL << player->apiobj.field_0x289;
+    }
+    if (player2 != NULL) {
+        jedi_b.exclusion_mask |= 1ULL << player2->apiobj.field_0x289;
+    }
+}
+
+static void JediBTargetPlayer2(GameObject_s *object) {
+    if ((player2->apiobj.character_data->model_flags & 0x80000) == 0 &&
+        (player->apiobj.objptr->id != id_JARJAR || player->apiobj.player_controlled) &&
+        (player->apiobj.character_data->game_character->uses_weapon_action != 4 ||
+         object->apiobj.character_data->game_character->uses_weapon_action != 4)) {
+        object->ai.opponent = player2;
+    } else if (object->ai.opponent == player2) {
+        object->ai.opponent = NULL;
+    }
+}
+
 void JediB_Update(WORLDINFO_s *world) {
     char name[0x10];
     if (Mission_Active(MissionSys) == NULL) {
@@ -687,12 +711,7 @@ void JediB_Update(WORLDINFO_s *world) {
         // Not `timer >= 4.0f`: that form compares the other way round and is not
         // equivalent for NaN, and the original tests `4.0f > timer`.
         if (jedi_b.timer < 4.0f) {
-            if (player != NULL) {
-                jedi_b.exclusion_mask = 1ULL << player->apiobj.field_0x289;
-            }
-            if (player2 != NULL) {
-                jedi_b.exclusion_mask |= 1ULL << player2->apiobj.field_0x289;
-            }
+            JediBSetExclusionMask();
         } else {
             if (jedi_b.phase != 7) {
                 if (player->apiobj.pos_x * player->apiobj.pos_x + player->apiobj.pos_z * player->apiobj.pos_z >
@@ -935,14 +954,7 @@ void JediB_Update(WORLDINFO_s *world) {
                             object->ai.opponent = NULL;
                         }
                         if (player2 != NULL) {
-                            if ((player2->apiobj.character_data->model_flags & 0x80000) == 0 &&
-                                (player->apiobj.objptr->id != id_JARJAR || player->apiobj.player_controlled) &&
-                                (player->apiobj.character_data->game_character->uses_weapon_action != 4 ||
-                                 object->apiobj.character_data->game_character->uses_weapon_action != 4)) {
-                                object->ai.opponent = player2;
-                            } else if (object->ai.opponent == player2) {
-                                object->ai.opponent = NULL;
-                            }
+                            JediBTargetPlayer2(object);
                         }
                     } else {
                         object->ai.opponent = player;
@@ -1263,6 +1275,58 @@ void DookuC_Reset(WORLDINFO_s *world) {
     NuSpecialFind(world->current_gscn, &dooku_c.node, "dooku_force", 1);
 }
 
+static void DookuCPlacePathNodes(WORLDINFO_s *world, GIZFORCEGROUP_s *group) {
+    AIPATHNODE_s **nodes = reinterpret_cast<AIPATHNODE_s **>(LevAIPathNode);
+    AIPATHNODE_s *node0 = nodes[0];
+    AIPATHNODE_s *node1 = nodes[1];
+    AIPATHNODE_s *node2 = nodes[2];
+    AIPATHNODE_s *node3 = nodes[3];
+    if (LevGizForce[0] == group->forces[0]) {
+        node0->position = {3.76f, 0.01f, -1.59f};
+        if (!(LevGizForce[1] != group->forces[1])) {
+            node1->position = {4.29f, 0.56f, -1.50f};
+            node2->position = {4.05f, 1.12f, -1.12f};
+            node3->position = {4.46f, 1.69f, -0.97f};
+        } else {
+            node1->position = {4.42f, 0.56f, -1.46f};
+            node2->position = {4.66f, 1.12f, -1.08f};
+            node3->position = {4.41f, 1.69f, -1.04f};
+        }
+    } else if (LevGizForce[1] == group->forces[0]) {
+        node0->position = {3.60f, 0.01f, -0.96f};
+        if (!(LevGizForce[0] != group->forces[1])) {
+            node1->position = {4.06f, 0.56f, -0.98f};
+            node2->position = {4.20f, 1.12f, -1.28f};
+            node3->position = {4.41f, 1.69f, -1.04f};
+        } else {
+            node1->position = {4.06f, 0.56f, -0.98f};
+            node2->position = {4.37f, 1.12f, -0.81f};
+            node3->position = {4.30f, 1.69f, -1.30f};
+        }
+    } else if (LevGizForce[2] == group->forces[0]) {
+        node0->position = {4.28f, 0.01f, -0.41f};
+        if (!(LevGizForce[0] != group->forces[1])) {
+            node1->position = {4.66f, 0.56f, -0.98f};
+            node2->position = {4.50f, 1.12f, -1.35f};
+            node3->position = {4.38f, 1.69f, -1.08f};
+        } else {
+            node1->position = {4.53f, 0.56f, -0.77f};
+            node2->position = {4.20f, 1.12f, -0.91f};
+            node3->position = {4.43f, 1.69f, -1.28f};
+        }
+    }
+    if (world->ai_sys->path_sys != NULL && world->ai_sys->path_sys->active_path != NULL) {
+        AIPathNodeUpdatePos(world->ai_sys, world->ai_sys->path_sys->active_path,
+                            static_cast<AIPATHNODE_s *>(LevAIPathNode[0]));
+        AIPathNodeUpdatePos(world->ai_sys, world->ai_sys->path_sys->active_path,
+                            static_cast<AIPATHNODE_s *>(LevAIPathNode[1]));
+        AIPathNodeUpdatePos(world->ai_sys, world->ai_sys->path_sys->active_path,
+                            static_cast<AIPATHNODE_s *>(LevAIPathNode[2]));
+        AIPathNodeUpdatePos(world->ai_sys, world->ai_sys->path_sys->active_path,
+                            static_cast<AIPATHNODE_s *>(LevAIPathNode[3]));
+    }
+}
+
 void DookuC_Update(WORLDINFO_s *world) {
     if (netclient == 0) {
         if (FreePlay != 0) {
@@ -1286,55 +1350,7 @@ void DookuC_Update(WORLDINFO_s *world) {
                 }
                 if (LevAIPathNode[0] != NULL && LevAIPathNode[1] != NULL && LevAIPathNode[2] != NULL &&
                     LevAIPathNode[3] != NULL) {
-                    AIPATHNODE_s **nodes = reinterpret_cast<AIPATHNODE_s **>(LevAIPathNode);
-                    AIPATHNODE_s *node0 = nodes[0];
-                    AIPATHNODE_s *node1 = nodes[1];
-                    AIPATHNODE_s *node2 = nodes[2];
-                    AIPATHNODE_s *node3 = nodes[3];
-                    if (LevGizForce[0] == group->forces[0]) {
-                        node0->position = {3.76f, 0.01f, -1.59f};
-                        if (!(LevGizForce[1] != group->forces[1])) {
-                            node1->position = {4.29f, 0.56f, -1.50f};
-                            node2->position = {4.05f, 1.12f, -1.12f};
-                            node3->position = {4.46f, 1.69f, -0.97f};
-                        } else {
-                            node1->position = {4.42f, 0.56f, -1.46f};
-                            node2->position = {4.66f, 1.12f, -1.08f};
-                            node3->position = {4.41f, 1.69f, -1.04f};
-                        }
-                    } else if (LevGizForce[1] == group->forces[0]) {
-                        node0->position = {3.60f, 0.01f, -0.96f};
-                        if (!(LevGizForce[0] != group->forces[1])) {
-                            node1->position = {4.06f, 0.56f, -0.98f};
-                            node2->position = {4.20f, 1.12f, -1.28f};
-                            node3->position = {4.41f, 1.69f, -1.04f};
-                        } else {
-                            node1->position = {4.06f, 0.56f, -0.98f};
-                            node2->position = {4.37f, 1.12f, -0.81f};
-                            node3->position = {4.30f, 1.69f, -1.30f};
-                        }
-                    } else if (LevGizForce[2] == group->forces[0]) {
-                        node0->position = {4.28f, 0.01f, -0.41f};
-                        if (!(LevGizForce[0] != group->forces[1])) {
-                            node1->position = {4.66f, 0.56f, -0.98f};
-                            node2->position = {4.50f, 1.12f, -1.35f};
-                            node3->position = {4.38f, 1.69f, -1.08f};
-                        } else {
-                            node1->position = {4.53f, 0.56f, -0.77f};
-                            node2->position = {4.20f, 1.12f, -0.91f};
-                            node3->position = {4.43f, 1.69f, -1.28f};
-                        }
-                    }
-                    if (world->ai_sys->path_sys != NULL && world->ai_sys->path_sys->active_path != NULL) {
-                        AIPathNodeUpdatePos(world->ai_sys, world->ai_sys->path_sys->active_path,
-                                            static_cast<AIPATHNODE_s *>(LevAIPathNode[0]));
-                        AIPathNodeUpdatePos(world->ai_sys, world->ai_sys->path_sys->active_path,
-                                            static_cast<AIPATHNODE_s *>(LevAIPathNode[1]));
-                        AIPathNodeUpdatePos(world->ai_sys, world->ai_sys->path_sys->active_path,
-                                            static_cast<AIPATHNODE_s *>(LevAIPathNode[2]));
-                        AIPathNodeUpdatePos(world->ai_sys, world->ai_sys->path_sys->active_path,
-                                            static_cast<AIPATHNODE_s *>(LevAIPathNode[3]));
-                    }
+                    DookuCPlacePathNodes(world, group);
                 }
             }
         } else if (dookuC_nodesNeedUpdating != 0) {
@@ -1522,12 +1538,27 @@ void KaminoC_Reset(WORLDINFO_s *world) {
     }
 }
 
+static void KaminoDiscoStart(WORLDINFO_s *world) {
+    if (KaminoDiscoPlayerInArea(world)) {
+        kaminoc_netpacket->complete = 0;
+        kaminodisco.phase = 1;
+        kaminodisco.timer = 0.0f;
+        kaminodisco.first_tile = KaminoDiscoChooseTile(-1, 0);
+        kaminodisco.second_tile = KaminoDiscoChooseTile(kaminodisco.first_tile, 0);
+        if (kaminodisco.first_tile != -1 && kaminodisco.second_tile != -1) {
+            kaminodisco.tile_state[kaminodisco.first_tile] = 1;
+            kaminodisco.tile_state[kaminodisco.second_tile] = 1;
+        }
+    }
+}
+
 void KaminoC_Update(WORLDINFO_s *world) {
     KaminoProgressGizmo_s *progress = static_cast<KaminoProgressGizmo_s *>(LevGizmo[0]->object);
     i32 open = GizmoGetOutput(world->gizmo_sys, LevGizmo[0], 0, 0);
     if (!open && !(progress->flags & 1)) {
         GizmoActivate(world->gizmo_sys, LevGizmo[1], 1, 1);
-        open = GizmoGetOutput(world->gizmo_sys, gizTurrets[0], 0, 0) && GizmoGetOutput(world->gizmo_sys, gizTurrets[1], 0, 0);
+        open = GizmoGetOutput(world->gizmo_sys, gizTurrets[0], 0, 0) &&
+               GizmoGetOutput(world->gizmo_sys, gizTurrets[1], 0, 0);
     }
     if (open)
         GizmoSetVisibility(world->gizmo_sys, LevGizmo[1], 0, 1);
@@ -1623,17 +1654,7 @@ void KaminoC_Update(WORLDINFO_s *world) {
             return;
         }
     } else if (kaminodisco.phase == 0) {
-        if (KaminoDiscoPlayerInArea(world)) {
-            kaminoc_netpacket->complete = 0;
-            kaminodisco.phase = 1;
-            kaminodisco.timer = 0.0f;
-            kaminodisco.first_tile = KaminoDiscoChooseTile(-1, 0);
-            kaminodisco.second_tile = KaminoDiscoChooseTile(kaminodisco.first_tile, 0);
-            if (kaminodisco.first_tile != -1 && kaminodisco.second_tile != -1) {
-                kaminodisco.tile_state[kaminodisco.first_tile] = 1;
-                kaminodisco.tile_state[kaminodisco.second_tile] = 1;
-            }
-        }
+        KaminoDiscoStart(world);
     }
     kaminoc_netpacket->final_mask = 0;
     kaminoc_netpacket->off_mask = 0;
@@ -2288,4 +2309,3 @@ void BonusGunshipB_Panel(WORLDINFO_s *) {
             DrawTimer((i32)MiscTime + 1, 0, 0);
     }
 }
-

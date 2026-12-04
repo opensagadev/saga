@@ -10,10 +10,10 @@ class VuVec {
             f32 x;
             f32 y;
             f32 z;
+            f32 w;
         };
         NUVEC xyz;
     };
-    f32 w;
 
     VuVec() = default;
 
