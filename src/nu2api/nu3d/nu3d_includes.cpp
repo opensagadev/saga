@@ -16465,7 +16465,20 @@ static void DynMtlLink(NUMTL *mtl) {
     mtl->display_list->mtl_id = insert;
 
     nusortpri_s *sp;
-    if (sp_idx == -1) {
+    if (sp_idx != -1) {
+        if (insert != 0 && MtlSortKey(mgr->dyn_mtl_dlist.mtls[insert - 1]) == key) {
+            // Splice after previous material's block.
+            auto *anchor = mgr->dyn_mtl_dlist.mtls[insert - 1]->display_list->mtl_item;
+            auto *follow = static_cast<NUDISPLAYLISTITEM *>(anchor[7].next);
+            NuDisplayListSetItem(&items[7], kItemType_Link, kItemId_Next, follow);
+            NuDisplayListSetNext(&anchor[7], items);
+        } else {
+            // Head of chain.
+            NuDisplayListSetItem(&items[7], kItemType_Link, kItemId_Next, mgr->dyn_mtl_dlist.sort_pris[sp_idx].items);
+            mgr->dyn_mtl_dlist.sort_pris[sp_idx].items = items;
+        }
+        sp = &mgr->dyn_mtl_dlist.sort_pris[sp_idx];
+    } else {
         sp = &mgr->dyn_mtl_dlist.sort_pris[mgr->dyn_mtl_dlist.nsort_pris];
         sp->items = items;
         sp->field_18 = mgr->field_4a8;
@@ -16492,19 +16505,6 @@ static void DynMtlLink(NUMTL *mtl) {
         }
         ++mgr->nused_sort_pris;
         ++mgr->dyn_mtl_dlist.nsort_pris;
-    } else {
-        if (insert != 0 && MtlSortKey(mgr->dyn_mtl_dlist.mtls[insert - 1]) == key) {
-            // Splice after previous material's block.
-            auto *anchor = mgr->dyn_mtl_dlist.mtls[insert - 1]->display_list->mtl_item;
-            auto *follow = static_cast<NUDISPLAYLISTITEM *>(anchor[7].next);
-            NuDisplayListSetItem(&items[7], kItemType_Link, kItemId_Next, follow);
-            NuDisplayListSetNext(&anchor[7], items);
-        } else {
-            // Head of chain.
-            NuDisplayListSetItem(&items[7], kItemType_Link, kItemId_Next, mgr->dyn_mtl_dlist.sort_pris[sp_idx].items);
-            mgr->dyn_mtl_dlist.sort_pris[sp_idx].items = items;
-        }
-        sp = &mgr->dyn_mtl_dlist.sort_pris[sp_idx];
     }
     // New sortpri arm folds its nmtls = 0 store into this increment.
     ++sp->nmtls;
