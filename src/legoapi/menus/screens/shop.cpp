@@ -103,6 +103,7 @@ static f32 codebigscale[6];
 static f32 codeshelfscale[6];
 static f32 codemenuscale[6];
 i32 codevalid;
+i32 codebing;
 u8 currententry;
 i32 codechar;
 char codechars[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";

@@ -357,6 +357,7 @@ i32 EXTRALEVELOBJECTCOUNT = 0;
 u8 *Game_LevelSave = NULL;
 i32 newlevelfrommenu_newmenuy = 0;
 WORLDINFO WorldInfo[2];
+i32 WorldInfo_AIEditorResetFn;
 i32 next_level;
 volatile i32 waiting_for_level;
 i32 waiting_for_new_level = 0;

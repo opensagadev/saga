@@ -113,6 +113,7 @@
 
 f32 tieonsfxwait = 0.0f;
 f32 tieoffsfxwait = 0.0f;
+i32 done_keeponscreen;
 
 // Game-object update, hit and part-kill code (retail game_obj.cpp).
 
