@@ -365,26 +365,26 @@ extern "C" {
 extern "C" void NuMtlSetRenderStatesPS(numtl_s *mtl) {
     bool isDebris = (mtl->shader_desc.vtx_desc.flags & 0x100000) != 0;
 
-    if (!(isDebris)) {
-        u32 alphaSel = mtl->attribs.alpha_test; // (bytes[0x42]>>4)&7
-        if (alphaSel > 1) {
-            if (alphaSel != 5) {
-                g_alphaTestEnabled = 1; // GREATER
-                g_alphaFunc = 6;
-                g_alphaRef = 0;
-            } else {
-                g_alphaTestEnabled = 1; // GEQUAL
-                g_alphaFunc = 5;
-                g_alphaRef = mtl->attribs.alpha_ref;
-            }
-        } else if (g_alphaTestEnabled != 0) {
-            g_alphaTestEnabled = 0;
-        }
-    } else {
+    if (isDebris) {
         // Debris materials force a minimal alpha-test.
-        g_alphaTestEnabled = 1;
         g_alphaFunc = 6;
+        g_alphaTestEnabled = 1;
         g_alphaRef = 2;
+    } else {
+        i32 alphaSel = mtl->attribs.alpha_test; // (bytes[0x42]>>4)&7
+        if (alphaSel <= 1) {
+            if (g_alphaTestEnabled != 0) {
+                g_alphaTestEnabled = 0;
+            }
+        } else if (alphaSel != 5) {
+            g_alphaFunc = 6; // GREATER
+            g_alphaTestEnabled = 1;
+            g_alphaRef = 0;
+        } else {
+            g_alphaFunc = 5; // GEQUAL
+            g_alphaTestEnabled = 1;
+            g_alphaRef = mtl->attribs.alpha_ref;
+        }
     }
 
     u32 alphaRef = mtl->attribs.alpha_ref;

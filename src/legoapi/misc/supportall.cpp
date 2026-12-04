@@ -483,16 +483,17 @@ BaseThing::BaseThing() {
 // theMemoryManager linear pool. On allocation failure the array is NULL — the
 // manager then simply never accepts things (AddThing's count < max check).
 static inline void *ThingManager_AllocLinear(usize size) {
-    if (*theMemoryManager.end_cell - *theMemoryManager.cursor_cell <= size) {
+    usize memory = *theMemoryManager.cursor_cell;
+    if (*theMemoryManager.end_cell - memory <= size) {
         return NULL;
     }
-    void *memory = reinterpret_cast<void *>(ALIGN(*theMemoryManager.cursor_cell, 0x10));
-    *theMemoryManager.cursor_cell = reinterpret_cast<usize>(memory) + size;
-    memset(memory, 0, size);
+    memory = ALIGN(memory, 0x10);
+    *theMemoryManager.cursor_cell = memory + size;
+    memset(reinterpret_cast<void *>(memory), 0, size);
     theMemoryManager.allocated += size;
     theMemoryManager.remaining -= size;
     theMemoryManager.high_water = *theMemoryManager.cursor_cell;
-    return memory;
+    return reinterpret_cast<void *>(memory);
 }
 
 ThingManager::ThingManager(i32 max_things) {
