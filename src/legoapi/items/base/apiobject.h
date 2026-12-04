@@ -927,12 +927,7 @@ typedef struct GameObject_s {
     void *suit;             // 0x0cac
     void *batarang;         // 0x0cb0
     TORPEDOPACKET *torpedo; // 0x0cb4
-    union {
-        GameObject_s *collision_target;
-        GIZMOBLOWUP_s *attack_blowup_target;
-        PART_s *attack_part_target;
-        void *attack_gizmo_target;
-    };
+    void *attack_target; // object, blow-up, part or gizmo the attack is aimed at
     u32 field_0xcbc;
     GameObject_s *field_0xcc0; // 0x0cc0
     GameObject_s *takeover_source;
@@ -1616,7 +1611,7 @@ DECOMP_ASSERT(offsetof(GameObject_s, use_action_frames) == 0xf0d, "GameObject us
 DECOMP_ASSERT(offsetof(GameObject_s, use_action_parameter) == 0xf10, "GameObject use-action parameter offset");
 DECOMP_ASSERT(offsetof(GameObject_s, force_use_volume) == 0xd94, "GameObject force volume offset");
 DECOMP_ASSERT(offsetof(GameObject_s, incoming_part) == 0xca0, "GameObject incoming part offset");
-DECOMP_ASSERT(offsetof(GameObject_s, collision_target) == 0xcb8, "GameObject collision target offset");
+DECOMP_ASSERT(offsetof(GameObject_s, attack_target) == 0xcb8, "GameObject attack target offset");
 DECOMP_ASSERT(offsetof(GameObject_s, block_attacker) == 0xce8, "GameObject block attacker offset");
 DECOMP_ASSERT(offsetof(GameObject_s, incoming_bolt) == 0xcf4, "GameObject incoming bolt offset");
 DECOMP_ASSERT(offsetof(GameObject_s, block_cooldown) == 0xdd8, "GameObject block cooldown offset");

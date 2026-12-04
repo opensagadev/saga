@@ -3095,7 +3095,7 @@ GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position, nuvec_s 
                             ? near_angle
                             : (mid_distance > distance ? mid_angle : far_angle);
             if (dot > NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff]) {
-                if (object->collision_target == target)
+                if (object->attack_target == target)
                     previous = target;
                 else {
                     nearest_distance = distance;
