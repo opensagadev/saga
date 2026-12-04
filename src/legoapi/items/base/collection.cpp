@@ -328,7 +328,6 @@ void Collection_Configure(char *file, VARIPTR *bufferStart, VARIPTR *bufferEnd) 
     bufferStart->void_ptr = collect;
     COLLECTION_COMPLETIONCOUNT = 0;
     while (NuFParGetLine(fp) != 0) {
-    read_word:
         if (NuFParGetWord(fp) != 0 && NuStrICmp(fp->word_buf, "collect") == 0 && NuFParGetWord(fp) != 0) {
             const i16 id = CharIDFromName(fp->word_buf);
             LOG_DEBUG("Collection_Configure: Found collect id %s -> %d", fp->word_buf, id);
@@ -382,23 +381,20 @@ void Collection_Configure(char *file, VARIPTR *bufferStart, VARIPTR *bufferEnd) 
                     NuStrUpr(code, code);
                 }
             }
-            if ((collect->type == 0 ? collect->can_buy != 0 : collect->type != 8) && collect->type != 7) {
+            if ((collect->type == 0 && collect->can_buy != 0) ||
+                (collect->type != 0 && collect->type != 7 && collect->type != 8)) {
                 collect->field5_0x9 = 1;
                 ++COLLECTION_COMPLETIONCOUNT;
             }
             ++CollectCount;
-            const i32 next_line = NuFParGetLine(fp);
             ++collect;
-            if (next_line == 0)
-                break;
-            goto read_word;
         }
     }
     NuFParDestroy(fp);
-    if (CollectCount < 1)
-        CollectList = NULL;
-    else
+    if (CollectCount > 0)
         bufferStart->void_ptr = collect;
+    else
+        CollectList = NULL;
 }
 
 void Collection_CreateMaster(char *file, i16 *idlist, COLLECTION_s *collection, i32 param4, float param5) {
