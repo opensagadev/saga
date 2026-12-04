@@ -672,14 +672,25 @@ extern "C" {
         }
     }
 
-    void NuGCutSceneFixUp(NUGCUTSCENE_s *cutscene, NUGSCN *scene, i32 flags, i32 area) {
+    static i32 NuGCutLookupLocatorFn(char *name) {
+        if (locatorfns != NULL && locatorfns[0].name != NULL) {
+            for (i32 i = 0; locatorfns[i].name != NULL; ++i) {
+                if (NuStrICmp(name, locatorfns[i].name) == 0) {
+                    return i;
+                }
+            }
+        }
+        return -1;
+    }
+
+    void NuGCutSceneFixUp(NUGCUTSCENE_s *cutscene, NUGSCN *scene, void *trigger_names, i32 area) {
         nuhspecial_s special;
         if (cutscene == NULL) {
             return;
         }
         if (cutscene->version > 1) {
             cutscene->scene = scene;
-            cutscene->extra_scene = reinterpret_cast<void *>(static_cast<usize>(flags));
+            cutscene->extra_scene = trigger_names;
         }
         NUGCUTRIGIDSYS_s *rigid_system = cutscene->rigid_system;
         if (rigid_system != NULL) {
@@ -713,25 +724,15 @@ extern "C" {
             for (u32 i = 0; i < system->type_count; ++i) {
                 NUGCUTLOCATORTYPE_s *type = &system->types[i];
                 if ((type->flags & 1) != 0) {
-                    if (NuGCutDebFixUp_SearchAllPages == 0) {
-                        type->function_index =
-                            static_cast<u16>(LookupDebrisEffectPageOnly(type->name, static_cast<i8>(area)));
-                    } else {
+                    if (NuGCutDebFixUp_SearchAllPages != 0) {
                         type->function_index =
                             static_cast<u16>(LookupDebrisEffectPage(type->name, static_cast<i8>(area)));
+                    } else {
+                        type->function_index =
+                            static_cast<u16>(LookupDebrisEffectPageOnly(type->name, static_cast<i8>(area)));
                     }
                 } else if ((type->flags & 2) != 0) {
-                    i32 function_index = -1;
-                    if (locatorfns != NULL && locatorfns[0].name != NULL) {
-                        for (i32 j = 0; locatorfns[j].name != NULL; ++j) {
-                            if (NuStrICmp(type->name, locatorfns[j].name) != 0) {
-                                continue;
-                            }
-                            function_index = j;
-                            break;
-                        }
-                    }
-                    type->function_index = static_cast<u16>(function_index);
+                    type->function_index = static_cast<u16>(NuGCutLookupLocatorFn(type->name));
                 } else if ((type->flags & 0x10) != 0) {
                     if (LookupLocatorVfxFn != NULL) {
                         char *underscore = NuStrRChr(type->name, '_');
@@ -739,6 +740,8 @@ extern "C" {
                             *underscore = '\0';
                         }
                         type->function_index = static_cast<u16>(LookupLocatorVfxFn(type->name));
+                    } else {
+                        type->function_index = 0xffff;
                     }
                 } else if ((type->flags & 4) != 0) {
                     if (NuCutSceneSFXFixUp != NULL) {
@@ -752,9 +755,8 @@ extern "C" {
             }
         }
         NUGCUTTRIGGERSYS_s *trigger_system = cutscene->trigger_system;
-        if (trigger_system != NULL && flags != 0) {
-            const CutSceneTriggerNameTable *table =
-                reinterpret_cast<const CutSceneTriggerNameTable *>(static_cast<usize>(flags));
+        if (trigger_system != NULL && trigger_names != NULL) {
+            const CutSceneTriggerNameTable *table = static_cast<const CutSceneTriggerNameTable *>(trigger_names);
             for (i32 i = 0; i < trigger_system->event_count; ++i) {
                 // The &trigger_system->events[i]'s target index is the low 16 bits of field_00 (read back as i16
                 // elsewhere).
