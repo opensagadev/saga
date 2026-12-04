@@ -193,6 +193,8 @@ template <typename T> T *CreateObject(MemoryBuffer *buffer) {
 eduimenu_s *edLevelNextMenu;
 
 
+i32 EdManipulator::Coords;
+
 extern "C" VuVec SpherePos1;
 extern "C" VuVec SpherePos2;
 VuVec SpherePos1;

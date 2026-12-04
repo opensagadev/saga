@@ -1306,7 +1306,7 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
                     NUVEC delta = {target->x - pos->x, target->y - pos->y, target->z - pos->z};
                     f32 radius = p->snap_distance;
                     if (world->current_level == HOTHESCAPEB_LDATA &&
-                        NuVecXZDistSqr(target, &hothbtestpos, NULL) < 0.0625f)
+                        !(NuVecXZDistSqr(target, &hothbtestpos, NULL) >= 0.0625f))
                         radius *= 2.5f;
                     else
                         radius += radius;
