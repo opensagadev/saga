@@ -4458,14 +4458,12 @@ void GrabVictim(GameObject_s *object, GameObject_s *victim) {
 
     object->character_context = 0x38;
     i16 animation = 0x64;
-    i32 animation_offset = 0x190;
     if (victim->id == id_GAMORREANGUARD) {
-        animation_offset = victim->apiobj.field_0x27c == -1 ? 0x7c : 0x190;
         animation = victim->apiobj.field_0x27c == -1 ? 0x1f : 0x64;
     }
     object->context_animation = animation;
-    if (*(void **)((char *)object->apiobj.character_model->model_data_b + animation_offset) != NULL) {
-        object->airborne_action_duration = AnimDuration(object->id, animation, 0.0f, 0.0f, 1);
+    if (object->apiobj.character_model->model_data_b[animation] != NULL) {
+        object->airborne_action_duration = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 1);
     } else {
         object->airborne_action_duration = 2.0f;
     }
