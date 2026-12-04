@@ -21,6 +21,7 @@ ALLOWED_OPTIONS = {
     "-fno-early-inlining",
     "-fno-inline-functions",
     "-fno-ipa-cp",
+    "-fno-ipa-cp-clone",
     "-fno-ipa-sra",
     "-ftree-vectorize",
     "-ftree-slp-vectorize",

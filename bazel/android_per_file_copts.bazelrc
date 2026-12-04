@@ -137,8 +137,10 @@ build:target --per_file_copt=^src/legoapi/characters/motion/contexts\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/misc/buffers\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/characters/motion/chris\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/characters/motion/chris\.cpp$@-fno-ipa-sra
+build:target --per_file_copt=^src/legoapi/characters/motion/chris\.cpp$@-fno-ipa-cp-clone
 # The original keeps ResetSpaceLevel's full local symbol and passes its two
 # pointer arguments in eax/edx; disabling IPA-SRA reproduces that exact shape.
+# Retail keeps StarFighterAlign unspecialized although one caller passes constants (no -fipa-cp-clone).
 # The retail static constructor stores its VuVec constants with movaps.
 # Both pivot routines use optimized loop and vector lowering in the target.
 build:target --per_file_copt=^src/legoapi/characters/motion/charpivot\.cpp$@-O3
