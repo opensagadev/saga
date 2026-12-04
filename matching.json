@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.669945,
+    "fuzzy_match_percent": 87.67415,
     "total_code": "4722419",
     "matched_code": "821483",
     "matched_code_percent": 17.395386,
@@ -41031,7 +41031,7 @@
           "address": 4232752,
           "offset": 3342784,
           "size": 10501,
-          "match_percent": 52.192688
+          "match_percent": 52.72731
         },
         {
           "name": "creatureEditor_PathNodeDeleted",
@@ -41135,7 +41135,7 @@
           "address": 4249232,
           "offset": 3359264,
           "size": 4175,
-          "match_percent": 71.680786
+          "match_percent": 75.07748
         },
         {
           "name": "creatureEditor_RenderAllCreatures",
