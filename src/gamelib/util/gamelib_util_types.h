@@ -121,15 +121,12 @@ DECOMP_ASSERT(sizeof(NetStats) == 0x220, "NetStats size");
 DECOMP_ASSERT(offsetof(NetStats, sample_index) == 0x18, "NetStats sample index offset");
 DECOMP_ASSERT(offsetof(NetStats, samples) == 0x40, "NetStats sample history offset");
 struct NetPeer {
-    struct Vtable {
-        void *reserved_00;
-        void (*destroy)(NetPeer *);
-        void (*disconnect)(NetPeer *);
-        void (*send)(NetPeer *, NetMessage);
-        void (*reliable_send)(NetPeer *, NetMessage, char const *, u32);
-        void *reserved_14;
-        i32 (*get_available_messages)(NetPeer *);
-    } *vtable;
+    virtual ~NetPeer();
+    virtual void Disconnect() = 0;
+    virtual void Send(NetMessage message) = 0;
+    virtual void ReliableSend(NetMessage message, char const *name, u32 value) = 0;
+    virtual void Reserved14() = 0;
+    virtual i32 GetAvailableMessages() = 0;
     NetPeer *next;
     NetPeer *previous;
     u8 local;
@@ -329,7 +326,8 @@ struct NetMessage {
     }
     void Write8(u8 value) {
         if (data != NULL) {
-            data->bytes[write_offset++] = value;
+            data->bytes[write_offset] = value;
+            write_offset++;
         }
     }
     void Write16(i16 const &value) {

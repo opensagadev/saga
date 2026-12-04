@@ -101,18 +101,17 @@ static NUVEC *Plug_GetPos(GIZMO *gizmo) {
 
 static void *Plugs_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
+    PLUGSYS plug_sys;
     world->plug_sys = NULL;
-    if (world->current_level->max_plugs == 0) {
-        return NULL;
+    if (world->current_level->max_plugs != 0) {
+        memset(&plug_sys, 0, sizeof(plug_sys));
+        world->giz_buffer.addr = ALIGN(world->giz_buffer.addr, 4);
+        plug_sys.plugs = static_cast<PLUG *>(world->giz_buffer.void_ptr);
+        world->giz_buffer.addr += world->current_level->max_plugs * sizeof(PLUG);
+        world->plug_sys = static_cast<PLUGSYS *>(world->giz_buffer.void_ptr);
+        world->giz_buffer.addr += sizeof(PLUGSYS);
+        *world->plug_sys = plug_sys;
     }
-
-    world->giz_buffer.addr = ALIGN(world->giz_buffer.addr, 4);
-    PLUG *plugs = static_cast<PLUG *>(world->giz_buffer.void_ptr);
-    world->giz_buffer.addr += world->current_level->max_plugs * sizeof(PLUG);
-    world->plug_sys = static_cast<PLUGSYS *>(world->giz_buffer.void_ptr);
-    world->giz_buffer.addr += sizeof(PLUGSYS);
-    world->plug_sys->plugs = plugs;
-    world->plug_sys->count = 0;
     return world->plug_sys;
 }
 

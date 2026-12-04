@@ -967,9 +967,10 @@ static void GizObstacleUpdate_Proximity(GIZOBSTACLE_s *obstacle);
 // Retail places this in .text.unlikely and never partially inlines it.
 static i32 GizObstacle_SatisfyingTerrainChecks(GIZOBSTACLE_s *obstacle, GameObject_s *object);
 
+// Obstacles without a trigger box accept every position.
 static i32 GizObstacle_PosWithinBox(GIZOBSTACLE_s *obstacle, NUVEC *position) {
-    if (obstacle == NULL || position == NULL) {
-        return 0;
+    if (!OBSTACLE_USES_BOX_TRIGGER(obstacle)) {
+        return 1;
     }
 
     NUVEC local_position;
@@ -1186,7 +1187,7 @@ static void GizObstacleUpdate_Proximity(GIZOBSTACLE_s *obstacle) {
                   GIZOBSTACLE_CONFIG_REQUIRE_LINKED_OBJECT | GIZOBSTACLE_CONFIG_REQUIRE_CHARACTER_DATA_FLAG_04)) == 0) {
                 const f32 distance_squared = NuVecDistSqr(&GameCam->pos, &obstacle->secondary_position, NULL);
                 if (distance_squared < closest_distance_squared &&
-                    (!OBSTACLE_USES_BOX_TRIGGER(obstacle) || GizObstacle_PosWithinBox(obstacle, &GameCam->pos) != 0)) {
+                    GizObstacle_PosWithinBox(obstacle, &GameCam->pos) != 0) {
                     closest_distance_squared = distance_squared;
                     closest_position = &GameCam->pos;
                 }
@@ -1198,7 +1199,7 @@ static void GizObstacleUpdate_Proximity(GIZOBSTACLE_s *obstacle) {
                         NuVecDistSqr(&obstacle->secondary_position, gizobstacletriggers[index], NULL);
                     if (distance_squared < closest_distance_squared) {
                         NUVEC *trigger = gizobstacletriggers[index];
-                        if ((OBSTACLE_USES_BOX_TRIGGER(obstacle)) && GizObstacle_PosWithinBox(obstacle, trigger) == 0)
+                        if (GizObstacle_PosWithinBox(obstacle, trigger) == 0)
                             continue;
                         closest_distance_squared = distance_squared;
                         closest_position = trigger;
@@ -1226,16 +1227,25 @@ static void GizObstacleUpdate_Proximity(GIZOBSTACLE_s *obstacle) {
                 players_not_satisfying_terrain |= 1u << player_index;
             }
 
-            if (((obstacle->config_flags & GIZOBSTACLE_CONFIG_REQUIRE_ACTIVE_PLAYER) != 0 &&
-                 (object->apiobj.field_0x1f8 & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) ||
-                (CInfo[object->character_context].flags & 0x8000) != 0 ||
-                ((obstacle->config_flags & GIZOBSTACLE_CONFIG_REQUIRE_LINKED_OBJECT) != 0 &&
-                 object->field_0xcc0 == NULL) ||
-                ((obstacle->config_flags & GIZOBSTACLE_CONFIG_REQUIRE_CHARACTER_DATA_FLAG_04) != 0 &&
-                 !OBSTACLE_CHARACTER_DATA_HAS_FLAG(object, flags_0x04, 0x04)) ||
-                ((obstacle->config_flags & GIZOBSTACLE_CONFIG_REQUIRE_CHARACTER_DATA_FLAG_20) != 0 &&
-                 !OBSTACLE_CHARACTER_DATA_HAS_FLAG(object, flags_0x05, 0x20)) ||
-                (GizObstacle_CheckExcludeFlagsFn != NULL && GizObstacle_CheckExcludeFlagsFn(obstacle, object) != 0)) {
+            if ((obstacle->config_flags & GIZOBSTACLE_CONFIG_REQUIRE_ACTIVE_PLAYER) != 0 &&
+                (object->apiobj.field_0x1f8 & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
+                continue;
+            }
+            if ((CInfo[object->character_context].flags & 0x8000) != 0) {
+                continue;
+            }
+            if ((obstacle->config_flags & GIZOBSTACLE_CONFIG_REQUIRE_LINKED_OBJECT) != 0 && object->field_0xcc0 == NULL) {
+                continue;
+            }
+            if ((obstacle->config_flags & GIZOBSTACLE_CONFIG_REQUIRE_CHARACTER_DATA_FLAG_04) != 0 &&
+                !OBSTACLE_CHARACTER_DATA_HAS_FLAG(object, flags_0x04, 0x04)) {
+                continue;
+            }
+            if ((obstacle->config_flags & GIZOBSTACLE_CONFIG_REQUIRE_CHARACTER_DATA_FLAG_20) != 0 &&
+                !OBSTACLE_CHARACTER_DATA_HAS_FLAG(object, flags_0x05, 0x20)) {
+                continue;
+            }
+            if (GizObstacle_CheckExcludeFlagsFn != NULL && GizObstacle_CheckExcludeFlagsFn(obstacle, object) != 0) {
                 continue;
             }
 
@@ -1261,9 +1271,10 @@ static void GizObstacleUpdate_Proximity(GIZOBSTACLE_s *obstacle) {
             const f32 distance_squared =
                 NuVecDistSqr(&obstacle->secondary_position, &object->apiobj.lower_position, NULL);
             if (distance_squared < closest_distance_squared) {
-                if ((!OBSTACLE_USES_BOX_TRIGGER(obstacle) ||
-                     GizObstacle_PosWithinBox(obstacle, &object->apiobj.collision_position) != 0) &&
-                    GizObstacle_SatisfyingTerrainChecks(obstacle, object) != 0) {
+                if (GizObstacle_PosWithinBox(obstacle, &object->apiobj.collision_position) == 0) {
+                    continue;
+                }
+                if (GizObstacle_SatisfyingTerrainChecks(obstacle, object) != 0) {
                     if (object->apiobj.field_0x27c != -1) {
                         players_not_satisfying_terrain &= ~(1u << object->apiobj.field_0x27c);
                     }
@@ -1274,8 +1285,7 @@ static void GizObstacleUpdate_Proximity(GIZOBSTACLE_s *obstacle) {
             } else if ((obstacle->config_flags & GIZOBSTACLE_CONFIG_REQUIRE_ALL_PLAYERS) != 0 &&
                        object->apiobj.field_0x27c != -1 &&
                        distance_squared < obstacle->trigger_radius * obstacle->trigger_radius &&
-                       (!OBSTACLE_USES_BOX_TRIGGER(obstacle) ||
-                        GizObstacle_PosWithinBox(obstacle, &object->apiobj.collision_position) != 0) &&
+                       GizObstacle_PosWithinBox(obstacle, &object->apiobj.collision_position) != 0 &&
                        GizObstacle_SatisfyingTerrainChecks(obstacle, object) != 0) {
                 players_not_satisfying_terrain &= ~(1u << object->apiobj.field_0x27c);
             }
@@ -1330,10 +1340,7 @@ static void GizObstacleUpdate_Proximity(GIZOBSTACLE_s *obstacle) {
 static void GizObstacleUpdate_TechnoOnly(GIZOBSTACLE_s *) {
 }
 
-// TODO: retail keeps this out of line in .text.unlikely (its call edges are cold there); find the
-// GizObstacleUpdate_Proximity shape that reproduces that without noinline.
-static __attribute__((noinline)) i32 GizObstacle_SatisfyingTerrainChecks(GIZOBSTACLE_s *obstacle,
-                                                                         GameObject_s *object) {
+static i32 GizObstacle_SatisfyingTerrainChecks(GIZOBSTACLE_s *obstacle, GameObject_s *object) {
     const i8 trigger_mode = static_cast<i8>(obstacle->trigger_mode);
     if (trigger_mode >= 0) {
         if ((object->apiobj.field_0x27d == 0 && !object->obstacle_terrain_valid) ||

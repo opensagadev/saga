@@ -408,7 +408,7 @@ void Batarangs_Draw() {
     for (i32 i = 0; i < 8; ++i) {
         BATARANG_s *batarang = &Batarang[i];
         if (batarang->field_0x7d != 0 && WORLD->lev_objs[batarang->cooldown].active != 0) {
-            NUMTX_ALIGNED16 matrix;
+            NUMTX matrix;
             NuMtxSetTranslation(&matrix, &batarang->position);
             NuSpecialDrawAt(&WORLD->lev_objs[batarang->cooldown].special, &matrix);
         }

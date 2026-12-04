@@ -3795,44 +3795,33 @@ void EdManipulator::DrawAxis(VuVec &origin, VuMtx *matrix) {
     GetAxisLocators(origin, points, matrix);
     EdDrawBegin(1);
     EdDrawLineSphere(points[1], Scale * 0.25f, 1.0f,
-                     *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 8) != 0 ? AxisColour[1]
-                                                                                     : static_cast<i32>(0xff808080));
+                     attribute_selected != 0 ? AxisColour[1] : static_cast<i32>(0xff808080));
     EdDrawLineSphere(points[2], Scale * 0.25f, 1.0f,
-                     *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 8) != 0 ? AxisColour[2]
-                                                                                     : static_cast<i32>(0xff808080));
+                     attribute_selected != 0 ? AxisColour[2] : static_cast<i32>(0xff808080));
     EdDrawLineSphere(points[3], Scale * 0.25f, 1.0f,
-                     *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 8) != 0 ? AxisColour[3]
-                                                                                     : static_cast<i32>(0xff808080));
+                     attribute_selected != 0 ? AxisColour[3] : static_cast<i32>(0xff808080));
     VuMtx box;
     NuMtxSetIdentity(&box.matrix);
     box.matrix.m30 = points[4].x;
     box.matrix.m31 = points[4].y;
     box.matrix.m32 = points[4].z;
     box.matrix.m33 = 1.0f;
-    EdDrawLineCube(box, Scale * 0.1f,
-                   *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 8) != 0 ? AxisColour[4]
-                                                                                   : static_cast<i32>(0xff808080));
+    EdDrawLineCube(box, Scale * 0.1f, attribute_selected != 0 ? AxisColour[4] : static_cast<i32>(0xff808080));
     box.matrix.m30 = points[5].x;
     box.matrix.m31 = points[5].y;
     box.matrix.m32 = points[5].z;
     box.matrix.m33 = 1.0f;
-    EdDrawLineCube(box, Scale * 0.1f,
-                   *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 8) != 0 ? AxisColour[5]
-                                                                                   : static_cast<i32>(0xff808080));
+    EdDrawLineCube(box, Scale * 0.1f, attribute_selected != 0 ? AxisColour[5] : static_cast<i32>(0xff808080));
     box.matrix.m30 = points[6].x;
     box.matrix.m31 = points[6].y;
     box.matrix.m32 = points[6].z;
     box.matrix.m33 = 1.0f;
-    EdDrawLineCube(box, Scale * 0.1f,
-                   *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 8) != 0 ? AxisColour[6]
-                                                                                   : static_cast<i32>(0xff808080));
+    EdDrawLineCube(box, Scale * 0.1f, attribute_selected != 0 ? AxisColour[6] : static_cast<i32>(0xff808080));
     box.matrix.m30 = points[7].x;
     box.matrix.m31 = points[7].y;
     box.matrix.m32 = points[7].z;
     box.matrix.m33 = 1.0f;
-    EdDrawLineCube(box, Scale * 0.1f,
-                   *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 8) != 0 ? AxisColour[7]
-                                                                                   : static_cast<i32>(0xff808080));
+    EdDrawLineCube(box, Scale * 0.1f, attribute_selected != 0 ? AxisColour[7] : static_cast<i32>(0xff808080));
     EdDrawEnd();
     EdDrawBegin(0);
     const float arrow_size = Scale * 0.25f;
@@ -3847,9 +3836,7 @@ void EdManipulator::DrawAxis(VuVec &origin, VuMtx *matrix) {
         start = VuVec(point.x - offset.x, point.y - offset.y, point.z - offset.z, 0.0f);
         end = VuVec(offset.x + point.x, offset.y + point.y, offset.z + point.z, 0.0f);
         arrow_radius = arrow_size * 0.2f;
-        const i32 colour = *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 8) != 0
-                               ? AxisColour[1]
-                               : static_cast<i32>(0xff808080);
+        const i32 colour = attribute_selected != 0 ? AxisColour[1] : static_cast<i32>(0xff808080);
         EdDrawPolyArrow(start, end, 8, colour, arrow_radius, arrow_radius, 0.5f, 0.0f);
     }
     {
@@ -3859,9 +3846,7 @@ void EdManipulator::DrawAxis(VuVec &origin, VuMtx *matrix) {
                            (point.z - center.z) * arrow_size * 0.5f, 0.0f);
         start = VuVec(point.x - offset.x, point.y - offset.y, point.z - offset.z, 0.0f);
         end = VuVec(offset.x + point.x, offset.y + point.y, offset.z + point.z, 0.0f);
-        const i32 colour = *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 8) != 0
-                               ? AxisColour[2]
-                               : static_cast<i32>(0xff808080);
+        const i32 colour = attribute_selected != 0 ? AxisColour[2] : static_cast<i32>(0xff808080);
         EdDrawPolyArrow(start, end, 8, colour, arrow_radius, arrow_radius, 0.2f, 0.0f);
     }
     {
@@ -3871,9 +3856,7 @@ void EdManipulator::DrawAxis(VuVec &origin, VuMtx *matrix) {
                            (point.z - center.z) * arrow_size * 0.5f, 0.0f);
         start = VuVec(point.x - offset.x, point.y - offset.y, point.z - offset.z, 0.0f);
         end = VuVec(offset.x + point.x, offset.y + point.y, offset.z + point.z, 0.0f);
-        const i32 colour = *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 8) != 0
-                               ? AxisColour[3]
-                               : static_cast<i32>(0xff808080);
+        const i32 colour = attribute_selected != 0 ? AxisColour[3] : static_cast<i32>(0xff808080);
         EdDrawPolyArrow(start, end, 8, colour, arrow_radius, arrow_radius, 0.2f, 0.0f);
     }
     EdDrawEnd();
@@ -3882,26 +3865,13 @@ void EdManipulator::DrawAxis(VuVec &origin, VuMtx *matrix) {
 void EdManipulator::DrawRotator(VuVec &origin) {
     f32 scale = Scale;
     EdDrawBegin(1);
-    EdDrawLineCircleX(origin, scale,
-                      *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 8) != 0 ? AxisColour[1]
-                                                                                      : static_cast<i32>(0xff808080),
-                      32);
-    EdDrawLineCircleY(origin, scale,
-                      *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 8) != 0 ? AxisColour[2]
-                                                                                      : static_cast<i32>(0xff808080),
-                      32);
-    EdDrawLineCircleZ(origin, scale,
-                      *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 8) != 0 ? AxisColour[3]
-                                                                                      : static_cast<i32>(0xff808080),
-                      32);
+    EdDrawLineCircleX(origin, scale, attribute_selected != 0 ? AxisColour[1] : static_cast<i32>(0xff808080), 32);
+    EdDrawLineCircleY(origin, scale, attribute_selected != 0 ? AxisColour[2] : static_cast<i32>(0xff808080), 32);
+    EdDrawLineCircleZ(origin, scale, attribute_selected != 0 ? AxisColour[3] : static_cast<i32>(0xff808080), 32);
     EdDrawEnd();
-    const u8 *data = reinterpret_cast<const u8 *>(this);
-    const i32 *selected_axis = reinterpret_cast<const i32 *>(data + 0x0c);
-    const i32 *start_angle = reinterpret_cast<const i32 *>(data + 0x60);
-    const i32 *end_angle = reinterpret_cast<const i32 *>(data + 0x64);
-    if (*start_angle != *end_angle && *selected_axis != 0) {
+    if (start_angle != last_angle && selected_axis != 0) {
         EdDrawBegin(1);
-        EdDrawPolySector(origin, scale, *selected_axis - 1, *start_angle, *end_angle, static_cast<i32>(0x80808080), 32);
+        EdDrawPolySector(origin, scale, selected_axis - 1, start_angle, last_angle, static_cast<i32>(0x80808080), 32);
         EdDrawEnd();
     }
 }
@@ -4698,9 +4668,10 @@ void EdRef::Serialise(EdStream &stream, i32 *class_mapping) {
 }
 
 i32 EdRef::GetAttributeData(void *object, i32 attribute, i32 requested_type, void *data, i32 data_size) {
+    i16 value;
     if ((attributes & attribute) != 0) {
         if ((attribute & 8) && type_id == EdType_VuMtx) {
-            NUMTX_ALIGNED16 matrix;
+            NUMTX matrix;
             GetMemberData(object, type_id, &matrix, 0);
             u32 *out = static_cast<u32 *>(data);
             const u32 *row = reinterpret_cast<const u32 *>(&matrix.m30);
@@ -4711,7 +4682,6 @@ i32 EdRef::GetAttributeData(void *object, i32 attribute, i32 requested_type, voi
             return 1;
         }
         if (attribute & 0x100) {
-            i16 value;
             GetMemberData(object, EdType_Short, &value, 0);
             *static_cast<i16 *>(data) = value;
             return 1;
@@ -4727,7 +4697,7 @@ i32 EdRef::SetAttributeData(void *object, i32 attribute, i32 requested_type, voi
         return 0;
     }
     if ((attribute & 8) && type_id == EdType_VuMtx) {
-        NUMTX_ALIGNED16 matrix;
+        NUMTX matrix;
         GetMemberData(object, type_id, &matrix, 0);
         memmove(&matrix.m30, data, sizeof(VuVec));
         SetMemberData(object, EdType_VuMtx, &matrix, 0, NULL);
@@ -8746,56 +8716,55 @@ i32 EdManipulator::Process(EdInputContext &input, ClassObjectList &selected) {
         displacement.x = average.x - ray_origin->x;
         displacement.y = average.y - ray_origin->y;
         displacement.z = average.z - ray_origin->z;
-        displacement.w = 0.0f;
         distance = NuVecMag(reinterpret_cast<NUVEC *>(&displacement));
     }
     VuVec direction = *reinterpret_cast<VuVec *>(input.reserved_00 + 0x30);
     NuVecNorm(reinterpret_cast<NUVEC *>(&direction), reinterpret_cast<NUVEC *>(&direction));
-    VuVec *last_point = reinterpret_cast<VuVec *>(reinterpret_cast<u8 *>(this) + 0x30);
+    VuVec *last = &last_point;
     VuVec point;
     point.x = ray_origin->x + direction.x * distance;
     point.y = ray_origin->y + direction.y * distance;
     point.z = ray_origin->z + direction.z * distance;
     point.w = 0.0f;
-    VuVec *delta = reinterpret_cast<VuVec *>(reinterpret_cast<u8 *>(this) + 0x40);
-    VuVec *cursor = reinterpret_cast<VuVec *>(reinterpret_cast<u8 *>(this) + 0x50);
+    VuVec *move = &delta;
+    VuVec *cur = &cursor;
     if (input.GetPress(3) != 0.0f) {
-        delta->x = 0.0f;
-        delta->y = 0.0f;
-        delta->z = 0.0f;
-        delta->w = 1.0f;
-        last_point->x = point.x;
-        last_point->y = point.y;
-        last_point->z = point.z;
-        last_point->w = 0.0f;
+        move->x = 0.0f;
+        move->y = 0.0f;
+        move->z = 0.0f;
+        move->w = 1.0f;
+        last->x = point.x;
+        last->y = point.y;
+        last->z = point.z;
+        last->w = 0.0f;
     } else {
-        delta->w = 0.0f;
-        last_point->w = 0.0f;
-        delta->x = point.x - last_point->x;
-        delta->y = point.y - last_point->y;
-        last_point->x = point.x;
-        delta->z = point.z - last_point->z;
-        last_point->y = point.y;
-        last_point->z = point.z;
+        move->w = 0.0f;
+        last->w = 0.0f;
+        move->x = point.x - last->x;
+        move->y = point.y - last->y;
+        last->x = point.x;
+        move->z = point.z - last->z;
+        last->y = point.y;
+        last->z = point.z;
     }
     VuVec *ray_cursor = reinterpret_cast<VuVec *>(input.reserved_00);
-    cursor->x = ray_cursor->x;
-    cursor->y = ray_cursor->y;
-    cursor->z = ray_cursor->z;
-    cursor->w = ray_cursor->w;
-    if (EdTerrRay(*cursor, *reinterpret_cast<VuVec *>(input.reserved_00 + 0x30)) == 0) {
-        cursor->x = last_point->x;
-        cursor->y = last_point->y;
-        cursor->z = last_point->z;
-        cursor->w = last_point->w;
+    cur->x = ray_cursor->x;
+    cur->y = ray_cursor->y;
+    cur->z = ray_cursor->z;
+    cur->w = ray_cursor->w;
+    if (EdTerrRay(*cur, *reinterpret_cast<VuVec *>(input.reserved_00 + 0x30)) == 0) {
+        cur->x = last->x;
+        cur->y = last->y;
+        cur->z = last->z;
+        cur->w = last->w;
     }
-    last_point->w = 1.0f;
-    delta->w = 1.0f;
-    cursor->w = 1.0f;
-    *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 0x08) = 0;
+    last_point.w = 1.0f;
+    delta.w = 1.0f;
+    cursor.w = 1.0f;
+    attribute_selected = 0;
     for (ClassObjectListEntry *entry = selected.first; entry != NULL; entry = entry->next) {
         if (entry->ed_class->FindTypeRef(selected_attribute, 1) != NULL) {
-            *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 0x08) = 1;
+            attribute_selected = 1;
             break;
         }
     }
@@ -8887,7 +8856,6 @@ i32 EdManipulator::SelectAxis(EdInputContext &input, VuVec &origin,
     CHECK_AXIS(6, 0.1f);
     CHECK_AXIS(7, 0.1f);
 
-    i32 *selected_axis = reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 0x0c);
 
     switch (nearest) {
         case 1:
@@ -8941,33 +8909,29 @@ i32 EdManipulator::SelectAxis(EdInputContext &input, VuVec &origin,
         NuVecNorm(reinterpret_cast<NUVEC *>(&second_axis), reinterpret_cast<NUVEC *>(&second_axis));
     }
     if (input.GetPress(3) != 0.0f) {
-        *selected_axis = nearest;
-        VuVec *selected_first = reinterpret_cast<VuVec *>(reinterpret_cast<u8 *>(this) + 0x10);
-        VuVec *selected_second = reinterpret_cast<VuVec *>(reinterpret_cast<u8 *>(this) + 0x20);
-        selected_first->x = first_axis.x;
-        selected_first->y = first_axis.y;
-        selected_first->z = first_axis.z;
-        selected_first->w = first_axis.w;
-        selected_second->x = second_axis.x;
-        selected_second->y = second_axis.y;
-        selected_second->z = second_axis.z;
-        selected_second->w = second_axis.w;
+        selected_axis = nearest;
+        selected_first_axis.x = first_axis.x;
+        selected_first_axis.y = first_axis.y;
+        selected_first_axis.z = first_axis.z;
+        selected_first_axis.w = first_axis.w;
+        selected_second_axis.x = second_axis.x;
+        selected_second_axis.y = second_axis.y;
+        selected_second_axis.z = second_axis.z;
+        selected_second_axis.w = second_axis.w;
     } else if (input.GetHold(3) != 0.0f) {
-        nearest = *selected_axis;
-        const VuVec *selected_first = reinterpret_cast<VuVec *>(reinterpret_cast<u8 *>(this) + 0x10);
-        const VuVec *selected_second = reinterpret_cast<VuVec *>(reinterpret_cast<u8 *>(this) + 0x20);
-        first_axis.x = selected_first->x;
-        first_axis.y = selected_first->y;
-        first_axis.z = selected_first->z;
-        first_axis.w = selected_first->w;
-        second_axis.x = selected_second->x;
-        second_axis.y = selected_second->y;
-        second_axis.z = selected_second->z;
-        second_axis.w = selected_second->w;
+        nearest = selected_axis;
+        first_axis.x = selected_first_axis.x;
+        first_axis.y = selected_first_axis.y;
+        first_axis.z = selected_first_axis.z;
+        first_axis.w = selected_first_axis.w;
+        second_axis.x = selected_second_axis.x;
+        second_axis.y = selected_second_axis.y;
+        second_axis.z = selected_second_axis.z;
+        second_axis.w = selected_second_axis.w;
     } else {
-        *selected_axis = 0;
-        *reinterpret_cast<VuVec *>(reinterpret_cast<u8 *>(this) + 0x10) = VuVec(0.0f, 0.0f, 0.0f, 1.0f);
-        *reinterpret_cast<VuVec *>(reinterpret_cast<u8 *>(this) + 0x20) = VuVec(0.0f, 0.0f, 0.0f, 1.0f);
+        selected_axis = 0;
+        selected_first_axis = VuVec(0.0f, 0.0f, 0.0f, 1.0f);
+        selected_second_axis = VuVec(0.0f, 0.0f, 0.0f, 1.0f);
     }
     return nearest;
 }
@@ -8994,7 +8958,6 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &selected) {
     i32 axis = SelectAxis(input, average, first_axis, second_axis, &transform);
     theLevelEditor.field_0x2c = AxisColour[axis];
     if (input.GetHold(3) != 0.0f) {
-        VuVec const &delta = *reinterpret_cast<VuVec const *>(reinterpret_cast<u8 *>(this) + 0x40);
         for (ClassObjectListEntry *entry = selected.first; entry != NULL; entry = entry->next) {
             average = VuVec(0.0f, 0.0f, 0.0f, 1.0f);
             matrix_type = EdType_VuMtx;
@@ -9103,7 +9066,6 @@ i32 EdManMove::Process(EdInputContext &input, ClassObjectList &selected) {
     theLevelEditor.field_0x2c = AxisColour[axis];
     if (input.GetHold(3) == 0.0f && (input.GetHold(38) == 0.0f))
         return axis != 0;
-    const VuVec *delta = reinterpret_cast<VuVec const *>(reinterpret_cast<u8 *>(this) + 0x40);
     for (ClassObjectListEntry *entry = selected.first; entry != NULL; entry = entry->next) {
         position = VuVec(0.0f, 0.0f, 0.0f, 1.0f);
         if (entry->reference == NULL ||
@@ -9116,7 +9078,7 @@ i32 EdManMove::Process(EdInputContext &input, ClassObjectList &selected) {
             case 1:
             case 2:
             case 3: {
-                f32 amount = delta->x * first_axis.x + delta->y * first_axis.y + delta->z * first_axis.z;
+                f32 amount = delta.x * first_axis.x + delta.y * first_axis.y + delta.z * first_axis.z;
                 if (amount == 0.0f)
                     continue;
                 position.x += first_axis.x * amount;
@@ -9128,14 +9090,14 @@ i32 EdManMove::Process(EdInputContext &input, ClassObjectList &selected) {
             case 5:
             case 6: {
                 i32 moved = 0;
-                f32 amount = delta->x * first_axis.x + delta->y * first_axis.y + delta->z * first_axis.z;
+                f32 amount = delta.x * first_axis.x + delta.y * first_axis.y + delta.z * first_axis.z;
                 if (amount != 0.0f) {
                     position.x += first_axis.x * amount;
                     position.y += first_axis.y * amount;
                     position.z += first_axis.z * amount;
                     moved = 1;
                 }
-                f32 second_amount = delta->x * second_axis.x + delta->y * second_axis.y + delta->z * second_axis.z;
+                f32 second_amount = delta.x * second_axis.x + delta.y * second_axis.y + delta.z * second_axis.z;
                 if (second_amount != 0.0f) {
                     position.x += second_axis.x * second_amount;
                     position.y += second_axis.y * second_amount;
@@ -9260,12 +9222,6 @@ i32 EdManipulator::SelectRotator(EdInputContext &input, VuVec &center, VuVec &pl
     VuVec &near_point = hits.near_point;
     VuVec chosen;
     f32 scale = Scale;
-    i32 *selected_axis = reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 0x0c);
-    i32 *start_angle = reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 0x60);
-    i32 *last_angle = reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 0x64);
-    i32 *angle_delta = reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 0x68);
-    VuVec *selected_plane = reinterpret_cast<VuVec *>(reinterpret_cast<u8 *>(this) + 0x10);
-    VuVec *secondary_plane = reinterpret_cast<VuVec *>(reinterpret_cast<u8 *>(this) + 0x20);
     f32 pressed = input.GetPress(3);
     if (pressed != 0.0f || input.GetHold(3) == 0.0f) {
         VuVec &far_point = hits.far_point;
@@ -9338,38 +9294,38 @@ i32 EdManipulator::SelectRotator(EdInputContext &input, VuVec &center, VuVec &pl
             }
         }
         if (input.GetPress(3) != 0.0f) {
-            *selected_axis = axis;
-            selected_plane->x = reinterpret_cast<f32 *>(&plane)[0];
-            selected_plane->y = reinterpret_cast<f32 *>(&plane)[1];
-            selected_plane->z = reinterpret_cast<f32 *>(&plane)[2];
-            selected_plane->w = reinterpret_cast<f32 *>(&plane)[3];
-            *start_angle = angle;
-            *last_angle = angle;
-            *angle_delta = 0;
+            selected_axis = axis;
+            selected_first_axis.x = reinterpret_cast<f32 *>(&plane)[0];
+            selected_first_axis.y = reinterpret_cast<f32 *>(&plane)[1];
+            selected_first_axis.z = reinterpret_cast<f32 *>(&plane)[2];
+            selected_first_axis.w = reinterpret_cast<f32 *>(&plane)[3];
+            start_angle = angle;
+            last_angle = angle;
+            angle_delta = 0;
             return axis;
         }
-        *selected_axis = 0;
-        *start_angle = 0;
-selected_plane->x = 0.0f;
-        selected_plane->y = 0.0f;
-        selected_plane->z = 0.0f;
-        selected_plane->w = 1.0f;
-        *last_angle = 0;
-        *angle_delta = 0;
-secondary_plane->x = 0.0f;
-        secondary_plane->y = 0.0f;
-        secondary_plane->z = 0.0f;
-        secondary_plane->w = 1.0f;
+        selected_axis = 0;
+        start_angle = 0;
+selected_first_axis.x = 0.0f;
+        selected_first_axis.y = 0.0f;
+        selected_first_axis.z = 0.0f;
+        selected_first_axis.w = 1.0f;
+        last_angle = 0;
+        angle_delta = 0;
+selected_second_axis.x = 0.0f;
+        selected_second_axis.y = 0.0f;
+        selected_second_axis.z = 0.0f;
+        selected_second_axis.w = 1.0f;
         return axis;
     }
-    plane.x = selected_plane->x;
-    i32 axis = *selected_axis;
-    plane.y = selected_plane->y;
-    plane.z = selected_plane->z;
-    plane.w = selected_plane->w;
+    plane.x = selected_first_axis.x;
+    i32 axis = selected_axis;
+    plane.y = selected_first_axis.y;
+    plane.z = selected_first_axis.z;
+    plane.w = selected_first_axis.w;
     if (LineToPlaneIntersecion(*reinterpret_cast<VuVec *>(input.reserved_00 + 0x20),
                                *reinterpret_cast<VuVec *>(input.reserved_00 + 0x30), plane, &chosen) == 0) {
-        *angle_delta = 0;
+        angle_delta = 0;
         return axis;
     }
     f32 x = chosen.x - center.x;
@@ -9387,12 +9343,12 @@ secondary_plane->x = 0.0f;
             angle = NuAtan2DA(x, y);
             break;
     }
-    i32 delta = *last_angle - angle;
+    i32 delta = last_angle - angle;
     delta &= 0xffff;
-    *last_angle = angle;
+    last_angle = angle;
     if (delta >= 0x8000)
         delta -= 0x10000;
-    *angle_delta = delta;
+    angle_delta = delta;
     return axis;
 }
 
@@ -9416,7 +9372,7 @@ i32 EdManRotate::Process(EdInputContext &input, ClassObjectList &selected) {
     VuVec axis;
     i32 selected_axis = SelectRotator(input, average, axis);
     theLevelEditor.field_0x2c = AxisColour[selected_axis];
-    i32 angle = *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(this) + 0x68);
+    i32 angle = angle_delta;
     return RotateItem(input, selected, angle, selected_axis);
 }
 

@@ -3319,7 +3319,7 @@ extern "C" PART_s *HitParts(GameObject_s *owner, NUVEC *positions, i32 count, f3
                 NuRndrSetAmbientLightPS(reinterpret_cast<NUCOLOUR3 *>(&part->lighting[6]));
             }
             part->render_flags &= ~2;
-            NUMTX_ALIGNED16 scaled;
+            NUMTX scaled;
             NUMTX *matrix = &part->transform;
             if (part->field_214 != 1.0f) {
                 scaled = *matrix;
@@ -3366,7 +3366,7 @@ extern "C" PART_s *HitParts(GameObject_s *owner, NUVEC *positions, i32 count, f3
         if (params->matrix != NULL) {
             NUMTX *source = params->matrix;
             part->transform = *source;
-            NUMTX_ALIGNED16 matrix = *source;
+            NUMTX matrix = *source;
             NuVecMtxRotate(&forward, &forward, &matrix);
             part->rotation_y = NuAtan2D(forward.x, forward.z);
             NuVecRotateY(&forward, &forward, -part->rotation_y);
@@ -3577,7 +3577,7 @@ extern "C" PART_s *HitParts(GameObject_s *owner, NUVEC *positions, i32 count, f3
             f32 emission_time = static_cast<i32>(NuFdiv(partglobaltime, interval)) * interval + interval;
             i32 remaining = 99;
             while (emission_time <= end_time && remaining-- != 0) {
-                ADDPART_ALIGNED16 params = Default_ADDPART;
+                ADDPART_s params = Default_ADDPART;
 
                 f32 random = NuRandFloatSeeded(&partseed);
                 part_position.x = (random + random) * type->position_random.x - type->position_random.x;
@@ -3618,7 +3618,7 @@ extern "C" PART_s *HitParts(GameObject_s *owner, NUVEC *positions, i32 count, f3
                 }
 
                 params.field_a4 = type->lifetime + NuRandFloatSeeded(&partseed) * type->lifetime_random;
-                NUMTX_ALIGNED16 matrix;
+                NUMTX matrix;
                 NuMtxSetIdentity(&matrix);
                 const f32 rotation_x = static_cast<f32>(type->rotation[0]);
                 const f32 random_x = NuRandFloatSeeded(&partseed);
@@ -4587,7 +4587,7 @@ void UpdatePartEmits(f32 time) {
                 }
                 f32 lifetime = type->lifetime;
                 params.field_a4 = lifetime + NuRandFloatSeeded(&partseed) * type->lifetime_random;
-                NUMTX_ALIGNED16 matrix;
+                NUMTX matrix;
                 NuMtxSetIdentity(&matrix);
                 f32 rotation_x = static_cast<f32>(type->rotation[0]);
                 f32 random_x = NuRandFloatSeeded(&partseed);
@@ -4691,9 +4691,9 @@ extern "C" {
     void UpdateParts(f32 time) {
         i32 key;
         NUVEC direction;
-        NUMTX_ALIGNED16 movement_orientation;
-        NUMTX_ALIGNED16 impact_orientation;
-        NUMTX_ALIGNED16 emitter_orientation;
+        NUMTX movement_orientation;
+        NUMTX impact_orientation;
+        NUMTX emitter_orientation;
         partglobaltime += time;
         if (partglobaltime > 900.0f)
             PartTimeSlip();
