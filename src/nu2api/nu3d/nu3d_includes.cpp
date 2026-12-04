@@ -19170,7 +19170,7 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
             DisplayListProcessFaceon(material, list, geometry, first_and_last, mtx, distance_alpha);
         } else if (skin_matrices == NULL) {
             if (static_cast<i32>(material->shader_desc.flags) < 0 && geometry_index > 1 &&
-                (geometry[-2].type == 0xae || geometry[-2].type == 0xb0 || geometry[-2].type == 0xaf)) {
+                (geometry[-2].type == 0xb0 || geometry[-2].type == 0xae || geometry[-2].type == 0xaf)) {
                 DisplayListProcessLightmapped(material, list, geometry, first_and_last, mtx, transform_packet,
                                               distance_alpha);
             } else {
