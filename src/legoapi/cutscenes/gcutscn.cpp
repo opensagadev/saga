@@ -3251,7 +3251,15 @@ static void instNuGCutSceneUpdate(instNUGCUTSCENE_s *instance, int paused, int s
                         }
                     } else {
                         const u8 last_stream = instNuGCutSceneLastStream(instance);
-                        if (instance->stream_index < last_stream) {
+                        if (instance->stream_index >= last_stream) {
+                            if ((instance->flags_8c & 0x40) != 0) {
+                                instance->current_frame = end_frame;
+                                instance->flags_89 |= 0x10;
+                            } else {
+                                instNuGCutSceneEnd(instance);
+                                instance->accumulated_stream_duration = 0.0f;
+                            }
+                        } else {
                             if ((instance->flags_8b & 8) != 0) {
                                 f32 overflow = instance->current_frame - (instance->cutscene->duration - 1.0f);
                                 if (overflow > instance->cutscene->duration) {
@@ -3276,12 +3284,6 @@ static void instNuGCutSceneUpdate(instNUGCUTSCENE_s *instance, int paused, int s
                             } else {
                                 instance->current_frame = instance->cutscene->duration - 1.0f;
                             }
-                        } else if ((instance->flags_8c & 0x40) != 0) {
-                            instance->current_frame = end_frame;
-                            instance->flags_89 |= 0x10;
-                        } else {
-                            instNuGCutSceneEnd(instance);
-                            instance->accumulated_stream_duration = 0.0f;
                         }
                     }
                 }
