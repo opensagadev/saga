@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.68028,
+    "fuzzy_match_percent": 86.70083,
     "total_code": "4722419",
-    "matched_code": "787666",
-    "matched_code_percent": 16.67929,
+    "matched_code": "786482",
+    "matched_code_percent": 16.654219,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7652,
-    "matched_functions_percent": 56.854145,
+    "matched_functions": 7651,
+    "matched_functions_percent": 56.84672,
     "total_units": 1
   },
   "text": {
@@ -27878,7 +27878,7 @@
           "address": 1594848,
           "offset": 704880,
           "size": 553,
-          "match_percent": 56.430656
+          "match_percent": 96.56934
         },
         {
           "name": "_ZL29Condition_NumForceObjectsInitP7AISYS_sPcP10AISCRIPT_s",
@@ -28838,7 +28838,7 @@
           "address": 1630000,
           "offset": 740032,
           "size": 1996,
-          "match_percent": 34.23821
+          "match_percent": 57.82783
         },
         {
           "name": "_Z20Action_UseTriggerSetP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -71990,7 +71990,7 @@
           "address": 3367984,
           "offset": 2478016,
           "size": 414,
-          "match_percent": 99.97959
+          "match_percent": 99.87755
         },
         {
           "name": "_ZL16edanimcbMCTBMenuP10eduimenu_sP10eduiitem_sj",
@@ -71998,7 +71998,7 @@
           "address": 3368400,
           "offset": 2478432,
           "size": 1184,
-          "match_percent": 100.0
+          "match_percent": 99.67347
         },
         {
           "name": "_ZL22edanimcbSwitchTypeMenuP10eduimenu_sP10eduiitem_sj",
@@ -72910,7 +72910,7 @@
           "address": 3435168,
           "offset": 2545200,
           "size": 317,
-          "match_percent": 0.0
+          "match_percent": 99.92308
         },
         {
           "name": "CRC_Init",
@@ -76886,7 +76886,7 @@
           "address": 3680432,
           "offset": 2790464,
           "size": 5421,
-          "match_percent": 40.76737
+          "match_percent": 37.686592
         },
         {
           "name": "_Z15StorePlatImpactv",
@@ -77582,7 +77582,7 @@
           "address": 3730224,
           "offset": 2840256,
           "size": 96,
-          "match_percent": 68.25
+          "match_percent": 99.65
         },
         {
           "name": "PlatSkinMemReset",
@@ -83170,7 +83170,7 @@
           "address": 2191728,
           "offset": 1301760,
           "size": 379,
-          "match_percent": 72.01031
+          "match_percent": 98.96907
         },
         {
           "name": "_Z20DeathStarBattleDInitP11WORLDINFO_s",
