@@ -2182,47 +2182,53 @@ extern "C" {
         edui_prop_s *property = static_cast<edui_prop_s *>(interact->item);
         bool handled = false;
         if (edui_cursor_buttons & EDUI_CURSOR_PRIMARY) {
-            if (!property->resizing && !property->pressed) {
-                if (!property->editing) {
-                    if ((edui_cursor_x >= interact->x) && edui_cursor_y >= interact->y &&
-                        edui_cursor_x < interact->x + property->label_width - 1.0f &&
-                        edui_cursor_y < interact->y + interact->height && property->selected) {
-                        property->selected(menu, property, 0);
-                    }
-                    if (edui_cursor_x >= interact->x + static_cast<edui_prop_s *>(interact->item)->label_width - 1.0f &&
-                        edui_cursor_y >= interact->y &&
-                        edui_cursor_x < interact->x + static_cast<edui_prop_s *>(interact->item)->label_width + 1.0f &&
-                        edui_cursor_y < interact->y + interact->height) {
-                        property->resizing = 1;
-                        property->divider_highlighted = 1;
-                    }
-                    if (edui_cursor_x >= static_cast<edui_prop_s *>(interact->item)->label_width + interact->x + 1.0f &&
-                        edui_cursor_y >= interact->y &&
-                        edui_cursor_x < static_cast<edui_prop_s *>(interact->item)->button_x &&
-                        edui_cursor_y < interact->y + interact->height && !property->editing) {
-                        if (property->selected)
+            if (!property->resizing) {
+                if (!property->pressed) {
+                    if (!property->editing) {
+                        if ((edui_cursor_x >= interact->x) && edui_cursor_y >= interact->y &&
+                            edui_cursor_x < interact->x + property->label_width - 1.0f &&
+                            edui_cursor_y < interact->y + interact->height && property->selected) {
                             property->selected(menu, property, 0);
-                        NuKeyFlush();
-                        property->editing = 1;
-                        NuStrCpy(eduiPropTextStore, property->property_text);
-                        NuStrCpy(eduiPropTextEdit, property->property_text);
-                        eduiPropTextPos = NuStrLen(property->property_text);
-                    }
-                    const bool over_button = edui_cursor_x >= property->button_x &&
-                                             edui_cursor_y >= property->button_y * 0.5f &&
-                                             edui_cursor_x < property->button_x + property->button_size &&
-                                             edui_cursor_y < (property->button_y + property->button_size) * 0.5f;
-                    if ((over_button || eduiInteractLocked) && property->button) {
-                        property->button(menu, property, 0);
-                        if (property->dragging)
+                        }
+                        if (edui_cursor_x >=
+                                interact->x + static_cast<edui_prop_s *>(interact->item)->label_width - 1.0f &&
+                            edui_cursor_y >= interact->y &&
+                            edui_cursor_x <
+                                interact->x + static_cast<edui_prop_s *>(interact->item)->label_width + 1.0f &&
+                            edui_cursor_y < interact->y + interact->height) {
+                            property->resizing = 1;
+                            property->divider_highlighted = 1;
+                        }
+                        if (edui_cursor_x >=
+                                static_cast<edui_prop_s *>(interact->item)->label_width + interact->x + 1.0f &&
+                            edui_cursor_y >= interact->y &&
+                            edui_cursor_x < static_cast<edui_prop_s *>(interact->item)->button_x &&
+                            edui_cursor_y < interact->y + interact->height && !property->editing) {
+                            if (property->selected)
+                                property->selected(menu, property, 0);
+                            NuKeyFlush();
+                            property->editing = 1;
+                            NuStrCpy(eduiPropTextStore, property->property_text);
+                            NuStrCpy(eduiPropTextEdit, property->property_text);
+                            eduiPropTextPos = NuStrLen(property->property_text);
+                        }
+                        const bool over_button = edui_cursor_x >= property->button_x &&
+                                                 edui_cursor_y >= property->button_y * 0.5f &&
+                                                 edui_cursor_x < property->button_x + property->button_size &&
+                                                 edui_cursor_y < (property->button_y + property->button_size) * 0.5f;
+                        if ((over_button || eduiInteractLocked) && property->button) {
+                            property->button(menu, property, 0);
+                            if (property->dragging)
+                                handled = true;
+                        }
+                    } else {
+                        if (edui_cursor_x >= interact->x + property->label_width + 1.0f &&
+                            edui_cursor_y >= interact->y &&
+                            edui_cursor_x < property->button_x && edui_cursor_y < interact->y + interact->height) {
+                            property->editing = 1;
+                            eduiPropTextPos = -1;
                             handled = true;
-                    }
-                } else {
-                    if (edui_cursor_x >= interact->x + property->label_width + 1.0f && edui_cursor_y >= interact->y &&
-                        edui_cursor_x < property->button_x && edui_cursor_y < interact->y + interact->height) {
-                        property->editing = 1;
-                        eduiPropTextPos = -1;
-                        handled = true;
+                        }
                     }
                 }
             }
