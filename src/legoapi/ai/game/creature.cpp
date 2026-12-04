@@ -848,12 +848,12 @@ void InitPlayerAI(GameObject_s *object) {
                    (b[0x27c] == 0xff || *reinterpret_cast<void **>(b + 0xcc0));
     object->apiobj.flags_low_bit1 = special;
     GAMECHARACTERDATA *config = object->apiobj.character_data->game_character;
+    object->high_collision_priority = (config->flags_090 >> 13) & 1;
     b[0x1f9] &= 0xf7;
     b[0x1fa] &= 0xe7;
     object->skip_safe_position = 0;
     object->invulnerable = 0;
     object->hide_shadow = 0;
-    object->high_collision_priority = (config->flags_090 >> 13) & 1;
     b[0x108f] = 0;
     *reinterpret_cast<u32 *>(b + 0x10c0) = 0;
     *reinterpret_cast<u32 *>(b + 0x10d8) = 0;
