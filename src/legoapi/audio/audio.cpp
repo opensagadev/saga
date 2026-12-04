@@ -852,28 +852,17 @@ void PlayGruntSfx(GameObject_s *object) {
 
 void PlayHurtSfx(GameObject_s *object) {
     CHARACTERDATA *character = object->apiobj.character_data;
-    i32 sfx;
-    {
-        const i16 configured_sfx = character->game_character->sfx_hurt;
-        if (configured_sfx != -1) {
-            sfx = configured_sfx;
-            goto selected;
+    i32 sfx = character->game_character->sfx_hurt;
+    if (sfx == -1 && (character->model_flags & 0x44002010) == 0) {
+        if (object->is_female) {
+            sfx = GameAudio->sfx_ids[0x16];
+        } else {
+            sfx = GameAudio->sfx_ids[0x17];
         }
     }
-    if ((character->model_flags & 0x44002010) != 0) {
-        goto extra;
+    if (sfx != -1) {
+        GameAudio_PlaySfxById(sfx, &object->apiobj.collision_position, 0, 0);
     }
-    if (object->is_female) {
-        sfx = GameAudio->sfx_ids[0x16];
-    } else {
-        sfx = GameAudio->sfx_ids[0x17];
-    }
-selected:
-    if (sfx == -1) {
-        goto extra;
-    }
-    GameAudio_PlaySfxById(sfx, &object->apiobj.collision_position, 0, 0);
-extra:
     auto extra_sfx = ExtraHurtSfxFn;
     if (extra_sfx != NULL) {
         extra_sfx(object);
@@ -883,16 +872,8 @@ extra:
 void PlayDieSfx(GameObject_s *object) {
     CHARACTERDATA *character = object->apiobj.character_data;
     GAMECHARACTERDATA_s *config = character->game_character;
-    i32 sfx;
-    {
-        const i16 configured_sfx = config->sfx_die;
-        if (configured_sfx != -1) {
-            sfx = configured_sfx;
-            goto play;
-        }
-    }
-    {
-        sfx = -1;
+    i32 sfx = config->sfx_die;
+    if (sfx == -1) {
         if ((config->flags_090 & 0x800) != 0) {
             sfx = GameAudio->sfx_ids[0x18];
         } else {
@@ -911,13 +892,10 @@ void PlayDieSfx(GameObject_s *object) {
                 }
             }
         }
-        if (sfx == -1) {
-            goto extra;
-        }
     }
-play:
-    GameAudio_PlaySfxById(sfx, &object->apiobj.collision_position, 0, 0);
-extra:
+    if (sfx != -1) {
+        GameAudio_PlaySfxById(sfx, &object->apiobj.collision_position, 0, 0);
+    }
     auto extra_sfx = ExtraDieSfxFn;
     if (extra_sfx != NULL) {
         extra_sfx(object);
@@ -986,28 +964,18 @@ void UpdateLevelSfx(WORLDINFO_s *world, i32 paused) {
     SfxBitsRestore(&CurrentSFXTAB);
 
     if (paused != 0) {
-        goto disable_reverb_and_return;
+        NuSound3SetReverb(0);
+        return;
     }
-    if (GameAudio->check_reverb_fn != NULL) {
-        if (GameAudio->check_reverb_fn() != 0) {
-            goto enable_reverb;
-        }
+    if (GameAudio->check_reverb_fn != NULL && GameAudio->check_reverb_fn() != 0) {
+        NuSound3SetReverb(1);
+    } else {
+        NuSound3SetReverb(0);
     }
-    NuSound3SetReverb(0);
 
-update_ambient:
     if (CUTSTOPGAME == 0 && world->current_level->unknown_0a2 != -1) {
         GameAudio_PlaySfxById(world->current_level->unknown_0a2, NULL, 0, 0);
     }
-    return;
-
-disable_reverb_and_return:
-    NuSound3SetReverb(0);
-    return;
-
-enable_reverb:
-    NuSound3SetReverb(1);
-    goto update_ambient;
 }
 
 void TickTockSfx() {
