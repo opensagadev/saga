@@ -374,6 +374,7 @@ build:target --per_file_copt=^src/editor/edlevelall\.cpp$@-O3
 build:target --per_file_copt=^src/gameapi/edtools/edtoolsall\.cpp$@-O3
 build:target --per_file_copt=^src/gameapi/edtools/edbobs\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/actions/character/streaks\.cpp$@-O3
+build:target --per_file_copt=^src/legoapi/actions/character/streaks\.cpp$@-fno-ipa-sra
 build:target --per_file_copt=^src/legoapi/actions/character/tagging\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/actions/character/tagging\.cpp$@-ftree-vectorize
 build:target --per_file_copt=^src/legoapi/ai/core/gameai\.cpp$@-O3

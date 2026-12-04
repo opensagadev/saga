@@ -52,10 +52,7 @@ numtl_s *streakmtl;
 numtl_s *streakmtl_ref;
 
 static void CalculateBezierPoint(NUVEC *result, NUVEC *start, NUVEC *end, NUVEC *start_tangent, NUVEC *end_tangent,
-                                 i32 step, i32 steps, f32 amount) {
-    if (steps != 0) {
-        amount = static_cast<f32>(step) / static_cast<f32>(steps);
-    }
+                                 i32, i32, f32 amount) {
     NUVEC negative_tangent;
     NUVEC control_a;
     NUVEC control_b;
