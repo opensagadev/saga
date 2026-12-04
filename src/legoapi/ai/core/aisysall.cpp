@@ -17643,7 +17643,7 @@ void creatureEditor_Render(i32 x, i32 y, float xscale, float yscale) {
     }
     if (*reinterpret_cast<u8 **>(aieditor->unknown_3692c) == nullptr &&
         *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(aieditor) + 0x48) != 0 &&
-        *reinterpret_cast<f32 *>(reinterpret_cast<u8 *>(aieditor) + 0x42ea4) < 1.0f &&
+        *reinterpret_cast<f32 *>(reinterpret_cast<u8 *>(aieditor) + 0x42ea4) < 0.5f &&
         aieditorsettings.current_path_type >= 0) {
         GlobalCharacterRenderFn(&aieditor->camera_position, static_cast<i16>(aieditorsettings.area_rotation),
                                 aieditorsettings.current_path_type, 0, nullptr);
