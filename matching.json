@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.01573,
+    "fuzzy_match_percent": 87.044205,
     "total_code": "4722419",
-    "matched_code": "767937",
-    "matched_code_percent": 16.261518,
+    "matched_code": "768254",
+    "matched_code_percent": 16.26823,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7551,
-    "matched_functions_percent": 56.103725,
+    "matched_functions": 7554,
+    "matched_functions_percent": 56.12601,
     "total_units": 1
   },
   "text": {
@@ -18005,7 +18005,7 @@
           "address": 4535776,
           "offset": 3645808,
           "size": 1139,
-          "match_percent": 89.22509
+          "match_percent": 99.89668
         },
         {
           "name": "_Z46VirtualControlDPad_LockButton_OnClick_CallbackR18MechTouchUIElementR11TouchHolder",
@@ -18085,7 +18085,7 @@
           "address": 4538160,
           "offset": 3648192,
           "size": 154,
-          "match_percent": 81.51282
+          "match_percent": 100.0
         },
         {
           "name": "_ZN29VirtualControlDPad_LockButtonC2ER18VirtualControlDPad",
@@ -18093,7 +18093,7 @@
           "address": 4538160,
           "offset": 3648192,
           "size": 154,
-          "match_percent": 81.51282
+          "match_percent": 100.0
         },
         {
           "name": "_ZN20VirtualControlButtonC1ERK6NuVec2fN28MechInputTouchMainController12eButtonTypesE",
@@ -18101,7 +18101,7 @@
           "address": 4538320,
           "offset": 3648352,
           "size": 276,
-          "match_percent": 67.304344
+          "match_percent": 90.115944
         },
         {
           "name": "_ZN20VirtualControlButtonC2ERK6NuVec2fN28MechInputTouchMainController12eButtonTypesE",
@@ -18109,7 +18109,7 @@
           "address": 4538320,
           "offset": 3648352,
           "size": 276,
-          "match_percent": 67.304344
+          "match_percent": 90.115944
         },
         {
           "name": "_ZN25VirtualControlButtonMoverC1ER38MechInputTouchVirtualConsoleController",
@@ -18221,7 +18221,7 @@
           "address": 4541232,
           "offset": 3651264,
           "size": 689,
-          "match_percent": 94.42236
+          "match_percent": 95.15528
         },
         {
           "name": "_ZN38MechInputTouchVirtualConsoleController6UpdateEPK16NuInputTouchData",
@@ -34750,7 +34750,7 @@
           "address": 4504752,
           "offset": 3614784,
           "size": 342,
-          "match_percent": 66.2
+          "match_percent": 82.64286
         },
         {
           "name": "_ZN10TouchHacks9SolveRootEfffRfS0_",
@@ -36168,7 +36168,7 @@
           "address": 4868592,
           "offset": 3978624,
           "size": 231,
-          "match_percent": 65.55696
+          "match_percent": 79.620255
         },
         {
           "name": "_Z11InitStreaksP9variptr_uS_Pc",
@@ -42138,7 +42138,7 @@
           "address": 1032944,
           "offset": 142976,
           "size": 644,
-          "match_percent": 91.66327
+          "match_percent": 93.85714
         },
         {
           "name": "_Z10SetFlickerP12GameObject_sf",
@@ -84798,7 +84798,7 @@
           "address": 1720848,
           "offset": 830880,
           "size": 4316,
-          "match_percent": 14.016164
+          "match_percent": 29.547413
         },
         {
           "name": "_ZL20Hub_DrawMiniKitCountffiif",
@@ -85006,7 +85006,7 @@
           "address": 1736304,
           "offset": 846336,
           "size": 4058,
-          "match_percent": 51.63046
+          "match_percent": 52.87794
         },
         {
           "name": "_Z8Hub_LoadP11WORLDINFO_sP9variptr_uS2_",
@@ -85326,7 +85326,7 @@
           "address": 1795136,
           "offset": 905168,
           "size": 9,
-          "match_percent": 33.333332
+          "match_percent": 100.0
         },
         {
           "name": "_Z18MenuUpdateFreePlayP6MENU_s",
@@ -89013,7 +89013,7 @@
           "address": 2736576,
           "offset": 1846608,
           "size": 697,
-          "match_percent": 28.0
+          "match_percent": 57.42857
         },
         {
           "name": "_Z18NuIOSDLMtlCallbackPv",
