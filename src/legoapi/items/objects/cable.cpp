@@ -657,8 +657,8 @@ GameObject_s *CableTargetGameObject(GameObject_s *source, nuvec_s *position, f32
             continue;
         }
         const i8 context = candidate->character_context;
-        if ((CInfo[context].flags & 0x8000) != 0 || context == 0x17 || context == 0x3b || context == 0x41 ||
-            context == 0x3d) {
+        if ((CInfo[context].flags & 0x8000) != 0 || context == 0x3b || context == 0x17 || context == 0x3d ||
+            context == 0x41) {
             continue;
         }
         if (candidate->id != id_DRAGBOMB && candidate->id != id_ATAT && candidate->id != id_ATST &&

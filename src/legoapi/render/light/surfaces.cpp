@@ -327,7 +327,7 @@ void GetSurfaceInfo(GameObject_s *object, i32 update_surface, f32 shadow_height)
     if (EShadY != 2000000.0f) {
         i32 layer = EShadowInfo();
         api.field_0x27f = static_cast<u8>(layer);
-        if (!(VehicleArea != 0 && BonusArea != 0 && (static_cast<u8>(layer) == 0x10 || static_cast<u8>(layer) == 7))) {
+        if (!(VehicleArea != 0 && BonusArea != 0 && (static_cast<u8>(layer) == 7 || static_cast<u8>(layer) == 0x10))) {
             layer = static_cast<u8>(layer) <= 0x10 ? static_cast<u8>(layer) : 0;
             layer &= ~(TERRAINMASK_NONWEAPON | TERRAINMASK_NONDROID | 0x40);
             api.field_0x27f = static_cast<u8>(layer);
