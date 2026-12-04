@@ -6835,13 +6835,13 @@ i32 ANI_SimpleAni3PlayerV4Joint_Quat3(ani3_animheader_s *anim, f32 frame, nuanim
         f32 key = (frame - anim->first_frame) * static_cast<f32>(last) / static_cast<f32>(anim->frame_count - 1);
         key = key < 0.0f ? 0.0f : key;
         i32 whole;
-        if (static_cast<f32>(last) <= key) {
+        if (key < static_cast<f32>(last)) {
+            whole = static_cast<i32>(key);
+            fraction = key - static_cast<f32>(whole);
+        } else {
             const f32 final_key = static_cast<f32>(last);
             whole = static_cast<i32>(final_key);
             fraction = final_key - static_cast<f32>(whole);
-        } else {
-            whole = static_cast<i32>(key);
-            fraction = key - static_cast<f32>(whole);
         }
         quarter = static_cast<u32>(whole) & 3;
         key_offset = (whole / 4) * anim->key_stride;
