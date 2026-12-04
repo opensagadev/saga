@@ -248,11 +248,11 @@ static void TakeOver_SetAction(GameObject_s *rider, GameObject_s *vehicle) {
         action = 0xc1;
     else if (vehicle->id == id_CLONEWALKER)
         action = 0xc0;
-    else {
-        rider->context_animation = 0x6c;
-        return;
-    }
-    rider->context_animation = rider->apiobj.character_model->model_data_b[action] != NULL ? action : 0x6c;
+    else
+        action = -1;
+    if (action == -1 || rider->apiobj.character_model->model_data_b[action] == NULL)
+        action = 0x6c;
+    rider->context_animation = action;
 }
 
 void Tag_SetMode(i32 mode) {
