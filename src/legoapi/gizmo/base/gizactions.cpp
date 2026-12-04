@@ -30,9 +30,10 @@
 #include "legoapi/world/levels/levels.h"
 
 static void GizActions_EnableSock(GIZFLOW_s *, FLOWBOX_s *, char **params, int count) {
-    i32 sock_index = -1;
+    i32 index;
     i32 enabled = 1;
-    for (i32 index = 0; index < count; ++index) {
+    i32 sock_index = -1;
+    for (index = 0; index < count; ++index) {
         char *value = NuStrIStr(params[index], "ix=");
         if (value != NULL) {
             sock_index = static_cast<i32>(NuAToF(value + 3));
@@ -53,9 +54,10 @@ static void GizActions_EnableSock(GIZFLOW_s *, FLOWBOX_s *, char **params, int c
 }
 
 static void GizAction_TurnOnFlowBox(GIZFLOW_s *flow, FLOWBOX_s *, char **params, int count) {
+    i32 index;
     char *name = NULL;
     i32 enabled = 1;
-    for (i32 index = 0; index < count; ++index) {
+    for (index = 0; index < count; ++index) {
         char *value = NuStrIStr(params[index], "name=");
         if (value != NULL)
             name = value + 5;
@@ -121,9 +123,10 @@ static void GizActions_HitBlowup(GIZFLOW_s *, FLOWBOX_s *, char **params, int co
         return;
     }
     char *name = NULL;
+    i32 index;
     i32 damage = 0;
     bool turret = false;
-    for (i32 index = 0; index < count; ++index) {
+    for (index = 0; index < count; ++index) {
         char *value = NuStrIStr(params[index], "name=");
         if (value != NULL) {
             name = value + NuStrLen("name=");
@@ -166,10 +169,11 @@ static void GizActions_PlayRadio(GIZFLOW_s *, FLOWBOX_s *, char **params, int co
     if (count <= 0) {
         return;
     }
-    char *special_name = NULL;
-    char *blowup_name = NULL;
+    i32 index;
     i32 play = 1;
-    for (i32 index = 0; index < count; ++index) {
+    char *blowup_name = NULL;
+    char *special_name = NULL;
+    for (index = 0; index < count; ++index) {
         char *value = NuStrIStr(params[index], "BlowUp=");
         if (value != NULL) {
             blowup_name = value + NuStrLen("BlowUp=");
@@ -269,12 +273,13 @@ static void GizActions_PlayObstacle(GIZFLOW_s *flow, FLOWBOX_s *, char **params,
     if (count <= 0) {
         return;
     }
+    i32 index;
     char *name = NULL;
     i32 forwards = 1;
     i32 snap = 0;
     i32 stay_open = 0;
     i32 stay_shut = 0;
-    for (i32 index = 0; index < count; ++index) {
+    for (index = 0; index < count; ++index) {
         char *value = NuStrIStr(params[index], "Name");
         if (value != NULL) {
             name = value + NuStrLen("Name") + 1;
@@ -432,10 +437,11 @@ static void GizAction_SetAIState(GIZFLOW_s *, FLOWBOX_s *, char **params, int co
 }
 
 static void GizAction_SetAIMessage(GIZFLOW_s *, FLOWBOX_s *, char **params, int count) {
-    f32 value = 0.0f;
-    i32 mode = 0;
     char *name = NULL;
-    for (i32 index = 0; index < count; ++index) {
+    i32 index;
+    i32 mode = 0;
+    f32 value = 0.0f;
+    for (index = 0; index < count; ++index) {
         char *argument = NuStrIStr(params[index], "Name");
         if (argument != NULL)
             name = argument + NuStrLen("Name") + 1;
@@ -542,8 +548,9 @@ static void GizAction_ActivatePartEffect(GIZFLOW_s *, FLOWBOX_s *, char **params
     if (count <= 0) {
         return;
     }
+    i32 index;
     char *name = NULL;
-    for (i32 index = 0; index < count; ++index) {
+    for (index = 0; index < count; ++index) {
         char *value = NuStrIStr(params[index], "part_effect");
         if (value != NULL) {
             name = value + NuStrLen("part_effect") + 1;
@@ -552,7 +559,8 @@ static void GizAction_ActivatePartEffect(GIZFLOW_s *, FLOWBOX_s *, char **params
         }
     }
     if (name != NULL) {
-        AddFiniteShotPART(PARTLookupType(name), &Player[0]->apiobj.collision_position, 50);
+        i32 type = PARTLookupType(name);
+        AddFiniteShotPART(type, &Player[0]->apiobj.collision_position, 50);
     }
 }
 
@@ -560,9 +568,10 @@ static void GizAction_ActivateEffect(GIZFLOW_s *, FLOWBOX_s *, char **params, in
     if (count <= 0) {
         return;
     }
-    char *name = NULL;
+    i32 index;
     i32 visible = 1;
-    for (i32 index = 0; index < count; ++index) {
+    char *name = NULL;
+    for (index = 0; index < count; ++index) {
         char *value = NuStrIStr(params[index], "effect");
         if (value != NULL) {
             name = value + NuStrLen("effect") + 1;
@@ -626,9 +635,10 @@ static void GizAction_ActivateChar(GIZFLOW_s *flow, FLOWBOX_s *, char **params, 
 
 static void GizAction_ActivateGizmo(GIZFLOW_s *flow, FLOWBOX_s *, char **params, int count) {
     char *name = NULL;
+    i32 index;
     i32 type = -1;
     i32 active = 1;
-    for (i32 index = 0; index < count; ++index) {
+    for (index = 0; index < count; ++index) {
         char *value = NuStrIStr(params[index], "name=");
         if (value != NULL)
             name = value + 5;
@@ -682,9 +692,10 @@ static void GizAction_SetPickupVisibility(GIZFLOW_s *, FLOWBOX_s *, char **param
 
 static void GizAction_SetGizmoVisibility(GIZFLOW_s *flow, FLOWBOX_s *, char **params, int count) {
     char *name = NULL;
+    i32 index;
     i32 type = -1;
     i32 visible = 1;
-    for (i32 index = 0; index < count; ++index) {
+    for (index = 0; index < count; ++index) {
         char *value = NuStrIStr(params[index], "name=");
         if (value != NULL) {
             name = value + 5;
@@ -702,9 +713,10 @@ static void GizAction_SetGizmoVisibility(GIZFLOW_s *flow, FLOWBOX_s *, char **pa
 }
 
 static void GizAction_SetVisibility(GIZFLOW_s *, FLOWBOX_s *, char **params, int count) {
+    i32 index;
     nuhspecial_s special = {};
     i32 visible = 1;
-    for (i32 index = 0; index < count; ++index) {
+    for (index = 0; index < count; ++index) {
         char *value = NuStrIStr(params[index], "name=");
         if (value != NULL)
             NuSpecialFind(WORLD->current_gscn, &special, value + 5, 1);
