@@ -787,6 +787,7 @@ i32 edfile_mcresult;
 extern i32 memcard_deleteneeded, memcard_deletestarted, memcard_deletefailed;
 extern i32 memcard_formatme, memcard_formatting, memcard_formatfailed;
 i32 numfilteroutblocks;
+char DriveList[0x402];
 char filteroutblocks[8][12];
 i32 numfilterblocks;
 char filterblocks[8][96];
