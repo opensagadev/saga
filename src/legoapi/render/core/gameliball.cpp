@@ -7486,7 +7486,7 @@ extern "C" {
             Music.resume_track = static_cast<i16>(track);
             Music.queued_track = static_cast<i16>(track);
             Music.requested_track = static_cast<i16>(track);
-            reinterpret_cast<u8 *>(&Music)[Music.primary_stream + 0x12] = 0;
+            Music.stream_status_delay[Music.primary_stream] = 0;
             if (Music.transition_frames < 64 && Music.state != MUSIC_PLAYBACK_STOPPED) {
                 Music.pause_requested = true;
             } else {
@@ -7503,7 +7503,7 @@ extern "C" {
             Music.queued_track = static_cast<i16>(track);
             Music.requested_track = static_cast<i16>(track);
             Music.state = MUSIC_PLAYBACK_DUAL_STREAM;
-            reinterpret_cast<u8 *>(&Music)[Music.primary_stream + 0x12] = 0;
+            Music.stream_status_delay[Music.primary_stream] = 0;
             if (Music.transition_frames >= 64) {
                 Music.pause_requested = false;
                 MusicPlayStream(Music.primary_stream, track, Music.seek_offset);
