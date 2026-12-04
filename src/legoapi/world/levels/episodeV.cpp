@@ -366,7 +366,7 @@ static void Asteroids_Update() {
                 }
             }
         } else {
-            if ((static_cast<u16>(asteroid->blowup->status_flags) & 0x4001) == 0x4000) {
+            if (!asteroid->blowup->output_blown_up && asteroid->blowup->visible) {
                 asteroid->activated = 0;
                 asteroid->blowup->field_0xf0 +=
                     static_cast<i16>(static_cast<f32>(asteroid->rotation_speed_x) * FRAMETIME);
@@ -1666,8 +1666,8 @@ AILOCATOR_s *getSpawnLocator(float clip_radius, char *name) {
 }
 
 i32 SpawnMeleeCreatureType(i32 type) {
-    u8 active_count = melee.waves[type].active_count;
     f32 radius = apicharsys->char_data[melee.waves[type].character_id].collision_radius;
+    u8 active_count = melee.waves[type].active_count;
 
     for (i32 index = 0; index < active_count; ++index) {
         if (melee.waves[type].character_id != id_ATAT && melee.waves[type].creatures[index] != NULL &&
@@ -1707,24 +1707,23 @@ i32 SpawnMeleeCreatureType(i32 type) {
         do {
             --attempts;
             locator = getSpawnLocator(5.0f, "spawn");
-            if (locator != NULL) {
-                if ((OnOrInsidePlane(&locator->position, &PlayPlane[1].point, &PlayPlane[1].normal, NULL, 0.5f, NULL) ==
-                     0) ||
-                    OnOrInsidePlane(&locator->position, &PlayPlane[2].point, &PlayPlane[2].normal, NULL, 0.5f, NULL) ==
-                        0) {
-                    if (OnOrInsidePlane(&locator->position, &PlayPlane[1].point, &PlayPlane[1].normal, NULL, 2.5f,
-                                        NULL) != 0 ||
-                        OnOrInsidePlane(&locator->position, &PlayPlane[2].point, &PlayPlane[2].normal, NULL, 2.5f,
-                                        NULL) != 0)
-                        break;
-                }
+            if (locator != NULL && ((OnOrInsidePlane(&locator->position, &PlayPlane[1].point, &PlayPlane[1].normal,
+                                                     NULL, 0.5f, NULL) != 0 &&
+                                     OnOrInsidePlane(&locator->position, &PlayPlane[2].point, &PlayPlane[2].normal,
+                                                     NULL, 0.5f, NULL) != 0) ||
+                                    (OnOrInsidePlane(&locator->position, &PlayPlane[1].point, &PlayPlane[1].normal,
+                                                     NULL, 2.5f, NULL) == 0 &&
+                                     OnOrInsidePlane(&locator->position, &PlayPlane[2].point, &PlayPlane[2].normal,
+                                                     NULL, 2.5f, NULL) == 0)))
                 locator = NULL;
-            }
-        } while (attempts > 0);
+        } while (locator == NULL && attempts > 0);
         if (locator == NULL)
             return 0;
 
-        NUVEC offset = {(NuFloatRand(reinterpret_cast<NURAND *>(&GAMERAND)) + 1.0f) * radius * 8.0f, 0.0f, 0.0f};
+        NUVEC offset;
+        offset.z = 0.0f;
+        offset.y = 0.0f;
+        offset.x = (NuFloatRand(reinterpret_cast<NURAND *>(&GAMERAND)) + 1.0f) * radius * 8.0f;
         NuVecRotateY(&offset, &offset, qrand());
         NuVecAdd(&offset, &offset, &locator->position);
 

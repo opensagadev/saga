@@ -336,7 +336,6 @@ i32 HINTS_ON = 1;
 i32 FreePlay = 0;
 i32 Area_PlayerModelCount = 0;
 i32 Area_StoryModelCount = 0;
-i16 Area_PlayerModelList[18] = {0};
 i32 Area_FreePlayModelCount = 0;
 i16 Area_FreePlayModelList[104] = {0};
 i32 Area_MissionModelCount = 0;

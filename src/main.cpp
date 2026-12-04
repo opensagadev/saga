@@ -96,9 +96,9 @@ extern "C" {
         f32 frameTimeAccumulator;
         f32 shortestFrameTime;
         f32 savedFrametime;
+        ThingProcessData framePacket;
         FADETYPE fadeType;
         nupad_s *pads[2];
-        ThingProcessData framePacket;
         // The original realigns the stack to 16 bytes for this array, which is
         // passed by address to the wind and fade-object updaters.
         NUVEC *windObjs[8];
