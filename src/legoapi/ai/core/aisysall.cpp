@@ -17321,8 +17321,8 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
             path = aieditor->current_path;
             if (path->current_node)
                 path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
-                    direction > 0 ? NuLinkedListGetNext(&path->nodes, &path->current_node->link)
-                                  : NuLinkedListGetPrev(&path->nodes, &path->current_node->link));
+                    direction <= 0 ? NuLinkedListGetPrev(&path->nodes, &path->current_node->link)
+                                   : NuLinkedListGetNext(&path->nodes, &path->current_node->link));
             path = aieditor->current_path;
             if (!path->current_node)
                 path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
@@ -17851,11 +17851,12 @@ eduimenu_s *creatureEditor_Process(nupad_s *pad) {
                     strcpy(creatureEditor_Current()->name, name);
                     if (aieditorsettings.current_script_name[0] != 0)
                         strcpy(creatureEditor_Current()->script_name, aieditorsettings.current_script_name);
+                    for (i32 i = 0; i < 4; i++)
+                        creatureEditor_Current()->script_params[i] = aieditorsettings.current_script_params[i];
+                    creatureEditor_Current()->flags =
+                        (creatureEditor_Current()->flags & ~0x1eu) | aieditorsettings.current_script_flags;
+                    creatureEditor_Current()->path_check.path = aieditor->current_path;
                     created = creatureEditor_Current();
-                    memcpy(created->script_params, aieditorsettings.current_script_params,
-                           sizeof(created->script_params));
-                    created->flags = (created->flags & ~0x1eu) | aieditorsettings.current_script_flags;
-                    created->path_check.path = aieditor->current_path;
                     EDAIPATHCHECK_s *dst = &created->path_check;
                     *dst = *reinterpret_cast<EDAIPATHCHECK_s *>(reinterpret_cast<u8 *>(aieditor) + 0x48);
                     dst->angle = NuAngSub(created->angle, dst->angle);

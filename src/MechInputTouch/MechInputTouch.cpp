@@ -497,18 +497,21 @@ MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object
                 }
             }
         }
-        if ((flags & 0x100) && world->hat_machine_sys != NULL && TouchHacks::CanUseHatMachine(object)) {
-            HATMACHINE_s *item = world->hat_machine_sys->machines;
-            const f32 *position_z = &item->position.z;
-            for (i32 index = 0; index < world->hat_machine_sys->count;
-                 ++index, ++item, position_z += sizeof(*item) / sizeof(*position_z)) {
-                if (item == NULL || item->state_bit0 || item->state_bit1 || !item->progress_state1 || !item->progress_state0)
-                    continue;
-                VuVec center(position_z[-2], position_z[-1], position_z[0], 1.0f);
-                f32 distance = CalcCapsuleIntersectDistance(start, direction, best_distance, center, 0.2f);
-                if (best_distance > distance) {
-                    best_distance = distance;
-                    best = item->GetMechObjectInterface();
+        if ((flags & 0x100) && world->hat_machine_sys != NULL) {
+            if (TouchHacks::CanUseHatMachine(object)) {
+                HATMACHINE_s *item = world->hat_machine_sys->machines;
+                const f32 *position_z = &item->position.z;
+                for (i32 index = 0; index < world->hat_machine_sys->count;
+                     ++index, ++item, position_z += sizeof(*item) / sizeof(*position_z)) {
+                    if (item == NULL || item->state_bit0 || item->state_bit1 || !item->progress_state1 ||
+                        !item->progress_state0)
+                        continue;
+                    VuVec center(position_z[-2], position_z[-1], position_z[0], 1.0f);
+                    f32 distance = CalcCapsuleIntersectDistance(start, direction, best_distance, center, 0.2f);
+                    if (best_distance > distance) {
+                        best_distance = distance;
+                        best = item->GetMechObjectInterface();
+                    }
                 }
             }
         }
