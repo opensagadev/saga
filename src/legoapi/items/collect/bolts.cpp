@@ -1162,8 +1162,8 @@ void Bolt_AddDeflectedBolt(BOLT_s *bolt, nuvec_s *direction, nuvec_s *normal, un
     FindAnglesXY(&reflected, NULL, NULL);
 
     if (static_cast<u8>(bolt->field_0x104) > 31 || (TerSurface[bolt->field_0x104].flags & 0x800) == 0) {
-        i_temp_xrot += static_cast<i32>((qrand() * (1.0f / 65535.0f)) * 16384.0f - 8192.0f);
-        temp_yrot += static_cast<i32>((qrand() * (1.0f / 65535.0f)) * 16384.0f - 8192.0f);
+        i_temp_xrot += static_cast<i32>((qrand() * (1.0f / 65535.0f)) * 10922.0f - 5461.0f);
+        temp_yrot += static_cast<i32>((qrand() * (1.0f / 65535.0f)) * 10922.0f - 5461.0f);
     }
 
     NUANGVEC angles;
@@ -1511,7 +1511,7 @@ void Bolts_Update(WORLDINFO_s *world) {
                 NuVecScale(&movement, &bolt->field_0xac, 0.2f * bolt->speed);
                 bolt->ray_time = 0.2f;
                 if (bolt->acceleration_y != 0.0f)
-                    movement.y = 0.2f * bolt->velocity.y + (bolt->acceleration_y * 0.5f) * 0.04f;
+                    movement.y = 0.2f * bolt->velocity.y + (bolt->acceleration_y * 0.5f) * (0.2f * 0.2f);
                 NuVecAdd(&end, &bolt->position, &movement);
                 NuVecSub(&movement, &end, &bolt->ray_end);
                 if (Bolt_RayCast(bolt, &bolt->ray_end, &movement, bolt->ray_radius)) {

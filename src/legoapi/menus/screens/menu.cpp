@@ -483,7 +483,7 @@ static void MenuDrawPauseExit(MENU *menu) {
 
 static void MenuDrawPauseRestart(MENU *menu) {
     if (MenuStopDraw == 0) {
-        SmartTextEx(TTab[tRESTARTLEVEL], PauseMenus_X, menu->draw_y - MENUDY * 0.25f, 1.0f, MENUTEXTSCALE,
+        SmartTextEx(TTab[tRESTARTLEVEL], PauseMenus_X, menu->draw_y - MENUDY * 1.5f, 1.0f, MENUTEXTSCALE,
                     MENUTEXTSCALE, MENUTEXTSCALE, PauseMenus_Align, MENUEXITR, MENUEXITG, MENUEXITB, 1.7f, 1, NULL, 0,
                     MenuA);
     }

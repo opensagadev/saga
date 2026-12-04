@@ -3190,7 +3190,7 @@ extern "C" {
                             while (decoded[end] == ' ')
                                 --end;
                         }
-                        while (decoded[begin] == '-' || decoded[begin] == ' ' || decoded[begin] == '.' ||
+                        while (decoded[begin] == ' ' || decoded[begin] == '-' || decoded[begin] == '.' ||
                                decoded[begin] == ',')
                             ++begin;
                         i32 length = end - begin + 1;

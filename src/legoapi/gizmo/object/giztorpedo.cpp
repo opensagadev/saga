@@ -34,7 +34,7 @@ i32 PartDraw_Torp(PART_s *part) {
     if (draw != 0 && WORLD->lev_objs[0x7b].active != 0) {
         NUMTXVU0 matrix;
         matrix.mtx = part->transform;
-        NuMtxPreScaleU(&matrix.mtx, 0.1f * WORLD->giz_torp_machine_sys->scale);
+        NuMtxPreScaleU(&matrix.mtx, 4.0f * WORLD->giz_torp_machine_sys->scale);
         NuSpecialDrawAt(&WORLD->lev_objs[0x7b].special, &matrix.mtx);
     }
     return draw;

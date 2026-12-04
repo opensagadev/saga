@@ -99,7 +99,7 @@ bool TouchHacks::CanThrowBountyBomb(GameObject_s &object) {
            ((object.apiobj.character_data->model_flags & 0x01000000) != 0 || object.field_0x108e == 6 ||
             SuperWeirdo(&object) != 0) &&
            (object.apiobj.field_0x27d != 0 || object.field_0xe31 == 1) &&
-           (object.character_context == 6 || object.character_context == -1 || object.character_context == 7 ||
+           (object.character_context == -1 || object.character_context == 6 || object.character_context == 7 ||
             (CInfo[object.character_context].flags & 4) != 0);
 }
 

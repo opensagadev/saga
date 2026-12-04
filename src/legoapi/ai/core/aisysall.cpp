@@ -1220,10 +1220,10 @@ static void AISysLoadCreatures(AISYS *system, i32 version, char *character_name,
         if (creature->script_name[0] == '\0') {
             strcpy(creature->script_name, "default");
         }
-        if (version < 14)
-            EdFileRead(character_name, 16);
-        else
+        if (version > 13)
             EdFileRead(character_name, 32);
+        else
+            EdFileRead(character_name, 16);
         if (GlobalCharacterTypeIDFn != NULL)
             creature->type = static_cast<i16>(GlobalCharacterTypeIDFn(character_name));
 
@@ -13846,12 +13846,12 @@ extern "C" {
                 i32 colour;
                 if ((*state)->current_locator_set != nullptr) {
                     if (locator == (*state)->current_locator) {
-                        colour = locator == (*state)->nearest_locator ? 0x50 : 0x28;
+                        colour = locator != (*state)->nearest_locator ? 0x28 : 0x50;
                     } else {
                         colour = locator == (*state)->nearest_locator ? 0x64646464 : 0x32323232;
                     }
                 } else if (locator == (*state)->current_locator) {
-                    colour = locator == (*state)->nearest_locator ? 0xff0000ff : 0x800000ff;
+                    colour = locator != (*state)->nearest_locator ? 0x800000ff : 0xff0000ff;
                 } else {
                     colour = locator == (*state)->nearest_locator ? -1 : 0x32323232;
                 }
@@ -17646,7 +17646,7 @@ void creatureEditor_Render(i32 x, i32 y, float xscale, float yscale) {
     }
     if (*reinterpret_cast<u8 **>(aieditor->unknown_3692c) == nullptr &&
         *reinterpret_cast<i32 *>(reinterpret_cast<u8 *>(aieditor) + 0x48) != 0 &&
-        *reinterpret_cast<f32 *>(reinterpret_cast<u8 *>(aieditor) + 0x42ea4) < 1.0f &&
+        *reinterpret_cast<f32 *>(reinterpret_cast<u8 *>(aieditor) + 0x42ea4) < 0.5f &&
         aieditorsettings.current_path_type >= 0) {
         GlobalCharacterRenderFn(&aieditor->camera_position, static_cast<i16>(aieditorsettings.area_rotation),
                                 aieditorsettings.current_path_type, 0, nullptr);

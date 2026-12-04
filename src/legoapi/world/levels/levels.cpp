@@ -493,8 +493,8 @@ static inline i32 World_AddFreePlayModel(i32 model) {
 }
 
 #define FREEPLAY_IMPERIAL(model)                                                                                       \
-    (static_cast<i8>(GCDataList[model].uses_weapon_action) == 8 ||                                                     \
-     static_cast<i8>(GCDataList[model].uses_weapon_action) == 1 || (model) == id_DARTHVADER ||                         \
+    (static_cast<i8>(GCDataList[model].uses_weapon_action) == 1 ||                                                     \
+     static_cast<i8>(GCDataList[model].uses_weapon_action) == 8 || (model) == id_DARTHVADER ||                         \
      (model) == id_THEEMPEROR || (model) == id_GRANDMOFFTARKIN || (model) == id_IMPERIALOFFICER ||                     \
      (model) == id_IMPERIALSHUTTLEPILOT)
 

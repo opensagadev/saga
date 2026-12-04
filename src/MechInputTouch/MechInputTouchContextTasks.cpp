@@ -506,7 +506,7 @@ void MechTouchTaskPlannedGoTo::OnResume() {
     }
     const f32 dz = player->apiobj.position.z - waypoints[current_waypoint].position.z;
     const f32 dx = player->apiobj.position.x - waypoints[current_waypoint].position.x;
-    if (dx * dx + dz * dz < 0.01f) {
+    if (dx * dx + dz * dz < 0.1f * 0.1f) {
         ++current_waypoint;
         field_6fc = 0;
         return;
