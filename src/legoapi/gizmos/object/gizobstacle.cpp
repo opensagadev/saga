@@ -488,7 +488,7 @@ static i32 *GizObstacles_GetBestBoltTarget(GIZMOSET *set, float *result_distance
     }
 
     GameObject_s *object = static_cast<GameObject_s *>(object_ptr);
-    float nearest_distance = 100000000.0f;
+    float nearest_distance = 1000000000.0f;
     NUVEC *best_position = NULL, *previous_position = NULL;
     GIZMO *best = NULL, *previous = NULL;
     i32 i = 0;
