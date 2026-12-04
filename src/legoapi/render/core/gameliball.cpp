@@ -13268,9 +13268,9 @@ i32 edbriBridgeCreate(NUVEC *position) {
     edBridges[index].connection_index = edbri_pageid;
     ++edbri_bridges_used;
     edBridges[index].field_28 = 0.18f;
+    edBridges[index].field_2c = 0.1f;
     edBridges[index].field_30 = -0.01f;
     edBridges[index].field_34 = 4.0f;
-    edBridges[index].field_2c = 0.1f;
     edBridges[index].field_38 = 0.5f;
     edBridges[index].field_3c = 0.5f;
     edBridges[index].red = 0x50;
@@ -15748,12 +15748,12 @@ void FileLoadSingleEffectType(debinftype *effect, i32 version, char category) {
         effect->torus_radius1 = 1.0f;
         effect->torus_radius2 = 0.1f;
         effect->torus_lifetime = 0.0f;
-        effect->torus_keys1[0].time = effect->torus_keys1[0].value = 0.0f;
-        effect->torus_keys1[1].time = effect->torus_keys1[1].value = 1.0f;
-        effect->torus_keys2[0].time = effect->torus_keys2[0].value = 0.0f;
-        effect->torus_keys2[1].time = effect->torus_keys2[1].value = 1.0f;
-        effect->torus_keys3[0].time = effect->torus_keys3[0].value = 0.0f;
-        effect->torus_keys3[1].time = effect->torus_keys3[1].value = 1.0f;
+        effect->torus_keys1[0].value = effect->torus_keys1[0].time = 0.0f;
+        effect->torus_keys1[1].value = effect->torus_keys1[1].time = 1.0f;
+        effect->torus_keys2[0].value = effect->torus_keys2[0].time = 0.0f;
+        effect->torus_keys2[1].value = effect->torus_keys2[1].time = 1.0f;
+        effect->torus_keys3[0].value = effect->torus_keys3[0].time = 0.0f;
+        effect->torus_keys3[1].value = effect->torus_keys3[1].time = 1.0f;
     } else {
         effect->torus_radius1 = EdFileReadFloat();
         effect->torus_radius2 = EdFileReadFloat();
@@ -21341,8 +21341,8 @@ void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
                     CurTrackInfo = AllocTerrId();
                     CurTrackInfo->id = TerI->hit_flags;
                     CurTrackInfo->flags = TERRAIN_TRACK_FLAG_NONE;
-                    CurTrackInfo->platform_contact_state = TERRAIN_TRACK_CONTACT_NONE;
                     CurTrackInfo->platform_index = 0;
+                    CurTrackInfo->platform_contact_state = TERRAIN_TRACK_CONTACT_NONE;
                 }
                 CurTrackInfo->wall_contact_state = TERRAIN_TRACK_CONTACT_ACTIVE;
                 CurTrackInfo->impact_normal = TerI->impact_normal;
@@ -21397,8 +21397,8 @@ void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
                     CurTrackInfo = AllocTerrId();
                     CurTrackInfo->id = TerI->hit_flags;
                     CurTrackInfo->flags = TERRAIN_TRACK_FLAG_NONE;
-                    CurTrackInfo->platform_contact_state = TERRAIN_TRACK_CONTACT_NONE;
                     CurTrackInfo->platform_index = 0;
+                    CurTrackInfo->platform_contact_state = TERRAIN_TRACK_CONTACT_NONE;
                 }
                 CurTrackInfo->wall_contact_state = TERRAIN_TRACK_CONTACT_ACTIVE;
                 CurTrackInfo->impact_normal = TerI->impact_normal;
