@@ -669,14 +669,7 @@ struct OBJECTLIGHTINGSTATE_s {
 DECOMP_ASSERT(sizeof(OBJECTLIGHTINGSTATE_s) == 0x54, "OBJECTLIGHTINGSTATE_s size");
 
 typedef struct GameObject_s {
-    union {
-        APIOBJECT apiobj; // 0x0000 .. 0x02b0
-        struct {
-            u8 apiobject_prefix[offsetof(APIOBJECT, ai_area_mask_low)];
-            u32 ai_area_mask_low;
-            u32 ai_area_mask_high;
-        };
-    };
+    APIOBJECT apiobj;            // 0x0000
     f32 idle_total_time;         // 0x02b0
     f32 idle_animation_time;     // 0x02b4
     f32 idle_animation_limit;    // 0x02b8
