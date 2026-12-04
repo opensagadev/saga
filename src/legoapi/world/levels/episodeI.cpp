@@ -319,10 +319,10 @@ static void *CreatePodRaceMine(nuvec_s *pos) {
     }
 
     i32 slot = 0;
-    while (slot < 64 && mines->mines[slot].active != 0)
-        slot++;
-    if (slot == 64)
-        return NULL;
+    while (mines->mines[slot].active != 0) {
+        if (++slot == 64)
+            return NULL;
+    }
 
     MINEENTRY_s *entry = &mines->mines[slot];
     entry->pos = mine_pos;

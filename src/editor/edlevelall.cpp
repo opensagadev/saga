@@ -2299,6 +2299,7 @@ void EdMatrixControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target)
         return;
     control->reference = member;
     control->object = target;
+    NUANG x, y, z;
     VuMtx matrix;
     member->GetMemberData(target, EdType_VuMtx, &matrix, 0);
     control->item = eduiItemExpanderCreate(reinterpret_cast<usize>(control), &EdLevelAttr, cbSelected, member->name);
@@ -2317,7 +2318,6 @@ void EdMatrixControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target)
         ADD_MATRIX_COMPONENT(2, "pos z", matrix.matrix.m32);
     }
     if ((member->attributes & 0x10) > 0) {
-        NUANG x, y, z;
         NuMtxGetEulerXYZ(&matrix.matrix, &x, &y, &z);
         ADD_MATRIX_COMPONENT(3, "rot x", static_cast<f32>(x) * (360.0f / 65536.0f));
         ADD_MATRIX_COMPONENT(4, "rot y", static_cast<f32>(y) * (360.0f / 65536.0f));
@@ -5705,10 +5705,10 @@ void EdClass::SerialiseObject(EdStream &stream, void *object, EdClass *schema, E
                 }
             } else {
                 EdType *type = registry->GetType(source->type_id);
+                i32 length;
                 if (source->size <= 0) {
                     stream.Eat(type->size, 1);
                 } else if (NuStrICmp(type->name, "String") == 0) {
-                    i32 length;
                     stream.SerialiseBuffer(&length, sizeof(length), 1);
                     stream.Eat(length, 1);
                 } else {
@@ -5831,6 +5831,10 @@ f32 EdClassInterface::DistanceToObject(VuVec &point, void *object, EdRef **refer
 }
 
 void ClassObject::Set(char *name) {
+    EdMember member;
+    char object_name[128];
+    char class_name[128];
+    char candidate_name[128];
     ed_class = NULL;
     object = NULL;
     char *separator = NuStrChr(name, '.');
@@ -5838,10 +5842,6 @@ void ClassObject::Set(char *name) {
         return;
     }
 
-    char object_name[128];
-    char class_name[128];
-    char candidate_name[128];
-    EdMember member;
     *separator = '\0';
     NuStrCpy(class_name, name);
     *separator = '.';
@@ -5867,8 +5867,6 @@ void ClassObject::Set(char *name) {
 }
 
 i32 ClassEditor::IsUniqueName(char *name) {
-    EdMember member;
-    char candidate_name[128];
     for (i32 i = 0; i < theRegistry.class_count; ++i) {
         EdClass *ed_class = &theRegistry.classes[i];
         EdClassInterface *interface = ed_class->interface;
@@ -5880,7 +5878,9 @@ i32 ClassEditor::IsUniqueName(char *name) {
         if (object == NULL)
             continue;
         do {
+            EdMember member;
             if (ed_class->FindMember(&member, object, 2, 1)) {
+                char candidate_name[128];
                 member.reference->GetAttributeData(member.object, 2, EdType_String, candidate_name, 128);
                 if (NuStrICmp(name, candidate_name) == 0) {
                     return 0;

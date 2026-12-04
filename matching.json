@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 85.99433,
+    "fuzzy_match_percent": 86.14675,
     "total_code": "4722419",
-    "matched_code": "771115",
-    "matched_code_percent": 16.328814,
+    "matched_code": "771580",
+    "matched_code_percent": 16.33866,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7582,
-    "matched_functions_percent": 56.334053,
+    "matched_functions": 7583,
+    "matched_functions_percent": 56.34148,
     "total_units": 1
   },
   "text": {
@@ -22311,7 +22311,7 @@
           "address": 5489472,
           "offset": 4599504,
           "size": 1584,
-          "match_percent": 87.116806
+          "match_percent": 99.74074
         },
         {
           "name": "_ZN15EdMatrixControl7DestroyEv",
@@ -24079,7 +24079,7 @@
           "address": 5547248,
           "offset": 4657280,
           "size": 823,
-          "match_percent": 67.13333
+          "match_percent": 79.32
         },
         {
           "name": "_ZN7EdClass11FindTypeRefEii",
@@ -24119,7 +24119,7 @@
           "address": 5549472,
           "offset": 4659504,
           "size": 368,
-          "match_percent": 87.81633
+          "match_percent": 97.95918
         },
         {
           "name": "_ZN11ClassEditor12IsUniqueNameEPc",
@@ -24127,7 +24127,7 @@
           "address": 5549840,
           "offset": 4659872,
           "size": 342,
-          "match_percent": 85.38298
+          "match_percent": 85.47872
         },
         {
           "name": "_ZN11ClassEditor14MakeUniqueNameEPKcPci",
@@ -24687,7 +24687,7 @@
           "address": 5576928,
           "offset": 4686960,
           "size": 975,
-          "match_percent": 74.64532
+          "match_percent": 74.32513
         },
         {
           "name": "_Z14BezierLineEvalR5VuVecS0_S0_S0_S0_f",
@@ -24951,7 +24951,7 @@
           "address": 5585536,
           "offset": 4695568,
           "size": 3600,
-          "match_percent": 71.26581
+          "match_percent": 71.465805
         },
         {
           "name": "_ZN11LevelEditor21ProcessEvenWhenPausedEP16ThingProcessData",
@@ -25159,7 +25159,7 @@
           "address": 5596752,
           "offset": 4706784,
           "size": 571,
-          "match_percent": 80.93464
+          "match_percent": 81.3268
         },
         {
           "name": "_ZN11ClassEditor9SnapPointER5VuVec",
@@ -30332,7 +30332,7 @@
           "address": 3746224,
           "offset": 2856256,
           "size": 472,
-          "match_percent": 98.39286
+          "match_percent": 99.88393
         },
         {
           "name": "eduicbRenderNumber",
@@ -30452,7 +30452,7 @@
           "address": 3763856,
           "offset": 2873888,
           "size": 1024,
-          "match_percent": 99.29482
+          "match_percent": 99.932274
         },
         {
           "name": "eduicbInteractColourPick",
@@ -30468,7 +30468,7 @@
           "address": 3766064,
           "offset": 2876096,
           "size": 2741,
-          "match_percent": 48.505672
+          "match_percent": 59.967587
         },
         {
           "name": "eduicbRenderSelWithClipColour",
@@ -30476,7 +30476,7 @@
           "address": 3768816,
           "offset": 2878848,
           "size": 955,
-          "match_percent": 92.86017
+          "match_percent": 92.74152
         },
         {
           "name": "edmainSetReturn",
@@ -31468,7 +31468,7 @@
           "address": 3799392,
           "offset": 2909424,
           "size": 3872,
-          "match_percent": 51.96357
+          "match_percent": 53.257538
         },
         {
           "name": "eduicbRenderFilter",
@@ -37767,7 +37767,7 @@
           "address": 4009648,
           "offset": 3119680,
           "size": 499,
-          "match_percent": 67.81746
+          "match_percent": 72.09524
         },
         {
           "name": "_ZL27routeEditor_cbSetRouteUsersP10eduimenu_sP10eduiitem_sj",
@@ -38463,7 +38463,7 @@
           "address": 4033200,
           "offset": 3143232,
           "size": 1351,
-          "match_percent": 97.99666
+          "match_percent": 97.896324
         },
         {
           "name": "_ZL16Action_NoShadowsP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -38471,7 +38471,7 @@
           "address": 4034560,
           "offset": 3144592,
           "size": 142,
-          "match_percent": 99.36364
+          "match_percent": 94.59091
         },
         {
           "name": "_ZL17Action_NoLosCheckP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -38751,7 +38751,7 @@
           "address": 4051360,
           "offset": 3161392,
           "size": 83,
-          "match_percent": 100.0
+          "match_percent": 99.46429
         },
         {
           "name": "_ZL14DestroyLocatorP11EDLOCATOR_s",
@@ -38783,7 +38783,7 @@
           "address": 4055024,
           "offset": 3165056,
           "size": 509,
-          "match_percent": 99.58778
+          "match_percent": 99.70229
         },
         {
           "name": "_ZL6xParamP8nufpar_s",
@@ -38871,7 +38871,7 @@
           "address": 4060544,
           "offset": 3170576,
           "size": 166,
-          "match_percent": 99.895836
+          "match_percent": 100.0
         },
         {
           "name": "AIScriptFind",
@@ -38935,7 +38935,7 @@
           "address": 4069984,
           "offset": 3180016,
           "size": 925,
-          "match_percent": 99.85306
+          "match_percent": 99.91428
         },
         {
           "name": "_ZL15xConditionMacroP8nufpar_s",
@@ -39471,7 +39471,7 @@
           "address": 4099152,
           "offset": 3209184,
           "size": 579,
-          "match_percent": 88.33766
+          "match_percent": 99.96753
         },
         {
           "name": "DestroyAIGroup",
@@ -39511,7 +39511,7 @@
           "address": 4106320,
           "offset": 3216352,
           "size": 2131,
-          "match_percent": 99.17196
+          "match_percent": 99.19813
         },
         {
           "name": "AIAntinodeCreate",
@@ -40879,7 +40879,7 @@
           "address": 4219216,
           "offset": 3329248,
           "size": 799,
-          "match_percent": 84.79812
+          "match_percent": 83.34742
         },
         {
           "name": "_ZL23areaEditor_cbDeleteAreaP10eduimenu_sP10eduiitem_sj",
@@ -40951,7 +40951,7 @@
           "address": 4224160,
           "offset": 3334192,
           "size": 672,
-          "match_percent": 99.29714
+          "match_percent": 99.98857
         },
         {
           "name": "aieditor_cbSave",
@@ -40983,7 +40983,7 @@
           "address": 4225728,
           "offset": 3335760,
           "size": 3691,
-          "match_percent": 61.836758
+          "match_percent": 62.53425
         },
         {
           "name": "aieditor_SetCurrentScript",
@@ -42154,7 +42154,7 @@
           "address": 1050496,
           "offset": 160528,
           "size": 2970,
-          "match_percent": 49.32536
+          "match_percent": 74.720894
         },
         {
           "name": "_Z16MovePlayerSplineP12GameObject_s",
@@ -42178,7 +42178,7 @@
           "address": 1058464,
           "offset": 168496,
           "size": 12323,
-          "match_percent": 24.02985
+          "match_percent": 26.085922
         },
         {
           "name": "_Z13AnimatePlayerP12GameObject_s",
@@ -42314,7 +42314,7 @@
           "address": 1095536,
           "offset": 205568,
           "size": 12138,
-          "match_percent": 67.76446
+          "match_percent": 69.46724
         },
         {
           "name": "_Z19DrawGameObjectsDrawi",
@@ -46579,7 +46579,7 @@
           "address": 1346064,
           "offset": 456096,
           "size": 880,
-          "match_percent": 57.50472
+          "match_percent": 66.78302
         },
         {
           "name": "_ZL12JumpAnimCodeP12GameObject_s",
@@ -47219,7 +47219,7 @@
           "address": 1425056,
           "offset": 535088,
           "size": 637,
-          "match_percent": 65.706665
+          "match_percent": 66.933334
         },
         {
           "name": "_Z8EndForceP12GameObject_si",
@@ -47555,7 +47555,7 @@
           "address": 1486432,
           "offset": 596464,
           "size": 1535,
-          "match_percent": 77.05105
+          "match_percent": 84.83483
         },
         {
           "name": "_Z16PostAnimate_FETTP12GameObject_s",
@@ -47715,7 +47715,7 @@
           "address": 1502368,
           "offset": 612400,
           "size": 2140,
-          "match_percent": 75.32284
+          "match_percent": 85.980316
         },
         {
           "name": "_Z14Move_CHARACTERP12GameObject_s",
@@ -47723,7 +47723,7 @@
           "address": 1504512,
           "offset": 614544,
           "size": 2399,
-          "match_percent": 68.405556
+          "match_percent": 70.58148
         },
         {
           "name": "_Z31SetProtocolDroidInterfaceActionP12GameObject_s",
@@ -49078,7 +49078,7 @@
           "address": 4820400,
           "offset": 3930432,
           "size": 6588,
-          "match_percent": 0.0
+          "match_percent": 12.361813
         },
         {
           "name": "_ZL20bgLoadStreamCutSceneP12bgprocinfo_s",
@@ -49645,7 +49645,7 @@
           "address": 4405712,
           "offset": 3515744,
           "size": 954,
-          "match_percent": 61.62238
+          "match_percent": 85.062935
         },
         {
           "name": "NuGCutSceneFixUpExtra",
@@ -49653,7 +49653,7 @@
           "address": 4406672,
           "offset": 3516704,
           "size": 190,
-          "match_percent": 92.53968
+          "match_percent": 92.30159
         },
         {
           "name": "NuGCutSceneSysPostBackgroundLoad",
@@ -49677,7 +49677,7 @@
           "address": 4406976,
           "offset": 3517008,
           "size": 2103,
-          "match_percent": 80.66544
+          "match_percent": 80.61029
         },
         {
           "name": "instNuGCutSceneStop",
@@ -50157,7 +50157,7 @@
           "address": 4431664,
           "offset": 3541696,
           "size": 3581,
-          "match_percent": 74.89459
+          "match_percent": 75.167564
         },
         {
           "name": "NuGCutSceneSysUpdate",
@@ -50325,7 +50325,7 @@
           "address": 4437600,
           "offset": 3547632,
           "size": 1307,
-          "match_percent": 73.40156
+          "match_percent": 74.68912
         },
         {
           "name": "instNuGCutSceneCleanUp",
@@ -76734,7 +76734,7 @@
           "address": 3665328,
           "offset": 2775360,
           "size": 8732,
-          "match_percent": 23.224613
+          "match_percent": 25.690948
         },
         {
           "name": "TerrainScanWallSpline",
@@ -81501,7 +81501,7 @@
           "address": 2076368,
           "offset": 1186400,
           "size": 652,
-          "match_percent": 74.00621
+          "match_percent": 76.8323
         },
         {
           "name": "_Z9Mine_KillP6PART_si",
@@ -84878,7 +84878,7 @@
           "address": 1795760,
           "offset": 905792,
           "size": 9054,
-          "match_percent": 35.96948
+          "match_percent": 36.999523
         },
         {
           "name": "_Z17Hub_MakeModelListv",
@@ -91459,7 +91459,7 @@
           "address": 2820848,
           "offset": 1930880,
           "size": 382,
-          "match_percent": 99.70588
+          "match_percent": 100.0
         },
         {
           "name": "_ZN16OcclusionManager10SetEnabledEb",
@@ -92435,7 +92435,7 @@
           "address": 2874720,
           "offset": 1984752,
           "size": 5389,
-          "match_percent": 34.963173
+          "match_percent": 45.787537
         },
         {
           "name": "_Z34ANI_SimpleAni3PlayerV4Joint_Quat3WP17ani3_animheader_sfP12nuanimbuff_sii",
@@ -92443,7 +92443,7 @@
           "address": 2880112,
           "offset": 1990144,
           "size": 5132,
-          "match_percent": 31.87236
+          "match_percent": 48.119003
         },
         {
           "name": "ANI_SimpleAni3PlayerV4Joint_EulerQuat",
@@ -92451,7 +92451,7 @@
           "address": 2885248,
           "offset": 1995280,
           "size": 4431,
-          "match_percent": 40.10631
+          "match_percent": 54.60133
         },
         {
           "name": "ANI_SimpleAni3PlayerV4Joint",
@@ -92459,7 +92459,7 @@
           "address": 2889680,
           "offset": 1999712,
           "size": 2126,
-          "match_percent": 49.193607
+          "match_percent": 58.2312
         },
         {
           "name": "_Z39ANI_SimpleAni3PlayerV4Joint_Blend_Quat3P17ani3_animheader_sfP12nuanimbuff_sfiiP7nuvec_s",
@@ -92467,7 +92467,7 @@
           "address": 2891808,
           "offset": 2001840,
           "size": 5155,
-          "match_percent": 45.003807
+          "match_percent": 51.166508
         },
         {
           "name": "_Z40ANI_SimpleAni3PlayerV4Joint_Blend_Quat3WP17ani3_animheader_sfP12nuanimbuff_sfiiP7nuvec_s",
@@ -92475,7 +92475,7 @@
           "address": 2896976,
           "offset": 2007008,
           "size": 5110,
-          "match_percent": 34.598095
+          "match_percent": 39.41714
         },
         {
           "name": "ANI_SimpleAni3PlayerV4Joint_Blend_EulerQuat",
@@ -92483,7 +92483,7 @@
           "address": 2902096,
           "offset": 2012128,
           "size": 4732,
-          "match_percent": 40.127552
+          "match_percent": 48.694897
         },
         {
           "name": "ANI_SimpleAni3PlayerV4Joint_Blend",
@@ -92491,7 +92491,7 @@
           "address": 2906832,
           "offset": 2016864,
           "size": 2692,
-          "match_percent": 47.541298
+          "match_percent": 48.504425
         },
         {
           "name": "NuAnimBuffAccumulate_3",
@@ -93939,7 +93939,7 @@
           "address": 2942032,
           "offset": 2052064,
           "size": 777,
-          "match_percent": 58.72059
+          "match_percent": 62.92157
         },
         {
           "name": "_Z27NuHGobjEvalAnimBlend2Root_3P8nugscn_sP17ani3_animheader_sfS2_ffiP13NUJOINTANIM_sP7numtx_sPFvS6_PvP7nuvec_sS9_S9_fES7_",
