@@ -133,6 +133,7 @@ i32 LEGOOBJ_ICON_FRAME_NEUTRAL = -1;
 i32 LEGOOBJ_ICON_FRAME_BLUE = -1;
 i32 LEGOOBJ_ICON_FRAME_GREEN = -1;
 nuhspecial_s *collection_draw_hspecial;
+u8 collection_draw_hspecial_spin;
 i32 (*collection_draw_IsValidFn)(COLLECTION_s *, i32);
 void (*Collection_GetSelectingPlayerIDsFn)(i16 *);
 

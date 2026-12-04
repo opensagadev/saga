@@ -1884,9 +1884,9 @@ static void GameAIWallShuffle(GameObject_s *object, AIPATHCNX *connection) {
                     if (second_distance > first_distance) {
                         wall_direction = lateral;
                     } else {
-                        wall_direction.x = -lateral.x;
+                        wall_direction.x = reverse_x;
                         wall_direction.y = 0.0f;
-                        wall_direction.z = -lateral.z;
+                        wall_direction.z = reverse_z;
                     }
                 }
             } else if (!(first_distance >= 1.0e9f)) {
@@ -1899,9 +1899,9 @@ static void GameAIWallShuffle(GameObject_s *object, AIPATHCNX *connection) {
             if (GameRayCast(&nodes[node].position, &ray, 0.0f,
                             TERRAINMASK_NONWEAPON | TERRAINMASK_NONDROID | 0x5f) != 0 &&
                 NuVecMag(&ray) < 1.0e9f) {
-                wall_direction.x = -lateral.x;
+                wall_direction.x = reverse_x;
                 wall_direction.y = 0.0f;
-                wall_direction.z = -lateral.z;
+                wall_direction.z = reverse_z;
             }
         }
         angle = NuAtan2D(wall_direction.x, wall_direction.z);

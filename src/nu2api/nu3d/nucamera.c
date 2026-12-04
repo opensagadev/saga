@@ -238,3 +238,6 @@ void NuIOSDLCameraCallback(void *arg) {
         return;
     }
 }
+
+i32 g_shaderprogram_current_pixelShader = -1;
+i32 g_shaderprogram_current_vertexShader = -1;

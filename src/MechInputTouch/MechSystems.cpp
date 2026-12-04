@@ -724,11 +724,15 @@ void SwipeDecalRenderer::Render() {
 
     NuPrim2DBegin(1, 7, MechSystems::Get()->swipe_material);
     u32 colour = (static_cast<u32>(static_cast<i32>(alpha.value * 128.0f)) << 24) | 0x000080;
-    if (style != static_cast<Style>(1)) {
-        if (style == static_cast<Style>(2))
-            colour = (static_cast<u32>(static_cast<i32>(alpha.value * 255.0f)) << 24) | 0x0000ff;
-        else
-            colour |= 0x808000;
+    switch (style) {
+    case static_cast<Style>(1):
+        break;
+    default:
+        colour |= 0x808000;
+        break;
+    case static_cast<Style>(2):
+        colour = (static_cast<u32>(static_cast<i32>(alpha.value * 255.0f)) << 24) | 0x0000ff;
+        break;
     }
 
     NuRndrPrimSetColour(colour);
@@ -746,12 +750,12 @@ void SwipeDecalRenderer::Render() {
             vertex->color = colour;
         else
             vertex->color = ((static_cast<i32>(colour) >> 1) & 0x007f7f7f) | (colour & 0xff000000);
-        if (!g_NuPrim_NeedsHalfUVs) {
-            vertex->float_uv[0] = 1.0f;
-            vertex->float_uv[1] = uv_height;
-        } else {
+        if (g_NuPrim_NeedsHalfUVs) {
             vertex->half_uv[0] = NuRndrFloatToHalf(1.0f);
             vertex->half_uv[1] = NuRndrFloatToHalf(uv_height);
+        } else {
+            vertex->float_uv[0] = 1.0f;
+            vertex->float_uv[1] = uv_height;
         }
     }
     NuPrim2DAddXYZ(static_cast<f32>(PS2_VREZ_W) * vertices[3].x, static_cast<f32>(PS2_VREZ_H) * vertices[3].y, 0.0f);
