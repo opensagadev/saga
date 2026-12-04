@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.1665,
+    "fuzzy_match_percent": 87.1673,
     "total_code": "4722419",
-    "matched_code": "798193",
-    "matched_code_percent": 16.902206,
+    "matched_code": "799270",
+    "matched_code_percent": 16.925013,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7703,
-    "matched_functions_percent": 57.233078,
+    "matched_functions": 7707,
+    "matched_functions_percent": 57.262794,
     "total_units": 1
   },
   "text": {
@@ -43100,15 +43100,7 @@
           "address": 1333968,
           "offset": 444000,
           "size": 12082,
-          "match_percent": 93.80517
-        },
-        {
-          "name": "_Z12AddFootStepsP12GameObject_s",
-          "demangled_name": "AddFootSteps(GameObject_s*)",
-          "address": 4651024,
-          "offset": 3761056,
-          "size": 658,
-          "match_percent": 68.84393
+          "match_percent": 93.96914
         }
       ]
     },
@@ -43307,6 +43299,14 @@
           "match_percent": 87.86341
         },
         {
+          "name": "_Z12AddFootStepsP12GameObject_s",
+          "demangled_name": "AddFootSteps(GameObject_s*)",
+          "address": 4651024,
+          "offset": 3761056,
+          "size": 658,
+          "match_percent": 68.84393
+        },
+        {
           "name": "_Z13SetHeadTargetP12GameObject_sP7nuvec_safff",
           "demangled_name": "SetHeadTarget(GameObject_s*, nuvec_s*, signed char, float, float, float)",
           "address": 4651696,
@@ -43328,7 +43328,7 @@
           "address": 4652112,
           "offset": 3762144,
           "size": 3390,
-          "match_percent": 62.204456
+          "match_percent": 62.16514
         },
         {
           "name": "_Z12HairMovementP12GameObject_s",
@@ -113902,7 +113902,7 @@
           "address": 3219712,
           "offset": 2329744,
           "size": 1694,
-          "match_percent": 99.88493
+          "match_percent": 99.99452
         },
         {
           "name": "NuSound3PlayChan",
@@ -118965,7 +118965,7 @@
           "address": 3323984,
           "offset": 2434016,
           "size": 548,
-          "match_percent": 97.208336
+          "match_percent": 99.825
         },
         {
           "name": "_ZN14NuVoiceAndroidD1Ev",
@@ -118997,7 +118997,7 @@
           "address": 3324736,
           "offset": 2434768,
           "size": 525,
-          "match_percent": 99.888885
+          "match_percent": 100.0
         },
         {
           "name": "_ZN14NuVoiceAndroid13RealiseObjectEv",
@@ -119005,7 +119005,7 @@
           "address": 3325264,
           "offset": 2435296,
           "size": 70,
-          "match_percent": 99.73684
+          "match_percent": 100.0
         },
         {
           "name": "_ZN14NuVoiceAndroid13GetInterfacesEv",
@@ -119013,7 +119013,7 @@
           "address": 3325344,
           "offset": 2435376,
           "size": 326,
-          "match_percent": 99.05556
+          "match_percent": 99.333336
         },
         {
           "name": "_ZN14NuVoiceAndroid19CreateHardwareVoiceEv",
@@ -119021,7 +119021,7 @@
           "address": 3325680,
           "offset": 2435712,
           "size": 461,
-          "match_percent": 98.166664
+          "match_percent": 98.210526
         },
         {
           "name": "_ZN14NuVoiceAndroidC1EP13NuSoundSourceb",
@@ -119045,7 +119045,7 @@
           "address": 3326416,
           "offset": 2436448,
           "size": 301,
-          "match_percent": 99.896904
+          "match_percent": 100.0
         },
         {
           "name": "_ZN14NuVoiceAndroid11UpdateQueueEv",
@@ -119053,7 +119053,7 @@
           "address": 3326720,
           "offset": 2436752,
           "size": 181,
-          "match_percent": 99.916664
+          "match_percent": 100.0
         },
         {
           "name": "_ZN14NuVoiceAndroid25UpdateSamplePlaybackCountEv",
@@ -119061,7 +119061,7 @@
           "address": 3326912,
           "offset": 2436944,
           "size": 1202,
-          "match_percent": 90.66869
+          "match_percent": 90.68389
         },
         {
           "name": "_ZN14NuVoiceAndroid13OnPlayerEventEj",
@@ -119085,7 +119085,7 @@
           "address": 3328320,
           "offset": 2438352,
           "size": 593,
-          "match_percent": 98.925674
+          "match_percent": 98.95946
         }
       ]
     },
