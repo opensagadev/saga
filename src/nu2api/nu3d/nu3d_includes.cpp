@@ -19635,7 +19635,7 @@ void NuDynamicLight::addShadowCasterScene(nugscn_s *scene) {
             f32 oz = box.first.z - set.capsule_center.z;
             f32 dot = sx * ox + sy * oy + sz * oz;
             f32 projection = (1.0f / length) * dot;
-            f32 positive = (0.0f < projection ? 1.0f : 0.0f) * projection;
+            f32 positive = (0.0f >= projection ? 0.0f : 1.0f) * projection;
             f32 t = (positive <= 1.0f ? 1.0f : 0.0f) * positive + (1.0f < positive ? 1.0f : 0.0f);
             f32 distance = (ox * ox + oy * oy + oz * oz) + (length * t) * t - (dot + dot) * t;
             if (distance > radius * radius)
