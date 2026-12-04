@@ -2026,7 +2026,7 @@ extern "C" {
         char letter[2] = "0";
         if (picker->editing) {
             item_width = height * 10 >= width ? height * 10 : width;
-            if (picker->keyboard_flags & 2)
+            if (picker->copy_paste)
                 eduiDrawRect(x << 4, y << 3, item_width << 4, (height * 6) << 3, item->attr.background[0],
                              uimtls[ui_bgmtl]);
             else
@@ -2069,7 +2069,7 @@ extern "C" {
                               static_cast<i32>(cursor_width), static_cast<i32>(NuQFntHeight(edui_font)),
                               cursor_colour ^ 0xffffff, NULL);
             }
-            if (picker->keyboard_flags & 2) {
+            if (picker->copy_paste) {
                 eduiDrawFontSet(edui_font);
                 eduiSetFontColour(edui_font, item->attr.text[0]);
                 eduiFntPrintEx(edui_font, x << 4, ((y + height * 5) << 3) + baseline, 16,
@@ -2079,7 +2079,7 @@ extern "C" {
             }
             return height * 5;
         } else {
-            if (!(picker->keyboard_flags & 1)) {
+            if (!picker->compact) {
                 eduiDrawRect(x << 4, y << 3, width << 4, height << 3, item->attr.background[item->highlighted],
                              uimtls[ui_bgmtl]);
                 char formatted[256];
@@ -4298,10 +4298,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         picker->cursor = NuStrLen(picker->value);
         memcpy(picker->colours, source->colours, sizeof(picker->colours));
         picker->max_length = static_cast<edui_textpicker_s *>(source)->max_length;
-        u8 *picker_flags = reinterpret_cast<u8 *>(&picker->keyboard_flags);
-        const u8 *source_flags =
-            reinterpret_cast<const u8 *>(&static_cast<edui_textpicker_s *>(source)->keyboard_flags);
-        *picker_flags = (*picker_flags & ~2u) | (*source_flags & 2u);
+        picker->copy_paste = static_cast<edui_textpicker_s *>(source)->copy_paste;
     }
 
     static inline void TextPickDeletePrevious(edui_textpicker_s *picker) {
@@ -4327,7 +4324,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
 
     static inline void TextPickNextRow(edui_textpicker_s *picker) {
         ++picker->keyboard_row;
-        if (picker->keyboard_flags & 2) {
+        if (picker->copy_paste) {
             if (picker->keyboard_row > 5)
                 picker->keyboard_row = 0;
         } else if (picker->keyboard_row > 3)
@@ -4336,7 +4333,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
 
     static inline void TextPickPreviousRow(edui_textpicker_s *picker) {
         if (--picker->keyboard_row < 0)
-            picker->keyboard_row = (picker->keyboard_flags & 2) ? 5 : 3;
+            picker->keyboard_row = picker->copy_paste ? 5 : 3;
     }
 
     static inline void TextPickNextColumn(edui_textpicker_s *picker) {
@@ -4385,9 +4382,8 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
                 default: {
                     char character = NuKeyToAscii(key, modifiers & 1);
                     if (character && NuStrLen(picker->value) < picker->max_length) {
-                        const char *picker_bytes = reinterpret_cast<const char *>(picker);
                         for (i32 index = 0xff; index >= picker->cursor; --index)
-                            picker->value[index] = picker_bytes[offsetof(edui_textpicker_s, value) + index - 1];
+                            picker->value[index] = picker->value[index - 1];
                         picker->value[picker->cursor++] = character;
                     }
                 } break;
@@ -4413,13 +4409,13 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         if ((pad->digital_buttons & 0xc) == 0xc) {
             picker->cursor = 0;
             picker->value[0] = '\0';
-            if ((picker->keyboard_flags & 2) && TextPickCopyBuffer[0]) {
+            if (picker->copy_paste && TextPickCopyBuffer[0]) {
                 NuStrNCpy(picker->value, TextPickCopyBuffer, picker->max_length - 1);
                 picker->value[picker->max_length - 1] = '\0';
                 picker->cursor = NuStrLen(picker->value);
             }
         }
-        if ((pad->digital_buttons & 3) == 3 && (picker->keyboard_flags & 2)) {
+        if ((pad->digital_buttons & 3) == 3 && picker->copy_paste) {
             NuStrNCpy(TextPickCopyBuffer, picker->value, 0x40);
             picker->value[0x3f] = '\0';
         }
