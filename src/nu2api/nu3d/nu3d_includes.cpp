@@ -708,12 +708,11 @@ i32 g_BackgroundColour = 0;
 NUPLANE cam_plane;
 i16 rooms_visited[18];
 
-static NUFRUSTRUM *allocateFrustrum(i16 plane_count, i16 room_id) {
-    NUFRUSTRUM *frustum = reinterpret_cast<NUFRUSTRUM *>(ALIGN(fstack_top.addr, 16));
-    frustum->planes = reinterpret_cast<NUPLANE *>(reinterpret_cast<u8 *>(frustum) + sizeof(NUFRUSTRUM));
-    fstack_top.addr = reinterpret_cast<usize>(frustum->planes + plane_count);
+static NUFRUSTRUM *allocateFrustrum(i16 plane_count) {
+    NUFRUSTRUM *frustum = static_cast<NUFRUSTRUM *>(fstack_top.void_ptr);
     frustum->plane_count = plane_count;
-    frustum->room_id = room_id;
+    frustum->planes = reinterpret_cast<NUPLANE *>(ALIGN(fstack_top.addr, 16) + sizeof(NUFRUSTRUM));
+    fstack_top.addr = reinterpret_cast<usize>(frustum->planes + plane_count);
     frustra[*nfrustra] = frustum;
     ++*nfrustra;
     return frustum;
@@ -747,7 +746,8 @@ struct NuPortalLineVertex2D {
 static void drawClippedPortal(NUPORTAL *portal, NUROOM *room, NUVEC *minimum, NUVEC *maximum, i32 depth);
 
 static NUFRUSTRUM *buildPortalFrustrum(NUPORTAL *portal, i16 room_id) {
-    NUFRUSTRUM *frustum = allocateFrustrum(portal->vertex_count, room_id);
+    NUFRUSTRUM *frustum = allocateFrustrum(portal->vertex_count);
+    frustum->room_id = room_id;
     NUVEC camera_position = {
         local_inv_view_mtx.m30,
         local_inv_view_mtx.m31,
@@ -781,10 +781,10 @@ static NUFRUSTRUM *buildPortalFrustrum(NUPORTAL *portal, i16 room_id) {
 }
 
 static NUFRUSTRUM *copyFrustrum(NUFRUSTRUM *source, i16 room_id) {
-    NUFRUSTRUM *copy = reinterpret_cast<NUFRUSTRUM *>(ALIGN(fstack_top.addr, 16));
-    copy->planes = reinterpret_cast<NUPLANE *>(reinterpret_cast<u8 *>(copy) + sizeof(NUFRUSTRUM));
-    fstack_top.addr = reinterpret_cast<usize>(copy->planes + source->plane_count);
+    NUFRUSTRUM *copy = static_cast<NUFRUSTRUM *>(fstack_top.void_ptr);
     copy->plane_count = source->plane_count;
+    copy->planes = reinterpret_cast<NUPLANE *>(ALIGN(fstack_top.addr, 16) + sizeof(NUFRUSTRUM));
+    fstack_top.addr = reinterpret_cast<usize>(copy->planes + source->plane_count);
     frustra[*nfrustra] = copy;
     ++*nfrustra;
     *copy = *source;
@@ -3109,9 +3109,10 @@ static void pftaUntiltex(nufpar_s *parser) {
 }
 
 static NUFRUSTRUM *buildFrustrum(NUVEC *minimum, NUVEC *maximum, i16 room_id) {
-    NUFRUSTRUM *frustum = allocateFrustrum(4, room_id);
+    NUFRUSTRUM *frustum = allocateFrustrum(4);
     frustum->minimum = *minimum;
     frustum->maximum = *maximum;
+    frustum->room_id = room_id;
 
     const f32 tangent = NU_TAN_LUT(cam->fov * 0.5f * 10430.378f);
     const f32 horizontal_tangent = tangent / cam->aspect;
