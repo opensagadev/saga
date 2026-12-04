@@ -984,10 +984,8 @@ void DrawPanel() {
                     }
                     f32 name_x = -(ICONX + 0.075f);
                     if (object->apiobj.player_controlled && object->apiobj.character_data->name_id != -1) {
-                        bool draw_name = paused != 0;
-                        if (!draw_name && object->hud_icon_timer > 0.0f && !(object->hud_icon_timer >= 2.0f))
-                            draw_name = !(NuFmod(object->hud_icon_timer, 0.4f) >= 0.2f);
-                        if (draw_name) {
+                        if (paused || (object->hud_icon_timer > 0.0f && object->hud_icon_timer < 2.0f &&
+                                       NuFmod(object->hud_icon_timer, 0.4f) < 0.2f)) {
                             const i32 name_alpha = static_cast<i32>(base_alpha * 128.0f);
                             f32 width = Game.options_save.widescreen ? 0.7f : 0.5f;
                             f32 name_y = status_y - 0.125f;
