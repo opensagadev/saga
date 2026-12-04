@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.738106,
+    "fuzzy_match_percent": 86.80922,
     "total_code": "4722419",
     "matched_code": "765314",
     "matched_code_percent": 16.205975,
@@ -35828,7 +35828,7 @@
           "address": 5157904,
           "offset": 4267936,
           "size": 4569,
-          "match_percent": 41.630413
+          "match_percent": 44.031338
         },
         {
           "name": "_Z20DrawMiniSnowTroopersP11WORLDINFO_s",
@@ -87102,7 +87102,7 @@
           "address": 1829840,
           "offset": 939872,
           "size": 1849,
-          "match_percent": 96.5461
+          "match_percent": 97.12766
         },
         {
           "name": "_Z8LoadPermv",
@@ -87110,7 +87110,7 @@
           "address": 1831696,
           "offset": 941728,
           "size": 3917,
-          "match_percent": 14.516129
+          "match_percent": 57.352257
         },
         {
           "name": "_Z24CheckForPlayersTurnedOffv",
@@ -95723,7 +95723,7 @@
           "address": 2984928,
           "offset": 2094960,
           "size": 676,
-          "match_percent": 55.073685
+          "match_percent": 79.3421
         },
         {
           "name": "clipTestSphere",
@@ -96403,7 +96403,7 @@
           "address": 3009376,
           "offset": 2119408,
           "size": 1518,
-          "match_percent": 0.0
+          "match_percent": 88.47122
         },
         {
           "name": "_ZL13roomRecursiveP8nugscn_sP10NUFRUSTRUMssi",
@@ -96411,7 +96411,7 @@
           "address": 3010896,
           "offset": 2120928,
           "size": 3068,
-          "match_percent": 61.02746
+          "match_percent": 62.342487
         },
         {
           "name": "NuRndrSphereEx",
@@ -96435,7 +96435,7 @@
           "address": 3015792,
           "offset": 2125824,
           "size": 1850,
-          "match_percent": 96.972374
+          "match_percent": 97.1105
         },
         {
           "name": "NuVisiEvaluate",
@@ -97107,7 +97107,7 @@
           "address": 3071776,
           "offset": 2181808,
           "size": 887,
-          "match_percent": 78.62128
+          "match_percent": 79.51915
         },
         {
           "name": "NuDisplayListDrawAll",
