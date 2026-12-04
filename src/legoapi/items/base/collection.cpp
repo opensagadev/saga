@@ -303,9 +303,9 @@ i32 InCollectList_Index(i32 id, COLLECTID *list, i32 count) {
     if (list == NULL) {
         list = CollectList;
         count = CollectCount;
-        if (list == NULL)
-            return id;
     }
+    if (list == NULL)
+        return id;
 
     for (i32 i = 0; i < count; i++, list++) {
         if (list->id == id) {
@@ -519,22 +519,22 @@ COLLECTID *CollectIDUnlocked(i32 id) {
 }
 
 i32 Collection_Got(i32 id) {
+    i32 got = 0;
+
     if (InCollectList_Index(id, NULL, 0) == -1) {
-        return 0;
+        return got;
     }
 
     i32 area = AreaFromMiniKitID(id);
     if (area != -1) {
-        if (Game_AreaSave == NULL) {
-            return 0;
+        if (Game_AreaSave != NULL) {
+            got = Game_AreaSave[area].minikit_complete >= SAVE_COMPLETE ? 2 : 0;
         }
-        return Game_AreaSave[area].minikit_complete >= SAVE_COMPLETE ? 2 : 0;
+    } else if (Game_CharacterSave == NULL || (Game_CharacterSave[id] & SAVE_CHARACTER_AVAILABLE) != 0) {
+        got = 1;
     }
 
-    if (Game_CharacterSave != NULL && (Game_CharacterSave[id] & SAVE_CHARACTER_AVAILABLE) == 0) {
-        return 0;
-    }
-    return 1;
+    return got;
 }
 
 static inline f32 Collection_SelectedOpacity(void) {

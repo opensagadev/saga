@@ -263,12 +263,12 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
 
-i32 ObjHitObj_Flags(GameObject_s *object) {
+u16 ObjHitObj_Flags(GameObject_s *object) {
     if (object == NULL)
         return 0;
     const bool player = object->apiobj.player_controlled;
-    const u16 ordinary = player ? 0x80c : 0x00a;
     const u16 special = player ? 0x824 : 0x022;
+    const u16 ordinary = player ? 0x80c : 0x00a;
     const u16 scripted = player ? 0x804 : 0x002;
     if ((object->apiobj.field_0x1f4 & 0x10001) != 0)
         return scripted | 0x10;
@@ -301,15 +301,15 @@ i32 NoLayerKill(GameObject_s *object) {
 
 GameObject_s *BossKilled(i32 character_id) {
     GameObject_s *object = FindGameObject(character_id, 1, 1, 1, 0);
-    if (object != NULL) {
-        if (object->is_boss) {
-            if (object->apiobj.field_0x287 == 0 && object->current_hp != 0) {
-                object = NULL;
-            }
-        } else {
-            object = NULL;
-        }
+    if (object == NULL) {
+        return NULL;
     }
-    return object;
+    if (!object->is_boss) {
+        return NULL;
+    }
+    if (object->apiobj.field_0x287 != 0 || object->current_hp == 0) {
+        return object;
+    }
+    return NULL;
 }
 

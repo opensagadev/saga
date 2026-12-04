@@ -3850,9 +3850,7 @@ DECOMP_ASSERT(offsetof(CantPickupBombTimerAddon, remaining_time) == 0x18, "Bomb 
 struct ClassObjectListEntry {
     ClassObjectListEntry *next;
     ClassObjectListEntry *previous;
-    EdClass *ed_class;
-    void *object;
-    EdRef *reference;
+    ClassObject item;
 };
 struct ClassObjectList {
     ClassObjectListEntry *first;
@@ -3957,8 +3955,8 @@ struct ClassEditor : BaseEditor {
     i32 cbEdCopySelectedObject(EdInputContext &);
     static i32 cbEdCreateClassNewObject(i32);
     static void cbEdFilterLED(eduimenu_s *, eduiitem_s *, u32);
-    void cbEdLevelDeselectAll(eduimenu_s *, eduiitem_s *, u32);
-    void cbEdLevelSelectAll(eduimenu_s *, eduiitem_s *, u32);
+    static void cbEdLevelDeselectAll(eduimenu_s *, eduiitem_s *, u32);
+    static void cbEdLevelSelectAll(eduimenu_s *, eduiitem_s *, u32);
     static void cbEdPadSetManipulatorMode(eduimenu_s *, eduiitem_s *, u32);
     static void cbFileSelected(eduimenu_s *, eduiitem_s *, u32);
 };
@@ -4441,7 +4439,7 @@ struct GIZMOBLOWUP_s {
                         struct {
                             u8 state_active : 1;
                             u8 state_delay_active : 1;
-                            u8 state_bit2 : 1;
+                            u8 state_activation_pending : 1;
                             u8 state_repeat_animation : 1;
                             u8 state_animation_playing : 1;
                             u8 state_bit5 : 1;
@@ -4452,7 +4450,7 @@ struct GIZMOBLOWUP_s {
                     union {
                         u8 field_0x9f; // 0x9f, secondary output/runtime flags
                         struct {
-                            u8 flag_9f_bit0 : 1;
+                            u8 blowup_pending : 1;
                             u8 flag_9f_bit1 : 1;
                             u8 flag_9f_bit2 : 1;
                             u8 flag_9f_bit3 : 1;

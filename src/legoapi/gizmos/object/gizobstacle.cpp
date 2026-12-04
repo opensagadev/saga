@@ -1340,11 +1340,12 @@ static void GizObstacleUpdate_TechnoOnly(GIZOBSTACLE_s *) {
 static i32 GizObstacle_SatisfyingTerrainChecks(GIZOBSTACLE_s *obstacle, GameObject_s *object) {
     const i8 trigger_mode = static_cast<i8>(obstacle->trigger_mode);
     if (trigger_mode >= 0) {
-        if ((object->apiobj.field_0x27d == 0 && !object->obstacle_terrain_valid) ||
-            trigger_mode != static_cast<i8>(object->apiobj.field_0x281)) {
-            return 0;
+        if (object->apiobj.field_0x27d != 0 || object->obstacle_terrain_valid) {
+            if (obstacle->trigger_mode == object->apiobj.field_0x281) {
+                return 1;
+            }
         }
-        return 1;
+        return 0;
     }
     if ((obstacle->config_flags & GIZOBSTACLE_CONFIG_CHECK_SUPPORTING_PLATFORM) == 0) {
         return 1;

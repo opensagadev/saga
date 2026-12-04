@@ -1136,7 +1136,7 @@ void PlayerTakeHit(GameObject_s *object, GameObject_s *attacker) {
 static inline i32 AnimIsLooped(GameObject_s *object, i32 animation) {
     CHARACTERMODEL_s *model = object->apiobj.character_model;
     return model->model_data_b[animation] != NULL &&
-           (static_cast<CHARACTERANIM_s *>(model->model_data_a[animation])->flags & 2) != 0;
+           (static_cast<ANIMLIST_s *>(model->model_data_a[animation])->flags & 2) != 0;
 }
 
 i32 StunGameObject(GameObject_s *object, GameObject_s *attacker, float duration, i32 flags) {
@@ -1236,7 +1236,7 @@ i32 DeactivatePlayer(GameObject_s *object, f32 duration, GameObject_s *source) {
         duration = 4.0f;
         object->context_animation = 0x62;
     } else if (object->apiobj.character_model->model_data_b[0x81] != NULL &&
-               (static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[0x81])->flags & 2) == 0) {
+               (static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[0x81])->flags & 2) == 0) {
         object->context_animation = 0x81;
     } else {
         object->context_animation = object->apiobj.character_model->model_data_b[0x41] != NULL ? 0x41 : 1;
