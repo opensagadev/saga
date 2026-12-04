@@ -4653,11 +4653,13 @@ void EdRef::Serialise(EdStream &stream, i32 *class_mapping) {
 }
 
 i32 EdRef::GetAttributeData(void *object, i32 attribute, i32 requested_type, void *data, i32 data_size) {
-    i16 value;
-    if ((attributes & attribute) != 0) {
-        if ((attribute & 8) && type_id == EdType_VuMtx) {
+    if ((attributes & attribute) == 0)
+        return 0;
+    const i32 type = type_id;
+    if (attribute & 8) {
+        if (type == EdType_VuMtx) {
             NUMTXVU0 matrix;
-            GetMemberData(object, type_id, &matrix.mtx, 0);
+            GetMemberData(object, type, &matrix.mtx, 0);
             u32 *out = static_cast<u32 *>(data);
             const u32 *row = reinterpret_cast<const u32 *>(&matrix.mtx.m30);
             out[0] = row[0];
@@ -4666,15 +4668,15 @@ i32 EdRef::GetAttributeData(void *object, i32 attribute, i32 requested_type, voi
             out[3] = row[3];
             return 1;
         }
-        if (attribute & 0x100) {
-            GetMemberData(object, EdType_Short, &value, 0);
-            *static_cast<i16 *>(data) = value;
-            return 1;
-        }
-        GetMemberData(object, requested_type, data, data_size);
+    }
+    if (attribute & 0x100) {
+        i16 value;
+        GetMemberData(object, EdType_Short, &value, 0);
+        *static_cast<i16 *>(data) = value;
         return 1;
     }
-    return 0;
+    GetMemberData(object, requested_type, data, data_size);
+    return 1;
 }
 
 i32 EdRef::SetAttributeData(void *object, i32 attribute, i32 requested_type, void *data, i32 data_size) {
