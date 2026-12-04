@@ -225,11 +225,11 @@ i32 FadeSystem::AddFade(FadeBase *o) {
 
 i32 FadeSystem::SetFade(FADETYPE const &t, u32 frames) {
     FADETYPE_VALUE type = t.type;
-    if (type != FADE_TYPE_NONE && fades[type] != NULL) {
-        direction = frames;
-        pending_type = type;
-        return 1;
+    if (type == FADE_TYPE_NONE || fades[type] == NULL) {
+        pending_type = FADE_TYPE_NONE;
+        return 0;
     }
-    pending_type = FADE_TYPE_NONE;
-    return 0;
+    pending_type = type;
+    direction = frames;
+    return 1;
 }
