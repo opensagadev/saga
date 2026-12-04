@@ -460,6 +460,7 @@ nufpcomjmp_s LevelConfigKeywords_AfterLoad;
 // with the world.h layout but its level/area guard bytes will differ until that
 // WORLDINFO drift is corrected.
 
+extern i16 PlayerList[8];
 extern BATARANG_s Batarang[];
 extern u32 BackUpPlayers[];
 
