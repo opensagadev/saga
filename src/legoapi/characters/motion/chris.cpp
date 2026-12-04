@@ -963,14 +963,14 @@ static i32 ProcessStarFighter(starfighter_s *fighter, quickboltinfo *info) {
         if (fighter->spline == NULL)
             return 1;
         const i32 target_id = fighter->spline->field_0x51c;
-        if (target_id == -1) {
-            fighter->target = NULL;
-            fighter->target_id = -1;
-            return 1;
-        } else if (target_id == -2) {
+        if (target_id == -2) {
             fighter->target_id = -2;
             fighter->target_ready = 1;
             fighter->target = NULL;
+        } else if (target_id == -1) {
+            fighter->target = NULL;
+            fighter->target_id = -1;
+            return 1;
         } else if (target_id == -3) {
             fighter->target_ready = 1;
             fighter->target_id = -3;
@@ -1437,6 +1437,8 @@ static void ProcessSpaceLevel(spacelevel_s *space) {
                 MakeWingFormation(reinterpret_cast<_vuv_s *>(&formation_start.vec),
                                   reinterpret_cast<_vuv_s *>(&formation_target.vec), space->current_action->value, 1);
                 space->unknown_337c = 4;
+            } else if (space->unknown_337c == 0) {
+                space->action_timer = space->current_action->value;
             } else if (space->unknown_337c == 2) {
                 passing_start.vec = {-10.0f, -5.0f, -10.0f, 1.0f};
                 NuVecRotateZ(reinterpret_cast<NUVEC *>(&passing_start.vec),
@@ -1449,8 +1451,6 @@ static void ProcessSpaceLevel(spacelevel_s *space) {
                 MakeWingFormation(reinterpret_cast<_vuv_s *>(&passing_start.vec),
                                   reinterpret_cast<_vuv_s *>(&passing_target.vec), space->current_action->value, 0);
                 space->unknown_337c = 4;
-            } else if (space->unknown_337c == 0) {
-                space->action_timer = space->current_action->value;
             }
         }
         if (space->unknown_337c == 0) {
