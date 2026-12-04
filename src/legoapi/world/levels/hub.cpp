@@ -1592,12 +1592,12 @@ void Hub_UpdateFreePlaySelect() {
                     freeplay_selected[player] = 2;
                 } else if (select && freeplay_time[player] <= 0.0f) {
                     if (freeplay_selected[player] == 0) {
-                        if (Collection_Got(collection->list[freeplay_i[player]].id) == 0) {
-                            GameAudio_PlaySfx(0x32, NULL, 0, 0);
-                        } else {
+                        if (Collection_Got(collection->list[freeplay_i[player]].id) != 0) {
                             freeplay_time[player] = 0.75f;
                             freeplay_selected[player] = 1;
                             GameAudio_PlaySfx(0x30, NULL, 0, 0);
+                        } else {
+                            GameAudio_PlaySfx(0x32, NULL, 0, 0);
                         }
                     } else if (freeplay_selected[player] == 1) {
                         freeplay_selected[player] = 2;
@@ -1605,14 +1605,7 @@ void Hub_UpdateFreePlaySelect() {
                     }
                 }
                 if (cancel) {
-                    if (freeplay_selected[player] == 1) {
-                        if (freeplay_time[player] <= 0.0f) {
-                            BigIconAlpha[player] = 0.0f;
-                            freeplay_time[player] = 0.75f;
-                            freeplay_selected[player] = 0;
-                            GameAudio_PlaySfx(0x31, NULL, 0, 0);
-                        }
-                    } else {
+                    if (freeplay_selected[player] != 1) {
                         if (freeplay_selected[player] == 2) {
                             if (MenuPacket.active_player[other] != 0 && freeplay_selected[other] < 2) {
                                 freeplay_selected[player] = 1;
@@ -1622,6 +1615,13 @@ void Hub_UpdateFreePlaySelect() {
                             if (freeplay_selected[player] == 0 && freeplay_time[player] <= 0.0f) {
                                 exit = 1;
                             }
+                        }
+                    } else {
+                        if (freeplay_time[player] <= 0.0f) {
+                            BigIconAlpha[player] = 0.0f;
+                            freeplay_time[player] = 0.75f;
+                            freeplay_selected[player] = 0;
+                            GameAudio_PlaySfx(0x31, NULL, 0, 0);
                         }
                     }
                 }
@@ -2418,21 +2418,23 @@ void Hub_DrawFreePlaySelect() {
                               MenuPacket.active_player[1], 0, 1.0f, -1, 0, -1, 0);
         return;
     }
-    if (freeplaymode != 3 && freeplaymode != 4) {
-        if (freeplaymode == 2) {
-            list[0].model_id = MenuPacket.player_model[0];
-            i32 count = 1;
-            for (i32 i = 0; i < fpcount; ++i)
-                list[count++] = fplist[i];
-            list[count].model_id = -1;
-            f32 alpha = 0.0f;
-            if (!(freeplaytime >= freeplayduration - 0.1f))
-                alpha = 1.0f - freeplaytime / (freeplayduration - 0.1f);
-            Collection_Draw(collection, 0.0f, COLLECTION_Y_HUB, collection->field_10, list, alpha, 1);
-            if (!(alpha < 0.0f))
-                Hub_DrawIconCursors(collection, 0, 1.0f, alpha);
+    if (freeplaymode != 3) {
+        if (freeplaymode != 4) {
+            if (freeplaymode == 2) {
+                list[0].model_id = MenuPacket.player_model[0];
+                i32 count = 1;
+                for (i32 i = 0; i < fpcount; ++i)
+                    list[count++] = fplist[i];
+                list[count].model_id = -1;
+                f32 alpha = 0.0f;
+                if (!(freeplaytime >= freeplayduration - 0.1f))
+                    alpha = 1.0f - freeplaytime / (freeplayduration - 0.1f);
+                Collection_Draw(collection, 0.0f, COLLECTION_Y_HUB, collection->field_10, list, alpha, 1);
+                if (!(alpha < 0.0f))
+                    Hub_DrawIconCursors(collection, 0, 1.0f, alpha);
+            }
+            return;
         }
-        return;
     }
     list[0].model_id = MenuPacket.player_model[0];
     i32 count = 1;
@@ -4094,36 +4096,38 @@ void Hub_Update(WORLDINFO_s *world) {
             const i32 id = *StorePack[pack].id;
             if (Store_IsPackUnlocked(pack) == 0 &&
                 (StorePack[pack].field44_0x32 == 0xff ||
-                 StorePack[pack].field44_0x32 == static_cast<u8>(GameCam->sock_position.location.sock)) &&
-                APICharacterLoaded(id) != NULL && FindGameObject(id, 0, 0, 0, 0) == NULL) {
-                AIPATHINFO_s *path_info = NULL;
-                AILOCATORSET *locator_set = AIPathFindLocatorSet(world->ai_sys, StorePack[pack].custodian_locator_set);
-                if (locator_set != NULL) {
-                    AILOCATOR *locators[64] = {};
-                    AILocatorSet_CheckLocatorsStillAssigned(world->ai_sys, locator_set);
-                    i32 count = 0;
-                    for (i32 i = 0; i < locator_set->locator_count && count < 64; ++i) {
-                        if (locator_set->assigned[i] == 0xff) {
-                            locators[count++] = &world->ai_sys->locators[locator_set->locator_entries[i]];
+                 StorePack[pack].field44_0x32 == static_cast<u8>(GameCam->sock_position.location.sock))) {
+                if (APICharacterLoaded(id) != NULL && FindGameObject(id, 0, 0, 0, 0) == NULL) {
+                    AIPATHINFO_s *path_info = NULL;
+                    AILOCATORSET *locator_set =
+                        AIPathFindLocatorSet(world->ai_sys, StorePack[pack].custodian_locator_set);
+                    if (locator_set != NULL) {
+                        AILOCATOR *locators[64] = {};
+                        AILocatorSet_CheckLocatorsStillAssigned(world->ai_sys, locator_set);
+                        i32 count = 0;
+                        for (i32 i = 0; i < locator_set->locator_count && count < 64; ++i) {
+                            if (locator_set->assigned[i] == 0xff) {
+                                locators[count++] = &world->ai_sys->locators[locator_set->locator_entries[i]];
+                            }
+                        }
+                        if (count > 0) {
+                            AILOCATOR *locator = LocalGetNearestLocator(locators, count, 0.0f, &player->apiobj.position,
+                                                                        1000000000.0f, 0, 1000000000.0f, 1000000000.0f);
+                            if (locator != NULL) {
+                                path_info = reinterpret_cast<AIPATHINFO_s *>(&locator->path);
+                            }
                         }
                     }
-                    if (count > 0) {
-                        AILOCATOR *locator = LocalGetNearestLocator(locators, count, 0.0f, &player->apiobj.position,
-                                                                    1000000000.0f, 0, 1000000000.0f, 1000000000.0f);
-                        if (locator != NULL) {
-                            path_info = reinterpret_cast<AIPATHINFO_s *>(&locator->path);
-                        }
+                    GameObject_s *custodian =
+                        AddDynamicCreature(id, &StorePack[pack].custodian_position, StorePack[pack].custodian_angle,
+                                           const_cast<char *>("party"), path_info, NULL, 1, NULL, NULL, 0, 1);
+                    if (custodian != NULL) {
+                        custodian->field_0xee8 = StorePack[pack].custodian_position.x;
+                        custodian->field_0xeec = StorePack[pack].custodian_position.z;
+                        custodian->field_0x106e = StorePack[pack].custodian_angle;
+                        Store_RootPackCustodian(pack, custodian);
+                        AddGameDebris(world->debris_sys, 92, &custodian->apiobj.collision_position);
                     }
-                }
-                GameObject_s *custodian =
-                    AddDynamicCreature(id, &StorePack[pack].custodian_position, StorePack[pack].custodian_angle,
-                                       const_cast<char *>("party"), path_info, NULL, 1, NULL, NULL, 0, 1);
-                if (custodian != NULL) {
-                    custodian->field_0xee8 = StorePack[pack].custodian_position.x;
-                    custodian->field_0xeec = StorePack[pack].custodian_position.z;
-                    custodian->field_0x106e = StorePack[pack].custodian_angle;
-                    Store_RootPackCustodian(pack, custodian);
-                    AddGameDebris(world->debris_sys, 92, &custodian->apiobj.collision_position);
                 }
             }
         }
@@ -4285,11 +4289,7 @@ void Hub_Update(WORLDINFO_s *world) {
             gizmo = HubAreaInfo[i].bonus_gizmo;
             if (output == 0) {
                 GIZBUILDIT_s *buildit = static_cast<GIZBUILDIT_s *>(gizmo->object);
-                if (!(gold_bricks < buildit->anim_object_count)) {
-                    if (!buildit->available_active) {
-                        GizmoActivate(world->gizmo_sys, gizmo, 1, 0);
-                    }
-                } else {
+                if (gold_bricks < buildit->anim_object_count) {
                     GizmoSetVisibility(world->gizmo_sys, gizmo, 0, 0);
                     if (buildit->linked_buildit != NULL) {
                         buildit = buildit->linked_buildit;
@@ -4301,6 +4301,10 @@ void Hub_Update(WORLDINFO_s *world) {
                             else
                                 NuSpecialSetVisibility(&buildit->anim_objects[piece]->special, 0);
                         }
+                    }
+                } else {
+                    if (!buildit->available_active) {
+                        GizmoActivate(world->gizmo_sys, gizmo, 1, 0);
                     }
                 }
             }
