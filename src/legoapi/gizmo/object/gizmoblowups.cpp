@@ -782,7 +782,7 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type, i32 dama
             }
         } else {
             if ((blowup->draw_flags & 0x208) && blowup->saved_state_0 != 0 &&
-                (!(blowup->field_0xb4 <= 0.0f) || blowup->field_0xb8 <= 0.0f)) {
+                (blowup->field_0xb4 > 0.0f || blowup->field_0xb8 <= 0.0f)) {
                 const f32 radius_squared = blowup->field_0xb4 * blowup->field_0xb4;
                 auto blowup_saved_state_0 = blowup->saved_state_0;
                 for (i32 player = 0; player < 8; ++player) {
@@ -800,13 +800,13 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type, i32 dama
             }
         }
         if (blowup->platform_id != -1) {
-            if (has_burst) {
+            if (!has_burst) {
+                PlatOnOff(blowup->platform_id, 0);
+            } else {
                 PlatOnOff(blowup->platform_id, 0);
                 if (blowup->field_0x10c != -1) {
                     PlatOnOff(blowup->field_0x10c, 1);
                 }
-            } else {
-                PlatOnOff(blowup->platform_id, 0);
             }
             if ((type->animation_flags & 0x20) != 0) {
                 NuSpecialSetVisibility(&type->animated_special, 0);
@@ -1281,12 +1281,13 @@ void GizmoBlowupBurstDraw(void *world_ptr, void *, float) {
                     GizmoBlowup_TransformDrawFn(blowup);
                 }
 
-                if ((blowup->draw_flags & GIZMOBLOWUP_DRAW_REFLECTION) != 0 &&
-                    MatrixReflection(&draw_matrix.mtx, 2, draw_matrix.mtx.m31 + blowup->reflection_height,
-                                     blowup->reflection_height, &draw_matrix.mtx) != 0) {
-                    NuRndrStartReflectionRender(0);
-                    NuSpecialDrawAt(animated_special, &draw_matrix.mtx);
-                    NuRndrEndReflectionRender();
+                if ((blowup->draw_flags & GIZMOBLOWUP_DRAW_REFLECTION) != 0) {
+                    if (MatrixReflection(&draw_matrix.mtx, 2, draw_matrix.mtx.m31 + blowup->reflection_height,
+                                         blowup->reflection_height, &draw_matrix.mtx) != 0) {
+                        NuRndrStartReflectionRender(0);
+                        NuSpecialDrawAt(animated_special, &draw_matrix.mtx);
+                        NuRndrEndReflectionRender();
+                    }
                 }
             }
 
