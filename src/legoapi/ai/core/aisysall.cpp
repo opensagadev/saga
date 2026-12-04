@@ -16513,13 +16513,14 @@ static eduimenu_s *locatorEditor_OptionsMenu() {
 }
 
 eduimenu_s *locatorEditor_Process(nupad_s *pad) {
-    char base[32];
+    char name[16];
+    char base[16];
+    char title[128];
     if ((pad->digital_buttons_pressed & 0x80) != 0) {
         return locatorEditor_OptionsMenu();
     }
     if (NuStrLen(aieditor->pending_locator_name) != 0) {
         if (aieditor->current_locator_set != nullptr) {
-            char title[128];
             sprintf(title, "Add locators \"%s\" to set \"%s\"?", aieditor->pending_locator_name,
                     aieditor->current_locator_set->name);
             eduimenu_s *menu = eduiMenuCreate(100, 70, 440, 270, ed_fnt, aieditor_cbCancelMainMenu, title);
@@ -16577,7 +16578,6 @@ eduimenu_s *locatorEditor_Process(nupad_s *pad) {
             context->current_locator = locator;
             locator = aieditor->current_locator;
             if (locator != nullptr) {
-                char name[16];
                 i32 index = 0;
                 EDLOCATOR_s *other;
                 do {
@@ -18237,6 +18237,7 @@ void pathEditor_Render(i32 x, i32 y, float x_scale, float y_scale) {
 
 void locatorEditor_Render(i32 x, i32 y, float x_scale, float y_scale) {
     i32 text_x = (x + 10) * 16;
+    NUVEC delta;
     if (aieditor->current_locator_set != nullptr) {
         NuQFntPrintEx(system_qfont, text_x, y * 8 - 40, 16, "Locator Editor: Set=\"%s\"",
                       aieditor->current_locator_set->name);
@@ -18248,7 +18249,6 @@ void locatorEditor_Render(i32 x, i32 y, float x_scale, float y_scale) {
     EDLOCATOR_s *display_locator =
         aieditor->current_locator != nullptr ? aieditor->current_locator : aieditor->nearest_locator;
     if (display_locator != nullptr) {
-        NUVEC delta;
         f32 distance = NuVecXZDist(&display_locator->position, &aieditor->camera_position, &delta);
         NuQFntPrintEx(system_qfont, text_x, (y + 15) * 8, 16, "\"%s\", xzrng=%.2f", display_locator->name,
                       static_cast<f64>(distance));
