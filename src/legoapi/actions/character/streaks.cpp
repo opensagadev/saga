@@ -115,138 +115,6 @@ static inline void UnlinkStreakHeader(STREAKHDR_s **head, STREAKHDR_s *header) {
     }
 }
 
-// Original 0x4a4ae0, 450 bytes.
-void InitStreaks(variptr_u *buffer, variptr_u end, char *name) {
-    for (i32 i = 0; i < 32; i++) {
-        streakhdrs[i].index = i;
-        streakhdrs[i].next = &streakhdrs[i + 1];
-        streakhdrs[i].prev =
-            reinterpret_cast<STREAKHDR_s *>(reinterpret_cast<usize>(streakhdrs) + (i - 1) * sizeof(STREAKHDR_s));
-    }
-
-    streakhdrs_free = streakhdrs;
-    streakhdrs[31].next = NULL;
-    streakhdrs[0].prev = NULL;
-    streakhdrs_used = NULL;
-
-    for (i32 i = 0; i < 128; i++) {
-        streaks[i].next = &streaks[i + 1];
-        streaks[i].prev = reinterpret_cast<STREAK_s *>(reinterpret_cast<usize>(streaks) + (i - 1) * sizeof(STREAK_s));
-    }
-
-    streaks_free = streaks;
-    streaks[127].next = NULL;
-    streaks[0].prev = NULL;
-    streaks_used = NULL;
-
-    streakmtl = NuMtlCreate3D(1);
-    streakmtl->sort_pri = 500;
-    streakmtl->attribs.unknown_1_1_2 = 0;
-    streakmtl->attribs.unknown_1_4_8 = 0;
-    streakmtl->attribs.z_mode = 1;
-    streakmtl->opacity = 1.0f;
-    streakmtl->attribs.alpha_mode = 2;
-    streakmtl->attribs.filter_mode = 1;
-    streakmtl->attribs.unknown_2_1_2 = 2;
-    streakmtl->attribs.unknown_2_4 = 1;
-    buffer->addr = ALIGN(buffer->addr, 16);
-    const f32 five = 5.0f;
-    memcpy(&streakmtl->filler3[4], &five, sizeof(five));
-    streakmtl->particle_type_tag = -112;
-    streakmtl->tex_id = NuTexRead(name, buffer, end);
-    NuMtlUpdate(streakmtl);
-    streakmtl_ref = NuMtlCreate3D(1);
-    streakmtl_ref->particle_type_tag = -112;
-    streakmtl_ref->opacity = 1.0f;
-    streakmtl_ref->sort_pri = 1;
-    streakmtl_ref->attribs.unknown_1_1_2 = 0;
-    streakmtl_ref->attribs.unknown_1_4_8 = 0;
-    streakmtl_ref->attribs.z_mode = 0;
-    streakmtl_ref->attribs.alpha_mode = 2;
-    streakmtl_ref->attribs.filter_mode = 1;
-    memcpy(&streakmtl_ref->filler3[4], &five, sizeof(five));
-    streakmtl_ref->attribs.unknown_2_1_2 = 2;
-    streakmtl_ref->attribs.unknown_2_4 = 1;
-    streakmtl_ref->tex_id = streakmtl->tex_id;
-    NuMtlUpdate(streakmtl_ref);
-}
-
-void ResetStreaks() {
-    STREAKHDR_s *used_headers = streakhdrs_used;
-
-    if (used_headers == NULL) {
-        return;
-    }
-
-    STREAKHDR_s *free_headers = streakhdrs_free;
-    STREAK_s *free_streaks = streaks_free;
-
-    while (used_headers != NULL) {
-        STREAKHDR_s *header = used_headers;
-        while (header->streaks != NULL) {
-            STREAK_s *streak = header->streaks;
-            UnlinkStreak(&header->streaks, streak);
-            streak->next = free_streaks;
-            free_streaks = streak;
-        }
-
-        if (header->owner_slot != NULL) {
-            if (*header->owner_slot == header) {
-                *header->owner_slot = NULL;
-            }
-            header->owner_slot = NULL;
-        }
-
-        UnlinkStreakHeader(&used_headers, header);
-        header->next = free_headers;
-        free_headers = header;
-    }
-
-    streaks_free = free_streaks;
-    streakhdrs_used = NULL;
-    streakhdrs_free = free_headers;
-}
-
-void UpdateStreaks(float elapsed) {
-    if (elapsed == 0.0f) {
-        return;
-    }
-    STREAKHDR_s *header = streakhdrs_used;
-    while (header != NULL) {
-        STREAKHDR_s *next_header = header->next;
-        if (header->has_new_streak == 0 && header->owner_slot != NULL && *header->owner_slot == header) {
-            *header->owner_slot = NULL;
-            header->owner_slot = NULL;
-        }
-        header->has_new_streak = 0;
-
-        STREAK_s *streak = header->streaks;
-        while (streak != NULL) {
-            STREAK_s *next_streak = streak->next;
-            streak->remaining_time -= elapsed;
-            if (streak->remaining_time <= 0.0f && next_streak == NULL) {
-                UnlinkStreak(&header->streaks, streak);
-                streak->next = streaks_free;
-                streaks_free = streak;
-            }
-            streak = next_streak;
-        }
-
-        if (header->streaks == NULL) {
-            if (header->owner_slot != NULL) {
-                if (*header->owner_slot == header) {
-                    *header->owner_slot = NULL;
-                }
-                header->owner_slot = NULL;
-            }
-            UnlinkStreakHeader(&streakhdrs_used, header);
-            header->next = streakhdrs_free;
-            streakhdrs_free = header;
-        }
-        header = next_header;
-    }
-}
-
 void AddStreakPoints(nuvec_s *points, float duration, u32 colour, void **handle, i32 mode, void *) {
     NUVEC outgoing;
     NUVEC incoming;
@@ -344,6 +212,46 @@ void AddStreakPoints(nuvec_s *points, float duration, u32 colour, void **handle,
     CalculateStreakSegment(header, 0);
 }
 
+void UpdateStreaks(float elapsed) {
+    if (elapsed == 0.0f) {
+        return;
+    }
+    STREAKHDR_s *header = streakhdrs_used;
+    while (header != NULL) {
+        STREAKHDR_s *next_header = header->next;
+        if (header->has_new_streak == 0 && header->owner_slot != NULL && *header->owner_slot == header) {
+            *header->owner_slot = NULL;
+            header->owner_slot = NULL;
+        }
+        header->has_new_streak = 0;
+
+        STREAK_s *streak = header->streaks;
+        while (streak != NULL) {
+            STREAK_s *next_streak = streak->next;
+            streak->remaining_time -= elapsed;
+            if (streak->remaining_time <= 0.0f && next_streak == NULL) {
+                UnlinkStreak(&header->streaks, streak);
+                streak->next = streaks_free;
+                streaks_free = streak;
+            }
+            streak = next_streak;
+        }
+
+        if (header->streaks == NULL) {
+            if (header->owner_slot != NULL) {
+                if (*header->owner_slot == header) {
+                    *header->owner_slot = NULL;
+                }
+                header->owner_slot = NULL;
+            }
+            UnlinkStreakHeader(&streakhdrs_used, header);
+            header->next = streakhdrs_free;
+            streakhdrs_free = header;
+        }
+        header = next_header;
+    }
+}
+
 void DrawStreaks() {
     for (STREAKHDR_s *header = streakhdrs_used; header != NULL; header = header->next) {
         NURND_VERTEX3D vertices[256];
@@ -404,4 +312,96 @@ void DrawStreaks() {
 
         NuRndrTriStrip3dClip(vertices, vertex_count, NULL, header->flags != 0 ? streakmtl_ref : streakmtl);
     }
+}
+
+void ResetStreaks() {
+    STREAKHDR_s *used_headers = streakhdrs_used;
+
+    if (used_headers == NULL) {
+        return;
+    }
+
+    STREAKHDR_s *free_headers = streakhdrs_free;
+    STREAK_s *free_streaks = streaks_free;
+
+    while (used_headers != NULL) {
+        STREAKHDR_s *header = used_headers;
+        while (header->streaks != NULL) {
+            STREAK_s *streak = header->streaks;
+            UnlinkStreak(&header->streaks, streak);
+            streak->next = free_streaks;
+            free_streaks = streak;
+        }
+
+        if (header->owner_slot != NULL) {
+            if (*header->owner_slot == header) {
+                *header->owner_slot = NULL;
+            }
+            header->owner_slot = NULL;
+        }
+
+        UnlinkStreakHeader(&used_headers, header);
+        header->next = free_headers;
+        free_headers = header;
+    }
+
+    streaks_free = free_streaks;
+    streakhdrs_used = NULL;
+    streakhdrs_free = free_headers;
+}
+
+// Original 0x4a4ae0, 450 bytes.
+void InitStreaks(variptr_u *buffer, variptr_u end, char *name) {
+    for (i32 i = 0; i < 32; i++) {
+        streakhdrs[i].index = i;
+        streakhdrs[i].next = &streakhdrs[i + 1];
+        streakhdrs[i].prev =
+            reinterpret_cast<STREAKHDR_s *>(reinterpret_cast<usize>(streakhdrs) + (i - 1) * sizeof(STREAKHDR_s));
+    }
+
+    streakhdrs_free = streakhdrs;
+    streakhdrs[31].next = NULL;
+    streakhdrs[0].prev = NULL;
+    streakhdrs_used = NULL;
+
+    for (i32 i = 0; i < 128; i++) {
+        streaks[i].next = &streaks[i + 1];
+        streaks[i].prev = reinterpret_cast<STREAK_s *>(reinterpret_cast<usize>(streaks) + (i - 1) * sizeof(STREAK_s));
+    }
+
+    streaks_free = streaks;
+    streaks[127].next = NULL;
+    streaks[0].prev = NULL;
+    streaks_used = NULL;
+
+    streakmtl = NuMtlCreate3D(1);
+    streakmtl->sort_pri = 500;
+    streakmtl->attribs.unknown_1_1_2 = 0;
+    streakmtl->attribs.unknown_1_4_8 = 0;
+    streakmtl->attribs.z_mode = 1;
+    streakmtl->opacity = 1.0f;
+    streakmtl->attribs.alpha_mode = 2;
+    streakmtl->attribs.filter_mode = 1;
+    streakmtl->attribs.unknown_2_1_2 = 2;
+    streakmtl->attribs.unknown_2_4 = 1;
+    buffer->addr = ALIGN(buffer->addr, 16);
+    const f32 five = 5.0f;
+    memcpy(&streakmtl->filler3[4], &five, sizeof(five));
+    streakmtl->particle_type_tag = -112;
+    streakmtl->tex_id = NuTexRead(name, buffer, end);
+    NuMtlUpdate(streakmtl);
+    streakmtl_ref = NuMtlCreate3D(1);
+    streakmtl_ref->particle_type_tag = -112;
+    streakmtl_ref->opacity = 1.0f;
+    streakmtl_ref->sort_pri = 1;
+    streakmtl_ref->attribs.unknown_1_1_2 = 0;
+    streakmtl_ref->attribs.unknown_1_4_8 = 0;
+    streakmtl_ref->attribs.z_mode = 0;
+    streakmtl_ref->attribs.alpha_mode = 2;
+    streakmtl_ref->attribs.filter_mode = 1;
+    memcpy(&streakmtl_ref->filler3[4], &five, sizeof(five));
+    streakmtl_ref->attribs.unknown_2_1_2 = 2;
+    streakmtl_ref->attribs.unknown_2_4 = 1;
+    streakmtl_ref->tex_id = streakmtl->tex_id;
+    NuMtlUpdate(streakmtl_ref);
 }
