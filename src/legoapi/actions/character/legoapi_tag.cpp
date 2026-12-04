@@ -607,7 +607,7 @@ void TakeOver2GetIn(GameObject_s *rider, GameObject_s *vehicle) {
     rider->context_animation_timer = 0.0f;
     rider->takeover_target = NULL;
     rider->external_force = rider->apiobj.position;
-    rider->takeover_start_angle = rider->apiobj.field_0x276;
+    rider->context_y_rotation = rider->apiobj.field_0x276;
     rider->field_0x780 = vehicle;
     vehicle->takeover_target = NULL;
     PlayJumpSfx(rider, 0);
@@ -853,7 +853,7 @@ void TakeOverCode(GameObject_s *object, i32 tag_pressed) {
         }
         const f32 phase = fraction * 32768.0f;
         api.position.y += height * NU_SIN_LUT(static_cast<i32>(phase));
-        const i32 start_angle = object->takeover_start_angle;
+        const i32 start_angle = object->context_y_rotation;
         const i32 difference = RotDiff(start_angle, target->apiobj.field_0x276);
         const f32 blend = 1.0f - (NU_SIN_LUT(static_cast<i32>(phase + 16384.0f)) + 1.0f) * 0.5f;
         const u16 angle = static_cast<u16>(static_cast<f32>(start_angle) + static_cast<f32>(difference) * blend);

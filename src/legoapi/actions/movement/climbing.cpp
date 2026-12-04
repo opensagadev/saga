@@ -662,7 +662,7 @@ void Climb_SetMagnetAction(GameObject_s *object) {
 void Climb_UpdateMagnetRotation(GameObject_s *object) {
     object->field_0x1086 = 0;
     object->apiobj.pitch_angle =
-        SeekRot(object->apiobj.pitch_angle, static_cast<u16>(-0x4000 - object->magnet_surface_angle), 6.0f);
+        SeekRot(object->apiobj.pitch_angle, static_cast<u16>(-0x4000 - object->context_x_rotation), 6.0f);
     object->apiobj.roll_angle = SeekRot(object->apiobj.roll_angle, 0, 10.0f);
 }
 
@@ -709,7 +709,7 @@ void Climb_MoveCode(GameObject_s *object) {
         }
         object->external_force = normal;
         object->launch_origin = object->contact_position;
-        FindAnglesXY(&object->external_force, &object->magnet_surface_angle, NULL);
+        FindAnglesXY(&object->external_force, &object->context_x_rotation, NULL);
         object->apiobj.velocity.z = 0.0f;
         object->apiobj.velocity.x = 0.0f;
         return;
@@ -736,7 +736,7 @@ void Climb_MoveCode(GameObject_s *object) {
                                                         object->contact_position.z - object->apiobj.position.z);
         object->external_force = object->contact_normal;
         object->launch_origin = object->contact_position;
-        FindAnglesXY(&object->external_force, &object->magnet_surface_angle, NULL);
+        FindAnglesXY(&object->external_force, &object->context_x_rotation, NULL);
     } else {
         object->airborne_action_duration -= FRAMETIME;
         if (object->airborne_action_duration <= 0.0f)

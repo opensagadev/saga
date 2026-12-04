@@ -1597,7 +1597,7 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
     object->field_0x1093 = 0;
     object->ai.movement_stopping_distance = 0;
     object->special_move_timer = 0.0f;
-    object->ai.reset_position = object->apiobj.position;
+    object->ai.movement_destination = object->apiobj.position;
     object->ai.movement_target = NULL;
     PortalGameObject(object, 1, 1, -1, WORLD->current_gscn);
 
@@ -4431,7 +4431,7 @@ static void DrawParaphernalia(GameObject_s *object) {
                                 scale = (*placement_time - start) / (animation_end - start);
                             NUVEC scaling = {scale, scale, scale};
                             placement_matrix = joints[locator];
-                            NuMtxPreRotateY(&placement_matrix, object->takeover_start_angle);
+                            NuMtxPreRotateY(&placement_matrix, object->context_y_rotation);
                             NuMtxPreScale(&placement_matrix, &scaling);
                             NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &placement_matrix);
                             if (WORLD->lev_objs[0xed].active != 0)
@@ -4484,7 +4484,7 @@ static void DrawParaphernalia(GameObject_s *object) {
                                 if (show) {
                                     NUVEC scaling = {scale, scale, scale};
                                     removal_matrix = joints[locator];
-                                    NuMtxPreRotateY(&removal_matrix, object->takeover_start_angle);
+                                    NuMtxPreRotateY(&removal_matrix, object->context_y_rotation);
                                     NuMtxPreScale(&removal_matrix, &scaling);
                                     NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &removal_matrix);
                                     if (WORLD->lev_objs[0xed].active)

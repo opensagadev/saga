@@ -5819,7 +5819,7 @@ void ComboRotateCode(GameObject_s *object, i32 action_held) {
         rotation = -0x8000;
     }
     u16 angle =
-        object->pad_79f[0] == 1 ? object->carried_object_angle + rotation : object->carried_object_angle - rotation;
+        object->pad_79f[0] == 1 ? object->context_y_rotation + rotation : object->context_y_rotation - rotation;
     object->apiobj.field_0x276 = angle;
     object->apiobj.movement_facing_angle = angle;
     object->apiobj.facing_angle = angle;
@@ -8750,7 +8750,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
             object->field_0x1086 = 0;
             u16 pitch = 0;
             if (object->character_context == 0x47) {
-                pitch = object->magnet_surface_angle;
+                pitch = object->context_x_rotation;
                 ZIPUP *zipup = static_cast<ZIPUP *>(object->field_0x788);
                 if (zipup != NULL && zipup->zip_line) {
                     pitch -= static_cast<u16>(static_cast<i32>(static_cast<f32>(zipup->pitch_adjustment) *

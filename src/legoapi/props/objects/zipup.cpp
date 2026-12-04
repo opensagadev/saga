@@ -746,7 +746,7 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
         api.velocity.y = object->target_velocity.y = -1.0f;
         api.velocity.z = object->target_velocity.z = v000.z;
         object->field_0x788 = NULL;
-        object->magnet_surface_angle = 0;
+        object->context_x_rotation = 0;
         PlaySfx("GrapDetach", &api.collision_position);
         if ((api.flags_low & 0x80) != 0)
             Hint_SetComplete(0x262);
@@ -855,7 +855,7 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
     object->field_0xe31 = 0;
     i32 angle = NuAtan2D(hook->y - start->y, NuFsqrt(dx * dx + dz * dz));
     i32 pitch = 0x4000 - (angle < 0 ? -angle : angle);
-    object->magnet_surface_angle = angle < 0 ? -pitch : pitch;
+    object->context_x_rotation = angle < 0 ? -pitch : pitch;
     zipup = static_cast<ZIPUP *>(object->field_0x788);
     if (!zipup->zip_line)
         return;

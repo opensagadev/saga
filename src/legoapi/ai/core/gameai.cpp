@@ -1892,7 +1892,7 @@ static void GameAIWallShuffle(GameObject_s *object, AIPATHCNX *connection) {
         }
         angle = NuAtan2D(wall_direction.x, wall_direction.z);
     } else {
-        angle = object->takeover_start_angle;
+        angle = object->context_y_rotation;
         wall_direction = v001;
         NuVecRotateY(&wall_direction, &wall_direction, angle);
     }

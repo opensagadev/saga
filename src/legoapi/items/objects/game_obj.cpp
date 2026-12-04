@@ -1039,8 +1039,8 @@ void GameObjectRotation(GameObject_s *object, i32 mode) {
             if (static_cast<u16>(object->context_animation - 5) <= 1)
                 api.pitch_angle = api.roll_angle = 0;
             else {
-                api.pitch_angle = object->magnet_surface_angle;
-                api.roll_angle = object->grapple_swing_phase;
+                api.pitch_angle = object->context_x_rotation;
+                api.roll_angle = object->context_z_rotation;
             }
         } else if (grapple) {
             NUVEC direction;
@@ -1079,8 +1079,8 @@ void GameObjectRotation(GameObject_s *object, i32 mode) {
             if (static_cast<u16>(object->context_animation - 5) <= 1) {
                 api.pitch_angle = api.roll_angle = x = z = 0;
             } else {
-                z = object->grapple_swing_phase;
-                x = object->magnet_surface_angle;
+                z = object->context_z_rotation;
+                x = object->context_x_rotation;
             }
         }
         const f32 speed = object->id == id_ATST && VehicleArea == 0 ? 3.0f : 8.0f;

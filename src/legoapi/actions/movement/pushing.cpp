@@ -291,7 +291,7 @@ void PushCode(GameObject_s *object, i32 allow_push) {
             }
         } else {
             if (pushing)
-                object->takeover_start_angle = wall_angle;
+                object->context_y_rotation = wall_angle;
             if (object->field_0xdc4 <= 0.0f) {
                 if (LEGOCONTEXT_PUSHOBSTACLE != -1 && object->character_context == LEGOCONTEXT_PUSHOBSTACLE)
                     GameCam_Blend(NULL, 0.5f, 0.0f, 1);
@@ -393,7 +393,7 @@ void PushCode(GameObject_s *object, i32 allow_push) {
         }
         if (pad->input_magnitude > 0.0f) {
             const u16 input_angle = GamePad_InputAngle(object, pad);
-            i32 difference = RotDiff(input_angle, object->takeover_start_angle);
+            i32 difference = RotDiff(input_angle, object->context_y_rotation);
             if (difference < 0)
                 difference = -difference;
             i32 direction = 0;
@@ -474,7 +474,7 @@ void PushCode(GameObject_s *object, i32 allow_push) {
         else
             PlayGruntSfx(object);
         if (pushing)
-            object->takeover_start_angle = wall_angle;
+            object->context_y_rotation = wall_angle;
     }
 }
 

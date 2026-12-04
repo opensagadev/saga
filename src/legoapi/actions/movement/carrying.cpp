@@ -133,7 +133,7 @@ void SuperCarry_DrawObject(GameObject_s *object) {
     NUVEC *translation = NULL;
     if (SuperCarry_AlignObject != 0) {
         NuVecRotateY(&offset, &object->carried_object_basis[0], object->apiobj.field_0x276);
-        NuMtxSetRotationY(&matrix, object->carried_object_angle);
+        NuMtxSetRotationY(&matrix, object->context_y_rotation);
         translation = &offset;
     } else {
         matrix = numtx_identity;
@@ -187,7 +187,7 @@ void SuperCarry_Throw(GameObject_s *object, i32 mode) {
     NUMTX matrix;
     if (SuperCarry_KeepObjectLevel != 0) {
         if (SuperCarry_AlignObject != 0) {
-            NuMtxSetRotationY(&matrix, object->carried_object_angle);
+            NuMtxSetRotationY(&matrix, object->context_y_rotation);
         } else {
             matrix = numtx_identity;
             *NUMTX_GET_ROW_VEC(&matrix, 0) = object->carried_object_basis[0];
@@ -257,7 +257,7 @@ void SuperCarry_Throw(GameObject_s *object, i32 mode) {
     if (part != NULL) {
         part->force_flags = static_cast<u16>(ObjHitObj_Flags(object));
         part->carried_blowup = static_cast<GIZMOBLOWUP_s *>(object->field_0x788);
-        part->rotation_y = object->carried_object_angle + object->apiobj.movement_facing_angle;
+        part->rotation_y = object->context_y_rotation + object->apiobj.movement_facing_angle;
     }
 }
 
@@ -312,22 +312,22 @@ void SuperCarry_Start(GameObject_s *object, GIZMOBLOWUP_s *blowup, i32 immediate
         const i32 difference = RotDiff(object->apiobj.movement_facing_angle, angle);
         const i32 magnitude = difference < 0 ? -difference : difference;
         if (magnitude < 0x2000) {
-            object->carried_object_angle = 0;
+            object->context_y_rotation = 0;
             object->carried_object_basis[0].x = 0.0f;
             object->carried_object_basis[0].y = -minimum.y;
             object->carried_object_basis[0].z = -minimum.z;
         } else if (magnitude > 0x6000) {
-            object->carried_object_angle = 0x8000;
+            object->context_y_rotation = 0x8000;
             object->carried_object_basis[0].x = 0.0f;
             object->carried_object_basis[0].y = -minimum.y;
             object->carried_object_basis[0].z = maximum.z;
         } else if (difference < 0) {
-            object->carried_object_angle = 0xc000;
+            object->context_y_rotation = 0xc000;
             object->carried_object_basis[0].x = 0.0f;
             object->carried_object_basis[0].y = -minimum.y;
             object->carried_object_basis[0].z = maximum.x;
         } else {
-            object->carried_object_angle = 0x4000;
+            object->context_y_rotation = 0x4000;
             object->carried_object_basis[0].x = 0.0f;
             object->carried_object_basis[0].y = -minimum.y;
             object->carried_object_basis[0].z = -minimum.x;
@@ -335,7 +335,7 @@ void SuperCarry_Start(GameObject_s *object, GIZMOBLOWUP_s *blowup, i32 immediate
         object->carried_object_basis[1].x = 0.0f;
         object->carried_object_basis[1].y = object->carried_object_basis[0].y + (maximum.y - minimum.y) * 0.5f;
         object->carried_object_basis[1].z = object->carried_object_basis[0].z;
-        object->apiobj.movement_facing_angle = angle - object->carried_object_angle;
+        object->apiobj.movement_facing_angle = angle - object->context_y_rotation;
     } else {
         NUMTX matrix = blowup->transform;
         NuMtxRotateY(&matrix, 0x8000 - object->apiobj.movement_facing_angle);
@@ -486,7 +486,7 @@ void SuperCarry_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                 } else {
                     SuperCarry_TurnBlowupBackOn(static_cast<GIZMOBLOWUP_s *>(object->field_0x788),
                                                 &object->carried_object_drop_position,
-                                                object->carried_object_angle + object->apiobj.movement_facing_angle, 0);
+                                                object->context_y_rotation + object->apiobj.movement_facing_angle, 0);
                 }
             }
             return;

@@ -825,7 +825,7 @@ void Grapple_MoveCode(GameObject_s *object) {
             object->context_variant_flags &= ~1;
             object->context_animation = LEGOACT_GRAPPLE_IDLE;
             object->field_0x768 = 0.1f;
-            object->grapple_swing_phase = 0x2000;
+            object->context_z_rotation = 0x2000;
             object->grapple_swing_degrees = 0;
             if (GrappleSwingMode == 1)
                 object->apiobj.movement_facing_angle = GRAPPLE_CURRENT->y_rotation;
@@ -959,34 +959,34 @@ void Grapple_MoveCode(GameObject_s *object) {
         }
         if (GrappleSwingMode == 0) {
             u16 angle = object->apiobj.movement_facing_angle;
-            const u16 old_angle = object->takeover_start_angle;
+            const u16 old_angle = object->context_y_rotation;
             if (static_cast<i16>(angle) < 0)
                 angle += 0x8000;
             i32 difference;
-            object->takeover_start_angle = static_cast<u16>(TurnRot(static_cast<u16>(old_angle * 2),
+            object->context_y_rotation = static_cast<u16>(TurnRot(static_cast<u16>(old_angle * 2),
                                                                     static_cast<u16>(angle * 2), 0x2000, &difference)) /
                                            2;
-            if ((difference > 0 && object->takeover_start_angle < old_angle) ||
-                (difference < 0 && old_angle < object->takeover_start_angle))
-                object->grapple_swing_phase += 0x8000;
+            if ((difference > 0 && object->context_y_rotation < old_angle) ||
+                (difference < 0 && old_angle < object->context_y_rotation))
+                object->context_z_rotation += 0x8000;
         }
         const f32 period = object->field_0x768 / 1.5f;
-        const u16 old_phase = object->grapple_swing_phase;
+        const u16 old_phase = object->context_z_rotation;
         object->context_x_rotation = 0;
-        object->grapple_swing_phase += static_cast<i32>((65536.0f * FRAMETIME) * (1.0f / (period + period + 1.0f)));
+        object->context_z_rotation += static_cast<i32>((65536.0f * FRAMETIME) * (1.0f / (period + period + 1.0f)));
         if (object->pad_gamepad->input_magnitude > 0.0f && object->grapple_swing_degrees == 0 &&
             (GrappleSwingMode == 0 || swing)) {
-            object->takeover_start_angle = object->apiobj.movement_facing_angle;
+            object->context_y_rotation = object->apiobj.movement_facing_angle;
             if (GrappleSwingMode == 1)
-                GRAPPLE_QUANTIZE(object->takeover_start_angle);
+                GRAPPLE_QUANTIZE(object->context_y_rotation);
             object->grapple_swing_degrees = 10;
-            object->grapple_swing_phase = 0x2000;
-            if (abs(RotDiff(input_angle, object->takeover_start_angle)) < 0x4000)
-                object->grapple_swing_phase += 0x8000;
+            object->context_z_rotation = 0x2000;
+            if (abs(RotDiff(input_angle, object->context_y_rotation)) < 0x4000)
+                object->context_z_rotation += 0x8000;
             return;
         }
-        if (!((static_cast<i16>(old_phase) >= 0 && static_cast<i16>(object->grapple_swing_phase) < 0) ||
-              old_phase > object->grapple_swing_phase))
+        if (!((static_cast<i16>(old_phase) >= 0 && static_cast<i16>(object->context_z_rotation) < 0) ||
+              old_phase > object->context_z_rotation))
             return;
         i32 change = -10;
         if (object->pad_gamepad->input_magnitude != 0.0f) {
@@ -1050,16 +1050,16 @@ void Grapple_MoveCode(GameObject_s *object) {
         GameCam_Blend(NULL, 0.5f, 0.0f, 1);
         if (!(object->pad_gamepad->input_magnitude > 0.0f) &&
             (object->apiobj.velocity.x != 0.0f || object->apiobj.velocity.z != 0.0f)) {
-            object->takeover_start_angle = NuAtan2D(object->apiobj.velocity.x, object->apiobj.velocity.z);
+            object->context_y_rotation = NuAtan2D(object->apiobj.velocity.x, object->apiobj.velocity.z);
         } else {
-            object->takeover_start_angle = object->apiobj.movement_facing_angle;
+            object->context_y_rotation = object->apiobj.movement_facing_angle;
         }
         if (GrappleSwingMode == 1)
-            GRAPPLE_QUANTIZE(object->takeover_start_angle);
+            GRAPPLE_QUANTIZE(object->context_y_rotation);
         f32 maximum_length;
         GRAPPLE_MAXIMUM_LENGTH(maximum_length);
         object->grapple_swing_degrees = 0;
-        object->grapple_swing_phase = 0x2000;
+        object->context_z_rotation = 0x2000;
         const f32 depth = 0.75f * FRAMETIME + object->field_0x768;
         object->field_0x768 = MIN(maximum_length, depth);
         if (object->pad_gamepad->input_magnitude > 0.0f && object->apiobj.player_controlled) {
@@ -1069,9 +1069,9 @@ void Grapple_MoveCode(GameObject_s *object) {
             if (object->grapple_swing_degrees != 0) {
                 if (object->grapple_swing_degrees > 60)
                     object->grapple_swing_degrees = 60;
-                const u16 angle = object->takeover_start_angle;
+                const u16 angle = object->context_y_rotation;
                 if (abs(RotDiff(GamePad_InputAngle(object, object->pad_gamepad), angle)) < 0x4000)
-                    object->grapple_swing_phase += 0x8000;
+                    object->context_z_rotation += 0x8000;
             }
         }
         GameAudio_PlaySfx(0x44, &object->apiobj.lower_position, 0, 0);
@@ -1099,10 +1099,10 @@ void Grapple_SetPlayerTargetPoint(GameObject_s *object, nuvec_s *target) {
     target->z = 0.0f;
     i32 amplitude = (static_cast<i32>(object->grapple_swing_degrees) << 16) / 360;
     i32 angle =
-        static_cast<i32>(static_cast<f32>(amplitude) * NuTrigTable[static_cast<u16>(object->grapple_swing_phase / 2)] *
+        static_cast<i32>(static_cast<f32>(amplitude) * NuTrigTable[static_cast<u16>(object->context_z_rotation / 2)] *
                          static_cast<GRAPPLE *>(object->field_0x788)->field_0x4c);
     NuVecRotateX(target, target, angle);
-    NuVecRotateY(target, target, object->takeover_start_angle);
+    NuVecRotateY(target, target, object->context_y_rotation);
     NuVecAdd(target, target, &static_cast<GRAPPLE *>(object->field_0x788)->shadow_probe_position);
 }
 
