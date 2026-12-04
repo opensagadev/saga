@@ -87,10 +87,14 @@ struct EdMember {
 };
 struct EdSubSystem {
     virtual ~EdSubSystem();
-    virtual void SubInitialise(variptr_u &, variptr_u &, i32);
-    virtual void SubReset();
-    virtual void SubProcess(float);
-    virtual void SubRender();
+    virtual void SubInitialise(variptr_u &, variptr_u &, i32) {
+    }
+    virtual void SubReset() {
+    }
+    virtual void SubProcess(float) {
+    }
+    virtual void SubRender() {
+    }
 
     // Subsystem storage is externally owned; the retail deleting destructor does not free it.
     static void operator delete(void *) {
