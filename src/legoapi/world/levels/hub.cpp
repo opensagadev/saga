@@ -1720,6 +1720,8 @@ void Hub_UpdateFreePlaySelect() {
                 }
             }
             break;
+        default:
+            break;
     }
     for (i32 player = 0; player < 2; ++player) {
         if (freeplaymode == 1)
@@ -2673,7 +2675,9 @@ i32 Percent_UpdateHint(HINT_s *hint) {
                 nearby_players++;
         }
     }
-    if (active_players <= 0 || nearby_players != active_players)
+    if (nearby_players != active_players)
+        return 0;
+    if (active_players <= 0)
         return 0;
     hint->pad_0x05[0] = 4;
     return 1;
