@@ -1892,8 +1892,8 @@ void InitGameAfterConfig(void) {
     GizBuilditGDeb[4] = 0x50;
     GizBuilditGDeb[5] = 0x51;
     extern i16 GizSpinnerGDeb_Fail[3];
-    GizSpinnerGDeb_Fail[0] = 0x57;
     GizSpinnerGDeb_Fail[1] = 1;
+    GizSpinnerGDeb_Fail[0] = 0x57;
     GizSpinnerGDeb_Fail[2] = 0x58;
     GamePads_IgnoreInputFn = Game_IgnoreInput;
     Door_GoThrough_ExtraCodeFn = GoThroughDoor_ExtraCode;
@@ -1953,8 +1953,8 @@ void InitGameAfterConfig(void) {
     //  Arcade_TextCrawlID = 0x1f1;
     //  Arcade_TextCrawlParagraphs = 2;
     GizmoPickups_Collide2DFn = GizmoPickups_Collide2D;
-    LEGOOBJ_DEFAULTLASTCOIN = 0xb7;
     Tag_NoHiddenIconFn = Tag_NoHiddenIcon;
+    LEGOOBJ_DEFAULTLASTCOIN = 0xb7;
     Collection_GetSelectingPlayerIDsFn = Collection_GetSelectingPlayerIDs;
     GizmoBlowUp_SfxFn = GizmoBlowUp_Sfx;
     APIObjResetShadowMapRenderingFn = ResetShadowMapRenderingFn;
@@ -2743,8 +2743,8 @@ static void PartCollide(PART_s *part, i32 three_dimensional) {
     const f32 radius = part->field_0e4;
     NUVEC minimum;
     NUVEC maximum;
-    minimum.x = part->position.x - radius;
     maximum.x = part->position.x + radius;
+    minimum.x = part->position.x - radius;
     minimum.y = part->position.y - radius;
     maximum.y = part->position.y + radius;
     minimum.z = part->position.z - radius;
