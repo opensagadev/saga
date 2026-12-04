@@ -11120,15 +11120,15 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
     // before concatenating the local transforms into the joint hierarchy.
     void NuHGobjEvalAnimBlend(nuhgobj_s *object, void *animation_a, f32 frame_a, void *animation_b, f32 frame_b,
                               f32 blend, i32 override_count, NUJOINTANIM_s *overrides, NUMTX *matrices) {
-        if (object->joint_count > ddmaxjoints) {
-            ddmaxjoints = object->joint_count;
-        }
         NUVEC scales[256];
         NUJOINTANIM_s *joint_overrides[256];
         NUMTX local_matrix;
         nuanimtime_s time_a;
         nuanimtime_s time_b;
         scales[255] = {1.0f, 1.0f, 1.0f};
+        if (object->joint_count > ddmaxjoints) {
+            ddmaxjoints = object->joint_count;
+        }
         NuAnimDataCalcTime(animation_a, frame_a, &time_a);
         NuLegacyDwaChunk *chunk_a = NuLegacyDwaGetChunk(animation_a, time_a.chunk);
         NuAnimDataCalcTime(animation_b, frame_b, &time_b);
