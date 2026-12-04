@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.76243,
+    "fuzzy_match_percent": 87.76249,
     "total_code": "4722419",
-    "matched_code": "825165",
-    "matched_code_percent": 17.473354,
+    "matched_code": "825174",
+    "matched_code_percent": 17.473545,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7777,
-    "matched_functions_percent": 57.782894,
+    "matched_functions": 7778,
+    "matched_functions_percent": 57.79033,
     "total_units": 1
   },
   "text": {
@@ -102606,38 +102606,6 @@
           "offset": 43616,
           "size": 9,
           "match_percent": 100.0
-        },
-        {
-          "name": "_ZN8NuMemory15MemErrorHandler11HandleErrorEP15NuMemoryManagerNS1_9ErrorCodeEPKc",
-          "demangled_name": "NuMemory::MemErrorHandler::HandleError(NuMemoryManager*, NuMemoryManager::ErrorCode, char const*)",
-          "address": 988816,
-          "offset": 98848,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN8NuMemory15MemErrorHandler8OpenDumpEP15NuMemoryManagerPKcRj",
-          "demangled_name": "NuMemory::MemErrorHandler::OpenDump(NuMemoryManager*, char const*, unsigned int&)",
-          "address": 988832,
-          "offset": 98864,
-          "size": 9,
-          "match_percent": 62.5
-        },
-        {
-          "name": "_ZN8NuMemory15MemErrorHandler9CloseDumpEP15NuMemoryManagerj",
-          "demangled_name": "NuMemory::MemErrorHandler::CloseDump(NuMemoryManager*, unsigned int)",
-          "address": 988848,
-          "offset": 98880,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN8NuMemory15MemErrorHandler4DumpEP15NuMemoryManagerjPKc",
-          "demangled_name": "NuMemory::MemErrorHandler::Dump(NuMemoryManager*, unsigned int, char const*)",
-          "address": 988864,
-          "offset": 98896,
-          "size": 9,
-          "match_percent": 100.0
         }
       ]
     },
@@ -106944,6 +106912,38 @@
           "offset": 3488,
           "size": 93,
           "match_percent": 99.35294
+        },
+        {
+          "name": "_ZN8NuMemory15MemErrorHandler11HandleErrorEP15NuMemoryManagerNS1_9ErrorCodeEPKc",
+          "demangled_name": "NuMemory::MemErrorHandler::HandleError(NuMemoryManager*, NuMemoryManager::ErrorCode, char const*)",
+          "address": 988816,
+          "offset": 98848,
+          "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN8NuMemory15MemErrorHandler8OpenDumpEP15NuMemoryManagerPKcRj",
+          "demangled_name": "NuMemory::MemErrorHandler::OpenDump(NuMemoryManager*, char const*, unsigned int&)",
+          "address": 988832,
+          "offset": 98864,
+          "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN8NuMemory15MemErrorHandler9CloseDumpEP15NuMemoryManagerj",
+          "demangled_name": "NuMemory::MemErrorHandler::CloseDump(NuMemoryManager*, unsigned int)",
+          "address": 988848,
+          "offset": 98880,
+          "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN8NuMemory15MemErrorHandler4DumpEP15NuMemoryManagerjPKc",
+          "demangled_name": "NuMemory::MemErrorHandler::Dump(NuMemoryManager*, unsigned int, char const*)",
+          "address": 988864,
+          "offset": 98896,
+          "size": 9,
+          "match_percent": 100.0
         },
         {
           "name": "_ZN8NuMemory21FixedPoolEventHandler12AllocatePageEP12NuMemoryPooljjPKc",
@@ -117931,14 +117931,6 @@
           "match_percent": 100.0
         },
         {
-          "name": "_ZN13NuSoundSource16GetMaxBufferSizeEv",
-          "demangled_name": "NuSoundSource::GetMaxBufferSize()",
-          "address": 3294896,
-          "offset": 2404928,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
           "name": "_ZNK13NuSoundSource20GetNumInitialBuffersEv",
           "demangled_name": "NuSoundSource::GetNumInitialBuffers() const",
           "address": 3294912,
@@ -123549,6 +123541,19 @@
       ]
     },
     {
+      "name": "_ZN13NuSoundSource16GetMaxBufferSizeEv",
+      "demangled_name": "NuSoundSource::GetMaxBufferSize()",
+      "address": 3294896,
+      "offset": 2404928,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound_sample.cpp.o",
+        "nu2api/nusound/nusound_source.cpp.o",
+        "nu2api/nusound/nusound_streamer.cpp.o"
+      ]
+    },
+    {
       "name": "_ZN13NuSoundSample10OpenStreamEb",
       "demangled_name": "NuSoundSample::OpenStream(bool)",
       "address": 3294944,
@@ -128899,8 +128904,8 @@
   "summary": {
     "bazel_units": 355,
     "functions": 13454,
-    "assigned_functions": 12802,
-    "ambiguous_functions": 261,
+    "assigned_functions": 12801,
+    "ambiguous_functions": 262,
     "unassigned_functions": 391
   }
 }
