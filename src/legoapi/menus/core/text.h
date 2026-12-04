@@ -71,7 +71,7 @@ extern "C" {
     void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
                 u8 blue);
     void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red,
-                  u8 green, u8 blue, i32 alpha);
+                  u8 green, u8 blue, u8 alpha);
     void Text3DEx2(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                    u8 green, u8 blue, u8 alpha);
     void SmartTextGetWidescreen(f32 *font_scale_x, f32 *coordinate_scale);

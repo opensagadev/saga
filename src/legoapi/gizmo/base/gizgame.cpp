@@ -169,7 +169,7 @@ static REGISTERGIZMOTYPEFN GizmoTypesBatman[] = {
 
 i32 GizObstacle_CheckExcludeFlagsFn_LSW(GIZOBSTACLE_s *obstacle, GameObject_s *object) {
     if ((obstacle->field_0x6c & 1) != 0 &&
-        static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->uses_weapon_action != 10) {
+        object->apiobj.character_data->game_character->uses_weapon_action != 10) {
         return 1;
     }
     if ((obstacle->field_0x6c & 2) != 0 && object->apiobj.character_data->move_fn != Move_BEAST) {

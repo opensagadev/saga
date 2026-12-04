@@ -450,7 +450,7 @@ void InitSurfaceInfo(GameObject_s *object) {
     api.field_0x280 = 0xff;
     GetSurfaceInfo(object, 1, api.field_0x218);
 
-    const GAMECHARACTERDATA_s *character = static_cast<GAMECHARACTERDATA_s *>(api.character_data->field11_0x24);
+    const GAMECHARACTERDATA_s *character = api.character_data->game_character;
     if ((character->flags_090 & 0x8000) == 0 && object->field_0x1020 == 2000000.0f && object->field_0x1078 != -1) {
         const f32 reflection_height = FindReflectionNoPlatforms(&api.position);
         if (reflection_height != 2000000.0f) {

@@ -42,7 +42,7 @@ extern "C" {
                                        f32 upper_y, u32 colour, i32 unused, i32 segments);
     void LocaledbitsDrawSolidCircleXY(NUVEC *centre, f32 radius, f32 lower_y, f32 upper_y, u32 colour, i32 unused,
                                       i32 segments);
-    void Text3DEx(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, i32);
+    void Text3DEx(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, u8);
 #ifdef __cplusplus
 }
 #endif

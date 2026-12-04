@@ -570,7 +570,7 @@ void PushAway(NUVEC *position, f32 radius, NUVEC *minimum, NUVEC *maximum, GameO
             continue;
         if ((CInfo[object->character_context].flags & 0x40000000) != 0)
             continue;
-        GAMECHARACTERDATA *character = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+        GAMECHARACTERDATA *character = object->apiobj.character_data->game_character;
         if ((character->flags_090 & 0x8000) != 0)
             continue;
         if (minimum->x > object->apiobj.collision_max.x || object->apiobj.collision_min.x > maximum->x ||
@@ -589,7 +589,7 @@ void PushAway(NUVEC *position, f32 radius, NUVEC *minimum, NUVEC *maximum, GameO
             else
                 angle = NuAtan2D(dx, dz);
             f32 speed = speed_multiplier *
-                        static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->run_speed;
+                        object->apiobj.character_data->game_character->run_speed;
             if (speed < 1.0f)
                 speed = 1.0f;
             else if (speed > 3.0f)

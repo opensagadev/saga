@@ -270,7 +270,7 @@ bool MechInputTouchVirtualConsoleController::OnRelease(GameObject_s &, TouchHold
 }
 
 bool MechInputTouchVirtualConsoleController::OnDown(GameObject_s &object, TouchHolder &touch) {
-    if (object.apiobj.character_data == NULL || object.apiobj.character_data->player_config == NULL ||
+    if (object.apiobj.character_data == NULL || object.apiobj.character_data->game_character == NULL ||
         GetMenuID() == 25) {
         return false;
     }

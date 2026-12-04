@@ -957,7 +957,7 @@ MechTouchTaskTag::MechTouchTaskTag(MechInputTouchGestureBasedController &owner, 
 bool MechTouchTaskTag::Update() {
     GameObject_s *object = Player[controller->player_id];
     if (object != NULL) {
-        if ((target->apiobj.character_data->player_config->flags_090 & 0x40) != 0) {
+        if ((target->apiobj.character_data->game_character->flags_090 & 0x40) != 0) {
             TakeOverGameObject(object, target, 1, 0);
         } else if (target->can_be_carried) {
             TakeOver2GetIn(target, object);

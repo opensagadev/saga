@@ -206,7 +206,7 @@ void Detonator_MoveCode(GameObject_s *object) {
         detonator->active = 1;
         detonator->object = object;
         detonator->rotation_x = object->context_x_rotation;
-        detonator->rotation_y = object->carried_object_angle + object->apiobj.field_0x276;
+        detonator->rotation_y = object->context_y_rotation + object->apiobj.field_0x276;
         detonator->rotation_z = object->context_z_rotation;
         detonator->field_0x0c.z = 0.0f;
         detonator->field_0x0c.x = 0.0f;
@@ -277,7 +277,7 @@ void Detonator_MoveCode(GameObject_s *object) {
             object->apiobj.movement_facing_angle = angle;
             object->context_destination.x = nearest->position.x - NU_SIN_LUT(angle) * 0.1684f;
             object->context_destination.z = nearest->position.z - NU_COS_LUT(angle) * 0.1684f;
-            object->carried_object_angle = RotDiff(angle, nearest->rotation_y);
+            object->context_y_rotation = RotDiff(angle, nearest->rotation_y);
         } else if (DetonatorPlacementSlot(object) != -1 && object->apiobj.field_0x218 != 2000000.0f &&
                    (object->apiobj.lower_position.y - object->apiobj.field_0x218 < 0.155f)) {
             object->context_destination.x = object->apiobj.lower_position.x;
@@ -289,7 +289,7 @@ void Detonator_MoveCode(GameObject_s *object) {
                 FastWeaponIn(object, 0);
                 object->context_animation = 0x8d;
                 object->context_x_rotation = object->field_0x1062;
-                object->carried_object_angle = qrand();
+                object->context_y_rotation = qrand();
                 object->context_z_rotation = object->field_0x1064;
             } else {
                 GameAudio_PlaySfx(0x32, NULL, 0, 0);

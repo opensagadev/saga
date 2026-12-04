@@ -133,7 +133,7 @@ void SuperCarry_DrawObject(GameObject_s *object) {
     NUVEC *translation = NULL;
     if (SuperCarry_AlignObject != 0) {
         NuVecRotateY(&offset, &object->carried_object_basis[0], object->apiobj.field_0x276);
-        NuMtxSetRotationY(&matrix, object->carried_object_angle);
+        NuMtxSetRotationY(&matrix, object->context_y_rotation);
         translation = &offset;
     } else {
         matrix = numtx_identity;
@@ -145,9 +145,9 @@ void SuperCarry_DrawObject(GameObject_s *object) {
         NuMtxRotateY(&matrix, object->apiobj.field_0x276);
         dco_locatorposonly = 1;
     }
-    PLAYERCHARACTERCONFIG_s *config = object->apiobj.character_data->player_config;
+    GAMECHARACTERDATA_s *config = object->apiobj.character_data->game_character;
     GIZMOBLOWUP_s *blowup = static_cast<GIZMOBLOWUP_s *>(object->field_0x788);
-    DrawObjectOnCharacter(WORLD, object, -1, &blowup->type->special, config->hand_joints[0], config->hand_joints[1],
+    DrawObjectOnCharacter(WORLD, object, -1, &blowup->type->special, config->hand_locators[0], config->hand_locators[1],
                           object->joint_matrices, object->field_0x1088, object->field_0x1054, &matrix, translation,
                           1.0f, 1.0f);
 }
@@ -155,10 +155,10 @@ void SuperCarry_DrawObject(GameObject_s *object) {
 // Original 0x4fb040, 410 bytes. Aligned carry uses the vector storage as offsets.
 void SuperCarry_GetObjectPos(GameObject_s *object, NUVEC *position, NUVEC *secondary_position) {
     *position = object->apiobj.collision_position;
-    PLAYERCHARACTERCONFIG_s *config = object->apiobj.character_data->player_config;
-    const i32 first = config->hand_joints[0];
+    GAMECHARACTERDATA_s *config = object->apiobj.character_data->game_character;
+    const i32 first = config->hand_locators[0];
     if (first != -1 && object->apiobj.character_model->points_of_interest[first] != NULL) {
-        const i32 second = config->hand_joints[1];
+        const i32 second = config->hand_locators[1];
         if (second != -1 && object->apiobj.character_model->points_of_interest[second] != NULL) {
             *position = *NUMTX_GET_ROW_VEC(&object->joint_matrices[first], 3);
             position->x += (object->joint_matrices[second].m30 - position->x) * 0.5f;
@@ -180,14 +180,14 @@ void SuperCarry_GetObjectPos(GameObject_s *object, NUVEC *position, NUVEC *secon
 // Original 0x4fb1e0, 2147 bytes.
 void SuperCarry_Throw(GameObject_s *object, i32 mode) {
     NUVEC offset;
-    PLAYERCHARACTERCONFIG_s *config = object->apiobj.character_data->player_config;
-    const i32 first = config->hand_joints[0];
+    GAMECHARACTERDATA_s *config = object->apiobj.character_data->game_character;
+    const i32 first = config->hand_locators[0];
     if (first == -1 || object->apiobj.character_model->points_of_interest[first] == NULL)
         return;
     NUMTX matrix;
     if (SuperCarry_KeepObjectLevel != 0) {
         if (SuperCarry_AlignObject != 0) {
-            NuMtxSetRotationY(&matrix, object->carried_object_angle);
+            NuMtxSetRotationY(&matrix, object->context_y_rotation);
         } else {
             matrix = numtx_identity;
             *NUMTX_GET_ROW_VEC(&matrix, 0) = object->carried_object_basis[0];
@@ -199,7 +199,7 @@ void SuperCarry_Throw(GameObject_s *object, i32 mode) {
     } else {
         matrix = object->joint_matrices[first];
     }
-    const i32 second = object->apiobj.character_data->player_config->hand_joints[1];
+    const i32 second = object->apiobj.character_data->game_character->hand_locators[1];
     if (second != -1 && object->apiobj.character_model->points_of_interest[second] != NULL) {
         NUVEC position = *NUMTX_GET_ROW_VEC(&matrix, 3);
         if (SuperCarry_KeepObjectLevel == 0) {
@@ -257,7 +257,7 @@ void SuperCarry_Throw(GameObject_s *object, i32 mode) {
     if (part != NULL) {
         part->force_flags = static_cast<u16>(ObjHitObj_Flags(object));
         part->carried_blowup = static_cast<GIZMOBLOWUP_s *>(object->field_0x788);
-        part->rotation_y = object->carried_object_angle + object->apiobj.movement_facing_angle;
+        part->rotation_y = object->context_y_rotation + object->apiobj.movement_facing_angle;
     }
 }
 
@@ -312,22 +312,22 @@ void SuperCarry_Start(GameObject_s *object, GIZMOBLOWUP_s *blowup, i32 immediate
         const i32 difference = RotDiff(object->apiobj.movement_facing_angle, angle);
         const i32 magnitude = difference < 0 ? -difference : difference;
         if (magnitude < 0x2000) {
-            object->carried_object_angle = 0;
+            object->context_y_rotation = 0;
             object->carried_object_basis[0].x = 0.0f;
             object->carried_object_basis[0].y = -minimum.y;
             object->carried_object_basis[0].z = -minimum.z;
         } else if (magnitude > 0x6000) {
-            object->carried_object_angle = 0x8000;
+            object->context_y_rotation = 0x8000;
             object->carried_object_basis[0].x = 0.0f;
             object->carried_object_basis[0].y = -minimum.y;
             object->carried_object_basis[0].z = maximum.z;
         } else if (difference < 0) {
-            object->carried_object_angle = 0xc000;
+            object->context_y_rotation = 0xc000;
             object->carried_object_basis[0].x = 0.0f;
             object->carried_object_basis[0].y = -minimum.y;
             object->carried_object_basis[0].z = maximum.x;
         } else {
-            object->carried_object_angle = 0x4000;
+            object->context_y_rotation = 0x4000;
             object->carried_object_basis[0].x = 0.0f;
             object->carried_object_basis[0].y = -minimum.y;
             object->carried_object_basis[0].z = -minimum.x;
@@ -335,7 +335,7 @@ void SuperCarry_Start(GameObject_s *object, GIZMOBLOWUP_s *blowup, i32 immediate
         object->carried_object_basis[1].x = 0.0f;
         object->carried_object_basis[1].y = object->carried_object_basis[0].y + (maximum.y - minimum.y) * 0.5f;
         object->carried_object_basis[1].z = object->carried_object_basis[0].z;
-        object->apiobj.movement_facing_angle = angle - object->carried_object_angle;
+        object->apiobj.movement_facing_angle = angle - object->context_y_rotation;
     } else {
         NUMTX matrix = blowup->transform;
         NuMtxRotateY(&matrix, 0x8000 - object->apiobj.movement_facing_angle);
@@ -486,7 +486,7 @@ void SuperCarry_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                 } else {
                     SuperCarry_TurnBlowupBackOn(static_cast<GIZMOBLOWUP_s *>(object->field_0x788),
                                                 &object->carried_object_drop_position,
-                                                object->carried_object_angle + object->apiobj.movement_facing_angle, 0);
+                                                object->context_y_rotation + object->apiobj.movement_facing_angle, 0);
                 }
             }
             return;

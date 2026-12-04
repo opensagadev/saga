@@ -2973,7 +2973,7 @@ extern "C" {
                     cdata->move_fn = NULL;
                     cdata->animate_fn = NULL;
                     cdata->draw_fn = NULL;
-                    cdata->field11_0x24 = 0;
+                    cdata->game_character = 0;
                     cdata->effects = 0;
                     cdata->field13_0x2c = 1.0f;
                     cdata->collision_radius = 0.5f;
@@ -3002,7 +3002,7 @@ extern "C" {
                     *dataList = (GAMECHARACTERDATA_s *)bufferStart->void_ptr;
                 }
                 for (j = 0; j < i; j++) {
-                    characterdata[j].field11_0x24 = bufferStart->void_ptr;
+                    characterdata[j].game_character = (GAMECHARACTERDATA_s *)bufferStart->void_ptr;
                     bufferStart->addr += count2;
                 }
             }
