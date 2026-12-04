@@ -137,7 +137,7 @@ void WorldInfo_UpdateRoomVisibility(WORLDINFO *world, i32 param) {
             u8 *visible = world->rooms_visible_ptr;
             NUROOM *rooms = world->current_gscn->rooms;
             for (i32 i = 0; i < room_count; ++i) {
-                visible[i] = (rooms[i].flags & 4) != 0;
+                visible[i] = rooms[i].visited;
             }
         }
     }

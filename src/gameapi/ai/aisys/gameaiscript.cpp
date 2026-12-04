@@ -154,11 +154,6 @@ enum CREATE_CREATURE_LIMITS {
     CREATE_CREATURE_MAX_MODELS = 10,
 };
 
-union AI_CONDITION_LEVEL_ARGUMENT {
-    void *pointer;
-    isize value;
-};
-
 static i32 Action_EngageOpponent(AISYS *, AISCRIPTPROCESS *, AIPACKET *, char **, i32, i32, f32);
 extern TERRSET *CurTerr;
 extern "C" i32 party_under_cover;
@@ -169,12 +164,6 @@ enum AI_CREATURE_SET : isize {
     AI_CREATURE_SET_FIRST = 1,
     AI_CREATURE_SET_LAST = 16,
 };
-
-static isize AIConditionArgumentValue(void *argument) {
-    AI_CONDITION_LEVEL_ARGUMENT condition_argument = {};
-    condition_argument.pointer = argument;
-    return condition_argument.value;
-}
 
 static inline void ActionApplySide(AISYS *system, GameObject_s *object, i32 side) {
     if (object == NULL) {
@@ -221,10 +210,6 @@ static inline void ActionApplySide(AISYS *system, GameObject_s *object, i32 side
         object->alert_target = NULL;
         object->alert_target_timer = 0.0f;
     }
-}
-
-static GameObject_s *ActionOwner(AIPACKET_s *packet) {
-    return packet != NULL && packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
 }
 
 static f32 Condition_GlynTest(AISYS *, AISCRIPTPROCESS *, AIPACKET *, char *, void *);
@@ -2032,7 +2017,7 @@ static f32 Condition_NumForceObjects(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s 
 }
 
 static f32 Condition_BeenToLevel(AISYS *, AISCRIPTPROCESS *, AIPACKET *, char *, void *void_arg) {
-    const isize area_level = AIConditionArgumentValue(void_arg);
+    const isize area_level = reinterpret_cast<isize>(void_arg);
     f32 result = 0.0f;
     if (area_level != -1) {
         const u8 *progress = static_cast<const u8 *>(LevelProgressData) + area_level * LEVEL_PROGRESS_STRIDE;
@@ -2393,11 +2378,10 @@ static f32 Condition_ScreenWipe(AISYS *, AISCRIPTPROCESS *, AIPACKET *, char *, 
 }
 
 static f32 Condition_HeadTurnRestricted(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char *, void *) {
-    GameObject_s *object = ActionOwner(packet);
-    if (object == NULL) {
+    if (packet == NULL || packet->owner == NULL || packet->owner->apiobj.objptr == NULL) {
         return 0.0f;
     }
-    return static_cast<f32>(static_cast<u32>(object->head_turn_restricted));
+    return static_cast<f32>(static_cast<u32>(packet->owner->apiobj.objptr->head_turn_restricted));
 }
 
 static f32 Condition_Side(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *, void *argument) {
@@ -5786,7 +5770,7 @@ i32 Action_UsePanel(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKET_s *p
 static void HelpWithTriggersRequestSwap(AISCRIPTPROCESS_s *processor, GameObject_s *object, f32 elapsed) {
     if (FreePlay != 0) {
         processor->action_timer -= elapsed;
-        if (!(processor->action_timer >= 0.0f)) {
+        if (processor->action_timer < 0.0f) {
             processor->action_timer = 0.5f;
             object->pad_gamepad->buttons_down_08 |= GAMEPAD_TOGGLERIGHT;
         }
@@ -5806,7 +5790,9 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
     AITRIGGERSET_s *set = &system->sets[system->field_0x4280[object_index]];
     AITRIGGERSET_TARGET *target = &set->targets[trigger_index];
     GIZMO_s *gizmo = set->triggers[trigger_index];
-    NUVEC spinner_position, spinner_direction;
+    NUVEC offset;
+    NUVEC spinner_direction;
+    NUVEC spinner_position;
     NUVEC *spinner_origin = NULL;
     if (gizmo->type_id == spinner_gizmotype_id) {
         spinner_origin = &packet->owner->apiobj.collision_position;
@@ -5818,37 +5804,36 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
             NuVecAddScale(&spinner_position, &spinner_position, &spinner_direction, 0.5f);
             AIMoveInstruction(packet, &spinner_position, 0.0f, &target->path, 1, 0.0f);
         }
-    } else {
-        if (gizmo->type_id == grapple_gizmotype_id) {
-            GRAPPLE *grapple = static_cast<GRAPPLE *>(gizmo->object);
-            if (object->character_context == LEGOCONTEXT_GRAPPLE && object->field_0x788 == grapple) {
-                object->field_0x1094 = 5;
-                GameObjectSetCanUse(object, grapple, 1, 50, 0.0f);
-                ClearSpecialMove(object);
-                for (i32 i = 0; i < 2; ++i) {
-                    GameObject_s *other = Player[i];
-                    if (other != NULL && (other->character_context == 0x46)) {
-                        for (i32 j = 0; j < set->trigger_count; ++j) {
-                            if (set->triggers[j] != NULL && set->triggers[j]->object == other->field_0x788) {
-                                if (player->apiobj.position.y > object->apiobj.position.y + 0.05f)
-                                    object->field_0x107e = 1;
-                                else if (object->apiobj.position.y - 0.05f > player->apiobj.position.y)
-                                    object->field_0x107e = 2;
-                                return 0;
-                            }
+    } else if (gizmo->type_id == grapple_gizmotype_id) {
+        GRAPPLE *grapple = static_cast<GRAPPLE *>(gizmo->object);
+        if (object->character_context == LEGOCONTEXT_GRAPPLE && object->field_0x788 == grapple) {
+            object->field_0x1094 = 5;
+            GameObjectSetCanUse(object, grapple, 1, 50, 0.0f);
+            ClearSpecialMove(object);
+            for (i32 i = 0; i < 2; ++i) {
+                GameObject_s *other = Player[i];
+                if (other != NULL && (other->character_context == 0x46)) {
+                    for (i32 j = 0; j < set->trigger_count; ++j) {
+                        if (set->triggers[j] != NULL && set->triggers[j]->object == other->field_0x788) {
+                            if (player->apiobj.position.y > object->apiobj.position.y + 0.05f)
+                                object->field_0x107e = 1;
+                            else if (object->apiobj.position.y - 0.05f > player->apiobj.position.y)
+                                object->field_0x107e = 2;
+                            return 0;
                         }
                     }
                 }
-                return 0;
             }
-            GameObjectSetCanUse(object, grapple, 1, 50, 0.0f);
+            return 0;
         }
+        GameObjectSetCanUse(object, grapple, 1, 50, 0.0f);
+        AIMoveInstruction(packet, &target->position, 0.0f, &target->path, 1, 0.0f);
+    } else {
         AIMoveInstruction(packet, &target->position, 0.0f, &target->path, 1, 0.0f);
     }
     gizmo = set->triggers[trigger_index];
     if (gizmo == NULL)
         return 0;
-    NUVEC offset;
     if (gizmo->type_id == lever_gizmotype_id) {
         if (object->apiobj.character_model->model_data_b[0x5d] == NULL) {
             HelpWithTriggersRequestSwap(processor, object, elapsed);
