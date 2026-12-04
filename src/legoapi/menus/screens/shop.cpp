@@ -946,6 +946,7 @@ static void Shop_DrawCharacter(shopitem_s *item, NUVEC *position, f32 scale_valu
 }
 
 i32 Shop_UpdateHint(HINT_s *hint) {
+    i32 result = 0;
     if (Game.coins && WORLD && WORLD->current_level == HUB_LDATA && GameCam->sock_position.location.sock == 0 &&
         player && NuVecXZDistSqr(&player->apiobj.position, &HubShopPos, NULL) < 1.0f) {
         if (hint->control_mode_ids[0] == 0x5ea) {
@@ -972,13 +973,15 @@ i32 Shop_UpdateHint(HINT_s *hint) {
                 for (i32 i = 0, time_required = 0; i < SHOPGOLDBRICKS; ++i, time_required += 3600, ++item) {
                     if (!(static_cast<u64>((&Game.shop_gold_brick_purchased_bits)[i >> 5]) >> (i & 31) & 1) &&
                         !(static_cast<f32>(time_required) > Game.gameplay_seconds) &&
-                        coins >= static_cast<u32>(item->price))
-                        return 1;
+                        coins >= static_cast<u32>(item->price)) {
+                        result = 1;
+                        break;
+                    }
                 }
             }
         }
     }
-    return 0;
+    return result;
 }
 
 void LoadShelfSplines() {
