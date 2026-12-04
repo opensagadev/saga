@@ -2119,7 +2119,7 @@ void LoadAreaCharacters() {
             if (AreaDataLoaded != 0 && !character_load_active) {
                 if (!(LoadWait <= 0.0f) && (!(LoadTime < 45.0f) || skip_text_scroll)) {
                     LoadWait -= FRAMETIME;
-                    if (!(LoadWait >= 0.0f)) {
+                    if (LoadWait < 0.0f) {
                         LoadWait = 0.0f;
                     }
                 }
@@ -2187,16 +2187,17 @@ void LoadAreaCharacters() {
                     const f32 icon_travel = widescreen ? 0.406875f : 0.4425f;
                     const f32 icon_x = widescreen ? 0.106875f : 0.1425f;
                     const f32 icon_scale = widescreen ? 0.35f : 0.4f;
+                    const f32 first_x = -icon_x;
 
                     if (icon_time < icon_end_time) {
                         f32 alpha = 1.0f;
-                        f32 x = -icon_x;
+                        f32 x = first_x;
                         if (icon_time < 0.6f) {
                             const f32 progress = icon_time / 0.6f;
                             const i32 angle = static_cast<i32>(progress * 16384.0f);
                             x = -(NuTrigTable[(angle >> 1) & 0x7fff] * -0.3f + icon_travel);
                             alpha = progress;
-                        } else if (!(icon_time < 3.1f)) {
+                        } else if (icon_time >= 3.1f) {
                             alpha = 1.0f - (icon_time - 3.1f) / icon_fade_duration;
                         }
                         drawcharicon_find = 1;
@@ -2208,7 +2209,7 @@ void LoadAreaCharacters() {
                     if (!(second_time <= 0.0f) && second_time < icon_end_time) {
                         f32 alpha = 1.0f;
                         f32 x = icon_x;
-                        if (!(second_time >= 0.6f)) {
+                        if (second_time < 0.6f) {
                             const f32 progress = second_time / 0.6f;
                             const i32 angle = static_cast<i32>(progress * 16384.0f);
                             x = NuTrigTable[(angle >> 1) & 0x7fff] * -0.3f + icon_travel;
