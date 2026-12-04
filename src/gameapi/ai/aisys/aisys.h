@@ -23,20 +23,8 @@ void SetSpecialMove(GameObject_s *, AIPATHNODE_s *, AIPATHNODE_s *, char);
 void ClearSpecialMove(GameObject_s *);
 
 typedef struct AIPATHCNX_s {
-    union {
-        u32 traversal_flags[2];
-        struct {
-            u32 node_a;
-            u32 node_b;
-        };
-    };
-    union {
-        u32 original_traversal_flags[2];
-        struct {
-            u32 previous_node_a;
-            u32 previous_node_b;
-        };
-    };
+    u32 traversal_flags[2];
+    u32 original_traversal_flags[2];
     union {
         u8 node_indices[2];
         struct {

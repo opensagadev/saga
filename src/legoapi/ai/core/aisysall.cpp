@@ -990,17 +990,17 @@ static AIPATHSYS *AISysLoadPaths(AISYS *system, i32 version, NUGSCN *scene, char
                 connection->direction_a = static_cast<u8>(EdFileReadChar());
                 connection->direction_b = static_cast<u8>(EdFileReadChar());
                 if (version > 11) {
-                    connection->node_a = EdFileReadInt();
-                    connection->node_b = EdFileReadInt();
+                    connection->traversal_flags[0] = EdFileReadInt();
+                    connection->traversal_flags[1] = EdFileReadInt();
                 } else if (version > 8) {
-                    connection->node_a = EdFileReadShort();
-                    connection->node_b = EdFileReadShort();
+                    connection->traversal_flags[0] = EdFileReadShort();
+                    connection->traversal_flags[1] = EdFileReadShort();
                 } else {
-                    connection->node_a = EdFileReadChar();
-                    connection->node_b = EdFileReadChar();
+                    connection->traversal_flags[0] = EdFileReadChar();
+                    connection->traversal_flags[1] = EdFileReadChar();
                 }
-                connection->previous_node_a = connection->node_a;
-                connection->previous_node_b = connection->node_b;
+                connection->original_traversal_flags[0] = connection->traversal_flags[0];
+                connection->original_traversal_flags[1] = connection->traversal_flags[1];
                 connection->flags = EdFileReadShort();
                 connection->game_flags = EdFileReadShort();
                 connection->width = EdFileReadFloat();
@@ -10168,10 +10168,9 @@ extern "C" AIPATHCNX *AIPathFindPathCnxFromIX(AISYS *system, AIPATH *path, u8 fr
             }
 
             node->runtime_flags &= static_cast<u8>(~AIPATHNODE_RUNTIME_SPECIAL_UNAVAILABLE);
-            AIPATHCNX **connections = node->connections;
-            AIPATHNODE *nodes = path->nodes;
             for (i32 index = 0; index < node->connection_count; ++index) {
-                AIPATHCNX *connection = connections[index];
+                AIPATHCNX *connection = node->connections[index];
+                AIPATHNODE *nodes = path->nodes;
                 AIPATHNODE *other_node;
                 if (connection->direction_a == node_index)
                     other_node = &nodes[connection->direction_b];
@@ -10199,10 +10198,10 @@ extern "C" AIPATHCNX *AIPathFindPathCnxFromIX(AISYS *system, AIPATH *path, u8 fr
         node->min_height = node->position.y + node->min_height_offset;
         node->max_height = node->position.y + node->max_height_offset;
 
+        NUVEC direction;
         for (i32 index = 0; index < node->connection_count; ++index) {
             AIPATHCNX *connection = node->connections[index];
             AIPATHNODE *other_node;
-            NUVEC direction;
             if (connection->direction_a == node_index) {
                 other_node = &path->nodes[connection->direction_b];
                 connection->horizontal_distance = NuVecXZDist(&other_node->position, &node->position, &direction);
