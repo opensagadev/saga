@@ -299,7 +299,9 @@ static void StarFighterAlign(starfighter_s *fighter, _vuv_s *direction, f32 dist
     NuVecRotateY(reinterpret_cast<NUVEC *>(&up.vec), reinterpret_cast<NUVEC *>(direction), -world_yaw);
     const i16 world_pitch = static_cast<i16>(NuAtan2D(up.vec.y, up.vec.z));
     up.vec.x = 1.0f;
-    up.vec.y = up.vec.z = up.vec.w = 0.0f;
+    up.vec.y = 0.0f;
+    up.vec.z = 0.0f;
+    up.vec.w = 0.0f;
     NuVecRotateZ(reinterpret_cast<NUVEC *>(&up.vec), reinterpret_cast<NUVEC *>(&up.vec),
                  static_cast<i16>(static_cast<i32>(fighter->target_position.w)) + 16384);
     NuVecRotateX(reinterpret_cast<NUVEC *>(&up.vec), reinterpret_cast<NUVEC *>(&up.vec), -world_pitch);
@@ -312,14 +314,23 @@ static void StarFighterAlign(starfighter_s *fighter, _vuv_s *direction, f32 dist
     limit = -24000.0f * FRAMETIME;
     if (roll < limit)
         roll = static_cast<i16>(static_cast<i32>(limit));
-    i32 adjustment = 0;
-    if (!(distance > 2.0f)) {
-        if (!(distance > 1.0f))
-            adjustment = -static_cast<i16>(static_cast<i32>(roll));
-        else
-            adjustment = -static_cast<i16>(static_cast<i32>((2.0f - distance) * roll));
-    }
+    i32 adjustment;
+    if (distance > 2.0f)
+        adjustment = 0;
+    else if (distance > 1.0f)
+        adjustment = -static_cast<i16>(static_cast<i32>((2.0f - distance) * roll));
+    else
+        adjustment = -static_cast<i16>(static_cast<i32>(roll));
     NuMtxPreRotateZ(&fighter->matrix, adjustment);
+}
+
+static void QuickBolt_Reset(quickboltinfo *info) {
+    if (info == NULL)
+        return;
+    if (info->count != 0) {
+        memset(info->bolts, 0, info->count * sizeof(quickbolt_s));
+        info->used = 0;
+    }
 }
 
 static void ResetSpaceLevel(WORLDINFO_s *world, spacelevel_s *space) {
@@ -367,10 +378,7 @@ static void ResetSpaceLevel(WORLDINFO_s *world, spacelevel_s *space) {
     } else {
         space->unknown_3370 = &Actions_AnakinA;
     }
-    if (space->reset_buffer_count != 0) {
-        memset(space->reset_buffer, 0, space->reset_buffer_count * 96);
-        space->reset_buffer_used = 0;
-    }
+    QuickBolt_Reset(&space->quick_bolts);
     space->unknown_337c = 4;
     space->current_action = NULL;
     space->unknown_3378 = 0;
@@ -1647,9 +1655,8 @@ void ProcessCurrentSpeed(WORLDINFO_s *world, speedup_s *speedup) {
 
     f32 target_speed = space->value_one_a;
     if (static_cast<u16>(GameCam->sock_position.next_segment - 120) <= 30 &&
-        (static_cast<i8>(LevBlowUp[0]->state_flags) < 0 || static_cast<i8>(LevBlowUp[1]->state_flags) < 0 ||
-         static_cast<i8>(LevBlowUp[2]->state_flags) < 0 || static_cast<i8>(LevBlowUp[3]->state_flags) < 0 ||
-         static_cast<i8>(LevBlowUp[4]->state_flags) < 0)) {
+        (LevBlowUp[0]->state_activated || LevBlowUp[1]->state_activated || LevBlowUp[2]->state_activated ||
+         LevBlowUp[3]->state_activated || LevBlowUp[4]->state_activated)) {
         target_speed *= 0.25f;
     }
 
