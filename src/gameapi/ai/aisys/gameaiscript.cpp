@@ -3632,12 +3632,11 @@ static i32 Action_GoToNewLevel(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET 
     (void)packet;
     (void)param_6;
 
-    if (param_5 != 0 && param_4 > 0) {
-        i32 param_index = 0;
-        LEVELDATA *level = NULL;
+    char *cutscene_name = NULL;
+    LEVELDATA *level = NULL;
 
-        char *cutscene_name = NULL;
-        do {
+    if (param_5 != 0) {
+        for (i32 param_index = 0; param_index < param_4; param_index++) {
             char *value = NuStrIStr(params[param_index], "level=");
             if (value != NULL) {
                 level = Level_FindByName(value + NuStrLen("level="), NULL);
@@ -3647,19 +3646,17 @@ static i32 Action_GoToNewLevel(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET 
                     cutscene_name = value + NuStrLen("cutscene=");
                 }
             }
-            ++param_index;
-        } while (param_4 != param_index);
-
-        if (FreePlay == 0 && cutscene_name != NULL &&
-            NewCutScene(NULL, WORLD->cutscene_sys, cutscene_name, 0) != NULL) {
-            return 1;
-        }
-
-        if (level != NULL) {
-            GoToNewLevel(level->idx);
         }
     }
 
+    if (FreePlay == 0 && cutscene_name != NULL &&
+        NewCutScene(NULL, WORLD->cutscene_sys, cutscene_name, 0) != NULL) {
+        return 1;
+    }
+
+    if (level != NULL) {
+        GoToNewLevel(level->idx);
+    }
     return 1;
 }
 
