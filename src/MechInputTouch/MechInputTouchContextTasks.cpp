@@ -673,8 +673,8 @@ void MechTouchTaskPlannedDoubleClickGoTo::OnResume() {
     const f32 previous_target_x = player->target_velocity.x;
     GameObject_s *angle_player = player;
     const i32 angle = NuAtan2D(velocity_x, velocity_z);
-    angle_player->apiobj.facing_angle = angle;
     angle_player->apiobj.movement_facing_angle = angle;
+    angle_player->apiobj.facing_angle = angle;
     player->apiobj.velocity.x = velocity_x;
     player->apiobj.velocity.y = velocity_y;
     player->apiobj.velocity.z = velocity_z;
