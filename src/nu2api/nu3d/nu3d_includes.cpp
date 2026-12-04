@@ -4576,10 +4576,10 @@ extern "C" i32 NuDynamicLightIsEnabled(void *light) {
                 break;
             case 6:
             case 7:
-                light->render_sets[0].parameter_110 = value;
+                light->render_sets[0].warp_factor = value;
                 break;
             case 8:
-                light->render_sets[1].parameter_110 = value;
+                light->render_sets[1].warp_factor = value;
                 break;
             case 9:
             case 10:
@@ -4620,9 +4620,9 @@ extern "C" i32 NuDynamicLightIsEnabled(void *light) {
                 return light->parameter_7cc;
             case 6:
             case 7:
-                return light->render_sets[0].parameter_110;
+                return light->render_sets[0].warp_factor;
             case 8:
-                return light->render_sets[1].parameter_110;
+                return light->render_sets[1].warp_factor;
             case 9:
             case 10:
             case 11:
@@ -4669,7 +4669,7 @@ extern "C" i32 NuDynamicLightIsEnabled(void *light) {
 
     void NuDynamicLightAddRenderScene(NuDynamicLight *light, i32 index, i32 scene_id) {
         NuDynamicLight::RenderSet &set = light->render_sets[index];
-        set.reserved_33c[set.geometry_count++] = scene_id;
+        set.render_scenes[set.geometry_count++] = scene_id;
     }
 
     i32 NuDynamicLightIsUsedOnSpecials(NuDynamicLight *light) {
@@ -4825,10 +4825,10 @@ void NuDynamicLight::bindShaderResources(nushaderprogram_s *program) {
     }
     PostBlurSetVertexParam(program, 0x8085, &light.x, 4);
     NUVEC4 parameters;
-    parameters.x = reserved_7c0[0];
-    parameters.y = reserved_7c0[1] > 0.0f ? 1.0f / reserved_7c0[1] : 0.0f;
-    parameters.z = 1.0f - reserved_7c8.x;
-    parameters.w = reserved_7c8.y;
+    parameters.x = parameter_7c0;
+    parameters.y = parameter_7c4 > 0.0f ? 1.0f / parameter_7c4 : 0.0f;
+    parameters.z = 1.0f - parameter_7c8;
+    parameters.w = parameter_7cc;
     PostBlurSetVertexParam(program, 0x8086, &parameters.x, 4);
     NUVEC4 split = {active_render_set_count == 1 ? 1000.0f : split_distances[1], 0, 0, 0};
     PostBlurSetVertexParam(program, 0x8088, &split.x, 4);
@@ -4850,8 +4850,8 @@ void NuDynamicLight::bindShaderResources(nushaderprogram_s *program) {
         NUVEC4 shadow_parameters;
         shadow_parameters.x = set.parameter_100;
         shadow_parameters.y = 1.0f - set.parameter_104;
-        shadow_parameters.z = reserved_7c8.z;
-        shadow_parameters.w = reserved_7c8.w - reserved_7c8.z;
+        shadow_parameters.z = parameter_7d0;
+        shadow_parameters.w = parameter_7d4 - parameter_7d0;
         PostBlurSetVertexParam(program, (semantic + 1) | 0x8000, &shadow_parameters.x, 4);
     }
 }
@@ -18004,7 +18004,7 @@ void NuDynamicLight::renderShadowMap(i32 index, nuframebuffer_s *) {
         set.display_lists[1].mtl_last = set.display_lists[1].first;
     }
     for (i32 i = 0; i < set.geometry_count; ++i)
-        NuDisplayListDrawRenderScene(set.reserved_33c[i]);
+        NuDisplayListDrawRenderScene(set.render_scenes[i]);
     NuDisplayListSetItemTable(0);
 }
 
@@ -18484,14 +18484,14 @@ NuDynamicLight *NuDynamicLight::clone(variptr_u *arena, variptr_u) {
             *reinterpret_cast<const PointerPair *>(source.scene_first);
         *reinterpret_cast<PointerPair *>(destination.scene_end) =
             *reinterpret_cast<const PointerPair *>(source.scene_end);
-        destination.reserved_33c[0] = source.reserved_33c[0];
-        destination.reserved_33c[1] = source.reserved_33c[1];
-        destination.reserved_33c[2] = source.reserved_33c[2];
-        destination.reserved_33c[3] = source.reserved_33c[3];
-        destination.reserved_33c[4] = source.reserved_33c[4];
-        destination.reserved_33c[5] = source.reserved_33c[5];
-        destination.reserved_33c[6] = source.reserved_33c[6];
-        destination.reserved_33c[7] = source.reserved_33c[7];
+        destination.render_scenes[0] = source.render_scenes[0];
+        destination.render_scenes[1] = source.render_scenes[1];
+        destination.render_scenes[2] = source.render_scenes[2];
+        destination.render_scenes[3] = source.render_scenes[3];
+        destination.render_scenes[4] = source.render_scenes[4];
+        destination.render_scenes[5] = source.render_scenes[5];
+        destination.render_scenes[6] = source.render_scenes[6];
+        destination.render_scenes[7] = source.render_scenes[7];
         destination.geometry_count = source.geometry_count;
         ++source_ptr;
         ++destination_ptr;
@@ -18499,7 +18499,7 @@ NuDynamicLight *NuDynamicLight::clone(variptr_u *arena, variptr_u) {
     struct Reserved6c0 {
         u32 words[5];
     };
-    *reinterpret_cast<Reserved6c0 *>(copy->reserved_6c0) = *reinterpret_cast<const Reserved6c0 *>(reserved_6c0);
+    *reinterpret_cast<Reserved6c0 *>(copy->split_distances) = *reinterpret_cast<const Reserved6c0 *>(split_distances);
     CloneLightVector(copy->split_planes[0], split_planes[0]);
     CloneLightVector(copy->split_planes[1], split_planes[1]);
     CloneLightVector(copy->camera_position, camera_position);
@@ -18514,8 +18514,8 @@ NuDynamicLight *NuDynamicLight::clone(variptr_u *arena, variptr_u) {
     copy->parameter_4 = parameter_4;
     copy->parameter_5 = parameter_5;
     copy->enabled = enabled;
-    copy->reserved_7c0[0] = reserved_7c0[0];
-    copy->reserved_7c0[1] = reserved_7c0[1];
+    copy->parameter_7c0 = parameter_7c0;
+    copy->parameter_7c4 = parameter_7c4;
     copy->parameter_7c8 = parameter_7c8;
     copy->parameter_7cc = parameter_7cc;
     copy->parameter_7d0 = parameter_7d0;
@@ -18605,12 +18605,12 @@ NuDynamicLight::NuDynamicLight() {
     parameter_4 = 0;
     parameter_5 = 0;
     used_on_specials = 0;
-    reserved_7c0[1] = 4.0f;
-    reserved_7c8.x = 0.25f;
-    reserved_7c0[0] = 0.8f;
-    reserved_7c8.y = 0.0f;
-    reserved_7c8.z = 100.0f;
-    reserved_7c8.w = 110.0f;
+    parameter_7c4 = 4.0f;
+    parameter_7c8 = 0.25f;
+    parameter_7c0 = 0.8f;
+    parameter_7cc = 0.0f;
+    parameter_7d0 = 100.0f;
+    parameter_7d4 = 110.0f;
 }
 
 NuDynamicLight *NuDynamicLight::create() {
