@@ -316,7 +316,6 @@ extern i16 id_GAMORREANGUARD;
 
 extern void (*CutScene_OverrideConfigFileNameFn)(char *, i32, i32);
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
 
 extern i16 id_GAMORREANGUARD;
 
