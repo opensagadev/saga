@@ -7798,21 +7798,10 @@ extern "C" void MusicSeekOffset(i32 track, f32 seek_offset) {
         Music.queued_track = Music.current_track;
         Music.current_track = static_cast<i16>(track);
 
-        i32 requested;
-        i32 stream;
-        i16 primary_stream;
-        if (Music.state == MUSIC_PLAYBACK_STOPPED) {
-            requested = Music.requested_track;
-            primary_stream = Music.primary_stream;
-            stream = primary_stream;
-            Music.stream_status_delay[stream] = 0;
-            if (requested == track)
-                goto flip_primary_stream;
-            goto start_primary_music;
-        } else if (mode != 1 && NUSOUND_STREAM_3 != -1) {
-            requested = Music.requested_track;
+        if (Music.state != MUSIC_PLAYBACK_STOPPED && mode != 1 && NUSOUND_STREAM_3 != -1) {
+            i32 requested = Music.requested_track;
             Music.primary_stream = 1 - Music.primary_stream;
-            stream = Music.primary_stream;
+            i32 stream = Music.primary_stream;
             Music.stream_status_delay[stream] = 0;
             if (requested == track && !Music.pause_requested) {
                 Music.state = static_cast<MusicPlaybackState>((mode == 3) * 2 + 7);
@@ -7823,31 +7812,25 @@ extern "C" void MusicSeekOffset(i32 track, f32 seek_offset) {
                 PlayAMusic(stream, track, 0, 0);
             }
             Music.transition = 0.0f;
-            goto clear_music_flags;
         } else {
-            requested = Music.requested_track;
-            primary_stream = Music.primary_stream;
-            stream = primary_stream;
+            i32 requested = Music.requested_track;
+            i32 stream = Music.primary_stream;
             Music.stream_status_delay[stream] = 0;
-            if (requested != track || Music.state == MUSIC_PLAYBACK_DUAL_STREAM)
-                goto start_primary_music;
+            if (requested == track && Music.state != MUSIC_PLAYBACK_DUAL_STREAM) {
+                Music.primary_stream = 1 - stream;
+                stream = Music.primary_stream;
+            }
+            NuSound3StopStereoStream(1 - stream);
+            if (Music.requested_track == track && !Music.pause_requested &&
+                NuSound3GetStereoStreamStatus(Music.primary_stream) != NUSOUND_STEREO_STREAM_FINISHED) {
+                NuSound3ResumeStereoStream(Music.primary_stream);
+                NuSound3SetStereoStreamVolume(Music.primary_stream, static_cast<i32>(g_music[track].index * MusicVolume));
+            } else {
+                PlayAMusic(Music.primary_stream, track, static_cast<i32>(g_music[track].index * MusicVolume), 0);
+            }
+            Music.transition = 1.0f;
+            Music.state = MUSIC_PLAYBACK_ACTIVE;
         }
-
-    flip_primary_stream:
-        Music.primary_stream = 1 - primary_stream;
-        stream = Music.primary_stream;
-    start_primary_music:
-        NuSound3StopStereoStream(1 - stream);
-        if (Music.requested_track == track && !Music.pause_requested &&
-            NuSound3GetStereoStreamStatus(Music.primary_stream) != NUSOUND_STEREO_STREAM_FINISHED) {
-            NuSound3ResumeStereoStream(Music.primary_stream);
-            NuSound3SetStereoStreamVolume(Music.primary_stream, static_cast<i32>(g_music[track].index * MusicVolume));
-        } else {
-            PlayAMusic(Music.primary_stream, track, static_cast<i32>(g_music[track].index * MusicVolume), 0);
-        }
-        Music.transition = 1.0f;
-        Music.state = MUSIC_PLAYBACK_ACTIVE;
-    clear_music_flags:
         Music.requested_track = -1;
         Music.pause_requested = false;
         Music.restore_requested = false;
@@ -7950,13 +7933,7 @@ extern "C" void SoundUpdate(float frame_time) {
             } else {
                 if (NuSound3GetStereoStreamStatus(1 - Music.primary_stream) == NUSOUND_STEREO_STREAM_FINISHED) {
                     Music.resume_frames = 0;
-                } else {
-                    if (Music.resume_frames <= 0x3f) {
-                        ++Music.resume_frames;
-                        if (Music.resume_frames <= 8) {
-                            goto update_secondary_stream;
-                        }
-                    }
+                } else if (Music.resume_frames > 0x3f || ++Music.resume_frames > 8) {
                     if (Music.current_track != -1 && Music.state != MUSIC_PLAYBACK_DUAL_STREAM_PENDING &&
                         NuSound3GetStereoStreamStatus(Music.primary_stream) != NUSOUND_STEREO_STREAM_FINISHED &&
                         !Music.pause_requested) {
@@ -7979,7 +7956,6 @@ extern "C" void SoundUpdate(float frame_time) {
                 }
             }
 
-        update_secondary_stream:
             UpdateSecondaryMusicStream();
             return;
         }
@@ -8480,7 +8456,6 @@ void AddChunkControlToStack(debris_chunk_control_s *control, debris_chunk_contro
 
 extern "C" {
     void DebReAlloc2(debkeydatatype_s *key) {
-        typedef dma_particle_chunk_s *__attribute__((may_alias)) DebChunkPtr;
         debinftype *effect = debtab[key->effect_index];
         const i32 old_chunk_count = key->allocated_chunk_count;
         const i32 requested_chunk_count = key->previous_allocated_chunk_count;
@@ -8500,14 +8475,10 @@ extern "C" {
                 const i32 particles_per_chunk = 32;
                 for (i32 i = 0; i < additional_chunks; ++i) {
                     dma_particle_chunk_s *chunk = free_chunks[free_chunk_count + i];
-                    ((DebChunkPtr *)key->particle_chunks)[old_chunk_count + i] = chunk;
+                    key->particle_chunks[old_chunk_count + i] = chunk;
                     for (i32 particle_index = 0; particle_index < particles_per_chunk; ++particle_index) {
-                        ((DebChunkPtr *)key->particle_chunks)[old_chunk_count + i]
-                            ->particles[particle_index]
-                            .start_time = 0.0f;
-                        ((DebChunkPtr *)key->particle_chunks)[old_chunk_count + i]
-                            ->particles[particle_index]
-                            .inverse_lifetime = 32768.0f;
+                        key->particle_chunks[old_chunk_count + i]->particles[particle_index].start_time = 0.0f;
+                        key->particle_chunks[old_chunk_count + i]->particles[particle_index].inverse_lifetime = 32768.0f;
                     }
                 }
 
@@ -8548,14 +8519,10 @@ extern "C" {
                 const i32 particles_per_chunk = 12;
                 for (i32 i = 0; i < additional_chunks; ++i) {
                     dma_particle_chunk_s *chunk = free_chunks[free_chunk_count + i];
-                    ((DebChunkPtr *)key->particle_chunks)[old_chunk_count + i] = chunk;
+                    key->particle_chunks[old_chunk_count + i] = chunk;
                     for (i32 particle_index = 0; particle_index < particles_per_chunk; ++particle_index) {
-                        ((DebChunkPtr *)key->particle_chunks)[old_chunk_count + i]
-                            ->particles[particle_index]
-                            .start_time = 0.0f;
-                        ((DebChunkPtr *)key->particle_chunks)[old_chunk_count + i]
-                            ->particles[particle_index]
-                            .inverse_lifetime = 32768.0f;
+                        key->particle_chunks[old_chunk_count + i]->particles[particle_index].start_time = 0.0f;
+                        key->particle_chunks[old_chunk_count + i]->particles[particle_index].inverse_lifetime = 32768.0f;
                     }
                 }
 
@@ -9145,10 +9112,8 @@ void DebFreeChunksInstantly(i32 *handle) {
         }
     }
 
-    // Retail clears the chunk slots as pointer-sized integers, so *handle is re-read
-    // after each store.
     for (i32 i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i) {
-        *reinterpret_cast<isize *>(&debkeydata[*handle].particle_chunks[i]) = 0;
+        debkeydata[*handle].particle_chunks[i] = NULL;
     }
     debkeydata[*handle].particle_count = 0;
     debkeydata[*handle].allocated_chunk_count = 0;
@@ -9607,10 +9572,8 @@ extern "C" {
         }
         if (linked == 0)
             RemoveDebrisEffectFromStack(&debkeydata[*handle]);
-        // Retail clears the chunk slots as pointer-sized integers, so *handle is re-read
-        // after each store.
         for (i32 i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i)
-            *reinterpret_cast<isize *>(&debkeydata[*handle].particle_chunks[i]) = 0;
+            debkeydata[*handle].particle_chunks[i] = NULL;
         debkeydata[*handle].allocated_chunk_count = 0;
         debkeydata[*handle].effect_index = 0;
         debkeydata[*handle].allocation_index = -1;
@@ -9676,9 +9639,11 @@ extern "C" {
             }
         }
 
-        const f32 thinning = forced_debris_thinning == 0
-                                 ? (effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level)
-                                 : debris_thinning_level;
+        f32 thinning;
+        if (forced_debris_thinning != 0)
+            thinning = debris_thinning_level;
+        else
+            thinning = effect->thinning < debris_thinning_level ? effect->thinning : debris_thinning_level;
         const f32 emission_rate = NuFdiv(static_cast<f32>(count), thinning);
         const f32 emission_interval = NuFdiv(1.0f, emission_rate);
 
@@ -9717,54 +9682,47 @@ extern "C" {
 
         i32 particle_key_slot = -1;
         debkeydatatype_s *key = NULL;
-        i32 new_key_index;
+        bool allocate_key = false;
 
         for (i32 slot = 0; slot < 8; ++slot) {
             if (effect->particle_keys[slot] == -1) {
                 if (freedebkeyptr < maxdebkeys) {
                     particle_key_slot = slot;
-                    goto allocate_debris_key;
+                    allocate_key = true;
+                    break;
                 }
             } else {
                 key = &debkeydata[effect->particle_keys[slot]];
                 if (effect->particle_type == 7) {
                     if (key->particle_count + particle_count <= 0x180) {
                         particle_key_slot = slot;
-                        goto debris_key_found;
+                        break;
                     }
                 } else if (key->particle_count + particle_count <= 0x400) {
                     particle_key_slot = slot;
-                    goto debris_key_found;
+                    break;
                 }
             }
         }
-        goto debris_keys_searched;
-
-    allocate_debris_key:
-        new_key_index = DebAlloc();
-        effect->particle_keys[particle_key_slot] = static_cast<i16>(new_key_index);
-        key = &debkeydata[effect->particle_keys[particle_key_slot]];
-        key->effect_index = static_cast<i16>(effect_index);
-        key->generator = gensorttab[static_cast<i8>(effect->generator_type)];
-        key->field_1d4 = 0;
-        key->momentum_adjuster = gencodetab[static_cast<i8>(effect->momentum_adjustment_type)];
-        key->effect_orientation = *particle_orientation;
-        key->effect_orientation.m30 = 0.0f;
-        key->effect_orientation.m31 = 0.0f;
-        key->effect_orientation.m32 = 0.0f;
-        DebrisEmitterPos(effect->particle_keys[particle_key_slot], 0.0f, 0.0f, 0.0f);
-        key->timed_flags = timed_flags;
-        key->render_priority = render_priority;
-
-    debris_keys_searched:
-        if (key == NULL) {
+        if (allocate_key) {
+            const i32 new_key_index = DebAlloc();
+            effect->particle_keys[particle_key_slot] = static_cast<i16>(new_key_index);
+            key = &debkeydata[effect->particle_keys[particle_key_slot]];
+            key->effect_index = static_cast<i16>(effect_index);
+            key->generator = gensorttab[static_cast<i8>(effect->generator_type)];
+            key->field_1d4 = 0;
+            key->momentum_adjuster = gencodetab[static_cast<i8>(effect->momentum_adjustment_type)];
+            key->effect_orientation = *particle_orientation;
+            key->effect_orientation.m30 = 0.0f;
+            key->effect_orientation.m31 = 0.0f;
+            key->effect_orientation.m32 = 0.0f;
+            DebrisEmitterPos(effect->particle_keys[particle_key_slot], 0.0f, 0.0f, 0.0f);
+            key->timed_flags = timed_flags;
+            key->render_priority = render_priority;
+        } else if (key == NULL) {
             return;
         }
 
-    debris_key_found:
-
-        // DMA particle words are written through an alias-everything type, so retail reloads the chunk pointer.
-        typedef f32 __attribute__((may_alias)) dma_word_f32;
         const i32 required_particles = key->particle_count + particle_count;
 
 #define GROW_DEBRIS_CHUNKS(width, free_count, capacity, free_list)                                                     \
@@ -9784,11 +9742,8 @@ extern "C" {
             for (i32 i = 0; i < new_chunk_count; ++i) {                                                                \
                 key->particle_chunks[allocated_chunks + i] = free_list[first_free_chunk + i];                          \
                 for (i32 particle = 0; particle < width; ++particle) {                                                 \
-                    *(dma_word_f32 *)&key->particle_chunks[allocated_chunks + i]->particles[particle].start_time =     \
-                        0.0f;                                                                                          \
-                    *(dma_word_f32 *)&key->particle_chunks[allocated_chunks + i]                                       \
-                         ->particles[particle]                                                                         \
-                         .inverse_lifetime = 32768.0f;                                                                 \
+                    key->particle_chunks[allocated_chunks + i]->particles[particle].start_time = 0.0f;                 \
+                    key->particle_chunks[allocated_chunks + i]->particles[particle].inverse_lifetime = 32768.0f;       \
                 }                                                                                                      \
             }                                                                                                          \
             free_count = first_free_chunk + new_chunk_count;                                                           \
@@ -10363,9 +10318,9 @@ void DebrisProcessControlChunks(i32 panel_time) {
             }
 
             for (i32 i = chunk_index; i < control->owner->allocated_chunk_count - 1; ++i) {
-                ((void **)control->owner->particle_chunks)[i] = ((void **)control->owner->particle_chunks)[i + 1];
+                control->owner->particle_chunks[i] = control->owner->particle_chunks[i + 1];
             }
-            (*(void *(*)[32])control->owner->particle_chunks)[control->owner->allocated_chunk_count - 1] = NULL;
+            control->owner->particle_chunks[control->owner->allocated_chunk_count - 1] = NULL;
             --control->owner->previous_allocated_chunk_count;
             --control->owner->controlled_chunk_count;
             --control->owner->allocated_chunk_count;
@@ -10545,18 +10500,17 @@ void DebrisTimeSlip(i32 group) {
         key->emission_time -= 800.0f;
         key->previous_emission_time -= 800.0f;
         key->field_1e4 -= 800.0f;
-        typedef f32 __attribute__((may_alias)) af32;
         for (i32 chunk = 0; chunk < 32; ++chunk) {
             if (key->particle_chunks[chunk] == NULL)
                 continue;
             switch (type != 7) {
                 case 1:
                     for (i32 particle = 0; particle < 32; ++particle)
-                        *(af32 *)&key->particle_chunks[chunk]->particles[particle].start_time -= 800.0f;
+                        key->particle_chunks[chunk]->particles[particle].start_time -= 800.0f;
                     break;
                 default:
                     for (i32 particle = 0; particle < 12; ++particle)
-                        *(af32 *)&key->particle_chunks[chunk]->particles[particle].start_time -= 800.0f;
+                        key->particle_chunks[chunk]->particles[particle].start_time -= 800.0f;
             }
         }
     }
