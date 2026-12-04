@@ -9537,19 +9537,16 @@ static AIPATHCNX *GetNextConnection(const AIPACKET *packet, i32 *direction) {
     if ((static_cast<u64>(static_cast<u16>(node->route_membership_mask)) >> route_index & 1) == 0) {
         return NULL;
     }
-    if ((static_cast<u64>(static_cast<u16>(node->route_boundary_mask)) >> route_index & 1) != 0) {
-        if (connection == NULL) {
-            return NULL;
-        }
-        if ((static_cast<u64>(connection->route_mask) >> route_index & 1) == 0) {
-            return connection;
-        }
+    if ((static_cast<u64>(static_cast<u16>(node->route_boundary_mask)) >> route_index & 1) != 0 &&
+        (connection == NULL || (static_cast<u64>(connection->route_mask) >> route_index & 1) == 0)) {
+        return connection;
     }
     AIPATHROUTE *route = &path->routes[route_index];
-    i32 next_node = destination;
-    if ((static_cast<u64>(static_cast<u16>(path->nodes[destination].route_membership_mask)) >> route_index & 1) == 0) {
+    if ((static_cast<u64>(static_cast<u16>(path->nodes[destination].route_membership_mask)) >> route_index & 1) != 0) {
+        connection_index = route->route_nodes[route->node_routes[node_index]][route->node_routes[destination]];
+    } else {
         f32 nearest = FLT_MAX;
-        next_node = 0;
+        i32 next_node = 0;
         for (i32 index = 0; index < route->exit_node_count; ++index) {
             f32 first = AIPathNodeDistanceToPathNode(packet->path_info.path, node_index, route->exit_nodes[index],
                                                      packet->current_route, 0);
@@ -9565,9 +9562,9 @@ static AIPATHCNX *GetNextConnection(const AIPACKET *packet, i32 *direction) {
         if (nearest == FLT_MAX) {
             return NULL;
         }
+        connection_index = route->route_nodes[route->node_routes[node_index]][route->node_routes[next_node]];
     }
     connection = NULL;
-    connection_index = route->route_nodes[route->node_routes[node_index]][route->node_routes[next_node]];
     if (connection_index < node->connection_count) {
         connection = node->connections[connection_index];
         *direction = connection->node_indices[0] != node_index;
