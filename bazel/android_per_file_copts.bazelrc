@@ -294,7 +294,6 @@ build:target --per_file_copt=^src/nu2api/nucore/hashedkey\.cpp$@-O2
 build:target --per_file_copt=^src/nu2api/nucore/NuThreadManager\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nucore/NuVirtualTouchDevice\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nucore/unref\.cpp$@-O3
-build:target --per_file_copt=^src/nu2api/nucore/nucore_plain\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nu3d/android/nuframebuffer_android\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nucore/nucore\.cpp$@-O2
 build:target --per_file_copt=^src/nu2api/nucore/nucore\.cpp$@-ftree-slp-vectorize
