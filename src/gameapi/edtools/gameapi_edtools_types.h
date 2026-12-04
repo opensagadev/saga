@@ -302,12 +302,7 @@ struct EdFloatControl : EdValueControl<f32> {
     ~EdFloatControl() override;
     static void operator delete(void *);
 };
-template <> void EdValueControl<f32>::AddMenuItem(eduimenu_s *, EdRef *, void *);
-template <> EdValueControl<f32>::~EdValueControl();
 template <> void EdValueControl<f32>::operator delete(void *);
-template <> void EdValueControl<f32>::Refresh();
-template <> void EdValueControl<f32>::cbButton(eduimenu_s *, eduiitem_s *, u32);
-template <> void EdValueControl<f32>::cbChanged(eduimenu_s *, eduiitem_s *, u32);
 DECOMP_ASSERT(sizeof(void *) != 4 || sizeof(EdFloatControl) == 0x20, "EdFloatControl 32-bit size");
 struct EdDefunctListEntry {
     EdDefunctListEntry *next;
