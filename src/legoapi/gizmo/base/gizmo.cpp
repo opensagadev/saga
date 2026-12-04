@@ -805,31 +805,35 @@ GIZMO *GizmoFindByName(GIZMOSYS *gizmo_sys, i32 type_id, char *name) {
         return NULL;
     }
 
+    GIZMOTYPE *type;
+    GIZMOSET *set;
+    GIZMO *gizmo;
+    i32 i;
     if (type_id >= 0 && type_id <= gizmotypes->count) {
-        GIZMOTYPE &type = gizmotypes->types[type_id];
-        GIZMOSET &set = gizmo_sys->sets[type_id];
-        if (type.fns.get_gizmo_name_fn == NULL) {
+        type = &gizmotypes->types[type_id];
+        set = &gizmo_sys->sets[type_id];
+        if (type->fns.get_gizmo_name_fn == NULL) {
             return NULL;
         }
 
-        GIZMO *gizmo = set.gizmos;
-        for (i32 i = 0; i < set.count; ++i, ++gizmo) {
-            if (NuStrICmp(type.fns.get_gizmo_name_fn(gizmo), name) == 0) {
+        gizmo = set->gizmos;
+        for (i = 0; i < set->count; ++i, ++gizmo) {
+            if (NuStrICmp(type->fns.get_gizmo_name_fn(gizmo), name) == 0) {
                 return gizmo;
             }
         }
         return NULL;
     }
 
-    GIZMOTYPE *type = gizmotypes->types;
-    GIZMOSET *set = gizmo_sys->sets;
+    type = gizmotypes->types;
+    set = gizmo_sys->sets;
     for (i32 type_index = 0; type_index < gizmotypes->count; ++type_index, ++type, ++set) {
         if (type->fns.get_gizmo_name_fn == NULL) {
             continue;
         }
 
-        GIZMO *gizmo = set->gizmos;
-        for (i32 gizmo_index = 0; gizmo_index < set->count; ++gizmo_index, ++gizmo) {
+        gizmo = set->gizmos;
+        for (i = 0; i < set->count; ++i, ++gizmo) {
             if (NuStrICmp(type->fns.get_gizmo_name_fn(gizmo), name) == 0) {
                 return gizmo;
             }
@@ -955,7 +959,7 @@ NUVEC *GizmoGetPos(GIZMOSYS_s *, GIZMO_s *gizmo) {
 }
 
 i32 GizmoGetGizmosUsingSpecial(GIZMOSYS *gizmo_sys, void *world, GIZMO **result, i32 result_capacity, char *name) {
-    if (gizmo_sys == NULL || gizmotypes == NULL || result == NULL || gizmotypes->count <= 0 || result_capacity <= 0) {
+    if (gizmo_sys == NULL || gizmotypes == NULL || result == NULL) {
         return 0;
     }
 
