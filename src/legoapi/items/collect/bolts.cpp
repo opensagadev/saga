@@ -1274,42 +1274,39 @@ void Bolt_HitGameObjectRC(NetMessage &message) {
             NewBlockAction(object);
         GameAudio_PlaySfx(42, &points[hit], 0, 0);
         addbolt_nosfx = 1;
-        if ((LEGOCONTEXT_BLOCK == -1 || object->character_context != LEGOCONTEXT_BLOCK) && !deflect &&
-            !(bolt->time >= 0.1f))
-            goto finish;
-        NUVEC direction;
-        if (bolt->owner != NULL && (bolt->owner->apiobj.flags_low & 1) != 0)
-            CalculateInterceptVector(&points[hit], &bolt->owner->apiobj.collision_position,
-                                     &bolt->owner->apiobj.velocity, bolt->speed, &direction, NULL);
-        else
-            NuVecSub(&direction, &bolt->previous_position, &points[hit]);
-        FindAnglesXY(&direction, NULL, NULL);
-        if (((bolt->flags & 0x40) == 0 || deflect) && object->apiobj.player_controlled &&
-            ((LEGOCONTEXT_BLOCK != -1 && object->character_context == LEGOCONTEXT_BLOCK) || cheat_deflect) &&
-            (object->apiobj.character_data->model_flags & 8) != 0) {
-            if (bolt->owner == NULL || (bolt->owner->apiobj.flags_low & 1) == 0 ||
-                ((bolt->owner->apiobj.field_0x1f8 & 0x1001) == 0x1001 && bolt->owner->apiobj.field_0x287 == 0))
-                goto reflected;
+        if ((LEGOCONTEXT_BLOCK != -1 && object->character_context == LEGOCONTEXT_BLOCK) || deflect ||
+            bolt->time >= 0.1f) {
+            NUVEC direction;
+            if (bolt->owner != NULL && (bolt->owner->apiobj.flags_low & 1) != 0)
+                CalculateInterceptVector(&points[hit], &bolt->owner->apiobj.collision_position,
+                                         &bolt->owner->apiobj.velocity, bolt->speed, &direction, NULL);
+            else
+                NuVecSub(&direction, &bolt->previous_position, &points[hit]);
+            FindAnglesXY(&direction, NULL, NULL);
+            if (!(((bolt->flags & 0x40) == 0 || deflect) && object->apiobj.player_controlled &&
+                  ((LEGOCONTEXT_BLOCK != -1 && object->character_context == LEGOCONTEXT_BLOCK) || cheat_deflect) &&
+                  (object->apiobj.character_data->model_flags & 8) != 0 &&
+                  (bolt->owner == NULL || (bolt->owner->apiobj.flags_low & 1) == 0 ||
+                   ((bolt->owner->apiobj.field_0x1f8 & 0x1001) == 0x1001 && bolt->owner->apiobj.field_0x287 == 0))) &&
+                !TouchHacks::TouchControlsActive) {
+                temp_yrot += static_cast<i32>((qrand() * (1.0f / 65535.0f)) * 16384.0f - 8192.0f);
+                i_temp_xrot += static_cast<i32>((qrand() * (1.0f / 65535.0f)) * 16384.0f - 5461.0f);
+                if (i_temp_xrot < -8192)
+                    i_temp_xrot = -8192;
+                else if (i_temp_xrot > 8192)
+                    i_temp_xrot = 8192;
+                temp_xrot = i_temp_xrot;
+            }
+            NewBuzz(object->pad_gamepad->pad, 0.1f, 0);
+            NUMTX matrix;
+            NUANGVEC angles;
+            angles.y = static_cast<u16>(temp_yrot);
+            angles.x = static_cast<u16>(temp_xrot);
+            NuMtxSetRotationXYVU0(&matrix, &angles);
+            BOLT_s *reflected_bolt = Bolt_Add(object, &points[hit], &matrix, bolt->type_id, 0);
+            if (reflected_bolt != NULL)
+                reflected_bolt->flags |= 0x10000000;
         }
-        if (!TouchHacks::TouchControlsActive) {
-            temp_yrot += static_cast<i32>((qrand() * (1.0f / 65535.0f)) * 16384.0f - 8192.0f);
-            i_temp_xrot += static_cast<i32>((qrand() * (1.0f / 65535.0f)) * 16384.0f - 5461.0f);
-            if (i_temp_xrot < -8192)
-                i_temp_xrot = -8192;
-            else if (i_temp_xrot > 8192)
-                i_temp_xrot = 8192;
-            temp_xrot = i_temp_xrot;
-        }
-    reflected:
-        NewBuzz(object->pad_gamepad->pad, 0.1f, 0);
-        NUMTX matrix;
-        NUANGVEC angles;
-        angles.y = static_cast<u16>(temp_yrot);
-        angles.x = static_cast<u16>(temp_xrot);
-        NuMtxSetRotationXYVU0(&matrix, &angles);
-        BOLT_s *reflected_bolt = Bolt_Add(object, &points[hit], &matrix, bolt->type_id, 0);
-        if (reflected_bolt != NULL)
-            reflected_bolt->flags |= 0x10000000;
     } else {
         if (object->field_0xd24 == 1.0f ||
             ((object->apiobj.character_data->game_character->flags_094[3] & 4) != 0 && VehicleArea != 0 &&
@@ -1353,26 +1350,24 @@ void Bolt_HitGameObjectRC(NetMessage &message) {
             }
             Bolt_PlayHitSfx(bolt);
             GameObject_s *owner = bolt->owner;
-            if (owner != NULL && (owner->apiobj.flags_low & 1) != 0 && ((owner->apiobj.flags_low & 0x80) == 0) &&
-                (owner->apiobj.field_0x1f4 & 1) != 0 &&
-                ((owner->apiobj.field_0x1f4 ^ object->apiobj.field_0x1f4) & 1) == 0)
-                goto owner_feedback;
-            objhitobj_bolt = bolt;
-            ObjHitObj(owner, object, damage, bolt->hit_flags, 0, 0);
-            if ((bolt->flags & 0x800000) != 0 && (CInfo[object->character_context].flags & 0x10000000) == 0 &&
-                (CInfo[object->character_context].flags & 0x8000) == 0 &&
-                (object->apiobj.character_data->model_flags & 0x10) != 0 && LEGOACT_DEACTIVATED != -1 &&
-                object->apiobj.character_model->model_data_b[LEGOACT_DEACTIVATED] != NULL) {
-                DeactivatePlayer(object, DEACTIVATEDTIME, NULL);
-                if (bolt->owner != NULL)
-                    NewBuzz(bolt->owner->pad_gamepad->pad, 0.1f, 0);
+            if (owner == NULL || (owner->apiobj.flags_low & 1) == 0 || ((owner->apiobj.flags_low & 0x80) != 0) ||
+                (owner->apiobj.field_0x1f4 & 1) == 0 ||
+                ((owner->apiobj.field_0x1f4 ^ object->apiobj.field_0x1f4) & 1) != 0) {
+                objhitobj_bolt = bolt;
+                ObjHitObj(owner, object, damage, bolt->hit_flags, 0, 0);
+                if ((bolt->flags & 0x800000) != 0 && (CInfo[object->character_context].flags & 0x10000000) == 0 &&
+                    (CInfo[object->character_context].flags & 0x8000) == 0 &&
+                    (object->apiobj.character_data->model_flags & 0x10) != 0 && LEGOACT_DEACTIVATED != -1 &&
+                    object->apiobj.character_model->model_data_b[LEGOACT_DEACTIVATED] != NULL) {
+                    DeactivatePlayer(object, DEACTIVATEDTIME, NULL);
+                    if (bolt->owner != NULL)
+                        NewBuzz(bolt->owner->pad_gamepad->pad, 0.1f, 0);
+                }
             }
-        owner_feedback:
             if (bolt->owner != NULL && bolt->owner->pad_gamepad != NULL)
                 NewRumble(bolt->owner->pad_gamepad->pad, 0.7f, 0);
         }
     }
-finish:
     if (object->apiobj.field_0x287 == 0 && !object->apiobj.flags_low_bit1) {
         f32 amount = object->apiobj.character_data->game_character->walk_speed;
         if (object->apiobj.scaled_radius > 1.0f)
