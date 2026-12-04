@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.67415,
+    "fuzzy_match_percent": 87.675285,
     "total_code": "4722419",
     "matched_code": "821483",
     "matched_code_percent": 17.395386,
@@ -42114,7 +42114,7 @@
           "address": 1047568,
           "offset": 157600,
           "size": 2198,
-          "match_percent": 98.59228
+          "match_percent": 99.55365
         },
         {
           "name": "_Z22SetPlayerGroupPositionfff",
@@ -67118,7 +67118,7 @@
           "address": 2381584,
           "offset": 1491616,
           "size": 4613,
-          "match_percent": 98.64706
+          "match_percent": 99.34007
         },
         {
           "name": "_Z17GetShopCamLookPosP7nuvec_s",
@@ -67142,7 +67142,7 @@
           "address": 2386352,
           "offset": 1496384,
           "size": 347,
-          "match_percent": 99.90909
+          "match_percent": 99.96591
         },
         {
           "name": "_Z14SelectShopItemP10shopitem_si",
@@ -67182,7 +67182,7 @@
           "address": 2391568,
           "offset": 1501600,
           "size": 2909,
-          "match_percent": 76.74039
+          "match_percent": 76.7484
         },
         {
           "name": "_Z10DoShopMenuP6MENU_s",
