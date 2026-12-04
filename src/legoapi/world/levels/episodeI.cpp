@@ -2059,6 +2059,82 @@ void PodSprint_GetIAlongVals(nugspline_s *spline, i16 *out1, i16 *out2) {
     }
 }
 
+static void NewSebulba_SeekSpeed(GameObject_s *object, PODSPRINT_s *ps) {
+    if ((i8)ps->ai_state <= 2) {
+        i8 index = (i8)ps->ai_index;
+        float goal;
+        if (index <= 3)
+            goal = sebulba_goal_ahead_vals[index];
+        else
+            goal = sebulba_goal_ahead_vals[3];
+        i8 socket_index = (i8)object->field_0x661;
+        float base_speed = object->apiobj.character_data->game_character->run_speed;
+        float distance = 0.0f;
+        if (socket_index != -1 && (u8)socket_index == player->field_0x661) {
+            SOCKSYS *sock_sys = WORLD->sock_sys;
+            SOCK *sock = &sock_sys->sock[socket_index];
+            float sock_length = sock->unknown_98;
+            if (player2 != NULL) {
+                float second_distance = MidDistanceFromSockStart(sock_sys, &player2->sock_position);
+                float first_distance = MidDistanceFromSockStart(sock_sys, &player->sock_position);
+                distance = second_distance - first_distance;
+                if (distance > sock_length * 0.5f)
+                    distance -= sock_length;
+                else if (distance < sock_length * -0.5f)
+                    distance += sock_length;
+
+                GameObject_s *lead_player;
+                if (0.0f > goal)
+                    lead_player = distance <= 0.0f ? player2 : player;
+                else
+                    lead_player = distance <= 0.0f ? player : player2;
+
+                float object_distance = MidDistanceFromSockStart(sock_sys, &object->sock_position);
+                float lead_distance = MidDistanceFromSockStart(sock_sys, &lead_player->sock_position);
+                distance = object_distance - lead_distance;
+            } else {
+                float object_distance = MidDistanceFromSockStart(sock_sys, &object->sock_position);
+                float player_distance = MidDistanceFromSockStart(sock_sys, &player->sock_position);
+                distance = object_distance - player_distance;
+            }
+            sock_length = sock->unknown_98;
+            if (distance > sock_length * 0.5f)
+                distance -= sock_length;
+            else if (distance < sock_length * -0.5f)
+                distance += sock_length;
+            distance -= goal;
+            if (distance > 0.0f) {
+                float ratio = distance / (sebulba_fallback_dist - goal);
+                float base = 0.0f;
+                if (ratio > 1.0f)
+                    ratio = 1.0f;
+                else
+                    base = 1.0f - ratio;
+                float target = (sebulba_fallback_speed_mul * ratio + base) * base_speed;
+                object->run_speed_override = SeekValF(object->run_speed_override, target, sebulba_fallback_lerpf);
+                return;
+            }
+        }
+        float ratio = distance / sebulba_catchup_dist;
+        float base = 0.0f;
+        if (!(ratio <= 1.0f))
+            ratio = 1.0f;
+        else
+            base = 1.0f - ratio;
+        float target = (sebulba_catchup_speed_mul * ratio + base) * base_speed;
+        object->run_speed_override = SeekValF(object->run_speed_override, target, sebulba_catchup_lerpf);
+    } else {
+        float base_speed = object->apiobj.character_data->game_character->run_speed;
+        float target = base_speed;
+        if (ps->max_speed_msg != NULL && ps->min_speed_msg != NULL && ps->speed_step_msg != NULL) {
+            float reduced_maximum =
+                ps->max_speed_msg->value - (float)*(i16 *)&ps->pad_0x8c[0] * ps->speed_step_msg->value;
+            target = ps->min_speed_msg->value > reduced_maximum ? ps->min_speed_msg->value : reduced_maximum;
+        }
+        object->run_speed_override = SeekValF(object->run_speed_override, target, 5.0f);
+    }
+}
+
 i32 Action_NewSebulba(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **, i32, i32 first_time, float) {
     if (packet == NULL || packet->owner == NULL || packet->owner->apiobj.objptr == NULL)
         return 1;
@@ -2070,94 +2146,14 @@ i32 Action_NewSebulba(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char *
         object->movement_spline_offset.y = 0.0f;
     }
 
-    if (ps->speed > 0.0f) {
+    if (ps->speed > 0.0f)
         object->run_speed_override = 0.0f;
-    } else {
-        if ((i8)ps->ai_state <= 2) {
-            i8 index = (i8)ps->ai_index;
-            float goal;
-            if (index <= 3)
-                goal = sebulba_goal_ahead_vals[index];
-            else
-                goal = sebulba_goal_ahead_vals[3];
-            i8 socket_index = (i8)object->field_0x661;
-            float base_speed = object->apiobj.character_data->game_character->run_speed;
-            float distance = 0.0f;
-            if (socket_index == -1 || (u8)socket_index != player->field_0x661)
-                goto catchup;
-
-            {
-                SOCKSYS *sock_sys = WORLD->sock_sys;
-                SOCK *sock = &sock_sys->sock[socket_index];
-                float sock_length = sock->unknown_98;
-                if (player2 != NULL) {
-                    float second_distance = MidDistanceFromSockStart(sock_sys, &player2->sock_position);
-                    float first_distance = MidDistanceFromSockStart(sock_sys, &player->sock_position);
-                    distance = second_distance - first_distance;
-                    if (distance > sock_length * 0.5f)
-                        distance -= sock_length;
-                    else if (distance < sock_length * -0.5f)
-                        distance += sock_length;
-
-                    GameObject_s *lead_player;
-                    if (0.0f > goal)
-                        lead_player = distance <= 0.0f ? player2 : player;
-                    else
-                        lead_player = distance <= 0.0f ? player : player2;
-
-                    float object_distance = MidDistanceFromSockStart(sock_sys, &object->sock_position);
-                    float lead_distance = MidDistanceFromSockStart(sock_sys, &lead_player->sock_position);
-                    distance = object_distance - lead_distance;
-                } else {
-                    float object_distance = MidDistanceFromSockStart(sock_sys, &object->sock_position);
-                    float player_distance = MidDistanceFromSockStart(sock_sys, &player->sock_position);
-                    distance = object_distance - player_distance;
-                }
-                sock_length = sock->unknown_98;
-                if (distance > sock_length * 0.5f)
-                    distance -= sock_length;
-                else if (distance < sock_length * -0.5f)
-                    distance += sock_length;
-                distance -= goal;
-                if (distance > 0.0f) {
-                    float ratio = distance / (sebulba_fallback_dist - goal);
-                    float base = 0.0f;
-                    if (ratio > 1.0f)
-                        ratio = 1.0f;
-                    else
-                        base = 1.0f - ratio;
-                    float target = (sebulba_fallback_speed_mul * ratio + base) * base_speed;
-                    object->run_speed_override = SeekValF(object->run_speed_override, target, sebulba_fallback_lerpf);
-                    goto done;
-                }
-            }
-
-        catchup: {
-            float ratio = distance / sebulba_catchup_dist;
-            float base = 0.0f;
-            if (!(ratio <= 1.0f))
-                ratio = 1.0f;
-            else
-                base = 1.0f - ratio;
-            float target = (sebulba_catchup_speed_mul * ratio + base) * base_speed;
-            object->run_speed_override = SeekValF(object->run_speed_override, target, sebulba_catchup_lerpf);
-        }
-        } else {
-            float base_speed = object->apiobj.character_data->game_character->run_speed;
-            float target = base_speed;
-            if (ps->max_speed_msg != NULL && ps->min_speed_msg != NULL && ps->speed_step_msg != NULL) {
-                float reduced_maximum =
-                    ps->max_speed_msg->value - (float)*(i16 *)&ps->pad_0x8c[0] * ps->speed_step_msg->value;
-                target = ps->min_speed_msg->value > reduced_maximum ? ps->min_speed_msg->value : reduced_maximum;
-            }
-            object->run_speed_override = SeekValF(object->run_speed_override, target, 5.0f);
-        }
-    }
-done:
+    else
+        NewSebulba_SeekSpeed(object, ps);
     if (object->movement_spline_finished != 0 && (ps->flags & 4) == 0) {
-        if (Player[0] != NULL && (i8)Player[0]->apiobj.field_0x1f8 < 0)
+        if (Player[0] != NULL && Player[0]->apiobj.player_controlled)
             LoseCoins(Player[0], 1);
-        if (Player[1] != NULL && (i8)Player[1]->apiobj.field_0x1f8 < 0)
+        if (Player[1] != NULL && Player[1]->apiobj.player_controlled)
             LoseCoins(Player[1], 1);
         ps->flags |= 4;
         ResetLevel(WORLD, "Ep1_Podsprint_OutOfTime", 1);
