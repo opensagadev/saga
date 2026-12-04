@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.51258,
+    "fuzzy_match_percent": 86.54824,
     "total_code": "4722419",
     "matched_code": "782882",
     "matched_code_percent": 16.577988,
@@ -92443,7 +92443,7 @@
           "address": 2874720,
           "offset": 1984752,
           "size": 5389,
-          "match_percent": 45.787537
+          "match_percent": 49.898018
         },
         {
           "name": "_Z34ANI_SimpleAni3PlayerV4Joint_Quat3WP17ani3_animheader_sfP12nuanimbuff_sii",
@@ -92459,7 +92459,7 @@
           "address": 2885248,
           "offset": 1995280,
           "size": 4431,
-          "match_percent": 54.60133
+          "match_percent": 60.15947
         },
         {
           "name": "ANI_SimpleAni3PlayerV4Joint",
@@ -92475,7 +92475,7 @@
           "address": 2891808,
           "offset": 2001840,
           "size": 5155,
-          "match_percent": 51.166508
+          "match_percent": 53.104664
         },
         {
           "name": "_Z40ANI_SimpleAni3PlayerV4Joint_Blend_Quat3WP17ani3_animheader_sfP12nuanimbuff_sfiiP7nuvec_s",
@@ -92483,7 +92483,7 @@
           "address": 2896976,
           "offset": 2007008,
           "size": 5110,
-          "match_percent": 39.41714
+          "match_percent": 40.11714
         },
         {
           "name": "ANI_SimpleAni3PlayerV4Joint_Blend_EulerQuat",
@@ -92491,7 +92491,7 @@
           "address": 2902096,
           "offset": 2012128,
           "size": 4732,
-          "match_percent": 48.694897
+          "match_percent": 49.694897
         },
         {
           "name": "ANI_SimpleAni3PlayerV4Joint_Blend",
@@ -92499,7 +92499,7 @@
           "address": 2906832,
           "offset": 2016864,
           "size": 2692,
-          "match_percent": 48.504425
+          "match_percent": 56.83186
         },
         {
           "name": "NuAnimBuffAccumulate_3",
@@ -93771,7 +93771,7 @@
           "address": 2932768,
           "offset": 2042800,
           "size": 2235,
-          "match_percent": 45.506744
+          "match_percent": 46.368015
         },
         {
           "name": "NuTexAnimSetSignals",
@@ -95843,7 +95843,7 @@
           "address": 3010896,
           "offset": 2120928,
           "size": 3068,
-          "match_percent": 61.608383
+          "match_percent": 61.5
         },
         {
           "name": "NuRndrSphereEx",
@@ -95867,7 +95867,7 @@
           "address": 3015792,
           "offset": 2125824,
           "size": 1850,
-          "match_percent": 98.508286
+          "match_percent": 99.86188
         },
         {
           "name": "NuVisiEvaluate",
@@ -96539,7 +96539,7 @@
           "address": 3071776,
           "offset": 2181808,
           "size": 887,
-          "match_percent": 79.51915
+          "match_percent": 78.62128
         },
         {
           "name": "NuDisplayListDrawAll",
@@ -96915,7 +96915,7 @@
           "address": 3093312,
           "offset": 2203344,
           "size": 3273,
-          "match_percent": 48.898438
+          "match_percent": 76.10677
         },
         {
           "name": "NuDisplaySceneRndr",
@@ -97227,7 +97227,7 @@
           "address": 3121072,
           "offset": 2231104,
           "size": 833,
-          "match_percent": 67.62666
+          "match_percent": 53.875557
         },
         {
           "name": "NuTexGetNative",
