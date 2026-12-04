@@ -555,8 +555,8 @@ void Text_InsertCommasIntoNumber(char *number, char *text, i32 length) {
 }
 
 void Text_MakeScore(u32 score, char *text) {
-    char digits[80];
-    char *end = &digits[79];
+    char digits[64];
+    char *end = &digits[63];
     *end = '\0';
 
     char *first = end - 1;
