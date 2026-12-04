@@ -8877,8 +8877,8 @@ static i32 Action_CreateSplineCreatures(AISYS_s *system, AISCRIPTPROCESS_s *proc
         if (distance != 0.0f) {
             MoveSplinePosition(&object->movement_spline_position, distance);
             NUVEC position, offset;
-            PointAlongSpline(object->movement_spline, object->movement_spline_position.along, &position, &angle, &pitch,
-                             object->movement_spline_position.looping);
+            PointAlongSpline(object->movement_spline, object->movement_spline_position.normalized_position, &position,
+                             &angle, &pitch, object->movement_spline_position.looping);
             object->apiobj.movement_facing_angle = angle;
             object->apiobj.facing_angle = angle;
             object->apiobj.field_0x276 = angle;

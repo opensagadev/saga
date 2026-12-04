@@ -274,7 +274,8 @@ static void SpeederPart_Update(PART_s *part) {
         previous_position = bike->spline_position.position;
         MoveSplinePosition(&bike->spline_position, distance);
         u16 yaw, pitch;
-        PointAlongSpline(bike->spline_position.spline, bike->spline_position.along, &position, &yaw, &pitch, 1);
+        PointAlongSpline(bike->spline_position.spline, bike->spline_position.normalized_position, &position, &yaw,
+                         &pitch, 1);
         yaw -= 0x8000;
         if (distance < 0.0f) {
             yaw += 0x8000;
@@ -1974,8 +1975,8 @@ void KillParts_SpeederBike(ADDPART_s *params, i32, i32, GameObject_s *object) {
             NUVEC position;
             u16 yaw;
             u16 pitch;
-            PointAlongSpline(bikeParts[bike_index].spline_position.spline, bikeParts[bike_index].spline_position.along,
-                             &position, &yaw, &pitch, 1);
+            PointAlongSpline(bikeParts[bike_index].spline_position.spline,
+                             bikeParts[bike_index].spline_position.normalized_position, &position, &yaw, &pitch, 1);
             part->rotation_y = distance < 0.0f ? yaw : yaw - 0x8000;
             part->rotation_x = -pitch;
             part->field_13c = 0;

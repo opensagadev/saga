@@ -2225,8 +2225,8 @@ void MovePlayerSpline(GameObject_s *object) {
     NUVEC position;
     u16 angle;
     u16 pitch;
-    PointAlongSpline(object->movement_spline, object->movement_spline_position.along, &position, &angle, &pitch,
-                     object->movement_spline_position.looping);
+    PointAlongSpline(object->movement_spline, object->movement_spline_position.normalized_position, &position, &angle,
+                     &pitch, object->movement_spline_position.looping);
     if (distance < 0.0f) {
         angle += 0x8000;
         pitch = -pitch;
