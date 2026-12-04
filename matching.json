@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.765526,
+    "fuzzy_match_percent": 86.6314,
     "total_code": "4722419",
-    "matched_code": "767176",
-    "matched_code_percent": 16.245403,
+    "matched_code": "767475",
+    "matched_code_percent": 16.251734,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7551,
-    "matched_functions_percent": 56.103725,
+    "matched_functions": 7553,
+    "matched_functions_percent": 56.118584,
     "total_units": 1
   },
   "text": {
@@ -57155,20 +57155,12 @@
           "match_percent": 100.0
         },
         {
-          "name": "_ZL13GizForces_HitPvP10GIZFORCE_sP7nuvec_sii.isra.3.part.4",
-          "demangled_name": "GizForces_Hit(void*, GIZFORCE_s*, nuvec_s*, int, int) [clone .isra.3] [clone .part.4]",
-          "address": 1863792,
-          "offset": 973824,
-          "size": 403,
-          "match_percent": 89.485146
-        },
-        {
           "name": "_ZL21GizForces_BoltHitPlatPvS_P6BOLT_sPh",
           "demangled_name": "GizForces_BoltHitPlat(void*, void*, BOLT_s*, unsigned char*)",
           "address": 1864208,
           "offset": 974240,
           "size": 301,
-          "match_percent": 92.25
+          "match_percent": 96.92391
         },
         {
           "name": "_ZL17GizForces_BoltHitPvS_S_P7nuvec_sifS1_S1_P6BOLT_sjPh",
@@ -57176,7 +57168,7 @@
           "address": 1864512,
           "offset": 974544,
           "size": 1045,
-          "match_percent": 84.611115
+          "match_percent": 99.92857
         },
         {
           "name": "_ZL23GizForces_StoreProgressPvS_S_",
@@ -59582,15 +59574,7 @@
           "address": 4731536,
           "offset": 3841568,
           "size": 617,
-          "match_percent": 92.39007
-        },
-        {
-          "name": "_ZL12Bolt_HitPlatP6BOLT_sPhP11WORLDINFO_s.isra.38",
-          "demangled_name": "Bolt_HitPlat(BOLT_s*, unsigned char*, WORLDINFO_s*) [clone .isra.38]",
-          "address": 4732160,
-          "offset": 3842192,
-          "size": 576,
-          "match_percent": 68.67911
+          "match_percent": 77.26241
         },
         {
           "name": "_Z20Bolt_HitGameObjectRCR10NetMessage",
@@ -61309,20 +61293,12 @@
           "match_percent": 90.42857
         },
         {
-          "name": "_ZL12Grabber_DropP9GRABBER_sP7nuvec_s.isra.4",
-          "demangled_name": "Grabber_Drop(GRABBER_s*, nuvec_s*) [clone .isra.4]",
-          "address": 2274144,
-          "offset": 1384176,
-          "size": 867,
-          "match_percent": 89.55758
-        },
-        {
           "name": "_Z14Grabber_UpdateP11WORLDINFO_s",
           "demangled_name": "Grabber_Update(WORLDINFO_s*)",
           "address": 2275024,
           "offset": 1385056,
           "size": 7117,
-          "match_percent": 44.98927
+          "match_percent": 45.0
         },
         {
           "name": "_Z12Grabber_DrawP11WORLDINFO_s",
@@ -62257,7 +62233,7 @@
           "address": 4285824,
           "offset": 3395856,
           "size": 784,
-          "match_percent": 93.95288
+          "match_percent": 94.26701
         },
         {
           "name": "_ZL23edpartWorldInstanceMenuP10eduimenu_sP10eduiitem_sj",
@@ -62265,7 +62241,7 @@
           "address": 4286608,
           "offset": 3396640,
           "size": 784,
-          "match_percent": 94.188484
+          "match_percent": 94.26701
         },
         {
           "name": "_ZL16edpartSwitchMenuP10eduimenu_sP10eduiitem_sj",
@@ -62364,14 +62340,6 @@
           "match_percent": 89.46094
         },
         {
-          "name": "_ZL19edpartPartIndexMenuP10eduimenu_sP10eduiitem_sj.isra.12",
-          "demangled_name": "edpartPartIndexMenu(eduimenu_s*, eduiitem_s*, unsigned int) [clone .isra.12]",
-          "address": 4292272,
-          "offset": 3402304,
-          "size": 607,
-          "match_percent": 95.19444
-        },
-        {
           "name": "_ZL24edpartLevelPartIndexMenuP10eduimenu_sP10eduiitem_sj",
           "demangled_name": "edpartLevelPartIndexMenu(eduimenu_s*, eduiitem_s*, unsigned int)",
           "address": 4292880,
@@ -62386,14 +62354,6 @@
           "offset": 3402944,
           "size": 32,
           "match_percent": 100.0
-        },
-        {
-          "name": "_ZL21edpartDebrisIndexMenuP10eduimenu_sP10eduiitem_sj.isra.13",
-          "demangled_name": "edpartDebrisIndexMenu(eduimenu_s*, eduiitem_s*, unsigned int) [clone .isra.13]",
-          "address": 4292944,
-          "offset": 3402976,
-          "size": 740,
-          "match_percent": 86.45055
         },
         {
           "name": "_ZL26edpartLevelDebrisIndexMenuP10eduimenu_sP10eduiitem_sj",
@@ -66108,7 +66068,7 @@
           "address": 2025648,
           "offset": 1135680,
           "size": 1130,
-          "match_percent": 91.969955
+          "match_percent": 91.90558
         },
         {
           "name": "_Z15Fade_LSW_UpdateP14STATUS_STAGE_sP14STATUSPACKET_sf",
@@ -66175,20 +66135,12 @@
           "match_percent": 99.92727
         },
         {
-          "name": "_Z24SuperStoryScore_LSW_DrawP14STATUS_STAGE_sP14STATUSPACKET_si.part.8",
-          "demangled_name": "SuperStoryScore_LSW_Draw(STATUS_STAGE_s*, STATUSPACKET_s*, int) [clone .part.8]",
-          "address": 2028752,
-          "offset": 1138784,
-          "size": 1076,
-          "match_percent": 75.81166
-        },
-        {
           "name": "_Z24SuperStoryScore_LSW_DrawP14STATUS_STAGE_sP14STATUSPACKET_si",
           "demangled_name": "SuperStoryScore_LSW_Draw(STATUS_STAGE_s*, STATUSPACKET_s*, int)",
           "address": 2029840,
           "offset": 1139872,
           "size": 25,
-          "match_percent": 42.5
+          "match_percent": 100.0
         },
         {
           "name": "_Z26SuperStoryScore_LSW_UpdateP14STATUS_STAGE_sP14STATUSPACKET_sf",
@@ -66213,14 +66165,6 @@
           "offset": 1141472,
           "size": 608,
           "match_percent": 99.971634
-        },
-        {
-          "name": "_Z23SuperStoryTime_LSW_DrawP14STATUS_STAGE_sP14STATUSPACKET_si.part.12",
-          "demangled_name": "SuperStoryTime_LSW_Draw(STATUS_STAGE_s*, STATUSPACKET_s*, int) [clone .part.12]",
-          "address": 2032048,
-          "offset": 1142080,
-          "size": 949,
-          "match_percent": 69.951355
         },
         {
           "name": "_Z23SuperStoryTime_LSW_DrawP14STATUS_STAGE_sP14STATUSPACKET_si",
@@ -66303,14 +66247,6 @@
           "match_percent": 73.62019
         },
         {
-          "name": "_Z22LevelComplete_LSW_DrawP14STATUS_STAGE_sP14STATUSPACKET_si.part.27",
-          "demangled_name": "LevelComplete_LSW_Draw(STATUS_STAGE_s*, STATUSPACKET_s*, int) [clone .part.27]",
-          "address": 2039808,
-          "offset": 1149840,
-          "size": 3878,
-          "match_percent": 65.51359
-        },
-        {
           "name": "_Z22getFinishedStatusAlphaP14STATUSPACKET_s",
           "demangled_name": "getFinishedStatusAlpha(STATUSPACKET_s*)",
           "address": 2043696,
@@ -66340,7 +66276,7 @@
           "address": 2044928,
           "offset": 1154960,
           "size": 274,
-          "match_percent": 70.29851
+          "match_percent": 100.0
         },
         {
           "name": "_Z14Coins_LSW_DrawP14STATUS_STAGE_sP14STATUSPACKET_si",
@@ -66356,7 +66292,7 @@
           "address": 2046832,
           "offset": 1156864,
           "size": 1467,
-          "match_percent": 92.46181
+          "match_percent": 92.357635
         },
         {
           "name": "_Z16MiniKit_LSW_DrawP14STATUS_STAGE_sP14STATUSPACKET_si",
@@ -66364,7 +66300,7 @@
           "address": 2048304,
           "offset": 1158336,
           "size": 2863,
-          "match_percent": 72.31424
+          "match_percent": 72.26215
         },
         {
           "name": "_Z24LSW_registerStatusScreenv",
@@ -82463,14 +82399,6 @@
           "match_percent": 99.35294
         },
         {
-          "name": "_ZL16JediBInitLocatorP11WORLDINFO_sP7nuvec_siP11AILOCATOR_sf.isra.5.part.6",
-          "demangled_name": "JediBInitLocator(WORLDINFO_s*, nuvec_s*, int, AILOCATOR_s*, float) [clone .isra.5] [clone .part.6]",
-          "address": 2112848,
-          "offset": 1222880,
-          "size": 570,
-          "match_percent": 99.986115
-        },
-        {
           "name": "_ZL19JediBKilledCallbackP12GameObject_s",
           "demangled_name": "JediBKilledCallback(GameObject_s*)",
           "address": 2113424,
@@ -82516,7 +82444,7 @@
           "address": 2116944,
           "offset": 1226976,
           "size": 1603,
-          "match_percent": 60.785522
+          "match_percent": 99.97319
         },
         {
           "name": "_Z11JediB_ResetP11WORLDINFO_s",
@@ -86183,7 +86111,7 @@
           "address": 1157024,
           "offset": 267056,
           "size": 372,
-          "match_percent": 45.932693
+          "match_percent": 99.97115
         },
         {
           "name": "_ZL19PauseGame_ExtraCodev",
@@ -126495,6 +126423,54 @@
       "match_percent": 0.0
     },
     {
+      "name": "_ZL13GizForces_HitPvP10GIZFORCE_sP7nuvec_sii.isra.3.part.4",
+      "demangled_name": "GizForces_Hit(void*, GIZFORCE_s*, nuvec_s*, int, int) [clone .isra.3] [clone .part.4]",
+      "address": 1863792,
+      "offset": 973824,
+      "size": 403,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_Z24SuperStoryScore_LSW_DrawP14STATUS_STAGE_sP14STATUSPACKET_si.part.8",
+      "demangled_name": "SuperStoryScore_LSW_Draw(STATUS_STAGE_s*, STATUSPACKET_s*, int) [clone .part.8]",
+      "address": 2028752,
+      "offset": 1138784,
+      "size": 1076,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_Z23SuperStoryTime_LSW_DrawP14STATUS_STAGE_sP14STATUSPACKET_si.part.12",
+      "demangled_name": "SuperStoryTime_LSW_Draw(STATUS_STAGE_s*, STATUSPACKET_s*, int) [clone .part.12]",
+      "address": 2032048,
+      "offset": 1142080,
+      "size": 949,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_Z22LevelComplete_LSW_DrawP14STATUS_STAGE_sP14STATUSPACKET_si.part.27",
+      "demangled_name": "LevelComplete_LSW_Draw(STATUS_STAGE_s*, STATUSPACKET_s*, int) [clone .part.27]",
+      "address": 2039808,
+      "offset": 1149840,
+      "size": 3878,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL16JediBInitLocatorP11WORLDINFO_sP7nuvec_siP11AILOCATOR_sf.isra.5.part.6",
+      "demangled_name": "JediBInitLocator(WORLDINFO_s*, nuvec_s*, int, AILOCATOR_s*, float) [clone .isra.5] [clone .part.6]",
+      "address": 2112848,
+      "offset": 1222880,
+      "size": 570,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL12Grabber_DropP9GRABBER_sP7nuvec_s.isra.4",
+      "demangled_name": "Grabber_Drop(GRABBER_s*, nuvec_s*) [clone .isra.4]",
+      "address": 2274144,
+      "offset": 1384176,
+      "size": 867,
+      "match_percent": 0.0
+    },
+    {
       "name": "atexit",
       "demangled_name": "atexit",
       "address": 2454608,
@@ -126612,6 +126588,30 @@
       "address": 3124304,
       "offset": 2234336,
       "size": 838,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL19edpartPartIndexMenuP10eduimenu_sP10eduiitem_sj.isra.12",
+      "demangled_name": "edpartPartIndexMenu(eduimenu_s*, eduiitem_s*, unsigned int) [clone .isra.12]",
+      "address": 4292272,
+      "offset": 3402304,
+      "size": 607,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL21edpartDebrisIndexMenuP10eduimenu_sP10eduiitem_sj.isra.13",
+      "demangled_name": "edpartDebrisIndexMenu(eduimenu_s*, eduiitem_s*, unsigned int) [clone .isra.13]",
+      "address": 4292944,
+      "offset": 3402976,
+      "size": 740,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL12Bolt_HitPlatP6BOLT_sPhP11WORLDINFO_s.isra.38",
+      "demangled_name": "Bolt_HitPlat(BOLT_s*, unsigned char*, WORLDINFO_s*) [clone .isra.38]",
+      "address": 4732160,
+      "offset": 3842192,
+      "size": 576,
       "match_percent": 0.0
     },
     {
@@ -128882,8 +128882,8 @@
   "summary": {
     "bazel_units": 361,
     "functions": 13454,
-    "assigned_functions": 12849,
+    "assigned_functions": 12840,
     "ambiguous_functions": 260,
-    "unassigned_functions": 345
+    "unassigned_functions": 354
   }
 }
