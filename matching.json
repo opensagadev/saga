@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.70727,
+    "fuzzy_match_percent": 86.70981,
     "total_code": "4722419",
-    "matched_code": "786326",
-    "matched_code_percent": 16.650915,
+    "matched_code": "786447",
+    "matched_code_percent": 16.653479,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7650,
-    "matched_functions_percent": 56.839287,
+    "matched_functions": 7651,
+    "matched_functions_percent": 56.84672,
     "total_units": 1
   },
   "text": {
@@ -58226,7 +58226,7 @@
           "address": 3986036,
           "offset": 3096068,
           "size": 121,
-          "match_percent": 97.61905
+          "match_percent": 100.0
         },
         {
           "name": "AnimDuration",
@@ -58274,7 +58274,7 @@
           "address": 3989122,
           "offset": 3099154,
           "size": 142,
-          "match_percent": 86.46512
+          "match_percent": 99.976746
         },
         {
           "name": "ResetMiniAnimPacket",
@@ -58474,7 +58474,7 @@
           "address": 3999075,
           "offset": 3109107,
           "size": 5289,
-          "match_percent": 97.82756
+          "match_percent": 99.68629
         },
         {
           "name": "InModelList",
