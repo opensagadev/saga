@@ -1577,7 +1577,7 @@ extern "C" {
         NuQFntBaseline(edui_font);
         item->y = y;
         item->x = x;
-        eduiDrawRect(x << 4, y << 3, width << 4, 64, item->colours[2 + item->highlighted], uimtls[ui_bgmtl]);
+        eduiDrawRect(x << 4, y << 3, width << 4, 64, item->attr.background[item->highlighted], uimtls[ui_bgmtl]);
         eduiDrawLine((x + 4) << 4, (y << 3) + 32, ((x + width) << 4) - 64, (y << 3) + 32, 0xff000000, uimtls[ui_bgmtl]);
         return 8;
     }
@@ -1588,9 +1588,10 @@ extern "C" {
         i32 baseline = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font));
         item->x = x;
         item->y = y;
-        eduiDrawRect(x << 4, y << 3, width << 4, height << 3, item->colours[2 + item->highlighted], uimtls[ui_bgmtl]);
+        eduiDrawRect(x << 4, y << 3, width << 4, height << 3, item->attr.background[item->highlighted],
+                     uimtls[ui_bgmtl]);
         eduiDrawFontSet(edui_font);
-        eduiSetFontColour(edui_font, item->colours[item->highlighted]);
+        eduiSetFontColour(edui_font, item->attr.text[item->highlighted]);
         if (gradient->change_timer && gradient->selected_stage) {
             eduiFntPrintEx(edui_font, (width + x * 2) << 3, (y << 3) + baseline, 64, "%1.03f",
                                  gradient->selected_stage->time);
@@ -1634,9 +1635,10 @@ extern "C" {
         i32 baseline = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font));
         item->x = x;
         item->y = y;
-        eduiDrawRect(x << 4, y << 3, width << 4, height << 3, item->colours[2 + item->highlighted], uimtls[ui_bgmtl]);
+        eduiDrawRect(x << 4, y << 3, width << 4, height << 3, item->attr.background[item->highlighted],
+                     uimtls[ui_bgmtl]);
         eduiDrawFontSetLikely(edui_font);
-        eduiSetFontColour(edui_font, item->colours[item->highlighted]);
+        eduiSetFontColour(edui_font, item->attr.text[item->highlighted]);
         switch (item->text_alignment) {
         case 16:
             eduiFntPrintEx(edui_font, x << 4, (y << 3) + baseline, 16, item->text);
@@ -1657,9 +1659,9 @@ extern "C" {
         i32 baseline = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font));
         item->x = x;
         item->y = y;
-        eduiDrawRect(x << 4, y << 3, width << 4, height << 4, item->colours[2 + item->highlighted], uimtls[0]);
+        eduiDrawRect(x << 4, y << 3, width << 4, height << 4, item->attr.background[item->highlighted], uimtls[0]);
         eduiDrawFontSet(edui_font);
-        eduiSetFontColour(edui_font, item->colours[item->highlighted]);
+        eduiSetFontColour(edui_font, item->attr.text[item->highlighted]);
         char format[512];
         NuStrCpy(format, item->text);
         NuStrCat(format, slider->format);
@@ -1669,11 +1671,11 @@ extern "C" {
         i32 top = (y + height) << 3;
         f32 span = width;
         i32 marker_x = static_cast<i32>(x + 1 + slider->normalized_value * span) << 4;
-        eduiDrawLine(marker_x, top, marker_x, bottom, item->colours[item->highlighted], uimtls[0]);
+        eduiDrawLine(marker_x, top, marker_x, bottom, item->attr.text[item->highlighted], uimtls[0]);
         marker_x = static_cast<i32>(x + slider->normalized_value * span) << 4;
-        eduiDrawLine(marker_x, top, marker_x, bottom, item->colours[item->highlighted], uimtls[0]);
+        eduiDrawLine(marker_x, top, marker_x, bottom, item->attr.text[item->highlighted], uimtls[0]);
         marker_x = static_cast<i32>(x - 1 + slider->normalized_value * span) << 4;
-        eduiDrawLine(marker_x, top, marker_x, bottom, item->colours[item->highlighted], uimtls[0]);
+        eduiDrawLine(marker_x, top, marker_x, bottom, item->attr.text[item->highlighted], uimtls[0]);
         return height * 2;
     }
 
@@ -1715,9 +1717,9 @@ extern "C" {
         i32 label_y = y + width;
         i32 height = static_cast<i32>(NuQFntHeight(edui_font) * 1.25f) >> 3;
         i32 baseline = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font));
-        eduiDrawRect(left, label_y << 3, span, height << 3, item->colours[2 + item->highlighted], uimtls[ui_bgmtl]);
+        eduiDrawRect(left, label_y << 3, span, height << 3, item->attr.background[item->highlighted], uimtls[ui_bgmtl]);
         eduiDrawFontSet(edui_font);
-        eduiSetFontColour(edui_font, item->colours[item->highlighted]);
+        eduiSetFontColour(edui_font, item->attr.text[item->highlighted]);
         eduiFntPrintEx(edui_font, (x * 2 + width) << 3, (label_y << 3) + baseline, 64, "%1.03f,%1.03f",
                              picker->uv_x[picker->selected_corner] * 256.0f,
                              picker->uv_y[picker->selected_corner] * 256.0f);
@@ -1730,9 +1732,10 @@ extern "C" {
         i32 baseline = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font));
         item->x = x;
         item->y = y;
-        eduiDrawRect(x << 4, y << 3, width << 4, height << 3, item->colours[2 + item->highlighted], uimtls[ui_bgmtl]);
+        eduiDrawRect(x << 4, y << 3, width << 4, height << 3, item->attr.background[item->highlighted],
+                     uimtls[ui_bgmtl]);
         eduiDrawFontSet(edui_font);
-        eduiSetFontColour(edui_font, item->colours[item->highlighted]);
+        eduiSetFontColour(edui_font, item->attr.text[item->highlighted]);
         char format[512];
         NuStrCpy(format, item->text);
         NuStrCat(format, ": %s");
@@ -1747,9 +1750,10 @@ extern "C" {
         i32 baseline = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font));
         item->y = y;
         item->x = x;
-        eduiDrawRect(x << 4, y << 3, width << 4, height << 3, item->colours[2 + item->highlighted], uimtls[ui_bgmtl]);
+        eduiDrawRect(x << 4, y << 3, width << 4, height << 3, item->attr.background[item->highlighted],
+                     uimtls[ui_bgmtl]);
         eduiDrawFontSet(edui_font);
-        eduiSetFontColour(edui_font, item->colours[item->highlighted]);
+        eduiSetFontColour(edui_font, item->attr.text[item->highlighted]);
         char format[512];
         NuStrCpy(format, item->text);
         NuStrCat(format, number->format);
@@ -1875,10 +1879,10 @@ extern "C" {
         f32 label_font_height = NuQFntHeight(edui_font);
         i32 label_baseline = static_cast<i32>(NuQFntBaseline(edui_font)) +
                              (((label_height << 3) - static_cast<i32>(label_font_height)) >> 1);
-        eduiDrawRect(x << 4, label_y, total_width << 4, label_height << 3, item->colours[2 + item->highlighted],
+        eduiDrawRect(x << 4, label_y, total_width << 4, label_height << 3, item->attr.background[item->highlighted],
                      uimtls[ui_bgmtl]);
         eduiDrawFontSet(edui_font);
-        eduiSetFontColour(edui_font, item->colours[item->highlighted]);
+        eduiSetFontColour(edui_font, item->attr.text[item->highlighted]);
         if (picker->selected_point >= 0) {
             i32 point = picker->selected_point;
             eduiFntPrintEx(edui_font, (x + 2) << 4, label_y + label_baseline, 16, "Point %d = %1.02f, %1.02f",
@@ -1898,20 +1902,21 @@ extern "C" {
         i32 height = static_cast<i32>(NuQFntHeight(edui_font) * 1.25f) >> 3;
         i32 baseline = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font));
         if (picker->reserved_54) {
-            eduiDrawRect(x << 4, y << 3, width << 4, height << 4, item->colours[2 + item->highlighted],
+            eduiDrawRect(x << 4, y << 3, width << 4, height << 4, item->attr.background[item->highlighted],
                          uimtls[ui_bgmtl]);
             eduiDrawFontSet(edui_font);
-            eduiSetFontColour(edui_font, item->colours[item->highlighted]);
+            eduiSetFontColour(edui_font, item->attr.text[item->highlighted]);
             i32 centre = (x * 2 + width) << 3;
             eduiFntPrintEx(edui_font, centre, (y << 3) + baseline, 64, item->text);
             eduiFntPrintEx(edui_font, centre, ((y + height) << 3) + baseline, 64, picker->format, picker->name);
             return height * 2;
         }
-        eduiDrawRect(x << 4, y << 3, width << 4, height << 3, item->colours[2 + item->highlighted], uimtls[ui_bgmtl]);
+        eduiDrawRect(x << 4, y << 3, width << 4, height << 3, item->attr.background[item->highlighted],
+                     uimtls[ui_bgmtl]);
         char formatted[264];
         sprintf(formatted, picker->format, picker->name);
         eduiDrawFontSet(edui_font);
-        eduiSetFontColour(edui_font, item->colours[item->highlighted]);
+        eduiSetFontColour(edui_font, item->attr.text[item->highlighted]);
         eduiFntPrintEx(edui_font, (x * 2 + width) << 3, (y << 3) + baseline, 64, "%s %s", item->text, formatted);
         return height;
     }
@@ -1922,9 +1927,9 @@ extern "C" {
         i32 baseline = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font));
         item->y = y;
         item->x = x;
-        eduiDrawRect(x << 4, y << 3, width << 4, height << 3, item->colours[2], uimtls[ui_bgmtl]);
+        eduiDrawRect(x << 4, y << 3, width << 4, height << 3, item->attr.background[0], uimtls[ui_bgmtl]);
         eduiDrawFontSetLikely(edui_font);
-        eduiSetFontColour(edui_font, item->colours[item->highlighted]);
+        eduiSetFontColour(edui_font, item->attr.text[item->highlighted]);
         eduiFntPrintEx(edui_font, x << 4, (y << 3) + baseline, 16, item->text);
 
         i32 top = (y << 3) + 16;
@@ -1936,13 +1941,13 @@ extern "C" {
             i32 middle_y = (top + bottom) >> 1;
             i32 lower_y = (bottom + middle_y) >> 1;
             i32 points[8] = {left, middle_y, quarter_x, lower_y, quarter_x, bottom, right, top};
-            eduiDrawTriStrip(points, NULL, 4, item->colours[0], uimtls[0]);
+            eduiDrawTriStrip(points, NULL, 4, item->attr.text[0], uimtls[0]);
         } else {
             i32 middle_y = (top + bottom) >> 1;
             i32 quarter_x = (left + ((left + right) >> 1)) >> 1;
             i32 lower_y = (bottom + middle_y) >> 1;
             i32 points[10] = {left, middle_y, quarter_x, lower_y, right, top, quarter_x, bottom, left, middle_y};
-            eduiDrawLineStrip(points, NULL, 5, item->colours[0], uimtls[0]);
+            eduiDrawLineStrip(points, NULL, 5, item->attr.text[0], uimtls[0]);
         }
         return height;
     }
@@ -1980,9 +1985,9 @@ extern "C" {
         i32 baseline = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font));
         item->x = x;
         item->y = y;
-        eduiDrawRect(x << 4, y << 3, width << 4, height << 4, item->colours[2 + item->highlighted], uimtls[0]);
+        eduiDrawRect(x << 4, y << 3, width << 4, height << 4, item->attr.background[item->highlighted], uimtls[0]);
         eduiDrawFontSet(edui_font);
-        eduiSetFontColour(edui_font, item->colours[item->highlighted]);
+        eduiSetFontColour(edui_font, item->attr.text[item->highlighted]);
         eduiFntPrintEx(edui_font, (x + 64) << 4, (y << 3) + baseline, 64, item->text);
         eduiFntPrintEx(edui_font, (x + 116) << 4, (y << 3) + baseline, 64, slider->format,
                              static_cast<i32>(slider->value));
@@ -1998,15 +2003,15 @@ extern "C" {
         i32 bottom = (y + height + height - 1) << 3;
         {
             i32 marker = static_cast<i32>((x + 1) + slider->normalized_value * width) << 4;
-            eduiDrawLine(marker, top, marker, bottom, item->colours[item->highlighted], uimtls[0]);
+            eduiDrawLine(marker, top, marker, bottom, item->attr.text[item->highlighted], uimtls[0]);
         }
         {
             i32 marker = static_cast<i32>(x + slider->normalized_value * width) << 4;
-            eduiDrawLine(marker, top, marker, bottom, item->colours[item->highlighted], uimtls[0]);
+            eduiDrawLine(marker, top, marker, bottom, item->attr.text[item->highlighted], uimtls[0]);
         }
         {
             i32 marker = static_cast<i32>((x - 1) + slider->normalized_value * width) << 4;
-            eduiDrawLine(marker, top, marker, bottom, item->colours[item->highlighted], uimtls[0]);
+            eduiDrawLine(marker, top, marker, bottom, item->attr.text[item->highlighted], uimtls[0]);
         }
         return height * 2;
     }
@@ -2022,17 +2027,19 @@ extern "C" {
         if (picker->editing) {
             item_width = height * 10 >= width ? height * 10 : width;
             if (picker->keyboard_flags & 2)
-                eduiDrawRect(x << 4, y << 3, item_width << 4, (height * 6) << 3, item->colours[2], uimtls[ui_bgmtl]);
+                eduiDrawRect(x << 4, y << 3, item_width << 4, (height * 6) << 3, item->attr.background[0],
+                             uimtls[ui_bgmtl]);
             else
-                eduiDrawRect(x << 4, y << 3, item_width << 4, (height * 5) << 3, item->colours[2], uimtls[ui_bgmtl]);
+                eduiDrawRect(x << 4, y << 3, item_width << 4, (height * 5) << 3, item->attr.background[0],
+                             uimtls[ui_bgmtl]);
             for (i32 row = 0; row < 4; ++row) {
                 for (i32 column = 0; column < 10; ++column) {
                     if (row == picker->keyboard_row && column == picker->keyboard_column) {
                         eduiDrawFontSet(edui_font);
-                        eduiSetFontColour(edui_font, item->colours[1]);
+                        eduiSetFontColour(edui_font, item->attr.text[1]);
                     } else {
                         eduiDrawFontSet(edui_font);
-                        eduiSetFontColour(edui_font, item->colours[0]);
+                        eduiSetFontColour(edui_font, item->attr.text[0]);
                     }
                     letter[0] = textrow[row][column];
                     eduiFntPrintEx(edui_font, (x + height * column) << 4, ((y + row * height) << 3) + baseline, 16,
@@ -2040,11 +2047,11 @@ extern "C" {
                 }
             }
             eduiDrawFontSetLikely(edui_font);
-            eduiSetFontColour(edui_font, item->colours[1]);
+            eduiSetFontColour(edui_font, item->attr.text[1]);
             i32 value_y = ((y + height * 4) << 3) + baseline;
             eduiFntPrintEx(edui_font, x << 4, value_y, 16, picker->value);
             i32 position = picker->cursor;
-            u32 cursor_colour = item->colours[1];
+            u32 cursor_colour = item->attr.text[1];
             if (--cursor_flash < 1)
                 cursor_flash = 32;
             if (cursor_flash >= 16 && !edui_donotdraw) {
@@ -2064,7 +2071,7 @@ extern "C" {
             }
             if (picker->keyboard_flags & 2) {
                 eduiDrawFontSet(edui_font);
-                eduiSetFontColour(edui_font, item->colours[0]);
+                eduiSetFontColour(edui_font, item->attr.text[0]);
                 eduiFntPrintEx(edui_font, x << 4, ((y + height * 5) << 3) + baseline, 16,
                                    TextPickCopyBuffer[0] ? TextPickCopyBuffer
                                                          : const_cast<char *>("Copy L2+R2 Paste L1+R1"));
@@ -2073,20 +2080,20 @@ extern "C" {
             return height * 5;
         } else {
             if (!(picker->keyboard_flags & 1)) {
-                eduiDrawRect(x << 4, y << 3, width << 4, height << 3, item->colours[2 + item->highlighted],
+                eduiDrawRect(x << 4, y << 3, width << 4, height << 3, item->attr.background[item->highlighted],
                              uimtls[ui_bgmtl]);
                 char formatted[256];
                 sprintf(formatted, picker->format, picker->value);
                 eduiDrawFontSet(edui_font);
-                eduiSetFontColour(edui_font, item->colours[item->highlighted]);
+                eduiSetFontColour(edui_font, item->attr.text[item->highlighted]);
                 eduiFntPrintEx(edui_font, x << 4, (y << 3) + baseline, 16, const_cast<char *>("%s %s"), item->text,
                                formatted);
                 return height;
             }
-            eduiDrawRect(x << 4, y << 3, width << 4, height << 4, item->colours[2 + item->highlighted],
+            eduiDrawRect(x << 4, y << 3, width << 4, height << 4, item->attr.background[item->highlighted],
                          uimtls[ui_bgmtl]);
             eduiDrawFontSet(edui_font);
-            eduiSetFontColour(edui_font, item->colours[item->highlighted]);
+            eduiSetFontColour(edui_font, item->attr.text[item->highlighted]);
             i32 centre = (x * 2 + width) << 3;
             eduiFntPrintEx(edui_font, centre, (y << 3) + baseline, 64, item->text);
             eduiFntPrintEx(edui_font, centre, ((y + height) << 3) + baseline, 64, picker->format, picker->value);
@@ -2100,9 +2107,10 @@ extern "C" {
         i32 baseline = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font));
         item->x = x;
         item->y = y;
-        eduiDrawRect(x << 4, y << 3, width << 4, height << 4, item->colours[2 + item->highlighted], uimtls[ui_bgmtl]);
+        eduiDrawRect(x << 4, y << 3, width << 4, height << 4, item->attr.background[item->highlighted],
+                     uimtls[ui_bgmtl]);
         eduiDrawFontSet(edui_font);
-        eduiSetFontColour(edui_font, item->colours[item->highlighted]);
+        eduiSetFontColour(edui_font, item->attr.text[item->highlighted]);
         char format[512];
         NuStrCpy(format, item->text);
         NuStrCat(format, slider->format);
@@ -2112,11 +2120,11 @@ extern "C" {
             i32 top = (y + height) << 3;
             f32 span = width - 2;
             i32 marker_x = static_cast<i32>(x + 1 + slider->normalized_value * span) << 4;
-            eduiDrawLine(marker_x, top, marker_x, bottom, item->colours[item->highlighted], uimtls[0]);
+            eduiDrawLine(marker_x, top, marker_x, bottom, item->attr.text[item->highlighted], uimtls[0]);
             marker_x = static_cast<i32>(x + slider->normalized_value * span) << 4;
-            eduiDrawLine(marker_x, top, marker_x, bottom, item->colours[item->highlighted], uimtls[0]);
+            eduiDrawLine(marker_x, top, marker_x, bottom, item->attr.text[item->highlighted], uimtls[0]);
             marker_x = static_cast<i32>(x - 1 + slider->normalized_value * span) << 4;
-            eduiDrawLine(marker_x, top, marker_x, bottom, item->colours[item->highlighted], uimtls[0]);
+            eduiDrawLine(marker_x, top, marker_x, bottom, item->attr.text[item->highlighted], uimtls[0]);
         }
         return height * 2;
     }
@@ -2453,10 +2461,10 @@ extern "C" {
         item->x = x;
         item->y = y;
         {
-            eduiDrawRect(x << 4, y << 3, width << 4, height << 3, item->colours[2 + item->highlighted],
+            eduiDrawRect(x << 4, y << 3, width << 4, height << 3, item->attr.background[item->highlighted],
                          uimtls[ui_bgmtl]);
             eduiDrawFontSet(edui_font);
-            eduiSetFontColour(edui_font, item->colours[item->highlighted]);
+            eduiSetFontColour(edui_font, item->attr.text[item->highlighted]);
         }
         eduiFntPrintEx(edui_font, (x * 2 + width) << 3, (y << 3) + baseline, 64, item->text);
         f32 red, green, blue;
@@ -4020,10 +4028,10 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
             i32 top = y << 3;
             i32 span = width << 4;
             i32 bottom = top + (height << 3);
-            eduiDrawLine(left, top, left + span / 4, bottom, item->colours[0], uimtls[ui_bgmtl]);
-            eduiDrawLine(left + span / 4, top, left + span / 2, bottom, item->colours[0], uimtls[ui_bgmtl]);
-            eduiDrawLine(left + span / 2, top, left + span * 3 / 4, bottom, item->colours[0], uimtls[ui_bgmtl]);
-            eduiDrawLine(left + span * 3 / 4, top, left + span, bottom, item->colours[0], uimtls[ui_bgmtl]);
+            eduiDrawLine(left, top, left + span / 4, bottom, item->attr.text[0], uimtls[ui_bgmtl]);
+            eduiDrawLine(left + span / 4, top, left + span / 2, bottom, item->attr.text[0], uimtls[ui_bgmtl]);
+            eduiDrawLine(left + span / 2, top, left + span * 3 / 4, bottom, item->attr.text[0], uimtls[ui_bgmtl]);
+            eduiDrawLine(left + span * 3 / 4, top, left + span, bottom, item->attr.text[0], uimtls[ui_bgmtl]);
         }
         return height;
     }
@@ -4606,7 +4614,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
             if (descendant == eduiGetActiveMenu()) {
                 eduiDrawRect(static_cast<i32>(draw_x * 16.0f), static_cast<i32>(draw_y * 8.0f),
                              static_cast<i32>(draw_width * 16.0f), static_cast<i32>(height * 8.0f),
-                             property->colours[2 + property->highlighted], uimtls[ui_bgmtl]);
+                             property->attr.background[property->highlighted], uimtls[ui_bgmtl]);
                 break;
             }
         }
@@ -4693,7 +4701,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         } else if (item->unknown_10 == 1) {
             eduiSetFontColour(edui_font, 0xff000060);
         } else {
-            u32 colour = item->colours[item->highlighted];
+            u32 colour = item->attr.text[item->highlighted];
             if (!edui_donotdraw)
                 NuQFntSetColour(edui_font, colour);
         }
@@ -4711,7 +4719,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
             if (!edui_donotdraw)
                 NuRndrRect2di(static_cast<i32>(draw_x * 16.0f), static_cast<i32>(draw_y * 8.0f),
                               static_cast<i32>(draw_width * 16.0f), static_cast<i32>(height * 8.0f),
-                              item->colours[2 + item->highlighted], uimtls[0]);
+                              item->attr.background[item->highlighted], uimtls[0]);
             if (!edui_donotdraw)
                 NuRndrRect2di(static_cast<i32>((draw_x + property->label_width + 2.0f) * 16.0f),
                               static_cast<i32>((draw_y + 2.0f) * 8.0f), static_cast<i32>(edit_width * 16.0f),
@@ -4938,7 +4946,7 @@ extern "C" {
 
         {
             eduiDrawFontSet(edui_font);
-            eduiSetFontColour(edui_font, item->colours[item->highlighted]);
+            eduiSetFontColour(edui_font, item->attr.text[item->highlighted]);
         }
         const f32 row_height = NuQFntHeight(edui_font) * 1.25f * 0.125f;
         const f32 baseline = (NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font)) * 0.125f;
@@ -4946,7 +4954,7 @@ extern "C" {
             if (submenu == eduiGetActiveMenu()) {
                 eduiDrawRect(static_cast<i32>(item_x * 16.0f), static_cast<i32>(item_y * 8.0f),
                              static_cast<i32>(item_width * 16.0f), static_cast<i32>(row_height * 8.0f),
-                             item->colours[2 + item->highlighted], uimtls[ui_bgmtl]);
+                             item->attr.background[item->highlighted], uimtls[ui_bgmtl]);
                 break;
             }
         }
