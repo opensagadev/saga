@@ -820,24 +820,22 @@ void EdControl::Render() {
 
 void EdControl::SetMenuItemAttr(i32 mask, eduiitem_s *menu_item, eduiiattr_s *selected, eduiiattr_s *unselected) {
     if (reference->attributes & mask) {
-        ClassObjectListEntry *entry = theClassEditor.selected_objects.first;
-        if (entry == NULL)
-            goto use_unselected;
-        volatile i32 subobject_count = 0;
-        for (; entry; entry = entry->next) {
+        i32 subobject_count = 0;
+        for (ClassObjectListEntry *entry = theClassEditor.selected_objects.first; entry; entry = entry->next) {
             if (entry->item.object != object || entry->item.reference == NULL)
                 continue;
             ++subobject_count;
-            if (entry->item.reference == reference)
-                goto use_unselected;
+            if (entry->item.reference == reference) {
+                memcpy(menu_item->colours, unselected, sizeof(*unselected));
+                return;
+            }
         }
-        if (subobject_count == 0)
-            goto use_unselected;
+        if (subobject_count == 0) {
+            memcpy(menu_item->colours, unselected, sizeof(*unselected));
+            return;
+        }
     }
     memcpy(menu_item->colours, selected, sizeof(*selected));
-    return;
-use_unselected:
-    memcpy(menu_item->colours, unselected, sizeof(*unselected));
 }
 
 void EdMatrixControl::SetMenuItemAttr(i32 mask, eduiitem_s *menu_item, eduiiattr_s *selected, eduiiattr_s *unselected) {
@@ -3120,7 +3118,7 @@ i32 edGetPadDisabled() {
 }
 
 void EdInputContext::Update(nucamera_s *camera, nupad_s *new_pad, float elapsed, bool) {
-    static volatile u8 UseMouse;
+    static u8 UseMouse;
     f32 cursor_x = 0.5f;
     f32 cursor_y = 0.5f;
     pad = new_pad;
@@ -7853,7 +7851,10 @@ void SplineObject::ReverseKnots() {
     knots.count = 0;
     while (old.last != NULL) {
         SplineKnot *knot = old.last;
-        if (!(knot->next != NULL)) old.last = knot->previous; else knot->next->previous = knot->previous;
+        if (knot->next == NULL)
+            old.last = knot->previous;
+        else
+            knot->next->previous = knot->previous;
         if (knot->previous != NULL)
             knot->previous->next = knot->next;
         else
@@ -7888,7 +7889,7 @@ void SplineObject::Draw(i32, i32 colour_mode, i32 straight, float show_points) {
         }
     }
     u32 show_points_bits;
-    __builtin_memcpy(&show_points_bits, &show_points, sizeof(show_points_bits));
+    memcpy(&show_points_bits, &show_points, sizeof(show_points_bits));
     if (show_points_bits != 0 && step > 0.1f)
         points.Draw();
     EdDrawEnd();

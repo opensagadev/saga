@@ -6823,7 +6823,6 @@ void FS_SetCursorToLastFileName() {
             }
             char *current = entry;
             i32 last_visible = index + 12;
-            volatile i32 old_visible;
             do {
                 i32 previous_length = FS_PrevNameLen(current);
                 if (previous_length == 0) {
@@ -6836,8 +6835,7 @@ void FS_SetCursorToLastFileName() {
                 if (last_visible == 13) {
                     return;
                 }
-                old_visible = last_visible--;
-            } while (old_visible >= FS_NumFiles);
+            } while (last_visible-- >= FS_NumFiles);
             return;
         }
         entry += NuStrLen(entry) + 1;
@@ -6855,13 +6853,13 @@ void FS_GetDirList(char *path, char *filter, char *filter_out) {
     FS_CursorLine = 0;
 
     NUFILE directory = NuFileOpenDir(path);
-    __builtin_memcpy(FS_FileList, DotDotDir, 7);
+    memcpy(FS_FileList, DotDotDir, 7);
     NuStrCpy(FS_FileList + 7, "..");
     ++FS_NumFiles;
 
     char *next;
     char entry[0x118];
-    volatile char header[7];
+    char header[7];
     next = FS_FileList + 10;
     if (directory != 0) {
         for (;;) {
@@ -6885,7 +6883,7 @@ void FS_GetDirList(char *path, char *filter, char *filter_out) {
             header[5] = static_cast<u8>(entry[12]) + 'A';
             u8 encoded_year = static_cast<u8>(entry[14]) - 123;
             header[6] = encoded_year;
-            __builtin_memcpy(next, const_cast<const char *>(header), 6);
+            memcpy(next, header, 6);
             next[6] = header[6];
             char *name_dest = next + 7;
             NuStrCpy(name_dest, name);
@@ -6926,7 +6924,7 @@ void FS_GetDirList(char *path, char *filter, char *filter_out) {
             header[5] = static_cast<u8>(entry[20]) + 'A';
             u8 encoded_year = static_cast<u8>(entry[22]) - 123;
             header[6] = encoded_year;
-            __builtin_memcpy(next, const_cast<const char *>(header), 6);
+            memcpy(next, header, 6);
             next[6] = header[6];
             char *name_dest = next + 7;
             NuStrCpy(name_dest, name);
