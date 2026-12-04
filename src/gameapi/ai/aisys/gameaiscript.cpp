@@ -1831,13 +1831,11 @@ static f32 Condition_BeenAlerted(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, c
 
 static f32 Condition_PlayerOnObject(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, char *, void *argument) {
     i32 platform = reinterpret_cast<intptr_t>(argument);
-    if (player != NULL && platform != -1 && (player->apiobj.packed_contact_state & 0xffff00) != 0) {
-        f32 result = 0.0f;
-        if (player->apiobj.supporting_platform_id == platform) {
-            NUMTX *transform = static_cast<NUMTX *>(CurTerr->platforms[platform].scene_object);
-            result = player->apiobj.position.y >= transform->m31 ? 1.0f : 0.0f;
-        }
-        return result;
+    if (player != NULL && platform != -1 && (player->apiobj.packed_contact_state & 0xffff00) != 0 &&
+        platform == player->apiobj.supporting_platform_id) {
+        NUMTX *transform = static_cast<NUMTX *>(CurTerr->platforms[platform].scene_object);
+        if (player->apiobj.position.y >= transform->m31)
+            return 1.0f;
     }
     return 0.0f;
 }
@@ -1865,13 +1863,11 @@ static f32 Condition_OnObject(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char
     if (packet != NULL && packet->owner != NULL) {
         GameObject_s *object = packet->owner->apiobj.objptr;
         isize platform = reinterpret_cast<isize>(argument);
-        if (platform != -1 && object != NULL && (object->apiobj.packed_contact_state & 0xffff00) != 0) {
-            f32 result = 0.0f;
-            if (object->apiobj.supporting_platform_id == platform) {
-                NUMTX *transform = static_cast<NUMTX *>(CurTerr->platforms[platform].scene_object);
-                result = object->apiobj.position.y >= transform->m31 ? 1.0f : 0.0f;
-            }
-            return result;
+        if (platform != -1 && object != NULL && (object->apiobj.packed_contact_state & 0xffff00) != 0 &&
+            platform == object->apiobj.supporting_platform_id) {
+            NUMTX *transform = static_cast<NUMTX *>(CurTerr->platforms[platform].scene_object);
+            if (object->apiobj.position.y >= transform->m31)
+                return 1.0f;
         }
     }
     return 0.0f;
@@ -9118,16 +9114,13 @@ static i32 Action_Kill(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
         }
     }
 
-    const auto has_group_flags = [](GameObject_s *candidate) {
-        return (candidate->apiobj.field_0x1f8 & (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER)) ==
-               (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER);
-    };
     // Group scans require the object array; the reference checks group
     // membership before applying the optional dead-state filter.
     if (all_ai) {
         GameObject_s *candidate = Obj;
         for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++candidate) {
-            if (has_group_flags(candidate)) {
+            if ((candidate->apiobj.field_0x1f8 & (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER)) ==
+                (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER)) {
                 if ((candidate->apiobj.field_0x1f4 & 0x400u) != 0 && candidate != excluded &&
                     (!check_if_dead || (candidate->apiobj.field_0x287 == 0 && candidate->field_0x101c <= 0.0f))) {
                     candidate->respawnable = respawn;
@@ -9146,7 +9139,8 @@ static i32 Action_Kill(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
     if (creature_set != 0) {
         GameObject_s *candidate = Obj;
         for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++candidate) {
-            if (has_group_flags(candidate)) {
+            if ((candidate->apiobj.field_0x1f8 & (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER)) ==
+                (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER)) {
                 if (candidate->ai.creature_set == creature_set &&
                     (!check_if_dead || (candidate->apiobj.field_0x287 == 0 && candidate->field_0x101c <= 0.0f))) {
                     candidate->respawnable = respawn;
@@ -9165,7 +9159,9 @@ static i32 Action_Kill(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet,
     if (area != NULL) {
         GameObject_s *candidate = Obj;
         for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++candidate) {
-            if (candidate == NULL || !has_group_flags(candidate)) {
+            if (candidate == NULL ||
+                (candidate->apiobj.field_0x1f8 & (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER)) !=
+                    (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER)) {
                 continue;
             }
             const isize area_index = area - area->system->areas;

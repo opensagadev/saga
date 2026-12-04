@@ -41,6 +41,7 @@
 #include "nu2api/nu3d/nupostshaderparams.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nufloat.h"
+#include "nu2api/numath/nuvu0.h"
 #include <stdlib.h>
 #include "nu2api/nucore/nuapi.h"
 #include "nu2api/nucore/nustring.h"
@@ -288,14 +289,12 @@ static const VuVec halfUnitCube[8] = {
     {-1, -1, 1, 1}, {-1, 1, 1, 1}, {1, 1, 1, 1}, {1, -1, 1, 1},
 };
 
-// Four-float SIMD value; only used to give pool slots vector alignment.
-typedef f32 SlotAlignmentVector __attribute__((vector_size(16)));
-
 template <typename T> struct LightObjectPool {
     union Slot {
         // Construction is explicit; reserving the pool must not construct every light.
         u8 storage[sizeof(T)];
-        SlotAlignmentVector alignment;
+        // Objects hold SIMD data, so every slot starts on a quadword boundary.
+        NUQWORD alignment;
     } slots[8];
     i8 occupied;
     i32 next;
@@ -477,13 +476,6 @@ static inline void PostRegisterPort(NuPostDataPort &port, NuDataPortManager &man
         --port.manager->getEntry(port.index).references;
     port.manager = &manager;
     port.index = manager.registerPort(name, NULL);
-}
-
-__attribute__((weak)) void NuPostFilterGen::reset() {
-    enabled = false;
-}
-
-__attribute__((weak)) void NuPostFilterGen::resetAll() {
 }
 
 static inline void CloneLightVector(NUVEC4 &destination, const NUVEC4 &source) {
@@ -10744,22 +10736,22 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
 
         for (u8 joint_index = 0; joint_index < object->joint_count; ++joint_index) {
             NUMTX *output = &matrices[joint_index];
-            NUMTX transformed_matrix;
+            NUMTXVU0 transformed_matrix;
             NUMTX *local_matrix;
             nuhgobjjointoverride_s *joint_override = override_count != 0 ? override_by_joint[joint_index] : NULL;
             if (joint_override != NULL) {
-                transformed_matrix = object->bind_matrices[joint_index];
+                transformed_matrix.mtx = object->bind_matrices[joint_index];
                 constexpr f32 kRadiansToNuAngle = 10430.378f;
                 NUANGVEC angles = {
                     static_cast<NUANG>(joint_override->rotation_x * kRadiansToNuAngle),
                     static_cast<NUANG>(joint_override->rotation_y * kRadiansToNuAngle),
                     static_cast<NUANG>(joint_override->rotation_z * kRadiansToNuAngle),
                 };
-                NUMTX override_matrix;
-                NuMtxSetRotateXYZVU0(&override_matrix, &angles);
-                NuMtxTranslate(&override_matrix, &joint_override->translation);
-                NuMtxMulVU0(&transformed_matrix, &override_matrix, &transformed_matrix);
-                local_matrix = &transformed_matrix;
+                NUMTXVU0 override_matrix;
+                NuMtxSetRotateXYZVU0(&override_matrix.mtx, &angles);
+                NuMtxTranslate(&override_matrix.mtx, &joint_override->translation);
+                NuMtxMulVU0(&transformed_matrix.mtx, &override_matrix.mtx, &transformed_matrix.mtx);
+                local_matrix = &transformed_matrix.mtx;
             } else {
                 local_matrix = &object->bind_matrices[joint_index];
             }
@@ -10803,7 +10795,7 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
         nuanimdata2_s *legacy = reinterpret_cast<nuanimdata2_s *>(animation);
         NUVEC scales[256];
         NUJOINTANIM_s *joint_overrides[256];
-        NUMTX local_matrix;
+        NUMTXVU0 local_matrix;
         nuanimtime_s anim_time;
         NUVEC translation, locator_translation;
         scales[255] = {1.0f, 1.0f, 1.0f};
@@ -10836,13 +10828,14 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
             if (i == 0) {
                 NuAnimCurve2SetApplyToJointTransLoc(curves, types, static_cast<i8>(flags), &anim_time,
                                                     &object->joints[i], scale, &scales[object->joints[i].parent_index],
-                                                    &local_matrix, override_anim, &translation, &locator_translation);
+                                                    &local_matrix.mtx, override_anim, &translation,
+                                                    &locator_translation);
                 if (root_fn != NULL) {
-                    root_fn(&local_matrix, root_data, &translation, NULL, &locator_translation, 0.0f);
+                    root_fn(&local_matrix.mtx, root_data, &translation, NULL, &locator_translation, 0.0f);
                 }
             } else {
                 NuAnimCurve2SetApplyToJoint(curves, types, static_cast<i8>(flags), &anim_time, &object->joints[i],
-                                            scale, &scales[object->joints[i].parent_index], &local_matrix,
+                                            scale, &scales[object->joints[i].parent_index], &local_matrix.mtx,
                                             override_anim);
             }
             u8 parent = object->joints[i].parent_index;
@@ -10850,9 +10843,9 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
                 if ((flags & 0x40) != 0) {
                     *scale = {1.0f, 1.0f, 1.0f};
                 }
-                *output = local_matrix;
+                *output = local_matrix.mtx;
             } else {
-                NuMtxMulVU0(output, &local_matrix, &matrices[parent]);
+                NuMtxMulVU0(output, &local_matrix.mtx, &matrices[parent]);
             }
         }
     }
@@ -12500,14 +12493,14 @@ void NuCameraTransformScissorClip(nuvec_s *screen, nuvec_s *world, i32 count, nu
     }
 
     void NuCameraTransformScreenVU0(NUVEC4 *screen, NUVEC4 *world, i32 count, NUMTX *matrix) {
-        NUMTX transform;
+        NUMTXVU0 transform;
         NUVEC4 *end = world + count;
         if (matrix != NULL)
-            NuMtxMulVU0(&transform, matrix, &vpsmtx);
+            NuMtxMulVU0(&transform.mtx, matrix, &vpsmtx);
         else
-            transform = vpsmtx;
+            transform.mtx = vpsmtx;
         while (world < end)
-            NuVec4MtxTransformHVU0(screen++, world++, &transform);
+            NuVec4MtxTransformHVU0(screen++, world++, &transform.mtx);
     }
 
 }
@@ -14108,21 +14101,23 @@ extern "C" {
 // GHG objects carry the hierarchy layout consumed here.
 i32 NuCameraClipHGobj(nugscn_s *scene, numtx_s *world_matrix, numtx_s *root_matrix) {
     nuhgobj_s *object = reinterpret_cast<nuhgobj_s *>(scene);
+    NUVECVU0 min;
+    NUVECVU0 max;
     if (CutSceneBoundingBoxTrackRoot == 0) {
-        NUVEC min = object->bounds_min;
-        NUVEC max = object->bounds_max;
-        return NuCameraClipTestExtents(&min, &max, world_matrix, 0.0f, 0);
+        min.vec = object->bounds_min;
+        max.vec = object->bounds_max;
+        return NuCameraClipTestExtents(&min.vec, &max.vec, world_matrix, 0.0f, 0);
     }
 
-    NUVEC half_extents;
-    NuVecSub(&half_extents, &object->bounds_max, &object->bounds_min);
-    NuVecScale(&half_extents, &half_extents, 0.5f);
-    NUVEC min;
-    NuVecNeg(&min, &half_extents);
+    // Clip a box of the object's size centred on the animated root joint.
+    NuVecSub(&max.vec, &object->bounds_max, &object->bounds_min);
+    NuVecScale(&max.vec, &max.vec, 0.5f);
+    NuVecNeg(&min.vec, &max.vec);
 
-    NUMTX translated_world = *world_matrix;
-    NuMtxPreTranslate(&translated_world, NUMTX_GET_ROW_VEC(root_matrix, 3));
-    return NuCameraClipTestExtents(&min, &half_extents, &translated_world, 0.0f, 0);
+    NUMTXVU0 translated_world;
+    translated_world.mtx = *world_matrix;
+    NuMtxPreTranslate(&translated_world.mtx, NUMTX_GET_ROW_VEC(root_matrix, 3));
+    return NuCameraClipTestExtents(&min.vec, &max.vec, &translated_world.mtx, 0.0f, 0);
 }
 
 void NuGScnMtlLayerMask(nugscn_s *scene, unsigned char mask) {
@@ -14621,7 +14616,10 @@ extern "C" i32 NuRndrHighResScreenGrab(char *prefix, f32 scale, f32 a, f32 b, f3
                 sprintf(path, "%s%03d.bmp", prefix, index++);
             }
         }
-        struct __attribute__((packed)) BitmapHeader {
+        // The BMP file header has 32-bit fields at 2-byte offsets; retail lays it
+        // out with 2-byte packing (type at +0, offset at +10, info header at +14).
+#pragma pack(push, 2)
+        struct BitmapHeader {
             u16 type;
             u32 file_size;
             u16 reserved1, reserved2;
@@ -14630,6 +14628,7 @@ extern "C" i32 NuRndrHighResScreenGrab(char *prefix, f32 scale, f32 a, f32 b, f3
             u16 planes, bits;
             u32 compression, image_size, xppm, yppm, colours, important;
         } header;
+#pragma pack(pop)
         header.type = 0x4d42;
         header.file_size = PS2_REZ_W * 12 * PS2_REZ_H + 56;
         header.reserved1 = header.reserved2 = 0;
@@ -15541,16 +15540,16 @@ extern "C" void NuRndrBoundingBox(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix,
 void DrawAABox(_vuv_s *position, _vuv_s *size, i32 colour) {
     const NUVEC *centre = reinterpret_cast<const NUVEC *>(position);
     const NUVEC *extent = reinterpret_cast<const NUVEC *>(size);
-    NUVEC minimum;
-    NUVEC maximum;
-    maximum.x = centre->x + extent->x;
-    maximum.y = centre->y + extent->y;
-    maximum.z = centre->z + extent->z;
-    minimum.x = centre->x - extent->x;
-    minimum.y = centre->y - extent->y;
-    minimum.z = centre->z - extent->z;
+    NUVECVU0 minimum;
+    NUVECVU0 maximum;
+    maximum.vec.x = centre->x + extent->x;
+    maximum.vec.y = centre->y + extent->y;
+    maximum.vec.z = centre->z + extent->z;
+    minimum.vec.x = centre->x - extent->x;
+    minimum.vec.y = centre->y - extent->y;
+    minimum.vec.z = centre->z - extent->z;
     NuCameraUnlock();
-    NuRndrBoundingBox(&minimum, &maximum, &numtx_identity, colour);
+    NuRndrBoundingBox(&minimum.vec, &maximum.vec, &numtx_identity, colour);
     NuCameraRelock();
 }
 
@@ -17136,7 +17135,8 @@ static inline NUVEC *as_vec(NUVEC4 *v) {
 void xxxNuDisplayListUpdateSpecial(nuhspecial_s *special) {
     NUDLDLISTSCENE *scene = special->scene->display_list;
     NUDISPLAYSPECIAL *display = special->display_special;
-    NUMTX matrix = *NuSpecialGetDrawMtx(special);
+    NUMTXVU0 matrix;
+    matrix.mtx = *NuSpecialGetDrawMtx(special);
     // The retail corner, minimum and maximum vectors use 16-byte stack slots.
     NUVEC4 corners[8];
     set_corner(&corners[0], display->bounds_min.x, display->bounds_min.y, display->bounds_min.z);
@@ -17147,14 +17147,14 @@ void xxxNuDisplayListUpdateSpecial(nuhspecial_s *special) {
     set_corner(&corners[5], display->bounds_min.x, display->bounds_max.y, display->bounds_max.z);
     set_corner(&corners[6], display->bounds_max.x, display->bounds_min.y, display->bounds_min.z);
     set_corner(&corners[7], display->bounds_max.x, display->bounds_min.y, display->bounds_max.z);
-    NuVecMtxTransform(as_vec(&corners[0]), as_vec(&corners[0]), &matrix);
-    NuVecMtxTransform(as_vec(&corners[1]), as_vec(&corners[1]), &matrix);
-    NuVecMtxTransform(as_vec(&corners[2]), as_vec(&corners[2]), &matrix);
-    NuVecMtxTransform(as_vec(&corners[3]), as_vec(&corners[3]), &matrix);
-    NuVecMtxTransform(as_vec(&corners[4]), as_vec(&corners[4]), &matrix);
-    NuVecMtxTransform(as_vec(&corners[5]), as_vec(&corners[5]), &matrix);
-    NuVecMtxTransform(as_vec(&corners[6]), as_vec(&corners[6]), &matrix);
-    NuVecMtxTransform(as_vec(&corners[7]), as_vec(&corners[7]), &matrix);
+    NuVecMtxTransform(as_vec(&corners[0]), as_vec(&corners[0]), &matrix.mtx);
+    NuVecMtxTransform(as_vec(&corners[1]), as_vec(&corners[1]), &matrix.mtx);
+    NuVecMtxTransform(as_vec(&corners[2]), as_vec(&corners[2]), &matrix.mtx);
+    NuVecMtxTransform(as_vec(&corners[3]), as_vec(&corners[3]), &matrix.mtx);
+    NuVecMtxTransform(as_vec(&corners[4]), as_vec(&corners[4]), &matrix.mtx);
+    NuVecMtxTransform(as_vec(&corners[5]), as_vec(&corners[5]), &matrix.mtx);
+    NuVecMtxTransform(as_vec(&corners[6]), as_vec(&corners[6]), &matrix.mtx);
+    NuVecMtxTransform(as_vec(&corners[7]), as_vec(&corners[7]), &matrix.mtx);
     NUVEC4 minimum;
     NUVEC4 maximum;
     NuVecMin(as_vec(&minimum), as_vec(&corners[0]), as_vec(&corners[1]));
@@ -17196,7 +17196,7 @@ void xxxNuDisplayListUpdateSpecial(nuhspecial_s *special) {
         clip_bounds[bounds_index + 1].y = extent.y;
         clip_bounds[bounds_index + 1].z = extent.z;
     }
-    DisplayListUpdateSpecialTransformPS(special, &matrix);
+    DisplayListUpdateSpecialTransformPS(special, &matrix.mtx);
 }
 
 extern "C" {
@@ -19970,7 +19970,7 @@ extern "C" {
     // matrices, then build skin matrices for the smooth hierarchy pieces.
     i32 NuHGobjRndrMtxDwa(nuhgobj_s *object, NUMTX *world_matrix, i32 render_count, i16 *render_indices,
                           NUMTX *joint_matrices, void **blend_values, i32) {
-        NUMTX draw_matrix;
+        NUMTXVU0 draw_matrix;
         i32 clip_state = nuspecial_clip_state;
         if (clip_state == -1) {
             clip_state = NuCameraClipHGobj(reinterpret_cast<nugscn_s *>(object), world_matrix, joint_matrices);
@@ -20002,7 +20002,7 @@ extern "C" {
                 part_index = 0;
                 render_count = 1;
             }
-            NUMTX *skin_matrices = NULL;
+            NUMTX *skin_matrices;
             if (object->render_parts[part_index].smooth_skin_special != NULL ||
                 object->render_parts[part_index].alternate_smooth_skin_special != NULL) {
                 display_list_buffer->addr = ALIGN(ALIGN(display_list_buffer->addr, 0x10), 0x80);
@@ -20016,9 +20016,9 @@ extern "C" {
                 for (i32 joint_index = 0; joint_index < object->joint_count; ++joint_index) {
                     if (object->render_parts[part_index].rigid_specials[joint_index] != NULL) {
 
-                        NuMtxMulVU0(&draw_matrix, &joint_matrices[joint_index], world_matrix);
-                        drawn |=
-                            NuSpecialDrawAt(object->render_parts[part_index].rigid_specials[joint_index], &draw_matrix);
+                        NuMtxMulVU0(&draw_matrix.mtx, &joint_matrices[joint_index], world_matrix);
+                        drawn |= NuSpecialDrawAt(object->render_parts[part_index].rigid_specials[joint_index],
+                                                 &draw_matrix.mtx);
                     }
                 }
             }
@@ -20026,9 +20026,9 @@ extern "C" {
             if (object->render_parts[part_index].alternate_rigid_specials != NULL) {
                 for (i32 joint_index = 0; joint_index < object->joint_count; ++joint_index) {
                     if (object->render_parts[part_index].alternate_rigid_specials[joint_index] != NULL) {
-                        NuMtxMulVU0(&draw_matrix, &joint_matrices[joint_index], world_matrix);
+                        NuMtxMulVU0(&draw_matrix.mtx, &joint_matrices[joint_index], world_matrix);
                         drawn |= NuSpecialDrawAt(object->render_parts[part_index].alternate_rigid_specials[joint_index],
-                                                 &draw_matrix);
+                                                 &draw_matrix.mtx);
                     }
                 }
             }

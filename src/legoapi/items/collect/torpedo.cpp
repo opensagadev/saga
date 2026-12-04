@@ -41,6 +41,7 @@
 #include "nu2api/numath/nuvec.h"
 
 #include <string.h>
+#include "nu2api/numath/nuvu0.h"
 
 static TORPEDOPACKET TorpedoPackets[16];
 
@@ -477,13 +478,13 @@ void HomeNearestTorpTarget(BOLT_s *bolt, TORPEDOPACKET_s *packet) {
             f32 seek = (1.0f + NU_SIN_LUT(bolt->time / type->field_14 * 16384.0f + 32768.0f + 16384.0f)) * 15.0f;
             u16 new_x = SeekRot(current_x, target_x, seek);
             target_y = SeekRot(current_y, target_y, seek);
-            NUMTX_ALIGNED16 matrix;
-            NuMtxSetIdentity(&matrix);
+            NUMTXVU0 matrix;
+            NuMtxSetIdentity(&matrix.mtx);
             NUANGVEC angles;
             angles.x = new_x;
             angles.y = target_y;
-            NuMtxSetRotationXYVU0(&matrix, &angles);
-            NuVecMtxRotate(&bolt->velocity, &bolt->velocity, &matrix);
+            NuMtxSetRotationXYVU0(&matrix.mtx, &angles);
+            NuVecMtxRotate(&bolt->velocity, &bolt->velocity, &matrix.mtx);
             NuVecNorm(&bolt->field_0xac, &bolt->velocity);
             f32 lifetime = distance / speed + 0.05f + bolt->time;
             if (lifetime > bolt->lifetime && (packet->field_0x1 & 8) == 0)
@@ -520,8 +521,8 @@ void Torpedo_Ricochet(BOLT_s *bolt, TORPEDOPACKET_s *packet) {
             NUVEC axis;
             NuVecCross(&axis, &packet->ricochet_position, &bolt->velocity);
             NuVecNorm(&axis, &axis);
-            NUMTX_ALIGNED16 matrix;
-            NuMtxSetIdentity(&matrix);
+            NUMTXVU0 matrix;
+            NuMtxSetIdentity(&matrix.mtx);
             f32 lengths = NuVecMag(&packet->ricochet_position) * NuVecMag(&bolt->velocity);
             f32 dot = NuVecDot(&packet->ricochet_position, &bolt->velocity);
             f32 cosine;
@@ -546,8 +547,8 @@ void Torpedo_Ricochet(BOLT_s *bolt, TORPEDOPACKET_s *packet) {
             angle_radians += (-0.0446429f * cube) * fourth;
             angle_radians += (-0.0303819f * fourth) * (square * cube);
             i16 angle = 0x4000 - static_cast<i32>(angle_radians * 10430.4f);
-            NuMtxSetRotationAxis(&matrix, 0x8000u - 2 * angle, &axis);
-            NuVecMtxRotate(&bolt->velocity, &bolt->velocity, &matrix);
+            NuMtxSetRotationAxis(&matrix.mtx, 0x8000u - 2 * angle, &axis);
+            NuVecMtxRotate(&bolt->velocity, &bolt->velocity, &matrix.mtx);
             NuVecScale(&bolt->velocity, &bolt->velocity, 0.8f);
             bolt->speed *= 0.8f;
             AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[71].effect, &bolt->position, 60, FRAMETIME, 0,
@@ -637,11 +638,11 @@ void DrawTorpedos(GameObject_s *object) {
                 static_cast<i32>(RotDiff(0, x_rotation) * NU_SIN_LUT(object->torpedo->field_08 / 0.8f * 16384.0f)));
         }
 
-        NUMTX_ALIGNED16 matrix;
-        NuMtxSetIdentity(&matrix);
-        NuMtxPreRotateX(&matrix, x_rotation);
-        Torpedo_RotateY(&matrix, static_cast<i32>(object->torpedo->pickup_data[index]));
-        NuMtxTranslate(&matrix, &object->torpedo->pickup_positions[index]);
+        NUMTXVU0 matrix;
+        NuMtxSetIdentity(&matrix.mtx);
+        NuMtxPreRotateX(&matrix.mtx, x_rotation);
+        Torpedo_RotateY(&matrix.mtx, static_cast<i32>(object->torpedo->pickup_data[index]));
+        NuMtxTranslate(&matrix.mtx, &object->torpedo->pickup_positions[index]);
 
         f32 blend = 1.0f;
         if (object->torpedo->field_03 == 0 && index + 1 == object->torpedo->count) {
@@ -649,12 +650,12 @@ void DrawTorpedos(GameObject_s *object) {
         }
         const f32 machine_scale = 4.0f * WORLD->giz_torp_machine_sys->scale;
         const f32 scale = (2.0f * object->apiobj.field_0x1dc - machine_scale) * blend + machine_scale;
-        NuMtxPreScaleU(&matrix, scale);
+        NuMtxPreScaleU(&matrix.mtx, scale);
 
         if (WORLD->lev_objs[0x79].active != 0)
-            NuSpecialDrawAt(&WORLD->lev_objs[0x79].special, &matrix);
+            NuSpecialDrawAt(&WORLD->lev_objs[0x79].special, &matrix.mtx);
         if (WORLD->lev_objs[0x7a].active != 0)
-            NuSpecialDrawAt(&WORLD->lev_objs[0x7a].special, &matrix);
+            NuSpecialDrawAt(&WORLD->lev_objs[0x7a].special, &matrix.mtx);
     }
 }
 

@@ -88,6 +88,7 @@
 #include "legogame/game.h"
 #include "legoapi/gizmo/object/gizmoblowups.h"
 #include "legoapi/misc/utilities.h"
+#include "nu2api/numath/nuvu0.h"
 
 static void Pup_CollectCharKit(WORLDINFO_s *, GIZMOPICKUP_s *pickup, i32, GameObject_s *object, i32);
 static void Pup_CollectRedBrick(WORLDINFO_s *, GIZMOPICKUP_s *pickup, i32, GameObject_s *object, i32);
@@ -311,9 +312,10 @@ static i32 PartDraw_VehicleHeart(PART_s *part) {
     scaling.x = (1.0f - part->field_100) * scale;
     if (scaling.x > 0.0f) {
         scaling.y = scaling.z = scaling.x;
-        NUMTX_ALIGNED16 matrix = part->transform;
-        NuMtxPreScale(&matrix, &scaling);
-        if (NuSpecialDrawAt(&part->special, &matrix) != 0)
+        NUMTXVU0 matrix;
+        matrix.mtx = part->transform;
+        NuMtxPreScale(&matrix.mtx, &scaling);
+        if (NuSpecialDrawAt(&part->special, &matrix.mtx) != 0)
             part->render_flags |= 6;
     }
     return 0;
@@ -502,8 +504,9 @@ static void PartImpact_Coin(PART_s *part) {
 static i32 PowerUp_DrawPart(PART_s *part) {
     i32 draw = PartDraw_Flickerer(part);
     if (draw && WORLD->lev_objs[0xd1].active != 0) {
-        NUMTX_ALIGNED16 matrix = part->transform;
-        NuSpecialDrawAt(&WORLD->lev_objs[0xd1].special, &matrix);
+        NUMTXVU0 matrix;
+        matrix.mtx = part->transform;
+        NuSpecialDrawAt(&WORLD->lev_objs[0xd1].special, &matrix.mtx);
     }
     return draw;
 }
@@ -536,7 +539,7 @@ static void PowerUp_EndMsg(GAMEMESSAGE_s *message) {
         position.x = -position.x;
     position.y = PowerUp_GetPanelY(player) + STATSPOSY;
     position.z = 1.0f;
-    ADDGAMEMSG_ALIGNED16 add = AddGameMsg_Default;
+    ADDGAMEMSG add = AddGameMsg_Default;
     add.icon = 0x35;
     add.special = &WORLD->lev_objs[0x35].special;
     add.flags = 0x20;
@@ -781,7 +784,7 @@ static void Pup_CollectMinikit(WORLDINFO_s *, GIZMOPICKUP_s *pickup, i32, GameOb
 
 void AddTorpedoAsPart(nuvec_s *position, nuvec_s *velocity, float scale, float lifetime) {
     WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-    ADDPART_ALIGNED16 params = Default_ADDPART;
+    ADDPART_s params = Default_ADDPART;
     params.position = position;
     params.velocity = velocity;
     f32 torpedo_scale = 0.1f * WORLD->giz_torp_machine_sys->scale;
@@ -815,7 +818,7 @@ void AddHeartAsPart(GameObject_s *recipient, nuvec_s *position, nuvec_s *velocit
     WORLDINFO_s *world = WorldInfo_CurrentlyActive();
     if (recipient == NULL)
         return;
-    ADDPART_ALIGNED16 params = Default_ADDPART;
+    ADDPART_s params = Default_ADDPART;
     params.position = position;
     params.velocity = velocity;
     params.field_28 = 0xcb;
@@ -847,7 +850,7 @@ void AddHeartAsPart(GameObject_s *recipient, nuvec_s *position, nuvec_s *velocit
 
 void PowerUp_AddPart(NUVEC *position, NUVEC *velocity, f32 scale, f32 lifetime) {
     WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-    ADDPART_ALIGNED16 params = Default_ADDPART;
+    ADDPART_s params = Default_ADDPART;
     params.position = position;
     params.velocity = velocity;
     params.field_18 = params.field_14 = scale * GizmoPickupType[9].shadow_radius_x;
@@ -879,7 +882,7 @@ void AddCoinsAsParts(i32 type_id, nuvec_s *position, nuvec_s *velocity, float li
     LEVEL_OBJECT_RUNTIME_s *object = &world->lev_objs[model];
     if (object->active == 0)
         return;
-    ADDPART_ALIGNED16 params = Default_ADDPART;
+    ADDPART_s params = Default_ADDPART;
     params.field_28 = model;
     params.velocity = velocity;
     params.position = position;
@@ -1142,7 +1145,7 @@ void AddCoinsToPanel(i32 coins, nuvec_s *position, i32 player, float, GameObject
                     model += qrand() / (65535 / type->random_model_count + 1);
                 if (world->lev_objs[model].active == 0 || (player == -1))
                     continue;
-                ADDGAMEMSG_ALIGNED16 message = AddGameMsg_Default;
+                ADDGAMEMSG message = AddGameMsg_Default;
                 message.icon = model;
                 message.position = position;
                 message.extra_position = reinterpret_cast<NUVEC *>(&world->lev_objs[message.icon]);

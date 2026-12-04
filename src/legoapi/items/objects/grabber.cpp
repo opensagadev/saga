@@ -306,7 +306,7 @@ void Grabber_Reset(WORLDINFO_s *world) {
     }
     g->victim = NULL;
     g->carried_blowup = NULL;
-    NUVEC_ALIGNED16 query;
+    NUVEC query;
     query.x = g->grab_position.x;
     query.y = g->grab_position.y + 0.25f;
     query.z = g->grab_position.z;

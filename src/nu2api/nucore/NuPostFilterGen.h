@@ -24,8 +24,11 @@ struct NuPostFilterGen {
     }
     virtual void render() {
     }
-    virtual void reset();
-    virtual void resetAll();
+    virtual void reset() {
+        enabled = false;
+    }
+    virtual void resetAll() {
+    }
     virtual bool isEnabled() {
         return enabled;
     }

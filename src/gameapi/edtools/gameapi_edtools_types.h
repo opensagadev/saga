@@ -87,10 +87,14 @@ struct EdMember {
 };
 struct EdSubSystem {
     virtual ~EdSubSystem();
-    virtual void SubInitialise(variptr_u &, variptr_u &, i32);
-    virtual void SubReset();
-    virtual void SubProcess(float);
-    virtual void SubRender();
+    virtual void SubInitialise(variptr_u &, variptr_u &, i32) {
+    }
+    virtual void SubReset() {
+    }
+    virtual void SubProcess(float) {
+    }
+    virtual void SubRender() {
+    }
 
     // Subsystem storage is externally owned; the retail deleting destructor does not free it.
     static void operator delete(void *) {
@@ -507,7 +511,16 @@ struct EdInputContext {
 };
 struct EdManipulator {
     i32 selected_attribute;
-    u8 reserved_0x08[0x64];
+    i32 attribute_selected;     // 0x08
+    i32 selected_axis;          // 0x0c
+    VuVec selected_first_axis;  // 0x10
+    VuVec selected_second_axis; // 0x20
+    VuVec last_point;           // 0x30
+    VuVec delta;                // 0x40
+    VuVec cursor;               // 0x50
+    i32 start_angle;            // 0x60
+    i32 last_angle;             // 0x64
+    i32 angle_delta;            // 0x68
     static f32 Scale;
     static i32 AxisColour[8];
 
@@ -975,4 +988,6 @@ DECOMP_ASSERT(offsetof(EdClass, member_count) == 0x10, "EdClass member count off
 DECOMP_ASSERT(offsetof(EdClass, members) == 0x08, "EdClass members offset");
 DECOMP_ASSERT(offsetof(EdMember, reference) == 0x04, "EdMember reference offset");
 DECOMP_ASSERT(sizeof(EdManipulator) == 0x6c, "EdManipulator ABI");
+DECOMP_ASSERT(offsetof(EdManipulator, cursor) == 0x50, "EdManipulator cursor offset");
+DECOMP_ASSERT(offsetof(EdManipulator, angle_delta) == 0x68, "EdManipulator angle delta offset");
 DECOMP_ASSERT(sizeof(EdMember) == 0x08, "EdMember size");

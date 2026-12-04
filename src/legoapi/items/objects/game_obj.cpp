@@ -269,7 +269,7 @@ static void SpeederPart_Update(PART_s *part) {
     NUVEC previous_position;
     NUVEC position;
     NUVEC velocity;
-    NUMTX_ALIGNED16 matrix;
+    NUMTX matrix;
     if (bike->spline_position.spline != NULL) {
         previous_position = bike->spline_position.position;
         MoveSplinePosition(&bike->spline_position, distance);
@@ -1304,6 +1304,8 @@ void GameObjectToCameraCode(GameObject_s *object) {
         GAMECHARACTERDATA *model_data = static_cast<GAMECHARACTERDATA *>(
             apicharsys->char_data[object->apiobj.character_model->model_id].field11_0x24);
         mask = model_data->layer_mask_dead;
+        // Retail jumps straight to the shared layer-mask tail; a "mask == 0"
+        // re-test instead produces a very different block layout.
         if (mask != 0)
             goto apply_layers;
     }
@@ -2064,7 +2066,7 @@ void KillParts(GameObject_s *object, i32 animation, i32 excluded_layer, i32 mode
         layers &= ~(1u << excluded_layer);
 
     // Retail realigns this frame with `and esp, -32` for the joint matrices.
-    NUMTX_ALIGNED32 joint_matrices[256];
+    NUMTX joint_matrices[256];
     i16 render_indices[32];
     CHARACTERMODEL_s *model = object->apiobj.character_model;
     EvalModelAnim(model, &object->apiobj.anim_packet, &object->apiobj.field_0xb8, joint_matrices, NULL, NULL, NULL,
@@ -2738,53 +2740,40 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, u16 flag
     }
     if ((target->immune_to_bolts) && (flags & 0x80)) {
         hit = 0;
-    } else {
-        if (WORLD->current_level == SPEEDERCHASEA_LDATA) {
-            if (!disable_narrow_socks && ((flags & 4) != 0) && (target->apiobj.player_controlled)) {
+    } else if (WORLD->current_level == SPEEDERCHASEA_LDATA && !disable_narrow_socks && ((flags & 4) != 0) &&
+               (target->apiobj.player_controlled)) {
+        hit = 0;
+    } else if (WORLD->current_level == SPEEDERCHASEA_LDATA && target->id == id_SPEEDERBIKE &&
+               !target->apiobj.player_controlled) {
+        if (attacker && !(attacker->apiobj.character_data->model_flags & 0x2000))
+            hit = 0;
+        else if (target->ai.creature_set != 2)
+            hit = 0;
+    } else if (WORLD->area == HOTHBATTLE_ADATA &&
+               (((target->id == id_ATAT && !target->apiobj.player_controlled &&
+                  (!attacker || !attacker->apiobj.player_controlled)) ||
+                 (attacker && attacker->id == id_ATAT && !target->apiobj.player_controlled &&
+                  !attacker->apiobj.player_controlled)) != 0)) {
+        if (hit == -1 && target->id == id_ATAT) {
+            if (target->character_context != 23)
                 hit = 0;
-                goto attributed_hit;
-            }
-            if (target->id == id_SPEEDERBIKE && !target->apiobj.player_controlled) {
-                if (attacker && !(attacker->apiobj.character_data->model_flags & 0x2000))
-                    hit = 0;
-                else if (target->ai.creature_set != 2)
-                    hit = 0;
-                goto attributed_hit;
-            }
-        }
-        if (WORLD->area == HOTHBATTLE_ADATA &&
-            (((target->id == id_ATAT && !target->apiobj.player_controlled &&
-               (!attacker || !attacker->apiobj.player_controlled)) ||
-              (attacker && attacker->id == id_ATAT && !target->apiobj.player_controlled &&
-               !attacker->apiobj.player_controlled)) != 0)) {
-            if (hit == -1 && target->id == id_ATAT) {
-                if (target->character_context != 23)
-                    hit = 0;
-            } else
-                hit = attacker && attacker->id == id_ATAT && target->id == id_DRAGBOMB ? -1 : 0;
-            goto attributed_hit;
-        }
-        if (flags & 1)
-            goto attributed_hit;
-        if ((flags & 2) && !target->apiobj.player_controlled && WORLD->current_level != HUB_LDATA) {
-            hit = 0;
-            goto attributed_hit;
-        }
-        if ((flags & 4) && (target->apiobj.field_0x1f4 & 0x10405) == 0x400 && WORLD->current_level != HUB_LDATA) {
-            hit = 0;
-            goto attributed_hit;
-        }
-        if ((flags & 12) == 8 && (target->apiobj.player_controlled) && WORLD->current_level != HUB_LDATA &&
-            WORLD->current_level != VADERC_LDATA) {
-            hit = 0;
-            goto attributed_hit;
-        }
-        if ((MiniCutCam && (target->apiobj.player_controlled)) || target->pad_gamepad == ViewCamGetGamePad() ||
-            ((target->apiobj.character_data->model_flags & 0x20000000) && target->field_0xcc0 == NULL))
-            hit = 0;
+        } else
+            hit = attacker && attacker->id == id_ATAT && target->id == id_DRAGBOMB ? -1 : 0;
+    } else if (flags & 1) {
+        // Attributed hits keep their damage.
+    } else if ((flags & 2) && !target->apiobj.player_controlled && WORLD->current_level != HUB_LDATA) {
+        hit = 0;
+    } else if ((flags & 4) && (target->apiobj.field_0x1f4 & 0x10405) == 0x400 && WORLD->current_level != HUB_LDATA) {
+        hit = 0;
+    } else if ((flags & 12) == 8 && (target->apiobj.player_controlled) && WORLD->current_level != HUB_LDATA &&
+               WORLD->current_level != VADERC_LDATA) {
+        hit = 0;
+    } else if ((MiniCutCam && (target->apiobj.player_controlled)) || target->pad_gamepad == ViewCamGetGamePad() ||
+               ((target->apiobj.character_data->model_flags & 0x20000000) && target->field_0xcc0 == NULL)) {
+        hit = 0;
     }
-attributed_hit:
     if (attacker) {
+
         target->last_attacker = attacker;
         if (attacker->apiobj.player_controlled) {
             if ((target->apiobj.character_data->game_character->flags_090 & 0x40) && !VehicleArea &&
@@ -2793,13 +2782,14 @@ attributed_hit:
             if (WORLD->current_level == HUB_LDATA &&
                 AIScriptSetBaseScriptStateByName(&target->ai.script_process, "TakenHitFromPlayer")) {
                 AIScriptProcess(WORLD->ai_sys, &target->apiobj, &target->ai, &target->ai.script_process, FRAMETIME);
-                goto impact;
+                // A hub reaction to the player replaces the generic TakenHit script.
+                goto play_impact_sfx;
             }
         }
     }
     if (AIScriptSetBaseScriptStateByName(&target->ai.script_process, "TakenHit"))
         AIScriptProcess(WORLD->ai_sys, &target->apiobj, &target->ai, &target->ai.script_process, FRAMETIME);
-impact:
+play_impact_sfx:
     if (!no_impact) {
         if (attacker && attacker->id == id_BODYGUARD)
             PlaySfx("Grv_GuardImpact", &target->apiobj.collision_position);
@@ -2832,6 +2822,9 @@ impact:
                 GameAudio_PlaySfx(74, &target->apiobj.collision_position, 0, 0);
         }
     }
+    // The outcomes below share a few tail blocks (survive_hit, refill_hitpoints,
+    // play_hurt_sfx, attacker_feedback). Retail jumps into each of them from several
+    // places, so they stay as labels rather than duplicated code.
     i32 result;
     i32 health;
     i32 coins;
@@ -2841,18 +2834,18 @@ impact:
         result = 0;
         if (target->still_take_hit)
             PlayerTakeHit(target, attacker);
-        goto finish;
+        goto attacker_feedback;
     }
     if (target->character_context == 21 && target->is_boss) {
         target->spawn_protection_timer = 2.5f;
         result = 0;
-        goto finish;
+        goto attacker_feedback;
     }
     if ((target->apiobj.character_data->model_flags & 0x10) && !target->current_hp && (flags & 0x40) &&
         static_cast<f32>(random) * 1.5259021893143654e-05f > 0.75f) {
         DeactivatePlayer(target, 5.0f, NULL);
         result = 0;
-        goto finish;
+        goto attacker_feedback;
     }
     if (hit != -1 && !(target->flicker_time <= 0.0f) && (!attacker || !attacker->apiobj.player_controlled))
         return 0;
@@ -2872,13 +2865,13 @@ impact:
             result = 0;
             if (target->apiobj.player_controlled)
                 TakeHitRumble(target, 0.666f);
-            goto hurt;
+            goto play_hurt_sfx;
         }
         health = target->current_hp - hit;
         if (health > 0) {
             if ((target->apiobj.character_data->model_flags & 0x40000000) && target->character_context == 23)
-                goto refill;
-            goto surviving_hit;
+                goto refill_hitpoints;
+            goto survive_hit;
         }
     } else
         health = 0;
@@ -2894,21 +2887,21 @@ impact:
         target->current_hp = target->hitpoints;
         SetFlicker(target, 0.4f);
         result = 0;
-        goto hurt;
+        goto play_hurt_sfx;
     }
     if (target->apiobj.character_data->model_flags & 0x40000000)
-        goto refill;
+        goto refill_hitpoints;
     if (target->is_boss && (!FreePlay || WORLD->current_level != CRUISERC_LDATA))
-        goto surviving_hit;
+        goto survive_hit;
     if (probe) {
         result = 2;
-        goto finish;
+        goto attacker_feedback;
     }
     if (target->character_context == 93) {
         PopBalloon(target);
         target->current_hp = 1;
         result = 0;
-        goto hurt;
+        goto play_hurt_sfx;
     }
     target->current_hp = 0;
     coins = 0;
@@ -2975,12 +2968,14 @@ impact:
     if (target->apiobj.player_controlled)
         GameCam_Judder(GameCam, 0.2f, 0, NULL);
     result = 2;
-    goto finish;
-surviving_hit:
+    goto attacker_feedback;
+survive_hit:
     if (target->apiobj.player_controlled)
         TakeHitRumble(target, 0.666f);
     target->current_hp = health;
-    if (hit != 0) {
+    if (hit == 0) {
+        PlayerTakeHit(target, attacker);
+    } else {
         if (AIScriptSetBaseScriptStateByName(&target->ai.script_process, "LostHitPoints"))
             AIScriptProcess(WORLD->ai_sys, &target->apiobj, &target->ai, &target->ai.script_process, FRAMETIME);
         SetFlicker(target, 0.4f);
@@ -3000,17 +2995,16 @@ surviving_hit:
                                   reinterpret_cast<NUVEC *>(&target->joint_matrices[index].m30));
             }
         }
-    } else
-        PlayerTakeHit(target, attacker);
+    }
+
     result = 1;
     if (target->id == id_BODYGUARD && target->current_hp == 1)
         KillParts(target, 4, -1, 1, 0.0f, 0, NULL);
-    goto hurt;
-hurt:
+play_hurt_sfx:
     if (!no_hurt && target->character_context != 23)
         PlayHurtSfx(target);
-    goto finish;
-finish:
+attacker_feedback:
+
     if (attacker && (attacker->apiobj.player_controlled)) {
         if (!no_rumble) {
             if (result != 2) HitRumble(attacker); else KillRumble(attacker);
@@ -3019,7 +3013,7 @@ finish:
             Arcade_Kill(attacker->apiobj.field_0x27c, target->apiobj.field_0x27c);
     }
     return result;
-refill:
+refill_hitpoints:
     coins = 0;
     if ((target->apiobj.player_controlled) && target->coinpacket && target->coinpacket->coins && BonusWinner == -1)
         coins = LoseCoins(target, 1);
@@ -3030,7 +3024,7 @@ refill:
     Player_ClearContext(target, 1);
     target->current_hp = target->hitpoints;
     result = 0;
-    goto hurt;
+    goto play_hurt_sfx;
 }
 
 GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position, nuvec_s *direction, f32 radius,

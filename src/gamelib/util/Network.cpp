@@ -31,14 +31,14 @@ static i32 NOSGetGuid() {
     return theNos->GetNextGuid();
 }
 
-void EdRefNosGuid::SetMemberData(void *object, i32, void *data, i32, i16 *) {
+inline void EdRefNosGuid::SetMemberData(void *object, i32, void *data, i32, i16 *) {
     void *member = static_cast<u8 *>(object) + member_offset;
     if (attributes & 0x40000000)
         member = *static_cast<void **>(member);
     *static_cast<void **>(member) = theNos->GetObject(*static_cast<i16 *>(data));
 }
 
-void EdRefNosGuid::GetMemberData(void *object, i32 type, void *data, i32) {
+inline void EdRefNosGuid::GetMemberData(void *object, i32 type, void *data, i32) {
     CheckType(type);
     void *member = static_cast<u8 *>(object) + member_offset;
     if (attributes & 0x40000000)
@@ -336,12 +336,12 @@ i32 NetPredictor::DoPrediction(EdClass const *object_class, void *object, Replic
 NetReplicator::NetReplicator(i32 group, float minimum_seconds, float maximum_seconds) {
     next = 0;
     previous = 0;
-    minimum_interval = minimum_seconds < 0.1f ? 100 : static_cast<u32>(minimum_seconds * 1000.0f);
-    if (!(maximum_seconds > 0.0f && maximum_seconds < 0.1f)) {
-        maximum_interval = static_cast<u32>(maximum_seconds * 1000.0f);
-    } else {
-        maximum_interval = 100;
-    }
+    if (minimum_seconds < 0.1f)
+        minimum_seconds = 0.1f;
+    if (maximum_seconds > 0.0f && maximum_seconds < 0.1f)
+        maximum_seconds = 0.1f;
+    minimum_interval = static_cast<u32>(minimum_seconds * 1000.0f);
+    maximum_interval = static_cast<u32>(maximum_seconds * 1000.0f);
     data_size = 0;
     message_size = 0;
     id = smNextId++;
@@ -385,7 +385,7 @@ i32 NetReplicator::SerialiseObject(EdStream &stream, NetPeer *peer, EdClass cons
     return 1;
 }
 
-i32 NetReplicator::DoPrediction(EdClass const *, void *, ReplicatorData &, i32) {
+inline i32 NetReplicator::DoPrediction(EdClass const *, void *, ReplicatorData &, i32) {
     return 0;
 }
 

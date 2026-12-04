@@ -864,7 +864,7 @@ void PlayHurtSfx(GameObject_s *object) {
     if (sfx != -1) {
         GameAudio_PlaySfxById(sfx, &object->apiobj.collision_position, 0, 0);
     }
-    auto extra_sfx = ExtraHurtSfxFn;
+    void (*extra_sfx)(GameObject_s *) = ExtraHurtSfxFn;
     if (extra_sfx != NULL) {
         extra_sfx(object);
     }
@@ -897,7 +897,7 @@ void PlayDieSfx(GameObject_s *object) {
     if (sfx != -1) {
         GameAudio_PlaySfxById(sfx, &object->apiobj.collision_position, 0, 0);
     }
-    auto extra_sfx = ExtraDieSfxFn;
+    void (*extra_sfx)(GameObject_s *) = ExtraDieSfxFn;
     if (extra_sfx != NULL) {
         extra_sfx(object);
     }
@@ -910,10 +910,10 @@ void PlaySabreSfx(char *name, GameObject_s *object, nuvec_s *position, i32) {
     }
     u32 player_bits = 0;
     if (object->apiobj.player_controlled) {
-        player_bits = 1u << (player & 0x1f);
+        player_bits = 1u << player;
     }
     if (name == NULL) {
-        const i32 sfx = object->apiobj.character_data->game_character->sfx_sabre;
+        const i16 sfx = object->apiobj.character_data->game_character->sfx_sabre;
         if (sfx == -1) {
             GameAudio_PlaySfx(0x40, &object->apiobj.collision_position, 0, 1);
         } else {

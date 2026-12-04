@@ -27,6 +27,7 @@
 #include "legoapi/items/collect/detonator.h"
 #include "legoapi/items/objects/game_obj.h"
 #include "legoapi/gizmo/object/gizmoblowups.h"
+#include "nu2api/numath/nuvu0.h"
 
 extern BATARANG_s Batarang[8];
 extern i16 id_CATWOMAN;
@@ -408,9 +409,9 @@ void Batarangs_Draw() {
     for (i32 i = 0; i < 8; ++i) {
         BATARANG_s *batarang = &Batarang[i];
         if (batarang->field_0x7d != 0 && WORLD->lev_objs[batarang->cooldown].active != 0) {
-            NUMTX_ALIGNED16 matrix;
-            NuMtxSetTranslation(&matrix, &batarang->position);
-            NuSpecialDrawAt(&WORLD->lev_objs[batarang->cooldown].special, &matrix);
+            NUMTXVU0 matrix;
+            NuMtxSetTranslation(&matrix.mtx, &batarang->position);
+            NuSpecialDrawAt(&WORLD->lev_objs[batarang->cooldown].special, &matrix.mtx);
         }
     }
 }

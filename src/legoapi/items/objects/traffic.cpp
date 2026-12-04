@@ -17,6 +17,7 @@
 #include "nu2api/numath/nurand.h"
 
 #include <string.h>
+#include "nu2api/numath/nuvu0.h"
 
 static TRAFFICANIM_s reference_trafficanim;
 static TRAFFICANIM_s *parse_trafficanim;
@@ -334,10 +335,10 @@ void TrafficAnimSys_Draw(TRAFFICANIMSYS_s *system) {
                 }
 
                 if (animation_rooms == 0xffffffff || (visible_rooms & animation_rooms) != 0) {
-                    NUMTX_ALIGNED16 matrix;
-                    EvalAnim(&animation->special, instance->frame, &matrix, 1);
-                    matrix.m31 += instance->animation->y_offset;
-                    NuSpecialDrawAt(&system->vehicles[instance->vehicle_index], &matrix);
+                    NUMTXVU0 matrix;
+                    EvalAnim(&animation->special, instance->frame, &matrix.mtx, 1);
+                    matrix.mtx.m31 += instance->animation->y_offset;
+                    NuSpecialDrawAt(&system->vehicles[instance->vehicle_index], &matrix.mtx);
                 }
             }
 
@@ -350,10 +351,10 @@ void TrafficAnimSys_Draw(TRAFFICANIMSYS_s *system) {
         while (instance != NULL) {
             TRAFFICANIM_s *animation = instance->animation;
             if (animation->disabled == 0) {
-                NUMTX_ALIGNED16 matrix;
-                EvalAnim(&animation->special, instance->frame, &matrix, 1);
-                matrix.m31 += instance->animation->y_offset;
-                NuSpecialDrawAt(&system->vehicles[instance->vehicle_index], &matrix);
+                NUMTXVU0 matrix;
+                EvalAnim(&animation->special, instance->frame, &matrix.mtx, 1);
+                matrix.mtx.m31 += instance->animation->y_offset;
+                NuSpecialDrawAt(&system->vehicles[instance->vehicle_index], &matrix.mtx);
             }
             instance = reinterpret_cast<TRAFFICANIMINSTANCE_s *>(
                 NuLinkedListGetNext(&system->active_instances, &instance->link));

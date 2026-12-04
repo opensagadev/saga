@@ -105,9 +105,6 @@ static CHARSCENE_s *CharScene_Area;
 
 void HairMovement(GameObject_s *object) {
     constexpr f32 gravity = -1.8325958f;
-    u8 current_index;
-    u32 state_index;
-    u8 *state;
 
     const u8 index = object->field_0x1089;
     if (index > 2) {
@@ -117,53 +114,35 @@ void HairMovement(GameObject_s *object) {
         return;
     }
 
-    f32 phase = NuFsqrt(*reinterpret_cast<f32 *>(reinterpret_cast<u8 *>(object) + index * 0x34 + 0xf50) / gravity);
-    if (LEGOACT_FALL == -1 ||
-        (object->apiobj.anim_packet.blending != 0 ? LEGOACT_FALL != object->apiobj.anim_packet.blend_animation_b
-                                                  : LEGOACT_FALL != object->apiobj.anim_packet.animation_index)) {
-        phase = phase - (FRAMETIME + FRAMETIME);
-        if (phase < 0.0f) {
-            current_index = object->field_0x1089;
-            state_index = current_index;
-            state = reinterpret_cast<u8 *>(object) + state_index * 0x34;
-            const u8 joint = static_cast<u8>(object->apiobj.character_data->game_character->cloak_joint_2);
-            *reinterpret_cast<f32 *>(state + 0xf50) = 0.0f;
-            state[0xf78] = joint;
-            goto increment_index;
-        }
-    } else {
+    f32 phase = NuFsqrt(object->joint_modifiers[index].rotation.z / gravity);
+    if (LEGOACT_FALL != -1 &&
+        (object->apiobj.anim_packet.blending != 0 ? LEGOACT_FALL == object->apiobj.anim_packet.blend_animation_b
+                                                  : LEGOACT_FALL == object->apiobj.anim_packet.animation_index)) {
         phase = FRAMETIME + FRAMETIME + phase;
         if (phase > 1.0f) {
-            current_index = object->field_0x1089;
-            state_index = current_index;
-            state = reinterpret_cast<u8 *>(object) + state_index * 0x34;
-            state[0xf78] = static_cast<u8>(object->apiobj.character_data->game_character->cloak_joint_2);
-            *reinterpret_cast<f32 *>(state + 0xf50) = gravity;
-            goto setup_state;
+            phase = 1.0f;
+        }
+    } else {
+        phase = phase - (FRAMETIME + FRAMETIME);
+        if (phase < 0.0f) {
+            phase = 0.0f;
         }
     }
 
-    {
-        const f32 squared = phase * phase;
-        const f32 value = gravity * squared + (1.0f - squared) * 0.0f;
-        current_index = object->field_0x1089;
-        state_index = current_index;
-        state = reinterpret_cast<u8 *>(object) + state_index * 0x34;
-        state[0xf78] = static_cast<u8>(object->apiobj.character_data->game_character->cloak_joint_2);
-        *reinterpret_cast<f32 *>(state + 0xf50) = value;
-        if (value == 0.0f) {
-            goto increment_index;
-        }
+    const f32 squared = phase * phase;
+    const f32 angle = gravity * squared + (1.0f - squared) * 0.0f;
+
+    const u32 current = object->field_0x1089;
+    object->joint_modifiers[current].joint_index =
+        static_cast<u8>(object->apiobj.character_data->game_character->cloak_joint_2);
+    object->joint_modifiers[current].rotation.z = angle;
+    if (angle != 0.0f) {
+        object->joint_modifiers[current].flags =
+            static_cast<NUJOINTANIM_FLAGS>(NUJOINTANIM_ROTATION | NUJOINTANIM_LIMIT_ROTATION_Z);
+        object->joint_modifiers[current].rotation_limit_start[2] = 0;
+        object->joint_modifiers[current].rotation_limit_end[2] = static_cast<i16>(0xb556);
     }
-
-setup_state:
-    state = reinterpret_cast<u8 *>(object) + state_index * 0x34;
-    state[0xf79] = 0x21;
-    *reinterpret_cast<i16 *>(state + 0xf70) = 0;
-    *reinterpret_cast<i16 *>(state + 0xf76) = static_cast<i16>(0xb556);
-
-increment_index:
-    object->field_0x1089 = current_index + 1;
+    object->field_0x1089 = current + 1;
 }
 
 void SetHeadTarget(GameObject_s *object, NUVEC *position, i8 priority, f32 time, f32 minimum_delay, f32 maximum_delay) {
@@ -197,6 +176,29 @@ void SetObjAsHeadTarget(GameObject_s *object, GameObject_s *target, signed char,
     }
 }
 
+static inline i32 HeadTurnAllowed(GameObject_s *object) {
+    i16 animation;
+    if (!object->apiobj.anim_packet.blending) {
+        animation = object->apiobj.anim_packet.animation_index;
+    } else {
+        animation = object->apiobj.anim_packet.blend_animation_b;
+        if (animation >= 0 && animation < apicharsys->model_id_capacity &&
+            object->apiobj.character_model->model_data_b[animation] != NULL &&
+            (static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[animation])->flags & 0x40)) {
+            return 0;
+        }
+        animation = object->apiobj.anim_packet.blend_animation_a;
+    }
+
+    i32 allowed = 1;
+    if (animation >= 0 && animation < apicharsys->model_id_capacity &&
+        object->apiobj.character_model->model_data_b[animation] != NULL) {
+        allowed = (static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[animation])->flags &
+                0x40) == 0;
+    }
+    return allowed;
+}
+
 void HeadMovement(GameObject_s *object) {
     f32 previous;
     NUVEC direction;
@@ -209,36 +211,7 @@ void HeadMovement(GameObject_s *object) {
 
         if (object->field_0x1089 < 3 && character->game_character->head_joint != -1) {
             object->head_turn_restricted = 0;
-            i32 allowed;
-            i16 animation;
-            if (!object->apiobj.anim_packet.blending) {
-                animation = object->apiobj.anim_packet.animation_index;
-                allowed = 1;
-                if (animation < 0)
-                    goto gate_done_ordinary;
-            } else {
-                animation = object->apiobj.anim_packet.blend_animation_b;
-                if (animation >= 0 && animation < apicharsys->model_id_capacity &&
-                    object->apiobj.character_model->model_data_b[animation] != NULL) {
-                    if (static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[animation])->flags &
-                        0x40) {
-                        allowed = 0;
-                        goto gate_done_ordinary;
-                    }
-                }
-                animation = object->apiobj.anim_packet.blend_animation_a;
-                allowed = 1;
-                if (animation < 0)
-                    goto gate_done_ordinary;
-            }
-
-            if (animation < apicharsys->model_id_capacity &&
-                object->apiobj.character_model->model_data_b[animation] != NULL) {
-                allowed =
-                    (static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[animation])->flags &
-                     0x40) == 0;
-            }
-        gate_done_ordinary:;
+            const i32 allowed = HeadTurnAllowed(object);
 
             f32 first = 0.0f;
             f32 second = 0.0f;
@@ -320,35 +293,7 @@ void HeadMovement(GameObject_s *object) {
             return;
         }
 
-        i32 allowed;
-        i16 animation;
-        if (object->apiobj.anim_packet.blending) {
-            animation = object->apiobj.anim_packet.blend_animation_b;
-            if (animation >= 0 && animation < apicharsys->model_id_capacity &&
-                (object->apiobj.character_model->model_data_b[animation] != NULL)) {
-                if (static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[animation])->flags &
-                    0x40) {
-                    allowed = 0;
-                    goto gate_done_old;
-                }
-            }
-            animation = object->apiobj.anim_packet.blend_animation_a;
-            allowed = 1;
-            if (animation < 0)
-                goto gate_done_old;
-        } else {
-            animation = object->apiobj.anim_packet.animation_index;
-            allowed = 1;
-            if (animation < 0)
-                goto gate_done_old;
-        }
-
-        if (animation < apicharsys->model_id_capacity &&
-            object->apiobj.character_model->model_data_b[animation] != NULL) {
-            allowed = (static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[animation])->flags &
-                       0x40) == 0;
-        }
-    gate_done_old:;
+        const i32 allowed = HeadTurnAllowed(object);
 
         f32 first = 0.0f;
         f32 second = 0.0f;
@@ -422,36 +367,7 @@ void HeadMovement(GameObject_s *object) {
     } else {
         if (object->field_0x1089 < 3 && object->apiobj.character_data->game_character->head_joint != -1) {
             object->head_turn_restricted = 0;
-            i32 allowed;
-            i16 animation;
-            if (!object->apiobj.anim_packet.blending) {
-                animation = object->apiobj.anim_packet.animation_index;
-                allowed = 1;
-                if (animation < 0)
-                    goto gate_done_alternate;
-            } else {
-                animation = object->apiobj.anim_packet.blend_animation_b;
-                if (animation >= 0 && animation < apicharsys->model_id_capacity &&
-                    object->apiobj.character_model->model_data_b[animation] != NULL) {
-                    if (static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[animation])->flags &
-                        0x40) {
-                        allowed = 0;
-                        goto gate_done_alternate;
-                    }
-                }
-                animation = object->apiobj.anim_packet.blend_animation_a;
-                allowed = 1;
-                if (animation < 0)
-                    goto gate_done_alternate;
-            }
-
-            if (animation < apicharsys->model_id_capacity &&
-                object->apiobj.character_model->model_data_b[animation] != NULL) {
-                allowed =
-                    (static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[animation])->flags &
-                     0x40) == 0;
-            }
-        gate_done_alternate:;
+            const i32 allowed = HeadTurnAllowed(object);
 
             f32 first = 0.0f;
             f32 second = 0.0f;

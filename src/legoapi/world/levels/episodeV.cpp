@@ -202,7 +202,7 @@ struct AISYS_s;
 extern i16 tALLMINIKITSBUILT;
 
 static inline void IncrementMinikitCounterFor(WORLDINFO_s *world, NUVEC *average, i32 gizmo_index, u8 *counter,
-                                              f32 camera_distance, u16 camera_pitch, u16 camera_yaw) {
+                                              f32 camera_distance, NUANG camera_pitch, NUANG camera_yaw) {
     GIZMO *gizmo = LevGizmo[gizmo_index];
     if (gizmo == NULL || gizmo->object == NULL) {
         return;
@@ -214,14 +214,14 @@ static inline void IncrementMinikitCounterFor(WORLDINFO_s *world, NUVEC *average
     }
     ++*counter;
     if (*counter == 10) {
+        // ORIG_BUG: the completion message is placed at a position that is never set.
+        NUVEC message_pos;
         NUVEC camera = {0.0f, 0.0f, camera_distance};
         NuVecRotateX(&camera, &camera, camera_pitch);
         NuVecRotateY(&camera, &camera, camera_yaw);
         NuVecAdd(&camera, &camera, &pickup->position);
         GameCameraMakeMiniCut2(&camera, &pickup->position, 0, 0.0f, 4.0f, 0.0f, 0.0f, 0, 0, 0);
         GizmoActivate(world->gizmo_sys, LevGizmo[gizmo_index], 1, 1);
-        // ORIG_BUG: the completion message is placed at a position that is never set.
-        NUVEC message_pos;
         AddGameMsgCount(&message_pos, *counter, 10, 200, 100, 30, 0.75f);
         return;
     }
@@ -315,7 +315,7 @@ static void Asteroid_AddParts(GIZMOBLOWUP_s *blowup) {
         }
 
         NUANGVEC rotation = {qrand(), qrand(), qrand()};
-        NUMTX_ALIGNED16 matrix;
+        NUMTX matrix;
         NuMtxSetRotateXYZVU0(&matrix, &rotation);
         NuMtxTranslate(&matrix, &blowup->position);
 
@@ -325,7 +325,7 @@ static void Asteroid_AddParts(GIZMOBLOWUP_s *blowup) {
         velocity.z = static_cast<f32>(qrand()) * (1.0f / 65535.0f) * 3.0f + 2.0f;
         NuVecRotateY(&velocity, &velocity, qrand());
 
-        ADDPART_ALIGNED16 params = Default_ADDPART;
+        ADDPART_s params = Default_ADDPART;
         params.matrix = &matrix;
         params.velocity = &velocity;
         NUVEC centre;
@@ -454,7 +454,7 @@ static void DrawFalconSpotLights(GameObject_s *object) {
     if (static_cast<u8>(object->apiobj.field_0x27c) > 1 || object->id != id_MILLENNIUMFALCON ||
         WORLD->lev_objs[0x127].active == 0)
         return;
-    NUMTX matrix __attribute__((aligned(16)));
+    NUMTX matrix;
     if (object->apiobj.character_model->points_of_interest[4] != NULL) {
         matrix = object->joint_matrices[4];
         NuSpecialDrawAt(&WORLD->lev_objs[0x127].special, &matrix);
@@ -869,7 +869,7 @@ void AsteroidChaseC_Update(WORLDINFO_s *) {
 
     mtxOrig = NuSpecialGetMtx(&finalAsteroid.special);
     if (mtxOrig != NULL) {
-        NUMTX_ALIGNED16 matrix = *mtxOrig;
+        NUMTX matrix = *mtxOrig;
         NUVEC position;
         NuMtxGetTranslation(&matrix, &position);
         NuMtxRotateY(&matrix, finalAsteroid.rotation_y);
@@ -1429,9 +1429,9 @@ void IncrementMinikitCounter(GameObject_s *) {
     NUVEC average;
     Players_AveragePos(&average, NULL);
     if (world->current_level == HOTHBATTLEA_LDATA) {
-        IncrementMinikitCounterFor(world, &average, 0, &minikitCounter_A, 10.0f, 0xf1c8, 0xe000);
+        IncrementMinikitCounterFor(world, &average, 0, &minikitCounter_A, 10.0f, -0xe38, -0x2000);
     } else if (world->current_level == HOTHBATTLEC_LDATA) {
-        IncrementMinikitCounterFor(world, &average, 1, &minikitCounter_C, 25.0f, 0xeaab, 0x78e4);
+        IncrementMinikitCounterFor(world, &average, 1, &minikitCounter_C, 25.0f, -0x1555, -0x871c);
     }
 }
 

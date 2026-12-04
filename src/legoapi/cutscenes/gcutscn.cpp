@@ -74,6 +74,7 @@
 #include "legoapi/cutscenes/gcutscn.h"
 #include "legoapi/render/core/gameliball.h"
 #include "nu2api/nu3d/nu3d_includes.h"
+#include "nu2api/numath/nuvu0.h"
 
 struct instNUGCUTCHAR_s;
 struct NUGCUTCHAR_s;
@@ -278,11 +279,6 @@ extern "C" {
 
 }
 
-
-extern "C" {
-    // Aligned four-float row used for retail's movaps matrix copies.
-    typedef f32 LocatorMtxRow __attribute__((vector_size(16)));
-} // extern "C"
 
 extern "C" {
     i32 g_NuSoundMaxVoicesPerSample = 3;
@@ -2131,8 +2127,7 @@ void NuGCutRigidCalcMtx(NUGCUTRIGID_s *rigid, float frame, numtx_s *mtx) {
         u8 flags = *animation->node_flags;
         nuanimtime_s time;
         NUVEC translation;
-        // The reference aligns its stack to 16 bytes and places this vector at esp+0x50.
-        NUVEC_ALIGNED16 scale;
+        NUVEC scale;
         NUANGVEC angles;
         NuAnimData2CalcTime(animation, frame, &time);
 
@@ -2206,12 +2201,12 @@ static void instNuGCutRigidSysEnd(instNUGCUTSCENE_s *instance, float frame) {
             continue;
         }
 
-        NUMTX_ALIGNED16 matrix;
-        NuGCutRigidCalcMtx(rigid, frame, &matrix);
+        NUMTXVU0 matrix;
+        NuGCutRigidCalcMtx(rigid, frame, &matrix.mtx);
         if (instance->use_matrix) {
-            NuMtxMul(&matrix, &matrix, &instance->matrix);
+            NuMtxMul(&matrix.mtx, &matrix.mtx, &instance->matrix);
         }
-        NuSpecialSetDrawMtx(inst_rigid, &matrix);
+        NuSpecialSetDrawMtx(inst_rigid, &matrix.mtx);
     }
 }
 
@@ -2915,26 +2910,25 @@ extern "C" {
                 }
                 inst_locator->effect_handle = -1;
             } else {
-                // Retail realigns the frame and copies the locator matrix into the VFX matrix with movaps.
-                VuMtx vfx_matrix;
-                NUMTX locator_mtx;
-                NuGCutLocatorCalcMtx(locator, frame, &locator_mtx, &time);
+                // Both matrices are VU0 quadword operands; the copy moves whole rows.
+                NUMTXVU0 vfx_matrix;
+                NUMTXVU0 locator_mtx;
+                NuGCutLocatorCalcMtx(locator, frame, &locator_mtx.mtx, &time);
                 if ((locator->flags & 4) != 0) {
-                    NuMtxPreTranslate(&locator_mtx, &locator->pivot);
+                    NuMtxPreTranslate(&locator_mtx.mtx, &locator->pivot);
                 }
                 if (parent_mtx != NULL) {
-                    NuMtxMul(&locator_mtx, &locator_mtx, parent_mtx);
+                    NuMtxMul(&locator_mtx.mtx, &locator_mtx.mtx, parent_mtx);
                 }
-                const LocatorMtxRow *rows = reinterpret_cast<const LocatorMtxRow *>(&locator_mtx);
-                LocatorMtxRow *vfx_rows = reinterpret_cast<LocatorMtxRow *>(&vfx_matrix.matrix);
-                vfx_rows[0] = rows[0];
-                vfx_rows[1] = rows[1];
-                vfx_rows[2] = rows[2];
-                vfx_rows[3] = rows[3];
+                vfx_matrix.rows[0] = locator_mtx.rows[0];
+                vfx_matrix.rows[1] = locator_mtx.rows[1];
+                vfx_matrix.rows[2] = locator_mtx.rows[2];
+                vfx_matrix.rows[3] = locator_mtx.rows[3];
                 if (inst_locator->effect_handle >= 0 && UpdateLocatorVfxFn != NULL) {
-                    UpdateLocatorVfxFn(inst_locator->effect_handle, &vfx_matrix);
+                    UpdateLocatorVfxFn(inst_locator->effect_handle, reinterpret_cast<VuMtx *>(&vfx_matrix));
                 } else {
-                    inst_locator->effect_handle = TriggerLocatorVfxFn(effect_index, &vfx_matrix);
+                    inst_locator->effect_handle =
+                        TriggerLocatorVfxFn(effect_index, reinterpret_cast<VuMtx *>(&vfx_matrix));
                 }
             }
         }
@@ -2969,21 +2963,21 @@ static void instNuGCutRigidSysRender(instNUGCUTSCENE_s *instance, float frame, i
             continue;
         }
 
-        NUMTX_ALIGNED16 matrix;
-        NuGCutRigidCalcMtx(rigid, frame, &matrix);
+        NUMTXVU0 matrix;
+        NuGCutRigidCalcMtx(rigid, frame, &matrix.mtx);
         if (instance->use_matrix) {
-            NuMtxMul(&matrix, &matrix, &instance->matrix);
+            NuMtxMul(&matrix.mtx, &matrix.mtx, &instance->matrix);
         }
         if (instance->alpha == 1.0f) {
-            NuSpecialDrawAt(inst_rigid, &matrix);
+            NuSpecialDrawAt(inst_rigid, &matrix.mtx);
         } else {
-            NuSpecialDrawAtAlpha(inst_rigid, &matrix, instance->alpha);
+            NuSpecialDrawAtAlpha(inst_rigid, &matrix.mtx, instance->alpha);
         }
         if (NuCutSceneRigidPostRender != NULL && ((rigid->flags & 0x18) != 0)) {
-            NuCutSceneRigidPostRender(rigid, inst_rigid, &matrix);
+            NuCutSceneRigidPostRender(rigid, inst_rigid, &matrix.mtx);
         }
         if (NuCutSceneRigidCollisionCheck != NULL) {
-            NuCutSceneRigidCollisionCheck(rigid, &matrix);
+            NuCutSceneRigidCollisionCheck(rigid, &matrix.mtx);
         }
         if (rigid->locator_index != 0xff) {
             instNUGCUTLOCATORSYS_s *locator_instance = instance->locator_instance;
@@ -2991,7 +2985,7 @@ static void instNuGCutRigidSysRender(instNUGCUTSCENE_s *instance, float frame, i
             for (i32 locator_offset = 0; locator_offset < rigid->locator_count; ++locator_offset) {
                 i32 locator_index = rigid->locator_index + locator_offset;
                 instNuGCutLocatorUpdate(instance, locator_system, &locator_instance->locators[locator_index],
-                                        &locator_system->locators[locator_index], frame, &matrix, paused);
+                                        &locator_system->locators[locator_index], frame, &matrix.mtx, paused);
             }
         }
     }
@@ -3026,12 +3020,12 @@ static void instNuGCutRigidSysUpdate(instNUGCUTSCENE_s *instance, float frame, i
             continue;
         }
 
-        NUMTX_ALIGNED16 matrix;
-        NuGCutRigidCalcMtx(rigid, frame, &matrix);
+        NUMTXVU0 matrix;
+        NuGCutRigidCalcMtx(rigid, frame, &matrix.mtx);
         if (instance->use_matrix) {
-            NuMtxMul(&matrix, &matrix, &instance->matrix);
+            NuMtxMul(&matrix.mtx, &matrix.mtx, &instance->matrix);
         }
-        NuSpecialSetDrawMtx(inst_rigid, &matrix);
+        NuSpecialSetDrawMtx(inst_rigid, &matrix.mtx);
 
         if (NuSpecialGetVisibilityFn(inst_rigid) != 0 && rigid->locator_index != 0xff) {
             NUGCUTLOCATORSYS_s *locator_system = cutscene->locator_system;
@@ -3039,7 +3033,7 @@ static void instNuGCutRigidSysUpdate(instNUGCUTSCENE_s *instance, float frame, i
             for (i32 locator_offset = 0; locator_offset < rigid->locator_count; ++locator_offset) {
                 i32 locator_index = rigid->locator_index + locator_offset;
                 instNuGCutLocatorUpdate(instance, locator_system, &locator_instance->locators[locator_index],
-                                        &locator_system->locators[locator_index], frame, &matrix, paused);
+                                        &locator_system->locators[locator_index], frame, &matrix.mtx, paused);
             }
         }
     }
