@@ -1314,45 +1314,46 @@ static void AwkwardShapeCode(GameObject_s *object, i32 push_type) {
     i32 joints[8] = {};
     u32 flags[8] = {};
     f32 radii[8] = {};
-    if (object->apiobj.field_0x288 == 0 || object->apiobj.model_draw_result == 0)
-        return;
-    if (WORLD->area != NULL && ((WORLD->area->flags & 1) != 0) && object->id == id_ATAT)
-        return;
-    i32 count = 0;
-    if (object->id == id_SPEEDERBIKE) {
-        if (WORLD->current_level != SPEEDERCHASEA_LDATA || disable_narrow_socks == 0)
+    if (object->apiobj.field_0x288 != 0 && object->apiobj.model_draw_result != 0) {
+        if (WORLD->area != NULL && ((WORLD->area->flags & 1) != 0) && object->id == id_ATAT)
             return;
-        joints[0] = 2;
-        radii[0] = 0.325f;
-        count = 1;
-    } else {
-        for (AWKWARDSHAPESPHERE_s *sphere = AwkwardShapeSphere; sphere->character_id != NULL && count < 8; ++sphere) {
-            if (*sphere->character_id == object->id) {
-                joints[count] = sphere->joint;
-                flags[count] = sphere->flags;
-                radii[count] = sphere->radius;
-                ++count;
+        i32 count = 0;
+        if (object->id == id_SPEEDERBIKE) {
+            if (WORLD->current_level != SPEEDERCHASEA_LDATA || disable_narrow_socks == 0)
+                return;
+            joints[0] = 2;
+            radii[0] = 0.325f;
+            count = 1;
+        } else {
+            for (AWKWARDSHAPESPHERE_s *sphere = AwkwardShapeSphere; sphere->character_id != NULL && count < 8;
+                 ++sphere) {
+                if (*sphere->character_id == object->id) {
+                    joints[count] = sphere->joint;
+                    flags[count] = sphere->flags;
+                    radii[count] = sphere->radius;
+                    ++count;
+                }
             }
         }
-    }
-    if (count != 0) {
-        for (i32 i = 0; i < count; ++i) {
-            if (object->apiobj.character_model->points_of_interest[joints[i]] != NULL) {
-                f32 radius = radii[i];
-                NUVEC *position = NUMTX_GET_ROW_VEC(&object->joint_matrices[joints[i]], 3);
-                PushAway(position, radius, NULL, NULL, NULL, object, 2.0f, push_type);
-                if (flags[i] != 0 && (object->apiobj.player_controlled || object->awkward_shape_override)) {
-                    NUVEC displacement;
-                    NUVEC extension;
-                    NUVEC hit_position;
-                    NuVecSub(&displacement, position, &object->apiobj.collision_position);
-                    NuVecNorm(&extension, &displacement);
-                    NuVecScale(&extension, &extension, radius);
-                    NuVecAdd(&displacement, &displacement, &extension);
-                    if (GameRayCast(&object->apiobj.collision_position, &displacement, radius * 0.5f,
-                                    TERRAINMASK_NONWEAPON | 0x1f)) {
-                        NuVecAdd(&hit_position, &object->apiobj.collision_position, &displacement);
-                        PushAway(&hit_position, 10.0f, NULL, NULL, object, NULL, 3.0f, 1);
+        if (count != 0) {
+            for (i32 i = 0; i < count; ++i) {
+                if (object->apiobj.character_model->points_of_interest[joints[i]] != NULL) {
+                    f32 radius = radii[i];
+                    NUVEC *position = NUMTX_GET_ROW_VEC(&object->joint_matrices[joints[i]], 3);
+                    PushAway(position, radius, NULL, NULL, NULL, object, 2.0f, push_type);
+                    if (flags[i] != 0 && (object->apiobj.player_controlled || object->awkward_shape_override)) {
+                        NUVEC displacement;
+                        NUVEC extension;
+                        NUVEC hit_position;
+                        NuVecSub(&displacement, position, &object->apiobj.collision_position);
+                        NuVecNorm(&extension, &displacement);
+                        NuVecScale(&extension, &extension, radius);
+                        NuVecAdd(&displacement, &displacement, &extension);
+                        if (GameRayCast(&object->apiobj.collision_position, &displacement, radius * 0.5f,
+                                        TERRAINMASK_NONWEAPON | 0x1f)) {
+                            NuVecAdd(&hit_position, &object->apiobj.collision_position, &displacement);
+                            PushAway(&hit_position, 10.0f, NULL, NULL, object, NULL, 3.0f, 1);
+                        }
                     }
                 }
             }
@@ -3425,57 +3426,58 @@ i32 MovePlayer_TWIST(GameObject_s *object) {
     GAMEPAD_s *pad = object->pad_gamepad;
     if (object->apiobj.field_0x27c == -1 || !TwistLevel(world->current_level))
         return 0;
-    if (world->sock_sys == NULL)
-        return 0;
-    object->field_0x1086 = 4;
-    if (object->sock_position.location.sock == -1 ||
-        (world->sock_sys->sock[object->sock_position.location.sock].flags & 1))
-        return 0;
-    i32 yaw_lean = static_cast<i32>(2730.0f * pad->input_direction_z);
-    i32 pitch_lean = static_cast<i32>(-pad->input_direction_x * 2730.0f);
-    NUMTX orientation;
-    SockRotationMatrix(world->sock_sys, &object->sock_position, &orientation, 3, 5);
-    object->vehicle_orientation = orientation;
-    u16 previous_lean;
-    if (object->field_0xe20 & 0x20) {
-        GameObject_s *vehicle;
-        MoveInactiveVehicle(object, 1, &vehicle);
-        if (vehicle != NULL) {
-            object->apiobj.field_0x276 = vehicle->apiobj.field_0x276;
-            object->apiobj.movement_facing_angle = vehicle->apiobj.field_0x276;
-            object->apiobj.velocity = vehicle->apiobj.velocity;
-            object->apiobj.facing_angle = vehicle->apiobj.field_0x276;
-            object->field_0xdc8 = vehicle->field_0xdc8;
-            object->vehicle_orientation = vehicle->vehicle_orientation;
-            object->movement_lean_angle = 0;
-            object->tertiary_lean_angle = 0;
-            object->secondary_lean_angle = 0;
-            object->apiobj.roll_angle = 0;
-            object->apiobj.pitch_angle = 0;
-            object->sock_position = vehicle->sock_position;
-            previous_lean = 0;
+    if (world->sock_sys != NULL) {
+        object->field_0x1086 = 4;
+        if (object->sock_position.location.sock == -1 ||
+            (world->sock_sys->sock[object->sock_position.location.sock].flags & 1))
+            return 0;
+        i32 yaw_lean = static_cast<i32>(2730.0f * pad->input_direction_z);
+        i32 pitch_lean = static_cast<i32>(-pad->input_direction_x * 2730.0f);
+        NUMTX orientation;
+        SockRotationMatrix(world->sock_sys, &object->sock_position, &orientation, 3, 5);
+        object->vehicle_orientation = orientation;
+        u16 previous_lean;
+        if (object->field_0xe20 & 0x20) {
+            GameObject_s *vehicle;
+            MoveInactiveVehicle(object, 1, &vehicle);
+            if (vehicle != NULL) {
+                object->apiobj.field_0x276 = vehicle->apiobj.field_0x276;
+                object->apiobj.movement_facing_angle = vehicle->apiobj.field_0x276;
+                object->apiobj.velocity = vehicle->apiobj.velocity;
+                object->apiobj.facing_angle = vehicle->apiobj.field_0x276;
+                object->field_0xdc8 = vehicle->field_0xdc8;
+                object->vehicle_orientation = vehicle->vehicle_orientation;
+                object->movement_lean_angle = 0;
+                object->tertiary_lean_angle = 0;
+                object->secondary_lean_angle = 0;
+                object->apiobj.roll_angle = 0;
+                object->apiobj.pitch_angle = 0;
+                object->sock_position = vehicle->sock_position;
+                previous_lean = 0;
+            } else {
+                previous_lean = object->tertiary_lean_angle;
+            }
         } else {
+            object->target_velocity.x = object->target_velocity.y = object->target_velocity.z = 0.0f;
+            f32 speed = (pad->input_magnitude / object->apiobj.character_data->game_character->run_speed) * 8.0f;
+            if (speed > 0.0f) {
+                object->target_velocity.x = pad->input_direction_z * speed;
+                object->target_velocity.y = -pad->input_direction_x * speed;
+            }
+            KeepVehicleOnScreen(object, 1, 1, 1);
+            object->target_velocity.z = 0.0f;
+            NuVecMtxRotate(&object->target_velocity, &object->target_velocity, &object->vehicle_orientation);
+            ForceAlongSock(object);
+            SeekVec(&object->apiobj.velocity, &object->apiobj.velocity, &object->target_velocity,
+                    object->apiobj.character_data->game_character->velocity_seek_rate);
             previous_lean = object->tertiary_lean_angle;
         }
-    } else {
-        object->target_velocity.x = object->target_velocity.y = object->target_velocity.z = 0.0f;
-        f32 speed = (pad->input_magnitude / object->apiobj.character_data->game_character->run_speed) * 8.0f;
-        if (speed > 0.0f) {
-            object->target_velocity.x = pad->input_direction_z * speed;
-            object->target_velocity.y = -pad->input_direction_x * speed;
-        }
-        KeepVehicleOnScreen(object, 1, 1, 1);
-        object->target_velocity.z = 0.0f;
-        NuVecMtxRotate(&object->target_velocity, &object->target_velocity, &object->vehicle_orientation);
-        ForceAlongSock(object);
-        SeekVec(&object->apiobj.velocity, &object->apiobj.velocity, &object->target_velocity,
-                object->apiobj.character_data->game_character->velocity_seek_rate);
-        previous_lean = object->tertiary_lean_angle;
+        object->tertiary_lean_angle = SeekRot(previous_lean, static_cast<u16>(yaw_lean), 5.0f);
+        object->movement_lean_angle = SeekRot(object->movement_lean_angle, static_cast<u16>(yaw_lean), 5.0f);
+        object->secondary_lean_angle = SeekRot(object->secondary_lean_angle, static_cast<u16>(pitch_lean), 5.0f);
+        return 1;
     }
-    object->tertiary_lean_angle = SeekRot(previous_lean, static_cast<u16>(yaw_lean), 5.0f);
-    object->movement_lean_angle = SeekRot(object->movement_lean_angle, static_cast<u16>(yaw_lean), 5.0f);
-    object->secondary_lean_angle = SeekRot(object->secondary_lean_angle, static_cast<u16>(pitch_lean), 5.0f);
-    return 1;
+    return 0;
 }
 
 void CurrentStart(GameObject_s *object, i32 require_twist_level, i32 use_socket_rotation) {
