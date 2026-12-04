@@ -19303,10 +19303,10 @@ static f32 DisplayListFadeAlpha(f32 fade_start, f32 fade_end, f32 distance_sqr) 
         distance_sqr = !(distance_sqr < 0.0f) ? distance_sqr : 0.0f;
 
         NUCLIPOBJECT *clip_object;
-        if (special->clip_range[0] == 0.0f) {
-            clip_object = special->clip_objects;
-        } else {
+        if (special->clip_range[0] != 0.0f) {
             clip_object = &special->clip_objects[DisplayListSelectSpecialLod(special->clip_range, distance_sqr)];
+        } else {
+            clip_object = special->clip_objects;
         }
 
         f32 distance_alpha = 1.0f;
