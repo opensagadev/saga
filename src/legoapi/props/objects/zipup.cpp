@@ -762,7 +762,7 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
     if ((!ObjLandReady(object)) && !objInNetWaitContext(object, 0x47))
         return;
     if ((api.flags_low & 0x80) != 0) {
-        if ((api.character_data->model_flags & 0x100000) == 0 && !SuperWeirdo(object) &&
+        if ((api.character_data->model_flags & 0x100000) == 0 && SuperWeirdo(object) != 1 &&
             ((api.character_data->model_flags & 8) == 0 ||
              (api.character_data->game_character->flags_094[1] & 0x80) != 0 || !Cheat_IsOn(13)))
             return;

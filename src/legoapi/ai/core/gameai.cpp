@@ -1152,8 +1152,7 @@ static void GameAISysUpdateArea(AISYS_s *system) {
             (APIOBJECT_FLAG_CHARACTER | APIOBJECT_FLAG_IN_USE)) {
             continue;
         }
-        if (object->apiobj.field_0x287 != 0 && !(object->field_0x101c > 0.0f) &&
-            !object->apiobj.player_controlled) {
+        if (object->apiobj.field_0x287 != 0 && object->field_0x101c <= 0.0f && !object->apiobj.player_controlled) {
             continue;
         }
 
@@ -1896,12 +1895,13 @@ static void GameAIWallShuffle(GameObject_s *object, AIPATHCNX *connection) {
             ray.x = reverse_x;
             ray.y = 0.0f;
             ray.z = reverse_z;
-            if (GameRayCast(&nodes[node].position, &ray, 0.0f,
-                            TERRAINMASK_NONWEAPON | TERRAINMASK_NONDROID | 0x5f) != 0 &&
-                NuVecMag(&ray) < 1.0e9f) {
-                wall_direction.x = reverse_x;
-                wall_direction.y = 0.0f;
-                wall_direction.z = reverse_z;
+            if (GameRayCast(&nodes[node].position, &ray, 0.0f, TERRAINMASK_NONWEAPON | TERRAINMASK_NONDROID | 0x5f) !=
+                0) {
+                if (NuVecMag(&ray) < 1.0e9f) {
+                    wall_direction.x = reverse_x;
+                    wall_direction.y = 0.0f;
+                    wall_direction.z = reverse_z;
+                }
             }
         }
         angle = NuAtan2D(wall_direction.x, wall_direction.z);
@@ -2016,7 +2016,7 @@ static void GameAIInteraction2D(i32 interactive_count, APIOBJECT **interactive_o
                 } else if (second_timer > antinode_time) {
                     first_ai->antinode_timer = second_timer;
                     first_ai->antinode_clockwise = second->ai->antinode_clockwise;
-                } else if (!(first_timer <= 0.0f)) {
+                } else if (first_timer > 0.0f) {
                     second->ai->antinode_timer = first_timer;
                     second->ai->antinode_clockwise = first_ai->antinode_clockwise;
                 }
@@ -2388,7 +2388,11 @@ void GameAIProcess() {
             } else if (object->ai.using_path_waypoint) {
                 AISysFindRoute(&object->ai);
             }
-            if ((object->apiobj.field_0x1f8 & 0x180) != 0x80) {
+            if ((object->apiobj.field_0x1f8 & 0x180) == 0x80) {
+                object->field_0xefc_bit2 = 0;
+                object->apiobj.flags_high =
+                    (object->apiobj.flags_high & ~2) | ((object->apiobj.character_data->model_flags >> 27) & 2);
+            } else {
                 object->apiobj.flags_high &= ~2;
                 i32 defend = false;
                 if (object->shoot_opponents && (object->ai.opponent_object != NULL)) {
@@ -2441,10 +2445,6 @@ void GameAIProcess() {
                            object->weapon_scale_state == WEAPON_SCALE_IDLE) {
                     object->pad_gamepad->buttons_pressed |= GAMEPAD_SPECIAL;
                 }
-            } else {
-                object->field_0xefc_bit2 = 0;
-                object->apiobj.flags_high =
-                    (object->apiobj.flags_high & ~2) | ((object->apiobj.character_data->model_flags >> 27) & 2);
             }
             if ((object->apiobj.character_data->game_character->flags_094[3] & 0x10) != 0 &&
                 !object->apiobj.player_controlled) {
@@ -2545,10 +2545,10 @@ void GameAIProcess() {
         TBCLOSEFN("(LOS)", 4);
     if (TimingBarSet == 4)
         TBOPENFN("(Avoid)", 4);
-    if (test_new_interaction == 0) {
-        LEGO_AISysCreatureInteraction2D(WORLD->ai_sys, interactive_count, interactive_objects, NULL, FRAMETIME);
-    } else {
+    if (test_new_interaction != 0) {
         GameAIInteraction2D(interactive_count, interactive_objects);
+    } else {
+        LEGO_AISysCreatureInteraction2D(WORLD->ai_sys, interactive_count, interactive_objects, NULL, FRAMETIME);
     }
     if (TimingBarSet == 4)
         TBCLOSEFN("(Avoid)", 4);

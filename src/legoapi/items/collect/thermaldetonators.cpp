@@ -436,14 +436,16 @@ i32 ShinyMetal_UpdateHint(HINT_s *hint) {
         return 0;
     if (hint->control_mode_ids[0] == 0x283 && JABBASPALACE_ADATA != NULL &&
         WORLD->current_level == JABBASPALACEB_LDATA && Game.area_save[JABBASPALACE_ADATA->index].area_complete == 0 &&
-        Mission_Active(NULL) == NULL && (LevGizObst[0] == NULL || LevGizObst[0]->anim_set->state != 0) &&
-        LevBlowUp[0] != NULL && (LevBlowUp[0]->status_flags & 1) == 0) {
-        if (player != NULL &&
-            NuVecDistSqr(&player->apiobj.collision_position, &LevBlowUp[0]->mid_position, NULL) < 25.0f)
-            return 1;
-        if (player2 != NULL &&
-            !(NuVecDistSqr(&player2->apiobj.collision_position, &LevBlowUp[0]->mid_position, NULL) >= 25.0f))
-            return 1;
+        Mission_Active(NULL) == NULL) {
+        if ((LevGizObst[0] == NULL || LevGizObst[0]->anim_set->state != 0) && LevBlowUp[0] != NULL &&
+            (LevBlowUp[0]->status_flags & 1) == 0) {
+            if (player != NULL &&
+                NuVecDistSqr(&player->apiobj.collision_position, &LevBlowUp[0]->mid_position, NULL) < 25.0f)
+                return 1;
+            if (player2 != NULL &&
+                NuVecDistSqr(&player2->apiobj.collision_position, &LevBlowUp[0]->mid_position, NULL) < 25.0f)
+                return 1;
+        }
     }
     if (FreePlay == 0) {
         if (hint->control_mode_ids[0] != 0x2b8) {
