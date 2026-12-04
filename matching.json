@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.42587,
+    "fuzzy_match_percent": 86.44612,
     "total_code": "4722419",
-    "matched_code": "779855",
-    "matched_code_percent": 16.51389,
+    "matched_code": "780077",
+    "matched_code_percent": 16.518589,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7628,
-    "matched_functions_percent": 56.675827,
+    "matched_functions": 7630,
+    "matched_functions_percent": 56.690693,
     "total_units": 1
   },
   "text": {
@@ -51868,7 +51868,7 @@
           "address": 5041008,
           "offset": 4151040,
           "size": 1277,
-          "match_percent": 99.78455
+          "match_percent": 99.94715
         },
         {
           "name": "_Z13GizBuildItMulP12GameObject_s",
@@ -51892,7 +51892,7 @@
           "address": 5042576,
           "offset": 4152608,
           "size": 346,
-          "match_percent": 98.505745
+          "match_percent": 99.655174
         },
         {
           "name": "_Z21GizBuildIt_SetToStartP12GIZBUILDIT_sii",
@@ -52347,7 +52347,7 @@
           "address": 4957088,
           "offset": 4067120,
           "size": 1588,
-          "match_percent": 22.680233
+          "match_percent": 89.375
         },
         {
           "name": "_Z8PlayAnimP12nuinstanim_sPffi",
@@ -52459,7 +52459,7 @@
           "address": 4963904,
           "offset": 4073936,
           "size": 4728,
-          "match_percent": 92.68717
+          "match_percent": 92.45599
         },
         {
           "name": "_Z16gizmoblowup_LoadPvS_",
@@ -54187,7 +54187,7 @@
           "address": 891848,
           "offset": 1880,
           "size": 132,
-          "match_percent": 92.88372
+          "match_percent": 100.0
         },
         {
           "name": "_GLOBAL__sub_I_gizobstacle.cpp",
@@ -56992,7 +56992,7 @@
           "address": 1871904,
           "offset": 981936,
           "size": 5493,
-          "match_percent": 54.15649
+          "match_percent": 51.422184
         },
         {
           "name": "_Z28GizForce_FindBestForceTargetP13GIZFORCESYS_sP12GameObject_s",
@@ -82420,7 +82420,7 @@
           "address": 2152864,
           "offset": 1262896,
           "size": 297,
-          "match_percent": 96.52702
+          "match_percent": 99.97298
         },
         {
           "name": "_Z18BonusGunshipB_InitP11WORLDINFO_s",
@@ -85671,7 +85671,7 @@
           "address": 1155824,
           "offset": 265856,
           "size": 90,
-          "match_percent": 86.15385
+          "match_percent": 100.0
         },
         {
           "name": "_ZL21CutScenePlayer_AcceptP18CUTSCENEPLAYERCLIP",
@@ -86191,7 +86191,7 @@
           "address": 1189568,
           "offset": 299600,
           "size": 253,
-          "match_percent": 92.016396
+          "match_percent": 99.96722
         },
         {
           "name": "_Z18Bolt_HitPlatFn_LSWP6BOLT_s",
