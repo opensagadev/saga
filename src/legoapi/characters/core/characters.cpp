@@ -34,6 +34,7 @@
 #include "gameframework/saveload.h"
 #include "legoapi/core/config/cheat.h"
 #include "legoapi/world/area.h"
+#include "legoapi/audio/audio.h"
 #include "legoapi/audio/sfx.h"
 #include "legoapi/render/core/render.h"
 #include "nu2api/nu3d/nugscn.h"
@@ -97,6 +98,15 @@
 #include "legoapi/render/fx/spline_position.h"
 #include "nu2api/numath/nuang.h"
 #include "legoapi/characters/core/characters.h"
+
+CHARCAT_s *CharCategory = NULL;
+i32 CHARCATEGORYCOUNT = 0;
+u8 *Game_CharacterSave = NULL;
+i32 drawcharicon_find = 0;
+f32 drawcharicon_hspecial_dz = 0.0f;
+i16 drawcharicon_hspecial_spin = 0;
+i32 drawcharicon_i_panel = -1;
+f32 drawcharicon_hspecial_scale = 1.0f;
 
 static CHARSCENE_s *CharScene_Area;
 
@@ -478,6 +488,59 @@ void DrawCharIcon(i32 character_id, float x, float y, float z, float scale, i32 
 
     drawcharicon_find = 0;
     drawcharicon_i_panel = -1;
+}
+
+void AddFootSteps(GameObject_s *object) {
+    ANIMPACKET_s &packet = object->apiobj.anim_packet;
+    if (packet.blending != 0 || packet.animation_index == -1)
+        return;
+    CHARACTERMODEL_s *model = object->apiobj.character_model;
+    const i32 animation = packet.animation_index;
+    if (model->model_data_b[animation] == NULL)
+        return;
+    ANIMLIST_s *config = static_cast<ANIMLIST_s *>(model->model_data_a[animation]);
+    if ((config->flags & CHARACTER_ANIMATION_FLAG_FOOTSTEPS) == 0 || packet.previous_time == packet.current_time)
+        return;
+    const i32 advancing = (packet.flags & ANIMPACKET_FLAG_LOOPED) != 0 ? packet.previous_time > packet.current_time
+                                                                       : packet.current_time > packet.previous_time;
+    bool crossed = false;
+    if ((config->flags & 0x10000) == 0) {
+        if (!(packet.previous_time > packet.current_time)) {
+            if (!advancing)
+                return;
+            for (i32 i = 2; i < 4; ++i) {
+                const f32 frame = config->event_frames[i];
+                if (frame >= 1.0f && packet.current_time >= frame && frame > packet.previous_time)
+                    crossed = true;
+            }
+        } else {
+            if (!advancing)
+                return;
+            for (i32 i = 2; i < 4; ++i) {
+                const f32 frame = config->event_frames[i];
+                if (frame >= 1.0f && (packet.current_time >= frame || frame > packet.previous_time))
+                    crossed = true;
+            }
+        }
+    } else {
+        if (!advancing)
+            return;
+        if (!(packet.previous_time > packet.current_time)) {
+            for (i32 i = 0; i < 4; ++i) {
+                const f32 frame = config->event_frames[i];
+                if (frame >= 1.0f && packet.current_time >= frame && frame > packet.previous_time)
+                    crossed = true;
+            }
+        } else {
+            for (i32 i = 0; i < 4; ++i) {
+                const f32 frame = config->event_frames[i];
+                if (!(frame < 1.0f) && (packet.current_time >= frame || frame > packet.previous_time))
+                    crossed = true;
+            }
+        }
+    }
+    if (crossed)
+        PlayFootStepSfx(object);
 }
 
 void SetHeadTarget(GameObject_s *object, NUVEC *position, i8 priority, f32 time, f32 minimum_delay, f32 maximum_delay) {

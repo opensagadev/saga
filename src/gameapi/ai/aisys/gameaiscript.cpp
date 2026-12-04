@@ -895,6 +895,10 @@ extern "C" {
     f32 debug_condition;
 }
 
+f32 idealgoalrange = 1.5f;
+f32 engagefiretime = 2.0f;
+f32 aitol = 0.5f;
+
 NUVEC test_launch = {0.0f, 0.0f, 1.0f};
 
 f32 test_missile_scale = 8.0f;
@@ -1454,6 +1458,8 @@ extern i8 (*adtab)[4];
 extern "C" {
     extern i32 freechunkcontrolsptr;
 }
+
+nugspline_s *script_spline_selected = NULL;
 
 f32 party_follow_offsets[8];
 
@@ -5775,6 +5781,18 @@ static void HelpWithTriggersRequestSwap(AISCRIPTPROCESS_s *processor, GameObject
     }
 }
 
+static void HelpWithTriggersMoveToSpinner(AIPACKET_s *packet, GIZSPINNER_s *spinner, NUVEC *origin, NUVEC *position,
+                                          NUVEC *direction, AIPATHINFO *path) {
+    // Prefer the forward target point; fall back to the reverse one.
+    for (i32 forward = 1; forward >= 0; --forward) {
+        if (GizSpinner_GetNearestTargetPoint(spinner, origin, position, direction, forward) != -1.0f) {
+            NuVecAddScale(position, position, direction, 0.5f);
+            AIMoveInstruction(packet, position, 0.0f, path, 1, 0.0f);
+            return;
+        }
+    }
+}
+
 i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **, i32, i32,
                             f32 elapsed) {
     AITRIGGERSETSYS_s *system = WORLD->ai_trigger_set_sys;
@@ -5797,13 +5815,8 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
     if (gizmo->type_id == spinner_gizmotype_id) {
         spinner_origin = &packet->owner->apiobj.collision_position;
         GIZSPINNER_s *spinner = static_cast<GIZSPINNER_s *>(gizmo->object);
-        if (GizSpinner_GetNearestTargetPoint(spinner, spinner_origin, &spinner_position, &spinner_direction, 1) !=
-                -1.0f ||
-            GizSpinner_GetNearestTargetPoint(spinner, spinner_origin, &spinner_position, &spinner_direction, 0) !=
-                -1.0f) {
-            NuVecAddScale(&spinner_position, &spinner_position, &spinner_direction, 0.5f);
-            AIMoveInstruction(packet, &spinner_position, 0.0f, &target->path, 1, 0.0f);
-        }
+        HelpWithTriggersMoveToSpinner(packet, spinner, spinner_origin, &spinner_position, &spinner_direction,
+                                      &target->path);
     } else if (gizmo->type_id == grapple_gizmotype_id) {
         GRAPPLE *grapple = static_cast<GRAPPLE *>(gizmo->object);
         if (object->character_context == LEGOCONTEXT_GRAPPLE && object->field_0x788 == grapple) {
@@ -5854,8 +5867,12 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
         }
     } else if (gizmo->type_id == force_gizmotype_id) {
         GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
-        if ((force->config_flags & 0x10) != 0 ? CharCategory_IsCategory(object, 1) == 0
-                                              : CharCategory_IsCategory(object, 0) == 0) {
+        i32 is_category;
+        if ((force->config_flags & 0x10) == 0)
+            is_category = CharCategory_IsCategory(object, 0);
+        else
+            is_category = CharCategory_IsCategory(object, 1);
+        if (is_category == 0) {
             HelpWithTriggersRequestSwap(processor, object, elapsed);
             return 0;
         }

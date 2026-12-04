@@ -64,6 +64,8 @@ i32 zipup_gizmotype_id = -1;
 static char zipup_outputName[] = "Active";
 static NUVEC ZipUpHookOffset = {0.0f, -0.1143f, -0.0859f};
 
+i32 CanDrawZipUpSwirls = 0;
+
 numtl_s *ropemtl;
 
 // The retail rope draw inlines these numtx rotations (other units call the

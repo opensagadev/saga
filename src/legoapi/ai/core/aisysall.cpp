@@ -527,6 +527,8 @@ static i32 ExpressionNameLookupFailed;
 
 i32 AiParseExpressionFailed;
 
+i32 active_baddy_count = 0;
+
 GAMEPARAMTOFLOAT *GameParamToFloatFn;
 
 static void *AIScriptBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, usize size) {
@@ -1805,6 +1807,11 @@ extern "C" {
 
 char *antinode_types[3] = {const_cast<char *>("Circle"), const_cast<char *>("Ellipse"),
                            const_cast<char *>("Rectangle")};
+
+f32 ai_moveradius = 0.1f;
+f32 antinode_time = 1.0f;
+f32 antinode_reverse_time = 1.0f;
+i32 new_retreat = 1;
 
 static NULISTHDR *antinode_free_list() {
     return &aieditor->antinode_free_list;

@@ -128,7 +128,16 @@ extern "C" {
 }
 
 static KAMINODISCO_s kaminodisco;
+
+GIZFORCE_s *force_array[4] = {0};
+
 KAMINOC_PACKET_s *kaminoc_netpacket;
+
+void *kaminoe_netpacket = NULL;
+void *factoryb_netpacket = NULL;
+CUTINFO *factoryb_cut = NULL;
+void *factoryb_conveyor_stopped_msg = NULL;
+GameObject_s *ObiWan = NULL;
 
 nuhspecial_s disco_on_spin[3];
 GIZMO *disco_off_spina[3];
@@ -216,6 +225,8 @@ static i32 JediBInitLocator(WORLDINFO_s *world, nuvec_s *position, i32 angle, AI
 
 // Gunship (Gunship_A / Gunship_B)
 
+u8 dookuC_nodesNeedUpdating = 1;
+
 f32 gunshipb_seekmomseek = 5.0f;
 f32 gunshipb_seekmom = 5.0f;
 f32 gunshipb_seekrange = 4.0f;
@@ -239,6 +250,12 @@ GIZMO *paintpanel[3];
 nuhspecial_s green_light;
 nuhspecial_s painttargetcolour[3];
 nuhspecial_s paintlights[3];
+
+i32 LevForce = 0;
+i32 gunship_player_dead = 0;
+NUVEC GunshipANorm = {};
+i32 bonus_gunship_store_progress_flag = 0;
+struct BONUSGUNSHIP_NETPACKET_s *bonusgunshipb_netpacket = NULL;
 
 char *paint_light_name[3] = {"off_purple", "off_green", "off_orange"};
 char *paint_target_colour[3] = {"but_orange", "but_green", "but_purple"};

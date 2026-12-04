@@ -63,6 +63,12 @@
 #include <limits.h>
 #include "legoapi/lib/camera.h"
 
+i32 disable_narrow_socks = 0;
+PLAYPLANE_s PlayPlane[6] = {};
+i32 (*GameCam_ObjLookingWithLeftStick)(GameObject_s *object) = nullptr;
+i32 LookAtBoth = 0;
+NUCAMERA *pNuCam = NULL;
+
 struct GAMECAMERA_s;
 
 static inline void MakePlayCorner(GAMECAMERA_s *camera, NUVEC *ray, NUVEC *near_corner, NUVEC *far_corner) {

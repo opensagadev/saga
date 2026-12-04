@@ -73,6 +73,9 @@ static void Gizobstacle_ReadAnimSetData(GAMEANIMOBJ_s *object, unsigned char ver
 static NUVEC *gizobstacletriggers[16];
 static i32 ngizobstacletriggers;
 
+i32 (*GizObstacle_CheckExcludeFlagsFn)(GIZOBSTACLE_s *, GameObject_s *) = NULL;
+void (*GizObstacle_SetDefaultSFXFn)(void *, GIZOBSTACLE_s *) = NULL;
+
 i32 obstacle_gizmotype_id = -1;
 
 void GIZOBSTACLE_s::ClearMechObjectInterface() {

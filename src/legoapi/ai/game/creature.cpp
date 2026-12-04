@@ -197,6 +197,19 @@ static inline void ShopRotateZ(NUMTX *m, NUANG a) {
 extern i16 tPOWERBRICK, tLOCKED, tGOLDBRICK;
 extern void (*DisguiseAdjustFn)(i32, i32, NUVEC *, NUVEC *);
 
+numtl_s *ShadowMat = NULL;
+COLLECTION_s MasterCollection = {};
+COLLECTION_s CharacterCollection = {};
+COLLECTION_s VehicleCollection = {};
+COLLECTION_s MiniKitCollection = {};
+COLLECTION_s ShopCollection = {};
+COLLECTION_s JediCollection = {};
+COLLECTION_s BlasterCollection = {};
+COLLECTION_s BountyHunterCollection = {};
+EXTRAMODEL ExtraModelList[1] = {{0}};
+f32 DEFAULT_MOVE_RANGE = 0.0f;
+i32 game_keepmergeaction = 0;
+
 u8 CharClipToBlobShadows;
 
 extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
@@ -214,6 +227,8 @@ extern "C" {
 static u32 LayerBit(const u8 *layer) {
     return 1u << *layer;
 }
+
+f32 WaitingForCharacterTime = 0;
 
 i32 NOTERRAINSTOP;
 extern "C" i16 id_SNAKE;
@@ -297,6 +312,8 @@ float spline_xoffset_speed_roll = 16384.0f;
 float spline_xoffset_speed_seek = 4.0f;
 float spline_seek_ang = 10.0f;
 float spline_seek_pos = 10.0f;
+
+i32 waiting_for_character = -1;
 
 extern i16 id_BUZZDROID;
 extern i16 id_NAFFDROID1, id_NAFFDROID2, id_NAFFDROID4, id_MOUSEDROID;
@@ -4009,11 +4026,12 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
                         purple = 1;
                         red = green = blue = 0;
                     } else {
-                        red = models[0] == 0x65;
-                        green = models[0] == 0x67;
-                        blue = models[0] == 0x69;
-                        purple = models[0] == 0x6b;
+                        red = models[0] == 0x65 ? 1 : 0;
+                        green = models[0] == 0x67 ? 1 : 0;
+                        blue = models[0] == 0x69 ? 1 : 0;
+                        purple = models[0] == 0x6b ? 1 : 0;
                     }
+
                     DrawWeapon_SetSabreObjects(object, red, green, blue, purple, models, &hilt);
                     sabre = true;
                 }

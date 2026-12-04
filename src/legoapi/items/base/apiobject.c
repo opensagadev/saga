@@ -39,6 +39,10 @@ static f32 MAXFORCEAPART = 0.666f;
 static i32 AnimBlendMode = 1;
 static ACTIONINFO_s *APIActionInfo;
 static EXTRAACTIONDATA_s *APIExtraActionData;
+
+MAKELAYERLISTFN MakeLayerList = MakeLayerList_Index;
+i32 DRAWCMODELCALLS = 0;
+
 APICHARACTERSYS *apicharsys;
 extern "C" {
     i32 apiloadcharactermodels_append = 0;

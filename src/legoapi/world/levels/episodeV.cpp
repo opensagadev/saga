@@ -126,6 +126,11 @@
 
 extern i32 LevFlag[4];
 #define LEV_FLAG_U8 (reinterpret_cast<u8 *>(LevFlag))
+
+i32 dagobah_training = 0;
+u8 minikitCounter_A = 0;
+u8 minikitCounter_C = 0;
+
 GIZPANEL_s *LevGizPanel;
 AILOCATOR_s *locator;
 GameObject_s *gameobj;

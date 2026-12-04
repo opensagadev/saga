@@ -213,6 +213,14 @@ static void MenuRefreshPauseCutTarget() {
     }
 }
 
+i32 new_level_from_menu = 0;
+u8 MENUEXITB;
+u8 MENULOSTB1;
+u8 MENULOSTB2;
+i32 newgame_menudrawoff = 0;
+f32 newgamealpha = 0.0f;
+i32 newgamefade = 0;
+
 MENUFNINFO GameMenuInfo[LEGO_MENU_INFO_COUNT] = {
     {0, MenuEnterTitles, MenuDrawTitles, MenuUpdateTitles, NULL, -1, -1, 0},
     {1, MenuEnterNewGame, MenuDrawNewGame, MenuUpdateNewGame, MenuExitNewGame, -1, -1, 0},
@@ -248,6 +256,15 @@ MENUFNINFO GameMenuInfo[LEGO_MENU_INFO_COUNT] = {
     {32, NULL, MenuDrawBonusComplete, MenuUpdateBonusComplete, NULL, -1, -1, 0},
     {33, NULL, MenuDrawSelectControls, MenuUpdateSelectControls, NULL, -1, -1, 0},
 };
+
+u8 MENUEXITR = 0xff;
+u8 MENUEXITG = 0xbf;
+u8 MENULOSTR1 = 0xbf;
+u8 MENULOSTG1 = 0x5f;
+u8 MENULOSTA1 = 0x80;
+u8 MENULOSTR2 = 0xff;
+u8 MENULOSTG2 = 0x1f;
+u8 MENULOSTA2 = 0x80;
 
 static void MenuInitHowToPlay(MENU *) {
     // The original callback is empty.

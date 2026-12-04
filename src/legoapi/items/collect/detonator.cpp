@@ -22,6 +22,8 @@
 #include "legoapi/props/objects/zipup.h"
 #include "nu2api/numath/nuvu0.h"
 
+DETONATOR_s Detonator[10] = {};
+
 void Detonators_Draw() {
     if (!WORLD->lev_objs[0xec].active) {
         return;
