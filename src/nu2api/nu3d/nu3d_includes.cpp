@@ -1645,7 +1645,9 @@ DecodeAni4BlendQuat3WPair(const ani3_animheader_s *anim, i32 key_stride, const u
 // Euler curves interpolate quaternion endpoints, not interpolated Euler angles.
 static void DecodeAni4EulerPair(const ani3_animheader_s *anim, i32 key_stride, const u16 *constants, u16 type,
                                 u32 quarter, u8 *&keys, ani3_scalemin_s *&scale_min, f32 &first, f32 &second) {
-    if (type == 6) {
+    if (type != 6) {
+        first = second = static_cast<f32>(static_cast<u32>(constants[type])) * anim->scale + anim->minimum;
+    } else {
         const u32 first_word = *reinterpret_cast<const u32 *>(keys);
         const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
         const f32 start = static_cast<f32>(first_word & 0xff);
@@ -1663,8 +1665,6 @@ static void DecodeAni4EulerPair(const ani3_animheader_s *anim, i32 key_stride, c
         }
         keys += 4;
         ++scale_min;
-    } else {
-        first = second = static_cast<f32>(static_cast<u32>(constants[type])) * anim->scale + anim->minimum;
     }
 }
 
