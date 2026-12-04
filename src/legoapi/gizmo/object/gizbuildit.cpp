@@ -972,27 +972,27 @@ static void GizBuildIts_LateUpdate(void *world_ptr, void *data, float) {
                         target.x = SeekValF(position->x, target.x, 6.0f);
                         target.y = SeekValF(position->y, target.y, 6.0f);
                         target.z = SeekValF(position->z, target.z, 6.0f);
-                        if (buildit.linked_buildit != NULL) {
+                        if (buildit.linked_buildit == NULL) {
+                            NuSpecialSetDrawPos(&buildit.anim_objects[piece_index]->special, &target);
+                            NuSpecialUpdate(&buildit.anim_objects[piece_index]->special);
+                        } else {
                             GIZBUILDITANIMDATA_s *piece_data =
                                 static_cast<GIZBUILDITANIMDATA_s *>(buildit.anim_objects[piece_index]->object_data);
                             *NUMTX_GET_ROW_VEC(&piece_data->draw_mtx, 3) = target;
-                        } else {
-                            NuSpecialSetDrawPos(&buildit.anim_objects[piece_index]->special, &target);
-                            NuSpecialUpdate(&buildit.anim_objects[piece_index]->special);
                         }
                     }
                 }
                 ADVANCE_BUILDIT_PIECE(true, static_cast<GameObject_s *>(NULL));
             } else {
-                if (buildit.builders_active == 0) {
+                if (buildit.builders_active != 0) {
+                    GameObject_s *builder = FindActiveBuilder(&buildit);
+                    ADVANCE_BUILDIT_PIECE(false, builder);
+                } else {
                     GizBuildIt_SetStepTime(&buildit, NULL);
                     if (buildit.linked_buildit == NULL && buildit.built_object_count < buildit.anim_object_count) {
                         GAMEANIMOBJ_s *next_piece = buildit.anim_objects[buildit.built_object_count];
                         NuSpecialSetVisibility(&next_piece->special, 1);
                     }
-                } else {
-                    GameObject_s *builder = FindActiveBuilder(&buildit);
-                    ADVANCE_BUILDIT_PIECE(false, builder);
                 }
             }
 #undef ADVANCE_BUILDIT_PIECE

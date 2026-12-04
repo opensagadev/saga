@@ -286,73 +286,76 @@ struct NetMessage {
             }
         }
     }
-    void Read8(u8 &value) {
+    void ReadBuffer(void *buffer, i32 element_size, i32 count) {
+        i32 size = element_size * count;
         if (data != NULL) {
-            value = data->bytes[read_offset++];
-        }
-    }
-    void Read16(i16 &value) {
-        if (data != NULL) {
-            memmove(&value, data->bytes + read_offset, 2);
-            if (swap_endianness) {
-                EdFileSwapEndianess16(&value);
+            memmove(buffer, data->bytes + read_offset, size);
+            if (swap_endianness && element_size > 1) {
+                u8 *destination = static_cast<u8 *>(buffer);
+                for (i32 i = 0; i < count; ++i) {
+                    switch (element_size) {
+                        case 2:
+                            EdFileSwapEndianess16(destination);
+                            destination += 2;
+                            break;
+                        case 4:
+                            EdFileSwapEndianess32(destination);
+                            destination += 4;
+                            break;
+                    }
+                }
             }
-            read_offset += 2;
-        }
-    }
-    void Read32(i32 &value) {
-        if (data != NULL) {
-            memmove(&value, data->bytes + read_offset, 4);
-            if (swap_endianness) {
-                EdFileSwapEndianess32(&value);
-            }
-            read_offset += 4;
-        }
-    }
-    void ReadFloat(float &value) {
-        if (data != NULL) {
-            memmove(&value, data->bytes + read_offset, 4);
-            if (swap_endianness) {
-                EdFileSwapEndianess32(&value);
-            }
-            read_offset += 4;
-        }
-    }
-    void Read(void *value, u32 size) {
-        if (data != NULL) {
-            memmove(value, data->bytes + read_offset, static_cast<size_t>(size));
             read_offset += size;
         }
     }
-    void Write8(u8 value) {
+    void WriteBuffer(void const *buffer, i32 element_size, i32 count) {
+        i32 size = element_size * count;
         if (data != NULL) {
-            data->bytes[write_offset] = value;
-            write_offset++;
-        }
-    }
-    void Write16(i16 const &value) {
-        if (data != NULL) {
-            memmove(data->bytes + write_offset, &value, 2);
-            if (swap_endianness) {
-                EdFileSwapEndianess16(data->bytes + write_offset);
+            memmove(data->bytes + write_offset, buffer, size);
+            if (swap_endianness && element_size > 1) {
+                u8 *destination = data->bytes + write_offset;
+                for (i32 i = 0; i < count; ++i) {
+                    switch (element_size) {
+                        case 2:
+                            EdFileSwapEndianess16(destination);
+                            destination += 2;
+                            break;
+                        case 4:
+                            EdFileSwapEndianess32(destination);
+                            destination += 4;
+                            break;
+                    }
+                }
             }
-            write_offset += 2;
-        }
-    }
-    void Write32(i32 const &value) {
-        if (data != NULL) {
-            memmove(data->bytes + write_offset, &value, 4);
-            if (swap_endianness) {
-                EdFileSwapEndianess32(data->bytes + write_offset);
-            }
-            write_offset += 4;
-        }
-    }
-    void Write(void const *value, u32 size) {
-        if (data != NULL) {
-            memmove(data->bytes + write_offset, value, static_cast<size_t>(size));
             write_offset += size;
         }
+    }
+    void Read8(u8 &value) {
+        ReadBuffer(&value, 1, 1);
+    }
+    void Read16(i16 &value) {
+        ReadBuffer(&value, 2, 1);
+    }
+    void Read32(i32 &value) {
+        ReadBuffer(&value, 4, 1);
+    }
+    void ReadFloat(float &value) {
+        ReadBuffer(&value, 4, 1);
+    }
+    void Read(void *value, u32 size) {
+        ReadBuffer(value, 1, size);
+    }
+    void Write8(u8 value) {
+        WriteBuffer(&value, 1, 1);
+    }
+    void Write16(i16 const &value) {
+        WriteBuffer(&value, 2, 1);
+    }
+    void Write32(i32 const &value) {
+        WriteBuffer(&value, 4, 1);
+    }
+    void Write(void const *value, u32 size) {
+        WriteBuffer(value, 1, size);
     }
     void DebugPrint() const;
     static void RaiseError();
@@ -698,6 +701,7 @@ DECOMP_ASSERT(offsetof(NetworkObjectManager::RegisteredCall, callback) == 8, "Re
 extern NetworkObjectManager *theNos;
 struct TouchHacks {
     static bool TouchControlsActive;
+    static bool DisableHints;
 
     struct TintStack {
         NUCOLOUR3 ambient;

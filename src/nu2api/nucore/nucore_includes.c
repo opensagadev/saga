@@ -79,6 +79,8 @@ char *implode_inbuffer;
 char *implode_outbuffer;
 usize implode_origsize;
 usize implode_compsize;
+i32 write_byte;
+i32 get_next_block;
 
 static i32 bytes_to_copy;
 static void decode_start();
@@ -116,6 +118,8 @@ static u8 literal_len[0x1fe];
 
 u16 implode_left[0x3fb];
 u16 implode_right[0x3fb];
+char *xbox_command_line_ptrs[64];
+char xbox_command_line_buffer[4096];
 
 u32 implode_bitbuf;
 static u32 subbitbuf;
@@ -169,6 +173,7 @@ i32 read_critical_section = -1;
 
 static NUDATHDR *curr_dat;
 i32 nufile_try_packed = 0;
+i32 nufile_validate_name;
 static FILEINFO file_info[33];
 i32 nufile_buffering_enabled;
 static i32 nufile_lasterror = 0;
@@ -201,6 +206,7 @@ NUFILE_DEVICE host_device = {
 };
 
 NUFILE_DEVICE *default_device = &host_device;
+i32 language_selected = 1;
 
 static i32 file_time_count;
 static FILEBUFF file_buff[4];
@@ -256,6 +262,7 @@ static i32 num_extensions;
 static void NuFileExtInit(void);
 
 char *iop_image_name = "ioprp300.img";
+char *nu_platform_name = (char *)"PC";
 
 struct NuFileAddress {
     void *address;
@@ -359,6 +366,13 @@ NUAPI nuapi;
 
 i32 nuapi_use_target_manager;
 char *nuapi_target_manager_mac_address;
+i32 g_frameCount;
+i32 PadRecInfo;
+i32 PadDemoEnd;
+i32 NuPS2OffDPad;
+i32 multi_touch_enabled;
+i32 padrec_end;
+i32 elapsedShaderTimeAPI;
 i32 nuapi_deferspotfxload;
 i32 nuapi_use_target_manager_for_sound;
 
@@ -592,6 +606,9 @@ void NuMemFree(void *ptr) {
     }
 }
 
+static char blk_hdr[13] = "MEMBLKHEADER";
+static char blk_end[13] = "MEMBLKTAIL01";
+
 void *NuMemValidateFn(void) {
     i32 result;
     NUMEMALLOCATION *block;
@@ -604,11 +621,11 @@ void *NuMemValidateFn(void) {
         // The original also computes the data following the tail guard;
         // its diagnostic reporting body is absent in this build.
         tail_data = (u8 *)tail.void_ptr + 12;
-        result = memcmp(block->guard, "MEMBLKHEADER", 12);
+        result = memcmp(block->guard, blk_hdr, 12);
         if (result != 0) {
             return block;
         }
-        result = memcmp(tail.void_ptr, "MEMBLKTAIL01", 12);
+        result = memcmp(tail.void_ptr, blk_end, 12);
         if (result != 0) {
             return tail.void_ptr;
         }

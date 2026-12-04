@@ -674,6 +674,8 @@ extern "C" {
 }
 
 extern "C" {
+    i32 IsHostSyncedFn;
+    i32 IsClientReadyFn;
     f32 debug_condition;
 }
 

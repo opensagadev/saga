@@ -207,11 +207,15 @@ COLLECTION_s JediCollection = {};
 COLLECTION_s BlasterCollection = {};
 COLLECTION_s BountyHunterCollection = {};
 EXTRAMODEL ExtraModelList[1] = {{0}};
+ANIMREDIRECT AnimRedirectList_Batman[1];
 f32 DEFAULT_MOVE_RANGE = 0.0f;
+i32 DEFAULT_MOVE_RANGE_TYPE;
 void *PlayerSuit[8];
 i32 makeplayerlist_freeplay = 0;
 COINPACKET CoinPacket[2];
+i32 cc;
 i32 addcreature_override_id_check;
+i32 rotorder;
 i32 game_keepmergeaction = 0;
 
 u8 CharClipToBlobShadows;
@@ -1568,18 +1572,18 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
 
     i32 angle;
     AIPATHINFO *path_info;
-    if (!(object->ai.respawn_count != 0 && object->ai.respawn_locator != NULL)) {
-        angle = creature.y_rot;
-        NuVecRotateY(&offset, &offset, angle);
-        NuVecAdd(&object->apiobj.position, &offset, &creature.pos);
-        path_info = &creature.path_info;
-    } else {
+    if (object->ai.respawn_count != 0 && object->ai.respawn_locator != NULL) {
         angle = object->ai.respawn_locator->flags;
         NuVecRotateY(&offset, &offset, angle);
         NuVecAdd(&object->apiobj.position, &offset, &object->ai.respawn_locator->position);
         AILOCATOR *locator = object->ai.respawn_locator;
         object->ai.respawn_locator = NULL;
         path_info = &locator->path_info;
+    } else {
+        angle = creature.y_rot;
+        NuVecRotateY(&offset, &offset, angle);
+        NuVecAdd(&object->apiobj.position, &offset, &creature.pos);
+        path_info = &creature.path_info;
     }
 
     object->apiobj.collision_position = object->apiobj.position;
@@ -1683,9 +1687,10 @@ void ResetAICreatures(AISYS_s *system) {
         AISCRIPTPROCESS *processor = &object.ai.script_process;
         AIScriptProcessorInit(WORLD->ai_sys, packet, processor, &creature, creature.script_name, "InActive", 1, NULL,
                               NULL);
-        if (processor->state != NULL && processor->state->name != NULL &&
-            NuStrICmp(processor->state->name, "InActive") == 0) {
-            creature.activate_type = 2;
+        if (processor->state != NULL && processor->state->name != NULL) {
+            if (NuStrICmp(processor->state->name, "InActive") == 0) {
+                creature.activate_type = 2;
+            }
         }
 
         if (creature.activate_type != 0) {
@@ -2403,7 +2408,7 @@ void MovePlayer(GameObject_s *object) {
             }
             if ((api.field_0x1f4 & 0x400) == 0 && !object->catch_up_forbidden &&
                 (object->field_0xf1c >= OFFSCREEN_CATCHUP_TIME ||
-                 (api.model_draw_result == 0 && (object->tag_flags & 2) == 0 && drop_back_in_timer > 0.0f)) &&
+                 (api.model_draw_result == 0 && (object->tag_flags & 2) == 0 && !(drop_back_in_timer <= 0.0f))) &&
                 (pad->input_magnitude + 0.001f >= walk_speed || object->id == id_SPEEDERBIKE)) {
                 object->snap_facing = 1;
             }
@@ -2514,20 +2519,21 @@ void MovePlayer(GameObject_s *object) {
             MovePlayer_DIRECTIONAL(object);
     }
     if (LIFTPLAYER != 0 && (menu_id == -1) && api.field_0x287 == 0 && object->character_context != 0x2b &&
-        (api.character_data->game_character->flags_090 & 0x80) == 0 && api.player_controlled &&
-        (pad->buttons_held & GAMEPAD_LIFT) != 0 && pad != ViewCamGetGamePad()) {
-        GameObject_s *lift = object;
-        if (object->character_context == 0x51) {
-            TECHNO *techno = static_cast<TECHNO *>(object->field_0x788);
-            if (techno != NULL && techno->target_mode == 1 && techno->controlled_object != NULL)
-                lift = static_cast<GameObject_s *>(techno->controlled_object);
+        (api.character_data->game_character->flags_090 & 0x80) == 0) {
+        if (api.player_controlled && (pad->buttons_held & GAMEPAD_LIFT) != 0 && pad != ViewCamGetGamePad()) {
+            GameObject_s *lift = object;
+            if (object->character_context == 0x51) {
+                TECHNO *techno = static_cast<TECHNO *>(object->field_0x788);
+                if (techno != NULL && techno->target_mode == 1 && techno->controlled_object != NULL)
+                    lift = static_cast<GameObject_s *>(techno->controlled_object);
+            }
+            lift->apiobj.position.y += 1.5f * FRAMETIME;
+            lift->apiobj.velocity.y = 0.0f;
+            lift->apiobj.field_0x27d = 0;
+            lift->field_0x105c = 0;
+            if (lift->character_context == 0x33)
+                lift->character_context = -1;
         }
-        lift->apiobj.position.y += 1.5f * FRAMETIME;
-        lift->apiobj.velocity.y = 0.0f;
-        lift->apiobj.field_0x27d = 0;
-        lift->field_0x105c = 0;
-        if (lift->character_context == 0x33)
-            lift->character_context = -1;
     }
     api.field_0x1fa |= 1;
     api.previous_velocity.x = api.velocity.x;
@@ -2666,7 +2672,6 @@ void TerrainPlayer(GameObject_s *object) {
               object->character_context != 0x0b && object->character_context != 0x1e);
         api.field_0x1f8 = (api.field_0x1f8 & ~4u) | (perform_motion ? 0u : 4u);
         object->field_0x1084 = 0;
-        NUVEC incoming_velocity = api.velocity;
         const u8 integration_flags = object->field_0xe20;
         // Original 0x102952/0x102bfb carries this byte through the call-free
         // integration selection before setting its terrain-update bit.
@@ -2703,6 +2708,7 @@ void TerrainPlayer(GameObject_s *object) {
                 const i32 object_index =
                     static_cast<u32>(reinterpret_cast<uintptr_t>(object) - reinterpret_cast<uintptr_t>(Obj)) /
                     sizeof(GameObject_s);
+                NUVEC incoming_velocity = api.velocity;
                 position = api.position;
                 position.y += lower_bound;
 
@@ -3001,7 +3007,25 @@ void TerrainPlayer(GameObject_s *object) {
 
         // Original 0x1029e6/0x103cb4 transfers vertical momentum only when
         // leaving or landing on the object's recorded character platform.
-        if (api.field_0x27d != 0) {
+        if (api.field_0x27d == 0) {
+            if (previous_platform != -1 && api.supporting_platform_id == -1 &&
+                object->field_0x1078 == previous_platform) {
+                const i32 platform_id = previous_platform;
+                GRABBER_s *grabber = WORLD->grabber;
+                if (grabber != NULL && grabber->platform_id == platform_id) {
+                    if (grabber->platform_contact_timer <= 0.0f) {
+                        grabber->platform_contact_timer = 0.25f;
+                    }
+                } else {
+                    GameObject_s *platform_owner =
+                        CharPlatform_FindObjFromPlatID(WORLD->char_platform_sys, platform_id);
+                    if (platform_owner != NULL &&
+                        platform_owner->apiobj.character_data->game_character->field_0x28 > 0.0f) {
+                        platform_owner->apiobj.velocity.y -= entry_vertical_velocity * 0.5f;
+                    }
+                }
+            }
+        } else {
             if (previous_platform == -1 && api.supporting_platform_id != -1 &&
                 api.supporting_platform_id == object->field_0x1078 && entry_vertical_velocity < 0.0f) {
                 const i32 platform_id = api.supporting_platform_id;
@@ -3017,24 +3041,6 @@ void TerrainPlayer(GameObject_s *object) {
                         platform_owner->apiobj.character_data->game_character->field_0x28 > 0.0f) {
                         platform_owner->apiobj.velocity.y =
                             entry_vertical_velocity * 0.5f + platform_owner->apiobj.velocity.y;
-                    }
-                }
-            }
-        } else {
-            if (previous_platform != -1 && api.supporting_platform_id == -1 &&
-                object->field_0x1078 == previous_platform) {
-                const i32 platform_id = previous_platform;
-                GRABBER_s *grabber = WORLD->grabber;
-                if (grabber != NULL && grabber->platform_id == platform_id) {
-                    if (grabber->platform_contact_timer <= 0.0f) {
-                        grabber->platform_contact_timer = 0.25f;
-                    }
-                } else {
-                    GameObject_s *platform_owner =
-                        CharPlatform_FindObjFromPlatID(WORLD->char_platform_sys, platform_id);
-                    if (platform_owner != NULL &&
-                        platform_owner->apiobj.character_data->game_character->field_0x28 > 0.0f) {
-                        platform_owner->apiobj.velocity.y -= entry_vertical_velocity * 0.5f;
                     }
                 }
             }
@@ -4068,7 +4074,7 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
                         if ((object->apiobj.field_0x27c != -1) && Cheat_IsOn(25)) {
                             red = 1;
                             green = blue = purple = 0;
-                        } else if (object->apiobj.field_0x27c != -1 && Player_HasPurpleForce(object)) {
+                        } else if (object->apiobj.field_0x27c != -1 && Player_HasPurpleForce(object) == 1) {
                             purple = 1;
                             red = green = blue = 0;
                         } else if (green && object->id == id_GRIEVOUS && (hand == 0 || hand == 3)) {
@@ -4384,7 +4390,7 @@ static void DrawParaphernalia(GameObject_s *object) {
         DrawForceGlowSprite(&object->force_glow_position, object->field_0xd8c, object->field_0xe1e,
                             object->force_glow_timer / FORCEGLOWTIME, object);
     }
-    if (Cheat_IsOn(2))
+    if (Cheat_IsOn(2) == 1)
         DrawObjectOnCharacter(WORLD, object, 0xe7, NULL, object->apiobj.character_data->game_character->head_locator,
                               -1, joints, object->field_0x1088, object->field_0x1054, NULL, NULL, 1.0f, 1.0f);
     if (object->field_0x108e) {
@@ -4442,36 +4448,38 @@ static void DrawParaphernalia(GameObject_s *object) {
             const u8 render_reflection = object->field_0x1088;
             const i32 locator = object->apiobj.character_data->game_character->place_locator;
             f32 *placement_time;
-            if (WORLD->lev_objs[0xec].active && locator != -1 &&
-                object->apiobj.character_model->points_of_interest[locator] != NULL &&
-                (placement_time = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0)) != NULL) {
-                f32 animation_end =
-                    NuAnimEndFrame(object->apiobj.character_model->model_data_b[object->context_animation]);
-                f32 start = AnimListFrame(object->apiobj.character_model, object->context_animation, 0);
-                if (!(start >= animation_end)) {
-                    if (start < 1.0f)
-                        start = 1.0f;
-                    if (!(start > *placement_time)) {
-                        f32 finish = AnimListFrame(object->apiobj.character_model, object->context_animation, 1);
-                        if (!(start >= finish)) {
-                            f32 scale = 1.0f;
-                            if (!(animation_end < finish))
-                                animation_end = finish;
-                            if (animation_end > *placement_time)
-                                scale = (*placement_time - start) / (animation_end - start);
-                            NUVEC scaling = {scale, scale, scale};
-                            placement_matrix = joints[locator];
-                            NuMtxPreRotateY(&placement_matrix, object->context_y_rotation);
-                            NuMtxPreScale(&placement_matrix, &scaling);
-                            NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &placement_matrix);
-                            if (WORLD->lev_objs[0xed].active != 0)
-                                NuSpecialDrawAt(&WORLD->lev_objs[0xed].special, &placement_matrix);
-                            if (render_reflection &&
-                                MatrixReflection(&placement_matrix, object->field_0x1087, object->field_0x1020,
-                                                 WORLD->current_level->unknown_0cc, &placement_reflected)) {
-                                NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &placement_reflected);
-                                if (WORLD->lev_objs[0xed].active)
+            if (WORLD->lev_objs[0xec].active && locator != -1) {
+                if (object->apiobj.character_model->points_of_interest[locator] != NULL &&
+                    (placement_time = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0)) !=
+                        NULL) {
+                    f32 animation_end =
+                        NuAnimEndFrame(object->apiobj.character_model->model_data_b[object->context_animation]);
+                    f32 start = AnimListFrame(object->apiobj.character_model, object->context_animation, 0);
+                    if (!(start >= animation_end)) {
+                        if (start < 1.0f)
+                            start = 1.0f;
+                        if (!(start > *placement_time)) {
+                            f32 finish = AnimListFrame(object->apiobj.character_model, object->context_animation, 1);
+                            if (!(start >= finish)) {
+                                f32 scale = 1.0f;
+                                if (!(animation_end < finish))
+                                    animation_end = finish;
+                                if (animation_end > *placement_time)
+                                    scale = (*placement_time - start) / (animation_end - start);
+                                NUVEC scaling = {scale, scale, scale};
+                                placement_matrix = joints[locator];
+                                NuMtxPreRotateY(&placement_matrix, object->context_y_rotation);
+                                NuMtxPreScale(&placement_matrix, &scaling);
+                                NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &placement_matrix);
+                                if (WORLD->lev_objs[0xed].active != 0)
                                     NuSpecialDrawAt(&WORLD->lev_objs[0xed].special, &placement_matrix);
+                                if (render_reflection &&
+                                    MatrixReflection(&placement_matrix, object->field_0x1087, object->field_0x1020,
+                                                     WORLD->current_level->unknown_0cc, &placement_reflected)) {
+                                    NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &placement_reflected);
+                                    if (WORLD->lev_objs[0xed].active)
+                                        NuSpecialDrawAt(&WORLD->lev_objs[0xed].special, &placement_matrix);
+                                }
                             }
                         }
                     }
@@ -4616,7 +4624,7 @@ static void DrawParaphernalia(GameObject_s *object) {
                 f32 scale;
                 if (!(fraction >= 0.1f))
                     scale = fraction / 0.1f;
-                else if (!(fraction >= 0.9f))
+                else if (fraction < 0.9f)
                     scale = 1.0f;
                 else
                     scale = 1.0f - (fraction - 0.9f) / 0.1f;

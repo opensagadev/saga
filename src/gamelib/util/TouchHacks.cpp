@@ -58,6 +58,7 @@ bool TouchHacks::ShouldBlock(GameObject_s &object) {
     return true;
 }
 
+bool TouchHacks::DisableHints = true;
 NUCOLOUR3 flashCol = {2.0f, 2.0f, 2.0f};
 bool TouchHacks::TouchControlsActive;
 extern i32 BonusArea;

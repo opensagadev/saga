@@ -411,6 +411,7 @@ i32 LevPathCnxDir = 0;
 GameObject_s *LevGameObject[8] = {0};
 GIZAIMESSAGE_s *LevAIMessage[8] = {0};
 PART_s *LevGamePart[8] = {0};
+i32 LevCharCounter[4];
 NUGSPLINE *LevelCodeSpline[8] = {NULL};
 AILOCATOR_s *LevelLocator = NULL;
 i32 LevPlatID[2] = {0};
@@ -424,6 +425,7 @@ void *LevAIPathNode[4] = {0};
 i32 LevBoltIgnorePlatIds[2] = {0};
 GIZPANEL_s *LevGizPanel;
 u32 areaSuitBits = 0;
+i32 sfxlockbits;
 f32 TargetDist_Near2;
 f32 TargetDist_Mid2;
 u16 TargetDeg_Near;
@@ -436,6 +438,7 @@ APICHARACTERMODELLIST_s FreePlayModelList[52] = {0};
 f32 TitlesAlpha = 0.0f;
 void *LevelProgressData = NULL;
 i32 LevDeaths = 0;
+i32 g_hitCount;
 i32 makefreeplaymodellist = 0;
 i32 CharacterDataLoad = 0;
 i32 loadareacharacters_loadedlevel = 0;
@@ -460,6 +463,7 @@ nufpcomjmp_s LevelConfigKeywords_AfterLoad;
 // with the world.h layout but its level/area guard bytes will differ until that
 // WORLDINFO drift is corrected.
 
+extern i16 PlayerList[8];
 extern BATARANG_s Batarang[];
 extern u32 BackUpPlayers[];
 
@@ -602,6 +606,7 @@ i32 AreaDataLoaded = 1;
 
 // The original table at 0x006281a0.  These are the material animation
 // scripts made available before the permanent things scene is loaded.
+char *TexAnimList_Batman[3] = {(char *)"coin", (char *)"coin_pause", NULL};
 char *TexAnimList_LSW[32] = {
     (char *)"arrow",          (char *)"blink_01",      (char *)"blink_02",    (char *)"blink_03",
     (char *)"coin",           (char *)"coin_pause",    (char *)"control",     (char *)"ds_esc_intro_1",
@@ -1136,10 +1141,11 @@ static void Pictures_FixUp(WORLDINFO *world) {
     LevTime[1] = 0.0f;
 }
 
+static const char *const credits_music[] = {
+    "Ep1_EndCredits", "Ep2_EndCredits", "Ep3_EndCredits", "Ep4_EndCredits", "Ep5_EndCredits", "Ep6_EndCredits",
+};
+
 static void Credits_Init_Game(WORLDINFO *world) {
-    static const char *const credit_music[] = {
-        "Ep1_EndCredits", "Ep2_EndCredits", "Ep3_EndCredits", "Ep4_EndCredits", "Ep5_EndCredits", "Ep6_EndCredits",
-    };
     i32 episode = 0;
     if (LastAData != NULL) {
         const i32 last_episode = static_cast<i8>(LastAData->episode_index);
@@ -1147,7 +1153,7 @@ static void Credits_Init_Game(WORLDINFO *world) {
             episode = last_episode;
         }
     }
-    const char *music_name = credit_music[episode];
+    const char *music_name = credits_music[episode];
     world->current_level->music_index = GetMusicIndex(const_cast<char *>(music_name), MusicInfo, -1);
     world->current_level->music_tracks[0][0] = world->current_level->music_tracks[0][1] =
         music_man.GetTrackHandle(TRACK_CLASS_QUIET, music_name);
@@ -2114,9 +2120,9 @@ void LoadAreaCharacters() {
         }
         if (load_type == 2) {
             if (AreaDataLoaded != 0 && !character_load_active) {
-                if (!(LoadWait <= 0.0f) && (!(LoadTime < 45.0f) || skip_text_scroll)) {
+                if (LoadWait > 0.0f && (!(LoadTime < 45.0f) || skip_text_scroll)) {
                     LoadWait -= FRAMETIME;
-                    if (!(LoadWait >= 0.0f)) {
+                    if (LoadWait < 0.0f) {
                         LoadWait = 0.0f;
                     }
                 }
@@ -2128,7 +2134,7 @@ void LoadAreaCharacters() {
             BackDrop_UpdateColours(1);
         } else if (AreaDataLoaded != 0 && !character_load_active && icon_stage == 2 && !(LoadWait <= 0.0f)) {
             LoadWait -= FRAMETIME;
-            if (!(LoadWait >= 0.0f)) {
+            if (LoadWait < 0.0f) {
                 LoadWait = 0.0f;
             }
         }
@@ -2194,7 +2200,7 @@ void LoadAreaCharacters() {
                             const i32 angle = static_cast<i32>(progress * 16384.0f);
                             x = -(NuTrigTable[(angle >> 1) & 0x7fff] * -0.3f + icon_travel);
                             alpha = progress;
-                        } else if (!(icon_time < 3.1f)) {
+                        } else if (icon_time >= 3.1f) {
                             alpha = 1.0f - (icon_time - 3.1f) / icon_fade_duration;
                         }
                         drawcharicon_find = 1;
@@ -2206,7 +2212,7 @@ void LoadAreaCharacters() {
                     if (!(second_time <= 0.0f) && second_time < icon_end_time) {
                         f32 alpha = 1.0f;
                         f32 x = second_x;
-                        if (!(second_time >= 0.6f)) {
+                        if (second_time < 0.6f) {
                             const f32 progress = second_time / 0.6f;
                             const i32 angle = static_cast<i32>(progress * 16384.0f);
                             x = NuTrigTable[(angle >> 1) & 0x7fff] * -0.3f + icon_travel;
