@@ -4219,20 +4219,23 @@ static i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT 
             if (row->next_connection == NULL)
                 row->next_connection = connection;
         }
-        AIPATHCNX *next = row->next_connection;
-        if (next->traversal_flags[node_index != next->node_indices[0]] == 0) {
-            i32 current_angle = connection->rotation;
+        if (row->next_connection->traversal_flags[node_index != row->next_connection->node_indices[0]] == 0) {
+            i32 current_angle = row->path_info.connection->rotation;
             if (row->path_info.direction != 0)
                 current_angle = NuAngAdd(0x8000, current_angle);
             i32 next_angle;
-            if (connection->node_indices[row->path_info.direction == 0] == next->node_indices[0]) {
+            if (row->path_info.connection->node_indices[row->path_info.direction == 0] ==
+                row->next_connection->node_indices[0]) {
                 row->next_direction = 0;
-                next_angle = next->rotation;
+                next_angle = row->next_connection->rotation;
             } else {
                 row->next_direction = 1;
-                next_angle = NuAngAdd(0x8000, next->rotation);
+                next_angle = NuAngAdd(0x8000, row->next_connection->rotation);
             }
-            row->is_clockwise = NuAngSub(next_angle, current_angle) < 0;
+            if (NuAngSub(next_angle, current_angle) < 0)
+                row->is_clockwise = 1;
+            else
+                row->is_clockwise = 0;
         }
     }
     NUVEC offset = {row->is_clockwise ? -group->radius : group->radius, 0.0f, 0.0f};
@@ -4281,46 +4284,46 @@ static i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT 
             }
         }
     }
-    if (row->is_turning != 0) {
-        i32 angle = row->next_connection->rotation;
-        if (row->next_direction != 0)
-            angle = NuAngAdd(angle, 0x8000);
-        i32 difference = NuAngSub(angle, row->y_rot);
-        i32 step = group->rotation_speed;
-        if (difference <= step) {
-            step = -step;
-            if (difference >= step) {
-                row->is_turning = 0;
-                row->path_info.connection = row->next_connection;
-                row->next_connection = NULL;
-                row->path_info.direction = row->next_direction;
-                step = difference;
+    if (row->is_turning == 0) {
+        if (!group->is_row_turning) {
+            i32 angle = row->path_info.connection->rotation;
+            if (row->path_info.direction != 0)
+                angle = NuAngAdd(angle, 0x8000);
+            i32 difference = NuAngSub(angle, row->y_rot);
+            i32 step = group->rotation_speed;
+            if (difference <= step) {
+                step = -step;
+                if (difference >= step)
+                    step = difference;
             }
+            row->y_rot = NuAngAdd(step, row->y_rot);
+            rotated.x = rotated.y = rotated.z = 0.0f;
+            if (GetCharacterGoalSpeedFn != NULL)
+                rotated.z = GetCharacterGoalSpeedFn(leader);
+            NuVecRotateY(&rotated, &rotated, row->y_rot);
+            NuVecAdd(&row->pos, &row->pos, &rotated);
+            row->pos.y = leader->position.y;
         }
-        row->y_rot = NuAngAdd(step, row->y_rot);
-        NuVecRotateY(&rotated, &offset, row->y_rot);
-        NuVecSub(&row->pos, &centre, &rotated);
         return 0;
     }
-    if (!group->is_row_turning) {
-        i32 angle = row->path_info.connection->rotation;
-        if (row->path_info.direction != 0)
-            angle = NuAngAdd(angle, 0x8000);
-        i32 difference = NuAngSub(angle, row->y_rot);
-        i32 step = group->rotation_speed;
-        if (difference <= step) {
-            step = -step;
-            if (difference >= step)
-                step = difference;
+    i32 angle = row->next_connection->rotation;
+    if (row->next_direction != 0)
+        angle = NuAngAdd(angle, 0x8000);
+    i32 difference = NuAngSub(angle, row->y_rot);
+    i32 step = group->rotation_speed;
+    if (difference <= step) {
+        step = -step;
+        if (difference >= step) {
+            row->is_turning = 0;
+            row->path_info.connection = row->next_connection;
+            row->next_connection = NULL;
+            row->path_info.direction = row->next_direction;
+            step = difference;
         }
-        row->y_rot = NuAngAdd(step, row->y_rot);
-        rotated.x = rotated.y = rotated.z = 0.0f;
-        if (GetCharacterGoalSpeedFn != NULL)
-            rotated.z = GetCharacterGoalSpeedFn(leader);
-        NuVecRotateY(&rotated, &rotated, row->y_rot);
-        NuVecAdd(&row->pos, &row->pos, &rotated);
-        row->pos.y = leader->position.y;
     }
+    row->y_rot = NuAngAdd(step, row->y_rot);
+    NuVecRotateY(&rotated, &offset, row->y_rot);
+    NuVecSub(&row->pos, &centre, &rotated);
     return 0;
 }
 
