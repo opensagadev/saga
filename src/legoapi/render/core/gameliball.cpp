@@ -3876,12 +3876,12 @@ static void edptlcbDetailMenu(eduimenu_s *parent, eduiitem_s *, u32) {
         eduiMenuAddItem(edptl_detail_menu, eduiItemSliderCreate(0, edblack, 0, edptlcbSetMaxThin, 1.0f, 9.0f,
                                                                 effect->thinning, "Maximum Thinning"));
         eduiMenuAddItem(edptl_detail_menu,
-                        eduiItemToggleCreate(4, edblack, (edpp_ptls[edpp_nearest].detail_levels >> 2) & 1, 1,
+                        eduiItemToggleCreate(4, edblack, edpp_ptls[edpp_nearest].high_detail, 1,
                                              edptlcbSetDetail, "High Detail"));
         eduiMenuAddItem(edptl_detail_menu,
-                        eduiItemToggleCreate(2, edblack, (edpp_ptls[edpp_nearest].detail_levels >> 1) & 1, 2,
+                        eduiItemToggleCreate(2, edblack, edpp_ptls[edpp_nearest].medium_detail, 2,
                                              edptlcbSetDetail, "Medium Detail"));
-        eduiMenuAddItem(edptl_detail_menu, eduiItemToggleCreate(1, edblack, edpp_ptls[edpp_nearest].detail_levels & 1,
+        eduiMenuAddItem(edptl_detail_menu, eduiItemToggleCreate(1, edblack, edpp_ptls[edpp_nearest].low_detail,
                                                                 3, edptlcbSetDetail, "Low Detail"));
         eduiMenuAddItem(edptl_detail_menu,
                         eduiItemSelCreate(1, edblack, 0, 0, edptlcbTestDetailMenu, "Detail Level Test..."));
@@ -9345,7 +9345,7 @@ extern "C" void DebrisStartOffsetEx(debkeydatatype_s *key, f32 offset) {
             debkeydata[handle].render_group = group;
     }
 
-    void DebrisSetPriority(i32 handle, u16 priority, u8 automatic) {
+    void DebrisSetPriority(i32 handle, u16 priority, i8 automatic) {
         if (handle != -1) {
             debkeydatatype_s *key = &debkeydata[handle];
             key->timed_flags = automatic;

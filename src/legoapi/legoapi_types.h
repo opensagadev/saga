@@ -3600,7 +3600,14 @@ struct edpp_particle_s {
     i16 render_priority;
     i8 dynamic_priority;
     i8 page;
-    i8 detail_levels;
+    union {
+        i8 detail_levels;
+        struct {
+            u8 low_detail : 1;
+            u8 medium_detail : 1;
+            u8 high_detail : 1;
+        };
+    };
     i8 facing_mode;
     i16 facing_rotation_x;
     i16 facing_rotation_y;

@@ -321,7 +321,7 @@ extern "C" {
     void DebrisSetDrawFlag(i32 handle, i8 draw_flag);
     void DebrisSetFacing(i32, i8, i16, i16);
     void DebrisSetGroupID(i32, i16);
-    void DebrisSetPriority(i32, u16, u8);
+    void DebrisSetPriority(i32, u16, i8);
     void DebrisSetRenderGroup(i32 group);
     void DebrisSetRoomID(i32, nugscn_s *);
     void DebrisSetTrigger(i32, i32, i32, f32);
