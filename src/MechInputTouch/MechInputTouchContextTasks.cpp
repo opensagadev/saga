@@ -552,7 +552,7 @@ MechTouchTaskUseForce::MechTouchTaskUseForce(MechInputTouchGestureBasedControlle
                                              VuVec const &)
     : MechTouchTaskGoTo(owner, object) {
     flags |= 1;
-    field_60 = 0;
+    field_60 = false;
 }
 
 void MechTouchTaskUseForce::OnStart() {
@@ -579,7 +579,7 @@ bool MechTouchTaskUseForce::Update() {
         return false;
     }
     if (player->character_context == 8) {
-        field_60 = 1;
+        field_60 = true;
     }
     VuVec position;
     target.Get()->GetPos(position, room);

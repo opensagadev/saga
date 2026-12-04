@@ -1342,7 +1342,7 @@ struct MechTouchTaskUseForce : MechTouchTaskGoTo {
     void OnStart() override;
     void OnStop() override;
     bool Update() override;
-    u8 field_60;
+    bool field_60;
     u8 pad_61[3];
 };
 DECOMP_ASSERT(sizeof(MechTouchTaskUseForce) == 0x64, "Force touch task ABI");
