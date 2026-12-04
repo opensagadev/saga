@@ -4101,20 +4101,17 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
     }
 
     void eduiCreateMessageMenu(eduimenu_s *parent, char *message, i32 highlighted) {
-        static const u32 initial_colours[4]
-            = {0x800000c0u, 0x80ff0000, 0x80808080, 0x80404040};
-        u32 colours[4];
-        memcpy(colours, initial_colours, sizeof(colours));
+        u32 colours[4] = {0x800000c0u, 0x80ff0000, 0x80808080, 0x80404040};
         if (highlighted == 1)
             colours[0] = 0x8000c000u;
         edui_messagemenu =
             eduiMenuCreate(70, 70, 180, 250, parent->font, eduicbCancelMessageMenu, const_cast<char *>("Message"));
-        if (!edui_messagemenu)
-            return;
-        eduiMenuAddItem(edui_messagemenu, eduiItemSelCreate(1, colours, 0, 0, NULL, message));
-        eduiMenuAttach(parent, edui_messagemenu);
-        edui_messagemenu->x = parent->x + 10;
-        edui_messagemenu->y = parent->y + 40;
+        if (edui_messagemenu != NULL) {
+            eduiMenuAddItem(edui_messagemenu, eduiItemSelCreate(1, colours, 0, 0, NULL, message));
+            eduiMenuAttach(parent, edui_messagemenu);
+            edui_messagemenu->x = parent->x + 10;
+            edui_messagemenu->y = parent->y + 40;
+        }
     }
 
     static i32 eduicbProcessGradPick(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad) {
