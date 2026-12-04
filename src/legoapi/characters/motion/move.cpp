@@ -787,38 +787,6 @@ static i32 IsAFallAnim(i32 animation) {
     return animation == 0x74;
 }
 
-void SetHeadTarget(GameObject_s *object, NUVEC *position, i8 priority, f32 time, f32 minimum_delay, f32 maximum_delay) {
-    if (position != NULL) {
-        if (object->head_target == NULL ||
-            (position != object->head_target && object->head_target_priority <= priority)) {
-            i32 random = qrand();
-            f32 fraction = static_cast<f32>(random) * 1.5259022e-05f;
-            object->head_target = position;
-            object->head_target_priority = priority;
-            f32 delay = maximum_delay * fraction + (1.0f - fraction) * minimum_delay;
-            object->head_target_timer = time + delay;
-            object->head_target_delay = delay;
-        }
-        object->head_target_position = *object->head_target;
-    } else {
-        object->head_target = NULL;
-        object->head_target_priority = 0;
-        object->head_target_timer = 0.0f;
-        object->head_target_delay = 0.0f;
-    }
-}
-
-void SetObjAsHeadTarget(GameObject_s *object, GameObject_s *target, signed char, float, float, float) {
-    if (target != NULL && object != NULL && target->apiobj.character_data != NULL) {
-        i32 joint = GetGameCharacterData(target)->head_locator;
-        if (joint != -1)
-            SetHeadTarget(object, reinterpret_cast<NUVEC *>(&target->joint_matrices[joint].m30), 2, 1.0f, 0.0f, 0.0f);
-        else
-            SetHeadTarget(object, &target->apiobj.collision_position, 2, 1.0f, 0.0f, 0.0f);
-    }
-}
-
-
 static AWKWARDSHAPESPHERE_s AwkwardShapeSphere[] = {
     {&id_RANCOR, 4, 0, 0.3f},    {&id_DEWBACK, 1, 1, 0.2f},  {&id_DEWBACK, 2, 0, 0.125f}, {&id_DEWBACK, 3, 0, 0.1f},
     {&id_DEWBACK, 4, 0, 0.075f}, {&id_BIGGUN, 3, 0, 0.175f}, {&id_BIGGUN, 4, 0, 0.175f},  {&id_BIGGUN, 5, 0, 0.175f},
@@ -1280,6 +1248,9 @@ void PartUpdate_Basketball(PART_s *part) {
 }
 
 static void SelfDestructCode(GameObject_s *object, i32 pressed) {
+    if ((object->apiobj.character_data->model_flags & 0x10) == 0 || (object->movement_runtime_flags & 2) != 0 ||
+        !Cheat_IsOn(0x20))
+        return;
     if (!object->apiobj.player_controlled || object->apiobj.field_0x287 != 0 || object->character_context == 0x0b ||
         object->character_context == 0x16 || object->character_context == 0x2b || pressed == 0)
         return;
@@ -7004,6 +6975,14 @@ void ResetForceGlow(PLAYERPACKET_s *packet) {
 }
 
 static void ForceGlowCode(GameObject_s *object, i32 model) {
+    if (object->apiobj.field_0x287 != 0 || FadeSys.fade != 0.0f) {
+        ResetForceGlow(reinterpret_cast<PLAYERPACKET_s *>(object->player_packet));
+        return;
+    }
+    if (!(object->force_glow_step <= 0.0f)) {
+        object->force_glow_step -= FRAMETIME;
+        return;
+    }
     if (object->force_glow_timer == 0.0f &&
         (object->force_glow_previous == NULL || object->force_glow_previous == object->force_glow_candidate)) {
         object->force_glow_object = object->force_glow_candidate;
@@ -8635,15 +8614,7 @@ void CableCode(GameObject_s *object, i32 special_pressed, f32) {
         }
     }
 
-    if (object->apiobj.field_0x287 == 0 && FadeSys.fade == 0.0f) {
-        if (object->force_glow_step <= 0.0f) {
-            ForceGlowCode(object, 0xe3);
-        } else {
-            object->force_glow_step -= FRAMETIME;
-        }
-    } else {
-        ResetForceGlow(reinterpret_cast<PLAYERPACKET_s *>(object->player_packet));
-    }
+    ForceGlowCode(object, 0xe3);
 
     if (object->apiobj.player_controlled && object->force_glow_candidate_kind != 0 &&
         object->force_glow_candidate != NULL && object->force_glow_timer > 0.0f) {
@@ -10794,13 +10765,7 @@ void Move_JEDI(GameObject_s *object) {
         ForceThrowCode(object, special_pressed, input.held & input.special_mask);
         ForceCode(object, special_pressed, input.held & input.special_mask, 0);
         FindForcePushTarget(object, special_pressed, 2);
-        if (object->apiobj.field_0x287 == 0 && FadeSys.fade == 0.0f) {
-            if (object->force_glow_step > 0.0f)
-                object->force_glow_step -= FRAMETIME;
-            else
-                ForceGlowCode(object, glow_model);
-        } else
-            ResetForceGlow(reinterpret_cast<PLAYERPACKET_s *>(object->player_packet));
+        ForceGlowCode(object, glow_model);
     }
     if ((object->apiobj.character_data->model_flags & 0x00040000) != 0) {
         Teleport_MoveCode(object, special_pressed);
@@ -11017,13 +10982,7 @@ void Move_WEIRDO(GameObject_s *object) {
         ForceThrowCode(object, special_pressed, special_held);
         ForceCode(object, special_pressed, special_held, 0);
         FindForcePushTarget(object, special_pressed, 2);
-        if (object->apiobj.field_0x287 == 0 && FadeSys.fade == 0.0f) {
-            if (object->force_glow_step > 0.0f)
-                object->force_glow_step -= FRAMETIME;
-            else
-                ForceGlowCode(object, glow_model);
-        } else
-            ResetForceGlow(reinterpret_cast<PLAYERPACKET_s *>(object->player_packet));
+        ForceGlowCode(object, glow_model);
     }
     ForcePushed_MoveCode(object);
     Lever_MoveCode(WORLD, object);
@@ -11448,9 +11407,7 @@ void Move_SUPERBATTLEDROID(GameObject_s *object) {
               GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed, 1, 0, 0);
     CheckFallLand(object);
     i32 special_pressed = GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed;
-    if ((object->apiobj.character_data->model_flags & 0x10) != 0 && (object->movement_runtime_flags & 2) == 0 &&
-        Cheat_IsOn(0x20))
-        SelfDestructCode(object, special_pressed);
+    SelfDestructCode(object, special_pressed);
     GizmoBlowupCheckProximity(WORLD, object);
 }
 
@@ -11620,9 +11577,7 @@ zap:
             BigJumpCode(object);
     }
     const i32 special_pressed = GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed;
-    if ((object->apiobj.character_data->model_flags & 0x10) != 0 && (object->movement_runtime_flags & 2) == 0 &&
-        Cheat_IsOn(0x20))
-        SelfDestructCode(object, special_pressed);
+    SelfDestructCode(object, special_pressed);
     GizmoBlowupCheckProximity(WORLD, object);
 }
 
@@ -11687,9 +11642,7 @@ void Move_HOVERDROID(GameObject_s *object) {
         GameAudio_PlaySfxById(object->apiobj.character_data->game_character->sfx_engine,
                               &object->apiobj.collision_position, 0, 0);
     i32 special_pressed = GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed;
-    if ((object->apiobj.character_data->model_flags & 0x10) != 0 && (object->movement_runtime_flags & 2) == 0 &&
-        Cheat_IsOn(0x20))
-        SelfDestructCode(object, special_pressed);
+    SelfDestructCode(object, special_pressed);
     GizmoBlowupCheckProximity(WORLD, object);
 }
 
@@ -11948,10 +11901,7 @@ void Move_DROIDEKA(GameObject_s *object) {
     ShieldCode(object);
     CheckFallLand(object);
 
-    if ((object->apiobj.character_data->model_flags & 0x10) != 0 && (object->movement_runtime_flags & 2) == 0 &&
-        Cheat_IsOn(0x20)) {
-        SelfDestructCode(object, special_pressed);
-    }
+    SelfDestructCode(object, special_pressed);
     GizmoBlowupCheckProximity(WORLD, object);
 }
 
@@ -12643,13 +12593,7 @@ void MovePlayer_NETWORK(GameObject_s *object) {
     Tag_Check(object);
     ForcePushCode(object, 0, 0);
     object->field_0xd8c = 1.0f;
-    if (api.field_0x287 == 0 && FadeSys.fade == 0.0f) {
-        if (object->force_glow_step > 0.0f)
-            object->force_glow_step -= FRAMETIME;
-        else
-            ForceGlowCode(object, glow_model);
-    } else
-        ResetForceGlow(reinterpret_cast<PLAYERPACKET_s *>(object->player_packet));
+    ForceGlowCode(object, glow_model);
     if ((object->field_0xe20 & 0x20) == 0)
         TorpedoCode(object, 0, 0.0f);
     PeriscodeCode(object);
