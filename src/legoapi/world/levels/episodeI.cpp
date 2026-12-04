@@ -186,18 +186,6 @@ static void InitPodRaceMines() {
     }
 }
 
-// Original TU near 0x175830.
-void SetPodMergeAnims(ANIMPACKET_s *packet, i32 index) {
-    ANIMPACKET_s *a = packet;
-    i16 frame = (pod_roll[index] < 0.0f) ? 0x26 : 0x4f;
-    a->requested_animation = 1;
-    a->frame = frame;
-    float m = pod_animtime[index];
-    a->blend_source_time = m;
-    a->blend_target_time = m;
-    a->field_0x44 = fabsf(pod_roll[index]);
-}
-
 static i32 PodRaceKey[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
 
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
@@ -896,7 +884,7 @@ void PodRaceUpdate(WORLDINFO_s *world, float dt) {
                                                          &object->apiobj.collision_position, &difference);
                         if (distance_sq > 36.0f) {
                             NUVEC target;
-                            target.x = 3.0f - NuRandFloat() * 3.0f;
+                            target.x = 3.0f - NuRandFloat() * 6.0f;
                             target.y = 0.0f;
                             target.z = 3.0f;
                             NuVecRotateY(&target, &target, player->yrot);
@@ -1034,7 +1022,7 @@ void PodRaceAlwasyUpdate(WORLDINFO_s *world) { // original spelling
 
 i32 PodRace_InStartCountdown(WORLDINFO_s *world) {
     if (world->area != NULL && world->area == PODRACE_ADATA && PodRace != NULL &&
-        PodRace->lap_countdown > 4.158760129802644e+21f)
+        PodRace->lap_countdown > 0.0f)
         return 1;
     return 0;
 }
@@ -2448,3 +2436,14 @@ void AnakinsFlightB_Draw(WORLDINFO_s *world) {
     }
 }
 
+// Original TU near 0x175830.
+void SetPodMergeAnims(ANIMPACKET_s *packet, i32 index) {
+    ANIMPACKET_s *a = packet;
+    i16 frame = (pod_roll[index] < 0.0f) ? 0x26 : 0x4f;
+    a->requested_animation = 1;
+    a->frame = frame;
+    float m = pod_animtime[index];
+    a->blend_source_time = m;
+    a->blend_target_time = m;
+    a->field_0x44 = fabsf(pod_roll[index]);
+}
