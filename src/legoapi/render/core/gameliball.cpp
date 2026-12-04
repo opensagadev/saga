@@ -3545,9 +3545,10 @@ static void cbPtlQuickDeleteMenu(eduimenu_s *menu, eduiitem_s *, u32) {
             }
             i32 index;
             for (index = 0; index < 512; ++index) {
-                if (edpp_ptls[index].instance_id != -1 && edpp_ptls[index].instance_id != 99999 &&
-                    edpp_ptls[index].effect_index == type) {
-                    break;
+                if (edpp_ptls[index].instance_id != -1 && edpp_ptls[index].instance_id != 99999) {
+                    if (edpp_ptls[index].effect_index == type) {
+                        break;
+                    }
                 }
             }
             if (index < 512) {
