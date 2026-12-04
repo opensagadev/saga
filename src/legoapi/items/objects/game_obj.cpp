@@ -1039,7 +1039,7 @@ void GameObjectRotation(GameObject_s *object, i32 mode) {
         object->field_0x105e = x;
         object->field_0x1060 = z;
         if (alignment == 0) {
-            api.pitch_angle = api.roll_angle = 0;
+            api.roll_angle = api.pitch_angle = 0;
         } else if (magnet) {
             if (static_cast<u16>(object->context_animation - 5) <= 1)
                 api.pitch_angle = api.roll_angle = 0;
@@ -1937,8 +1937,8 @@ void KillParts_SpeederBike(ADDPART_s *params, i32, i32, GameObject_s *object) {
     NUVEC velocity;
     velocity.x = object->apiobj.velocity.x * 1.5f;
     velocity.y = 0.0f;
-    velocity.z = object->apiobj.velocity.z * 1.5f;
     params->flags = 0x400;
+    velocity.z = object->apiobj.velocity.z * 1.5f;
     params->field_44 = SpeederPart_Kill;
     params->field_48 = SpeederPart_Update;
     params->velocity = &velocity;
@@ -1981,8 +1981,8 @@ void KillParts_SpeederBike(ADDPART_s *params, i32, i32, GameObject_s *object) {
             u16 pitch;
             PointAlongSpline(bikeParts[bike_index].spline_position.spline,
                              bikeParts[bike_index].spline_position.normalized_position, &position, &yaw, &pitch, 1);
-            part->rotation_y = distance < 0.0f ? yaw : yaw - 0x8000;
             part->rotation_x = -pitch;
+            part->rotation_y = distance < 0.0f ? yaw : yaw - 0x8000;
             part->field_13c = 0;
             return;
         }
