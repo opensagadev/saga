@@ -271,29 +271,16 @@ i32 NuSoundStreamingSample::Open(f32 start_offset, bool loop, bool weak_flag) {
         context.field5_0x20 = 0;
         context.size3 = 0;
 
-        context = this->file_loader->FillStreamBuffer(this->sound_buffers[0], loop);
-        if (context.size2 == 0) {
-            if (this->some_count == 0) {
+        for (i32 i = 0; status == 1 && (context.flags & 2) == 0 && i < 2; i++) {
+            context = this->file_loader->FillStreamBuffer(this->sound_buffers[i], loop);
+            if (context.size2 != 0) {
+                this->some_count++;
+            } else if (this->some_count == 0) {
                 this->file_loader->CloseStream();
                 status = 4;
             }
-        } else {
-            this->some_count++;
-        }
-        this->sound_buffers[0]->SetCurrentContext(context);
-
-        context.flags &= ~1u;
-        if (status == 1 && (context.flags & 2) == 0) {
-            context = this->file_loader->FillStreamBuffer(this->sound_buffers[1], loop);
-            if (context.size2 != 0) {
-                this->some_count++;
-            } else {
-                if (this->some_count == 0) {
-                    this->file_loader->CloseStream();
-                    status = 4;
-                }
-            }
-            this->sound_buffers[1]->SetCurrentContext(context);
+            this->sound_buffers[i]->SetCurrentContext(context);
+            context.flags &= ~1u;
         }
     }
 
@@ -410,41 +397,24 @@ i32 NuSoundStreamingSample::ReCue(f32 start_offset, bool loop) {
     context.field5_0x20 = 0;
     context.size3 = 0;
 
-    this->sound_buffers[0]->Lock();
-    context = this->file_loader->FillStreamBuffer(this->sound_buffers[0], loop);
-
-    if (context.size2 == 0) {
-        if ((context.flags & 2) == 0) {
-            goto stream_error;
-        }
-    } else {
-        this->some_count++;
-    }
-    this->sound_buffers[0]->SetCurrentContext(context);
-    context.flags &= ~1;
-    this->sound_buffers[0]->Unlock();
-
-    if ((context.flags & 2) == 0) {
-        this->sound_buffers[1]->Lock();
-        context = this->file_loader->FillStreamBuffer(this->sound_buffers[1], loop);
+    for (i32 i = 0; (context.flags & 2) == 0 && i < 2; i++) {
+        this->sound_buffers[i]->Lock();
+        context = this->file_loader->FillStreamBuffer(this->sound_buffers[i], loop);
 
         if (context.size2 == 0) {
             if ((context.flags & 2) == 0) {
-                goto stream_error;
+                this->file_loader->CloseStream();
+                return 2;
             }
         } else {
             this->some_count++;
         }
-        this->sound_buffers[1]->SetCurrentContext(context);
+        this->sound_buffers[i]->SetCurrentContext(context);
         context.flags &= ~1;
-        this->sound_buffers[1]->Unlock();
+        this->sound_buffers[i]->Unlock();
     }
 
     return 0;
-
-stream_error:
-    this->file_loader->CloseStream();
-    return 2;
 }
 
 bool NuSoundStreamingSample::IsLocked() const {

@@ -396,7 +396,7 @@ void Teleports_UpdateBeforeGameObjects(WORLDINFO_s *world) {
 
 void Teleports_UpdateAfterGameObjects(WORLDINFO_s *world) {
     NUMTX matrix;
-    if (world->teleports == NULL || WORLD->teleport_count <= 0)
+    if (world->teleports == NULL)
         return;
 
     TELEPORT_s *teleport = world->teleports;
@@ -404,14 +404,17 @@ void Teleports_UpdateAfterGameObjects(WORLDINFO_s *world) {
         teleport->field_74 = SeekRot(teleport->field_74, teleport->field_78, 5.0f);
         if (NuSpecialExistsFn(&teleport->flap1_special)) {
             matrix = teleport->flap1_matrix;
-            if ((teleport->flags & 8) == 0) NuMtxPreRotateX(&matrix, teleport->field_74); else NuMtxPreRotateX(&matrix, -teleport->field_74);
+            if ((teleport->flags & 8) != 0)
+                NuMtxPreRotateX(&matrix, -teleport->field_74);
+            else
+                NuMtxPreRotateX(&matrix, teleport->field_74);
             NuSpecialSetDrawMtx(&teleport->flap1_special, &matrix);
             NuSpecialUpdate(&teleport->flap1_special);
         }
 
         teleport->field_76 = SeekRot(teleport->field_76, teleport->field_7a, 5.0f);
         if (NuSpecialExistsFn(&teleport->flap2_special)) {
-            NUMTX matrix = teleport->flap2_matrix;
+            matrix = teleport->flap2_matrix;
             if ((teleport->flags & 8) != 0)
                 NuMtxPreRotateX(&matrix, -teleport->field_76);
             else
