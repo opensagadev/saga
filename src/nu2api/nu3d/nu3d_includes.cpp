@@ -10823,24 +10823,24 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
             }
             nuanimcurve2_s *curves = &legacy->curves[i * static_cast<i16>(legacy->curve_count)];
             i8 *types = reinterpret_cast<i8 *>(legacy->curve_types) + i * static_cast<i16>(legacy->curve_count);
-            NUVEC *scale = &scales[i];
             u8 flags = legacy->node_flags[i];
             if (i == 0) {
                 NuAnimCurve2SetApplyToJointTransLoc(curves, types, static_cast<i8>(flags), &anim_time,
-                                                    &object->joints[i], scale, &scales[object->joints[i].parent_index],
-                                                    &local_matrix.mtx, override_anim, &translation,
-                                                    &locator_translation);
+                                                    &object->joints[i], scales + i,
+                                                    &scales[object->joints[i].parent_index], &local_matrix.mtx,
+                                                    override_anim, &translation, &locator_translation);
                 if (root_fn != NULL) {
                     root_fn(&local_matrix.mtx, root_data, &translation, NULL, &locator_translation, 0.0f);
                 }
             } else {
                 NuAnimCurve2SetApplyToJoint(curves, types, static_cast<i8>(flags), &anim_time, &object->joints[i],
-                                            scale, &scales[object->joints[i].parent_index], &local_matrix.mtx,
+                                            scales + i, &scales[object->joints[i].parent_index], &local_matrix.mtx,
                                             override_anim);
             }
             u8 parent = object->joints[i].parent_index;
             if (parent == 255) {
                 if ((flags & 0x40) != 0) {
+                    NUVEC *scale = scales + i;
                     *scale = {1.0f, 1.0f, 1.0f};
                 }
                 *output = local_matrix.mtx;
@@ -11141,12 +11141,11 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
         for (u8 index = 0; index < object->joint_count; ++index) {
             NUMTX *output = &matrices[index];
             NUJOINTANIM_s *joint_override = override_count != 0 ? joint_overrides[index] : NULL;
-            nuanimcurveset_s *second = chunk_b->curve_sets[index];
-            nuanimcurveset_s *first = chunk_a->curve_sets[index];
             NUMTX *local = &local_matrix;
-            if (first != NULL && second != NULL) {
+            if (chunk_a->curve_sets[index] != NULL && chunk_b->curve_sets[index] != NULL) {
                 nuhgobjjoint_s *joint = &object->joints[index];
-                NuAnimCurveSetApplyBlendToJoint2(first, &time_a, second, &time_b, blend, joint, &scales[index],
+                NuAnimCurveSetApplyBlendToJoint2(chunk_a->curve_sets[index], &time_a, chunk_b->curve_sets[index],
+                                                 &time_b, blend, joint, scales + index,
                                                  &scales[joint->parent_index], &local_matrix, joint_override);
             } else {
                 local = &object->bind_matrices[index];
