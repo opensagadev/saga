@@ -784,7 +784,7 @@ static i32 GizmoPickups_Load(void *world_ptr, void *) {
     GIZMOPICKUPRUNTIMESYS_s *pickup_sys = world->gizmo_pickup_sys;
     pickup_sys->pickup_scale = scale;
     if (version < 7) {
-        if (version < 6 && pickup_sys->draw_distance < 10.0f) {
+        if (version != 6 && pickup_sys->draw_distance < 10.0f) {
             pickup_sys->draw_distance = 10.0f;
         }
         if (world->level_sub_id >= 0 && (world->level_sub_id < AREACOUNT) &&
