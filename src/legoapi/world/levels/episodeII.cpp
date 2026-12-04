@@ -1579,9 +1579,9 @@ void KaminoC_Update(WORLDINFO_s *world) {
             GameObject_s *object = Player[i];
             if (KaminoDiscoOccupied(object, position)) {
                 first_occupied = 1;
+                kaminodisco.tile_state[kaminodisco.first_tile] = 2;
                 if (object == player)
                     occupied_by_player = kaminodisco.first_tile;
-                kaminodisco.tile_state[kaminodisco.first_tile] = 2;
                 break;
             }
         }
@@ -1595,9 +1595,9 @@ void KaminoC_Update(WORLDINFO_s *world) {
             GameObject_s *object = Player[i];
             if (KaminoDiscoOccupied(object, position)) {
                 second_occupied = 1;
+                kaminodisco.tile_state[kaminodisco.second_tile] = 2;
                 if (object == player)
                     occupied_by_player = kaminodisco.second_tile;
-                kaminodisco.tile_state[kaminodisco.second_tile] = 2;
                 break;
             }
         }

@@ -5502,8 +5502,8 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
         if (object->apiobj.player_controlled && object->force_target != NULL &&
             object->force_target->apiobj.field_0x27c == -1)
             Hint_SetComplete(0x277);
-        object->combo_stage = 0;
         object->character_context = CHARACTER_CONTEXT_COMBO;
+        object->combo_stage = 0;
         object->combo_input_timer = 0.0f;
 
         const u8 alternate = JediHasAction(object, JEDI_ACTION_COMBO_2_1) && object->combo_alternate == 0;
@@ -5516,8 +5516,8 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
         object->combo_alternate = alternate;
         object->combo_branch = 0;
         object->weapon_scale = 1.0f;
-        object->combo_input_latched = 0;
         object->weapon_scale_state = WEAPON_SCALE_IDLE;
+        object->combo_input_latched = 0;
         object->apiobj.velocity.y = 0.0f;
         if (object->id != id_IMPERIALGUARD)
             PlaySabreSfx(NULL, object, NULL, 1);
@@ -7229,7 +7229,7 @@ static void FireCode(GameObject_s *object, i32 pressed, i32 held, f32 fire_delay
     }
 
     const i8 context = object->character_context;
-    if (context == -1 || context == 0x2a || context == 0x36) {
+    if (context == -1 || context == 0x36 || context == 0x2a) {
         if (object->apiobj.field_0x287 != 0) {
             return;
         }
@@ -7411,10 +7411,10 @@ void StartQuickShoot(GameObject_s *object, i32 action) {
     if (object == Player[0] && nextShootTarget.Get() != NULL)
         nextShootTarget = NuMechPtr<MechObjectInterface, 4>(NULL);
     if ((object->apiobj.field_0x1f4 & 0x40000) == 0 || object->apiobj.field_0x27c == -1) {
-        if ((object->apiobj.character_data->model_flags & 0x2000) == 0)
-            NewBuzzFrames(object->pad_gamepad->pad, 2, 0);
-        else
+        if ((object->apiobj.character_data->model_flags & 0x2000) != 0)
             NewBuzzFrames(object->pad_gamepad->pad, 1, 0);
+        else
+            NewBuzzFrames(object->pad_gamepad->pad, 2, 0);
         object->quick_shoot_flags = flags;
         object->quick_shoot_bolt_id = bolt_id;
         object->made_noise = 1;
@@ -9063,8 +9063,8 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                 object->target_velocity.z = (object->launch_origin.z - api.upper_position.z) * 20.0f;
                 move_vertical = 1;
                 break;
-            } else if (object->character_context == 0x27 || object->character_context == 0x28 ||
-                       object->character_context == 0x59) {
+            } else if (object->character_context == 0x27 || object->character_context == 0x59 ||
+                       object->character_context == 0x28) {
                 {
                     const u16 angle = api.movement_facing_angle;
                     object->target_velocity.x = NU_SIN_LUT(angle);
@@ -9235,11 +9235,9 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                                     NuTrigTable[input_angle >> 1] * api.character_data->game_character->run_speed;
                                 object->target_velocity.z = NuTrigTable[((input_angle + 0x4000) >> 1) & 0x7fff] *
                                                             api.character_data->game_character->run_speed;
-                            } else {
-                                object->target_velocity.x = 0.0f;
-                                object->target_velocity.z = 0.0f;
+                                break;
                             }
-                            break;
+                            // fall through
                         case 0x41:
                         case 0x17:
                         case 0x1f:
@@ -10178,8 +10176,8 @@ void Animate_BEAST(GameObject_s *object) {
     const i16 animation = packet.requested_animation;
     if (animation == CHARACTER_ANIMATION_FALL ||
         ((object->apiobj.character_data->model_flags & CHARACTER_MODEL_FLAG_HIGH_JUMP) != 0 &&
-         (animation == CHARACTER_ANIMATION_FALL_VARIANT_40 || animation == CHARACTER_ANIMATION_FALL_VARIANT_75 ||
-          animation == CHARACTER_ANIMATION_FALL_VARIANT_76))) {
+         (animation == CHARACTER_ANIMATION_FALL_VARIANT_75 || animation == CHARACTER_ANIMATION_FALL_VARIANT_76 ||
+          animation == CHARACTER_ANIMATION_FALL_VARIANT_40))) {
         object->fall_animation_timer += FRAMETIME;
     } else {
         object->fall_animation_timer = 0.0f;

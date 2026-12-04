@@ -319,7 +319,7 @@ void UpdateRippleSet(ripple_set_s *set) {
             continue;
         ripple_node_s *next = node->next;
         if (node->age <= node->lifetime) {
-            if (!(node->delay > 0.0f)) {
+            if (node->delay <= 0.0f) {
                 f32 ratio = node->age / node->lifetime;
                 if ((node->flags & 1) != 0)
                     node->size = node->initial_size + (node->growth - node->initial_size) * ratio;

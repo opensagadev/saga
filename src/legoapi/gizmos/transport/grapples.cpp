@@ -1032,7 +1032,7 @@ void Grapple_MoveCode(GameObject_s *object) {
                 SetHeadTarget(object, &grapple->hook_position, 4, 2.0f, 1.0f, 2.0f);
                 return;
             }
-        } else if (!(grapple->activation_progress <= 0.0f) ||
+        } else if (grapple->activation_progress > 0.0f ||
                    (!(object->pad_gamepad->input_magnitude > 0.0f) && object->apiobj.field_0x27d != 0)) {
             SetHeadTarget(object, &grapple->hook_position, 4, 2.0f, 1.0f, 2.0f);
             return;

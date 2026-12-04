@@ -10,6 +10,7 @@
 
 static thread_local NuThreadBase *g_currentThread;
 static thread_local pthread_t g_currentPthread;
+i32 g_threadCount;
 
 NuThreadBase *NuThreadGetCurrentThread() {
     return g_currentThread;

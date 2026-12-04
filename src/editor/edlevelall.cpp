@@ -193,6 +193,8 @@ template <typename T> T *CreateObject(MemoryBuffer *buffer) {
 eduimenu_s *edLevelNextMenu;
 
 
+i32 EdManipulator::Coords;
+
 extern "C" VuVec SpherePos1;
 extern "C" VuVec SpherePos2;
 VuVec SpherePos1;
@@ -818,44 +820,42 @@ void EdControl::Render() {
 
 void EdControl::SetMenuItemAttr(i32 mask, eduiitem_s *menu_item, eduiiattr_s *selected, eduiiattr_s *unselected) {
     if (reference->attributes & mask) {
-        ClassObjectListEntry *entry = theClassEditor.selected_objects.first;
-        if (entry == NULL)
-            goto use_unselected;
-        volatile i32 subobject_count = 0;
-        for (; entry; entry = entry->next) {
+        i32 subobject_count = 0;
+        for (ClassObjectListEntry *entry = theClassEditor.selected_objects.first; entry; entry = entry->next) {
             if (entry->item.object != object || entry->item.reference == NULL)
                 continue;
             ++subobject_count;
-            if (entry->item.reference == reference)
-                goto use_unselected;
+            if (entry->item.reference == reference) {
+                menu_item->attr = *unselected;
+                return;
+            }
         }
-        if (subobject_count == 0)
-            goto use_unselected;
+        if (subobject_count == 0) {
+            menu_item->attr = *unselected;
+            return;
+        }
     }
-    memcpy(menu_item->colours, selected, sizeof(*selected));
-    return;
-use_unselected:
-    memcpy(menu_item->colours, unselected, sizeof(*unselected));
+    menu_item->attr = *selected;
 }
 
 void EdMatrixControl::SetMenuItemAttr(i32 mask, eduiitem_s *menu_item, eduiiattr_s *selected, eduiiattr_s *unselected) {
     if (menu_item == components[0] || menu_item == components[1] || menu_item == components[2]) {
         if (!(mask & 8))
-            memcpy(menu_item->colours, selected, sizeof(*selected));
+            menu_item->attr = *selected;
         else
-            memcpy(menu_item->colours, unselected, sizeof(*selected));
+            menu_item->attr = *unselected;
     }
     if (menu_item == components[3] || menu_item == components[4] || menu_item == components[5]) {
         if (mask && (mask & 0x10))
-            memcpy(menu_item->colours, unselected, sizeof(*selected));
+            menu_item->attr = *unselected;
         else
-            memcpy(menu_item->colours, selected, sizeof(*selected));
+            menu_item->attr = *selected;
     }
     if (menu_item == components[6] || menu_item == components[7] || menu_item == components[8]) {
         if (mask && (mask & 0x20))
-            memcpy(menu_item->colours, unselected, sizeof(*selected));
+            menu_item->attr = *unselected;
         else
-            memcpy(menu_item->colours, selected, sizeof(*selected));
+            menu_item->attr = *selected;
     }
 }
 
@@ -1905,8 +1905,10 @@ char const *EdFileInputStream::BeginBlock(char const *name) {
         SerialiseString(block_name, sizeof(block_names) - name_length);
         name_length += NuStrLen(block_name) + 1;
     }
-    if (name && NuStrICmp(name, block_name)) {
-        return NULL;
+    if (name) {
+        if (NuStrICmp(name, block_name)) {
+            return NULL;
+        }
     }
     if (block_count < 8) {
         blocks[block_count++] = pending_block;
@@ -2871,15 +2873,15 @@ void EdDrawPolySector(VuVec const &center, float radius, i32 axis, i32 first_ang
         step = 0x10000 / segments;
     i32 angle = first_angle;
     i32 remaining;
-    if (first_angle >= last_angle) {
+    if (first_angle < last_angle) {
+        remaining = (last_angle - first_angle) & 0xffff;
+        if (remaining >= 0x8000)
+            return;
+    } else {
         remaining = (first_angle - last_angle) & 0xffff;
         if (remaining >= 0x8000)
             return;
         angle = last_angle;
-    } else {
-        remaining = (last_angle - first_angle) & 0xffff;
-        if (remaining >= 0x8000)
-            return;
     }
     if (remaining <= 0)
         return;
@@ -3116,7 +3118,7 @@ i32 edGetPadDisabled() {
 }
 
 void EdInputContext::Update(nucamera_s *camera, nupad_s *new_pad, float elapsed, bool) {
-    static volatile u8 UseMouse;
+    static u8 UseMouse;
     f32 cursor_x = 0.5f;
     f32 cursor_y = 0.5f;
     pad = new_pad;
@@ -4522,7 +4524,7 @@ void EdControl::cbSelected(eduimenu_s *menu, eduiitem_s *menu_item, u32) {
     i32 selected = control->SelectSubObject();
     theClassEditor.SetMode(0);
     if (selected != 0)
-        memcpy(menu_item->colours, &thePropertyTool.unselected_attr, sizeof(eduiiattr_s));
+        menu_item->attr = thePropertyTool.unselected_attr;
     thePropertyTool.SetMenuControl(menu, control);
 }
 
@@ -5690,14 +5692,14 @@ void EdRegistry::Serialise(EdStream &stream) {
 
 EdRef *EdClass::FindTypeRef(char *member_name, i32 recursive) {
     for (EdRef *member = members; member != NULL; member = member->next) {
-        if (recursive != 0 && member->attributes < 0) {
+        if (recursive == 0 || member->attributes >= 0) {
+            if (NuStrICmp(member->name, member_name) == 0) {
+                return member;
+            }
+        } else {
             EdRef *reference = theRegistry.GetClass(member->type_id)->FindTypeRef(member_name, 1);
             if (reference != NULL) {
                 return reference;
-            }
-        } else {
-            if (NuStrICmp(member->name, member_name) == 0) {
-                return member;
             }
         }
     }
@@ -6345,20 +6347,22 @@ i32 ClassEditor::FindNearestObject(VuVec &point, ClassObject &result, ClassObjec
         while (object != NULL) {
             // Scoped to the whole body so the vectorizer does not force a 16-byte slot.
             EdMember member;
-            if (Editable(object, ed_class, -1) && ed_class->FindMember(&member, object, 8, 1)) {
-                VuVec position;
-                member.reference->GetAttributeData(member.object, 8, EdType_VuVec, &position, 0);
-                f32 dx = position.x - point.x;
-                f32 dy = position.y - point.y;
-                f32 dz = position.z - point.z;
-                f32 distance_squared = dx * dx + dy * dy + dz * dz;
-                f32 radius = 1.0f;
-                if (ed_class->FindMember(&member, object, 0x40, 1))
-                    member.reference->GetAttributeData(member.object, 0x40, EdType_Float, &radius, 0);
-                if (distance_squared < radius * radius && candidate_count < 16) {
-                    candidate_objects[candidate_count] = object;
-                    candidate_classes[candidate_count] = ed_class;
-                    ++candidate_count;
+            if (Editable(object, ed_class, -1)) {
+                if (ed_class->FindMember(&member, object, 8, 1)) {
+                    VuVec position;
+                    member.reference->GetAttributeData(member.object, 8, EdType_VuVec, &position, 0);
+                    f32 dx = position.x - point.x;
+                    f32 dy = position.y - point.y;
+                    f32 dz = position.z - point.z;
+                    f32 distance_squared = dx * dx + dy * dy + dz * dz;
+                    f32 radius = 1.0f;
+                    if (ed_class->FindMember(&member, object, 0x40, 1))
+                        member.reference->GetAttributeData(member.object, 0x40, EdType_Float, &radius, 0);
+                    if (distance_squared < radius * radius && candidate_count < 16) {
+                        candidate_objects[candidate_count] = object;
+                        candidate_classes[candidate_count] = ed_class;
+                        ++candidate_count;
+                    }
                 }
             }
             object = ed_class->interface->GetNextObject(object);
@@ -6958,21 +6962,22 @@ void ClassEditor::DrawObjectSphere(ClassObject &selected, i32 colour) {
     // The original places this matrix on a 16-byte-aligned stack slot.
     VuMtx transform;
     i32 matrix_type = EdType_VuMtx;
-    if ((selected.reference == NULL ||
-         selected.reference->GetAttributeData(selected.object, 0x10, matrix_type, &transform, 0) == 0) &&
-        (selected.ed_class->FindMember(&member, selected.object, 0x10, 1) == 0 ||
-         member.reference->GetAttributeData(member.object, 0x10, matrix_type, &transform, 0) == 0)) {
-        VuVec position;
-        i32 position_type = EdType_VuVec;
-        if ((selected.reference == NULL ||
-             selected.reference->GetAttributeData(selected.object, 8, position_type, &position, 0) == 0) &&
-            ((selected.ed_class->FindMember(&member, selected.object, 8, 1) == 0) ||
-             member.reference->GetAttributeData(member.object, 8, position_type, &position, 0) == 0))
+    if (selected.reference == NULL ||
+        selected.reference->GetAttributeData(selected.object, 0x10, matrix_type, &transform, 0) == 0) {
+        if (selected.ed_class->FindMember(&member, selected.object, 0x10, 1) == 0 ||
+            member.reference->GetAttributeData(member.object, 0x10, matrix_type, &transform, 0) == 0) {
+            VuVec position;
+            i32 position_type = EdType_VuVec;
+            if ((selected.reference == NULL ||
+                 selected.reference->GetAttributeData(selected.object, 8, position_type, &position, 0) == 0) &&
+                ((selected.ed_class->FindMember(&member, selected.object, 8, 1) == 0) ||
+                 member.reference->GetAttributeData(member.object, 8, position_type, &position, 0) == 0))
+                return;
+            EdDrawBegin(0);
+            EdDrawLineSphere(position, radius, 1.0f, colour);
+            EdDrawEnd();
             return;
-        EdDrawBegin(0);
-        EdDrawLineSphere(position, radius, 1.0f, colour);
-        EdDrawEnd();
-        return;
+        }
     }
 
     VuVec const &position = *reinterpret_cast<VuVec const *>(&transform.matrix.m30);
@@ -7846,7 +7851,10 @@ void SplineObject::ReverseKnots() {
     knots.count = 0;
     while (old.last != NULL) {
         SplineKnot *knot = old.last;
-        if (!(knot->next != NULL)) old.last = knot->previous; else knot->next->previous = knot->previous;
+        if (knot->next == NULL)
+            old.last = knot->previous;
+        else
+            knot->next->previous = knot->previous;
         if (knot->previous != NULL)
             knot->previous->next = knot->next;
         else
@@ -7881,7 +7889,7 @@ void SplineObject::Draw(i32, i32 colour_mode, i32 straight, float show_points) {
         }
     }
     u32 show_points_bits;
-    __builtin_memcpy(&show_points_bits, &show_points, sizeof(show_points_bits));
+    memcpy(&show_points_bits, &show_points, sizeof(show_points_bits));
     if (show_points_bits != 0 && step > 0.1f)
         points.Draw();
     EdDrawEnd();

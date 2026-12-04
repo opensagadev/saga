@@ -42,6 +42,7 @@
 
 extern i16 id_ANAKINJEDI;
 
+u8 s_mechTouchDebug;
 i32 MechInputTouchSystem::s_baseControlMode = 1;
 i32 MechInputTouchSystem::s_actualTouchMode = 2;
 
@@ -612,13 +613,13 @@ MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object
             bool had_nonplayer = selected != NULL && selected_nonplayer;
             f32 weighted = had_nonplayer && !nonplayer ? distance * 0.5f : distance;
             if (weighted_distance > weighted) {
-                if ((flags & 0x1000) && (!selected_nonplayer) && selected != NULL && nonplayer) {
-                    selected_nonplayer = false;
-                } else {
+                if (!((flags & 0x1000) && (!selected_nonplayer) && selected != NULL && nonplayer)) {
                     weighted_distance = weighted;
                     selected_distance = distance;
                     selected = candidate;
                     selected_nonplayer = nonplayer;
+                } else {
+                    selected_nonplayer = false;
                 }
             }
         }

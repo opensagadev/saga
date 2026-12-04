@@ -52,26 +52,28 @@ EPISODEDATA *Episodes_ConfigureList(char *file, VARIPTR *bufferStart, VARIPTR *b
                     episode++;
                 }
             } else if (NuStrICmp(fp->word_buf, "area") == 0) {
-                if (episode->area_count < 10 && NuFParGetWord(fp) != 0) {
-                    i32 area_index;
-                    AREADATA *area = Area_FindByName(fp->word_buf, &area_index);
-                    if (area_index != -1) {
-                        if (Episode_HasArea(episode, area_index)) {
-                            continue;
-                        }
-                        // An area may only belong to one episode.
-                        i32 j;
-                        for (j = 0; j < count; j++) {
-                            if (Episode_HasArea(&list[j], area_index)) {
-                                break;
+                if (episode->area_count < 10) {
+                    if (NuFParGetWord(fp) != 0) {
+                        i32 area_index;
+                        AREADATA *area = Area_FindByName(fp->word_buf, &area_index);
+                        if (area_index != -1) {
+                            if (Episode_HasArea(episode, area_index)) {
+                                continue;
                             }
-                        }
-                        if (j == count) {
-                            const i32 area_count = episode->area_count;
-                            episode->area_ids[area_count] = (i16)area_index;
-                            episode->area_count = (u8)(area_count + 1);
-                            if ((area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_BONUS_AREA)) == 0) {
-                                episode->regular_areas++;
+                            // An area may only belong to one episode.
+                            i32 j;
+                            for (j = 0; j < count; j++) {
+                                if (Episode_HasArea(&list[j], area_index)) {
+                                    break;
+                                }
+                            }
+                            if (j == count) {
+                                const i32 area_count = episode->area_count;
+                                episode->area_ids[area_count] = (i16)area_index;
+                                episode->area_count = (u8)(area_count + 1);
+                                if ((area->flags & (AREAFLAG_ENDING_AREA | AREAFLAG_BONUS_AREA)) == 0) {
+                                    episode->regular_areas++;
+                                }
                             }
                         }
                     }

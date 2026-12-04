@@ -522,6 +522,7 @@ struct EdManipulator {
     i32 angle_delta;            // 0x68
     static f32 Scale;
     static i32 AxisColour[8];
+    static i32 Coords;
 
     void DrawAxis(VuVec &, VuMtx *);
     void DrawRotator(VuVec &);
