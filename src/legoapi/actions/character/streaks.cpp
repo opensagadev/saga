@@ -51,18 +51,11 @@ static STREAK_s *streaks_used;
 numtl_s *streakmtl;
 numtl_s *streakmtl_ref;
 
-// Retail only keeps the clone with both integer arguments propagated away;
-// it is local, so it takes result/start in registers and amount in xmm0.
-#if defined(__i386__)
-#define CALCULATE_BEZIER_POINT_ATTR __attribute__((noinline, noclone, regparm(2), sseregparm))
-#else
-#define CALCULATE_BEZIER_POINT_ATTR __attribute__((noinline, noclone))
-#endif
-static CALCULATE_BEZIER_POINT_ATTR void CalculateBezierPoint(NUVEC *result, NUVEC *start, NUVEC *end,
-                                                             NUVEC *start_tangent, NUVEC *end_tangent, f32 amount)
-    __asm__("_ZL20CalculateBezierPointP7nuvec_sS0_S0_S0_S0_iif.constprop.33");
 static void CalculateBezierPoint(NUVEC *result, NUVEC *start, NUVEC *end, NUVEC *start_tangent, NUVEC *end_tangent,
-                                 f32 amount) {
+                                 i32 step, i32 steps, f32 amount) {
+    if (steps != 0) {
+        amount = static_cast<f32>(step) / static_cast<f32>(steps);
+    }
     NUVEC negative_tangent;
     NUVEC control_a;
     NUVEC control_b;
@@ -89,12 +82,12 @@ static void CalculateStreakSegment(STREAKHDR_s *header, i32 depth) {
     STREAK_s *segment = newer->next;
     for (i32 index = 1; index < segment->segment_count; ++index) {
         CalculateBezierPoint(&segment->positions[index - 1], &newer->position, &segment->position,
-                             &newer->start_tangent, &segment->start_tangent,
+                             &newer->start_tangent, &segment->start_tangent, 0, 0,
                              (1.0f / static_cast<f32>(segment->segment_count)) * static_cast<f32>(index));
         newer = depth != 0 ? header->streaks->next : header->streaks;
         segment = newer->next;
         CalculateBezierPoint(&segment->tangents[index - 1], &newer->previous_position, &segment->previous_position,
-                             &newer->end_tangent, &segment->end_tangent,
+                             &newer->end_tangent, &segment->end_tangent, 0, 0,
                              (1.0f / static_cast<f32>(segment->segment_count)) * static_cast<f32>(index));
         newer = depth != 0 ? header->streaks->next : header->streaks;
         segment = newer->next;
