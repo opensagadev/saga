@@ -10366,8 +10366,8 @@ static i32 TestPointPathCheck(nuvec_s *point, EDAIPATHNODE_s *first, EDAIPATHNOD
     nodes[0].radius = first->radius + tolerance;
     nodes[0].min_height = first->position.y + first->lower_height - tolerance;
     nodes[0].max_height = first->position.y + first->upper_height + tolerance;
-    nodes[1].position = second->position;
     nodes[1].radius = second->radius + tolerance;
+    nodes[1].position = second->position;
     nodes[1].min_height = second->position.y + second->lower_height - tolerance;
     nodes[1].max_height = second->position.y + second->upper_height + tolerance;
     path.nodes = nodes;
@@ -10377,7 +10377,9 @@ static i32 TestPointPathCheck(nuvec_s *point, EDAIPATHNODE_s *first, EDAIPATHNOD
     connection.node_indices[0] = 1;
     NUVEC horizontal;
     f32 distance = NuVecXZDist(&first->position, &second->position, &horizontal);
-    connection.horizontal_distance = distance != 0.0f ? distance : 0.0001f;
+    connection.horizontal_distance = distance;
+    if (connection.horizontal_distance == 0.0f)
+        connection.horizontal_distance = 0.0001f;
     connection.rotation = (i16)(NuAtan2(horizontal.x, horizontal.z) * 10430.378f);
     if (!WithinConnection(nullptr, point, &path, &connection, 1, nullptr, 0xff, 0xff, &info, 0.0f, 0)) {
         return 0;
@@ -10406,7 +10408,7 @@ static i32 TestPointPathCheck(nuvec_s *point, EDAIPATHNODE_s *first, EDAIPATHNOD
     }
     NUVEC radial;
     f32 distance_squared = NuVecXZDistSqr(&nearest, point, &radial);
-    radius += tolerance;
+    radius = tolerance + radius;
     *angle = (i32)(NuAtan2(direction.x, direction.z) * 10430.378f);
     NuVecRotateY(&relative, &relative, -*angle);
     if (*fraction <= 0.0f) {
@@ -10420,7 +10422,7 @@ static i32 TestPointPathCheck(nuvec_s *point, EDAIPATHNODE_s *first, EDAIPATHNOD
     } else {
         *width = NuFsqrt(distance_squared) / radius;
     }
-    if (!(relative.x >= 0.0f)) {
+    if (relative.x < 0.0f) {
         *width = -*width;
     }
     return 1;
