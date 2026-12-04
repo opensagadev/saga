@@ -568,8 +568,10 @@ ZIPUP *ZipUp_FindNearest(WORLDINFO_s *world, nuvec_s *position, float radius, fl
     ZIPUP *nearest = NULL;
     ZIPUP *zipup = world->zipups;
     for (i32 i = 0; i < world->zipup_count; ++i, ++zipup) {
-        if (zipup != NULL && !ZipUp_CanUse(zipup, object))
-            continue;
+        if (zipup != NULL) {
+            if (!ZipUp_CanUse(zipup, object))
+                continue;
+        }
         float candidate = NuVecDistSqr(position, &zipup->lower_position, NULL);
         if (candidate < nearest_distance) {
             nearest = zipup;
