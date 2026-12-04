@@ -17796,7 +17796,7 @@ eduimenu_s *creatureEditor_Process(nupad_s *pad) {
                 context->mode_selection_36930 = reinterpret_cast<EditorNamedEntry *>(created);
                 created = creatureEditor_Current();
                 if (created != nullptr) {
-                    char name[0x20];
+                    char name[0x10];
                     for (i32 number = 1;; ++number) {
                         sprintf(name, "%s_%d", base_name, number);
                         bool in_use = false;
