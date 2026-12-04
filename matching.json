@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.5698,
+    "fuzzy_match_percent": 86.57715,
     "total_code": "4722419",
-    "matched_code": "783147",
-    "matched_code_percent": 16.583597,
+    "matched_code": "783889",
+    "matched_code_percent": 16.599312,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7637,
-    "matched_functions_percent": 56.7427,
+    "matched_functions": 7638,
+    "matched_functions_percent": 56.75013,
     "total_units": 1
   },
   "text": {
@@ -22623,7 +22623,7 @@
           "address": 5498736,
           "offset": 4608768,
           "size": 2733,
-          "match_percent": 98.32169
+          "match_percent": 98.69853
         },
         {
           "name": "_ZN22EdSpecialObjectControl6RenderEv",
@@ -23591,7 +23591,7 @@
           "address": 5534576,
           "offset": 4644608,
           "size": 259,
-          "match_percent": 62.35294
+          "match_percent": 76.36471
         },
         {
           "name": "_ZN5EdRef16SetAttributeDataEPviiS0_i",
@@ -31148,7 +31148,7 @@
           "address": 3784608,
           "offset": 2894640,
           "size": 282,
-          "match_percent": 68.6
+          "match_percent": 63.364704
         },
         {
           "name": "eduiItemPropCreateEx",
@@ -31300,7 +31300,7 @@
           "address": 3788320,
           "offset": 2898352,
           "size": 654,
-          "match_percent": 77.231186
+          "match_percent": 79.752686
         },
         {
           "name": "eduiItemFilterCreate",
@@ -31316,7 +31316,7 @@
           "address": 3789344,
           "offset": 2899376,
           "size": 670,
-          "match_percent": 49.093567
+          "match_percent": 50.526318
         },
         {
           "name": "eduiSetUsingMenuFocus",
@@ -31468,7 +31468,7 @@
           "address": 3799392,
           "offset": 2909424,
           "size": 3872,
-          "match_percent": 53.257538
+          "match_percent": 53.914574
         },
         {
           "name": "eduicbRenderFilter",
@@ -58074,7 +58074,7 @@
           "address": 3973840,
           "offset": 3083872,
           "size": 742,
-          "match_percent": 97.25
+          "match_percent": 100.0
         },
         {
           "name": "AddGameDebris",
@@ -58202,7 +58202,7 @@
           "address": 3981895,
           "offset": 3091927,
           "size": 3905,
-          "match_percent": 97.02178
+          "match_percent": 99.980034
         },
         {
           "name": "APICharacterLoaded",
@@ -58314,7 +58314,7 @@
           "address": 3990756,
           "offset": 3100788,
           "size": 2957,
-          "match_percent": 96.3017
+          "match_percent": 99.386444
         },
         {
           "name": "AnimPacket_MiniToFull",
@@ -58474,7 +58474,7 @@
           "address": 3999075,
           "offset": 3109107,
           "size": 5289,
-          "match_percent": 97.12396
+          "match_percent": 97.82756
         },
         {
           "name": "InModelList",
