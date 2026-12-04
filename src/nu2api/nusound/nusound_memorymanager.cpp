@@ -586,7 +586,7 @@ void NuSoundMemoryManager::OutputMap() {
         const char *lock = buffer->IsLocked() ? "L" : "_";
         printf(" %6u%s%s", buffer->GetSize() / this->field3_0xc, allocation, lock);
     }
-    putchar('\n');
+    printf("\n");
 }
 
 // libTTapp.so 0x3227b0 (RenderMap). On-screen debug map; not transcribed yet.

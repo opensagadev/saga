@@ -212,6 +212,7 @@ i32 PCSaveSlot(i32 slot, void *extradata, i32 extradataSize, u32 hash) {
 
 static i32 statuswait;
 static NUTIME savetimer;
+i32 saveload_autosavedisabled;
 i32 saveload_slotid;
 
 void saveloadASSave(i32 slot, void *buffer, i32 size, u32 hash) {

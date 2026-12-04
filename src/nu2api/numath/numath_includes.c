@@ -60,7 +60,6 @@ static i32 pow_cache_free;
 #define POW4(x) (POW2(x) * POW2(x))
 #define POW5(x) (POW2(x) * POW3(x))
 
-NUVEC v000 = {0};
 NUVEC nuvec_zero = {0};
 NUVEC v100 = {1.0f, 0.0f, 0.0f};
 NUVEC nuvec_x = {1.0f, 0.0f, 0.0f};
@@ -84,6 +83,7 @@ NUMTX numtx_identity = {
 };
 // clang-format on
 
+f32 NuTrigTable[NUTRIGTABLE_COUNT];
 u32 fseed;
 
 static NURAND global_rand = {1};

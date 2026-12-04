@@ -581,7 +581,7 @@ i32 SecondCharConfigure;
 i32 configureallcharacters_perm;
 f32 vehicle_timebase_dist[4] = {50.0f, 25.0f, 0.0f, 0.0f};
 i32 vehicle_timebase_nframes[4] = {4, 2, 0, 0};
-char MiniBuffer[0x4000];
+extern char MiniBuffer[0x4000];
 extern "C" char ConfigBuffer[0x10000];
 
 static i32 RedirectTextFile(char *text, char *filename, i32 strip_comments);

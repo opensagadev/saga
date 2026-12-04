@@ -277,6 +277,33 @@ static void GizForce_RemoveFromGroup(GIZFORCE_s *force) {
     }
 }
 
+static void GizForce_ClearGlow(GIZFORCE_s *force) {
+    for (GAMEANIMOBJ_s *object = force->anim_set->objects; object != NULL; object = object->next) {
+        static_cast<GIZFORCEANIMDATA_s *>(object->object_data)->force_glow_active = 0;
+    }
+}
+
+static void GizForce_UpdateReverse(GIZFORCE_s *force) {
+    force->field_0x50 = 0.0f;
+    if (!GizForce_AnimComplete(force)) {
+        GizForce_PlayBackwards(force);
+    } else if (!force->progress_group_member &&
+               ((force->config_flags & GIZFORCE_CONFIG_WAIT_FOR_FORCE_RANGE) != 0 || force->field_0x48 > 0.0f)) {
+        force->field_0x48 -= FRAMETIME;
+        if (force->field_0x48 <= 0.0f) {
+            force->field_0x48 = 0.0f;
+        }
+        if (force->field_0x48 == 0.0f) {
+            if ((force->config_flags & 0x40) != 0 && (force->runtime_flags & 8) != 0) {
+                GameAnimSet_SetVisibility(force->anim_set, 1);
+                force->runtime_flags &= static_cast<u8>(~8);
+            }
+            GizForce_PlayBackwards(force);
+            force->runtime_flags &= static_cast<u8>(~GIZFORCE_RUNTIME_FORCE_RANGE_COMPLETE);
+        }
+    }
+}
+
 static void GizForces_Update(void *world_ptr, void *data, float) {
     NUVEC offset;
     NUVEC glow_offset;
@@ -364,29 +391,14 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
             playing_forwards = being_used || (force->runtime_flags & GIZFORCE_RUNTIME_PENDING_COMPLETION) != 0;
         }
         if (!playing_forwards) {
-            force->field_0x50 = 0.0f;
-            if (!GizForce_AnimComplete(force)) {
-                GizForce_PlayBackwards(force);
-            } else if (!force->progress_group_member &&
-                       ((force->config_flags & GIZFORCE_CONFIG_WAIT_FOR_FORCE_RANGE) != 0 ||
-                        force->field_0x48 > 0.0f)) {
-                force->field_0x48 -= FRAMETIME;
-                if (force->field_0x48 <= 0.0f) {
-                    force->field_0x48 = 0.0f;
-                }
-                if (force->field_0x48 == 0.0f) {
-                    if ((force->config_flags & 0x40) != 0 && (force->runtime_flags & 8) != 0) {
-                        GameAnimSet_SetVisibility(force->anim_set, 1);
-                        force->runtime_flags &= static_cast<u8>(~8);
-                    }
-                    GizForce_PlayBackwards(force);
-                    force->runtime_flags &= static_cast<u8>(~GIZFORCE_RUNTIME_FORCE_RANGE_COMPLETE);
-                }
-            }
+            GizForce_UpdateReverse(force);
         } else {
             force->runtime_flags &= static_cast<u8>(~GIZFORCE_RUNTIME_COMPLETION_RELEASED);
             GizForce_PlayForwards(force);
-            if (!force->progress_animation_reversed) {
+            if (force->progress_animation_reversed) {
+                force->field_0x48 = 0.0f;
+                force->field_0x50 = 0.0f;
+            } else {
                 force->field_0x48 = force->force_strength;
                 if (force->force_range > 0.0f && (force->runtime_flags & GIZFORCE_RUNTIME_FORCE_RANGE_COMPLETE) == 0 &&
                     force->anim_set->state == GAMEANIMSET_STATE_AT_END) {
@@ -406,9 +418,6 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
                     GameAnimSet_SetVisibility(force->anim_set, 0);
                     force->runtime_flags |= 8;
                 }
-            } else {
-                force->field_0x48 = 0.0f;
-                force->field_0x50 = 0.0f;
             }
         }
         if (force->field_0x50 > 0.0f) {
@@ -583,20 +592,18 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
                 NuVecRotateZ(&glow_offset, &glow_offset, qrand());
                 NuVecRotateY(&glow_offset, &glow_offset, qrand() & 0xffff);
                 NuVecAdd(&centre, &centre, &glow_offset);
-                if ((force->config_flags & 0x10) == 0) {
-                    AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[109].effect, &centre,
+                if ((force->config_flags & 0x10) != 0) {
+                    AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[110].effect, &centre,
                                                       static_cast<i32>(90.0f * radius), FRAMETIME, 0, 0, NULL);
                 } else {
-                    AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[110].effect, &centre,
+                    AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[109].effect, &centre,
                                                       static_cast<i32>(90.0f * radius), FRAMETIME, 0, 0, NULL);
                 }
             }
         }
         force->field_0xaa &= static_cast<u8>(~2);
         if ((force->config_flags & 0x400) != 0) {
-            for (GAMEANIMOBJ_s *object = force->anim_set->objects; object != NULL; object = object->next) {
-                static_cast<GIZFORCEANIMDATA_s *>(object->object_data)->force_glow_active = 0;
-            }
+            GizForce_ClearGlow(force);
         }
     }
 }
@@ -911,7 +918,7 @@ static i32 *GizForces_GetBestBoltTarget(GIZMOSET *set, float *result_distance, N
     GIZMO *best = NULL, *previous = NULL;
     i32 i = 0;
     NUVEC *best_position = NULL, *previous_position = NULL;
-    float nearest_distance = 100000000.0f;
+    float nearest_distance = 1000000000.0f;
     do {
         GIZMO *gizmo = system->hit_test_gizmos[i];
         GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
@@ -1268,6 +1275,13 @@ static void GizForce_FindAlongSocket(GIZFORCE_s *force) {
     }
 }
 
+static void GizForce_ReadCollisionMask(u8 version, GIZFORCE_s &force) {
+    force.collision_mask = static_cast<u8>(EdFileReadChar());
+    if (version == 11 && force.collision_mask != 0) {
+        force.collision_mask = static_cast<u8>(1u << (force.collision_mask - 1));
+    }
+}
+
 static i32 GizForces_Load(void *world_ptr, void *data) {
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
     GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
@@ -1309,10 +1323,7 @@ static i32 GizForces_Load(void *world_ptr, void *data) {
                 force.config_flags |= GIZFORCE_CONFIG_LEGACY_ENABLED;
                 force.group_index = static_cast<i8>(EdFileReadChar());
                 if (version > 10) {
-                    force.collision_mask = static_cast<u8>(EdFileReadChar());
-                    if (version == 11 && force.collision_mask != 0) {
-                        force.collision_mask = static_cast<u8>(1u << (force.collision_mask - 1));
-                    }
+                    GizForce_ReadCollisionMask(version, force);
                 }
             }
             force.activation_mode = static_cast<u8>(EdFileReadChar());
@@ -1708,7 +1719,7 @@ i32 GizForce_FindBestForceTarget(GIZFORCESYS_s *force_sys, GameObject_s *object)
             }
             continue;
         }
-        if (!(delta.x * facing_x + delta.z * facing_z < 0.0f) &&
+        if (delta.x * facing_x + delta.z * facing_z >= 0.0f &&
             (object->force_glow_previous == NULL || object->force_glow_previous == force)) {
             possible_forcetargets[count].force = force;
             possible_forcetargets[count].animation = NULL;

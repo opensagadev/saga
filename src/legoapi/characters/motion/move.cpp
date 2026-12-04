@@ -198,7 +198,9 @@ static f32 ForceBackRadius2 = 0.0f;
 MechWeakPtr<MechObjectInterface, 4> nextShootTarget(NULL);
 
 f32 sabrerubwait = 0.0f;
+i32 lightning_type;
 f32 VehicleAreaRememberSpeed = 0;
+f32 CurrentSpeedOverride;
 f32 avg_currentspeed_mul = 0.0f;
 extern "C" {
 float pod_roll[2] = {0.0f, 0.0f};
@@ -608,9 +610,10 @@ f32 DookuC_ForceThrowGravity = -2.5f;
 f32 DEACTIVATEDTIME = 8.0f;
 i32 ForcePush_SuperMindTrick;
 i32 ForcePush_SuperPush;
+i32 objopponent_ignoreaiopponent;
 i32 ForcePush_Waft;
 i16 *objhitobj_killparts_yrot;
-i32 objhitobj_noimpactsfx;
+extern i32 objhitobj_noimpactsfx;
 static void CommunicateCode(GameObject_s *, i32, i32);
 static void AwkwardShapeCode(GameObject_s *, i32);
 static void ForceCode(GameObject_s *, i32, i32, i32);
@@ -633,7 +636,7 @@ float podanimendframe = 1.0f;
 // keeps this as writable camera state (default 1.0), rather than folding it
 // into the socket seek rate.
 f32 CamStopBlend = 1.0f;
-i32 netcamera;
+extern i32 netcamera;
 
 static GAMECHARACTERDATA *GetGameCharacterData(GameObject_s *object) {
     return object->apiobj.character_data->game_character;
@@ -664,9 +667,8 @@ extern "C" i16 id_LANDSPEEDER;
 
 i32 PODSPRINTDEB = 117;
 
-// These pod tuning values are zero-initialized in the original image.
-f32 PosSeekPitch[2];
-f32 PODBOOSTHEIGHT;
+f32 PosSeekPitch[2] = {1.0f, 1.0f};
+f32 PODBOOSTHEIGHT = 1.0f;
 
 f32 zam_smoke_rate = 10.0f;
 f32 test_hoverheight;
@@ -1727,6 +1729,12 @@ static void JediLightCode(GameObject_s *object) {
     }
 }
 
+// Bolt weapons with a limited clip (record kind 2) use up one round per shot.
+static inline void UseClipRound(GameObject_s *object) {
+    if (object->field_0x7e4 != NULL && object->field_0x7e4[8] == 2 && object->field_0x7e8 != 0)
+        --object->field_0x7e8;
+}
+
 static void ShootThisFrame(GameObject_s *object, i32 bolt_id, i32 flags) {
     if (object == Player[0] && nextShootTarget.Get() != NULL) {
         nextShootTarget = NuMechPtr<MechObjectInterface, 4>(NULL);
@@ -1744,8 +1752,7 @@ static void ShootThisFrame(GameObject_s *object, i32 bolt_id, i32 flags) {
     if ((object->apiobj.character_data->game_character->flags_098[0] & 2) != 0) {
         SetWeaponIn(object);
     }
-    if (object->field_0x7e4 != NULL && object->field_0x7e4[8] == 2 && object->field_0x7e8 != 0)
-        --object->field_0x7e8;
+    UseClipRound(object);
 }
 
 void BobaRocket_Move(PART_s *part, f32 elapsed) {
@@ -7406,8 +7413,7 @@ void StartQuickShoot(GameObject_s *object, i32 action) {
         object->made_noise = 1;
         if ((object->apiobj.character_data->game_character->flags_098[0] & 2) != 0)
             SetWeaponIn(object);
-        if (object->field_0x7e4 != NULL && object->field_0x7e4[8] == 2 && object->field_0x7e8 != 0)
-            --object->field_0x7e8;
+        UseClipRound(object);
     }
     object->quick_shoot_timer = 0.0f;
     ++object->action_suppressed;
@@ -7851,6 +7857,21 @@ NUVEC *GetZapOrigin(GameObject_s *object) {
     return &object->apiobj.collision_position;
 }
 
+// Landspeeder skid debris: kick up dust under a hover point that is skimming the ground.
+static void SkimDebris(GameObject_s *object, i32 joint, i32 effect, f32 ratio) {
+    f32 height = object->joint_matrices[joint].m31 - object->apiobj.field_0x218;
+    if (height > 0.0f && height <= 0.2f) {
+        f32 amount = 25.0f;
+        if (!(height < 0.1f))
+            amount = (1.0f - (height - 0.1f) / 0.1f) * 25.0f;
+        if (static_cast<i32>(amount * ratio) > 0) {
+            NUVEC position = {object->joint_matrices[joint].m30, object->apiobj.field_0x218,
+                              object->joint_matrices[joint].m32};
+            AddVariableShotDebrisEffectTimed1(effect, &position, 60, FRAMETIME, 0, 0, NULL);
+        }
+    }
+}
+
 void GameObjectStuffAfterAnimation() {
     GameObject_s *object = Obj;
     i32 count = HIGHGAMEOBJECT;
@@ -8167,45 +8188,12 @@ void GameObjectStuffAfterAnimation() {
             }
             effect = WORLD->debris_sys->entries[103].effect;
             if (effect != -1 && object->apiobj.field_0x218 != 2000000.0f) {
-                if (object->apiobj.character_model->points_of_interest[2] != NULL) {
-                    f32 height = object->joint_matrices[2].m31 - object->apiobj.field_0x218;
-                    if (height > 0.0f && height <= 0.2f) {
-                        f32 amount = 25.0f;
-                        if (!(height < 0.1f))
-                            amount = (1.0f - (height - 0.1f) / 0.1f) * 25.0f;
-                        if (static_cast<i32>(amount * ratio) > 0) {
-                            NUVEC position = {object->joint_matrices[2].m30, object->apiobj.field_0x218,
-                                              object->joint_matrices[2].m32};
-                            AddVariableShotDebrisEffectTimed1(effect, &position, 60, FRAMETIME, 0, 0, NULL);
-                        }
-                    }
-                }
-                if (object->apiobj.character_model->points_of_interest[3] != NULL) {
-                    f32 height = object->joint_matrices[3].m31 - object->apiobj.field_0x218;
-                    if (height > 0.0f && height <= 0.2f) {
-                        f32 amount = 25.0f;
-                        if (!(height < 0.1f))
-                            amount = (1.0f - (height - 0.1f) / 0.1f) * 25.0f;
-                        if (static_cast<i32>(amount * ratio) > 0) {
-                            NUVEC position = {object->joint_matrices[3].m30, object->apiobj.field_0x218,
-                                              object->joint_matrices[3].m32};
-                            AddVariableShotDebrisEffectTimed1(effect, &position, 60, FRAMETIME, 0, 0, NULL);
-                        }
-                    }
-                }
-                if (object->apiobj.character_model->points_of_interest[4] != NULL) {
-                    f32 height = object->joint_matrices[4].m31 - object->apiobj.field_0x218;
-                    if (height > 0.0f && height <= 0.2f) {
-                        f32 amount = 25.0f;
-                        if (!(height < 0.1f))
-                            amount = (1.0f - (height - 0.1f) / 0.1f) * 25.0f;
-                        if (static_cast<i32>(ratio * amount) > 0) {
-                            NUVEC position = {object->joint_matrices[4].m30, object->apiobj.field_0x218,
-                                              object->joint_matrices[4].m32};
-                            AddVariableShotDebrisEffectTimed1(effect, &position, 60, FRAMETIME, 0, 0, NULL);
-                        }
-                    }
-                }
+                if (object->apiobj.character_model->points_of_interest[2] != NULL)
+                    SkimDebris(object, 2, effect, ratio);
+                if (object->apiobj.character_model->points_of_interest[3] != NULL)
+                    SkimDebris(object, 3, effect, ratio);
+                if (object->apiobj.character_model->points_of_interest[4] != NULL)
+                    SkimDebris(object, 4, effect, ratio);
             }
         }
         if (VehicleArea != 0 && static_cast<u8>(object->apiobj.field_0x27c) <= 1) {
@@ -11487,13 +11475,13 @@ zap:
             PeriscodeCode(object);
         }
     }
-    CommunicateCheck(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed);
     if ((object->apiobj.character_data->model_flags & 0x20) != 0) {
         GizPanel_MoveCode(WORLD, object, (GAMEPAD_SPECIAL | GAMEPAD_ACTION) & object->pad_gamepad->buttons_pressed);
         if (WORLD->current_level == HOTHESCAPEB_LDATA)
             BigJumpCode(object);
     }
     const i32 special_pressed = GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed;
+    CommunicateCheck(object, special_pressed);
     SelfDestructCode(object, special_pressed);
     GizmoBlowupCheckProximity(WORLD, object);
 }

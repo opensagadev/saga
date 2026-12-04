@@ -897,25 +897,27 @@ void CollideGameObjects(WORLDINFO_s *world) {
 }
 
 // Original 0x133040, 5,608 bytes. Suspension state shares the action packet.
+static NUVEC WheelOffset_BUGGY[4] = {
+    {-0.1175f, 0, 0.1575f}, {0.1175f, 0, 0.1575f}, {0.1175f, 0, -0.1575f}, {-0.1175f, 0, -0.1575f}};
+static NUVEC WheelOffset_RADIOCAR[4] = {{-0.12f, 0, 0.08f}, {0.12f, 0, 0.08f}, {0.12f, 0, -0.08f}, {-0.12f, 0, -0.08f}};
+static NUVEC WheelOffset_POLICECAR[4] = {
+    {-0.19f, 0, 0.31f}, {0.19f, 0, 0.31f}, {0.19f, 0, -0.31f}, {-0.19f, 0, -0.31f}};
+static NUVEC WheelOffset_MOWER[4] = {
+    {-0.1175f, 0, 0.155f}, {0.1175f, 0, 0.155f}, {0.1175f, 0, -0.155f}, {-0.1175f, 0, -0.155f}};
+static NUVEC WheelOffset_DEFAULT[4] = {{-0.2f, 0, 0.2f}, {0.2f, 0, 0.2f}, {0.2f, 0, -0.2f}, {-0.2f, 0, -0.2f}};
+
 void GameObjectRotation(GameObject_s *object, i32 mode) {
     APIOBJECT &api = object->apiobj;
     GAMECHARACTERDATA_s *game = api.character_data->game_character;
     u32 flags = game->flags_090;
     if ((flags & 0x200000) != 0) {
-        static NUVEC buggy[4] = {
-            {-0.1175f, 0, 0.1575f}, {0.1175f, 0, 0.1575f}, {0.1175f, 0, -0.1575f}, {-0.1175f, 0, -0.1575f}};
-        static NUVEC radio[4] = {{-0.12f, 0, 0.08f}, {0.12f, 0, 0.08f}, {0.12f, 0, -0.08f}, {-0.12f, 0, -0.08f}};
-        static NUVEC police[4] = {{-0.19f, 0, 0.31f}, {0.19f, 0, 0.31f}, {0.19f, 0, -0.31f}, {-0.19f, 0, -0.31f}};
-        static NUVEC mower[4] = {
-            {-0.1175f, 0, 0.155f}, {0.1175f, 0, 0.155f}, {0.1175f, 0, -0.155f}, {-0.1175f, 0, -0.155f}};
-        static NUVEC standard[4] = {{-0.2f, 0, 0.2f}, {0.2f, 0, 0.2f}, {0.2f, 0, -0.2f}, {-0.2f, 0, -0.2f}};
         const f32 dy = api.position.y - api.start_position.y;
         const f32 vertical_speed = dy / FRAMETIME;
-        NUVEC *offsets = object->id == id_BUGGY       ? buggy
-                         : object->id == id_RADIOCAR  ? radio
-                         : object->id == id_POLICECAR ? police
-                         : object->id == id_MOWER     ? mower
-                                                      : standard;
+        NUVEC *offsets = object->id == id_BUGGY       ? WheelOffset_BUGGY
+                         : object->id == id_RADIOCAR  ? WheelOffset_RADIOCAR
+                         : object->id == id_POLICECAR ? WheelOffset_POLICECAR
+                         : object->id == id_MOWER     ? WheelOffset_MOWER
+                                                      : WheelOffset_DEFAULT;
         NUVEC points[4];
         NUVEC corner[3];
         for (i32 i = 0; i < 4; ++i) {

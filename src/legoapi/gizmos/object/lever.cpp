@@ -43,7 +43,7 @@ struct LEVERPROGRESS {
 
 DECOMP_ASSERT(sizeof(LEVERPROGRESS) == 0xc, "LEVER progress ABI");
 
-LEVER_CONFIG LeverSys = {0x55, 0};
+LEVER_CONFIG LeverSys = {0x55};
 
 extern "C" u8 show_lever_hint;
 
@@ -68,7 +68,7 @@ MechObjectInterface *LEVER_s::GetMechObjectInterface() {
     return mech_object;
 }
 extern "C" {
-    u8 show_lever_hint = 0;
+    extern u8 show_lever_hint;
 }
 void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
     f32 distance = 1.0e9f;

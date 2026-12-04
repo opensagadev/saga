@@ -77,7 +77,6 @@ extern "C" {
     }
 
     extern nurenderscene_s currentScene;
-    i32 NuLgtArcLaserOldCnt;
 
 #include "nu2api/nucore/nucore_plain_types.h"
 #undef NUGCUT_CURVE_VALUE
