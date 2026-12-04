@@ -1824,6 +1824,17 @@ static inline void ResolveRayCast(NUVEC *movement) {
     }
 }
 
+static inline void ResolveRayCastSurface(NUVEC *movement) {
+    DerotateMovementVector();
+    HitTerrain();
+    if (TerI->hit_type != 0) {
+        RayImpact(movement);
+        TerrainImpactNorm();
+        ShadNorm = TerI->movement_normal;
+        TerrPoly = TerI->surface;
+    }
+}
+
 static NUMTX tertempmat;
 static NUVEC4 tertempvec4;
 static f32 TerrWallDeflectYScale;
@@ -22783,10 +22794,21 @@ extern "C" i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius
     TerrainQuery_s *query = TerI;
     query->object_scale = scale_y;
     query->object_scale_sq = scale_y * scale_y;
-    query->collision_radius = radius;
     query->inverse_object_scale = scale_y == 0.0f ? 0.0f : 1.0f / scale_y;
     query->inverse_object_scale_sq = query->inverse_object_scale * query->inverse_object_scale;
-    ConfigureRayCast(query, position, movement, radius, 0.01f, 0.00001f);
+    query->collision_radius = radius;
+    query->inverse_collision_radius = radius == 0.0f ? 0.0f : 1.0f / radius;
+    query->start_position.x = query->position.x = position->x;
+    query->start_position.y = query->position.y = position->y;
+    query->start_position.z = query->position.z = position->z;
+    query->movement = *movement;
+    query->separation_epsilon = 0.01f;
+    query->compare_epsilon = 0.00001f;
+    query->start_movement = query->movement;
+    query->collision_radius_sq = radius * radius;
+    query->object_index = -1;
+    query->hit_flags = NULL;
+    query->scan_result = 1;
     if (scan_flags != 0)
         scan_flags = 0x40;
     ScanTerrain(1, terrain_mask, scan_flags);
@@ -24349,14 +24371,7 @@ extern "C" i32 NewRayCastSetHandel(NUVEC *position, NUVEC *movement, f32 radius,
     SetRayCastUnitScale(TerI);
     ConfigureRayCast(TerI, position, movement, radius, separation_epsilon, compare_epsilon);
     ScanTerrainHandel(scan_type, handle);
-    DerotateMovementVector();
-    HitTerrain();
-    if (TerI->hit_type != 0) {
-        RayImpact(movement);
-        TerrainImpactNorm();
-        ShadNorm = TerI->movement_normal;
-        TerrPoly = TerI->surface;
-    }
+    ResolveRayCastSurface(movement);
     NuScratchRelease();
     return TerI->hit_type;
 }
