@@ -8130,7 +8130,9 @@ void GameObjectStuffAfterAnimation() {
             part.special = &WORLD->lev_objs[232].special;
             part.field_28 = 232;
             const bool player = object->apiobj.player_controlled;
-            part.flags = player ? 0xc11b : 0xc31b;
+            part.flags = 0xc11b;
+            if (!player)
+                part.flags = 0xc31b;
             part.owner = object;
             part.field_90 = static_cast<u8>(object->apiobj.field_0x289);
             part.field_44 = BobaRocket_Kill;
@@ -8139,11 +8141,7 @@ void GameObjectStuffAfterAnimation() {
             part.field_40 = PartCollide_3D;
             part.time_step = FRAMETIME;
             part.gravity = 0.0f;
-            if (!(player)) {
-                part.field_a4 = 10.0f;
-            } else {
-                part.field_a4 = 4.0f + 2.0f * (static_cast<f32>(qrand()) * (1.0f / 65535.0f));
-            }
+            part.field_a4 = player ? 4.0f + 2.0f * (static_cast<f32>(qrand()) * (1.0f / 65535.0f)) : 10.0f;
             NUVEC direction;
             BoltSys->shoot_direction(object, &direction);
             f32 range = part.field_a4 * rocket_speed;
