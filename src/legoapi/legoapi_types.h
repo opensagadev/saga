@@ -174,7 +174,6 @@ struct GizTurretObjectInterface;
 struct HATMACHINE_s;
 struct HINT_s;
 struct HINTSYS_s;
-struct HINTUIBUTTON_s;
 struct HOTHBATTLE_MELEE_s;
 struct HashRedirect;
 struct HashedKey;
@@ -2057,30 +2056,6 @@ struct HINTSYS_s {
     f32 alpha;
 };
 DECOMP_ASSERT(sizeof(HINTSYS_s) == 0x20, "HINTSYS_s size");
-struct HINTUIBUTTON_s {
-    u8 pad_0x00[0x40];
-    f32 *field_0x40;
-    f32 field_0x44;
-    f32 field_0x48;
-    f32 field_0x4c;
-    f32 field_0x50;
-    f32 field_0x54;
-    u8 pad_0x58[0x78 - 0x58];
-    void *field_0x78;
-    HINT_s *field_0x7c;
-    u8 pad_0x80[0x84 - 0x80];
-    f32 *field_0x84;
-    f32 field_0x88;
-    f32 field_0x8c;
-    f32 field_0x90;
-    f32 field_0x94;
-    f32 field_0x98;
-    u8 pad_0x9c[0xa0 - 0x9c];
-    u8 field_0xa0;
-    f32 field_0xa4;
-};
-DECOMP_ASSERT(sizeof(HINTUIBUTTON_s) == 0xa8, "HINTUIBUTTON_s size");
-DECOMP_ASSERT(offsetof(HINTUIBUTTON_s, field_0x7c) == 0x7c, "HINTUIBUTTON_s pending hint offset");
 struct HOTHBATTLE_MELEE_WAVE_s {
     i16 character_id;
     u8 reserved_02[2];
