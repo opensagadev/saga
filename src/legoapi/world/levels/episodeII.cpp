@@ -1366,18 +1366,16 @@ void FactoryG_Update(WORLDINFO_s *world) {
                 complete++;
         }
         if (ObiWan != NULL) {
-            if (complete == 4) {
-                if (FreePlay == 0) {
-                    CUTINFO *cut = NewCutScene(NULL, world->cutscene_sys, "ep2_factory_outro", 1);
-                    static_cast<instNUGCUTSCENE_s *>(cut->instance)->flags_88 |= 2;
-                } else {
-                    CompleteLevel(WORLD);
-                }
-            } else {
+            if (complete != 4) {
                 ObiWan->apiobj.position = {112.76f, 0.75f, -10.5f};
                 u16 angle = static_cast<u16>(static_cast<i32>(NuFmod(GameTimer.time_elapsed, 2.0f) * 0.5f * 65536.0f));
                 i32 lamp_rotation = static_cast<i32>(30.0f * NU_SIN_LUT(angle) * 182.04444885253906f);
                 ObiWan->apiobj.field_0x276 = static_cast<u16>(lamp_rotation - 0x4000);
+            } else if (FreePlay == 0) {
+                CUTINFO *cut = NewCutScene(NULL, world->cutscene_sys, "ep2_factory_outro", 1);
+                static_cast<instNUGCUTSCENE_s *>(cut->instance)->flags_88 |= 2;
+            } else {
+                CompleteLevel(WORLD);
             }
         } else {
             ObiWan = (GameObject_s *)FindGameObject((i32)(i16)id_OBIWANKENOBIJEDIMASTER, 0x400, 0, 1, 0);
