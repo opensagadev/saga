@@ -8448,9 +8448,9 @@ extern "C" i32 NuSpecialTestAnim(nuhspecial_s *special) {
 }
 
 extern "C" NUVEC *NuSpecialGetPos(void *special) {
-    NuSpecialHandleLayout *handle = static_cast<NuSpecialHandleLayout *>(special);
+    nuhspecial_s *handle = static_cast<nuhspecial_s *>(special);
     if (handle->display_special != NULL) {
-        return reinterpret_cast<NUVEC *>(&static_cast<NUMTX *>(handle->display_special)->m30);
+        return reinterpret_cast<NUVEC *>(&handle->display_special->instance_mtx.m30);
     }
     if (handle->special != NULL) {
         return reinterpret_cast<NUVEC *>(&static_cast<NUMTX *>(handle->special)->m30);
@@ -8459,8 +8459,8 @@ extern "C" NUVEC *NuSpecialGetPos(void *special) {
 }
 
 extern "C" NUVEC *NuSpecialGetDrawPos(void *special) {
-    NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special);
-    NuSpecialBoundsDisplayLayout *display = static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special);
+    nuhspecial_s *handle = reinterpret_cast<nuhspecial_s *>(special);
+    NUDISPLAYSPECIAL *display = handle->display_special;
     if (display != NULL) {
         NUMTX *instance_animation = reinterpret_cast<NUMTX *>(display->instance_animation);
         if (instance_animation != NULL && instance_animation != reinterpret_cast<NUMTX *>(-1)) {
@@ -8469,12 +8469,12 @@ extern "C" NUVEC *NuSpecialGetDrawPos(void *special) {
         return NUMTX_GET_ROW_VEC(&display->draw_mtx, 3);
     }
 
-    NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(handle->special);
+    NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(handle->special);
     if (legacy == NULL) {
         return NULL;
     }
     NUMTX *instance = reinterpret_cast<NUMTX *>(legacy->instance);
-    NUMTX *draw_mtx = *reinterpret_cast<NUMTX **>(legacy->instance + 0x48);
+    NUMTX *draw_mtx = reinterpret_cast<NUMTX *>(static_cast<NuLegacyInstanceLayout *>(legacy->instance)->animation);
     if (draw_mtx != NULL) {
         return NUMTX_GET_ROW_VEC(draw_mtx, 3);
     }
@@ -8482,9 +8482,9 @@ extern "C" NUVEC *NuSpecialGetDrawPos(void *special) {
 }
 
 extern "C" NUMTX *NuSpecialGetMtx(void *special) {
-    NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special);
+    nuhspecial_s *handle = reinterpret_cast<nuhspecial_s *>(special);
     if (handle->display_special != NULL) {
-        return static_cast<NUMTX *>(handle->display_special);
+        return &handle->display_special->instance_mtx;
     }
     return static_cast<NUMTX *>(handle->special);
 }
@@ -8789,8 +8789,8 @@ extern "C" void NuSpecialSetAlphaTest(void) {
 }
 
 extern "C" i32 NuSpecialGetInstanceix(nuhspecial_s *special) {
-    NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special);
-    NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(handle->special);
+    nuhspecial_s *handle = reinterpret_cast<nuhspecial_s *>(special);
+    NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(handle->special);
     if (legacy != NULL) {
         NuSpecialLegacySceneLayout *scene = reinterpret_cast<NuSpecialLegacySceneLayout *>(handle->scene);
         for (i32 i = 0; i < scene->instance_count; ++i) {
@@ -8801,12 +8801,12 @@ extern "C" i32 NuSpecialGetInstanceix(nuhspecial_s *special) {
         return -1;
     }
 
-    NuSpecialBoundsDisplayLayout *display = static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special);
+    NUDISPLAYSPECIAL *display = handle->display_special;
     return display != NULL ? display->instance_ix : -1;
 }
 
 extern "C" i32 NuSpecialNumMtls(nuhspecial_s *special) {
-    NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(special->special);
+    NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(special->special);
     if (legacy != NULL) {
         NuSpecialLegacySceneLayout *scene = reinterpret_cast<NuSpecialLegacySceneLayout *>(special->scene);
         NuSpecialLegacyInstanceBoundsLayout *instance =
@@ -8834,7 +8834,7 @@ extern "C" i32 NuSpecialNumMtls(nuhspecial_s *special) {
 }
 
 extern "C" NUMTL *NuSpecialGetMtl(nuhspecial_s *special, i32 index) {
-    NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(special->special);
+    NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(special->special);
     if (legacy != NULL) {
         NuSpecialLegacySceneLayout *scene = reinterpret_cast<NuSpecialLegacySceneLayout *>(special->scene);
         NuSpecialLegacyInstanceBoundsLayout *instance =
@@ -8865,18 +8865,18 @@ extern "C" NUMTL *NuSpecialGetMtl(nuhspecial_s *special, i32 index) {
 }
 
 extern "C" void NuSpecialGetBounds(void *special, NUVEC *minimum, NUVEC *maximum) {
-    NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special);
+    nuhspecial_s *handle = reinterpret_cast<nuhspecial_s *>(special);
     if (handle->special == NULL) {
-        NuSpecialBoundsDisplayLayout *display = static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special);
+        NUDISPLAYSPECIAL *display = handle->display_special;
         if (display != NULL) {
-            *minimum = display->min;
-            *maximum = display->max;
+            *minimum = display->bounds_min;
+            *maximum = display->bounds_max;
         }
         return;
     }
 
     NuSpecialLegacySceneLayout *scene = reinterpret_cast<NuSpecialLegacySceneLayout *>(handle->scene);
-    NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(handle->special);
+    NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(handle->special);
     NuSpecialLegacyInstanceBoundsLayout *instance =
         reinterpret_cast<NuSpecialLegacyInstanceBoundsLayout *>(legacy->instance);
     NuSpecialLegacyObjectBoundsLayout *object =
@@ -8898,7 +8898,7 @@ extern "C" void NuDynamicLightTestShadowExtrusionsSpecial(NuDynamicLight *light,
 }
 
 extern "C" void NuSpecialSetBounds(nuhspecial_s *special, NUVEC *minimum, NUVEC *maximum) {
-    NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(special->special);
+    NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(special->special);
     if (legacy != NULL) {
         NuSpecialLegacySceneLayout *scene = reinterpret_cast<NuSpecialLegacySceneLayout *>(special->scene);
         NuSpecialLegacyInstanceBoundsLayout *instance =
@@ -8911,18 +8911,17 @@ extern "C" void NuSpecialSetBounds(nuhspecial_s *special, NUVEC *minimum, NUVEC 
             object = object->next;
         }
     } else {
-        NuSpecialBoundsDisplayLayout *display =
-            reinterpret_cast<NuSpecialBoundsDisplayLayout *>(special->display_special);
-        display->min = *minimum;
-        display->max = *maximum;
+        NUDISPLAYSPECIAL *display = special->display_special;
+        display->bounds_min = *minimum;
+        display->bounds_max = *maximum;
     }
 }
 
 extern "C" void NuSpecialGetRadius(void *special, NUVEC *position, f32 *radius) {
-    NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special);
+    nuhspecial_s *handle = reinterpret_cast<nuhspecial_s *>(special);
     if (handle->special != NULL) {
         NuSpecialLegacySceneLayout *scene = reinterpret_cast<NuSpecialLegacySceneLayout *>(handle->scene);
-        NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(handle->special);
+        NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(handle->special);
         NuSpecialLegacyInstanceBoundsLayout *instance =
             reinterpret_cast<NuSpecialLegacyInstanceBoundsLayout *>(legacy->instance);
         NuSpecialLegacyObjectBoundsLayout *object =
@@ -8930,15 +8929,15 @@ extern "C" void NuSpecialGetRadius(void *special, NUVEC *position, f32 *radius) 
         *radius = object->radius;
         *position = object->center;
     } else {
-        NuSpecialBoundsDisplayLayout *display = static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special);
+        NUDISPLAYSPECIAL *display = handle->display_special;
         *position = display->center;
         *radius = display->radius;
     }
 }
 
 extern "C" f32 NuSpecialGetOriginRadius(void *special) {
-    NuSpecialHandleLayout *handle = static_cast<NuSpecialHandleLayout *>(special);
-    NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(handle->special);
+    nuhspecial_s *handle = static_cast<nuhspecial_s *>(special);
+    NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(handle->special);
     if (legacy != NULL) {
         NuSpecialLegacySceneLayout *scene = reinterpret_cast<NuSpecialLegacySceneLayout *>(handle->scene);
         NuSpecialLegacyInstanceBoundsLayout *instance =
@@ -8947,19 +8946,18 @@ extern "C" f32 NuSpecialGetOriginRadius(void *special) {
             static_cast<NuSpecialLegacyObjectBoundsLayout *>(scene->objects[instance->object_index]);
         return object->origin_radius;
     }
-    return NuVecMag(&static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special)->center) +
-           static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special)->radius;
+    return NuVecMag(&handle->display_special->center) + handle->display_special->radius;
 }
 
 extern "C" NUMTX *NuSpecialGetDrawMtx(void *special) {
-    NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special);
-    NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(handle->special);
+    nuhspecial_s *handle = reinterpret_cast<nuhspecial_s *>(special);
+    NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(handle->special);
     if (legacy != NULL) {
         NUMTX *instance = reinterpret_cast<NUMTX *>(legacy->instance);
-        NUMTX *draw_mtx = *reinterpret_cast<NUMTX **>(legacy->instance + 0x48);
+        NUMTX *draw_mtx = reinterpret_cast<NUMTX *>(static_cast<NuLegacyInstanceLayout *>(legacy->instance)->animation);
         return draw_mtx != NULL ? draw_mtx : instance;
     }
-    NuSpecialBoundsDisplayLayout *display = static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special);
+    NUDISPLAYSPECIAL *display = handle->display_special;
     if (display != NULL) {
         usize draw_mtx = reinterpret_cast<usize>(display->instance_animation);
         if (draw_mtx != 0 && draw_mtx != static_cast<usize>(-1)) {
@@ -8992,18 +8990,18 @@ extern "C" void NuSpecialSetInstanceMtx(nuhspecial_s *special, NUMTX *matrix) {
 
 extern "C" i32 NuSpecialClipTestExtents(void *special, void *matrix_arg) {
     NUMTX *matrix = static_cast<NUMTX *>(matrix_arg);
-    NuSpecialHandleLayout *handle = static_cast<NuSpecialHandleLayout *>(special);
+    nuhspecial_s *handle = static_cast<nuhspecial_s *>(special);
     if (handle->special != NULL) {
         NuSpecialLegacySceneLayout *scene = reinterpret_cast<NuSpecialLegacySceneLayout *>(handle->scene);
-        NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(handle->special);
+        NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(handle->special);
         NuSpecialLegacyInstanceBoundsLayout *instance =
             reinterpret_cast<NuSpecialLegacyInstanceBoundsLayout *>(legacy->instance);
         NuSpecialLegacyObjectBoundsLayout *object =
             static_cast<NuSpecialLegacyObjectBoundsLayout *>(scene->objects[instance->object_index]);
         return NuCameraClipTestExtents(&object->minimum, &object->maximum, matrix, 0.0f, 0);
     }
-    NuSpecialBoundsDisplayLayout *display = static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special);
-    return NuCameraClipTestExtents(&display->min, &display->max, matrix, 0.0f, 0);
+    NUDISPLAYSPECIAL *display = handle->display_special;
+    return NuCameraClipTestExtents(&display->bounds_min, &display->bounds_max, matrix, 0.0f, 0);
 }
 
 extern "C" nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special) {
@@ -9060,7 +9058,7 @@ extern "C" i32 NuSpecialCompare(nuhspecial_s *first, nuhspecial_s *second) {
 }
 
 extern "C" void NuSpecialClear(void *special) {
-    NuSpecialHandleLayout *handle = static_cast<NuSpecialHandleLayout *>(special);
+    nuhspecial_s *handle = static_cast<nuhspecial_s *>(special);
     handle->scene = NULL;
     handle->special = NULL;
     handle->display_special = NULL;
@@ -17069,19 +17067,19 @@ extern "C" void NuSpecialSetDrawPos(nuhspecial_s *special, NUVEC *pos) {
 }
 
     void NuSpecialSetDrawMtx(void *special, NUMTX *mtx) {
-        NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special);
+        nuhspecial_s *handle = reinterpret_cast<nuhspecial_s *>(special);
         if (handle == NULL || handle->scene == NULL) {
             return;
         }
-        NuSpecialLegacyRuntimeLayout *legacy = static_cast<NuSpecialLegacyRuntimeLayout *>(handle->special);
+        NuSpecialLegacyLayout *legacy = static_cast<NuSpecialLegacyLayout *>(handle->special);
         if (legacy != NULL) {
             *reinterpret_cast<NUMTX *>(legacy->instance) = *mtx;
             return;
         }
-        static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special)->draw_mtx = *mtx;
+        handle->display_special->draw_mtx = *mtx;
         if ((handle->scene->display_list->instance_visibility_enabled & 1) != 0) {
             NuDisplayListUpdateSpecial(static_cast<nuhspecial_s *>(special));
-            static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special)->flags |= 0x400;
+            handle->display_special->flags |= 0x400;
         }
     }
 
@@ -17402,8 +17400,7 @@ extern "C" void NuDisplayListBurstRndrSpecial(nuhspecial_s *handle, u32 count, N
     } else {
         visible_count = 0;
         for (u32 i = 0; i != count; ++i) {
-            i32 result = NuCameraClipTestExtents(reinterpret_cast<NUVEC *>(&special->bounds_min),
-                                                 reinterpret_cast<NUVEC *>(&special->bounds_max), &matrices[i], 0, 0);
+            i32 result = NuCameraClipTestExtents(&special->bounds_min, &special->bounds_max, &matrices[i], 0, 0);
             if (static_cast<u8>(result) != 0)
                 visible[visible_count++] = static_cast<u16>(i | (result << 8));
         }
@@ -17461,12 +17458,12 @@ extern "C" void NuDisplayListBurstRndrSpecial(nuhspecial_s *handle, u32 count, N
 }
 
     void NuSpecialBurstDrawAt(nuhspecial_s *special, u32 count, NUMTX *matrices, i32 clip) {
-        NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special);
+        nuhspecial_s *handle = reinterpret_cast<nuhspecial_s *>(special);
         if (handle == NULL || handle->scene == NULL) {
             return;
         }
 
-        NuSpecialLegacyRuntimeLayout *runtime = static_cast<NuSpecialLegacyRuntimeLayout *>(handle->special);
+        NuSpecialLegacyLayout *runtime = static_cast<NuSpecialLegacyLayout *>(handle->special);
         if (runtime != NULL && runtime->instance != NULL) {
             return;
         }
@@ -19220,8 +19217,8 @@ static f32 DisplayListFadeAlpha(f32 fade_start, f32 fade_end, f32 distance_sqr) 
         (void)skinned;
         if (special_handle == NULL)
             return 0;
-        NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special_handle);
-        NuSpecialBoundsDisplayLayout *special = static_cast<NuSpecialBoundsDisplayLayout *>(handle->display_special);
+        nuhspecial_s *handle = reinterpret_cast<nuhspecial_s *>(special_handle);
+        NUDISPLAYSPECIAL *special = handle->display_special;
         NUMTX wind_matrix;
         if (special->wind_scale != 0) {
             WindShear(&wind_matrix, mtx, special->wind_scale, special->wind_speed);
@@ -19229,7 +19226,7 @@ static f32 DisplayListFadeAlpha(f32 fade_start, f32 fade_end, f32 distance_sqr) 
         }
         i32 clip_state = nuspecial_clip_state;
         if (clip_state == -1)
-            clip_state = NuCameraClipTestExtents(&special->min, &special->max, mtx, 0.0f, 0);
+            clip_state = NuCameraClipTestExtents(&special->bounds_min, &special->bounds_max, mtx, 0.0f, 0);
         NUDLDLISTSCENE *scene = reinterpret_cast<NUDLDLISTSCENE *>(handle->scene->display_list);
 
         i32 shadow_clip = 0;
@@ -19237,15 +19234,15 @@ static f32 DisplayListFadeAlpha(f32 fade_start, f32 fade_end, f32 distance_sqr) 
         if ((scene->visibility_flags[special->instance_ix] & 0x20) != 0 && NuSpecialHasActiveShadowLights() != 0) {
             previous_shadow_results = NuSpecialHaveShadowClipTestResults();
             NUVEC minimum, maximum;
-            NuVecMtxTransform(&minimum, &special->min, mtx);
-            NuVecMtxTransform(&maximum, &special->max, mtx);
+            NuVecMtxTransform(&minimum, &special->bounds_min, mtx);
+            NuVecMtxTransform(&maximum, &special->bounds_max, mtx);
             shadow_clip = NuSpecialClipTestShadowLights(&minimum, &maximum, 0);
         }
         if (shadow_clip == 0 && clip_state == 0)
             return 0;
 
         NUVEC center;
-        NuVecAdd(&center, &special->min, &special->max);
+        NuVecAdd(&center, &special->bounds_min, &special->bounds_max);
         NuVecScale(&center, &center, 0.5f);
         NuVecMtxTransform(&center, &center, mtx);
         f32 distance_sqr = NuCameraDistSqr(&center);
@@ -19635,13 +19632,13 @@ extern "C" {
     }
 
     i32 NuSpecialDrawWith(void *special, NUMTX *mtx) {
-        NuSpecialHandleLayout *handle = static_cast<NuSpecialHandleLayout *>(special);
+        nuhspecial_s *handle = static_cast<nuhspecial_s *>(special);
         if (handle->scene == NULL) {
             return 0;
         }
         NUMTX combined;
         if (handle->display_special != NULL) {
-            NuMtxMul(&combined, static_cast<NUMTX *>(handle->display_special), mtx);
+            NuMtxMul(&combined, &handle->display_special->instance_mtx, mtx);
             return NuDisplayListRndrSpecial(reinterpret_cast<nuhspecial_s *>(special), &combined, 0, NULL, NULL);
         }
         NuMtxMul(&combined, static_cast<NUMTX *>(handle->special), mtx);
@@ -19650,7 +19647,7 @@ extern "C" {
 
     i32 NuSpecialDrawSmoothSkinDwa(void *special, NUMTX *skin_matrices, NUMTX *world_matrix,
                                    DEFORMERWEIGHTSARRAY *blend_values) {
-        NuSpecialHandleLayout *handle = static_cast<NuSpecialHandleLayout *>(special);
+        nuhspecial_s *handle = static_cast<nuhspecial_s *>(special);
         if (handle->scene == NULL || handle->display_special == NULL) {
             return 0;
         }
@@ -19659,7 +19656,7 @@ extern "C" {
     }
 
     i32 NuSpecialDrawSmoothSkin(void *special, NUMTX *skin_matrices, NUMTX *world_matrix) {
-        NuSpecialHandleLayout *handle = static_cast<NuSpecialHandleLayout *>(special);
+        nuhspecial_s *handle = static_cast<nuhspecial_s *>(special);
         if (handle->scene == NULL || handle->display_special == NULL) {
             return 0;
         }
@@ -19668,7 +19665,7 @@ extern "C" {
     }
 
     i32 NuSpecialDrawAt(void *special, NUMTX *mtx) {
-        NuSpecialHandleLayout *handle = reinterpret_cast<NuSpecialHandleLayout *>(special);
+        nuhspecial_s *handle = reinterpret_cast<nuhspecial_s *>(special);
         if (handle == NULL || handle->scene == NULL || handle->display_special == NULL) {
             return 0;
         }

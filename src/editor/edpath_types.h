@@ -97,3 +97,16 @@ DECOMP_ASSERT(offsetof(EDAIPATHNODE_s, flags) == 0x92, "editor path node flags o
 DECOMP_ASSERT(offsetof(EDAIPATHNODE_s, special) == 0x98, "editor path node special offset");
 DECOMP_ASSERT(offsetof(EDAIPATHNODE_s, special_position) == 0xa4, "editor path node special position offset");
 DECOMP_ASSERT(offsetof(EDAIPATHNODE_s, shared_node) == 0xb0, "editor shared path node offset");
+
+struct EDAIPATHCHECK_s {
+    i32 on_path;
+    EDAIPATH_s *path;
+    EDAIPATHNODE_s *first;
+    EDAIPATHNODE_s *second;
+    f32 fraction;
+    f32 width;
+    i32 angle;
+};
+DECOMP_ASSERT(sizeof(EDAIPATHCHECK_s) == 0x1c, "editor path check size");
+DECOMP_ASSERT(offsetof(EDAIPATHCHECK_s, fraction) == 0x10, "editor path check fraction offset");
+DECOMP_ASSERT(offsetof(EDAIPATHCHECK_s, angle) == 0x18, "editor path check angle offset");

@@ -532,12 +532,12 @@ static void GameAILoad(AISYS *system, i32 version, NUGSCN *, VARIPTR *, VARIPTR 
         VARIPTR cursor;
         char tag[16];
         EdFileRead(tag, tag_length);
-        if (NuStrICmp(tag, "LEGO") == 0) {
-            EdFileReadInt();
-            // Retail allocates through a fresh cursor against the system's
-            // storage end instead of the caller's buffer.
-            system->game_sys = AISysBufferAlloc(&cursor, &system->storage_end, 4);
-        }
+        if (NuStrICmp(tag, "LEGO") != 0)
+            return;
+        EdFileReadInt();
+        // Retail allocates through a fresh cursor against the system's
+        // storage end instead of the caller's buffer.
+        system->game_sys = AISysBufferAlloc(&cursor, &system->storage_end, 4);
     }
 }
 
