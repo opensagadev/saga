@@ -73,47 +73,6 @@ static i32 AIMoveChooseExitNodePath(AISYS *system, AIPACKET *packet);
 
 extern "C" ADDPART_s Default_ADDPART;
 extern f32 ForceThrowSpeed, ForceThrowGravity;
-static void ActionCopyParam(char *destination, i32 capacity, const char *source) {
-    i32 index = 0;
-    while (index + 1 < capacity && source[index] != '\0') {
-        destination[index] = source[index];
-        ++index;
-    }
-    destination[index] = '\0';
-}
-
-static GAMECHARACTERDATA *ActionGameCharacterData(GameObject_s *object) {
-    if (object == NULL || object->apiobj.character_data == NULL) {
-        return NULL;
-    }
-    return static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-}
-
-static char *ActionSubstringValue(char *parameter, const char *name) {
-    char *value = NuStrIStr(parameter, const_cast<char *>(name));
-    if (value == NULL) {
-        return NULL;
-    }
-    value += NuStrLen(name);
-    if (*value == '=' || *value == ' ') {
-        ++value;
-    }
-    return value;
-}
-
-static GameObject_s *ActionPacketOpponent(AIPACKET *packet) {
-    APIOBJECT *opponent = packet != NULL ? static_cast<APIOBJECT *>(packet->opponent) : NULL;
-    return opponent != NULL ? opponent->objptr : NULL;
-}
-
-static bool ActionValidOpponent(GameObject_s *opponent) {
-    return opponent != NULL &&
-           (opponent->apiobj.field_0x1f8 & (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER)) ==
-               (APIOBJECT_FLAG_IN_USE | APIOBJECT_FLAG_CHARACTER) &&
-           opponent->apiobj.field_0x287 == 0 && opponent->character_context != CHARACTER_CONTEXT_DOOMED &&
-           !(opponent->apiobj.player_controlled && opponent->spawn_protection_timer > 0.0f);
-}
-
 static i32 Action_Idle(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, i32 param_count,
                        i32 is_first_time, f32 elapsed);
 
@@ -2140,6 +2099,38 @@ static inline void LocatorSetRemove(EDLOCATORSET_s *set, EDLOCATOR_s *locator) {
     }
 }
 
+static unsigned int AddLocatorToSet(EDLOCATORSET_s *set, EDLOCATOR_s *locator, EDLOCATOR_s *before) {
+    if (locator == nullptr || set == nullptr || set->locators[63] != nullptr) {
+        return 0;
+    }
+    if (set->locators[0] != nullptr && set->locators[0]->path != locator->path) {
+        return 0;
+    }
+    if (LocatorSetContains(set, locator)) {
+        LocatorSetRemove(set, locator);
+    }
+    if (before != nullptr) {
+        for (i32 index = 0; index < 64; ++index) {
+            if (set->locators[index] == before) {
+                for (i32 move = 62; move >= index; --move) {
+                    set->locators[move + 1] = set->locators[move];
+                }
+                set->locators[index + 1] = locator;
+                return 1;
+            }
+        }
+    }
+    for (i32 index = 0; index < 64; ++index) {
+        if (set->locators[index] == nullptr) {
+            set->locators[index] = locator;
+            if (index < 63) {
+                set->locators[index + 1] = nullptr;
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
 
 eduimenu_s *locatorEditor_Process(nupad_s *pad);
 
@@ -5804,39 +5795,6 @@ static void xActions(NUFPAR *parser) {
             }
         }
     }
-}
-
-static unsigned int AddLocatorToSet(EDLOCATORSET_s *set, EDLOCATOR_s *locator, EDLOCATOR_s *before) {
-    if (locator == nullptr || set == nullptr || set->locators[63] != nullptr) {
-        return 0;
-    }
-    if (set->locators[0] != nullptr && set->locators[0]->path != locator->path) {
-        return 0;
-    }
-    if (LocatorSetContains(set, locator)) {
-        LocatorSetRemove(set, locator);
-    }
-    if (before != nullptr) {
-        for (i32 index = 0; index < 64; ++index) {
-            if (set->locators[index] == before) {
-                for (i32 move = 62; move >= index; --move) {
-                    set->locators[move + 1] = set->locators[move];
-                }
-                set->locators[index + 1] = locator;
-                return 1;
-            }
-        }
-    }
-    for (i32 index = 0; index < 64; ++index) {
-        if (set->locators[index] == nullptr) {
-            set->locators[index] = locator;
-            if (index < 63) {
-                set->locators[index + 1] = nullptr;
-            }
-            return 1;
-        }
-    }
-    return 0;
 }
 
 static void DestroyLocator(EDLOCATOR_s *locator) {
@@ -16214,39 +16172,7 @@ locatorEditor_cbAddLocatorsByNameYesNo(eduimenu_s *, eduiitem_s *item, u32) {
             if (NuStrNICmp(aieditor->pending_locator_name, locator->name, -1) == 0) {
                 for (i32 index = 0; index < 64; ++index) {
                     if (aieditor->current_locator_set->locators[index] == nullptr) {
-                        EDLOCATORSET_s *set = aieditor->current_locator_set;
-                        if (set->locators[63] == nullptr &&
-                            (set->locators[0] == nullptr || set->locators[0]->path == locator->path)) {
-                            for (i32 slot = 0; slot < 64; ++slot) {
-                                if (set->locators[slot] == nullptr) {
-                                    break;
-                                }
-                                if (set->locators[slot] == locator) {
-                                    for (i32 move = 0; move < 64 && set->locators[move] != nullptr; ++move) {
-                                        if (set->locators[move] == locator) {
-                                            for (; move < 64; ++move) {
-                                                if (move < 63) {
-                                                    set->locators[move] = set->locators[move + 1];
-                                                } else {
-                                                    set->locators[move] = nullptr;
-                                                }
-                                            }
-                                            break;
-                                        }
-                                    }
-                                    break;
-                                }
-                            }
-                            for (i32 slot = 0; slot < 64; ++slot) {
-                                if (set->locators[slot] == nullptr) {
-                                    set->locators[slot] = locator;
-                                    if (slot < 63) {
-                                        set->locators[slot + 1] = nullptr;
-                                    }
-                                    break;
-                                }
-                            }
-                        }
+                        AddLocatorToSet(aieditor->current_locator_set, locator, nullptr);
                         break;
                     }
                     if (NuStrICmp(aieditor->current_locator_set->locators[index]->name, locator->name) > 0 &&
