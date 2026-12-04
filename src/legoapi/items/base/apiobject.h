@@ -1408,11 +1408,7 @@ typedef struct GameObject_s {
     u8 route_search_index;
     u8 pad_1096[2];
     u32 field_0x1098;
-    union {
-        u32 field_0x109c; // 0x109c
-        f32 special_move_timer;
-        f32 special_move_progress;
-    };
+    f32 special_move_timer; // 0x109c
     AIPATHNODE_s *special_move_node; // 0x10a0
     NUVEC special_move_look_position;
     void *opponent;              // 0x10b0

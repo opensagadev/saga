@@ -1606,7 +1606,7 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
     object->field_0x1092 = 0;
     object->field_0x1093 = 0;
     object->ai.movement_stopping_distance = 0;
-    object->field_0x109c = 0;
+    object->special_move_timer = 0.0f;
     object->ai.reset_position = object->apiobj.position;
     object->ai.movement_target = NULL;
     PortalGameObject(object, 1, 1, -1, WORLD->current_gscn);
