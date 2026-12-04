@@ -2415,7 +2415,7 @@ void MovePlayer(GameObject_s *object) {
         }
         object->pad_gamepad->operator_data = object->ai.movement_look_target;
     } else {
-        if (!(FadeSys.fade > 0.0f) && newgamecam == 0 &&
+        if (FadeSys.fade <= 0.0f && newgamecam == 0 &&
             !(api.player_controlled && (MiniCutCam == 2 || (menu_id != 0x0e && menu_id != -1)))) {
             if (object->pad_gamepad == ViewCamGetGamePad()) {
                 pad->input_magnitude = 0.0f;
@@ -4449,36 +4449,38 @@ static void DrawParaphernalia(GameObject_s *object) {
             const i32 locator = object->apiobj.character_data->game_character->place_locator;
             f32 *placement_time;
             if (WORLD->lev_objs[0xec].active && locator != -1) {
-                if (object->apiobj.character_model->points_of_interest[locator] != NULL &&
-                    (placement_time = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0)) !=
+                if (object->apiobj.character_model->points_of_interest[locator] != NULL) {
+                    if ((placement_time = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0)) !=
                         NULL) {
-                    f32 animation_end =
-                        NuAnimEndFrame(object->apiobj.character_model->model_data_b[object->context_animation]);
-                    f32 start = AnimListFrame(object->apiobj.character_model, object->context_animation, 0);
-                    if (!(start >= animation_end)) {
-                        if (start < 1.0f)
-                            start = 1.0f;
-                        if (!(start > *placement_time)) {
-                            f32 finish = AnimListFrame(object->apiobj.character_model, object->context_animation, 1);
-                            if (!(start >= finish)) {
-                                f32 scale = 1.0f;
-                                if (!(animation_end < finish))
-                                    animation_end = finish;
-                                if (animation_end > *placement_time)
-                                    scale = (*placement_time - start) / (animation_end - start);
-                                NUVEC scaling = {scale, scale, scale};
-                                placement_matrix = joints[locator];
-                                NuMtxPreRotateY(&placement_matrix, object->context_y_rotation);
-                                NuMtxPreScale(&placement_matrix, &scaling);
-                                NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &placement_matrix);
-                                if (WORLD->lev_objs[0xed].active != 0)
-                                    NuSpecialDrawAt(&WORLD->lev_objs[0xed].special, &placement_matrix);
-                                if (render_reflection &&
-                                    MatrixReflection(&placement_matrix, object->field_0x1087, object->field_0x1020,
-                                                     WORLD->current_level->unknown_0cc, &placement_reflected)) {
-                                    NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &placement_reflected);
-                                    if (WORLD->lev_objs[0xed].active)
+                        f32 animation_end =
+                            NuAnimEndFrame(object->apiobj.character_model->model_data_b[object->context_animation]);
+                        f32 start = AnimListFrame(object->apiobj.character_model, object->context_animation, 0);
+                        if (!(start >= animation_end)) {
+                            if (start < 1.0f)
+                                start = 1.0f;
+                            if (!(start > *placement_time)) {
+                                f32 finish =
+                                    AnimListFrame(object->apiobj.character_model, object->context_animation, 1);
+                                if (!(start >= finish)) {
+                                    f32 scale = 1.0f;
+                                    if (!(animation_end < finish))
+                                        animation_end = finish;
+                                    if (animation_end > *placement_time)
+                                        scale = (*placement_time - start) / (animation_end - start);
+                                    NUVEC scaling = {scale, scale, scale};
+                                    placement_matrix = joints[locator];
+                                    NuMtxPreRotateY(&placement_matrix, object->context_y_rotation);
+                                    NuMtxPreScale(&placement_matrix, &scaling);
+                                    NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &placement_matrix);
+                                    if (WORLD->lev_objs[0xed].active != 0)
                                         NuSpecialDrawAt(&WORLD->lev_objs[0xed].special, &placement_matrix);
+                                    if (render_reflection &&
+                                        MatrixReflection(&placement_matrix, object->field_0x1087, object->field_0x1020,
+                                                         WORLD->current_level->unknown_0cc, &placement_reflected)) {
+                                        NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &placement_reflected);
+                                        if (WORLD->lev_objs[0xed].active)
+                                            NuSpecialDrawAt(&WORLD->lev_objs[0xed].special, &placement_matrix);
+                                    }
                                 }
                             }
                         }
@@ -4622,7 +4624,7 @@ static void DrawParaphernalia(GameObject_s *object) {
             if (!(finish < start) && frame < finish && frame > start) {
                 f32 fraction = (frame - start) / (finish - start);
                 f32 scale;
-                if (!(fraction >= 0.1f))
+                if (fraction < 0.1f)
                     scale = fraction / 0.1f;
                 else if (fraction < 0.9f)
                     scale = 1.0f;
