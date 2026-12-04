@@ -5,19 +5,6 @@
 #include "legoapi/characters/core/players.h"
 #include "legoapi/items/collect/bolts.h"
 
-u32 GizForce_TotalScore(void *world) {
-    GIZFORCESYS_s *system = static_cast<WORLDINFO_s *>(world)->giz_force_sys;
-    u32 total = 0;
-    if (system != NULL) {
-        GIZFORCE_s *item = system->forces;
-        if (item != NULL) {
-            for (i32 i = 0; i < system->count; ++i, ++item)
-                total += item->completion_score;
-        }
-    }
-    return total;
-}
-
 #include "batman.h"
 #include "decomp.h"
 #include "globals.h"
@@ -79,36 +66,10 @@ static GIZFORCE_s *GizForce_FindBySpecialName(GIZFORCESYS_s *system, char *name)
     return NULL;
 }
 
-static void GizForceSFX_forcename(nufpar_s *parser) {
-    GizForceSFX_force = NULL;
-    if (!NuFParGetWord(parser))
-        return;
-    GizForceSFX_force = GizForce_FindBySpecialName(GizForceSFX_worldinfo->giz_force_sys, parser->word_buf);
-}
-
-static void GizForceSFX_processsfx(nufpar_s *parser) {
-    if (GizForceSFX_force != NULL && NuFParGetWord(parser)) {
-        GIZFORCE_s *force = GizForceSFX_force;
-        if (force->start_sfx_id == -1)
-            force->start_sfx_id = GetSfxId(parser->word_buf);
-    }
-}
-
-static void GizForceSFX_completesfx(nufpar_s *parser) {
-    if (GizForceSFX_force != NULL && NuFParGetWord(parser)) {
-        GIZFORCE_s *force = GizForceSFX_force;
-        if (force->loop_sfx_id == -1)
-            force->loop_sfx_id = GetSfxId(parser->word_buf);
-    }
-}
-
-static void GizForceSFX_returnsfx(nufpar_s *parser) {
-    if (GizForceSFX_force != NULL && NuFParGetWord(parser)) {
-        GIZFORCE_s *force = GizForceSFX_force;
-        if (force->stop_sfx_id == -1)
-            force->stop_sfx_id = GetSfxId(parser->word_buf);
-    }
-}
+static void GizForceSFX_forcename(nufpar_s *parser);
+static void GizForceSFX_processsfx(nufpar_s *parser);
+static void GizForceSFX_completesfx(nufpar_s *parser);
+static void GizForceSFX_returnsfx(nufpar_s *parser);
 
 static NUFPCOMJMP GizForceSFX_ConfigKeywords[] = {
     {"forcename", GizForceSFX_forcename},
@@ -117,45 +78,6 @@ static NUFPCOMJMP GizForceSFX_ConfigKeywords[] = {
     {"returnsfx", GizForceSFX_returnsfx},
     {NULL, NULL},
 };
-
-void GizForceSFX_Configure(WORLDINFO_s *world, char *config) {
-    if (GizForceSFX_load_version > 15 || world == NULL || world->giz_force_sys == NULL ||
-        world->giz_force_sys->count == 0)
-        return;
-    GizForceSFX_worldinfo = world;
-    GizForceSFX_force = NULL;
-    nufpar_s *parser = NuFParCreateMem("ForceSFX", config, 0xffff);
-    if (parser == NULL)
-        return;
-    NuFParPushCom(parser, GizForceSFX_ConfigKeywords);
-    i32 inside = 0;
-    while (NuFParGetLine(parser)) {
-        while (NuFParGetWord(parser)) {
-            if (inside) {
-                inside = 0;
-                if (NuStrICmp(parser->word_buf, "forcesfx_end") != 0) {
-                    inside = 1;
-                    NuFParInterpretWord(parser);
-                }
-            } else {
-                inside = NuStrICmp(parser->word_buf, "forcesfx_start") == 0;
-            }
-        }
-    }
-    NuFParPopCom(parser);
-    NuFParDestroy(parser);
-}
-
-void GIZFORCE_s::ClearMechObjectInterface() {
-    if (mech_object_interface != NULL)
-        delete mech_object_interface;
-}
-
-MechObjectInterface *GIZFORCE_s::GetMechObjectInterface() {
-    if (mech_object_interface == NULL)
-        new GizForceObjectInterface(*this);
-    return mech_object_interface;
-}
 
 namespace {
 
@@ -195,41 +117,6 @@ namespace {
     }
 
 } // namespace
-
-static void edgizforce_ReadAnimSetData(GAMEANIMOBJ_s *object, unsigned char version) {
-    if (object == NULL) {
-        return;
-    }
-
-    GIZFORCEANIMDATA_s fallback;
-    GIZFORCEANIMDATA_s *object_data = static_cast<GIZFORCEANIMDATA_s *>(object->object_data);
-    if (object_data == NULL) {
-        memset(&fallback, 0, sizeof(fallback));
-        object_data = &fallback;
-    }
-    if (version > 8) {
-        object_data->flags = static_cast<u16>(EdFileReadShort());
-    }
-}
-
-static i32 GizForces_GetMaxGizmos(void *force) {
-    WORLDINFO *world = static_cast<WORLDINFO *>(force);
-    if (world == NULL) {
-        return 0;
-    }
-    return world->current_level->max_force;
-}
-
-static void GizForces_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *, void *data) {
-    GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
-    if (force_sys != NULL) {
-        for (i32 i = 0; i < force_sys->count; ++i) {
-            if (NuStrLen(force_sys->forces[i].name) != 0) {
-                AddGizmo(gizmo_sys, type_id, NULL, &force_sys->forces[i]);
-            }
-        }
-    }
-}
 
 static f32 GizForce_GetAnimatedHeight(GIZFORCE_s *force) {
     if (force == NULL || force->anim_set == NULL) {
@@ -302,6 +189,1046 @@ static void GizForce_UpdateReverse(GIZFORCE_s *force) {
             force->runtime_flags &= static_cast<u8>(~GIZFORCE_RUNTIME_FORCE_RANGE_COMPLETE);
         }
     }
+}
+
+extern u16 TargetDeg_Near, TargetDeg_Mid, TargetDeg_Far;
+extern f32 TargetDist_Near2, TargetDist_Mid2;
+
+// Finds the "<prefix>b" special next to one of the force's animated objects.
+static void GizForce_FindAlongSocket(GIZFORCE_s *force) {
+    memset(&force->along_socket, 0, sizeof(force->along_socket));
+    if ((force->config_flags & GIZFORCE_CONFIG_ALONG_SOCKET) == 0) {
+        return;
+    }
+
+    for (GAMEANIMOBJ_s *object = force->anim_set->objects; object != NULL; object = object->next) {
+        char *special_name = NuSpecialGetName(&object->special);
+        if (special_name == NULL) {
+            continue;
+        }
+
+        char along_socket_name[64] = {};
+        for (i32 name_pos = 0; name_pos < 63; ++name_pos) {
+            const char c = special_name[name_pos];
+            along_socket_name[name_pos] = c;
+            if (c == '_' || special_name[name_pos + 1] == '\0') {
+                break;
+            }
+        }
+        NuStrCat(along_socket_name, const_cast<char *>("b"));
+        if (NuSpecialFind(object->special.scene, &force->along_socket, along_socket_name, 1) != 0) {
+            return;
+        }
+    }
+}
+
+static void GizForce_ReadCollisionMask(u8 version, GIZFORCE_s &force) {
+    force.collision_mask = static_cast<u8>(EdFileReadChar());
+    if (version == 11 && force.collision_mask != 0) {
+        force.collision_mask = static_cast<u8>(1u << (force.collision_mask - 1));
+    }
+}
+
+namespace {
+    enum : u8 {
+        GIZFORCE_CHARACTER_CONTEXT = 8,
+    };
+}
+
+static NUVEC *GizmoForce_GetPos(GIZMO *gizmo) {
+    if (gizmo != NULL) {
+        GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
+        if (force != NULL) {
+            return &force->position;
+        }
+    }
+    return NULL;
+}
+
+static i32 GizForces_GetMaxGizmos(void *force) {
+    WORLDINFO *world = static_cast<WORLDINFO *>(force);
+    if (world == NULL) {
+        return 0;
+    }
+    return world->current_level->max_force;
+}
+
+static char *GizmoForce_GetGizmoName(GIZMO *gizmo) {
+    if (gizmo != NULL) {
+        GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
+        if (force != NULL) {
+            return force->name;
+        }
+    }
+    return NULL;
+}
+
+static char *GizmoForce_GetOutputName(GIZMO *, i32 output_index) {
+    switch (output_index) {
+        case 0:
+            return const_cast<char *>("AtEnd");
+        case 1:
+            return const_cast<char *>("NotAtStart");
+        case 2:
+            return const_cast<char *>("AtStart");
+        case 3:
+            return const_cast<char *>("StackComplete");
+        case 4:
+            return const_cast<char *>("StackCompleteInOrder");
+        case 5:
+            return const_cast<char *>("Destroyed/Thrown");
+        case 6:
+            return const_cast<char *>("Complete");
+        case 7:
+            return const_cast<char *>("BeingUsed");
+        default:
+            return NULL;
+    }
+}
+
+static i32 GizmoForce_GetNumOutputs(GIZMO *) {
+    return 8;
+}
+
+static void GizForces_AddLevelSfx(void *, void *data, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx) {
+    GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
+    if (force_sys == NULL) {
+        return;
+    }
+    GIZFORCE_s *force = force_sys->forces;
+    for (i32 index = 0; index < force_sys->count; ++index, ++force) {
+        if (force->start_sfx_id != -1) {
+            AddLevelSfxFromId(force->start_sfx_id, sfx_ids, sfx_count, max_sfx);
+        }
+        if (force->loop_sfx_id != -1) {
+            AddLevelSfxFromId(force->loop_sfx_id, sfx_ids, sfx_count, max_sfx);
+        }
+        if (force->stop_sfx_id != -1) {
+            AddLevelSfxFromId(force->stop_sfx_id, sfx_ids, sfx_count, max_sfx);
+        }
+    }
+}
+
+static void GizForces_PostLoad(void *world_ptr, void *data) {
+    WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
+    GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
+    if (force_sys == NULL) {
+        return;
+    }
+
+    GIZFORCE_s *force = force_sys->forces;
+    for (i32 index = 0; index < force_sys->count; ++index, ++force) {
+        if (force->runtime_pending_blowup_type) {
+            force->blowup_type = static_cast<i16>(GizmoBlowupGetTypeFromNameTableId(world, force->blowup_type));
+            force->runtime_pending_blowup_type = 0;
+        }
+    }
+}
+
+static void edgizforce_ReadAnimSetData(GAMEANIMOBJ_s *object, unsigned char version) {
+    if (object == NULL) {
+        return;
+    }
+
+    GIZFORCEANIMDATA_s fallback;
+    GIZFORCEANIMDATA_s *object_data = static_cast<GIZFORCEANIMDATA_s *>(object->object_data);
+    if (object_data == NULL) {
+        memset(&fallback, 0, sizeof(fallback));
+        object_data = &fallback;
+    }
+    if (version > 8) {
+        object_data->flags = static_cast<u16>(EdFileReadShort());
+    }
+}
+
+static void GizForces_ClearProgress(void *, void *progress_ptr) {
+    ClearForceProgress(static_cast<GIZFORCEPROGRESS_s *>(progress_ptr));
+}
+
+static void *GizForces_ReserveBufferSpace(void *world_ptr) {
+    WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
+    GIZFORCESYS_s *force_sys =
+        static_cast<GIZFORCESYS_s *>(GameBufferAlloc(&world->giz_buffer, &world->unknown_0108, sizeof(GIZFORCESYS_s)));
+
+    force_sys->capacity = world->current_level->max_force;
+    force_sys->forces = static_cast<GIZFORCE_s *>(
+        GameBufferAlloc(&world->giz_buffer, &world->unknown_0108, force_sys->capacity * sizeof(GIZFORCE_s)));
+    force_sys->hit_test_gizmos = static_cast<GIZMO **>(
+        GameBufferAlloc(&world->giz_buffer, &world->unknown_0108, force_sys->capacity * sizeof(GIZMO *)));
+    force_sys->visible_forces = static_cast<GIZFORCE_s **>(
+        GameBufferAlloc(&world->giz_buffer, &world->unknown_0108, force_sys->capacity * sizeof(GIZFORCE_s *)));
+    force_sys->anim_pool =
+        GameAnimSet_CreateObjectPool(&world->giz_buffer, &world->unknown_0108, 8, world->current_level->max_force_objs);
+
+    for (i32 i = 0; i < force_sys->capacity; ++i) {
+        force_sys->forces[i].anim_set =
+            GameAnimSet_Create(&world->giz_buffer, &world->unknown_0108, force_sys->anim_pool, world->game_anim_sys);
+    }
+    world->giz_force_sys = force_sys;
+    return force_sys;
+}
+
+static void *GizForces_AllocateProgressData(VARIPTR *buffer, VARIPTR *buffer_end) {
+    return GizmoBufferAlloc(buffer, buffer_end, sizeof(GIZFORCEPROGRESS_s));
+}
+
+static i32 *GizForces_GetBestBoltTarget(GIZMOSET *set, float *result_distance, NUVEC *result_position,
+                                        NUVEC *result_velocity, void *object_ptr, NUVEC *position, NUVEC *direction,
+                                        float radius, float range_squared, i32 directional, i32 planar, i32 bolt_id) {
+    BOLTTYPE_s *bolt_type = BoltType_FindByID(bolt_id, WORLD);
+    u16 near_angle = TargetDeg_Near, mid_angle = TargetDeg_Mid, far_angle = TargetDeg_Far;
+    f32 near_distance = TargetDist_Near2, mid_distance = TargetDist_Mid2;
+    if (set == NULL) {
+        return NULL;
+    }
+    GIZFORCESYS_s *system = static_cast<GIZFORCESYS_s *>(set->unknown);
+    if (system == NULL) {
+        return NULL;
+    }
+    if (bolt_type == NULL) {
+        return NULL;
+    }
+
+    NUVEC aim = *direction;
+    const float min_x = position->x - radius;
+    const float min_z = position->z - radius;
+    const float max_x = position->x + radius;
+    const float max_z = position->z + radius;
+    if (directional != 0 && (bolt_type->field_60 & 0x20000) != 0) {
+        aim.y = 0.0f;
+        NuVecNorm(&aim, &aim);
+        system = static_cast<GIZFORCESYS_s *>(set->unknown);
+    }
+    if (system->hit_test_gizmo_count == 0) {
+        return NULL;
+    }
+
+    GameObject_s *object = static_cast<GameObject_s *>(object_ptr);
+    GIZMO *best = NULL, *previous = NULL;
+    i32 i = 0;
+    NUVEC *best_position = NULL, *previous_position = NULL;
+    float nearest_distance = 1000000000.0f;
+    do {
+        GIZMO *gizmo = system->hit_test_gizmos[i];
+        GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
+        if (!force->progress_visible)
+            continue;
+        if (!force->progress_enabled)
+            continue;
+        if (force->state_destroyed_or_thrown)
+            continue;
+        NUVEC *target_position = &force->position;
+        if (target_position->x < min_x || target_position->x > max_x || target_position->z < min_z ||
+            target_position->z > max_z) {
+            continue;
+        }
+
+        NUVEC delta;
+        float distance = planar != 0 ? NuVecXZDistSqr(target_position, position, &delta)
+                                     : NuVecDistSqr(target_position, position, &delta);
+        if (!(range_squared > distance)) {
+            continue;
+        }
+        if (directional == 0) {
+            NuVecRotateY(&aim, &v001, NuAtan2D(target_position->x - position->x, target_position->z - position->z));
+        }
+        if ((bolt_type->field_60 & 0x20000) != 0) {
+            delta.y = 0.0f;
+        }
+        NuVecNorm(&delta, &delta);
+        float dot = NuVecDot(&delta, &aim);
+        u16 angle;
+        if (near_distance > distance && directional != 0) {
+            angle = near_angle;
+        } else if (mid_distance > distance) {
+            angle = mid_angle;
+        } else {
+            angle = far_angle;
+        }
+        if (dot > NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff] && nearest_distance > distance) {
+            if (object != NULL && object->attack_target == gizmo) {
+                previous = gizmo;
+                previous_position = target_position;
+            } else {
+                nearest_distance = distance;
+                best = gizmo;
+                best_position = target_position;
+            }
+        }
+    } while (system->hit_test_gizmo_count > ++i);
+
+    if (best != NULL) {
+        *result_position = *best_position;
+        *result_distance = nearest_distance;
+        result_velocity->x = 0.0f;
+        result_velocity->y = 0.0f;
+        result_velocity->z = 0.0f;
+        return reinterpret_cast<i32 *>(best);
+    }
+    if (previous == NULL) {
+        return NULL;
+    }
+    *result_position = *previous_position;
+    *result_distance = 1000000000.0f;
+    result_velocity->x = 0.0f;
+    result_velocity->y = 0.0f;
+    result_velocity->z = 0.0f;
+    return reinterpret_cast<i32 *>(previous);
+}
+
+static void GizForces_Draw(void *world_ptr, void *data, float) {
+    WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
+    GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
+    if (force_sys == NULL) {
+        return;
+    }
+
+    GIZFORCE_s *force = force_sys->forces;
+    for (i32 index = 0; index < force_sys->count; ++index, ++force) {
+        if (!force->progress_visible) {
+            continue;
+        }
+        if (!force->progress_draw_active) {
+            continue;
+        }
+        if (force->room_id >= 0 && world->rooms_visible_ptr[force->room_id] == 0) {
+            continue;
+        }
+
+        ResetShadowMapRendering();
+        if ((force->config_flags & GIZFORCE_CONFIG_DRAW_REFLECTION) != 0) {
+            GameAnimSet_DrawReflection(force->anim_set, 2, force->vertical_range, NULL);
+        }
+        if ((force->config_flags & GIZFORCE_CONFIG_CAST_SHADOW) == 0) {
+            EnableShadowMapRendering(0);
+        }
+        if ((force->config_flags & GIZFORCE_CONFIG_ALONG_SOCKET) != 0) {
+            if (!force->runtime_along_socket_hidden) {
+                continue;
+            }
+
+            GAMEANIMOBJ_s *anim_object = force->anim_set->objects;
+            if (anim_object == NULL) {
+                continue;
+            }
+            NUMTX *draw_matrix = NuSpecialGetDrawMtx(&anim_object->special);
+            NuSpecialDrawAt(&force->along_socket, draw_matrix);
+            if ((force->config_flags & GIZFORCE_CONFIG_DRAW_REFLECTION) != 0) {
+                NUMTXVU0 reflection_matrix;
+                if (MatrixReflection(draw_matrix, 2, draw_matrix->m31 + force->vertical_range,
+                                     WORLD->current_level->unknown_0cc, &reflection_matrix.mtx) == 0) {
+                    continue;
+                }
+                NuRndrStartReflectionRender(0);
+                NuSpecialDrawAt(&force->along_socket, &reflection_matrix.mtx);
+                NuRndrEndReflectionRender();
+            }
+        }
+    }
+    ResetShadowMapRendering();
+}
+
+static void GizForces_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *, void *data) {
+    GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
+    if (force_sys != NULL) {
+        for (i32 i = 0; i < force_sys->count; ++i) {
+            if (NuStrLen(force_sys->forces[i].name) != 0) {
+                AddGizmo(gizmo_sys, type_id, NULL, &force_sys->forces[i]);
+            }
+        }
+    }
+}
+
+static void GizForceSFX_returnsfx(nufpar_s *parser) {
+    if (GizForceSFX_force != NULL && NuFParGetWord(parser)) {
+        GIZFORCE_s *force = GizForceSFX_force;
+        if (force->stop_sfx_id == -1)
+            force->stop_sfx_id = GetSfxId(parser->word_buf);
+    }
+}
+
+static void GizForceSFX_completesfx(nufpar_s *parser) {
+    if (GizForceSFX_force != NULL && NuFParGetWord(parser)) {
+        GIZFORCE_s *force = GizForceSFX_force;
+        if (force->loop_sfx_id == -1)
+            force->loop_sfx_id = GetSfxId(parser->word_buf);
+    }
+}
+
+static void GizForceSFX_processsfx(nufpar_s *parser) {
+    if (GizForceSFX_force != NULL && NuFParGetWord(parser)) {
+        GIZFORCE_s *force = GizForceSFX_force;
+        if (force->start_sfx_id == -1)
+            force->start_sfx_id = GetSfxId(parser->word_buf);
+    }
+}
+
+static void GizForceSFX_forcename(nufpar_s *parser) {
+    GizForceSFX_force = NULL;
+    if (!NuFParGetWord(parser))
+        return;
+    GizForceSFX_force = GizForce_FindBySpecialName(GizForceSFX_worldinfo->giz_force_sys, parser->word_buf);
+}
+
+static i32 GizForces_Load(void *world_ptr, void *data) {
+    WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
+    GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
+    NUVEC unused_position;
+    char sfx_name[64];
+    char blowup_name[32];
+    const u8 version = static_cast<u8>(EdFileReadChar());
+    GizForceSFX_load_version = version;
+    force_sys->count = static_cast<u16>(EdFileReadShort());
+
+    GIZFORCE_s *force_ptr = force_sys->forces;
+    for (i32 index = 0; index < force_sys->count; ++index, ++force_ptr) {
+        GIZFORCE_s &force = *force_ptr;
+
+        EdFileRead(force.name, sizeof(force.name));
+        EdFileReadNuVec(&force.file_position);
+
+        if (version == 1) {
+            EdFileReadNuVec(&unused_position);
+            force.force_strength = EdFileReadFloat();
+            force.interaction_radius = EdFileReadFloat();
+            EdFileReadNuVec(&unused_position);
+            EdFileReadShort();
+            force.config_flags = static_cast<u32>(EdFileReadInt()) | GIZFORCE_CONFIG_LEGACY_ENABLED;
+            force.group_index = static_cast<i8>(EdFileReadChar());
+            force.activation_mode = static_cast<u8>(EdFileReadChar());
+            EdFileReadChar();
+        } else {
+            force.force_strength = EdFileReadFloat();
+            if (version > 7) {
+                force.force_range = EdFileReadFloat();
+            }
+            force.interaction_radius = EdFileReadFloat();
+            force.config_flags = static_cast<u32>(EdFileReadInt());
+            if (version > 12) {
+                force.group_index = static_cast<i8>(EdFileReadChar());
+                force.collision_mask = static_cast<u8>(EdFileReadChar());
+            } else {
+                force.config_flags |= GIZFORCE_CONFIG_LEGACY_ENABLED;
+                force.group_index = static_cast<i8>(EdFileReadChar());
+                if (version > 10) {
+                    GizForce_ReadCollisionMask(version, force);
+                }
+            }
+            force.activation_mode = static_cast<u8>(EdFileReadChar());
+        }
+
+        GizmoFileReadGameAnimSet(force.anim_set, world, edgizforce_ReadAnimSetData, version,
+                                 const_cast<char *>("GizForce"), force.name);
+        force.start_frame = EdFileReadFloat();
+        force.end_frame = EdFileReadFloat();
+
+        if (version > 5) {
+            force.effect_scale = EdFileReadFloat();
+        }
+        if (version > 6) {
+            force.horizontal_range = EdFileReadFloat();
+        } else {
+            force.horizontal_range = 1.0f;
+        }
+        if (version > 2) {
+            force.vertical_range = EdFileReadFloat();
+        }
+        force.blowup_type = -1;
+
+        if (version > 3) {
+            if (version == 4) {
+                force.blowup_type = EdFileReadShort();
+                force.pickup_count = EdFileReadShort();
+                force.pickup_rotation_x = EdFileReadShort();
+                force.pickup_rotation_y = EdFileReadShort();
+                EdFileReadNuVec(&force.effect_position);
+            } else {
+                const i32 name_length = static_cast<i8>(EdFileReadChar());
+                if (name_length != 0) {
+                    EdFileRead(blowup_name, name_length);
+                    force.blowup_type = static_cast<i16>(GizmoBlowupGetNameTableId(blowup_name));
+                    if (force.blowup_type != -1) {
+                        force.runtime_pending_blowup_type = 1;
+                    }
+                }
+                force.pickup_count = EdFileReadShort();
+                force.pickup_rotation_x = EdFileReadShort();
+                force.pickup_rotation_y = EdFileReadShort();
+                EdFileReadNuVec(&force.effect_position);
+            }
+        }
+
+        if (!(version > 9)) {
+            force.activation_radius =
+                world->area != NULL && (world->area->flags & AREAFLAG_VEHICLE_AREA) != 0 ? 12.0f : 1.75f;
+        } else {
+            force.activation_radius = EdFileReadFloat();
+        }
+
+        force.start_sfx_id = -1;
+        force.loop_sfx_id = -1;
+        force.stop_sfx_id = -1;
+        if (version > 13) {
+            if (GizmoFileReadName(sfx_name) != 0) {
+                force.start_sfx_id = static_cast<i16>(GetSfxId(sfx_name));
+            }
+            if (GizmoFileReadName(sfx_name) != 0) {
+                force.loop_sfx_id = static_cast<i16>(GetSfxId(sfx_name));
+            }
+            if (GizmoFileReadName(sfx_name) != 0) {
+                force.stop_sfx_id = static_cast<i16>(GetSfxId(sfx_name));
+            }
+        }
+        if (version == 14) {
+            force.start_sfx_id = -1;
+            force.loop_sfx_id = -1;
+            force.stop_sfx_id = -1;
+        }
+
+        if ((force.config_flags & GIZFORCE_CONFIG_ALONG_SOCKET) != 0) {
+            GizForce_FindAlongSocket(&force);
+        }
+    }
+    return 1;
+}
+
+static void GizmoForce_Activate(GIZMO *gizmo, i32 activate) {
+    if (gizmo != NULL) {
+        GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
+        if (activate != 0) {
+            if (!force->progress_enabled) {
+                GameAnimSet_JumpToStart(force->anim_set);
+            }
+            force->state_destroyed_or_thrown = 0;
+            force->progress_enabled = 1;
+            force->progress_reverse_active = 0;
+            force->progress_animation_reversed = 0;
+            force->field_0x48 = 0.0f;
+            force->field_0x50 = 0.0f;
+            if ((force->config_flags & GIZFORCE_CONFIG_RESET_STATE_ON_ACTIVATE) != 0) {
+                force->runtime_reward_released = 0;
+            }
+            force->runtime_along_socket_hidden = 0;
+            force->runtime_offset_applied = 0;
+            force->runtime_force_range_complete = 0;
+            force->runtime_completion_released = 0;
+            GameAnimSet_EvaluateState(force->anim_set);
+            force->radius = 1.0f;
+            force->position = force->file_position;
+            GameAnimSet_GetCentreAndRadius(force->anim_set, &force->position, &force->radius, 2, 1, 1);
+        } else {
+            force->progress_enabled = 0;
+        }
+    }
+}
+
+static i32 GizForces_Hit(void *world_ptr, GIZFORCE_s *force, NUVEC *, i32, i32 player_index) {
+    if (!force->progress_visible)
+        return 0;
+    if (!force->progress_enabled)
+        return 0;
+    if (force->state_destroyed_or_thrown)
+        return 0;
+    if ((force->config_flags & GIZFORCE_CONFIG_HIT_TEST_TYPE_0) != 0) {
+        force->runtime_pending_completion = 1;
+    } else {
+        if ((force->config_flags & GIZFORCE_CONFIG_HIT_TEST_TYPE_1) == 0) {
+            return 0;
+        }
+        WORLDINFO_s *world = static_cast<WORLDINFO_s *>(world_ptr);
+        if (force->blowup_type != -1) {
+            if ((force->config_flags & GIZFORCE_CONFIG_BLOWUP_AT_ANIM_OBJECTS) != 0) {
+                for (GAMEANIMOBJ_s *object = force->anim_set->objects; object != NULL; object = object->next) {
+                    NUVEC *position = NuSpecialGetDrawPos(&object->special);
+                    if (position != NULL) {
+                        GizmoBlowUpTypeBlowUp(world, force->blowup_type, position);
+                    }
+                }
+            } else {
+                GizmoBlowUpTypeBlowUp(world, force->blowup_type, &force->position);
+            }
+        }
+        GameAnimSet_JumpToEnd(force->anim_set);
+        force->radius = 1.0f;
+        force->position = force->file_position;
+        GameAnimSet_GetCentreAndRadius(force->anim_set, &force->position, &force->radius, 2, 1, 1);
+        GameAnimSet_SetVisibility(force->anim_set, 0);
+        force->state_destroyed_or_thrown = 1;
+    }
+    if (player_index != -1 && Player[player_index]->apiobj.player_controlled) {
+        NewBuzz(Player[player_index]->pad_gamepad->pad, 0.1f, 0);
+    }
+    return 1;
+}
+
+static i32 GizForces_BoltHitPlat(void *world_ptr, void *data, BOLT *bolt, unsigned char *) {
+    GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
+    if (force_sys == NULL) {
+        return 0;
+    }
+    const i32 count = force_sys->hit_test_gizmo_count;
+    if (count == 0) {
+        return 0;
+    }
+    i32 index = 0;
+    do {
+        GIZFORCE_s *force = static_cast<GIZFORCE_s *>(force_sys->hit_test_gizmos[index]->object);
+        if ((force->progress_flags & GIZFORCE_PROGRESS_VISIBLE) != 0 && force->progress_enabled &&
+            (force->runtime_flags & GIZFORCE_RUNTIME_HAS_PLATFORM) != 0 && !force->state_destroyed_or_thrown) {
+            for (GAMEANIMOBJ_s *object = force->anim_set->objects; object != NULL; object = object->next) {
+                GIZFORCEANIMDATA_s *object_data = static_cast<GIZFORCEANIMDATA_s *>(object->object_data);
+                if (object_data->platform_id == bolt->hit_platform) {
+                    i32 damage = BoltType_FindByID(bolt->type_id, static_cast<WORLDINFO_s *>(world_ptr))->field_3c;
+                    i32 player_index = bolt->owner != NULL ? static_cast<i8>(bolt->owner->apiobj.field_0x27c) : -1;
+                    GizForces_Hit(world_ptr, force, &bolt->position, damage, player_index);
+                    return 1;
+                }
+            }
+        }
+    } while (++index < count);
+    return 0;
+}
+
+static i32 GizForces_BoltHit(void *world_ptr, void *data, void *object_ptr, NUVEC *points, i32 point_count,
+                             float radius, NUVEC *minimum, NUVEC *maximum, BOLT *bolt, u32 hit_type,
+                             unsigned char *hit_data) {
+    GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
+    if (force_sys == NULL) {
+        return 0;
+    }
+    GameObject_s *object = static_cast<GameObject_s *>(object_ptr);
+    GIZFORCE_s *nearest = NULL;
+    f32 nearest_distance = 1000000000.0f;
+    for (i32 index = 0; index < force_sys->hit_test_gizmo_count; ++index) {
+        GIZFORCE_s *force = static_cast<GIZFORCE_s *>(force_sys->hit_test_gizmos[index]->object);
+        if (!force->progress_visible)
+            continue;
+        if (!force->progress_enabled)
+            continue;
+        if (force->state_destroyed_or_thrown)
+            continue;
+        const NUVEC &position = force->position;
+        const f32 extent = force->radius;
+        if (position.x - extent > maximum->x || (minimum->x > position.x + extent) ||
+            position.z - extent > maximum->z || minimum->z > position.z + extent || position.y - extent > maximum->y ||
+            minimum->y > position.y + extent) {
+            continue;
+        }
+        for (i32 point = point_count - 1; point >= 0; --point) {
+            if (SphereSphereOverlap(&force->position, force->radius, &points[point], radius)) {
+                NUVEC *origin = object != NULL ? &object->apiobj.collision_position : &points[point];
+                f32 distance = NuVecDistSqr(origin, &force->position, NULL);
+                if (distance < nearest_distance) {
+                    nearest_distance = distance;
+                    nearest = force;
+                }
+                break;
+            }
+        }
+    }
+    if (nearest == NULL) {
+        return 0;
+    }
+
+    i32 damage = -1;
+    if (hit_type != 2 && hit_type != 7 && bolt != NULL) {
+        damage = BoltType_FindByID(bolt->type_id, WORLD)->field_3c;
+        if (Player_HasDoubleBoltDamage_FromBolt(bolt) != 0) {
+            damage *= 2;
+        }
+    }
+    // Retail recomputes the damage from the world-local bolt type, discarding the value above.
+    damage = BoltType_FindByID(bolt->type_id, static_cast<WORLDINFO_s *>(world_ptr))->field_3c;
+    i32 player_index = bolt->owner != NULL ? static_cast<i8>(bolt->owner->apiobj.field_0x27c) : -1;
+    if (GizForces_Hit(world_ptr, nearest, points, damage, player_index) != 0) {
+        if (object != NULL) {
+            NewRumble(object->pad_gamepad->pad, 0.4f, 0);
+            GameCam_HitJudder();
+        }
+    } else if (bolt != NULL) {
+        NUVEC direction;
+        NuVecSub(&direction, &nearest->position, &bolt->position);
+        NuVecNorm(&direction, &direction);
+        GameAudio_PlaySfx(0x29, &bolt->position, 0, 0);
+        Bolt_AddDeflectedBolt(bolt, &bolt->field_0xac, &direction, hit_data);
+    }
+    if (BoltSys->stop_targeting != NULL) {
+        BoltSys->stop_targeting(object, points);
+    }
+    return 1;
+}
+
+static void GizForces_StoreProgress(void *, void *data, void *progress_ptr) {
+    GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
+    GIZFORCEPROGRESS_s *progress = static_cast<GIZFORCEPROGRESS_s *>(progress_ptr);
+    if (progress == NULL) {
+        return;
+    }
+
+    // The stored snapshot initializes whole words in field order before
+    // packing live force and group state.
+#define CLEAR_FORCE_PROGRESS_FIELD(field, value)                                                                       \
+    progress->field[0] = value;                                                                                        \
+    progress->field[1] = value;                                                                                        \
+    progress->field[2] = value;                                                                                        \
+    progress->field[3] = value
+    CLEAR_FORCE_PROGRESS_FIELD(progress_flag_0, 0xffffffff);
+    CLEAR_FORCE_PROGRESS_FIELD(progress_flag_1, 0xffffffff);
+    CLEAR_FORCE_PROGRESS_FIELD(runtime_flag_1, 0);
+    CLEAR_FORCE_PROGRESS_FIELD(runtime_flag_3, 0);
+    CLEAR_FORCE_PROGRESS_FIELD(runtime_flag_6, 0);
+    CLEAR_FORCE_PROGRESS_FIELD(runtime_flag_7, 0);
+    CLEAR_FORCE_PROGRESS_FIELD(field_aa_flag_0, 0);
+#undef CLEAR_FORCE_PROGRESS_FIELD
+    for (i32 word = 0; word < 16; ++word) {
+        progress->group_member_words[word] = 0xffffffff;
+    }
+    GIZFORCE_s *force = force_sys->forces;
+    for (i32 index = 0; index < force_sys->count && index != GIZFORCE_PROGRESS_CAPACITY; ++index, ++force) {
+        const i32 word = index >> 5;
+        const u32 bit = 1u << (index & 31);
+        if (!force->progress_visible) {
+            progress->progress_flag_1[word] &= ~bit;
+        }
+        if (!force->progress_enabled) {
+            progress->progress_flag_0[word] &= ~bit;
+        }
+        if (force->runtime_reward_released) {
+            progress->runtime_flag_1[word] |= bit;
+        }
+        if (force->runtime_along_socket_hidden) {
+            progress->runtime_flag_3[word] |= bit;
+        }
+        if (force->runtime_completion_released) {
+            progress->runtime_flag_6[word] |= bit;
+        }
+        if (force->runtime_pending_completion) {
+            progress->runtime_flag_7[word] |= bit;
+        }
+        if (force->state_destroyed_or_thrown) {
+            progress->field_aa_flag_0[word] |= bit;
+        }
+    }
+
+    for (i32 group_index = 0; group_index < 8; group_index++) {
+        GIZFORCEGROUP_s *group = &force_sys->groups[group_index];
+        for (i32 member = 0; member < 8; member++) {
+            progress->group_members[group_index][member] =
+                member < group->count ? static_cast<i8>(group->forces[member] - force_sys->forces) : -1;
+        }
+    }
+}
+
+static void GizForces_Reset(void *world_ptr, void *data, void *progress_ptr) {
+    WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
+    GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
+    GIZFORCEPROGRESS_s *progress = static_cast<GIZFORCEPROGRESS_s *>(progress_ptr);
+    NUVEC offset;
+    memset(force_sys->groups, 0, sizeof(force_sys->groups));
+    GIZFORCE_s *force = force_sys->forces;
+    for (i32 index = 0; index < force_sys->count; ++index, ++force) {
+        force->field_0x3c = 0.0f;
+        force->progress_enabled = 1;
+        force->progress_visible = 1;
+        force->progress_group_member = 0;
+        force->progress_animation_reversed = 0;
+        force->runtime_has_platform = 0;
+        force->runtime_reward_released = 0;
+        force->runtime_along_socket_hidden = 0;
+        force->runtime_offset_applied = 0;
+        force->runtime_force_range_complete = 0;
+        force->runtime_completion_released = 0;
+        force->runtime_pending_completion = 0;
+        force->state_destroyed_or_thrown = 0;
+        force->state_reset_bits = 0;
+        force->animation_speed = 1.0f;
+        force->field_0x48 = 0.0f;
+        force->field_0x50 = 0.0f;
+
+        if (force->anim_set != NULL) {
+            for (GAMEANIMOBJ_s *object = force->anim_set->objects; object != NULL; object = object->next) {
+                GIZFORCEANIMDATA_s *object_data = static_cast<GIZFORCEANIMDATA_s *>(object->object_data);
+                object_data->platform_id = -1;
+                if (world->terrain == NULL || (object_data->flags & 1) != 0) {
+                    continue;
+                }
+                if (NuSpecialExistsFn(&object->special) != 0) {
+                    object_data->platform_id = FindPlatInst(NuSpecialGetInstanceix(&object->special));
+                    if (object_data->platform_id != -1) {
+                        force->runtime_has_platform = 1;
+                    }
+                }
+            }
+
+            force->room_id = world->current_gscn != NULL
+                                 ? static_cast<i16>(NuPortalWhichRoom(world->current_gscn, &force->file_position))
+                                 : -1;
+            GameAnimSet_SetOffset(force->anim_set, &v000);
+            force->radius = 1.0f;
+            force->position = force->file_position;
+            GameAnimSet_GetCentreAndRadius(force->anim_set, &force->position, &force->radius, 2, 1, 1);
+            GameAnimSet_EvaluateState(force->anim_set);
+        }
+
+        if (index < GIZFORCE_PROGRESS_CAPACITY && progress != NULL) {
+            const i32 word = index >> 5;
+            const u32 bit = 1u << (index & 31);
+            force->progress_visible = (progress->progress_flag_1[word] & bit) != 0;
+            force->progress_enabled = (progress->progress_flag_0[word] & bit) != 0;
+            force->runtime_reward_released = (progress->runtime_flag_1[word] & bit) != 0;
+            force->runtime_along_socket_hidden = (progress->runtime_flag_3[word] & bit) != 0;
+            force->runtime_completion_released = (progress->runtime_flag_6[word] & bit) != 0;
+            force->runtime_pending_completion = (progress->runtime_flag_7[word] & bit) != 0;
+            force->state_destroyed_or_thrown = (progress->field_aa_flag_0[word] & bit) != 0;
+        }
+
+        if (force->group_index >= 0 && force->group_index < 8) {
+            force->group = &force_sys->groups[force->group_index];
+            ++force->group->configured_count;
+        } else {
+            force->group = NULL;
+        }
+    }
+
+    if (progress != NULL) {
+        for (i32 group_index = 0; group_index < 8; ++group_index) {
+            for (i32 member = 0; member < 8; ++member) {
+                const u8 force_index = static_cast<u8>(progress->group_members[group_index][member]);
+                if (force_index >= force_sys->count) {
+                    continue;
+                }
+
+                GIZFORCE_s &force = force_sys->forces[force_index];
+                if (!force.progress_group_member) {
+                    if (force.group == NULL || force.group->count >= 8) {
+                        continue;
+                    }
+                    GizForce_AddToGroup(&force);
+                }
+
+                offset.x = 0.0f;
+                offset.y = GameAnimSet_GetCompletionRatio(force.anim_set) * force.group->combined_height;
+                offset.z = 0.0f;
+                GameAnimSet_SetOffset(force.anim_set, &offset);
+                force.radius = 1.0f;
+                force.position = force.file_position;
+                GameAnimSet_GetCentreAndRadius(force.anim_set, &force.position, &force.radius, 2, 1, 1);
+            }
+        }
+    }
+}
+
+void GizForce_ResetLOS(GameObject_s *object) {
+    if (object->gizforce_los_info != NULL) {
+        memset(object->gizforce_los_info, 0, sizeof(*object->gizforce_los_info));
+    }
+}
+
+void GizForceSFX_Configure(WORLDINFO_s *world, char *config) {
+    if (GizForceSFX_load_version > 15 || world == NULL || world->giz_force_sys == NULL ||
+        world->giz_force_sys->count == 0)
+        return;
+    GizForceSFX_worldinfo = world;
+    GizForceSFX_force = NULL;
+    nufpar_s *parser = NuFParCreateMem("ForceSFX", config, 0xffff);
+    if (parser == NULL)
+        return;
+    NuFParPushCom(parser, GizForceSFX_ConfigKeywords);
+    i32 inside = 0;
+    while (NuFParGetLine(parser)) {
+        while (NuFParGetWord(parser)) {
+            if (inside) {
+                inside = 0;
+                if (NuStrICmp(parser->word_buf, "forcesfx_end") != 0) {
+                    inside = 1;
+                    NuFParInterpretWord(parser);
+                }
+            } else {
+                inside = NuStrICmp(parser->word_buf, "forcesfx_start") == 0;
+            }
+        }
+    }
+    NuFParPopCom(parser);
+    NuFParDestroy(parser);
+}
+
+void GizForce_SetVisibility(GIZFORCE_s *force, i32 visibility) {
+    if (force != NULL) {
+        GameAnimSet_SetVisibility(force->anim_set, visibility);
+        force->progress_visible = visibility != 0;
+    }
+}
+
+static void GizmoForce_SetVisibility(GIZMO *gizmo, i32 visibility) {
+    if (gizmo != NULL) {
+        GizForce_SetVisibility(static_cast<GIZFORCE_s *>(gizmo->object), visibility);
+    }
+}
+
+void GizForce_PlayForwards(GIZFORCE_s *force) {
+    if (force == NULL) {
+        return;
+    }
+    if (!force->progress_animation_reversed) {
+        GameAnimSet_SetRepeating(force->anim_set, 0);
+        f32 speed = force->animation_speed;
+        if (force->animation_speed < 0.0f) {
+            GameAnimSet_Play(force->anim_set, speed * force->end_frame, 0);
+        } else {
+            GameAnimSet_Play(force->anim_set, speed * force->start_frame, 0);
+        }
+    } else {
+        GameAnimSet_SetRepeating(force->anim_set, 0);
+        if (force->animation_speed < 0.0f) {
+            GameAnimSet_Play(force->anim_set, -force->animation_speed * force->start_frame, 0);
+        } else {
+            GameAnimSet_Play(force->anim_set, -force->animation_speed * force->end_frame, 0);
+        }
+    }
+}
+
+void GizForce_PlayBackwards(GIZFORCE_s *force) {
+    if (force == NULL) {
+        return;
+    }
+    if (!force->progress_animation_reversed) {
+        GameAnimSet_SetRepeating(force->anim_set, 0);
+        if (force->animation_speed < 0.0f) {
+            GameAnimSet_Play(force->anim_set, -force->animation_speed * force->start_frame, 0);
+        } else {
+            GameAnimSet_Play(force->anim_set, -force->animation_speed * force->end_frame, 0);
+        }
+    } else {
+        GameAnimSet_SetRepeating(force->anim_set, 0);
+        if (force->animation_speed < 0.0f) {
+            GameAnimSet_Play(force->anim_set, force->animation_speed * force->end_frame, 0);
+        } else {
+            GameAnimSet_Play(force->anim_set, force->animation_speed * force->start_frame, 0);
+        }
+    }
+}
+
+static i32 GizmoForce_ActivateRev(GIZMO *gizmo, i32 activate, i32 flags) {
+    if (gizmo == NULL || gizmo->object == NULL) {
+        return 0;
+    }
+    GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
+    if ((flags & 1) != 0) {
+        i32 reverse_active = force->progress_reverse_active;
+        return activate != reverse_active;
+    }
+    if (activate != 0) {
+        GizForce_PlayBackwards(force);
+        force->progress_reverse_active = 1;
+        force->progress_enabled = 0;
+    } else {
+        GizForce_PlayForwards(force);
+        force->progress_reverse_active = 0;
+        force->progress_enabled = 1;
+    }
+    return 1;
+}
+
+i32 GizForce_UpdateHint(HINT_s *) {
+    for (i32 i = 0; i < 2; ++i) {
+        GameObject_s *object = Player[i];
+        if (object != NULL && (object->apiobj.flags_low & 0x80) != 0 && object->force_glow_timer > 0.0f &&
+            object->force_glow_object != NULL && object->force_glow_kind == 0)
+            return 1;
+    }
+    return 0;
+}
+
+i32 GizForce_StoodOnForce(GIZFORCE_s *force, GameObject_s *object) {
+    if (!force->runtime_has_platform || object->field_0x1078 == -1) {
+        return 0;
+    }
+    for (GAMEANIMOBJ_s *anim_object = force->anim_set->objects; anim_object != NULL; anim_object = anim_object->next) {
+        if (object->field_0x1078 == static_cast<GIZFORCEANIMDATA_s *>(anim_object->object_data)->platform_id) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+u16 GizForces_AngleToForce(nuvec_s *position, GIZFORCE_s *force) {
+    return NuAtan2D(force->position.x - position->x, force->position.z - position->z);
+}
+
+i32 GizForce_AnimComplete(GIZFORCE_s *force) {
+    if (force != NULL && force->anim_set != NULL) {
+        if (force->progress_animation_reversed) {
+            if (force->anim_set->state == GAMEANIMSET_STATE_AT_START) {
+                return 1;
+            }
+        } else {
+            if (force->anim_set->state == GAMEANIMSET_STATE_AT_END) {
+                return 1;
+            }
+        }
+        return 0;
+    }
+    return 1;
+}
+
+i32 GizForce_Complete(GIZFORCE_s *force) {
+    if ((force->config_flags & GIZFORCE_CONFIG_WAIT_FOR_FORCE_RANGE) != 0 ||
+        (force->force_range > 0.0f && !force->runtime_force_range_complete)) {
+        return 0;
+    }
+    if ((force->config_flags & GIZFORCE_CONFIG_ALONG_SOCKET) != 0 && !force->runtime_along_socket_hidden) {
+        return 0;
+    }
+    return GizForce_AnimComplete(force);
+}
+
+static i32 GizmoForce_GetOutput(GIZMO *gizmo, i32 output_index, i32 ignore_activation_state) {
+    GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
+    const bool active = (force->progress_visible || force->blowup_type != -1) && force->progress_enabled;
+    if (!active && ignore_activation_state == 0) {
+        return 0;
+    }
+
+    switch (output_index) {
+        case 0:
+            if (force->anim_set != NULL && force->anim_set->state == GAMEANIMSET_STATE_AT_END) {
+                return 1;
+            }
+            break;
+        case 1:
+            if (force->anim_set != NULL && force->anim_set->state != GAMEANIMSET_STATE_AT_START) {
+                return 1;
+            }
+            break;
+        case 2:
+            if (force->anim_set != NULL && force->anim_set->state == GAMEANIMSET_STATE_AT_START) {
+                return 1;
+            }
+            break;
+        case 3:
+            if (force->group != NULL && (force->group->field_0x24 & GIZFORCE_GROUP_STACK_COMPLETE) != 0) {
+                return 1;
+            }
+            break;
+        case 4:
+            if (force->group != NULL && (force->group->field_0x24 & GIZFORCE_GROUP_STACK_COMPLETE_IN_ORDER) != 0) {
+                return 1;
+            }
+            break;
+        case 5:
+            if (force->state_destroyed_or_thrown) {
+                return 1;
+            }
+            break;
+        case 6:
+            return GizForce_Complete(force);
+        case 7:
+            if (force->state_being_used) {
+                return 1;
+            }
+            break;
+    }
+    return 0;
 }
 
 static void GizForces_Update(void *world_ptr, void *data, float) {
@@ -608,1050 +1535,6 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
     }
 }
 
-static void GizForces_Draw(void *world_ptr, void *data, float) {
-    WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
-    GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
-    if (force_sys == NULL) {
-        return;
-    }
-
-    GIZFORCE_s *force = force_sys->forces;
-    for (i32 index = 0; index < force_sys->count; ++index, ++force) {
-        if (!force->progress_visible) {
-            continue;
-        }
-        if (!force->progress_draw_active) {
-            continue;
-        }
-        if (force->room_id >= 0 && world->rooms_visible_ptr[force->room_id] == 0) {
-            continue;
-        }
-
-        ResetShadowMapRendering();
-        if ((force->config_flags & GIZFORCE_CONFIG_DRAW_REFLECTION) != 0) {
-            GameAnimSet_DrawReflection(force->anim_set, 2, force->vertical_range, NULL);
-        }
-        if ((force->config_flags & GIZFORCE_CONFIG_CAST_SHADOW) == 0) {
-            EnableShadowMapRendering(0);
-        }
-        if ((force->config_flags & GIZFORCE_CONFIG_ALONG_SOCKET) != 0) {
-            if (!force->runtime_along_socket_hidden) {
-                continue;
-            }
-
-            GAMEANIMOBJ_s *anim_object = force->anim_set->objects;
-            if (anim_object == NULL) {
-                continue;
-            }
-            NUMTX *draw_matrix = NuSpecialGetDrawMtx(&anim_object->special);
-            NuSpecialDrawAt(&force->along_socket, draw_matrix);
-            if ((force->config_flags & GIZFORCE_CONFIG_DRAW_REFLECTION) != 0) {
-                NUMTXVU0 reflection_matrix;
-                if (MatrixReflection(draw_matrix, 2, draw_matrix->m31 + force->vertical_range,
-                                     WORLD->current_level->unknown_0cc, &reflection_matrix.mtx) == 0) {
-                    continue;
-                }
-                NuRndrStartReflectionRender(0);
-                NuSpecialDrawAt(&force->along_socket, &reflection_matrix.mtx);
-                NuRndrEndReflectionRender();
-            }
-        }
-    }
-    ResetShadowMapRendering();
-}
-
-static char *GizmoForce_GetGizmoName(GIZMO *gizmo) {
-    if (gizmo != NULL) {
-        GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
-        if (force != NULL) {
-            return force->name;
-        }
-    }
-    return NULL;
-}
-
-static i32 GizmoForce_GetOutput(GIZMO *gizmo, i32 output_index, i32 ignore_activation_state) {
-    GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
-    const bool active = (force->progress_visible || force->blowup_type != -1) && force->progress_enabled;
-    if (!active && ignore_activation_state == 0) {
-        return 0;
-    }
-
-    switch (output_index) {
-        case 0:
-            if (force->anim_set != NULL && force->anim_set->state == GAMEANIMSET_STATE_AT_END) {
-                return 1;
-            }
-            break;
-        case 1:
-            if (force->anim_set != NULL && force->anim_set->state != GAMEANIMSET_STATE_AT_START) {
-                return 1;
-            }
-            break;
-        case 2:
-            if (force->anim_set != NULL && force->anim_set->state == GAMEANIMSET_STATE_AT_START) {
-                return 1;
-            }
-            break;
-        case 3:
-            if (force->group != NULL && (force->group->field_0x24 & GIZFORCE_GROUP_STACK_COMPLETE) != 0) {
-                return 1;
-            }
-            break;
-        case 4:
-            if (force->group != NULL && (force->group->field_0x24 & GIZFORCE_GROUP_STACK_COMPLETE_IN_ORDER) != 0) {
-                return 1;
-            }
-            break;
-        case 5:
-            if (force->state_destroyed_or_thrown) {
-                return 1;
-            }
-            break;
-        case 6:
-            return GizForce_Complete(force);
-        case 7:
-            if (force->state_being_used) {
-                return 1;
-            }
-            break;
-    }
-    return 0;
-}
-
-static char *GizmoForce_GetOutputName(GIZMO *, i32 output_index) {
-    switch (output_index) {
-        case 0:
-            return const_cast<char *>("AtEnd");
-        case 1:
-            return const_cast<char *>("NotAtStart");
-        case 2:
-            return const_cast<char *>("AtStart");
-        case 3:
-            return const_cast<char *>("StackComplete");
-        case 4:
-            return const_cast<char *>("StackCompleteInOrder");
-        case 5:
-            return const_cast<char *>("Destroyed/Thrown");
-        case 6:
-            return const_cast<char *>("Complete");
-        case 7:
-            return const_cast<char *>("BeingUsed");
-        default:
-            return NULL;
-    }
-}
-
-static i32 GizmoForce_GetNumOutputs(GIZMO *) {
-    return 8;
-}
-
-static void GizmoForce_Activate(GIZMO *gizmo, i32 activate) {
-    if (gizmo != NULL) {
-        GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
-        if (activate != 0) {
-            if (!force->progress_enabled) {
-                GameAnimSet_JumpToStart(force->anim_set);
-            }
-            force->state_destroyed_or_thrown = 0;
-            force->progress_enabled = 1;
-            force->progress_reverse_active = 0;
-            force->progress_animation_reversed = 0;
-            force->field_0x48 = 0.0f;
-            force->field_0x50 = 0.0f;
-            if ((force->config_flags & GIZFORCE_CONFIG_RESET_STATE_ON_ACTIVATE) != 0) {
-                force->runtime_reward_released = 0;
-            }
-            force->runtime_along_socket_hidden = 0;
-            force->runtime_offset_applied = 0;
-            force->runtime_force_range_complete = 0;
-            force->runtime_completion_released = 0;
-            GameAnimSet_EvaluateState(force->anim_set);
-            force->radius = 1.0f;
-            force->position = force->file_position;
-            GameAnimSet_GetCentreAndRadius(force->anim_set, &force->position, &force->radius, 2, 1, 1);
-        } else {
-            force->progress_enabled = 0;
-        }
-    }
-}
-
-static i32 GizmoForce_ActivateRev(GIZMO *gizmo, i32 activate, i32 flags) {
-    if (gizmo == NULL || gizmo->object == NULL) {
-        return 0;
-    }
-    GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
-    if ((flags & 1) != 0) {
-        i32 reverse_active = force->progress_reverse_active;
-        return activate != reverse_active;
-    }
-    if (activate != 0) {
-        GizForce_PlayBackwards(force);
-        force->progress_reverse_active = 1;
-        force->progress_enabled = 0;
-    } else {
-        GizForce_PlayForwards(force);
-        force->progress_reverse_active = 0;
-        force->progress_enabled = 1;
-    }
-    return 1;
-}
-
-static void GizmoForce_SetVisibility(GIZMO *gizmo, i32 visibility) {
-    if (gizmo != NULL) {
-        GizForce_SetVisibility(static_cast<GIZFORCE_s *>(gizmo->object), visibility);
-    }
-}
-
-static NUVEC *GizmoForce_GetPos(GIZMO *gizmo) {
-    if (gizmo != NULL) {
-        GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
-        if (force != NULL) {
-            return &force->position;
-        }
-    }
-    return NULL;
-}
-
-static i32 GizForces_Hit(void *world_ptr, GIZFORCE_s *force, NUVEC *, i32, i32 player_index) {
-    if (!force->progress_visible)
-        return 0;
-    if (!force->progress_enabled)
-        return 0;
-    if (force->state_destroyed_or_thrown)
-        return 0;
-    if ((force->config_flags & GIZFORCE_CONFIG_HIT_TEST_TYPE_0) != 0) {
-        force->runtime_pending_completion = 1;
-    } else {
-        if ((force->config_flags & GIZFORCE_CONFIG_HIT_TEST_TYPE_1) == 0) {
-            return 0;
-        }
-        WORLDINFO_s *world = static_cast<WORLDINFO_s *>(world_ptr);
-        if (force->blowup_type != -1) {
-            if ((force->config_flags & GIZFORCE_CONFIG_BLOWUP_AT_ANIM_OBJECTS) != 0) {
-                for (GAMEANIMOBJ_s *object = force->anim_set->objects; object != NULL; object = object->next) {
-                    NUVEC *position = NuSpecialGetDrawPos(&object->special);
-                    if (position != NULL) {
-                        GizmoBlowUpTypeBlowUp(world, force->blowup_type, position);
-                    }
-                }
-            } else {
-                GizmoBlowUpTypeBlowUp(world, force->blowup_type, &force->position);
-            }
-        }
-        GameAnimSet_JumpToEnd(force->anim_set);
-        force->radius = 1.0f;
-        force->position = force->file_position;
-        GameAnimSet_GetCentreAndRadius(force->anim_set, &force->position, &force->radius, 2, 1, 1);
-        GameAnimSet_SetVisibility(force->anim_set, 0);
-        force->state_destroyed_or_thrown = 1;
-    }
-    if (player_index != -1 && Player[player_index]->apiobj.player_controlled) {
-        NewBuzz(Player[player_index]->pad_gamepad->pad, 0.1f, 0);
-    }
-    return 1;
-}
-
-static i32 GizForces_BoltHitPlat(void *world_ptr, void *data, BOLT *bolt, unsigned char *) {
-    GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
-    if (force_sys == NULL) {
-        return 0;
-    }
-    const i32 count = force_sys->hit_test_gizmo_count;
-    if (count == 0) {
-        return 0;
-    }
-    i32 index = 0;
-    do {
-        GIZFORCE_s *force = static_cast<GIZFORCE_s *>(force_sys->hit_test_gizmos[index]->object);
-        if ((force->progress_flags & GIZFORCE_PROGRESS_VISIBLE) != 0 && force->progress_enabled &&
-            (force->runtime_flags & GIZFORCE_RUNTIME_HAS_PLATFORM) != 0 && !force->state_destroyed_or_thrown) {
-            for (GAMEANIMOBJ_s *object = force->anim_set->objects; object != NULL; object = object->next) {
-                GIZFORCEANIMDATA_s *object_data = static_cast<GIZFORCEANIMDATA_s *>(object->object_data);
-                if (object_data->platform_id == bolt->hit_platform) {
-                    i32 damage = BoltType_FindByID(bolt->type_id, static_cast<WORLDINFO_s *>(world_ptr))->field_3c;
-                    i32 player_index = bolt->owner != NULL ? static_cast<i8>(bolt->owner->apiobj.field_0x27c) : -1;
-                    GizForces_Hit(world_ptr, force, &bolt->position, damage, player_index);
-                    return 1;
-                }
-            }
-        }
-    } while (++index < count);
-    return 0;
-}
-
-extern u16 TargetDeg_Near, TargetDeg_Mid, TargetDeg_Far;
-extern f32 TargetDist_Near2, TargetDist_Mid2;
-
-static i32 *GizForces_GetBestBoltTarget(GIZMOSET *set, float *result_distance, NUVEC *result_position,
-                                        NUVEC *result_velocity, void *object_ptr, NUVEC *position, NUVEC *direction,
-                                        float radius, float range_squared, i32 directional, i32 planar, i32 bolt_id) {
-    BOLTTYPE_s *bolt_type = BoltType_FindByID(bolt_id, WORLD);
-    u16 near_angle = TargetDeg_Near, mid_angle = TargetDeg_Mid, far_angle = TargetDeg_Far;
-    f32 near_distance = TargetDist_Near2, mid_distance = TargetDist_Mid2;
-    if (set == NULL) {
-        return NULL;
-    }
-    GIZFORCESYS_s *system = static_cast<GIZFORCESYS_s *>(set->unknown);
-    if (system == NULL) {
-        return NULL;
-    }
-    if (bolt_type == NULL) {
-        return NULL;
-    }
-
-    NUVEC aim = *direction;
-    const float min_x = position->x - radius;
-    const float min_z = position->z - radius;
-    const float max_x = position->x + radius;
-    const float max_z = position->z + radius;
-    if (directional != 0 && (bolt_type->field_60 & 0x20000) != 0) {
-        aim.y = 0.0f;
-        NuVecNorm(&aim, &aim);
-        system = static_cast<GIZFORCESYS_s *>(set->unknown);
-    }
-    if (system->hit_test_gizmo_count == 0) {
-        return NULL;
-    }
-
-    GameObject_s *object = static_cast<GameObject_s *>(object_ptr);
-    GIZMO *best = NULL, *previous = NULL;
-    i32 i = 0;
-    NUVEC *best_position = NULL, *previous_position = NULL;
-    float nearest_distance = 1000000000.0f;
-    do {
-        GIZMO *gizmo = system->hit_test_gizmos[i];
-        GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
-        if (!force->progress_visible)
-            continue;
-        if (!force->progress_enabled)
-            continue;
-        if (force->state_destroyed_or_thrown)
-            continue;
-        NUVEC *target_position = &force->position;
-        if (target_position->x < min_x || target_position->x > max_x || target_position->z < min_z ||
-            target_position->z > max_z) {
-            continue;
-        }
-
-        NUVEC delta;
-        float distance = planar != 0 ? NuVecXZDistSqr(target_position, position, &delta)
-                                     : NuVecDistSqr(target_position, position, &delta);
-        if (!(range_squared > distance)) {
-            continue;
-        }
-        if (directional == 0) {
-            NuVecRotateY(&aim, &v001, NuAtan2D(target_position->x - position->x, target_position->z - position->z));
-        }
-        if ((bolt_type->field_60 & 0x20000) != 0) {
-            delta.y = 0.0f;
-        }
-        NuVecNorm(&delta, &delta);
-        float dot = NuVecDot(&delta, &aim);
-        u16 angle;
-        if (near_distance > distance && directional != 0) {
-            angle = near_angle;
-        } else if (mid_distance > distance) {
-            angle = mid_angle;
-        } else {
-            angle = far_angle;
-        }
-        if (dot > NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff] && nearest_distance > distance) {
-            if (object != NULL && object->attack_target == gizmo) {
-                previous = gizmo;
-                previous_position = target_position;
-            } else {
-                nearest_distance = distance;
-                best = gizmo;
-                best_position = target_position;
-            }
-        }
-    } while (system->hit_test_gizmo_count > ++i);
-
-    if (best != NULL) {
-        *result_position = *best_position;
-        *result_distance = nearest_distance;
-        result_velocity->x = 0.0f;
-        result_velocity->y = 0.0f;
-        result_velocity->z = 0.0f;
-        return reinterpret_cast<i32 *>(best);
-    }
-    if (previous == NULL) {
-        return NULL;
-    }
-    *result_position = *previous_position;
-    *result_distance = 1000000000.0f;
-    result_velocity->x = 0.0f;
-    result_velocity->y = 0.0f;
-    result_velocity->z = 0.0f;
-    return reinterpret_cast<i32 *>(previous);
-}
-
-static i32 GizForces_BoltHit(void *world_ptr, void *data, void *object_ptr, NUVEC *points, i32 point_count,
-                             float radius, NUVEC *minimum, NUVEC *maximum, BOLT *bolt, u32 hit_type,
-                             unsigned char *hit_data) {
-    GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
-    if (force_sys == NULL) {
-        return 0;
-    }
-    GameObject_s *object = static_cast<GameObject_s *>(object_ptr);
-    GIZFORCE_s *nearest = NULL;
-    f32 nearest_distance = 1000000000.0f;
-    for (i32 index = 0; index < force_sys->hit_test_gizmo_count; ++index) {
-        GIZFORCE_s *force = static_cast<GIZFORCE_s *>(force_sys->hit_test_gizmos[index]->object);
-        if (!force->progress_visible)
-            continue;
-        if (!force->progress_enabled)
-            continue;
-        if (force->state_destroyed_or_thrown)
-            continue;
-        const NUVEC &position = force->position;
-        const f32 extent = force->radius;
-        if (position.x - extent > maximum->x || (minimum->x > position.x + extent) ||
-            position.z - extent > maximum->z || minimum->z > position.z + extent || position.y - extent > maximum->y ||
-            minimum->y > position.y + extent) {
-            continue;
-        }
-        for (i32 point = point_count - 1; point >= 0; --point) {
-            if (SphereSphereOverlap(&force->position, force->radius, &points[point], radius)) {
-                NUVEC *origin = object != NULL ? &object->apiobj.collision_position : &points[point];
-                f32 distance = NuVecDistSqr(origin, &force->position, NULL);
-                if (distance < nearest_distance) {
-                    nearest_distance = distance;
-                    nearest = force;
-                }
-                break;
-            }
-        }
-    }
-    if (nearest == NULL) {
-        return 0;
-    }
-
-    i32 damage = -1;
-    if (hit_type != 2 && hit_type != 7 && bolt != NULL) {
-        damage = BoltType_FindByID(bolt->type_id, WORLD)->field_3c;
-        if (Player_HasDoubleBoltDamage_FromBolt(bolt) != 0) {
-            damage *= 2;
-        }
-    }
-    // Retail recomputes the damage from the world-local bolt type, discarding the value above.
-    damage = BoltType_FindByID(bolt->type_id, static_cast<WORLDINFO_s *>(world_ptr))->field_3c;
-    i32 player_index = bolt->owner != NULL ? static_cast<i8>(bolt->owner->apiobj.field_0x27c) : -1;
-    if (GizForces_Hit(world_ptr, nearest, points, damage, player_index) != 0) {
-        if (object != NULL) {
-            NewRumble(object->pad_gamepad->pad, 0.4f, 0);
-            GameCam_HitJudder();
-        }
-    } else if (bolt != NULL) {
-        NUVEC direction;
-        NuVecSub(&direction, &nearest->position, &bolt->position);
-        NuVecNorm(&direction, &direction);
-        GameAudio_PlaySfx(0x29, &bolt->position, 0, 0);
-        Bolt_AddDeflectedBolt(bolt, &bolt->field_0xac, &direction, hit_data);
-    }
-    if (BoltSys->stop_targeting != NULL) {
-        BoltSys->stop_targeting(object, points);
-    }
-    return 1;
-}
-
-static void *GizForces_AllocateProgressData(VARIPTR *buffer, VARIPTR *buffer_end) {
-    return GizmoBufferAlloc(buffer, buffer_end, sizeof(GIZFORCEPROGRESS_s));
-}
-
-static void GizForces_ClearProgress(void *, void *progress_ptr) {
-    ClearForceProgress(static_cast<GIZFORCEPROGRESS_s *>(progress_ptr));
-}
-
-static void GizForces_StoreProgress(void *, void *data, void *progress_ptr) {
-    GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
-    GIZFORCEPROGRESS_s *progress = static_cast<GIZFORCEPROGRESS_s *>(progress_ptr);
-    if (progress == NULL) {
-        return;
-    }
-
-    // The stored snapshot initializes whole words in field order before
-    // packing live force and group state.
-#define CLEAR_FORCE_PROGRESS_FIELD(field, value)                                                                       \
-    progress->field[0] = value;                                                                                        \
-    progress->field[1] = value;                                                                                        \
-    progress->field[2] = value;                                                                                        \
-    progress->field[3] = value
-    CLEAR_FORCE_PROGRESS_FIELD(progress_flag_0, 0xffffffff);
-    CLEAR_FORCE_PROGRESS_FIELD(progress_flag_1, 0xffffffff);
-    CLEAR_FORCE_PROGRESS_FIELD(runtime_flag_1, 0);
-    CLEAR_FORCE_PROGRESS_FIELD(runtime_flag_3, 0);
-    CLEAR_FORCE_PROGRESS_FIELD(runtime_flag_6, 0);
-    CLEAR_FORCE_PROGRESS_FIELD(runtime_flag_7, 0);
-    CLEAR_FORCE_PROGRESS_FIELD(field_aa_flag_0, 0);
-#undef CLEAR_FORCE_PROGRESS_FIELD
-    for (i32 word = 0; word < 16; ++word) {
-        progress->group_member_words[word] = 0xffffffff;
-    }
-    GIZFORCE_s *force = force_sys->forces;
-    for (i32 index = 0; index < force_sys->count && index != GIZFORCE_PROGRESS_CAPACITY; ++index, ++force) {
-        const i32 word = index >> 5;
-        const u32 bit = 1u << (index & 31);
-        if (!force->progress_visible) {
-            progress->progress_flag_1[word] &= ~bit;
-        }
-        if (!force->progress_enabled) {
-            progress->progress_flag_0[word] &= ~bit;
-        }
-        if (force->runtime_reward_released) {
-            progress->runtime_flag_1[word] |= bit;
-        }
-        if (force->runtime_along_socket_hidden) {
-            progress->runtime_flag_3[word] |= bit;
-        }
-        if (force->runtime_completion_released) {
-            progress->runtime_flag_6[word] |= bit;
-        }
-        if (force->runtime_pending_completion) {
-            progress->runtime_flag_7[word] |= bit;
-        }
-        if (force->state_destroyed_or_thrown) {
-            progress->field_aa_flag_0[word] |= bit;
-        }
-    }
-
-    for (i32 group_index = 0; group_index < 8; group_index++) {
-        GIZFORCEGROUP_s *group = &force_sys->groups[group_index];
-        for (i32 member = 0; member < 8; member++) {
-            progress->group_members[group_index][member] =
-                member < group->count ? static_cast<i8>(group->forces[member] - force_sys->forces) : -1;
-        }
-    }
-}
-
-static void GizForces_Reset(void *world_ptr, void *data, void *progress_ptr) {
-    WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
-    GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
-    GIZFORCEPROGRESS_s *progress = static_cast<GIZFORCEPROGRESS_s *>(progress_ptr);
-    NUVEC offset;
-    memset(force_sys->groups, 0, sizeof(force_sys->groups));
-    GIZFORCE_s *force = force_sys->forces;
-    for (i32 index = 0; index < force_sys->count; ++index, ++force) {
-        force->field_0x3c = 0.0f;
-        force->progress_enabled = 1;
-        force->progress_visible = 1;
-        force->progress_group_member = 0;
-        force->progress_animation_reversed = 0;
-        force->runtime_has_platform = 0;
-        force->runtime_reward_released = 0;
-        force->runtime_along_socket_hidden = 0;
-        force->runtime_offset_applied = 0;
-        force->runtime_force_range_complete = 0;
-        force->runtime_completion_released = 0;
-        force->runtime_pending_completion = 0;
-        force->state_destroyed_or_thrown = 0;
-        force->state_reset_bits = 0;
-        force->animation_speed = 1.0f;
-        force->field_0x48 = 0.0f;
-        force->field_0x50 = 0.0f;
-
-        if (force->anim_set != NULL) {
-            for (GAMEANIMOBJ_s *object = force->anim_set->objects; object != NULL; object = object->next) {
-                GIZFORCEANIMDATA_s *object_data = static_cast<GIZFORCEANIMDATA_s *>(object->object_data);
-                object_data->platform_id = -1;
-                if (world->terrain == NULL || (object_data->flags & 1) != 0) {
-                    continue;
-                }
-                if (NuSpecialExistsFn(&object->special) != 0) {
-                    object_data->platform_id = FindPlatInst(NuSpecialGetInstanceix(&object->special));
-                    if (object_data->platform_id != -1) {
-                        force->runtime_has_platform = 1;
-                    }
-                }
-            }
-
-            force->room_id = world->current_gscn != NULL
-                                 ? static_cast<i16>(NuPortalWhichRoom(world->current_gscn, &force->file_position))
-                                 : -1;
-            GameAnimSet_SetOffset(force->anim_set, &v000);
-            force->radius = 1.0f;
-            force->position = force->file_position;
-            GameAnimSet_GetCentreAndRadius(force->anim_set, &force->position, &force->radius, 2, 1, 1);
-            GameAnimSet_EvaluateState(force->anim_set);
-        }
-
-        if (index < GIZFORCE_PROGRESS_CAPACITY && progress != NULL) {
-            const i32 word = index >> 5;
-            const u32 bit = 1u << (index & 31);
-            force->progress_visible = (progress->progress_flag_1[word] & bit) != 0;
-            force->progress_enabled = (progress->progress_flag_0[word] & bit) != 0;
-            force->runtime_reward_released = (progress->runtime_flag_1[word] & bit) != 0;
-            force->runtime_along_socket_hidden = (progress->runtime_flag_3[word] & bit) != 0;
-            force->runtime_completion_released = (progress->runtime_flag_6[word] & bit) != 0;
-            force->runtime_pending_completion = (progress->runtime_flag_7[word] & bit) != 0;
-            force->state_destroyed_or_thrown = (progress->field_aa_flag_0[word] & bit) != 0;
-        }
-
-        if (force->group_index >= 0 && force->group_index < 8) {
-            force->group = &force_sys->groups[force->group_index];
-            ++force->group->configured_count;
-        } else {
-            force->group = NULL;
-        }
-    }
-
-    if (progress != NULL) {
-        for (i32 group_index = 0; group_index < 8; ++group_index) {
-            for (i32 member = 0; member < 8; ++member) {
-                const u8 force_index = static_cast<u8>(progress->group_members[group_index][member]);
-                if (force_index >= force_sys->count) {
-                    continue;
-                }
-
-                GIZFORCE_s &force = force_sys->forces[force_index];
-                if (!force.progress_group_member) {
-                    if (force.group == NULL || force.group->count >= 8) {
-                        continue;
-                    }
-                    GizForce_AddToGroup(&force);
-                }
-
-                offset.x = 0.0f;
-                offset.y = GameAnimSet_GetCompletionRatio(force.anim_set) * force.group->combined_height;
-                offset.z = 0.0f;
-                GameAnimSet_SetOffset(force.anim_set, &offset);
-                force.radius = 1.0f;
-                force.position = force.file_position;
-                GameAnimSet_GetCentreAndRadius(force.anim_set, &force.position, &force.radius, 2, 1, 1);
-            }
-        }
-    }
-}
-
-static void *GizForces_ReserveBufferSpace(void *world_ptr) {
-    WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
-    GIZFORCESYS_s *force_sys =
-        static_cast<GIZFORCESYS_s *>(GameBufferAlloc(&world->giz_buffer, &world->unknown_0108, sizeof(GIZFORCESYS_s)));
-
-    force_sys->capacity = world->current_level->max_force;
-    force_sys->forces = static_cast<GIZFORCE_s *>(
-        GameBufferAlloc(&world->giz_buffer, &world->unknown_0108, force_sys->capacity * sizeof(GIZFORCE_s)));
-    force_sys->hit_test_gizmos = static_cast<GIZMO **>(
-        GameBufferAlloc(&world->giz_buffer, &world->unknown_0108, force_sys->capacity * sizeof(GIZMO *)));
-    force_sys->visible_forces = static_cast<GIZFORCE_s **>(
-        GameBufferAlloc(&world->giz_buffer, &world->unknown_0108, force_sys->capacity * sizeof(GIZFORCE_s *)));
-    force_sys->anim_pool =
-        GameAnimSet_CreateObjectPool(&world->giz_buffer, &world->unknown_0108, 8, world->current_level->max_force_objs);
-
-    for (i32 i = 0; i < force_sys->capacity; ++i) {
-        force_sys->forces[i].anim_set =
-            GameAnimSet_Create(&world->giz_buffer, &world->unknown_0108, force_sys->anim_pool, world->game_anim_sys);
-    }
-    world->giz_force_sys = force_sys;
-    return force_sys;
-}
-
-// Finds the "<prefix>b" special next to one of the force's animated objects.
-static void GizForce_FindAlongSocket(GIZFORCE_s *force) {
-    memset(&force->along_socket, 0, sizeof(force->along_socket));
-    if ((force->config_flags & GIZFORCE_CONFIG_ALONG_SOCKET) == 0) {
-        return;
-    }
-
-    for (GAMEANIMOBJ_s *object = force->anim_set->objects; object != NULL; object = object->next) {
-        char *special_name = NuSpecialGetName(&object->special);
-        if (special_name == NULL) {
-            continue;
-        }
-
-        char along_socket_name[64] = {};
-        for (i32 name_pos = 0; name_pos < 63; ++name_pos) {
-            const char c = special_name[name_pos];
-            along_socket_name[name_pos] = c;
-            if (c == '_' || special_name[name_pos + 1] == '\0') {
-                break;
-            }
-        }
-        NuStrCat(along_socket_name, const_cast<char *>("b"));
-        if (NuSpecialFind(object->special.scene, &force->along_socket, along_socket_name, 1) != 0) {
-            return;
-        }
-    }
-}
-
-static void GizForce_ReadCollisionMask(u8 version, GIZFORCE_s &force) {
-    force.collision_mask = static_cast<u8>(EdFileReadChar());
-    if (version == 11 && force.collision_mask != 0) {
-        force.collision_mask = static_cast<u8>(1u << (force.collision_mask - 1));
-    }
-}
-
-static i32 GizForces_Load(void *world_ptr, void *data) {
-    WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
-    GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
-    NUVEC unused_position;
-    char sfx_name[64];
-    char blowup_name[32];
-    const u8 version = static_cast<u8>(EdFileReadChar());
-    GizForceSFX_load_version = version;
-    force_sys->count = static_cast<u16>(EdFileReadShort());
-
-    GIZFORCE_s *force_ptr = force_sys->forces;
-    for (i32 index = 0; index < force_sys->count; ++index, ++force_ptr) {
-        GIZFORCE_s &force = *force_ptr;
-
-        EdFileRead(force.name, sizeof(force.name));
-        EdFileReadNuVec(&force.file_position);
-
-        if (version == 1) {
-            EdFileReadNuVec(&unused_position);
-            force.force_strength = EdFileReadFloat();
-            force.interaction_radius = EdFileReadFloat();
-            EdFileReadNuVec(&unused_position);
-            EdFileReadShort();
-            force.config_flags = static_cast<u32>(EdFileReadInt()) | GIZFORCE_CONFIG_LEGACY_ENABLED;
-            force.group_index = static_cast<i8>(EdFileReadChar());
-            force.activation_mode = static_cast<u8>(EdFileReadChar());
-            EdFileReadChar();
-        } else {
-            force.force_strength = EdFileReadFloat();
-            if (version > 7) {
-                force.force_range = EdFileReadFloat();
-            }
-            force.interaction_radius = EdFileReadFloat();
-            force.config_flags = static_cast<u32>(EdFileReadInt());
-            if (version > 12) {
-                force.group_index = static_cast<i8>(EdFileReadChar());
-                force.collision_mask = static_cast<u8>(EdFileReadChar());
-            } else {
-                force.config_flags |= GIZFORCE_CONFIG_LEGACY_ENABLED;
-                force.group_index = static_cast<i8>(EdFileReadChar());
-                if (version > 10) {
-                    GizForce_ReadCollisionMask(version, force);
-                }
-            }
-            force.activation_mode = static_cast<u8>(EdFileReadChar());
-        }
-
-        GizmoFileReadGameAnimSet(force.anim_set, world, edgizforce_ReadAnimSetData, version,
-                                 const_cast<char *>("GizForce"), force.name);
-        force.start_frame = EdFileReadFloat();
-        force.end_frame = EdFileReadFloat();
-
-        if (version > 5) {
-            force.effect_scale = EdFileReadFloat();
-        }
-        if (version > 6) {
-            force.horizontal_range = EdFileReadFloat();
-        } else {
-            force.horizontal_range = 1.0f;
-        }
-        if (version > 2) {
-            force.vertical_range = EdFileReadFloat();
-        }
-        force.blowup_type = -1;
-
-        if (version > 3) {
-            if (version == 4) {
-                force.blowup_type = EdFileReadShort();
-                force.pickup_count = EdFileReadShort();
-                force.pickup_rotation_x = EdFileReadShort();
-                force.pickup_rotation_y = EdFileReadShort();
-                EdFileReadNuVec(&force.effect_position);
-            } else {
-                const i32 name_length = static_cast<i8>(EdFileReadChar());
-                if (name_length != 0) {
-                    EdFileRead(blowup_name, name_length);
-                    force.blowup_type = static_cast<i16>(GizmoBlowupGetNameTableId(blowup_name));
-                    if (force.blowup_type != -1) {
-                        force.runtime_pending_blowup_type = 1;
-                    }
-                }
-                force.pickup_count = EdFileReadShort();
-                force.pickup_rotation_x = EdFileReadShort();
-                force.pickup_rotation_y = EdFileReadShort();
-                EdFileReadNuVec(&force.effect_position);
-            }
-        }
-
-        if (!(version > 9)) {
-            force.activation_radius =
-                world->area != NULL && (world->area->flags & AREAFLAG_VEHICLE_AREA) != 0 ? 12.0f : 1.75f;
-        } else {
-            force.activation_radius = EdFileReadFloat();
-        }
-
-        force.start_sfx_id = -1;
-        force.loop_sfx_id = -1;
-        force.stop_sfx_id = -1;
-        if (version > 13) {
-            if (GizmoFileReadName(sfx_name) != 0) {
-                force.start_sfx_id = static_cast<i16>(GetSfxId(sfx_name));
-            }
-            if (GizmoFileReadName(sfx_name) != 0) {
-                force.loop_sfx_id = static_cast<i16>(GetSfxId(sfx_name));
-            }
-            if (GizmoFileReadName(sfx_name) != 0) {
-                force.stop_sfx_id = static_cast<i16>(GetSfxId(sfx_name));
-            }
-        }
-        if (version == 14) {
-            force.start_sfx_id = -1;
-            force.loop_sfx_id = -1;
-            force.stop_sfx_id = -1;
-        }
-
-        if ((force.config_flags & GIZFORCE_CONFIG_ALONG_SOCKET) != 0) {
-            GizForce_FindAlongSocket(&force);
-        }
-    }
-    return 1;
-}
-
-static void GizForces_PostLoad(void *world_ptr, void *data) {
-    WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
-    GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
-    if (force_sys == NULL) {
-        return;
-    }
-
-    GIZFORCE_s *force = force_sys->forces;
-    for (i32 index = 0; index < force_sys->count; ++index, ++force) {
-        if (force->runtime_pending_blowup_type) {
-            force->blowup_type = static_cast<i16>(GizmoBlowupGetTypeFromNameTableId(world, force->blowup_type));
-            force->runtime_pending_blowup_type = 0;
-        }
-    }
-}
-
-static void GizForces_AddLevelSfx(void *, void *data, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx) {
-    GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
-    if (force_sys == NULL) {
-        return;
-    }
-    GIZFORCE_s *force = force_sys->forces;
-    for (i32 index = 0; index < force_sys->count; ++index, ++force) {
-        if (force->start_sfx_id != -1) {
-            AddLevelSfxFromId(force->start_sfx_id, sfx_ids, sfx_count, max_sfx);
-        }
-        if (force->loop_sfx_id != -1) {
-            AddLevelSfxFromId(force->loop_sfx_id, sfx_ids, sfx_count, max_sfx);
-        }
-        if (force->stop_sfx_id != -1) {
-            AddLevelSfxFromId(force->stop_sfx_id, sfx_ids, sfx_count, max_sfx);
-        }
-    }
-}
-
-ADDGIZMOTYPE *GizForce_RegisterGizmo(i32 type_id) {
-    static ADDGIZMOTYPE addtype;
-
-    addtype = Default_ADDGIZMOTYPE;
-    addtype.name = "GizForce";
-    addtype.prefix = "";
-    addtype.fns.unknown1 = 0xb0;
-    addtype.fns.get_max_gizmos_fn = GizForces_GetMaxGizmos;
-    addtype.fns.add_gizmos_fn = GizForces_AddGizmos;
-    addtype.fns.early_update_fn = NULL;
-    addtype.fns.late_update_fn = GizForces_Update;
-    addtype.fns.draw_fn = GizForces_Draw;
-    addtype.fns.panel_draw_fn = NULL;
-    addtype.fns.get_gizmo_name_fn = GizmoForce_GetGizmoName;
-    addtype.fns.get_output_fn = GizmoForce_GetOutput;
-    addtype.fns.get_output_name_fn = GizmoForce_GetOutputName;
-    addtype.fns.get_num_outputs_fn = GizmoForce_GetNumOutputs;
-    addtype.fns.activate_fn = GizmoForce_Activate;
-    addtype.fns.activate_rev_fn = GizmoForce_ActivateRev;
-    addtype.fns.set_visibility_fn = GizmoForce_SetVisibility;
-    addtype.fns.get_visibility_fn = NULL;
-    addtype.fns.get_pos_fn = GizmoForce_GetPos;
-    addtype.fns.using_special_fn = NULL;
-    addtype.fns.bolt_hit_plat_fn = GizForces_BoltHitPlat;
-    addtype.fns.get_best_bolt_target_fn = GizForces_GetBestBoltTarget;
-    addtype.fns.bolt_hit_fn = GizForces_BoltHit;
-    addtype.fns.allocate_progress_data_fn = GizForces_AllocateProgressData;
-    addtype.fns.clear_progress_fn = GizForces_ClearProgress;
-    addtype.fns.store_progress_fn = GizForces_StoreProgress;
-    addtype.fns.reset_fn = GizForces_Reset;
-    addtype.fns.reserve_buffer_space_fn = GizForces_ReserveBufferSpace;
-    addtype.fns.load_fn = GizForces_Load;
-    addtype.fns.post_load_fn = GizForces_PostLoad;
-    addtype.fns.add_level_sfx_fn = GizForces_AddLevelSfx;
-    force_gizmotype_id = type_id;
-
-    return &addtype;
-}
-
-namespace {
-    enum : u8 {
-        GIZFORCE_CHARACTER_CONTEXT = 8,
-    };
-}
-
-PART_s *GizForce_Throw(GameObject_s *object, GIZFORCE_s *force, float speed, float gravity, i32) {
-    static NUVEC darth_centre = {19.05f, 4.0f, -105.23f};
-    nuhspecial_s *special = &force->anim_set->objects->special;
-    NUMTX local_matrix;
-    NUMTX *matrix;
-    if (WORLD->current_level == MAULF_LDATA) {
-        NuMtxSetTranslation(&local_matrix, &darth_centre);
-        matrix = &local_matrix;
-    } else
-        matrix = NuSpecialGetMtx(special);
-    if (object == NULL || object->force_throw_target == NULL)
-        return NULL;
-    NUVEC velocity;
-    MakeThrowVector(&velocity, (NUVEC *)&matrix->m30, &object->force_throw_target->apiobj.collision_position, &v000,
-                    speed, gravity);
-    ADDPART_s params = Default_ADDPART;
-    params.matrix = matrix;
-    params.velocity = &velocity;
-    params.field_90 = object->apiobj.field_0x289;
-    params.field_40 = PartCollide_3D;
-    params.field_44 = PartKill_ForceThrow;
-    params.special = special;
-    params.gravity = gravity;
-    params.owner = object;
-    params.flags = 0xc39b;
-    params.time_step = FRAMETIME;
-    params.field_18 = 0.15f;
-    params.field_14 = 0.15f;
-    PART_s *part = AddPart(&params);
-    NewRumble(object->pad_gamepad->pad, 0.5f, 0);
-    PlaySfx("JForcePush", &object->apiobj.collision_position);
-    GameAnimSet_SetVisibility(force->anim_set, 0);
-    force->state_destroyed_or_thrown = 1;
-    return part;
-}
-
-i32 GizForce_Complete(GIZFORCE_s *force) {
-    if ((force->config_flags & GIZFORCE_CONFIG_WAIT_FOR_FORCE_RANGE) != 0 ||
-        (force->force_range > 0.0f && !force->runtime_force_range_complete)) {
-        return 0;
-    }
-    if ((force->config_flags & GIZFORCE_CONFIG_ALONG_SOCKET) != 0 && !force->runtime_along_socket_hidden) {
-        return 0;
-    }
-    return GizForce_AnimComplete(force);
-}
-
-void GizForce_ResetLOS(GameObject_s *object) {
-    if (object->gizforce_los_info != NULL) {
-        memset(object->gizforce_los_info, 0, sizeof(*object->gizforce_los_info));
-    }
-}
-
-i32 GizForce_UpdateHint(HINT_s *) {
-    for (i32 i = 0; i < 2; ++i) {
-        GameObject_s *object = Player[i];
-        if (object != NULL && (object->apiobj.flags_low & 0x80) != 0 && object->force_glow_timer > 0.0f &&
-            object->force_glow_object != NULL && object->force_glow_kind == 0)
-            return 1;
-    }
-    return 0;
-}
-
-GIZFORCE_s *GizForce_FindByName(GIZFORCESYS_s *force_sys, char *name) {
-    GIZFORCE_s *force = NULL;
-    if (name != NULL && force_sys != NULL) {
-        force = force_sys->forces;
-        for (i32 index = 0; index < force_sys->count; ++index, ++force) {
-            if (NuStrICmp(force->name, name) == 0) {
-                return force;
-            }
-        }
-    }
-    return force;
-}
-
-GIZFORCE_s *GizForces_FindForce(WORLDINFO_s *world, char *name) {
-    GIZMO *gizmo = GizmoFindByName(world->gizmo_sys, force_gizmotype_id, name);
-    return gizmo != NULL ? static_cast<GIZFORCE_s *>(gizmo->object) : NULL;
-}
-
-i32 GizForce_AnimComplete(GIZFORCE_s *force) {
-    if (force != NULL && force->anim_set != NULL) {
-        if (force->progress_animation_reversed) {
-            if (force->anim_set->state == GAMEANIMSET_STATE_AT_START) {
-                return 1;
-            }
-        } else {
-            if (force->anim_set->state == GAMEANIMSET_STATE_AT_END) {
-                return 1;
-            }
-        }
-        return 0;
-    }
-    return 1;
-}
-
-void GizForce_PlayForwards(GIZFORCE_s *force) {
-    if (force == NULL) {
-        return;
-    }
-    if (!force->progress_animation_reversed) {
-        GameAnimSet_SetRepeating(force->anim_set, 0);
-        f32 speed = force->animation_speed;
-        if (force->animation_speed < 0.0f) {
-            GameAnimSet_Play(force->anim_set, speed * force->end_frame, 0);
-        } else {
-            GameAnimSet_Play(force->anim_set, speed * force->start_frame, 0);
-        }
-    } else {
-        GameAnimSet_SetRepeating(force->anim_set, 0);
-        if (force->animation_speed < 0.0f) {
-            GameAnimSet_Play(force->anim_set, -force->animation_speed * force->start_frame, 0);
-        } else {
-            GameAnimSet_Play(force->anim_set, -force->animation_speed * force->end_frame, 0);
-        }
-    }
-}
-
-i32 GizForce_StoodOnForce(GIZFORCE_s *force, GameObject_s *object) {
-    if (!force->runtime_has_platform || object->field_0x1078 == -1) {
-        return 0;
-    }
-    for (GAMEANIMOBJ_s *anim_object = force->anim_set->objects; anim_object != NULL; anim_object = anim_object->next) {
-        if (object->field_0x1078 == static_cast<GIZFORCEANIMDATA_s *>(anim_object->object_data)->platform_id) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-void GizForce_PlayBackwards(GIZFORCE_s *force) {
-    if (force == NULL) {
-        return;
-    }
-    if (!force->progress_animation_reversed) {
-        GameAnimSet_SetRepeating(force->anim_set, 0);
-        if (force->animation_speed < 0.0f) {
-            GameAnimSet_Play(force->anim_set, -force->animation_speed * force->start_frame, 0);
-        } else {
-            GameAnimSet_Play(force->anim_set, -force->animation_speed * force->end_frame, 0);
-        }
-    } else {
-        GameAnimSet_SetRepeating(force->anim_set, 0);
-        if (force->animation_speed < 0.0f) {
-            GameAnimSet_Play(force->anim_set, force->animation_speed * force->end_frame, 0);
-        } else {
-            GameAnimSet_Play(force->anim_set, force->animation_speed * force->start_frame, 0);
-        }
-    }
-}
-
-void GizForce_SetVisibility(GIZFORCE_s *force, i32 visibility) {
-    if (force != NULL) {
-        GameAnimSet_SetVisibility(force->anim_set, visibility);
-        force->progress_visible = visibility != 0;
-    }
-}
-
-u16 GizForces_AngleToForce(nuvec_s *position, GIZFORCE_s *force) {
-    return NuAtan2D(force->position.x - position->x, force->position.z - position->z);
-}
-
-i32 GizForce_GameObjUsingForce(GameObject_s *object, GIZFORCE_s *force) {
-    return force != NULL && object != NULL && object->field_0x7a5 == GIZFORCE_CHARACTER_CONTEXT &&
-           object->gizforce_target == force;
-}
-
 i32 GizForce_FindBestForceTarget(GIZFORCESYS_s *force_sys, GameObject_s *object) {
     NUVEC direction;
     struct ForceTarget {
@@ -1799,3 +1682,126 @@ i32 GizForce_FindBestForceTarget(GIZFORCESYS_s *force_sys, GameObject_s *object)
     }
     return 0;
 }
+
+i32 GizForce_GameObjUsingForce(GameObject_s *object, GIZFORCE_s *force) {
+    return force != NULL && object != NULL && object->field_0x7a5 == GIZFORCE_CHARACTER_CONTEXT &&
+           object->gizforce_target == force;
+}
+
+PART_s *GizForce_Throw(GameObject_s *object, GIZFORCE_s *force, float speed, float gravity, i32) {
+    static NUVEC darth_centre = {19.05f, 4.0f, -105.23f};
+    nuhspecial_s *special = &force->anim_set->objects->special;
+    NUMTX local_matrix;
+    NUMTX *matrix;
+    if (WORLD->current_level == MAULF_LDATA) {
+        NuMtxSetTranslation(&local_matrix, &darth_centre);
+        matrix = &local_matrix;
+    } else
+        matrix = NuSpecialGetMtx(special);
+    if (object == NULL || object->force_throw_target == NULL)
+        return NULL;
+    NUVEC velocity;
+    MakeThrowVector(&velocity, (NUVEC *)&matrix->m30, &object->force_throw_target->apiobj.collision_position, &v000,
+                    speed, gravity);
+    ADDPART_s params = Default_ADDPART;
+    params.matrix = matrix;
+    params.velocity = &velocity;
+    params.field_90 = object->apiobj.field_0x289;
+    params.field_40 = PartCollide_3D;
+    params.field_44 = PartKill_ForceThrow;
+    params.special = special;
+    params.gravity = gravity;
+    params.owner = object;
+    params.flags = 0xc39b;
+    params.time_step = FRAMETIME;
+    params.field_18 = 0.15f;
+    params.field_14 = 0.15f;
+    PART_s *part = AddPart(&params);
+    NewRumble(object->pad_gamepad->pad, 0.5f, 0);
+    PlaySfx("JForcePush", &object->apiobj.collision_position);
+    GameAnimSet_SetVisibility(force->anim_set, 0);
+    force->state_destroyed_or_thrown = 1;
+    return part;
+}
+
+GIZFORCE_s *GizForce_FindByName(GIZFORCESYS_s *force_sys, char *name) {
+    GIZFORCE_s *force = NULL;
+    if (name != NULL && force_sys != NULL) {
+        force = force_sys->forces;
+        for (i32 index = 0; index < force_sys->count; ++index, ++force) {
+            if (NuStrICmp(force->name, name) == 0) {
+                return force;
+            }
+        }
+    }
+    return force;
+}
+
+GIZFORCE_s *GizForces_FindForce(WORLDINFO_s *world, char *name) {
+    GIZMO *gizmo = GizmoFindByName(world->gizmo_sys, force_gizmotype_id, name);
+    return gizmo != NULL ? static_cast<GIZFORCE_s *>(gizmo->object) : NULL;
+}
+
+u32 GizForce_TotalScore(void *world) {
+    GIZFORCESYS_s *system = static_cast<WORLDINFO_s *>(world)->giz_force_sys;
+    u32 total = 0;
+    if (system != NULL) {
+        GIZFORCE_s *item = system->forces;
+        if (item != NULL) {
+            for (i32 i = 0; i < system->count; ++i, ++item)
+                total += item->completion_score;
+        }
+    }
+    return total;
+}
+
+MechObjectInterface *GIZFORCE_s::GetMechObjectInterface() {
+    if (mech_object_interface == NULL)
+        new GizForceObjectInterface(*this);
+    return mech_object_interface;
+}
+
+void GIZFORCE_s::ClearMechObjectInterface() {
+    if (mech_object_interface != NULL)
+        delete mech_object_interface;
+}
+
+ADDGIZMOTYPE *GizForce_RegisterGizmo(i32 type_id) {
+    static ADDGIZMOTYPE addtype;
+
+    addtype = Default_ADDGIZMOTYPE;
+    addtype.name = "GizForce";
+    addtype.prefix = "";
+    addtype.fns.unknown1 = 0xb0;
+    addtype.fns.get_max_gizmos_fn = GizForces_GetMaxGizmos;
+    addtype.fns.add_gizmos_fn = GizForces_AddGizmos;
+    addtype.fns.early_update_fn = NULL;
+    addtype.fns.late_update_fn = GizForces_Update;
+    addtype.fns.draw_fn = GizForces_Draw;
+    addtype.fns.panel_draw_fn = NULL;
+    addtype.fns.get_gizmo_name_fn = GizmoForce_GetGizmoName;
+    addtype.fns.get_output_fn = GizmoForce_GetOutput;
+    addtype.fns.get_output_name_fn = GizmoForce_GetOutputName;
+    addtype.fns.get_num_outputs_fn = GizmoForce_GetNumOutputs;
+    addtype.fns.activate_fn = GizmoForce_Activate;
+    addtype.fns.activate_rev_fn = GizmoForce_ActivateRev;
+    addtype.fns.set_visibility_fn = GizmoForce_SetVisibility;
+    addtype.fns.get_visibility_fn = NULL;
+    addtype.fns.get_pos_fn = GizmoForce_GetPos;
+    addtype.fns.using_special_fn = NULL;
+    addtype.fns.bolt_hit_plat_fn = GizForces_BoltHitPlat;
+    addtype.fns.get_best_bolt_target_fn = GizForces_GetBestBoltTarget;
+    addtype.fns.bolt_hit_fn = GizForces_BoltHit;
+    addtype.fns.allocate_progress_data_fn = GizForces_AllocateProgressData;
+    addtype.fns.clear_progress_fn = GizForces_ClearProgress;
+    addtype.fns.store_progress_fn = GizForces_StoreProgress;
+    addtype.fns.reset_fn = GizForces_Reset;
+    addtype.fns.reserve_buffer_space_fn = GizForces_ReserveBufferSpace;
+    addtype.fns.load_fn = GizForces_Load;
+    addtype.fns.post_load_fn = GizForces_PostLoad;
+    addtype.fns.add_level_sfx_fn = GizForces_AddLevelSfx;
+    force_gizmotype_id = type_id;
+
+    return &addtype;
+}
+
