@@ -2672,7 +2672,6 @@ void TerrainPlayer(GameObject_s *object) {
               object->character_context != 0x0b && object->character_context != 0x1e);
         api.field_0x1f8 = (api.field_0x1f8 & ~4u) | (perform_motion ? 0u : 4u);
         object->field_0x1084 = 0;
-        NUVEC incoming_velocity = api.velocity;
         const u8 integration_flags = object->field_0xe20;
         // Original 0x102952/0x102bfb carries this byte through the call-free
         // integration selection before setting its terrain-update bit.
@@ -2709,6 +2708,7 @@ void TerrainPlayer(GameObject_s *object) {
                 const i32 object_index =
                     static_cast<u32>(reinterpret_cast<uintptr_t>(object) - reinterpret_cast<uintptr_t>(Obj)) /
                     sizeof(GameObject_s);
+                NUVEC incoming_velocity = api.velocity;
                 position = api.position;
                 position.y += lower_bound;
 

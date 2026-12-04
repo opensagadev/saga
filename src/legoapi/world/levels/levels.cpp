@@ -2122,7 +2122,7 @@ void LoadAreaCharacters() {
             if (AreaDataLoaded != 0 && !character_load_active) {
                 if (LoadWait > 0.0f && (!(LoadTime < 45.0f) || skip_text_scroll)) {
                     LoadWait -= FRAMETIME;
-                    if (!(LoadWait >= 0.0f)) {
+                    if (LoadWait < 0.0f) {
                         LoadWait = 0.0f;
                     }
                 }
@@ -2212,7 +2212,7 @@ void LoadAreaCharacters() {
                     if (!(second_time <= 0.0f) && second_time < icon_end_time) {
                         f32 alpha = 1.0f;
                         f32 x = second_x;
-                        if (!(second_time >= 0.6f)) {
+                        if (second_time < 0.6f) {
                             const f32 progress = second_time / 0.6f;
                             const i32 angle = static_cast<i32>(progress * 16384.0f);
                             x = NuTrigTable[(angle >> 1) & 0x7fff] * -0.3f + icon_travel;
