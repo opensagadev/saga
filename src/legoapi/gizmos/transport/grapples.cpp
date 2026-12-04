@@ -32,6 +32,7 @@
 #include "legoapi/items/objects/gameobjects.h"
 #include "legoapi/render/core/terrain.h"
 #include "legoapi/render/light/shadow.h"
+#include "nu2api/numath/nuvu0.h"
 
 extern "C" i32 editor_active;
 
@@ -298,7 +299,7 @@ static void Grapples_DrawList(WORLDINFO *world, GRAPPLE *grapples, i32 grapple_c
     f32 distance_squared;
     NURND_VERTEX3D vertices[2];
     GameObject_s *nearest_player = NULL;
-    NUMTX_ALIGNED16 matrix;
+    NUMTXVU0 matrix;
     if (!(grapples != NULL && world != NULL)) {
         return;
     }
@@ -311,10 +312,10 @@ static void Grapples_DrawList(WORLDINFO *world, GRAPPLE *grapples, i32 grapple_c
 
         if (NuSpecialExistsFn(&grapple->display_special) == 0 && LEGOOBJ_GRAPPLE_HOOK != -1 &&
             world->lev_objs[LEGOOBJ_GRAPPLE_HOOK].active != 0) {
-            NuMtxSetRotationX(&matrix, grapple->x_rotation);
-            NuMtxRotateY(&matrix, grapple->y_rotation);
-            NuMtxTranslate(&matrix, &grapple->position);
-            NuSpecialDrawAt(&world->lev_objs[LEGOOBJ_GRAPPLE_HOOK].special, &matrix);
+            NuMtxSetRotationX(&matrix.mtx, grapple->x_rotation);
+            NuMtxRotateY(&matrix.mtx, grapple->y_rotation);
+            NuMtxTranslate(&matrix.mtx, &grapple->position);
+            NuSpecialDrawAt(&world->lev_objs[LEGOOBJ_GRAPPLE_HOOK].special, &matrix.mtx);
         }
 
         if (!grapple->active) {
@@ -334,15 +335,15 @@ static void Grapples_DrawList(WORLDINFO *world, GRAPPLE *grapples, i32 grapple_c
                 continue;
             }
 
-            NuMtxSetRotationY(&matrix, target_rotation);
+            NuMtxSetRotationY(&matrix.mtx, target_rotation);
             if (grapple->ground_z_rotation != 0) {
-                NuMtxRotateZ(&matrix, grapple->ground_z_rotation);
+                NuMtxRotateZ(&matrix.mtx, grapple->ground_z_rotation);
             }
             if (grapple->ground_x_rotation != 0) {
-                NuMtxRotateX(&matrix, grapple->ground_x_rotation);
+                NuMtxRotateX(&matrix.mtx, grapple->ground_x_rotation);
             }
-            NuMtxScaleU(&matrix, 0.8f);
-            NuMtxTranslate(&matrix, &grapple->ground_position);
+            NuMtxScaleU(&matrix.mtx, 0.8f);
+            NuMtxTranslate(&matrix.mtx, &grapple->ground_position);
 
             f32 alpha = target_alpha;
             if (editor_active == 0) {
@@ -356,7 +357,7 @@ static void Grapples_DrawList(WORLDINFO *world, GRAPPLE *grapples, i32 grapple_c
             }
 
             if (alpha > 0.0f) {
-                NuSpecialDrawAtAlpha(&world->lev_objs[LEGOOBJ_FLOORTARGET].special, &matrix, alpha);
+                NuSpecialDrawAtAlpha(&world->lev_objs[LEGOOBJ_FLOORTARGET].special, &matrix.mtx, alpha);
             }
         }
     }

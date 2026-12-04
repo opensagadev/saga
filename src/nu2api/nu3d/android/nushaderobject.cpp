@@ -519,11 +519,6 @@ f32 clampBias(f32 bias) {
     return 15.96875f < bias ? 15.96875f : bias;
 }
 
-static char g_clzTable[] = {
-    0, 31, 9, 30, 3, 8,  18, 29, 2,  5,  7,  14, 12, 17, 22, 28,
-    1, 10, 4, 19, 6, 15, 13, 23, 11, 20, 16, 24, 21, 25, 26, 27,
-};
-
 static u32 ShaderCountLeadingZeros(u32 value) {
     value |= value >> 1;
     value |= value >> 2;
@@ -824,21 +819,26 @@ static u32 TextureUnit(const GLSLParameter &parameter) {
     return static_cast<u16>(parameter.location) & 0x7ff;
 }
 
-// Returns the first semantic >= start whose usage bit is set, or 128 if none.
-static inline u32 NextUsedSemantic(const NUSHADERUSAGEMASK *usage, u32 start) {
-    u32 word = start >> 5;
-    u32 shift = start & 31;
-    u32 bits = usage->semantics[word++] >> shift;
-    while (!bits) {
-        bits = usage->semantics[word++];
-        start += 32 - shift;
-        shift = 0;
-        if (word == 4) {
-            return 128;
+// Walks the set bits of a shader usage mask.
+struct UsedSemanticFinder {
+    const NUSHADERUSAGEMASK *usage;
+
+    // Returns the first semantic >= start whose usage bit is set, or 128 if none.
+    u32 Next(u32 start) const {
+        u32 word = start >> 5;
+        u32 shift = start & 31;
+        u32 bits = usage->semantics[word++] >> shift;
+        while (!bits) {
+            bits = usage->semantics[word++];
+            start += 32 - shift;
+            shift = 0;
+            if (word == 4) {
+                return 128;
+            }
         }
+        return start + static_cast<u32>(__builtin_ctz(bits));
     }
-    return start + static_cast<u32>(__builtin_ctz(bits));
-}
+};
 
 extern "C" void NuShaderObjectGLSLSetupMaterial(NUSHADEROBJECT *shader, struct numtl_s *mtl) {
 
@@ -977,8 +977,8 @@ extern "C" void NuShaderObjectGLSLSetupMaterial(NUSHADEROBJECT *shader, struct n
         // matrices and the current light state.  Use the locations and setter
         // classes recorded by NuShaderObjectGLSLProbeSemantics rather than
         // looking up a hand-picked set of generated GLSL names.
-        for (u32 semantic = NextUsedSemantic(usage, 0x35); semantic <= 0x59;
-             semantic = NextUsedSemantic(usage, semantic + 1)) {
+        const UsedSemanticFinder finder = {usage};
+        for (u32 semantic = finder.Next(0x35); semantic <= 0x59; semantic = finder.Next(semantic + 1)) {
 
             GLSLParameter &parameter = shader->parameters[semantic];
 

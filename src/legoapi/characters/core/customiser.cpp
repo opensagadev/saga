@@ -24,6 +24,7 @@
 #include "nu2api/nufile/nufpar.h"
 #include "nu2api/nuplatform/nuplatform.h"
 #include <string.h>
+#include "nu2api/numath/nuvu0.h"
 
 DECOMP_ASSERT(sizeof(CUSTOMPIECERESOURCE) == 0x20, "CUSTOMPIECERESOURCE size");
 DECOMP_ASSERT(offsetof(CUSTOMPIECERESOURCE, texture_id) == 0x14, "Customiser texture offset");
@@ -77,7 +78,7 @@ void Customiser_SetAnimsToLoad(CUSTOMISER *customiser, i32 enabled) {
     }
 
     for (i32 character = 0; character < 2; ++character) {
-        CHARACTERANIM_s *animation = CDataList[customiser->character_ids[character]].animations;
+        ANIMLIST_s *animation = CDataList[customiser->character_ids[character]].animations;
         if (animation == NULL) {
             continue;
         }
@@ -143,8 +144,8 @@ i32 Customiser_NextPieceLeft(CUSTOMISER *customiser, i32 index, i32 count, i32 u
 }
 
 void Customiser_DrawAccessories(CUSTOMISER *customiser, GameObject_s *object, numtx_s *matrices) {
-    NUMTX reflection;
-    NUMTX matrix;
+    NUMTXVU0 reflection;
+    NUMTXVU0 matrix;
     const i32 joint = object->apiobj.character_data->player_config->helmet_locator;
     if (customiser != NULL && joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
         const i32 side = object->id != customiser->character_ids[0];
@@ -165,14 +166,14 @@ void Customiser_DrawAccessories(CUSTOMISER *customiser, GameObject_s *object, nu
                 continue;
 
             if (matrices != NULL)
-                matrix = matrices[joint];
+                matrix.mtx = matrices[joint];
             else
-                matrix = object->joint_matrices[joint];
-            NuSpecialDrawAt(special, &matrix);
-            if (object->field_0x1088 != 0 && MatrixReflection(&matrix, object->field_0x1087, object->field_0x1020,
-                                                              WORLD->current_level->unknown_0cc, &reflection)) {
+                matrix.mtx = object->joint_matrices[joint];
+            NuSpecialDrawAt(special, &matrix.mtx);
+            if (object->field_0x1088 != 0 && MatrixReflection(&matrix.mtx, object->field_0x1087, object->field_0x1020,
+                                                              WORLD->current_level->unknown_0cc, &reflection.mtx)) {
                 NuRndrStartReflectionRender(0);
-                NuSpecialDrawAt(special, &reflection);
+                NuSpecialDrawAt(special, &reflection.mtx);
                 NuRndrEndReflectionRender();
             }
         }

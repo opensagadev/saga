@@ -380,7 +380,6 @@ struct ADDGAMEMSG {
 DECOMP_ASSERT(sizeof(ADDGAMEMSG) == 0x50, "ADDGAMEMSG size");
 DECOMP_ASSERT(offsetof(ADDGAMEMSG, special) == 0x28, "game message special offset");
 DECOMP_ASSERT(offsetof(ADDGAMEMSG, tick_fn) == 0x3c, "game message tick callback offset");
-typedef ADDGAMEMSG ADDGAMEMSG_ALIGNED16 __attribute__((aligned(16)));
 struct PARTLIGHTSOURCE_s {
     u8 reserved_00[0x78];
     NUVEC values[7];
@@ -428,7 +427,6 @@ struct ADDPART_s {
     u8 field_c5[3];
 };
 DECOMP_ASSERT(sizeof(ADDPART_s) == 0xc8, "ADDPART_s ABI");
-typedef ADDPART_s ADDPART_ALIGNED16 __attribute__((aligned(16)));
 DECOMP_ASSERT(offsetof(ADDPART_s, matrix) == 0x00, "ADDPART matrix offset");
 DECOMP_ASSERT(offsetof(ADDPART_s, velocity) == 0x08, "ADDPART velocity offset");
 DECOMP_ASSERT(offsetof(ADDPART_s, field_14) == 0x14, "ADDPART field_14 offset");
@@ -3032,7 +3030,7 @@ DECOMP_ASSERT(sizeof(debris_sound_s) == 0xc, "debris_sound_s ABI");
 struct debinftype {
     char name[16];               // 0x000
     u8 category;                 // 0x010
-    u8 page;                     // 0x011
+    i8 page;                     // 0x011
     u8 cutscene_only;            // 0x012
     u8 disabled;                 // 0x013
     i16 max_particles;           // 0x014
@@ -3600,7 +3598,14 @@ struct edpp_particle_s {
     i16 render_priority;
     i8 dynamic_priority;
     i8 page;
-    i8 detail_levels;
+    union {
+        i8 detail_levels;
+        struct {
+            u8 low_detail : 1;
+            u8 medium_detail : 1;
+            u8 high_detail : 1;
+        };
+    };
     i8 facing_mode;
     i16 facing_rotation_x;
     i16 facing_rotation_y;
@@ -3845,9 +3850,7 @@ DECOMP_ASSERT(offsetof(CantPickupBombTimerAddon, remaining_time) == 0x18, "Bomb 
 struct ClassObjectListEntry {
     ClassObjectListEntry *next;
     ClassObjectListEntry *previous;
-    EdClass *ed_class;
-    void *object;
-    EdRef *reference;
+    ClassObject item;
 };
 struct ClassObjectList {
     ClassObjectListEntry *first;
@@ -3952,8 +3955,8 @@ struct ClassEditor : BaseEditor {
     i32 cbEdCopySelectedObject(EdInputContext &);
     static i32 cbEdCreateClassNewObject(i32);
     static void cbEdFilterLED(eduimenu_s *, eduiitem_s *, u32);
-    void cbEdLevelDeselectAll(eduimenu_s *, eduiitem_s *, u32);
-    void cbEdLevelSelectAll(eduimenu_s *, eduiitem_s *, u32);
+    static void cbEdLevelDeselectAll(eduimenu_s *, eduiitem_s *, u32);
+    static void cbEdLevelSelectAll(eduimenu_s *, eduiitem_s *, u32);
     static void cbEdPadSetManipulatorMode(eduimenu_s *, eduiitem_s *, u32);
     static void cbFileSelected(eduimenu_s *, eduiitem_s *, u32);
 };

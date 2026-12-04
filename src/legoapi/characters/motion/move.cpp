@@ -4382,7 +4382,7 @@ context_5a:
     object->field_0x7a3 = 1;
     animation = object->context_animation;
     if (object->apiobj.character_model->model_data_b[animation] != NULL &&
-        (static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[animation])->flags & 2) == 0) {
+        (static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[animation])->flags & 2) == 0) {
         object->context_animation_timer = AnimDuration(object->id, animation, 0.0f, 0.0f, 1);
         return;
     }
@@ -5307,7 +5307,7 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
                     object->context_flags |= 2;
                 } else {
                     const f32 blend_out_time =
-                        static_cast<CHARACTERANIM_s *>(
+                        static_cast<ANIMLIST_s *>(
                             object->apiobj.character_model->model_data_a[object->context_animation])
                             ->blend_out_time;
                     if (blend_out_time > 0.0f &&
@@ -7982,8 +7982,8 @@ void GameObjectStuffAfterAnimation() {
             AddGameDebris(WORLD->debris_sys, (object->movement_runtime_flags & 1) != 0 ? 139 : 138,
                           NUMTX_GET_ROW_VEC(&object->joint_matrices[debris_joint], 3));
         if (object->character_context == 38) {
-            CHARACTERANIM_s *animation =
-                static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[object->context_animation]);
+            ANIMLIST_s *animation =
+                static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[object->context_animation]);
             if (animation != NULL && static_cast<i8>(animation->locator) != -1 &&
                 ((object->context_flags & 0x40) == 0 || static_cast<i8>(object->pad_e3c[1]) != -1)) {
                 points[0] = points[1] =
@@ -9114,7 +9114,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                             bool stopped = stop_frame > 1.0f && frame != NULL && *frame >= stop_frame;
                             if (!stopped && frame != NULL && api.field_0x27d != 0 &&
                                 api.character_model->model_data_b[current_animation] != NULL &&
-                                (static_cast<CHARACTERANIM_s *>(api.character_model->model_data_a[current_animation])
+                                (static_cast<ANIMLIST_s *>(api.character_model->model_data_a[current_animation])
                                      ->flags &
                                  2) == 0 &&
                                 (api.anim_packet.flags & ANIMPACKET_FLAG_FINISHED) != 0)
@@ -9382,8 +9382,8 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                         const f32 speed = AnimSpeed(api.character_model, animation);
                         if (speed != 0.0f) {
                             animation = api.anim_packet.blend_animation_a;
-                            CHARACTERANIM_s *info =
-                                static_cast<CHARACTERANIM_s *>(api.character_model->model_data_a[animation]);
+                            ANIMLIST_s *info =
+                                static_cast<ANIMLIST_s *>(api.character_model->model_data_a[animation]);
                             bool animation_active = (info->flags & 2) != 0;
                             if (!animation_active) {
                                 const f32 source_time = api.anim_packet.blend_source_time;
@@ -10499,7 +10499,7 @@ static void DeactivatedCode(GameObject_s *object) {
                     object->context_animation_timer -= object->airborne_action_duration;
                 object->airborne_action_duration = 0.0f;
             }
-        } else if ((static_cast<CHARACTERANIM_s *>(
+        } else if ((static_cast<ANIMLIST_s *>(
                         object->apiobj.character_model->model_data_a[object->context_animation])
                         ->flags &
                     2) == 0 &&

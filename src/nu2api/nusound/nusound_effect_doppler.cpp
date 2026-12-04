@@ -22,7 +22,7 @@ void NuSoundEffectDoppler::ProcessVoice(NuSoundVoice *voice, float) {
     const VuVec *voice_position = voice->GetPosition();
     const VuVec *listener_position = listener->GetFocusPosition();
 
-    NUVEC_ALIGNED16 direction;
+    NUVEC direction;
     direction.x = listener_position->x - voice_position->x;
     direction.y = listener_position->y - voice_position->y;
     direction.z = listener_position->z - voice_position->z;

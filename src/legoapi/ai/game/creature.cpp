@@ -222,6 +222,7 @@ i32 testshadowfix = 1;
 
 namespace {
 #include "legoapi/render/core/terrain_types.h"
+#include "nu2api/numath/nuvu0.h"
 
 } // namespace
 
@@ -1069,11 +1070,11 @@ void ResetCharacterIdle(GameObject_s *object, i32 mode, i32 animation) {
     object->idle_animation_time = 0.0f;
 
     CHARACTERMODEL_s *model = object->apiobj.character_model;
-    CHARACTERANIM_s *animation_info;
+    ANIMLIST_s *animation_info;
     i32 repetitions;
     // The signed > 0 test (rather than != 0) keeps the retail branch layout.
     if (model->model_data_b[object->idle_animation] != NULL &&
-        (animation_info = static_cast<CHARACTERANIM_s *>(model->model_data_a[object->idle_animation]),
+        (animation_info = static_cast<ANIMLIST_s *>(model->model_data_a[object->idle_animation]),
          repetitions = static_cast<u8>(animation_info->minimum_repetitions)) > 0) {
         const i32 maximum = static_cast<u8>(animation_info->maximum_repetitions);
         if (repetitions < maximum) {
@@ -1105,7 +1106,7 @@ static void NewCharacterIdle(GameObject_s *object, i32 default_idle) {
         if (model->model_data_b[animation] == NULL) {
             continue;
         }
-        CHARACTERANIM_s *info = static_cast<CHARACTERANIM_s *>(model->model_data_a[animation]);
+        ANIMLIST_s *info = static_cast<ANIMLIST_s *>(model->model_data_a[animation]);
         if ((info->flags & 0x10) == 0) {
             continue;
         }
@@ -1131,8 +1132,8 @@ static void NewCharacterIdle(GameObject_s *object, i32 default_idle) {
         object->idle_animation = static_cast<i16>(candidates[0]);
     }
 
-    CHARACTERANIM_s *info =
-        static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[object->idle_animation]);
+    ANIMLIST_s *info =
+        static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[object->idle_animation]);
     i32 repetitions = static_cast<u8>(info->minimum_repetitions);
     if (repetitions == 0) {
         repetitions = 1;
@@ -1144,7 +1145,7 @@ static void NewCharacterIdle(GameObject_s *object, i32 default_idle) {
     }
     object->previous_idle_animation = object->idle_animation;
     if (repetitions > 1 &&
-        (static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[object->idle_animation])->flags &
+        (static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[object->idle_animation])->flags &
          2) == 0) {
         repetitions = 1;
     }
@@ -3301,7 +3302,7 @@ void AnimatePlayer(GameObject_s *object) {
         CHARACTERMODEL_s *current_model = object->apiobj.character_model;
         const f32 start =
             static_cast<f32>(phase) *
-                (0.3f * static_cast<CHARACTERANIM_s *>(current_model->model_data_a[0x5f])->playback_rate) +
+                (0.3f * static_cast<ANIMLIST_s *>(current_model->model_data_a[0x5f])->playback_rate) +
             1.0f;
         if (NuAnimEndFrame(current_model->model_data_b[0x5f]) > start)
             *time = start;
@@ -3495,29 +3496,29 @@ void ConfigureComplexShadow(GameObject_s *object) {
 
 i32 GameDrawCharacterModel(CHARACTERMODEL_s *model, ANIMPACKET_s *animation, NUMTX *matrix, NUMTX *secondary_matrix,
                            NUMTX *reflection_matrix, NUMTX *auxiliary_matrix, GameObject_s *object, u32 flags) {
-    NUMTX_ALIGNED32 special_matrix;
-    NUMTX_ALIGNED32 scaled_matrix;
-    NUMTX_ALIGNED32 scaled_reflection;
-    NUMTX_ALIGNED32 output_matrices[256];
+    NUMTXVU0 special_matrix;
+    NUMTXVU0 scaled_matrix;
+    NUMTXVU0 scaled_reflection;
+    NUMTXVU0 output_matrices[256];
     i32 drag_bomb = 0;
     if (object != NULL && object->id == id_DRAGBOMB && Cheat_IsOn(5) && WORLD->lev_objs[0x135].active) {
         ResetShadowMapRendering();
-        special_matrix = *matrix;
-        NuSpecialDrawAt(&WORLD->lev_objs[0x135].special, &special_matrix);
+        special_matrix.mtx = *matrix;
+        NuSpecialDrawAt(&WORLD->lev_objs[0x135].special, &special_matrix.mtx);
         if (reflection_matrix != NULL) {
-            special_matrix = *reflection_matrix;
+            special_matrix.mtx = *reflection_matrix;
             NuRndrStartReflectionRender(1);
-            NuSpecialDrawAt(&WORLD->lev_objs[0x135].special, &special_matrix);
+            NuSpecialDrawAt(&WORLD->lev_objs[0x135].special, &special_matrix.mtx);
             NuRndrEndReflectionRender();
         }
         NUVEC scale = {0.5f, 0.5f, 0.5f};
-        scaled_matrix = *matrix;
-        NuMtxPreScale(&scaled_matrix, &scale);
-        matrix = &scaled_matrix;
+        scaled_matrix.mtx = *matrix;
+        NuMtxPreScale(&scaled_matrix.mtx, &scale);
+        matrix = &scaled_matrix.mtx;
         if (reflection_matrix != NULL) {
-            scaled_reflection = *reflection_matrix;
-            NuMtxPreScale(&scaled_reflection, &scale);
-            reflection_matrix = &scaled_reflection;
+            scaled_reflection.mtx = *reflection_matrix;
+            NuMtxPreScale(&scaled_reflection.mtx, &scale);
+            reflection_matrix = &scaled_reflection.mtx;
         }
         drag_bomb = 1;
     }
@@ -3541,7 +3542,7 @@ i32 GameDrawCharacterModel(CHARACTERMODEL_s *model, ANIMPACKET_s *animation, NUM
                                        secondary_matrix, reflection_matrix, NULL, auxiliary_matrix, object, flags,
                                        object != NULL && JointRotation_On ? object->joint_modifiers : NULL,
                                        object != NULL && JointRotation_On ? object->field_0x1089 : 0, Paused, FRAMETIME,
-                                       output_matrices, NULL, WORLD->debris_sys);
+                                       &output_matrices[0].mtx, NULL, WORLD->debris_sys);
     if (TimingBarSet == 5)
         TBCLOSEFN("chrs", 5);
 
@@ -3573,8 +3574,8 @@ i32 GameDrawCharacterModel(CHARACTERMODEL_s *model, ANIMPACKET_s *animation, NUM
                 (object->apiobj.water_height == -1.0f ||
                  (TerLayer[static_cast<i8>(object->apiobj.field_0x27f)].flags & 1) == 0)) {
                 if (object->id == id_MOUSEDROID && WORLD->lev_objs[0xa2].active) {
-                    special_matrix = *secondary_matrix;
-                    NuSpecialDrawAtAlpha(&WORLD->lev_objs[0xa2].special, &special_matrix,
+                    special_matrix.mtx = *secondary_matrix;
+                    NuSpecialDrawAtAlpha(&WORLD->lev_objs[0xa2].special, &special_matrix.mtx,
                                          object->shadow_opacity * object->surface_normal.y);
                 } else if (CHARSHADOWS_ON) {
                     PLAYERCHARACTERCONFIG_s *config = object->apiobj.character_data->player_config;
@@ -3633,7 +3634,7 @@ static void DrawCharacterAttachments(GameObject_s *object, NUMTX *joint_matrices
         return;
     i32 current_animation = CurrentAnim(&object->apiobj.anim_packet);
     CHARACTERMODEL_s *model = object->apiobj.character_model;
-    CHARACTERANIM_s *configuration = static_cast<CHARACTERANIM_s *>(model->model_data_a[current_animation]);
+    ANIMLIST_s *configuration = static_cast<ANIMLIST_s *>(model->model_data_a[current_animation]);
     if (configuration != NULL && (configuration->misc_flags & 8) != 0)
         return;
     i32 locator = object->apiobj.character_data->game_character->extra_character_locator;
@@ -4616,11 +4617,13 @@ void DrawGameObjectsDraw(i32) {
             continue;
         }
 
+        CHARACTERMODEL_s *model = object->apiobj.character_model;
         NUMTX *tertiary_matrix = object->field_0x1088 != 0 ? &object->apiobj.field_0x138 : NULL;
         NUMTX *secondary_matrix = object->has_shadow_matrix ? &object->apiobj.field_0xf8 : NULL;
-        const u8 drawn = static_cast<u8>(GameDrawCharacterModel(
-            object->apiobj.character_model, &object->apiobj.anim_packet, &object->apiobj.field_0xb8, secondary_matrix,
-            tertiary_matrix, &object->field_0x7f4, object, object->field_0x1054));
+        const u8 drawn = static_cast<u8>(GameDrawCharacterModel(model, &object->apiobj.anim_packet,
+                                                                &object->apiobj.field_0xb8, secondary_matrix,
+                                                                tertiary_matrix, &object->field_0x7f4, object,
+                                                                object->field_0x1054));
 
         object->apiobj.model_draw_result = static_cast<u8>(drawn);
         object->locators_updated = drawcharactermodel_locatorsupdated;

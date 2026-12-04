@@ -32,6 +32,7 @@
 #include <stdarg.h>
 #include <string.h>
 #include "legoapi/render/core/terrain.h"
+#include "nu2api/numath/nuvu0.h"
 
 static f32 MINFORCEAPART = 0.333f;
 static f32 MAXFORCEAPART = 0.666f;
@@ -101,7 +102,7 @@ extern "C" {
 
     i32 AnimMiscFlags(CHARACTERMODEL_s *model, i32 animation) {
         if (animation != -1 && model->model_data_b[animation] != NULL) {
-            return static_cast<CHARACTERANIM_s *>(model->model_data_a[animation])->misc_flags;
+            return static_cast<ANIMLIST_s *>(model->model_data_a[animation])->misc_flags;
         }
         return 0;
     }
@@ -112,7 +113,7 @@ extern "C" {
         va_start(characters, character_id);
         do {
             CHARACTERDATA *character = apicharsys != NULL ? &apicharsys->char_data[current_character] : NULL;
-            CHARACTERANIM_s *animation = character != NULL ? character->animations : NULL;
+            ANIMLIST_s *animation = character != NULL ? character->animations : NULL;
             if (animation != NULL) {
                 while (animation->name != NULL) {
                     animation->flags |= 0x8000;
@@ -126,10 +127,10 @@ extern "C" {
 
     void AnimList_RequestAnimGroups(i32 character_id, ...) {
         CHARACTERDATA *character = apicharsys != NULL ? &apicharsys->char_data[character_id] : NULL;
-        CHARACTERANIM_s *animations = character != NULL ? character->animations : NULL;
+        ANIMLIST_s *animations = character != NULL ? character->animations : NULL;
         va_list groups;
         va_start(groups, character_id);
-        CHARACTERANIM_s *animation;
+        ANIMLIST_s *animation;
         while (true) {
             animation = animations;
             i32 group_id = va_arg(groups, i32);
@@ -780,7 +781,7 @@ extern "C" {
         }
 
         if (apicharsys->animation_capacity != 0) {
-            apicharsys->animations = reinterpret_cast<ANIMLIST_s *>(ALIGN(buf->addr, 4));
+            apicharsys->animations = reinterpret_cast<LOADEDANIM_s *>(ALIGN(buf->addr, 4));
             buf->addr = ALIGN(buf->addr, 4);
             buf->addr += (usize)apicharsys->animation_capacity * sizeof(*apicharsys->animations);
             memset(apicharsys->animations, 0, (usize)apicharsys->animation_capacity * sizeof(*apicharsys->animations));
@@ -815,7 +816,7 @@ static void NormalizeAnimPath(char *path) {
 }
 
 static nuanimdata2_s *LoadAnimFromPAK(char *path, i32 area_animation, char *data, i32 size) {
-    ANIMLIST_s *entry = apicharsys->animations;
+    LOADEDANIM_s *entry = apicharsys->animations;
     i32 i;
     NormalizeAnimPath(path);
     for (i = 0; i < apicharsys->loaded_animation_count; i++, entry++) {
@@ -841,7 +842,7 @@ static nuanimdata2_s *LoadAnimFromPAK(char *path, i32 area_animation, char *data
 }
 
 static nuanimdata2_s *LoadAnim(char *path, i32 area_animation, VARIPTR *buf, VARIPTR buf_end) {
-    ANIMLIST_s *entry = apicharsys->animations;
+    LOADEDANIM_s *entry = apicharsys->animations;
     i32 i;
     NormalizeAnimPath(path);
     for (i = 0; i < apicharsys->loaded_animation_count; i++, entry++) {
@@ -866,7 +867,7 @@ static nuanimdata2_s *LoadAnim(char *path, i32 area_animation, VARIPTR *buf, VAR
     return NULL;
 }
 
-static void GetAnimationPath(char *path, const char *default_dir, CHARACTERANIM_s *animation, const char *extension) {
+static void GetAnimationPath(char *path, const char *default_dir, ANIMLIST_s *animation, const char *extension) {
     if (RedirectAnimFn == NULL || RedirectAnimFn(RedirectAnimDir, RedirectAnimList, animation, path) == 0) {
         NuStrCpy(path, default_dir);
         NuStrCat(path, animation->name);
@@ -874,7 +875,7 @@ static void GetAnimationPath(char *path, const char *default_dir, CHARACTERANIM_
     NuStrCat(path, extension);
 }
 
-static bool ShouldLoadAnimation(const CHARACTERANIM_s &animation, i32 area_animation) {
+static bool ShouldLoadAnimation(const ANIMLIST_s &animation, i32 area_animation) {
     return (animation.flags & 0x8000) == 0 && ((animation.flags & 1) != 0) == (area_animation != 0);
 }
 
@@ -910,7 +911,7 @@ extern "C" {
         strcpy(deformation_extension, ".bsa");
         char animation_path[0x100];
         APICHARACTERMODEL *model;
-        CHARACTERANIM_s *animations;
+        ANIMLIST_s *animations;
         i32 model_index;
         i32 animation_id;
         i32 model_loaded;
@@ -927,7 +928,7 @@ extern "C" {
             for (model_index = 0; model_index < apicharsys->permanent_model_count; ++model_index, ++model) {
                 for (animation_id = 0; animation_id < apicharsys->model_id_capacity; ++animation_id) {
                     if ((model->model_data_b[animation_id] != NULL || model->model_data_c[animation_id] != NULL) &&
-                        (static_cast<CHARACTERANIM_s *>(model->model_data_a[animation_id])->flags & 1) == 0) {
+                        (static_cast<ANIMLIST_s *>(model->model_data_a[animation_id])->flags & 1) == 0) {
                         model->model_data_a[animation_id] = NULL;
                         model->model_data_b[animation_id] = NULL;
                         model->model_data_c[animation_id] = NULL;
@@ -1191,7 +1192,7 @@ extern "C" {
 
     i32 FindAnimIX(CHARACTERDATA *character, char *name) {
         if (character != NULL) {
-            CHARACTERANIM_s *animation = character->animations;
+            ANIMLIST_s *animation = character->animations;
             while (animation != NULL && animation->name != NULL) {
                 if (NuStrICmp(name, animation->name) == 0) {
                     return animation->animation_id;
@@ -1229,9 +1230,9 @@ extern "C" {
             duration -= 1.0f;
         }
 
-        duration *= (1.0f / (static_cast<CHARACTERANIM_s *>(model->model_data_a[animation])->playback_rate / 30.0f)) *
+        duration *= (1.0f / (static_cast<ANIMLIST_s *>(model->model_data_a[animation])->playback_rate / 30.0f)) *
                     (1.0f / 30.0f);
-        animduration_blendouttime = static_cast<CHARACTERANIM_s *>(model->model_data_a[animation])->blend_out_time;
+        animduration_blendouttime = static_cast<ANIMLIST_s *>(model->model_data_a[animation])->blend_out_time;
         if (subtract_frame_time != 0) {
             duration -= animduration_blendouttime;
         }
@@ -1264,13 +1265,13 @@ extern "C" {
         if (positions != NULL || matrices != NULL) {
             for (i32 index = 0; index < 16; ++index) {
                 if (model->points_of_interest[index] != NULL) {
-                    NUMTX matrix;
-                    NuHGobjPOIMtx(model->hierarchy, static_cast<u8>(index), world_matrix, joint_matrices, &matrix);
+                    NUMTXVU0 matrix;
+                    NuHGobjPOIMtx(model->hierarchy, static_cast<u8>(index), world_matrix, joint_matrices, &matrix.mtx);
                     if (positions != NULL) {
-                        positions[index] = *reinterpret_cast<NUVEC *>(&matrix.m30);
+                        positions[index] = *reinterpret_cast<NUVEC *>(&matrix.mtx.m30);
                     }
                     if (matrices != NULL) {
-                        matrices[index] = matrix;
+                        matrices[index] = matrix.mtx;
                     }
                 }
             }
@@ -1363,9 +1364,9 @@ extern "C" {
         if (model->model_data_a[target_animation] == NULL)
             return 0.0f;
 
-        time = static_cast<CHARACTERANIM_s *>(model->model_data_a[target_animation])->blend_in_time;
-        if (time > static_cast<CHARACTERANIM_s *>(model->model_data_a[source_animation])->blend_out_time) {
-            time = static_cast<CHARACTERANIM_s *>(model->model_data_a[source_animation])->blend_out_time;
+        time = static_cast<ANIMLIST_s *>(model->model_data_a[target_animation])->blend_in_time;
+        if (time > static_cast<ANIMLIST_s *>(model->model_data_a[source_animation])->blend_out_time) {
+            time = static_cast<ANIMLIST_s *>(model->model_data_a[source_animation])->blend_out_time;
         }
         return time;
     }
@@ -1419,11 +1420,11 @@ static f32 UpdateAnimTimer(CHARACTERMODEL_s *model, ANIMPACKET_s *packet, i16 an
                            f32 movement_speed, i32 report_events, char *reversed, i32 backwards,
                            f32 backwards_multiplier) {
     i32 looped = 0;
-    f32 rate = static_cast<CHARACTERANIM_s *>(model->model_data_a[animation])->playback_rate;
-    f32 reference_speed = static_cast<CHARACTERANIM_s *>(model->model_data_a[animation])->movement_speed;
+    f32 rate = static_cast<ANIMLIST_s *>(model->model_data_a[animation])->playback_rate;
+    f32 reference_speed = static_cast<ANIMLIST_s *>(model->model_data_a[animation])->movement_speed;
     if (reference_speed > 0.0f) {
         rate *= movement_speed / reference_speed;
-        const f32 rate_cap = static_cast<CHARACTERANIM_s *>(model->model_data_a[animation])->movement_rate_cap;
+        const f32 rate_cap = static_cast<ANIMLIST_s *>(model->model_data_a[animation])->movement_rate_cap;
         if (rate < 0.0f) {
             if (rate_cap < 0.0f && rate < rate_cap) {
                 rate = rate_cap;
@@ -1446,7 +1447,7 @@ static f32 UpdateAnimTimer(CHARACTERMODEL_s *model, ANIMPACKET_s *packet, i16 an
             packet->flags |= ANIMPACKET_FLAG_PLAYING_REVERSED;
         }
         if (time < 1.0f) {
-            if ((static_cast<CHARACTERANIM_s *>(model->model_data_a[animation])->flags &
+            if ((static_cast<ANIMLIST_s *>(model->model_data_a[animation])->flags &
                  CHARACTER_ANIMATION_FLAG_SYNCHRONISED) != 0) {
                 if (end_frame > 1.0f) {
                     while (time < 1.0f) {
@@ -1468,7 +1469,7 @@ static f32 UpdateAnimTimer(CHARACTERMODEL_s *model, ANIMPACKET_s *packet, i16 an
         }
     } else {
         if (time > end_frame) {
-            if ((static_cast<CHARACTERANIM_s *>(model->model_data_a[animation])->flags &
+            if ((static_cast<ANIMLIST_s *>(model->model_data_a[animation])->flags &
                  CHARACTER_ANIMATION_FLAG_SYNCHRONISED) != 0) {
                 if (end_frame > 1.0f) {
                     while (time > end_frame) {
@@ -1494,7 +1495,7 @@ static f32 UpdateAnimTimer(CHARACTERMODEL_s *model, ANIMPACKET_s *packet, i16 an
         if (*reversed != 0 && backwards == 0) {
             *reversed = 0;
         } else if (*reversed == 0 && backwards != 0 &&
-                   (static_cast<CHARACTERANIM_s *>(model->model_data_a[animation])->flags &
+                   (static_cast<ANIMLIST_s *>(model->model_data_a[animation])->flags &
                     CHARACTER_ANIMATION_FLAG_REVERSE_WITH_MOVEMENT) != 0) {
             *reversed = 1;
         }
@@ -1535,11 +1536,11 @@ extern "C" {
             if (packet->blending != 0) {
                 if (packet->requested_animation != -1 && packet->requested_animation != packet->blend_animation_b &&
                     model->model_data_b[packet->requested_animation] != NULL &&
-                    static_cast<CHARACTERANIM_s *>(model->model_data_a[packet->requested_animation])->blend_in_time ==
+                    static_cast<ANIMLIST_s *>(model->model_data_a[packet->requested_animation])->blend_in_time ==
                         0.0f) {
                     packet->animation_index = packet->requested_animation;
                     if (backwards != 0 && model->model_data_b[packet->animation_index] != NULL &&
-                        (static_cast<CHARACTERANIM_s *>(model->model_data_a[packet->animation_index])->flags &
+                        (static_cast<ANIMLIST_s *>(model->model_data_a[packet->animation_index])->flags &
                          CHARACTER_ANIMATION_FLAG_REVERSE_WITH_MOVEMENT) != 0) {
                         packet->current_reversed = 1;
                         packet->current_time = NuAnimEndFrame(model->model_data_b[packet->animation_index]);
@@ -1587,9 +1588,9 @@ extern "C" {
             if (packet->previous_animation != -1 && packet->requested_animation != -1 &&
                 model->model_data_b[packet->previous_animation] != NULL &&
                 model->model_data_b[packet->requested_animation] != NULL) {
-                if (static_cast<CHARACTERANIM_s *>(model->model_data_a[packet->previous_animation])->blend_out_time >
+                if (static_cast<ANIMLIST_s *>(model->model_data_a[packet->previous_animation])->blend_out_time >
                         blend_step &&
-                    static_cast<CHARACTERANIM_s *>(model->model_data_a[packet->requested_animation])->blend_in_time >
+                    static_cast<ANIMLIST_s *>(model->model_data_a[packet->requested_animation])->blend_in_time >
                         blend_step) {
                     packet->blending = 1;
                     packet->blend_animation_a = packet->previous_animation;
@@ -1601,25 +1602,25 @@ extern "C" {
                     packet->blend_source_reversed = packet->current_reversed;
 
                     // End-frame callbacks can change the animation entries and packet indices.
-                    if ((static_cast<CHARACTERANIM_s *>(model->model_data_a[packet->blend_animation_a])->flags &
+                    if ((static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_a])->flags &
                          CHARACTER_ANIMATION_FLAG_SYNCHRONISED) != 0 &&
-                        (static_cast<CHARACTERANIM_s *>(model->model_data_a[packet->blend_animation_b])->flags &
+                        (static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_b])->flags &
                          CHARACTER_ANIMATION_FLAG_SYNCHRONISED) != 0 &&
-                        static_cast<CHARACTERANIM_s *>(model->model_data_a[packet->blend_animation_a])->playback_rate ==
-                            static_cast<CHARACTERANIM_s *>(model->model_data_a[packet->blend_animation_b])
+                        static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_a])->playback_rate ==
+                            static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_b])
                                 ->playback_rate &&
                         NuAnimEndFrame(model->model_data_b[packet->blend_animation_a]) ==
                             NuAnimEndFrame(model->model_data_b[packet->blend_animation_b])) {
                         packet->blend_target_time = packet->blend_source_time;
                         if (backwards != 0 && model->model_data_b[packet->blend_animation_b] != NULL &&
-                            (static_cast<CHARACTERANIM_s *>(model->model_data_a[packet->blend_animation_b])->flags &
+                            (static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_b])->flags &
                              CHARACTER_ANIMATION_FLAG_REVERSE_WITH_MOVEMENT) != 0) {
                             packet->blend_target_reversed = 1;
                         } else {
                             packet->blend_target_reversed = 0;
                         }
                     } else if (backwards != 0 && model->model_data_b[packet->blend_animation_b] != NULL &&
-                               (static_cast<CHARACTERANIM_s *>(model->model_data_a[packet->blend_animation_b])->flags &
+                               (static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_b])->flags &
                                 CHARACTER_ANIMATION_FLAG_REVERSE_WITH_MOVEMENT) != 0) {
                         packet->blend_target_reversed = 1;
                         packet->blend_target_time = NuAnimEndFrame(model->model_data_b[packet->blend_animation_b]);
@@ -1629,11 +1630,11 @@ extern "C" {
                     }
                     packet->blend_elapsed = 0.0f;
                     packet->blend_duration =
-                        static_cast<CHARACTERANIM_s *>(model->model_data_a[packet->blend_animation_b])->blend_in_time;
-                    if (static_cast<CHARACTERANIM_s *>(model->model_data_a[packet->blend_animation_a])->blend_out_time <
+                        static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_b])->blend_in_time;
+                    if (static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_a])->blend_out_time <
                         packet->blend_duration) {
                         packet->blend_duration =
-                            static_cast<CHARACTERANIM_s *>(model->model_data_a[packet->blend_animation_a])
+                            static_cast<ANIMLIST_s *>(model->model_data_a[packet->blend_animation_a])
                                 ->blend_out_time;
                     }
                     packet->flags |= ANIMPACKET_FLAG_ANIMATION_CHANGED;
@@ -1644,7 +1645,7 @@ extern "C" {
             packet->animation_index = packet->requested_animation;
             if (backwards != 0 && packet->animation_index != -1 &&
                 model->model_data_b[packet->animation_index] != NULL &&
-                (static_cast<CHARACTERANIM_s *>(model->model_data_a[packet->animation_index])->flags &
+                (static_cast<ANIMLIST_s *>(model->model_data_a[packet->animation_index])->flags &
                  CHARACTER_ANIMATION_FLAG_REVERSE_WITH_MOVEMENT) != 0) {
                 packet->current_reversed = 1;
                 packet->current_time = NuAnimEndFrame(model->model_data_b[packet->animation_index]);
@@ -1783,25 +1784,25 @@ extern "C" {
 
     f32 AnimSpeed(CHARACTERMODEL_s *model, i32 animation) {
         return animation != -1 && model->model_data_b[animation] != NULL
-                   ? static_cast<CHARACTERANIM_s *>(model->model_data_a[animation])->action_speed
+                   ? static_cast<ANIMLIST_s *>(model->model_data_a[animation])->action_speed
                    : 0.0f;
     }
 
     f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame) {
         return animation != -1 && model->model_data_b[animation] != NULL && frame >= 0 && frame <= 3
-                   ? static_cast<CHARACTERANIM_s *>(model->model_data_a[animation])->event_frames[frame]
+                   ? static_cast<ANIMLIST_s *>(model->model_data_a[animation])->event_frames[frame]
                    : 0.0f;
     }
 
     f32 AnimStopFrame(CHARACTERMODEL_s *model, i32 animation) {
         return animation != -1 && model->model_data_b[animation] != NULL
-                   ? static_cast<CHARACTERANIM_s *>(model->model_data_a[animation])->stop_frame
+                   ? static_cast<ANIMLIST_s *>(model->model_data_a[animation])->stop_frame
                    : 0.0f;
     }
 
     f32 *AnimListFrameArray(CHARACTERMODEL_s *model, i32 animation) {
         return animation != -1 && model->model_data_b[animation] != NULL
-                   ? static_cast<CHARACTERANIM_s *>(model->model_data_a[animation])->event_frames
+                   ? static_cast<ANIMLIST_s *>(model->model_data_a[animation])->event_frames
                    : NULL;
     }
 
@@ -1858,16 +1859,16 @@ void RootFnEx(NUMTX *matrix, void *data, NUVEC *sampled_root, NUVEC *, NUVEC *tr
 
     if (object->anim_packet.requested_animation != -1) {
         NUVEC root;
-        root.x = static_cast<CHARACTERANIM_s *>(
+        root.x = static_cast<ANIMLIST_s *>(
                      object->character_model->model_data_a[object->anim_packet.requested_animation])
                      ->root_translation.x;
-        root.z = static_cast<CHARACTERANIM_s *>(
+        root.z = static_cast<ANIMLIST_s *>(
                      object->character_model->model_data_a[object->anim_packet.requested_animation])
                      ->root_translation.z;
         matrix->m30 = translation->x + root.x;
         matrix->m32 = translation->z + root.z;
         if (include_y) {
-            root.y = static_cast<CHARACTERANIM_s *>(
+            root.y = static_cast<ANIMLIST_s *>(
                          object->character_model->model_data_a[object->anim_packet.requested_animation])
                          ->root_translation.y;
             matrix->m31 = translation->y + root.y;
@@ -1909,21 +1910,21 @@ extern "C" {
         NUVEC root_motion[2];
         NUVEC root_position[2];
 
-        if ((static_cast<CHARACTERANIM_s *>(
+        if ((static_cast<ANIMLIST_s *>(
                  object->character_model->model_data_a[object->anim_packet.blend_animation_a])
                  ->flags &
              CHARACTER_ANIMATION_FLAG_ROOT_MOTION) != 0) {
             if (object->previous_animation_root_time > object->anim_packet.blend_source_time ||
-                static_cast<CHARACTERANIM_s *>(
+                static_cast<ANIMLIST_s *>(
                     object->character_model->model_data_a[object->anim_packet.blend_animation_a]) !=
                     object->previous_animation_root_info) {
                 object->previous_animation_root = *source_root;
-                object->previous_animation_root_info = static_cast<CHARACTERANIM_s *>(
+                object->previous_animation_root_info = static_cast<ANIMLIST_s *>(
                     object->character_model->model_data_a[object->anim_packet.blend_animation_a]);
             }
 
             root_motion[0].x = source_root->x - object->previous_animation_root.x;
-            if ((static_cast<CHARACTERANIM_s *>(
+            if ((static_cast<ANIMLIST_s *>(
                      object->character_model->model_data_a[object->anim_packet.blend_animation_a])
                      ->flags &
                  CHARACTER_ANIMATION_FLAG_VERTICAL_ROOT_MOTION) != 0) {
@@ -1935,7 +1936,7 @@ extern "C" {
             object->previous_animation_root = *source_root;
 
             root_position[0].x = 0.0f;
-            if ((static_cast<CHARACTERANIM_s *>(
+            if ((static_cast<ANIMLIST_s *>(
                      object->character_model->model_data_a[object->anim_packet.blend_animation_a])
                      ->flags &
                  CHARACTER_ANIMATION_FLAG_VERTICAL_ROOT_MOTION) != 0) {
@@ -1952,30 +1953,30 @@ extern "C" {
         }
 
         root_offsets[0].x =
-            static_cast<CHARACTERANIM_s *>(object->character_model->model_data_a[object->anim_packet.blend_animation_a])
+            static_cast<ANIMLIST_s *>(object->character_model->model_data_a[object->anim_packet.blend_animation_a])
                 ->root_translation.x;
         root_offsets[0].y =
-            static_cast<CHARACTERANIM_s *>(object->character_model->model_data_a[object->anim_packet.blend_animation_a])
+            static_cast<ANIMLIST_s *>(object->character_model->model_data_a[object->anim_packet.blend_animation_a])
                 ->root_translation.y;
         root_offsets[0].z =
-            static_cast<CHARACTERANIM_s *>(object->character_model->model_data_a[object->anim_packet.blend_animation_a])
+            static_cast<ANIMLIST_s *>(object->character_model->model_data_a[object->anim_packet.blend_animation_a])
                 ->root_translation.z;
 
-        if ((static_cast<CHARACTERANIM_s *>(
+        if ((static_cast<ANIMLIST_s *>(
                  object->character_model->model_data_a[object->anim_packet.blend_animation_b])
                  ->flags &
              CHARACTER_ANIMATION_FLAG_ROOT_MOTION) != 0) {
             if (object->previous_blend_target_root_time > object->anim_packet.blend_target_time ||
-                static_cast<CHARACTERANIM_s *>(
+                static_cast<ANIMLIST_s *>(
                     object->character_model->model_data_a[object->anim_packet.blend_animation_b]) !=
                     object->previous_blend_target_root_info) {
                 object->previous_blend_target_root = *target_root;
-                object->previous_blend_target_root_info = static_cast<CHARACTERANIM_s *>(
+                object->previous_blend_target_root_info = static_cast<ANIMLIST_s *>(
                     object->character_model->model_data_a[object->anim_packet.blend_animation_b]);
             }
 
             root_motion[1].x = target_root->x - object->previous_blend_target_root.x;
-            if ((static_cast<CHARACTERANIM_s *>(
+            if ((static_cast<ANIMLIST_s *>(
                      object->character_model->model_data_a[object->anim_packet.blend_animation_b])
                      ->flags &
                  CHARACTER_ANIMATION_FLAG_VERTICAL_ROOT_MOTION) != 0) {
@@ -1987,7 +1988,7 @@ extern "C" {
             object->previous_blend_target_root = *target_root;
 
             root_position[1].x = 0.0f;
-            if ((static_cast<CHARACTERANIM_s *>(
+            if ((static_cast<ANIMLIST_s *>(
                      object->character_model->model_data_a[object->anim_packet.blend_animation_b])
                      ->flags &
                  CHARACTER_ANIMATION_FLAG_VERTICAL_ROOT_MOTION) != 0) {
@@ -2004,13 +2005,13 @@ extern "C" {
         }
 
         root_offsets[1].x =
-            static_cast<CHARACTERANIM_s *>(object->character_model->model_data_a[object->anim_packet.blend_animation_b])
+            static_cast<ANIMLIST_s *>(object->character_model->model_data_a[object->anim_packet.blend_animation_b])
                 ->root_translation.x;
         root_offsets[1].y =
-            static_cast<CHARACTERANIM_s *>(object->character_model->model_data_a[object->anim_packet.blend_animation_b])
+            static_cast<ANIMLIST_s *>(object->character_model->model_data_a[object->anim_packet.blend_animation_b])
                 ->root_translation.y;
         root_offsets[1].z =
-            static_cast<CHARACTERANIM_s *>(object->character_model->model_data_a[object->anim_packet.blend_animation_b])
+            static_cast<ANIMLIST_s *>(object->character_model->model_data_a[object->anim_packet.blend_animation_b])
                 ->root_translation.z;
 
         NuVecLerp(NUMTX_GET_ROW_VEC(matrix, 3), &root_position[1], &root_position[0], blend);
@@ -2023,14 +2024,14 @@ extern "C" {
         NuMtxTranslate(matrix, root_delta);
 
         NuVecMtxRotate(&root_motion[0], &root_motion[0], &object->field_0xb8);
-        if ((static_cast<CHARACTERANIM_s *>(
+        if ((static_cast<ANIMLIST_s *>(
                  object->character_model->model_data_a[object->anim_packet.blend_animation_a])
                  ->flags &
              CHARACTER_ANIMATION_FLAG_VERTICAL_ROOT_MOTION) == 0) {
             root_motion[0].y = 0.0f;
         }
         NuVecMtxRotate(&root_motion[1], &root_motion[1], &object->field_0xb8);
-        if ((static_cast<CHARACTERANIM_s *>(
+        if ((static_cast<ANIMLIST_s *>(
                  object->character_model->model_data_a[object->anim_packet.blend_animation_b])
                  ->flags &
              CHARACTER_ANIMATION_FLAG_VERTICAL_ROOT_MOTION) == 0) {
@@ -2038,11 +2039,11 @@ extern "C" {
         }
         NuVecLerp(&object->animation_root_delta, &root_motion[1], &root_motion[0], blend);
 
-        if (((static_cast<CHARACTERANIM_s *>(
+        if (((static_cast<ANIMLIST_s *>(
                   object->character_model->model_data_a[object->anim_packet.blend_animation_a])
                   ->flags &
               CHARACTER_ANIMATION_FLAG_VERTICAL_ROOT_MOTION) != 0 ||
-             (static_cast<CHARACTERANIM_s *>(
+             (static_cast<ANIMLIST_s *>(
                   object->character_model->model_data_a[object->anim_packet.blend_animation_b])
                   ->flags &
               CHARACTER_ANIMATION_FLAG_VERTICAL_ROOT_MOTION) != 0) &&
@@ -2166,11 +2167,11 @@ extern "C" {
 
     i32 AddGameDebrisMtx(APIDEBRISSYS_s *system, i32 type, NUVEC *position, i32 count, NUMTX *matrix) {
         if (type >= 0 && type < system->capacity && system->entries[type].effect != -1 && count > 0) {
-            NUMTX orientation;
-            NuMtxSetRotationX(&orientation, 0x4000);
-            NuMtxMulR(&orientation, &orientation, matrix);
-            AddVariableShotDebrisEffectMtx3(system->entries[type].effect, position, &nuvec_zero, count, &orientation,
-                                            &numtx_identity);
+            NUMTXVU0 orientation;
+            NuMtxSetRotationX(&orientation.mtx, 0x4000);
+            NuMtxMulR(&orientation.mtx, &orientation.mtx, matrix);
+            AddVariableShotDebrisEffectMtx3(system->entries[type].effect, position, &nuvec_zero, count,
+                                            &orientation.mtx, &numtx_identity);
             return 1;
         }
         return 0;
@@ -2594,9 +2595,9 @@ extern "C" {
                     model->model_data_b[animation->requested_animation] != NULL && static_cast<i16>(animation->frame) >= 0 &&
                     static_cast<i16>(animation->frame) < apicharsys->model_id_capacity &&
                     model->model_data_b[static_cast<i16>(animation->frame)] != NULL) {
-                    if ((static_cast<CHARACTERANIM_s *>(model->model_data_a[animation->requested_animation])->flags & 0x220) !=
+                    if ((static_cast<ANIMLIST_s *>(model->model_data_a[animation->requested_animation])->flags & 0x220) !=
                             0 ||
-                        (static_cast<CHARACTERANIM_s *>(model->model_data_a[static_cast<i16>(animation->frame)])
+                        (static_cast<ANIMLIST_s *>(model->model_data_a[static_cast<i16>(animation->frame)])
                              ->flags &
                          0x220) != 0)
                         evaluate_only = 1;
@@ -2606,27 +2607,27 @@ extern "C" {
                        model->model_data_b[animation->blend_animation_a] != NULL && animation->blend_animation_b >= 0 &&
                        animation->blend_animation_b < apicharsys->model_id_capacity &&
                        model->model_data_b[animation->blend_animation_b] != NULL) {
-                if ((static_cast<CHARACTERANIM_s *>(model->model_data_a[animation->blend_animation_a])->flags &
+                if ((static_cast<ANIMLIST_s *>(model->model_data_a[animation->blend_animation_a])->flags &
                      0x220) != 0 ||
-                    (static_cast<CHARACTERANIM_s *>(model->model_data_a[animation->blend_animation_b])->flags &
+                    (static_cast<ANIMLIST_s *>(model->model_data_a[animation->blend_animation_b])->flags &
                      0x220) != 0)
                     evaluate_only = 1;
             } else if (animation->blending != 0 && animation->blend_animation_b >= 0 &&
                        animation->blend_animation_b < apicharsys->model_id_capacity &&
                        model->model_data_b[animation->blend_animation_b] != NULL) {
-                if ((static_cast<CHARACTERANIM_s *>(model->model_data_a[animation->blend_animation_b])->flags &
+                if ((static_cast<ANIMLIST_s *>(model->model_data_a[animation->blend_animation_b])->flags &
                      0x220) != 0)
                     evaluate_only = 1;
             } else if (animation->blending != 0 && animation->blend_animation_a >= 0 &&
                        animation->blend_animation_a < apicharsys->model_id_capacity &&
                        model->model_data_b[animation->blend_animation_a] != NULL) {
-                if ((static_cast<CHARACTERANIM_s *>(model->model_data_a[animation->blend_animation_a])->flags &
+                if ((static_cast<ANIMLIST_s *>(model->model_data_a[animation->blend_animation_a])->flags &
                      0x220) != 0)
                     evaluate_only = 1;
             } else if (animation->blending == 0 && animation->animation_index >= 0 &&
                        animation->animation_index < apicharsys->model_id_capacity &&
                        model->model_data_b[animation->animation_index] != NULL) {
-                if ((static_cast<CHARACTERANIM_s *>(model->model_data_a[animation->animation_index])->flags & 0x220) !=
+                if ((static_cast<ANIMLIST_s *>(model->model_data_a[animation->animation_index])->flags & 0x220) !=
                     0)
                     evaluate_only = 1;
             }
@@ -2712,9 +2713,9 @@ extern "C" {
                            animation->blend_animation_b >= 0 &&
                            animation->blend_animation_b < apicharsys->model_id_capacity &&
                            model->model_data_b[animation->blend_animation_b] != NULL) {
-                    if ((static_cast<CHARACTERANIM_s *>(model->model_data_a[animation->blend_animation_a])->flags &
+                    if ((static_cast<ANIMLIST_s *>(model->model_data_a[animation->blend_animation_a])->flags &
                          0x20) != 0 ||
-                        (static_cast<CHARACTERANIM_s *>(model->model_data_a[animation->blend_animation_b])->flags &
+                        (static_cast<ANIMLIST_s *>(model->model_data_a[animation->blend_animation_b])->flags &
                          0x20) != 0) {
                         NuHGobjEvalAnimBlend2Root(
                             model->hierarchy,
@@ -2736,13 +2737,13 @@ extern "C" {
                 } else if (animation->blending != 0 && animation->blend_animation_b >= 0 &&
                            animation->blend_animation_b < apicharsys->model_id_capacity &&
                            model->model_data_b[animation->blend_animation_b] != NULL) {
-                    if ((static_cast<CHARACTERANIM_s *>(model->model_data_a[animation->blend_animation_b])->flags &
+                    if ((static_cast<ANIMLIST_s *>(model->model_data_a[animation->blend_animation_b])->flags &
                          0x20) != 0) {
                         NuHGobjEvalAnim2Root(
                             model->hierarchy,
                             static_cast<ani3_animheader_s *>(model->model_data_b[animation->blend_animation_b]),
                             animation->blend_target_time, joint_override_count, joint_overrides, output_matrices,
-                            (static_cast<CHARACTERANIM_s *>(model->model_data_a[animation->blend_animation_b])->flags &
+                            (static_cast<ANIMLIST_s *>(model->model_data_a[animation->blend_animation_b])->flags &
                              0x200) != 0
                                 ? RootFnY
                                 : RootFn,
@@ -2757,13 +2758,13 @@ extern "C" {
                 } else if (animation->blending != 0 && animation->blend_animation_a >= 0 &&
                            animation->blend_animation_a < apicharsys->model_id_capacity &&
                            model->model_data_b[animation->blend_animation_a] != NULL) {
-                    if ((static_cast<CHARACTERANIM_s *>(model->model_data_a[animation->blend_animation_a])->flags &
+                    if ((static_cast<ANIMLIST_s *>(model->model_data_a[animation->blend_animation_a])->flags &
                          0x20) != 0) {
                         NuHGobjEvalAnim2Root(
                             model->hierarchy,
                             static_cast<ani3_animheader_s *>(model->model_data_b[animation->blend_animation_a]),
                             animation->blend_source_time, joint_override_count, joint_overrides, output_matrices,
-                            (static_cast<CHARACTERANIM_s *>(model->model_data_a[animation->blend_animation_a])->flags &
+                            (static_cast<ANIMLIST_s *>(model->model_data_a[animation->blend_animation_a])->flags &
                              0x200) != 0
                                 ? RootFnY
                                 : RootFn,
@@ -2778,13 +2779,13 @@ extern "C" {
                 } else if (animation->blending == 0 && animation->animation_index >= 0 &&
                            animation->animation_index < apicharsys->model_id_capacity &&
                            model->model_data_b[animation->animation_index] != NULL) {
-                    if ((static_cast<CHARACTERANIM_s *>(model->model_data_a[animation->animation_index])->flags &
+                    if ((static_cast<ANIMLIST_s *>(model->model_data_a[animation->animation_index])->flags &
                          0x20) != 0) {
                         NuHGobjEvalAnim2Root(
                             model->hierarchy,
                             static_cast<ani3_animheader_s *>(model->model_data_b[animation->animation_index]),
                             animation->current_time, joint_override_count, joint_overrides, output_matrices,
-                            (static_cast<CHARACTERANIM_s *>(model->model_data_a[animation->animation_index])->flags &
+                            (static_cast<ANIMLIST_s *>(model->model_data_a[animation->animation_index])->flags &
                              0x200) != 0
                                 ? RootFnY
                                 : RootFn,

@@ -63,11 +63,13 @@ void V2SessionManager::RemovePeer(NetPeer *peer, ePeerLeftReason reason) {
 }
 
 void V2SessionManager::Reset() {
-    if (field_90 != 0) {
-        puts("mHostList");
-    }
-    if (peer_count != 0) {
-        puts("mPeerList");
+    if (field_90 != 0 || peer_count != 0) {
+        if (field_90 != 0) {
+            puts("mHostList");
+        }
+        if (peer_count != 0) {
+            puts("mPeerList");
+        }
     }
 
     field_6c = 0;
