@@ -3468,7 +3468,7 @@ static i32 Action_RaceOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET 
     } else {
         const f32 lead = MidDistanceFromSockStart(WORLD->sock_sys, &object->sock_position) -
                          MidDistanceFromSockStart(WORLD->sock_sys, &opponent->sock_position) - processor->action_data_4;
-        const f32 threshold = processor->action_data_4 * 0.75f;
+        const f32 threshold = processor->action_data_4 * 0.5f;
         if (lead > threshold)
             object->current_speed_multiplier = 0.9f;
         else if (lead < -threshold)
@@ -3484,7 +3484,7 @@ static i32 Action_RaceOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET 
         NuVecSub(&object_offset, &object->apiobj.position, &object->sock_position.midpoint);
         NuVecRotateY(&object_offset, &object_offset, -object->sock_position.midpoint_rotation.y);
 
-        destination.x = object_offset.x * 0.75f + opponent_offset.x * 0.75f;
+        destination.x = object_offset.x * 0.5f + opponent_offset.x * 0.5f;
         destination.z = 0.0f;
         destination.y = 0.0f;
         NuVecAdd(&destination, &destination, &predicted_position.midpoint);
@@ -6137,32 +6137,29 @@ static void *Condition_BeenToLevelInit(AISYS *system, char *arg, AISCRIPT *) {
 }
 
 static void *Condition_InContextInit(AISYS_s *, char *name, AISCRIPT_s *) {
-    i32 context;
     if (NuStrICmp(name, "DEACTIVATED") == 0)
-        context = 0x17;
-    else if (NuStrICmp(name, "FORCEDBACK") == 0)
-        context = 0x22;
-    else if (NuStrICmp(name, "GRAB") == 0)
-        context = 0x38;
-    else if (NuStrICmp(name, "EAT") == 0)
-        context = 0x3f;
-    else if (NuStrICmp(name, "FORCEPUSHED") == 0)
-        context = 0x1c;
-    else if (NuStrICmp(name, "FORCEPUSH") == 0)
-        context = 0x1b;
-    else if (NuStrICmp(name, "GETIN") == 0)
-        context = 0x3c;
-    else if (NuStrICmp(name, "BALLOONING") == 0)
-        context = 0x5d;
-    else if (NuStrICmp(name, "STUNNED") == 0)
-        context = 0x5a;
-    else if (NuStrICmp(name, "FLOAT") == 0)
-        context = 0x4b;
-    else if (NuStrICmp(name, "GRAPPLE") == 0)
-        context = 0x46;
-    else
-        context = 0x64;
-    return reinterpret_cast<void *>(static_cast<isize>(context));
+        return reinterpret_cast<void *>(0x17);
+    if (NuStrICmp(name, "FORCEDBACK") == 0)
+        return reinterpret_cast<void *>(0x22);
+    if (NuStrICmp(name, "GRAB") == 0)
+        return reinterpret_cast<void *>(0x38);
+    if (NuStrICmp(name, "EAT") == 0)
+        return reinterpret_cast<void *>(0x3f);
+    if (NuStrICmp(name, "FORCEPUSHED") == 0)
+        return reinterpret_cast<void *>(0x1c);
+    if (NuStrICmp(name, "FORCEPUSH") == 0)
+        return reinterpret_cast<void *>(0x1b);
+    if (NuStrICmp(name, "GETIN") == 0)
+        return reinterpret_cast<void *>(0x3c);
+    if (NuStrICmp(name, "BALLOONING") == 0)
+        return reinterpret_cast<void *>(0x5d);
+    if (NuStrICmp(name, "STUNNED") == 0)
+        return reinterpret_cast<void *>(0x5a);
+    if (NuStrICmp(name, "FLOAT") == 0)
+        return reinterpret_cast<void *>(0x4b);
+    if (NuStrICmp(name, "GRAPPLE") == 0)
+        return reinterpret_cast<void *>(0x46);
+    return reinterpret_cast<void *>(0x64);
 }
 
 static void *Condition_OpponentIsAInit(AISYS *sys, char *arg, AISCRIPT *) {
@@ -7231,11 +7228,10 @@ static i32 Action_CnxController(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET
 }
 
 static void *Condition_CategoryIsInit(AISYS *system, char *arg, AISCRIPT *) {
-    isize category = -1;
     if (arg != NULL && system != NULL && CharCategory != NULL) {
-        category = CharCategory_FindByName(arg);
+        return reinterpret_cast<void *>(static_cast<isize>(CharCategory_FindByName(arg)));
     }
-    return reinterpret_cast<void *>(category);
+    return reinterpret_cast<void *>(-1);
 }
 
 static i32 Action_SetLevelPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
@@ -7790,46 +7786,52 @@ i32 Action_SetVisibility(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, char **pa
     return 1;
 }
 
-static f32 Condition_EitherPlayerUsingHatMachine(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, char *name, void *) {
+static i32 PlayerUsingHatMachine(GameObject_s *object, char *name) {
     HATMACHINE_s *machine;
-    if (player != NULL && player->character_context == 0x61 &&
-        (machine = static_cast<HATMACHINE_s *>(player->field_0x788)) != NULL &&
+    if (object != NULL && object->character_context == 0x61 &&
+        (machine = static_cast<HATMACHINE_s *>(object->field_0x788)) != NULL &&
         (name == NULL || NuStrICmp(machine->name, name) == 0)) {
-        return 1.0f;
+        return 1;
     }
-    if (player2 != NULL && player2->character_context == 0x61 &&
-        (machine = static_cast<HATMACHINE_s *>(player2->field_0x788)) != NULL &&
-        (name == NULL || NuStrICmp(machine->name, name) == 0)) {
+    return 0;
+}
+
+static f32 Condition_EitherPlayerUsingHatMachine(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, char *name, void *) {
+    if (PlayerUsingHatMachine(player, name) || PlayerUsingHatMachine(player2, name)) {
         return 1.0f;
     }
     return 0.0f;
+}
+
+static i32 PlayerPullingLever(GameObject_s *object, char *name) {
+    LEVER_s *lever;
+    if (object != NULL && object->character_context == 0x4a &&
+        (lever = static_cast<LEVER_s *>(object->field_0x788)) != NULL &&
+        (name == NULL || NuStrICmp(lever->name, name) == 0)) {
+        return 1;
+    }
+    return 0;
 }
 
 static f32 Condition_EitherPlayerPullingLever(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, char *name, void *) {
-    LEVER_s *lever;
-    if (player != NULL && player->character_context == 0x4a &&
-        (lever = static_cast<LEVER_s *>(player->field_0x788)) != NULL &&
-        (name == NULL || NuStrICmp(lever->name, name) == 0)) {
-        return 1.0f;
-    }
-    if (player2 != NULL && player2->character_context == 0x4a &&
-        (lever = static_cast<LEVER_s *>(player2->field_0x788)) != NULL &&
-        (name == NULL || NuStrICmp(lever->name, name) == 0)) {
+    if (PlayerPullingLever(player, name) || PlayerPullingLever(player2, name)) {
         return 1.0f;
     }
     return 0.0f;
 }
 
-static f32 Condition_EitherPlayerUsingPanel(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, char *name, void *) {
+static i32 PlayerUsingPanel(GameObject_s *object, char *name) {
     GIZPANEL_s *panel;
-    if (player != NULL && player->character_context == 0x0b &&
-        (panel = static_cast<GIZPANEL_s *>(player->field_0x788)) != NULL &&
+    if (object != NULL && object->character_context == 0x0b &&
+        (panel = static_cast<GIZPANEL_s *>(object->field_0x788)) != NULL &&
         (name == NULL || NuStrICmp(panel->name, name) == 0)) {
-        return 1.0f;
+        return 1;
     }
-    if (player2 != NULL && player2->character_context == 0x0b &&
-        (panel = static_cast<GIZPANEL_s *>(player2->field_0x788)) != NULL &&
-        (name == NULL || NuStrICmp(panel->name, name) == 0)) {
+    return 0;
+}
+
+static f32 Condition_EitherPlayerUsingPanel(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, char *name, void *) {
+    if (PlayerUsingPanel(player, name) || PlayerUsingPanel(player2, name)) {
         return 1.0f;
     }
     return 0.0f;
