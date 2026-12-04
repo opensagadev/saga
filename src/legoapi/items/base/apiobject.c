@@ -958,12 +958,8 @@ extern "C" {
             char directory_pack_path[0x100];
             model_loaded = 0;
             if (apicharsys->playermodelids[model_id] != -1) {
-                NuStrCpy(directory_pack_path, directory);
-                NuStrCat(directory_pack_path, character->dir);
-                NuStrCat(directory_pack_path, ".fpk");
-                NuStrCpy(model_pack_path, directory);
-                NuStrCat(model_pack_path, character->file);
-                NuStrCat(model_pack_path, ".fpk");
+                // ORIG_BUG: the pak paths are not rebuilt for an already loaded model, so the pak load below
+                // reuses whatever the previous iteration left in directory_pack_path/model_pack_path.
                 model = &apicharsys->models[apicharsys->playermodelids[model_id]];
             } else {
                 do {
