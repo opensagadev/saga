@@ -1443,7 +1443,7 @@ static void LightSabreStreakCode(GameObject_s *object, i32 blade, i32 effect) {
         if ((object->apiobj.field_0x27c != -1) && Cheat_IsOn(25)) {
             object->blade_states[blade] = 0;
             colour = 0;
-        } else if (object->apiobj.field_0x27c != -1 && (Player_HasPurpleForce(object) != 0)) {
+        } else if (Player_HasPurpleForce(object) != 0 && object->apiobj.field_0x27c != -1) {
             object->blade_states[blade] = 3;
             colour = 3;
         } else if (object->id == id_GRIEVOUS && ((blade == 3 || blade == 0) != 0)) {
@@ -2076,8 +2076,8 @@ static void PooCode(GameObject_s *object) {
                     }
                 }
             }
-        } else if ((object->pad_gamepad->buttons_pressed & GAMEPAD_SPECIAL) != 0 &&
-                   static_cast<i8>(game_character->flags_094[3]) < 0 && object->character_context == -1 &&
+        } else if (object->character_context == -1 && static_cast<i8>(game_character->flags_094[3]) < 0 &&
+                   (object->pad_gamepad->buttons_pressed & GAMEPAD_SPECIAL) != 0 &&
                    object->apiobj.field_0x27d != 0 && object->apiobj.player_controlled &&
                    (Cheat[1].enabled != 0 || Cheat[9].enabled != 0)) {
             object->character_context = 0x37;
@@ -5520,7 +5520,7 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
         }
     }
 combo_finished:
-    if (object->weapon_scale == 1.0f && (object->field_0xe22 & 8) == 0 && object->character_context == 5 &&
+    if (object->weapon_scale == 1.0f && object->character_context == 5 && (object->field_0xe22 & 8) == 0 &&
         (object->context_flags & 4) != 0)
         object->field_0xe22 |= 8;
 }
