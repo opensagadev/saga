@@ -1026,7 +1026,7 @@ struct DETONATOR_s {
     u16 rotation_y;
     u16 rotation_z;
     f32 timer;
-    void *field_0x34;
+    GAMEANTINODE_s *antinode; // 0x34, blocks AI paths while the detonator is armed
 };
 DECOMP_ASSERT(sizeof(DETONATOR_s) == 0x38, "DETONATOR_s size");
 struct EDCREATURE_s {};
