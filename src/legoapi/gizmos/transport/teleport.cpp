@@ -490,10 +490,12 @@ void Teleport_MoveCode(GameObject_s *object, i32 start_immediately) {
             }
         }
 
-        if (start_immediately == 0 && (objInNetWaitContext(object, 15) == 0 || object->big_jump_data == NULL)) {
-            if (object->apiobj.player_controlled)
-                object->teleport_pending = 1;
-            return;
+        if (start_immediately == 0) {
+            if (objInNetWaitContext(object, 15) == 0 || object->big_jump_data == NULL) {
+                if (object->apiobj.player_controlled)
+                    object->teleport_pending = 1;
+                return;
+            }
         }
 
         object->field_0x788 = teleport;
