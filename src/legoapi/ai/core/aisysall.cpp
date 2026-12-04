@@ -10621,7 +10621,7 @@ static u32 AISysCharacterTestPathCnx(AISYS *system, APIOBJECT *object, AIPACKET 
         if (height_distance > 0.0f && (minimum > packet->terrain_origin.y || packet->terrain_origin.y > maximum)) {
             clearance = wall.x - first_radius;
             clearance = height_distance > clearance ? height_distance : clearance;
-        } else if (first_radius > wall.x) {
+        } else if (!(first_radius <= wall.x)) {
             packet->path_info.on_path = 1;
             packet->path_info.narrow_path = narrow;
             AISysCharacterSetPathCnx(packet, &object->position, connection, direction);
