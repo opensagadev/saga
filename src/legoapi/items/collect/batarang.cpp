@@ -30,6 +30,8 @@
 #include "legoapi/gizmo/object/gizmoblowups.h"
 #include "nu2api/numath/nuvu0.h"
 
+f32 catwoman_stun_time = 2.0f;
+
 extern BATARANG_s Batarang[8];
 extern i16 id_CATWOMAN;
 

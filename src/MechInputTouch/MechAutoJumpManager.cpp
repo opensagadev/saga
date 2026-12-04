@@ -97,6 +97,9 @@
 #include <new>
 #include "legoapi/characters/motion/move.h"
 
+i32 mechAutoJumpFlags = 0;
+i32 mechAutoJumpCantReachFlags = 0;
+
 i32 testStreakAlpha = 32;
 
 f32 testAutoJumpXZCanUseRangeSqr = 0.25f;

@@ -19,23 +19,16 @@
 struct CUSTOMISER;
 struct GIZAIMESSAGESYS_s;
 char *ASCII_DOWN = const_cast<char *>("\xc2\xa3");
-char *txt_UNKNOWN = const_cast<char *>("?");
 u8 PlayerRGB[2][3] = {{0, 127, 255}, {0, 255, 0}};
 
 // ------------------------------------------------------------------------
 // Frame rate & timestep
 // ------------------------------------------------------------------------
 extern "C" {
-    i32 g_signedinUser = -1;
 }
 f32 nusound_fade_start = 2.0f;
 f32 nusound_fade_end = 15.0f;
 USING_EXTRA_ACTIONS_FN UsingExtraActionsFn = NULL;
-
-// ------------------------------------------------------------------------
-// Super buffer / memory arena
-// ------------------------------------------------------------------------
-i32 SUPERBUFFERSIZE = 0x2EB8EEB;
 
 // ------------------------------------------------------------------------
 // Title & display strings
@@ -44,41 +37,11 @@ char *iconname = "lego.ico";
 char unicodename[64] = "LEGO Star Wars Saga";
 
 // ------------------------------------------------------------------------
-// Character customiser
-// ------------------------------------------------------------------------
-f32 catwoman_stun_time = 2.0f;
-
-// ------------------------------------------------------------------------
-// Completion & bonus points
-// ------------------------------------------------------------------------
-
-// Gameplay panel layout and animation state.  The non-zero constants are the
-// original panel coordinates; the animation values are reset by Panel_Clear.
-f32 STATSPOSY = 0.745f;
-f32 STATSPOS2Y = 1.255f;
-f32 PANEL_HEARTY = -0.045f;
-f32 PANEL_HITPOINTSX = 0.65f;
-f32 COINTOTAL_SCOREDY = -0.005f;
-f32 COINTOTAL_COINDX = 0.05f;
-f32 COINTOTAL_COINSIZE = 0.5f;
-f32 COINTOTAL_SCORESIZE = 0.5f;
-f32 PANEL_COINADJUSTDY = -0.006f;
-f32 PANEL_SCORESCALE = 0.375f;
-f32 PANEL_COINSCALE_END = 0.35f;
-f32 PANEL_SCOREX = 0.61f;
-f32 PANEL_COINSCALE_START = 1.0f;
-f32 PANEL_COINY = 0.045f;
-f32 PANEL_COINX = 0.65f;
-i32 cointotal_i_obj[2] = {187, 187};
-
-// ------------------------------------------------------------------------
 // Audio & music
 // ------------------------------------------------------------------------
 spacelevel_action_config_s Actions_DogFightA = {
     0.0f, 1.0f, 2, 10.0f, 0.0f, 7.5f, 1, 7.5f, 7.5f, 3, 0.0f, 0,
 };
-EXPLOSION Explosion[8] = {};
-i32 i_explosion = 0;
 
 // ------------------------------------------------------------------------
 // Camera
@@ -97,11 +60,6 @@ i32 LEGOCAMMODE_DOORCUT = -1;
 i32 LEGOCAMMODE_OBSTACLE = -1;
 
 // ------------------------------------------------------------------------
-// Gameplay timers & area state
-// ------------------------------------------------------------------------
-DETONATOR_s Detonator[10] = {};
-
-// ------------------------------------------------------------------------
 // Bonus / arcade / challenge mode
 // ------------------------------------------------------------------------
 i32 BonusWinner = -1;
@@ -116,42 +74,18 @@ TERRAIN_LAYER_s TerLayer[17] = {
     {1.0f, 0, -1, 0}, {1.0f, 0, -1, 0}, {1.0f, 0, -1, 0}, {1.0f, 0, -1, 0}, {1.0f, 0, -1, 0},
 };
 extern GameObject_s *CutDeadVehiclePlayer;
-i32 wait_till_next_frame = 0;
 GameObject_s **game_objects = NULL;
-i32 LedgeTerrain_On = 0;
 f32 PUNCHGAP = 0.3f;
 f32 PUNCHCHARGAP = 0.6f;
 
 // ------------------------------------------------------------------------
-// Character preview / free-play model lists
-// ------------------------------------------------------------------------
-i32 CHARACTERBUFFERSIZE = 0x800000;
-f32 COLLECTION_DEFAULTSCALE = 0.6f;
-i16 tBATMANSUIT = 0;
-i16 tSHADOWSUIT = 0;
-i16 tGLIDESUIT = 0;
-i16 tDEMOLITIONSUIT = 0;
-i16 tSONARSUIT = 0;
-i16 tROBINSUIT = 0;
-i16 tWATERSUIT = 0;
-i16 tTECHNOLOGYSUIT = 0;
-i16 tMAGNETSUIT = 0;
-i16 tATTRACTSUIT = 0;
-
-// ------------------------------------------------------------------------
 // Level object tables
 // ------------------------------------------------------------------------
-i32 KNOBS = -1;
 
 i32 LEGOOBJ_ICON_WEIRDO = -1;
 i32 LEGOOBJ_ICON_QUESTION = -1;
 i32 LEGOOBJ_GRAPPLE_HOOK = -1;
 i32 LEGOOBJ_FLOORTARGET = -1;
-
-// ------------------------------------------------------------------------
-// Level hack data & progress
-// ------------------------------------------------------------------------
-GameAnimSysProgress gameanimsysprogress = {0, 0, NULL};
 
 // ------------------------------------------------------------------------
 // Level streaming & loading
@@ -174,16 +108,13 @@ i16 id_STAP = -1;
 // Unmangled globals from the original binary (C linkage). Initial values
 // match the .data image of res/libTTapp.so.
 extern "C" {
-    float pod_animtime[2] = {1.0f, 1.0f};
 }
-float podanimendframe = 1.0f;
 float pacemaker_alpha_table[0x8000] = {0};
 
 // ------------------------------------------------------------------------
 // Loading screen (LoadPerm) globals
 // ------------------------------------------------------------------------
 // Original .data @0x622ef0: PermDataLoaded starts at 1.
-i32 PermDataLoaded = 1;
 
 // --- LoadPermData working set ---
 // Original bss objects carved out of the startup TU; sizes from nm -S.
@@ -661,29 +592,12 @@ CHARVARIANT CharVariants_Game[23] = {
     {"henchman"},     {NULL},           {NULL},
 };
 
-void *theGameThings = NULL;
-
-// Original .data @0x667cb0 / @0x667cc0.
-i32 IntroText_TextID = -1;
-i32 LANGUAGECOUNT = 6;
-// Original .data @0x667ca0/@0x667ca4.
-f32 INTROTEXT_Y = 0.175f;
-f32 INTROTEXT_SCALE = 0.79f;
-
 // ------------------------------------------------------------------------
 // Cutscene & system misc
 // ------------------------------------------------------------------------
 f32 PauseMenus_X;
 i32 PauseMenus_Align;
 extern i32 from_save_and_exit;
-i32 LEGOMENU_NEWGAME = -1;
-i32 LEGOMENU_CREDITS = -1;
-i32 LEGOHINT_BUILD = -1;
-i32 LEGOHINT_GRAPPLE = -1;
-i32 LEGOHINT_SHOOTCAMERAS = -1;
-i32 LEGOHINT_PUSHBLOCKS = -1;
-i32 LEGOHINT_FREEPLAYTOGGLE = -1;
-i32 LEGOSPL_START = -1;
 
 // ------------------------------------------------------------------------
 // Main game loop state (shared via batman.h; read/written by NuMain).
@@ -700,6 +614,4 @@ i32 reset_load = 1;
 ripple_set_s *ripples = NULL;
 i32 ShadowMode = 0;
 
-i32 mechAutoJumpFlags = 0;
-i32 mechAutoJumpCantReachFlags = 0;
 u64 _0xffffffffffffffff = ~static_cast<u64>(0);

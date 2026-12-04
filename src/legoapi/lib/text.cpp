@@ -127,6 +127,13 @@
 #include <limits.h>
 #include "legoapi/lib/text.h"
 #include "nu2api/nuandroid/ios_device.h"
+
+char *txt_UNKNOWN = const_cast<char *>("?");
+i32 LANGUAGECOUNT = 6;
+i32 IntroText_TextID = -1;
+f32 INTROTEXT_SCALE = 0.79f;
+f32 INTROTEXT_Y = 0.175f;
+
 char *ASCII_UP = "\xc2\xac";
 extern char * apitxt_ENGLISH;
 extern char * apitxt_FRENCH;

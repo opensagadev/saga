@@ -130,6 +130,17 @@ extern i16 tALONGTIMEAGO;
 i32 (*Tag_NoHiddenIconFn)(GameObject_s *) = NULL;
 char *LEGOASCII_UP = NULL;
 
+i16 tBATMANSUIT = 0;
+i16 tSHADOWSUIT = 0;
+i16 tGLIDESUIT = 0;
+i16 tDEMOLITIONSUIT = 0;
+i16 tSONARSUIT = 0;
+i16 tROBINSUIT = 0;
+i16 tWATERSUIT = 0;
+i16 tTECHNOLOGYSUIT = 0;
+i16 tMAGNETSUIT = 0;
+i16 tATTRACTSUIT = 0;
+
 
 extern "C" {
 static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,

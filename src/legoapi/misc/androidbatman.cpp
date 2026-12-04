@@ -42,6 +42,9 @@ extern "C" {
     nupad_s **Game_NuPad;
 }
 
+i32 CHARACTERBUFFERSIZE = 0x800000;
+i32 SUPERBUFFERSIZE = 0x2EB8EEB;
+
 i32 app_tbgameset;
 i32 app_tbplayerset;
 i32 app_tbaiset;

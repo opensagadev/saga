@@ -56,6 +56,25 @@ f32 cointotal_x[2] = {0.0f, 0.0f};
 i32 drawbosshitpoints_2rows = 0;
 i32 DoubleScore = 0;
 
+// Gameplay panel layout and animation state.  The non-zero constants are the
+// original panel coordinates; the animation values are reset by Panel_Clear.
+f32 PANEL_COINX = 0.65f;
+f32 PANEL_COINY = 0.045f;
+f32 PANEL_COINADJUSTDY = -0.006f;
+f32 PANEL_SCOREX = 0.61f;
+f32 PANEL_COINSCALE_START = 1.0f;
+f32 PANEL_COINSCALE_END = 0.35f;
+f32 PANEL_SCORESCALE = 0.375f;
+f32 PANEL_HITPOINTSX = 0.65f;
+f32 PANEL_HEARTY = -0.045f;
+f32 STATSPOSY = 0.745f;
+f32 STATSPOS2Y = 1.255f;
+f32 COINTOTAL_SCORESIZE = 0.5f;
+f32 COINTOTAL_COINSIZE = 0.5f;
+f32 COINTOTAL_COINDX = 0.05f;
+f32 COINTOTAL_SCOREDY = -0.005f;
+i32 cointotal_i_obj[2] = {187, 187};
+
 f32 TimerAlpha = 0.0f;
 f32 TimerScale = 1.0f;
 

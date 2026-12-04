@@ -97,6 +97,8 @@
 #include "legoapi/menus/screens/movies.h"
 #include "nu2api/nucore/nuapi.h"
 
+i32 PermDataLoaded = 1;
+
 // Original bss @0x6a3f54 / @0x6a3f50.
 volatile i32 LoadPerm_LanguageSelect = 0;
 i32 LoadPerm_StringsLoaded = 0;
