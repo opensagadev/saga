@@ -2588,7 +2588,7 @@ extern "C" {
         NuMtlUpdate(uimtls[3]);
     }
 
-    void eduiSetRenderPlane(i8 plane) {
+    void eduiSetRenderPlane(i32 plane) {
         NuMtlSetRenderPlane(uimtls[0], plane);
         NuMtlSetRenderPlane(uimtls[1], plane);
         NuMtlSetRenderPlane(uimtls[2], plane);
