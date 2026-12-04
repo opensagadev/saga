@@ -64,68 +64,23 @@ void MechHintUIButton::Process(float elapsed) {
     if (active_hint != NULL) {
         display_elapsed += elapsed;
         if (MechSystems::Get()->PlayerButton().selector != NULL ||
-            (active_hint->display_duration > 0.0f && display_elapsed >= active_hint->display_duration)) {
-            if (active_hint != NULL) {
-                const f32 blend = AlphaBlendTime;
-                pending_hint = NULL;
-                slide_from = *slide_target;
-                slide_to = -1.5f;
-                slide_elapsed = 0.0f;
-                slide_delay = 0.0f;
-                active_hint = NULL;
-                slide_duration = blend;
-                alpha_from = *alpha_target;
-                pulse_active = 0;
-                alpha_to = 0.0f;
-                alpha_elapsed = 0.0f;
-                alpha_delay = 0.0f;
-                alpha_duration = blend;
-            }
-        }
+            (active_hint->display_duration > 0.0f && display_elapsed >= active_hint->display_duration))
+            Hide();
     }
     HINT_s *next_hint = pending_hint;
     const u8 was_pulsing = pulse_active;
-    if (!(hovered)) {
-        scale_to = 0.5f;
+    if (hovered) {
+        scale_to = 0.6f;
         scale = scale_to;
     } else {
-        scale_to = 0.6f;
+        scale_to = 0.5f;
         scale = scale_to;
     }
     scale_elapsed = scale_duration;
-    if (!(slide_duration < 0.0f) && !(slide_elapsed >= slide_duration + slide_delay)) {
-        slide_elapsed += elapsed;
-        if (slide_elapsed > slide_duration + slide_delay)
-            slide_elapsed = slide_duration + slide_delay;
-        if (slide_elapsed >= slide_delay)
-            *slide_target = ((slide_elapsed - slide_delay) / slide_duration) * (slide_to - slide_from) + slide_from;
-    }
+    ProcessSlide(elapsed);
     position.x = slide;
-    if (next_hint != NULL && (slide_duration < 0.0f || slide_elapsed >= slide_duration + slide_delay)) {
-        active_hint = next_hint;
-        pending_hint = NULL;
-        display_elapsed = 0.0f;
-        f32 blend;
-        if (TouchHacks::TouchControlsActive || MechInputTouchSystem::s_actualTouchMode == 7) {
-            position.y = ICONYPOS_TOUCHYFEELY;
-            blend = AlphaBlendTime;
-            slide_from = *slide_target;
-            slide_to = ICONXPOS_TOUCHYFEELY;
-        } else {
-            position.y = ICONYPOS_VIRTUALS;
-            blend = AlphaBlendTime;
-            slide_from = *slide_target;
-            slide_to = ICONXPOS_VIRTUALS;
-        }
-        slide_elapsed = 0.0f;
-        slide_delay = 0.0f;
-        slide_duration = blend;
-        alpha_from = *alpha_target;
-        alpha_to = 1.0f;
-        alpha_elapsed = 0.0f;
-        alpha_duration = blend;
-        alpha_delay = 0.0f;
-    }
+    if (next_hint != NULL && (slide_duration < 0.0f || slide_elapsed >= slide_duration + slide_delay))
+        Show(next_hint);
     if (was_pulsing) {
         pulse_remaining -= elapsed;
         if (0.0f >= pulse_remaining)
@@ -142,7 +97,7 @@ void MechHintUIButton::Process(float elapsed) {
     }
     disabled = (GetMenuID() != -1 && GetMenuID() != 13) || Paused != 0 || NewMode != 0 || NewLData != NULL ||
                CUTSTOPGAME != 0 || MiniCutCam != 0 || FadeSys.fade > 0.0f || player == NULL;
-    if (!pulse_active && (slide_duration < 0.0f || !(slide_elapsed < slide_duration + slide_delay)) && slide > -1.0f)
+    if (!pulse_active && (slide_duration < 0.0f || slide_elapsed >= slide_duration + slide_delay) && slide > -1.0f)
         StartPulse();
 }
 
