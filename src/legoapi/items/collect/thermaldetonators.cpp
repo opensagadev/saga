@@ -69,9 +69,9 @@ i32 PartDraw_ThermalDetonator(PART_s *part) {
 
     NUMTX reflection;
     i32 reflected = 0;
-    if ((part->reflection_flags & 2) != 0 && part->reflection_height != 2000000.0f) {
-        reflected =
-            MatrixReflection(&matrix, 2, part->reflection_height, WORLD->current_level->unknown_0cc, &reflection);
+    if ((part->reflection_flags & 2) != 0 && part->reflection_height != 2000000.0f &&
+        MatrixReflection(&matrix, 2, part->reflection_height, WORLD->current_level->unknown_0cc, &reflection)) {
+        reflected = 1;
     }
 
     i32 level_index = -1;
@@ -138,9 +138,6 @@ void PartUpdate_ThermalDetonator(PART_s *part) {
 }
 
 void PartImpact_ThermalDetonator(PART_s *part) {
-    if (part == NULL) {
-        return;
-    }
     if ((part->render_flags & 0x80) != 0 || part->field_209 == 0x1c) {
         KillPart(part, 0);
         return;
@@ -187,7 +184,7 @@ void PartImpact_ThermalDetonator(PART_s *part) {
         PartImpact_Brick(part);
         PlaySfx(const_cast<char *>("ThermalDet_Bnce"), &part->position);
     }
-    if ((part->active & 3) == 1 && WORLD != NULL) {
+    if ((part->active & 3) == 1) {
         NUVEC trail = {
             part->impact_position.x - part->impact_normal.x * part->radius,
             part->impact_position.y - part->impact_normal.y * part->radius,
@@ -364,31 +361,22 @@ i32 ThermalDetonator_MoveCode(GameObject_s *object) {
             (object->pad_gamepad->buttons_pressed & GAMEPAD_SPECIAL) != 0 &&
             ((object->apiobj.character_data->model_flags & 0x01000000) != 0 || object->field_0x108e == 6 ||
              SuperWeirdo(object) != 0) &&
-            ((object->apiobj.field_0x27d != 0 || object->field_0xe31 == 1) != 0)) {
-            switch (object->character_context) {
-                case -1:
-                case 6:
-                case 7:
-                    break;
-                default:
-                    if ((CInfo[object->character_context].flags & 4) == 0) {
-                        return 0;
-                    }
-                    break;
-            }
-            PART_s *part = FindPart(NULL, 0, object);
-            if (part == NULL) {
-                goto start_throw;
-            }
-            if ((part->active & 2) != 0 && !(part->field_100 > 1.0f)) {
+            (object->apiobj.field_0x27d != 0 || object->field_0xe31 == 1)) {
+            if (object->character_context != 6 && object->character_context != -1 &&
+                object->character_context != 7 && (CInfo[object->character_context].flags & 4) == 0) {
                 return 0;
             }
-            KillPart(part, 0);
-            return 1;
+            PART_s *part = FindPart(NULL, 0, object);
+            if (part != NULL) {
+                if ((part->active & 2) != 0 && !(part->field_100 > 1.0f)) {
+                    return 0;
+                }
+                KillPart(part, 0);
+                return 1;
+            }
+        } else {
+            return 0;
         }
-        return 0;
-
-    start_throw:
         object->character_context = 0x2e;
         if (object->field_0xe31 == 1) {
             object->context_animation = 0x6f;
