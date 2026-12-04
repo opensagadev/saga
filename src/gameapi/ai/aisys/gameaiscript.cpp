@@ -10246,11 +10246,11 @@ static i32 Action_SnapToOrigin(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET 
     object->apiobj.facing_angle = rotation;
     object->apiobj.movement_facing_angle = rotation;
     object->ai.path_info.on_path = 0;
-    object->apiobj.collision_position = object->apiobj.position;
     object->apiobj.initial_position = object->apiobj.position;
+    object->apiobj.collision_position = object->apiobj.position;
     plr_lastpos = object->apiobj.position;
-    object->apiobj.respawn_position = object->apiobj.position;
     object->apiobj.start_position = object->apiobj.position;
+    object->apiobj.respawn_position = object->apiobj.position;
     object->apiobj.last_safe_position = object->apiobj.position;
     object->saved_position = object->apiobj.position;
     object->apiobj.velocity = v000;
