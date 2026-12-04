@@ -5928,15 +5928,16 @@ void GuidedMissile_Kill(PART_s *part, i32 reason) {
 
 void GuidedMissile_Move(PART_s *part, float time) {
     GameObject_s *recipient = part->recipient;
+    NUVEC position;
+    NUVEC vector;
     if (part->scale_time > guided_life) {
         part->field_124[3] = static_cast<i32>(SeekValF(static_cast<f32>(part->field_124[3]), 0.0f, 2.0f));
     } else if (recipient != NULL && part->scale_time > guided_start_time) {
-        NUVEC direction;
-        NuVecSub(&direction, &recipient->apiobj.collision_position, &part->position);
-        i32 yaw = NuAtan2D(direction.x, direction.z);
-        NuVecRotateY(&direction, &direction, -yaw);
-        direction.y = recipient->apiobj.collision_position.y + 0.5f - part->position.y;
-        i32 pitch = -NuAtan2D(direction.y, direction.z);
+        NuVecSub(&vector, &recipient->apiobj.collision_position, &part->position);
+        i32 yaw = NuAtan2D(vector.x, vector.z);
+        NuVecRotateY(&vector, &vector, -yaw);
+        vector.y = recipient->apiobj.collision_position.y + 0.5f - part->position.y;
+        i32 pitch = -NuAtan2D(vector.y, vector.z);
         part->rotation_x = SeekRot(part->rotation_x, static_cast<u16>(pitch), 1.0f);
         part->rotation_y = SeekRot(part->rotation_y, static_cast<u16>(yaw), 3.0f);
         part->field_124[3] = guided_rotate_speed;
@@ -5952,7 +5953,6 @@ void GuidedMissile_Move(PART_s *part, float time) {
     NuVecRotateX(&part->velocity, &part->velocity, part->rotation_x);
     NuVecRotateY(&part->velocity, &part->velocity, part->rotation_y);
 
-    NUVEC position;
     position.x = part->position.x + part->velocity.x * time;
     position.y = part->position.y + part->velocity.y * time + part->gravity * time;
     position.z = part->position.z + part->velocity.z * time;
@@ -5963,13 +5963,16 @@ void GuidedMissile_Move(PART_s *part, float time) {
     NuMtxTranslate(&part->transform, &position);
 
     if (part->scale_time < 0.2f) {
-        NUVEC scale = {part->scale_time / 0.2f, part->scale_time / 0.2f, part->scale_time / 0.2f};
+        NUVEC scale;
+        scale.x = scale.y = scale.z = part->scale_time / 0.2f;
         NuMtxPreScale(&part->transform, &scale);
     }
     if (part->active_bit7) {
         i32 count = ParticlesPerFrame(1.0f, FRAMETIME);
-        NUVEC momentum = {-part->velocity.x, -part->velocity.y, -part->velocity.z};
-        AddGameDebrisMom(WORLD->debris_sys, 0xb, &position, count, &momentum);
+        vector.x = -part->velocity.x;
+        vector.y = -part->velocity.y;
+        vector.z = -part->velocity.z;
+        AddGameDebrisMom(WORLD->debris_sys, 0xb, &position, count, &vector);
     }
 }
 
