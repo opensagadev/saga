@@ -152,7 +152,7 @@ template <typename T> class NuSoundWeakPtr : public NuSoundWeakPtrListNode {
         this->obj = NULL;
     }
 
-    __attribute__((noinline)) void Set(T *ptr);
+    void Set(T *ptr);
 
     // Copies, assignments and some direct updates expand the pointer update
     // in place.
@@ -176,8 +176,7 @@ template <typename T> class NuSoundWeakPtr : public NuSoundWeakPtrListNode {
     }
 };
 
-// Defined outside the class so it is not implicitly inline: retail calls Set
-// out of line when a weak pointer is built from a raw pointer.
+// Defined outside the class, so it is not implicitly inline.
 template <typename T> void NuSoundWeakPtr<T>::Set(T *ptr) {
     NuSoundWeakPtrListNode::sPtrListLock.Lock();
 
