@@ -1003,7 +1003,7 @@ void DeathStarRescueB_Init(WORLDINFO_s *world) {
     NuSpecialFind(world->current_gscn, &LevHSpecial[4], "reactor_5", 1);
     NuSpecialFind(world->current_gscn, &LevHSpecial[5], "reactor_6", 1);
 
-    volatile u8 *flags = reinterpret_cast<volatile u8 *>(LevFlag);
+    u8 *flags = reinterpret_cast<u8 *>(LevFlag);
     flags[5] = 0;
     flags[4] = 0;
     flags[3] = 0;
@@ -1277,6 +1277,8 @@ void DeathStarBattleDReset(WORLDINFO_s *) {
 }
 
 void DeathStarBattleDUpdate(WORLDINFO_s *world) {
+    NUVEC_ALIGNED16 spawn;
+    NUVEC_ALIGNED16 offset;
     if (netclient == 0) {
         trenchrun.position.y = -10.5f;
         trenchrun.position.x = player->apiobj.collision_position.x;
@@ -1316,11 +1318,12 @@ void DeathStarBattleDUpdate(WORLDINFO_s *world) {
                 timer = 5.0f;
 #define SPAWN_TRENCH_SHIP(slot, model, ox, oy, oz)                                                                     \
     do {                                                                                                               \
-        NUVEC_ALIGNED16 spawn;                                                                                         \
         spawn.z = player->apiobj.collision_position.z;                                                                 \
         spawn.x = player->apiobj.collision_position.x + trench_spawn_distance;                                         \
         spawn.y = player->apiobj.collision_position.y + trench_spawn_height;                                           \
-        NUVEC_ALIGNED16 offset = {ox, oy, oz};                                                                         \
+        offset.x = ox;                                                                                                 \
+        offset.y = oy;                                                                                                 \
+        offset.z = oz;                                                                                                 \
         NuVecAdd(&spawn, &spawn, &offset);                                                                             \
         GameObject_s *ship = AddDynamicCreature(model, &spawn, 0xc000, "TrenchBaddie", &player->ai.path_info, NULL, 0, \
                                                 NULL, NULL, 0, 1);                                                     \
@@ -1333,23 +1336,24 @@ void DeathStarBattleDUpdate(WORLDINFO_s *world) {
         }                                                                                                              \
     } while (0)
                 SPAWN_TRENCH_SHIP(0, id_TIEFIGHTER, 0.0f, 0.0f, 2.0f);
-                i32 model =
-                    *reinterpret_cast<i32 *>(&trenchrun.reserved_0x18[0]) != 0 ? id_TIEFIGHTER : id_TIEFIGHTERDARTH;
-                SPAWN_TRENCH_SHIP(1, model, 0.0f, 1.0f, 0.0f);
+                SPAWN_TRENCH_SHIP(1,
+                                  *reinterpret_cast<i32 *>(&trenchrun.reserved_0x18[0]) != 0 ? id_TIEFIGHTER
+                                                                                             : id_TIEFIGHTERDARTH,
+                                  0.0f, 1.0f, 0.0f);
                 SPAWN_TRENCH_SHIP(2, id_TIEFIGHTER, 0.0f, 0.0f, -2.0f);
 #undef SPAWN_TRENCH_SHIP
             }
         }
     }
 
-    volatile u8 *flags = reinterpret_cast<volatile u8 *>(LevFlag);
+    u8 *flags = reinterpret_cast<u8 *>(LevFlag);
     if (flags[4] != 0)
         return;
-    if (NuSpecialGetVisibilityFn(&LevHSpecial[0])) {
-        PlaySfx("ffield", NuSpecialGetDrawPos(&LevHSpecial[0]));
-    } else {
+    if (!NuSpecialGetVisibilityFn(&LevHSpecial[0])) {
         PlaySfx("ffieldoff", NuSpecialGetDrawPos(&LevHSpecial[0]));
         flags[4] = 1;
+    } else {
+        PlaySfx("ffield", NuSpecialGetDrawPos(&LevHSpecial[0]));
     }
 }
 

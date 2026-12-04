@@ -866,13 +866,16 @@ void VaderA_Update(WORLDINFO_s *) {
 
             static const f32 time_limits[3] = {30.0f, 15.0f, 0.0f};
             if (time_limits[vader_a.count] > vader_a.timer) {
-                if (vader_a.count == 1) {
-                    SetGizAIMessage(gizaimessagesys, "ceiling_collapse", 2.0f, vader_a.ceiling_collapse_message);
-                } else if (vader_a.count == 2) {
-                    SetGizAIMessage(gizaimessagesys, "ceiling_collapse", 3.0f, vader_a.ceiling_collapse_message);
-                    vader_a.timer = 2.0f;
-                    NuCameraGetMtx();
-                    GameCameraMakeMiniCut2(&vadar_cam_pos, &vadar_cam_tgt, 0, 0.0f, 2.0f, 0.0f, 0.5f, 0, 0, 1);
+                switch (vader_a.count) {
+                    case 1:
+                        SetGizAIMessage(gizaimessagesys, "ceiling_collapse", 2.0f, vader_a.ceiling_collapse_message);
+                        break;
+                    case 2:
+                        SetGizAIMessage(gizaimessagesys, "ceiling_collapse", 3.0f, vader_a.ceiling_collapse_message);
+                        vader_a.timer = 2.0f;
+                        NuCameraGetMtx();
+                        GameCameraMakeMiniCut2(&vadar_cam_pos, &vadar_cam_tgt, 0, 0.0f, 2.0f, 0.0f, 0.5f, 0, 0, 1);
+                        break;
                 }
                 ++vader_a.count;
             }
