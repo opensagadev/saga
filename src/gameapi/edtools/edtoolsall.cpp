@@ -131,103 +131,12 @@ inline void EdStringControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdStringControl));
 }
 
-template <> f32 EdValueControl<f32>::MouseScale = 100.0f;
-
-template <> SAGA_HOST_LINKABLE_DTOR EdValueControl<f32>::~EdValueControl() {
-}
-
 template <> inline void EdValueControl<f32>::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdValueControl<f32>));
 }
 
-SAGA_HOST_LINKABLE_DTOR
-EdFloatControl::~EdFloatControl() {
-}
-
 inline void EdFloatControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdFloatControl));
-}
-
-template <> void EdValueControl<f32>::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target) {
-    EdValueControl<f32> *control =
-        new (theMemoryManager.AllocPool(sizeof(EdValueControl<f32>), 1)) EdValueControl<f32>();
-    control->format = format;
-    control->value_type = value_type;
-    control->minimum = minimum;
-    control->maximum = maximum;
-    control->reference = member;
-    control->object = target;
-    f32 value;
-    member->GetMemberData(target, value_type, &value, 0);
-    char text[128];
-    sprintf(text, format, value);
-    control->item = eduiItemPropCreate(reinterpret_cast<usize>(control), &EdLevelAttr, EdControl::cbSelected, cbChanged,
-                                       cbButton, 2, member->name, text);
-    eduiMenuAddItem(menu, control->item);
-}
-
-template <> void EdValueControl<f32>::Refresh() {
-    f32 value;
-    reference->GetMemberData(object, value_type, &value, 0);
-    char text[128];
-    sprintf(text, format, value);
-    eduiItemPropSetText(static_cast<edui_prop_s *>(item), text);
-}
-
-template <> void EdValueControl<f32>::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
-    EdValueControl<f32> *control = reinterpret_cast<EdValueControl<f32> *>(item->data);
-    f32 value = NuAToF(static_cast<edui_prop_s *>(item)->property_text);
-    if (value < control->minimum)
-        value = control->minimum;
-    if (value > control->maximum)
-        value = control->maximum;
-    control->reference->SetMemberData(control->object, control->value_type, &value, 0, NULL);
-    char text[128];
-    sprintf(text, control->format, value);
-    eduiItemPropSetText(static_cast<edui_prop_s *>(item), text);
-}
-
-template <>
-void EdValueControl<f32>::cbButton(eduimenu_s *, eduiitem_s *item, u32) {
-    EdValueControl<f32> *control = reinterpret_cast<EdValueControl<f32> *>(item->data);
-    nupad_s *pad = EdControl::Input->pad;
-    f32 sensitivity = 0.01f;
-    if (control->maximum - control->minimum < 5.0f)
-        sensitivity = 0.001f;
-    static_cast<edui_prop_s *>(item)->dragging = 1;
-    f32 initial_value = NuAToF(static_cast<edui_prop_s *>(item)->property_text);
-    f32 dx = 0.0f;
-    // The original keeps the change, shared with the cursor delta, at a 16-byte aligned stack address.
-    f32 change = 0.0f;
-    if (pad && (pad->digital_buttons & EDUI_CURSOR_PRIMARY)) {
-        f32 left_y = static_cast<i32>(pad->analog_left_y);
-        if (left_y > 128.0f)
-            change = 10.0f * sensitivity * (left_y - 128.0f);
-        if (pad->analog_left_y < 128)
-            change = -10.0f * sensitivity * (128.0f - left_y);
-        f32 right_y = static_cast<i32>(pad->analog_right_y);
-        if (right_y > 128.0f)
-            change = 0.1f * sensitivity * (right_y - 128.0f);
-        if (pad->analog_right_y < 128)
-            change = -0.1f * sensitivity * (128.0f - right_y);
-    } else {
-        eduiGetCursorDelta(&dx, &change);
-        change *= MouseScale;
-    }
-    initial_value -= change;
-    char text[128];
-    sprintf(text, control->format, initial_value);
-    eduiItemPropSetText(static_cast<edui_prop_s *>(item), text);
-    control = reinterpret_cast<EdValueControl<f32> *>(item->data);
-    f32 value = NuAToF(static_cast<edui_prop_s *>(item)->property_text);
-    if (value < control->minimum)
-        value = control->minimum;
-    if (value > control->maximum)
-        value = control->maximum;
-    control->reference->SetMemberData(control->object, control->value_type, &value, 0, NULL);
-    char updated_text[128];
-    sprintf(updated_text, control->format, value);
-    eduiItemPropSetText(static_cast<edui_prop_s *>(item), updated_text);
 }
 
 inline EdVectorControl::~EdVectorControl() {
