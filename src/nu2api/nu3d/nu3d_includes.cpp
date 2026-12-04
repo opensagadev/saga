@@ -16037,19 +16037,19 @@ extern "C" {
             for (;;) {
                 f32 next_fraction = fraction + step;
                 i32 end_alpha = start_alpha;
-                if (next_fraction >= 1.0f) {
+                if (next_fraction < 1.0f) {
+                    if (laser->arc)
+                        end_alpha = (i32)((1.0f - fraction - step) * (f32)alpha);
+                    vertices[5].x = next_fraction * vertices[7].x + vertices[6].x;
+                    vertices[5].y = next_fraction * vertices[7].y + vertices[6].y;
+                    vertices[5].z = next_fraction * vertices[7].z + vertices[6].z;
+                } else {
                     if (laser->arc)
                         end_alpha = 0;
                     vertices[5].x = vertices[6].x + vertices[7].x;
                     vertices[5].y = vertices[6].y + vertices[7].y;
                     vertices[5].z = vertices[6].z + vertices[7].z;
                     u0 = NuLgtArcMtl[0].u1 + (1.0f - fraction) * (NuLgtArcMtl[0].u0 - NuLgtArcMtl[0].u1) / step;
-                } else {
-                    if (laser->arc)
-                        end_alpha = (i32)((1.0f - fraction - step) * (f32)alpha);
-                    vertices[5].x = next_fraction * vertices[7].x + vertices[6].x;
-                    vertices[5].y = next_fraction * vertices[7].y + vertices[6].y;
-                    vertices[5].z = next_fraction * vertices[7].z + vertices[6].z;
                 }
                 vertices[5].w = 1.0f;
                 NuVec4MtxTransformVU0(&vertices[5], &vertices[5], &clip_matrix);
