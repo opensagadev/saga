@@ -11117,10 +11117,11 @@ void DebrisProcessTriggers() {
                     if (key->process_collision_sound != 0) {
                         key->cutoff_distance = CameraEmitterDistance(&key->position);
                         f32 range = effect->sound_range_override;
-                        if (range == 0.0f)
+                        if (range == 0.0f) {
                             range = effect->sound_range;
-                        if (range == 0.0f)
-                            range = effect->clip_extent;
+                            if (range == 0.0f)
+                                range = effect->clip_extent;
+                        }
                         f32 volume = 0.0f;
                         if (range > key->cutoff_distance) {
                             for (i32 i = 0; i < 4; i++) {
