@@ -19958,17 +19958,18 @@ i32 HitPoly(f32 primary_start, f32 primary_end, f32 secondary_start, f32 seconda
                                surface->vectors[2].x - secondary_origin.x, surface->vectors[2].y - secondary_origin.y,
                                surface->vectors[2].z - secondary_origin.z, surface->vectors[1].x - secondary_origin.x,
                                surface->vectors[1].y - secondary_origin.y, surface->vectors[1].z - secondary_origin.z,
-                               &secondary_normal) != 0 &&
-                candidate_time < TerI->hit_time) {
-                query = TerI;
-                query->hit_type = secondary_start > 0.0f ? TERRAIN_HIT_TYPE_FACE
-                                                         : TERRAIN_HIT_TYPE_FACE | TERRAIN_HIT_TYPE_SECOND_NORMAL;
-                query->hit_time = candidate_time;
-                query->movement_normal.x = secondary_normal.x;
-                query->movement_normal.y = secondary_normal.y;
-                query->movement_normal.z = secondary_normal.z;
-                query->shape_adjusted = (surface->normal_flags & TERRAIN_SHAPE_NORMAL_FLAG_SECOND_STEEP) != 0;
-                collision_found = 1;
+                               &secondary_normal) != 0) {
+                if (candidate_time < TerI->hit_time) {
+                    query = TerI;
+                    query->hit_type = secondary_start > 0.0f ? TERRAIN_HIT_TYPE_FACE
+                                                             : TERRAIN_HIT_TYPE_FACE | TERRAIN_HIT_TYPE_SECOND_NORMAL;
+                    query->hit_time = candidate_time;
+                    query->movement_normal.x = secondary_normal.x;
+                    query->movement_normal.y = secondary_normal.y;
+                    query->movement_normal.z = secondary_normal.z;
+                    query->shape_adjusted = (surface->normal_flags & TERRAIN_SHAPE_NORMAL_FLAG_SECOND_STEEP) != 0;
+                    collision_found = 1;
+                }
             }
         }
     }
@@ -23939,12 +23940,12 @@ i16 *NewScanHandelFull(nuvec_s *position, nuvec_s *movement, f32 radius, i32 sca
                     local.max_y = bounds.max_y - group.origin.y;
                     local.min_y = (matrix->m31 - platform.previous_matrix.m31) * 1.5f + bounds.min_y - group.origin.y;
                 }
-                if (matrix->m32 <= platform.previous_matrix.m32) {
-                    local.min_z = (matrix->m32 - platform.previous_matrix.m32) * 1.5f + bounds.min_z - group.origin.z;
-                    local.max_z = bounds.max_z - group.origin.z;
-                } else {
+                if (matrix->m32 > platform.previous_matrix.m32) {
                     local.min_z = bounds.min_z - group.origin.z;
                     local.max_z = (matrix->m32 - platform.previous_matrix.m32) * 1.5f + bounds.max_z - group.origin.z;
+                } else {
+                    local.min_z = (matrix->m32 - platform.previous_matrix.m32) * 1.5f + bounds.min_z - group.origin.z;
+                    local.max_z = bounds.max_z - group.origin.z;
                 }
             }
             if ((flags & TERRAIN_PLATFORM_FLAG_ROTATING) == 0) {
@@ -24135,12 +24136,12 @@ i16 *NewScanHandelSubset(i16 *subset, nuvec_s *position, nuvec_s *movement, f32 
         NUMTX *matrix = platform != NULL ? static_cast<NUMTX *>(platform->scene_object) : NULL;
         if (matrix != NULL) {
             TerrainScanBounds local;
-            if (matrix->m30 > platform->previous_matrix.m30) {
-                local.max_x = (matrix->m30 - platform->previous_matrix.m30) * 1.5f + bounds.max_x - group.origin.x;
-                local.min_x = bounds.min_x - group.origin.x;
-            } else {
+            if (matrix->m30 <= platform->previous_matrix.m30) {
                 local.min_x = (matrix->m30 - platform->previous_matrix.m30) * 1.5f + bounds.min_x - group.origin.x;
                 local.max_x = bounds.max_x - group.origin.x;
+            } else {
+                local.max_x = (matrix->m30 - platform->previous_matrix.m30) * 1.5f + bounds.max_x - group.origin.x;
+                local.min_x = bounds.min_x - group.origin.x;
             }
             if (matrix->m31 <= platform->previous_matrix.m31) {
                 local.min_y = (matrix->m31 - platform->previous_matrix.m31) * 1.5f + bounds.min_y - group.origin.y;
