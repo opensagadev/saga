@@ -11031,6 +11031,38 @@ void DebrisProcessGeneration() {
     }
 }
 
+static void DebrisRestartEmission(debkeydatatype_s *key, debinftype *effect) {
+    DebrisStartOffsetEx(key, 0.0f);
+    f32 shift = key->emission_time - globaltime;
+    key->field_1d8 = 0;
+    key->emission_time -= shift;
+    key->field_1e4 -= shift;
+    key->emission_epoch = globaltime;
+    if (key->process_collision_sound != 0) {
+        key->cutoff_distance = CameraEmitterDistance(&key->position);
+        f32 range = effect->sound_range_override;
+        if (range == 0.0f) {
+            range = effect->sound_range;
+            if (range == 0.0f)
+                range = effect->clip_extent;
+        }
+        f32 volume = 0.0f;
+        if (range > key->cutoff_distance) {
+            for (i32 i = 0; i < 4; i++) {
+                if (effect->sounds[i].sfx_id != -1)
+                    SetSfxBit_On(effect->sounds[i].sfx_id);
+            }
+            volume = (range - key->cutoff_distance) / range;
+        }
+        if (range > key->cutoff_distance) {
+            for (i32 i = 0; i < 4; i++) {
+                if (effect->sounds[i].sfx_id != -1 && effect->sounds[i].control == 1)
+                    PlaySfxByIdEx(effect->sounds[i].sfx_id, &key->position, volume, 1.0f);
+            }
+        }
+    }
+}
+
 void DebrisProcessTriggers() {
     i32 switch_changes[32][2];
     i32 last_switch_change = -1;
@@ -11055,44 +11087,15 @@ void DebrisProcessTriggers() {
                     key->field_184 = 2;
                     switch_changes[last_switch_change][0] = key->trigger_second;
                     switch_changes[last_switch_change][1] = 3;
-                    goto restart_emission;
-                case 4: {
+                    DebrisRestartEmission(key, effect);
+                    break;
+                case 4:
                     last_switch_change = (last_switch_change + 1) & 31;
                     key->field_184 = 2;
                     switch_changes[last_switch_change][0] = key->trigger_second;
                     switch_changes[last_switch_change][1] = 0;
-                restart_emission:
-                    DebrisStartOffsetEx(key, 0.0f);
-                    f32 shift = key->emission_time - globaltime;
-                    key->field_1d8 = 0;
-                    key->emission_time -= shift;
-                    key->field_1e4 -= shift;
-                    key->emission_epoch = globaltime;
-                    if (key->process_collision_sound != 0) {
-                        key->cutoff_distance = CameraEmitterDistance(&key->position);
-                        f32 range = effect->sound_range_override;
-                        if (range == 0.0f) {
-                            range = effect->sound_range;
-                            if (range == 0.0f)
-                                range = effect->clip_extent;
-                        }
-                        f32 volume = 0.0f;
-                        if (range > key->cutoff_distance) {
-                            for (i32 i = 0; i < 4; i++) {
-                                if (effect->sounds[i].sfx_id != -1)
-                                    SetSfxBit_On(effect->sounds[i].sfx_id);
-                            }
-                            volume = (range - key->cutoff_distance) / range;
-                        }
-                        if (range > key->cutoff_distance) {
-                            for (i32 i = 0; i < 4; i++) {
-                                if (effect->sounds[i].sfx_id != -1 && effect->sounds[i].control == 1)
-                                    PlaySfxByIdEx(effect->sounds[i].sfx_id, &key->position, volume, 1.0f);
-                            }
-                        }
-                    }
+                    DebrisRestartEmission(key, effect);
                     break;
-                }
             }
         }
         key = next;
@@ -11457,11 +11460,8 @@ i32 DebrisSingleCollisionCheckScaleYFlag(i32 key_index, NUVEC *position, f32 rad
     debris_process_sphere_s *sphere = key->process_spheres;
     i32 index = 1;
     do {
-        {
-            f32 age = globaltime - sphere->time;
-            if (!(age >= 0.0f && !(age > effect->particle_lifetime)))
-                goto next_sphere;
-
+        f32 age = globaltime - sphere->time;
+        if (age >= 0.0f && !(age > effect->particle_lifetime)) {
             const f32 x = sphere->momentum.x * age + sphere->position.x;
             const f32 y = sphere->momentum.y * age + age * age * effect->field_0a0 + sphere->position.y;
             const f32 z = sphere->momentum.z * age + sphere->position.z;
@@ -11480,19 +11480,17 @@ i32 DebrisSingleCollisionCheckScaleYFlag(i32 key_index, NUVEC *position, f32 rad
                     break;
                 }
             }
-            if (effect_radius <= 0.0f)
-                goto next_sphere;
-
-            f32 dy = position->y - y;
-            f32 dx = position->x - x;
-            f32 dz = position->z - z;
-            f32 combined_radius = radius + effect_radius;
-            if (y_scale != 1.0f)
-                dy *= combined_radius / (radius * y_scale + effect_radius);
-            if (combined_radius * combined_radius > dx * dx + dy * dy + dz * dz)
-                return 1;
+            if (!(effect_radius <= 0.0f)) {
+                f32 dy = position->y - y;
+                f32 dx = position->x - x;
+                f32 dz = position->z - z;
+                f32 combined_radius = radius + effect_radius;
+                if (y_scale != 1.0f)
+                    dy *= combined_radius / (radius * y_scale + effect_radius);
+                if (combined_radius * combined_radius > dx * dx + dy * dy + dz * dz)
+                    return 1;
+            }
         }
-    next_sphere:
         ++sphere;
         ++index;
     } while (index != sphere_count + 1);
@@ -13496,7 +13494,7 @@ void edgraCalculatePage(char page, i32 calculate_vectors) {
                 sample.y = GetIndGrassClump(GrassClumps[clump_index].individual_index, element)->position.y;
                 sample.z = GetIndGrassClump(GrassClumps[clump_index].individual_index, element)->position.z;
             } else {
-
+                bool rotate = true;
                 switch (static_cast<i8>(GrassClumps[clump_index].unknown_25)) {
                     case 1: {
                         i32 angle = NuRandIntSeeded(&seed) & 0xffff;
@@ -13538,15 +13536,17 @@ void edgraCalculatePage(char page, i32 calculate_vectors) {
                         break;
                     }
                     default:
-                        goto translate_sample;
+                        rotate = false;
+                        break;
                 }
-                NuVecRotateZ(&offset, &offset, GrassClumps[clump_index].rotation_z);
-                NuVecRotateY(&offset, &offset, GrassClumps[clump_index].rotation_y);
-                sample.x = offset.x;
-                sample.y = offset.y;
-                sample.z = offset.z;
+                if (rotate) {
+                    NuVecRotateZ(&offset, &offset, GrassClumps[clump_index].rotation_z);
+                    NuVecRotateY(&offset, &offset, GrassClumps[clump_index].rotation_y);
+                    sample.x = offset.x;
+                    sample.y = offset.y;
+                    sample.z = offset.z;
+                }
             }
-        translate_sample:
             const bool individual_kind = GrassClumps[clump_index].kind == 3;
             samples[element].x += GrassClumps[clump_index].position.x;
             samples[element].y += GrassClumps[clump_index].position.y;
@@ -22552,6 +22552,7 @@ extern "C" void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_f
         StorePlatImpact();
 
         u8 hit_type = TerI->hit_type;
+        bool platform_moved = false;
         if (hit_type > TERRAIN_HIT_TYPE_SECOND_NORMAL && TerI->terrain_group_index != -1) {
             TERRAIN_GROUP *group = &CurTerr->groups[TerI->terrain_group_index];
             if (group->chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
@@ -22562,72 +22563,73 @@ extern "C" void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_f
                 hit_type = TerI->hit_type;
                 if (embedded == 0 &&
                     (before.x != TerI->position.x || before.y != TerI->position.y || before.z != TerI->position.z)) {
-                    goto impact_resolved;
+                    platform_moved = true;
                 }
             }
         }
 
-        if (TerI->hit_type != TERRAIN_HIT_TYPE_NONE) {
-            const i16 group_index = TerI->terrain_group_index;
-            if (group_index >= 0) {
-                ShadNorm = TerI->impact_normal;
+        if (!platform_moved) {
+            if (TerI->hit_type != TERRAIN_HIT_TYPE_NONE) {
+                const i16 group_index = TerI->terrain_group_index;
+                if (group_index >= 0) {
+                    ShadNorm = TerI->impact_normal;
 
-                f32 slope = 0.707f;
-                if (TerI->surface != NULL) {
-                    slope = TerI->movement_normal.x * TerI->surface->normals[0].x +
-                            TerI->movement_normal.y * TerI->surface->normals[0].y +
-                            TerI->movement_normal.z * TerI->surface->normals[0].z;
-                }
-
-                const u8 hit_class = hit_type & TERRAIN_HIT_TYPE_CLASS_MASK;
-                f32 wall_limit;
-                if (CurTerr->groups[group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
-                    wall_limit = 0.707f;
-                    if (hit_class > TERRAIN_HIT_TYPE_FACE && 0.95f > slope) {
-                        wall_limit = 0.98f;
+                    f32 slope = 0.707f;
+                    if (TerI->surface != NULL) {
+                        slope = TerI->movement_normal.x * TerI->surface->normals[0].x +
+                                TerI->movement_normal.y * TerI->surface->normals[0].y +
+                                TerI->movement_normal.z * TerI->surface->normals[0].z;
                     }
-                } else {
-                    wall_limit = 1.1f;
-                    if (TerI->shape_adjusted == 0) {
-                        wall_limit = -1.1f;
+
+                    const u8 hit_class = hit_type & TERRAIN_HIT_TYPE_CLASS_MASK;
+                    f32 wall_limit;
+                    if (CurTerr->groups[group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
+                        wall_limit = 0.707f;
+                        if (hit_class > TERRAIN_HIT_TYPE_FACE && 0.95f > slope) {
+                            wall_limit = 0.98f;
+                        }
+                    } else {
+                        wall_limit = 1.1f;
+                        if (TerI->shape_adjusted == 0) {
+                            wall_limit = -1.1f;
+                        }
                     }
-                }
 
-                wall_limit = wallover != 0.0f ? wallover : wall_limit;
-                if (hit_class != TERRAIN_HIT_TYPE_FACE) {
-                    wall_limit = 0.707f;
-                }
-                if (TerI->surface != NULL && ((TerI->surface->normal_flags & TERRAIN_SURFACE_CLASS_MASK) ==
-                                              TERRAIN_SURFACE_CLASS_WALL_OVERRIDE)) {
-                    TerI->position.x += TerI->movement_normal.x * 0.001f;
-                    TerI->position.z += TerI->movement_normal.z * 0.001f;
-                    wall_limit = 1.1f;
-                }
+                    wall_limit = wallover != 0.0f ? wallover : wall_limit;
+                    if (hit_class != TERRAIN_HIT_TYPE_FACE) {
+                        wall_limit = 0.707f;
+                    }
+                    if (TerI->surface != NULL && ((TerI->surface->normal_flags & TERRAIN_SURFACE_CLASS_MASK) ==
+                                                  TERRAIN_SURFACE_CLASS_WALL_OVERRIDE)) {
+                        TerI->position.x += TerI->movement_normal.x * 0.001f;
+                        TerI->position.z += TerI->movement_normal.z * 0.001f;
+                        wall_limit = 1.1f;
+                    }
 
-                if (TerI->impact_normal.y >= wall_limit &&
-                    CurTerr->groups[group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
-                    CurTerr->platforms[CurTerr->groups[group_index].scene_index].flags |=
-                        TERRAIN_PLATFORM_FLAG_COLLIDED;
+                    if (TerI->impact_normal.y >= wall_limit &&
+                        CurTerr->groups[group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
+                        CurTerr->platforms[CurTerr->groups[group_index].scene_index].flags |=
+                            TERRAIN_PLATFORM_FLAG_COLLIDED;
+                    }
                 }
             }
-        }
 
-        if (TerrShapeAdjCnt != 0) {
-            if (TerrShapeSideStep(position, movement, hit_flags) != 0) {
+            if (TerrShapeAdjCnt != 0) {
+                if (TerrShapeSideStep(position, movement, hit_flags) != 0) {
+                    TerrainImpact(position, movement, hit_flags);
+                }
+            } else {
                 TerrainImpact(position, movement, hit_flags);
             }
-        } else {
-            TerrainImpact(position, movement, hit_flags);
+
+            --scan_count;
+            TerrLastImpact.position.x = TerI->position.x - TerI->movement_normal.x * TerI->collision_radius;
+            TerrLastImpact.position.y =
+                (TerI->position.y - TerI->movement_normal.y * TerI->collision_radius) * TerI->object_scale;
+            TerrLastImpact.position.z = TerI->position.z - TerI->movement_normal.z * TerI->collision_radius;
+            TerrLastImpact.hit_type = static_cast<f32>(static_cast<u32>(TerI->hit_type));
         }
 
-        --scan_count;
-        TerrLastImpact.position.x = TerI->position.x - TerI->movement_normal.x * TerI->collision_radius;
-        TerrLastImpact.position.y =
-            (TerI->position.y - TerI->movement_normal.y * TerI->collision_radius) * TerI->object_scale;
-        TerrLastImpact.position.z = TerI->position.z - TerI->movement_normal.z * TerI->collision_radius;
-        TerrLastImpact.hit_type = static_cast<f32>(static_cast<u32>(TerI->hit_type));
-
-    impact_resolved:
         hit_type = TerI->hit_type;
         if (hit_type == TERRAIN_HIT_TYPE_NONE) {
             if (scan_count > 3 && hit_flags[0] == 0 && hit_flags[1] == 0 && embedded_retry != 0) {
