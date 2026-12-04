@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.94013,
+    "fuzzy_match_percent": 86.94023,
     "total_code": "4722419",
-    "matched_code": "788881",
-    "matched_code_percent": 16.705019,
+    "matched_code": "790061",
+    "matched_code_percent": 16.730005,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7664,
-    "matched_functions_percent": 56.94331,
+    "matched_functions": 7675,
+    "matched_functions_percent": 57.02504,
     "total_units": 1
   },
   "text": {
@@ -101328,7 +101328,7 @@
           "address": 983504,
           "offset": 93536,
           "size": 99,
-          "match_percent": 99.565216
+          "match_percent": 100.0
         },
         {
           "name": "_Znwjj",
@@ -101336,7 +101336,7 @@
           "address": 983616,
           "offset": 93648,
           "size": 99,
-          "match_percent": 99.583336
+          "match_percent": 100.0
         },
         {
           "name": "_ZnwjRKSt9nothrow_t",
@@ -101344,7 +101344,7 @@
           "address": 983728,
           "offset": 93760,
           "size": 99,
-          "match_percent": 99.565216
+          "match_percent": 100.0
         },
         {
           "name": "_ZnwjjRKSt9nothrow_t",
@@ -101352,7 +101352,7 @@
           "address": 983840,
           "offset": 93872,
           "size": 99,
-          "match_percent": 99.583336
+          "match_percent": 100.0
         },
         {
           "name": "_Znaj",
@@ -101360,7 +101360,7 @@
           "address": 983952,
           "offset": 93984,
           "size": 85,
-          "match_percent": 99.47369
+          "match_percent": 100.0
         },
         {
           "name": "_Znajj",
@@ -101368,7 +101368,7 @@
           "address": 984048,
           "offset": 94080,
           "size": 85,
-          "match_percent": 99.5
+          "match_percent": 100.0
         },
         {
           "name": "_ZnajRKSt9nothrow_t",
@@ -101376,7 +101376,7 @@
           "address": 984144,
           "offset": 94176,
           "size": 85,
-          "match_percent": 99.47369
+          "match_percent": 100.0
         },
         {
           "name": "_ZnajjRKSt9nothrow_t",
@@ -101384,7 +101384,7 @@
           "address": 984240,
           "offset": 94272,
           "size": 85,
-          "match_percent": 99.5
+          "match_percent": 100.0
         },
         {
           "name": "_ZdlPv",
@@ -106912,7 +106912,7 @@
           "address": 990320,
           "offset": 100352,
           "size": 143,
-          "match_percent": 99.85294
+          "match_percent": 100.0
         },
         {
           "name": "_ZN8NuMemory19CreateMemoryManagerEPN15NuMemoryManager13IEventHandlerEPKc",
@@ -106920,7 +106920,7 @@
           "address": 990464,
           "offset": 100496,
           "size": 160,
-          "match_percent": 99.861115
+          "match_percent": 100.0
         },
         {
           "name": "_ZN8NuMemory20DestroyMemoryManagerEP15NuMemoryManager",
@@ -106952,7 +106952,7 @@
           "address": 991072,
           "offset": 101104,
           "size": 141,
-          "match_percent": 99.84375
+          "match_percent": 100.0
         },
         {
           "name": "_ZN8NuMemory17DestroyMemoryPoolEP12NuMemoryPool",
