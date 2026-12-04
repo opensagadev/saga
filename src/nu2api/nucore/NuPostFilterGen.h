@@ -45,9 +45,10 @@ struct NuPostFilterGen {
     static NuDataPort<NuProxyAttachment *> portColorBuffer, portNormalBuffer;
     static NuDataPort<NuProxyAttachment *> portVelocityBuffer, portDepthRTBuffer, portDepthBuffer;
     static nuframebuffer_s *blurFbo, *copyFbo;
-    static nueffecttex_s *workTex;
+    static nueffecttex_s *workTex, *noiseTex;
     static nushaderprogram_s *copyTexProgram, *copyTexLodProgram, *copyTexColorDepthProgram;
     static nushaderprogram_s *blendTexProgram, *blur5x5Program, *blur7x7Program, *blurGuardProgram;
+    static nushaderprogram_s *copyTexDepthProgram, *constantDepthProgram, *defaultColorProgram, *default3dProgram;
 
     static void GetSampleOffsets_GaussBlur5x5(i32, i32, VuVec *, float);
     static void blend(nueffecttex_s *, nueffecttex_s *, nuframebuffer_s *);

@@ -5077,6 +5077,8 @@ struct MemoryManager {
     }
     void *AllocPool(u32, i32);
     void FreePool(void *, u32);
+
+    static i32 Error_AllocMemFailed;
 };
 // One mine entry (0x1c bytes, MINESYS_s::mines[64] starting at 0x0c).
 struct MINEENTRY_s {
@@ -5768,12 +5770,12 @@ struct TTNetwork : NetTransporter, BaseThing {
     NetSession *session;
     void Broadcast(NetMessage, unsigned char);
     void ClearMyHostAddress();
-    void Display(ThingRenderData *);
     const NetAddress &GetMyAddress() const;
     const NetAddress *GetMyHostAddress() const;
     char const *GetName() override;
     void Initialise();
     void ProcessEvenWhenPaused(ThingProcessData *);
+    void Display(ThingRenderData *);
     void ReliableBroadcast(NetMessage, unsigned char);
     void ReliableSend(NetMessage, unsigned char, NetPeer &, char const *, u32);
     void Resume();

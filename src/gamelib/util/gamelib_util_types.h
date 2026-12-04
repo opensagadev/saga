@@ -396,8 +396,8 @@ struct NetFtpManager : NetListenerInterface {
     FtpFile const *GetTransfers() const;
     void Init();
     NetFtpManager();
-    virtual void PeerLeft(NetAddress const &, ePeerLeftReason);
     virtual void Receive(NetMessage, unsigned char, NetAddress const &);
+    virtual void PeerLeft(NetAddress const &, ePeerLeftReason);
     void Reset();
     i32 Send(char const *, void const *, i32, NetAddress const &);
     void Term();
@@ -439,7 +439,6 @@ struct NetPredictor : NetReplicator {
     f32 maximum_value;
 
     bool AllowPush(EdClass const *, void const *, ReplicatorData &, i32, i32) override;
-    virtual i32 CheckPredictionError(EdClass const *, void *, float *, float *, i32);
     i32 DoPrediction(EdClass const *, void *, ReplicatorData &, NetPredictor::PredictorTime *, i32);
     i32 DoPrediction(EdClass const *, void *, ReplicatorData &, i32) override;
     i32 SerialiseObject(EdStream &, NetPeer *, EdClass const *, void *, ReplicatorData &, NetPredictor::PredictorTime *,
@@ -447,6 +446,7 @@ struct NetPredictor : NetReplicator {
     i32 SerialiseObject(EdStream &, NetPeer *, EdClass const *, void *, ReplicatorData &, i16 *) override;
     virtual void StoreSampleData(EdClass const *, void *, NetPredictor::PredictorTime *, NetPredictor::PredictorData **,
                                  float *, i32);
+    virtual i32 CheckPredictionError(EdClass const *, void *, float *, float *, i32);
     virtual void PredictValue(EdClass const *, void *, NetPredictor::PredictorTime *, NetPredictor::PredictorData **,
                               float *, i32) = 0;
 };

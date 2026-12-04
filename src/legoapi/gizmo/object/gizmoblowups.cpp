@@ -599,6 +599,7 @@ void BlowupObjEmit_Stop(PART_s *) {
 void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 offset, i32 flags, GameObject_s *object) {
     GIZMOBLOWUPTYPE_s *type = blowup->type;
     NUVEC effect_position = *position;
+    NUVEC direction;
     if (offset != 0) {
         effect_position.x += blowup->field_0x80;
         effect_position.y += blowup->field_0x84;
@@ -622,7 +623,7 @@ void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 offset
     }
     if ((flags & 4) != 0) {
         i32 count = static_cast<i8>(blowup->field_0x115) * blowup->field_0xa8;
-        NUVEC direction = v010;
+        direction = v010;
         NuVecRotateX(&direction, &direction, static_cast<u16>(blowup->field_0xf6));
         NuVecRotateY(&direction, &direction, static_cast<u16>(blowup->field_0xf8));
         i32 pickup_flag = (blowup->draw_flags >> 8) & 1;
@@ -638,9 +639,9 @@ void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 offset
             if (!NuSpecialExistsFn(&type->alternate_specials[i]))
                 continue;
             for (i32 j = 0; j < type->field_0xfa; ++j) {
-                NUMTXVU0 matrix;
-                NuMtxSetIdentity(&matrix.mtx);
-                *reinterpret_cast<NUVEC *>(&matrix.mtx.m30) = *position;
+                NUMTX matrix;
+                NuMtxSetIdentity(&matrix);
+                *reinterpret_cast<NUVEC *>(&matrix.m30) = *position;
                 NUVEC velocity = v010;
                 i32 angle = static_cast<u16>(blowup->field_0xf6);
                 f32 range = (MAXBLOWUPRANDSPANG << 16) / 360;
@@ -659,7 +660,7 @@ void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 offset
                     velocity.z += 0.75f * object->apiobj.velocity.z;
                 }
                 ADDPART_s part = Default_ADDPART;
-                part.matrix = &matrix.mtx;
+                part.matrix = &matrix;
                 part.velocity = &velocity;
                 part.special = &type->alternate_specials[i];
                 part.gravity = type->field_0x94;
