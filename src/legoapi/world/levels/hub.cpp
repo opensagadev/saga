@@ -670,6 +670,7 @@ static void Hub_DrawBonusModeMenu(int selected, float alpha) {
         const i32 full_opacity = static_cast<i32>(alpha * 128.0f);
         f32 y = 0.3062499761581421f;
         AREADATA *area;
+        const i32 menu_level = GameMenuLevel;
         for (i32 i = 0; i < 3; ++i) {
             i16 *label;
             memcpy(&label, reinterpret_cast<const u8 *>(&ArcadeItem) + i * 8, sizeof(label));
@@ -739,20 +740,20 @@ static void Hub_DrawBonusModeMenu(int selected, float alpha) {
             smarttextex_drawmessagebox = 1;
             SmartTextEx(text[0], 0.0f, y, 1.0f, 0.7f, 0.7f, 0.7f, 0, static_cast<u8>(red), static_cast<u8>(green),
                         static_cast<u8>(blue), 1.7f, 1, 0, 0, opacity);
-            GameMenu[GameMenuLevel].item_x[i] = 0.0f;
-            GameMenu[GameMenuLevel].item_y[i] = y;
-            GameMenu[GameMenuLevel].item_width[i] = text3d_width;
-            GameMenu[GameMenuLevel].item_height[i] = text3d_height;
-            GameMenu[GameMenuLevel].item_column[i] = 0;
-            GameMenu[GameMenuLevel].item_row[i] = i;
+            GameMenu[menu_level].item_x[i] = 0.0f;
+            GameMenu[menu_level].item_y[i] = y;
+            GameMenu[menu_level].item_width[i] = text3d_width;
+            GameMenu[menu_level].item_height[i] = text3d_height;
+            GameMenu[menu_level].item_column[i] = 0;
+            GameMenu[menu_level].item_row[i] = i;
 
             y -= 0.175f;
         }
         return;
     }
     const i32 menu_level = GameMenuLevel;
-    if (hub_new_level == -1 || LDataList[hub_new_level].area_index == -1 ||
-        (ADataList[LDataList[hub_new_level].area_index].flags & 0x100) == 0)
+    const i32 area = hub_new_level != -1 ? LDataList[hub_new_level].area_index : -1;
+    if (area == -1 || (ADataList[area].flags & 0x100) == 0)
         return;
     i32 count;
     if (hub_bonusepisode != -1) {
@@ -1722,11 +1723,12 @@ void Hub_UpdateFreePlaySelect() {
             }
             break;
     }
-    if (freeplaymode == 1)
-        BigIconAlpha[0] = SeekLinearF(BigIconAlpha[0], 1.0f, FRAMETIME + FRAMETIME);
-    else
-        BigIconAlpha[0] = 0.0f;
-    if (freeplaymode != 1) BigIconAlpha[1] = 0.0f; else BigIconAlpha[1] = SeekLinearF(BigIconAlpha[1], 1.0f, FRAMETIME + FRAMETIME);
+    for (i32 player = 0; player < 2; ++player) {
+        if (freeplaymode == 1)
+            BigIconAlpha[player] = SeekLinearF(BigIconAlpha[player], 1.0f, FRAMETIME + FRAMETIME);
+        else
+            BigIconAlpha[player] = 0.0f;
+    }
 }
 
 // The level callback carries the streaming-buffer arguments used by most
@@ -4020,11 +4022,7 @@ void MenuDrawBonusMode(MENU_s *) {
     }
 }
 
-void MenuInitFreePlay(MENU_s *menu) {
-    menu->first_row = 0;
-    menu->last_row = 2;
-    menu->selected_row = 0;
-    menu->selected_item = 0;
+void MenuInitFreePlay(MENU_s *) {
 }
 
 void MenuUpdateFreePlay(MENU_s *) {
