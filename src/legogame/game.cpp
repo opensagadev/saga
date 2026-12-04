@@ -247,8 +247,6 @@ i32 NewMode = 0;
 SUPEROPTIONS_s SuperOptions = {};
 static CUTSCENESYS CutSceneSys_LSW = {0x5b, 0x5c, 0xe7, 2};
 
-static i32 deathstar_hold_count;
-
 // Retail data @0x617200: common animations shared by the old and new characters.
 ANIMREDIRECT AnimRedirectList_LSW[] = {
     {const_cast<char *>("ride_bantha_new_blasterchar"), 112, {0, 0}},
@@ -1122,13 +1120,14 @@ static i32 CheckMusicOther() {
     } else if (level == MOSEISLEYD_LDATA) {
         result = socket_position.location.sock == 3;
     } else if (level == DEATHSTARBATTLED_LDATA) {
+        static i32 DEATHSTAR_HOLDCOUNT;
         if (DeathStarShieldDown() == 0) {
-            if (deathstar_hold_count > 0) {
-                --deathstar_hold_count;
+            if (DEATHSTAR_HOLDCOUNT > 0) {
+                --DEATHSTAR_HOLDCOUNT;
                 result = 1;
             }
         } else {
-            deathstar_hold_count = 30;
+            DEATHSTAR_HOLDCOUNT = 30;
             result = 1;
         }
     } else if (level == ASTEROIDCHASEB_LDATA) {
@@ -1499,12 +1498,13 @@ void InitGameBeforeConfig(void) {
     MENUDY *= 1.5f;
 }
 
+static NUVEC buck_offset = {0.0f, 0.0f, 1.0f};
+
 i32 DoBuckStart(GameObject_s *object) {
     NUVEC delta;
     WORLDINFO_s *world = WorldInfo_CurrentlyActive();
     if (world->current_level != HOTHESCAPEB_LDATA || object->id != id_SNOWMOB)
         return 0;
-    static NUVEC forward = {0.0f, 0.0f, 1.0f};
     i32 jumped = 0;
     for (i32 i = 0; i < 8; ++i) {
         GameObject_s *player = Player[i];
@@ -1515,7 +1515,7 @@ i32 DoBuckStart(GameObject_s *object) {
         NuVecSub(&delta, &player->apiobj.lower_position, reinterpret_cast<NUVEC *>(&object->joint_matrices[1].m30));
         if (delta.y > -0.01f && delta.y < 0.1f && delta.x * delta.x + delta.z * delta.z < 0.04000000283122063f) {
             NUVEC destination;
-            NuVecRotateY(&destination, &forward, object->apiobj.field_0x276);
+            NuVecRotateY(&destination, &buck_offset, object->apiobj.field_0x276);
             NuVecAdd(&destination, &destination, &Player[i]->apiobj.collision_position);
             f32 height = GameShadow(NULL, &destination, 5.0f, -1);
             if (height != 2000000.0f)

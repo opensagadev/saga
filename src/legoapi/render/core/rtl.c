@@ -3803,30 +3803,31 @@ static void edrtlDrawBurnouts() {
 // The original editor keeps a separate help-text start line, initialized to 190.
 static i32 help_line = 190;
 
+static const char *help_txt[2][6] = {
+    {
+        NULL,
+        "SQR=ADD, O=SELECT",
+        "L-UP/DOWN=ADJ FALLOFF, L-LEFT/RIGHT=ADJ INNER RADIUS\nL-STICK=MOVE, R-STICK=ADJ DIR",
+        "SQR=ADD, TRI=DEL, L-UP=LOCK, X=ADJUST, O=SELECT\n",
+        "X=ADD, TRI=DEL,L-UP=LOCK,O=ADJUST, SELECT=SELECT\nL-LEFT=EDIT ALTERNATES",
+        "L-LEFT=PREV, L-RIGHT=NEXT",
+    },
+    {
+        NULL,
+        "X=ADD, SELECT=SELECT",
+        "L-UP/DOWN=ADJ FALLOFF, L-LEFT/RIGHT=ADJ INNER RADIUS\nL-STICK=MOVE, R-STICK=ADJ DIR",
+        "X=ADD, TRI=DEL,L-UP=LOCK,O=ADJUST, SELECT=SELECT\nL-DOWN=FOG EDITOR L-LEFT=EDIT / ADD ALTERNATE SETTINGS",
+        "X=ADD, TRI=DEL,L-UP=LOCK,O=ADJUST, SELECT=SELECT\nL-DOWN=FOG EDITOR L-LEFT=EXIT ALTERNATE SETTINGS MODE",
+        "L1-PREV, R1-NEXT",
+    },
+};
+
 static void edrtlDrawHelp() {
-    static const char *help_text[2][6] = {
-        {
-            NULL,
-            "SQR=ADD, O=SELECT",
-            "L-UP/DOWN=ADJ FALLOFF, L-LEFT/RIGHT=ADJ INNER RADIUS\nL-STICK=MOVE, R-STICK=ADJ DIR",
-            "SQR=ADD, TRI=DEL, L-UP=LOCK, X=ADJUST, O=SELECT\n",
-            "X=ADD, TRI=DEL,L-UP=LOCK,O=ADJUST, SELECT=SELECT\nL-LEFT=EDIT ALTERNATES",
-            "L-LEFT=PREV, L-RIGHT=NEXT",
-        },
-        {
-            NULL,
-            "X=ADD, SELECT=SELECT",
-            "L-UP/DOWN=ADJ FALLOFF, L-LEFT/RIGHT=ADJ INNER RADIUS\nL-STICK=MOVE, R-STICK=ADJ DIR",
-            "X=ADD, TRI=DEL,L-UP=LOCK,O=ADJUST, SELECT=SELECT\nL-DOWN=FOG EDITOR L-LEFT=EDIT / ADD ALTERNATE SETTINGS",
-            "X=ADD, TRI=DEL,L-UP=LOCK,O=ADJUST, SELECT=SELECT\nL-DOWN=FOG EDITOR L-LEFT=EXIT ALTERNATE SETTINGS MODE",
-            "L1-PREV, R1-NEXT",
-        },
-    };
     NuQFntSet(system_qfont);
     NuQFntSetScale(system_qfont, edrtl_text_scale, edrtl_text_scale);
     NuQFntSetColour(system_qfont, 0x80ffffff);
     i32 y = help_line * 16;
-    const char *source = help_text[ctl_ix][helpmode];
+    const char *source = help_txt[ctl_ix][helpmode];
     if (source != NULL) {
         while (*source != 0) {
             char line[512];

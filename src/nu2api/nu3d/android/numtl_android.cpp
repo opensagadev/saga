@@ -102,11 +102,6 @@ static NUSHADERPROGRAM *g_faceonDecalProgram = nullptr; // _ZL20g_faceonDecalPro
 static NUSHADERPROGRAM *g_debrisProgram = nullptr;      // _ZL15g_debrisProgram
 static NUSHADERPROGRAM *g_debrisGlassProgram = nullptr;
 
-// Refraction texture used by glass debris — lazily allocated.
-static i32 NuIOSDLMtlCallback_refractionRT = 0;                 // @0x99b480
-static NUNATIVETEX NuIOSDLMtlCallback_nativeRefractionTex = {}; // @0x99b4a0
-static i32 NuIOSDLMtlCallback_lastFrameCount = -1;
-
 // ---------------------------------------------------------------------------
 // Material-variant helpers — raw offsets from the original binary.
 //
@@ -451,6 +446,10 @@ static inline void MtlSetFragmentParamfv(NUSHADERPROGRAM *program, u32 register_
 //     the distortion map at stage 1.
 //
 void NuIOSDLMtlCallback(void *arg) {
+    // Refraction texture used by glass debris, lazily allocated.
+    static i32 refractionRT;
+    static NUNATIVETEX nativeRefractionTex;
+    static i32 lastFrameCount = -1;
     auto *mtl = (numtl_s *)arg;
 
     g_boundMaterial = mtl;
@@ -467,13 +466,13 @@ void NuIOSDLMtlCallback(void *arg) {
     if (isDebris) {
         // ---- Debris ----
         if (DebrisGlassSelector(mtl) == kGlassDebrisMarker) {
-            if (NuIOSDLMtlCallback_refractionRT == 0) {
-                NuIOSDLMtlCallback_refractionRT = NuTexGenTexture(&NuIOSDLMtlCallback_nativeRefractionTex);
-                memset(&NuIOSDLMtlCallback_nativeRefractionTex, 0, 8);
+            if (refractionRT == 0) {
+                refractionRT = NuTexGenTexture(&nativeRefractionTex);
+                memset(&nativeRefractionTex, 0, 8);
             }
-            if (nuapi.frame_count != NuIOSDLMtlCallback_lastFrameCount) {
-                NuIOS_CopyBackbufferToTexture(&NuIOSDLMtlCallback_nativeRefractionTex, true);
-                NuIOSDLMtlCallback_lastFrameCount = NuApiFrameCount();
+            if (nuapi.frame_count != lastFrameCount) {
+                NuIOS_CopyBackbufferToTexture(&nativeRefractionTex, true);
+                lastFrameCount = NuApiFrameCount();
             }
         }
 
@@ -495,7 +494,7 @@ void NuIOSDLMtlCallback(void *arg) {
         if (DebrisGlassSelector(mtl) == kGlassDebrisMarker) {
             glActiveTexture(GL_TEXTURE0);
             g_currentTexUnit = 0;
-            glBindTexture(GL_TEXTURE_2D, NuIOSDLMtlCallback_nativeRefractionTex.platform.gl_tex);
+            glBindTexture(GL_TEXTURE_2D, nativeRefractionTex.platform.gl_tex);
             NUNATIVETEX *distort = NuTexGetNative(g_DebrisGlassDistortTID);
             NuTexSetTextureWithStagePS(distort, 1);
         } else {

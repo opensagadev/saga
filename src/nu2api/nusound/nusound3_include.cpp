@@ -124,7 +124,7 @@
 
 // The original focused the listener on the player object; the title screen
 // runs before gameplay, where it is NULL and the focus stays disabled.
-static nuvec_s g_NuSoundFocusPosition;
+static VuVec gFocusPosition;
 static NuVector<nusound_filename_info_s> g_NuSoundSamples;
 
 static NuSoundStream *g_NuSoundStreams[2] = {0};
@@ -2558,10 +2558,10 @@ void NuSound3Update(void) {
 
     // The listener focus follows the player (NULL on the title screen).
     if (player != NULL) {
-        g_NuSoundFocusPosition.x = player->apiobj.position.x;
-        g_NuSoundFocusPosition.y = player->apiobj.position.y;
-        g_NuSoundFocusPosition.z = player->apiobj.position.z;
-        g_NuSoundListener.SetFocusPosition((const VuVec *)&g_NuSoundFocusPosition);
+        gFocusPosition.x = player->apiobj.position.x;
+        gFocusPosition.y = player->apiobj.position.y;
+        gFocusPosition.z = player->apiobj.position.z;
+        g_NuSoundListener.SetFocusPosition(&gFocusPosition);
         g_NuSoundListener.EnableFocusPosition();
     } else {
         g_NuSoundListener.DisableFocusPosition();

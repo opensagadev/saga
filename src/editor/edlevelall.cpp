@@ -242,12 +242,11 @@ void EdDrawPolyCylinder(VuVec const &start, VuVec const &end, i32 sides,
                                                                  i32 colour, i32 cap_colour, float radius, float limit,
                                                                  float offset);
 
-static i32 rotation_axis = 1;
 static EdBitControl *edBitControl;
 static edui_prop_s *edBitItem;
 static i32 edBitIndex;
 extern EdEnumControl::Item YesNoItems[3];
-static EdEnumControl *active_enum_control;
+static EdEnumControl *edEnumControl;
 
 i32 EdManipulator::AxisColour[8] = {
     static_cast<i32>(0xffffffff), static_cast<i32>(0xff0000ff), static_cast<i32>(0xff00ff00),
@@ -295,7 +294,7 @@ inline void EdVectorControl::operator delete(void *memory) {
 
 EdSfxNameControl *sfxNameControl;
 
-static EdSpecialObjectControl *active_special_object_control;
+static EdSpecialObjectControl *edSpecialObjectControl;
 
 static i32 SpecialObjectFilter(void *object) {
     return theSceneObjectHelper.scene_id == static_cast<Placeable *>(object)->scene_id;
@@ -1301,13 +1300,13 @@ void EdBitControl::cbButton(eduimenu_s *menu, eduiitem_s *item, u32) {
 }
 
 void EdEnumControl::cbButton(eduimenu_s *menu, eduiitem_s *item, u32) {
-    active_enum_control = reinterpret_cast<EdEnumControl *>(item->data);
+    edEnumControl = reinterpret_cast<EdEnumControl *>(item->data);
     eduimenu_s *choices =
         eduiMenuCreate(item->x + menu->width, item->y, 180, 250,
                        reinterpret_cast<void *>(static_cast<usize>(EdLevelFnt)), cbEdLevelDestroy, NULL);
     if (choices == NULL)
         return;
-    for (Item *entry = active_enum_control->items; entry->name != NULL; ++entry)
+    for (Item *entry = edEnumControl->items; entry->name != NULL; ++entry)
         eduiMenuAddItem(
             choices, eduiItemSelCreate(reinterpret_cast<usize>(entry), item->colours, 0, 0, cbSelectItem, entry->name));
     choices->flags |= 1;
@@ -1705,7 +1704,7 @@ void cbEdLevelDestroy(eduimenu_s *menu, eduimenu_s *) {
 }
 
 void EdSpecialObjectControl::cbSelectObject(eduimenu_s *, eduiitem_s *item, u32) {
-    if (active_special_object_control == NULL)
+    if (edSpecialObjectControl == NULL)
         return;
     nuhspecial_s selected;
     nuhspecial_s *choice;
@@ -1717,9 +1716,9 @@ void EdSpecialObjectControl::cbSelectObject(eduimenu_s *, eduiitem_s *item, u32)
         choice = &static_cast<SpecialObject *>(data)->special;
         char *name = NuSpecialGetName(choice);
         if (name != NULL)
-            eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(active_special_object_control->item), name);
+            eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(edSpecialObjectControl->item), name);
     }
-    EdSpecialObjectControl *control = active_special_object_control;
+    EdSpecialObjectControl *control = edSpecialObjectControl;
     control->reference->SetMemberData(control->object, EdType_NuHSpecial, choice, 0, NULL);
 }
 
@@ -2425,12 +2424,12 @@ void EdEnumControl::Refresh() {
 }
 
 void EdEnumControl::cbSelectItem(eduimenu_s *menu, eduiitem_s *item, u32 flags) {
-    if (active_enum_control != NULL) {
+    if (edEnumControl != NULL) {
         Item *choice = reinterpret_cast<Item *>(item->data);
         i32 value = choice->value;
-        eduiItemPropSetText(static_cast<edui_prop_s *>(active_enum_control->item),
-                            active_enum_control->GetEnumString(value));
-        active_enum_control->reference->SetMemberData(active_enum_control->object, EdType_Int, &value, 0, NULL);
+        eduiItemPropSetText(static_cast<edui_prop_s *>(edEnumControl->item),
+                            edEnumControl->GetEnumString(value));
+        edEnumControl->reference->SetMemberData(edEnumControl->object, EdType_Int, &value, 0, NULL);
         cbEdLevelDestroyOnSelect(menu, item, flags);
     }
 }
@@ -4059,14 +4058,14 @@ void *PlaceableHelper::GetNextObject(void *object, i32 (*filter)(void *)) {
 }
 
 void EdSpecialObjectControl::cbButton(eduimenu_s *parent, eduiitem_s *item, u32) {
-    active_special_object_control = reinterpret_cast<EdSpecialObjectControl *>(item->data);
+    edSpecialObjectControl = reinterpret_cast<EdSpecialObjectControl *>(item->data);
     eduimenu_s *choices =
         eduiMenuCreate(item->x + parent->width, item->y, 180, 250,
                        reinterpret_cast<void *>(static_cast<usize>(EdLevelFnt)), cbEdLevelDestroy, NULL);
     if (choices == NULL)
         return;
     nuhspecial_s selected;
-    active_special_object_control->reference->GetMemberData(active_special_object_control->object,
+    edSpecialObjectControl->reference->GetMemberData(edSpecialObjectControl->object,
                                                             EdType_NuHSpecial, &selected, 0);
     eduiMenuAddItem(choices, eduiItemSelCreate(static_cast<usize>(-1), item->colours, 0, 0, cbSelectObject,
                                                const_cast<char *>("None")));
@@ -9338,19 +9337,20 @@ selected_second_axis.x = 0.0f;
 }
 
 i32 EdManRotate::Process(EdInputContext &input, ClassObjectList &selected) {
+    static i32 PadRotAxis = 1;
     EdManipulator::Process(input, selected);
     VuVec average;
     if (selected.GetAveragePosition(average) == 0)
         return 0;
     eduiSetCameraEnabled(1);
     if (input.pad != NULL && (input.pad->digital_buttons_pressed & 0x10) != 0) {
-        if (++rotation_axis == 4)
-            rotation_axis = 1;
+        if (++PadRotAxis == 4)
+            PadRotAxis = 1;
     }
     if (input.GetHold(38) != 0.0f) {
         eduiSetCameraEnabled(0);
         i32 angle = static_cast<i32>(eduiGetAnalougePadValue(input.pad) * 400.0f);
-        return RotateItem(input, selected, angle, rotation_axis);
+        return RotateItem(input, selected, angle, PadRotAxis);
     }
     if (input.GetHold(3) == 0.0f)
         return 0;
