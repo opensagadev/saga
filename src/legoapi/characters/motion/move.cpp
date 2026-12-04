@@ -3510,7 +3510,7 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
             if (object->character_context != 0x2a && object->character_context != 0x36 &&
                 object->character_context != 0x3a) {
                 u16 target = 0;
-                if (object->pad_gamepad->input_magnitude > 0.0f)
+                if (!(object->pad_gamepad->input_magnitude <= 0.0f))
                     target = -(i32)((1.0f - abs(RotDiff(api.field_0x276, input_yaw)) * (1.0f / 32768.0f)) * 4551.0f);
                 object->secondary_lean_angle = SeekRot(object->secondary_lean_angle, target, 3.0f);
             }
