@@ -2975,7 +2975,7 @@ static void pathEditor_cbCnxFlagsToggle(eduimenu_s *, eduiitem_s *item, u32) {
     if (aieditor->current_path == nullptr) {
         return;
     }
-    EDAIPATHNODE_s *other = aieditor->current_path->other_node;
+    EDAIPATHNODE_s *other = aieditor->current_path->nearest_node;
     EDAIPATHNODE_s *node = aieditor->current_path->current_node;
     if (node == nullptr || other == nullptr) {
         return;
@@ -6054,9 +6054,28 @@ static void xParam(NUFPAR *parser) {
     load_aiscript->params[param_idx].default_val = NuFParGetFloat(parser);
 }
 
+static void routeEditor_LinkNearestNode() {
+    EDAIPATH_s *path = aieditor->current_path;
+    if (path->current_node != nullptr && path->nearest_node != nullptr && path->current_node != path->nearest_node) {
+        EDAIPATHNODE_s *nearest = path->nearest_node;
+        i32 change = routeEditor_AddToRoute(path->current_node, nearest);
+        routeEditor_AddToRoute(nearest, aieditor->current_path->current_node);
+        if (change == 1) {
+            aieditor->current_path->current_node = nearest;
+            nuvec_s position = nearest->position;
+            position.y = aieditor->cursor_position.y;
+            edcamSetPos(&position);
+        } else if (change == -1) {
+            aieditor->current_path->current_node = nearest;
+            nuvec_s position = aieditor->current_path->current_node->position;
+            position.y = aieditor->cursor_position.y;
+            edcamSetPos(&position);
+        }
+    }
+}
+
 eduimenu_s *routeEditor_Process(nupad_s *pad) {
-    u32 pressed = pad->digital_buttons_pressed;
-    if (pressed & 0x80) {
+    if (pad->digital_buttons_pressed & 0x80) {
         eduimenu_s *menu =
             eduiMenuCreate(200, 70, 240, 270, ed_fnt, aieditor_cbCancelMainMenu, const_cast<char *>("Options"));
         if (menu == nullptr)
@@ -6081,251 +6100,62 @@ eduimenu_s *routeEditor_Process(nupad_s *pad) {
     if (path == nullptr)
         return nullptr;
     // Each direction visits the fixed route slots in order, stopping at the first active route.
-    if (pressed & 0x1000) {
+    if (pad->digital_buttons_pressed & 0x1000) {
         i32 index = path->current_route == nullptr ? 1 : path->current_route - path->routes + 1;
-        if (index >= 16)
-            index = 0;
-        path->current_route = &path->routes[index];
-        if (!(path->current_route->flags & 1)) {
-            ++index;
+        i32 count;
+        for (count = 0; count < 16; count++, index++) {
             if (index >= 16)
                 index = 0;
             path->current_route = &path->routes[index];
-            if (!(path->current_route->flags & 1)) {
-                ++index;
-                if (index >= 16)
-                    index = 0;
-                path->current_route = &path->routes[index];
-                if (!(path->current_route->flags & 1)) {
-                    ++index;
-                    if (index >= 16)
-                        index = 0;
-                    path->current_route = &path->routes[index];
-                    if (!(path->current_route->flags & 1)) {
-                        ++index;
-                        if (index >= 16)
-                            index = 0;
-                        path->current_route = &path->routes[index];
-                        if (!(path->current_route->flags & 1)) {
-                            ++index;
-                            if (index >= 16)
-                                index = 0;
-                            path->current_route = &path->routes[index];
-                            if (!(path->current_route->flags & 1)) {
-                                ++index;
-                                if (index >= 16)
-                                    index = 0;
-                                path->current_route = &path->routes[index];
-                                if (!(path->current_route->flags & 1)) {
-                                    ++index;
-                                    if (index >= 16)
-                                        index = 0;
-                                    path->current_route = &path->routes[index];
-                                    if (!(path->current_route->flags & 1)) {
-                                        ++index;
-                                        if (index >= 16)
-                                            index = 0;
-                                        path->current_route = &path->routes[index];
-                                        if (!(path->current_route->flags & 1)) {
-                                            ++index;
-                                            if (index >= 16)
-                                                index = 0;
-                                            path->current_route = &path->routes[index];
-                                            if (!(path->current_route->flags & 1)) {
-                                                ++index;
-                                                if (index >= 16)
-                                                    index = 0;
-                                                path->current_route = &path->routes[index];
-                                                if (!(path->current_route->flags & 1)) {
-                                                    ++index;
-                                                    if (index >= 16)
-                                                        index = 0;
-                                                    path->current_route = &path->routes[index];
-                                                    if (!(path->current_route->flags & 1)) {
-                                                        ++index;
-                                                        if (index >= 16)
-                                                            index = 0;
-                                                        path->current_route = &path->routes[index];
-                                                        if (!(path->current_route->flags & 1)) {
-                                                            ++index;
-                                                            if (index >= 16)
-                                                                index = 0;
-                                                            path->current_route = &path->routes[index];
-                                                            if (!(path->current_route->flags & 1)) {
-                                                                ++index;
-                                                                if (index >= 16)
-                                                                    index = 0;
-                                                                path->current_route = &path->routes[index];
-                                                                if (!(path->current_route->flags & 1)) {
-                                                                    ++index;
-                                                                    if (index >= 16)
-                                                                        index = 0;
-                                                                    path->current_route = &path->routes[index];
-                                                                    if (!(path->current_route->flags & 1)) {
-                                                                        path->current_route = nullptr;
-                                                                        return nullptr;
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            if (path->current_route->flags & 1)
+                break;
         }
-    } else if (pressed & 0x4000) {
+        if (count == 16)
+            path->current_route = nullptr;
+    } else if (pad->digital_buttons_pressed & 0x4000) {
         i32 index = path->current_route == nullptr ? 15 : path->current_route - path->routes - 1;
-        if (index < 0)
-            index = 15;
-        path->current_route = &path->routes[index];
-        if (!(path->current_route->flags & 1)) {
-            --index;
+        i32 count;
+        for (count = 0; count < 16; count++, index--) {
             if (index < 0)
                 index = 15;
             path->current_route = &path->routes[index];
-            if (!(path->current_route->flags & 1)) {
-                --index;
-                if (index < 0)
-                    index = 15;
-                path->current_route = &path->routes[index];
-                if (!(path->current_route->flags & 1)) {
-                    --index;
-                    if (index < 0)
-                        index = 15;
-                    path->current_route = &path->routes[index];
-                    if (!(path->current_route->flags & 1)) {
-                        --index;
-                        if (index < 0)
-                            index = 15;
-                        path->current_route = &path->routes[index];
-                        if (!(path->current_route->flags & 1)) {
-                            --index;
-                            if (index < 0)
-                                index = 15;
-                            path->current_route = &path->routes[index];
-                            if (!(path->current_route->flags & 1)) {
-                                --index;
-                                if (index < 0)
-                                    index = 15;
-                                path->current_route = &path->routes[index];
-                                if (!(path->current_route->flags & 1)) {
-                                    --index;
-                                    if (index < 0)
-                                        index = 15;
-                                    path->current_route = &path->routes[index];
-                                    if (!(path->current_route->flags & 1)) {
-                                        --index;
-                                        if (index < 0)
-                                            index = 15;
-                                        path->current_route = &path->routes[index];
-                                        if (!(path->current_route->flags & 1)) {
-                                            --index;
-                                            if (index < 0)
-                                                index = 15;
-                                            path->current_route = &path->routes[index];
-                                            if (!(path->current_route->flags & 1)) {
-                                                --index;
-                                                if (index < 0)
-                                                    index = 15;
-                                                path->current_route = &path->routes[index];
-                                                if (!(path->current_route->flags & 1)) {
-                                                    --index;
-                                                    if (index < 0)
-                                                        index = 15;
-                                                    path->current_route = &path->routes[index];
-                                                    if (!(path->current_route->flags & 1)) {
-                                                        --index;
-                                                        if (index < 0)
-                                                            index = 15;
-                                                        path->current_route = &path->routes[index];
-                                                        if (!(path->current_route->flags & 1)) {
-                                                            --index;
-                                                            if (index < 0)
-                                                                index = 15;
-                                                            path->current_route = &path->routes[index];
-                                                            if (!(path->current_route->flags & 1)) {
-                                                                --index;
-                                                                if (index < 0)
-                                                                    index = 15;
-                                                                path->current_route = &path->routes[index];
-                                                                if (!(path->current_route->flags & 1)) {
-                                                                    --index;
-                                                                    if (index < 0)
-                                                                        index = 15;
-                                                                    path->current_route = &path->routes[index];
-                                                                    if (!(path->current_route->flags & 1)) {
-                                                                        path->current_route = nullptr;
-                                                                        return nullptr;
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            if (path->current_route->flags & 1)
+                break;
         }
-    } else if (path->current_route == nullptr)
+        if (count == 16)
+            path->current_route = nullptr;
+    }
+    if (path->current_route == nullptr)
         return nullptr;
-    if ((pad->digital_buttons & 0x40) && (pressed & 0x40) && path->nearest_node != nullptr) {
+    if ((pad->digital_buttons & 0x40) && path->nearest_node != nullptr && (pad->digital_buttons_pressed & 0x40)) {
         path->current_node = path->nearest_node;
-        nuvec_s position = path->current_node->position;
+        nuvec_s position;
+        position.x = path->current_node->position.x;
         position.y = aieditor->cursor_position.y;
+        position.z = path->current_node->position.z;
         edcamSetPos(&position);
-        pressed = pad->digital_buttons_pressed;
-        path = aieditor->current_path;
     }
-    if ((pressed & 0x20) && path->current_node != nullptr && path->nearest_node != nullptr &&
-        path->current_node != path->nearest_node) {
-        EDAIPATHNODE_s *nearest = path->nearest_node;
-        i32 change = routeEditor_AddToRoute(path->current_node, nearest);
-        routeEditor_AddToRoute(nearest, path->current_node);
-        if (change == 1 || change == -1) {
-            path->current_node = nearest;
-            nuvec_s position;
-            position.x = nearest->position.x;
-            position.y = nearest->position.y;
-            position.z = nearest->position.z;
-            position.y = aieditor->cursor_position.y;
-            edcamSetPos(&position);
-            pressed = pad->digital_buttons_pressed;
-            path = aieditor->current_path;
-        }
-    }
-    if ((pressed & 0x10) && path->nearest_node != nullptr) {
+    if (pad->digital_buttons_pressed & 0x20)
+        routeEditor_LinkNearestNode();
+    path = aieditor->current_path;
+    if ((pad->digital_buttons_pressed & 0x10) && path->nearest_node != nullptr) {
         // The route toggle acts on the highlighted node, which may differ from the selected node.
         EDAIPATHNODE_s *node = path->nearest_node;
         i32 index = path->current_route - path->routes;
         u64 mask = 1ull << index;
-        if ((node->connections[0].node != nullptr && (node->connections[0].route_mask & mask)) ||
-            (node->connections[1].node != nullptr && (node->connections[1].route_mask & mask)) ||
-            (node->connections[2].node != nullptr && (node->connections[2].route_mask & mask)) ||
-            (node->connections[3].node != nullptr && (node->connections[3].route_mask & mask)) ||
-            (node->connections[4].node != nullptr && (node->connections[4].route_mask & mask)) ||
-            (node->connections[5].node != nullptr && (node->connections[5].route_mask & mask)) ||
-            (node->connections[6].node != nullptr && (node->connections[6].route_mask & mask)) ||
-            (node->connections[7].node != nullptr && (node->connections[7].route_mask & mask))) {
+        i32 slot;
+        for (slot = 0; slot < 8; slot++) {
+            if (node->connections[slot].node != nullptr && (node->connections[slot].route_mask & mask))
+                break;
+        }
+        if (slot < 8) {
             if ((static_cast<u64>(node->route_mask) >> index) & 1)
                 node->route_mask &= ~mask;
             else
                 node->route_mask |= mask;
         }
     }
-    if (pressed & 0x100) {
+    if (pad->digital_buttons_pressed & 0x100) {
         path->current_node = pathEditor_GetNearestNode(path, 0);
         if (path->current_node != nullptr) {
             edcamSetPos(&path->current_node->position);
@@ -14262,7 +14092,7 @@ static void pathEditorDrawPath(EDAIPATH_s *path, i32 path_index) {
                 if (node == path->current_node) {
                     node_colour = 0xff0000ff;
                     segments = 32;
-                } else if (node == path->other_node) {
+                } else if (node == path->nearest_node) {
                     node_colour = 0xff00ffff;
                     segments = 32;
                 } else {
@@ -14296,7 +14126,7 @@ static void pathEditorDrawPath(EDAIPATH_s *path, i32 path_index) {
                 if (path == aieditor->current_path && node == path->current_node) {
                     pathEditorDrawNode(&node->position, node->radius * 0.9f, node->position.y + node->lower_height,
                                        node->position.y + node->upper_height, 0xff0000ff, nullptr, 32, solid);
-                } else if (path == aieditor->current_path && node == path->other_node) {
+                } else if (path == aieditor->current_path && node == path->nearest_node) {
                     pathEditorDrawNode(&node->position, node->radius * 0.9f, node->position.y + node->lower_height,
                                        node->position.y + node->upper_height, 0xff00ffff, nullptr, 32, solid);
                 } else {
@@ -14311,7 +14141,7 @@ static void pathEditorDrawPath(EDAIPATH_s *path, i32 path_index) {
                 }
                 i32 second_index = other->index;
                 u32 connection_colour = colour;
-                if (node == path->current_node && other == path->other_node) {
+                if (node == path->current_node && other == path->nearest_node) {
                     connection_colour = 0xff00ffff;
                 }
                 pathEditorDrawConnectionInfo(&node->position, node->radius, &other->position,
@@ -14323,8 +14153,8 @@ static void pathEditorDrawPath(EDAIPATH_s *path, i32 path_index) {
                 drawn_connections[second_index][first_index / 8] |= 1 << (first_index % 8);
                 u32 edge_colour = colour;
                 if (path == aieditor->current_path) {
-                    if ((node == path->current_node && node->connections[slot].node == path->other_node) ||
-                        (node == path->other_node && node->connections[slot].node == path->current_node)) {
+                    if ((node == path->current_node && node->connections[slot].node == path->nearest_node) ||
+                        (node == path->nearest_node && node->connections[slot].node == path->current_node)) {
                         edge_colour = 0xff00ffff;
                     } else if (node == path->current_node || node->connections[slot].node == path->current_node) {
                         edge_colour = 0xff0000ff;
@@ -14464,8 +14294,8 @@ static void pathEditorDrawPath(EDAIPATH_s *path, i32 path_index) {
                     }
                 }
                 u32 route_colour = 0xffff0000;
-                if ((node == path->current_node && node->connections[slot].node == path->other_node) ||
-                    (node == path->other_node && node->connections[slot].node == path->current_node)) {
+                if ((node == path->current_node && node->connections[slot].node == path->nearest_node) ||
+                    (node == path->nearest_node && node->connections[slot].node == path->current_node)) {
                     route_colour = 0xff00ffff;
                 }
                 if (node->connections[slot].route_mask & active_route) {
@@ -16008,8 +15838,8 @@ static void pathEditor_cbSetCurrentPath(eduimenu_s *, eduiitem_s *item, u32) {
                     }
                 }
             }
-            path->other_node = nearest;
-            aieditor->current_path->current_node = aieditor->current_path->other_node;
+            path->nearest_node = nearest;
+            aieditor->current_path->current_node = aieditor->current_path->nearest_node;
             if (aieditor->current_path->current_node != nullptr) {
                 edcamSetPos(&aieditor->current_path->current_node->position);
             }
@@ -17585,7 +17415,7 @@ static void pathEditor_cbDisconnectPathNode(eduimenu_s *, eduiitem_s *item, u32)
     if (item != nullptr && item->data != 0) {
         EDAIPATHNODE_s *node = aieditor->current_path->current_node;
         EDAIPATHNODE_s *other;
-        if (node != nullptr && (other = aieditor->current_path->other_node) != nullptr && node != other) {
+        if (node != nullptr && (other = aieditor->current_path->nearest_node) != nullptr && node != other) {
             i32 i;
             i32 j;
             for (i = 0; i < 8; ++i) {
@@ -17617,7 +17447,7 @@ static void pathEditor_cbDisconnectPathNode(eduimenu_s *, eduiitem_s *item, u32)
 static void pathEditor_cbDeletePathNode(eduimenu_s *, eduiitem_s *item, u32) {
     if (item != nullptr && item->data != 0) {
         EDAIPATH_s *path = aieditor->current_path;
-        if (path->current_node != nullptr && path->current_node == path->other_node) {
+        if (path->current_node != nullptr && path->current_node == path->nearest_node) {
             EDAIPATHNODE_s *node = path->current_node;
             DestroyAIPathNode(node, path);
             creatureEditor_PathNodeDeleted(node);
