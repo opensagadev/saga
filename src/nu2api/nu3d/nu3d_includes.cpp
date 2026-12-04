@@ -19777,18 +19777,13 @@ extern "C" void NuGScnRndr(NUGSCN *scene) {
 }
 
 void NuDynamicLight::addShadowCasterScene(nugscn_s *scene) {
-    if (render_set_capacity > 0) {
-        RenderSet *current = render_sets;
-        RenderSet *end = render_sets + render_set_capacity;
-        for (; current != end; ++current) {
-            RenderSet &set = *current;
-            set.scene_cursor[0] = NULL;
-            set.scene_first[0] = NULL;
-            set.scene_end[0] = NULL;
-            set.scene_cursor[1] = NULL;
-            set.scene_first[1] = NULL;
-            set.scene_end[1] = NULL;
-        }
+    for (i32 i = 0; i < render_set_capacity; ++i) {
+        render_sets[i].scene_cursor[0] = NULL;
+        render_sets[i].scene_first[0] = NULL;
+        render_sets[i].scene_end[0] = NULL;
+        render_sets[i].scene_cursor[1] = NULL;
+        render_sets[i].scene_first[1] = NULL;
+        render_sets[i].scene_end[1] = NULL;
     }
     NUDLDLISTSCENE *dl = scene->display_list;
     i32 instance = 0;
