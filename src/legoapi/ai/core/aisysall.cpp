@@ -4728,14 +4728,14 @@ static void AISysCheckAntinode_Rectangle(APIOBJECT *object, AIANTINODE *antinode
     }
 }
 
-static i32 Action_NoShadows(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
-                                     i32 param_4, i32 param_5, f32 param_6) {
-    (void)sys;
-    (void)processor;
-    (void)param_6;
-    if (packet != NULL && packet->owner != NULL && param_5 != 0) {
+static i32 Action_NoShadows(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char **params, i32 param_count,
+                            i32 first_time, f32) {
+    if (packet == NULL) {
+        return 1;
+    }
+    if (first_time != 0 && packet->owner != NULL) {
         packet->owner->apiobj.field_0x1f4 |= 0x2000;
-        for (i32 index = 0; index < param_4; ++index) {
+        for (i32 index = 0; index < param_count; ++index) {
             if (NuStrICmp(params[index], "false") == 0) {
                 packet->owner->apiobj.field_0x1f4 &= ~0x2000u;
             }
@@ -9873,7 +9873,7 @@ static i32 Action_PathConnectionMaxLength(AISYS_s *sys, AISCRIPTPROCESS_s *proce
                     length = AIParamToFloatEx(packet, processor, value + 7);
                 }
             }
-            if (to != NULL && from != NULL) {
+            if (from != NULL && to != NULL) {
                 AIPATHCNX *connection =
                     static_cast<AIPATHCNX *>(AIPAthFindPathCnx(sys, sys->path_sys->active_path, from, to, &direction));
                 if (connection != NULL) {
@@ -17733,9 +17733,6 @@ eduimenu_s *creatureEditor_Process(nupad_s *pad) {
                                                        creatureEditor_cbFlagsToggle,
                                                        const_cast<char *>("Not On LowEnd Device")));
         }
-        struct SFlags {
-            i8 b0 : 1, b1 : 1, b2 : 1, b3 : 1, b4 : 1, b5 : 1, b6 : 1, b7 : 1;
-        };
         const i32 toggle_offset = creature != nullptr ? 2 : 0;
         eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr,
                                                    aieditorsettings.stop_platforms,
