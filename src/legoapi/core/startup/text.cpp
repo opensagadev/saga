@@ -97,6 +97,11 @@ extern "C" {
     extern char *apitxt_ENGLISH, *apitxt_FRENCH, *apitxt_GERMAN, *apitxt_ITALIAN, *apitxt_SPANISH, *apitxt_DANISH;
 }
 
+extern i16 tCHAPTER, tVEHICLEBONUS, tCHARACTERBONUS;
+TEXTCRAWL_s TextCrawl_LSW = {&tCHAPTER, &tVEHICLEBONUS, &tCHARACTERBONUS, 3};
+
+#include "legoapi/menus/core/lsw_text_data.inc"
+
 // Retail keeps the game's language list in its own text.cpp; the names are filled in by its static initializer.
 LANGUAGEDATA Game_LanguageList[7] = {{1, apitxt_ENGLISH}, {2, apitxt_FRENCH}, {4, apitxt_GERMAN}, {5, apitxt_ITALIAN},
                                      {3, apitxt_SPANISH}, {8, apitxt_DANISH}, {-1, NULL}};
@@ -124,6 +129,17 @@ extern i16 tALONGTIMEAGO;
 
 i32 (*Tag_NoHiddenIconFn)(GameObject_s *) = NULL;
 char *LEGOASCII_UP = NULL;
+
+i16 tBATMANSUIT = 0;
+i16 tSHADOWSUIT = 0;
+i16 tGLIDESUIT = 0;
+i16 tDEMOLITIONSUIT = 0;
+i16 tSONARSUIT = 0;
+i16 tROBINSUIT = 0;
+i16 tWATERSUIT = 0;
+i16 tTECHNOLOGYSUIT = 0;
+i16 tMAGNETSUIT = 0;
+i16 tATTRACTSUIT = 0;
 
 
 extern "C" {

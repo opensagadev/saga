@@ -106,6 +106,10 @@ extern "C" STATUSPACKET_s StatusPacket;
 static i32 gamedemo_option;
 static i32 goldbrickmsgcount;
 
+u8 status_plr_active[8] = {0};
+STATUSPACKET_s StatusPacket = {0};
+STATUSCOLLECTLIST_s StatusCollectList = {};
+
 STATUS_STAGE_s *StatusStages;
 static i32 DrawGoldBrick_Stage;
 static i32 DrawGoldBrick_Phase;

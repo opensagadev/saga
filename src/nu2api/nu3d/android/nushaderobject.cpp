@@ -65,24 +65,12 @@ NUSHADERUSAGEMASK *GetUsageMask(NUSHADERUSAGEMASK *mask) {
 }
 
 extern "C" const GLSLTypeInfo *GetGLSLTypeInfo(GLenum type) {
-    if (type == GL_FLOAT)
-        return &typeInfoTable[0];
-    if (type == GL_FLOAT_VEC2)
-        return &typeInfoTable[1];
-    if (type == GL_FLOAT_VEC3)
-        return &typeInfoTable[2];
-    if (type == GL_FLOAT_VEC4)
-        return &typeInfoTable[3];
-    if (type == GL_FLOAT_MAT2)
-        return &typeInfoTable[4];
-    if (type == GL_FLOAT_MAT3)
-        return &typeInfoTable[5];
-    if (type == GL_FLOAT_MAT4)
-        return &typeInfoTable[6];
-    if (type == GL_SAMPLER_2D)
-        return &typeInfoTable[7];
-    if (type == GL_SAMPLER_CUBE)
-        return &typeInfoTable[8];
+    const GLSLTypeInfo *info = typeInfoTable;
+    for (u32 i = 0; i < sizeof(typeInfoTable) / sizeof(typeInfoTable[0]); i++, info++) {
+        if (info->gl_type == type) {
+            return info;
+        }
+    }
     return NULL;
 }
 

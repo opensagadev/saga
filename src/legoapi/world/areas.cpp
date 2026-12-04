@@ -52,6 +52,24 @@
 #include "nu2api/nusound/nusound.h"
 #include "legoapi/world/world.h"
 
+AREADATA *LastAData = NULL;
+i32 AREACOUNT = 0;
+i32 last_area = 0;
+i32 reset_area = 0;
+i32 BonusArea = 0;
+AREA_GLOBALS AreaGlobals = {};
+i32 Area_PlayerModelCount = 0;
+i32 Area_StoryModelCount = 0;
+i32 Area_FreePlayModelCount = 0;
+i16 Area_FreePlayModelList[104] = {0};
+i32 Area_MissionModelCount = 0;
+APICHARACTERMODELLIST_s Area_MissionModelList[49] = {0};
+LEVELLOAD_s LevelLoad[12];
+i32 LevelLoadCount = 0;
+AREASAVE_s *Game_AreaSave = NULL;
+APICHARACTERMODELLIST_s *CurrentCList = NULL;
+APICHARACTERMODELLIST_s *CurrentStoryCList = NULL;
+
 i32 openlevels = 0;
 
 

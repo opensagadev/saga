@@ -196,6 +196,15 @@ static f32 ForceBackRadius2 = 0.0f;
 
 // The retail move.cpp initializer owns these four managed references.
 MechWeakPtr<MechObjectInterface, 4> nextShootTarget(NULL);
+
+f32 sabrerubwait = 0.0f;
+f32 VehicleAreaRememberSpeed = 0;
+f32 avg_currentspeed_mul = 0.0f;
+extern "C" {
+float pod_roll[2] = {0.0f, 0.0f};
+float pod_roll_target[2] = {0.0f, 0.0f};
+}
+
 MechWeakPtr<MechObjectInterface, 4> forceNextAttackOpponent;
 MechWeakPtr<MechObjectInterface, 4> lungeTarget(NULL);
 MechWeakPtr<MechObjectInterface, 4> BobaRocketTarget(NULL);
@@ -615,6 +624,11 @@ f32 DIEAIRSPEED = 1.5f;
 f32 DIEAIRJUMPSPEED = 2.0f;
 extern i16 id_PKDROID, id_PITDROID;
 
+extern "C" {
+float pod_animtime[2] = {1.0f, 1.0f};
+}
+float podanimendframe = 1.0f;
+
 // Multiplies the ordinary camera's per-frame position blend.  The original
 // keeps this as writable camera state (default 1.0), rather than folding it
 // into the socket seek rate.
@@ -951,7 +965,7 @@ static inline void RotateForceGlowMatrix(NUMTX *matrix, i32 angle) {
     matrix->m31 = x3 * sine + matrix->m31 * cosine;
 }
 
-extern BATARANG_s Batarang[8];
+extern BATARANG_s Batarang[];
 
 // Original writable flagremaptab at 0x668520, 32 pairs of 32-bit masks.
 extern "C" {
@@ -1307,6 +1321,31 @@ static void GrabCode(GameObject_s *object) {
         f32 cosine = NU_COS_LUT(angle);
         target->apiobj.velocity.x += sine * momentum;
         target->apiobj.velocity.z += cosine * momentum;
+    }
+}
+
+static void EatCode(GameObject_s *object) {
+    if (object->character_context == 0x3f) {
+        object->context_animation_timer -= FRAMETIME;
+        i32 kill = 0;
+        if (!(object->context_animation_timer <= 0.0f)) {
+            f32 *frame = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
+            if (frame != NULL) {
+                f32 event = AnimListFrame(object->apiobj.character_model, object->context_animation, 0);
+                if (event >= 1.0f && event <= *frame)
+                    kill = 1;
+            }
+        } else {
+            object->character_context = -1;
+            if ((object->context_flags & 0x40) == 0)
+                kill = 1;
+        }
+        if (kill) {
+            if (object->force_target != NULL)
+                KillGameObject(object->force_target, 2, 0);
+            object->holding_victim = 0;
+            object->context_flags |= 0x40;
+        }
     }
 }
 
@@ -3424,7 +3463,9 @@ f32 ForceAlongSock(GameObject_s *object) {
 i32 MovePlayer_TWIST(GameObject_s *object) {
     WORLDINFO *world = WorldInfo_CurrentlyActive();
     GAMEPAD_s *pad = object->pad_gamepad;
-    if (object->apiobj.field_0x27c == -1 || !TwistLevel(world->current_level))
+    if (object->apiobj.field_0x27c == -1)
+        return 0;
+    if (!TwistLevel(world->current_level))
         return 0;
     if (world->sock_sys != NULL) {
         object->field_0x1086 = 4;
@@ -7081,7 +7122,7 @@ i32 GetShootDirection_LSW(GameObject_s *object, nuvec_s *direction) {
         NuVecMtxRotate(direction, &v001, &matrix);
         return object->apiobj.facing_angle;
     }
-    characterdata_s *model = object->apiobj.character_data;
+    CHARACTERDATA_s *model = object->apiobj.character_data;
     GAMECHARACTERDATA *data = model->game_character;
     if (data->weapon_shoot_joints[0] != -1 &&
         ((object->id == id_ATAT && (object->apiobj.flags_low & 0x80) == 0) || object->id == id_CLONEWALKER ||
@@ -8484,10 +8525,15 @@ static void CommunicateCode(GameObject_s *object, i32 pressed, i32 animation) {
     }
 }
 
+static void CommunicateCheck(GameObject_s *object, i32 pressed) {
+    if (static_cast<i8>(object->apiobj.character_data->game_character->flags_094[0]) < 0)
+        CommunicateCode(object, pressed, 0x6b);
+}
+
 bool FireBountyHunterRocket(GameObject_s *object) {
     if (object->character_context != -1)
         return false;
-    characterdata_s *data = object->apiobj.character_data;
+    CHARACTERDATA_s *data = object->apiobj.character_data;
     if ((data->model_flags & 0x01000000) == 0 && object->field_0x108e != 6)
         return false;
     i32 locator = data->game_character->rocket_locator;
@@ -8511,6 +8557,28 @@ bool FireBountyHunterRocket(GameObject_s *object) {
         object->character_context = 20;
     }
     return object->character_context == 20;
+}
+
+static void BountyHunterRocketCode(GameObject_s *object) {
+    if (object->character_context == 0x14) {
+        f32 *frame = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
+        if (frame != NULL) {
+            if ((object->field_0xe22 & 4) == 0) {
+                f32 event = AnimListFrame(object->apiobj.character_model, object->context_animation, 0);
+                if (event >= 1.0f && event <= *frame) {
+                    object->field_0xe22 |= 4;
+                    object->field_0xe20 |= 0x10;
+                    PlaySfx("JgRocket", &object->apiobj.collision_position);
+                }
+            }
+            object->context_animation_timer -= FRAMETIME;
+            if (object->context_animation_timer <= 0.0f)
+                object->character_context = -1;
+        }
+    } else if (object->character_context == -1 && (object->pad_gamepad->buttons_pressed & GAMEPAD_TAG) != 0 &&
+               ((object->apiobj.character_data->model_flags & 0x1000000) != 0 || object->field_0x108e == 6)) {
+        FireBountyHunterRocket(object);
+    }
 }
 
 void GetShootOrigin_LSW(GameObject_s *object, nuvec_s *position) {
@@ -10578,26 +10646,7 @@ void Move_BEAST(GameObject_s *object) {
     Buck_MoveCode(object, 0);
     DeactivatedCode(object);
     CheckFallLand(object);
-    if (object->character_context == 0x3f) {
-        object->context_animation_timer -= FRAMETIME;
-        bool hit = false;
-        if (object->context_animation_timer <= 0.0f) {
-            object->character_context = -1;
-            hit = (object->context_flags & 0x40) == 0;
-        } else {
-            f32 *frame = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
-            if (frame != NULL) {
-                f32 event = AnimListFrame(object->apiobj.character_model, object->context_animation, 0);
-                hit = event >= 1.0f && event <= *frame;
-            }
-        }
-        if (hit) {
-            if (object->force_target != NULL)
-                KillGameObject(object->force_target, 2, 0);
-            object->holding_victim = 0;
-            object->context_flags |= 0x40;
-        }
-    }
+    EatCode(object);
     GrabCode(object);
     PunchCode(object, GAMEPAD_ACTION & object->pad_gamepad->buttons_pressed, 0, 0, 1,
               object->apiobj.player_controlled ? 1.0f : 2.0f);
@@ -10949,29 +10998,8 @@ void Move_WEIRDO(GameObject_s *object) {
         } else if (object->batarang != NULL)
             Batarang_MoveCode(object);
     }
-    if (static_cast<i8>(object->apiobj.character_data->game_character->flags_094[0]) <
-        0) {
-        CommunicateCode(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed, 0x6b);
-    }
-    if (object->character_context == 0x14) {
-        f32 *frame = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
-        if (frame != NULL) {
-            if ((object->field_0xe22 & 4) == 0) {
-                f32 event = AnimListFrame(object->apiobj.character_model, object->context_animation, 0);
-                if (event >= 1.0f && event <= *frame) {
-                    object->field_0xe22 |= 4;
-                    object->field_0xe20 |= 0x10;
-                    PlaySfx("JgRocket", &object->apiobj.collision_position);
-                }
-            }
-            object->context_animation_timer -= FRAMETIME;
-            if (object->context_animation_timer <= 0.0f)
-                object->character_context = -1;
-        }
-    } else if (object->character_context == -1 && (object->pad_gamepad->buttons_pressed & GAMEPAD_TAG) != 0 &&
-               ((object->apiobj.character_data->model_flags & 0x1000000) != 0 || object->field_0x108e == 6)) {
-        FireBountyHunterRocket(object);
-    }
+    CommunicateCheck(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed);
+    BountyHunterRocketCode(object);
     CheckFallLand(object);
     HeadMovement(object);
     CloakMovement(object);
@@ -11082,52 +11110,10 @@ void Move_CHARACTER(GameObject_s *object) {
         ShootCode(object, action_pressed, special_pressed, 1, 1, 0);
     } else if (object->batarang != NULL)
         Batarang_MoveCode(object);
-    if (static_cast<i8>(object->apiobj.character_data->game_character->flags_094[0]) <
-        0) {
-        CommunicateCode(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed, 0x6b);
-    }
-    if (object->character_context == 0x14) {
-        f32 *frame = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
-        if (frame != NULL) {
-            if ((object->field_0xe22 & 4) == 0) {
-                f32 event = AnimListFrame(object->apiobj.character_model, object->context_animation, 0);
-                if (event >= 1.0f && event <= *frame) {
-                    object->field_0xe22 |= 4;
-                    object->field_0xe20 |= 0x10;
-                    PlaySfx("JgRocket", &object->apiobj.collision_position);
-                }
-            }
-            object->context_animation_timer -= FRAMETIME;
-            if (object->context_animation_timer <= 0.0f)
-                object->character_context = -1;
-        }
-    } else if (object->character_context == -1 && (object->pad_gamepad->buttons_pressed & GAMEPAD_TAG) != 0 &&
-               ((object->apiobj.character_data->model_flags & 0x1000000) != 0 || object->field_0x108e == 6)) {
-        FireBountyHunterRocket(object);
-    }
+    CommunicateCheck(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed);
+    BountyHunterRocketCode(object);
     CheckFallLand(object);
-    if (object->character_context == 0x3f) {
-        object->context_animation_timer -= FRAMETIME;
-        i32 kill = 0;
-        if (!(object->context_animation_timer <= 0.0f)) {
-            f32 *frame = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
-            if (frame != NULL) {
-                f32 event = AnimListFrame(object->apiobj.character_model, object->context_animation, 0);
-                if (event >= 1.0f && event <= *frame)
-                    kill = 1;
-            }
-        } else {
-            object->character_context = -1;
-            if ((object->context_flags & 0x40) == 0)
-                kill = 1;
-        }
-        if (kill) {
-            if (object->force_target != NULL)
-                KillGameObject(object->force_target, 2, 0);
-            object->holding_victim = 0;
-            object->context_flags |= 0x40;
-        }
-    }
+    EatCode(object);
     GrabCode(object);
     if (object->id == id_RANCOR)
         AwkwardShapeCode(object, 5);
@@ -11501,8 +11487,7 @@ zap:
             PeriscodeCode(object);
         }
     }
-    if (static_cast<i8>(object->apiobj.character_data->game_character->flags_094[0]) < 0)
-        CommunicateCode(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed, 0x6b);
+    CommunicateCheck(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed);
     if ((object->apiobj.character_data->model_flags & 0x20) != 0) {
         GizPanel_MoveCode(WORLD, object, (GAMEPAD_SPECIAL | GAMEPAD_ACTION) & object->pad_gamepad->buttons_pressed);
         if (WORLD->current_level == HOTHESCAPEB_LDATA)
@@ -11903,8 +11888,7 @@ void Move_GEONOSIAN(GameObject_s *object) {
         ShootCode(object, pressed & action_mask, special_pressed, 0, 1, 0);
     else if (object->id == id_WATTO)
         ZapCode(object, pressed & action_mask, 0);
-    if (static_cast<i8>(object->apiobj.character_data->game_character->flags_094[0]) < 0)
-        CommunicateCode(object, special_pressed, 0x6b);
+    CommunicateCheck(object, special_pressed);
     CheckFallLand(object);
     HeadMovement(object);
     CloakMovement(object);

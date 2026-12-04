@@ -166,6 +166,8 @@ cc_binary(
     name = "libTTapp.so",
     linkopts = [
         "-Wl,--no-undefined",
+        "-fuse-ld=gold",
+        "-Wl,-z,norelro",
         "-llog",
         "-landroid",
         "-lOpenSLES",

@@ -368,8 +368,24 @@ extern "C" {
 }
 
 struct rtlset;
+
+PART_s *Part = NULL;
+
 rtlset *PartRTL = NULL;
+
+i32 MAXPARTS = 0x20;
+i32 i_part = -1;
+
+extern "C" {
+f32 partglobaltime = 0;
+}
+
 f32 PARTSCALEUPTIME = 0.5f;
+
+extern "C" {
+u32 partseed = 0x5c0999;
+}
+
 static i32 part_raycasts_enabled = 1;
 static NUVEC PartNorm;
 

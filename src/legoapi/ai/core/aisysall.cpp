@@ -527,6 +527,8 @@ static i32 ExpressionNameLookupFailed;
 
 i32 AiParseExpressionFailed;
 
+i32 active_baddy_count = 0;
+
 GAMEPARAMTOFLOAT *GameParamToFloatFn;
 
 static void *AIScriptBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, usize size) {
@@ -999,9 +1001,9 @@ static AIPATHSYS *AISysLoadPaths(AISYS *system, i32 version, NUGSCN *scene, char
                 connection->flags = EdFileReadShort();
                 connection->game_flags = EdFileReadShort();
                 connection->width = EdFileReadFloat();
-                connection->cost = EdFileReadFloat();
-                if (connection->cost == 0.0f)
-                    connection->cost = 0.00001f;
+                connection->horizontal_distance = EdFileReadFloat();
+                if (connection->horizontal_distance == 0.0f)
+                    connection->horizontal_distance = 0.00001f;
             }
         }
 
@@ -1805,6 +1807,11 @@ extern "C" {
 
 char *antinode_types[3] = {const_cast<char *>("Circle"), const_cast<char *>("Ellipse"),
                            const_cast<char *>("Rectangle")};
+
+f32 ai_moveradius = 0.1f;
+f32 antinode_time = 1.0f;
+f32 antinode_reverse_time = 1.0f;
+i32 new_retreat = 1;
 
 static NULISTHDR *antinode_free_list() {
     return &aieditor->antinode_free_list;
@@ -3206,7 +3213,7 @@ static f32 Condition_IAm(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *arg
         if (packet->owner == void_arg) {
             return 1.0f;
         }
-        characterdata_s *character = packet->owner->apiobj.character_data;
+        CHARACTERDATA_s *character = packet->owner->apiobj.character_data;
         if (character != NULL && character->file != NULL && NuStrICmp(character->file, arg) == 0) {
             return 1.0f;
         }
@@ -4175,8 +4182,8 @@ static EDAIPATHNODE_s *pathEditor_GetNearestNode(EDAIPATH_s *path, i32 require_r
         f32 distance = NuVecXZDistSqr(&aieditor->cursor_position, &node->position, &delta);
         if (nearest_distance > distance) {
             f32 height = aieditor->cursor_position.y - node->position.y;
-            f32 upper = NuFmax(0.2f, node->height_max);
-            f32 lower = NuFmin(-0.2f, node->height_min);
+            f32 upper = NuFmax(0.2f, node->upper_height);
+            f32 lower = NuFmin(-0.2f, node->lower_height);
             if (height <= upper && height >= lower && (!require_radius || distance < node->radius * node->radius)) {
                 nearest = node;
                 nearest_distance = distance;
@@ -17013,8 +17020,8 @@ static void pathEditor_PathNodeMoved(EDAIPATHNODE_s *node) {
                  other = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetNext(&path->nodes, &other->link))) {
                 if (other != node && other->shared_node == node->shared_node) {
                     other->radius = node->radius;
-                    other->height_min = node->height_min;
-                    other->height_max = node->height_max;
+                    other->lower_height = node->lower_height;
+                    other->upper_height = node->upper_height;
                     other->position = node->position;
                     other->platform = node->platform;
                     other->platform_position = node->platform_position;
@@ -17121,8 +17128,8 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
                             ++path->node_count;
                             node->position = aieditor->camera_position;
                             node->radius = default_path_node_radius;
-                            node->height_max = default_path_heighttol;
-                            node->height_min = -default_path_heighttol;
+                            node->upper_height = default_path_heighttol;
+                            node->lower_height = -default_path_heighttol;
                         }
                     }
                     path->current_node = node;
@@ -17131,8 +17138,8 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
                         node = path->current_node;
                         if (node) {
                             node->radius = previous->radius;
-                            node->height_max = previous->height_max;
-                            node->height_min = previous->height_min;
+                            node->upper_height = previous->upper_height;
+                            node->lower_height = previous->lower_height;
                             bool connected = pathEditor_ConnectNodes(node, previous);
                             if (!connected) {
                                 DestroyAIPathNode(node, path);
@@ -17253,23 +17260,23 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
                 if (pad->digital_buttons & 0x1000) {
                     aieditor->adjusting_selection = 1;
                     node = path->current_node;
-                    f32 step = node->height_max * .05f;
+                    f32 step = node->upper_height * .05f;
                     if (pad->digital_buttons & 4)
-                        node->height_max += step;
+                        node->upper_height += step;
                     else if (pad->digital_buttons & 1)
-                        node->height_max -= step;
-                    if (node->height_max < .01f)
-                        node->height_max = .01f;
+                        node->upper_height -= step;
+                    if (node->upper_height < .01f)
+                        node->upper_height = .01f;
                 } else if ((pad->digital_buttons & 0x4000) != 0) {
                     aieditor->adjusting_selection = 1;
                     node = path->current_node;
-                    f32 step = -node->height_min * .05f;
+                    f32 step = -node->lower_height * .05f;
                     if ((pad->digital_buttons & 4) != 0)
-                        node->height_min += step;
+                        node->lower_height += step;
                     else if (pad->digital_buttons & 1)
-                        node->height_min -= step;
-                    if (node->height_min > -.01f)
-                        node->height_min = -.01f;
+                        node->lower_height -= step;
+                    if (node->lower_height > -.01f)
+                        node->lower_height = -.01f;
                 }
             }
             aieditor->current_node_is_nearest = 1;

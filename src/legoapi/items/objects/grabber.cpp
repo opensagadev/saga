@@ -497,10 +497,12 @@ void Grabber_Update(WORLDINFO_s *world) {
     }
     i32 moved = 0;
     if (next.x != g->grab_position.x || next.y != g->grab_position.y || next.z != g->grab_position.z) {
-        if (world->current_level != JABBASPALACEB_LDATA && Grabber_IsMoving(g))
-            PlaySfx(const_cast<char *>(world->current_level == CLOUDCITYTRAPA_LDATA ? "CarbonFreezeCraneLp"
-                                                                                    : "env_crane_mvt_lp"),
-                    &g->grab_position);
+        if (world->current_level != JABBASPALACEB_LDATA && Grabber_IsMoving(g)) {
+            const char *sound = "env_crane_mvt_lp";
+            if (world->current_level == CLOUDCITYTRAPA_LDATA)
+                sound = "CarbonFreezeCraneLp";
+            PlaySfx(const_cast<char *>(sound), &g->grab_position);
+        }
         NUVEC query = {next.x, next.y + 0.25f, next.z};
         if (WORLD->current_level != CLOUDCITYTRAPA_LDATA)
             NewTerrPlatformsOff();
@@ -685,7 +687,7 @@ void Grabber_Update(WORLDINFO_s *world) {
     }
     if (g->character_model != 0) {
         g->animation.previous_animation = g->animation.animation_index;
-        g->animation.requested_animation = g->state == 1 ? 102 : g->state == 2 ? 15 : g->state == 3 ? 103 : 1;
+        g->animation.requested_animation = g->state == 2 ? 15 : g->state == 3 ? 103 : g->state == 1 ? 102 : 1;
         UpdateAnimPacket(g->character_model, &g->animation, FRAMETIME * 30.0f, g->speed, FRAMETIME, 0);
     }
     if (g->victim) {
@@ -697,25 +699,22 @@ void Grabber_Update(WORLDINFO_s *world) {
         v->apiobj.field_0x27d = 0;
     }
     if (g->character_id == id_GRABMACHINE) {
-        bool found = false;
+        i32 found = 0;
         i32 mask = 0;
         for (i32 i = 0; i < HIGHGAMEOBJECT; ++i) {
             GameObject_s *object = &Obj[i];
             if ((object->apiobj.field_0x1f8 & 0x1001) != 0x1001)
                 continue;
             if (object->apiobj.character_data->game_character->flags_090 & 0x8000)
-                found = true;
-            else {
-                u8 index = object->apiobj.field_0x289;
-                mask |= (index & 32) ? 0 : (1u << (index & 31));
-            }
+                found = 1;
+            else
+                mask |= 1ULL << object->apiobj.field_0x289;
         }
         if (found) {
             AIANTINODE_s *node = AIAntinodeCreateSingleFrame(&g->grab_position, 0.25f);
             if (node) {
                 node->min_y = node->position.y - 4.0f;
-                node->user_data[0] = (u32)mask;
-                node->user_data[1] = (u32)(mask >> 31);
+                node->excluded_character_types = mask;
             }
         }
     }
