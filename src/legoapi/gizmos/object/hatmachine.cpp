@@ -691,8 +691,8 @@ void HatMachine_MoveCode(WORLDINFO_s *world, GameObject_s *object, i32 special_p
             (special_pressed != 0 || (object->panel_use_request == 2 && object->big_jump_data != NULL))) {
             object->field_0x788 = machine;
             object->apiobj.movement_facing_angle = machine->yaw;
-            object->delayed_turn_timer = 0.0f;
             object->field_0x768 = 0.0f;
+            object->delayed_turn_timer = 0.0f;
             object->panel_used = 0;
             object->character_context = 0x61;
             object->field_0x7a3 = 0;

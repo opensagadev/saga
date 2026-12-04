@@ -1306,7 +1306,7 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
                     NUVEC delta = {target->x - pos->x, target->y - pos->y, target->z - pos->z};
                     f32 radius = p->snap_distance;
                     if (world->current_level == HOTHESCAPEB_LDATA &&
-                        NuVecXZDistSqr(target, &hothbtestpos, NULL) < 0.0625f)
+                        !(NuVecXZDistSqr(target, &hothbtestpos, NULL) >= 0.0625f))
                         radius *= 2.5f;
                     else
                         radius += radius;
@@ -1318,8 +1318,8 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
                         target_seen = 1;
                         continue;
                     }
-                    p->runtime_flags_0c9 |= 2;
-                    if (p->flags_0cb & 0x20)
+                    p->seeking = 1;
+                    if (p->config_0cb_5)
                         p->flags_0cb |= 0x10;
                     p->snap_origin.x = pos->x;
                     p->snap_origin.z = pos->z;
@@ -1375,12 +1375,14 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
             p->velocity.z = SeekValF(p->velocity.z, p->target_velocity.z, 1.0f);
             if (p->velocity.x == 0) {
                 if (fabsf(p->velocity.z) <= 0.0001f) {
-                    p->runtime_flags_0c8 &= 0x3f;
+                    p->flag_0c8_6 = 0;
+                    p->knocked = 0;
                     p->target_velocity.z = p->velocity.z = 0;
                 }
             } else {
                 if (fabsf(p->velocity.x) <= 0.0001f) {
-                    p->runtime_flags_0c8 &= 0x3f;
+                    p->flag_0c8_6 = 0;
+                    p->knocked = 0;
                     p->target_velocity.x = p->velocity.x = 0;
                 }
             }
@@ -1481,13 +1483,13 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
                 reset = true;
         }
         if (reset)
-            p->runtime_flags_0c9 |= 4;
+            p->flag_0c9_2 = 1;
     }
     for (i32 index = 0; index < world->push_block_count; ++index) {
         pushblock_s *p = &world->push_blocks[index];
         if (!(p->flags_0ca & 4) || (p->runtime_flags_0c9 & 1) || (p->flags_0cb & 2))
             continue;
-        if (!(p->runtime_flags_0c9 & 4) && (p->runtime_flags_0c8 & 1))
+        if (!p->flag_0c9_2 && p->pushed)
             GameAudio_PlaySfx(72, p->position, GameAudio_GetPlrSfxBits(p->pushing_object), 0);
         if (!(p->runtime_flags_0c9 & 0xc)) {
             if (p->runtime_flags_0c8 & 1) {
@@ -1504,7 +1506,8 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
                 pos->z = p->snap_origin.z;
                 p->target_velocity.x = p->target_velocity.z = p->velocity.x = p->velocity.z = 0;
                 memcpy(p->extra_terrain_info, &p->previous_extra_terrain_info, 4);
-                p->runtime_flags_0c8 &= 0x3f;
+                p->flag_0c8_6 = 0;
+                p->knocked = 0;
                 NuSpecialUpdate(&p->special);
                 for (i32 i = 0; i < p->end_position_count; ++i)
                     if (NuSpecialExistsFn(&p->end_position_specials[i])) {
@@ -1515,15 +1518,15 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
                             NuSpecialUpdate(&p->end_position_specials[i]);
                         }
                     }
-                p->runtime_flags_0c8 &= ~1;
-                p->runtime_flags_0c9 &= ~4;
+                p->pushed = 0;
+                p->flag_0c9_2 = 0;
             }
             if (p->runtime_flags_0c9 & 8) {
                 p->ground_height = p->settled_height;
                 pos->y = p->settled_height - p->bounds_min.y;
                 p->target_velocity.y = p->velocity.y = 0;
-                p->runtime_flags_0c8 &= ~8;
-                p->runtime_flags_0c9 &= ~8;
+                p->moving = 0;
+                p->flag_0c9_3 = 0;
                 p->ground_offset = (pos->y + p->bounds_min.y) - p->settled_height;
                 NuSpecialUpdate(&p->special);
             }

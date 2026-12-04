@@ -461,7 +461,7 @@ void Door_GoThrough(WORLDINFO_s *world, DOOR_s *door, i32 player_triggered) {
     }
 
     NuStrCpy(Door_ExitName, door->name);
-    if (!(door->cutscene == NULL || CutScene_HasPlayed(static_cast<CUTINFO *>(door->cutscene)))) {
+    if (!(door->cutscene == NULL || CutScene_HasPlayed(static_cast<CUTINFO *>(door->cutscene)) == 1)) {
         CUTINFO *cutscene = static_cast<CUTINFO *>(door->cutscene);
         if (cutscene != NULL) {
             if (door_cutscenesnap != 0) {

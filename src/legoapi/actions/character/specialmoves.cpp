@@ -15,88 +15,6 @@ static SPECIALMOVE_s *SpecialMove;
 static i32 SpecialMoveCount;
 extern i32 objhitobj_throwkillpartsup;
 
-i32 SpecialMove_Check(GameObject_s *attacker, GameObject_s *victim) {
-    if (SpecialMove != NULL && ((attacker->apiobj.flags_low & 0x80) == 0 || !(attacker->field_0xda8 > 0.0f)) &&
-        LEGOCONTEXT_SPECIALMOVE_ATTACKER != -1 && LEGOCONTEXT_SPECIALMOVE_VICTIM != -1) {
-        for (i32 i = 0; i < SpecialMoveCount; ++i) {
-            SPECIALMOVE_s *move = &SpecialMove[i];
-            // The character data is re-read per test and its action type compared as a signed byte.
-            if ((move->attacker_id == attacker->id ||
-                 (move->attacker_action_type != -1 &&
-                  move->attacker_action_type ==
-                      static_cast<i8>(attacker->apiobj.character_data->game_character
-                                          ->uses_weapon_action))) &&
-                attacker->apiobj.character_model->model_data_b[move->attacker_animation] != NULL &&
-                (move->victim_id == victim->id ||
-                 (move->victim_action_type != -1 &&
-                  move->victim_action_type ==
-                      static_cast<i8>(victim->apiobj.character_data->game_character
-                                          ->uses_weapon_action))) &&
-                victim->apiobj.character_model->model_data_b[move->victim_animation] != NULL &&
-                ((victim->apiobj.flags_low & 0x80) == 0 ||
-                 (!(victim->spawn_protection_timer > 0.0f) && !victim->invulnerable)))
-                return i;
-        }
-    }
-    return -1;
-}
-
-void SpecialMove_Cancel(GameObject_s *object) {
-    if ((LEGOCONTEXT_SPECIALMOVE_ATTACKER != -1 && LEGOCONTEXT_SPECIALMOVE_ATTACKER == object->character_context &&
-         object->field_0x7a7 != -1) ||
-        (LEGOCONTEXT_SPECIALMOVE_VICTIM != -1 && LEGOCONTEXT_SPECIALMOVE_VICTIM == object->character_context)) {
-        object->character_context = -1;
-        GameObject_s *other = static_cast<GameObject_s *>(object->field_0x780);
-        if (other != NULL &&
-            ((LEGOCONTEXT_SPECIALMOVE_ATTACKER != -1 && LEGOCONTEXT_SPECIALMOVE_ATTACKER == other->character_context &&
-              other->field_0x7a7 != -1) ||
-             (LEGOCONTEXT_SPECIALMOVE_VICTIM != -1 && LEGOCONTEXT_SPECIALMOVE_VICTIM == other->character_context))) {
-            other->character_context = -1;
-        }
-    }
-}
-
-u32 SpecialMove_GetFlags(i32 index, u32 mask) {
-    if (index == -1) {
-        return 0;
-    }
-    if (mask != 0) {
-        return SpecialMove[index].flags & mask;
-    }
-    return SpecialMove[index].flags;
-}
-
-void SpecialMove_VictimCode(GameObject_s *object) {
-    if (LEGOCONTEXT_SPECIALMOVE_VICTIM == -1 ||
-        LEGOCONTEXT_SPECIALMOVE_VICTIM != static_cast<i8>(object->field_0x7a5)) {
-        return;
-    }
-    if (object->field_0x780 == NULL) {
-        object->field_0x7a5 = 0xff;
-        return;
-    }
-    const f32 timer = object->context_animation_timer;
-    const f32 frame_time = FRAMETIME;
-    object->context_animation_timer = timer - frame_time;
-    if (timer - frame_time <= 0.0f) {
-        object->field_0x7a5 = 0xff;
-        if (SpecialMove_GetFlags(object->field_0x7a7, 2) != 0) {
-            if (SpecialMove_GetFlags(object->field_0x7a7, 0x10) != 0) {
-                objhitobj_throwkillpartsup = 1;
-            }
-            GameObject_s *victim = static_cast<GameObject_s *>(object->field_0x780);
-            i32 damage = -1;
-            if (victim->apiobj.player_controlled) {
-                if (Player_HasInvincibility(victim) != 0) {
-                    damage = 1;
-                }
-            }
-            victim = static_cast<GameObject_s *>(object->field_0x780);
-            ObjHitObj(victim, object, damage, 0x1000, 0, 1);
-        }
-    }
-}
-
 static void SpecialMove_ConfigParticipant(NUFPAR *parser, i16 *character, i8 *variant, i16 *animation) {
     while (NuFParGetWord(parser)) {
         if (NuStrICmp(parser->word_buf, "character") == 0) {
@@ -171,6 +89,55 @@ void SpecialMoves_Configure(char *filename, variptr_u *buffer, variptr_u *) {
         SpecialMove = NULL;
 }
 
+i32 SpecialMove_GetAttackerAction(i32 index) {
+    return index == -1 ? -1 : SpecialMove[index].attacker_animation;
+}
+
+i32 SpecialMove_GetVictimAction(i32 index) {
+    return index == -1 ? -1 : SpecialMove[index].victim_animation;
+}
+
+// Original 0x497ee0, 43 bytes.
+f32 SpecialMove_GetDistanceApart(i32 index) {
+    return index == -1 ? 0.0f : SpecialMove[index].distance;
+}
+
+u32 SpecialMove_GetFlags(i32 index, u32 mask) {
+    if (index == -1) {
+        return 0;
+    }
+    if (mask != 0) {
+        return SpecialMove[index].flags & mask;
+    }
+    return SpecialMove[index].flags;
+}
+
+i32 SpecialMove_Check(GameObject_s *attacker, GameObject_s *victim) {
+    if (SpecialMove != NULL && ((attacker->apiobj.flags_low & 0x80) == 0 || !(attacker->field_0xda8 > 0.0f)) &&
+        LEGOCONTEXT_SPECIALMOVE_ATTACKER != -1 && LEGOCONTEXT_SPECIALMOVE_VICTIM != -1) {
+        for (i32 i = 0; i < SpecialMoveCount; ++i) {
+            SPECIALMOVE_s *move = &SpecialMove[i];
+            // The character data is re-read per test and its action type compared as a signed byte.
+            if ((move->attacker_id == attacker->id ||
+                 (move->attacker_action_type != -1 &&
+                  move->attacker_action_type ==
+                      static_cast<i8>(attacker->apiobj.character_data->game_character
+                                          ->uses_weapon_action))) &&
+                attacker->apiobj.character_model->model_data_b[move->attacker_animation] != NULL &&
+                (move->victim_id == victim->id ||
+                 (move->victim_action_type != -1 &&
+                  move->victim_action_type ==
+                      static_cast<i8>(victim->apiobj.character_data->game_character
+                                          ->uses_weapon_action))) &&
+                victim->apiobj.character_model->model_data_b[move->victim_animation] != NULL &&
+                ((victim->apiobj.flags_low & 0x80) == 0 ||
+                 (!(victim->spawn_protection_timer > 0.0f) && !victim->invulnerable)))
+                return i;
+        }
+    }
+    return -1;
+}
+
 i32 SpecialMove_ReleaseVictim(GameObject_s *object) {
     if (LEGOCONTEXT_SPECIALMOVE_ATTACKER == -1 ||
         LEGOCONTEXT_SPECIALMOVE_ATTACKER != static_cast<i8>(object->field_0x7a5) || object->field_0x7a7 == -1 ||
@@ -203,17 +170,50 @@ i32 SpecialMove_ReleaseVictim(GameObject_s *object) {
     return 1;
 }
 
-i32 SpecialMove_GetVictimAction(i32 index) {
-    return index == -1 ? -1 : SpecialMove[index].victim_animation;
+void SpecialMove_Cancel(GameObject_s *object) {
+    if ((LEGOCONTEXT_SPECIALMOVE_ATTACKER != -1 && LEGOCONTEXT_SPECIALMOVE_ATTACKER == object->character_context &&
+         object->field_0x7a7 != -1) ||
+        (LEGOCONTEXT_SPECIALMOVE_VICTIM != -1 && LEGOCONTEXT_SPECIALMOVE_VICTIM == object->character_context)) {
+        object->character_context = -1;
+        GameObject_s *other = static_cast<GameObject_s *>(object->field_0x780);
+        if (other != NULL &&
+            ((LEGOCONTEXT_SPECIALMOVE_ATTACKER != -1 && LEGOCONTEXT_SPECIALMOVE_ATTACKER == other->character_context &&
+              other->field_0x7a7 != -1) ||
+             (LEGOCONTEXT_SPECIALMOVE_VICTIM != -1 && LEGOCONTEXT_SPECIALMOVE_VICTIM == other->character_context))) {
+            other->character_context = -1;
+        }
+    }
 }
 
-// Original 0x497ee0, 43 bytes.
-f32 SpecialMove_GetDistanceApart(i32 index) {
-    return index == -1 ? 0.0f : SpecialMove[index].distance;
-}
-
-i32 SpecialMove_GetAttackerAction(i32 index) {
-    return index == -1 ? -1 : SpecialMove[index].attacker_animation;
+void SpecialMove_VictimCode(GameObject_s *object) {
+    if (LEGOCONTEXT_SPECIALMOVE_VICTIM == -1 ||
+        LEGOCONTEXT_SPECIALMOVE_VICTIM != static_cast<i8>(object->field_0x7a5)) {
+        return;
+    }
+    if (object->field_0x780 == NULL) {
+        object->field_0x7a5 = 0xff;
+        return;
+    }
+    const f32 timer = object->context_animation_timer;
+    const f32 frame_time = FRAMETIME;
+    object->context_animation_timer = timer - frame_time;
+    if (timer - frame_time <= 0.0f) {
+        object->field_0x7a5 = 0xff;
+        if (SpecialMove_GetFlags(object->field_0x7a7, 2) != 0) {
+            if (SpecialMove_GetFlags(object->field_0x7a7, 0x10) != 0) {
+                objhitobj_throwkillpartsup = 1;
+            }
+            GameObject_s *victim = static_cast<GameObject_s *>(object->field_0x780);
+            i32 damage = -1;
+            if (victim->apiobj.player_controlled) {
+                if (Player_HasInvincibility(victim) != 0) {
+                    damage = 1;
+                }
+            }
+            victim = static_cast<GameObject_s *>(object->field_0x780);
+            ObjHitObj(victim, object, damage, 0x1000, 0, 1);
+        }
+    }
 }
 
 // Original 0x498410, 198 bytes.
@@ -227,4 +227,5 @@ void SpecialMove_Attacker_SetTargetMom(GameObject_s *object) {
     object->target_velocity.x = (x - object->apiobj.position.x) * 10.0f;
     object->apiobj.velocity.x = object->target_velocity.x;
 }
+
 
