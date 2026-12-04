@@ -788,7 +788,7 @@ void EmperorFightA_Update(WORLDINFO_s *world) {
                 if (player->apiobj.field_0x287 || !(player->field_0x101c <= 0.0f) ||
                     !(emperorfighta_netpacket->player_floor_mask & (1 << i)))
                     continue;
-                if ((static_cast<i8>(player->apiobj.object_flags) < 0) && Player_HasInvincibility(player))
+                if (player->apiobj.player_controlled && Player_HasInvincibility(player))
                     continue;
                 player = Player[i];
                 if (!(player->apiobj.position.y > floor_position->y))

@@ -81,7 +81,7 @@ void MechInputTouchSystem::AddChangeLayoutButtons(NuVirtualTouchDevice &, i32) {
 void MechInputTouchSystem::CreateGamePlayLayoutConsoleMode(NuVirtualTouchDevice &device, i32 index) {
     AddChangeLayoutButtons(device, index);
     MechInputTouchVirtualConsoleController *controller =
-        reinterpret_cast<MechInputTouchVirtualConsoleController *>(NU_ALLOC(0x98, 4, 1, "Main", 0));
+        reinterpret_cast<MechInputTouchVirtualConsoleController *>(NU_ALLOC(0x98, 4, 1, "", 0));
     if (controller != NULL) {
         new (controller) MechInputTouchVirtualConsoleController(0);
     }
@@ -103,7 +103,7 @@ void MechInputTouchSystem::CreateGamePlayLayoutGestureBased(NuVirtualTouchDevice
 void MechInputTouchSystem::CreateGamePlayLayoutGestureBased_Podrace(NuVirtualTouchDevice &device, i32 index) {
     AddChangeLayoutButtons(device, index);
     MechInputTouchPodraceController *controller =
-        reinterpret_cast<MechInputTouchPodraceController *>(NU_ALLOC(0x78, 4, 1, "Main", 0));
+        reinterpret_cast<MechInputTouchPodraceController *>(NU_ALLOC(0x78, 4, 1, "", 0));
     if (controller != NULL) {
         new (controller) MechInputTouchPodraceController(0);
     }
@@ -136,7 +136,7 @@ void MechInputTouchSystem::CreateGamePlayLayoutGestureBased_DeathStarTurret(NuVi
 void MechInputTouchSystem::CreateGamePlayLayoutGestureBased_SpeederChase(NuVirtualTouchDevice &device, i32 index) {
     AddChangeLayoutButtons(device, index);
     MechInputTouchSpeederChaseController *controller =
-        reinterpret_cast<MechInputTouchSpeederChaseController *>(NU_ALLOC(0x80, 4, 1, "Main", 0));
+        reinterpret_cast<MechInputTouchSpeederChaseController *>(NU_ALLOC(0x80, 4, 1, "", 0));
     if (controller != NULL) {
         new (controller) MechInputTouchSpeederChaseController(0);
     }

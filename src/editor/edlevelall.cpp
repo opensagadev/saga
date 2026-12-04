@@ -4217,18 +4217,18 @@ PropertyTool::PropertyTool() {
     last_menu = NULL;
     menu_count = 0;
     show_type_names = 1;
-    menu_attr.background = 0x80000000;
-    menu_attr.text = 0x80ff0000;
-    menu_attr.highlight = 0x80804040;
-    menu_attr.disabled = 0x80404040;
-    selected_attr.background = 0x80000000;
-    selected_attr.text = 0x80ff0000;
-    selected_attr.highlight = 0x80406080;
-    selected_attr.disabled = 0x80404040;
-    unselected_attr.background = 0x80000000;
-    unselected_attr.text = 0x80ff0000;
-    unselected_attr.highlight = 0x80707080;
-    unselected_attr.disabled = 0x80808080;
+    menu_attr.text[0] = 0x80000000;
+    menu_attr.text[1] = 0x80ff0000;
+    menu_attr.background[0] = 0x80804040;
+    menu_attr.background[1] = 0x80404040;
+    selected_attr.text[0] = 0x80000000;
+    selected_attr.text[1] = 0x80ff0000;
+    selected_attr.background[0] = 0x80406080;
+    selected_attr.background[1] = 0x80404040;
+    unselected_attr.text[0] = 0x80000000;
+    unselected_attr.text[1] = 0x80ff0000;
+    unselected_attr.background[0] = 0x80707080;
+    unselected_attr.background[1] = 0x80808080;
 }
 
 void PropertyTool::SelectAttr(i32 selected) {
@@ -6547,7 +6547,7 @@ PropertyMenu *PropertyTool::CreatePropertyMenu(ClassObject &object) {
         menu->selected = menu->first;
         eduiMenuFitWidth(menu, 5);
     }
-    eduiMenuSetAttr(menu, &selected_attr.background);
+    eduiMenuSetAttr(menu, selected_attr.text);
     property_menu->menu = menu;
     property_menu->objects[0] = object;
     property_menu->object_count = 1;
