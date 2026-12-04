@@ -444,8 +444,8 @@ void UpdateMiniSnowTroopers(WORLDINFO_s *world) {
 
         i32 mode;
         if (droid_hack != 0) {
-            if ((teams[team_index].formation_state & 0xe0) == 0x20)
-                teams[team_index].formation_state = (teams[team_index].formation_state & 0xf) | 0x10;
+            if (teams[team_index].formation_mode == 2 || teams[team_index].formation_mode == 3)
+                teams[team_index].formation_mode = 1;
 
             if (player != NULL) {
                 GameObject_s *nearest = player;
@@ -456,7 +456,7 @@ void UpdateMiniSnowTroopers(WORLDINFO_s *world) {
                     nearest = player2;
                 }
                 if (NuVecDist(teams[team_index].route_point, &nearest->apiobj.collision_position, NULL) < 40.0f) {
-                    teams[team_index].formation_state &= 0xf;
+                    teams[team_index].formation_mode = 0;
                     mode = 0;
                 } else {
                     mode = teams[team_index].formation_mode;
