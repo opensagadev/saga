@@ -4260,7 +4260,8 @@ static i32 RowMoveWander(AIGROUP *group, AIROW *row, AIROW *previous, APIOBJECT 
         } else {
             AIPATHNODE *end =
                 &row->path_info.path->nodes[row->path_info.connection->node_indices[row->path_info.direction == 0]];
-            f32 distance = NuVecXZDistSqr(&row->pos, &end->position, &rotated);
+            NUVEC delta;
+            f32 distance = NuVecXZDistSqr(&row->pos, &end->position, &delta);
             if (end->radius_squared > distance) {
                 for (i32 i = 0; i < group->row_count; ++i) {
                     group->rows[i].next_connection = NULL;
