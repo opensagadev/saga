@@ -37,6 +37,7 @@
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/numath/nuquat.h"
 #include "nu2api/nu3d/nutex.h"
+#include "nu2api/numath/nuvu0.h"
 
 f32 GIZBUILDITWOBBLEJUMPHEIGHT = 0.05f;
 i16 GizBuilditGDeb[6] = {0x4c, 0x4d, 0x4e, 0x4f, 0x50, 0x51};
@@ -260,13 +261,14 @@ static void GizBuildIts_Draw(void *world_ptr, void *data, float) {
 
         while (object != NULL) {
             GIZBUILDITANIMDATA_s *object_data = static_cast<GIZBUILDITANIMDATA_s *>(object->object_data);
-            NUMTX_ALIGNED16 draw_mtx = object_data->draw_mtx;
-            object_data->was_drawn = static_cast<u8>(NuSpecialDrawAt(&object->special, &draw_mtx));
+            NUMTXVU0 draw_mtx;
+            draw_mtx.mtx = object_data->draw_mtx;
+            object_data->was_drawn = static_cast<u8>(NuSpecialDrawAt(&object->special, &draw_mtx.mtx));
 
             if ((buildit.state_flags & GIZBUILDIT_STATE_DRAW_REFLECTION) != 0 && (object->flags & 2) == 0) {
                 if (MatrixReflection(&object_data->draw_mtx, 2, reflection_plane, WORLD->current_level->unknown_0cc,
-                                     &draw_mtx) != 0) {
-                    NuSpecialDrawAt(&object->special, &draw_mtx);
+                                     &draw_mtx.mtx) != 0) {
+                    NuSpecialDrawAt(&object->special, &draw_mtx.mtx);
                 }
             }
             object = object->next;
@@ -474,17 +476,17 @@ void GizDrawBuildItPiece(GameObject_s *player, i32 draw_reflection) {
     f32 progress = 1.0f - buildit->step_timer / buildit->step_duration;
     GAMEANIMOBJ_s *object = buildit->anim_objects[buildit->built_object_count];
     GIZBUILDITANIMDATA_s *data = static_cast<GIZBUILDITANIMDATA_s *>(object->object_data);
-    NUMTX_ALIGNED16 matrix = data->start_mtx;
+    NUMTX matrix = data->start_mtx;
     if (progress > 0.0f) {
-        NUMTX_ALIGNED16 start = data->start_mtx;
+        NUMTX start = data->start_mtx;
         start.m30 = start.m31 = start.m32 = 0.0f;
-        NUMTX_ALIGNED16 end = data->end_mtx;
+        NUMTX end = data->end_mtx;
         end.m30 = end.m31 = end.m32 = 0.0f;
         NUQUAT from, to, rotation;
         NuMtxToQuat(&start, &from);
         NuMtxToQuat(&end, &to);
         NuQuatSlerp(&rotation, &from, &to, progress);
-        NUMTX_ALIGNED16 interpolated;
+        NUMTX interpolated;
         NuQuatToMtx(&rotation, &interpolated);
         const f32 x = matrix.m30 + (data->end_mtx.m30 - matrix.m30) * progress;
         const f32 y = matrix.m31 + (data->end_mtx.m31 - matrix.m31) * progress;
@@ -500,7 +502,7 @@ void GizDrawBuildItPiece(GameObject_s *player, i32 draw_reflection) {
     } else {
         NuSpecialDrawAt(&object->special, &matrix);
         if (draw_reflection != 0) {
-            NUMTX_ALIGNED16 reflection;
+            NUMTX reflection;
             if (MatrixReflection(&matrix, player->field_0x1087, player->field_0x1020, WORLD->current_level->unknown_0cc,
                                  &reflection) != 0) {
                 NuRndrStartReflectionRender(0);
@@ -1103,9 +1105,9 @@ void GizBuildit_Reset(GIZBUILDIT_s *buildit, void *world_ptr) {
             GIZBUILDITANIMDATA_s *data = static_cast<GIZBUILDITANIMDATA_s *>(object->object_data);
             memset(data, 0, sizeof(*data));
 
-            NUMTX_ALIGNED16 evaluated;
-            EvalAnim(&object->special, object->start_frame, &evaluated, 1);
-            data->start_mtx = evaluated;
+            NUMTXVU0 evaluated;
+            EvalAnim(&object->special, object->start_frame, &evaluated.mtx, 1);
+            data->start_mtx = evaluated.mtx;
             if (buildit->linked_buildit != NULL) {
                 data->start_mtx.m30 -= buildit->linked_buildit->file_position.x;
                 data->start_mtx.m31 -= buildit->linked_buildit->file_position.y;
@@ -1117,8 +1119,8 @@ void GizBuildit_Reset(GIZBUILDIT_s *buildit, void *world_ptr) {
                 data->draw_mtx = data->start_mtx;
             }
 
-            EvalAnim(&object->special, object->end_frame, &evaluated, 1);
-            data->end_mtx = evaluated;
+            EvalAnim(&object->special, object->end_frame, &evaluated.mtx, 1);
+            data->end_mtx = evaluated.mtx;
             if (buildit->linked_buildit != NULL) {
                 data->end_mtx.m30 -= buildit->linked_buildit->file_position.x;
                 data->end_mtx.m31 -= buildit->linked_buildit->file_position.y;
@@ -1374,8 +1376,9 @@ void GizBuildIt_KillParts(GIZBUILDIT_s *buildit) {
         return;
     for (GAMEANIMOBJ_s *object = buildit->anim_set->objects; object != NULL; object = object->next) {
         ADDPART_s params = Default_ADDPART;
-        NUMTX_ALIGNED16 matrix = static_cast<GIZBUILDITANIMDATA_s *>(object->object_data)->end_mtx;
-        params.matrix = &matrix;
+        NUMTXVU0 matrix;
+        matrix.mtx = static_cast<GIZBUILDITANIMDATA_s *>(object->object_data)->end_mtx;
+        params.matrix = &matrix.mtx;
         params.velocity = &velocity;
         params.special = &object->special;
         params.time_step = FRAMETIME;

@@ -32,6 +32,7 @@
 #include <stdarg.h>
 #include <string.h>
 #include "legoapi/render/core/terrain.h"
+#include "nu2api/numath/nuvu0.h"
 
 static f32 MINFORCEAPART = 0.333f;
 static f32 MAXFORCEAPART = 0.666f;
@@ -1264,13 +1265,13 @@ extern "C" {
         if (positions != NULL || matrices != NULL) {
             for (i32 index = 0; index < 16; ++index) {
                 if (model->points_of_interest[index] != NULL) {
-                    NUMTX matrix;
-                    NuHGobjPOIMtx(model->hierarchy, static_cast<u8>(index), world_matrix, joint_matrices, &matrix);
+                    NUMTXVU0 matrix;
+                    NuHGobjPOIMtx(model->hierarchy, static_cast<u8>(index), world_matrix, joint_matrices, &matrix.mtx);
                     if (positions != NULL) {
-                        positions[index] = *reinterpret_cast<NUVEC *>(&matrix.m30);
+                        positions[index] = *reinterpret_cast<NUVEC *>(&matrix.mtx.m30);
                     }
                     if (matrices != NULL) {
-                        matrices[index] = matrix;
+                        matrices[index] = matrix.mtx;
                     }
                 }
             }
@@ -2166,11 +2167,11 @@ extern "C" {
 
     i32 AddGameDebrisMtx(APIDEBRISSYS_s *system, i32 type, NUVEC *position, i32 count, NUMTX *matrix) {
         if (type >= 0 && type < system->capacity && system->entries[type].effect != -1 && count > 0) {
-            NUMTX orientation;
-            NuMtxSetRotationX(&orientation, 0x4000);
-            NuMtxMulR(&orientation, &orientation, matrix);
-            AddVariableShotDebrisEffectMtx3(system->entries[type].effect, position, &nuvec_zero, count, &orientation,
-                                            &numtx_identity);
+            NUMTXVU0 orientation;
+            NuMtxSetRotationX(&orientation.mtx, 0x4000);
+            NuMtxMulR(&orientation.mtx, &orientation.mtx, matrix);
+            AddVariableShotDebrisEffectMtx3(system->entries[type].effect, position, &nuvec_zero, count,
+                                            &orientation.mtx, &numtx_identity);
             return 1;
         }
         return 0;

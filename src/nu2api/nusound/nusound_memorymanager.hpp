@@ -7,6 +7,9 @@
 
 class NuCriticalSection;
 
+// Retail accesses the 30-bit size byte by byte (alignment 1), so the original
+// header packed this class. No natural layout reproduces that, hence the pack.
+#pragma pack(push, 1)
 class NuSoundMemoryBuffer {
     friend class NuSoundMemoryManager;
 
@@ -42,7 +45,8 @@ class NuSoundMemoryBuffer {
     bool IsAlloced();
     bool IsLocked();
     const char *GetLockReason(); // 0x321360: lock-reason getter, always NULL on device
-} __attribute__((packed));       // Preserves target member-access codegen despite the same natural x86 size.
+};
+#pragma pack(pop)
 
 DECOMP_ASSERT(sizeof(NuSoundMemoryBuffer) == 0x10, "NuSoundMemoryBuffer size");
 

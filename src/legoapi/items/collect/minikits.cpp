@@ -57,6 +57,7 @@
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/nu3d/nupostparams.h"
 #include "legoapi/audio/audio.h"
+#include "nu2api/numath/nuvu0.h"
 
 HUBMINIKITPIECES_s **Char_MiniKit;
 static VARIPTR minikits_savecharacterbufferptr;
@@ -152,7 +153,7 @@ void MiniKit_InitPieces(MINIKIT *minikit, i32 count, VARIPTR *buf, VARIPTR *buf_
 }
 
 void CharMiniKit_Draw(i32 id, numtx_s *matrix, i32 reflection_axis, float reflection_plane, float reflection_height) {
-    NUMTX_ALIGNED16 draw_matrix;
+    NUMTXVU0 draw_matrix;
     if (Char_MiniKit == NULL)
         return;
     HUBMINIKITPIECES_s *kit = Char_MiniKit[id];
@@ -164,13 +165,14 @@ void CharMiniKit_Draw(i32 id, numtx_s *matrix, i32 reflection_axis, float reflec
         if (NuSpecialExistsFn(&piece->special) == 0)
             continue;
         piece = &kit->pieces[i];
-        draw_matrix = piece->matrix;
-        NuMtxMul(&draw_matrix, &draw_matrix, matrix);
+        draw_matrix.mtx = piece->matrix;
+        NuMtxMul(&draw_matrix.mtx, &draw_matrix.mtx, matrix);
         piece = &kit->pieces[i];
-        NuSpecialDrawAt(&piece->special, &draw_matrix);
+        NuSpecialDrawAt(&piece->special, &draw_matrix.mtx);
         if (reflection) {
             NUMTX reflected;
-            if (MatrixReflection(&draw_matrix, reflection_axis, reflection_plane, reflection_height, &reflected) != 0) {
+            if (MatrixReflection(&draw_matrix.mtx, reflection_axis, reflection_plane, reflection_height, &reflected) !=
+                0) {
                 NuRndrStartReflectionRender(0);
                 piece = &kit->pieces[i];
                 NuSpecialDrawAt(&piece->special, &reflected);

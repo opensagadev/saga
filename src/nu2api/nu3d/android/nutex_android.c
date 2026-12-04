@@ -18,6 +18,19 @@
 
 #include "nu2api/nucore/nuvuvec.hpp"
 
+#ifdef __ANDROID__
+// The original was built against bionic's NDEBUG <ctype.h>, which defines
+// toupper inline; at -O0 the call is not inlined, so the unit emits its
+// vague-linkage (weak) out-of-line copy.
+extern "C" inline int toupper(int c) {
+    if ((unsigned int)c > 255) {
+        return c;
+    }
+
+    return (_toupper_tab_ + 1)[c];
+}
+#endif
+
 #define TEX_PATH "mnt/sdcard/TTGames/com.wb.lego.tcs/files/androidTextures/"
 
 i32 NuTexCreate(NUTEX *tex) {
@@ -208,14 +221,3 @@ void NuTexSetTextureWithStagePS(NUNATIVETEX *tex, i32 stage) {
 
     glBindTexture(GL_TEXTURE_2D, tex != NULL ? tex->platform.gl_tex : 0);
 }
-
-#ifdef __ANDROID__
-// The original build emitted an out-of-line weak copy of bionic's ctype inline.
-extern "C" __attribute__((weak)) int toupper(int c) {
-    if ((unsigned int)c > 255) {
-        return c;
-    }
-
-    return (_toupper_tab_ + 1)[c];
-}
-#endif

@@ -91,6 +91,7 @@
 #include "nu2api/nu3d/nupostparams.h"
 #include "legoapi/core/startup/text.h"
 #include "legoapi/lib/text.h"
+#include "nu2api/numath/nuvu0.h"
 
 extern "C" {
     extern char *apitxt_ENGLISH, *apitxt_FRENCH, *apitxt_GERMAN, *apitxt_ITALIAN, *apitxt_SPANISH, *apitxt_DANISH;
@@ -214,7 +215,7 @@ void Tag_DrawIcon_Batman(GameObject_s *object) {
         return;
     }
 
-    ADDGAMEMSG_ALIGNED16 message = AddGameMsg_Default;
+    ADDGAMEMSG message = AddGameMsg_Default;
     const f32 pulse_alpha = (game_pulse * 0.2f + 0.8f) * 128.0f;
     const u8 index = static_cast<u8>(object->apiobj.field_0x27c);
     u8 red;
@@ -231,12 +232,12 @@ void Tag_DrawIcon_Batman(GameObject_s *object) {
     }
     const u8 alpha = static_cast<u8>(static_cast<i32>(pulse_alpha * object->pause_context_state));
 
-    NUVEC_ALIGNED16 position;
-    position.y = object->character_top * object->apiobj.field_0xa8;
-    position.x = object->apiobj.upper_position.x;
-    position.z = object->apiobj.upper_position.z;
-    position.y += object->apiobj.position.y;
-    position.y += 0.05f;
+    NUVECVU0 position;
+    position.vec.y = object->character_top * object->apiobj.field_0xa8;
+    position.vec.x = object->apiobj.upper_position.x;
+    position.vec.z = object->apiobj.upper_position.z;
+    position.vec.y += object->apiobj.position.y;
+    position.vec.y += 0.05f;
 
     if (object->locators_updated) {
         CHARACTERMODEL_s *model = object->apiobj.character_model;
@@ -256,14 +257,14 @@ void Tag_DrawIcon_Batman(GameObject_s *object) {
         }
         if (count != 0) {
             const f32 inv_count = 1.0f / static_cast<f32>(count);
-            position.x = (inv_count * x_sum + position.x) * 0.5f;
-            position.y = ((max_y + 0.05f) + position.y) * 0.5f;
-            position.z = (inv_count * z_sum + position.z) * 0.5f;
+            position.vec.x = (inv_count * x_sum + position.vec.x) * 0.5f;
+            position.vec.y = ((max_y + 0.05f) + position.vec.y) * 0.5f;
+            position.vec.z = (inv_count * z_sum + position.vec.z) * 0.5f;
         }
     }
 
     message = AddGameMsg_Default;
-    message.position = &position;
+    message.position = &position.vec;
     message.red = red;
     message.green = first_color;
     message.blue = third_color;
@@ -278,7 +279,7 @@ void Tag_DrawIcon_Batman(GameObject_s *object) {
     message.scale = 2.0f;
     AddGameMsg(&message);
 
-    position.y += 0.1175f;
+    position.vec.y += 0.1175f;
     message.text = NULL;
     message.flags = 0x11087;
     message.scale = ICONSIZE + ICONSIZE;
