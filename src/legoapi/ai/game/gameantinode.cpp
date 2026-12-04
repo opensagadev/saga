@@ -42,9 +42,9 @@ void *GameAntnode_CreateSys(WORLDINFO_s *world, variptr_u *buf, variptr_u *buf_e
 }
 
 static bool GameAntinode_IsOccupied(GAMEANTINODE_s *node) {
-    for (i32 x = node->grid_min_x; x <= node->grid_max_x; ++x)
-        for (i32 z = node->grid_min_z; z <= node->grid_max_z; ++z)
-            if ((static_cast<u32>(GameAntinode_grid[x] >> z) & 1) != 0)
+    for (i32 x = 0; x <= node->grid_max_x - node->grid_min_x; ++x)
+        for (i32 z = 0; z <= node->grid_max_z - node->grid_min_z; ++z)
+            if ((static_cast<u32>(GameAntinode_grid[node->grid_min_x + x] >> (node->grid_min_z + z)) & 1) != 0)
                 return true;
     return false;
 }

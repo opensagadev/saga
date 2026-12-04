@@ -4774,10 +4774,10 @@ static i32 Action_UseForce(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet
     }
 
     i32 right_character;
-    if ((force->config_flags & GIZFORCE_CONFIG_JEDI_BADDIE_ONLY) != 0)
-        right_character = CharCategory_IsCategory(object, 1);
-    else
+    if ((force->config_flags & GIZFORCE_CONFIG_JEDI_BADDIE_ONLY) == 0)
         right_character = CharCategory_IsCategory(object, 0);
+    else
+        right_character = CharCategory_IsCategory(object, 1);
     if (right_character != 0) {
         if (triggered_by_hit != 0) {
             force->runtime_pending_completion = 1;
@@ -9580,7 +9580,7 @@ static i32 Action_SetOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *
 
     GameObject_s *object = packet->owner->apiobj.objptr;
     GameObject_s *opponent = NULL;
-    GameObject_s *droids[10];
+    GameObject_s *droids[8];
     i32 droid_count = 0;
     static i32 prev_droid_ix;
     for (i32 index = 0; index < param_4; ++index) {
@@ -9593,7 +9593,7 @@ static i32 Action_SetOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *
                     !candidate->not_with_party && (candidate->apiobj.character_data->model_flags & 0x10) != 0)
                     droids[droid_count++] = candidate;
             }
-            // Retail accumulates candidates across parameters without bounding the ten-entry array.
+            // Retail accumulates candidates across parameters without bounding the eight-entry array (ORIG_BUG).
             if (droid_count != 0) {
                 prev_droid_ix = (prev_droid_ix + 1) % droid_count;
                 opponent = droids[prev_droid_ix];
@@ -10657,9 +10657,9 @@ i32 Action_GetLocatorFromSet(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKE
                         object->apiobj.ai->locator = NULL;
                         return 1;
                     }
+                    candidate = locator_set->locator_count - 2;
                     target->field_0x1fa |= 0x10;
                     direction = -1;
-                    candidate = locator_set->locator_count - 2;
                 } else if (candidate < 0) {
                     target->field_0x1fa &= static_cast<u8>(~0x10);
                     direction = 1;
