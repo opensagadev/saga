@@ -677,7 +677,7 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
             if (NuVecDistSqr(&api.position, hook, NULL) < 0.01f || object->context_animation_timer >= 5.0f) {
                 StartJump(object, 6);
                 PlaySfx("GrapDetach", &api.collision_position);
-                if ((api.flags_low & 0x80) != 0)
+                if (api.player_controlled)
                     Hint_SetComplete(0x262);
                 u16 angle = NuAtan2D(destination->x - api.position.x, destination->z - api.position.z);
                 api.field_0x276 = angle;

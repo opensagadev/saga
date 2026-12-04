@@ -1932,7 +1932,7 @@ static void ForceThrowCode(GameObject_s *object, i32 pressed, i32 held) {
             continue;
         f32 next_distance = NuVecDistSqr(&object->apiobj.position, &Player[i]->apiobj.position, NULL);
         if (object->force_throw_target == NULL ||
-            (((object->apiobj.flags_low & 0x80) != 0 || (object->force_throw_target->apiobj.flags_low & 0x80) == 0) &&
+            (((object->apiobj.flags_low & 0x80) != 0 || !object->force_throw_target->apiobj.player_controlled) &&
              next_distance < distance)) {
             object->force_throw_target = Player[i];
             distance = next_distance;
@@ -6005,7 +6005,7 @@ static void ForceCode(GameObject_s *object, i32 pressed, i32 held, i32 released)
         return;
     if (object->apiobj.field_0x27d != 0 &&
         (object->character_context == -1 || (CInfo[object->character_context].flags & 4) != 0) &&
-        ((object->apiobj.is_player && pressed) || (object->pad_gamepad->allocated_5a & 4) != 0 ||
+        (((object->apiobj.flags_low & 0x80) != 0 && pressed) || (object->pad_gamepad->allocated_5a & 4) != 0 ||
          (held && previous_force))) {
         if (((object->pad_gamepad->allocated_5a & 4) == 0) || object->gizforce_target == NULL) {
             GizForce_FindBestForceTarget(WORLD->giz_force_sys, object);
@@ -6226,7 +6226,7 @@ static void ForceDeflectCode(GameObject_s *object, i32 pressed, i32 held, i32 re
     }
     object->field_0xe22 |= 2;
     object->context_animation_timer += FRAMETIME;
-    if ((object->apiobj.flags_low & 0x80) != 0)
+    if (object->apiobj.player_controlled)
         NewRumble(object->pad_gamepad->pad, qrand() * 1.5259022e-05f * 0.6f, 0);
     if (object->force_part != NULL) {
         object->force_part->carried_blowup =
@@ -7761,7 +7761,7 @@ static i32 ShootCode(GameObject_s *object, i32 pressed, i32 special_pressed, i32
             if (object->id == id_SENTRYDROID)
                 object->quick_shoot_timer *= 5.0f;
         }
-        if (object->apiobj.player_controlled && target != NULL && target->apiobj.field_0x27c == -1)
+        if ((object->apiobj.flags_low & 0x80) != 0 && target != NULL && target->apiobj.field_0x27c == -1)
             Hint_SetComplete(0x277);
     finish:
         if (object->character_context == 0x0a) {
@@ -11988,7 +11988,7 @@ void CatchUpCode(GameObject_s *object, f32 divisor, f32 maximum, i32 mode) {
         return;
     }
 
-    if (other != NULL && (!object->apiobj.player_controlled || other->apiobj.player_controlled) &&
+    if (other != NULL && ((object->apiobj.flags_low & 0x80) == 0 || other->apiobj.player_controlled) &&
         static_cast<i8>(other->field_0x661) == socket_index && (mode == 0 || other->apiobj.player_controlled)) {
         f32 distance = object->sock_position.normalized_distance - other->sock_position.normalized_distance;
         if (looping) {
