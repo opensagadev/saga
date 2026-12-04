@@ -1263,7 +1263,7 @@ struct MechTouchPlannedWaypoint {
 
     MechTouchPlannedWaypoint() : target_position() {
         active = 0;
-        position = VuVec_Zero;
+        VuVecSet(&position, VuVec_Zero.x, VuVec_Zero.y, VuVec_Zero.z, VuVec_Zero.w);
         field_14 = 0;
     }
 };
