@@ -1729,7 +1729,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
             (object->apiobj.field_0x1f8 & character_flags) == character_flags) {
 
             i32 yoda_proximity = TakeOverYodaSeekDistanceHack(object, dagobah_luke, &offset);
-            f32 target = (object->field_0xe23 & 0x80) != 0 || yoda_proximity == 0 ? 0.0f : 1.0f;
+            f32 target = (object->field_0xe23 & 0x80) != 0 || yoda_proximity != 0 ? 1.0f : 0.0f;
             object->interaction_arrow_blend =
                 SeekLinearF(object->interaction_arrow_blend, target, FRAMETIME + FRAMETIME);
             if (object->apiobj.model_draw_result == 0)
@@ -2762,7 +2762,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, u16 flag
             if (target->character_context != 23)
                 hit = 0;
         } else
-            hit = attacker && attacker->id == id_ATAT && target->id != id_DRAGBOMB ? 0 : -1;
+            hit = attacker && attacker->id == id_ATAT && target->id == id_DRAGBOMB ? -1 : 0;
     } else if (flags & 1) {
         // Attributed hits keep their damage.
     } else if ((flags & 2) && !target->apiobj.player_controlled && WORLD->current_level != HUB_LDATA) {
@@ -2851,7 +2851,7 @@ play_impact_sfx:
         result = 0;
         goto attacker_feedback;
     }
-    if (hit != -1 && target->flicker_time > 0.0f && (!attacker || !attacker->apiobj.player_controlled))
+    if (hit != -1 && !(target->flicker_time <= 0.0f) && (!attacker || !attacker->apiobj.player_controlled))
         return 0;
     if (!(hit > 0 && (target->apiobj.player_controlled))) {
         if (target->character_context == 45 && Player_HasFastBuild(target) != 1)

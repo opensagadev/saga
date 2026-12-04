@@ -775,9 +775,7 @@ void Bolt_Init(void *storage, NetMessage &message) {
     i32 no_momentum = addbolt_noobjmom;
     addbolt_noobjmom = 0;
     addbolt_newsfx = -1;
-    if (type == NULL)
-        return;
-    if (!NuSpecialExistsFn(type->pad_68))
+    if (type == NULL || !NuSpecialExistsFn(type->pad_68))
         return;
     if (bolt->active != 0) {
         old_points[1] = bolt->position;
@@ -1039,14 +1037,7 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
     NUVEC *target_position = NULL;
     NUVEC *intercept_position = NULL;
     NUVEC *velocity = NULL;
-    if (object->fire_at_position) {
-        target_position = intercept_position = &object->field_0xe58;
-        if (!object->fire_target_new && object->fire_lead_target) {
-            NuVecSub(&target_velocity, &object->field_0xe58, &object->field_0xe64);
-            NuVecScale(&target_velocity, &target_velocity, 1.0f / FRAMETIME);
-            velocity = &target_velocity;
-        }
-    } else {
+    if (!object->fire_at_position) {
         if (object->script_fire_target != NULL) {
             GameObject_s *target = object->script_fire_target;
             velocity = &target->apiobj.velocity;
@@ -1058,6 +1049,13 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
             }
         } else if (object->has_attack_target) {
             target_position = intercept_position = &aimed_position;
+        }
+    } else {
+        target_position = intercept_position = &object->field_0xe58;
+        if (!object->fire_target_new && object->fire_lead_target) {
+            NuVecSub(&target_velocity, &object->field_0xe58, &object->field_0xe64);
+            NuVecScale(&target_velocity, &target_velocity, 1.0f / FRAMETIME);
+            velocity = &target_velocity;
         }
     }
     i16 sounds[8];

@@ -1268,7 +1268,7 @@ void DrawStatusScreen(WORLDINFO_s *) {
         } else if (stage->type == 12) {
             alpha = 0.0f;
         } else if (stage->type == 10) {
-            alpha = stage->field_0x18 >= 1.0f ? 0.0f : 1.0f - stage->field_0x18;
+            alpha = stage->field_0x18 < 1.0f ? 1.0f - stage->field_0x18 : 0.0f;
         } else {
             alpha = 1.0f;
             if (stage->type == 19 && stage->field_0x14 != 0) {

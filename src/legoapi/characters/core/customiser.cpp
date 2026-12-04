@@ -133,7 +133,7 @@ i32 Customiser_NextPieceLeft(CUSTOMISER *customiser, i32 index, i32 count, i32 u
             }
             if (available) {
                 if (!(customiser->piece_sets[category][index].availability_flags & 0x180) ||
-                    Game_100PercentComplete() == 1) {
+                    Game_100PercentComplete()) {
                     if (customiser->piece_available(&customiser->piece_sets[category][index]))
                         found = 1;
                     else

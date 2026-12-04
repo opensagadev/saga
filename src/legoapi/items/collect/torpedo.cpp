@@ -337,7 +337,7 @@ void TorpedoCode(GameObject_s *object, i32 fire, f32 fire_cooldown) {
             object->torpedo->field_03 = 0;
     } else {
         if (Cheat_IsOn(42) != 0 && static_cast<i8>(object->apiobj.flags_low) < 0 &&
-            object->torpedo_fire_cooldown <= 0.0f && object->apiobj.field_0x287 == 0 &&
+            !(object->torpedo_fire_cooldown > 0.0f) && object->apiobj.field_0x287 == 0 &&
             (object->torpedo->field_0x1 & 2) == 0) {
             if (object->torpedo->count < maximum) {
                 object->torpedo->pickup_positions[object->torpedo->count] = object->apiobj.position;

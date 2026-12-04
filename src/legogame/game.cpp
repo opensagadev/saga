@@ -1278,10 +1278,8 @@ static i32 ActionMusicFn() {
         level == DEATHSTARRESCUEE_LDATA) {
         return 1;
     }
-    if (level == MOSEISLEYD_LDATA) {
-        if (CheckMusicOther() != 0) {
-            return 1;
-        }
+    if (level == MOSEISLEYD_LDATA && CheckMusicOther() != 0) {
+        return 1;
     }
     if (level == CLOUDCITYESCAPEA_LDATA) {
         return 1;
@@ -2841,7 +2839,7 @@ static void PartCollide(PART_s *part, i32 three_dimensional) {
                     if ((VehicleArea == 0) && (static_cast<i8>(object->current_hp) <= 0 ||
                                                static_cast<i8>(object->current_hp) >= object->hitpoints))
                         continue;
-                } else if (part->scale_time < 0.1f)
+                } else if (!(part->scale_time >= 0.1f))
                     continue;
             }
             if ((api->field_0x1f4 & 0x40000) != 0) {
