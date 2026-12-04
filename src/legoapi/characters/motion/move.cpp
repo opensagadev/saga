@@ -601,20 +601,9 @@ i32 ForcePush_SuperPush;
 i32 ForcePush_Waft;
 i16 *objhitobj_killparts_yrot;
 i32 objhitobj_noimpactsfx;
-#if defined(__i386__)
-#define MOVE_CLONE_ATTR1 __attribute__((noinline, noclone, regparm(1)))
-#define MOVE_CLONE_ATTR2 __attribute__((noinline, noclone, regparm(2)))
-#else
-#define MOVE_CLONE_ATTR1 __attribute__((noinline, noclone))
-#define MOVE_CLONE_ATTR2 __attribute__((noinline, noclone))
-#endif
-
-static MOVE_CLONE_ATTR2 void CommunicateCode(GameObject_s *, i32)
-    __asm__("_ZL15CommunicateCodeP12GameObject_sii.constprop.74");
-static MOVE_CLONE_ATTR1 void AwkwardShapeCode(GameObject_s *)
-    __asm__("_ZL16AwkwardShapeCodeP12GameObject_si.constprop.78");
-// Retail keeps only the IPA-SRA clone of this function.
-static MOVE_CLONE_ATTR2 void ForceCode(GameObject_s *, i32, i32) __asm__("_ZL9ForceCodeP12GameObject_siii.isra.29");
+static void CommunicateCode(GameObject_s *, i32);
+static void AwkwardShapeCode(GameObject_s *);
+static void ForceCode(GameObject_s *, i32, i32, i32);
 extern i16 tCHEAT_SELFDESTRUCT;
 extern i16 id_BUZZDROID;
 extern i16 id_NAFFDROID1, id_NAFFDROID2, id_NAFFDROID4, id_MOUSEDROID;
@@ -651,16 +640,6 @@ extern f32 CurrentSpeed;
 f32 speeder_smoke_rate = 5.0f;
 f32 speeder_offset_speed = 2.0f;
 
-// Retail splits the guard off as an inline head; the rest is this partial clone.
-static MOVE_CLONE_ATTR1 void SelfDestructCodeBody(GameObject_s *object)
-    __asm__("_ZL16SelfDestructCodeP12GameObject_si.part.10");
-
-static inline void SelfDestructCode(GameObject_s *object, i32 pressed) {
-    if (!object->apiobj.player_controlled || object->apiobj.field_0x287 != 0 || object->character_context == 0x0b ||
-        object->character_context == 0x16 || object->character_context == 0x2b || pressed == 0)
-        return;
-    SelfDestructCodeBody(object);
-}
 
 extern i32 LevFlag[4];
 // Original exported level control, initialized to 2 at 0x623d00.
@@ -771,26 +750,12 @@ static void FindIncomingThreats(GameObject_s *object) {
         object->field_0xe22 |= 8;
 }
 
-// Retail inlines the fade and step checks into each caller; this is the remaining partial clone.
-static MOVE_CLONE_ATTR2 void ForceGlowCode(GameObject_s *object, i32 model)
-    __asm__("_ZL13ForceGlowCodeP12GameObject_si.part.34");
+static void ForceGlowCode(GameObject_s *object, i32 model);
 
-// Retail splits the context test off as an inline head; the rest is this partial clone.
-static MOVE_CLONE_ATTR2 void ForcePushCodeBody(GameObject_s *object, i32 held)
-    __asm__("_ZL13ForcePushCodeP12GameObject_sii.isra.32.part.33");
 
-static inline void ForcePushCode(GameObject_s *object, i32 held) {
-    if (object->character_context == 0x1b)
-        ForcePushCodeBody(object, held);
-}
+static void ForceThrowCode(GameObject_s *object, i32 pressed, i32 held);
 
-// Retail keeps only the IPA-SRA clone of this function.
-static MOVE_CLONE_ATTR2 void ForceThrowCode(GameObject_s *object, i32 pressed)
-    __asm__("_ZL14ForceThrowCodeP12GameObject_sii.isra.13");
-
-// Retail keeps only the IPA-SRA clone of this function.
-static MOVE_CLONE_ATTR2 void ForceDeflectCode(GameObject_s *object, i32 pressed, i32 held)
-    __asm__("_ZL16ForceDeflectCodeP12GameObject_siii.isra.31");
+static void ForceDeflectCode(GameObject_s *object, i32 pressed, i32 held, i32 released);
 
 i32 show_autojump_hint;
 
@@ -853,13 +818,6 @@ void SetObjAsHeadTarget(GameObject_s *object, GameObject_s *target, signed char,
     }
 }
 
-// Retail splits the context test off as an inline head; the rest is this partial clone.
-static MOVE_CLONE_ATTR1 void GrabCodeBody(GameObject_s *object) __asm__("_ZL8GrabCodeP12GameObject_s.part.15");
-
-static inline void GrabCode(GameObject_s *object) {
-    if (object->character_context == 0x38)
-        GrabCodeBody(object);
-}
 
 static AWKWARDSHAPESPHERE_s AwkwardShapeSphere[] = {
     {&id_RANCOR, 4, 0, 0.3f},    {&id_DEWBACK, 1, 1, 0.2f},  {&id_DEWBACK, 2, 0, 0.125f}, {&id_DEWBACK, 3, 0, 0.1f},
@@ -943,8 +901,6 @@ extern "C" i16 id_LANDSPEEDER;
 extern i32 CUTCAMONLY, GUNSHIPAHACK, netcamera, complexsockposition_forcesock, movegamecamera_forcesock;
 
 static u8 disorientAxis = 7;
-
-// This alignment affects PodRaceAUpdate codegen even though the linked address is 32-byte aligned.
 
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 
@@ -1323,7 +1279,10 @@ void PartUpdate_Basketball(PART_s *part) {
     }
 }
 
-static void SelfDestructCodeBody(GameObject_s *object) {
+static void SelfDestructCode(GameObject_s *object, i32 pressed) {
+    if (!object->apiobj.player_controlled || object->apiobj.field_0x287 != 0 || object->character_context == 0x0b ||
+        object->character_context == 0x16 || object->character_context == 0x2b || pressed == 0)
+        return;
     InstantKillParts(object, 1, 0.0f);
     EXPLOSION *explosion = Detonate(&object->apiobj.collision_position, 0);
     if (explosion != NULL && Arcade != 0 && static_cast<u8>(object->apiobj.field_0x27c) <= 1) {
@@ -1336,7 +1295,9 @@ static void SelfDestructCodeBody(GameObject_s *object) {
                         0.25f, 1.0f, 1, 0);
 }
 
-static void GrabCodeBody(GameObject_s *object) {
+static void GrabCode(GameObject_s *object) {
+    if (object->character_context != 0x38)
+        return;
     f32 previous_time = object->context_animation_timer;
     f32 time = FRAMETIME + previous_time;
     object->context_animation_timer = time;
@@ -1936,7 +1897,7 @@ static void ForcePushed_MoveCode(GameObject_s *object) {
     }
 }
 
-static void ForceThrowCode(GameObject_s *object, i32 pressed) {
+static void ForceThrowCode(GameObject_s *object, i32 pressed, i32 held) {
     if (object->character_context == 0x12) {
         AlertSurroundingCreatures(object, &object->apiobj.collision_position);
         if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL &&
@@ -6060,7 +6021,7 @@ void EndForce(GameObject_s *object, i32) {
     GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
 }
 
-static void ForceCode(GameObject_s *object, i32 pressed, i32 held) {
+static void ForceCode(GameObject_s *object, i32 pressed, i32 held, i32 released) {
     u8 previous_force = object->force_repeat_requested;
     object->force_repeat_requested = 0;
     if (object->character_context == 8) {
@@ -6282,7 +6243,7 @@ void ReleaseForce(GameObject_s *object, i32 mode) {
     EndForce(object, mode);
 }
 
-static void ForceDeflectCode(GameObject_s *object, i32 pressed, i32 held) {
+static void ForceDeflectCode(GameObject_s *object, i32 pressed, i32 held, i32 released) {
     i32 waiting = objInNetWaitContext(object, 0x1d);
     signed char context = object->character_context;
     if (context != 0x1d) {
@@ -6378,7 +6339,9 @@ static void ForceDeflectCode(GameObject_s *object, i32 pressed, i32 held) {
         ReleaseForce(object, 0);
 }
 
-static void ForcePushCodeBody(GameObject_s *object, i32 held) {
+static void ForcePushCode(GameObject_s *object, i32 pressed, i32 held) {
+    if (object->character_context != 0x1b)
+        return;
     AlertSurroundingCreatures(object, &object->apiobj.collision_position);
     GameObject_s *initial_target = object->force_target;
     if ((object->pad_gamepad->allocated_5a & 0x10) != 0)
@@ -10825,11 +10788,11 @@ void Move_JEDI(GameObject_s *object) {
     BuildIt_MoveCode(object);
     Lever_MoveCode(WORLD, object);
     if ((static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->flags_094[1] & 0x80) == 0) {
-        ForceDeflectCode(object, special_pressed, input.held & input.special_mask);
-        ForcePushCode(object, input.held & input.special_mask);
+        ForceDeflectCode(object, special_pressed, input.held & input.special_mask, 0);
+        ForcePushCode(object, special_pressed, input.held & input.special_mask);
         FindForcePushTarget(object, special_pressed, 1);
-        ForceThrowCode(object, special_pressed);
-        ForceCode(object, special_pressed, input.held & input.special_mask);
+        ForceThrowCode(object, special_pressed, input.held & input.special_mask);
+        ForceCode(object, special_pressed, input.held & input.special_mask, 0);
         FindForcePushTarget(object, special_pressed, 2);
         if (object->apiobj.field_0x287 == 0 && FadeSys.fade == 0.0f) {
             if (object->force_glow_step > 0.0f)
@@ -11048,11 +11011,11 @@ void Move_WEIRDO(GameObject_s *object) {
         Grapple_MoveCode(object);
     BuildIt_MoveCode(object);
     if (has_sabre || SuperWeirdo(object)) {
-        ForceDeflectCode(object, special_pressed, special_held);
-        ForcePushCode(object, special_held);
+        ForceDeflectCode(object, special_pressed, special_held, 0);
+        ForcePushCode(object, special_pressed, special_held);
         FindForcePushTarget(object, special_pressed, 1);
-        ForceThrowCode(object, special_pressed);
-        ForceCode(object, special_pressed, special_held);
+        ForceThrowCode(object, special_pressed, special_held);
+        ForceCode(object, special_pressed, special_held, 0);
         FindForcePushTarget(object, special_pressed, 2);
         if (object->apiobj.field_0x287 == 0 && FadeSys.fade == 0.0f) {
             if (object->force_glow_step > 0.0f)
@@ -11849,7 +11812,7 @@ void Move_JAWA(GameObject_s *object) {
     PushCode(object, 1);
     TakeOverCode(object, pressed & tag_mask);
     if (object->apiobj.player_controlled)
-        ForceCode(object, 0, 0);
+        ForceCode(object, 0, 0, 0);
     JumpCode(object, pressed & jump_mask, held & jump_mask, 0, 0, 0, -1);
     BuildIt_MoveCode(object);
     u32 special_pressed = pressed & special_mask;
@@ -12274,7 +12237,7 @@ void Move_POD(GameObject_s *object) {
     if (WORLD->area != NULL && (WORLD->area == PODRACE_ADATA || WORLD->area == PODSPRINT_ADATA))
         CatchUpCode(object, 0.025f, 3.0f, 0);
     if (static_cast<i8>(object->apiobj.flags_low) < 0)
-        ForceCode(object, 0, 0);
+        ForceCode(object, 0, 0, 0);
     PodCollisionCode(object);
 
     i32 sound = object->apiobj.character_data->game_character->sfx_engine;
@@ -12678,7 +12641,7 @@ void MovePlayer_NETWORK(GameObject_s *object) {
             glow_model = 0xdf;
     }
     Tag_Check(object);
-    ForcePushCode(object, 0);
+    ForcePushCode(object, 0, 0);
     object->field_0xd8c = 1.0f;
     if (api.field_0x287 == 0 && FadeSys.fade == 0.0f) {
         if (object->force_glow_step > 0.0f)
