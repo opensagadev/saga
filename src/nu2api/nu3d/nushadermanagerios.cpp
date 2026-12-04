@@ -152,13 +152,13 @@ bool LookupHash(u32 key, u32 *value, HashRedirect *redirects, u32 count) {
 extern HashRedirect g_shaderProgramRedirects[417];
 
 ShaderObjectKey NuIOS_GetShaderProgramKey(ShaderObjectKey const &key) {
-    ShaderObjectKey result;
     u32 redirected_key;
-    if (LookupHash(key.key, &redirected_key, g_shaderProgramRedirects, 417))
+    if (LookupHash(key.key, &redirected_key, g_shaderProgramRedirects, 417)) {
+        ShaderObjectKey result;
         result.key = redirected_key;
-    else
-        result.key = key.key;
-    return result;
+        return result;
+    }
+    return key;
 }
 
 ShaderManagerOpenGL::ShaderManagerOpenGL(VirtualStackAllocator &) {
