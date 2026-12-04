@@ -577,6 +577,35 @@ static i32 NuTexAnimLabelIndex(char *name, char (*table)[21], i32 *count) {
     return *count - 1;
 }
 
+// Maps a script comparison operator (<, >, <=, >=, <>, !=) to its condition code.
+static i32 NuTexAnimCondition(const char *comparison) {
+    i32 condition = 0;
+    switch (comparison[0]) {
+        case '<':
+            switch (comparison[1]) {
+                case '=':
+                    condition = 3;
+                    break;
+                case '>':
+                    condition = 5;
+                    break;
+                default:
+                    condition = 1;
+                    break;
+            }
+            break;
+        case '>':
+            condition = comparison[1] == '=' ? 4 : 2;
+            break;
+        case '!':
+            condition = 5;
+            break;
+        default:
+            break;
+    }
+    return condition;
+}
+
 static void pftaRepeat(nufpar_s *parser);
 static void pftaRepend(nufpar_s *parser);
 static void pftaTexAdj(nufpar_s *parser);
@@ -932,34 +961,9 @@ extern "C" {
     i32 NuLgtArcLaserFrame;
     NULGTLASER NuLgtLaserData[64];
 
-    static inline u16 NuLgtHalf(f32 value) {
-        union {
-            f32 value;
-            u32 bits;
-        } conversion = {value};
-        i32 sign = conversion.bits >> 31;
-        i32 exponent = (conversion.bits >> 23) & 0xff;
-        i32 mantissa = conversion.bits & 0x7fffff;
-        // Preserve the original truncation and exponent clamp, including subnormals.
-        exponent -= 112;
-        if (exponent < 0)
-            exponent = 0;
-        if (exponent > 31)
-            exponent = 31;
-        return (sign << 15) | ((exponent & 31) << 10) | (mantissa >> 13);
-    }
     static inline void NuLgtVertex(NUVEC4 *position, i32 colour, f32 u, f32 v) {
-        if (g_NuPrim_NeedsOverbrightening)
-            g_NuPrim_StreamBufferPtr->u32_ptr[3] = colour;
-        else
-            g_NuPrim_StreamBufferPtr->u32_ptr[3] = ((colour >> 1) & 0x7f7f7f) | (colour & 0xff000000);
-        if (g_NuPrim_NeedsHalfUVs) {
-            ((u16 *)g_NuPrim_StreamBufferPtr->u8_ptr)[8] = NuLgtHalf(u);
-            ((u16 *)g_NuPrim_StreamBufferPtr->u8_ptr)[9] = NuLgtHalf(v);
-        } else {
-            g_NuPrim_StreamBufferPtr->f32_ptr[4] = u;
-            g_NuPrim_StreamBufferPtr->f32_ptr[5] = v;
-        }
+        NuRndrPrimSetColour(colour);
+        NuRndrPrimUV(u, v);
         NuPrim2DAddXYZ(position->x, -position->y, position->z * 0.91f);
     }
 
@@ -3082,6 +3086,25 @@ extern "C++" {
             DisplayListSetAlphaPS(first_and_last[1], first_and_last[2], alpha);
         }
 
+        static void DisplayListProcessRigid(NUMTL *material, NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
+                                            NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix,
+                                            void **transform_packet, f32 alpha, i32 shadow_caster) {
+            VARIPTR *buffer = NuDisplayListLinkItems(list, 2);
+            void *packet = DisplayListCreateGeomTransformPS(buffer, world_matrix, list->dlist->mtls[list->mtl_id],
+                                                            geometry->next, *transform_packet);
+            list->items->type = 0x8c;
+            list->items->id = 3;
+            list->items->next = packet;
+            first_and_last[0] = list->items++;
+            list->items->type = 0x82;
+            list->items->id = 3;
+            list->items->next = geometry->next;
+            first_and_last[1] = list->items++;
+            *transform_packet = packet;
+            DisplayListSetAlphaPS(first_and_last[0], first_and_last[1], alpha);
+            DisplayListSetShadowCasterFlagPS(first_and_last[0], first_and_last[1], shadow_caster);
+        }
+
         static void DisplayListProcessSkin(NUMTL *material, NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
                                            NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix,
                                            void **transform_packet, NUMTX *skin_matrices,
@@ -3113,6 +3136,23 @@ extern "C++" {
 
             DisplayListSetAlphaPS(first_and_last[0], first_and_last[1], 1.0f);
             DisplayListSetShadowCasterFlagPS(first_and_last[0], first_and_last[1], shadow_caster);
+        }
+
+        static void DisplayListProcessFaceon(NUMTL *material, NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
+                                             NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, f32 alpha) {
+            VARIPTR *buffer = NuDisplayListLinkItems(list, 2);
+            void *faceon = DisplayListCreateFaceonTransformPS(buffer, world_matrix, list->dlist->mtls[list->mtl_id],
+                                                              geometry->next);
+            list->items->type = 0x90;
+            list->items->id = 3;
+            list->items->next = faceon;
+            first_and_last[0] = list->items++;
+            void *packet = NuDisplayListPrepareFaceonPS(buffer, geometry->next, world_matrix);
+            list->items->type = 0x8f;
+            list->items->id = 3;
+            list->items->next = packet;
+            first_and_last[1] = list->items++;
+            DisplayListSetAlphaPS(first_and_last[0], first_and_last[1], alpha);
         }
 
 }
@@ -3167,31 +3207,7 @@ static i32 CreateTimeBar(VARIPTR *buffer, VARIPTR buffer_end, i32 *colours, i32 
 
 static void pftaUntiltex(nufpar_s *parser) {
     NuFParGetWord(parser);
-    char *comparison = parser->word_buf;
-    i32 condition = 0;
-    switch (comparison[0]) {
-        case '<':
-            switch (comparison[1]) {
-                case '=':
-                    condition = 3;
-                    break;
-                case '>':
-                    condition = 5;
-                    break;
-                default:
-                    condition = 1;
-                    break;
-            }
-            break;
-        case '>':
-            condition = comparison[1] == '=' ? 4 : 2;
-            break;
-        case '!':
-            condition = 5;
-            break;
-        default:
-            break;
-    }
+    i32 condition = NuTexAnimCondition(parser->word_buf);
     i32 value = NuFParGetInt(parser);
     i16 index = parprog->instruction_count;
     parprog->instructions[index] = 15;
@@ -3330,31 +3346,7 @@ static void pftaLabel(nufpar_s *parser) {
 
 static void pftaBtex(nufpar_s *parser) {
     NuFParGetWord(parser);
-    char *comparison = parser->word_buf;
-    i32 condition = 0;
-    switch (comparison[0]) {
-        case '<':
-            switch (comparison[1]) {
-                case '=':
-                    condition = 3;
-                    break;
-                case '>':
-                    condition = 5;
-                    break;
-                default:
-                    condition = 1;
-                    break;
-            }
-            break;
-        case '>':
-            condition = comparison[1] == '=' ? 4 : 2;
-            break;
-        case '!':
-            condition = 5;
-            break;
-        default:
-            break;
-    }
+    i32 condition = NuTexAnimCondition(parser->word_buf);
     i32 value = NuFParGetInt(parser);
     NuFParGetWord(parser);
     i32 label = NuTexAnimLabelIndex(parser->word_buf, labtab, &labtabcnt);
@@ -3680,9 +3672,7 @@ extern "C" void NuPostEffectRender(nuframebuffer_s *output) {
             NuFramebufferAttachTex2D(motionAccumFilter->getInputFbo(), 0, color, 0);
         }
     }
-    g_boundShader = 0;
-    glUseProgram(0);
-    g_currentShaderProgram = NULL;
+    PostBindProgram(NULL);
     for (i32 i = 0; i < count; ++i) {
         NuPostFilterGen::portOutFramebuffer.set(i + 1 < count ? filters[i + 1]->getInputFbo() : output);
         filters[i]->render();
@@ -3770,12 +3760,7 @@ void NuPostFilterGen::blur7x7Separate(nueffecttex_s *source, i32 source_lod, nue
     i32 guard = static_cast<i32>(ceil(radius)) * 3;
     i32 work_width = workTex->width;
     i32 work_height = workTex->height;
-    {
-        nushaderprogram_s *bound = program;
-        g_boundShader = bound != NULL ? bound->program : 0;
-        glUseProgram(g_boundShader);
-        g_currentShaderProgram = bound;
-    }
+    PostBindProgram(program);
     for (i32 lod = 0; lod < levels; ++lod) {
         i32 level = first_lod + lod;
         nueffecttex_s *input;
@@ -3831,12 +3816,7 @@ void NuPostFilterGen::blur7x7Separate(nueffecttex_s *source, i32 source_lod, nue
             PostBlurSetVertexParam(program, 0xad, &bias.x, 4);
             PostBlurDrawQuad();
             {
-                {
-                    nushaderprogram_s *bound = NuPostFilterGen::blurGuardProgram;
-                    g_boundShader = bound != NULL ? bound->program : 0;
-                    glUseProgram(g_boundShader);
-                    g_currentShaderProgram = bound;
-                }
+                PostBindProgram(NuPostFilterGen::blurGuardProgram);
                 if (out_height < work_height) {
                     const VuVec edge(1, 0, 0, 1);
                     PostBlurSetVertexParam(NuPostFilterGen::blurGuardProgram, 0x80, &edge.x, 4);
@@ -3854,12 +3834,7 @@ void NuPostFilterGen::blur7x7Separate(nueffecttex_s *source, i32 source_lod, nue
             NuFramebufferAttachTex2D(NuPostFilterGen::blurFbo, 0, output, output_lod);
             NuFramebufferBind(NuPostFilterGen::blurFbo);
             NuRenderContextSetViewport(0, 0, out_width, out_height);
-            {
-                nushaderprogram_s *bound = program;
-                g_boundShader = bound != NULL ? bound->program : 0;
-                glUseProgram(g_boundShader);
-                g_currentShaderProgram = bound;
-            }
+            PostBindProgram(program);
             PostBlurSetVertexParam(program, 0xa0, &vertical[0].x, 28);
             PostBlurSetVertexParam(program, 0xad, &output_bias.x, 4);
             PostBlurDrawQuad();
@@ -3873,12 +3848,7 @@ void NuPostFilterGen::blur7x7Separate(nueffecttex_s *source, i32 source_lod, nue
 void NuPostFilterGen::blur7x7Loopback(nueffecttex_s *source, i32 source_lod, nueffecttex_s *textures, i32 first_lod,
                                       i32 iterations, i32 levels, bool mip_chain, float radius,
                                       nushaderprogram_s *program) {
-    {
-        nushaderprogram_s *bound = program;
-        g_boundShader = bound != NULL ? bound->program : 0;
-        glUseProgram(g_boundShader);
-        g_currentShaderProgram = bound;
-    }
+    PostBindProgram(program);
     for (i32 lod = 0; lod < levels; ++lod) {
         i32 level = first_lod + lod;
         i32 input_lod = level == first_lod ? source_lod : (mip_chain ? level - 1 : 0);
@@ -4038,9 +4008,7 @@ void NuMainFilterGen::render() {
             program = programs[7];
             break;
     }
-    g_boundShader = program != NULL ? program->program : 0;
-    glUseProgram(g_boundShader);
-    g_currentShaderProgram = program;
+    PostBindProgram(program);
     if (dof_enabled) {
         f32 params[4] = {dof_blur, 1, 0, 0};
         f32 jitter[4] = {static_cast<f32>(lrand48()) * 4.656613e-10f, static_cast<f32>(lrand48()) * 4.656613e-10f, 0,
@@ -4547,41 +4515,17 @@ void OccluderSet::RenderOccluders(bool depth_only) const {
             if (record.min_depth < 0.0f || record.depth < 0.0f)
                 continue;
             i32 colour = static_cast<u32>(record.vertices[0].x * record.vertices[0].z) | 0xff000000u;
-            if (!g_NuPrim_NeedsOverbrightening)
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                    ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-            else
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
+            NuRndrPrimSetColour(colour);
             NuPrim2DAddXYZ(record.transformed[0].x, -record.transformed[0].y, record.transformed[0].z);
-            if (!g_NuPrim_NeedsOverbrightening)
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                    ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-            else
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
+            NuRndrPrimSetColour(colour);
             NuPrim2DAddXYZ(record.transformed[1].x, -record.transformed[1].y, record.transformed[1].z);
-            if (!g_NuPrim_NeedsOverbrightening)
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                    ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-            else
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
+            NuRndrPrimSetColour(colour);
             NuPrim2DAddXYZ(record.transformed[2].x, -record.transformed[2].y, record.transformed[2].z);
-            if (!g_NuPrim_NeedsOverbrightening)
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                    ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-            else
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
+            NuRndrPrimSetColour(colour);
             NuPrim2DAddXYZ(record.transformed[2].x, -record.transformed[2].y, record.transformed[2].z);
-            if (!g_NuPrim_NeedsOverbrightening)
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                    ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-            else
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
+            NuRndrPrimSetColour(colour);
             NuPrim2DAddXYZ(record.transformed[3].x, -record.transformed[3].y, record.transformed[3].z);
-            if (!g_NuPrim_NeedsOverbrightening)
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                    ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-            else
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
+            NuRndrPrimSetColour(colour);
             NuPrim2DAddXYZ(record.transformed[0].x, -record.transformed[0].y, record.transformed[0].z);
         }
         NuPrim2DEnd();
@@ -4589,68 +4533,21 @@ void OccluderSet::RenderOccluders(bool depth_only) const {
         NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
     } else {
         NuPrim3DBegin(0, 5, material, NULL);
-        u32 total = count;
-        if (total != 0) {
-            i32 previous_vertices = g_NuPrim_VertexCount;
-            const OccluderRecord *record = occluders;
-            for (u32 i = 0; i != total; ++i, ++record) {
-                i32 colour = static_cast<u32>(record->vertices[0].x * record->vertices[0].z) | 0xff000000u;
-                if (!g_NuPrim_NeedsOverbrightening)
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                        ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-                else
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->x = record->vertices[0].x;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->y = record->vertices[0].y;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->z = record->vertices[0].z;
-                g_NuPrim_StreamBufferPtr->addr += 24;
-                if (!g_NuPrim_NeedsOverbrightening)
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                        ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-                else
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->x = record->vertices[1].x;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->y = record->vertices[1].y;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->z = record->vertices[1].z;
-                g_NuPrim_StreamBufferPtr->addr += 24;
-                if (!g_NuPrim_NeedsOverbrightening)
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                        ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-                else
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->x = record->vertices[2].x;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->y = record->vertices[2].y;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->z = record->vertices[2].z;
-                g_NuPrim_StreamBufferPtr->addr += 24;
-                if (!g_NuPrim_NeedsOverbrightening)
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                        ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-                else
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->x = record->vertices[2].x;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->y = record->vertices[2].y;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->z = record->vertices[2].z;
-                g_NuPrim_StreamBufferPtr->addr += 24;
-                if (!g_NuPrim_NeedsOverbrightening)
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                        ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-                else
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->x = record->vertices[3].x;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->y = record->vertices[3].y;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->z = record->vertices[3].z;
-                g_NuPrim_StreamBufferPtr->addr += 24;
-                if (g_NuPrim_NeedsOverbrightening)
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
-                else
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                        ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->x = record->vertices[0].x;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->y = record->vertices[0].y;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->z = record->vertices[0].z;
-                g_NuPrim_StreamBufferPtr->addr += 24;
-            }
-            g_NuPrim_VertexCount = previous_vertices + total * 6;
+        const OccluderRecord *record = occluders;
+        for (u32 i = 0; i != count; ++i, ++record) {
+            i32 colour = static_cast<u32>(record->vertices[0].x * record->vertices[0].z) | 0xff000000u;
+            NuRndrPrimSetColour(colour);
+            NuRndrPrimPosition(record->vertices[0].x, record->vertices[0].y, record->vertices[0].z);
+            NuRndrPrimSetColour(colour);
+            NuRndrPrimPosition(record->vertices[1].x, record->vertices[1].y, record->vertices[1].z);
+            NuRndrPrimSetColour(colour);
+            NuRndrPrimPosition(record->vertices[2].x, record->vertices[2].y, record->vertices[2].z);
+            NuRndrPrimSetColour(colour);
+            NuRndrPrimPosition(record->vertices[2].x, record->vertices[2].y, record->vertices[2].z);
+            NuRndrPrimSetColour(colour);
+            NuRndrPrimPosition(record->vertices[3].x, record->vertices[3].y, record->vertices[3].z);
+            NuRndrPrimSetColour(colour);
+            NuRndrPrimPosition(record->vertices[0].x, record->vertices[0].y, record->vertices[0].z);
         }
         NuPrim3DEnd();
     }
@@ -14824,18 +14721,8 @@ extern "C" void NuRndrRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 
 extern "C" i32 NuRndrLineStrip2d(NuLineVertex2D *vertices, NUMTL *material, i32 count) {
     NuPrim2DBegin(2, 7, material);
     for (i32 i = 0; i < count; ++i) {
-        if (!g_NuPrim_NeedsOverbrightening)
-            ((PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr)->color = 0xff7f7f7f;
-        else
-            ((PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr)->color = 0xffffffff;
-        u8 *vertex = g_NuPrim_StreamBufferPtr->u8_ptr;
-        if (!g_NuPrim_NeedsHalfUVs) {
-            *(f32 *)(vertex + 0x10) = 0.0f;
-            *(f32 *)(vertex + 0x14) = 0.0f;
-        } else {
-            *(u16 *)(vertex + 0x10) = 0;
-            *(u16 *)(vertex + 0x12) = 0;
-        }
+        NuRndrPrimSetColour(-1);
+        NuRndrPrimUV(0.0f, 0.0f);
         NuPrim2DAddXYZ(vertices[i].x * 0.0625f, vertices[i].y * 0.0625f, 0.0f);
     }
     NuPrim2DEnd();
@@ -14992,6 +14879,41 @@ static void drawClippedPortal(NUPORTAL *portal, NUROOM *room, NUVEC *minimum, NU
     NuCameraRelock();
 }
 
+// Debug view of an unclipped portal: its outline and rays from its vertices to
+// the next room's walls.
+static void drawPortal(NUPORTAL *portal, NUROOM *room) {
+    if (draw_portals == 0)
+        return;
+
+    NuCameraUnlock();
+    NUVEC direction;
+    for (i32 i = 0; i < portal->vertex_count; ++i) {
+        NUVEC *first = &portal->vertices[i];
+        NUVEC *second = &portal->vertices[(i + 1) % portal->vertex_count];
+        NuVecSub(&direction, first, second);
+        NuRndrLine3dDbg(first->x, first->y, first->z, second->x, second->y, second->z,
+                        static_cast<i32>(0xffff00ffU));
+    }
+    NUVEC nearest_point = {0.0f, 0.0f, 0.0f};
+    for (i32 i = 0; i < portal->vertex_count; ++i) {
+        NUVEC *vertex = &portal->vertices[i];
+        NuVecSub(&direction, vertex, &world_campos);
+        NuVecNorm(&direction, &direction);
+        f32 nearest_distance = FLT_MAX;
+        for (i32 plane_index = 0; plane_index < room->plane_count; ++plane_index) {
+            NUVEC point;
+            const f32 distance = NuPlnLine3(&room->planes[plane_index], vertex, &direction, &point);
+            if (!(distance <= 0.0f) && distance < nearest_distance) {
+                nearest_point = point;
+                nearest_distance = distance;
+            }
+        }
+        NuRndrLine3dDbg(nearest_point.x, nearest_point.y, nearest_point.z, vertex->x, vertex->y, vertex->z,
+                        static_cast<i32>(0xffff00ffU));
+    }
+    NuCameraRelock();
+}
+
 // Clips a portal's screen extents against the current frustum's extents.
 // Returns false when the two rectangles do not overlap.
 static bool clipPortalExtents(NUFRUSTRUM *frustum, NUPORTAL *portal, NUVEC *minimum, NUVEC *maximum) {
@@ -15096,35 +15018,7 @@ static void roomRecursive(NUGSCN *scene, NUFRUSTRUM *frustum, i16 room_id, i16 p
                               depth + 1);
             }
         } else {
-            if (draw_portals != 0) {
-                NuCameraUnlock();
-                NUVEC direction;
-                for (i32 i = 0; i < portal->vertex_count; ++i) {
-                    NUVEC *first = &portal->vertices[i];
-                    NUVEC *second = &portal->vertices[(i + 1) % portal->vertex_count];
-                    NuVecSub(&direction, first, second);
-                    NuRndrLine3dDbg(first->x, first->y, first->z, second->x, second->y, second->z,
-                                    static_cast<i32>(0xffff00ffU));
-                }
-                NUVEC nearest_point = {0.0f, 0.0f, 0.0f};
-                for (i32 i = 0; i < portal->vertex_count; ++i) {
-                    NUVEC *vertex = &portal->vertices[i];
-                    NuVecSub(&direction, vertex, &world_campos);
-                    NuVecNorm(&direction, &direction);
-                    f32 nearest_distance = FLT_MAX;
-                    for (i32 plane_index = 0; plane_index < next->plane_count; ++plane_index) {
-                        NUVEC point;
-                        const f32 distance = NuPlnLine3(&next->planes[plane_index], vertex, &direction, &point);
-                        if (!(distance <= 0.0f) && distance < nearest_distance) {
-                            nearest_point = point;
-                            nearest_distance = distance;
-                        }
-                    }
-                    NuRndrLine3dDbg(nearest_point.x, nearest_point.y, nearest_point.z, vertex->x, vertex->y, vertex->z,
-                                    static_cast<i32>(0xffff00ffU));
-                }
-                NuCameraRelock();
-            }
+            drawPortal(portal, next);
             roomRecursive(scene, buildPortalFrustrum(portal, next_room), next_room, room_id, depth + 1);
         }
     }
@@ -18030,17 +17924,9 @@ void NuDeferredFilterGen::render() {
             NuFramebufferClear(0x900, 0x00ff0000);
         i32 type = light->parameter_5;
         nushaderprogram_s *program = programs[type == 0 || type == 1 ? 0 : 1];
-        if (!first) {
-            g_boundShader = 0;
-            glUseProgram(0);
-            g_currentShaderProgram = NULL;
-        }
-        {
-            nushaderprogram_s *bound = program;
-            g_boundShader = bound != NULL ? bound->program : 0;
-            glUseProgram(g_boundShader);
-            g_currentShaderProgram = bound;
-        }
+        if (!first)
+            PostBindProgram(NULL);
+        PostBindProgram(program);
         light->bindShaderResources(program);
         PostBlurDrawQuad();
         NuFramebufferResolve(0, false);
@@ -18052,12 +17938,7 @@ void NuDeferredFilterGen::render() {
     i32 width = NuFramebufferGetWidth(output);
     i32 height = NuFramebufferGetHeight(output);
     NuRenderContextSetViewport(0, 0, width, height);
-    {
-        nushaderprogram_s *bound = programs[2];
-        g_boundShader = bound != NULL ? bound->program : 0;
-        glUseProgram(g_boundShader);
-        g_currentShaderProgram = bound;
-    }
+    PostBindProgram(programs[2]);
     f32 params[4] = {parameters[1], last_sample, parameters[2], parameters[3]};
     PostBlurSetVertexParam(programs[2], 0x80a0, params, 4);
     PostBlurDrawQuad();
@@ -18211,39 +18092,9 @@ extern "C" void NuRndrEndSceneEx(i32) {
 
 // NuIOS_SetCullMode is transcribed in android/nuiosdl_gl.cpp (original 0x29c110).
 
-static u16 NuLgtArcHalf(f32 value) {
-    union {
-        f32 value;
-        u32 bits;
-    } conversion = {value};
-    i32 sign = conversion.bits >> 31;
-    i32 exponent = (conversion.bits >> 23) & 0xff;
-    i32 mantissa = conversion.bits & 0x7fffff;
-    // Preserve the original truncation and exponent clamp, including subnormals.
-    exponent -= 112;
-    if (exponent < 0)
-        exponent = 0;
-    if (exponent > 31)
-        exponent = 31;
-    return (sign << 15) | ((exponent & 31) << 10) | (mantissa >> 13);
-}
-
 static inline void NuLgtArcVertex(NUVEC4 *position, i32 colour, f32 u, f32 v) {
-    u32 *vertex;
-    if (!g_NuPrim_NeedsOverbrightening) {
-        vertex = g_NuPrim_StreamBufferPtr->u32_ptr;
-        vertex[3] = ((colour >> 1) & 0x7f7f7f) | (colour & 0xff000000);
-    } else {
-        vertex = g_NuPrim_StreamBufferPtr->u32_ptr;
-        vertex[3] = colour;
-    }
-    if (g_NuPrim_NeedsHalfUVs) {
-        ((u16 *)vertex)[8] = NuLgtArcHalf(u);
-        ((u16 *)vertex)[9] = NuLgtArcHalf(v);
-    } else {
-        ((f32 *)vertex)[4] = u;
-        ((f32 *)vertex)[5] = v;
-    }
+    NuRndrPrimSetColour(colour);
+    NuRndrPrimUV(u, v);
     NuPrim2DAddXYZ(position->x, position->y, position->z);
 }
 
@@ -19432,6 +19283,31 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
     return NULL;
 }
 
+    // Appends the transform and draw items for one piece of a special's geometry
+    // to a material's display list.
+    static void DisplayListProcessGeometry(NUMTL *material, NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
+                                           i32 geometry_index, NUMTX *mtx, void **transform_packet,
+                                           NUMTX *skin_matrices, DEFORMERWEIGHTSARRAY *blend_values,
+                                           f32 distance_alpha, i32 shadow_caster) {
+        if (geometry->type == 0x8f) {
+            NUDISPLAYLISTITEM *first_and_last[2];
+            DisplayListProcessFaceon(material, list, geometry, first_and_last, mtx, distance_alpha);
+        } else if (skin_matrices != NULL) {
+            NUDISPLAYLISTITEM *first_and_last[3];
+            DisplayListProcessSkin(material, list, geometry, first_and_last, mtx, transform_packet, skin_matrices,
+                                   blend_values, shadow_caster);
+        } else if (static_cast<i32>(material->shader_desc.flags) < 0 && geometry_index > 1 &&
+                   (geometry[-2].type == 0xae || geometry[-2].type == 0xb0 || geometry[-2].type == 0xaf)) {
+            NUDISPLAYLISTITEM *first_and_last[3];
+            DisplayListProcessLightmapped(material, list, geometry, first_and_last, mtx, transform_packet,
+                                          distance_alpha);
+        } else {
+            NUDISPLAYLISTITEM *first_and_last[2];
+            DisplayListProcessRigid(material, list, geometry, first_and_last, mtx, transform_packet, distance_alpha,
+                                    shadow_caster);
+        }
+    }
+
     i32 NuDisplayListRndrSpecial(nuhspecial_s *special_handle, NUMTX *mtx, i32 skinned, NUMTX *skin_matrices,
                                  DEFORMERWEIGHTSARRAY *blend_values) {
         (void)skinned;
@@ -19532,49 +19408,8 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
                     DisplayListUpdateRenderState(list, &render_state);
                     const i32 shadow_caster =
                         (scene->visibility_flags[special->instance_ix] & 0x20) != 0 && nuspecial_reflection == 0;
-                    if (geometry->type == 0x8f) {
-                        VARIPTR *buffer = NuDisplayListLinkItems(list, 2);
-                        void *faceon = DisplayListCreateFaceonTransformPS(buffer, mtx, list->dlist->mtls[list->mtl_id],
-                                                                          geometry->next);
-                        NUDISPLAYLISTITEM *first = list->items;
-                        first->type = 0x90;
-                        first->id = 3;
-                        first->next = faceon;
-                        list->items = first + 1;
-                        void *packet = NuDisplayListPrepareFaceonPS(buffer, geometry->next, mtx);
-                        NUDISPLAYLISTITEM *last = list->items;
-                        last->type = 0x8f;
-                        last->id = 3;
-                        last->next = packet;
-                        list->items = last + 1;
-                        DisplayListSetAlphaPS(first, last, distance_alpha);
-                    } else if (skin_matrices != NULL) {
-                        NUDISPLAYLISTITEM *first_and_last[3];
-                        DisplayListProcessSkin(material, list, geometry, first_and_last, mtx, &transform_packet,
-                                               skin_matrices, blend_values, shadow_caster);
-                    } else if (static_cast<i32>(material->shader_desc.flags) < 0 && clip_object->indices[i] > 1 &&
-                               (geometry[-2].type == 0xae || geometry[-2].type == 0xb0 || geometry[-2].type == 0xaf)) {
-                        NUDISPLAYLISTITEM *first_and_last[3];
-                        DisplayListProcessLightmapped(material, list, geometry, first_and_last, mtx, &transform_packet,
-                                                      distance_alpha);
-                    } else {
-                        VARIPTR *buffer = NuDisplayListLinkItems(list, 2);
-                        void *packet = DisplayListCreateGeomTransformPS(buffer, mtx, list->dlist->mtls[list->mtl_id],
-                                                                        geometry->next, transform_packet);
-                        NUDISPLAYLISTITEM *first = list->items;
-                        first->id = 3;
-                        first->type = 0x8c;
-                        first->next = packet;
-                        list->items = first + 1;
-                        NUDISPLAYLISTITEM *last = list->items;
-                        last->type = 0x82;
-                        last->id = 3;
-                        last->next = geometry->next;
-                        list->items = last + 1;
-                        transform_packet = packet;
-                        DisplayListSetAlphaPS(first, last, distance_alpha);
-                        DisplayListSetShadowCasterFlagPS(first, last, shadow_caster);
-                    }
+                    DisplayListProcessGeometry(material, list, geometry, clip_object->indices[i], mtx, &transform_packet,
+                                               skin_matrices, blend_values, distance_alpha, shadow_caster);
                 }
 
                 if (shadow_clip != 0 && nuspecial_reflection == 0) {
@@ -19595,52 +19430,9 @@ extern "C" NUMTL *NuMtlFindVariantMtl(NUMTL *source, NUMTL *original) {
                             shadow_list->items = item + 1;
                             DisplayListUpdateRenderStateShadow(shadow_list, &render_state.state);
                             geometry = scene->items + clip_object->indices[i];
-                            if (geometry->type == 0x8f) {
-                                VARIPTR *buffer = NuDisplayListLinkItems(shadow_list, 2);
-                                void *faceon = DisplayListCreateFaceonTransformPS(
-                                    buffer, mtx, shadow_list->dlist->mtls[shadow_list->mtl_id], geometry->next);
-                                NUDISPLAYLISTITEM *first = shadow_list->items;
-                                first->type = 0x90;
-                                first->id = 3;
-                                first->next = faceon;
-                                shadow_list->items = first + 1;
-                                void *packet = NuDisplayListPrepareFaceonPS(buffer, geometry->next, mtx);
-                                NUDISPLAYLISTITEM *last = shadow_list->items;
-                                last->type = 0x8f;
-                                last->id = 3;
-                                last->next = packet;
-                                shadow_list->items = last + 1;
-                                DisplayListSetAlphaPS(first, last, distance_alpha);
-                            } else if (skin_matrices != NULL) {
-                                NUDISPLAYLISTITEM *first_and_last[3];
-                                DisplayListProcessSkin(material, shadow_list, geometry, first_and_last, mtx,
-                                                       &transform_packet, skin_matrices, blend_values, 1);
-                            } else if (static_cast<i32>(material->shader_desc.flags) < 0 &&
-                                       clip_object->indices[i] > 1 &&
-                                       (geometry[-2].type == 0xae || geometry[-2].type == 0xb0 ||
-                                        geometry[-2].type == 0xaf)) {
-                                NUDISPLAYLISTITEM *first_and_last[3];
-                                DisplayListProcessLightmapped(material, shadow_list, geometry, first_and_last, mtx,
-                                                              &transform_packet, distance_alpha);
-                            } else {
-                                VARIPTR *buffer = NuDisplayListLinkItems(shadow_list, 2);
-                                void *packet = DisplayListCreateGeomTransformPS(
-                                    buffer, mtx, shadow_list->dlist->mtls[shadow_list->mtl_id], geometry->next,
-                                    transform_packet);
-                                NUDISPLAYLISTITEM *first = shadow_list->items;
-                                first->type = 0x8c;
-                                first->id = 3;
-                                first->next = packet;
-                                shadow_list->items = first + 1;
-                                NUDISPLAYLISTITEM *last = shadow_list->items;
-                                last->type = 0x82;
-                                last->id = 3;
-                                last->next = geometry->next;
-                                shadow_list->items = last + 1;
-                                transform_packet = packet;
-                                DisplayListSetAlphaPS(first, last, distance_alpha);
-                                DisplayListSetShadowCasterFlagPS(first, last, 1);
-                            }
+                            DisplayListProcessGeometry(material, shadow_list, geometry, clip_object->indices[i], mtx,
+                                                       &transform_packet, skin_matrices, blend_values, distance_alpha,
+                                                       1);
                         }
                     }
                 }
