@@ -174,6 +174,10 @@ i32 Episode_FindFromArea(i32 area_id) {
     }
     return -1;
 }
+
+i32 EPISODECOUNT = 0;
+EPISODESAVE_s *Game_EpisodeSave = NULL;
+
 i32 EpCompleteTotal, EpCompleteCount;
 i32 EpMiniKitTotal, EpMiniKitCount;
 i32 EpCharKitTotal, EpCharKitCount;

@@ -64,6 +64,34 @@
 #include "legoapi/world/levels/episodeI.h"
 #include "legoapi/ai/core/aisysall.h"
 #include "nu2api/numath/nuvu0.h"
+
+PODRACENETPACKET_s *podrace_netpacket = NULL;
+extern "C" {
+i32 podrace_section = 0;
+}
+i32 Lap = 0;
+extern "C" {
+SNIPER_s PodRace_snipers[10];
+i32 PodRace_nsnipers = 0;
+i32 max_nsnipers = 0;
+}
+CLIENTMINES_s client_mines = {};
+i32 pod_mines_bitfield[2] = {0};
+i32 clients_mines_bitfield[2] = {0};
+MINESYS_s minesys;
+i32 mine_count = 0;
+PODSPRINT_s podsprint;
+PODSPRINTNETPACKET_s *podsprint_netpacket = NULL;
+RETAKEGNETPACKET_s *retakeg_netpacket = NULL;
+float gungan_a_time_Normal = 0.5f;
+float gungan_a_time_LowEnd = 0.75f;
+extern "C" {
+float PodRace_sniper_fire_time = 0.25f;
+float PodRace_sniper_fire_range_time = 2.0f;
+float PodRace_sniper_fire_radius = 2.5f;
+float PodRace_sniper_start_fire_radius = 90.0f;
+}
+
 extern struct LEVFLAGBYTES_s LevFlag;
 
 extern "C" {

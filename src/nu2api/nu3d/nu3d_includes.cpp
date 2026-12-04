@@ -208,6 +208,8 @@ static i32 g_effectFlags; // bss - see masks above
 static i32 g_effectsRan = 0;
 static u8 g_lastFrameEffect = 0;
 
+u8 PortalVisiFlags[0x271] = {0};
+
 NuDeferredFilter *deferredFilter;
 static NuMainFilter *mainFilter;
 static NuMotionFilter *motionFilter;
@@ -550,11 +552,22 @@ static char labtab[64][21];
 static i32 labtabcnt;
 static char xdeflabtab[256][21];
 static i32 xdeflabtabcnt;
+
+u8 ForcePlayEndFrame = 0;
+u8 ForceEulerToQuat = 0;
+i32 MaxAnimJoints = 0;
+void *globalbuffer = NULL;
+i32 NumQuatPushes = 0;
+u8 QuatPushes[4] = {};
+
 i32 nta_labels[64];
 nutexanimlist_s ntalsysbuff[64];
 nutexanimlist_s *ntal_first;
 nutexanimlist_s *ntal_free;
 i32 g_texAnimCriticalSection;
+
+u16 script_mask = 0xffff;
+
 i32 nutexanim_usepakfile = 1;
 
 static i32 NuTexAnimLabelIndex(char *name, char (*table)[21], i32 *count) {
@@ -688,6 +701,9 @@ static i16 camera_roomid;
 static NUFRUSTRUM **frustra;
 static i32 *nfrustra;
 static i32 draw_portals;
+
+bool g_BackgroundUsedFogColour = false;
+i32 g_BackgroundColour = 0;
 
 NUPLANE cam_plane;
 i16 rooms_visited[18];
@@ -2204,6 +2220,8 @@ static inline NUMTL *NuMtlAllocateBuff(VARIPTR *buffer) {
 static inline void NuRndrPrimSetColour(i32 colour);
 static inline void NuRndrPrimUV(f32 u, f32 v);
 
+i32 portals_enabled = 1;
+
 f32 circle_scale_radius = 0.5f;
 
 static i32 dump_state = -1;
@@ -2442,7 +2460,13 @@ extern const u8 HintRGB[5][3] = {
 
 static u8 cacheValues[256];
 
+i32 portal_special_objects = 1;
+f32 mtl_animation_speed_scale = 1.0f;
+
 f32 PANEL_REDBRICKSCALE = 0.4f;
+
+i32 noscenespecials = 0;
+
 i32 DRAWBGLOAD = 0;
 u16 PowerUp_PanelYRot[2] = {0, 0};
 f32 PowerUp_PanelPosMul[2] = {0.0f, 0.0f};

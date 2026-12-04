@@ -36,6 +36,8 @@
 
 extern "C" i32 editor_active;
 
+i32 Grapples_Available = 1;
+
 i32 grapple_gizmotype_id = -1;
 i32 Grapple_RopeSwingsAvailable;
 i16 Grapple_RopeSwingRotate = 0x5555;

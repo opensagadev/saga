@@ -574,6 +574,8 @@ static NUFPCOMJMP ConfigChar_Keywords[] = {
 static CHARVARIANT *CharVariant;
 static i32 CHARVARIANTCOUNT;
 
+i32 CHARPAK = 0;
+
 CHARCONFIG_s charconfig;
 i32 SecondCharConfigure;
 i32 configureallcharacters_perm;

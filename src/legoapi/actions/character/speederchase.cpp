@@ -43,6 +43,8 @@ static i32 snaphacktimer[2];
 
 SPEEDERCHASEANETPACKET_s *speederchasea_netpacket;
 
+i32 set_speedermode = 0;
+
 u8 troopercannons_beenReset = 0;
 i32 players_going_forward = 1;
 

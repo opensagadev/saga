@@ -153,6 +153,9 @@ static NUVEC vadar_cam_pos = {0.0f, 0.88f, -12.4f};
 static NUVEC vadar_cam_tgt = {0.0f, 2.0f, -17.4f};
 
 i32 Vader_ObiWanKilledAnakin;
+
+struct vader_c_s vader_c = {0};
+
 void *vaderc_netpacket;
 
 NUVEC boulder_oldpos[2];

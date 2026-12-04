@@ -121,6 +121,8 @@
 #include "legoapi/actions/character/suit.h"
 #include "nu2api/numath/nuvu0.h"
 
+f32 OFFSCREEN_CATCHUP_TIME = 1.0f;
+
 i8 adtabentries[9][4] = {{-1, -1, -1, -1}, {-1, -1, -1, 0}, {-1, -1, 0, 0}, {-1, 0, 0, 0}, {0, 0, 0, 0},
                          {1, 0, 0, 0},     {1, 1, 0, 0},    {1, 1, 1, 0},   {1, 1, 1, 1}};
 i8 (*adtab)[4] = &adtabentries[4];
@@ -161,6 +163,13 @@ static const char *skip_chars[] = {"Batman", "Robin", "Glide_Pack", NULL};
 
 f32 draw_attention_distance = 2.0f;
 extern "C" i32 party_under_cover;
+
+i32 party_cant_be_under_cover = 0;
+i32 ai_fighting = 0;
+u8 aicreature_sets_alive[16] = {};
+f32 drop_back_in_timer = 0.0f;
+i32 active_neutral_count = 0;
+
 i32 test_new_interaction;
 i32 debug_ignore_players;
 i32 WALKSTEALTH;
@@ -181,6 +190,10 @@ inline void ThingManager::operator delete(void *thing, usize size) {
 GameObject_s *alert_obj;
 NUVEC alert_pos;
 f32 alert_timer;
+
+f32 fakeanimframe[1];
+f32 fakeanimendframe[1];
+
 f32 alert_time = 10.0f;
 
 struct nuhspecial_s;

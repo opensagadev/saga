@@ -337,6 +337,30 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
 
+LEVELDATA *LastLData = NULL;
+LEVELDATA *NewLData = NULL;
+LEVELDATA *TITLES_LDATA = NULL;
+LEVELDATA *HUB_LDATA = NULL;
+LEVELDATA *STATUS_LDATA = NULL;
+i32 Level = 0;
+i32 LevelChange = 0;
+nufpcomjmp_s *Level_ConfigBeforeLoad_GameKeywords = NULL;
+nufpcomjmp_s *Level_ConfigAfterLoad_GameKeywords = NULL;
+i32 LEVELSPLINECOUNT = 0;
+LEVELOBJECT *ObjTabList = NULL;
+i32 LEVELOBJECTCOUNT = 0;
+i32 EXTRALEVELOBJECTCOUNT = 0;
+u8 *Game_LevelSave = NULL;
+i32 newlevelfrommenu_newmenuy = 0;
+i32 waiting_for_new_level = 0;
+f32 WaitingForLevelTime = 0;
+i32 no_more_loads = 0;
+i32 LEGOSPL_SPLIT = -1;
+i32 LEVOBJREF_FIRSTOBJ = -1;
+i32 LEVOBJREF_LASTOBJ = -1;
+i32 LEVOBJREF_FIRSTREFOBJ = -1;
+i32 LEVOBJREF_LASTREFOBJ = -1;
+
 // Original 400-pointer table at 0x61e860: 147 named effects, then empty slots.
 extern "C" {
 i32 Grass_Available;

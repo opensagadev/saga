@@ -64,6 +64,8 @@ static VARIPTR minikits_savecharacterbufferptr;
 extern "C" VARIPTR characterbuffer_ptr;
 extern "C" VARIPTR characterbuffer_end;
 
+f32 MiniKitScale = 0.0f;
+
 char *LEGOASCII_BIGARROW = NULL;
 
 extern i32 LEGOOBJ_MINIKIT, LEGOOBJ_CHARKIT;

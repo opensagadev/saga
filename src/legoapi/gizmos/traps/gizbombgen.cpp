@@ -18,6 +18,8 @@
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nuvec.h"
 
+GameObject_s *BombGenerator_PlayerBomb[2] = {NULL};
+
 i32 bombgen_gizmotype_id = -1;
 
 struct GIZBOMBGENPROGRESS {

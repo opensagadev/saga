@@ -196,6 +196,15 @@ static f32 ForceBackRadius2 = 0.0f;
 
 // The retail move.cpp initializer owns these four managed references.
 MechWeakPtr<MechObjectInterface, 4> nextShootTarget(NULL);
+
+f32 sabrerubwait = 0.0f;
+f32 VehicleAreaRememberSpeed = 0;
+f32 avg_currentspeed_mul = 0.0f;
+extern "C" {
+float pod_roll[2] = {0.0f, 0.0f};
+float pod_roll_target[2] = {0.0f, 0.0f};
+}
+
 MechWeakPtr<MechObjectInterface, 4> forceNextAttackOpponent;
 MechWeakPtr<MechObjectInterface, 4> lungeTarget(NULL);
 MechWeakPtr<MechObjectInterface, 4> BobaRocketTarget(NULL);

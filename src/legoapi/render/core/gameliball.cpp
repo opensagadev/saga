@@ -186,6 +186,11 @@ extern "C" {
 }
 f32 debris_thinning_level = 1.0f;
 i32 debris_detail_level = 4;
+
+NUSOUND_FILENAME_INFO *g_music = NULL;
+i32 SFX_MUSIC_COUNT = 0;
+i32 NOSOUND = 0;
+
 i32 forced_debris_thinning;
 
 extern "C" {
@@ -1415,6 +1420,9 @@ static i32 debris_sort_this_stack;
 static i32 debris_update_this_stack;
 // Runtime-selected groups appended after the fixed terrain allocation.
 f32 TerrPlatScanDist = 10.0f;
+
+f32 EShadY = 0.0f;
+
 i32 cntrots;
 static i32 PlatCodeCallback;
 static TERRAIN_PLATFORM_CALLBACK PlatCallback[8];

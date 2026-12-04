@@ -238,6 +238,9 @@ NUFPCOMJMPCTX NuMusic::track_jmp_tab[15] = {
 // Globals driving GamePlayMusic. The original keeps these in the batman TU.
 i32 NOMUSIC = 0;
 
+NUVEC nusound_special_positions[5];
+i32 NUSOUND_STREAM_3 = 0;
+
 // i32 GamePlayMusic(LEVELDATA_s *level, i32 check, OPTIONSSAVE_s *options)
 //
 // Picks the level's music tracks and starts playback. `check` is 0 on the

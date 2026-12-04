@@ -288,6 +288,8 @@
 #include "legoapi/menus/core/hint.h"
 #include "legoapi/world/levels/episodeV.h"
 
+i32 HINTS_ON = 1;
+
 i32 only_process_this_hint_id = -1;
 f32 ICONXPOS_VIRTUALS = -0.61500001f;
 f32 ICONYPOS_VIRTUALS = 0.47f;

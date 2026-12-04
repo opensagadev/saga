@@ -895,6 +895,10 @@ extern "C" {
     f32 debug_condition;
 }
 
+f32 idealgoalrange = 1.5f;
+f32 engagefiretime = 2.0f;
+f32 aitol = 0.5f;
+
 NUVEC test_launch = {0.0f, 0.0f, 1.0f};
 
 f32 test_missile_scale = 8.0f;
@@ -1454,6 +1458,8 @@ extern i8 (*adtab)[4];
 extern "C" {
     extern i32 freechunkcontrolsptr;
 }
+
+nugspline_s *script_spline_selected = NULL;
 
 f32 party_follow_offsets[8];
 

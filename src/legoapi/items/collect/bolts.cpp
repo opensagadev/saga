@@ -130,6 +130,11 @@ static NUFPCOMJMP BoltType_ConfigKeywords[] = {
 
 f32 BOLT_SHOOTFLASHTIME = 0.1f;
 
+i32 (*Bolt_HitPlatFn)(BOLT_s *) = NULL;
+i32 (*Bolt_HitCustomFn)(BOLT_s *, nuvec_s *) = NULL;
+BOLT_s Bolt[32] = {};
+i32 i_bolt = 0;
+
 i32 addbolt_nosfx;
 BOLT_s *objhitobj_bolt;
 
@@ -139,6 +144,11 @@ static i32 Bolt_HitPlat(BOLT_s *bolt, u8 *hit_flags, WORLDINFO_s *world);
 
 i32 addbolt_noobjmom, addbolt_newsfx;
 NUVEC addbolt_newpos;
+
+i32 (*InitBolt_AddMomentumType)(BOLT_s *, GameObject_s *, nuvec_s *) = NULL;
+f32 BOLT_OVERRIDE_PLAYERBOLTSPEED = 0.0f;
+f32 BOLT_OVERRIDE_PLAYERBOLTDURATION = 0.0f;
+
 i32 (*BoltInitSfxFn)(GameObject_s *);
 
 static void Bolt_Debris_Default(BOLT_s *bolt, nuvec_s *points, int point, nuvec_s *, int);

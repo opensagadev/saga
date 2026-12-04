@@ -23,6 +23,8 @@
 #include <cstring>
 #include <new>
 
+const char *theEmptyString = "";
+
 NuSoundBus *NuSoundSystem::sMasterBus = NULL;
 i32 NuSoundSystem::sAllocdMemory[3] = {0};
 i32 NuSoundSystem::sTotalMemory[3] = {0};

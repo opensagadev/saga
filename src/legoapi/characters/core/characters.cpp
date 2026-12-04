@@ -98,6 +98,15 @@
 #include "nu2api/numath/nuang.h"
 #include "legoapi/characters/core/characters.h"
 
+CHARCAT_s *CharCategory = NULL;
+i32 CHARCATEGORYCOUNT = 0;
+u8 *Game_CharacterSave = NULL;
+i32 drawcharicon_find = 0;
+f32 drawcharicon_hspecial_dz = 0.0f;
+i16 drawcharicon_hspecial_spin = 0;
+i32 drawcharicon_i_panel = -1;
+f32 drawcharicon_hspecial_scale = 1.0f;
+
 static CHARSCENE_s *CharScene_Area;
 
 // The original table at 0x006281a0.  These are the material animation

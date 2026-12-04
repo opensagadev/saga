@@ -98,6 +98,10 @@
 #include "legoapi/characters/motion/move.h"
 
 i32 testStreakAlpha = 32;
+
+f32 testAutoJumpXZCanUseRangeSqr = 0.25f;
+f32 testAutoJumpXZCanDisplayRangeSqr = 4.0f;
+
 f32 testColourSecF = 256.0f;
 f32 testStreakTime = 0.5f;
 f32 testStreakCrossSize2 = 0.15f;

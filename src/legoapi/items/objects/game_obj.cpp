@@ -111,11 +111,13 @@
 #include "legoapi/core/input/gamepads.h"
 #include "legoapi/gizmos/fx/gizmopickups.h"
 
+f32 tieonsfxwait = 0.0f;
+f32 tieoffsfxwait = 0.0f;
+
 // Game-object update, hit and part-kill code (retail game_obj.cpp).
 
 extern f32 AIFireIntervalMul, BaseCurrentSpeed, CurrentSpeed, CurrentSpeedOverride, GhostLightMul, GhostLightTargetMul;
 extern f32 DEFENDTIME, SHIELDFLICKERTIME, Hub_PadSpeed[2];
-extern "C" f32 tieonsfxwait, tieoffsfxwait;
 extern char *ASCII_DOWN;
 extern "C" i32 DoubleScore;
 extern i32 FalconDebKey[2];

@@ -97,6 +97,10 @@
 #include "legoapi/menus/screens/movies.h"
 #include "nu2api/nucore/nuapi.h"
 
+// Original bss @0x6a3f54 / @0x6a3f50.
+volatile i32 LoadPerm_LanguageSelect = 0;
+i32 LoadPerm_StringsLoaded = 0;
+
 // buffer globals owned by the batman TU (batman.h declares them extern "C")
 extern "C" {
     extern VARIPTR characterbuffer_ptr;
