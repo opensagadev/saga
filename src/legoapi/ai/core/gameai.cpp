@@ -1784,25 +1784,16 @@ void oneAtOnce_MaintainArray() {
 
         APIOBJECT *opponent_api = static_cast<APIOBJECT *>(object->ai.opponent);
         GameObject_s *opponent = opponent_api != NULL ? opponent_api->objptr : NULL;
-        i32 player_index = -1;
-        GameObject_s *target = NULL;
         for (i32 player = 0; player < 8; ++player) {
-            if (Player[player] != opponent) {
-                continue;
+            if (Player[player] == opponent) {
+                const i32 slot = attacker_count[player];
+                AtOnce_attackingPlayer[player][slot].object = object;
+                AtOnce_attackingPlayer[player][slot].distance =
+                    NuVecDistSqr(&Player[player]->apiobj.collision_position, &object->apiobj.collision_position, NULL);
+                ++attacker_count[player];
+                break;
             }
-            player_index = player;
-            target = Player[player];
-            break;
         }
-        if (player_index < 0) {
-            continue;
-        }
-
-        const i32 slot = attacker_count[player_index];
-        AtOnce_attackingPlayer[player_index][slot].object = object;
-        AtOnce_attackingPlayer[player_index][slot].distance =
-            NuVecDistSqr(&target->apiobj.collision_position, &object->apiobj.collision_position, NULL);
-        ++attacker_count[player_index];
     }
 
     for (i32 player = 0; player < 8; ++player) {
