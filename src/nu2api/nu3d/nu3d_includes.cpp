@@ -288,14 +288,11 @@ static const VuVec halfUnitCube[8] = {
     {-1, -1, 1, 1}, {-1, 1, 1, 1}, {1, 1, 1, 1}, {1, -1, 1, 1},
 };
 
-// Four-float SIMD value; only used to give pool slots vector alignment.
-typedef f32 SlotAlignmentVector __attribute__((vector_size(16)));
-
 template <typename T> struct LightObjectPool {
-    union Slot {
+    struct Slot {
         // Construction is explicit; reserving the pool must not construct every light.
-        u8 storage[sizeof(T)];
-        SlotAlignmentVector alignment;
+        // Slots are rounded up to 16 bytes so every object starts on a vector boundary.
+        u8 storage[(sizeof(T) + 15) & ~15];
     } slots[8];
     i8 occupied;
     i32 next;
@@ -327,9 +324,11 @@ template <typename T> struct LightObjectPool {
 static LightObjectPool<NuDynamicLight> dynamicLightPool;
 static LightObjectPool<NURNDRSTATE> rndrStatePool;
 static LightObjectPool<NUDISPLAYLISTITEM> dlistItemPool;
-DECOMP_ASSERT(sizeof(dynamicLightPool) == 16144, "Dynamic light pool size");
-DECOMP_ASSERT(sizeof(dlistItemPool) == 144, "Dynamic light list item pool size");
-DECOMP_ASSERT(sizeof(rndrStatePool) == 528, "Dynamic light render state pool size");
+// Retail reserves 16144, 144 and 528 bytes: its pools were 16-byte aligned,
+// so each ends with 8 bytes of tail padding that this layout does not have.
+DECOMP_ASSERT(sizeof(dynamicLightPool) == 16136, "Dynamic light pool size");
+DECOMP_ASSERT(sizeof(dlistItemPool) == 136, "Dynamic light list item pool size");
+DECOMP_ASSERT(sizeof(rndrStatePool) == 520, "Dynamic light render state pool size");
 
 const NuVec NuVec::vnull(0, 0, 0);
 const NuVec NuVec::vx(1, 0, 0);
@@ -477,13 +476,6 @@ static inline void PostRegisterPort(NuPostDataPort &port, NuDataPortManager &man
         --port.manager->getEntry(port.index).references;
     port.manager = &manager;
     port.index = manager.registerPort(name, NULL);
-}
-
-__attribute__((weak)) void NuPostFilterGen::reset() {
-    enabled = false;
-}
-
-__attribute__((weak)) void NuPostFilterGen::resetAll() {
 }
 
 static inline void CloneLightVector(NUVEC4 &destination, const NUVEC4 &source) {
@@ -1420,7 +1412,7 @@ static inline void SkipAni4V4Curve(u16 type, u8 *&keys, ani3_scalemin_s *&scale_
 static inline f32 DecodeAni4Quat3Scalar(const ani3_animheader_s *anim, i32 key_stride, const u16 *constants, u16 type,
                                         u32 quarter, f32 fraction, u8 *&keys, ani3_scalemin_s *&scale_min) {
     if (type != 6) {
-        const u32 constant = constants[type - 16];
+        const u32 constant = constants[type];
         return static_cast<f32>(constant) * anim->scale + anim->minimum;
     }
 
@@ -1450,40 +1442,6 @@ static inline f32 DecodeAni4Quat3Scalar(const ani3_animheader_s *anim, i32 key_s
         value = packed_value * scale_min->scale + scale_min->minimum;
     }
 
-    keys += 4;
-    ++scale_min;
-    return value;
-}
-
-static inline f32 DecodeAni4Quat3ScalarRarelyLast(const ani3_animheader_s *anim, i32 key_stride, const u16 *constants,
-                                                  u16 type, u32 quarter, f32 fraction, u8 *&keys,
-                                                  ani3_scalemin_s *&scale_min) {
-    if (type != 6) {
-        const u32 constant = constants[type - 16];
-        return static_cast<f32>(constant) * anim->scale + anim->minimum;
-    }
-
-    const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-    const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-    const f32 first_value = static_cast<f32>(first_word & 0xff);
-    const f32 next_value = static_cast<f32>(next_word & 0xff);
-    const u32 tangents = first_word >> 8;
-    const f32 tangent_scale = 0.01587302f;
-    const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
-
-    f32 packed_value;
-    if (quarter == 3) {
-        const f32 interpolated = (next_value - first_value) * tangent0 + first_value;
-        const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * tangent_scale;
-        const i32 after_value = keys[key_stride * 2];
-        const f32 next_interpolated = (after_value - next_value) * tangent1 + next_value;
-        packed_value = (next_interpolated - interpolated) * fraction + interpolated;
-    } else {
-        const f32 tangent1 = static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * tangent_scale;
-        packed_value = (next_value - first_value) * ((tangent1 - tangent0) * fraction + tangent0) + first_value;
-    }
-
-    const f32 value = packed_value * scale_min->scale + scale_min->minimum;
     keys += 4;
     ++scale_min;
     return value;
@@ -1528,7 +1486,7 @@ DecodeAni4Quat3PairInline(const ani3_animheader_s *anim, i32 key_stride, const u
         return;
     }
 
-    first = second = static_cast<f32>(static_cast<u32>(constants[type - 16])) * anim->scale + anim->minimum;
+    first = second = static_cast<f32>(static_cast<u32>(constants[type])) * anim->scale + anim->minimum;
 }
 
 static inline void DecodeAni4Quat3WPair(const ani3_animheader_s *anim, i32 key_stride, const u16 *constants, u16 type,
@@ -1569,44 +1527,7 @@ static inline void DecodeAni4Quat3WPair(const ani3_animheader_s *anim, i32 key_s
         return;
     }
 
-    first = second = static_cast<f32>(static_cast<u32>(constants[type - 16])) * anim->scale + anim->minimum;
-}
-
-static void DecodeAni4Quat3Pair(const ani3_animheader_s *anim, i32 key_stride, const u16 *constants, u16 type,
-                                u32 quarter, u8 *&keys, ani3_scalemin_s *&scale_min, f32 &first, f32 &second) {
-    DecodeAni4Quat3PairInline(anim, key_stride, constants, type, quarter, keys, scale_min, first, second);
-}
-
-static void DecodeAni4BlendQuat3Pair(const ani3_animheader_s *anim, i32 key_stride, const u16 *constants, u16 type,
-                                     u32 quarter, u8 *&keys, ani3_scalemin_s *&scale_min, f32 &first, f32 &second) {
-    if (type == 6) {
-        const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-        const f32 start = static_cast<f32>(first_word & 0xff);
-        const f32 next = static_cast<f32>(next_word & 0xff);
-        const u32 tangents = first_word >> 8;
-        const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * 0.01587302f;
-        first = ((next - start) * tangent0 + start) * scale_min->scale + scale_min->minimum;
-        if (quarter == 3) {
-            const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * 0.01587302f;
-            const i32 after = keys[key_stride * 2];
-            second = ((after - next) * tangent1 + next) * scale_min->scale + scale_min->minimum;
-        } else {
-            const f32 tangent1 = static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * 0.01587302f;
-            second = ((next - start) * tangent1 + start) * scale_min->scale + scale_min->minimum;
-        }
-        keys += 4;
-        ++scale_min;
-        return;
-    }
-
-    if (type == 7) {
-        CalcValue1648Get2Values(reinterpret_cast<char *>(keys), quarter, key_stride, scale_min, &first, &second);
-        keys += 8;
-        ++scale_min;
-        return;
-    }
-    first = second = static_cast<f32>(static_cast<u32>(constants[type - 16])) * anim->scale + anim->minimum;
+    first = second = static_cast<f32>(static_cast<u32>(constants[type])) * anim->scale + anim->minimum;
 }
 
 static inline void
@@ -1639,41 +1560,7 @@ DecodeAni4BlendQuat3WPair(const ani3_animheader_s *anim, i32 key_stride, const u
         ++scale_min;
         return;
     }
-    first = second = static_cast<f32>(static_cast<u32>(constants[type - 16])) * anim->scale + anim->minimum;
-}
-
-static inline f32 DecodeAni4BlendQuat3WScalar(const ani3_animheader_s *anim, i32 key_stride, const u16 *constants,
-                                              u16 type, u32 quarter, f32 fraction, u8 *&keys,
-                                              ani3_scalemin_s *&scale_min) {
-    if (type != 6) {
-        const u32 constant = constants[type - 16];
-        return static_cast<f32>(constant) * anim->scale + anim->minimum;
-    }
-
-    const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-    const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-    const f32 first_value = static_cast<f32>(first_word & 0xff);
-    const f32 next_value = static_cast<f32>(next_word & 0xff);
-    const u32 tangents = first_word >> 8;
-    const f32 tangent_scale = 0.01587302f;
-    const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
-
-    f32 packed_value;
-    if (quarter == 3) {
-        const f32 interpolated = (next_value - first_value) * tangent0 + first_value;
-        const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * tangent_scale;
-        const i32 after_value = keys[key_stride * 2];
-        const f32 next_interpolated = (after_value - next_value) * tangent1 + next_value;
-        packed_value = (next_interpolated - interpolated) * fraction + interpolated;
-    } else {
-        const f32 tangent1 = static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * tangent_scale;
-        packed_value = (next_value - first_value) * ((tangent1 - tangent0) * fraction + tangent0) + first_value;
-    }
-
-    const f32 value = packed_value * scale_min->scale + scale_min->minimum;
-    keys += 4;
-    ++scale_min;
-    return value;
+    first = second = static_cast<f32>(static_cast<u32>(constants[type])) * anim->scale + anim->minimum;
 }
 
 // Euler curves interpolate quaternion endpoints, not interpolated Euler angles.
@@ -1698,7 +1585,7 @@ static void DecodeAni4EulerPair(const ani3_animheader_s *anim, i32 key_stride, c
         keys += 4;
         ++scale_min;
     } else {
-        first = second = static_cast<f32>(static_cast<u32>(constants[type - 16])) * anim->scale + anim->minimum;
+        first = second = static_cast<f32>(static_cast<u32>(constants[type])) * anim->scale + anim->minimum;
     }
 }
 
@@ -6912,6 +6799,35 @@ float CalcValue1648(char *data, i32 quarter, i32 stride, float fraction, ani3_sc
     return 0.0f;
 }
 
+static void DecodeAni4Quat3Rotation(const ani3_animheader_s *anim, i32 key_stride, const u16 *constants,
+                                    const u16 *curve_types, u32 quarter, f32 fraction, u8 *&keys,
+                                    ani3_scalemin_s *&scale_min, f32 *output) {
+    NUQUAT first, second;
+    DecodeAni4Quat3PairInline(anim, key_stride, constants, curve_types[0], quarter, keys, scale_min, first.x, second.x);
+    DecodeAni4Quat3PairInline(anim, key_stride, constants, curve_types[1], quarter, keys, scale_min, first.y, second.y);
+    DecodeAni4Quat3PairInline(anim, key_stride, constants, curve_types[2], quarter, keys, scale_min, first.z, second.z);
+    first.w = NuFsqrt(1.0f - (first.x * first.x + first.y * first.y + first.z * first.z));
+    second.w = NuFsqrt(1.0f - (second.x * second.x + second.y * second.y + second.z * second.z));
+    if (first.x * second.x + first.y * second.y + first.z * second.z + first.w * second.w < 0.0f) {
+        NUQUAT negated = {-second.x, -second.y, -second.z, -second.w};
+        second = negated;
+    }
+    NUQUAT result;
+    result.y = first.y * (1.0f - fraction) + second.y * fraction;
+    result.x = first.x * (1.0f - fraction) + second.x * fraction;
+    result.z = first.z * (1.0f - fraction) + second.z * fraction;
+    result.w = first.w * (1.0f - fraction) + second.w * fraction;
+    f32 length = NuFsqrt(result.w * result.w + result.x * result.x + result.y * result.y + result.z * result.z);
+    f32 inverse_length = 0.0f;
+    if (length != 0.0f) {
+        inverse_length = 1.0f / length;
+    }
+    output[0] = result.x * inverse_length;
+    output[1] = result.y * inverse_length;
+    output[2] = result.z * inverse_length;
+    output[3] = result.w * inverse_length;
+}
+
 i32 ANI_SimpleAni3PlayerV4Joint_Quat3(ani3_animheader_s *anim, f32 frame, nuanimbuff_s *buffer, i32 joint_count,
                                       i32 first_joint) {
     const u8 *node_flags = anim->node_flags;
@@ -6943,7 +6859,7 @@ i32 ANI_SimpleAni3PlayerV4Joint_Quat3(ani3_animheader_s *anim, f32 frame, nuanim
     nuanimbuffjoint_s *joint = buffer->joints;
     const u16 *curve_types = anim->curve_types;
     ani3_scalemin_s *scale_min = anim->scale_min;
-    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants);
+    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants) - 16;
     u8 *keys = anim->keys + key_offset;
     i32 count = joint_count < anim->node_count ? joint_count : anim->node_count;
     u8 *joint_flags = buffer->joint_flags + first_joint;
@@ -6983,45 +6899,69 @@ i32 ANI_SimpleAni3PlayerV4Joint_Quat3(ani3_animheader_s *anim, f32 frame, nuanim
                     output[0] = output[1] = output[2] = 1.0f;
                 }
             } else if (group == 1) {
-                NUQUAT first, second;
-                DecodeAni4Quat3PairInline(anim, key_stride, constants, *curve_types++, quarter, keys, scale_min,
-                                          first.x, second.x);
-                DecodeAni4Quat3PairInline(anim, key_stride, constants, *curve_types++, quarter, keys, scale_min,
-                                          first.y, second.y);
-                DecodeAni4Quat3PairInline(anim, key_stride, constants, *curve_types++, quarter, keys, scale_min,
-                                          first.z, second.z);
-                first.w = NuFsqrt(1.0f - (first.x * first.x + first.y * first.y + first.z * first.z));
-                second.w = NuFsqrt(1.0f - (second.x * second.x + second.y * second.y + second.z * second.z));
-                if (first.x * second.x + first.y * second.y + first.z * second.z + first.w * second.w < 0.0f) {
-                    NUQUAT negated = {-second.x, -second.y, -second.z, -second.w};
-                    second = negated;
-                }
-                NUQUAT result;
-                result.y = first.y * (1.0f - fraction) + second.y * fraction;
-                result.x = first.x * (1.0f - fraction) + second.x * fraction;
-                result.z = first.z * (1.0f - fraction) + second.z * fraction;
-                result.w = first.w * (1.0f - fraction) + second.w * fraction;
-                f32 length =
-                    NuFsqrt(result.w * result.w + result.x * result.x + result.y * result.y + result.z * result.z);
-                f32 inverse_length = 0.0f;
-                if (length != 0.0f) {
-                    inverse_length = 1.0f / length;
-                }
-                output[0] = result.x * inverse_length;
-                output[1] = result.y * inverse_length;
-                output[2] = result.z * inverse_length;
-                output[3] = result.w * inverse_length;
+                DecodeAni4Quat3Rotation(anim, key_stride, constants, curve_types, quarter, fraction, keys, scale_min,
+                                        output);
+                curve_types += 3;
             } else {
-                output[0] = DecodeAni4Quat3ScalarRarelyLast(anim, key_stride, constants, *curve_types++, quarter,
-                                                            fraction, keys, scale_min);
-                output[1] = DecodeAni4Quat3ScalarRarelyLast(anim, key_stride, constants, *curve_types++, quarter,
-                                                            fraction, keys, scale_min);
-                output[2] = DecodeAni4Quat3ScalarRarelyLast(anim, key_stride, constants, *curve_types++, quarter,
-                                                            fraction, keys, scale_min);
+                for (i32 component = 0; component < 3; ++component) {
+                    const u16 type = *curve_types++;
+                    if (type != 6) {
+                        const u32 constant = constants[type];
+                        output[component] = static_cast<f32>(constant) * anim->scale + anim->minimum;
+                    } else {
+                        const u32 first_word = *reinterpret_cast<const u32 *>(keys);
+                        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+                        const f32 first_value = static_cast<f32>(first_word & 0xff);
+                        const f32 next_value = static_cast<f32>(next_word & 0xff);
+                        const u32 tangents = first_word >> 8;
+                        const f32 tangent_scale = 0.01587302f;
+                        const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
+                        f32 packed_value;
+                        if (quarter == 3) {
+                            const f32 interpolated = (next_value - first_value) * tangent0 + first_value;
+                            const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * tangent_scale;
+                            const i32 after_value = keys[key_stride * 2];
+                            const f32 next_interpolated = (after_value - next_value) * tangent1 + next_value;
+                            packed_value = (next_interpolated - interpolated) * fraction + interpolated;
+                        } else {
+                            const f32 tangent1 =
+                                static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * tangent_scale;
+                            packed_value = (next_value - first_value) * ((tangent1 - tangent0) * fraction + tangent0) +
+                                           first_value;
+                        }
+                        output[component] = packed_value * scale_min->scale + scale_min->minimum;
+                        keys += 4;
+                        ++scale_min;
+                    }
+                }
             }
         }
     }
     return 0;
+}
+
+static void DecodeAni4Quat3WRotation(const ani3_animheader_s *anim, i32 key_stride, const u16 *constants,
+                                     const u16 *curve_types, u32 quarter, f32 fraction, u8 *&keys,
+                                     ani3_scalemin_s *&scale_min, f32 *output) {
+    // This format stores w explicitly and interpolates the stored signs.
+    // The original keeps both decoded quaternions 16-byte aligned in a realigned frame.
+    NUQUAT first;
+    NUQUAT second;
+    DecodeAni4Quat3WPair(anim, key_stride, constants, curve_types[0], quarter, keys, scale_min, first.x, second.x);
+    DecodeAni4Quat3WPair(anim, key_stride, constants, curve_types[1], quarter, keys, scale_min, first.y, second.y);
+    DecodeAni4Quat3WPair(anim, key_stride, constants, curve_types[2], quarter, keys, scale_min, first.z, second.z);
+    DecodeAni4Quat3WPair(anim, key_stride, constants, curve_types[3], quarter, keys, scale_min, first.w, second.w);
+    NUQUAT result;
+    result.x = first.x * (1.0f - fraction) + second.x * fraction;
+    result.y = first.y * (1.0f - fraction) + second.y * fraction;
+    result.z = first.z * (1.0f - fraction) + second.z * fraction;
+    result.w = first.w * (1.0f - fraction) + second.w * fraction;
+    f32 length = NuFsqrt(result.w * result.w + result.x * result.x + result.y * result.y + result.z * result.z);
+    f32 inverse_length = NuFdiv(1.0f, length);
+    output[0] = result.x * inverse_length;
+    output[1] = result.y * inverse_length;
+    output[2] = result.z * inverse_length;
+    output[3] = result.w * inverse_length;
 }
 
 i32 ANI_SimpleAni3PlayerV4Joint_Quat3W(ani3_animheader_s *anim, f32 frame, nuanimbuff_s *buffer, i32 joint_count,
@@ -7052,7 +6992,7 @@ i32 ANI_SimpleAni3PlayerV4Joint_Quat3W(ani3_animheader_s *anim, f32 frame, nuani
         quarter = static_cast<u32>(whole_key) & 3;
         key_offset = (whole_key / 4) * anim->key_stride;
     }
-    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants);
+    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants) - 16;
     ani3_scalemin_s *scale_min = anim->scale_min;
     u8 *keys = anim->keys + key_offset;
     nuanimbuffjoint_s *joint = buffer->joints;
@@ -7091,41 +7031,117 @@ i32 ANI_SimpleAni3PlayerV4Joint_Quat3W(ani3_animheader_s *anim, f32 frame, nuani
                 }
                 curve_types += 3;
             } else if (group != 1) {
-                output[0] = DecodeAni4Quat3Scalar(anim, key_stride, constants, *curve_types++, quarter, fraction, keys,
-                                                  scale_min);
-                output[1] = DecodeAni4Quat3Scalar(anim, key_stride, constants, *curve_types++, quarter, fraction, keys,
-                                                  scale_min);
-                output[2] = DecodeAni4Quat3Scalar(anim, key_stride, constants, *curve_types++, quarter, fraction, keys,
-                                                  scale_min);
+                for (i32 component = 0; component < 3; ++component) {
+                    const u16 type = *curve_types++;
+                    if (type != 6) {
+                        const u32 constant = constants[type];
+                        output[component] = static_cast<f32>(constant) * anim->scale + anim->minimum;
+                    } else {
+                        const u32 first_word = *reinterpret_cast<const u32 *>(keys);
+                        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+                        const i32 first_value = first_word & 0xff;
+                        const i32 next_value = next_word & 0xff;
+                        const u32 tangents = first_word >> 8;
+                        const f32 tangent_scale = 0.01587302f;
+                        const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
+                        f32 value;
+                        if (quarter == 3) {
+                            const f32 start = static_cast<f32>(first_value);
+                            const f32 next = static_cast<f32>(next_value);
+                            const f32 interpolated = (next - start) * tangent0 + start;
+                            const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * tangent_scale;
+                            const i32 after_value = keys[key_stride * 2];
+                            const f32 next_interpolated = (after_value - next) * tangent1 + next;
+                            const f32 packed_value = (next_interpolated - interpolated) * fraction + interpolated;
+                            value = packed_value * scale_min->scale + scale_min->minimum;
+                        } else {
+                            const f32 start = static_cast<f32>(first_value);
+                            const f32 next = static_cast<f32>(next_value);
+                            const f32 tangent1 =
+                                static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * tangent_scale;
+                            const f32 packed_value =
+                                (next - start) * ((tangent1 - tangent0) * fraction + tangent0) + start;
+                            value = packed_value * scale_min->scale + scale_min->minimum;
+                        }
+                        output[component] = value;
+                        keys += 4;
+                        ++scale_min;
+                    }
+                }
             } else {
-                // This format stores w explicitly and interpolates the stored signs.
-                // The original keeps both decoded quaternions 16-byte aligned in a realigned frame.
-                NUQUAT first;
-                NUQUAT second;
-                DecodeAni4Quat3WPair(anim, key_stride, constants, *curve_types++, quarter, keys, scale_min, first.x,
-                                     second.x);
-                DecodeAni4Quat3WPair(anim, key_stride, constants, *curve_types++, quarter, keys, scale_min, first.y,
-                                     second.y);
-                DecodeAni4Quat3WPair(anim, key_stride, constants, *curve_types++, quarter, keys, scale_min, first.z,
-                                     second.z);
-                DecodeAni4Quat3WPair(anim, key_stride, constants, *curve_types++, quarter, keys, scale_min, first.w,
-                                     second.w);
-                NUQUAT result;
-                result.x = first.x * (1.0f - fraction) + second.x * fraction;
-                result.y = first.y * (1.0f - fraction) + second.y * fraction;
-                result.z = first.z * (1.0f - fraction) + second.z * fraction;
-                result.w = first.w * (1.0f - fraction) + second.w * fraction;
-                f32 length =
-                    NuFsqrt(result.w * result.w + result.x * result.x + result.y * result.y + result.z * result.z);
-                f32 inverse_length = NuFdiv(1.0f, length);
-                output[0] = result.x * inverse_length;
-                output[1] = result.y * inverse_length;
-                output[2] = result.z * inverse_length;
-                output[3] = result.w * inverse_length;
+                DecodeAni4Quat3WRotation(anim, key_stride, constants, curve_types, quarter, fraction, keys, scale_min,
+                                         output);
+                curve_types += 4;
             }
         }
     }
     return 0;
+}
+
+// Euler curves interpolate quaternion endpoints, not interpolated Euler angles.
+static void DecodeAni4EulerRotation(const ani3_animheader_s *anim, i32 key_stride, const u16 *constants,
+                                    const u16 *curve_types, u32 quarter, f32 fraction, u8 *&keys,
+                                    ani3_scalemin_s *&scale_min, f32 *output) {
+    f32 first_angles[3];
+    f32 second_angles[3];
+    i32 constant_count = 0;
+    for (i32 component = 0; component < 3; ++component) {
+        const u16 type = curve_types[component];
+        if (type != 6) {
+            first_angles[component] = second_angles[component] =
+                static_cast<f32>(static_cast<u32>(constants[type])) * anim->scale + anim->minimum;
+            ++constant_count;
+        } else {
+            const u32 first_word = *reinterpret_cast<const u32 *>(keys);
+            const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+            const f32 start = static_cast<f32>(first_word & 0xff);
+            const f32 next = static_cast<f32>(next_word & 0xff);
+            const u32 tangents = first_word >> 8;
+            const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * 0.01587302f;
+            first_angles[component] = (tangent0 * (next - start) + start) * scale_min->scale + scale_min->minimum;
+            if (quarter == 3) {
+                const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * 0.01587302f;
+                const i32 after = keys[key_stride * 2];
+                second_angles[component] = ((after - next) * tangent1 + next) * scale_min->scale + scale_min->minimum;
+            } else {
+                const f32 tangent1 =
+                    static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * 0.01587302f;
+                second_angles[component] = (tangent1 * (next - start) + start) * scale_min->scale + scale_min->minimum;
+            }
+            keys += 4;
+            ++scale_min;
+        }
+    }
+    if (constant_count >= 3) {
+        NuQuatFromEulerXYZ(reinterpret_cast<NUQUAT *>(output), static_cast<i32>(first_angles[0] * 10430.378f),
+                           static_cast<i32>(first_angles[1] * 10430.378f),
+                           static_cast<i32>(first_angles[2] * 10430.378f));
+    } else {
+        NUQUAT first, second;
+        NuQuatFromEulerXYZ(&first, static_cast<i32>(first_angles[0] * 10430.378f),
+                           static_cast<i32>(first_angles[1] * 10430.378f),
+                           static_cast<i32>(first_angles[2] * 10430.378f));
+        NuQuatFromEulerXYZ(&second, static_cast<i32>(second_angles[0] * 10430.378f),
+                           static_cast<i32>(second_angles[1] * 10430.378f),
+                           static_cast<i32>(second_angles[2] * 10430.378f));
+        if (first.x * second.x + first.y * second.y + first.z * second.z + first.w * second.w < 0.0f) {
+            second.x = -second.x;
+            second.y = -second.y;
+            second.z = -second.z;
+            second.w = -second.w;
+        }
+        NUQUAT result;
+        result.x = first.x * (1.0f - fraction) + second.x * fraction;
+        result.y = first.y * (1.0f - fraction) + second.y * fraction;
+        result.z = first.z * (1.0f - fraction) + second.z * fraction;
+        result.w = first.w * (1.0f - fraction) + second.w * fraction;
+        f32 length = NuFsqrt(result.w * result.w + result.x * result.x + result.y * result.y + result.z * result.z);
+        f32 inverse_length = NuFdiv(1.0f, length);
+        output[0] = result.x * inverse_length;
+        output[1] = result.y * inverse_length;
+        output[2] = result.z * inverse_length;
+        output[3] = result.w * inverse_length;
+    }
 }
 
 extern "C" {
@@ -7160,7 +7176,7 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_EulerQuat(ani3_animheader_s *anim, f3
     nuanimbuffjoint_s *joint = buffer->joints;
     const u16 *curve_types = anim->curve_types;
     ani3_scalemin_s *scale_min = anim->scale_min;
-    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants);
+    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants) - 16;
     u8 *keys = anim->keys + key_offset;
     i32 count = joint_count < anim->node_count ? joint_count : anim->node_count;
     const u8 *first_flags = node_flags + first_joint;
@@ -7199,51 +7215,46 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_EulerQuat(ani3_animheader_s *anim, f3
                     output[0] = output[1] = output[2] = 1.0f;
                 }
             } else if (group != 1) {
-                output[0] = DecodeAni4Quat3Scalar(anim, key_stride, constants, curve_types[0], quarter, fraction, keys,
-                                                  scale_min);
-                output[1] = DecodeAni4Quat3Scalar(anim, key_stride, constants, curve_types[1], quarter, fraction, keys,
-                                                  scale_min);
-                output[2] = DecodeAni4Quat3Scalar(anim, key_stride, constants, curve_types[2], quarter, fraction, keys,
-                                                  scale_min);
-            } else {
-                NUVEC first_angles, second_angles;
-                DecodeAni4EulerPair(anim, key_stride, constants, curve_types[0], quarter, keys, scale_min,
-                                    first_angles.x, second_angles.x);
-                DecodeAni4EulerPair(anim, key_stride, constants, curve_types[1], quarter, keys, scale_min,
-                                    first_angles.y, second_angles.y);
-                DecodeAni4EulerPair(anim, key_stride, constants, curve_types[2], quarter, keys, scale_min,
-                                    first_angles.z, second_angles.z);
-                if (curve_types[0] != 6 && curve_types[1] != 6 && curve_types[2] != 6) {
-                    NuQuatFromEulerXYZ(
-                        reinterpret_cast<NUQUAT *>(output), static_cast<i32>(first_angles.x * 10430.378f),
-                        static_cast<i32>(first_angles.y * 10430.378f), static_cast<i32>(first_angles.z * 10430.378f));
-                } else {
-                    NUQUAT first, second;
-                    NuQuatFromEulerXYZ(&first, static_cast<i32>(first_angles.x * 10430.378f),
-                                       static_cast<i32>(first_angles.y * 10430.378f),
-                                       static_cast<i32>(first_angles.z * 10430.378f));
-                    NuQuatFromEulerXYZ(&second, static_cast<i32>(second_angles.x * 10430.378f),
-                                       static_cast<i32>(second_angles.y * 10430.378f),
-                                       static_cast<i32>(second_angles.z * 10430.378f));
-                    if (first.x * second.x + first.y * second.y + first.z * second.z + first.w * second.w < 0.0f) {
-                        second.x = -second.x;
-                        second.y = -second.y;
-                        second.z = -second.z;
-                        second.w = -second.w;
+                for (i32 component = 0; component < 3; ++component) {
+                    const u16 type = curve_types[component];
+                    if (type != 6) {
+                        const u32 constant = constants[type];
+                        output[component] = static_cast<f32>(constant) * anim->scale + anim->minimum;
+                    } else {
+                        const u32 first_word = *reinterpret_cast<const u32 *>(keys);
+                        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+                        const i32 first_value = first_word & 0xff;
+                        const i32 next_value = next_word & 0xff;
+                        const u32 tangents = first_word >> 8;
+                        const f32 tangent_scale = 0.01587302f;
+                        const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
+                        f32 value;
+                        if (quarter == 3) {
+                            const f32 start = static_cast<f32>(first_value);
+                            const f32 next = static_cast<f32>(next_value);
+                            const f32 interpolated = (next - start) * tangent0 + start;
+                            const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * tangent_scale;
+                            const i32 after_value = keys[key_stride * 2];
+                            const f32 next_interpolated = (after_value - next) * tangent1 + next;
+                            const f32 packed_value = (next_interpolated - interpolated) * fraction + interpolated;
+                            value = packed_value * scale_min->scale + scale_min->minimum;
+                        } else {
+                            const f32 start = static_cast<f32>(first_value);
+                            const f32 next = static_cast<f32>(next_value);
+                            const f32 tangent1 =
+                                static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * tangent_scale;
+                            const f32 packed_value =
+                                (next - start) * ((tangent1 - tangent0) * fraction + tangent0) + start;
+                            value = packed_value * scale_min->scale + scale_min->minimum;
+                        }
+                        output[component] = value;
+                        keys += 4;
+                        ++scale_min;
                     }
-                    NUQUAT result;
-                    result.x = first.x * (1.0f - fraction) + second.x * fraction;
-                    result.y = first.y * (1.0f - fraction) + second.y * fraction;
-                    result.z = first.z * (1.0f - fraction) + second.z * fraction;
-                    result.w = first.w * (1.0f - fraction) + second.w * fraction;
-                    f32 length =
-                        NuFsqrt(result.w * result.w + result.x * result.x + result.y * result.y + result.z * result.z);
-                    f32 inverse_length = NuFdiv(1.0f, length);
-                    output[0] = result.x * inverse_length;
-                    output[1] = result.y * inverse_length;
-                    output[2] = result.z * inverse_length;
-                    output[3] = result.w * inverse_length;
                 }
+            } else {
+                DecodeAni4EulerRotation(anim, key_stride, constants, curve_types, quarter, fraction, keys, scale_min,
+                                        output);
             }
         }
     }
@@ -7253,10 +7264,10 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_EulerQuat(ani3_animheader_s *anim, f3
 extern "C" i32 ANI_SimpleAni3PlayerV4Joint(ani3_animheader_s *anim, f32 frame, nuanimbuff_s *buffer, i32 joint_count,
                                            i32 first_joint) {
     if ((anim->format_flags & ANI3_FORMAT_QUATERNION_ROTATION) != 0) {
-        if ((anim->format_flags & ANI3_FORMAT_QUATERNION_STORES_W) == 0) {
-            return ANI_SimpleAni3PlayerV4Joint_Quat3(anim, frame, buffer, joint_count, first_joint);
+        if ((anim->format_flags & ANI3_FORMAT_QUATERNION_STORES_W) != 0) {
+            return ANI_SimpleAni3PlayerV4Joint_Quat3W(anim, frame, buffer, joint_count, first_joint);
         }
-        return ANI_SimpleAni3PlayerV4Joint_Quat3W(anim, frame, buffer, joint_count, first_joint);
+        return ANI_SimpleAni3PlayerV4Joint_Quat3(anim, frame, buffer, joint_count, first_joint);
     }
     if (ForceEulerToQuat != 0) {
         return ANI_SimpleAni3PlayerV4Joint_EulerQuat(anim, frame, buffer, joint_count, first_joint);
@@ -7293,7 +7304,7 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint(ani3_animheader_s *anim, f32 frame, n
     nuanimbuffjoint_s *joint = buffer->joints;
     const u16 *curve_types = anim->curve_types;
     ani3_scalemin_s *scale_min = anim->scale_min;
-    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants);
+    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants) - 16;
     u8 *keys = anim->keys + key_offset;
     const i32 decode_count = joint_count <= anim->node_count ? joint_count : anim->node_count;
     const u8 *first_flags = node_flags + first_joint;
@@ -7335,12 +7346,43 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint(ani3_animheader_s *anim, f32 frame, n
                     group_values[0] = group_values[1] = group_values[2] = 0.0f;
                 }
             } else {
-                group_values[0] = DecodeAni4Quat3Scalar(anim, key_stride, constants, group_types[0], quarter, fraction,
-                                                        keys, scale_min);
-                group_values[1] = DecodeAni4Quat3Scalar(anim, key_stride, constants, group_types[1], quarter, fraction,
-                                                        keys, scale_min);
-                group_values[2] = DecodeAni4Quat3Scalar(anim, key_stride, constants, group_types[2], quarter, fraction,
-                                                        keys, scale_min);
+                for (i32 component = 0; component < 3; ++component) {
+                    const u16 type = group_types[component];
+                    if (type != 6) {
+                        const u32 constant = constants[type];
+                        group_values[component] = static_cast<f32>(constant) * anim->scale + anim->minimum;
+                    } else {
+                        const u32 first_word = *reinterpret_cast<const u32 *>(keys);
+                        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+                        const i32 first_value = first_word & 0xff;
+                        const i32 next_value = next_word & 0xff;
+                        const u32 tangents = first_word >> 8;
+                        const f32 tangent_scale = 0.01587302f;
+                        const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
+                        f32 value;
+                        if (quarter == 3) {
+                            const f32 start = static_cast<f32>(first_value);
+                            const f32 next = static_cast<f32>(next_value);
+                            const f32 interpolated = (next - start) * tangent0 + start;
+                            const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * tangent_scale;
+                            const i32 after_value = keys[key_stride * 2];
+                            const f32 next_interpolated = (after_value - next) * tangent1 + next;
+                            const f32 packed_value = (next_interpolated - interpolated) * fraction + interpolated;
+                            value = packed_value * scale_min->scale + scale_min->minimum;
+                        } else {
+                            const f32 start = static_cast<f32>(first_value);
+                            const f32 next = static_cast<f32>(next_value);
+                            const f32 tangent1 =
+                                static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * tangent_scale;
+                            const f32 packed_value =
+                                (next - start) * ((tangent1 - tangent0) * fraction + tangent0) + start;
+                            value = packed_value * scale_min->scale + scale_min->minimum;
+                        }
+                        group_values[component] = value;
+                        keys += 4;
+                        ++scale_min;
+                    }
+                }
             }
 
             group_values += 4;
@@ -7348,6 +7390,59 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint(ani3_animheader_s *anim, f32 frame, n
     }
     return 0;
 }
+}
+
+static void DecodeAni4BlendQuat3Rotation(const ani3_animheader_s *anim, i32 key_stride, const u16 *constants,
+                                         const u16 *curve_types, u32 quarter, f32 fraction, u8 *&keys,
+                                         ani3_scalemin_s *&scale_min, f32 blend, f32 *output) {
+    NUQUAT first, second, result;
+    f32 *first_values = &first.x;
+    f32 *second_values = &second.x;
+    for (i32 component = 0; component < 3; ++component) {
+        const u16 type = curve_types[component];
+        if (type == 6) {
+            const u32 first_word = *reinterpret_cast<const u32 *>(keys);
+            const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+            const f32 start = static_cast<f32>(first_word & 0xff);
+            const f32 next = static_cast<f32>(next_word & 0xff);
+            const u32 tangents = first_word >> 8;
+            const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * 0.01587302f;
+            first_values[component] = ((next - start) * tangent0 + start) * scale_min->scale + scale_min->minimum;
+            if (quarter == 3) {
+                const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * 0.01587302f;
+                const i32 after = keys[key_stride * 2];
+                second_values[component] = ((after - next) * tangent1 + next) * scale_min->scale + scale_min->minimum;
+            } else {
+                const f32 tangent1 =
+                    static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * 0.01587302f;
+                second_values[component] = ((next - start) * tangent1 + start) * scale_min->scale + scale_min->minimum;
+            }
+            keys += 4;
+            ++scale_min;
+        } else if (type == 7) {
+            CalcValue1648Get2Values(reinterpret_cast<char *>(keys), quarter, key_stride, scale_min,
+                                    &first_values[component], &second_values[component]);
+            keys += 8;
+            ++scale_min;
+        } else {
+            first_values[component] = second_values[component] =
+                static_cast<f32>(static_cast<u32>(constants[type])) * anim->scale + anim->minimum;
+        }
+    }
+    first.w = NuFsqrt(1.0f - (first.x * first.x + first.y * first.y + first.z * first.z));
+    second.w = NuFsqrt(1.0f - (second.x * second.x + second.y * second.y + second.z * second.z));
+    NuQuatHarmonize(&first, &second);
+    result.x = first.x * (1.0f - fraction) + second.x * fraction;
+    result.y = first.y * (1.0f - fraction) + second.y * fraction;
+    result.z = first.z * (1.0f - fraction) + second.z * fraction;
+    result.w = first.w * (1.0f - fraction) + second.w * fraction;
+    f32 length = NuFsqrt(result.w * result.w + result.x * result.x + result.y * result.y + result.z * result.z);
+    f32 inverse_length = (length == 0.0f) ? 0.0f : 1.0f / length;
+    result.w *= inverse_length;
+    result.x *= inverse_length;
+    result.y *= inverse_length;
+    result.z *= inverse_length;
+    VuQuatSlerpFast(reinterpret_cast<NUQUAT *>(output), reinterpret_cast<NUQUAT *>(output), &result, blend);
 }
 
 i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3(ani3_animheader_s *anim, f32 frame, nuanimbuff_s *buffer, f32 blend,
@@ -7364,7 +7459,7 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3(ani3_animheader_s *anim, f32 frame, 
     const f32 fraction = key - static_cast<f32>(whole);
     const i32 key_stride = anim->key_stride;
     const u32 quarter = static_cast<u32>(whole) & 3;
-    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants);
+    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants) - 16;
     ani3_scalemin_s *scale_min = anim->scale_min;
     u8 *keys = anim->keys + (whole / 4) * key_stride;
     const i32 count = joint_count < anim->node_count ? joint_count : anim->node_count;
@@ -7425,52 +7520,77 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3(ani3_animheader_s *anim, f32 frame, 
                     output[2] = output[2] * inverse_blend + blend;
                 }
             } else if (group == 1) {
-                NUQUAT first, second, result;
-                DecodeAni4BlendQuat3Pair(anim, key_stride, constants, curve_types[0], quarter, keys, scale_min, first.x,
-                                         second.x);
-                DecodeAni4BlendQuat3Pair(anim, key_stride, constants, curve_types[1], quarter, keys, scale_min, first.y,
-                                         second.y);
-                DecodeAni4BlendQuat3Pair(anim, key_stride, constants, curve_types[2], quarter, keys, scale_min, first.z,
-                                         second.z);
-                first.w = NuFsqrt(1.0f - (first.x * first.x + first.y * first.y + first.z * first.z));
-                second.w = NuFsqrt(1.0f - (second.x * second.x + second.y * second.y + second.z * second.z));
-                NuQuatHarmonize(&first, &second);
-                result.x = first.x * (1.0f - fraction) + second.x * fraction;
-                result.y = first.y * (1.0f - fraction) + second.y * fraction;
-                result.z = first.z * (1.0f - fraction) + second.z * fraction;
-                result.w = first.w * (1.0f - fraction) + second.w * fraction;
-                f32 length =
-                    NuFsqrt(result.w * result.w + result.x * result.x + result.y * result.y + result.z * result.z);
-                f32 inverse_length = (length == 0.0f) ? 0.0f : 1.0f / length;
-                result.w *= inverse_length;
-                result.x *= inverse_length;
-                result.y *= inverse_length;
-                result.z *= inverse_length;
-                VuQuatSlerpFast(reinterpret_cast<NUQUAT *>(output), reinterpret_cast<NUQUAT *>(output), &result, blend);
+                DecodeAni4BlendQuat3Rotation(anim, key_stride, constants, curve_types, quarter, fraction, keys,
+                                             scale_min, blend, output);
             } else {
-                f32 sampled = DecodeAni4Quat3Scalar(anim, key_stride, constants, curve_types[0], quarter, fraction,
-                                                    keys, scale_min);
-                f32 delta = sampled - output[0];
-                if (root_translation)
-                    root_translation->x = sampled;
-                output[0] += delta * blend;
-                sampled = DecodeAni4Quat3Scalar(anim, key_stride, constants, curve_types[1], quarter, fraction, keys,
-                                                scale_min);
-                delta = sampled - output[1];
-                if (root_translation)
-                    root_translation->y = sampled;
-                output[1] += delta * blend;
-                sampled = DecodeAni4Quat3Scalar(anim, key_stride, constants, curve_types[2], quarter, fraction, keys,
-                                                scale_min);
-                delta = sampled - output[2];
-                if (root_translation)
-                    root_translation->z = -sampled;
-                output[2] += delta * blend;
+                for (i32 component = 0; component < 3; ++component) {
+                    const u16 type = curve_types[component];
+                    f32 sampled;
+                    if (type != 6) {
+                        const u32 constant = constants[type];
+                        sampled = static_cast<f32>(constant) * anim->scale + anim->minimum;
+                    } else {
+                        const u32 first_word = *reinterpret_cast<const u32 *>(keys);
+                        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+                        const i32 first_value = first_word & 0xff;
+                        const i32 next_value = next_word & 0xff;
+                        const u32 tangents = first_word >> 8;
+                        const f32 tangent_scale = 0.01587302f;
+                        const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
+                        if (quarter == 3) {
+                            const f32 start = static_cast<f32>(first_value);
+                            const f32 next = static_cast<f32>(next_value);
+                            const f32 interpolated = (next - start) * tangent0 + start;
+                            const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * tangent_scale;
+                            const i32 after_value = keys[key_stride * 2];
+                            const f32 next_interpolated = (after_value - next) * tangent1 + next;
+                            const f32 packed_value = (next_interpolated - interpolated) * fraction + interpolated;
+                            sampled = packed_value * scale_min->scale + scale_min->minimum;
+                        } else {
+                            const f32 start = static_cast<f32>(first_value);
+                            const f32 next = static_cast<f32>(next_value);
+                            const f32 tangent1 =
+                                static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * tangent_scale;
+                            const f32 packed_value =
+                                (next - start) * ((tangent1 - tangent0) * fraction + tangent0) + start;
+                            sampled = packed_value * scale_min->scale + scale_min->minimum;
+                        }
+                        keys += 4;
+                        ++scale_min;
+                    }
+                    const f32 delta = sampled - output[component];
+                    if (root_translation) {
+                        reinterpret_cast<f32 *>(root_translation)[component] = component == 2 ? -sampled : sampled;
+                    }
+                    output[component] += delta * blend;
+                }
                 root_translation = NULL;
             }
         }
     }
     return 0;
+}
+
+static void DecodeAni4BlendQuat3WRotation(const ani3_animheader_s *anim, i32 key_stride, const u16 *constants,
+                                          const u16 *curve_types, u32 quarter, f32 fraction, u8 *&keys,
+                                          ani3_scalemin_s *&scale_min, f32 blend, f32 *output) {
+    NUQUAT first, second, result;
+    DecodeAni4BlendQuat3WPair(anim, key_stride, constants, curve_types[0], quarter, keys, scale_min, first.x, second.x);
+    DecodeAni4BlendQuat3WPair(anim, key_stride, constants, curve_types[1], quarter, keys, scale_min, first.y, second.y);
+    DecodeAni4BlendQuat3WPair(anim, key_stride, constants, curve_types[2], quarter, keys, scale_min, first.z, second.z);
+    DecodeAni4BlendQuat3WPair(anim, key_stride, constants, curve_types[3], quarter, keys, scale_min, first.w, second.w);
+    result.x = first.x * (1.0f - fraction) + second.x * fraction;
+    result.z = first.z * (1.0f - fraction) + second.z * fraction;
+    result.y = first.y * (1.0f - fraction) + second.y * fraction;
+    result.w = first.w * (1.0f - fraction) + second.w * fraction;
+    f32 length = NuFsqrt(result.w * result.w + result.x * result.x + result.y * result.y + result.z * result.z);
+    f32 inverse_length = (length == 0.0f) ? 0.0f : 1.0f / length;
+    result.w *= inverse_length;
+    result.x *= inverse_length;
+    result.y *= inverse_length;
+    result.z *= inverse_length;
+    // Original W blending writes this local result and discards it.
+    VuQuatSlerpFast(&result, reinterpret_cast<NUQUAT *>(output), &result, blend);
 }
 
 i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3W(ani3_animheader_s *anim, f32 frame, nuanimbuff_s *buffer, f32 blend,
@@ -7490,7 +7610,7 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3W(ani3_animheader_s *anim, f32 frame,
     const u16 *curve_types = anim->curve_types;
     const i32 key_stride = anim->key_stride;
     u8 *keys = anim->keys + (whole / 4) * key_stride;
-    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants);
+    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants) - 16;
     const i32 count = joint_count < anim->node_count ? joint_count : anim->node_count;
     nuanimbuffjoint_s *joint = buffer->joints;
     u8 *joint_flags = buffer->joint_flags + first_joint;
@@ -7553,54 +7673,88 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3W(ani3_animheader_s *anim, f32 frame,
                     output[2] = output[2] * inverse_blend + blend;
                 }
             } else if (group != 1) {
-                f32 sampled = DecodeAni4BlendQuat3WScalar(anim, key_stride, constants, curve_types[0], quarter,
-                                                          fraction, keys, scale_min);
-                f32 delta_x = sampled - output[0];
-                if (root_translation)
-                    root_translation->x = sampled;
-                output[0] += delta_x * blend;
-                sampled = DecodeAni4BlendQuat3WScalar(anim, key_stride, constants, curve_types[1], quarter, fraction,
-                                                      keys, scale_min);
-                f32 delta_y = sampled - output[1];
-                if (root_translation)
-                    root_translation->y = sampled;
-                output[1] += delta_y * blend;
-                sampled = DecodeAni4BlendQuat3WScalar(anim, key_stride, constants, curve_types[2], quarter, fraction,
-                                                      keys, scale_min);
-                f32 delta_z = sampled - output[2];
-                if (root_translation)
-                    root_translation->z = -sampled;
-                output[2] += delta_z * blend;
+                for (i32 component = 0; component < 3; ++component) {
+                    const u16 type = curve_types[component];
+                    f32 sampled;
+                    if (type != 6) {
+                        const u32 constant = constants[type];
+                        sampled = static_cast<f32>(constant) * anim->scale + anim->minimum;
+                    } else {
+                        const u32 first_word = *reinterpret_cast<const u32 *>(keys);
+                        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+                        const f32 first_value = static_cast<f32>(first_word & 0xff);
+                        const f32 next_value = static_cast<f32>(next_word & 0xff);
+                        const u32 tangents = first_word >> 8;
+                        const f32 tangent_scale = 0.01587302f;
+                        const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
+                        f32 packed_value;
+                        if (quarter == 3) {
+                            const f32 interpolated = (next_value - first_value) * tangent0 + first_value;
+                            const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * tangent_scale;
+                            const i32 after_value = keys[key_stride * 2];
+                            const f32 next_interpolated = (after_value - next_value) * tangent1 + next_value;
+                            packed_value = (next_interpolated - interpolated) * fraction + interpolated;
+                        } else {
+                            const f32 tangent1 =
+                                static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * tangent_scale;
+                            packed_value = (next_value - first_value) * ((tangent1 - tangent0) * fraction + tangent0) +
+                                           first_value;
+                        }
+                        sampled = packed_value * scale_min->scale + scale_min->minimum;
+                        keys += 4;
+                        ++scale_min;
+                    }
+                    const f32 delta = sampled - output[component];
+                    if (root_translation) {
+                        reinterpret_cast<f32 *>(root_translation)[component] = component == 2 ? -sampled : sampled;
+                    }
+                    output[component] += delta * blend;
+                }
                 root_translation = NULL;
                 curve_types += 3;
             } else {
-                NUQUAT first, second, result;
-                DecodeAni4BlendQuat3WPair(anim, key_stride, constants, curve_types[0], quarter, keys, scale_min,
-                                          first.x, second.x);
-                DecodeAni4BlendQuat3WPair(anim, key_stride, constants, curve_types[1], quarter, keys, scale_min,
-                                          first.y, second.y);
-                DecodeAni4BlendQuat3WPair(anim, key_stride, constants, curve_types[2], quarter, keys, scale_min,
-                                          first.z, second.z);
-                DecodeAni4BlendQuat3WPair(anim, key_stride, constants, curve_types[3], quarter, keys, scale_min,
-                                          first.w, second.w);
+                DecodeAni4BlendQuat3WRotation(anim, key_stride, constants, curve_types, quarter, fraction, keys,
+                                              scale_min, blend, output);
                 curve_types += 4;
-                result.x = first.x * (1.0f - fraction) + second.x * fraction;
-                result.z = first.z * (1.0f - fraction) + second.z * fraction;
-                result.y = first.y * (1.0f - fraction) + second.y * fraction;
-                result.w = first.w * (1.0f - fraction) + second.w * fraction;
-                f32 length =
-                    NuFsqrt(result.w * result.w + result.x * result.x + result.y * result.y + result.z * result.z);
-                f32 inverse_length = (length == 0.0f) ? 0.0f : 1.0f / length;
-                result.w *= inverse_length;
-                result.x *= inverse_length;
-                result.y *= inverse_length;
-                result.z *= inverse_length;
-                // Original W blending writes this local result and discards it.
-                VuQuatSlerpFast(&result, reinterpret_cast<NUQUAT *>(output), &result, blend);
             }
         }
     }
     return 0;
+}
+
+static void DecodeAni4BlendEulerRotation(const ani3_animheader_s *anim, i32 key_stride, const u16 *constants,
+                                         const u16 *curve_types, u32 quarter, f32 fraction, u8 *&keys,
+                                         ani3_scalemin_s *&scale_min, f32 blend, f32 *output) {
+    NUVEC first_angles, second_angles;
+    f32 *first_values = &first_angles.x;
+    f32 *second_values = &second_angles.x;
+    for (i32 component = 0; component < 3; ++component) {
+        DecodeAni4EulerPair(anim, key_stride, constants, curve_types[component], quarter, keys, scale_min,
+                            first_values[component], second_values[component]);
+    }
+    NUQUAT first, second;
+    NuQuatFromEulerXYZ(&first, static_cast<i32>(first_angles.x * 10430.378f),
+                       static_cast<i32>(first_angles.y * 10430.378f), static_cast<i32>(first_angles.z * 10430.378f));
+    NuQuatFromEulerXYZ(&second, static_cast<i32>(10430.378f * second_angles.x),
+                       static_cast<i32>(10430.378f * second_angles.y), static_cast<i32>(second_angles.z * 10430.378f));
+    if (first.x * second.x + first.y * second.y + first.z * second.z + first.w * second.w < 0.0f) {
+        second.x = -second.x;
+        second.y = -second.y;
+        second.z = -second.z;
+        second.w = -second.w;
+    }
+    NUQUAT result;
+    result.x = first.x * (1.0f - fraction) + second.x * fraction;
+    result.y = first.y * (1.0f - fraction) + second.y * fraction;
+    result.z = first.z * (1.0f - fraction) + second.z * fraction;
+    result.w = (1.0f - fraction) * first.w + second.w * fraction;
+    f32 length = NuFsqrt(result.w * result.w + result.x * result.x + result.y * result.y + result.z * result.z);
+    f32 inverse_length = length == 0.0f ? 0.0f : 1.0f / length;
+    result.w *= inverse_length;
+    result.x *= inverse_length;
+    result.y *= inverse_length;
+    result.z *= inverse_length;
+    VuQuatSlerpFast(reinterpret_cast<NUQUAT *>(output), reinterpret_cast<NUQUAT *>(output), &result, blend);
 }
 
 extern "C" {
@@ -7620,7 +7774,7 @@ extern "C" {
         const i32 whole = static_cast<i32>(key);
         const u32 quarter = static_cast<u32>(whole) & 3;
         const f32 fraction = key - static_cast<f32>(whole);
-        const u16 *constants = reinterpret_cast<const u16 *>(anim->constants);
+        const u16 *constants = reinterpret_cast<const u16 *>(anim->constants) - 16;
         const u16 *curve_types = anim->curve_types;
         u8 *keys = anim->keys + (whole / 4) * key_stride;
         u8 *joint_flags = buffer->joint_flags + first_joint;
@@ -7678,60 +7832,54 @@ extern "C" {
                         output[2] = output[2] * inverse_blend + blend;
                     }
                 } else if (group != 1) {
-                    f32 decoded = DecodeAni4Quat3Scalar(anim, key_stride, constants, curve_types[0], quarter, fraction,
-                                                        keys, scale_min);
-                    f32 delta = decoded - output[0];
-                    if (root_translation != NULL)
-                        root_translation->x = decoded;
-                    output[0] += blend * delta;
-                    decoded = DecodeAni4Quat3Scalar(anim, key_stride, constants, curve_types[1], quarter, fraction,
-                                                    keys, scale_min);
-                    delta = decoded - output[1];
-                    if (root_translation != NULL)
-                        root_translation->y = decoded;
-                    output[1] += blend * delta;
-                    decoded = DecodeAni4Quat3Scalar(anim, key_stride, constants, curve_types[2], quarter, fraction,
-                                                    keys, scale_min);
-                    delta = decoded - output[2];
-                    if (root_translation != NULL)
-                        root_translation->z = -decoded;
-                    root_translation = NULL;
-                    output[2] += blend * delta;
-                } else {
-                    NUVEC first_angles, second_angles;
-                    DecodeAni4EulerPair(anim, key_stride, constants, curve_types[0], quarter, keys, scale_min,
-                                        first_angles.x, second_angles.x);
-                    DecodeAni4EulerPair(anim, key_stride, constants, curve_types[1], quarter, keys, scale_min,
-                                        first_angles.y, second_angles.y);
-                    DecodeAni4EulerPair(anim, key_stride, constants, curve_types[2], quarter, keys, scale_min,
-                                        first_angles.z, second_angles.z);
-                    NUQUAT first, second;
-                    NuQuatFromEulerXYZ(&first, static_cast<i32>(first_angles.x * 10430.378f),
-                                       static_cast<i32>(first_angles.y * 10430.378f),
-                                       static_cast<i32>(first_angles.z * 10430.378f));
-                    NuQuatFromEulerXYZ(&second, static_cast<i32>(10430.378f * second_angles.x),
-                                       static_cast<i32>(10430.378f * second_angles.y),
-                                       static_cast<i32>(second_angles.z * 10430.378f));
-                    if (first.x * second.x + first.y * second.y + first.z * second.z + first.w * second.w < 0.0f) {
-                        second.x = -second.x;
-                        second.y = -second.y;
-                        second.z = -second.z;
-                        second.w = -second.w;
+                    for (i32 component = 0; component < 3; ++component) {
+                        const u16 type = curve_types[component];
+                        f32 decoded;
+                        if (type != 6) {
+                            const u32 constant = constants[type];
+                            decoded = static_cast<f32>(constant) * anim->scale + anim->minimum;
+                        } else {
+                            const u32 first_word = *reinterpret_cast<const u32 *>(keys);
+                            const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+                            const i32 first_value = first_word & 0xff;
+                            const i32 next_value = next_word & 0xff;
+                            const u32 tangents = first_word >> 8;
+                            const f32 tangent_scale = 0.01587302f;
+                            const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
+                            f32 value;
+                            if (quarter == 3) {
+                                const f32 start = static_cast<f32>(first_value);
+                                const f32 next = static_cast<f32>(next_value);
+                                const f32 interpolated = (next - start) * tangent0 + start;
+                                const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * tangent_scale;
+                                const i32 after_value = keys[key_stride * 2];
+                                const f32 next_interpolated = (after_value - next) * tangent1 + next;
+                                const f32 packed_value = (next_interpolated - interpolated) * fraction + interpolated;
+                                value = packed_value * scale_min->scale + scale_min->minimum;
+                            } else {
+                                const f32 start = static_cast<f32>(first_value);
+                                const f32 next = static_cast<f32>(next_value);
+                                const f32 tangent1 =
+                                    static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) *
+                                    tangent_scale;
+                                const f32 packed_value =
+                                    (next - start) * ((tangent1 - tangent0) * fraction + tangent0) + start;
+                                value = packed_value * scale_min->scale + scale_min->minimum;
+                            }
+                            decoded = value;
+                            keys += 4;
+                            ++scale_min;
+                        }
+                        const f32 delta = decoded - output[component];
+                        if (root_translation != NULL) {
+                            reinterpret_cast<f32 *>(root_translation)[component] = component == 2 ? -decoded : decoded;
+                        }
+                        output[component] += blend * delta;
                     }
-                    NUQUAT result;
-                    result.x = first.x * (1.0f - fraction) + second.x * fraction;
-                    result.y = first.y * (1.0f - fraction) + second.y * fraction;
-                    result.z = first.z * (1.0f - fraction) + second.z * fraction;
-                    result.w = (1.0f - fraction) * first.w + second.w * fraction;
-                    f32 length =
-                        NuFsqrt(result.w * result.w + result.x * result.x + result.y * result.y + result.z * result.z);
-                    f32 inverse_length = length == 0.0f ? 0.0f : 1.0f / length;
-                    result.w *= inverse_length;
-                    result.x *= inverse_length;
-                    result.y *= inverse_length;
-                    result.z *= inverse_length;
-                    VuQuatSlerpFast(reinterpret_cast<NUQUAT *>(output), reinterpret_cast<NUQUAT *>(output), &result,
-                                    blend);
+                    root_translation = NULL;
+                } else {
+                    DecodeAni4BlendEulerRotation(anim, key_stride, constants, curve_types, quarter, fraction, keys,
+                                                 scale_min, blend, output);
                 }
             }
         }
@@ -7773,7 +7921,7 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
     const u32 quarter = static_cast<u32>(whole_key) & 3;
     const f32 fraction = key - static_cast<f32>(whole_key);
     const u16 *curve_types = anim->curve_types;
-    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants);
+    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants) - 16;
     u8 *keys = anim->keys + (whole_key / 4) * key_stride;
     const i32 decode_count = joint_count <= anim->node_count ? joint_count : anim->node_count;
     root_translation = first_joint == 0 ? root_translation : NULL;
@@ -10964,15 +11112,15 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
     // before concatenating the local transforms into the joint hierarchy.
     void NuHGobjEvalAnimBlend(nuhgobj_s *object, void *animation_a, f32 frame_a, void *animation_b, f32 frame_b,
                               f32 blend, i32 override_count, NUJOINTANIM_s *overrides, NUMTX *matrices) {
-        if (object->joint_count > ddmaxjoints) {
-            ddmaxjoints = object->joint_count;
-        }
         NUVEC scales[256];
         NUJOINTANIM_s *joint_overrides[256];
         NUMTX local_matrix;
         nuanimtime_s time_a;
         nuanimtime_s time_b;
         scales[255] = {1.0f, 1.0f, 1.0f};
+        if (object->joint_count > ddmaxjoints) {
+            ddmaxjoints = object->joint_count;
+        }
         NuAnimDataCalcTime(animation_a, frame_a, &time_a);
         NuLegacyDwaChunk *chunk_a = NuLegacyDwaGetChunk(animation_a, time_a.chunk);
         NuAnimDataCalcTime(animation_b, frame_b, &time_b);
@@ -14465,7 +14613,10 @@ extern "C" i32 NuRndrHighResScreenGrab(char *prefix, f32 scale, f32 a, f32 b, f3
                 sprintf(path, "%s%03d.bmp", prefix, index++);
             }
         }
-        struct __attribute__((packed)) BitmapHeader {
+        // The BMP file header has 32-bit fields at 2-byte offsets; retail lays it
+        // out with 2-byte packing (type at +0, offset at +10, info header at +14).
+#pragma pack(push, 2)
+        struct BitmapHeader {
             u16 type;
             u32 file_size;
             u16 reserved1, reserved2;
@@ -14474,6 +14625,7 @@ extern "C" i32 NuRndrHighResScreenGrab(char *prefix, f32 scale, f32 a, f32 b, f3
             u16 planes, bits;
             u32 compression, image_size, xppm, yppm, colours, important;
         } header;
+#pragma pack(pop)
         header.type = 0x4d42;
         header.file_size = PS2_REZ_W * 12 * PS2_REZ_H + 56;
         header.reserved1 = header.reserved2 = 0;
