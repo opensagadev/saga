@@ -1645,20 +1645,17 @@ extern "C" {
 // Reports the state of one stereo stream slot. A ready stream is only
 // considered playing after its shared voice has actually started.
 i32 NuSound3GetStereoStreamStatus(i32 stream_index) {
+    i32 status = NUSOUND_STEREO_STREAM_INACTIVE;
     NuSoundStream *stream = g_NuSoundStreams[stream_index];
     if (stream != NULL && stream->stream != NULL) {
         if (stream->stream->GetLoadState() == NuSoundSample::LoadState::STREAM_READY &&
             NuSound3Stream::mVoice.obj != NULL && stream->field_0xd != 0) {
-            return NUSOUND_STEREO_STREAM_PLAYING;
+            status = NUSOUND_STEREO_STREAM_PLAYING;
+        } else if (stream->stream->GetResourceCount() > 0) {
+            status = NUSOUND_STEREO_STREAM_FINISHED;
         }
-        const i32 finished_status = NUSOUND_STEREO_STREAM_FINISHED;
-        const i32 resource_count = stream->stream->GetResourceCount();
-        if (resource_count <= 0) {
-            return NUSOUND_STEREO_STREAM_INACTIVE;
-        }
-        return finished_status;
     }
-    return NUSOUND_STEREO_STREAM_INACTIVE;
+    return status;
 }
 
 extern "C" {
@@ -2028,10 +2025,9 @@ void NuSound3StopStereoStream(i32 stream_index) {
         stream->field_0xd = 0;
     }
 
-    NuSoundStreamingSample *sample = stream->stream;
-    if (sample != NULL && sample->GetResourceCount() > 0) {
-        sample->Release();
-        g_NuSoundStreamer->RequestClose(sample);
+    if (stream->stream != NULL && stream->stream->GetResourceCount() > 0) {
+        stream->stream->Release();
+        g_NuSoundStreamer->RequestClose(stream->stream);
     }
 }
 
@@ -2050,8 +2046,8 @@ i32 NuSound3PlayStereoV(NUSOUNDPLAYTOK token, ...) {
     i32 sample_index = 0;
     i32 volume_bits = 0;
     f32 start_offset = 0.0f;
-    bool voice_loop = false;
     bool start_voice = true;
+    bool voice_loop = false;
 
     while (token != NUSOUNDPLAYTOK_END) {
         switch (token) {
@@ -2113,10 +2109,10 @@ i32 NuSound3PlayStereoV(NUSOUNDPLAYTOK token, ...) {
 
             node->field_0xd = 0;
             g_NuSoundStreams[stream_index] = node;
-            node->field_0xc = voice_loop;
+            node->pending_start = start_voice;
             node->stream = streaming_sample;
             node->ps2volume = volume_bits;
-            node->pending_start = start_voice;
+            node->field_0xc = voice_loop;
 
             streaming_sample->sound_buffers[0] = &g_NuSoundStreamBuffers[stream_index * 2];
             streaming_sample->sound_buffers[1] = &g_NuSoundStreamBuffers[stream_index * 2 + 1];
