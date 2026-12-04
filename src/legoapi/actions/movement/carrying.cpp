@@ -414,11 +414,13 @@ void SuperCarry_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
         return;
     }
     f32 *frame = NULL;
+    bool playing = true;
     if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL) {
         frame = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
-        if (frame == NULL)
-            return;
+        playing = frame != NULL;
     }
+    if (!playing)
+        return;
     switch (object->field_0x7a3) {
         case 0: {
             i32 event = 0;
@@ -652,21 +654,19 @@ void SuperCarry_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                 object->context_variant_flags = static_cast<i8>(object->context_variant_flags | 0x80);
             if (!(object->context_animation_timer >= 0.1f) || (object->apiobj.field_0x27d == 0))
                 return;
+            if (object->context_variant_flags >= 0 && object->pad_gamepad->input_magnitude != 0.0f) {
+                SuperCarry_IdleOrWalk(object);
+                return;
+            }
+            object->field_0x7a3 = 7;
             if (object->context_variant_flags < 0 && LEGOACT_SUPERCARRY_FALLLAND != -1 &&
-                object->apiobj.character_model->model_data_b[LEGOACT_SUPERCARRY_FALLLAND] != NULL) {
-                object->field_0x7a3 = 7;
+                object->apiobj.character_model->model_data_b[LEGOACT_SUPERCARRY_FALLLAND] != NULL)
                 object->context_animation = LEGOACT_SUPERCARRY_FALLLAND;
-            } else {
-                if (object->context_variant_flags >= 0 && object->pad_gamepad->input_magnitude != 0.0f) {
-                    SuperCarry_IdleOrWalk(object);
-                    return;
-                }
-                object->field_0x7a3 = 7;
+            else
                 object->context_animation = LEGOACT_SUPERCARRY_LAND;
-                if (object->context_animation == -1) {
-                    SuperCarry_IdleOrWalk(object);
-                    return;
-                }
+            if (object->context_animation == -1) {
+                SuperCarry_IdleOrWalk(object);
+                return;
             }
             f32 duration = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 1);
             object->context_animation_timer = duration;

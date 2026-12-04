@@ -183,12 +183,12 @@ void MechInputTouchGestureTrackingSystem::ReadData(GameObject_s &object, NuInput
                                                     data.touch_events[index].unknown_08, position.x, position.y);
         TouchHolder *holder = GetTouch(data.touch_events[index]);
         if (!holder->field_0x6) {
-            holder->click_candidate = 0;
             holder->down_position = position;
+            holder->click_candidate = 0;
             holder->sample_countdown = TimeSampleDelta;
             VuVec screen_position(position.x, position.y, 1.0f, 1.0f);
-            if (player != NULL && NewMode == 0 && NewLData == NULL && GetMenuID() == -1 && Paused == 0 &&
-                TouchHacks::TouchControlsActive) {
+            if (player != NULL && NewMode == 0 && NewLData == NULL && &object != NULL && GetMenuID() == -1 &&
+                Paused == 0 && TouchHacks::TouchControlsActive) {
                 MechObjectInterface *target =
                     MechInputTouchSystem::FindTargetObject(object, screen_position, 0x77f, NULL, NULL);
                 holder->target_object = target;
@@ -204,13 +204,13 @@ void MechInputTouchGestureTrackingSystem::ReadData(GameObject_s &object, NuInput
                 holder->swipe_samples[sample].time = -1.0f;
             }
         }
-        holder->touch_position = position;
         holder->is_down = 1;
+        holder->touch_position = position;
         if (holder->sample_countdown >= TimeSampleDelta) {
             holder->sample_countdown -= TimeSampleDelta;
             for (i32 sample = 19; sample > 0; --sample) {
-                TouchSwipeSample &dst = holder->swipe_samples[sample];
                 const TouchSwipeSample &src = holder->swipe_samples[sample - 1];
+                TouchSwipeSample &dst = holder->swipe_samples[sample];
                 dst.position = src.position;
                 dst.time = src.time;
                 dst.object_position.x = src.object_position.x;
@@ -223,8 +223,8 @@ void MechInputTouchGestureTrackingSystem::ReadData(GameObject_s &object, NuInput
                 dst.object_velocity.w = src.object_velocity.w;
             }
             TouchSwipeSample &latest = holder->swipe_samples[0];
-            latest.position = position;
             latest.time = holder->held_time;
+            latest.position = position;
             StoreObjectMotion(latest, &object);
         }
     }

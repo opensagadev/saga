@@ -11,15 +11,6 @@ _ZL9make_codeiPhPt
 _ZL8downheapi
 _ZL9count_leni
 
-# Current DrawParaphernalia body is inlined into its callers at O3.
-# BlockCode is emitted as a constant-propagated clone.
-_ZL17DrawParaphernaliaP12GameObject_s
-
-# These local placeholders are present in their evidenced level owners, but
-# their current tiny bodies are inlined away. They remain implementation gaps;
-# do not force standalone emission with attributes.
-_ZL29BlockadeRunnerD_EjectCreaturei
-
 # glibc symbols
 sprintf
 strstr

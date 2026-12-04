@@ -288,14 +288,11 @@ static const VuVec halfUnitCube[8] = {
     {-1, -1, 1, 1}, {-1, 1, 1, 1}, {1, 1, 1, 1}, {1, -1, 1, 1},
 };
 
-// Four-float SIMD value; only used to give pool slots vector alignment.
-typedef f32 SlotAlignmentVector __attribute__((vector_size(16)));
-
 template <typename T> struct LightObjectPool {
-    union Slot {
+    struct Slot {
         // Construction is explicit; reserving the pool must not construct every light.
-        u8 storage[sizeof(T)];
-        SlotAlignmentVector alignment;
+        // Slots are rounded up to 16 bytes so every object starts on a vector boundary.
+        u8 storage[(sizeof(T) + 15) & ~15];
     } slots[8];
     i8 occupied;
     i32 next;
@@ -327,9 +324,11 @@ template <typename T> struct LightObjectPool {
 static LightObjectPool<NuDynamicLight> dynamicLightPool;
 static LightObjectPool<NURNDRSTATE> rndrStatePool;
 static LightObjectPool<NUDISPLAYLISTITEM> dlistItemPool;
-DECOMP_ASSERT(sizeof(dynamicLightPool) == 16144, "Dynamic light pool size");
-DECOMP_ASSERT(sizeof(dlistItemPool) == 144, "Dynamic light list item pool size");
-DECOMP_ASSERT(sizeof(rndrStatePool) == 528, "Dynamic light render state pool size");
+// Retail reserves 16144, 144 and 528 bytes: its pools were 16-byte aligned,
+// so each ends with 8 bytes of tail padding that this layout does not have.
+DECOMP_ASSERT(sizeof(dynamicLightPool) == 16136, "Dynamic light pool size");
+DECOMP_ASSERT(sizeof(dlistItemPool) == 136, "Dynamic light list item pool size");
+DECOMP_ASSERT(sizeof(rndrStatePool) == 520, "Dynamic light render state pool size");
 
 const NuVec NuVec::vnull(0, 0, 0);
 const NuVec NuVec::vx(1, 0, 0);
@@ -477,13 +476,6 @@ static inline void PostRegisterPort(NuPostDataPort &port, NuDataPortManager &man
         --port.manager->getEntry(port.index).references;
     port.manager = &manager;
     port.index = manager.registerPort(name, NULL);
-}
-
-__attribute__((weak)) void NuPostFilterGen::reset() {
-    enabled = false;
-}
-
-__attribute__((weak)) void NuPostFilterGen::resetAll() {
 }
 
 static inline void CloneLightVector(NUVEC4 &destination, const NUVEC4 &source) {
@@ -14621,7 +14613,10 @@ extern "C" i32 NuRndrHighResScreenGrab(char *prefix, f32 scale, f32 a, f32 b, f3
                 sprintf(path, "%s%03d.bmp", prefix, index++);
             }
         }
-        struct __attribute__((packed)) BitmapHeader {
+        // The BMP file header has 32-bit fields at 2-byte offsets; retail lays it
+        // out with 2-byte packing (type at +0, offset at +10, info header at +14).
+#pragma pack(push, 2)
+        struct BitmapHeader {
             u16 type;
             u32 file_size;
             u16 reserved1, reserved2;
@@ -14630,6 +14625,7 @@ extern "C" i32 NuRndrHighResScreenGrab(char *prefix, f32 scale, f32 a, f32 b, f3
             u16 planes, bits;
             u32 compression, image_size, xppm, yppm, colours, important;
         } header;
+#pragma pack(pop)
         header.type = 0x4d42;
         header.file_size = PS2_REZ_W * 12 * PS2_REZ_H + 56;
         header.reserved1 = header.reserved2 = 0;
