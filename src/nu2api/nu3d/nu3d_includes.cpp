@@ -650,20 +650,31 @@ NURAND texanim_rand;
 static bool TextureCondition(i32 condition, i32 texture, i32 value) {
     switch (condition) {
         case 0:
-            return texture == value;
+            if (texture == value)
+                return true;
+            break;
         case 1:
-            return texture < value;
+            if (texture < value)
+                return true;
+            break;
         case 2:
-            return texture > value;
+            if (texture > value)
+                return true;
+            break;
         case 3:
-            return texture <= value;
+            if (texture <= value)
+                return true;
+            break;
         case 4:
-            return texture >= value;
+            if (texture >= value)
+                return true;
+            break;
         case 5:
-            return texture != value;
-        default:
-            return false;
+            if (texture != value)
+                return true;
+            break;
     }
+    return false;
 }
 
 static VARIPTR fstack;
@@ -10417,18 +10428,18 @@ extern "C" void NuTexAnimEnvProc(nutexanimenv_s *env) {
             // Each texture opcode commits the material and yields.
             case 0:
                 env->texture_index = program->instructions[env->instruction_index + 1];
-                env->instruction_index += 2;
                 material->tex_id = env->texture_ids[env->texture_index];
                 material->shader_desc.diffuse_map_tex_id[0] = env->texture_ids[env->texture_index] & 0x7fff;
+                env->instruction_index += 2;
                 env->wait_remaining += env->wait_base;
                 if (env->wait_random != 0)
                     env->wait_remaining += NuRand(&texanim_rand) % env->wait_random;
                 break;
             case 1:
                 env->texture_index = NuRand(&texanim_rand) % program->instructions[env->instruction_index + 1];
-                env->instruction_index += 2;
                 material->tex_id = env->texture_ids[env->texture_index];
                 material->shader_desc.diffuse_map_tex_id[0] = env->texture_ids[env->texture_index] & 0x7fff;
+                env->instruction_index += 2;
                 env->wait_remaining += env->wait_base;
                 if (env->wait_random != 0)
                     env->wait_remaining += NuRand(&texanim_rand) % env->wait_random;
@@ -10440,9 +10451,9 @@ extern "C" void NuTexAnimEnvProc(nutexanimenv_s *env) {
                 if (texture > program->instructions[env->instruction_index + 3])
                     texture = program->instructions[env->instruction_index + 3];
                 env->texture_index = texture;
-                env->instruction_index += 4;
                 material->tex_id = env->texture_ids[env->texture_index];
                 material->shader_desc.diffuse_map_tex_id[0] = env->texture_ids[env->texture_index] & 0x7fff;
+                env->instruction_index += 4;
                 env->wait_remaining += env->wait_base;
                 if (env->wait_random != 0)
                     env->wait_remaining += NuRand(&texanim_rand) % env->wait_random;
@@ -10451,16 +10462,16 @@ extern "C" void NuTexAnimEnvProc(nutexanimenv_s *env) {
             case 3: {
                 i32 range = program->instructions[env->instruction_index + 2] -
                             program->instructions[env->instruction_index + 1];
-                i32 texture = NuRand(&texanim_rand) % (range + 1);
-                texture += program->instructions[env->instruction_index + 1] + env->texture_index;
+                i32 texture = NuRand(&texanim_rand) % (range + 1) + program->instructions[env->instruction_index + 1] +
+                              env->texture_index;
                 if (texture < program->instructions[env->instruction_index + 3])
                     texture = program->instructions[env->instruction_index + 3];
                 if (texture > program->instructions[env->instruction_index + 4])
                     texture = program->instructions[env->instruction_index + 4];
                 env->texture_index = texture;
-                env->instruction_index += 5;
                 material->tex_id = env->texture_ids[env->texture_index];
                 material->shader_desc.diffuse_map_tex_id[0] = env->texture_ids[env->texture_index] & 0x7fff;
+                env->instruction_index += 5;
                 env->wait_remaining += env->wait_base;
                 if (env->wait_random != 0)
                     env->wait_remaining += NuRand(&texanim_rand) % env->wait_random;
@@ -10529,7 +10540,8 @@ extern "C" void NuTexAnimEnvProc(nutexanimenv_s *env) {
                 for (nutexanimlist_s *list = ntal_first; list != NULL; list = list->next) {
                     for (nutexanim_s *anim = list->first; anim != NULL; anim = anim->next) {
                         nutexanimenv_s *other = anim->env;
-                        if (other == NULL || other == env || other->program == NULL)
+                        if (other == env || other == NULL || other->program == NULL ||
+                            other->program->label_count == 0)
                             continue;
                         for (i32 i = 0; i < other->program->label_count; ++i) {
                             if (other->program->label_ids[i] == label) {
