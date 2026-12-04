@@ -73,6 +73,9 @@ static void Gizobstacle_ReadAnimSetData(GAMEANIMOBJ_s *object, unsigned char ver
 static NUVEC *gizobstacletriggers[16];
 static i32 ngizobstacletriggers;
 
+i32 (*GizObstacle_CheckExcludeFlagsFn)(GIZOBSTACLE_s *, GameObject_s *) = NULL;
+void (*GizObstacle_SetDefaultSFXFn)(void *, GIZOBSTACLE_s *) = NULL;
+
 i32 obstacle_gizmotype_id = -1;
 
 void GIZOBSTACLE_s::ClearMechObjectInterface() {
@@ -129,25 +132,29 @@ static void GizObstacles_Update(void *world_ptr, void *data, float) {
             continue;
         }
 
-        if (obstacle->mode != 7 && (obstacle->progress_flags & GIZOBSTACLE_PROGRESS_FLAG_EXTERNAL_CONTROL) == 0) {
-            GIZOBSTACLEUPDATEFN update_fn = gizobstacleupdatefns[obstacle->mode];
-            if (update_fn != NULL) {
-                update_fn(obstacle);
-            }
-        } else {
-            if (obstacle->mode == 7) {
-                if ((obstacle->progress_flags & GIZOBSTACLE_PROGRESS_FLAG_PUSH_CONTROL) != 0) {
-                    obstacle->triggering_object = previous_triggering_object;
-                } else if (obstacle->state == 1) {
-                    obstacle->animation_speed = -1.0f;
-                } else {
-                    obstacle->animation_speed = 0.0f;
-                }
+        if (obstacle->mode == 7) {
+            if ((obstacle->progress_flags & GIZOBSTACLE_PROGRESS_FLAG_PUSH_CONTROL) != 0) {
+                obstacle->triggering_object = previous_triggering_object;
+            } else if (obstacle->state == 1) {
+                obstacle->animation_speed = -1.0f;
+            } else {
+                obstacle->animation_speed = 0.0f;
             }
             if (obstacle->animation_speed != 0.0f) {
                 GizObstacle_PlayForwards(obstacle);
             } else {
                 GizObstacle_Stop(obstacle);
+            }
+        } else if ((obstacle->progress_flags & GIZOBSTACLE_PROGRESS_FLAG_EXTERNAL_CONTROL) != 0) {
+            if (obstacle->animation_speed == 0.0f) {
+                GizObstacle_Stop(obstacle);
+            } else {
+                GizObstacle_PlayForwards(obstacle);
+            }
+        } else {
+            GIZOBSTACLEUPDATEFN update_fn = gizobstacleupdatefns[obstacle->mode];
+            if (update_fn != NULL) {
+                update_fn(obstacle);
             }
         }
 

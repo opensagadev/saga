@@ -39,15 +39,14 @@ template <typename T> class NuVector {
 
   private:
     void resize(usize new_length) {
-        T *old_data = data;
-        T *new_data = (T *)NuMemoryGet()->GetThreadMem()->_BlockReAlloc(old_data, new_length * sizeof(T), 4, 0x41,
-                                                                        "", NUMEMORY_CATEGORY_NONE);
+        T *new_data = (T *)NuMemoryGet()->GetThreadMem()->_BlockReAlloc(data, new_length * sizeof(T), 4, 0x41, "",
+                                                                        NUMEMORY_CATEGORY_NONE);
 
-        if (new_data != old_data) {
+        if (new_data != data) {
             for (usize i = 0; i < length; ++i) {
-                new_data[i] = old_data[i];
+                new_data[i] = data[i];
             }
-            NU_FREE(old_data);
+            NU_FREE(data);
         }
 
         capacity = new_length;

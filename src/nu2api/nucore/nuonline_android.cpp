@@ -4,6 +4,10 @@
 // This translation unit owns the header's six VuVec statics in the original ELF.
 #include "nu2api/nucore/nuvuvec.hpp"
 
+extern "C" {
+i32 g_signedinUser = -1;
+}
+
 i32 NuOnlineAchievementAchievedProfile(i32, i32, NUONLINEACHIEVEMENTCALLBACK) {
     STUBBED();
     return 0;

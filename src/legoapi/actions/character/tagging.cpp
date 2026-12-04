@@ -364,8 +364,9 @@ void Buck_StartRiderJump(GameObject_s *rider, GameObject_s *mount) {
     rider->tag_flags |= 1;
     rider->apiobj.velocity.z = 0.0f;
     rider->apiobj.velocity.x = 0.0f;
-    rider->pad_gamepad->buttons_held = 0;
-    rider->pad_gamepad->buttons_pressed = 0;
+    GAMEPAD_s *pad = rider->pad_gamepad;
+    pad->buttons_held = 0;
+    pad->buttons_pressed = 0;
     f32 clearance = mount->apiobj.upper_position.y;
     if ((mount->apiobj.character_data->game_character->flags_094[2] & 2) != 0) {
         clearance += BUCK_RIDERJUMPCLEARANCE;

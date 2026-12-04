@@ -16,12 +16,13 @@
 #include "nu2api/numath/nutrig.h"
 
 #include <string.h>
-#include "legoapi/items/collect/detonator_types.h"
 #include "legoapi/actions/movement/climbing.h"
 #include "legoapi/items/collect/batarang.h"
 #include "legoapi/items/collect/detonator.h"
 #include "legoapi/props/objects/zipup.h"
 #include "nu2api/numath/nuvu0.h"
+
+DETONATOR_s Detonator[10] = {};
 
 void Detonators_Draw() {
     if (!WORLD->lev_objs[0xec].active) {
@@ -63,13 +64,13 @@ static inline void Detonator_Update(DETONATOR_s *detonator) {
     NuCameraTransformScreenClip(&detonator->field_0x18, &detonator->field_0x0c, 1, NULL);
     if (detonator->timer >= 10.7f) {
         Detonator_Detonate(detonator);
-    } else if (detonator->field_0x34 != NULL) {
-        DetonatorHitData *hit_data = static_cast<DetonatorHitData *>(detonator->field_0x34);
+    } else if (detonator->antinode != NULL) {
+        GAMEANTINODE_s *antinode = detonator->antinode;
         if (!(detonator->timer >= 10.0f) && (detonator->object == NULL || detonator->object->apiobj.field_0x287 != 0 ||
                                              !(detonator->object->field_0xde0 >= 0.3f))) {
-            hit_data->field_0x0c = 0.08f;
+            antinode->radius = 0.08f;
         } else {
-            hit_data->field_0x0c = 0.75f;
+            antinode->radius = 0.75f;
         }
     }
 }
@@ -90,11 +91,11 @@ void Detonators_Update() {
 void Detonator_Detonate(DETONATOR_s *detonator) {
     Batarangs_CheckLostData(detonator);
     Detonate(reinterpret_cast<nuvec_s *>(&detonator->field_0x0c), 0);
-    DetonatorHitData *hit_data = static_cast<DetonatorHitData *>(detonator->field_0x34);
+    GAMEANTINODE_s *antinode = detonator->antinode;
     detonator->active = 0;
-    if (hit_data != NULL) {
-        hit_data->field_0x20 = 2.0f;
-        detonator->field_0x34 = NULL;
+    if (antinode != NULL) {
+        antinode->remaining_time = 2.0f;
+        detonator->antinode = NULL;
     }
 }
 
@@ -178,10 +179,9 @@ void Detonator_MoveCode(GameObject_s *object) {
                 if (detonator != NULL) {
                     detonator->active = 0;
                     detonator = static_cast<DETONATOR_s *>(object->field_0x788);
-                    if (detonator->field_0x34 != NULL) {
-                        GameAntinode_UnregisterAntiNode(WORLD->game_antinode_sys,
-                                                        static_cast<GAMEANTINODE_s *>(detonator->field_0x34));
-                        static_cast<DETONATOR_s *>(object->field_0x788)->field_0x34 = NULL;
+                    if (detonator->antinode != NULL) {
+                        GameAntinode_UnregisterAntiNode(WORLD->game_antinode_sys, detonator->antinode);
+                        static_cast<DETONATOR_s *>(object->field_0x788)->antinode = NULL;
                     }
                 }
                 return;
@@ -215,7 +215,7 @@ void Detonator_MoveCode(GameObject_s *object) {
         NuVecRotateX(&detonator->field_0x0c, &detonator->field_0x0c, detonator->rotation_x);
         NuVecAdd(&detonator->field_0x0c, &detonator->field_0x0c, &detonator->position);
         detonator->timer = 0.0f;
-        detonator->field_0x34 = GameAntinode_RegisterAntiNode(WORLD->game_antinode_sys, &detonator->field_0x0c, 1.0f,
+        detonator->antinode = GameAntinode_RegisterAntiNode(WORLD->game_antinode_sys, &detonator->field_0x0c, 1.0f,
                                                               1.0f, 1.0f, 0, 0, 0.0f);
         PlaySfx(const_cast<char *>("imp_thermalDet_attach"), &detonator->position);
         return;

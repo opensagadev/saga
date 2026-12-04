@@ -72,10 +72,17 @@ static i32 g_awaitingRenderWake;
 static i32 g_wakeRenderThread;
 static i32 g_renderThreadDoneThread;
 
+i32 g_lowEndLevelBehaviour = 0;
+i32 g_isLowEndDevice = 0;
+i32 g_isMidRangeDevice = 0;
+i32 g_isLowestEndDevice = 0;
+
 // Timestamp when the current frame's render was kicked — original
 // @0x66c9a8, set in NuIOS_WakeRenderThread and sampled in
 // NuIOS_WaitForRenderThreadCompletion for 60 Hz pacing.
 i64 g_renderStartTime;
+
+void (*NuSoundAppTerminateCallback)(void) = NULL;
 
 extern "C" {
     // Locale string is owned by the Android/JNI TU; cache only its index here.

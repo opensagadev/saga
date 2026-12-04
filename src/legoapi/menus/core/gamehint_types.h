@@ -8,6 +8,15 @@ extern "C" i32 editor_active, CutSceneWaiting, PANELOFF;
 
 // Types shared by legoapi/menus/core/gamehint.cpp and legogame/game.cpp.
 
+static inline bool CanShowHintButton() {
+    if (NewMode != 0 || NewLData != NULL || editor_active != 0 || !(GameTimer.time_elapsed > 0.0f) ||
+        GameTimer.update_count == 0 || WORLD == NULL || WORLD->current_level == TITLES_LDATA ||
+        CutSceneWaiting != 0 || Paused != 0 || CUTSTOPGAME != 0 || MiniCutCam != 0 || PANELOFF != 0 ||
+        WORLD->current_level == STATUS_LDATA || (WORLD->current_level->flags & 0x400) != 0)
+        return false;
+    return true;
+}
+
 struct MechHintUIButton : MechTouchUITexButton {
     HINT_s *active_hint;
     HINT_s *pending_hint;
@@ -129,10 +138,7 @@ struct MechHintUIButton : MechTouchUITexButton {
         MechTouchUITexButton::Process(elapsed);
         if (visible) {
             visible = 0;
-            if (NewMode == 0 && NewLData == NULL && editor_active == 0 && GameTimer.time_elapsed > 0.0f &&
-                GameTimer.update_count != 0 && WORLD != NULL && WORLD->current_level != TITLES_LDATA &&
-                CutSceneWaiting == 0 && Paused == 0 && CUTSTOPGAME == 0 && MiniCutCam == 0 && PANELOFF == 0 &&
-                WORLD->current_level != STATUS_LDATA && (WORLD->current_level->flags & 0x400) == 0)
+            if (CanShowHintButton())
                 visible = 1;
         }
         disabled = (GetMenuID() != -1 && GetMenuID() != 13) || Paused != 0 || NewMode != 0 || NewLData != NULL ||

@@ -127,59 +127,6 @@ extern "C" {
     f32 sfx_wait;
 } // extern "C"
 
-void AddFootSteps(GameObject_s *object) {
-    ANIMPACKET_s &packet = object->apiobj.anim_packet;
-    if (packet.blending != 0 || packet.animation_index == -1)
-        return;
-    CHARACTERMODEL_s *model = object->apiobj.character_model;
-    const i32 animation = packet.animation_index;
-    if (model->model_data_b[animation] == NULL)
-        return;
-    ANIMLIST_s *config = static_cast<ANIMLIST_s *>(model->model_data_a[animation]);
-    if ((config->flags & CHARACTER_ANIMATION_FLAG_FOOTSTEPS) == 0 || packet.previous_time == packet.current_time)
-        return;
-    const i32 advancing = (packet.flags & ANIMPACKET_FLAG_LOOPED) != 0 ? packet.previous_time > packet.current_time
-                                                                       : packet.current_time > packet.previous_time;
-    bool crossed = false;
-    if ((config->flags & 0x10000) == 0) {
-        if (!(packet.previous_time > packet.current_time)) {
-            if (!advancing)
-                return;
-            for (i32 i = 2; i < 4; ++i) {
-                const f32 frame = config->event_frames[i];
-                if (frame >= 1.0f && packet.current_time >= frame && frame > packet.previous_time)
-                    crossed = true;
-            }
-        } else {
-            if (!advancing)
-                return;
-            for (i32 i = 2; i < 4; ++i) {
-                const f32 frame = config->event_frames[i];
-                if (frame >= 1.0f && (packet.current_time >= frame || frame > packet.previous_time))
-                    crossed = true;
-            }
-        }
-    } else {
-        if (!advancing)
-            return;
-        if (!(packet.previous_time > packet.current_time)) {
-            for (i32 i = 0; i < 4; ++i) {
-                const f32 frame = config->event_frames[i];
-                if (frame >= 1.0f && packet.current_time >= frame && frame > packet.previous_time)
-                    crossed = true;
-            }
-        } else {
-            for (i32 i = 0; i < 4; ++i) {
-                const f32 frame = config->event_frames[i];
-                if (!(frame < 1.0f) && (packet.current_time >= frame || frame > packet.previous_time))
-                    crossed = true;
-            }
-        }
-    }
-    if (crossed)
-        PlayFootStepSfx(object);
-}
-
 static i32 GameAudio_CheckReverb_LSW();
 static inline i32 GameAudio_OverrideFootStep_LSW(GameObject_s *object, i32 alternate);
 

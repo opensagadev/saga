@@ -382,22 +382,20 @@ void NuVoiceAndroid::UpdateHardwareVoice(f32 frametime) {
     this->UpdateQueue();
 
     u8 flags = this->hardware_flags;
-    if ((flags & 1) == 0) {
-        if ((flags & 2) != 0) {
-            this->Stop(true);
-
-            u32 state = 3;
-            u32 error = SL_SLOT(this->play_interface, PlayGetPlayStateFn, 4)(this->play_interface, &state);
-            NuSoundAndroid::ReportErrorCode(error, "Get the player state");
-            if (state == 1) {
-                this->hardware_flags &= 0xfd;
-            }
-        }
-    } else {
+    if ((flags & 1) != 0) {
         u32 error = SL_SLOT(this->play_interface, PlaySetPlayStateFn, 0)(this->play_interface, 3);
         u32 reported = NuSoundAndroid::ReportErrorCode(error, "Set the player's state to playing");
         if (reported == 0) {
             this->hardware_flags &= 0xfe;
+        }
+    } else if ((flags & 2) != 0) {
+        this->Stop(true);
+
+        u32 state = 3;
+        u32 error = SL_SLOT(this->play_interface, PlayGetPlayStateFn, 4)(this->play_interface, &state);
+        NuSoundAndroid::ReportErrorCode(error, "Get the player state");
+        if (state == 1) {
+            this->hardware_flags &= 0xfd;
         }
     }
 
@@ -442,7 +440,7 @@ void NuVoiceAndroid::ApplyHardwareVoiceMix() {
         f32 maximum = left > right ? left : right;
         i16 pan = 0;
         if (maximum > 0.0f) {
-            pan = (i16)(i32)(((right - left) / maximum) * 1000.0f);
+            pan = (i16)(i32)((right - left) * (1.0f / maximum) * 1000.0f);
         }
 
         u32 error = SL_SLOT(this->volume_interface, VolumeEnableStereoPositionFn, 0x14)(this->volume_interface, 1);
