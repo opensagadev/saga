@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.579155,
+    "fuzzy_match_percent": 87.59261,
     "total_code": "4722419",
-    "matched_code": "820624",
-    "matched_code_percent": 17.377195,
+    "matched_code": "820943",
+    "matched_code_percent": 17.383951,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7761,
-    "matched_functions_percent": 57.66402,
+    "matched_functions": 7762,
+    "matched_functions_percent": 57.671444,
     "total_units": 1
   },
   "text": {
@@ -38391,7 +38391,7 @@
           "address": 4027696,
           "offset": 3137728,
           "size": 1736,
-          "match_percent": 64.45868
+          "match_percent": 80.75207
         },
         {
           "name": "_ZL14RowMoveTowardsP9AIGROUP_sP7AIROW_sS2_P11APIOBJECT_s",
@@ -38399,7 +38399,7 @@
           "address": 4029440,
           "offset": 3139472,
           "size": 1851,
-          "match_percent": 83.94377
+          "match_percent": 83.89358
         },
         {
           "name": "_ZL6xConstP8nufpar_s",
@@ -39807,7 +39807,7 @@
           "address": 4124192,
           "offset": 3234224,
           "size": 2179,
-          "match_percent": 78.52254
+          "match_percent": 82.53689
         },
         {
           "name": "_ZL18TestPointPathCheckP7nuvec_sP14EDAIPATHNODE_sS2_PfS3_Pif",
@@ -39847,7 +39847,7 @@
           "address": 4129424,
           "offset": 3239456,
           "size": 4697,
-          "match_percent": 53.974037
+          "match_percent": 54.653847
         },
         {
           "name": "AISysGetCharacterPathPos",
@@ -40071,7 +40071,7 @@
           "address": 4158176,
           "offset": 3268208,
           "size": 3422,
-          "match_percent": 73.21906
+          "match_percent": 74.025604
         },
         {
           "name": "_Z8AICircleP7AISYS_sP10AIPACKET_sP11APIOBJECT_si",
@@ -40079,7 +40079,7 @@
           "address": 4161600,
           "offset": 3271632,
           "size": 319,
-          "match_percent": 97.61194
+          "match_percent": 100.0
         },
         {
           "name": "_Z8AIWanderP7AISYS_sP10AIPACKET_sP11APIOBJECT_si",
@@ -40559,7 +40559,7 @@
           "address": 4185440,
           "offset": 3295472,
           "size": 5632,
-          "match_percent": 73.59069
+          "match_percent": 74.462654
         },
         {
           "name": "pathEditorDrawPaths",
@@ -40623,7 +40623,7 @@
           "address": 4195648,
           "offset": 3305680,
           "size": 4694,
-          "match_percent": 72.729706
+          "match_percent": 72.89802
         },
         {
           "name": "_Z19locatorEditor_Enterv",
@@ -40647,7 +40647,7 @@
           "address": 4205648,
           "offset": 3315680,
           "size": 3761,
-          "match_percent": 69.598
+          "match_percent": 70.23
         },
         {
           "name": "aieditor_Leave",
@@ -40871,7 +40871,7 @@
           "address": 4220016,
           "offset": 3330048,
           "size": 342,
-          "match_percent": 84.45263
+          "match_percent": 92.45263
         },
         {
           "name": "_ZL33pathEditor_cbCancelDeleteAreaMenuP10eduimenu_sS0_",
@@ -40967,7 +40967,7 @@
           "address": 4225728,
           "offset": 3335760,
           "size": 3691,
-          "match_percent": 63.135845
+          "match_percent": 64.62215
         },
         {
           "name": "aieditor_SetCurrentScript",
@@ -41031,7 +41031,7 @@
           "address": 4232752,
           "offset": 3342784,
           "size": 10501,
-          "match_percent": 52.11527
+          "match_percent": 52.192688
         },
         {
           "name": "creatureEditor_PathNodeDeleted",
@@ -41135,7 +41135,7 @@
           "address": 4249232,
           "offset": 3359264,
           "size": 4175,
-          "match_percent": 71.05269
+          "match_percent": 71.680786
         },
         {
           "name": "creatureEditor_RenderAllCreatures",
@@ -41175,7 +41175,7 @@
           "address": 4258016,
           "offset": 3368048,
           "size": 1627,
-          "match_percent": 97.06215
+          "match_percent": 97.20904
         },
         {
           "name": "_Z17areaEditor_Renderiiff",
