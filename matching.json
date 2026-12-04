@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.882225,
+    "fuzzy_match_percent": 86.92555,
     "total_code": "4722419",
-    "matched_code": "765314",
-    "matched_code_percent": 16.205975,
+    "matched_code": "765677",
+    "matched_code_percent": 16.213661,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7541,
-    "matched_functions_percent": 56.029423,
+    "matched_functions": 7542,
+    "matched_functions_percent": 56.036854,
     "total_units": 1
   },
   "text": {
@@ -58945,7 +58945,7 @@
           "address": 5093232,
           "offset": 4203264,
           "size": 1034,
-          "match_percent": 38.872658
+          "match_percent": 95.67416
         },
         {
           "name": "_Z23Collection_CreateMasterPcPsP12COLLECTION_sif",
@@ -58993,7 +58993,7 @@
           "address": 5097280,
           "offset": 4207312,
           "size": 2688,
-          "match_percent": 70.14259
+          "match_percent": 71.89815
         },
         {
           "name": "_Z23Collection_GotAnyOfTypeij",
@@ -59017,7 +59017,7 @@
           "address": 5100528,
           "offset": 4210560,
           "size": 135,
-          "match_percent": 97.07317
+          "match_percent": 97.439026
         },
         {
           "name": "_Z20Collection_GetIDListP12COLLECTION_sjjPsPiS2_i",
@@ -59025,7 +59025,7 @@
           "address": 5100672,
           "offset": 4210704,
           "size": 1076,
-          "match_percent": 87.330185
+          "match_percent": 87.64465
         },
         {
           "name": "_Z23GameAudio_GetPlrSfxBitsPv",
@@ -81099,7 +81099,7 @@
           "address": 4683968,
           "offset": 3794000,
           "size": 5236,
-          "match_percent": 62.958122
+          "match_percent": 83.00084
         },
         {
           "name": "_Z12DumpAreaDataii",
@@ -83697,7 +83697,7 @@
           "address": 2194480,
           "offset": 1304512,
           "size": 397,
-          "match_percent": 83.82883
+          "match_percent": 85.36036
         },
         {
           "name": "_ZL15Asteroids_ResetP11WORLDINFO_s",
@@ -84273,7 +84273,7 @@
           "address": 2222272,
           "offset": 1332304,
           "size": 1236,
-          "match_percent": 62.814686
+          "match_percent": 86.28671
         },
         {
           "name": "_Z23HothBattle_StartNewWavev",
@@ -87205,7 +87205,7 @@
           "address": 1015456,
           "offset": 125488,
           "size": 13465,
-          "match_percent": 79.74555
+          "match_percent": 79.74911
         }
       ]
     },
@@ -99914,7 +99914,7 @@
           "address": 992816,
           "offset": 102848,
           "size": 526,
-          "match_percent": 88.65161
+          "match_percent": 99.993546
         },
         {
           "name": "_ZN15NuMemoryManager14ClearUsedBlockEPNS_6HeaderEj",
@@ -99962,7 +99962,7 @@
           "address": 993936,
           "offset": 103968,
           "size": 363,
-          "match_percent": 89.73529
+          "match_percent": 100.0
         },
         {
           "name": "_ZN15NuMemoryManager9BinUnlinkEPNS_10FreeHeaderE",
@@ -100042,7 +100042,7 @@
           "address": 995664,
           "offset": 105696,
           "size": 1467,
-          "match_percent": 32.68262
+          "match_percent": 28.833754
         },
         {
           "name": "_ZNK15NuMemoryManager21GetCurrentContextNameEv",
@@ -100178,7 +100178,7 @@
           "address": 1000752,
           "offset": 110784,
           "size": 899,
-          "match_percent": 77.59919
+          "match_percent": 78.927124
         },
         {
           "name": "_ZN15NuMemoryManager28ValidateBlockDeferredContentEPNS_6HeaderEPKc",
@@ -100210,7 +100210,7 @@
           "address": 1002432,
           "offset": 112464,
           "size": 497,
-          "match_percent": 75.325584
+          "match_percent": 75.441864
         },
         {
           "name": "_ZN15NuMemoryManager26FindAndTouchMatchingBlocksEPNS_11DebugHeaderEPjj",
@@ -100234,7 +100234,7 @@
           "address": 1003712,
           "offset": 113744,
           "size": 1383,
-          "match_percent": 99.86141
+          "match_percent": 99.902176
         },
         {
           "name": "_ZN15NuMemoryManager20DumpBlocksForContextEjP13NuSymbolQueryPNS_7ContextEj",
@@ -100338,7 +100338,7 @@
           "address": 1008560,
           "offset": 118592,
           "size": 634,
-          "match_percent": 92.175
+          "match_percent": 92.08125
         },
         {
           "name": "_ZN15NuMemoryManager10PopContextENS_12PopDebugModeE",
@@ -100346,7 +100346,7 @@
           "address": 1009200,
           "offset": 119232,
           "size": 1727,
-          "match_percent": 98.440094
+          "match_percent": 98.98289
         },
         {
           "name": "_ZN15NuMemoryManagerD1Ev",
