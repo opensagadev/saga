@@ -1178,8 +1178,8 @@ static void ShieldCode(GameObject_s *object) {
         target = 5.0f;
     } else {
         const i32 animation = CurrentAnim(&object->apiobj.anim_packet);
-        if ((object->apiobj.field_0x27d == 0 && !(object->ground_contact_grace_timer > 0.0f)) || animation == 3 ||
-            animation == -1 || animation == 5 || animation == 0x23 || animation == 0x6a ||
+        if ((object->apiobj.field_0x27d == 0 && !(object->ground_contact_grace_timer > 0.0f)) || animation == -1 ||
+            animation == 3 || animation == 0x23 || animation == 5 || animation == 0x6a ||
             object->character_context == 0x17 || object->character_context == 0x3d) {
             target = 0.0f;
         } else {
@@ -3383,7 +3383,7 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
             object->movement_lean_angle = SeekRot(object->movement_lean_angle, special_lean, 3.0f);
         else if ((api.character_data->game_character->flags_090 & 1) != 0) {
             i32 angular_speed = 0;
-            if (object->character_context != 0x36 && object->character_context != 0x2a) {
+            if (object->character_context != 0x2a && object->character_context != 0x36) {
                 if (object->character_context != 0x3a) {
                     angular_speed = (i32)(RotDiff(object->previous_movement_angle, api.field_0x276) / FRAMETIME);
                     if (WORLD->current_level == PLATFORM_LDATA && NeedsPretendAnim(object)) {
@@ -5188,7 +5188,7 @@ static void SwipeCode(GameObject_s *object, i32 pressed, i32 held) {
         }
     } else if ((object->field_0xe22 & 1) != 0 && object->weapon_scale_state == WEAPON_SCALE_IDLE && pressed &&
                object->apiobj.field_0x27d != 0 && object->apiobj.character_model != NULL &&
-               (object->character_context == 1 || object->character_context == -1 || object->character_context == 2 ||
+               (object->character_context == -1 || object->character_context == 1 || object->character_context == 2 ||
                 object->character_context == 4 || object->character_context == 3) &&
                SetComboOpponent(object, 0.6f, 0, 2) == 1) {
         NUVEC *position;
@@ -5434,7 +5434,7 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
                                                (object->apiobj.character_data->model_flags & 0x80) != 0
                                            ? 127
                                            : 17] != NULL &&
-                (object->character_context == 1 || object->character_context == -1 || object->character_context == 2 ||
+                (object->character_context == -1 || object->character_context == 1 || object->character_context == 2 ||
                  object->character_context == 4 || object->character_context == 3)) {
                 SlowWeaponOut(object);
             } else {
@@ -11524,7 +11524,7 @@ void Move_WALKER(GameObject_s *object) {
     DeactivatedCode(object);
     if (ShootCode(object, GAMEPAD_ACTION & pad->buttons_pressed, 0, 0, 0, 0))
         object->bolt_fire_phase = !object->bolt_fire_phase;
-    if (object->character_context != 0x41 && object->character_context != 0x17)
+    if (object->character_context != 0x17 && object->character_context != 0x41)
         GameAudio_PlaySfxById(object->apiobj.character_data->game_character->sfx_engine,
                               &object->apiobj.collision_position, 0, 0);
     if (WORLD->current_level == ENDORBATTLEC_LDATA && object->apiobj.player_controlled) {
