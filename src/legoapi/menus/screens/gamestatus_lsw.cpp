@@ -141,22 +141,10 @@ extern i16 tUNLOCKED;
 extern i16 tTRUEJEDI, tSTORY, tFREEPLAY;
 static f32 nextsoundpercent = 5.0f;
 
-static __attribute__((noinline, noclone)) void SuperStoryTime_LSW_DrawBody(STATUS_STAGE_s *stage, STATUSPACKET_s *packet)
-    __asm__("_Z23SuperStoryTime_LSW_DrawP14STATUS_STAGE_sP14STATUSPACKET_si.part.12");
-
-static __attribute__((noinline, noclone)) void SuperStoryScore_LSW_DrawBody(STATUS_STAGE_s *stage, STATUSPACKET_s *packet)
-    __asm__("_Z24SuperStoryScore_LSW_DrawP14STATUS_STAGE_sP14STATUSPACKET_si.part.8");
-
 extern i16 tFREEPLAYUNLOCKED, tEPISODEVUNLOCKED, tEPISODEVIUNLOCKED, tBONUSUNLOCKED;
 extern i16 tOUTOFTIME, tYOUDIDNTCOLLECTALL10CANISTERS, tSTORYCLIPSUNLOCKED;
 extern i16 tEPISODEICOMPLETE, tEPISODEIICOMPLETE, tEPISODEIIICOMPLETE;
 extern i16 tEPISODEIVCOMPLETE, tEPISODEVCOMPLETE, tEPISODEVICOMPLETE;
-
-// Retail keeps the active-stage drawing as the split-out .part clone of
-// LevelComplete_LSW_Draw; the inline head only tests `active`.
-static __attribute__((noinline, noclone)) void LevelComplete_LSW_DrawActive(STATUS_STAGE_s *stage,
-                                                                         STATUSPACKET_s *packet)
-    __asm__("_Z22LevelComplete_LSW_DrawP14STATUS_STAGE_sP14STATUSPACKET_si.part.27");
 
 extern i16 tWINNER;
 
@@ -812,7 +800,9 @@ void AllMiniKits_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, float
     }
 }
 
-static void SuperStoryScore_LSW_DrawBody(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
+void SuperStoryScore_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
+    if (current == 0)
+        return;
     f32 coin_progress = 1.0f;
     if (stage->field_0x14 > 0) {
         char text[256], previous[256];
@@ -861,12 +851,6 @@ static void SuperStoryScore_LSW_DrawBody(STATUS_STAGE_s *stage, STATUSPACKET_s *
                    (STATSPOSY - STATSPOS2Y) * NuTrigTable[(static_cast<i32>(coin_progress * 16384.0f) >> 1) & 0x7fff] +
                        STATSPOS2Y,
                    CoinTotalScale, 1, 1.0f, 255, 191, 0);
-}
-
-void SuperStoryScore_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
-    if (current == 0)
-        return;
-    SuperStoryScore_LSW_DrawBody(stage, packet);
 }
 
 void SuperStoryScore_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, float elapsed) {
@@ -1019,7 +1003,9 @@ void Coins_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, float elaps
     }
 }
 
-static void SuperStoryTime_LSW_DrawBody(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
+void SuperStoryTime_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
+    if (current == 0 || stage->field_0x14 < 1)
+        return;
     char text[256], previous[256];
     const f32 time = stage->field_0x18;
     f32 alpha, coin_progress;
@@ -1069,12 +1055,6 @@ static void SuperStoryTime_LSW_DrawBody(STATUS_STAGE_s *stage, STATUSPACKET_s *p
     NuStrCat(previous, text);
     NuStrCat(previous, ")");
     Text3DEx(previous, 0.0f, -0.2f, 1.0f, 0.7f, 0.7f, 0.7f, 0, 255, 255, 255, static_cast<u8>(opacity / 2));
-}
-
-void SuperStoryTime_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
-    if (current == 0 || stage->field_0x14 < 1)
-        return;
-    SuperStoryTime_LSW_DrawBody(stage, packet);
 }
 
 void BonusTime_LSW_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, float elapsed) {
@@ -1419,134 +1399,6 @@ void TrueHero_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 active
              static_cast<i32>(alpha * 128.0f) & 255);
 }
 
-static void LevelComplete_LSW_DrawActive(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
-    char text[256];
-    if (stage->field_0x14 > 0) {
-        f32 alpha;
-        if (stage->field_0x18 < 0.5f)
-            alpha = stage->field_0x18 + stage->field_0x18;
-        else if (stage->field_0x18 < 3.5f)
-            alpha = 1.0f;
-        else
-            alpha = 1.0f - ((stage->field_0x18 - 3.5f) + (stage->field_0x18 - 3.5f));
-        if (alpha > 0.0f) {
-            const i32 opacity = alpha * 128.0f;
-            if (stage->type == 14) {
-                strcpy(text, TTab[EDataList[packet->episode_id].text_id]);
-                SmartTextEx(text, 0.0f, 0.1f, 1.0f, 0.525f, 0.525f, 0.525f, 0, STATUS_R, STATUS_G, STATUS_B, 1.7f,
-                            1, NULL, 0, opacity);
-                SmartTextEx(TTab[tSUPERSTORYCOMPLETE], 0.0f, -0.1f, 1.0f, 0.7f, 0.7f, 0.7f, 0, STATUS_R, STATUS_G,
-                            STATUS_B, 1.7f, 1, NULL, 0, opacity);
-            } else if (stage->type == 13) {
-                if ((PODRACE_ADATA != NULL && packet->area == PODRACE_ADATA) ||
-                    (BONUS_GUNSHIP_ADATA != NULL && packet->area == BONUS_GUNSHIP_ADATA)) {
-                    SmartTextEx(TTab[tLEVELCOMPLETE], 0.0f, 0.0f, 1.0f, 0.7f, 0.7f, 0.7f, 0, STATUS_R, STATUS_G,
-                                STATUS_B, 1.7f, 1, NULL, 0, opacity);
-                } else if (!FreePlayUnlocked()) {
-                    SmartTextEx(TTab[tLEVELCOMPLETE], 0.0f, 0.0f, 1.0f, 0.7f, 0.7f, 0.7f, 0, STATUS_R, STATUS_G,
-                                STATUS_B, 1.7f, 1, NULL, 0, opacity);
-                } else {
-                    SmartTextEx(TTab[tLEVELCOMPLETE], 0.0f, 0.1f, 1.0f, 0.7f, 0.7f, 0.7f, 0, STATUS_R, STATUS_G,
-                                STATUS_B, 1.7f, 1, NULL, 0, opacity);
-                    SmartTextEx(TTab[tFREEPLAYUNLOCKED], 0.0f, -0.1f, 1.0f, 0.7f, 0.7f, 0.7f, 0, STATUS_R, STATUS_G,
-                                STATUS_B, 1.7f, 1, NULL, 0, opacity);
-                }
-            } else if (stage->type == 8) {
-                SmartTextEx(TTab[tEPISODEVUNLOCKED], 0.0f, 0.1f, 1.0f, 0.7f, 0.7f, 0.7f, 0, STATUS_R, STATUS_G,
-                            STATUS_B, 1.7f, 1, NULL, 0, opacity);
-                SmartTextEx(TTab[tEPISODEVIUNLOCKED], 0.0f, -0.1f, 1.0f, 0.7f, 0.7f, 0.7f, 0, STATUS_R, STATUS_G,
-                            STATUS_B, 1.7f, 1, NULL, 0, opacity);
-            } else if (stage->type == 28) {
-                SmartTextEx(TTab[tBONUSUNLOCKED], 0.0f, 0.0f, 1.0f, 0.7f, 0.7f, 0.7f, 0, STATUS_R, STATUS_G,
-                            STATUS_B, 1.7f, 1, NULL, 0, opacity);
-            } else if (stage->type == 23) {
-                bool complete = packet->challenge_state == 2;
-                SmartTextEx(TTab[complete                         ? tCHALLENGECOMPLETE
-                                 : packet->challenge_state == 3 ? tOUTOFTIME
-                                                                : tYOUDIDNTCOLLECTALL10CANISTERS],
-                            0.0f, 0.0f, 1.0f, 0.7f, 0.7f, 0.7f, 0, complete ? 255 : STATUS_R, complete ? 255 : STATUS_G,
-                            complete ? 255 : STATUS_B, 1.7f, 1, NULL, 0, opacity);
-            } else if (stage->type == 26) {
-                bool complete = packet->mission_state == 2;
-                SmartTextEx(TTab[complete ? tMISSIONCOMPLETE : tOUTOFTIME], 0.0f, 0.0f, 1.0f, 0.7f, 0.7f, 0.7f, 0,
-                            complete ? 255 : STATUS_R, complete ? 255 : STATUS_G, complete ? 255 : STATUS_B, 1.7f, 1,
-                            NULL, 0, opacity);
-            } else {
-                const i16 *label;
-                if (stage->type == 29)
-                    label = &tEPISODEICOMPLETE;
-                else if (stage->type == 30)
-                    label = &tEPISODEIICOMPLETE;
-                else if (stage->type == 31)
-                    label = &tEPISODEIIICOMPLETE;
-                else if (stage->type == 32)
-                    label = &tEPISODEIVCOMPLETE;
-                else if (stage->type == 33)
-                    label = &tEPISODEVCOMPLETE;
-                else
-                    label = &tEPISODEVICOMPLETE;
-                SmartTextEx(TTab[*label], 0.0f, 0.1f, 1.0f, 0.7f, 0.7f, 0.7f, 0, STATUS_R, STATUS_G, STATUS_B, 1.7f,
-                            1, NULL, 0, opacity);
-                SmartTextEx(TTab[tSTORYCLIPSUNLOCKED], 0.0f, -0.1f, 1.0f, 0.7f, 0.7f, 0.7f, 0, STATUS_R, STATUS_G,
-                            STATUS_B, 1.7f, 1, NULL, 0, opacity);
-            }
-        }
-    }
-    if (stage->type != 23) {
-        if (stage->type != 26)
-            return;
-    }
-    if (stage->field_0x14 == 0)
-        iconalphaoverride = 0.0f;
-    else if (stage->field_0x18 < stage->field_0x1c - 0.5f)
-        iconalphaoverride = 0.0f;
-    else
-        iconalphaoverride = (stage->field_0x18 - (stage->field_0x1c - 0.5f)) * 2.0f;
-    if (stage->type == 26) {
-        if (packet->mission_state != 2)
-            return;
-        if (Game.field_0x7c26[0] > packet->previous_gold_bricks)
-            iconalphaoverride = 0.0f;
-    } else if (stage->type != 23 || packet->challenge_state != 2) {
-        return;
-    }
-    f32 progress, slide;
-    if (stage->field_0x18 < 0.75f) {
-        progress = 0.0f;
-        slide = stage->field_0x18 / 0.7f;
-    } else if (stage->field_0x18 < stage->field_0x1c - 0.75f) {
-        progress = (stage->field_0x18 - 0.75f) / (stage->field_0x1c - 0.75f - 0.75f);
-        slide = 1.0f;
-    } else {
-        progress = 1.0f;
-        slide = 1.0f - (stage->field_0x18 - (stage->field_0x1c - 0.75f)) / 0.75f;
-    }
-    const f32 coin_slide = stage->field_0x18 < 0.75f ? slide : 1.0f;
-    u32 score = packet->original_score;
-    IncreaseScore(&score,
-                  static_cast<i64>(static_cast<i32>(static_cast<f32>(packet->reward_score - score) * progress)), 0);
-    CoinTotal_Draw(score,
-                   (STATSPOSY - STATSPOS2Y) * NuTrigTable[(static_cast<i32>(coin_slide * 16384.0f) >> 1) & 0x7fff] +
-                       STATSPOS2Y,
-                   CoinTotalScale, 1, 1.0f, 255, 191, 0);
-    if (stage->type == 26) {
-        const f32 remaining = MAX(0.0f, static_cast<u16>(packet->mission->time) - packet->elapsed_time);
-        Text_MakeTime((1.0f - progress) * remaining, 0, 1, 1, text);
-        Text3D(text, 0.0f,
-               -((STATSPOSY - STATSPOS2Y) * NuTrigTable[(static_cast<i32>(slide * 16384.0f) >> 1) & 0x7fff] +
-                 STATSPOS2Y),
-               1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 191, 0);
-    }
-    if (stage->type == 23) {
-        const f32 remaining = MAX(0.0f, packet->area->challenge_trial_time - packet->elapsed_time);
-        Text_MakeTime((1.0f - progress) * remaining, 0, 1, 1, text);
-        Text3D(text, 0.0f,
-               -((STATSPOSY - STATSPOS2Y) * NuTrigTable[(static_cast<i32>(slide * 16384.0f) >> 1) & 0x7fff] +
-                 STATSPOS2Y),
-               1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 191, 0);
-    }
-}
-
 f32 getFinishedStatusAlpha(STATUSPACKET_s *packet) {
     STATUS_STAGE_s *stage = packet->stage;
     if (stage->type == 11 || stage->type == 12) {
@@ -1638,7 +1490,131 @@ void BonusTime_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 curre
 
 void LevelComplete_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 active) {
     if (active != 0) {
-        LevelComplete_LSW_DrawActive(stage, packet);
+        char text[256];
+        if (stage->field_0x14 > 0) {
+            f32 alpha;
+            if (stage->field_0x18 < 0.5f)
+                alpha = stage->field_0x18 + stage->field_0x18;
+            else if (stage->field_0x18 < 3.5f)
+                alpha = 1.0f;
+            else
+                alpha = 1.0f - ((stage->field_0x18 - 3.5f) + (stage->field_0x18 - 3.5f));
+            if (alpha > 0.0f) {
+                const i32 opacity = alpha * 128.0f;
+                if (stage->type == 14) {
+                    strcpy(text, TTab[EDataList[packet->episode_id].text_id]);
+                    SmartTextEx(text, 0.0f, 0.1f, 1.0f, 0.525f, 0.525f, 0.525f, 0, STATUS_R, STATUS_G, STATUS_B, 1.7f,
+                                1, NULL, 0, opacity);
+                    SmartTextEx(TTab[tSUPERSTORYCOMPLETE], 0.0f, -0.1f, 1.0f, 0.7f, 0.7f, 0.7f, 0, STATUS_R, STATUS_G,
+                                STATUS_B, 1.7f, 1, NULL, 0, opacity);
+                } else if (stage->type == 13) {
+                    if ((PODRACE_ADATA != NULL && packet->area == PODRACE_ADATA) ||
+                        (BONUS_GUNSHIP_ADATA != NULL && packet->area == BONUS_GUNSHIP_ADATA)) {
+                        SmartTextEx(TTab[tLEVELCOMPLETE], 0.0f, 0.0f, 1.0f, 0.7f, 0.7f, 0.7f, 0, STATUS_R, STATUS_G,
+                                    STATUS_B, 1.7f, 1, NULL, 0, opacity);
+                    } else if (!FreePlayUnlocked()) {
+                        SmartTextEx(TTab[tLEVELCOMPLETE], 0.0f, 0.0f, 1.0f, 0.7f, 0.7f, 0.7f, 0, STATUS_R, STATUS_G,
+                                    STATUS_B, 1.7f, 1, NULL, 0, opacity);
+                    } else {
+                        SmartTextEx(TTab[tLEVELCOMPLETE], 0.0f, 0.1f, 1.0f, 0.7f, 0.7f, 0.7f, 0, STATUS_R, STATUS_G,
+                                    STATUS_B, 1.7f, 1, NULL, 0, opacity);
+                        SmartTextEx(TTab[tFREEPLAYUNLOCKED], 0.0f, -0.1f, 1.0f, 0.7f, 0.7f, 0.7f, 0, STATUS_R, STATUS_G,
+                                    STATUS_B, 1.7f, 1, NULL, 0, opacity);
+                    }
+                } else if (stage->type == 8) {
+                    SmartTextEx(TTab[tEPISODEVUNLOCKED], 0.0f, 0.1f, 1.0f, 0.7f, 0.7f, 0.7f, 0, STATUS_R, STATUS_G,
+                                STATUS_B, 1.7f, 1, NULL, 0, opacity);
+                    SmartTextEx(TTab[tEPISODEVIUNLOCKED], 0.0f, -0.1f, 1.0f, 0.7f, 0.7f, 0.7f, 0, STATUS_R, STATUS_G,
+                                STATUS_B, 1.7f, 1, NULL, 0, opacity);
+                } else if (stage->type == 28) {
+                    SmartTextEx(TTab[tBONUSUNLOCKED], 0.0f, 0.0f, 1.0f, 0.7f, 0.7f, 0.7f, 0, STATUS_R, STATUS_G,
+                                STATUS_B, 1.7f, 1, NULL, 0, opacity);
+                } else if (stage->type == 23) {
+                    bool complete = packet->challenge_state == 2;
+                    SmartTextEx(TTab[complete                         ? tCHALLENGECOMPLETE
+                                     : packet->challenge_state == 3 ? tOUTOFTIME
+                                                                    : tYOUDIDNTCOLLECTALL10CANISTERS],
+                                0.0f, 0.0f, 1.0f, 0.7f, 0.7f, 0.7f, 0, complete ? 255 : STATUS_R, complete ? 255 : STATUS_G,
+                                complete ? 255 : STATUS_B, 1.7f, 1, NULL, 0, opacity);
+                } else if (stage->type == 26) {
+                    bool complete = packet->mission_state == 2;
+                    SmartTextEx(TTab[complete ? tMISSIONCOMPLETE : tOUTOFTIME], 0.0f, 0.0f, 1.0f, 0.7f, 0.7f, 0.7f, 0,
+                                complete ? 255 : STATUS_R, complete ? 255 : STATUS_G, complete ? 255 : STATUS_B, 1.7f, 1,
+                                NULL, 0, opacity);
+                } else {
+                    const i16 *label;
+                    if (stage->type == 29)
+                        label = &tEPISODEICOMPLETE;
+                    else if (stage->type == 30)
+                        label = &tEPISODEIICOMPLETE;
+                    else if (stage->type == 31)
+                        label = &tEPISODEIIICOMPLETE;
+                    else if (stage->type == 32)
+                        label = &tEPISODEIVCOMPLETE;
+                    else if (stage->type == 33)
+                        label = &tEPISODEVCOMPLETE;
+                    else
+                        label = &tEPISODEVICOMPLETE;
+                    SmartTextEx(TTab[*label], 0.0f, 0.1f, 1.0f, 0.7f, 0.7f, 0.7f, 0, STATUS_R, STATUS_G, STATUS_B, 1.7f,
+                                1, NULL, 0, opacity);
+                    SmartTextEx(TTab[tSTORYCLIPSUNLOCKED], 0.0f, -0.1f, 1.0f, 0.7f, 0.7f, 0.7f, 0, STATUS_R, STATUS_G,
+                                STATUS_B, 1.7f, 1, NULL, 0, opacity);
+                }
+            }
+        }
+        if (stage->type != 23) {
+            if (stage->type != 26)
+                return;
+        }
+        if (stage->field_0x14 == 0)
+            iconalphaoverride = 0.0f;
+        else if (stage->field_0x18 < stage->field_0x1c - 0.5f)
+            iconalphaoverride = 0.0f;
+        else
+            iconalphaoverride = (stage->field_0x18 - (stage->field_0x1c - 0.5f)) * 2.0f;
+        if (stage->type == 26) {
+            if (packet->mission_state != 2)
+                return;
+            if (Game.field_0x7c26[0] > packet->previous_gold_bricks)
+                iconalphaoverride = 0.0f;
+        } else if (stage->type != 23 || packet->challenge_state != 2) {
+            return;
+        }
+        f32 progress, slide;
+        if (stage->field_0x18 < 0.75f) {
+            progress = 0.0f;
+            slide = stage->field_0x18 / 0.7f;
+        } else if (stage->field_0x18 < stage->field_0x1c - 0.75f) {
+            progress = (stage->field_0x18 - 0.75f) / (stage->field_0x1c - 0.75f - 0.75f);
+            slide = 1.0f;
+        } else {
+            progress = 1.0f;
+            slide = 1.0f - (stage->field_0x18 - (stage->field_0x1c - 0.75f)) / 0.75f;
+        }
+        const f32 coin_slide = stage->field_0x18 < 0.75f ? slide : 1.0f;
+        u32 score = packet->original_score;
+        IncreaseScore(&score,
+                      static_cast<i64>(static_cast<i32>(static_cast<f32>(packet->reward_score - score) * progress)), 0);
+        CoinTotal_Draw(score,
+                       (STATSPOSY - STATSPOS2Y) * NuTrigTable[(static_cast<i32>(coin_slide * 16384.0f) >> 1) & 0x7fff] +
+                           STATSPOS2Y,
+                       CoinTotalScale, 1, 1.0f, 255, 191, 0);
+        if (stage->type == 26) {
+            const f32 remaining = MAX(0.0f, static_cast<u16>(packet->mission->time) - packet->elapsed_time);
+            Text_MakeTime((1.0f - progress) * remaining, 0, 1, 1, text);
+            Text3D(text, 0.0f,
+                   -((STATSPOSY - STATSPOS2Y) * NuTrigTable[(static_cast<i32>(slide * 16384.0f) >> 1) & 0x7fff] +
+                     STATSPOS2Y),
+                   1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 191, 0);
+        }
+        if (stage->type == 23) {
+            const f32 remaining = MAX(0.0f, packet->area->challenge_trial_time - packet->elapsed_time);
+            Text_MakeTime((1.0f - progress) * remaining, 0, 1, 1, text);
+            Text3D(text, 0.0f,
+                   -((STATSPOSY - STATSPOS2Y) * NuTrigTable[(static_cast<i32>(slide * 16384.0f) >> 1) & 0x7fff] +
+                     STATSPOS2Y),
+                   1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 191, 0);
+        }
     } else {
         if (stage->field_0x12 != 0) {
             const f32 alpha = getFinishedStatusAlpha(packet);

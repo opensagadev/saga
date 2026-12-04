@@ -105,7 +105,7 @@ extern "C" {
 
 }
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
+typedef isize NuGCutWord;
 #define NUGCUT_WORD(field) (*reinterpret_cast<NuGCutWord *>(&(field)))
 #define NUGCUT_RELOCATE(field, delta) \
     (NUGCUT_WORD(field) = NUGCUT_WORD(field) != 0 ? NUGCUT_WORD(field) + (delta) : 0)
@@ -824,7 +824,7 @@ extern "C" {
             }
 
             // Retail realigns the frame (and esp,-16) and keeps this handle 16-byte aligned.
-            nuhspecial_s special __attribute__((aligned(16)));
+            nuhspecial_s special;
             if (NuSpecialFind(area, &special, rigid->name, 1) == 0) {
                 continue;
             }
@@ -1604,6 +1604,8 @@ i32 instNuGCutSceneSwapBuffers(instNUGCUTSCENE_s *instance, i32 force) {
 
 extern "C" {
     void instNuGCutSceneServiceLoad(void) {
+        VARIPTR buffer;
+        VARIPTR buffer_end;
         if (cutscene_load_instance == NULL ||
             *reinterpret_cast<NUGCUTSCENE_s *volatile *>(&cutscene_load_instance->cutscene) == NULL) {
             return;
@@ -1623,8 +1625,6 @@ extern "C" {
         *dot++ = static_cast<char>('0' + ones);
         NuStrCpy(dot, extension);
 
-        // Retail realigns the frame (and esp,-16) and keeps both buffer cursors in 16-byte aligned slots.
-        VARIPTR buffer __attribute__((aligned(16)));
         buffer.void_ptr = cutscene_load_instance->pending_stream_buffer;
         cutscene_load_instance->pending_stream_buffer = NULL;
         if (buffer.void_ptr == NULL) {
@@ -1632,7 +1632,6 @@ extern "C" {
         }
 
         cutscene_load_instance->stream_loading = 1;
-        VARIPTR buffer_end __attribute__((aligned(16)));
         buffer_end.addr = buffer.addr + cutscene_load_instance->cutscene->stream_buffer_size;
         NuGCutSceneLoad(path, &buffer, &buffer_end, 1);
         cutscene_load_instance->stream_loaded = 1;
@@ -2768,7 +2767,7 @@ static void instNuGCutLookAtLocatorUpdate(i32 *effect_handle, NUGCUTLOCATOR_s *l
             if (visible == 0) {
                 return;
             }
-            NUMTX joints[256] __attribute__((aligned(32)));
+            NUMTX joints[256];
             NuHGobjEvalAnim2(reinterpret_cast<nuhgobj_s *>(scene),
                              reinterpret_cast<ani3_animheader_s *>(character->face_animation),
                              inst_character->animation_frame_a, 0, NULL, joints);
@@ -2954,8 +2953,8 @@ extern "C" {
                 inst_locator->effect_handle = -1;
             } else {
                 // Retail realigns the frame and copies the locator matrix into the VFX matrix with movaps.
-                VuMtx vfx_matrix __attribute__((aligned(16)));
-                NUMTX locator_mtx __attribute__((aligned(16)));
+                VuMtx vfx_matrix;
+                NUMTX locator_mtx;
                 NuGCutLocatorCalcMtx(locator, frame, &locator_mtx, &time);
                 if ((locator->flags & 4) != 0) {
                     NuMtxPreTranslate(&locator_mtx, &locator->pivot);
@@ -3819,7 +3818,7 @@ extern "C" {
             instNuGCutSceneDestroy(DefragGetInstFn(entry->handle));
         }
 
-        VARIPTR cursor __attribute__((aligned(16)));
+        VARIPTR cursor;
         cursor.void_ptr = DefragCutSceneBaseMem;
         for (CutSceneCleanUpEntry *first = NULL; DefragCutSceneListBase < end;) {
             u32 lowest = 0xffffffffu;

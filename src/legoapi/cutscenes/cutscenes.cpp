@@ -147,17 +147,7 @@ i32 CUTNOFOG;
 f32 LevelNameMul;
 f32 LevelNameTime;
 
-#if defined(__i386__)
-#define CUTSCENE_START_ATTR __attribute__((noinline, noclone, regparm(2)))
-#else
-#define CUTSCENE_START_ATTR __attribute__((noinline, noclone))
-#endif
-static CUTSCENE_START_ATTR i32 CutScene_StartBody(WORLDINFO_s *world, CUTINFO *cut)
-    __asm__("_ZL14CutScene_StartP11WORLDINFO_sP7CUTINFOi.isra.24.part.25");
-
-static inline i32 CutScene_Start(WORLDINFO_s *world, CUTINFO *cut, i32) {
-    return CutScene_StartBody(world, cut);
-}
+static i32 CutScene_Start(WORLDINFO_s *world, CUTINFO *cut, i32);
 
 static void LocatorFunction_Blaster(instNUGCUTSCENE_s *, NUGCUTLOCATORSYS_s *, instNUGCUTLOCATOR_s *,
                                              NUGCUTLOCATOR_s *locator, float frame, numtx_s *parent_mtx, int);
@@ -370,8 +360,6 @@ static CUTSYS *CutScenes_LoadFromList(NUGSCN *gscn1, NUGSCN *gscn2, i32 param1, 
     buf->addr = ALIGN(buf->addr + table_size * sys->count, 4);
     return sys;
 }
-
-typedef isize __attribute__((may_alias)) NuGCutWord;
 
 struct instNUGCUTSCENE_s;
 struct NUGCUTLOCATORSYS_s;
@@ -2413,7 +2401,10 @@ void CutScenes_Update(WORLDINFO_s *world, i32 paused) {
     }
 }
 
-static i32 CutScene_StartBody(WORLDINFO_s *world, CUTINFO *cut) {
+static i32 CutScene_Start(WORLDINFO_s *world, CUTINFO *cut, i32) {
+    if (cut == NULL || cut->instance == NULL) {
+        return 0;
+    }
     if (cut->music_handle != -1) {
         g_lastCutsceneTime = 0.0f;
         g_accumCutsceneTime = 0.0f;

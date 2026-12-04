@@ -53,6 +53,7 @@
 #include "nu2api/nu3d/nurndr.h"
 #include "legoapi/characters/motion/animlist.h"
 #include "legoapi/core/input/timer.h"
+#include "legoapi/core/input/qrand.h"
 #include "legoapi/render/core/SwipeDecalRenderer.h"
 #include "nu2api/nu3d/android/nugscn_android.h"
 #include "nu2api/nucore/nuapi.h"
@@ -163,6 +164,37 @@ setup_state:
 
 increment_index:
     object->field_0x1089 = current_index + 1;
+}
+
+void SetHeadTarget(GameObject_s *object, NUVEC *position, i8 priority, f32 time, f32 minimum_delay, f32 maximum_delay) {
+    if (position != NULL) {
+        if (object->head_target == NULL ||
+            (position != object->head_target && object->head_target_priority <= priority)) {
+            i32 random = qrand();
+            f32 fraction = static_cast<f32>(random) * 1.5259022e-05f;
+            object->head_target = position;
+            object->head_target_priority = priority;
+            f32 delay = maximum_delay * fraction + (1.0f - fraction) * minimum_delay;
+            object->head_target_timer = time + delay;
+            object->head_target_delay = delay;
+        }
+        object->head_target_position = *object->head_target;
+    } else {
+        object->head_target = NULL;
+        object->head_target_priority = 0;
+        object->head_target_timer = 0.0f;
+        object->head_target_delay = 0.0f;
+    }
+}
+
+void SetObjAsHeadTarget(GameObject_s *object, GameObject_s *target, signed char, float, float, float) {
+    if (target != NULL && object != NULL && target->apiobj.character_data != NULL) {
+        i32 joint = target->apiobj.character_data->game_character->head_locator;
+        if (joint != -1)
+            SetHeadTarget(object, reinterpret_cast<NUVEC *>(&target->joint_matrices[joint].m30), 2, 1.0f, 0.0f, 0.0f);
+        else
+            SetHeadTarget(object, &target->apiobj.collision_position, 2, 1.0f, 0.0f, 0.0f);
+    }
 }
 
 void HeadMovement(GameObject_s *object) {

@@ -64,9 +64,7 @@ extern "C++" float FRAMETIME;
 // Static grabber victim-pos helper. Moved from gizmisc_stubs.cpp.
 
 extern ADDPART_s Default_ADDPART;
-// Retail only has the IPA-SRA clone of this function.
-static __attribute__((noinline, noclone)) void Grabber_Drop(GRABBER_s *grabber, NUVEC *previous_position)
-    __asm__("_ZL12Grabber_DropP9GRABBER_sP7nuvec_s.isra.4");
+static void Grabber_Drop(GRABBER_s *grabber, NUVEC *previous_position);
 
 // ===========================================================================
 // Episode bookkeeping
@@ -263,6 +261,8 @@ static void Grabber_SetVictimPos(GRABBER_s *grabber) {
     }
 }
 
+static const char *const direction_names[4] = {"pad_n", "pad_s", "pad_e", "pad_w"};
+
 void Grabber_Reset(WORLDINFO_s *world) {
     GRABBER_s *g = world->grabber;
     if (g == NULL)
@@ -275,34 +275,15 @@ void Grabber_Reset(WORLDINFO_s *world) {
         Grab_grabber->action_switch = NULL;
     if (Grab_grabber->action_switch && !Grab_grabber->action_switch->anim_set)
         Grab_grabber->action_switch = NULL;
-    handle = GizmoFindByName(world->gizmo_sys, obstacle_gizmotype_id, (char *)"pad_n");
-    if (handle)
-        Grab_grabber->direction_switches[0] = (GIZOBSTACLE_s *)handle->object;
-    else
-        Grab_grabber->direction_switches[0] = NULL;
-    if (Grab_grabber->direction_switches[0] && !Grab_grabber->direction_switches[0]->anim_set)
-        Grab_grabber->direction_switches[0] = NULL;
-    handle = GizmoFindByName(world->gizmo_sys, obstacle_gizmotype_id, (char *)"pad_s");
-    if (handle)
-        Grab_grabber->direction_switches[1] = (GIZOBSTACLE_s *)handle->object;
-    else
-        Grab_grabber->direction_switches[1] = NULL;
-    if (Grab_grabber->direction_switches[1] && !Grab_grabber->direction_switches[1]->anim_set)
-        Grab_grabber->direction_switches[1] = NULL;
-    handle = GizmoFindByName(world->gizmo_sys, obstacle_gizmotype_id, (char *)"pad_e");
-    if (handle)
-        Grab_grabber->direction_switches[2] = (GIZOBSTACLE_s *)handle->object;
-    else
-        Grab_grabber->direction_switches[2] = NULL;
-    if (Grab_grabber->direction_switches[2] && !Grab_grabber->direction_switches[2]->anim_set)
-        Grab_grabber->direction_switches[2] = NULL;
-    handle = GizmoFindByName(world->gizmo_sys, obstacle_gizmotype_id, (char *)"pad_w");
-    if (handle)
-        Grab_grabber->direction_switches[3] = (GIZOBSTACLE_s *)handle->object;
-    else
-        Grab_grabber->direction_switches[3] = NULL;
-    if (Grab_grabber->direction_switches[3] && !Grab_grabber->direction_switches[3]->anim_set)
-        Grab_grabber->direction_switches[3] = NULL;
+    for (i32 i = 0; i < 4; i++) {
+        handle = GizmoFindByName(world->gizmo_sys, obstacle_gizmotype_id, (char *)direction_names[i]);
+        if (handle)
+            Grab_grabber->direction_switches[i] = (GIZOBSTACLE_s *)handle->object;
+        else
+            Grab_grabber->direction_switches[i] = NULL;
+        if (Grab_grabber->direction_switches[i] && !Grab_grabber->direction_switches[i]->anim_set)
+            Grab_grabber->direction_switches[i] = NULL;
+    }
     LEVEL_PROGRESS_s *progress = world->level_progress;
     g->grab_position.y = g->initial_position.y;
     f32 x, z;
@@ -337,10 +318,10 @@ void Grabber_Reset(WORLDINFO_s *world) {
         if ((u32)surface <= 31 && (TerSurface[surface].flags & 0x200)) {
             g->shadow_height = height;
             FindAnglesZX(&ShadNorm, &g->shadow_z_angle, &g->shadow_x_angle);
-            if (TerSurface[surface].flags & 2)
-                g->floor_height = height;
-            else
+            if ((TerSurface[surface].flags & 2) == 0)
                 g->floor_height = 2000000.0f;
+            else
+                g->floor_height = height;
         }
     }
     g->grab_matrix_valid = 0;
@@ -397,6 +378,21 @@ static void Grabber_Drop(GRABBER_s *grabber, NUVEC *previous_position) {
 
 static bool Grabber_SwitchActive(GIZOBSTACLE_s *button) {
     return button != NULL && (button->progress_flags & 2) && button->anim_set->state == 2;
+}
+
+static bool Grabber_IsMoving(GRABBER_s *grabber) {
+    return grabber->target_velocity.x != 0.0f || grabber->target_velocity.y != 0.0f ||
+           grabber->target_velocity.z != 0.0f;
+}
+
+static bool Grabber_ActionSwitchReset(GRABBER_s *grabber) {
+    return grabber->switch_pending && grabber->action_switch && (grabber->action_switch->progress_flags & 2) &&
+           GameAnimSet_IsAnimationReset(grabber->action_switch->anim_set);
+}
+
+static bool Grabber_ActionSwitchPressed(GRABBER_s *grabber) {
+    return grabber->action_switch && (grabber->action_switch->progress_flags & 2) &&
+           !(grabber->action_switch->anim_set->flags & 1);
 }
 
 static void Grabber_GrabVictim(GameObject_s *victim) {
@@ -501,8 +497,7 @@ void Grabber_Update(WORLDINFO_s *world) {
     }
     i32 moved = 0;
     if (next.x != g->grab_position.x || next.y != g->grab_position.y || next.z != g->grab_position.z) {
-        if (world->current_level != JABBASPALACEB_LDATA &&
-            (g->target_velocity.x != 0.0f || g->target_velocity.y != 0.0f || g->target_velocity.z != 0.0f))
+        if (world->current_level != JABBASPALACEB_LDATA && Grabber_IsMoving(g))
             PlaySfx(const_cast<char *>(world->current_level == CLOUDCITYTRAPA_LDATA ? "CarbonFreezeCraneLp"
                                                                                     : "env_crane_mvt_lp"),
                     &g->grab_position);
@@ -518,8 +513,7 @@ void Grabber_Update(WORLDINFO_s *world) {
             FindAnglesZX(&ShadNorm, &g->shadow_z_angle, &g->shadow_x_angle);
             g->floor_height = (TerSurface[surface].flags & 2) ? height : 2000000.0f;
             g->grab_position = next;
-            if ((g->target_velocity.x != 0.0f || g->target_velocity.y != 0.0f || g->target_velocity.z != 0.0f) &&
-                !Cheat_PowerUpActive(-1)) {
+            if (Grabber_IsMoving(g) && !Cheat_PowerUpActive(-1)) {
                 i32 random = qrand();
                 f32 mag = NuVecMag(&g->velocity);
                 ConstantRumble(NULL, ((f32)random * 0.000015259021893143654f * 0.4f) * (mag / g->speed), 0.15f);
@@ -550,13 +544,11 @@ void Grabber_Update(WORLDINFO_s *world) {
     switch (g->state) {
         case 0:
             if (pad == NULL) {
-                if (g->switch_pending && g->action_switch && (g->action_switch->progress_flags & 2) &&
-                    (GameAnimSet_IsAnimationReset(g->action_switch->anim_set) != 0))
+                if (Grabber_ActionSwitchReset(g))
                     g->switch_pending = 0;
                 if (g->switch_pending)
                     break;
-                if (!g->action_switch || !(g->action_switch->progress_flags & 2) ||
-                    (g->action_switch->anim_set->flags & 1))
+                if (!Grabber_ActionSwitchPressed(g))
                     break;
             } else {
                 if (!(pad->buttons_pressed & (GAMEPAD_SPECIAL | GAMEPAD_ACTION)))
@@ -645,8 +637,7 @@ void Grabber_Update(WORLDINFO_s *world) {
             } else
                 g->stuck_timer = 0;
             if (!control) {
-                if (g->switch_pending && g->action_switch && (g->action_switch->progress_flags & 2) &&
-                    GameAnimSet_IsAnimationReset(g->action_switch->anim_set))
+                if (Grabber_ActionSwitchReset(g))
                     g->switch_pending = 0;
             }
             if (!g->victim && !g->carried_blowup) {
@@ -656,8 +647,7 @@ void Grabber_Update(WORLDINFO_s *world) {
             if (control) {
                 if (!(pad->buttons_pressed & (GAMEPAD_SPECIAL | GAMEPAD_ACTION)))
                     break;
-            } else if (g->switch_pending || !g->action_switch || !(g->action_switch->progress_flags & 2) ||
-                       (g->action_switch->anim_set->flags & 1))
+            } else if (g->switch_pending || !Grabber_ActionSwitchPressed(g))
                 break;
         opening:
             if (!(g->character_model && g->character_model->model_data_b[103])) {

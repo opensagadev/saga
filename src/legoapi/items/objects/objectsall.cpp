@@ -354,10 +354,9 @@ static void edpartInstanceFlagsMenu(eduimenu_s *menu, eduiitem_s *, u32);
 static void edpartInstanceScaleMenu(eduimenu_s *menu, eduiitem_s *, u32);
 static void edpartInstanceOrientMenu(eduimenu_s *menu, eduiitem_s *, u32);
 
-// Retail only keeps the IPA-SRA clone, which takes just the parent menu.
-static __attribute__((noinline, noclone)) void edpartPartIndexMenu(eduimenu_s *menu) __asm__("_ZL19edpartPartIndexMenuP10eduimenu_sP10eduiitem_sj.isra.12");
+static void edpartPartIndexMenu(eduimenu_s *menu, eduiitem_s *, u32);
 static void edpartDeleteInstanceOrphan(eduimenu_s *menu, eduiitem_s *item, u32);
-static __attribute__((noinline, noclone)) void edpartDebrisIndexMenu(eduimenu_s *menu) __asm__("_ZL21edpartDebrisIndexMenuP10eduimenu_sP10eduiitem_sj.isra.13");
+static void edpartDebrisIndexMenu(eduimenu_s *menu, eduiitem_s *, u32);
 static void edpartDeleteAllInstanceOrphans(eduimenu_s *menu, eduiitem_s *, u32);
 static void edpartDeleteAllInstanceDuplicates(eduimenu_s *menu, eduiitem_s *, u32);
 
@@ -2187,7 +2186,7 @@ static void edpartSoundIDMenu(eduimenu_s *menu, eduiitem_s *item, u32) {
     }
 }
 
-static void edpartPartIndexMenu(eduimenu_s *menu) {
+static void edpartPartIndexMenu(eduimenu_s *menu, eduiitem_s *, u32) {
     edpart_partindex_menu = eduiMenuCreate(70, 70, 250, 250, ed_fnt, edpartCancelPartIndexMenu, "Part Type");
     if (edpart_partindex_menu == NULL || edpart_nearest_type == NULL)
         return;
@@ -2215,15 +2214,15 @@ static void edpartPartIndexMenu(eduimenu_s *menu) {
 
 static void edpartLevelPartIndexMenu(eduimenu_s *menu, eduiitem_s *item, u32 value) {
     edpart_part_list = 1;
-    edpartPartIndexMenu(menu);
+    edpartPartIndexMenu(menu, item, value);
 }
 
 static void edpartGeneralPartIndexMenu(eduimenu_s *menu, eduiitem_s *item, u32 value) {
     edpart_part_list = 0;
-    edpartPartIndexMenu(menu);
+    edpartPartIndexMenu(menu, item, value);
 }
 
-static void edpartDebrisIndexMenu(eduimenu_s *menu) {
+static void edpartDebrisIndexMenu(eduimenu_s *menu, eduiitem_s *, u32) {
     edpart_debrisindex_menu = eduiMenuCreate(70, 70, 250, 250, ed_fnt, edpartCancelDebrisIndexMenu, "Debris Type");
     if (edpart_debrisindex_menu == NULL || edpart_nearest_type == NULL)
         return;
@@ -2268,12 +2267,12 @@ static void edpartDebrisIndexMenu(eduimenu_s *menu) {
 
 static void edpartLevelDebrisIndexMenu(eduimenu_s *menu, eduiitem_s *item, u32 value) {
     edpart_particle_list = 1;
-    edpartDebrisIndexMenu(menu);
+    edpartDebrisIndexMenu(menu, item, value);
 }
 
 static void edpartGeneralDebrisIndexMenu(eduimenu_s *menu, eduiitem_s *item, u32 value) {
     edpart_particle_list = 0;
-    edpartDebrisIndexMenu(menu);
+    edpartDebrisIndexMenu(menu, item, value);
 }
 
 static void edpartInstanceOrientMenu(eduimenu_s *menu, eduiitem_s *, u32) {
@@ -4049,17 +4048,8 @@ static void edpartFileLoadEffects(eduimenu_s *parent, eduiitem_s *, u32) {
     memset(part_page_used, 0, sizeof(i32) * 8);
     memset(part_page_on, 0, sizeof(i32) * 8);
     memset(part_scene, 0, sizeof(NUGSCN *) * 32);
-    typedef i32 ScenePageVector __attribute__((vector_size(16)));
-    ScenePageVector blank_pages = {-1, -1, -1, -1};
-    ScenePageVector *scene_pages = reinterpret_cast<ScenePageVector *>(part_scene_pageid);
-    scene_pages[0] = blank_pages;
-    scene_pages[1] = blank_pages;
-    scene_pages[2] = blank_pages;
-    scene_pages[3] = blank_pages;
-    scene_pages[4] = blank_pages;
-    scene_pages[5] = blank_pages;
-    scene_pages[6] = blank_pages;
-    scene_pages[7] = blank_pages;
+    for (i32 scene = 0; scene < 32; ++scene)
+        part_scene_pageid[scene] = -1;
     part_platimpactcnt = 0;
     char path[256];
     char general_directory[256], general_name[256], general_extension[256];

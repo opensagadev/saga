@@ -902,42 +902,43 @@ void DrawSubItemMenu2D() {
 
 static void Shop_DrawCharacter(shopitem_s *item, NUVEC *position, f32 scale_value, f32 ypush, u16 xrot, u16 yrot,
                                u16 zrot) {
-    if (!(!NuSpecialExistsFn(&iconback))) {
-        i32 top_shelf_character = 0;
-        if (item == &TopShelf[1]) {
-            top_shelf_character = 1;
-            item = &CharItems[static_cast<i32>(NuFmod(GameTimer.time_elapsed, static_cast<f32>(SHOPCHARCOUNT) * 0.2f) /
-                                               0.2f)];
-        }
+    if (!NuSpecialExistsFn(&iconback))
+        return;
 
-        const i32 character_id = static_cast<u16>(item->item_id);
-        const bool unlocked = CollectIDUnlocked(character_id) != NULL;
-        const i32 unavailable = !unlocked || item->unlocked != 1;
-        f32 alpha = 1.0f;
-        if (!CollectIDUnlocked(character_id))
-            alpha = 0.5f;
+    i32 top_shelf_character = 0;
+    if (item == &TopShelf[1]) {
+        top_shelf_character = 1;
+        item = &CharItems[static_cast<i32>(NuFmod(GameTimer.time_elapsed, static_cast<f32>(SHOPCHARCOUNT) * 0.2f) /
+                                           0.2f)];
+    }
 
-        NUVEC scale;
-        scale.x = scale.y = scale.z = scale_value;
-        NUMTX_ALIGNED16 matrix;
-        NuMtxSetScale(&matrix, &scale);
-        NuMtxRotateXInline(&matrix, xrot);
-        NuMtxRotateYInline(&matrix, yrot);
-        NuMtxRotateZInline(&matrix, zrot);
-        NuMtxTranslate(&matrix, position);
-        matrix.m31 += ypush;
+    const i32 character_id = static_cast<u16>(item->item_id);
+    const bool unlocked = CollectIDUnlocked(character_id) != NULL;
+    const i32 unavailable = !unlocked || item->unlocked != 1;
+    f32 alpha = 1.0f;
+    if (!CollectIDUnlocked(character_id))
+        alpha = 0.5f;
 
-        NuSpecialDrawAtAlpha(&iconback, &matrix, top_shelf_character ? 1.0f : alpha);
+    NUVEC scale;
+    scale.x = scale.y = scale.z = scale_value;
+    NUMTX_ALIGNED16 matrix;
+    NuMtxSetScale(&matrix, &scale);
+    NuMtxRotateXInline(&matrix, xrot);
+    NuMtxRotateYInline(&matrix, yrot);
+    NuMtxRotateZInline(&matrix, zrot);
+    NuMtxTranslate(&matrix, position);
+    matrix.m31 += ypush;
 
-        i32 icon_object_id = CDataList[character_id].field20_0x42;
-        if (icon_object_id != -1) {
-            if (unavailable != 0)
-                ++icon_object_id;
-            WORLDINFO_s *world = WORLD;
-            LEVEL_OBJECT_RUNTIME_s *icon = &world->lev_objs[icon_object_id];
-            if (icon->active != 0) {
-                NuSpecialDrawAtAlpha(&icon->special, &matrix, alpha);
-            }
+    NuSpecialDrawAtAlpha(&iconback, &matrix, top_shelf_character ? 1.0f : alpha);
+
+    i32 icon_object_id = CDataList[character_id].field20_0x42;
+    if (icon_object_id != -1) {
+        if (unavailable != 0)
+            ++icon_object_id;
+        WORLDINFO_s *world = WORLD;
+        LEVEL_OBJECT_RUNTIME_s *icon = &world->lev_objs[icon_object_id];
+        if (icon->active != 0) {
+            NuSpecialDrawAtAlpha(&icon->special, &matrix, alpha);
         }
     }
 }
@@ -947,8 +948,11 @@ i32 Shop_UpdateHint(HINT_s *hint) {
         player && NuVecXZDistSqr(&player->apiobj.position, &HubShopPos, NULL) < 1.0f) {
         if (hint->control_mode_ids[0] == 0x5ea) {
             for (i32 i = 0; i < ShopCollection.count_y && i < 100; ++i) {
-                if (CollectIDUnlocked(ShopCollection.list[i].id) && !Collection_Got(ShopCollection.list[i].id) &&
-                    Game.coins >= static_cast<u32>(ShopCollection.list[i].field3_0x4))
+                if (!CollectIDUnlocked(ShopCollection.list[i].id))
+                    continue;
+                if (Collection_Got(ShopCollection.list[i].id))
+                    continue;
+                if (Game.coins >= static_cast<u32>(ShopCollection.list[i].field3_0x4))
                     return 1;
             }
         } else if (hint->control_mode_ids[0] == 0x5eb) {
@@ -961,12 +965,13 @@ i32 Shop_UpdateHint(HINT_s *hint) {
             }
         } else if (hint->control_mode_ids[0] == 0x5ec) {
             if (SHOPGOLDBRICKS > 0) {
+                const u32 coins = Game.coins;
                 shopitem_s *item = BrickItems;
                 i32 time_required = 0;
                 for (i32 i = 0; i != SHOPGOLDBRICKS; ++i, time_required += 3600, ++item) {
                     if (!(static_cast<u64>((&Game.shop_gold_brick_purchased_bits)[i >> 5]) >> (i & 31) & 1) &&
                         !(static_cast<f32>(time_required) > Game.gameplay_seconds) &&
-                        Game.coins >= static_cast<u32>(item->price))
+                        coins >= static_cast<u32>(item->price))
                         return 1;
                 }
             }
@@ -1928,8 +1933,25 @@ void DrawArrow(nuhspecial_s *special, float scale_value) {
     }
 }
 
+static void Shop_DrawSpecial(nuhspecial_s *special, NUVEC *position, f32 scale_value, f32 y_push, u16 x_rot, u16 y_rot,
+                             u16 z_rot) {
+    if (NuSpecialExistsFn(special) == 1) {
+        NUANGVEC rotation;
+        rotation.y = y_rot;
+        rotation.x = x_rot;
+        rotation.z = z_rot;
+        NUMTX_ALIGNED16 matrix;
+        NuMtxSetRotateXYZVU0(&matrix, &rotation);
+        NUVEC scale;
+        scale.x = scale.y = scale.z = scale_value;
+        NuMtxScaleVU0(&matrix, &scale);
+        *reinterpret_cast<NUVEC *>(&matrix.m30) = *position;
+        matrix.m31 += y_push;
+        NuSpecialDrawAt(special, &matrix);
+    }
+}
+
 void DrawTopShelf(i32) {
-    NUMTX_ALIGNED16 item_matrix;
     NUMTX_ALIGNED16 brick_matrix;
     f32 alpha_scale = 1.0f;
     if (GetMenuID() == 13 && subitemselected == 0 && TestForController() == 0) {
@@ -1944,26 +1966,7 @@ void DrawTopShelf(i32) {
 
     Shop_DrawCharacter(&TopShelf[1], &ShelfPos[1], topscale[1] * alpha_scale, toppush[1] + 0.0f, 0, shelfang, 0);
 
-    const f32 item_push = toppush[2];
-    const f32 item_scale = topscale[2];
-    const u16 item_angle = shelfang;
-    if (NuSpecialExistsFn(&TopShelf[2].special) != 0) {
-        NUMTX &matrix = item_matrix;
-        const f32 scale_value = item_scale * alpha_scale;
-        NUANGVEC rotation;
-        rotation.y = item_angle;
-        rotation.x = 0;
-        rotation.z = 0;
-        NuMtxSetRotateXYZVU0(&matrix, &rotation);
-        NUVEC scale;
-        scale.x = scale.y = scale.z = scale_value;
-        NuMtxScaleVU0(&matrix, &scale);
-        matrix.m30 = ShelfPos[2].x;
-        matrix.m31 = ShelfPos[2].y;
-        matrix.m32 = ShelfPos[2].z;
-        matrix.m31 += item_push + 0.005f;
-        NuSpecialDrawAt(&TopShelf[2].special, &matrix);
-    }
+    Shop_DrawSpecial(&TopShelf[2].special, &ShelfPos[2], topscale[2] * alpha_scale, toppush[2] + 0.005f, 0, shelfang, 0);
 
     if (SHOPGOLDBRICKS > 0) {
         const f32 ypush = toppush[4];
@@ -2095,34 +2098,23 @@ void DrawSubItems() {
         f32 scale = item_scale * inoutscale;
         f32 ypush = normal_push;
         u16 rotation = 0;
-        switch (slot) {
-            case 0:
-                if (moveitems > 0)
-                    continue;
-                scale = item_scale * inoutscale * scaleoverride[0];
-                ypush = normal_push * scaleoverride[0];
-                break;
-            case 1:
-                if (moveitems > 0) {
-                    scale = item_scale * inoutscale * scaleoverride[0];
-                    ypush = normal_push * scaleoverride[0];
-                }
-                break;
-            case 2:
-                scale = item_scale * scale2 * inoutscale;
-                ypush = subpush[0];
-                break;
-            case 3:
-                if (pickedbing >= 0.0f)
-                    rotation = static_cast<i32>(-bing * 65536.0f);
-                scale = item_scale * scale3 * inoutscale;
-                scale += 0.5f * bing_scale;
-                ypush = subpush[1];
-                break;
-            case 4:
-                scale = item_scale * scale4 * inoutscale;
-                ypush = subpush[2];
-                break;
+        if (moveitems > 0 && slot == 0)
+            continue;
+        if (slot == (moveitems > 0 ? 1 : 0)) {
+            scale = item_scale * inoutscale * scaleoverride[0];
+            ypush = normal_push * scaleoverride[0];
+        } else if (slot == 2) {
+            scale = item_scale * scale2 * inoutscale;
+            ypush = subpush[0];
+        } else if (slot == 3) {
+            if (pickedbing >= 0.0f)
+                rotation = static_cast<i32>(-bing * 65536.0f);
+            scale = item_scale * scale3 * inoutscale;
+            scale += 0.5f * bing_scale;
+            ypush = subpush[1];
+        } else if (slot == 4) {
+            scale = item_scale * scale4 * inoutscale;
+            ypush = subpush[2];
         }
         if (!subitemselected)
             scale *= alpha;
