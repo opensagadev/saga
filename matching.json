@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.731186,
+    "fuzzy_match_percent": 86.76066,
     "total_code": "4722419",
     "matched_code": "786447",
     "matched_code_percent": 16.653479,
@@ -38767,7 +38767,7 @@
           "address": 4056128,
           "offset": 3166160,
           "size": 2948,
-          "match_percent": 57.78382
+          "match_percent": 87.74338
         },
         {
           "name": "SetAiRndrCullDistance",
@@ -38871,7 +38871,7 @@
           "address": 4063968,
           "offset": 3174000,
           "size": 393,
-          "match_percent": 28.642105
+          "match_percent": 65.48421
         },
         {
           "name": "_Z18areaEditor_ProcessP7nupad_s",
@@ -41015,7 +41015,7 @@
           "address": 4232752,
           "offset": 3342784,
           "size": 10501,
-          "match_percent": 48.68516
+          "match_percent": 52.151398
         },
         {
           "name": "creatureEditor_PathNodeDeleted",
