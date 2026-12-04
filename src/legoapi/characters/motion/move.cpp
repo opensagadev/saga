@@ -8151,7 +8151,7 @@ void GameObjectStuffAfterAnimation() {
                                               range * range, 0, 1, 0, -1);
             PART_s *created = AddPart(&part);
             if (created != NULL)
-                created->force_flags = ObjHitObj_Flags(object);
+                created->force_flags = static_cast<u16>(ObjHitObj_Flags(object));
         }
         if ((object->movement_runtime_flags & 0x40) != 0)
             ThermalDetonator_Throw(object);
