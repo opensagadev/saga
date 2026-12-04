@@ -3494,34 +3494,45 @@ static void *CreateCreature(i32 type, nuvec_s *position, i32 angle) {
         return nullptr;
     }
     CreatureEditorRecord *creature = (CreatureEditorRecord *)NuLinkedListGetHead(&aieditor->free_creatures);
-    if (creature == nullptr) {
-        return nullptr;
-    }
-    NuLinkedListRemove(&aieditor->free_creatures, &creature->link);
-    NuLinkedListAppend(&aieditor->creatures, &creature->link);
-    creature->character_type = type;
-    creature->set = 0;
-    creature->group_count = default_ngroup;
-    creature->across_count = default_nacross;
-    creature->x_spacing = default_xspacing;
-    creature->z_spacing = default_zspacing;
-    creature->stagger_start = default_stagger_start;
-    creature->view_distance = GetViewRangeFn != nullptr ? GetViewRangeFn(type) : 1.0f;
-    creature->hear_distance = GetHearDistanceFn != nullptr ? GetHearDistanceFn(type) : 1.0f;
-    creature->max_view_height = GetMaxViewHeightFn != nullptr ? GetMaxViewHeightFn(type) : 1.0f;
-    if (GetMinViewHeightFn != nullptr) {
-        creature->negative_min_view_height = GetMinViewHeightFn(type);
-    } else {
-        creature->negative_min_view_height = 1.0f;
-    }
-    creature->difficulty = default_activate_difficulty;
-    creature->min_respawns = default_min_n_respawns;
-    creature->max_respawns = default_max_n_respawns;
-    creature->min_respawn_time = default_min_t_respawn;
-    creature->max_respawn_time = default_max_t_respawn;
-    if (position != nullptr) {
-        creature->position = *position;
-        creature->angle = angle;
+    if (creature != nullptr) {
+        NuLinkedListRemove(&aieditor->free_creatures, &creature->link);
+        NuLinkedListAppend(&aieditor->creatures, &creature->link);
+        creature->character_type = type;
+        creature->set = 0;
+        creature->group_count = default_ngroup;
+        creature->across_count = default_nacross;
+        creature->x_spacing = default_xspacing;
+        creature->z_spacing = default_zspacing;
+        creature->stagger_start = default_stagger_start;
+        if (GetViewRangeFn != nullptr) {
+            creature->view_distance = GetViewRangeFn(type);
+        } else {
+            creature->view_distance = 1.0f;
+        }
+        if (GetHearDistanceFn != nullptr) {
+            creature->hear_distance = GetHearDistanceFn(type);
+        } else {
+            creature->hear_distance = 1.0f;
+        }
+        if (GetMaxViewHeightFn != nullptr) {
+            creature->max_view_height = GetMaxViewHeightFn(type);
+        } else {
+            creature->max_view_height = 1.0f;
+        }
+        if (GetMinViewHeightFn != nullptr) {
+            creature->negative_min_view_height = GetMinViewHeightFn(type);
+        } else {
+            creature->negative_min_view_height = 1.0f;
+        }
+        creature->difficulty = default_activate_difficulty;
+        creature->min_respawns = default_min_n_respawns;
+        creature->max_respawns = default_max_n_respawns;
+        creature->min_respawn_time = default_min_t_respawn;
+        creature->max_respawn_time = default_max_t_respawn;
+        if (position != nullptr) {
+            creature->position = *position;
+            creature->angle = angle;
+        }
     }
     return creature;
 }
