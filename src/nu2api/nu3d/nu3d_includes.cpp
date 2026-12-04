@@ -10441,8 +10441,11 @@ extern "C" void NuTexAnimEnvProc(nutexanimenv_s *env) {
             }
         }
     }
-    if ((env->wait_remaining != 0) && (env->wait_remaining -= nta_iframetime) > 0)
-        return;
+    if (env->wait_remaining != 0) {
+        env->wait_remaining -= nta_iframetime;
+        if (env->wait_remaining > 0)
+            return;
+    }
     for (;;) {
         switch (static_cast<u16>(program->instructions[env->instruction_index])) {
             // Each texture opcode commits the material and yields.
