@@ -2852,7 +2852,7 @@ void TerrainPlayer(GameObject_s *object) {
             bool stopped_without_terrain = false;
             if (floor_height != 2000000.0f) {
                 object->field_0xe20 |= 2;
-                if ((api.flags_low & 4) == 0) {
+                if (perform_motion) {
                     const f32 bottom_offset = api.field_0xa8 * object->character_bottom;
                     const f32 top = object->character_top * api.field_0xa8 + api.position.y;
                     const f32 bottom = api.position.y + bottom_offset;
