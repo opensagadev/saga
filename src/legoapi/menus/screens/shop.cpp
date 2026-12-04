@@ -906,6 +906,8 @@ static void Shop_DrawCharacter(shopitem_s *item, NUVEC *position, f32 scale_valu
     if (!NuSpecialExistsFn(&iconback))
         return;
 
+    NUVEC scale;
+    scale.x = scale.y = scale.z = scale_value;
     i32 top_shelf_character = 0;
     if (item == &TopShelf[1]) {
         top_shelf_character = 1;
@@ -1913,6 +1915,8 @@ void DrawCodeMenu3D() {
 }
 
 void DrawQuestion(nuvec_s *position, float scale_value, float y_push) {
+    NUVEC scale;
+    scale.x = scale.y = scale.z = scale_value;
     if (position && NuSpecialExistsFn(&question)) {
         NUMTXVU0 matrix;
         NuMtxSetIdentity(&matrix.mtx);
@@ -1969,9 +1973,10 @@ void DrawTopShelf(i32) {
 
     Shop_DrawSpecial(&TopShelf[2].special, &ShelfPos[2], topscale[2] * alpha_scale, toppush[2] + 0.005f, 0, shelfang, 0);
 
+    const f32 scale_value = topscale[4] * alpha_scale;
+    NUVEC scale = {scale_value, scale_value, scale_value};
     if (SHOPGOLDBRICKS > 0) {
         const f32 ypush = toppush[4];
-        f32 scale_value = topscale[4];
         const u16 angle = shelfang;
         if (NuSpecialExistsFn(&TopShelf[4].special) != 0) {
             scale_value *= alpha_scale;

@@ -1762,6 +1762,8 @@ i32 Draw3DObjectAlpha(WORLDINFO_s *world, i32 object_index, nuvec_s *position, u
     if (world == NULL) {
         return 1;
     }
+    NUVEC scale = {scale_x, scale_y, scale_z};
+    NUMTX matrix;
     if (world->lev_objs[object_index].active != 0 && (scale_x != 0.0f || scale_y != 0.0f || scale_z != 0.0f)) {
         NUVEC scale = {scale_x, scale_y, scale_z};
         NUMTXVU0 matrix;
@@ -1784,6 +1786,8 @@ i32 Draw3DObject(WORLDINFO_s *world, i32 object_index, nuvec_s *position, u16 x_
     if (world == NULL) {
         return 1;
     }
+    NUVEC scale = {scale_x, scale_y, scale_z};
+    NUMTX matrix;
     if (world->lev_objs[object_index].active != 0 && (scale_x != 0.0f || scale_y != 0.0f || scale_z != 0.0f)) {
         NUVEC scale = {scale_x, scale_y, scale_z};
         NUMTXVU0 matrix;
@@ -1814,6 +1818,8 @@ i32 Draw3DObjectMtx(WORLDINFO_s *world, i32 object_index, numtx_s *mtx) {
 
 i32 DrawPanel3DObject(float x, float y, float z, float scale_x, float scale_y, float scale_z, u16 rotate_x,
                       u16 rotate_y, u16 rotate_z, nuhspecial_s *special, i32 rotate_order, float alpha) {
+    NUVEC scale = {scale_x / CameraZoom, scale_y / CameraZoom, scale_z / CameraZoom};
+    NUMTX matrix;
     if (alpha > 0.0f && special != NULL && NuSpecialExistsFn(special) != 0 &&
         (scale_y != 0.0f || scale_x != 0.0f || scale_z != 0.0f)) {
         NUVEC scale = {scale_x / CameraZoom, scale_y / CameraZoom, scale_z / CameraZoom};
@@ -1831,6 +1837,8 @@ i32 DrawPanel3DObject(float x, float y, float z, float scale_x, float scale_y, f
 
 i32 DrawPanel3DObjectNoAlpha(float x, float y, float z, float scale_x, float scale_y, float scale_z, u16 rotate_x,
                              u16 rotate_y, u16 rotate_z, nuhspecial_s *special, i32 rotate_order) {
+    NUVEC scale = {scale_x / CameraZoom, scale_y / CameraZoom, scale_z / CameraZoom};
+    NUMTX matrix;
     if (special != NULL && NuSpecialExistsFn(special) != 0 && (scale_y != 0.0f || scale_x != 0.0f || scale_z != 0.0f)) {
         NUVEC scale = {scale_x / CameraZoom, scale_y / CameraZoom, scale_z / CameraZoom};
         NUMTXVU0 matrix;

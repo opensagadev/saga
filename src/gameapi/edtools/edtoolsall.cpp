@@ -248,18 +248,6 @@ inline void EdClassObjectNameControl::operator delete(void *memory) {
 inline EdSubSystem::~EdSubSystem() {
 }
 
-__attribute__((weak)) void EdSubSystem::SubInitialise(variptr_u &, variptr_u &, i32) {
-}
-
-__attribute__((weak)) void EdSubSystem::SubReset() {
-}
-
-__attribute__((weak)) void EdSubSystem::SubProcess(float) {
-}
-
-__attribute__((weak)) void EdSubSystem::SubRender() {
-}
-
 SAGA_HOST_LINKABLE_DTOR
 EdControl::~EdControl() {
 }
@@ -389,8 +377,8 @@ extern "C" {
 // Particle list editor subsystem stubs (static, internal linkage).
 
 extern "C" {
-    __attribute__((visibility("hidden"))) void tpentOnEnter(eduimenu_s *, eduiitem_s *, u32);
-    __attribute__((visibility("hidden"))) void tpentPropOnEnter(eduimenu_s *, eduiitem_s *, u32);
+    static void tpentOnEnter(eduimenu_s *, eduiitem_s *, u32);
+    static void tpentPropOnEnter(eduimenu_s *, eduiitem_s *, u32);
 }
 
 // The editor's draw helpers evaluate their arguments even during layout-only
@@ -743,10 +731,9 @@ static void eduicbSelectDirectoryExit(eduimenu_s *menu, eduiitem_s *, u32);
 
 // Text-picker commit callbacks. Retail keeps them unmangled and local.
 extern "C" {
-    __attribute__((visibility("hidden"))) void tpentOnEnter(eduimenu_s *menu, eduiitem_s *item, unsigned int buttons);
+    static void tpentOnEnter(eduimenu_s *menu, eduiitem_s *item, unsigned int buttons);
 
-    __attribute__((visibility("hidden"))) void tpentPropOnEnter(eduimenu_s *menu, eduiitem_s *item,
-                                                                unsigned int buttons);
+    static void tpentPropOnEnter(eduimenu_s *menu, eduiitem_s *item, unsigned int buttons);
 }
 
 extern f32 HUB_EPISODETITLEY;
@@ -4917,8 +4904,7 @@ extern "C" {
         eduiMenuDestroy(menu);
     }
 
-    __attribute__((visibility("hidden"))) void tpentPropOnEnter(eduimenu_s *menu, eduiitem_s *item,
-                                                                unsigned int buttons) {
+    static void tpentPropOnEnter(eduimenu_s *menu, eduiitem_s *item, unsigned int buttons) {
         void *original = *(void **)((char *)item + 0x0c);
         NuStrCpy(*(char **)((char *)original + 0x64), (char *)item + 0x4c);
         void (*callback)(void *, void *, unsigned int) =
@@ -4932,7 +4918,7 @@ extern "C" {
             eduiSetActiveMenu(parent);
     }
 
-    __attribute__((visibility("hidden"))) void tpentOnEnter(eduimenu_s *menu, eduiitem_s *item, unsigned int buttons) {
+    static void tpentOnEnter(eduimenu_s *menu, eduiitem_s *item, unsigned int buttons) {
         void *original = *(void **)((char *)item + 0x0c);
         NuStrCpy((char *)original + 0x4c, (char *)item + 0x4c);
         void (*callback)(void *, void *, unsigned int) =

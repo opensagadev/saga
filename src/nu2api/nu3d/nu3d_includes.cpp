@@ -290,10 +290,11 @@ static const VuVec halfUnitCube[8] = {
 };
 
 template <typename T> struct LightObjectPool {
-    struct Slot {
+    union Slot {
         // Construction is explicit; reserving the pool must not construct every light.
-        // Slots are rounded up to 16 bytes so every object starts on a vector boundary.
-        u8 storage[(sizeof(T) + 15) & ~15];
+        u8 storage[sizeof(T)];
+        // Objects hold SIMD data, so every slot starts on a quadword boundary.
+        NUQWORD alignment;
     } slots[8];
     i8 occupied;
     i32 next;
@@ -325,11 +326,9 @@ template <typename T> struct LightObjectPool {
 static LightObjectPool<NuDynamicLight> dynamicLightPool;
 static LightObjectPool<NURNDRSTATE> rndrStatePool;
 static LightObjectPool<NUDISPLAYLISTITEM> dlistItemPool;
-// Retail reserves 16144, 144 and 528 bytes: its pools were 16-byte aligned,
-// so each ends with 8 bytes of tail padding that this layout does not have.
-DECOMP_ASSERT(sizeof(dynamicLightPool) == 16136, "Dynamic light pool size");
-DECOMP_ASSERT(sizeof(dlistItemPool) == 136, "Dynamic light list item pool size");
-DECOMP_ASSERT(sizeof(rndrStatePool) == 520, "Dynamic light render state pool size");
+DECOMP_ASSERT(sizeof(dynamicLightPool) == 16144, "Dynamic light pool size");
+DECOMP_ASSERT(sizeof(dlistItemPool) == 144, "Dynamic light list item pool size");
+DECOMP_ASSERT(sizeof(rndrStatePool) == 528, "Dynamic light render state pool size");
 
 const NuVec NuVec::vnull(0, 0, 0);
 const NuVec NuVec::vx(1, 0, 0);
@@ -20003,7 +20002,7 @@ extern "C" {
                 part_index = 0;
                 render_count = 1;
             }
-            NUMTX *skin_matrices = NULL;
+            NUMTX *skin_matrices;
             if (object->render_parts[part_index].smooth_skin_special != NULL ||
                 object->render_parts[part_index].alternate_smooth_skin_special != NULL) {
                 display_list_buffer->addr = ALIGN(ALIGN(display_list_buffer->addr, 0x10), 0x80);

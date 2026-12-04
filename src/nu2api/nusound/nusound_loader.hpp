@@ -89,8 +89,8 @@ class NuSoundLoader {
     virtual u64 ReadData(void *buffer, u64 size);
 };
 
-// 18-byte canonical WAV fmt header; overlays the head of the stream desc
-// (ReadRIFFHeaderChunk reads it straight into the desc fields).
+// Canonical WAV fmt header; overlays the head of the stream desc
+// (ReadRIFFHeaderChunk reads its 18 on-disk bytes straight into the desc fields).
 struct FileHeaderWAV {
     u16 format;
     u16 num_channels;
@@ -99,9 +99,11 @@ struct FileHeaderWAV {
     u16 block_size;
     u16 bits_per_channel;
     u16 extended_size;
-} __attribute__((packed));
+};
 
-DECOMP_ASSERT(sizeof(FileHeaderWAV) == 0x12, "FileHeaderWAV size");
+// Size of the fmt chunk as stored on disk (the struct itself pads to 20 bytes).
+#define FILEHEADERWAV_DISK_SIZE 18
+DECOMP_ASSERT(offsetof(FileHeaderWAV, extended_size) + sizeof(u16) == FILEHEADERWAV_DISK_SIZE, "FileHeaderWAV size");
 
 struct FileHeaderOGG;
 
@@ -115,7 +117,7 @@ template <typename Header, i32 HeaderSize> class NuSoundFileStreamDesc : public 
 
 // Stream desc for WAV / MIB files: raw PCM, encoded and decoded format are
 // identical, so these sources never need a decoder.
-class NuSoundHeaderWAV : public NuSoundFileStreamDesc<FileHeaderWAV, 18> {
+class NuSoundHeaderWAV : public NuSoundFileStreamDesc<FileHeaderWAV, FILEHEADERWAV_DISK_SIZE> {
   public:
     u16 format_id;
     u16 num_channels;

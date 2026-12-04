@@ -2583,11 +2583,12 @@ extern "C" {
                               i32 joint_override_count, i32 paused, f32 frame_time, NUMTX *output_matrices,
                               void (*footprint_callback)(void *, GameObject_s *, i32, i32),
                               APIDEBRISSYS_s *debris_sys) {
+        i32 result = 0;
+        void **dwa;
+        i32 evaluate_only = 0;
         drawcharactermodel_locatorsupdated = 0;
         if (model == NULL)
             return 0;
-        i32 result = 0;
-        i32 evaluate_only = 0;
         if (animation != NULL) {
             if (animation->frame != 0xffff) {
                 if (animation->requested_animation >= 0 && animation->requested_animation < apicharsys->model_id_capacity &&
@@ -2631,7 +2632,8 @@ extern "C" {
                     evaluate_only = 1;
             }
         }
-        if (model->hierarchy == NULL || matrix == NULL)
+        dwa = NULL;
+        if (matrix == NULL)
             goto cleanup;
 
         {
@@ -2649,11 +2651,10 @@ extern "C" {
                 NuHGobjRestrictEvaluation(model->hierarchy);
 
             i16 render_indices[32];
-            const i32 render_count = MakeLayerList != NULL ? MakeLayerList(model, render_indices, flags) : 0;
+            const i32 render_count = MakeLayerList(model, render_indices, flags);
             if (render_count <= 0)
                 goto cleanup;
 
-            void **dwa = NULL;
             if (evaluate_only == 0 && animation != NULL && drawcharactermodel_nobsa == 0 &&
                 drawcharactermodel_restpose == 0) {
                 if (animation->blending != 0 && animation->blend_animation_a >= 0 &&
