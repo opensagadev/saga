@@ -932,6 +932,7 @@ extern "C" {
     static i32 eduicbProcessSlider(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad) {
         static i32 rep_timer = 30;
         static f32 accel = 1.0f;
+        static f32 dynascale;
         edui_slider_s *slider = static_cast<edui_slider_s *>(item);
         if ((pad->digital_buttons & 0x0c) == 0x0c) {
             f32 value;
@@ -988,6 +989,7 @@ extern "C" {
         } else {
             rep_timer = 30;
             accel = 1.0f;
+            dynascale = 1.627604291343232e-7f;
         }
         return 0;
     }
@@ -3666,7 +3668,7 @@ extern "C" {
                     char text[512];
                     NuStrCpy(format, item->text);
                     NuStrCat(format, slider->format);
-                    sprintf(text, format, 0, 0x80000000);
+                    sprintf(text, format, -0.0f);
                     item_text_width = static_cast<i32>(NuQFntPrintLenU(edui_font, text)) >> 4;
                     break;
                 }
