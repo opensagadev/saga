@@ -2203,17 +2203,17 @@ void RetakeE_Init(WORLDINFO_s *world) {
     // obstacle3 shifts specials -0.5 on z, obstacle12 +0.5, and 12/11/13
     // copy the last obstacle3 position.
     GIZOBSTACLE_s *obs;
-    GIZOBSTACLENODE_s *n;
+    GAMEANIMOBJ_s *object;
     struct nuvec_s *pos;
 
     obs = GizObstacle_FindByName(world->giz_obstacle_sys, "obstacle3");
     if (obs != NULL) {
-        n = (GIZOBSTACLENODE_s *)((GIZOBSTACLENODE_s *)obs->anim_set)->field_0x18;
-        while (n != NULL) {
-            pos = NuSpecialGetPos(&n->special);
+        object = obs->anim_set->objects;
+        while (object != NULL) {
+            pos = NuSpecialGetPos(&object->special);
             pos->z -= 0.5f;
             GizObstacle_EvalAveragePosAndRadius(obs, 2);
-            n = (GIZOBSTACLENODE_s *)n->next;
+            object = object->next;
             obs->field_0x18 = pos->z;
             obs->field_0x24 = pos->z;
             obs->auto_return_delay = 15.0f;
@@ -2222,12 +2222,12 @@ void RetakeE_Init(WORLDINFO_s *world) {
 
     obs = GizObstacle_FindByName(world->giz_obstacle_sys, "obstacle12");
     if (obs != NULL) {
-        n = (GIZOBSTACLENODE_s *)((GIZOBSTACLENODE_s *)obs->anim_set)->field_0x18;
-        while (n != NULL) {
-            NUVEC *shift_pos = NuSpecialGetPos(&n->special);
+        object = obs->anim_set->objects;
+        while (object != NULL) {
+            NUVEC *shift_pos = NuSpecialGetPos(&object->special);
             shift_pos->z += 0.5f;
             GizObstacle_EvalAveragePosAndRadius(obs, 2);
-            n = (GIZOBSTACLENODE_s *)n->next;
+            object = object->next;
             obs->field_0x18 = shift_pos->z;
             obs->secondary_position = *pos;
             obs->auto_return_delay = 15.0f;
@@ -2236,9 +2236,9 @@ void RetakeE_Init(WORLDINFO_s *world) {
 
     obs = GizObstacle_FindByName(world->giz_obstacle_sys, "obstacle11");
     if (obs != NULL) {
-        n = (GIZOBSTACLENODE_s *)((GIZOBSTACLENODE_s *)obs->anim_set)->field_0x18;
-        while (n != NULL) {
-            n = (GIZOBSTACLENODE_s *)n->next;
+        object = obs->anim_set->objects;
+        while (object != NULL) {
+            object = object->next;
             obs->secondary_position = *pos;
             obs->auto_return_delay = 15.0f;
         }
@@ -2246,9 +2246,9 @@ void RetakeE_Init(WORLDINFO_s *world) {
 
     obs = GizObstacle_FindByName(world->giz_obstacle_sys, "obstacle13");
     if (obs != NULL) {
-        n = (GIZOBSTACLENODE_s *)((GIZOBSTACLENODE_s *)obs->anim_set)->field_0x18;
-        while (n != NULL) {
-            n = (GIZOBSTACLENODE_s *)n->next;
+        object = obs->anim_set->objects;
+        while (object != NULL) {
+            object = object->next;
             obs->secondary_position = *pos;
             obs->auto_return_delay = 15.0f;
         }

@@ -4669,14 +4669,6 @@ struct GIZOBSTACLESYS_s {
 };
 DECOMP_ASSERT(sizeof(GIZOBSTACLESYS_s) == 0x14, "GIZOBSTACLESYS_s ABI");
 
-// Node in the obstacle linked list (field_0x34 → field_0x18 chain).
-struct GIZOBSTACLENODE_s {
-    void *next;    // 0x00
-    void *special; // 0x04
-    char pad_0x08[0x18 - 0x08];
-    void *field_0x18; // 0x18
-};
-
 enum GIZPANEL_FLAGS : u8 {
     GIZPANEL_FLAG_STATE = 1 << 1,
     GIZPANEL_FLAG_VISIBLE = 1 << 2,
