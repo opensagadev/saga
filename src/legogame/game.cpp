@@ -973,14 +973,11 @@ static i32 FindSlamOrigin_UseCPos(GameObject_s *object) {
 }
 
 static i32 MatrixReflection_CanOverride() {
-    i32 result = 1;
-    if (WORLD->current_level == DEATHSTARESCAPEA_LDATA) {
-        const i8 sock = GameCam->sock_position.location.sock;
-        if (sock != 0) {
-            result = sock == 3;
-        }
+    if (WORLD->current_level == DEATHSTARESCAPEA_LDATA && GameCam->sock_position.location.sock != 0 &&
+        GameCam->sock_position.location.sock != 3) {
+        return 0;
     }
-    return result;
+    return 1;
 }
 
 static i32 CutScenePlayer_Accept(CUTSCENEPLAYERCLIP *) {
