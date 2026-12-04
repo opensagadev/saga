@@ -787,38 +787,6 @@ static i32 IsAFallAnim(i32 animation) {
     return animation == 0x74;
 }
 
-void SetHeadTarget(GameObject_s *object, NUVEC *position, i8 priority, f32 time, f32 minimum_delay, f32 maximum_delay) {
-    if (position != NULL) {
-        if (object->head_target == NULL ||
-            (position != object->head_target && object->head_target_priority <= priority)) {
-            i32 random = qrand();
-            f32 fraction = static_cast<f32>(random) * 1.5259022e-05f;
-            object->head_target = position;
-            object->head_target_priority = priority;
-            f32 delay = maximum_delay * fraction + (1.0f - fraction) * minimum_delay;
-            object->head_target_timer = time + delay;
-            object->head_target_delay = delay;
-        }
-        object->head_target_position = *object->head_target;
-    } else {
-        object->head_target = NULL;
-        object->head_target_priority = 0;
-        object->head_target_timer = 0.0f;
-        object->head_target_delay = 0.0f;
-    }
-}
-
-void SetObjAsHeadTarget(GameObject_s *object, GameObject_s *target, signed char, float, float, float) {
-    if (target != NULL && object != NULL && target->apiobj.character_data != NULL) {
-        i32 joint = GetGameCharacterData(target)->head_locator;
-        if (joint != -1)
-            SetHeadTarget(object, reinterpret_cast<NUVEC *>(&target->joint_matrices[joint].m30), 2, 1.0f, 0.0f, 0.0f);
-        else
-            SetHeadTarget(object, &target->apiobj.collision_position, 2, 1.0f, 0.0f, 0.0f);
-    }
-}
-
-
 static AWKWARDSHAPESPHERE_s AwkwardShapeSphere[] = {
     {&id_RANCOR, 4, 0, 0.3f},    {&id_DEWBACK, 1, 1, 0.2f},  {&id_DEWBACK, 2, 0, 0.125f}, {&id_DEWBACK, 3, 0, 0.1f},
     {&id_DEWBACK, 4, 0, 0.075f}, {&id_BIGGUN, 3, 0, 0.175f}, {&id_BIGGUN, 4, 0, 0.175f},  {&id_BIGGUN, 5, 0, 0.175f},
