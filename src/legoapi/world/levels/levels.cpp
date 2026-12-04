@@ -434,7 +434,7 @@ u16 TargetDeg_Far;
 i32 FreePlayModelCount = 0;
 i32 FreePlayResidentCount = 0;
 i32 FreePlayBonusCount = 0;
-APICHARACTERMODELLIST_s FreePlayModelList[52] = {0};
+APICHARACTERMODELLIST_s FreePlayModelList[49] = {0};
 f32 TitlesAlpha = 0.0f;
 void *LevelProgressData = NULL;
 i32 LevDeaths = 0;
