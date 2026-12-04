@@ -113,17 +113,8 @@ anakin_door_setup_s DoorSetupList[15] = {
     {"", NULL, 0.0f, 0.0f, 0, {}, {0.0f, 0.0f, 0.0f}, 0.0f, 0.0f},
 };
 
-#if defined(__i386__)
-#define CHRIS_REGPARM1 __attribute__((regparm(1)))
-#else
-#define CHRIS_REGPARM1
-#endif
-// Debug draw of a flight spline: the sampled curve, its roll axis at every
-// sample and the roll axis at every control point.  Retail only keeps the
-// clone with the four colours propagated (centre line, two axis halves and
-// the control-point marker), and nothing calls it.
-static __used__ __attribute__((noinline, noclone)) CHRIS_REGPARM1 void FlightSpline_Draw(flightspline_s *spline)
-    __asm__("_ZL17FlightSpline_DrawP14flightspline_siiii.constprop.39");
+// Debug overlay switch for the flight splines; never enabled in the shipped game.
+static i32 debug_draw_flight_splines;
 
 static void DrawStarFighter(starfighter_s *starfighter);
 
@@ -617,8 +608,11 @@ void CalcSplinePoint(flightspline_s *spline, _vuv_s *result, float along) {
                 0.5f;
 }
 
-static void FlightSpline_Draw(flightspline_s *spline) {
-    _vuv_s points[512] __attribute__((aligned(16)));
+// Debug draw of a flight spline: the sampled curve, its roll axis at every
+// sample and the roll axis at every control point.
+static void FlightSpline_Draw(flightspline_s *spline, i32 line_colour, i32 up_colour, i32 down_colour,
+                              i32 control_colour) {
+    _vuv_s points[512];
     _vuv_s direction;
     _vuv_s axis;
     _vuv_s plus;
@@ -636,7 +630,7 @@ static void FlightSpline_Draw(flightspline_s *spline) {
     for (i32 i = 1; i < count; ++i) {
         _vuv_s *cur = &points[i];
         _vuv_s *prev = &points[i - 1];
-        DrawLine_Now(cur, prev, 0xffffff, 1);
+        DrawLine_Now(cur, prev, line_colour, 1);
         direction.x = cur->x - prev->x;
         direction.y = cur->y - prev->y;
         direction.z = cur->z - prev->z;
@@ -657,8 +651,8 @@ static void FlightSpline_Draw(flightspline_s *spline) {
         minus.x = cur->x - axis.x;
         minus.y = cur->y - axis.y;
         minus.z = cur->z - axis.z;
-        DrawLine_Now(&plus, cur, 0x800080, 1);
-        DrawLine_Now(cur, &minus, 0x808080, 1);
+        DrawLine_Now(&plus, cur, up_colour, 1);
+        DrawLine_Now(cur, &minus, down_colour, 1);
     }
     for (i32 i = 0; i < spline->point_count; ++i) {
         i32 from = static_cast<i32>(static_cast<f32>(i * count) / static_cast<f32>(spline->point_count - 1) - 0.5f);
@@ -696,7 +690,7 @@ static void FlightSpline_Draw(flightspline_s *spline) {
         minus.x = ctrl->x - axis.x;
         minus.y = ctrl->y - axis.y;
         minus.z = ctrl->z - axis.z;
-        DrawLine_Now(&plus, &minus, 0xff0000, 1);
+        DrawLine_Now(&plus, &minus, control_colour, 1);
     }
 }
 
@@ -755,6 +749,12 @@ static void DrawSpaceLevel(spacelevel_s *space) {
     }
     for (i32 i = 0; i < 8; ++i) {
         DrawSpaceGroup(&space->flight_groups[i]);
+    }
+    if (debug_draw_flight_splines != 0) {
+        for (i32 i = 0; i < 256; ++i) {
+            if (space->flight_splines[i].point_count != 0)
+                FlightSpline_Draw(&space->flight_splines[i], 0xffffff, 0x800080, 0x808080, 0xff0000);
+        }
     }
     for (i32 i = 0; i != 96; ++i) {
         if (space->queued_fighters[i].active != 0)
