@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.884,
+    "fuzzy_match_percent": 86.90256,
     "total_code": "4722419",
-    "matched_code": "788612",
-    "matched_code_percent": 16.699324,
+    "matched_code": "788768",
+    "matched_code_percent": 16.702627,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7662,
-    "matched_functions_percent": 56.92845,
+    "matched_functions": 7663,
+    "matched_functions_percent": 56.935875,
     "total_units": 1
   },
   "text": {
@@ -90528,7 +90528,7 @@
           "address": 2746288,
           "offset": 1856320,
           "size": 2449,
-          "match_percent": 59.615673
+          "match_percent": 81.54291
         },
         {
           "name": "_Z26GetNativeTextureFormatName11NUTEXFORMAT",
@@ -90552,7 +90552,7 @@
           "address": 2749648,
           "offset": 1859680,
           "size": 537,
-          "match_percent": 94.171234
+          "match_percent": 95.828766
         },
         {
           "name": "_Z15UnlockTexturePSjPviiibi11NUTEXFORMATRjS1_jb",
@@ -90560,7 +90560,7 @@
           "address": 2750192,
           "offset": 1860224,
           "size": 1536,
-          "match_percent": 26.653614
+          "match_percent": 26.698795
         },
         {
           "name": "_Z30NuIOS_CreateGLTexFromMemoryDDSPvPiS0_",
@@ -90584,7 +90584,7 @@
           "address": 2752400,
           "offset": 1862432,
           "size": 345,
-          "match_percent": 82.1068
+          "match_percent": 81.96117
         },
         {
           "name": "_Z44NuIOS_CreateGLTexFromPlatfomSpecificForecPVRPKc",
@@ -92429,7 +92429,7 @@
           "address": 2871680,
           "offset": 1981712,
           "size": 1800,
-          "match_percent": 67.88787
+          "match_percent": 73.89016
         },
         {
           "name": "_Z23CalcValue1648Get2ValuesPciiP15ani3_scalemin_sPfS2_",
@@ -92565,7 +92565,7 @@
           "address": 2914704,
           "offset": 2024736,
           "size": 2117,
-          "match_percent": 83.08627
+          "match_percent": 83.51961
         },
         {
           "name": "NuAnimCurve2SetApplyToJoint",
@@ -96237,7 +96237,7 @@
           "address": 3049424,
           "offset": 2159456,
           "size": 681,
-          "match_percent": 79.96891
+          "match_percent": 80.331604
         },
         {
           "name": "_Z27NuDisplayListCreateMtlDlistP19nudisplaylistitem_sP7numtl_sP9variptr_uS3_",
@@ -96285,7 +96285,7 @@
           "address": 3050688,
           "offset": 2160720,
           "size": 243,
-          "match_percent": 99.09091
+          "match_percent": 98.833336
         },
         {
           "name": "_Z26DisplayListLinkDynamicMtlsv",
@@ -96293,7 +96293,7 @@
           "address": 3050944,
           "offset": 2160976,
           "size": 3266,
-          "match_percent": 63.776886
+          "match_percent": 64.10641
         },
         {
           "name": "DisplayListCreateFxList",
@@ -96421,7 +96421,7 @@
           "address": 3059440,
           "offset": 2169472,
           "size": 1746,
-          "match_percent": 81.27033
+          "match_percent": 80.95605
         },
         {
           "name": "NuDisplayListSwapBuffersBeginFrame",
@@ -96469,7 +96469,7 @@
           "address": 3063792,
           "offset": 2173824,
           "size": 1261,
-          "match_percent": 79.39286
+          "match_percent": 82.58929
         },
         {
           "name": "NuSpecialBurstDrawAt",
@@ -96525,7 +96525,7 @@
           "address": 3068496,
           "offset": 2178528,
           "size": 697,
-          "match_percent": 98.028366
+          "match_percent": 97.92908
         },
         {
           "name": "_ZN19NuDeferredFilterGen6renderEv",
@@ -96549,7 +96549,7 @@
           "address": 3071776,
           "offset": 2181808,
           "size": 887,
-          "match_percent": 85.697876
+          "match_percent": 85.63404
         },
         {
           "name": "NuDisplayListDrawAll",
@@ -96589,7 +96589,7 @@
           "address": 3077728,
           "offset": 2187760,
           "size": 546,
-          "match_percent": 90.55303
+          "match_percent": 91.59091
         },
         {
           "name": "_ZN14NuDynamicLight5cloneEP9variptr_uS0_",
@@ -96597,7 +96597,7 @@
           "address": 3078288,
           "offset": 2188320,
           "size": 4659,
-          "match_percent": 92.920525
+          "match_percent": 93.15777
         },
         {
           "name": "NuDynamicLightClone",
@@ -96613,7 +96613,7 @@
           "address": 3083024,
           "offset": 2193056,
           "size": 156,
-          "match_percent": 95.0
+          "match_percent": 100.0
         },
         {
           "name": "_ZN19NuDeferredFilterGen8resetAllEv",
@@ -96925,7 +96925,7 @@
           "address": 3093312,
           "offset": 2203344,
           "size": 3273,
-          "match_percent": 76.85677
+          "match_percent": 81.08854
         },
         {
           "name": "NuDisplaySceneRndr",
@@ -96957,7 +96957,7 @@
           "address": 3099968,
           "offset": 2210000,
           "size": 1877,
-          "match_percent": 39.785877
+          "match_percent": 39.940773
         },
         {
           "name": "NuDynamicLightAddShadowCasterScene",
