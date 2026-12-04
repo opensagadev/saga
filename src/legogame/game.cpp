@@ -2720,8 +2720,8 @@ static void PartCollide(PART_s *part, i32 three_dimensional) {
     minimum.z = part->position.z - radius;
     maximum.z = part->position.z + radius;
     GameObject_s *object = Obj;
-    i8 force_player_mask;
-    for (i32 i = 0; force_player_mask = part->force_player_mask, i < HIGHGAMEOBJECT; ++i, ++object) {
+    const i8 force_player_mask = part->force_player_mask;
+    for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
         APIOBJECT_s *api = &object->apiobj;
         if ((api->field_0x1f8 & 0x1001) != 0x1001 || api->field_0x287 != 0)
             continue;
@@ -2745,8 +2745,8 @@ static void PartCollide(PART_s *part, i32 three_dimensional) {
         if (minimum.x > api->collision_max.x || api->collision_min.x > maximum.x || minimum.z > api->collision_max.z ||
             api->collision_min.z > maximum.z)
             continue;
-        const bool ignore_height = (api->character_data->model_flags & 0x2000) != 0 && (part->flags & 0x40) != 0;
-        if (three_dimensional != 0 && !ignore_height) {
+        if (three_dimensional != 0 &&
+            !((api->character_data->model_flags & 0x2000) != 0 && (part->flags & 0x40) != 0)) {
             if (minimum.y > api->collision_max.y || api->collision_min.y > maximum.y)
                 continue;
         }

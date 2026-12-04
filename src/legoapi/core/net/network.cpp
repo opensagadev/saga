@@ -12,14 +12,7 @@
 extern EdRegistry theRegistry;
 
 static inline void CloneMessageData(NetMessage &message) {
-    NetMessage::MessageData *new_data = NULL;
-    for (i32 i = 0; i < 512; ++i) {
-        if (NetMessage::sm_poolMessageData.items[i].references == 0) {
-            new_data = &NetMessage::sm_poolMessageData.items[i];
-            new_data->references = 1;
-            break;
-        }
-    }
+    NetMessage::MessageData *new_data = NetMessage::sm_poolMessageData.Alloc();
 
     if (message.data != NULL) {
         memmove(new_data->bytes + message.read_offset, message.data->bytes + message.read_offset,
@@ -121,7 +114,7 @@ void TTNetwork::Send(NetMessage message, unsigned char channel, NetPeer &peer) {
 
     message.data->bytes[--message.read_offset] = channel;
     StatsSendMessage(message, channel);
-    peer.vtable->send(&peer, message);
+    peer.Send(message);
 }
 
 void TTNetwork::ReliableBroadcast(NetMessage message, unsigned char channel) {
@@ -135,7 +128,7 @@ void TTNetwork::ReliableBroadcast(NetMessage message, unsigned char channel) {
     NetPeer *peer = V2SessionManager::mpSessionManager->first_peer;
     while (peer != NULL) {
         CloneMessageData(message);
-        peer->vtable->reliable_send(peer, message, NULL, 0);
+        peer->ReliableSend(message, NULL, 0);
         peer = peer->next;
     }
 }
@@ -151,7 +144,7 @@ void TTNetwork::Broadcast(NetMessage message, unsigned char channel) {
     NetPeer *peer = V2SessionManager::mpSessionManager->first_peer;
     while (peer != NULL) {
         CloneMessageData(message);
-        peer->vtable->send(peer, message);
+        peer->Send(message);
         peer = peer->next;
     }
 }
@@ -163,7 +156,7 @@ void TTNetwork::ReliableSend(NetMessage message, unsigned char channel, NetPeer 
 
     message.data->bytes[--message.read_offset] = channel;
     StatsSendMessage(message, channel);
-    peer.vtable->reliable_send(&peer, message, name, value);
+    peer.ReliableSend(message, name, value);
 }
 
 TTNetwork::TTNetwork() : field_2140(0), my_address(), my_host_address() {

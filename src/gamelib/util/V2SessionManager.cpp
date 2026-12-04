@@ -41,7 +41,7 @@ void V2SessionManager::RemoveAllPeers(ePeerLeftReason reason) {
 
 void V2SessionManager::RemovePeer(NetPeer *peer, ePeerLeftReason reason) {
     theNetwork.PeerLeft(*peer, reason);
-    peer->vtable->disconnect(peer);
+    peer->Disconnect();
     if (peer == local_peer) {
         return;
     }
@@ -59,7 +59,7 @@ void V2SessionManager::RemovePeer(NetPeer *peer, ePeerLeftReason reason) {
     peer->next = NULL;
     peer->previous = NULL;
     --peer_count;
-    peer->vtable->destroy(peer);
+    delete peer;
 }
 
 void V2SessionManager::Reset() {
