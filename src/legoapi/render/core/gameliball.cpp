@@ -3876,12 +3876,12 @@ static void edptlcbDetailMenu(eduimenu_s *parent, eduiitem_s *, u32) {
         eduiMenuAddItem(edptl_detail_menu, eduiItemSliderCreate(0, edblack, 0, edptlcbSetMaxThin, 1.0f, 9.0f,
                                                                 effect->thinning, "Maximum Thinning"));
         eduiMenuAddItem(edptl_detail_menu,
-                        eduiItemToggleCreate(4, edblack, (edpp_ptls[edpp_nearest].detail_levels >> 2) & 1, 1,
+                        eduiItemToggleCreate(4, edblack, edpp_ptls[edpp_nearest].high_detail, 1,
                                              edptlcbSetDetail, "High Detail"));
         eduiMenuAddItem(edptl_detail_menu,
-                        eduiItemToggleCreate(2, edblack, (edpp_ptls[edpp_nearest].detail_levels >> 1) & 1, 2,
+                        eduiItemToggleCreate(2, edblack, edpp_ptls[edpp_nearest].medium_detail, 2,
                                              edptlcbSetDetail, "Medium Detail"));
-        eduiMenuAddItem(edptl_detail_menu, eduiItemToggleCreate(1, edblack, edpp_ptls[edpp_nearest].detail_levels & 1,
+        eduiMenuAddItem(edptl_detail_menu, eduiItemToggleCreate(1, edblack, edpp_ptls[edpp_nearest].low_detail,
                                                                 3, edptlcbSetDetail, "Low Detail"));
         eduiMenuAddItem(edptl_detail_menu,
                         eduiItemSelCreate(1, edblack, 0, 0, edptlcbTestDetailMenu, "Detail Level Test..."));
@@ -9345,7 +9345,7 @@ extern "C" void DebrisStartOffsetEx(debkeydatatype_s *key, f32 offset) {
             debkeydata[handle].render_group = group;
     }
 
-    void DebrisSetPriority(i32 handle, u16 priority, u8 automatic) {
+    void DebrisSetPriority(i32 handle, u16 priority, i8 automatic) {
         if (handle != -1) {
             debkeydatatype_s *key = &debkeydata[handle];
             key->timed_flags = automatic;
@@ -10817,7 +10817,7 @@ extern "C" {
         }
 
         for (i32 i = 1; i < EDPP_MAX_TYPES; ++i) {
-            if (i == ignore || debtab[i] == NULL || edpp_page_used[static_cast<i8>(debtab[i]->page)] == 0)
+            if (i == ignore || debtab[i] == NULL || edpp_page_used[debtab[i]->page] == 0)
                 continue;
             if (NuStrICmp(debtab[i]->name, name) == 0)
                 return i;
@@ -10838,7 +10838,7 @@ extern "C" {
         if (static_cast<u8>(page) < 8 && edpp_page_used[page] != 0) {
             for (i32 i = 1; i < EDPP_MAX_TYPES; ++i) {
                 debinftype *effect = debtab[i];
-                if (effect != NULL && effect->page == static_cast<u8>(page)) {
+                if (effect != NULL && effect->page == static_cast<i8>(page)) {
                     if (NuStrICmp(effect->name, name) == 0)
                         return i;
                 }
@@ -11586,7 +11586,10 @@ extern "C" {
         if (debris_initialised != 0)
             return;
         if (debris_rt == 0) {
-            NUTEX texture = {NUTEX_RTT24, PS2_REZ_W, PS2_REZ_H};
+            NUTEX texture;
+            texture.type = NUTEX_RTT24;
+            texture.width = PS2_REZ_W;
+            texture.height = PS2_REZ_H;
             debris_rt = NuTexCreate(&texture);
         }
         i32 texture_width = NuPower2(PS2_REZ_W);
@@ -12991,7 +12994,6 @@ static void edbriInit() {
 void edbriDetermineNearest(float distance) {
     NUVEC delta;
     if (edbri_nearest != -1) {
-
         NuVecSub(&delta, &edbri_cam_pos, &edBridges[edbri_nearest].position);
         if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z == 0.0f)
             return;
@@ -13000,7 +13002,6 @@ void edbriDetermineNearest(float distance) {
     for (i32 index = 0; index < 64; ++index) {
         if (edBridges[index].instance_id == -1)
             continue;
-        NUVEC delta;
         NuVecSub(&delta, &edbri_cam_pos, &edBridges[index].position);
         f32 length_squared = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
         if (distance < 0.0f || length_squared < distance) {
@@ -16065,12 +16066,12 @@ extern "C" {
             if (edpp_ptls[index].page == page) {
                 edppPtlShelve(index);
             } else if (edpp_ptls[index].effect_index > 0 && debtab[edpp_ptls[index].effect_index] != NULL &&
-                       debtab[edpp_ptls[index].effect_index]->page == static_cast<u8>(page)) {
+                       debtab[edpp_ptls[index].effect_index]->page == static_cast<i8>(page)) {
                 edppPtlDestroy(index);
             }
         }
         for (i32 index = 1; index < EDPP_MAX_TYPES; ++index) {
-            if (debtab[index] != NULL && debtab[index]->page == static_cast<u8>(page)) {
+            if (debtab[index] != NULL && debtab[index]->page == static_cast<i8>(page)) {
                 for (i32 key = 0; key < maxdebkeys; ++key) {
                     if (debkeydata[key].effect_index != index) {
                         continue;
@@ -16098,7 +16099,7 @@ extern "C" {
                 edppPtlDestroy(index);
         }
         for (i32 index = 1; index < EDPP_MAX_TYPES; ++index) {
-            if (debtab[index] == NULL || debtab[index]->page != static_cast<u8>(page))
+            if (debtab[index] == NULL || debtab[index]->page != static_cast<i8>(page))
                 continue;
             debtab[index]->disabled = 1;
             for (i32 key = 0; key < maxdebkeys; ++key) {
@@ -23079,7 +23080,7 @@ extern "C" u8 *CrashDataPtr(void) {
         return terrain->group_count - 1;
     }
 
-extern "C" i16 NewPlatPickupInst(void *object, i32 type) {
+extern "C" i32 NewPlatPickupInst(void *object, i32 type) {
     TERRSET *terrain = CurTerr;
     if (terrain == NULL)
         return -1;

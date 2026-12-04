@@ -184,7 +184,7 @@ static inline i32 HeadTurnAllowed(GameObject_s *object) {
         animation = object->apiobj.anim_packet.blend_animation_b;
         if (animation >= 0 && animation < apicharsys->model_id_capacity &&
             object->apiobj.character_model->model_data_b[animation] != NULL &&
-            (static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[animation])->flags & 0x40)) {
+            (static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[animation])->flags & 0x40)) {
             return 0;
         }
         animation = object->apiobj.anim_packet.blend_animation_a;
@@ -193,8 +193,8 @@ static inline i32 HeadTurnAllowed(GameObject_s *object) {
     i32 allowed = 1;
     if (animation >= 0 && animation < apicharsys->model_id_capacity &&
         object->apiobj.character_model->model_data_b[animation] != NULL) {
-        allowed = (static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[animation])->flags &
-                0x40) == 0;
+        allowed =
+            (static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[animation])->flags & 0x40) == 0;
     }
     return allowed;
 }
@@ -568,8 +568,7 @@ CHARACTERDATA *CDataFromName(char *name) {
 }
 
 // Retail copies the first argument into the fourth and appends the animation name there.
-i32 RedirectAnim(char *directory, ANIMREDIRECT *redirects, ANIMLIST_s *animation_list, char *path) {
-    CHARACTERANIM_s *animation = reinterpret_cast<CHARACTERANIM_s *>(animation_list);
+i32 RedirectAnim(char *directory, ANIMREDIRECT *redirects, ANIMLIST_s *animation, char *path) {
     if (redirects != NULL) {
         for (ANIMREDIRECT *redirect = redirects; redirect->name != NULL; ++redirect) {
             if (redirect->animation_id != animation->animation_id)

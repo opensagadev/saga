@@ -86,6 +86,7 @@
 #include "legoapi/props/system/socksys.h"
 #include "legoapi/render/fx/spline_position.h"
 #include "nu2api/numath/nuang.h"
+#include "nu2api/numath/nuvu0.h"
 #include "legoapi/characters/motion/animlist.h"
 #include "legoapi/core/input/timer.h"
 #include "legoapi/render/core/SwipeDecalRenderer.h"
@@ -2323,6 +2324,17 @@ extern "C" {
         return TerrainPlatId();
     }
 
+    static void PartImpact(PART_s *part, NUVEC *cast_movement) {
+        part->active |= 4;
+        part->field_200 = PartPlatId();
+        part->active_bit4 = part->field_200 != static_cast<u32>(-1);
+        part->elapsed *= NewRayCastGetTOFI();
+        part->impact_normal = PartNorm;
+        part->impact_position.x = part->position.x + cast_movement->x;
+        part->impact_position.y = part->position.y + cast_movement->y;
+        part->impact_position.z = part->position.z + cast_movement->z;
+    }
+
     void CastPart(PART_s *part, f32 time) {
         NUVEC movement;
         NUVEC cast_movement;
@@ -2357,7 +2369,10 @@ extern "C" {
             part->field_209 = NewRayCastGetImpactTerrainType();
             if ((NewRayCastGetTOFI() > 0.0f || PartNorm.y > 0.5f) &&
                 ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4))
-                goto impact;
+                {
+                PartImpact(part, &cast_movement);
+                return;
+            }
             if (hit > 0x10) {
                 part->position.x -= PartNorm.x * NewRayCastGetEmbedDist() * 1.05f;
                 part->position.y -= PartNorm.y * NewRayCastGetEmbedDist() * 1.05f;
@@ -2374,7 +2389,10 @@ extern "C" {
         part->field_209 = NewRayCastGetImpactTerrainType();
         if ((NewRayCastGetTOFI() > 0.0f || PartNorm.y > 0.5f) &&
             ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4))
-            goto impact;
+            {
+            PartImpact(part, &cast_movement);
+            return;
+        }
         if (hit > 0x10) {
             part->position.x -= PartNorm.x * NewRayCastGetEmbedDist() * 1.05f;
             part->position.y -= PartNorm.y * NewRayCastGetEmbedDist() * 1.05f;
@@ -2394,15 +2412,7 @@ extern "C" {
             if ((part->flags & 0x10000000) != 0 && NewRayCastHitWallSpline() == 4)
                 return;
         }
-    impact:
-        part->active |= 4;
-        part->field_200 = PartPlatId();
-        part->active_bit4 = part->field_200 != static_cast<u32>(-1);
-        part->elapsed *= NewRayCastGetTOFI();
-        part->impact_normal = PartNorm;
-        part->impact_position.x = part->position.x + cast_movement.x;
-        part->impact_position.y = part->position.y + cast_movement.y;
-        part->impact_position.z = part->position.z + cast_movement.z;
+        PartImpact(part, &cast_movement);
     }
 
     void edpartRegisterPointerToGameCharLocation(NUVEC *position) {

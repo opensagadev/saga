@@ -246,22 +246,22 @@ DECOMP_ASSERT(sizeof(STATUSCOLLECTLIST_s) == 0x10, "STATUSCOLLECTLIST size");
 
 typedef CHARCATEGORY CHARCAT_s;
 
+// One line of the arcade bonus menu: label, current choice and number of choices.
 struct ARCADEITEM_s {
-    i16 *level_text;
-    i8 level;
-    u8 level_count;
+    i16 *text;
+    i8 value;
+    u8 count;
     u16 pad_06;
-    i16 *mode_text;
-    char field_c_0xc;
-    u8 mode_count;
-    u16 pad_0e;
-    i16 *play_text;
-    i8 play;
-    u8 play_count;
-    u16 pad_16;
 };
-DECOMP_ASSERT(sizeof(ARCADEITEM_s) == 0x18, "ArcadeItem ABI");
-DECOMP_ASSERT(offsetof(ARCADEITEM_s, field_c_0xc) == 0xc, "ArcadeItem mode offset");
+DECOMP_ASSERT(sizeof(ARCADEITEM_s) == 8, "ArcadeItem ABI");
+DECOMP_ASSERT(offsetof(ARCADEITEM_s, count) == 5, "ArcadeItem count offset");
+
+enum ARCADEITEM_e {
+    ARCADEITEM_LEVEL = 0,
+    ARCADEITEM_MODE = 1,
+    ARCADEITEM_PLAY = 2,
+    ARCADEITEM_COUNT = 3,
+};
 
 struct ARCADE_MODE_s {
     i16 *text;
@@ -682,7 +682,7 @@ extern COLLECTION_s JediCollection;
 extern COLLECTION_s BlasterCollection;
 extern COLLECTION_s BountyHunterCollection;
 extern f32 COLLECTION_DEFAULTSCALE;
-extern ARCADEITEM_s ArcadeItem;
+extern ARCADEITEM_s ArcadeItem[ARCADEITEM_COUNT];
 extern ARCADE_MODE_s Arcade_Mode[];
 extern CUSTOMISER *Game_Customiser;
 extern APICHARACTERMODELLIST_s FreePlayModelList[];

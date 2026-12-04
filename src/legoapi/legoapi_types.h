@@ -3030,7 +3030,7 @@ DECOMP_ASSERT(sizeof(debris_sound_s) == 0xc, "debris_sound_s ABI");
 struct debinftype {
     char name[16];               // 0x000
     u8 category;                 // 0x010
-    u8 page;                     // 0x011
+    i8 page;                     // 0x011
     u8 cutscene_only;            // 0x012
     u8 disabled;                 // 0x013
     i16 max_particles;           // 0x014
@@ -3598,7 +3598,14 @@ struct edpp_particle_s {
     i16 render_priority;
     i8 dynamic_priority;
     i8 page;
-    i8 detail_levels;
+    union {
+        i8 detail_levels;
+        struct {
+            u8 low_detail : 1;
+            u8 medium_detail : 1;
+            u8 high_detail : 1;
+        };
+    };
     i8 facing_mode;
     i16 facing_rotation_x;
     i16 facing_rotation_y;

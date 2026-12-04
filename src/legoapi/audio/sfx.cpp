@@ -135,7 +135,7 @@ void AddFootSteps(GameObject_s *object) {
     const i32 animation = packet.animation_index;
     if (model->model_data_b[animation] == NULL)
         return;
-    CHARACTERANIM_s *config = static_cast<CHARACTERANIM_s *>(model->model_data_a[animation]);
+    ANIMLIST_s *config = static_cast<ANIMLIST_s *>(model->model_data_a[animation]);
     if ((config->flags & CHARACTER_ANIMATION_FLAG_FOOTSTEPS) == 0 || packet.previous_time == packet.current_time)
         return;
     const i32 advancing = (packet.flags & ANIMPACKET_FLAG_LOOPED) != 0 ? packet.previous_time > packet.current_time

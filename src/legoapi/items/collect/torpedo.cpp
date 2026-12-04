@@ -39,6 +39,7 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/numath/nuvu0.h"
 
 #include <string.h>
 #include "nu2api/numath/nuvu0.h"

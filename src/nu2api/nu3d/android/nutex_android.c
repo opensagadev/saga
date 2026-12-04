@@ -194,7 +194,7 @@ i32 NuTexReserve(i32 size) {
     return -1;
 }
 
-NUTEXBITMAP *NuTexReadBitmap(char *) {
+NUTEX *NuTexReadBitmap(char *) {
     STUBBED();
     return NULL;
 }

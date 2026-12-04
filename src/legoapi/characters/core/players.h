@@ -51,7 +51,7 @@ typedef struct apicharactersys_s {
     APICHARACTERMODEL *models;               // 0x18
     i16 *playermodelids;                     // 0x1c
     CHARACTERDATA *char_data;                // 0x20
-    ANIMLIST_s *animations;                  // 0x24
+    LOADEDANIM_s *animations;                // 0x24
     i32 area_animation_count;                // 0x28
     i32 loaded_animation_count;              // 0x2c
     i32 animation_load_attempts;             // 0x30
@@ -100,7 +100,7 @@ extern i32 DEFAULT_PLAYERHITPOINTS;
 extern u32 LEGOOBJ_DEFAULTLASTCOIN;
 
 extern APICHARACTERSYS *apicharsys;
-using ANIMREDIRECTFN = i32 (*)(char *, void *, CHARACTERANIM_s *, char *);
+using ANIMREDIRECTFN = i32 (*)(char *, void *, ANIMLIST_s *, char *);
 extern "C" i32 apiloadcharactermodels_append;
 extern i32 apiloadcharactermodels_nopakfile;
 extern "C" void APIObjectRegisterAnimRedirect(ANIMREDIRECTFN fn, void *list, char *directory);
