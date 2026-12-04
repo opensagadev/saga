@@ -1186,7 +1186,7 @@ extern "C" {
         }
     }
 
-    i32 FindAnimIX(CHARACTERDATA *character, char *name) {
+    i16 FindAnimIX(CHARACTERDATA *character, char *name) {
         if (character != NULL) {
             ANIMLIST_s *animation = character->animations;
             while (animation != NULL && animation->name != NULL) {
@@ -1367,7 +1367,7 @@ extern "C" {
         return time;
     }
 
-    void ResetAnimPacket(ANIMPACKET_s *packet, i16 animation) {
+    void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation) {
         if (packet != NULL) {
             packet->requested_animation = animation;
             packet->previous_animation = packet->requested_animation;
@@ -2679,122 +2679,123 @@ extern "C" {
                     dwa = NuHGobjEvalDwa2(render_count, render_indices,
                                           static_cast<nuanimdata2_s *>(model->model_data_c[animation->animation_index]),
                                           animation->current_time);
+                } else {
+                    dwa = NULL;
                 }
             }
 
-            bool evaluated = false;
+            CHARACTERMODEL_s *eval_model = model;
             if (animation != NULL && drawcharactermodel_noani == 0 && drawcharactermodel_restpose == 0) {
                 if (animation->frame != 0xffff) {
                     if (animation->requested_animation >= 0 && animation->requested_animation < apicharsys->model_id_capacity &&
-                        model->model_data_b[animation->requested_animation] != NULL && static_cast<i16>(animation->frame) >= 0 &&
+                        eval_model->model_data_b[animation->requested_animation] != NULL && static_cast<i16>(animation->frame) >= 0 &&
                         static_cast<i16>(animation->frame) < apicharsys->model_id_capacity &&
-                        model->model_data_b[static_cast<i16>(animation->frame)] != NULL) {
+                        eval_model->model_data_b[static_cast<i16>(animation->frame)] != NULL) {
                         NuHGobjEvalAnimBlend2(
-                            model->hierarchy,
-                            static_cast<ani3_animheader_s *>(model->model_data_b[animation->requested_animation]),
+                            eval_model->hierarchy,
+                            static_cast<ani3_animheader_s *>(eval_model->model_data_b[animation->requested_animation]),
                             animation->blend_source_time,
-                            static_cast<ani3_animheader_s *>(model->model_data_b[static_cast<i16>(animation->frame)]),
+                            static_cast<ani3_animheader_s *>(eval_model->model_data_b[static_cast<i16>(animation->frame)]),
                             animation->blend_source_time, animation->field_0x44, joint_override_count, joint_overrides,
                             output_matrices);
-                        evaluated = true;
+                        goto evaluated;
                     }
                 } else if (animation->blending != 0 && animation->blend_animation_a >= 0 &&
                            animation->blend_animation_a < apicharsys->model_id_capacity &&
-                           model->model_data_b[animation->blend_animation_a] != NULL &&
+                           eval_model->model_data_b[animation->blend_animation_a] != NULL &&
                            animation->blend_animation_b >= 0 &&
                            animation->blend_animation_b < apicharsys->model_id_capacity &&
-                           model->model_data_b[animation->blend_animation_b] != NULL) {
-                    if ((static_cast<ANIMLIST_s *>(model->model_data_a[animation->blend_animation_a])->flags &
+                           eval_model->model_data_b[animation->blend_animation_b] != NULL) {
+                    if ((static_cast<ANIMLIST_s *>(eval_model->model_data_a[animation->blend_animation_a])->flags &
                          0x20) != 0 ||
-                        (static_cast<ANIMLIST_s *>(model->model_data_a[animation->blend_animation_b])->flags &
+                        (static_cast<ANIMLIST_s *>(eval_model->model_data_a[animation->blend_animation_b])->flags &
                          0x20) != 0) {
                         NuHGobjEvalAnimBlend2Root(
-                            model->hierarchy,
-                            static_cast<ani3_animheader_s *>(model->model_data_b[animation->blend_animation_a]),
+                            eval_model->hierarchy,
+                            static_cast<ani3_animheader_s *>(eval_model->model_data_b[animation->blend_animation_a]),
                             animation->blend_source_time,
-                            static_cast<ani3_animheader_s *>(model->model_data_b[animation->blend_animation_b]),
+                            static_cast<ani3_animheader_s *>(eval_model->model_data_b[animation->blend_animation_b]),
                             animation->blend_target_time, animation->blend_elapsed / animation->blend_duration,
                             joint_override_count, joint_overrides, output_matrices, BlendRootFn, object);
                     } else {
                         NuHGobjEvalAnimBlend2(
-                            model->hierarchy,
-                            static_cast<ani3_animheader_s *>(model->model_data_b[animation->blend_animation_a]),
+                            eval_model->hierarchy,
+                            static_cast<ani3_animheader_s *>(eval_model->model_data_b[animation->blend_animation_a]),
                             animation->blend_source_time,
-                            static_cast<ani3_animheader_s *>(model->model_data_b[animation->blend_animation_b]),
+                            static_cast<ani3_animheader_s *>(eval_model->model_data_b[animation->blend_animation_b]),
                             animation->blend_target_time, animation->blend_elapsed / animation->blend_duration,
                             joint_override_count, joint_overrides, output_matrices);
                     }
-                    evaluated = true;
+                    goto evaluated;
                 } else if (animation->blending != 0 && animation->blend_animation_b >= 0 &&
                            animation->blend_animation_b < apicharsys->model_id_capacity &&
-                           model->model_data_b[animation->blend_animation_b] != NULL) {
-                    if ((static_cast<ANIMLIST_s *>(model->model_data_a[animation->blend_animation_b])->flags &
+                           eval_model->model_data_b[animation->blend_animation_b] != NULL) {
+                    if ((static_cast<ANIMLIST_s *>(eval_model->model_data_a[animation->blend_animation_b])->flags &
                          0x20) != 0) {
                         NuHGobjEvalAnim2Root(
-                            model->hierarchy,
-                            static_cast<ani3_animheader_s *>(model->model_data_b[animation->blend_animation_b]),
+                            eval_model->hierarchy,
+                            static_cast<ani3_animheader_s *>(eval_model->model_data_b[animation->blend_animation_b]),
                             animation->blend_target_time, joint_override_count, joint_overrides, output_matrices,
-                            (static_cast<ANIMLIST_s *>(model->model_data_a[animation->blend_animation_b])->flags &
+                            (static_cast<ANIMLIST_s *>(eval_model->model_data_a[animation->blend_animation_b])->flags &
                              0x200) != 0
                                 ? RootFnY
                                 : RootFn,
                             object);
                     } else {
                         NuHGobjEvalAnim2(
-                            model->hierarchy,
-                            static_cast<ani3_animheader_s *>(model->model_data_b[animation->blend_animation_b]),
+                            eval_model->hierarchy,
+                            static_cast<ani3_animheader_s *>(eval_model->model_data_b[animation->blend_animation_b]),
                             animation->blend_target_time, joint_override_count, joint_overrides, output_matrices);
                     }
-                    evaluated = true;
+                    goto evaluated;
                 } else if (animation->blending != 0 && animation->blend_animation_a >= 0 &&
                            animation->blend_animation_a < apicharsys->model_id_capacity &&
-                           model->model_data_b[animation->blend_animation_a] != NULL) {
-                    if ((static_cast<ANIMLIST_s *>(model->model_data_a[animation->blend_animation_a])->flags &
+                           eval_model->model_data_b[animation->blend_animation_a] != NULL) {
+                    if ((static_cast<ANIMLIST_s *>(eval_model->model_data_a[animation->blend_animation_a])->flags &
                          0x20) != 0) {
                         NuHGobjEvalAnim2Root(
-                            model->hierarchy,
-                            static_cast<ani3_animheader_s *>(model->model_data_b[animation->blend_animation_a]),
+                            eval_model->hierarchy,
+                            static_cast<ani3_animheader_s *>(eval_model->model_data_b[animation->blend_animation_a]),
                             animation->blend_source_time, joint_override_count, joint_overrides, output_matrices,
-                            (static_cast<ANIMLIST_s *>(model->model_data_a[animation->blend_animation_a])->flags &
+                            (static_cast<ANIMLIST_s *>(eval_model->model_data_a[animation->blend_animation_a])->flags &
                              0x200) != 0
                                 ? RootFnY
                                 : RootFn,
                             object);
                     } else {
                         NuHGobjEvalAnim2(
-                            model->hierarchy,
-                            static_cast<ani3_animheader_s *>(model->model_data_b[animation->blend_animation_a]),
+                            eval_model->hierarchy,
+                            static_cast<ani3_animheader_s *>(eval_model->model_data_b[animation->blend_animation_a]),
                             animation->blend_source_time, joint_override_count, joint_overrides, output_matrices);
                     }
-                    evaluated = true;
+                    goto evaluated;
                 } else if (animation->blending == 0 && animation->animation_index >= 0 &&
                            animation->animation_index < apicharsys->model_id_capacity &&
-                           model->model_data_b[animation->animation_index] != NULL) {
-                    if ((static_cast<ANIMLIST_s *>(model->model_data_a[animation->animation_index])->flags &
+                           eval_model->model_data_b[animation->animation_index] != NULL) {
+                    if ((static_cast<ANIMLIST_s *>(eval_model->model_data_a[animation->animation_index])->flags &
                          0x20) != 0) {
                         NuHGobjEvalAnim2Root(
-                            model->hierarchy,
-                            static_cast<ani3_animheader_s *>(model->model_data_b[animation->animation_index]),
+                            eval_model->hierarchy,
+                            static_cast<ani3_animheader_s *>(eval_model->model_data_b[animation->animation_index]),
                             animation->current_time, joint_override_count, joint_overrides, output_matrices,
-                            (static_cast<ANIMLIST_s *>(model->model_data_a[animation->animation_index])->flags &
+                            (static_cast<ANIMLIST_s *>(eval_model->model_data_a[animation->animation_index])->flags &
                              0x200) != 0
                                 ? RootFnY
                                 : RootFn,
                             object);
                     } else {
                         NuHGobjEvalAnim2(
-                            model->hierarchy,
-                            static_cast<ani3_animheader_s *>(model->model_data_b[animation->animation_index]),
+                            eval_model->hierarchy,
+                            static_cast<ani3_animheader_s *>(eval_model->model_data_b[animation->animation_index]),
                             animation->current_time, joint_override_count, joint_overrides, output_matrices);
                     }
-                    evaluated = true;
+                    goto evaluated;
                 }
             }
-            if (!evaluated) {
-                NuHGobjEval(model->hierarchy, joint_override_count,
-                            reinterpret_cast<nuhgobjjointoverride_s *>(joint_overrides), output_matrices);
-            }
-            StoreLocatorCoordinates(model, matrix, output_matrices, locator_positions, locator_matrices);
+            NuHGobjEval(eval_model->hierarchy, joint_override_count,
+                        reinterpret_cast<nuhgobjjointoverride_s *>(joint_overrides), output_matrices);
+        evaluated:
+            StoreLocatorCoordinates(eval_model, matrix, output_matrices, locator_positions, locator_matrices);
             drawcharactermodel_locatorsupdated = 1;
 
             if (locator_matrices != NULL && paused == 0 && character_data != NULL && character_data->effects != NULL) {
@@ -2803,8 +2804,12 @@ extern "C" {
                                debris_sys);
             }
 
-            const i32 render_flags = object == NULL || (object->apiobj.field_0x1f4 & 0x200) == 0;
-            if (object != NULL && apicharsys != NULL && apicharsys->set_creature_lights != NULL) {
+            i32 render_flags;
+            if (object != NULL && (object->apiobj.field_0x1f4 & 0x200) != 0)
+                render_flags = 0;
+            else
+                render_flags = 1;
+            if (object != NULL && apicharsys->set_creature_lights != NULL) {
                 apicharsys->set_creature_lights(&object->apiobj);
             }
 
