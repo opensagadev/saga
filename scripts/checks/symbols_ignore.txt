@@ -17,9 +17,8 @@ _ZL9count_leni
 # equivalent `.part` clone.
 _ZL15MoveAnim_ManageP12GameObject_sfii
 
-# Current PlayerCamPos and DrawParaphernalia bodies are inlined into their
-# callers at O3. BlockCode is emitted as a constant-propagated clone.
-_ZL12PlayerCamPosP12GameObject_sP7nuvec_sS2_
+# Current DrawParaphernalia body is inlined into its callers at O3.
+# BlockCode is emitted as a constant-propagated clone.
 _ZL17DrawParaphernaliaP12GameObject_s
 
 # DrawLightningBolts remains an empty placeholder, eliminated at O3. This is

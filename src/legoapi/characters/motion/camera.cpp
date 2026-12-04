@@ -316,7 +316,6 @@ void MoveGameCamera(GAMECAMERA_s *camera) {
                     previous_candidate_count = camera->sock_position.candidate_count;
                     CutBorderScale = 0.0f;
                 }
-                goto choose_gameplay_camera;
             }
         } else if (ObstacleCamTime >= ObstacleCamStart && ObstacleCamEnd > ObstacleCamTime) {
             camera->mode = 2;
@@ -326,15 +325,11 @@ void MoveGameCamera(GAMECAMERA_s *camera) {
                 camera->previous_mode = -1;
                 CutBorderScale = 1.0f;
             }
-        } else
-            goto choose_gameplay_camera;
+        }
     } else if (Door_UseCutCam && Door_CutLookAtPlayers && Door_CutCamWait > 0.0f) {
         Door_CutCamWait -= FRAMETIME;
         camera->mode = 4;
-    } else
-        goto choose_gameplay_camera;
-    goto mode_selected;
-choose_gameplay_camera:
+    }
     if (camera->mode == -1) {
         camera->mode = 0;
         if (Door_UseCutCam && GameTimer.update_count == 0)
@@ -347,7 +342,6 @@ choose_gameplay_camera:
                 camera->mode = 11;
         }
     }
-mode_selected:
     if (camera->mode != previous_mode) {
         if (previous_mode == 4) {
             GameCam_Blend(camera, Door_CutCamBlendTime, Door_CutLookAtPlayers ? 0.0f : Door_CutCamWait, 1);
@@ -546,9 +540,7 @@ mode_selected:
                             position.y = floor;
                     }
                     target.y = position.y - 0.5f;
-                    goto rail_vehicle_focus;
-                }
-                if (WORLD->area != NULL && WORLD->area == PODSPRINT_ADATA) {
+                } else if (WORLD->area != NULL && WORLD->area == PODSPRINT_ADATA) {
                     f32 countdown = PodSprint_InStartCountdown(WORLD);
                     f32 distance = countdown > 0.0f ? countdown / 3.0f * 10.0f + 2.0f : 2.0f;
                     if (player_count == 2)
@@ -596,16 +588,13 @@ mode_selected:
                     }
                     position_seek = 10.0f;
                     angle_seek = 7.0f;
-                    goto rail_vehicle_focus;
-                }
-
-                if (WORLD->current_level == BONUS_GUNSHIPB_LDATA && camera->sock_position.location.sock != -1) {
+                } else if (WORLD->current_level == BONUS_GUNSHIPB_LDATA && camera->sock_position.location.sock != -1) {
                     position.x += target.x * 0.0625f;
                     position.z += target.z * 0.0625f;
                 } else if ((WORLD->current_level == EMPERORFIGHTA_LDATA) && player != NULL &&
-                           player->sock_position.location.sock == 11 && WORLD->current_level != NULL)
+                           player->sock_position.location.sock == 11 && WORLD->current_level != NULL) {
                     position.y += EMPERORFIGHTA_CAMDYHACK;
-            rail_vehicle_focus:
+                }
                 if (landspeeder_lookahead != 0.0f) {
                     f32 opposite = static_cast<f32>(camera->yaw - 0x8000);
                     if (opposite < 0.0f)
@@ -865,14 +854,28 @@ mode_selected:
             break;
         }
 
-        // Mode 6, original0x111163..0x1111aa. WORLD is in esi at dispatch.
-        // Shares the three sine offsets and common setup with customiser mode7;
-        // it does NOT join the unmodified title-camera case3.
+        // Mode 6, original0x111163..0x1111aa. Repeats the customiser mode 7
+        // sway tail verbatim; cross-jumping merges the two copies into the
+        // single shared tail at original0x111012.
         case 6: {
             f32 *points = WORLD->portal_places[24]->positions;
             memcpy(&position, points, sizeof(position));
             memcpy(&target, points + 3, sizeof(target));
-            goto customiser_camera_sway; // original0x111012
+            position.x +=
+                NU_SIN_LUT(static_cast<u16>((i32)(NuFmod(GameTimer.time_elapsed, 9.321f) / 9.321f * 65536.0f))) * 0.05f;
+            position.y +=
+                NU_SIN_LUT(static_cast<u16>((i32)(NuFmod(GameTimer.time_elapsed, 5.792f) / 5.792f * 65536.0f))) *
+                0.025f;
+            position.z +=
+                NU_SIN_LUT(static_cast<u16>((i32)(NuFmod(GameTimer.time_elapsed, 7.183f) / 7.183f * 65536.0f))) *
+                0.025f;
+            roll_hint_valid = 0;
+            roll_hint = 0;
+            roll_seek_override = 0.0f;
+            pitch_override = yaw_override = -1;
+            roll_override = 0;
+            stop_blend_rate = 0.1f;
+            break;
         }
 
         case 7: {
@@ -890,7 +893,6 @@ mode_selected:
                 NuVecAdd(&position, &position, &offset);
                 target.y -= 0.075f;
             }
-        customiser_camera_sway:
             position.x +=
                 NU_SIN_LUT(static_cast<u16>((i32)(NuFmod(GameTimer.time_elapsed, 9.321f) / 9.321f * 65536.0f))) * 0.05f;
             position.y +=
@@ -1122,8 +1124,8 @@ mode_selected:
         yaw = camera->yaw;
     }
     CamStopBlend += stop_blend_rate * FRAMETIME;
-    // Preserve NaNs on the quiet unordered path before clamping.
-    CamStopBlend = __builtin_isnan(CamStopBlend) ? CamStopBlend : MIN(1.0f, CamStopBlend);
+    if (CamStopBlend > 1.0f)
+        CamStopBlend = 1.0f;
     GameCam_UpdateLookRot(camera);
 
     NUMTX orientation = {};
