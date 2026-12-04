@@ -1515,31 +1515,26 @@ void EdStringControl::cbPress(eduimenu_s *menu, eduiitem_s *item, u32) {
     eduiAddPropTextPickEnt(menu, item);
 }
 
-__attribute__((force_align_arg_pointer)) void EdBitControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
+void EdBitControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
     EdBitControl *control = static_cast<EdBitControl *>(item->data_ptr);
+    edui_prop_s *property = reinterpret_cast<edui_prop_s *>(item);
     for (Item *entry = control->items; entry->name != NULL; ++entry) {
-        if (NuStrICmp(entry->name, reinterpret_cast<edui_prop_s *>(item)->property_text) == 0) {
-            eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(item), entry->name);
+        if (NuStrICmp(entry->name, property->property_text) == 0) {
+            eduiItemPropSetText(property, entry->name);
             return;
         }
     }
-    i32 values[4];
-    values[0] = NuAToI(reinterpret_cast<edui_prop_s *>(item)->property_text);
-    Item *entry = control->items;
-    char *text = entry->name;
-    while (text != NULL) {
-        if (entry->value == values[0])
-            break;
-        ++entry;
-        text = entry->name;
+    i32 value = NuAToI(property->property_text);
+    for (Item *entry = control->items; entry->name != NULL; ++entry) {
+        if (entry->value == value) {
+            eduiItemPropSetText(property, entry->name);
+            return;
+        }
     }
-    char number[0x80];
-    if (text == NULL) {
-        control->reference->GetMemberData(control->object, EdType_Int, values, 0);
-        sprintf(number, "%d", values[0]);
-        text = number;
-    }
-    eduiItemPropSetText(reinterpret_cast<edui_prop_s *>(item), text);
+    control->reference->GetMemberData(control->object, EdType_Int, &value, 0);
+    char text[128];
+    sprintf(text, "%d", value);
+    eduiItemPropSetText(property, text);
 }
 
 void EdEnumControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
@@ -2304,8 +2299,7 @@ void EdMatrixControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target)
         return;
     control->reference = member;
     control->object = target;
-    // Keep the matrix at the 16-byte aligned stack address used by the original.
-    VuMtx matrix __attribute__((aligned(16)));
+    VuMtx matrix;
     member->GetMemberData(target, EdType_VuMtx, &matrix, 0);
     control->item = eduiItemExpanderCreate(reinterpret_cast<usize>(control), &EdLevelAttr, cbSelected, member->name);
     eduiMenuAddItem(menu, control->item);
@@ -3797,8 +3791,7 @@ void EdManipulator::GetAxisLocators(VuVec &origin, VuVec *points, VuMtx *matrix)
 }
 
 void EdManipulator::DrawAxis(VuVec &origin, VuMtx *matrix) {
-    // The original keeps the locator array in a 16-byte aligned slot of a realigned frame.
-    VuVec points[8] __attribute__((aligned(16)));
+    VuVec points[8];
     GetAxisLocators(origin, points, matrix);
     EdDrawBegin(1);
     EdDrawLineSphere(points[1], Scale * 0.25f, 1.0f,
@@ -5385,8 +5378,7 @@ void EdClass::SerialiseObject(EdStream &stream, void *object) {
         return;
     }
     if (object != NULL) {
-        // The original keeps this scratch buffer 16-byte aligned.
-        u8 data[256] __attribute__((aligned(16)));
+        u8 data[256];
         for (EdRef *member = members; member != NULL; member = member->next) {
             if (!((stream.flags & 0x400000) != 0 ? (member->attributes & 0x400000) != 0
                                                  : (member->attributes & 0x10000000) != 0)) {
@@ -5679,7 +5671,7 @@ void EdClass::SerialiseObject(EdStream &stream, void *object, EdClass *schema, E
         return;
     }
     if (object != NULL) {
-        u8 data[256] __attribute__((aligned(16)));
+        u8 data[256];
         for (EdRef *source = schema->members; source != NULL; source = source->next) {
             EdRef *member = FindTypeRef(source->name, 0);
             if (member != NULL) {
@@ -5849,8 +5841,7 @@ void ClassObject::Set(char *name) {
     char object_name[128];
     char class_name[128];
     char candidate_name[128];
-    // The original keeps this member lookup in a 16-byte aligned slot.
-    EdMember member __attribute__((aligned(16)));
+    EdMember member;
     *separator = '\0';
     NuStrCpy(class_name, name);
     *separator = '.';
@@ -8747,8 +8738,7 @@ i32 EdManipulator::Process(EdInputContext &input, ClassObjectList &selected) {
             Scale = 0.1f;
     }
 
-    // The original keeps this vector in a 16-byte aligned slot of a realigned frame.
-    VuVec average __attribute__((aligned(16)));
+    VuVec average;
     f32 distance = 0.0f;
     VuVec *ray_origin = reinterpret_cast<VuVec *>(input.reserved_00 + 0x20);
     if (selected.GetAveragePosition(average) != 0) {
