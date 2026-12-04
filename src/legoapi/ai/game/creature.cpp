@@ -1530,7 +1530,7 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
     AICREATURE &creature = system->creatures[object->ai.field_0x134];
     object->ai.creature_set = creature.set;
     object->ai.zero_acceleration = 0;
-    object->ai.wall_spline_mode = creature.flags & AI_CREATURE_FLAG_FORMATION_REVERSED;
+    object->ai.wall_spline_mode = (creature.flags & AI_CREATURE_FLAG_FORMATION_REVERSED) != 0;
     object->apiobj.heardistance = creature.hear_distance;
     object->apiobj.maxviewheight = creature.max_view_height;
     object->apiobj.minviewheight = creature.min_view_height;
