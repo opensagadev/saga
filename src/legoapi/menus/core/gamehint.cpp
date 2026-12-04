@@ -293,7 +293,7 @@ static i32 AutoJump_UpdateHint(HINT_s *hint) {
 }
 
 f32 CurrentHintButtonScale() {
-    return __builtin_fabsf(NuSinf(GlobalTimer.time_elapsed * 3.0f)) * 0.45f + 1.0f;
+    return NuFabs(NuSinf(GlobalTimer.time_elapsed * 3.0f)) * 0.45f + 1.0f;
 }
 
 f32 CurrentHintAlpha() {
@@ -496,7 +496,7 @@ void MenuDrawHints(MENU_s *menu) {
     const u8 blue =
         static_cast<u8>(static_cast<i32>(HintRGB[2][2] + ((HintRGB[2][2] + 255.0f) * 0.5f - HintRGB[2][2]) * pulse));
     if (MenuAlpha < 1.0f) {
-        const f32 start_x = -1.0f - (1.0f - __builtin_fabsf(icon_x));
+        const f32 start_x = -1.0f - (1.0f - NuFabs(icon_x));
         icon_x = start_x + (icon_x - start_x) * NU_SIN_LUT(static_cast<i32>(MenuAlpha * 16384.0f));
     }
     const f32 scroll = -0.35f * updatehints_current_y[MechInputTouchSystem::s_baseControlMode];
