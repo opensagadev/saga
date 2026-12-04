@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.558136,
+    "fuzzy_match_percent": 87.56906,
     "total_code": "4722419",
-    "matched_code": "819684",
-    "matched_code_percent": 17.357292,
+    "matched_code": "820342",
+    "matched_code_percent": 17.371223,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7756,
-    "matched_functions_percent": 57.62687,
+    "matched_functions": 7758,
+    "matched_functions_percent": 57.641727,
     "total_units": 1
   },
   "text": {
@@ -71998,7 +71998,7 @@
           "address": 3367232,
           "offset": 2477264,
           "size": 425,
-          "match_percent": 98.16514
+          "match_percent": 100.0
         },
         {
           "name": "_ZL21edptlcbOrphanListMenuP10eduimenu_sP10eduiitem_sj",
@@ -73326,7 +73326,7 @@
           "address": 3441632,
           "offset": 2551664,
           "size": 2176,
-          "match_percent": 50.074768
+          "match_percent": 51.504673
         },
         {
           "name": "PlaySfxByIdAndSetVolumeAndPitch",
@@ -74430,7 +74430,7 @@
           "address": 3494736,
           "offset": 2604768,
           "size": 1415,
-          "match_percent": 61.918034
+          "match_percent": 62.557377
         },
         {
           "name": "AddScaledVariableShotDebrisEffect5",
@@ -74622,7 +74622,7 @@
           "address": 3507920,
           "offset": 2617952,
           "size": 1987,
-          "match_percent": 95.65802
+          "match_percent": 95.528305
         },
         {
           "name": "DebrisTorusCollisionCheckScaleYFlag",
@@ -75494,7 +75494,7 @@
           "address": 3544048,
           "offset": 2654080,
           "size": 233,
-          "match_percent": 99.90164
+          "match_percent": 100.0
         },
         {
           "name": "_Z18edbriBridgeDestroyi",
@@ -75902,7 +75902,7 @@
           "address": 3575824,
           "offset": 2685856,
           "size": 6945,
-          "match_percent": 96.366554
+          "match_percent": 96.37338
         },
         {
           "name": "_Z17cbFileSaveEffectsP10eduimenu_sP10eduiitem_sj",
@@ -76358,7 +76358,7 @@
           "address": 3609776,
           "offset": 2719808,
           "size": 2212,
-          "match_percent": 93.54512
+          "match_percent": 93.94291
         },
         {
           "name": "_Z12edgraDoInputP7nupad_s",
@@ -76366,7 +76366,7 @@
           "address": 3612000,
           "offset": 2722032,
           "size": 3387,
-          "match_percent": 74.89573
+          "match_percent": 75.26131
         },
         {
           "name": "_ZL9edgraProcfP7nupad_s",
@@ -76654,7 +76654,7 @@
           "address": 3636048,
           "offset": 2746080,
           "size": 5207,
-          "match_percent": 52.65441
+          "match_percent": 54.984375
         },
         {
           "name": "_Z10NewScanRotP7nuvec_si",
@@ -76670,7 +76670,7 @@
           "address": 3648064,
           "offset": 2758096,
           "size": 4504,
-          "match_percent": 24.592121
+          "match_percent": 24.635324
         },
         {
           "name": "NewShadowEx",
@@ -76694,7 +76694,7 @@
           "address": 3652976,
           "offset": 2763008,
           "size": 2731,
-          "match_percent": 88.605446
+          "match_percent": 88.75851
         },
         {
           "name": "_Z11CheckSpherei",
@@ -76718,7 +76718,7 @@
           "address": 3656848,
           "offset": 2766880,
           "size": 2316,
-          "match_percent": 86.07
+          "match_percent": 88.196
         },
         {
           "name": "_Z13HitWallSplinev",
@@ -76726,7 +76726,7 @@
           "address": 3659168,
           "offset": 2769200,
           "size": 2601,
-          "match_percent": 50.015327
+          "match_percent": 50.153255
         },
         {
           "name": "_Z10HitTerrainv",
@@ -76734,7 +76734,7 @@
           "address": 3661776,
           "offset": 2771808,
           "size": 1337,
-          "match_percent": 83.02797
+          "match_percent": 83.034966
         },
         {
           "name": "_Z11HitTerrPolyP7tertypei",
@@ -76758,7 +76758,7 @@
           "address": 3665328,
           "offset": 2775360,
           "size": 8732,
-          "match_percent": 26.348234
+          "match_percent": 26.353752
         },
         {
           "name": "TerrainScanWallSpline",
@@ -76926,7 +76926,7 @@
           "address": 3686368,
           "offset": 2796400,
           "size": 2558,
-          "match_percent": 90.03102
+          "match_percent": 90.07299
         },
         {
           "name": "TerrainIntensityInfo",
@@ -77102,7 +77102,7 @@
           "address": 3694496,
           "offset": 2804528,
           "size": 2403,
-          "match_percent": 55.50295
+          "match_percent": 55.54224
         },
         {
           "name": "NewRayCastGetTOFI",
@@ -77478,7 +77478,7 @@
           "address": 3710864,
           "offset": 2820896,
           "size": 4872,
-          "match_percent": 29.95569
+          "match_percent": 30.960903
         },
         {
           "name": "_Z19NewScanHandelSubsetPsP7nuvec_sS1_fi",
@@ -77486,7 +77486,7 @@
           "address": 3715744,
           "offset": 2825776,
           "size": 2404,
-          "match_percent": 33.36174
+          "match_percent": 42.031303
         },
         {
           "name": "_Z11RenderQuadsPs",
@@ -77622,7 +77622,7 @@
           "address": 3730512,
           "offset": 2840544,
           "size": 552,
-          "match_percent": 94.129036
+          "match_percent": 95.76774
         },
         {
           "name": "PlatInstSkinRegister",
@@ -85127,7 +85127,7 @@
           "address": 1213776,
           "offset": 323808,
           "size": 5414,
-          "match_percent": 64.16636
+          "match_percent": 64.171005
         },
         {
           "name": "_Z18StoreSceneProgressP8nugscn_sP15SCENEPROGRESS_si",
