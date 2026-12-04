@@ -4,7 +4,7 @@
 #include "nu2api/nucore/numemory.h"
 
 NUMTL *CreateSubtractiveTexture(char *name) {
-    NUTEXBITMAP *texture = NuTexReadBitmap(name);
+    NUTEX *texture = NuTexReadBitmap(name);
     NUMTL *material = NuMtlCreate(1);
     material->diffuse_color.r = 1.0f;
     material->diffuse_color.g = 1.0f;
@@ -14,8 +14,8 @@ NUMTL *CreateSubtractiveTexture(char *name) {
     material->opacity = 0.999f;
     material->attribs.alpha_mode = 3;
     if (texture != NULL) {
-        material->tex_id = static_cast<i16>(NuTexCreate(&texture->texture));
-        NU_FREE(texture->pixels);
+        material->tex_id = static_cast<i16>(NuTexCreate(texture));
+        NU_FREE(texture->bits);
         NU_FREE(texture);
     }
     NuMtlUpdate(material);

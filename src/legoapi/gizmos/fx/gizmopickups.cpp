@@ -79,6 +79,7 @@
 #include "nu2api/nu3d/android/nutimebar_plain.h"
 #include <stddef.h>
 #include "legoapi/core/startup/text.h"
+#include "nu2api/numath/nuvu0.h"
 
 f32 COINMAGNETSCALE = 3.0f;
 f32 COINMSGTIME = 1.0f;
@@ -1310,7 +1311,7 @@ void SpecialMiniKits_Draw(WORLDINFO_s *world) {
 
     SPECIALMINIKIT_s *item = world->special_minikits->items;
     for (i32 index = 0; index < world->special_minikits->count; ++index, ++item) {
-        NUMTX_ALIGNED16 matrix;
+        NUMTXVU0 matrix;
         NUVEC *position;
 
         if ((item->flags & 0x20) != 0) {
@@ -1318,8 +1319,8 @@ void SpecialMiniKits_Draw(WORLDINFO_s *world) {
                 (position = GizmoGetPos(world->gizmo_sys, item->special_gizmo)) == NULL) {
                 continue;
             }
-            NuMtxSetScale(&matrix, &scale);
-            NuMtxTranslate(&matrix, position);
+            NuMtxSetScale(&matrix.mtx, &scale);
+            NuMtxTranslate(&matrix.mtx, position);
         } else {
             if (NuSpecialGetVisibilityFn(&item->special) == 0) {
                 continue;
@@ -1337,11 +1338,11 @@ void SpecialMiniKits_Draw(WORLDINFO_s *world) {
             }
 
             position = NuSpecialGetDrawPos(&item->special);
-            matrix = *NuSpecialGetDrawMtx(&item->special);
-            NuVecNorm(NUMTX_GET_ROW_VEC(&matrix, 0), NUMTX_GET_ROW_VEC(&matrix, 0));
-            NuVecNorm(NUMTX_GET_ROW_VEC(&matrix, 1), NUMTX_GET_ROW_VEC(&matrix, 1));
-            NuVecNorm(NUMTX_GET_ROW_VEC(&matrix, 2), NUMTX_GET_ROW_VEC(&matrix, 2));
-            NuMtxPreScale(&matrix, &scale);
+            matrix.mtx = *NuSpecialGetDrawMtx(&item->special);
+            NuVecNorm(NUMTX_GET_ROW_VEC(&matrix.mtx, 0), NUMTX_GET_ROW_VEC(&matrix.mtx, 0));
+            NuVecNorm(NUMTX_GET_ROW_VEC(&matrix.mtx, 1), NUMTX_GET_ROW_VEC(&matrix.mtx, 1));
+            NuVecNorm(NUMTX_GET_ROW_VEC(&matrix.mtx, 2), NUMTX_GET_ROW_VEC(&matrix.mtx, 2));
+            NuMtxPreScale(&matrix.mtx, &scale);
         }
 
         if (item->pickup_gizmo != NULL) {
@@ -1358,12 +1359,12 @@ void SpecialMiniKits_Draw(WORLDINFO_s *world) {
             }
 
             if ((item->flags & 0x10) == 0) {
-                NuMtxSetScale(&matrix, &scale);
-                NuMtxRotateY(&matrix, y_rotation);
-                NuMtxRotateX(&matrix, x_rotation);
-                NuMtxTranslate(&matrix, position);
+                NuMtxSetScale(&matrix.mtx, &scale);
+                NuMtxRotateY(&matrix.mtx, y_rotation);
+                NuMtxRotateX(&matrix.mtx, x_rotation);
+                NuMtxTranslate(&matrix.mtx, position);
             }
-            NuSpecialDrawAt(&world->lev_objs[static_cast<i16>(type->first_model_id)].special, &matrix);
+            NuSpecialDrawAt(&world->lev_objs[static_cast<i16>(type->first_model_id)].special, &matrix.mtx);
         }
     }
 }

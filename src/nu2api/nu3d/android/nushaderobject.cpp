@@ -519,11 +519,6 @@ f32 clampBias(f32 bias) {
     return 15.96875f < bias ? 15.96875f : bias;
 }
 
-static char g_clzTable[] = {
-    0, 31, 9, 30, 3, 8,  18, 29, 2,  5,  7,  14, 12, 17, 22, 28,
-    1, 10, 4, 19, 6, 15, 13, 23, 11, 20, 16, 24, 21, 25, 26, 27,
-};
-
 static u32 ShaderCountLeadingZeros(u32 value) {
     value |= value >> 1;
     value |= value >> 2;

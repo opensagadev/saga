@@ -46,6 +46,7 @@
 #include "legoapi/render/fx/edsplines.h"
 #include "legoapi/characters/core/playeritems.h"
 #include "legoapi/render/fx/parts.h"
+#include "nu2api/numath/nuvu0.h"
 
 i32 GizmoBlowup_HitMultiplier = 1;
 void (*GameBlowUpBlownUpFn)(GIZMOBLOWUP_s *) = NULL;
@@ -637,9 +638,9 @@ void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 offset
             if (!NuSpecialExistsFn(&type->alternate_specials[i]))
                 continue;
             for (i32 j = 0; j < type->field_0xfa; ++j) {
-                NUMTX_ALIGNED16 matrix;
-                NuMtxSetIdentity(&matrix);
-                *reinterpret_cast<NUVEC *>(&matrix.m30) = *position;
+                NUMTXVU0 matrix;
+                NuMtxSetIdentity(&matrix.mtx);
+                *reinterpret_cast<NUVEC *>(&matrix.mtx.m30) = *position;
                 NUVEC velocity = v010;
                 i32 angle = static_cast<u16>(blowup->field_0xf6);
                 f32 range = (MAXBLOWUPRANDSPANG << 16) / 360;
@@ -658,7 +659,7 @@ void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 offset
                     velocity.z += 0.75f * object->apiobj.velocity.z;
                 }
                 ADDPART_s part = Default_ADDPART;
-                part.matrix = &matrix;
+                part.matrix = &matrix.mtx;
                 part.velocity = &velocity;
                 part.special = &type->alternate_specials[i];
                 part.gravity = type->field_0x94;
@@ -1204,7 +1205,7 @@ void GizmoBlowupBurstDraw(void *world_ptr, void *, float) {
         GIZMOBLOWUPTYPE_s *type = type_instances->type;
         GIZMOBLOWUP_s *next_type_instances = type_instances;
         if (type != NULL) {
-            NUMTX_ALIGNED16 animated_matrix;
+            NUMTXVU0 animated_matrix;
             GIZMOBLOWUP_s *blowup = type_instances;
             for (i32 instance_index = 0; instance_index < type->instance_count; ++instance_index, ++blowup) {
                 if ((blowup->draw_flags & GIZMOBLOWUP_DRAW_PROJECT_ONLY) != 0) {
@@ -1232,12 +1233,12 @@ void GizmoBlowupBurstDraw(void *world_ptr, void *, float) {
 
                 nuhspecial_s *animated_special = &type->animated_special;
                 nuinstanim_s *animation = NuSpecialGetInstAnim(animated_special);
-                NUMTX_ALIGNED16 draw_matrix;
+                NUMTXVU0 draw_matrix;
                 if (animation == NULL || (blowup->state_flags & GIZMOBLOWUP_STATE_REPEAT_ANIMATION) == 0) {
                     i32 drawn = NuSpecialDrawAt(animated_special, &blowup->transform);
                     blowup->visibility_flags =
                         static_cast<u8>((blowup->visibility_flags & ~GIZMOBLOWUP_DRAWN) | (drawn << 7));
-                    draw_matrix = blowup->transform;
+                    draw_matrix.mtx = blowup->transform;
                     if ((blowup->visibility_flags & GIZMOBLOWUP_DRAWN) != 0) {
                         NuCameraTransformScreenClip(&blowup->screen_position, &blowup->position, 1, NULL);
                     }
@@ -1250,22 +1251,22 @@ void GizmoBlowupBurstDraw(void *world_ptr, void *, float) {
                     }
 
                     if ((blowup->type->animation_flags & GIZMOBLOWUPTYPE_ANIMATION_INCLUDES_INSTANCE_TRANSFORM) != 0) {
-                        EvalAnim(animated_special, frame, &animated_matrix, 1);
+                        EvalAnim(animated_special, frame, &animated_matrix.mtx, 1);
                     } else {
                         if ((blowup->state_flags & GIZMOBLOWUP_STATE_REPEATING) == 0) {
                             frame = blowup->animation_time;
                         }
-                        EvalAnim(animated_special, frame, &animated_matrix, 0);
-                        NuMtxMulVU0(&animated_matrix, &animated_matrix, &blowup->transform);
+                        EvalAnim(animated_special, frame, &animated_matrix.mtx, 0);
+                        NuMtxMulVU0(&animated_matrix.mtx, &animated_matrix.mtx, &blowup->transform);
                     }
 
-                    i32 drawn = NuSpecialDrawAt(animated_special, &animated_matrix);
+                    i32 drawn = NuSpecialDrawAt(animated_special, &animated_matrix.mtx);
                     blowup->visibility_flags =
                         static_cast<u8>((blowup->visibility_flags & ~GIZMOBLOWUP_DRAWN) | (drawn << 7));
-                    draw_matrix = animated_matrix;
+                    draw_matrix.mtx = animated_matrix.mtx;
                     if ((blowup->visibility_flags & GIZMOBLOWUP_DRAWN) != 0) {
-                        NuCameraTransformScreenClip(&blowup->screen_position, NUMTX_GET_ROW_VEC(&animated_matrix, 3), 1,
-                                                    NULL);
+                        NuCameraTransformScreenClip(&blowup->screen_position,
+                                                    NUMTX_GET_ROW_VEC(&animated_matrix.mtx, 3), 1, NULL);
                     }
                 }
 
@@ -1278,10 +1279,10 @@ void GizmoBlowupBurstDraw(void *world_ptr, void *, float) {
                 }
 
                 if ((blowup->draw_flags & GIZMOBLOWUP_DRAW_REFLECTION) != 0 &&
-                    MatrixReflection(&draw_matrix, 2, draw_matrix.m31 + blowup->reflection_height,
-                                     blowup->reflection_height, &draw_matrix) != 0) {
+                    MatrixReflection(&draw_matrix.mtx, 2, draw_matrix.mtx.m31 + blowup->reflection_height,
+                                     blowup->reflection_height, &draw_matrix.mtx) != 0) {
                     NuRndrStartReflectionRender(0);
-                    NuSpecialDrawAt(animated_special, &draw_matrix);
+                    NuSpecialDrawAt(animated_special, &draw_matrix.mtx);
                     NuRndrEndReflectionRender();
                 }
             }
@@ -1291,8 +1292,8 @@ void GizmoBlowupBurstDraw(void *world_ptr, void *, float) {
                 for (i32 instance_index = 0; instance_index < type->instance_count; ++instance_index, ++decal_blowup) {
                     if ((decal_blowup->draw_flags & GIZMOBLOWUP_DRAW_HIDE_DECAL) == 0 &&
                         (decal_blowup->output_flags & GIZMOBLOWUP_OUTPUT_BLOWN_UP) != 0) {
-                        GizmoBlowupGenDecalMatrix(decal_blowup, &animated_matrix, 0);
-                        NuSpecialDrawAt(&type->decal_special, &animated_matrix);
+                        GizmoBlowupGenDecalMatrix(decal_blowup, &animated_matrix.mtx, 0);
+                        NuSpecialDrawAt(&type->decal_special, &animated_matrix.mtx);
                     }
                 }
             }
@@ -1303,8 +1304,8 @@ void GizmoBlowupBurstDraw(void *world_ptr, void *, float) {
                     if ((blowup->state_flags & GIZMOBLOWUP_STATE_ACTIVATED) != 0 &&
                         (blowup->draw_flags & GIZMOBLOWUP_DRAW_RESET_SHADOW_MAP) == 0) {
                         // The original checks shadow_special but draws decal_special here.
-                        GizmoBlowupGenShadowMatrix(blowup, &animated_matrix);
-                        NuSpecialDrawAt(&type->decal_special, &animated_matrix);
+                        GizmoBlowupGenShadowMatrix(blowup, &animated_matrix.mtx);
+                        NuSpecialDrawAt(&type->decal_special, &animated_matrix.mtx);
                     }
                 }
             }
@@ -1330,7 +1331,7 @@ void GizmoBlowupBurstDraw(void *world_ptr, void *, float) {
 void GizmoBlowupDraw(void *world_ptr, void *, float) {
     WORLDINFO_s *world = static_cast<WORLDINFO_s *>(world_ptr);
     GIZMOBLOWUP_s *blowup = world->gizmo_blowups;
-    NUMTX_ALIGNED16 matrix;
+    NUMTX matrix;
     for (i32 index = 0; index < world->gizmo_blowup_count; ++index, ++blowup) {
         if ((blowup->visibility_flags & 0x40) != 0) {
             i32 drawn = NuSpecialDrawAt(&blowup->type->animated_special, &blowup->transform);

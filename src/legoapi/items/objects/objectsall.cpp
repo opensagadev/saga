@@ -86,12 +86,14 @@
 #include "legoapi/props/system/socksys.h"
 #include "legoapi/render/fx/spline_position.h"
 #include "nu2api/numath/nuang.h"
+#include "nu2api/numath/nuvu0.h"
 #include "legoapi/characters/motion/animlist.h"
 #include "legoapi/core/input/timer.h"
 #include "legoapi/render/core/SwipeDecalRenderer.h"
 #include "nu2api/nu3d/android/nugscn_android.h"
 #include "nu2api/nu3d/nupostparams.h"
 #include "nu2api/nu3d/nu3d_includes.h"
+#include "nu2api/numath/nuvu0.h"
 
 extern "C" {
     i32 edpart_set_part = 5;
@@ -2322,6 +2324,17 @@ extern "C" {
         return TerrainPlatId();
     }
 
+    static void PartImpact(PART_s *part, NUVEC *cast_movement) {
+        part->active |= 4;
+        part->field_200 = PartPlatId();
+        part->active_bit4 = part->field_200 != static_cast<u32>(-1);
+        part->elapsed *= NewRayCastGetTOFI();
+        part->impact_normal = PartNorm;
+        part->impact_position.x = part->position.x + cast_movement->x;
+        part->impact_position.y = part->position.y + cast_movement->y;
+        part->impact_position.z = part->position.z + cast_movement->z;
+    }
+
     void CastPart(PART_s *part, f32 time) {
         NUVEC movement;
         NUVEC cast_movement;
@@ -2356,7 +2369,10 @@ extern "C" {
             part->field_209 = NewRayCastGetImpactTerrainType();
             if ((NewRayCastGetTOFI() > 0.0f || PartNorm.y > 0.5f) &&
                 ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4))
-                goto impact;
+                {
+                PartImpact(part, &cast_movement);
+                return;
+            }
             if (hit > 0x10) {
                 part->position.x -= PartNorm.x * NewRayCastGetEmbedDist() * 1.05f;
                 part->position.y -= PartNorm.y * NewRayCastGetEmbedDist() * 1.05f;
@@ -2373,7 +2389,10 @@ extern "C" {
         part->field_209 = NewRayCastGetImpactTerrainType();
         if ((NewRayCastGetTOFI() > 0.0f || PartNorm.y > 0.5f) &&
             ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4))
-            goto impact;
+            {
+            PartImpact(part, &cast_movement);
+            return;
+        }
         if (hit > 0x10) {
             part->position.x -= PartNorm.x * NewRayCastGetEmbedDist() * 1.05f;
             part->position.y -= PartNorm.y * NewRayCastGetEmbedDist() * 1.05f;
@@ -2393,15 +2412,7 @@ extern "C" {
             if ((part->flags & 0x10000000) != 0 && NewRayCastHitWallSpline() == 4)
                 return;
         }
-    impact:
-        part->active |= 4;
-        part->field_200 = PartPlatId();
-        part->active_bit4 = part->field_200 != static_cast<u32>(-1);
-        part->elapsed *= NewRayCastGetTOFI();
-        part->impact_normal = PartNorm;
-        part->impact_position.x = part->position.x + cast_movement.x;
-        part->impact_position.y = part->position.y + cast_movement.y;
-        part->impact_position.z = part->position.z + cast_movement.z;
+        PartImpact(part, &cast_movement);
     }
 
     void edpartRegisterPointerToGameCharLocation(NUVEC *position) {
@@ -3319,13 +3330,13 @@ extern "C" PART_s *HitParts(GameObject_s *owner, NUVEC *positions, i32 count, f3
                 NuRndrSetAmbientLightPS(reinterpret_cast<NUCOLOUR3 *>(&part->lighting[6]));
             }
             part->render_flags &= ~2;
-            NUMTX scaled;
+            NUMTXVU0 scaled;
             NUMTX *matrix = &part->transform;
             if (part->field_214 != 1.0f) {
-                scaled = *matrix;
+                scaled.mtx = *matrix;
                 NUVEC scale = {part->field_214, part->field_214, part->field_214};
-                NuMtxPreScale(&scaled, &scale);
-                matrix = &scaled;
+                NuMtxPreScale(&scaled.mtx, &scale);
+                matrix = &scaled.mtx;
             }
             i32 drawn = 0;
             if (part->source_special != NULL && NuSpecialDrawAt(&part->special, matrix) != 0) {
@@ -3366,8 +3377,9 @@ extern "C" PART_s *HitParts(GameObject_s *owner, NUVEC *positions, i32 count, f3
         if (params->matrix != NULL) {
             NUMTX *source = params->matrix;
             part->transform = *source;
-            NUMTX matrix = *source;
-            NuVecMtxRotate(&forward, &forward, &matrix);
+            NUMTXVU0 matrix;
+            matrix.mtx = *source;
+            NuVecMtxRotate(&forward, &forward, &matrix.mtx);
             part->rotation_y = NuAtan2D(forward.x, forward.z);
             NuVecRotateY(&forward, &forward, -part->rotation_y);
             part->rotation_x = -NuAtan2D(forward.y, forward.z);
@@ -3618,8 +3630,8 @@ extern "C" PART_s *HitParts(GameObject_s *owner, NUVEC *positions, i32 count, f3
                 }
 
                 params.field_a4 = type->lifetime + NuRandFloatSeeded(&partseed) * type->lifetime_random;
-                NUMTX matrix;
-                NuMtxSetIdentity(&matrix);
+                NUMTXVU0 matrix;
+                NuMtxSetIdentity(&matrix.mtx);
                 const f32 rotation_x = static_cast<f32>(type->rotation[0]);
                 const f32 random_x = NuRandFloatSeeded(&partseed);
                 const f32 range_x = static_cast<f32>(type->rotation_random[0]);
@@ -3633,16 +3645,16 @@ extern "C" PART_s *HitParts(GameObject_s *owner, NUVEC *positions, i32 count, f3
                     params.field_a8[axis] = type->rotation[axis];
                     params.field_a8[axis + 3] = type->rotation_random[axis];
                 }
-                NuMtxRotateX(&matrix, static_cast<i16>(
-                                          static_cast<i32>((random_x + random_x) * range_x + rotation_x - range_x)));
-                NuMtxRotateY(&matrix, static_cast<i16>(
-                                          static_cast<i32>((random_y + random_y) * range_y + rotation_y - range_y)));
-                NuMtxRotateZ(&matrix, static_cast<i16>(
-                                          static_cast<i32>((random_z + random_z) * range_z + rotation_z - range_z)));
-                matrix.m30 = part_position.x;
-                matrix.m31 = part_position.y;
-                matrix.m32 = part_position.z;
-                params.matrix = &matrix;
+                NuMtxRotateX(&matrix.mtx, static_cast<i16>(static_cast<i32>((random_x + random_x) * range_x +
+                                                                            rotation_x - range_x)));
+                NuMtxRotateY(&matrix.mtx, static_cast<i16>(static_cast<i32>((random_y + random_y) * range_y +
+                                                                            rotation_y - range_y)));
+                NuMtxRotateZ(&matrix.mtx, static_cast<i16>(static_cast<i32>((random_z + random_z) * range_z +
+                                                                            rotation_z - range_z)));
+                matrix.mtx.m30 = part_position.x;
+                matrix.mtx.m31 = part_position.y;
+                matrix.mtx.m32 = part_position.z;
+                params.matrix = &matrix.mtx;
 
                 params.flags = type->flags & ~0x60000;
                 if (type->trail_effects[0] != -1) {
@@ -4587,8 +4599,8 @@ void UpdatePartEmits(f32 time) {
                 }
                 f32 lifetime = type->lifetime;
                 params.field_a4 = lifetime + NuRandFloatSeeded(&partseed) * type->lifetime_random;
-                NUMTX matrix;
-                NuMtxSetIdentity(&matrix);
+                NUMTXVU0 matrix;
+                NuMtxSetIdentity(&matrix.mtx);
                 f32 rotation_x = static_cast<f32>(type->rotation[0]);
                 f32 random_x = NuRandFloatSeeded(&partseed);
                 f32 range_x = static_cast<f32>(type->rotation_random[0]);
@@ -4602,16 +4614,16 @@ void UpdatePartEmits(f32 time) {
                     params.field_a8[axis] = type->rotation[axis];
                 for (i32 axis = 0; axis < 3; ++axis)
                     params.field_a8[axis + 3] = type->rotation_random[axis];
-                NuMtxRotateX(&matrix, static_cast<i16>(
-                                          static_cast<i32>((random_x + random_x) * range_x + rotation_x - range_x)));
-                NuMtxRotateY(&matrix, static_cast<i16>(
-                                          static_cast<i32>((random_y + random_y) * range_y + rotation_y - range_y)));
-                NuMtxRotateZ(&matrix, static_cast<i16>(
-                                          static_cast<i32>((random_z + random_z) * range_z + rotation_z - range_z)));
-                matrix.m30 = position.x;
-                matrix.m31 = position.y;
-                matrix.m32 = position.z;
-                params.matrix = &matrix;
+                NuMtxRotateX(&matrix.mtx, static_cast<i16>(static_cast<i32>((random_x + random_x) * range_x +
+                                                                            rotation_x - range_x)));
+                NuMtxRotateY(&matrix.mtx, static_cast<i16>(static_cast<i32>((random_y + random_y) * range_y +
+                                                                            rotation_y - range_y)));
+                NuMtxRotateZ(&matrix.mtx, static_cast<i16>(static_cast<i32>((random_z + random_z) * range_z +
+                                                                            rotation_z - range_z)));
+                matrix.mtx.m30 = position.x;
+                matrix.mtx.m31 = position.y;
+                matrix.mtx.m32 = position.z;
+                params.matrix = &matrix.mtx;
                 params.flags = type->flags & ~0x60000;
                 if (type->trail_effects[0] != -1) {
                     params.field_60 = type->trail_effects[0];
@@ -4691,9 +4703,9 @@ extern "C" {
     void UpdateParts(f32 time) {
         i32 key;
         NUVEC direction;
-        NUMTX movement_orientation;
-        NUMTX impact_orientation;
-        NUMTX emitter_orientation;
+        NUMTXVU0 movement_orientation;
+        NUMTXVU0 impact_orientation;
+        NUMTXVU0 emitter_orientation;
         partglobaltime += time;
         if (partglobaltime > 900.0f)
             PartTimeSlip();
@@ -4753,11 +4765,11 @@ extern "C" {
                             }
                             if (part->field_1f0 != -1) {
                                 key = -1;
-                                NuMtxSetIdentity(&impact_orientation);
-                                NuMtxAlignY(&impact_orientation, &part->impact_normal);
+                                NuMtxSetIdentity(&impact_orientation.mtx);
+                                NuMtxAlignY(&impact_orientation.mtx, &part->impact_normal);
                                 AddScaledFiniteShotDebrisEffect(&key, part->field_1f0, &part->impact_position, NULL,
                                                                 NULL, 1, part->field_1fc);
-                                DebrisOrientationMtx(key, &impact_orientation);
+                                DebrisOrientationMtx(key, &impact_orientation.mtx);
                             }
                             if (part->field_1f8 != -1)
                                 AddFiniteShotPART(part->field_1f8, &part->impact_position, 1);
@@ -4842,9 +4854,9 @@ extern "C" {
                     direction.x = -part->velocity.x;
                     direction.y = -part->velocity.y;
                     direction.z = -part->velocity.z;
-                    NuMtxSetIdentity(&movement_orientation);
-                    NuMtxLookAtZ(&movement_orientation, &direction);
-                    memmove(&part->transform, &movement_orientation, 0x30);
+                    NuMtxSetIdentity(&movement_orientation.mtx);
+                    NuMtxLookAtZ(&movement_orientation.mtx, &direction);
+                    memmove(&part->transform, &movement_orientation.mtx, 0x30);
                 }
                 alive = (part->active & 1) != 0;
             }
@@ -4862,13 +4874,13 @@ extern "C" {
                 }
             }
             if ((part->flags & 0x20000) != 0 && part->debris_key != NULL) {
-                NuMtxSetIdentity(&emitter_orientation);
+                NuMtxSetIdentity(&emitter_orientation.mtx);
                 direction = part->velocity;
                 direction.x = -direction.x;
                 direction.y = -direction.y;
                 direction.z = -direction.z;
-                NuMtxLookAtY(&emitter_orientation, &direction);
-                DebrisOrientationMtx(*part->debris_key, &emitter_orientation);
+                NuMtxLookAtY(&emitter_orientation.mtx, &direction);
+                DebrisOrientationMtx(*part->debris_key, &emitter_orientation.mtx);
                 DebrisEmitterPos(*part->debris_key, part->position.x, part->position.y, part->position.z);
                 if (((part->flags & 0x200000) != 0 && (part->active & 2) != 0) || ((part->flags & 0x1000) != 0))
                     DebrisStatusAlwaysOff(part->debris_key);

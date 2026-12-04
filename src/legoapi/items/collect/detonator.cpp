@@ -21,6 +21,7 @@
 #include "legoapi/items/collect/batarang.h"
 #include "legoapi/items/collect/detonator.h"
 #include "legoapi/props/objects/zipup.h"
+#include "nu2api/numath/nuvu0.h"
 
 void Detonators_Draw() {
     if (!WORLD->lev_objs[0xec].active) {
@@ -34,22 +35,22 @@ void Detonators_Draw() {
             continue;
         }
 
-        NUMTX_ALIGNED16 matrix;
-        NuMtxSetRotationY(&matrix, detonator.rotation_y);
-        NuMtxRotateZ(&matrix, detonator.rotation_z);
-        NuMtxRotateX(&matrix, detonator.rotation_x);
-        NuMtxTranslate(&matrix, &detonator.position);
-        NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &matrix);
+        NUMTXVU0 matrix;
+        NuMtxSetRotationY(&matrix.mtx, detonator.rotation_y);
+        NuMtxRotateZ(&matrix.mtx, detonator.rotation_z);
+        NuMtxRotateX(&matrix.mtx, detonator.rotation_x);
+        NuMtxTranslate(&matrix.mtx, &detonator.position);
+        NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &matrix.mtx);
 
         const bool flicker_on = PickUpFlickerTest <= PickupFlickerFrame % PickUpFlickerFrames;
         if (!flicker_on &&
             (detonator.timer >= 10.0f || (detonator.object != NULL && detonator.object->apiobj.field_0x287 == 0 &&
                                           detonator.object->field_0xde0 >= 0.3f))) {
             if (WORLD->lev_objs[0xef].active)
-                detonator.draw_result = NuSpecialDrawAt(&WORLD->lev_objs[0xef].special, &matrix);
+                detonator.draw_result = NuSpecialDrawAt(&WORLD->lev_objs[0xef].special, &matrix.mtx);
         } else {
             if (WORLD->lev_objs[0xee].active != 0)
-                detonator.draw_result = NuSpecialDrawAt(&WORLD->lev_objs[0xee].special, &matrix);
+                detonator.draw_result = NuSpecialDrawAt(&WORLD->lev_objs[0xee].special, &matrix.mtx);
         }
     }
 }

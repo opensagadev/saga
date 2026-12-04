@@ -222,6 +222,7 @@ i32 testshadowfix = 1;
 
 namespace {
 #include "legoapi/render/core/terrain_types.h"
+#include "nu2api/numath/nuvu0.h"
 
 } // namespace
 
@@ -3495,29 +3496,29 @@ void ConfigureComplexShadow(GameObject_s *object) {
 
 i32 GameDrawCharacterModel(CHARACTERMODEL_s *model, ANIMPACKET_s *animation, NUMTX *matrix, NUMTX *secondary_matrix,
                            NUMTX *reflection_matrix, NUMTX *auxiliary_matrix, GameObject_s *object, u32 flags) {
-    NUMTX_ALIGNED32 special_matrix;
-    NUMTX_ALIGNED32 scaled_matrix;
-    NUMTX_ALIGNED32 scaled_reflection;
-    NUMTX_ALIGNED32 output_matrices[256];
+    NUMTXVU0 special_matrix;
+    NUMTXVU0 scaled_matrix;
+    NUMTXVU0 scaled_reflection;
+    NUMTXVU0 output_matrices[256];
     i32 drag_bomb = 0;
     if (object != NULL && object->id == id_DRAGBOMB && Cheat_IsOn(5) && WORLD->lev_objs[0x135].active) {
         ResetShadowMapRendering();
-        special_matrix = *matrix;
-        NuSpecialDrawAt(&WORLD->lev_objs[0x135].special, &special_matrix);
+        special_matrix.mtx = *matrix;
+        NuSpecialDrawAt(&WORLD->lev_objs[0x135].special, &special_matrix.mtx);
         if (reflection_matrix != NULL) {
-            special_matrix = *reflection_matrix;
+            special_matrix.mtx = *reflection_matrix;
             NuRndrStartReflectionRender(1);
-            NuSpecialDrawAt(&WORLD->lev_objs[0x135].special, &special_matrix);
+            NuSpecialDrawAt(&WORLD->lev_objs[0x135].special, &special_matrix.mtx);
             NuRndrEndReflectionRender();
         }
         NUVEC scale = {0.5f, 0.5f, 0.5f};
-        scaled_matrix = *matrix;
-        NuMtxPreScale(&scaled_matrix, &scale);
-        matrix = &scaled_matrix;
+        scaled_matrix.mtx = *matrix;
+        NuMtxPreScale(&scaled_matrix.mtx, &scale);
+        matrix = &scaled_matrix.mtx;
         if (reflection_matrix != NULL) {
-            scaled_reflection = *reflection_matrix;
-            NuMtxPreScale(&scaled_reflection, &scale);
-            reflection_matrix = &scaled_reflection;
+            scaled_reflection.mtx = *reflection_matrix;
+            NuMtxPreScale(&scaled_reflection.mtx, &scale);
+            reflection_matrix = &scaled_reflection.mtx;
         }
         drag_bomb = 1;
     }
@@ -3541,7 +3542,7 @@ i32 GameDrawCharacterModel(CHARACTERMODEL_s *model, ANIMPACKET_s *animation, NUM
                                        secondary_matrix, reflection_matrix, NULL, auxiliary_matrix, object, flags,
                                        object != NULL && JointRotation_On ? object->joint_modifiers : NULL,
                                        object != NULL && JointRotation_On ? object->field_0x1089 : 0, Paused, FRAMETIME,
-                                       output_matrices, NULL, WORLD->debris_sys);
+                                       &output_matrices[0].mtx, NULL, WORLD->debris_sys);
     if (TimingBarSet == 5)
         TBCLOSEFN("chrs", 5);
 
@@ -3573,8 +3574,8 @@ i32 GameDrawCharacterModel(CHARACTERMODEL_s *model, ANIMPACKET_s *animation, NUM
                 (object->apiobj.water_height == -1.0f ||
                  (TerLayer[static_cast<i8>(object->apiobj.field_0x27f)].flags & 1) == 0)) {
                 if (object->id == id_MOUSEDROID && WORLD->lev_objs[0xa2].active) {
-                    special_matrix = *secondary_matrix;
-                    NuSpecialDrawAtAlpha(&WORLD->lev_objs[0xa2].special, &special_matrix,
+                    special_matrix.mtx = *secondary_matrix;
+                    NuSpecialDrawAtAlpha(&WORLD->lev_objs[0xa2].special, &special_matrix.mtx,
                                          object->shadow_opacity * object->surface_normal.y);
                 } else if (CHARSHADOWS_ON) {
                     PLAYERCHARACTERCONFIG_s *config = object->apiobj.character_data->player_config;
@@ -4616,11 +4617,13 @@ void DrawGameObjectsDraw(i32) {
             continue;
         }
 
+        CHARACTERMODEL_s *model = object->apiobj.character_model;
         NUMTX *tertiary_matrix = object->field_0x1088 != 0 ? &object->apiobj.field_0x138 : NULL;
         NUMTX *secondary_matrix = object->has_shadow_matrix ? &object->apiobj.field_0xf8 : NULL;
-        const u8 drawn = static_cast<u8>(GameDrawCharacterModel(
-            object->apiobj.character_model, &object->apiobj.anim_packet, &object->apiobj.field_0xb8, secondary_matrix,
-            tertiary_matrix, &object->field_0x7f4, object, object->field_0x1054));
+        const u8 drawn = static_cast<u8>(GameDrawCharacterModel(model, &object->apiobj.anim_packet,
+                                                                &object->apiobj.field_0xb8, secondary_matrix,
+                                                                tertiary_matrix, &object->field_0x7f4, object,
+                                                                object->field_0x1054));
 
         object->apiobj.model_draw_result = static_cast<u8>(drawn);
         object->locators_updated = drawcharactermodel_locatorsupdated;

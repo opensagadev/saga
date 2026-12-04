@@ -126,6 +126,7 @@
 #include <ctype.h>
 #include <limits.h>
 #include "legoapi/world/levels/episodeI.h"
+#include "nu2api/numath/nuvu0.h"
 
 // Retail uses translation-unit-local helpers with compiler-inferred private
 // calling conventions; keep their shared animation-mode call sites intact.
@@ -1248,10 +1249,11 @@ void GameAnimSet_DrawReflection(GAMEANIMSET_s *set, i32 axis, float offset, numt
     for (GAMEANIMOBJ_s *object = set->objects; object != NULL; object = object->next) {
         if ((object->flags & 2) == 0) {
             if (NuSpecialGetVisibilityFn(&object->special) != 0) {
-                NUMTX_ALIGNED16 reflection;
+                NUMTXVU0 reflection;
                 NUMTX *draw_matrix = NuSpecialGetDrawMtx(&object->special);
-                if (MatrixReflection(draw_matrix, axis, plane, WORLD->current_level->unknown_0cc, &reflection) != 0) {
-                    NuSpecialDrawAt(&object->special, &reflection);
+                if (MatrixReflection(draw_matrix, axis, plane, WORLD->current_level->unknown_0cc, &reflection.mtx) !=
+                    0) {
+                    NuSpecialDrawAt(&object->special, &reflection.mtx);
                 }
             }
         }

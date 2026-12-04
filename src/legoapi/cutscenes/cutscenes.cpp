@@ -121,6 +121,7 @@
 #include "legoapi/cutscenes/gcutscn.h"
 #include "legoapi/world/levels.h"
 #include "nu2api/nu3d/nu3d_includes.h"
+#include "nu2api/numath/nuvu0.h"
 
 extern i32 CUTCAMONLY;
 CUTSCENESYS *CutSceneSys;
@@ -588,16 +589,16 @@ static void LocatorFunction_Blaster(instNUGCUTSCENE_s *, NUGCUTLOCATORSYS_s *, i
         return;
     }
     // Retail realigns the frame (and esp,-16) for this matrix.
-    NUMTX_ALIGNED16 matrix;
-    NuGCutLocatorCalcMtx(locator, frame, &matrix, &time);
+    NUMTXVU0 matrix;
+    NuGCutLocatorCalcMtx(locator, frame, &matrix.mtx, &time);
     if ((locator->flags & 4) != 0) {
-        NuMtxPreTranslate(&matrix, &locator->pivot);
+        NuMtxPreTranslate(&matrix.mtx, &locator->pivot);
     }
     if (parent_mtx != NULL) {
-        NuMtxMul(&matrix, &matrix, parent_mtx);
+        NuMtxMul(&matrix.mtx, &matrix.mtx, parent_mtx);
     }
-    Draw3DObjectMtx(NULL, CutSceneSys->blaster_object_0, &matrix);
-    Draw3DObjectMtx(NULL, CutSceneSys->blaster_object_1, &matrix);
+    Draw3DObjectMtx(NULL, CutSceneSys->blaster_object_0, &matrix.mtx);
+    Draw3DObjectMtx(NULL, CutSceneSys->blaster_object_1, &matrix.mtx);
 }
 
 static void CutScene_EvalCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTSCENE_s *, instNUGCUTCHAR_s *instance,
@@ -607,13 +608,13 @@ static void CutScene_EvalCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
         object = static_cast<GameObject_s *>(instance->character_model);
     }
     i32 visible;
-    NUMTX_ALIGNED32 matrix;
-    NuGCutCharAnimProcess(character, frame, &matrix, &visible, NULL, NULL, NULL, NULL, NULL);
+    NUMTXVU0 matrix;
+    NuGCutCharAnimProcess(character, frame, &matrix.mtx, &visible, NULL, NULL, NULL, NULL, NULL);
     if (static_cast<i8>(cutscene_instance->flags_88) < 0) {
-        NuMtxMul(&matrix, &matrix, &cutscene_instance->matrix);
+        NuMtxMul(&matrix.mtx, &matrix.mtx, &cutscene_instance->matrix);
     }
     if (object != NULL) {
-        object->apiobj.field_0xb8 = matrix;
+        object->apiobj.field_0xb8 = matrix.mtx;
         object->apiobj.position = *NUMTX_GET_ROW_VEC(&object->apiobj.field_0xb8, 3);
     }
 }
@@ -661,7 +662,7 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
     CHARACTERDATA *character_data = &apicharsys->char_data[character_id];
     GAMECHARACTERDATA *game_data = static_cast<GAMECHARACTERDATA *>(character_data->field11_0x24);
     // Retail realigns this frame with `and esp, -32` for the world matrix.
-    NUMTX_ALIGNED32 world_matrix;
+    NUMTXVU0 world_matrix;
     u32 animation_index;
     f32 animation_rate;
     f32 blend_time;
@@ -669,16 +670,16 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
     i32 use_low_detail = 0;
     if (cut != NULL) {
         use_low_detail = (cut->flags & 0x10000) != 0 && g_isLowEndDevice != 0;
-        NuGCutCharAnimProcess(character, frame, &world_matrix, &visible, &animation_index, &animation_rate, &blend_time,
-                              &animation_start_frame, &layer_mask);
+        NuGCutCharAnimProcess(character, frame, &world_matrix.mtx, &visible, &animation_index, &animation_rate,
+                              &blend_time, &animation_start_frame, &layer_mask);
         if (cut->low_end_distance > 0.0f && g_isLowEndDevice != 0 &&
-            NuVecDistSqr(reinterpret_cast<NUVEC *>(&world_matrix.m30), reinterpret_cast<NUVEC *>(&pNuCam->mtx.m30),
+            NuVecDistSqr(reinterpret_cast<NUVEC *>(&world_matrix.mtx.m30), reinterpret_cast<NUVEC *>(&pNuCam->mtx.m30),
                          NULL) > cut->low_end_distance * cut->low_end_distance) {
             return;
         }
     } else {
-        NuGCutCharAnimProcess(character, frame, &world_matrix, &visible, &animation_index, &animation_rate, &blend_time,
-                              &animation_start_frame, &layer_mask);
+        NuGCutCharAnimProcess(character, frame, &world_matrix.mtx, &visible, &animation_index, &animation_rate,
+                              &blend_time, &animation_start_frame, &layer_mask);
     }
     if (paused != 0) {
         animation_rate = 0.0f;
@@ -695,11 +696,11 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
         }
     }
     if (static_cast<i8>(cutscene_instance->flags_88) < 0) {
-        NuMtxMul(&world_matrix, &world_matrix, &cutscene_instance->matrix);
+        NuMtxMul(&world_matrix.mtx, &world_matrix.mtx, &cutscene_instance->matrix);
     }
     if (scene_object != NULL) {
-        scene_object->apiobj.field_0xb8 = world_matrix;
-        scene_object->apiobj.position = *reinterpret_cast<NUVEC *>(&world_matrix.m30);
+        scene_object->apiobj.field_0xb8 = world_matrix.mtx;
+        scene_object->apiobj.position = *reinterpret_cast<NUVEC *>(&world_matrix.mtx.m30);
     }
     if (visible == 0) {
         return;
@@ -849,7 +850,7 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
 
     NUVEC locator_positions[16];
     NUMTX locator_matrices[16];
-    StoreLocatorCoordinates(model, &world_matrix, joint_matrices, locator_positions, locator_matrices);
+    StoreLocatorCoordinates(model, &world_matrix.mtx, joint_matrices, locator_positions, locator_matrices);
 
     if (animation_a != NULL && instance->field_16 != 0xff && instance->field_16 != 0 &&
         (cut == NULL || cut != CutStopInfo || CutSceneWaiting == 0)) {
@@ -870,7 +871,7 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
     if (Cheats_CheckFlags(1) != 0) {
         SetZeroLights();
     } else {
-        FindAndSetLights(reinterpret_cast<NUVEC *>(&world_matrix.m30), 1.0f, world->rtl_set);
+        FindAndSetLights(reinterpret_cast<NUVEC *>(&world_matrix.mtx.m30), 1.0f, world->rtl_set);
     }
 
     u8 render_character = 1;
@@ -880,15 +881,15 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
     hierarchy->suppress_shadow_surface_points = render_character;
 
     if ((game_data->flags_090 & 0x8000) != 0) {
-        APITransparentCharDraw(hierarchy, &world_matrix, render_count, render_indices, joint_matrices, dwa,
+        APITransparentCharDraw(hierarchy, &world_matrix.mtx, render_count, render_indices, joint_matrices, dwa,
                                character->flags & 8);
     }
-    NuHGobjRndrMtxDwa(hierarchy, &world_matrix, render_count, render_indices, joint_matrices, dwa,
+    NuHGobjRndrMtxDwa(hierarchy, &world_matrix.mtx, render_count, render_indices, joint_matrices, dwa,
                       character->flags & 8);
 
     NUMTX *attachment_matrix = NULL;
     if ((character_data->flags & 1) != 0) {
-        attachment_matrix = &world_matrix;
+        attachment_matrix = &world_matrix.mtx;
         i32 locator = game_data->thingy_locator;
         if (locator != -1 && model->points_of_interest[locator] != NULL) {
             attachment_matrix = &locator_matrices[locator];
@@ -914,7 +915,7 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
                     shadow_radius = character_data->collision_radius * character_data->model_scale;
                 }
                 if (shadow_radius > 0.0f) {
-                    f32 alpha = BlobShadowFade(reinterpret_cast<NUVEC *>(&world_matrix.m30), CutBlobShadowFadeNear,
+                    f32 alpha = BlobShadowFade(reinterpret_cast<NUVEC *>(&world_matrix.mtx.m30), CutBlobShadowFadeNear,
                                                CutBlobShadowFadeFar, 1.0f);
                     if (alpha > 0.0f) {
                         for (i32 i = 0; i < 16; ++i) {
@@ -945,12 +946,12 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
                     shadow_radius = character_data->collision_radius * character_data->model_scale * 2.0f;
                 }
                 if (shadow_radius > 0.0f) {
-                    ground_height = GameShadow(NULL, reinterpret_cast<NUVEC *>(&world_matrix.m30), 5.0f, -1);
+                    ground_height = GameShadow(NULL, reinterpret_cast<NUVEC *>(&world_matrix.mtx.m30), 5.0f, -1);
                     if (ground_height != 2000000.0f) {
                         platform = NewShadowOnPlatform();
                         surface = ShadowInfo();
                         if (ShadNorm.y > 0.0f) {
-                            NUVEC shadow_position = *reinterpret_cast<NUVEC *>(&world_matrix.m30);
+                            NUVEC shadow_position = *reinterpret_cast<NUVEC *>(&world_matrix.mtx.m30);
                             shadow_position.y = ground_height + 0.005f;
                             f32 alpha = BlobShadowFade(&shadow_position, CutBlobShadowFadeNear, CutBlobShadowFadeFar,
                                                        ShadNorm.y);
@@ -972,11 +973,11 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
 
     f32 reflection_height = 2000000.0f;
     if ((character->flags & 0x20) != 0 && (game_data->flags_090 & 0x8000) == 0 &&
-        NuVecDistSqr(reinterpret_cast<NUVEC *>(&world_matrix.m30), reinterpret_cast<NUVEC *>(&GameCam->render_mtx.m30),
-                     NULL) < CutReflectRange2 &&
+        NuVecDistSqr(reinterpret_cast<NUVEC *>(&world_matrix.mtx.m30),
+                     reinterpret_cast<NUVEC *>(&GameCam->render_mtx.m30), NULL) < CutReflectRange2 &&
         Reflections_On != 0) {
         if (!shadow_sampled) {
-            ground_height = GameShadow(NULL, reinterpret_cast<NUVEC *>(&world_matrix.m30), 5.0f, -1);
+            ground_height = GameShadow(NULL, reinterpret_cast<NUVEC *>(&world_matrix.mtx.m30), 5.0f, -1);
             if (ground_height != 2000000.0f) {
                 platform = NewShadowOnPlatform();
                 surface = ShadowInfo();
@@ -985,11 +986,11 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
         if (surface >= 0 && surface < 32 && (TerSurface[surface].flags & 2) != 0 && ground_height != 2000000.0f) {
             reflection_height = ground_height;
         } else if (platform != -1) {
-            reflection_height = FindReflectionNoPlatforms(reinterpret_cast<NUVEC *>(&world_matrix.m30));
+            reflection_height = FindReflectionNoPlatforms(reinterpret_cast<NUVEC *>(&world_matrix.mtx.m30));
         }
         if (reflection_height != 2000000.0f) {
             NUMTX reflection_matrix;
-            if (MatrixReflection(&world_matrix, 2, reflection_height, WORLD->current_level->unknown_0cc,
+            if (MatrixReflection(&world_matrix.mtx, 2, reflection_height, WORLD->current_level->unknown_0cc,
                                  &reflection_matrix) != 0) {
                 NuRndrStartReflectionRender(0);
                 NuHGobjRndrMtxDwa(hierarchy, &reflection_matrix, render_count, render_indices, joint_matrices, dwa,
@@ -1023,14 +1024,14 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
         for (i32 i = 0; i < character->locator_count; ++i) {
             i32 locator_index = character->locator_index + i;
             NUGCUTLOCATOR_s *locator = &locator_system->locators[locator_index];
-            NUMTX *parent_matrix = &world_matrix;
+            NUMTX *parent_matrix = &world_matrix.mtx;
             if (!(locator->field_5a != 0xff)) {
                 instNuGCutLocatorUpdate(cutscene_instance, locator_system,
                                         &cutscene_instance->locator_instance->locators[locator_index], locator, frame,
                                         parent_matrix, paused);
             } else {
                 NUMTX locator_parent;
-                NuMtxMulVU0(&locator_parent, &joint_matrices[locator->field_5a], &world_matrix);
+                NuMtxMulVU0(&locator_parent, &joint_matrices[locator->field_5a], &world_matrix.mtx);
                 instNuGCutLocatorUpdate(cutscene_instance, locator_system,
                                         &cutscene_instance->locator_instance->locators[locator_index], locator, frame,
                                         &locator_parent, paused);
