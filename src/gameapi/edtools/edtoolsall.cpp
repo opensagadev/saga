@@ -4545,20 +4545,19 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
 
                 if (!item)
                     break;
-                if (!(menu->y + menu->height <= y)) {
-                    continue;
+                if (menu->y + menu->height <= y) {
+                    const i32 scroll_height = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f);
+                    if (!menu->child)
+                        eduiAddInteract(x, y, menu->width, scroll_height, menu, NULL, cbInteractMenuScrollDown, 0x40, 0);
+                    eduiDrawRect(x << 4, y << 3, menu->width << 4, scroll_height << 3, 0x80000000, uimtls[ui_bgmtl]);
+                    const i32 bottom = ((y + scroll_height - 2) << 3);
+                    i32 centre = (x * 2 + menu->width) << 3;
+                    const i32 top = (y << 3) + 8;
+                    eduiDrawLine(centre, bottom, centre - ((scroll_height - 2) << 4), top, 0x80ffffff, uimtls[0]);
+                    centre = (x * 2 + menu->width) << 3;
+                    eduiDrawLine(centre, bottom, centre + ((scroll_height - 2) << 4), top, 0x80ffffff, uimtls[0]);
+                    break;
                 }
-                const i32 scroll_height = static_cast<i32>(NuQFntHeight(edui_font) * 0.125f);
-                if (!menu->child)
-                    eduiAddInteract(x, y, menu->width, scroll_height, menu, NULL, cbInteractMenuScrollDown, 0x40, 0);
-                eduiDrawRect(x << 4, y << 3, menu->width << 4, scroll_height << 3, 0x80000000, uimtls[ui_bgmtl]);
-                const i32 bottom = ((y + scroll_height - 2) << 3);
-                i32 centre = (x * 2 + menu->width) << 3;
-                const i32 top = (y << 3) + 8;
-                eduiDrawLine(centre, bottom, centre - ((scroll_height - 2) << 4), top, 0x80ffffff, uimtls[0]);
-                centre = (x * 2 + menu->width) << 3;
-                eduiDrawLine(centre, bottom, centre + ((scroll_height - 2) << 4), top, 0x80ffffff, uimtls[0]);
-                break;
             }
 
             if (find_selected && menu->field_0c->next)
