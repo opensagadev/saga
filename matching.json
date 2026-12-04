@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.01633,
+    "fuzzy_match_percent": 86.08579,
     "total_code": "4722419",
-    "matched_code": "771198",
-    "matched_code_percent": 16.330572,
+    "matched_code": "771580",
+    "matched_code_percent": 16.33866,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7582,
-    "matched_functions_percent": 56.334053,
+    "matched_functions": 7583,
+    "matched_functions_percent": 56.34148,
     "total_units": 1
   },
   "text": {
@@ -91459,7 +91459,7 @@
           "address": 2820848,
           "offset": 1930880,
           "size": 382,
-          "match_percent": 99.70588
+          "match_percent": 100.0
         },
         {
           "name": "_ZN16OcclusionManager10SetEnabledEb",
@@ -92435,7 +92435,7 @@
           "address": 2874720,
           "offset": 1984752,
           "size": 5389,
-          "match_percent": 34.963173
+          "match_percent": 45.787537
         },
         {
           "name": "_Z34ANI_SimpleAni3PlayerV4Joint_Quat3WP17ani3_animheader_sfP12nuanimbuff_sii",
@@ -92443,7 +92443,7 @@
           "address": 2880112,
           "offset": 1990144,
           "size": 5132,
-          "match_percent": 31.87236
+          "match_percent": 48.119003
         },
         {
           "name": "ANI_SimpleAni3PlayerV4Joint_EulerQuat",
@@ -92451,7 +92451,7 @@
           "address": 2885248,
           "offset": 1995280,
           "size": 4431,
-          "match_percent": 40.10631
+          "match_percent": 54.60133
         },
         {
           "name": "ANI_SimpleAni3PlayerV4Joint",
@@ -92459,7 +92459,7 @@
           "address": 2889680,
           "offset": 1999712,
           "size": 2126,
-          "match_percent": 49.193607
+          "match_percent": 58.2312
         },
         {
           "name": "_Z39ANI_SimpleAni3PlayerV4Joint_Blend_Quat3P17ani3_animheader_sfP12nuanimbuff_sfiiP7nuvec_s",
@@ -92467,7 +92467,7 @@
           "address": 2891808,
           "offset": 2001840,
           "size": 5155,
-          "match_percent": 45.003807
+          "match_percent": 51.166508
         },
         {
           "name": "_Z40ANI_SimpleAni3PlayerV4Joint_Blend_Quat3WP17ani3_animheader_sfP12nuanimbuff_sfiiP7nuvec_s",
@@ -92475,7 +92475,7 @@
           "address": 2896976,
           "offset": 2007008,
           "size": 5110,
-          "match_percent": 34.598095
+          "match_percent": 39.41714
         },
         {
           "name": "ANI_SimpleAni3PlayerV4Joint_Blend_EulerQuat",
@@ -92483,7 +92483,7 @@
           "address": 2902096,
           "offset": 2012128,
           "size": 4732,
-          "match_percent": 40.127552
+          "match_percent": 48.694897
         },
         {
           "name": "ANI_SimpleAni3PlayerV4Joint_Blend",
@@ -92491,7 +92491,7 @@
           "address": 2906832,
           "offset": 2016864,
           "size": 2692,
-          "match_percent": 47.541298
+          "match_percent": 48.504425
         },
         {
           "name": "NuAnimBuffAccumulate_3",
@@ -93939,7 +93939,7 @@
           "address": 2942032,
           "offset": 2052064,
           "size": 777,
-          "match_percent": 58.72059
+          "match_percent": 62.92157
         },
         {
           "name": "_Z27NuHGobjEvalAnimBlend2Root_3P8nugscn_sP17ani3_animheader_sfS2_ffiP13NUJOINTANIM_sP7numtx_sPFvS6_PvP7nuvec_sS9_S9_fES7_",
