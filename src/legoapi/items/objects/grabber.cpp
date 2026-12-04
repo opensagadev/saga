@@ -306,7 +306,7 @@ void Grabber_Reset(WORLDINFO_s *world) {
     }
     g->victim = NULL;
     g->carried_blowup = NULL;
-    NUVEC_ALIGNED16 query;
+    NUVEC query;
     query.x = g->grab_position.x;
     query.y = g->grab_position.y + 0.25f;
     query.z = g->grab_position.z;
@@ -782,7 +782,7 @@ void Grabber_Draw(WORLDINFO_s *world) {
             g->character_model->hierarchy->suppress_shadow_surface_points = 1;
             ResetShadowMapRendering();
         }
-        NUMTX_ALIGNED32 joints[256];
+        NUMTX joints[256];
         if (APIDrawCharacterModel(g->character_model, &CDataList[g->character_model->model_id], &g->animation, &matrix,
                                   NULL, ((u8)Reflections_On && g->floor_height != 2000000.0f) ? &reflection : NULL,
                                   NULL, &g->grab_matrix, NULL, 0xffff, NULL, 0, Paused, FRAMETIME, joints, 0,

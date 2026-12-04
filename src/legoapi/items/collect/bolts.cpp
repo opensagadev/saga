@@ -1159,7 +1159,7 @@ void Bolt_AddDeflectedBolt(BOLT_s *bolt, nuvec_s *direction, nuvec_s *normal, un
     NUANGVEC angles;
     angles.y = static_cast<u16>(temp_yrot);
     angles.x = i_temp_xrot;
-    NUMTX_ALIGNED16 matrix;
+    NUMTX matrix;
     NuMtxSetRotationXYVU0(&matrix, &angles);
 
     i32 type_id = static_cast<i8>(type->field_3d);
