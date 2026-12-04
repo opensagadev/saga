@@ -16994,13 +16994,7 @@ void xxxNuDisplayListUpdateSpecial(nuhspecial_s *special) {
     NuVecMax(as_vec(&maximum), as_vec(&maximum), as_vec(&corners[6]));
     NuVecMax(as_vec(&maximum), as_vec(&maximum), as_vec(&corners[7]));
 
-    if ((scene->render_buffer & NUDL_SCENE_RENDER_FLAG_CENTER_EXTENT_BOUNDS) == 0) {
-        NUVEC4 *clip_bounds = reinterpret_cast<NUVEC4 *>(scene->clip_bounds);
-        const i32 bounds_index = display->instance_ix * 2;
-        clip_bounds[bounds_index] = minimum;
-        clip_bounds[bounds_index + 1] = maximum;
-        // Retail copies the whole 16-byte slots, including the unused W components.
-    } else {
+    if ((scene->render_buffer & NUDL_SCENE_RENDER_FLAG_CENTER_EXTENT_BOUNDS) != 0) {
         NUVEC lo = *as_vec(&minimum);
         NUVEC hi = *as_vec(&maximum);
         NUVEC extent;
@@ -17017,6 +17011,12 @@ void xxxNuDisplayListUpdateSpecial(nuhspecial_s *special) {
         clip_bounds[bounds_index + 1].x = extent.x;
         clip_bounds[bounds_index + 1].y = extent.y;
         clip_bounds[bounds_index + 1].z = extent.z;
+    } else {
+        NUVEC4 *clip_bounds = reinterpret_cast<NUVEC4 *>(scene->clip_bounds);
+        const i32 bounds_index = display->instance_ix * 2;
+        clip_bounds[bounds_index] = minimum;
+        clip_bounds[bounds_index + 1] = maximum;
+        // Retail copies the whole 16-byte slots, including the unused W components.
     }
     DisplayListUpdateSpecialTransformPS(special, &matrix.mtx);
 }
