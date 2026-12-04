@@ -44,7 +44,11 @@ static void GizBombGens_SetResetFlag(void *world_ptr, void *system_ptr, void *pr
     GIZBOMBGENSYS *system = static_cast<GIZBOMBGENSYS *>(system_ptr);
 
     system->reset = 1;
-    system->kill_bombs_on_reset = come_from_an_editor == 0 ? world->reset_requested : 0;
+    if (come_from_an_editor == 0) {
+        system->kill_bombs_on_reset = world->reset_requested;
+    } else {
+        system->kill_bombs_on_reset = 0;
+    }
     system->progress = progress_ptr;
 }
 
