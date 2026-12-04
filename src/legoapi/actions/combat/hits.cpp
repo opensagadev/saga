@@ -296,7 +296,7 @@ i32 CannotKill(GameObject_s *object) {
 
 i32 NoLayerKill(GameObject_s *object) {
     GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-    return (data->flags_094[2] & 0x80) != 0 && object->apiobj.field_0x27f == 6;
+    return data->flag094_2_7 && object->apiobj.field_0x27f == 6;
 }
 
 GameObject_s *BossKilled(i32 character_id) {

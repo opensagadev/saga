@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.21988,
+    "fuzzy_match_percent": 86.21033,
     "total_code": "4722419",
-    "matched_code": "772081",
-    "matched_code_percent": 16.34927,
+    "matched_code": "768129",
+    "matched_code_percent": 16.265583,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7585,
-    "matched_functions_percent": 56.356342,
+    "matched_functions": 7578,
+    "matched_functions_percent": 56.30433,
     "total_units": 1
   },
   "text": {
@@ -23591,7 +23591,7 @@
           "address": 5534576,
           "offset": 4644608,
           "size": 259,
-          "match_percent": 48.89412
+          "match_percent": 62.35294
         },
         {
           "name": "_ZN5EdRef16SetAttributeDataEPviiS0_i",
@@ -23599,7 +23599,7 @@
           "address": 5534848,
           "offset": 4644880,
           "size": 291,
-          "match_percent": 91.89156
+          "match_percent": 71.77109
         },
         {
           "name": "_ZN10EdRegistry10InitialiseER9variptr_uS1_iiii",
@@ -24687,7 +24687,7 @@
           "address": 5576928,
           "offset": 4686960,
           "size": 975,
-          "match_percent": 74.32513
+          "match_percent": 74.64532
         },
         {
           "name": "_Z14BezierLineEvalR5VuVecS0_S0_S0_S0_f",
@@ -24951,7 +24951,7 @@
           "address": 5585536,
           "offset": 4695568,
           "size": 3600,
-          "match_percent": 71.465805
+          "match_percent": 71.26581
         },
         {
           "name": "_ZN11LevelEditor21ProcessEvenWhenPausedEP16ThingProcessData",
@@ -25159,7 +25159,7 @@
           "address": 5596752,
           "offset": 4706784,
           "size": 571,
-          "match_percent": 81.3268
+          "match_percent": 80.93464
         },
         {
           "name": "_ZN11ClassEditor9SnapPointER5VuVec",
@@ -25183,7 +25183,7 @@
           "address": 5598208,
           "offset": 4708240,
           "size": 910,
-          "match_percent": 82.50746
+          "match_percent": 90.66169
         },
         {
           "name": "_Z19LineToPointDistanceR5VuVecS0_S0_PS_",
@@ -29678,7 +29678,7 @@
           "address": 1677344,
           "offset": 787376,
           "size": 4428,
-          "match_percent": 95.937126
+          "match_percent": 99.80938
         },
         {
           "name": "_ZL16Action_ForcePushP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -32604,7 +32604,7 @@
           "address": 3838768,
           "offset": 2948800,
           "size": 591,
-          "match_percent": 100.0
+          "match_percent": 96.17969
         },
         {
           "name": "RndrCircleXZ",
@@ -32612,7 +32612,7 @@
           "address": 3839360,
           "offset": 2949392,
           "size": 591,
-          "match_percent": 100.0
+          "match_percent": 96.17969
         },
         {
           "name": "RndrOSquare",
@@ -32620,7 +32620,7 @@
           "address": 3839952,
           "offset": 2949984,
           "size": 1156,
-          "match_percent": 89.400925
+          "match_percent": 89.0
         },
         {
           "name": "FlushMenuHighlights",
@@ -32644,38 +32644,6 @@
           "address": 5612128,
           "offset": 4722160,
           "size": 29,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN11EdSubSystem13SubInitialiseER9variptr_uS1_i",
-          "demangled_name": "EdSubSystem::SubInitialise(variptr_u&, variptr_u&, int)",
-          "address": 5613104,
-          "offset": 4723136,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN11EdSubSystem8SubResetEv",
-          "demangled_name": "EdSubSystem::SubReset()",
-          "address": 5613120,
-          "offset": 4723152,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN11EdSubSystem10SubProcessEf",
-          "demangled_name": "EdSubSystem::SubProcess(float)",
-          "address": 5613136,
-          "offset": 4723168,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN11EdSubSystem9SubRenderEv",
-          "demangled_name": "EdSubSystem::SubRender()",
-          "address": 5613152,
-          "offset": 4723184,
-          "size": 9,
           "match_percent": 100.0
         },
         {
@@ -36363,7 +36331,7 @@
           "address": 4815248,
           "offset": 3925280,
           "size": 34,
-          "match_percent": 74.0
+          "match_percent": 100.0
         },
         {
           "name": "_Z10BossKilledi",
@@ -42894,7 +42862,7 @@
           "address": 5106352,
           "offset": 4216384,
           "size": 272,
-          "match_percent": 96.878784
+          "match_percent": 100.0
         },
         {
           "name": "_Z19AddLevelSfxFromNamePcPiS0_i",
@@ -43360,7 +43328,7 @@
           "address": 4652112,
           "offset": 3762144,
           "size": 3390,
-          "match_percent": 62.02097
+          "match_percent": 62.224113
         },
         {
           "name": "_Z12HairMovementP12GameObject_s",
@@ -43368,7 +43336,7 @@
           "address": 4656064,
           "offset": 3766096,
           "size": 495,
-          "match_percent": 99.34906
+          "match_percent": 99.962265
         },
         {
           "name": "_Z20ResetCharacterBufferi",
@@ -45190,7 +45158,7 @@
           "address": 4850080,
           "offset": 3960112,
           "size": 909,
-          "match_percent": 56.260464
+          "match_percent": 23.534883
         },
         {
           "name": "_Z29Customiser_AddPartAccessoriesP10CUSTOMISERP12GameObject_siif",
@@ -45610,7 +45578,7 @@
           "address": 1110000,
           "offset": 220032,
           "size": 23545,
-          "match_percent": 52.991302
+          "match_percent": 53.018505
         },
         {
           "name": "_Z24InitCameraTargetMaterialv",
@@ -46683,7 +46651,7 @@
           "address": 1364864,
           "offset": 474896,
           "size": 2334,
-          "match_percent": 83.44165
+          "match_percent": 83.4897
         },
         {
           "name": "_Z20ForceNextShootTargetR19MechObjectInterface",
@@ -46723,7 +46691,7 @@
           "address": 1368336,
           "offset": 478368,
           "size": 960,
-          "match_percent": 78.51351
+          "match_percent": 78.58108
         },
         {
           "name": "_Z12ApplyGravityP12GameObject_sPfffS1_",
@@ -47115,7 +47083,7 @@
           "address": 1418672,
           "offset": 528704,
           "size": 486,
-          "match_percent": 79.58878
+          "match_percent": 75.85981
         },
         {
           "name": "_Z10PopBalloonP12GameObject_s",
@@ -52746,7 +52714,7 @@
           "address": 1982032,
           "offset": 1092064,
           "size": 243,
-          "match_percent": 100.0
+          "match_percent": 77.38356
         },
         {
           "name": "_ZL18PartExtra_BlueCoinP6PART_s",
@@ -53551,7 +53519,7 @@
           "address": 5242256,
           "offset": 4352288,
           "size": 118,
-          "match_percent": 48.870968
+          "match_percent": 100.0
         },
         {
           "name": "_ZL19Plugs_ClearProgressPvS_",
@@ -56816,7 +56784,7 @@
           "address": 1860800,
           "offset": 970832,
           "size": 486,
-          "match_percent": 99.87705
+          "match_percent": 88.565575
         },
         {
           "name": "_ZL19GizForces_AddGizmosP10GIZMOSYS_siPvS1_",
@@ -56888,7 +56856,7 @@
           "address": 1864512,
           "offset": 974544,
           "size": 1045,
-          "match_percent": 99.92857
+          "match_percent": 99.9881
         },
         {
           "name": "_ZL23GizForces_StoreProgressPvS_S_",
@@ -57016,7 +56984,7 @@
           "address": 1871904,
           "offset": 981936,
           "size": 5493,
-          "match_percent": 54.367153
+          "match_percent": 54.363716
         },
         {
           "name": "_Z28GizForce_FindBestForceTargetP13GIZFORCESYS_sP12GameObject_s",
@@ -58138,7 +58106,7 @@
           "address": 3975225,
           "offset": 3085257,
           "size": 228,
-          "match_percent": 100.0
+          "match_percent": 93.359375
         },
         {
           "name": "AddGameDebrisMom",
@@ -58274,7 +58242,7 @@
           "address": 3986924,
           "offset": 3096956,
           "size": 326,
-          "match_percent": 100.0
+          "match_percent": 93.85567
         },
         {
           "name": "EvalModelAnim",
@@ -58498,7 +58466,7 @@
           "address": 3999075,
           "offset": 3109107,
           "size": 5289,
-          "match_percent": 95.91067
+          "match_percent": 97.12396
         },
         {
           "name": "InModelList",
@@ -58760,7 +58728,7 @@
           "address": 1934272,
           "offset": 1044304,
           "size": 937,
-          "match_percent": 100.0
+          "match_percent": 74.208145
         },
         {
           "name": "_Z23Batarangs_CheckLostDataPv",
@@ -59294,7 +59262,7 @@
           "address": 4731536,
           "offset": 3841568,
           "size": 617,
-          "match_percent": 77.26241
+          "match_percent": 73.14893
         },
         {
           "name": "_Z20Bolt_HitGameObjectRCR10NetMessage",
@@ -59873,7 +59841,7 @@
           "address": 2069760,
           "offset": 1179792,
           "size": 961,
-          "match_percent": 99.94836
+          "match_percent": 94.178406
         },
         {
           "name": "_Z16Torpedo_InitBoltP6BOLT_s",
@@ -60556,7 +60524,7 @@
           "address": 1288672,
           "offset": 398704,
           "size": 6456,
-          "match_percent": 41.980335
+          "match_percent": 60.1697
         },
         {
           "name": "_Z16TargetGameObjectP12GameObject_sP7nuvec_sS2_ffjiii",
@@ -62433,7 +62401,7 @@
           "address": 4316512,
           "offset": 3426544,
           "size": 834,
-          "match_percent": 99.984924
+          "match_percent": 88.08543
         },
         {
           "name": "AddPart",
@@ -63896,7 +63864,7 @@
           "address": 1296880,
           "offset": 406912,
           "size": 2390,
-          "match_percent": 66.61386
+          "match_percent": 64.18812
         },
         {
           "name": "_Z15GameObj_GetNameiP12GameObject_sPc",
@@ -67054,7 +67022,7 @@
           "address": 2377120,
           "offset": 1487152,
           "size": 1328,
-          "match_percent": 93.57491
+          "match_percent": 83.52265
         },
         {
           "name": "_Z15Shop_UpdateHintP6HINT_s",
@@ -67190,7 +67158,7 @@
           "address": 2395456,
           "offset": 1505488,
           "size": 230,
-          "match_percent": 99.86885
+          "match_percent": 82.03278
         },
         {
           "name": "_Z14DrawCodeMenu3Dv",
@@ -67206,7 +67174,7 @@
           "address": 2398272,
           "offset": 1508304,
           "size": 178,
-          "match_percent": 100.0
+          "match_percent": 82.0625
         },
         {
           "name": "_Z9DrawArrowP12nuhspecial_sf",
@@ -67222,7 +67190,7 @@
           "address": 2398704,
           "offset": 1508736,
           "size": 2082,
-          "match_percent": 59.33252
+          "match_percent": 56.36186
         },
         {
           "name": "_Z12DrawSubItemsv",
@@ -68422,7 +68390,7 @@
           "address": 4801536,
           "offset": 3911568,
           "size": 400,
-          "match_percent": 100.0
+          "match_percent": 93.71698
         },
         {
           "name": "_Z12Draw3DObjectP11WORLDINFO_siP7nuvec_stttfffi",
@@ -68430,7 +68398,7 @@
           "address": 4801936,
           "offset": 3911968,
           "size": 392,
-          "match_percent": 100.0
+          "match_percent": 93.59615
         },
         {
           "name": "_Z15Draw3DObjectMtxP11WORLDINFO_siP7numtx_s",
@@ -68446,7 +68414,7 @@
           "address": 4802480,
           "offset": 3912512,
           "size": 431,
-          "match_percent": 100.0
+          "match_percent": 63.632076
         },
         {
           "name": "_Z24DrawPanel3DObjectNoAlphafffffftttP12nuhspecial_si",
@@ -68454,7 +68422,7 @@
           "address": 4802912,
           "offset": 3912944,
           "size": 377,
-          "match_percent": 100.0
+          "match_percent": 61.73196
         },
         {
           "name": "_Z20DrawPanel3DObjectMtxP12nuhspecial_sP7numtx_sf",
@@ -69736,7 +69704,7 @@
           "address": 1908208,
           "offset": 1018240,
           "size": 1773,
-          "match_percent": 87.767624
+          "match_percent": 67.72063
         },
         {
           "name": "_Z17ZipUp_FindNearestP11WORLDINFO_sP7nuvec_sfPfPiP12GameObject_sb",
@@ -80136,7 +80104,7 @@
           "address": 5239792,
           "offset": 4349824,
           "size": 248,
-          "match_percent": 99.04348
+          "match_percent": 99.985504
         },
         {
           "name": "_ZN10FadeSystem4DrawEv",
@@ -80207,7 +80175,7 @@
           "address": 4774224,
           "offset": 3884256,
           "size": 408,
-          "match_percent": 84.91509
+          "match_percent": 85.245285
         }
       ]
     },
@@ -83106,7 +83074,7 @@
           "address": 2189888,
           "offset": 1299920,
           "size": 438,
-          "match_percent": 96.888
+          "match_percent": 100.0
         },
         {
           "name": "_Z29DeathStarEscapeB_AlwaysUpdateP11WORLDINFO_s",
@@ -83202,7 +83170,7 @@
           "address": 2192160,
           "offset": 1302192,
           "size": 1502,
-          "match_percent": 75.92988
+          "match_percent": 76.756096
         },
         {
           "name": "_Z20DeathStarBattleDDrawP11WORLDINFO_s",
@@ -83233,7 +83201,7 @@
           "address": 2193680,
           "offset": 1303712,
           "size": 792,
-          "match_percent": 82.454025
+          "match_percent": 71.465515
         },
         {
           "name": "_ZL16Asteroids_Updatev",
@@ -83241,7 +83209,7 @@
           "address": 2194480,
           "offset": 1304512,
           "size": 397,
-          "match_percent": 85.36036
+          "match_percent": 84.27928
         },
         {
           "name": "_ZL15Asteroids_ResetP11WORLDINFO_s",
@@ -83249,7 +83217,7 @@
           "address": 2194880,
           "offset": 1304912,
           "size": 878,
-          "match_percent": 89.352425
+          "match_percent": 91.22467
         },
         {
           "name": "_ZL20DrawFalconSpotLightsP12GameObject_s",
@@ -83257,7 +83225,7 @@
           "address": 2195760,
           "offset": 1305792,
           "size": 706,
-          "match_percent": 99.92667
+          "match_percent": 89.753334
         },
         {
           "name": "_Z17Asteroid_PartKillP6PART_si",
@@ -83273,7 +83241,7 @@
           "address": 2196768,
           "offset": 1306800,
           "size": 314,
-          "match_percent": 100.0
+          "match_percent": 99.56579
         },
         {
           "name": "_Z18InitTrooperCannonsP11WORLDINFO_s",
@@ -83289,7 +83257,7 @@
           "address": 2197120,
           "offset": 1307152,
           "size": 2776,
-          "match_percent": 97.40872
+          "match_percent": 97.497574
         },
         {
           "name": "_Z20UpdateTrooperCannonsP11WORLDINFO_s",
@@ -83481,7 +83449,7 @@
           "address": 2205136,
           "offset": 1315168,
           "size": 638,
-          "match_percent": 93.569695
+          "match_percent": 90.684845
         },
         {
           "name": "_Z19AsteroidChaseD_InitP11WORLDINFO_s",
@@ -83697,7 +83665,7 @@
           "address": 2216320,
           "offset": 1326352,
           "size": 807,
-          "match_percent": 98.66038
+          "match_percent": 98.74214
         },
         {
           "name": "_Z16HothBattleA_InitP11WORLDINFO_s",
@@ -85512,7 +85480,7 @@
           "address": 4661072,
           "offset": 3771104,
           "size": 701,
-          "match_percent": 69.619354
+          "match_percent": 77.23226
         },
         {
           "name": "_Z21WorldInfo_StreamLevelP12bgprocinfo_s",
@@ -85520,7 +85488,7 @@
           "address": 4661776,
           "offset": 3771808,
           "size": 265,
-          "match_percent": 99.6875
+          "match_percent": 99.921875
         },
         {
           "name": "_Z31WorldInfo_ClearAllIfScreenFadedv",
@@ -88424,6 +88392,14 @@
           "match_percent": 99.57692
         },
         {
+          "name": "NuShaderGetDirtyMask",
+          "demangled_name": "NuShaderGetDirtyMask",
+          "address": 2734800,
+          "offset": 1844832,
+          "size": 187,
+          "match_percent": 100.0
+        },
+        {
           "name": "_Z13NuMtlCreatePSP7numtl_si",
           "demangled_name": "NuMtlCreatePS(numtl_s*, int)",
           "address": 2734992,
@@ -90202,7 +90178,7 @@
           "address": 3194208,
           "offset": 2304240,
           "size": 3640,
-          "match_percent": 95.88507
+          "match_percent": 95.871864
         },
         {
           "name": "NuShaderObjectGLSLSetupMaterial",
@@ -90210,7 +90186,7 @@
           "address": 3197856,
           "offset": 2307888,
           "size": 2381,
-          "match_percent": 72.55
+          "match_percent": 70.905
         },
         {
           "name": "_ZN13GLSLParameter17setElementsMatrixEiiPKf",
@@ -90218,7 +90194,7 @@
           "address": 3200240,
           "offset": 2310272,
           "size": 194,
-          "match_percent": 86.84906
+          "match_percent": 100.0
         }
       ]
     },
@@ -97897,16 +97873,7 @@
       "name": "nu2api/nu3d/nurndr_plain.cpp.o",
       "source": "src/nu2api/nu3d/nurndr_plain.cpp",
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nurndr_plain.o",
-      "functions": [
-        {
-          "name": "NuShaderGetDirtyMask",
-          "demangled_name": "NuShaderGetDirtyMask",
-          "address": 2734800,
-          "offset": 1844832,
-          "size": 187,
-          "match_percent": 100.0
-        }
-      ]
+      "functions": []
     },
     {
       "name": "nu2api/nu3d/nushadermanager_gen.cpp.o",
@@ -101003,7 +100970,7 @@
           "address": 2572768,
           "offset": 1682800,
           "size": 306,
-          "match_percent": 72.96591
+          "match_percent": 92.306816
         },
         {
           "name": "_Z13bgPostRequestPFvP12bgprocinfo_sES2_Pvi",
@@ -125458,6 +125425,242 @@
       ]
     },
     {
+      "name": "_ZN11EdSubSystem13SubInitialiseER9variptr_uS1_i",
+      "demangled_name": "EdSubSystem::SubInitialise(variptr_u&, variptr_u&, int)",
+      "address": 5613104,
+      "offset": 4723136,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "editor/edlevelall.cpp.o",
+        "gameapi/edtools/edbobs.cpp.o",
+        "gameapi/edtools/edtoolsall.cpp.o",
+        "gamelib/util/Refpack.cpp.o",
+        "legoapi/actions/character/tagging.cpp.o",
+        "legoapi/actions/combat/hits.cpp.o",
+        "legoapi/actions/combat/rope.cpp.o",
+        "legoapi/actions/combat/shovesys.cpp.o",
+        "legoapi/actions/movement/climbing.cpp.o",
+        "legoapi/actions/movement/pushblocks.cpp.o",
+        "legoapi/ai/game/lsw_hub_ai.cpp.o",
+        "legoapi/audio/audio.cpp.o",
+        "legoapi/audio/sfx.cpp.o",
+        "legoapi/audio/specialsfx.cpp.o",
+        "legoapi/characters/core/characters.cpp.o",
+        "legoapi/characters/core/charconfig.cpp.o",
+        "legoapi/characters/core/playeritems.cpp.o",
+        "legoapi/characters/core/players.cpp.o",
+        "legoapi/characters/motion/gameanim.cpp.o",
+        "legoapi/core/config/cheats.cpp.o",
+        "legoapi/core/input/timing.cpp.o",
+        "legoapi/core/net/netplay.cpp.o",
+        "legoapi/core/startup/text.cpp.o",
+        "legoapi/cutscenes/cutscenes.cpp.o",
+        "legoapi/gizmo/base/gizmo.cpp.o",
+        "legoapi/items/base/collection.cpp.o",
+        "legoapi/items/objects/gameobjects.cpp.o",
+        "legoapi/items/objects/objectsall.cpp.o",
+        "legoapi/items/objects/things.cpp.o",
+        "legoapi/lib/text.cpp.o",
+        "legoapi/menus/core/hint.cpp.o",
+        "legoapi/menus/screens/gamemenuall.cpp.o",
+        "legoapi/misc/utilities.cpp.o",
+        "legoapi/render/core/screen.cpp.o",
+        "legoapi/render/fx/edsplines.cpp.o",
+        "legoapi/render/fx/particles.cpp.o",
+        "legoapi/render/light/surfaces.cpp.o",
+        "legoapi/world/levels.cpp.o",
+        "legoapi/world/levels/episodeIII.cpp.o",
+        "legoapi/world/levels/episodeIV.cpp.o",
+        "legoapi/world/levels/hub.cpp.o",
+        "legoapi/world/levels/levels.cpp.o",
+        "legogame/game.cpp.o",
+        "nu2api/nu2api2013_stubs.cpp.o",
+        "nu2api/nu3d/nu3d_includes.cpp.o",
+        "nu2api/nucore/NuInputManager.cpp.o",
+        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
+        "nu2api/nucore/nupad_interface.cpp.o",
+        "nu2api/nusound/nusound3_include.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN11EdSubSystem8SubResetEv",
+      "demangled_name": "EdSubSystem::SubReset()",
+      "address": 5613120,
+      "offset": 4723152,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "editor/edlevelall.cpp.o",
+        "gameapi/edtools/edbobs.cpp.o",
+        "gameapi/edtools/edtoolsall.cpp.o",
+        "gamelib/util/Refpack.cpp.o",
+        "legoapi/actions/character/tagging.cpp.o",
+        "legoapi/actions/combat/hits.cpp.o",
+        "legoapi/actions/combat/rope.cpp.o",
+        "legoapi/actions/combat/shovesys.cpp.o",
+        "legoapi/actions/movement/climbing.cpp.o",
+        "legoapi/actions/movement/pushblocks.cpp.o",
+        "legoapi/ai/game/lsw_hub_ai.cpp.o",
+        "legoapi/audio/audio.cpp.o",
+        "legoapi/audio/sfx.cpp.o",
+        "legoapi/audio/specialsfx.cpp.o",
+        "legoapi/characters/core/characters.cpp.o",
+        "legoapi/characters/core/charconfig.cpp.o",
+        "legoapi/characters/core/playeritems.cpp.o",
+        "legoapi/characters/core/players.cpp.o",
+        "legoapi/characters/motion/gameanim.cpp.o",
+        "legoapi/core/config/cheats.cpp.o",
+        "legoapi/core/input/timing.cpp.o",
+        "legoapi/core/net/netplay.cpp.o",
+        "legoapi/core/startup/text.cpp.o",
+        "legoapi/cutscenes/cutscenes.cpp.o",
+        "legoapi/gizmo/base/gizmo.cpp.o",
+        "legoapi/items/base/collection.cpp.o",
+        "legoapi/items/objects/gameobjects.cpp.o",
+        "legoapi/items/objects/objectsall.cpp.o",
+        "legoapi/items/objects/things.cpp.o",
+        "legoapi/lib/text.cpp.o",
+        "legoapi/menus/core/hint.cpp.o",
+        "legoapi/menus/screens/gamemenuall.cpp.o",
+        "legoapi/misc/utilities.cpp.o",
+        "legoapi/render/core/screen.cpp.o",
+        "legoapi/render/fx/edsplines.cpp.o",
+        "legoapi/render/fx/particles.cpp.o",
+        "legoapi/render/light/surfaces.cpp.o",
+        "legoapi/world/levels.cpp.o",
+        "legoapi/world/levels/episodeIII.cpp.o",
+        "legoapi/world/levels/episodeIV.cpp.o",
+        "legoapi/world/levels/hub.cpp.o",
+        "legoapi/world/levels/levels.cpp.o",
+        "legogame/game.cpp.o",
+        "nu2api/nu2api2013_stubs.cpp.o",
+        "nu2api/nu3d/nu3d_includes.cpp.o",
+        "nu2api/nucore/NuInputManager.cpp.o",
+        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
+        "nu2api/nucore/nupad_interface.cpp.o",
+        "nu2api/nusound/nusound3_include.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN11EdSubSystem10SubProcessEf",
+      "demangled_name": "EdSubSystem::SubProcess(float)",
+      "address": 5613136,
+      "offset": 4723168,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "editor/edlevelall.cpp.o",
+        "gameapi/edtools/edbobs.cpp.o",
+        "gameapi/edtools/edtoolsall.cpp.o",
+        "gamelib/util/Refpack.cpp.o",
+        "legoapi/actions/character/tagging.cpp.o",
+        "legoapi/actions/combat/hits.cpp.o",
+        "legoapi/actions/combat/rope.cpp.o",
+        "legoapi/actions/combat/shovesys.cpp.o",
+        "legoapi/actions/movement/climbing.cpp.o",
+        "legoapi/actions/movement/pushblocks.cpp.o",
+        "legoapi/ai/game/lsw_hub_ai.cpp.o",
+        "legoapi/audio/audio.cpp.o",
+        "legoapi/audio/sfx.cpp.o",
+        "legoapi/audio/specialsfx.cpp.o",
+        "legoapi/characters/core/characters.cpp.o",
+        "legoapi/characters/core/charconfig.cpp.o",
+        "legoapi/characters/core/playeritems.cpp.o",
+        "legoapi/characters/core/players.cpp.o",
+        "legoapi/characters/motion/gameanim.cpp.o",
+        "legoapi/core/config/cheats.cpp.o",
+        "legoapi/core/input/timing.cpp.o",
+        "legoapi/core/net/netplay.cpp.o",
+        "legoapi/core/startup/text.cpp.o",
+        "legoapi/cutscenes/cutscenes.cpp.o",
+        "legoapi/gizmo/base/gizmo.cpp.o",
+        "legoapi/items/base/collection.cpp.o",
+        "legoapi/items/objects/gameobjects.cpp.o",
+        "legoapi/items/objects/objectsall.cpp.o",
+        "legoapi/items/objects/things.cpp.o",
+        "legoapi/lib/text.cpp.o",
+        "legoapi/menus/core/hint.cpp.o",
+        "legoapi/menus/screens/gamemenuall.cpp.o",
+        "legoapi/misc/utilities.cpp.o",
+        "legoapi/render/core/screen.cpp.o",
+        "legoapi/render/fx/edsplines.cpp.o",
+        "legoapi/render/fx/particles.cpp.o",
+        "legoapi/render/light/surfaces.cpp.o",
+        "legoapi/world/levels.cpp.o",
+        "legoapi/world/levels/episodeIII.cpp.o",
+        "legoapi/world/levels/episodeIV.cpp.o",
+        "legoapi/world/levels/hub.cpp.o",
+        "legoapi/world/levels/levels.cpp.o",
+        "legogame/game.cpp.o",
+        "nu2api/nu2api2013_stubs.cpp.o",
+        "nu2api/nu3d/nu3d_includes.cpp.o",
+        "nu2api/nucore/NuInputManager.cpp.o",
+        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
+        "nu2api/nucore/nupad_interface.cpp.o",
+        "nu2api/nusound/nusound3_include.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN11EdSubSystem9SubRenderEv",
+      "demangled_name": "EdSubSystem::SubRender()",
+      "address": 5613152,
+      "offset": 4723184,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "editor/edlevelall.cpp.o",
+        "gameapi/edtools/edbobs.cpp.o",
+        "gameapi/edtools/edtoolsall.cpp.o",
+        "gamelib/util/Refpack.cpp.o",
+        "legoapi/actions/character/tagging.cpp.o",
+        "legoapi/actions/combat/hits.cpp.o",
+        "legoapi/actions/combat/rope.cpp.o",
+        "legoapi/actions/combat/shovesys.cpp.o",
+        "legoapi/actions/movement/climbing.cpp.o",
+        "legoapi/actions/movement/pushblocks.cpp.o",
+        "legoapi/ai/game/lsw_hub_ai.cpp.o",
+        "legoapi/audio/audio.cpp.o",
+        "legoapi/audio/sfx.cpp.o",
+        "legoapi/audio/specialsfx.cpp.o",
+        "legoapi/characters/core/characters.cpp.o",
+        "legoapi/characters/core/charconfig.cpp.o",
+        "legoapi/characters/core/playeritems.cpp.o",
+        "legoapi/characters/core/players.cpp.o",
+        "legoapi/characters/motion/gameanim.cpp.o",
+        "legoapi/core/config/cheats.cpp.o",
+        "legoapi/core/input/timing.cpp.o",
+        "legoapi/core/net/netplay.cpp.o",
+        "legoapi/core/startup/text.cpp.o",
+        "legoapi/cutscenes/cutscenes.cpp.o",
+        "legoapi/gizmo/base/gizmo.cpp.o",
+        "legoapi/items/base/collection.cpp.o",
+        "legoapi/items/objects/gameobjects.cpp.o",
+        "legoapi/items/objects/objectsall.cpp.o",
+        "legoapi/items/objects/things.cpp.o",
+        "legoapi/lib/text.cpp.o",
+        "legoapi/menus/core/hint.cpp.o",
+        "legoapi/menus/screens/gamemenuall.cpp.o",
+        "legoapi/misc/utilities.cpp.o",
+        "legoapi/render/core/screen.cpp.o",
+        "legoapi/render/fx/edsplines.cpp.o",
+        "legoapi/render/fx/particles.cpp.o",
+        "legoapi/render/light/surfaces.cpp.o",
+        "legoapi/world/levels.cpp.o",
+        "legoapi/world/levels/episodeIII.cpp.o",
+        "legoapi/world/levels/episodeIV.cpp.o",
+        "legoapi/world/levels/hub.cpp.o",
+        "legoapi/world/levels/levels.cpp.o",
+        "legogame/game.cpp.o",
+        "nu2api/nu2api2013_stubs.cpp.o",
+        "nu2api/nu3d/nu3d_includes.cpp.o",
+        "nu2api/nucore/NuInputManager.cpp.o",
+        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
+        "nu2api/nucore/nupad_interface.cpp.o",
+        "nu2api/nusound/nusound3_include.cpp.o"
+      ]
+    },
+    {
       "name": "_ZN24EdClassObjectNameControlD1Ev",
       "demangled_name": "EdClassObjectNameControl::~EdClassObjectNameControl()",
       "address": 5613728,
@@ -128895,8 +129098,8 @@
   "summary": {
     "bazel_units": 361,
     "functions": 13454,
-    "assigned_functions": 12793,
-    "ambiguous_functions": 262,
+    "assigned_functions": 12789,
+    "ambiguous_functions": 266,
     "unassigned_functions": 399
   }
 }
