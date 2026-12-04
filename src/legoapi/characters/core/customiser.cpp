@@ -146,7 +146,7 @@ i32 Customiser_NextPieceLeft(CUSTOMISER *customiser, i32 index, i32 count, i32 u
 void Customiser_DrawAccessories(CUSTOMISER *customiser, GameObject_s *object, numtx_s *matrices) {
     NUMTXVU0 matrix;
     NUMTXVU0 reflection;
-    const i32 joint = object->apiobj.character_data->player_config->helmet_locator;
+    const i32 joint = object->apiobj.character_data->game_character->helmet_locator;
     if (customiser != NULL && joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
         const i32 side = object->id != customiser->character_ids[0];
         i32 category = 0;
@@ -289,7 +289,7 @@ void Customiser_LoadAccessories(CUSTOMISER *customiser, APICHARACTERMODELLIST_s 
 }
 
 void Customiser_AddPartAccessories(CUSTOMISER *customiser, GameObject_s *object, i32 animation, i32 mode, float scale) {
-    const i32 joint = object->apiobj.character_data->player_config->helmet_locator;
+    const i32 joint = object->apiobj.character_data->game_character->helmet_locator;
     if (customiser == NULL || joint == -1 || object->apiobj.character_model->points_of_interest[joint] == NULL)
         return;
 

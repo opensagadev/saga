@@ -812,12 +812,12 @@ static i32 IsWearingBackPack_Game(GameObject_s *object) {
 }
 
 static i32 Fighting_WeaponInAction_Game(GameObject_s *object) {
-    GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+    GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
     return data->uses_weapon_action == 0 && (object->apiobj.character_data->model_flags & 0x80) != 0 ? 126 : 16;
 }
 
 static i32 Fighting_WeaponOutAction_Game(GameObject_s *object) {
-    GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+    GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
     return data->uses_weapon_action == 0 && (object->apiobj.character_data->model_flags & 0x80) != 0 ? 127 : 17;
 }
 
@@ -2748,7 +2748,7 @@ static void PartCollide(PART_s *part, i32 three_dimensional) {
                 continue;
         }
         if ((part->flags & 0x40) == 0) {
-            GAMECHARACTERDATA_s *character = static_cast<GAMECHARACTERDATA_s *>(api->character_data->field11_0x24);
+            GAMECHARACTERDATA_s *character = api->character_data->game_character;
             if ((character->flags_090 & 0x8000) != 0)
                 continue;
             if (!SphereSphereOverlapScaleY(&part->position, part->field_0e4, part->field_0e4, &api->collision_position,
@@ -2784,7 +2784,7 @@ static void PartCollide(PART_s *part, i32 three_dimensional) {
             if (api->field_0x287 != 0 || (api->flags_low & 2) != 0)
                 continue;
             if ((part->active & 1) == 0) {
-                f32 speed = static_cast<GAMECHARACTERDATA_s *>(api->character_data->field11_0x24)->run_speed;
+                f32 speed = api->character_data->game_character->run_speed;
                 if (api->scaled_radius > 1.0f)
                     speed /= api->scaled_radius;
                 NUVEC direction;
@@ -2794,7 +2794,7 @@ static void PartCollide(PART_s *part, i32 three_dimensional) {
             }
             if ((part->flags & 0x2000000) != 0 && ((part->flags & 0x4000000) == 0 || (part->active & 2) != 0)) {
                 u16 angle = NuAtan2D(api->position.x - part->position.x, api->position.z - part->position.z);
-                f32 speed = static_cast<GAMECHARACTERDATA_s *>(api->character_data->field11_0x24)->run_speed;
+                f32 speed = api->character_data->game_character->run_speed;
                 api->field_0x1fc = NU_SIN_LUT(angle) * speed;
                 api->field_0x204 = NU_COS_LUT(angle) * speed;
             }

@@ -767,7 +767,7 @@ void StarWars_AutoSetAICapabilities(GameObject_s *object) {
         object->ai.capabilities |= STARWARS_AI_CAPABILITY_MODEL_FLAG_8;
     }
 
-    const u32 game_flags = static_cast<GAMECHARACTERDATA *>(character->field11_0x24)->flags_090;
+    const u32 game_flags = character->game_character->flags_090;
     if ((game_flags & 0x00400000) != 0) {
         object->ai.capabilities |= STARWARS_AI_CAPABILITY_EXTENDED_JUMP;
     }

@@ -1905,7 +1905,7 @@ GIZMOBLOWUP_s *GizmoBlowUp_Hit(GameObject_s *object, NUVEC *points, i32 point_co
     i32 airborne_damage = 0;
     if (object != NULL) {
         airborne_damage =
-            static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->field_0x28 > 0.0f;
+            object->apiobj.character_data->game_character->field_0x28 > 0.0f;
     }
     GIZMOBLOWUP_s *nearest = NULL;
     f32 nearest_distance = 1000000.0f;

@@ -194,7 +194,7 @@ static u16 *Customiser_GetSelection(i32 side) {
             runtime->flags_090 |= 0x10;                                                                                \
         CUSTOMPIECE *weapon = &customiser->piece_sets[2][selection[2]];                                                \
         runtime->weapon_model = weapon->weapon_model;                                                                  \
-        runtime->field_0x117 = static_cast<u8>(LightSabre_ColourFromObj(runtime->weapon_model, NULL));                 \
+        runtime->variant = static_cast<u8>(LightSabre_ColourFromObj(runtime->weapon_model, NULL));                 \
     } while (0)
 
 static i32 Customise_FindLetter(char character) {

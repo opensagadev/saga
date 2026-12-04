@@ -750,13 +750,13 @@ i32 CharCategory_IsCategory(GameObject_s *object, i32 index) {
     CHARCAT_s *category = &CharCategory[index];
     if (category->model_flags != 0) {
         if ((category->model_flags & 8) != 0 &&
-            (((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->flags_094[1] & 0x80) != 0)
+            (object->apiobj.character_data->game_character->flags_094[1] & 0x80) != 0)
             return 0;
         if ((object->apiobj.character_data->model_flags & category->model_flags) != category->model_flags)
             return 0;
     }
     if (category->game_flags != 0 &&
-        (((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->flags_090 & category->game_flags) !=
+        (object->apiobj.character_data->game_character->flags_090 & category->game_flags) !=
             category->game_flags)
         return 0;
     return 1;
@@ -1086,7 +1086,7 @@ static void CC_coin_value(NUFPAR *parser) {
 }
 
 static void CC_blobshadow_alpha(NUFPAR *parser) {
-    charconfig.runtime->field_0xf6 = static_cast<u8>(NuFParGetInt(parser));
+    charconfig.runtime->blob_shadow_alpha = static_cast<u8>(NuFParGetInt(parser));
 }
 
 static void CC_hit_points(NUFPAR *parser) {
@@ -1126,7 +1126,7 @@ static void CC_hover_height(NUFPAR *parser) {
 }
 
 static void CC_blobshadow_size(NUFPAR *parser) {
-    charconfig.runtime->field_0x8c = fabsf(NuFParGetFloat(parser));
+    charconfig.runtime->shadow_radius = fabsf(NuFParGetFloat(parser));
 }
 
 static void CC_acceleration(NUFPAR *parser) {
@@ -1277,13 +1277,13 @@ static void CC_only_active_when_taken_over(NUFPAR *parser) {
 static void CC_streak(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         if (NuStrICmp(parser->word_buf, "red") == 0) {
-            charconfig.runtime->field_0x117 = 0;
+            charconfig.runtime->variant = 0;
         } else if (NuStrICmp(parser->word_buf, "green") == 0) {
-            charconfig.runtime->field_0x117 = 1;
+            charconfig.runtime->variant = 1;
         } else if (NuStrICmp(parser->word_buf, "blue") == 0) {
-            charconfig.runtime->field_0x117 = 2;
+            charconfig.runtime->variant = 2;
         } else if (NuStrICmp(parser->word_buf, "purple") == 0) {
-            charconfig.runtime->field_0x117 = 3;
+            charconfig.runtime->variant = 3;
         }
     }
 }
@@ -2746,7 +2746,7 @@ static i32 CharConfig(i32 character_id, char *directory, char *filename, VARIPTR
     memset(&charconfig, 0, sizeof(charconfig));
     charconfig.character_id = static_cast<i16>(character_id);
     charconfig.character = character;
-    charconfig.runtime = static_cast<GAMECHARACTERDATA_s *>(character->field11_0x24);
+    charconfig.runtime = character->game_character;
     charconfig.permanent = permanent;
     charconfig.effect_scratch = effects;
     charconfig.arena = arena;

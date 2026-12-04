@@ -158,7 +158,7 @@ static i32 GameObjectAIUpdateInterval(WORLDINFO_s *world, GameObject_s *object) 
     if (object->apiobj.field_0x27d == 0)
         return 1;
 
-    const GAMECHARACTERDATA *character = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+    const GAMECHARACTERDATA *character = object->apiobj.character_data->game_character;
     u8 interval = character->ai_update_interval_0;
     if (interval == 0)
         return 1;
@@ -388,13 +388,13 @@ static i32 Collide2Objects(APIOBJECT *first, APIOBJECT *second) {
 
     if (collision_result == 2 && VehicleArea == 0) {
         GAMECHARACTERDATA *first_data =
-            static_cast<GAMECHARACTERDATA *>(first_object->apiobj.character_data->field11_0x24);
+            first_object->apiobj.character_data->game_character;
         if ((first_data->flags_090 & 0x1000) != 0 &&
             first->horizontal_velocity_magnitude > first_data->run_speed * 0.5f) {
             StartFlatten(first_object, second_object);
         } else {
             GAMECHARACTERDATA *second_data =
-                static_cast<GAMECHARACTERDATA *>(second_object->apiobj.character_data->field11_0x24);
+                second_object->apiobj.character_data->game_character;
             if ((second_data->flags_090 & 0x1000) != 0 &&
                 second->horizontal_velocity_magnitude > second_data->run_speed * 0.5f) {
                 StartFlatten(second_object, first_object);
@@ -1232,7 +1232,7 @@ i32 DeactivatePlayer(GameObject_s *object, f32 duration, GameObject_s *source) {
         AIScriptProcess(WORLD->ai_sys, &object->apiobj, &object->ai, process, FRAMETIME);
     }
     if (source != NULL && (source->apiobj.character_data->model_flags & 0x40) != 0 &&
-        static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->uses_weapon_action == 1 &&
+        object->apiobj.character_data->game_character->uses_weapon_action == 1 &&
         object->apiobj.character_model->model_data_b[0x62] != NULL) {
         duration = 4.0f;
         object->context_animation = 0x62;
@@ -1297,13 +1297,12 @@ void GameObjectToCameraCode(GameObject_s *object) {
     } else {
         object->shadow_opacity = 0.0f;
     }
-    GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+    GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
     if ((data->flags_094[0] & 0x10) != 0)
         return;
     u32 mask;
     if (object->apiobj.field_0x287 != 0) {
-        GAMECHARACTERDATA *model_data = static_cast<GAMECHARACTERDATA *>(
-            apicharsys->char_data[object->apiobj.character_model->model_id].field11_0x24);
+        GAMECHARACTERDATA *model_data = apicharsys->char_data[object->apiobj.character_model->model_id].game_character;
         mask = model_data->layer_mask_dead;
         // Retail jumps straight to the shared layer-mask tail; a "mask == 0"
         // re-test instead produces a very different block layout.
@@ -1462,7 +1461,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
             }
             FRAMETIME = frame_time;
         }
-        GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+        GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
         if (data->uses_weapon_action == 10 && (object->apiobj.model_draw_result == 0 ? object->model_drawn_last_frame
                                                                                  : !object->model_drawn_last_frame)) {
             f32 *wait = object->apiobj.model_draw_result != 0 ? &tieonsfxwait : &tieoffsfxwait;
@@ -1734,7 +1733,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
             if (i >= lighting_start && i < HIGHGAMEOBJECT)
                 LightGameObject(object, world->rtl_set);
             if (object->interaction_arrow_blend > 0.0f) {
-                GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+                GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
                 i32 locator = data->ride_locator;
 
                 if (locator != -1 && object->apiobj.character_model->points_of_interest[locator] != NULL) {
@@ -1831,7 +1830,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
             continue;
         NUVEC position;
         if (player_indicator[i] == 2) {
-            GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+            GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
             i32 locator = data->ride_locator;
             if (locator != -1 && object->apiobj.character_model->points_of_interest[locator] != NULL) {
                 position = *reinterpret_cast<NUVEC *>(&object->joint_matrices[locator].m30);
@@ -2201,7 +2200,7 @@ void LoseHelmet(GameObject_s *object, i32, i32) {
         return;
     }
 
-    const i32 locator = object->apiobj.character_data->player_config->helmet_locator;
+    const i32 locator = object->apiobj.character_data->game_character->helmet_locator;
     if (locator != -1 && object->apiobj.character_model->points_of_interest[locator] != NULL) {
         NUVEC velocity;
         velocity.z = 0.0f;

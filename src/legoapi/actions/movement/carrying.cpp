@@ -145,9 +145,9 @@ void SuperCarry_DrawObject(GameObject_s *object) {
         NuMtxRotateY(&matrix, object->apiobj.field_0x276);
         dco_locatorposonly = 1;
     }
-    PLAYERCHARACTERCONFIG_s *config = object->apiobj.character_data->player_config;
+    GAMECHARACTERDATA_s *config = object->apiobj.character_data->game_character;
     GIZMOBLOWUP_s *blowup = static_cast<GIZMOBLOWUP_s *>(object->field_0x788);
-    DrawObjectOnCharacter(WORLD, object, -1, &blowup->type->special, config->hand_joints[0], config->hand_joints[1],
+    DrawObjectOnCharacter(WORLD, object, -1, &blowup->type->special, config->hand_locators[0], config->hand_locators[1],
                           object->joint_matrices, object->field_0x1088, object->field_0x1054, &matrix, translation,
                           1.0f, 1.0f);
 }
@@ -155,10 +155,10 @@ void SuperCarry_DrawObject(GameObject_s *object) {
 // Original 0x4fb040, 410 bytes. Aligned carry uses the vector storage as offsets.
 void SuperCarry_GetObjectPos(GameObject_s *object, NUVEC *position, NUVEC *secondary_position) {
     *position = object->apiobj.collision_position;
-    PLAYERCHARACTERCONFIG_s *config = object->apiobj.character_data->player_config;
-    const i32 first = config->hand_joints[0];
+    GAMECHARACTERDATA_s *config = object->apiobj.character_data->game_character;
+    const i32 first = config->hand_locators[0];
     if (first != -1 && object->apiobj.character_model->points_of_interest[first] != NULL) {
-        const i32 second = config->hand_joints[1];
+        const i32 second = config->hand_locators[1];
         if (second != -1 && object->apiobj.character_model->points_of_interest[second] != NULL) {
             *position = *NUMTX_GET_ROW_VEC(&object->joint_matrices[first], 3);
             position->x += (object->joint_matrices[second].m30 - position->x) * 0.5f;
@@ -180,8 +180,8 @@ void SuperCarry_GetObjectPos(GameObject_s *object, NUVEC *position, NUVEC *secon
 // Original 0x4fb1e0, 2147 bytes.
 void SuperCarry_Throw(GameObject_s *object, i32 mode) {
     NUVEC offset;
-    PLAYERCHARACTERCONFIG_s *config = object->apiobj.character_data->player_config;
-    const i32 first = config->hand_joints[0];
+    GAMECHARACTERDATA_s *config = object->apiobj.character_data->game_character;
+    const i32 first = config->hand_locators[0];
     if (first == -1 || object->apiobj.character_model->points_of_interest[first] == NULL)
         return;
     NUMTX matrix;
@@ -199,7 +199,7 @@ void SuperCarry_Throw(GameObject_s *object, i32 mode) {
     } else {
         matrix = object->joint_matrices[first];
     }
-    const i32 second = object->apiobj.character_data->player_config->hand_joints[1];
+    const i32 second = object->apiobj.character_data->game_character->hand_locators[1];
     if (second != -1 && object->apiobj.character_model->points_of_interest[second] != NULL) {
         NUVEC position = *NUMTX_GET_ROW_VEC(&matrix, 3);
         if (SuperCarry_KeepObjectLevel == 0) {

@@ -195,12 +195,12 @@ static void Grapples_Update(void *world_ptr, void *, float) {
                 GameObject_s *occupant = Grapple_Occupied(grapple, NULL, NULL);
 
                 if (occupant != NULL) {
-                    PLAYERCHARACTERCONFIG_s *character_config = occupant->apiobj.character_data->player_config;
+                    GAMECHARACTERDATA_s *character_config = occupant->apiobj.character_data->game_character;
                     const NUVEC *attachment_source;
-                    const i32 joint_a = character_config->grapple_joint_a;
+                    const i32 joint_a = character_config->grapple_locators[0];
                     if (joint_a != -1 && occupant->apiobj.character_model->points_of_interest[joint_a] != NULL) {
                         attachment_source = NUMTX_GET_ROW_VEC(&occupant->joint_matrices[joint_a], 3);
-                        const i32 joint_b = character_config->grapple_joint_b;
+                        const i32 joint_b = character_config->grapple_locators[1];
                         if (joint_b != -1 && occupant->apiobj.character_model->points_of_interest[joint_b] != NULL) {
                             attachment_source = NUMTX_GET_ROW_VEC(&occupant->joint_matrices[joint_b], 3);
                         }
@@ -667,15 +667,15 @@ void Grapple_DrawLine(GameObject_s *object) {
     grapple = static_cast<GRAPPLE *>(object->field_0x788);
     NURND_VERTEX3D vertices[2];
     vertices[1].colour = vertices[0].colour = grapple->reversed ? 0xff003f5f : 0xffffffff;
-    PLAYERCHARACTERCONFIG_s *config = object->apiobj.character_data->player_config;
+    GAMECHARACTERDATA_s *config = object->apiobj.character_data->game_character;
     const NUVEC *first_attachment;
     const NUVEC *second_attachment = NULL;
-    const i32 joint_a = config->grapple_joint_a;
+    const i32 joint_a = config->grapple_locators[0];
     if (!(joint_a != -1 && object->apiobj.character_model->points_of_interest[joint_a] != NULL)) {
         first_attachment = grapple->disabled ? &object->apiobj.collision_position : &object->apiobj.upper_position;
     } else {
         first_attachment = NUMTX_GET_ROW_VEC(&object->joint_matrices[joint_a], 3);
-        const i32 joint_b = config->grapple_joint_b;
+        const i32 joint_b = config->grapple_locators[1];
         if (joint_b != -1 && object->apiobj.character_model->points_of_interest[joint_b] != NULL) {
             second_attachment = NUMTX_GET_ROW_VEC(&object->joint_matrices[joint_b], 3);
         }

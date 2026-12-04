@@ -95,14 +95,14 @@ void AddSurfaceDebris(GameObject_s *object) {
     f32 run_speed;
     if (object->id == id_LANDSPEEDER) {
         speed = object->apiobj.horizontal_velocity_magnitude;
-        run_speed = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->run_speed;
+        run_speed = object->apiobj.character_data->game_character->run_speed;
         effect = 102;
         rate = 20.0f;
         minimum_rate = 0.0f;
         height = 0.0f;
     } else if (WORLD->area != NULL && WORLD->area == HOTHBATTLE_ADATA) {
         speed = object->apiobj.horizontal_velocity_magnitude;
-        run_speed = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->run_speed;
+        run_speed = object->apiobj.character_data->game_character->run_speed;
         effect = 86;
         rate = 100.0f;
         minimum_rate = 10.0f;
@@ -110,7 +110,7 @@ void AddSurfaceDebris(GameObject_s *object) {
     } else if ((BONUS_GUNSHIP_ADATA != NULL && world->area == BONUS_GUNSHIP_ADATA) ||
                (GUNSHIP_ADATA != NULL && world->area == GUNSHIP_ADATA)) {
         speed = object->apiobj.horizontal_velocity_magnitude;
-        run_speed = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->run_speed;
+        run_speed = object->apiobj.character_data->game_character->run_speed;
         effect = 141;
         rate = 75.0f;
         minimum_rate = 0.0f;
@@ -215,7 +215,7 @@ void AddSurfaceRipples(GameObject_s *object) {
         if (object->field_0x1084 != 1) {
             if (!object->apiobj.intersects_water || !object->apiobj.model_draw_result)
                 return;
-            GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+            GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
             f32 rate = (object->pad_gamepad->input_magnitude / data->run_speed) * 20.0f;
             if (rate < 1.0f)
                 rate = 1.0f;
@@ -239,7 +239,7 @@ void AddSurfaceRipples(GameObject_s *object) {
             return;
         }
         if (static_cast<u8>(object->field_0x6b0 - 12) <= 1) {
-            GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+            GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
             f32 rate = (object->pad_gamepad->input_magnitude / data->run_speed) * 100.0f;
             if (rate < 0.5f)
                 rate = 0.5f;

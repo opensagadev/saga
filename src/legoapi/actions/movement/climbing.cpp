@@ -1105,7 +1105,7 @@ void WeaponOutCode(GameObject_s *object) {
 void WeaponInCode(GameObject_s *object) {
     if (LEGOCONTEXT_WEAPONIN == -1 || object->character_context != LEGOCONTEXT_WEAPONIN)
         return;
-    GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+    GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
     if (object->pad_gamepad->input_magnitude > 0.0f && (data->field_0x94 & 0x1000) == 0) {
         if (object->weapon_scale == 1.0f && object->weapon_scale_state != WEAPON_SCALE_RETRACTING) {
             FastWeaponIn(object, 0);
@@ -1247,7 +1247,7 @@ i32 CanStepBack(GameObject_s *object) {
         (LEGOCONTEXT_JUMP != -1 && LEGOCONTEXT_JUMP == context && object->action_movement_state == 3)) {
         return 1;
     }
-    GAMECHARACTERDATA *character = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+    GAMECHARACTERDATA *character = object->apiobj.character_data->game_character;
     if ((character->flags_090 & 0x8000) != 0 && LEGOCONTEXT_COMBO != 0 && LEGOCONTEXT_COMBO == context) {
         return 1;
     }
@@ -1271,7 +1271,7 @@ i32 StepBackFromTarget(GameObject_s *object) {
             outer_distance = object->apiobj.collision_radius * 1.25f + object->blowup_target->target_scale;
         }
     } else {
-        GAMECHARACTERDATA *character = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+        GAMECHARACTERDATA *character = object->apiobj.character_data->game_character;
         if ((character->flags_090 & 0x8000) == 0 || object->force_target == NULL) {
             return 0;
         }

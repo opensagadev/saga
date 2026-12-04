@@ -2881,7 +2881,7 @@ static i32 Action_SetHoverPhase(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET
     (void)param_6;
     GameObject_s *object = packet != NULL && packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
     if (object == NULL ||
-        static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->uses_weapon_action != 2) {
+        object->apiobj.character_data->game_character->uses_weapon_action != 2) {
         return 1;
     }
 
@@ -4499,9 +4499,9 @@ static i32 Action_SetRunSpeed(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *pac
                     multiplier = AIParamToFloat(processor, value + 9);
                     multiply = 1;
                 } else if (NuStrICmp(params[i], "max=default") == 0)
-                    maximum = ((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->run_speed;
+                    maximum = object->apiobj.character_data->game_character->run_speed;
                 else if (NuStrICmp(params[i], "default") == 0)
-                    speed = ((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->run_speed;
+                    speed = object->apiobj.character_data->game_character->run_speed;
                 else if (NuStrICmp(params[i], "clear") == 0) {
                 } else if ((value = NuStrIStr(params[i], "max=")) != NULL)
                     maximum = AIParamToFloat(processor, value + 4);
@@ -4510,7 +4510,7 @@ static i32 Action_SetRunSpeed(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *pac
                 else if ((value = NuStrIStr(params[i], "seek=")) != NULL)
                     processor->action_data_4 = AIParamToFloat(processor, value + 5);
                 else if (NuStrIStr(params[i], "player_run_speed") != NULL)
-                    speed = ((GAMECHARACTERDATA *)player->apiobj.character_data->field11_0x24)->run_speed;
+                    speed = player->apiobj.character_data->game_character->run_speed;
                 else
                     speed = AIParamToFloat(processor, params[i]);
             }
@@ -4521,7 +4521,7 @@ static i32 Action_SetRunSpeed(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *pac
             if (multiply) {
                 if (object->run_speed_override == 1000000000.0f)
                     object->run_speed_override =
-                        ((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->run_speed;
+                        object->apiobj.character_data->game_character->run_speed;
                 object->run_speed_override *= multiplier;
                 if (object->run_speed_override < 0.0f) {
                     if (object->run_speed_override < -maximum)
@@ -4541,7 +4541,7 @@ static i32 Action_SetRunSpeed(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *pac
         if (multiply) {
             if (object->run_speed_override == 1000000000.0f)
                 processor->action_data_5 =
-                    ((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->run_speed;
+                    object->apiobj.character_data->game_character->run_speed;
             processor->action_data_5 *= multiplier;
             if (processor->action_data_5 < 0.0f) {
                 if (processor->action_data_5 < -maximum)
@@ -8307,7 +8307,7 @@ static i32 Action_TakeOver(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pac
             (target->character_context == 0x3e || target->character_context == 0x17)) {
             return 0;
         }
-        PLAYERCHARACTERCONFIG_s *target_config = target->apiobj.character_data->player_config;
+        GAMECHARACTERDATA_s *target_config = target->apiobj.character_data->game_character;
         if (target->field_0xcc0 == NULL && (target_config->flags_090 & 0x40) != 0 &&
             (object->apiobj.character_data->model_flags & 0x10) == 0) {
             TakeOverGameObject(object, target, 1, 0);
@@ -8714,7 +8714,7 @@ static i32 Action_SetHitPoints(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET 
     }
     if (object != NULL) {
         if (hitpoints == -1)
-            hitpoints = ((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->hitpoints;
+            hitpoints = object->apiobj.character_data->game_character->hitpoints;
         if (set_max)
             object->hitpoints = (u8)hitpoints;
         object->current_hp = (i8)hitpoints;
@@ -8746,11 +8746,11 @@ static i32 Action_SetCurrentSpeed(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
     }
     if (object != NULL) {
         if (speed_mode == 2)
-            speed = ((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->tiptoe_speed;
+            speed = object->apiobj.character_data->game_character->tiptoe_speed;
         else if (speed_mode == 1)
-            speed = ((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->walk_speed;
+            speed = object->apiobj.character_data->game_character->walk_speed;
         else if (speed_mode == 0) {
-            speed = ((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->run_speed;
+            speed = object->apiobj.character_data->game_character->run_speed;
             object->field_0xdc8 = 1.0f;
         }
         object->apiobj.velocity.x = 0.0f;
@@ -11474,7 +11474,7 @@ static i32 Action_CreateCreatures(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
             for (i32 member = 0; member < members; ++member) {
                 if (member == 0 && make_group != 0) {
                     GAMECHARACTERDATA *data =
-                        static_cast<GAMECHARACTERDATA *>(apicharsys->char_data[model].field11_0x24);
+                        apicharsys->char_data[model].game_character;
                     group = CreateAIGroup(sys, across, xspacing, zspacing, data->run_speed);
                 }
                 GameObject_s *object = AddDynamicCreature(model, &position, yaw, script, path, group, surface, NULL,
