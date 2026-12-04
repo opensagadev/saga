@@ -433,9 +433,10 @@ void GameAnimSys_StoreProgress(GAMEANIMSYS_s *system, i32 index) {
     u8 *progress = gameanimsysprogress.entries[index];
     for (i32 i = 0; i < gameanimsysprogress.entry_size; ++i) {
         GAMEANIMSET_s *set = system->sets[i];
-        if (set == NULL)
+        if (set != NULL)
+            progress[i] = static_cast<u8>(set->state);
+        else
             return;
-        progress[i] = static_cast<u8>(set->state);
     }
 }
 
@@ -543,15 +544,17 @@ void GameAnimSys_ReStoreProgress(GAMEANIMSYS_s *system, i32 index) {
     u8 *progress = gameanimsysprogress.entries[index];
     for (i32 i = 0; i < gameanimsysprogress.entry_size; ++i) {
         GAMEANIMSET_s *set = system->sets[i];
-        if (set == NULL)
+        if (set != NULL) {
+            const i8 state = static_cast<i8>(progress[i]);
+            set->state = static_cast<GAMEANIMSET_STATE>(state);
+            if (state == GAMEANIMSET_STATE_ACTIVE_FORWARD || state == GAMEANIMSET_STATE_ACTIVE_BACKWARD) {
+                if ((set->flags & GAMEANIMSET_FLAG_IN_SYSTEM_LIST) == 0)
+                    GameAnimSet_AddToSystemList(set);
+            } else if ((set->flags & GAMEANIMSET_FLAG_IN_SYSTEM_LIST) != 0)
+                GameAnimSet_RemoveFromSystemList(set);
+        } else {
             return;
-        const i8 state = static_cast<i8>(progress[i]);
-        set->state = static_cast<GAMEANIMSET_STATE>(state);
-        if (state == GAMEANIMSET_STATE_ACTIVE_FORWARD || state == GAMEANIMSET_STATE_ACTIVE_BACKWARD) {
-            if ((set->flags & GAMEANIMSET_FLAG_IN_SYSTEM_LIST) == 0)
-                GameAnimSet_AddToSystemList(set);
-        } else if ((set->flags & GAMEANIMSET_FLAG_IN_SYSTEM_LIST) != 0)
-            GameAnimSet_RemoveFromSystemList(set);
+        }
     }
 }
 
