@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.1673,
+    "fuzzy_match_percent": 87.17486,
     "total_code": "4722419",
-    "matched_code": "799270",
-    "matched_code_percent": 16.925013,
+    "matched_code": "799437",
+    "matched_code_percent": 16.928549,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7707,
-    "matched_functions_percent": 57.262794,
+    "matched_functions": 7708,
+    "matched_functions_percent": 57.27023,
     "total_units": 1
   },
   "text": {
@@ -90092,7 +90092,7 @@
           "address": 3191808,
           "offset": 2301840,
           "size": 167,
-          "match_percent": 99.166664
+          "match_percent": 100.0
         },
         {
           "name": "_Z12GetUsageMaskP19NuShaderUsageMask_s",
@@ -91989,7 +91989,7 @@
           "address": 2853008,
           "offset": 1963040,
           "size": 2734,
-          "match_percent": 85.5174
+          "match_percent": 86.80696
         },
         {
           "name": "_ZN14NuDynamicLight28computeShadowFrustrumCapsuleERK5VuVecPS1_RS0_S4_Rf",
@@ -96293,7 +96293,7 @@
           "address": 3050944,
           "offset": 2160976,
           "size": 3266,
-          "match_percent": 64.10641
+          "match_percent": 73.90618
         },
         {
           "name": "DisplayListCreateFxList",
