@@ -355,12 +355,7 @@ static f32 Condition_OpponentInTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *proc
 
 static void *Condition_OpponentInTriggerAreaInit(AISYS *sys, char *arg, AISCRIPT *);
 
-static f32 Condition_OpponentIsAThreat(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *void_arg) {
-    if (packet != NULL && packet->opponent_object != NULL && packet->opponent_is_threat) {
-        return 1.0f;
-    }
-    return 0.0f;
-}
+static f32 Condition_OpponentIsAThreat(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *void_arg);
 
 static f32 Condition_OpponentOnSamePath(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *void_arg);
 static f32 Condition_OpponentRange(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *void_arg);
@@ -2853,6 +2848,13 @@ static f32 Condition_OpponentInTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *proc
 
 static f32 Condition_GotOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *) {
     return packet != NULL && packet->opponent != NULL ? 1.0f : 0.0f;
+}
+
+static f32 Condition_OpponentIsAThreat(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *void_arg) {
+    if (packet != NULL && packet->opponent_object != NULL && packet->opponent_is_threat) {
+        return 1.0f;
+    }
+    return 0.0f;
 }
 
 static f32 Condition_OpponentOnSamePath(AISYS *, AISCRIPTPROCESS *processor, AIPACKET *packet, char *, void *void_arg) {
@@ -9870,7 +9872,7 @@ extern "C" {
 
         AIPATHNODE *from = AIPathFindNode(system, path, from_name);
         AIPATHNODE *to = AIPathFindNode(system, path, to_name);
-        if (to == NULL || from == NULL || from == to) {
+        if (from == NULL || to == NULL || from == to) {
             return NULL;
         }
 
