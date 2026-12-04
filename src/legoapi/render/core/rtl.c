@@ -3623,8 +3623,8 @@ static void edrtlRndrLine3d(nuvtx_tc1_s *vertices, numtl_s *, numtx_s *matrix) {
         } else {
             transform = reinterpret_cast<NUMTX *>(matrix);
         }
-        NuVecMtxTransform(&start, &start, transform);
-        NuVecMtxTransform(&end, &end, transform);
+        VuVecMtxMul(&start, &start, transform);
+        VuVecMtxMul(&end, &end, transform);
     }
     NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, vertices[0].colour);
 }

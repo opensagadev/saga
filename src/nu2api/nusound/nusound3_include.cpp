@@ -2604,17 +2604,17 @@ void NuSound3Update(void) {
     // (c) Pending playback. The target drains this list every update: entries
     // over the hardware-voice budget, and entries whose CreateVoice fails,
     // are discarded instead of remaining queued for a later frame.
-    // The target only unlinks entries inside the voice-budget branch; this
-    // shape unlinks first, which scores closer than the faithful nesting.
     NuSound3Voice *playback_end = g_NuSoundVoicesPendingPlayback.End();
     for (NuSound3Voice *entry = g_NuSoundVoicesPendingPlayback.Front(); entry != playback_end;) {
         NuSound3Voice *next = entry->intrusive_next;
-        StreamListRemove(&g_NuSoundVoicesPendingPlayback, entry);
-
-        NuSoundVoice *voice = NULL;
-        if (NuSound.GetVoiceCount() < 30) {
-            voice = NuSound.CreateVoice(entry->source, entry->loop);
+        if (NuSound.GetVoiceCount() >= 30) {
+            // ORIG_BUG: the entry is freed while still linked into the pending list.
+            delete entry;
+            entry = next;
+            continue;
         }
+        StreamListRemove(&g_NuSoundVoicesPendingPlayback, entry);
+        NuSoundVoice *voice = NuSound.CreateVoice(entry->source, entry->loop);
         if (voice == NULL) {
             delete entry;
             entry = next;
