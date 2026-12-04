@@ -140,54 +140,54 @@ static i32 updatehints_target_y[2];
 static f32 updatehints_current_y[2];
 
 static i32 Move_UpdateHint(HINT_s *hint) {
-    if (MechInputTouchSystem::s_baseControlMode == 0 || player == NULL || player->apiobj.field_0x27d == 0 ||
-        player->field_0x7a5 != 0xff || VehicleArea != 0 || !TouchHacks::TouchControlsActive)
-        return 0;
-    if (hint->control_mode_ids[0] == 0x5f1) {
-        if (MechInputTouchSystem::s_actualTouchMode == 2)
+    if (MechInputTouchSystem::s_baseControlMode != 0 && player != NULL && player->apiobj.field_0x27d != 0 &&
+        player->field_0x7a5 == 0xff && VehicleArea == 0 && TouchHacks::TouchControlsActive) {
+        if (hint->control_mode_ids[0] == 0x5f1) {
+            if (MechInputTouchSystem::s_actualTouchMode == 2)
+                return 1;
+        } else if (hint->control_mode_ids[0] == 0x5f2) {
+            if (MechInputTouchSystem::s_actualTouchMode == 2)
+                return 1;
+        } else if (hint->control_mode_ids[0] == 0x5f3) {
             return 1;
-    } else if (hint->control_mode_ids[0] == 0x5f2) {
-        if (MechInputTouchSystem::s_actualTouchMode == 2)
-            return 1;
-    } else if (hint->control_mode_ids[0] == 0x5f3) {
-        return 1;
+        }
     }
     return 0;
 }
 
 static i32 PlayerButton_UpdateHint(HINT_s *hint) {
-    if (WORLD == NULL || WORLD->area == HUB_ADATA || VehicleArea != 0)
-        return 0;
-    switch (hint->control_mode_ids[0]) {
-        case 0x5f5:
-            if (FreePlay != 0)
-                return 1;
-            break;
-        case 0x5f4:
+    if (WORLD != NULL && WORLD->area != HUB_ADATA && VehicleArea == 0) {
+        if (hint->control_mode_ids[0] == 0x5f4) {
             if (FreePlay == 0)
                 return 1;
-            break;
+        } else if (hint->control_mode_ids[0] == 0x5f5) {
+            if (FreePlay != 0)
+                return 1;
+        }
     }
     return 0;
 }
 
 static i32 HoldTag_UpdateHint(HINT_s *) {
-    if (MechInputTouchSystem::s_baseControlMode == 0 || WORLD == NULL || WORLD->area == HUB_ADATA) {
-        return 0;
-    }
-    return VehicleArea == 0;
+    if (MechInputTouchSystem::s_baseControlMode != 0 && WORLD != NULL && WORLD->area != HUB_ADATA &&
+        VehicleArea == 0)
+        return 1;
+    return 0;
 }
 
 static i32 UnlockHubStuff_UpdateHint(HINT_s *hint) {
-    if (WORLD == NULL || WORLD->current_level != HUB_LDATA)
-        return 0;
-    const i16 id = hint->control_mode_ids[0];
-    if (id == 0x619)
-        return show_unlock_shop_hint != 0;
-    if (id == 0x61a)
-        return show_unlock_customiser_hint != 0;
-    if (id == 0x61b)
-        return show_unlock_minikitviewer_hint != 0;
+    if (WORLD != NULL && WORLD->current_level == HUB_LDATA) {
+        if (hint->control_mode_ids[0] == 0x619) {
+            if (show_unlock_shop_hint != 0)
+                return 1;
+        } else if (hint->control_mode_ids[0] == 0x61a) {
+            if (show_unlock_customiser_hint != 0)
+                return 1;
+        } else if (hint->control_mode_ids[0] == 0x61b) {
+            if (show_unlock_minikitviewer_hint != 0)
+                return 1;
+        }
+    }
     return 0;
 }
 
@@ -268,11 +268,15 @@ static i32 VehicleStuff_UpdateHint(HINT_s *hint) {
 }
 
 static i32 Sith_UpdateHint(HINT_s *) {
-    if (FreePlay == 0 || (WORLD->area != NULL && WORLD->area == HUB_ADATA) || player == NULL ||
-        player->field_0x7a5 != 0xff)
+    if (FreePlay == 0)
         return 0;
-    if (WORLD->giz_force_sys == NULL || WORLD->giz_force_sys->visible_force_count == 0 ||
-        AvailableToPlayer(0xc, -1, 0, 1) != 0)
+    if (WORLD->area != NULL && WORLD->area == HUB_ADATA)
+        return 0;
+    if (player == NULL || player->field_0x7a5 != 0xff)
+        return 0;
+    if (WORLD->giz_force_sys == NULL || WORLD->giz_force_sys->visible_force_count == 0)
+        return 0;
+    if (AvailableToPlayer(0xc, -1, 0, 1) != 0)
         return 0;
     for (i32 i = 0; i < WORLD->giz_force_sys->visible_force_count; ++i) {
         GIZFORCE_s *force = WORLD->giz_force_sys->visible_forces[i];

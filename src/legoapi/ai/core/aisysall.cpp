@@ -1893,6 +1893,10 @@ static inline CreatureEditorRecord *creatureEditor_Current() {
     return reinterpret_cast<CreatureEditorRecord *>(aieditor->mode_selection_36930);
 }
 
+static inline CreatureEditorRecord *creatureEditor_Nearest() {
+    return *reinterpret_cast<CreatureEditorRecord **>(aieditor->unknown_3692c);
+}
+
 extern "C" void aieditor_SetCurrentScript(char *, const AIEditorScriptSelection *);
 static eduiitem_s *reset_params_option;
 static void creatureEditor_cb_ngroup(eduimenu_s *, eduiitem_s *, u32);
@@ -3882,14 +3886,11 @@ static void creatureEditor_cbSelectRespawnLocator(eduimenu_s *parent, eduiitem_s
     for (NULISTLNK *link = NuLinkedListGetHead(creatureEditor_LocatorList()); link != nullptr;
          link = NuLinkedListGetNext(creatureEditor_LocatorList(), link)) {
         EDLOCATOR_s *locator = reinterpret_cast<EDLOCATOR_s *>(link);
-        if (creatureEditor_Current()->respawn_locator == locator) {
-            eduiMenuAddItem(menu,
-                            eduiItemCheckCreate(index, attr, 1, 1, creatureEditor_cbSetRespawnLocator, locator->name));
+        const i32 selected = creatureEditor_Current()->respawn_locator == link ? 1 : 0;
+        eduiMenuAddItem(
+            menu, eduiItemCheckCreate(index, attr, selected, 1, creatureEditor_cbSetRespawnLocator, locator->name));
+        if (selected)
             menu->selected = edui_last_item;
-        } else {
-            eduiMenuAddItem(menu,
-                            eduiItemCheckCreate(index, attr, 0, 1, creatureEditor_cbSetRespawnLocator, locator->name));
-        }
         ++index;
         eduiMenuAttach(parent, menu);
     }
@@ -3911,14 +3912,11 @@ static void creatureEditor_cbActivationMenu(eduimenu_s *parent, eduiitem_s *, un
     char label[32];
     for (NULISTLNK *link = NuLinkedListGetHead(creatureEditor_AreaList()); link != nullptr;
          link = NuLinkedListGetNext(creatureEditor_AreaList(), link), ++index) {
-        if (creatureEditor_Current()->activation_area == link) {
-            sprintf(label, "AREA \"%s\"", reinterpret_cast<char *>(link) + 8);
-            eduiMenuAddItem(menu, eduiItemCheckCreate(index, attr, 1, 1, creatureEditor_cbSetAreaActivation, label));
+        const i32 selected = creatureEditor_Current()->activation_area == link ? 1 : 0;
+        sprintf(label, "AREA \"%s\"", reinterpret_cast<char *>(link) + 8);
+        eduiMenuAddItem(menu, eduiItemCheckCreate(index, attr, selected, 1, creatureEditor_cbSetAreaActivation, label));
+        if (selected)
             menu->selected = edui_last_item;
-        } else {
-            sprintf(label, "AREA \"%s\"", reinterpret_cast<char *>(link) + 8);
-            eduiMenuAddItem(menu, eduiItemCheckCreate(index, attr, 0, 1, creatureEditor_cbSetAreaActivation, label));
-        }
         eduiMenuAttach(parent, menu);
     }
     eduiMenuAttach(parent, menu);
@@ -3939,12 +3937,11 @@ static void creatureEditor_cbSelectLocator(eduimenu_s *parent, eduiitem_s *, uns
         CreatureEditorRecord *current = creatureEditor_Current();
         if (locator_path != current->path)
             continue;
-        if (current->locator == locator) {
-            eduiMenuAddItem(menu, eduiItemCheckCreate(index, attr, 1, 1, creatureEditor_cbSetLocator, locator->name));
+        const i32 selected = current->locator == link ? 1 : 0;
+        eduiMenuAddItem(menu,
+                        eduiItemCheckCreate(index, attr, selected, 1, creatureEditor_cbSetLocator, locator->name));
+        if (selected)
             menu->selected = edui_last_item;
-        } else {
-            eduiMenuAddItem(menu, eduiItemCheckCreate(index, attr, 0, 1, creatureEditor_cbSetLocator, locator->name));
-        }
         eduiMenuAttach(parent, menu);
         ++index;
     }
@@ -3955,25 +3952,20 @@ static void creatureEditor_cbSelectTriggerArea(eduimenu_s *parent, eduiitem_s *,
     if (menu == nullptr)
         return;
     CreatureEditorRecord *creature = creatureEditor_Current();
-    if (creature->trigger_area == nullptr) {
-        eduiMenuAddItem(menu, eduiItemCheckCreate(-1, attr, 1, 1, creatureEditor_cbSetTriggerArea, "NONE"));
+    const i32 none_selected = creature->trigger_area == nullptr ? 1 : 0;
+    eduiMenuAddItem(menu, eduiItemCheckCreate(-1, attr, none_selected, 1, creatureEditor_cbSetTriggerArea, "NONE"));
+    if (none_selected)
         menu->selected = edui_last_item;
-    } else {
-        eduiMenuAddItem(menu, eduiItemCheckCreate(-1, attr, 0, 1, creatureEditor_cbSetTriggerArea, "NONE"));
-    }
     eduiMenuAttach(parent, menu);
     i32 index = 0;
     NULISTHDR *list = creatureEditor_AreaList();
     for (NULISTLNK *link = NuLinkedListGetHead(list); link != nullptr;
          link = NuLinkedListGetNext(creatureEditor_AreaList(), link), ++index) {
-        if (creatureEditor_Current()->trigger_area == link) {
-            eduiMenuAddItem(menu, eduiItemCheckCreate(index, attr, 1, 1, creatureEditor_cbSetTriggerArea,
-                                                      reinterpret_cast<char *>(link) + 8));
+        const i32 selected = creatureEditor_Current()->trigger_area == link ? 1 : 0;
+        eduiMenuAddItem(menu, eduiItemCheckCreate(index, attr, selected, 1, creatureEditor_cbSetTriggerArea,
+                                                  reinterpret_cast<char *>(link) + 8));
+        if (selected)
             menu->selected = edui_last_item;
-        } else {
-            eduiMenuAddItem(menu, eduiItemCheckCreate(index, attr, 0, 1, creatureEditor_cbSetTriggerArea,
-                                                      reinterpret_cast<char *>(link) + 8));
-        }
         eduiMenuAttach(parent, menu);
     }
 }
@@ -3987,14 +3979,11 @@ static void creatureEditor_cbSelectType(eduimenu_s *parent, eduiitem_s *, unsign
     i32 index = 0;
     i32 type = LevelCharacterGlobalIDFn(0);
     while (type != -1) {
-        if (aieditorsettings.current_path_type == type) {
-            eduiMenuAddItem(
-                menu, eduiItemCheckCreate(type, attr, 1, 1, creatureEditor_cbSetType, GlobalCharacterNameFn(type)));
+        const i32 selected = aieditorsettings.current_path_type == type ? 1 : 0;
+        eduiMenuAddItem(
+            menu, eduiItemCheckCreate(type, attr, selected, 1, creatureEditor_cbSetType, GlobalCharacterNameFn(type)));
+        if (selected)
             menu->selected = edui_last_item;
-        } else {
-            eduiMenuAddItem(
-                menu, eduiItemCheckCreate(type, attr, 0, 1, creatureEditor_cbSetType, GlobalCharacterNameFn(type)));
-        }
         eduiMenuAttach(parent, menu);
         type = LevelCharacterGlobalIDFn(static_cast<u8>(++index));
     }
@@ -4008,16 +3997,11 @@ extern "C" {
             return;
         }
         for (i32 index = 0; index < aieditorsettings.mode_count; ++index) {
-            if ((i16)aieditorsettings.current_mode == index) {
-                eduiitem_s *item = eduiItemCheckCreate(index, &attr, 1, 1, aieditor_cbSetEditorMode,
-                                                       aieditorsettings.modes[index].name);
-                eduiMenuAddItem(menu, item);
+            const i32 selected = (i16)aieditorsettings.current_mode == index ? 1 : 0;
+            eduiMenuAddItem(menu, eduiItemCheckCreate(index, &attr, selected, 1, aieditor_cbSetEditorMode,
+                                                      aieditorsettings.modes[index].name));
+            if (selected)
                 menu->selected = edui_last_item;
-            } else {
-                eduiitem_s *item = eduiItemCheckCreate(index, &attr, 0, 1, aieditor_cbSetEditorMode,
-                                                       aieditorsettings.modes[index].name);
-                eduiMenuAddItem(menu, item);
-            }
             eduiMenuAttach(parent, menu);
         }
     }
@@ -5539,27 +5523,14 @@ static void antinodeEditor_cbSelectType(eduimenu_s *parent, eduiitem_s *, unsign
         eduiMenuCreate(220, 70, 240, 250, ed_fnt, antinodeEditor_cbCancelMenu, const_cast<char *>("Select AI Type"));
     if (menu == nullptr)
         return;
-    if (antinode_selected()->type == 0) {
-        eduiMenuAddItem(menu, eduiItemCheckCreate(0, &attr, 1, 1, antinodeEditor_cbSetType, antinode_types[0]));
-        menu->selected = edui_last_item;
-    } else {
-        eduiMenuAddItem(menu, eduiItemCheckCreate(0, &attr, 0, 1, antinodeEditor_cbSetType, antinode_types[0]));
+    for (i32 type = 0; type < 3; ++type) {
+        const i32 selected = antinode_selected()->type == type ? 1 : 0;
+        eduiMenuAddItem(menu,
+                        eduiItemCheckCreate(type, &attr, selected, 1, antinodeEditor_cbSetType, antinode_types[type]));
+        if (selected)
+            menu->selected = edui_last_item;
+        eduiMenuAttach(parent, menu);
     }
-    eduiMenuAttach(parent, menu);
-    if (antinode_selected()->type == 1) {
-        eduiMenuAddItem(menu, eduiItemCheckCreate(1, &attr, 1, 1, antinodeEditor_cbSetType, antinode_types[1]));
-        menu->selected = edui_last_item;
-    } else {
-        eduiMenuAddItem(menu, eduiItemCheckCreate(1, &attr, 0, 1, antinodeEditor_cbSetType, antinode_types[1]));
-    }
-    eduiMenuAttach(parent, menu);
-    if (antinode_selected()->type != 2) {
-        eduiMenuAddItem(menu, eduiItemCheckCreate(2, &attr, 0, 1, antinodeEditor_cbSetType, antinode_types[2]));
-    } else {
-        eduiMenuAddItem(menu, eduiItemCheckCreate(2, &attr, 1, 1, antinodeEditor_cbSetType, antinode_types[2]));
-        menu->selected = edui_last_item;
-    }
-    eduiMenuAttach(parent, menu);
 }
 
 static void routeEditor_cbRouteUsers(eduimenu_s *parent, eduiitem_s *, u32) {
@@ -8009,7 +7980,7 @@ extern "C" {
                             packet->goal_path_node = NULL;
                             packet->goal_speed_mode = 0;
                             packet->movement_instruction_parameter = 0.0f;
-                            packet->frame_flags = 0;
+                            packet->movement_look_target = NULL;
                             if (first_time_fn != NULL) {
                                 first_time_fn(system, packet, processor);
                             }
@@ -12721,7 +12692,7 @@ extern "C" {
             const u8 runtime_flags = packet->field_0x1e6;
             packet->movement_transient = 0;
             packet->circle_active = 0;
-            packet->frame_flags = 0;
+            packet->movement_look_target = NULL;
             packet->field_0x1e6 = runtime_flags & static_cast<u8>(~AIPACKET_RUNTIME_SPECIAL_MOVE);
 
             if ((object->field_0x1f8 & APIOBJECT_FLAG_AI_PLAYER_MASK) == APIOBJECT_FLAG_PLAYER_ACTIVE) {
@@ -15524,12 +15495,13 @@ extern "C" {
 static void creatureEditor_cbDeleteCreature(eduimenu_s *, eduiitem_s *item, unsigned int) {
     if (item != nullptr && item->data != 0) {
         CreatureEditorRecord *creature = creatureEditor_Current();
-        if (creature != nullptr && creature == *reinterpret_cast<CreatureEditorRecord **>(aieditor->unknown_3692c)) {
-            NuLinkedListRemove(&aieditor->creatures, &creature->link);
-            memset(creature, 0, sizeof(*creature));
-            NULISTHDR *free_list = &aieditor->free_creatures;
-            NuLinkedListAppend(free_list, &creature->link);
-            aieditor->mode_selection_36930 = nullptr;
+        if (creature != nullptr) {
+            if (creature == creatureEditor_Nearest()) {
+                NuLinkedListRemove(&aieditor->creatures, &creature->link);
+                memset(creature, 0, sizeof(*creature));
+                NuLinkedListAppend(&aieditor->free_creatures, &creature->link);
+                aieditor->mode_selection_36930 = nullptr;
+            }
         }
     }
     aieditor_ClearMainMenu();
@@ -15541,7 +15513,7 @@ static void pathEditor_cbCancelDeleteCreatureMenu(eduimenu_s *, eduimenu_s *) {
 
 static void antinodeEditor_cbDeleteAntinode(eduimenu_s *, eduiitem_s *item, unsigned int) {
     if (item != nullptr && item->data != 0) {
-        EDANTINODE_s *node = antinode_selected();
+        EDANTINODE_s *node = static_cast<EDANTINODE_s *>(aieditor->mode_selection_42e9c);
         if (node != nullptr) {
             if (node == antinode_nearest()) {
                 NuLinkedListRemove(antinode_list(), &node->link);

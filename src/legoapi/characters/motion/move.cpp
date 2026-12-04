@@ -7167,7 +7167,7 @@ i32 SetObjTarget(GameObject_s *object, GameObject_s *target) {
         object->attack_target_position.y += Bolt_ObjTargetPosYAdjust(target);
     object->attack_target_velocity = v000;
     object->has_attack_target = 1;
-    object->collision_target = VehicleArea != 0 ? NULL : target;
+    object->attack_target = VehicleArea != 0 ? NULL : target;
     return 1;
 }
 
@@ -7175,7 +7175,7 @@ i32 SetGizmoBlowUpTarget(GameObject_s *object, GIZMOBLOWUP_s *blowup) {
     object->attack_target_position = blowup->mid_position;
     object->attack_target_velocity = v000;
     object->has_attack_target = 1;
-    object->attack_blowup_target = VehicleArea != 0 ? NULL : blowup;
+    object->attack_target = VehicleArea != 0 ? NULL : blowup;
     return 1;
 }
 
@@ -7183,7 +7183,7 @@ i32 SetPartTarget(GameObject_s *object, PART_s *target) {
     object->attack_target_position = target->position;
     object->attack_target_velocity = target->velocity;
     object->has_attack_target = 1;
-    object->attack_part_target = VehicleArea != 0 ? NULL : target;
+    object->attack_target = VehicleArea != 0 ? NULL : target;
     return 1;
 }
 
@@ -8513,8 +8513,8 @@ bool FireBountyHunterRocket(GameObject_s *object) {
         if (!Cheat_IsOn(39))
             return false;
     }
-    if (object->timer_d5c == 2.0f) {
-        object->timer_d5c = 0.0f;
+    if (object->hud_icon_timer == 2.0f) {
+        object->hud_icon_timer = 0.0f;
         FindGameMsgsWithID(2, 1, -1, NULL);
     }
     const i32 animation = object->apiobj.field_0x27d == 0 ? 77 : 2;

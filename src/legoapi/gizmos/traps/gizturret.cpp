@@ -648,7 +648,7 @@ static i32 *GizTurrets_GetBestBoltTarget(GIZMOSET *set, float *result_distance, 
         if (!(dot > NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff]) || !(nearest_distance > distance)) {
             continue;
         }
-        if (object != NULL && object->attack_gizmo_target == gizmo) {
+        if (object != NULL && object->attack_target == gizmo) {
             previous = gizmo;
             previous_position = target_position;
         } else {
