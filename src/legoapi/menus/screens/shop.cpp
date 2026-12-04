@@ -969,8 +969,7 @@ i32 Shop_UpdateHint(HINT_s *hint) {
             if (SHOPGOLDBRICKS > 0) {
                 const u32 coins = Game.coins;
                 shopitem_s *item = BrickItems;
-                i32 time_required = 0;
-                for (i32 i = 0; i != SHOPGOLDBRICKS; ++i, time_required += 3600, ++item) {
+                for (i32 i = 0, time_required = 0; i < SHOPGOLDBRICKS; ++i, time_required += 3600, ++item) {
                     if (!(static_cast<u64>((&Game.shop_gold_brick_purchased_bits)[i >> 5]) >> (i & 31) & 1) &&
                         !(static_cast<f32>(time_required) > Game.gameplay_seconds) &&
                         coins >= static_cast<u32>(item->price))
@@ -1973,7 +1972,8 @@ void DrawTopShelf(i32) {
         const f32 ypush = toppush[4];
         const u16 angle = shelfang;
         if (NuSpecialExistsFn(&TopShelf[4].special) != 0) {
-            NUVEC scale = {scale_value, scale_value, scale_value};
+            NUVEC scale;
+            scale.x = scale.y = scale.z = scale_value;
             NUMTX matrix;
             NuMtxSetScale(&matrix, &scale);
             NuMtxRotateXInline(&matrix, 0);
@@ -1997,13 +1997,13 @@ void DrawTopShelf(i32) {
             continue;
         }
 
+        NUVEC screen_position;
         NUVEC world_position;
         world_position = ShelfPos[shelf_index];
         world_position.y += toppush[shelf_index];
         const f32 size = topscale[shelf_index] / TopShelfScale[shelf_index] * 0.15f;
         const f32 aspect_ratio = GetAspectRatio();
         const f32 width = size / aspect_ratio;
-        NUVEC screen_position;
         NuCameraTransformScreenClip(&screen_position, &world_position, 1, NULL);
         menu->item_x[menu_index] = screen_position.x;
         menu->item_y[menu_index] = screen_position.y;
@@ -2094,8 +2094,8 @@ void DrawSubItems() {
             slot = index - 1;
         }
 
-        f32 scale = item_scale * inoutscale;
-        f32 ypush = normal_push;
+        f32 scale;
+        f32 ypush;
         u16 rotation = 0;
         if (moveitems > 0 && slot == 0)
             continue;
@@ -2114,6 +2114,9 @@ void DrawSubItems() {
         } else if (slot == 4) {
             scale = item_scale * scale4 * inoutscale;
             ypush = subpush[2];
+        } else {
+            scale = item_scale * inoutscale;
+            ypush = normal_push;
         }
         if (!subitemselected)
             scale *= alpha;
@@ -2179,7 +2182,6 @@ void DrawSubItems() {
                           !Game.area_save[static_cast<i8>(Cheat[id].area)].red_brick_collected)) {
                         if (NuSpecialExistsFn(&current_item->special) != 0) {
                             NUANGVEC item_rotation;
-                            
                             NUVEC item_scale;
                             item_rotation.y = angle;
                             item_rotation.x = 0;
@@ -2206,7 +2208,6 @@ void DrawSubItems() {
                     if (current_item != NULL) {
                         if (NuSpecialExistsFn(&current_item->special) != 0) {
                             NUANGVEC item_rotation;
-                            
                             NUVEC item_scale;
                             item_rotation.y = angle;
                             item_rotation.x = 0;
