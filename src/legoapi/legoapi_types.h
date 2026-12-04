@@ -3845,9 +3845,7 @@ DECOMP_ASSERT(offsetof(CantPickupBombTimerAddon, remaining_time) == 0x18, "Bomb 
 struct ClassObjectListEntry {
     ClassObjectListEntry *next;
     ClassObjectListEntry *previous;
-    EdClass *ed_class;
-    void *object;
-    EdRef *reference;
+    ClassObject item;
 };
 struct ClassObjectList {
     ClassObjectListEntry *first;
