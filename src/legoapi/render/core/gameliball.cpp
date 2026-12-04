@@ -12940,9 +12940,10 @@ extern "C" {
     }
 
     void edbriClearPage(i8 page) {
+        const u8 connection = page;
         edbriStopPage(page);
         for (i32 i = 0; i < 64; ++i) {
-            if (edBridges[i].connection_index == static_cast<u8>(page)) {
+            if (edBridges[i].connection_index == connection) {
                 edBridges[i].connection_index = 0xff;
                 --edbri_bridges_used;
             }
@@ -16889,14 +16890,15 @@ extern "C" void TerrainSetCur(void *terrain) {
     void edgraStartPage(i8 page) {
         if (!edgra_page_used[page] || !edgra_page_scene[page] || edgra_page_on[page])
             return;
+        nuhspecial_s special;
         void *terrain = TerrainGetCur();
         TerrainSetCur(edgra_page_terrain[page]);
         if (!edgra_page_calculate_done[page]) {
-            if (edgra_page_vectors_valid[page] != 0) {
-                edgraCalculatePage(page, 0);
-            } else {
+            if (edgra_page_vectors_valid[page] == 0) {
                 edgraCalculatePage(page, 1);
                 edgra_page_vectors_valid[page] = 1;
+            } else {
+                edgraCalculatePage(page, 0);
             }
             edgra_page_calculate_done[page] = 1;
         }
@@ -16907,7 +16909,6 @@ extern "C" void TerrainSetCur(void *terrain) {
                     count = 0x3000 - edgra_units_used;
                 if (count > 0) {
                     NUGSCN *scene = edgra_page_scene[page];
-                    nuhspecial_s special;
                     special.scene = scene;
                     if (scene->display_list == NULL) {
                         special.special =
