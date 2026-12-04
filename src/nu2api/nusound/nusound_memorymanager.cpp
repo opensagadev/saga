@@ -346,9 +346,9 @@ void NuSoundMemoryManager::Free(NuSoundMemoryBuffer *buffer) {
     pthread_mutex_lock(&this->mutex);
 
     buffer->SetAlloced(false);
-    this->free_bytes = this->free_bytes + buffer->GetSize();
+    this->free_bytes += buffer->GetSize();
     this->MergeFreeBuffer(buffer);
-    this->free_count = this->free_count + 1;
+    this->free_count++;
 
     pthread_mutex_unlock(&this->mutex);
 }

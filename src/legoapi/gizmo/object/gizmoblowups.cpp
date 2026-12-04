@@ -345,7 +345,7 @@ void GizBlowup_Respawn(GIZMOBLOWUP_s *blowup) {
         return;
     blowup->state_activated = 1;
     blowup->output_blown_up = 0;
-    blowup->flag_9f_bit0 = 0;
+    blowup->blowup_pending = 0;
     blowup->visible = 1;
     blowup->drawn = 0;
     blowup->saved_state_1 = blowup->initial_state_1;
@@ -899,6 +899,9 @@ void GizmoBlowupEarlyUpdate(void *world_ptr, void *, float) {
 
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
     GIZMOBLOWUP_s *blowup = world->gizmo_blowups;
+    if (world->gizmo_blowup_count <= 0) {
+        return;
+    }
     for (i32 blowup_index = 0; blowup_index < world->gizmo_blowup_count; ++blowup_index, ++blowup) {
         if (blowup->respawn_timer > 0.0f) {
             blowup->respawn_timer -= FRAMETIME;
@@ -929,9 +932,9 @@ void GizmoBlowupEarlyUpdate(void *world_ptr, void *, float) {
                     special = blowup->override_special;
                 }
                 blowup->transform = *NuSpecialGetInstanceMtx(special);
-                blowup->state_flags |= GIZMOBLOWUP_STATE_ACTIVE;
+                blowup->state_active = 1;
             }
-            if ((blowup->state_flags & GIZMOBLOWUP_STATE_ACTIVE) != 0) {
+            if (blowup->state_active) {
                 UpdateMidPos(blowup);
             }
             if (animation != NULL) {
@@ -947,7 +950,7 @@ void GizmoBlowupEarlyUpdate(void *world_ptr, void *, float) {
                             if (animation->repeating != 0) {
                                 blowup->type->animation_base_frame = 1.0f;
                             } else {
-                                blowup->field_0x9f |= 1;
+                                blowup->blowup_pending = 1;
                             }
                         }
                         blowup->type->animation_runtime_flags |= GIZMOBLOWUPTYPE_ANIMATION_UPDATED;
@@ -962,33 +965,33 @@ void GizmoBlowupEarlyUpdate(void *world_ptr, void *, float) {
                     if (blowup->animation_time >= end_frame) {
                         if (!(animation->repeating != 0)) {
                             blowup->animation_time = blowup->type->animation_start_frame;
-                            blowup->field_0x9f |= 1;
+                            blowup->blowup_pending = 1;
                         } else {
                             blowup->animation_time = 0.0f;
                         }
                     }
                 }
             }
-            if ((blowup->state_flags & 4) != 0) {
+            if (blowup->state_activation_pending) {
                 if (blowup->activation_delay > 0.0f) {
                     blowup->activation_delay -= FRAMETIME;
                     if (blowup->activation_delay <= 0.0f) {
                         if (animation == NULL || (blowup->state_flags & GIZMOBLOWUP_STATE_REPEAT_ANIMATION) != 0) {
-                            blowup->field_0x9f |= 1;
+                            blowup->blowup_pending = 1;
                         } else {
-                            blowup->state_flags |= GIZMOBLOWUP_STATE_REPEAT_ANIMATION;
+                            blowup->state_repeat_animation = 1;
                         }
-                        blowup->state_flags &= ~4;
+                        blowup->state_activation_pending = 0;
                     }
                 }
-            } else if ((blowup->state_flags & GIZMOBLOWUP_STATE_DELAY_ACTIVE) != 0) {
+            } else if (blowup->state_delay_active) {
                 if (!(blowup->animation_time > 0.0f)) {
-                    blowup->state_flags &= ~GIZMOBLOWUP_STATE_DELAY_ACTIVE;
+                    blowup->state_delay_active = 0;
                 } else {
                     blowup->animation_time -= FRAMETIME;
                 }
             }
-            if ((blowup->field_0x9f & 1) != 0) {
+            if (blowup->blowup_pending) {
                 GizmoBlowupBlowup(blowup, 1, -1, 1, NULL, 1);
             }
             if (blowup->type->particle_types[7] != -1) {
@@ -1098,7 +1101,7 @@ static void Blowups_Reset(void *world_ptr, void *, void *progress_ptr) {
             blowup->state_activated = 1;
             blowup->output_blown_up = 0;
             blowup->drawn = 0;
-            blowup->flag_9f_bit0 = 0;
+            blowup->blowup_pending = 0;
             blowup->saved_state_1 = blowup->initial_state_1;
             blowup->saved_state_0 = blowup->initial_state_0;
 

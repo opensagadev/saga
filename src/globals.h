@@ -889,7 +889,8 @@ extern LEVELDATA *TITLES_LDATA;
 struct TRENCHRUN_s {
     GameObject_s *objects[3];
     NUVEC position;
-    u8 reserved_0x18[8];
+    i32 midtro_played;
+    f32 spawn_timer;
 };
 DECOMP_ASSERT(sizeof(TRENCHRUN_s) == 0x20, "Trench run state size");
 DECOMP_ASSERT(offsetof(TRENCHRUN_s, position) == 0x0c, "Trench run position offset");

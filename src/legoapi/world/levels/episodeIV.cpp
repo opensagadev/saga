@@ -28,6 +28,7 @@
 #include "legoapi/render/fx/parts.h"
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/nu3d/nutex.h"
+#include "nu2api/numath/nuvu0.h"
 #include "nu2api/nucore/nuanim3.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nuvec.h"
@@ -1167,14 +1168,14 @@ void DeathStarEscapeB_AlwaysUpdate(WORLDINFO_s *) {
 }
 
 void DeathStarEscapeB_Draw(WORLDINFO_s *) {
-    NUMTX matrix;
+    NUMTXVU0 matrix;
     if (LevGameObject[0] != NULL && *static_cast<u8 *>(deathstarescapeb_netpacket) == 0) {
-        matrix = LevGameObject[0]->joint_matrices[1];
-        NuSpecialDrawAt(&LevHSpecial[2], &matrix);
+        matrix.mtx = LevGameObject[0]->joint_matrices[1];
+        NuSpecialDrawAt(&LevHSpecial[2], &matrix.mtx);
     }
     if (LevGameObject[1] != NULL && *static_cast<u8 *>(deathstarescapeb_netpacket) == 0) {
-        matrix = LevGameObject[1]->joint_matrices[1];
-        NuSpecialDrawAt(&LevHSpecial[2], &matrix);
+        matrix.mtx = LevGameObject[1]->joint_matrices[1];
+        NuSpecialDrawAt(&LevHSpecial[2], &matrix.mtx);
     }
 }
 
@@ -1274,30 +1275,25 @@ void DeathStarBattleDReset(WORLDINFO_s *) {
     memset(&trenchrun, 0, sizeof(trenchrun));
 }
 
+static const NUVEC trench_ship_offsets[3] = {{0.0f, 0.0f, 2.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, -2.0f}};
+
 void DeathStarBattleDUpdate(WORLDINFO_s *world) {
-    NUVEC spawn;
-    NUVEC offset;
+    NUVECVU0 spawn;
+    NUVECVU0 offset;
     if (netclient == 0) {
         trenchrun.position.y = -10.5f;
         trenchrun.position.x = player->apiobj.collision_position.x;
         if (trenchrun.position.x < -500.0f) {
             trenchrun.position.y = trench_spawn_height - 10.5f;
-            i32 &midtro = *reinterpret_cast<i32 *>(&trenchrun.reserved_0x18[0]);
-            if (FreePlay == 0 && midtro == 0) {
-                if (trenchrun.objects[0] != NULL) {
-                    KillGameObject(trenchrun.objects[0], 4, 0);
-                    trenchrun.objects[0] = NULL;
-                }
-                if (trenchrun.objects[1] != NULL) {
-                    KillGameObject(trenchrun.objects[1], 4, 0);
-                    trenchrun.objects[1] = NULL;
-                }
-                if (trenchrun.objects[2] != NULL) {
-                    KillGameObject(trenchrun.objects[2], 4, 0);
-                    trenchrun.objects[2] = NULL;
+            if (FreePlay == 0 && trenchrun.midtro_played == 0) {
+                for (i32 i = 0; i < 3; ++i) {
+                    if (trenchrun.objects[i] != NULL) {
+                        KillGameObject(trenchrun.objects[i], 4, 0);
+                        trenchrun.objects[i] = NULL;
+                    }
                 }
                 NewCutScene(NULL, world->cutscene_sys, "deathstarbattle_midtro_ingame", 1);
-                midtro = 1;
+                trenchrun.midtro_played = 1;
             }
         }
 
@@ -1310,48 +1306,40 @@ void DeathStarBattleDUpdate(WORLDINFO_s *world) {
             trenchrun.position.z = upper;
 
         if (aicreature_sets_alive[0] == 0) {
-            f32 &timer = *reinterpret_cast<f32 *>(&trenchrun.reserved_0x18[4]);
-            timer -= FRAMETIME;
-            if (timer <= 0.0f) {
-                timer = 5.0f;
-#define SPAWN_TRENCH_SHIP(slot, model, ox, oy, oz)                                                                     \
-    do {                                                                                                               \
-        spawn.z = player->apiobj.collision_position.z;                                                                 \
-        spawn.x = player->apiobj.collision_position.x + trench_spawn_distance;                                         \
-        spawn.y = player->apiobj.collision_position.y + trench_spawn_height;                                           \
-        offset.x = ox;                                                                                                 \
-        offset.y = oy;                                                                                                 \
-        offset.z = oz;                                                                                                 \
-        NuVecAdd(&spawn, &spawn, &offset);                                                                             \
-        GameObject_s *ship = AddDynamicCreature(model, &spawn, 0xc000, "TrenchBaddie", &player->ai.path_info, NULL, 0, \
-                                                NULL, NULL, 0, 1);                                                     \
-        if (ship != NULL) {                                                                                            \
-            ship->no_tractor_beam = 1;                                                                                 \
-            ship->field_0xeb4 = TrenchKilledCallback;                                                                  \
-            ship->move_override = TrenchMove;                                                                          \
-            ship->movement_spline_offset = offset;                                                                     \
-            trenchrun.objects[slot] = ship;                                                                            \
-        }                                                                                                              \
-    } while (0)
-                SPAWN_TRENCH_SHIP(0, id_TIEFIGHTER, 0.0f, 0.0f, 2.0f);
-                SPAWN_TRENCH_SHIP(1,
-                                  *reinterpret_cast<i32 *>(&trenchrun.reserved_0x18[0]) != 0 ? id_TIEFIGHTER
-                                                                                             : id_TIEFIGHTERDARTH,
-                                  0.0f, 1.0f, 0.0f);
-                SPAWN_TRENCH_SHIP(2, id_TIEFIGHTER, 0.0f, 0.0f, -2.0f);
-#undef SPAWN_TRENCH_SHIP
+            trenchrun.spawn_timer -= FRAMETIME;
+            if (trenchrun.spawn_timer <= 0.0f) {
+                trenchrun.spawn_timer = 5.0f;
+                for (i32 i = 0; i < 3; ++i) {
+                    spawn.vec.x = player->apiobj.collision_position.x + trench_spawn_distance;
+                    spawn.vec.y = player->apiobj.collision_position.y + trench_spawn_height;
+                    spawn.vec.z = player->apiobj.collision_position.z;
+                    offset.vec.x = trench_ship_offsets[i].x;
+                    offset.vec.y = trench_ship_offsets[i].y;
+                    offset.vec.z = trench_ship_offsets[i].z;
+                    NuVecAdd(&spawn.vec, &spawn.vec, &offset.vec);
+                    const i16 model = i == 1 && trenchrun.midtro_played == 0 ? id_TIEFIGHTERDARTH : id_TIEFIGHTER;
+                    GameObject_s *ship = AddDynamicCreature(model, &spawn.vec, 0xc000, "TrenchBaddie",
+                                                            &player->ai.path_info, NULL, 0, NULL, NULL, 0, 1);
+                    if (ship != NULL) {
+                        ship->no_tractor_beam = 1;
+                        ship->field_0xeb4 = TrenchKilledCallback;
+                        ship->move_override = TrenchMove;
+                        trenchrun.objects[i] = ship;
+                        ship->movement_spline_offset = offset.vec;
+                    }
+                }
             }
         }
     }
 
     u8 *flags = reinterpret_cast<u8 *>(LevFlag);
-    if (flags[4] != 0)
-        return;
-    if (!NuSpecialGetVisibilityFn(&LevHSpecial[0])) {
-        PlaySfx("ffieldoff", NuSpecialGetDrawPos(&LevHSpecial[0]));
-        flags[4] = 1;
-    } else {
-        PlaySfx("ffield", NuSpecialGetDrawPos(&LevHSpecial[0]));
+    if (flags[4] == 0) {
+        if (NuSpecialGetVisibilityFn(&LevHSpecial[0])) {
+            PlaySfx("ffield", NuSpecialGetDrawPos(&LevHSpecial[0]));
+        } else {
+            PlaySfx("ffieldoff", NuSpecialGetDrawPos(&LevHSpecial[0]));
+            flags[4] = 1;
+        }
     }
 }
 
