@@ -5339,7 +5339,7 @@ eduimenu_s *antinodeEditor_Process(nupad_s *pad) {
                     selected->upper_height = selected->lower_height + 0.01f;
             }
         }
-    } else if (pad->digital_buttons & 0x4000 != 0) {
+    } else if ((pad->digital_buttons & 0x4000) != 0) {
         if (aieditorsettings.solid_antinode_display) {
             if (antinodeEditor_SelectedIsNearest()) {
                 EDANTINODE_s *selected = antinode_selected();
@@ -17215,6 +17215,7 @@ static void pathEditor_PathNodeMoved(EDAIPATHNODE_s *node) {
 }
 
 eduimenu_s *pathEditor_Process(nupad_s *pad) {
+    NUVEC delta;
     if (pad->digital_buttons_pressed & 0x80) {
         eduimenu_s *menu = eduiMenuCreate(200, 70, 240, 270, ed_fnt, aieditor_cbCancelMainMenu, "Options");
         if (menu == NULL)
@@ -17390,7 +17391,6 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
                      path = reinterpret_cast<EDAIPATH_s *>(NuLinkedListGetNext(&aieditor->paths, &path->link))) {
                     EDAIPATHNODE_s *node = pathEditor_GetNearestNode(path, 0);
                     if (node) {
-                        NUVEC delta;
                         f32 distance = NuVecXZDistSqr(&aieditor->cursor_position, &node->position, &delta);
                         if (distance < best) {
                             nearest_path = path;
@@ -17443,7 +17443,7 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
                         node->height_max -= step;
                     if (node->height_max < .01f)
                         node->height_max = .01f;
-                } else if (pad->digital_buttons & 0x4000 != 0) {
+                } else if ((pad->digital_buttons & 0x4000) != 0) {
                     aieditor->adjusting_selection = 1;
                     node = path->current_node;
                     f32 step = -node->height_min * .05f;
