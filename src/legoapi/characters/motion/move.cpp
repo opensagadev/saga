@@ -65,6 +65,7 @@
 #include "nu2api/numath/numtx_inline.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/numath/nuvu0.h"
 #include "legoapi/characters/motion/move_types.h"
 #include "nu2api/nu3d/nutexanm.h"
 #include "legoapi/gizmo/base/gizmo.h"
@@ -5537,12 +5538,12 @@ void LetGoOfBalloon(GameObject_s *object) {
         return;
     }
 
-    NUMTX matrix;
-    NuMtxSetTranslation(&matrix, NUMTX_GET_ROW_VEC(&object->joint_matrices[hand], 3));
+    NUMTXVU0 matrix;
+    NuMtxSetTranslation(&matrix.mtx, NUMTX_GET_ROW_VEC(&object->joint_matrices[hand], 3));
     NUVEC velocity = {0.0f, 0.0f, 0.2f};
-    NuVecMtxRotate(&velocity, &velocity, &matrix);
+    NuVecMtxRotate(&velocity, &velocity, &matrix.mtx);
     ADDPART_s params = Default_ADDPART;
-    params.matrix = &matrix;
+    params.matrix = &matrix.mtx;
     params.velocity = &velocity;
     NUVEC centre;
     NuSpecialGetRadius(&WORLD->lev_objs[0xf7].special, &centre, &params.field_14);
