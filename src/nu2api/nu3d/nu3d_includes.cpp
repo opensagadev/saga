@@ -932,34 +932,9 @@ extern "C" {
     i32 NuLgtArcLaserFrame;
     NULGTLASER NuLgtLaserData[64];
 
-    static inline u16 NuLgtHalf(f32 value) {
-        union {
-            f32 value;
-            u32 bits;
-        } conversion = {value};
-        i32 sign = conversion.bits >> 31;
-        i32 exponent = (conversion.bits >> 23) & 0xff;
-        i32 mantissa = conversion.bits & 0x7fffff;
-        // Preserve the original truncation and exponent clamp, including subnormals.
-        exponent -= 112;
-        if (exponent < 0)
-            exponent = 0;
-        if (exponent > 31)
-            exponent = 31;
-        return (sign << 15) | ((exponent & 31) << 10) | (mantissa >> 13);
-    }
     static inline void NuLgtVertex(NUVEC4 *position, i32 colour, f32 u, f32 v) {
-        if (g_NuPrim_NeedsOverbrightening)
-            g_NuPrim_StreamBufferPtr->u32_ptr[3] = colour;
-        else
-            g_NuPrim_StreamBufferPtr->u32_ptr[3] = ((colour >> 1) & 0x7f7f7f) | (colour & 0xff000000);
-        if (g_NuPrim_NeedsHalfUVs) {
-            ((u16 *)g_NuPrim_StreamBufferPtr->u8_ptr)[8] = NuLgtHalf(u);
-            ((u16 *)g_NuPrim_StreamBufferPtr->u8_ptr)[9] = NuLgtHalf(v);
-        } else {
-            g_NuPrim_StreamBufferPtr->f32_ptr[4] = u;
-            g_NuPrim_StreamBufferPtr->f32_ptr[5] = v;
-        }
+        NuRndrPrimSetColour(colour);
+        NuRndrPrimUV(u, v);
         NuPrim2DAddXYZ(position->x, -position->y, position->z * 0.91f);
     }
 
@@ -4547,41 +4522,17 @@ void OccluderSet::RenderOccluders(bool depth_only) const {
             if (record.min_depth < 0.0f || record.depth < 0.0f)
                 continue;
             i32 colour = static_cast<u32>(record.vertices[0].x * record.vertices[0].z) | 0xff000000u;
-            if (!g_NuPrim_NeedsOverbrightening)
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                    ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-            else
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
+            NuRndrPrimSetColour(colour);
             NuPrim2DAddXYZ(record.transformed[0].x, -record.transformed[0].y, record.transformed[0].z);
-            if (!g_NuPrim_NeedsOverbrightening)
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                    ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-            else
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
+            NuRndrPrimSetColour(colour);
             NuPrim2DAddXYZ(record.transformed[1].x, -record.transformed[1].y, record.transformed[1].z);
-            if (!g_NuPrim_NeedsOverbrightening)
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                    ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-            else
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
+            NuRndrPrimSetColour(colour);
             NuPrim2DAddXYZ(record.transformed[2].x, -record.transformed[2].y, record.transformed[2].z);
-            if (!g_NuPrim_NeedsOverbrightening)
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                    ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-            else
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
+            NuRndrPrimSetColour(colour);
             NuPrim2DAddXYZ(record.transformed[2].x, -record.transformed[2].y, record.transformed[2].z);
-            if (!g_NuPrim_NeedsOverbrightening)
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                    ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-            else
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
+            NuRndrPrimSetColour(colour);
             NuPrim2DAddXYZ(record.transformed[3].x, -record.transformed[3].y, record.transformed[3].z);
-            if (!g_NuPrim_NeedsOverbrightening)
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                    ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-            else
-                *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
+            NuRndrPrimSetColour(colour);
             NuPrim2DAddXYZ(record.transformed[0].x, -record.transformed[0].y, record.transformed[0].z);
         }
         NuPrim2DEnd();
@@ -4589,68 +4540,21 @@ void OccluderSet::RenderOccluders(bool depth_only) const {
         NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
     } else {
         NuPrim3DBegin(0, 5, material, NULL);
-        u32 total = count;
-        if (total != 0) {
-            i32 previous_vertices = g_NuPrim_VertexCount;
-            const OccluderRecord *record = occluders;
-            for (u32 i = 0; i != total; ++i, ++record) {
-                i32 colour = static_cast<u32>(record->vertices[0].x * record->vertices[0].z) | 0xff000000u;
-                if (!g_NuPrim_NeedsOverbrightening)
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                        ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-                else
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->x = record->vertices[0].x;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->y = record->vertices[0].y;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->z = record->vertices[0].z;
-                g_NuPrim_StreamBufferPtr->addr += 24;
-                if (!g_NuPrim_NeedsOverbrightening)
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                        ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-                else
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->x = record->vertices[1].x;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->y = record->vertices[1].y;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->z = record->vertices[1].z;
-                g_NuPrim_StreamBufferPtr->addr += 24;
-                if (!g_NuPrim_NeedsOverbrightening)
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                        ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-                else
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->x = record->vertices[2].x;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->y = record->vertices[2].y;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->z = record->vertices[2].z;
-                g_NuPrim_StreamBufferPtr->addr += 24;
-                if (!g_NuPrim_NeedsOverbrightening)
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                        ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-                else
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->x = record->vertices[2].x;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->y = record->vertices[2].y;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->z = record->vertices[2].z;
-                g_NuPrim_StreamBufferPtr->addr += 24;
-                if (!g_NuPrim_NeedsOverbrightening)
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                        ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-                else
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->x = record->vertices[3].x;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->y = record->vertices[3].y;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->z = record->vertices[3].z;
-                g_NuPrim_StreamBufferPtr->addr += 24;
-                if (g_NuPrim_NeedsOverbrightening)
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) = colour;
-                else
-                    *reinterpret_cast<i32 *>(g_NuPrim_StreamBufferPtr->addr + 12) =
-                        ((colour >> 1) & 0x007f7f7f) | 0xff000000u;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->x = record->vertices[0].x;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->y = record->vertices[0].y;
-                reinterpret_cast<NUVEC *>(g_NuPrim_StreamBufferPtr->addr)->z = record->vertices[0].z;
-                g_NuPrim_StreamBufferPtr->addr += 24;
-            }
-            g_NuPrim_VertexCount = previous_vertices + total * 6;
+        const OccluderRecord *record = occluders;
+        for (u32 i = 0; i != count; ++i, ++record) {
+            i32 colour = static_cast<u32>(record->vertices[0].x * record->vertices[0].z) | 0xff000000u;
+            NuRndrPrimSetColour(colour);
+            NuRndrPrimPosition(record->vertices[0].x, record->vertices[0].y, record->vertices[0].z);
+            NuRndrPrimSetColour(colour);
+            NuRndrPrimPosition(record->vertices[1].x, record->vertices[1].y, record->vertices[1].z);
+            NuRndrPrimSetColour(colour);
+            NuRndrPrimPosition(record->vertices[2].x, record->vertices[2].y, record->vertices[2].z);
+            NuRndrPrimSetColour(colour);
+            NuRndrPrimPosition(record->vertices[2].x, record->vertices[2].y, record->vertices[2].z);
+            NuRndrPrimSetColour(colour);
+            NuRndrPrimPosition(record->vertices[3].x, record->vertices[3].y, record->vertices[3].z);
+            NuRndrPrimSetColour(colour);
+            NuRndrPrimPosition(record->vertices[0].x, record->vertices[0].y, record->vertices[0].z);
         }
         NuPrim3DEnd();
     }
@@ -14824,18 +14728,8 @@ extern "C" void NuRndrRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 
 extern "C" i32 NuRndrLineStrip2d(NuLineVertex2D *vertices, NUMTL *material, i32 count) {
     NuPrim2DBegin(2, 7, material);
     for (i32 i = 0; i < count; ++i) {
-        if (!g_NuPrim_NeedsOverbrightening)
-            ((PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr)->color = 0xff7f7f7f;
-        else
-            ((PrimVertexRaw *)g_NuPrim_StreamBufferPtr->void_ptr)->color = 0xffffffff;
-        u8 *vertex = g_NuPrim_StreamBufferPtr->u8_ptr;
-        if (!g_NuPrim_NeedsHalfUVs) {
-            *(f32 *)(vertex + 0x10) = 0.0f;
-            *(f32 *)(vertex + 0x14) = 0.0f;
-        } else {
-            *(u16 *)(vertex + 0x10) = 0;
-            *(u16 *)(vertex + 0x12) = 0;
-        }
+        NuRndrPrimSetColour(-1);
+        NuRndrPrimUV(0.0f, 0.0f);
         NuPrim2DAddXYZ(vertices[i].x * 0.0625f, vertices[i].y * 0.0625f, 0.0f);
     }
     NuPrim2DEnd();
@@ -18218,39 +18112,9 @@ extern "C" void NuRndrEndSceneEx(i32) {
 
 // NuIOS_SetCullMode is transcribed in android/nuiosdl_gl.cpp (original 0x29c110).
 
-static u16 NuLgtArcHalf(f32 value) {
-    union {
-        f32 value;
-        u32 bits;
-    } conversion = {value};
-    i32 sign = conversion.bits >> 31;
-    i32 exponent = (conversion.bits >> 23) & 0xff;
-    i32 mantissa = conversion.bits & 0x7fffff;
-    // Preserve the original truncation and exponent clamp, including subnormals.
-    exponent -= 112;
-    if (exponent < 0)
-        exponent = 0;
-    if (exponent > 31)
-        exponent = 31;
-    return (sign << 15) | ((exponent & 31) << 10) | (mantissa >> 13);
-}
-
 static inline void NuLgtArcVertex(NUVEC4 *position, i32 colour, f32 u, f32 v) {
-    u32 *vertex;
-    if (!g_NuPrim_NeedsOverbrightening) {
-        vertex = g_NuPrim_StreamBufferPtr->u32_ptr;
-        vertex[3] = ((colour >> 1) & 0x7f7f7f) | (colour & 0xff000000);
-    } else {
-        vertex = g_NuPrim_StreamBufferPtr->u32_ptr;
-        vertex[3] = colour;
-    }
-    if (g_NuPrim_NeedsHalfUVs) {
-        ((u16 *)vertex)[8] = NuLgtArcHalf(u);
-        ((u16 *)vertex)[9] = NuLgtArcHalf(v);
-    } else {
-        ((f32 *)vertex)[4] = u;
-        ((f32 *)vertex)[5] = v;
-    }
+    NuRndrPrimSetColour(colour);
+    NuRndrPrimUV(u, v);
     NuPrim2DAddXYZ(position->x, position->y, position->z);
 }
 
