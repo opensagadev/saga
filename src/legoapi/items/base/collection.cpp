@@ -598,9 +598,9 @@ void Collection_Draw(COLLECTION_s *collection, float x, float y, float scale, AP
             if (index >= count)
                 continue;
             COLLECTID *list = collection->list;
+            i32 id = list[index].id;
             list[index].grid_x = px;
             list[index].grid_y = py;
-            i32 id = list[index].id;
             if (alpha <= 0.0f)
                 continue;
             i32 frame = LEGOOBJ_ICON_FRAME_NEUTRAL;
