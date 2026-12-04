@@ -1296,7 +1296,7 @@ void EdBitControl::cbButton(eduimenu_s *menu, eduiitem_s *item, u32) {
         choices->flags |= 1;
         eduiMenuAttach(menu, choices);
         eduiMenuFitWidth(choices, 5);
-        reinterpret_cast<u8 *>(item)[0x4c] &= ~8;
+        static_cast<edui_prop_s *>(item)->pressed = 0;
     }
 }
 
@@ -1314,7 +1314,7 @@ void EdEnumControl::cbButton(eduimenu_s *menu, eduiitem_s *item, u32) {
     eduiMenuAttach(menu, choices);
     eduiMenuFitWidth(choices, 5);
     eduiMenuFitOnScreen(choices, 30);
-    static_cast<edui_prop_s *>(item)->unknown_property_flags &= ~8u;
+    static_cast<edui_prop_s *>(item)->pressed = 0;
 }
 
 void ClassEditor::cbEdClassNewMenu(eduimenu_s *parent, eduiitem_s *item, u32) {
@@ -1440,7 +1440,7 @@ void Placeable::SetInitialPosition(VuVec const *position) {
 }
 
 void EdVectorControl::cbButton(eduimenu_s *menu, eduiitem_s *item, u32 value) {
-    static_cast<edui_prop_s *>(item)->unknown_property_flags |= 0x20;
+    static_cast<edui_prop_s *>(item)->dragging = 1;
     nupad_s *pad = EdControl::Input->pad;
     f32 changed = NuAToF(static_cast<edui_prop_s *>(item)->property_text);
     f32 dx;
@@ -1499,7 +1499,7 @@ void EdColourControl::cbButton(eduimenu_s *menu, eduiitem_s *item, u32) {
     eduiItemColourPickSetRGB(static_cast<edui_colour_pick_s *>(picker), colour.x, colour.y, colour.z);
     eduiMenuAddItem(picker_menu, picker);
     eduiMenuAttach(menu, picker_menu);
-    static_cast<edui_prop_s *>(item)->unknown_property_flags &= ~8;
+    static_cast<edui_prop_s *>(item)->pressed = 0;
 }
 
 void EdColourControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
@@ -1942,7 +1942,7 @@ void EdMatrixControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
 }
 
 void EdMatrixControl::cbButton(eduimenu_s *menu, eduiitem_s *item, u32 value) {
-    static_cast<edui_prop_s *>(item)->unknown_property_flags |= 0x20;
+    static_cast<edui_prop_s *>(item)->dragging = 1;
     nupad_s *pad = EdControl::Input->pad;
     f32 changed = NuAToF(static_cast<edui_prop_s *>(item)->property_text);
     f32 dx;
@@ -2473,7 +2473,7 @@ void EdSfxNameControl::cbButton(eduimenu_s *menu, eduiitem_s *item, u32) {
         choices->flags |= 1;
         eduiMenuAttach(menu, choices);
         eduiMenuFitWidth(choices, 5);
-        reinterpret_cast<u8 *>(item)[0x4c] &= ~8;
+        static_cast<edui_prop_s *>(item)->pressed = 0;
     }
 }
 
@@ -3987,7 +3987,7 @@ void PlaceableNameControl::cbButton(eduimenu_s *parent, eduiitem_s *item, u32) {
     menu->flags |= 1;
     eduiMenuAttach(parent, menu);
     eduiMenuFitWidth(menu, 5);
-    static_cast<edui_prop_s *>(item)->unknown_property_flags &= ~8;
+    static_cast<edui_prop_s *>(item)->pressed = 0;
 }
 
 void PlaceableNameControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
@@ -4085,7 +4085,7 @@ void EdSpecialObjectControl::cbButton(eduimenu_s *parent, eduiitem_s *item, u32)
     eduiMenuAttach(parent, choices);
     eduiMenuFitWidth(choices, 5);
     eduiMenuFitOnScreen(choices, 30);
-    static_cast<edui_prop_s *>(item)->unknown_property_flags &= ~8;
+    static_cast<edui_prop_s *>(item)->pressed = 0;
 }
 
 void EdSpecialObjectControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
@@ -5089,7 +5089,7 @@ void EdClassObjectNameControl::cbButton(eduimenu_s *parent, eduiitem_s *item, u3
     eduiMenuAttach(parent, menu);
     eduiMenuFitWidth(menu, 5);
     eduiMenuFitOnScreen(menu, 5);
-    static_cast<edui_prop_s *>(item)->unknown_property_flags &= ~8;
+    static_cast<edui_prop_s *>(item)->pressed = 0;
 }
 
 EdRef::EdRef(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes,
