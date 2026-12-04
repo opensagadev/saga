@@ -9235,11 +9235,9 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                                     NuTrigTable[input_angle >> 1] * api.character_data->game_character->run_speed;
                                 object->target_velocity.z = NuTrigTable[((input_angle + 0x4000) >> 1) & 0x7fff] *
                                                             api.character_data->game_character->run_speed;
-                            } else {
-                                object->target_velocity.x = 0.0f;
-                                object->target_velocity.z = 0.0f;
+                                break;
                             }
-                            break;
+                            // fall through
                         case 0x41:
                         case 0x17:
                         case 0x1f:
