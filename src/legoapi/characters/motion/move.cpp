@@ -3445,11 +3445,11 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
         if (in_tube) {
             object->target_velocity.y = 5.0f;
             api.velocity.y = SeekValF(api.velocity.y, object->target_velocity.y, 10.0f);
-        } else if (((api.character_data->game_character->field_0x94 & 0x20) != 0) &&
-                   (((pad->buttons_held & GAMEPAD_JUMP) != 0 || object->character_context != 0x4b) != 0)) {
-            object->target_velocity.y = (pad->buttons_held & GAMEPAD_JUMP) != 0
-                                            ? api.character_data->game_character->run_speed * 0.7f
-                                            : -api.character_data->game_character->run_speed * 0.7f;
+        } else if ((api.character_data->game_character->field_0x94 & 0x20) != 0 && (pad->buttons_held & GAMEPAD_JUMP) != 0) {
+            object->target_velocity.y = api.character_data->game_character->run_speed * 0.7f;
+            api.velocity.y = SeekValF(api.velocity.y, object->target_velocity.y, 3.0f);
+        } else if ((api.character_data->game_character->field_0x94 & 0x20) != 0 && object->character_context != 0x4b) {
+            object->target_velocity.y = -api.character_data->game_character->run_speed * 0.7f;
             api.velocity.y = SeekValF(api.velocity.y, object->target_velocity.y, 3.0f);
         } else if (object->character_context == 0x4b) {
             object->target_velocity.y =
