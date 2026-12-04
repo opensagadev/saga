@@ -4156,7 +4156,24 @@ void TurnCode(GameObject_s *object, i32 mode, GAMEPAD_s *pad) {
             }
 
             const u16 input_angle = GamePad_InputAngle(object, pad);
-            if (object->in_narrow_socket) {
+            if (!object->in_narrow_socket) {
+                if ((Player[0] == object || Player[1] == object) &&
+                    fabsf(object->pad_gamepad->waggle_magnitude) > 0.25f) {
+                    return;
+                }
+                if (abs(RotDiff(object->apiobj.field_0x276, input_angle)) <= 0x71c6) {
+                    return;
+                }
+                if (object->character_context == 0x36) {
+                    object->turning = 1;
+                    if (!finish_turn) {
+                        return;
+                    }
+                }
+                if (object->apiobj.player_controlled) {
+                    Hint_SetComplete(0x617);
+                }
+            } else {
                 i32 turn = 0;
                 if (object->delayed_turn_timer <= 0.0f) {
                     const u16 yrot = object->yrot;
@@ -4179,23 +4196,6 @@ void TurnCode(GameObject_s *object, i32 mode, GAMEPAD_s *pad) {
                 }
                 if (!turn) {
                     return;
-                }
-            } else {
-                if ((Player[0] == object || Player[1] == object) &&
-                    fabsf(object->pad_gamepad->waggle_magnitude) > 0.25f) {
-                    return;
-                }
-                if (abs(RotDiff(object->apiobj.field_0x276, input_angle)) <= 0x71c6) {
-                    return;
-                }
-                if (object->character_context == 0x36) {
-                    object->turning = 1;
-                    if (!finish_turn) {
-                        return;
-                    }
-                }
-                if (object->apiobj.player_controlled) {
-                    Hint_SetComplete(0x617);
                 }
             }
         }
@@ -5364,16 +5364,7 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
                     if (object->id != id_IMPERIALGUARD)
                         PlaySabreSfx(NULL, object, NULL, 1);
                     NewRumble(object->pad_gamepad->pad, 0.35f, 0);
-                    if (object->combo_branch == 1) {
-                        object->combo_branch =
-                            (object->field_0xe20 & 0x40) != 0 &&
-                                    object->apiobj.character_model
-                                            ->model_data_b[object->queued_context_animation + 4] != NULL
-                                ? 4
-                                : 3;
-                        if (object->combo_branch == 3)
-                            object->field_0xe20 &= ~0x40;
-                    } else {
+                    if (object->combo_branch != 1) {
                         object->combo_branch =
                             (object->field_0xe20 & 0x40) != 0 &&
                                     object->apiobj.character_model
@@ -5388,6 +5379,15 @@ static void LightSabreComboCode(GameObject_s *object, i32 action_pressed, i32 ac
                                 PlaySabreSfx("ComboSaber1", object, &object->apiobj.collision_position, 0);
                             }
                         }
+                    } else {
+                        object->combo_branch =
+                            (object->field_0xe20 & 0x40) != 0 &&
+                                    object->apiobj.character_model
+                                            ->model_data_b[object->queued_context_animation + 4] != NULL
+                                ? 4
+                                : 3;
+                        if (object->combo_branch == 3)
+                            object->field_0xe20 &= ~0x40;
                     }
                     object->context_animation = object->queued_context_animation + object->combo_branch;
                     object->combo_input_latched = 0;
@@ -6455,37 +6455,7 @@ static void ForcePushCodeBody(GameObject_s *object, i32 held) {
             if (object->context_animation_timer >= duration ||
                 ((object->action_flags & 0x380) == 0 && object->context_animation_timer >= 0.2f &&
                  initial_target->field_0x1084 != 0 && NuFabs(initial_target->contact_normal.y) < NU_SIN_LUT(0x6aaa))) {
-                if (throw_target) {
-                    object->force_target = NULL;
-                    object->character_context = -1;
-                    object->pad_gamepad->allocated_5a &= ~0x10;
-                    target->force_target = NULL;
-                    object->force_push_target = 0;
-                    EndForce(target, 0);
-                    PlaySfx("JForcePush", &object->apiobj.collision_position);
-                    KillRumble(object);
-                    PlayHurtSfx(target);
-                    GameCam_NewShake(NULL, 0.75f, 0.75f, 1.0f);
-                    target->character_context = 0x5f;
-                    if (target->apiobj.character_model->model_data_b[0xb8] != NULL) {
-                        target->context_animation = 0xb8;
-                        ResetAnimPacket(&target->apiobj.anim_packet, 0xffff);
-                    } else if (target->apiobj.character_model->model_data_b[5] != NULL)
-                        target->context_animation = 5;
-                    target->current_hp = 1;
-                    target->context_animation_timer = 0.0f;
-                    target->airborne_action_duration = 2.0f;
-                    u16 angle = NuAtan2D(target->apiobj.pos_x - object->apiobj.pos_x,
-                                         target->apiobj.pos_z - object->apiobj.pos_z);
-                    f32 speed = (qrand() * 1.5259022e-05f * 0.4f + 0.8f) * DIEAIRSPEED;
-                    target->external_force.x = NU_SIN_LUT(angle) * speed;
-                    target->external_force.z = NU_COS_LUT(angle) * speed;
-                    target->context_variant_flags &= ~1;
-                    target->apiobj.velocity.y = (qrand() * 1.5259022e-05f * 0.4f + 0.8f) * DIEAIRJUMPSPEED;
-                    target->hit_variant =
-                        static_cast<u8>(object->apiobj.field_0x27c) <= 1 ? object->apiobj.field_0x27c : -1;
-                    SetFlicker(target, 0.4f);
-                } else {
+                if (!throw_target) {
                     bool deactivate = true;
                     if (object->force_direct_target) {
                         if (DeactivatePlayer(target, 5.0f, NULL)) {
@@ -6524,6 +6494,36 @@ static void ForcePushCodeBody(GameObject_s *object, i32 held) {
                         NewBuzz(object->pad_gamepad->pad, 0.1f, 0);
                         GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
                     }
+                } else {
+                    object->force_target = NULL;
+                    object->character_context = -1;
+                    object->pad_gamepad->allocated_5a &= ~0x10;
+                    target->force_target = NULL;
+                    object->force_push_target = 0;
+                    EndForce(target, 0);
+                    PlaySfx("JForcePush", &object->apiobj.collision_position);
+                    KillRumble(object);
+                    PlayHurtSfx(target);
+                    GameCam_NewShake(NULL, 0.75f, 0.75f, 1.0f);
+                    target->character_context = 0x5f;
+                    if (target->apiobj.character_model->model_data_b[0xb8] != NULL) {
+                        target->context_animation = 0xb8;
+                        ResetAnimPacket(&target->apiobj.anim_packet, 0xffff);
+                    } else if (target->apiobj.character_model->model_data_b[5] != NULL)
+                        target->context_animation = 5;
+                    target->current_hp = 1;
+                    target->context_animation_timer = 0.0f;
+                    target->airborne_action_duration = 2.0f;
+                    u16 angle = NuAtan2D(target->apiobj.pos_x - object->apiobj.pos_x,
+                                         target->apiobj.pos_z - object->apiobj.pos_z);
+                    f32 speed = (qrand() * 1.5259022e-05f * 0.4f + 0.8f) * DIEAIRSPEED;
+                    target->external_force.x = NU_SIN_LUT(angle) * speed;
+                    target->external_force.z = NU_COS_LUT(angle) * speed;
+                    target->context_variant_flags &= ~1;
+                    target->apiobj.velocity.y = (qrand() * 1.5259022e-05f * 0.4f + 0.8f) * DIEAIRJUMPSPEED;
+                    target->hit_variant =
+                        static_cast<u8>(object->apiobj.field_0x27c) <= 1 ? object->apiobj.field_0x27c : -1;
+                    SetFlicker(target, 0.4f);
                 }
                 object->airborne_action_duration = 0.0f;
                 GameCam_HitJudder();
@@ -7441,14 +7441,14 @@ static void FireCode(GameObject_s *object, i32 pressed, i32 held, f32 fire_delay
         object->context_animation = animation;
     }
 
-    if (!(WORLD->area == VEHICLES_ADATA && object->id == id_MILLENNIUMFALCON)) {
-        ShootThisFrame(object, bolt_id, 3);
-        object->quick_shoot_timer = fire_delay;
-        object->bolt_fire_phase = object->bolt_fire_phase == 0;
-    } else {
+    if (WORLD->area == VEHICLES_ADATA && object->id == id_MILLENNIUMFALCON) {
         object->bolt_fire_phase = 0;
         ShootThisFrame(object, bolt_id, 3);
         object->quick_shoot_timer = fire_delay;
+    } else {
+        ShootThisFrame(object, bolt_id, 3);
+        object->quick_shoot_timer = fire_delay;
+        object->bolt_fire_phase = object->bolt_fire_phase == 0;
     }
 }
 
@@ -8433,12 +8433,12 @@ static void ZapCode(GameObject_s *object, i32 pressed, i32 retract_weapon) {
     NUVEC *origin = GetZapOrigin(object);
     if ((object->context_flags & 0x40) == 0) {
         const f32 hit_frame = AnimListFrame(object->apiobj.character_model, object->context_animation, 0);
-        if (hit_frame >= 1.0f) {
+        if (!(hit_frame >= 1.0f)) {
+            object->context_flags |= 0x40;
+        } else {
             if (*frame >= hit_frame) {
                 object->context_flags |= 0x40;
             }
-        } else {
-            object->context_flags |= 0x40;
         }
         if ((object->context_flags & 0x40) != 0) {
             AddGameDebris(WORLD->debris_sys, object->id == id_R2Q5 ? 1 : 3, origin);
@@ -9288,16 +9288,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                                  2) == 0 &&
                                 (api.anim_packet.flags & ANIMPACKET_FLAG_FINISHED) != 0)
                                 stopped = true;
-                            if (stopped) {
-                                object->target_velocity.z = 0.0f;
-                                object->target_velocity.x = 0.0f;
-                                const i32 surface = static_cast<i8>(api.field_0x281);
-                                if (!(api.field_0x27d != 0 && surface >= 0 && surface < 32 &&
-                                      TerSurface[surface].movement_scale < 1.0f)) {
-                                    api.velocity.x = 0.0f;
-                                    api.velocity.z = 0.0f;
-                                }
-                            } else {
+                            if (!stopped) {
                                 const u16 angle =
                                     (api.character_data->game_character->flags_090 & 0x100) != 0 && direct_turn == 0
                                         ? api.facing_angle
@@ -9307,6 +9298,15 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                                 object->target_velocity.z = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff] * speed;
                                 if (object->character_context == 0x25 && object->context_animation != 0x58)
                                     NuVecRotateY(&object->target_velocity, &object->target_velocity, 0x4000);
+                            } else {
+                                object->target_velocity.z = 0.0f;
+                                object->target_velocity.x = 0.0f;
+                                const i32 surface = static_cast<i8>(api.field_0x281);
+                                if (!(api.field_0x27d != 0 && surface >= 0 && surface < 32 &&
+                                      TerSurface[surface].movement_scale < 1.0f)) {
+                                    api.velocity.x = 0.0f;
+                                    api.velocity.z = 0.0f;
+                                }
                             }
                             break;
                         }
@@ -9404,12 +9404,12 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                         case 0x47: {
                             if (object->action_movement_state != 1) {
                                 ZIPUP *zipup = static_cast<ZIPUP *>(object->field_0x788);
-                                if (!zipup->zip_line) {
+                                if (zipup->zip_line) {
+                                    SeekVec(&api.position, &api.position, &zipup->rider_target_position, 8.0f);
+                                } else {
                                     NuVecSub(&object->target_velocity, &zipup->hook_origin, &api.position);
                                     NuVecNorm(&object->target_velocity, &object->target_velocity);
                                     NuVecScale(&object->target_velocity, &object->target_velocity, 2.0f);
-                                } else {
-                                    SeekVec(&api.position, &api.position, &zipup->rider_target_position, 8.0f);
                                 }
                             } else {
                                 object->target_velocity = v000;
@@ -9566,7 +9566,7 @@ void MovePlayer_DIRECTIONAL(GameObject_s *object) {
                                     const f32 stop_frame = AnimStopFrame(api.character_model, animation);
                                     stopped = stop_frame > 0.0f && !(api.anim_packet.blend_source_time < stop_frame);
                                 }
-                                if (!(stopped)) {
+                                if (!stopped) {
                                     const u16 angle =
                                         direct_turn == 0 &&
                                                 ((CInfo[object->character_context].flags & (2ull << 32)) != 0 ||
@@ -11844,7 +11844,9 @@ void Animate_CRITTER(GameObject_s *object) {
     }
     RequestFallOrGroundedIdle(object);
 
-    if (!UseFallAnim(object)) {
+    if (UseFallAnim(object)) {
+        packet.requested_animation = CHARACTER_ANIMATION_FALL;
+    } else {
         if (packet.requested_animation != CHARACTER_ANIMATION_FALL &&
             (object->pad_gamepad->allocated_5a & GAMEPAD_RUNTIME_SUPPRESS_MOVEMENT) == 0 &&
             object->pad_gamepad->input_magnitude > 0.0f) {
@@ -11865,8 +11867,6 @@ void Animate_CRITTER(GameObject_s *object) {
                 packet.requested_animation = CHARACTER_ANIMATION_WALK;
             }
         }
-    } else {
-        packet.requested_animation = CHARACTER_ANIMATION_FALL;
     }
     MoveAnim_Check(object);
 }
