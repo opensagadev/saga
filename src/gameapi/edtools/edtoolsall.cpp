@@ -2127,6 +2127,13 @@ extern "C" {
         return eduicbInteractProp(interact);
     }
 
+    static inline void eduiColourSliderChanged(eduimenu_s *menu, eduiitem_s *item, edui_slider_s *slider,
+                                               nupad_s *pad) {
+        slider->change_timer = 60;
+        if (slider->changed)
+            slider->changed(menu, item, pad->digital_buttons);
+    }
+
     static i32 eduicbProcessColourSlider(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad) {
         static i32 rep_timer = 30;
         static f32 dynascale;
@@ -2135,18 +2142,14 @@ extern "C" {
             if (slider && slider->minimum <= 0.0f && slider->minimum + slider->range >= 0.0f) {
                 slider->value = 0.0f;
                 slider->normalized_value = (slider->value - slider->minimum) / slider->range;
-                slider->change_timer = 60;
-                if (slider->changed)
-                    slider->changed(menu, item, *(volatile u32 *)&pad->digital_buttons);
+                eduiColourSliderChanged(menu, item, slider, pad);
             }
             rep_timer = 30;
         } else if ((pad->digital_buttons & 0x03) == 0x03) {
             if (slider && slider->minimum <= 0.0f && slider->minimum + slider->range >= 255.0f) {
                 slider->value = 255.0f;
                 slider->normalized_value = (slider->value - slider->minimum) / slider->range;
-                slider->change_timer = 60;
-                if (slider->changed)
-                    slider->changed(menu, item, *(volatile u32 *)&pad->digital_buttons);
+                eduiColourSliderChanged(menu, item, slider, pad);
             }
             rep_timer = 30;
         } else if (pad->digital_buttons & 0x04) {
@@ -2161,9 +2164,7 @@ extern "C" {
                 f32 rounded = value > 0.0f ? value + slider->granularity * 0.5f : value - slider->granularity * 0.5f;
                 slider->value = static_cast<i32>(rounded / slider->granularity) * slider->granularity;
                 slider->normalized_value = (slider->value - slider->minimum) / slider->range;
-                slider->change_timer = 60;
-                if (slider->changed)
-                    slider->changed(menu, item, *(volatile u32 *)&pad->digital_buttons);
+                eduiColourSliderChanged(menu, item, slider, pad);
             }
         } else if (pad->digital_buttons & 0x08) {
             if (rep_timer > 0)
@@ -2177,9 +2178,7 @@ extern "C" {
                 f32 rounded = value > 0.0f ? value + slider->granularity * 0.5f : value - slider->granularity * 0.5f;
                 slider->value = static_cast<i32>(rounded / slider->granularity) * slider->granularity;
                 slider->normalized_value = (slider->value - slider->minimum) / slider->range;
-                slider->change_timer = 60;
-                if (slider->changed)
-                    slider->changed(menu, item, *(volatile u32 *)&pad->digital_buttons);
+                eduiColourSliderChanged(menu, item, slider, pad);
             }
         } else {
             rep_timer = 30;
@@ -2214,9 +2213,7 @@ extern "C" {
             }
             slider->normalized_value = value;
             slider->value = value * slider->range + slider->minimum;
-            slider->change_timer = 60;
-            if (slider->changed)
-                slider->changed(menu, item, *(volatile u32 *)&pad->digital_buttons);
+            eduiColourSliderChanged(menu, item, slider, pad);
         }
         return 0;
     }
@@ -4177,7 +4174,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
             return;
         NuStrCpy(picker->value, static_cast<edui_prop_s *>(source)->property_text);
         picker->cursor = NuStrLen(picker->value);
-        memcpy(picker->colours, source->colours, sizeof(picker->colours));
+        picker->attr = source->attr;
     }
 
     void eduiAddTextPickEnt(eduimenu_s *menu, eduiitem_s *source) {
@@ -4186,7 +4183,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
             return;
         NuStrCpy(picker->value, static_cast<edui_textpicker_s *>(source)->value);
         picker->cursor = NuStrLen(picker->value);
-        memcpy(picker->colours, source->colours, sizeof(picker->colours));
+        picker->attr = source->attr;
         picker->max_length = static_cast<edui_textpicker_s *>(source)->max_length;
         picker->copy_paste = static_cast<edui_textpicker_s *>(source)->copy_paste;
     }
@@ -6826,7 +6823,6 @@ void FS_SetCursorToLastFileName() {
             }
             char *current = entry;
             i32 last_visible = index + 12;
-            volatile i32 old_visible;
             do {
                 i32 previous_length = FS_PrevNameLen(current);
                 if (previous_length == 0) {
@@ -6839,8 +6835,7 @@ void FS_SetCursorToLastFileName() {
                 if (last_visible == 13) {
                     return;
                 }
-                old_visible = last_visible--;
-            } while (old_visible >= FS_NumFiles);
+            } while (last_visible-- >= FS_NumFiles);
             return;
         }
         entry += NuStrLen(entry) + 1;
@@ -6858,13 +6853,13 @@ void FS_GetDirList(char *path, char *filter, char *filter_out) {
     FS_CursorLine = 0;
 
     NUFILE directory = NuFileOpenDir(path);
-    __builtin_memcpy(FS_FileList, DotDotDir, 7);
+    memcpy(FS_FileList, DotDotDir, 7);
     NuStrCpy(FS_FileList + 7, "..");
     ++FS_NumFiles;
 
     char *next;
     char entry[0x118];
-    volatile char header[7];
+    char header[7];
     next = FS_FileList + 10;
     if (directory != 0) {
         for (;;) {
@@ -6888,7 +6883,7 @@ void FS_GetDirList(char *path, char *filter, char *filter_out) {
             header[5] = static_cast<u8>(entry[12]) + 'A';
             u8 encoded_year = static_cast<u8>(entry[14]) - 123;
             header[6] = encoded_year;
-            __builtin_memcpy(next, const_cast<const char *>(header), 6);
+            memcpy(next, header, 6);
             next[6] = header[6];
             char *name_dest = next + 7;
             NuStrCpy(name_dest, name);
@@ -6929,7 +6924,7 @@ void FS_GetDirList(char *path, char *filter, char *filter_out) {
             header[5] = static_cast<u8>(entry[20]) + 'A';
             u8 encoded_year = static_cast<u8>(entry[22]) - 123;
             header[6] = encoded_year;
-            __builtin_memcpy(next, const_cast<const char *>(header), 6);
+            memcpy(next, header, 6);
             next[6] = header[6];
             char *name_dest = next + 7;
             NuStrCpy(name_dest, name);

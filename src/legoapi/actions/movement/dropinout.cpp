@@ -17,6 +17,8 @@
 #include "legoapi/ai/game/creature.h"
 #include "legoapi/characters/motion/move.h"
 
+i32 drop_out_counter[2];
+
 void StartDropIn(GameObject_s *object) {
     if (WORLD->current_level == PODSPRINTA_LDATA || (PODRACE_ADATA != NULL && PODRACE_ADATA == WORLD->area)) {
         return;

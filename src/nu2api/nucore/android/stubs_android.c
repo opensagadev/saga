@@ -31,6 +31,7 @@ struct nupad_s;
 struct rndrstream_s;
 
 extern "C" {
+i32 gscn_showsplines;
 extern "C" void NuRndrAddShadowPrims(void) {
     STUBBED();
 }

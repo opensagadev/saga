@@ -490,46 +490,48 @@ void LoadPerm(void) {
             }
         }
 
-        if (legal_timer < 5.8f && LoadPerm_LanguageSelect == 3 && ready_timer >= 1.0f && loadlegal_done) {
-            if (legal_timer == 0.0f && legal_mtl == nullptr) {
-                const i32 texture_id = legal_tid;
-                if (texture_id != 0) {
-                    NUMTL *mtl = NuMtlCreate(1);
-                    if (mtl != nullptr) {
-                        mtl->diffuse_color = {1.0f, 1.0f, 1.0f};
-                        mtl->opacity = 1.0f;
-                        mtl->attribs.cull_mode = 2;
-                        mtl->attribs.z_mode = 3;
-                        mtl->shader_desc.flags = 0x1000;
-                        mtl->tex_id = static_cast<i16>(texture_id);
-                        mtl->attribs.alpha_mode = 2;
-                        mtl->attribs.filter_mode = 2;
-                        NuMtlUpdate(mtl);
-                        legal_mtl = mtl;
+        if (legal_timer < 5.8f && LoadPerm_LanguageSelect == 3) {
+            if (ready_timer >= 1.0f && loadlegal_done) {
+                if (legal_timer == 0.0f && legal_mtl == nullptr) {
+                    const i32 texture_id = legal_tid;
+                    if (texture_id != 0) {
+                        NUMTL *mtl = NuMtlCreate(1);
+                        if (mtl != nullptr) {
+                            mtl->diffuse_color = {1.0f, 1.0f, 1.0f};
+                            mtl->opacity = 1.0f;
+                            mtl->attribs.cull_mode = 2;
+                            mtl->attribs.z_mode = 3;
+                            mtl->shader_desc.flags = 0x1000;
+                            mtl->tex_id = static_cast<i16>(texture_id);
+                            mtl->attribs.alpha_mode = 2;
+                            mtl->attribs.filter_mode = 2;
+                            NuMtlUpdate(mtl);
+                            legal_mtl = mtl;
+                        } else {
+                            legal_timer = 5.8f;
+                        }
                     } else {
                         legal_timer = 5.8f;
                     }
                 } else {
-                    legal_timer = 5.8f;
-                }
-            } else {
-                if (PermDataLoaded != 0 &&
-                    ((GamePad[0].buttons_pressed &
-                      (GAMEPAD_JUMP | GAMEPAD_START | GAMEPAD_SPECIAL | GAMEPAD_ACTION | GAMEPAD_TAG)) != 0 ||
-                     MechInputTouchMenuController::AnyTouchesThisFrame > 0)) {
-                    MechInputTouchMenuController::AnyTouchesThisFrame = 0;
-                    if (legal_timer < 0.0f) {
-                        // Ratings-warning phase. ORIG_BUG: tests the legal page's fade-in time, so it never skips.
-                        if (legal_timer >= 0.3f && legal_timer < -0.3f) {
-                            legal_timer = -0.3f;
+                    if (PermDataLoaded != 0 &&
+                        ((GamePad[0].buttons_pressed &
+                          (GAMEPAD_JUMP | GAMEPAD_START | GAMEPAD_SPECIAL | GAMEPAD_ACTION | GAMEPAD_TAG)) != 0 ||
+                         MechInputTouchMenuController::AnyTouchesThisFrame > 0)) {
+                        MechInputTouchMenuController::AnyTouchesThisFrame = 0;
+                        if (legal_timer < 0.0f) {
+                            // Ratings-warning phase. ORIG_BUG: tests the legal page's fade-in time, so it never skips.
+                            if (legal_timer >= 0.3f && legal_timer < -0.3f) {
+                                legal_timer = -0.3f;
+                            }
+                        } else if (legal_timer >= 0.3f && legal_timer < 5.3f) {
+                            legal_timer = 5.3f;
                         }
-                    } else if (legal_timer >= 0.3f && legal_timer < 5.3f) {
-                        legal_timer = 5.3f;
                     }
-                }
-                legal_timer += FRAMETIME;
-                if (legal_timer > 5.8f) {
-                    legal_timer = 5.8f;
+                    legal_timer += FRAMETIME;
+                    if (legal_timer > 5.8f) {
+                        legal_timer = 5.8f;
+                    }
                 }
             }
         }
@@ -633,12 +635,12 @@ void LoadPerm(void) {
                         } else {
                             vert->colour = (colour & 0xff000000u) | 0x404040u;
                         }
-                        if (!g_NuPrim_NeedsHalfUVs) {
-                            vert->full.u = 0.0f;
-                            vert->full.v = 0.0f;
-                        } else {
+                        if (g_NuPrim_NeedsHalfUVs) {
                             vert->half.u = F32ToF16(0.0f);
                             vert->half.v = F32ToF16(0.0f);
+                        } else {
+                            vert->full.u = 0.0f;
+                            vert->full.v = 0.0f;
                         }
                         NuPrim2DAddXYZ(0.5f - half_w, 0.5f - half_h, 0.0f);
 
@@ -665,7 +667,9 @@ void LoadPerm(void) {
 
             if (intro_timer > 0.0f && intro_timer < 3.8f) {
                 f32 alpha;
-                if (intro_timer >= kIntroFadeIn) {
+                if (intro_timer < kIntroFadeIn) {
+                    alpha = intro_timer / kIntroFadeIn;
+                } else {
                     if (intro_timer < kIntroHoldEnd) {
                         alpha = 1.0f;
                     } else if (intro_timer < kIntroFadeOutEnd) {
@@ -673,8 +677,6 @@ void LoadPerm(void) {
                     } else {
                         alpha = 0.0f;
                     }
-                } else {
-                    alpha = intro_timer / kIntroFadeIn;
                 }
                 if (alpha > 0.0f) {
                     IntroText_Draw(alpha);
