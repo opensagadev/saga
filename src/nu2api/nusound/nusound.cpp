@@ -27,6 +27,7 @@ f32 g_NuSoundTripwireVolume = 1.0f;
 const char *theEmptyString = "";
 
 NuSoundBus *NuSoundSystem::sMasterBus = NULL;
+i32 NuSoundSystem::sDefragIntervalTimer;
 i32 NuSoundSystem::sAllocdMemory[3] = {0};
 i32 NuSoundSystem::sTotalMemory[3] = {0};
 i32 NuSoundSystem::sPeakAllocdMemory[3] = {0};
@@ -44,6 +45,7 @@ NuSoundRoutingTable *NuSoundSystem::sDefaultRoutingTable = NULL;
 i32 NuSoundSystem::sNumAvailableOutputDevices = 0;
 i32 NuSoundSystem::sOutputConfig = 2;
 NuMemoryManager *NuSoundSystem::sScratchMemMgr = NULL;
+i32 NuSoundSystem::mMainThreadId;
 
 NuSoundBus *NuSoundSystem::GetBus(const char *name) {
     NuSoundBus *bus = bus_list.Front();
