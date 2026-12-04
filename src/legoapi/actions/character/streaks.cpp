@@ -183,16 +183,16 @@ void InitStreaks(variptr_u *buffer, variptr_u end, char *name) {
 
 void ResetStreaks() {
     STREAKHDR_s *used_headers = streakhdrs_used;
-    STREAKHDR_s *header = used_headers;
 
-    if (header == NULL) {
+    if (used_headers == NULL) {
         return;
     }
 
     STREAKHDR_s *free_headers = streakhdrs_free;
     STREAK_s *free_streaks = streaks_free;
 
-    do {
+    while (used_headers != NULL) {
+        STREAKHDR_s *header = used_headers;
         while (header->streaks != NULL) {
             STREAK_s *streak = header->streaks;
             UnlinkStreak(&header->streaks, streak);
@@ -210,8 +210,7 @@ void ResetStreaks() {
         UnlinkStreakHeader(&used_headers, header);
         header->next = free_headers;
         free_headers = header;
-        header = used_headers;
-    } while (header != NULL);
+    }
 
     streaks_free = free_streaks;
     streakhdrs_used = NULL;
