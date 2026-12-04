@@ -5097,82 +5097,19 @@ i32 NuDynamicLight::computeShadowClippingPlanes(const VuVec &direction, const Vu
     NUVEC extrusion = {direction.x * -120.0f, direction.y * -120.0f, direction.z * -120.0f};
     i32 count = 0;
     bool front[6];
-    {
-        NUVEC normal = ShadowCross(corners[1], corners[2], corners[0]);
-        front[0] = extrusion.x * normal.x + extrusion.y * normal.y + extrusion.z * normal.z >= 0.0f;
-        if (!front[0]) {
+    static const i32 face_vertices[6][3] = {{1, 2, 0}, {2, 6, 3}, {6, 5, 7}, {5, 1, 4}, {5, 6, 1}, {0, 3, 4}};
+    for (i32 face = 0; face < 6; ++face) {
+        const VuVec &origin = corners[face_vertices[face][2]];
+        NUVEC normal = ShadowCross(corners[face_vertices[face][0]], corners[face_vertices[face][1]], origin);
+        front[face] = extrusion.x * normal.x + extrusion.y * normal.y + extrusion.z * normal.z >= 0.0f;
+        if (!front[face]) {
             VuVec &plane = planes[count++];
             plane.x = -normal.x;
             plane.y = -normal.y;
             plane.z = -normal.z;
             plane.w = 0.0f;
             NuVecNorm(&plane.xyz, &plane.xyz);
-            plane.w = -(plane.x * corners[0].x + plane.y * corners[0].y + plane.z * corners[0].z);
-        }
-    }
-    {
-        NUVEC normal = ShadowCross(corners[2], corners[6], corners[3]);
-        front[1] = extrusion.x * normal.x + extrusion.y * normal.y + extrusion.z * normal.z >= 0.0f;
-        if (!front[1]) {
-            VuVec &plane = planes[count++];
-            plane.x = -normal.x;
-            plane.y = -normal.y;
-            plane.z = -normal.z;
-            plane.w = 0.0f;
-            NuVecNorm(&plane.xyz, &plane.xyz);
-            plane.w = -(plane.x * corners[3].x + plane.y * corners[3].y + plane.z * corners[3].z);
-        }
-    }
-    {
-        NUVEC normal = ShadowCross(corners[6], corners[5], corners[7]);
-        front[2] = extrusion.x * normal.x + extrusion.y * normal.y + extrusion.z * normal.z >= 0.0f;
-        if (!front[2]) {
-            VuVec &plane = planes[count++];
-            plane.x = -normal.x;
-            plane.y = -normal.y;
-            plane.z = -normal.z;
-            plane.w = 0.0f;
-            NuVecNorm(&plane.xyz, &plane.xyz);
-            plane.w = -(plane.x * corners[7].x + plane.y * corners[7].y + plane.z * corners[7].z);
-        }
-    }
-    {
-        NUVEC normal = ShadowCross(corners[5], corners[1], corners[4]);
-        front[3] = extrusion.x * normal.x + extrusion.y * normal.y + extrusion.z * normal.z >= 0.0f;
-        if (!front[3]) {
-            VuVec &plane = planes[count++];
-            plane.x = -normal.x;
-            plane.y = -normal.y;
-            plane.z = -normal.z;
-            plane.w = 0.0f;
-            NuVecNorm(&plane.xyz, &plane.xyz);
-            plane.w = -(plane.x * corners[4].x + plane.y * corners[4].y + plane.z * corners[4].z);
-        }
-    }
-    {
-        NUVEC normal = ShadowCross(corners[5], corners[6], corners[1]);
-        front[4] = extrusion.x * normal.x + extrusion.y * normal.y + extrusion.z * normal.z >= 0.0f;
-        if (!front[4]) {
-            VuVec &plane = planes[count++];
-            plane.x = -normal.x;
-            plane.y = -normal.y;
-            plane.z = -normal.z;
-            plane.w = 0.0f;
-            NuVecNorm(&plane.xyz, &plane.xyz);
-            plane.w = -(plane.x * corners[1].x + plane.y * corners[1].y + plane.z * corners[1].z);
-        }
-    }
-    {
-        NUVEC normal = ShadowCross(corners[0], corners[3], corners[4]);
-        front[5] = extrusion.x * normal.x + extrusion.y * normal.y + extrusion.z * normal.z >= 0.0f;
-        if (!front[5]) {
-            VuVec &plane = planes[count++];
-            plane.x = -normal.x;
-            plane.y = -normal.y;
-            plane.z = -normal.z;
-            plane.w = 0.0f;
-            NuVecNorm(&plane.xyz, &plane.xyz);
-            plane.w = -(plane.x * corners[4].x + plane.y * corners[4].y + plane.z * corners[4].z);
+            plane.w = -(plane.x * origin.x + plane.y * origin.y + plane.z * origin.z);
         }
     }
     static const i32 edge_faces[12][2] = {{3, 0}, {4, 0}, {1, 0}, {5, 0}, {2, 3}, {2, 4},
