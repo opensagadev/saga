@@ -3386,11 +3386,8 @@ static void pathEditor_cbNodeFlagsToggle(eduimenu_s *, eduiitem_s *item, u32) {
         }
         node->flags = flags;
         node = aieditor->current_path->current_node;
-        if ((i8)node->flags < 0) {
-            node->platform.scene = nullptr;
-            node->platform.special = nullptr;
-            node->platform.display_special = nullptr;
-        }
+        if ((i8)node->flags < 0)
+            memset(&node->platform, 0, sizeof(node->platform));
     }
 }
 
