@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.32479,
+    "fuzzy_match_percent": 87.390816,
     "total_code": "4722419",
     "matched_code": "801884",
     "matched_code_percent": 16.980366,
@@ -89991,6 +89991,14 @@
           "match_percent": 99.35294
         },
         {
+          "name": "_ZL43NuShaderObjectGLSLSetCustomSetterParametersP20nushaderobjectglsl_sR19NuShaderUsageMask_sP7numtl_s.isra.6",
+          "demangled_name": "NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s*, NuShaderUsageMask_s&, numtl_s*) [clone .isra.6]",
+          "address": 3186080,
+          "offset": 2296112,
+          "size": 3196,
+          "match_percent": 96.92659
+        },
+        {
           "name": "NuShaderObjectGLSLCreate",
           "demangled_name": "NuShaderObjectGLSLCreate",
           "address": 3189280,
@@ -114334,7 +114342,7 @@
           "address": 3228928,
           "offset": 2338960,
           "size": 2933,
-          "match_percent": 35.937584
+          "match_percent": 36.645863
         },
         {
           "name": "_ZN14NuSoundWeakPtrI12NuSoundVoiceE5ClearEv",
@@ -126378,14 +126386,6 @@
       "match_percent": 0.0
     },
     {
-      "name": "_ZL43NuShaderObjectGLSLSetCustomSetterParametersP20nushaderobjectglsl_sR19NuShaderUsageMask_sP7numtl_s.isra.6",
-      "demangled_name": "NuShaderObjectGLSLSetCustomSetterParameters(nushaderobjectglsl_s*, NuShaderUsageMask_s&, numtl_s*) [clone .isra.6]",
-      "address": 3186080,
-      "offset": 2296112,
-      "size": 3196,
-      "match_percent": 0.0
-    },
-    {
       "name": "_ZL7HSV2RGBfffPfS_S_.part.18",
       "demangled_name": "HSV2RGB(float, float, float, float*, float*, float*) [clone .part.18]",
       "address": 3738192,
@@ -128901,8 +128901,8 @@
   "summary": {
     "bazel_units": 354,
     "functions": 13454,
-    "assigned_functions": 12799,
+    "assigned_functions": 12800,
     "ambiguous_functions": 261,
-    "unassigned_functions": 394
+    "unassigned_functions": 393
   }
 }
