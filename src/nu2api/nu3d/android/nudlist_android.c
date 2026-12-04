@@ -122,6 +122,8 @@ extern "C" {
 }
 
 // Original 0x625c84: initialized pointer, not assigned by a constructor.
+static i32 callbackStack[64];
+static i32 callbackStackSize;
 static nudl_handler_fn *CurrentItemTable = __ItemFnTable;
 
 extern "C" {
