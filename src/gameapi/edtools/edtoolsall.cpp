@@ -4700,9 +4700,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         } else if (item->unknown_10 == 1) {
             eduiSetFontColour(edui_font, 0xff000060);
         } else {
-            u32 colour = item->attr.text[item->highlighted];
-            if (!edui_donotdraw)
-                NuQFntSetColour(edui_font, colour);
+            eduiSetFontColour(edui_font, item->attr.text[item->highlighted]);
         }
         f32 height = NuQFntHeight(edui_font) * 1.25f * 0.125f;
         f32 baseline = (NuQFntHeight(edui_font) * 0.125f + NuQFntBaseline(edui_font)) * 0.125f;
