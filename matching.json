@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.4833,
+    "fuzzy_match_percent": 87.5095,
     "total_code": "4722419",
     "matched_code": "809355",
     "matched_code_percent": 17.138567,
@@ -53368,7 +53368,7 @@
           "address": 5028608,
           "offset": 4138640,
           "size": 619,
-          "match_percent": 70.65031
+          "match_percent": 73.319016
         },
         {
           "name": "_Z15GizSpinner_SpinP12GIZSPINNER_si",
@@ -54427,7 +54427,7 @@
           "address": 4896608,
           "offset": 4006640,
           "size": 1556,
-          "match_percent": 23.782259
+          "match_percent": 69.30914
         },
         {
           "name": "_Z25GizObstacle_PlayBackwardsP13GIZOBSTACLE_s",
@@ -54443,7 +54443,7 @@
           "address": 4898352,
           "offset": 4008384,
           "size": 1768,
-          "match_percent": 53.247
+          "match_percent": 56.3789
         },
         {
           "name": "_ZL27GizObstacleUpdate_NoTriggerP13GIZOBSTACLE_s",
@@ -54539,7 +54539,7 @@
           "address": 4902528,
           "offset": 4012560,
           "size": 1019,
-          "match_percent": 56.325
+          "match_percent": 61.4125
         },
         {
           "name": "_ZL24GizObstacles_BoltHitPlatPvS_P6BOLT_sPh",
@@ -55646,7 +55646,7 @@
           "address": 5069472,
           "offset": 4179504,
           "size": 5024,
-          "match_percent": 54.508118
+          "match_percent": 54.747852
         },
         {
           "name": "_Z18Grapple_ReachedTopP12GameObject_s",
@@ -56084,7 +56084,7 @@
           "address": 1239520,
           "offset": 349552,
           "size": 3358,
-          "match_percent": 66.21888
+          "match_percent": 68.757866
         },
         {
           "name": "_Z20Teleport_UpdateHintsP6HINT_s",
@@ -56522,7 +56522,7 @@
           "address": 1955184,
           "offset": 1065216,
           "size": 2281,
-          "match_percent": 53.716484
+          "match_percent": 53.995605
         },
         {
           "name": "_Z22Attracto_GetSuctionPosP12GameObject_sP7nuvec_s",
@@ -57016,7 +57016,7 @@
           "address": 1871904,
           "offset": 981936,
           "size": 5493,
-          "match_percent": 53.830612
+          "match_percent": 56.88306
         },
         {
           "name": "_Z28GizForce_FindBestForceTargetP13GIZFORCESYS_sP12GameObject_s",
@@ -57024,7 +57024,7 @@
           "address": 1877408,
           "offset": 987440,
           "size": 2121,
-          "match_percent": 62.194298
+          "match_percent": 62.286987
         },
         {
           "name": "_Z26GizForce_GameObjUsingForceP12GameObject_sP10GIZFORCE_s",
@@ -81895,7 +81895,7 @@
           "address": 2107328,
           "offset": 1217360,
           "size": 255,
-          "match_percent": 79.21739
+          "match_percent": 80.31884
         },
         {
           "name": "_Z17Action_NewSebulbaP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -82142,7 +82142,7 @@
           "address": 2115600,
           "offset": 1225632,
           "size": 1334,
-          "match_percent": 87.07059
+          "match_percent": 87.3353
         },
         {
           "name": "_Z10JediB_InitP11WORLDINFO_s",
@@ -82166,7 +82166,7 @@
           "address": 2120640,
           "offset": 1230672,
           "size": 7214,
-          "match_percent": 80.97164
+          "match_percent": 81.059235
         },
         {
           "name": "_Z15JediB_DrawPanelP11WORLDINFO_s",
@@ -82286,7 +82286,7 @@
           "address": 2136208,
           "offset": 1246240,
           "size": 5735,
-          "match_percent": 67.55058
+          "match_percent": 68.07954
         },
         {
           "name": "_Z12KaminoD_InitP11WORLDINFO_s",
@@ -83859,7 +83859,7 @@
           "address": 2225904,
           "offset": 1335936,
           "size": 3136,
-          "match_percent": 83.01171
+          "match_percent": 83.14202
         },
         {
           "name": "_Z18HothBattleE_UpdateP11WORLDINFO_s",
@@ -83994,7 +83994,7 @@
           "address": 2242256,
           "offset": 1352288,
           "size": 5963,
-          "match_percent": 77.9811
+          "match_percent": 79.01181
         },
         {
           "name": "_Z19EmperorFightA_PanelP11WORLDINFO_s",
@@ -84138,7 +84138,7 @@
           "address": 2256592,
           "offset": 1366624,
           "size": 4747,
-          "match_percent": 71.329895
+          "match_percent": 71.82193
         },
         {
           "name": "_Z16SarlaccPitC_InitP11WORLDINFO_s",
