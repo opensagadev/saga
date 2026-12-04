@@ -547,6 +547,11 @@ void LedgeTerrain_MoveCode(GameObject_s *object) {
                 object->apiobj.character_model->model_data_b[LEGOACT_LEDGE_RIGHT] != NULL) {
                 object->context_animation = LEGOACT_LEDGE_RIGHT;
                 speed = fabsf(AnimSpeed(object->apiobj.character_model, LEGOACT_LEDGE_RIGHT));
+                if (speed == 0.0f)
+                    return;
+                if (LedgeTerrain_CheckAnims &&
+                    !AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0))
+                    return;
             } else {
                 if (LedgeTerrain_CheckAnims != 0)
                     return;
@@ -556,6 +561,11 @@ void LedgeTerrain_MoveCode(GameObject_s *object) {
             if (LEGOACT_LEDGE_LEFT != -1 && object->apiobj.character_model->model_data_b[LEGOACT_LEDGE_LEFT] != NULL) {
                 object->context_animation = LEGOACT_LEDGE_LEFT;
                 speed = -fabsf(AnimSpeed(object->apiobj.character_model, LEGOACT_LEDGE_LEFT));
+                if (speed == 0.0f)
+                    return;
+                if (LedgeTerrain_CheckAnims &&
+                    !AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0))
+                    return;
             } else {
                 if (LedgeTerrain_CheckAnims)
                     return;
@@ -565,10 +575,6 @@ void LedgeTerrain_MoveCode(GameObject_s *object) {
             object->context_animation = LEGOACT_LEDGE_IDLE;
             return;
         }
-        if (speed == 0.0f)
-            return;
-        if (LedgeTerrain_CheckAnims && !AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0))
-            return;
         if (speed < 0.0f)
             travelled = -travelled;
         f32 distance = speed * FRAMETIME + travelled;
