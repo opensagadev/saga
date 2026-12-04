@@ -1505,18 +1505,7 @@ static void pathEditor_cbCancelDeleteAreaMenu(eduimenu_s *, eduimenu_s *);
 
 void areaEditor_Enter();
 
-struct SignedFlagBits {
-    i8 unknown_bits0_3 : 4;
-    i8 snap_height_display : 1;
-    i8 unknown_bit5 : 1;
-    i8 stop_platforms : 1;
-    i8 unknown_bit7 : 1;
-    i8 solid_antinode_display : 1;
-    i8 unknown_draw_bits1_7 : 7;
-};
-
 static eduimenu_s *areaEditorOptionsMenu() {
-    const SignedFlagBits &flag_bits = reinterpret_cast<const SignedFlagBits &>(aieditorsettings.path_flags);
     eduimenu_s *menu =
         eduiMenuCreate(200, 70, 240, 270, ed_fnt, aieditor_cbCancelMainMenu, const_cast<char *>("Options"));
     if (menu == NULL) {
@@ -1531,9 +1520,9 @@ static eduimenu_s *areaEditorOptionsMenu() {
         eduiMenuAddItem(
             menu, eduiItemSelCreate(1, &attr, 0, 0, areaEditor_cbRenameAreaMenu, const_cast<char *>("Rename Area")));
     }
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, flag_bits.stop_platforms, 3, aieditor_cbStopPlatformsToggle,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, aieditorsettings.stop_platforms, 3, aieditor_cbStopPlatformsToggle,
                                                const_cast<char *>("Stop Platforms")));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, flag_bits.snap_height_display, 2, aieditor_cbSnapHeightToggle,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, aieditorsettings.snap_height_display, 2, aieditor_cbSnapHeightToggle,
                                                const_cast<char *>("Snap Height")));
     if (area_selected() != NULL) {
         eduiMenuAddItem(menu, eduiItemSelCreate(1, &attr, 0, 0, NULL, const_cast<char *>("=================")));
@@ -5107,7 +5096,6 @@ static bool antinodeEditor_SelectedIsNearest() {
 }
 
 static eduimenu_s *antinodeEditor_OptionsMenu() {
-    const SignedFlagBits &flag_bits = reinterpret_cast<const SignedFlagBits &>(aieditorsettings.path_flags);
     eduimenu_s *menu =
         eduiMenuCreate(200, 70, 240, 270, ed_fnt, aieditor_cbCancelMainMenu, const_cast<char *>("Options"));
     if (menu == nullptr)
@@ -5121,12 +5109,12 @@ static eduimenu_s *antinodeEditor_OptionsMenu() {
     if (selected != nullptr)
         eduiMenuAddItem(menu, eduiItemSelCreate(1, &attr, 0, 0, antinodeEditor_cbSelectType,
                                                 const_cast<char *>("Select Antinode Type")));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, flag_bits.solid_antinode_display, 1,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, aieditorsettings.solid_antinode_display, 1,
                                                aieditor_cbSolidAntinodeDisplayToggle,
                                                const_cast<char *>("Solid Antinode Display")));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, flag_bits.stop_platforms, 2,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, aieditorsettings.stop_platforms, 2,
                                                aieditor_cbStopPlatformsToggle, const_cast<char *>("Stop Platforms")));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, flag_bits.snap_height_display, 3,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, aieditorsettings.snap_height_display, 3,
                                                aieditor_cbSnapHeightToggle, const_cast<char *>("Snap Height")));
     selected = antinode_selected();
     if (selected != nullptr) {
@@ -16068,7 +16056,7 @@ extern "C" {
     }
 
     void antinodeEditorDrawAntinodes(void) {
-        i32 solid = aieditorsettings.solid_antinode_display;
+        i32 solid = aieditorsettings.solid_antinode_display != 0;
         NULISTHDR *list = reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x42e94);
         for (EDANTINODE_s *node = reinterpret_cast<EDANTINODE_s *>(NuLinkedListGetHead(list)); node != nullptr;
              node = reinterpret_cast<EDANTINODE_s *>(NuLinkedListGetNext(
@@ -16494,9 +16482,9 @@ static eduimenu_s *locatorEditor_OptionsMenu() {
                 menu, eduiItemSelCreate(0, attr, 0, 0, locatorEditor_cbEmptyLocatorSet, (char *)"Empty Locator Set"));
         }
     }
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -i32(aieditorsettings.stop_platforms), 3,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, aieditorsettings.stop_platforms, 3,
                                                aieditor_cbStopPlatformsToggle, (char *)"Stop Platforms"));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -i32(aieditorsettings.snap_height_display), 2,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, aieditorsettings.snap_height_display, 2,
                                                aieditor_cbSnapHeightToggle, (char *)"Snap Height"));
     return menu;
 }
@@ -17078,15 +17066,15 @@ static eduimenu_s *pathEditor_OptionsMenu() {
             ++row;
         }
     }
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -((aieditorsettings.path_flags >> 6) & 1), row,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, aieditorsettings.stop_platforms, row,
                                                aieditor_cbStopPlatformsToggle, "Stop Platforms"));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -((aieditorsettings.path_flags2 >> 1) & 1), row + 1,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, aieditorsettings.draw_wallsplines, row + 1,
                                                pathEditor_cbDrawWallsplinesToggle, "Draw Wallsplines"));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -((aieditorsettings.path_flags >> 1) & 1), row + 2,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, aieditorsettings.draw_all_paths, row + 2,
                                                aieditor_cbDrawAllToggle, "Draw All Paths"));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -((aieditorsettings.path_flags >> 4) & 1), row + 3,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, aieditorsettings.snap_height_display, row + 3,
                                                aieditor_cbSnapHeightToggle, "Snap Height"));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -((aieditorsettings.path_flags >> 3) & 1), row + 4,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, aieditorsettings.show_creatures_display, row + 4,
                                                aieditor_cbShowCreaturesToggle, "Show Creatures"));
     eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, near_clip_at_cursor, row + 5, cbNearClipAtCursor,
                                                "Near Clip At Cursor"));
@@ -17750,14 +17738,14 @@ eduimenu_s *creatureEditor_Process(nupad_s *pad) {
         };
         const i32 toggle_offset = creature != nullptr ? 2 : 0;
         eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr,
-                                                   reinterpret_cast<const SFlags *>(&aieditorsettings.path_flags)->b6,
+                                                   aieditorsettings.stop_platforms,
                                                    1 + toggle_offset, aieditor_cbStopPlatformsToggle,
                                                    const_cast<char *>("Stop Platforms")));
         eduiMenuAddItem(menu, eduiItemToggleCreate(
-                                  1, attr, reinterpret_cast<const SFlags *>(&aieditorsettings.path_flags)->b4,
+                                  1, attr, aieditorsettings.snap_height_display,
                                   2 + toggle_offset, aieditor_cbSnapHeightToggle, const_cast<char *>("Snap Height")));
         eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr,
-                                                   reinterpret_cast<const SFlags *>(&aieditorsettings.path_flags2)->b2,
+                                                   aieditorsettings.show_creatures_set,
                                                    3 + toggle_offset, aieditor_cbShowCreaturesSetToggle,
                                                    const_cast<char *>("Show Current Set")));
         return menu;
