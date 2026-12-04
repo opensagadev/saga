@@ -973,14 +973,11 @@ static i32 FindSlamOrigin_UseCPos(GameObject_s *object) {
 }
 
 static i32 MatrixReflection_CanOverride() {
-    i32 result = 1;
-    if (WORLD->current_level == DEATHSTARESCAPEA_LDATA) {
-        const i8 sock = GameCam->sock_position.location.sock;
-        if (sock != 0) {
-            result = sock == 3;
-        }
+    if (WORLD->current_level == DEATHSTARESCAPEA_LDATA && GameCam->sock_position.location.sock != 0 &&
+        GameCam->sock_position.location.sock != 3) {
+        return 0;
     }
-    return result;
+    return 1;
 }
 
 static i32 CutScenePlayer_Accept(CUTSCENEPLAYERCLIP *) {
@@ -3157,18 +3154,18 @@ i32 CutScene_ReplaceCharacterModelFn_LSW(CUTINFO *cut, NUGCUTCHAR_s *character) 
 }
 
 i32 InitBolt_AddMomentumType_LSW(BOLT_s *bolt, GameObject_s *object, NUVEC *momentum) {
-    if (object == NULL)
-        return 0;
-    if (LSW1 != 0 && momentum != NULL) {
-        f32 scale = WORLD->current_level == BONUS_GUNSHIPB_LDATA ? 0.25f : 0.5f;
-        NuVecScale(momentum, &object->target_velocity, scale);
-        bolt->speed += NuVecMag(momentum);
-        return 0;
+    if (object != NULL) {
+        if (LSW1 != 0 && momentum != NULL) {
+            f32 scale = WORLD->current_level == BONUS_GUNSHIPB_LDATA ? 0.25f : 0.5f;
+            NuVecScale(momentum, &object->target_velocity, scale);
+            bolt->speed += NuVecMag(momentum);
+            return 0;
+        }
+        if (WORLD->current_level == SPEEDERCHASEA_LDATA && object->id == id_SPEEDERBIKE)
+            return 1;
+        if (WORLD->current_level == DEATHSTARBATTLED_LDATA)
+            return 1;
     }
-    if (WORLD->current_level == SPEEDERCHASEA_LDATA && object->id == id_SPEEDERBIKE)
-        return 1;
-    if (WORLD->current_level == DEATHSTARBATTLED_LDATA)
-        return 1;
     return 0;
 }
 
