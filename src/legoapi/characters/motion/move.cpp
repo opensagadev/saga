@@ -7846,7 +7846,7 @@ static i32 ShootCode(GameObject_s *object, i32 pressed, i32 special_pressed, i32
                 i32 flags = 3;
                 if (duration > 0.0f)
                     flags =
-                        1 + 2 * !(AnimListFrame(object->apiobj.character_model, object->context_animation, 1) > 1.0f);
+                        1 + 2 * (AnimListFrame(object->apiobj.character_model, object->context_animation, 1) <= 1.0f);
                 ShootThisFrame(object, bolt_id, flags);
             }
         }
@@ -8270,7 +8270,7 @@ void GameObjectStuffAfterAnimation() {
                 }
                 if (object->apiobj.character_model->points_of_interest[3] != NULL) {
                     f32 height = object->joint_matrices[3].m31 - object->apiobj.field_0x218;
-                    if (!(height <= 0.0f) && height <= 0.2f) {
+                    if (height > 0.0f && height <= 0.2f) {
                         f32 amount = 25.0f;
                         if (!(height < 0.1f))
                             amount = (1.0f - (height - 0.1f) / 0.1f) * 25.0f;
