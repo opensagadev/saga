@@ -3340,14 +3340,11 @@ static void edptlcbSoundIDMenu(eduimenu_s *parent, eduiitem_s *item, u32) {
     for (i32 sound = 0; sound < 1600; ++sound) {
         if (g_soundInfo[sound].sfx_name == NULL)
             continue;
-        if (effect->sounds[item->data].sfx_id != sound) {
-            eduiMenuAddItem(edptl_soundid_menu,
-                            eduiItemCheckCreate((item->data << 16) + sound, colours, 0, 1, edptlcbSetSoundID,
-                                                const_cast<char *>(g_soundInfo[sound].sfx_name)));
-        } else {
-            eduiMenuAddItem(edptl_soundid_menu,
-                            eduiItemCheckCreate((item->data << 16) + sound, colours, 1, 1, edptlcbSetSoundID,
-                                                const_cast<char *>(g_soundInfo[sound].sfx_name)));
+        const i32 selected = effect->sounds[item->data].sfx_id == sound ? 1 : 0;
+        eduiMenuAddItem(edptl_soundid_menu,
+                        eduiItemCheckCreate((item->data << 16) + sound, colours, selected, 1, edptlcbSetSoundID,
+                                            const_cast<char *>(g_soundInfo[sound].sfx_name)));
+        if (selected) {
             edptl_soundid_menu->selected = edui_last_item;
         }
     }
@@ -3730,15 +3727,12 @@ static void edanimcbLocalParticleTypeMenu(eduimenu_s *parent, eduiitem_s *, u32)
         if (!debtab[index]) {
             continue;
         }
-        if (AnimParams[edanim_nearest_param_id].effect_ids[edanim_nearest_particle] == index) {
-            eduiMenuAddItem(
-                edanim_localparticletype_menu,
-                eduiItemCheckCreate(index, colours, 1, 1, edanimcbSetLocalParticleType, debtab[index]->name));
+        const i32 selected = AnimParams[edanim_nearest_param_id].effect_ids[edanim_nearest_particle] == index ? 1 : 0;
+        eduiMenuAddItem(
+            edanim_localparticletype_menu,
+            eduiItemCheckCreate(index, colours, selected, 1, edanimcbSetLocalParticleType, debtab[index]->name));
+        if (selected) {
             edanim_localparticletype_menu->selected = edui_last_item;
-        } else {
-            eduiMenuAddItem(
-                edanim_localparticletype_menu,
-                eduiItemCheckCreate(index, colours, 0, 1, edanimcbSetLocalParticleType, debtab[index]->name));
         }
     }
 
@@ -3761,12 +3755,10 @@ static void edanimcbParticleTypeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
         if (!debtab[index]) {
             continue;
         }
-        if (edanim_particle_type != index) {
-            eduiMenuAddItem(edanim_particletype_menu,
-                            eduiItemCheckCreate(index, colours, 0, 1, edanimcbSetParticleType, debtab[index]->name));
-        } else {
-            eduiMenuAddItem(edanim_particletype_menu,
-                            eduiItemCheckCreate(index, colours, 1, 1, edanimcbSetParticleType, debtab[index]->name));
+        const i32 selected = edanim_particle_type == index ? 1 : 0;
+        eduiMenuAddItem(edanim_particletype_menu,
+                        eduiItemCheckCreate(index, colours, selected, 1, edanimcbSetParticleType, debtab[index]->name));
+        if (selected) {
             edanim_particletype_menu->selected = edui_last_item;
         }
     }
@@ -5627,15 +5619,13 @@ static void edbricbPostInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     const i32 count = NuSpecialGetNumSpecials(edbits_base_scene);
     for (i32 i = 0; i < count; ++i) {
         nuhspecial_s special;
-        if (edbri_post_instance_type == i) {
-            NuGScnGetSpecial(&special, edbits_base_scene, i);
-            eduiMenuAddItem(edbri_postinstance_menu, eduiItemCheckCreate(i, edblack, 1, 1, edbricbSetPostInstanceType,
-                                                                         NuSpecialGetName(&special)));
+        const i32 selected = edbri_post_instance_type == i ? 1 : 0;
+        NuGScnGetSpecial(&special, edbits_base_scene, i);
+        eduiMenuAddItem(
+            edbri_postinstance_menu,
+            eduiItemCheckCreate(i, edblack, selected, 1, edbricbSetPostInstanceType, NuSpecialGetName(&special)));
+        if (selected) {
             edbri_postinstance_menu->selected = edui_last_item;
-        } else {
-            NuGScnGetSpecial(&special, edbits_base_scene, i);
-            eduiMenuAddItem(edbri_postinstance_menu, eduiItemCheckCreate(i, edblack, 0, 1, edbricbSetPostInstanceType,
-                                                                         NuSpecialGetName(&special)));
         }
     }
     eduiMenuAttach(parent, edbri_postinstance_menu);
@@ -5653,15 +5643,13 @@ static void edbricbPlankInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     const i32 count = NuSpecialGetNumSpecials(edbits_base_scene);
     for (i32 i = 0; i < count; ++i) {
         nuhspecial_s special;
-        if (edbri_plank_instance_type == i) {
-            NuGScnGetSpecial(&special, edbits_base_scene, i);
-            eduiMenuAddItem(edbri_plankinstance_menu, eduiItemCheckCreate(i, edblack, 1, 1, edbricbSetPlankInstanceType,
-                                                                          NuSpecialGetName(&special)));
+        const i32 selected = edbri_plank_instance_type == i ? 1 : 0;
+        NuGScnGetSpecial(&special, edbits_base_scene, i);
+        eduiMenuAddItem(
+            edbri_plankinstance_menu,
+            eduiItemCheckCreate(i, edblack, selected, 1, edbricbSetPlankInstanceType, NuSpecialGetName(&special)));
+        if (selected) {
             edbri_plankinstance_menu->selected = edui_last_item;
-        } else {
-            NuGScnGetSpecial(&special, edbits_base_scene, i);
-            eduiMenuAddItem(edbri_plankinstance_menu, eduiItemCheckCreate(i, edblack, 0, 1, edbricbSetPlankInstanceType,
-                                                                          NuSpecialGetName(&special)));
         }
     }
     eduiMenuAttach(parent, edbri_plankinstance_menu);
@@ -12466,14 +12454,11 @@ static void edanimcbLocalSoundTypeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     }
 
     for (i32 index = 0; index < edSfxAllCount; ++index) {
-        if (AnimParams[edanim_nearest_param_id].sound_ids[edanim_nearest_sound] != index) {
-            eduiMenuAddItem(
-                edanim_localsoundtype_menu,
-                eduiItemCheckCreate(index, colours, 0, 1, edanimcbSetLocalSoundType, edbitsGetSoundName(index)));
-        } else {
-            eduiMenuAddItem(
-                edanim_localsoundtype_menu,
-                eduiItemCheckCreate(index, colours, 1, 1, edanimcbSetLocalSoundType, edbitsGetSoundName(index)));
+        const i32 selected = AnimParams[edanim_nearest_param_id].sound_ids[edanim_nearest_sound] == index ? 1 : 0;
+        eduiMenuAddItem(
+            edanim_localsoundtype_menu,
+            eduiItemCheckCreate(index, colours, selected, 1, edanimcbSetLocalSoundType, edbitsGetSoundName(index)));
+        if (selected) {
             edanim_localsoundtype_menu->selected = edui_last_item;
         }
     }
@@ -12503,13 +12488,11 @@ static void edanimcbSoundTypeMenu(eduimenu_s *parent, eduiitem_s *, u32) {
     eduiMenuAddItem(edanim_soundtype_menu, eduiItemCheckCreate(0x1869f, colours, edanim_sound_type == -1, 0,
                                                                edanimcbSetSoundType, const_cast<char *>("NONE")));
     for (i32 index = 0; index < edSfxAllCount; ++index) {
-        if (edanim_sound_type == index) {
-            eduiMenuAddItem(edanim_soundtype_menu,
-                            eduiItemCheckCreate(index, colours, 1, 1, edanimcbSetSoundType, edbitsGetSoundName(index)));
+        const i32 selected = edanim_sound_type == index ? 1 : 0;
+        eduiMenuAddItem(edanim_soundtype_menu, eduiItemCheckCreate(index, colours, selected, 1, edanimcbSetSoundType,
+                                                                   edbitsGetSoundName(index)));
+        if (selected) {
             edanim_soundtype_menu->selected = edui_last_item;
-        } else {
-            eduiMenuAddItem(edanim_soundtype_menu,
-                            eduiItemCheckCreate(index, colours, 0, 1, edanimcbSetSoundType, edbitsGetSoundName(index)));
         }
     }
 
