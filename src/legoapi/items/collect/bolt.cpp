@@ -155,7 +155,7 @@ void Bolt_Debris_LSW(BOLT_s *bolt, nuvec_s *points, i32 point, nuvec_s *, i32 no
     } else {
         effect = bolt->hit_debris;
     }
-    if (((bolt->flags & 0x40000200) == 0 && point == -1) || point == 0) {
+    if (point == 0 || ((bolt->flags & 0x40000200) == 0 && point == -1)) {
         AddGameDebris(world->debris_sys, effect, &points[0]);
         if (!(bolt->flags & 0x10000000) && Player_HasDoubleBoltDamage_FromBolt(bolt))
             AddGameDebris(world->debris_sys, effect, &points[0]);

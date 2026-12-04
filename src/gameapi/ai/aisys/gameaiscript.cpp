@@ -3632,12 +3632,11 @@ static i32 Action_GoToNewLevel(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET 
     (void)packet;
     (void)param_6;
 
-    if (param_5 != 0 && param_4 > 0) {
-        i32 param_index = 0;
-        LEVELDATA *level = NULL;
+    char *cutscene_name = NULL;
+    LEVELDATA *level = NULL;
 
-        char *cutscene_name = NULL;
-        do {
+    if (param_5 != 0) {
+        for (i32 param_index = 0; param_index < param_4; param_index++) {
             char *value = NuStrIStr(params[param_index], "level=");
             if (value != NULL) {
                 level = Level_FindByName(value + NuStrLen("level="), NULL);
@@ -3647,19 +3646,17 @@ static i32 Action_GoToNewLevel(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET 
                     cutscene_name = value + NuStrLen("cutscene=");
                 }
             }
-            ++param_index;
-        } while (param_4 != param_index);
-
-        if (FreePlay == 0 && cutscene_name != NULL &&
-            NewCutScene(NULL, WORLD->cutscene_sys, cutscene_name, 0) != NULL) {
-            return 1;
-        }
-
-        if (level != NULL) {
-            GoToNewLevel(level->idx);
         }
     }
 
+    if (FreePlay == 0 && cutscene_name != NULL &&
+        NewCutScene(NULL, WORLD->cutscene_sys, cutscene_name, 0) != NULL) {
+        return 1;
+    }
+
+    if (level != NULL) {
+        GoToNewLevel(level->idx);
+    }
     return 1;
 }
 
@@ -5229,10 +5226,9 @@ static i32 Action_GoToOriginalPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPAC
         return 0;
     }
 
-    AIPATH *current_path = packet->path_info.path;
     AIPATH *original_path = sys->creatures[packet->field_0x134].path_info.path;
     if (param_5 != 0) {
-        if (current_path == original_path) {
+        if (packet->path_info.path == original_path) {
             return 1;
         }
         for (i32 index = 0; index < param_4; ++index) {
@@ -5240,22 +5236,20 @@ static i32 Action_GoToOriginalPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPAC
                 AIActionParseSpeedFn(params[index], &packet->goal_speed_mode);
             }
         }
-        current_path = packet->path_info.path;
+        AIPATH *current_path = packet->path_info.path;
         packet->goal_path_node = NULL;
-        if (current_path == NULL) {
+        if (current_path == NULL || sys->path_sys->active_path != current_path ||
+            packet->path_info.connection == NULL || (original_path->flags & 2) == 0) {
             return 0;
         }
 
-        if (sys->path_sys->active_path != current_path || original_path == NULL || (original_path->flags & 2) == 0 ||
-            original_path->node_count == 0) {
-            return 0;
-        }
-
-        AIPATHNODE *node = original_path->nodes;
-        i32 node_index = 0;
-        while (node_index < original_path->node_count && (node->runtime_flags & 1) == 0) {
-            ++node_index;
-            ++node;
+        AIPATHNODE *node;
+        i32 node_index;
+        for (node_index = 0; node_index < original_path->node_count; ++node_index) {
+            node = &original_path->nodes[node_index];
+            if ((node->runtime_flags & 1) != 0) {
+                break;
+            }
         }
         if (node_index >= original_path->node_count) {
             return 1;
@@ -5273,7 +5267,7 @@ static i32 Action_GoToOriginalPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPAC
         difference.x = node->position.x - move_path.path->nodes[connection->node_indices[0]].position.x;
         difference.z = node->position.z - move_path.path->nodes[connection->node_indices[0]].position.z;
         NuVecRotateY(&difference, &difference, -connection->rotation);
-        move_path.dist = difference.z / connection->max_horizontal_distance;
+        move_path.dist = difference.z / move_path.connection->horizontal_distance;
         move_path.width = difference.x;
         AIMoveInstruction(packet, &node->position, 0.0f, &move_path, AIPACKET_MOVEMENT_TO_DESTINATION,
                           packet->movement_instruction_parameter);
@@ -5285,7 +5279,7 @@ static i32 Action_GoToOriginalPath(AISYS *sys, AISCRIPTPROCESS *processor, AIPAC
         return 0;
     }
 
-    const f32 distance = NuVecXZDistSqr(&packet->terrain_origin, &node->position, &difference);
+    const f32 distance = NuVecXZDistSqr(&packet->owner->apiobj.position, &node->position, &difference);
     if (distance < node->radius_squared) {
         memset(&packet->path_info, 0, sizeof(packet->path_info));
         AISysCharacterSetPath(packet, original_path);
@@ -6347,17 +6341,19 @@ static i32 Action_AddToSet(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *pac
                                     i32 param_4, i32 param_5, f32 param_6) {
     (void)sys;
     (void)param_6;
-    GameObject_s *object = packet != NULL && packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
-    if (param_5 != 0 && object != NULL && param_4 > 0) {
-        for (i32 index = 0; index < param_4; ++index) {
-            if (NuStrICmp(params[index], "Reset") == 0) {
-                object->ai.creature_set = 0;
-                continue;
-            }
-            const i32 creature_set = static_cast<i32>(AIParamToFloat(processor, params[index]));
-            if (static_cast<u32>(creature_set - 1) < 16) {
-                object->ai.creature_set = static_cast<u8>(creature_set);
-                ++aicreature_sets_alive[creature_set - 1];
+    if (param_5 != 0 && packet != NULL && packet->owner != NULL) {
+        GameObject_s *object = packet->owner->apiobj.objptr;
+        if (object != NULL && param_4 > 0) {
+            for (i32 index = 0; index < param_4; ++index) {
+                if (NuStrICmp(params[index], "Reset") == 0) {
+                    object->ai.creature_set = 0;
+                    continue;
+                }
+                const i32 creature_set = static_cast<i32>(AIParamToFloat(processor, params[index]));
+                if (static_cast<u32>(creature_set - 1) < 16) {
+                    object->ai.creature_set = static_cast<u8>(creature_set);
+                    ++aicreature_sets_alive[creature_set - 1];
+                }
             }
         }
     }

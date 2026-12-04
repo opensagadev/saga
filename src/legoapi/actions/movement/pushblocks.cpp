@@ -140,7 +140,11 @@ pushblock_s *BlockInBlock(WORLDINFO_s *, pushblock_s *, i32, pushblock_s **);
 u32 (*CanPushBlocksFn)(GameObject_s *) = NULL;
 i32 pushposincrease;
 i32 pushselected;
+i32 SetLinkObjMenu[2];
 i32 linki;
+i32 curlinkval[2];
+i32 linkhighlightname[2];
+i32 currentlinklen[2];
 i32 runoutofpostabspace;
 
 void ResetPushProgress(WORLDINFO_s *, void *);
