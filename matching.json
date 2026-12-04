@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.51678,
+    "fuzzy_match_percent": 87.519066,
     "total_code": "4722419",
-    "matched_code": "809538",
-    "matched_code_percent": 17.142443,
+    "matched_code": "818705",
+    "matched_code_percent": 17.33656,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7732,
-    "matched_functions_percent": 57.448547,
+    "matched_functions": 7753,
+    "matched_functions_percent": 57.604576,
     "total_units": 1
   },
   "text": {
@@ -21431,7 +21431,7 @@
           "address": 5470896,
           "offset": 4580928,
           "size": 262,
-          "match_percent": 99.90909
+          "match_percent": 100.0
         },
         {
           "name": "_ZN15EdVectorControl9cbChangedEP10eduimenu_sP10eduiitem_sj",
@@ -21439,7 +21439,7 @@
           "address": 5471168,
           "offset": 4581200,
           "size": 416,
-          "match_percent": 98.611115
+          "match_percent": 98.666664
         },
         {
           "name": "_ZN15EdColourControl7RefreshEv",
@@ -21759,7 +21759,7 @@
           "address": 5477952,
           "offset": 4587984,
           "size": 275,
-          "match_percent": 99.89091
+          "match_percent": 99.98182
         },
         {
           "name": "_Z24cbEdLevelDestroyOnSelectP10eduimenu_sP10eduiitem_sj",
@@ -21831,7 +21831,7 @@
           "address": 5480096,
           "offset": 4590128,
           "size": 588,
-          "match_percent": 97.45926
+          "match_percent": 99.80741
         },
         {
           "name": "_ZN11ClassEditor17cbEdClassSnapMenuEP10eduimenu_sP10eduiitem_sj",
@@ -21839,7 +21839,7 @@
           "address": 5480688,
           "offset": 4590720,
           "size": 381,
-          "match_percent": 99.71111
+          "match_percent": 99.87778
         },
         {
           "name": "_ZN11ClassEditor16cbEdClassSetSnapEP10eduimenu_sP10eduiitem_sj",
@@ -21879,7 +21879,7 @@
           "address": 5481744,
           "offset": 4591776,
           "size": 188,
-          "match_percent": 99.73214
+          "match_percent": 100.0
         },
         {
           "name": "_ZNK13SpecialObject6RenderEPK5VuMtx",
@@ -21935,7 +21935,7 @@
           "address": 5482800,
           "offset": 4592832,
           "size": 843,
-          "match_percent": 99.4
+          "match_percent": 99.619514
         },
         {
           "name": "_ZN12SplineHelper12CreateObjectEPvii",
@@ -21959,7 +21959,7 @@
           "address": 5484064,
           "offset": 4594096,
           "size": 1332,
-          "match_percent": 71.15069
+          "match_percent": 71.16781
         },
         {
           "name": "_ZN15EdMatrixControl8cbButtonEP10eduimenu_sP10eduiitem_sj",
@@ -21967,7 +21967,7 @@
           "address": 5485408,
           "offset": 4595440,
           "size": 275,
-          "match_percent": 99.89091
+          "match_percent": 99.98182
         },
         {
           "name": "_ZN13SceneInstance19SetInitialTransformEPK5VuMtx",
@@ -22279,7 +22279,7 @@
           "address": 5488816,
           "offset": 4598848,
           "size": 566,
-          "match_percent": 99.84615
+          "match_percent": 100.0
         },
         {
           "name": "_ZN15EdVectorControl7DestroyEv",
@@ -22311,7 +22311,7 @@
           "address": 5489472,
           "offset": 4599504,
           "size": 1584,
-          "match_percent": 99.74074
+          "match_percent": 99.91168
         },
         {
           "name": "_ZN15EdMatrixControl7DestroyEv",
@@ -22327,7 +22327,7 @@
           "address": 5491200,
           "offset": 4601232,
           "size": 56,
-          "match_percent": 99.77273
+          "match_percent": 100.0
         },
         {
           "name": "_ZN12EdBitControl11AddMenuItemEP10eduimenu_sP5EdRefPv",
@@ -22767,7 +22767,7 @@
           "address": 5510400,
           "offset": 4620432,
           "size": 152,
-          "match_percent": 99.86487
+          "match_percent": 100.0
         },
         {
           "name": "_ZN11LevelEditor5ResetEv",
@@ -22839,7 +22839,7 @@
           "address": 5513328,
           "offset": 4623360,
           "size": 2115,
-          "match_percent": 99.88435
+          "match_percent": 99.9864
         },
         {
           "name": "_ZN11ClassEditor13cbEdFilterLEDEP10eduimenu_sP10eduiitem_sj",
@@ -22855,7 +22855,7 @@
           "address": 5515600,
           "offset": 4625632,
           "size": 1395,
-          "match_percent": 99.98397
+          "match_percent": 100.0
         },
         {
           "name": "_ZN11ClassEditor20cbEdLevelDeselectAllEP10eduimenu_sP10eduiitem_sj",
@@ -22927,7 +22927,7 @@
           "address": 5518752,
           "offset": 4628784,
           "size": 254,
-          "match_percent": 99.92424
+          "match_percent": 100.0
         },
         {
           "name": "_ZL19cbEdLevelEditorListP10eduimenu_sP10eduiitem_sj",
@@ -22943,7 +22943,7 @@
           "address": 5519072,
           "offset": 4629104,
           "size": 498,
-          "match_percent": 99.85345
+          "match_percent": 99.98276
         },
         {
           "name": "_ZN11LevelEditor9CloseMenuEv",
@@ -22967,7 +22967,7 @@
           "address": 5519712,
           "offset": 4629744,
           "size": 375,
-          "match_percent": 93.03333
+          "match_percent": 93.08889
         },
         {
           "name": "_ZN11ClassEditor22DestroySelectedObjectsEv",
@@ -22975,7 +22975,7 @@
           "address": 5520096,
           "offset": 4630128,
           "size": 366,
-          "match_percent": 68.73418
+          "match_percent": 68.79747
         },
         {
           "name": "_ZN11ClassEditor21cbEdClassDeleteObjectEP10eduimenu_sP10eduiitem_sj",
@@ -23559,7 +23559,7 @@
           "address": 5533952,
           "offset": 4643984,
           "size": 239,
-          "match_percent": 30.216217
+          "match_percent": 53.72973
         },
         {
           "name": "_ZN12PropertyTool13HasActiveMenuEv",
@@ -23631,7 +23631,7 @@
           "address": 5535504,
           "offset": 4645536,
           "size": 552,
-          "match_percent": 99.52941
+          "match_percent": 99.9916
         },
         {
           "name": "_ZN11ClassEditor10InitialiseER9variptr_uS1_i",
@@ -23983,7 +23983,7 @@
           "address": 5542480,
           "offset": 4652512,
           "size": 125,
-          "match_percent": 99.85294
+          "match_percent": 100.0
         },
         {
           "name": "_ZN7EdClass15SerialiseObjectER8EdStreamPv",
@@ -24031,7 +24031,7 @@
           "address": 5543984,
           "offset": 4654016,
           "size": 1156,
-          "match_percent": 70.363075
+          "match_percent": 70.37846
         },
         {
           "name": "_ZN15PlaceableHelper10InitialiseEv",
@@ -24039,7 +24039,7 @@
           "address": 5545152,
           "offset": 4655184,
           "size": 771,
-          "match_percent": 99.70701
+          "match_percent": 99.99363
         },
         {
           "name": "_ZN7EdClass16GetStreamClassesER8EdStreamPiRii",
@@ -24063,7 +24063,7 @@
           "address": 5546528,
           "offset": 4656560,
           "size": 509,
-          "match_percent": 99.9359
+          "match_percent": 100.0
         },
         {
           "name": "_ZN7EdClass11FindTypeRefEPci",
@@ -24079,7 +24079,7 @@
           "address": 5547248,
           "offset": 4657280,
           "size": 823,
-          "match_percent": 79.32
+          "match_percent": 79.342224
         },
         {
           "name": "_ZN7EdClass11FindTypeRefEii",
@@ -24095,7 +24095,7 @@
           "address": 5548256,
           "offset": 4658288,
           "size": 560,
-          "match_percent": 99.954544
+          "match_percent": 99.992424
         },
         {
           "name": "_ZN7EdClass10FindMemberEP8EdMemberPvii",
@@ -24135,7 +24135,7 @@
           "address": 5550192,
           "offset": 4660224,
           "size": 240,
-          "match_percent": 99.932434
+          "match_percent": 100.0
         },
         {
           "name": "_ZN11ClassEditor16InitialiseObjectER11ClassObject",
@@ -24295,7 +24295,7 @@
           "address": 5557808,
           "offset": 4667840,
           "size": 813,
-          "match_percent": 99.78646
+          "match_percent": 99.83854
         },
         {
           "name": "_ZN10CursorTool7ProcessER14EdInputContext",
@@ -24303,7 +24303,7 @@
           "address": 5558624,
           "offset": 4668656,
           "size": 1069,
-          "match_percent": 99.96094
+          "match_percent": 100.0
         },
         {
           "name": "_ZN11ClassObject7GetNameEPci",
@@ -24311,7 +24311,7 @@
           "address": 5559696,
           "offset": 4669728,
           "size": 341,
-          "match_percent": 65.1
+          "match_percent": 65.155556
         },
         {
           "name": "_ZN24EdClassObjectNameControl7ProcessER14EdInputContext",
@@ -24367,7 +24367,7 @@
           "address": 5561296,
           "offset": 4671328,
           "size": 791,
-          "match_percent": 99.94505
+          "match_percent": 100.0
         },
         {
           "name": "_ZN12PropertyTool20RetrievePropertyMenuEP11ClassObjectP16PropertyMenuList",
@@ -24487,7 +24487,7 @@
           "address": 5568800,
           "offset": 4678832,
           "size": 2912,
-          "match_percent": 94.33826
+          "match_percent": 94.36041
         },
         {
           "name": "_ZN14EditorSettingsC1Ev",
@@ -24511,7 +24511,7 @@
           "address": 5571760,
           "offset": 4681792,
           "size": 721,
-          "match_percent": 94.16154
+          "match_percent": 94.66154
         },
         {
           "name": "_ZN11LevelEditorC2Ev",
@@ -24519,7 +24519,7 @@
           "address": 5571760,
           "offset": 4681792,
           "size": 721,
-          "match_percent": 94.16154
+          "match_percent": 94.66154
         },
         {
           "name": "_ZN14EditorSettings12AddMenuItemsEP10eduimenu_s",
@@ -24527,7 +24527,7 @@
           "address": 5572496,
           "offset": 4682528,
           "size": 236,
-          "match_percent": 99.81481
+          "match_percent": 100.0
         },
         {
           "name": "_ZL21cbEdLevelSettingsMenuP10eduimenu_sP10eduiitem_sj",
@@ -24535,7 +24535,7 @@
           "address": 5572736,
           "offset": 4682768,
           "size": 250,
-          "match_percent": 99.89655
+          "match_percent": 99.98276
         },
         {
           "name": "_ZN14EditorSettings9SerialiseER8EdStream",
@@ -24551,7 +24551,7 @@
           "address": 5573088,
           "offset": 4683120,
           "size": 295,
-          "match_percent": 99.82143
+          "match_percent": 100.0
         },
         {
           "name": "_ZN11LevelEditor10ReadStreamER17EdFileInputStream",
@@ -24559,7 +24559,7 @@
           "address": 5573392,
           "offset": 4683424,
           "size": 392,
-          "match_percent": 99.87603
+          "match_percent": 100.0
         },
         {
           "name": "_ZN13SpecialObjectC1Ev",
@@ -24599,7 +24599,7 @@
           "address": 5573968,
           "offset": 4684000,
           "size": 469,
-          "match_percent": 58.65649
+          "match_percent": 58.694656
         },
         {
           "name": "_ZN13SceneInstanceC1Ev",
@@ -24623,7 +24623,7 @@
           "address": 5574576,
           "offset": 4684608,
           "size": 168,
-          "match_percent": 99.88095
+          "match_percent": 100.0
         },
         {
           "name": "_ZNK11SceneObject5CloneEi",
@@ -24663,7 +24663,7 @@
           "address": 5575072,
           "offset": 4685104,
           "size": 259,
-          "match_percent": 99.91803
+          "match_percent": 100.0
         },
         {
           "name": "_Z16BezierLineLengthR5VuVecS0_S0_S0_",
@@ -24831,7 +24831,7 @@
           "address": 5581168,
           "offset": 4691200,
           "size": 1951,
-          "match_percent": 96.7525
+          "match_percent": 96.94
         },
         {
           "name": "_ZN12SplineHelper4FindEPc",
@@ -24903,7 +24903,7 @@
           "address": 5583520,
           "offset": 4693552,
           "size": 118,
-          "match_percent": 99.833336
+          "match_percent": 100.0
         },
         {
           "name": "_ZN11LevelEditor9LoadStateEP9variptr_uS1_S1_S1_S1_S1_",
@@ -24927,7 +24927,7 @@
           "address": 5584928,
           "offset": 4694960,
           "size": 103,
-          "match_percent": 99.83871
+          "match_percent": 100.0
         },
         {
           "name": "_ZN11LevelEditor9SaveStateEP9variptr_uS1_",
@@ -24951,7 +24951,7 @@
           "address": 5585536,
           "offset": 4695568,
           "size": 3600,
-          "match_percent": 71.465805
+          "match_percent": 71.47226
         },
         {
           "name": "_ZN11LevelEditor21ProcessEvenWhenPausedEP16ThingProcessData",
@@ -24967,7 +24967,7 @@
           "address": 5591104,
           "offset": 4701136,
           "size": 679,
-          "match_percent": 99.895836
+          "match_percent": 100.0
         },
         {
           "name": "_ZN8EdSystem17RegisterSubSystemEP11EdSubSystem",
@@ -24983,7 +24983,7 @@
           "address": 5591856,
           "offset": 4701888,
           "size": 1264,
-          "match_percent": 99.73412
+          "match_percent": 99.992065
         },
         {
           "name": "_ZN8EdSystem9InitaliseER9variptr_uS1_i",
@@ -25159,7 +25159,7 @@
           "address": 5596752,
           "offset": 4706784,
           "size": 571,
-          "match_percent": 80.93464
+          "match_percent": 80.96732
         },
         {
           "name": "_ZN11ClassEditor9SnapPointER5VuVec",
@@ -25495,6 +25495,22 @@
           "address": 5612080,
           "offset": 4722112,
           "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN14EdValueControlIfED1Ev",
+          "demangled_name": "EdValueControl<float>::~EdValueControl()",
+          "address": 5612128,
+          "offset": 4722160,
+          "size": 29,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN14EdValueControlIfED2Ev",
+          "demangled_name": "EdValueControl<float>::~EdValueControl()",
+          "address": 5612128,
+          "offset": 4722160,
+          "size": 29,
           "match_percent": 100.0
         },
         {
@@ -26106,6 +26122,54 @@
           "match_percent": 100.0
         },
         {
+          "name": "_ZN14EdFloatControlD1Ev",
+          "demangled_name": "EdFloatControl::~EdFloatControl()",
+          "address": 5613760,
+          "offset": 4723792,
+          "size": 29,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN14EdFloatControlD2Ev",
+          "demangled_name": "EdFloatControl::~EdFloatControl()",
+          "address": 5613760,
+          "offset": 4723792,
+          "size": 29,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN14EdValueControlIfE11AddMenuItemEP10eduimenu_sP5EdRefPv",
+          "demangled_name": "EdValueControl<float>::AddMenuItem(eduimenu_s*, EdRef*, void*)",
+          "address": 5613792,
+          "offset": 4723824,
+          "size": 357,
+          "match_percent": 90.58904
+        },
+        {
+          "name": "_ZN14EdValueControlIfE7RefreshEv",
+          "demangled_name": "EdValueControl<float>::Refresh()",
+          "address": 5614160,
+          "offset": 4724192,
+          "size": 162,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN14EdValueControlIfE9cbChangedEP10eduimenu_sP10eduiitem_sj",
+          "demangled_name": "EdValueControl<float>::cbChanged(eduimenu_s*, eduiitem_s*, unsigned int)",
+          "address": 5614336,
+          "offset": 4724368,
+          "size": 210,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN14EdFloatControlD0Ev",
+          "demangled_name": "EdFloatControl::~EdFloatControl()",
+          "address": 5614624,
+          "offset": 4724656,
+          "size": 63,
+          "match_percent": 100.0
+        },
+        {
           "name": "_ZN13EdEnumControlD0Ev",
           "demangled_name": "EdEnumControl::~EdEnumControl()",
           "address": 5614688,
@@ -26160,6 +26224,14 @@
           "offset": 4725168,
           "size": 63,
           "match_percent": 99.9375
+        },
+        {
+          "name": "_ZN14EdValueControlIfED0Ev",
+          "demangled_name": "EdValueControl<float>::~EdValueControl()",
+          "address": 5615200,
+          "offset": 4725232,
+          "size": 63,
+          "match_percent": 100.0
         },
         {
           "name": "_ZN12SplineHelperD0Ev",
@@ -26304,6 +26376,14 @@
           "offset": 4726080,
           "size": 82,
           "match_percent": 100.0
+        },
+        {
+          "name": "_ZN14EdValueControlIfE8cbButtonEP10eduimenu_sP10eduiitem_sj",
+          "demangled_name": "EdValueControl<float>::cbButton(eduimenu_s*, eduiitem_s*, unsigned int)",
+          "address": 5616688,
+          "offset": 4726720,
+          "size": 635,
+          "match_percent": 94.939186
         },
         {
           "name": "_ZN15EdVectorControlD1Ev",
@@ -30348,7 +30428,7 @@
           "address": 3746224,
           "offset": 2856256,
           "size": 472,
-          "match_percent": 99.90179
+          "match_percent": 99.85714
         },
         {
           "name": "eduicbRenderNumber",
@@ -32612,7 +32692,7 @@
           "address": 3838304,
           "offset": 2948336,
           "size": 457,
-          "match_percent": 99.85567
+          "match_percent": 99.64948
         },
         {
           "name": "RndrOSphere",
@@ -32645,86 +32725,6 @@
           "offset": 2951152,
           "size": 40,
           "match_percent": 100.0
-        },
-        {
-          "name": "_ZN14EdValueControlIfED1Ev",
-          "demangled_name": "EdValueControl<float>::~EdValueControl()",
-          "address": 5612128,
-          "offset": 4722160,
-          "size": 29,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN14EdValueControlIfED2Ev",
-          "demangled_name": "EdValueControl<float>::~EdValueControl()",
-          "address": 5612128,
-          "offset": 4722160,
-          "size": 29,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN14EdFloatControlD1Ev",
-          "demangled_name": "EdFloatControl::~EdFloatControl()",
-          "address": 5613760,
-          "offset": 4723792,
-          "size": 29,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN14EdFloatControlD2Ev",
-          "demangled_name": "EdFloatControl::~EdFloatControl()",
-          "address": 5613760,
-          "offset": 4723792,
-          "size": 29,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN14EdValueControlIfE11AddMenuItemEP10eduimenu_sP5EdRefPv",
-          "demangled_name": "EdValueControl<float>::AddMenuItem(eduimenu_s*, EdRef*, void*)",
-          "address": 5613792,
-          "offset": 4723824,
-          "size": 357,
-          "match_percent": 90.58904
-        },
-        {
-          "name": "_ZN14EdValueControlIfE7RefreshEv",
-          "demangled_name": "EdValueControl<float>::Refresh()",
-          "address": 5614160,
-          "offset": 4724192,
-          "size": 162,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN14EdValueControlIfE9cbChangedEP10eduimenu_sP10eduiitem_sj",
-          "demangled_name": "EdValueControl<float>::cbChanged(eduimenu_s*, eduiitem_s*, unsigned int)",
-          "address": 5614336,
-          "offset": 4724368,
-          "size": 210,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN14EdFloatControlD0Ev",
-          "demangled_name": "EdFloatControl::~EdFloatControl()",
-          "address": 5614624,
-          "offset": 4724656,
-          "size": 63,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN14EdValueControlIfED0Ev",
-          "demangled_name": "EdValueControl<float>::~EdValueControl()",
-          "address": 5615200,
-          "offset": 4725232,
-          "size": 63,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN14EdValueControlIfE8cbButtonEP10eduimenu_sP10eduiitem_sj",
-          "demangled_name": "EdValueControl<float>::cbButton(eduimenu_s*, eduiitem_s*, unsigned int)",
-          "address": 5616688,
-          "offset": 4726720,
-          "size": 635,
-          "match_percent": 94.939186
         }
       ]
     },
@@ -85111,7 +85111,7 @@
           "address": 1212112,
           "offset": 322144,
           "size": 1310,
-          "match_percent": 99.96094
+          "match_percent": 100.0
         },
         {
           "name": "_Z15ClearUpAreaDatav",
