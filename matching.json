@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.21789,
+    "fuzzy_match_percent": 86.2182,
     "total_code": "4722419",
-    "matched_code": "767629",
-    "matched_code_percent": 16.254995,
+    "matched_code": "768129",
+    "matched_code_percent": 16.265583,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7575,
-    "matched_functions_percent": 56.282043,
+    "matched_functions": 7578,
+    "matched_functions_percent": 56.30433,
     "total_units": 1
   },
   "text": {
@@ -36331,7 +36331,7 @@
           "address": 4815248,
           "offset": 3925280,
           "size": 34,
-          "match_percent": 74.0
+          "match_percent": 100.0
         },
         {
           "name": "_Z10BossKilledi",
@@ -42862,7 +42862,7 @@
           "address": 5106352,
           "offset": 4216384,
           "size": 272,
-          "match_percent": 96.878784
+          "match_percent": 100.0
         },
         {
           "name": "_Z19AddLevelSfxFromNamePcPiS0_i",
@@ -43328,7 +43328,7 @@
           "address": 4652112,
           "offset": 3762144,
           "size": 3390,
-          "match_percent": 62.02097
+          "match_percent": 62.224113
         },
         {
           "name": "_Z12HairMovementP12GameObject_s",
@@ -43336,7 +43336,7 @@
           "address": 4656064,
           "offset": 3766096,
           "size": 495,
-          "match_percent": 99.34906
+          "match_percent": 99.962265
         },
         {
           "name": "_Z20ResetCharacterBufferi",
@@ -80104,7 +80104,7 @@
           "address": 5239792,
           "offset": 4349824,
           "size": 248,
-          "match_percent": 99.04348
+          "match_percent": 99.985504
         },
         {
           "name": "_ZN10FadeSystem4DrawEv",
@@ -88392,6 +88392,14 @@
           "match_percent": 99.57692
         },
         {
+          "name": "NuShaderGetDirtyMask",
+          "demangled_name": "NuShaderGetDirtyMask",
+          "address": 2734800,
+          "offset": 1844832,
+          "size": 187,
+          "match_percent": 100.0
+        },
+        {
           "name": "_Z13NuMtlCreatePSP7numtl_si",
           "demangled_name": "NuMtlCreatePS(numtl_s*, int)",
           "address": 2734992,
@@ -90170,7 +90178,7 @@
           "address": 3194208,
           "offset": 2304240,
           "size": 3640,
-          "match_percent": 95.88507
+          "match_percent": 95.871864
         },
         {
           "name": "NuShaderObjectGLSLSetupMaterial",
@@ -90178,7 +90186,7 @@
           "address": 3197856,
           "offset": 2307888,
           "size": 2381,
-          "match_percent": 72.55
+          "match_percent": 70.905
         },
         {
           "name": "_ZN13GLSLParameter17setElementsMatrixEiiPKf",
@@ -90186,7 +90194,7 @@
           "address": 3200240,
           "offset": 2310272,
           "size": 194,
-          "match_percent": 86.84906
+          "match_percent": 100.0
         }
       ]
     },
@@ -97865,16 +97873,7 @@
       "name": "nu2api/nu3d/nurndr_plain.cpp.o",
       "source": "src/nu2api/nu3d/nurndr_plain.cpp",
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nurndr_plain.o",
-      "functions": [
-        {
-          "name": "NuShaderGetDirtyMask",
-          "demangled_name": "NuShaderGetDirtyMask",
-          "address": 2734800,
-          "offset": 1844832,
-          "size": 187,
-          "match_percent": 100.0
-        }
-      ]
+      "functions": []
     },
     {
       "name": "nu2api/nu3d/nushadermanager_gen.cpp.o",
