@@ -12414,7 +12414,7 @@ void AIRetreatFromDestination(AISYS_s *system, AIPACKET_s *packet, APIOBJECT_s *
 
     connection = packet->path_info.connection;
     i32 side = packet->path_info.direction == 0;
-    u8 end_node = connection->node_indices[side];
+    i32 end_node = connection->node_indices[side];
     packet->goal_path_node = &path->nodes[end_node];
     if (packet->movement_target != NULL && packet->movement_target->node_indices[0] != connection->node_indices[side] &&
         packet->movement_target->node_indices[1] != connection->node_indices[side]) {
