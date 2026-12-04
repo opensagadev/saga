@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.16903,
+    "fuzzy_match_percent": 86.21988,
     "total_code": "4722419",
     "matched_code": "772081",
     "matched_code_percent": 16.34927,
@@ -36583,7 +36583,7 @@
           "address": 5226400,
           "offset": 4336432,
           "size": 4691,
-          "match_percent": 52.120617
+          "match_percent": 70.240204
         },
         {
           "name": "_Z23SuperCarry_SetTargetMomP12GameObject_sf",
@@ -36686,7 +36686,7 @@
           "address": 5182864,
           "offset": 4292896,
           "size": 2172,
-          "match_percent": 27.702948
+          "match_percent": 27.89569
         },
         {
           "name": "_Z25LedgeTerrain_SetTargetMomP12GameObject_s",
@@ -54211,7 +54211,7 @@
           "address": 891848,
           "offset": 1880,
           "size": 132,
-          "match_percent": 30.465117
+          "match_percent": 92.88372
         },
         {
           "name": "_GLOBAL__sub_I_gizobstacle.cpp",
@@ -54382,6 +54382,14 @@
           "match_percent": 100.0
         },
         {
+          "name": "_ZL24GizObstacle_PosWithinBoxP13GIZOBSTACLE_sP7nuvec_s.part.1",
+          "demangled_name": "GizObstacle_PosWithinBox(GIZOBSTACLE_s*, nuvec_s*) [clone .part.1]",
+          "address": 4894976,
+          "offset": 4005008,
+          "size": 187,
+          "match_percent": 85.61818
+        },
+        {
           "name": "_ZL26GizObstacles_StoreProgressPvS_S_",
           "demangled_name": "GizObstacles_StoreProgress(void*, void*, void*)",
           "address": 4895168,
@@ -54443,7 +54451,7 @@
           "address": 4898352,
           "offset": 4008384,
           "size": 1768,
-          "match_percent": 21.98801
+          "match_percent": 53.247
         },
         {
           "name": "_ZL27GizObstacleUpdate_NoTriggerP13GIZOBSTACLE_s",
@@ -86079,7 +86087,7 @@
           "address": 1181616,
           "offset": 291648,
           "size": 3351,
-          "match_percent": 29.347826
+          "match_percent": 51.835403
         },
         {
           "name": "_Z14PartCollide_3DP6PART_s",
@@ -126606,14 +126614,6 @@
       "match_percent": 0.0
     },
     {
-      "name": "_ZL24GizObstacle_PosWithinBoxP13GIZOBSTACLE_sP7nuvec_s.part.1",
-      "demangled_name": "GizObstacle_PosWithinBox(GIZOBSTACLE_s*, nuvec_s*) [clone .part.1]",
-      "address": 4894976,
-      "offset": 4005008,
-      "size": 187,
-      "match_percent": 0.0
-    },
-    {
       "name": "_ZL23GizmoPickups_UpdateListP11WORLDINFO_sP13GIZMOPICKUP_sii.part.9",
       "demangled_name": "GizmoPickups_UpdateList(WORLDINFO_s*, GIZMOPICKUP_s*, int, int) [clone .part.9]",
       "address": 4986928,
@@ -128881,8 +128881,8 @@
   "summary": {
     "bazel_units": 361,
     "functions": 13454,
-    "assigned_functions": 12794,
+    "assigned_functions": 12795,
     "ambiguous_functions": 260,
-    "unassigned_functions": 400
+    "unassigned_functions": 399
   }
 }
