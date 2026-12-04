@@ -534,11 +534,11 @@ struct MechInputTouchMenuController : MechInputTouchMainController, MechInputTou
     void Activate();
     void Deactivate();
     MechInputTouchMenuController(i32);
+    bool OnDown(GameObject_s &, TouchHolder &) override;
+    bool OnRelease(GameObject_s &, TouchHolder &) override;
     bool OnClick(GameObject_s &, TouchHolder &) override;
     bool OnDoubleClick(GameObject_s &, TouchHolder &) override;
-    bool OnDown(GameObject_s &, TouchHolder &) override;
     bool OnHold(GameObject_s &, TouchHolder &) override;
-    bool OnRelease(GameObject_s &, TouchHolder &) override;
     bool OnSwipe(GameObject_s &, TouchHolder &, i32) override;
     void Render() override;
     void Update(NuInputTouchData const *) override;
@@ -579,11 +579,11 @@ struct MechInputTouchSpeederChaseController : MechInputTouchMainController, Mech
     bool IsSwipeWithDirection(NuVec2 const &, NuVec2 const &, bool);
     bool IsUpSwipe(NuVec2 const &, NuVec2 const &);
     MechInputTouchSpeederChaseController(i32);
-    bool OnClick(GameObject_s &, TouchHolder &) override;
-    bool OnDoubleClick(GameObject_s &, TouchHolder &) override;
     bool OnDown(GameObject_s &, TouchHolder &) override;
     bool OnRelease(GameObject_s &, TouchHolder &) override;
     bool OnSwipe(GameObject_s &, TouchHolder &, i32) override;
+    bool OnClick(GameObject_s &, TouchHolder &) override;
+    bool OnDoubleClick(GameObject_s &, TouchHolder &) override;
     void Update(NuInputTouchData const *) override;
     ~MechInputTouchSpeederChaseController() override;
     static void operator delete(void *allocation) {
@@ -1004,11 +1004,11 @@ struct MechInputTouchGestureBasedController : MechInputTouchMainController, Mech
     void KillTasks(bool);
     MechInputTouchGestureBasedController(i32, MechInputTouchGestureBasedController::StickMode);
     bool MenuDisable();
+    bool OnDown(GameObject_s &, TouchHolder &) override;
+    bool OnRelease(GameObject_s &, TouchHolder &) override;
     bool OnClick(GameObject_s &, TouchHolder &) override;
     bool OnDoubleClick(GameObject_s &, TouchHolder &) override;
-    bool OnDown(GameObject_s &, TouchHolder &) override;
     bool OnHold(GameObject_s &, TouchHolder &) override;
-    bool OnRelease(GameObject_s &, TouchHolder &) override;
     bool OnSwipe(GameObject_s &, TouchHolder &, i32) override;
     bool PerformCloseMechanic(GameObject_s &, TouchHolder &);
     void ProcessAutoJumpOverGap(GameObject_s *);

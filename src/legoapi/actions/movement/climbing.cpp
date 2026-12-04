@@ -443,13 +443,14 @@ static void ClimbObject_FindNormal(CLIMBOBJECT_s *object) {
         origin.x = node->position.x;
         origin.y = (node->max_height + node->min_height) * 0.5f;
         origin.z = node->position.z;
-        if (GameRayCast(&origin, &displacement, 0.0f, TERRAINMASK_NONWEAPON | TERRAINMASK_NONDROID | 0x5f) != 0 &&
-            ((TerSurface[static_cast<i8>(NewRayCastGetImpactTerrainType())].flags & 0x10000) != 0)) {
-            object->flags |= 1;
-            object->normal = ShadNorm;
-            object->impact_x = origin.x + displacement.x;
-            object->impact_z = origin.z + displacement.z;
-            return;
+        if (GameRayCast(&origin, &displacement, 0.0f, TERRAINMASK_NONWEAPON | TERRAINMASK_NONDROID | 0x5f) != 0) {
+            if (((TerSurface[static_cast<i8>(NewRayCastGetImpactTerrainType())].flags & 0x10000) != 0)) {
+                object->flags |= 1;
+                object->normal = ShadNorm;
+                object->impact_x = origin.x + displacement.x;
+                object->impact_z = origin.z + displacement.z;
+                return;
+            }
         }
     }
 }
@@ -590,7 +591,7 @@ void LedgeTerrain_MoveCode(GameObject_s *object) {
         NuVecAdd(&object->launch_origin, &object->launch_origin, &offset);
         return;
     }
-    if (object->apiobj.field_0x27d != 0 || !(object->apiobj.velocity.y <= 0.0f))
+    if (object->apiobj.field_0x27d != 0 || object->apiobj.velocity.y > 0.0f)
         return;
     if (LedgeTerrain_CheckAnims &&
         (LEGOACT_LEDGE_IDLE == -1 || object->apiobj.character_model->model_data_b[LEGOACT_LEDGE_IDLE] == NULL))
@@ -755,7 +756,7 @@ void Climb_MoveCode(GameObject_s *object) {
                 RotDiff(object->apiobj.movement_facing_angle, GamePad_InputAngle(object, object->pad_gamepad));
             if (difference < 0)
                 difference = -difference;
-            object->context_animation = difference > 0x4000 ? LEGOACT_CLIMB_DOWN : LEGOACT_CLIMB_UP;
+            object->context_animation = difference <= 0x4000 ? LEGOACT_CLIMB_UP : LEGOACT_CLIMB_DOWN;
             if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL)
                 return;
         }
@@ -830,20 +831,22 @@ void Hang_MoveCode(GameObject_s *object) {
         }
         return;
     }
-    if (object->apiobj.field_0x27d == 0 && object->field_0x1084 != 0 &&
-        CanClimbSurface(object, static_cast<i8>(object->field_0x6b0)) != 0 &&
-        -NuTrigTable[0x3000] > object->contact_normal.y) {
-        if (object->character_context != -1 &&
-            !(LEGOCONTEXT_CLIMB != -1 && object->character_context == LEGOCONTEXT_CLIMB)) {
-            if (LEGOCONTEXT_JUMP == -1 || object->character_context != LEGOCONTEXT_JUMP ||
-                !(object->context_animation_timer >= 0.1f))
-                return;
+    if (object->apiobj.field_0x27d == 0) {
+        if (object->field_0x1084 != 0 && CanClimbSurface(object, static_cast<i8>(object->field_0x6b0)) != 0) {
+            if (-NuTrigTable[0x3000] > object->contact_normal.y) {
+                if (object->character_context != -1 &&
+                    !(LEGOCONTEXT_CLIMB != -1 && object->character_context == LEGOCONTEXT_CLIMB)) {
+                    if (LEGOCONTEXT_JUMP == -1 || object->character_context != LEGOCONTEXT_JUMP ||
+                        !(object->context_animation_timer >= 0.1f))
+                        return;
+                }
+                object->airborne_action_duration = 0.25f;
+                object->character_context = LEGOCONTEXT_HANG;
+                object->context_animation = LEGOACT_HANG_IDLE;
+                object->field_0x7a6 = object->field_0x6b0;
+                object->external_force = object->contact_normal;
+            }
         }
-        object->airborne_action_duration = 0.25f;
-        object->character_context = LEGOCONTEXT_HANG;
-        object->context_animation = LEGOACT_HANG_IDLE;
-        object->field_0x7a6 = object->field_0x6b0;
-        object->external_force = object->contact_normal;
     }
 }
 
@@ -1082,16 +1085,16 @@ void WeaponOutCode(GameObject_s *object) {
     }
     const f32 start = AnimListFrame(object->apiobj.character_model, object->context_animation, 0);
     object->context_animation_timer -= FRAMETIME;
-    if (object->context_animation_timer <= 0.0f) {
-        object->character_context = -1;
-        if (object->weapon_scale != 0.0f)
-            return;
-    } else {
+    if (!(object->context_animation_timer <= 0.0f)) {
         if (object->weapon_scale != 0.0f || object->weapon_scale_state == WEAPON_SCALE_EXTENDING ||
             packet.requested_animation != object->context_animation)
             return;
         const f32 time = *(packet.blending ? &packet.blend_target_time : &packet.current_time);
         if (!(time >= start))
+            return;
+    } else {
+        object->character_context = -1;
+        if (object->weapon_scale != 0.0f)
             return;
     }
     const f32 end = AnimListFrame(object->apiobj.character_model, object->context_animation, 1);

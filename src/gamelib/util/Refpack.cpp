@@ -487,10 +487,10 @@ i32 refpack(unsigned char *source, abi_long source_size, unsigned char *destinat
                         u32 size;
                         if (length <= 0xa && offset <= 0x3ff) {
                             size = 2;
-                        } else if (!(length <= 0x43 && offset <= 0x3fff)) {
-                            size = 4;
-                        } else {
+                        } else if (length <= 0x43 && offset <= 0x3fff) {
                             size = 3;
+                        } else {
+                            size = 4;
                         }
                         if (length + 4 - size > match_length + 4 - command_size) {
                             match_length = length;

@@ -188,8 +188,8 @@ initialise_slot:
         slot->field_0xfb = 0;
         slot->field_0xf9 = 1;
     }
-    slot->active = 1;
     slot->field_0xfa = 0;
+    slot->active = 1;
     slot->field_0xfc = message->field_0x4f;
     slot->icon = static_cast<u16>(message->icon);
     if (message->special == NULL) {

@@ -14,189 +14,31 @@ i32 NuSoundStreamer::sThreadPriority = 2;
 i32 NuSoundStreamer::sThreadStackSize = 0x8000;
 NUTHREAD_CORE NuSoundStreamer::sThreadCoreId = {.value = 0};
 
-// ---------------------------------------------------------------------------
-// NuSoundStreamer
-// ---------------------------------------------------------------------------
-
-NuSoundStreamer::NuSoundStreamer() : queue1(), queue2(), semaphore(32) {
-    this->running = true;
-    thread =
-        NuCore::m_threadManager->CreateThread(ThreadFunc, this, sThreadPriority, "NuSoundStreamThread",
-                                              sThreadStackSize, sThreadCoreId.cafe_core, sThreadCoreId.xbox360_core);
-
-    NuListNode<NuSoundStreamer *> *node = NU_ALLOC_T(NuListNode<NuSoundStreamer *>, 1, "", NUMEMORY_CATEGORY_NONE);
-    if (node != NULL) {
-        new (node) NuListNode<NuSoundStreamer *>(NULL, NULL, this);
-    }
-
-    sStreamers.Append(node);
-}
-
-NuSoundStreamer::~NuSoundStreamer() {
-    this->running = false;
-
-    if (sStreamers.Length() != 0) {
-        sStreamers.RemoveValue(this);
-    }
-}
-
-void NuSoundStreamer::RequestCue(NuSoundStreamingSample *streaming_sample, bool loop, f32 start_offset,
-                                 bool weak_flag) {
-    streaming_sample->AddedToThreadQueue();
-    streaming_sample->streamer = this;
-
-    QueueElement element;
-    element.message = QueueElement::Message::OPEN_SAMPLE;
-    element.sample = streaming_sample;
-    element.loop = loop;
-    element.start_offset = start_offset;
-    element.buffer = NULL;
-    element.weak_flag = weak_flag;
-
-    this->queue1.Push(element);
-
-    this->semaphore.Signal();
-}
-
-void NuSoundStreamer::RequestFill(NuSoundStreamingSample *sample, NuSoundBuffer *buffer, bool loop,
-                                  NuSoundWeakPtr<NuSoundBufferCallback> callback) {
-    QueueElement element;
-    element.start_offset = 0.0f;
-    element.sample = sample;
-    element.buffer = buffer;
-    element.loop = loop;
-    element.weak_flag = false;
-    element.message = QueueElement::Message::FILL_STREAM_BUFFER;
-    element.weak_ptr.Assign((NuSoundBufferCallback *)callback.obj);
-
-    this->queue2.Push(element);
-
-    this->semaphore.Signal();
-}
-
-void NuSoundStreamer::RequestClose(NuSoundStreamingSample *sample) {
-    sample->AddedToThreadQueue();
-
-    QueueElement element;
-    element.message = QueueElement::Message::CLOSE_SAMPLE;
-    element.sample = sample;
-    element.loop = false;
-    element.start_offset = 0.0f;
-    element.buffer = NULL;
-    element.weak_flag = false;
-
-    this->queue1.Push(element);
-
-    this->semaphore.Signal();
-}
-
-void NuSoundStreamer::RequestReCue(NuSoundStreamingSample *sample, bool loop, f32 start_offset) {
-    sample->AddedToThreadQueue();
-
-    QueueElement element;
-    element.message = QueueElement::Message::RECUE_SAMPLE;
-    element.sample = sample;
-    element.loop = loop;
-    element.start_offset = start_offset;
-    element.buffer = NULL;
-    element.weak_flag = false;
-
-    this->queue1.Push(element);
-
-    this->semaphore.Signal();
-}
-
-void NuSoundStreamer::ShutdownThread() {
-    QueueElement element;
-    element.message = QueueElement::Message::SHUTDOWN;
-    element.sample = NULL;
-    element.loop = false;
-    element.start_offset = 0.0f;
-    element.buffer = NULL;
-    element.weak_flag = false;
-
-    this->queue1.Push(element);
-
-    this->semaphore.Signal();
-
-    while (this->running) {
-        NuThreadSleep(1);
-    }
-}
-
-void NuSoundStreamer::ShutdownAll() {
-    NuListNodeBase *node = sStreamers.Head();
-    NuListNodeBase *end = sStreamers.Tail();
-    for (; node != end; node = node->GetNext()) {
-        ((NuListNode<NuSoundStreamer *> *)node)->value->ShutdownThread();
-    }
-}
-
-void NuSoundStreamer::ThreadFunc(void *self) {
-    NuSoundStreamer *streamer = (NuSoundStreamer *)self;
-    if (streamer->running == false) {
-        return;
-    }
-
-    do {
-        streamer->semaphore.Wait();
-
-        QueueElement element;
-        element.sample = NULL;
-        element.buffer = NULL;
-        element.loop = false;
-        element.start_offset = 0.0f;
-        element.weak_flag = false;
-        if (!streamer->queue2.Empty()) {
-            element = streamer->queue2.Pop();
-        } else {
-            element = streamer->queue1.Pop();
+bool NuSoundStreamingSample::IsLocked() const {
+    for (i32 i = 0; i < 2; i++) {
+        if (this->sound_buffers[i] != NULL && this->sound_buffers[i]->IsLocked()) {
+            return true;
         }
-
-        NuSoundStreamingSample *sample = element.sample;
-        switch (element.message) {
-            case QueueElement::Message::OPEN_SAMPLE:
-                sample->Open(element.start_offset, element.loop, element.weak_flag);
-                sample->RemovedFromThreadQueue();
-                break;
-
-            case QueueElement::Message::FILL_STREAM_BUFFER: {
-                NuSoundLoader *loader = sample->file_loader;
-                loader->FillStreamBuffer(element.buffer, element.loop);
-
-                NuSoundBuffer::Context &context = element.buffer->GetCurrentContext();
-                if (context.size2 != 0) {
-                    NuSoundWeakPtrListNode::sPtrAccessLock.Lock();
-                    NuSoundBufferCallback *callback = (NuSoundBufferCallback *)element.weak_ptr.obj;
-                    if (callback != NULL) {
-                        callback->SubmitBuffer(element.buffer);
-                    }
-                    NuSoundWeakPtrListNode::sPtrAccessLock.Unlock();
-                }
-                break;
-            }
-
-            case QueueElement::Message::CLOSE_SAMPLE:
-                sample->Close();
-                sample->RemovedFromThreadQueue();
-                break;
-
-            case QueueElement::Message::RECUE_SAMPLE:
-                sample->ReCue(element.start_offset, element.loop);
-                sample->RemovedFromThreadQueue();
-                break;
-
-            case QueueElement::Message::SHUTDOWN:
-                streamer->running = false;
-                break;
-        }
-
-    } while (streamer->running != false);
+    }
+    return false;
 }
 
-// ---------------------------------------------------------------------------
-// NuSoundStreamingSample
-// ---------------------------------------------------------------------------
+void NuSoundStreamingSample::Unlock() {
+    this->sound_buffers[0]->Unlock();
+    this->sound_buffers[1]->Unlock();
+}
+
+void NuSoundStreamingSample::Lock() {
+    this->sound_buffers[0]->Lock();
+    this->sound_buffers[1]->Lock();
+}
+
+NuSoundStreamingSample::~NuSoundStreamingSample() {
+    if (this->file_loader != NULL) {
+        NuSoundSystem::ReleaseFileLoader(this->file_loader);
+        this->file_loader = NULL;
+    }
+}
 
 NuSoundStreamingSample::NuSoundStreamingSample(const char *file)
     : NuSoundSample(file, NuSoundSource::FeedType::STREAMING) {
@@ -206,13 +48,6 @@ NuSoundStreamingSample::NuSoundStreamingSample(const char *file)
     this->some_count = 0;
     this->field_0x88 = 0;
     this->field_0x1c = 1;
-}
-
-NuSoundStreamingSample::~NuSoundStreamingSample() {
-    if (this->file_loader != NULL) {
-        NuSoundSystem::ReleaseFileLoader(this->file_loader);
-        this->file_loader = NULL;
-    }
 }
 
 i32 NuSoundStreamingSample::Open(f32 start_offset, bool loop, bool weak_flag) {
@@ -417,29 +252,104 @@ i32 NuSoundStreamingSample::ReCue(f32 start_offset, bool loop) {
     return 0;
 }
 
-bool NuSoundStreamingSample::IsLocked() const {
-    for (i32 i = 0; i < 2; i++) {
-        if (this->sound_buffers[i] != NULL && this->sound_buffers[i]->IsLocked()) {
-            return true;
-        }
+NuSoundStreamer::NuSoundStreamer() : queue1(), queue2(), semaphore(32) {
+    this->running = true;
+    thread =
+        NuCore::m_threadManager->CreateThread(ThreadFunc, this, sThreadPriority, "NuSoundStreamThread",
+                                              sThreadStackSize, sThreadCoreId.cafe_core, sThreadCoreId.xbox360_core);
+
+    NuListNode<NuSoundStreamer *> *node = NU_ALLOC_T(NuListNode<NuSoundStreamer *>, 1, "", NUMEMORY_CATEGORY_NONE);
+    if (node != NULL) {
+        new (node) NuListNode<NuSoundStreamer *>(NULL, NULL, this);
     }
-    return false;
+
+    sStreamers.Append(node);
 }
 
-// libTTapp.so 0x326f10: streaming samples are open at STREAM_READY, unlike
-// resident samples, whose inherited implementation tests LOADED.
-bool NuSoundStreamingSample::IsStreamOpen() const {
-    return GetLoadState() == LoadState::STREAM_READY;
+NuSoundStreamer::~NuSoundStreamer() {
+    this->running = false;
+
+    if (sStreamers.Length() != 0) {
+        sStreamers.RemoveValue(this);
+    }
 }
 
-void NuSoundStreamingSample::Lock() {
-    this->sound_buffers[0]->Lock();
-    this->sound_buffers[1]->Lock();
+void NuSoundStreamer::ThreadFunc(void *self) {
+    NuSoundStreamer *streamer = (NuSoundStreamer *)self;
+    if (streamer->running == false) {
+        return;
+    }
+
+    do {
+        streamer->semaphore.Wait();
+
+        QueueElement element;
+        element.sample = NULL;
+        element.buffer = NULL;
+        element.loop = false;
+        element.start_offset = 0.0f;
+        element.weak_flag = false;
+        if (!streamer->queue2.Empty()) {
+            element = streamer->queue2.Pop();
+        } else {
+            element = streamer->queue1.Pop();
+        }
+
+        NuSoundStreamingSample *sample = element.sample;
+        switch (element.message) {
+            case QueueElement::Message::OPEN_SAMPLE:
+                sample->Open(element.start_offset, element.loop, element.weak_flag);
+                sample->RemovedFromThreadQueue();
+                break;
+
+            case QueueElement::Message::FILL_STREAM_BUFFER: {
+                NuSoundLoader *loader = sample->file_loader;
+                loader->FillStreamBuffer(element.buffer, element.loop);
+
+                NuSoundBuffer::Context &context = element.buffer->GetCurrentContext();
+                if (context.size2 != 0) {
+                    NuSoundWeakPtrListNode::sPtrAccessLock.Lock();
+                    NuSoundBufferCallback *callback = (NuSoundBufferCallback *)element.weak_ptr.obj;
+                    if (callback != NULL) {
+                        callback->SubmitBuffer(element.buffer);
+                    }
+                    NuSoundWeakPtrListNode::sPtrAccessLock.Unlock();
+                }
+                break;
+            }
+
+            case QueueElement::Message::CLOSE_SAMPLE:
+                sample->Close();
+                sample->RemovedFromThreadQueue();
+                break;
+
+            case QueueElement::Message::RECUE_SAMPLE:
+                sample->ReCue(element.start_offset, element.loop);
+                sample->RemovedFromThreadQueue();
+                break;
+
+            case QueueElement::Message::SHUTDOWN:
+                streamer->running = false;
+                break;
+        }
+
+    } while (streamer->running != false);
 }
 
-void NuSoundStreamingSample::Unlock() {
-    this->sound_buffers[0]->Unlock();
-    this->sound_buffers[1]->Unlock();
+void NuSoundStreamer::RequestFill(NuSoundStreamingSample *sample, NuSoundBuffer *buffer, bool loop,
+                                  NuSoundWeakPtr<NuSoundBufferCallback> callback) {
+    QueueElement element;
+    element.start_offset = 0.0f;
+    element.sample = sample;
+    element.buffer = buffer;
+    element.loop = loop;
+    element.weak_flag = false;
+    element.message = QueueElement::Message::FILL_STREAM_BUFFER;
+    element.weak_ptr.Assign((NuSoundBufferCallback *)callback.obj);
+
+    this->queue2.Push(element);
+
+    this->semaphore.Signal();
 }
 
 void NuSoundStreamingSample::RequestBuffer(bool loop, NuSoundWeakPtr<NuSoundBufferCallback> callback) {
@@ -463,3 +373,86 @@ void NuSoundStreamingSample::RequestBuffer(bool loop, NuSoundWeakPtr<NuSoundBuff
 
     this->field8_0x90++;
 }
+
+void NuSoundStreamer::ShutdownThread() {
+    QueueElement element;
+    element.message = QueueElement::Message::SHUTDOWN;
+    element.sample = NULL;
+    element.loop = false;
+    element.start_offset = 0.0f;
+    element.buffer = NULL;
+    element.weak_flag = false;
+
+    this->queue1.Push(element);
+
+    this->semaphore.Signal();
+
+    while (this->running) {
+        NuThreadSleep(1);
+    }
+}
+
+void NuSoundStreamer::ShutdownAll() {
+    NuListNodeBase *node = sStreamers.Head();
+    NuListNodeBase *end = sStreamers.Tail();
+    for (; node != end; node = node->GetNext()) {
+        ((NuListNode<NuSoundStreamer *> *)node)->value->ShutdownThread();
+    }
+}
+
+void NuSoundStreamer::RequestReCue(NuSoundStreamingSample *sample, bool loop, f32 start_offset) {
+    sample->AddedToThreadQueue();
+
+    QueueElement element;
+    element.message = QueueElement::Message::RECUE_SAMPLE;
+    element.sample = sample;
+    element.loop = loop;
+    element.start_offset = start_offset;
+    element.buffer = NULL;
+    element.weak_flag = false;
+
+    this->queue1.Push(element);
+
+    this->semaphore.Signal();
+}
+
+void NuSoundStreamer::RequestClose(NuSoundStreamingSample *sample) {
+    sample->AddedToThreadQueue();
+
+    QueueElement element;
+    element.message = QueueElement::Message::CLOSE_SAMPLE;
+    element.sample = sample;
+    element.loop = false;
+    element.start_offset = 0.0f;
+    element.buffer = NULL;
+    element.weak_flag = false;
+
+    this->queue1.Push(element);
+
+    this->semaphore.Signal();
+}
+
+void NuSoundStreamer::RequestCue(NuSoundStreamingSample *streaming_sample, bool loop, f32 start_offset,
+                                 bool weak_flag) {
+    streaming_sample->AddedToThreadQueue();
+    streaming_sample->streamer = this;
+
+    QueueElement element;
+    element.message = QueueElement::Message::OPEN_SAMPLE;
+    element.sample = streaming_sample;
+    element.loop = loop;
+    element.start_offset = start_offset;
+    element.buffer = NULL;
+    element.weak_flag = weak_flag;
+
+    this->queue1.Push(element);
+
+    this->semaphore.Signal();
+}
+
+// libTTapp.so 0x326f10: streaming samples are open at STREAM_READY, unlike
+// resident samples, whose inherited implementation tests LOADED.
+bool NuSoundStreamingSample::IsStreamOpen() const {
+    return GetLoadState() == LoadState::STREAM_READY;
+}
+

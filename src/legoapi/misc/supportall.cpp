@@ -54,6 +54,7 @@
 #include "nu2api/nucore/nuhgobj.h"
 #include "legoapi/items/objects/gameobjects.h"
 
+i32 MemoryManager::Error_AllocMemFailed;
 MemoryManager theMemoryManager;
 BIGBUFFER_s BigBuffer;
 void *theThingManager = NULL;
