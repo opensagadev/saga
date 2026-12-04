@@ -1936,6 +1936,92 @@ static void TestWalkAround(APIOBJECT *object, APIOBJECT *other, NUVEC *differenc
     }
 }
 
+static void GameAIInteraction2D(i32 interactive_count, APIOBJECT **interactive_objects) {
+    for (i32 index = 0; index < interactive_count; ++index) {
+        AIPACKET *packet = interactive_objects[index]->ai;
+        packet->antinode_timer -= FRAMETIME;
+        if (packet->antinode_timer < 0.0f)
+            packet->antinode_timer = 0.0f;
+    }
+    for (i32 first_index = 0; first_index < interactive_count - 1; ++first_index) {
+        APIOBJECT *first = interactive_objects[first_index];
+        for (i32 second_index = first_index + 1; second_index < interactive_count; ++second_index) {
+            APIOBJECT *second = interactive_objects[second_index];
+            f32 radius = first->ai->mover_height + second->ai->mover_height;
+            NUVEC difference;
+            difference.x = first->ai->movement_position.x - second->ai->movement_position.x;
+            if (difference.x > radius || difference.x < -radius)
+                continue;
+            difference.z = first->ai->movement_position.z - second->ai->movement_position.z;
+            if (difference.z > radius || difference.z < -radius)
+                continue;
+            if (first->collision_min.y > second->collision_max.y ||
+                second->collision_min.y > first->collision_max.y || (first->collision_link == second) ||
+                (second->collision_link == first))
+                continue;
+            bool fixed_first = first->player_controlled;
+            bool fixed_second = second->player_controlled;
+            if (first->collision_priority > second->collision_priority)
+                fixed_first = true;
+            if (first->collision_priority == second->collision_priority)
+                continue;
+            if (second->collision_priority > first->collision_priority)
+                fixed_second = true;
+            if (fixed_first && fixed_second)
+                continue;
+            f32 distance = NuFsqrt(difference.x * difference.x + difference.z * difference.z);
+            if (distance < radius) {
+                difference.y = 0.0f;
+                if (!fixed_first) {
+                    if (!fixed_second) {
+                        first->resolved_collision_priority = second->collision_priority;
+                        difference.x = -difference.x;
+                        difference.z = -difference.z;
+                        TestWalkAround(second, first, &difference, radius);
+                    } else if (second->collision_priority > first->resolved_collision_priority) {
+                        first->resolved_collision_priority = second->collision_priority;
+                        TestWalkAround(first, second, &difference, radius);
+                    }
+                } else if (first->collision_priority > second->resolved_collision_priority) {
+                    second->resolved_collision_priority = first->collision_priority;
+                    difference.x = -difference.x;
+                    difference.z = -difference.z;
+                    TestWalkAround(second, first, &difference, radius);
+                }
+                AIPACKET *first_ai = first->ai;
+                f32 first_timer = first_ai->antinode_timer;
+                f32 second_timer = second->ai->antinode_timer;
+                if (first_timer > antinode_time && second_timer > antinode_time) {
+                    if (first_timer > second_timer) {
+                        second->ai->antinode_timer = first_timer;
+                        second->ai->antinode_clockwise = first_ai->antinode_clockwise;
+                    } else {
+                        first_ai->antinode_timer = second_timer;
+                        first_ai->antinode_clockwise = second->ai->antinode_clockwise;
+                    }
+                } else if (second_timer > antinode_time) {
+                    first_ai->antinode_timer = second_timer;
+                    first_ai->antinode_clockwise = second->ai->antinode_clockwise;
+                } else if (!(first_timer <= 0.0f)) {
+                    second->ai->antinode_timer = first_timer;
+                    second->ai->antinode_clockwise = first_ai->antinode_clockwise;
+                }
+                if (((first->field_0x1f4 ^ second->field_0x1f4) & 1) != 0) {
+                    first->ai->field_0x1e5_bit6 = 1;
+                    second->ai->field_0x1e5_bit6 = 1;
+                }
+            }
+        }
+    }
+    AISysCreatureAntinodeInteraction(WORLD->ai_sys, interactive_count, interactive_objects, NULL);
+}
+
+static bool GameAICanDefend(GameObject_s *object) {
+    if ((object->apiobj.field_0x1f4 & 0x400) == 0 && party_under_cover != 0 && !object->not_with_party)
+        return false;
+    return CanFightLikeAJedi(object) != 0 || object->id == id_GAMORREANGUARD;
+}
+
 void GameAIProcess() {
     if (TimingBarSet == 4)
         TBOPENFN("(Sys)", 4);
@@ -2313,9 +2399,7 @@ void GameAIProcess() {
                 }
                 if (FreePlay != 0 && (object->apiobj.field_0x1f4 & 0x400) == 0 && object->id == id_DROIDEKA)
                     object->pad_gamepad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
-                if (object->can_defend &&
-                    ((object->apiobj.field_0x1f4 & 0x400) != 0 || party_under_cover == 0 || object->not_with_party) &&
-                    (CanFightLikeAJedi(object) != 0 || object->id == id_GAMORREANGUARD)) {
+                if (object->can_defend && GameAICanDefend(object)) {
                     if (object->been_hit || object->ai.opponent_object != NULL || (object->field_0xe22 & 8) != 0)
                         object->timer_ed8 = DEFENDTIME;
                     if (object->timer_ed8 > 0.0f) {
@@ -2450,83 +2534,7 @@ void GameAIProcess() {
     if (test_new_interaction == 0) {
         LEGO_AISysCreatureInteraction2D(WORLD->ai_sys, interactive_count, interactive_objects, NULL, FRAMETIME);
     } else {
-        for (i32 index = 0; index < interactive_count; ++index) {
-            AIPACKET *packet = interactive_objects[index]->ai;
-            packet->antinode_timer -= FRAMETIME;
-            if (packet->antinode_timer < 0.0f)
-                packet->antinode_timer = 0.0f;
-        }
-        for (i32 first_index = 0; first_index < interactive_count - 1; ++first_index) {
-            APIOBJECT *first = interactive_objects[first_index];
-            for (i32 second_index = first_index + 1; second_index < interactive_count; ++second_index) {
-                APIOBJECT *second = interactive_objects[second_index];
-                f32 radius = first->ai->mover_height + second->ai->mover_height;
-                NUVEC difference;
-                difference.x = first->ai->movement_position.x - second->ai->movement_position.x;
-                if (difference.x > radius || difference.x < -radius)
-                    continue;
-                difference.z = first->ai->movement_position.z - second->ai->movement_position.z;
-                if (difference.z > radius || difference.z < -radius)
-                    continue;
-                if (first->collision_min.y > second->collision_max.y ||
-                    second->collision_min.y > first->collision_max.y || (first->collision_link == second) ||
-                    (second->collision_link == first))
-                    continue;
-                bool fixed_first = first->player_controlled;
-                bool fixed_second = second->player_controlled;
-                if (first->collision_priority > second->collision_priority)
-                    fixed_first = true;
-                if (first->collision_priority == second->collision_priority)
-                    continue;
-                if (second->collision_priority > first->collision_priority)
-                    fixed_second = true;
-                if (fixed_first && fixed_second)
-                    continue;
-                f32 distance = NuFsqrt(difference.x * difference.x + difference.z * difference.z);
-                if (distance < radius) {
-                    difference.y = 0.0f;
-                    if (!fixed_first) {
-                        if (!fixed_second) {
-                            first->resolved_collision_priority = second->collision_priority;
-                            difference.x = -difference.x;
-                            difference.z = -difference.z;
-                            TestWalkAround(second, first, &difference, radius);
-                        } else if (second->collision_priority > first->resolved_collision_priority) {
-                            first->resolved_collision_priority = second->collision_priority;
-                            TestWalkAround(first, second, &difference, radius);
-                        }
-                    } else if (first->collision_priority > second->resolved_collision_priority) {
-                        second->resolved_collision_priority = first->collision_priority;
-                        difference.x = -difference.x;
-                        difference.z = -difference.z;
-                        TestWalkAround(second, first, &difference, radius);
-                    }
-                    AIPACKET *first_ai = first->ai;
-                    f32 first_timer = first_ai->antinode_timer;
-                    f32 second_timer = second->ai->antinode_timer;
-                    if (first_timer > antinode_time && second_timer > antinode_time) {
-                        if (first_timer > second_timer) {
-                            second->ai->antinode_timer = first_timer;
-                            second->ai->antinode_clockwise = first_ai->antinode_clockwise;
-                        } else {
-                            first_ai->antinode_timer = second_timer;
-                            first_ai->antinode_clockwise = second->ai->antinode_clockwise;
-                        }
-                    } else if (second_timer > antinode_time) {
-                        first_ai->antinode_timer = second_timer;
-                        first_ai->antinode_clockwise = second->ai->antinode_clockwise;
-                    } else if (!(first_timer <= 0.0f)) {
-                        second->ai->antinode_timer = first_timer;
-                        second->ai->antinode_clockwise = first_ai->antinode_clockwise;
-                    }
-                    if (((first->field_0x1f4 ^ second->field_0x1f4) & 1) != 0) {
-                        first->ai->field_0x1e5_bit6 = 1;
-                        second->ai->field_0x1e5_bit6 = 1;
-                    }
-                }
-            }
-        }
-        AISysCreatureAntinodeInteraction(WORLD->ai_sys, interactive_count, interactive_objects, NULL);
+        GameAIInteraction2D(interactive_count, interactive_objects);
     }
     if (TimingBarSet == 4)
         TBCLOSEFN("(Avoid)", 4);
