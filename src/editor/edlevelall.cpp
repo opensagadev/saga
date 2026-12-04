@@ -8698,8 +8698,12 @@ void ClassEditor::SnapPoint(VuVec &point) {
     candidate.y = ray.y + point.y;
     candidate.x = ray.x + point.x;
     candidate.z = ray.z + point.z;
-    if (EdTerrRay(candidate, snap_ray))
-        point = candidate;
+    if (EdTerrRay(candidate, snap_ray)) {
+        point.x = candidate.x;
+        point.y = candidate.y;
+        point.z = candidate.z;
+        point.w = candidate.w;
+    }
 }
 
 void EdRefKnot::SetMemberData(void *object, i32 type, void *data, i32 data_size, i16 *) {
