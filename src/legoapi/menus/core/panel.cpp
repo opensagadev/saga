@@ -1292,6 +1292,9 @@ void DrawPanel() {
         Hint_Draw(-1);
         DrawGameMessages();
     }
+    // Shared tail: every early-out above (level loading, status screens, bonus
+    // results, cutscenes, non-gameplay levels) still draws the menu and the autosave
+    // icon. Retail reaches this one block from each of those paths.
 draw_panel_menu:
     if (removed_controller == -1 && !editor_active)
         DrawMenu(paused);
