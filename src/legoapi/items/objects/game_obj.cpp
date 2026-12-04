@@ -533,7 +533,111 @@ void ManageGameObjects() {
         if (!object->apiobj.in_use)
             continue;
         if ((object->apiobj.field_0x1f4 & 0x40000) == 0) {
-            if (object->apiobj.character && object->apiobj.field_0x287 != 0) {
+            if (!(object->apiobj.character && object->apiobj.field_0x287 != 0)) {
+                if (object->ai.field_0x134 != 0xff) {
+                    AISYS *system = WORLD->ai_sys;
+                    AICREATURE *creature = &system->creatures[object->ai.field_0x134];
+                    if (object->ai.reset_mode == 0) {
+                        switch (creature->activate_type) {
+                            case 0:
+                                if (Game.difficulty >= creature->activation_difficulty)
+                                    ResetAICreature(object, system);
+                                else
+                                    object->ai.reset_mode = 4;
+                                break;
+                            case 1:
+                                if (creature->activate_area == NULL) {
+                                    creature->activate_type = 0;
+                                } else {
+                                    i32 area = creature->activate_area - system->areas;
+                                    i64 mask = static_cast<i32>(1u << (area & 31));
+                                    if (player != NULL && (player->apiobj.ai_area_mask & mask) != 0) {
+                                        if (Game.difficulty < creature->activation_difficulty) {
+                                            object->ai.reset_mode = 4;
+                                        } else if (creature->count > 1 && creature->start_stagger > 0.0f &&
+                                                   object->ai.group_member_index != 0) {
+                                            object->ai.reset_mode = 1;
+                                            object->ai.spawn_delay =
+                                                static_cast<f32>(static_cast<u32>(object->ai.group_member_index)) *
+                                                creature->start_stagger;
+                                        } else {
+                                            ResetAICreature(object, system);
+                                        }
+                                    }
+                                }
+                                break;
+                            case 2:
+                                if (Game.difficulty >= creature->activation_difficulty)
+                                    AIScriptProcess(system, &object->apiobj, &object->ai, &object->ai.script_process,
+                                                    FRAMETIME);
+                                break;
+                        }
+                    } else if (object->ai.reset_mode == 1) {
+                        AIGROUP *group = object->ai.group;
+                        if (group != NULL && (!group->can_respawn))
+                            continue;
+                        if (creature->activate_type == 1) {
+                            i32 area = creature->activate_area - system->areas;
+                            i64 mask = static_cast<i32>(1u << (area & 31));
+                            if (player == NULL || (player->apiobj.ai_area_mask & mask) == 0 ||
+                                Game.difficulty < creature->activation_difficulty) {
+                                if (creature->count > 1 && (!(creature->start_stagger <= 0.0f)))
+                                    object->ai.spawn_delay =
+                                        static_cast<f32>(static_cast<u32>(object->ai.group_member_index)) *
+                                        creature->start_stagger;
+                                continue;
+                            }
+                        }
+                        object->ai.spawn_delay -= FRAMETIME;
+                        if (!(object->ai.spawn_delay <= 0.0f))
+                            continue;
+                        if (group != NULL) {
+                            AILOCATOR *locator = object->ai.locator;
+                            AILOCATOR *respawn_locator = object->ai.respawn_locator;
+                            for (i32 j = 0; j < group->member_count; ++j) {
+                                APIOBJECT *member = group->members[j];
+                                if (member != NULL) {
+                                    GameObject_s *target = member->objptr;
+                                    target->ai.spawn_delay = 0.0f;
+                                    target->ai.respawn_locator = respawn_locator;
+                                    target->ai.locator = locator;
+                                    ResetAICreature(target, WORLD->ai_sys);
+                                    group = object->ai.group;
+                                    if (group->leader == NULL)
+                                        group->leader = group->members[j];
+                                }
+                                group = object->ai.group;
+                            }
+                            group->is_in_formation = 0;
+                            object->ai.group->is_reversed = 0;
+                        } else {
+                            object->ai.spawn_delay = 0.0f;
+                            if (!(object->id != id_PKDROID)) {
+                                ResetAICreature(object, system);
+                                SpawnCreatureFromCrate(object, 3.0f, 0.0f);
+                            } else {
+                                ResetAICreature(object, WORLD->ai_sys);
+                            }
+                        }
+                    }
+                    continue;
+                }
+                if (object->ai.reset_mode == 1) {
+                    object->ai.spawn_delay -= FRAMETIME;
+                    if (object->ai.spawn_delay <= 0.0f) {
+                        object->ai.reset_mode = 2;
+                        object->ai.spawn_delay = 0.0f;
+                        object->apiobj.character = 1;
+                    }
+                    continue;
+                }
+                if (object->ai.reset_mode == 3)
+                    continue;
+                if ((object->apiobj.field_0x1f4 & 0x4000) != 0) {
+                    AIScriptProcess(WORLD->ai_sys, &object->apiobj, &object->ai, &object->ai.script_process, FRAMETIME);
+                    continue;
+                }
+            } else {
                 if (object->field_0xeb4 != NULL) {
                     object->field_0xeb4(object);
                     object->field_0xeb4 = NULL;
@@ -639,110 +743,6 @@ void ManageGameObjects() {
                 }
                 if (object->respawnable) {
                     object->field_0x101c = 1.0f;
-                    continue;
-                }
-            } else {
-                if (object->ai.field_0x134 != 0xff) {
-                    AISYS *system = WORLD->ai_sys;
-                    AICREATURE *creature = &system->creatures[object->ai.field_0x134];
-                    if (object->ai.reset_mode == 0) {
-                        switch (creature->activate_type) {
-                            case 0:
-                                if (Game.difficulty >= creature->activation_difficulty)
-                                    ResetAICreature(object, system);
-                                else
-                                    object->ai.reset_mode = 4;
-                                break;
-                            case 1:
-                                if (creature->activate_area == NULL) {
-                                    creature->activate_type = 0;
-                                } else {
-                                    i32 area = creature->activate_area - system->areas;
-                                    i64 mask = static_cast<i32>(1u << (area & 31));
-                                    if (player != NULL && (player->apiobj.ai_area_mask & mask) != 0) {
-                                        if (Game.difficulty < creature->activation_difficulty) {
-                                            object->ai.reset_mode = 4;
-                                        } else if (creature->count > 1 && creature->start_stagger > 0.0f &&
-                                                   object->ai.group_member_index != 0) {
-                                            object->ai.reset_mode = 1;
-                                            object->ai.spawn_delay =
-                                                static_cast<f32>(static_cast<u32>(object->ai.group_member_index)) *
-                                                creature->start_stagger;
-                                        } else {
-                                            ResetAICreature(object, system);
-                                        }
-                                    }
-                                }
-                                break;
-                            case 2:
-                                if (Game.difficulty >= creature->activation_difficulty)
-                                    AIScriptProcess(system, &object->apiobj, &object->ai, &object->ai.script_process,
-                                                    FRAMETIME);
-                                break;
-                        }
-                    } else if (object->ai.reset_mode == 1) {
-                        AIGROUP *group = object->ai.group;
-                        if (group != NULL && (!group->can_respawn))
-                            continue;
-                        if (creature->activate_type == 1) {
-                            i32 area = creature->activate_area - system->areas;
-                            i64 mask = static_cast<i32>(1u << (area & 31));
-                            if (player == NULL || (player->apiobj.ai_area_mask & mask) == 0 ||
-                                Game.difficulty < creature->activation_difficulty) {
-                                if (creature->count > 1 && (!(creature->start_stagger <= 0.0f)))
-                                    object->ai.spawn_delay =
-                                        static_cast<f32>(static_cast<u32>(object->ai.group_member_index)) *
-                                        creature->start_stagger;
-                                continue;
-                            }
-                        }
-                        object->ai.spawn_delay -= FRAMETIME;
-                        if (!(object->ai.spawn_delay <= 0.0f))
-                            continue;
-                        if (group != NULL) {
-                            AILOCATOR *locator = object->ai.locator;
-                            AILOCATOR *respawn_locator = object->ai.respawn_locator;
-                            for (i32 j = 0; j < group->member_count; ++j) {
-                                APIOBJECT *member = group->members[j];
-                                if (member != NULL) {
-                                    GameObject_s *target = member->objptr;
-                                    target->ai.spawn_delay = 0.0f;
-                                    target->ai.respawn_locator = respawn_locator;
-                                    target->ai.locator = locator;
-                                    ResetAICreature(target, WORLD->ai_sys);
-                                    group = object->ai.group;
-                                    if (group->leader == NULL)
-                                        group->leader = group->members[j];
-                                }
-                                group = object->ai.group;
-                            }
-                            group->is_in_formation = 0;
-                            object->ai.group->is_reversed = 0;
-                        } else {
-                            object->ai.spawn_delay = 0.0f;
-                            if (!(object->id != id_PKDROID)) {
-                                ResetAICreature(object, system);
-                                SpawnCreatureFromCrate(object, 3.0f, 0.0f);
-                            } else {
-                                ResetAICreature(object, WORLD->ai_sys);
-                            }
-                        }
-                    }
-                    continue;
-                }
-                if (object->ai.reset_mode == 1) {
-                    object->ai.spawn_delay -= FRAMETIME;
-                    if (object->ai.spawn_delay <= 0.0f) {
-                        object->ai.reset_mode = 2;
-                        object->ai.spawn_delay = 0.0f;
-                        object->apiobj.character = 1;
-                    }
-                    continue;
-                }
-                if (object->ai.reset_mode == 3)
-                    continue;
-                if ((object->apiobj.field_0x1f4 & 0x4000) != 0) {
-                    AIScriptProcess(WORLD->ai_sys, &object->apiobj, &object->ai, &object->ai.script_process, FRAMETIME);
                     continue;
                 }
             }
@@ -1729,7 +1729,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
             (object->apiobj.field_0x1f8 & character_flags) == character_flags) {
 
             i32 yoda_proximity = TakeOverYodaSeekDistanceHack(object, dagobah_luke, &offset);
-            f32 target = (object->field_0xe23 & 0x80) != 0 || yoda_proximity != 0 ? 1.0f : 0.0f;
+            f32 target = (object->field_0xe23 & 0x80) != 0 || yoda_proximity == 0 ? 0.0f : 1.0f;
             object->interaction_arrow_blend =
                 SeekLinearF(object->interaction_arrow_blend, target, FRAMETIME + FRAMETIME);
             if (object->apiobj.model_draw_result == 0)
@@ -1740,10 +1740,10 @@ void UpdateGameObjects(WORLDINFO_s *world) {
                 GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
                 i32 locator = data->ride_locator;
 
-                if (locator != -1 && object->apiobj.character_model->points_of_interest[locator] != NULL) {
-                    position = *reinterpret_cast<NUVEC *>(&object->joint_matrices[locator].m30);
-                } else {
+                if (!(locator != -1 && object->apiobj.character_model->points_of_interest[locator] != NULL)) {
                     position = object->apiobj.upper_position;
+                } else {
+                    position = *reinterpret_cast<NUVEC *>(&object->joint_matrices[locator].m30);
                 }
                 f32 height = object->apiobj.field_0x1e0 * 0.5f;
                 position.y += 0.21f > height ? 0.21f : height;
@@ -2762,7 +2762,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, u16 flag
             if (target->character_context != 23)
                 hit = 0;
         } else
-            hit = attacker && attacker->id == id_ATAT && target->id == id_DRAGBOMB ? -1 : 0;
+            hit = attacker && attacker->id == id_ATAT && target->id != id_DRAGBOMB ? 0 : -1;
     } else if (flags & 1) {
         // Attributed hits keep their damage.
     } else if ((flags & 2) && !target->apiobj.player_controlled && WORLD->current_level != HUB_LDATA) {
@@ -2851,7 +2851,7 @@ play_impact_sfx:
         result = 0;
         goto attacker_feedback;
     }
-    if (hit != -1 && !(target->flicker_time <= 0.0f) && (!attacker || !attacker->apiobj.player_controlled))
+    if (hit != -1 && target->flicker_time > 0.0f && (!attacker || !attacker->apiobj.player_controlled))
         return 0;
     if (!(hit > 0 && (target->apiobj.player_controlled))) {
         if (target->character_context == 45 && !Player_HasFastBuild(target))
@@ -2881,17 +2881,20 @@ play_impact_sfx:
         health = 0;
     no_impact = players_cannot_exit_speeder && target->id == id_SPEEDERBIKE && target->field_0xcc0 &&
                 target->apiobj.field_0x27c != -1;
-    if ((target->apiobj.character_data->model_flags & 0x20000000) && !ObjIsTargetSpeeder(target) && !no_impact) {
-        coins = 0;
-        if ((target->apiobj.player_controlled) && target->coinpacket && target->coinpacket->coins && BonusWinner == -1)
-            coins = LoseCoins(target, 1);
-        AddPickups(coins, 0, 0, 0, &target->apiobj.collision_position, NULL, 2.0f,
-                   attacker ? attacker->apiobj.field_0x27c : -1, 1.0f, 2000000.0f, attacker, 1, 0, false);
-        DeactivatePlayer(target, 1000000000.0f, NULL);
-        target->current_hp = target->hitpoints;
-        SetFlicker(target, 0.4f);
-        result = 0;
-        goto play_hurt_sfx;
+    if ((target->apiobj.character_data->model_flags & 0x20000000) && !ObjIsTargetSpeeder(target)) {
+        if (!no_impact) {
+            coins = 0;
+            if ((target->apiobj.player_controlled) && target->coinpacket && target->coinpacket->coins &&
+                BonusWinner == -1)
+                coins = LoseCoins(target, 1);
+            AddPickups(coins, 0, 0, 0, &target->apiobj.collision_position, NULL, 2.0f,
+                       attacker ? attacker->apiobj.field_0x27c : -1, 1.0f, 2000000.0f, attacker, 1, 0, false);
+            DeactivatePlayer(target, 1000000000.0f, NULL);
+            target->current_hp = target->hitpoints;
+            SetFlicker(target, 0.4f);
+            result = 0;
+            goto play_hurt_sfx;
+        }
     }
     if (target->apiobj.character_data->model_flags & 0x40000000)
         goto refill_hitpoints;
