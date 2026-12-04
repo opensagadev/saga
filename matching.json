@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.768456,
+    "fuzzy_match_percent": 86.77252,
     "total_code": "4722419",
-    "matched_code": "786447",
-    "matched_code_percent": 16.653479,
+    "matched_code": "786698",
+    "matched_code_percent": 16.658792,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7651,
-    "matched_functions_percent": 56.84672,
+    "matched_functions": 7652,
+    "matched_functions_percent": 56.854145,
     "total_units": 1
   },
   "text": {
@@ -63196,7 +63196,7 @@
           "address": 4777664,
           "offset": 3887696,
           "size": 308,
-          "match_percent": 81.59794
+          "match_percent": 82.670105
         },
         {
           "name": "_Z18Text_StripCommentsPcS_i",
@@ -65053,7 +65053,7 @@
           "address": 4375584,
           "offset": 3485616,
           "size": 251,
-          "match_percent": 99.81132
+          "match_percent": 100.0
         },
         {
           "name": "MenuText3DEx",
@@ -65061,7 +65061,7 @@
           "address": 4375840,
           "offset": 3485872,
           "size": 488,
-          "match_percent": 92.97591
+          "match_percent": 99.98795
         },
         {
           "name": "_Z23APIMenuDrawMemCardSlotsP6MENU_sf",
@@ -65261,7 +65261,7 @@
           "address": 4391712,
           "offset": 3501744,
           "size": 2088,
-          "match_percent": 95.45098
+          "match_percent": 96.29848
         },
         {
           "name": "DrawMenuEntry",
@@ -65421,7 +65421,7 @@
           "address": 4397488,
           "offset": 3507520,
           "size": 515,
-          "match_percent": 78.83908
+          "match_percent": 99.97701
         },
         {
           "name": "SmartTextSetFWNMode",
@@ -67054,7 +67054,7 @@
           "address": 2378448,
           "offset": 1488480,
           "size": 570,
-          "match_percent": 95.21384
+          "match_percent": 99.99371
         },
         {
           "name": "_Z16LoadShelfSplinesv",
