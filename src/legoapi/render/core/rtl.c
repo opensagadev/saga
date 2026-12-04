@@ -30,6 +30,7 @@
 #include "gameapi/edtools/edtoolsall.h"
 #include "legoapi/render/light/lighting.h"
 #include "nu2api/nu3d/nu3d_includes.h"
+#include "nu2api/numath/nuvu0.h"
 
 struct rtl_s;
 
@@ -1583,12 +1584,12 @@ static void RefreshUI() {
                 break;
             case 3:
                 eduiMenuHighlight(type_menu, pointflicker_item);
-                flicker_item->data_ptr = flicker_menu;
+                flicker_item->data = (i32)flicker_menu;
                 flicker_item->disabled = 0;
                 break;
             case 6:
                 eduiMenuHighlight(type_menu, pointblend_item);
-                flicker_item->data_ptr = flicker_menu;
+                flicker_item->data = (i32)flicker_menu;
                 flicker_item->disabled = 0;
                 break;
             case 4:
@@ -1602,7 +1603,7 @@ static void RefreshUI() {
                 break;
             case 8:
                 eduiMenuHighlight(type_menu, jonflicker_item);
-                flicker_item->data_ptr = jonflicker_menu;
+                flicker_item->data = (i32)jonflicker_menu;
                 flicker_item->disabled = 0;
                 break;
             default:
@@ -3611,14 +3612,14 @@ static void edrtlRndrLine3d(nuvtx_tc1_s *vertices, numtl_s *, numtx_s *matrix) {
     NUMTX *transform;
     NUVEC start;
     NUVEC end;
-    NUMTX_ALIGNED16 aligned;
+    NUMTXVU0 aligned;
 
     start = vertices[0].position;
     end = vertices[1].position;
     if (matrix != NULL) {
         if ((reinterpret_cast<usize>(matrix) & 0xf) != 0) {
-            aligned = *reinterpret_cast<NUMTX *>(matrix);
-            transform = &aligned;
+            aligned.mtx = *reinterpret_cast<NUMTX *>(matrix);
+            transform = &aligned.mtx;
         } else {
             transform = reinterpret_cast<NUMTX *>(matrix);
         }

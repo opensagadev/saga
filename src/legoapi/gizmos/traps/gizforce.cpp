@@ -54,6 +54,7 @@ u32 GizForce_TotalScore(void *world) {
 #include "nu2api/nufile/nufpar.h"
 
 #include <string.h>
+#include "nu2api/numath/nuvu0.h"
 
 i32 force_gizmotype_id = -1;
 
@@ -552,9 +553,12 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
                     NuSpecialGetRadius(&object->special, &centre, &radius);
                     radius = 1.2f * force_horizontal_range * radius;
                     NuVecMtxTransformVU0(&centre, &centre, NuSpecialGetDrawMtx(&object->special));
-                    glow_offset = {0.0f, 0.0f, 0.0f};
+                    glow_offset.x = 0.0f;
                     if (radius != 0.0f)
                         glow_offset.y = qrand() / (65535.0f / (0.5f * radius) + 1.0f);
+                    else
+                        glow_offset.y = 0.0f;
+                    glow_offset.z = 0.0f;
                     NuVecRotateZ(&glow_offset, &glow_offset, qrand());
                     NuVecRotateY(&glow_offset, &glow_offset, qrand() & 0xffff);
                     NuVecAdd(&centre, &centre, &glow_offset);
@@ -572,9 +576,12 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
                 radius = 0.0f;
                 GameAnimSet_GetCentreAndRadius(force->anim_set, &centre, &radius, 2, 1, 1);
                 radius = 1.2f * force->horizontal_range * radius;
-                glow_offset = {0.0f, 0.0f, 0.0f};
+                glow_offset.x = 0.0f;
                 if (radius != 0.0f)
                     glow_offset.y = qrand() / (65535.0f / (0.5f * radius) + 1.0f);
+                else
+                    glow_offset.y = 0.0f;
+                glow_offset.z = 0.0f;
                 NuVecRotateZ(&glow_offset, &glow_offset, qrand());
                 NuVecRotateY(&glow_offset, &glow_offset, qrand() & 0xffff);
                 NuVecAdd(&centre, &centre, &glow_offset);
@@ -634,13 +641,13 @@ static void GizForces_Draw(void *world_ptr, void *data, float) {
             NUMTX *draw_matrix = NuSpecialGetDrawMtx(&anim_object->special);
             NuSpecialDrawAt(&force->along_socket, draw_matrix);
             if ((force->config_flags & GIZFORCE_CONFIG_DRAW_REFLECTION) != 0) {
-                NUMTX reflection_matrix;
+                NUMTXVU0 reflection_matrix;
                 if (MatrixReflection(draw_matrix, 2, draw_matrix->m31 + force->vertical_range,
-                                     WORLD->current_level->unknown_0cc, &reflection_matrix) == 0) {
+                                     WORLD->current_level->unknown_0cc, &reflection_matrix.mtx) == 0) {
                     continue;
                 }
                 NuRndrStartReflectionRender(0);
-                NuSpecialDrawAt(&force->along_socket, &reflection_matrix);
+                NuSpecialDrawAt(&force->along_socket, &reflection_matrix.mtx);
                 NuRndrEndReflectionRender();
             }
         }

@@ -95,6 +95,7 @@
 #include "gameapi/edtools/edgra.h"
 #include "nu2api/nucore/numemory.h"
 #include "nu2api/numath/nuvec4.h"
+#include "nu2api/numath/nuvu0.h"
 #include <limits.h>
 #include "legoapi/gizmo/base/gizactions.h"
 #include "nu2api/numusic/sfx.h"
@@ -314,28 +315,29 @@ static void Asteroid_AddParts(GIZMOBLOWUP_s *blowup) {
             continue;
         }
 
-        NUANGVEC rotation = {qrand(), qrand(), qrand()};
-        NUMTX matrix;
-        NuMtxSetRotateXYZVU0(&matrix, &rotation);
-        NuMtxTranslate(&matrix, &blowup->position);
-
         NUVEC velocity;
-        velocity.x = 0.0f;
-        velocity.y = 0.0f;
+        NUVEC centre;
+        NUANGVEC rotation;
+        rotation.z = qrand();
+        rotation.y = qrand();
+        rotation.x = qrand();
+        NUMTXVU0 matrix;
+        NuMtxSetRotateXYZVU0(&matrix.mtx, &rotation);
+        NuMtxTranslate(&matrix.mtx, &blowup->position);
+
+        velocity.x = velocity.y = 0.0f;
         velocity.z = static_cast<f32>(qrand()) * (1.0f / 65535.0f) * 3.0f + 2.0f;
         NuVecRotateY(&velocity, &velocity, qrand());
 
         ADDPART_s params = Default_ADDPART;
-        params.matrix = &matrix;
+        params.matrix = &matrix.mtx;
         params.velocity = &velocity;
-        NUVEC centre;
         NuSpecialGetRadius(special, &centre, &params.field_14);
         params.field_18 = params.field_14;
         params.gravity = 0.0f;
         params.special = special;
-        if (index != 0) {
-            params.flags = 0x8000193;
-        } else {
+        params.flags = 0x8000193;
+        if (index == 0) {
             params.flags = 0x800019b;
         }
         params.time_step = FRAMETIME;
@@ -454,10 +456,10 @@ static void DrawFalconSpotLights(GameObject_s *object) {
     if (static_cast<u8>(object->apiobj.field_0x27c) > 1 || object->id != id_MILLENNIUMFALCON ||
         WORLD->lev_objs[0x127].active == 0)
         return;
-    NUMTX matrix;
+    NUMTXVU0 matrix;
     if (object->apiobj.character_model->points_of_interest[4] != NULL) {
-        matrix = object->joint_matrices[4];
-        NuSpecialDrawAt(&WORLD->lev_objs[0x127].special, &matrix);
+        matrix.mtx = object->joint_matrices[4];
+        NuSpecialDrawAt(&WORLD->lev_objs[0x127].special, &matrix.mtx);
     }
     spotLightA_yrot[object->apiobj.field_0x27c] += FRAMETIME / 5.0f;
     if (spotLightA_yrot[object->apiobj.field_0x27c] > 1.0f)
@@ -466,8 +468,8 @@ static void DrawFalconSpotLights(GameObject_s *object) {
     if (spotLightA_zrot[object->apiobj.field_0x27c] > 1.0f)
         spotLightA_zrot[object->apiobj.field_0x27c] -= 1.0f;
     if (object->apiobj.character_model->points_of_interest[5] != NULL) {
-        matrix = object->joint_matrices[5];
-        NuSpecialDrawAt(&WORLD->lev_objs[0x127].special, &matrix);
+        matrix.mtx = object->joint_matrices[5];
+        NuSpecialDrawAt(&WORLD->lev_objs[0x127].special, &matrix.mtx);
     }
     spotLightB_yrot[object->apiobj.field_0x27c] += FRAMETIME / 5.0f;
     if (spotLightB_yrot[object->apiobj.field_0x27c] > 1.0f)
@@ -869,16 +871,17 @@ void AsteroidChaseC_Update(WORLDINFO_s *) {
 
     mtxOrig = NuSpecialGetMtx(&finalAsteroid.special);
     if (mtxOrig != NULL) {
-        NUMTX matrix = *mtxOrig;
+        NUMTXVU0 matrix;
+        matrix.mtx = *mtxOrig;
         NUVEC position;
-        NuMtxGetTranslation(&matrix, &position);
-        NuMtxRotateY(&matrix, finalAsteroid.rotation_y);
-        NuMtxPreRotateX(&matrix, finalAsteroid.rotation_x);
-        NuMtxPreRotateY(&matrix, finalAsteroid.rotation_z);
-        matrix.m30 = position.x;
-        matrix.m31 = position.y;
-        matrix.m32 = position.z;
-        NuSpecialSetDrawMtx(&finalAsteroid.special, &matrix);
+        NuMtxGetTranslation(&matrix.mtx, &position);
+        NuMtxRotateY(&matrix.mtx, finalAsteroid.rotation_y);
+        NuMtxPreRotateX(&matrix.mtx, finalAsteroid.rotation_x);
+        NuMtxPreRotateY(&matrix.mtx, finalAsteroid.rotation_z);
+        matrix.mtx.m30 = position.x;
+        matrix.mtx.m31 = position.y;
+        matrix.mtx.m32 = position.z;
+        NuSpecialSetDrawMtx(&finalAsteroid.special, &matrix.mtx);
         NuSpecialUpdate(&finalAsteroid.special);
     }
 

@@ -218,7 +218,7 @@ void Tag_NewTransfer(GameObject_s *source, GameObject_s *target) {
 }
 
 void Tag_UpdateTransfers(i32 effect0, i32 effect1, i32 count) {
-    NUVEC_ALIGNED16 position;
+    NUVEC position;
     if (Player[0] == NULL) {
         Tag_Transfer[0].time = Tag_TransferResetTimer;
         goto second_player;

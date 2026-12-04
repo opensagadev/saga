@@ -112,9 +112,6 @@
 #include <ctype.h>
 #include <limits.h>
 
-typedef f32 BezierVec4 __attribute__((vector_size(16)));
-typedef f32 BezierVec4Unaligned __attribute__((vector_size(16), aligned(4)));
-
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
 

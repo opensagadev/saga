@@ -148,8 +148,6 @@ struct nuvec_s;
 
 struct EDCREATURE_s;
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
-
 extern "C" {
     extern i16 id_LANDSPEEDER;
 }

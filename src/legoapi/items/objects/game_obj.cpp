@@ -269,7 +269,7 @@ static void SpeederPart_Update(PART_s *part) {
     NUVEC previous_position;
     NUVEC position;
     NUVEC velocity;
-    NUMTX_ALIGNED16 matrix;
+    NUMTX matrix;
     if (bike->spline_position.spline != NULL) {
         previous_position = bike->spline_position.position;
         MoveSplinePosition(&bike->spline_position, distance);
@@ -1136,7 +1136,7 @@ void PlayerTakeHit(GameObject_s *object, GameObject_s *attacker) {
 static inline i32 AnimIsLooped(GameObject_s *object, i32 animation) {
     CHARACTERMODEL_s *model = object->apiobj.character_model;
     return model->model_data_b[animation] != NULL &&
-           (static_cast<CHARACTERANIM_s *>(model->model_data_a[animation])->flags & 2) != 0;
+           (static_cast<ANIMLIST_s *>(model->model_data_a[animation])->flags & 2) != 0;
 }
 
 i32 StunGameObject(GameObject_s *object, GameObject_s *attacker, float duration, i32 flags) {
@@ -1236,7 +1236,7 @@ i32 DeactivatePlayer(GameObject_s *object, f32 duration, GameObject_s *source) {
         duration = 4.0f;
         object->context_animation = 0x62;
     } else if (object->apiobj.character_model->model_data_b[0x81] != NULL &&
-               (static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[0x81])->flags & 2) == 0) {
+               (static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[0x81])->flags & 2) == 0) {
         object->context_animation = 0x81;
     } else {
         object->context_animation = object->apiobj.character_model->model_data_b[0x41] != NULL ? 0x41 : 1;
@@ -2066,7 +2066,7 @@ void KillParts(GameObject_s *object, i32 animation, i32 excluded_layer, i32 mode
         layers &= ~(1u << excluded_layer);
 
     // Retail realigns this frame with `and esp, -32` for the joint matrices.
-    NUMTX_ALIGNED32 joint_matrices[256];
+    NUMTX joint_matrices[256];
     i16 render_indices[32];
     CHARACTERMODEL_s *model = object->apiobj.character_model;
     EvalModelAnim(model, &object->apiobj.anim_packet, &object->apiobj.field_0xb8, joint_matrices, NULL, NULL, NULL,

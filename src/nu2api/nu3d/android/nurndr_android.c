@@ -68,14 +68,13 @@ static inline usize ptrToUsize(const void *p) {
     return reinterpret_cast<usize>(p);
 }
 
-__attribute__((weak)) GLenum NuIOS_PlatformVertexAttributeType(GLenum type) {
-    return type;
-}
-
-__attribute__((weak)) isize NuIOS_PlatformPrepareImmediateVertexData(isize data_address, usize) {
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-    return data_address;
-}
+#if !defined(__ANDROID__)
+// Port hooks for the host builds; each host platform layer defines them.
+GLenum NuIOS_PlatformVertexAttributeType(GLenum type);
+#ifdef __EMSCRIPTEN__
+isize NuIOS_PlatformPrepareImmediateVertexData(isize data_address, usize data_size);
+#endif
+#endif
 
 // ---------------------------------------------------------------------------
 extern "C" {

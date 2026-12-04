@@ -445,30 +445,15 @@ void TextRegisterPulseTimerFn(f32 (*fn)(f32));
 // Original translation unit reconstructed from the reference address map.
 // Functions are defined in original address order.
 
-static i32 IsTextBreak(unsigned char *text, i32 index) {
+static bool IsTrailingPunctuation(u8 ch);
+
+static bool IsTextBreak(unsigned char *text, i32 index) {
     const u8 ch = text[index];
-    if (ch == ' ') {
-        const u8 next = text[index + 1];
-        if (next == '?')
-            return 0;
-        if (next == '!')
-            return 0;
-        if (next == ';')
-            return 0;
-        if (next == ':')
-            return 0;
-        return 1;
-    }
-    if (ch == '.') {
-        if (text[index + 1] == '.') {
-            return 0;
-        }
-        return 1;
-    }
-    if (ch == ',' || ch == '-') {
-        return 1;
-    }
-    return 0;
+    if (ch == ' ')
+        return !IsTrailingPunctuation(text[index + 1]);
+    if (ch == '.')
+        return text[index + 1] != '.';
+    return ch == ',' || ch == '-';
 }
 
 
@@ -2904,17 +2889,9 @@ i32 FindNextBreak(unsigned char *text, i32 index) {
     while (static_cast<u8>(text[index] - 0x80) <= 0x3f)
         --index;
 
-    u8 ch = text[index];
-    if (ch == ' ') {
-        u8 next = text[index + 1];
-        if (next != '?' && next != '!' && next != ';' && next != ':')
-            return index;
-    } else if (ch == '.') {
-        if (text[index + 1] != '.')
-            return index;
-    } else if (static_cast<u8>(ch - ',') <= 1) {
+    if ((text[index] == ' ' && !IsTrailingPunctuation(text[index + 1])) ||
+        (text[index] == '.' && text[index + 1] != '.') || (text[index] == ',' || text[index] == '-'))
         return index;
-    }
 
     i32 count = 20;
     do {
@@ -2923,16 +2900,9 @@ i32 FindNextBreak(unsigned char *text, i32 index) {
             return length;
         while (static_cast<u8>(text[index] - 0x80) <= 0x3f)
             ++index;
-        ch = text[index];
-        if (ch == ' ') {
-            if (!IsTrailingPunctuation(text[index + 1]))
-                return index;
-        } else if (ch == '.') {
-            if (text[index + 1] != '.')
-                return index;
-        } else if (static_cast<u8>(ch - ',') <= 1) {
+        if ((text[index] == ' ' && !IsTrailingPunctuation(text[index + 1])) ||
+            (text[index] == '.' && text[index + 1] != '.') || (text[index] == ',' || text[index] == '-'))
             return index;
-        }
     } while (--count != 0);
 
     if (text[index] == '~') {
