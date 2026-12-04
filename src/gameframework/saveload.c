@@ -22,6 +22,7 @@
 
 #endif
 
+i32 iconbuff;
 i32 saveload_status;
 i32 saveload_error;
 i32 saveload_autosave = -1;
@@ -213,6 +214,7 @@ i32 PCSaveSlot(i32 slot, void *extradata, i32 extradataSize, u32 hash) {
 }
 
 static i32 statuswait;
+static i32 iconsize;
 static NUTIME savetimer;
 i32 saveload_autosavedisabled;
 i32 saveload_data;

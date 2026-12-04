@@ -61,6 +61,7 @@ char *partdebris_name[64] = {
 // Render / compatibility options
 // ------------------------------------------------------------------------
 u8 g_forceSysMemVbs = 0;
+i32 g_dumpParticleDrawCalls;
 i32 LEGOCAMMODE_DOORCUT = -1;
 i32 LEGOCAMMODE_OBSTACLE = -1;
 
@@ -618,6 +619,7 @@ i32 g_introState = 1;
 i32 nurndr_tritot_this_frame = 0;
 volatile i32 nuvideo_global_vbcnt = 0;
 i32 reset_load = 1;
+i32 ripplemtl;
 ripple_set_s *ripples = NULL;
 i32 ShadowMode = 0;
 
