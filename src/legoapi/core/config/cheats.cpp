@@ -413,7 +413,7 @@ void Cheats_SetFlags() {
         f32 powerup_time = Cheat_PowerUpTime;
         i32 vehicle_area = VehicleArea;
         for (i32 i = 0; i < count; i++) {
-            if (cheats[i].enabled || (ONEPLAYERPOWERUPS == 0 && powerup_time > 0.0009765625f &&
+            if (cheats[i].enabled || (ONEPLAYERPOWERUPS == 0 && powerup_time > 0.0f &&
                                       (cheats[i].flag & (vehicle_area ? 0x20000 : 0x10000)))) {
                 flags |= cheats[i].flag;
             }
@@ -536,15 +536,15 @@ i32 Cheat_PowerUpActive(i32 index) {
     if (ONEPLAYERPOWERUPS != 0) {
         if (static_cast<u32>(index) <= 1) {
             for (i32 i = 0; i < 2; ++i) {
-                if (Player[i] != NULL && Player[i]->field_0xdec > 0.0009765625f &&
-                    Player[i]->apiobj.field_0x27c == index) {
+                if (Player[i] != NULL && Player[i]->field_0xdec > 0.0f && Player[i]->apiobj.field_0x27c == index) {
                     return 1;
                 }
             }
         }
-        return 0;
+    } else if (Cheat_PowerUpTime > 0.0f) {
+        return 1;
     }
-    return Cheat_PowerUpTime > 0.0009765625f;
+    return 0;
 }
 
 void Cheats_Reset() {
