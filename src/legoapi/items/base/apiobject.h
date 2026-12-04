@@ -279,10 +279,7 @@ typedef struct AIPACKET_s {
     f32 movement_parameter;                      // 0x1c0
     u8 pad_1c4[0x1c8 - 0x1c4];
     AIPATHINFO fallback_path_info; // 0x1c8
-    union {
-        u32 frame_flags; // 0x1e0
-        NUVEC *movement_look_target;
-    };
+    NUVEC *movement_look_target; // 0x1e0
     union {
         u8 movement_flags; // 0x1e4
         u8 field_0x1e4;
