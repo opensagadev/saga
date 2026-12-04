@@ -2343,11 +2343,11 @@ extern "C" {
         i32 bar_height = width / 8;
         f32 red, green, blue;
         HSV2RGB(picker->hue, 1.0f, picker->value, &red, &green, &blue);
-        i32 full = (static_cast<i32>(blue * 255.0f) << 16) + (static_cast<i32>(green * 255.0f) << 8) +
-                   static_cast<i32>(red * 255.0f) + static_cast<i32>(0x80000000u);
+        i32 full = static_cast<i32>(red * 255.0f) + (static_cast<i32>(green * 255.0f) << 8) +
+                   (static_cast<i32>(blue * 255.0f) << 16) + static_cast<i32>(0x80000000u);
         HSV2RGB(picker->hue, 0.0f, picker->value, &red, &green, &blue);
-        i32 grey = (static_cast<i32>(blue * 255.0f) << 16) + (static_cast<i32>(green * 255.0f) << 8) +
-                   static_cast<i32>(red * 255.0f) + static_cast<i32>(0x80000000u);
+        i32 grey = static_cast<i32>(red * 255.0f) + (static_cast<i32>(green * 255.0f) << 8) +
+                   (static_cast<i32>(blue * 255.0f) << 16) + static_cast<i32>(0x80000000u);
         i32 colours[4] = {grey, full, grey, full};
         i32 saturation_y = y + main_height;
         i32 left = static_cast<i32>(0.0f * (width << 4));
@@ -2366,8 +2366,8 @@ extern "C" {
             }
         }
         HSV2RGB(picker->hue, picker->saturation, picker->value, &red, &green, &blue);
-        i32 selected = (static_cast<i32>(blue * 255.0f) << 16) + (static_cast<i32>(green * 255.0f) << 8) +
-                       static_cast<i32>(red * 255.0f) + static_cast<i32>(0x80000000u);
+        i32 selected = static_cast<i32>(red * 255.0f) + (static_cast<i32>(green * 255.0f) << 8) +
+                       (static_cast<i32>(blue * 255.0f) << 16) + static_cast<i32>(0x80000000u);
         for (i32 i = 0; i < 4; ++i)
             colours[i] = selected;
         eduiDrawGradRect((x << 4) + left, (saturation_y + bar_height) << 3, right - left, bar_height << 3, colours,
