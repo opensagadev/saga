@@ -13853,7 +13853,7 @@ extern "C" {
         }
 
         i16 candidate_count = 0;
-        for (i32 room_index = 0; room_index < scene->num_rooms; ++room_index) {
+        for (i16 room_index = 0; room_index < scene->num_rooms; ++room_index) {
             NUROOM *room = &scene->rooms[room_index];
             f32 plane_distance = 0.0f;
             NUPLANE *plane = room->planes;
@@ -13864,11 +13864,6 @@ extern "C" {
                 }
             }
             if (!(plane_distance <= 0.0f)) {
-                continue;
-            }
-
-            // Later matches do not change the selected pair; avoid overflowing the candidate slots.
-            if (candidate_count >= 3) {
                 continue;
             }
 
@@ -13885,6 +13880,8 @@ extern "C" {
                 continue;
             }
 
+            // ORIG_BUG: once three rooms have matched, further matches keep writing
+            // past the end of `candidates`.
             candidates[candidate_count++] = static_cast<i16>(room_index);
             if (candidate_count != 2) {
                 continue;
