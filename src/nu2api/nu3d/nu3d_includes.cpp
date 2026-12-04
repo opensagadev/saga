@@ -1420,7 +1420,7 @@ static inline void SkipAni4V4Curve(u16 type, u8 *&keys, ani3_scalemin_s *&scale_
 static inline f32 DecodeAni4Quat3Scalar(const ani3_animheader_s *anim, i32 key_stride, const u16 *constants, u16 type,
                                         u32 quarter, f32 fraction, u8 *&keys, ani3_scalemin_s *&scale_min) {
     if (type != 6) {
-        const u32 constant = constants[type - 16];
+        const u32 constant = constants[type];
         return static_cast<f32>(constant) * anim->scale + anim->minimum;
     }
 
@@ -1494,7 +1494,7 @@ DecodeAni4Quat3PairInline(const ani3_animheader_s *anim, i32 key_stride, const u
         return;
     }
 
-    first = second = static_cast<f32>(static_cast<u32>(constants[type - 16])) * anim->scale + anim->minimum;
+    first = second = static_cast<f32>(static_cast<u32>(constants[type])) * anim->scale + anim->minimum;
 }
 
 static inline void DecodeAni4Quat3WPair(const ani3_animheader_s *anim, i32 key_stride, const u16 *constants, u16 type,
@@ -1535,7 +1535,7 @@ static inline void DecodeAni4Quat3WPair(const ani3_animheader_s *anim, i32 key_s
         return;
     }
 
-    first = second = static_cast<f32>(static_cast<u32>(constants[type - 16])) * anim->scale + anim->minimum;
+    first = second = static_cast<f32>(static_cast<u32>(constants[type])) * anim->scale + anim->minimum;
 }
 
 static inline void
@@ -1568,7 +1568,7 @@ DecodeAni4BlendQuat3WPair(const ani3_animheader_s *anim, i32 key_stride, const u
         ++scale_min;
         return;
     }
-    first = second = static_cast<f32>(static_cast<u32>(constants[type - 16])) * anim->scale + anim->minimum;
+    first = second = static_cast<f32>(static_cast<u32>(constants[type])) * anim->scale + anim->minimum;
 }
 
 // Euler curves interpolate quaternion endpoints, not interpolated Euler angles.
@@ -1593,7 +1593,7 @@ static void DecodeAni4EulerPair(const ani3_animheader_s *anim, i32 key_stride, c
         keys += 4;
         ++scale_min;
     } else {
-        first = second = static_cast<f32>(static_cast<u32>(constants[type - 16])) * anim->scale + anim->minimum;
+        first = second = static_cast<f32>(static_cast<u32>(constants[type])) * anim->scale + anim->minimum;
     }
 }
 
@@ -6867,7 +6867,7 @@ i32 ANI_SimpleAni3PlayerV4Joint_Quat3(ani3_animheader_s *anim, f32 frame, nuanim
     nuanimbuffjoint_s *joint = buffer->joints;
     const u16 *curve_types = anim->curve_types;
     ani3_scalemin_s *scale_min = anim->scale_min;
-    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants);
+    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants) - 16;
     u8 *keys = anim->keys + key_offset;
     i32 count = joint_count < anim->node_count ? joint_count : anim->node_count;
     u8 *joint_flags = buffer->joint_flags + first_joint;
@@ -6914,7 +6914,7 @@ i32 ANI_SimpleAni3PlayerV4Joint_Quat3(ani3_animheader_s *anim, f32 frame, nuanim
                 for (i32 component = 0; component < 3; ++component) {
                     const u16 type = *curve_types++;
                     if (type != 6) {
-                        const u32 constant = constants[type - 16];
+                        const u32 constant = constants[type];
                         output[component] = static_cast<f32>(constant) * anim->scale + anim->minimum;
                     } else {
                         const u32 first_word = *reinterpret_cast<const u32 *>(keys);
@@ -7000,7 +7000,7 @@ i32 ANI_SimpleAni3PlayerV4Joint_Quat3W(ani3_animheader_s *anim, f32 frame, nuani
         quarter = static_cast<u32>(whole_key) & 3;
         key_offset = (whole_key / 4) * anim->key_stride;
     }
-    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants);
+    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants) - 16;
     ani3_scalemin_s *scale_min = anim->scale_min;
     u8 *keys = anim->keys + key_offset;
     nuanimbuffjoint_s *joint = buffer->joints;
@@ -7042,7 +7042,7 @@ i32 ANI_SimpleAni3PlayerV4Joint_Quat3W(ani3_animheader_s *anim, f32 frame, nuani
                 for (i32 component = 0; component < 3; ++component) {
                     const u16 type = *curve_types++;
                     if (type != 6) {
-                        const u32 constant = constants[type - 16];
+                        const u32 constant = constants[type];
                         output[component] = static_cast<f32>(constant) * anim->scale + anim->minimum;
                     } else {
                         const u32 first_word = *reinterpret_cast<const u32 *>(keys);
@@ -7097,7 +7097,7 @@ static void DecodeAni4EulerRotation(const ani3_animheader_s *anim, i32 key_strid
         const u16 type = curve_types[component];
         if (type != 6) {
             first_angles[component] = second_angles[component] =
-                static_cast<f32>(static_cast<u32>(constants[type - 16])) * anim->scale + anim->minimum;
+                static_cast<f32>(static_cast<u32>(constants[type])) * anim->scale + anim->minimum;
             ++constant_count;
         } else {
             const u32 first_word = *reinterpret_cast<const u32 *>(keys);
@@ -7184,7 +7184,7 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_EulerQuat(ani3_animheader_s *anim, f3
     nuanimbuffjoint_s *joint = buffer->joints;
     const u16 *curve_types = anim->curve_types;
     ani3_scalemin_s *scale_min = anim->scale_min;
-    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants);
+    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants) - 16;
     u8 *keys = anim->keys + key_offset;
     i32 count = joint_count < anim->node_count ? joint_count : anim->node_count;
     const u8 *first_flags = node_flags + first_joint;
@@ -7226,7 +7226,7 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_EulerQuat(ani3_animheader_s *anim, f3
                 for (i32 component = 0; component < 3; ++component) {
                     const u16 type = curve_types[component];
                     if (type != 6) {
-                        const u32 constant = constants[type - 16];
+                        const u32 constant = constants[type];
                         output[component] = static_cast<f32>(constant) * anim->scale + anim->minimum;
                     } else {
                         const u32 first_word = *reinterpret_cast<const u32 *>(keys);
@@ -7312,7 +7312,7 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint(ani3_animheader_s *anim, f32 frame, n
     nuanimbuffjoint_s *joint = buffer->joints;
     const u16 *curve_types = anim->curve_types;
     ani3_scalemin_s *scale_min = anim->scale_min;
-    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants);
+    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants) - 16;
     u8 *keys = anim->keys + key_offset;
     const i32 decode_count = joint_count <= anim->node_count ? joint_count : anim->node_count;
     const u8 *first_flags = node_flags + first_joint;
@@ -7357,7 +7357,7 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint(ani3_animheader_s *anim, f32 frame, n
                 for (i32 component = 0; component < 3; ++component) {
                     const u16 type = group_types[component];
                     if (type != 6) {
-                        const u32 constant = constants[type - 16];
+                        const u32 constant = constants[type];
                         group_values[component] = static_cast<f32>(constant) * anim->scale + anim->minimum;
                     } else {
                         const u32 first_word = *reinterpret_cast<const u32 *>(keys);
@@ -7434,7 +7434,7 @@ static void DecodeAni4BlendQuat3Rotation(const ani3_animheader_s *anim, i32 key_
             ++scale_min;
         } else {
             first_values[component] = second_values[component] =
-                static_cast<f32>(static_cast<u32>(constants[type - 16])) * anim->scale + anim->minimum;
+                static_cast<f32>(static_cast<u32>(constants[type])) * anim->scale + anim->minimum;
         }
     }
     first.w = NuFsqrt(1.0f - (first.x * first.x + first.y * first.y + first.z * first.z));
@@ -7467,7 +7467,7 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3(ani3_animheader_s *anim, f32 frame, 
     const f32 fraction = key - static_cast<f32>(whole);
     const i32 key_stride = anim->key_stride;
     const u32 quarter = static_cast<u32>(whole) & 3;
-    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants);
+    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants) - 16;
     ani3_scalemin_s *scale_min = anim->scale_min;
     u8 *keys = anim->keys + (whole / 4) * key_stride;
     const i32 count = joint_count < anim->node_count ? joint_count : anim->node_count;
@@ -7535,7 +7535,7 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3(ani3_animheader_s *anim, f32 frame, 
                     const u16 type = curve_types[component];
                     f32 sampled;
                     if (type != 6) {
-                        const u32 constant = constants[type - 16];
+                        const u32 constant = constants[type];
                         sampled = static_cast<f32>(constant) * anim->scale + anim->minimum;
                     } else {
                         const u32 first_word = *reinterpret_cast<const u32 *>(keys);
@@ -7618,7 +7618,7 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3W(ani3_animheader_s *anim, f32 frame,
     const u16 *curve_types = anim->curve_types;
     const i32 key_stride = anim->key_stride;
     u8 *keys = anim->keys + (whole / 4) * key_stride;
-    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants);
+    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants) - 16;
     const i32 count = joint_count < anim->node_count ? joint_count : anim->node_count;
     nuanimbuffjoint_s *joint = buffer->joints;
     u8 *joint_flags = buffer->joint_flags + first_joint;
@@ -7685,7 +7685,7 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3W(ani3_animheader_s *anim, f32 frame,
                     const u16 type = curve_types[component];
                     f32 sampled;
                     if (type != 6) {
-                        const u32 constant = constants[type - 16];
+                        const u32 constant = constants[type];
                         sampled = static_cast<f32>(constant) * anim->scale + anim->minimum;
                     } else {
                         const u32 first_word = *reinterpret_cast<const u32 *>(keys);
@@ -7782,7 +7782,7 @@ extern "C" {
         const i32 whole = static_cast<i32>(key);
         const u32 quarter = static_cast<u32>(whole) & 3;
         const f32 fraction = key - static_cast<f32>(whole);
-        const u16 *constants = reinterpret_cast<const u16 *>(anim->constants);
+        const u16 *constants = reinterpret_cast<const u16 *>(anim->constants) - 16;
         const u16 *curve_types = anim->curve_types;
         u8 *keys = anim->keys + (whole / 4) * key_stride;
         u8 *joint_flags = buffer->joint_flags + first_joint;
@@ -7844,7 +7844,7 @@ extern "C" {
                         const u16 type = curve_types[component];
                         f32 decoded;
                         if (type != 6) {
-                            const u32 constant = constants[type - 16];
+                            const u32 constant = constants[type];
                             decoded = static_cast<f32>(constant) * anim->scale + anim->minimum;
                         } else {
                             const u32 first_word = *reinterpret_cast<const u32 *>(keys);
@@ -7929,7 +7929,7 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
     const u32 quarter = static_cast<u32>(whole_key) & 3;
     const f32 fraction = key - static_cast<f32>(whole_key);
     const u16 *curve_types = anim->curve_types;
-    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants);
+    const u16 *constants = reinterpret_cast<const u16 *>(anim->constants) - 16;
     u8 *keys = anim->keys + (whole_key / 4) * key_stride;
     const i32 decode_count = joint_count <= anim->node_count ? joint_count : anim->node_count;
     root_translation = first_joint == 0 ? root_translation : NULL;
