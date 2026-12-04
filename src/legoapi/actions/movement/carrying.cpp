@@ -368,13 +368,13 @@ static void SuperCarry_PutDownInPlug(GameObject_s *object) {
     blowup->state_flags |= 1;
     f32 distance;
     PLUG *plug = Plug_FindNearest(WORLD->plug_sys, &object->carried_object_drop_position, &distance, 1);
-    if (plug != NULL && distance < 0.5625f) {
+    if (!(plug != NULL && distance < 0.5625f)) {
+        SuperCarry_Throw(object, 2);
+    } else {
         Plug_MakeDrawMtx(plug, &blowup->transform);
         plug->plugged = 1;
         blowup->state_flags &= static_cast<u8>(~0x80);
         blowup->field_0x9f |= 0x10;
-    } else {
-        SuperCarry_Throw(object, 2);
     }
 }
 
