@@ -10969,63 +10969,64 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
 
     void **NuHGobjEvalDwaBlend(i32 render_count, i16 *render_indices, void *animation_a, f32 frame_a, void *animation_b,
                                f32 frame_b, f32 blend) {
-        if ((animation_a == NULL && animation_b == NULL) || render_count == 0)
-            return NULL;
-        nuanimtime_s time_a;
-        nuanimtime_s time_b;
-        if (animation_a != NULL)
-            NuAnimDataCalcTime(animation_a, frame_a, &time_a);
-        if (animation_b != NULL)
-            NuAnimDataCalcTime(animation_b, frame_b, &time_b);
-        f32 **weights_by_render;
-        if (render_indices != NULL) {
-            weights_by_render = NuRndrCreateBlendShapeDWAPointers(render_count);
-            memset(weights_by_render, 0, (static_cast<usize>(render_count) * sizeof(void *) + 15) >> 4);
-        } else {
-            weights_by_render = NuRndrCreateBlendShapeDWAPointers(1);
-            memset(weights_by_render, 0, 1);
-            render_count = 1;
-        }
-        if (weights_by_render == NULL)
-            return NULL;
-        for (i32 render = 0; render < render_count; ++render) {
-            i32 node = render_indices == NULL ? 0 : render_indices[render];
-            if (node < 0)
-                continue;
-            i32 count_a = 0;
-            if (animation_a != NULL) {
-                NuLegacyDwaChunk *chunk = NuLegacyDwaGetChunk(animation_a, time_a.chunk);
-                if (node < chunk->node_count && chunk->curve_sets[node])
-                    count_a = static_cast<i8>(chunk->curve_sets[node]->curve_count);
+        if (!(animation_a == NULL && animation_b == NULL) && render_count != 0) {
+            nuanimtime_s time_a;
+            nuanimtime_s time_b;
+            if (animation_a != NULL)
+                NuAnimDataCalcTime(animation_a, frame_a, &time_a);
+            if (animation_b != NULL)
+                NuAnimDataCalcTime(animation_b, frame_b, &time_b);
+            f32 **weights_by_render;
+            if (render_indices != NULL) {
+                weights_by_render = NuRndrCreateBlendShapeDWAPointers(render_count);
+                memset(weights_by_render, 0, (static_cast<usize>(render_count) * sizeof(void *) + 15) >> 4);
+            } else {
+                weights_by_render = NuRndrCreateBlendShapeDWAPointers(1);
+                memset(weights_by_render, 0, 1);
+                render_count = 1;
             }
-            i32 count_b = 0;
-            if (animation_b != NULL) {
-                NuLegacyDwaChunk *chunk = NuLegacyDwaGetChunk(animation_b, time_b.chunk);
-                if (node < chunk->node_count && chunk->curve_sets[node])
-                    count_b = static_cast<i8>(chunk->curve_sets[node]->curve_count);
-            }
-            i32 curve_count = count_a < count_b ? count_b : count_a;
-            f32 *weights = NuRndrCreateBlendShapeDeformerWeightsArray(curve_count);
-            weights_by_render[render] = weights;
-            if (weights == NULL || curve_count <= 0)
-                continue;
-            for (i32 curve = 0; curve < curve_count; ++curve) {
-                f32 value_a = 0.0f;
-                if (curve < count_a) {
-                    nuanimcurveset_s *set = NuLegacyDwaGetChunk(animation_a, time_a.chunk)->curve_sets[node];
-                    value_a =
-                        set->curves[curve] ? NuAnimCurveCalcVal2(set->curves[curve], &time_a) : set->constants[curve];
+            if (weights_by_render == NULL)
+                return NULL;
+            for (i32 render = 0; render < render_count; ++render) {
+                i32 node = render_indices == NULL ? 0 : render_indices[render];
+                if (node < 0)
+                    continue;
+                i32 count_a = 0;
+                if (animation_a != NULL) {
+                    NuLegacyDwaChunk *chunk = NuLegacyDwaGetChunk(animation_a, time_a.chunk);
+                    if (node < chunk->node_count && chunk->curve_sets[node])
+                        count_a = static_cast<i8>(chunk->curve_sets[node]->curve_count);
                 }
-                f32 value_b = 0.0f;
-                if (curve < count_b) {
-                    nuanimcurveset_s *set = NuLegacyDwaGetChunk(animation_b, time_b.chunk)->curve_sets[node];
-                    value_b =
-                        set->curves[curve] ? NuAnimCurveCalcVal2(set->curves[curve], &time_b) : set->constants[curve];
+                i32 count_b = 0;
+                if (animation_b != NULL) {
+                    NuLegacyDwaChunk *chunk = NuLegacyDwaGetChunk(animation_b, time_b.chunk);
+                    if (node < chunk->node_count && chunk->curve_sets[node])
+                        count_b = static_cast<i8>(chunk->curve_sets[node]->curve_count);
                 }
-                weights[curve + 1] = value_b * blend + (1.0f - blend) * value_a;
+                i32 curve_count = count_a < count_b ? count_b : count_a;
+                f32 *weights = NuRndrCreateBlendShapeDeformerWeightsArray(curve_count);
+                weights_by_render[render] = weights;
+                if (weights == NULL)
+                    continue;
+                for (i32 curve = 0; curve < curve_count; ++curve) {
+                    f32 value_a = 0.0f;
+                    if (curve < count_a) {
+                        nuanimcurveset_s *set = NuLegacyDwaGetChunk(animation_a, time_a.chunk)->curve_sets[node];
+                        value_a = set->curves[curve] ? NuAnimCurveCalcVal2(set->curves[curve], &time_a)
+                                                      : set->constants[curve];
+                    }
+                    f32 value_b = 0.0f;
+                    if (curve < count_b) {
+                        nuanimcurveset_s *set = NuLegacyDwaGetChunk(animation_b, time_b.chunk)->curve_sets[node];
+                        value_b = set->curves[curve] ? NuAnimCurveCalcVal2(set->curves[curve], &time_b)
+                                                      : set->constants[curve];
+                    }
+                    weights[curve + 1] = value_b * blend + (1.0f - blend) * value_a;
+                }
             }
+            return reinterpret_cast<void **>(weights_by_render);
         }
-        return reinterpret_cast<void **>(weights_by_render);
+        return NULL;
     }
 
     void **NuHGobjEvalDwaBlend2(i32 render_count, i16 *render_indices, nuanimdata2_s *animation_a, f32 frame_a,
