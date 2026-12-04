@@ -17520,17 +17520,7 @@ void edgraDoInput(nupad_s *pad) {
             }
         }
 
-        if (edgra_editormode == 1) {
-            if (edgra_nearest != -1 && edgra_nearest_instance != -1) {
-                const i32 individual_index = GrassClumps[edgra_nearest].individual_index;
-                NUVEC *instance_position = &GetIndGrassClump(individual_index, edgra_nearest_instance)->position;
-                NUVEC position;
-                NuVecAdd(&position, &GrassClumps[edgra_nearest].position, instance_position);
-                edcamSetPos(&position);
-                edgra_rotz = GetIndGrassClump(individual_index, edgra_nearest_instance)->field_10;
-                edgra_roty = GetIndGrassClump(individual_index, edgra_nearest_instance)->field_12;
-            }
-        } else {
+        if (edgra_editormode != 1) {
             if (edgra_nearest != -1) {
                 edcamSetPos(&GrassClumps[edgra_nearest].position);
                 const i32 kind = static_cast<i8>(GrassClumps[edgra_nearest].kind);
@@ -17543,6 +17533,14 @@ void edgraDoInput(nupad_s *pad) {
                     edgra_roty = GrassClumps[edgra_nearest].rotation_y;
                 }
             }
+        } else if (edgra_nearest != -1 && edgra_nearest_instance != -1) {
+            const i32 individual_index = GrassClumps[edgra_nearest].individual_index;
+            NUVEC *instance_position = &GetIndGrassClump(individual_index, edgra_nearest_instance)->position;
+            NUVEC position;
+            NuVecAdd(&position, &GrassClumps[edgra_nearest].position, instance_position);
+            edcamSetPos(&position);
+            edgra_rotz = GetIndGrassClump(individual_index, edgra_nearest_instance)->field_10;
+            edgra_roty = GetIndGrassClump(individual_index, edgra_nearest_instance)->field_12;
         }
     }
 
@@ -20830,9 +20828,7 @@ void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
     wall_bounds_max_x += 0.02f;
     wall_bounds_max_z += 0.02f;
 
-    if (IgnoreWallSplines != 0) {
-        IgnoreWallSplines = 0;
-    } else {
+    if (IgnoreWallSplines == 0) {
 
         WallSplCount = 0;
         for (TERRAIN_SPATIAL_NODE *node = CurTerr->spatial_nodes; node != NULL;
@@ -20873,6 +20869,8 @@ void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
                 }
             }
         }
+    } else {
+        IgnoreWallSplines = 0;
     }
     TerrOverRideScan = NULL;
 }
@@ -21603,9 +21601,7 @@ i32 TerrainPlatformEmbedded(nuvec_s *movement_delta) {
                             CurTerr->platforms[CurTerr->groups[old_query->terrain_group_index].scene_index]
                                 .scene_object));
                     bool quad = !(source->normals[1].y >= 65535.0f);
-                    if (!quad) {
-                        vertices[3] = vertices[2];
-                    } else {
+                    if (quad) {
                         vertices[3].x = source->vectors[3].x;
                         vertices[3].y = source->vectors[3].y;
                         vertices[3].z = source->vectors[3].z;
@@ -21615,6 +21611,8 @@ i32 TerrainPlatformEmbedded(nuvec_s *movement_delta) {
                             static_cast<NUMTX *>(
                                 CurTerr->platforms[CurTerr->groups[old_query->terrain_group_index].scene_index]
                                     .scene_object));
+                    } else {
+                        vertices[3] = vertices[2];
                     }
                     TERRAIN_SHAPE *surface = &ScaleTerrain[transformed_count];
                     memcpy(surface->material, source->material, 4);
@@ -23868,12 +23866,12 @@ i16 *NewScanHandelFull(nuvec_s *position, nuvec_s *movement, f32 radius, i32 sca
                     local.max_y = bounds.max_y - group.origin.y;
                     local.min_y = (matrix->m31 - platform.previous_matrix.m31) * 1.5f + bounds.min_y - group.origin.y;
                 }
-                if (matrix->m32 > platform.previous_matrix.m32) {
-                    local.min_z = bounds.min_z - group.origin.z;
-                    local.max_z = (matrix->m32 - platform.previous_matrix.m32) * 1.5f + bounds.max_z - group.origin.z;
-                } else {
+                if (matrix->m32 <= platform.previous_matrix.m32) {
                     local.min_z = (matrix->m32 - platform.previous_matrix.m32) * 1.5f + bounds.min_z - group.origin.z;
                     local.max_z = bounds.max_z - group.origin.z;
+                } else {
+                    local.min_z = bounds.min_z - group.origin.z;
+                    local.max_z = (matrix->m32 - platform.previous_matrix.m32) * 1.5f + bounds.max_z - group.origin.z;
                 }
             }
             if ((flags & TERRAIN_PLATFORM_FLAG_ROTATING) == 0) {
@@ -24069,12 +24067,12 @@ i16 *NewScanHandelSubset(i16 *subset, nuvec_s *position, nuvec_s *movement, f32 
                 local.min_x = (matrix->m30 - platform->previous_matrix.m30) * 1.5f + bounds.min_x - group.origin.x;
                 local.max_x = bounds.max_x - group.origin.x;
             }
-            if (matrix->m31 > platform->previous_matrix.m31) {
-                local.max_y = (matrix->m31 - platform->previous_matrix.m31) * 1.5f + bounds.max_y - group.origin.y;
-                local.min_y = bounds.min_y - group.origin.y;
-            } else {
+            if (matrix->m31 <= platform->previous_matrix.m31) {
                 local.min_y = (matrix->m31 - platform->previous_matrix.m31) * 1.5f + bounds.min_y - group.origin.y;
                 local.max_y = bounds.max_y - group.origin.y;
+            } else {
+                local.max_y = (matrix->m31 - platform->previous_matrix.m31) * 1.5f + bounds.max_y - group.origin.y;
+                local.min_y = bounds.min_y - group.origin.y;
             }
             if (matrix->m32 > platform->previous_matrix.m32) {
                 local.max_z = (matrix->m32 - platform->previous_matrix.m32) * 1.5f + bounds.max_z - group.origin.z;
@@ -24253,12 +24251,12 @@ void ScanTerrainHandel(i32 terrain_mask, i16 *handle) {
                 local.max_y = bounds.max_y - group.origin.y;
                 local.min_y = (matrix->m31 - platform->previous_matrix.m31) * 1.5f + bounds.min_y - group.origin.y;
             }
-            if (!(matrix->m32 > platform->previous_matrix.m32)) {
-                local.min_z = (matrix->m32 - platform->previous_matrix.m32) * 1.5f + bounds.min_z - group.origin.z;
-                local.max_z = bounds.max_z - group.origin.z;
-            } else {
+            if (matrix->m32 > platform->previous_matrix.m32) {
                 local.min_z = bounds.min_z - group.origin.z;
                 local.max_z = (matrix->m32 - platform->previous_matrix.m32) * 1.5f + bounds.max_z - group.origin.z;
+            } else {
+                local.min_z = (matrix->m32 - platform->previous_matrix.m32) * 1.5f + bounds.min_z - group.origin.z;
+                local.max_z = bounds.max_z - group.origin.z;
             }
             if (group.scene_index == TerrPlatDis)
                 continue;
