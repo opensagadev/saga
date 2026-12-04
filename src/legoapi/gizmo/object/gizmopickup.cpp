@@ -89,6 +89,7 @@
 #include "legogame/game.h"
 #include "legoapi/gizmo/object/gizmoblowups.h"
 #include "legoapi/misc/utilities.h"
+#include "nu2api/numath/nuvu0.h"
 
 static void Pup_CollectCharKit(WORLDINFO_s *, GIZMOPICKUP_s *pickup, i32, GameObject_s *object, i32);
 static void Pup_CollectRedBrick(WORLDINFO_s *, GIZMOPICKUP_s *pickup, i32, GameObject_s *object, i32);

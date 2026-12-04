@@ -16,6 +16,7 @@
 #include "legoapi/core/input/qrand.h"
 #include "legoapi/core/input/gamepads.h"
 #include <string.h>
+#include "nu2api/numath/nuvu0.h"
 
 static void *Shards_ReserveBufferSpace(void *context) {
     WORLDINFO *world = static_cast<WORLDINFO *>(context);
@@ -92,7 +93,7 @@ static void *Shards_AllocateProgressData(VARIPTR *start, VARIPTR *end) {
 }
 
 static void Shards_Draw(void *context, void *, float) {
-    NUMTX_ALIGNED16 matrix;
+    NUMTXVU0 matrix;
     WORLDINFO *world = static_cast<WORLDINFO *>(context);
     SHARD *shard = static_cast<SHARD *>(world->shards);
     if (shard == NULL)
@@ -104,29 +105,29 @@ static void Shards_Draw(void *context, void *, float) {
 
         if (shard->collecting) {
             u16 spin = (u16)((f32)(i32)shard->spin_angle + 98304.0f * shard->collection_time);
-            NuMtxSetRotationY(&matrix, spin);
+            NuMtxSetRotationY(&matrix.mtx, spin);
             u16 tumble = (u16)(60620.0f * shard->collection_time);
             u16 angle_z = shard->angle_z;
             if (!shard->tumble_x)
                 angle_z += tumble;
             if (angle_z != 0)
-                NuMtxRotateZ(&matrix, angle_z);
+                NuMtxRotateZ(&matrix.mtx, angle_z);
             u16 angle_x = shard->angle_x;
             if (shard->tumble_x)
                 angle_x += tumble;
             if (angle_x != 0)
-                NuMtxRotateX(&matrix, angle_x);
+                NuMtxRotateX(&matrix.mtx, angle_x);
         } else {
-            NuMtxSetRotationY(&matrix, shard->spin_angle);
+            NuMtxSetRotationY(&matrix.mtx, shard->spin_angle);
             if (shard->angle_z != 0)
-                NuMtxRotateZ(&matrix, shard->angle_z);
+                NuMtxRotateZ(&matrix.mtx, shard->angle_z);
             if (shard->angle_x != 0)
-                NuMtxRotateX(&matrix, shard->angle_x);
+                NuMtxRotateX(&matrix.mtx, shard->angle_x);
         }
-        NuMtxTranslate(&matrix, &shard->current_position);
+        NuMtxTranslate(&matrix.mtx, &shard->current_position);
         LEVEL_OBJECT_RUNTIME_s *model = &world->lev_objs[shard->model_index];
         if (model->active != 0) {
-            i32 drawn = NuSpecialDrawAt(&model->special, &matrix);
+            i32 drawn = NuSpecialDrawAt(&model->special, &matrix.mtx);
             shard->drawn = drawn;
         }
     }

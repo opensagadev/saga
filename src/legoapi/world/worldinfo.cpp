@@ -425,6 +425,7 @@ void WorldInfo_Dump(WORLDINFO *world) {
 }
 
 i32 WorldInfo_Reset(WORLDINFO *world, i32 level_idx) {
+    VARIPTR buffer_end;
     if (world->loaded != 0) {
         SetLevelExBlowupFlags(0);
         if (world->level_idx == level_idx && (u8)LDataList[level_idx].area_index != 0xff && new_level_from_menu == 0) {
@@ -446,20 +447,20 @@ i32 WorldInfo_Reset(WORLDINFO *world, i32 level_idx) {
     }
 
     // Save buffer cursors before clearing the world.
-    void *bufStart = world->buffer_start;
-    void *bufEnd = world->unknown_0108.void_ptr;
+    void *buffer_start = world->buffer_start;
+    buffer_end = world->unknown_0108;
 
     TouchHacks::CleanupAllMechObjectInterfaces(world);
 
     memset(world, 0, sizeof(*world));
 
     // Restore the buffer cursors: 0x108, then 0x100, then 0x104 (giz_buffer).
-    world->unknown_0108.void_ptr = bufEnd;
-    world->buffer_start = bufStart;
-    world->giz_buffer.void_ptr = bufStart;
-    isize buffer_size = static_cast<char *>(bufEnd) - static_cast<char *>(bufStart);
+    world->unknown_0108 = buffer_end;
+    world->buffer_start = buffer_start;
+    world->giz_buffer.void_ptr = buffer_start;
+    isize buffer_size = world->unknown_0108.char_ptr - static_cast<char *>(world->buffer_start);
     if (buffer_size > 0) {
-        memset(bufStart, 0, buffer_size);
+        memset(buffer_start, 0, buffer_size);
     }
 
     // Set level info
@@ -485,10 +486,9 @@ i32 WorldInfo_Reset(WORLDINFO *world, i32 level_idx) {
         world->page_part = -1;
 
         i32 progress_index = (i8)levelData->area_level_index;
-        if (progress_index <= 0xb && progress_index != -1) {
+        world->level_progress = NULL;
+        if (progress_index != -1 && progress_index <= 0xb) {
             world->level_progress = static_cast<LEVEL_PROGRESS_s *>(LevelProgressData) + progress_index;
-        } else {
-            world->level_progress = NULL;
         }
 
         // Build config file path

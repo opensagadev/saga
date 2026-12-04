@@ -602,7 +602,7 @@ i32 ForcePush_Waft;
 i16 *objhitobj_killparts_yrot;
 i32 objhitobj_noimpactsfx;
 static void CommunicateCode(GameObject_s *, i32, i32);
-static void AwkwardShapeCode(GameObject_s *);
+static void AwkwardShapeCode(GameObject_s *, i32);
 static void ForceCode(GameObject_s *, i32, i32, i32);
 extern i16 tCHEAT_SELFDESTRUCT;
 extern i16 id_BUZZDROID;
@@ -1310,7 +1310,7 @@ static void GrabCode(GameObject_s *object) {
     }
 }
 
-static void AwkwardShapeCode(GameObject_s *object) {
+static void AwkwardShapeCode(GameObject_s *object, i32 push_type) {
     i32 joints[8] = {};
     u32 flags[8] = {};
     f32 radii[8] = {};
@@ -1340,7 +1340,7 @@ static void AwkwardShapeCode(GameObject_s *object) {
             if (object->apiobj.character_model->points_of_interest[joints[i]] != NULL) {
                 f32 radius = radii[i];
                 NUVEC *position = NUMTX_GET_ROW_VEC(&object->joint_matrices[joints[i]], 3);
-                PushAway(position, radius, NULL, NULL, NULL, object, 2.0f, 5);
+                PushAway(position, radius, NULL, NULL, NULL, object, 2.0f, push_type);
                 if (flags[i] != 0 && (object->apiobj.player_controlled || object->awkward_shape_override)) {
                     NUVEC displacement;
                     NUVEC extension;
@@ -1978,8 +1978,8 @@ static void PooCode(GameObject_s *object) {
                     AddPickups(count, 0, 0, 0, &position, &direction, 1.0f, -1, 2000000.0f, 0.0f, object, 0, 0, true);
                 }
                 if (Cheat_IsOn(1)) {
-                    ADDPART_ALIGNED16 params = Default_ADDPART;
-                    NUMTX_ALIGNED16 matrix;
+                    ADDPART_s params = Default_ADDPART;
+                    NUMTX matrix;
                     i32 angle_x = qrand();
                     f32 sinx = NU_SIN_LUT(angle_x);
                     f32 cosx = NU_COS_LUT(angle_x);
@@ -2435,7 +2435,7 @@ void ApplyGravity(GameObject_s *object, float *gravity, float hover_height, floa
 
 void DrawOffsetCode(GameObject_s *obj, i32 param) {
     NUVEC delta;
-    NUVEC_ALIGNED16 target = v000;
+    NUVEC target = v000;
     u8 *bytes = reinterpret_cast<u8 *>(obj);
     void *route = *reinterpret_cast<void **>(bytes + 0xcac);
     if (route != NULL) {
@@ -2577,7 +2577,7 @@ void PreResetCode(GameObject_s *obj) {
                     if (!(diff > t1)) {
                         goto finish_dfd;
                     }
-                    NUVEC_ALIGNED16 dir;
+                    NUVEC dir;
                     if (!(f28v > 0.0f)) {
                         dir.x = obj->apiobj.velocity.x;
                         dir.y = 0.0f;
@@ -5544,7 +5544,7 @@ void LetGoOfBalloon(GameObject_s *object) {
         return;
     }
 
-    NUMTX_ALIGNED16 matrix;
+    NUMTX matrix;
     NuMtxSetTranslation(&matrix, NUMTX_GET_ROW_VEC(&object->joint_matrices[hand], 3));
     NUVEC velocity = {0.0f, 0.0f, 0.2f};
     NuVecMtxRotate(&velocity, &velocity, &matrix);
@@ -7067,7 +7067,7 @@ void DrawForceGlowSprite(nuvec_s *position, float radius, i32 model, float alpha
         return;
     }
     ResetShadowMapRendering();
-    NUVEC_ALIGNED16 scale;
+    NUVEC scale;
     NUVEC direction;
     NUVEC draw_position;
     NuVecSub(&direction, position, reinterpret_cast<NUVEC *>(&pNuCam->mtx.m30));
@@ -7087,7 +7087,7 @@ void DrawForceGlowSprite(nuvec_s *position, float radius, i32 model, float alpha
     }
     scale.x = scale.y = scale.z = radius;
 draw_glow:
-    NUMTX_ALIGNED16 matrix;
+    NUMTX matrix;
     NuMtxSetScale(&matrix, &scale);
     u16 angle = static_cast<i32>(NuFmod(GameTimer.time_elapsed, 20.0f) / 20.0f * 65536.0f);
     RotateForceGlowMatrix(&matrix, -angle);
@@ -10439,7 +10439,7 @@ void PostAnimate_ASTROMECH(GameObject_s *object) {
             if (count > 0) {
                 const i32 locator = object->apiobj.character_data->game_character->thingy_locator;
                 if (locator != -1) {
-                    NUVEC_ALIGNED16 position = *NUMTX_GET_ROW_VEC(&object->joint_matrices[locator], 3);
+                    NUVEC position = *NUMTX_GET_ROW_VEC(&object->joint_matrices[locator], 3);
                     if (object->apiobj.field_0x27f == 9 && object->apiobj.water_height > position.y) {
                         position.y = object->apiobj.water_height;
                     }
@@ -10632,7 +10632,7 @@ void Move_BEAST(GameObject_s *object) {
     PunchCode(object, GAMEPAD_ACTION & object->pad_gamepad->buttons_pressed, 0, 0, 1,
               object->apiobj.player_controlled ? 1.0f : 2.0f);
     PooCode(object);
-    AwkwardShapeCode(object);
+    AwkwardShapeCode(object, 5);
     GizmoBlowupCheckProximity(WORLD, object);
 }
 
@@ -10804,7 +10804,7 @@ void Move_SPEEDERBIKE(GameObject_s *object) {
     }
 
     if (object->id == id_SPEEDERBIKE) {
-        AwkwardShapeCode(object);
+        AwkwardShapeCode(object, 5);
         if (object->current_hp <= 2) {
             const i32 effect = WORLD->debris_sys->entries[134].effect;
             if (effect != -1) {
@@ -10869,7 +10869,7 @@ void Move_CANNON(GameObject_s *object) {
             ShootCode(object, (GAMEPAD_ACTION | GAMEPAD_SPECIAL) & object->pad_gamepad->buttons_pressed, 0, 0, 0, 0);
         FireCode(object, GAMEPAD_ACTION & object->pad_gamepad->buttons_pressed, 0, 0.4f, 1);
     }
-    AwkwardShapeCode(object);
+    AwkwardShapeCode(object, 5);
     if (object->pad_gamepad->input_magnitude > 0.0f &&
         abs(RotDiff(object->previous_movement_angle, object->apiobj.field_0x276)) > 910.0f * FRAMETIME) {
         if (object->id == id_CATAPULT || object->id == id_BASKETCANNON)
@@ -11160,7 +11160,7 @@ void Move_CHARACTER(GameObject_s *object) {
     }
     GrabCode(object);
     if (object->id == id_RANCOR)
-        AwkwardShapeCode(object);
+        AwkwardShapeCode(object, 5);
     HeadMovement(object);
     CloakMovement(object);
     HairMovement(object);
@@ -11763,7 +11763,7 @@ void Move_ATAT(GameObject_s *object) {
     DeactivatedCode(object);
     if (ShootCode(object, GAMEPAD_ACTION & pad->buttons_pressed, 0, 0, 0, 0))
         object->bolt_fire_phase = !object->bolt_fire_phase;
-    AwkwardShapeCode(object);
+    AwkwardShapeCode(object, 5);
     HeadMovement(object);
     if (CurrentAnim(&object->apiobj.anim_packet) == 0 && object->character_context != 0x17 &&
         object->character_context != 0x41)
@@ -12378,7 +12378,7 @@ void Move_VEHICLE(GameObject_s *object) {
         }
     }
 
-    AwkwardShapeCode(object);
+    AwkwardShapeCode(object, 5);
     EngineNoiseCode(object, object->character_context == 0x17);
 
     if (((object->apiobj.player_controlled && object->current_hp == 1) ||

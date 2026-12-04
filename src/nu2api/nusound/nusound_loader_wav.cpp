@@ -45,7 +45,7 @@ u32 NuSoundLoaderWAV::ReadRIFFHeaderChunk(i32 file, NuSoundStreamDesc *desc, con
                                           NuSoundLoaderWAV *loader) {
     (void)info;
     (void)loader;
-    NuFileRead(file, reinterpret_cast<u8 *>(desc) + 4, sizeof(FileHeaderWAV));
+    NuFileRead(file, reinterpret_cast<u8 *>(desc) + 4, FILEHEADERWAV_DISK_SIZE);
     return 1;
 }
 

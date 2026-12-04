@@ -20,6 +20,7 @@
 
 #include "legoapi/world/level.h"
 #include "legoapi/world/world.h"
+#include "nu2api/numath/nuvu0.h"
 
 struct LEDGEPROGRESS {
     u32 active[4];
@@ -155,33 +156,33 @@ static void Ledges_Reset(void *world_info, void *, void *progress_data) {
         }
         ledge->bounds_min.x = ledge->bounds_min.y = ledge->bounds_min.z = 999.0f;
         ledge->bounds_max.x = ledge->bounds_max.y = ledge->bounds_max.z = -999.0f;
-        NUVEC_ALIGNED16 point;
-        NuVecRotateY(&point, &LedgePiece[ledge->type_index].start, ledge->y_rotation);
-        if (point.x < ledge->bounds_min.x)
-            ledge->bounds_min.x = point.x;
-        if (point.x > ledge->bounds_max.x)
-            ledge->bounds_max.x = point.x;
-        if (point.y < ledge->bounds_min.y)
-            ledge->bounds_min.y = point.y;
-        if (point.y > ledge->bounds_max.y)
-            ledge->bounds_max.y = point.y;
-        if (point.z < ledge->bounds_min.z)
-            ledge->bounds_min.z = point.z;
-        if (point.z > ledge->bounds_max.z)
-            ledge->bounds_max.z = point.z;
-        NuVecRotateY(&point, &LedgePiece[ledge->type_index].end, ledge->y_rotation);
-        if (point.x < ledge->bounds_min.x)
-            ledge->bounds_min.x = point.x;
-        if (point.x > ledge->bounds_max.x)
-            ledge->bounds_max.x = point.x;
-        if (point.y < ledge->bounds_min.y)
-            ledge->bounds_min.y = point.y;
-        if (point.y > ledge->bounds_max.y)
-            ledge->bounds_max.y = point.y;
-        if (point.z < ledge->bounds_min.z)
-            ledge->bounds_min.z = point.z;
-        if (point.z > ledge->bounds_max.z)
-            ledge->bounds_max.z = point.z;
+        NUVECVU0 point;
+        NuVecRotateY(&point.vec, &LedgePiece[ledge->type_index].start, ledge->y_rotation);
+        if (point.vec.x < ledge->bounds_min.x)
+            ledge->bounds_min.x = point.vec.x;
+        if (point.vec.x > ledge->bounds_max.x)
+            ledge->bounds_max.x = point.vec.x;
+        if (point.vec.y < ledge->bounds_min.y)
+            ledge->bounds_min.y = point.vec.y;
+        if (point.vec.y > ledge->bounds_max.y)
+            ledge->bounds_max.y = point.vec.y;
+        if (point.vec.z < ledge->bounds_min.z)
+            ledge->bounds_min.z = point.vec.z;
+        if (point.vec.z > ledge->bounds_max.z)
+            ledge->bounds_max.z = point.vec.z;
+        NuVecRotateY(&point.vec, &LedgePiece[ledge->type_index].end, ledge->y_rotation);
+        if (point.vec.x < ledge->bounds_min.x)
+            ledge->bounds_min.x = point.vec.x;
+        if (point.vec.x > ledge->bounds_max.x)
+            ledge->bounds_max.x = point.vec.x;
+        if (point.vec.y < ledge->bounds_min.y)
+            ledge->bounds_min.y = point.vec.y;
+        if (point.vec.y > ledge->bounds_max.y)
+            ledge->bounds_max.y = point.vec.y;
+        if (point.vec.z < ledge->bounds_min.z)
+            ledge->bounds_min.z = point.vec.z;
+        if (point.vec.z > ledge->bounds_max.z)
+            ledge->bounds_max.z = point.vec.z;
         ledge->bounds_min.x -= 0.05f;
         ledge->bounds_min.y -= 0.05f;
         ledge->bounds_min.z -= 0.05f;
@@ -215,15 +216,15 @@ static void *Ledges_AllocateProgressData(VARIPTR *buffer, VARIPTR *end) {
 
 static void Ledges_Draw(void *world_info, void *, float) {
     WORLDINFO *world = static_cast<WORLDINFO *>(world_info);
-    NUMTX_ALIGNED16 matrix;
+    NUMTXVU0 matrix;
     if (world->ledges == NULL)
         return;
     for (i32 i = 0; i < world->ledge_count; ++i) {
         LEDGE *ledge = &static_cast<LEDGE *>(world->ledges)[i];
         if (ledge->visible && world->lev_objs[LedgePiece[ledge->type_index].field_0x0].active != 0) {
-            NuMtxSetRotationY(&matrix, ledge->y_rotation);
-            NuMtxTranslate(&matrix, &ledge->position);
-            NuSpecialDrawAt(&world->lev_objs[LedgePiece[ledge->type_index].field_0x0].special, &matrix);
+            NuMtxSetRotationY(&matrix.mtx, ledge->y_rotation);
+            NuMtxTranslate(&matrix.mtx, &ledge->position);
+            NuSpecialDrawAt(&world->lev_objs[LedgePiece[ledge->type_index].field_0x0].special, &matrix.mtx);
         }
     }
 }

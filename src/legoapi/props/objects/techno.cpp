@@ -25,6 +25,7 @@
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
+#include "nu2api/numath/nuvu0.h"
 
 struct TECHNOPROGRESS {
     i32 state[2];
@@ -226,40 +227,40 @@ static void Technos_Draw(void *world_ptr, void *, float) {
             continue;
         }
 
-        NUMTX_ALIGNED16 matrix;
+        NUMTXVU0 matrix;
         if (TechnoSys.active_effect_id != -1) {
-            NuMtxSetTranslation(&matrix, &TechnoSys.idle_offset);
-            NuMtxRotateY(&matrix, techno->y_rotation);
-            NuMtxTranslate(&matrix, &techno->position);
-            NuSpecialDrawAt(&world->lev_objs[TechnoSys.active_effect_id].special, &matrix);
+            NuMtxSetTranslation(&matrix.mtx, &TechnoSys.idle_offset);
+            NuMtxRotateY(&matrix.mtx, techno->y_rotation);
+            NuMtxTranslate(&matrix.mtx, &techno->position);
+            NuSpecialDrawAt(&world->lev_objs[TechnoSys.active_effect_id].special, &matrix.mtx);
         }
         if (TechnoSys.success_effect_id != -1) {
-            NuMtxSetTranslation(&matrix, &TechnoSys.active_offset);
-            NuMtxRotateY(&matrix, techno->y_rotation);
-            NuMtxTranslate(&matrix, &techno->position);
-            NuSpecialDrawAt(&world->lev_objs[TechnoSys.success_effect_id].special, &matrix);
+            NuMtxSetTranslation(&matrix.mtx, &TechnoSys.active_offset);
+            NuMtxRotateY(&matrix.mtx, techno->y_rotation);
+            NuMtxTranslate(&matrix.mtx, &techno->position);
+            NuSpecialDrawAt(&world->lev_objs[TechnoSys.success_effect_id].special, &matrix.mtx);
         }
         if (TechnoSys.failure_effect_id != -1) {
-            NuMtxSetTranslation(&matrix, &TechnoSys.complete_offset);
-            NuMtxRotateY(&matrix, techno->y_rotation);
-            NuMtxTranslate(&matrix, &techno->position);
-            NuSpecialDrawAt(&world->lev_objs[TechnoSys.failure_effect_id].special, &matrix);
+            NuMtxSetTranslation(&matrix.mtx, &TechnoSys.complete_offset);
+            NuMtxRotateY(&matrix.mtx, techno->y_rotation);
+            NuMtxTranslate(&matrix.mtx, &techno->position);
+            NuSpecialDrawAt(&world->lev_objs[TechnoSys.failure_effect_id].special, &matrix.mtx);
         }
 
-        Techno_DrawHand(world, techno, &matrix, &TechnoSys.activation_effect_id, &TechnoSys.left_hand_offset, 0);
-        Techno_DrawHand(world, techno, &matrix, &TechnoSys.completion_effect_id, &TechnoSys.right_hand_offset, 1);
+        Techno_DrawHand(world, techno, &matrix.mtx, &TechnoSys.activation_effect_id, &TechnoSys.left_hand_offset, 0);
+        Techno_DrawHand(world, techno, &matrix.mtx, &TechnoSys.completion_effect_id, &TechnoSys.right_hand_offset, 1);
 
         if (techno->active && techno->ground_position.y != 2000000.0f &&
             world->lev_objs[TechnoSys.floor_target_object_id].active != 0 && pulse > 0.0f) {
-            NuMtxSetRotationY(&matrix, spin_angle);
+            NuMtxSetRotationY(&matrix.mtx, spin_angle);
             if (techno->ground_z_rotation != 0) {
-                NuMtxRotateZ(&matrix, techno->ground_z_rotation);
+                NuMtxRotateZ(&matrix.mtx, techno->ground_z_rotation);
             }
             if (techno->ground_x_rotation != 0) {
-                NuMtxRotateX(&matrix, techno->ground_x_rotation);
+                NuMtxRotateX(&matrix.mtx, techno->ground_x_rotation);
             }
-            NuMtxTranslate(&matrix, &techno->ground_position);
-            NuSpecialDrawAtAlpha(&world->lev_objs[TechnoSys.floor_target_object_id].special, &matrix, pulse);
+            NuMtxTranslate(&matrix.mtx, &techno->ground_position);
+            NuSpecialDrawAtAlpha(&world->lev_objs[TechnoSys.floor_target_object_id].special, &matrix.mtx, pulse);
         }
     }
 }

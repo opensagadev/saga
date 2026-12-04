@@ -1831,13 +1831,11 @@ static f32 Condition_BeenAlerted(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, c
 
 static f32 Condition_PlayerOnObject(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, char *, void *argument) {
     i32 platform = reinterpret_cast<intptr_t>(argument);
-    if (player != NULL && platform != -1 && (player->apiobj.packed_contact_state & 0xffff00) != 0) {
-        f32 result = 0.0f;
-        if (player->apiobj.supporting_platform_id == platform) {
-            NUMTX *transform = static_cast<NUMTX *>(CurTerr->platforms[platform].scene_object);
-            result = player->apiobj.position.y >= transform->m31 ? 1.0f : 0.0f;
-        }
-        return result;
+    if (player != NULL && platform != -1 && (player->apiobj.packed_contact_state & 0xffff00) != 0 &&
+        platform == player->apiobj.supporting_platform_id) {
+        NUMTX *transform = static_cast<NUMTX *>(CurTerr->platforms[platform].scene_object);
+        if (player->apiobj.position.y >= transform->m31)
+            return 1.0f;
     }
     return 0.0f;
 }
@@ -1865,13 +1863,11 @@ static f32 Condition_OnObject(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char
     if (packet != NULL && packet->owner != NULL) {
         GameObject_s *object = packet->owner->apiobj.objptr;
         isize platform = reinterpret_cast<isize>(argument);
-        if (platform != -1 && object != NULL && (object->apiobj.packed_contact_state & 0xffff00) != 0) {
-            f32 result = 0.0f;
-            if (object->apiobj.supporting_platform_id == platform) {
-                NUMTX *transform = static_cast<NUMTX *>(CurTerr->platforms[platform].scene_object);
-                result = object->apiobj.position.y >= transform->m31 ? 1.0f : 0.0f;
-            }
-            return result;
+        if (platform != -1 && object != NULL && (object->apiobj.packed_contact_state & 0xffff00) != 0 &&
+            platform == object->apiobj.supporting_platform_id) {
+            NUMTX *transform = static_cast<NUMTX *>(CurTerr->platforms[platform].scene_object);
+            if (object->apiobj.position.y >= transform->m31)
+                return 1.0f;
         }
     }
     return 0.0f;

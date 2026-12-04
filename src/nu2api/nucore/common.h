@@ -20,6 +20,15 @@ extern "C" {
 // Fixed-width types for convenience.
 #include "nu2api/nucore/fixed_width.h"
 
+#ifdef __ANDROID__
+// The original engine's common header pulled in the socket headers on Android;
+// <netinet/in.h> defines static in6addr_any/in6addr_loopback constants that
+// every unoptimised unit emits.
+#include <netinet/in.h>
+#endif
+
+#include "nu2api/nucore/nuclz.h"
+
 // This is a bit of a hack. It allows us to represent parameters representing
 // sizes in a way that's a bit more future-proof while retaining compatibility
 // with mangled symbol names, signedness, and width in the NDK-based build. Why

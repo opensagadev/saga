@@ -48,7 +48,7 @@ class NuSoundDecoder : public NuSoundSource {
     // to two ring buffers upfront in OpenStream; further chunks are decoded
     // through the decode thread as the voice consumes them.
     virtual u64 Decode(NuSoundSource &source, NuSoundBuffer &buffer, bool loop) = 0;
-    virtual void Reset();
+    virtual void Reset() {}
 
   protected:
     NuSoundSource *source;    // +0x20: wrapped source

@@ -1129,9 +1129,9 @@ void DeathStarEscapeB_Init(WORLDINFO_s *world) {
     }
 }
 
-__attribute__((force_align_arg_pointer)) void DeathStarEscapeB_Update(WORLDINFO_s *world) {
-    nuanimdata_s *volatile data1 = NULL;
-    nuanimdata_s *volatile data0 = NULL;
+void DeathStarEscapeB_Update(WORLDINFO_s *world) {
+    nuanimdata_s *data[2] = {NULL, NULL};
+    nuinstanim_s *animation[2];
     if (netclient == 0)
         *static_cast<u8 *>(deathstarescapeb_netpacket) = static_cast<u8>(static_cast<i32>(LevAIMessage[0]->value));
 
@@ -1139,21 +1139,19 @@ __attribute__((force_align_arg_pointer)) void DeathStarEscapeB_Update(WORLDINFO_
         LevGameObject[0] = GetNamedGameObject(world->ai_sys, "WASHER_1");
     if (LevGameObject[1] == NULL && *static_cast<u8 *>(deathstarescapeb_netpacket) == 0)
         LevGameObject[1] = GetNamedGameObject(world->ai_sys, "WASHER_2");
-    nuinstanim_s *animation0 = NuSpecialGetInstAnim(&LevHSpecial[0]);
-    if (animation0 != NULL)
-        data0 = LevHSpecial[0].scene->instance_animation_data[animation0->anim_ix];
-    nuinstanim_s *animation1 = NuSpecialGetInstAnim(&LevHSpecial[1]);
-    if (animation1 != NULL)
-        data1 = LevHSpecial[1].scene->instance_animation_data[animation1->anim_ix];
-    if (data0 == NULL || data1 == NULL)
-        return;
-
-    if (NuSpecialGetVisibilityFn(&LevHSpecial[0])) {
-        fakeanimframe[0] = animation0->ltime;
-    } else if (NuSpecialGetVisibilityFn(&LevHSpecial[1])) {
-        fakeanimframe[0] = NuAnimEndFrameOld(data0) + animation1->ltime;
-    } else {
-        fakeanimframe[0] = 0.0f;
+    for (i32 i = 0; i < 2; i++) {
+        animation[i] = NuSpecialGetInstAnim(&LevHSpecial[i]);
+        if (animation[i] != NULL)
+            data[i] = LevHSpecial[i].scene->instance_animation_data[animation[i]->anim_ix];
+    }
+    if (data[0] != NULL && data[1] != NULL) {
+        if (NuSpecialGetVisibilityFn(&LevHSpecial[0])) {
+            fakeanimframe[0] = animation[0]->ltime;
+        } else if (NuSpecialGetVisibilityFn(&LevHSpecial[1])) {
+            fakeanimframe[0] = NuAnimEndFrameOld(data[0]) + animation[1]->ltime;
+        } else {
+            fakeanimframe[0] = 0.0f;
+        }
     }
 }
 
@@ -1169,7 +1167,7 @@ void DeathStarEscapeB_AlwaysUpdate(WORLDINFO_s *) {
 }
 
 void DeathStarEscapeB_Draw(WORLDINFO_s *) {
-    NUMTX_ALIGNED16 matrix;
+    NUMTX matrix;
     if (LevGameObject[0] != NULL && *static_cast<u8 *>(deathstarescapeb_netpacket) == 0) {
         matrix = LevGameObject[0]->joint_matrices[1];
         NuSpecialDrawAt(&LevHSpecial[2], &matrix);
@@ -1277,8 +1275,8 @@ void DeathStarBattleDReset(WORLDINFO_s *) {
 }
 
 void DeathStarBattleDUpdate(WORLDINFO_s *world) {
-    NUVEC_ALIGNED16 spawn;
-    NUVEC_ALIGNED16 offset;
+    NUVEC spawn;
+    NUVEC offset;
     if (netclient == 0) {
         trenchrun.position.y = -10.5f;
         trenchrun.position.x = player->apiobj.collision_position.x;

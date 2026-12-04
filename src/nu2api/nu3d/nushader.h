@@ -52,7 +52,7 @@ struct GLSLParameter {
     u8 reserved[2];
 
 #ifdef __cplusplus
-    void setElementsMatrix(i32 first_element, i32 count, const f32 *values) __attribute__((weak));
+    void setElementsMatrix(i32 first_element, i32 count, const f32 *values);
 #endif
 };
 
@@ -94,7 +94,7 @@ DECOMP_ASSERT(offsetof(nushaderobject_s, last_camera_packet) == 0x28, "Shader ca
 extern "C" {
     extern void *g_boundLightPacket;
     extern void *g_boundCameraPacket;
-    extern ShaderPacketStateMapping g_packetToShaderStateMappings[2] __attribute__((aligned(16)));
+    extern ShaderPacketStateMapping g_packetToShaderStateMappings[2];
     void NuShaderGetDirtyMask(NUSHADERUSAGEMASK *mask, NUSHADEROBJECT *shader);
 }
 

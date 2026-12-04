@@ -135,6 +135,7 @@
 #include "nu2api/nu3d/nurendercontext.h"
 #include "nu2api/nusound/nusound.h"
 #include "nu2api/nu3d/nu3d_includes.h"
+#include "nu2api/numath/nuvu0.h"
 
 i32 i_temp_xrot;
 
@@ -1662,8 +1663,8 @@ void EvalAnim2(nuhspecial_s *special, float frame) {
 
 void SetAnimFrame(nuhspecial_s *special, float frame) {
     if (NuSpecialExistsFn(special) != 0) {
-        NUMTX matrix;
-        NuMtxSetIdentity(&matrix);
+        NUMTXVU0 matrix;
+        NuMtxSetIdentity(&matrix.mtx);
         nuinstanim_s *instance_animation = NuSpecialGetInstAnim(special);
         if (instance_animation == NULL)
             return;
@@ -1677,8 +1678,8 @@ void SetAnimFrame(nuhspecial_s *special, float frame) {
             frame = end_frame;
         if (!(frame >= 1.0f) || frame > end_frame)
             return;
-        NuAnimData2CalcMatrix(animation, 0, frame, &matrix);
-        instance_animation->mtx = matrix;
+        NuAnimData2CalcMatrix(animation, 0, frame, &matrix.mtx);
+        instance_animation->mtx = matrix.mtx;
         NUMTX *instance_matrix = NuSpecialGetInstanceMtx(special);
         instance_animation->mtx.m30 = instance_matrix->m30;
         instance_animation->mtx.m31 = instance_matrix->m31;

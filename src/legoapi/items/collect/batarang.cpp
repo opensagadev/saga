@@ -28,6 +28,7 @@
 #include "legoapi/items/collect/detonator.h"
 #include "legoapi/items/objects/game_obj.h"
 #include "legoapi/gizmo/object/gizmoblowups.h"
+#include "nu2api/numath/nuvu0.h"
 
 extern BATARANG_s Batarang[8];
 extern i16 id_CATWOMAN;

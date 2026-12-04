@@ -42,6 +42,7 @@
 #include "nu2api/numath/nuvu0.h"
 
 #include <string.h>
+#include "nu2api/numath/nuvu0.h"
 
 static TORPEDOPACKET TorpedoPackets[16];
 

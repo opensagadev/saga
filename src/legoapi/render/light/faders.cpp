@@ -9,14 +9,14 @@
 #include "nu2api/numath/nuvec.h"
 #include "globals.h"
 
-// Retail realigns this stack frame before copying the matrix local.
-void __attribute__((force_align_arg_pointer)) Faders_Draw(WORLDINFO_s *world) {
+void Faders_Draw(WORLDINFO_s *world) {
     if (world->faders == NULL) {
         return;
     }
     FADER_s *fader = world->faders;
+    NUMTX matrix;
     for (i32 i = 0; i < world->fader_count; ++i, ++fader) {
-        NUMTX matrix = *NuSpecialGetDrawMtx(&fader->special);
+        matrix = *NuSpecialGetDrawMtx(&fader->special);
         f32 alpha;
         if (NuSpecialExistsFn(&fader->while_animating) != 0) {
             alpha = 1.0f - NuSpecialGetAnimPos(&fader->while_animating);
