@@ -2742,27 +2742,18 @@ void EdDrawLineSphere(VuVec const &center, float radius, float scale, i32 colour
             second_height = -second_height;
         first_height += center.y;
         second_height += center.y;
-#define ED_DRAW_SPHERE_LONGITUDE(angle, next_angle)                                                                    \
-    {                                                                                                                  \
-        first = VuVec(center.x + first_radius * NU_COS_LUT(angle), first_height,                                       \
-                      center.z + first_radius * NU_SIN_LUT(angle), 1.0f);                                              \
-        second = VuVec(center.x + second_radius * NU_COS_LUT(angle), second_height,                                    \
-                       center.z + second_radius * NU_SIN_LUT(angle), 1.0f);                                            \
-        EdDrawLineSegment(first, second, colour);                                                                      \
-        if (latitude != 0) {                                                                                           \
-            second = VuVec(center.x + first_radius * NU_COS_LUT(next_angle), first_height,                             \
-                           center.z + first_radius * NU_SIN_LUT(next_angle), 1.0f);                                    \
-            EdDrawLineSegment(first, second, colour);                                                                  \
-        }                                                                                                              \
-    }
-        ED_DRAW_SPHERE_LONGITUDE(0x0000, 0x2000);
-        ED_DRAW_SPHERE_LONGITUDE(0x2000, 0x4000);
-        ED_DRAW_SPHERE_LONGITUDE(0x4000, 0x6000);
-        ED_DRAW_SPHERE_LONGITUDE(0x6000, 0x8000);
-        ED_DRAW_SPHERE_LONGITUDE(0x8000, 0xa000);
-        ED_DRAW_SPHERE_LONGITUDE(0xa000, 0xc000);
-        ED_DRAW_SPHERE_LONGITUDE(0xc000, 0xe000);
-        ED_DRAW_SPHERE_LONGITUDE(0xe000, 0x10000);
+        for (i32 angle = 0; angle < 0x10000; angle += 0x2000) {
+            first = VuVec(center.x + first_radius * NU_COS_LUT(angle), first_height,
+                          center.z + first_radius * NU_SIN_LUT(angle), 1.0f);
+            second = VuVec(center.x + second_radius * NU_COS_LUT(angle), second_height,
+                           center.z + second_radius * NU_SIN_LUT(angle), 1.0f);
+            EdDrawLineSegment(first, second, colour);
+            if (latitude != 0) {
+                second = VuVec(center.x + first_radius * NU_COS_LUT(angle + 0x2000), first_height,
+                               center.z + first_radius * NU_SIN_LUT(angle + 0x2000), 1.0f);
+                EdDrawLineSegment(first, second, colour);
+            }
+        }
     }
 }
 
