@@ -217,6 +217,7 @@ extern "C" {
     debinftype **debtab = NULL;
     i32 EDPP_MAX_TYPES = 0;
     i32 EDPP_SCALE_TYPES = 20;
+    i32 LEGOGDEB_SPLASH = -1;
     i32 DEBPAGE_AREA = -1;
     i32 DEBPAGE_CHARACTER = -1;
     i32 DEBPAGE_GENERAL = -1;

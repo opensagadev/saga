@@ -19,6 +19,9 @@
 struct CUSTOMISER;
 struct GIZAIMESSAGESYS_s;
 char *ASCII_DOWN = const_cast<char *>("\xc2\xa3");
+char *ASCII_LEFT = const_cast<char *>("<");
+char *ASCII_RIGHT = const_cast<char *>(">");
+char *ASCII_BIGARROW = const_cast<char *>("\xc2\xa4");
 u8 PlayerRGB[2][3] = {{0, 127, 255}, {0, 255, 0}};
 
 // ------------------------------------------------------------------------

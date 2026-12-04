@@ -1678,8 +1678,9 @@ void InitGameAfterConfig(void) {
     extern f32 KITPOSX, KITPOS2X;
     KITPOSX = 0;
     KITPOS2X = 0;
-    //  CONVERTOLDPICKUPS = 1;
-    //  GrabScreenWhenFading = 1;
+    extern i32 CONVERTOLDPICKUPS, GrabScreenWhenFading;
+    CONVERTOLDPICKUPS = 1;
+    GrabScreenWhenFading = 1;
     troopers_gdeb[0] = 0x83;
     troopers_gdeb[1] = 0x49;
     troopers_gdeb[2] = 0x4a;
@@ -1858,14 +1859,16 @@ void InitGameAfterConfig(void) {
     LEGOCONTEXT_BUCK = 0x3e;
     LEGOCONTEXT_WHIP = 0x62;
     LEGOCONTEXT_NETWAIT = 99;
-    //  LEGOMENU_TITLES = 0;
+    extern i32 LEGOMENU_TITLES;
+    LEGOMENU_TITLES = LEGO_MENU_TITLES;
     LEGOMENU_NEWGAME = LEGO_MENU_NEW_GAME;
     LEGOMENU_PAUSEMAIN = LEGO_MENU_PAUSE_MAIN;
     LEGOMENU_PAUSECUT = LEGO_MENU_PAUSE_CUTSCENE;
     LEGOMENU_CREDITS = LEGO_MENU_CREDITS;
-    //  LEGOMENU_STORE_RESTORING = 0x16;
-    //  LEGOMENU_STORE_PURCHASE = 0x17;
-    //  LEGOMENU_RESTORE_NEWGAME = 0x1d;
+    extern i32 LEGOMENU_STORE_RESTORING, LEGOMENU_STORE_PURCHASE, LEGOMENU_RESTORE_NEWGAME;
+    LEGOMENU_STORE_RESTORING = 0x16;
+    LEGOMENU_STORE_PURCHASE = 0x17;
+    LEGOMENU_RESTORE_NEWGAME = 0x1d;
     LEGOCAMMODE_DOORCUT = 4;
     LEGOCAMMODE_OBSTACLE = 2;
     extern i32 LEGOOBJ_ICON_FRAME_NEUTRAL, LEGOOBJ_ICON_FRAME_GREEN, LEGOOBJ_ICON_FRAME_BLUE;
@@ -1879,7 +1882,8 @@ void InitGameAfterConfig(void) {
     LEGOOBJ_MINIKIT = 0xce;
     LEGOSPL_SPLIT = 5;
     LEGOSPL_START = 0;
-    //  LEGOGDEB_SPLASH = 0xd;
+    extern i32 LEGOGDEB_SPLASH;
+    LEGOGDEB_SPLASH = 0xd;
     GizBuilditGDeb[0] = 0x4c;
     GizBuilditGDeb[1] = 0x4d;
     GizBuilditGDeb[2] = 0x4e;
@@ -1896,9 +1900,11 @@ void InitGameAfterConfig(void) {
     LEGOASCII_UP = ASCII_UP;
     extern char *ASCII_DOWN;
     LEGOASCII_DOWN = ASCII_DOWN;
-    //  LEGOASCII_LEFT = ASCII_LEFT;
-    //  LEGOASCII_RIGHT = ASCII_RIGHT;
-    //  LEGOASCII_BIGARROW = ASCII_BIGARROW;
+    extern char *ASCII_LEFT, *ASCII_RIGHT, *ASCII_BIGARROW;
+    extern char *LEGOASCII_LEFT, *LEGOASCII_RIGHT, *LEGOASCII_BIGARROW;
+    LEGOASCII_LEFT = ASCII_LEFT;
+    LEGOASCII_RIGHT = ASCII_RIGHT;
+    LEGOASCII_BIGARROW = ASCII_BIGARROW;
     KEEPONSCREEN_SIDESONLY = 1;
     CutScenePlayer_AcceptFn = CutScenePlayer_Accept;
     CutScenePlayer_Configure("cut\\clips.txt", &permbuffer_ptr, &permbuffer_end, &tCLIPi, &tINTRO, &tMIDTRO, &tOUTRO,

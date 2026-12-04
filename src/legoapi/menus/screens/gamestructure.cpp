@@ -52,6 +52,7 @@ struct GameObject_s;
 struct WORLDINFO_s;
 struct NuIOS_InAppProduct;
 
+i32 LEGOMENU_TITLES = -1;
 i32 LEGOMENU_NEWGAME = -1;
 
 i32 LEGOMENU_PAUSEMAIN = -1;
@@ -60,11 +61,14 @@ i32 LEGOMENU_PAUSECUT = -1;
 i32 LEGOMENU_PAUSESYNC = -1;
 
 i32 LEGOMENU_CREDITS = -1;
+i32 LEGOMENU_CHARINFO = -1;
+i32 LEGOMENU_RESTORE_NEWGAME = -1;
 
 i32 SuperStoryEpisode = -1;
 i32 pause_i_pad = -1;
 i32 menu_i_pack = -1;
 
+i32 LEGOMENU_STORE_RESTORING = 0x16;
 i32 LEGOMENU_STORE_PURCHASE = 0x17;
 extern i16 tCONTINUE;
 extern i16 tACCEPT;

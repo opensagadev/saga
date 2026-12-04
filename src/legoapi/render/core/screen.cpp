@@ -205,6 +205,7 @@ f32 MainRenderTime = 0.0f;
 f32 MainRenderTargetTime = 0.0f;
 i32 screendump = 0;
 i32 pause_rndr_on = 0;
+i32 GrabScreenWhenFading = 0;
 i32 finishloop_backdroponly = 0;
 f32 CutBorderScale = 0.0f;
 i32 grab_screen_image = 0;

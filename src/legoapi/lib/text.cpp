@@ -160,6 +160,9 @@ char **TTab = nullptr;
 // Original defaults: LEGOASCII_DOWN is null; txt_UNKNOWN points to "?".
 char *LEGOASCII_UP = NULL;
 char *LEGOASCII_DOWN = NULL;
+char *LEGOASCII_LEFT = NULL;
+char *LEGOASCII_RIGHT = NULL;
+char *LEGOASCII_BIGARROW = NULL;
 
 i32 Arcade_TextCrawlID = 0x1f1;
 i32 Arcade_TextCrawlParagraphs = 2;
