@@ -540,7 +540,8 @@ void CalcSplinePoint(flightspline_s *spline, _vuv_s *result, float along) {
     const f32 fraction = scaled - index;
     _vuv_s first;
     _vuv_s last;
-    NUVEC4VU0 direction;
+    NUVEC4VU0 start_direction;
+    NUVEC4VU0 end_direction;
     _vuv_s *previous;
     if (!(index <= 0)) {
         // Retail retains the pre-clamp fraction and permits index == count;
@@ -549,16 +550,16 @@ void CalcSplinePoint(flightspline_s *spline, _vuv_s *result, float along) {
             index = spline->point_count;
         previous = &spline->points[index - 1];
     } else {
-        direction.vec.x = spline->points[0].x - spline->points[1].x;
-        direction.vec.y = spline->points[0].y - spline->points[1].y;
-        direction.vec.z = spline->points[0].z - spline->points[1].z;
-        NuVecNorm(reinterpret_cast<NUVEC *>(&direction.vec), reinterpret_cast<NUVEC *>(&direction.vec));
-        direction.vec.x *= 10.0f;
-        direction.vec.y *= 10.0f;
-        direction.vec.z *= 10.0f;
-        first.x = spline->points[0].x + direction.vec.x;
-        first.y = spline->points[0].y + direction.vec.y;
-        first.z = spline->points[0].z + direction.vec.z;
+        start_direction.vec.x = spline->points[0].x - spline->points[1].x;
+        start_direction.vec.y = spline->points[0].y - spline->points[1].y;
+        start_direction.vec.z = spline->points[0].z - spline->points[1].z;
+        NuVecNorm(reinterpret_cast<NUVEC *>(&start_direction.vec), reinterpret_cast<NUVEC *>(&start_direction.vec));
+        start_direction.vec.x *= 10.0f;
+        start_direction.vec.y *= 10.0f;
+        start_direction.vec.z *= 10.0f;
+        first.x = spline->points[0].x + start_direction.vec.x;
+        first.y = spline->points[0].y + start_direction.vec.y;
+        first.z = spline->points[0].z + start_direction.vec.z;
         first.w = spline->points[0].w;
         previous = &first;
         index = 0;
@@ -569,17 +570,17 @@ void CalcSplinePoint(flightspline_s *spline, _vuv_s *result, float along) {
     _vuv_s *following;
     if (!(index < spline->point_count - 2)) {
         const i32 end = spline->point_count - 1;
-        direction.vec.x = spline->points[end].x - spline->points[end - 1].x;
-        direction.vec.y = spline->points[end].y - spline->points[end - 1].y;
-        direction.vec.z = spline->points[end].z - spline->points[end - 1].z;
-        NuVecNorm(reinterpret_cast<NUVEC *>(&direction.vec), reinterpret_cast<NUVEC *>(&direction.vec));
-        direction.vec.x *= 10.0f;
-        direction.vec.y *= 10.0f;
-        direction.vec.z *= 10.0f;
+        end_direction.vec.x = spline->points[end].x - spline->points[end - 1].x;
+        end_direction.vec.y = spline->points[end].y - spline->points[end - 1].y;
+        end_direction.vec.z = spline->points[end].z - spline->points[end - 1].z;
+        NuVecNorm(reinterpret_cast<NUVEC *>(&end_direction.vec), reinterpret_cast<NUVEC *>(&end_direction.vec));
+        end_direction.vec.x *= 10.0f;
+        end_direction.vec.y *= 10.0f;
+        end_direction.vec.z *= 10.0f;
         _vuv_s *end_point = &spline->points[spline->point_count - 1];
-        last.x = end_point->x + direction.vec.x;
-        last.y = end_point->y + direction.vec.y;
-        last.z = end_point->z + direction.vec.z;
+        last.x = end_point->x + end_direction.vec.x;
+        last.y = end_point->y + end_direction.vec.y;
+        last.z = end_point->z + end_direction.vec.z;
         last.w = end_point->w;
         following = &last;
     } else {
