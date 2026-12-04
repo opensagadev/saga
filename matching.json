@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.85039,
+    "fuzzy_match_percent": 86.94013,
     "total_code": "4722419",
-    "matched_code": "788612",
-    "matched_code_percent": 16.699324,
+    "matched_code": "788881",
+    "matched_code_percent": 16.705019,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7662,
-    "matched_functions_percent": 56.92845,
+    "matched_functions": 7664,
+    "matched_functions_percent": 56.94331,
     "total_units": 1
   },
   "text": {
@@ -29702,7 +29702,7 @@
           "address": 1682752,
           "offset": 792784,
           "size": 1407,
-          "match_percent": 39.024616
+          "match_percent": 39.99077
         },
         {
           "name": "_ZL21Action_EngageOpponentP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -30292,7 +30292,7 @@
           "address": 3741712,
           "offset": 2851744,
           "size": 283,
-          "match_percent": 99.91781
+          "match_percent": 99.945206
         },
         {
           "name": "eduicbRenderGradPick",
@@ -30300,7 +30300,7 @@
           "address": 3742000,
           "offset": 2852032,
           "size": 1046,
-          "match_percent": 65.67766
+          "match_percent": 65.68498
         },
         {
           "name": "eduicbRenderSel",
@@ -30308,7 +30308,7 @@
           "address": 3743056,
           "offset": 2853088,
           "size": 546,
-          "match_percent": 97.815605
+          "match_percent": 97.82979
         },
         {
           "name": "eduicbRenderSliderInt",
@@ -30316,7 +30316,7 @@
           "address": 3743616,
           "offset": 2853648,
           "size": 838,
-          "match_percent": 90.125
+          "match_percent": 90.135
         },
         {
           "name": "eduicbRenderTexturePick",
@@ -30324,7 +30324,7 @@
           "address": 3744464,
           "offset": 2854496,
           "size": 1752,
-          "match_percent": 79.70876
+          "match_percent": 79.71392
         },
         {
           "name": "eduicbRenderTextSelector",
@@ -30332,7 +30332,7 @@
           "address": 3746224,
           "offset": 2856256,
           "size": 472,
-          "match_percent": 99.88393
+          "match_percent": 99.90179
         },
         {
           "name": "eduicbRenderNumber",
@@ -30340,7 +30340,7 @@
           "address": 3746704,
           "offset": 2856736,
           "size": 464,
-          "match_percent": 99.88182
+          "match_percent": 99.9
         },
         {
           "name": "eduicbRenderGraph",
@@ -30348,7 +30348,7 @@
           "address": 3747168,
           "offset": 2857200,
           "size": 4706,
-          "match_percent": 93.98237
+          "match_percent": 94.54357
         },
         {
           "name": "eduicbRenderFilePick",
@@ -30356,7 +30356,7 @@
           "address": 3751888,
           "offset": 2861920,
           "size": 812,
-          "match_percent": 88.90206
+          "match_percent": 88.92268
         },
         {
           "name": "eduicbRenderCheck",
@@ -30380,7 +30380,7 @@
           "address": 3754272,
           "offset": 2864304,
           "size": 996,
-          "match_percent": 85.1046
+          "match_percent": 85.11297
         },
         {
           "name": "eduicbRenderTextPick",
@@ -30388,7 +30388,7 @@
           "address": 3755280,
           "offset": 2865312,
           "size": 4406,
-          "match_percent": 81.105484
+          "match_percent": 81.10858
         },
         {
           "name": "eduicbRenderSlider",
@@ -30396,7 +30396,7 @@
           "address": 3759696,
           "offset": 2869728,
           "size": 882,
-          "match_percent": 94.14078
+          "match_percent": 94.15048
         },
         {
           "name": "eduicbItemExpanderClose",
@@ -30428,7 +30428,7 @@
           "address": 3762016,
           "offset": 2872048,
           "size": 761,
-          "match_percent": 11.804348
+          "match_percent": 15.336957
         },
         {
           "name": "eduicbInteractFilter",
@@ -30452,7 +30452,7 @@
           "address": 3763856,
           "offset": 2873888,
           "size": 1024,
-          "match_percent": 99.932274
+          "match_percent": 99.29482
         },
         {
           "name": "eduicbInteractColourPick",
@@ -30476,7 +30476,7 @@
           "address": 3768816,
           "offset": 2878848,
           "size": 955,
-          "match_percent": 92.74152
+          "match_percent": 92.75
         },
         {
           "name": "edmainSetReturn",
@@ -30604,7 +30604,7 @@
           "address": 3770928,
           "offset": 2880960,
           "size": 113,
-          "match_percent": 97.93104
+          "match_percent": 100.0
         },
         {
           "name": "eduiMenuAddItem",
@@ -31316,7 +31316,7 @@
           "address": 3789344,
           "offset": 2899376,
           "size": 670,
-          "match_percent": 50.526318
+          "match_percent": 80.98245
         },
         {
           "name": "eduiSetUsingMenuFocus",
@@ -31452,7 +31452,7 @@
           "address": 3796400,
           "offset": 2906432,
           "size": 2808,
-          "match_percent": 53.112926
+          "match_percent": 55.08321
         },
         {
           "name": "eduiMenuFitOnScreen",
@@ -31468,7 +31468,7 @@
           "address": 3799392,
           "offset": 2909424,
           "size": 3872,
-          "match_percent": 53.914574
+          "match_percent": 57.951004
         },
         {
           "name": "eduicbRenderFilter",
@@ -31596,7 +31596,7 @@
           "address": 3805472,
           "offset": 2915504,
           "size": 1601,
-          "match_percent": 70.35294
+          "match_percent": 70.35854
         },
         {
           "name": "eduiGetTopLevelParent",
@@ -37076,7 +37076,7 @@
           "address": 5171920,
           "offset": 4281952,
           "size": 8829,
-          "match_percent": 59.28429
+          "match_percent": 66.88993
         }
       ]
     },
@@ -38559,7 +38559,7 @@
           "address": 4039520,
           "offset": 3149552,
           "size": 3155,
-          "match_percent": 57.094284
+          "match_percent": 61.424286
         },
         {
           "name": "_ZL25Condition_PlayerToLocatorP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPcPv",
@@ -39463,7 +39463,7 @@
           "address": 4099904,
           "offset": 3209936,
           "size": 6313,
-          "match_percent": 65.47104
+          "match_percent": 65.29086
         },
         {
           "name": "AISysLoad",
@@ -39999,7 +39999,7 @@
           "address": 4149632,
           "offset": 3259664,
           "size": 326,
-          "match_percent": 67.95238
+          "match_percent": 75.916664
         },
         {
           "name": "_ZL21Action_FollowOpponentP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -40623,7 +40623,7 @@
           "address": 4201504,
           "offset": 3311536,
           "size": 4142,
-          "match_percent": 78.94777
+          "match_percent": 79.67236
         },
         {
           "name": "AISYSRebuildFromEditorData",
@@ -40631,7 +40631,7 @@
           "address": 4205648,
           "offset": 3315680,
           "size": 3761,
-          "match_percent": 69.168
+          "match_percent": 69.598
         },
         {
           "name": "aieditor_Leave",
@@ -42138,7 +42138,7 @@
           "address": 1055232,
           "offset": 165264,
           "size": 3219,
-          "match_percent": 36.582848
+          "match_percent": 39.17442
         },
         {
           "name": "_Z13TerrainPlayerP12GameObject_s",
@@ -42154,7 +42154,7 @@
           "address": 1070800,
           "offset": 180832,
           "size": 996,
-          "match_percent": 56.908676
+          "match_percent": 60.6758
         },
         {
           "name": "_Z22DrawGameObjectsProcessv",
@@ -43431,7 +43431,7 @@
           "address": 4593664,
           "offset": 3703696,
           "size": 966,
-          "match_percent": 64.560135
+          "match_percent": 75.00343
         },
         {
           "name": "_Z17RandomIDFromFlagsjjiP23APICHARACTERMODELLIST_si",
@@ -46619,7 +46619,7 @@
           "address": 1351008,
           "offset": 461040,
           "size": 5689,
-          "match_percent": 57.69238
+          "match_percent": 58.092194
         },
         {
           "name": "_ZL13JediLightCodeP12GameObject_s",
@@ -47387,7 +47387,7 @@
           "address": 1450864,
           "offset": 560896,
           "size": 4744,
-          "match_percent": 56.46302
+          "match_percent": 56.984802
         },
         {
           "name": "_Z12GetZapOriginP12GameObject_s",
@@ -47419,7 +47419,7 @@
           "address": 1464480,
           "offset": 574512,
           "size": 2709,
-          "match_percent": 88.247406
+          "match_percent": 91.30104
         },
         {
           "name": "_Z22FireBountyHunterRocketP12GameObject_s",
@@ -47947,7 +47947,7 @@
           "address": 1521888,
           "offset": 631920,
           "size": 1814,
-          "match_percent": 79.65873
+          "match_percent": 82.386246
         },
         {
           "name": "_Z12Move_VEHICLEP12GameObject_s",
@@ -47955,7 +47955,7 @@
           "address": 1523712,
           "offset": 633744,
           "size": 4260,
-          "match_percent": 39.87229
+          "match_percent": 41.599773
         },
         {
           "name": "_Z20Move_REPUBLICGUNSHIPP12GameObject_s",
@@ -51137,7 +51137,7 @@
           "address": 1857152,
           "offset": 967184,
           "size": 443,
-          "match_percent": 27.217741
+          "match_percent": 76.65323
         },
         {
           "name": "_Z15GizmoSysSetGamev",
@@ -51455,7 +51455,7 @@
           "address": 4915328,
           "offset": 4025360,
           "size": 589,
-          "match_percent": 55.822487
+          "match_percent": 59.16568
         },
         {
           "name": "_Z14ResetGizmoTypeP10GIZMOSYS_siPc",
@@ -53789,7 +53789,7 @@
           "address": 4978160,
           "offset": 4088192,
           "size": 961,
-          "match_percent": 84.17778
+          "match_percent": 85.30222
         },
         {
           "name": "_ZL33GizmoPickups_AllocateProgressDataP9variptr_uS0_",
@@ -53829,7 +53829,7 @@
           "address": 4980768,
           "offset": 4090800,
           "size": 2037,
-          "match_percent": 58.046005
+          "match_percent": 96.05327
         },
         {
           "name": "_ZL17GizmoPickups_DrawPvS_f",
@@ -53861,7 +53861,7 @@
           "address": 4983808,
           "offset": 4093840,
           "size": 214,
-          "match_percent": 97.55556
+          "match_percent": 97.27778
         },
         {
           "name": "_Z20SetAreaPickupGravityii",
@@ -53877,7 +53877,7 @@
           "address": 4984160,
           "offset": 4094192,
           "size": 762,
-          "match_percent": 51.19898
+          "match_percent": 64.744896
         },
         {
           "name": "_ZL31GizmoPickups_ReserveBufferSpacePv",
@@ -77635,12 +77635,6 @@
       ]
     },
     {
-      "name": "legoapi/render/core/render_stubs.cpp.o",
-      "source": "src/legoapi/render/core/render_stubs.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/render_stubs.o",
-      "functions": []
-    },
-    {
       "name": "legoapi/render/core/rtl.c.o",
       "source": "src/legoapi/render/core/rtl.c",
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/rtl.o",
@@ -84263,7 +84257,7 @@
           "address": 4689712,
           "offset": 3799744,
           "size": 872,
-          "match_percent": 50.130436
+          "match_percent": 57.773914
         },
         {
           "name": "_Z20Episode_ContainsAreaiPi",
@@ -84334,7 +84328,7 @@
           "address": 1720848,
           "offset": 830880,
           "size": 4316,
-          "match_percent": 33.966595
+          "match_percent": 34.337284
         },
         {
           "name": "_ZL20Hub_DrawMiniKitCountffiif",
@@ -84350,7 +84344,7 @@
           "address": 1725776,
           "offset": 835808,
           "size": 2091,
-          "match_percent": 86.424446
+          "match_percent": 87.202225
         },
         {
           "name": "_ZL20Hub_MakeFreePlayListii",
@@ -84358,7 +84352,7 @@
           "address": 1727872,
           "offset": 837904,
           "size": 898,
-          "match_percent": 94.15319
+          "match_percent": 94.08936
         },
         {
           "name": "_Z16Hub_BonusBuildItP12GIZBUILDIT_s",
@@ -84598,7 +84592,7 @@
           "address": 1748080,
           "offset": 858112,
           "size": 1543,
-          "match_percent": 95.84636
+          "match_percent": 97.40162
         },
         {
           "name": "_ZL23Hub_DrawSuperBonusStatsP10AREADATA_sf",
@@ -84742,7 +84736,7 @@
           "address": 1780112,
           "offset": 890144,
           "size": 5526,
-          "match_percent": 69.070564
+          "match_percent": 73.15921
         },
         {
           "name": "_Z16MenuInitEpisodesP6MENU_s",
@@ -84838,7 +84832,7 @@
           "address": 1794160,
           "offset": 904192,
           "size": 974,
-          "match_percent": 88.446075
+          "match_percent": 88.338234
         },
         {
           "name": "_Z16MenuInitFreePlayP6MENU_s",
@@ -84878,7 +84872,7 @@
           "address": 1795760,
           "offset": 905792,
           "size": 9054,
-          "match_percent": 36.999523
+          "match_percent": 37.55031
         },
         {
           "name": "_Z17Hub_MakeModelListv",
@@ -87470,6 +87464,14 @@
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nudlist_android.o",
       "functions": [
         {
+          "name": "VuMtxTranspose",
+          "demangled_name": "VuMtxTranspose",
+          "address": 2730525,
+          "offset": 1840557,
+          "size": 44,
+          "match_percent": 100.0
+        },
+        {
           "name": "_ZL22NuDisplayListSetID_CNTP19nudisplaylistitem_s",
           "demangled_name": "NuDisplayListSetID_CNT(nudisplaylistitem_s*)",
           "address": 2730693,
@@ -87620,6 +87622,14 @@
           "offset": 1841749,
           "size": 250,
           "match_percent": 96.64789
+        },
+        {
+          "name": "_Z25NuMtxCalcCheapFaceOnDebugP7numtx_sP7nuvec_s",
+          "demangled_name": "NuMtxCalcCheapFaceOnDebug(numtx_s*, nuvec_s*)",
+          "address": 2731967,
+          "offset": 1841999,
+          "size": 428,
+          "match_percent": 99.76923
         },
         {
           "name": "DisplayListCreateFaceonTransformPS",
@@ -90518,7 +90528,7 @@
           "address": 2746288,
           "offset": 1856320,
           "size": 2449,
-          "match_percent": 59.615673
+          "match_percent": 81.54291
         },
         {
           "name": "_Z26GetNativeTextureFormatName11NUTEXFORMAT",
@@ -90542,7 +90552,7 @@
           "address": 2749648,
           "offset": 1859680,
           "size": 537,
-          "match_percent": 94.171234
+          "match_percent": 95.828766
         },
         {
           "name": "_Z15UnlockTexturePSjPviiibi11NUTEXFORMATRjS1_jb",
@@ -90550,7 +90560,7 @@
           "address": 2750192,
           "offset": 1860224,
           "size": 1536,
-          "match_percent": 26.653614
+          "match_percent": 26.698795
         },
         {
           "name": "_Z30NuIOS_CreateGLTexFromMemoryDDSPvPiS0_",
@@ -90574,7 +90584,7 @@
           "address": 2752400,
           "offset": 1862432,
           "size": 345,
-          "match_percent": 82.1068
+          "match_percent": 81.96117
         },
         {
           "name": "_Z44NuIOS_CreateGLTexFromPlatfomSpecificForecPVRPKc",
@@ -92419,7 +92429,7 @@
           "address": 2871680,
           "offset": 1981712,
           "size": 1800,
-          "match_percent": 67.88787
+          "match_percent": 73.89016
         },
         {
           "name": "_Z23CalcValue1648Get2ValuesPciiP15ani3_scalemin_sPfS2_",
@@ -92555,7 +92565,7 @@
           "address": 2914704,
           "offset": 2024736,
           "size": 2117,
-          "match_percent": 83.08627
+          "match_percent": 83.51961
         },
         {
           "name": "NuAnimCurve2SetApplyToJoint",
@@ -96227,7 +96237,7 @@
           "address": 3049424,
           "offset": 2159456,
           "size": 681,
-          "match_percent": 79.96891
+          "match_percent": 80.331604
         },
         {
           "name": "_Z27NuDisplayListCreateMtlDlistP19nudisplaylistitem_sP7numtl_sP9variptr_uS3_",
@@ -96275,7 +96285,7 @@
           "address": 3050688,
           "offset": 2160720,
           "size": 243,
-          "match_percent": 99.09091
+          "match_percent": 98.833336
         },
         {
           "name": "_Z26DisplayListLinkDynamicMtlsv",
@@ -96283,7 +96293,7 @@
           "address": 3050944,
           "offset": 2160976,
           "size": 3266,
-          "match_percent": 63.776886
+          "match_percent": 64.10641
         },
         {
           "name": "DisplayListCreateFxList",
@@ -96411,7 +96421,7 @@
           "address": 3059440,
           "offset": 2169472,
           "size": 1746,
-          "match_percent": 81.27033
+          "match_percent": 80.95605
         },
         {
           "name": "NuDisplayListSwapBuffersBeginFrame",
@@ -96459,7 +96469,7 @@
           "address": 3063792,
           "offset": 2173824,
           "size": 1261,
-          "match_percent": 79.39286
+          "match_percent": 82.58929
         },
         {
           "name": "NuSpecialBurstDrawAt",
@@ -96515,7 +96525,7 @@
           "address": 3068496,
           "offset": 2178528,
           "size": 697,
-          "match_percent": 98.028366
+          "match_percent": 97.92908
         },
         {
           "name": "_ZN19NuDeferredFilterGen6renderEv",
@@ -96539,7 +96549,7 @@
           "address": 3071776,
           "offset": 2181808,
           "size": 887,
-          "match_percent": 85.697876
+          "match_percent": 85.63404
         },
         {
           "name": "NuDisplayListDrawAll",
@@ -96579,7 +96589,7 @@
           "address": 3077728,
           "offset": 2187760,
           "size": 546,
-          "match_percent": 90.55303
+          "match_percent": 91.59091
         },
         {
           "name": "_ZN14NuDynamicLight5cloneEP9variptr_uS0_",
@@ -96587,7 +96597,7 @@
           "address": 3078288,
           "offset": 2188320,
           "size": 4659,
-          "match_percent": 92.920525
+          "match_percent": 93.15777
         },
         {
           "name": "NuDynamicLightClone",
@@ -96603,7 +96613,7 @@
           "address": 3083024,
           "offset": 2193056,
           "size": 156,
-          "match_percent": 95.0
+          "match_percent": 100.0
         },
         {
           "name": "_ZN19NuDeferredFilterGen8resetAllEv",
@@ -96915,7 +96925,7 @@
           "address": 3093312,
           "offset": 2203344,
           "size": 3273,
-          "match_percent": 76.85677
+          "match_percent": 81.08854
         },
         {
           "name": "NuDisplaySceneRndr",
@@ -96947,7 +96957,7 @@
           "address": 3099968,
           "offset": 2210000,
           "size": 1877,
-          "match_percent": 39.785877
+          "match_percent": 39.940773
         },
         {
           "name": "NuDynamicLightAddShadowCasterScene",
@@ -101116,10 +101126,34 @@
           "match_percent": 100.0
         },
         {
+          "name": "NuCommandLine",
+          "demangled_name": "NuCommandLine",
+          "address": 2555601,
+          "offset": 1665633,
+          "size": 5,
+          "match_percent": 100.0
+        },
+        {
+          "name": "Nu360GetCommandLine",
+          "demangled_name": "Nu360GetCommandLine",
+          "address": 2555606,
+          "offset": 1665638,
+          "size": 286,
+          "match_percent": 100.0
+        },
+        {
           "name": "PadRecPtr",
           "demangled_name": "PadRecPtr",
           "address": 2555892,
           "offset": 1665924,
+          "size": 10,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_Z19NuInitHardwareFirstiP9variptr_uPii",
+          "demangled_name": "NuInitHardwareFirst(int, variptr_u*, int*, int)",
+          "address": 2555902,
+          "offset": 1665934,
           "size": 10,
           "match_percent": 100.0
         },
@@ -101129,6 +101163,14 @@
           "address": 2555912,
           "offset": 1665944,
           "size": 152,
+          "match_percent": 100.0
+        },
+        {
+          "name": "NuPhysicalProtect",
+          "demangled_name": "NuPhysicalProtect",
+          "address": 2556064,
+          "offset": 1666096,
+          "size": 10,
           "match_percent": 100.0
         },
         {
@@ -102420,44 +102462,6 @@
           "address": 988864,
           "offset": 98896,
           "size": 9,
-          "match_percent": 100.0
-        }
-      ]
-    },
-    {
-      "name": "nu2api/nucore/nu2api_nucore_misc_stubs.cpp.o",
-      "source": "src/nu2api/nucore/nu2api_nucore_misc_stubs.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nu2api_nucore_misc_stubs.o",
-      "functions": [
-        {
-          "name": "_Z19NuInitHardwareFirstiP9variptr_uPii",
-          "demangled_name": "NuInitHardwareFirst(int, variptr_u*, int*, int)",
-          "address": 2555902,
-          "offset": 1665934,
-          "size": 10,
-          "match_percent": 100.0
-        }
-      ]
-    },
-    {
-      "name": "nu2api/nucore/nuapi.cpp.o",
-      "source": "src/nu2api/nucore/nuapi.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nuapi.o",
-      "functions": [
-        {
-          "name": "NuCommandLine",
-          "demangled_name": "NuCommandLine",
-          "address": 2555601,
-          "offset": 1665633,
-          "size": 5,
-          "match_percent": 100.0
-        },
-        {
-          "name": "Nu360GetCommandLine",
-          "demangled_name": "Nu360GetCommandLine",
-          "address": 2555606,
-          "offset": 1665638,
-          "size": 286,
           "match_percent": 100.0
         }
       ]
@@ -106754,21 +106758,6 @@
       ]
     },
     {
-      "name": "nu2api/nucore/numem.cpp.o",
-      "source": "src/nu2api/nucore/numem.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/numem.o",
-      "functions": [
-        {
-          "name": "NuPhysicalProtect",
-          "demangled_name": "NuPhysicalProtect",
-          "address": 2556064,
-          "offset": 1666096,
-          "size": 10,
-          "match_percent": 100.0
-        }
-      ]
-    },
-    {
       "name": "nu2api/nucore/numemory.cpp.o",
       "source": "src/nu2api/nucore/numemory.cpp",
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/numemory.o",
@@ -107924,12 +107913,6 @@
           "match_percent": 99.91304
         }
       ]
-    },
-    {
-      "name": "nu2api/nufile/android/NuFileAndroidDeviceAPK.cpp.o",
-      "source": "src/nu2api/nufile/android/NuFileAndroidDeviceAPK.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuFileAndroidDeviceAPK.o",
-      "functions": []
     },
     {
       "name": "nu2api/nufile/android/nufile_android.cpp.o",
@@ -111538,21 +111521,6 @@
       ]
     },
     {
-      "name": "nu2api/numath/numtx.cpp.o",
-      "source": "src/nu2api/numath/numtx.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/numtx.o",
-      "functions": [
-        {
-          "name": "_Z25NuMtxCalcCheapFaceOnDebugP7numtx_sP7nuvec_s",
-          "demangled_name": "NuMtxCalcCheapFaceOnDebug(numtx_s*, nuvec_s*)",
-          "address": 2731967,
-          "offset": 1841999,
-          "size": 428,
-          "match_percent": 99.76923
-        }
-      ]
-    },
-    {
       "name": "nu2api/numath/nutrig_gen.cpp.o",
       "source": "src/nu2api/numath/nutrig_gen.cpp",
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nutrig_gen.o",
@@ -111579,21 +111547,6 @@
           "address": 5420656,
           "offset": 4530688,
           "size": 50,
-          "match_percent": 100.0
-        }
-      ]
-    },
-    {
-      "name": "nu2api/numath/vumath.c.o",
-      "source": "src/nu2api/numath/vumath.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/vumath.o",
-      "functions": [
-        {
-          "name": "VuMtxTranspose",
-          "demangled_name": "VuMtxTranspose",
-          "address": 2730525,
-          "offset": 1840557,
-          "size": 44,
           "match_percent": 100.0
         }
       ]
@@ -114365,7 +114318,7 @@
           "address": 3228928,
           "offset": 2338960,
           "size": 2933,
-          "match_percent": 35.379917
+          "match_percent": 35.937584
         },
         {
           "name": "_ZN14NuSoundWeakPtrI12NuSoundVoiceE5ClearEv",
@@ -119487,7 +119440,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -119520,8 +119472,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -119537,7 +119488,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -119586,7 +119536,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -119635,7 +119584,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -119684,7 +119632,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -119717,8 +119664,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -119734,7 +119680,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -119799,7 +119744,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -119832,8 +119776,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -119849,7 +119792,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -119898,7 +119840,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -119931,8 +119872,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -119948,7 +119888,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -119997,7 +119936,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -120030,8 +119968,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -120047,7 +119984,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -120096,7 +120032,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -120129,8 +120064,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -120146,7 +120080,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -120195,7 +120128,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -120228,8 +120160,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -120245,7 +120176,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -120294,7 +120224,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -120327,8 +120256,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -120344,7 +120272,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -120582,7 +120509,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -120615,8 +120541,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -120632,7 +120557,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -120681,7 +120605,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -120714,8 +120637,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -120731,7 +120653,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -120780,7 +120701,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -120813,8 +120733,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -120830,7 +120749,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -120892,7 +120810,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -120925,8 +120842,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -120978,7 +120894,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -121027,7 +120942,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -121060,8 +120974,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -121089,7 +121002,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -121151,7 +121063,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -121184,8 +121095,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -121289,7 +121199,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -121338,7 +121247,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -121371,8 +121279,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -121440,7 +121347,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -121489,7 +121395,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -121522,8 +121427,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -121591,7 +121495,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -121640,7 +121543,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -121673,8 +121575,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -121690,7 +121591,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -121739,7 +121639,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -121772,8 +121671,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -121789,7 +121687,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -121838,7 +121735,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -121871,8 +121767,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -121888,7 +121783,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -121949,7 +121843,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -121982,8 +121875,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -122013,7 +121905,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -122062,7 +121953,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -122095,8 +121985,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -122112,7 +122001,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -122161,7 +122049,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -122194,8 +122081,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -122206,8 +122092,8 @@
       "size": 51,
       "match_percent": 100.0,
       "candidate_units": [
-        "nu2api/nu3d/nucamera.c.o",
-        "nu2api/numath/vumath.c.o"
+        "legoapi/render/core/rtl.c.o",
+        "nu2api/nu3d/nucamera.c.o"
       ]
     },
     {
@@ -122223,7 +122109,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -122380,7 +122265,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -122413,8 +122297,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -122430,7 +122313,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -122492,7 +122374,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -122525,8 +122406,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -122542,7 +122422,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -122591,7 +122470,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -122624,8 +122502,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -122641,7 +122518,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -122706,7 +122582,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -122739,8 +122614,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -122756,7 +122630,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -122805,7 +122678,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -122838,8 +122710,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -122855,7 +122726,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -122904,7 +122774,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -122937,8 +122806,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -122954,7 +122822,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -123003,7 +122870,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -123036,8 +122902,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -123053,7 +122918,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -123165,7 +123029,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -123198,8 +123061,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -123215,7 +123077,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -123264,7 +123125,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -123297,8 +123157,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -123314,7 +123173,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -123363,7 +123221,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -123396,8 +123253,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -123413,7 +123269,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -123846,7 +123701,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -123879,8 +123733,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -123891,8 +123744,8 @@
       "size": 51,
       "match_percent": 100.0,
       "candidate_units": [
-        "nu2api/nu3d/nucamera.c.o",
-        "nu2api/numath/vumath.c.o"
+        "legoapi/render/core/rtl.c.o",
+        "nu2api/nu3d/nucamera.c.o"
       ]
     },
     {
@@ -123908,7 +123761,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -123986,7 +123838,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -124019,8 +123870,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -124048,7 +123898,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -124138,7 +123987,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -124171,8 +124019,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -124188,7 +124035,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -124797,7 +124643,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -124830,8 +124675,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -124847,7 +124691,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -124896,7 +124739,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -124929,8 +124771,7 @@
         "nu2api/nufile/numc.c.o",
         "nu2api/numath/nufloat_android.c.o",
         "nu2api/numath/numath_includes.c.o",
-        "nu2api/numath/numaths.c.o",
-        "nu2api/numath/vumath.c.o"
+        "nu2api/numath/numaths.c.o"
       ]
     },
     {
@@ -124946,7 +124787,6 @@
         "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/render_stubs.cpp.o",
         "legoapi/render/core/rtl.c.o",
         "nu2api/nu3d/android/nubridge_android.c.o",
         "nu2api/nu3d/android/nudlist_android.c.o",
@@ -129059,7 +128899,7 @@
     }
   ],
   "summary": {
-    "bazel_units": 361,
+    "bazel_units": 354,
     "functions": 13454,
     "assigned_functions": 12797,
     "ambiguous_functions": 261,
