@@ -863,18 +863,18 @@ extern "C" {
             } else {
                 if (rigid->special_object != NULL) {
                     inst_rigid->scene = scene;
-                    if (scene->display_list == NULL) {
-                        const usize offset = (reinterpret_cast<usize>(rigid->special_object) -
-                                              reinterpret_cast<usize>(rigid->scene->specials)) &
-                                             ~static_cast<usize>(3);
-                        inst_rigid->special = reinterpret_cast<u8 *>(scene->specials) + offset;
-                        inst_rigid->display_special = NULL;
-                    } else {
+                    if (scene->display_list != NULL) {
                         const usize offset = (reinterpret_cast<usize>(rigid->special_object) -
                                               reinterpret_cast<usize>(rigid->scene->display_list->specials)) &
                                              ~static_cast<usize>(0xf);
                         inst_rigid->special = NULL;
                         inst_rigid->display_special = reinterpret_cast<u8 *>(scene->display_list->specials) + offset;
+                    } else {
+                        const usize offset = (reinterpret_cast<usize>(rigid->special_object) -
+                                              reinterpret_cast<usize>(rigid->scene->specials)) &
+                                             ~static_cast<usize>(3);
+                        inst_rigid->special = reinterpret_cast<u8 *>(scene->specials) + offset;
+                        inst_rigid->display_special = NULL;
                     }
                     if ((rigid->flags & 2) != 0) {
                         inst_rigid->visible = rigid->flags & 1;
@@ -1032,18 +1032,18 @@ extern "C" {
         instance->rate = 1.0f;
 
         (*NuThreadDisableThreadSwap)();
-        if (flags != 0) {
-            instance->next = background_cutscene_instances;
-            if (background_cutscene_instances != NULL) {
-                background_cutscene_instances->previous = instance;
-            }
-            background_cutscene_instances = instance;
-        } else {
+        if (flags == 0) {
             instance->next = active_cutscene_instances;
             if (active_cutscene_instances != NULL) {
                 active_cutscene_instances->previous = instance;
             }
             active_cutscene_instances = instance;
+        } else {
+            instance->next = background_cutscene_instances;
+            if (background_cutscene_instances != NULL) {
+                background_cutscene_instances->previous = instance;
+            }
+            background_cutscene_instances = instance;
         }
         instance->allocation_size = static_cast<i32>(buf->addr - reinterpret_cast<usize>(instance));
         (*NuThreadEnableThreadSwap)();
@@ -2782,15 +2782,15 @@ static void instNuGCutLookAtLocatorUpdate(NUGCUTLOCATORSYS_s *system, instNUGCUT
     if (state->texture_animation_index == 0) {
         return;
     }
-    if (blink == 0) {
-        state->lid_frame -= instance->elapsed * 10.0f;
-        if (state->lid_frame < 0.0f) {
-            state->lid_frame = 0.0f;
-        }
-    } else {
+    if (blink != 0) {
         state->lid_frame += instance->elapsed * 30.0f;
         if (state->lid_frame > 3.0f) {
             state->lid_frame = 3.0f;
+        }
+    } else {
+        state->lid_frame -= instance->elapsed * 10.0f;
+        if (state->lid_frame < 0.0f) {
+            state->lid_frame = 0.0f;
         }
     }
     i32 lid = static_cast<i32>(state->lid_frame + 0.5f);
@@ -2875,12 +2875,12 @@ extern "C" {
                 }
                 return;
             }
-            if ((locator->flags & 0x20) != 0) {
+            if ((locator->flags & 0x20) == 0) {
+                inst_locator->effect_handle = 0;
+            } else {
                 if (inst_locator->effect_handle >= 0) {
                     DebFreeInstantly(&inst_locator->effect_handle);
                 }
-            } else {
-                inst_locator->effect_handle = 0;
             }
             inst_locator->field_00 = 0;
             return;

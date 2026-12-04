@@ -2791,7 +2791,7 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, u16 flag
             }
         }
     }
-    if (AIScriptSetBaseScriptStateByName(&target->ai.script_process, "TakenHit"))
+    if (AIScriptSetBaseScriptStateByName(&target->ai.script_process, "TakenHit") == 1)
         AIScriptProcess(WORLD->ai_sys, &target->apiobj, &target->ai, &target->ai.script_process, FRAMETIME);
 play_impact_sfx:
     if (!no_impact) {
@@ -2854,7 +2854,7 @@ play_impact_sfx:
     if (hit != -1 && target->flicker_time > 0.0f && (!attacker || !attacker->apiobj.player_controlled))
         return 0;
     if (!(hit > 0 && (target->apiobj.player_controlled))) {
-        if (target->character_context == 45 && !Player_HasFastBuild(target))
+        if (target->character_context == 45 && Player_HasFastBuild(target) != 1)
             GizBuildIt_SetToStart(static_cast<GIZBUILDIT_s *>(target->field_0x788), 1, 1);
         Player_ClearContext(target, 0);
         ReleaseForce(target, 1);
