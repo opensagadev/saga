@@ -20819,9 +20819,9 @@ extern "C" {
             material->attribs.filter_mode = 0;
         material->sort_pri = static_cast<i16>(render_options >> 16);
         NuMtlUpdate(material);
-        result->platform_data->x = 0.0f;
-        result->platform_data->y = 0.0f;
         result->platform_data->z = 0.0f;
+        result->platform_data->y = 0.0f;
+        result->platform_data->x = 0.0f;
         return result;
     }
 
