@@ -25,6 +25,8 @@ namespace {
     };
 } // namespace
 
+i32 NuSoundLoaderOGG::sMemoryUsed;
+
 NuSoundStreamDesc::DataFormat NuSoundHeaderOGG::GetDecodedDataFormat() const {
     return DataFormat::ZERO;
 }

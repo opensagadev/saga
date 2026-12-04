@@ -528,6 +528,7 @@ class NuSoundSystem {
 
   public:
     static NuSoundBus *sMasterBus;
+    static i32 sDefragIntervalTimer;
     static NuSoundRoutingTable *sDefaultRoutingTable;
     static i32 sNumAvailableOutputDevices;
     static i32 sOutputConfig;
@@ -553,6 +554,7 @@ class NuSoundSystem {
     }
 
     static NuMemoryManager *sScratchMemMgr;
+    static i32 mMainThreadId;
 
     NuSoundSystem();
 
