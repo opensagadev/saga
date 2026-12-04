@@ -988,15 +988,13 @@ static void GizBuildIts_LateUpdate(void *world_ptr, void *data, float) {
                         GAMEANIMOBJ_s *next_piece = buildit.anim_objects[buildit.built_object_count];
                         NuSpecialSetVisibility(&next_piece->special, 1);
                     }
-                    goto idle_wobble;
+                } else {
+                    GameObject_s *builder = FindActiveBuilder(&buildit);
+                    ADVANCE_BUILDIT_PIECE(false, builder);
                 }
-
-                GameObject_s *builder = FindActiveBuilder(&buildit);
-                ADVANCE_BUILDIT_PIECE(false, builder);
             }
 #undef ADVANCE_BUILDIT_PIECE
         }
-    idle_wobble:
         if (buildit.build_state != GIZBUILDIT_BUILD_IDLE ||
             (buildit.state_flags & GIZBUILDIT_STATE_AUTO_BUILD_STATIC_OBJECTS) != 0 ||
             ((buildit.state_flags & GIZBUILDIT_STATE_DISABLE_WOBBLE_WITHOUT_SHADOWS) != 0 && ShadowMode == 0)) {

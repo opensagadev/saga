@@ -641,7 +641,16 @@ void InitStatusScreen(WORLDINFO_s *world) {
                 AddStatusStage(&p, 19, 0);
             AddStatusStage(&p, 9, 0);
             AddStatusStage(&p, 10, 0);
-            goto challenge_finish;
+            if (netclient == 0)
+                AddStatusStage(&p, 11, 0);
+            AddStatusStage(&p, 12, 0);
+            p.current_gold_brick = -1;
+            p.stage_types[p.stage_count] = -1;
+            p.next_stage = FindStatusStage(p.stage_types[0]);
+            NextStatusStage(&p);
+            draw_player_icons = 1;
+            cointotal_i_obj[0] = cointotal_i_obj[1] = 0xc3;
+            return;
         }
         if (p.challenge_state != 0) {
             p.elapsed_time = ChallengeTimer.time_elapsed;
@@ -673,7 +682,6 @@ void InitStatusScreen(WORLDINFO_s *world) {
                 AddStatusStage(&p, 19, 0);
             AddStatusStage(&p, 9, 0);
             AddStatusStage(&p, 10, 0);
-        challenge_finish:
             if (netclient == 0)
                 AddStatusStage(&p, 11, 0);
             AddStatusStage(&p, 12, 0);
