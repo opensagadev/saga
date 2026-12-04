@@ -13067,7 +13067,7 @@ extern "C" void AILocatorSet_CheckLocatorsStillAssigned(AISYS *system, AILOCATOR
 
     for (i32 index = 0; index < locator_set->locator_count; ++index) {
         const u8 assignment = locator_set->assigned[index];
-        if (assignment == 0x80 || assignment == 0xff) {
+        if (assignment == 0xff || assignment == 0x80) {
             continue;
         }
 
