@@ -337,11 +337,15 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
 
+LEVELDATA *LDataList = NULL;
 LEVELDATA *LastLData = NULL;
 LEVELDATA *NewLData = NULL;
+i32 LEVELCOUNT;
+LEVELDATA *levelconfig_ldata = NULL;
 LEVELDATA *TITLES_LDATA = NULL;
 LEVELDATA *HUB_LDATA = NULL;
 LEVELDATA *STATUS_LDATA = NULL;
+LEVELDATA *CREDITS_LDATA = NULL;
 i32 Level = 0;
 i32 LevelChange = 0;
 nufpcomjmp_s *Level_ConfigBeforeLoad_GameKeywords = NULL;
@@ -352,8 +356,13 @@ i32 LEVELOBJECTCOUNT = 0;
 i32 EXTRALEVELOBJECTCOUNT = 0;
 u8 *Game_LevelSave = NULL;
 i32 newlevelfrommenu_newmenuy = 0;
+WORLDINFO WorldInfo[2];
+i32 next_level;
+volatile i32 waiting_for_level;
 i32 waiting_for_new_level = 0;
+f32 g_BgLoadDelayHackTimer;
 f32 WaitingForLevelTime = 0;
+volatile i32 abort_load = 0;
 i32 no_more_loads = 0;
 i32 LEGOSPL_SPLIT = -1;
 
@@ -515,7 +524,6 @@ static i32 MAXLDATA = 0x64;
 
 extern char ConfigBuffer[65536];
 
-extern WORLDINFO WorldInfo[2];
 extern "C++" volatile i32 abort_load;
 
 extern i32 LevFlag[4]; // shared per-level 16-byte state scratch
@@ -661,7 +669,6 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 // The original caller appears to treat this u16-returning function as i32;
 // correcting this declaration lowers its match.
 
-GameObject_s *CutDeadVehiclePlayer;
 
 void LevelStreaming_Update(WORLDINFO_s *world) {
     if (LOADEROFF == 0 && BGLOAD != 0 && world->area != NULL && ((world->area->flags & 8) == 0) && NewLData == NULL &&

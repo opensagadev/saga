@@ -118,13 +118,20 @@ static NUVEC HubVehiclesDoorPos[2] = {{-24.21f, 0.0f, -25.36f}, {-23.63f, 0.0f, 
 static NUVEC HubMinikitDoorPos[2] = {{-27.14f, 0.0f, -24.92f}, {-26.77f, 0.0f, -24.94f}};
 
 GameObject_s *player = NULL;
+GameObject_s *Player[8] = {NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
 GameObject_s *player2 = NULL;
 
 // ---- Player start spawn entries ----
+i32 PLAYERCOUNT = 0;
+i16 PlayerList[8];
+i32 UsePlayerList = 0;
+i32 Hub_UsePlayerList = 0;
+PLAYERPROGRESS PlayerProgress[8];
 PLAYERSTARTENTRY PlayerStart[8];
 
 void (*Player_ClearContextFn)(GameObject_s *, i32);
 
+SOCKPOSITION OldPlrSPos[8];
 NUVEC plr_lastpos = {0};
 
 i32 FULLDEBUGTOGGLE;
@@ -143,7 +150,6 @@ void (*GameObjectDimensionsExtraFn)(GameObject_s *) = NULL;
 
 struct nuvec_s;
 
-CHARACTERDATA *CDataList = NULL;
 
 extern "C" {
     extern "C++" FadeSystem FadeSys;

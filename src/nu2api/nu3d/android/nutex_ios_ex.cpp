@@ -691,24 +691,17 @@ char const *GetNativeTextureFormatName(NUTEXFORMAT format) {
 
 void GetNativeTextureFormat(NUTEXFORMAT inFormat, i32 &outBpp, u32 &outInternalFormat, u32 &outType, u32 &outFormat,
                             bool &outIsCompressed, NUTEXFORMAT &outFormatEnum) {
-    i32 formatToCheck = inFormat;
-
-    if (inFormat != NUTEX_DXT1) {
-        outIsCompressed = false;
-        outBpp = 0;
-    } else {
-        if (g_renderDevice.enabled_extensions[NUTEX_DXT1]) {
-            outBpp = 0;
-        } else if (g_renderDevice.enabled_extensions[NUTEX_ETC1]) {
+    if (inFormat == NUTEX_DXT1 && !g_renderDevice.enabled_extensions[NUTEX_DXT1]) {
+        if (g_renderDevice.enabled_extensions[NUTEX_ETC1]) {
             inFormat = NUTEX_ETC1;
-            formatToCheck = NUTEX_ETC1;
-            outBpp = 0;
         } else {
             outIsCompressed = false;
             inFormat = NUTEX_RGBA32;
-            outBpp = 0;
         }
+    } else if (inFormat != NUTEX_DXT1) {
+        outIsCompressed = false;
     }
+    outBpp = 0;
 
     bool check = false;
 
@@ -819,7 +812,7 @@ void GetNativeTextureFormat(NUTEXFORMAT inFormat, i32 &outBpp, u32 &outInternalF
             break;
     }
 
-    if (check && (!NuIOS_TextureFormatSupported(formatToCheck))) {
+    if (check && (!NuIOS_TextureFormatSupported(inFormat))) {
         while (true) {
         }
     }
@@ -926,14 +919,9 @@ void UnlockTexturePS(u32 texID, void *pixels, i32 width, i32 height, i32 depth, 
     const i32 lastSlice = isCubemap ? 5 : 0;
     const i32 faceCount = isCubemap ? 6 : 1;
 
-    for (i32 faceTarget = GL_TEXTURE_CUBE_MAP_POSITIVE_X; faceTarget - GL_TEXTURE_CUBE_MAP_POSITIVE_X < faceCount;
-         ++faceTarget) {
+    for (i32 face = 0; face < faceCount; ++face) {
+        const i32 faceTarget = GL_TEXTURE_CUBE_MAP_POSITIVE_X + face;
         if (mips != 0) {
-            u32 texTarget = GL_TEXTURE_2D;
-            if (isCubemap) {
-                texTarget = faceTarget;
-            }
-
             i32 mipWidth;
             i32 hLimit;
 
@@ -944,10 +932,10 @@ void UnlockTexturePS(u32 texID, void *pixels, i32 width, i32 height, i32 depth, 
                 hLimit = height >> mip;
                 hLimit = hLimit > 0 ? hLimit : 1;
 
-                i32 currentOffset = GetMipOffset(width, height, format, depth, isCubemap, mips, mip,
-                                                 faceTarget - GL_TEXTURE_CUBE_MAP_POSITIVE_X);
+                i32 currentOffset = GetMipOffset(width, height, format, depth, isCubemap, mips, mip, face);
 
                 unsigned char *mipData = (unsigned char *)pixels + currentOffset;
+                u32 texTarget = isCubemap ? faceTarget : GL_TEXTURE_2D;
 
                 if (!isCompressed) {
                     BeginCriticalSectionGL("i:/SagaTouch-Android_9176564/nu2api.saga/nu3d/android/nutex_ios_ex.cpp",
@@ -964,22 +952,15 @@ void UnlockTexturePS(u32 texID, void *pixels, i32 width, i32 height, i32 depth, 
                     EndCriticalSectionGL("i:/SagaTouch-Android_9176564/nu2api.saga/nu3d/android/nutex_ios_ex.cpp",
                                          0x5b3);
                 } else {
-                    i32 nextOffset;
-                    i32 sizeOffset;
-                    i32 targetSlice;
+                    i32 mipSize;
 
                     if (mips - 1 == mip) {
-                        nextOffset = GetMipOffset(width, height, format, depth, isCubemap, mips, -1, -1);
-                        sizeOffset = mips - 1;
-                        targetSlice = lastSlice;
+                        mipSize = GetMipOffset(width, height, format, depth, isCubemap, mips, -1, -1) -
+                                  GetMipOffset(width, height, format, depth, isCubemap, mips, mips - 1, lastSlice);
                     } else {
-                        nextOffset = GetMipOffset(width, height, format, depth, isCubemap, mips, mip + 1, 0);
-                        sizeOffset = mip;
-                        targetSlice = 0;
+                        mipSize = GetMipOffset(width, height, format, depth, isCubemap, mips, mip + 1, 0) -
+                                  GetMipOffset(width, height, format, depth, isCubemap, mips, mip, 0);
                     }
-
-                    sizeOffset = GetMipOffset(width, height, format, depth, isCubemap, mips, sizeOffset, targetSlice);
-                    i32 mipSize = nextOffset - sizeOffset;
 
                     if (isCubemap) {
                         BeginCriticalSectionGL("i:/SagaTouch-Android_9176564/nu2api.saga/nu3d/android/nutex_ios_ex.cpp",

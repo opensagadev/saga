@@ -1110,6 +1110,8 @@ static void rtlApplyModifiersToSingleLight(rtl_s *light) {
 }
 
 static void rtlProcessLight(rtl_s *light, f32 elapsed) {
+    f32 blend;
+
     if (light->field_79 != -1 && light->field_7a == -1)
         rtlApplyModifiersToChainLight(light);
 
@@ -1138,7 +1140,7 @@ static void rtlProcessLight(rtl_s *light, f32 elapsed) {
             }
             if (light->field_64 > 0.0f) {
                 light->parameter_54 += elapsed;
-                f32 blend = MIN(1.0f, MAX(0.0f, light->parameter_54 / light->field_64));
+                blend = MIN(1.0f, MAX(0.0f, light->parameter_54 / light->field_64));
                 light->ambient.x = light->colour.x * blend + light->secondary_colour.x * (1.0f - blend);
                 light->ambient.y = light->colour.y * blend + light->secondary_colour.y * (1.0f - blend);
                 light->ambient.z = light->colour.z * blend + light->secondary_colour.z * (1.0f - blend);
@@ -1148,7 +1150,7 @@ static void rtlProcessLight(rtl_s *light, f32 elapsed) {
                 }
             } else {
                 light->parameter_54 -= elapsed;
-                f32 blend = MIN(1.0f, MAX(0.0f, light->parameter_54 / light->field_64));
+                blend = MIN(1.0f, MAX(0.0f, light->parameter_54 / light->field_64));
                 light->ambient.x = light->secondary_colour.x * blend + light->colour.x * (1.0f - blend);
                 light->ambient.y = light->secondary_colour.y * blend + light->colour.y * (1.0f - blend);
                 light->ambient.z = light->secondary_colour.z * blend + light->colour.z * (1.0f - blend);
@@ -1163,7 +1165,7 @@ static void rtlProcessLight(rtl_s *light, f32 elapsed) {
             light->ambient.y = light->secondary_colour.y * light->blend + light->colour.y * (1.0f - light->blend);
             light->ambient.z = light->secondary_colour.z * light->blend + light->colour.z * (1.0f - light->blend);
             light->blend += light->blend_rate * elapsed;
-            light->blend = MIN(1.0f, MAX(0.0f, light->blend));
+            light->blend = MAX(0.0f, MIN(1.0f, light->blend));
             light->parameter_54 -= elapsed;
             if (light->parameter_54 <= 0.0f) {
                 light->parameter_54 = light->parameters[2];
@@ -3803,30 +3805,31 @@ static void edrtlDrawBurnouts() {
 // The original editor keeps a separate help-text start line, initialized to 190.
 static i32 help_line = 190;
 
+static const char *help_txt[2][6] = {
+    {
+        NULL,
+        "SQR=ADD, O=SELECT",
+        "L-UP/DOWN=ADJ FALLOFF, L-LEFT/RIGHT=ADJ INNER RADIUS\nL-STICK=MOVE, R-STICK=ADJ DIR",
+        "SQR=ADD, TRI=DEL, L-UP=LOCK, X=ADJUST, O=SELECT\n",
+        "X=ADD, TRI=DEL,L-UP=LOCK,O=ADJUST, SELECT=SELECT\nL-LEFT=EDIT ALTERNATES",
+        "L-LEFT=PREV, L-RIGHT=NEXT",
+    },
+    {
+        NULL,
+        "X=ADD, SELECT=SELECT",
+        "L-UP/DOWN=ADJ FALLOFF, L-LEFT/RIGHT=ADJ INNER RADIUS\nL-STICK=MOVE, R-STICK=ADJ DIR",
+        "X=ADD, TRI=DEL,L-UP=LOCK,O=ADJUST, SELECT=SELECT\nL-DOWN=FOG EDITOR L-LEFT=EDIT / ADD ALTERNATE SETTINGS",
+        "X=ADD, TRI=DEL,L-UP=LOCK,O=ADJUST, SELECT=SELECT\nL-DOWN=FOG EDITOR L-LEFT=EXIT ALTERNATE SETTINGS MODE",
+        "L1-PREV, R1-NEXT",
+    },
+};
+
 static void edrtlDrawHelp() {
-    static const char *help_text[2][6] = {
-        {
-            NULL,
-            "SQR=ADD, O=SELECT",
-            "L-UP/DOWN=ADJ FALLOFF, L-LEFT/RIGHT=ADJ INNER RADIUS\nL-STICK=MOVE, R-STICK=ADJ DIR",
-            "SQR=ADD, TRI=DEL, L-UP=LOCK, X=ADJUST, O=SELECT\n",
-            "X=ADD, TRI=DEL,L-UP=LOCK,O=ADJUST, SELECT=SELECT\nL-LEFT=EDIT ALTERNATES",
-            "L-LEFT=PREV, L-RIGHT=NEXT",
-        },
-        {
-            NULL,
-            "X=ADD, SELECT=SELECT",
-            "L-UP/DOWN=ADJ FALLOFF, L-LEFT/RIGHT=ADJ INNER RADIUS\nL-STICK=MOVE, R-STICK=ADJ DIR",
-            "X=ADD, TRI=DEL,L-UP=LOCK,O=ADJUST, SELECT=SELECT\nL-DOWN=FOG EDITOR L-LEFT=EDIT / ADD ALTERNATE SETTINGS",
-            "X=ADD, TRI=DEL,L-UP=LOCK,O=ADJUST, SELECT=SELECT\nL-DOWN=FOG EDITOR L-LEFT=EXIT ALTERNATE SETTINGS MODE",
-            "L1-PREV, R1-NEXT",
-        },
-    };
     NuQFntSet(system_qfont);
     NuQFntSetScale(system_qfont, edrtl_text_scale, edrtl_text_scale);
     NuQFntSetColour(system_qfont, 0x80ffffff);
     i32 y = help_line * 16;
-    const char *source = help_text[ctl_ix][helpmode];
+    const char *source = help_txt[ctl_ix][helpmode];
     if (source != NULL) {
         while (*source != 0) {
             char line[512];

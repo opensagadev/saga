@@ -213,7 +213,17 @@ static void MenuRefreshPauseCutTarget() {
     }
 }
 
+i32 ShowPlayerCoordinate = 0;
 i32 new_level_from_menu = 0;
+i32 from_save_and_exit;
+f32 uprepeattime[2] = {};
+f32 downrepeattime[2] = {};
+f32 leftrepeattime[2] = {};
+f32 rightrepeattime[2] = {};
+u8 uprepeatcount[2] = {};
+u8 downrepeatcount[2] = {};
+u8 leftrepeatcount[2] = {};
+u8 rightrepeatcount[2] = {};
 u8 MENUEXITB;
 u8 MENULOSTB1;
 u8 MENULOSTB2;
@@ -691,7 +701,7 @@ void MenuExitNewGame(MENU_s *) {
 }
 
 static void MenuUpdateBonusComplete(MENU *menu) {
-    if (menu->menu_time >= 12.0f) {
+    if (menu->menu_time >= 5.0f) {
         CompleteLevel(WORLD);
     } else if (menu->menu_time >= 1.5f && BonusWinFlag == 0) {
         PlaySfx(const_cast<char *>("Victory"), NULL);
@@ -700,7 +710,7 @@ static void MenuUpdateBonusComplete(MENU *menu) {
 }
 
 static void MenuUpdateBonusWin(MENU *menu) {
-    if (menu->menu_time >= 12.0f) {
+    if (menu->menu_time >= 5.0f) {
         CompleteLevel(WORLD);
     } else if (menu->menu_time >= 1.5f && BonusWinFlag == 0) {
         PlaySfx(const_cast<char *>("Victory"), NULL);
@@ -1127,7 +1137,7 @@ void MenuUpdateNewGame(MENU *menu) {
     if ((GamePad[0].buttons_held & GAMEPAD_START) != 0) {
         NuPadSetStatus(GamePad[0].pad->port, NUPAD_STATUS_ACTIVE);
     }
-    if ((static_cast<u8>(GamePad[0].unknown_24) == 0) || GamePad[0].pad->is_valid == 0) {
+    if ((GamePad[0].input_state == 0) || GamePad[0].pad->is_valid == 0) {
         PlayerProgress[0].active = 0;
     } else if (g_nupadMapping[0].is_active != 0) {
         PlayerProgress[0].active = 1;
@@ -1136,7 +1146,7 @@ void MenuUpdateNewGame(MENU *menu) {
     if ((GamePad[1].buttons_held & GAMEPAD_START) != 0) {
         NuPadSetStatus(GamePad[1].pad->port, NUPAD_STATUS_ACTIVE);
     }
-    if (static_cast<u8>(GamePad[1].unknown_24) == 0 || GamePad[1].pad->is_valid == 0) {
+    if (GamePad[1].input_state == 0 || GamePad[1].pad->is_valid == 0) {
         PlayerProgress[1].active = 0;
     } else if (g_nupadMapping[1].is_active != 0) {
         PlayerProgress[1].active = 1;

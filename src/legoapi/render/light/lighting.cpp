@@ -66,7 +66,6 @@
 #include "nu2api/nucore/android/stubs_android.h"
 
 extern "C" {
-    NULIGHTINGSTATE NuRndrLightingStateCurrent = {};
 }
 
 rtldata_s lev_rtldata;

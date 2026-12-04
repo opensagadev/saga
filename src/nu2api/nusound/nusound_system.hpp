@@ -552,8 +552,6 @@ class NuSoundSystem {
         return s_staticInstance;
     }
 
-    static NuSoundSystemCallbacks g_handler;
-
     static NuMemoryManager *sScratchMemMgr;
 
     NuSoundSystem();

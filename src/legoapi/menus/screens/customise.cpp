@@ -63,8 +63,12 @@
 #include "legoapi/world/levels/hub.h"
 #include "nu2api/numath/nuvu0.h"
 
+NUVEC CustomisePos[2];
 f32 CustomiseMenuTime[2];
-GAMESAVE_s OldCustomiseGame = {};
+f32 BlipL[2] = {};
+f32 BlipR[2] = {};
+f32 BlipU[2] = {};
+f32 BlipD[2] = {};
 i32 customiser_save_done = 0;
 i32 customiser_quit = 0;
 i32 customiser_changed = 0;
