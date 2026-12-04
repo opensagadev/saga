@@ -99,9 +99,7 @@ extern "C" {
 extern f32 CurrentSpeed;
 void UpdatePodRaceLapDisplay(float); // defined below
 
-// Every caller passes mode 0, so retail keeps only this constprop clone.
-static __attribute__((noinline, noclone)) void RacePodAlign(racepod_s *pod, _vuv_s *direction, float amount)
-    __asm__("_ZL12RacePodAlignP9racepod_sP6_vuv_sfi.constprop.39");
+static void RacePodAlign(racepod_s *pod, _vuv_s *direction, float blend, i32);
 
 // --- File-local state --------------------------------------------------------
 //
@@ -158,42 +156,8 @@ static struct {
 static void PodRaceSnipersUpdate(void);
 static void PodRaceSnipersReset(void);
 
-#if defined(__i386__)
-#define PODSPRINT_AISPLINE_BODY_ATTR __attribute__((noinline, regparm(1)))
-#else
-#define PODSPRINT_AISPLINE_BODY_ATTR __attribute__((noinline))
-#endif
-static PODSPRINT_AISPLINE_BODY_ATTR void PodSprint_InitAISplineBody(PODSPRINT_AISPLINE_s *ai) __asm__(
-    "_ZL22PodSprint_InitAISplineP11WORLDINFO_sP20PODSPRINT_AISPLINE_sPc.part.0");
-
-static inline void PodSprint_InitAISpline(WORLDINFO_s *world, PODSPRINT_AISPLINE_s *ai, char *name) {
-    memset(ai, 0, sizeof(*ai));
-    ai->spline = NuSplineFind(world->current_gscn, name);
-    if (ai->spline != NULL && podsprint.finish_line != NULL && podsprint.halfway != NULL) {
-        PodSprint_InitAISplineBody(ai);
-    }
-}
-
-// UpdatePacemakerDisplay is inlined into its callers apart from the message
-// update, which retail keeps as the split-out body of the IPA-SRA clone (it
-// only needs &world->lev_objs).
-static __attribute__((noinline, noclone)) void UpdatePacemakerDisplayBody(LEVEL_OBJECT_RUNTIME_s **lev_objs) __asm__(
-    "_ZL22UpdatePacemakerDisplayP11WORLDINFO_s.isra.7.part.8");
-
-static inline void UpdatePacemakerDisplay(WORLDINFO_s *world) {
-    if (pod_pacemaker != NULL) {
-        if (FadeSys.fade == 0.0f && pause_rndr_on == 0) {
-            pod_pacemaker_alpha += FRAMETIME + FRAMETIME;
-            if (pod_pacemaker_alpha > 1.0f)
-                pod_pacemaker_alpha = 1.0f;
-            if (NuFmod(GameTimer.time_elapsed_mod_seconds, 0.2f) < 0.1f) {
-                UpdatePacemakerDisplayBody(&world->lev_objs);
-            }
-        } else {
-            pod_pacemaker_alpha = 0.0f;
-        }
-    }
-}
+static void PodSprint_InitAISpline(WORLDINFO_s *world, PODSPRINT_AISPLINE_s *ai, char *name);
+static void UpdatePacemakerDisplay(WORLDINFO_s *world);
 
 static void UpdatePodRaceMines(void);
 
@@ -384,7 +348,11 @@ void Mine_Kill(PART_s *part, i32) {
         AddFiniteShotPART(minesys.mine_part, &part->position, 1);
 }
 
-static PODSPRINT_AISPLINE_BODY_ATTR void PodSprint_InitAISplineBody(PODSPRINT_AISPLINE_s *ai) {
+static void PodSprint_InitAISpline(WORLDINFO_s *world, PODSPRINT_AISPLINE_s *ai, char *name) {
+    memset(ai, 0, sizeof(*ai));
+    ai->spline = NuSplineFind(world->current_gscn, name);
+    if (ai->spline == NULL || podsprint.finish_line == NULL || podsprint.halfway == NULL)
+        return;
     i32 count = 0;
     for (i32 i = 0; i < (i32)(i16)ai->spline->length - 1; i++) {
         if (count > 5)
@@ -400,7 +368,18 @@ static PODSPRINT_AISPLINE_BODY_ATTR void PodSprint_InitAISplineBody(PODSPRINT_AI
         ai->vals[5] = ai->spline->length;
 }
 
-static void UpdatePacemakerDisplayBody(LEVEL_OBJECT_RUNTIME_s **lev_objs) {
+static void UpdatePacemakerDisplay(WORLDINFO_s *world) {
+    if (pod_pacemaker == NULL)
+        return;
+    if (FadeSys.fade != 0.0f || pause_rndr_on != 0) {
+        pod_pacemaker_alpha = 0.0f;
+        return;
+    }
+    pod_pacemaker_alpha += FRAMETIME + FRAMETIME;
+    if (pod_pacemaker_alpha > 1.0f)
+        pod_pacemaker_alpha = 1.0f;
+    if (!(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.2f) < 0.1f))
+        return;
     GameObject_s *pacemaker = pod_pacemaker;
     float v[3];
     v[0] = pacemaker->apiobj.field_0x190;
@@ -411,7 +390,7 @@ static void UpdatePacemakerDisplayBody(LEVEL_OBJECT_RUNTIME_s **lev_objs) {
     if (msg != NULL) {
         msg->alpha = (u8)(128.0f * NU_SIN_LUT(16384.0f * pod_pacemaker_alpha));
         msg->icon = 0x134;
-        PACEMAKERDATA_s *data = (PACEMAKERDATA_s *)*lev_objs;
+        PACEMAKERDATA_s *data = (PACEMAKERDATA_s *)world->lev_objs;
         if (data->enabled != 0) {
             msg->color1 = data->color1;
             msg->color2 = data->color2;
@@ -420,8 +399,8 @@ static void UpdatePacemakerDisplayBody(LEVEL_OBJECT_RUNTIME_s **lev_objs) {
     }
 }
 
-static void RacePodAlign(racepod_s *pod, _vuv_s *direction, float blend) {
-    NUVEC local __attribute__((aligned(16)));
+static void RacePodAlign(racepod_s *pod, _vuv_s *direction, float blend, i32) {
+    NUVEC local;
     NuVecInvMtxRotate(&local, (NUVEC *)direction, &pod->matrix);
     i32 yaw = (i16)NuAtan2D(local.x, local.z);
     pod->yaw = yaw;
@@ -864,7 +843,7 @@ void PodRaceUpdate(WORLDINFO_s *world, float dt) {
                 pod->matrix.m30 += direction.x;
                 pod->matrix.m31 += direction.y;
                 pod->matrix.m32 += direction.z;
-                RacePodAlign(pod, &direction, length / 5.0f);
+                RacePodAlign(pod, &direction, length / 5.0f, 0);
                 pod->previous_displacement = direction;
             } else if (length != 0.0f) {
                 float ratio = PodRace->mushroom_timer / PodRace->prev_lap_display;
@@ -890,7 +869,7 @@ void PodRaceUpdate(WORLDINFO_s *world, float dt) {
                 pod->matrix.m30 += direction.x;
                 pod->matrix.m31 += direction.y;
                 pod->matrix.m32 += direction.z;
-                RacePodAlign(pod, &direction, length / 5.0f);
+                RacePodAlign(pod, &direction, length / 5.0f, 0);
                 pod->previous_displacement = direction;
             }
             object = pod->object;
@@ -1351,7 +1330,7 @@ i32 Action_CreatePod(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **
     float duration = time_factor * PodRace->prev_lap_display;
     pod->speed = duration > 0.0f ? (range * spline->length) / duration : 1.0f;
 
-    _vuv_s position __attribute__((aligned(16)));
+    _vuv_s position;
     _vuv_s next_position;
     CalcSplinePointFromDist(spline, &position, start * spline->length);
     CalcSplinePointFromDist(spline, &next_position, (start + PODRACE_SPLINEINC) * spline->length);
@@ -1361,7 +1340,7 @@ i32 Action_CreatePod(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **
     direction.x = next_position.x - position.x;
     direction.y = next_position.y - position.y;
     direction.z = next_position.z - position.z;
-    RacePodAlign(pod, &direction, 1.0f);
+    RacePodAlign(pod, &direction, 1.0f, 0);
     pod->previous_axis = {0.0f, 0.0f, 0.0f, 1.0f};
     pod->previous_position = position;
     pod->distance = start;
