@@ -5077,6 +5077,8 @@ struct MemoryManager {
     }
     void *AllocPool(u32, i32);
     void FreePool(void *, u32);
+
+    static i32 Error_AllocMemFailed;
 };
 // One mine entry (0x1c bytes, MINESYS_s::mines[64] starting at 0x0c).
 struct MINEENTRY_s {

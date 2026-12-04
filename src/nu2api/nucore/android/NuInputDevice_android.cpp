@@ -31,6 +31,7 @@ namespace NuInputDevicePS {
     NuInputTouchData m_touchDataR;
     NuInputTouchData m_touchDataW;
     bool m_touchActive[10];
+    i32 m_buttonCount;
     f32 m_gamePadAxis[8];
     f32 m_acceleration[3];
     f32 m_sensorPitch;

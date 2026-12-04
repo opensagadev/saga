@@ -466,12 +466,21 @@ static f32 motionFactorPan = 0.01f;
 static f32 motionFactorPull = -0.024f;
 static f32 motionFactorPanClamp = 0.02f;
 
-nuframebuffer_s *NuPostFilterGen::blurFbo, *NuPostFilterGen::copyFbo;
-nueffecttex_s *NuPostFilterGen::workTex;
-nushaderprogram_s *NuPostFilterGen::copyTexProgram, *NuPostFilterGen::copyTexLodProgram;
-nushaderprogram_s *NuPostFilterGen::copyTexColorDepthProgram, *NuPostFilterGen::blendTexProgram;
-nushaderprogram_s *NuPostFilterGen::blur5x5Program, *NuPostFilterGen::blur7x7Program;
+nushaderprogram_s *NuPostFilterGen::copyTexProgram;
+nushaderprogram_s *NuPostFilterGen::copyTexColorDepthProgram;
+nushaderprogram_s *NuPostFilterGen::copyTexDepthProgram;
+nushaderprogram_s *NuPostFilterGen::copyTexLodProgram;
+nushaderprogram_s *NuPostFilterGen::blendTexProgram;
+nushaderprogram_s *NuPostFilterGen::blur5x5Program;
+nushaderprogram_s *NuPostFilterGen::blur7x7Program;
 nushaderprogram_s *NuPostFilterGen::blurGuardProgram;
+nushaderprogram_s *NuPostFilterGen::default3dProgram;
+nushaderprogram_s *NuPostFilterGen::defaultColorProgram;
+nushaderprogram_s *NuPostFilterGen::constantDepthProgram;
+nueffecttex_s *NuPostFilterGen::noiseTex;
+nueffecttex_s *NuPostFilterGen::workTex;
+nuframebuffer_s *NuPostFilterGen::blurFbo;
+nuframebuffer_s *NuPostFilterGen::copyFbo;
 
 static inline void PostRegisterPort(NuPostDataPort &port, NuDataPortManager &manager, const char *name) {
     if (port.index >= 0)
@@ -935,8 +944,10 @@ extern "C" {
     i32 NuLgtPackOut;
     i32 NuLgtPackIn;
     i32 packidx;
+    u8 NuLightSpots[0x2c0];
     NULGTARCMATERIAL NuLgtArcMtl[4] = {};
     i32 HazeValue;
+    u8 NuLgtFlareData[0x280];
     i32 NuLgtLaserOldCnt;
 }
 //
@@ -998,11 +1009,13 @@ extern "C" {
     i32 NuLgtArcV0;
     i32 NuLgtArcU1;
     i32 NuLgtArcV1;
+    NUVEC buglight_position;
     i32 buglight_distance;
     i32 buglight_falloff;
     i32 buglight_fadein;
     i32 buglight_brightness;
     NULGTLASER NuLgtLaserData[64];
+    u8 NuLgtLaserSprData[0x900];
 
     static inline void NuLgtVertex(NUVEC4 *position, i32 colour, f32 u, f32 v) {
         NuRndrPrimSetColour(colour);
@@ -7908,17 +7921,17 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
                 if (key < 0.0f) {
                     key = 0.0f;
                 }
-                if (last_key > key) {
-                    i32 whole_key = static_cast<i32>(key);
-                    fraction = key - static_cast<float>(whole_key);
-                    quarter = static_cast<u32>(whole_key) & 3;
-                    stride = anim->key_stride;
-                    key_offset = (whole_key / 4) * stride;
-                } else {
+                if (key >= last_key) {
                     i32 whole_key = static_cast<i32>(last_key);
                     fraction = last_key - static_cast<float>(whole_key);
                     stride = anim->key_stride;
                     quarter = static_cast<u32>(whole_key) & 3;
+                    key_offset = (whole_key / 4) * stride;
+                } else {
+                    i32 whole_key = static_cast<i32>(key);
+                    fraction = key - static_cast<float>(whole_key);
+                    quarter = static_cast<u32>(whole_key) & 3;
+                    stride = anim->key_stride;
                     key_offset = (whole_key / 4) * stride;
                 }
             }
@@ -7928,8 +7941,7 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
         u8 *force_zero = reinterpret_cast<u8 *>(types + anim->node_count * curve_count);
         ani3_scalemin_s *scale_min = anim->scale_min;
         i16 *constants = anim->constants;
-        const i32 constant_offset = anim->constant_index - 16;
-        u16 *constant_values = reinterpret_cast<u16 *>(constants);
+        u16 *constant_values = reinterpret_cast<u16 *>(constants) + anim->constant_index - 16;
         u8 *keys = anim->keys + key_offset;
 
         for (i32 n = 0; n < node; ++n) {
@@ -8029,7 +8041,7 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
                     break;
                 }
                 default:
-                    u16 constant = constant_values[constant_offset + type];
+                    u16 constant = constant_values[type];
                     *values = static_cast<float>(constant) * anim->scale + anim->minimum;
                     break;
             }
