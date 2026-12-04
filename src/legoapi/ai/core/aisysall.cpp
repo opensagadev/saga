@@ -10450,7 +10450,7 @@ static u32 AISysCharacterTestPathCnx(AISYS *system, APIOBJECT *object, AIPACKET 
         f32 height_distance = NuFabs(first->position.y - packet->terrain_origin.y);
         f32 distance = NuVecXZDist(&object->position, &first->position, &radial);
         f32 clearance;
-        if (first->min_height > packet->terrain_origin.y || !(packet->terrain_origin.y <= first->max_height)) {
+        if (first->min_height > packet->terrain_origin.y || packet->terrain_origin.y > first->max_height) {
             clearance = distance - first_radius;
             clearance = height_distance > clearance ? height_distance : clearance;
         } else if (first_radius >= distance) {
