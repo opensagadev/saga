@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.773224,
+    "fuzzy_match_percent": 87.77668,
     "total_code": "4722419",
     "matched_code": "825504",
     "matched_code_percent": 17.480534,
@@ -55853,7 +55853,7 @@
           "address": 1965664,
           "offset": 1075696,
           "size": 1578,
-          "match_percent": 77.29358
+          "match_percent": 78.058105
         }
       ]
     },
@@ -57207,7 +57207,7 @@
           "address": 4992528,
           "offset": 4102560,
           "size": 975,
-          "match_percent": 86.05639
+          "match_percent": 97.42105
         },
         {
           "name": "_ZL31GizTurrets_AllocateProgressDataP9variptr_uS0_",
@@ -57327,7 +57327,7 @@
           "address": 5002848,
           "offset": 4112880,
           "size": 936,
-          "match_percent": 83.41081
+          "match_percent": 76.951355
         },
         {
           "name": "_ZL18GizTurrets_BoltHitPvS_S_P7nuvec_sifS1_S1_P6BOLT_sjPh",
@@ -57335,7 +57335,7 @@
           "address": 5003792,
           "offset": 4113824,
           "size": 1146,
-          "match_percent": 65.367424
+          "match_percent": 65.405304
         },
         {
           "name": "_ZL22GizTurrets_BoltHitPlatPvS_P6BOLT_sPh",
@@ -69083,7 +69083,7 @@
           "address": 1889968,
           "offset": 1000000,
           "size": 2426,
-          "match_percent": 95.95568
+          "match_percent": 99.95954
         },
         {
           "name": "_ZL17Signals_AddGizmosP10GIZMOSYS_siPvS1_",
@@ -84289,7 +84289,7 @@
           "address": 4689712,
           "offset": 3799744,
           "size": 872,
-          "match_percent": 57.773914
+          "match_percent": 58.15652
         },
         {
           "name": "_Z20Episode_ContainsAreaiPi",
