@@ -1020,10 +1020,6 @@ void UnlockTexturePS(u32 texID, void *pixels, i32 width, i32 height, i32 depth, 
                         }
                         EndCriticalSectionGL("i:/SagaTouch-Android_9176564/nu2api.saga/nu3d/android/nutex_ios_ex.cpp",
                                              0x589);
-                        if (hLimit == 1 && mipWidth == 1) {
-                            break;
-                        }
-                        continue;
                     }
                 }
                 if (hLimit == 1 && mipWidth == 1) {
