@@ -177,6 +177,7 @@ i32 subpicked = 0;
 i32 subitemselected = 0;
 static void (*drawptr)() = NULL;
 static f32 scale2 = 0.0f;
+static f32 pickscale;
 static f32 scalenorm;
 static f32 scalepicked;
 static f32 scale3 = 0.0f;
@@ -197,6 +198,7 @@ i32 col = 0;
 char usercode[6] = {'A', 'A', 'A', 'A', 'A', 'A'};
 i32 shop_from_cutsceneplayer = 0;
 
+static f32 SubShelfPush[3];
 static f32 SubBigCharPush = 0.0f;
 static f32 SubNormCharPush = 0.0f;
 static ShopMenuCallback menuptr = NULL;
@@ -1269,6 +1271,7 @@ void InitShop(WORLDINFO_s *world) {
     memcpy(TopShelfScale, shelf_scale, sizeof(TopShelfScale));
     for (i32 i = 0; i < 6; ++i)
         topscale[i] = TopShelfScale[i];
+    pickscale = 0.4f;
     picked = oldpicked;
     subpicked = 0;
     scalenorm = 1.0f;
@@ -1284,6 +1287,8 @@ void InitShop(WORLDINFO_s *world) {
     memcpy(TopBigPush, current_push, sizeof(TopBigPush));
     for (i32 i = 0; i < 6; ++i)
         toppush[i] = TopBigPush[i];
+    SubShelfPush[0] = 0.045f;
+    SubShelfPush[1] = 0.075f;
     SubBigCharPush = 0.05f;
     SubNormCharPush = 0.02f;
     subpush[0] = subpush[2] = SubNormCharPush;
