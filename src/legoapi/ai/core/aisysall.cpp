@@ -1830,20 +1830,18 @@ static i32 routeEditor_AddToRoute(EDAIPATHNODE_s *node, EDAIPATHNODE_s *other) _
 static i32 routeEditor_AddToRoute(EDAIPATHNODE_s *node, EDAIPATHNODE_s *other);
 static void pathEditor_DestroySharedNode(EDAISHAREDPATHNODE_s *shared);
 
-static inline i32 pathEditor_FirstFreeConnection(EDAIPATHNODE_s *node) {
-    for (u32 slot = 0; slot < 8; ++slot) {
-        if (node->connections[slot].node == NULL)
-            return slot;
-    }
-    return -1;
-}
-
 static inline bool pathEditor_ConnectNodes(EDAIPATHNODE_s *node, EDAIPATHNODE_s *other) {
-    const i32 node_slot = pathEditor_FirstFreeConnection(node);
-    if (node_slot == -1)
+    i32 node_slot;
+    for (node_slot = 0; node_slot < 8; ++node_slot)
+        if (node->connections[node_slot].node == NULL)
+            break;
+    if (node_slot == 8)
         return false;
-    const i32 other_slot = pathEditor_FirstFreeConnection(other);
-    if (other_slot == -1)
+    i32 other_slot;
+    for (other_slot = 0; other_slot < 8; ++other_slot)
+        if (other->connections[other_slot].node == NULL)
+            break;
+    if (other_slot == 8)
         return false;
     node->connections[node_slot].node = other;
     node->connections[node_slot].flags = 0;
@@ -4283,7 +4281,7 @@ antinodeEditor_AntinodeMoved(EDANTINODE_s *node) {
 }
 
 // Retail keeps this out of line; the unit's -O3 would otherwise inline it.
-static __attribute__((noinline, noclone)) EDAIPATHNODE_s *pathEditor_GetNearestNode(EDAIPATH_s *path, i32 require_radius) {
+static EDAIPATHNODE_s *pathEditor_GetNearestNode(EDAIPATH_s *path, i32 require_radius) {
     if (path == nullptr) {
         return nullptr;
     }
@@ -4293,35 +4291,16 @@ static __attribute__((noinline, noclone)) EDAIPATHNODE_s *pathEditor_GetNearestN
     }
     EDAIPATHNODE_s *nearest = nullptr;
     f32 nearest_distance = FLT_MAX;
-    if (require_radius) {
-        for (; node != nullptr;
-             node = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetNext(&path->nodes, &node->link))) {
-            NUVEC delta;
-            f32 distance = NuVecXZDistSqr(&aieditor->cursor_position, &node->position, &delta);
-            if (!(nearest_distance > distance)) {
-                continue;
-            }
+    for (; node != nullptr; node = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetNext(&path->nodes, &node->link))) {
+        NUVEC delta;
+        f32 distance = NuVecXZDistSqr(&aieditor->cursor_position, &node->position, &delta);
+        if (nearest_distance > distance) {
             f32 height = aieditor->cursor_position.y - node->position.y;
             f32 upper = NuFmax(0.2f, node->height_max);
             f32 lower = NuFmin(-0.2f, node->height_min);
-            if (height <= upper && height >= lower && distance < node->radius * node->radius) {
+            if (height <= upper && height >= lower && (!require_radius || distance < node->radius * node->radius)) {
                 nearest = node;
                 nearest_distance = distance;
-            }
-        }
-    } else {
-        for (; node != nullptr;
-             node = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetNext(&path->nodes, &node->link))) {
-            NUVEC delta;
-            f32 distance = NuVecXZDistSqr(&aieditor->cursor_position, &node->position, &delta);
-            if (nearest_distance > distance) {
-                f32 height = aieditor->cursor_position.y - node->position.y;
-                f32 upper = NuFmax(0.2f, node->height_max);
-                f32 lower = NuFmin(-0.2f, node->height_min);
-                if (height <= upper && height >= lower) {
-                    nearest = node;
-                    nearest_distance = distance;
-                }
             }
         }
     }
@@ -6504,24 +6483,7 @@ eduimenu_s *routeEditor_Process(nupad_s *pad) {
         }
     }
     if (pressed & 0x100) {
-        EDAIPATHNODE_s *nearest = nullptr;
-        f32 nearest_distance = FLT_MAX;
-        for (EDAIPATHNODE_s *node = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetHead(&path->nodes));
-             node != nullptr;
-             node = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetNext(&path->nodes, &node->link))) {
-            NUVEC delta;
-            f32 distance = NuVecXZDistSqr(&aieditor->cursor_position, &node->position, &delta);
-            if (nearest_distance > distance) {
-                f32 height = aieditor->cursor_position.y - node->position.y;
-                f32 upper = NuFmax(0.2f, node->height_max);
-                f32 lower = NuFmin(-0.2f, node->height_min);
-                if (height <= upper && height >= lower) {
-                    nearest = node;
-                    nearest_distance = distance;
-                }
-            }
-        }
-        path->current_node = nearest;
+        path->current_node = pathEditor_GetNearestNode(path, 0);
         if (path->current_node != nullptr) {
             edcamSetPos(&path->current_node->position);
             path = aieditor->current_path;
@@ -17607,26 +17569,7 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
                 edcamSetPos(&aieditor->runtime_path->nodes[path->runtime_nearest].position);
                 path = aieditor->current_path;
             }
-            EDAIPATHNODE_s *node = NULL;
-            if (path != NULL) {
-                f32 nearest_distance = FLT_MAX;
-                for (EDAIPATHNODE_s *candidate = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetHead(&path->nodes));
-                     candidate != NULL; candidate = reinterpret_cast<EDAIPATHNODE_s *>(
-                                            NuLinkedListGetNext(&path->nodes, &candidate->link))) {
-                    NUVEC delta;
-                    const f32 distance = NuVecXZDistSqr(&aieditor->cursor_position, &candidate->position, &delta);
-                    if (distance < nearest_distance) {
-                        const f32 height = aieditor->cursor_position.y - candidate->position.y;
-                        const f32 upper = NuFmax(0.2f, candidate->height_max);
-                        const f32 lower = NuFmin(-0.2f, candidate->height_min);
-                        if (height <= upper && !(height < lower)) {
-                            node = candidate;
-                            nearest_distance = distance;
-                        }
-                    }
-                }
-            }
-            path->current_node = node;
+            path->current_node = pathEditor_GetNearestNode(path, 0);
             if (aieditor->current_path->current_node)
                 edcamSetPos(&aieditor->current_path->current_node->position);
         }
@@ -17750,26 +17693,7 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
             }
         } else {
             path = aieditor->current_path;
-            EDAIPATHNODE_s *nearest_node = NULL;
-            if (path != NULL) {
-                f32 nearest_distance = FLT_MAX;
-                for (EDAIPATHNODE_s *candidate = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetHead(&path->nodes));
-                     candidate != NULL; candidate = reinterpret_cast<EDAIPATHNODE_s *>(
-                                            NuLinkedListGetNext(&path->nodes, &candidate->link))) {
-                    NUVEC delta;
-                    const f32 distance = NuVecXZDistSqr(&aieditor->cursor_position, &candidate->position, &delta);
-                    if (distance < nearest_distance) {
-                        const f32 height = aieditor->cursor_position.y - candidate->position.y;
-                        const f32 upper = NuFmax(0.2f, candidate->height_max);
-                        const f32 lower = NuFmin(-0.2f, candidate->height_min);
-                        if (height <= upper && height >= lower) {
-                            nearest_node = candidate;
-                            nearest_distance = distance;
-                        }
-                    }
-                }
-            }
-            path->current_node = nearest_node;
+            path->current_node = pathEditor_GetNearestNode(path, 0);
             EDAIPATHNODE_s *node = aieditor->current_path->current_node;
             if (node) {
                 if (edpath_addoffset.x != 0 || edpath_addoffset.y != 0 || edpath_addoffset.z != 0) {
