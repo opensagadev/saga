@@ -134,23 +134,24 @@ static void xGizmo(nufpar_s *parser) {
     NuStrCpy(data->gizmos[data->gizmo_count]->name, load_gizmoname);
     if (load_gizmotype == giztimer_gizmotype_id) {
         data->gizmos[data->gizmo_count]->gizmo = createGizTimer(NULL, load_t_time, load_t_randomTime, load_gizmoname);
+        ++data->gizmo_count;
     } else if (load_gizmotype == gizrandom_gizmotype_id) {
         data->gizmos[data->gizmo_count]->gizmo =
             createGizRandom(NULL, load_r_noutputs, load_r_outputChance, load_gizmoname);
+        ++data->gizmo_count;
     } else if (load_gizmotype == gizspecial_gizmotype_id) {
         data->gizmos[data->gizmo_count]->gizmo = createGizSpecial(NULL, load_gizmoname);
         if (data->gizmos[data->gizmo_count]->gizmo != NULL) {
             NuStrCpy(data->gizmos[data->gizmo_count]->name, gizmotypes->types[load_gizmotype].prefix);
             NuStrNCat(data->gizmos[data->gizmo_count]->name, load_gizmoname,
                       32 - NuStrLen(gizmotypes->types[load_gizmotype].prefix));
-        } else
-            goto set_flags;
+            ++data->gizmo_count;
+        }
     } else {
         data->gizmos[data->gizmo_count]->gizmo =
             GizmoFindByName(load_gizflow->gizmo_sys, load_gizmotype, load_gizmoname);
+        ++data->gizmo_count;
     }
-    ++data->gizmo_count;
-set_flags:
     load_flowbox->start_invisible = (load_g_flags & 1) != 0;
     load_flowbox->finished_invisible = (load_g_flags & 2) != 0;
     load_flowbox->finished_deactive = (load_g_flags & 8) != 0;
@@ -583,18 +584,22 @@ DECOMP_ASSERT(sizeof(flowboxtypes) == 0x24, "Flow-box callback table ABI");
 static void ProcessFlowBox(GIZFLOW_s *system, FLOWBOX_s *box, u8 frame) {
     if (box->state_flags_high & 1) {
         FLOWBOXGIZMODATA_s *data = box->data;
+        bool all_finished = true;
         for (i32 i = 0; i < box->parent_count; ++i) {
             FLOWBOX_s *parent = box->parents[i];
             if (!flowboxtypes[parent->type].check_output(system, parent, box->output_indices[0])) {
-                for (i32 j = 0; j < data->gizmo_count; ++j)
-                    GizmoActivateReverse(system->gizmo_sys, data->gizmos[j]->gizmo, 1, box->state_flags_low >> 7, 1);
-                goto reverse_done;
+                all_finished = false;
+                break;
             }
         }
-        for (i32 j = 0; j < data->gizmo_count; ++j)
-            GizmoActivateReverse(system->gizmo_sys, data->gizmos[j]->gizmo, 0, box->state_flags_low >> 7, 1);
+        if (!all_finished) {
+            for (i32 j = 0; j < data->gizmo_count; ++j)
+                GizmoActivateReverse(system->gizmo_sys, data->gizmos[j]->gizmo, 1, box->state_flags_low >> 7, 1);
+        } else {
+            for (i32 j = 0; j < data->gizmo_count; ++j)
+                GizmoActivateReverse(system->gizmo_sys, data->gizmos[j]->gizmo, 0, box->state_flags_low >> 7, 1);
+        }
     }
-reverse_done:
     if ((box->state_flags_low & 1) == 0)
         return;
     if (!flowboxtypes[box->type].process(system, box, frame))
@@ -771,23 +776,27 @@ static i32 ProcessConditionFlowBox(GIZFLOW_s *flow, FLOWBOX_s *box, u8) {
     switch (condition[0]) {
         i32 required;
         case 0: {
-            FLOWBOX_s **parents = box->parents;
-            u8 *outputs = box->output_indices;
-            for (i32 i = 0; i < box->parent_count; ++i) {
-                FLOWBOX_s *parent = parents[i];
-                if (flowboxtypes[parent->type].check_output(flow, parent, outputs[i]) == 0) {
-                    return 0;
+            if (box->parent_count != 0) {
+                FLOWBOX_s **parents = box->parents;
+                u8 *outputs = box->output_indices;
+                for (i32 i = 0; i < box->parent_count; ++i) {
+                    FLOWBOX_s *parent = parents[i];
+                    if (flowboxtypes[parent->type].check_output(flow, parent, outputs[i]) == 0) {
+                        return 0;
+                    }
                 }
             }
             break;
         }
         case 2: {
-            FLOWBOX_s **parents = box->parents;
-            u8 *outputs = box->output_indices;
-            for (i32 i = 0; i < box->parent_count; ++i) {
-                FLOWBOX_s *parent = parents[i];
-                if (flowboxtypes[parent->type].check_output(flow, parent, outputs[i]) != 0) {
-                    return 0;
+            if (box->parent_count != 0) {
+                FLOWBOX_s **parents = box->parents;
+                u8 *outputs = box->output_indices;
+                for (i32 i = 0; i < box->parent_count; ++i) {
+                    FLOWBOX_s *parent = parents[i];
+                    if (flowboxtypes[parent->type].check_output(flow, parent, outputs[i]) != 0) {
+                        return 0;
+                    }
                 }
             }
             break;

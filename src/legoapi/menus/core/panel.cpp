@@ -1040,7 +1040,7 @@ void DrawPanel() {
                     if (!raised_hearts) {
                         if (arcade_flags & 2) {
                             sprintf(text, "%i/%i", AreaGlobals.values.field_0x2c,
-                                    Arcade_Mode[static_cast<i8>(ArcadeItem.field_c_0xc)].target);
+                                    Arcade_Mode[ArcadeItem[ARCADEITEM_MODE].value].target);
                             f32 coin_x = -PANEL_COINX;
                             f32 scale = object->coinpacket->scale * PANEL_SCORESCALE;
                             f32 y = status_y + PANEL_COINY;
@@ -1078,7 +1078,7 @@ void DrawPanel() {
                                 if (arcade_flags & 8)
                                     target = arcade_placed_stud_total;
                                 else if (arcade_flags & 4)
-                                    target = Arcade_Mode[static_cast<i8>(ArcadeItem.field_c_0xc)].target;
+                                    target = Arcade_Mode[ArcadeItem[ARCADEITEM_MODE].value].target;
                                 if (target != 0) {
                                     Text_MakeScore(target, auxiliary);
                                     sprintf(text, "(%s)", auxiliary);

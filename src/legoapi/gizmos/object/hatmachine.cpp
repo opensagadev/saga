@@ -358,9 +358,11 @@ static void HatMachine_Activate(GIZMO *gizmo, i32 enabled) {
     HATMACHINE *machine = static_cast<HATMACHINE *>(gizmo->object);
     if (enabled != 0) {
         machine->progress_state0 = 1;
-        HatMachine_Reset(machine);
     } else {
         machine->progress_state0 = 0;
+    }
+    if (enabled != 0) {
+        HatMachine_Reset(machine);
     }
 }
 

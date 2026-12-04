@@ -837,8 +837,8 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
             const f32 end_frame = AnimEndFrame(model, current_animation);
             instance->animation_frame_b += FRAMETIME * 60.0f * animation_rate;
             if (instance->animation_frame_b > end_frame) {
-                CHARACTERANIM_s *animation_info =
-                    static_cast<CHARACTERANIM_s *>(model->model_data_a[current_animation]);
+                ANIMLIST_s *animation_info =
+                    static_cast<ANIMLIST_s *>(model->model_data_a[current_animation]);
                 if ((animation_info->flags & 2) == 0) {
                     instance->animation_frame_b = end_frame;
                 } else {
@@ -858,7 +858,7 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
         const f32 end_frame = AnimEndFrame(model, current_animation);
         instance->animation_frame_a += FRAMETIME * 60.0f * animation_rate;
         if (instance->animation_frame_a > end_frame) {
-            CHARACTERANIM_s *animation_info = static_cast<CHARACTERANIM_s *>(model->model_data_a[current_animation]);
+            ANIMLIST_s *animation_info = static_cast<ANIMLIST_s *>(model->model_data_a[current_animation]);
             if ((animation_info->flags & 2) != 0) {
                 instance->animation_frame_a = instance->animation_frame_a - end_frame + 1.0f;
             } else {
