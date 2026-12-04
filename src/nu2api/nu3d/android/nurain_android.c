@@ -6,6 +6,9 @@ extern "C" {
 i32 NuRainKey = -1;
 i32 testrain = 1;
 f32 NuRainOldY = 123456.0f;
+i32 NuCamAngx;
+i32 NuCamAngy;
+i32 NuCamAngxEx;
 f32 NuRainTwist;
 f32 NuRainWob;
 i32 NuRainInactive;

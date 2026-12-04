@@ -712,20 +712,35 @@ NetworkObject *NetworkObjectManager::FindNetworkObject(void *object) {
     return NULL;
 }
 
-static inline void Prepend8(NetMessage &message, u8 value) {
+static inline void PrependBuffer(NetMessage &message, void const *buffer, i32 element_size, i32 count) {
+    i32 size = element_size * count;
     if (message.data != NULL) {
-        message.data->bytes[--message.read_offset] = value;
+        message.read_offset -= size;
+        memmove(message.data->bytes + message.read_offset, buffer, size);
+        if (message.swap_endianness && element_size > 1) {
+            u8 *destination = message.data->bytes + message.read_offset;
+            for (i32 i = 0; i < count; ++i) {
+                switch (element_size) {
+                    case 2:
+                        EdFileSwapEndianess16(destination);
+                        destination += 2;
+                        break;
+                    case 4:
+                        EdFileSwapEndianess32(destination);
+                        destination += 4;
+                        break;
+                }
+            }
+        }
     }
 }
 
 static inline void Prepend16(NetMessage &message, i16 const &value) {
-    if (message.data != NULL) {
-        message.read_offset -= 2;
-        memmove(message.data->bytes + message.read_offset, &value, 2);
-        if (message.swap_endianness != 0) {
-            EdFileSwapEndianess16(message.data->bytes + message.read_offset);
-        }
-    }
+    PrependBuffer(message, &value, 2, 1);
+}
+
+static inline void Prepend8(NetMessage &message, u8 value) {
+    PrependBuffer(message, &value, 1, 1);
 }
 
 static inline void PrependObjectCallHeader(NetMessage &outgoing, i16 const &object_id, i16 const &class_id,
@@ -783,10 +798,10 @@ i32 NetworkObjectManager::ObjectCall(void *instance, i32 call_id, NetMessage mes
     PrependObjectCallHeader(outgoing, object_id, class_id, call_id);
     if (peer != NULL && peer->local == 0) {
         theNetwork.ReliableSend(outgoing, 3, *const_cast<NetPeer *>(peer), NULL, 0);
+    } else if (peer == NULL) {
+        theNetwork.ReliableBroadcast(outgoing, 3);
+        reinterpret_cast<void (*)(void *, NetMessage &)>(registered_calls[call_id - 1].callback)(instance, message);
     } else {
-        if (peer == NULL) {
-            theNetwork.ReliableBroadcast(outgoing, 3);
-        }
         reinterpret_cast<void (*)(void *, NetMessage &)>(registered_calls[call_id - 1].callback)(instance, message);
     }
     return 1;

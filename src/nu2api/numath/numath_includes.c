@@ -87,6 +87,7 @@ NUMTX numtx_identity = {
 // clang-format on
 
 f32 NuTrigTable[NUTRIGTABLE_COUNT];
+f32 NUTRIG_TA0;
 u32 fseed;
 
 static NURAND global_rand = {1};

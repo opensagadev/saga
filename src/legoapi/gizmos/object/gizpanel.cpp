@@ -57,6 +57,7 @@ extern "C" {
     f32 GIZPANEL_PICZ = -0.123f;
 }
 
+i32 PlayerInRangeOfLever;
 static u8 storm_panel_active;
 static u8 droid_panel_active;
 static u8 bountyhunter_panel_active;

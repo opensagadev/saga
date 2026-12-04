@@ -302,26 +302,25 @@ void Players_InitPositions(WORLDINFO *world) {
     if (HUB_ADATA != NULL && HUB_ADATA == world->area) {
         if (world->level_sub_id != last_area && hub_from_cutsceneplayer == 0) {
             if (hub_from_superstory != -1) {
-                i32 area =
-                    Episode_FindAreaFromFlags((EPISODEDATA *)((char *)EDataList + hub_from_superstory * 0x1c), 5, 5);
-                void *door = Door_FindByIndex(world, area, -1, NULL);
+                i32 area = Episode_FindAreaFromFlags(&EDataList[hub_from_superstory], 5, 5);
+                DOOR_s *door = Door_FindByIndex(world, area, -1, NULL);
                 if (door != NULL) {
-                    NuStrCpy(Door_ExitName, (char *)door);
+                    NuStrCpy(Door_ExitName, door->name);
                 }
             } else if (hub_from_mission != -1) {
-                void *door = Door_FindByName(world, const_cast<char *>("mission_door"));
+                DOOR_s *door = Door_FindByName(world, const_cast<char *>("mission_door"));
                 if (door != NULL) {
-                    NuStrCpy(Door_ExitName, (char *)door);
+                    NuStrCpy(Door_ExitName, door->name);
                 }
             } else if (hub_from_arcade != -1) {
-                void *door = Door_FindByName(world, const_cast<char *>("door_to_network"));
+                DOOR_s *door = Door_FindByName(world, const_cast<char *>("door_to_network"));
                 if (door != NULL) {
-                    NuStrCpy(Door_ExitName, (char *)door);
+                    NuStrCpy(Door_ExitName, door->name);
                 }
             } else if (hub_startoutsidebonusdoor_area != -1) {
-                void *door = Door_FindByIndex(world, hub_startoutsidebonusdoor_area, -1, NULL);
+                DOOR_s *door = Door_FindByIndex(world, hub_startoutsidebonusdoor_area, -1, NULL);
                 if (door != NULL) {
-                    NuStrCpy(Door_ExitName, (char *)door);
+                    NuStrCpy(Door_ExitName, door->name);
                 }
             } else if (last_area != -1) {
                 i32 area = last_area;
@@ -344,9 +343,9 @@ void Players_InitPositions(WORLDINFO *world) {
                                 area = last_area;
                             }
                         }
-                        void *door = Door_FindByIndex(world, area, -1, NULL);
+                        DOOR_s *door = Door_FindByIndex(world, area, -1, NULL);
                         if (door != NULL) {
-                            NuStrCpy(Door_ExitName, (char *)door);
+                            NuStrCpy(Door_ExitName, door->name);
                         }
                     }
                 }
@@ -386,13 +385,13 @@ void Players_InitPositions(WORLDINFO *world) {
                     world, -1, static_cast<CUTSCENEPLAYER_s *>(CutScenePlayer_Available())->return_door, NULL);
                 if (HubStartDoor != NULL) {
                     NUVEC v2;
-                    f32 *vps = *(f32 **)((char *)(*(void **)((char *)HubStartDoor + 0xa0)) + 0x8);
-                    PlayerStart[0].pos = (NUVEC *)&vps[12];
-                    NuVecSub(&v2, (NUVEC *)&vps[15], (NUVEC *)&vps[12]);
+                    PlayerStart[0].pos = &static_cast<DOOR_s *>(HubStartDoor)->spline->pts[4];
+                    NuVecSub(&v2, &static_cast<DOOR_s *>(HubStartDoor)->spline->pts[5],
+                             &static_cast<DOOR_s *>(HubStartDoor)->spline->pts[4]);
                     PlayerStart[0].angle = NuAtan2D(v2.x, v2.z);
-                    vps = *(f32 **)((char *)(*(void **)((char *)HubStartDoor + 0xa0)) + 0x8);
-                    PlayerStart[1].pos = (NUVEC *)&vps[18];
-                    NuVecSub(&v2, (NUVEC *)&vps[21], (NUVEC *)&vps[18]);
+                    PlayerStart[1].pos = &static_cast<DOOR_s *>(HubStartDoor)->spline->pts[6];
+                    NuVecSub(&v2, &static_cast<DOOR_s *>(HubStartDoor)->spline->pts[7],
+                             &static_cast<DOOR_s *>(HubStartDoor)->spline->pts[6]);
                     PlayerStart[1].angle = NuAtan2D(v2.x, v2.z);
                 }
             } else {
