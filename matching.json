@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.02853,
+    "fuzzy_match_percent": 87.044205,
     "total_code": "4722419",
-    "matched_code": "768245",
-    "matched_code_percent": 16.26804,
+    "matched_code": "768254",
+    "matched_code_percent": 16.26823,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7553,
-    "matched_functions_percent": 56.118584,
+    "matched_functions": 7554,
+    "matched_functions_percent": 56.12601,
     "total_units": 1
   },
   "text": {
@@ -42138,7 +42138,7 @@
           "address": 1032944,
           "offset": 142976,
           "size": 644,
-          "match_percent": 91.66327
+          "match_percent": 93.85714
         },
         {
           "name": "_Z10SetFlickerP12GameObject_sf",
@@ -84798,7 +84798,7 @@
           "address": 1720848,
           "offset": 830880,
           "size": 4316,
-          "match_percent": 14.016164
+          "match_percent": 29.547413
         },
         {
           "name": "_ZL20Hub_DrawMiniKitCountffiif",
@@ -85006,7 +85006,7 @@
           "address": 1736304,
           "offset": 846336,
           "size": 4058,
-          "match_percent": 51.63046
+          "match_percent": 52.87794
         },
         {
           "name": "_Z8Hub_LoadP11WORLDINFO_sP9variptr_uS2_",
@@ -85326,7 +85326,7 @@
           "address": 1795136,
           "offset": 905168,
           "size": 9,
-          "match_percent": 33.333332
+          "match_percent": 100.0
         },
         {
           "name": "_Z18MenuUpdateFreePlayP6MENU_s",
