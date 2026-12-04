@@ -493,7 +493,7 @@ i32 TightRope_SnapTo(GameObject_s *object, NUVEC *position) {
     }
     object->apiobj.position.x = object->apiobj.collision_position.x;
     object->apiobj.position.z = object->apiobj.collision_position.z;
-    if ((static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->flags_090 & 0x80000) != 0) {
+    if ((object->apiobj.character_data->game_character->flags_090 & 0x80000) != 0) {
         object->apiobj.position.y = object->tightrope_position.y - object->character_bottom * object->apiobj.field_0xa8;
     } else {
         object->apiobj.position.y = object->tightrope_position.y - object->character_top * object->apiobj.field_0xa8;

@@ -29,10 +29,7 @@ struct NuDynamicLight {
                 u32 reserved_108[2];
             };
         };
-        union {
-            f32 warp_factor;
-            f32 parameter_110;
-        };
+        f32 warp_factor;
         NUVEC4 corners[8];
         NUVEC4 shadow_planes[12];
         i32 shadow_plane_count;
@@ -58,10 +55,7 @@ struct NuDynamicLight {
                 u8 reserved_2e8[0x54];
             };
         };
-        union {
-            u32 reserved_33c[8];
-            nugscn_s *render_scenes[8];
-        };
+        i32 render_scenes[8];
         i32 geometry_count;
     };
     NuDynamicLight();
@@ -87,10 +81,7 @@ struct NuDynamicLight {
     i32 testShadowExtrusions(VuVec const &, VuVec const &);
 
     RenderSet render_sets[2];
-    union {
-        u32 reserved_6c0[3];
-        f32 split_distances[3];
-    };
+    f32 split_distances[3];
     i32 render_set_count;
     i32 active_render_set_count;
     union {
@@ -112,29 +103,19 @@ struct NuDynamicLight {
     i32 parameter_4;
     i32 parameter_5;
     i32 enabled;
-    union {
-        f32 reserved_7c0[2];
-        struct {
-            f32 parameter_7c0;
-            f32 parameter_7c4;
-        };
-    };
-    union {
-        NUVEC4 reserved_7c8;
-        struct {
-            f32 parameter_7c8;
-            f32 parameter_7cc;
-            f32 parameter_7d0;
-            f32 parameter_7d4;
-        };
-    };
+    f32 parameter_7c0;
+    f32 parameter_7c4;
+    f32 parameter_7c8;
+    f32 parameter_7cc;
+    f32 parameter_7d0;
+    f32 parameter_7d4;
     i32 used_on_specials;
 };
 DECOMP_ASSERT(offsetof(NuDynamicLight, parameter_4) == 0x7b4, "Dynamic light parameter 4 offset");
 DECOMP_ASSERT(sizeof(NuDynamicLight::RenderSet) == 0x360, "Dynamic light render-set stride");
 DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, parameter_100) == 0x100, "Dynamic light render parameter 100 offset");
 DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, parameter_104) == 0x104, "Dynamic light render parameter 104 offset");
-DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, parameter_110) == 0x110, "Dynamic light render parameter 110 offset");
+DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, warp_factor) == 0x110, "Dynamic light warp factor offset");
 DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, render_scenes) == 0x33c, "Dynamic light render-scene list offset");
 DECOMP_ASSERT(offsetof(NuDynamicLight::RenderSet, geometry_count) == 0x35c,
               "Dynamic light render-scene count offset");

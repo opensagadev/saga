@@ -4951,16 +4951,10 @@ enum HATMACHINE_FLAGS : u8 {
 };
 
 struct HATMACHINE_s {
-    union {
-        NUMTX transform;
-        NUMTX matrix;
-    }; // 0x00
+    NUMTX matrix; // 0x00
     char name[0x10]; // 0x40
     NUVEC position;  // 0x50
-    union {
-        u16 y_rotation;
-        u16 yaw;
-    }; // 0x5c
+    u16 yaw; // 0x5c
     union {
         u8 configured_hat_count;
         u8 configured_hat;
@@ -4985,43 +4979,19 @@ struct HATMACHINE_s {
             u8 reserved_state_bits : 4;
         };
     }; // 0x63
-    union {
-        NUVEC ground_offset;
-        NUVEC player_position;
-    }; // 0x64
+    NUVEC player_position; // 0x64
     NUVEC target_offset; // 0x70
-    union {
-        u16 ground_x_rotation;
-        u16 terrain_pitch;
-    }; // 0x7c
-    union {
-        u16 ground_z_rotation;
-        u16 terrain_roll;
-    }; // 0x7e
+    u16 ground_x_rotation; // 0x7c
+    u16 ground_z_rotation; // 0x7e
     i16 platform_id; // 0x80
     u16 reserved_82;
-    union {
-        f32 hat_delay;
-        f32 hat_refresh_timer;
-    }; // 0x84
-    union {
-        f32 state_duration;
-        f32 animation_duration;
-    }; // 0x88
+    f32 hat_delay; // 0x84
+    f32 animation_duration; // 0x88
     f32 state_elapsed; // 0x8c
-    union {
-        f32 target_scale;
-        f32 scale;
-    }; // 0x90
+    f32 scale; // 0x90
     f32 flash_timer; // 0x94
-    union {
-        f32 animation_time;
-        f32 render_animation_time;
-    }; // 0x98
-    union {
-        f32 idle_bounce_timer;
-        f32 blink_timer;
-    }; // 0x9c
+    f32 animation_time; // 0x98
+    f32 idle_bounce_timer; // 0x9c
     u8 reserved_a0[4];
     MechObjectInterface *mech_object_interface; // 0xa4
 

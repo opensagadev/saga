@@ -368,10 +368,10 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 void GameObjectDimensions(GameObject_s *object) {
     APIOBJECT &api = object->apiobj;
     if (object->use_model_origin != 0 && object->field_0xd24 == 1.0f &&
-        api.character_data->player_config->collision_origin_joint != -1 &&
-        api.character_model->points_of_interest[api.character_data->player_config->collision_origin_joint] != NULL &&
+        api.character_data->game_character->shield_locator != -1 &&
+        api.character_model->points_of_interest[api.character_data->game_character->shield_locator] != NULL &&
         api.field_0x288 != 0) {
-        const f32 radius = object->field_0x1004 * api.character_data->player_config->collision_origin_radius;
+        const f32 radius = object->field_0x1004 * api.character_data->game_character->collision_origin_radius;
         api.field_0x1dc = radius;
         api.field_0x1e0 = radius;
     } else {
@@ -690,10 +690,10 @@ void GameObjectOrigin(GameObject_s *object) {
     f32 predicted_vertical_displacement;
     f32 origin_x;
     f32 origin_z;
-    PLAYERCHARACTERCONFIG_s *config;
+    GAMECHARACTERDATA_s *config;
     i32 model_origin_joint;
     if (object->use_model_origin != 0 &&
-        (config = api.character_data->player_config, model_origin_joint = config->model_origin_joint) != -1 &&
+        (config = api.character_data->game_character, model_origin_joint = config->collision_locator) != -1 &&
         api.character_model != NULL && api.character_model->points_of_interest[model_origin_joint] != NULL) {
         f32 predicted_x;
         f32 predicted_z;
@@ -720,10 +720,10 @@ void GameObjectOrigin(GameObject_s *object) {
         api.collision_position.z += predicted_z;
         origin_x = api.position.x + predicted_x;
         origin_z = api.position.z + predicted_z;
-    } else if (object->use_model_origin != 0 && object->field_0xd24 == 1.0f && config->collision_origin_joint != -1 &&
-               api.character_model->points_of_interest[config->collision_origin_joint] != NULL &&
+    } else if (object->use_model_origin != 0 && object->field_0xd24 == 1.0f && config->shield_locator != -1 &&
+               api.character_model->points_of_interest[config->shield_locator] != NULL &&
                api.field_0x288 != 0) {
-        api.collision_position = *NUMTX_GET_ROW_VEC(&object->joint_matrices[config->collision_origin_joint], 3);
+        api.collision_position = *NUMTX_GET_ROW_VEC(&object->joint_matrices[config->shield_locator], 3);
         const f32 frame_time = FRAMETIME;
         origin_x = api.position.x + api.previous_velocity.x * frame_time;
         origin_z = api.position.z + api.previous_velocity.z * frame_time;
@@ -832,7 +832,7 @@ void UpdateLastSafePosition(GameObject_s *object) {
         }
         if (unsafe && VehicleArea != 0 && BonusArea != 0)
             unsafe =
-                !(static_cast<GAMECHARACTERDATA *>(terrain_object->apiobj.character_data->field11_0x24)->field_0x28 >
+                !(terrain_object->apiobj.character_data->game_character->field_0x28 >
                   0.0f);
         if (WORLD->current_level == NEWTOWN_LDATA && terrain_object->field_0xe31 == 1 &&
             terrain_object->apiobj.position.y > 0.7f)
@@ -849,7 +849,7 @@ void UpdateLastSafePosition(GameObject_s *object) {
                 VehicleArea == 0 && object->id != id_TRAININGREMOTE) {
                 const u32 flags = api.character_data->model_flags;
                 if (((flags & 0x2000) == 0 ||
-                     !(static_cast<GAMECHARACTERDATA *>(api.character_data->field11_0x24)->field_0x28 > 0.0f)) &&
+                     !(api.character_data->game_character->field_0x28 > 0.0f)) &&
                     ((flags & 0x8000) == 0 || object->field_0xe31 != 1))
                     break;
             }

@@ -103,46 +103,381 @@ static CHARSCENE_s *CharScene_Area;
 // The original table at 0x006281a0.  These are the material animation
 // scripts made available before the permanent things scene is loaded.
 
-void HairMovement(GameObject_s *object) {
-    constexpr f32 gravity = -1.8325958f;
-
-    const u8 index = object->field_0x1089;
-    if (index > 2) {
-        return;
-    }
-    if (object->apiobj.character_data->game_character->cloak_joint_2 == -1) {
-        return;
-    }
-
-    f32 phase = NuFsqrt(object->joint_modifiers[index].rotation.z / gravity);
-    if (LEGOACT_FALL != -1 &&
-        (object->apiobj.anim_packet.blending != 0 ? LEGOACT_FALL == object->apiobj.anim_packet.blend_animation_b
-                                                  : LEGOACT_FALL == object->apiobj.anim_packet.animation_index)) {
-        phase = FRAMETIME + FRAMETIME + phase;
-        if (phase > 1.0f) {
-            phase = 1.0f;
+i32 CharIDFromName(char *name) {
+    for (i32 i = 0; i < CHARCOUNT; i++) {
+        if (NuStrICmp(CDataList[i].file, name) == 0) {
+            return i;
         }
+    }
+
+    return -1;
+}
+
+CHARACTERDATA *CDataFromName(char *name) {
+    for (i32 i = 0; i < CHARCOUNT; i++) {
+        if (NuStrICmp(CDataList[i].file, name) == 0) {
+            return &CDataList[i];
+        }
+    }
+
+    return nullptr;
+}
+
+// Retail copies the first argument into the fourth and appends the animation name there.
+i32 RedirectAnim(char *directory, ANIMREDIRECT *redirects, ANIMLIST_s *animation, char *path) {
+    if (redirects != NULL) {
+        for (ANIMREDIRECT *redirect = redirects; redirect->name != NULL; ++redirect) {
+            if (redirect->animation_id != animation->animation_id)
+                continue;
+            if (NuStrICmp(redirect->name, animation->name) == 0) {
+                NuStrCpy(path, directory);
+                NuStrCat(path, animation->name);
+                animation->flags &= ~CHARACTER_ANIMATION_FLAG_BSA;
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+static inline i32 HeadTurnAllowed(GameObject_s *object) {
+    i16 animation;
+    if (!object->apiobj.anim_packet.blending) {
+        animation = object->apiobj.anim_packet.animation_index;
     } else {
-        phase = phase - (FRAMETIME + FRAMETIME);
-        if (phase < 0.0f) {
-            phase = 0.0f;
+        animation = object->apiobj.anim_packet.blend_animation_b;
+        if (animation >= 0 && animation < apicharsys->model_id_capacity &&
+            object->apiobj.character_model->model_data_b[animation] != NULL &&
+            (static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[animation])->flags & 0x40)) {
+            return 0;
+        }
+        animation = object->apiobj.anim_packet.blend_animation_a;
+    }
+
+    i32 allowed = 1;
+    if (animation >= 0 && animation < apicharsys->model_id_capacity &&
+        object->apiobj.character_model->model_data_b[animation] != NULL) {
+        allowed =
+            (static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[animation])->flags & 0x40) == 0;
+    }
+    return allowed;
+}
+
+void CharScenes_Init(variptr_u *buf, variptr_u *) {
+    const usize size = static_cast<usize>(CHARCOUNT) * sizeof(*CharScene_Area);
+    const usize area = ALIGN(buf->addr, 4);
+    CharScene_Area = reinterpret_cast<CHARSCENE_s *>(area);
+    buf->addr = area + size;
+    memset(reinterpret_cast<void *>(area), 0, size);
+}
+
+void CharScenes_LevelLoad(WORLDINFO *world) {
+    if (CHARCOUNT <= 0) {
+        return;
+    }
+
+    for (i32 i = 0; i < CHARCOUNT; i++) {
+        CHARSCENE_s *entry = &world->minikit.character_scenes[i];
+        entry->scene = NULL;
+
+        // Check if we should load this character scene
+        if ((CharScene_Area == NULL || CharScene_Area[i].scene == NULL) && (CDataList[i].flags & 1) != 0 &&
+            world->cutscene_sys != NULL) {
+            // Check if this character is in a cutscene
+            u32 *cutscene_flags = *(u32 **)((char *)world->cutscene_sys + 8);
+            u32 flag = (cutscene_flags[i >> 5] >> (i & 0x1f)) & 1;
+            if (flag != 0) {
+                // Load the character scene
+                char path[128];
+                VARIPTR buf_end = world->unknown_0108;
+                sprintf(path, "chars\\%s\\%s.gsc", CDataList[i].dir, CDataList[i].file);
+                NUGSCN *scene = NuGScnRead(&world->giz_buffer, buf_end, path);
+                entry->scene = scene;
+                if (scene != NULL) {
+                    NuSpecialFind(scene, &entry->special_scene, CDataList[i].file, 1);
+                }
+            }
+        }
+    }
+}
+
+static NUGSCN **IconScene;
+static char IconPath[0x40] = "stuff\\icons\\";
+
+struct nuhspecial_s;
+
+extern "C" {
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+                                                                                   i32 x, i32 y, i32 width, i32);
+}
+
+extern EdInputContext * Input;
+
+inline EdMatrixControl::~EdMatrixControl() {
+    Destroy();
+}
+
+inline void EdMatrixControl::operator delete(void *memory) {
+    theMemoryManager.FreePool(memory, sizeof(EdMatrixControl));
+}
+
+inline void EdStringControl::operator delete(void *memory) {
+    theMemoryManager.FreePool(memory, sizeof(EdStringControl));
+}
+
+template <> inline void EdValueControl<f32>::operator delete(void *memory) {
+    theMemoryManager.FreePool(memory, sizeof(EdValueControl<f32>));
+}
+
+inline void EdFloatControl::operator delete(void *memory) {
+    theMemoryManager.FreePool(memory, sizeof(EdFloatControl));
+}
+
+inline EdVectorControl::~EdVectorControl() {
+    Destroy();
+}
+
+inline void EdVectorControl::operator delete(void *memory) {
+    theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
+}
+
+inline EdClassObjectNameControl::~EdClassObjectNameControl() {
+}
+
+inline void EdClassObjectNameControl::operator delete(void *memory) {
+    theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
+}
+
+inline EdSubSystem::~EdSubSystem() {
+}
+
+inline void EdControl::operator delete(void *memory) {
+    theMemoryManager.FreePool(memory, sizeof(EdControl));
+}
+
+// Match each control's allocation type, rather than inheriting the base size.
+inline void EdEnumControl::operator delete(void *memory) {
+    theMemoryManager.FreePool(memory, sizeof(EdEnumControl));
+}
+
+inline void EdBitControl::operator delete(void *memory) {
+    theMemoryManager.FreePool(memory, sizeof(EdBitControl));
+}
+
+extern "C" {
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+                                                                                   i32 x, i32 y, i32 width, i32);
+}
+
+extern "C" {
+#ifndef ANDROID
+    void NuGetCurrentThreadId(void) {
+        STUBBED();
+    }
+#endif
+#ifndef ANDROID
+    void NuThreadCreate(void) {
+        STUBBED();
+    }
+#endif
+} // extern "C"
+
+union variptr_u;
+
+// This alignment affects PodRaceAUpdate codegen even though the linked address is 32-byte aligned.
+
+DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
+
+void CharScenes_AreaLoad(APICHARACTERMODELLIST_s *list, variptr_u *buf, variptr_u buf_end) {
+    char path[128];
+    if (CharScene_Area == NULL) {
+        return;
+    }
+
+    for (i32 i = 0; i < apicharsys->loaded_model_count; ++i) {
+        const i32 model_id = apicharsys->models[i].model_id;
+        CHARSCENE_s &entry = CharScene_Area[model_id];
+        if (entry.scene == NULL && (CDataList[model_id].flags & 1) != 0) {
+            // The original reuses the loop counter as InModelList's output index.
+            if (InModelList(list, model_id, &i) == 0 || list[i].count == 0) {
+                continue;
+            }
+
+            sprintf(path, "chars\\%s\\%s.gsc", CDataList[model_id].dir, CDataList[model_id].file);
+            entry.scene = NuGScnRead(buf, buf_end, path);
+            if (entry.scene != NULL) {
+                NuSpecialFind(entry.scene, &entry.special_scene, CDataList[model_id].file, 1);
+            }
+        }
+    }
+}
+
+nuhspecial_s *CharScene_FindHSpecial(WORLDINFO_s *world, i32 character_id) {
+    nuhspecial_s *special = NULL;
+    if (CharScene_Area != NULL && CharScene_Area[character_id].scene != NULL) {
+        special = &CharScene_Area[character_id].special_scene;
+    } else if (world->minikit.character_scenes[character_id].scene != NULL) {
+        special = &world->minikit.character_scenes[character_id].special_scene;
+    }
+    if (special != NULL && NuSpecialExistsFn(special) == 0) {
+        special = NULL;
+    }
+    return special;
+}
+
+void CharScene_Draw(WORLDINFO_s *world, i32 character_id, numtx_s *matrix, numtx_s *reflection_matrix) {
+    nuhspecial_s *special = CharScene_FindHSpecial(world, character_id);
+    if (special != NULL) {
+        if (matrix != NULL) {
+            NuSpecialDrawAt(special, matrix);
+        }
+        if (reflection_matrix != NULL) {
+            NuSpecialDrawAt(special, reflection_matrix);
+        }
+    }
+}
+
+void CharScenes_LevelDump(WORLDINFO_s *world) {
+    CHARSCENE_s *scenes = world->minikit.character_scenes;
+    if (scenes != NULL) {
+        for (i32 i = 0; i < CHARCOUNT; ++i) {
+            if (world->minikit.character_scenes[i].scene != NULL) {
+                NuGScnRemove(world->minikit.character_scenes[i].scene);
+            }
+            world->minikit.character_scenes[i].scene = NULL;
+        }
+    }
+}
+
+void CharScenes_AreaDump() {
+    if (CharScene_Area == NULL) {
+        return;
+    }
+    for (i32 i = 0; i < CHARCOUNT; ++i) {
+        if (CharScene_Area[i].scene != NULL) {
+            NuGScnRemove(CharScene_Area[i].scene);
+        }
+        CharScene_Area[i].scene = NULL;
+    }
+}
+
+void IconScenes_Init(char *path, variptr_u *buf, variptr_u *) {
+    const usize table_size = static_cast<usize>(CHARCOUNT) * sizeof(*IconScene);
+    IconScene = reinterpret_cast<NUGSCN **>(ALIGN(buf->addr, 4));
+    buf->addr = reinterpret_cast<usize>(IconScene) + table_size;
+    memset(IconScene, 0, table_size);
+
+    if (path != NULL && NuStrLen(path) <= 0x3f) {
+        NuStrCpy(IconPath, path);
+    }
+}
+
+NUGSCN *IconScene_FindById(i32 character_id) {
+    if (character_id < 0 || character_id >= CHARCOUNT) {
+        return NULL;
+    }
+    return IconScene[character_id];
+}
+
+void IconScenes_Load(APICHARACTERMODELLIST_s *list, i32, variptr_u *buf, variptr_u *buf_end) {
+    if (list == NULL || IconScene == NULL) {
+        return;
+    }
+
+    for (; list->model_id != -1; ++list) {
+        const i32 character_id = list->model_id;
+        if (IconScene[character_id] != NULL || list->count == 0) {
+            continue;
+        }
+
+        const i32 object_index = CDataList[character_id].field20_0x42;
+        if (object_index == -1) {
+            continue;
+        }
+
+        char path[0x100];
+        NuStrCpy(path, IconPath);
+        NuStrCat(path, LevelObject_FindNameFromIndex(object_index));
+        NuStrCat(path, ".gsc");
+        IconScene[character_id] = NuGScnRead(buf, *buf_end, path);
+        if (IconScene[character_id] != NULL && IconScene[character_id]->display_list != NULL) {
+            IconScene[character_id]->display_list->flags |= NU_DISPLAYSCENE_FLAG_NEEDS_BUILD;
+        }
+    }
+}
+
+void IconScenes_Dump() {
+    if (IconScene == NULL) {
+        return;
+    }
+
+    for (i32 i = 0; i < CHARCOUNT; ++i) {
+        if (IconScene[i] != NULL) {
+            NuGScnRemove(IconScene[i]);
+            IconScene[i] = NULL;
+        }
+    }
+}
+
+void DrawCharIcon(i32 character_id, float x, float y, float z, float scale, i32 frame_object_id, float character_alpha,
+                  float frame_alpha, i32 draw_character, nuhspecial_s *override_special) {
+    WORLDINFO *world = WorldInfo_CurrentlyActive();
+    const u16 character_spin = static_cast<u16>(drawcharicon_hspecial_spin);
+    drawcharicon_hspecial_spin = 0;
+
+    if (ObjTabList == NULL || world == NULL) {
+        return;
+    }
+
+    nuhspecial_s special;
+    if (drawcharicon_find != 0) {
+        NuSpecialFind(things_scene, &special, ObjTabList[frame_object_id].name, 1);
+    } else {
+        special = world->lev_objs[frame_object_id].special;
+    }
+
+    if (NuSpecialExistsFn(&special) != 0) {
+        DrawPanel3DObject(x, y, z + 1.0f, scale, scale, scale, 0, 0, 0, &special, 0, frame_alpha);
+    }
+
+    if (draw_character != 0) {
+        if (override_special != NULL && NuSpecialExistsFn(override_special) != 0) {
+            const f32 special_scale = scale * drawcharicon_hspecial_scale;
+            DrawPanel3DObject(x, y, z + 1.0f + drawcharicon_hspecial_dz, special_scale, special_scale, special_scale, 0,
+                              character_spin, 0, override_special, 0, character_alpha);
+        } else {
+            i32 icon_object_id;
+            if (character_id == -1) {
+                icon_object_id = LEGOOBJ_ICON_QUESTION;
+            } else {
+                icon_object_id = CDataList[character_id].field20_0x42;
+                if (icon_object_id != -1 && GCDataList[character_id].uses_weapon_action == 0 &&
+                    icon_object_id != LEGOOBJ_ICON_WEIRDO) {
+                    ++icon_object_id;
+                }
+            }
+
+            if (icon_object_id != -1) {
+                if (drawcharicon_find != 0) {
+                    NUGSCN *icon_scene = character_id == -1 ? NULL : IconScene_FindById(character_id);
+                    if (icon_scene != NULL) {
+                        NuSpecialFind(icon_scene, &special, ObjTabList[icon_object_id].name, 1);
+                    } else {
+                        NuSpecialFind(things_scene, &special, ObjTabList[icon_object_id].name, 1);
+                    }
+                } else {
+                    special = world->lev_objs[icon_object_id].special;
+                }
+
+                if (NuSpecialExistsFn(&special) != 0) {
+                    DrawPanel3DObject(x, y, z + 1.0f, scale, scale, scale, 0, 0, 0, &special, 0, character_alpha);
+                }
+            }
         }
     }
 
-    const f32 squared = phase * phase;
-    const f32 angle = gravity * squared + (1.0f - squared) * 0.0f;
-
-    const u32 current = object->field_0x1089;
-    object->joint_modifiers[current].joint_index =
-        static_cast<u8>(object->apiobj.character_data->game_character->cloak_joint_2);
-    object->joint_modifiers[current].rotation.z = angle;
-    if (angle != 0.0f) {
-        object->joint_modifiers[current].flags =
-            static_cast<NUJOINTANIM_FLAGS>(NUJOINTANIM_ROTATION | NUJOINTANIM_LIMIT_ROTATION_Z);
-        object->joint_modifiers[current].rotation_limit_start[2] = 0;
-        object->joint_modifiers[current].rotation_limit_end[2] = static_cast<i16>(0xb556);
-    }
-    object->field_0x1089 = current + 1;
+    drawcharicon_find = 0;
+    drawcharicon_i_panel = -1;
 }
 
 void SetHeadTarget(GameObject_s *object, NUVEC *position, i8 priority, f32 time, f32 minimum_delay, f32 maximum_delay) {
@@ -174,29 +509,6 @@ void SetObjAsHeadTarget(GameObject_s *object, GameObject_s *target, signed char,
         else
             SetHeadTarget(object, &target->apiobj.collision_position, 2, 1.0f, 0.0f, 0.0f);
     }
-}
-
-static inline i32 HeadTurnAllowed(GameObject_s *object) {
-    i16 animation;
-    if (!object->apiobj.anim_packet.blending) {
-        animation = object->apiobj.anim_packet.animation_index;
-    } else {
-        animation = object->apiobj.anim_packet.blend_animation_b;
-        if (animation >= 0 && animation < apicharsys->model_id_capacity &&
-            object->apiobj.character_model->model_data_b[animation] != NULL &&
-            (static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[animation])->flags & 0x40)) {
-            return 0;
-        }
-        animation = object->apiobj.anim_packet.blend_animation_a;
-    }
-
-    i32 allowed = 1;
-    if (animation >= 0 && animation < apicharsys->model_id_capacity &&
-        object->apiobj.character_model->model_data_b[animation] != NULL) {
-        allowed =
-            (static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[animation])->flags & 0x40) == 0;
-    }
-    return allowed;
 }
 
 void HeadMovement(GameObject_s *object) {
@@ -447,6 +759,48 @@ void HeadMovement(GameObject_s *object) {
     }
 }
 
+void HairMovement(GameObject_s *object) {
+    constexpr f32 gravity = -1.8325958f;
+
+    const u8 index = object->field_0x1089;
+    if (index > 2) {
+        return;
+    }
+    if (object->apiobj.character_data->game_character->cloak_joint_2 == -1) {
+        return;
+    }
+
+    f32 phase = NuFsqrt(object->joint_modifiers[index].rotation.z / gravity);
+    if (LEGOACT_FALL != -1 &&
+        (object->apiobj.anim_packet.blending != 0 ? LEGOACT_FALL == object->apiobj.anim_packet.blend_animation_b
+                                                  : LEGOACT_FALL == object->apiobj.anim_packet.animation_index)) {
+        phase = FRAMETIME + FRAMETIME + phase;
+        if (phase > 1.0f) {
+            phase = 1.0f;
+        }
+    } else {
+        phase = phase - (FRAMETIME + FRAMETIME);
+        if (phase < 0.0f) {
+            phase = 0.0f;
+        }
+    }
+
+    const f32 squared = phase * phase;
+    const f32 angle = gravity * squared + (1.0f - squared) * 0.0f;
+
+    const u32 current = object->field_0x1089;
+    object->joint_modifiers[current].joint_index =
+        static_cast<u8>(object->apiobj.character_data->game_character->cloak_joint_2);
+    object->joint_modifiers[current].rotation.z = angle;
+    if (angle != 0.0f) {
+        object->joint_modifiers[current].flags =
+            static_cast<NUJOINTANIM_FLAGS>(NUJOINTANIM_ROTATION | NUJOINTANIM_LIMIT_ROTATION_Z);
+        object->joint_modifiers[current].rotation_limit_start[2] = 0;
+        object->joint_modifiers[current].rotation_limit_end[2] = static_cast<i16>(0xb556);
+    }
+    object->field_0x1089 = current + 1;
+}
+
 void ResetCharacterBuffer(i32 force_reset) {
     if (force_reset == 0 && Area != -1 && Area == last_area) {
         return;
@@ -457,360 +811,5 @@ void ResetCharacterBuffer(i32 force_reset) {
     apicharsys->loaded_model_count = apicharsys->permanent_model_count;
     apicharsys->animation_load_attempts = apicharsys->area_animation_count;
     apicharsys->loaded_animation_count = apicharsys->area_animation_count;
-}
-
-static NUGSCN **IconScene;
-static char IconPath[0x40] = "stuff\\icons\\";
-
-struct nuhspecial_s;
-
-
-extern "C" {
-static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
-                                                                                   i32 x, i32 y, i32 width, i32);
-}
-
-extern EdInputContext * Input;
-
-inline EdMatrixControl::~EdMatrixControl() {
-    Destroy();
-}
-
-inline void EdMatrixControl::operator delete(void *memory) {
-    theMemoryManager.FreePool(memory, sizeof(EdMatrixControl));
-}
-
-inline void EdStringControl::operator delete(void *memory) {
-    theMemoryManager.FreePool(memory, sizeof(EdStringControl));
-}
-
-template <> inline void EdValueControl<f32>::operator delete(void *memory) {
-    theMemoryManager.FreePool(memory, sizeof(EdValueControl<f32>));
-}
-
-inline void EdFloatControl::operator delete(void *memory) {
-    theMemoryManager.FreePool(memory, sizeof(EdFloatControl));
-}
-
-inline EdVectorControl::~EdVectorControl() {
-    Destroy();
-}
-
-inline void EdVectorControl::operator delete(void *memory) {
-    theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
-}
-
-inline EdClassObjectNameControl::~EdClassObjectNameControl() {
-}
-
-inline void EdClassObjectNameControl::operator delete(void *memory) {
-    theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
-}
-
-inline EdSubSystem::~EdSubSystem() {
-}
-
-inline void EdControl::operator delete(void *memory) {
-    theMemoryManager.FreePool(memory, sizeof(EdControl));
-}
-
-// Match each control's allocation type, rather than inheriting the base size.
-inline void EdEnumControl::operator delete(void *memory) {
-    theMemoryManager.FreePool(memory, sizeof(EdEnumControl));
-}
-
-inline void EdBitControl::operator delete(void *memory) {
-    theMemoryManager.FreePool(memory, sizeof(EdBitControl));
-}
-
-extern "C" {
-static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
-                                                                                   i32 x, i32 y, i32 width, i32);
-}
-
-extern "C" {
-#ifndef ANDROID
-    void NuGetCurrentThreadId(void) {
-        STUBBED();
-    }
-#endif
-#ifndef ANDROID
-    void NuThreadCreate(void) {
-        STUBBED();
-    }
-#endif
-} // extern "C"
-
-union variptr_u;
-
-// This alignment affects PodRaceAUpdate codegen even though the linked address is 32-byte aligned.
-
-DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
-
-i32 CharIDFromName(char *name) {
-    for (i32 i = 0; i < CHARCOUNT; i++) {
-        if (NuStrICmp(CDataList[i].file, name) == 0) {
-            return i;
-        }
-    }
-
-    return -1;
-}
-
-CHARACTERDATA *CDataFromName(char *name) {
-    for (i32 i = 0; i < CHARCOUNT; i++) {
-        if (NuStrICmp(CDataList[i].file, name) == 0) {
-            return &CDataList[i];
-        }
-    }
-
-    return nullptr;
-}
-
-// Retail copies the first argument into the fourth and appends the animation name there.
-i32 RedirectAnim(char *directory, ANIMREDIRECT *redirects, ANIMLIST_s *animation, char *path) {
-    if (redirects != NULL) {
-        for (ANIMREDIRECT *redirect = redirects; redirect->name != NULL; ++redirect) {
-            if (redirect->animation_id != animation->animation_id)
-                continue;
-            if (NuStrICmp(redirect->name, animation->name) == 0) {
-                NuStrCpy(path, directory);
-                NuStrCat(path, animation->name);
-                animation->flags &= ~CHARACTER_ANIMATION_FLAG_BSA;
-                return 1;
-            }
-        }
-    }
-    return 0;
-}
-
-void CharScenes_Init(variptr_u *buf, variptr_u *) {
-    const usize size = static_cast<usize>(CHARCOUNT) * sizeof(*CharScene_Area);
-    const usize area = ALIGN(buf->addr, 4);
-    CharScene_Area = reinterpret_cast<CHARSCENE_s *>(area);
-    buf->addr = area + size;
-    memset(reinterpret_cast<void *>(area), 0, size);
-}
-
-void CharScenes_LevelLoad(WORLDINFO *world) {
-    if (CHARCOUNT <= 0) {
-        return;
-    }
-
-    for (i32 i = 0; i < CHARCOUNT; i++) {
-        CHARSCENE_s *entry = &world->minikit.character_scenes[i];
-        entry->scene = NULL;
-
-        // Check if we should load this character scene
-        if ((CharScene_Area == NULL || CharScene_Area[i].scene == NULL) && (CDataList[i].flags & 1) != 0 &&
-            world->cutscene_sys != NULL) {
-            // Check if this character is in a cutscene
-            u32 *cutscene_flags = *(u32 **)((char *)world->cutscene_sys + 8);
-            u32 flag = (cutscene_flags[i >> 5] >> (i & 0x1f)) & 1;
-            if (flag != 0) {
-                // Load the character scene
-                char path[128];
-                VARIPTR buf_end = world->unknown_0108;
-                sprintf(path, "chars\\%s\\%s.gsc", CDataList[i].dir, CDataList[i].file);
-                NUGSCN *scene = NuGScnRead(&world->giz_buffer, buf_end, path);
-                entry->scene = scene;
-                if (scene != NULL) {
-                    NuSpecialFind(scene, &entry->special_scene, CDataList[i].file, 1);
-                }
-            }
-        }
-    }
-}
-
-void CharScenes_AreaLoad(APICHARACTERMODELLIST_s *list, variptr_u *buf, variptr_u buf_end) {
-    char path[128];
-    if (CharScene_Area == NULL) {
-        return;
-    }
-
-    for (i32 i = 0; i < apicharsys->loaded_model_count; ++i) {
-        const i32 model_id = apicharsys->models[i].model_id;
-        CHARSCENE_s &entry = CharScene_Area[model_id];
-        if (entry.scene == NULL && (CDataList[model_id].flags & 1) != 0) {
-            // The original reuses the loop counter as InModelList's output index.
-            if (InModelList(list, model_id, &i) == 0 || list[i].count == 0) {
-                continue;
-            }
-
-            sprintf(path, "chars\\%s\\%s.gsc", CDataList[model_id].dir, CDataList[model_id].file);
-            entry.scene = NuGScnRead(buf, buf_end, path);
-            if (entry.scene != NULL) {
-                NuSpecialFind(entry.scene, &entry.special_scene, CDataList[model_id].file, 1);
-            }
-        }
-    }
-}
-
-nuhspecial_s *CharScene_FindHSpecial(WORLDINFO_s *world, i32 character_id) {
-    nuhspecial_s *special = NULL;
-    if (CharScene_Area != NULL && CharScene_Area[character_id].scene != NULL) {
-        special = &CharScene_Area[character_id].special_scene;
-    } else if (world->minikit.character_scenes[character_id].scene != NULL) {
-        special = &world->minikit.character_scenes[character_id].special_scene;
-    }
-    if (special != NULL && NuSpecialExistsFn(special) == 0) {
-        special = NULL;
-    }
-    return special;
-}
-
-void CharScene_Draw(WORLDINFO_s *world, i32 character_id, numtx_s *matrix, numtx_s *reflection_matrix) {
-    nuhspecial_s *special = CharScene_FindHSpecial(world, character_id);
-    if (special != NULL) {
-        if (matrix != NULL) {
-            NuSpecialDrawAt(special, matrix);
-        }
-        if (reflection_matrix != NULL) {
-            NuSpecialDrawAt(special, reflection_matrix);
-        }
-    }
-}
-
-void CharScenes_LevelDump(WORLDINFO_s *world) {
-    CHARSCENE_s *scenes = world->minikit.character_scenes;
-    if (scenes != NULL) {
-        for (i32 i = 0; i < CHARCOUNT; ++i) {
-            if (world->minikit.character_scenes[i].scene != NULL) {
-                NuGScnRemove(world->minikit.character_scenes[i].scene);
-            }
-            world->minikit.character_scenes[i].scene = NULL;
-        }
-    }
-}
-
-void CharScenes_AreaDump() {
-    if (CharScene_Area == NULL) {
-        return;
-    }
-    for (i32 i = 0; i < CHARCOUNT; ++i) {
-        if (CharScene_Area[i].scene != NULL) {
-            NuGScnRemove(CharScene_Area[i].scene);
-        }
-        CharScene_Area[i].scene = NULL;
-    }
-}
-
-void IconScenes_Init(char *path, variptr_u *buf, variptr_u *) {
-    const usize table_size = static_cast<usize>(CHARCOUNT) * sizeof(*IconScene);
-    IconScene = reinterpret_cast<NUGSCN **>(ALIGN(buf->addr, 4));
-    buf->addr = reinterpret_cast<usize>(IconScene) + table_size;
-    memset(IconScene, 0, table_size);
-
-    if (path != NULL && NuStrLen(path) <= 0x3f) {
-        NuStrCpy(IconPath, path);
-    }
-}
-
-NUGSCN *IconScene_FindById(i32 character_id) {
-    if (character_id < 0 || character_id >= CHARCOUNT) {
-        return NULL;
-    }
-    return IconScene[character_id];
-}
-
-void IconScenes_Load(APICHARACTERMODELLIST_s *list, i32, variptr_u *buf, variptr_u *buf_end) {
-    if (list == NULL || IconScene == NULL) {
-        return;
-    }
-
-    for (; list->model_id != -1; ++list) {
-        const i32 character_id = list->model_id;
-        if (IconScene[character_id] != NULL || list->count == 0) {
-            continue;
-        }
-
-        const i32 object_index = CDataList[character_id].field20_0x42;
-        if (object_index == -1) {
-            continue;
-        }
-
-        char path[0x100];
-        NuStrCpy(path, IconPath);
-        NuStrCat(path, LevelObject_FindNameFromIndex(object_index));
-        NuStrCat(path, ".gsc");
-        IconScene[character_id] = NuGScnRead(buf, *buf_end, path);
-        if (IconScene[character_id] != NULL && IconScene[character_id]->display_list != NULL) {
-            IconScene[character_id]->display_list->flags |= NU_DISPLAYSCENE_FLAG_NEEDS_BUILD;
-        }
-    }
-}
-
-void IconScenes_Dump() {
-    if (IconScene == NULL) {
-        return;
-    }
-
-    for (i32 i = 0; i < CHARCOUNT; ++i) {
-        if (IconScene[i] != NULL) {
-            NuGScnRemove(IconScene[i]);
-            IconScene[i] = NULL;
-        }
-    }
-}
-
-void DrawCharIcon(i32 character_id, float x, float y, float z, float scale, i32 frame_object_id, float character_alpha,
-                  float frame_alpha, i32 draw_character, nuhspecial_s *override_special) {
-    WORLDINFO *world = WorldInfo_CurrentlyActive();
-    const u16 character_spin = static_cast<u16>(drawcharicon_hspecial_spin);
-    drawcharicon_hspecial_spin = 0;
-
-    if (ObjTabList == NULL || world == NULL) {
-        return;
-    }
-
-    nuhspecial_s special;
-    if (drawcharicon_find != 0) {
-        NuSpecialFind(things_scene, &special, ObjTabList[frame_object_id].name, 1);
-    } else {
-        special = world->lev_objs[frame_object_id].special;
-    }
-
-    if (NuSpecialExistsFn(&special) != 0) {
-        DrawPanel3DObject(x, y, z + 1.0f, scale, scale, scale, 0, 0, 0, &special, 0, frame_alpha);
-    }
-
-    if (draw_character != 0) {
-        if (override_special != NULL && NuSpecialExistsFn(override_special) != 0) {
-            const f32 special_scale = scale * drawcharicon_hspecial_scale;
-            DrawPanel3DObject(x, y, z + 1.0f + drawcharicon_hspecial_dz, special_scale, special_scale, special_scale, 0,
-                              character_spin, 0, override_special, 0, character_alpha);
-        } else {
-            i32 icon_object_id;
-            if (character_id == -1) {
-                icon_object_id = LEGOOBJ_ICON_QUESTION;
-            } else {
-                icon_object_id = CDataList[character_id].field20_0x42;
-                if (icon_object_id != -1 && GCDataList[character_id].uses_weapon_action == 0 &&
-                    icon_object_id != LEGOOBJ_ICON_WEIRDO) {
-                    ++icon_object_id;
-                }
-            }
-
-            if (icon_object_id != -1) {
-                if (drawcharicon_find != 0) {
-                    NUGSCN *icon_scene = character_id == -1 ? NULL : IconScene_FindById(character_id);
-                    if (icon_scene != NULL) {
-                        NuSpecialFind(icon_scene, &special, ObjTabList[icon_object_id].name, 1);
-                    } else {
-                        NuSpecialFind(things_scene, &special, ObjTabList[icon_object_id].name, 1);
-                    }
-                } else {
-                    special = world->lev_objs[icon_object_id].special;
-                }
-
-                if (NuSpecialExistsFn(&special) != 0) {
-                    DrawPanel3DObject(x, y, z + 1.0f, scale, scale, scale, 0, 0, 0, &special, 0, character_alpha);
-                }
-            }
-        }
-    }
-
-    drawcharicon_find = 0;
-    drawcharicon_i_panel = -1;
 }
 

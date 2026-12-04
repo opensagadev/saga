@@ -74,10 +74,7 @@ typedef f32 CHARACTERDISTANCEFN(i32 character_type);
 struct ANIMLIST_s {
     char *name;
     u32 flags;
-    union {
-        i16 animation_id;
-        i16 action_id;
-    };
+    i16 animation_id;
     u8 field_0x0a;
     u8 priority;
     i8 minimum_repetitions;
@@ -164,7 +161,7 @@ struct GAMECHARACTERDATA_s {
     f32 second_jump_height; // 0x40
     f32 velocity_seek_rate; // 0x44
     f32 field_0x48;
-    f32 field_0x4c;
+    f32 collision_origin_radius;
     f32 field_0x50;
     f32 field_0x54;
     f32 field_0x58;
@@ -180,7 +177,7 @@ struct GAMECHARACTERDATA_s {
     f32 field_0x80;
     f32 field_0x84;
     f32 field_0x88;
-    f32 field_0x8c;
+    f32 shadow_radius;
     u32 flags_090;
     union {
         u32 field_0x94;
@@ -303,7 +300,7 @@ struct GAMECHARACTERDATA_s {
     };
     u8 hitpoints; // 0xf4
     u8 field_0xf5;
-    u8 field_0xf6;
+    u8 blob_shadow_alpha;
     u8 field_0xf7;
     union {
         u32 field_0xf8;
@@ -353,7 +350,7 @@ struct GAMECHARACTERDATA_s {
         };
     };
     u8 uses_weapon_action;
-    u8 field_0x117;
+    u8 variant;
     union {
         u32 field_0x118;
         struct {
@@ -424,62 +421,6 @@ DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, layer_mask_dead) == 0xac, "GAMECHARACT
 DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, hitpoints) == 0xf4, "GAMECHARACTERDATA hitpoints offset");
 DECOMP_ASSERT(offsetof(GAMECHARACTERDATA, layer_count) == 0x11f, "GAMECHARACTERDATA layer-count offset");
 
-struct PLAYERCHARACTERCONFIG_s {
-    u8 unknown_00[0x30];
-    f32 reset_scale;
-    u8 unknown_34[0x4c - 0x34];
-    f32 collision_origin_radius; // 0x4c; animated collision-origin sphere radius
-    u8 unknown_50[0x8c - 0x50];
-    f32 shadow_radius; // 0x8c; values below 99 override the character radius
-    u32 flags_090;     // 0x90; bit 0x400 suppresses the offscreen Force glow
-    u32 flags_094;
-    u8 unknown_98[0xf0 - 0x98];
-    u16 shadow_joint_mask; // 0xf0
-    u8 unknown_f2[0xf6 - 0xf2];
-    u8 blob_shadow_alpha; // 0xf6; 0xff selects the current level's alpha
-    u8 unknown_f7;
-    i8 weapon_joints[4];       // 0xf8
-    i8 weapon_shoot_joints[4]; // 0xfc
-    u8 unknown_100[8];
-    i8 hand_joints[2];  // 0x108; Force-lightning origins
-    i8 grapple_joint_a; // 0x10a; primary hand/rope attachment joint
-    i8 grapple_joint_b; // 0x10b; optional secondary hand/rope attachment joint
-    u8 unknown_10c;
-    i8 collision_origin_joint; // 0x10d; alternate animated collision-origin joint
-    u8 unknown_10e;
-    i8 model_origin_joint; // 0x10f; primary animated model-origin joint
-    u8 unknown_110;
-    i8 helmet_locator; // 0x111
-    i8 batarang_joint; // 0x112; release/return position, -1 for the model origin
-    u8 unknown_113[4];
-    u8 variant;
-};
-
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, shadow_radius) == 0x8c, "PLAYERCHARACTERCONFIG shadow-radius offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, weapon_joints) == 0xf8, "PLAYERCHARACTERCONFIG weapon joints offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, weapon_shoot_joints) == 0xfc,
-              "PLAYERCHARACTERCONFIG shooting joints offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, hand_joints) == 0x108, "PLAYERCHARACTERCONFIG hand joints offset");
-DECOMP_ASSERT(sizeof(PLAYERCHARACTERCONFIG_s) == 0x118, "PLAYERCHARACTERCONFIG size");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, collision_origin_radius) == 0x4c,
-              "PLAYERCHARACTERCONFIG collision-origin radius offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, batarang_joint) == 0x112,
-              "PLAYERCHARACTERCONFIG batarang joint offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, shadow_joint_mask) == 0xf0,
-              "PLAYERCHARACTERCONFIG shadow-joint-mask offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, blob_shadow_alpha) == 0xf6,
-              "PLAYERCHARACTERCONFIG blob-shadow-alpha offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, grapple_joint_a) == 0x10a,
-              "PLAYERCHARACTERCONFIG grapple joint A offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, grapple_joint_b) == 0x10b,
-              "PLAYERCHARACTERCONFIG grapple joint B offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, collision_origin_joint) == 0x10d,
-              "PLAYERCHARACTERCONFIG collision-origin joint offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, model_origin_joint) == 0x10f,
-              "PLAYERCHARACTERCONFIG model-origin joint offset");
-DECOMP_ASSERT(offsetof(PLAYERCHARACTERCONFIG_s, helmet_locator) == 0x111,
-              "PLAYERCHARACTERCONFIG helmet locator offset");
-
 struct characterdata_s { /* PlaceHolder Structure */
     i32 name_id;
     u32 model_flags;
@@ -492,11 +433,7 @@ struct characterdata_s { /* PlaceHolder Structure */
     CHARACTERUPDATEFN move_fn;
     CHARACTERUPDATEFN animate_fn;
     CHARACTERUPDATEFN draw_fn; // 0x20
-    union {
-        void *field11_0x24;
-        PLAYERCHARACTERCONFIG_s *player_config;
-        GAMECHARACTERDATA_s *game_character;
-    };
+    GAMECHARACTERDATA_s *game_character; // 0x24
     struct CHARACTER_EFFECT_s *effects;
     f32 field13_0x2c;
     f32 collision_radius; // 0x30

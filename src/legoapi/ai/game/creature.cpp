@@ -241,10 +241,6 @@ namespace {
     constexpr f32 kInvalidSurfaceHeight = 2000000.0f;
 } // namespace
 
-static inline PlayerAIFlagBits *PlayerAIFlags(u8 *object, i32 offset) {
-    return reinterpret_cast<PlayerAIFlagBits *>(object + offset);
-}
-
 static SPECIAL_LAYER_s SpecialLayer[] = {
     {&id_BATMAN, "bombbackpack", 0},       {&id_BATMAN, "sonargun", 0},          {&id_BATMAN, "infrared_goggles", 0},
     {&id_BATMAN, "mask_black", 0},         {&id_BATMAN, "mask_blue", 0},         {&id_BATMAN, "mask_red", 0},
@@ -851,13 +847,13 @@ void InitPlayerAI(GameObject_s *object) {
     bool special = (object->apiobj.character_data->model_flags & 0x4000) &&
                    (b[0x27c] == 0xff || *reinterpret_cast<void **>(b + 0xcc0));
     object->apiobj.flags_low_bit1 = special;
-    u8 *config = reinterpret_cast<u8 *>(object->apiobj.character_data->player_config);
+    GAMECHARACTERDATA *config = object->apiobj.character_data->game_character;
     b[0x1f9] &= 0xf7;
     b[0x1fa] &= 0xe7;
     object->skip_safe_position = 0;
     object->invulnerable = 0;
     object->hide_shadow = 0;
-    object->high_collision_priority = (*reinterpret_cast<u32 *>(config + 0x90) >> 13) & 1;
+    object->high_collision_priority = (config->flags_090 >> 13) & 1;
     b[0x108f] = 0;
     *reinterpret_cast<u32 *>(b + 0x10c0) = 0;
     *reinterpret_cast<u32 *>(b + 0x10d8) = 0;
@@ -866,7 +862,7 @@ void InitPlayerAI(GameObject_s *object) {
     object->no_tractor_beam = 0;
     object->speeder_hack = 0;
     object->field_0xf04_bit7 =
-        PlayerAIFlags(reinterpret_cast<u8 *>(object->apiobj.character_data->player_config), 0x98)->bit7;
+        object->apiobj.character_data->game_character->flag098_0_7;
     ResetPlayerAI(object);
 }
 
@@ -1026,10 +1022,10 @@ void AICreatureResumeScript(GameObject_s *object) {
 
 i32 GetDefaultIdle(GameObject_s *obj) {
     CHARACTERDATA *character = obj->apiobj.character_data;
-    DefaultIdleCharacterData *game_character = static_cast<DefaultIdleCharacterData *>(character->field11_0x24);
+    GAMECHARACTERDATA *game_character = character->game_character;
 
     i32 animation;
-    if (game_character->use_standard_idle != 0) {
+    if (game_character->uses_weapon_action != 0) {
         animation = 25;
     } else {
         animation = (character->model_flags & 0x80) != 0 ? 118 : 25;
@@ -1086,7 +1082,7 @@ void ResetCharacterIdle(GameObject_s *object, i32 mode, i32 animation) {
 
 static void NewCharacterIdle(GameObject_s *object, i32 default_idle) {
     CHARACTERDATA *character = object->apiobj.character_data;
-    GAMECHARACTERDATA *game_character = static_cast<GAMECHARACTERDATA *>(character->field11_0x24);
+    GAMECHARACTERDATA *game_character = character->game_character;
     const i32 alternate_idle = game_character->uses_weapon_action == 0 && (character->model_flags & 0x80) != 0 ? 118 : 25;
 
     i32 candidates[233];
@@ -1156,7 +1152,7 @@ i32 InitCreature(GameObject_s *obj, i32 id, i32 param) {
 
     CHARACTERDATA *character_data = &apicharsys->char_data[id];
     obj->apiobj.character_data = character_data;
-    GAMECHARACTERDATA *game_character_data = static_cast<GAMECHARACTERDATA *>(character_data->field11_0x24);
+    GAMECHARACTERDATA *game_character_data = character_data->game_character;
     obj->field_0x1054 = game_character_data->layer_mask;
     obj->apiobj.field_0x1f4 = 0;
     obj->field_0x107c = -1;
@@ -1309,7 +1305,7 @@ void InitAICreatures(AISYS_s *system) {
 
             if (member == 0 && creature.count > 1 && creature.start_stagger == 0.0f) {
                 GAMECHARACTERDATA *character =
-                    static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+                    object->apiobj.character_data->game_character;
                 group = CreateAIGroup(system, creature.count_across, creature.x_spacing, creature.z_spacing,
                                       character->run_speed);
             }
@@ -1414,7 +1410,7 @@ void Players_Init(void) {
                     g->field_0x106e = 0;
                 }
 
-                cd = (GAMECHARACTERDATA *)apicharsys->char_data[g->id].field11_0x24;
+                cd = apicharsys->char_data[g->id].game_character;
                 g->apiobj.viewdistance = cd->viewdistance;
                 g->apiobj.heardistance = cd->heardistance;
                 g->apiobj.maxviewheight = cd->maxviewheight;
@@ -1526,9 +1522,9 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
     Player_ResetContexts(reinterpret_cast<PLAYERPACKET_s *>(object->player_packet));
 
     auto *character_data = object->apiobj.character_data;
-    object->hitpoints = static_cast<GAMECHARACTERDATA *>(character_data->field11_0x24)->hitpoints;
+    object->hitpoints = character_data->game_character->hitpoints;
     object->current_hp = object->hitpoints;
-    object->field_0xe37 = static_cast<GAMECHARACTERDATA *>(character_data->field11_0x24)->field_0xf5;
+    object->field_0xe37 = character_data->game_character->field_0xf5;
     object->field_0xe38 = 4;
 
     AICREATURE &creature = system->creatures[object->ai.field_0x134];
@@ -1597,7 +1593,7 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
     object->field_0x1093 = 0;
     object->ai.movement_stopping_distance = 0;
     object->special_move_timer = 0.0f;
-    object->ai.reset_position = object->apiobj.position;
+    object->ai.movement_destination = object->apiobj.position;
     object->ai.movement_target = NULL;
     PortalGameObject(object, 1, 1, -1, WORLD->current_gscn);
 
@@ -2030,7 +2026,7 @@ void UpdateCharacterIdle(GameObject_s *object) {
     }
 
     CHARACTERDATA *character = object->apiobj.character_data;
-    GAMECHARACTERDATA *game_character = static_cast<GAMECHARACTERDATA *>(character->field11_0x24);
+    GAMECHARACTERDATA *game_character = character->game_character;
     const i32 alternate_idle = game_character->uses_weapon_action == 0 && (character->model_flags & 0x80) != 0 ? 118 : 25;
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
     const i16 requested = packet.requested_animation;
@@ -3579,7 +3575,7 @@ i32 GameDrawCharacterModel(CHARACTERMODEL_s *model, ANIMPACKET_s *animation, NUM
                     NuSpecialDrawAtAlpha(&WORLD->lev_objs[0xa2].special, &special_matrix.mtx,
                                          object->shadow_opacity * object->surface_normal.y);
                 } else if (CHARSHADOWS_ON) {
-                    PLAYERCHARACTERCONFIG_s *config = object->apiobj.character_data->player_config;
+                    GAMECHARACTERDATA_s *config = object->apiobj.character_data->game_character;
                     i32 alpha = config->blob_shadow_alpha;
                     if (config->blob_shadow_alpha == 0xff)
                         alpha = static_cast<u8>(WORLD->current_level->blob_shadow_alpha);
@@ -3851,7 +3847,7 @@ static void SwapLimbLayers(u32 *mask, i32 limbs) {
 
 // Shares the original translation-unit-local layer table with FixUpLayers.
 u32 AdjustLayerBits(u32 mask, GameObject_s *object) {
-    GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+    GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
     u32 cape = 0;
     i32 cape_layer = data->cape_layer;
     if (cape_layer != -1)
@@ -3913,7 +3909,7 @@ u32 AdjustLayerBits(u32 mask, GameObject_s *object) {
         if (Cheat_IsOn(4) != 0)
             mask |= 0xc0;
     }
-    data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+    data = object->apiobj.character_data->game_character;
     if (data->ride_layers_off != 0 && object->field_0xcc0 != NULL && object->field_0x7a5 == 0x3b)
         mask &= ~data->ride_layers_off;
     return mask;
@@ -3972,19 +3968,19 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
     if (weapon_scale <= 0.0f) {
         return;
     }
-    GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+    GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
     if (data->field_0x94 & 0x200000) {
         return;
     }
     i32 sabre = 0;
     u16 rotation = 0;
     for (i32 hand = 0; hand < 4; ++hand) {
-        data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+        data = object->apiobj.character_data->game_character;
         const i32 joint = data->weapon_joints[hand];
         if (joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
             const i32 disguise = Cheat_IsOn(15);
             // Services may replace the character data; the reference reloads it.
-            data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+            data = object->apiobj.character_data->game_character;
             if (disguise && (data->uses_weapon_action == 8 || data->uses_weapon_action == 1)) {
                 models[0] = 0x59;
             } else {
@@ -4024,7 +4020,7 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
                         green = 1;
                     } else {
                         const u8 color =
-                            static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->field_0x117;
+                            object->apiobj.character_data->game_character->variant;
                         if (color == 0)
                             red = 1;
                         else if (color == 1)
@@ -4350,7 +4346,7 @@ static void DrawParaphernalia(GameObject_s *object) {
         }
     } else if (object->force_glow_timer > 0.0f && object->field_0xd8c > 0.0f &&
                WORLD->lev_objs[object->field_0xe1e].active != 0 &&
-               (object->apiobj.character_data->player_config->flags_090 & 0x400) == 0) {
+               (object->apiobj.character_data->game_character->flags_090 & 0x400) == 0) {
         DrawForceGlowSprite(&object->force_glow_position, object->field_0xd8c, object->field_0xe1e,
                             object->force_glow_timer / FORCEGLOWTIME, object);
     }
@@ -4431,7 +4427,7 @@ static void DrawParaphernalia(GameObject_s *object) {
                                 scale = (*placement_time - start) / (animation_end - start);
                             NUVEC scaling = {scale, scale, scale};
                             placement_matrix = joints[locator];
-                            NuMtxPreRotateY(&placement_matrix, object->takeover_start_angle);
+                            NuMtxPreRotateY(&placement_matrix, object->context_y_rotation);
                             NuMtxPreScale(&placement_matrix, &scaling);
                             NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &placement_matrix);
                             if (WORLD->lev_objs[0xed].active != 0)
@@ -4484,7 +4480,7 @@ static void DrawParaphernalia(GameObject_s *object) {
                                 if (show) {
                                     NUVEC scaling = {scale, scale, scale};
                                     removal_matrix = joints[locator];
-                                    NuMtxPreRotateY(&removal_matrix, object->takeover_start_angle);
+                                    NuMtxPreRotateY(&removal_matrix, object->context_y_rotation);
                                     NuMtxPreScale(&removal_matrix, &scaling);
                                     NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &removal_matrix);
                                     if (WORLD->lev_objs[0xed].active)

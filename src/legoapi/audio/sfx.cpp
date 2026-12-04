@@ -986,7 +986,7 @@ void SetLevelSfxBits(WORLDINFO *world) {
         i16 model_id = apicharsys->playermodelids[character_id];
         if (model_id != -1 && apicharsys->models[model_id].used_in_area) {
             CHARACTERDATA *character = &CDataList[character_id];
-            GAMECHARACTERDATA *game_character = static_cast<GAMECHARACTERDATA *>(character->field11_0x24);
+            GAMECHARACTERDATA *game_character = character->game_character;
 
             {
                 const i16 configured_sfx = game_character->sfx_die;

@@ -594,80 +594,85 @@ ZIPUP *ZipUp_FindNearest(WORLDINFO_s *world, nuvec_s *position, float radius, fl
     return nearest;
 }
 
+static void ZipUp_SwingCode(GameObject_s *object) {
+    APIOBJECT &api = object->apiobj;
+    void *info = api.character_model->model_data_b[object->context_animation];
+    f32 *playing = NULL;
+    if (info == NULL || (playing = AnimPlaying(&api.anim_packet, object->context_animation, 1, 0)) != NULL) {
+        object->context_animation_timer += FRAMETIME;
+        if (object->context_animation_timer >= object->airborne_action_duration)
+            object->context_animation_timer = object->airborne_action_duration;
+    }
+    api.velocity = v000;
+    NUVEC delta;
+    switch (object->field_0x7a3) {
+        case 0: {
+            f32 fraction;
+            bool animation_fraction = false;
+            if (playing != NULL && *playing > 0.0f) {
+                f32 frame = AnimListFrame(api.character_model, object->context_animation, 0);
+                if (frame > 1.0f && AnimEndFrame(api.character_model, object->context_animation) > frame) {
+                    f32 progress = (*playing - 1.0f) / (frame - 1.0f);
+                    fraction = 1.0f < progress ? 1.0f : progress;
+                    animation_fraction = true;
+                }
+            }
+            if (!animation_fraction)
+                fraction = object->context_animation_timer / object->airborne_action_duration;
+            NuVecSub(&delta, &object->zipup_start_position, &object->zipup_entry_position);
+            NuVecScale(&delta, &delta, fraction);
+            NuVecAdd(&api.position, &object->zipup_entry_position, &delta);
+            if (object->context_animation_timer >= object->airborne_action_duration) {
+                object->field_0x7a3 = 1;
+                object->context_animation_timer = 0.0f;
+                object->context_animation = LEGOACT_WHIP_SWING_SWING;
+                f32 duration = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 0);
+                object->airborne_action_duration = duration;
+                if (duration <= 0.0f)
+                    object->airborne_action_duration = 1.0f;
+                GameAudio_PlaySfx(0x4d, &api.collision_position, GameAudio_GetPlrSfxBits(object), 0);
+            }
+            break;
+        }
+        case 1: {
+            f32 fraction = object->context_animation_timer / object->airborne_action_duration;
+            NuVecSub(&delta, &object->zipup_swing_position, &object->zipup_start_position);
+            NuVecScale(&delta, &delta, fraction);
+            NuVecAdd(&api.position, &object->zipup_start_position, &delta);
+            if (object->context_animation_timer >= object->airborne_action_duration) {
+                object->field_0x7a3 = 2;
+                object->context_animation_timer = 0.0f;
+                object->context_animation = LEGOACT_WHIP_SWING_JUMP;
+                f32 duration = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 0);
+                object->airborne_action_duration = duration;
+                if (duration <= 0.0f)
+                    object->airborne_action_duration = 1.0f;
+                PlayJumpSfx(object, 0);
+            }
+            break;
+        }
+        case 2: {
+            f32 fraction = object->context_animation_timer / object->airborne_action_duration;
+            NuVecSub(&delta, &object->zipup_landing_position, &object->zipup_swing_position);
+            NuVecScale(&delta, &delta, fraction);
+            NuVecAdd(&api.position, &object->zipup_swing_position, &delta);
+            if (object->context_animation_timer >= object->airborne_action_duration) {
+                api.velocity.x = 0.0f;
+                api.velocity.y = -2.0f;
+                api.velocity.z = 0.0f;
+                object->character_context = -1;
+                StartFallLand(object, LEGOACT_LAND);
+            }
+            break;
+        }
+    }
+}
+
 void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
     APIOBJECT &api = object->apiobj;
     if (object->character_context == 0x47) {
         if (object->action_movement_state == 1) {
-            void *info = api.character_model->model_data_b[object->context_animation];
-            f32 *playing = NULL;
-            if (info == NULL || (playing = AnimPlaying(&api.anim_packet, object->context_animation, 1, 0)) != NULL) {
-                object->context_animation_timer += FRAMETIME;
-                if (object->context_animation_timer >= object->airborne_action_duration)
-                    object->context_animation_timer = object->airborne_action_duration;
-            }
-            api.velocity = v000;
-            NUVEC delta;
-            switch (object->field_0x7a3) {
-                case 0: {
-                    f32 fraction;
-                    bool animation_fraction = false;
-                    if (playing != NULL && *playing > 0.0f) {
-                        f32 frame = AnimListFrame(api.character_model, object->context_animation, 0);
-                        if (frame > 1.0f && AnimEndFrame(api.character_model, object->context_animation) > frame) {
-                            f32 progress = (*playing - 1.0f) / (frame - 1.0f);
-                            fraction = 1.0f < progress ? 1.0f : progress;
-                            animation_fraction = true;
-                        }
-                    }
-                    if (!animation_fraction)
-                        fraction = object->context_animation_timer / object->airborne_action_duration;
-                    NuVecSub(&delta, &object->zipup_start_position, &object->zipup_entry_position);
-                    NuVecScale(&delta, &delta, fraction);
-                    NuVecAdd(&api.position, &object->zipup_entry_position, &delta);
-                    if (object->context_animation_timer >= object->airborne_action_duration) {
-                        object->field_0x7a3 = 1;
-                        object->context_animation_timer = 0.0f;
-                        object->context_animation = LEGOACT_WHIP_SWING_SWING;
-                        f32 duration = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 0);
-                        object->airborne_action_duration = duration;
-                        if (duration <= 0.0f)
-                            object->airborne_action_duration = 1.0f;
-                        GameAudio_PlaySfx(0x4d, &api.collision_position, GameAudio_GetPlrSfxBits(object), 0);
-                    }
-                    break;
-                }
-                case 1: {
-                    f32 fraction = object->context_animation_timer / object->airborne_action_duration;
-                    NuVecSub(&delta, &object->zipup_swing_position, &object->zipup_start_position);
-                    NuVecScale(&delta, &delta, fraction);
-                    NuVecAdd(&api.position, &object->zipup_start_position, &delta);
-                    if (object->context_animation_timer >= object->airborne_action_duration) {
-                        object->field_0x7a3 = 2;
-                        object->context_animation_timer = 0.0f;
-                        object->context_animation = LEGOACT_WHIP_SWING_JUMP;
-                        f32 duration = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 0);
-                        object->airborne_action_duration = duration;
-                        if (duration <= 0.0f)
-                            object->airborne_action_duration = 1.0f;
-                        PlayJumpSfx(object, 0);
-                    }
-                    break;
-                }
-                case 2: {
-                    f32 fraction = object->context_animation_timer / object->airborne_action_duration;
-                    NuVecSub(&delta, &object->zipup_landing_position, &object->zipup_swing_position);
-                    NuVecScale(&delta, &delta, fraction);
-                    NuVecAdd(&api.position, &object->zipup_swing_position, &delta);
-                    if (object->context_animation_timer >= object->airborne_action_duration) {
-                        api.velocity.x = 0.0f;
-                        api.velocity.y = -2.0f;
-                        api.velocity.z = 0.0f;
-                        object->character_context = -1;
-                        StartFallLand(object, LEGOACT_LAND);
-                    }
-                    break;
-                }
-            }
+            ZipUp_SwingCode(object);
             return;
         }
         ZIPUP *zipup = static_cast<ZIPUP *>(object->field_0x788);
@@ -746,7 +751,7 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
         api.velocity.y = object->target_velocity.y = -1.0f;
         api.velocity.z = object->target_velocity.z = v000.z;
         object->field_0x788 = NULL;
-        object->magnet_surface_angle = 0;
+        object->context_x_rotation = 0;
         PlaySfx("GrapDetach", &api.collision_position);
         if ((api.flags_low & 0x80) != 0)
             Hint_SetComplete(0x262);
@@ -855,7 +860,7 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
     object->field_0xe31 = 0;
     i32 angle = NuAtan2D(hook->y - start->y, NuFsqrt(dx * dx + dz * dz));
     i32 pitch = 0x4000 - (angle < 0 ? -angle : angle);
-    object->magnet_surface_angle = angle < 0 ? -pitch : pitch;
+    object->context_x_rotation = angle < 0 ? -pitch : pitch;
     zipup = static_cast<ZIPUP *>(object->field_0x788);
     if (!zipup->zip_line)
         return;
