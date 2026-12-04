@@ -881,58 +881,60 @@ void PodRaceUpdate(WORLDINFO_s *world, float dt) {
             if (world->current_level == PODRACEA_LDATA && object != NULL && pod->model_id == id_SEBULBASPOD &&
                 NuSpecialExistsFn(&minesys.mine_special) != 0) {
                 object->special_move_timer -= FRAMETIME;
-                if (object->special_move_timer < 0.0f && player != NULL) {
+                if (object->special_move_timer < 0.0f) {
                     NUVEC origin;
                     origin.x = object->apiobj.position.x;
                     origin.y = object->apiobj.position.y;
                     origin.z = object->apiobj.position.z;
                     origin.y += 1.0f;
-                    // The reference leaves the close-range velocity uninitialized.
-                    // A stationary mine keeps that path deterministic and safe.
-                    NUVEC velocity = {0.0f, 0.0f, 0.0f};
-                    NUVEC difference;
-                    float distance_sq = NuVecDistSqr(&player->apiobj.collision_position,
-                                                     &object->apiobj.collision_position, &difference);
-                    if (distance_sq > 36.0f) {
-                        NUVEC target;
-                        target.x = 3.0f - NuRandFloat() * 3.0f;
-                        target.y = 0.0f;
-                        target.z = 3.0f;
-                        NuVecRotateY(&target, &target, player->yrot);
-                        NuVecAdd(&target, &target, &player->apiobj.collision_position);
-                        NUVEC target_velocity;
-                        target_velocity.x = 0.0f;
-                        target_velocity.y = 0.0f;
-                        target_velocity.z = CurrentSpeed;
-                        NuVecRotateY(&target_velocity, &target_velocity, player->yrot);
-                        MakeThrowVector(&velocity, &origin, &target, &target_velocity, 20.0f, -10.0f);
-                        if (distance_sq > 100.0f) {
-                            velocity.y = 0.0f;
-                            NuVecNorm(&velocity, &velocity);
-                            NuVecScale(&velocity, &velocity, 10.0f);
-                            NuVecAdd(&target, &origin, &velocity);
-                            target_velocity = {0.0f, 0.0f, 0.0f};
+                    if (player != NULL) {
+                        // The reference leaves the close-range velocity uninitialized.
+                        // A stationary mine keeps that path deterministic and safe.
+                        NUVEC velocity = {0.0f, 0.0f, 0.0f};
+                        NUVEC difference;
+                        float distance_sq = NuVecDistSqr(&player->apiobj.collision_position,
+                                                         &object->apiobj.collision_position, &difference);
+                        if (distance_sq > 36.0f) {
+                            NUVEC target;
+                            target.x = 3.0f - NuRandFloat() * 3.0f;
+                            target.y = 0.0f;
+                            target.z = 3.0f;
+                            NuVecRotateY(&target, &target, player->yrot);
+                            NuVecAdd(&target, &target, &player->apiobj.collision_position);
+                            NUVEC target_velocity;
+                            target_velocity.x = 0.0f;
+                            target_velocity.y = 0.0f;
+                            target_velocity.z = CurrentSpeed;
+                            NuVecRotateY(&target_velocity, &target_velocity, player->yrot);
                             MakeThrowVector(&velocity, &origin, &target, &target_velocity, 20.0f, -10.0f);
+                            if (distance_sq > 100.0f) {
+                                velocity.y = 0.0f;
+                                NuVecNorm(&velocity, &velocity);
+                                NuVecScale(&velocity, &velocity, 10.0f);
+                                NuVecAdd(&target, &origin, &velocity);
+                                target_velocity = {0.0f, 0.0f, 0.0f};
+                                MakeThrowVector(&velocity, &origin, &target, &target_velocity, 20.0f, -10.0f);
+                            }
                         }
+                        NUMTX matrix;
+                        NuMtxSetTranslation(&matrix, &origin);
+                        ADDPART_s part = Default_ADDPART;
+                        part.matrix = &matrix;
+                        part.velocity = &velocity;
+                        part.field_14 = part.field_18 = NuSpecialGetOriginRadius(&minesys.mine_special);
+                        part.special = &minesys.mine_special;
+                        part.field_28 = 0x29a;
+                        part.gravity = -10.0f;
+                        part.field_40 = PartCollide_3D;
+                        part.field_44 = Mine_Kill;
+                        part.time_step = FRAMETIME;
+                        part.field_a4 = 5.0f;
+                        AddPart(&part);
+                        GameObject_s *thrower = pod->object;
+                        float interval = throw_time - dthrow_time;
+                        float range = dthrow_time + dthrow_time;
+                        thrower->special_move_timer = range * NuRandFloat() + interval;
                     }
-                    NUMTX matrix;
-                    NuMtxSetTranslation(&matrix, &origin);
-                    ADDPART_s part = Default_ADDPART;
-                    part.matrix = &matrix;
-                    part.velocity = &velocity;
-                    part.field_14 = part.field_18 = NuSpecialGetOriginRadius(&minesys.mine_special);
-                    part.special = &minesys.mine_special;
-                    part.field_28 = 0x29a;
-                    part.gravity = -10.0f;
-                    part.field_40 = PartCollide_3D;
-                    part.field_44 = Mine_Kill;
-                    part.time_step = FRAMETIME;
-                    part.field_a4 = 5.0f;
-                    AddPart(&part);
-                    GameObject_s *thrower = pod->object;
-                    float interval = throw_time - dthrow_time;
-                    float range = dthrow_time + dthrow_time;
-                    thrower->special_move_timer = range * NuRandFloat() + interval;
                 }
             }
         }
@@ -1009,7 +1011,7 @@ void UpdatePodRaceLapDisplay(float arg) {
         podhurry_i = (i32)PodRace->lap_display;
         if (podhurryalpha < 1.0f) {
             podhurryalpha += arg + arg;
-            if (podhurryalpha > 1.0f)
+            if (!(podhurryalpha < 1.0f))
                 podhurryalpha = 1.0f;
         }
         if (podhurry_i > 0 && oldhurry != podhurry_i)
@@ -1860,6 +1862,20 @@ static void PodSprintA_CheckLaps(WORLDINFO_s *world) {
     ps->lap_msg->value = (float)(i8)ps->ai_state;
 }
 
+static i32 PodSprintA_Finished(WORLDINFO_s *world) {
+    PODSPRINT_s *ps = &podsprint;
+    if (CutScene_PlayingOrRequested(NULL))
+        return 1;
+    if ((ps->flags & 0xc) != 0) {
+        if (!(ps->flags & 0x10)) {
+            ps->flags |= 0x10;
+            ResetLevel(world, NULL, 1);
+        }
+        return 1;
+    }
+    return 0;
+}
+
 void PodSprintA_Update(WORLDINFO_s *world) {
     PODSPRINT_s *ps = &podsprint;
     VehicleAreaRememberSpeed = 1.0f;
@@ -1868,26 +1884,14 @@ void PodSprintA_Update(WORLDINFO_s *world) {
         net->ai_state = (i16)(i8)ps->ai_state;
         net->speed = (i16)ps->speed;
         net->speed2 = (i16)ps->field_0x88;
-        if (netclient != 0)
-            goto speed_section;
     } else if (netclient != 0) {
         PODSPRINTNETPACKET_s *net = podsprint_netpacket;
         ps->speed = (float)(i16)net->speed;
         ps->ai_state = (u8)net->ai_state;
         ps->field_0x88 = (float)(i16)net->speed2;
-        goto speed_section;
     }
-    // netclient == 0: react to cutscene / free-play flag.
-    if (CutScene_PlayingOrRequested(NULL))
+    if (netclient == 0 && PodSprintA_Finished(world))
         return;
-    if ((ps->flags & 0xc) != 0) {
-        if (!(ps->flags & 0x10)) {
-            ps->flags |= 0x10;
-            ResetLevel(world, NULL, 1);
-        }
-        return;
-    }
-speed_section:
     if (ps->speed > 0.0f) {
         float v = ps->speed;
         if (FadeSys.fade == 0.0f)
