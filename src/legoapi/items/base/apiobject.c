@@ -2633,10 +2633,12 @@ extern "C" {
             goto cleanup;
 
         {
-            NUVEC bounds_min = model->hierarchy->bounds_min;
-            NUVEC bounds_max = model->hierarchy->bounds_max;
+            NUVECVU0 bounds_min;
+            NUVECVU0 bounds_max;
+            bounds_min.vec = model->hierarchy->bounds_min;
+            bounds_max.vec = model->hierarchy->bounds_max;
             if ((object == NULL || (object->apiobj.field_0x1f4 & 0x200) == 0) &&
-                NuCameraClipTestExtents(&bounds_min, &bounds_max, matrix, character_farclip, 0) == 0) {
+                NuCameraClipTestExtents(&bounds_min.vec, &bounds_max.vec, matrix, character_farclip, 0) == 0) {
                 if (evaluate_only == 0)
                     goto cleanup;
                 evaluate_only = 1;
