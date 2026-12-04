@@ -776,20 +776,19 @@ void MechSystems::Display(ThingRenderData *) {
 
 void MoveToMarker::Render() {
     NUVEC draw_position = {position.x, position.y, position.z};
-    NUMTXVU0 ping_matrix;
+    NUMTX ping_matrix;
     NUMTXVU0 text_matrix;
     if (temporary_target) {
         MechSystems *systems = MechSystems::Get();
         if (systems->location_ping_material != NULL) {
             NUVEC ping_scale = {radius.value, radius.value, radius.value};
-            NuMtxSetRotationY(&ping_matrix.mtx, 0);
-            NuMtxRotateX(&ping_matrix.mtx, 0x4000);
-            NuMtxScale(&ping_matrix.mtx, &ping_scale);
+            NuMtxSetRotationY(&ping_matrix, 0);
+            NuMtxRotateX(&ping_matrix, 0x4000);
+            NuMtxScale(&ping_matrix, &ping_scale);
             draw_position.y += 0.01f;
-            NuMtxTranslate(&ping_matrix.mtx, &draw_position);
+            NuMtxTranslate(&ping_matrix, &draw_position);
             const i32 ping_colour = (static_cast<i32>(alpha.value * 255.0f) << 24) | 0xffffff;
-            RndrTexQuad3D(reinterpret_cast<VuMtx const &>(ping_matrix.mtx), ping_colour,
-                          systems->location_ping_material);
+            RndrTexQuad3D(reinterpret_cast<VuMtx const &>(ping_matrix), ping_colour, systems->location_ping_material);
         }
     }
     if (!field_108_0) {

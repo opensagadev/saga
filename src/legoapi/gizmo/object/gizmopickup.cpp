@@ -1344,7 +1344,7 @@ i32 LoseCoins(GameObject_s *object, i32 cause) {
         return 0;
     if (object->coinpacket == NULL)
         return 0;
-    if (Arcade != 0 && (Arcade_Mode[static_cast<i8>(ArcadeItem.field_c_0xc)].field8_0x8 & 8) != 0)
+    if (Arcade != 0 && (Arcade_Mode[ArcadeItem[ARCADEITEM_MODE].value].field8_0x8 & 8) != 0)
         return 0;
     u32 lost = 0;
     switch (cause) {

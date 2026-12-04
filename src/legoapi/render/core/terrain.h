@@ -44,7 +44,7 @@ extern "C" void *TerrainInitEx(i32 level_num, void *buffer, void *buffer_end, i3
 extern "C" i32 FindPlatInst(i32 instance_index);
 extern "C" i32 DeletePlatinst(i32 platform_index);
 extern "C" i32 NewPlatInst(void *object, i32 instance);
-extern "C" i16 NewPlatPickupInst(void *object, i32 object_type);
+extern "C" i32 NewPlatPickupInst(void *object, i32 object_type);
 extern "C" void PlatInstRotate(i32 platform_index, i32 enabled);
 extern "C" i32 TerrainPlatId();
 extern "C" void NewTerrPlatformsOff(void);

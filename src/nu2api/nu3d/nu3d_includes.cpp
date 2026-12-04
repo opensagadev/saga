@@ -10823,24 +10823,24 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
             }
             nuanimcurve2_s *curves = &legacy->curves[i * static_cast<i16>(legacy->curve_count)];
             i8 *types = reinterpret_cast<i8 *>(legacy->curve_types) + i * static_cast<i16>(legacy->curve_count);
-            NUVEC *scale = &scales[i];
             u8 flags = legacy->node_flags[i];
             if (i == 0) {
                 NuAnimCurve2SetApplyToJointTransLoc(curves, types, static_cast<i8>(flags), &anim_time,
-                                                    &object->joints[i], scale, &scales[object->joints[i].parent_index],
-                                                    &local_matrix.mtx, override_anim, &translation,
-                                                    &locator_translation);
+                                                    &object->joints[i], scales + i,
+                                                    &scales[object->joints[i].parent_index], &local_matrix.mtx,
+                                                    override_anim, &translation, &locator_translation);
                 if (root_fn != NULL) {
                     root_fn(&local_matrix.mtx, root_data, &translation, NULL, &locator_translation, 0.0f);
                 }
             } else {
                 NuAnimCurve2SetApplyToJoint(curves, types, static_cast<i8>(flags), &anim_time, &object->joints[i],
-                                            scale, &scales[object->joints[i].parent_index], &local_matrix.mtx,
+                                            scales + i, &scales[object->joints[i].parent_index], &local_matrix.mtx,
                                             override_anim);
             }
             u8 parent = object->joints[i].parent_index;
             if (parent == 255) {
                 if ((flags & 0x40) != 0) {
+                    NUVEC *scale = scales + i;
                     *scale = {1.0f, 1.0f, 1.0f};
                 }
                 *output = local_matrix.mtx;
@@ -10969,63 +10969,64 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
 
     void **NuHGobjEvalDwaBlend(i32 render_count, i16 *render_indices, void *animation_a, f32 frame_a, void *animation_b,
                                f32 frame_b, f32 blend) {
-        if ((animation_a == NULL && animation_b == NULL) || render_count == 0)
-            return NULL;
-        nuanimtime_s time_a;
-        nuanimtime_s time_b;
-        if (animation_a != NULL)
-            NuAnimDataCalcTime(animation_a, frame_a, &time_a);
-        if (animation_b != NULL)
-            NuAnimDataCalcTime(animation_b, frame_b, &time_b);
-        f32 **weights_by_render;
-        if (render_indices != NULL) {
-            weights_by_render = NuRndrCreateBlendShapeDWAPointers(render_count);
-            memset(weights_by_render, 0, (static_cast<usize>(render_count) * sizeof(void *) + 15) >> 4);
-        } else {
-            weights_by_render = NuRndrCreateBlendShapeDWAPointers(1);
-            memset(weights_by_render, 0, 1);
-            render_count = 1;
-        }
-        if (weights_by_render == NULL)
-            return NULL;
-        for (i32 render = 0; render < render_count; ++render) {
-            i32 node = render_indices == NULL ? 0 : render_indices[render];
-            if (node < 0)
-                continue;
-            i32 count_a = 0;
-            if (animation_a != NULL) {
-                NuLegacyDwaChunk *chunk = NuLegacyDwaGetChunk(animation_a, time_a.chunk);
-                if (node < chunk->node_count && chunk->curve_sets[node])
-                    count_a = static_cast<i8>(chunk->curve_sets[node]->curve_count);
+        if (!(animation_a == NULL && animation_b == NULL) && render_count != 0) {
+            nuanimtime_s time_a;
+            nuanimtime_s time_b;
+            if (animation_a != NULL)
+                NuAnimDataCalcTime(animation_a, frame_a, &time_a);
+            if (animation_b != NULL)
+                NuAnimDataCalcTime(animation_b, frame_b, &time_b);
+            f32 **weights_by_render;
+            if (render_indices != NULL) {
+                weights_by_render = NuRndrCreateBlendShapeDWAPointers(render_count);
+                memset(weights_by_render, 0, (static_cast<usize>(render_count) * sizeof(void *) + 15) >> 4);
+            } else {
+                weights_by_render = NuRndrCreateBlendShapeDWAPointers(1);
+                memset(weights_by_render, 0, 1);
+                render_count = 1;
             }
-            i32 count_b = 0;
-            if (animation_b != NULL) {
-                NuLegacyDwaChunk *chunk = NuLegacyDwaGetChunk(animation_b, time_b.chunk);
-                if (node < chunk->node_count && chunk->curve_sets[node])
-                    count_b = static_cast<i8>(chunk->curve_sets[node]->curve_count);
-            }
-            i32 curve_count = count_a < count_b ? count_b : count_a;
-            f32 *weights = NuRndrCreateBlendShapeDeformerWeightsArray(curve_count);
-            weights_by_render[render] = weights;
-            if (weights == NULL || curve_count <= 0)
-                continue;
-            for (i32 curve = 0; curve < curve_count; ++curve) {
-                f32 value_a = 0.0f;
-                if (curve < count_a) {
-                    nuanimcurveset_s *set = NuLegacyDwaGetChunk(animation_a, time_a.chunk)->curve_sets[node];
-                    value_a =
-                        set->curves[curve] ? NuAnimCurveCalcVal2(set->curves[curve], &time_a) : set->constants[curve];
+            if (weights_by_render == NULL)
+                return NULL;
+            for (i32 render = 0; render < render_count; ++render) {
+                i32 node = render_indices == NULL ? 0 : render_indices[render];
+                if (node < 0)
+                    continue;
+                i32 count_a = 0;
+                if (animation_a != NULL) {
+                    NuLegacyDwaChunk *chunk = NuLegacyDwaGetChunk(animation_a, time_a.chunk);
+                    if (node < chunk->node_count && chunk->curve_sets[node])
+                        count_a = static_cast<i8>(chunk->curve_sets[node]->curve_count);
                 }
-                f32 value_b = 0.0f;
-                if (curve < count_b) {
-                    nuanimcurveset_s *set = NuLegacyDwaGetChunk(animation_b, time_b.chunk)->curve_sets[node];
-                    value_b =
-                        set->curves[curve] ? NuAnimCurveCalcVal2(set->curves[curve], &time_b) : set->constants[curve];
+                i32 count_b = 0;
+                if (animation_b != NULL) {
+                    NuLegacyDwaChunk *chunk = NuLegacyDwaGetChunk(animation_b, time_b.chunk);
+                    if (node < chunk->node_count && chunk->curve_sets[node])
+                        count_b = static_cast<i8>(chunk->curve_sets[node]->curve_count);
                 }
-                weights[curve + 1] = value_b * blend + (1.0f - blend) * value_a;
+                i32 curve_count = count_a < count_b ? count_b : count_a;
+                f32 *weights = NuRndrCreateBlendShapeDeformerWeightsArray(curve_count);
+                weights_by_render[render] = weights;
+                if (weights == NULL)
+                    continue;
+                for (i32 curve = 0; curve < curve_count; ++curve) {
+                    f32 value_a = 0.0f;
+                    if (curve < count_a) {
+                        nuanimcurveset_s *set = NuLegacyDwaGetChunk(animation_a, time_a.chunk)->curve_sets[node];
+                        value_a = set->curves[curve] ? NuAnimCurveCalcVal2(set->curves[curve], &time_a)
+                                                      : set->constants[curve];
+                    }
+                    f32 value_b = 0.0f;
+                    if (curve < count_b) {
+                        nuanimcurveset_s *set = NuLegacyDwaGetChunk(animation_b, time_b.chunk)->curve_sets[node];
+                        value_b = set->curves[curve] ? NuAnimCurveCalcVal2(set->curves[curve], &time_b)
+                                                      : set->constants[curve];
+                    }
+                    weights[curve + 1] = value_b * blend + (1.0f - blend) * value_a;
+                }
             }
+            return reinterpret_cast<void **>(weights_by_render);
         }
-        return reinterpret_cast<void **>(weights_by_render);
+        return NULL;
     }
 
     void **NuHGobjEvalDwaBlend2(i32 render_count, i16 *render_indices, nuanimdata2_s *animation_a, f32 frame_a,
@@ -11141,12 +11142,11 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
         for (u8 index = 0; index < object->joint_count; ++index) {
             NUMTX *output = &matrices[index];
             NUJOINTANIM_s *joint_override = override_count != 0 ? joint_overrides[index] : NULL;
-            nuanimcurveset_s *second = chunk_b->curve_sets[index];
-            nuanimcurveset_s *first = chunk_a->curve_sets[index];
             NUMTX *local = &local_matrix;
-            if (first != NULL && second != NULL) {
+            if (chunk_a->curve_sets[index] != NULL && chunk_b->curve_sets[index] != NULL) {
                 nuhgobjjoint_s *joint = &object->joints[index];
-                NuAnimCurveSetApplyBlendToJoint2(first, &time_a, second, &time_b, blend, joint, &scales[index],
+                NuAnimCurveSetApplyBlendToJoint2(chunk_a->curve_sets[index], &time_a, chunk_b->curve_sets[index],
+                                                 &time_b, blend, joint, scales + index,
                                                  &scales[joint->parent_index], &local_matrix, joint_override);
             } else {
                 local = &object->bind_matrices[index];
@@ -13392,10 +13392,7 @@ extern "C" void BuildWorldSpaceClipPlanes(void) {
             return 1;
         }
 
-        if (use_scissor != 0) {
-            return 1;
-        }
-        if (far_distance > -near_radius || near_radius > near_distance) {
+        if (use_scissor == 0 && (far_distance > -near_radius || near_radius > near_distance)) {
             return 2;
         }
         return 1;
