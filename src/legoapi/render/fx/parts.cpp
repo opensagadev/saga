@@ -46,12 +46,12 @@
 #include "legoapi/items/objects/objectsall.h"
 #include "legoapi/misc/utilities.h"
 
+f32 brickimpactwait = 0.0f;
+
 extern u16 TargetDeg_Near, TargetDeg_Mid, TargetDeg_Far;
 extern f32 TargetDist_Near2, TargetDist_Mid2;
 static i32 PDEBCOUNT;
 static char **PDebNameList;
-
-extern "C" f32 brickimpactwait;
 
 // NuFileExists @nufile (nucore_plain.cpp).
 

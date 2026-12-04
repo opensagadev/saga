@@ -45,7 +45,7 @@ extern "C" void AddAnimEffects(CHARACTERMODEL_s *model, CHARACTERDATA *character
                                APIDEBRISSYS_s *debris_sys);
 
 struct CHARCONFIG_s {
-    characterdata_s *character;
+    CHARACTERDATA_s *character;
     GAMECHARACTERDATA_s *runtime;
     GAMECHARACTERLAYER_s *layer_scratch;
     u8 bsa_default : 1;

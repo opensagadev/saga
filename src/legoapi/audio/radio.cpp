@@ -17,6 +17,8 @@
 #include <string.h>
 #include "legoapi/gizmo/object/gizmoblowups.h"
 
+i32 radios_playing = 0;
+
 struct RadioEntry {
     union {
         GIZMOBLOWUP_s *blowup;

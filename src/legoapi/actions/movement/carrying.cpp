@@ -57,6 +57,9 @@ static i32 SuperCarry_TurnBlowupBackOn(GIZMOBLOWUP_s *blowup, NUVEC *position, u
 TAKEOVEROBJECT_s takeoverobjects[8];
 i32 num_takeoverobjects;
 
+i32 SuperCarry_Bash = 0;
+i32 SuperCarry_Jump = 0;
+
 // Original 0x4fab00, 184 bytes.
 static void SuperCarry_PartImpact(PART_s *part) {
     f32 intensity = NuVecMag(&part->velocity);

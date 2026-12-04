@@ -30,7 +30,7 @@ struct MechAddonCollection;
 struct GAMEANIMOBJ_s;
 struct GIZFORCE_s;
 struct CABLE_s;
-struct characterdata_s;
+struct CHARACTERDATA_s;
 struct ANIMLIST_s;
 struct AIAREA_s;
 struct AILOCATOR_s;
@@ -382,7 +382,7 @@ typedef struct APIOBJECT_s {
     PAI *ai;                           // 0x04
     ANIMPACKET_s anim_packet;          // 0x08
     CHARACTERMODEL_s *character_model; // 0x50
-    characterdata_s *character_data;   // 0x54
+    CHARACTERDATA_s *character_data;   // 0x54
     u16 facing_angle;                  // 0x58
     u16 movement_facing_angle;         // 0x5a
     NUVEC position;                    // 0x5c
@@ -669,28 +669,13 @@ struct OBJECTLIGHTINGSTATE_s {
 DECOMP_ASSERT(sizeof(OBJECTLIGHTINGSTATE_s) == 0x54, "OBJECTLIGHTINGSTATE_s size");
 
 typedef struct GameObject_s {
-    union {
-        APIOBJECT apiobj; // 0x0000 .. 0x02b0
-        struct {
-            u8 apiobject_prefix[offsetof(APIOBJECT, ai_area_mask_low)];
-            u32 ai_area_mask_low;
-            u32 ai_area_mask_high;
-        };
-    };
+    APIOBJECT apiobj;            // 0x0000
     f32 idle_total_time;         // 0x02b0
     f32 idle_animation_time;     // 0x02b4
     f32 idle_animation_limit;    // 0x02b8
     i16 idle_animation;          // 0x02bc
     i16 previous_idle_animation; // 0x02be
-    union {
-        PAI ai; // 0x02c0 .. 0x04c8
-        struct {
-            u8 ai_packet_prefix[0x1f8];
-            u32 ai_respawn_count; // 0x04b8
-            f32 ai_spawn_delay;   // 0x04bc
-            u8 ai_packet_suffix[8];
-        };
-    };
+    PAI ai;                      // 0x02c0
     rtldata_s light_data;                 // 0x04c8
     OBJECTLIGHTINGSTATE_s lighting_state; // 0x060c
     union {
@@ -1394,15 +1379,7 @@ typedef struct GameObject_s {
     void (*move_override)(GameObject_s *); // 0x10bc
     u32 field_0x10c0;
     f32 ai_elapsed_time; // 0x10c4, accumulated until the next AI update
-    union {
-        NUVEC ai_update_position;
-        NUVEC saved_position; // 0x10c8
-        struct {
-            f32 field_0x10c8;
-            f32 field_0x10cc;
-            f32 field_0x10d0;
-        };
-    };
+    NUVEC saved_position;                  // 0x10c8
     f32 vertical_velocity;                 // 0x10d4
     GIZFORCE_s *gizforce_target;           // 0x10d8
     GAMEANIMOBJ_s *gizforce_target_object; // 0x10dc
@@ -1663,8 +1640,8 @@ DECOMP_ASSERT(offsetof(GameObject_s, joint_matrices[0].m30) == 0x824, "GameObjec
 DECOMP_ASSERT(offsetof(GameObject_s, ai.terrain_origin) == 0x408, "GameObject terrain origin offset");
 DECOMP_ASSERT(offsetof(GameObject_s, ai.path_info) == 0x414, "GameObject AI path-info offset");
 DECOMP_ASSERT(offsetof(GameObject_s, ai.movement_destination) == 0x3c4, "GameObject AI movement destination offset");
-DECOMP_ASSERT(offsetof(GameObject_s, ai_respawn_count) == 0x4b8, "GameObject AI respawn-count offset");
-DECOMP_ASSERT(offsetof(GameObject_s, ai_spawn_delay) == 0x4bc, "GameObject AI spawn-delay offset");
+DECOMP_ASSERT(offsetof(GameObject_s, ai.respawn_count) == 0x4b8, "GameObject AI respawn-count offset");
+DECOMP_ASSERT(offsetof(GameObject_s, ai.spawn_delay) == 0x4bc, "GameObject AI spawn-delay offset");
 DECOMP_ASSERT(offsetof(GameObject_s, collision_y_scale) == 0x1010, "GameObject collision Y scale offset");
 DECOMP_ASSERT(offsetof(GameObject_s, cable) == 0x104c, "GameObject cable offset");
 DECOMP_ASSERT(offsetof(GameObject_s, animation_speed_multiplier) == 0x1040,

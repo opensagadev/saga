@@ -2,7 +2,7 @@
 
 #include "legoapi/legoapi_types.h"
 
-extern "C" TERRAIN_SURFACE_s TerSurface[32];
+extern "C" TERRAIN_SURFACE_s TerSurface[];
 
 // Declared here for the other units that use them.
 struct GameObject_s;

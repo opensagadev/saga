@@ -128,7 +128,16 @@ extern "C" {
 }
 
 static KAMINODISCO_s kaminodisco;
+
+GIZFORCE_s *force_array[4] = {0};
+
 KAMINOC_PACKET_s *kaminoc_netpacket;
+
+void *kaminoe_netpacket = NULL;
+void *factoryb_netpacket = NULL;
+CUTINFO *factoryb_cut = NULL;
+void *factoryb_conveyor_stopped_msg = NULL;
+GameObject_s *ObiWan = NULL;
 
 nuhspecial_s disco_on_spin[3];
 GIZMO *disco_off_spina[3];
@@ -216,6 +225,8 @@ static i32 JediBInitLocator(WORLDINFO_s *world, nuvec_s *position, i32 angle, AI
 
 // Gunship (Gunship_A / Gunship_B)
 
+u8 dookuC_nodesNeedUpdating = 1;
+
 f32 gunshipb_seekmomseek = 5.0f;
 f32 gunshipb_seekmom = 5.0f;
 f32 gunshipb_seekrange = 4.0f;
@@ -239,6 +250,12 @@ GIZMO *paintpanel[3];
 nuhspecial_s green_light;
 nuhspecial_s painttargetcolour[3];
 nuhspecial_s paintlights[3];
+
+i32 LevForce = 0;
+i32 gunship_player_dead = 0;
+NUVEC GunshipANorm = {};
+i32 bonus_gunship_store_progress_flag = 0;
+struct BONUSGUNSHIP_NETPACKET_s *bonusgunshipb_netpacket = NULL;
 
 char *paint_light_name[3] = {"off_purple", "off_green", "off_orange"};
 char *paint_target_colour[3] = {"but_orange", "but_green", "but_purple"};
@@ -1366,18 +1383,16 @@ void FactoryG_Update(WORLDINFO_s *world) {
                 complete++;
         }
         if (ObiWan != NULL) {
-            if (complete == 4) {
-                if (FreePlay == 0) {
-                    CUTINFO *cut = NewCutScene(NULL, world->cutscene_sys, "ep2_factory_outro", 1);
-                    static_cast<instNUGCUTSCENE_s *>(cut->instance)->flags_88 |= 2;
-                } else {
-                    CompleteLevel(WORLD);
-                }
-            } else {
+            if (complete != 4) {
                 ObiWan->apiobj.position = {112.76f, 0.75f, -10.5f};
                 u16 angle = static_cast<u16>(static_cast<i32>(NuFmod(GameTimer.time_elapsed, 2.0f) * 0.5f * 65536.0f));
                 i32 lamp_rotation = static_cast<i32>(30.0f * NU_SIN_LUT(angle) * 182.04444885253906f);
                 ObiWan->apiobj.field_0x276 = static_cast<u16>(lamp_rotation - 0x4000);
+            } else if (FreePlay == 0) {
+                CUTINFO *cut = NewCutScene(NULL, world->cutscene_sys, "ep2_factory_outro", 1);
+                static_cast<instNUGCUTSCENE_s *>(cut->instance)->flags_88 |= 2;
+            } else {
+                CompleteLevel(WORLD);
             }
         } else {
             ObiWan = (GameObject_s *)FindGameObject((i32)(i16)id_OBIWANKENOBIJEDIMASTER, 0x400, 0, 1, 0);

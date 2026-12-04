@@ -44,6 +44,18 @@ extern "C" {
     };
 }
 
+char prodcode[16] = {0};
+FadeSystem *pFadeInfo = NULL;
+i32 editor_active = 0;
+i32 peak_poly_count = 0;
+i32 poly_count = 0;
+i32 NOAICREATURES = 0;
+i32 PANELOFF = 0;
+i32 LOADEROFF = 0;
+i32 HubMainRenderTimeHack = 0;
+i32 enable_zero_frametime = 0;
+f32 g_val = 0.0f;
+
 char uberShader2[] = {
 #include <uberShader2.array>
 };
@@ -54,6 +66,9 @@ char *Trailer[3] = {"demointro", reinterpret_cast<char *>(&tINTRO), NULL};
 
 // Object name the save icon is drawn from.
 char *lsw_memcard_objname = "mem_card";
+
+i32 PlayTrailer = -1;
+i32 COMPLEXSHADOWS = 1;
 
 static void NuSoundAppTerminate(void) {
     NuSound.Shutdown();
