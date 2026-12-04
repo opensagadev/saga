@@ -1336,11 +1336,7 @@ typedef struct GameObject_s {
     f32 field_0x1008; // 0x1008
     f32 spawn_protection_timer;
     f32 collision_y_scale; // 0x1010
-    union {
-        u8 pad_1014[4];
-        u32 field_0x1014;
-        f32 timer_1014;
-    };
+    f32 timer_1014;
     f32 field_0x1018; // 0x1018
     f32 field_0x101c; // 0x101c
     f32 field_0x1020; // 0x1020
@@ -1588,7 +1584,7 @@ DECOMP_ASSERT(offsetof(GameObject_s, joint_matrices) == 0x7f4, "GameObject joint
 DECOMP_ASSERT(offsetof(GameObject_s, vehicle_orientation) == 0xbf4, "GameObject vehicle orientation offset");
 DECOMP_ASSERT(offsetof(GameObject_s, active_trigger_set) == 0x10e0, "GameObject active trigger-set offset");
 DECOMP_ASSERT(offsetof(GameObject_s, field_0xcc0) == 0xcc0, "GameObject linked object offset");
-DECOMP_ASSERT(offsetof(GameObject_s, field_0x1014) == 0x1014, "GameObject AI override reset field offset");
+DECOMP_ASSERT(offsetof(GameObject_s, timer_1014) == 0x1014, "GameObject timer 0x1014 offset");
 DECOMP_ASSERT(offsetof(GameObject_s, force_part) == 0xca8, "GameObject force_part offset");
 DECOMP_ASSERT(offsetof(GameObject_s, force_throw_target) == 0xd00, "GameObject Force throw target offset");
 DECOMP_ASSERT(offsetof(GameObject_s, airborne_collision_target) == 0xd10,

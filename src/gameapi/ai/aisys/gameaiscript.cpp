@@ -225,7 +225,7 @@ static inline void ActionApplySide(AISYS *system, GameObject_s *object, i32 side
 
 static void ResetAIOverrideCharacter(GameObject_s *object) {
     object->field_0x101c = 0.0f;
-    object->field_0x1014 = 0;
+    object->timer_1014 = 0.0f;
     if (object->apiobj.field_0x287 != 0) {
         object->apiobj.field_0x287 = 0;
         object->current_hp = object->hitpoints;

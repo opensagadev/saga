@@ -2391,7 +2391,7 @@ i32 KillGameObject(GameObject_s *object, i32 requested_reason, i32) {
         GameObjectOrigin(object);
         AISysGetCharacterPathPos(WORLD->ai_sys, &object->apiobj, &object->ai, 255, 1);
     }
-    object->field_0x1014 = 0;
+    object->timer_1014 = 0.0f;
     if (object->apiobj.field_0x287 == 2) {
         object->movement_lean_angle = 0;
         object->field_0x1018 = 0.0f;
