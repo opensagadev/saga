@@ -4150,7 +4150,7 @@ void Hub_Update(WORLDINFO_s *world) {
         NU_SIN_LUT(static_cast<u16>(static_cast<i32>((pulse_time + pulse_time) * 65536.0f))) * 16.0f + 80.0f);
     if (menu == 8) {
         hub_jabbaawake = 1.0f;
-    } else if (!(hub_jabbaawake <= 0.0f)) {
+    } else if (hub_jabbaawake > 0.0f) {
         hub_jabbaawake -= FRAMETIME * 0.333f;
         if (hub_jabbaawake < 0.0f) {
             hub_jabbaawake = 0.0f;
@@ -4171,7 +4171,7 @@ void Hub_Update(WORLDINFO_s *world) {
         DrawCoinTotalTime = 1.0f;
     } else if (GetMenuID() != 12) {
         shop_available = Hub_PlayerIdleOnTrigger(0x0e);
-        if (shop_available && !HubShopUnlocked()) {
+        if (shop_available == 1 && !HubShopUnlocked()) {
             Hub_ShowOnlyHint(0x619);
             show_unlock_shop_hint = 1;
             shop_available = 0;
@@ -4200,7 +4200,7 @@ void Hub_Update(WORLDINFO_s *world) {
     i32 customiser_available = 0;
     if (Customiser_MenuAvailable(CharacterCustomiser) != 0) {
         customiser_available = Hub_PlayerIdleOnTrigger(0x0f);
-        if (customiser_available) {
+        if (customiser_available == 1) {
             if (!HubCustomiserUnlocked()) {
                 Hub_ShowOnlyHint(0x61a);
                 show_unlock_customiser_hint = 1;
