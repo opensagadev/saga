@@ -15370,6 +15370,25 @@ static void drawClippedPortal(NUPORTAL *portal, NUPLANE **planes, u8 *plane_coun
     NuCameraRelock();
 }
 
+// Clips a portal's screen extents against the current frustum's extents.
+// Returns false when the two rectangles do not overlap.
+static bool clipPortalExtents(NUFRUSTRUM *frustum, NUPORTAL *portal, NUVEC *minimum, NUVEC *maximum) {
+    computePortalExtents(&portal->vertices, &portal->vertex_count, maximum, minimum);
+    if (frustum->minimum.x >= maximum->x || frustum->minimum.y >= maximum->y || minimum->x >= frustum->maximum.x ||
+        minimum->y >= frustum->maximum.y) {
+        return false;
+    }
+    if (!(minimum->x > frustum->minimum.x))
+        minimum->x = frustum->minimum.x;
+    if (!(minimum->y > frustum->minimum.y))
+        minimum->y = frustum->minimum.y;
+    if (!(maximum->x < frustum->maximum.x))
+        maximum->x = frustum->maximum.x;
+    if (!(maximum->y < frustum->maximum.y))
+        maximum->y = frustum->maximum.y;
+    return true;
+}
+
 static void roomRecursive(NUGSCN *scene, NUFRUSTRUM *frustum, i16 room_id, i16 previous_room, i32 depth) {
     NUROOM *rooms = scene->rooms;
     for (i32 i = 0; i < depth - 1; ++i) {
@@ -15432,7 +15451,7 @@ static void roomRecursive(NUGSCN *scene, NUFRUSTRUM *frustum, i16 room_id, i16 p
             continue;
         }
 
-        if (inside_tests != frustum->plane_count * portal->vertex_count) {
+        if (inside_tests < frustum->plane_count * portal->vertex_count) {
             i32 in_front = 0;
             for (i32 i = 0; i < portal->vertex_count; ++i) {
                 if (planeDistance(cam_plane, portal->vertices[i]) > 0.0f) {
@@ -15447,19 +15466,9 @@ static void roomRecursive(NUGSCN *scene, NUFRUSTRUM *frustum, i16 room_id, i16 p
             } else {
                 NUVEC portal_minimum;
                 NUVEC portal_maximum;
-                computePortalExtents(&portal->vertices, &portal->vertex_count, &portal_maximum, &portal_minimum);
-                if (frustum->minimum.x >= portal_maximum.x || frustum->minimum.y >= portal_maximum.y ||
-                    portal_minimum.x >= frustum->maximum.x || portal_minimum.y >= frustum->maximum.y) {
+                if (!clipPortalExtents(frustum, portal, &portal_minimum, &portal_maximum)) {
                     continue;
                 }
-                if (!(portal_minimum.x > frustum->minimum.x))
-                    portal_minimum.x = frustum->minimum.x;
-                if (!(portal_minimum.y > frustum->minimum.y))
-                    portal_minimum.y = frustum->minimum.y;
-                if (!(portal_maximum.x < frustum->maximum.x))
-                    portal_maximum.x = frustum->maximum.x;
-                if (!(portal_maximum.y < frustum->maximum.y))
-                    portal_maximum.y = frustum->maximum.y;
                 drawClippedPortal(portal, &next->planes, &next->plane_count, &portal_minimum, &portal_maximum);
                 roomRecursive(scene, buildFrustrum(&portal_minimum, &portal_maximum, next_room), next_room, room_id,
                               depth + 1);
