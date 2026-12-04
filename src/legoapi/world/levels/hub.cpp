@@ -1723,11 +1723,12 @@ void Hub_UpdateFreePlaySelect() {
             }
             break;
     }
-    if (freeplaymode == 1)
-        BigIconAlpha[0] = SeekLinearF(BigIconAlpha[0], 1.0f, FRAMETIME + FRAMETIME);
-    else
-        BigIconAlpha[0] = 0.0f;
-    if (freeplaymode != 1) BigIconAlpha[1] = 0.0f; else BigIconAlpha[1] = SeekLinearF(BigIconAlpha[1], 1.0f, FRAMETIME + FRAMETIME);
+    for (i32 player = 0; player < 2; ++player) {
+        if (freeplaymode == 1)
+            BigIconAlpha[player] = SeekLinearF(BigIconAlpha[player], 1.0f, FRAMETIME + FRAMETIME);
+        else
+            BigIconAlpha[player] = 0.0f;
+    }
 }
 
 // The level callback carries the streaming-buffer arguments used by most
