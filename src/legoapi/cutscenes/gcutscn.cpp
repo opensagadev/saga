@@ -91,6 +91,7 @@ NUVEC cutscenecam_focusloc = {};
 f32 cutscenecam_focusDistance = 0.0f;
 f32 cutscenecam_focalLength = 0.0f;
 i32 CameraDOFHack = 0;
+i32 gcutscene_display_info;
 u8 set_cutscenecammtx = 0;
 
 static instNUGCUTSCENE_s *background_cutscene_instances;
@@ -240,11 +241,13 @@ static void NuGCutSceneFixPtrs(NUGCUTSCENE_s *cutscene, isize anim_delta, isize 
 
 
 extern "C" {
+    i32 MaxCutSceneStreamingBufferSize;
     i32 NuGCutDebFixUp_SearchAllPages = 0;
     NUGCUTLOCATORFNENTRY_s *locatorfns = NULL;
     NUGCUTUPDATELOCATORVFXFN UpdateLocatorVfxFn = NULL;
     NUGCUTRELEASELOCATORVFXFN ReleaseLocatorVfxFn = NULL;
     NUGCUTTRIGGERLOCATORVFXFN TriggerLocatorVfxFn = NULL;
+    i32 CurStreamIds[8];
     NUGCUTLOOKUPLOCATORVFXFN LookupLocatorVfxFn = NULL;
 } // extern "C"
 
@@ -277,6 +280,7 @@ extern "C" {
     instNUGCUTSCENE_s *(*DefragGetInstFn)(void *);
     void *(*DefragCreateInstFn)(void *, NUGCUTSCENE_s *, VARIPTR *);
     void (*DefragInstDestroyedFn)(void *);
+    i32 locator_vfx_fns;
     f32 glyntestha = 0.0f;
     i32 processdeb = 0;
     i32 DefragCutSceneListSize;

@@ -169,14 +169,14 @@ static void GizObstacles_Update(void *world_ptr, void *data, float) {
                     }
                 }
             }
-            if (!(obstacle->animation_speed < 0.0f)) {
-                if (obstacle->start_sfx_id != -1 && (obstacle->anim_set->state == GAMEANIMSET_STATE_AT_START ||
-                                                     IsSfxLooping(obstacle->start_sfx_id) != 0))
-                    GameAudio_PlaySfxById(obstacle->start_sfx_id, &obstacle->evaluated_position, 0, 0);
-            } else {
+            if (obstacle->animation_speed < 0.0f) {
                 if (obstacle->stop_sfx_id != -1 &&
                     (obstacle->anim_set->state == GAMEANIMSET_STATE_AT_END || IsSfxLooping(obstacle->stop_sfx_id) != 0))
                     GameAudio_PlaySfxById(obstacle->stop_sfx_id, &obstacle->evaluated_position, 0, 0);
+            } else {
+                if (obstacle->start_sfx_id != -1 && (obstacle->anim_set->state == GAMEANIMSET_STATE_AT_START ||
+                                                     IsSfxLooping(obstacle->start_sfx_id) != 0))
+                    GameAudio_PlaySfxById(obstacle->start_sfx_id, &obstacle->evaluated_position, 0, 0);
             }
         }
 
@@ -985,7 +985,7 @@ static i32 GizObstacle_PosWithinBox(GIZOBSTACLE_s *obstacle, NUVEC *position) {
     NuVecRotateY(&local_position, &local_position, -static_cast<u16>(obstacle->trigger_box_yaw));
     return local_position.x <= obstacle->trigger_box_half_extents.x &&
            local_position.x >= -obstacle->trigger_box_half_extents.x &&
-           local_position.y <= obstacle->trigger_box_half_extents.y && local_position.y >= 0.0f &&
+           local_position.y <= obstacle->trigger_box_half_extents.y && !(local_position.y < 0.0f) &&
            local_position.z <= obstacle->trigger_box_half_extents.z &&
            local_position.z >= -obstacle->trigger_box_half_extents.z;
 }

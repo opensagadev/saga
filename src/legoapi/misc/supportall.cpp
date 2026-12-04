@@ -376,13 +376,13 @@ void ThingManager::ProcessThings(ThingProcessData *data) {
             }
         }
     }
-    if (data->paused == 0) {
+    if (data->paused != 0) {
         for (i32 i = 0; i < this->count; ++i) {
-            if (this->things[i] != NULL && (this->things[i]->flags & THING_FLAG_SKIP_PROCESS) == 0) {
+            if (this->things[i] != NULL && (this->things[i]->flags & THING_FLAG_SKIP_PROCESS_ONLY_WHEN_PAUSED) == 0) {
                 if (this->things[i]->profiling_0xc != 0) {
                     _NuTimeBarSlotBegin(this->timebar, 0, name);
                 }
-                this->things[i]->Process(data);
+                this->things[i]->ProcessOnlyWhenPaused(data);
                 if (this->things[i]->profiling_0xc != 0) {
                     _NuTimeBarSlotEnd(this->timebar, 0);
                 }
@@ -390,11 +390,11 @@ void ThingManager::ProcessThings(ThingProcessData *data) {
         }
     } else {
         for (i32 i = 0; i < this->count; ++i) {
-            if (this->things[i] != NULL && (this->things[i]->flags & THING_FLAG_SKIP_PROCESS_ONLY_WHEN_PAUSED) == 0) {
+            if (this->things[i] != NULL && (this->things[i]->flags & THING_FLAG_SKIP_PROCESS) == 0) {
                 if (this->things[i]->profiling_0xc != 0) {
                     _NuTimeBarSlotBegin(this->timebar, 0, name);
                 }
-                this->things[i]->ProcessOnlyWhenPaused(data);
+                this->things[i]->Process(data);
                 if (this->things[i]->profiling_0xc != 0) {
                     _NuTimeBarSlotEnd(this->timebar, 0);
                 }

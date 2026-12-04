@@ -99,74 +99,6 @@
 
 // Game-side gizmo registration and bolt targeting (retail gizgame.cpp).
 
-// this technically has the wrong linkage, it does not have a C++ mangled name in the original binary... maybe should be
-// in a different file?
-static REGISTERGIZMOTYPEFN GizmoTypesLSW[] = {GizObstacles_RegisterGizmo,
-                                              GizBuildIts_RegisterGizmo,
-                                              GizForce_RegisterGizmo,
-                                              NewBlowup_RegisterGizmo,
-                                              GizmoPickups_RegisterGizmo,
-                                              Levers_RegisterGizmo,
-                                              Spinner_RegisterGizmo,
-                                              MiniCut_RegisterGizmo,
-                                              Tubes_RegisterGizmo,
-                                              ZipUps_RegisterGizmo,
-                                              GizTurrets_RegisterGizmo,
-                                              GizBombGen_RegisterGizmo,
-                                              AI_RegisterGizmo,
-                                              GizSpecial_RegisterGizmo,
-                                              GizAIMessage_RegisterGizmo,
-                                              GizTimer_RegisterGizmo,
-                                              GizRandom_RegisterGizmo,
-                                              GizPanel_RegisterGizmo,
-                                              HatMachine_RegisterGizmo,
-                                              Push_RegisterGizmo,
-                                              Door_RegisterGizmo,
-                                              Teleport_RegisterGizmo,
-                                              GizTorpMachine_RegisterGizmo,
-                                              EdGizShadowMachine_RegisterGizmo,
-                                              Portal_RegisterGizmo,
-                                              Grapples_RegisterGizmo,
-                                              Plugs_RegisterGizmo,
-                                              Technos_RegisterGizmo,
-                                              NULL};
-
-#define GIZMO_TYPES_LSW_COUNT ((sizeof(GizmoTypesLSW) / sizeof(REGISTERGIZMOTYPEFN)) - 1)
-
-static REGISTERGIZMOTYPEFN GizmoTypesBatman[] = {
-    GizObstacles_RegisterGizmo,
-    GizBuildIts_RegisterGizmo,
-    NewBlowup_RegisterGizmo,
-    GizmoPickups_RegisterGizmo,
-    Shards_RegisterGizmo,
-    Signals_RegisterGizmo,
-    Grapples_RegisterGizmo,
-    TightRopes_RegisterGizmo,
-    Ledges_RegisterGizmo,
-    Levers_RegisterGizmo,
-    Spinner_RegisterGizmo,
-    Technos_RegisterGizmo,
-    SecurityDoors_RegisterGizmo,
-    Attractos_RegisterGizmo,
-    MiniCut_RegisterGizmo,
-    GuideLines_RegisterGizmo,
-    Tubes_RegisterGizmo,
-    ZipUps_RegisterGizmo,
-    GizTurrets_RegisterGizmo,
-    AI_RegisterGizmo,
-    GizTimer_RegisterGizmo,
-    GizRandom_RegisterGizmo,
-    GizSpecial_RegisterGizmo,
-    Door_RegisterGizmo,
-    GizAIMessage_RegisterGizmo,
-    Push_RegisterGizmo,
-    EdGizShadowMachine_RegisterGizmo,
-    Portal_RegisterGizmo,
-    NULL,
-};
-
-#define GIZMO_TYPES_BATMAN_COUNT ((sizeof(GizmoTypesBatman) / sizeof(REGISTERGIZMOTYPEFN)) - 1)
-
 i32 GizObstacle_CheckExcludeFlagsFn_LSW(GIZOBSTACLE_s *obstacle, GameObject_s *object) {
     if ((obstacle->field_0x6c & 1) != 0 &&
         object->apiobj.character_data->game_character->uses_weapon_action != 10) {
@@ -197,14 +129,72 @@ void RegisterGizmoTypes_Indy(variptr_u *buffer, variptr_u *buffer_end) {
 }
 
 void RegisterGizmoTypes_Batman(VARIPTR *buffer, VARIPTR *buffer_end) {
-    REGISTERGIZMOTYPEFN gizmo_types[GIZMO_TYPES_BATMAN_COUNT + 1];
-    memcpy(gizmo_types, GizmoTypesBatman, sizeof(GizmoTypesBatman));
+    REGISTERGIZMOTYPEFN gizmo_types[] = {
+        GizObstacles_RegisterGizmo,
+        GizBuildIts_RegisterGizmo,
+        NewBlowup_RegisterGizmo,
+        GizmoPickups_RegisterGizmo,
+        Shards_RegisterGizmo,
+        Signals_RegisterGizmo,
+        Grapples_RegisterGizmo,
+        TightRopes_RegisterGizmo,
+        Ledges_RegisterGizmo,
+        Levers_RegisterGizmo,
+        Spinner_RegisterGizmo,
+        Technos_RegisterGizmo,
+        SecurityDoors_RegisterGizmo,
+        Attractos_RegisterGizmo,
+        MiniCut_RegisterGizmo,
+        GuideLines_RegisterGizmo,
+        Tubes_RegisterGizmo,
+        ZipUps_RegisterGizmo,
+        GizTurrets_RegisterGizmo,
+        AI_RegisterGizmo,
+        GizTimer_RegisterGizmo,
+        GizRandom_RegisterGizmo,
+        GizSpecial_RegisterGizmo,
+        Door_RegisterGizmo,
+        GizAIMessage_RegisterGizmo,
+        Push_RegisterGizmo,
+        EdGizShadowMachine_RegisterGizmo,
+        Portal_RegisterGizmo,
+        NULL,
+    };
     RegisterGizmoTypes(buffer, buffer_end, gizmo_types, 12);
 }
 
 void RegisterGizmoTypes_LSW(VARIPTR *buffer, VARIPTR *buffer_end) {
-    REGISTERGIZMOTYPEFN gizmo_types[GIZMO_TYPES_LSW_COUNT + 1];
-    memcpy(gizmo_types, GizmoTypesLSW, sizeof(GizmoTypesLSW));
+    REGISTERGIZMOTYPEFN gizmo_types[] = {
+        GizObstacles_RegisterGizmo,
+        GizBuildIts_RegisterGizmo,
+        GizForce_RegisterGizmo,
+        NewBlowup_RegisterGizmo,
+        GizmoPickups_RegisterGizmo,
+        Levers_RegisterGizmo,
+        Spinner_RegisterGizmo,
+        MiniCut_RegisterGizmo,
+        Tubes_RegisterGizmo,
+        ZipUps_RegisterGizmo,
+        GizTurrets_RegisterGizmo,
+        GizBombGen_RegisterGizmo,
+        AI_RegisterGizmo,
+        GizSpecial_RegisterGizmo,
+        GizAIMessage_RegisterGizmo,
+        GizTimer_RegisterGizmo,
+        GizRandom_RegisterGizmo,
+        GizPanel_RegisterGizmo,
+        HatMachine_RegisterGizmo,
+        Push_RegisterGizmo,
+        Door_RegisterGizmo,
+        Teleport_RegisterGizmo,
+        GizTorpMachine_RegisterGizmo,
+        EdGizShadowMachine_RegisterGizmo,
+        Portal_RegisterGizmo,
+        Grapples_RegisterGizmo,
+        Plugs_RegisterGizmo,
+        Technos_RegisterGizmo,
+        NULL,
+    };
     RegisterGizmoTypes(buffer, buffer_end, gizmo_types, 12);
 }
 

@@ -689,7 +689,7 @@ i32 GizPanel_CanUsePanel(GameObject_s *object, GIZPANEL_s *panel) {
                 (object->apiobj.character_data->game_character->flags_090 & 0x40000) !=
                     0)
                 return 1;
-            if (GCDataList[object->id].uses_weapon_action == 8 || GCDataList[object->id].uses_weapon_action == 1)
+            if (GCDataList[object->id].uses_weapon_action == 1 || GCDataList[object->id].uses_weapon_action == 8)
                 return 1;
             return object->id == id_DARTHVADER || object->id == id_THEEMPEROR || object->id == id_GRANDMOFFTARKIN ||
                    object->id == id_IMPERIALOFFICER || object->id == id_IMPERIALSHUTTLEPILOT;
@@ -941,7 +941,7 @@ void GizPanel_MoveCode(WORLDINFO_s *world, GameObject_s *object, i32 use) {
         }
         return;
     }
-    if (!(object->character_context != 1 && object->character_context != -1 && object->character_context != 2 &&
+    if (!(object->character_context != -1 && object->character_context != 1 && object->character_context != 2 &&
           !objInNetWaitContext(object, 0x0b))) {
         f32 distance;
         GIZPANEL_s *panel = GizPanel_FindNearest(WORLD, &object->apiobj.position, object, &distance, 1);

@@ -53,6 +53,7 @@
 #include "legoapi/world/world.h"
 
 AREADATA *LastAData = NULL;
+i32 NewAData;
 i32 AREACOUNT = 0;
 AREADATA *HUB_ADATA = NULL;
 i32 last_area = 0;

@@ -12,6 +12,9 @@
 
 void *g_boundCameraPacket;
 NUMTX clip_test_mtx;
+NUVEC4 clip_point_src[8];
+NUVEC4 clip_point_dest[8];
+i32 output_clip_flags[32];
 
 void NuCameraSetProjectionMtx(NUMTX *mtx, f32 fov, f32 aspect, f32 near_clip, f32 far_clip) {
     near_clip = near_clip < 0.1f ? 0.1f : near_clip;

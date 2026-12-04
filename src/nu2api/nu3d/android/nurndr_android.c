@@ -48,6 +48,7 @@
 
 numtl_s *g_boundMaterial = nullptr;
 void *g_boundLightPacket = nullptr;
+i32 g_boundSkinPacket;
 NuVertexFormatPS *g_boundVertexFormat = NULL;
 u32 g_activeAttributes = 0;
 u32 g_boundShader = 0;
@@ -789,6 +790,7 @@ extern "C" void NuRndrPspDraw(void) {
 
 i32 rndr_blend_shape_deformer_wt_cnt = 0x3f00;
 i32 rndr_blend_shape_deformer_wt_ptrs_cnt = 0x800;
+i32 nurndr_half_scale = 8;
 static f32 rndr_blend_shape_deformer_wts[0x4000][0x21];
 static f32 *rndr_blend_shape_deformer_wt_ptrs[0x800];
 
