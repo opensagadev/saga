@@ -3048,7 +3048,7 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
                        object->character_context != 0x23 && object->character_context != 0x24 &&
                        (object->character_context != 0x17 || object->can_move_when_deactivated) &&
                        !AnimPlaying(&api.anim_packet, 12, 1, 1) && !AnimPlaying(&api.anim_packet, 6, 1, 1)) {
-                if ((object->in_narrow_socket && api.player_controlled &&
+                if ((object->in_narrow_socket && (api.flags_low & 0x80) != 0 &&
                      WORLD->current_level == DEATHSTARBATTLED_LDATA &&
                      ObjInNarrowSock(object, WORLD->sock_sys, WORLD->level_idx)) ||
                     (object->in_narrow_socket && (WORLD->current_level == DEATHSTAR2BATTLEE_LDATA ||
@@ -5070,7 +5070,7 @@ static void BlockCode(GameObject_s *object, i32 pressed, i32 held, i32 jump_pres
             }
             return;
         }
-        if (object->id == id_GAMORREANGUARD && (object->apiobj.flags_low & 0x80) == 0) {
+        if (object->id == id_GAMORREANGUARD && !object->apiobj.player_controlled) {
             object->context_animation_timer -= FRAMETIME;
             if (object->context_animation_timer <= 0.0f) {
                 object->character_context = -1;
@@ -8570,7 +8570,7 @@ void CableCode(GameObject_s *object, i32 special_pressed, f32) {
 
     ForceGlowCode(object, 0xe3);
 
-    if (object->apiobj.player_controlled && object->force_glow_candidate_kind != 0 &&
+    if ((object->apiobj.flags_low & 0x80) != 0 && object->force_glow_candidate_kind != 0 &&
         object->force_glow_candidate != NULL && object->force_glow_timer > 0.0f) {
         GameObject_s *target = static_cast<GameObject_s *>(object->force_glow_candidate);
         GAMEMESSAGE_s *message = static_cast<GAMEMESSAGE_s *>(
