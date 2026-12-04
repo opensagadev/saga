@@ -2395,9 +2395,9 @@ extern "C" {
     static i32 eduicbRenderColourPick(eduimenu_s *menu, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
         (void)menu;
         edui_colour_pick_s *picker = static_cast<edui_colour_pick_s *>(item);
+        i32 main_height = (width * 3) / 4;
         item->x = x;
         item->y = y;
-        i32 main_height = (width * 3) / 4;
         eduiDrawGrad4StepsV(x, y, width, main_height, 0.0f, 1.0f / 6.0f, 0x80000000, 0x80000000, 0x800000ff, 0x8000ffff,
                             8);
         eduiDrawGrad4StepsV(x, y, width, main_height, 1.0f / 6.0f, 2.0f / 6.0f, 0x80000000, 0x80000000, 0x8000ffff, 0x8000ff00,
