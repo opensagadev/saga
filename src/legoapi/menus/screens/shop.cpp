@@ -1501,8 +1501,8 @@ i32 MoveSubItemsRight(i32 *ids, NUVEC *positions, i32 count) {
     scale2 = scalenorm;
     scale4 = scalenorm;
     subpush[0] = SubNormCharPush;
-    subpush[1] = SubBigCharPush;
     subpush[2] = SubNormCharPush;
+    subpush[1] = SubBigCharPush;
     --moveitems;
     scaleoverride[0] = 0.0f;
     scaleoverride[1] = 0.4f;
