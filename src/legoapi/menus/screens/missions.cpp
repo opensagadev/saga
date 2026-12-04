@@ -200,7 +200,7 @@ static inline i32 MissionsMenu_ReadPlayerInput(i32 player, i32 &start, i32 &canc
             MenuPacket.reserved_1[player] = 0;
             GameAudio_PlaySfx(0x31, NULL, 0, 0);
         } else if (MenuPacket.reserved_1[0] == 0 && MenuPacket.reserved_1[1] == 0) {
-            const u32 directions = GamePad[player].unknown_10;
+            const u32 directions = GamePad[player].left_directions;
             if ((directions & GAMEPAD_DLEFT) || (pressed & (GAMEPAD_DLEFT | GAMEPAD_TOGGLELEFT)))
                 left = 1;
             else if ((directions & GAMEPAD_DRIGHT) || (pressed & (GAMEPAD_DRIGHT | GAMEPAD_TOGGLERIGHT)))

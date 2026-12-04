@@ -895,6 +895,10 @@ extern "C" {
     f32 debug_condition;
 }
 
+f32 idealgoalrange = 1.5f;
+f32 engagefiretime = 2.0f;
+f32 aitol = 0.5f;
+
 NUVEC test_launch = {0.0f, 0.0f, 1.0f};
 
 f32 test_missile_scale = 8.0f;
@@ -1454,6 +1458,8 @@ extern i8 (*adtab)[4];
 extern "C" {
     extern i32 freechunkcontrolsptr;
 }
+
+nugspline_s *script_spline_selected = NULL;
 
 f32 party_follow_offsets[8];
 
@@ -5198,7 +5204,7 @@ static i32 Action_SnapToSockPosition(AISYS *, AISCRIPTPROCESS *processor, AIPACK
             object->apiobj.start_position = position;
             object->apiobj.respawn_position = position;
             object->apiobj.last_safe_position = position;
-            object->ai_update_position = position;
+            object->saved_position = position;
             object->apiobj.velocity = v000;
             InitSurfaceInfo(object);
             SetObjOnSurface(object, 0);
@@ -5770,7 +5776,19 @@ static void HelpWithTriggersRequestSwap(AISCRIPTPROCESS_s *processor, GameObject
         processor->action_timer -= elapsed;
         if (processor->action_timer < 0.0f) {
             processor->action_timer = 0.5f;
-            object->pad_gamepad->buttons_down_08 |= GAMEPAD_TOGGLERIGHT;
+            object->pad_gamepad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
+        }
+    }
+}
+
+static void HelpWithTriggersMoveToSpinner(AIPACKET_s *packet, GIZSPINNER_s *spinner, NUVEC *origin, NUVEC *position,
+                                          NUVEC *direction, AIPATHINFO *path) {
+    // Prefer the forward target point; fall back to the reverse one.
+    for (i32 forward = 1; forward >= 0; --forward) {
+        if (GizSpinner_GetNearestTargetPoint(spinner, origin, position, direction, forward) != -1.0f) {
+            NuVecAddScale(position, position, direction, 0.5f);
+            AIMoveInstruction(packet, position, 0.0f, path, 1, 0.0f);
+            return;
         }
     }
 }
@@ -5797,13 +5815,8 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
     if (gizmo->type_id == spinner_gizmotype_id) {
         spinner_origin = &packet->owner->apiobj.collision_position;
         GIZSPINNER_s *spinner = static_cast<GIZSPINNER_s *>(gizmo->object);
-        if (GizSpinner_GetNearestTargetPoint(spinner, spinner_origin, &spinner_position, &spinner_direction, 1) !=
-                -1.0f ||
-            GizSpinner_GetNearestTargetPoint(spinner, spinner_origin, &spinner_position, &spinner_direction, 0) !=
-                -1.0f) {
-            NuVecAddScale(&spinner_position, &spinner_position, &spinner_direction, 0.5f);
-            AIMoveInstruction(packet, &spinner_position, 0.0f, &target->path, 1, 0.0f);
-        }
+        HelpWithTriggersMoveToSpinner(packet, spinner, spinner_origin, &spinner_position, &spinner_direction,
+                                      &target->path);
     } else if (gizmo->type_id == grapple_gizmotype_id) {
         GRAPPLE *grapple = static_cast<GRAPPLE *>(gizmo->object);
         if (object->character_context == LEGOCONTEXT_GRAPPLE && object->field_0x788 == grapple) {
@@ -5842,7 +5855,7 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
         LEVER_s *lever = static_cast<LEVER_s *>(gizmo->object);
         if (NuVecXZDistSqr(&packet->terrain_origin, &target->position, &offset) < ai_moveradius * ai_moveradius) {
             packet->movement_look_target = &lever->position;
-            object->pad_gamepad->buttons_down_08 |= GAMEPAD_SPECIAL;
+            object->pad_gamepad->buttons_pressed |= GAMEPAD_SPECIAL;
         }
     } else if (gizmo->type_id == spinner_gizmotype_id) {
         if (object->apiobj.field_0x27d != 0 &&
@@ -5854,8 +5867,12 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
         }
     } else if (gizmo->type_id == force_gizmotype_id) {
         GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
-        if ((force->config_flags & 0x10) != 0 ? CharCategory_IsCategory(object, 1) == 0
-                                              : CharCategory_IsCategory(object, 0) == 0) {
+        i32 is_category;
+        if ((force->config_flags & 0x10) == 0)
+            is_category = CharCategory_IsCategory(object, 0);
+        else
+            is_category = CharCategory_IsCategory(object, 1);
+        if (is_category == 0) {
             HelpWithTriggersRequestSwap(processor, object, elapsed);
             return 0;
         }
@@ -5880,7 +5897,7 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
         if (NuVecXZDistSqr(&packet->terrain_origin, &target->position, &offset) < ai_moveradius * ai_moveradius) {
             processor->action_data_1 = 1;
             GameObjectSetCanUse(object, grapple, 1, 50, 0.0f);
-            object->pad_gamepad->buttons_down_08 |= GAMEPAD_JUMP;
+            object->pad_gamepad->buttons_pressed |= GAMEPAD_JUMP;
         }
     }
     return 0;
@@ -8888,7 +8905,7 @@ static i32 Action_CreateSplineCreatures(AISYS_s *system, AISCRIPTPROCESS_s *proc
             object->apiobj.start_position = position;
             GameObjectOrigin(object);
             object->apiobj.last_safe_position = object->apiobj.position;
-            object->ai_update_position = object->apiobj.position;
+            object->saved_position = object->apiobj.position;
         }
         if (rider != NULL)
             TakeOverGameObject(rider, object, 0, 1);
@@ -9319,11 +9336,12 @@ static i32 Action_ShootAtOpponent(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
             opponent = NULL;
     }
     if (opponent == NULL) {
-        if (packet->opponent_object == NULL || packet->opponent_object->ai == NULL ||
-            packet->opponent_object->objptr == NULL)
-            return 0;
-        opponent = packet->opponent_object->objptr;
+        if (packet->opponent_object != NULL && packet->opponent_object->ai != NULL)
+            opponent = packet->opponent_object->objptr;
     }
+    if (opponent == NULL)
+        return 0;
+
     NUVEC difference;
     const f32 distance = NuVecDistSqr(&packet->owner->apiobj.position, &opponent->apiobj.position, &difference);
     object->action_pressed = 1;

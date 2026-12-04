@@ -144,6 +144,9 @@ i32 hub_startoutsidebonusdoor_area = -1;
 i32 hub_from_arcade = -1;
 i32 hub_from_cutsceneplayer = 0;
 i32 hub_goto_clipsmenu_episode = -1;
+
+i32 hub_freeplaysource = 0;
+
 void *HubStartDoor = NULL;
 
 typedef void (*HUBCALLBACK)(WORLDINFO_s *);
@@ -168,6 +171,9 @@ f32 hub_minikitarea_opentime = 0.0f;
 f32 hub_minikitarea_time = 0.0f;
 i32 hub_minikitarea = 0;
 i32 last_hub_area = 0;
+
+APICHARACTERMODELLIST_s Hub_ModelList[6] = {0};
+
 f32 statstime = 0.0f;
 f32 cointotaltime = 0.0f;
 f32 goldbricktime = 0.0f;
@@ -223,6 +229,15 @@ f32 hub_minikitviewer_move;
 static NUVEC hub_minikitviewer_pos = {-27.0f, 0.1f, -22.125f};
 
 static char *EpisodeNumerals[6] = {"I", "II", "III", "IV", "V", "VI"};
+
+extern i16 tLEVEL, tMODE, tPLAY;
+extern i16 tARCADEMODE_BATTLE, tARCADEMODE_COLLECT, tARCADEMODE_HUNT;
+ARCADE_MODE_s Arcade_Mode[3] = {
+    {&tARCADEMODE_BATTLE, 50, 0x62},
+    {&tARCADEMODE_COLLECT, 500000, 0x24},
+    {&tARCADEMODE_HUNT, 0, 0x58},
+};
+ARCADEITEM_s ArcadeItem[ARCADEITEM_COUNT] = {{&tLEVEL, 0, 12, 0}, {&tMODE, 0, 3, 0}, {&tPLAY, 0, 1, 0}};
 
 u32 HUB_EPISODER = 255;
 u32 HUB_EPISODEG = 191;

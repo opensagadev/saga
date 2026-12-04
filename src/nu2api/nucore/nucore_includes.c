@@ -73,6 +73,8 @@
 
 static i32 gExplodeInitialised = 1;
 
+i32 highallocaddr = 0;
+
 char *implode_inbuffer;
 char *implode_outbuffer;
 usize implode_origsize;
@@ -140,7 +142,6 @@ static i32 totalloc;
 
 extern "C" {
     void *NuMem_Heap;
-    extern i32 highallocaddr;
 }
 
 void memmove(void *dest, const void *source, i32 size);
@@ -365,17 +366,16 @@ float nuapi_forced_frame_time;
 i32 nuapi_max_fps = 60;
 
 static i32 NUAPI_PADREC_DEFAULT_BUFFERSIZE = 0x500000;
-/* NEEDS-REVIEW: static variable shared with src/nu2api/nucore/nuapi.cpp */
 // The Android command-line provider is empty. These are still the original
 // private cursors consumed by ParseCommandLine, not host process arguments.
 static i32 argc;
-/* NEEDS-REVIEW: static variable shared with src/nu2api/nucore/nuapi.cpp */
 static char **argv;
 
 extern "C" {
-    extern void (*preRenderFlashingHack)();
-    extern void (*postRenderFlashingHack)();
-    extern void (*nuapi_endframe_callbackfn)();
+    // Frame-end hooks (original bss @0x6bdaec / 0x6bdaf0 / 0x6bdad0).
+    void (*preRenderFlashingHack)() = NULL;
+    void (*postRenderFlashingHack)() = NULL;
+    void (*nuapi_endframe_callbackfn)() = NULL;
     static i32 min_delay = 20;
 f32 NuFrameEnd(void);
 

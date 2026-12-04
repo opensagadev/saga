@@ -81,7 +81,7 @@ void MechInputTouchSystem::AddChangeLayoutButtons(NuVirtualTouchDevice &, i32) {
 void MechInputTouchSystem::CreateGamePlayLayoutConsoleMode(NuVirtualTouchDevice &device, i32 index) {
     AddChangeLayoutButtons(device, index);
     MechInputTouchVirtualConsoleController *controller =
-        reinterpret_cast<MechInputTouchVirtualConsoleController *>(NU_ALLOC(0x98, 4, 1, "Main", 0));
+        reinterpret_cast<MechInputTouchVirtualConsoleController *>(NU_ALLOC(0x98, 4, 1, "", 0));
     if (controller != NULL) {
         new (controller) MechInputTouchVirtualConsoleController(0);
     }
@@ -103,7 +103,7 @@ void MechInputTouchSystem::CreateGamePlayLayoutGestureBased(NuVirtualTouchDevice
 void MechInputTouchSystem::CreateGamePlayLayoutGestureBased_Podrace(NuVirtualTouchDevice &device, i32 index) {
     AddChangeLayoutButtons(device, index);
     MechInputTouchPodraceController *controller =
-        reinterpret_cast<MechInputTouchPodraceController *>(NU_ALLOC(0x78, 4, 1, "Main", 0));
+        reinterpret_cast<MechInputTouchPodraceController *>(NU_ALLOC(0x78, 4, 1, "", 0));
     if (controller != NULL) {
         new (controller) MechInputTouchPodraceController(0);
     }
@@ -136,7 +136,7 @@ void MechInputTouchSystem::CreateGamePlayLayoutGestureBased_DeathStarTurret(NuVi
 void MechInputTouchSystem::CreateGamePlayLayoutGestureBased_SpeederChase(NuVirtualTouchDevice &device, i32 index) {
     AddChangeLayoutButtons(device, index);
     MechInputTouchSpeederChaseController *controller =
-        reinterpret_cast<MechInputTouchSpeederChaseController *>(NU_ALLOC(0x80, 4, 1, "Main", 0));
+        reinterpret_cast<MechInputTouchSpeederChaseController *>(NU_ALLOC(0x80, 4, 1, "", 0));
     if (controller != NULL) {
         new (controller) MechInputTouchSpeederChaseController(0);
     }
@@ -428,9 +428,10 @@ MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object
                     f32 distance;
                     bool hit;
                     LEVELDATA_s *level = world->current_level;
-                    if (item->field_0x124 != 0 || (level == MOSEISLEYB_LDATA && index <= 31) ||
-                        (level == VADERB_LDATA && index <= 1) || (level == CLOUDCITYESCAPEA_LDATA && index == 0) ||
-                        VehicleArea) {
+                    bool use_sphere = item->field_0x124 != 0 || (level == MOSEISLEYB_LDATA && index <= 31) ||
+                                      (level == VADERB_LDATA && index <= 1) ||
+                                      (level == CLOUDCITYESCAPEA_LDATA && index == 0) || VehicleArea;
+                    if (use_sphere) {
                         NUVEC *position = item->field_0x120 ? static_cast<NUVEC *>(item->field_0x120)
                                                             : reinterpret_cast<NUVEC *>(mid_z - 2);
                         VuVec center(position->x, position->y, position->z, 1.0f);

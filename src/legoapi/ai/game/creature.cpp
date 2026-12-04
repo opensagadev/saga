@@ -197,6 +197,19 @@ static inline void ShopRotateZ(NUMTX *m, NUANG a) {
 extern i16 tPOWERBRICK, tLOCKED, tGOLDBRICK;
 extern void (*DisguiseAdjustFn)(i32, i32, NUVEC *, NUVEC *);
 
+numtl_s *ShadowMat = NULL;
+COLLECTION_s MasterCollection = {};
+COLLECTION_s CharacterCollection = {};
+COLLECTION_s VehicleCollection = {};
+COLLECTION_s MiniKitCollection = {};
+COLLECTION_s ShopCollection = {};
+COLLECTION_s JediCollection = {};
+COLLECTION_s BlasterCollection = {};
+COLLECTION_s BountyHunterCollection = {};
+EXTRAMODEL ExtraModelList[1] = {{0}};
+f32 DEFAULT_MOVE_RANGE = 0.0f;
+i32 game_keepmergeaction = 0;
+
 u8 CharClipToBlobShadows;
 
 extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
@@ -214,6 +227,8 @@ extern "C" {
 static u32 LayerBit(const u8 *layer) {
     return 1u << *layer;
 }
+
+f32 WaitingForCharacterTime = 0;
 
 i32 NOTERRAINSTOP;
 extern "C" i16 id_SNAKE;
@@ -297,6 +312,8 @@ float spline_xoffset_speed_roll = 16384.0f;
 float spline_xoffset_speed_seek = 4.0f;
 float spline_seek_ang = 10.0f;
 float spline_seek_pos = 10.0f;
+
+i32 waiting_for_character = -1;
 
 extern i16 id_BUZZDROID;
 extern i16 id_NAFFDROID1, id_NAFFDROID2, id_NAFFDROID4, id_MOUSEDROID;
@@ -848,12 +865,12 @@ void InitPlayerAI(GameObject_s *object) {
                    (b[0x27c] == 0xff || *reinterpret_cast<void **>(b + 0xcc0));
     object->apiobj.flags_low_bit1 = special;
     GAMECHARACTERDATA *config = object->apiobj.character_data->game_character;
+    object->high_collision_priority = (config->flags_090 >> 13) & 1;
     b[0x1f9] &= 0xf7;
     b[0x1fa] &= 0xe7;
     object->skip_safe_position = 0;
     object->invulnerable = 0;
     object->hide_shadow = 0;
-    object->high_collision_priority = (config->flags_090 >> 13) & 1;
     b[0x108f] = 0;
     *reinterpret_cast<u32 *>(b + 0x10c0) = 0;
     *reinterpret_cast<u32 *>(b + 0x10d8) = 0;
@@ -1175,7 +1192,7 @@ i32 InitCreature(GameObject_s *obj, i32 id, i32 param) {
     obj->hitpoints = hitpoints;
     obj->current_hp = hitpoints;
     ResetPlayerPacket(reinterpret_cast<PLAYERPACKET_s *>(obj->player_packet),
-                      reinterpret_cast<CHARACTERDATA_s *>(obj->apiobj.character_data));
+                      obj->apiobj.character_data);
 
     obj->apiobj.movement_direction = v000;
     const u8 field_0xf5 = obj->apiobj.character_data->game_character->field_0xf5;
@@ -1481,7 +1498,7 @@ void Players_Init(void) {
 
 void ResetPlayerMoves(GameObject_s *object) {
     ResetPlayerPacket(reinterpret_cast<PLAYERPACKET_s *>(object->player_packet),
-                      reinterpret_cast<CHARACTERDATA_s *>(object->apiobj.character_data));
+                      object->apiobj.character_data);
     object->fall_acceleration_timer = 0.0f;
     object->hud_icon_timer = 0.0f;
     object->apiobj.movement_direction = v000;
@@ -1530,7 +1547,7 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
     AICREATURE &creature = system->creatures[object->ai.field_0x134];
     object->ai.creature_set = creature.set;
     object->ai.zero_acceleration = 0;
-    object->ai.wall_spline_mode = creature.flags & AI_CREATURE_FLAG_FORMATION_REVERSED;
+    object->ai.wall_spline_mode = (creature.flags & AI_CREATURE_FLAG_FORMATION_REVERSED) != 0;
     object->apiobj.heardistance = creature.hear_distance;
     object->apiobj.maxviewheight = creature.max_view_height;
     object->apiobj.minviewheight = creature.min_view_height;
@@ -1546,7 +1563,7 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
 
     i32 angle;
     AIPATHINFO *path_info;
-    if (!(object->ai_respawn_count != 0 && object->ai.respawn_locator != NULL)) {
+    if (!(object->ai.respawn_count != 0 && object->ai.respawn_locator != NULL)) {
         angle = creature.y_rot;
         NuVecRotateY(&offset, &offset, angle);
         NuVecAdd(&object->apiobj.position, &offset, &creature.pos);
@@ -1598,7 +1615,7 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
     PortalGameObject(object, 1, 1, -1, WORLD->current_gscn);
 
     object->apiobj.flags_high |= APIOBJECT_HIGH_FLAG_CHARACTER;
-    ++object->ai_respawn_count;
+    ++object->ai.respawn_count;
     object->ai.reset_mode = AI_CREATURE_RESET_ACTIVE;
 
     if (object->ai.group != NULL) {
@@ -1618,7 +1635,7 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
     }
 
     object->apiobj.last_safe_position = object->apiobj.position;
-    object->ai_update_position = object->apiobj.position;
+    object->saved_position = object->apiobj.position;
     if ((object->apiobj.character_data->model_flags & 0x20000000) != 0 &&
         object->apiobj.character_model->model_data_b[0x41] != NULL) {
         object->context_animation_timer = 1000000000.0f;
@@ -1654,7 +1671,7 @@ void ResetAICreatures(AISYS_s *system) {
         }
 
         AICREATURE &creature = system->creatures[object.ai.field_0x134];
-        object.ai_respawn_count = 0;
+        object.ai.respawn_count = 0;
         object.ai.reset_mode = AI_CREATURE_RESET_READY;
 
         AIPACKET *packet = reinterpret_cast<AIPACKET *>(&object.ai);
@@ -1677,7 +1694,7 @@ void ResetAICreatures(AISYS_s *system) {
             const f32 start_stagger = creature.start_stagger;
             if (start_stagger > 0.0f && object.ai.group_member_index != 0) {
                 object.ai.reset_mode = AI_CREATURE_RESET_STAGGERED;
-                object.ai_spawn_delay =
+                object.ai.spawn_delay =
                     static_cast<f32>(static_cast<u32>(object.ai.group_member_index)) * start_stagger;
                 continue;
             }
@@ -3911,10 +3928,10 @@ u32 AdjustLayerBits(u32 mask, GameObject_s *object) {
         else
             mask |= 0x40;
     } else if (CharacterCustomiser != NULL && object->id == CharacterCustomiser->character_ids[0]) {
-        if ((CharacterCustomiser->pieces[static_cast<u16>(Game.customizer[0].pieces[5])].layer_flags & 0x40) == 0)
+        if ((CharacterCustomiser->piece_sets[5][static_cast<u16>(Game.customizer[0].pieces[5])].layer_flags & 0x40) == 0)
             mask |= cape;
     } else if (CharacterCustomiser != NULL && object->id == CharacterCustomiser->character_ids[1]) {
-        if ((CharacterCustomiser->pieces[static_cast<u16>(Game.customizer[1].pieces[5])].layer_flags & 0x40) == 0)
+        if ((CharacterCustomiser->piece_sets[5][static_cast<u16>(Game.customizer[1].pieces[5])].layer_flags & 0x40) == 0)
             mask |= cape;
     } else if (object->id == id_CHEWBACCA) {
         if (Cheat_IsOn(4) != 0)
@@ -4009,11 +4026,12 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
                         purple = 1;
                         red = green = blue = 0;
                     } else {
-                        red = models[0] == 0x65;
-                        green = models[0] == 0x67;
-                        blue = models[0] == 0x69;
-                        purple = models[0] == 0x6b;
+                        red = models[0] == 0x65 ? 1 : 0;
+                        green = models[0] == 0x67 ? 1 : 0;
+                        blue = models[0] == 0x69 ? 1 : 0;
+                        purple = models[0] == 0x6b ? 1 : 0;
                     }
+
                     DrawWeapon_SetSabreObjects(object, red, green, blue, purple, models, &hilt);
                     sabre = true;
                 }
@@ -4224,7 +4242,7 @@ static void DrawParaphernalia(GameObject_s *object) {
                              WORLD->current_level->unknown_0cc);
         }
     } else {
-        if (object->apiobj.character_data->flags & 1) {
+        if (object->apiobj.character_data->has_scene_element) {
             matrix = config->thingy_locator != -1 &&
                              object->apiobj.character_model->points_of_interest[config->thingy_locator] != NULL &&
                              object->apiobj.model_draw_result

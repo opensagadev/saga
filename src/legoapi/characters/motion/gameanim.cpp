@@ -128,6 +128,8 @@
 #include "legoapi/world/levels/episodeI.h"
 #include "nu2api/numath/nuvu0.h"
 
+GameAnimSysProgress gameanimsysprogress = {0, 0, NULL};
+
 // Retail uses translation-unit-local helpers with compiler-inferred private
 // calling conventions; keep their shared animation-mode call sites intact.
 

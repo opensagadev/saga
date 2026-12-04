@@ -111,6 +111,9 @@
 void (*Punch_HitHoldFn)(GameObject_s *, GameObject_s *);
 i32 (*Punch_GetDamageFn)(GameObject_s *, GameObject_s *);
 void (*Punch_HitExtraCodeFn)(GameObject_s *, nuvec_s *);
+
+i32 WeaponInOut_NoAIJediSfx = 0;
+
 BLADE_s BladeTab[4] = {
     {101, 223, 1, 59, 64, {255, 31, 0}, {0, 0, 0}},
     {103, 221, 2, 60, 65, {30, 191, 15}, {0, 0, 0}},

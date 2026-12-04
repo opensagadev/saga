@@ -4217,18 +4217,18 @@ PropertyTool::PropertyTool() {
     last_menu = NULL;
     menu_count = 0;
     show_type_names = 1;
-    menu_attr.background = 0x80000000;
-    menu_attr.text = 0x80ff0000;
-    menu_attr.highlight = 0x80804040;
-    menu_attr.disabled = 0x80404040;
-    selected_attr.background = 0x80000000;
-    selected_attr.text = 0x80ff0000;
-    selected_attr.highlight = 0x80406080;
-    selected_attr.disabled = 0x80404040;
-    unselected_attr.background = 0x80000000;
-    unselected_attr.text = 0x80ff0000;
-    unselected_attr.highlight = 0x80707080;
-    unselected_attr.disabled = 0x80808080;
+    menu_attr.text[0] = 0x80000000;
+    menu_attr.text[1] = 0x80ff0000;
+    menu_attr.background[0] = 0x80804040;
+    menu_attr.background[1] = 0x80404040;
+    selected_attr.text[0] = 0x80000000;
+    selected_attr.text[1] = 0x80ff0000;
+    selected_attr.background[0] = 0x80406080;
+    selected_attr.background[1] = 0x80404040;
+    unselected_attr.text[0] = 0x80000000;
+    unselected_attr.text[1] = 0x80ff0000;
+    unselected_attr.background[0] = 0x80707080;
+    unselected_attr.background[1] = 0x80808080;
 }
 
 void PropertyTool::SelectAttr(i32 selected) {
@@ -6228,22 +6228,19 @@ void ClassEditor::UpdateSelectedObjects(EdInputContext &input) {
             object = entry->item.ed_class->interface->GetNextObject(object);
             if (object == NULL)
                 object = entry->item.ed_class->interface->GetNextObject(NULL);
-            if (Editable(object, entry->item.ed_class, -1) != 0)
-                break;
-        } while (--remaining != 0);
+        } while (Editable(object, entry->item.ed_class, -1) == 0 && --remaining != 0);
     }
     if (input.GetPress(20) != 0.0f) {
         void *current = entry->item.object;
-        void *previous = NULL;
-        for (i32 remaining = 4096; remaining != 0; --remaining) {
+        void *previous; // ORIG_BUG: never initialised, used if no object is editable
+        i32 remaining = 4096;
+        do {
             if (Editable(current, entry->item.ed_class, -1))
                 previous = current;
             current = entry->item.ed_class->interface->GetNextObject(current);
             if (current == NULL)
                 current = entry->item.ed_class->interface->GetNextObject(NULL);
-            if (current == entry->item.object)
-                break;
-        }
+        } while (current != entry->item.object && --remaining != 0);
         object = previous;
     }
     if (object != NULL) {
@@ -6547,7 +6544,7 @@ PropertyMenu *PropertyTool::CreatePropertyMenu(ClassObject &object) {
         menu->selected = menu->first;
         eduiMenuFitWidth(menu, 5);
     }
-    eduiMenuSetAttr(menu, &selected_attr.background);
+    eduiMenuSetAttr(menu, selected_attr.text);
     property_menu->menu = menu;
     property_menu->objects[0] = object;
     property_menu->object_count = 1;

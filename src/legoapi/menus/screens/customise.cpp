@@ -102,6 +102,9 @@ static NUVEC CustomiseScreenPos[2];
 static i32 CustomiseMenuY[2], CustomiseNameX[2], CustomiseNameY[2];
 static const char CustomiseLetter[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ- 0123456789";
 u16 CustomiseRotY[2], CustomiseTiltX[2], CustomiseTiltZ[2];
+
+CUSTOMISER *CharacterCustomiser = NULL;
+
 extern i16 tPLAYER1, tPLAYER2;
 
 // Animations the customiser cycles through on the game's character preview, terminated by -1.

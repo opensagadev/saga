@@ -120,6 +120,9 @@
 #include <ctype.h>
 #include <limits.h>
 
+GameObject_s *Obj = NULL;
+i32 HIGHGAMEOBJECT = 0;
+
 i32 lightning_type;
 
 // Enabled in the target data image.  Ordinary background characters are
@@ -796,7 +799,7 @@ void SnapCreaturePos(GameObject_s *object, NUVEC *position, i32 angle, AIPATHINF
     object->apiobj.start_position = object->apiobj.position;
     object->apiobj.respawn_position = object->apiobj.position;
     object->apiobj.last_safe_position = object->apiobj.position;
-    object->ai_update_position = object->apiobj.position;
+    object->saved_position = object->apiobj.position;
     object->reset_velocity = v000;
     object->apiobj.velocity = v000;
     InitSurfaceInfo(object);

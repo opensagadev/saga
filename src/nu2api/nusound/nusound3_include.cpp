@@ -238,6 +238,9 @@ NUFPCOMJMPCTX NuMusic::track_jmp_tab[15] = {
 // Globals driving GamePlayMusic. The original keeps these in the batman TU.
 i32 NOMUSIC = 0;
 
+NUVEC nusound_special_positions[5];
+i32 NUSOUND_STREAM_3 = 0;
+
 // i32 GamePlayMusic(LEVELDATA_s *level, i32 check, OPTIONSSAVE_s *options)
 //
 // Picks the level's music tracks and starts playback. `check` is 0 on the
@@ -1847,16 +1850,16 @@ void NuMusic::Debug(i32, i32 y) {
         NuSound3GetStreamInfo(voices[i].stream_index, &stream_info);
         NuQFntPrintEx(system_qfont, 4800, y, 0x10, "VOICE:%d", i);
         y += (i32)NuQFntHeight(system_qfont);
-        if (voices[i].tracks[voices[i].track_index] == NULL) {
-            NuQFntPrintEx(system_qfont, 4800, y, 0x10, "TRACK:NONE");
-            y += (i32)NuQFntHeight(system_qfont);
-            NuQFntPrintEx(system_qfont, 4800, y, 0x10, "CLASS:NONE");
-        } else {
+        if (voices[i].tracks[voices[i].track_index] != NULL) {
             NuQFntPrintEx(system_qfont, 4800, y, 0x10, "TRACK:%s",
                           voices[i].tracks[voices[i].track_index]->filenames[voices[i].track_sub[voices[i].track_index]]);
             y += (i32)NuQFntHeight(system_qfont);
             NuQFntPrintEx(system_qfont, 4800, y, 0x10, "CLASS:%s",
                           class_names[ClassToIX(voices[i].tracks[voices[i].track_index]->clazz) + 1]);
+        } else {
+            NuQFntPrintEx(system_qfont, 4800, y, 0x10, "TRACK:NONE");
+            y += (i32)NuQFntHeight(system_qfont);
+            NuQFntPrintEx(system_qfont, 4800, y, 0x10, "CLASS:NONE");
         }
         y += (i32)NuQFntHeight(system_qfont);
         NuQFntPrintEx(system_qfont, 4800, y, 0x10, "STATUS:%s", voice_status_txt[voices[i].status]);
@@ -2604,17 +2607,17 @@ void NuSound3Update(void) {
     // (c) Pending playback. The target drains this list every update: entries
     // over the hardware-voice budget, and entries whose CreateVoice fails,
     // are discarded instead of remaining queued for a later frame.
-    // The target only unlinks entries inside the voice-budget branch; this
-    // shape unlinks first, which scores closer than the faithful nesting.
     NuSound3Voice *playback_end = g_NuSoundVoicesPendingPlayback.End();
     for (NuSound3Voice *entry = g_NuSoundVoicesPendingPlayback.Front(); entry != playback_end;) {
         NuSound3Voice *next = entry->intrusive_next;
-        StreamListRemove(&g_NuSoundVoicesPendingPlayback, entry);
-
-        NuSoundVoice *voice = NULL;
-        if (NuSound.GetVoiceCount() < 30) {
-            voice = NuSound.CreateVoice(entry->source, entry->loop);
+        if (NuSound.GetVoiceCount() >= 30) {
+            // ORIG_BUG: the entry is freed while still linked into the pending list.
+            delete entry;
+            entry = next;
+            continue;
         }
+        StreamListRemove(&g_NuSoundVoicesPendingPlayback, entry);
+        NuSoundVoice *voice = NuSound.CreateVoice(entry->source, entry->loop);
         if (voice == NULL) {
             delete entry;
             entry = next;

@@ -527,6 +527,8 @@ static i32 ExpressionNameLookupFailed;
 
 i32 AiParseExpressionFailed;
 
+i32 active_baddy_count = 0;
+
 GAMEPARAMTOFLOAT *GameParamToFloatFn;
 
 static void *AIScriptBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, usize size) {
@@ -876,7 +878,7 @@ static char *AISysLoadString(AISYS *system, i32 length) {
 
 static void AISysLoadPathRoutes(AISYS *system, AIPATH *path, i32 version, char *name_buffer) {
     path->route_matrix = static_cast<u8 **>(AISysLoadAlloc(system, path->node_count * sizeof(u8 *)));
-    for (i32 i = 0; i < path->node_count; ++i) {
+    for (u32 i = 0; i < path->node_count; ++i) {
         path->route_matrix[i] = static_cast<u8 *>(AISysLoadAlloc(system, path->node_count));
         EdFileRead(path->route_matrix[i], path->node_count);
     }
@@ -999,9 +1001,9 @@ static AIPATHSYS *AISysLoadPaths(AISYS *system, i32 version, NUGSCN *scene, char
                 connection->flags = EdFileReadShort();
                 connection->game_flags = EdFileReadShort();
                 connection->width = EdFileReadFloat();
-                connection->cost = EdFileReadFloat();
-                if (connection->cost == 0.0f)
-                    connection->cost = 0.00001f;
+                connection->horizontal_distance = EdFileReadFloat();
+                if (connection->horizontal_distance == 0.0f)
+                    connection->horizontal_distance = 0.00001f;
             }
         }
 
@@ -1505,18 +1507,7 @@ static void pathEditor_cbCancelDeleteAreaMenu(eduimenu_s *, eduimenu_s *);
 
 void areaEditor_Enter();
 
-struct SignedFlagBits {
-    i8 unknown_bits0_3 : 4;
-    i8 snap_height_display : 1;
-    i8 unknown_bit5 : 1;
-    i8 stop_platforms : 1;
-    i8 unknown_bit7 : 1;
-    i8 solid_antinode_display : 1;
-    i8 unknown_draw_bits1_7 : 7;
-};
-
 static eduimenu_s *areaEditorOptionsMenu() {
-    const SignedFlagBits &flag_bits = reinterpret_cast<const SignedFlagBits &>(aieditorsettings.path_flags);
     eduimenu_s *menu =
         eduiMenuCreate(200, 70, 240, 270, ed_fnt, aieditor_cbCancelMainMenu, const_cast<char *>("Options"));
     if (menu == NULL) {
@@ -1531,9 +1522,9 @@ static eduimenu_s *areaEditorOptionsMenu() {
         eduiMenuAddItem(
             menu, eduiItemSelCreate(1, &attr, 0, 0, areaEditor_cbRenameAreaMenu, const_cast<char *>("Rename Area")));
     }
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, flag_bits.stop_platforms, 3, aieditor_cbStopPlatformsToggle,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, aieditorsettings.stop_platforms, 3, aieditor_cbStopPlatformsToggle,
                                                const_cast<char *>("Stop Platforms")));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, flag_bits.snap_height_display, 2, aieditor_cbSnapHeightToggle,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, aieditorsettings.snap_height_display, 2, aieditor_cbSnapHeightToggle,
                                                const_cast<char *>("Snap Height")));
     if (area_selected() != NULL) {
         eduiMenuAddItem(menu, eduiItemSelCreate(1, &attr, 0, 0, NULL, const_cast<char *>("=================")));
@@ -1816,6 +1807,11 @@ extern "C" {
 
 char *antinode_types[3] = {const_cast<char *>("Circle"), const_cast<char *>("Ellipse"),
                            const_cast<char *>("Rectangle")};
+
+f32 ai_moveradius = 0.1f;
+f32 antinode_time = 1.0f;
+f32 antinode_reverse_time = 1.0f;
+i32 new_retreat = 1;
 
 static NULISTHDR *antinode_free_list() {
     return &aieditor->antinode_free_list;
@@ -3217,7 +3213,7 @@ static f32 Condition_IAm(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char *arg
         if (packet->owner == void_arg) {
             return 1.0f;
         }
-        characterdata_s *character = packet->owner->apiobj.character_data;
+        CHARACTERDATA_s *character = packet->owner->apiobj.character_data;
         if (character != NULL && character->file != NULL && NuStrICmp(character->file, arg) == 0) {
             return 1.0f;
         }
@@ -3505,34 +3501,45 @@ static void *CreateCreature(i32 type, nuvec_s *position, i32 angle) {
         return nullptr;
     }
     CreatureEditorRecord *creature = (CreatureEditorRecord *)NuLinkedListGetHead(&aieditor->free_creatures);
-    if (creature == nullptr) {
-        return nullptr;
-    }
-    NuLinkedListRemove(&aieditor->free_creatures, &creature->link);
-    NuLinkedListAppend(&aieditor->creatures, &creature->link);
-    creature->character_type = type;
-    creature->set = 0;
-    creature->group_count = default_ngroup;
-    creature->across_count = default_nacross;
-    creature->x_spacing = default_xspacing;
-    creature->z_spacing = default_zspacing;
-    creature->stagger_start = default_stagger_start;
-    creature->view_distance = GetViewRangeFn != nullptr ? GetViewRangeFn(type) : 1.0f;
-    creature->hear_distance = GetHearDistanceFn != nullptr ? GetHearDistanceFn(type) : 1.0f;
-    creature->max_view_height = GetMaxViewHeightFn != nullptr ? GetMaxViewHeightFn(type) : 1.0f;
-    if (GetMinViewHeightFn != nullptr) {
-        creature->negative_min_view_height = GetMinViewHeightFn(type);
-    } else {
-        creature->negative_min_view_height = 1.0f;
-    }
-    creature->difficulty = default_activate_difficulty;
-    creature->min_respawns = default_min_n_respawns;
-    creature->max_respawns = default_max_n_respawns;
-    creature->min_respawn_time = default_min_t_respawn;
-    creature->max_respawn_time = default_max_t_respawn;
-    if (position != nullptr) {
-        creature->position = *position;
-        creature->angle = angle;
+    if (creature != nullptr) {
+        NuLinkedListRemove(&aieditor->free_creatures, &creature->link);
+        NuLinkedListAppend(&aieditor->creatures, &creature->link);
+        creature->character_type = type;
+        creature->set = 0;
+        creature->group_count = default_ngroup;
+        creature->across_count = default_nacross;
+        creature->x_spacing = default_xspacing;
+        creature->z_spacing = default_zspacing;
+        creature->stagger_start = default_stagger_start;
+        if (GetViewRangeFn != nullptr) {
+            creature->view_distance = GetViewRangeFn(type);
+        } else {
+            creature->view_distance = 1.0f;
+        }
+        if (GetHearDistanceFn != nullptr) {
+            creature->hear_distance = GetHearDistanceFn(type);
+        } else {
+            creature->hear_distance = 1.0f;
+        }
+        if (GetMaxViewHeightFn != nullptr) {
+            creature->max_view_height = GetMaxViewHeightFn(type);
+        } else {
+            creature->max_view_height = 1.0f;
+        }
+        if (GetMinViewHeightFn != nullptr) {
+            creature->negative_min_view_height = GetMinViewHeightFn(type);
+        } else {
+            creature->negative_min_view_height = 1.0f;
+        }
+        creature->difficulty = default_activate_difficulty;
+        creature->min_respawns = default_min_n_respawns;
+        creature->max_respawns = default_max_n_respawns;
+        creature->min_respawn_time = default_min_t_respawn;
+        creature->max_respawn_time = default_max_t_respawn;
+        if (position != nullptr) {
+            creature->position = *position;
+            creature->angle = angle;
+        }
     }
     return creature;
 }
@@ -4175,8 +4182,8 @@ static EDAIPATHNODE_s *pathEditor_GetNearestNode(EDAIPATH_s *path, i32 require_r
         f32 distance = NuVecXZDistSqr(&aieditor->cursor_position, &node->position, &delta);
         if (nearest_distance > distance) {
             f32 height = aieditor->cursor_position.y - node->position.y;
-            f32 upper = NuFmax(0.2f, node->height_max);
-            f32 lower = NuFmin(-0.2f, node->height_min);
+            f32 upper = NuFmax(0.2f, node->upper_height);
+            f32 lower = NuFmin(-0.2f, node->lower_height);
             if (height <= upper && height >= lower && (!require_radius || distance < node->radius * node->radius)) {
                 nearest = node;
                 nearest_distance = distance;
@@ -4739,14 +4746,14 @@ static void AISysCheckAntinode_Rectangle(APIOBJECT *object, AIANTINODE *antinode
     }
 }
 
-static i32 Action_NoShadows(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params,
-                                     i32 param_4, i32 param_5, f32 param_6) {
-    (void)sys;
-    (void)processor;
-    (void)param_6;
-    if (packet != NULL && packet->owner != NULL && param_5 != 0) {
+static i32 Action_NoShadows(AISYS *, AISCRIPTPROCESS *, AIPACKET *packet, char **params, i32 param_count,
+                            i32 first_time, f32) {
+    if (packet == NULL) {
+        return 1;
+    }
+    if (first_time != 0 && packet->owner != NULL) {
         packet->owner->apiobj.field_0x1f4 |= 0x2000;
-        for (i32 index = 0; index < param_4; ++index) {
+        for (i32 index = 0; index < param_count; ++index) {
             if (NuStrICmp(params[index], "false") == 0) {
                 packet->owner->apiobj.field_0x1f4 &= ~0x2000u;
             }
@@ -5107,7 +5114,6 @@ static bool antinodeEditor_SelectedIsNearest() {
 }
 
 static eduimenu_s *antinodeEditor_OptionsMenu() {
-    const SignedFlagBits &flag_bits = reinterpret_cast<const SignedFlagBits &>(aieditorsettings.path_flags);
     eduimenu_s *menu =
         eduiMenuCreate(200, 70, 240, 270, ed_fnt, aieditor_cbCancelMainMenu, const_cast<char *>("Options"));
     if (menu == nullptr)
@@ -5121,12 +5127,12 @@ static eduimenu_s *antinodeEditor_OptionsMenu() {
     if (selected != nullptr)
         eduiMenuAddItem(menu, eduiItemSelCreate(1, &attr, 0, 0, antinodeEditor_cbSelectType,
                                                 const_cast<char *>("Select Antinode Type")));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, flag_bits.solid_antinode_display, 1,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, aieditorsettings.solid_antinode_display, 1,
                                                aieditor_cbSolidAntinodeDisplayToggle,
                                                const_cast<char *>("Solid Antinode Display")));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, flag_bits.stop_platforms, 2,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, aieditorsettings.stop_platforms, 2,
                                                aieditor_cbStopPlatformsToggle, const_cast<char *>("Stop Platforms")));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, flag_bits.snap_height_display, 3,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, &attr, aieditorsettings.snap_height_display, 3,
                                                aieditor_cbSnapHeightToggle, const_cast<char *>("Snap Height")));
     selected = antinode_selected();
     if (selected != nullptr) {
@@ -7941,7 +7947,7 @@ extern "C" {
         }
 
         if (processor->active_ref_count != 0 && processor->next_state == NULL) {
-            if (processor->state == processor->script->base_state) {
+            if (processor->script->base_state == processor->state) {
                 const i32 completed_index = processor->active_ref_count - 1;
                 AIREFSCRIPT *completed_reference = processor->active_refs[completed_index];
                 processor->active_ref_count = completed_index;
@@ -8092,14 +8098,15 @@ extern "C" {
             }
         }
 
-        if (processor->interrupt_timer > 0.0f) {
+        f32 timer = processor->interrupt_timer;
+        if (timer > 0.0f) {
             processor->interrupt_timer -= elapsed;
-            if (processor->interrupt_timer <= 0.0f && processor->interrupt_state != NULL) {
-                AIScriptSetState(processor, processor->interrupt_state);
-                processor->interrupt_priority = 0;
-                processor->interrupt_state = NULL;
-                return;
-            }
+        }
+        if (timer > 0.0f && processor->interrupt_timer <= 0.0f && processor->interrupt_state != NULL) {
+            AIScriptSetState(processor, processor->interrupt_state);
+            processor->interrupt_priority = 0;
+            processor->interrupt_state = NULL;
+            return;
         }
 
         if (processor->state != NULL) {
@@ -8706,7 +8713,7 @@ extern "C" {
         char pak_path[128];
         char ai2_path[128];
         char script_path[128];
-        char packed_name[256];
+        char packed_name[255];
         char character_name[32];
         char area_name[16];
         VARIPTR pak_start = *end;
@@ -9548,19 +9555,16 @@ static AIPATHCNX *GetNextConnection(const AIPACKET *packet, i32 *direction) {
     if ((static_cast<u64>(static_cast<u16>(node->route_membership_mask)) >> route_index & 1) == 0) {
         return NULL;
     }
-    if ((static_cast<u64>(static_cast<u16>(node->route_boundary_mask)) >> route_index & 1) != 0) {
-        if (connection == NULL) {
-            return NULL;
-        }
-        if ((static_cast<u64>(connection->route_mask) >> route_index & 1) == 0) {
-            return connection;
-        }
+    if ((static_cast<u64>(static_cast<u16>(node->route_boundary_mask)) >> route_index & 1) != 0 &&
+        (connection == NULL || (static_cast<u64>(connection->route_mask) >> route_index & 1) == 0)) {
+        return connection;
     }
     AIPATHROUTE *route = &path->routes[route_index];
-    i32 next_node = destination;
-    if ((static_cast<u64>(static_cast<u16>(path->nodes[destination].route_membership_mask)) >> route_index & 1) == 0) {
+    if ((static_cast<u64>(static_cast<u16>(path->nodes[destination].route_membership_mask)) >> route_index & 1) != 0) {
+        connection_index = route->route_nodes[route->node_routes[node_index]][route->node_routes[destination]];
+    } else {
         f32 nearest = FLT_MAX;
-        next_node = 0;
+        i32 next_node = 0;
         for (i32 index = 0; index < route->exit_node_count; ++index) {
             f32 first = AIPathNodeDistanceToPathNode(packet->path_info.path, node_index, route->exit_nodes[index],
                                                      packet->current_route, 0);
@@ -9576,9 +9580,9 @@ static AIPATHCNX *GetNextConnection(const AIPACKET *packet, i32 *direction) {
         if (nearest == FLT_MAX) {
             return NULL;
         }
+        connection_index = route->route_nodes[route->node_routes[node_index]][route->node_routes[next_node]];
     }
     connection = NULL;
-    connection_index = route->route_nodes[route->node_routes[node_index]][route->node_routes[next_node]];
     if (connection_index < node->connection_count) {
         connection = node->connections[connection_index];
         *direction = connection->node_indices[0] != node_index;
@@ -9885,7 +9889,7 @@ static i32 Action_PathConnectionMaxLength(AISYS_s *sys, AISCRIPTPROCESS_s *proce
                     length = AIParamToFloatEx(packet, processor, value + 7);
                 }
             }
-            if (to != NULL && from != NULL) {
+            if (from != NULL && to != NULL) {
                 AIPATHCNX *connection =
                     static_cast<AIPATHCNX *>(AIPAthFindPathCnx(sys, sys->path_sys->active_path, from, to, &direction));
                 if (connection != NULL) {
@@ -10462,7 +10466,7 @@ static u32 AISysCharacterTestPathCnx(AISYS *system, APIOBJECT *object, AIPACKET 
         f32 height_distance = NuFabs(first->position.y - packet->terrain_origin.y);
         f32 distance = NuVecXZDist(&object->position, &first->position, &radial);
         f32 clearance;
-        if (first->min_height > packet->terrain_origin.y || !(packet->terrain_origin.y <= first->max_height)) {
+        if (first->min_height > packet->terrain_origin.y || packet->terrain_origin.y > first->max_height) {
             clearance = distance - first_radius;
             clearance = height_distance > clearance ? height_distance : clearance;
         } else if (first_radius >= distance) {
@@ -16068,7 +16072,7 @@ extern "C" {
     }
 
     void antinodeEditorDrawAntinodes(void) {
-        i32 solid = aieditorsettings.solid_antinode_display;
+        i32 solid = aieditorsettings.solid_antinode_display != 0;
         NULISTHDR *list = reinterpret_cast<NULISTHDR *>(reinterpret_cast<u8 *>(aieditor) + 0x42e94);
         for (EDANTINODE_s *node = reinterpret_cast<EDANTINODE_s *>(NuLinkedListGetHead(list)); node != nullptr;
              node = reinterpret_cast<EDANTINODE_s *>(NuLinkedListGetNext(
@@ -16494,9 +16498,9 @@ static eduimenu_s *locatorEditor_OptionsMenu() {
                 menu, eduiItemSelCreate(0, attr, 0, 0, locatorEditor_cbEmptyLocatorSet, (char *)"Empty Locator Set"));
         }
     }
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -i32(aieditorsettings.stop_platforms), 3,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, aieditorsettings.stop_platforms, 3,
                                                aieditor_cbStopPlatformsToggle, (char *)"Stop Platforms"));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -i32(aieditorsettings.snap_height_display), 2,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, aieditorsettings.snap_height_display, 2,
                                                aieditor_cbSnapHeightToggle, (char *)"Snap Height"));
     return menu;
 }
@@ -17010,8 +17014,8 @@ static void pathEditor_PathNodeMoved(EDAIPATHNODE_s *node) {
                  other = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetNext(&path->nodes, &other->link))) {
                 if (other != node && other->shared_node == node->shared_node) {
                     other->radius = node->radius;
-                    other->height_min = node->height_min;
-                    other->height_max = node->height_max;
+                    other->lower_height = node->lower_height;
+                    other->upper_height = node->upper_height;
                     other->position = node->position;
                     other->platform = node->platform;
                     other->platform_position = node->platform_position;
@@ -17078,15 +17082,15 @@ static eduimenu_s *pathEditor_OptionsMenu() {
             ++row;
         }
     }
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -((aieditorsettings.path_flags >> 6) & 1), row,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, aieditorsettings.stop_platforms, row,
                                                aieditor_cbStopPlatformsToggle, "Stop Platforms"));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -((aieditorsettings.path_flags2 >> 1) & 1), row + 1,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, aieditorsettings.draw_wallsplines, row + 1,
                                                pathEditor_cbDrawWallsplinesToggle, "Draw Wallsplines"));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -((aieditorsettings.path_flags >> 1) & 1), row + 2,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, aieditorsettings.draw_all_paths, row + 2,
                                                aieditor_cbDrawAllToggle, "Draw All Paths"));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -((aieditorsettings.path_flags >> 4) & 1), row + 3,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, aieditorsettings.snap_height_display, row + 3,
                                                aieditor_cbSnapHeightToggle, "Snap Height"));
-    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, -((aieditorsettings.path_flags >> 3) & 1), row + 4,
+    eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, aieditorsettings.show_creatures_display, row + 4,
                                                aieditor_cbShowCreaturesToggle, "Show Creatures"));
     eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr, near_clip_at_cursor, row + 5, cbNearClipAtCursor,
                                                "Near Clip At Cursor"));
@@ -17118,8 +17122,8 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
                             ++path->node_count;
                             node->position = aieditor->camera_position;
                             node->radius = default_path_node_radius;
-                            node->height_max = default_path_heighttol;
-                            node->height_min = -default_path_heighttol;
+                            node->upper_height = default_path_heighttol;
+                            node->lower_height = -default_path_heighttol;
                         }
                     }
                     path->current_node = node;
@@ -17128,8 +17132,8 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
                         node = path->current_node;
                         if (node) {
                             node->radius = previous->radius;
-                            node->height_max = previous->height_max;
-                            node->height_min = previous->height_min;
+                            node->upper_height = previous->upper_height;
+                            node->lower_height = previous->lower_height;
                             bool connected = pathEditor_ConnectNodes(node, previous);
                             if (!connected) {
                                 DestroyAIPathNode(node, path);
@@ -17250,23 +17254,23 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
                 if (pad->digital_buttons & 0x1000) {
                     aieditor->adjusting_selection = 1;
                     node = path->current_node;
-                    f32 step = node->height_max * .05f;
+                    f32 step = node->upper_height * .05f;
                     if (pad->digital_buttons & 4)
-                        node->height_max += step;
+                        node->upper_height += step;
                     else if (pad->digital_buttons & 1)
-                        node->height_max -= step;
-                    if (node->height_max < .01f)
-                        node->height_max = .01f;
+                        node->upper_height -= step;
+                    if (node->upper_height < .01f)
+                        node->upper_height = .01f;
                 } else if ((pad->digital_buttons & 0x4000) != 0) {
                     aieditor->adjusting_selection = 1;
                     node = path->current_node;
-                    f32 step = -node->height_min * .05f;
+                    f32 step = -node->lower_height * .05f;
                     if ((pad->digital_buttons & 4) != 0)
-                        node->height_min += step;
+                        node->lower_height += step;
                     else if (pad->digital_buttons & 1)
-                        node->height_min -= step;
-                    if (node->height_min > -.01f)
-                        node->height_min = -.01f;
+                        node->lower_height -= step;
+                    if (node->lower_height > -.01f)
+                        node->lower_height = -.01f;
                 }
             }
             aieditor->current_node_is_nearest = 1;
@@ -17745,19 +17749,16 @@ eduimenu_s *creatureEditor_Process(nupad_s *pad) {
                                                        creatureEditor_cbFlagsToggle,
                                                        const_cast<char *>("Not On LowEnd Device")));
         }
-        struct SFlags {
-            i8 b0 : 1, b1 : 1, b2 : 1, b3 : 1, b4 : 1, b5 : 1, b6 : 1, b7 : 1;
-        };
         const i32 toggle_offset = creature != nullptr ? 2 : 0;
         eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr,
-                                                   reinterpret_cast<const SFlags *>(&aieditorsettings.path_flags)->b6,
+                                                   aieditorsettings.stop_platforms,
                                                    1 + toggle_offset, aieditor_cbStopPlatformsToggle,
                                                    const_cast<char *>("Stop Platforms")));
         eduiMenuAddItem(menu, eduiItemToggleCreate(
-                                  1, attr, reinterpret_cast<const SFlags *>(&aieditorsettings.path_flags)->b4,
+                                  1, attr, aieditorsettings.snap_height_display,
                                   2 + toggle_offset, aieditor_cbSnapHeightToggle, const_cast<char *>("Snap Height")));
         eduiMenuAddItem(menu, eduiItemToggleCreate(1, attr,
-                                                   reinterpret_cast<const SFlags *>(&aieditorsettings.path_flags2)->b2,
+                                                   aieditorsettings.show_creatures_set,
                                                    3 + toggle_offset, aieditor_cbShowCreaturesSetToggle,
                                                    const_cast<char *>("Show Current Set")));
         return menu;
