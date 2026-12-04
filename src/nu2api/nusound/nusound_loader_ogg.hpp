@@ -42,6 +42,8 @@ class NuSoundHeaderOGG : public NuSoundFileStreamDesc<FileHeaderOGG, 744> {
 
 class NuSoundLoaderOGG : public NuSoundLoader {
   public:
+    static i32 sMemoryUsed;
+
     class OGGFileCallbacks {
       private:
         NUFILE file;
