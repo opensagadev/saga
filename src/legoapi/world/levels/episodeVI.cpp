@@ -336,13 +336,9 @@ void DeathStar2BattleD_Update(WORLDINFO_s *) {
         rtlDynamicSetRadii((*player)->dynamic_light_id, radius, radius + 5.0f);
         qrand();
         colour.x = 0.0f;
-        if (qrand() > 0x7fff) {
-            colour.y = 0.25f;
-            colour.z = 0.25f;
-        } else {
-            colour.z = 2.0f;
-            colour.y = 2.0f;
-        }
+        f32 brightness = qrand() <= 0x7fff ? 2.0f : 0.25f;
+        colour.y = brightness;
+        colour.z = brightness;
         rtlDynamicSetColours((*player)->dynamic_light_id, &colour, NULL);
         position.x = (*player)->apiobj.collision_position.x + delta.x * 0.5f;
         position.y = (*player)->apiobj.collision_position.y + delta.y * 0.5f;
@@ -432,9 +428,9 @@ void DeathStar2BattleFire_UpdateSlowDownMul(f32 dt) {
 void DeathStar2BattleFire_Update(WORLDINFO_s *world) {
     u16 yaw = 0;
     u16 pitch = 0;
+    NUVEC difference;
     NUVEC point = v000;
     NUMTX matrix;
-    NUVEC difference;
     DeathStar2BattleFire_UpdateSlowDownMul(FRAMETIME);
     if (Player[0] != NULL)
         fireDeltaPos =
@@ -512,14 +508,14 @@ void DeathStar2BattleFire_Update(WORLDINFO_s *world) {
     MoveSplinePosition(&fireBackPos, -(fireDeltaPos * FRAMETIME));
     if (NuFloatRand(reinterpret_cast<NURAND *>(&GAMERAND)) > 0.95f) {
         switch (static_cast<i32>(NuFloatRand(reinterpret_cast<NURAND *>(&GAMERAND)) * 3.0f)) {
+            default:
+                PlaySfx("exp_asteroid", &fireSplinePos.position);
+                break;
             case 1:
                 PlaySfx("explode_SDest", &fireSplinePos.position);
                 break;
             case 2:
                 PlaySfx("explode_SDG", &fireSplinePos.position);
-                break;
-            default:
-                PlaySfx("exp_asteroid", &fireSplinePos.position);
                 break;
         }
     }
@@ -788,7 +784,7 @@ void EmperorFightA_Update(WORLDINFO_s *world) {
                 if (player->apiobj.field_0x287 || !(player->field_0x101c <= 0.0f) ||
                     !(emperorfighta_netpacket->player_floor_mask & (1 << i)))
                     continue;
-                if ((static_cast<i8>(player->apiobj.object_flags) < 0) && Player_HasInvincibility(player))
+                if (player->apiobj.player_controlled && Player_HasInvincibility(player))
                     continue;
                 player = Player[i];
                 if (!(player->apiobj.position.y > floor_position->y))
@@ -1480,7 +1476,21 @@ void SarlaccPitB_Update(WORLDINFO_s *world) {
                         NUMTX_GET_ROW_VEC(NuSpecialGetDrawMtx(&sarlaccdisco.on[sarlaccdisco.second_panel]), 3);
                     sarlaccb_netpacket->sound_mask |= 1 << sarlaccdisco.second_panel;
                 }
-                if (!(first_occupied && second_occupied)) {
+                if (first_occupied && second_occupied) {
+                    sarlaccdisco.timer = 0.0f;
+                    sarlaccdisco.panel_state[sarlaccdisco.first_panel] = 3;
+                    sarlaccdisco.panel_state[sarlaccdisco.second_panel] = 3;
+                    sarlaccdisco.first_panel = SarlaccDiscoPickPanel(0, -1);
+                    sarlaccdisco.second_panel = SarlaccDiscoPickPanel(0, sarlaccdisco.first_panel);
+                    if (sarlaccdisco.first_panel == -1 || sarlaccdisco.second_panel == -1) {
+                        sarlaccdisco.phase = 2;
+                        for (i32 index = 0; index < sarlaccdisco.count; ++index)
+                            sarlaccdisco.panel_state[index] = 4;
+                    } else {
+                        sarlaccdisco.panel_state[sarlaccdisco.first_panel] = 1;
+                        sarlaccdisco.panel_state[sarlaccdisco.second_panel] = 1;
+                    }
+                } else {
                     sarlaccdisco.timer += FRAMETIME;
                     if (sarlaccdisco.timer > 2.5f) {
                         sarlaccdisco.timer = 0.0f;
@@ -1506,20 +1516,6 @@ void SarlaccPitB_Update(WORLDINFO_s *world) {
                                 LevelLocator->position.z = help_position->z;
                             }
                         }
-                    }
-                } else {
-                    sarlaccdisco.timer = 0.0f;
-                    sarlaccdisco.panel_state[sarlaccdisco.first_panel] = 3;
-                    sarlaccdisco.panel_state[sarlaccdisco.second_panel] = 3;
-                    sarlaccdisco.first_panel = SarlaccDiscoPickPanel(0, -1);
-                    sarlaccdisco.second_panel = SarlaccDiscoPickPanel(0, sarlaccdisco.first_panel);
-                    if (sarlaccdisco.first_panel == -1 || sarlaccdisco.second_panel == -1) {
-                        sarlaccdisco.phase = 2;
-                        for (i32 index = 0; index < sarlaccdisco.count; ++index)
-                            sarlaccdisco.panel_state[index] = 4;
-                    } else {
-                        sarlaccdisco.panel_state[sarlaccdisco.first_panel] = 1;
-                        sarlaccdisco.panel_state[sarlaccdisco.second_panel] = 1;
                     }
                 }
                 break;

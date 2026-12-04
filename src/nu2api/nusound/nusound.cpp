@@ -527,58 +527,85 @@ void NuSoundSystem::ReleaseFileLoader(NuSoundLoader *loader) {
     FreeMemory(MemoryDiscipline::SCRATCH, reinterpret_cast<usize>(loader), 0);
 }
 
-// libTTapp.so 0x31a810: the temporary name uses the engine string
-// allocation discipline and is released after the decoder copies it.
-NuSoundDecoder *NuSoundSystem::CreateDecoder(NuSoundSource *source) {
-    char *decoded_name = const_cast<char *>(theEmptyString);
-    u16 name_length = 1;
-    u16 name_capacity = 1;
-    const char *name = source->GetName();
-    if (name != NULL) {
-        const u16 length = static_cast<u16>(strlen(name) + 1);
-        if (decoded_name == theEmptyString || length > name_capacity) {
-            name_capacity = static_cast<u16>((length + 3) & 0xfffc);
-            if (decoded_name == theEmptyString) {
-                decoded_name = static_cast<char *>(
-                    NU_ALLOC(name_capacity, 4, 5,
+namespace {
+
+// Small growable string with the inline storage policy of the engine's string
+// classes: theEmptyString until the first assignment, capacity rounded to 4.
+class SoundName {
+  public:
+    SoundName() : data(const_cast<char *>(theEmptyString)), length(1), capacity(1) {
+    }
+
+    SoundName &operator=(const char *str) {
+        if (str != NULL) {
+            const u16 str_length = static_cast<u16>(strlen(str) + 1);
+            Reserve(str_length);
+            memcpy(data, str, str_length);
+            length = str_length;
+        }
+        return *this;
+    }
+
+    ~SoundName() {
+        if (data != theEmptyString) {
+            NuMemoryGet()->GetThreadMem()->BlockFree(data, 4);
+        }
+    }
+
+    SoundName &operator+=(const char *str) {
+        const u16 str_length = static_cast<u16>(strlen(str));
+        Reserve(static_cast<u16>(length + str_length));
+        memcpy(data + length - 1, str, str_length + 1);
+        length = static_cast<u16>(length + str_length);
+        return *this;
+    }
+
+    char *Get() const {
+        return data;
+    }
+
+  private:
+    void Reserve(u16 size) {
+        if (data == theEmptyString || size > capacity) {
+            capacity = static_cast<u16>((size + 3) & 0xfffc);
+            if (data == theEmptyString) {
+                data = static_cast<char *>(
+                    NU_ALLOC(capacity, 4, 5,
                              "i:/SagaTouch-Android_9176564/nu2api.saga/../nu2api.2013/numemory/NuMemory.h:328", 0));
             } else {
-                decoded_name = static_cast<char *>(NuMemoryGet()->GetThreadMem()->_BlockReAlloc(
-                    decoded_name, name_capacity, 4, 5,
+                data = static_cast<char *>(NuMemoryGet()->GetThreadMem()->_BlockReAlloc(
+                    data, capacity, 4, 5,
                     "i:/SagaTouch-Android_9176564/nu2api.saga/../nu2api.2013/numemory/NuMemory.h:333", 0));
             }
         }
-        memcpy(decoded_name, name, length);
-        name_length = length;
     }
 
-    const u16 appended_length = static_cast<u16>(name_length + 8);
-    const char *empty_string = theEmptyString;
-    if (decoded_name == empty_string || appended_length > name_capacity) {
-        name_capacity = static_cast<u16>((appended_length + 3) & 0xfffc);
-        if (decoded_name == empty_string) {
-            decoded_name = static_cast<char *>(
-                NU_ALLOC(name_capacity, 4, 5,
-                         "i:/SagaTouch-Android_9176564/nu2api.saga/../nu2api.2013/numemory/NuMemory.h:328", 0));
-        } else {
-            decoded_name = static_cast<char *>(NuMemoryGet()->GetThreadMem()->_BlockReAlloc(
-                decoded_name, name_capacity, 4, 5,
-                "i:/SagaTouch-Android_9176564/nu2api.saga/../nu2api.2013/numemory/NuMemory.h:333", 0));
-        }
-    }
-    memcpy(decoded_name + name_length - 1, "_decoder", 9);
+    char *data;
+    u16 length;
+    u16 capacity;
+};
+
+} // namespace
+
+// libTTapp.so 0x31a810: the temporary name uses the engine string
+// allocation discipline and is released after the decoder copies it.
+NuSoundDecoder *NuSoundSystem::CreateDecoder(NuSoundSource *source) {
+    SoundName decoder_name;
+    decoder_name = source->GetName();
+    decoder_name += "_decoder";
 
     NuSoundDecoder *decoder = NULL;
-    if (source->GetStreamDesc()->GetEncodedDataFormat() == NuSoundStreamDesc::DataFormat::THREE) {
-        decoder = static_cast<NuSoundDecoderOGG *>(
-            NuSoundSystem::_AllocMemory(NuSoundSystem::MemoryDiscipline::SCRATCH, sizeof(NuSoundDecoderOGG), 4,
-                                        "i:/SagaTouch-Android_9176564/nu2api.2013/nusound/nusound.cpp:1335"));
-        if (decoder != NULL) {
-            new (decoder) NuSoundDecoderOGG(decoded_name, source);
-        }
-    }
-    if (decoded_name != theEmptyString) {
-        NuMemoryGet()->GetThreadMem()->BlockFree(decoded_name, 4);
+    switch (source->GetStreamDesc()->GetEncodedDataFormat()) {
+        case NuSoundStreamDesc::DataFormat::THREE:
+            decoder = static_cast<NuSoundDecoderOGG *>(
+                NuSoundSystem::_AllocMemory(NuSoundSystem::MemoryDiscipline::SCRATCH, sizeof(NuSoundDecoderOGG), 4,
+                                            "i:/SagaTouch-Android_9176564/nu2api.2013/nusound/nusound.cpp:1335"));
+            if (decoder != NULL) {
+                new (decoder) NuSoundDecoderOGG(decoder_name.Get(), source);
+            }
+            break;
+        default:
+            break;
     }
     return decoder;
 }

@@ -797,143 +797,24 @@ i32 InModelListDataFlags(APICHARACTERMODELLIST_s *models, u32 model_flags, u32 g
                          i32 reject_flag_40) {
     if (models == nullptr)
         return 0;
-    const i16 first_id = models->model_id;
-    if (first_id == -1)
-        return 0;
-    const u32 reject_flag_80 = model_flags & 8;
-    if (require_hats == 0) {
-        if (reject_flag_40 != 0) {
-            if (reject_flag_80 != 0) {
-                for (i16 id = first_id; id != -1; ++models, id = models->model_id) {
-                    if (Collection_Got(id) == 0)
-                        continue;
-                    const i32 current_id = models->model_id;
-                    const GAMECHARACTERDATA &game_data = GCDataList[current_id];
-                    if ((game_data.flags_090 & game_flags) != game_flags ||
-                        (CDataList[current_id].model_flags & model_flags) != model_flags)
-                        continue;
-                    if ((game_data.flags_094[1] & 0x40) != 0)
-                        continue;
-                    if (static_cast<i8>(game_data.flags_094[1]) < 0)
-                        continue;
-                    return 1;
-                }
-                return 0;
-            } else {
-                for (i16 id = first_id; id != -1; ++models, id = models->model_id) {
-                    if (Collection_Got(id) == 0)
-                        continue;
-                    const i32 current_id = models->model_id;
-                    const GAMECHARACTERDATA &game_data = GCDataList[current_id];
-                    if ((game_data.flags_090 & game_flags) != game_flags ||
-                        (CDataList[current_id].model_flags & model_flags) != model_flags)
-                        continue;
-                    if ((game_data.flags_094[1] & 0x40) != 0)
-                        continue;
-                    return 1;
-                }
-                return 0;
-            }
-        } else {
-            if (reject_flag_80 != 0) {
-                for (i16 id = first_id; id != -1; ++models, id = models->model_id) {
-                    if (Collection_Got(id) == 0)
-                        continue;
-                    const i32 current_id = models->model_id;
-                    const GAMECHARACTERDATA &game_data = GCDataList[current_id];
-                    if ((game_data.flags_090 & game_flags) != game_flags ||
-                        (CDataList[current_id].model_flags & model_flags) != model_flags)
-                        continue;
-                    if (!(static_cast<i8>(game_data.flags_094[1]) < 0)) {
-                        return 1;
-                    }
-                }
-                return 0;
-            } else {
-                for (i16 id = first_id; id != -1; ++models, id = models->model_id) {
-                    if (Collection_Got(id) == 0)
-                        continue;
-                    const i32 current_id = models->model_id;
-                    const GAMECHARACTERDATA &game_data = GCDataList[current_id];
-                    if ((game_data.flags_090 & game_flags) != game_flags ||
-                        (CDataList[current_id].model_flags & model_flags) != model_flags)
-                        continue;
-                    return 1;
-                }
-                return 0;
-            }
+    for (; models->model_id != -1; ++models) {
+        if (Collection_Got(models->model_id) == 0)
+            continue;
+        const i32 id = models->model_id;
+        if ((GCDataList[id].flags_090 & game_flags) != game_flags ||
+            (CDataList[id].model_flags & model_flags) != model_flags)
+            continue;
+        if (reject_flag_40 != 0 && (GCDataList[id].flags_094[1] & 0x40) != 0)
+            continue;
+        if ((model_flags & 8) != 0 && static_cast<i8>(GCDataList[id].flags_094[1]) < 0)
+            continue;
+        if (require_hats != 0) {
+            if (CanWearHatsInFreePlay(id) == 0)
+                continue;
         }
-    } else {
-        if (reject_flag_80 != 0) {
-            if (reject_flag_40 == 0) {
-                for (i16 id = first_id; id != -1; ++models, id = models->model_id) {
-                    if (Collection_Got(id) == 0)
-                        continue;
-                    const i32 current_id = models->model_id;
-                    const GAMECHARACTERDATA &game_data = GCDataList[current_id];
-                    if ((game_data.flags_090 & game_flags) != game_flags ||
-                        (CDataList[current_id].model_flags & model_flags) != model_flags)
-                        continue;
-                    if (static_cast<i8>(game_data.flags_094[1]) < 0)
-                        continue;
-                    if (CanWearHatsInFreePlay(current_id) == 0)
-                        continue;
-                    return 1;
-                }
-                return 0;
-            } else {
-                for (i16 id = first_id; id != -1; ++models, id = models->model_id) {
-                    if (Collection_Got(id) == 0)
-                        continue;
-                    const i32 current_id = models->model_id;
-                    const GAMECHARACTERDATA &game_data = GCDataList[current_id];
-                    if ((game_data.flags_090 & game_flags) != game_flags ||
-                        (CDataList[current_id].model_flags & model_flags) != model_flags)
-                        continue;
-                    if ((game_data.flags_094[1] & 0x40) != 0)
-                        continue;
-                    if (static_cast<i8>(game_data.flags_094[1]) < 0)
-                        continue;
-                    if (CanWearHatsInFreePlay(current_id) == 0)
-                        continue;
-                    return 1;
-                }
-                return 0;
-            }
-        } else {
-            if (reject_flag_40 != 0) {
-                for (i16 id = first_id; id != -1; ++models, id = models->model_id) {
-                    if (Collection_Got(id) == 0)
-                        continue;
-                    const i32 current_id = models->model_id;
-                    const GAMECHARACTERDATA &game_data = GCDataList[current_id];
-                    if ((game_data.flags_090 & game_flags) != game_flags ||
-                        (CDataList[current_id].model_flags & model_flags) != model_flags)
-                        continue;
-                    if ((game_data.flags_094[1] & 0x40) != 0)
-                        continue;
-                    if (CanWearHatsInFreePlay(current_id) != 0) {
-                        return 1;
-                    }
-                }
-                return 0;
-            } else {
-                for (i16 id = first_id; id != -1; ++models, id = models->model_id) {
-                    if (Collection_Got(id) == 0)
-                        continue;
-                    const i32 current_id = models->model_id;
-                    const GAMECHARACTERDATA &game_data = GCDataList[current_id];
-                    if ((game_data.flags_090 & game_flags) != game_flags ||
-                        (CDataList[current_id].model_flags & model_flags) != model_flags)
-                        continue;
-                    if (CanWearHatsInFreePlay(current_id) == 0)
-                        continue;
-                    return 1;
-                }
-                return 0;
-            }
-        }
+        return 1;
     }
+    return 0;
 }
 
 i32 RandomIDFromFlags(u32 model_flags, u32 game_flags, i32 require_hat, APICHARACTERMODELLIST_s *excluded,
@@ -1009,7 +890,7 @@ static void CC_atatheadmovement(NUFPAR *parser) {
 }
 
 static void CC_has_scene_element(NUFPAR *parser) {
-    charconfig.character->flags |= 1;
+    charconfig.character->has_scene_element = 1;
 }
 
 static void CC_no_start_punch_sfx(NUFPAR *parser) {

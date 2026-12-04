@@ -2984,7 +2984,7 @@ extern "C" {
                     cdata->bounds_min_y = -0.5f;
                     cdata->bounds_max_y = 0.5f;
                     cdata->model_scale = 1.0f;
-                    cdata->flags = cdata->flags & 0xfe;
+                    cdata->has_scene_element = 0;
                     cdata->field20_0x42 = -1;
                     cdata->ai_path_capabilities = 0;
                     cdata->field22_0x48 = 0;

@@ -316,7 +316,7 @@ i32 Tilt_UpdateHint(HINT_s *) {
 
 // Each control mode retains its own requested and interpolated hint row.
 
-HINTUIBUTTON_s *hintUIButton = NULL;
+MechHintUIButton *hintUIButton = NULL;
 f32 (*Hint_AlphaTargetFn)();
 i32 (*Hub_PanelBusyFn)();
 
@@ -485,7 +485,7 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 }
 
 void *GetHintFromUIButton() {
-    return hintUIButton != NULL ? hintUIButton->field_0x78 : NULL;
+    return hintUIButton != NULL ? hintUIButton->active_hint : NULL;
 }
 
 void Hint_ExpandButtons(char *input, char *output) {
@@ -606,7 +606,7 @@ void initHintSys() {
     button->slide_to = -1.5f;
     button->pulse_active = 0;
     button->slide_elapsed = button->slide_duration;
-    hintUIButton = reinterpret_cast<HINTUIBUTTON_s *>(button);
+    hintUIButton = button;
     button->alpha_elapsed = button->alpha_duration;
     MechSystems::Get()->TouchUI().AddUIElement(*button);
 }
@@ -621,27 +621,27 @@ void RegisterWithHintSys(void (*update_fn)(HINT_s *, i32), HINT_s *hints, u32 *s
 
 // Retracts the hint button and queues the next hint (NULL hides it): the slide
 // and fade animations restart from their current values.
-static inline void HintButton_SwitchTo(HINTUIBUTTON_s *button, HINT_s *hint) {
-    if (button->field_0x78 != hint) {
+static inline void HintButton_SwitchTo(MechHintUIButton *button, HINT_s *hint) {
+    if (button->active_hint != hint) {
         const f32 blend_time = AlphaBlendTime;
-        button->field_0x7c = hint;
-        const f32 position = *button->field_0x84;
-        f32 *alpha = button->field_0x40;
-        button->field_0x8c = -1.5f;
-        button->field_0x90 = 0.0f;
-        button->field_0x98 = 0.0f;
-        button->field_0x88 = position;
+        button->pending_hint = hint;
+        const f32 position = *button->slide_target;
+        f32 *alpha = button->alpha_target;
+        button->slide_to = -1.5f;
+        button->slide_elapsed = 0.0f;
+        button->slide_delay = 0.0f;
+        button->slide_from = position;
         if (hint == NULL) {
-            button->field_0x78 = NULL;
+            button->active_hint = NULL;
         }
-        button->field_0x94 = blend_time;
+        button->slide_duration = blend_time;
         const f32 alpha_value = *alpha;
-        button->field_0xa0 = 0;
-        button->field_0x48 = 0.0f;
-        button->field_0x4c = 0.0f;
-        button->field_0x54 = 0.0f;
-        button->field_0x44 = alpha_value;
-        button->field_0x50 = blend_time;
+        button->pulse_active = 0;
+        button->alpha_to = 0.0f;
+        button->alpha_elapsed = 0.0f;
+        button->alpha_delay = 0.0f;
+        button->alpha_from = alpha_value;
+        button->alpha_duration = blend_time;
     }
 }
 
@@ -652,7 +652,7 @@ void Hint_CancelCurrent() {
             hintsys.display_elapsed = hint->display_duration - 0.5f;
         hint->field_0x20 = 0.0f;
     }
-    HINTUIBUTTON_s *button = hintUIButton;
+    MechHintUIButton *button = hintUIButton;
     HintButton_SwitchTo(button, NULL);
 }
 
@@ -670,7 +670,7 @@ void Hint_Reset() {
     hintsys.state = 2;
     hintsys.current_hint = 0;
 
-    HINTUIBUTTON_s *button = hintUIButton;
+    MechHintUIButton *button = hintUIButton;
     HintButton_SwitchTo(button, NULL);
 
     hintsys.alpha = 0;
@@ -761,8 +761,8 @@ void Hint_SetComplete(i32 hint_id) {
 void Hint_SetHint(HINT_s *hint, i32 force, i32 allow_completed) {
     if (hintsys.active_hint != NULL && hintsys.active_hint == hint)
         return;
-    HINTUIBUTTON_s *button = hintUIButton;
-    if (button->field_0x78 != NULL && button->field_0x78 == hint)
+    MechHintUIButton *button = hintUIButton;
+    if (button->active_hint != NULL && button->active_hint == hint)
         return;
     if (hint == NULL) {
         hintsys.active_hint = NULL;
@@ -803,7 +803,7 @@ void Hint_SetHintFromId(i32 hint_id, i32 force, i32 allow_completed) {
         hintsys.active_hint->control_mode_ids[MechInputTouchSystem::s_baseControlMode] == hint_id)
         return;
     if (hint_id < 0 || TTab[hint_id] == NULL) {
-        HINTUIBUTTON_s *button = hintUIButton;
+        MechHintUIButton *button = hintUIButton;
         HintButton_SwitchTo(button, NULL);
         return;
     }
@@ -861,7 +861,7 @@ void Hint_Process(float elapsed) {
         available = false;
     else if (Mission_Active(NULL) != NULL)
         available = false;
-    if (hintUIButton->field_0x78 != NULL || hintUIButton->field_0x7c != NULL)
+    if (hintUIButton->active_hint != NULL || hintUIButton->pending_hint != NULL)
         available = false;
 
     for (HINT_s *hint = hintsys.hints; hint->control_mode_ids[0] != -1; ++hint) {
@@ -871,8 +871,8 @@ void Hint_Process(float elapsed) {
             continue;
         const i32 control_mode = MechInputTouchSystem::s_baseControlMode;
         const i32 id = hint->control_mode_ids[control_mode];
-        if (id == -1 || TTab[id] == NULL || !available || hintUIButton->field_0x78 != NULL ||
-            hintUIButton->field_0x7c != NULL || hintsys.active_hint != NULL ||
+        if (id == -1 || TTab[id] == NULL || !available || hintUIButton->active_hint != NULL ||
+            hintUIButton->pending_hint != NULL || hintsys.active_hint != NULL ||
             hint->completion_flags[control_mode] != 0 || hint->availability_fn == NULL)
             continue;
         if (hint->availability_fn(hint) == 0 || hint->field_0x20 > 0.0f ||

@@ -508,10 +508,10 @@ void LedgeTerrain_MoveCode(GameObject_s *object) {
             object->character_context = -1;
             return;
         }
-        if (object->field_0x7a3 || (object->context_animation != LEGOACT_LEDGE_GRAB) ||
-            AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0)) {
+        bool grabbing = !object->field_0x7a3 && object->context_animation == LEGOACT_LEDGE_GRAB &&
+                        !AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
+        if (!grabbing)
             object->context_animation_timer += FRAMETIME;
-        }
         if (!object->field_0x7a3 && (object->context_animation_timer >= object->field_0x768))
             object->field_0x7a3 = 1;
         f32 travelled = 0.0f;
@@ -527,15 +527,17 @@ void LedgeTerrain_MoveCode(GameObject_s *object) {
             x = object->apiobj.position.x - x;
             z = object->apiobj.position.z - z;
             travelled = NuFsqrt(x * x + z * z);
+            if (!object->field_0x7a3)
+                return;
         } else {
             object->airborne_action_duration -= FRAMETIME;
             if (object->airborne_action_duration <= 0.0f) {
                 object->character_context = -1;
                 return;
             }
+            if (!object->field_0x7a3)
+                return;
         }
-        if (!object->field_0x7a3)
-            return;
         if (!(object->pad_gamepad->input_magnitude > 0.0f)) {
             object->context_animation = LEGOACT_LEDGE_IDLE;
             return;

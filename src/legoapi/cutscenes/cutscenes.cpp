@@ -905,7 +905,7 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
                       character->flags & 8);
 
     NUMTX *attachment_matrix = NULL;
-    if ((character_data->flags & 1) != 0) {
+    if (character_data->has_scene_element) {
         attachment_matrix = &world_matrix.mtx;
         i32 locator = game_data->thingy_locator;
         if (locator != -1 && model->points_of_interest[locator] != NULL) {

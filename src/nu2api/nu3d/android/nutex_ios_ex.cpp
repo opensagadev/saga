@@ -358,8 +358,8 @@ GLuint NuIOS_CreateGLTexFromPVRInMemory(void *data, i32 *out_width, i32 *out_hei
     u8 *header = (u8 *)data;
     u8 *metadata_start = header + 0x34;
     u8 *pixels = metadata_start + *(u32 *)(header + 0x30);
-    const i32 &height = *(i32 *)(header + 0x18);
-    const i32 &width = *(i32 *)(header + 0x1c);
+    const u32 &height = *(u32 *)(header + 0x18);
+    const u32 &width = *(u32 *)(header + 0x1c);
     const u32 &depth = *(u32 *)(header + 0x20);
     const u32 &surfaces = *(u32 *)(header + 0x24);
     const u32 &faces = *(u32 *)(header + 0x28);
@@ -505,6 +505,12 @@ GLuint NuIOS_CreateGLTexFromPVRInMemory(void *data, i32 *out_width, i32 *out_hei
         }
     }
 
+    GLenum pvrtc_formats[4] = {
+        0x8c01, // GL_COMPRESSED_RGB_PVRTC_2BPPV1_IMG
+        0x8c03, // GL_COMPRESSED_RGBA_PVRTC_2BPPV1_IMG
+        0x8c00, // GL_COMPRESSED_RGB_PVRTC_4BPPV1_IMG
+        0x8c02, // GL_COMPRESSED_RGBA_PVRTC_4BPPV1_IMG
+    };
     const u32 pixel_format = *(u32 *)(header + 0x08);
     const u32 channel_bits = *(u32 *)(header + 0x0c);
     GLenum format = 0;
@@ -512,22 +518,7 @@ GLuint NuIOS_CreateGLTexFromPVRInMemory(void *data, i32 *out_width, i32 *out_hei
     i32 bits_per_pixel = 0;
     bool compressed = false;
 
-    if (channel_bits == 0) {
-        if (pixel_format >= 6) {
-            return 0;
-        }
-        bits_per_pixel = pixel_format < 2 ? 2 : 4;
-        static const GLenum compressed_formats[6] = {
-            0x8c01, // GL_COMPRESSED_RGB_PVRTC_2BPPV1_IMG
-            0x8c03, // GL_COMPRESSED_RGBA_PVRTC_2BPPV1_IMG
-            0x8c00, // GL_COMPRESSED_RGB_PVRTC_4BPPV1_IMG
-            0x8c02, // GL_COMPRESSED_RGBA_PVRTC_4BPPV1_IMG
-            0x9137, // GL_COMPRESSED_RGBA_PVRTC_2BPPV2_IMG
-            0x9138, // GL_COMPRESSED_RGBA_PVRTC_4BPPV2_IMG
-        };
-        format = compressed_formats[pixel_format];
-        compressed = true;
-    } else {
+    if (channel_bits != 0) {
         u8 name[4];
         u8 bits[4];
         memcpy(name, header + 0x08, sizeof(name));
@@ -543,6 +534,10 @@ GLuint NuIOS_CreateGLTexFromPVRInMemory(void *data, i32 *out_width, i32 *out_hei
                 bits_per_pixel = 32;
             }
         }
+    } else {
+        format = pvrtc_formats[pixel_format];
+        compressed = true;
+        bits_per_pixel = pixel_format < 2 ? 2 : 4;
     }
 
     if (out_width != NULL) {
@@ -586,13 +581,11 @@ GLuint NuIOS_CreateGLTexFromPVRInMemory(void *data, i32 *out_width, i32 *out_hei
         for (u32 surface = 0; surface < surfaces; ++surface) {
             for (u32 face = 0; face < faces; ++face) {
                 for (u32 z = 0; z < depth; ++z) {
-                    const i32 mip_width = width >> mip;
-                    const i32 mip_height = height >> mip;
+                    const u32 mip_width = width >> mip;
+                    const u32 mip_height = height >> mip;
                     const GLenum target = faces > 1 ? cube_faces[face] : GL_TEXTURE_2D;
-                    usize mip_size = (usize)mip_width * (usize)mip_height * (usize)bits_per_pixel / 8;
-                    if (mip_size < 0x20) {
-                        mip_size = 0x20;
-                    }
+                    i32 mip_size = mip_width * mip_height * bits_per_pixel / 8;
+                    mip_size = mip_size < 0x20 ? 0x20 : mip_size;
                     BeginCriticalSectionGL("i:/SagaTouch-Android_9176564/nu2api.saga/nu3d/android/nutex_ios_ex.cpp",
                                            0x31d);
                     if (faces > 1) {

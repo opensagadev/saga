@@ -192,7 +192,7 @@ void ResetLights(nuvec_s *position, rtldata_s *data, void *set) {
 
 extern "C" {
     char *rtlGetEnvPath(void) {
-        return const_cast<char *>("_new");
+        return const_cast<char *>("");
     }
 
     char *rtlGetEnvSceneName(void) {

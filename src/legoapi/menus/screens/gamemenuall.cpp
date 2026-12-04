@@ -2062,13 +2062,13 @@ extern "C" {
         memcard_hashfn = reinterpret_cast<hashfn_t>(makeSaveHash);
         memcard_savedata = save;
         memcard_savedatasize = saveSize;
-        memcard_savedatabuffer = NU_ALLOC(saveSize + 4, 4, 1, "Main", 0);
+        memcard_savedatabuffer = NU_ALLOC(saveSize + 4, 4, 1, "", 0);
 
         memcard_autosave = autosave;
         memcard_drawasiconfn = drawSaveIcon;
         memcard_headerdata = header;
         memcard_headerdatasize = headerSize;
-        memcard_headerdatabuffer = NU_ALLOC(headerSize + 4, 4, 1, "Main", 0);
+        memcard_headerdatabuffer = NU_ALLOC(headerSize + 4, 4, 1, "", 0);
 
         i32 saveSlots;
         if (header == nullptr) {

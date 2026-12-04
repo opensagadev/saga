@@ -50,22 +50,6 @@ static void NuIOSBindVAO(u32 vao) {
     }
 }
 
-static void NuDisplayListSetNext(NUDISPLAYLISTITEM *item, void *next) {
-    item->next = next;
-}
-
-static void NuDisplayListSetID_CALL(NUDISPLAYLISTITEM *item) {
-    item->id = 3;
-}
-
-static NUDISPLAYLISTITEM *NuDisplayListAddItem(NUDISPLAYLIST *list, u8 type, void *next) {
-    list->items->type = type;
-    NuDisplayListSetID_CALL(list->items);
-    NuDisplayListSetNext(list->items, next);
-    list->items = reinterpret_cast<NUDISPLAYLISTITEM *>(reinterpret_cast<u8 *>(list->items) + 0x10);
-    return reinterpret_cast<NUDISPLAYLISTITEM *>(reinterpret_cast<u8 *>(list->items) - 0x10);
-}
-
 // The original particle renderer contains its own file-local copies of these
 // bind helpers; the geometry renderer's 0x293xxx copies remain in its TU.
 struct DebrisVertexAttribRecord {

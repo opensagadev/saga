@@ -575,8 +575,8 @@ struct MechInputTouchSpeederChaseController : MechInputTouchMainController, Mech
     void Activate();
     void Deactivate();
     bool IsDownSwipe(NuVec2 const &, NuVec2 const &);
-    i32 IsSwipeAgainstDirection(NuVec2 const &, NuVec2 const &, bool);
-    i32 IsSwipeWithDirection(NuVec2 const &, NuVec2 const &, bool);
+    bool IsSwipeAgainstDirection(NuVec2 const &, NuVec2 const &, bool);
+    bool IsSwipeWithDirection(NuVec2 const &, NuVec2 const &, bool);
     bool IsUpSwipe(NuVec2 const &, NuVec2 const &);
     MechInputTouchSpeederChaseController(i32);
     bool OnClick(GameObject_s &, TouchHolder &) override;
@@ -979,11 +979,11 @@ struct MechTempPosInterface : MechObjectInterface {
     f32 GetRadius() const override {
         return radius;
     }
-    f32 GetHeight() const override {
-        return 0.2f;
-    }
     const char *GetTargetName() const override {
         return "(TEMPPOS)";
+    }
+    f32 GetHeight() const override {
+        return 0.2f;
     }
     i32 GetObjectType() const override {
         return 1;

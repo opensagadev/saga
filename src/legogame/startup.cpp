@@ -513,7 +513,7 @@ void LoadPerm(void) {
                 }
             } else {
                 if (PermDataLoaded != 0 &&
-                    ((GamePad[0].buttons_down_08 &
+                    ((GamePad[0].buttons_pressed &
                       (GAMEPAD_JUMP | GAMEPAD_START | GAMEPAD_SPECIAL | GAMEPAD_ACTION | GAMEPAD_TAG)) != 0 ||
                      MechInputTouchMenuController::AnyTouchesThisFrame > 0)) {
                     MechInputTouchMenuController::AnyTouchesThisFrame = 0;
@@ -535,7 +535,7 @@ void LoadPerm(void) {
 
         if (intro_timer < 3.8f && LoadPerm_LanguageSelect == 3 && ready_timer >= 1.0f && legal_timer >= 5.8f &&
             Text_IsFontLoaded() != nullptr && LoadPerm_StringsLoaded != 0 && IntroText_TextID != -1) {
-            if (PermDataLoaded != 0 && ((GamePad[0].buttons_down_08 & (GAMEPAD_JUMP | GAMEPAD_START | GAMEPAD_SPECIAL |
+            if (PermDataLoaded != 0 && ((GamePad[0].buttons_pressed & (GAMEPAD_JUMP | GAMEPAD_START | GAMEPAD_SPECIAL |
                                                                        GAMEPAD_ACTION | GAMEPAD_TAG)) != 0 ||
                                         MechInputTouchMenuController::AnyTouchesThisFrame > 0)) {
                 MechInputTouchMenuController::AnyTouchesThisFrame = 0;
