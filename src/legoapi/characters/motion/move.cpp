@@ -2193,10 +2193,10 @@ float VehicleTurnOrLoopOffset(GameObject_s *object) {
 }
 
 float GetHoverPosY(GameObject_s *obj) {
-    if ((obj->apiobj.character_data->model_flags & 0x2000) == 0 ||
-        (WorldInfo_CurrentlyActive()->current_level->flags & LEVEL_IN_SPACE) != 0) {
+    if ((obj->apiobj.character_data->model_flags & 0x2000) == 0)
         return 2000000.0f;
-    }
+    if ((WorldInfo_CurrentlyActive()->current_level->flags & LEVEL_IN_SPACE) != 0)
+        return 2000000.0f;
 
     const f32 vehicle_offset = VehicleTurnOrLoopOffset(obj);
     if (obj->apiobj.field_0x27f == 7 || obj->apiobj.field_0x27f == 0x10)
@@ -3125,15 +3125,11 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
             api.facing_angle = api.movement_facing_angle;
             api.velocity = other->apiobj.velocity;
             object->field_0xdc8 = other->field_0xdc8;
-            object->tertiary_lean_angle = 0;
             object->movement_lean_angle = 0;
+            object->tertiary_lean_angle = 0;
             object->secondary_lean_angle = 0;
         }
-        if (WORLD->current_level == PLATFORM_LDATA)
-            return;
-        goto vehicle_collision;
-    }
-    {
+    } else {
         u16 input_yaw = GamePad_InputAngle(object, pad);
         object->field_0xe22 |= 0x20;
         object->current_input_angle = input_yaw;
@@ -3513,10 +3509,10 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
                     target = -(i32)((1.0f - abs(RotDiff(api.field_0x276, input_yaw)) * (1.0f / 32768.0f)) * 4551.0f);
                 object->secondary_lean_angle = SeekRot(object->secondary_lean_angle, target, 3.0f);
             }
-            return;
         }
     }
-vehicle_collision:
+    if (WORLD->current_level == PLATFORM_LDATA)
+        return;
     GizmoBlowupCheckProximity(WORLD, object);
     if ((VehicleArea || (WORLD->area == SPEEDERCHASE_ADATA && object->id == id_SPEEDERBIKE)) &&
         !(WORLD->area != NULL && WORLD->area == PODSPRINT_ADATA))
@@ -9949,8 +9945,9 @@ void DisorientateCode(GameObject_s *object, nuvec_s *target, f32 distance) {
     Disorientate(object, &object->disorientation_destination);
     object->context_animation_timer += FRAMETIME;
     if (!(NuVecDistSqr(&object->apiobj.collision_position, &object->disorientation_destination, NULL) >
-          distance * 1.5f) ||
-        !(object->context_animation_timer > 3.0f))
+          distance * 1.5f))
+        return;
+    if (!(object->context_animation_timer > 3.0f))
         return;
     object->character_context = -1;
     StartTurn(object);
