@@ -668,7 +668,7 @@ void EngineNoiseCode(GameObject_s *object, i32 silent) {
     if (silent == 0) {
         f32 speed;
         if (object->apiobj.player_controlled) {
-            speed = __builtin_fabsf(object->field_0xdc8);
+            speed = NuFabs(object->field_0xdc8);
         } else {
             speed = object->apiobj.velocity_magnitude / character->run_speed;
         }
@@ -819,8 +819,8 @@ void PlayFootStepSfx(GameObject_s *object) {
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
     if (packet.blending != 0 || packet.animation_index == -1)
         return;
-    CHARACTERANIM_s *config =
-        static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[packet.animation_index]);
+    ANIMLIST_s *config =
+        static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[packet.animation_index]);
     if (config == NULL)
         return;
     if ((config->flags & 0x20000) != 0) {

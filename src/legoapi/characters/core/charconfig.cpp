@@ -246,14 +246,14 @@ static void CC_SetModelFlags(NUFPAR *parser, u32 flags) {
     }
 }
 
-static void CC_SetAnimFlags(NUFPAR *parser, CHARACTERANIM_s *animation, u32 flags) {
+static void CC_SetAnimFlags(NUFPAR *parser, ANIMLIST_s *animation, u32 flags) {
     animation->flags |= flags;
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
         animation->flags &= ~flags;
     }
 }
 
-static void CC_SetAnimMiscFlags(NUFPAR *parser, CHARACTERANIM_s *animation, u16 flags) {
+static void CC_SetAnimMiscFlags(NUFPAR *parser, ANIMLIST_s *animation, u16 flags) {
     animation->misc_flags |= flags;
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
         animation->misc_flags &= ~flags;
@@ -1412,7 +1412,7 @@ static void CC_anim_start(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0 && !(NuStrLen(parser->word_buf) >= 40)) {
         char name[40];
         NuStrCpy(name, parser->word_buf);
-        CHARACTERANIM_s animation;
+        ANIMLIST_s animation;
         memset(&animation, 0, sizeof(animation));
         animation.action_id = -1;
         animation.flags = 6;
@@ -1705,7 +1705,7 @@ static void CC_anim_start(NUFPAR *parser) {
                         ++index;
                     if (index < charconfig.character->field5_0x14 &&
                         charconfig.character->animations[index].name != NULL) {
-                        CHARACTERANIM_s *existing = &charconfig.character->animations[index];
+                        ANIMLIST_s *existing = &charconfig.character->animations[index];
                         existing->blend_in_time = animation.blend_in_time;
                         existing->blend_out_time = animation.blend_out_time;
                         existing->playback_rate = animation.playback_rate;
@@ -2763,7 +2763,7 @@ static i32 CharConfig(i32 character_id, char *directory, char *filename, VARIPTR
     }
     if (character->animations == NULL && arena != NULL && (arena_end != NULL)) {
         arena->addr = ALIGN(arena->addr, 4);
-        character->animations = static_cast<CHARACTERANIM_s *>(arena->void_ptr);
+        character->animations = static_cast<ANIMLIST_s *>(arena->void_ptr);
         charconfig.collect_animations = 1;
     }
     NUFPAR *parser = NuFParCreateMem("character", buffer, 0xffff);
@@ -2793,7 +2793,7 @@ static i32 CharConfig(i32 character_id, char *directory, char *filename, VARIPTR
     CharConfig_CalculateJumpStats(charconfig.runtime->second_jump_speed, charconfig.runtime->gravity,
                                   &charconfig.runtime->second_jump_duration, &charconfig.runtime->second_jump_height);
     if (charconfig.collect_animations) {
-        CHARACTERANIM_s *sentinel = &charconfig.character->animations[charconfig.animation_count];
+        ANIMLIST_s *sentinel = &charconfig.character->animations[charconfig.animation_count];
         charconfig.character->field5_0x14 = charconfig.animation_count;
         sentinel->name = NULL;
         sentinel->action_id = -1;
