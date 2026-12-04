@@ -228,8 +228,6 @@ struct HINT_s;
 
 extern "C" i16 id_LANDSPEEDER;
 
-// This alignment affects PodRaceAUpdate codegen even though the linked address is 32-byte aligned.
-
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 
 extern "C" {

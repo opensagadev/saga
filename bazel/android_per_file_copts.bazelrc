@@ -313,7 +313,9 @@ build:target --per_file_copt=^src/nu2api/nucore/nustring_c\.cpp$@-O3
 # ten-touch loop unrolling: -O3 reproduces both bodies above 99%.
 build:target --per_file_copt=^src/nu2api/nucore/android/NuInputDevice_android\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nucore/android/NuThread_android\.cpp$@-O3
+# bgPostRequest(V)'s stack realignment comes from SLP forcing alignment of its locals.
 build:target --per_file_copt=^src/nu2api/nucore/android/bgproc_android\.cpp$@-O2
+build:target --per_file_copt=^src/nu2api/nucore/android/bgproc_android\.cpp$@-ftree-vectorize
 build:target --per_file_copt=^src/nu2api/nucore/android/numemory_android\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nufile/nufile\.c$@-O2
 build:target --per_file_copt=^src/nu2api/nufile/nufile_android\.cpp$@-O3

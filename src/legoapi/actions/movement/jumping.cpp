@@ -163,8 +163,6 @@ struct PLAYERPACKET_s;
 
 // ---- Misc player/gameobject helpers relocated from doorstubs.cpp ----
 
-// This alignment affects PodRaceAUpdate codegen even though the linked address is 32-byte aligned.
-
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 
 extern AIACTIONDEF api_aiactiondefs[55];
