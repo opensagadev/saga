@@ -2109,17 +2109,18 @@ float GetHoverPosY(GameObject_s *obj) {
 }
 
 float GetVehicleHoverHeight(GameObject_s *object, float *separation_offset) {
-    LEVELDATA *level = WORLD->current_level;
     float height = object->hover_height_override;
     if (height == 1.0e9f) {
-        height = level->hover_height;
+        height = WORLD->current_level->hover_height;
         if (height == 0.0f) {
-            height = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->field_0x28;
-            if (object->id == id_SPEEDERBIKE && level == SPEEDERCHASEA_LDATA && disable_narrow_socks != 0) {
+            height = object->apiobj.character_data->game_character->field_0x28;
+            if (object->id == id_SPEEDERBIKE && WORLD->current_level == SPEEDERCHASEA_LDATA &&
+                disable_narrow_socks != 0) {
                 height *= 0.5f;
             }
         }
     }
+    LEVELDATA *level = WORLD->current_level;
 
     bool separate;
     if (level != SPEEDERCHASEA_LDATA) {
@@ -2130,8 +2131,8 @@ float GetVehicleHoverHeight(GameObject_s *object, float *separation_offset) {
                    (Player[1]->apiobj.player_controlled || Player[1]->character_context == 0x24);
     } else {
         separate = disable_narrow_socks == 0 && object->apiobj.field_0x27c != -1 && object->movement_spline == NULL &&
-                   Player[0] != NULL && Player[0]->takeover_source != NULL && Player[0]->id == id_SPEEDERBIKE &&
-                   Player[1] != NULL && Player[1]->takeover_source != NULL && Player[0]->id == Player[1]->id;
+                   Player[0] != NULL && Player[0]->field_0xcc0 != NULL && Player[0]->id == id_SPEEDERBIKE &&
+                   Player[1] != NULL && Player[1]->field_0xcc0 != NULL && Player[0]->id == Player[1]->id;
     }
     if (separate) {
         float combined_height = (Player[0]->apiobj.field_0x1e0 + Player[1]->apiobj.field_0x1e0) * 0.6f;
@@ -2150,26 +2151,29 @@ float GetVehicleHoverHeight(GameObject_s *object, float *separation_offset) {
         }
         float offset = blend * combined_height;
         float correction = 0.0f;
-        float adjusted_height = height - offset;
-        if (adjusted_height < offset) {
-            correction = offset - adjusted_height;
+        float lowered_height = height - offset;
+        if (lowered_height < offset) {
+            correction = offset - lowered_height;
         }
         if (Player[0] == object) {
-            adjusted_height = height + offset;
+            height += offset;
             if (separation_offset != NULL) {
                 *separation_offset = offset;
             }
-        } else if (separation_offset != NULL) {
-            *separation_offset = -offset;
+        } else {
+            if (separation_offset != NULL) {
+                *separation_offset = -offset;
+            }
+            height = lowered_height;
         }
-        height = adjusted_height + correction;
+        height += correction;
         level = WORLD->current_level;
     } else if (separation_offset != NULL) {
         *separation_offset = 0.0f;
     }
 
     i32 hoth_battle = 0;
-    if (level == HOTHBATTLEA_LDATA && (TerLayer[static_cast<i8>(object->apiobj.field_0x27f)].flags & 1) != 0) {
+    if (HOTHBATTLEA_LDATA == level && (TerLayer[static_cast<i8>(object->apiobj.field_0x27f)].flags & 1) != 0) {
         height = 0.0f;
         hoth_battle = 1;
     }
