@@ -155,7 +155,7 @@ static void Ledges_Reset(void *world_info, void *, void *progress_data) {
         }
         ledge->bounds_min.x = ledge->bounds_min.y = ledge->bounds_min.z = 999.0f;
         ledge->bounds_max.x = ledge->bounds_max.y = ledge->bounds_max.z = -999.0f;
-        NUVEC_ALIGNED16 point;
+        NUVEC point;
         NuVecRotateY(&point, &LedgePiece[ledge->type_index].start, ledge->y_rotation);
         if (point.x < ledge->bounds_min.x)
             ledge->bounds_min.x = point.x;
@@ -215,7 +215,7 @@ static void *Ledges_AllocateProgressData(VARIPTR *buffer, VARIPTR *end) {
 
 static void Ledges_Draw(void *world_info, void *, float) {
     WORLDINFO *world = static_cast<WORLDINFO *>(world_info);
-    NUMTX_ALIGNED16 matrix;
+    NUMTX matrix;
     if (world->ledges == NULL)
         return;
     for (i32 i = 0; i < world->ledge_count; ++i) {

@@ -929,7 +929,7 @@ void DrawStatusMiniKit(float x, float y, float z, float built_scale, float new_s
         i32 i = 0;
         do {
             HUBMINIKITPIECE_s &piece = pieces[i];
-            NUMTX_ALIGNED16 matrix = piece.matrix;
+            NUMTX matrix = piece.matrix;
             if (i >= currentminikit) {
                 NuMtxScale(&matrix, &new_size);
                 i32 piece_angle = 0x2000;

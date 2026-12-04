@@ -7345,7 +7345,7 @@ extern "C" void CreateColourPicker(void) {
 }
 
 extern "C" void RndrOSphere(NUVEC *centre, f32 radius, i32 colour, i32 segments, numtl_s *) {
-    NUMTX_ALIGNED32 matrix = global_camera.mtx;
+    NUMTX matrix = global_camera.mtx;
     matrix.m30 = centre->x;
     matrix.m31 = centre->y;
     matrix.m32 = centre->z;
@@ -7358,8 +7358,8 @@ extern "C" void RndrOSphere(NUVEC *centre, f32 radius, i32 colour, i32 segments,
     vertices[1].colour = colour;
     NuVecRotateZ(&vertices[1].position, &vertices[0].position, step);
     for (i32 i = 0; i < segments; ++i) {
-        NUVEC_ALIGNED16 start = vertices[0].position;
-        NUVEC_ALIGNED16 end = vertices[1].position;
+        NUVEC start = vertices[0].position;
+        NUVEC end = vertices[1].position;
         NuVecMtxTransform(&start, &start, &matrix);
         NuVecMtxTransform(&end, &end, &matrix);
         NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, vertices[0].colour);
@@ -7369,7 +7369,7 @@ extern "C" void RndrOSphere(NUVEC *centre, f32 radius, i32 colour, i32 segments,
 }
 
 extern "C" void RndrCircleXZ(NUVEC *centre, f32 radius, i32 colour, i32 segments) {
-    NUMTX_ALIGNED32 matrix = numtx_identity;
+    NUMTX matrix = numtx_identity;
     matrix.m30 = centre->x;
     matrix.m31 = centre->y;
     matrix.m32 = centre->z;
@@ -7382,8 +7382,8 @@ extern "C" void RndrCircleXZ(NUVEC *centre, f32 radius, i32 colour, i32 segments
     vertices[1].colour = colour;
     NuVecRotateY(&vertices[1].position, &vertices[0].position, step);
     for (i32 i = 0; i < segments; ++i) {
-        NUVEC_ALIGNED16 start = vertices[0].position;
-        NUVEC_ALIGNED16 end = vertices[1].position;
+        NUVEC start = vertices[0].position;
+        NUVEC end = vertices[1].position;
         NuVecMtxTransform(&start, &start, &matrix);
         NuVecMtxTransform(&end, &end, &matrix);
         NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, vertices[0].colour);
@@ -7394,14 +7394,14 @@ extern "C" void RndrCircleXZ(NUVEC *centre, f32 radius, i32 colour, i32 segments
 
 extern "C" void RndrOSquare(NUVEC *centre, f32 radius, i32 colour, numtl_s *) {
     f32 corners[4][2] = {{-1.0f, -1.0f}, {1.0f, -1.0f}, {1.0f, 1.0f}, {-1.0f, 1.0f}};
-    NUMTX_ALIGNED32 matrix = global_camera.mtx;
+    NUMTX matrix = global_camera.mtx;
     matrix.m31 = centre->y;
     matrix.m30 = centre->x;
     matrix.m32 = centre->z;
     for (i32 remaining = 4; remaining > 0; --remaining) {
         const i32 i = 4 - remaining;
-        NUVEC_ALIGNED16 start;
-        NUVEC_ALIGNED16 end;
+        NUVEC start;
+        NUVEC end;
         if (i == 0) {
             start = NUVEC{-radius, -radius, 0.0f};
             end = NUVEC{radius, -radius, 0.0f};

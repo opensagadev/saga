@@ -315,7 +315,7 @@ static void Asteroid_AddParts(GIZMOBLOWUP_s *blowup) {
         }
 
         NUANGVEC rotation = {qrand(), qrand(), qrand()};
-        NUMTX_ALIGNED16 matrix;
+        NUMTX matrix;
         NuMtxSetRotateXYZVU0(&matrix, &rotation);
         NuMtxTranslate(&matrix, &blowup->position);
 
@@ -325,7 +325,7 @@ static void Asteroid_AddParts(GIZMOBLOWUP_s *blowup) {
         velocity.z = static_cast<f32>(qrand()) * (1.0f / 65535.0f) * 3.0f + 2.0f;
         NuVecRotateY(&velocity, &velocity, qrand());
 
-        ADDPART_ALIGNED16 params = Default_ADDPART;
+        ADDPART_s params = Default_ADDPART;
         params.matrix = &matrix;
         params.velocity = &velocity;
         NUVEC centre;
@@ -869,7 +869,7 @@ void AsteroidChaseC_Update(WORLDINFO_s *) {
 
     mtxOrig = NuSpecialGetMtx(&finalAsteroid.special);
     if (mtxOrig != NULL) {
-        NUMTX_ALIGNED16 matrix = *mtxOrig;
+        NUMTX matrix = *mtxOrig;
         NUVEC position;
         NuMtxGetTranslation(&matrix, &position);
         NuMtxRotateY(&matrix, finalAsteroid.rotation_y);

@@ -31,7 +31,7 @@ i32 giztorpmachine_gizmotype_id;
 i32 PartDraw_Torp(PART_s *part) {
     i32 draw = PartDraw_Flickerer(part);
     if (draw != 0 && WORLD->lev_objs[0x7b].active != 0) {
-        NUMTX_ALIGNED16 matrix = part->transform;
+        NUMTX matrix = part->transform;
         NuMtxPreScaleU(&matrix, 0.1f * WORLD->giz_torp_machine_sys->scale);
         NuSpecialDrawAt(&WORLD->lev_objs[0x7b].special, &matrix);
     }
@@ -171,7 +171,7 @@ static void GizTorp_Draw(void *world_ptr, void *, float) {
     for (i32 index = 0; index < system->count; ++index) {
         GIZTORPMACHINE &machine = system->machines[index];
         if (machine.visible || editor_active != 0) {
-            NUMTX_ALIGNED16 matrix;
+            NUMTX matrix;
             NuMtxSetRotationY(&matrix, machine.y_rotation);
             NuMtxTranslate(&matrix, &machine.position);
             NuMtxPreScaleU(&matrix, system->scale);

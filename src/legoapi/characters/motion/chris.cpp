@@ -159,7 +159,7 @@ static inline void DrawSpaceJet(i32 player_index, i32 key_index, bool left) {
             if (DogDebKey[key_index] == -1) {
                 AddDebrisEffect(&DogDebKey[key_index], WORLD->debris_sys->entries[47].effect, 0.0f, 0.0f, 0.0f);
             } else {
-                NUMTX_ALIGNED16 matrix = {
+                NUMTX matrix = {
                     player->apiobj.field_0xb8.m00,  player->apiobj.field_0xb8.m01,  player->apiobj.field_0xb8.m02,
                     player->apiobj.field_0xb8.m03,  player->apiobj.field_0xb8.m20,  player->apiobj.field_0xb8.m21,
                     player->apiobj.field_0xb8.m22,  player->apiobj.field_0xb8.m23,  -player->apiobj.field_0xb8.m10,
@@ -225,6 +225,7 @@ DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 anakin_door_s *volatile AnakinC = NULL;
 
 static void MakeWingFormation(_vuv_s *start, _vuv_s *target, f32 duration, i32 mode) {
+    NUVEC4 offset = {-5.0f, 0.0f, 0.0f, 0.0f};
     spacelevel_s *space = WORLD->space_level;
     if (space == NULL)
         return;
@@ -259,8 +260,6 @@ static void MakeWingFormation(_vuv_s *start, _vuv_s *target, f32 duration, i32 m
     group->velocity.y *= speed;
     group->velocity.z *= speed;
     group->duration = duration;
-    // The retail vector temporaries use 16-byte aligned stack storage.
-    NUVEC4_ALIGNED16 offset = {-5.0f, 0.0f, 0.0f, 0.0f};
     i16 angle = static_cast<i16>(qrand());
     const i16 step = static_cast<i16>(qrand() / 21) + 0x2666;
     for (i32 index = 0; index < 5; ++index) {
@@ -279,7 +278,7 @@ static void MakeWingFormation(_vuv_s *start, _vuv_s *target, f32 duration, i32 m
 }
 
 static void StarFighterAlign(starfighter_s *fighter, _vuv_s *direction, f32 distance, i32 mode) {
-    NUVEC4_ALIGNED16 local, up;
+    NUVEC4 local, up;
     NuVecInvMtxRotate(reinterpret_cast<NUVEC *>(&local), reinterpret_cast<NUVEC *>(direction), &fighter->matrix);
     const i16 yaw = static_cast<i16>(NuAtan2D(local.x, local.z));
     fighter->yaw = yaw;
@@ -357,11 +356,8 @@ static void ResetSpaceLevel(WORLDINFO_s *world, spacelevel_s *space) {
         space->flight_groups[i].draw_target = 0;
     }
 
-    typedef f32 SpaceScaleVec4 __attribute__((vector_size(16)));
-    const SpaceScaleVec4 draw_scale = {4.0f, 4.0f, 4.0f, 1.0f};
-    *reinterpret_cast<SpaceScaleVec4 *>(&STARFIGHTERDRAWSCALE) = draw_scale;
-    const SpaceScaleVec4 space_scale = {-141.0f, -121.0f, -1034.0f, 1.0f};
-    *reinterpret_cast<SpaceScaleVec4 *>(&space->draw_scale) = space_scale;
+    STARFIGHTERDRAWSCALE = {4.0f, 4.0f, 4.0f, 1.0f};
+    space->draw_scale = {-141.0f, -121.0f, -1034.0f, 1.0f};
     if (world->current_level == DOGFIGHTA_LDATA) {
         space->actions = NULL;
     } else {
@@ -461,11 +457,11 @@ void ChrisAnakinCUpdate() {
 
         // The retail transform temporaries require a 16-byte-aligned stack.
         NUVEC *direction = &door->direction;
-        NUVEC_ALIGNED16 translation;
+        NUVEC translation;
         translation.x = direction->x * door->offset;
         translation.y = direction->y * door->offset;
         translation.z = direction->z * door->offset;
-        NUVEC_ALIGNED16 position;
+        NUVEC position;
         NuVecMtxTransform(&position, &translation, &door->original_matrix);
         memcpy(&door->matrix.m30, &position, sizeof(position));
         door->matrix.m33 = 1.0f;
@@ -535,7 +531,7 @@ void CalcSplinePoint(flightspline_s *spline, _vuv_s *result, float along) {
     const f32 fraction = scaled - index;
     _vuv_s first;
     _vuv_s last;
-    NUVEC4_ALIGNED16 direction;
+    NUVEC4 direction;
     _vuv_s *previous;
     if (!(index <= 0)) {
         // Retail retains the pre-clamp fraction and permits index == count;
@@ -687,7 +683,7 @@ static void FlightSpline_Draw(flightspline_s *spline, i32 line_colour, i32 up_co
 }
 
 static void DrawStarFighter(starfighter_s *starfighter) {
-    NUMTX_ALIGNED16 matrices[2];
+    NUMTX matrices[2];
     NUMTX &scaled_special_matrix = matrices[0];
     NUMTX &scaled_model_matrix = matrices[1];
     if (starfighter->model_id >= 0) {
@@ -764,11 +760,11 @@ static void DrawSpaceLevel(spacelevel_s *space) {
 
 static i32 ProcessStarFighter(starfighter_s *fighter, quickboltinfo *info) {
 
-    NUVEC4_ALIGNED16 parent_position;
-    NUVEC4_ALIGNED16 direction;
+    NUVEC4 parent_position;
+    NUVEC4 direction;
 
-    NUVEC_ALIGNED16 local;
-    NUMTX_ALIGNED16 aim_matrix;
+    NUVEC local;
+    NUMTX aim_matrix;
     if (Player[0] != NULL && Player[0]->sock_position.distance > 435.0f)
         MissileDist = 2.0f;
     if (fighter->hit_count != 0) {
@@ -778,7 +774,7 @@ static i32 ProcessStarFighter(starfighter_s *fighter, quickboltinfo *info) {
             --fighter->health;
         --fighter->hit_count;
         if (fighter->health == 0) {
-            NUVEC_ALIGNED16 impulse;
+            NUVEC impulse;
             fighter->death_timer =
                 (fighter->spline != NULL && static_cast<u32>(fighter->spline->id - 84) < 2) ? 1.0f : 2.0f;
             if (!(fighter->parent == NULL)) {
@@ -969,7 +965,7 @@ static i32 ProcessStarFighter(starfighter_s *fighter, quickboltinfo *info) {
     if (info == NULL)
         return 1;
     {
-        NUVEC_ALIGNED16 offset;
+        NUVEC offset;
         NUVEC *target_position, *target_velocity;
         switch (fighter->target_id) {
             case -1:
@@ -1302,14 +1298,14 @@ void SpaceResetAudioPoint() {
 }
 
 void SpaceRumbleProcess() {
-    NUVEC_ALIGNED16 origin;
+    NUVEC origin;
     if (Player[0] != NULL && Player[0]->apiobj.player_controlled) {
         origin = Player[0]->apiobj.position;
     } else if (Player[1] != NULL) {
         origin = Player[1]->apiobj.position;
     }
 
-    NUMTX_ALIGNED16 matrix;
+    NUMTX matrix;
     NuMtxSetRotationY(&matrix, 0x2000);
     NuMtxRotateZ(&matrix, 0x2000);
 
@@ -1382,9 +1378,9 @@ void SpaceRumbleProcess() {
 }
 
 static void ProcessSpaceLevel(spacelevel_s *space) {
-    NUVEC4_ALIGNED16 formation_start, formation_target;
-    NUVEC4_ALIGNED16 passing_start, passing_target;
-    NUVEC4_ALIGNED16 direction;
+    NUVEC4 formation_start, formation_target;
+    NUVEC4 passing_start, passing_target;
+    NUVEC4 direction;
     space->door_elapsed = space->door_countdown;
     space->door_countdown += FRAMETIME * space->normalized_speed;
     space->door_time += FRAMETIME;
@@ -1890,11 +1886,15 @@ static i32 CollideBoltStarFighter(BOLT_s *bolt, starfighter_s *fighter, _vuv_s *
 i32 ChrisExtraBoltCollision(BOLT_s *bolt, nuvec_s *points) {
     if (WORLD->has_level_specific_data != 0 && WORLD->space_level != NULL && (bolt->flags & 3) != 0) {
         spacelevel_s *space = WORLD->space_level;
-        // Only the xyz parts of these aligned vectors are filled; the collision test ignores w.
-        NUVEC4_ALIGNED16 velocity;
-        NUVEC4_ALIGNED16 position;
-        *reinterpret_cast<NUVEC *>(&position) = points[1];
-        *reinterpret_cast<NUVEC *>(&velocity) = bolt->velocity;
+        // Only the xyz parts of these vectors are filled; the collision test ignores w.
+        NUVEC4 velocity;
+        NUVEC4 position;
+        position.x = points[1].x;
+        position.y = points[1].y;
+        position.z = points[1].z;
+        velocity.x = bolt->velocity.x;
+        velocity.y = bolt->velocity.y;
+        velocity.z = bolt->velocity.z;
         for (i32 i = 0; i < 8; ++i) {
             if (space->flight_groups[i].active == 0)
                 continue;

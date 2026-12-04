@@ -588,7 +588,7 @@ static void LocatorFunction_Blaster(instNUGCUTSCENE_s *, NUGCUTLOCATORSYS_s *, i
         return;
     }
     // Retail realigns the frame (and esp,-16) for this matrix.
-    NUMTX_ALIGNED16 matrix;
+    NUMTX matrix;
     NuGCutLocatorCalcMtx(locator, frame, &matrix, &time);
     if ((locator->flags & 4) != 0) {
         NuMtxPreTranslate(&matrix, &locator->pivot);
@@ -607,7 +607,7 @@ static void CutScene_EvalCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
         object = static_cast<GameObject_s *>(instance->character_model);
     }
     i32 visible;
-    NUMTX_ALIGNED32 matrix;
+    NUMTX matrix;
     NuGCutCharAnimProcess(character, frame, &matrix, &visible, NULL, NULL, NULL, NULL, NULL);
     if (static_cast<i8>(cutscene_instance->flags_88) < 0) {
         NuMtxMul(&matrix, &matrix, &cutscene_instance->matrix);
@@ -661,7 +661,7 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
     CHARACTERDATA *character_data = &apicharsys->char_data[character_id];
     GAMECHARACTERDATA *game_data = static_cast<GAMECHARACTERDATA *>(character_data->field11_0x24);
     // Retail realigns this frame with `and esp, -32` for the world matrix.
-    NUMTX_ALIGNED32 world_matrix;
+    NUMTX world_matrix;
     u32 animation_index;
     f32 animation_rate;
     f32 blend_time;

@@ -637,7 +637,7 @@ void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 offset
             if (!NuSpecialExistsFn(&type->alternate_specials[i]))
                 continue;
             for (i32 j = 0; j < type->field_0xfa; ++j) {
-                NUMTX_ALIGNED16 matrix;
+                NUMTX matrix;
                 NuMtxSetIdentity(&matrix);
                 *reinterpret_cast<NUVEC *>(&matrix.m30) = *position;
                 NUVEC velocity = v010;
@@ -1204,7 +1204,7 @@ void GizmoBlowupBurstDraw(void *world_ptr, void *, float) {
         GIZMOBLOWUPTYPE_s *type = type_instances->type;
         GIZMOBLOWUP_s *next_type_instances = type_instances;
         if (type != NULL) {
-            NUMTX_ALIGNED16 animated_matrix;
+            NUMTX animated_matrix;
             GIZMOBLOWUP_s *blowup = type_instances;
             for (i32 instance_index = 0; instance_index < type->instance_count; ++instance_index, ++blowup) {
                 if ((blowup->draw_flags & GIZMOBLOWUP_DRAW_PROJECT_ONLY) != 0) {
@@ -1232,7 +1232,7 @@ void GizmoBlowupBurstDraw(void *world_ptr, void *, float) {
 
                 nuhspecial_s *animated_special = &type->animated_special;
                 nuinstanim_s *animation = NuSpecialGetInstAnim(animated_special);
-                NUMTX_ALIGNED16 draw_matrix;
+                NUMTX draw_matrix;
                 if (animation == NULL || (blowup->state_flags & GIZMOBLOWUP_STATE_REPEAT_ANIMATION) == 0) {
                     i32 drawn = NuSpecialDrawAt(animated_special, &blowup->transform);
                     blowup->visibility_flags =
@@ -1330,7 +1330,7 @@ void GizmoBlowupBurstDraw(void *world_ptr, void *, float) {
 void GizmoBlowupDraw(void *world_ptr, void *, float) {
     WORLDINFO_s *world = static_cast<WORLDINFO_s *>(world_ptr);
     GIZMOBLOWUP_s *blowup = world->gizmo_blowups;
-    NUMTX_ALIGNED16 matrix;
+    NUMTX matrix;
     for (i32 index = 0; index < world->gizmo_blowup_count; ++index, ++blowup) {
         if ((blowup->visibility_flags & 0x40) != 0) {
             i32 drawn = NuSpecialDrawAt(&blowup->type->animated_special, &blowup->transform);

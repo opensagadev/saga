@@ -775,8 +775,8 @@ void MechSystems::Display(ThingRenderData *) {
 
 void MoveToMarker::Render() {
     NUVEC draw_position = {position.x, position.y, position.z};
-    NUMTX_ALIGNED16 ping_matrix;
-    NUMTX_ALIGNED16 text_matrix;
+    NUMTX ping_matrix;
+    NUMTX text_matrix;
     if (temporary_target) {
         MechSystems *systems = MechSystems::Get();
         if (systems->location_ping_material != NULL) {
@@ -920,7 +920,7 @@ void MechSystems::RenderCurrentPlayerHighlight() {
         NUVEC position = player->apiobj.position;
         position.y = GameShadow(player, &position, 2.0f, -1) + 0.001f;
 
-        NUMTX_ALIGNED16 matrix;
+        NUMTX matrix;
         NuMtxSetRotationY(&matrix, 0);
         NuMtxRotateX(&matrix, 0x4000);
         NuMtxScale(&matrix, &scale);

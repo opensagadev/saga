@@ -214,7 +214,7 @@ void Tag_DrawIcon_Batman(GameObject_s *object) {
         return;
     }
 
-    ADDGAMEMSG_ALIGNED16 message = AddGameMsg_Default;
+    ADDGAMEMSG message = AddGameMsg_Default;
     const f32 pulse_alpha = (game_pulse * 0.2f + 0.8f) * 128.0f;
     const u8 index = static_cast<u8>(object->apiobj.field_0x27c);
     u8 red;
@@ -231,7 +231,7 @@ void Tag_DrawIcon_Batman(GameObject_s *object) {
     }
     const u8 alpha = static_cast<u8>(static_cast<i32>(pulse_alpha * object->pause_context_state));
 
-    NUVEC_ALIGNED16 position;
+    NUVEC position;
     position.y = object->character_top * object->apiobj.field_0xa8;
     position.x = object->apiobj.upper_position.x;
     position.z = object->apiobj.upper_position.z;

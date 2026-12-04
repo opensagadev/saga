@@ -298,7 +298,7 @@ static void Grapples_DrawList(WORLDINFO *world, GRAPPLE *grapples, i32 grapple_c
     f32 distance_squared;
     NURND_VERTEX3D vertices[2];
     GameObject_s *nearest_player = NULL;
-    NUMTX_ALIGNED16 matrix;
+    NUMTX matrix;
     if (!(grapples != NULL && world != NULL)) {
         return;
     }

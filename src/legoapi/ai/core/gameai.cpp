@@ -540,7 +540,7 @@ static void GlobalCharacterRender(NUVEC *position, i16 angle, i32 character, i32
                 angle = NuAngAdd(angle, 0x8000);
                 NUVEC scale;
                 scale.x = scale.y = scale.z = CDataList[character].model_scale;
-                NUMTX_ALIGNED16 matrix;
+                NUMTX matrix;
                 NuMtxSetScale(&matrix, &scale);
                 NuMtxTranslate(&matrix, position);
                 NuMtxPreRotateY(&matrix, angle);

@@ -3611,7 +3611,7 @@ static void edrtlRndrLine3d(nuvtx_tc1_s *vertices, numtl_s *, numtx_s *matrix) {
     NUMTX *transform;
     NUVEC start;
     NUVEC end;
-    NUMTX_ALIGNED16 aligned;
+    NUMTX aligned;
 
     start = vertices[0].position;
     end = vertices[1].position;

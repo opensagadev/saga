@@ -226,7 +226,7 @@ static void Technos_Draw(void *world_ptr, void *, float) {
             continue;
         }
 
-        NUMTX_ALIGNED16 matrix;
+        NUMTX matrix;
         if (TechnoSys.active_effect_id != -1) {
             NuMtxSetTranslation(&matrix, &TechnoSys.idle_offset);
             NuMtxRotateY(&matrix, techno->y_rotation);

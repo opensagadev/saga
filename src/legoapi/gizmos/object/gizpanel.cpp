@@ -491,7 +491,7 @@ static void GizPanel_Draw(void *world_ptr, void *, float) {
                 break;
         }
 
-        NUMTX_ALIGNED16 base_matrix;
+        NUMTX base_matrix;
         NuMtxSetRotationY(&base_matrix, panel.y_rotation);
         NuMtxTranslate(&base_matrix, &panel.position);
         if ((panel.flags & GIZPANEL_FLAG_HIDE_BASE) == 0 && models.base != -1 &&

@@ -549,7 +549,7 @@ void Customiser_Draw3D(CUSTOMISER *customiser) {
                 layer_mask &= ~(1u << runtime->cape_layer);
         }
         // The reference's preview matrix lives in a 16-byte-aligned frame.
-        NUMTX_ALIGNED16 matrix;
+        NUMTX matrix;
         NuMtxSetRotationY(&matrix, CustomiseYRot[side] + 0x8000);
         NuMtxTranslate(&matrix, &CustomisePos[side]);
         if (GameDrawCharacterModel(model, &customiser->animation_packets[side], &matrix, NULL, NULL,
@@ -1220,7 +1220,7 @@ void CustomiserMenu_Update(MENU_s *) {
                     }
                     Customiser_SetNameAndIcon(customiser, side);
                     NUVEC debris_position = {0.0f, 0.21f, 0.0f};
-                    NUMTX_ALIGNED16 matrix;
+                    NUMTX matrix;
                     const u16 tilt_z = static_cast<u16>(CustomiseTiltZ[side]) / 2u;
                     const i32 z = static_cast<i32>(NuTrigTable[tilt_z] * 910.0f);
                     const f32 cz = NuTrigTable[((z + 0x4000) >> 1) & 0x7fff], sz = NuTrigTable[(z >> 1) & 0x7fff];

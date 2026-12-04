@@ -321,7 +321,7 @@ static i32 *GizSpinner_GetBestBoltTarget(GIZMOSET *, float *, NUVEC *result_posi
 }
 
 static void GizSpinner_Draw(void *world_ptr, void *, float) {
-    NUMTX_ALIGNED16 reflection_matrix;
+    NUMTX reflection_matrix;
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
     if (world->spinners == NULL || world->current_level->max_spinners == 0) {
         return;
@@ -395,7 +395,7 @@ void GizSpinner_SetVisibility(GIZMO *gizmo, i32 visible) {
         if (spinner->platform_id == -1) {
             i32 instance = NuSpecialGetInstanceix(&spinner->special);
             FindPlatInst(instance);
-            NUMTX_ALIGNED16 matrix;
+            NUMTX matrix;
             NuMtxSetIdentity(&matrix);
             NuMtxSetRotationY(&matrix, 0);
             NuMtxRotateY(&matrix, spinner->rotation);
@@ -736,7 +736,7 @@ void GizSpinners_InitTerrain(WORLDINFO_s *world) {
         if ((world->spinners[index].flags & GIZSPINNER_FLAG_VALID) != 0) {
             i32 instance = NuSpecialGetInstanceix(&world->spinners[index].special);
             FindPlatInst(instance);
-            NUMTX_ALIGNED16 matrix;
+            NUMTX matrix;
             NuMtxSetIdentity(&matrix);
             NuMtxSetRotationY(&matrix, 0);
             NuMtxRotateY(&matrix, world->spinners[index].rotation);

@@ -34,7 +34,7 @@ void Detonators_Draw() {
             continue;
         }
 
-        NUMTX_ALIGNED16 matrix;
+        NUMTX matrix;
         NuMtxSetRotationY(&matrix, detonator.rotation_y);
         NuMtxRotateZ(&matrix, detonator.rotation_z);
         NuMtxRotateX(&matrix, detonator.rotation_x);

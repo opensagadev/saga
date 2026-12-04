@@ -198,7 +198,7 @@ static void TightRopes_Draw(void *world_info, void *, float) {
         return;
     }
 
-    NUMTX_ALIGNED16 matrix;
+    NUMTX matrix;
     NUVEC *positions[64];
     f32 distances[64];
     NURND_VERTEX3D vertices[66];

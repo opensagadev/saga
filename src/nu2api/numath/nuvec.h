@@ -29,8 +29,6 @@ typedef struct nuvec_s {
 NUVEC *makenuvec(f32 x, f32 y, f32 z);
 #endif
 
-typedef NUVEC NUVEC_ALIGNED16 __attribute__((aligned(16)));
-
 /// @relatesalso nuvec_s
 /// @brief The vector `(0, 0, 0)`.
 extern NUVEC v000;

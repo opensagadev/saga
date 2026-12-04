@@ -1311,7 +1311,7 @@ void SpecialMiniKits_Draw(WORLDINFO_s *world) {
 
     SPECIALMINIKIT_s *item = world->special_minikits->items;
     for (i32 index = 0; index < world->special_minikits->count; ++index, ++item) {
-        NUMTX_ALIGNED16 matrix;
+        NUMTX matrix;
         NUVEC *position;
 
         if ((item->flags & 0x20) != 0) {

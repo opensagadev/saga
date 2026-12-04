@@ -9630,11 +9630,11 @@ extern "C" {
 
         if (effect->time_group != 4) {
             // Retail realigns the frame (and esp,-16) and keeps both vectors 16-byte aligned.
-            NUVEC_ALIGNED16 clipped_position;
+            NUVEC clipped_position;
             clipped_position.x = position->x;
             clipped_position.y = position->y;
             clipped_position.z = position->z;
-            NUVEC_ALIGNED16 extent;
+            NUVEC extent;
             extent.x = extent.y = extent.z = 1.0f;
             if (NuCameraClipTestExtentsAxisAligned(&clipped_position, &extent, effect->clip_extent) == 0) {
                 return;
@@ -9912,7 +9912,7 @@ extern "C" {
 
     void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation,
                                            i16 y_rotation, NUMTX *particle_orientation) {
-        NUMTX_ALIGNED16 orientation;
+        NUMTX orientation;
         NuMtxSetIdentity(&orientation);
         NuMtxRotateZInline(&orientation, z_rotation);
         NuMtxRotateYInline(&orientation, y_rotation);
@@ -9922,7 +9922,7 @@ extern "C" {
 
     void AddVariableShotDebrisEffectMtx(i32 effect, NUVEC *position, i32 count, i16 z_rotation, i16 y_rotation,
                                         NUMTX *particle_orientation) {
-        NUMTX_ALIGNED16 orientation;
+        NUMTX orientation;
         NuMtxSetIdentity(&orientation);
         NuMtxRotateZInline(&orientation, z_rotation);
         NuMtxRotateYInline(&orientation, y_rotation);
@@ -11130,7 +11130,7 @@ extern "C" {
                 if (effect->native_data == NULL)
                     continue;
             }
-            NUMTX_ALIGNED16 matrix;
+            NUMTX matrix;
             NUVEC position;
             if (key != NULL) {
                 i32 assigned = 0;
@@ -18276,8 +18276,8 @@ void DrawWallSpline(float height) {
 }
 
 NUVEC TerrainSkin(PLATSKININFO *info, nuvec_s *position, float weight, i32 mode) {
-    NUVEC4_ALIGNED16 point;
-    NUMTX_ALIGNED16 matrix;
+    NUVEC4 point;
+    NUMTX matrix;
     if (mode != 1) {
         if (weight < 0.0f)
             weight = position->z / info->scale;
@@ -18434,7 +18434,7 @@ void SkinPlatform(terrsitu_s *terrain_group, unsigned char *buffer, PLATSKININFO
 }
 
 NUVEC TerrainStaticMtx(PLATSKININFO *info, nuvec_s *position, i32) {
-    NUVEC4_ALIGNED16 point;
+    NUVEC4 point;
     point.x = position->x;
     point.y = position->y;
     point.z = position->z;

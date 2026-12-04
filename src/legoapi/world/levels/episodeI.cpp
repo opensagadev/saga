@@ -262,7 +262,7 @@ static void PodRaceSnipersUpdate(void) {
                 temp_yrot = NuAtan2D(direction.x, direction.z);
                 temp_xrot = NuAtan2D(-direction.y, distance);
                 // Retail uses an aligned matrix local in its realigned stack frame.
-                NUMTX_ALIGNED16 mtx;
+                NUMTX mtx;
                 NuMtxSetRotationX(&mtx, (u16)temp_xrot);
                 NuMtxRotateY(&mtx, (u16)temp_yrot);
                 Bolt_Add(NULL, &PodRace_snipers[i].prev, &mtx, bolttype, 0);
@@ -446,7 +446,7 @@ static void RacePodAlign(racepod_s *pod, _vuv_s *direction, float blend, i32 mod
 // Client: present, unacknowledged mines report every overlapping vehicle.
 static void UpdatePodRaceMines(void) {
     GameObject_s *minesarr[64];
-    NUVEC_ALIGNED16 delta;
+    NUVEC delta;
     i32 minecount = 0;
 
     // The shared pool contains 64 canonical GameObject records.
@@ -1081,7 +1081,7 @@ void PodRaceA_AlwaysUpdate(WORLDINFO_s *world) {
 
 void PodRaceADraw(WORLDINFO_s *world) {
     // Retail realigns the stack for this 16-byte aligned matrix local.
-    NUMTX_ALIGNED16 mtx;
+    NUMTX mtx;
     if (netclient == 0) {
         if (NuSpecialExistsFn(&minesys) != 0) {
             MINESYS_s *mines = &minesys;

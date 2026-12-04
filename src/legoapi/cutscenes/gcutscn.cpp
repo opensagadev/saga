@@ -280,11 +280,6 @@ extern "C" {
 
 
 extern "C" {
-    // Aligned four-float row used for retail's movaps matrix copies.
-    typedef f32 LocatorMtxRow __attribute__((vector_size(16)));
-} // extern "C"
-
-extern "C" {
     i32 g_NuSoundMaxVoicesPerSample = 3;
     f32 AUDIOFADELEVEL = 1.0f;
     i32 gcutSoundMusVol = 30;
@@ -2132,7 +2127,7 @@ void NuGCutRigidCalcMtx(NUGCUTRIGID_s *rigid, float frame, numtx_s *mtx) {
         nuanimtime_s time;
         NUVEC translation;
         // The reference aligns its stack to 16 bytes and places this vector at esp+0x50.
-        NUVEC_ALIGNED16 scale;
+        NUVEC scale;
         NUANGVEC angles;
         NuAnimData2CalcTime(animation, frame, &time);
 
@@ -2206,7 +2201,7 @@ static void instNuGCutRigidSysEnd(instNUGCUTSCENE_s *instance, float frame) {
             continue;
         }
 
-        NUMTX_ALIGNED16 matrix;
+        NUMTX matrix;
         NuGCutRigidCalcMtx(rigid, frame, &matrix);
         if (instance->use_matrix) {
             NuMtxMul(&matrix, &matrix, &instance->matrix);
@@ -2925,12 +2920,7 @@ extern "C" {
                 if (parent_mtx != NULL) {
                     NuMtxMul(&locator_mtx, &locator_mtx, parent_mtx);
                 }
-                const LocatorMtxRow *rows = reinterpret_cast<const LocatorMtxRow *>(&locator_mtx);
-                LocatorMtxRow *vfx_rows = reinterpret_cast<LocatorMtxRow *>(&vfx_matrix.matrix);
-                vfx_rows[0] = rows[0];
-                vfx_rows[1] = rows[1];
-                vfx_rows[2] = rows[2];
-                vfx_rows[3] = rows[3];
+                vfx_matrix.matrix = locator_mtx;
                 if (inst_locator->effect_handle >= 0 && UpdateLocatorVfxFn != NULL) {
                     UpdateLocatorVfxFn(inst_locator->effect_handle, &vfx_matrix);
                 } else {
@@ -2969,7 +2959,7 @@ static void instNuGCutRigidSysRender(instNUGCUTSCENE_s *instance, float frame, i
             continue;
         }
 
-        NUMTX_ALIGNED16 matrix;
+        NUMTX matrix;
         NuGCutRigidCalcMtx(rigid, frame, &matrix);
         if (instance->use_matrix) {
             NuMtxMul(&matrix, &matrix, &instance->matrix);
@@ -3026,7 +3016,7 @@ static void instNuGCutRigidSysUpdate(instNUGCUTSCENE_s *instance, float frame, i
             continue;
         }
 
-        NUMTX_ALIGNED16 matrix;
+        NUMTX matrix;
         NuGCutRigidCalcMtx(rigid, frame, &matrix);
         if (instance->use_matrix) {
             NuMtxMul(&matrix, &matrix, &instance->matrix);

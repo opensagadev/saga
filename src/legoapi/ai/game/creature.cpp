@@ -3495,10 +3495,10 @@ void ConfigureComplexShadow(GameObject_s *object) {
 
 i32 GameDrawCharacterModel(CHARACTERMODEL_s *model, ANIMPACKET_s *animation, NUMTX *matrix, NUMTX *secondary_matrix,
                            NUMTX *reflection_matrix, NUMTX *auxiliary_matrix, GameObject_s *object, u32 flags) {
-    NUMTX_ALIGNED32 special_matrix;
-    NUMTX_ALIGNED32 scaled_matrix;
-    NUMTX_ALIGNED32 scaled_reflection;
-    NUMTX_ALIGNED32 output_matrices[256];
+    NUMTX special_matrix;
+    NUMTX scaled_matrix;
+    NUMTX scaled_reflection;
+    NUMTX output_matrices[256];
     i32 drag_bomb = 0;
     if (object != NULL && object->id == id_DRAGBOMB && Cheat_IsOn(5) && WORLD->lev_objs[0x135].active) {
         ResetShadowMapRendering();

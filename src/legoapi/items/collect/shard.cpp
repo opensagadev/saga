@@ -92,7 +92,7 @@ static void *Shards_AllocateProgressData(VARIPTR *start, VARIPTR *end) {
 }
 
 static void Shards_Draw(void *context, void *, float) {
-    NUMTX_ALIGNED16 matrix;
+    NUMTX matrix;
     WORLDINFO *world = static_cast<WORLDINFO *>(context);
     SHARD *shard = static_cast<SHARD *>(world->shards);
     if (shard == NULL)

@@ -368,7 +368,7 @@ i32 FadeLoop_UsingObj() {
 void FadeLoop_DrawObj(float alpha) {
     if (FadeLoop_ObjScene != NULL && NuSpecialExistsFn(&FadeLoop_ObjHSpecial)) {
         NUVEC scale = {0.125f, 0.125f, 0.125f};
-        NUMTX_ALIGNED16 matrix;
+        NUMTX matrix;
         NuMtxSetScale(&matrix, &scale);
         matrix.m32 = 1.0f;
         NuSpecialDrawAtAlpha(&FadeLoop_ObjHSpecial, &matrix, alpha);
@@ -512,7 +512,7 @@ void BackDrop_Draw(float alpha, i32 flags) {
             continue;
         }
         // Retail realigns the frame (and esp,-16) for this matrix.
-        NUMTX_ALIGNED16 mtx = *NuSpecialGetDrawMtx(special);
+        NUMTX mtx = *NuSpecialGetDrawMtx(special);
         NuSpecialDrawAtAlpha(special, &mtx, alpha);
         f32 x = mtx.m30;
         f32 y = mtx.m31;
@@ -645,7 +645,7 @@ void DrawParallax(nuhspecial_s *special) {
 
     const f32 uniform_scale = pNuCam->far_clip * 0.1f * 0.5f;
     NUVEC scale = {uniform_scale, uniform_scale, uniform_scale};
-    NUMTX_ALIGNED16 matrix;
+    NUMTX matrix;
     NuMtxSetScale(&matrix, &scale);
     matrix.m30 = pNuCam->mtx.m30;
     matrix.m31 = pNuCam->mtx.m31;
