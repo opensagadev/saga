@@ -1505,7 +1505,9 @@ static void eduiFntPrintClipEx(void *font, i32 x, i32 y, i32 alignment, i32 clip
 }
 
 extern "C" {
-    static void eduiRenderGraphLine(nugraph_s *graph, i32 x, i32 y, i32 width, i32 height, u32 colour) {
+    // TODO: retail keeps this out of line, but no natural source shape found yet stops GCC from inlining
+    // it into both callers (its estimated cost is ~35, under max-inline-insns-auto=40).
+    __attribute__((noinline)) static void eduiRenderGraphLine(nugraph_s *graph, i32 x, i32 y, i32 width, i32 height, u32 colour) {
         i32 previous_y = height - static_cast<i32>(height * graph->y[0]);
         i32 previous_x = 0;
         f32 fraction = 0.0f;
