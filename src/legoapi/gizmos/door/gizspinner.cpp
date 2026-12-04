@@ -796,9 +796,9 @@ i32 GizSpinner_GetState(GIZSPINNER_s *spinner) {
     return state;
 }
 
-int GizSpinner_Update(GIZSPINNER_s *spinner) {
+void GizSpinner_Update(GIZSPINNER_s *spinner) {
     if (spinner == NULL || spinner->anim_set == NULL) {
-        return 0;
+        return;
     }
 
     const u32 old_flags = spinner->state_flags;
@@ -935,7 +935,6 @@ int GizSpinner_Update(GIZSPINNER_s *spinner) {
 
     spinner->room_index = -1;
     spinner->field_70 = GameAnimSet_GetCompletionRatio(spinner->anim_set);
-    return 0;
 }
 
 void GizSpinners_Update(void *world_ptr, void *, float) {

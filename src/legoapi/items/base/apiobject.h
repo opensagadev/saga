@@ -279,10 +279,7 @@ typedef struct AIPACKET_s {
     f32 movement_parameter;                      // 0x1c0
     u8 pad_1c4[0x1c8 - 0x1c4];
     AIPATHINFO fallback_path_info; // 0x1c8
-    union {
-        u32 frame_flags; // 0x1e0
-        NUVEC *movement_look_target;
-    };
+    NUVEC *movement_look_target; // 0x1e0
     union {
         u8 movement_flags; // 0x1e4
         u8 field_0x1e4;
@@ -482,7 +479,8 @@ typedef struct APIOBJECT_s {
             union {
                 u8 flags_high;
                 struct {
-                    u8 : 1;
+                    // Set by the SetAIOverrideControl script action.
+                    u8 ai_override_control : 1;
                     u8 force_los_visible : 1;
                     u8 skip_los_raycast : 1;
                     u8 : 1;
@@ -572,10 +570,7 @@ typedef struct APIOBJECT_s {
     u8 field_0x289; // 0x289
     u16 surface_effect_count;
     u16 surface_effect_id;
-    union {
-        u16 movement_request_flags;
-        u16 collision_priority;
-    };
+    u16 collision_priority;
     u16 resolved_collision_priority;
     u16 reserved_0x292;
     union {
@@ -927,12 +922,7 @@ typedef struct GameObject_s {
     void *suit;             // 0x0cac
     void *batarang;         // 0x0cb0
     TORPEDOPACKET *torpedo; // 0x0cb4
-    union {
-        GameObject_s *collision_target;
-        GIZMOBLOWUP_s *attack_blowup_target;
-        PART_s *attack_part_target;
-        void *attack_gizmo_target;
-    };
+    void *attack_target; // object, blow-up, part or gizmo the attack is aimed at
     u32 field_0xcbc;
     GameObject_s *field_0xcc0; // 0x0cc0
     GameObject_s *takeover_source;
@@ -966,12 +956,7 @@ typedef struct GameObject_s {
     f32 timer_d50;
     f32 quick_shoot_timer; // 0x0d54
     f32 torpedo_fire_cooldown;
-    union {
-        i32 pause_input_state; // 0x0d5c, cleared when entering pause
-        f32 timer_d5c;
-        f32 hud_icon_timer; // countdown controlling the portrait blink during death/drop transitions
-        f32 tag_state;      // PLAYERPACKET_s + 0x6a8, tag/input transition state
-    };
+    f32 hud_icon_timer; // 0x0d5c, countdown controlling the portrait blink during death/drop transitions
     f32 targeted_flash; // 0x0d60 .. 0x0d64
     f32 jump_variant_timer;               // 0x0d64
     f32 jump_chain_timer;                 // 0x0d68
@@ -1352,11 +1337,7 @@ typedef struct GameObject_s {
     f32 field_0x1008; // 0x1008
     f32 spawn_protection_timer;
     f32 collision_y_scale; // 0x1010
-    union {
-        u8 pad_1014[4];
-        u32 field_0x1014;
-        f32 timer_1014;
-    };
+    f32 timer_1014;
     f32 field_0x1018; // 0x1018
     f32 field_0x101c; // 0x101c
     f32 field_0x1020; // 0x1020
@@ -1418,11 +1399,7 @@ typedef struct GameObject_s {
     u8 route_search_index;
     u8 pad_1096[2];
     u32 field_0x1098;
-    union {
-        u32 field_0x109c; // 0x109c
-        f32 special_move_timer;
-        f32 special_move_progress;
-    };
+    f32 special_move_timer; // 0x109c
     AIPATHNODE_s *special_move_node; // 0x10a0
     NUVEC special_move_look_position;
     void *opponent;              // 0x10b0
@@ -1608,7 +1585,7 @@ DECOMP_ASSERT(offsetof(GameObject_s, joint_matrices) == 0x7f4, "GameObject joint
 DECOMP_ASSERT(offsetof(GameObject_s, vehicle_orientation) == 0xbf4, "GameObject vehicle orientation offset");
 DECOMP_ASSERT(offsetof(GameObject_s, active_trigger_set) == 0x10e0, "GameObject active trigger-set offset");
 DECOMP_ASSERT(offsetof(GameObject_s, field_0xcc0) == 0xcc0, "GameObject linked object offset");
-DECOMP_ASSERT(offsetof(GameObject_s, field_0x1014) == 0x1014, "GameObject AI override reset field offset");
+DECOMP_ASSERT(offsetof(GameObject_s, timer_1014) == 0x1014, "GameObject timer 0x1014 offset");
 DECOMP_ASSERT(offsetof(GameObject_s, force_part) == 0xca8, "GameObject force_part offset");
 DECOMP_ASSERT(offsetof(GameObject_s, force_throw_target) == 0xd00, "GameObject Force throw target offset");
 DECOMP_ASSERT(offsetof(GameObject_s, airborne_collision_target) == 0xd10,
@@ -1621,7 +1598,7 @@ DECOMP_ASSERT(offsetof(GameObject_s, use_action_frames) == 0xf0d, "GameObject us
 DECOMP_ASSERT(offsetof(GameObject_s, use_action_parameter) == 0xf10, "GameObject use-action parameter offset");
 DECOMP_ASSERT(offsetof(GameObject_s, force_use_volume) == 0xd94, "GameObject force volume offset");
 DECOMP_ASSERT(offsetof(GameObject_s, incoming_part) == 0xca0, "GameObject incoming part offset");
-DECOMP_ASSERT(offsetof(GameObject_s, collision_target) == 0xcb8, "GameObject collision target offset");
+DECOMP_ASSERT(offsetof(GameObject_s, attack_target) == 0xcb8, "GameObject attack target offset");
 DECOMP_ASSERT(offsetof(GameObject_s, block_attacker) == 0xce8, "GameObject block attacker offset");
 DECOMP_ASSERT(offsetof(GameObject_s, incoming_bolt) == 0xcf4, "GameObject incoming bolt offset");
 DECOMP_ASSERT(offsetof(GameObject_s, block_cooldown) == 0xdd8, "GameObject block cooldown offset");
@@ -1661,7 +1638,7 @@ DECOMP_ASSERT(offsetof(GameObject_s, platform_separation_timer) == 0xdc4,
               "GameObject platform separation timer offset");
 DECOMP_ASSERT(offsetof(GameObject_s, post_terrain_speed) == 0xdf4, "GameObject post-terrain speed offset");
 DECOMP_ASSERT(offsetof(GameObject_s, delayed_turn_timer) == 0xd40, "GameObject delayed turn timer offset");
-DECOMP_ASSERT(offsetof(GameObject_s, pause_input_state) == 0xd5c, "GameObject pause input state offset");
+DECOMP_ASSERT(offsetof(GameObject_s, hud_icon_timer) == 0xd5c, "GameObject HUD icon timer offset");
 DECOMP_ASSERT(offsetof(GameObject_s, input_toggle_hold_time) == 0xda4, "GameObject toggle hold time offset");
 DECOMP_ASSERT(offsetof(GameObject_s, flicker_time) == 0x1024, "GameObject flicker time offset");
 DECOMP_ASSERT(offsetof(GameObject_s, nearby_floor_distance) == 0xda0, "GameObject nearby-floor offset");

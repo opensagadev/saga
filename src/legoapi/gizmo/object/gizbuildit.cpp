@@ -88,8 +88,8 @@ namespace {
 
         for (i32 i = 0; i < 8; i++) {
             GameObject_s *player = Player[i];
-            if (player != NULL && (static_cast<i8>(player->apiobj.field_0x1f8) < 0) &&
-                (player->build_context == LEGOCONTEXT_BUILDIT) && player->field_0x788 == buildit) {
+            if (player != NULL && player->apiobj.player_controlled && player->build_context == LEGOCONTEXT_BUILDIT &&
+                player->field_0x788 == buildit) {
                 return player;
             }
         }
@@ -806,7 +806,7 @@ static void GizBuildIts_LateUpdate(void *world_ptr, void *data, float) {
         gizhopsfxwait -= FRAMETIME;
     }
 
-    NUVEC displacement, reward_direction, finish_position, axis, centre, target;
+    NUVEC displacement, reward_direction, finish_position, axis, centre;
     NUMTX matrix;
     GIZBUILDIT_s *current = buildit_sys->buildits;
     for (i32 index = 0; index < buildit_sys->count; ++index, ++current) {
@@ -943,45 +943,42 @@ static void GizBuildIts_LateUpdate(void *world_ptr, void *data, float) {
     } while (0)
 
             if (automatic_build) {
-                if (GizBuildit_AutoBuildPosFn != NULL) {
-                    u16 facing;
-                    if (GizBuildit_AutoBuildPosFn(world, &buildit.start_position, &centre, &facing) != 0) {
-                        f32 radius;
-                        u16 angle;
-                        u16 angle_step;
-                        if (buildit.step_timer <= 4.5f) {
-                            const f32 phase = ((4.5f - buildit.step_timer) / 4.5f) * 16384.0f + 32768.0f;
-                            const f32 progress = 1.0f + NU_SIN_LUT(phase + 16384.0f);
-                            angle = static_cast<i32>(static_cast<f32>(static_cast<i32>(facing) - 0x4000) +
-                                                     (((5.0f * progress) * 360.0f) * 65536.0f) / 360.0f);
-                            angle_step =
-                                static_cast<i32>(NuFdiv(65536.0f, static_cast<f32>(buildit.anim_object_count)));
-                            radius = 0.5f - progress * 0.3f;
+                u16 facing;
+                if (GizBuildit_AutoBuildPosFn != NULL &&
+                    GizBuildit_AutoBuildPosFn(world, &buildit.start_position, &centre, &facing) != 0) {
+                    f32 radius;
+                    u16 angle;
+                    u16 angle_step;
+                    if (buildit.step_timer > 4.5f) {
+                        radius = 0.5f;
+                        angle = facing - 0x4000;
+                        angle_step = static_cast<i32>(NuFdiv(65536.0f, static_cast<f32>(buildit.anim_object_count)));
+                    } else {
+                        const f32 phase = ((4.5f - buildit.step_timer) / 4.5f) * 16384.0f + 32768.0f;
+                        const f32 progress = 1.0f + NU_SIN_LUT(phase + 16384.0f);
+                        angle = static_cast<i32>(static_cast<f32>(static_cast<i32>(facing) - 0x4000) +
+                                                 (((5.0f * progress) * 360.0f) * 65536.0f) / 360.0f);
+                        angle_step = static_cast<i32>(NuFdiv(65536.0f, static_cast<f32>(buildit.anim_object_count)));
+                        radius = 0.5f - progress * 0.3f;
+                    }
+                    for (i32 piece_index = buildit.anim_object_count - 1; piece_index >= buildit.built_object_count;
+                         --piece_index) {
+                        angle += angle_step;
+                        NUVEC target = centre;
+                        target.x += radius * NU_COS_LUT(angle);
+                        target.z += radius * NU_SIN_LUT(angle);
+                        GAMEANIMOBJ_s *orbit_piece = buildit.anim_objects[piece_index];
+                        NUVEC *position = NuSpecialGetDrawPos(&orbit_piece->special);
+                        target.x = SeekValF(position->x, target.x, 6.0f);
+                        target.y = SeekValF(position->y, target.y, 6.0f);
+                        target.z = SeekValF(position->z, target.z, 6.0f);
+                        if (buildit.linked_buildit != NULL) {
+                            GIZBUILDITANIMDATA_s *piece_data =
+                                static_cast<GIZBUILDITANIMDATA_s *>(buildit.anim_objects[piece_index]->object_data);
+                            *NUMTX_GET_ROW_VEC(&piece_data->draw_mtx, 3) = target;
                         } else {
-                            angle_step =
-                                static_cast<i32>(NuFdiv(65536.0f, static_cast<f32>(buildit.anim_object_count)));
-                            radius = 0.5f;
-                            angle = facing - 0x4000;
-                        }
-                        for (i32 piece_index = buildit.anim_object_count - 1; piece_index >= buildit.built_object_count;
-                             --piece_index) {
-                            angle += angle_step;
-                            target = centre;
-                            target.x += radius * NU_COS_LUT(angle);
-                            target.z += radius * NU_SIN_LUT(angle);
-                            GAMEANIMOBJ_s *orbit_piece = buildit.anim_objects[piece_index];
-                            NUVEC *position = NuSpecialGetDrawPos(&orbit_piece->special);
-                            target.x = SeekValF(position->x, target.x, 6.0f);
-                            target.y = SeekValF(position->y, target.y, 6.0f);
-                            target.z = SeekValF(position->z, target.z, 6.0f);
-                            if (buildit.linked_buildit != NULL) {
-                                GIZBUILDITANIMDATA_s *piece_data =
-                                    static_cast<GIZBUILDITANIMDATA_s *>(buildit.anim_objects[piece_index]->object_data);
-                                *NUMTX_GET_ROW_VEC(&piece_data->draw_mtx, 3) = target;
-                            } else {
-                                NuSpecialSetDrawPos(&buildit.anim_objects[piece_index]->special, &target);
-                                NuSpecialUpdate(&buildit.anim_objects[piece_index]->special);
-                            }
+                            NuSpecialSetDrawPos(&buildit.anim_objects[piece_index]->special, &target);
+                            NuSpecialUpdate(&buildit.anim_objects[piece_index]->special);
                         }
                     }
                 }
