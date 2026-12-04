@@ -266,27 +266,27 @@ void PushCode(GameObject_s *object, i32 allow_push) {
                 object->landing_followup = 1;
             else if ((object->pad_gamepad->buttons_pressed & GAMEPAD_ACTION) != 0)
                 object->landing_followup = 3;
-            if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL &&
-                AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0) == NULL)
-                goto maintain;
-            object->context_animation_timer -= FRAMETIME;
-            if (object->context_animation_timer <= 0.0f) {
-                if (object->landing_followup == 1) {
-                    StartJump(object, 9);
-                    object->airborne_action_timer = 1.2f;
-                    object->apiobj.movement_facing_angle += 0x8000;
-                    object->apiobj.facing_angle = object->apiobj.movement_facing_angle;
-                    object->apiobj.field_0x276 = object->apiobj.movement_facing_angle;
-                    PlayGruntSfx(object);
-                } else if (!(object->landing_followup == 3 && LEGOACT_LUNGE != -1 &&
-                             object->apiobj.character_model->model_data_b[LEGOACT_LUNGE] != NULL))
-                    StartEndOfJump(object);
-                else {
-                    object->apiobj.movement_facing_angle += 0x8000;
-                    object->apiobj.facing_angle = object->apiobj.movement_facing_angle;
-                    object->apiobj.field_0x276 = object->apiobj.movement_facing_angle;
-                    StartLunge(object, 1.0f, 0.0f);
-                    PlayGruntSfx(object);
+            if (object->apiobj.character_model->model_data_b[object->context_animation] == NULL ||
+                AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0) != NULL) {
+                object->context_animation_timer -= FRAMETIME;
+                if (object->context_animation_timer <= 0.0f) {
+                    if (object->landing_followup == 1) {
+                        StartJump(object, 9);
+                        object->airborne_action_timer = 1.2f;
+                        object->apiobj.movement_facing_angle += 0x8000;
+                        object->apiobj.facing_angle = object->apiobj.movement_facing_angle;
+                        object->apiobj.field_0x276 = object->apiobj.movement_facing_angle;
+                        PlayGruntSfx(object);
+                    } else if (!(object->landing_followup == 3 && LEGOACT_LUNGE != -1 &&
+                                 object->apiobj.character_model->model_data_b[LEGOACT_LUNGE] != NULL))
+                        StartEndOfJump(object);
+                    else {
+                        object->apiobj.movement_facing_angle += 0x8000;
+                        object->apiobj.facing_angle = object->apiobj.movement_facing_angle;
+                        object->apiobj.field_0x276 = object->apiobj.movement_facing_angle;
+                        StartLunge(object, 1.0f, 0.0f);
+                        PlayGruntSfx(object);
+                    }
                 }
             }
         } else {
@@ -303,100 +303,87 @@ void PushCode(GameObject_s *object, i32 allow_push) {
             object->character_context == -1 &&
             (allow_push == 0 ||
              (LEGOACT_PUSH != -1 && object->apiobj.character_model->model_data_b[LEGOACT_PUSH] != NULL))) {
-            if (!(object->field_0xdc4 >= 0.25f))
-                goto maintain;
-            if ((static_cast<u32>(surface) - 30) < 2 || object->spinner_pushing) {
-                GIZSPINNER_s *spinner = NULL;
-                if (LEGOCONTEXT_PUSHSPINNER != -1)
-                    spinner = GizSpinner_Find(WORLD, &object->apiobj.collision_position, 1);
-                if (spinner != NULL) {
-                    if (((spinner->flags & 8) == 0 || ShadowMode != 0) && spinner->room_index == -1 &&
-                        spinner->field_0x090 <= 0.0f) {
-                        // A spinner can only be attached to one party member.
-                        const i32 spinner_context = LEGOCONTEXT_PUSHSPINNER;
-                        bool occupied = false;
-                        for (i32 player_index = 0; player_index < 8; ++player_index) {
-                            if (Player[player_index] != NULL && Player[player_index] != object &&
-                                Player[player_index]->character_context == spinner_context &&
-                                Player[player_index]->field_0x788 == spinner) {
-                                occupied = true;
-                                break;
+            if (object->field_0xdc4 >= 0.25f) {
+                if ((static_cast<u32>(surface) - 30) < 2 || object->spinner_pushing) {
+                    GIZSPINNER_s *spinner = NULL;
+                    if (LEGOCONTEXT_PUSHSPINNER != -1)
+                        spinner = GizSpinner_Find(WORLD, &object->apiobj.collision_position, 1);
+                    if (spinner != NULL) {
+                        if (((spinner->flags & 8) == 0 || ShadowMode != 0) && spinner->room_index == -1 &&
+                            spinner->field_0x090 <= 0.0f) {
+                            // A spinner can only be attached to one party member.
+                            const i32 spinner_context = LEGOCONTEXT_PUSHSPINNER;
+                            bool occupied = false;
+                            for (i32 player_index = 0; player_index < 8; ++player_index) {
+                                if (Player[player_index] != NULL && Player[player_index] != object &&
+                                    Player[player_index]->character_context == spinner_context &&
+                                    Player[player_index]->field_0x788 == spinner) {
+                                    occupied = true;
+                                    break;
+                                }
+                            }
+                            if (!occupied) {
+                                object->field_0x788 = spinner;
+                                object->field_0x7a6 = static_cast<u8>(surface);
+                                object->character_context = spinner_context;
+                                FastWeaponIn(object, 0);
+                                AlertSurroundingCreatures(object, &object->apiobj.collision_position);
                             }
                         }
-                        if (!occupied) {
-                            object->field_0x788 = spinner;
+                    } else if (LEGOCONTEXT_PUSHOBSTACLE != -1 && CanPushObstaclesFn != NULL &&
+                               CanPushObstaclesFn(object) != 0) {
+                        f32 distance;
+                        GIZOBSTACLE_s *obstacle = GizObstacle_FindNearest(
+                            WORLD->giz_obstacle_sys, &object->apiobj.collision_position, object, &distance, 7);
+                        if (obstacle != NULL && distance < 6.25f) {
+                            object->field_0x758 = 0.75f;
+                            object->field_0x788 = obstacle;
                             object->field_0x7a6 = static_cast<u8>(surface);
-                            object->character_context = spinner_context;
+                            object->character_context = LEGOCONTEXT_PUSHOBSTACLE;
                             FastWeaponIn(object, 0);
+                            GameCam_Blend(NULL, 0.5f, 0.0f, 1);
                             AlertSurroundingCreatures(object, &object->apiobj.collision_position);
                         }
                     }
-                } else if (LEGOCONTEXT_PUSHOBSTACLE != -1 && CanPushObstaclesFn != NULL &&
-                           CanPushObstaclesFn(object) != 0) {
-                    f32 distance;
-                    GIZOBSTACLE_s *obstacle = GizObstacle_FindNearest(
-                        WORLD->giz_obstacle_sys, &object->apiobj.collision_position, object, &distance, 7);
-                    if (obstacle != NULL && distance < 6.25f) {
-                        object->field_0x758 = 0.75f;
-                        object->field_0x788 = obstacle;
-                        object->field_0x7a6 = static_cast<u8>(surface);
-                        object->character_context = LEGOCONTEXT_PUSHOBSTACLE;
-                        FastWeaponIn(object, 0);
-                        GameCam_Blend(NULL, 0.5f, 0.0f, 1);
-                        AlertSurroundingCreatures(object, &object->apiobj.collision_position);
-                    }
+                } else if (object->apiobj.supporting_platform_id == -1 && object->field_0xdc4 >= saved_push_timer) {
+                    object->character_context = LEGOCONTEXT_PUSH;
+                } else {
+                    object->character_context = LEGOCONTEXT_PUSH;
                 }
-            } else if (object->apiobj.supporting_platform_id == -1 && object->field_0xdc4 >= saved_push_timer) {
-                object->character_context = LEGOCONTEXT_PUSH;
-            } else {
-                object->character_context = LEGOCONTEXT_PUSH;
+                if (object->character_context != -1) {
+                    object->context_animation = LEGOACT_PUSH;
+                    SetPushAngle(object);
+                }
             }
-            if (object->character_context != -1) {
-                object->context_animation = LEGOACT_PUSH;
-                SetPushAngle(object);
-            }
-            goto maintain;
-        }
-        {
+        } else {
             const bool jump_nine = LEGOCONTEXT_JUMP != -1 && object->character_context == LEGOCONTEXT_JUMP &&
                                    object->action_movement_state == 9;
             GAMECHARACTERDATA_s *character = object->apiobj.character_data->game_character;
-            if ((character->flags_090 & 0x8000000) == 0 || LEGOCONTEXT_WALLJUMPWAIT == -1 ||
-                object->apiobj.supporting_platform_id != -1)
-                goto maintain;
-            if (static_cast<u32>(surface) <= 31 && (TerSurface[surface].flags & 0x10581) != 0)
-                goto maintain;
-            if (object->pad_gamepad->input_magnitude != character->run_speed && !jump_nine)
-                goto maintain;
-            if (!pushing)
-                goto maintain;
-            i32 difference = angle_difference < 0 ? -angle_difference : angle_difference;
-            if (difference <= 0x6aaa ||
-                !(object->apiobj.horizontal_velocity_magnitude > (character->run_speed + character->walk_speed) * 0.5f))
-                goto maintain;
-            if (object->apiobj.field_0x27d != 0 ||
-                !(object->apiobj.collision_min.y - object->apiobj.field_0x218 > 0.15f))
-                goto maintain;
-            if (LEGOCONTEXT_JUMP == -1 || object->character_context != LEGOCONTEXT_JUMP)
-                goto maintain;
-            if (object->action_movement_state == 0) {
-                if (object->jump_sequence > 1)
-                    goto maintain;
-            } else if (object->action_movement_state != 9)
-                goto maintain;
-            if (!(object->apiobj.velocity.y > -1.25f) || !(object->context_animation_timer >= 0.25f))
-                goto maintain;
-            object->character_context = LEGOCONTEXT_WALLJUMPWAIT;
-            ResetAnimPacket(&object->apiobj.anim_packet, -1);
-            object->context_animation = LEGOACT_WALLJUMP_WAIT;
-            f32 duration = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 0);
-            object->landing_followup = 0;
-            object->context_animation_timer = duration > 0.0f ? duration : 0.3f;
-            object->apiobj.movement_facing_angle = wall_angle;
-            object->apiobj.velocity = v000;
+            if ((character->flags_090 & 0x8000000) != 0 && LEGOCONTEXT_WALLJUMPWAIT != -1 &&
+                object->apiobj.supporting_platform_id == -1 &&
+                !(static_cast<u32>(surface) <= 31 && (TerSurface[surface].flags & 0x10581) != 0) &&
+                (object->pad_gamepad->input_magnitude == character->run_speed || jump_nine) && pushing) {
+                i32 difference = angle_difference < 0 ? -angle_difference : angle_difference;
+                if (difference > 0x6aaa &&
+                    object->apiobj.horizontal_velocity_magnitude > (character->run_speed + character->walk_speed) * 0.5f &&
+                    object->apiobj.field_0x27d == 0 &&
+                    object->apiobj.collision_min.y - object->apiobj.field_0x218 > 0.15f &&
+                    LEGOCONTEXT_JUMP != -1 && object->character_context == LEGOCONTEXT_JUMP &&
+                    (object->action_movement_state == 0 ? object->jump_sequence <= 1
+                                                        : object->action_movement_state == 9) &&
+                    object->apiobj.velocity.y > -1.25f && object->context_animation_timer >= 0.25f) {
+                    object->character_context = LEGOCONTEXT_WALLJUMPWAIT;
+                    ResetAnimPacket(&object->apiobj.anim_packet, -1);
+                    object->context_animation = LEGOACT_WALLJUMP_WAIT;
+                    f32 duration = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 0);
+                    object->landing_followup = 0;
+                    object->context_animation_timer = duration > 0.0f ? duration : 0.3f;
+                    object->apiobj.movement_facing_angle = wall_angle;
+                    object->apiobj.velocity = v000;
+                }
+            }
         }
     }
-maintain:
     if (LEGOCONTEXT_PUSHOBSTACLE != -1 && object->character_context == LEGOCONTEXT_PUSHOBSTACLE) {
         GAMEPAD_s *pad = object->pad_gamepad;
         if ((pad->buttons_pressed & GAMEPAD_JUMP) != 0) {
@@ -410,6 +397,7 @@ maintain:
             i32 difference = RotDiff(input_angle, object->takeover_start_angle);
             if (difference < 0)
                 difference = -difference;
+            bool moved = true;
             i32 forward;
             if (difference < 0x31c7) {
                 object->field_0x758 = 0.75f;
@@ -421,24 +409,26 @@ maintain:
                 forward = object->field_0x7a6 != 0x1e;
             } else {
                 object->context_animation = LEGOACT_SUPERPUSH_IDLE;
-                goto finalize;
+                moved = false;
             }
-            GIZOBSTACLE_s *obstacle = static_cast<GIZOBSTACLE_s *>(object->field_0x788);
-            i32 stopped, moving;
-            if (forward) {
-                stopped = obstacle->anim_set->state == 2;
-                moving = obstacle->anim_set->state != 2;
-                GizObstacle_SetPushControlled(obstacle, object, 1.0f);
-            } else {
-                stopped = obstacle->anim_set->state == 0;
-                moving = obstacle->anim_set->state != 0;
-                GizObstacle_SetPushControlled(obstacle, object, -1.0f);
-            }
-            if (stopped && ParticlesPerSecond(3.0f, FRAMETIME) > 0) {
-                NewBuzzFrames(object->pad_gamepad->pad, 1, 0);
-            } else if (moving != 0) {
-                f32 strength = QRAND_FLOAT() * 0.3f;
-                NewRumble(object->pad_gamepad->pad, strength, 0);
+            if (moved) {
+                GIZOBSTACLE_s *obstacle = static_cast<GIZOBSTACLE_s *>(object->field_0x788);
+                i32 stopped, moving;
+                if (forward) {
+                    stopped = obstacle->anim_set->state == 2;
+                    moving = obstacle->anim_set->state != 2;
+                    GizObstacle_SetPushControlled(obstacle, object, 1.0f);
+                } else {
+                    stopped = obstacle->anim_set->state == 0;
+                    moving = obstacle->anim_set->state != 0;
+                    GizObstacle_SetPushControlled(obstacle, object, -1.0f);
+                }
+                if (stopped && ParticlesPerSecond(3.0f, FRAMETIME) > 0) {
+                    NewBuzzFrames(object->pad_gamepad->pad, 1, 0);
+                } else if (moving != 0) {
+                    f32 strength = QRAND_FLOAT() * 0.3f;
+                    NewRumble(object->pad_gamepad->pad, strength, 0);
+                }
             }
         } else {
             object->context_animation = LEGOACT_SUPERPUSH_IDLE;
@@ -480,7 +470,6 @@ maintain:
             } else object->character_context = -1;
         }
     }
-finalize:
     if (saved_context != object->character_context && (CInfo[object->character_context].flags & 0x2000) != 0) {
         FastWeaponIn(object, 0);
         if (LEGOCONTEXT_WALLJUMPWAIT != -1 && object->character_context == LEGOCONTEXT_WALLJUMPWAIT)
