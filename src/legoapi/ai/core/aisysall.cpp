@@ -6497,25 +6497,24 @@ extern "C" {
 
 }
 
+static bool creatureEditor_IsCurrentScript(char *name) {
+    CreatureEditorRecord *creature = creatureEditor_Current();
+    return creature != nullptr && NuStrICmp(creature->script_name, name) == 0;
+}
+
 static void creatureEditor_cbSelectScript(eduimenu_s *parent, eduiitem_s *, unsigned int) {
     eduimenu_s *menu = eduiMenuCreate(220, 70, 240, 250, ed_fnt, creatureEditor_cbCancelMenu, "Select Script");
     if (menu == nullptr)
         return;
-    for (i32 index = 0;; ++index) {
-        char *name = AIScriptNameFromIx(aieditor->ai_system, index);
-        if (name == nullptr)
-            break;
+    char *name;
+    for (i32 index = 0; (name = AIScriptNameFromIx(aieditor->ai_system, index)) != nullptr; ++index) {
         if (NuStrICmp(name, "Level") == 0)
             continue;
-        CreatureEditorRecord *creature = creatureEditor_Current();
-        if (!(creature != nullptr && NuStrICmp(creature->script_name, name) == 0)) {
-            eduiMenuAddItem(menu, eduiItemCheckCreate(index, attr, 0, 1, creatureEditor_cbSetScript, name));
-            eduiMenuAttach(parent, menu);
-        } else {
-            eduiMenuAddItem(menu, eduiItemCheckCreate(index, attr, 1, 1, creatureEditor_cbSetScript, name));
+        const i32 selected = creatureEditor_IsCurrentScript(name) ? 1 : 0;
+        eduiMenuAddItem(menu, eduiItemCheckCreate(index, attr, selected, 1, creatureEditor_cbSetScript, name));
+        if (selected)
             menu->selected = edui_last_item;
-            eduiMenuAttach(parent, menu);
-        }
+        eduiMenuAttach(parent, menu);
     }
 }
 
