@@ -4668,7 +4668,7 @@ static void PunchCode(GameObject_s *object, i32 pressed, i32 held, i32 require_t
             if (SpecialMove_GetFlags(object->field_0x7a7, 8) != 0) {
                 if (object->force_target != NULL) {
                     SetFlicker(object->force_target, 0.4f);
-                    if (static_cast<i8>(object->force_target->apiobj.flags_low) < 0) {
+                    if (object->force_target->apiobj.player_controlled) {
                         TakeHitRumble(object, 0.7f);
                     }
                 }
@@ -5989,7 +5989,7 @@ static void ForceCode(GameObject_s *object, i32 pressed, i32 held, i32 released)
     } else if ((object->apiobj.flags_low & 0x80) != 0)
         GizForce_FindBestForceTarget(WORLD->giz_force_sys, object);
     GIZFORCE_s *force = object->gizforce_target;
-    if (force != NULL && (static_cast<signed char>(object->apiobj.flags_low) < 0) && ((object->field_0xe22 & 2) == 0) &&
+    if (force != NULL && object->apiobj.player_controlled && ((object->field_0xe22 & 2) == 0) &&
         (object->apiobj.field_0x27d != 0)) {
         GAMEANIMOBJ_s *target_object = object->gizforce_target_object;
         object->field_0xe22 |= 2;
@@ -7548,7 +7548,7 @@ static i32 ShootCode(GameObject_s *object, i32 pressed, i32 special_pressed, i32
     }
 
     if (object->can_use_weapon && pressed != 0 && (CInfo[object->character_context].flags & 0x20) == 0) {
-        if (static_cast<i8>(object->apiobj.flags_low) < 0) {
+        if (object->apiobj.player_controlled) {
             if ((object->character_context == 6 || object->character_context == 7) &&
                 (object->apiobj.character_data->game_character->flags_094[1] & 0x10) != 0)
                 return 0;
@@ -8257,7 +8257,7 @@ static void ZapCode(GameObject_s *object, i32 pressed, i32 retract_weapon) {
                     continue;
                 }
                 if (ZapTarget(candidate) == 0 &&
-                    !(static_cast<i8>(object->apiobj.flags_low) < 0 &&
+                    !(object->apiobj.player_controlled &&
                       (candidate->apiobj.field_0x1f8 & 0x1001) == 0x1001 && candidate->apiobj.field_0x287 == 0 &&
                       candidate->character_context != 0x17 &&
                       (((object->apiobj.character_data->model_flags & 0x40) != 0 &&
@@ -8329,7 +8329,7 @@ static void ZapCode(GameObject_s *object, i32 pressed, i32 retract_weapon) {
                 AddGameDebris(WORLD->debris_sys, object->id == id_R2Q5 ? 1 : 3, &hit_position);
 
                 i32 deactivated;
-                if (static_cast<i8>(object->apiobj.flags_low) < 0 && Cheat_IsOn(0x26) != 0 &&
+                if (object->apiobj.player_controlled && Cheat_IsOn(0x26) != 0 &&
                     (target->apiobj.character_data->model_flags & 0x10) != 0) {
                     objhitobj_noimpactsfx = 1;
                     if (ObjHitObj(object, target, -1, 0x401, 0, 1) == 2) {
@@ -12116,7 +12116,7 @@ void Move_POD(GameObject_s *object) {
     }
     if (WORLD->area != NULL && (WORLD->area == PODRACE_ADATA || WORLD->area == PODSPRINT_ADATA))
         CatchUpCode(object, 0.025f, 3.0f, 0);
-    if (static_cast<i8>(object->apiobj.flags_low) < 0)
+    if (object->apiobj.player_controlled)
         ForceCode(object, 0, 0, 0);
     PodCollisionCode(object);
 
@@ -12130,7 +12130,7 @@ void Move_POD(GameObject_s *object) {
         else
             PlaySfxByIdAndSetPitch(sound, &object->apiobj.collision_position, 0.7f);
     } else {
-        if (static_cast<i8>(object->apiobj.flags_low) < 0) {
+        if (object->apiobj.player_controlled) {
             if (WORLD->area != NULL && WORLD->area == PODRACE_ADATA) {
                 f32 steering = -fabsf(NuTrigTable[static_cast<u16>(object->pad_gamepad->input_angle / 2)]) *
                                (object->pad_gamepad->input_magnitude - 6.0f) / 96.0f;
