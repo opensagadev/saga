@@ -948,8 +948,11 @@ i32 Shop_UpdateHint(HINT_s *hint) {
         player && NuVecXZDistSqr(&player->apiobj.position, &HubShopPos, NULL) < 1.0f) {
         if (hint->control_mode_ids[0] == 0x5ea) {
             for (i32 i = 0; i < ShopCollection.count_y && i < 100; ++i) {
-                if (CollectIDUnlocked(ShopCollection.list[i].id) && !Collection_Got(ShopCollection.list[i].id) &&
-                    Game.coins >= static_cast<u32>(ShopCollection.list[i].field3_0x4))
+                if (!CollectIDUnlocked(ShopCollection.list[i].id))
+                    continue;
+                if (Collection_Got(ShopCollection.list[i].id))
+                    continue;
+                if (Game.coins >= static_cast<u32>(ShopCollection.list[i].field3_0x4))
                     return 1;
             }
         } else if (hint->control_mode_ids[0] == 0x5eb) {
@@ -962,12 +965,13 @@ i32 Shop_UpdateHint(HINT_s *hint) {
             }
         } else if (hint->control_mode_ids[0] == 0x5ec) {
             if (SHOPGOLDBRICKS > 0) {
+                const u32 coins = Game.coins;
                 shopitem_s *item = BrickItems;
                 i32 time_required = 0;
                 for (i32 i = 0; i != SHOPGOLDBRICKS; ++i, time_required += 3600, ++item) {
                     if (!(static_cast<u64>((&Game.shop_gold_brick_purchased_bits)[i >> 5]) >> (i & 31) & 1) &&
                         !(static_cast<f32>(time_required) > Game.gameplay_seconds) &&
-                        Game.coins >= static_cast<u32>(item->price))
+                        coins >= static_cast<u32>(item->price))
                         return 1;
                 }
             }
