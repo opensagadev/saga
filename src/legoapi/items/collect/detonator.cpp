@@ -172,7 +172,7 @@ void Detonator_MoveCode(GameObject_s *object) {
                 return;
             }
             object->field_0x7a3 = 1;
-            if (object->character_context == 0x49) {
+            if (object->character_context != 0x48) {
                 DETONATOR_s *detonator = static_cast<DETONATOR_s *>(object->field_0x788);
                 if (detonator != NULL) {
                     detonator->active = 0;

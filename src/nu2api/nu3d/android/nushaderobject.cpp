@@ -444,21 +444,21 @@ extern "C" void NuShaderObjectGLSLProbeSemantics(NUSHADEROBJECT *shader) {
             parameter.array_size = array_size;
             parameter.element_count *= array_size;
         } else if (type == GL_SAMPLER_2D) {
-            i32 lightmap_unit = -1;
+            i32 lightmap_unit;
             if (NuStrCmp(uniformName, "_lightmap0") == 0) {
                 lightmap_unit = 0;
             } else if (NuStrCmp(uniformName, "_lightmap1") == 0) {
                 lightmap_unit = 1;
             } else if (NuStrCmp(uniformName, "_lightmap2") == 0) {
                 lightmap_unit = 2;
+            } else {
+                continue;
             }
-            if (lightmap_unit >= 0) {
-                const GLint location = glGetUniformLocation(shader->glsl.program, uniformName);
-                glUseProgram(shader->glsl.program);
-                glUniform1i(location, lightmap_unit);
-                glUseProgram(0);
-                g_boundShader = 0;
-            }
+            const GLint location = glGetUniformLocation(shader->glsl.program, uniformName);
+            glUseProgram(shader->glsl.program);
+            glUniform1i(location, lightmap_unit);
+            glUseProgram(0);
+            g_boundShader = 0;
         }
     }
 
