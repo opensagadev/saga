@@ -1618,7 +1618,7 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
     }
 
     object->apiobj.last_safe_position = object->apiobj.position;
-    object->ai_update_position = object->apiobj.position;
+    object->saved_position = object->apiobj.position;
     if ((object->apiobj.character_data->model_flags & 0x20000000) != 0 &&
         object->apiobj.character_model->model_data_b[0x41] != NULL) {
         object->context_animation_timer = 1000000000.0f;

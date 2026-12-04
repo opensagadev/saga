@@ -1387,15 +1387,7 @@ typedef struct GameObject_s {
     void (*move_override)(GameObject_s *); // 0x10bc
     u32 field_0x10c0;
     f32 ai_elapsed_time; // 0x10c4, accumulated until the next AI update
-    union {
-        NUVEC ai_update_position;
-        NUVEC saved_position; // 0x10c8
-        struct {
-            f32 field_0x10c8;
-            f32 field_0x10cc;
-            f32 field_0x10d0;
-        };
-    };
+    NUVEC saved_position;                  // 0x10c8
     f32 vertical_velocity;                 // 0x10d4
     GIZFORCE_s *gizforce_target;           // 0x10d8
     GAMEANIMOBJ_s *gizforce_target_object; // 0x10dc

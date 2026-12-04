@@ -5198,7 +5198,7 @@ static i32 Action_SnapToSockPosition(AISYS *, AISCRIPTPROCESS *processor, AIPACK
             object->apiobj.start_position = position;
             object->apiobj.respawn_position = position;
             object->apiobj.last_safe_position = position;
-            object->ai_update_position = position;
+            object->saved_position = position;
             object->apiobj.velocity = v000;
             InitSurfaceInfo(object);
             SetObjOnSurface(object, 0);
@@ -8888,7 +8888,7 @@ static i32 Action_CreateSplineCreatures(AISYS_s *system, AISCRIPTPROCESS_s *proc
             object->apiobj.start_position = position;
             GameObjectOrigin(object);
             object->apiobj.last_safe_position = object->apiobj.position;
-            object->ai_update_position = object->apiobj.position;
+            object->saved_position = object->apiobj.position;
         }
         if (rider != NULL)
             TakeOverGameObject(rider, object, 0, 1);

@@ -544,7 +544,7 @@ void ManageGameObjects() {
                         if (WORLD->current_level == PODSPRINTA_LDATA)
                             other = GetOtherActivePlayer(object);
                         if (other != NULL) {
-                            object->ai_update_position = object->apiobj.position = object->apiobj.start_position =
+                            object->saved_position = object->apiobj.position = object->apiobj.start_position =
                                 other->apiobj.position;
                             GameObjectOrigin(object);
                             object->apiobj.velocity = other->apiobj.velocity;
@@ -1403,7 +1403,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
         const u32 authoritative_position_flags =
             APIOBJECT_MOTION_FLAG_AI_CONTROLLED | APIOBJECT_STATE_FLAG_IGNORE_DOORS;
         if ((object->apiobj.field_0x1f4 & authoritative_position_flags) == APIOBJECT_MOTION_FLAG_AI_CONTROLLED) {
-            object->apiobj.position = object->ai_update_position;
+            object->apiobj.position = object->saved_position;
         }
     }
 
@@ -1559,7 +1559,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
                 FRAMETIME = object->ai_elapsed_time;
                 TerrainPlayer(object);
 
-                object->ai_update_position = object->apiobj.position;
+                object->saved_position = object->apiobj.position;
 
                 const f32 vertical_displacement = object->apiobj.position.y - object->apiobj.start_position.y;
                 object->vertical_velocity = NuFdiv(vertical_displacement, object->ai_elapsed_time);
@@ -1633,7 +1633,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
         if (TimingBarSet == 2)
             TBOPENFN("TA", 2);
         TerrainPlayer(object);
-        object->ai_update_position = object->apiobj.position;
+        object->saved_position = object->apiobj.position;
         const f32 vertical_displacement = object->apiobj.position.y - object->apiobj.start_position.y;
         object->vertical_velocity = NuFdiv(vertical_displacement, object->ai_elapsed_time);
         AnimatePlayer(object);

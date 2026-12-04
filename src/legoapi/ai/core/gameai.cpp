@@ -2734,7 +2734,7 @@ GameObject_s *AddDynamicCreature(i32 model, nuvec_s *position, i32 angle, char *
     PreResetCode(object);
     PostResetCode(object);
     GameObjectOrigin(object);
-    object->ai_update_position = object->apiobj.last_safe_position = object->apiobj.position;
+    object->saved_position = object->apiobj.last_safe_position = object->apiobj.position;
     if (static_cast<u32>(creature_set - 1) < 16) {
         object->ai.creature_set = static_cast<u8>(creature_set);
         ++aicreature_sets_alive[creature_set - 1];
