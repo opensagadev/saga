@@ -3566,6 +3566,8 @@ extern "C" {
 
 }
 
+// Unset sub-arrays are cleared through the address view, so the NULL store
+// survives in retail even though the field already reads NULL.
 NUGCUTSCENE_s *RelocateCutScene(NUGCUTSCENE_s *source, variptr_u *buffer) {
     buffer->addr = ALIGN(buffer->addr, 4);
     NUGCUTSCENE_s *cutscene = reinterpret_cast<NUGCUTSCENE_s *>(buffer->void_ptr);
@@ -3611,7 +3613,7 @@ NUGCUTSCENE_s *RelocateCutScene(NUGCUTSCENE_s *source, variptr_u *buffer) {
                 system->locators =
                     reinterpret_cast<NUGCUTLOCATOR_s *>(reinterpret_cast<isize>(system->locators) + data_delta);
             } else {
-                system->locators = NULL;
+                reinterpret_cast<VARIPTR *>(&system->locators)->addr = 0;
             }
             if (system->locators != NULL) {
                 for (i32 i = 0; i < system->locator_count; ++i) {
@@ -3626,7 +3628,7 @@ NUGCUTSCENE_s *RelocateCutScene(NUGCUTSCENE_s *source, variptr_u *buffer) {
                 system->types =
                     reinterpret_cast<NUGCUTLOCATORTYPE_s *>(reinterpret_cast<isize>(system->types) + data_delta);
             } else {
-                system->types = NULL;
+                reinterpret_cast<VARIPTR *>(&system->types)->addr = 0;
             }
             if (system->types != NULL) {
                 for (i32 i = 0; i < system->type_count; ++i) {
@@ -3647,7 +3649,7 @@ NUGCUTSCENE_s *RelocateCutScene(NUGCUTSCENE_s *source, variptr_u *buffer) {
                 system->rigids =
                     reinterpret_cast<NUGCUTRIGID_s *>(reinterpret_cast<isize>(system->rigids) + data_delta);
             } else {
-                system->rigids = NULL;
+                reinterpret_cast<VARIPTR *>(&system->rigids)->addr = 0;
             }
             if (system->rigids != NULL) {
                 for (i32 i = 0; i < system->count; ++i) {
@@ -3673,7 +3675,7 @@ NUGCUTSCENE_s *RelocateCutScene(NUGCUTSCENE_s *source, variptr_u *buffer) {
                 system->characters =
                     reinterpret_cast<NUGCUTCHAR_s *>(reinterpret_cast<isize>(system->characters) + data_delta);
             } else {
-                system->characters = NULL;
+                reinterpret_cast<VARIPTR *>(&system->characters)->addr = 0;
             }
             if (system->characters != NULL) {
                 for (i32 i = 0; i < system->character_count; ++i) {
@@ -3725,7 +3727,7 @@ NUGCUTSCENE_s *RelocateCutScene(NUGCUTSCENE_s *source, variptr_u *buffer) {
                 system->events =
                     reinterpret_cast<NUGCUTTRIGGEREVENT_s *>(reinterpret_cast<isize>(system->events) + data_delta);
             } else {
-                system->events = NULL;
+                reinterpret_cast<VARIPTR *>(&system->events)->addr = 0;
             }
             if (system->events != NULL) {
                 auto system_event_count = system->event_count;
