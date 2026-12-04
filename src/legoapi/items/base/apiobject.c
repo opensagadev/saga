@@ -1264,7 +1264,7 @@ extern "C" {
         if (positions != NULL || matrices != NULL) {
             for (i32 index = 0; index < 16; ++index) {
                 if (model->points_of_interest[index] != NULL) {
-                    NUMTX_ALIGNED16 matrix;
+                    NUMTX matrix;
                     NuHGobjPOIMtx(model->hierarchy, static_cast<u8>(index), world_matrix, joint_matrices, &matrix);
                     if (positions != NULL) {
                         positions[index] = *reinterpret_cast<NUVEC *>(&matrix.m30);
@@ -2166,7 +2166,7 @@ extern "C" {
 
     i32 AddGameDebrisMtx(APIDEBRISSYS_s *system, i32 type, NUVEC *position, i32 count, NUMTX *matrix) {
         if (type >= 0 && type < system->capacity && system->entries[type].effect != -1 && count > 0) {
-            NUMTX_ALIGNED16 orientation;
+            NUMTX orientation;
             NuMtxSetRotationX(&orientation, 0x4000);
             NuMtxMulR(&orientation, &orientation, matrix);
             AddVariableShotDebrisEffectMtx3(system->entries[type].effect, position, &nuvec_zero, count, &orientation,
