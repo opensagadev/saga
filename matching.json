@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.044205,
+    "fuzzy_match_percent": 86.83949,
     "total_code": "4722419",
-    "matched_code": "768254",
-    "matched_code_percent": 16.26823,
+    "matched_code": "767176",
+    "matched_code_percent": 16.245403,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7554,
-    "matched_functions_percent": 56.12601,
+    "matched_functions": 7551,
+    "matched_functions_percent": 56.103725,
     "total_units": 1
   },
   "text": {
@@ -91486,46 +91486,6 @@
           "match_percent": 99.96296
         },
         {
-          "name": "_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_sPPvf.isra.34",
-          "demangled_name": "DisplayListProcessLightmapped(numtl_s*, nudisplaylist_s*, nudisplaylistitem_s*, nudisplaylistitem_s**, numtx_s*, void**, float) [clone .isra.34]",
-          "address": 2790880,
-          "offset": 1900912,
-          "size": 276,
-          "match_percent": 65.36781
-        },
-        {
-          "name": "_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_sPPvS7_P22deformerweightsarray_si.isra.36",
-          "demangled_name": "DisplayListProcessSkin(numtl_s*, nudisplaylist_s*, nudisplaylistitem_s*, nudisplaylistitem_s**, numtx_s*, void**, numtx_s*, deformerweightsarray_s*, int) [clone .isra.36]",
-          "address": 2791168,
-          "offset": 1901200,
-          "size": 344,
-          "match_percent": 78.68269
-        },
-        {
-          "name": "_ZL13CreateTimeBarP9variptr_uS_Pii.isra.40",
-          "demangled_name": "CreateTimeBar(variptr_u*, variptr_u, int*, int) [clone .isra.40]",
-          "address": 2791520,
-          "offset": 1901552,
-          "size": 1600,
-          "match_percent": 73.73727
-        },
-        {
-          "name": "_ZL22DisplayListBeforeFrameP16nudisplayscene_si.constprop.173",
-          "demangled_name": "DisplayListBeforeFrame(nudisplayscene_s*, int) [clone .constprop.173]",
-          "address": 2793120,
-          "offset": 1903152,
-          "size": 329,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL22DisplayListBeforeFrameP16nudisplayscene_si.constprop.174",
-          "demangled_name": "DisplayListBeforeFrame(nudisplayscene_s*, int) [clone .constprop.174]",
-          "address": 2793456,
-          "offset": 1903488,
-          "size": 312,
-          "match_percent": 61.696968
-        },
-        {
           "name": "_ZL12pftaUntiltexP8nufpar_s",
           "demangled_name": "pftaUntiltex(nufpar_s*)",
           "address": 2793776,
@@ -91539,7 +91499,7 @@
           "address": 2794000,
           "offset": 1904032,
           "size": 1115,
-          "match_percent": 71.078835
+          "match_percent": 70.6805
         },
         {
           "name": "_ZN17NuMotionFilterGen6renderEv",
@@ -91547,7 +91507,7 @@
           "address": 2795120,
           "offset": 1905152,
           "size": 1568,
-          "match_percent": 87.56973
+          "match_percent": 88.35609
         },
         {
           "name": "_ZN22NuMotionAccumFilterGen6renderEv",
@@ -91851,7 +91811,7 @@
           "address": 2805632,
           "offset": 1915664,
           "size": 3782,
-          "match_percent": 95.44907
+          "match_percent": 95.25231
         },
         {
           "name": "_ZN15NuPostFilterGen15blur7x7LoopbackEP13nueffecttex_siS1_iiibfP17nushaderprogram_s",
@@ -94419,7 +94379,7 @@
           "address": 2936416,
           "offset": 2046448,
           "size": 729,
-          "match_percent": 99.985435
+          "match_percent": 77.747574
         },
         {
           "name": "NuHGobjEvalAnim",
@@ -94443,7 +94403,7 @@
           "address": 2937440,
           "offset": 2047472,
           "size": 1225,
-          "match_percent": 77.949524
+          "match_percent": 76.09779
         },
         {
           "name": "NuHGobjEvalAnim2",
@@ -94491,7 +94451,7 @@
           "address": 2942032,
           "offset": 2052064,
           "size": 777,
-          "match_percent": 65.73529
+          "match_percent": 58.72059
         },
         {
           "name": "_Z27NuHGobjEvalAnimBlend2Root_3P8nugscn_sP17ani3_animheader_sfS2_ffiP13NUJOINTANIM_sP7numtx_sPFvS6_PvP7nuvec_sS9_S9_fES7_",
@@ -95142,14 +95102,6 @@
           "match_percent": 100.0
         },
         {
-          "name": "_ZL20computePortalExtentsP10nuportal_sP7nuvec_sS2_.isra.89",
-          "demangled_name": "computePortalExtents(nuportal_s*, nuvec_s*, nuvec_s*) [clone .isra.89]",
-          "address": 2966816,
-          "offset": 2076848,
-          "size": 341,
-          "match_percent": 97.849464
-        },
-        {
           "name": "NuCameraGetClipPlanes",
           "demangled_name": "NuCameraGetClipPlanes",
           "address": 2967168,
@@ -95219,7 +95171,7 @@
           "address": 2970064,
           "offset": 2080096,
           "size": 276,
-          "match_percent": 100.0
+          "match_percent": 89.09412
         },
         {
           "name": "NuCameraClipTestSphere",
@@ -95491,7 +95443,7 @@
           "address": 2978800,
           "offset": 2088832,
           "size": 29,
-          "match_percent": 37.57143
+          "match_percent": 100.0
         },
         {
           "name": "NuTimeBarCreateSetEx2",
@@ -95644,14 +95596,6 @@
           "offset": 2091904,
           "size": 1627,
           "match_percent": 98.888885
-        },
-        {
-          "name": "_ZL12ClipInstTreeP16NuInstanceTree_siP16nudisplayscene_sPc.isra.92",
-          "demangled_name": "ClipInstTree(NuInstanceTree_s*, int, nudisplayscene_s*, char*) [clone .isra.92]",
-          "address": 2983504,
-          "offset": 2093536,
-          "size": 865,
-          "match_percent": 84.58527
         },
         {
           "name": "NuVisiInstTree",
@@ -95875,7 +95819,7 @@
           "address": 2989136,
           "offset": 2099168,
           "size": 1303,
-          "match_percent": 60.842422
+          "match_percent": 92.07273
         },
         {
           "name": "_Z30NuTexGetUnresolvedTextureTIDPSv",
@@ -95899,7 +95843,7 @@
           "address": 2990496,
           "offset": 2100528,
           "size": 420,
-          "match_percent": 99.90741
+          "match_percent": 70.81481
         },
         {
           "name": "_Z18NuGScnMtlLayerMaskP8nugscn_sh",
@@ -96398,20 +96342,12 @@
           "match_percent": 99.81013
         },
         {
-          "name": "_ZL17drawClippedPortalP10nuportal_sP8nuroom_sP7nuvec_sS4_i.isra.95",
-          "demangled_name": "drawClippedPortal(nuportal_s*, nuroom_s*, nuvec_s*, nuvec_s*, int) [clone .isra.95]",
-          "address": 3009376,
-          "offset": 2119408,
-          "size": 1518,
-          "match_percent": 88.47122
-        },
-        {
           "name": "_ZL13roomRecursiveP8nugscn_sP10NUFRUSTRUMssi",
           "demangled_name": "roomRecursive(nugscn_s*, NUFRUSTRUM*, short, short, int)",
           "address": 3010896,
           "offset": 2120928,
           "size": 3068,
-          "match_percent": 62.342487
+          "match_percent": 18.07659
         },
         {
           "name": "NuRndrSphereEx",
@@ -96435,7 +96371,7 @@
           "address": 3015792,
           "offset": 2125824,
           "size": 1850,
-          "match_percent": 97.1105
+          "match_percent": 98.508286
         },
         {
           "name": "NuVisiEvaluate",
@@ -96523,7 +96459,7 @@
           "address": 3024880,
           "offset": 2134912,
           "size": 177,
-          "match_percent": 100.0
+          "match_percent": 85.318184
         },
         {
           "name": "_Z10OctreeRndrPhP14nuoctreenode_si",
@@ -96611,7 +96547,7 @@
           "address": 3030864,
           "offset": 2140896,
           "size": 1530,
-          "match_percent": 93.10497
+          "match_percent": 89.33978
         },
         {
           "name": "NuWindInitialise",
@@ -96939,7 +96875,7 @@
           "address": 3056512,
           "offset": 2166544,
           "size": 1536,
-          "match_percent": 88.86149
+          "match_percent": 79.87162
         },
         {
           "name": "NuDisplayListUpdateSpecial",
@@ -97107,7 +97043,7 @@
           "address": 3071776,
           "offset": 2181808,
           "size": 887,
-          "match_percent": 79.51915
+          "match_percent": 78.62128
         },
         {
           "name": "NuDisplayListDrawAll",
@@ -97358,14 +97294,6 @@
           "match_percent": 98.24223
         },
         {
-          "name": "_ZN11OccluderSet4InitEjP9variptr_uS0_.part.100",
-          "demangled_name": "OccluderSet::Init(unsigned int, variptr_u*, variptr_u) [clone .part.100]",
-          "address": 3090640,
-          "offset": 2200672,
-          "size": 325,
-          "match_percent": 100.0
-        },
-        {
           "name": "_ZN11OccluderSet4InitEjP9variptr_uS0_",
           "demangled_name": "OccluderSet::Init(unsigned int, variptr_u*, variptr_u)",
           "address": 3090976,
@@ -97491,15 +97419,7 @@
           "address": 3093312,
           "offset": 2203344,
           "size": 3273,
-          "match_percent": 54.23177
-        },
-        {
-          "name": "NuDisplaySceneRndr.part.101",
-          "demangled_name": "NuDisplaySceneRndr.part.101",
-          "address": 3096592,
-          "offset": 2206624,
-          "size": 2816,
-          "match_percent": 67.58074
+          "match_percent": 39.36328
         },
         {
           "name": "NuDisplaySceneRndr",
@@ -97579,7 +97499,7 @@
           "address": 3102368,
           "offset": 2212400,
           "size": 1122,
-          "match_percent": 95.043045
+          "match_percent": 75.10596
         },
         {
           "name": "NuMtlFindVariantMtlFromDesc",
@@ -97892,14 +97812,6 @@
           "offset": 2233840,
           "size": 481,
           "match_percent": 99.86607
-        },
-        {
-          "name": "_ZL18NuReadGraphicsDataP9variptr_uS0_PcS1_S1_.isra.104",
-          "demangled_name": "NuReadGraphicsData(variptr_u*, variptr_u*, char*, char*, char*) [clone .isra.104]",
-          "address": 3124304,
-          "offset": 2234336,
-          "size": 838,
-          "match_percent": 76.4829
         },
         {
           "name": "NuGHGFixup",
@@ -126615,6 +126527,94 @@
       "match_percent": 0.0
     },
     {
+      "name": "_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_sPPvf.isra.34",
+      "demangled_name": "DisplayListProcessLightmapped(numtl_s*, nudisplaylist_s*, nudisplaylistitem_s*, nudisplaylistitem_s**, numtx_s*, void**, float) [clone .isra.34]",
+      "address": 2790880,
+      "offset": 1900912,
+      "size": 276,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_sPPvS7_P22deformerweightsarray_si.isra.36",
+      "demangled_name": "DisplayListProcessSkin(numtl_s*, nudisplaylist_s*, nudisplaylistitem_s*, nudisplaylistitem_s**, numtx_s*, void**, numtx_s*, deformerweightsarray_s*, int) [clone .isra.36]",
+      "address": 2791168,
+      "offset": 1901200,
+      "size": 344,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL13CreateTimeBarP9variptr_uS_Pii.isra.40",
+      "demangled_name": "CreateTimeBar(variptr_u*, variptr_u, int*, int) [clone .isra.40]",
+      "address": 2791520,
+      "offset": 1901552,
+      "size": 1600,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL22DisplayListBeforeFrameP16nudisplayscene_si.constprop.173",
+      "demangled_name": "DisplayListBeforeFrame(nudisplayscene_s*, int) [clone .constprop.173]",
+      "address": 2793120,
+      "offset": 1903152,
+      "size": 329,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL22DisplayListBeforeFrameP16nudisplayscene_si.constprop.174",
+      "demangled_name": "DisplayListBeforeFrame(nudisplayscene_s*, int) [clone .constprop.174]",
+      "address": 2793456,
+      "offset": 1903488,
+      "size": 312,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL20computePortalExtentsP10nuportal_sP7nuvec_sS2_.isra.89",
+      "demangled_name": "computePortalExtents(nuportal_s*, nuvec_s*, nuvec_s*) [clone .isra.89]",
+      "address": 2966816,
+      "offset": 2076848,
+      "size": 341,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL12ClipInstTreeP16NuInstanceTree_siP16nudisplayscene_sPc.isra.92",
+      "demangled_name": "ClipInstTree(NuInstanceTree_s*, int, nudisplayscene_s*, char*) [clone .isra.92]",
+      "address": 2983504,
+      "offset": 2093536,
+      "size": 865,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL17drawClippedPortalP10nuportal_sP8nuroom_sP7nuvec_sS4_i.isra.95",
+      "demangled_name": "drawClippedPortal(nuportal_s*, nuroom_s*, nuvec_s*, nuvec_s*, int) [clone .isra.95]",
+      "address": 3009376,
+      "offset": 2119408,
+      "size": 1518,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZN11OccluderSet4InitEjP9variptr_uS0_.part.100",
+      "demangled_name": "OccluderSet::Init(unsigned int, variptr_u*, variptr_u) [clone .part.100]",
+      "address": 3090640,
+      "offset": 2200672,
+      "size": 325,
+      "match_percent": 0.0
+    },
+    {
+      "name": "NuDisplaySceneRndr.part.101",
+      "demangled_name": "NuDisplaySceneRndr.part.101",
+      "address": 3096592,
+      "offset": 2206624,
+      "size": 2816,
+      "match_percent": 0.0
+    },
+    {
+      "name": "_ZL18NuReadGraphicsDataP9variptr_uS0_PcS1_S1_.isra.104",
+      "demangled_name": "NuReadGraphicsData(variptr_u*, variptr_u*, char*, char*, char*) [clone .isra.104]",
+      "address": 3124304,
+      "offset": 2234336,
+      "size": 838,
+      "match_percent": 0.0
+    },
+    {
       "name": "_ZL5TBENDii.part.0",
       "demangled_name": "TBEND(int, int) [clone .part.0]",
       "address": 4751360,
@@ -128882,8 +128882,8 @@
   "summary": {
     "bazel_units": 361,
     "functions": 13454,
-    "assigned_functions": 12869,
+    "assigned_functions": 12858,
     "ambiguous_functions": 260,
-    "unassigned_functions": 325
+    "unassigned_functions": 336
   }
 }
