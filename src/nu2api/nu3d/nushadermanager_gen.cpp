@@ -200,15 +200,15 @@ template <typename T>
 void *ShaderManagerTemplate<T>::retrieveShader(nushadermtldesc_s *desc, numtl_s *mtl, i32 variant, i32 flags_in,
                                                bool pixel_stage) {
     using namespace nu2api;
+    ::ShaderObjectKey key;
+    ::ShaderMtlDescFilter filter;
     adaptShaderMaterialForShaderVersion(desc);
-    ::ShaderMtlDescFilter filter __attribute__((aligned(16)));
     filter.internalInit(desc, mtl, variant, flags_in);
     filter.variant = 0;
     filter.field_0x10 = 0;
     filter.field_0x14 = 0;
     filter.layer_count = 1;
 
-    ::ShaderObjectKey key;
     key.key = 0;
     NuShaderObjectKeyGenerate3(&key.key, &filter, pixel_stage);
     const ::ShaderObjectKey program_key = NuIOS_GetShaderProgramKey(key);
