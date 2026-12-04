@@ -1190,12 +1190,11 @@ void DrawStatusScreen(WORLDINFO_s *) {
     if (GAMEDEMO != 0) {
         if (GAMEDEMO != 1 || (FadeSys.fade != 0.0f))
             return;
-        char *freeplay_text = TTab[tFREEPLAY];
-        char *exit_text = TTab[tEXIT];
+        char *option_text[2];
+        option_text[0] = TTab[tFREEPLAY];
+        option_text[1] = TTab[tEXIT];
         f32 y = -0.75f - 0.5f * MENUDY;
-        {
-            const i32 option = 0;
-            char *text = freeplay_text;
+        for (i32 option = 0; option < 2; ++option) {
             i32 red, green, blue;
             if (gamedemo_option == option && TestForController() != 0) {
                 if (menu_pulsate > 0.0f) {
@@ -1206,45 +1205,8 @@ void DrawStatusScreen(WORLDINFO_s *) {
                     blue = static_cast<i32>(static_cast<u32>(MENUFLASH0B) * menu_pulsate +
                                             static_cast<u32>(MENUFLASH1B) * (1.0f - menu_pulsate));
                 } else if (menu_flash == 0) {
-                    blue = MENUFLASH1B;
-                    green = MENUFLASH1G;
                     red = MENUFLASH1R;
-                } else {
-                    green = MENUFLASH0G;
-                    red = MENUFLASH0R;
-                    blue = MENUFLASH0B;
-                }
-            } else if (menu_pulse > 0.0f) {
-                green = static_cast<i32>(static_cast<u32>(MENUFLASH0G) * menu_pulse +
-                                         static_cast<u32>(MENUNORMALG) * (1.0f - menu_pulse));
-                red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulse +
-                                       static_cast<u32>(MENUNORMALR) * (1.0f - menu_pulse));
-                blue = static_cast<i32>(static_cast<u32>(MENUFLASH0B) * menu_pulse +
-                                        static_cast<u32>(MENUNORMALB) * (1.0f - menu_pulse));
-            } else {
-                green = MENUENTRYG;
-                red = MENUENTRYR;
-                blue = MENUENTRYB;
-            }
-            Text3D(text, 0.0f, y, 1.0f, MENUTEXTSCALE, MENUTEXTSCALE, MENUTEXTSCALE, 0, red & 255, green & 255,
-                   blue & 255);
-        }
-        y += MENUDY;
-        {
-            const i32 option = 1;
-            char *text = exit_text;
-            i32 red, green, blue;
-            if (gamedemo_option == option && TestForController() != 0) {
-                if (menu_pulsate > 0.0f) {
-                    green = static_cast<i32>(static_cast<u32>(MENUFLASH0G) * menu_pulsate +
-                                             static_cast<u32>(MENUFLASH1G) * (1.0f - menu_pulsate));
-                    red = static_cast<i32>(static_cast<u32>(MENUFLASH0R) * menu_pulsate +
-                                           static_cast<u32>(MENUFLASH1R) * (1.0f - menu_pulsate));
-                    blue = static_cast<i32>(static_cast<u32>(MENUFLASH0B) * menu_pulsate +
-                                            static_cast<u32>(MENUFLASH1B) * (1.0f - menu_pulsate));
-                } else if (menu_flash == 0) {
                     green = MENUFLASH1G;
-                    red = MENUFLASH1R;
                     blue = MENUFLASH1B;
                 } else {
                     red = MENUFLASH0R;
@@ -1263,8 +1225,9 @@ void DrawStatusScreen(WORLDINFO_s *) {
                 green = MENUENTRYG;
                 blue = MENUENTRYB;
             }
-            Text3D(text, 0.0f, y, 1.0f, MENUTEXTSCALE, MENUTEXTSCALE, MENUTEXTSCALE, 0, red & 255, green & 255,
-                   blue & 255);
+            Text3D(option_text[option], 0.0f, y, 1.0f, MENUTEXTSCALE, MENUTEXTSCALE, MENUTEXTSCALE, 0, red & 255,
+                   green & 255, blue & 255);
+            y += MENUDY;
         }
         return;
     }
@@ -1320,9 +1283,9 @@ void DrawStatusScreen(WORLDINFO_s *) {
         const f32 remaining = MAX(0.0f, 6.0f - GameTimer.time_elapsed);
         Text_MakeTime(remaining, 0, 0, 0, time);
         const f32 y_phase = NuFmod(GameTimer.time_elapsed, 0.5f);
-        const f32 y = 0.01f * NuTrigTable[static_cast<u16>(static_cast<i32>((y_phase + y_phase) * 65536.0f)) >> 1];
+        const f32 y = 0.01f * NU_SIN_LUT(static_cast<u16>(static_cast<i32>((y_phase + y_phase) * 65536.0f)));
         const f32 x_phase = NuFmod(GameTimer.time_elapsed, 0.432f);
-        const f32 x = 0.01f * NuTrigTable[static_cast<u16>(static_cast<i32>(x_phase / 0.432f * 65536.0f)) >> 1];
+        const f32 x = 0.01f * NU_SIN_LUT(static_cast<u16>(static_cast<i32>(x_phase / 0.432f * 65536.0f)));
         Text3D(time, x, y, 1.0f, 1.0f, 1.0f, 1.0f, 0, 255, 191, 0);
     }
 }
