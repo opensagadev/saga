@@ -134,6 +134,7 @@
 #include "nu2api/nu3d/nurendercontext.h"
 #include "nu2api/nusound/nusound.h"
 #include "nu2api/nu3d/nu3d_includes.h"
+#include "nu2api/numath/nuvu0.h"
 
 i32 i_temp_xrot;
 
@@ -1661,8 +1662,8 @@ void EvalAnim2(nuhspecial_s *special, float frame) {
 
 void SetAnimFrame(nuhspecial_s *special, float frame) {
     if (NuSpecialExistsFn(special) != 0) {
-        NUMTX matrix;
-        NuMtxSetIdentity(&matrix);
+        NUMTXVU0 matrix;
+        NuMtxSetIdentity(&matrix.mtx);
         nuinstanim_s *instance_animation = NuSpecialGetInstAnim(special);
         if (instance_animation == NULL)
             return;
@@ -1676,8 +1677,8 @@ void SetAnimFrame(nuhspecial_s *special, float frame) {
             frame = end_frame;
         if (!(frame >= 1.0f) || frame > end_frame)
             return;
-        NuAnimData2CalcMatrix(animation, 0, frame, &matrix);
-        instance_animation->mtx = matrix;
+        NuAnimData2CalcMatrix(animation, 0, frame, &matrix.mtx);
+        instance_animation->mtx = matrix.mtx;
         NUMTX *instance_matrix = NuSpecialGetInstanceMtx(special);
         instance_animation->mtx.m30 = instance_matrix->m30;
         instance_animation->mtx.m31 = instance_matrix->m31;
@@ -1764,10 +1765,12 @@ i32 Draw3DObjectAlpha(WORLDINFO_s *world, i32 object_index, nuvec_s *position, u
     NUVEC scale = {scale_x, scale_y, scale_z};
     NUMTX matrix;
     if (world->lev_objs[object_index].active != 0 && (scale_x != 0.0f || scale_y != 0.0f || scale_z != 0.0f)) {
-        NuMtxSetScale(&matrix, &scale);
-        RotateGameMatrix(&matrix, rotate_order, x_rotation, y_rotation, z_rotation);
-        NuMtxTranslate(&matrix, position);
-        return NuSpecialDrawAtAlpha(&world->lev_objs[object_index].special, &matrix, alpha);
+        NUVEC scale = {scale_x, scale_y, scale_z};
+        NUMTXVU0 matrix;
+        NuMtxSetScale(&matrix.mtx, &scale);
+        RotateGameMatrix(&matrix.mtx, rotate_order, x_rotation, y_rotation, z_rotation);
+        NuMtxTranslate(&matrix.mtx, position);
+        return NuSpecialDrawAtAlpha(&world->lev_objs[object_index].special, &matrix.mtx, alpha);
     }
     return 0;
 }
@@ -1786,10 +1789,12 @@ i32 Draw3DObject(WORLDINFO_s *world, i32 object_index, nuvec_s *position, u16 x_
     NUVEC scale = {scale_x, scale_y, scale_z};
     NUMTX matrix;
     if (world->lev_objs[object_index].active != 0 && (scale_x != 0.0f || scale_y != 0.0f || scale_z != 0.0f)) {
-        NuMtxSetScale(&matrix, &scale);
-        RotateGameMatrix(&matrix, rotate_order, x_rotation, y_rotation, z_rotation);
-        NuMtxTranslate(&matrix, position);
-        return NuSpecialDrawAt(&world->lev_objs[object_index].special, &matrix);
+        NUVEC scale = {scale_x, scale_y, scale_z};
+        NUMTXVU0 matrix;
+        NuMtxSetScale(&matrix.mtx, &scale);
+        RotateGameMatrix(&matrix.mtx, rotate_order, x_rotation, y_rotation, z_rotation);
+        NuMtxTranslate(&matrix.mtx, position);
+        return NuSpecialDrawAt(&world->lev_objs[object_index].special, &matrix.mtx);
     }
     return 0;
 }
@@ -1817,13 +1822,15 @@ i32 DrawPanel3DObject(float x, float y, float z, float scale_x, float scale_y, f
     NUMTX matrix;
     if (alpha > 0.0f && special != NULL && NuSpecialExistsFn(special) != 0 &&
         (scale_y != 0.0f || scale_x != 0.0f || scale_z != 0.0f)) {
-        NuMtxSetScale(&matrix, &scale);
-        RotateGameMatrix(&matrix, rotate_order, rotate_x, rotate_y, rotate_z);
-        matrix.m30 = x * PANEL3DMULX;
-        matrix.m31 = y * PANEL3DMULY;
-        matrix.m32 = z;
-        NuMtxMulVU0(&matrix, &matrix, NuCameraGetMtx());
-        NuSpecialDrawAtAlpha(special, &matrix, alpha);
+        NUVEC scale = {scale_x / CameraZoom, scale_y / CameraZoom, scale_z / CameraZoom};
+        NUMTXVU0 matrix;
+        NuMtxSetScale(&matrix.mtx, &scale);
+        RotateGameMatrix(&matrix.mtx, rotate_order, rotate_x, rotate_y, rotate_z);
+        matrix.mtx.m30 = x * PANEL3DMULX;
+        matrix.mtx.m31 = y * PANEL3DMULY;
+        matrix.mtx.m32 = z;
+        NuMtxMulVU0(&matrix.mtx, &matrix.mtx, NuCameraGetMtx());
+        NuSpecialDrawAtAlpha(special, &matrix.mtx, alpha);
     }
     return 0;
 }
@@ -1833,13 +1840,15 @@ i32 DrawPanel3DObjectNoAlpha(float x, float y, float z, float scale_x, float sca
     NUVEC scale = {scale_x / CameraZoom, scale_y / CameraZoom, scale_z / CameraZoom};
     NUMTX matrix;
     if (special != NULL && NuSpecialExistsFn(special) != 0 && (scale_y != 0.0f || scale_x != 0.0f || scale_z != 0.0f)) {
-        NuMtxSetScale(&matrix, &scale);
-        RotateGameMatrix(&matrix, rotate_order, rotate_x, rotate_y, rotate_z);
-        matrix.m30 = x * PANEL3DMULX;
-        matrix.m31 = y * PANEL3DMULY;
-        matrix.m32 = z;
-        NuMtxMulVU0(&matrix, &matrix, NuCameraGetMtx());
-        NuSpecialDrawAt(special, &matrix);
+        NUVEC scale = {scale_x / CameraZoom, scale_y / CameraZoom, scale_z / CameraZoom};
+        NUMTXVU0 matrix;
+        NuMtxSetScale(&matrix.mtx, &scale);
+        RotateGameMatrix(&matrix.mtx, rotate_order, rotate_x, rotate_y, rotate_z);
+        matrix.mtx.m30 = x * PANEL3DMULX;
+        matrix.mtx.m31 = y * PANEL3DMULY;
+        matrix.mtx.m32 = z;
+        NuMtxMulVU0(&matrix.mtx, &matrix.mtx, NuCameraGetMtx());
+        NuSpecialDrawAt(special, &matrix.mtx);
     }
     return 0;
 }

@@ -63,6 +63,7 @@
 #include "legoapi/characters/motion/chris.h"
 #include "legoapi/world/levels/episodeI.h"
 #include "legoapi/ai/core/aisysall.h"
+#include "nu2api/numath/nuvu0.h"
 extern struct LEVFLAGBYTES_s LevFlag;
 
 extern "C" {
@@ -262,10 +263,10 @@ static void PodRaceSnipersUpdate(void) {
                 temp_yrot = NuAtan2D(direction.x, direction.z);
                 temp_xrot = NuAtan2D(-direction.y, distance);
                 // Retail uses an aligned matrix local in its realigned stack frame.
-                NUMTX_ALIGNED16 mtx;
-                NuMtxSetRotationX(&mtx, (u16)temp_xrot);
-                NuMtxRotateY(&mtx, (u16)temp_yrot);
-                Bolt_Add(NULL, &PodRace_snipers[i].prev, &mtx, bolttype, 0);
+                NUMTXVU0 mtx;
+                NuMtxSetRotationX(&mtx.mtx, (u16)temp_xrot);
+                NuMtxRotateY(&mtx.mtx, (u16)temp_yrot);
+                Bolt_Add(NULL, &PodRace_snipers[i].prev, &mtx.mtx, bolttype, 0);
             }
         }
     }
@@ -446,7 +447,7 @@ static void RacePodAlign(racepod_s *pod, _vuv_s *direction, float blend, i32 mod
 // Client: present, unacknowledged mines report every overlapping vehicle.
 static void UpdatePodRaceMines(void) {
     GameObject_s *minesarr[64];
-    NUVEC_ALIGNED16 delta;
+    NUVEC delta;
     i32 minecount = 0;
 
     // The shared pool contains 64 canonical GameObject records.
@@ -1081,7 +1082,7 @@ void PodRaceA_AlwaysUpdate(WORLDINFO_s *world) {
 
 void PodRaceADraw(WORLDINFO_s *world) {
     // Retail realigns the stack for this 16-byte aligned matrix local.
-    NUMTX_ALIGNED16 mtx;
+    NUMTXVU0 mtx;
     if (netclient == 0) {
         if (NuSpecialExistsFn(&minesys) != 0) {
             MINESYS_s *mines = &minesys;
@@ -1089,11 +1090,11 @@ void PodRaceADraw(WORLDINFO_s *world) {
                 if (entry->active != 0) {
                     float s = entry->grow_alpha;
                     NUVEC scale = {s, s, s};
-                    NuMtxSetScale(&mtx, &scale);
-                    NuMtxTranslate(&mtx, &entry->pos);
-                    NuMtxPreRotateX(&mtx, entry->rotx);
-                    NuMtxPreRotateY(&mtx, entry->roty);
-                    NuSpecialDrawAt(&minesys, &mtx);
+                    NuMtxSetScale(&mtx.mtx, &scale);
+                    NuMtxTranslate(&mtx.mtx, &entry->pos);
+                    NuMtxPreRotateX(&mtx.mtx, entry->rotx);
+                    NuMtxPreRotateY(&mtx.mtx, entry->roty);
+                    NuSpecialDrawAt(&minesys, &mtx.mtx);
                 }
             }
         }
@@ -1101,9 +1102,9 @@ void PodRaceADraw(WORLDINFO_s *world) {
         for (i32 i = 0; i < 0x40; i++) {
             i64 bit = (i32)(1u << (i & 0x1f));
             if ((client_mines.present_mask & bit) != 0) {
-                NuMtxSetIdentity(&mtx);
-                NuMtxTranslate(&mtx, &client_mines.positions[i]);
-                NuSpecialDrawAt(&minesys, &mtx);
+                NuMtxSetIdentity(&mtx.mtx);
+                NuMtxTranslate(&mtx.mtx, &client_mines.positions[i]);
+                NuSpecialDrawAt(&minesys, &mtx.mtx);
             }
         }
     }

@@ -61,6 +61,7 @@
 #include "legoapi/core/startup/text.h"
 #include "legoapi/menus/screens/customise.h"
 #include "legoapi/world/levels/hub.h"
+#include "nu2api/numath/nuvu0.h"
 
 f32 CustomiseMenuTime[2];
 GAMESAVE_s OldCustomiseGame = {};
@@ -549,10 +550,10 @@ void Customiser_Draw3D(CUSTOMISER *customiser) {
                 layer_mask &= ~(1u << runtime->cape_layer);
         }
         // The reference's preview matrix lives in a 16-byte-aligned frame.
-        NUMTX_ALIGNED16 matrix;
-        NuMtxSetRotationY(&matrix, CustomiseYRot[side] + 0x8000);
-        NuMtxTranslate(&matrix, &CustomisePos[side]);
-        if (GameDrawCharacterModel(model, &customiser->animation_packets[side], &matrix, NULL, NULL,
+        NUMTXVU0 matrix;
+        NuMtxSetRotationY(&matrix.mtx, CustomiseYRot[side] + 0x8000);
+        NuMtxTranslate(&matrix.mtx, &CustomisePos[side]);
+        if (GameDrawCharacterModel(model, &customiser->animation_packets[side], &matrix.mtx, NULL, NULL,
                                    customiser->joint_matrices[side], NULL, layer_mask) == 0)
             continue;
         if (helmet != -1) {
@@ -573,10 +574,10 @@ void Customiser_Draw3D(CUSTOMISER *customiser) {
                 }
                 if (preview == 0 && category == 0 && (pieces[piece_index].layer_flags & 0x20) != 0)
                     continue;
-                matrix = customiser->joint_matrices[side][helmet];
+                matrix.mtx = customiser->joint_matrices[side][helmet];
                 if (category == 0)
-                    NuMtxPreTranslate(&matrix, &NoHatPos[side]);
-                NuSpecialDrawAt(&resource->special, &matrix);
+                    NuMtxPreTranslate(&matrix.mtx, &NoHatPos[side]);
+                NuSpecialDrawAt(&resource->special, &matrix.mtx);
             }
         }
         if (customiser->piece_counts[2] > 0) {
@@ -588,18 +589,18 @@ void Customiser_Draw3D(CUSTOMISER *customiser) {
                 continue;
             LEVEL_OBJECT_RUNTIME_s *object = &world->lev_objs[weapon->weapon_model];
             if (object->active != 0) {
-                matrix = customiser->joint_matrices[side][hand];
-                NuSpecialDrawAt(&object->special, &matrix);
+                matrix.mtx = customiser->joint_matrices[side][hand];
+                NuSpecialDrawAt(&object->special, &matrix.mtx);
                 i32 blade;
                 if (LightSabre_ColourFromObj(weapon->weapon_model, &blade) != -1) {
                     if (blade != -1) {
                         LEVEL_OBJECT_RUNTIME_s *blade_object = &world->lev_objs[blade];
                         if (blade_object != NULL)
-                            NuSpecialDrawAt(&blade_object->special, &matrix);
+                            NuSpecialDrawAt(&blade_object->special, &matrix.mtx);
                     }
                     LEVEL_OBJECT_RUNTIME_s *glow = &world->lev_objs[17];
                     if (glow != NULL)
-                        NuSpecialDrawAt(&glow->special, &matrix);
+                        NuSpecialDrawAt(&glow->special, &matrix.mtx);
                 }
             }
         }
@@ -1220,29 +1221,29 @@ void CustomiserMenu_Update(MENU_s *) {
                     }
                     Customiser_SetNameAndIcon(customiser, side);
                     NUVEC debris_position = {0.0f, 0.21f, 0.0f};
-                    NUMTX_ALIGNED16 matrix;
+                    NUMTXVU0 matrix;
                     const u16 tilt_z = static_cast<u16>(CustomiseTiltZ[side]) / 2u;
                     const i32 z = static_cast<i32>(NuTrigTable[tilt_z] * 910.0f);
                     const f32 cz = NuTrigTable[((z + 0x4000) >> 1) & 0x7fff], sz = NuTrigTable[(z >> 1) & 0x7fff];
-                    matrix.m00 = cz;
-                    matrix.m01 = sz;
-                    matrix.m02 = matrix.m03 = 0.0f;
-                    matrix.m10 = -sz;
-                    matrix.m11 = cz;
-                    matrix.m12 = matrix.m13 = 0.0f;
-                    matrix.m20 = matrix.m21 = 0.0f;
-                    matrix.m22 = 1.0f;
-                    matrix.m23 = 0.0f;
-                    matrix.m30 = matrix.m31 = matrix.m32 = 0.0f;
-                    matrix.m33 = 1.0f;
+                    matrix.mtx.m00 = cz;
+                    matrix.mtx.m01 = sz;
+                    matrix.mtx.m02 = matrix.mtx.m03 = 0.0f;
+                    matrix.mtx.m10 = -sz;
+                    matrix.mtx.m11 = cz;
+                    matrix.mtx.m12 = matrix.mtx.m13 = 0.0f;
+                    matrix.mtx.m20 = matrix.mtx.m21 = 0.0f;
+                    matrix.mtx.m22 = 1.0f;
+                    matrix.mtx.m23 = 0.0f;
+                    matrix.mtx.m30 = matrix.mtx.m31 = matrix.mtx.m32 = 0.0f;
+                    matrix.mtx.m33 = 1.0f;
                     const u16 tilt_x = static_cast<u16>(CustomiseTiltX[side]) / 2u;
                     const i32 x = static_cast<i32>(910.0f * NuTrigTable[tilt_x]);
                     const f32 cx = NuTrigTable[((x + 0x4000) >> 1) & 0x7fff], sx = NuTrigTable[(x >> 1) & 0x7fff];
 #define CUSTOMISE_ROTATE_X(row)                                                                                        \
     {                                                                                                                  \
-        const f32 first = matrix.m##row##1, second = matrix.m##row##2;                                                 \
-        matrix.m##row##1 = first * cx - second * sx;                                                                   \
-        matrix.m##row##2 = first * sx + second * cx;                                                                   \
+        const f32 first = matrix.mtx.m##row##1, second = matrix.mtx.m##row##2;                                         \
+        matrix.mtx.m##row##1 = first * cx - second * sx;                                                               \
+        matrix.mtx.m##row##2 = first * sx + second * cx;                                                               \
     }
                     CUSTOMISE_ROTATE_X(0);
                     CUSTOMISE_ROTATE_X(1);
@@ -1254,16 +1255,16 @@ void CustomiserMenu_Update(MENU_s *) {
                     const f32 cy = NuTrigTable[((y + 0x4000) >> 1) & 0x7fff], sy = NuTrigTable[(y >> 1) & 0x7fff];
 #define CUSTOMISE_ROTATE_Y(row)                                                                                        \
     {                                                                                                                  \
-        const f32 first = matrix.m##row##0, second = matrix.m##row##2;                                                 \
-        matrix.m##row##0 = first * cy + second * sy;                                                                   \
-        matrix.m##row##2 = second * cy - first * sy;                                                                   \
+        const f32 first = matrix.mtx.m##row##0, second = matrix.mtx.m##row##2;                                         \
+        matrix.mtx.m##row##0 = first * cy + second * sy;                                                               \
+        matrix.mtx.m##row##2 = second * cy - first * sy;                                                               \
     }
                     CUSTOMISE_ROTATE_Y(0);
                     CUSTOMISE_ROTATE_Y(1);
                     CUSTOMISE_ROTATE_Y(2);
                     CUSTOMISE_ROTATE_Y(3);
 #undef CUSTOMISE_ROTATE_Y
-                    NuVecMtxRotate(&debris_position, &debris_position, &matrix);
+                    NuVecMtxRotate(&debris_position, &debris_position, &matrix.mtx);
                     NuVecAdd(&debris_position, &debris_position, position);
                     AddGameDebris(WORLD->debris_sys, 0x7b, &debris_position);
                     AddGameDebris(WORLD->debris_sys, 0x5c, &debris_position);
