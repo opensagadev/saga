@@ -398,6 +398,23 @@ void InitPaintPuzzle(WORLDINFO_s *world) {
     ResetPaintPuzzle(world);
 }
 
+static void PaintPuzzleMixPaints(void) {
+    i32 a = paintsused[0];
+    i32 b = paintsused[1];
+    i32 mixed;
+    if ((a == 0 && b == 1) || (a == 1 && b == 0)) {
+        mixed = 3;
+    } else if ((b == 1 && a == 2) || (a == 1 && b == 2)) {
+        mixed = 4;
+    } else if ((a == 0 && b == 2) || (b == 0 && a == 2)) {
+        mixed = 5;
+    } else {
+        mixed = -1;
+    }
+    PAINTPUZZLESTAGE = 3;
+    paintmixed = mixed;
+}
+
 void UpdatePaintPuzzle(WORLDINFO_s *world) {
     switch (PAINTPUZZLESTAGE) {
         case 0:
@@ -425,20 +442,7 @@ void UpdatePaintPuzzle(WORLDINFO_s *world) {
                 }
             }
             if (used == 2) {
-                i32 a = paintsused[0];
-                i32 b = paintsused[1];
-                i32 mixed;
-                if ((a == 0 && b == 1) || (a == 1 && b == 0)) {
-                    mixed = 3;
-                } else if ((b == 1 && a == 2) || (a == 1 && b == 2)) {
-                    mixed = 4;
-                } else if ((a == 0 && b == 2) || (b == 0 && a == 2)) {
-                    mixed = 5;
-                } else {
-                    mixed = -1;
-                }
-                PAINTPUZZLESTAGE = 3;
-                paintmixed = mixed;
+                PaintPuzzleMixPaints();
             } else {
                 for (i32 index = 0; index < 3; ++index) {
                     if (GizmoGetOutput(world->gizmo_sys, paintpanel[index], 0, 0) &&
@@ -1517,12 +1521,27 @@ void KaminoC_Reset(WORLDINFO_s *world) {
     }
 }
 
+static void KaminoDiscoStart(WORLDINFO_s *world) {
+    if (KaminoDiscoPlayerInArea(world)) {
+        kaminoc_netpacket->complete = 0;
+        kaminodisco.phase = 1;
+        kaminodisco.timer = 0.0f;
+        kaminodisco.first_tile = KaminoDiscoChooseTile(-1, 0);
+        kaminodisco.second_tile = KaminoDiscoChooseTile(kaminodisco.first_tile, 0);
+        if (kaminodisco.first_tile != -1 && kaminodisco.second_tile != -1) {
+            kaminodisco.tile_state[kaminodisco.first_tile] = 1;
+            kaminodisco.tile_state[kaminodisco.second_tile] = 1;
+        }
+    }
+}
+
 void KaminoC_Update(WORLDINFO_s *world) {
     KaminoProgressGizmo_s *progress = static_cast<KaminoProgressGizmo_s *>(LevGizmo[0]->object);
     i32 open = GizmoGetOutput(world->gizmo_sys, LevGizmo[0], 0, 0);
     if (!open && !(progress->flags & 1)) {
         GizmoActivate(world->gizmo_sys, LevGizmo[1], 1, 1);
-        open = GizmoGetOutput(world->gizmo_sys, gizTurrets[0], 0, 0) && GizmoGetOutput(world->gizmo_sys, gizTurrets[1], 0, 0);
+        open = GizmoGetOutput(world->gizmo_sys, gizTurrets[0], 0, 0) &&
+               GizmoGetOutput(world->gizmo_sys, gizTurrets[1], 0, 0);
     }
     if (open)
         GizmoSetVisibility(world->gizmo_sys, LevGizmo[1], 0, 1);
@@ -1618,17 +1637,7 @@ void KaminoC_Update(WORLDINFO_s *world) {
             return;
         }
     } else if (kaminodisco.phase == 0) {
-        if (KaminoDiscoPlayerInArea(world)) {
-            kaminoc_netpacket->complete = 0;
-            kaminodisco.phase = 1;
-            kaminodisco.timer = 0.0f;
-            kaminodisco.first_tile = KaminoDiscoChooseTile(-1, 0);
-            kaminodisco.second_tile = KaminoDiscoChooseTile(kaminodisco.first_tile, 0);
-            if (kaminodisco.first_tile != -1 && kaminodisco.second_tile != -1) {
-                kaminodisco.tile_state[kaminodisco.first_tile] = 1;
-                kaminodisco.tile_state[kaminodisco.second_tile] = 1;
-            }
-        }
+        KaminoDiscoStart(world);
     }
     kaminoc_netpacket->final_mask = 0;
     kaminoc_netpacket->off_mask = 0;
