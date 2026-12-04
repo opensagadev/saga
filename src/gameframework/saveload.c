@@ -32,6 +32,8 @@ i32 saveload_freespace = 0x800;
 i32 saveload_filecorrupt;
 // Original platform save flag; the menu wrapper latches nonzero card changes.
 i32 saveload_cardchanged;
+i32 saveload_cardchanged_sticky;
+i32 SAVESIZE_DISPLAY = 55;
 i32 SAVESIZE_ADDITIONAL = 3;
 
 extern "C" {
@@ -213,7 +215,14 @@ i32 PCSaveSlot(i32 slot, void *extradata, i32 extradataSize, u32 hash) {
 static i32 statuswait;
 static NUTIME savetimer;
 i32 saveload_autosavedisabled;
+i32 saveload_data;
+i32 saveload_datasize;
+char saveload_slotname[512];
+i32 saveload_handle;
+i32 saveload_spaceused;
+i32 pc_autosavedisabled;
 i32 saveload_slotid;
+i32 saveload_saveinprogress;
 
 void saveloadASSave(i32 slot, void *buffer, i32 size, u32 hash) {
     statuswait = 1;

@@ -6,6 +6,7 @@
 
 extern "C" {
 i32 g_signedinUser = -1;
+i32 g_newsignin = -1;
 }
 
 i32 NuOnlineAchievementAchievedProfile(i32, i32, NUONLINEACHIEVEMENTCALLBACK) {

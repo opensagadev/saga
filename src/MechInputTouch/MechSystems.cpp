@@ -813,7 +813,7 @@ void MoveToMarker::Render() {
                            (static_cast<i32>(scale.value * 255.0f) << 24);
         NuQFntSetColour(QFont3DZ, colour);
         NuQFntSetScale(QFont3DZ, 0.0375f, 0.05f);
-        NuQFntMove(QFont3DZ, -(NuQFntPrintLenU(QFont3DZ, ASCII_DOWN) * 0.5f), 0.0f, 0.0f);
+        NuQFntMove(QFont3DZ, -NuQFntPrintLenU(QFont3DZ, ASCII_DOWN) * 0.5f, 0.0f, 0.0f);
         NuQFntPrintU(QFont3DZ, ASCII_DOWN);
         NuQFntPopPrintMode();
     }

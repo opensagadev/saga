@@ -128,7 +128,10 @@ i32 HIGHGAMEOBJECT = 0;
 // Enabled in the target data image.  Ordinary background characters are
 // staggered across frames; special movement states opt back into full-rate
 // processing through the forced-update path.
+i32 test_dropin = 1;
 i32 timebase_updates = 1;
+i32 N_NEUTRALS = 3;
+i32 test_stun = 3;
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -198,6 +201,7 @@ f32 player_tag_timer;
 i32 do_player_tag;
 
 f32 AIFireIntervalMul = 1.0f;
+NUVEC default_creature_shadow_dir = {-0.5f, -0.5f, 0.5f};
 f32 GhostLightMul = 1.0f;
 f32 GhostLightTargetMul = 1.0f;
 f32 lightning_sizew[2] = {0.02f, 0.02f};
@@ -214,7 +218,10 @@ extern "C" {
     extern i16 id_TROOPERCANNON;
 }
 
+i32 VehicleBonusPlayerList = -1;
 f32 default_mover_extra = 0.05f;
+i32 anakin_rotx = 0x666;
+i32 anakin_roty = 0x666;
 
 extern "C" i16 id_LANDSPEEDER;
 extern i32 LevFlag[4];

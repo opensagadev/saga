@@ -216,6 +216,8 @@ static void MenuRefreshPauseCutTarget() {
 i32 ShowPlayerCoordinate = 0;
 i32 new_level_from_menu = 0;
 i32 from_save_and_exit;
+i32 memtest_done;
+i32 loadsave_iSlot;
 f32 uprepeattime[2] = {};
 f32 downrepeattime[2] = {};
 f32 leftrepeattime[2] = {};
@@ -481,7 +483,7 @@ static void MenuDrawPauseExit(MENU *menu) {
 
 static void MenuDrawPauseRestart(MENU *menu) {
     if (MenuStopDraw == 0) {
-        SmartTextEx(TTab[tRESTARTLEVEL], PauseMenus_X, menu->draw_y - MENUDY * 0.25f, 1.0f, MENUTEXTSCALE,
+        SmartTextEx(TTab[tRESTARTLEVEL], PauseMenus_X, menu->draw_y - MENUDY * 1.5f, 1.0f, MENUTEXTSCALE,
                     MENUTEXTSCALE, MENUTEXTSCALE, PauseMenus_Align, MENUEXITR, MENUEXITG, MENUEXITB, 1.7f, 1, NULL, 0,
                     MenuA);
     }

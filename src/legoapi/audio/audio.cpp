@@ -155,6 +155,9 @@ static i32 MusicOnFlag = 1;
 static i32 MusicPlrsHoldAttack;
 
 i32 last_chatter_sfx = -1;
+i32 CurrentQuite = -1;
+i32 CurrentAction = -1;
+i32 CurrentAmbient = -1;
 i32 LevMusicOtherAmbient = 0;
 i32 LevMusicOtherAction = 0;
 i32 LevMusicAmbient = 0;

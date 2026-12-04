@@ -117,3 +117,48 @@ diff --git a/simd_float.h b/simd_float.h
  		);
  	}
  	
+diff --git a/maths.cpp b/maths.cpp
+--- a/maths.cpp
++++ b/maths.cpp
+@@ -184,12 +184,12 @@
+ 	else if( Q < -FLT_EPSILON )
+ 	{
+ 		// three distinct roots
+-		float theta = std::atan2( std::sqrt( -Q ), -0.5f*b );
+-		float rho = std::sqrt( 0.25f*b*b - Q );
++		float theta = std::atan2( std::sqrt( static_cast<double>( -Q ) ), static_cast<double>( -0.5f*b ) );
++		float rho = std::sqrt( static_cast<double>( 0.25f*b*b - Q ) );
+ 
+-		float rt = std::pow( rho, 1.0f/3.0f );
+-		float ct = std::cos( theta/3.0f );
+-		float st = std::sin( theta/3.0f );
++		float rt = std::pow( static_cast<double>( rho ), static_cast<double>( 1.0f/3.0f ) );
++		float ct = std::cos( static_cast<double>( theta/3.0f ) );
++		float st = std::sin( static_cast<double>( theta/3.0f ) );
+ 
+ 		float l1 = ( 1.0f/3.0f )*c2 + 2.0f*rt*ct;
+ 		float l2 = ( 1.0f/3.0f )*c2 - rt*( ct + ( float )sqrt( 3.0f )*st );
+@@ -209,9 +209,9 @@
+ 		// two roots
+ 		float rt;
+ 		if( b < 0.0f )
+-			rt = -std::pow( -0.5f*b, 1.0f/3.0f );
++			rt = -std::pow( static_cast<double>( -0.5f*b ), static_cast<double>( 1.0f/3.0f ) );
+ 		else
+-			rt = std::pow( 0.5f*b, 1.0f/3.0f );
++			rt = std::pow( static_cast<double>( 0.5f*b ), static_cast<double>( 1.0f/3.0f ) );
+ 		
+ 		float l1 = ( 1.0f/3.0f )*c2 + rt;		// repeated
+ 		float l2 = ( 1.0f/3.0f )*c2 - 2.0f*rt;
+diff --git a/colourset.cpp b/colourset.cpp
+--- a/colourset.cpp
++++ b/colourset.cpp
+@@ -103,7 +103,7 @@
+ 
+ 	// square root the weights
+ 	for( int i = 0; i < m_count; ++i )
+-		m_weights[i] = std::sqrt( m_weights[i] );
++		m_weights[i] = std::sqrt( static_cast<double>( m_weights[i] ) );
+ }
+ 
+ void ColourSet::RemapIndices( u8 const* source, u8* target ) const
