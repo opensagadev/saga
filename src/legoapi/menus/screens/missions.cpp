@@ -78,14 +78,14 @@ void MenuDrawMissions(MENU_s *menu) {
         return;
     const f32 alpha = MenuAlpha;
     SmartTextEx(TTab[MissionSys->missions[hub_mission].name_id], 0.0f, -0.525f, 1.0f, 0.625f, 0.625f, 0.625f, 0, 255,
-                191, 0, 1.7f, 1, 0, 0, static_cast<i32>(255.0f * MissionsAlpha * alpha));
+                191, 0, 1.7f, 1, 0, 0, static_cast<i32>(128.0f * MissionsAlpha * alpha));
     if (Game.mission_save.completed[hub_mission] != 0 && alpha * MissionsAlpha > 0.0f) {
         const f32 opacity = alpha * MissionsAlpha;
         Hub_DrawImportantBrick(211, -0.15f, HUB_EPISODETITLEY + 0.1f, opacity, -1, -1);
         char time[64], text[64];
         Text_MakeTime(Game.mission_save.best_times[hub_mission], 0, 1, 1, time);
         sprintf(text, "~0(~2%s~0)", time);
-        Text3DEx(text, 0.15f, -0.365f, 1.0f, 0.5f, 0.5f, 0.5f, 0, 0, 255, 0, static_cast<u8>(static_cast<i32>(opacity * 255.0f)));
+        Text3DEx(text, 0.15f, -0.365f, 1.0f, 0.5f, 0.5f, 0.5f, 0, 0, 255, 0, static_cast<u8>(static_cast<i32>(opacity * 128.0f)));
     }
     for (i32 i = 0; i < MissionSys->count; ++i) {
         f32 size = MissionIconScale[i] * 0.075f + 0.125f;

@@ -1263,7 +1263,7 @@ struct MechTouchPlannedWaypoint {
 
     MechTouchPlannedWaypoint() : target_position() {
         active = 0;
-        position = VuVec_Zero;
+        VuVecSet(&position, VuVec_Zero.x, VuVec_Zero.y, VuVec_Zero.z, VuVec_Zero.w);
         field_14 = 0;
     }
 };
@@ -1407,7 +1407,6 @@ struct MechTouchUICharIcon : MechTouchUIElement {
     f32 alpha_delay;
     f32 icon_alpha;
     MechTouchUIPartySelector *selector;
-    u8 field_0x68[0x80 - 0x68];
 };
 struct MechTouchUIPartySelector {
     void BlendOut();
@@ -1510,7 +1509,7 @@ DECOMP_ASSERT(offsetof(MechTouchUIPlayerButton, selector) == 0x3c, "player butto
 DECOMP_ASSERT(offsetof(MechTouchUIPlayerButton, target_ids) == 0x44, "player button target ids offset");
 DECOMP_ASSERT(offsetof(MechTouchUIPlayerButton, free_play_target_ids) == 0xc4,
               "player button free-play target ids offset");
-DECOMP_ASSERT(sizeof(MechTouchUICharIcon) == 0x80, "MechTouchUICharIcon size");
+DECOMP_ASSERT(sizeof(MechTouchUICharIcon) == 0x68, "MechTouchUICharIcon size");
 DECOMP_ASSERT(sizeof(MechTouchUIPartySelector) == 0x8c, "MechTouchUIPartySelector size");
 DECOMP_ASSERT(offsetof(MechTouchUIPartySelector, player_button) == 0x84, "party selector player button offset");
 DECOMP_ASSERT(sizeof(MechTouchUIPauseButton) == 0x44, "MechTouchUIPauseButton size");

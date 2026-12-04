@@ -48,6 +48,7 @@ i32 Door_CutLookAtPlayers;
 i32 gone_through_door_to_new_level;
 i32 gone_through_door_to_new_mode;
 DOOR_s *setlastdoor_last;
+u8 BeenThroughDoor;
 void (*Door_GoThrough_ExtraCodeFn)(WORLDINFO_s *, DOOR_s *);
 
 static WORLDINFO_s *D_worldinfo;
