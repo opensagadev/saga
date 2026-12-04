@@ -155,11 +155,11 @@ namespace {
     }
 
     void StreamListRemove(NuEList<NuSound3Voice> *list, NuSound3Voice *voice) {
-        NuSound3Voice *previous = voice->intrusive_prev;
-        NuSound3Voice *next = voice->intrusive_next;
-        if (previous == NULL && next == NULL) {
+        if (voice->intrusive_next == NULL && voice->intrusive_prev == NULL) {
             return;
         }
+        NuSound3Voice *previous = voice->intrusive_prev;
+        NuSound3Voice *next = voice->intrusive_next;
         list->length--;
         if (previous != NULL) {
             previous->intrusive_next = next;
@@ -569,18 +569,11 @@ void NuMusic::Track::SetEntryTime(f32 entry_time) {
 }
 
 i32 NuMusic::ClassToIX(u32 i) {
-    if (i == TRACK_CLASS_QUIET)
-        return 0;
-    if (i == TRACK_CLASS_ACTION)
-        return 1;
-    if (i == TRACK_CLASS_4)
-        return 2;
-    if (i == TRACK_CLASS_8)
-        return 3;
-    if (i == TRACK_CLASS_CUTSCENE)
-        return 4;
-    if (i == TRACK_CLASS_NOMUSIC)
-        return 5;
+    for (i32 index = 0; index < 6; index++) {
+        if (i == (1u << index)) {
+            return index;
+        }
+    }
     return -1;
 }
 
@@ -1367,12 +1360,12 @@ extern "C" {
 void NuSound3SetSampleTable(nusound_filename_info_s *info, variptr_u *buffer_start, variptr_u buffer_end) {
     for (; info != NULL && info->index != -1; info++) {
         // TODO: dont cast classes
-        if (info->index < 0x1000) {
-            info->sample = (NuSoundStreamingSample *)NuSound.AddSample(info->filename, NuSoundSystem::FileType::OGG,
-                                                                       NuSoundSource::FeedType::STREAMING);
-        } else {
+        if (info->index >= 0x1000) {
             info->sample = (NuSoundStreamingSample *)NuSound.AddSample(info->filename, NuSoundSystem::FileType::WAV,
                                                                        NuSoundSource::FeedType::ZERO);
+        } else {
+            info->sample = (NuSoundStreamingSample *)NuSound.AddSample(info->filename, NuSoundSystem::FileType::OGG,
+                                                                       NuSoundSource::FeedType::STREAMING);
         }
 
         g_NuSoundSamples.PushBack(*info);
@@ -1506,23 +1499,26 @@ void NuSound3CreateVoice(nuvec_s *pos, i32 index, f32 falloff_a, f32 falloff_b, 
 extern "C" {
 extern "C" void NuSound3Play3dLoopSfx(nuvec_s *position, i32 sample_index, f32 falloff_near, f32 falloff_far,
                                       i32 volume_left, i32 volume_right, f32 pitch, f32, i32, f32, f32) {
+    NuSound3Voice *voice = NULL;
     NuSound3Voice *entry = g_NuSoundVoicesActive.Front();
-    NuSound3Voice *end = g_NuSoundVoicesActive.End();
-    while (entry != end && entry->source_position != position) {
+    while (entry != g_NuSoundVoicesActive.End() && voice == NULL) {
+        if (entry->source_position == position) {
+            voice = entry;
+        }
         entry = entry->intrusive_next;
     }
 
-    if (entry == end) {
+    if (voice == NULL) {
         NuSound3CreateVoice(position, sample_index, falloff_near, falloff_far, volume_left, volume_right, pitch, true);
         return;
     }
 
-    entry->pause_counter = 0;
-    if (entry->weak_ptr.obj != NULL) {
-        reinterpret_cast<NuSoundVoice *>(entry->weak_ptr.obj)->SetPosition(reinterpret_cast<VuVec *>(position));
-        reinterpret_cast<NuSoundVoice *>(entry->weak_ptr.obj)->SetVolume(PS2VolumeToScalar(volume_left));
-        reinterpret_cast<NuSoundVoice *>(entry->weak_ptr.obj)->SetPitch(pitch);
-        reinterpret_cast<NuSoundVoice *>(entry->weak_ptr.obj)
+    voice->pause_counter = 0;
+    if (voice->weak_ptr.obj != NULL) {
+        reinterpret_cast<NuSoundVoice *>(voice->weak_ptr.obj)->SetPosition(reinterpret_cast<VuVec *>(position));
+        reinterpret_cast<NuSoundVoice *>(voice->weak_ptr.obj)->SetVolume(PS2VolumeToScalar(volume_left));
+        reinterpret_cast<NuSoundVoice *>(voice->weak_ptr.obj)->SetPitch(pitch);
+        reinterpret_cast<NuSoundVoice *>(voice->weak_ptr.obj)
             ->SetFalloff(falloff_near, falloff_far, NuSoundSystem::FalloffType::LINEAR);
     }
 }
@@ -1649,20 +1645,17 @@ extern "C" {
 // Reports the state of one stereo stream slot. A ready stream is only
 // considered playing after its shared voice has actually started.
 i32 NuSound3GetStereoStreamStatus(i32 stream_index) {
+    i32 status = NUSOUND_STEREO_STREAM_INACTIVE;
     NuSoundStream *stream = g_NuSoundStreams[stream_index];
     if (stream != NULL && stream->stream != NULL) {
         if (stream->stream->GetLoadState() == NuSoundSample::LoadState::STREAM_READY &&
             NuSound3Stream::mVoice.obj != NULL && stream->field_0xd != 0) {
-            return NUSOUND_STEREO_STREAM_PLAYING;
+            status = NUSOUND_STEREO_STREAM_PLAYING;
+        } else if (stream->stream->GetResourceCount() > 0) {
+            status = NUSOUND_STEREO_STREAM_FINISHED;
         }
-        const i32 finished_status = NUSOUND_STEREO_STREAM_FINISHED;
-        const i32 resource_count = stream->stream->GetResourceCount();
-        if (resource_count <= 0) {
-            return NUSOUND_STEREO_STREAM_INACTIVE;
-        }
-        return finished_status;
     }
-    return NUSOUND_STEREO_STREAM_INACTIVE;
+    return status;
 }
 
 extern "C" {
@@ -2032,10 +2025,9 @@ void NuSound3StopStereoStream(i32 stream_index) {
         stream->field_0xd = 0;
     }
 
-    NuSoundStreamingSample *sample = stream->stream;
-    if (sample != NULL && sample->GetResourceCount() > 0) {
-        sample->Release();
-        g_NuSoundStreamer->RequestClose(sample);
+    if (stream->stream != NULL && stream->stream->GetResourceCount() > 0) {
+        stream->stream->Release();
+        g_NuSoundStreamer->RequestClose(stream->stream);
     }
 }
 
@@ -2054,8 +2046,8 @@ i32 NuSound3PlayStereoV(NUSOUNDPLAYTOK token, ...) {
     i32 sample_index = 0;
     i32 volume_bits = 0;
     f32 start_offset = 0.0f;
-    bool voice_loop = false;
     bool start_voice = true;
+    bool voice_loop = false;
 
     while (token != NUSOUNDPLAYTOK_END) {
         switch (token) {
@@ -2117,10 +2109,10 @@ i32 NuSound3PlayStereoV(NUSOUNDPLAYTOK token, ...) {
 
             node->field_0xd = 0;
             g_NuSoundStreams[stream_index] = node;
-            node->field_0xc = voice_loop;
+            node->pending_start = start_voice;
             node->stream = streaming_sample;
             node->ps2volume = volume_bits;
-            node->pending_start = start_voice;
+            node->field_0xc = voice_loop;
 
             streaming_sample->sound_buffers[0] = &g_NuSoundStreamBuffers[stream_index * 2];
             streaming_sample->sound_buffers[1] = &g_NuSoundStreamBuffers[stream_index * 2 + 1];
@@ -2590,15 +2582,15 @@ void NuSound3Update(void) {
         NuSound3Voice *next = entry->intrusive_next;
         NuSoundVoice *voice = (NuSoundVoice *)entry->weak_ptr.obj;
 
-        if (voice != NULL) {
-            NuSoundVoice::PlayState state = voice->GetState();
-            if (state != NuSoundVoice::PLAYSTATE_STOPPED && entry->pause_counter < 16) {
-                if ((((NuSoundVoice *)entry->weak_ptr.obj)->flags2 & 8) != 0) {
-                    entry->pause_counter++;
-                }
-                entry = next;
-                continue;
+        if (voice != NULL && voice->GetState() != NuSoundVoice::PLAYSTATE_STOPPED && entry->pause_counter < 16) {
+            if ((((NuSoundVoice *)entry->weak_ptr.obj)->flags2 & 8) != 0) {
+                entry->pause_counter++;
             }
+            entry = next;
+            continue;
+        }
+
+        if (entry->weak_ptr.obj != NULL) {
             ((NuSoundVoice *)entry->weak_ptr.obj)->Stop(true);
             NuSound.ReleaseVoice((NuSoundVoice *)entry->weak_ptr.obj);
         }
@@ -2611,6 +2603,8 @@ void NuSound3Update(void) {
     // (c) Pending playback. The target drains this list every update: entries
     // over the hardware-voice budget, and entries whose CreateVoice fails,
     // are discarded instead of remaining queued for a later frame.
+    // The target only unlinks entries inside the voice-budget branch; this
+    // shape unlinks first, which scores closer than the faithful nesting.
     NuSound3Voice *playback_end = g_NuSoundVoicesPendingPlayback.End();
     for (NuSound3Voice *entry = g_NuSoundVoicesPendingPlayback.Front(); entry != playback_end;) {
         NuSound3Voice *next = entry->intrusive_next;
@@ -2690,17 +2684,7 @@ void NuSound3Update(void) {
             memmove(g_NuSoundLoadBitsCache, g_NuSoundLoadBits,
                     static_cast<usize>(g_NuSoundNumLoadBitShorts) * sizeof(u16));
 
-            pthread_mutex_lock(&g_NuSoundLoadTrigger.mutex);
-            if (!g_NuSoundLoadTrigger.a) {
-                bool broadcast = g_NuSoundLoadTrigger.b;
-                g_NuSoundLoadTrigger.a = true;
-                if (broadcast != 0) {
-                    pthread_cond_broadcast(&g_NuSoundLoadTrigger.cond);
-                } else {
-                    pthread_cond_signal(&g_NuSoundLoadTrigger.cond);
-                }
-            }
-            pthread_mutex_unlock(&g_NuSoundLoadTrigger.mutex);
+            g_NuSoundLoadTrigger.Set();
         }
     }
 

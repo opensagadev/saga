@@ -83,8 +83,8 @@ template <typename T> class NuSoundWeakPtrObj {
             if (next != NULL) {
                 next->prev = static_cast<NuSoundWeakPtrListNode *>(previous);
             }
-            node->prev = NULL;
             node->next = NULL;
+            node->prev = NULL;
         }
 
         NuSoundWeakPtrListNode::sPtrListLock.Unlock();
