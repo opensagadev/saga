@@ -166,23 +166,13 @@ i32 WALKSTEALTH;
 i32 active_goody_count;
 f32 timetogetlos;
 
-#if defined(__i386__)
-#define GAMEOBJECTS_CLONE_ATTR2_SSE __attribute__((noinline, noclone, regparm(2), sseregparm))
-#else
-#define GAMEOBJECTS_CLONE_ATTR2_SSE __attribute__((noinline, noclone))
-#endif
-
-static GAMEOBJECTS_CLONE_ATTR2_SSE void TestWalkAround(APIOBJECT *object, f32 *other_x, f32 *other_z,
-                                                       NUVEC *difference, f32 radius)
-    __asm__("_ZL14TestWalkAroundP11APIOBJECT_sS0_P7nuvec_sf.isra.10");
-
-static void TestWalkAround(APIOBJECT *object, f32 *other_x, f32 *other_z, NUVEC *difference, f32 radius) {
+static void TestWalkAround(APIOBJECT *object, APIOBJECT *other, NUVEC *difference, f32 radius) {
     if (difference->x * difference->x + difference->z * difference->z < radius * radius) {
-        difference->x = object->position.x - *other_x;
-        difference->z = object->position.z - *other_z;
+        difference->x = object->position.x - other->position.x;
+        difference->z = object->position.z - other->position.z;
         i32 angle = NuAtan2D(difference->x, difference->z);
-        difference->x = object->ai->movement_destination.x - *other_x;
-        difference->z = object->ai->movement_destination.z - *other_z;
+        difference->x = object->ai->movement_destination.x - other->position.x;
+        difference->z = object->ai->movement_destination.z - other->position.z;
         i32 turn = NuAngSub(NuAtan2D(difference->x, difference->z), angle);
         i32 limit = static_cast<i32>((ai_moveradius / radius) * 10430.378f);
         if (turn > limit)
@@ -194,9 +184,9 @@ static void TestWalkAround(APIOBJECT *object, f32 *other_x, f32 *other_z, NUVEC 
         difference->y = 0.0f;
         difference->z = radius;
         NuVecRotateY(difference, difference, angle);
-        object->ai->movement_position.x = difference->x + *other_x;
+        object->ai->movement_position.x = difference->x + other->position.x;
         object->ai->movement_position.y = object->ai->movement_destination.y;
-        object->ai->movement_position.z = difference->z + *other_z;
+        object->ai->movement_position.z = difference->z + other->position.z;
     }
 }
 
@@ -2513,16 +2503,16 @@ void GameAIProcess() {
                             first->resolved_collision_priority = second->collision_priority;
                             difference.x = -difference.x;
                             difference.z = -difference.z;
-                            TestWalkAround(second, &first->position.x, &first->position.z, &difference, radius);
+                            TestWalkAround(second, first, &difference, radius);
                         } else if (second->collision_priority > first->resolved_collision_priority) {
                             first->resolved_collision_priority = second->collision_priority;
-                            TestWalkAround(first, &second->position.x, &second->position.z, &difference, radius);
+                            TestWalkAround(first, second, &difference, radius);
                         }
                     } else if (first->collision_priority > second->resolved_collision_priority) {
                         second->resolved_collision_priority = first->collision_priority;
                         difference.x = -difference.x;
                         difference.z = -difference.z;
-                        TestWalkAround(second, &first->position.x, &first->position.z, &difference, radius);
+                        TestWalkAround(second, first, &difference, radius);
                     }
                     AIPACKET *first_ai = first->ai;
                     f32 first_timer = first_ai->antinode_timer;
