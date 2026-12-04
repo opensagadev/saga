@@ -21,6 +21,7 @@
 #include "gameapi/edtools/edstubs.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nu3d/nucamera.h"
+#include "nu2api/numath/nuvu0.h"
 #include "nu2api/nu3d/nuportal.h"
 #include "nu2api/nu3d/glutils.h"
 #include "nu2api/nu3d/numtl.h"
@@ -9630,13 +9631,13 @@ extern "C" {
 
         if (effect->time_group != 4) {
             // Retail realigns the frame (and esp,-16) and keeps both vectors 16-byte aligned.
-            NUVEC clipped_position;
-            clipped_position.x = position->x;
-            clipped_position.y = position->y;
-            clipped_position.z = position->z;
-            NUVEC extent;
-            extent.x = extent.y = extent.z = 1.0f;
-            if (NuCameraClipTestExtentsAxisAligned(&clipped_position, &extent, effect->clip_extent) == 0) {
+            NUVECVU0 clipped_position;
+            clipped_position.vec.x = position->x;
+            clipped_position.vec.y = position->y;
+            clipped_position.vec.z = position->z;
+            NUVECVU0 extent;
+            extent.vec.x = extent.vec.y = extent.vec.z = 1.0f;
+            if (NuCameraClipTestExtentsAxisAligned(&clipped_position.vec, &extent.vec, effect->clip_extent) == 0) {
                 return;
             }
         }
@@ -9912,21 +9913,21 @@ extern "C" {
 
     void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation,
                                            i16 y_rotation, NUMTX *particle_orientation) {
-        NUMTX orientation;
-        NuMtxSetIdentity(&orientation);
-        NuMtxRotateZInline(&orientation, z_rotation);
-        NuMtxRotateYInline(&orientation, y_rotation);
-        AddVariableShotDebrisEffectTimed3(effect, position, &nuvec_zero, count, time, &orientation,
+        NUMTXVU0 orientation;
+        NuMtxSetIdentity(&orientation.mtx);
+        NuMtxRotateZInline(&orientation.mtx, z_rotation);
+        NuMtxRotateYInline(&orientation.mtx, y_rotation);
+        AddVariableShotDebrisEffectTimed3(effect, position, &nuvec_zero, count, time, &orientation.mtx,
                                           particle_orientation);
     }
 
     void AddVariableShotDebrisEffectMtx(i32 effect, NUVEC *position, i32 count, i16 z_rotation, i16 y_rotation,
                                         NUMTX *particle_orientation) {
-        NUMTX orientation;
-        NuMtxSetIdentity(&orientation);
-        NuMtxRotateZInline(&orientation, z_rotation);
-        NuMtxRotateYInline(&orientation, y_rotation);
-        AddVariableShotDebrisEffectMtx3(effect, position, &nuvec_zero, count, &orientation, particle_orientation);
+        NUMTXVU0 orientation;
+        NuMtxSetIdentity(&orientation.mtx);
+        NuMtxRotateZInline(&orientation.mtx, z_rotation);
+        NuMtxRotateYInline(&orientation.mtx, y_rotation);
+        AddVariableShotDebrisEffectMtx3(effect, position, &nuvec_zero, count, &orientation.mtx, particle_orientation);
     }
 
     void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count, i16 z_rotation, i16 y_rotation) {
@@ -11130,7 +11131,7 @@ extern "C" {
                 if (effect->native_data == NULL)
                     continue;
             }
-            NUMTX matrix;
+            NUMTXVU0 matrix;
             NUVEC position;
             if (key != NULL) {
                 i32 assigned = 0;
@@ -11158,7 +11159,7 @@ extern "C" {
                 }
                 if (!visible)
                     continue;
-                matrix = key->effect_orientation;
+                matrix.mtx = key->effect_orientation;
                 position.x = key->position.x;
                 position.y = key->position.y;
                 position.z = key->position.z;
@@ -11166,18 +11167,18 @@ extern "C" {
                 if (effect->sound_range > 0.0f && effect->use_explicit_clip_box == 0 &&
                     CameraEmitterDistance(&chunk->position) > effect->sound_range)
                     continue;
-                matrix = chunk->effect_orientation;
+                matrix.mtx = chunk->effect_orientation;
                 position.x = chunk->position.x;
                 position.y = chunk->position.y;
                 position.z = chunk->position.z;
             }
-            NuMtxTranslate(&matrix, &position);
+            NuMtxTranslate(&matrix.mtx, &position);
             f32 render_time;
             if (pass != 4) {
                 render_time = renderglobaltime;
                 effect->last_render_time = globaltime;
             } else {
-                NuMtxMulVU0(&matrix, &matrix, NuCameraGetMtx());
+                NuMtxMulVU0(&matrix.mtx, &matrix.mtx, NuCameraGetMtx());
                 render_time = renderpanelglobaltime;
                 effect->last_render_time = panelglobaltime;
             }
@@ -11187,19 +11188,19 @@ extern "C" {
                 NuRndrSetParticleRotation(&xzfacingmtx);
             else
                 NuRndrSetParticleRotation(NULL);
-            NuMtxPreScaleX(&matrix, 1.0f);
+            NuMtxPreScaleX(&matrix.mtx, 1.0f);
             if (effect->particle_type == 7)
                 NuRndrParticleGroup(reinterpret_cast<uv1debdata *>(chunk->particle_chunk), chunk->effect->native_data,
-                                    DebMat[static_cast<i8>(chunk->effect->particle_type)], render_time, &matrix, 4,
+                                    DebMat[static_cast<i8>(chunk->effect->particle_type)], render_time, &matrix.mtx, 4,
                                     effect->field_140, effect->field_144, effect->clip_extent, effect->field_044);
             else if (effect->use_explicit_clip_box != 0) {
                 NuRndrSetDebBox(reinterpret_cast<NUVEC *>(effect->fields_2f8));
                 NuRndrParticleGroup(reinterpret_cast<uv1debdata *>(chunk->particle_chunk), chunk->effect->native_data,
-                                    DebMat[static_cast<i8>(chunk->effect->particle_type)], render_time, &matrix, 6,
+                                    DebMat[static_cast<i8>(chunk->effect->particle_type)], render_time, &matrix.mtx, 6,
                                     effect->field_140, effect->field_144, effect->clip_extent, effect->field_044);
             } else
                 NuRndrParticleGroup(reinterpret_cast<uv1debdata *>(chunk->particle_chunk), chunk->effect->native_data,
-                                    DebMat[static_cast<i8>(chunk->effect->particle_type)], render_time, &matrix, 0,
+                                    DebMat[static_cast<i8>(chunk->effect->particle_type)], render_time, &matrix.mtx, 0,
                                     effect->field_140, effect->field_144, effect->clip_extent, effect->field_044);
             drawn = 1;
         }
@@ -18277,8 +18278,8 @@ void DrawWallSpline(float height) {
 }
 
 NUVEC TerrainSkin(PLATSKININFO *info, nuvec_s *position, float weight, i32 mode) {
-    NUVEC4 point;
-    NUMTX matrix;
+    NUVEC4VU0 point;
+    NUMTXVU0 matrix;
     if (mode != 1) {
         if (weight < 0.0f)
             weight = position->z / info->scale;
@@ -18286,15 +18287,15 @@ NUVEC TerrainSkin(PLATSKININFO *info, nuvec_s *position, float weight, i32 mode)
             weight = 0.0f;
         else
             weight = MIN(1.0f, weight);
-        point.x = position->x;
-        point.y = position->y;
-        point.w = 1.0f;
+        point.vec.x = position->x;
+        point.vec.y = position->y;
+        point.vec.w = 1.0f;
         if (info->matrix_data != NULL) {
             weight = (f32)(i32)(weight * 8.0f + 0.5f) * 0.125f;
-            point.z = position->z - info->scale * weight;
+            point.vec.z = position->z - info->scale * weight;
             i32 index = (i32)(weight * 8.0f);
             NUVEC4 *rows = static_cast<NUVEC4 *>(info->matrix_data);
-            NUVEC4 *out = reinterpret_cast<NUVEC4 *>(&matrix);
+            NUVEC4 *out = reinterpret_cast<NUVEC4 *>(&matrix.mtx);
             for (i32 row = 0; row < 4; ++row) {
                 out[row].x = rows[index + row * 11].x;
                 out[row].y = rows[index + row * 11].y;
@@ -18311,9 +18312,9 @@ NUVEC TerrainSkin(PLATSKININFO *info, nuvec_s *position, float weight, i32 mode)
             SKIN_BLEND_DATA *blend = static_cast<SKIN_BLEND_DATA *>(info->skin_data);
             weight = (f32)(i32)(weight * 10.0f + 0.5f) / 10.0f;
             f32 inverse_weight = 1.0f - weight;
-            point.z = position->z - info->scale * weight;
+            point.vec.z = position->z - info->scale * weight;
             f32 wave = NU_SIN_LUT((i32)(weight * 32768.0f));
-            f32 *out = reinterpret_cast<f32 *>(&matrix);
+            f32 *out = reinterpret_cast<f32 *>(&matrix.mtx);
             f32 *start = reinterpret_cast<f32 *>(info->matrix);
             f32 *end = reinterpret_cast<f32 *>(&blend->end_matrix);
             f32 *amplitude = reinterpret_cast<f32 *>(&blend->scale_amplitude);
@@ -18324,23 +18325,23 @@ NUVEC TerrainSkin(PLATSKININFO *info, nuvec_s *position, float weight, i32 mode)
                     out[index] = (start[index] * inverse_weight + end[index] * weight) * scale;
                 }
             }
-            matrix.m30 = start[12] * inverse_weight + end[12] * weight + blend->translation_amplitude.x * wave;
-            matrix.m31 = start[13] * inverse_weight + end[13] * weight + blend->translation_amplitude.y * wave;
-            matrix.m32 = start[14] * inverse_weight + end[14] * weight + blend->translation_amplitude.z * wave;
-            matrix.m33 = start[15] * inverse_weight + end[15] * weight;
+            matrix.mtx.m30 = start[12] * inverse_weight + end[12] * weight + blend->translation_amplitude.x * wave;
+            matrix.mtx.m31 = start[13] * inverse_weight + end[13] * weight + blend->translation_amplitude.y * wave;
+            matrix.mtx.m32 = start[14] * inverse_weight + end[14] * weight + blend->translation_amplitude.z * wave;
+            matrix.mtx.m33 = start[15] * inverse_weight + end[15] * weight;
         }
-        NuVec4MtxTransformVU0(&point, &point, &matrix);
+        NuVec4MtxTransformVU0(&point.vec, &point.vec, &matrix.mtx);
     } else {
-        point.x = position->x;
-        point.y = position->y;
-        point.z = position->z;
-        point.w = 1.0f;
-        NuVec4MtxTransformVU0(&point, &point, info->matrix);
+        point.vec.x = position->x;
+        point.vec.y = position->y;
+        point.vec.z = position->z;
+        point.vec.w = 1.0f;
+        NuVec4MtxTransformVU0(&point.vec, &point.vec, info->matrix);
     }
     NUVEC result;
-    result.x = point.x;
-    result.y = point.y;
-    result.z = point.z;
+    result.x = point.vec.x;
+    result.y = point.vec.y;
+    result.z = point.vec.z;
     return result;
 }
 
@@ -18435,16 +18436,16 @@ void SkinPlatform(terrsitu_s *terrain_group, unsigned char *buffer, PLATSKININFO
 }
 
 NUVEC TerrainStaticMtx(PLATSKININFO *info, nuvec_s *position, i32) {
-    NUVEC4 point;
-    point.x = position->x;
-    point.y = position->y;
-    point.z = position->z;
-    point.w = 1.0f;
-    NuVec4MtxTransformVU0(&point, &point, static_cast<NUMTX *>(info->matrix_data));
+    NUVEC4VU0 point;
+    point.vec.x = position->x;
+    point.vec.y = position->y;
+    point.vec.z = position->z;
+    point.vec.w = 1.0f;
+    NuVec4MtxTransformVU0(&point.vec, &point.vec, static_cast<NUMTX *>(info->matrix_data));
     NUVEC result;
-    result.x = point.x;
-    result.y = point.y;
-    result.z = point.z;
+    result.x = point.vec.x;
+    result.y = point.vec.y;
+    result.z = point.vec.z;
     return result;
 }
 

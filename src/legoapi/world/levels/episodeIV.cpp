@@ -28,6 +28,7 @@
 #include "legoapi/render/fx/parts.h"
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/nu3d/nutex.h"
+#include "nu2api/numath/nuvu0.h"
 #include "nu2api/nucore/nuanim3.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nuvec.h"
@@ -1167,14 +1168,14 @@ void DeathStarEscapeB_AlwaysUpdate(WORLDINFO_s *) {
 }
 
 void DeathStarEscapeB_Draw(WORLDINFO_s *) {
-    NUMTX matrix;
+    NUMTXVU0 matrix;
     if (LevGameObject[0] != NULL && *static_cast<u8 *>(deathstarescapeb_netpacket) == 0) {
-        matrix = LevGameObject[0]->joint_matrices[1];
-        NuSpecialDrawAt(&LevHSpecial[2], &matrix);
+        matrix.mtx = LevGameObject[0]->joint_matrices[1];
+        NuSpecialDrawAt(&LevHSpecial[2], &matrix.mtx);
     }
     if (LevGameObject[1] != NULL && *static_cast<u8 *>(deathstarescapeb_netpacket) == 0) {
-        matrix = LevGameObject[1]->joint_matrices[1];
-        NuSpecialDrawAt(&LevHSpecial[2], &matrix);
+        matrix.mtx = LevGameObject[1]->joint_matrices[1];
+        NuSpecialDrawAt(&LevHSpecial[2], &matrix.mtx);
     }
 }
 
@@ -1275,8 +1276,8 @@ void DeathStarBattleDReset(WORLDINFO_s *) {
 }
 
 void DeathStarBattleDUpdate(WORLDINFO_s *world) {
-    NUVEC spawn;
-    NUVEC offset;
+    NUVECVU0 spawn;
+    NUVECVU0 offset;
     if (netclient == 0) {
         trenchrun.position.y = -10.5f;
         trenchrun.position.x = player->apiobj.collision_position.x;
@@ -1316,20 +1317,20 @@ void DeathStarBattleDUpdate(WORLDINFO_s *world) {
                 timer = 5.0f;
 #define SPAWN_TRENCH_SHIP(slot, model, ox, oy, oz)                                                                     \
     do {                                                                                                               \
-        spawn.z = player->apiobj.collision_position.z;                                                                 \
-        spawn.x = player->apiobj.collision_position.x + trench_spawn_distance;                                         \
-        spawn.y = player->apiobj.collision_position.y + trench_spawn_height;                                           \
-        offset.x = ox;                                                                                                 \
-        offset.y = oy;                                                                                                 \
-        offset.z = oz;                                                                                                 \
-        NuVecAdd(&spawn, &spawn, &offset);                                                                             \
-        GameObject_s *ship = AddDynamicCreature(model, &spawn, 0xc000, "TrenchBaddie", &player->ai.path_info, NULL, 0, \
-                                                NULL, NULL, 0, 1);                                                     \
+        spawn.vec.z = player->apiobj.collision_position.z;                                                             \
+        spawn.vec.x = player->apiobj.collision_position.x + trench_spawn_distance;                                     \
+        spawn.vec.y = player->apiobj.collision_position.y + trench_spawn_height;                                       \
+        offset.vec.x = ox;                                                                                             \
+        offset.vec.y = oy;                                                                                             \
+        offset.vec.z = oz;                                                                                             \
+        NuVecAdd(&spawn.vec, &spawn.vec, &offset.vec);                                                                 \
+        GameObject_s *ship = AddDynamicCreature(model, &spawn.vec, 0xc000, "TrenchBaddie", &player->ai.path_info,      \
+                                                NULL, 0, NULL, NULL, 0, 1);                                            \
         if (ship != NULL) {                                                                                            \
             ship->no_tractor_beam = 1;                                                                                 \
             ship->field_0xeb4 = TrenchKilledCallback;                                                                  \
             ship->move_override = TrenchMove;                                                                          \
-            ship->movement_spline_offset = offset;                                                                     \
+            ship->movement_spline_offset = offset.vec;                                                                 \
             trenchrun.objects[slot] = ship;                                                                            \
         }                                                                                                              \
     } while (0)
