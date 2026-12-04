@@ -9941,16 +9941,17 @@ void Animate_CHARACTER(GameObject_s *object) {
     }
     if (object->id != id_PENGUIN) {
         if (object->suit != NULL && (static_cast<SUIT_s *>(object->suit)->flags & 2) != 0) {
-            if (id_GLIDEPACK < 0 || apicharsys == NULL)
-                return;
             i16 model_id = apicharsys->playermodelids[id_GLIDEPACK];
             if (model_id == -1)
                 return;
-            object->mini_animation.requested_animation_id =
-                object->character_context == 0x4f                                                           ? 45
-                : object->character_context == CHARACTER_CONTEXT_JUMP && object->action_movement_state == 4 ? 33
-                : object->character_context == 14                                                           ? 34
-                                                                                                            : 44;
+            if (object->character_context == 0x4f)
+                object->mini_animation.requested_animation_id = 45;
+            else if (object->character_context == CHARACTER_CONTEXT_JUMP && object->action_movement_state == 4)
+                object->mini_animation.requested_animation_id = 33;
+            else if (object->character_context == 14)
+                object->mini_animation.requested_animation_id = 34;
+            else
+                object->mini_animation.requested_animation_id = 44;
             UpdateMiniAnimPacket(&apicharsys->models[model_id], &object->mini_animation, FRAMETIME * 30.0f, 0.0f,
                                  FRAMETIME);
         }
