@@ -1887,12 +1887,12 @@ static void edpartThingsInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
         nuhspecial_s special;
         NuGScnGetSpecial(&special, edbits_things_scene, index);
         char *name = NuSpecialExistsFn(&special) ? NuSpecialGetName(&special) : NULL;
-        i32 selected = 0;
+        bool selected = false;
         i32 included = 0;
         for (i32 variant = 0; variant < edpart_nearest_type->variant_count; ++variant) {
             if (edpart_nearest_type->effect_ids[variant] == index) {
                 if (edpart_nearest_type->effect_pages[variant] == 1) {
-                    selected = 1;
+                    selected = true;
                     included = 1;
                 }
             }
@@ -1927,12 +1927,12 @@ static void edpartWorldInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
         nuhspecial_s special;
         NuGScnGetSpecial(&special, edbits_base_scene, index);
         char *name = NuSpecialExistsFn(&special) ? NuSpecialGetName(&special) : NULL;
-        i32 selected = 0;
+        bool selected = false;
         i32 included = 0;
         for (i32 variant = 0; variant < edpart_nearest_type->variant_count; ++variant) {
             if (edpart_nearest_type->effect_ids[variant] == index) {
                 if (edpart_nearest_type->effect_pages[variant] == 0) {
-                    selected = 1;
+                    selected = true;
                     included = 1;
                 }
             }
