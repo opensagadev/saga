@@ -1538,38 +1538,6 @@ static inline void DecodeAni4Quat3WPair(const ani3_animheader_s *anim, i32 key_s
     first = second = static_cast<f32>(static_cast<u32>(constants[type - 16])) * anim->scale + anim->minimum;
 }
 
-static void DecodeAni4BlendQuat3Pair(const ani3_animheader_s *anim, i32 key_stride, const u16 *constants, u16 type,
-                                     u32 quarter, u8 *&keys, ani3_scalemin_s *&scale_min, f32 &first, f32 &second) {
-    if (type == 6) {
-        const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-        const f32 start = static_cast<f32>(first_word & 0xff);
-        const f32 next = static_cast<f32>(next_word & 0xff);
-        const u32 tangents = first_word >> 8;
-        const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * 0.01587302f;
-        first = ((next - start) * tangent0 + start) * scale_min->scale + scale_min->minimum;
-        if (quarter == 3) {
-            const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * 0.01587302f;
-            const i32 after = keys[key_stride * 2];
-            second = ((after - next) * tangent1 + next) * scale_min->scale + scale_min->minimum;
-        } else {
-            const f32 tangent1 = static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * 0.01587302f;
-            second = ((next - start) * tangent1 + start) * scale_min->scale + scale_min->minimum;
-        }
-        keys += 4;
-        ++scale_min;
-        return;
-    }
-
-    if (type == 7) {
-        CalcValue1648Get2Values(reinterpret_cast<char *>(keys), quarter, key_stride, scale_min, &first, &second);
-        keys += 8;
-        ++scale_min;
-        return;
-    }
-    first = second = static_cast<f32>(static_cast<u32>(constants[type - 16])) * anim->scale + anim->minimum;
-}
-
 static inline void
 DecodeAni4BlendQuat3WPair(const ani3_animheader_s *anim, i32 key_stride, const u16 *constants, u16 type, u32 quarter,
                           u8 *&keys, ani3_scalemin_s *&scale_min, f32 &first, f32 &second) {
@@ -7436,9 +7404,39 @@ static void DecodeAni4BlendQuat3Rotation(const ani3_animheader_s *anim, i32 key_
                                          const u16 *curve_types, u32 quarter, f32 fraction, u8 *&keys,
                                          ani3_scalemin_s *&scale_min, f32 blend, f32 *output) {
     NUQUAT first, second, result;
-    DecodeAni4BlendQuat3Pair(anim, key_stride, constants, curve_types[0], quarter, keys, scale_min, first.x, second.x);
-    DecodeAni4BlendQuat3Pair(anim, key_stride, constants, curve_types[1], quarter, keys, scale_min, first.y, second.y);
-    DecodeAni4BlendQuat3Pair(anim, key_stride, constants, curve_types[2], quarter, keys, scale_min, first.z, second.z);
+    f32 *first_values = &first.x;
+    f32 *second_values = &second.x;
+    for (i32 component = 0; component < 3; ++component) {
+        const u16 type = curve_types[component];
+        if (type == 6) {
+            const u32 first_word = *reinterpret_cast<const u32 *>(keys);
+            const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+            const f32 start = static_cast<f32>(first_word & 0xff);
+            const f32 next = static_cast<f32>(next_word & 0xff);
+            const u32 tangents = first_word >> 8;
+            const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * 0.01587302f;
+            first_values[component] = ((next - start) * tangent0 + start) * scale_min->scale + scale_min->minimum;
+            if (quarter == 3) {
+                const f32 tangent1 = static_cast<f32>((next_word >> 8) & 0x3f) * 0.01587302f;
+                const i32 after = keys[key_stride * 2];
+                second_values[component] = ((after - next) * tangent1 + next) * scale_min->scale + scale_min->minimum;
+            } else {
+                const f32 tangent1 =
+                    static_cast<f32>((tangents >> (((quarter * 3 + 3) * 2) & 0x1f)) & 0x3f) * 0.01587302f;
+                second_values[component] = ((next - start) * tangent1 + start) * scale_min->scale + scale_min->minimum;
+            }
+            keys += 4;
+            ++scale_min;
+        } else if (type == 7) {
+            CalcValue1648Get2Values(reinterpret_cast<char *>(keys), quarter, key_stride, scale_min,
+                                    &first_values[component], &second_values[component]);
+            keys += 8;
+            ++scale_min;
+        } else {
+            first_values[component] = second_values[component] =
+                static_cast<f32>(static_cast<u32>(constants[type - 16])) * anim->scale + anim->minimum;
+        }
+    }
     first.w = NuFsqrt(1.0f - (first.x * first.x + first.y * first.y + first.z * first.z));
     second.w = NuFsqrt(1.0f - (second.x * second.x + second.y * second.y + second.z * second.z));
     NuQuatHarmonize(&first, &second);
@@ -7736,12 +7734,12 @@ static void DecodeAni4BlendEulerRotation(const ani3_animheader_s *anim, i32 key_
                                          const u16 *curve_types, u32 quarter, f32 fraction, u8 *&keys,
                                          ani3_scalemin_s *&scale_min, f32 blend, f32 *output) {
     NUVEC first_angles, second_angles;
-    DecodeAni4EulerPair(anim, key_stride, constants, curve_types[0], quarter, keys, scale_min, first_angles.x,
-                        second_angles.x);
-    DecodeAni4EulerPair(anim, key_stride, constants, curve_types[1], quarter, keys, scale_min, first_angles.y,
-                        second_angles.y);
-    DecodeAni4EulerPair(anim, key_stride, constants, curve_types[2], quarter, keys, scale_min, first_angles.z,
-                        second_angles.z);
+    f32 *first_values = &first_angles.x;
+    f32 *second_values = &second_angles.x;
+    for (i32 component = 0; component < 3; ++component) {
+        DecodeAni4EulerPair(anim, key_stride, constants, curve_types[component], quarter, keys, scale_min,
+                            first_values[component], second_values[component]);
+    }
     NUQUAT first, second;
     NuQuatFromEulerXYZ(&first, static_cast<i32>(first_angles.x * 10430.378f),
                        static_cast<i32>(first_angles.y * 10430.378f), static_cast<i32>(first_angles.z * 10430.378f));
