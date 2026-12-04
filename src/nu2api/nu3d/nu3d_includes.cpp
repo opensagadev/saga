@@ -6876,13 +6876,12 @@ i32 ANI_SimpleAni3PlayerV4Joint_Quat3(ani3_animheader_s *anim, f32 frame, nuanim
         }
     }
     const u8 *end_flags = first_flags + count;
-    for (; node_flags < end_flags; ++node_flags, ++joint) {
+    f32 *output = &joint->translation.x;
+    for (; node_flags < end_flags; ++node_flags) {
         const u8 flags = *node_flags;
         *joint_flags++ = flags;
-        f32 *output = &joint->translation.x;
         for (i32 group = 0; group < 3; ++group, output += 4) {
             if (!(flags & CurveGroupMasks[group])) {
-                curve_types += 3;
                 if (group == 0) {
                     output[0] = output[1] = output[2] = 0.0f;
                 } else if (group == 1) {
@@ -6891,6 +6890,7 @@ i32 ANI_SimpleAni3PlayerV4Joint_Quat3(ani3_animheader_s *anim, f32 frame, nuanim
                 } else {
                     output[0] = output[1] = output[2] = 1.0f;
                 }
+                curve_types += 3;
             } else if (group == 1) {
                 DecodeAni4Quat3Rotation(anim, key_stride, constants, curve_types, quarter, fraction, keys, scale_min,
                                         output);
@@ -7618,10 +7618,10 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3W(ani3_animheader_s *anim, f32 frame,
     node_flags += skipped_joints;
     joint += skipped_joints;
     const u8 *end_flags = first_flags + count;
-    for (; node_flags < end_flags; ++node_flags, ++joint) {
+    f32 *output = &joint->translation.x;
+    for (; node_flags < end_flags; ++node_flags) {
         const u8 flags = *node_flags;
         *joint_flags++ |= flags;
-        f32 *output = &joint->translation.x;
         for (i32 group = 0; group < 3; ++group, output += 4) {
             if (!(flags & CurveGroupMasks[group])) {
                 if (group == 0) {
