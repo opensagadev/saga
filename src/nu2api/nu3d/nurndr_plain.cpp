@@ -55,5 +55,4 @@ static inline u32 NuRndrPrimColour(u32 colour) {
 
 // Shader / texture / vertex state
 extern "C" {
-    void *g_boundCameraPacket;
 }

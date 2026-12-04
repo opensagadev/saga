@@ -38,8 +38,8 @@ extern HashRedirect g_pixelShaderRedirects[602];
 extern LoadedUniqueShaderRecord g_loadedUniqueVertexShaders[368];
 extern LoadedUniqueShaderRecord g_loadedUniquePixelShaders[558];
 
-u32 g_cachedUniformMask[4];
-u32 g_textureSemanticMask[4];
+extern u32 g_cachedUniformMask[4];
+extern u32 g_textureSemanticMask[4];
 i32 g_shaderBufferCriticalSection = -1;
 
 void ShaderManagerOpenGL::adaptShaderMaterialForShaderVersion(NUSHADERMTLDESC *desc) {

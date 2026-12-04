@@ -117,14 +117,11 @@
 #include "legoapi/items/fx/pulses.h"
 
 extern "C" {
-    SoundTable CurrentSFXTAB;
-    i32 CruiserD_LiftChase;
 }
 
 extern "C" i16 id_GAMORREANGUARD;
 
 extern "C" {
-    f32 sfx_wait;
 } // extern "C"
 
 static i32 GameAudio_CheckReverb_LSW();
@@ -488,7 +485,6 @@ extern void (*checkantinodefns[3])(APIOBJECT *, AIANTINODE *, NUVEC *, f32);
 }
 
 extern "C" {
-#include "legoapi/ai/core/ai_sys_stubs_types.h"
 } // extern "C"
 
 // Callback storage is declared in reverse linked-BSS order because the
