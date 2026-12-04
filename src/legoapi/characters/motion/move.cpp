@@ -11487,13 +11487,13 @@ zap:
             PeriscodeCode(object);
         }
     }
-    CommunicateCheck(object, GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed);
     if ((object->apiobj.character_data->model_flags & 0x20) != 0) {
         GizPanel_MoveCode(WORLD, object, (GAMEPAD_SPECIAL | GAMEPAD_ACTION) & object->pad_gamepad->buttons_pressed);
         if (WORLD->current_level == HOTHESCAPEB_LDATA)
             BigJumpCode(object);
     }
     const i32 special_pressed = GAMEPAD_SPECIAL & object->pad_gamepad->buttons_pressed;
+    CommunicateCheck(object, special_pressed);
     SelfDestructCode(object, special_pressed);
     GizmoBlowupCheckProximity(WORLD, object);
 }
