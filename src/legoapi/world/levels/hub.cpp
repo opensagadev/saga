@@ -2033,16 +2033,18 @@ void Hub_DrawMiniKits(WORLDINFO_s *world) {
         NuMtxPreRotateZ(&matrix, (i32)(RotDiff(0, kit->rotation_velocity) * scale));
         for (i32 piece = 0; piece < pieces->piece_count; ++piece) {
             if (pieces->pieces[piece].enabled) {
-                if (NuSpecialExistsFn(&pieces->pieces[piece].special) && piece < kit->displayed_piece_count) {
-                    piece_matrix = pieces->pieces[piece].matrix;
-                    NuMtxMulVU0(&piece_matrix, &piece_matrix, &matrix);
-                    NUMTX reflected;
-                    const i32 drawn = NuSpecialDrawAt(&pieces->pieces[piece].special, &piece_matrix);
-                    if (HUB_MINIKITVIEWER_REFLECTY != 2000000.0f &&
-                        MatrixReflection(&piece_matrix, 2, HUB_MINIKITVIEWER_REFLECTY, 2000000.0f, &reflected)) {
-                        NuRndrStartReflectionRender(drawn);
-                        NuSpecialDrawAt(&pieces->pieces[piece].special, &reflected);
-                        NuRndrEndReflectionRender();
+                if (NuSpecialExistsFn(&pieces->pieces[piece].special)) {
+                    if (piece < kit->displayed_piece_count) {
+                        piece_matrix = pieces->pieces[piece].matrix;
+                        NuMtxMulVU0(&piece_matrix, &piece_matrix, &matrix);
+                        NUMTX reflected;
+                        const i32 drawn = NuSpecialDrawAt(&pieces->pieces[piece].special, &piece_matrix);
+                        if (HUB_MINIKITVIEWER_REFLECTY != 2000000.0f &&
+                            MatrixReflection(&piece_matrix, 2, HUB_MINIKITVIEWER_REFLECTY, 2000000.0f, &reflected)) {
+                            NuRndrStartReflectionRender(drawn);
+                            NuSpecialDrawAt(&pieces->pieces[piece].special, &reflected);
+                            NuRndrEndReflectionRender();
+                        }
                     }
                 }
             }
@@ -3557,9 +3559,7 @@ void MenuUpdateEpisodes(MENU_s *) {
                     MenuRepeat(&down_held, &down, downrepeattime, downrepeatcount, 0.1f, FRAMETIME);
                     MenuRepeat(&left_held, &left, leftrepeattime, leftrepeatcount, 0.1f, FRAMETIME);
                     MenuRepeat(&right_held, &right, rightrepeattime, rightrepeatcount, 0.1f, FRAMETIME);
-                    if (up) {
-                        i_clip[i_episodes] = ClipGridUp(previous, count);
-                    } else {
+                    if (!up) {
                         if (down) {
                             i_clip[i_episodes] = ClipGridDown(previous, count);
                         } else if (left) {
@@ -3567,6 +3567,8 @@ void MenuUpdateEpisodes(MENU_s *) {
                         } else if (right) {
                             i_clip[i_episodes] = ClipGridRight(previous, count);
                         }
+                    } else {
+                        i_clip[i_episodes] = ClipGridUp(previous, count);
                     }
                 }
             }
