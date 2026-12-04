@@ -8,10 +8,8 @@ struct eduiitem_s;
 struct nupad_s;
 struct edui_interact_s;
 struct eduiiattr_s {
-    u32 background;
-    u32 text;
-    u32 highlight;
-    u32 disabled;
+    u32 text[2];       // normal, highlighted
+    u32 background[2]; // normal, highlighted
 };
 struct nugraph_s;
 struct numtl_s;
@@ -268,7 +266,8 @@ struct edui_textpicker_s : eduiitem_s {
     i16 max_length;
     EdUiItemCallback callback;
     char *format;
-    u32 keyboard_flags;
+    u32 compact : 1;
+    u32 copy_paste : 1;
 };
 
 struct edui_gradient_stage_s {

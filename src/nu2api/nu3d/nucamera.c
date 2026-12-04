@@ -12,13 +12,6 @@
 
 NUMTX clip_test_mtx;
 
-extern "C" {
-    // Original LOCAL helper at 0x2a3b35, called by the camera bounds query.
-    static void VuVecMtxMul(NUVEC *out, NUVEC *value, NUMTX *matrix) {
-        NuVecMtxTransform(out, value, matrix);
-    }
-}
-
 void NuCameraSetProjectionMtx(NUMTX *mtx, f32 fov, f32 aspect, f32 near_clip, f32 far_clip) {
     near_clip = near_clip < 0.1f ? 0.1f : near_clip;
     i32 angle = (i32)(fov / 2.0f * 10430.378f);
