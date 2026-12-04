@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.519066,
+    "fuzzy_match_percent": 87.524254,
     "total_code": "4722419",
     "matched_code": "818705",
     "matched_code_percent": 17.33656,
@@ -87399,7 +87399,7 @@
           "address": 2783536,
           "offset": 1893568,
           "size": 1133,
-          "match_percent": 80.091576
+          "match_percent": 99.98901
         }
       ]
     },
@@ -90584,7 +90584,7 @@
           "address": 2749008,
           "offset": 1859040,
           "size": 632,
-          "match_percent": 77.45926
+          "match_percent": 80.51111
         },
         {
           "name": "_Z12GetMipOffsetii11NUTEXFORMATibiii",
@@ -100146,6 +100146,62 @@
           "match_percent": 99.35294
         },
         {
+          "name": "_ZN18NuTouchInputButton6UpdateEPK16NuInputTouchData",
+          "demangled_name": "NuTouchInputButton::Update(NuInputTouchData const*)",
+          "address": 2566192,
+          "offset": 1676224,
+          "size": 333,
+          "match_percent": 79.87369
+        },
+        {
+          "name": "_ZN17NuTouchInputStick6UpdateEPK16NuInputTouchData",
+          "demangled_name": "NuTouchInputStick::Update(NuInputTouchData const*)",
+          "address": 2566528,
+          "offset": 1676560,
+          "size": 615,
+          "match_percent": 87.3
+        },
+        {
+          "name": "_Z14GetAspectRatiov",
+          "demangled_name": "GetAspectRatio()",
+          "address": 2567152,
+          "offset": 1677184,
+          "size": 52,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_Z18RndrUnfilledCirclefffffiffP7numtl_s",
+          "demangled_name": "RndrUnfilledCircle(float, float, float, float, float, int, float, float, numtl_s*)",
+          "address": 2567216,
+          "offset": 1677248,
+          "size": 1001,
+          "match_percent": 98.935486
+        },
+        {
+          "name": "_Z9RndrArrowfffii",
+          "demangled_name": "RndrArrow(float, float, float, int, int)",
+          "address": 2568224,
+          "offset": 1678256,
+          "size": 890,
+          "match_percent": 99.534035
+        },
+        {
+          "name": "_ZN17NuTouchInputStick6RenderEv",
+          "demangled_name": "NuTouchInputStick::Render()",
+          "address": 2569120,
+          "offset": 1679152,
+          "size": 573,
+          "match_percent": 99.92857
+        },
+        {
+          "name": "_ZN18NuTouchInputButton6RenderEv",
+          "demangled_name": "NuTouchInputButton::Render()",
+          "address": 2569696,
+          "offset": 1679728,
+          "size": 247,
+          "match_percent": 100.0
+        },
+        {
           "name": "_ZN20NuVirtualTouchDeviceC1Ej",
           "demangled_name": "NuVirtualTouchDevice::NuVirtualTouchDevice(unsigned int)",
           "address": 2569952,
@@ -100335,6 +100391,78 @@
           "address": 2571792,
           "offset": 1681824,
           "size": 135,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZNK18NuTouchInputButton9IsPressedEv",
+          "demangled_name": "NuTouchInputButton::IsPressed() const",
+          "address": 2572064,
+          "offset": 1682096,
+          "size": 13,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZNK17NuTouchInputStick9GetStickXEv",
+          "demangled_name": "NuTouchInputStick::GetStickX() const",
+          "address": 2572080,
+          "offset": 1682112,
+          "size": 12,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZNK17NuTouchInputStick9GetStickYEv",
+          "demangled_name": "NuTouchInputStick::GetStickY() const",
+          "address": 2572096,
+          "offset": 1682128,
+          "size": 12,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN17NuTouchInputStickD1Ev",
+          "demangled_name": "NuTouchInputStick::~NuTouchInputStick()",
+          "address": 2572112,
+          "offset": 1682144,
+          "size": 29,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN17NuTouchInputStickD2Ev",
+          "demangled_name": "NuTouchInputStick::~NuTouchInputStick()",
+          "address": 2572112,
+          "offset": 1682144,
+          "size": 29,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN18NuTouchInputButtonD1Ev",
+          "demangled_name": "NuTouchInputButton::~NuTouchInputButton()",
+          "address": 2572144,
+          "offset": 1682176,
+          "size": 29,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN18NuTouchInputButtonD2Ev",
+          "demangled_name": "NuTouchInputButton::~NuTouchInputButton()",
+          "address": 2572144,
+          "offset": 1682176,
+          "size": 29,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN18NuTouchInputButtonD0Ev",
+          "demangled_name": "NuTouchInputButton::~NuTouchInputButton()",
+          "address": 2572176,
+          "offset": 1682208,
+          "size": 45,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN17NuTouchInputStickD0Ev",
+          "demangled_name": "NuTouchInputStick::~NuTouchInputStick()",
+          "address": 2572224,
+          "offset": 1682256,
+          "size": 45,
           "match_percent": 100.0
         }
       ]
@@ -107538,134 +107666,6 @@
           "address": 2565968,
           "offset": 1676000,
           "size": 224,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN18NuTouchInputButton6UpdateEPK16NuInputTouchData",
-          "demangled_name": "NuTouchInputButton::Update(NuInputTouchData const*)",
-          "address": 2566192,
-          "offset": 1676224,
-          "size": 333,
-          "match_percent": 79.87369
-        },
-        {
-          "name": "_ZN17NuTouchInputStick6UpdateEPK16NuInputTouchData",
-          "demangled_name": "NuTouchInputStick::Update(NuInputTouchData const*)",
-          "address": 2566528,
-          "offset": 1676560,
-          "size": 615,
-          "match_percent": 87.3
-        },
-        {
-          "name": "_Z14GetAspectRatiov",
-          "demangled_name": "GetAspectRatio()",
-          "address": 2567152,
-          "offset": 1677184,
-          "size": 52,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_Z18RndrUnfilledCirclefffffiffP7numtl_s",
-          "demangled_name": "RndrUnfilledCircle(float, float, float, float, float, int, float, float, numtl_s*)",
-          "address": 2567216,
-          "offset": 1677248,
-          "size": 1001,
-          "match_percent": 98.935486
-        },
-        {
-          "name": "_Z9RndrArrowfffii",
-          "demangled_name": "RndrArrow(float, float, float, int, int)",
-          "address": 2568224,
-          "offset": 1678256,
-          "size": 890,
-          "match_percent": 99.534035
-        },
-        {
-          "name": "_ZN17NuTouchInputStick6RenderEv",
-          "demangled_name": "NuTouchInputStick::Render()",
-          "address": 2569120,
-          "offset": 1679152,
-          "size": 573,
-          "match_percent": 99.92857
-        },
-        {
-          "name": "_ZN18NuTouchInputButton6RenderEv",
-          "demangled_name": "NuTouchInputButton::Render()",
-          "address": 2569696,
-          "offset": 1679728,
-          "size": 247,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZNK18NuTouchInputButton9IsPressedEv",
-          "demangled_name": "NuTouchInputButton::IsPressed() const",
-          "address": 2572064,
-          "offset": 1682096,
-          "size": 13,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZNK17NuTouchInputStick9GetStickXEv",
-          "demangled_name": "NuTouchInputStick::GetStickX() const",
-          "address": 2572080,
-          "offset": 1682112,
-          "size": 12,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZNK17NuTouchInputStick9GetStickYEv",
-          "demangled_name": "NuTouchInputStick::GetStickY() const",
-          "address": 2572096,
-          "offset": 1682128,
-          "size": 12,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN17NuTouchInputStickD1Ev",
-          "demangled_name": "NuTouchInputStick::~NuTouchInputStick()",
-          "address": 2572112,
-          "offset": 1682144,
-          "size": 29,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN17NuTouchInputStickD2Ev",
-          "demangled_name": "NuTouchInputStick::~NuTouchInputStick()",
-          "address": 2572112,
-          "offset": 1682144,
-          "size": 29,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN18NuTouchInputButtonD1Ev",
-          "demangled_name": "NuTouchInputButton::~NuTouchInputButton()",
-          "address": 2572144,
-          "offset": 1682176,
-          "size": 29,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN18NuTouchInputButtonD2Ev",
-          "demangled_name": "NuTouchInputButton::~NuTouchInputButton()",
-          "address": 2572144,
-          "offset": 1682176,
-          "size": 29,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN18NuTouchInputButtonD0Ev",
-          "demangled_name": "NuTouchInputButton::~NuTouchInputButton()",
-          "address": 2572176,
-          "offset": 1682208,
-          "size": 45,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN17NuTouchInputStickD0Ev",
-          "demangled_name": "NuTouchInputStick::~NuTouchInputStick()",
-          "address": 2572224,
-          "offset": 1682256,
-          "size": 45,
           "match_percent": 100.0
         }
       ]
@@ -120365,8 +120365,7 @@
         "MechInputTouch/MechInputTouchButton.cpp.o",
         "MechInputTouch/MechInputTouchGestureTracker.cpp.o",
         "MechInputTouch/MechInputTouchMainController.cpp.o",
-        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
-        "nu2api/nucore/nupad_interface.cpp.o"
+        "nu2api/nucore/NuVirtualTouchDevice.cpp.o"
       ]
     },
     {
@@ -120380,8 +120379,7 @@
         "MechInputTouch/MechInputTouchButton.cpp.o",
         "MechInputTouch/MechInputTouchGestureTracker.cpp.o",
         "MechInputTouch/MechInputTouchMainController.cpp.o",
-        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
-        "nu2api/nucore/nupad_interface.cpp.o"
+        "nu2api/nucore/NuVirtualTouchDevice.cpp.o"
       ]
     },
     {
@@ -120401,8 +120399,7 @@
         "MechInputTouch/MechInputTouchPodraceController.cpp.o",
         "MechInputTouch/MechInputTouchSpeederChaseBikeController.cpp.o",
         "MechInputTouch/MechInputTouchVirtualConsoleController.cpp.o",
-        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
-        "nu2api/nucore/nupad_interface.cpp.o"
+        "nu2api/nucore/NuVirtualTouchDevice.cpp.o"
       ]
     },
     {
@@ -120423,8 +120420,7 @@
         "MechInputTouch/MechInputTouchPodraceController.cpp.o",
         "MechInputTouch/MechInputTouchSpeederChaseBikeController.cpp.o",
         "MechInputTouch/MechInputTouchVirtualConsoleController.cpp.o",
-        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
-        "nu2api/nucore/nupad_interface.cpp.o"
+        "nu2api/nucore/NuVirtualTouchDevice.cpp.o"
       ]
     },
     {
@@ -120438,8 +120434,7 @@
         "MechInputTouch/MechInputTouchButton.cpp.o",
         "MechInputTouch/MechInputTouchGestureTracker.cpp.o",
         "MechInputTouch/MechInputTouchMainController.cpp.o",
-        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
-        "nu2api/nucore/nupad_interface.cpp.o"
+        "nu2api/nucore/NuVirtualTouchDevice.cpp.o"
       ]
     },
     {
@@ -120453,8 +120448,7 @@
         "MechInputTouch/MechInputTouchButton.cpp.o",
         "MechInputTouch/MechInputTouchGestureTracker.cpp.o",
         "MechInputTouch/MechInputTouchMainController.cpp.o",
-        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
-        "nu2api/nucore/nupad_interface.cpp.o"
+        "nu2api/nucore/NuVirtualTouchDevice.cpp.o"
       ]
     },
     {
@@ -120468,8 +120462,7 @@
         "MechInputTouch/MechInputTouchButton.cpp.o",
         "MechInputTouch/MechInputTouchGestureTracker.cpp.o",
         "MechInputTouch/MechInputTouchMainController.cpp.o",
-        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
-        "nu2api/nucore/nupad_interface.cpp.o"
+        "nu2api/nucore/NuVirtualTouchDevice.cpp.o"
       ]
     },
     {
@@ -120483,8 +120476,7 @@
         "MechInputTouch/MechInputTouchButton.cpp.o",
         "MechInputTouch/MechInputTouchGestureTracker.cpp.o",
         "MechInputTouch/MechInputTouchMainController.cpp.o",
-        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
-        "nu2api/nucore/nupad_interface.cpp.o"
+        "nu2api/nucore/NuVirtualTouchDevice.cpp.o"
       ]
     },
     {
@@ -120498,8 +120490,7 @@
         "MechInputTouch/MechInputTouchButton.cpp.o",
         "MechInputTouch/MechInputTouchGestureTracker.cpp.o",
         "MechInputTouch/MechInputTouchMainController.cpp.o",
-        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
-        "nu2api/nucore/nupad_interface.cpp.o"
+        "nu2api/nucore/NuVirtualTouchDevice.cpp.o"
       ]
     },
     {
