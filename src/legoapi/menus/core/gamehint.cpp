@@ -465,8 +465,7 @@ void MenuUpdateHints(MENU_s *menu) {
         if (updatehints_target_y[MechInputTouchSystem::s_baseControlMode] > 0)
             --updatehints_target_y[MechInputTouchSystem::s_baseControlMode];
     } else if (menu->down_pressed != 0) {
-        i32 &target = updatehints_target_y[MechInputTouchSystem::s_baseControlMode];
-        target = static_cast<i32>(static_cast<u32>(target) + 1U);
+        ++updatehints_target_y[MechInputTouchSystem::s_baseControlMode];
     }
 
     const i32 mode = MechInputTouchSystem::s_baseControlMode;
