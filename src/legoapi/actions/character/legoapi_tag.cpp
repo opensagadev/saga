@@ -157,11 +157,17 @@ static void DrawPackButton(GAMEMESSAGE_s *message, nuvec_s *position, float scal
     i32 alpha = static_cast<i32>(pulse * 128.0f);
     const f32 label_y = position->y + 0.1f;
 
-    if (!NuIOS_AreInAppPurchasesAvailable())
-        goto purchases_unavailable;
-    if (!NuIOS_CanMakeInAppPurchases())
-        goto purchases_disabled;
-    {
+    if (!NuIOS_AreInAppPurchasesAvailable()) {
+        Text3DEx(TTab[StorePack[static_cast<i8>(message->target_type)].message_text_index], position->x, label_y,
+                 position->z, scale, scale, scale, 4, message->red, message->green, message->blue, alpha & 0xff);
+        Text3DEx(TTab[0x613], position->x, label_y - text3d_height, position->z, scale, scale, scale, 4, 255, 31, 0,
+                 alpha & 0xff);
+    } else if (!NuIOS_CanMakeInAppPurchases()) {
+        Text3DEx(TTab[StorePack[static_cast<i8>(message->target_type)].message_text_index], position->x, label_y,
+                 position->z, scale, scale, scale, 4, message->red, message->green, message->blue, alpha & 0xff);
+        Text3DEx(TTab[0x610], position->x, label_y - text3d_height, position->z, scale, scale, scale, 4, 255, 31, 0,
+                 alpha & 0xff);
+    } else {
         product.price = 0.0f;
         NuIOS_GetInAppProductByID(StorePack[static_cast<i8>(message->target_type)].product_id,
                                   reinterpret_cast<NuIOS_InAppProduct *>(&product));
@@ -191,7 +197,6 @@ static void DrawPackButton(GAMEMESSAGE_s *message, nuvec_s *position, float scal
         }
     }
 
-draw_button:
     DrawPanel3DObject(position->x, position->y, position->z, ICONSIZE, ICONSIZE, ICONSIZE, 0, 0, 0,
                       &WORLD->lev_objs[165].special, 0, pulse);
     Text3DEx(">", position->x + 0.00625f, position->y, position->z, 0.78f, 0.6f, 0.6f, 0, 255, 255, 255, alpha & 0xff);
@@ -201,21 +206,6 @@ draw_button:
     MechInputTouchMenuController::PackButtonY = position->y;
     MechInputTouchMenuController::PackButtonW = ICONSIZE * 0.5f;
     MechInputTouchMenuController::PackButtonID = static_cast<i8>(message->target_type);
-    return;
-
-purchases_disabled:
-    Text3DEx(TTab[StorePack[static_cast<i8>(message->target_type)].message_text_index], position->x, label_y,
-             position->z, scale, scale, scale, 4, message->red, message->green, message->blue, alpha & 0xff);
-    Text3DEx(TTab[0x610], position->x, label_y - text3d_height, position->z, scale, scale, scale, 4, 255, 31, 0,
-             alpha & 0xff);
-    goto draw_button;
-
-purchases_unavailable:
-    Text3DEx(TTab[StorePack[static_cast<i8>(message->target_type)].message_text_index], position->x, label_y,
-             position->z, scale, scale, scale, 4, message->red, message->green, message->blue, alpha & 0xff);
-    Text3DEx(TTab[0x613], position->x, label_y - text3d_height, position->z, scale, scale, scale, 4, 255, 31, 0,
-             alpha & 0xff);
-    goto draw_button;
 }
 
 static void TakeOver_SetAction(GameObject_s *rider, GameObject_s *vehicle) {
