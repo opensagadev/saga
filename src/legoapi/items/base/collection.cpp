@@ -581,10 +581,12 @@ void Collection_Draw(COLLECTION_s *collection, float x, float y, float scale, AP
             for (i32 row = 0; row < rows; ++row)
                 for (i32 col = 0; col < columns; ++col) {
                     const i32 index = row * columns + col;
-                    if ((found != 2) && index < count &&
-                        (collection->list[index].id == ids[0] || collection->list[index].id == ids[1])) {
-                        selected_x[found] = col;
-                        selected_y[found++] = row;
+                    if ((found != 2)) {
+                        if (index < count &&
+                            (collection->list[index].id == ids[0] || collection->list[index].id == ids[1])) {
+                            selected_x[found] = col;
+                            selected_y[found++] = row;
+                        }
                     }
                 }
         }

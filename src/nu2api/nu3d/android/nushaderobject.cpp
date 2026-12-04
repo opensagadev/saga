@@ -451,7 +451,7 @@ extern "C" void NuShaderObjectGLSLProbeSemantics(NUSHADEROBJECT *shader) {
 
     shader->usage_mask = GetUsageMask(&usage_mask);
     EndCriticalSectionGL(source_path, 676);
-    if (bgProcIsBgThread()) {
+    if (bgProcIsBgThread() == 1) {
         NuIOS_YieldThread();
     }
 }

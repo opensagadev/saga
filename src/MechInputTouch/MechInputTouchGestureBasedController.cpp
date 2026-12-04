@@ -809,10 +809,11 @@ void MechInputTouchGestureBasedController::ProcessAutoJumpOverGap(GameObject_s *
         if (!danger && !TouchHacks::CheckForAboutToRunOffAnEdge(*object, 0.3f)) {
             return;
         }
-        if ((object->apiobj.character_data->model_flags & 0x40) == 0 && object->id != id_WATTO &&
-            MechAutoJumpGetBest(packet, object->apiobj.facing_angle) == NULL &&
-            !TouchHacks::CheckJumpForLandingSpot(*object, danger ? 2.0f : 0.05f)) {
-            return;
+        if ((object->apiobj.character_data->model_flags & 0x40) == 0) {
+            if (object->id != id_WATTO && MechAutoJumpGetBest(packet, object->apiobj.facing_angle) == NULL &&
+                !TouchHacks::CheckJumpForLandingSpot(*object, danger ? 2.0f : 0.05f)) {
+                return;
+            }
         }
         f32 speed =
             object->apiobj.character_data->game_character->run_speed;
@@ -1018,7 +1019,7 @@ bool MechInputTouchGestureBasedController::PerformCloseMechanic(GameObject_s &ob
 
     distance = 1000000000.0f;
     GIZPANEL_s *panel = GizPanel_FindNearest(WORLD, &object.apiobj.position, &object, &distance, 0);
-    if (panel != NULL && GizPanel_CanUsePanel(&object, panel)) {
+    if (panel != NULL && GizPanel_CanUsePanel(&object, panel) == 1) {
         f32 range = object.field_0x1008 + 0.2f;
         if (distance <= range * range) {
             StartNewTask(new MechTouchTaskPanel(*this, panel->GetMechObjectInterface(), position), holder, true, true);
@@ -1101,7 +1102,7 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
         }
     }
     holder.target_object = target;
-    holder.previous_target_object = holder.target_object;
+    holder.previous_target_object = target;
     if (target == NULL) {
         return false;
     }
@@ -1109,10 +1110,6 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
         button_was_pressed[0] = 1;
     target->TargetedFlash();
     switch (target->GetObjectType()) {
-        case 1:
-        case 5:
-            StartNewTask(new MechTouchTaskPlannedGoTo(*this, target, NULL), holder, false, true);
-            return true;
         case 2: {
             GameObject_s *character = target->GetCharacterObject();
             if (character == player) {
@@ -1135,10 +1132,8 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
                 }
                 return true;
             }
-            if (target->GetCharacterObject() == NULL) {
-                return false;
-            }
-            if (static_cast<i32>(target->GetCharacterObject()->apiobj.field_0x1f4) < 0) {
+            if (target->GetCharacterObject() != NULL &&
+                static_cast<i32>(target->GetCharacterObject()->apiobj.field_0x1f4) < 0) {
                 VuVec target_position;
                 target->GetPos(target_position, -1);
                 VuVec direction(player->apiobj.position.x - target_position.x, 0.0f,
@@ -1157,6 +1152,7 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
                 StartNewTask(task, holder, false, true);
                 return true;
             }
+            // ORIG_BUG: unlike the test above, this one does not check the character object for NULL.
             if (static_cast<i32>(target->GetCharacterObject()->apiobj.field_0x1f4) < 0)
                 return false;
             StartNewTask(new MechTouchTaskAttack(*this, target, position), holder, false, true);
@@ -1174,6 +1170,10 @@ bool MechInputTouchGestureBasedController::OnClick(GameObject_s &object, TouchHo
         }
         case 7:
             StartNewTask(new MechTouchTaskPullLever(*this, target, position), holder, false, true);
+            return true;
+        case 1:
+        case 5:
+            StartNewTask(new MechTouchTaskPlannedGoTo(*this, target, NULL), holder, false, true);
             return true;
         case 8:
             StartNewTask(new MechTouchTaskUseTeleport(*this, target, position), holder, false, true);

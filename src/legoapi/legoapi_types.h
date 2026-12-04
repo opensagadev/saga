@@ -5770,12 +5770,12 @@ struct TTNetwork : NetTransporter, BaseThing {
     NetSession *session;
     void Broadcast(NetMessage, unsigned char);
     void ClearMyHostAddress();
-    void Display(ThingRenderData *);
     const NetAddress &GetMyAddress() const;
     const NetAddress *GetMyHostAddress() const;
     char const *GetName() override;
     void Initialise();
     void ProcessEvenWhenPaused(ThingProcessData *);
+    void Display(ThingRenderData *);
     void ReliableBroadcast(NetMessage, unsigned char);
     void ReliableSend(NetMessage, unsigned char, NetPeer &, char const *, u32);
     void Resume();

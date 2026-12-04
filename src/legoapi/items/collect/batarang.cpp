@@ -398,8 +398,8 @@ i32 Batarang_SeekToTarget(BATARANG_s *batarang) {
         batarang->velocity.z = SeekValF(batarang->velocity.z, desired.z, rate);
         batarang->ricochet_timer += FRAMETIME;
         if (batarang->ricochet_timer > 0.2f && batarang->ricochet_count > 0) {
-            --batarang->ricochet_count;
             batarang->ricochet_timer = 0.0f;
+            --batarang->ricochet_count;
         }
     }
     batarang->position.x += batarang->velocity.x * FRAMETIME;

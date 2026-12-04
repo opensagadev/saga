@@ -234,7 +234,24 @@ static void UpdateATATCableWrap(CABLE_s *cable, NUVEC *origin, i32 *lost_target)
     }
     i32 last = cable->wrap_indices[cable->wrap_count - 1];
     NUVEC *last_position = NUMTX_GET_ROW_VEC(&target->joint_matrices[atat_locators[last]], 3);
-    if (cable->wrap_count > 1) {
+    if (cable->wrap_count <= 1) {
+        f32 along0, along1;
+        i32 next = (last + 1) & 3;
+        i32 previous = (last + 3) & 3;
+        // Preserve the reverse-edge locators across the first intersection callback.
+        i32 previous_locator = atat_locators[previous];
+        i32 opposite_locator = atat_locators[(previous + 3) & 3];
+        if (XZLinesIntersect(origin, last_position, NUMTX_GET_ROW_VEC(&target->joint_matrices[atat_locators[next]], 3),
+                             NUMTX_GET_ROW_VEC(&target->joint_matrices[atat_locators[(last + 2) & 3]], 3), &along0,
+                             &along1)) {
+            cable->wrap_indices[cable->wrap_count++] = static_cast<u8>(next);
+        } else {
+            if (XZLinesIntersect(origin, last_position, NUMTX_GET_ROW_VEC(&target->joint_matrices[previous_locator], 3),
+                                 NUMTX_GET_ROW_VEC(&target->joint_matrices[opposite_locator], 3), &along0, &along1)) {
+                cable->wrap_indices[cable->wrap_count++] = static_cast<u8>(previous);
+            }
+        }
+    } else {
         i32 next = (last + 1) & 3;
         i32 previous = cable->wrap_indices[cable->wrap_count - 2];
         i32 direction = 1;
@@ -269,25 +286,6 @@ static void UpdateATATCableWrap(CABLE_s *cable, NUVEC *origin, i32 *lost_target)
                     DeactivatePlayer(cable->target, 30.0f, NULL);
                 PlaySfx("AT_AT_FALL", &cable->target->apiobj.collision_position);
                 *lost_target = 1;
-            }
-        }
-    } else {
-        f32 along0, along1;
-        i32 next = (last + 1) & 3;
-        i32 previous = (last + 3) & 3;
-        // Preserve the reverse-edge locators across the first intersection callback.
-        i32 previous_locator = atat_locators[previous];
-        i32 opposite_locator = atat_locators[(previous + 3) & 3];
-        if (XZLinesIntersect(origin, last_position,
-                             NUMTX_GET_ROW_VEC(&target->joint_matrices[atat_locators[next]], 3),
-                             NUMTX_GET_ROW_VEC(&target->joint_matrices[atat_locators[(last + 2) & 3]], 3),
-                             &along0, &along1)) {
-            cable->wrap_indices[cable->wrap_count++] = static_cast<u8>(next);
-        } else {
-            if (XZLinesIntersect(
-                    origin, last_position, NUMTX_GET_ROW_VEC(&target->joint_matrices[previous_locator], 3),
-                    NUMTX_GET_ROW_VEC(&target->joint_matrices[opposite_locator], 3), &along0, &along1)) {
-                cable->wrap_indices[cable->wrap_count++] = static_cast<u8>(previous);
             }
         }
     }

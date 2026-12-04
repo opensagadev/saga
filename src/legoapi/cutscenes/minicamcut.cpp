@@ -352,7 +352,9 @@ execute_command:
         return;
     }
     if (MiniCam.commands[MiniCam.current_command].type == 1) {
-        if (command_duration <= MiniCam.delta_time) {
+        if (command_duration > MiniCam.delta_time) {
+            MiniCam.delta_time += FRAMETIME;
+        } else {
             NUVEC delta;
             MiniCam.distance = MiniCam.start_distance =
                 NuVecDist(NUMTX_GET_ROW_VEC(&GameCam->render_mtx, 3), MiniCam.focus, &delta);
@@ -360,8 +362,6 @@ execute_command:
             MiniCam.yaw = MiniCam.start_yaw = GameCam->yaw;
             MiniCam.position = GameCam->pos;
             Minicam_ResetForNextCommand();
-        } else {
-            MiniCam.delta_time += FRAMETIME;
         }
         return;
     }

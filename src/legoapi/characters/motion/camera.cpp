@@ -455,8 +455,8 @@ void MoveGameCamera(GAMECAMERA_s *camera) {
                     RotDiff(0, object->tertiary_lean_angle);
                 } else
                     player_roll[player_count] = 0;
-                camera_players[player_count] = object;
                 player_yaw[player_count] = object->apiobj.field_0x276;
+                camera_players[player_count] = object;
                 player_count++;
             }
             if (player_count != 0) {
@@ -554,10 +554,10 @@ void MoveGameCamera(GAMECAMERA_s *camera) {
                         distance *= 1.5f;
                     PodCamDist = distance;
                     NUVEC &average = mode_scratch;
+                    index = 0;
                     average.x = 0.0f;
                     average.y = 0.0f;
                     average.z = 0.0f;
-                    index = 0;
                     for (; index < player_count; ++index) {
                         GameObject_s *player = camera_players[index];
                         average.x += player->apiobj.position.x;
@@ -1077,8 +1077,8 @@ void MoveGameCamera(GAMECAMERA_s *camera) {
         camera->pos.y += (position.y - camera->pos.y) * seek;
         camera->pos.z += (position.z - camera->pos.z) * seek;
     }
-    camera->desired_position = position;
     camera->target = target;
+    camera->desired_position = position;
     const NUVEC position_snapshot = camera->pos;
     const NUVEC target_snapshot = camera->target;
     f32 dx = target_snapshot.x - position_snapshot.x;
