@@ -205,11 +205,6 @@ extern "C" {
     char *FSP_Extension = ".FSP";
 }
 
-// The original copies the aligned spline point to the caller's vector as
-// one unaligned 4-float vector store.
-typedef f32 BezierVec4 __attribute__((vector_size(16)));
-typedef f32 BezierVec4Unaligned __attribute__((vector_size(16), aligned(4)));
-
 // Retail only keeps the split-out body of the IPA-SRA clone, which takes
 // &spline->length and &spline->pts in place of the spline.
 

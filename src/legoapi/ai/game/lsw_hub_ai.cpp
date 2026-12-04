@@ -168,8 +168,6 @@ extern i16 tCHALLENGECOMPLETE, tMINIKIT;
 
 extern void (*CutScene_OverrideConfigFileNameFn)(char *, i32, i32);
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
-
 extern "C" {
 extern void *(*DefragCreateInstFn)(void *, NUGCUTSCENE_s *, VARIPTR *);
 

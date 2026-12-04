@@ -252,8 +252,6 @@ i64 XToI64(char *input) {
     return result;
 }
 
-typedef f32 RawClipVec4 __attribute__((vector_size(16), aligned(4)));
-
 i32 qseed = 0x3039;
 
 extern i32 LevFlag[4];
