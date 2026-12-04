@@ -1596,7 +1596,7 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
     object->field_0x1092 = 0;
     object->field_0x1093 = 0;
     object->ai.movement_stopping_distance = 0;
-    object->field_0x109c = 0;
+    object->special_move_timer = 0.0f;
     object->ai.reset_position = object->apiobj.position;
     object->ai.movement_target = NULL;
     PortalGameObject(object, 1, 1, -1, WORLD->current_gscn);
@@ -2226,8 +2226,8 @@ void MovePlayerSpline(GameObject_s *object) {
     NUVEC position;
     u16 angle;
     u16 pitch;
-    PointAlongSpline(object->movement_spline, object->movement_spline_position.along, &position, &angle, &pitch,
-                     object->movement_spline_position.looping);
+    PointAlongSpline(object->movement_spline, object->movement_spline_position.normalized_position, &position, &angle,
+                     &pitch, object->movement_spline_position.looping);
     if (distance < 0.0f) {
         angle += 0x8000;
         pitch = -pitch;
@@ -3819,14 +3819,34 @@ GameObject_s *GetOtherActivePlayer(GameObject_s *object) {
     return NULL;
 }
 
-// Replaces the first layer of `from` present in the mask with the matching layer of `to`.
-static u32 SwapSpecialLayer(u32 mask, const SPECIAL_LAYER_s *from, const SPECIAL_LAYER_s *to, i32 count) {
-    for (i32 i = 0; i < count; i++) {
-        if ((mask & from[i].mask) != 0) {
-            return (mask & ~from[i].mask) | to[i].mask;
-        }
+// Swap the default hips/body/limbs layer of each detail level (nextgen, high, low) present in the
+// mask for the same detail level of another colour, starting at SpecialLayer[hips/body/limbs].
+static void SwapHipsLayers(u32 *mask, i32 hips) {
+    if ((*mask & SpecialLayer[20].mask) != 0) {
+        *mask = (*mask & ~SpecialLayer[20].mask) | SpecialLayer[hips].mask;
+    } else if ((*mask & SpecialLayer[21].mask) != 0) {
+        *mask = (*mask & ~SpecialLayer[21].mask) | SpecialLayer[hips + 1].mask;
     }
-    return mask;
+}
+
+static void SwapBodyLayers(u32 *mask, i32 body) {
+    if ((*mask & SpecialLayer[8].mask) != 0) {
+        *mask = (*mask & ~SpecialLayer[8].mask) | SpecialLayer[body].mask;
+    } else if ((*mask & SpecialLayer[9].mask) != 0) {
+        *mask = (*mask & ~SpecialLayer[9].mask) | SpecialLayer[body + 1].mask;
+    } else if ((*mask & SpecialLayer[10].mask) != 0) {
+        *mask = (*mask & ~SpecialLayer[10].mask) | SpecialLayer[body + 2].mask;
+    }
+}
+
+static void SwapLimbLayers(u32 *mask, i32 limbs) {
+    if ((*mask & SpecialLayer[30].mask) != 0) {
+        *mask = (*mask & ~SpecialLayer[30].mask) | SpecialLayer[limbs].mask;
+    } else if ((*mask & SpecialLayer[31].mask) != 0) {
+        *mask = (*mask & ~SpecialLayer[31].mask) | SpecialLayer[limbs + 1].mask;
+    } else if ((*mask & SpecialLayer[32].mask) != 0) {
+        *mask = (*mask & ~SpecialLayer[32].mask) | SpecialLayer[limbs + 2].mask;
+    }
 }
 
 // Shares the original translation-unit-local layer table with FixUpLayers.
@@ -3847,30 +3867,30 @@ u32 AdjustLayerBits(u32 mask, GameObject_s *object) {
         if ((suit->flags & 4) != 0) {
             mask = (mask & ~cape) | SpecialLayer[0].mask;
             mask = (mask & ~SpecialLayer[3].mask) | SpecialLayer[5].mask;
-            mask = SwapSpecialLayer(mask, &SpecialLayer[20], &SpecialLayer[24], 2);
+            SwapHipsLayers(&mask, 24);
             mask = (mask & ~SpecialLayer[17].mask) | SpecialLayer[19].mask;
         } else if ((suit->flags & 2) != 0) {
             mask &= ~cape;
         } else if ((suit->flags & 8) != 0) {
             mask = (mask & ~cape) | SpecialLayer[1].mask | SpecialLayer[7].mask;
             mask = (mask & ~SpecialLayer[3].mask) | SpecialLayer[4].mask;
-            mask = SwapSpecialLayer(mask, &SpecialLayer[20], &SpecialLayer[22], 2);
+            SwapHipsLayers(&mask, 22);
             mask = (mask & ~SpecialLayer[17].mask) | SpecialLayer[18].mask;
-            mask = SwapSpecialLayer(mask, &SpecialLayer[8], &SpecialLayer[14], 3);
+            SwapBodyLayers(&mask, 14);
         } else if ((suit->flags & 1) != 0) {
             mask |= SpecialLayer[2].mask;
-            mask = SwapSpecialLayer(mask, &SpecialLayer[8], &SpecialLayer[11], 3);
+            SwapBodyLayers(&mask, 11);
         }
     } else if (suit != NULL && object->id == id_ROBIN) {
         if ((suit->flags & 0x10) != 0) {
             mask = (mask & ~(hair | cape)) | SpecialLayer[27].mask;
-            mask = SwapSpecialLayer(mask, &SpecialLayer[30], &SpecialLayer[39], 3);
+            SwapLimbLayers(&mask, 39);
         } else if ((suit->flags & 0x40) != 0) {
             mask = (mask & ~cape) | SpecialLayer[26].mask;
-            mask = SwapSpecialLayer(mask, &SpecialLayer[30], &SpecialLayer[36], 3);
+            SwapLimbLayers(&mask, 36);
         } else if ((suit->flags & 0x20) != 0) {
             mask = (mask & ~cape) | SpecialLayer[28].mask;
-            mask = SwapSpecialLayer(mask, &SpecialLayer[30], &SpecialLayer[33], 3);
+            SwapLimbLayers(&mask, 33);
         } else if ((suit->flags & 0x80) != 0) {
             mask = (mask & ~cape) | SpecialLayer[29].mask;
         }
@@ -3892,8 +3912,8 @@ u32 AdjustLayerBits(u32 mask, GameObject_s *object) {
     } else if (object->id == id_CHEWBACCA) {
         if (Cheat_IsOn(4) != 0)
             mask |= 0xc0;
-        data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
     }
+    data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
     if (data->ride_layers_off != 0 && object->field_0xcc0 != NULL && object->field_0x7a5 == 0x3b)
         mask &= ~data->ride_layers_off;
     return mask;

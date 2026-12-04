@@ -383,8 +383,8 @@ void SetCreatureLights(APIOBJECT_s *object) {
         const f32 flash = owner->field_0x1024 / 0.4f;
         red = 1.0f + flash;
         green = blue = 1.0f - flash;
-    } else if (Lighting_HighlightFlash != 0 && owner->apiobj.player_controlled && owner->timer_d5c > 0.0f &&
-               (owner->timer_d5c >= 2.0f || NuFmod(owner->timer_d5c, 0.4f) >= 0.2f)) {
+    } else if (Lighting_HighlightFlash != 0 && owner->apiobj.player_controlled && owner->hud_icon_timer > 0.0f &&
+               (owner->hud_icon_timer >= 2.0f || NuFmod(owner->hud_icon_timer, 0.4f) >= 0.2f)) {
         if (owner->apiobj.field_0x27c == 1) {
             red = 1.7f;
             green = 2.0f;
