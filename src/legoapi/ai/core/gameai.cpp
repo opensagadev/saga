@@ -166,30 +166,6 @@ i32 WALKSTEALTH;
 i32 active_goody_count;
 f32 timetogetlos;
 
-static void TestWalkAround(APIOBJECT *object, APIOBJECT *other, NUVEC *difference, f32 radius) {
-    if (difference->x * difference->x + difference->z * difference->z < radius * radius) {
-        difference->x = object->position.x - other->position.x;
-        difference->z = object->position.z - other->position.z;
-        i32 angle = NuAtan2D(difference->x, difference->z);
-        difference->x = object->ai->movement_destination.x - other->position.x;
-        difference->z = object->ai->movement_destination.z - other->position.z;
-        i32 turn = NuAngSub(NuAtan2D(difference->x, difference->z), angle);
-        i32 limit = static_cast<i32>((ai_moveradius / radius) * 10430.378f);
-        if (turn > limit)
-            turn = limit;
-        else if (turn < -limit)
-            turn = -limit;
-        angle = NuAngAdd(angle, turn);
-        difference->x = 0.0f;
-        difference->y = 0.0f;
-        difference->z = radius;
-        NuVecRotateY(difference, difference, angle);
-        object->ai->movement_position.x = difference->x + other->position.x;
-        object->ai->movement_position.y = object->ai->movement_destination.y;
-        object->ai->movement_position.z = difference->z + other->position.z;
-    }
-}
-
 extern i16 id_BUGGY, id_RADIOCAR, id_POLICECAR, id_MOWER;
 
 extern "C" {
@@ -1870,6 +1846,104 @@ void oneAtOnce_MaintainArray() {
     }
 }
 
+// Shuffles a character sideways along a wall-shuffle path connection.
+static void GameAIWallShuffle(GameObject_s *object, AIPATHCNX *connection) {
+    // ORIG_BUG: stays uninitialised when neither side ray hits a wall.
+    NUVEC wall_direction;
+    NUVEC lateral, ray, movement;
+    object->wall_shuffling = 1;
+    AIPATHNODE *nodes = object->ai.path_info.path->nodes;
+    i32 direction = object->ai.path_info.direction;
+    u8 other_node = connection->node_indices[direction == 0];
+    u8 node = connection->node_indices[direction];
+    u16 angle;
+    if (!(object->character_context == 0x45)) {
+        NuVecSub(&lateral, &nodes[other_node].position, &nodes[node].position);
+        lateral.y = 0.0f;
+        NuVecNorm(&lateral, &lateral);
+        NuVecRotateY(&lateral, &lateral, 0x4000);
+        ray = lateral;
+        f32 reverse_x = -lateral.x;
+        f32 reverse_z = -lateral.z;
+        if (GameRayCast(&nodes[node].position, &ray, 0.0f,
+                        TERRAINMASK_NONWEAPON | TERRAINMASK_NONDROID | 0x5f) != 0) {
+            f32 first_distance = NuVecMag(&ray);
+            ray.x = reverse_x;
+            ray.y = 0.0f;
+            ray.z = reverse_z;
+            if (GameRayCast(&nodes[node].position, &ray, 0.0f,
+                            TERRAINMASK_NONWEAPON | TERRAINMASK_NONDROID | 0x5f) != 0) {
+                f32 second_distance = NuVecMag(&ray);
+                if (first_distance < 1.0e9f || second_distance < 1.0e9f) {
+                    if (second_distance > first_distance) {
+                        wall_direction = lateral;
+                    } else {
+                        wall_direction.x = -lateral.x;
+                        wall_direction.y = 0.0f;
+                        wall_direction.z = -lateral.z;
+                    }
+                }
+            } else if (!(first_distance >= 1.0e9f)) {
+                wall_direction = lateral;
+            }
+        } else {
+            ray.x = reverse_x;
+            ray.y = 0.0f;
+            ray.z = reverse_z;
+            if (GameRayCast(&nodes[node].position, &ray, 0.0f,
+                            TERRAINMASK_NONWEAPON | TERRAINMASK_NONDROID | 0x5f) != 0 &&
+                NuVecMag(&ray) < 1.0e9f) {
+                wall_direction.x = -lateral.x;
+                wall_direction.y = 0.0f;
+                wall_direction.z = -lateral.z;
+            }
+        }
+        angle = NuAtan2D(wall_direction.x, wall_direction.z);
+    } else {
+        angle = object->takeover_start_angle;
+        wall_direction = v001;
+        NuVecRotateY(&wall_direction, &wall_direction, angle);
+    }
+    movement.x = object->ai.movement_position.x - object->apiobj.position.x;
+    movement.y = 0.0f;
+    movement.z = object->ai.movement_position.z - object->apiobj.position.z;
+    f32 distance = NuVecMag(&movement);
+    if (distance > ai_moveradius)
+        NuVecScale(&movement, &movement, (ai_moveradius / distance) * 2.0f);
+    NuVecRotateY(&movement, &movement, -static_cast<i32>(angle));
+    movement.z = 0.0f;
+    NuVecRotateY(&movement, &movement, angle);
+    NuVecScale(&wall_direction, &wall_direction, ai_moveradius);
+    NuVecAdd(&movement, &movement, &wall_direction);
+    object->ai.movement_position.x = object->apiobj.position.x + movement.x;
+    object->ai.movement_position.y = object->apiobj.position.y;
+    object->ai.movement_position.z = object->apiobj.position.z + movement.z;
+}
+
+static void TestWalkAround(APIOBJECT *object, APIOBJECT *other, NUVEC *difference, f32 radius) {
+    if (difference->x * difference->x + difference->z * difference->z < radius * radius) {
+        difference->x = object->position.x - other->position.x;
+        difference->z = object->position.z - other->position.z;
+        i32 angle = NuAtan2D(difference->x, difference->z);
+        difference->x = object->ai->movement_destination.x - other->position.x;
+        difference->z = object->ai->movement_destination.z - other->position.z;
+        i32 turn = NuAngSub(NuAtan2D(difference->x, difference->z), angle);
+        i32 limit = static_cast<i32>((ai_moveradius / radius) * 10430.378f);
+        if (turn > limit)
+            turn = limit;
+        else if (turn < -limit)
+            turn = -limit;
+        angle = NuAngAdd(angle, turn);
+        difference->x = 0.0f;
+        difference->y = 0.0f;
+        difference->z = radius;
+        NuVecRotateY(difference, difference, angle);
+        object->ai->movement_position.x = difference->x + other->position.x;
+        object->ai->movement_position.y = object->ai->movement_destination.y;
+        object->ai->movement_position.z = difference->z + other->position.z;
+    }
+}
+
 void GameAIProcess() {
     if (TimingBarSet == 4)
         TBOPENFN("(Sys)", 4);
@@ -2013,7 +2087,6 @@ void GameAIProcess() {
         }
     }
     u64 awareness = 0;
-    NUVEC wall_direction;
     object = Obj;
     APIOBJECT **interactive_cursor = interactive_objects;
     for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
@@ -2115,74 +2188,7 @@ void GameAIProcess() {
                 AIPATHCNX *connection = object->ai.path_info.connection;
                 if (connection != NULL && (connection->traversal_flags[object->ai.path_info.direction] &
                                            object->ai.capabilities & LEGO_AIPATHCNX_WALLSHUFFLE) != 0) {
-                    NUVEC lateral, ray, movement;
-                    object->wall_shuffling = 1;
-                    AIPATHNODE *nodes = object->ai.path_info.path->nodes;
-                    i32 direction = object->ai.path_info.direction;
-                    u8 other_node = connection->node_indices[direction == 0];
-                    u8 node = connection->node_indices[direction];
-                    u16 angle;
-                    if (!(object->character_context == 0x45)) {
-                        NuVecSub(&lateral, &nodes[other_node].position, &nodes[node].position);
-                        lateral.y = 0.0f;
-                        NuVecNorm(&lateral, &lateral);
-                        NuVecRotateY(&lateral, &lateral, 0x4000);
-                        ray = lateral;
-                        f32 reverse_x = -lateral.x;
-                        f32 reverse_z = -lateral.z;
-                        if (GameRayCast(&nodes[node].position, &ray, 0.0f,
-                                        TERRAINMASK_NONWEAPON | TERRAINMASK_NONDROID | 0x5f) != 0) {
-                            f32 first_distance = NuVecMag(&ray);
-                            ray.x = reverse_x;
-                            ray.y = 0.0f;
-                            ray.z = reverse_z;
-                            if (GameRayCast(&nodes[node].position, &ray, 0.0f,
-                                            TERRAINMASK_NONWEAPON | TERRAINMASK_NONDROID | 0x5f) != 0) {
-                                f32 second_distance = NuVecMag(&ray);
-                                if (first_distance < 1.0e9f || second_distance < 1.0e9f) {
-                                    if (second_distance > first_distance) {
-                                        wall_direction = lateral;
-                                    } else {
-                                        wall_direction.x = -lateral.x;
-                                        wall_direction.y = 0.0f;
-                                        wall_direction.z = -lateral.z;
-                                    }
-                                }
-                            } else if (!(first_distance >= 1.0e9f)) {
-                                wall_direction = lateral;
-                            }
-                        } else {
-                            ray.x = reverse_x;
-                            ray.y = 0.0f;
-                            ray.z = reverse_z;
-                            if (GameRayCast(&nodes[node].position, &ray, 0.0f,
-                                            TERRAINMASK_NONWEAPON | TERRAINMASK_NONDROID | 0x5f) != 0 &&
-                                NuVecMag(&ray) < 1.0e9f) {
-                                wall_direction.x = -lateral.x;
-                                wall_direction.y = 0.0f;
-                                wall_direction.z = -lateral.z;
-                            }
-                        }
-                        angle = NuAtan2D(wall_direction.x, wall_direction.z);
-                    } else {
-                        angle = object->takeover_start_angle;
-                        wall_direction = v001;
-                        NuVecRotateY(&wall_direction, &wall_direction, angle);
-                    }
-                    movement.x = object->ai.movement_position.x - object->apiobj.position.x;
-                    movement.y = 0.0f;
-                    movement.z = object->ai.movement_position.z - object->apiobj.position.z;
-                    f32 distance = NuVecMag(&movement);
-                    if (distance > ai_moveradius)
-                        NuVecScale(&movement, &movement, (ai_moveradius / distance) * 2.0f);
-                    NuVecRotateY(&movement, &movement, -static_cast<i32>(angle));
-                    movement.z = 0.0f;
-                    NuVecRotateY(&movement, &movement, angle);
-                    NuVecScale(&wall_direction, &wall_direction, ai_moveradius);
-                    NuVecAdd(&movement, &movement, &wall_direction);
-                    object->ai.movement_position.x = object->apiobj.position.x + movement.x;
-                    object->ai.movement_position.y = object->apiobj.position.y;
-                    object->ai.movement_position.z = object->apiobj.position.z + movement.z;
+                    GameAIWallShuffle(object, connection);
                 } else if (object->ai.path_connection_state == 0 && (object->ai.path_info.flags & 1) != 0 &&
                            object->apiobj.movement_stuck_time > jump_stuck_time) {
                     if (object->apiobj.supporting_platform_id != -1 && connection != NULL &&
