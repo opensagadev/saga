@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.12081,
+    "fuzzy_match_percent": 87.127914,
     "total_code": "4722419",
     "matched_code": "794646",
     "matched_code_percent": 16.827097,
@@ -38031,7 +38031,7 @@
           "address": 4015840,
           "offset": 3125872,
           "size": 541,
-          "match_percent": 70.79562
+          "match_percent": 92.14599
         },
         {
           "name": "_ZL14CreateAntinodeP7nuvec_s",
@@ -38439,7 +38439,7 @@
           "address": 4034560,
           "offset": 3144592,
           "size": 142,
-          "match_percent": 94.59091
+          "match_percent": 95.204544
         },
         {
           "name": "_ZL17Action_NoLosCheckP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -38447,7 +38447,7 @@
           "address": 4034704,
           "offset": 3144736,
           "size": 139,
-          "match_percent": 99.295456
+          "match_percent": 99.97727
         },
         {
           "name": "_ZL24Action_SetFullPathSearchP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -38455,7 +38455,7 @@
           "address": 4034848,
           "offset": 3144880,
           "size": 139,
-          "match_percent": 99.295456
+          "match_percent": 99.97727
         },
         {
           "name": "_ZL18Action_RequiresLOSP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -38463,7 +38463,7 @@
           "address": 4034992,
           "offset": 3145024,
           "size": 133,
-          "match_percent": 99.243904
+          "match_percent": 99.97561
         },
         {
           "name": "_ZL19Action_CanSeeBehindP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -39119,7 +39119,7 @@
           "address": 4083808,
           "offset": 3193840,
           "size": 1883,
-          "match_percent": 36.558636
+          "match_percent": 38.594883
         },
         {
           "name": "_Z14IsFacingTargetP7nuvec_sS0_ii",
@@ -39463,7 +39463,7 @@
           "address": 4099904,
           "offset": 3209936,
           "size": 6313,
-          "match_percent": 65.29086
+          "match_percent": 65.47748
         },
         {
           "name": "AISysLoad",
@@ -39583,7 +39583,7 @@
           "address": 4117664,
           "offset": 3227696,
           "size": 849,
-          "match_percent": 71.42795
+          "match_percent": 79.131004
         },
         {
           "name": "AIPathFindLocator",
@@ -39759,7 +39759,7 @@
           "address": 4122336,
           "offset": 3232368,
           "size": 453,
-          "match_percent": 94.778625
+          "match_percent": 94.79389
         },
         {
           "name": "_ZL29Action_PathConnectionObstacleP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -39831,7 +39831,7 @@
           "address": 4129424,
           "offset": 3239456,
           "size": 4697,
-          "match_percent": 52.925
+          "match_percent": 53.41827
         },
         {
           "name": "AISysGetCharacterPathPos",
@@ -40951,7 +40951,7 @@
           "address": 4225728,
           "offset": 3335760,
           "size": 3691,
-          "match_percent": 62.53425
+          "match_percent": 63.135845
         },
         {
           "name": "aieditor_SetCurrentScript",
@@ -41015,7 +41015,7 @@
           "address": 4232752,
           "offset": 3342784,
           "size": 10501,
-          "match_percent": 52.151398
+          "match_percent": 52.68172
         },
         {
           "name": "creatureEditor_PathNodeDeleted",
