@@ -4548,8 +4548,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         eduiFntPrintClipEx(edui_font, value_x, draw_y + baseline, 32, clip_x, value_x - clip_x,
                            property->property_text);
         if (property->button_type == 3) {
-            u32 fill_colour;
-            memcpy(&fill_colour, property->unknown_4e + 2, sizeof(fill_colour));
+            u32 fill_colour = property->button_colour;
             eduiDrawRect(static_cast<i32>(property->button_x * 16.0f), static_cast<i32>(property->button_y * 8.0f),
                          static_cast<i32>(property->button_size * 16.0f),
                          static_cast<i32>(property->button_size * 8.0f), fill_colour, uimtls[0]);
