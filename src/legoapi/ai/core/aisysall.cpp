@@ -8972,6 +8972,7 @@ extern "C" void *AISysLoad(void *buf, void *buf_end, i32 size, void *gscn, char 
 
     void AISysProcess(AISYS *system, APIOBJECT *player_1, APIOBJECT *player_2) {
         NUVEC forward = {0.0f, 0.0f, 1.0f};
+        NUVEC rotated;
         if (system == NULL) {
             return;
         }
@@ -9002,7 +9003,6 @@ extern "C" void *AISysLoad(void *buf, void *buf_end, i32 size, void *gscn, char 
             antinode->max_y = antinode->position.y + antinode->max_y_offset;
 
             if (antinode->type != 0) {
-                NUVEC rotated;
                 NuVecMtxRotate(&rotated, &forward, draw_matrix);
                 antinode->flags = NuAtan2D(rotated.x, rotated.z);
                 antinode->flags = NuAngAdd(antinode->flags, antinode->rotation_offset);
