@@ -3082,15 +3082,17 @@ void MovePlayer_VEHICLEDIRECTIONAL(GameObject_s *object) {
     GameObject_s *operator_object = object;
     GameObject_s *other;
     NUVEC carwash_delta, a, b, direction, separation;
-    if (CarWashHack == NULL && object->id == id_LANDSPEEDER && WORLD->current_level == MOSEISLEYB_LDATA &&
-        NuSpecialExistsFn(&LevHSpecial[0])) {
-        if (NuVecXZDistSqr(NuSpecialGetDrawPos(&LevHSpecial[0]), &api.collision_position, &carwash_delta) < 0.36f) {
-            CarWashHack = object;
-            if (!(pad->input_magnitude <=
-                  (api.character_data->game_character->walk_speed + api.character_data->game_character->run_speed) *
-                      0.5f) &&
-                (LevGizObst[0] == NULL || LevGizObst[0]->anim_set == NULL || (LevGizObst[0]->anim_set->flags & 1) == 0))
-                CarWashHack = NULL;
+    if (CarWashHack == NULL && object->id == id_LANDSPEEDER && WORLD->current_level == MOSEISLEYB_LDATA) {
+        if (NuSpecialExistsFn(&LevHSpecial[0])) {
+            if (NuVecXZDistSqr(NuSpecialGetDrawPos(&LevHSpecial[0]), &api.collision_position, &carwash_delta) < 0.36f) {
+                CarWashHack = object;
+                if (!(pad->input_magnitude <=
+                      (api.character_data->game_character->walk_speed + api.character_data->game_character->run_speed) *
+                          0.5f) &&
+                    (LevGizObst[0] == NULL || LevGizObst[0]->anim_set == NULL ||
+                     (LevGizObst[0]->anim_set->flags & 1) == 0))
+                    CarWashHack = NULL;
+            }
         }
     }
     if (object->id == id_WOOKIEFLYER && object->character_context == 0x17)
