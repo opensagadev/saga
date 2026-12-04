@@ -78,7 +78,7 @@ void Customiser_SetAnimsToLoad(CUSTOMISER *customiser, i32 enabled) {
     }
 
     for (i32 character = 0; character < 2; ++character) {
-        CHARACTERANIM_s *animation = CDataList[customiser->character_ids[character]].animations;
+        ANIMLIST_s *animation = CDataList[customiser->character_ids[character]].animations;
         if (animation == NULL) {
             continue;
         }

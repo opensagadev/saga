@@ -503,25 +503,16 @@ void GizmoSysClearLevelProgress(void *unknown, i32 type_id) {
         return;
     }
     GIZMOTYPE *type = gizmotypes->types;
-    if (gizmotypes->count <= 0) {
-        return;
-    }
-
-    if (type_id < 0) {
-        for (i32 i = 0; i < gizmotypes->count; i++, type++) {
-            if (type->fns.clear_progress_fn != NULL) {
-                type->fns.clear_progress_fn(unknown, NULL);
-            }
-        }
-    } else {
-        for (i32 i = 0; i < gizmotypes->count; i++, type++) {
-            if (type->fns.clear_progress_fn != NULL) {
+    for (i32 i = 0; i < gizmotypes->count; i++, type++) {
+        if (type->fns.clear_progress_fn != NULL) {
+            if (type_id >= 0) {
                 void *progress = NULL;
                 if (type->buffer != NULL && type_id < gizmotypes->unknown) {
                     progress = type->buffer[type_id].void_ptr;
                 }
-
                 type->fns.clear_progress_fn(unknown, progress);
+            } else {
+                type->fns.clear_progress_fn(unknown, NULL);
             }
         }
     }
@@ -535,10 +526,9 @@ void GizmoSysStoreProgress(GIZMOSYS_s *system, void *world, i32 progress_index) 
     GIZMOSET *set = system->sets;
     for (i32 i = 0; i < gizmotypes->count; ++i, ++type, ++set) {
         if (type->fns.store_progress_fn != NULL) {
-            if (progress_index >= 0 && type->buffer != NULL)
-                type->fns.store_progress_fn(world, set->unknown, type->buffer[progress_index].void_ptr);
-            else
-                type->fns.store_progress_fn(world, set->unknown, NULL);
+            VARIPTR *buffer = progress_index >= 0 ? type->buffer : NULL;
+            void *progress = buffer != NULL ? buffer[progress_index].void_ptr : NULL;
+            type->fns.store_progress_fn(world, set->unknown, progress);
         }
     }
 }
@@ -550,15 +540,9 @@ void GizmoSysReset(GIZMOSYS *gizmo_sys, void *world, i32 progress_index) {
 
         for (i32 type_index = 0; type_index < gizmotypes->count; ++type_index, ++set, ++type) {
             if (type->fns.reset_fn != NULL) {
-                if (progress_index >= 0) {
-                    if (type->buffer != NULL) {
-                        type->fns.reset_fn(world, set->unknown, type->buffer[progress_index].void_ptr);
-                    } else {
-                        type->fns.reset_fn(world, set->unknown, NULL);
-                    }
-                } else {
-                    type->fns.reset_fn(world, set->unknown, NULL);
-                }
+                VARIPTR *buffer = progress_index >= 0 ? type->buffer : NULL;
+                void *progress = buffer != NULL ? buffer[progress_index].void_ptr : NULL;
+                type->fns.reset_fn(world, set->unknown, progress);
             }
         }
     }
@@ -821,31 +805,35 @@ GIZMO *GizmoFindByName(GIZMOSYS *gizmo_sys, i32 type_id, char *name) {
         return NULL;
     }
 
+    GIZMOTYPE *type;
+    GIZMOSET *set;
+    GIZMO *gizmo;
+    i32 i;
     if (type_id >= 0 && type_id <= gizmotypes->count) {
-        GIZMOTYPE &type = gizmotypes->types[type_id];
-        GIZMOSET &set = gizmo_sys->sets[type_id];
-        if (type.fns.get_gizmo_name_fn == NULL) {
+        type = &gizmotypes->types[type_id];
+        set = &gizmo_sys->sets[type_id];
+        if (type->fns.get_gizmo_name_fn == NULL) {
             return NULL;
         }
 
-        GIZMO *gizmo = set.gizmos;
-        for (i32 i = 0; i < set.count; ++i, ++gizmo) {
-            if (NuStrICmp(type.fns.get_gizmo_name_fn(gizmo), name) == 0) {
+        gizmo = set->gizmos;
+        for (i = 0; i < set->count; ++i, ++gizmo) {
+            if (NuStrICmp(type->fns.get_gizmo_name_fn(gizmo), name) == 0) {
                 return gizmo;
             }
         }
         return NULL;
     }
 
-    GIZMOTYPE *type = gizmotypes->types;
-    GIZMOSET *set = gizmo_sys->sets;
+    type = gizmotypes->types;
+    set = gizmo_sys->sets;
     for (i32 type_index = 0; type_index < gizmotypes->count; ++type_index, ++type, ++set) {
         if (type->fns.get_gizmo_name_fn == NULL) {
             continue;
         }
 
-        GIZMO *gizmo = set->gizmos;
-        for (i32 gizmo_index = 0; gizmo_index < set->count; ++gizmo_index, ++gizmo) {
+        gizmo = set->gizmos;
+        for (i = 0; i < set->count; ++i, ++gizmo) {
             if (NuStrICmp(type->fns.get_gizmo_name_fn(gizmo), name) == 0) {
                 return gizmo;
             }
@@ -971,7 +959,7 @@ NUVEC *GizmoGetPos(GIZMOSYS_s *, GIZMO_s *gizmo) {
 }
 
 i32 GizmoGetGizmosUsingSpecial(GIZMOSYS *gizmo_sys, void *world, GIZMO **result, i32 result_capacity, char *name) {
-    if (gizmo_sys == NULL || gizmotypes == NULL || result == NULL || gizmotypes->count <= 0 || result_capacity <= 0) {
+    if (gizmo_sys == NULL || gizmotypes == NULL || result == NULL) {
         return 0;
     }
 
