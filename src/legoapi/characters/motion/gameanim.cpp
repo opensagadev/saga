@@ -140,7 +140,7 @@ void Animate_POD(GameObject_s *object) {
             f32 delta = FRAMETIME * 30.0f;
             CHARACTERMODEL_s *model = object->apiobj.character_model;
             if (model->model_data_b[1] != NULL) {
-                CHARACTERANIM_s *info = static_cast<CHARACTERANIM_s *>(model->model_data_a[1]);
+                ANIMLIST_s *info = static_cast<ANIMLIST_s *>(model->model_data_a[1]);
                 delta *= info->playback_rate / 30.0f;
             }
             pod_animtime[index] += delta;

@@ -233,8 +233,8 @@ static inline void FastWeaponInSfx(GameObject_s *object) {
         return;
     const i32 current_animation = CurrentAnim(&object->apiobj.anim_packet);
     if (current_animation != -1) {
-        CHARACTERANIM_s *animation =
-            static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[current_animation]);
+        ANIMLIST_s *animation =
+            static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[current_animation]);
         if (animation != NULL && (animation->flags & CHARACTER_ANIMATION_FLAG_GUN_ON) != 0)
             return;
     }
@@ -253,8 +253,8 @@ static inline void FastWeaponOutSfx(GameObject_s *object) {
         return;
     const i32 current_animation = CurrentAnim(&object->apiobj.anim_packet);
     if (current_animation != -1) {
-        CHARACTERANIM_s *animation =
-            static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[current_animation]);
+        ANIMLIST_s *animation =
+            static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[current_animation]);
         if (animation != NULL && (animation->flags & CHARACTER_ANIMATION_FLAG_GUN_OFF) != 0)
             return;
     }
@@ -1160,7 +1160,7 @@ void AutoWeaponOnOff(GameObject_s *object) {
     const i32 index = CurrentAnim(&object->apiobj.anim_packet);
     if (index == -1)
         return;
-    CHARACTERANIM_s *animation = static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[index]);
+    ANIMLIST_s *animation = static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[index]);
     const u32 flags = animation->flags;
     const ANIMPACKET_s &packet = object->apiobj.anim_packet;
     if ((flags & CHARACTER_ANIMATION_FLAG_GUN_OFF) != 0) {

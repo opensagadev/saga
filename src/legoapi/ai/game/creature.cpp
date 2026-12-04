@@ -1069,11 +1069,11 @@ void ResetCharacterIdle(GameObject_s *object, i32 mode, i32 animation) {
     object->idle_animation_time = 0.0f;
 
     CHARACTERMODEL_s *model = object->apiobj.character_model;
-    CHARACTERANIM_s *animation_info;
+    ANIMLIST_s *animation_info;
     i32 repetitions;
     // The signed > 0 test (rather than != 0) keeps the retail branch layout.
     if (model->model_data_b[object->idle_animation] != NULL &&
-        (animation_info = static_cast<CHARACTERANIM_s *>(model->model_data_a[object->idle_animation]),
+        (animation_info = static_cast<ANIMLIST_s *>(model->model_data_a[object->idle_animation]),
          repetitions = static_cast<u8>(animation_info->minimum_repetitions)) > 0) {
         const i32 maximum = static_cast<u8>(animation_info->maximum_repetitions);
         if (repetitions < maximum) {
@@ -1105,7 +1105,7 @@ static void NewCharacterIdle(GameObject_s *object, i32 default_idle) {
         if (model->model_data_b[animation] == NULL) {
             continue;
         }
-        CHARACTERANIM_s *info = static_cast<CHARACTERANIM_s *>(model->model_data_a[animation]);
+        ANIMLIST_s *info = static_cast<ANIMLIST_s *>(model->model_data_a[animation]);
         if ((info->flags & 0x10) == 0) {
             continue;
         }
@@ -1131,8 +1131,8 @@ static void NewCharacterIdle(GameObject_s *object, i32 default_idle) {
         object->idle_animation = static_cast<i16>(candidates[0]);
     }
 
-    CHARACTERANIM_s *info =
-        static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[object->idle_animation]);
+    ANIMLIST_s *info =
+        static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[object->idle_animation]);
     i32 repetitions = static_cast<u8>(info->minimum_repetitions);
     if (repetitions == 0) {
         repetitions = 1;
@@ -1144,7 +1144,7 @@ static void NewCharacterIdle(GameObject_s *object, i32 default_idle) {
     }
     object->previous_idle_animation = object->idle_animation;
     if (repetitions > 1 &&
-        (static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[object->idle_animation])->flags &
+        (static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[object->idle_animation])->flags &
          2) == 0) {
         repetitions = 1;
     }
@@ -3301,7 +3301,7 @@ void AnimatePlayer(GameObject_s *object) {
         CHARACTERMODEL_s *current_model = object->apiobj.character_model;
         const f32 start =
             static_cast<f32>(phase) *
-                (0.3f * static_cast<CHARACTERANIM_s *>(current_model->model_data_a[0x5f])->playback_rate) +
+                (0.3f * static_cast<ANIMLIST_s *>(current_model->model_data_a[0x5f])->playback_rate) +
             1.0f;
         if (NuAnimEndFrame(current_model->model_data_b[0x5f]) > start)
             *time = start;
@@ -3633,7 +3633,7 @@ static void DrawCharacterAttachments(GameObject_s *object, NUMTX *joint_matrices
         return;
     i32 current_animation = CurrentAnim(&object->apiobj.anim_packet);
     CHARACTERMODEL_s *model = object->apiobj.character_model;
-    CHARACTERANIM_s *configuration = static_cast<CHARACTERANIM_s *>(model->model_data_a[current_animation]);
+    ANIMLIST_s *configuration = static_cast<ANIMLIST_s *>(model->model_data_a[current_animation]);
     if (configuration != NULL && (configuration->misc_flags & 8) != 0)
         return;
     i32 locator = object->apiobj.character_data->game_character->extra_character_locator;

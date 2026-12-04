@@ -224,8 +224,8 @@ void Punch_Hit(GameObject_s *attacker, GameObject_s *target, float, float gap) {
     attacker->context_flags |= 0x40;
 
     if (LEGOCONTEXT_PUNCH != -1 && attacker->character_context == LEGOCONTEXT_PUNCH) {
-        CHARACTERANIM_s *animation =
-            static_cast<CHARACTERANIM_s *>(attacker->apiobj.character_model->model_data_a[attacker->context_animation]);
+        ANIMLIST_s *animation =
+            static_cast<ANIMLIST_s *>(attacker->apiobj.character_model->model_data_a[attacker->context_animation]);
         if (animation != NULL) {
             attacker->attack_locator = animation->locator;
         }

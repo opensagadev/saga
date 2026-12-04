@@ -31,7 +31,7 @@ struct GAMEANIMOBJ_s;
 struct GIZFORCE_s;
 struct CABLE_s;
 struct characterdata_s;
-struct CHARACTERANIM_s;
+struct ANIMLIST_s;
 struct AIAREA_s;
 struct AILOCATOR_s;
 struct AILOCATORSET_s;
@@ -544,8 +544,8 @@ typedef struct APIOBJECT_s {
     NUVEC previous_blend_target_root;                 // 0x24c
     f32 previous_animation_root_time;                 // 0x258
     f32 previous_blend_target_root_time;              // 0x25c
-    CHARACTERANIM_s *previous_animation_root_info;    // 0x260
-    CHARACTERANIM_s *previous_blend_target_root_info; // 0x264
+    ANIMLIST_s *previous_animation_root_info;         // 0x260
+    ANIMLIST_s *previous_blend_target_root_info;      // 0x264
     NUVEC animation_root_delta;                       // 0x268
     u16 pitch_angle;                                  // 0x274
     u16 field_0x276;                                  // 0x276
