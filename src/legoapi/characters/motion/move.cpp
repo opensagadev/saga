@@ -4528,7 +4528,9 @@ GameObject_s *ObjOpponent(GameObject_s *object, f32 range, f32 extra_radius, i32
                         if (CanPunchGirls == 0 && !object->is_female && target->is_female &&
                             object->id != id_GAMORREANGUARD) {
                             i32 move = SpecialMove_Check(object, target);
-                            if (move == -1 || SpecialMove_GetFlags(move, 1) == 0)
+                            if (move == -1)
+                                continue;
+                            if (SpecialMove_GetFlags(move, 1) == 0)
                                 continue;
                         }
                     }
@@ -5066,7 +5068,9 @@ static void BlockCode(GameObject_s *object, i32 pressed, i32 held, i32 jump_pres
             object->block_cooldown -= FRAMETIME;
             return;
         }
-        if (!allow_start || !pressed || object->apiobj.field_0x27d == 0 ||
+        if (!allow_start)
+            return;
+        if (!pressed || object->apiobj.field_0x27d == 0 ||
             (CInfo[object->character_context].flags & 0x20) != 0 || !object->can_defend ||
             (object->incoming_bolt == NULL && object->incoming_melee == NULL && object->incoming_special == NULL &&
              object->incoming_part == NULL))
