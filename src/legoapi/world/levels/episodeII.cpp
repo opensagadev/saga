@@ -2184,22 +2184,15 @@ void BonusGunshipA_Reset(WORLDINFO_s *) {
 
 void BonusGunshipA_Update(WORLDINFO_s *world) {
     if (LevFlag.progress == GUNSHIP_INACTIVE) {
-        bool found = false;
-        if (Player[0] != NULL && Player[0]->field_0x661 == 0 && Player[0]->field_0x68c > 0.001f) {
-            found = true;
-        } else if (Player[1] != NULL && Player[1]->field_0x661 == 0 && Player[1]->field_0x68c > 0.001f) {
-            found = true;
-        }
-        if (found) {
+        if ((Player[0] != NULL && Player[0]->field_0x661 == 0 && Player[0]->field_0x68c > 0.001f) ||
+            (Player[1] != NULL && Player[1]->field_0x661 == 0 && Player[1]->field_0x68c > 0.001f)) {
             if (netclient == 0) {
                 Doors_SetLastDoor((DOOR_s *)Door_FindByName(world, "gunshipa_mid"));
                 bonus_gunship_store_progress_flag = 1;
                 StoreLevelProgress(world);
                 bonus_gunship_store_progress_flag = 0;
-                LevFlag.progress = GUNSHIP_ACTIVE;
-            } else {
-                LevFlag.progress = GUNSHIP_ACTIVE;
             }
+            LevFlag.progress = GUNSHIP_ACTIVE;
         }
     }
     if (gunship_player_dead == 0) {

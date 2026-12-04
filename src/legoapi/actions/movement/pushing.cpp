@@ -277,20 +277,20 @@ void PushCode(GameObject_s *object, i32 allow_push) {
                         object->apiobj.facing_angle = object->apiobj.movement_facing_angle;
                         object->apiobj.field_0x276 = object->apiobj.movement_facing_angle;
                         PlayGruntSfx(object);
-                    } else if (!(object->landing_followup == 3 && LEGOACT_LUNGE != -1 &&
-                                 object->apiobj.character_model->model_data_b[LEGOACT_LUNGE] != NULL))
-                        StartEndOfJump(object);
-                    else {
+                    } else if (object->landing_followup == 3 && LEGOACT_LUNGE != -1 &&
+                               object->apiobj.character_model->model_data_b[LEGOACT_LUNGE] != NULL) {
                         object->apiobj.movement_facing_angle += 0x8000;
                         object->apiobj.facing_angle = object->apiobj.movement_facing_angle;
                         object->apiobj.field_0x276 = object->apiobj.movement_facing_angle;
                         StartLunge(object, 1.0f, 0.0f);
                         PlayGruntSfx(object);
+                    } else {
+                        StartEndOfJump(object);
                     }
                 }
             }
         } else {
-            if (!!(pushing))
+            if (pushing)
                 object->takeover_start_angle = wall_angle;
             if (object->field_0xdc4 <= 0.0f) {
                 if (LEGOCONTEXT_PUSHOBSTACLE != -1 && object->character_context == LEGOCONTEXT_PUSHOBSTACLE)
@@ -305,10 +305,9 @@ void PushCode(GameObject_s *object, i32 allow_push) {
              (LEGOACT_PUSH != -1 && object->apiobj.character_model->model_data_b[LEGOACT_PUSH] != NULL))) {
             if (object->field_0xdc4 >= 0.25f) {
                 if ((static_cast<u32>(surface) - 30) < 2 || object->spinner_pushing) {
-                    GIZSPINNER_s *spinner = NULL;
-                    if (LEGOCONTEXT_PUSHSPINNER != -1)
-                        spinner = GizSpinner_Find(WORLD, &object->apiobj.collision_position, 1);
-                    if (spinner != NULL) {
+                    GIZSPINNER_s *spinner;
+                    if (LEGOCONTEXT_PUSHSPINNER != -1 &&
+                        (spinner = GizSpinner_Find(WORLD, &object->apiobj.collision_position, 1)) != NULL) {
                         if (((spinner->flags & 8) == 0 || ShadowMode != 0) && spinner->room_index == -1 &&
                             spinner->field_0x090 <= 0.0f) {
                             // A spinner can only be attached to one party member.
@@ -397,24 +396,22 @@ void PushCode(GameObject_s *object, i32 allow_push) {
             i32 difference = RotDiff(input_angle, object->takeover_start_angle);
             if (difference < 0)
                 difference = -difference;
-            bool moved = true;
-            i32 forward;
+            i32 direction = 0;
             if (difference < 0x31c7) {
                 object->field_0x758 = 0.75f;
                 object->context_animation = LEGOACT_SUPERPUSH_PUSH;
-                forward = object->field_0x7a6 == 0x1e;
+                direction = object->field_0x7a6 == 0x1e ? 1 : -1;
             } else if (difference >= 0x4e39) {
                 object->field_0x758 = 0.75f;
                 object->context_animation = LEGOACT_SUPERPUSH_PULL;
-                forward = object->field_0x7a6 != 0x1e;
+                direction = object->field_0x7a6 == 0x1e ? -1 : 1;
             } else {
                 object->context_animation = LEGOACT_SUPERPUSH_IDLE;
-                moved = false;
             }
-            if (moved) {
+            if (direction != 0) {
                 GIZOBSTACLE_s *obstacle = static_cast<GIZOBSTACLE_s *>(object->field_0x788);
                 i32 stopped, moving;
-                if (forward) {
+                if (direction > 0) {
                     stopped = obstacle->anim_set->state == 2;
                     moving = obstacle->anim_set->state != 2;
                     GizObstacle_SetPushControlled(obstacle, object, 1.0f);

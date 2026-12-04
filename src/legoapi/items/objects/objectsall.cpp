@@ -1830,14 +1830,11 @@ static void edpartLevelTypeMenu(eduimenu_s *menu, eduiitem_s *, u32) {
             eduiMenuAddItem(edpart_leveltype_menu, eduiItemSelCreate(1, edgrey, 0, 0, NULL, "Add Type"));
         for (i32 index = 0; index < 128; ++index) {
             if (part_types[index].name[0] != '\0' && part_types[index].field_b3 == 1) {
-                if (index == edpart_create_type) {
-                    eduiMenuAddItem(edpart_leveltype_menu,
-                                    eduiItemCheckCreate(index, edblack, 1, 1, edpartSelType, part_types[index].name));
+                const i32 selected = edpart_create_type == index ? 1 : 0;
+                eduiMenuAddItem(edpart_leveltype_menu,
+                                eduiItemCheckCreate(index, edblack, selected, 1, edpartSelType, part_types[index].name));
+                if (selected)
                     edpart_leveltype_menu->selected = edui_last_item;
-                } else {
-                    eduiMenuAddItem(edpart_leveltype_menu,
-                                    eduiItemCheckCreate(index, edblack, 0, 1, edpartSelType, part_types[index].name));
-                }
             }
         }
         eduiMenuAttach(menu, edpart_leveltype_menu);
@@ -1857,14 +1854,11 @@ static void edpartGeneralTypeMenu(eduimenu_s *menu, eduiitem_s *, u32) {
             eduiMenuAddItem(edpart_generaltype_menu, eduiItemSelCreate(1, edgrey, 0, 0, NULL, "Add Type"));
         for (i32 index = 0; index < 128; ++index) {
             if (part_types[index].name[0] != '\0' && part_types[index].field_b3 == 0) {
-                if (index == edpart_create_type) {
-                    eduiMenuAddItem(edpart_generaltype_menu,
-                                    eduiItemCheckCreate(index, edblack, 1, 1, edpartSelType, part_types[index].name));
+                const i32 selected = edpart_create_type == index ? 1 : 0;
+                eduiMenuAddItem(edpart_generaltype_menu,
+                                eduiItemCheckCreate(index, edblack, selected, 1, edpartSelType, part_types[index].name));
+                if (selected)
                     edpart_generaltype_menu->selected = edui_last_item;
-                } else {
-                    eduiMenuAddItem(edpart_generaltype_menu,
-                                    eduiItemCheckCreate(index, edblack, 0, 1, edpartSelType, part_types[index].name));
-                }
             }
         }
         eduiMenuAttach(menu, edpart_generaltype_menu);
@@ -2148,16 +2142,12 @@ static void edpartSoundIDMenu(eduimenu_s *menu, eduiitem_s *item, u32) {
                                                                      edpartSetSoundID, "NONE"));
             for (i32 sound = 0; sound < 1600; ++sound) {
                 if (g_soundInfo[sound].sfx_name != NULL) {
-                    if (edpart_nearest_type->sounds[item->data] == sound) {
-                        eduiMenuAddItem(edpart_soundid_menu,
-                                        eduiItemCheckCreate((item->data << 16) + sound, edblack, 1, 1, edpartSetSoundID,
-                                                            const_cast<char *>(g_soundInfo[sound].sfx_name)));
+                    const i32 selected = edpart_nearest_type->sounds[item->data] == sound ? 1 : 0;
+                    eduiMenuAddItem(edpart_soundid_menu,
+                                    eduiItemCheckCreate((item->data << 16) + sound, edblack, selected, 1, edpartSetSoundID,
+                                                        const_cast<char *>(g_soundInfo[sound].sfx_name)));
+                    if (selected)
                         edpart_soundid_menu->selected = edui_last_item;
-                    } else {
-                        eduiMenuAddItem(edpart_soundid_menu,
-                                        eduiItemCheckCreate((item->data << 16) + sound, edblack, 0, 1, edpartSetSoundID,
-                                                            const_cast<char *>(g_soundInfo[sound].sfx_name)));
-                    }
                 }
             }
             eduiMenuAttach(menu, edpart_soundid_menu);
@@ -2224,14 +2214,12 @@ static void edpartDebrisIndexMenu(eduimenu_s *menu, eduiitem_s *, u32) {
         debinftype *type = debtab[index];
         if (type == NULL || static_cast<i8>(type->category) != edpart_particle_list)
             continue;
-        if (index == selected) {
-            eduiMenuAddItem(edpart_debrisindex_menu,
-                            eduiItemCheckCreate(index, edblack, 1, 1, edpartChangeDebrisIndex, type->name));
+        const i32 is_selected = index == selected ? 1 : 0;
+        eduiMenuAddItem(edpart_debrisindex_menu,
+                        eduiItemCheckCreate(index, edblack, is_selected, 1, edpartChangeDebrisIndex, type->name));
+        if (is_selected) {
             edpart_debrisindex_menu->selected = edui_last_item;
             found_selected = 1;
-        } else {
-            eduiMenuAddItem(edpart_debrisindex_menu,
-                            eduiItemCheckCreate(index, edblack, 0, 1, edpartChangeDebrisIndex, type->name));
         }
     }
     eduiMenuSortItemsByTxt(edpart_debrisindex_menu);

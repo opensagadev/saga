@@ -29,14 +29,8 @@ struct EDAIPATH_s {
     char name[0x10];
     NULISTHDR nodes;
     EDAIPATHNODE_s *current_node;
-    union {
-        EDAIPATHNODE_s *other_node;
-        EDAIPATHNODE_s *nearest_node;
-    };
-    union {
-        EDAIPATHROUTE_s *current_route;
-        u32 unknown_28;
-    };
+    EDAIPATHNODE_s *nearest_node;
+    EDAIPATHROUTE_s *current_route;
     u8 flags;
     u8 unknown_02d;
     i16 runtime_start;
