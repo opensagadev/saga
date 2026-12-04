@@ -183,7 +183,8 @@ template <typename T> T *CreateObject(MemoryBuffer *buffer) {
     void *storage = buffer->Allocate(sizeof(T));
     if (storage == NULL)
         return NULL;
-    return new (storage) T();
+    T *object = new (storage) T();
+    return object;
 }
 
 eduimenu_s *edLevelNextMenu;
@@ -2221,10 +2222,7 @@ f32 EdInputContext::GetHold(i32 input) {
 }
 
 void ClassEditor::UpdateClassFilter(EdInputContext &input) {
-    i32 count = theRegistry.class_count;
-    if (count > 10) {
-        count = 10;
-    }
+    i32 count = theRegistry.class_count > 10 ? 10 : theRegistry.class_count;
     for (i32 i = 0; i < count; ++i) {
         if (input.GetPress(i + 26) != 0.0f) {
             if (input.GetHold(22) != 0.0f) {
@@ -3409,9 +3407,7 @@ void ClassEditor::cbEdClassFileMenu(eduimenu_s *parent, eduiitem_s *item, u32) {
     eduiMenuAttach(parent, menu);
 }
 
-void ClassEditor::cbEdLevelDeselectAll(eduimenu_s *menu, eduiitem_s *, u32) {
-    // The original callback walks the first explicit argument as an item list.
-    eduiitem_s *item = reinterpret_cast<eduiitem_s *>(menu);
+void ClassEditor::cbEdLevelDeselectAll(eduimenu_s *, eduiitem_s *item, u32) {
     for (i32 index = 0; index < 10; ++index) {
         LevelEditorScene *scene = theLevelEditor.GetEdScene(index);
         if (scene != NULL && scene->active) {
@@ -3422,8 +3418,7 @@ void ClassEditor::cbEdLevelDeselectAll(eduimenu_s *menu, eduiitem_s *, u32) {
     }
 }
 
-void ClassEditor::cbEdLevelSelectAll(eduimenu_s *menu, eduiitem_s *, u32) {
-    eduiitem_s *item = reinterpret_cast<eduiitem_s *>(menu);
+void ClassEditor::cbEdLevelSelectAll(eduimenu_s *, eduiitem_s *item, u32) {
     for (i32 index = 0; index < 10; ++index) {
         LevelEditorScene *scene = theLevelEditor.GetEdScene(index);
         if (scene != NULL && scene->active) {
@@ -3507,28 +3502,25 @@ void LevelEditor::CreateMenu() {
         menu = eduiMenuCreate(static_cast<i32>(x), static_cast<i32>(y), 100, 200,
                               reinterpret_cast<void *>(static_cast<usize>(EdLevelFnt)), cbEdLevelDestroy,
                               const_cast<char *>("Level Editor"));
-        if (menu == NULL) {
-            edLevelActiveMenu = NULL;
-            return;
+        if (menu != NULL) {
+            eduiMenuAddItem(menu, eduiItemSelCreate(1, &EdLevelAttr, 0, 0, cbEdLevelEditorList,
+                                                    const_cast<char *>("Editors...")));
+            eduiMenuAddItem(menu, eduiItemSelCreate(0, &EdLevelAttr, 0, 0, cbEdLevelSettingsMenu,
+                                                    const_cast<char *>("Options...")));
         }
-        eduiMenuAddItem(
-            menu, eduiItemSelCreate(1, &EdLevelAttr, 0, 0, cbEdLevelEditorList, const_cast<char *>("Editors...")));
-        eduiMenuAddItem(
-            menu, eduiItemSelCreate(0, &EdLevelAttr, 0, 0, cbEdLevelSettingsMenu, const_cast<char *>("Options...")));
     } else {
         menu = eduiMenuCreate(static_cast<i32>(x), static_cast<i32>(y), 100, 200,
                               reinterpret_cast<void *>(static_cast<usize>(EdLevelFnt)), cbEdLevelDestroy, NULL);
-        if (menu == NULL) {
-            edLevelActiveMenu = NULL;
-            return;
-        }
-        if (active_editor != NULL) {
+        if (menu != NULL && active_editor != NULL) {
             active_editor->AddMenuItems(menu);
         }
     }
-    eduiMenuFitWidth(menu, 5);
-    eduiMenuFitOnScreen(menu, 1);
+    if (menu != NULL) {
+        eduiMenuFitWidth(menu, 5);
+        eduiMenuFitOnScreen(menu, 1);
+    }
     edLevelActiveMenu = menu;
+
 }
 
 void LevelEditor::CloseMenu() {
@@ -5241,8 +5233,7 @@ void ClassEditor::DestroySelectedObjectsNow() {
     while (selected_objects.first != NULL) {
         ClassObjectListEntry *entry = selected_objects.first;
         if (current_object.object == entry->object && current_object.reference == entry->reference) {
-            current_object.ed_class = NULL;
-            current_object.object = NULL;
+            current_object.Clear();
         }
         theRegistry.DestroyObject(entry->ed_class->interface, entry->object, 0, 0);
         if (entry->next != NULL) {
@@ -6429,8 +6420,7 @@ i32 CursorTool::Process(EdInputContext &input) {
             theLevelEditor.AddInfoText(text);
         }
     } else {
-        hover.ed_class = NULL;
-        hover.object = NULL;
+        hover.Clear();
         theClassEditor.current_object = hover;
         if (input.GetPress(11) != 0.0f) {
             if (after.object != NULL)
@@ -6442,8 +6432,7 @@ i32 CursorTool::Process(EdInputContext &input) {
     if (input.GetPress(12) != 0.0f)
         theClassEditor.DestroySelectedObjects();
     if (hover.object == NULL && input.GetPress(3) != 0.0f) {
-        hover.ed_class = NULL;
-        hover.object = NULL;
+        hover.Clear();
         theClassEditor.SelectObject(hover, 0);
     }
     return 0;

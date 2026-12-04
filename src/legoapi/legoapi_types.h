@@ -3952,8 +3952,8 @@ struct ClassEditor : BaseEditor {
     i32 cbEdCopySelectedObject(EdInputContext &);
     static i32 cbEdCreateClassNewObject(i32);
     static void cbEdFilterLED(eduimenu_s *, eduiitem_s *, u32);
-    void cbEdLevelDeselectAll(eduimenu_s *, eduiitem_s *, u32);
-    void cbEdLevelSelectAll(eduimenu_s *, eduiitem_s *, u32);
+    static void cbEdLevelDeselectAll(eduimenu_s *, eduiitem_s *, u32);
+    static void cbEdLevelSelectAll(eduimenu_s *, eduiitem_s *, u32);
     static void cbEdPadSetManipulatorMode(eduimenu_s *, eduiitem_s *, u32);
     static void cbFileSelected(eduimenu_s *, eduiitem_s *, u32);
 };
