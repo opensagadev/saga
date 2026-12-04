@@ -7855,6 +7855,21 @@ NUVEC *GetZapOrigin(GameObject_s *object) {
     return &object->apiobj.collision_position;
 }
 
+// Landspeeder skid debris: kick up dust under a hover point that is skimming the ground.
+static void SkimDebris(GameObject_s *object, i32 joint, i32 effect, f32 ratio) {
+    f32 height = object->joint_matrices[joint].m31 - object->apiobj.field_0x218;
+    if (height > 0.0f && height <= 0.2f) {
+        f32 amount = 25.0f;
+        if (!(height < 0.1f))
+            amount = (1.0f - (height - 0.1f) / 0.1f) * 25.0f;
+        if (static_cast<i32>(amount * ratio) > 0) {
+            NUVEC position = {object->joint_matrices[joint].m30, object->apiobj.field_0x218,
+                              object->joint_matrices[joint].m32};
+            AddVariableShotDebrisEffectTimed1(effect, &position, 60, FRAMETIME, 0, 0, NULL);
+        }
+    }
+}
+
 void GameObjectStuffAfterAnimation() {
     GameObject_s *object = Obj;
     i32 count = HIGHGAMEOBJECT;
@@ -8171,45 +8186,12 @@ void GameObjectStuffAfterAnimation() {
             }
             effect = WORLD->debris_sys->entries[103].effect;
             if (effect != -1 && object->apiobj.field_0x218 != 2000000.0f) {
-                if (object->apiobj.character_model->points_of_interest[2] != NULL) {
-                    f32 height = object->joint_matrices[2].m31 - object->apiobj.field_0x218;
-                    if (height > 0.0f && height <= 0.2f) {
-                        f32 amount = 25.0f;
-                        if (!(height < 0.1f))
-                            amount = (1.0f - (height - 0.1f) / 0.1f) * 25.0f;
-                        if (static_cast<i32>(amount * ratio) > 0) {
-                            NUVEC position = {object->joint_matrices[2].m30, object->apiobj.field_0x218,
-                                              object->joint_matrices[2].m32};
-                            AddVariableShotDebrisEffectTimed1(effect, &position, 60, FRAMETIME, 0, 0, NULL);
-                        }
-                    }
-                }
-                if (object->apiobj.character_model->points_of_interest[3] != NULL) {
-                    f32 height = object->joint_matrices[3].m31 - object->apiobj.field_0x218;
-                    if (height > 0.0f && height <= 0.2f) {
-                        f32 amount = 25.0f;
-                        if (!(height < 0.1f))
-                            amount = (1.0f - (height - 0.1f) / 0.1f) * 25.0f;
-                        if (static_cast<i32>(amount * ratio) > 0) {
-                            NUVEC position = {object->joint_matrices[3].m30, object->apiobj.field_0x218,
-                                              object->joint_matrices[3].m32};
-                            AddVariableShotDebrisEffectTimed1(effect, &position, 60, FRAMETIME, 0, 0, NULL);
-                        }
-                    }
-                }
-                if (object->apiobj.character_model->points_of_interest[4] != NULL) {
-                    f32 height = object->joint_matrices[4].m31 - object->apiobj.field_0x218;
-                    if (height > 0.0f && height <= 0.2f) {
-                        f32 amount = 25.0f;
-                        if (!(height < 0.1f))
-                            amount = (1.0f - (height - 0.1f) / 0.1f) * 25.0f;
-                        if (static_cast<i32>(ratio * amount) > 0) {
-                            NUVEC position = {object->joint_matrices[4].m30, object->apiobj.field_0x218,
-                                              object->joint_matrices[4].m32};
-                            AddVariableShotDebrisEffectTimed1(effect, &position, 60, FRAMETIME, 0, 0, NULL);
-                        }
-                    }
-                }
+                if (object->apiobj.character_model->points_of_interest[2] != NULL)
+                    SkimDebris(object, 2, effect, ratio);
+                if (object->apiobj.character_model->points_of_interest[3] != NULL)
+                    SkimDebris(object, 3, effect, ratio);
+                if (object->apiobj.character_model->points_of_interest[4] != NULL)
+                    SkimDebris(object, 4, effect, ratio);
             }
         }
         if (VehicleArea != 0 && static_cast<u8>(object->apiobj.field_0x27c) <= 1) {
