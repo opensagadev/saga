@@ -12,7 +12,7 @@ void MechInputTouchPodraceController::Activate() {
     if (active) {
         return;
     }
-    active = 1;
+    active = true;
     MechSystems::Get()->gesture_tracking_system.RegisterGestureTracker(*this, 150);
     MechSystems::Get()->gesture_controller = reinterpret_cast<MechInputTouchGestureBasedController *>(this);
 }
@@ -21,12 +21,12 @@ void MechInputTouchPodraceController::Deactivate() {
     if (!active) {
         return;
     }
-    active = 0;
+    active = false;
     MechSystems::Get()->gesture_tracking_system.UnregisterGestureTracker(*this);
 }
 
 MechInputTouchPodraceController::MechInputTouchPodraceController(i32 index) : MechInputTouchMainController(index) {
-    active = 0;
+    active = false;
     steering_touch = NULL;
 }
 

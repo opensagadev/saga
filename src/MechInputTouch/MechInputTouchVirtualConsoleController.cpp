@@ -122,9 +122,9 @@ void VirtualControlDPad::Render() {
 
     if (GetMenuID() == 25 && controller->button_mover != NULL) {
         MechTouchUITexButton *button_mover = static_cast<MechTouchUITexButton *>(controller->button_mover);
-        typedef f32 DPadPosVec4 __attribute__((vector_size(16), aligned(4)));
-        *reinterpret_cast<NuVec2 *>(&mover.radius_x) = *reinterpret_cast<const NuVec2 *>(&button_mover->radius_x);
-        *reinterpret_cast<DPadPosVec4 *>(&mover.position) = *reinterpret_cast<const DPadPosVec4 *>(&position);
+        mover.radius_x = button_mover->radius_x;
+        mover.radius_y = button_mover->radius_y;
+        mover.position = position;
         mover.scale_to = mover.scale = button_mover->scale;
         mover.scale_elapsed = mover.scale_duration;
         if (owner != NULL) {

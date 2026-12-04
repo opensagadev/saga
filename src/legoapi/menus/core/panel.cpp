@@ -443,14 +443,10 @@ void UpdateStats() {
             builduptime = SeekLinearF(builduptime, target, FRAMETIME);
             const i32 freeplay = GAMEDEMO != 0 ? 0 : FreePlay;
             if (WORLD->area != NULL && (WORLD->area->flags & 0x4010) != 0) {
-                if (BOTHTRUEJEDIGOLDBRICKS == 0) {
-                    if (Game.area_save[WORLD->level_sub_id].true_hero_complete[0] != 0 ||
-                        Game.area_save[WORLD->level_sub_id].true_hero_complete[1] != 0)
-                        goto buildup_finished;
-                } else if (Game.area_save[WORLD->level_sub_id].true_hero_complete[freeplay] != 0) {
-                    goto buildup_finished;
-                }
-                {
+                if (BOTHTRUEJEDIGOLDBRICKS == 0
+                        ? Game.area_save[WORLD->level_sub_id].true_hero_complete[0] == 0 &&
+                              Game.area_save[WORLD->level_sub_id].true_hero_complete[1] == 0
+                        : Game.area_save[WORLD->level_sub_id].true_hero_complete[freeplay] == 0) {
                     const u32 maximum = static_cast<u32>(WORLD->area->true_hero_targets[freeplay]);
                     if (maximum != 0) {
                         if (BuildUpDone == 0) {
@@ -470,7 +466,6 @@ void UpdateStats() {
                     }
                 }
             }
-        buildup_finished:;
         }
     }
     if (SuperStory != 0 && (WORLD->current_level->flags & LEVEL_SHOW_COIN_TOTAL) != 0)

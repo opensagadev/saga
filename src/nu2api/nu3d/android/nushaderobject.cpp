@@ -992,10 +992,15 @@ extern "C" void NuShaderObjectGLSLSetupMaterial(NUSHADEROBJECT *shader, struct n
     }
 }
 
+static void SetTextureAddressMode(u32 wrap_s, u32 wrap_t) {
+    static const GLint wrapModes[4] = {GL_REPEAT, GL_CLAMP_TO_EDGE, GL_MIRRORED_REPEAT, GL_CLAMP_TO_EDGE};
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrapModes[wrap_s]);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrapModes[wrap_t]);
+}
+
 // Original 0x30bd60: apply sampler state to every active material texture.
 extern "C" void NuShaderObjectGLSLSetupTextureStates(NUSHADEROBJECT *shader, numtl_s *mtl) {
     static const char source[] = "i:/SagaTouch-Android_9176564/nu2api.saga/shaderbuilder/android/nushaderobject.cpp";
-    static const GLint wrap_modes[4] = {GL_REPEAT, GL_CLAMP_TO_EDGE, GL_MIRRORED_REPEAT, GL_CLAMP_TO_EDGE};
     NuCheckGLErrorsFL(source, 0x479);
     u32 active = shader->usage_mask->semantics[0] & 0xfffff;
     for (i32 semantic = 0; active; ++semantic, active >>= 1) {
@@ -1110,36 +1115,24 @@ extern "C" void NuShaderObjectGLSLSetupTextureStates(NUSHADEROBJECT *shader, num
                 break;
             case 3: {
                 BIND_STATE_TEXTURE(mtl->shader_desc.diffuse_map_tex_id[3]);
-                const u32 wrap_s = mtl->attribs.unknown_1_1_2;
-                const u32 wrap_t = mtl->attribs.unknown_1_4_8;
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap_modes[wrap_s]);
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap_modes[wrap_t]);
+                SetTextureAddressMode(mtl->attribs.unknown_1_1_2, mtl->attribs.unknown_1_4_8);
                 NuCheckGLErrorsFL(source, 0x4ab);
                 break;
             }
             case 2: {
                 BIND_STATE_TEXTURE(mtl->shader_desc.diffuse_map_tex_id[2]);
-                const u32 wrap_s = mtl->attribs.unknown_1_1_2;
-                const u32 wrap_t = mtl->attribs.unknown_1_4_8;
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap_modes[wrap_s]);
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap_modes[wrap_t]);
+                SetTextureAddressMode(mtl->attribs.unknown_1_1_2, mtl->attribs.unknown_1_4_8);
                 break;
             }
             case 1: {
                 BIND_STATE_TEXTURE(mtl->shader_desc.diffuse_map_tex_id[1]);
-                const u32 wrap_s = mtl->attribs.unknown_1_1_2;
-                const u32 wrap_t = mtl->attribs.unknown_1_4_8;
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap_modes[wrap_s]);
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap_modes[wrap_t]);
+                SetTextureAddressMode(mtl->attribs.unknown_1_1_2, mtl->attribs.unknown_1_4_8);
                 NuCheckGLErrorsFL(source, 0x49a);
                 break;
             }
             case 0: {
                 BIND_STATE_TEXTURE(mtl->shader_desc.diffuse_map_tex_id[0]);
-                const u32 wrap_s = mtl->attribs.unknown_1_1_2;
-                const u32 wrap_t = mtl->attribs.unknown_1_4_8;
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap_modes[wrap_s]);
-                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap_modes[wrap_t]);
+                SetTextureAddressMode(mtl->attribs.unknown_1_1_2, mtl->attribs.unknown_1_4_8);
                 NuCheckGLErrorsFL(source, 0x491);
                 break;
             }

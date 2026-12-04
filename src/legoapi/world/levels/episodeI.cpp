@@ -99,7 +99,7 @@ extern "C" {
 extern f32 CurrentSpeed;
 void UpdatePodRaceLapDisplay(float); // defined below
 
-static void RacePodAlign(racepod_s *pod, _vuv_s *direction, float blend, i32);
+static void RacePodAlign(racepod_s *pod, _vuv_s *direction, float blend, i32 mode);
 
 // --- File-local state --------------------------------------------------------
 //
@@ -319,10 +319,10 @@ static void *CreatePodRaceMine(nuvec_s *pos) {
     }
 
     i32 slot = 0;
-    while (slot < 64 && mines->mines[slot].active != 0)
-        slot++;
-    if (slot == 64)
-        return NULL;
+    while (mines->mines[slot].active != 0) {
+        if (++slot == 64)
+            return NULL;
+    }
 
     MINEENTRY_s *entry = &mines->mines[slot];
     entry->pos = mine_pos;
@@ -399,7 +399,7 @@ static void UpdatePacemakerDisplay(WORLDINFO_s *world) {
     }
 }
 
-static void RacePodAlign(racepod_s *pod, _vuv_s *direction, float blend, i32) {
+static void RacePodAlign(racepod_s *pod, _vuv_s *direction, float blend, i32 mode) {
     NUVEC local;
     NuVecInvMtxRotate(&local, (NUVEC *)direction, &pod->matrix);
     i32 yaw = (i16)NuAtan2D(local.x, local.z);
@@ -409,6 +409,10 @@ static void RacePodAlign(racepod_s *pod, _vuv_s *direction, float blend, i32) {
     pod->pitch = pitch;
     NuMtxPreRotateY(&pod->matrix, yaw);
     NuMtxPreRotateX(&pod->matrix, -pitch);
+    if (mode != 0) {
+        NuMtxPreRotateZ(&pod->matrix, 512);
+        return;
+    }
 
     i32 direction_yaw = (i16)NuAtan2D(direction->x, direction->z);
     NUVEC rotated_direction;
