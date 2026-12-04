@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 86.51755,
+    "fuzzy_match_percent": 86.570045,
     "total_code": "4722419",
     "matched_code": "767475",
     "matched_code_percent": 16.251734,
@@ -91595,7 +91595,7 @@
           "address": 2805632,
           "offset": 1915664,
           "size": 3782,
-          "match_percent": 95.25231
+          "match_percent": 95.62153
         },
         {
           "name": "_ZN15NuPostFilterGen15blur7x7LoopbackEP13nueffecttex_siS1_iiibfP17nushaderprogram_s",
@@ -91891,7 +91891,7 @@
           "address": 2829552,
           "offset": 1939584,
           "size": 1668,
-          "match_percent": 79.72093
+          "match_percent": 89.41628
         },
         {
           "name": "_ZNK16OcclusionManager11RenderZPassEv",
@@ -96083,7 +96083,7 @@
           "address": 3006064,
           "offset": 2116096,
           "size": 243,
-          "match_percent": 99.46667
+          "match_percent": 99.96667
         },
         {
           "name": "NuRndrLineRect2di",
@@ -96131,7 +96131,7 @@
           "address": 3010896,
           "offset": 2120928,
           "size": 3068,
-          "match_percent": 18.07659
+          "match_percent": 61.608383
         },
         {
           "name": "NuRndrSphereEx",
@@ -96443,7 +96443,7 @@
           "address": 3043840,
           "offset": 2153872,
           "size": 4706,
-          "match_percent": 69.54995
+          "match_percent": 79.30273
         },
         {
           "name": "_Z23NuLightMotionBlurEffectif",
@@ -96827,7 +96827,7 @@
           "address": 3071776,
           "offset": 2181808,
           "size": 887,
-          "match_percent": 78.62128
+          "match_percent": 79.51915
         },
         {
           "name": "NuDisplayListDrawAll",
@@ -96859,7 +96859,7 @@
           "address": 3072992,
           "offset": 2183024,
           "size": 4731,
-          "match_percent": 79.51639
+          "match_percent": 83.48858
         },
         {
           "name": "_Z27DisplayListCreateDynMtlListP9variptr_uS_",
@@ -97203,7 +97203,7 @@
           "address": 3093312,
           "offset": 2203344,
           "size": 3273,
-          "match_percent": 39.36328
+          "match_percent": 48.898438
         },
         {
           "name": "NuDisplaySceneRndr",
