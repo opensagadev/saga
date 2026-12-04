@@ -5770,7 +5770,7 @@ static void HelpWithTriggersRequestSwap(AISCRIPTPROCESS_s *processor, GameObject
         processor->action_timer -= elapsed;
         if (processor->action_timer < 0.0f) {
             processor->action_timer = 0.5f;
-            object->pad_gamepad->buttons_down_08 |= GAMEPAD_TOGGLERIGHT;
+            object->pad_gamepad->buttons_pressed |= GAMEPAD_TOGGLERIGHT;
         }
     }
 }
@@ -5842,7 +5842,7 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
         LEVER_s *lever = static_cast<LEVER_s *>(gizmo->object);
         if (NuVecXZDistSqr(&packet->terrain_origin, &target->position, &offset) < ai_moveradius * ai_moveradius) {
             packet->movement_look_target = &lever->position;
-            object->pad_gamepad->buttons_down_08 |= GAMEPAD_SPECIAL;
+            object->pad_gamepad->buttons_pressed |= GAMEPAD_SPECIAL;
         }
     } else if (gizmo->type_id == spinner_gizmotype_id) {
         if (object->apiobj.field_0x27d != 0 &&
@@ -5880,7 +5880,7 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
         if (NuVecXZDistSqr(&packet->terrain_origin, &target->position, &offset) < ai_moveradius * ai_moveradius) {
             processor->action_data_1 = 1;
             GameObjectSetCanUse(object, grapple, 1, 50, 0.0f);
-            object->pad_gamepad->buttons_down_08 |= GAMEPAD_JUMP;
+            object->pad_gamepad->buttons_pressed |= GAMEPAD_JUMP;
         }
     }
     return 0;

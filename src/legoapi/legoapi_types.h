@@ -1485,30 +1485,12 @@ DECOMP_ASSERT(offsetof(RUMBLEPACKET, priority) == 0x10, "RUMBLEPACKET priority o
 struct GAMEPAD_s {
     nupad_s *pad; // 0x00  the bound input pad (fields 0x00..0x1f)
     u32 buttons_held;
-    union {
-        u32 buttons_pressed;
-        u32 buttons_down_08;
-    };
-    union {
-        u32 buttons_released;
-        u32 unknown_0c;
-    };
-    union {
-        u32 left_directions;
-        u32 unknown_10;
-    };
-    union {
-        u32 previous_left_directions;
-        u32 unknown_14;
-    };
-    union {
-        u32 right_directions;
-        u32 unknown_18;
-    };
-    union {
-        u32 previous_right_directions;
-        u32 unknown_1c;
-    };
+    u32 buttons_pressed;
+    u32 buttons_released;
+    u32 left_directions;
+    u32 previous_left_directions;
+    u32 right_directions;
+    u32 previous_right_directions;
     u32 unknown_20;
     union {
         struct {
