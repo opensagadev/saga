@@ -5331,9 +5331,12 @@ static void cbPtlColMenu(eduimenu_s *parent, eduiitem_s *, u32) {
             break;
     }
 
-    char *alpha_label =
-        effect->particle_type == 7 ? const_cast<char *>("Distortion Grad") : const_cast<char *>("Alpha Grad");
-    eduiMenuAddItem(ptlcolmenu, eduiItemGreyGradPickCreate(0, colours, cbPtlApplyGrad, alpha_label));
+    if (effect->particle_type == 7)
+        eduiMenuAddItem(ptlcolmenu,
+                        eduiItemGreyGradPickCreate(0, colours, cbPtlApplyGrad, const_cast<char *>("Distortion Grad")));
+    else
+        eduiMenuAddItem(ptlcolmenu,
+                        eduiItemGreyGradPickCreate(0, colours, cbPtlApplyGrad, const_cast<char *>("Alpha Grad")));
     grad_alpha_item = edui_last_item;
     for (i32 i = 0; i < 8; ++i) {
         const f32 alpha = effect->alpha_keys[i].value / 255.0f;
