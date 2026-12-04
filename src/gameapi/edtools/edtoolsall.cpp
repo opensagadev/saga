@@ -2187,9 +2187,9 @@ extern "C" {
                         edui_cursor_y < interact->y + interact->height && property->selected) {
                         property->selected(menu, property, 0);
                     }
-                    if (edui_cursor_x >= interact->x + property->label_width - 1.0f &&
+                    if (edui_cursor_x >= interact->x + static_cast<edui_prop_s *>(interact->item)->label_width - 1.0f &&
                         edui_cursor_y >= interact->y &&
-                        edui_cursor_x < interact->x + property->label_width + 1.0f &&
+                        edui_cursor_x < interact->x + static_cast<edui_prop_s *>(interact->item)->label_width + 1.0f &&
                         edui_cursor_y < interact->y + interact->height) {
                         property->resizing = 1;
                         property->divider_highlighted = 1;
@@ -2218,8 +2218,8 @@ extern "C" {
                 } else {
                     if (edui_cursor_x >= interact->x + property->label_width + 1.0f && edui_cursor_y >= interact->y &&
                         edui_cursor_x < property->button_x && edui_cursor_y < interact->y + interact->height) {
-                        eduiPropTextPos = -1;
                         property->editing = 1;
+                        eduiPropTextPos = -1;
                         handled = true;
                     }
                 }
@@ -4020,10 +4020,9 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         i32 height = item->render(menu, item, x, y, width, selected);
         if (selected) {
             u32 colour = (item->flags & 4) ? eduiitem_context_outline_colour : eduiitem_selected_outline_colour;
-            if (!edui_donotdraw)
-                NuRndrLineRect2di(x << 4, (y << 3) + 8, item_width << 4, (height << 3) - 16, colour, uimtls[ui_outmtl]);
+            eduiDrawLineRect(x << 4, (y << 3) + 8, item_width << 4, (height << 3) - 16, colour, uimtls[ui_outmtl]);
         }
-        if (item->disabled) {
+        if (item->flags & EDUI_ITEM_DISABLED) {
             i32 left = x << 4;
             i32 top = y << 3;
             i32 span = width << 4;
