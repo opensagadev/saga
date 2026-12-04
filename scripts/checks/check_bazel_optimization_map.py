@@ -19,6 +19,7 @@ ALLOWED_OPTIONS = {
     "-O3",
     "-fPIE",
     "-fno-early-inlining",
+    "-fno-inline-functions",
     "-fno-ipa-cp",
     "-fno-ipa-sra",
     "-ftree-vectorize",

@@ -222,7 +222,9 @@ build:target --per_file_copt=^src/legoapi/gizmos/transport/tubes\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/characters/motion/camera\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/characters/motion/camera\.cpp$@-ftree-vectorize
 build:target --per_file_copt=^src/legoapi/characters/motion/charplatforms\.cpp$@-O3
+# gcutscn keeps every non-inline static helper out of line, even on hot paths (no -finline-functions).
 build:target --per_file_copt=^src/legoapi/cutscenes/gcutscn\.cpp$@-O3
+build:target --per_file_copt=^src/legoapi/cutscenes/gcutscn\.cpp$@-fno-inline-functions
 build:target --per_file_copt=^src/legoapi/render/light/fade\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/render/light/fade\.cpp$@-ftree-vectorize
 build:target --per_file_copt=^src/legoapi/render/light/lighting\.cpp$@-O3
