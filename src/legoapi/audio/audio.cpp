@@ -182,8 +182,6 @@ struct WORLDINFO_s;
 
 struct EDCREATURE_s;
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
-
 extern AIACTIONDEF api_aiactiondefs[55];
 extern AICONDITIONDEF api_aiconditiondefs[50];
 
@@ -572,7 +570,9 @@ void legoSetCutVolume(float v) {
 // Original: reads the user's music volume from the options save as the product
 // of two 0..10 sliders scaled to 0..1 (option bytes at 0x4 and 0x5).
 f32 GameGetMusicVolume(OPTIONSSAVE_s *options) {
-    return ((f32)(u8)options->master_volume / 10.0f) * ((f32)(u8)options->music_volume / 10.0f);
+    f32 volume = (f32)(u8)options->music_volume / 10.0f;
+    volume *= (f32)(u8)options->master_volume / 10.0f;
+    return volume;
 }
 
 // Original: applies GameGetMusicVolume, zeroing it while the title logos are
@@ -884,16 +884,8 @@ extra:
 void PlayDieSfx(GameObject_s *object) {
     CHARACTERDATA *character = object->apiobj.character_data;
     GAMECHARACTERDATA_s *config = character->game_character;
-    i32 sfx;
-    {
-        const i16 configured_sfx = config->sfx_die;
-        if (configured_sfx != -1) {
-            sfx = configured_sfx;
-            goto play;
-        }
-    }
-    {
-        sfx = -1;
+    i32 sfx = config->sfx_die;
+    if (sfx == -1) {
         if ((config->flags_090 & 0x800) != 0) {
             sfx = GameAudio->sfx_ids[0x18];
         } else {
@@ -912,13 +904,10 @@ void PlayDieSfx(GameObject_s *object) {
                 }
             }
         }
-        if (sfx == -1) {
-            goto extra;
-        }
     }
-play:
-    GameAudio_PlaySfxById(sfx, &object->apiobj.collision_position, 0, 0);
-extra:
+    if (sfx != -1) {
+        GameAudio_PlaySfxById(sfx, &object->apiobj.collision_position, 0, 0);
+    }
     auto extra_sfx = ExtraDieSfxFn;
     if (extra_sfx != NULL) {
         extra_sfx(object);
@@ -1094,17 +1083,18 @@ void UpdateRepeatSfx() {
 void SetSoundFadeDist(WORLDINFO_s *world, OPTIONSSAVE_s *options) {
     options->sound_volume = 8;
     options->music_volume = 6;
-    if (SetSoundFadeDistCallBackFn != NULL && SetSoundFadeDistCallBackFn(world) != 0) {
-        GameSetSoundVolume(options);
-        GameSetMusicVolume(options);
-        return;
+    i32 handled = 0;
+    if (SetSoundFadeDistCallBackFn != NULL) {
+        handled = SetSoundFadeDistCallBackFn(world);
     }
-    if (VehicleArea == 0) {
-        nusound_fade_start = 2.0f;
-        nusound_fade_end = 15.0f;
-    } else {
-        nusound_fade_start = 10.0f;
-        nusound_fade_end = 80.0f;
+    if (handled == 0) {
+        if (VehicleArea != 0) {
+            nusound_fade_start = 10.0f;
+            nusound_fade_end = 80.0f;
+        } else {
+            nusound_fade_start = 2.0f;
+            nusound_fade_end = 15.0f;
+        }
     }
     GameSetSoundVolume(options);
     GameSetMusicVolume(options);
@@ -1117,8 +1107,9 @@ void NewAreaMusicChanges(void) {
 i32 ActionFromQuiet(i32 idx) {
     if (idx != -1) {
         for (i32 entry = 0; ActionPairTab[entry * 14] != -1; entry++) {
-            if (ActionPairTab[entry * 14] == idx) {
-                return ActionPairTab[entry * 14 + 1];
+            i16 *pair = &ActionPairTab[entry * 14];
+            if (pair[0] == idx) {
+                return pair[1];
             }
         }
     }
@@ -1128,8 +1119,9 @@ i32 ActionFromQuiet(i32 idx) {
 i32 AmbientFromQuiet(i32 idx) {
     if (idx != -1) {
         for (i32 entry = 0; AmbientPairTab[entry * 2] != -1; entry++) {
-            if (AmbientPairTab[entry * 2] == idx) {
-                return AmbientPairTab[entry * 2 + 1];
+            i16 *pair = &AmbientPairTab[entry * 2];
+            if (pair[0] == idx) {
+                return pair[1];
             }
         }
     }

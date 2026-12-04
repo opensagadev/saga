@@ -153,8 +153,9 @@ i32 Episode_IsComplete(EPISODEDATA *episode, i32 *completed_area_count) {
 }
 
 i32 Episodes_Completed() {
+    i32 i;
     i32 completed = 0;
-    for (i32 i = 0; i < EPISODECOUNT; ++i) {
+    for (i = 0; i < EPISODECOUNT; ++i) {
         if (Episode_IsComplete(&EDataList[i], NULL) != 0) {
             ++completed;
         }

@@ -403,14 +403,14 @@ i32 Conveyor_AdjustSpeed(NUVEC *velocity) {
 }
 
 i32 UnderWater(GameObject_s *object) {
-    if ((object->apiobj.field_0x27f & static_cast<u8>(~8u)) == 1) {
+    if (object->apiobj.field_0x27f == 1 || object->apiobj.field_0x27f == 9) {
         return object->apiobj.water_height >= object->apiobj.pos_y;
     }
     return 0;
 }
 
 i32 IntersectWater(GameObject_s *object) {
-    if ((object->apiobj.field_0x27f & static_cast<u8>(~8u)) != 1) {
+    if (object->apiobj.field_0x27f != 1 && object->apiobj.field_0x27f != 9) {
         return 0;
     }
 

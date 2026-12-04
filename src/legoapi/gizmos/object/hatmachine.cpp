@@ -216,15 +216,10 @@ static void HatMachine_SetVisibility(GIZMO *gizmo, i32 visible) {
     }
 
     HATMACHINE *machine = static_cast<HATMACHINE *>(gizmo->object);
-    u8 flags = machine->flags;
-    u8 previous_visibility = flags;
-    previous_visibility >>= 2;
-    const i32 was_visible = previous_visibility & 1;
-    visible = visible != 0;
-    flags = static_cast<u8>((flags & ~HATMACHINE_FLAG_VISIBLE) | (visible << 2));
-    machine->flags = static_cast<HATMACHINE_FLAGS>(flags);
+    const u8 was_visible = machine->progress_state1;
+    machine->progress_state1 = visible != 0;
 
-    if ((flags & HATMACHINE_FLAG_VISIBLE) != 0) {
+    if (machine->progress_state1 != 0) {
         if (was_visible == 0) {
             machine->platform_id = NewPlatPickupInst(machine, HATMACHINE_PLATFORM_COLLISION);
             PlatInstRotate(machine->platform_id, 1);
@@ -265,10 +260,10 @@ static void HatMachines_StoreProgress(void *world_ptr, void *, void *progress_pt
         const i32 word = index >> 5;
         const u32 mask = 1u << (index & 31);
         HATMACHINE *machine = &system->machines[index];
-        if ((machine->flags & HATMACHINE_FLAG_VISIBLE) == 0) {
+        if (machine->progress_state1 == 0) {
             progress->visible_mask[word] &= ~mask;
         }
-        if ((machine->flags & HATMACHINE_FLAG_ENABLED) == 0) {
+        if (machine->progress_state0 == 0) {
             progress->enabled_mask[word] &= ~mask;
         }
     }
