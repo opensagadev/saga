@@ -433,10 +433,10 @@ void Grabber_Update(WORLDINFO_s *world) {
             } else {
                 g->target_velocity.y = pad->input_direction_x * g->speed;
                 g->target_velocity.x = 0.0f;
-                if (!(Grab_grabber->invert_x)) {
-                    g->target_velocity.z = g->speed * pad->input_direction_z;
-                } else {
+                if (Grab_grabber->invert_x) {
                     g->target_velocity.z = -(g->speed * pad->input_direction_z);
+                } else {
+                    g->target_velocity.z = g->speed * pad->input_direction_z;
                 }
             }
         }
@@ -490,7 +490,7 @@ void Grabber_Update(WORLDINFO_s *world) {
         if (next.y < -4.85f) {
             next.y = -4.85f;
             g->target_velocity.y = g->velocity.y = 0.0f;
-        } else if (!(next.y <= -3.9f)) {
+        } else if (next.y > -3.9f) {
             next.y = -3.9f;
             g->target_velocity.y = g->velocity.y = 0.0f;
         }

@@ -242,7 +242,8 @@ struct edui_prop_s : eduiitem_s {
     u16 dragging : 1;            // button callback drags the value
     u16 button_type : 3;
     u16 remaining_property_flags : 7;
-    u8 unknown_4e[6];
+    u8 unknown_4e[2];
+    u32 button_colour; // swatch shown by colour buttons (button_type 3)
     f32 label_width;
     f32 button_size;
     f32 button_x;

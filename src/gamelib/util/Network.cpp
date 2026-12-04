@@ -355,10 +355,15 @@ bool NetChangedReplicator::AllowPush(EdClass const *object_class, void const *ob
     data.cursor = reinterpret_cast<u8 *>(last_checksum + 1);
 
     u32 now = UtilGetFrameStartTime();
-    u32 elapsed = now - *last_push;
-    bool push = force != 0 || (maximum_interval != 0 && elapsed > maximum_interval);
-    if (elapsed > minimum_interval && !push) {
-        if (skip_checksum == 0) {
+    u32 last = *last_push;
+    bool push = false;
+    if (force != 0) {
+        push = true;
+    } else {
+        u32 elapsed = now - last;
+        if (maximum_interval != 0 && elapsed > maximum_interval) {
+            push = true;
+        } else if (elapsed > minimum_interval && skip_checksum == 0) {
             CheckSumObject(object_class, object, checksum);
             if (*last_checksum != checksum) {
                 *last_checksum = checksum;
@@ -371,6 +376,7 @@ bool NetChangedReplicator::AllowPush(EdClass const *object_class, void const *ob
     }
     return push;
 }
+
 
 i32 NetPredictor::SerialiseObject(EdStream &stream, NetPeer *peer, EdClass const *object_class, void *object,
                                   ReplicatorData &data, NetPredictor::PredictorTime *time, i16 *class_mapping) {
@@ -981,30 +987,29 @@ i32 NetworkObjectManager::SendPushMessage(NetMessage *message, NetPeerPush const
         static_cast<i32>(message->write_offset - message->read_offset) <= 0) {
         return 1;
     }
-    if (peer != NULL) {
-        if ((flags & 1) == 0 || (push->stage >= 1 && push->stage <= 2)) {
-            theNetwork.ReliableSend(*message, 3, *peer, NULL, 0);
-        } else {
-            theNetwork.Send(*message, 3, *peer);
-        }
-        return peer->GetAvailableMessages() > 15;
-    }
     i32 available = 1;
-    for (NetPeerPush *entry = peer_push; entry != peer_push + 8; ++entry) {
-        peer = const_cast<NetPeer *>(entry->peer);
-        if (peer == NULL) {
-            continue;
-        }
-        if (entry->stage != 3) {
-            continue;
-        }
-        if (flags & 1) {
-            theNetwork.Send(*message, 3, *peer);
-        } else {
+    if (peer != NULL) {
+        bool reliable = (flags & 1) == 0 || (push->stage >= 1 && push->stage <= 2);
+        if (reliable) {
             theNetwork.ReliableSend(*message, 3, *peer, NULL, 0);
+        } else {
+            theNetwork.Send(*message, 3, *peer);
         }
-        if (peer->GetAvailableMessages() <= 15) {
-            available = 0;
+        available = peer->GetAvailableMessages() > 15;
+    } else {
+        for (i32 i = 0; i < 8; ++i) {
+            NetPeerPush *entry = &peer_push[i];
+            peer = const_cast<NetPeer *>(entry->peer);
+            if (peer != NULL && entry->stage == 3) {
+                if (flags & 1) {
+                    theNetwork.Send(*message, 3, *peer);
+                } else {
+                    theNetwork.ReliableSend(*message, 3, *peer, NULL, 0);
+                }
+                if (peer->GetAvailableMessages() <= 15) {
+                    available = 0;
+                }
+            }
         }
     }
     return available;

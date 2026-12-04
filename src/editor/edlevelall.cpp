@@ -264,7 +264,7 @@ static inline void set_colour_preview(eduiitem_s *item, const NUVEC &colour) {
     u32 green_blue = ((static_cast<u32>(static_cast<i32>(colour.y * 255.0f)) << 8) & 0xffff) |
                      ((static_cast<i32>(colour.z * 255.0f) & 0xff) << 16);
     u32 value = red_alpha | green_blue;
-    *reinterpret_cast<u32 *>(reinterpret_cast<u8 *>(item) + 0x50) = value;
+    static_cast<edui_prop_s *>(item)->button_colour = value;
 }
 
 inline EdMatrixControl::~EdMatrixControl() {

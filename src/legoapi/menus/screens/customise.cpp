@@ -676,75 +676,76 @@ void Customiser_Update(CUSTOMISER *customiser, WORLDINFO_s *world) {
             }
             customiser->animation_packets[side].previous_animation =
                 customiser->animation_packets[side].animation_index;
-            if (saber_colour == -1) {
-                if (customiser->animation_active[side] == 0)
-                    customiser->animation_packets[side].requested_animation = 0x62;
-                else
-                    customiser->animation_packets[side].requested_animation = 0x63;
-            } else {
+            if (saber_colour != -1) {
                 if (customiser->animation_active[side] == 0)
                     customiser->animation_packets[side].requested_animation = 0x61;
                 else
                     customiser->animation_packets[side].requested_animation = 0xbe;
+            } else {
+                if (customiser->animation_active[side] == 0)
+                    customiser->animation_packets[side].requested_animation = 0x62;
+                else
+                    customiser->animation_packets[side].requested_animation = 0x63;
             }
             UpdateAnimPacket(model, &customiser->animation_packets[side], FRAMETIME * 30.0f, 0.0f, FRAMETIME, 0.0f);
             const u16 angle = CustomiseYRot[side] + 0xc000;
             for (i32 category = 0; category < 9; ++category) {
                 const i32 selected = CustomiseMenuY[side];
-                if (selected == category && GetMenuID() == 12 && customiser_quit == 0 &&
-                    (active_count == 2 || side == preview_side) && control_side != -1 &&
-                    (customiser->locator_indices[category] != -1) &&
-                    model->points_of_interest[customiser->locator_indices[category]] != NULL) {
-                    const i32 locator = customiser->locator_indices[category];
-                    NUVEC position = *reinterpret_cast<NUVEC *>(&customiser->joint_matrices[side][locator].m30);
-                    const f32 offset = customiser->locator_x_offsets[category];
-                    if (offset != 0.0f) {
-                        position.x += offset * NU_SIN_LUT(angle);
-                        position.z += offset * NU_COS_LUT(angle);
-                    }
-                    position.y += customiser->locator_y_offsets[category];
-                    f32 scale = 1.0f;
-                    const f32 idle = GlobalTimer.time_elapsed - (LastTouchTime + 1.0f);
-                    if (TestForController() == 0 && idle > 4.0f) {
-                        const i32 phase = static_cast<i32>(NuFmod(idle, 4.0f) * 0.25f * 65536.0f);
-                        const f32 pulse = NU_SIN_LUT(phase) - 0.8f;
-                        if (!(pulse < 0.0f))
-                            scale += pulse;
-                    }
-                    scale *= 1.5f;
-                    const f32 width = 0.125f * scale;
-                    const f32 height = width / GetAspectRatio();
-                    NUVEC screen;
-                    NuCameraTransformScreenClip(&screen, &position, 1, NULL);
-                    Text3D("<", screen.x - width, screen.y, 1.0f, scale, scale, scale, 0, colour, colour, colour);
-                    customiser->touch_widths[0] = width;
-                    customiser->touch_heights[0] = height;
-                    customiser->touch_positions[0].x = screen.x - width;
-                    customiser->touch_positions[0].y = screen.y;
-                    Text3D(">", screen.x + width, screen.y, 1.0f, scale, scale, scale, 0, colour, colour, colour);
-                    customiser->touch_widths[1] = width;
-                    customiser->touch_heights[1] = height;
-                    customiser->touch_positions[1].x = screen.x + width;
-                    customiser->touch_positions[1].y = screen.y;
-                    if (CustomiseMenuY[side] > 0) {
-                        Text3D(ASCII_UP, screen.x, screen.y + height, 1.0f, scale, scale, scale, 0, colour, colour,
-                               colour);
-                        customiser->touch_positions[2].x = screen.x;
-                        customiser->touch_positions[2].y = screen.y + height;
-                        customiser->touch_widths[2] = width;
-                        customiser->touch_heights[2] = height;
-                    } else {
-                        customiser->touch_widths[2] = 0.0f;
-                    }
-                    if (CustomiseMenuY[side] < 8) {
-                        Text3D(ASCII_DOWN, screen.x, screen.y - height, 1.0f, scale, scale, scale, 0, colour, colour,
-                               colour);
-                        customiser->touch_positions[3].x = screen.x;
-                        customiser->touch_positions[3].y = screen.y - height;
-                        customiser->touch_widths[3] = width;
-                        customiser->touch_heights[3] = height;
-                    } else {
-                        customiser->touch_widths[3] = 0.0f;
+                if (selected == category && GetMenuID() == 12 && customiser_quit == 0) {
+                    if ((active_count == 2 || side == preview_side) && control_side != -1 &&
+                        (customiser->locator_indices[category] != -1) &&
+                        model->points_of_interest[customiser->locator_indices[category]] != NULL) {
+                        const i32 locator = customiser->locator_indices[category];
+                        NUVEC position = *reinterpret_cast<NUVEC *>(&customiser->joint_matrices[side][locator].m30);
+                        const f32 offset = customiser->locator_x_offsets[category];
+                        if (offset != 0.0f) {
+                            position.x += offset * NU_SIN_LUT(angle);
+                            position.z += offset * NU_COS_LUT(angle);
+                        }
+                        position.y += customiser->locator_y_offsets[category];
+                        f32 scale = 1.0f;
+                        const f32 idle = GlobalTimer.time_elapsed - (LastTouchTime + 1.0f);
+                        if (TestForController() == 0 && idle > 4.0f) {
+                            const i32 phase = static_cast<i32>(NuFmod(idle, 4.0f) * 0.25f * 65536.0f);
+                            const f32 pulse = NU_SIN_LUT(phase) - 0.8f;
+                            if (!(pulse < 0.0f))
+                                scale += pulse;
+                        }
+                        scale *= 1.5f;
+                        const f32 width = 0.125f * scale;
+                        const f32 height = width / GetAspectRatio();
+                        NUVEC screen;
+                        NuCameraTransformScreenClip(&screen, &position, 1, NULL);
+                        Text3D("<", screen.x - width, screen.y, 1.0f, scale, scale, scale, 0, colour, colour, colour);
+                        customiser->touch_widths[0] = width;
+                        customiser->touch_heights[0] = height;
+                        customiser->touch_positions[0].x = screen.x - width;
+                        customiser->touch_positions[0].y = screen.y;
+                        Text3D(">", screen.x + width, screen.y, 1.0f, scale, scale, scale, 0, colour, colour, colour);
+                        customiser->touch_widths[1] = width;
+                        customiser->touch_heights[1] = height;
+                        customiser->touch_positions[1].x = screen.x + width;
+                        customiser->touch_positions[1].y = screen.y;
+                        if (CustomiseMenuY[side] > 0) {
+                            Text3D(ASCII_UP, screen.x, screen.y + height, 1.0f, scale, scale, scale, 0, colour, colour,
+                                   colour);
+                            customiser->touch_positions[2].x = screen.x;
+                            customiser->touch_positions[2].y = screen.y + height;
+                            customiser->touch_widths[2] = width;
+                            customiser->touch_heights[2] = height;
+                        } else {
+                            customiser->touch_widths[2] = 0.0f;
+                        }
+                        if (CustomiseMenuY[side] < 8) {
+                            Text3D(ASCII_DOWN, screen.x, screen.y - height, 1.0f, scale, scale, scale, 0, colour,
+                                   colour, colour);
+                            customiser->touch_positions[3].x = screen.x;
+                            customiser->touch_positions[3].y = screen.y - height;
+                            customiser->touch_widths[3] = width;
+                            customiser->touch_heights[3] = height;
+                        } else {
+                            customiser->touch_widths[3] = 0.0f;
+                        }
                     }
                 }
                 CUSTOMPIECECATEGORY *category_data = customiser->categories[category];
@@ -926,11 +927,14 @@ void CustomiserMenu_Draw(MENU_s *) {
                 customiser->touch_heights[4] = size / GetAspectRatio();
                 pulse = 1.0f;
                 const f32 idle = GlobalTimer.time_elapsed - (3.0f + LastTouchTime);
-                if (!TestForController() && idle > 4.0f) {
-                    const f32 time = NuFmod(idle, 4.0f);
-                    const f32 excess = NuTrigTable[(static_cast<i32>(time * 0.25f * 65536.0f) >> 1) & 0x7fff] - 0.8f;
-                    if (!(excess < 0.0f))
-                        pulse = 1.0f + excess;
+                if (!TestForController()) {
+                    if (idle > 4.0f) {
+                        const f32 time = NuFmod(idle, 4.0f);
+                        const f32 excess =
+                            NuTrigTable[(static_cast<i32>(time * 0.25f * 65536.0f) >> 1) & 0x7fff] - 0.8f;
+                        if (!(excess < 0.0f))
+                            pulse = 1.0f + excess;
+                    }
                 }
                 const f32 width = 0.125f * pulse;
                 const f32 height = width / GetAspectRatio();
