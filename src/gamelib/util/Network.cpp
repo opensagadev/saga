@@ -31,14 +31,14 @@ static i32 NOSGetGuid() {
     return theNos->GetNextGuid();
 }
 
-void EdRefNosGuid::SetMemberData(void *object, i32, void *data, i32, i16 *) {
+inline void EdRefNosGuid::SetMemberData(void *object, i32, void *data, i32, i16 *) {
     void *member = static_cast<u8 *>(object) + member_offset;
     if (attributes & 0x40000000)
         member = *static_cast<void **>(member);
     *static_cast<void **>(member) = theNos->GetObject(*static_cast<i16 *>(data));
 }
 
-void EdRefNosGuid::GetMemberData(void *object, i32 type, void *data, i32) {
+inline void EdRefNosGuid::GetMemberData(void *object, i32 type, void *data, i32) {
     CheckType(type);
     void *member = static_cast<u8 *>(object) + member_offset;
     if (attributes & 0x40000000)
@@ -385,7 +385,7 @@ i32 NetReplicator::SerialiseObject(EdStream &stream, NetPeer *peer, EdClass cons
     return 1;
 }
 
-i32 NetReplicator::DoPrediction(EdClass const *, void *, ReplicatorData &, i32) {
+inline i32 NetReplicator::DoPrediction(EdClass const *, void *, ReplicatorData &, i32) {
     return 0;
 }
 
