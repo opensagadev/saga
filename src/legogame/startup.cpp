@@ -407,7 +407,7 @@ void LoadPerm(void) {
     InitPanel(Game.options_save.widescreen);
     NuQFntSetCoordinateSystem(static_cast<NUQFNT_CSMODE>(3));
 
-    NUMTX_ALIGNED16 scale;
+    NUMTX scale;
     NUVEC scale_vec[2];
     scale_vec[1] = {0.0f, 0.0f, 0.0f};
     scale_vec[0] = {0.125f, 0.125f, 0.125f};
