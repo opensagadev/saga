@@ -5777,6 +5777,17 @@ i32 Action_UsePanel(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKET_s *p
     return 0;
 }
 
+// Free-play AI that cannot use a trigger keeps asking to swap character.
+static void HelpWithTriggersRequestSwap(AISCRIPTPROCESS_s *processor, GameObject_s *object, f32 elapsed) {
+    if (FreePlay != 0) {
+        processor->action_timer -= elapsed;
+        if (!(processor->action_timer >= 0.0f)) {
+            processor->action_timer = 0.5f;
+            object->pad_gamepad->buttons_down_08 |= GAMEPAD_TOGGLERIGHT;
+        }
+    }
+}
+
 i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **, i32, i32,
                             f32 elapsed) {
     AITRIGGERSETSYS_s *system = WORLD->ai_trigger_set_sys;
@@ -5835,13 +5846,7 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
     NUVEC offset;
     if (gizmo->type_id == lever_gizmotype_id) {
         if (object->apiobj.character_model->model_data_b[0x5d] == NULL) {
-            if (FreePlay != 0) {
-                processor->action_timer -= elapsed;
-                if (!(processor->action_timer >= 0.0f)) {
-                    processor->action_timer = 0.5f;
-                    object->pad_gamepad->buttons_down_08 |= GAMEPAD_TOGGLERIGHT;
-                }
-            }
+            HelpWithTriggersRequestSwap(processor, object, elapsed);
             return 0;
         }
         LEVER_s *lever = static_cast<LEVER_s *>(gizmo->object);
@@ -5861,13 +5866,7 @@ i32 Action_HelpWithTriggers(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_s 
         GIZFORCE_s *force = static_cast<GIZFORCE_s *>(gizmo->object);
         if ((force->config_flags & 0x10) != 0 ? CharCategory_IsCategory(object, 1) == 0
                                               : CharCategory_IsCategory(object, 0) == 0) {
-            if (FreePlay != 0) {
-                processor->action_timer -= elapsed;
-                if (!(processor->action_timer >= 0.0f)) {
-                    processor->action_timer = 0.5f;
-                    object->pad_gamepad->buttons_down_08 |= GAMEPAD_TOGGLERIGHT;
-                }
-            }
+            HelpWithTriggersRequestSwap(processor, object, elapsed);
             return 0;
         }
         if (NuVecXZDistSqr(&packet->terrain_origin, &target->position, &offset) < ai_moveradius * ai_moveradius) {
