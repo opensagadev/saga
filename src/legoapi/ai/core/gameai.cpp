@@ -1411,12 +1411,12 @@ void GameAISysReset(AISYS_s *system) {
             AIPATHCNX *connection = path->connections;
             auto path_connection_count = path->connection_count;
             for (i32 connection_index = 0; connection_index < path_connection_count; ++connection_index, ++connection) {
-                connection->node_a = connection->previous_node_a;
-                connection->node_b = connection->previous_node_b;
+                connection->traversal_flags[0] = connection->original_traversal_flags[0];
+                connection->traversal_flags[1] = connection->original_traversal_flags[1];
 
                 if (LEGO_AIPATHCNX_BLOCKAGE != 0) {
-                    connection->node_a &= ~LEGO_AIPATHCNX_BLOCKAGE;
-                    connection->node_b &= ~LEGO_AIPATHCNX_BLOCKAGE;
+                    connection->traversal_flags[0] &= ~LEGO_AIPATHCNX_BLOCKAGE;
+                    connection->traversal_flags[1] &= ~LEGO_AIPATHCNX_BLOCKAGE;
                 }
             }
         }

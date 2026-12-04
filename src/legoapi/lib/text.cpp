@@ -555,8 +555,8 @@ void Text_InsertCommasIntoNumber(char *number, char *text, i32 length) {
 }
 
 void Text_MakeScore(u32 score, char *text) {
-    char digits[80];
-    char *end = &digits[79];
+    char digits[64];
+    char *end = &digits[63];
     *end = '\0';
 
     char *first = end - 1;
@@ -1014,8 +1014,9 @@ void MenuDrawViewTextStrings(MENU_s *menu) {
 }
 
 void Text_LocaliseDecimalPoint(char *text) {
-    if ((Text_Language >= 2 && Text_Language <= 5) || Text_Language == 8 || Text_Language == 6 || Text_Language == 16 ||
-        Text_Language == 7 || Text_Language == 12) {
+    const i32 language = Text_Language;
+    if ((language >= 2 && language <= 5) || language == 8 || language == 6 || language == 16 || language == 7 ||
+        language == 12) {
         while (*text != '\0') {
             if (*text == '.') {
                 *text = ',';
