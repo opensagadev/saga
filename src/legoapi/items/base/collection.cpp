@@ -501,7 +501,8 @@ COLLECTID *CollectIDUnlocked(i32 id) {
                         unlocked = 1;
                     break;
                 case 7:
-                    unlocked = Game_100PercentComplete();
+                    if (Game_100PercentComplete())
+                        unlocked = 1;
                     break;
                 case 4:
                     unlocked = AllMiniKitsDone(Game_AreaSave);
@@ -512,9 +513,9 @@ COLLECTID *CollectIDUnlocked(i32 id) {
                     break;
             }
         }
-        if (unlocked != 0)
-            return &CollectList[index];
     }
+    if (unlocked != 0)
+        return &CollectList[index];
     return NULL;
 }
 
@@ -652,9 +653,13 @@ i32 Collection_GotAnyOfType(i32 type, u32 flags) {
         return 0;
     for (i32 i = 0; i < CollectCount; ++i) {
         i32 id = CollectList[i].id;
-        if ((type == -1 || (signed char)GCDataList[id].uses_weapon_action == type) &&
-            (flags == 0 || (CDataList[id].model_flags & flags) == flags) && Collection_Got(id))
-            return 1;
+        if (type != -1 && (signed char)GCDataList[id].uses_weapon_action != type)
+            continue;
+        if (flags != 0 && (CDataList[id].model_flags & flags) != flags)
+            continue;
+        if (Collection_Got(id) == 0)
+            continue;
+        return 1;
     }
     return 0;
 }
