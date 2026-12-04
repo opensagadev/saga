@@ -131,14 +131,13 @@ i32 Tag_UpdateHint(HINT_s *hint) {
                 return 0;
             i32 count = 0;
             i32 active = 0;
-            auto count_player = [&](GameObject_s *object) {
+            for (i32 i = 0; i < 8; ++i) {
+                GameObject_s *object = Player[i];
                 if (object != NULL) {
                     ++count;
                     active += (object->apiobj.field_0x1f8 & 0x1080) == 0x1080;
                 }
-            };
-            for (i32 i = 0; i < 8; ++i)
-                count_player(Player[i]);
+            }
             if (active == 2 && count == 2)
                 return 0;
             return (first != NULL && first->field_0xcc0 == NULL) || (second != NULL && second->field_0xcc0 == NULL);
