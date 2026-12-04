@@ -3110,6 +3110,7 @@ static void pftaUntiltex(nufpar_s *parser) {
 
 static NUFRUSTRUM *buildFrustrum(NUVEC *minimum, NUVEC *maximum, i16 room_id) {
     NUFRUSTRUM *frustum = allocateFrustrum(4);
+    NUPLANE *planes = frustum->planes;
     frustum->minimum = *minimum;
     frustum->maximum = *maximum;
     frustum->room_id = room_id;
@@ -3119,22 +3120,22 @@ static NUFRUSTRUM *buildFrustrum(NUVEC *minimum, NUVEC *maximum, i16 room_id) {
 
     f32 edge = minimum->y * tangent;
     f32 inverse_length = 1.0f / NuFsqrt(edge * edge + 1.0f);
-    frustum->planes[2] = {0.0f, inverse_length, -edge * inverse_length, 0.0f};
+    planes[2] = {0.0f, inverse_length, -edge * inverse_length, 0.0f};
 
     edge = maximum->y * tangent;
     inverse_length = 1.0f / NuFsqrt(edge * edge + 1.0f);
-    frustum->planes[3] = {0.0f, -inverse_length, edge * inverse_length, 0.0f};
+    planes[3] = {0.0f, -inverse_length, edge * inverse_length, 0.0f};
 
     edge = maximum->x * horizontal_tangent;
     inverse_length = 1.0f / NuFsqrt(edge * edge + 1.0f);
-    frustum->planes[0] = {-inverse_length, 0.0f, edge * inverse_length, 0.0f};
+    planes[0] = {-inverse_length, 0.0f, edge * inverse_length, 0.0f};
 
     edge = minimum->x * horizontal_tangent;
     inverse_length = 1.0f / NuFsqrt(edge * edge + 1.0f);
-    frustum->planes[1] = {inverse_length, 0.0f, -edge * inverse_length, 0.0f};
+    planes[1] = {inverse_length, 0.0f, -edge * inverse_length, 0.0f};
 
     for (i32 i = 0; i < 4; ++i) {
-        transformFrustrumPlane(&frustum->planes[i]);
+        transformFrustrumPlane(&planes[i]);
     }
     transposeClipPlanes(frustum);
     return frustum;
