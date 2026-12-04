@@ -99,7 +99,15 @@ static i32 Batarang_FindTarget(WORLDINFO_s *world, GameObject_s *object, i32 aut
             continue;
         }
 
-        if (automatic != 0) {
+        if (automatic == 0) {
+            if (fabsf(candidate->camera_screen_position.x - batarang->sight_position.x) < 0.1f &&
+                fabsf(candidate->camera_screen_position.y - batarang->sight_position.y) < 0.2f &&
+                NuVecDistSqr(&candidate->apiobj.collision_position, &object->apiobj.collision_position, &delta) <
+                    selected_distance) {
+                first_object = candidate;
+                break;
+            }
+        } else {
             f32 distance =
                 NuVecDistSqr(&candidate->apiobj.collision_position, &object->apiobj.collision_position, &delta);
             if (!(delta.x * forward.x + delta.z * forward.z > 0.0f)) {
@@ -108,14 +116,6 @@ static i32 Batarang_FindTarget(WORLDINFO_s *world, GameObject_s *object, i32 aut
             if (distance < nearest_distance) {
                 nearest_distance = distance;
                 nearest_object = candidate;
-            }
-        } else {
-            if (fabsf(candidate->camera_screen_position.x - batarang->sight_position.x) < 0.1f &&
-                fabsf(candidate->camera_screen_position.y - batarang->sight_position.y) < 0.2f &&
-                NuVecDistSqr(&candidate->apiobj.collision_position, &object->apiobj.collision_position, &delta) <
-                    selected_distance) {
-                first_object = candidate;
-                break;
             }
         }
     }
@@ -318,7 +318,7 @@ i32 Batarang_InitRicochet(BATARANG_s *batarang, nuvec_s *normal) {
     NuMtxSetIdentity(&rotation);
     f32 magnitudes = NuVecMag(&batarang->ricochet_normal) * NuVecMag(&reflected_velocity);
     f32 dot = NuVecDot(&batarang->ricochet_normal, &reflected_velocity);
-    f32 cosine = magnitudes == 0.0f || dot == 0.0f ? 0.0f : dot / magnitudes;
+    f32 cosine = magnitudes == 0.0f || dot != 0.0f ? dot / magnitudes : 0.0f;
     i16 angle = 0x4000 - NuASin(cosine);
     NuMtxSetRotationAxis(&rotation, 0x8000 - angle * 2, &axis);
     NuVecMtxRotate(&reflected_velocity, &reflected_velocity, &rotation);
@@ -591,15 +591,16 @@ void Batarang_MoveCode(GameObject_s *object) {
         return;
     }
     if (object->character_context != 0x4d) {
-        if (object->apiobj.player_controlled &&
-            (object->apiobj.character_data->game_character->flags_090 & 0x20000000) != 0 &&
-            (batarang = static_cast<BATARANG_s *>(object->batarang)) != NULL && batarang->field_0x7d == 0 &&
-            object->use_model_origin != 0 && object->locators_updated && object->apiobj.model_draw_result != 0 &&
-            object->field_0xc54 > 0.0f && object->hold_timer >= 0.25f && object->apiobj.field_0x27d != 0 &&
-            ObjLandReady(object) != 0) {
-            object->field_0xe22 |= 0x40;
-            if (0.25f > object->hold_timer - FRAMETIME) {
-                Batarang_StartTargetting(object);
+        if (object->apiobj.player_controlled) {
+            if ((object->apiobj.character_data->game_character->flags_090 & 0x20000000) != 0 &&
+                (batarang = static_cast<BATARANG_s *>(object->batarang)) != NULL && batarang->field_0x7d == 0 &&
+                object->use_model_origin != 0 && object->locators_updated && object->apiobj.model_draw_result != 0 &&
+                object->field_0xc54 > 0.0f && object->hold_timer >= 0.25f && object->apiobj.field_0x27d != 0 &&
+                ObjLandReady(object) != 0) {
+                object->field_0xe22 |= 0x40;
+                if (0.25f > object->hold_timer - FRAMETIME) {
+                    Batarang_StartTargetting(object);
+                }
             }
         }
         return;

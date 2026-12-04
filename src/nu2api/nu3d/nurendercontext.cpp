@@ -42,6 +42,9 @@ extern "C" {
     f32 g_renderContext_gpuTime;
     f32 g_renderContext_3dTime;
     f32 g_renderContext_postEffectTime;
+    f32 g_renderContext_gameTime;
+    f32 g_renderContext_3dTime_temp;
+    f32 g_renderContext_postEffectTime_temp;
 }
 i32 g_renderContext_zFunc = 3;
 f32 g_renderContext_frameTime = 0.03f;

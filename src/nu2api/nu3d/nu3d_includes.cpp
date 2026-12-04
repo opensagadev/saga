@@ -466,12 +466,21 @@ static f32 motionFactorPan = 0.01f;
 static f32 motionFactorPull = -0.024f;
 static f32 motionFactorPanClamp = 0.02f;
 
-nuframebuffer_s *NuPostFilterGen::blurFbo, *NuPostFilterGen::copyFbo;
-nueffecttex_s *NuPostFilterGen::workTex;
-nushaderprogram_s *NuPostFilterGen::copyTexProgram, *NuPostFilterGen::copyTexLodProgram;
-nushaderprogram_s *NuPostFilterGen::copyTexColorDepthProgram, *NuPostFilterGen::blendTexProgram;
-nushaderprogram_s *NuPostFilterGen::blur5x5Program, *NuPostFilterGen::blur7x7Program;
+nushaderprogram_s *NuPostFilterGen::copyTexProgram;
+nushaderprogram_s *NuPostFilterGen::copyTexColorDepthProgram;
+nushaderprogram_s *NuPostFilterGen::copyTexDepthProgram;
+nushaderprogram_s *NuPostFilterGen::copyTexLodProgram;
+nushaderprogram_s *NuPostFilterGen::blendTexProgram;
+nushaderprogram_s *NuPostFilterGen::blur5x5Program;
+nushaderprogram_s *NuPostFilterGen::blur7x7Program;
 nushaderprogram_s *NuPostFilterGen::blurGuardProgram;
+nushaderprogram_s *NuPostFilterGen::default3dProgram;
+nushaderprogram_s *NuPostFilterGen::defaultColorProgram;
+nushaderprogram_s *NuPostFilterGen::constantDepthProgram;
+nueffecttex_s *NuPostFilterGen::noiseTex;
+nueffecttex_s *NuPostFilterGen::workTex;
+nuframebuffer_s *NuPostFilterGen::blurFbo;
+nuframebuffer_s *NuPostFilterGen::copyFbo;
 
 static inline void PostRegisterPort(NuPostDataPort &port, NuDataPortManager &manager, const char *name) {
     if (port.index >= 0)
@@ -935,8 +944,10 @@ extern "C" {
     i32 NuLgtPackOut;
     i32 NuLgtPackIn;
     i32 packidx;
+    u8 NuLightSpots[0x2c0];
     NULGTARCMATERIAL NuLgtArcMtl[4] = {};
     i32 HazeValue;
+    u8 NuLgtFlareData[0x280];
     i32 NuLgtLaserOldCnt;
 }
 //
@@ -998,11 +1009,13 @@ extern "C" {
     i32 NuLgtArcV0;
     i32 NuLgtArcU1;
     i32 NuLgtArcV1;
+    NUVEC buglight_position;
     i32 buglight_distance;
     i32 buglight_falloff;
     i32 buglight_fadein;
     i32 buglight_brightness;
     NULGTLASER NuLgtLaserData[64];
+    u8 NuLgtLaserSprData[0x900];
 
     static inline void NuLgtVertex(NUVEC4 *position, i32 colour, f32 u, f32 v) {
         NuRndrPrimSetColour(colour);

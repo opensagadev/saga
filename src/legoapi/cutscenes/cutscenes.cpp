@@ -750,11 +750,7 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
     if (instance->field_15 != animation_index) {
         const u8 requested_animation = static_cast<u8>(animation_index);
         if (blend_time > 0.0f && instance->field_15 != 0xff) {
-            if ((instance->field_14 & 1) != 0) {
-                instance->field_16 = instance->field_17;
-                instance->animation_frame_a = instance->animation_frame_b;
-                animation_index = instance->field_17;
-            } else {
+            if ((instance->field_14 & 1) == 0) {
                 if (instance->field_15 != 0) {
                     instance->field_16 = instance->field_15;
                     animation_index = instance->field_15;
@@ -762,6 +758,10 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
                     instance->animation_frame_a = frame;
                     instance->field_16 = requested_animation;
                 }
+            } else {
+                instance->field_16 = instance->field_17;
+                instance->animation_frame_a = instance->animation_frame_b;
+                animation_index = instance->field_17;
             }
             if (!(animation_start_frame > 1.0f)) {
                 animation_start_frame = 1.0f;
@@ -930,7 +930,33 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
         }
         if (shadow_alpha != 0) {
             f32 shadow_radius = game_data->shadow_radius;
-            if (game_data->shadow_locators != 0) {
+            if (game_data->shadow_locators == 0) {
+                if (!(shadow_radius < 99.0f)) {
+                    shadow_radius = character_data->collision_radius * character_data->model_scale * 2.0f;
+                }
+                if (shadow_radius > 0.0f) {
+                    ground_height = GameShadow(NULL, reinterpret_cast<NUVEC *>(&world_matrix.mtx.m30), 5.0f, -1);
+                    if (ground_height != 2000000.0f) {
+                        platform = NewShadowOnPlatform();
+                        surface = ShadowInfo();
+                        if (ShadNorm.y > 0.0f) {
+                            shadow_position = *reinterpret_cast<NUVEC *>(&world_matrix.mtx.m30);
+                            shadow_position.y = ground_height + 0.005f;
+                            f32 alpha = BlobShadowFade(&shadow_position, CutBlobShadowFadeNear, CutBlobShadowFadeFar,
+                                                       ShadNorm.y);
+                            if (alpha > 0.0f) {
+                                u16 x_rotation;
+                                u16 z_rotation;
+                                FindAnglesZX(&ShadNorm, &x_rotation, &z_rotation);
+                                NuRndrAddShadow(&shadow_position, shadow_radius,
+                                                static_cast<i32>(static_cast<f32>(shadow_alpha) * alpha * ShadNorm.y),
+                                                x_rotation, 0, z_rotation);
+                            }
+                        }
+                    }
+                    shadow_sampled = true;
+                }
+            } else {
                 if (!(shadow_radius < 99.0f)) {
                     shadow_radius = character_data->collision_radius * character_data->model_scale;
                 }
@@ -960,32 +986,6 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
                 ground_height = 2000000.0f;
                 platform = -1;
                 shadow_sampled = false;
-            } else {
-                if (!(shadow_radius < 99.0f)) {
-                    shadow_radius = character_data->collision_radius * character_data->model_scale * 2.0f;
-                }
-                if (shadow_radius > 0.0f) {
-                    ground_height = GameShadow(NULL, reinterpret_cast<NUVEC *>(&world_matrix.mtx.m30), 5.0f, -1);
-                    if (ground_height != 2000000.0f) {
-                        platform = NewShadowOnPlatform();
-                        surface = ShadowInfo();
-                        if (ShadNorm.y > 0.0f) {
-                            shadow_position = *reinterpret_cast<NUVEC *>(&world_matrix.mtx.m30);
-                            shadow_position.y = ground_height + 0.005f;
-                            f32 alpha = BlobShadowFade(&shadow_position, CutBlobShadowFadeNear, CutBlobShadowFadeFar,
-                                                       ShadNorm.y);
-                            if (alpha > 0.0f) {
-                                u16 x_rotation;
-                                u16 z_rotation;
-                                FindAnglesZX(&ShadNorm, &x_rotation, &z_rotation);
-                                NuRndrAddShadow(&shadow_position, shadow_radius,
-                                                static_cast<i32>(static_cast<f32>(shadow_alpha) * alpha * ShadNorm.y),
-                                                x_rotation, 0, z_rotation);
-                            }
-                        }
-                    }
-                    shadow_sampled = true;
-                }
             }
         }
     }
@@ -1032,7 +1032,7 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
         dco_gcdata = game_data;
         dco_cmodel = model;
         dco_wearinghat = 0;
-        dco_reflectaxis = reflection_height != 2000000.0f ? 2 : 0;
+        dco_reflectaxis = reflection_height == 2000000.0f ? 0 : 2;
         dco_reflectcoord = reflection_height;
         DrawObjectOnCharacter(NULL, NULL, CutSceneSys->field_04, NULL, game_data->head_locator, -1, locator_matrices,
                               reflection_height != 2000000.0f, static_cast<u32>(layer_mask), NULL, NULL, 1.0f, 1.0f);
@@ -1044,16 +1044,16 @@ static void CutScene_DrawCharacter(instNUGCUTSCENE_s *cutscene_instance, NUGCUTS
             i32 locator_index = character->locator_index + i;
             NUGCUTLOCATOR_s *locator = &locator_system->locators[locator_index];
             NUMTX *parent_matrix = &world_matrix.mtx;
-            if (!(locator->field_5a != 0xff)) {
-                instNuGCutLocatorUpdate(cutscene_instance, locator_system,
-                                        &cutscene_instance->locator_instance->locators[locator_index], locator, frame,
-                                        parent_matrix, paused);
-            } else {
+            if (locator->field_5a != 0xff) {
                 NUMTX locator_parent;
                 NuMtxMulVU0(&locator_parent, &joint_matrices[locator->field_5a], &world_matrix.mtx);
                 instNuGCutLocatorUpdate(cutscene_instance, locator_system,
                                         &cutscene_instance->locator_instance->locators[locator_index], locator, frame,
                                         &locator_parent, paused);
+            } else {
+                instNuGCutLocatorUpdate(cutscene_instance, locator_system,
+                                        &cutscene_instance->locator_instance->locators[locator_index], locator, frame,
+                                        parent_matrix, paused);
             }
         }
     }
@@ -2072,7 +2072,7 @@ i32 CutScenePlayer_CanStart(i32 clip_id) {
                     return 1;
             } else {
                 const i32 episode = static_cast<i8>(area->episode_index);
-                if (episode != -1 && Episode_IsComplete(&EDataList[episode], NULL))
+                if (episode != -1 && Episode_IsComplete(&EDataList[episode], NULL) == 1)
                     return 2;
             }
         }
@@ -2249,7 +2249,10 @@ void CutScenes_Update(WORLDINFO_s *world, i32 paused) {
             cutaudiopaused = 0;
         }
 
-        if (i == stop_index || stop_index == -1) {
+        if (!(i == stop_index || stop_index == -1)) {
+            instance->rate = 0.0f;
+            instNuGCutScenePause(instance, 1);
+        } else {
             if (!(NOSOUND == 0 && NOMUSIC == 0 && i == stop_index && cut->music_handle != -1 &&
                   instance->rate == 0.0f && cutaudiopaused != 0 &&
                   music_man.GetStatus(TRACK_CLASS_CUTSCENE, NULL) != 4)) {
@@ -2297,9 +2300,6 @@ void CutScenes_Update(WORLDINFO_s *world, i32 paused) {
                     }
                 }
             }
-        } else {
-            instance->rate = 0.0f;
-            instNuGCutScenePause(instance, 1);
         }
         ++ACTIVECUTCOUNT;
     }
@@ -2329,15 +2329,16 @@ void CutScenes_Update(WORLDINFO_s *world, i32 paused) {
                 }
             }
 
-            if (((i != stop_index) || stop_index == -1) &&
-                instNuGCutSceneIsFinished(static_cast<instNUGCUTSCENE_s *>(cut->instance)) != 0) {
-                if (CutScene_StoppedFn != NULL) {
-                    CutScene_StoppedFn(cut);
-                }
-                if (CutInstEndCount < 4) {
-                    instance = static_cast<instNUGCUTSCENE_s *>(cut->instance);
-                    CutInstEnd[CutInstEndCount++] = instance;
-                    instance->flags_88 |= 2;
+            if (((i != stop_index) || stop_index == -1)) {
+                if (instNuGCutSceneIsFinished(static_cast<instNUGCUTSCENE_s *>(cut->instance)) != 0) {
+                    if (CutScene_StoppedFn != NULL) {
+                        CutScene_StoppedFn(cut);
+                    }
+                    if (CutInstEndCount < 4) {
+                        instance = static_cast<instNUGCUTSCENE_s *>(cut->instance);
+                        CutInstEnd[CutInstEndCount++] = instance;
+                        instance->flags_88 |= 2;
+                    }
                 }
             }
         }

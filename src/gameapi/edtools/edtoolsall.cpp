@@ -1866,33 +1866,6 @@ extern "C" {
         return height;
     }
 
-    static i32 eduicbRenderGreyPick(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
-        edui_colour_pick_s *pick = static_cast<edui_colour_pick_s *>(item);
-        i32 colours[4] = {static_cast<i32>(0x80000000), static_cast<i32>(0x80ffffff), static_cast<i32>(0x80000000),
-                          static_cast<i32>(0x80ffffff)};
-        i32 height = width / 4;
-        item->x = x;
-        item->y = y;
-        {
-            i32 left = static_cast<i32>(0.0f * (width << 4));
-            i32 right = static_cast<i32>(1.0f * (width << 4));
-            eduiDrawGradRect((x << 4) + left, y << 3, right - left, height << 3, colours, uimtls[ui_bgmtl]);
-        }
-        i32 cursor_x = static_cast<i32>(x + 1 + (width - 2) * pick->value) << 4;
-        eduiDrawLine(cursor_x, y << 3, cursor_x, (y + (height >> 1) - 1) << 3, 0x80ffffff, uimtls[0]);
-        cursor_x = static_cast<i32>(x + (width - 2) * pick->value) << 4;
-        eduiDrawLine(cursor_x, y << 3, cursor_x, (y + (height >> 1) - 1) << 3, 0x80ffffff, uimtls[0]);
-        cursor_x = static_cast<i32>(x - 1 + (width - 2) * pick->value) << 4;
-        eduiDrawLine(cursor_x, y << 3, cursor_x, (y + (height >> 1) - 1) << 3, 0x80ffffff, uimtls[0]);
-        cursor_x = static_cast<i32>(x + 1 + (width - 2) * pick->value) << 4;
-        eduiDrawLine(cursor_x, (y + (height >> 1)) << 3, cursor_x, (y + height - 1) << 3, 0x80000000, uimtls[0]);
-        cursor_x = static_cast<i32>(x + (width - 2) * pick->value) << 4;
-        eduiDrawLine(cursor_x, (y + (height >> 1)) << 3, cursor_x, (y + height - 1) << 3, 0x80000000, uimtls[0]);
-        cursor_x = static_cast<i32>(x - 1 + (width - 2) * pick->value) << 4;
-        eduiDrawLine(cursor_x, (y + (height >> 1)) << 3, cursor_x, (y + height - 1) << 3, 0x80000000, uimtls[0]);
-        return height;
-    }
-
     static i32 eduicbRenderColourSlider(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
         edui_colour_slider_s *slider = static_cast<edui_colour_slider_s *>(item);
         i32 height = static_cast<i32>(NuQFntHeight(edui_font) * 1.25f) >> 3;
@@ -4034,41 +4007,46 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         }
     }
 
+    static void eduiAddGradPickCFG(eduimenu_s *menu, eduiitem_s *item) {
+        edui_gradient_pick_s *gradient = static_cast<edui_gradient_pick_s *>(item);
+        static eduimenu_s *gpcfg;
+        gpcfg = eduiMenuCreate(menu->x + 10, menu->y + 40, 180, 250, menu->font, eduicbPickCFGCancel,
+                               "GradPick Adjust");
+        if (!gpcfg)
+            return;
+        eduiitem_s *pick;
+        if (item->type == 8) {
+            pick = eduiItemGreyPickCreate(reinterpret_cast<usize>(item), &ed_attr, cbgpcfgCPPress, "Colourpick");
+            if (gradient->selected_stage)
+                eduiItemColourPickSetHSV(static_cast<edui_colour_pick_s *>(pick), gradient->selected_stage->hue,
+                                         gradient->selected_stage->saturation, gradient->selected_stage->value);
+        } else if (item->type == 9)
+            pick = eduiItemSelCreate(reinterpret_cast<usize>(item), &ed_attr, 0, 0, cbgpcfgCPPress, "Edit");
+        else {
+            pick = eduiItemColourPickCreate(reinterpret_cast<usize>(item), &ed_attr, cbgpcfgCPPress, "Colourpick");
+            if (gradient->selected_stage)
+                eduiItemColourPickSetHSV(static_cast<edui_colour_pick_s *>(pick), gradient->selected_stage->hue,
+                                         gradient->selected_stage->saturation, gradient->selected_stage->value);
+        }
+        eduiMenuAddItem(gpcfg, pick);
+        eduiMenuAddItem(gpcfg, eduiItemSelCreate(reinterpret_cast<usize>(item), &ed_attr, 0, 0, cbgpcfgAdd, "Add"));
+        eduiMenuAddItem(gpcfg, eduiItemSelCreate(reinterpret_cast<usize>(item), &ed_attr, 0, 0, cbgpcfgDel, "Del"));
+        eduiMenuAddItem(gpcfg,
+                        eduiItemSelCreate(reinterpret_cast<usize>(item), &ed_attr, 0, 0, cbgpcfgCopy, "Copy"));
+        edui_last_item->type = item->type;
+        eduiMenuAddItem(gpcfg, eduiItemSelWithClipColourCreate(reinterpret_cast<usize>(item), &ed_attr, 0, 0,
+                                                               cbgpcfgPaste, "Paste"));
+        edui_last_item->type = item->type;
+        eduiMenuAttach(menu, gpcfg);
+    }
+
     static i32 eduicbProcessGradPick(eduimenu_s *menu, eduiitem_s *item, f32 delta_time, nupad_s *pad) {
         (void)delta_time;
         edui_gradient_pick_s *gradient = static_cast<edui_gradient_pick_s *>(item);
         if (gradient->changed)
             gradient->changed(menu, item, pad->digital_buttons);
         if (pad->digital_buttons_pressed & 0x40) {
-            static eduimenu_s *gpcfg;
-            gpcfg = eduiMenuCreate(menu->x + 10, menu->y + 40, 180, 250, menu->font, eduicbPickCFGCancel,
-                                   "GradPick Adjust");
-            if (!gpcfg)
-                return 0;
-            eduiitem_s *pick;
-            if (item->type == 8) {
-                pick = eduiItemGreyPickCreate(reinterpret_cast<usize>(item), &ed_attr, cbgpcfgCPPress, "Colourpick");
-                if (gradient->selected_stage)
-                    eduiItemColourPickSetHSV(static_cast<edui_colour_pick_s *>(pick), gradient->selected_stage->hue,
-                                             gradient->selected_stage->saturation, gradient->selected_stage->value);
-            } else if (item->type == 9)
-                pick = eduiItemSelCreate(reinterpret_cast<usize>(item), &ed_attr, 0, 0, cbgpcfgCPPress, "Edit");
-            else {
-                pick = eduiItemColourPickCreate(reinterpret_cast<usize>(item), &ed_attr, cbgpcfgCPPress, "Colourpick");
-                if (gradient->selected_stage)
-                    eduiItemColourPickSetHSV(static_cast<edui_colour_pick_s *>(pick), gradient->selected_stage->hue,
-                                             gradient->selected_stage->saturation, gradient->selected_stage->value);
-            }
-            eduiMenuAddItem(gpcfg, pick);
-            eduiMenuAddItem(gpcfg, eduiItemSelCreate(reinterpret_cast<usize>(item), &ed_attr, 0, 0, cbgpcfgAdd, "Add"));
-            eduiMenuAddItem(gpcfg, eduiItemSelCreate(reinterpret_cast<usize>(item), &ed_attr, 0, 0, cbgpcfgDel, "Del"));
-            eduiMenuAddItem(gpcfg,
-                            eduiItemSelCreate(reinterpret_cast<usize>(item), &ed_attr, 0, 0, cbgpcfgCopy, "Copy"));
-            edui_last_item->type = item->type;
-            eduiMenuAddItem(gpcfg, eduiItemSelWithClipColourCreate(reinterpret_cast<usize>(item), &ed_attr, 0, 0,
-                                                                   cbgpcfgPaste, "Paste"));
-            edui_last_item->type = item->type;
-            eduiMenuAttach(menu, gpcfg);
+            eduiAddGradPickCFG(menu, item);
             return 0;
         }
         if (!gradient->selected_stage)
@@ -4090,11 +4068,8 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
             return 1;
         f32 lower = stage->previous ? stage->previous->time : 0.0f;
         f32 upper = stage->next ? stage->next->time : 1.0f;
-        i32 right2 = pad->analog_r2;
-        u8 left2 = pad->analog_l2;
-        i32 left1 = pad->analog_l1;
-        i32 decrease = left1 ? left1 : left2;
-        i32 increase = pad->analog_r1 ? pad->analog_r1 : right2;
+        i32 decrease = pad->analog_l1 ? pad->analog_l1 : pad->analog_l2;
+        i32 increase = pad->analog_r1 ? pad->analog_r1 : pad->analog_r2;
         if (!(increase && !decrease)) {
             if (decrease) {
                 f32 time = stage->time - static_cast<f32>(decrease) / 15360.0f;
@@ -4904,6 +4879,33 @@ extern "C" {
         eduiFntPrintClipEx(edui_font, text_x, item_y + baseline, 16, text_x,
                            item_width - (expander->button_size - 2.0f), item->text);
         return static_cast<i32>(row_height);
+    }
+
+    static i32 eduicbRenderGreyPick(eduimenu_s *, eduiitem_s *item, i32 x, i32 y, i32 width, i32) {
+        edui_colour_pick_s *pick = static_cast<edui_colour_pick_s *>(item);
+        i32 colours[4] = {static_cast<i32>(0x80000000), static_cast<i32>(0x80ffffff), static_cast<i32>(0x80000000),
+                          static_cast<i32>(0x80ffffff)};
+        i32 height = width / 4;
+        item->x = x;
+        item->y = y;
+        {
+            i32 left = static_cast<i32>(0.0f * (width << 4));
+            i32 right = static_cast<i32>(1.0f * (width << 4));
+            eduiDrawGradRect((x << 4) + left, y << 3, right - left, height << 3, colours, uimtls[ui_bgmtl]);
+        }
+        i32 cursor_x = static_cast<i32>(x + 1 + (width - 2) * pick->value) << 4;
+        eduiDrawLine(cursor_x, y << 3, cursor_x, (y + (height >> 1) - 1) << 3, 0x80ffffff, uimtls[0]);
+        cursor_x = static_cast<i32>(x + (width - 2) * pick->value) << 4;
+        eduiDrawLine(cursor_x, y << 3, cursor_x, (y + (height >> 1) - 1) << 3, 0x80ffffff, uimtls[0]);
+        cursor_x = static_cast<i32>(x - 1 + (width - 2) * pick->value) << 4;
+        eduiDrawLine(cursor_x, y << 3, cursor_x, (y + (height >> 1) - 1) << 3, 0x80ffffff, uimtls[0]);
+        cursor_x = static_cast<i32>(x + 1 + (width - 2) * pick->value) << 4;
+        eduiDrawLine(cursor_x, (y + (height >> 1)) << 3, cursor_x, (y + height - 1) << 3, 0x80000000, uimtls[0]);
+        cursor_x = static_cast<i32>(x + (width - 2) * pick->value) << 4;
+        eduiDrawLine(cursor_x, (y + (height >> 1)) << 3, cursor_x, (y + height - 1) << 3, 0x80000000, uimtls[0]);
+        cursor_x = static_cast<i32>(x - 1 + (width - 2) * pick->value) << 4;
+        eduiDrawLine(cursor_x, (y + (height >> 1)) << 3, cursor_x, (y + height - 1) << 3, 0x80000000, uimtls[0]);
+        return height;
     }
 
     eduimenu_s *eduiGetTopLevelParent(eduimenu_s *menu) {
