@@ -56,6 +56,7 @@
 #include "nu2api/nu3d/nucamera.h"
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/numath/numtx.h"
+#include "nu2api/numath/nuvu0.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/nuhgobj.h"
 #include <stdio.h>
@@ -311,9 +312,10 @@ static i32 PartDraw_VehicleHeart(PART_s *part) {
     scaling.x = (1.0f - part->field_100) * scale;
     if (scaling.x > 0.0f) {
         scaling.y = scaling.z = scaling.x;
-        NUMTX matrix = part->transform;
-        NuMtxPreScale(&matrix, &scaling);
-        if (NuSpecialDrawAt(&part->special, &matrix) != 0)
+        NUMTXVU0 matrix;
+        matrix.mtx = part->transform;
+        NuMtxPreScale(&matrix.mtx, &scaling);
+        if (NuSpecialDrawAt(&part->special, &matrix.mtx) != 0)
             part->render_flags |= 6;
     }
     return 0;
@@ -495,8 +497,9 @@ static void PartImpact_Coin(PART_s *part) {
 static i32 PowerUp_DrawPart(PART_s *part) {
     i32 draw = PartDraw_Flickerer(part);
     if (draw && WORLD->lev_objs[0xd1].active != 0) {
-        NUMTX matrix = part->transform;
-        NuSpecialDrawAt(&WORLD->lev_objs[0xd1].special, &matrix);
+        NUMTXVU0 matrix;
+        matrix.mtx = part->transform;
+        NuSpecialDrawAt(&WORLD->lev_objs[0xd1].special, &matrix.mtx);
     }
     return draw;
 }

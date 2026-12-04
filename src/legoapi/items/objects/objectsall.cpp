@@ -86,6 +86,7 @@
 #include "legoapi/props/system/socksys.h"
 #include "legoapi/render/fx/spline_position.h"
 #include "nu2api/numath/nuang.h"
+#include "nu2api/numath/nuvu0.h"
 #include "legoapi/characters/motion/animlist.h"
 #include "legoapi/core/input/timer.h"
 #include "legoapi/render/core/SwipeDecalRenderer.h"
@@ -3328,13 +3329,13 @@ extern "C" PART_s *HitParts(GameObject_s *owner, NUVEC *positions, i32 count, f3
                 NuRndrSetAmbientLightPS(reinterpret_cast<NUCOLOUR3 *>(&part->lighting[6]));
             }
             part->render_flags &= ~2;
-            NUMTX scaled;
+            NUMTXVU0 scaled;
             NUMTX *matrix = &part->transform;
             if (part->field_214 != 1.0f) {
-                scaled = *matrix;
+                scaled.mtx = *matrix;
                 NUVEC scale = {part->field_214, part->field_214, part->field_214};
-                NuMtxPreScale(&scaled, &scale);
-                matrix = &scaled;
+                NuMtxPreScale(&scaled.mtx, &scale);
+                matrix = &scaled.mtx;
             }
             i32 drawn = 0;
             if (part->source_special != NULL && NuSpecialDrawAt(&part->special, matrix) != 0) {

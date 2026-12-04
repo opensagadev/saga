@@ -21,6 +21,7 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/numath/nuvu0.h"
 #include "nu2api/nucore/nustring.h"
 #include <math.h>
 #include <string.h>
@@ -408,9 +409,9 @@ void Batarangs_Draw() {
     for (i32 i = 0; i < 8; ++i) {
         BATARANG_s *batarang = &Batarang[i];
         if (batarang->field_0x7d != 0 && WORLD->lev_objs[batarang->cooldown].active != 0) {
-            NUMTX matrix;
-            NuMtxSetTranslation(&matrix, &batarang->position);
-            NuSpecialDrawAt(&WORLD->lev_objs[batarang->cooldown].special, &matrix);
+            NUMTXVU0 matrix;
+            NuMtxSetTranslation(&matrix.mtx, &batarang->position);
+            NuSpecialDrawAt(&WORLD->lev_objs[batarang->cooldown].special, &matrix.mtx);
         }
     }
 }
