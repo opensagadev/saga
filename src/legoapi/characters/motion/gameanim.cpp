@@ -207,7 +207,6 @@ struct numtx_s;
 
 struct EDCREATURE_s;
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
 
 extern "C" {
     extern i16 id_LANDSPEEDER;
@@ -1187,7 +1186,7 @@ GAMEANIMSET_VISIBILITY GameAnimSet_GetVisibility(GAMEANIMSET_s *set) {
 
     i32 visible_count = 0;
     for (GAMEANIMOBJ_s *object = set->objects; object != NULL; object = object->next) {
-        if (NuSpecialGetVisibilityFn(&object->special) == 1) {
+        if (NuSpecialGetVisibilityFn(&object->special)) {
             ++visible_count;
         }
     }
