@@ -64,9 +64,7 @@ extern "C++" float FRAMETIME;
 // Static grabber victim-pos helper. Moved from gizmisc_stubs.cpp.
 
 extern ADDPART_s Default_ADDPART;
-// Retail only has the IPA-SRA clone of this function.
-static __attribute__((noinline, noclone)) void Grabber_Drop(GRABBER_s *grabber, NUVEC *previous_position)
-    __asm__("_ZL12Grabber_DropP9GRABBER_sP7nuvec_s.isra.4");
+static void Grabber_Drop(GRABBER_s *grabber, NUVEC *previous_position);
 
 // ===========================================================================
 // Episode bookkeeping

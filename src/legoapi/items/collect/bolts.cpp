@@ -132,11 +132,9 @@ f32 BOLT_SHOOTFLASHTIME = 0.1f;
 i32 addbolt_nosfx;
 BOLT_s *objhitobj_bolt;
 
-__attribute__((force_align_arg_pointer)) void Bolt_AddDeflectedBolt(BOLT_s *bolt, nuvec_s *direction, nuvec_s *normal,
-                                                                    unsigned char *processed);
+void Bolt_AddDeflectedBolt(BOLT_s *bolt, nuvec_s *direction, nuvec_s *normal, unsigned char *processed);
 
-static __attribute__((noinline, noclone)) i32 Bolt_HitPlat(BOLT_s *bolt, u8 *hit_flags)
-    __asm__("_ZL12Bolt_HitPlatP6BOLT_sPhP11WORLDINFO_s.isra.38");
+static i32 Bolt_HitPlat(BOLT_s *bolt, u8 *hit_flags, WORLDINFO_s *world);
 
 i32 addbolt_noobjmom, addbolt_newsfx;
 NUVEC addbolt_newpos;
@@ -918,7 +916,7 @@ void Bolt_Init(void *storage, NetMessage &message) {
                 bool hit = false;
                 if (((bolt->flags & 0x13) != 0) ||
                     (bolt->owner != NULL && (bolt->owner->can_shoot_obstructions || bolt->owner->use_action == 5))) {
-                    hit = bolt->hit_platform != -1 && Bolt_HitPlat(bolt, NULL);
+                    hit = bolt->hit_platform != -1 && Bolt_HitPlat(bolt, NULL, world);
                     if (!hit)
                         hit = GizmoSys_BoltHit(world->gizmo_sys, world, bolt, points, &bolt->bounds_min,
                                                &bolt->bounds_max, bolt->collision_radius, NULL) != 0;
@@ -1142,8 +1140,7 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
     }
 }
 
-__attribute__((force_align_arg_pointer)) void Bolt_AddDeflectedBolt(BOLT_s *bolt, nuvec_s *direction, nuvec_s *normal,
-                                                                    unsigned char *processed) {
+void Bolt_AddDeflectedBolt(BOLT_s *bolt, nuvec_s *direction, nuvec_s *normal, unsigned char *processed) {
     BOLTTYPE_s *type = bolt->type;
     if ((type->field_60 & 0x100000) != 0)
         return;
@@ -1183,7 +1180,7 @@ __attribute__((force_align_arg_pointer)) void Bolt_AddDeflectedBolt(BOLT_s *bolt
     }
 }
 
-static i32 Bolt_HitPlat(BOLT_s *bolt, u8 *hit_flags) {
+static i32 Bolt_HitPlat(BOLT_s *bolt, u8 *hit_flags, WORLDINFO_s *) {
     u32 exclude = GetLevelExBlowupFlags();
     Bolt_PlayHitSfx(bolt);
     if ((bolt->hit_flags & 0x800) != 0 && GizmoSys_BoltHitPlat(WORLD->gizmo_sys, WORLD, bolt, hit_flags))
@@ -1597,7 +1594,7 @@ void Bolts_Update(WORLDINFO_s *world) {
                                                                       static_cast<u8>(bolt->owner->use_action) == 5))) {
                 if (bolt->hit_platform != -1) {
                     if (Bolt_HitPlatFn == NULL || !Bolt_HitPlatFn(bolt))
-                        Bolt_HitPlat(bolt, processed);
+                        Bolt_HitPlat(bolt, processed, world);
                     handled = 1;
                 } else {
                     handled = Bolt_HitScenery(bolt, points, NULL, world);

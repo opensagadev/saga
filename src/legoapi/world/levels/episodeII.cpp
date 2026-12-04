@@ -212,19 +212,7 @@ static JEDIB_PHASE_s jedi_b_phase3[8] = {
 // Pushes `position` out of any antinode it falls inside, then resolves it to a
 // path point and fills in `locator` for it. Returns 0 when the point is off the
 // arena or off the path network.
-// JediBInitLocator is inlined into JediB_Init apart from everything after
-// the network check, which retail keeps as the split-out body of the IPA-SRA
-// clone (it only needs &world->ai_sys).
-static __attribute__((noinline, noclone)) i32
-JediBInitLocatorBody(AISYS_s **ai_sys, nuvec_s *position, i32 angle, AILOCATOR *locator,
-                     f32 radius) __asm__("_ZL16JediBInitLocatorP11WORLDINFO_sP7nuvec_siP11AILOCATOR_sf.isra.5.part.6");
-
-static inline i32 JediBInitLocator(WORLDINFO_s *world, nuvec_s *position, i32 angle, AILOCATOR *locator, f32 radius) {
-    if (netclient != 0) {
-        return 0;
-    }
-    return JediBInitLocatorBody(&world->ai_sys, position, angle, locator, radius);
-}
+static i32 JediBInitLocator(WORLDINFO_s *world, nuvec_s *position, i32 angle, AILOCATOR *locator, f32 radius);
 
 // Gunship (Gunship_A / Gunship_B)
 
@@ -257,10 +245,13 @@ char *paint_target_colour[3] = {"but_orange", "but_green", "but_purple"};
 char *paint_panel_name[3] = {"redp", "yellp", "bluep"};
 char *paint_name[6] = {"red_juice", "yellow_juice", "blue_juice", "orange_juice", "green_juice", "purple_juice"};
 
-static i32 JediBInitLocatorBody(AISYS_s **ai_sys, nuvec_s *position, i32 angle, AILOCATOR *locator, f32 radius) {
-    if ((*ai_sys) != NULL) {
-        i32 count = (*ai_sys)->antinode_count;
-        AIANTINODE *node = (*ai_sys)->antinodes;
+static i32 JediBInitLocator(WORLDINFO_s *world, nuvec_s *position, i32 angle, AILOCATOR *locator, f32 radius) {
+    if (netclient != 0) {
+        return 0;
+    }
+    if (world->ai_sys != NULL) {
+        i32 count = world->ai_sys->antinode_count;
+        AIANTINODE *node = world->ai_sys->antinodes;
         for (i32 index = 0; index < count; index++, node++) {
             if (node->radius != 0.0f) {
                 f32 dx = position->x - node->position.x;
@@ -284,7 +275,7 @@ static i32 JediBInitLocatorBody(AISYS_s **ai_sys, nuvec_s *position, i32 angle, 
     if (floor_y != 2000000.0f) {
         position->y = floor_y;
     }
-    AISysGetPathPos((*ai_sys), position, &locator->path_info, NULL, 0xff);
+    AISysGetPathPos(world->ai_sys, position, &locator->path_info, NULL, 0xff);
     if ((locator->path_info.flags & AIPATHINFO_FLAG_ON_PATH) == 0) {
         return 0;
     }
