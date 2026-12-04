@@ -1710,7 +1710,7 @@ namespace {
                 scan_bounds.min_y = scan_query.position.y - 0.02f - radius;                                            \
                 scan_bounds.max_y = scan_query.position.y + scan_query.movement.y + 0.02f + radius;                    \
             }                                                                                                          \
-            if (!(scan_query.movement.z > 0.0f)) {                                                                     \
+            if (scan_query.movement.z <= 0.0f) {                                                                       \
                 scan_bounds.min_z = scan_query.position.z + scan_query.movement.z - 0.02f - radius;                    \
                 scan_bounds.max_z = scan_query.position.z + 0.02f + radius;                                            \
             } else {                                                                                                   \
@@ -19349,7 +19349,7 @@ f32 NewCast(nuvec_s *position, f32 height_above, f32 roof_range) {
         shape_count = *reinterpret_cast<i16 *>(scan);
     }
 
-    if (!(eroof_y >= 2000000.0f) && eroof_ny < 0.0f && roof_range + position->y > eroof_y) {
+    if (eroof_y < 2000000.0f && eroof_ny < 0.0f && roof_range + position->y > eroof_y) {
         if (roof_y < 2000000.0f && roof_ny < 0.0f && roof_range + position->y > roof_y && eroof_y > roof_y) {
             EShadRoofPoly = NULL;
             EShadRoofY = 2000000.0f;
@@ -20005,7 +20005,7 @@ i32 HitWallSpline() {
         const f32 radius = query->collision_radius;
         const f32 start_distance = (query->position.x - WallSplList[i].position.x) * normal.x +
                                    (query->position.z - WallSplList[i].position.z) * normal.z - radius;
-        if ((end_distance < 0.0f || start_distance < 0.0f) && start_distance > -radius) {
+        if ((end_distance < 0.0f || !(start_distance >= 0.0f)) && start_distance > -radius) {
             f32 time, x, z;
             edge.x = WallSplList[i + 1].position.x - WallSplList[i].position.x;
             edge.z = WallSplList[i + 1].position.z - WallSplList[i].position.z;
@@ -20412,7 +20412,7 @@ void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
             bounds.min_y = scan_query->position.y - 0.02f - radius;
             bounds.max_y = scan_query->position.y + scan_query->movement.y + 0.02f + radius;
         }
-        if (!(scan_query->movement.z > 0.0f)) {
+        if (scan_query->movement.z <= 0.0f) {
             bounds.min_z = scan_query->position.z + scan_query->movement.z - 0.02f - radius;
             bounds.max_z = scan_query->position.z + 0.02f + radius;
         } else {
@@ -21882,7 +21882,7 @@ i32 TerrainPlatformEmbedded(nuvec_s *movement_delta) {
         TerI = old_query;
         if (!(query->start_position.y >= 2000000.0f)) {
             f32 delta = query->start_position.y - query->position.y;
-            if (!(delta < -0.008f) &&
+            if (delta >= -0.008f &&
                 (delta < 0.01f || query->movement.x * query->movement.x + query->movement.z * query->movement.z >
                                       (delta - 0.0025f) * (delta - 0.0025f))) {
                 query->position.y += delta;
@@ -24497,7 +24497,7 @@ void ScanTerrainPlatform(i32 group_index, i32 terrain_mask) {
             bounds.max_y = query->position.y + query->movement.y + 0.02f + radius;
             bounds.min_y = (query->position.y - 0.02f) - radius;
         }
-        if (!(query->movement.z > 0.0f)) {
+        if (query->movement.z <= 0.0f) {
             bounds.min_z = (query->movement.z + query->position.z - 0.02f) - radius;
             bounds.max_z = query->position.z + 0.02f + radius;
         } else {
