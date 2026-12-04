@@ -4338,7 +4338,7 @@ bool OccluderSet::IsOccludedSphere(nuvec_s const *center, float radius) {
             continue;
         NUVEC4 *v = record.transformed;
         float winding = (v[1].y - v[0].y) * (v[2].x - v[0].x) - (v[1].x - v[0].x) * (v[2].y - v[0].y);
-        NUVEC4 *start = &v[(!(winding > 0.0f)) * 3];
+        NUVEC4 *start = &v[(winding <= 0.0f) * 3];
         NUVEC4 *end = &v[(winding <= 0.0f) + 1];
         if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
             continue;
