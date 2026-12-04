@@ -248,7 +248,7 @@ struct nuvec_s;
 struct MechAddon {
     enum ProcessStage : i32 { PROCESS_STAGE_0 = 0 };
     enum RenderStage : i32 { RENDER_STAGE_0 = 0 };
-    MechAddon(MechObjectInterface &object, u32 id) : target(&object), hash_id(id), next(NULL) {
+    MechAddon(MechObjectInterface &object, const HashedKey &id) : target(&object), hash_id(id.value), next(NULL) {
     }
     virtual ~MechAddon() {
     }
@@ -387,7 +387,13 @@ DECOMP_ASSERT(sizeof(MechInputTouchGestureTrackingSystem) == 0x25d8, "Gesture tr
 DECOMP_ASSERT(offsetof(MechInputTouchGestureTrackingSystem, holders) == 0x30, "Gesture touch holder offset");
 DECOMP_ASSERT(offsetof(MechInputTouchGestureTrackingSystem, trackers) == 0x2588, "Gesture tracker registration offset");
 struct MechInputTouchMainController : NuTouchInputElement {
-    enum eButtonTypes : u32 {};
+    // Names follow the diamond layout of the virtual console's face buttons.
+    enum eButtonTypes {
+        BUTTON_LEFT = 0,
+        BUTTON_UP = 1,
+        BUTTON_DOWN = 2,
+        BUTTON_RIGHT = 3,
+    };
     f32 stick_values[4];
     union {
         u32 buttons_pressed;
@@ -419,6 +425,12 @@ struct MechInputTouchMainController : NuTouchInputElement {
     }
     float GetStickY() const override {
         return stick_values[1];
+    }
+    void SetStickX(float x) {
+        stick_values[0] = x;
+    }
+    void SetStickY(float y) {
+        stick_values[1] = y;
     }
     virtual i32 GetPlayerId() const {
         return player_id;
@@ -1449,6 +1461,29 @@ struct MechTouchUITexButton : MechTouchUIElement {
     f32 alpha_from, alpha_to, alpha_elapsed, alpha_duration, alpha_delay, alpha;
     f32 *scale_target;
     f32 scale_from, scale_to, scale_elapsed, scale_duration, scale_delay, scale;
+
+    void UpdateAlpha(f32 frame_time) {
+        alpha_elapsed += frame_time;
+        if (alpha_elapsed > alpha_duration + alpha_delay)
+            alpha_elapsed = alpha_duration + alpha_delay;
+        if (alpha_elapsed >= alpha_delay)
+            *alpha_target = ((alpha_elapsed - alpha_delay) / alpha_duration) * (alpha_to - alpha_from) + alpha_from;
+    }
+    void UpdateScale(f32 frame_time) {
+        scale_elapsed += frame_time;
+        if (scale_elapsed > scale_duration + scale_delay)
+            scale_elapsed = scale_duration + scale_delay;
+        if (scale_elapsed >= scale_delay)
+            *scale_target = ((scale_elapsed - scale_delay) / scale_duration) * (scale_to - scale_from) + scale_from;
+    }
+    void ProcessAlpha(f32 frame_time) {
+        if (!(alpha_duration < 0.0f) && !(alpha_elapsed >= alpha_duration + alpha_delay))
+            UpdateAlpha(frame_time);
+    }
+    void ProcessScale(f32 frame_time) {
+        if (!(scale_duration < 0.0f) && !(scale_elapsed >= scale_duration + scale_delay))
+            UpdateScale(frame_time);
+    }
 };
 DECOMP_ASSERT(sizeof(MechTouchUITexButton) == 0x78, "MechTouchUITexButton size");
 

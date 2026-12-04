@@ -670,8 +670,8 @@ void LevelStreaming_Update(WORLDINFO_s *world) {
                     LEVELLOAD_s *load = LevelLoad;
                     i32 i;
                     for (i = 0; i < LevelLoadCount; ++i, ++load) {
-                        if (load->level == world->level_idx && (((load->flags & 1) != 0 && InStory() != 0) ||
-                                                                ((load->flags & 2) != 0 && InStory() == 0))) {
+                        if (load->level == world->level_idx &&
+                            ((load->story && InStory() != 0) || (load->freeplay && InStory() == 0))) {
                             break;
                         }
                     }

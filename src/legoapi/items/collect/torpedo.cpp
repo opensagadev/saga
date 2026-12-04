@@ -280,6 +280,8 @@ void *FindNearestTorpTarget(WORLDINFO_s *world, NUVEC *position, f32 distance_sq
 }
 
 void TorpedoCode(GameObject_s *object, i32 fire, f32 fire_cooldown) {
+    u8 target_type;
+    f32 distance;
     TORPEDOPACKET *packet = object->torpedo;
     if (packet == NULL)
         return;
@@ -340,7 +342,6 @@ void TorpedoCode(GameObject_s *object, i32 fire, f32 fire_cooldown) {
                 object->torpedo->field_03 = 0;
             }
         } else if (object->torpedo->count < maximum) {
-            f32 distance;
             GIZTORPMACHINE *machine = GizTorpMachine_FindNearest(WORLD, &object->apiobj.collision_position, &distance);
             if (machine != NULL && machine->active && distance < TORPEDOGRABRANGE2) {
                 NewRumble(object->pad_gamepad->pad, qrand() * 1.5259022e-05f * 0.4f, 0);
@@ -367,7 +368,6 @@ void TorpedoCode(GameObject_s *object, i32 fire, f32 fire_cooldown) {
         type = BoltType_FindByID(15, WORLD);
     const f32 range = type->field_10 * type->field_14;
     void *target;
-    u8 target_type;
     if (((object->torpedo->field_0x1 & 2) == 0) || object->torpedo->target == NULL) {
         target = FindNearestTorpTarget(WORLD, &object->apiobj.position, range * range, &target_type);
     } else {
@@ -384,13 +384,15 @@ void TorpedoCode(GameObject_s *object, i32 fire, f32 fire_cooldown) {
             object->torpedo->target_type = target_type;
             object->force_glow_timer = 0.0f;
         } else {
-            const f32 timer = object->force_glow_timer - 2.0f * FRAMETIME;
-            object->force_glow_timer = !(timer < 0.0f) ? timer : 0.0f;
+            object->force_glow_timer -= 2.0f * FRAMETIME;
+            if (object->force_glow_timer < 0.0f)
+                object->force_glow_timer = 0.0f;
         }
     } else if ((object->torpedo->field_0x1 & 6) == 0) {
         if (object->force_glow_timer > 0.0f) {
-            const f32 timer = object->force_glow_timer - 2.0f * FRAMETIME;
-            object->force_glow_timer = !(timer < 0.0f) ? timer : 0.0f;
+            object->force_glow_timer -= 2.0f * FRAMETIME;
+            if (object->force_glow_timer < 0.0f)
+                object->force_glow_timer = 0.0f;
         } else {
             object->torpedo->target = NULL;
         }

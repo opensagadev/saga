@@ -8,7 +8,7 @@ HashedKey MechEdgeStopAddon::s_hashId("MechEdgeStopAddon", HashedKey::kInlineHas
 
 // Original constructor: 179 bytes, 0x500980.
 MechEdgeStopAddon::MechEdgeStopAddon(MechObjectInterface &object)
-    : MechAddon(object, s_hashId.value), character(object.GetCharacterObject()), stop_timer(0.0f), was_jumping(0) {
+    : MechAddon(object, s_hashId), character(object.GetCharacterObject()), stop_timer(0.0f), was_jumping(0) {
 }
 
 // Original: 262 bytes, 0x5007a0.

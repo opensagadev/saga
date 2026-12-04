@@ -60,12 +60,13 @@ NuMemoryManager *NuMemoryManager::m_memoryManagers[0x100];
 inline void NuMemoryManager::SetEndTag(FreeHeader *header) {
     u32 value = header->block_header.value;
     u32 manager_index = this->idx;
-    usize *end_tag = END_TAG(header, BLOCK_SIZE(value));
+    usize *tags = (usize *)header - 1;
+    usize *end_tag = tags + (value & BLOCK_SIZE_MASK);
 
     if ((value & ALLOC_MASK) != 0) {
         if (manager_index > 29) {
             *end_tag = value | HEADER_MGR_HI_MASK;
-            *END_TAG_HI(header, BLOCK_SIZE(header->block_header.value)) = manager_index;
+            tags[(header->block_header.value & BLOCK_SIZE_MASK) - 1] = manager_index;
         } else {
             *end_tag = ((manager_index + 1) << 27) | (value & BLOCK_SIZE_MASK);
         }
@@ -208,102 +209,116 @@ void *NuMemoryManager::_TryBlockAlloc(u32 size, u32 alignment, u32 flags, const 
     ValidateAllocAlignment(alignment);
     ValidateAllocSize(size);
 
-    alignment = MAX(alignment, 4);
-    const u32 requested_size = CalculateBlockSize(size);
-    const u32 minimum_fragment_size = m_headerSize + sizeof(FreeHeader);
+    if (alignment < 4) {
+        alignment = 4;
+    }
+
+    u32 block_size = CalculateBlockSize(size);
+    u32 min_fragment_size = m_headerSize + sizeof(FreeHeader);
+    u32 split_size = block_size + min_fragment_size;
 
     pthread_mutex_lock(&this->mutex);
 
-    FreeHeader *fragment = NULL;
-    Header *allocated = NULL;
-    u32 allocated_size = 0;
+    FreeHeader *block = NULL;
+    u32 slack;
 
-    // The original uses the small/large availability maps to reach the same
-    // bins quickly. Scanning the bin chains keeps the allocator semantics
-    // straightforward while those search optimisations are reconstructed.
-    for (u32 bin = 0; bin < 256 && allocated == NULL; ++bin) {
-        for (FreeHeader *candidate = this->small_bins[bin].next; candidate != NULL; candidate = candidate->next) {
-            const usize begin = (usize)candidate;
-            const usize end = begin + BLOCK_SIZE(candidate->block_header.value);
-            usize user = ALIGN(begin + m_headerSize, alignment);
-            usize header_address = user - m_headerSize;
-            u32 prefix_size = header_address - begin;
-            if (prefix_size != 0 && prefix_size < minimum_fragment_size) {
-                user = ALIGN(begin + m_headerSize + minimum_fragment_size, alignment);
-                header_address = user - m_headerSize;
-                prefix_size = header_address - begin;
-            }
-            if (header_address + requested_size <= end) {
-                fragment = candidate;
-                allocated = (Header *)header_address;
-                allocated_size = requested_size;
-                break;
+    if (block_size < 0x400) {
+        u32 bin = GetSmallBinIndex(block_size);
+
+        // Small bins hold blocks of exactly one size, so any suitably aligned
+        // block in the matching bin can be used as it is.
+        for (block = this->small_bins[bin].next; block != NULL; block = block->next) {
+            if ((((usize)block + m_headerSize) & (alignment - 1)) == 0) {
+                BinUnlink(block);
+                ConvertToUsedBlock(block, alignment, flags, name, category);
+                pthread_mutex_unlock(&this->mutex);
+                return ClearUsedBlock(&block->block_header, flags);
             }
         }
-    }
-    for (u32 bin = 0; bin < 22 && allocated == NULL; ++bin) {
-        for (FreeHeader *candidate = this->large_bins[bin].next; candidate != NULL; candidate = candidate->next) {
-            const usize begin = (usize)candidate;
-            const usize end = begin + BLOCK_SIZE(candidate->block_header.value);
-            usize user = ALIGN(begin + m_headerSize, alignment);
-            usize header_address = user - m_headerSize;
-            u32 prefix_size = header_address - begin;
-            if (prefix_size != 0 && prefix_size < minimum_fragment_size) {
-                user = ALIGN(begin + m_headerSize + minimum_fragment_size, alignment);
-                header_address = user - m_headerSize;
+
+        for (bin++; bin < 256;) {
+            if (this->small_bin_has_free_map[bin >> 5] == 0) {
+                bin = (bin + 32) & ~31;
+                continue;
             }
-            if (header_address + requested_size <= end) {
-                fragment = candidate;
-                allocated = (Header *)header_address;
-                allocated_size = requested_size;
-                break;
+
+            block = this->small_bins[bin].next;
+            if (block != NULL) {
+                u32 free_size = BLOCK_SIZE(block->block_header.value);
+                slack = ((usize)block + m_headerSize + free_size - block_size) & (alignment - 1);
+                if (split_size + slack <= free_size) {
+                    break;
+                }
             }
+            block = NULL;
+            bin++;
         }
     }
 
-    if (allocated == NULL) {
-        bool page_allocated =
-            this->event_handler != NULL &&
-            this->event_handler->AllocatePage(this, requested_size + minimum_fragment_size + 0x4000, 0x1fffffff);
-        pthread_mutex_unlock(&this->mutex);
-        if (!page_allocated)
-            return NULL;
-        return _TryBlockAlloc(size, alignment, flags, name, category);
-    }
+    if (block == NULL) {
+        if (this->large_bin_dirty_map != 0) {
+            for (u32 bin = 0; bin < 22; bin++) {
+                if ((this->large_bin_dirty_map & (1 << bin)) != 0) {
+                    SortLargeBin(bin);
+                }
+            }
+            this->large_bin_dirty_map = 0;
+        }
 
-    const usize fragment_begin = (usize)fragment;
-    const usize fragment_end = fragment_begin + BLOCK_SIZE(fragment->block_header.value);
-    const usize allocated_begin = (usize)allocated;
-    u32 suffix_size = fragment_end - (allocated_begin + allocated_size);
-    const u32 prefix_size = allocated_begin - fragment_begin;
+        u32 bin = 0;
+        if (split_size >= 0x400) {
+            bin = GetLargeBinIndex(split_size);
+        }
+        bin = MAX(bin, CountLeadingZeros(this->large_bin_has_free_map));
 
-    BinUnlink(fragment);
+        for (; bin < 22 && block == NULL; bin++) {
+            for (block = this->large_bins[bin].next; block != NULL; block = block->next) {
+                u32 free_size = BLOCK_SIZE(block->block_header.value);
+                if (free_size == block_size && (((usize)block + m_headerSize) & (alignment - 1)) == 0) {
+                    BinUnlink(block);
+                    ConvertToUsedBlock(block, alignment, flags, name, category);
+                    pthread_mutex_unlock(&this->mutex);
+                    return ClearUsedBlock(&block->block_header, flags);
+                }
 
-    if (prefix_size != 0) {
-        fragment->block_header.value = prefix_size / 4;
-        *END_TAG(fragment, prefix_size) = fragment->block_header.value;
-        BinLink(fragment, true);
-    }
+                slack = ((usize)block + m_headerSize + free_size - block_size) & (alignment - 1);
+                if (split_size + slack <= free_size) {
+                    break;
+                }
+            }
+        }
 
-    if (suffix_size < minimum_fragment_size) {
-        if (suffix_size != 0) {
-            allocated_size += suffix_size;
-            suffix_size = 0;
+        if (block == NULL) {
+            bool page_allocated = this->event_handler->AllocatePage(this, split_size + 0x4000, 0x1fffffff);
+            pthread_mutex_unlock(&this->mutex);
+            if (!page_allocated) {
+                return NULL;
+            }
+            return _TryBlockAlloc(size, alignment, flags, name, category);
         }
     }
-    if (suffix_size != 0) {
-        FreeHeader *suffix = (FreeHeader *)(allocated_begin + allocated_size);
-        suffix->block_header.value = suffix_size / 4;
-        *END_TAG(suffix, suffix_size) = suffix->block_header.value;
-        suffix->next = NULL;
-        suffix->prev = NULL;
-        BinLink(suffix, true);
+
+    // The allocation is carved from the end of the free block, leaving the
+    // front of it in the bins.
+    BinUnlink(block);
+    block->block_header.value =
+        (block->block_header.value & ALLOC_MASK) | ((BLOCK_SIZE(block->block_header.value) - block_size - slack) / 4);
+    SetEndTag(block);
+    BinLink(block, true);
+
+    if (slack >= min_fragment_size) {
+        FreeHeader *tail = (FreeHeader *)((usize)block + BLOCK_SIZE(block->block_header.value) + block_size);
+        tail->block_header.value = slack / 4;
+        SetEndTag(tail);
+        BinLink(tail, true);
+        slack = 0;
     }
 
-    allocated->value = allocated_size / 4;
-    ConvertToUsedBlock((FreeHeader *)allocated, alignment, flags, name, category);
+    block = (FreeHeader *)((usize)block + BLOCK_SIZE(block->block_header.value));
+    block->block_header.value = (slack + block_size) / 4;
+    ConvertToUsedBlock(block, alignment, flags, name, category);
     pthread_mutex_unlock(&this->mutex);
-    return ClearUsedBlock(allocated, flags);
+    return ClearUsedBlock(&block->block_header, flags);
 }
 
 void NuMemoryManager::ConvertToUsedBlock(FreeHeader *header, u32 alignment, u32 flags, const char *name, u16 category) {
@@ -463,7 +478,9 @@ void NuMemoryManager::BlockFree(void *ptr, u32 flags) {
 
             right = (Header *)((usize)header + BLOCK_SIZE(header_value));
             if ((right->value & ALLOC_MASK) == 0) {
-                manager->MergeBlocks(header, right, "BlockFree[R]");
+                manager->ValidateBlockEndTags(right, "BlockFree[R]");
+                manager->BinUnlink((FreeHeader *)right);
+                manager->MergeBlocks(header, right);
             }
 
             final = (FreeHeader *)header;
@@ -473,21 +490,7 @@ void NuMemoryManager::BlockFree(void *ptr, u32 flags) {
                 FreeHeader *left = (FreeHeader *)((usize)header - BLOCK_SIZE(left_end));
                 manager->ValidateBlockEndTags(&left->block_header, "BlockFree[L]");
                 manager->BinUnlink(left);
-                u32 left_value = left->block_header.value;
-                u32 new_value = ((left_value & BLOCK_SIZE_MASK) + (header->value & BLOCK_SIZE_MASK)) & 0x3fffffff |
-                                (left_value & ALLOC_MASK);
-                u32 size_value = new_value & BLOCK_SIZE_MASK;
-                left->block_header.value = new_value;
-                u32 manager_idx = manager->idx;
-                usize *final_end = END_TAG(left, size_value * 4);
-                if ((new_value & ALLOC_MASK) == 0) {
-                    *final_end = size_value;
-                } else if (manager_idx > 29) {
-                    *final_end = new_value | HEADER_MGR_HI_MASK;
-                    *END_TAG_HI(left, BLOCK_SIZE(left->block_header.value)) = manager_idx;
-                } else {
-                    *final_end = ((manager_idx + 1) << 0x1b) | size_value;
-                }
+                manager->MergeBlocks(&left->block_header, header);
                 final = left;
             }
 
@@ -545,35 +548,11 @@ void *NuMemoryManager::_BlockReAlloc(void *ptr, u32 size, u32 alignment, u32 fla
     return replacement;
 }
 
-inline void NuMemoryManager::MergeBlocks(Header *left, Header *right, const char *caller) {
-    u32 combined_values;
-    u32 alloc_value;
-    u32 new_value;
-    u32 combined_no_hi_bit;
-    usize *end_tag;
+inline void NuMemoryManager::MergeBlocks(Header *left, Header *right) {
+    u32 combined_size = (left->value & BLOCK_SIZE_MASK) + (right->value & BLOCK_SIZE_MASK);
 
-    ValidateBlockEndTags(right, caller);
-
-    BinUnlink((FreeHeader *)right);
-
-    combined_values = (left->value & BLOCK_SIZE_MASK) + (right->value & BLOCK_SIZE_MASK);
-    alloc_value = left->value & ALLOC_MASK;
-    new_value = combined_values & 0x3fffffff | alloc_value;
-    combined_no_hi_bit = new_value & BLOCK_SIZE_MASK;
-
-    left->value = new_value;
-
-    u32 manager_idx = this->idx;
-
-    end_tag = END_TAG(left, combined_no_hi_bit * 4);
-    if ((new_value & ALLOC_MASK) == 0) {
-        *end_tag = combined_no_hi_bit;
-    } else if (manager_idx < 0x1e) {
-        *end_tag = ((manager_idx + 1) << 0x1b) | combined_no_hi_bit;
-    } else {
-        *end_tag = new_value | HEADER_MGR_HI_MASK;
-        *END_TAG_HI(left, BLOCK_SIZE(left->value)) = manager_idx;
-    }
+    left->value = (combined_size & 0x3fffffff) | (left->value & ALLOC_MASK);
+    SetEndTag((FreeHeader *)left);
 }
 
 void NuMemoryManager::AddPage(void *ptr, u32 size, bool _unknown) {

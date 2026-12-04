@@ -195,13 +195,11 @@ void SpeederChaseA_Update(WORLDINFO_s *world) {
     players_going_forward = 1;
     for (i32 i = 0; i < 2; ++i) {
         GameObject_s *object = Player[i];
-        if (!(object != NULL && static_cast<i8>(object->apiobj.flags_low) < 0 &&
-              (object->apiobj.field_0x1f4 & 0x40000) == 0 &&
-              (GoingForwardsAlongNarrowSock(object) == 0 || Player[i]->field_0x7a5 == 0x2a))) {
-            continue;
+        if (object != NULL && object->apiobj.player_controlled && (object->apiobj.field_0x1f4 & 0x40000) == 0 &&
+            (!GoingForwardsAlongNarrowSock(object) || Player[i]->field_0x7a5 == 0x2a)) {
+            players_going_forward = 0;
+            break;
         }
-        players_going_forward = 0;
-        break;
     }
 
     u8 *sound_flags = reinterpret_cast<u8 *>(LevSfxFlag);
@@ -300,9 +298,9 @@ i32 Action_SpeederBeingChased(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_
         processor->action_data_2 = object->current_hp;
         speeder_hitpoints_lost = 0;
         speeder_mode_ahead_timer = 0.0f;
-    } else if (processor->action_data_1 > 4) {
-        processor->action_data_1 = 0;
     }
+    if (processor->action_data_1 > 4)
+        processor->action_data_1 = 0;
     const f32 base_speed = object->apiobj.character_data->game_character->run_speed;
     f32 distance = 0.0f;
     f32 error = 0.0f;

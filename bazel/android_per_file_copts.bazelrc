@@ -113,6 +113,9 @@ build:target --per_file_copt=^src/legoapi/render/fx/edsplines\.cpp$@-O3
 # The RefPack encoder uses the original vectorized table initialization and
 # optimized match-search loops.
 build:target --per_file_copt=^src/legoapi/render/fx/inflate\.cpp$@-O3
+# The reference inflate helpers keep FillBits as a call during branch prediction
+# (bit-buffer refills are laid out cold), which only happens without early inlining.
+build:target --per_file_copt=^src/legoapi/render/fx/inflate\.cpp$@-fno-early-inlining
 # The HTML plotting helpers keep their original optimized codegen after
 # moving out of the mixed spline source.
 build:target --per_file_copt=^src/legoapi/gizmo/base/gizmo\.cpp$@-O3

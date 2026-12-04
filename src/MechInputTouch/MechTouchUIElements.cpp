@@ -498,31 +498,8 @@ void MechTouchUIPartySelector_OnRelease_Callback(MechTouchUIElement &element, To
 }
 
 void MechTouchUITexButton::Process(float) {
-    f32 frame_time = FRAMETIME;
-    if (!(scale_duration < 0.0f) && !(scale_elapsed >= scale_duration + scale_delay)) {
-        f32 elapsed = scale_elapsed + frame_time;
-        if (elapsed > scale_duration + scale_delay) {
-            elapsed = scale_duration + scale_delay;
-            scale_elapsed = elapsed;
-        } else {
-            scale_elapsed = elapsed;
-        }
-        if (elapsed >= scale_delay) {
-            *scale_target = ((elapsed - scale_delay) / scale_duration) * (scale_to - scale_from) + scale_from;
-            frame_time = FRAMETIME;
-        }
-    }
-    if (!(alpha_duration < 0.0f) && (!(alpha_elapsed >= alpha_duration + alpha_delay))) {
-        f32 elapsed = alpha_elapsed + frame_time;
-        if (elapsed > alpha_duration + alpha_delay) {
-            elapsed = alpha_duration + alpha_delay;
-            alpha_elapsed = elapsed;
-        } else {
-            alpha_elapsed = elapsed;
-        }
-        if (elapsed >= alpha_delay)
-            *alpha_target = ((elapsed - alpha_delay) / alpha_duration) * (alpha_to - alpha_from) + alpha_from;
-    }
+    ProcessScale(FRAMETIME);
+    ProcessAlpha(FRAMETIME);
     visible = alpha > 0.001f;
 }
 
