@@ -1708,7 +1708,7 @@ void Hub_UpdateFreePlaySelect() {
                         InitChallenge(NewLData->area_index);
                 } else if (hub_freeplaysource == 1 && bonusmodearcade != 0) {
                     Arcade = 1;
-                    Arcade_Points[0] = Arcade_Points[1] = 0;
+                    Arcade_Points[1] = Arcade_Points[0] = 0;
                 }
             }
             break;
