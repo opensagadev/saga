@@ -348,9 +348,9 @@ void NuMtlInsert(NUMTL *mtl, i32 plane) {
 }
 
 extern "C" {
-extern "C" void NuMtlSetRenderPlane(NUMTL *mtl, i8 plane) {
+extern "C" void NuMtlSetRenderPlane(NUMTL *mtl, i32 plane) {
     mtl->renderplane = static_cast<u8>(plane);
-    NuMtlInsert(mtl, plane);
+    NuMtlInsert(mtl, static_cast<i8>(plane));
 }
 
 }

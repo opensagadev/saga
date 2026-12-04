@@ -1214,7 +1214,7 @@ void NuMemoryManager::FreeStrandedBlocks() {
         Header *end = reinterpret_cast<Header *>(page->end);
         FreeHeader *fragment = FindLargestFragment();
         BinUnlink(fragment);
-        ConvertToUsedBlock(fragment, 4, 0, "Main", 0);
+        ConvertToUsedBlock(fragment, 4, 0, "", 0);
         u32 fragment_size = BLOCK_SIZE(fragment->block_header.value);
         u32 available = fragment_size - m_headerSize;
         u32 capacity = idx <= 29 ? available - 4 : available - 8;
