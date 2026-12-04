@@ -203,6 +203,32 @@ struct PLAYERPACKET_s;
 // Permanent-data initialisation (background thread entry).
 // ---------------------------------------------------------------------------
 
+// Legal-screen texture — carved from the top of the super buffer so it
+// never collides with the permanent bump allocator.  Only attempted once.
+static void LoadLegal(void) {
+    if (loadlegal_done) {
+        return;
+    }
+
+    VARIPTR legal_tex_end = superbuffer_end;
+    VARIPTR legal_tex_base;
+    legal_tex_base.addr = legal_tex_end.addr - kLegalTextureReserve;
+
+    char legal_path[128] __attribute__((aligned(16)));
+    char legal_name[64];
+    NuStrCpy(legal_path, "stuff\\legal\\");
+    NuIOS_GetDeviceLanguage();
+    if (Text_Language == 2) {
+        NuStrCpy(legal_name, "LEGAL_FRENCH");
+    } else {
+        NuStrCpy(legal_name, "LEGAL_ENGLISH");
+    }
+    NuStrCat(legal_path, legal_name);
+    legal_tid = NuTexRead(legal_path, &legal_tex_base, legal_tex_end);
+    loadlegal_done = 1;
+    LOG_INFO("LoadLegal: legal_tid=%d", legal_tid);
+}
+
 static void LoadPermData(BGPROCINFO *proc) {
     InitMemCard();
 
@@ -227,26 +253,8 @@ static void LoadPermData(BGPROCINFO *proc) {
 
     LOG_INFO("LoadPermData: proc=%p langsel=%d", static_cast<void *>(proc), LoadPerm_LanguageSelect);
 
-    // Legal-screen texture — carved from the top of the super buffer so it
-    // never collides with the permanent bump allocator.  Only attempted once.
-    if (proc != nullptr && legal_tid == 0 && !loadlegal_done) {
-        VARIPTR legal_tex_end = superbuffer_end;
-        VARIPTR legal_tex_base;
-        legal_tex_base.addr = legal_tex_end.addr - kLegalTextureReserve;
-
-        char legal_path[128] __attribute__((aligned(16)));
-        char legal_name[64];
-        NuStrCpy(legal_path, "stuff\\legal\\");
-        NuIOS_GetDeviceLanguage();
-        if (Text_Language == 2) {
-            NuStrCpy(legal_name, "LEGAL_FRENCH");
-        } else {
-            NuStrCpy(legal_name, "LEGAL_ENGLISH");
-        }
-        NuStrCat(legal_path, legal_name);
-        legal_tid = NuTexRead(legal_path, &legal_tex_base, legal_tex_end);
-        loadlegal_done = 1;
-        LOG_INFO("LoadPermData: legal_tid=%d", legal_tid);
+    if (proc != nullptr && legal_tid == 0) {
+        LoadLegal();
     }
 
     MechSystems::Get()->LoadPerm();
