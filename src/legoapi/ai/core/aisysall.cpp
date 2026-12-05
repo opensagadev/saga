@@ -3577,6 +3577,24 @@ static EDANTINODE_s *CreateAntinode(nuvec_s *position) {
     return node;
 }
 
+// Takes a node from the free list and appends it to the path at the given position.
+static EDAIPATHNODE_s *CreateAIPathNode(EDAIPATH_s *path, nuvec_s *position) {
+    EDAIPATHNODE_s *node = NULL;
+    if (path->node_count <= 253) {
+        node = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetHead(&aieditor->free_path_nodes));
+        if (node) {
+            NuLinkedListRemove(&aieditor->free_path_nodes, &node->link);
+            NuLinkedListAppend(&path->nodes, &node->link);
+            ++path->node_count;
+            node->position = *position;
+            node->radius = default_path_node_radius;
+            node->upper_height = default_path_heighttol;
+            node->lower_height = -default_path_heighttol;
+        }
+    }
+    return node;
+}
+
 void antinodeEditor_Enter() {
     memset(&aieditor->antinode_list, 0, sizeof(NULISTHDR));
     for (i32 i = 0; i < 128; ++i)
@@ -17115,6 +17133,23 @@ static eduimenu_s *pathEditor_OptionsMenu() {
 
 }
 
+// Gives the current node the previous node's settings and connects the two; drops the new node if that fails.
+static void pathEditor_LinkToPrevious(EDAIPATHNODE_s *previous) {
+    EDAIPATH_s *path = aieditor->current_path;
+    EDAIPATHNODE_s *node = path->current_node;
+    if (node) {
+        node->radius = previous->radius;
+        node->upper_height = previous->upper_height;
+        node->lower_height = previous->lower_height;
+        bool connected = pathEditor_ConnectNodes(node, previous);
+        if (!connected) {
+            DestroyAIPathNode(node, path);
+            aieditor->current_path->current_node = previous;
+        }
+    } else
+        aieditor->current_path->current_node = previous;
+}
+
 eduimenu_s *pathEditor_Process(nupad_s *pad) {
     NUVEC delta;
     if (pad->digital_buttons_pressed & 0x80)
@@ -17130,34 +17165,10 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
             EDAIPATHNODE_s *nearest = path->nearest_node;
             if (!nearest) {
                 if (pad->digital_buttons_pressed & 0x40) {
-                    EDAIPATHNODE_s *node = NULL;
-                    if (path->node_count <= 253) {
-                        node = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetHead(&aieditor->free_path_nodes));
-                        if (node) {
-                            NuLinkedListRemove(&aieditor->free_path_nodes, &node->link);
-                            NuLinkedListAppend(&path->nodes, &node->link);
-                            ++path->node_count;
-                            node->position = aieditor->camera_position;
-                            node->radius = default_path_node_radius;
-                            node->upper_height = default_path_heighttol;
-                            node->lower_height = -default_path_heighttol;
-                        }
-                    }
+                    EDAIPATHNODE_s *node = CreateAIPathNode(path, &aieditor->camera_position);
                     path->current_node = node;
                     if (previous) {
-                        path = aieditor->current_path;
-                        node = path->current_node;
-                        if (node) {
-                            node->radius = previous->radius;
-                            node->upper_height = previous->upper_height;
-                            node->lower_height = previous->lower_height;
-                            bool connected = pathEditor_ConnectNodes(node, previous);
-                            if (!connected) {
-                                DestroyAIPathNode(node, path);
-                                aieditor->current_path->current_node = previous;
-                            }
-                        } else
-                            aieditor->current_path->current_node = previous;
+                        pathEditor_LinkToPrevious(previous);
                     }
                 }
             } else if (pad->digital_buttons_pressed & 0x40) {
