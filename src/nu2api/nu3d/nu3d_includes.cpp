@@ -3872,7 +3872,7 @@ void NuMainFilterGen::preprocessDofMotionBlur(nueffecttex_s *) {
     nushaderprogram_s *program;
     if (dof_enabled != 0) {
         if (dof_bias != 1)
-            program = motion_blur_enabled ? programs[2] : programs[0];
+            program = !motion_blur_enabled ? programs[0] : programs[2];
         else
             program = motion_blur_enabled ? programs[4] : programs[3];
     } else {
@@ -7154,7 +7154,9 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_EulerQuat(ani3_animheader_s *anim, f3
     } else {
         const i32 last = anim->key_count - 1;
         f32 key = (frame - anim->first_frame) * static_cast<f32>(last) / static_cast<f32>(anim->frame_count - 1);
-        key = key < 0.0f ? 0.0f : key;
+        if (key < 0.0f) {
+            key = 0.0f;
+        }
         i32 whole;
         if (static_cast<f32>(last) <= key) {
             const f32 last_key = static_cast<f32>(last);
@@ -7451,7 +7453,12 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3(ani3_animheader_s *anim, f32 frame, 
     const u16 *constants = reinterpret_cast<const u16 *>(anim->constants) - 16;
     ani3_scalemin_s *scale_min = anim->scale_min;
     u8 *keys = anim->keys + (whole / 4) * key_stride;
-    const i32 count = joint_count < anim->node_count ? joint_count : anim->node_count;
+    i32 count;
+    if (joint_count < anim->node_count) {
+        count = joint_count;
+    } else {
+        count = anim->node_count;
+    }
     const u16 *curve_types = anim->curve_types;
     const u8 *first_flags = node_flags + first_joint;
     u8 *joint_flags = buffer->joint_flags + first_joint;
@@ -7491,7 +7498,12 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3(ani3_animheader_s *anim, f32 frame, 
                     output[2] *= inverse_blend;
                     f32 length = NuFsqrt(output[3] * output[3] + output[0] * output[0] + output[1] * output[1] +
                                          output[2] * output[2]);
-                    f32 inverse_length = (length == 0.0f) ? 0.0f : 1.0f / length;
+                    f32 inverse_length;
+                    if (length == 0.0f) {
+                        inverse_length = 0.0f;
+                    } else {
+                        inverse_length = 1.0f / length;
+                    }
                     output[3] *= inverse_length;
                     output[0] *= inverse_length;
                     output[1] *= inverse_length;
@@ -7572,7 +7584,7 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3W(ani3_animheader_s *anim, f32 frame,
     for (; skip_flags < first_flags; ++skip_flags) {
         const u8 flags = *skip_flags;
         for (i32 group = 0; group < 3; ++group) {
-            i32 components = group == 1 ? 4 : 3;
+            i32 components = group != 1 ? 3 : 4;
             if (flags & CurveGroupMasks[group]) {
                 for (i32 component = 0; component < components; ++component) {
                     const u32 type = *curve_types++;
@@ -7611,7 +7623,12 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3W(ani3_animheader_s *anim, f32 frame,
                     output[2] *= inverse_blend;
                     f32 length = NuFsqrt(output[3] * output[3] + output[0] * output[0] + output[1] * output[1] +
                                          output[2] * output[2]);
-                    f32 inverse_length = (length == 0.0f) ? 0.0f : 1.0f / length;
+                    f32 inverse_length;
+                    if (length == 0.0f) {
+                        inverse_length = 0.0f;
+                    } else {
+                        inverse_length = 1.0f / length;
+                    }
                     output[3] *= inverse_length;
                     output[0] *= inverse_length;
                     output[1] *= inverse_length;
@@ -8274,9 +8291,12 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
         if ((flags & 1) || rotate) {
             NUVEC rotation = {0.0f, 0.0f, 0.0f};
             if (flags & 1) {
-                rotation.x = types[3] ? NuAnimCurve2CalcValEx(curves + 3, time, types[3]) : curves[3].data.constant;
-                rotation.y = types[4] ? NuAnimCurve2CalcValEx(curves + 4, time, types[4]) : curves[4].data.constant;
-                rotation.z = types[5] ? NuAnimCurve2CalcValEx(curves + 5, time, types[5]) : curves[5].data.constant;
+                rotation.x =
+                    types[3] == 0 ? curves[3].data.constant : NuAnimCurve2CalcValEx(curves + 3, time, types[3]);
+                rotation.y =
+                    types[4] == 0 ? curves[4].data.constant : NuAnimCurve2CalcValEx(curves + 4, time, types[4]);
+                rotation.z =
+                    types[5] == 0 ? curves[5].data.constant : NuAnimCurve2CalcValEx(curves + 5, time, types[5]);
             }
             if (rotate) {
                 rotation.x += override_anim->rotation.x;
@@ -18133,7 +18153,9 @@ void NuLgtArcLaserDraw(i32 paused) {
         vertices[10].z *= factor;
         NuLgtSeed = laser->seed;
         f32 step = laser->segment_length / length;
-        step = 1.0f < step ? 1.0f : step;
+        if (1.0f < step) {
+            step = 1.0f;
+        }
         f32 u = NuLgtArcMtl[0].u0, u1 = NuLgtArcMtl[0].u1;
         vertices[4].w = 1.0f;
         vertices[4].x = vertices[6].x;
@@ -19639,7 +19661,8 @@ void NuDynamicLight::addShadowCasterScene(nugscn_s *scene) {
             }
             for (i32 j = 0; j < object->nmaterials; ++j) {
                 NUMTL *material = scene->mtls[object->material_ids[j]];
-                NUDISPLAYLIST *list = material->shader_desc.unknown_1b4 ? &set.display_lists[1] : &set.display_lists[0];
+                NUDISPLAYLIST *list =
+                    material->shader_desc.unknown_1b4 == 0 ? &set.display_lists[0] : &set.display_lists[1];
                 i32 channel = list - render_sets[i].display_lists;
                 NUDISPLAYLISTITEM *end = set.scene_end[channel];
                 if ((usize)set.scene_cursor[channel] >= (usize)end) {
