@@ -2314,6 +2314,13 @@ i32 global_GobjIsReflectedGeometry;
 i32 global_GobjIsShadowReceive;
 
 u32 rndrstream_nbuffers = 2;
+
+extern "C" {
+    f32 FOG_DENSITY = 0.015f;
+    u32 NuLgtFadeSpot = 0x80808080;
+    u32 NuLgtOldFadeSpot = 0x80808080;
+    u32 NuLgtSeed = 12345;
+}
 u32 rndrstream_last_used;
 i32 nurndr_maxstreamsize;
 VARIPTR rndrstream_end;

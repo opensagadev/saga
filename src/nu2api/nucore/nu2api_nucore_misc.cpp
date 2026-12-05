@@ -86,10 +86,3 @@ i32 NuIOS_PurchaseInAppProductByNum(i32) {
 i32 NuIOS_AreInAppPurchasesAvailable() {
     return 0;
 }
-
-extern "C" {
-    f32 FOG_DENSITY = 0.015f;
-    u32 NuLgtFadeSpot = 0x80808080;
-    u32 NuLgtOldFadeSpot = 0x80808080;
-    u32 NuLgtSeed = 12345;
-}
