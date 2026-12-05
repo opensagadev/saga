@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.07775,
+    "fuzzy_match_percent": 88.07776,
     "total_code": "4722419",
-    "matched_code": "831382",
-    "matched_code_percent": 17.605001,
+    "matched_code": "831836",
+    "matched_code_percent": 17.614616,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7798,
-    "matched_functions_percent": 57.938927,
+    "matched_functions": 7803,
+    "matched_functions_percent": 57.976074,
     "total_units": 1
   },
   "text": {
@@ -79024,7 +79024,7 @@
           "address": 3899123,
           "offset": 3009155,
           "size": 546,
-          "match_percent": 99.980644
+          "match_percent": 99.9871
         },
         {
           "name": "edrtlGetFogSet",
@@ -79040,7 +79040,7 @@
           "address": 3899732,
           "offset": 3009764,
           "size": 181,
-          "match_percent": 99.9434
+          "match_percent": 100.0
         },
         {
           "name": "_ZL13SelectNextFogv",
@@ -79048,7 +79048,7 @@
           "address": 3899913,
           "offset": 3009945,
           "size": 199,
-          "match_percent": 99.913795
+          "match_percent": 100.0
         },
         {
           "name": "_ZL12edrtlProcFogfP7nupad_s",
@@ -84885,6 +84885,358 @@
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_2/levels.o",
       "functions": [
         {
+          "name": "_ZL15LC_BL_wind_sizeP8nufpar_s",
+          "demangled_name": "LC_BL_wind_size(nufpar_s*)",
+          "address": 1191264,
+          "offset": 301296,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL16LC_BL_wind_speedP8nufpar_s",
+          "demangled_name": "LC_BL_wind_speed(nufpar_s*)",
+          "address": 1191328,
+          "offset": 301360,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL18LC_BL_max_bombgensP8nufpar_s",
+          "demangled_name": "LC_BL_max_bombgens(nufpar_s*)",
+          "address": 1191392,
+          "offset": 301424,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL25LC_BL_max_bombgen_objectsP8nufpar_s",
+          "demangled_name": "LC_BL_max_bombgen_objects(nufpar_s*)",
+          "address": 1191456,
+          "offset": 301488,
+          "size": 63,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL15LC_BL_max_plugsP8nufpar_s",
+          "demangled_name": "LC_BL_max_plugs(nufpar_s*)",
+          "address": 1191520,
+          "offset": 301552,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL17LC_BL_max_bridgesP8nufpar_s",
+          "demangled_name": "LC_BL_max_bridges(nufpar_s*)",
+          "address": 1191584,
+          "offset": 301616,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL22LC_BL_max_torpmachinesP8nufpar_s",
+          "demangled_name": "LC_BL_max_torpmachines(nufpar_s*)",
+          "address": 1191648,
+          "offset": 301680,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL20LC_BL_max_gizrandomsP8nufpar_s",
+          "demangled_name": "LC_BL_max_gizrandoms(nufpar_s*)",
+          "address": 1191712,
+          "offset": 301744,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL19LC_BL_max_teleportsP8nufpar_s",
+          "demangled_name": "LC_BL_max_teleports(nufpar_s*)",
+          "address": 1191776,
+          "offset": 301808,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL15LC_BL_max_doorsP8nufpar_s",
+          "demangled_name": "LC_BL_max_doors(nufpar_s*)",
+          "address": 1191840,
+          "offset": 301872,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL21LC_BL_max_hatmachinesP8nufpar_s",
+          "demangled_name": "LC_BL_max_hatmachines(nufpar_s*)",
+          "address": 1191904,
+          "offset": 301936,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL21LC_BL_max_gizspecialsP8nufpar_s",
+          "demangled_name": "LC_BL_max_gizspecials(nufpar_s*)",
+          "address": 1191968,
+          "offset": 302000,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL26LC_BL_max_pushblock_endposP8nufpar_s",
+          "demangled_name": "LC_BL_max_pushblock_endpos(nufpar_s*)",
+          "address": 1192032,
+          "offset": 302064,
+          "size": 88,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL20LC_BL_max_pushblocksP8nufpar_s",
+          "demangled_name": "LC_BL_max_pushblocks(nufpar_s*)",
+          "address": 1192128,
+          "offset": 302160,
+          "size": 88,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL23LC_BL_max_force_objectsP8nufpar_s",
+          "demangled_name": "LC_BL_max_force_objects(nufpar_s*)",
+          "address": 1192224,
+          "offset": 302256,
+          "size": 63,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL15LC_BL_max_forceP8nufpar_s",
+          "demangled_name": "LC_BL_max_force(nufpar_s*)",
+          "address": 1192288,
+          "offset": 302320,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL19LC_BL_max_gizpanelsP8nufpar_s",
+          "demangled_name": "LC_BL_max_gizpanels(nufpar_s*)",
+          "address": 1192352,
+          "offset": 302384,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL23LC_BL_max_gameantinodesP8nufpar_s",
+          "demangled_name": "LC_BL_max_gameantinodes(nufpar_s*)",
+          "address": 1192416,
+          "offset": 302448,
+          "size": 63,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL17LC_BL_max_pickupsP8nufpar_s",
+          "demangled_name": "LC_BL_max_pickups(nufpar_s*)",
+          "address": 1192480,
+          "offset": 302512,
+          "size": 63,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL15LC_BL_max_tubesP8nufpar_s",
+          "demangled_name": "LC_BL_max_tubes(nufpar_s*)",
+          "address": 1192544,
+          "offset": 302576,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL23LC_BL_max_securitydoorsP8nufpar_s",
+          "demangled_name": "LC_BL_max_securitydoors(nufpar_s*)",
+          "address": 1192608,
+          "offset": 302640,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL16LC_BL_max_ledgesP8nufpar_s",
+          "demangled_name": "LC_BL_max_ledges(nufpar_s*)",
+          "address": 1192672,
+          "offset": 302704,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL20LC_BL_max_guidelinesP8nufpar_s",
+          "demangled_name": "LC_BL_max_guidelines(nufpar_s*)",
+          "address": 1192736,
+          "offset": 302768,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL16LC_BL_max_timersP8nufpar_s",
+          "demangled_name": "LC_BL_max_timers(nufpar_s*)",
+          "address": 1192800,
+          "offset": 302832,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL19LC_BL_max_attractosP8nufpar_s",
+          "demangled_name": "LC_BL_max_attractos(nufpar_s*)",
+          "address": 1192864,
+          "offset": 302896,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL23LC_BL_max_climb_objectsP8nufpar_s",
+          "demangled_name": "LC_BL_max_climb_objects(nufpar_s*)",
+          "address": 1192928,
+          "offset": 302960,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL22LC_BL_max_gizmoblowupsP8nufpar_s",
+          "demangled_name": "LC_BL_max_gizmoblowups(nufpar_s*)",
+          "address": 1192992,
+          "offset": 303024,
+          "size": 93,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL26LC_BL_max_gizmoblowuptypesP8nufpar_s",
+          "demangled_name": "LC_BL_max_gizmoblowuptypes(nufpar_s*)",
+          "address": 1193088,
+          "offset": 303120,
+          "size": 93,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL22LC_BL_max_minicutPartsP8nufpar_s",
+          "demangled_name": "LC_BL_max_minicutParts(nufpar_s*)",
+          "address": 1193184,
+          "offset": 303216,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL18LC_BL_max_minicutsP8nufpar_s",
+          "demangled_name": "LC_BL_max_minicuts(nufpar_s*)",
+          "address": 1193248,
+          "offset": 303280,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL18LC_BL_max_spinnersP8nufpar_s",
+          "demangled_name": "LC_BL_max_spinners(nufpar_s*)",
+          "address": 1193312,
+          "offset": 303344,
+          "size": 88,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL16LC_BL_max_shardsP8nufpar_s",
+          "demangled_name": "LC_BL_max_shards(nufpar_s*)",
+          "address": 1193408,
+          "offset": 303440,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL26LC_BL_max_spinneranim_objsP8nufpar_s",
+          "demangled_name": "LC_BL_max_spinneranim_objs(nufpar_s*)",
+          "address": 1193472,
+          "offset": 303504,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL25LC_BL_max_buildit_objectsP8nufpar_s",
+          "demangled_name": "LC_BL_max_buildit_objects(nufpar_s*)",
+          "address": 1193536,
+          "offset": 303568,
+          "size": 63,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL18LC_BL_max_builditsP8nufpar_s",
+          "demangled_name": "LC_BL_max_buildits(nufpar_s*)",
+          "address": 1193600,
+          "offset": 303632,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL17LC_BL_max_turretsP8nufpar_s",
+          "demangled_name": "LC_BL_max_turrets(nufpar_s*)",
+          "address": 1193664,
+          "offset": 303696,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL26LC_BL_max_obstacle_objectsP8nufpar_s",
+          "demangled_name": "LC_BL_max_obstacle_objects(nufpar_s*)",
+          "address": 1193728,
+          "offset": 303760,
+          "size": 63,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL19LC_BL_max_obstaclesP8nufpar_s",
+          "demangled_name": "LC_BL_max_obstacles(nufpar_s*)",
+          "address": 1193792,
+          "offset": 303824,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL18LC_BL_max_grapplesP8nufpar_s",
+          "demangled_name": "LC_BL_max_grapples(nufpar_s*)",
+          "address": 1193856,
+          "offset": 303888,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL16LC_BL_max_zipupsP8nufpar_s",
+          "demangled_name": "LC_BL_max_zipups(nufpar_s*)",
+          "address": 1193920,
+          "offset": 303952,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL17LC_BL_max_technosP8nufpar_s",
+          "demangled_name": "LC_BL_max_technos(nufpar_s*)",
+          "address": 1193984,
+          "offset": 304016,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL16LC_BL_max_leversP8nufpar_s",
+          "demangled_name": "LC_BL_max_levers(nufpar_s*)",
+          "address": 1194048,
+          "offset": 304080,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL17LC_BL_max_signalsP8nufpar_s",
+          "demangled_name": "LC_BL_max_signals(nufpar_s*)",
+          "address": 1194112,
+          "offset": 304144,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZL20LC_BL_max_tightropesP8nufpar_s",
+          "demangled_name": "LC_BL_max_tightropes(nufpar_s*)",
+          "address": 1194176,
+          "offset": 304208,
+          "size": 62,
+          "match_percent": 100.0
+        },
+        {
           "name": "_ZL19Credits_Update_GameP11WORLDINFO_s",
           "demangled_name": "Credits_Update_Game(WORLDINFO_s*)",
           "address": 1194240,
@@ -86228,358 +86580,6 @@
           "address": 1191024,
           "offset": 301056,
           "size": 236,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL15LC_BL_wind_sizeP8nufpar_s",
-          "demangled_name": "LC_BL_wind_size(nufpar_s*)",
-          "address": 1191264,
-          "offset": 301296,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL16LC_BL_wind_speedP8nufpar_s",
-          "demangled_name": "LC_BL_wind_speed(nufpar_s*)",
-          "address": 1191328,
-          "offset": 301360,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL18LC_BL_max_bombgensP8nufpar_s",
-          "demangled_name": "LC_BL_max_bombgens(nufpar_s*)",
-          "address": 1191392,
-          "offset": 301424,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL25LC_BL_max_bombgen_objectsP8nufpar_s",
-          "demangled_name": "LC_BL_max_bombgen_objects(nufpar_s*)",
-          "address": 1191456,
-          "offset": 301488,
-          "size": 63,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL15LC_BL_max_plugsP8nufpar_s",
-          "demangled_name": "LC_BL_max_plugs(nufpar_s*)",
-          "address": 1191520,
-          "offset": 301552,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL17LC_BL_max_bridgesP8nufpar_s",
-          "demangled_name": "LC_BL_max_bridges(nufpar_s*)",
-          "address": 1191584,
-          "offset": 301616,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL22LC_BL_max_torpmachinesP8nufpar_s",
-          "demangled_name": "LC_BL_max_torpmachines(nufpar_s*)",
-          "address": 1191648,
-          "offset": 301680,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL20LC_BL_max_gizrandomsP8nufpar_s",
-          "demangled_name": "LC_BL_max_gizrandoms(nufpar_s*)",
-          "address": 1191712,
-          "offset": 301744,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL19LC_BL_max_teleportsP8nufpar_s",
-          "demangled_name": "LC_BL_max_teleports(nufpar_s*)",
-          "address": 1191776,
-          "offset": 301808,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL15LC_BL_max_doorsP8nufpar_s",
-          "demangled_name": "LC_BL_max_doors(nufpar_s*)",
-          "address": 1191840,
-          "offset": 301872,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL21LC_BL_max_hatmachinesP8nufpar_s",
-          "demangled_name": "LC_BL_max_hatmachines(nufpar_s*)",
-          "address": 1191904,
-          "offset": 301936,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL21LC_BL_max_gizspecialsP8nufpar_s",
-          "demangled_name": "LC_BL_max_gizspecials(nufpar_s*)",
-          "address": 1191968,
-          "offset": 302000,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL26LC_BL_max_pushblock_endposP8nufpar_s",
-          "demangled_name": "LC_BL_max_pushblock_endpos(nufpar_s*)",
-          "address": 1192032,
-          "offset": 302064,
-          "size": 88,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL20LC_BL_max_pushblocksP8nufpar_s",
-          "demangled_name": "LC_BL_max_pushblocks(nufpar_s*)",
-          "address": 1192128,
-          "offset": 302160,
-          "size": 88,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL23LC_BL_max_force_objectsP8nufpar_s",
-          "demangled_name": "LC_BL_max_force_objects(nufpar_s*)",
-          "address": 1192224,
-          "offset": 302256,
-          "size": 63,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL15LC_BL_max_forceP8nufpar_s",
-          "demangled_name": "LC_BL_max_force(nufpar_s*)",
-          "address": 1192288,
-          "offset": 302320,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL19LC_BL_max_gizpanelsP8nufpar_s",
-          "demangled_name": "LC_BL_max_gizpanels(nufpar_s*)",
-          "address": 1192352,
-          "offset": 302384,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL23LC_BL_max_gameantinodesP8nufpar_s",
-          "demangled_name": "LC_BL_max_gameantinodes(nufpar_s*)",
-          "address": 1192416,
-          "offset": 302448,
-          "size": 63,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL17LC_BL_max_pickupsP8nufpar_s",
-          "demangled_name": "LC_BL_max_pickups(nufpar_s*)",
-          "address": 1192480,
-          "offset": 302512,
-          "size": 63,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL15LC_BL_max_tubesP8nufpar_s",
-          "demangled_name": "LC_BL_max_tubes(nufpar_s*)",
-          "address": 1192544,
-          "offset": 302576,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL23LC_BL_max_securitydoorsP8nufpar_s",
-          "demangled_name": "LC_BL_max_securitydoors(nufpar_s*)",
-          "address": 1192608,
-          "offset": 302640,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL16LC_BL_max_ledgesP8nufpar_s",
-          "demangled_name": "LC_BL_max_ledges(nufpar_s*)",
-          "address": 1192672,
-          "offset": 302704,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL20LC_BL_max_guidelinesP8nufpar_s",
-          "demangled_name": "LC_BL_max_guidelines(nufpar_s*)",
-          "address": 1192736,
-          "offset": 302768,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL16LC_BL_max_timersP8nufpar_s",
-          "demangled_name": "LC_BL_max_timers(nufpar_s*)",
-          "address": 1192800,
-          "offset": 302832,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL19LC_BL_max_attractosP8nufpar_s",
-          "demangled_name": "LC_BL_max_attractos(nufpar_s*)",
-          "address": 1192864,
-          "offset": 302896,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL23LC_BL_max_climb_objectsP8nufpar_s",
-          "demangled_name": "LC_BL_max_climb_objects(nufpar_s*)",
-          "address": 1192928,
-          "offset": 302960,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL22LC_BL_max_gizmoblowupsP8nufpar_s",
-          "demangled_name": "LC_BL_max_gizmoblowups(nufpar_s*)",
-          "address": 1192992,
-          "offset": 303024,
-          "size": 93,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL26LC_BL_max_gizmoblowuptypesP8nufpar_s",
-          "demangled_name": "LC_BL_max_gizmoblowuptypes(nufpar_s*)",
-          "address": 1193088,
-          "offset": 303120,
-          "size": 93,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL22LC_BL_max_minicutPartsP8nufpar_s",
-          "demangled_name": "LC_BL_max_minicutParts(nufpar_s*)",
-          "address": 1193184,
-          "offset": 303216,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL18LC_BL_max_minicutsP8nufpar_s",
-          "demangled_name": "LC_BL_max_minicuts(nufpar_s*)",
-          "address": 1193248,
-          "offset": 303280,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL18LC_BL_max_spinnersP8nufpar_s",
-          "demangled_name": "LC_BL_max_spinners(nufpar_s*)",
-          "address": 1193312,
-          "offset": 303344,
-          "size": 88,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL16LC_BL_max_shardsP8nufpar_s",
-          "demangled_name": "LC_BL_max_shards(nufpar_s*)",
-          "address": 1193408,
-          "offset": 303440,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL26LC_BL_max_spinneranim_objsP8nufpar_s",
-          "demangled_name": "LC_BL_max_spinneranim_objs(nufpar_s*)",
-          "address": 1193472,
-          "offset": 303504,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL25LC_BL_max_buildit_objectsP8nufpar_s",
-          "demangled_name": "LC_BL_max_buildit_objects(nufpar_s*)",
-          "address": 1193536,
-          "offset": 303568,
-          "size": 63,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL18LC_BL_max_builditsP8nufpar_s",
-          "demangled_name": "LC_BL_max_buildits(nufpar_s*)",
-          "address": 1193600,
-          "offset": 303632,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL17LC_BL_max_turretsP8nufpar_s",
-          "demangled_name": "LC_BL_max_turrets(nufpar_s*)",
-          "address": 1193664,
-          "offset": 303696,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL26LC_BL_max_obstacle_objectsP8nufpar_s",
-          "demangled_name": "LC_BL_max_obstacle_objects(nufpar_s*)",
-          "address": 1193728,
-          "offset": 303760,
-          "size": 63,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL19LC_BL_max_obstaclesP8nufpar_s",
-          "demangled_name": "LC_BL_max_obstacles(nufpar_s*)",
-          "address": 1193792,
-          "offset": 303824,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL18LC_BL_max_grapplesP8nufpar_s",
-          "demangled_name": "LC_BL_max_grapples(nufpar_s*)",
-          "address": 1193856,
-          "offset": 303888,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL16LC_BL_max_zipupsP8nufpar_s",
-          "demangled_name": "LC_BL_max_zipups(nufpar_s*)",
-          "address": 1193920,
-          "offset": 303952,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL17LC_BL_max_technosP8nufpar_s",
-          "demangled_name": "LC_BL_max_technos(nufpar_s*)",
-          "address": 1193984,
-          "offset": 304016,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL16LC_BL_max_leversP8nufpar_s",
-          "demangled_name": "LC_BL_max_levers(nufpar_s*)",
-          "address": 1194048,
-          "offset": 304080,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL17LC_BL_max_signalsP8nufpar_s",
-          "demangled_name": "LC_BL_max_signals(nufpar_s*)",
-          "address": 1194112,
-          "offset": 304144,
-          "size": 62,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZL20LC_BL_max_tightropesP8nufpar_s",
-          "demangled_name": "LC_BL_max_tightropes(nufpar_s*)",
-          "address": 1194176,
-          "offset": 304208,
-          "size": 62,
           "match_percent": 100.0
         }
       ]
@@ -88846,7 +88846,7 @@
           "address": 2715013,
           "offset": 1825045,
           "size": 432,
-          "match_percent": 99.85586
+          "match_percent": 99.86487
         },
         {
           "name": "_Z28NuDebrisRendererFlushBuffersv",
@@ -105152,7 +105152,7 @@
           "address": 2511293,
           "offset": 1621325,
           "size": 26,
-          "match_percent": 99.875
+          "match_percent": 100.0
         },
         {
           "name": "NuStringTableGetFormat",
@@ -105160,7 +105160,7 @@
           "address": 2511319,
           "offset": 1621351,
           "size": 22,
-          "match_percent": 99.85714
+          "match_percent": 100.0
         },
         {
           "name": "NuStringTableLoadCSV",
@@ -105168,7 +105168,7 @@
           "address": 2511341,
           "offset": 1621373,
           "size": 1397,
-          "match_percent": 99.995125
+          "match_percent": 99.99756
         },
         {
           "name": "NuStringTableLoadTXT",
@@ -105176,7 +105176,7 @@
           "address": 2512738,
           "offset": 1622770,
           "size": 1000,
-          "match_percent": 99.455734
+          "match_percent": 99.459015
         },
         {
           "name": "NuStringTableSetBank",
@@ -105632,7 +105632,7 @@
           "address": 2527527,
           "offset": 1637559,
           "size": 247,
-          "match_percent": 99.960785
+          "match_percent": 99.98039
         },
         {
           "name": "NuInitHardware",
@@ -105664,7 +105664,7 @@
           "address": 2530718,
           "offset": 1640750,
           "size": 26,
-          "match_percent": 99.875
+          "match_percent": 100.0
         },
         {
           "name": "NuErrorSleep",
@@ -105680,7 +105680,7 @@
           "address": 2531300,
           "offset": 1641332,
           "size": 730,
-          "match_percent": 99.95028
+          "match_percent": 99.9558
         },
         {
           "name": "NuRegisterEndFrameCallBackFn",
