@@ -857,9 +857,9 @@ void UpdateMidPos(GIZMOBLOWUP_s *blowup) {
             return;
         }
     }
-    nuhspecial_s *special = blowup->override_special;
-    if (special == NULL || !NuSpecialExistsFn(special)) {
-        special = &blowup->type->animated_special;
+    nuhspecial_s *special = &blowup->type->animated_special;
+    if (blowup->override_special != NULL && NuSpecialExistsFn(blowup->override_special)) {
+        special = blowup->override_special;
     }
     NUVEC minimum;
     NUVEC maximum;
