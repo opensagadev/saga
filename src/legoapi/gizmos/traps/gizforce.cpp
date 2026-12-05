@@ -44,6 +44,7 @@
 #include "nu2api/numath/nuvu0.h"
 
 i32 force_gizmotype_id = -1;
+GizForceLOSState_s GizForceLOSInfo[2];
 
 // Older Force data stores sound names in the level configuration instead of the gizmo file.
 static i32 GizForceSFX_load_version = 99999;

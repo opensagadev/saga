@@ -26,9 +26,9 @@
 #include "nu2api/nusound/nusound.h"
 #include "MechInputTouch/MechInputTouch_types.h"
 
-// Globals shared across world loading — defined here until moved to globals.cpp
+// World-loading globals whose retail unit is not settled yet (worldinfo.cpp /
+// world/levels.cpp by .data placement).
 
-// --- Players globals ---
 // NOTE: `WORLD` (WORLDINFO) field offsets in world.h are an approximation; the
 // original binary reaches the level/area pointers through WORLDINFO[0x128]
 // while world.h places them at 0x130/0x134.  Players_Init still links and runs
@@ -36,10 +36,6 @@
 // WORLDINFO drift is corrected.
 
 APICHARACTERMODELLIST_s Area_StoryModelList[49];
-GizForceLOSState_s GizForceLOSInfo[2];
 u32 LEGOOBJ_DEFAULTLASTCOIN = -1;
-
-
-
 i32 level_already_loaded = -1;
 
