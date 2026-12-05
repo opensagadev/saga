@@ -311,10 +311,6 @@ MechTouchColourAnimation hintIconPos;
 MechTouchUIAnimation hintIconScale;
 MechTouchUIAnimation hintYPop;
 f32 ICONXPOS_TOUCHYFEELY = -ICONX;
-i32 Tilt_UpdateHint(HINT_s *) {
-    return 0;
-}
-
 // Each control mode retains its own requested and interpolated hint row.
 
 MechHintUIButton *hintUIButton = NULL;

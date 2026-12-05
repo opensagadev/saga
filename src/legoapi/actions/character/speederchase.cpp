@@ -70,10 +70,6 @@ DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 extern i32 test_ai_combo;
 extern i16 id_STORMTROOPER;
 
-f32 getPodRoll(i32 index) {
-    return pod_roll[index];
-}
-
 i32 SpeederBlowupHack(GIZMOBLOWUP_s *blowup, i32) {
     if (blowup == NULL) {
         return 1;

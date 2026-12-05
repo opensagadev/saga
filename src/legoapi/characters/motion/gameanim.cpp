@@ -133,46 +133,6 @@ GameAnimSysProgress gameanimsysprogress = {0, 0, NULL};
 // Retail uses translation-unit-local helpers with compiler-inferred private
 // calling conventions; keep their shared animation-mode call sites intact.
 
-void Animate_POD(GameObject_s *object) {
-    ANIMPACKET_s &packet = object->apiobj.anim_packet;
-    packet.requested_animation = 1;
-
-    if (object->apiobj.player_controlled) {
-        const i8 index = object->apiobj.field_0x27c;
-        if (index != -1 && (object->id == id_ANAKINSPOD || object->id == id_ANAKINSPODGREEN)) {
-            f32 delta = FRAMETIME * 30.0f;
-            CHARACTERMODEL_s *model = object->apiobj.character_model;
-            if (model->model_data_b[1] != NULL) {
-                ANIMLIST_s *info = static_cast<ANIMLIST_s *>(model->model_data_a[1]);
-                delta *= info->playback_rate / 30.0f;
-            }
-            pod_animtime[index] += delta;
-            if (pod_animtime[index] >= podanimendframe) {
-                pod_animtime[index] -= podanimendframe - 1.0f;
-            }
-            SetPodMergeAnims(&packet, index);
-            return;
-        }
-    }
-
-    if (PodSprint_InStartCountdown(WORLD) > 0.0f || PodRace_InStartCountdown(WORLD) != 0) {
-        packet.requested_animation = 1;
-    } else if (object->camera_shake_strength > 0.0f) {
-        packet.requested_animation = 0x17;
-    } else if (!object->apiobj.player_controlled) {
-        packet.requested_animation = 3;
-    } else if (PODSPRINT_ADATA != NULL && WORLD->area == PODSPRINT_ADATA) {
-        if (object->previous_block_animation != -1) {
-            packet.requested_animation = object->previous_block_animation;
-        }
-    } else {
-        packet.requested_animation = 0;
-    }
-    if (object->apiobj.character_model->model_data_b[packet.requested_animation] == NULL) {
-        packet.requested_animation = 1;
-    }
-}
-
 extern WORLDINFO WorldInfo[2];
 
 extern i32 LevFlag[4];

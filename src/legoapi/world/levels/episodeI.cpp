@@ -2467,14 +2467,3 @@ void AnakinsFlightB_Draw(WORLDINFO_s *world) {
     }
 }
 
-// Original TU near 0x175830.
-void SetPodMergeAnims(ANIMPACKET_s *packet, i32 index) {
-    ANIMPACKET_s *a = packet;
-    i16 frame = (pod_roll[index] < 0.0f) ? 0x26 : 0x4f;
-    a->requested_animation = 1;
-    a->frame = frame;
-    float m = pod_animtime[index];
-    a->blend_source_time = m;
-    a->blend_target_time = m;
-    a->field_0x44 = fabsf(pod_roll[index]);
-}
