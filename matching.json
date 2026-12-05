@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.07798,
+    "fuzzy_match_percent": 88.07988,
     "total_code": "4722419",
-    "matched_code": "831851",
-    "matched_code_percent": 17.614933,
+    "matched_code": "832275",
+    "matched_code_percent": 17.623913,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7799,
-    "matched_functions_percent": 57.946354,
+    "matched_functions": 7801,
+    "matched_functions_percent": 57.961212,
     "total_units": 1
   },
   "text": {
@@ -64027,7 +64027,7 @@
           "address": 1316752,
           "offset": 426784,
           "size": 12845,
-          "match_percent": 79.562836
+          "match_percent": 79.59917
         },
         {
           "name": "_Z11PanelRenderP11WORLDINFO_s",
@@ -80700,20 +80700,12 @@
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/levels.o",
       "functions": [
         {
-          "name": "_Z21LevelStreaming_UpdateP11WORLDINFO_s",
-          "demangled_name": "LevelStreaming_Update(WORLDINFO_s*)",
-          "address": 4662256,
-          "offset": 3772288,
-          "size": 1305,
-          "match_percent": 72.691826
-        },
-        {
           "name": "_Z21PortalDoors_ConfigureP11WORLDINFO_sPc",
           "demangled_name": "PortalDoors_Configure(WORLDINFO_s*, char*)",
           "address": 4663568,
           "offset": 3773600,
           "size": 475,
-          "match_percent": 98.15385
+          "match_percent": 96.184616
         },
         {
           "name": "_Z18PortalDoors_UpdateP11WORLDINFO_s",
@@ -80721,7 +80713,7 @@
           "address": 4664048,
           "offset": 3774080,
           "size": 297,
-          "match_percent": 87.0625
+          "match_percent": 86.875
         },
         {
           "name": "_Z17PortalDoors_ResetP11WORLDINFO_s",
@@ -80737,7 +80729,7 @@
           "address": 4664400,
           "offset": 3774432,
           "size": 391,
-          "match_percent": 99.95
+          "match_percent": 99.65
         },
         {
           "name": "_Z21EquivalentObject_FindP11WORLDINFO_sP12nuhspecial_s",
@@ -80745,7 +80737,7 @@
           "address": 4664800,
           "offset": 3774832,
           "size": 267,
-          "match_percent": 99.64706
+          "match_percent": 100.0
         },
         {
           "name": "_Z15LoadTerrainFileP11WORLDINFO_s",
@@ -80761,7 +80753,7 @@
           "address": 4665376,
           "offset": 3775408,
           "size": 455,
-          "match_percent": 99.32039
+          "match_percent": 99.46602
         },
         {
           "name": "_Z14LoadBridgeFileP11WORLDINFO_s",
@@ -81249,7 +81241,7 @@
           "address": 4671408,
           "offset": 3781440,
           "size": 1503,
-          "match_percent": 91.914825
+          "match_percent": 91.96214
         },
         {
           "name": "_Z16Level_FindByNamePcPi",
@@ -81257,7 +81249,7 @@
           "address": 4672912,
           "offset": 3782944,
           "size": 157,
-          "match_percent": 99.210526
+          "match_percent": 100.0
         },
         {
           "name": "_Z12Levels_FixUpP10LEVELFIXUP",
@@ -81864,7 +81856,7 @@
           "address": 2107584,
           "offset": 1217616,
           "size": 1463,
-          "match_percent": 75.22876
+          "match_percent": 81.58497
         },
         {
           "name": "_Z12RetakeD_InitP11WORLDINFO_s",
@@ -85860,6 +85852,14 @@
           "offset": 3772080,
           "size": 206,
           "match_percent": 100.0
+        },
+        {
+          "name": "_Z21LevelStreaming_UpdateP11WORLDINFO_s",
+          "demangled_name": "LevelStreaming_Update(WORLDINFO_s*)",
+          "address": 4662256,
+          "offset": 3772288,
+          "size": 1305,
+          "match_percent": 72.65409
         }
       ]
     },
