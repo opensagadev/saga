@@ -554,6 +554,5 @@ i32 BURNOUTON = 1;
 i32 clear_screen_onstill = 1;
 i32 JointRotation_On = 1;
 i32 nurndr_tritot_this_frame = 0;
-volatile i32 nuvideo_global_vbcnt = 0;
 
 u64 _0xffffffffffffffff = ~static_cast<u64>(0);
