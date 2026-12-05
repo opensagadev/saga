@@ -1419,8 +1419,8 @@ static void LightSabreStreakCode(GameObject_s *object, i32 blade, i32 effect) {
     if (object->weapon_scale < 1.0f)
         return;
     const i8 context = object->character_context;
-    if ((context == 0 && (object->action_movement_state == 4 || object->action_movement_state == 2)) || context == 4 ||
-        (context == 16) || (context == 13 && object->id != id_THEEMPEROR) || context == 14 ||
+    if ((context == 0 && (object->action_movement_state == 2 || object->action_movement_state == 4)) || context == 16 ||
+        context == 4 || (context == 13 && object->id != id_THEEMPEROR) || context == 14 ||
         (context == 31 && object->field_0x7a3 == 1) ||
         (object->apiobj.player_controlled && Cheat_PowerUpActive(object->apiobj.field_0x27c))) {
         object->sabre_flags |= 2;
