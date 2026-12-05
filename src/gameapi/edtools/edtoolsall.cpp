@@ -4266,10 +4266,12 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
                     break;
                 default: {
                     char character = NuKeyToAscii(key, modifiers & 1);
-                    if (character && NuStrLen(picker->value) < picker->max_length) {
-                        for (i32 index = 0xff; index >= picker->cursor; --index)
-                            picker->value[index] = picker->value[index - 1];
-                        picker->value[picker->cursor++] = character;
+                    if (character) {
+                        if (NuStrLen(picker->value) < picker->max_length) {
+                            for (i32 index = 0xff; index >= picker->cursor; --index)
+                                picker->value[index] = picker->value[index - 1];
+                            picker->value[picker->cursor++] = character;
+                        }
                     }
                 } break;
             }
