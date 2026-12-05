@@ -132,6 +132,10 @@ void *OldLevelHackData = NULL;
 i32 LevelHackSize = 0;
 i32 LevelHackSendTimer = 0;
 
+char netname[128] = "default";
+i32 internetplay = 1;
+f32 SYNC_TIMEOUT_TIME = 300.0f;
+
 extern i32 LevFlag[4];
 
 extern "C" i16 id_LANDSPEEDER;

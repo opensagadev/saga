@@ -42,6 +42,7 @@ i16 trooper_boltid[2] = {0};
 i8 trooper_side[10] = {0};
 
 i32 droid_hack;
+i32 troopers_gdeb[4] = {-1, -1, -1, -1};
 static i32 trooperteamcount;
 static f32 teamswitchtimer;
 

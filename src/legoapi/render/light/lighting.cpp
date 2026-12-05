@@ -69,9 +69,10 @@ extern "C" {
 }
 
 rtldata_s lev_rtldata;
-NUCOLOUR3 panelamb = {1.0f, 1.0f, 1.0f};
-NUVEC paneldir[3] = {{-1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 1.0f}, {0.0f, 0.0f, -1.0f}};
 NUCOLOUR3 panelcol[3] = {{1.0f, 0.5f, 0.5f}, {0.5f, 1.0f, 0.5f}, {0.5f, 0.5f, 1.0f}};
+NUVEC paneldir[3] = {{-1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 1.0f}, {0.0f, 0.0f, -1.0f}};
+NUCOLOUR3 panelamb = {1.0f, 1.0f, 1.0f};
+i32 BURNOUTON = 1;
 
 static constexpr u32 kNeutralSpotLightFade = 0x80808080u;
 

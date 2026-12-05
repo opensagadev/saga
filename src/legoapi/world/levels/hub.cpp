@@ -694,101 +694,110 @@ static inline void Hub_MenuFlashColour(i32 *red, i32 *green, i32 *blue) {
     }
 }
 
+static void Hub_DrawArcadeModeMenu(int selected, float alpha) {
+    char text[128];
+    const i32 menu_level = GameMenuLevel;
+    const i32 full_opacity = static_cast<i32>(alpha * 128.0f);
+    f32 y = 0.3062499761581421f;
+    AREADATA *area;
+    for (i32 i = 0; i < 3; ++i) {
+        if (ArcadeItem[i].text)
+            NuStrCpy(text, TTab[*ArcadeItem[i].text]);
+        else
+            text[0] = 0;
+        i32 opacity = full_opacity;
+        if (i == 1) {
+            if (text[0])
+                NuStrCat(text, ": ");
+            char *mode_text = TTab[*Arcade_Mode[ArcadeItem[ARCADEITEM_MODE].value].text];
+            if (mode_text)
+                NuStrCat(text, mode_text);
+            else
+                NuStrCat(text, "?");
+            if (area && Game_LevelSave && area->levels[0] != -1) {
+                const i32 level = area->levels[0];
+                if ((reinterpret_cast<LEVELSAVE_s *>(Game_LevelSave)[level].arcade_flags &
+                     (1u << (ArcadeItem[ARCADEITEM_MODE].value & 31))) != 0)
+                    NuStrCat(text, " ~2$");
+                if ((reinterpret_cast<LEVELSAVE_s *>(Game_LevelSave)[level].arcade_flags & 7) == 7) {
+                    const f32 scale = NU_SIN_LUT(static_cast<i32>(alpha * 16384.0f)) * PANEL_REDBRICKSCALE;
+                    const i32 rotation =
+                        static_cast<u16>((NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25f) * 65536.0f);
+                    const u16 tilt = static_cast<i32>(1820.0f * NU_SIN_LUT(rotation * 2)) - 0x1555;
+                    DrawPanel3DObjectNoAlpha(0.0f, y + 0.35f, 1.0f, scale, scale, scale, tilt, rotation, 0,
+                                             &WORLD->lev_objs[211].special, 2);
+                }
+            }
+        } else if (i == 2) {
+            if (*ArcadeLevel[ArcadeItem[ARCADEITEM_LEVEL].value].area == NULL)
+                opacity = full_opacity / 3;
+        } else {
+            if (text[0])
+                NuStrCat(text, ": ");
+            area = *ArcadeLevel[ArcadeItem[ARCADEITEM_LEVEL].value].area;
+            if (area && area->name_id != 0 && TTab[area->name_id])
+                NuStrCat(text, TTab[area->name_id]);
+            else
+                NuStrCat(text, "?");
+        }
+        i32 red, green, blue;
+        if (selected && i == hub_bonusmode && TestForController()) {
+            Hub_MenuFlashColour(&red, &green, &blue);
+        } else {
+            Hub_MenuEntryColour(&red, &green, &blue);
+        }
+
+        smarttextex_drawmessagebox = 1;
+        SmartTextEx(text, 0.0f, y, 1.0f, 0.7f, 0.7f, 0.7f, 0, static_cast<u8>(red), static_cast<u8>(green),
+                    static_cast<u8>(blue), 1.7f, 1, 0, 0, opacity);
+        GameMenu[menu_level].item_x[i] = 0.0f;
+        GameMenu[menu_level].item_y[i] = y;
+        GameMenu[menu_level].item_width[i] = text3d_width;
+        GameMenu[menu_level].item_height[i] = text3d_height;
+        GameMenu[menu_level].item_column[i] = 0;
+        GameMenu[menu_level].item_row[i] = i;
+
+        y -= 0.175f;
+    }
+}
+
+static i32 Hub_GetBonusModeText(char text[3][128]) {
+    i32 count;
+    if (hub_bonusepisode != -1) {
+        NuStrCpy(text[0], TTab[tSUPERSTORY]);
+        NuStrCpy(text[1], TTab[tCHARACTERBONUS]);
+        NuStrCpy(text[2], TTab[tVEHICLEBONUS]);
+        const i32 character_area = Episode_FindAreaFromFlags(&EDataList[hub_bonusepisode], 5, 4);
+        const i32 vehicle_area = Episode_FindAreaFromFlags(&EDataList[hub_bonusepisode], 5, 5);
+        if (character_area != -1 && ADataList[character_area].name_id != -1 &&
+            TTab[ADataList[character_area].name_id]) {
+            const i32 name = ADataList[character_area].name_id;
+            NuStrCat(text[1], " (");
+            NuStrCat(text[1], TTab[name]);
+            NuStrCat(text[1], ")");
+        }
+        if (vehicle_area != -1 && ADataList[vehicle_area].name_id != -1 &&
+            TTab[ADataList[vehicle_area].name_id]) {
+            const i32 name = ADataList[vehicle_area].name_id;
+            NuStrCat(text[2], " (");
+            NuStrCat(text[2], TTab[name]);
+            NuStrCat(text[2], ")");
+        }
+        count = 3;
+    } else {
+        NuStrCpy(text[0], TTab[hub_bonusarea != -1 ? ADataList[hub_bonusarea].name_id : -1]);
+        count = 1;
+    }
+    return count;
+}
+
 static void Hub_DrawBonusModeMenu(int selected, float alpha) {
     char text[3][128];
-    const i32 menu_level = GameMenuLevel;
-    if (bonusmodearcade) {
-        const i32 full_opacity = static_cast<i32>(alpha * 128.0f);
-        f32 y = 0.3062499761581421f;
-        AREADATA *area;
-        for (i32 i = 0; i < 3; ++i) {
-            if (ArcadeItem[i].text)
-                NuStrCpy(text[0], TTab[*ArcadeItem[i].text]);
-            else
-                text[0][0] = 0;
-            i32 opacity = full_opacity;
-            if (i == 1) {
-                if (text[0][0])
-                    NuStrCat(text[0], ": ");
-                char *mode_text = TTab[*Arcade_Mode[ArcadeItem[ARCADEITEM_MODE].value].text];
-                if (mode_text)
-                    NuStrCat(text[0], mode_text);
-                else
-                    NuStrCat(text[0], "?");
-                if (area && Game_LevelSave && area->levels[0] != -1) {
-                    const i32 level = area->levels[0];
-                    if ((reinterpret_cast<LEVELSAVE_s *>(Game_LevelSave)[level].arcade_flags &
-                         (1u << (ArcadeItem[ARCADEITEM_MODE].value & 31))) != 0)
-                        NuStrCat(text[0], " ~2$");
-                    if ((reinterpret_cast<LEVELSAVE_s *>(Game_LevelSave)[level].arcade_flags & 7) == 7) {
-                        const f32 scale = NU_SIN_LUT(static_cast<i32>(alpha * 16384.0f)) * PANEL_REDBRICKSCALE;
-                        const i32 rotation =
-                            static_cast<u16>((NuFmod(GlobalTimer.time_elapsed, 4.0f) * 0.25f) * 65536.0f);
-                        const u16 tilt = static_cast<i32>(1820.0f * NU_SIN_LUT(rotation * 2)) - 0x1555;
-                        DrawPanel3DObjectNoAlpha(0.0f, y + 0.35f, 1.0f, scale, scale, scale, tilt, rotation, 0,
-                                                 &WORLD->lev_objs[211].special, 2);
-                    }
-                }
-            } else if (i == 2) {
-                if (*ArcadeLevel[ArcadeItem[ARCADEITEM_LEVEL].value].area == NULL)
-                    opacity = full_opacity / 3;
-            } else {
-                if (text[0][0])
-                    NuStrCat(text[0], ": ");
-                area = *ArcadeLevel[ArcadeItem[ARCADEITEM_LEVEL].value].area;
-                if (area && area->name_id != 0 && TTab[area->name_id])
-                    NuStrCat(text[0], TTab[area->name_id]);
-                else
-                    NuStrCat(text[0], "?");
-            }
-            i32 red, green, blue;
-            if (selected && i == hub_bonusmode && TestForController()) {
-                Hub_MenuFlashColour(&red, &green, &blue);
-            } else {
-                Hub_MenuEntryColour(&red, &green, &blue);
-            }
-
-            smarttextex_drawmessagebox = 1;
-            SmartTextEx(text[0], 0.0f, y, 1.0f, 0.7f, 0.7f, 0.7f, 0, static_cast<u8>(red), static_cast<u8>(green),
-                        static_cast<u8>(blue), 1.7f, 1, 0, 0, opacity);
-            GameMenu[menu_level].item_x[i] = 0.0f;
-            GameMenu[menu_level].item_y[i] = y;
-            GameMenu[menu_level].item_width[i] = text3d_width;
-            GameMenu[menu_level].item_height[i] = text3d_height;
-            GameMenu[menu_level].item_column[i] = 0;
-            GameMenu[menu_level].item_row[i] = i;
-
-            y -= 0.175f;
-        }
-    } else {
+    if (!bonusmodearcade) {
+        const i32 menu_level = GameMenuLevel;
         const i32 area = hub_new_level != -1 ? LDataList[hub_new_level].area_index : -1;
         if (area != -1 && (ADataList[area].flags & 0x100) != 0) {
-            i32 count;
-            if (hub_bonusepisode != -1) {
-                NuStrCpy(text[0], TTab[tSUPERSTORY]);
-                NuStrCpy(text[1], TTab[tCHARACTERBONUS]);
-                NuStrCpy(text[2], TTab[tVEHICLEBONUS]);
-                const i32 character_area = Episode_FindAreaFromFlags(&EDataList[hub_bonusepisode], 5, 4);
-                const i32 vehicle_area = Episode_FindAreaFromFlags(&EDataList[hub_bonusepisode], 5, 5);
-                if (character_area != -1 && ADataList[character_area].name_id != -1 &&
-                    TTab[ADataList[character_area].name_id]) {
-                    const i32 name = ADataList[character_area].name_id;
-                    NuStrCat(text[1], " (");
-                    NuStrCat(text[1], TTab[name]);
-                    NuStrCat(text[1], ")");
-                }
-                if (vehicle_area != -1 && ADataList[vehicle_area].name_id != -1 &&
-                    TTab[ADataList[vehicle_area].name_id]) {
-                    const i32 name = ADataList[vehicle_area].name_id;
-                    NuStrCat(text[2], " (");
-                    NuStrCat(text[2], TTab[name]);
-                    NuStrCat(text[2], ")");
-                }
-                count = 3;
-            } else {
-                NuStrCpy(text[0], TTab[hub_bonusarea != -1 ? ADataList[hub_bonusarea].name_id : -1]);
-                count = 1;
-            }
+            const i32 count = Hub_GetBonusModeText(text);
             f32 y = (count - 1) * 0.1f + 0.125f;
             const i32 full_opacity = static_cast<i32>(alpha * 128.0f);
             for (i32 i = 0; i < count; ++i) {
@@ -824,6 +833,8 @@ static void Hub_DrawBonusModeMenu(int selected, float alpha) {
                 y -= 0.2f;
             }
         }
+    } else {
+        Hub_DrawArcadeModeMenu(selected, alpha);
     }
 }
 
@@ -3692,9 +3703,7 @@ void MenuUpdateSelectMode(MENU_s *) {
     Hub_UpdateSelectMode();
 }
 
-void MenuDrawSelectMode(MENU_s *) {
-    if (MenuStopDraw)
-        return;
+static void Hub_DrawSelectModeScreen() {
     if (selectmodemode >= 1 && selectmodemode <= 3 && FadeSys.fade > 0.0f)
         return;
     if (selectmodemode == 4 && pFadeInfo->fade > 0.0f)
@@ -3733,6 +3742,12 @@ void MenuDrawSelectMode(MENU_s *) {
     if (selectmodemode == 0 && alpha == 1.0f)
         DrawPlayerIconPrompts(MenuPacket.active_player[0], tSELECT, 1.0f, -1, tBACK, -1, tSELECTING,
                               MenuPacket.active_player[1], tSELECT, 1.0f, -1, tBACK, -1, tSELECTING);
+}
+
+void MenuDrawSelectMode(MENU_s *) {
+    if (MenuStopDraw)
+        return;
+    Hub_DrawSelectModeScreen();
 }
 
 void MenuInitBonusMode(MENU_s *) {

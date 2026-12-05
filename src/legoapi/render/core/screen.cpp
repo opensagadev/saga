@@ -183,6 +183,9 @@ i32 FinishLoop_On = 1;
 
 f32 backdrop_bot_b = 24.0f;
 
+f32 CameraZoom = 1.0f;
+i32 clear_screen_onstill = 1;
+
 static f32 backdrop_top_tr = 0.0f;
 static f32 backdrop_top_tg = 0.0f;
 static f32 backdrop_top_tb = 0.0f;
