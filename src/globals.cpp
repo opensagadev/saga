@@ -23,12 +23,6 @@ char *ASCII_RIGHT = const_cast<char *>(">");
 char *ASCII_LEFT = const_cast<char *>("<");
 char *ASCII_DOWN = const_cast<char *>("\xc2\xa3");
 
-// ------------------------------------------------------------------------
-// Frame rate & timestep
-// ------------------------------------------------------------------------
-extern "C" {
-}
-USING_EXTRA_ACTIONS_FN UsingExtraActionsFn = NULL;
 
 // ------------------------------------------------------------------------
 // Bonus / arcade / challenge mode
@@ -529,7 +523,6 @@ extern i32 from_save_and_exit;
 // ------------------------------------------------------------------------
 i32 BURNOUTON = 1;
 i32 clear_screen_onstill = 1;
-i32 JointRotation_On = 1;
 i32 nurndr_tritot_this_frame = 0;
 
 u64 _0xffffffffffffffff = ~static_cast<u64>(0);
