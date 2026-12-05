@@ -4306,7 +4306,9 @@ i32 AvailableToPlayer(u32 character_flags, i32 weapon_action, i32 context, i32 r
     if (FreePlay != 0) {
         for (i32 index = 0; index < apicharsys->character_count; ++index) {
             i32 model = apicharsys->playermodelids[index];
-            if (model == -1 || FreePlay == 0 || !apicharsys->models[model].used_in_area ||
+            if (model == -1)
+                continue;
+            if (FreePlay == 0 || !apicharsys->models[model].used_in_area ||
                 !((Game_CharacterSave != NULL && (Game_CharacterSave[index] & 1) != 0) ||
                   (static_cast<i32>(GCDataList[index].flags_090) < 0 && Cheats_CheckFlags(0x100) != 0)))
                 continue;
