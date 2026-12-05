@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.078735,
+    "fuzzy_match_percent": 88.078766,
     "total_code": "4722419",
     "matched_code": "832469",
     "matched_code_percent": 17.62802,
@@ -19797,6 +19797,14 @@
           "match_percent": 99.35294
         },
         {
+          "name": "_ZN31ClickToPressStartGestureTracker7OnClickER12GameObject_sR11TouchHolder",
+          "demangled_name": "ClickToPressStartGestureTracker::OnClick(GameObject_s&, TouchHolder&)",
+          "address": 4565376,
+          "offset": 3675408,
+          "size": 43,
+          "match_percent": 100.0
+        },
+        {
           "name": "_ZN11MechSystems5ResetEP14ThingResetData",
           "demangled_name": "MechSystems::Reset(ThingResetData*)",
           "address": 4565424,
@@ -20209,54 +20217,6 @@
           "offset": 26560,
           "size": 113,
           "match_percent": 99.47619
-        },
-        {
-          "name": "_ZN28MechInputTouchGestureTracker6OnDownER12GameObject_sR11TouchHolder",
-          "demangled_name": "MechInputTouchGestureTracker::OnDown(GameObject_s&, TouchHolder&)",
-          "address": 4529280,
-          "offset": 3639312,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN28MechInputTouchGestureTracker9OnReleaseER12GameObject_sR11TouchHolder",
-          "demangled_name": "MechInputTouchGestureTracker::OnRelease(GameObject_s&, TouchHolder&)",
-          "address": 4529296,
-          "offset": 3639328,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN28MechInputTouchGestureTracker7OnClickER12GameObject_sR11TouchHolder",
-          "demangled_name": "MechInputTouchGestureTracker::OnClick(GameObject_s&, TouchHolder&)",
-          "address": 4529312,
-          "offset": 3639344,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN28MechInputTouchGestureTracker13OnDoubleClickER12GameObject_sR11TouchHolder",
-          "demangled_name": "MechInputTouchGestureTracker::OnDoubleClick(GameObject_s&, TouchHolder&)",
-          "address": 4529328,
-          "offset": 3639360,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN28MechInputTouchGestureTracker6OnHoldER12GameObject_sR11TouchHolder",
-          "demangled_name": "MechInputTouchGestureTracker::OnHold(GameObject_s&, TouchHolder&)",
-          "address": 4529344,
-          "offset": 3639376,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN28MechInputTouchGestureTracker7OnSwipeER12GameObject_sR11TouchHolderi",
-          "demangled_name": "MechInputTouchGestureTracker::OnSwipe(GameObject_s&, TouchHolder&, int)",
-          "address": 4529360,
-          "offset": 3639392,
-          "size": 9,
-          "match_percent": 100.0
         },
         {
           "name": "_ZN11MechTouchUI9OnReleaseER12GameObject_sR11TouchHolder",
@@ -20763,43 +20723,11 @@
           "match_percent": 91.09222
         },
         {
-          "name": "_ZN18MechTouchUIElement7ProcessEf",
-          "demangled_name": "MechTouchUIElement::Process(float)",
-          "address": 4563984,
-          "offset": 3674016,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN18MechTouchUIElement6RenderEv",
-          "demangled_name": "MechTouchUIElement::Render()",
-          "address": 4564000,
-          "offset": 3674032,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
           "name": "_ZN23MechTouchUIPlayerButtonD0Ev",
           "demangled_name": "MechTouchUIPlayerButton::~MechTouchUIPlayerButton()",
           "address": 4564016,
           "offset": 3674048,
           "size": 134,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN18MechTouchUIElementD1Ev",
-          "demangled_name": "MechTouchUIElement::~MechTouchUIElement()",
-          "address": 4564160,
-          "offset": 3674192,
-          "size": 114,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN18MechTouchUIElementD2Ev",
-          "demangled_name": "MechTouchUIElement::~MechTouchUIElement()",
-          "address": 4564160,
-          "offset": 3674192,
-          "size": 114,
           "match_percent": 100.0
         },
         {
@@ -20835,14 +20763,6 @@
           "match_percent": 100.0
         },
         {
-          "name": "_ZN18MechTouchUIElementD0Ev",
-          "demangled_name": "MechTouchUIElement::~MechTouchUIElement()",
-          "address": 4564816,
-          "offset": 3674848,
-          "size": 134,
-          "match_percent": 100.0
-        },
-        {
           "name": "_ZN19MechTouchUICharIconD1Ev",
           "demangled_name": "MechTouchUICharIcon::~MechTouchUICharIcon()",
           "address": 4564960,
@@ -20872,14 +20792,6 @@
           "address": 4565232,
           "offset": 3675264,
           "size": 134,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN31ClickToPressStartGestureTracker7OnClickER12GameObject_sR11TouchHolder",
-          "demangled_name": "ClickToPressStartGestureTracker::OnClick(GameObject_s&, TouchHolder&)",
-          "address": 4565376,
-          "offset": 3675408,
-          "size": 43,
           "match_percent": 100.0
         }
       ]
@@ -62880,6 +62792,46 @@
           "match_percent": 99.35294
         },
         {
+          "name": "_ZN16GameThingManagerD1Ev",
+          "demangled_name": "GameThingManager::~GameThingManager()",
+          "address": 5147264,
+          "offset": 4257296,
+          "size": 41,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN16GameThingManagerD2Ev",
+          "demangled_name": "GameThingManager::~GameThingManager()",
+          "address": 5147264,
+          "offset": 4257296,
+          "size": 41,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN16GameThingManagerD0Ev",
+          "demangled_name": "GameThingManager::~GameThingManager()",
+          "address": 5147312,
+          "offset": 4257344,
+          "size": 74,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN16GameThingManagerC1Ei",
+          "demangled_name": "GameThingManager::GameThingManager(int)",
+          "address": 5147392,
+          "offset": 4257424,
+          "size": 75,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN16GameThingManagerC2Ei",
+          "demangled_name": "GameThingManager::GameThingManager(int)",
+          "address": 5147392,
+          "offset": 4257424,
+          "size": 75,
+          "match_percent": 100.0
+        },
+        {
           "name": "_Z18CreateThingManagerv",
           "demangled_name": "CreateThingManager()",
           "address": 5147472,
@@ -63919,46 +63871,6 @@
           "offset": 4255760,
           "size": 1526,
           "match_percent": 52.908516
-        },
-        {
-          "name": "_ZN16GameThingManagerD1Ev",
-          "demangled_name": "GameThingManager::~GameThingManager()",
-          "address": 5147264,
-          "offset": 4257296,
-          "size": 41,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN16GameThingManagerD2Ev",
-          "demangled_name": "GameThingManager::~GameThingManager()",
-          "address": 5147264,
-          "offset": 4257296,
-          "size": 41,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN16GameThingManagerD0Ev",
-          "demangled_name": "GameThingManager::~GameThingManager()",
-          "address": 5147312,
-          "offset": 4257344,
-          "size": 74,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN16GameThingManagerC1Ei",
-          "demangled_name": "GameThingManager::GameThingManager(int)",
-          "address": 5147392,
-          "offset": 4257424,
-          "size": 75,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN16GameThingManagerC2Ei",
-          "demangled_name": "GameThingManager::GameThingManager(int)",
-          "address": 5147392,
-          "offset": 4257424,
-          "size": 75,
-          "match_percent": 100.0
         }
       ]
     },
@@ -80281,6 +80193,38 @@
           "address": 5240240,
           "offset": 4350272,
           "size": 51,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZNK4Fade11GetFadeTypeEv",
+          "demangled_name": "Fade::GetFadeType() const",
+          "address": 5240304,
+          "offset": 4350336,
+          "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZNK8FadeWipe11GetFadeTypeEv",
+          "demangled_name": "FadeWipe::GetFadeType() const",
+          "address": 5240320,
+          "offset": 4350352,
+          "size": 12,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZNK13FadeStillWipe11GetFadeTypeEv",
+          "demangled_name": "FadeStillWipe::GetFadeType() const",
+          "address": 5240336,
+          "offset": 4350368,
+          "size": 12,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZNK9FadeStill11GetFadeTypeEv",
+          "demangled_name": "FadeStill::GetFadeType() const",
+          "address": 5240352,
+          "offset": 4350384,
+          "size": 12,
           "match_percent": 100.0
         }
       ]
@@ -118687,7 +118631,7 @@
           "address": 3312832,
           "offset": 2422864,
           "size": 5626,
-          "match_percent": 98.71811
+          "match_percent": 98.733536
         },
         {
           "name": "_ZN12NuSoundVoice12RemoveEffectEP13NuSoundEffect",
@@ -118767,7 +118711,7 @@
           "address": 3319872,
           "offset": 2429904,
           "size": 158,
-          "match_percent": 44.8
+          "match_percent": 45.072727
         },
         {
           "name": "_ZN12NuSoundVoice4PlayEv",
@@ -119000,68 +118944,12 @@
           "match_percent": 69.81035
         },
         {
-          "name": "_ZN14NuSoundWeakPtrI21NuSoundBufferCallbackE5ClearEv",
-          "demangled_name": "NuSoundWeakPtr<NuSoundBufferCallback>::Clear()",
-          "address": 3276528,
-          "offset": 2386560,
-          "size": 16,
-          "match_percent": 100.0
-        },
-        {
           "name": "_ZN14NuSoundWeakPtrI21NuSoundBufferCallbackE3SetEPS0_",
           "demangled_name": "NuSoundWeakPtr<NuSoundBufferCallback>::Set(NuSoundBufferCallback*)",
           "address": 3276544,
           "offset": 2386576,
           "size": 331,
           "match_percent": 90.568184
-        },
-        {
-          "name": "_ZN14NuSoundWeakPtrI21NuSoundBufferCallbackED1Ev",
-          "demangled_name": "NuSoundWeakPtr<NuSoundBufferCallback>::~NuSoundWeakPtr()",
-          "address": 3276880,
-          "offset": 2386912,
-          "size": 202,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN14NuSoundWeakPtrI21NuSoundBufferCallbackED2Ev",
-          "demangled_name": "NuSoundWeakPtr<NuSoundBufferCallback>::~NuSoundWeakPtr()",
-          "address": 3276880,
-          "offset": 2386912,
-          "size": 202,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN14NuSoundWeakPtrI21NuSoundBufferCallbackED0Ev",
-          "demangled_name": "NuSoundWeakPtr<NuSoundBufferCallback>::~NuSoundWeakPtr()",
-          "address": 3277088,
-          "offset": 2387120,
-          "size": 210,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN17NuSoundWeakPtrObjI21NuSoundBufferCallbackED1Ev",
-          "demangled_name": "NuSoundWeakPtrObj<NuSoundBufferCallback>::~NuSoundWeakPtrObj()",
-          "address": 3320864,
-          "offset": 2430896,
-          "size": 469,
-          "match_percent": 72.67376
-        },
-        {
-          "name": "_ZN17NuSoundWeakPtrObjI21NuSoundBufferCallbackED2Ev",
-          "demangled_name": "NuSoundWeakPtrObj<NuSoundBufferCallback>::~NuSoundWeakPtrObj()",
-          "address": 3320864,
-          "offset": 2430896,
-          "size": 469,
-          "match_percent": 72.67376
-        },
-        {
-          "name": "_ZN17NuSoundWeakPtrObjI21NuSoundBufferCallbackED0Ev",
-          "demangled_name": "NuSoundWeakPtrObj<NuSoundBufferCallback>::~NuSoundWeakPtrObj()",
-          "address": 3321344,
-          "offset": 2431376,
-          "size": 56,
-          "match_percent": 100.0
         }
       ]
     },
@@ -122794,8 +122682,7 @@
         "nu2api/nusound/nusound_decoder_ogg.cpp.o",
         "nu2api/nusound/nusound_streamer.cpp.o",
         "nu2api/nusound/nusound_voice.cpp.o",
-        "nu2api/nusound/nusound_voice_android.cpp.o",
-        "nu2api/nusound/nusound_weakptr.cpp.o"
+        "nu2api/nusound/nusound_voice_android.cpp.o"
       ]
     },
     {
@@ -122811,8 +122698,7 @@
         "nu2api/nusound/nusound_decoder_ogg.cpp.o",
         "nu2api/nusound/nusound_streamer.cpp.o",
         "nu2api/nusound/nusound_voice.cpp.o",
-        "nu2api/nusound/nusound_voice_android.cpp.o",
-        "nu2api/nusound/nusound_weakptr.cpp.o"
+        "nu2api/nusound/nusound_voice_android.cpp.o"
       ]
     },
     {
@@ -122828,8 +122714,7 @@
         "nu2api/nusound/nusound_decoder_ogg.cpp.o",
         "nu2api/nusound/nusound_streamer.cpp.o",
         "nu2api/nusound/nusound_voice.cpp.o",
-        "nu2api/nusound/nusound_voice_android.cpp.o",
-        "nu2api/nusound/nusound_weakptr.cpp.o"
+        "nu2api/nusound/nusound_voice_android.cpp.o"
       ]
     },
     {
@@ -123547,6 +123432,66 @@
       ]
     },
     {
+      "name": "_ZN14NuSoundWeakPtrI21NuSoundBufferCallbackE5ClearEv",
+      "demangled_name": "NuSoundWeakPtr<NuSoundBufferCallback>::Clear()",
+      "address": 3276528,
+      "offset": 2386560,
+      "size": 16,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound_decoder.cpp.o",
+        "nu2api/nusound/nusound_decoder_ogg.cpp.o",
+        "nu2api/nusound/nusound_streamer.cpp.o",
+        "nu2api/nusound/nusound_voice.cpp.o",
+        "nu2api/nusound/nusound_voice_android.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN14NuSoundWeakPtrI21NuSoundBufferCallbackED1Ev",
+      "demangled_name": "NuSoundWeakPtr<NuSoundBufferCallback>::~NuSoundWeakPtr()",
+      "address": 3276880,
+      "offset": 2386912,
+      "size": 202,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound_decoder.cpp.o",
+        "nu2api/nusound/nusound_decoder_ogg.cpp.o",
+        "nu2api/nusound/nusound_streamer.cpp.o",
+        "nu2api/nusound/nusound_voice.cpp.o",
+        "nu2api/nusound/nusound_voice_android.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN14NuSoundWeakPtrI21NuSoundBufferCallbackED2Ev",
+      "demangled_name": "NuSoundWeakPtr<NuSoundBufferCallback>::~NuSoundWeakPtr()",
+      "address": 3276880,
+      "offset": 2386912,
+      "size": 202,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound_decoder.cpp.o",
+        "nu2api/nusound/nusound_decoder_ogg.cpp.o",
+        "nu2api/nusound/nusound_streamer.cpp.o",
+        "nu2api/nusound/nusound_voice.cpp.o",
+        "nu2api/nusound/nusound_voice_android.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN14NuSoundWeakPtrI21NuSoundBufferCallbackED0Ev",
+      "demangled_name": "NuSoundWeakPtr<NuSoundBufferCallback>::~NuSoundWeakPtr()",
+      "address": 3277088,
+      "offset": 2387120,
+      "size": 210,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound_decoder.cpp.o",
+        "nu2api/nusound/nusound_decoder_ogg.cpp.o",
+        "nu2api/nusound/nusound_streamer.cpp.o",
+        "nu2api/nusound/nusound_voice.cpp.o",
+        "nu2api/nusound/nusound_voice_android.cpp.o"
+      ]
+    },
+    {
       "name": "_ZN13NuSoundSource16GetMaxBufferSizeEv",
       "demangled_name": "NuSoundSource::GetMaxBufferSize()",
       "address": 3294896,
@@ -123581,6 +123526,42 @@
       "candidate_units": [
         "nu2api/nusound/nusound_sample.cpp.o",
         "nu2api/nusound/nusound_streamer.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN17NuSoundWeakPtrObjI21NuSoundBufferCallbackED1Ev",
+      "demangled_name": "NuSoundWeakPtrObj<NuSoundBufferCallback>::~NuSoundWeakPtrObj()",
+      "address": 3320864,
+      "offset": 2430896,
+      "size": 469,
+      "match_percent": 72.67376,
+      "candidate_units": [
+        "nu2api/nusound/nusound_decoder_ogg.cpp.o",
+        "nu2api/nusound/nusound_voice.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN17NuSoundWeakPtrObjI21NuSoundBufferCallbackED2Ev",
+      "demangled_name": "NuSoundWeakPtrObj<NuSoundBufferCallback>::~NuSoundWeakPtrObj()",
+      "address": 3320864,
+      "offset": 2430896,
+      "size": 469,
+      "match_percent": 72.67376,
+      "candidate_units": [
+        "nu2api/nusound/nusound_decoder_ogg.cpp.o",
+        "nu2api/nusound/nusound_voice.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN17NuSoundWeakPtrObjI21NuSoundBufferCallbackED0Ev",
+      "demangled_name": "NuSoundWeakPtrObj<NuSoundBufferCallback>::~NuSoundWeakPtrObj()",
+      "address": 3321344,
+      "offset": 2431376,
+      "size": 56,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound_decoder_ogg.cpp.o",
+        "nu2api/nusound/nusound_voice.cpp.o"
       ]
     },
     {
@@ -124445,6 +124426,167 @@
       ]
     },
     {
+      "name": "_ZN28MechInputTouchGestureTracker6OnDownER12GameObject_sR11TouchHolder",
+      "demangled_name": "MechInputTouchGestureTracker::OnDown(GameObject_s&, TouchHolder&)",
+      "address": 4529280,
+      "offset": 3639312,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "MechInputTouch/MechInputTouchBonusCavalryController.cpp.o",
+        "MechInputTouch/MechInputTouchDeathStarTurretController.cpp.o",
+        "MechInputTouch/MechInputTouchGestureBasedController.cpp.o",
+        "MechInputTouch/MechInputTouchMenuController.cpp.o",
+        "MechInputTouch/MechInputTouchPodraceController.cpp.o",
+        "MechInputTouch/MechInputTouchSpeederChaseBikeController.cpp.o",
+        "MechInputTouch/MechInputTouchVirtualConsoleController.cpp.o",
+        "MechInputTouch/MechSystems.cpp.o",
+        "MechInputTouch/MechTouchUIElements.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN28MechInputTouchGestureTracker9OnReleaseER12GameObject_sR11TouchHolder",
+      "demangled_name": "MechInputTouchGestureTracker::OnRelease(GameObject_s&, TouchHolder&)",
+      "address": 4529296,
+      "offset": 3639328,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "MechInputTouch/MechInputTouchBonusCavalryController.cpp.o",
+        "MechInputTouch/MechInputTouchDeathStarTurretController.cpp.o",
+        "MechInputTouch/MechInputTouchGestureBasedController.cpp.o",
+        "MechInputTouch/MechInputTouchMenuController.cpp.o",
+        "MechInputTouch/MechInputTouchPodraceController.cpp.o",
+        "MechInputTouch/MechInputTouchSpeederChaseBikeController.cpp.o",
+        "MechInputTouch/MechInputTouchVirtualConsoleController.cpp.o",
+        "MechInputTouch/MechSystems.cpp.o",
+        "MechInputTouch/MechTouchUIElements.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN28MechInputTouchGestureTracker7OnClickER12GameObject_sR11TouchHolder",
+      "demangled_name": "MechInputTouchGestureTracker::OnClick(GameObject_s&, TouchHolder&)",
+      "address": 4529312,
+      "offset": 3639344,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "MechInputTouch/MechInputTouchBonusCavalryController.cpp.o",
+        "MechInputTouch/MechInputTouchDeathStarTurretController.cpp.o",
+        "MechInputTouch/MechInputTouchGestureBasedController.cpp.o",
+        "MechInputTouch/MechInputTouchMenuController.cpp.o",
+        "MechInputTouch/MechInputTouchPodraceController.cpp.o",
+        "MechInputTouch/MechInputTouchSpeederChaseBikeController.cpp.o",
+        "MechInputTouch/MechInputTouchVirtualConsoleController.cpp.o",
+        "MechInputTouch/MechTouchUIElements.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN28MechInputTouchGestureTracker13OnDoubleClickER12GameObject_sR11TouchHolder",
+      "demangled_name": "MechInputTouchGestureTracker::OnDoubleClick(GameObject_s&, TouchHolder&)",
+      "address": 4529328,
+      "offset": 3639360,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "MechInputTouch/MechInputTouchBonusCavalryController.cpp.o",
+        "MechInputTouch/MechInputTouchDeathStarTurretController.cpp.o",
+        "MechInputTouch/MechInputTouchGestureBasedController.cpp.o",
+        "MechInputTouch/MechInputTouchMenuController.cpp.o",
+        "MechInputTouch/MechInputTouchPodraceController.cpp.o",
+        "MechInputTouch/MechInputTouchSpeederChaseBikeController.cpp.o",
+        "MechInputTouch/MechInputTouchVirtualConsoleController.cpp.o",
+        "MechInputTouch/MechSystems.cpp.o",
+        "MechInputTouch/MechTouchUIElements.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN28MechInputTouchGestureTracker6OnHoldER12GameObject_sR11TouchHolder",
+      "demangled_name": "MechInputTouchGestureTracker::OnHold(GameObject_s&, TouchHolder&)",
+      "address": 4529344,
+      "offset": 3639376,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "MechInputTouch/MechInputTouchBonusCavalryController.cpp.o",
+        "MechInputTouch/MechInputTouchDeathStarTurretController.cpp.o",
+        "MechInputTouch/MechInputTouchGestureBasedController.cpp.o",
+        "MechInputTouch/MechInputTouchMenuController.cpp.o",
+        "MechInputTouch/MechInputTouchPodraceController.cpp.o",
+        "MechInputTouch/MechInputTouchSpeederChaseBikeController.cpp.o",
+        "MechInputTouch/MechInputTouchVirtualConsoleController.cpp.o",
+        "MechInputTouch/MechSystems.cpp.o",
+        "MechInputTouch/MechTouchUIElements.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN28MechInputTouchGestureTracker7OnSwipeER12GameObject_sR11TouchHolderi",
+      "demangled_name": "MechInputTouchGestureTracker::OnSwipe(GameObject_s&, TouchHolder&, int)",
+      "address": 4529360,
+      "offset": 3639392,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "MechInputTouch/MechInputTouchBonusCavalryController.cpp.o",
+        "MechInputTouch/MechInputTouchDeathStarTurretController.cpp.o",
+        "MechInputTouch/MechInputTouchGestureBasedController.cpp.o",
+        "MechInputTouch/MechInputTouchMenuController.cpp.o",
+        "MechInputTouch/MechInputTouchPodraceController.cpp.o",
+        "MechInputTouch/MechInputTouchSpeederChaseBikeController.cpp.o",
+        "MechInputTouch/MechInputTouchVirtualConsoleController.cpp.o",
+        "MechInputTouch/MechSystems.cpp.o",
+        "MechInputTouch/MechTouchUIElements.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN18MechTouchUIElement7ProcessEf",
+      "demangled_name": "MechTouchUIElement::Process(float)",
+      "address": 4563984,
+      "offset": 3674016,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "MechInputTouch/MechSystems.cpp.o",
+        "MechInputTouch/MechTouchUIElements.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN18MechTouchUIElement6RenderEv",
+      "demangled_name": "MechTouchUIElement::Render()",
+      "address": 4564000,
+      "offset": 3674032,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "MechInputTouch/MechSystems.cpp.o",
+        "MechInputTouch/MechTouchUIElements.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN18MechTouchUIElementD1Ev",
+      "demangled_name": "MechTouchUIElement::~MechTouchUIElement()",
+      "address": 4564160,
+      "offset": 3674192,
+      "size": 114,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "MechInputTouch/MechSystems.cpp.o",
+        "MechInputTouch/MechTouchUIElements.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN18MechTouchUIElementD2Ev",
+      "demangled_name": "MechTouchUIElement::~MechTouchUIElement()",
+      "address": 4564160,
+      "offset": 3674192,
+      "size": 114,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "MechInputTouch/MechSystems.cpp.o",
+        "MechInputTouch/MechTouchUIElements.cpp.o"
+      ]
+    },
+    {
       "name": "_ZN9NuMechPtrI18MechTouchUIElementLi4EE11ManagedBaseD1Ev",
       "demangled_name": "NuMechPtr<MechTouchUIElement, 4>::ManagedBase::~ManagedBase()",
       "address": 4564288,
@@ -124481,6 +124623,18 @@
       ]
     },
     {
+      "name": "_ZN18MechTouchUIElementD0Ev",
+      "demangled_name": "MechTouchUIElement::~MechTouchUIElement()",
+      "address": 4564816,
+      "offset": 3674848,
+      "size": 134,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "MechInputTouch/MechSystems.cpp.o",
+        "MechInputTouch/MechTouchUIElements.cpp.o"
+      ]
+    },
+    {
       "name": "_ZN8FadeBaseD1Ev",
       "demangled_name": "FadeBase::~FadeBase()",
       "address": 4773168,
@@ -124488,7 +124642,6 @@
       "size": 29,
       "match_percent": 100.0,
       "candidate_units": [
-        "legoapi/menus/core/hint.cpp.o",
         "legoapi/render/core/screen.cpp.o",
         "legoapi/render/light/fade.cpp.o"
       ]
@@ -124501,7 +124654,6 @@
       "size": 29,
       "match_percent": 100.0,
       "candidate_units": [
-        "legoapi/menus/core/hint.cpp.o",
         "legoapi/render/core/screen.cpp.o",
         "legoapi/render/light/fade.cpp.o"
       ]
@@ -124514,7 +124666,6 @@
       "size": 29,
       "match_percent": 100.0,
       "candidate_units": [
-        "legoapi/menus/core/hint.cpp.o",
         "legoapi/render/core/screen.cpp.o",
         "legoapi/render/light/fade.cpp.o"
       ]
@@ -124527,7 +124678,6 @@
       "size": 29,
       "match_percent": 100.0,
       "candidate_units": [
-        "legoapi/menus/core/hint.cpp.o",
         "legoapi/render/core/screen.cpp.o",
         "legoapi/render/light/fade.cpp.o"
       ]
@@ -124540,7 +124690,6 @@
       "size": 29,
       "match_percent": 100.0,
       "candidate_units": [
-        "legoapi/menus/core/hint.cpp.o",
         "legoapi/render/core/screen.cpp.o",
         "legoapi/render/light/fade.cpp.o"
       ]
@@ -124553,7 +124702,6 @@
       "size": 29,
       "match_percent": 100.0,
       "candidate_units": [
-        "legoapi/menus/core/hint.cpp.o",
         "legoapi/render/core/screen.cpp.o",
         "legoapi/render/light/fade.cpp.o"
       ]
@@ -124566,7 +124714,6 @@
       "size": 29,
       "match_percent": 100.0,
       "candidate_units": [
-        "legoapi/menus/core/hint.cpp.o",
         "legoapi/render/core/screen.cpp.o",
         "legoapi/render/light/fade.cpp.o"
       ]
@@ -124579,7 +124726,6 @@
       "size": 29,
       "match_percent": 100.0,
       "candidate_units": [
-        "legoapi/menus/core/hint.cpp.o",
         "legoapi/render/core/screen.cpp.o",
         "legoapi/render/light/fade.cpp.o"
       ]
@@ -124592,7 +124738,6 @@
       "size": 29,
       "match_percent": 100.0,
       "candidate_units": [
-        "legoapi/menus/core/hint.cpp.o",
         "legoapi/render/core/screen.cpp.o",
         "legoapi/render/light/fade.cpp.o"
       ]
@@ -124605,7 +124750,6 @@
       "size": 29,
       "match_percent": 100.0,
       "candidate_units": [
-        "legoapi/menus/core/hint.cpp.o",
         "legoapi/render/core/screen.cpp.o",
         "legoapi/render/light/fade.cpp.o"
       ]
@@ -124618,7 +124762,6 @@
       "size": 45,
       "match_percent": 100.0,
       "candidate_units": [
-        "legoapi/menus/core/hint.cpp.o",
         "legoapi/render/core/screen.cpp.o",
         "legoapi/render/light/fade.cpp.o"
       ]
@@ -124631,7 +124774,6 @@
       "size": 45,
       "match_percent": 100.0,
       "candidate_units": [
-        "legoapi/menus/core/hint.cpp.o",
         "legoapi/render/core/screen.cpp.o",
         "legoapi/render/light/fade.cpp.o"
       ]
@@ -124644,7 +124786,6 @@
       "size": 45,
       "match_percent": 100.0,
       "candidate_units": [
-        "legoapi/menus/core/hint.cpp.o",
         "legoapi/render/core/screen.cpp.o",
         "legoapi/render/light/fade.cpp.o"
       ]
@@ -124657,7 +124798,6 @@
       "size": 45,
       "match_percent": 100.0,
       "candidate_units": [
-        "legoapi/menus/core/hint.cpp.o",
         "legoapi/render/core/screen.cpp.o",
         "legoapi/render/light/fade.cpp.o"
       ]
@@ -124670,59 +124810,6 @@
       "size": 45,
       "match_percent": 100.0,
       "candidate_units": [
-        "legoapi/menus/core/hint.cpp.o",
-        "legoapi/render/core/screen.cpp.o",
-        "legoapi/render/light/fade.cpp.o"
-      ]
-    },
-    {
-      "name": "_ZNK4Fade11GetFadeTypeEv",
-      "demangled_name": "Fade::GetFadeType() const",
-      "address": 5240304,
-      "offset": 4350336,
-      "size": 9,
-      "match_percent": 100.0,
-      "candidate_units": [
-        "legoapi/menus/core/hint.cpp.o",
-        "legoapi/render/core/screen.cpp.o",
-        "legoapi/render/light/fade.cpp.o"
-      ]
-    },
-    {
-      "name": "_ZNK8FadeWipe11GetFadeTypeEv",
-      "demangled_name": "FadeWipe::GetFadeType() const",
-      "address": 5240320,
-      "offset": 4350352,
-      "size": 12,
-      "match_percent": 100.0,
-      "candidate_units": [
-        "legoapi/menus/core/hint.cpp.o",
-        "legoapi/render/core/screen.cpp.o",
-        "legoapi/render/light/fade.cpp.o"
-      ]
-    },
-    {
-      "name": "_ZNK13FadeStillWipe11GetFadeTypeEv",
-      "demangled_name": "FadeStillWipe::GetFadeType() const",
-      "address": 5240336,
-      "offset": 4350368,
-      "size": 12,
-      "match_percent": 100.0,
-      "candidate_units": [
-        "legoapi/menus/core/hint.cpp.o",
-        "legoapi/render/core/screen.cpp.o",
-        "legoapi/render/light/fade.cpp.o"
-      ]
-    },
-    {
-      "name": "_ZNK9FadeStill11GetFadeTypeEv",
-      "demangled_name": "FadeStill::GetFadeType() const",
-      "address": 5240352,
-      "offset": 4350384,
-      "size": 12,
-      "match_percent": 100.0,
-      "candidate_units": [
-        "legoapi/menus/core/hint.cpp.o",
         "legoapi/render/core/screen.cpp.o",
         "legoapi/render/light/fade.cpp.o"
       ]
@@ -128285,8 +128372,8 @@
   "summary": {
     "bazel_units": 340,
     "functions": 13454,
-    "assigned_functions": 12795,
-    "ambiguous_functions": 267,
+    "assigned_functions": 12781,
+    "ambiguous_functions": 281,
     "unassigned_functions": 392
   }
 }
