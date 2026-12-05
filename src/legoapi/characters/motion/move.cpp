@@ -6707,10 +6707,8 @@ void FindForcePushTarget(GameObject_s *object, i32 activate, i32 target_filter) 
                                                   ? 0x2b
                                                   : (best->apiobj.character_model->model_data_b[5] == NULL ? 0x2b : 5);
                     best->action_movement_state = 0;
-                    if (object->apiobj.player_controlled) {
-                        if (Cheat_IsOn(0x13)) {
-                            best->action_movement_state = 4;
-                        }
+                    if (object->apiobj.player_controlled && Cheat_IsOn(0x13)) {
+                        best->action_movement_state = 4;
                     }
                 }
                 best->force_target = object;
