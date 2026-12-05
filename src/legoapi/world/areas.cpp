@@ -325,10 +325,7 @@ void Areas_ConfigureResidents(VARIPTR *buffer, VARIPTR *) {
                 continue;
             }
             i32 character_id = CharIDFromName(parser->word_buf);
-            if (character_id == -1) {
-                continue;
-            }
-            if (NuFParGetWord(parser) == 0) {
+            if (character_id == -1 || NuFParGetWord(parser) == 0) {
                 continue;
             }
             if (NuStrICmp(parser->word_buf, "resident") != 0) {

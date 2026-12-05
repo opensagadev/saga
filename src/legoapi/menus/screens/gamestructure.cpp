@@ -679,8 +679,11 @@ void Store_HubDrawFloorTargets(WORLDINFO_s *world) {
         Draw3DObjectAlpha(world, LEGOOBJ_ICON_FRAME_GREEN, &StorePack[i].custodian_position, 0x4000, frame_rotation, 0,
                           0.9f, 0.9f, 0.9f, 0, frame_alpha);
 
-        if (g_lowEndLevelBehaviour == 0 || (Hub_LowEnd_IconsInsteadOfModels == 0) ||
-            APICharacterLoaded(*StorePack[i].id) != NULL || big_icon_scene == NULL) {
+        if (g_lowEndLevelBehaviour == 0 || Hub_LowEnd_IconsInsteadOfModels == 0 ||
+            APICharacterLoaded(*StorePack[i].id) != NULL) {
+            continue;
+        }
+        if (big_icon_scene == NULL) {
             continue;
         }
 

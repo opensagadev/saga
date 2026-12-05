@@ -199,7 +199,9 @@ void CharacterMiniKits_Load(COLLECTION_s *collection, WORLDINFO *world, VARIPTR 
 
     for (i32 index = 0; index < collection->count_y; ++index) {
         const i32 character_id = collection->list[index].id;
-        if ((GCDataList[character_id].flags_094[1] & 4) != 0 || APICharacterLoaded(character_id) == NULL)
+        if ((GCDataList[character_id].flags_094[1] & 4) != 0)
+            continue;
+        if (APICharacterLoaded(character_id) == NULL)
             continue;
 
         world->minikit_pieces_buf[character_id] = reinterpret_cast<HUBMINIKITPIECES_s *>(buf->addr);

@@ -1573,8 +1573,10 @@ extern "C" {
     void instNuGCutSceneServiceLoad(void) {
         VARIPTR buffer;
         VARIPTR buffer_end;
-        if (cutscene_load_instance == NULL ||
-            *reinterpret_cast<NUGCUTSCENE_s *volatile *>(&cutscene_load_instance->cutscene) == NULL) {
+        if (cutscene_load_instance == NULL) {
+            return;
+        }
+        if (*reinterpret_cast<NUGCUTSCENE_s *volatile *>(&cutscene_load_instance->cutscene) == NULL) {
             return;
         }
 

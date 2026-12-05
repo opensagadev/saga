@@ -5404,7 +5404,10 @@ extern "C" char *strstr(const char *haystack, const char *needle) {
         const char *haystack_cursor = haystack;
         const char *needle_cursor = needle;
         while (*needle_cursor != '\0') {
-            if (*haystack_cursor == '\0' || *haystack_cursor != *needle_cursor) {
+            if (*haystack_cursor == '\0') {
+                break;
+            }
+            if (*haystack_cursor != *needle_cursor) {
                 break;
             }
             haystack_cursor++;

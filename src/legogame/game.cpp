@@ -2763,7 +2763,9 @@ static void PartCollide(PART_s *part, i32 three_dimensional) {
                 continue;
         } else if ((part->flags & 0x8000) == 0 && part->owner == object)
             continue;
-        if (context == 0x39 || context == 0x3b || (context == 0x3c))
+        if (context == 0x39)
+            continue;
+        if (context == 0x3b || context == 0x3c)
             continue;
         if ((part->flags & 0x4000) != 0 && part->field_207 == api->field_0x289)
             continue;
@@ -2935,16 +2937,23 @@ void Areas_OpenAll(i32 mode) {
 
     for (area_index = 0; area_index < AREACOUNT; area_index++) {
         if ((ADataList[area_index].flags & AREAFLAG_MINIKIT) != 0) {
-            if ((ADataList[area_index].episode_index == AREA_EPISODE_II &&
-                 !Store_IsPackUnlocked(STORE_PACK_EPISODE_II)) ||
-                (ADataList[area_index].episode_index == AREA_EPISODE_III &&
-                 !Store_IsPackUnlocked(STORE_PACK_EPISODE_III)) ||
-                (ADataList[area_index].episode_index == AREA_EPISODE_IV &&
-                 !Store_IsPackUnlocked(STORE_PACK_EPISODE_IV)) ||
-                (ADataList[area_index].episode_index == AREA_EPISODE_V &&
-                 !Store_IsPackUnlocked(STORE_PACK_EPISODE_V)) ||
-                (ADataList[area_index].episode_index == AREA_EPISODE_VI &&
-                 !Store_IsPackUnlocked(STORE_PACK_EPISODE_VI))) {
+            if (ADataList[area_index].episode_index == AREA_EPISODE_II &&
+                !Store_IsPackUnlocked(STORE_PACK_EPISODE_II)) {
+                continue;
+            }
+            if (ADataList[area_index].episode_index == AREA_EPISODE_III &&
+                !Store_IsPackUnlocked(STORE_PACK_EPISODE_III)) {
+                continue;
+            }
+            if (ADataList[area_index].episode_index == AREA_EPISODE_IV &&
+                !Store_IsPackUnlocked(STORE_PACK_EPISODE_IV)) {
+                continue;
+            }
+            if (ADataList[area_index].episode_index == AREA_EPISODE_V && !Store_IsPackUnlocked(STORE_PACK_EPISODE_V)) {
+                continue;
+            }
+            if (ADataList[area_index].episode_index == AREA_EPISODE_VI &&
+                !Store_IsPackUnlocked(STORE_PACK_EPISODE_VI)) {
                 continue;
             }
         } else if ((ADataList[area_index].flags & (AREAFLAG_VEHICLE_AREA | AREAFLAG_SUPER_BONUS_AREA)) ==
@@ -3145,10 +3154,8 @@ i32 CutScene_ReplaceCharacterModelFn_LSW(CUTINFO *cut, NUGCUTCHAR_s *character) 
     }
 
     if (WORLD->current_level == PODSPRINTA_LDATA) {
-        if (cut != game_cutscenes.podsprint_out_of_time && cut != game_cutscenes.podsprint_sebulba) {
-            return -1;
-        }
-        if (id_ANAKINSNEWPOD == -1 || NuStrICmp(apicharsys->char_data[id_ANAKINSNEWPOD].file, character->name) != 0) {
+        if ((cut != game_cutscenes.podsprint_out_of_time && cut != game_cutscenes.podsprint_sebulba) ||
+            id_ANAKINSNEWPOD == -1 || NuStrICmp(apicharsys->char_data[id_ANAKINSNEWPOD].file, character->name) != 0) {
             return -1;
         }
         GameObject_s *vehicle = CutDeadVehiclePlayer != NULL ? CutDeadVehiclePlayer : player;

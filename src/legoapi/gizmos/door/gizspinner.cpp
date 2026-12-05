@@ -348,8 +348,10 @@ static void GizSpinner_Draw(void *world_ptr, void *, float) {
         }
 
         ResetShadowMapRendering();
-        if ((spinner->state_flags & GIZSPINNER_STATE_SHADOW_PLATFORM) == 0 ||
-            NuSpecialExistsFn(&spinner->special) == 0 || NuSpecialGetVisibilityFn(&spinner->special) == 0) {
+        if ((spinner->state_flags & GIZSPINNER_STATE_SHADOW_PLATFORM) == 0) {
+            continue;
+        }
+        if (NuSpecialExistsFn(&spinner->special) == 0 || NuSpecialGetVisibilityFn(&spinner->special) == 0) {
             continue;
         }
 

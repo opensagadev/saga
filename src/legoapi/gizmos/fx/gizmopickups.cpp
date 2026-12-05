@@ -326,8 +326,11 @@ static GIZMOPICKUP_s *GizmoPickups_CollideList(GameObject_s *object, GIZMOPICKUP
     for (i32 index = 0; index < count; ++index) {
         GIZMOPICKUP_s *pickup = &pickups[index];
         GIZMO_PICKUP_TYPE *type = &GizmoPickupSys->types[pickup->type_index];
-        if ((type->flags & GIZMOPICKUP_TYPE_COLLISION_FILTER) != 0 || !pickup->state_active || !pickup->state_enabled ||
-            pickup->state_collected || (!pickup->state_drawn && (pickup->config_flags & 4) == 0)) {
+        if ((type->flags & GIZMOPICKUP_TYPE_COLLISION_FILTER) != 0 || !pickup->state_active) {
+            continue;
+        }
+        if (!pickup->state_enabled || pickup->state_collected ||
+            (!pickup->state_drawn && (pickup->config_flags & 4) == 0)) {
             continue;
         }
 
@@ -1318,7 +1321,10 @@ void SpecialMiniKits_Draw(WORLDINFO_s *world) {
         NUVEC *position;
 
         if ((item->flags & 0x20) != 0) {
-            if (item->special_gizmo == NULL || GizmoGetVisibility(world->gizmo_sys, item->special_gizmo) == 0 ||
+            if (item->special_gizmo == NULL) {
+                continue;
+            }
+            if (GizmoGetVisibility(world->gizmo_sys, item->special_gizmo) == 0 ||
                 (position = GizmoGetPos(world->gizmo_sys, item->special_gizmo)) == NULL) {
                 continue;
             }

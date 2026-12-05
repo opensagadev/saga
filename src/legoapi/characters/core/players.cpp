@@ -786,7 +786,10 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
         }
         if (BonusArea == 0 || VehicleArea == 0) {
             if ((i32)GCDataList[id].flags_090 < 0) {
-                if ((object->apiobj.flags_low & 0x80) == 0 || Cheats_CheckFlags(0x100) == 0) {
+                if ((object->apiobj.flags_low & 0x80) == 0) {
+                    continue;
+                }
+                if (Cheats_CheckFlags(0x100) == 0) {
                     continue;
                 }
             } else if ((GCDataList[id].flags_094[3] & 1) == 0 && (collected == -1 || Collection_Got(id) == 0)) {

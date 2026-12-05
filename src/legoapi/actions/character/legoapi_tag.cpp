@@ -912,9 +912,10 @@ void TakeOverCode(GameObject_s *object, i32 tag_pressed) {
     GameObject_s *candidate = Obj;
     for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++candidate) {
         const APIOBJECT &other = candidate->apiobj;
-        if ((other.field_0x1f8 & 0x1001) != 0x1001 || other.field_0x287 != 0 || other.field_0x27c != -1 ||
-            (CInfo[candidate->character_context].flags & 0x8000) != 0 || candidate->field_0xcc0 != NULL ||
-            (other.character_data->game_character->flags_090 & 0x40) == 0 ||
+        if ((other.field_0x1f8 & 0x1001) != 0x1001 || other.field_0x287 != 0)
+            continue;
+        if (other.field_0x27c != -1 || (CInfo[candidate->character_context].flags & 0x8000) != 0 ||
+            candidate->field_0xcc0 != NULL || (other.character_data->game_character->flags_090 & 0x40) == 0 ||
             ((other.character_data->model_flags & 0x40000000) != 0 &&
              (candidate->character_context == 0x17 || candidate->character_context == 0x3e)) ||
             (candidate->tag_flags & 2) != 0)

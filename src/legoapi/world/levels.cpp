@@ -791,8 +791,10 @@ void PortalDoors_Configure(WORLDINFO_s *world, char *config) {
         }
 
         *portal_door = {};
-        if (NuFParGetWord(parser) == 0 ||
-            NuSpecialFind(world->current_gscn, &portal_door->special, parser->word_buf, 1) == 0) {
+        if (NuFParGetWord(parser) == 0) {
+            continue;
+        }
+        if (NuSpecialFind(world->current_gscn, &portal_door->special, parser->word_buf, 1) == 0) {
             continue;
         }
 
