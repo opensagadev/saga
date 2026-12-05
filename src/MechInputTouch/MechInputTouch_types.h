@@ -189,12 +189,24 @@ DECOMP_ASSERT(offsetof(TouchHolder, previous_target_object) == 0x20, "Touch hold
 DECOMP_ASSERT(offsetof(TouchHolder, touch_position) == 0x2c, "Touch holder position offset");
 DECOMP_ASSERT(offsetof(TouchHolder, held_time) == 0x3a4, "Touch holder held time offset");
 struct MechInputTouchGestureTracker {
-    virtual bool OnDown(GameObject_s &, TouchHolder &);
-    virtual bool OnRelease(GameObject_s &, TouchHolder &);
-    virtual bool OnClick(GameObject_s &, TouchHolder &);
-    virtual bool OnDoubleClick(GameObject_s &, TouchHolder &);
-    virtual bool OnHold(GameObject_s &, TouchHolder &);
-    virtual bool OnSwipe(GameObject_s &, TouchHolder &, i32);
+    virtual bool OnDown(GameObject_s &, TouchHolder &) {
+        return false;
+    }
+    virtual bool OnRelease(GameObject_s &, TouchHolder &) {
+        return false;
+    }
+    virtual bool OnClick(GameObject_s &, TouchHolder &) {
+        return false;
+    }
+    virtual bool OnDoubleClick(GameObject_s &, TouchHolder &) {
+        return false;
+    }
+    virtual bool OnHold(GameObject_s &, TouchHolder &) {
+        return false;
+    }
+    virtual bool OnSwipe(GameObject_s &, TouchHolder &, i32) {
+        return false;
+    }
 };
 struct ClickToPressStartGestureTracker : MechInputTouchGestureTracker {
     bool OnClick(GameObject_s &, TouchHolder &) override;

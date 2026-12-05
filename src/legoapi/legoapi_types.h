@@ -5297,9 +5297,9 @@ DECOMP_ASSERT(offsetof(PART_s, carried_blowup) == 0x218, "PART carried blowup of
 struct PartObjectInterface : MechObjectInterface {
     PART_s &part;
 
+    const char *GetTargetName() const override;
     void GetPos(VuVec &, i32) const override;
     f32 GetRadius() const override;
-    const char *GetTargetName() const override;
     i32 GetObjectType() const override {
         return 12;
     }

@@ -105,30 +105,6 @@ extern "C" {
     i32 procActive;
 }
 
-bool MechInputTouchGestureTracker::OnDown(GameObject_s &, TouchHolder &) {
-    return false;
-}
-
-bool MechInputTouchGestureTracker::OnRelease(GameObject_s &, TouchHolder &) {
-    return false;
-}
-
-bool MechInputTouchGestureTracker::OnClick(GameObject_s &, TouchHolder &) {
-    return false;
-}
-
-bool MechInputTouchGestureTracker::OnDoubleClick(GameObject_s &, TouchHolder &) {
-    return false;
-}
-
-bool MechInputTouchGestureTracker::OnHold(GameObject_s &, TouchHolder &) {
-    return false;
-}
-
-bool MechInputTouchGestureTracker::OnSwipe(GameObject_s &, TouchHolder &, i32) {
-    return false;
-}
-
 void MechTouchUIElement::Process(float) {
 }
 
