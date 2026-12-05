@@ -67,7 +67,7 @@ i32 players_cannot_exit_speeder;
 f32 speeder_mode_ahead_timer;
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 
-i32 test_ai_combo = 1;
+extern i32 test_ai_combo;
 extern i16 id_STORMTROOPER;
 
 f32 getPodRoll(i32 index) {

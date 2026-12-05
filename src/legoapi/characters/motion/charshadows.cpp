@@ -14,6 +14,7 @@ namespace {
     constexpr i32 kMaxShadowJoints = 16;
 } // namespace
 
+f32 DEACTIVATEDTIME = 8.0f;
 i32 CHARSHADOWS_ON = 1;
 
 void CharShadows_Draw() {

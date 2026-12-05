@@ -51,6 +51,8 @@ extern "C" ripple_set_s *ripples;
 
 extern "C" i16 id_LANDSPEEDER;
 
+i32 FalconDebKey[2] = {-1, -1};
+
 // Original 400-pointer table at 0x61e860: 147 named effects, then empty slots.
 char *debris_name[400] = {
     "BULLET_SPARK",   "SABER_RED",     "SABER_GREEN",   "SABER_BLUE",    "SABER_PURPLE",   "EXPLD_1A",

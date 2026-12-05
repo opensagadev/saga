@@ -122,7 +122,7 @@ i32 objhitobj_nohurtsfx;
 i32 objhitobj_noimpactsfx;
 i32 objhitobj_noattackerrumble;
 i32 objhitobj_throwkillpartsup;
-f32 SHIELDFLICKERTIME = 0.1f;
+extern f32 SHIELDFLICKERTIME;
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];

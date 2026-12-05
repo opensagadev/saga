@@ -197,13 +197,13 @@ f32 AIFireIntervalMul = 1.0f;
 NUVEC default_creature_shadow_dir = {-0.5f, -0.5f, 0.5f};
 f32 GhostLightMul = 1.0f;
 f32 GhostLightTargetMul = 1.0f;
-f32 lightning_sizew[2] = {0.02f, 0.02f};
-f32 lightning_sizel[2] = {0.1f, 0.1f};
-f32 lightning_sizewab[2] = {0.01f, 0.01f};
-f32 lightning_endw[2] = {0.1f, 0.1f};
-u32 lightning_col[2] = {0xff808040, 0xff808040};
-f32 CurrentSpeed = 10.0f;
-f32 BaseCurrentSpeed = 10.0f;
+extern f32 lightning_sizew[2];
+extern f32 lightning_sizel[2];
+extern f32 lightning_sizewab[2];
+extern f32 lightning_endw[2];
+extern u32 lightning_col[2];
+extern f32 CurrentSpeed;
+extern f32 BaseCurrentSpeed;
 
 struct GameObject_s;
 

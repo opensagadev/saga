@@ -137,7 +137,7 @@ f32 trench_roll_f = 5000.0f;
 f32 trench_seek_z = 0.5f;
 f32 trench_seek_y = 0.5f;
 f32 trench_seek_x = 4.0f;
-f32 LOOPTIME = 1.5f;
+extern f32 LOOPTIME;
 
 extern speedup_s DogFightSpeedList[9];
 

@@ -230,6 +230,7 @@ static i32 JediBInitLocator(WORLDINFO_s *world, nuvec_s *position, i32 angle, AI
 
 u8 dookuC_nodesNeedUpdating = 1;
 
+i32 GUNSHIPAHACK = 2;
 f32 gunshipb_seekmomseek = 5.0f;
 f32 gunshipb_seekmom = 5.0f;
 f32 gunshipb_seekrange = 4.0f;

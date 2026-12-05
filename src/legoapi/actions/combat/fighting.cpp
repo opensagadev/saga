@@ -117,12 +117,7 @@ f32 PUNCHGAP = 0.3f;
 f32 PUNCHCHARGAP = 0.6f;
 i32 CanPunchGirls = 1;
 
-BLADE_s BladeTab[4] = {
-    {101, 223, 1, 59, 64, {255, 31, 0}, {0, 0, 0}},
-    {103, 221, 2, 60, 65, {30, 191, 15}, {0, 0, 0}},
-    {105, 225, 3, 61, 66, {0, 191, 255}, {0, 0, 0}},
-    {107, 227, 4, 62, 67, {200, 0, 255}, {0, 0, 0}},
-};
+extern BLADE_s BladeTab[4];
 
 // Original action/context lookup data, with its arrays and pointers in one owner.
 

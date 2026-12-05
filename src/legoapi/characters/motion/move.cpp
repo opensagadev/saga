@@ -591,22 +591,60 @@ EXTRAACTIONDATA_s ExtraActionData[] = {
     {NULL, 0},
 };
 
+f32 MOVELIMIT = 0.85f;
+f32 ForceThrowGravity = -2.5f;
+f32 ForceThrowSpeed = 5.0f;
+f32 MaulF_ForceThrowGravity = -0.5f;
+f32 MaulF_ForceThrowSpeed = 1.0f;
+f32 DookuC_ForceThrowGravity = -2.5f;
+f32 DookuC_ForceThrowSpeed = 2.5f;
+f32 SHIELDFLICKERTIME = 0.1f;
+f32 testlaser_sizew = 0.02f;
+f32 testlaser_sizel = 0.1f;
+f32 testlaser_sizewab = 0.01f;
+f32 testlaser_endw = 0.1f;
+BLADE_s BladeTab[4] = {
+    {101, 223, 1, 59, 64, {255, 31, 0}, {0, 0, 0}},
+    {103, 221, 2, 60, 65, {30, 191, 15}, {0, 0, 0}},
+    {105, 225, 3, 61, 66, {0, 191, 255}, {0, 0, 0}},
+    {107, 227, 4, 62, 67, {200, 0, 255}, {0, 0, 0}},
+};
+f32 lightning_sizew[2] = {0.02f, 0.02f};
+f32 lightning_sizel[2] = {0.1f, 0.1f};
+f32 lightning_sizewab[2] = {0.01f, 0.01f};
+f32 lightning_endw[2] = {0.1f, 0.1f};
+u32 lightning_col[2] = {0xff808040, 0xff808040};
+f32 CurrentSpeed = 10.0f;
+f32 BaseCurrentSpeed = 10.0f;
 float TURNTIME = 1.0f;
+f32 LOOPTIME = 1.5f;
+f32 DIEAIRSPEED = 1.5f;
+f32 DIEAIRJUMPSPEED = 2.0f;
+i32 test_ai_combo = 1;
+f32 FORCEGLOWTIME = 0.1f;
+f32 rocket_speed = 1.2f;
+f32 spider_fall_max_ymom = -2.0f;
+f32 spider_land_max_ymom = -0.4f;
+f32 spider_startland_y = 1.0f;
+f32 zam_smoke_rate = 10.0f;
+f32 speeder_offset_speed = 2.0f;
+f32 speeder_hp_recover_time = 10.0f;
+i32 speeder_angle_tolerance = 0x3330;
+f32 speeder_smoke_rate = 5.0f;
+f32 PODBOOSTHEIGHT = 1.0f;
+f32 PosSeekPitch[2] = {1.0f, 1.0f};
+extern "C" {
+float pod_animtime[2] = {1.0f, 1.0f};
+}
+float podanimendframe = 1.0f;
+i32 PODSPRINTDEB = 117;
 static float applygravity_extrahoveroffset;
 
 extern i16 id_GAMORREANGUARD;
 extern i16 id_CAPTAINTARPALS;
 extern "C" i16 id_BAT;
 extern i16 id_WATTO;
-f32 FORCEGLOWTIME = 0.1f;
-f32 MOVELIMIT = 0.85f;
-f32 ForceThrowGravity = -2.5f;
-f32 ForceThrowSpeed = 5.0f;
-f32 MaulF_ForceThrowSpeed = 1.0f;
-f32 MaulF_ForceThrowGravity = -0.5f;
-f32 DookuC_ForceThrowSpeed = 2.5f;
-f32 DookuC_ForceThrowGravity = -2.5f;
-f32 DEACTIVATEDTIME = 8.0f;
+extern f32 DEACTIVATEDTIME;
 i32 ForcePush_SuperMindTrick;
 i32 fast_forceglow_centre_and_radius;
 i32 ForcePush_SuperPush;
@@ -623,14 +661,8 @@ extern i16 id_NAFFDROID1, id_NAFFDROID2, id_NAFFDROID4, id_MOUSEDROID;
 static i32 getvehiclehoverheight_hothbattlehack;
 extern "C" i16 id_SNAKE;
 extern "C" i16 id_MINIATST, id_MINIATTE;
-f32 DIEAIRSPEED = 1.5f;
-f32 DIEAIRJUMPSPEED = 2.0f;
 extern i16 id_PKDROID, id_PITDROID;
 
-extern "C" {
-float pod_animtime[2] = {1.0f, 1.0f};
-}
-float podanimendframe = 1.0f;
 
 extern i32 netcamera;
 
@@ -651,27 +683,13 @@ static inline void CheckFallLand(GameObject_s *object) {
 
 extern f32 CurrentSpeed;
 
-f32 speeder_hp_recover_time = 10.0f;
-i32 speeder_angle_tolerance = 0x3330;
-f32 speeder_smoke_rate = 5.0f;
-f32 speeder_offset_speed = 2.0f;
 
 
 extern i32 LevFlag[4];
-// Original exported level control, initialized to 2 at 0x623d00.
-i32 GUNSHIPAHACK = 2;
+extern i32 GUNSHIPAHACK;
 
 extern "C" i16 id_LANDSPEEDER;
 
-i32 PODSPRINTDEB = 117;
-
-f32 PosSeekPitch[2] = {1.0f, 1.0f};
-f32 PODBOOSTHEIGHT = 1.0f;
-
-f32 spider_fall_max_ymom = -2.0f;
-f32 spider_land_max_ymom = -0.4f;
-f32 spider_startland_y = 1.0f;
-f32 zam_smoke_rate = 10.0f;
 f32 test_hoverheight;
 void (*LEGO_SET_SLOWDOWNFN)(GameObject_s *);
 
@@ -829,15 +847,9 @@ static inline void JediWeaponIdle(GameObject_s *object) {
 
 extern MechWeakPtr<MechObjectInterface, 4> BobaRocketTarget;
 
-f32 rocket_speed = 1.2f;
-
 extern f32 ForceThrowSpeed, ForceThrowGravity;
 
 i32 testlaser_type;
-f32 testlaser_endw = 0.1f;
-f32 testlaser_sizewab = 0.01f;
-f32 testlaser_sizel = 0.1f;
-f32 testlaser_sizew = 0.02f;
 extern i16 id_GAMORREANGUARD;
 extern i16 id_MOUSEDROID;
 
@@ -845,7 +857,7 @@ extern "C" {
     extern i16 id_BAT;
     extern i16 id_SNAKE;
     extern i16 id_LANDSPEEDER;
-    i32 FalconDebKey[2] = {-1, -1};
+    extern i32 FalconDebKey[2];
 }
 
 extern "C" {
