@@ -451,7 +451,6 @@ build:target --per_file_copt=^src/legoapi/items/objects/traffic\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nu3d/android/nuvertexformat_android\.cpp$@-O3
 # Measured against the original: these units' system creators, Hub stubs,
 # object-interface statics and C helpers match only when optimized.
-build:target --per_file_copt=^src/legoapi/ai/core/ai_sys\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/ai/core/legoai\.cpp$@-O3
 build:target --per_file_copt=^src/MechInputTouch/MechObjectInterface\.cpp$@-O3
 
