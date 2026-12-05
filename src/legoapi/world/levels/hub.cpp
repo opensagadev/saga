@@ -1425,10 +1425,11 @@ static void Hub_UpdateSelectMode() {
                             }
                             hub_freeplaysource = 0;
                             Hub_InitFreePlaySelect(area, first, second);
-                        } else {
-                            hub_freeplaysource = 0;
-                            Hub_InitFreePlaySelect(area, -1, -1);
+                            NewMenu(17, -1, -1);
+                            return;
                         }
+                        hub_freeplaysource = 0;
+                        Hub_InitFreePlaySelect(area, -1, -1);
                         NewMenu(17, -1, -1);
                         return;
                     }
@@ -2499,6 +2500,8 @@ void Hub_DrawFreePlaySelect() {
         f32 target_size = size;
         if (Game_OptionsSave != NULL && Game_OptionsSave->widescreen != 0)
             target_size *= 0.875f;
+        f32 icon_x, icon_y, icon_size, icon_alpha;
+        i32 icon_frame;
         if (freeplaymode == 3) {
             f32 source_x, source_y, source_size, opacity;
             i32 frame;
@@ -2523,14 +2526,20 @@ void Hub_DrawFreePlaySelect() {
                 frame = 0xa7;
             }
             const f32 eased = 1.0f - (NU_SIN_LUT(static_cast<i32>(progress * 32768.0f + 16384.0f)) + 1.0f) * 0.5f;
-            DrawCharIcon(list[i].model_id, (x - source_x) * eased + source_x, (y - source_y) * eased + source_y, 0.0f,
-                         (target_size - source_size) * eased + source_size, frame, eased * (1.0f - opacity) + opacity,
-                         eased * (1.0f - opacity) + opacity, 1, NULL);
+            icon_x = (x - source_x) * eased + source_x;
+            icon_y = (y - source_y) * eased + source_y;
+            icon_size = (target_size - source_size) * eased + source_size;
+            icon_frame = frame;
+            icon_alpha = eased * (1.0f - opacity) + opacity;
         } else {
             const f32 offset = 1.0f - NU_SIN_LUT(static_cast<i32>(progress * 16384.0f + 16384.0f));
-            DrawCharIcon(list[i].model_id, offset + offset + x, y, 0.0f, target_size, i == 0 ? 0xa6 : 0xa7, 1.0f, 1.0f,
-                         1, NULL);
+            icon_x = offset + offset + x;
+            icon_y = y;
+            icon_size = target_size;
+            icon_frame = i == 0 ? 0xa6 : 0xa7;
+            icon_alpha = 1.0f;
         }
+        DrawCharIcon(list[i].model_id, icon_x, icon_y, 0.0f, icon_size, icon_frame, icon_alpha, icon_alpha, 1, NULL);
         x += dx * 0.5f;
     }
 }
@@ -3819,7 +3828,7 @@ void MenuUpdateBonusMode(MENU_s *) {
             return;
     }
 
-    i32 confirm = 0, cancel = 0, up = 0, down = 0, left = 0, right = 0;
+    i32 cancel = 0, confirm = 0, up = 0, down = 0, left = 0, right = 0;
     for (i32 i = 0; i < 2 && !confirm && !cancel; ++i) {
         if (!MenuPacket.active_player[i])
             continue;
@@ -3843,14 +3852,13 @@ void MenuUpdateBonusMode(MENU_s *) {
 
     if (menu->input_activity) {
         if (bonusmodearcade) {
-            const i32 item = menu->selected_item;
-            const u8 choices = ArcadeItem[item].count;
-            if (menu->left_pressed && choices >= 2)
+            if (menu->left_pressed && ArcadeItem[menu->selected_item].count >= 2)
                 right = 1;
-            if (menu->right_pressed && choices >= 2)
+            if (menu->right_pressed && ArcadeItem[menu->selected_item].count >= 2)
                 left = 1;
             if (menu->confirm_pressed) {
-                if (choices == 1) {
+                const i32 item = menu->selected_item;
+                if (ArcadeItem[item].count == 1) {
                     hub_bonusmode = item;
                     confirm = 1;
                 } else if (item == hub_bonusmode) {
@@ -3868,22 +3876,31 @@ void MenuUpdateBonusMode(MENU_s *) {
             cancel = 1;
     }
 
-    if (player_up[0])
-        BlipU[0] = 0.1f;
-    if (player_down[0])
-        BlipD[0] = 0.1f;
-    if (player_left[0])
-        BlipL[0] = 0.1f;
-    if (player_right[0])
-        BlipR[0] = 0.1f;
-    if (player_up[1])
-        BlipU[1] = 0.1f;
-    if (player_down[1])
-        BlipD[1] = 0.1f;
-    if (player_left[1])
-        BlipL[1] = 0.1f;
-    if (player_right[1])
-        BlipR[1] = 0.1f;
+    if (bonusmodearcade) {
+        if (hub_bonusmode == 0) {
+            player_up[0] = 0;
+            player_up[1] = 0;
+        } else if (hub_bonusmode >= 2) {
+            player_down[0] = 0;
+            player_down[1] = 0;
+        }
+        if (player_up[0])
+            BlipU[0] = 0.1f;
+        if (player_down[0])
+            BlipD[0] = 0.1f;
+        if (player_left[0])
+            BlipL[0] = 0.1f;
+        if (player_right[0])
+            BlipR[0] = 0.1f;
+        if (player_up[1])
+            BlipU[1] = 0.1f;
+        if (player_down[1])
+            BlipD[1] = 0.1f;
+        if (player_left[1])
+            BlipL[1] = 0.1f;
+        if (player_right[1])
+            BlipR[1] = 0.1f;
+    }
 
     if (bonusmodearcade) {
         if (confirm) {
@@ -3930,21 +3947,22 @@ void MenuUpdateBonusMode(MENU_s *) {
         return;
     }
 
+    const i32 mode = hub_bonusmode;
     if (up) {
-        if (hub_bonusmode <= 0)
+        if (mode <= 0)
             return;
         GameAudio_PlaySfx(0x2f, NULL, 0, 0);
         --hub_bonusmode;
         return;
     }
     if (down) {
-        if (hub_bonusmode >= 2)
+        if (mode >= 2)
             return;
         GameAudio_PlaySfx(0x2f, NULL, 0, 0);
         ++hub_bonusmode;
         return;
     }
-    const i32 count = ArcadeItem[hub_bonusmode].count;
+    const i32 count = ArcadeItem[mode].count;
     if (count > 1) {
         if (!left) {
             if (right) {
@@ -4289,8 +4307,8 @@ void Hub_Update(WORLDINFO_s *world) {
                 break;
             }
         }
-        for (i32 i = 0; static_cast<u16>(HubEpisodeInfo[i].episode) <= 8; ++i) {
-            HUBEPISODEINFO_s &episode = HubEpisodeInfo[i];
+        for (HUBEPISODEINFO_s *info = HubEpisodeInfo; static_cast<u16>(info->episode) <= 8; ++info) {
+            HUBEPISODEINFO_s &episode = *info;
             if (episode.door == NULL) {
                 continue;
             }

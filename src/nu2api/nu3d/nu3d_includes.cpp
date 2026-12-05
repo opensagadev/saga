@@ -3811,10 +3811,20 @@ void NuPostFilterGen::blur7x7Loopback(nueffecttex_s *source, i32 source_lod, nue
     PostBindProgram(program);
     for (i32 lod = 0; lod < levels; ++lod) {
         i32 level = first_lod + lod;
-        i32 input_lod = level == first_lod ? source_lod : (mip_chain ? level - 1 : 0);
-        nueffecttex_s *input = level == first_lod ? source : (mip_chain ? textures : textures + level - 1);
-        nueffecttex_s *output = mip_chain ? textures : textures + level;
+        nueffecttex_s *input;
+        i32 input_lod;
+        if (level == first_lod) {
+            input = source;
+            input_lod = source_lod;
+        } else if (!mip_chain) {
+            input = textures + level - 1;
+            input_lod = 0;
+        } else {
+            input = textures;
+            input_lod = level - 1;
+        }
         i32 output_lod = mip_chain ? level : 0;
+        nueffecttex_s *output = mip_chain ? textures : textures + level;
         for (i32 pass = 0; pass < iterations; ++pass) {
             i32 width, height, out_width, out_height;
             NuEffectTexGetDimension(input, input_lod, &width, &height);
@@ -3859,11 +3869,15 @@ void NuPostFilterGen::blur7x7Loopback(nueffecttex_s *source, i32 source_lod, nue
 }
 
 void NuMainFilterGen::preprocessDofMotionBlur(nueffecttex_s *) {
-    i32 selection = 1;
+    nushaderprogram_s *program;
     if (dof_enabled != 0) {
-        selection = dof_bias != 1 ? (motion_blur_enabled ? 2 : 0) : (motion_blur_enabled ? 4 : 3);
+        if (dof_bias != 1)
+            program = !motion_blur_enabled ? programs[0] : programs[2];
+        else
+            program = motion_blur_enabled ? programs[4] : programs[3];
+    } else {
+        program = programs[1];
     }
-    nushaderprogram_s *program = programs[selection];
     PostBindProgram(program);
     if (dof_enabled) {
         f32 fov, aspect, near_z, far_z;
@@ -4049,10 +4063,20 @@ void NuPostFilterGen::blur5x5(nueffecttex_s *source, i32 source_lod, nueffecttex
     PostBindProgram(blur5x5Program);
     for (i32 lod = 0; lod < levels; ++lod) {
         i32 level = first_lod + lod;
-        nueffecttex_s *input = level == first_lod ? source : (mip_chain ? textures : textures + level - 1);
-        i32 input_lod = level == first_lod ? source_lod : (mip_chain ? level - 1 : 0);
-        nueffecttex_s *output = mip_chain ? textures : textures + level;
+        nueffecttex_s *input;
+        i32 input_lod;
+        if (level == first_lod) {
+            input = source;
+            input_lod = source_lod;
+        } else if (!mip_chain) {
+            input = textures + level - 1;
+            input_lod = 0;
+        } else {
+            input = textures;
+            input_lod = level - 1;
+        }
         i32 output_lod = mip_chain ? level : 0;
+        nueffecttex_s *output = mip_chain ? textures : textures + level;
         for (i32 pass = 0; pass < iterations; ++pass) {
             i32 width, height, out_width, out_height;
             NuEffectTexGetDimension(input, input_lod, &width, &height);
@@ -7130,7 +7154,9 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_EulerQuat(ani3_animheader_s *anim, f3
     } else {
         const i32 last = anim->key_count - 1;
         f32 key = (frame - anim->first_frame) * static_cast<f32>(last) / static_cast<f32>(anim->frame_count - 1);
-        key = key < 0.0f ? 0.0f : key;
+        if (key < 0.0f) {
+            key = 0.0f;
+        }
         i32 whole;
         if (static_cast<f32>(last) <= key) {
             const f32 last_key = static_cast<f32>(last);
@@ -7427,7 +7453,12 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3(ani3_animheader_s *anim, f32 frame, 
     const u16 *constants = reinterpret_cast<const u16 *>(anim->constants) - 16;
     ani3_scalemin_s *scale_min = anim->scale_min;
     u8 *keys = anim->keys + (whole / 4) * key_stride;
-    const i32 count = joint_count < anim->node_count ? joint_count : anim->node_count;
+    i32 count;
+    if (joint_count < anim->node_count) {
+        count = joint_count;
+    } else {
+        count = anim->node_count;
+    }
     const u16 *curve_types = anim->curve_types;
     const u8 *first_flags = node_flags + first_joint;
     u8 *joint_flags = buffer->joint_flags + first_joint;
@@ -7467,7 +7498,12 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3(ani3_animheader_s *anim, f32 frame, 
                     output[2] *= inverse_blend;
                     f32 length = NuFsqrt(output[3] * output[3] + output[0] * output[0] + output[1] * output[1] +
                                          output[2] * output[2]);
-                    f32 inverse_length = (length == 0.0f) ? 0.0f : 1.0f / length;
+                    f32 inverse_length;
+                    if (length == 0.0f) {
+                        inverse_length = 0.0f;
+                    } else {
+                        inverse_length = 1.0f / length;
+                    }
                     output[3] *= inverse_length;
                     output[0] *= inverse_length;
                     output[1] *= inverse_length;
@@ -7548,7 +7584,7 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3W(ani3_animheader_s *anim, f32 frame,
     for (; skip_flags < first_flags; ++skip_flags) {
         const u8 flags = *skip_flags;
         for (i32 group = 0; group < 3; ++group) {
-            i32 components = group == 1 ? 4 : 3;
+            i32 components = group != 1 ? 3 : 4;
             if (flags & CurveGroupMasks[group]) {
                 for (i32 component = 0; component < components; ++component) {
                     const u32 type = *curve_types++;
@@ -7587,7 +7623,12 @@ i32 ANI_SimpleAni3PlayerV4Joint_Blend_Quat3W(ani3_animheader_s *anim, f32 frame,
                     output[2] *= inverse_blend;
                     f32 length = NuFsqrt(output[3] * output[3] + output[0] * output[0] + output[1] * output[1] +
                                          output[2] * output[2]);
-                    f32 inverse_length = (length == 0.0f) ? 0.0f : 1.0f / length;
+                    f32 inverse_length;
+                    if (length == 0.0f) {
+                        inverse_length = 0.0f;
+                    } else {
+                        inverse_length = 1.0f / length;
+                    }
                     output[3] *= inverse_length;
                     output[0] *= inverse_length;
                     output[1] *= inverse_length;
@@ -8095,8 +8136,9 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
         u8 rotate = flags & 1, rescale = flags & 4, translate = flags & 2;
         NUANGVEC angles;
         f32 r0[3], r1[3];
-        NUVEC s0, s1, temporary;
+        NUVEC s0, s1;
         f32 translation[3];
+        NUVEC temporary;
         if ((first->flags & 1) || (second->flags & 1) || rotate) {
             for (i32 component = 0; component < 3; ++component) {
                 if (first->curves[component + 3])
@@ -8118,9 +8160,12 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
             r0[1] = r0[1] * inverse_blend + r1[1] * blend;
             r0[2] = r0[2] * inverse_blend + r1[2] * blend;
             if (rotate) {
-                angles.y = static_cast<i32>((r0[1] + override_anim->rotation.y) * 10430.3779296875f);
-                angles.z = static_cast<i32>((r0[2] + override_anim->rotation.z) * 10430.3779296875f);
-                angles.x = static_cast<i32>((r0[0] + override_anim->rotation.x) * 10430.3779296875f);
+                f32 rotation_y = (r0[1] + override_anim->rotation.y) * 10430.3779296875f;
+                f32 rotation_z = (r0[2] + override_anim->rotation.z) * 10430.3779296875f;
+                f32 rotation_x = (r0[0] + override_anim->rotation.x) * 10430.3779296875f;
+                angles.x = static_cast<i32>(rotation_x);
+                angles.y = static_cast<i32>(rotation_y);
+                angles.z = static_cast<i32>(rotation_z);
                 if (flags & 8) {
                     angles.x &= 0xffff;
                     if (angles.x > 32767)
@@ -8190,8 +8235,11 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
                 temporary.x = 1.0f / parent_scale->x;
                 temporary.y = 1.0f / parent_scale->y;
                 temporary.z = 1.0f / parent_scale->z;
-            } else
-                temporary.x = temporary.y = temporary.z = 0.0f;
+            } else {
+                temporary.x = 0.0f;
+                temporary.y = 0.0f;
+                temporary.z = 0.0f;
+            }
             NuMtxScaleVU0(matrix, &temporary);
             scale->x *= temporary.x;
             scale->y *= temporary.y;
@@ -8250,9 +8298,12 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
         if ((flags & 1) || rotate) {
             NUVEC rotation = {0.0f, 0.0f, 0.0f};
             if (flags & 1) {
-                rotation.x = types[3] ? NuAnimCurve2CalcValEx(curves + 3, time, types[3]) : curves[3].data.constant;
-                rotation.y = types[4] ? NuAnimCurve2CalcValEx(curves + 4, time, types[4]) : curves[4].data.constant;
-                rotation.z = types[5] ? NuAnimCurve2CalcValEx(curves + 5, time, types[5]) : curves[5].data.constant;
+                rotation.x =
+                    types[3] == 0 ? curves[3].data.constant : NuAnimCurve2CalcValEx(curves + 3, time, types[3]);
+                rotation.y =
+                    types[4] == 0 ? curves[4].data.constant : NuAnimCurve2CalcValEx(curves + 4, time, types[4]);
+                rotation.z =
+                    types[5] == 0 ? curves[5].data.constant : NuAnimCurve2CalcValEx(curves + 5, time, types[5]);
             }
             if (rotate) {
                 rotation.x += override_anim->rotation.x;
@@ -8425,7 +8476,13 @@ extern "C" i32 NuSpecialFindMultiWC(NUGSCN *scene, nuhspecial_s *dest, char (*wi
         if (scene->display_list != NULL) {
             NUDISPLAYSPECIAL *special = static_cast<NUDISPLAYSPECIAL *>(scene->display_list->specials);
             for (i32 i = 0; i < scene->display_list->nspecials; ++special, ++i) {
-                if (NuStrICmpWC(pattern, special->name, wildcards != NULL ? *wildcards : NULL) == 0) {
+                i32 result;
+                if (wildcards != NULL) {
+                    result = NuStrICmpWC(pattern, special->name, *wildcards);
+                } else {
+                    result = NuStrICmpWC(pattern, special->name, NULL);
+                }
+                if (result == 0) {
                     if (dest != NULL) {
                         dest->scene = scene;
                         dest->display_special = special;
@@ -8442,12 +8499,20 @@ extern "C" i32 NuSpecialFindMultiWC(NUGSCN *scene, nuhspecial_s *dest, char (*wi
             }
         } else {
             NuSpecialLegacyLayout *special = reinterpret_cast<NuSpecialLegacyLayout *>(scene->specials);
-            for (i32 i = 0; i < scene->numspecial; ++special, ++i) {
-                if (NuStrICmpWC(pattern, special->name, wildcards != NULL ? *wildcards : NULL) == 0) {
+            // Retail walks a display-special cursor alongside the legacy one; it starts at NULL here.
+            NUDISPLAYSPECIAL *display_special = NULL;
+            for (i32 i = 0; i < scene->numspecial; ++special, ++display_special, ++i) {
+                i32 result;
+                if (wildcards != NULL) {
+                    result = NuStrICmpWC(pattern, special->name, *wildcards);
+                } else {
+                    result = NuStrICmpWC(pattern, special->name, NULL);
+                }
+                if (result == 0) {
                     if (dest != NULL) {
                         dest->scene = scene;
                         dest->special = special;
-                        dest->display_special = NULL;
+                        dest->display_special = scene->display_list != NULL ? display_special : NULL;
                         ++dest;
                     }
                     if (wildcards != NULL) {
@@ -8482,12 +8547,14 @@ extern "C" i32 NuSpecialFindMulti(NUGSCN *scene, nuhspecial_s *dest, char *name,
             }
         } else {
             NuSpecialLegacyLayout *special = reinterpret_cast<NuSpecialLegacyLayout *>(scene->specials);
-            for (i32 i = 0; i < scene->numspecial; ++special, ++i) {
+            // Retail walks a display-special cursor alongside the legacy one; it starts at NULL here.
+            NUDISPLAYSPECIAL *display_special = NULL;
+            for (i32 i = 0; i < scene->numspecial; ++special, ++display_special, ++i) {
                 if (NuStrIStr(special->name, name) != NULL) {
                     ++count;
                     dest->scene = scene;
-                    dest->display_special = NULL;
                     dest->special = special;
+                    dest->display_special = scene->display_list != NULL ? display_special : NULL;
                     ++dest;
                     if (count >= capacity) {
                         return count;
@@ -16383,6 +16450,29 @@ extern "C" {
 
 }
 
+// Links a sort priority into the global list, kept in ascending sort_pri order.
+static void DisplayListInsertSortPri(NUSORTPRI *sort_pri) {
+    NUSORTPRI *previous = NULL;
+    NUSORTPRI *current = global_dlist_manager.sort_list;
+    if (current) {
+        while (current && sort_pri->sort_pri > current->sort_pri) {
+            previous = current;
+            current = current->sys_next;
+        }
+        if (previous) {
+            sort_pri->sys_next = current;
+            previous->sys_next = sort_pri;
+        } else {
+            sort_pri->sys_next = global_dlist_manager.sort_list;
+            global_dlist_manager.sort_list = sort_pri;
+        }
+    } else {
+        global_dlist_manager.sort_list = sort_pri;
+        sort_pri->sys_next = NULL;
+    }
+    ++global_dlist_manager.nused_sort_pris;
+}
+
 // Adds one queued material to the dynamic material list (or bumps its use count).
 static void DynMtlLink(NUMTL *mtl) {
     NUDLIST_MANAGER *mgr = &global_dlist_manager;
@@ -16486,26 +16576,7 @@ static void DynMtlLink(NUMTL *mtl) {
         sp->field_18 = mgr->field_4a8;
         sp->sort_pri = key;
         sp->nmtls = 0;
-
-        nusortpri_s *prev = nullptr;
-        nusortpri_s *cur = mgr->sort_list;
-        if (cur == nullptr) {
-            mgr->sort_list = sp;
-            sp->sys_next = nullptr;
-        } else {
-            while (cur != nullptr && key > cur->sort_pri) {
-                prev = cur;
-                cur = cur->sys_next;
-            }
-            if (prev == nullptr) {
-                sp->sys_next = mgr->sort_list;
-                mgr->sort_list = sp;
-            } else {
-                sp->sys_next = cur;
-                prev->sys_next = sp;
-            }
-        }
-        ++mgr->nused_sort_pris;
+        DisplayListInsertSortPri(sp);
         ++mgr->dyn_mtl_dlist.nsort_pris;
     }
     // New sortpri arm folds its nmtls = 0 store into this increment.
@@ -16691,25 +16762,7 @@ extern "C" {
         record->items = item;
         record->field_18 = 0;
         record->nmtls = 0;
-        NUSORTPRI *previous = NULL;
-        NUSORTPRI *current = global_dlist_manager.sort_list;
-        if (current) {
-            while (current && record->sort_pri > current->sort_pri) {
-                previous = current;
-                current = current->sys_next;
-            }
-            if (previous) {
-                record->sys_next = current;
-                previous->sys_next = record;
-            } else {
-                record->sys_next = global_dlist_manager.sort_list;
-                global_dlist_manager.sort_list = record;
-            }
-        } else {
-            global_dlist_manager.sort_list = record;
-            record->sys_next = NULL;
-        }
-        ++global_dlist_manager.nused_sort_pris;
+        DisplayListInsertSortPri(record);
         DisplayListCreateFxItemPS(item, type);
         return index + 1;
     }
@@ -16766,41 +16819,11 @@ extern "C" void NuDisplaySceneAdd(NUDLDLISTSCENE *scene) {
     global_dlist_manager.dlists[global_dlist_manager.ndisplay_lists++] = scene;
     DisplayListBeforeFrame(scene, 0);
 
-    if (scene->nsort_pris > 0) {
-        NUSORTPRI *sort_list = global_dlist_manager.sort_list;
-        i32 used_count = global_dlist_manager.nused_sort_pris;
-        i32 renderplane = numtl_renderplane;
-        i32 i;
-        for (i = 0; i < scene->nsort_pris; ++i) {
-            NUSORTPRI *sort_pri = &scene->sort_pris[i];
-            if (renderplane != 0) {
-                i32 *key = &sort_pri->sort_pri;
-                *key += renderplane << 17;
-            }
-
-            if (sort_list == nullptr) {
-                sort_pri->sys_next = nullptr;
-                sort_list = sort_pri;
-            } else {
-                const i32 key = sort_pri->sort_pri;
-                NUSORTPRI *previous = nullptr;
-                NUSORTPRI *current = sort_list;
-                while (current != nullptr && key > current->sort_pri) {
-                    previous = current;
-                    current = current->sys_next;
-                }
-                if (previous == nullptr) {
-                    sort_pri->sys_next = sort_list;
-                    sort_list = sort_pri;
-                } else {
-                    sort_pri->sys_next = current;
-                    previous->sys_next = sort_pri;
-                }
-            }
-            ++used_count;
+    for (i32 i = 0; i < scene->nsort_pris; ++i) {
+        if (numtl_renderplane != 0) {
+            scene->sort_pris[i].sort_pri += numtl_renderplane << 17;
         }
-        global_dlist_manager.sort_list = sort_list;
-        global_dlist_manager.nused_sort_pris = used_count;
+        DisplayListInsertSortPri(&scene->sort_pris[i]);
     }
 
     if (scene->material_animations != nullptr) {
@@ -18153,7 +18176,9 @@ void NuLgtArcLaserDraw(i32 paused) {
         vertices[10].z *= factor;
         NuLgtSeed = laser->seed;
         f32 step = laser->segment_length / length;
-        step = 1.0f < step ? 1.0f : step;
+        if (1.0f < step) {
+            step = 1.0f;
+        }
         f32 u = NuLgtArcMtl[0].u0, u1 = NuLgtArcMtl[0].u1;
         vertices[4].w = 1.0f;
         vertices[4].x = vertices[6].x;
@@ -19659,7 +19684,8 @@ void NuDynamicLight::addShadowCasterScene(nugscn_s *scene) {
             }
             for (i32 j = 0; j < object->nmaterials; ++j) {
                 NUMTL *material = scene->mtls[object->material_ids[j]];
-                NUDISPLAYLIST *list = material->shader_desc.unknown_1b4 ? &set.display_lists[1] : &set.display_lists[0];
+                NUDISPLAYLIST *list =
+                    material->shader_desc.unknown_1b4 == 0 ? &set.display_lists[0] : &set.display_lists[1];
                 i32 channel = list - render_sets[i].display_lists;
                 NUDISPLAYLISTITEM *end = set.scene_end[channel];
                 if ((usize)set.scene_cursor[channel] >= (usize)end) {

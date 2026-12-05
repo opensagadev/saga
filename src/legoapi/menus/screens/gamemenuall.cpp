@@ -480,11 +480,19 @@ static bool IsTrailingPunctuation(u8 ch);
 
 static bool IsTextBreak(unsigned char *text, i32 index) {
     const u8 ch = text[index];
-    if (ch == ' ')
-        return !IsTrailingPunctuation(text[index + 1]);
-    if (ch == '.')
-        return text[index + 1] != '.';
-    return ch == ',' || ch == '-';
+    if (ch == ' ') {
+        if (IsTrailingPunctuation(text[index + 1]))
+            return false;
+        return true;
+    }
+    if (ch == '.') {
+        if (text[index + 1] == '.')
+            return false;
+        return true;
+    }
+    if (ch == ',' || ch == '-')
+        return true;
+    return false;
 }
 
 
@@ -1682,17 +1690,17 @@ extern "C" {
         NuPrim2DBegin(4, 5, MenuFadeMtl);
 
         u32 colour = static_cast<u32>(menufadelevel) << 24;
-        if (!g_NuPrim_NeedsOverbrightening)
-            g_NuPrim_StreamBufferPtr->u32_ptr[3] = ((static_cast<i32>(colour) >> 1) & 0x7f7f7f) | (colour & 0xff000000);
-        else
+        if (g_NuPrim_NeedsOverbrightening)
             g_NuPrim_StreamBufferPtr->u32_ptr[3] = colour;
+        else
+            g_NuPrim_StreamBufferPtr->u32_ptr[3] = ((static_cast<i32>(colour) >> 1) & 0x7f7f7f) | (colour & 0xff000000);
         NuPrim2DAddXYZ(0.0f, 0.0f, 0.0f);
 
         colour = static_cast<u32>(menufadelevel) << 24;
-        if (!g_NuPrim_NeedsOverbrightening)
-            g_NuPrim_StreamBufferPtr->u32_ptr[3] = ((static_cast<i32>(colour) >> 1) & 0x7f7f7f) | (colour & 0xff000000);
-        else
+        if (g_NuPrim_NeedsOverbrightening)
             g_NuPrim_StreamBufferPtr->u32_ptr[3] = colour;
+        else
+            g_NuPrim_StreamBufferPtr->u32_ptr[3] = ((static_cast<i32>(colour) >> 1) & 0x7f7f7f) | (colour & 0xff000000);
         NuPrim2DAddXYZ(1.0f, 1.0f, 0.0f);
 
         NuPrim2DEnd();
@@ -2575,18 +2583,17 @@ extern "C" {
 
 f32 TextPrintSubstring(unsigned char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, i32 colour,
                        i32 button_font) {
-    VUFNT *base_font = SmartTextFont != nullptr ? SmartTextFont : QFont2D;
     VUFNT *font;
     f32 relative_scale;
     f32 pulse;
-    if (QFont2DButtons == nullptr || button_font == 0) {
-        font = base_font;
-        pulse = 1.0f;
-        relative_scale = 1.0f;
-    } else {
+    if (button_font != 0 && QFont2DButtons != nullptr) {
         font = QFont2DButtons;
         pulse = g_buttonFontScalePulse;
-        relative_scale = base_font->height / QFont2DButtons->height;
+        relative_scale = (SmartTextFont != nullptr ? SmartTextFont : QFont2D)->height / QFont2DButtons->height;
+    } else {
+        font = SmartTextFont != nullptr ? SmartTextFont : QFont2D;
+        pulse = 1.0f;
+        relative_scale = 1.0f;
     }
 
     NuQFntSet(font);
@@ -2949,32 +2956,31 @@ i32 FindNearestBreak(unsigned char *text, i32 index) {
     while (static_cast<u8>(text[index] - 0x80) <= 0x3f)
         --index;
 
-    if (IsTextBreak(text, index))
-        return index;
+    if (!IsTextBreak(text, index)) {
+        i32 length = NuStrLen(reinterpret_cast<char *>(text)) - 1;
+        i32 backward = index;
+        i32 forward = index;
+        i32 count = 20;
+        do {
+            forward += forward < length;
+            while (static_cast<u8>(text[forward] - 0x80) <= 0x3f)
+                ++forward;
+            backward -= backward > 0;
+            while (static_cast<u8>(text[backward] - 0x80) <= 0x3f)
+                --backward;
 
-    i32 length = NuStrLen(reinterpret_cast<char *>(text)) - 1;
-    i32 backward = index;
-    i32 forward = index;
-    i32 count = 20;
-    do {
-        forward += forward < length;
-        while (static_cast<u8>(text[forward] - 0x80) <= 0x3f)
-            ++forward;
-        backward -= backward > 0;
-        while (static_cast<u8>(text[backward] - 0x80) <= 0x3f)
-            --backward;
+            if (IsTextBreak(text, forward))
+                return forward;
+            if (IsTextBreak(text, backward))
+                return backward;
+        } while (--count != 0);
 
-        if (IsTextBreak(text, forward))
-            return forward;
-        if (IsTextBreak(text, backward))
-            return backward;
-    } while (--count != 0);
-
-    if (text[index] == '~') {
-        if (index > 0 && text[index - 1] == '~')
-            index -= 1;
-    } else if (index > 0 && text[index - 1] == '~' && index != 1) {
-        index -= text[index - 2] != '~';
+        if (text[index] == '~') {
+            if (index > 0 && text[index - 1] == '~')
+                index -= 1;
+        } else if (index > 0 && text[index - 1] == '~' && index != 1) {
+            index -= text[index - 2] != '~';
+        }
     }
     return index;
 }
