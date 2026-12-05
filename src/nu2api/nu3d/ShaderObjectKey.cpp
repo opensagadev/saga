@@ -9,6 +9,9 @@
 #include "nushader.h"
 #include "nushader_internal.h"
 
+// Uber shader digest of the Caspian build; unreferenced, kept in .data.
+u8 uberShader2_md5_caspian[16] = {0x13, 0xa8, 0x53, 0xf4, 0xd2, 0x2a, 0xe2, 0x97, 0x85, 0x4b, 0xf6, 0x81, 0x07, 0xae, 0x63, 0x09};
+
 // Shader object key generation (retail ShaderObjectKey.cpp): the 104-byte
 // material block hashed with the forward/inverse CRC-16 pair.
 

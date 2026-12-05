@@ -19,6 +19,28 @@
 
 #include <string.h>
 
+char uberShader2[] = {
+#include <uberShader2.array>
+};
+
+// Original mutable digest of uberShader2, just before it in .data.
+// Key generation consumes its first eight bytes; the public setter copies all 16.
+extern "C" {
+    u8 uberShader2_md5[16] = {
+        0x38, 0x2a, 0x9d, 0x15, 0xf8, 0xfa, 0xbf, 0x09, 0xcb, 0xcc, 0x9b, 0xec, 0x5e, 0xb7, 0x62, 0x40,
+    };
+}
+
+// GL uniform dispatch table — matches the original .data at 0x65e0b8.
+extern "C" {
+    void (*g_glConstantSetterTable[4])(u32 loc, i32 count, const void *vals) = {
+        reinterpret_cast<void (*)(u32, i32, const void *)>(glUniform1fv),
+        reinterpret_cast<void (*)(u32, i32, const void *)>(glUniform2fv),
+        reinterpret_cast<void (*)(u32, i32, const void *)>(glUniform3fv),
+        reinterpret_cast<void (*)(u32, i32, const void *)>(glUniform4fv),
+    };
+}
+
 // Inline member: emitted out of line (weak COMDAT) where it is not inlined.
 inline void GLSLParameter::setElementsMatrix(i32 first_element, i32 count, const f32 *values) {
     NUMTX transposed[32];

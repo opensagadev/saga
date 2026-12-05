@@ -36,14 +36,6 @@ static i64 frameout_count;
 namespace {
 }
 
-// Original mutable digest immediately precedes its embedded shader text.
-// Key generation consumes its first eight bytes; the public setter copies all 16.
-extern "C" {
-    u8 uberShader2_md5[16] = {
-        0x38, 0x2a, 0x9d, 0x15, 0xf8, 0xfa, 0xbf, 0x09, 0xcb, 0xcc, 0x9b, 0xec, 0x5e, 0xb7, 0x62, 0x40,
-    };
-}
-
 char prodcode[16] = {0};
 FadeSystem *pFadeInfo = NULL;
 u8 memdump_enabled;
@@ -74,19 +66,15 @@ i32 DRAWSHOVEOBJECTS;
 i32 enable_zero_frametime = 0;
 f32 g_val = 0.0f;
 
-char uberShader2[] = {
-#include <uberShader2.array>
-};
-
 // Application icon and window title.
 char *iconname = "lego.ico";
+
+// Object name the save icon is drawn from.
+char *lsw_memcard_objname = "mem_card";
 
 // Trailer videos played after the intro.
 extern i16 tINTRO;
 char *Trailer[3] = {"demointro", reinterpret_cast<char *>(&tINTRO), NULL};
-
-// Object name the save icon is drawn from.
-char *lsw_memcard_objname = "mem_card";
 
 char unicodename[64] = "LEGO Star Wars Saga";
 i32 VERSION = 35;

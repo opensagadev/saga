@@ -49,13 +49,12 @@
 // NuMain is the TCS application entry point installed from the platform
 // layer: it owns the full main loop (area setup, per-frame update/draw of
 // world, characters, menus and cut scenes, frame-rate smoothing) and the
-// level-transition tail.  `Trailer` and `uberShader2` are the TU's data.
+// level-transition tail.  `Trailer` is the TU's data.
 // ----------------------------------------------------------------------
 
 extern "C" i32 NuMain(i32 argc, char **argv);
 
 extern char *Trailer[];
-extern char uberShader2[];
 
 // ----------------------------------------------------------------------
 // Frame / render helpers (nu2api render + editor terrain swap)
