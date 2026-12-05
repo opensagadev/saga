@@ -845,7 +845,7 @@ extern "C" {
     extern i16 id_BAT;
     extern i16 id_SNAKE;
     extern i16 id_LANDSPEEDER;
-    extern i32 FalconDebKey[2];
+    i32 FalconDebKey[2] = {-1, -1};
 }
 
 extern "C" {

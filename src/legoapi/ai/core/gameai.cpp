@@ -124,11 +124,9 @@
 f32 DROP_BACK_IN_TIME = 2.0f;
 f32 OFFSCREEN_CATCHUP_TIME = 1.0f;
 
-f32 plrhit = 0.01f;
-f32 hitplr = -0.025f;
-i8 adtabentries[9][4] = {{-1, -1, -1, -1}, {-1, -1, -1, 0}, {-1, -1, 0, 0}, {-1, 0, 0, 0}, {0, 0, 0, 0},
-                         {1, 0, 0, 0},     {1, 1, 0, 0},    {1, 1, 1, 0},   {1, 1, 1, 1}};
-i8 (*adtab)[4] = &adtabentries[4];
+extern f32 plrhit, hitplr;
+extern i8 adtabentries[9][4];
+
 
 extern i16 id_GAMORREANGUARD;
 f32 DEFENDTIME = 4.0f;

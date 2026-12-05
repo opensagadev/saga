@@ -134,7 +134,6 @@ i32 IntroText_TextID = -1;
 f32 INTROTEXT_SCALE = 0.79f;
 f32 INTROTEXT_Y = 0.175f;
 
-char *ASCII_UP = "\xc2\xac";
 extern char * apitxt_ENGLISH;
 extern char * apitxt_FRENCH;
 extern char * apitxt_GERMAN;

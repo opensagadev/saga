@@ -601,19 +601,6 @@ i32 PARTPAGE_GENERAL = -1;
 
 i32 AreaDataLoaded = 1;
 
-// The original table at 0x006281a0.  These are the material animation
-// scripts made available before the permanent things scene is loaded.
-char *TexAnimList_Batman[3] = {(char *)"coin", (char *)"coin_pause", NULL};
-char *TexAnimList_LSW[32] = {
-    (char *)"arrow",          (char *)"blink_01",      (char *)"blink_02",    (char *)"blink_03",
-    (char *)"coin",           (char *)"coin_pause",    (char *)"control",     (char *)"ds_esc_intro_1",
-    (char *)"ds_esc_intro_2", (char *)"ds_1",          (char *)"helpmeobi",   (char *)"lightening1",
-    (char *)"plasma",         (char *)"screen",        (char *)"Dso_screen",  (char *)"anakinbows",
-    (char *)"anakinkilling",  (char *)"anakinspod",    (char *)"boost1",      (char *)"boost2",
-    (char *)"boost3",         (char *)"boost4",        (char *)"gasganospod", (char *)"helpobi",
-    (char *)"hologram1",      (char *)"hologramnoise", (char *)"play8",       (char *)"quidie",
-    (char *)"sebulbaspod",    (char *)"sidious",       (char *)"crowd",       NULL,
-};
 
 
 i32 LevelChangesInArea = 0;
