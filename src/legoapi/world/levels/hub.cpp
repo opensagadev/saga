@@ -1425,10 +1425,11 @@ static void Hub_UpdateSelectMode() {
                             }
                             hub_freeplaysource = 0;
                             Hub_InitFreePlaySelect(area, first, second);
-                        } else {
-                            hub_freeplaysource = 0;
-                            Hub_InitFreePlaySelect(area, -1, -1);
+                            NewMenu(17, -1, -1);
+                            return;
                         }
+                        hub_freeplaysource = 0;
+                        Hub_InitFreePlaySelect(area, -1, -1);
                         NewMenu(17, -1, -1);
                         return;
                     }
