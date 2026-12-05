@@ -66,6 +66,7 @@ i16 Area_PlayerIDList[9];
 i32 Area_PlayerModelCount = 0;
 i16 Area_PlayerModelList[18];
 i32 Area_StoryModelCount = 0;
+APICHARACTERMODELLIST_s Area_StoryModelList[49];
 i32 Area_FreePlayModelCount = 0;
 i16 Area_FreePlayModelList[98] = {0};
 i32 Area_MissionModelCount = 0;

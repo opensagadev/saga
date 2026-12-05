@@ -251,7 +251,6 @@ ORIGINAL_LINK_ORDER = [
     "legoapi/world/worldinfo.cpp",
     "legoapi/world/levels.cpp",
     "legoapi/world/areas.cpp",
-    "legoapi/world/world.cpp",
     "legoapi/world/levels/episodes.cpp",
     "legoapi/menus/screens/gamestructure.cpp",
     "legoapi/items/collect/bolts.cpp",
