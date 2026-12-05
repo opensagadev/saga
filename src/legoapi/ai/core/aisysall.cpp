@@ -3595,6 +3595,17 @@ static EDAIPATHNODE_s *CreateAIPathNode(EDAIPATH_s *path, nuvec_s *position) {
     return node;
 }
 
+// Takes a path from the free list, appends it to the editor's paths and names it.
+static EDAIPATH_s *CreateAIPath(const char *name) {
+    EDAIPATH_s *path = (EDAIPATH_s *)NuLinkedListGetHead(&aieditor->free_paths);
+    if (path != nullptr) {
+        NuLinkedListRemove(&aieditor->free_paths, &path->link);
+        NuLinkedListAppend(&aieditor->paths, &path->link);
+        strcpy(path->name, name);
+    }
+    return path;
+}
+
 void antinodeEditor_Enter() {
     memset(&aieditor->antinode_list, 0, sizeof(NULISTHDR));
     for (i32 i = 0; i < 128; ++i)
@@ -14575,13 +14586,10 @@ void pathEditor_Enter(void) {
             i32 node_storage_start = 0;
             for (i32 path_index = 0; path_index < aieditor->cached_path_system->path_count; ++path_index) {
                 AIPATH_s *runtime_path = aieditor->cached_path_system->paths[path_index];
-                EDAIPATH_s *path = (EDAIPATH_s *)NuLinkedListGetHead(&aieditor->free_paths);
+                EDAIPATH_s *path = CreateAIPath(runtime_path->name);
                 if (path == nullptr) {
                     break;
                 }
-                NuLinkedListRemove(&aieditor->free_paths, &path->link);
-                NuLinkedListAppend(&aieditor->paths, &path->link);
-                strcpy(path->name, runtime_path->name);
                 if (NuStrICmp(path->name, "LevelPath") == 0) {
                     path->flags |= 1;
                 }
@@ -14597,18 +14605,11 @@ void pathEditor_Enter(void) {
                     continue;
                 for (i32 node_index = 0; node_index < runtime_path->node_count; ++node_index) {
                     AIPATHNODE_s *source = &runtime_path->nodes[node_index];
-                    if (path->node_count >= 254) {
-                        continue;
-                    }
-                    EDAIPATHNODE_s *node = (EDAIPATHNODE_s *)NuLinkedListGetHead(&aieditor->free_path_nodes);
+                    EDAIPATHNODE_s *node = CreateAIPathNode(path, &source->position);
                     if (node == nullptr) {
                         continue;
                     }
-                    NuLinkedListRemove(&aieditor->free_path_nodes, &node->link);
-                    NuLinkedListAppend(&path->nodes, &node->link);
-                    ++path->node_count;
                     f32 source_height = source->position.y;
-                    node->position = source->position;
                     node->radius = source->radius;
                     node->lower_height = source->min_height - source_height;
                     node->upper_height = source->max_height - source_height;
@@ -14679,11 +14680,8 @@ void pathEditor_Enter(void) {
         }
     }
     if (runtime_system == nullptr) {
-        EDAIPATH_s *path = (EDAIPATH_s *)NuLinkedListGetHead(&aieditor->free_paths);
+        EDAIPATH_s *path = CreateAIPath("LevelPath");
         if (path != nullptr) {
-            NuLinkedListRemove(&aieditor->free_paths, &path->link);
-            NuLinkedListAppend(&aieditor->paths, &path->link);
-            strcpy(path->name, "LevelPath");
             path->flags |= 1;
         }
     }
