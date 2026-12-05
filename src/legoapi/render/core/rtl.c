@@ -36,24 +36,29 @@ struct rtl_s;
 
 static NULSTHDR *rtl_dynamic_pool;
 static i32 rtl_dynamic_lights_enabled = 1;
+static i32 curr_version = 5;
 static f32 rtl_shadow_blend_rate = 2.0f;
 static NUVEC rtl_shadow_flicker = {0.1f, 0.1f, 0.1f};
 static i32 rtl_dynamic_max;
 static i32 rtl_dynamic_cnt;
 static f32 rtl_frametime;
 static i16 rtl_uid = 1;
-static i32 curr_version = 5;
 static rtlindex_s *dbg_rtlindex;
 i32 rtl_error = 0;
 u16 rtltimer1 = 0;
-f32 rtlwob = 0.05f;
 f32 edrtl_text_scale = 1.0f;
 static f32 default_modifiers = 1.0f;
-f32 *modifiers = &default_modifiers;
 i32 modifier_cnt = 1;
 static i32 curFogLoc = -1;
+f32 rtlwob = 0.05f;
 f32 rtltimer1adv = 2500.0f;
-static i32 numsegs = 16;
+static u32 ctl[2][8] = {
+    {0x80, 0x10, 0x40, 0x1000, 0x100, 0x20, 0x8000, 0x2000},
+    {0x40, 0x10, 0x20, 0x1000, 0x80, 0x100, 0x4, 0x8},
+};
+static i32 ctl_ix = 1;
+static f32 scale_rate = 0.1f;
+static f32 camscale_factor = 0.1f;
 static i32 hide_types[9];
 f32 min_r = 1.0f;
 f32 def_fr = 2.0f;
@@ -65,6 +70,10 @@ static i32 ed_just_entered;
 static i32 rtl_near_clip_at_cursor;
 static f32 lockflash;
 static f32 lockflash_rate = 0.7f;
+static f32 cursor_size = 1.0f;
+static i32 numsegs = 16;
+// The original editor keeps a separate help-text start line, initialized to 190.
+static i32 help_line = 190;
 static i32 maxundo;
 static rtl_s *rtl_undo;
 static rtl_s **curr_rtl_undo;
@@ -81,12 +90,6 @@ static i32 helpmode;
 static i32 menu_cancelled;
 static i32 peax;
 static i32 peay;
-static f32 scale_rate = 0.1f;
-static f32 camscale_factor = 0.1f;
-static u32 ctl[2][8] = {
-    {0x80, 0x10, 0x40, 0x1000, 0x100, 0x20, 0x8000, 0x2000},
-    {0x40, 0x10, 0x20, 0x1000, 0x80, 0x100, 0x4, 0x8},
-};
 
 extern "C" {
     rtlset *curr_set = NULL;
@@ -1432,7 +1435,6 @@ rtlfog_s clipboard_fog;
 static f32 game_nearclip;
 static f32 game_farclip;
 static i32 rtl_zoff;
-static i32 ctl_ix = 1;
 static rtl_s menu_undo;
 i32 delete_menu_active;
 
@@ -1441,8 +1443,8 @@ extern "C" {
 }
 
 static char *default_modifier_names[] = {"default"};
+f32 *modifiers = &default_modifiers;
 char **modifier_names = default_modifier_names;
-char *tempenv[3] = {(char *)"foo", (char *)"bar", NULL};
 static eduimenu_s *associd_menu;
 static char *camdir_id_names[16] = {"ID 0", "ID 1", "ID 2",  "ID 3",  "ID 4",  "ID 5",  "ID 6",  "ID 7",
                                     "ID 8", "ID 9", "ID 10", "ID 11", "ID 12", "ID 13", "ID 14", "ID 15"};
@@ -1452,6 +1454,7 @@ static eduiitem_s *excludeid_items[16];
 static eduimenu_s *userid_menu;
 static char *userid_names[16] = {"NO ID", "ID 1", "ID 2",  "ID 3",  "ID 4",  "ID 5",  "ID 6",  "ID 7",
                                  "ID 8",  "ID 9", "ID 10", "ID 11", "ID 12", "ID 13", "ID 14", "ID 15"};
+char *tempenv[3] = {(char *)"foo", (char *)"bar", NULL};
 extern "C" void rtlSetAssocName(i32 index, char *name) {
     if (index < 16)
         camdir_id_names[index] = name;
@@ -3644,8 +3647,6 @@ static i32 edrtlProc(float delta_time, nupad_s *pad) {
     return 1;
 }
 
-static f32 cursor_size = 1.0f;
-
 static void edrtlDrawCursor() {
     nuvtx_tc1_s line[2];
     line[0].position.x = pcpos.x - cursor_size;
@@ -3801,9 +3802,6 @@ static void edrtlDrawBurnouts() {
         }
     }
 }
-
-// The original editor keeps a separate help-text start line, initialized to 190.
-static i32 help_line = 190;
 
 static const char *help_txt[2][6] = {
     {
