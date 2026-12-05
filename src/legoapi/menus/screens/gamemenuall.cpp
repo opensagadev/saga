@@ -2928,7 +2928,9 @@ i32 FindNextBreak(unsigned char *text, i32 index) {
         --index;
 
     if ((text[index] == ' ' && !IsTrailingPunctuation(text[index + 1])) ||
-        (text[index] == '.' && text[index + 1] != '.') || (text[index] == ',' || text[index] == '-'))
+        (text[index] == '.' && text[index + 1] != '.'))
+        return index;
+    if (text[index] == ',' || text[index] == '-')
         return index;
 
     i32 count = 20;
