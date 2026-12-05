@@ -75,10 +75,6 @@
 #include "legoapi/render/core/render.h"
 #include "legoapi/render/light/lighting.h"
 
-VIEWCAM_s ViewCam = {0, {1000000000.0f, 0.0f, 0.0f}, -8192, -29500, 2.66f, 0.0f, 120.0f, 200.0f, NULL};
-// Original data symbol testmovef is float0.005 at 0x617cb0.
-f32 testmovef = 0.005f;
-
 extern "C" i16 id_LANDSPEEDER;
 extern "C" f32 MainRenderTime;
 extern f32 newgamecamtime, cutscenecam_focalLength, CamStopBlend, EMPERORFIGHTA_CAMDYHACK;
@@ -87,16 +83,31 @@ extern i32 LevFlag[4];
 extern NUMTX cutscenecammtx, CutCamMtx;
 
 static NUVEC GunshipAOffset = {12.0f, 22.5f, -12.0f};
+// Multiplies the ordinary camera's per-frame position blend.  The original
+// keeps this as writable camera state (default 1.0), rather than folding it
+// into the socket seek rate.
+f32 CamStopBlend = 1.0f;
+i32 movegamecamera_forcesock = -1;
+// Original data symbol testmovef is float0.005 at 0x617cb0.
+f32 testmovef = 0.005f;
+VIEWCAM_s ViewCam = {0, {1000000000.0f, 0.0f, 0.0f}, -8192, -29500, 2.66f, 0.0f, 120.0f, 200.0f, NULL};
 
 i32 MiniCutCam = 0;
 i32 KEEPONSCREEN_SIDESONLY = 0;
 
-f32 HUB_MINIKITVIEWER_CAMDY = 0.3f;
+extern f32 HUB_MINIKITVIEWER_CAMDY;
 extern f32 PodCamDist;
 f32 SPEEDERZOOMIN = 3.0f;
 f32 SPEEDERZOOMINY = 1.75f;
 f32 EMPERORFIGHTA_CAMDYHACK = 0.35f;
-i32 movegamecamera_forcesock = -1;
+
+NARROWSOCKEXCEPTION NarrowSockException_LSW[] = {
+    {const_cast<char *>("deathstarbattle_d"), -1, 1, 67.5f, 999.0f},
+    {const_cast<char *>("deathstar2battle_b"), -1, 0, 67.5f, 999.0f},
+    {const_cast<char *>("deathstar2battle_c"), -1, 0, 30.0f, 999.0f},
+    {NULL, 0, 0, 0.0f, 0.0f},
+};
+
 NUMTX CutCamMtx;
 
 void MoveGameCamera(GAMECAMERA_s *camera);

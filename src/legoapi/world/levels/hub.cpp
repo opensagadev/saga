@@ -376,6 +376,7 @@ static void Hub_ResetBuildIts() {
 i32 hub_forceshopsave = 0;
 
 extern f32 hub_minikitviewer_movewait, hub_minikitviewer_move;
+f32 HUB_MINIKITVIEWER_CAMDY = 0.3f;
 f32 HUB_MINIKITVIEWER_REFLECTY = 0.09f;
 
 static inline void MiniKitSetRotationX(NUMTX *m, NUANG a) {

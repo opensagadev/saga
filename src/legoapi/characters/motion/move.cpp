@@ -632,10 +632,6 @@ float pod_animtime[2] = {1.0f, 1.0f};
 }
 float podanimendframe = 1.0f;
 
-// Multiplies the ordinary camera's per-frame position blend.  The original
-// keeps this as writable camera state (default 1.0), rather than folding it
-// into the socket seek rate.
-f32 CamStopBlend = 1.0f;
 extern i32 netcamera;
 
 static GAMECHARACTERDATA *GetGameCharacterData(GameObject_s *object) {

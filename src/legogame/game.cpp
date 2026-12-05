@@ -206,12 +206,7 @@
 #include "legoapi/actions/movement/carrying.h"
 #include "legoapi/actions/movement/pushblocks.h"
 
-NARROWSOCKEXCEPTION NarrowSockException_LSW[] = {
-    {const_cast<char *>("deathstarbattle_d"), -1, 1, 67.5f, 999.0f},
-    {const_cast<char *>("deathstar2battle_b"), -1, 0, 67.5f, 999.0f},
-    {const_cast<char *>("deathstar2battle_c"), -1, 0, 30.0f, 999.0f},
-    {NULL, 0, 0, 0.0f, 0.0f},
-};
+extern NARROWSOCKEXCEPTION NarrowSockException_LSW[];
 extern BOLTTYPE_s GlobalBoltType[];
 static BOLTSYS BoltSys_LSW = {GlobalBoltType,
                               44,
