@@ -44,8 +44,6 @@ spacelevel_action_config_s Actions_DogFightA = {
 // ------------------------------------------------------------------------
 // Render / compatibility options
 // ------------------------------------------------------------------------
-u8 g_forceSysMemVbs = 0;
-i32 g_dumpParticleDrawCalls;
 i32 LEGOCAMMODE_DOORCUT = -1;
 i32 LEGOCAMMODE_OBSTACLE = -1;
 

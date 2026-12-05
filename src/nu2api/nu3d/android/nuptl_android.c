@@ -24,6 +24,9 @@
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nutrig.h"
 
+u8 g_forceSysMemVbs = 0;
+i32 g_dumpParticleDrawCalls;
+
 static NUMTX NuRndr_DebrisMtx;
 static NUVEC4 NuRndr_DebrisPlane;
 static NUMTX *NuRndr_DebrisRotMtxPtr;
