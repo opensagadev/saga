@@ -3939,21 +3939,22 @@ void MenuUpdateBonusMode(MENU_s *) {
         return;
     }
 
+    const i32 mode = hub_bonusmode;
     if (up) {
-        if (hub_bonusmode <= 0)
+        if (mode <= 0)
             return;
         GameAudio_PlaySfx(0x2f, NULL, 0, 0);
         --hub_bonusmode;
         return;
     }
     if (down) {
-        if (hub_bonusmode >= 2)
+        if (mode >= 2)
             return;
         GameAudio_PlaySfx(0x2f, NULL, 0, 0);
         ++hub_bonusmode;
         return;
     }
-    const i32 count = ArcadeItem[hub_bonusmode].count;
+    const i32 count = ArcadeItem[mode].count;
     if (count > 1) {
         if (!left) {
             if (right) {
