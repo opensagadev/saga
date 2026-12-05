@@ -25,6 +25,20 @@ const char *g_categoryNames[51] = {
 
 bool g_disallowGlobalNew = false;
 
+void NuMemory::MemErrorHandler::HandleError(NuMemoryManager *manager, NuMemoryManager::ErrorCode code,
+                                            const char *msg) {
+}
+
+i32 NuMemory::MemErrorHandler::OpenDump(NuMemoryManager *manager, const char *filename, u32 &id) {
+    return 0;
+}
+
+void NuMemory::MemErrorHandler::CloseDump(NuMemoryManager *manager, u32 id) {
+}
+
+void NuMemory::MemErrorHandler::Dump(NuMemoryManager *manager, u32 id, const char *msg) {
+}
+
 NuMemory::NuMemory(void **buf) {
     void *ptr;
     NuMemoryManager *manager;

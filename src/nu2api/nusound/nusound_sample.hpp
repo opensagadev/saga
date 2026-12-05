@@ -74,9 +74,6 @@ class NuSoundSample : public NuSoundSource {
     void CloseStream() override {
     }
     bool IsStreamOpen() const override;
-    u32 GetMaxBufferSize() override {
-        return 0;
-    }
     void RequestBuffer(bool loop, NuSoundWeakPtr<NuSoundBufferCallback> callback) override;
 
     ~NuSoundSample();

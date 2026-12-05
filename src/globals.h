@@ -962,8 +962,8 @@ extern i32 Tag_DoneFirst;
 extern i32 Tag_DoneAny;
 extern i32 LevSfxFlag[];
 extern struct AIANTINODE_s dynamic_antinodes[64]; // Dynamic AI obstacle pool, cleared per level.
-extern nuinstanim_s *LevInstAnim[12];
-DECOMP_ASSERT(sizeof(LevInstAnim) == 0x30, "LevInstAnim clear extent");
+extern nuinstanim_s *LevInstAnim[4];
+DECOMP_ASSERT(sizeof(LevInstAnim) == 0x10, "LevInstAnim size");
 extern AIAREA_s *LevArea[];
 extern i32 LevPathNodes[8];
 extern void *LevPathCnx[16];

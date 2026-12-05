@@ -165,8 +165,11 @@ static void GizForce_RemoveFromGroup(GIZFORCE_s *force) {
 }
 
 static void GizForce_ClearGlow(GIZFORCE_s *force) {
-    for (GAMEANIMOBJ_s *object = force->anim_set->objects; object != NULL; object = object->next) {
+    GAMEANIMOBJ_s *object = force->anim_set->objects;
+    while (object != NULL) {
+        GAMEANIMOBJ_s *next = object->next;
         static_cast<GIZFORCEANIMDATA_s *>(object->object_data)->force_glow_active = 0;
+        object = next;
     }
 }
 
@@ -201,7 +204,9 @@ static void GizForce_FindAlongSocket(GIZFORCE_s *force) {
         return;
     }
 
-    for (GAMEANIMOBJ_s *object = force->anim_set->objects; object != NULL; object = object->next) {
+    GAMEANIMOBJ_s *next;
+    for (GAMEANIMOBJ_s *object = force->anim_set->objects; object != NULL; object = next) {
+        next = object->next;
         char *special_name = NuSpecialGetName(&object->special);
         if (special_name == NULL) {
             continue;
