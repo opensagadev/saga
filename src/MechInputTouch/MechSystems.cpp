@@ -222,6 +222,12 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
 
+bool ClickToPressStartGestureTracker::OnClick(GameObject_s &, TouchHolder &) {
+    GamePad[0].buttons_pressed |= GAMEPAD_START;
+    MechSystems::SkipTextScroll = 1;
+    return true;
+}
+
 void MechSystems::Reset(ThingResetData *) {
 }
 

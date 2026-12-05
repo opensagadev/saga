@@ -95,21 +95,13 @@
 extern "C" i32 CutSceneWaiting;
 extern "C" i32 editor_active;
 extern "C" i32 PANELOFF;
+extern "C" {
+    i32 procActive;
+}
 f32 TagButtonSize = ICONSIZE;
 f32 GiveUpTime = 4.0f;
 f32 RadMult = 0.7f;
 f32 BorderWidth = 0.02f;
-u32 MechWhiteCol = 0x32ffffff;
-u32 MechGreyCol = 0x32646464;
-extern "C" {
-    i32 procActive;
-}
-
-void MechTouchUIElement::Process(float) {
-}
-
-void MechTouchUIElement::Render() {
-}
 
 struct MechTouchUIElement;
 struct TouchHolder;
@@ -1267,11 +1259,5 @@ void MechTouchUITagButton::Process(float dt) {
     const f32 upper = 1.0f - TagButtonSize;
     position.x = MAX(lower, MIN(screen_position.x, upper));
     position.y = MAX(lower, MIN(screen_position.y, upper));
-}
-
-bool ClickToPressStartGestureTracker::OnClick(GameObject_s &, TouchHolder &) {
-    GamePad[0].buttons_pressed |= GAMEPAD_START;
-    MechSystems::SkipTextScroll = 1;
-    return true;
 }
 

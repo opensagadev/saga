@@ -225,8 +225,10 @@ struct MechTouchUIElement : NuMechPtr<MechTouchUIElement, 4>::ManagedBase {
     }
     virtual ~MechTouchUIElement() {
     }
-    virtual void Process(float);
-    virtual void Render();
+    virtual void Process(float) {
+    }
+    virtual void Render() {
+    }
 
     VuVec position;
     float radius_x;
