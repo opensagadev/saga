@@ -131,6 +131,14 @@ static NuSoundStream *g_NuSoundStreams[2] = {0};
 static NuThreadEvent g_NuSoundLoadTrigger;
 static NuSoundCriticalSection g_NuSoundLoadCriticalSection;
 
+void NuMusic::GlobalParseErrorFn(nufpar_s *param_1) {
+    STUBBED();
+}
+
+void NuMusic::TrackParseErrorFn(nufpar_s *param_1) {
+    STUBBED();
+}
+
 // Defined out of line: the original emitted this constructor on its own and
 // called it from the static initialiser rather than inlining it.
 NuEList<NuSound3Voice, DefaultElist>::NuEList() {

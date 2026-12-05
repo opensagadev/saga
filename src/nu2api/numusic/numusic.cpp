@@ -37,11 +37,4 @@ i32 (*CheckMusicOtherFn)(void) = NULL;
 // out early if the "other" pair hasn't changed). Classes: 1 = quiet,
 // 2 = action, 0x20 = plain theme (the title music lives here).
 
-void NuMusic::GlobalParseErrorFn(nufpar_s *param_1) {
-    STUBBED();
-}
-
-void NuMusic::TrackParseErrorFn(nufpar_s *param_1) {
-    STUBBED();
-}
 
