@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.077545,
+    "fuzzy_match_percent": 88.077515,
     "total_code": "4722419",
-    "matched_code": "831370",
-    "matched_code_percent": 17.60475,
+    "matched_code": "831382",
+    "matched_code_percent": 17.605001,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7797,
-    "matched_functions_percent": 57.931496,
+    "matched_functions": 7798,
+    "matched_functions_percent": 57.938927,
     "total_units": 1
   },
   "text": {
@@ -14347,7 +14347,7 @@
     {
       "name": "MechInputTouch/MechAutoJumpManager.cpp.o",
       "source": "src/MechInputTouch/MechAutoJumpManager.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch/MechAutoJumpManager.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch_1/MechAutoJumpManager.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_MechAutoJumpManager.cpp",
@@ -14514,7 +14514,7 @@
     {
       "name": "MechInputTouch/MechAutofireAddon.cpp.o",
       "source": "src/MechInputTouch/MechAutofireAddon.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch/MechAutofireAddon.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch_2/MechAutofireAddon.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_MechAutofireAddon.cpp",
@@ -14625,7 +14625,7 @@
     {
       "name": "MechInputTouch/MechEdgeStopAddon.cpp.o",
       "source": "src/MechInputTouch/MechEdgeStopAddon.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch/MechEdgeStopAddon.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch_3/MechEdgeStopAddon.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_MechEdgeStopAddon.cpp",
@@ -14927,7 +14927,7 @@
     {
       "name": "MechInputTouch/MechInputTouchBonusCavalryController.cpp.o",
       "source": "src/MechInputTouch/MechInputTouchBonusCavalryController.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch/MechInputTouchBonusCavalryController.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch_2/MechInputTouchBonusCavalryController.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_MechInputTouchBonusCavalryController.cpp",
@@ -16572,7 +16572,7 @@
     {
       "name": "MechInputTouch/MechInputTouchDeathStarTurretController.cpp.o",
       "source": "src/MechInputTouch/MechInputTouchDeathStarTurretController.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch/MechInputTouchDeathStarTurretController.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch_2/MechInputTouchDeathStarTurretController.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_MechInputTouchDeathStarTurretController.cpp",
@@ -16699,7 +16699,7 @@
     {
       "name": "MechInputTouch/MechInputTouchGestureBasedController.cpp.o",
       "source": "src/MechInputTouch/MechInputTouchGestureBasedController.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch/MechInputTouchGestureBasedController.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch_2/MechInputTouchGestureBasedController.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_MechInputTouchGestureBasedController.cpp",
@@ -16962,7 +16962,7 @@
     {
       "name": "MechInputTouch/MechInputTouchGestureTracker.cpp.o",
       "source": "src/MechInputTouch/MechInputTouchGestureTracker.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch/MechInputTouchGestureTracker.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch_3/MechInputTouchGestureTracker.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_MechInputTouchGestureTracker.cpp",
@@ -17360,7 +17360,7 @@
     {
       "name": "MechInputTouch/MechInputTouchMenuController.cpp.o",
       "source": "src/MechInputTouch/MechInputTouchMenuController.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch/MechInputTouchMenuController.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch_2/MechInputTouchMenuController.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_MechInputTouchMenuController.cpp",
@@ -17551,7 +17551,7 @@
     {
       "name": "MechInputTouch/MechInputTouchPodraceController.cpp.o",
       "source": "src/MechInputTouch/MechInputTouchPodraceController.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch/MechInputTouchPodraceController.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch_2/MechInputTouchPodraceController.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_MechInputTouchPodraceController.cpp",
@@ -17662,7 +17662,7 @@
     {
       "name": "MechInputTouch/MechInputTouchSpeederChaseBikeController.cpp.o",
       "source": "src/MechInputTouch/MechInputTouchSpeederChaseBikeController.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch/MechInputTouchSpeederChaseBikeController.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch_2/MechInputTouchSpeederChaseBikeController.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_MechInputTouchSpeederChaseBikeController.cpp",
@@ -17853,7 +17853,7 @@
     {
       "name": "MechInputTouch/MechInputTouchVirtualConsoleController.cpp.o",
       "source": "src/MechInputTouch/MechInputTouchVirtualConsoleController.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch/MechInputTouchVirtualConsoleController.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch_2/MechInputTouchVirtualConsoleController.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_MechInputTouchVirtualConsoleController.cpp",
@@ -18260,7 +18260,7 @@
     {
       "name": "MechInputTouch/MechJumpAutopilotAddon.cpp.o",
       "source": "src/MechInputTouch/MechJumpAutopilotAddon.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch/MechJumpAutopilotAddon.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch_1/MechJumpAutopilotAddon.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_MechJumpAutopilotAddon.cpp",
@@ -18395,7 +18395,7 @@
     {
       "name": "MechInputTouch/MechObjectInterface.cpp.o",
       "source": "src/MechInputTouch/MechObjectInterface.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch/MechObjectInterface.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch_1/MechObjectInterface.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_MechObjectInterface.cpp",
@@ -19786,7 +19786,7 @@
     {
       "name": "MechInputTouch/MechSystems.cpp.o",
       "source": "src/MechInputTouch/MechSystems.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch/MechSystems.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch_2/MechSystems.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_MechSystems.cpp",
@@ -20185,7 +20185,7 @@
     {
       "name": "MechInputTouch/MechTouchUI.cpp.o",
       "source": "src/MechInputTouch/MechTouchUI.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch/MechTouchUI.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch_2/MechTouchUI.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_MechTouchUI.cpp",
@@ -20200,7 +20200,7 @@
     {
       "name": "MechInputTouch/MechTouchUIElements.cpp.o",
       "source": "src/MechInputTouch/MechTouchUIElements.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch/MechTouchUIElements.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_mechinputtouch_2/MechTouchUIElements.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_MechTouchUIElements.cpp",
@@ -30125,7 +30125,7 @@
     {
       "name": "gameapi/edtools/edbobs.cpp.o",
       "source": "src/gameapi/edtools/edbobs.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gameapi/edbobs.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gameapi_2/edbobs.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_edbobs.cpp",
@@ -30180,7 +30180,7 @@
     {
       "name": "gameapi/edtools/edtoolsall.cpp.o",
       "source": "src/gameapi/edtools/edtoolsall.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gameapi/edtoolsall.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gameapi_1/edtoolsall.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_edtoolsall.cpp",
@@ -32731,7 +32731,7 @@
     {
       "name": "gameapi/edtools/edui_fnt.cpp.o",
       "source": "src/gameapi/edtools/edui_fnt.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gameapi/edui_fnt.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gameapi_3/edui_fnt.o",
       "functions": []
     },
     {
@@ -32976,7 +32976,7 @@
     {
       "name": "gamelib/nuwind/nuwind.c.o",
       "source": "src/gamelib/nuwind/nuwind.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib/nuwind.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib_2/nuwind.o",
       "functions": [
         {
           "name": "NuWindInit",
@@ -33094,7 +33094,7 @@
     {
       "name": "gamelib/util/CRC16.cpp.o",
       "source": "src/gamelib/util/CRC16.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib/CRC16.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib_3/CRC16.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_CRC16.cpp",
@@ -33141,7 +33141,7 @@
     {
       "name": "gamelib/util/Ftp.cpp.o",
       "source": "src/gamelib/util/Ftp.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib/Ftp.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib_6/Ftp.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_Ftp.cpp",
@@ -33356,7 +33356,7 @@
     {
       "name": "gamelib/util/Message.cpp.o",
       "source": "src/gamelib/util/Message.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib/Message.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib_6/Message.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_Message.cpp",
@@ -33403,7 +33403,7 @@
     {
       "name": "gamelib/util/Network.cpp.o",
       "source": "src/gamelib/util/Network.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib/Network.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib_6/Network.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_Network.cpp",
@@ -33626,7 +33626,7 @@
     {
       "name": "gamelib/util/Network_stubs.cpp.o",
       "source": "src/gamelib/util/Network_stubs.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib/Network_stubs.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib_6/Network_stubs.o",
       "functions": [
         {
           "name": "_ZN20NetworkObjectManager17FindNetworkObjectEi",
@@ -33657,7 +33657,7 @@
     {
       "name": "gamelib/util/Nos.cpp.o",
       "source": "src/gamelib/util/Nos.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib/Nos.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib_6/Nos.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_Nos.cpp",
@@ -34608,7 +34608,7 @@
     {
       "name": "gamelib/util/Refpack.cpp.o",
       "source": "src/gamelib/util/Refpack.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib/Refpack.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib_6/Refpack.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_Refpack.cpp",
@@ -34655,7 +34655,7 @@
     {
       "name": "gamelib/util/Stats.cpp.o",
       "source": "src/gamelib/util/Stats.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib/Stats.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib_6/Stats.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_Stats.cpp",
@@ -34734,7 +34734,7 @@
     {
       "name": "gamelib/util/TouchHacks.cpp.o",
       "source": "src/gamelib/util/TouchHacks.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib/TouchHacks.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib_4/TouchHacks.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_TouchHacks.cpp",
@@ -35133,7 +35133,7 @@
     {
       "name": "gamelib/util/Transporter.cpp.o",
       "source": "src/gamelib/util/Transporter.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib/Transporter.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib_6/Transporter.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_Transporter.cpp",
@@ -35332,7 +35332,7 @@
     {
       "name": "gamelib/util/Utilities.cpp.o",
       "source": "src/gamelib/util/Utilities.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib/Utilities.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib_6/Utilities.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_Utilities.cpp",
@@ -35371,7 +35371,7 @@
     {
       "name": "gamelib/util/V2SessionManager.cpp.o",
       "source": "src/gamelib/util/V2SessionManager.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib/V2SessionManager.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib_6/V2SessionManager.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_V2SessionManager.cpp",
@@ -35610,7 +35610,7 @@
     {
       "name": "gamelib/util/VirtualStackAllocator.cpp.o",
       "source": "src/gamelib/util/VirtualStackAllocator.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib/VirtualStackAllocator.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib_5/VirtualStackAllocator.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_VirtualStackAllocator.cpp",
@@ -35713,7 +35713,7 @@
     {
       "name": "gamelib/util/tm_client.cpp.o",
       "source": "src/gamelib/util/tm_client.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib/tm_client.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib_1/tm_client.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_tm_client.cpp",
@@ -35728,7 +35728,7 @@
     {
       "name": "gamelib/util/tm_common.cpp.o",
       "source": "src/gamelib/util/tm_common.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib/tm_common.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_gamelib_1/tm_common.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_tm_common.cpp",
@@ -35743,13 +35743,13 @@
     {
       "name": "globals.cpp.o",
       "source": "src/globals.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_root/globals.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_root_1/globals.o",
       "functions": []
     },
     {
       "name": "legoapi/actions/character/legoapi_tag.cpp.o",
       "source": "src/legoapi/actions/character/legoapi_tag.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/legoapi_tag.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/legoapi_tag.o",
       "functions": [
         {
           "name": "_ZL27Tag_FindGameObject_TRANSFERP12GameObject_s",
@@ -35884,7 +35884,7 @@
     {
       "name": "legoapi/actions/character/simpletons.cpp.o",
       "source": "src/legoapi/actions/character/simpletons.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/simpletons.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/simpletons.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_simpletons.cpp",
@@ -35947,7 +35947,7 @@
     {
       "name": "legoapi/actions/character/snake.cpp.o",
       "source": "src/legoapi/actions/character/snake.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/snake.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/snake.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_snake.cpp",
@@ -36018,7 +36018,7 @@
     {
       "name": "legoapi/actions/character/specialmoves.cpp.o",
       "source": "src/legoapi/actions/character/specialmoves.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/specialmoves.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/specialmoves.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_specialmoves.cpp",
@@ -36121,7 +36121,7 @@
     {
       "name": "legoapi/actions/character/speederchase.cpp.o",
       "source": "src/legoapi/actions/character/speederchase.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/speederchase.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/speederchase.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_speederchase.cpp",
@@ -36224,7 +36224,7 @@
     {
       "name": "legoapi/actions/character/streaks.cpp.o",
       "source": "src/legoapi/actions/character/streaks.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/streaks.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/streaks.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_streaks.cpp",
@@ -36279,7 +36279,7 @@
     {
       "name": "legoapi/actions/character/suit.cpp.o",
       "source": "src/legoapi/actions/character/suit.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/suit.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/suit.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_suit.cpp",
@@ -36350,7 +36350,7 @@
     {
       "name": "legoapi/actions/character/tagging.cpp.o",
       "source": "src/legoapi/actions/character/tagging.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/tagging.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/tagging.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_tagging.cpp",
@@ -36413,7 +36413,7 @@
     {
       "name": "legoapi/actions/character/transform.cpp.o",
       "source": "src/legoapi/actions/character/transform.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/transform.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/transform.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_transform.cpp",
@@ -36460,7 +36460,7 @@
     {
       "name": "legoapi/actions/combat/fighting.cpp.o",
       "source": "src/legoapi/actions/combat/fighting.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/fighting.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/fighting.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_fighting.cpp",
@@ -36515,7 +36515,7 @@
     {
       "name": "legoapi/actions/combat/hits.cpp.o",
       "source": "src/legoapi/actions/combat/hits.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/hits.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/hits.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_hits.cpp",
@@ -36570,7 +36570,7 @@
     {
       "name": "legoapi/actions/combat/rope.cpp.o",
       "source": "src/legoapi/actions/combat/rope.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/rope.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_11/rope.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_rope.cpp",
@@ -36609,7 +36609,7 @@
     {
       "name": "legoapi/actions/combat/shovesys.cpp.o",
       "source": "src/legoapi/actions/combat/shovesys.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/shovesys.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/shovesys.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_shovesys.cpp",
@@ -36664,7 +36664,7 @@
     {
       "name": "legoapi/actions/combat/whip.cpp.o",
       "source": "src/legoapi/actions/combat/whip.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/whip.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/whip.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_whip.cpp",
@@ -36695,7 +36695,7 @@
     {
       "name": "legoapi/actions/movement/carrying.cpp.o",
       "source": "src/legoapi/actions/movement/carrying.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/carrying.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/carrying.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_carrying.cpp",
@@ -36846,7 +36846,7 @@
     {
       "name": "legoapi/actions/movement/climbing.cpp.o",
       "source": "src/legoapi/actions/movement/climbing.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/climbing.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/climbing.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_climbing.cpp",
@@ -37117,7 +37117,7 @@
     {
       "name": "legoapi/actions/movement/dropinout.cpp.o",
       "source": "src/legoapi/actions/movement/dropinout.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/dropinout.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/dropinout.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_dropinout.cpp",
@@ -37172,7 +37172,7 @@
     {
       "name": "legoapi/actions/movement/jumping.cpp.o",
       "source": "src/legoapi/actions/movement/jumping.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/jumping.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/jumping.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_jumping.cpp",
@@ -37307,7 +37307,7 @@
     {
       "name": "legoapi/actions/movement/pushblocks.cpp.o",
       "source": "src/legoapi/actions/movement/pushblocks.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/pushblocks.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/pushblocks.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_pushblocks.cpp",
@@ -37594,7 +37594,7 @@
     {
       "name": "legoapi/actions/movement/pushing.cpp.o",
       "source": "src/legoapi/actions/movement/pushing.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/pushing.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/pushing.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_pushing.cpp",
@@ -37649,7 +37649,7 @@
     {
       "name": "legoapi/ai/core/aisysall.cpp.o",
       "source": "src/legoapi/ai/core/aisysall.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/aisysall.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_8/aisysall.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_aisysall.cpp",
@@ -41424,7 +41424,7 @@
     {
       "name": "legoapi/ai/core/gameai.cpp.o",
       "source": "src/legoapi/ai/core/gameai.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gameai.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_2/gameai.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gameai.cpp",
@@ -41919,7 +41919,7 @@
     {
       "name": "legoapi/ai/core/legoai.cpp.o",
       "source": "src/legoapi/ai/core/legoai.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/legoai.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/legoai.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_legoai.cpp",
@@ -41934,7 +41934,7 @@
     {
       "name": "legoapi/ai/game/aipathcnxhelper.cpp.o",
       "source": "src/legoapi/ai/game/aipathcnxhelper.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/aipathcnxhelper.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/aipathcnxhelper.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_aipathcnxhelper.cpp",
@@ -41973,7 +41973,7 @@
     {
       "name": "legoapi/ai/game/aitrigger.cpp.o",
       "source": "src/legoapi/ai/game/aitrigger.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/aitrigger.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/aitrigger.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_aitrigger.cpp",
@@ -42044,7 +42044,7 @@
     {
       "name": "legoapi/ai/game/creature.cpp.o",
       "source": "src/legoapi/ai/game/creature.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/creature.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_1/creature.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_creature.cpp",
@@ -42523,7 +42523,7 @@
     {
       "name": "legoapi/ai/game/gameantinode.cpp.o",
       "source": "src/legoapi/ai/game/gameantinode.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gameantinode.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/gameantinode.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gameantinode.cpp",
@@ -42602,7 +42602,7 @@
     {
       "name": "legoapi/ai/game/lsw_hub_ai.cpp.o",
       "source": "src/legoapi/ai/game/lsw_hub_ai.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/lsw_hub_ai.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/lsw_hub_ai.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_lsw_hub_ai.cpp",
@@ -42721,7 +42721,7 @@
     {
       "name": "legoapi/ai/game/starwars_gameai.cpp.o",
       "source": "src/legoapi/ai/game/starwars_gameai.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/starwars_gameai.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/starwars_gameai.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_starwars_gameai.cpp",
@@ -42872,7 +42872,7 @@
     {
       "name": "legoapi/audio/audio.cpp.o",
       "source": "src/legoapi/audio/audio.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/audio.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/audio.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_audio.cpp",
@@ -43247,7 +43247,7 @@
     {
       "name": "legoapi/audio/radio.cpp.o",
       "source": "src/legoapi/audio/radio.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/radio.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/radio.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_radio.cpp",
@@ -43286,7 +43286,7 @@
     {
       "name": "legoapi/audio/sfx.cpp.o",
       "source": "src/legoapi/audio/sfx.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/sfx.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_2/sfx.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_sfx.cpp",
@@ -43325,7 +43325,7 @@
     {
       "name": "legoapi/audio/specialsfx.cpp.o",
       "source": "src/legoapi/audio/specialsfx.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/specialsfx.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/specialsfx.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_specialsfx.cpp",
@@ -43380,7 +43380,7 @@
     {
       "name": "legoapi/characters/core/characters.cpp.o",
       "source": "src/legoapi/characters/core/characters.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/characters.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/characters.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_characters.cpp",
@@ -43643,7 +43643,7 @@
     {
       "name": "legoapi/characters/core/charconfig.cpp.o",
       "source": "src/legoapi/characters/core/charconfig.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/charconfig.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/charconfig.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_charconfig.cpp",
@@ -45298,7 +45298,7 @@
     {
       "name": "legoapi/characters/core/customiser.cpp.o",
       "source": "src/legoapi/characters/core/customiser.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/customiser.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/customiser.o",
       "functions": [
         {
           "name": "_ZL26Customiser_FindSetFromNamePc.part.0",
@@ -45465,7 +45465,7 @@
     {
       "name": "legoapi/characters/core/playeritems.cpp.o",
       "source": "src/legoapi/characters/core/playeritems.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/playeritems.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/playeritems.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_playeritems.cpp",
@@ -45520,7 +45520,7 @@
     {
       "name": "legoapi/characters/core/players.cpp.o",
       "source": "src/legoapi/characters/core/players.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/players.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/players.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_players.cpp",
@@ -45711,7 +45711,7 @@
     {
       "name": "legoapi/characters/motion/animation.cpp.o",
       "source": "src/legoapi/characters/motion/animation.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/animation.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/animation.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_animation.cpp",
@@ -45726,7 +45726,7 @@
     {
       "name": "legoapi/characters/motion/camera.cpp.o",
       "source": "src/legoapi/characters/motion/camera.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/0/camera.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_1/camera.o",
       "functions": [
         {
           "name": "_ZL12PlayerCamPosP12GameObject_sP7nuvec_sS2_",
@@ -45821,7 +45821,7 @@
     {
       "name": "legoapi/characters/motion/charpivot.cpp.o",
       "source": "src/legoapi/characters/motion/charpivot.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/charpivot.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/charpivot.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_charpivot.cpp",
@@ -45852,7 +45852,7 @@
     {
       "name": "legoapi/characters/motion/charplatforms.cpp.o",
       "source": "src/legoapi/characters/motion/charplatforms.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/charplatforms.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/charplatforms.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_charplatforms.cpp",
@@ -45899,7 +45899,7 @@
     {
       "name": "legoapi/characters/motion/charshadows.cpp.o",
       "source": "src/legoapi/characters/motion/charshadows.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/charshadows.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/charshadows.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_charshadows.cpp",
@@ -45938,7 +45938,7 @@
     {
       "name": "legoapi/characters/motion/chris.cpp.o",
       "source": "src/legoapi/characters/motion/chris.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/chris.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/chris.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_chris.cpp",
@@ -46361,7 +46361,7 @@
     {
       "name": "legoapi/characters/motion/contexts.cpp.o",
       "source": "src/legoapi/characters/motion/contexts.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/contexts.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/contexts.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_contexts.cpp",
@@ -46376,7 +46376,7 @@
     {
       "name": "legoapi/characters/motion/gameanim.cpp.o",
       "source": "src/legoapi/characters/motion/gameanim.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gameanim.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/gameanim.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gameanim.cpp",
@@ -46727,7 +46727,7 @@
     {
       "name": "legoapi/characters/motion/move.cpp.o",
       "source": "src/legoapi/characters/motion/move.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/move.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_2/move.o",
       "functions": [
         {
           "name": "_ZL11IsAFallAnimi",
@@ -47831,7 +47831,7 @@
           "address": 1492512,
           "offset": 602544,
           "size": 1109,
-          "match_percent": 93.69444
+          "match_percent": 93.69841
         },
         {
           "name": "_Z17Animate_ASTROMECHP12GameObject_s",
@@ -48190,7 +48190,7 @@
     {
       "name": "legoapi/core/config/cheats.cpp.o",
       "source": "src/legoapi/core/config/cheats.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/cheats.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/cheats.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_cheats.cpp",
@@ -48333,7 +48333,7 @@
     {
       "name": "legoapi/core/config/config.cpp.o",
       "source": "src/legoapi/core/config/config.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/config.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_2/config.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_config.cpp",
@@ -48411,7 +48411,7 @@
     {
       "name": "legoapi/core/input/gamepads.cpp.o",
       "source": "src/legoapi/core/input/gamepads.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gamepads.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/gamepads.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gamepads.cpp",
@@ -48642,7 +48642,7 @@
     {
       "name": "legoapi/core/input/timing.cpp.o",
       "source": "src/legoapi/core/input/timing.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/timing.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/timing.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_timing.cpp",
@@ -48697,7 +48697,7 @@
     {
       "name": "legoapi/core/net/netplay.cpp.o",
       "source": "src/legoapi/core/net/netplay.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/netplay.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/netplay.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_netplay.cpp",
@@ -48752,13 +48752,13 @@
     {
       "name": "legoapi/core/startup/game.cpp.o",
       "source": "src/legoapi/core/startup/game.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/game.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_13/game.o",
       "functions": []
     },
     {
       "name": "legoapi/core/startup/text.cpp.o",
       "source": "src/legoapi/core/startup/text.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/0/text.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_2/text.o",
       "functions": [
         {
           "name": "_Z19Tag_DrawIcon_BatmanP12GameObject_s",
@@ -48829,7 +48829,7 @@
     {
       "name": "legoapi/cutscenes/cutscenes.cpp.o",
       "source": "src/legoapi/cutscenes/cutscenes.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/cutscenes.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/cutscenes.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_cutscenes.cpp",
@@ -49492,7 +49492,7 @@
     {
       "name": "legoapi/cutscenes/gcutscn.cpp.o",
       "source": "src/legoapi/cutscenes/gcutscn.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gcutscn.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_8/gcutscn.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gcutscn.cpp",
@@ -50299,7 +50299,7 @@
     {
       "name": "legoapi/cutscenes/minicamcut.cpp.o",
       "source": "src/legoapi/cutscenes/minicamcut.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/minicamcut.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/minicamcut.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_minicamcut.cpp",
@@ -50410,7 +50410,7 @@
     {
       "name": "legoapi/gizmo/base/gizactions.cpp.o",
       "source": "src/legoapi/gizmo/base/gizactions.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gizactions.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/gizactions.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gizactions.cpp",
@@ -50617,7 +50617,7 @@
     {
       "name": "legoapi/gizmo/base/gizflow.cpp.o",
       "source": "src/legoapi/gizmo/base/gizflow.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gizflow.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/gizflow.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gizflow.cpp",
@@ -51056,7 +51056,7 @@
     {
       "name": "legoapi/gizmo/base/gizgame.cpp.o",
       "source": "src/legoapi/gizmo/base/gizgame.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gizgame.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/gizgame.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gizgame.cpp",
@@ -51127,7 +51127,7 @@
     {
       "name": "legoapi/gizmo/base/gizmessage.cpp.o",
       "source": "src/legoapi/gizmo/base/gizmessage.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gizmessage.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/gizmessage.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gizmessage.cpp",
@@ -51262,7 +51262,7 @@
     {
       "name": "legoapi/gizmo/base/gizmo.cpp.o",
       "source": "src/legoapi/gizmo/base/gizmo.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gizmo.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/gizmo.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gizmo.cpp",
@@ -51613,7 +51613,7 @@
     {
       "name": "legoapi/gizmo/object/gizbuildit.cpp.o",
       "source": "src/legoapi/gizmo/object/gizbuildit.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gizbuildit.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/gizbuildit.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gizbuildit.cpp",
@@ -52012,7 +52012,7 @@
     {
       "name": "legoapi/gizmo/object/gizmoblowups.cpp.o",
       "source": "src/legoapi/gizmo/object/gizmoblowups.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gizmoblowups.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/gizmoblowups.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gizmoblowups.cpp",
@@ -52579,7 +52579,7 @@
     {
       "name": "legoapi/gizmo/object/gizmopickup.cpp.o",
       "source": "src/legoapi/gizmo/object/gizmopickup.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gizmopickup.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/gizmopickup.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gizmopickup.cpp",
@@ -52954,7 +52954,7 @@
     {
       "name": "legoapi/gizmo/object/giztorpedo.cpp.o",
       "source": "src/legoapi/gizmo/object/giztorpedo.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/giztorpedo.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/giztorpedo.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_giztorpedo.cpp",
@@ -53097,7 +53097,7 @@
     {
       "name": "legoapi/gizmos/door/gizspinner.cpp.o",
       "source": "src/legoapi/gizmos/door/gizspinner.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gizspinner.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/gizspinner.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gizspinner.cpp",
@@ -53392,7 +53392,7 @@
     {
       "name": "legoapi/gizmos/door/plugs.cpp.o",
       "source": "src/legoapi/gizmos/door/plugs.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/plugs.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/plugs.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_plugs.cpp",
@@ -53575,7 +53575,7 @@
     {
       "name": "legoapi/gizmos/fx/edgizshadow.cpp.o",
       "source": "src/legoapi/gizmos/fx/edgizshadow.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/edgizshadow.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/edgizshadow.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_edgizshadow.cpp",
@@ -53662,7 +53662,7 @@
     {
       "name": "legoapi/gizmos/fx/gizmopickups.cpp.o",
       "source": "src/legoapi/gizmos/fx/gizmopickups.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gizmopickups.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/gizmopickups.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gizmopickups.cpp",
@@ -53997,7 +53997,7 @@
     {
       "name": "legoapi/gizmos/fx/guidelines.cpp.o",
       "source": "src/legoapi/gizmos/fx/guidelines.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/guidelines.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/guidelines.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_guidelines.cpp",
@@ -54148,7 +54148,7 @@
     {
       "name": "legoapi/gizmos/object/gizobstacle.cpp.o",
       "source": "src/legoapi/gizmos/object/gizobstacle.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gizobstacle.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/gizobstacle.o",
       "functions": [
         {
           "name": "_ZL35GizObstacle_SatisfyingTerrainChecksP13GIZOBSTACLE_sP12GameObject_s",
@@ -54539,7 +54539,7 @@
     {
       "name": "legoapi/gizmos/object/gizpanel.cpp.o",
       "source": "src/legoapi/gizmos/object/gizpanel.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gizpanel.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/gizpanel.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gizpanel.cpp",
@@ -54810,7 +54810,7 @@
     {
       "name": "legoapi/gizmos/object/hatmachine.cpp.o",
       "source": "src/legoapi/gizmos/object/hatmachine.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/hatmachine.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/hatmachine.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_hatmachine.cpp",
@@ -55025,7 +55025,7 @@
     {
       "name": "legoapi/gizmos/object/lever.cpp.o",
       "source": "src/legoapi/gizmos/object/lever.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/lever.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/lever.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_lever.cpp",
@@ -55264,7 +55264,7 @@
     {
       "name": "legoapi/gizmos/transport/gizportal.cpp.o",
       "source": "src/legoapi/gizmos/transport/gizportal.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gizportal.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/gizportal.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gizportal.cpp",
@@ -55383,7 +55383,7 @@
     {
       "name": "legoapi/gizmos/transport/grapples.cpp.o",
       "source": "src/legoapi/gizmos/transport/grapples.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/grapples.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/grapples.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_grapples.cpp",
@@ -55646,7 +55646,7 @@
     {
       "name": "legoapi/gizmos/transport/ledge.cpp.o",
       "source": "src/legoapi/gizmos/transport/ledge.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/ledge.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/ledge.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_ledge.cpp",
@@ -55813,7 +55813,7 @@
     {
       "name": "legoapi/gizmos/transport/teleport.cpp.o",
       "source": "src/legoapi/gizmos/transport/teleport.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/teleport.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_2/teleport.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_teleport.cpp",
@@ -56060,7 +56060,7 @@
     {
       "name": "legoapi/gizmos/transport/tubes.cpp.o",
       "source": "src/legoapi/gizmos/transport/tubes.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/tubes.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/tubes.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_tubes.cpp",
@@ -56291,7 +56291,7 @@
     {
       "name": "legoapi/gizmos/traps/attracto.cpp.o",
       "source": "src/legoapi/gizmos/traps/attracto.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/attracto.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/attracto.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_attracto.cpp",
@@ -56490,7 +56490,7 @@
     {
       "name": "legoapi/gizmos/traps/gizbombgen.cpp.o",
       "source": "src/legoapi/gizmos/traps/gizbombgen.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gizbombgen.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/gizbombgen.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gizbombgen.cpp",
@@ -56649,7 +56649,7 @@
     {
       "name": "legoapi/gizmos/traps/gizforce.cpp.o",
       "source": "src/legoapi/gizmos/traps/gizforce.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gizforce.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/gizforce.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gizforce.cpp",
@@ -57048,7 +57048,7 @@
     {
       "name": "legoapi/gizmos/traps/gizturret.cpp.o",
       "source": "src/legoapi/gizmos/traps/gizturret.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gizturret.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/gizturret.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gizturret.cpp",
@@ -57351,7 +57351,7 @@
     {
       "name": "legoapi/gizmos/trigger/gizminicut.cpp.o",
       "source": "src/legoapi/gizmos/trigger/gizminicut.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gizminicut.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/gizminicut.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gizminicut.cpp",
@@ -57478,7 +57478,7 @@
     {
       "name": "legoapi/gizmos/trigger/gizrandom.cpp.o",
       "source": "src/legoapi/gizmos/trigger/gizrandom.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gizrandom.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/gizrandom.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gizrandom.cpp",
@@ -57573,7 +57573,7 @@
     {
       "name": "legoapi/gizmos/trigger/gizspecial.cpp.o",
       "source": "src/legoapi/gizmos/trigger/gizspecial.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gizspecial.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/gizspecial.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gizspecial.cpp",
@@ -57748,7 +57748,7 @@
     {
       "name": "legoapi/gizmos/trigger/giztimers.cpp.o",
       "source": "src/legoapi/gizmos/trigger/giztimers.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/giztimers.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/giztimers.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_giztimers.cpp",
@@ -57859,7 +57859,7 @@
     {
       "name": "legoapi/items/base/apiobject.c.o",
       "source": "src/legoapi/items/base/apiobject.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/apiobject.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_8/apiobject.o",
       "functions": [
         {
           "name": "AnimEndFrame",
@@ -58514,7 +58514,7 @@
     {
       "name": "legoapi/items/base/collection.cpp.o",
       "source": "src/legoapi/items/base/collection.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/collection.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/collection.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_collection.cpp",
@@ -58633,7 +58633,7 @@
     {
       "name": "legoapi/items/collect/batarang.cpp.o",
       "source": "src/legoapi/items/collect/batarang.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/batarang.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/batarang.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_batarang.cpp",
@@ -58768,7 +58768,7 @@
     {
       "name": "legoapi/items/collect/bolt.cpp.o",
       "source": "src/legoapi/items/collect/bolt.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/bolt.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_3/bolt.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_bolt.cpp",
@@ -58839,7 +58839,7 @@
     {
       "name": "legoapi/items/collect/bolts.cpp.o",
       "source": "src/legoapi/items/collect/bolts.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/bolts.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/bolts.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_bolts.cpp",
@@ -59294,7 +59294,7 @@
     {
       "name": "legoapi/items/collect/detonator.cpp.o",
       "source": "src/legoapi/items/collect/detonator.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/detonator.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/detonator.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_detonator.cpp",
@@ -59341,7 +59341,7 @@
     {
       "name": "legoapi/items/collect/minikits.cpp.o",
       "source": "src/legoapi/items/collect/minikits.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/minikits.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/minikits.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_minikits.cpp",
@@ -59444,7 +59444,7 @@
     {
       "name": "legoapi/items/collect/shard.cpp.o",
       "source": "src/legoapi/items/collect/shard.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/shard.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/shard.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_shard.cpp",
@@ -59627,7 +59627,7 @@
     {
       "name": "legoapi/items/collect/thermaldetonators.cpp.o",
       "source": "src/legoapi/items/collect/thermaldetonators.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/thermaldetonators.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/thermaldetonators.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_thermaldetonators.cpp",
@@ -59706,7 +59706,7 @@
     {
       "name": "legoapi/items/collect/torpedo.cpp.o",
       "source": "src/legoapi/items/collect/torpedo.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/torpedo.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/torpedo.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_torpedo.cpp",
@@ -59873,7 +59873,7 @@
     {
       "name": "legoapi/items/fx/explosions.cpp.o",
       "source": "src/legoapi/items/fx/explosions.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/explosions.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/explosions.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_explosions.cpp",
@@ -59928,7 +59928,7 @@
     {
       "name": "legoapi/items/fx/pulses.cpp.o",
       "source": "src/legoapi/items/fx/pulses.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/pulses.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/pulses.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_pulses.cpp",
@@ -59975,7 +59975,7 @@
     {
       "name": "legoapi/items/fx/ripples.cpp.o",
       "source": "src/legoapi/items/fx/ripples.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/ripples.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/ripples.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_ripples.cpp",
@@ -60118,7 +60118,7 @@
     {
       "name": "legoapi/items/objects/cable.cpp.o",
       "source": "src/legoapi/items/objects/cable.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/cable.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/cable.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_cable.cpp",
@@ -60205,7 +60205,7 @@
     {
       "name": "legoapi/items/objects/game_obj.cpp.o",
       "source": "src/legoapi/items/objects/game_obj.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/game_obj.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_2/game_obj.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_game_obj.cpp",
@@ -60532,7 +60532,7 @@
     {
       "name": "legoapi/items/objects/gameobjects.cpp.o",
       "source": "src/legoapi/items/objects/gameobjects.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gameobjects.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/gameobjects.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gameobjects.cpp",
@@ -60843,7 +60843,7 @@
     {
       "name": "legoapi/items/objects/grabber.cpp.o",
       "source": "src/legoapi/items/objects/grabber.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/grabber.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/grabber.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_grabber.cpp",
@@ -61002,7 +61002,7 @@
     {
       "name": "legoapi/items/objects/objectsall.cpp.o",
       "source": "src/legoapi/items/objects/objectsall.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/objectsall.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_8/objectsall.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_objectsall.cpp",
@@ -62737,7 +62737,7 @@
     {
       "name": "legoapi/items/objects/things.cpp.o",
       "source": "src/legoapi/items/objects/things.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/things.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/things.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_things.cpp",
@@ -62800,7 +62800,7 @@
     {
       "name": "legoapi/items/objects/traffic.cpp.o",
       "source": "src/legoapi/items/objects/traffic.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/traffic.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/traffic.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_traffic.cpp",
@@ -62895,7 +62895,7 @@
     {
       "name": "legoapi/lib/camera.cpp.o",
       "source": "src/legoapi/lib/camera.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/1/camera.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/camera.o",
       "functions": [
         {
           "name": "_Z20GameCam_ResetLookRotP12GAMECAMERA_s",
@@ -63022,7 +63022,7 @@
     {
       "name": "legoapi/lib/hub.cpp.o",
       "source": "src/legoapi/lib/hub.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/0/hub.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/hub.o",
       "functions": [
         {
           "name": "_Z10ResetTimerP7TIMER_sf",
@@ -63069,7 +63069,7 @@
     {
       "name": "legoapi/lib/text.cpp.o",
       "source": "src/legoapi/lib/text.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/1/text.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/text.o",
       "functions": [
         {
           "name": "_Z21Text_InitLanguageListP12LANGUAGEDATA",
@@ -63268,7 +63268,7 @@
     {
       "name": "legoapi/menus/core/gamehint.cpp.o",
       "source": "src/legoapi/menus/core/gamehint.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gamehint.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/gamehint.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gamehint.cpp",
@@ -63459,7 +63459,7 @@
     {
       "name": "legoapi/menus/core/gamemessages.cpp.o",
       "source": "src/legoapi/menus/core/gamemessages.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gamemessages.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/gamemessages.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gamemessages.cpp",
@@ -63554,7 +63554,7 @@
     {
       "name": "legoapi/menus/core/hint.cpp.o",
       "source": "src/legoapi/menus/core/hint.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/hint.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/hint.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_hint.cpp",
@@ -63841,7 +63841,7 @@
     {
       "name": "legoapi/menus/core/panel.cpp.o",
       "source": "src/legoapi/menus/core/panel.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/panel.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_2/panel.o",
       "functions": [
         {
           "name": "_ZL13DrawCoinTotalii",
@@ -64048,7 +64048,7 @@
     {
       "name": "legoapi/menus/screens/credits.cpp.o",
       "source": "src/legoapi/menus/screens/credits.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/credits.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/credits.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_credits.cpp",
@@ -64064,7 +64064,7 @@
           "address": 5109952,
           "offset": 4219984,
           "size": 2516,
-          "match_percent": 70.09818
+          "match_percent": 70.1
         },
         {
           "name": "_Z12Credits_InitP11WORLDINFO_s",
@@ -64103,7 +64103,7 @@
     {
       "name": "legoapi/menus/screens/customise.cpp.o",
       "source": "src/legoapi/menus/screens/customise.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/customise.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_3/customise.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_customise.cpp",
@@ -64262,7 +64262,7 @@
     {
       "name": "legoapi/menus/screens/gamemenuall.cpp.o",
       "source": "src/legoapi/menus/screens/gamemenuall.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gamemenuall.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_8/gamemenuall.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gamemenuall.cpp",
@@ -65533,7 +65533,7 @@
     {
       "name": "legoapi/menus/screens/gamestatus_lsw.cpp.o",
       "source": "src/legoapi/menus/screens/gamestatus_lsw.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gamestatus_lsw.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/gamestatus_lsw.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gamestatus_lsw.cpp",
@@ -65996,7 +65996,7 @@
     {
       "name": "legoapi/menus/screens/gamestructure.cpp.o",
       "source": "src/legoapi/menus/screens/gamestructure.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gamestructure.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/gamestructure.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gamestructure.cpp",
@@ -66451,7 +66451,7 @@
     {
       "name": "legoapi/menus/screens/menu.cpp.o",
       "source": "src/legoapi/menus/screens/menu.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/menu.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_1/menu.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_menu.cpp",
@@ -66826,7 +66826,7 @@
     {
       "name": "legoapi/menus/screens/menus.cpp.o",
       "source": "src/legoapi/menus/screens/menus.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/menus.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/menus.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_menus.cpp",
@@ -66841,7 +66841,7 @@
     {
       "name": "legoapi/menus/screens/missions.cpp.o",
       "source": "src/legoapi/menus/screens/missions.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/0/missions.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/missions.o",
       "functions": [
         {
           "name": "_Z15EndMissionsMenuv",
@@ -66920,7 +66920,7 @@
     {
       "name": "legoapi/menus/screens/movies.cpp.o",
       "source": "src/legoapi/menus/screens/movies.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/movies.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/movies.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_movies.cpp",
@@ -66959,7 +66959,7 @@
     {
       "name": "legoapi/menus/screens/shop.cpp.o",
       "source": "src/legoapi/menus/screens/shop.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/shop.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/shop.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_shop.cpp",
@@ -67246,7 +67246,7 @@
     {
       "name": "legoapi/misc/androidbatman.cpp.o",
       "source": "src/legoapi/misc/androidbatman.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/androidbatman.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/androidbatman.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_androidbatman.cpp",
@@ -67325,7 +67325,7 @@
     {
       "name": "legoapi/misc/buffers.cpp.o",
       "source": "src/legoapi/misc/buffers.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/buffers.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/buffers.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_buffers.cpp",
@@ -67364,7 +67364,7 @@
     {
       "name": "legoapi/misc/legoapi_misc.cpp.o",
       "source": "src/legoapi/misc/legoapi_misc.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/legoapi_misc.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_5/legoapi_misc.o",
       "functions": [
         {
           "name": "_Z7CatIToXPci",
@@ -67387,7 +67387,7 @@
     {
       "name": "legoapi/misc/legoapi_status.cpp.o",
       "source": "src/legoapi/misc/legoapi_status.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/legoapi_status.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/legoapi_status.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_legoapi_status.cpp",
@@ -67626,7 +67626,7 @@
     {
       "name": "legoapi/misc/supportall.cpp.o",
       "source": "src/legoapi/misc/supportall.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/supportall.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_8/supportall.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_supportall.cpp",
@@ -67897,13 +67897,13 @@
     {
       "name": "legoapi/misc/tm.cpp.o",
       "source": "src/legoapi/misc/tm.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/tm.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_12/tm.o",
       "functions": []
     },
     {
       "name": "legoapi/misc/utilities.cpp.o",
       "source": "src/legoapi/misc/utilities.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/utilities.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/utilities.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_utilities.cpp",
@@ -68494,7 +68494,7 @@
     {
       "name": "legoapi/props/doors/doors.cpp.o",
       "source": "src/legoapi/props/doors/doors.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/doors.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/doors.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_doors.cpp",
@@ -68765,7 +68765,7 @@
     {
       "name": "legoapi/props/doors/securitydoor.cpp.o",
       "source": "src/legoapi/props/doors/securitydoor.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/securitydoor.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/securitydoor.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_securitydoor.cpp",
@@ -68948,7 +68948,7 @@
     {
       "name": "legoapi/props/objects/signal.cpp.o",
       "source": "src/legoapi/props/objects/signal.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/signal.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/signal.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_signal.cpp",
@@ -69139,7 +69139,7 @@
     {
       "name": "legoapi/props/objects/techno.cpp.o",
       "source": "src/legoapi/props/objects/techno.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/techno.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/techno.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_techno.cpp",
@@ -69378,7 +69378,7 @@
     {
       "name": "legoapi/props/objects/tightrope.cpp.o",
       "source": "src/legoapi/props/objects/tightrope.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/tightrope.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/tightrope.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_tightrope.cpp",
@@ -69577,7 +69577,7 @@
     {
       "name": "legoapi/props/objects/zipup.cpp.o",
       "source": "src/legoapi/props/objects/zipup.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/zipup.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/zipup.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_zipup.cpp",
@@ -69816,7 +69816,7 @@
     {
       "name": "legoapi/props/system/socksysall.c.o",
       "source": "src/legoapi/props/system/socksysall.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/socksysall.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_8/socksysall.o",
       "functions": [
         {
           "name": "_ZL7RotDifftt",
@@ -69849,6 +69849,14 @@
           "offset": 3027039,
           "size": 174,
           "match_percent": 99.98039
+        },
+        {
+          "name": "_ZL12InsideLineXZffffff",
+          "demangled_name": "InsideLineXZ(float, float, float, float, float, float)",
+          "address": 3917181,
+          "offset": 3027213,
+          "size": 115,
+          "match_percent": 99.83871
         },
         {
           "name": "_ZL15DistanceToPlaneP7nuvec_sS0_S0_",
@@ -70615,7 +70623,7 @@
     {
       "name": "legoapi/render/core/gameliball.cpp.o",
       "source": "src/legoapi/render/core/gameliball.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gameliball.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_7/gameliball.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_gameliball.cpp",
@@ -77638,7 +77646,7 @@
     {
       "name": "legoapi/render/core/rtl.c.o",
       "source": "src/legoapi/render/core/rtl.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/rtl.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_8/rtl.o",
       "functions": [
         {
           "name": "NuRndrSetDirectionalLights",
@@ -79221,7 +79229,7 @@
     {
       "name": "legoapi/render/core/screen.cpp.o",
       "source": "src/legoapi/render/core/screen.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/screen.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/screen.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_screen.cpp",
@@ -79524,7 +79532,7 @@
     {
       "name": "legoapi/render/fx/edsplines.cpp.o",
       "source": "src/legoapi/render/fx/edsplines.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/edsplines.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/edsplines.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_edsplines.cpp",
@@ -79595,7 +79603,7 @@
     {
       "name": "legoapi/render/fx/game_deb.cpp.o",
       "source": "src/legoapi/render/fx/game_deb.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/game_deb.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_2/game_deb.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_game_deb.cpp",
@@ -79674,7 +79682,7 @@
     {
       "name": "legoapi/render/fx/inflate.cpp.o",
       "source": "src/legoapi/render/fx/inflate.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/inflate.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_6/inflate.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_inflate.cpp",
@@ -79753,7 +79761,7 @@
     {
       "name": "legoapi/render/fx/particles.cpp.o",
       "source": "src/legoapi/render/fx/particles.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/particles.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/particles.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_particles.cpp",
@@ -79824,7 +79832,7 @@
     {
       "name": "legoapi/render/fx/parts.cpp.o",
       "source": "src/legoapi/render/fx/parts.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/parts.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/parts.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_parts.cpp",
@@ -79951,7 +79959,7 @@
     {
       "name": "legoapi/render/light/fade.cpp.o",
       "source": "src/legoapi/render/light/fade.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/fade.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/fade.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_fade.cpp",
@@ -80150,7 +80158,7 @@
     {
       "name": "legoapi/render/light/faders.cpp.o",
       "source": "src/legoapi/render/light/faders.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/faders.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/faders.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_faders.cpp",
@@ -80189,7 +80197,7 @@
     {
       "name": "legoapi/render/light/lighting.cpp.o",
       "source": "src/legoapi/render/light/lighting.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/lighting.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/lighting.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_lighting.cpp",
@@ -80404,7 +80412,7 @@
     {
       "name": "legoapi/render/light/shadow.cpp.o",
       "source": "src/legoapi/render/light/shadow.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/shadow.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/shadow.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_shadow.cpp",
@@ -80427,7 +80435,7 @@
     {
       "name": "legoapi/render/light/surfaces.cpp.o",
       "source": "src/legoapi/render/light/surfaces.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/surfaces.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_10/surfaces.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_surfaces.cpp",
@@ -80522,7 +80530,7 @@
     {
       "name": "legoapi/world/areas.cpp.o",
       "source": "src/legoapi/world/areas.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/areas.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/areas.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_areas.cpp",
@@ -80689,7 +80697,7 @@
     {
       "name": "legoapi/world/levels.cpp.o",
       "source": "src/legoapi/world/levels.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/0/levels.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/levels.o",
       "functions": [
         {
           "name": "_Z21LevelStreaming_UpdateP11WORLDINFO_s",
@@ -81432,7 +81440,7 @@
     {
       "name": "legoapi/world/levels/episodeI.cpp.o",
       "source": "src/legoapi/world/levels/episodeI.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/episodeI.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/episodeI.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_episodeI.cpp",
@@ -82039,7 +82047,7 @@
     {
       "name": "legoapi/world/levels/episodeII.cpp.o",
       "source": "src/legoapi/world/levels/episodeII.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/episodeII.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/episodeII.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_episodeII.cpp",
@@ -82438,7 +82446,7 @@
     {
       "name": "legoapi/world/levels/episodeIII.cpp.o",
       "source": "src/legoapi/world/levels/episodeIII.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/episodeIII.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/episodeIII.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_episodeIII.cpp",
@@ -82797,7 +82805,7 @@
     {
       "name": "legoapi/world/levels/episodeIV.cpp.o",
       "source": "src/legoapi/world/levels/episodeIV.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/episodeIV.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/episodeIV.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_episodeIV.cpp",
@@ -83188,7 +83196,7 @@
     {
       "name": "legoapi/world/levels/episodeV.cpp.o",
       "source": "src/legoapi/world/levels/episodeV.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/episodeV.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/episodeV.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_episodeV.cpp",
@@ -83835,7 +83843,7 @@
     {
       "name": "legoapi/world/levels/episodeVI.cpp.o",
       "source": "src/legoapi/world/levels/episodeVI.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/episodeVI.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/episodeVI.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_episodeVI.cpp",
@@ -84226,7 +84234,7 @@
     {
       "name": "legoapi/world/levels/episodes.cpp.o",
       "source": "src/legoapi/world/levels/episodes.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/episodes.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/episodes.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_episodes.cpp",
@@ -84305,7 +84313,7 @@
     {
       "name": "legoapi/world/levels/hub.cpp.o",
       "source": "src/legoapi/world/levels/hub.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/1/hub.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_3/hub.o",
       "functions": [
         {
           "name": "_ZL21Hub_DrawBonusModeMenuif",
@@ -84880,7 +84888,7 @@
     {
       "name": "legoapi/world/levels/levels.cpp.o",
       "source": "src/legoapi/world/levels/levels.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/1/levels.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_2/levels.o",
       "functions": [
         {
           "name": "_ZL19Credits_Update_GameP11WORLDINFO_s",
@@ -85183,7 +85191,7 @@
     {
       "name": "legoapi/world/levels/pursuit.cpp.o",
       "source": "src/legoapi/world/levels/pursuit.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/pursuit.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/pursuit.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_pursuit.cpp",
@@ -85294,7 +85302,7 @@
     {
       "name": "legoapi/world/missions.cpp.o",
       "source": "src/legoapi/world/missions.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/1/missions.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/missions.o",
       "functions": [
         {
           "name": "_Z18Missions_ConfigurePcP9variptr_uS1_P13MISSIONSAVE_s",
@@ -85365,13 +85373,13 @@
     {
       "name": "legoapi/world/world.cpp.o",
       "source": "src/legoapi/world/world.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/world.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/world.o",
       "functions": []
     },
     {
       "name": "legoapi/world/worldinfo.cpp.o",
       "source": "src/legoapi/world/worldinfo.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/worldinfo.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/worldinfo.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_worldinfo.cpp",
@@ -86577,7 +86585,7 @@
     {
       "name": "legogame/startup.cpp.o",
       "source": "src/legogame/startup.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legogame/startup.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legogame_1/startup.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_startup.cpp",
@@ -86687,7 +86695,7 @@
     {
       "name": "nu2api/nu2api2013_stubs.cpp.o",
       "source": "src/nu2api/nu2api2013_stubs.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nu2api2013_stubs.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_10/nu2api2013_stubs.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nu2api2013_stubs.cpp",
@@ -86750,7 +86758,7 @@
     {
       "name": "nu2api/nu3d/NuDDSFunctions.cpp.o",
       "source": "src/nu2api/nu3d/NuDDSFunctions.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuDDSFunctions.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_10/NuDDSFunctions.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuDDSFunctions.cpp",
@@ -86797,7 +86805,7 @@
     {
       "name": "nu2api/nu3d/NuRenderDevice.cpp.o",
       "source": "src/nu2api/nu3d/NuRenderDevice.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuRenderDevice.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/NuRenderDevice.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuRenderDevice.cpp",
@@ -86844,7 +86852,7 @@
     {
       "name": "nu2api/nu3d/NuScreen.cpp.o",
       "source": "src/nu2api/nu3d/NuScreen.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuScreen.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_1/NuScreen.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuScreen.cpp",
@@ -86923,7 +86931,7 @@
     {
       "name": "nu2api/nu3d/ShaderMtlDescFilter.cpp.o",
       "source": "src/nu2api/nu3d/ShaderMtlDescFilter.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/ShaderMtlDescFilter.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/ShaderMtlDescFilter.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_ShaderMtlDescFilter.cpp",
@@ -86970,7 +86978,7 @@
     {
       "name": "nu2api/nu3d/ShaderObjectKey.cpp.o",
       "source": "src/nu2api/nu3d/ShaderObjectKey.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/ShaderObjectKey.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/ShaderObjectKey.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_ShaderObjectKey.cpp",
@@ -87017,7 +87025,7 @@
     {
       "name": "nu2api/nu3d/android/NuGLES2Extensions.cpp.o",
       "source": "src/nu2api/nu3d/android/NuGLES2Extensions.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuGLES2Extensions.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/NuGLES2Extensions.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuGLES2Extensions.cpp",
@@ -87056,7 +87064,7 @@
     {
       "name": "nu2api/nu3d/android/NuRenderDevice_gles2.cpp.o",
       "source": "src/nu2api/nu3d/android/NuRenderDevice_gles2.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuRenderDevice_gles2.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/NuRenderDevice_gles2.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuRenderDevice_gles2.cpp",
@@ -87343,7 +87351,7 @@
     {
       "name": "nu2api/nu3d/android/nubridge_android.c.o",
       "source": "src/nu2api/nu3d/android/nubridge_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nubridge_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nubridge_android.o",
       "functions": [
         {
           "name": "_Z13NuBridgeAllocv",
@@ -87430,7 +87438,7 @@
     {
       "name": "nu2api/nu3d/android/nudlist_android.c.o",
       "source": "src/nu2api/nu3d/android/nudlist_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nudlist_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nudlist_android.o",
       "functions": [
         {
           "name": "VuMtxTranspose",
@@ -87773,7 +87781,7 @@
     {
       "name": "nu2api/nu3d/android/nueffecttex_android.cpp.o",
       "source": "src/nu2api/nu3d/android/nueffecttex_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nueffecttex_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nueffecttex_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nueffecttex_android.cpp",
@@ -87908,7 +87916,7 @@
     {
       "name": "nu2api/nu3d/android/nufmv_android.cpp.o",
       "source": "src/nu2api/nu3d/android/nufmv_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nufmv_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_10/nufmv_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nufmv_android.cpp",
@@ -87947,7 +87955,7 @@
     {
       "name": "nu2api/nu3d/android/nuframebuffer_android.cpp.o",
       "source": "src/nu2api/nu3d/android/nuframebuffer_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nuframebuffer_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuframebuffer_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nuframebuffer_android.cpp",
@@ -88178,7 +88186,7 @@
     {
       "name": "nu2api/nu3d/android/nugscn_android.c.o",
       "source": "src/nu2api/nu3d/android/nugscn_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nugscn_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nugscn_android.o",
       "functions": [
         {
           "name": "_ZL5NuMaxii",
@@ -88329,7 +88337,7 @@
     {
       "name": "nu2api/nu3d/android/nuhgo_android.c.o",
       "source": "src/nu2api/nu3d/android/nuhgo_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nuhgo_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuhgo_android.o",
       "functions": [
         {
           "name": "_Z11NuHGobjReadP9variptr_uPc",
@@ -88384,7 +88392,7 @@
     {
       "name": "nu2api/nu3d/android/numtl_android.cpp.o",
       "source": "src/nu2api/nu3d/android/numtl_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/numtl_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/numtl_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_numtl_android.cpp",
@@ -88551,7 +88559,7 @@
     {
       "name": "nu2api/nu3d/android/nuobject_android.c.o",
       "source": "src/nu2api/nu3d/android/nuobject_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nuobject_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuobject_android.o",
       "functions": [
         {
           "name": "NuFadeObjInit",
@@ -88686,7 +88694,7 @@
     {
       "name": "nu2api/nu3d/android/nuportal_android.c.o",
       "source": "src/nu2api/nu3d/android/nuportal_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nuportal_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuportal_android.o",
       "functions": [
         {
           "name": "Initialise_PS",
@@ -88741,7 +88749,7 @@
     {
       "name": "nu2api/nu3d/android/nuprim_android.c.o",
       "source": "src/nu2api/nu3d/android/nuprim_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nuprim_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuprim_android.o",
       "functions": [
         {
           "name": "NuPrimPushCoordSystem",
@@ -88828,7 +88836,7 @@
     {
       "name": "nu2api/nu3d/android/nuptl_android.c.o",
       "source": "src/nu2api/nu3d/android/nuptl_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nuptl_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuptl_android.o",
       "functions": [
         {
           "name": "NuInitDebrisRenderer",
@@ -88963,7 +88971,7 @@
     {
       "name": "nu2api/nu3d/android/nurain_android.c.o",
       "source": "src/nu2api/nu3d/android/nurain_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nurain_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_10/nurain_android.o",
       "functions": [
         {
           "name": "NuRainProcess",
@@ -89018,7 +89026,7 @@
     {
       "name": "nu2api/nu3d/android/nurenderthread.cpp.o",
       "source": "src/nu2api/nu3d/android/nurenderthread.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nurenderthread.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nurenderthread.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nurenderthread.cpp",
@@ -89129,7 +89137,7 @@
     {
       "name": "nu2api/nu3d/android/nurndr.c.o",
       "source": "src/nu2api/nu3d/android/nurndr.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nurndr.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nurndr.o",
       "functions": [
         {
           "name": "NuDisplayListCheckBuffer",
@@ -89200,7 +89208,7 @@
     {
       "name": "nu2api/nu3d/android/nurndr_android.c.o",
       "source": "src/nu2api/nu3d/android/nurndr_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nurndr_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nurndr_android.o",
       "functions": [
         {
           "name": "NuRenderContextSetWorld",
@@ -89655,7 +89663,7 @@
     {
       "name": "nu2api/nu3d/android/nurndrstat_android.c.o",
       "source": "src/nu2api/nu3d/android/nurndrstat_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nurndrstat_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nurndrstat_android.o",
       "functions": [
         {
           "name": "RndrStateClear",
@@ -89878,7 +89886,7 @@
     {
       "name": "nu2api/nu3d/android/nuscratch_android.c.o",
       "source": "src/nu2api/nu3d/android/nuscratch_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nuscratch_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nuscratch_android.o",
       "functions": [
         {
           "name": "NuScratchReset",
@@ -89933,7 +89941,7 @@
     {
       "name": "nu2api/nu3d/android/nushaderobject.cpp.o",
       "source": "src/nu2api/nu3d/android/nushaderobject.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nushaderobject.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nushaderobject.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nushaderobject.cpp",
@@ -90212,7 +90220,7 @@
     {
       "name": "nu2api/nu3d/android/nushaderprogram_android.cpp.o",
       "source": "src/nu2api/nu3d/android/nushaderprogram_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nushaderprogram_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nushaderprogram_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nushaderprogram_android.cpp",
@@ -90267,7 +90275,7 @@
     {
       "name": "nu2api/nu3d/android/nuspecial_android.c.o",
       "source": "src/nu2api/nu3d/android/nuspecial_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nuspecial_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuspecial_android.o",
       "functions": [
         {
           "name": "NuSpecialDrawAtAlpha",
@@ -90290,7 +90298,7 @@
     {
       "name": "nu2api/nu3d/android/nutex_android.c.o",
       "source": "src/nu2api/nu3d/android/nutex_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nutex_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nutex_android.o",
       "functions": [
         {
           "name": "_Z15NuTexReadBitmapPc",
@@ -90441,7 +90449,7 @@
     {
       "name": "nu2api/nu3d/android/nutex_ios_ex.cpp.o",
       "source": "src/nu2api/nu3d/android/nutex_ios_ex.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nutex_ios_ex.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nutex_ios_ex.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nutex_ios_ex.cpp",
@@ -90592,7 +90600,7 @@
     {
       "name": "nu2api/nu3d/android/nuvertexformat_android.cpp.o",
       "source": "src/nu2api/nu3d/android/nuvertexformat_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nuvertexformat_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuvertexformat_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nuvertexformat_android.cpp",
@@ -90615,7 +90623,7 @@
     {
       "name": "nu2api/nu3d/glutils.c.o",
       "source": "src/nu2api/nu3d/glutils.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/glutils.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_10/glutils.o",
       "functions": [
         {
           "name": "_Z24CreateSubtractiveTexturePc",
@@ -90646,7 +90654,7 @@
     {
       "name": "nu2api/nu3d/nu3d_includes.cpp.o",
       "source": "src/nu2api/nu3d/nu3d_includes.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nu3d_includes.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nu3d_includes.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nu3d_includes.cpp",
@@ -97741,7 +97749,7 @@
     {
       "name": "nu2api/nu3d/nucamera.c.o",
       "source": "src/nu2api/nu3d/nucamera.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nucamera.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nucamera.o",
       "functions": [
         {
           "name": "NuCameraSetProjectionMtx",
@@ -97804,7 +97812,7 @@
     {
       "name": "nu2api/nu3d/nurendercontext.cpp.o",
       "source": "src/nu2api/nu3d/nurendercontext.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nurendercontext.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nurendercontext.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nurendercontext.cpp",
@@ -97883,7 +97891,7 @@
     {
       "name": "nu2api/nu3d/nushadermanager_gen.cpp.o",
       "source": "src/nu2api/nu3d/nushadermanager_gen.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nushadermanager_gen.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nushadermanager_gen.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nushadermanager_gen.cpp",
@@ -98066,7 +98074,7 @@
     {
       "name": "nu2api/nu3d/nushadermanagerios.cpp.o",
       "source": "src/nu2api/nu3d/nushadermanagerios.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nushadermanagerios.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nushadermanagerios.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nushadermanagerios.cpp",
@@ -98257,7 +98265,7 @@
     {
       "name": "nu2api/nu3d/nushaderobjectbase.cpp.o",
       "source": "src/nu2api/nu3d/nushaderobjectbase.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nushaderobjectbase.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_7/nushaderobjectbase.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nushaderobjectbase.cpp",
@@ -98320,7 +98328,7 @@
     {
       "name": "nu2api/nu3d/nuvport.c.o",
       "source": "src/nu2api/nu3d/nuvport.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nuvport.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuvport.o",
       "functions": [
         {
           "name": "_Z16NuPs2GetViewportP12nuviewport_s",
@@ -98375,7 +98383,7 @@
     {
       "name": "nu2api/nu3d/nuwater.cpp.o",
       "source": "src/nu2api/nu3d/nuwater.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nuwater.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuwater.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nuwater.cpp",
@@ -98398,7 +98406,7 @@
     {
       "name": "nu2api/nu3d/shaderSemantics.cpp.o",
       "source": "src/nu2api/nu3d/shaderSemantics.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/shaderSemantics.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/shaderSemantics.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_shaderSemantics.cpp",
@@ -98421,7 +98429,7 @@
     {
       "name": "nu2api/nuandroid/NuPhoneOSMessage.cpp.o",
       "source": "src/nu2api/nuandroid/NuPhoneOSMessage.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuPhoneOSMessage.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/NuPhoneOSMessage.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuPhoneOSMessage.cpp",
@@ -98650,7 +98658,7 @@
     {
       "name": "nu2api/nuandroid/ios_graphics.cpp.o",
       "source": "src/nu2api/nuandroid/ios_graphics.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/ios_graphics.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/ios_graphics.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_ios_graphics.cpp",
@@ -98705,7 +98713,7 @@
     {
       "name": "nu2api/nucore/NuApplicationState.cpp.o",
       "source": "src/nu2api/nucore/NuApplicationState.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuApplicationState.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/NuApplicationState.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuApplicationState.cpp",
@@ -98768,13 +98776,13 @@
     {
       "name": "nu2api/nucore/NuInputDevice.cpp.o",
       "source": "src/nu2api/nucore/NuInputDevice.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuInputDevice.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_12/NuInputDevice.o",
       "functions": []
     },
     {
       "name": "nu2api/nucore/NuInputManager.cpp.o",
       "source": "src/nu2api/nucore/NuInputManager.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuInputManager.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/NuInputManager.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuInputManager.cpp",
@@ -99149,7 +99157,7 @@
     {
       "name": "nu2api/nucore/NuMemoryManager.cpp.o",
       "source": "src/nu2api/nucore/NuMemoryManager.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuMemoryManager.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/NuMemoryManager.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuMemoryManager.cpp",
@@ -99788,7 +99796,7 @@
     {
       "name": "nu2api/nucore/NuMemoryPool.cpp.o",
       "source": "src/nu2api/nucore/NuMemoryPool.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuMemoryPool.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/NuMemoryPool.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuMemoryPool.cpp",
@@ -99987,7 +99995,7 @@
     {
       "name": "nu2api/nucore/NuThreadManager.cpp.o",
       "source": "src/nu2api/nucore/NuThreadManager.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuThreadManager.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/NuThreadManager.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuThreadManager.cpp",
@@ -100066,7 +100074,7 @@
     {
       "name": "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
       "source": "src/nu2api/nucore/NuVirtualTouchDevice.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuVirtualTouchDevice.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/NuVirtualTouchDevice.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuVirtualTouchDevice.cpp",
@@ -100401,7 +100409,7 @@
     {
       "name": "nu2api/nucore/android/NuEntryPoint_android.cpp.o",
       "source": "src/nu2api/nucore/android/NuEntryPoint_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuEntryPoint_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_1/NuEntryPoint_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuEntryPoint_android.cpp",
@@ -100624,7 +100632,7 @@
     {
       "name": "nu2api/nucore/android/NuInputDevice_android.cpp.o",
       "source": "src/nu2api/nucore/android/NuInputDevice_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuInputDevice_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_1/NuInputDevice_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuInputDevice_android.cpp",
@@ -100839,7 +100847,7 @@
     {
       "name": "nu2api/nucore/android/NuThread_android.cpp.o",
       "source": "src/nu2api/nucore/android/NuThread_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuThread_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_1/NuThread_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuThread_android.cpp",
@@ -101070,7 +101078,7 @@
     {
       "name": "nu2api/nucore/android/bgproc_android.cpp.o",
       "source": "src/nu2api/nucore/android/bgproc_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/bgproc_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/bgproc_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_bgproc_android.cpp",
@@ -101181,7 +101189,7 @@
     {
       "name": "nu2api/nucore/android/nuapi_android.c.o",
       "source": "src/nu2api/nucore/android/nuapi_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nuapi_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nuapi_android.o",
       "functions": [
         {
           "name": "_Z14NuXboxLiveInitv",
@@ -101300,7 +101308,7 @@
     {
       "name": "nu2api/nucore/android/nuerror_android.c.o",
       "source": "src/nu2api/nucore/android/nuerror_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nuerror_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nuerror_android.o",
       "functions": [
         {
           "name": "_Z12NuErrorPrintPc",
@@ -101339,7 +101347,7 @@
     {
       "name": "nu2api/nucore/android/numemory_android.cpp.o",
       "source": "src/nu2api/nucore/android/numemory_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/numemory_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/numemory_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_numemory_android.cpp",
@@ -101418,7 +101426,7 @@
     {
       "name": "nu2api/nucore/android/nunew_android.cpp.o",
       "source": "src/nu2api/nucore/android/nunew_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nunew_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_1/nunew_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nunew_android.cpp",
@@ -101529,7 +101537,7 @@
     {
       "name": "nu2api/nucore/android/nupad_android.c.o",
       "source": "src/nu2api/nucore/android/nupad_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nupad_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nupad_android.o",
       "functions": [
         {
           "name": "_Z18NuPadGetDeadzonePSP7nupad_s",
@@ -101624,7 +101632,7 @@
     {
       "name": "nu2api/nucore/android/nuthread.c.o",
       "source": "src/nu2api/nucore/android/nuthread.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nuthread.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nuthread.o",
       "functions": [
         {
           "name": "_ZL10ThreadMainy",
@@ -101743,7 +101751,7 @@
     {
       "name": "nu2api/nucore/android/nutime_android.c.o",
       "source": "src/nu2api/nucore/android/nutime_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nutime_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nutime_android.o",
       "functions": [
         {
           "name": "_Z29NuGetCurrentTimeMilisecondsPSv",
@@ -101806,7 +101814,7 @@
     {
       "name": "nu2api/nucore/android/nuvideo_android.c.o",
       "source": "src/nu2api/nucore/android/nuvideo_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nuvideo_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nuvideo_android.o",
       "functions": [
         {
           "name": "_Z20NuVideoSetSwapModePS16NUVIDEO_SWAPMODE",
@@ -101845,7 +101853,7 @@
     {
       "name": "nu2api/nucore/android/screengrab_android.cpp.o",
       "source": "src/nu2api/nucore/android/screengrab_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/screengrab_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_10/screengrab_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_screengrab_android.cpp",
@@ -101868,7 +101876,7 @@
     {
       "name": "nu2api/nucore/android/stubs_android.c.o",
       "source": "src/nu2api/nucore/android/stubs_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/stubs_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/stubs_android.o",
       "functions": [
         {
           "name": "NuRndrAddShadowPrims",
@@ -102211,7 +102219,7 @@
     {
       "name": "nu2api/nucore/android/stubvideo.c.o",
       "source": "src/nu2api/nucore/android/stubvideo.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/stubvideo.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/stubvideo.o",
       "functions": [
         {
           "name": "_Z18ScreenDumpAviBeginiPciiiiffi",
@@ -102250,7 +102258,7 @@
     {
       "name": "nu2api/nucore/hashedkey.cpp.o",
       "source": "src/nu2api/nucore/hashedkey.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/hashedkey.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/hashedkey.o",
       "functions": [
         {
           "name": "_ZN9HashedKey3SetEPKc",
@@ -102265,7 +102273,7 @@
     {
       "name": "nu2api/nucore/listman.c.o",
       "source": "src/nu2api/nucore/listman.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/listman.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/listman.o",
       "functions": [
         {
           "name": "NuLstCreate",
@@ -102424,7 +102432,7 @@
     {
       "name": "nu2api/nucore/nu2api_nucore_misc.cpp.o",
       "source": "src/nu2api/nucore/nu2api_nucore_misc.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nu2api_nucore_misc.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_1/nu2api_nucore_misc.o",
       "functions": [
         {
           "name": "_Z30NuIOS_CateInAppPurchaseManagerv",
@@ -102559,7 +102567,7 @@
     {
       "name": "nu2api/nucore/nucore.cpp.o",
       "source": "src/nu2api/nucore/nucore.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nucore.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/nucore.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nucore.cpp",
@@ -102590,7 +102598,7 @@
     {
       "name": "nu2api/nucore/nucore_includes.c.o",
       "source": "src/nu2api/nucore/nucore_includes.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nucore_includes.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nucore_includes.o",
       "functions": [
         {
           "name": "_ZL7__sputciP7__sFILE",
@@ -106709,7 +106717,7 @@
     {
       "name": "nu2api/nucore/nudeferredfilter.cpp.o",
       "source": "src/nu2api/nucore/nudeferredfilter.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nudeferredfilter.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nudeferredfilter.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nudeferredfilter.cpp",
@@ -106756,7 +106764,7 @@
     {
       "name": "nu2api/nucore/numainfilter.cpp.o",
       "source": "src/nu2api/nucore/numainfilter.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/numainfilter.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/numainfilter.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_numainfilter.cpp",
@@ -106803,7 +106811,7 @@
     {
       "name": "nu2api/nucore/numemory.cpp.o",
       "source": "src/nu2api/nucore/numemory.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/numemory.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/numemory.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_numemory.cpp",
@@ -107042,7 +107050,7 @@
     {
       "name": "nu2api/nucore/numotionaccumfilter.cpp.o",
       "source": "src/nu2api/nucore/numotionaccumfilter.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/numotionaccumfilter.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/numotionaccumfilter.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_numotionaccumfilter.cpp",
@@ -107089,7 +107097,7 @@
     {
       "name": "nu2api/nucore/numotionfilter.cpp.o",
       "source": "src/nu2api/nucore/numotionfilter.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/numotionfilter.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/numotionfilter.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_numotionfilter.cpp",
@@ -107136,7 +107144,7 @@
     {
       "name": "nu2api/nucore/nunetemu.cpp.o",
       "source": "src/nu2api/nucore/nunetemu.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nunetemu.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_11/nunetemu.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nunetemu.cpp",
@@ -107271,7 +107279,7 @@
     {
       "name": "nu2api/nucore/nuonline_android.cpp.o",
       "source": "src/nu2api/nucore/nuonline_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nuonline_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nuonline_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nuonline_android.cpp",
@@ -107486,7 +107494,7 @@
     {
       "name": "nu2api/nucore/nupad_interface.cpp.o",
       "source": "src/nu2api/nucore/nupad_interface.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nupad_interface.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nupad_interface.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nupad_interface.cpp",
@@ -107573,7 +107581,7 @@
     {
       "name": "nu2api/nucore/nupostfilter.cpp.o",
       "source": "src/nu2api/nucore/nupostfilter.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nupostfilter.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nupostfilter.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nupostfilter.cpp",
@@ -107604,7 +107612,7 @@
     {
       "name": "nu2api/nucore/nuspeedblurfilter.cpp.o",
       "source": "src/nu2api/nucore/nuspeedblurfilter.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nuspeedblurfilter.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuspeedblurfilter.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nuspeedblurfilter.cpp",
@@ -107651,7 +107659,7 @@
     {
       "name": "nu2api/nucore/nustring_c.cpp.o",
       "source": "src/nu2api/nucore/nustring_c.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nustring_c.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nustring_c.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nustring_c.cpp",
@@ -107698,7 +107706,7 @@
     {
       "name": "nu2api/nucore/unref.cpp.o",
       "source": "src/nu2api/nucore/unref.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/unref.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_11/unref.o",
       "functions": [
         {
           "name": "_Z5unrefPhS_",
@@ -107713,7 +107721,7 @@
     {
       "name": "nu2api/nufile/NuFileDeviceAndroidAPK.cpp.o",
       "source": "src/nu2api/nufile/NuFileDeviceAndroidAPK.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuFileDeviceAndroidAPK.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/NuFileDeviceAndroidAPK.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuFileDeviceAndroidAPK.cpp",
@@ -107864,7 +107872,7 @@
     {
       "name": "nu2api/nufile/android/nufile_android.cpp.o",
       "source": "src/nu2api/nufile/android/nufile_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/0/nufile_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/0/nufile_android.o",
       "functions": [
         {
           "name": "NuGetFileHandlePS",
@@ -107943,7 +107951,7 @@
     {
       "name": "nu2api/nufile/nufile.c.o",
       "source": "src/nu2api/nufile/nufile.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nufile.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nufile.o",
       "functions": [
         {
           "name": "DEVHOST_Interrogate",
@@ -108062,7 +108070,7 @@
     {
       "name": "nu2api/nufile/nufile_android.cpp.o",
       "source": "src/nu2api/nufile/nufile_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/1/nufile_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/1/nufile_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nufile_android.cpp",
@@ -108101,7 +108109,7 @@
     {
       "name": "nu2api/nufile/nufilebase.cpp.o",
       "source": "src/nu2api/nufile/nufilebase.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nufilebase.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nufilebase.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nufilebase.cpp",
@@ -108300,7 +108308,7 @@
     {
       "name": "nu2api/nufile/nufiledevice.cpp.o",
       "source": "src/nu2api/nufile/nufiledevice.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nufiledevice.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nufiledevice.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nufiledevice.cpp",
@@ -108491,7 +108499,7 @@
     {
       "name": "nu2api/nufile/numc.c.o",
       "source": "src/nu2api/nufile/numc.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/numc.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/numc.o",
       "functions": [
         {
           "name": "NuMcOpenSize",
@@ -108626,7 +108634,7 @@
     {
       "name": "nu2api/nufile/tmclient.cpp.o",
       "source": "src/nu2api/nufile/tmclient.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/tmclient.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/tmclient.o",
       "functions": [
         {
           "name": "_ZN8TMClientC1EiPc",
@@ -108761,7 +108769,7 @@
     {
       "name": "nu2api/numath/nufloat_android.c.o",
       "source": "src/nu2api/numath/nufloat_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nufloat_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nufloat_android.o",
       "functions": [
         {
           "name": "NuFsqrt",
@@ -108808,7 +108816,7 @@
     {
       "name": "nu2api/numath/numath_includes.c.o",
       "source": "src/nu2api/numath/numath_includes.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/numath_includes.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/numath_includes.o",
       "functions": [
         {
           "name": "NuFsel",
@@ -111175,7 +111183,7 @@
     {
       "name": "nu2api/numath/numaths.c.o",
       "source": "src/nu2api/numath/numaths.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/numaths.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/numaths.o",
       "functions": [
         {
           "name": "rand",
@@ -111494,7 +111502,7 @@
     {
       "name": "nu2api/numath/nutrig_gen.cpp.o",
       "source": "src/nu2api/numath/nutrig_gen.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nutrig_gen.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_10/nutrig_gen.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nutrig_gen.cpp",
@@ -111525,7 +111533,7 @@
     {
       "name": "nu2api/nuplatform/NuPlatform.cpp.o",
       "source": "src/nu2api/nuplatform/NuPlatform.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuPlatform.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/NuPlatform.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuPlatform.cpp",
@@ -111604,7 +111612,7 @@
     {
       "name": "nu2api/nuplatform/nudevicespecs.cpp.o",
       "source": "src/nu2api/nuplatform/nudevicespecs.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nudevicespecs.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/nudevicespecs.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nudevicespecs.cpp",
@@ -111683,7 +111691,7 @@
     {
       "name": "nu2api/nusound/nusound.cpp.o",
       "source": "src/nu2api/nusound/nusound.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound.cpp",
@@ -112722,7 +112730,7 @@
     {
       "name": "nu2api/nusound/nusound3_include.cpp.o",
       "source": "src/nu2api/nusound/nusound3_include.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound3_include.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_7/nusound3_include.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound3_include.cpp",
@@ -114393,7 +114401,7 @@
     {
       "name": "nu2api/nusound/nusound_android.cpp.o",
       "source": "src/nu2api/nusound/nusound_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_android.cpp",
@@ -114528,7 +114536,7 @@
     {
       "name": "nu2api/nusound/nusound_buffer.cpp.o",
       "source": "src/nu2api/nusound/nusound_buffer.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_buffer.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_buffer.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_buffer.cpp",
@@ -114695,7 +114703,7 @@
     {
       "name": "nu2api/nusound/nusound_bus.cpp.o",
       "source": "src/nu2api/nusound/nusound_bus.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_bus.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_bus.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_bus.cpp",
@@ -114822,7 +114830,7 @@
     {
       "name": "nu2api/nusound/nusound_callback.cpp.o",
       "source": "src/nu2api/nusound/nusound_callback.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_callback.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_callback.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_callback.cpp",
@@ -114837,7 +114845,7 @@
     {
       "name": "nu2api/nusound/nusound_clock.cpp.o",
       "source": "src/nu2api/nusound/nusound_clock.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_clock.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_clock.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_clock.cpp",
@@ -114932,7 +114940,7 @@
     {
       "name": "nu2api/nusound/nusound_decoder.cpp.o",
       "source": "src/nu2api/nusound/nusound_decoder.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_decoder.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_decoder.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_decoder.cpp",
@@ -115179,7 +115187,7 @@
     {
       "name": "nu2api/nusound/nusound_decoder_ogg.cpp.o",
       "source": "src/nu2api/nusound/nusound_decoder_ogg.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_decoder_ogg.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_decoder_ogg.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_decoder_ogg.cpp",
@@ -115346,7 +115354,7 @@
     {
       "name": "nu2api/nusound/nusound_effect.cpp.o",
       "source": "src/nu2api/nusound/nusound_effect.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_effect.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_effect.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_effect.cpp",
@@ -115385,7 +115393,7 @@
     {
       "name": "nu2api/nusound/nusound_effect_doppler.cpp.o",
       "source": "src/nu2api/nusound/nusound_effect_doppler.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_effect_doppler.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_effect_doppler.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_effect_doppler.cpp",
@@ -115456,7 +115464,7 @@
     {
       "name": "nu2api/nusound/nusound_effect_fader.cpp.o",
       "source": "src/nu2api/nusound/nusound_effect_fader.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_effect_fader.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_effect_fader.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_effect_fader.cpp",
@@ -115583,7 +115591,7 @@
     {
       "name": "nu2api/nusound/nusound_effect_pitchramp.cpp.o",
       "source": "src/nu2api/nusound/nusound_effect_pitchramp.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_effect_pitchramp.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_effect_pitchramp.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_effect_pitchramp.cpp",
@@ -115670,7 +115678,7 @@
     {
       "name": "nu2api/nusound/nusound_handle.cpp.o",
       "source": "src/nu2api/nusound/nusound_handle.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_handle.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_handle.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_handle.cpp",
@@ -116029,7 +116037,7 @@
     {
       "name": "nu2api/nusound/nusound_listener.cpp.o",
       "source": "src/nu2api/nusound/nusound_listener.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_listener.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_listener.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_listener.cpp",
@@ -116244,7 +116252,7 @@
     {
       "name": "nu2api/nusound/nusound_loader.cpp.o",
       "source": "src/nu2api/nusound/nusound_loader.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_loader.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_loader.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_loader.cpp",
@@ -116395,7 +116403,7 @@
     {
       "name": "nu2api/nusound/nusound_loader_ogg.cpp.o",
       "source": "src/nu2api/nusound/nusound_loader_ogg.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_loader_ogg.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_loader_ogg.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_loader_ogg.cpp",
@@ -116786,7 +116794,7 @@
     {
       "name": "nu2api/nusound/nusound_loader_wav.cpp.o",
       "source": "src/nu2api/nusound/nusound_loader_wav.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_loader_wav.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_loader_wav.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_loader_wav.cpp",
@@ -117041,7 +117049,7 @@
     {
       "name": "nu2api/nusound/nusound_memorymanager.cpp.o",
       "source": "src/nu2api/nusound/nusound_memorymanager.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_memorymanager.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_memorymanager.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_memorymanager.cpp",
@@ -117464,7 +117472,7 @@
     {
       "name": "nu2api/nusound/nusound_mixer.cpp.o",
       "source": "src/nu2api/nusound/nusound_mixer.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_mixer.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_mixer.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_mixer.cpp",
@@ -117527,7 +117535,7 @@
     {
       "name": "nu2api/nusound/nusound_routing.cpp.o",
       "source": "src/nu2api/nusound/nusound_routing.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_routing.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_routing.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_routing.cpp",
@@ -117622,7 +117630,7 @@
     {
       "name": "nu2api/nusound/nusound_sample.cpp.o",
       "source": "src/nu2api/nusound/nusound_sample.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_sample.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_sample.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_sample.cpp",
@@ -117821,7 +117829,7 @@
     {
       "name": "nu2api/nusound/nusound_source.cpp.o",
       "source": "src/nu2api/nusound/nusound_source.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_source.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_source.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_source.cpp",
@@ -117924,7 +117932,7 @@
     {
       "name": "nu2api/nusound/nusound_streamer.cpp.o",
       "source": "src/nu2api/nusound/nusound_streamer.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_streamer.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_streamer.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_streamer.cpp",
@@ -118147,7 +118155,7 @@
     {
       "name": "nu2api/nusound/nusound_voice.cpp.o",
       "source": "src/nu2api/nusound/nusound_voice.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_voice.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_voice.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_voice.cpp",
@@ -118802,7 +118810,7 @@
     {
       "name": "nu2api/nusound/nusound_voice_android.cpp.o",
       "source": "src/nu2api/nusound/nusound_voice_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_voice_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_voice_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_voice_android.cpp",
@@ -118993,7 +119001,7 @@
     {
       "name": "nu2api/nusound/nusound_weakptr.cpp.o",
       "source": "src/nu2api/nusound/nusound_weakptr.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_weakptr.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_weakptr.o",
       "functions": [
         {
           "name": "_ZN17NuSoundWeakPtrObjI21NuSoundBufferCallbackE4LinkEP22NuSoundWeakPtrListNode",
@@ -119072,7 +119080,7 @@
     {
       "name": "nu2api/squish_pch.cpp.o",
       "source": "src/nu2api/squish_pch.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/squish_pch.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_1/squish_pch.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_squish_pch.cpp",
@@ -123845,18 +123853,6 @@
       ]
     },
     {
-      "name": "_ZL12InsideLineXZffffff",
-      "demangled_name": "InsideLineXZ(float, float, float, float, float, float)",
-      "address": 3917181,
-      "offset": 3027213,
-      "size": 115,
-      "match_percent": 99.83871,
-      "candidate_units": [
-        "legoapi/props/system/socksysall.c.o",
-        "legoapi/render/core/rtl.c.o"
-      ]
-    },
-    {
       "name": "_Z41__static_initialization_and_destruction_0ii",
       "demangled_name": "__static_initialization_and_destruction_0(int, int)",
       "address": 3957893,
@@ -125030,7 +125026,8 @@
       "match_percent": 100.0,
       "candidate_units": [
         "editor/edlevelall.cpp.o",
-        "gameapi/edtools/edtoolsall.cpp.o"
+        "gameapi/edtools/edtoolsall.cpp.o",
+        "legogame/game.cpp.o"
       ]
     },
     {
@@ -125042,7 +125039,8 @@
       "match_percent": 100.0,
       "candidate_units": [
         "editor/edlevelall.cpp.o",
-        "gameapi/edtools/edtoolsall.cpp.o"
+        "gameapi/edtools/edtoolsall.cpp.o",
+        "legogame/game.cpp.o"
       ]
     },
     {
@@ -125585,7 +125583,8 @@
       "match_percent": 100.0,
       "candidate_units": [
         "editor/edlevelall.cpp.o",
-        "gameapi/edtools/edtoolsall.cpp.o"
+        "gameapi/edtools/edtoolsall.cpp.o",
+        "legogame/game.cpp.o"
       ]
     },
     {
@@ -128840,8 +128839,8 @@
   "summary": {
     "bazel_units": 342,
     "functions": 13454,
-    "assigned_functions": 12794,
-    "ambiguous_functions": 268,
+    "assigned_functions": 12795,
+    "ambiguous_functions": 267,
     "unassigned_functions": 392
   }
 }
