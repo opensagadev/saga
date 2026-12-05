@@ -1417,7 +1417,10 @@ static void CS_fadefog(NUFPAR *fp) {
 }
 
 static void CS_cutsceneplayerobj(NUFPAR *fp) {
-    if (CS_CutInfo->state_count > 0x1f || NuFParGetWord(fp) == 0) {
+    if (CS_CutInfo->state_count > 0x1f) {
+        return;
+    }
+    if (NuFParGetWord(fp) == 0) {
         return;
     }
 
@@ -1817,7 +1820,10 @@ i32 CutScene_PlayingOrRequested(CUTINFO *cut) {
 i32 CutScene_HasPlayed(CUTINFO *cut) {
     WORLDINFO_s *world = WorldInfo_CurrentlyActive();
     CUTSYS *cutscene_system = world->cutscene_sys;
-    if (cut == NULL || cutscene_system == NULL || cutscene_system->count <= 0) {
+    if (cut == NULL) {
+        return 0;
+    }
+    if (cutscene_system == NULL || cutscene_system->count <= 0) {
         return 0;
     }
 
