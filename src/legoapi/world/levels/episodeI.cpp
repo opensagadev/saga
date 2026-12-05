@@ -2119,26 +2119,29 @@ static void NewSebulba_SeekSpeed(GameObject_s *object, PODSPRINT_s *ps) {
             else if (distance < sock_length * -0.5f)
                 distance += sock_length;
             distance -= goal;
-            if (distance > 0.0f) {
-                float ratio = distance / (sebulba_fallback_dist - goal);
-                float base = 0.0f;
-                if (ratio > 1.0f)
-                    ratio = 1.0f;
-                else
-                    base = 1.0f - ratio;
-                float target = (sebulba_fallback_speed_mul * ratio + base) * base_speed;
-                object->run_speed_override = SeekValF(object->run_speed_override, target, sebulba_fallback_lerpf);
-                return;
-            }
         }
-        float ratio = distance / sebulba_catchup_dist;
-        float base = 0.0f;
-        if (ratio > 1.0f)
-            ratio = 1.0f;
-        else
-            base = 1.0f - ratio;
-        float target = (sebulba_catchup_speed_mul * ratio + base) * base_speed;
-        object->run_speed_override = SeekValF(object->run_speed_override, target, sebulba_catchup_lerpf);
+        float lerpf;
+        float target;
+        if (distance > 0.0f) {
+            float ratio = distance / (sebulba_fallback_dist - goal);
+            float base = 0.0f;
+            if (ratio > 1.0f)
+                ratio = 1.0f;
+            else
+                base = 1.0f - ratio;
+            lerpf = sebulba_fallback_lerpf;
+            target = (sebulba_fallback_speed_mul * ratio + base) * base_speed;
+        } else {
+            float ratio = distance / sebulba_catchup_dist;
+            float base = 0.0f;
+            if (ratio > 1.0f)
+                ratio = 1.0f;
+            else
+                base = 1.0f - ratio;
+            lerpf = sebulba_catchup_lerpf;
+            target = (sebulba_catchup_speed_mul * ratio + base) * base_speed;
+        }
+        object->run_speed_override = SeekValF(object->run_speed_override, target, lerpf);
     } else {
         float base_speed = object->apiobj.character_data->game_character->run_speed;
         float target = base_speed;
