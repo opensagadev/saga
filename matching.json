@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.96414,
+    "fuzzy_match_percent": 87.96675,
     "total_code": "4722419",
     "matched_code": "828403",
     "matched_code_percent": 17.541922,
@@ -24415,7 +24415,7 @@
           "address": 5565888,
           "offset": 4675920,
           "size": 905,
-          "match_percent": 60.738914
+          "match_percent": 74.31527
         },
         {
           "name": "_ZN13EdManipulator6RenderER15ClassObjectList",
@@ -24703,7 +24703,7 @@
           "address": 5578176,
           "offset": 4688208,
           "size": 975,
-          "match_percent": 98.530304
+          "match_percent": 99.035355
         },
         {
           "name": "_ZN16SplinePointBlockC1Ev",
@@ -24951,7 +24951,7 @@
           "address": 5585536,
           "offset": 4695568,
           "size": 3600,
-          "match_percent": 71.47226
+          "match_percent": 71.272255
         },
         {
           "name": "_ZN11LevelEditor21ProcessEvenWhenPausedEP16ThingProcessData",
@@ -25159,7 +25159,7 @@
           "address": 5596752,
           "offset": 4706784,
           "size": 571,
-          "match_percent": 80.96732
+          "match_percent": 81.359474
         },
         {
           "name": "_ZN11ClassEditor9SnapPointER5VuVec",
