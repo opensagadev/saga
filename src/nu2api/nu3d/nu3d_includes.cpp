@@ -17852,8 +17852,8 @@ void NuDynamicLight::renderShadowMap(i32 index, nuframebuffer_s *) {
 
 void NuDeferredFilterGen::render() {
     nuframebuffer_s *output = static_cast<nuframebuffer_s *>(portOutFramebuffer.get());
-    NuProxyBuffer *normal = static_cast<NuProxyBuffer *>(portNormalBuffer.get());
     NuProxyBuffer *color = static_cast<NuProxyBuffer *>(portColorBuffer.get());
+    NuProxyBuffer *normal = static_cast<NuProxyBuffer *>(portNormalBuffer.get());
     NuProxyBuffer *depth_rt = static_cast<NuProxyBuffer *>(portDepthRTBuffer.get());
     NuProxyBuffer *depth = static_cast<NuProxyBuffer *>(portDepthBuffer.get());
     NuPostResolve(color);
@@ -17872,11 +17872,10 @@ void NuDeferredFilterGen::render() {
         memcpy(&projection, g_renderContext_projection, sizeof(projection));
         for (i32 shadow = 0; shadow < light->active_render_set_count; ++shadow) {
             // The original selects consecutive texture members beginning at 0x30.
-            nueffecttex_s *shadow_texture = textures[shadow + 2];
-            NuFramebufferAttachTex2D(shadow_fbos[shadow], 4, shadow_texture, 0);
+            NuFramebufferAttachTex2D(shadow_fbos[shadow], 4, textures[shadow + 2], 0);
             NuFramebufferBind(shadow_fbos[shadow]);
             i32 width, height;
-            NuEffectTexGetDimension(shadow_texture, 0, &width, &height);
+            NuEffectTexGetDimension(textures[shadow + 2], 0, &width, &height);
             NuRenderContextSetViewport(0, 0, width, height);
             NuFramebufferClear(0x300, 0xffffffff);
             light->renderShadowMap(shadow, shadow_fbos[shadow]);
@@ -17886,8 +17885,16 @@ void NuDeferredFilterGen::render() {
         NuFramebufferBind(light_fbo);
         if (first)
             NuFramebufferClear(0x900, 0x00ff0000);
-        i32 type = light->parameter_5;
-        nushaderprogram_s *program = programs[type == 0 || type == 1 ? 0 : 1];
+        nushaderprogram_s *program;
+        switch (light->parameter_5) {
+            case 0:
+            case 1:
+                program = programs[0];
+                break;
+            default:
+                program = programs[1];
+                break;
+        }
         if (!first)
             PostBindProgram(NULL);
         PostBindProgram(program);
