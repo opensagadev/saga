@@ -69,6 +69,9 @@ extern "C" {
 }
 
 rtldata_s lev_rtldata;
+NUVEC default_creature_shadow_dir = {-0.5f, -0.5f, 0.5f};
+f32 GhostLightMul = 1.0f;
+f32 GhostLightTargetMul = 1.0f;
 NUCOLOUR3 panelcol[3] = {{1.0f, 0.5f, 0.5f}, {0.5f, 1.0f, 0.5f}, {0.5f, 0.5f, 1.0f}};
 NUVEC paneldir[3] = {{-1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 1.0f}, {0.0f, 0.0f, -1.0f}};
 NUCOLOUR3 panelamb = {1.0f, 1.0f, 1.0f};
@@ -84,7 +87,6 @@ i32 Lighting_FlashRedOnLastHeart;
 
 i32 ResetOldFStop = 0;
 
-extern f32 GhostLightMul;
 
 #if defined(__i386__) && defined(__SSE__)
 #include <xmmintrin.h>

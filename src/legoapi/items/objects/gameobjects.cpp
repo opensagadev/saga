@@ -177,9 +177,6 @@ f32 player_tag_timer;
 i32 do_player_tag;
 
 extern f32 AIFireIntervalMul;
-NUVEC default_creature_shadow_dir = {-0.5f, -0.5f, 0.5f};
-f32 GhostLightMul = 1.0f;
-f32 GhostLightTargetMul = 1.0f;
 extern f32 lightning_sizew[2];
 extern f32 lightning_sizel[2];
 extern f32 lightning_sizewab[2];
