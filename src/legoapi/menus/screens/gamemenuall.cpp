@@ -480,11 +480,19 @@ static bool IsTrailingPunctuation(u8 ch);
 
 static bool IsTextBreak(unsigned char *text, i32 index) {
     const u8 ch = text[index];
-    if (ch == ' ')
-        return !IsTrailingPunctuation(text[index + 1]);
-    if (ch == '.')
-        return text[index + 1] != '.';
-    return ch == ',' || ch == '-';
+    if (ch == ' ') {
+        if (IsTrailingPunctuation(text[index + 1]))
+            return false;
+        return true;
+    }
+    if (ch == '.') {
+        if (text[index + 1] == '.')
+            return false;
+        return true;
+    }
+    if (ch == ',' || ch == '-')
+        return true;
+    return false;
 }
 
 
@@ -2949,32 +2957,31 @@ i32 FindNearestBreak(unsigned char *text, i32 index) {
     while (static_cast<u8>(text[index] - 0x80) <= 0x3f)
         --index;
 
-    if (IsTextBreak(text, index))
-        return index;
+    if (!IsTextBreak(text, index)) {
+        i32 length = NuStrLen(reinterpret_cast<char *>(text)) - 1;
+        i32 backward = index;
+        i32 forward = index;
+        i32 count = 20;
+        do {
+            forward += forward < length;
+            while (static_cast<u8>(text[forward] - 0x80) <= 0x3f)
+                ++forward;
+            backward -= backward > 0;
+            while (static_cast<u8>(text[backward] - 0x80) <= 0x3f)
+                --backward;
 
-    i32 length = NuStrLen(reinterpret_cast<char *>(text)) - 1;
-    i32 backward = index;
-    i32 forward = index;
-    i32 count = 20;
-    do {
-        forward += forward < length;
-        while (static_cast<u8>(text[forward] - 0x80) <= 0x3f)
-            ++forward;
-        backward -= backward > 0;
-        while (static_cast<u8>(text[backward] - 0x80) <= 0x3f)
-            --backward;
+            if (IsTextBreak(text, forward))
+                return forward;
+            if (IsTextBreak(text, backward))
+                return backward;
+        } while (--count != 0);
 
-        if (IsTextBreak(text, forward))
-            return forward;
-        if (IsTextBreak(text, backward))
-            return backward;
-    } while (--count != 0);
-
-    if (text[index] == '~') {
-        if (index > 0 && text[index - 1] == '~')
-            index -= 1;
-    } else if (index > 0 && text[index - 1] == '~' && index != 1) {
-        index -= text[index - 2] != '~';
+        if (text[index] == '~') {
+            if (index > 0 && text[index - 1] == '~')
+                index -= 1;
+        } else if (index > 0 && text[index - 1] == '~' && index != 1) {
+            index -= text[index - 2] != '~';
+        }
     }
     return index;
 }
