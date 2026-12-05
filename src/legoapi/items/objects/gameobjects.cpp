@@ -542,15 +542,14 @@ void ScaleGameObject(GameObject_s *object) {
 
 void GetTopBot(GameObject_s *object) {
     CHARACTERDATA *character = object->apiobj.character_data;
-    const f32 bottom = character->bounds_min_y;
-    const f32 top = character->bounds_max_y;
-    object->character_bottom = bottom;
-    object->character_top = top;
+    object->character_bottom = character->bounds_min_y;
+    object->character_top = character->bounds_max_y;
 
     if (object->field_0x1008 == 0.0f) {
         object->collision_y_scale = 0.0f;
     } else {
-        object->collision_y_scale = (top - bottom) / (object->field_0x1008 * 2.0f);
+        object->collision_y_scale =
+            (character->bounds_max_y - character->bounds_min_y) / (object->field_0x1008 * 2.0f);
     }
 }
 
