@@ -76,8 +76,6 @@ build:target --per_file_copt=^src/nu2api/numath/nutrig_gen\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/misc/utilities\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/misc/utilities\.cpp$@-ftree-vectorize
 build:target --per_file_copt=^src/legoapi/misc/androidbatman\.cpp$@-O3
-build:target --per_file_copt=^src/legoapi/render/core/terrain\.cpp$@-O3
-build:target --per_file_copt=^src/legoapi/render/core/terrain\.cpp$@-fno-ipa-sra
 build:target --per_file_copt=^src/legoapi/render/core/terrain_stubs\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/actions/character/transform\.cpp$@-O3
 # The original static initializer and array maintenance require -O3.

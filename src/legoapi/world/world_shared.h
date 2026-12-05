@@ -32,7 +32,7 @@ struct SCENEPROGRESS_s;
 // World-loader global (defined in world.cpp, used by terrain.cpp)
 extern LEVELDATA *PLATFORM_LDATA;
 
-// Terrain subsystem (defined in terrain.cpp, used by world.cpp)
+// Debris effect names (defined in game_deb.cpp)
 extern char *debris_name[];
 
 // Gizmo subsystem (defined in gizmo_sys.cpp, used by world.cpp)
