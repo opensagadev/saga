@@ -182,6 +182,13 @@ cc_library(
     deps = ["@libsquish//:squish_headers"],
 )
 
+# libvorbis likewise links among the original's own objects, after rope.cpp.
+alias(
+    name = "saga_target_vorbis",
+    actual = "@libvorbis//:vorbis_retail",
+    target_compatible_with = ["@platforms//os:android"],
+)
+
 # The original links crtbegin_so.o in the middle of its objects and no
 # crtend_so.o (see //bazel:original_link_order.bzl), so the link passes
 # -nostartfiles and places crtbegin_so.o itself.

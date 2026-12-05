@@ -334,6 +334,7 @@ ORIGINAL_LINK_ORDER = [
     "MechInputTouch/MechEdgeStopAddon.cpp",
     "MechInputTouch/MechInputTouchGestureTracker.cpp",
     "legoapi/actions/combat/rope.cpp",
+    ":saga_target_vorbis",
     "gamelib/util/VirtualStackAllocator.cpp",
     "nu2api/nu3d/NuDDSFunctions.cpp",
     "nu2api/nucore/android/screengrab_android.cpp",
