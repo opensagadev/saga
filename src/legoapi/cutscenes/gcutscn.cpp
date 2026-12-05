@@ -868,8 +868,8 @@ extern "C" {
                         const usize offset = (reinterpret_cast<usize>(rigid->special_object) -
                                               reinterpret_cast<usize>(rigid->scene->display_list->specials)) &
                                              ~static_cast<usize>(0xf);
-                        inst_rigid->special = NULL;
                         inst_rigid->display_special = reinterpret_cast<u8 *>(scene->display_list->specials) + offset;
+                        inst_rigid->special = NULL;
                     } else {
                         const usize offset = (reinterpret_cast<usize>(rigid->special_object) -
                                               reinterpret_cast<usize>(rigid->scene->specials)) &
@@ -980,8 +980,8 @@ extern "C" {
         instance->field_c8 = extra;
         if (cutscene->version > 1 && (cutscene->flags & 1) != 0) {
             instance->stream_buffer_1 = cutscene->stream_buffer_1;
-            instance->stream_buffer_0 = cutscene->stream_buffer_0;
             instance->pending_stream_buffer = cutscene->stream_buffer_1;
+            instance->stream_buffer_0 = cutscene->stream_buffer_0;
             instance->flags_8b &= ~0x10U;
         }
         const bool swap = cutscene->version > 1 && ((cutscene->flags & 9) != 0);
@@ -1729,8 +1729,8 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
     NUGCUTCAMERASYS_s *system = instance->cutscene->camera_system;
     cutscenecam_focusDistance = 0.0f;
     cutscenecam_focalLength = 0.0f;
-    cutscenecam_usefocusloc = 0;
     cutscenecam_fstop = 0.0f;
+    cutscenecam_usefocusloc = 0;
 
     u8 focus_index;
     u8 next_camera_index;
@@ -3205,7 +3205,43 @@ static void instNuGCutSceneUpdate(instNUGCUTSCENE_s *instance, int paused, int s
             } else {
                 const f32 end_frame = cutscene->duration - 1.0f;
                 if (instance->current_frame >= end_frame) {
-                    if (!(instance->cutscene->version > 1 && (instance->cutscene->flags & 1) != 0)) {
+                    if (instance->cutscene->version > 1 && (instance->cutscene->flags & 1) != 0) {
+                        const u8 last_stream = instNuGCutSceneLastStream(instance);
+                        if (instance->stream_index >= last_stream) {
+                            if ((instance->flags_8c & 0x40) != 0) {
+                                instance->current_frame = end_frame;
+                                instance->flags_89 |= 0x10;
+                            } else {
+                                instNuGCutSceneEnd(instance);
+                                instance->accumulated_stream_duration = 0.0f;
+                            }
+                        } else {
+                            if ((instance->flags_8b & 8) != 0) {
+                                f32 overflow = instance->current_frame - (instance->cutscene->duration - 1.0f);
+                                if (overflow > instance->cutscene->duration) {
+                                    overflow = 0.0f;
+                                }
+                                instance->accumulated_stream_duration += instance->cutscene->duration;
+                                ++instance->stream_index;
+                                if (instNuGCutSceneSwapBuffers(instance, 0) == 0) {
+                                    --instance->stream_index;
+                                    instance->current_frame = instance->cutscene->duration - 1.0f;
+                                } else {
+                                    if (NumCommonStreamingBuffers > 1) {
+                                        NewCopyAnims(instance);
+                                    } else {
+                                        copyAnims(instance->cutscene, instNuGCutSceneCurrentStreamBuffer(instance));
+                                    }
+                                    instance->flags_8b &= ~8U;
+                                    instNuGCutSceneStart(instance);
+                                    instance->current_frame += overflow;
+                                    instance->flags_88 |= 1;
+                                }
+                            } else {
+                                instance->current_frame = instance->cutscene->duration - 1.0f;
+                            }
+                        }
+                    } else {
                         if ((instance->flags_88 & 0x10) != 0) {
                             instance->current_frame -= end_frame;
                             instance->current_frame = end_frame - instance->current_frame;
@@ -3253,42 +3289,6 @@ static void instNuGCutSceneUpdate(instNUGCUTSCENE_s *instance, int paused, int s
                                 instNuGCutSceneStart(instance);
                                 instance->current_frame += overflow;
                                 instance->flags_88 |= 1;
-                            }
-                        }
-                    } else {
-                        const u8 last_stream = instNuGCutSceneLastStream(instance);
-                        if (instance->stream_index >= last_stream) {
-                            if ((instance->flags_8c & 0x40) != 0) {
-                                instance->current_frame = end_frame;
-                                instance->flags_89 |= 0x10;
-                            } else {
-                                instNuGCutSceneEnd(instance);
-                                instance->accumulated_stream_duration = 0.0f;
-                            }
-                        } else {
-                            if ((instance->flags_8b & 8) != 0) {
-                                f32 overflow = instance->current_frame - (instance->cutscene->duration - 1.0f);
-                                if (overflow > instance->cutscene->duration) {
-                                    overflow = 0.0f;
-                                }
-                                instance->accumulated_stream_duration += instance->cutscene->duration;
-                                ++instance->stream_index;
-                                if (instNuGCutSceneSwapBuffers(instance, 0) == 0) {
-                                    --instance->stream_index;
-                                    instance->current_frame = instance->cutscene->duration - 1.0f;
-                                } else {
-                                    if (NumCommonStreamingBuffers > 1) {
-                                        NewCopyAnims(instance);
-                                    } else {
-                                        copyAnims(instance->cutscene, instNuGCutSceneCurrentStreamBuffer(instance));
-                                    }
-                                    instance->flags_8b &= ~8U;
-                                    instNuGCutSceneStart(instance);
-                                    instance->current_frame += overflow;
-                                    instance->flags_88 |= 1;
-                                }
-                            } else {
-                                instance->current_frame = instance->cutscene->duration - 1.0f;
                             }
                         }
                     }

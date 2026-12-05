@@ -799,8 +799,8 @@ void Bolt_Init(void *storage, NetMessage &message) {
     bolt->acceleration_y = type->field_18;
     bolt->radius = type->field_1c;
     bolt->hit_debris = static_cast<i16>(static_cast<u32>(type->field_2c) >> 16);
-    bolt->scale = type->field_20;
     bolt->hit_part_debris = type->field_38;
+    bolt->scale = type->field_20;
     bolt->index = bolt - Bolt;
     if (hit_flags == 0)
         hit_flags = ObjHitObj_Flags(owner);
@@ -845,8 +845,8 @@ void Bolt_Init(void *storage, NetMessage &message) {
     bolt->field_0x102 = 0;
     bolt->hit_platform = -1;
     bolt->owner = owner;
-    bolt->flags = flags;
     bolt->field_0xe4 = 2000000.0f;
+    bolt->flags = flags;
     bolt->field_0xe8 = 2000000.0f;
     bolt->field_0x105 = -1;
     if (owner != NULL) {
@@ -1101,8 +1101,8 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
             if (target_position != NULL)
                 heading = NuAtan2D(target_position->x - shot_position->x, target_position->z - shot_position->z);
             NUANGVEC angles;
-            angles.x = pitch;
             angles.y = heading;
+            angles.x = pitch;
             NuMtxSetRotationXYVU0(&matrix, &angles);
         } else if (target_position != NULL) {
             if (velocity != NULL && object->fire_lead_target)
@@ -1669,8 +1669,8 @@ void Bolts_Update(WORLDINFO_s *world) {
                             character_hit = true;
                             break;
                         }
-                        count = HIGHGAMEOBJECT;
                         flags = bolt->flags;
+                        count = HIGHGAMEOBJECT;
                     }
                 }
             }

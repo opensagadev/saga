@@ -617,8 +617,8 @@ void InitStatusScreen(WORLDINFO_s *world) {
             return;
         }
         if (p.mission_state != 0) {
-            p.elapsed_time = MissionSys->timer.time_elapsed;
             p.newly_completed = 0;
+            p.elapsed_time = MissionSys->timer.time_elapsed;
             p.original_score = *p.score;
             p.reward_score = p.original_score;
             i32 gold = 0;
@@ -651,8 +651,8 @@ void InitStatusScreen(WORLDINFO_s *world) {
             if (netclient == 0)
                 AddStatusStage(&p, 11, 0);
             AddStatusStage(&p, 12, 0);
-            p.current_gold_brick = -1;
             p.stage_types[p.stage_count] = -1;
+            p.current_gold_brick = -1;
             p.next_stage = FindStatusStage(p.stage_types[0]);
             NextStatusStage(&p);
             draw_player_icons = 1;
@@ -727,8 +727,8 @@ void InitStatusScreen(WORLDINFO_s *world) {
         } else {
             p.true_hero_percent = 100.0f;
         }
-        p.coins_collected[0] = p.coins_remaining[0];
         p.coins_collected[1] = p.coins_remaining[1];
+        p.coins_collected[0] = p.coins_remaining[0];
         draw_player_icons = 0;
         if (area != -1) {
             if (!p.free_play && p.episode != NULL && p.chapter < p.episode->regular_areas) {
