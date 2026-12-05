@@ -630,6 +630,16 @@ void BoltTypes_Reset(WORLDINFO_s *world) {
     memset(world->bolt_types, 0, sizeof(world->bolt_types));
 }
 
+// Stores a parsed bolt type in the first unnamed slot.
+static void BoltTypes_Add(WORLDINFO_s *world, BOLTTYPE_s *type) {
+    for (i32 i = 0; i < 8; ++i) {
+        if (NuStrLen(world->bolt_types[i].name) == 0) {
+            world->bolt_types[i] = *type;
+            break;
+        }
+    }
+}
+
 void BoltTypes_Configure(WORLDINFO_s *world, char *config) {
     BoltTypes_Reset(world);
     NUFPAR *parser = NuFParCreateMem(const_cast<char *>("bolttypes"), config, 0xffff);
@@ -641,39 +651,28 @@ void BoltTypes_Configure(WORLDINFO_s *world, char *config) {
     BOLTTYPE_s type;
     i32 reading_type = 0;
     while (NuFParGetLine(parser) != 0) {
-        if (NuFParGetWord(parser) == 0) {
-            continue;
-        }
-
-        if (reading_type != 0) {
-            if (NuStrICmp(parser->word_buf, const_cast<char *>("bolttype_end")) == 0) {
-                if (type.name[0] != '\0') {
-                    for (i32 i = 0; i < 8; ++i) {
-                        if (NuStrLen(world->bolt_types[i].name) != 0) {
-                            continue;
-                        }
-                        world->bolt_types[i] = type;
-                        break;
+        if (NuFParGetWord(parser) != 0) {
+            if (reading_type != 0) {
+                if (NuStrICmp(parser->word_buf, const_cast<char *>("bolttype_end")) == 0) {
+                    if (type.name[0] != '\0') {
+                        BoltTypes_Add(world, &type);
                     }
+                    reading_type = 0;
+                } else {
+                    NuFParInterpretWord(parser);
                 }
-                reading_type = 0;
-            } else {
-                NuFParInterpretWord(parser);
+            } else if (NuStrICmp(parser->word_buf, const_cast<char *>("bolttype_start")) == 0) {
+                BT_worldinfo = world;
+                BT_bolttype = &type;
+                BT_gdeb_moving_count = 0;
+                BT_scene = things_scene;
+                memset(&type, 0, sizeof(type));
+                type = GlobalBoltType_Default;
+                type.name[0] = '\0';
+                type.moving_debris[0] = -1;
+                type.moving_debris[1] = -1;
+                reading_type = 1;
             }
-            continue;
-        }
-
-        if (NuStrICmp(parser->word_buf, const_cast<char *>("bolttype_start")) == 0) {
-            BT_worldinfo = world;
-            BT_bolttype = &type;
-            BT_gdeb_moving_count = 0;
-            BT_scene = things_scene;
-            memset(&type, 0, sizeof(type));
-            type = GlobalBoltType_Default;
-            type.name[0] = '\0';
-            type.moving_debris[0] = -1;
-            type.moving_debris[1] = -1;
-            reading_type = 1;
         }
     }
     NuFParDestroy(parser);
