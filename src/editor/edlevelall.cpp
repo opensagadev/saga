@@ -413,6 +413,10 @@ inline void EdBitControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdBitControl));
 }
 
+inline void EdSpecialObjectControl::operator delete(void *memory) {
+    theMemoryManager.FreePool(memory, sizeof(EdSpecialObjectControl));
+}
+
 static i32 get_manipulator_attribute(ClassObjectListEntry *entry, i32 attribute, i32 type, void *data) {
     ClassObject &object = entry->item;
     if (object.reference != NULL && object.reference->GetAttributeData(object.object, attribute, type, data, 0))
