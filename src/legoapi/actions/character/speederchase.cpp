@@ -68,7 +68,6 @@ f32 speeder_mode_ahead_timer;
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 
 i32 test_ai_combo = 1;
-i32 CanPunchGirls = 1;
 extern i16 id_STORMTROOPER;
 
 f32 getPodRoll(i32 index) {
