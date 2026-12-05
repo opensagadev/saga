@@ -2564,7 +2564,10 @@ i32 NuMusic::CueTrack(u32 clazz) {
         }
     }
     voice = FindIdleVoice();
-    if (voice == NULL || voice->Load(track, this->track_index) == 0) {
+    if (voice == NULL) {
+        return -5;
+    }
+    if (voice->Load(track, this->track_index) == 0) {
         return -5;
     }
     return voice->Cue();

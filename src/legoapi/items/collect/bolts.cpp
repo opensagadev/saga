@@ -774,7 +774,9 @@ void Bolt_Init(void *storage, NetMessage &message) {
     i32 no_momentum = addbolt_noobjmom;
     addbolt_noobjmom = 0;
     addbolt_newsfx = -1;
-    if (type == NULL || !NuSpecialExistsFn(type->pad_68))
+    if (type == NULL)
+        return;
+    if (!NuSpecialExistsFn(type->pad_68))
         return;
     if (bolt->active != 0) {
         old_points[1] = bolt->position;

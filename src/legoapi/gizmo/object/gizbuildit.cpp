@@ -1546,11 +1546,8 @@ void BuildIt_MoveCode(GameObject_s *player) {
         }
         return;
     }
-    if (LEGOACT_BUILD == -1 || player->apiobj.character_model->model_data_b[LEGOACT_BUILD] == NULL)
-        return;
-    if (AnimPlaying(&player->apiobj.anim_packet, LEGOACT_BUILD, 1, 1) != NULL)
-        return;
-    if (player->apiobj.field_0x27d == 0)
+    if (LEGOACT_BUILD == -1 || player->apiobj.character_model->model_data_b[LEGOACT_BUILD] == NULL ||
+        AnimPlaying(&player->apiobj.anim_packet, LEGOACT_BUILD, 1, 1) != NULL || player->apiobj.field_0x27d == 0)
         return;
     if ((ObjLandReady(player) == 0) && objInNetWaitContext(player, LEGOCONTEXT_BUILDIT) == 0)
         return;

@@ -1275,10 +1275,7 @@ static i32 ActionMusicFn() {
     }
     LEVELDATA_s *level = WORLD->current_level;
     if ((level == CRUISERA_LDATA && MiniCutCam != 0) || (level == CRUISERD_LDATA && CruiserD_LiftChase != 0) ||
-        level == DEATHSTARRESCUEE_LDATA) {
-        return 1;
-    }
-    if (level == MOSEISLEYD_LDATA && CheckMusicOther() != 0) {
+        level == DEATHSTARRESCUEE_LDATA || (level == MOSEISLEYD_LDATA && CheckMusicOther() != 0)) {
         return 1;
     }
     if (level == CLOUDCITYESCAPEA_LDATA) {

@@ -52,7 +52,10 @@ NuSoundStreamingSample::NuSoundStreamingSample(const char *file)
 
 i32 NuSoundStreamingSample::Open(f32 start_offset, bool loop, bool weak_flag) {
     LoadState load_state = GetLoadState();
-    if ((GetResourceCount() == 0) || (load_state == LoadState::STREAM_READY)) {
+    if (GetResourceCount() == 0) {
+        return 0;
+    }
+    if (load_state == LoadState::STREAM_READY) {
         return 0;
     }
 

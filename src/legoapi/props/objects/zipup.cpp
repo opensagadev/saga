@@ -560,9 +560,7 @@ ZIPUP *ZipUp_FindNearest(WORLDINFO_s *world, nuvec_s *position, float radius, fl
     if (world == NULL)
         return NULL;
     if (object == NULL || object->apiobj.character_data == NULL ||
-        object->apiobj.character_data->game_character == NULL)
-        return NULL;
-    if (touch && !TouchHacks::CanUseZipup(*object))
+        object->apiobj.character_data->game_character == NULL || (touch && !TouchHacks::CanUseZipup(*object)))
         return NULL;
     if (world->zipups == NULL)
         return NULL;

@@ -139,9 +139,7 @@ static i32 Tag_FindNextPlayer(GameObject_s *object) {
 }
 
 static inline i32 GetBundlePackProduct(STOREBUNDLE *bundle, i32 pack, NuIOS_InAppProduct *product) {
-    if (Store_IsPackUnlocked(pack))
-        return 0;
-    if ((bundle->pack_mask & (1u << pack)) == 0)
+    if (Store_IsPackUnlocked(pack) || (bundle->pack_mask & (1u << pack)) == 0)
         return 0;
     return NuIOS_GetInAppProductByID(StorePack[pack].product_id, product);
 }

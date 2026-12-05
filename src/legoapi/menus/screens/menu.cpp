@@ -1132,7 +1132,10 @@ void MenuUpdateNewGame(MENU *menu) {
         return;
     }
 
-    if (UpdateTitleSequence(menu) != 0 || GameTimer.time_elapsed < 4.0f) {
+    if (UpdateTitleSequence(menu) != 0) {
+        return;
+    }
+    if (GameTimer.time_elapsed < 4.0f) {
         return;
     }
 
