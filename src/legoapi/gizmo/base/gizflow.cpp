@@ -319,6 +319,17 @@ static void xCondition(nufpar_s *parser) {
     }
 }
 
+static GIZACTIONDEFN_s *FindActionDefinition(const char *name) {
+    GIZACTIONDEFN_s *definition = gizactiondefs;
+    if (definition == NULL)
+        return NULL;
+    for (; definition->name != NULL; ++definition) {
+        if (NuStrICmp(name, definition->name) == 0)
+            return definition;
+    }
+    return NULL;
+}
+
 static void xAction(nufpar_s *parser) {
     if (load_flowbox == NULL)
         return;
@@ -329,13 +340,8 @@ static void xAction(nufpar_s *parser) {
         NuFParGetWord(parser);
         if (NuStrICmp(parser->word_buf, "}") == 0)
             break;
-        GIZACTIONDEFN_s *definition = gizactiondefs;
+        GIZACTIONDEFN_s *definition = FindActionDefinition(parser->word_buf);
         if (definition == NULL)
-            continue;
-        auto parser_word_buf = parser->word_buf;
-        while (definition->name != NULL && NuStrICmp(parser_word_buf, definition->name) != 0)
-            ++definition;
-        if (definition->name == NULL)
             continue;
         FLOWBOXACTION_s *action =
             reinterpret_cast<FLOWBOXACTION_s *>(GizmoBufferAlloc(load_buff, load_endbuff, sizeof(FLOWBOXACTION_s)));
