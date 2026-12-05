@@ -124,7 +124,6 @@ build:target --per_file_copt=^src/legoapi/gizmo/base/gizactions\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/gizmo/base/gizmessage\.cpp$@-O3
 # The flow-box initializer and remap helpers match the target better at -O3.
 build:target --per_file_copt=^src/legoapi/gizmo/base/gizflow\.cpp$@-O3
-build:target --per_file_copt=^src/legoapi/gizmo/base/gizmo_sys\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/world/levels/levels\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/characters/core/players\.cpp$@-O3
 # FinishWeirdoNames uses GCC's -O3 vectorized variable-length fill in the original.
