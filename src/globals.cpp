@@ -43,7 +43,6 @@ i32 GAMESTATE_Version = 1;
 // ------------------------------------------------------------------------
 // Player & character objects
 // ------------------------------------------------------------------------
-i32 CHARSHADOWS_ON = 1;
 extern GameObject_s *CutDeadVehiclePlayer;
 f32 PUNCHGAP = 0.3f;
 i32 ternum = -1;
