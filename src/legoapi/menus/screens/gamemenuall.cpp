@@ -2583,18 +2583,17 @@ extern "C" {
 
 f32 TextPrintSubstring(unsigned char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, i32 colour,
                        i32 button_font) {
-    VUFNT *base_font = SmartTextFont != nullptr ? SmartTextFont : QFont2D;
     VUFNT *font;
     f32 relative_scale;
     f32 pulse;
-    if (QFont2DButtons == nullptr || button_font == 0) {
-        font = base_font;
-        pulse = 1.0f;
-        relative_scale = 1.0f;
-    } else {
+    if (button_font != 0 && QFont2DButtons != nullptr) {
         font = QFont2DButtons;
         pulse = g_buttonFontScalePulse;
-        relative_scale = base_font->height / QFont2DButtons->height;
+        relative_scale = (SmartTextFont != nullptr ? SmartTextFont : QFont2D)->height / QFont2DButtons->height;
+    } else {
+        font = SmartTextFont != nullptr ? SmartTextFont : QFont2D;
+        pulse = 1.0f;
+        relative_scale = 1.0f;
     }
 
     NuQFntSet(font);
