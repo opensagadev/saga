@@ -129,6 +129,8 @@ f32 COLLECTION_DY = -0.2f;
 f32 COLLECTION_DEFAULTSCALE = 0.6f;
 
 f32 COLLECTION_ICONSIZE = 0.16f;
+f32 COLLECTION_Y_HUB = -0.3f;
+f32 COLLECTION_Y_STATUS = -0.3f;
 nuhspecial_s *collection_draw_hspecial;
 u8 collection_draw_hspecial_spin;
 i32 (*collection_draw_IsValidFn)(COLLECTION_s *, i32);

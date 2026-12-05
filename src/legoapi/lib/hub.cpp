@@ -60,6 +60,12 @@ i32 FPSDISPLAY = 0;
 f32 game_pulse = 0.0f;
 f32 global_pulse = 0.0f;
 
+i32 hub_from_superstory = -1;
+i32 hub_from_mission = -1;
+i32 hub_goto_clipsmenu_episode = -1;
+i32 hub_startoutsidebonusdoor_area = -1;
+i32 hub_from_arcade = -1;
+
 // Original bss @0x127a164.
 TIMER GlobalTimer;
 

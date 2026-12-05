@@ -245,8 +245,6 @@ extern i16 tGOLDBRICKS;
 extern i16 tSTORYCLIPS;
 extern i16 tENTERCODE;
 
-f32 HUB_EPISODESUBTITLEY = -0.745f;
-f32 HUB_EPISODETITLEY = -0.595f;
 
 struct HINT_s;
 struct MENU_s;

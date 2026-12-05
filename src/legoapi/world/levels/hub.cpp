@@ -138,12 +138,8 @@ extern i16 tPLAY;
 
 // These two arrays are generic level-loader state rather than hub-owned state.
 
-i32 hub_from_superstory = -1;
-i32 hub_from_mission = -1;
-i32 hub_startoutsidebonusdoor_area = -1;
-i32 hub_from_arcade = -1;
 i32 hub_from_cutsceneplayer = 0;
-i32 hub_goto_clipsmenu_episode = -1;
+extern i32 hub_goto_clipsmenu_episode;
 
 i32 hub_freeplaysource = 0;
 
@@ -181,7 +177,7 @@ APICHARACTERMODELLIST_s Hub_ModelList[6] = {0};
 
 u8 hub_custodians_finished_loading = 0;
 i32 hub_freeplay_area = 0;
-f32 COLLECTION_Y_HUB = -0.3f;
+extern f32 COLLECTION_Y_HUB;
 i32 Arcade_Points[2] = {0};
 u32 arcade_placed_stud_total = 0;
 i32 bonusmodearcade = 0;
@@ -235,14 +231,14 @@ ARCADE_MODE_s Arcade_Mode[3] = {
 };
 ARCADEITEM_s ArcadeItem[ARCADEITEM_COUNT] = {{&tLEVEL, 0, 12, 0}, {&tMODE, 0, 3, 0}, {&tPLAY, 0, 1, 0}};
 
+f32 HUB_EPISODETITLEY = -0.595f;
+f32 HUB_EPISODETITLESIZE = 0.5f;
+f32 HUB_EPISODESUBTITLEY = -0.745f;
+f32 HUB_EPISODESUBTITLESIZE = 0.6f;
 u32 HUB_EPISODER = 255;
 u32 HUB_EPISODEG = 191;
-f32 HUB_MINIKITNAMESIZE = 0.5f;
 u32 HUB_EPISODEB = 0;
-f32 HUB_EPISODETITLESIZE = 0.5f;
-f32 HUB_EPISODESUBTITLESIZE = 0.6f;
-
-extern f32 HUB_EPISODETITLEY, HUB_EPISODESUBTITLEY;
+f32 HUB_MINIKITNAMESIZE = 0.5f;
 extern f32 PANEL_MINIKITCOUNTSCALE, PANEL_MINIKITCOUNTY;
 extern f32 newgamecamtime;
 extern i16 tMAP, tSTORY, tFREEPLAY, tREPLAYSTORY, tCHAPTER, tBONUS2, tMINIKITS, tMINIKIT;
@@ -338,6 +334,10 @@ static HUBEPISODEINFO_s HubEpisodeInfo[] = {
     {8, 1, "DE7", "lock_7_on", "lock_7_off", 1}, {6, 2, "hologram", "lock_8_on", "lock_8_off"},
     {7, 2, "jabba", "lock_B_on", "lock_B_off"},  {-1}};
 
+f32 HUB_MINIKITVIEWER_CAMDY = 0.3f;
+f32 HUB_MINIKITVIEWER_REFLECTY = 0.09f;
+i32 Arcade_TextCrawlID = 0x1f1;
+i32 Arcade_TextCrawlParagraphs = 2;
 f32 HUB_AREAPANELX_ONETRUEJEDIGOLDBRICK[6] = {-0.3f, 0.0f, 0.6f, -0.6f, 0.0f, 0.3f};
 static f32 HUB_AREAPANELX_TWOTRUEJEDIGOLDBRICKS[6] = {-0.15f, -0.45f, 0.75f, -0.75f, 0.45f, 0.15f};
 static f32 HUB_AREAPANELX_1TRUEJEDIGB_NOCHALLENGE[6] = {-0.201f, 0.201f, 0.6f, -0.6f, 0.0f, 0.0f};
@@ -376,8 +376,8 @@ static void Hub_ResetBuildIts() {
 i32 hub_forceshopsave = 0;
 
 extern f32 hub_minikitviewer_movewait, hub_minikitviewer_move;
-f32 HUB_MINIKITVIEWER_CAMDY = 0.3f;
-f32 HUB_MINIKITVIEWER_REFLECTY = 0.09f;
+extern f32 HUB_MINIKITVIEWER_CAMDY;
+extern f32 HUB_MINIKITVIEWER_REFLECTY;
 
 static inline void MiniKitSetRotationX(NUMTX *m, NUANG a) {
     const f32 cosine = NU_COS_LUT(a);

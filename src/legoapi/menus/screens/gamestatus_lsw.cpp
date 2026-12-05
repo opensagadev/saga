@@ -159,7 +159,7 @@ extern i16 tPOWERBRICK, tLOCKED, tGOLDBRICK;
 
 extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
 
-f32 COLLECTION_Y_STATUS = -0.3f;
+extern f32 COLLECTION_Y_STATUS;
 static i32 playedappearsfx;
 static i32 playedmovesfx;
 
