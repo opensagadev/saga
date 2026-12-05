@@ -52,6 +52,7 @@
 #include "nu2api/nusound/nusound.h"
 #include "legoapi/world/world.h"
 
+AREADATA *ADataList = NULL;
 AREADATA *LastAData = NULL;
 i32 NewAData;
 i32 AREACOUNT = 0;
@@ -61,7 +62,9 @@ i32 reset_area = 0;
 i32 VehicleArea = 0;
 i32 BonusArea = 0;
 AREA_GLOBALS AreaGlobals = {};
+i16 Area_PlayerIDList[9];
 i32 Area_PlayerModelCount = 0;
+i16 Area_PlayerModelList[18];
 i32 Area_StoryModelCount = 0;
 i32 Area_FreePlayModelCount = 0;
 i16 Area_FreePlayModelList[98] = {0};
@@ -74,12 +77,6 @@ APICHARACTERMODELLIST_s *CurrentCList = NULL;
 APICHARACTERMODELLIST_s *CurrentStoryCList = NULL;
 
 
-
-struct APICHARACTERMODELLIST_s;
-
-AREADATA *ADataList = NULL;
-i16 Area_PlayerModelList[18];
-i16 Area_PlayerIDList[9];
 
 i32 AREA_DEFAULTBONUSTIMETRIALTIME = 300;
 i32 AREA_DEFAULTCHALLENGETIME = 600;
