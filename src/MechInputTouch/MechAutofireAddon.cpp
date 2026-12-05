@@ -18,11 +18,6 @@ extern "C" {
 HashedKey MechAutofireAddon::s_hashId("MechAutofireAddon");
 HashedKey CantPickupBombTimerAddon::s_hashId("CantPickupBombTimerAddon");
 
-bool CantPickupBombTimerAddon::OnProcess(MechAddon::ProcessStage, float elapsed) {
-    remaining_time -= elapsed;
-    return remaining_time > 0.0f;
-}
-
 bool MechAutofireAddon::OnProcess(MechAddon::ProcessStage stage, float) {
     if (character == NULL)
         return false;
@@ -49,10 +44,15 @@ bool MechAutofireAddon::OnProcess(MechAddon::ProcessStage stage, float) {
     return true;
 }
 
-CantPickupBombTimerAddon::~CantPickupBombTimerAddon() {
+bool CantPickupBombTimerAddon::OnProcess(MechAddon::ProcessStage, float elapsed) {
+    remaining_time -= elapsed;
+    return remaining_time > 0.0f;
 }
 
 MechAutofireAddon::~MechAutofireAddon() {
+}
+
+CantPickupBombTimerAddon::~CantPickupBombTimerAddon() {
 }
 
 MechAutofireAddon::MechAutofireAddon(MechObjectInterface &object)
