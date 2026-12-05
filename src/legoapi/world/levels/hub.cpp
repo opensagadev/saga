@@ -1479,6 +1479,20 @@ void UpdateIconWibble() {
     UpdateIconWibbleAxis(3);
 }
 
+static void Hub_StartFreePlaySelect(COLLECTION_s *collection) {
+    freeplaytime = 0.0f;
+    freeplaymode = 1;
+    freeplayduration = 0.0f;
+    freeplay_i[0] = InCollectList_Index(MenuPacket.player_model[0], collection->list, collection->count_y);
+    if (freeplay_i[0] == -1)
+        freeplay_i[0] = 0;
+    freeplay_selected[0] = 0;
+    freeplay_i[1] = InCollectList_Index(MenuPacket.player_model[1], collection->list, collection->count_y);
+    if (freeplay_i[1] == -1)
+        freeplay_i[1] = freeplay_i[0] == 1 ? 0 : 1;
+    freeplay_selected[1] = 0;
+}
+
 void Hub_UpdateFreePlaySelect() {
     COLLECTION_s *collection = GetFreePlayCollection(hub_freeplay_area);
     if (freeplay_time[0] > 0.0f)
@@ -1490,19 +1504,8 @@ void Hub_UpdateFreePlaySelect() {
     switch (freeplaymode) {
         case 0:
             freeplaytime += FRAMETIME;
-            if (freeplaytime >= freeplayduration) {
-                freeplaytime = 0.0f;
-                freeplaymode = 1;
-                freeplayduration = 0.0f;
-                freeplay_i[0] = InCollectList_Index(MenuPacket.player_model[0], collection->list, collection->count_y);
-                if (freeplay_i[0] == -1)
-                    freeplay_i[0] = 0;
-                freeplay_selected[0] = 0;
-                freeplay_i[1] = InCollectList_Index(MenuPacket.player_model[1], collection->list, collection->count_y);
-                if (freeplay_i[1] == -1)
-                    freeplay_i[1] = freeplay_i[0] == 1 ? 0 : 1;
-                freeplay_selected[1] = 0;
-            }
+            if (freeplaytime >= freeplayduration)
+                Hub_StartFreePlaySelect(collection);
             break;
         case 1: {
             i32 active = 0, confirmed = 0;
