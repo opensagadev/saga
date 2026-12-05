@@ -754,9 +754,6 @@ static void GizActions_CompleteLevel(GIZFLOW_s *, FLOWBOX_s *, char **params, in
     }
 }
 
-i32 drop_in_teleport = 3;
-i32 teleport_all_freeplay_modes = 1;
-
 static GIZACTIONDEFN_s game_gizactiondefs[] = {
     {"SetVisibility", GizAction_SetVisibility},
     {"SetGizmoVisibility", GizAction_SetGizmoVisibility},

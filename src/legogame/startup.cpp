@@ -94,6 +94,8 @@
 #include "legoapi/menus/screens/movies.h"
 #include "nu2api/nucore/nuapi.h"
 
+i32 drop_in_teleport = 3;
+i32 teleport_all_freeplay_modes = 1;
 i32 PermDataLoaded = 1;
 
 // Original bss @0x6a3f54 / @0x6a3f50.
