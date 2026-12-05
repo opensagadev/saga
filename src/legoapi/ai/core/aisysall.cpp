@@ -17153,6 +17153,31 @@ static void pathEditor_LinkToPrevious(EDAIPATHNODE_s *previous) {
         aieditor->current_path->current_node = previous;
 }
 
+// Raises or lowers the selected node's height tolerances.
+static void pathEditor_AdjustNodeHeights(nupad_s *pad, EDAIPATH_s *path) {
+    if (pad->digital_buttons & 0x1000) {
+        aieditor->adjusting_selection = 1;
+        EDAIPATHNODE_s *node = path->current_node;
+        f32 step = node->upper_height * .05f;
+        if (pad->digital_buttons & 4)
+            node->upper_height += step;
+        else if (pad->digital_buttons & 1)
+            node->upper_height -= step;
+        if (node->upper_height < .01f)
+            node->upper_height = .01f;
+    } else if ((pad->digital_buttons & 0x4000) != 0) {
+        aieditor->adjusting_selection = 1;
+        EDAIPATHNODE_s *node = path->current_node;
+        f32 step = -node->lower_height * .05f;
+        if ((pad->digital_buttons & 4) != 0)
+            node->lower_height += step;
+        else if (pad->digital_buttons & 1)
+            node->lower_height -= step;
+        if (node->lower_height > -.01f)
+            node->lower_height = -.01f;
+    }
+}
+
 eduimenu_s *pathEditor_Process(nupad_s *pad) {
     NUVEC delta;
     if (pad->digital_buttons_pressed & 0x80)
@@ -17289,27 +17314,7 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
                 path = aieditor->current_path;
             }
             if (aieditorsettings.path_flags & 0x80) {
-                if (pad->digital_buttons & 0x1000) {
-                    aieditor->adjusting_selection = 1;
-                    node = path->current_node;
-                    f32 step = node->upper_height * .05f;
-                    if (pad->digital_buttons & 4)
-                        node->upper_height += step;
-                    else if (pad->digital_buttons & 1)
-                        node->upper_height -= step;
-                    if (node->upper_height < .01f)
-                        node->upper_height = .01f;
-                } else if ((pad->digital_buttons & 0x4000) != 0) {
-                    aieditor->adjusting_selection = 1;
-                    node = path->current_node;
-                    f32 step = -node->lower_height * .05f;
-                    if ((pad->digital_buttons & 4) != 0)
-                        node->lower_height += step;
-                    else if (pad->digital_buttons & 1)
-                        node->lower_height -= step;
-                    if (node->lower_height > -.01f)
-                        node->lower_height = -.01f;
-                }
+                pathEditor_AdjustNodeHeights(pad, path);
             }
             aieditor->current_node_is_nearest = 1;
         }
@@ -17334,16 +17339,14 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
             else if (pad->digital_buttons_pressed & 0x4000)
                 direction = -1;
         }
-        if (direction) {
+        if (direction > 0) {
             path = aieditor->current_path;
             if (path->current_node)
                 path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
-                    direction > 0 ? NuLinkedListGetNext(&path->nodes, &path->current_node->link)
-                                  : NuLinkedListGetPrev(&path->nodes, &path->current_node->link));
+                    NuLinkedListGetNext(&path->nodes, &path->current_node->link));
             path = aieditor->current_path;
             if (!path->current_node)
-                path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
-                    direction > 0 ? NuLinkedListGetHead(&path->nodes) : NuLinkedListGetTail(&path->nodes));
+                path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetHead(&path->nodes));
             path = aieditor->current_path;
             if (named_only && path->current_node) {
                 if (NuStrLen(path->current_node->name) == 0) {
@@ -17352,12 +17355,40 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
                     do {
                         path = aieditor->current_path;
                         path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
-                            direction > 0 ? NuLinkedListGetNext(&path->nodes, &path->current_node->link)
-                                          : NuLinkedListGetPrev(&path->nodes, &path->current_node->link));
+                    NuLinkedListGetNext(&path->nodes, &path->current_node->link));
                         path = aieditor->current_path;
                         if (!path->current_node)
-                            path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
-                                direction > 0 ? NuLinkedListGetHead(&path->nodes) : NuLinkedListGetTail(&path->nodes));
+                            path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetHead(&path->nodes));
+                        path = aieditor->current_path;
+                        if (!path->current_node || path->current_node == start)
+                            break;
+                    } while (NuStrLen(path->current_node->name) == 0);
+                }
+            }
+            path = aieditor->current_path;
+            if (path->current_node)
+                edcamSetPos(&path->current_node->position);
+        }
+        if (direction < 0) {
+            path = aieditor->current_path;
+            if (path->current_node)
+                path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
+                    NuLinkedListGetPrev(&path->nodes, &path->current_node->link));
+            path = aieditor->current_path;
+            if (!path->current_node)
+                path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetTail(&path->nodes));
+            path = aieditor->current_path;
+            if (named_only && path->current_node) {
+                if (NuStrLen(path->current_node->name) == 0) {
+                    path = aieditor->current_path;
+                    EDAIPATHNODE_s *start = path->current_node;
+                    do {
+                        path = aieditor->current_path;
+                        path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
+                    NuLinkedListGetPrev(&path->nodes, &path->current_node->link));
+                        path = aieditor->current_path;
+                        if (!path->current_node)
+                            path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetTail(&path->nodes));
                         path = aieditor->current_path;
                         if (!path->current_node || path->current_node == start)
                             break;
