@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.96128,
+    "fuzzy_match_percent": 87.9791,
     "total_code": "4722419",
     "matched_code": "828403",
     "matched_code_percent": 17.541922,
@@ -24415,7 +24415,7 @@
           "address": 5565888,
           "offset": 4675920,
           "size": 905,
-          "match_percent": 60.738914
+          "match_percent": 74.31527
         },
         {
           "name": "_ZN13EdManipulator6RenderER15ClassObjectList",
@@ -24463,7 +24463,7 @@
           "address": 5568288,
           "offset": 4678320,
           "size": 236,
-          "match_percent": 23.317461
+          "match_percent": 67.79365
         },
         {
           "name": "_ZThn12_N17SceneObjectHelper9SubRenderEv",
@@ -24951,7 +24951,7 @@
           "address": 5585536,
           "offset": 4695568,
           "size": 3600,
-          "match_percent": 71.47226
+          "match_percent": 71.272255
         },
         {
           "name": "_ZN11LevelEditor21ProcessEvenWhenPausedEP16ThingProcessData",
@@ -25159,7 +25159,7 @@
           "address": 5596752,
           "offset": 4706784,
           "size": 571,
-          "match_percent": 80.96732
+          "match_percent": 81.359474
         },
         {
           "name": "_ZN11ClassEditor9SnapPointER5VuVec",
@@ -41233,7 +41233,7 @@
           "address": 4232752,
           "offset": 3342784,
           "size": 10501,
-          "match_percent": 58.181934
+          "match_percent": 58.51914
         },
         {
           "name": "creatureEditor_PathNodeDeleted",
@@ -64001,7 +64001,7 @@
           "address": 1314512,
           "offset": 424544,
           "size": 1150,
-          "match_percent": 58.767242
+          "match_percent": 59.047413
         },
         {
           "name": "_Z16DrawMeleeTargetsPsPcPfi",
@@ -64838,7 +64838,7 @@
           "address": 4358640,
           "offset": 3468672,
           "size": 327,
-          "match_percent": 77.48
+          "match_percent": 79.613335
         },
         {
           "name": "MenuLoadTechnicalStrings",
@@ -64998,7 +64998,7 @@
           "address": 4371376,
           "offset": 3481408,
           "size": 515,
-          "match_percent": 79.15179
+          "match_percent": 79.65179
         },
         {
           "name": "SetButtonScaleMode",
@@ -65062,7 +65062,7 @@
           "address": 4379168,
           "offset": 3489200,
           "size": 654,
-          "match_percent": 59.899498
+          "match_percent": 64.93468
         },
         {
           "name": "MessageBoxInitMtl",
@@ -65094,7 +65094,7 @@
           "address": 4381664,
           "offset": 3491696,
           "size": 4373,
-          "match_percent": 59.411766
+          "match_percent": 59.31808
         },
         {
           "name": "SmartText",
@@ -84489,7 +84489,7 @@
           "address": 1733584,
           "offset": 843616,
           "size": 2007,
-          "match_percent": 80.75845
+          "match_percent": 80.96135
         },
         {
           "name": "_Z16UpdateIconWibblev",
@@ -84601,7 +84601,7 @@
           "address": 1754544,
           "offset": 864576,
           "size": 5242,
-          "match_percent": 56.582905
+          "match_percent": 59.52832
         },
         {
           "name": "_Z13Hub_UpdateKitv",
@@ -84809,7 +84809,7 @@
           "address": 1791440,
           "offset": 901472,
           "size": 2720,
-          "match_percent": 63.688644
+          "match_percent": 76.18132
         },
         {
           "name": "_Z17MenuDrawBonusModeP6MENU_s",
@@ -84857,7 +84857,7 @@
           "address": 1795760,
           "offset": 905792,
           "size": 9054,
-          "match_percent": 54.781593
+          "match_percent": 55.250835
         },
         {
           "name": "_Z17Hub_MakeModelListv",
