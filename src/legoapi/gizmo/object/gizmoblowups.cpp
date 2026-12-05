@@ -1770,9 +1770,9 @@ void GizmoBlowupsFinalSetup(WORLDINFO_s *world) {
         blowup->output_flags = 0;
         blowup->state_flags = (blowup->state_flags & 0xb7) | 0x81;
 
-        nuhspecial_s *special = blowup->override_special;
-        if (special == NULL || NuSpecialExistsFn(special) == 0) {
-            special = &blowup->type->animated_special;
+        nuhspecial_s *special = &blowup->type->animated_special;
+        if (blowup->override_special != NULL && NuSpecialExistsFn(blowup->override_special) != 0) {
+            special = blowup->override_special;
         }
 
         if (NuSpecialExistsFn(special) == 0) {
