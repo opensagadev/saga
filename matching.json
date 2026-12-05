@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.07988,
+    "fuzzy_match_percent": 88.07957,
     "total_code": "4722419",
-    "matched_code": "832275",
-    "matched_code_percent": 17.623913,
+    "matched_code": "832469",
+    "matched_code_percent": 17.62802,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7801,
-    "matched_functions_percent": 57.961212,
+    "matched_functions": 7802,
+    "matched_functions_percent": 57.968647,
     "total_units": 1
   },
   "text": {
@@ -16947,7 +16947,7 @@
           "address": 4525808,
           "offset": 3635840,
           "size": 3444,
-          "match_percent": 81.205284
+          "match_percent": 81.20408
         },
         {
           "name": "_ZThn108_N36MechInputTouchGestureBasedController7OnClickER12GameObject_sR11TouchHolder",
@@ -34958,7 +34958,7 @@
           "address": 4507616,
           "offset": 3617648,
           "size": 412,
-          "match_percent": 99.92727
+          "match_percent": 99.98182
         },
         {
           "name": "_ZN10TouchHacks14CanUseTeleportER12GameObject_s",
@@ -35741,12 +35741,6 @@
       ]
     },
     {
-      "name": "globals.cpp.o",
-      "source": "src/globals.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_root_1/globals.o",
-      "functions": []
-    },
-    {
       "name": "legoapi/actions/character/legoapi_tag.cpp.o",
       "source": "src/legoapi/actions/character/legoapi_tag.cpp",
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_4/legoapi_tag.o",
@@ -36130,14 +36124,6 @@
           "offset": 10512,
           "size": 93,
           "match_percent": 99.35294
-        },
-        {
-          "name": "_Z10getPodRolli",
-          "demangled_name": "getPodRoll(int)",
-          "address": 1530528,
-          "offset": 640560,
-          "size": 25,
-          "match_percent": 100.0
         },
         {
           "name": "_Z17SpeederBlowupHackP13GIZMOBLOWUP_si",
@@ -36775,7 +36761,7 @@
           "address": 5226400,
           "offset": 4336432,
           "size": 4691,
-          "match_percent": 73.36495
+          "match_percent": 73.361855
         },
         {
           "name": "_Z23SuperCarry_SetTargetMomP12GameObject_sf",
@@ -37165,7 +37151,7 @@
           "address": 1838448,
           "offset": 948480,
           "size": 666,
-          "match_percent": 99.4863
+          "match_percent": 99.479454
         }
       ]
     },
@@ -40305,7 +40291,7 @@
           "address": 4163600,
           "offset": 3273632,
           "size": 580,
-          "match_percent": 75.878784
+          "match_percent": 75.871216
         },
         {
           "name": "AISysProcessCharacter",
@@ -41792,7 +41778,7 @@
           "address": 1557008,
           "offset": 667040,
           "size": 824,
-          "match_percent": 80.98182
+          "match_percent": 80.99545
         },
         {
           "name": "_Z26AIPathCnxControllerDestroyP21AIPATHCNXCONTROLSYS_sP21AIPATHCNXCONTROLLER_s",
@@ -41816,7 +41802,7 @@
           "address": 1558368,
           "offset": 668400,
           "size": 932,
-          "match_percent": 84.35081
+          "match_percent": 84.354836
         },
         {
           "name": "_Z19oneAtOnce_CanAttackP12GameObject_sS0_",
@@ -42380,7 +42366,7 @@
           "address": 1071808,
           "offset": 181840,
           "size": 7204,
-          "match_percent": 97.258675
+          "match_percent": 97.273
         },
         {
           "name": "_Z16AnakinGreenSabreP12GameObject_s",
@@ -42452,7 +42438,7 @@
           "address": 1089600,
           "offset": 199632,
           "size": 1295,
-          "match_percent": 92.40062
+          "match_percent": 92.527954
         },
         {
           "name": "_Z11FixUpLayersv",
@@ -42833,7 +42819,7 @@
           "address": 2056432,
           "offset": 1166464,
           "size": 2149,
-          "match_percent": 58.67677
+          "match_percent": 58.68081
         },
         {
           "name": "_Z22StarWars_GameAISysInitv",
@@ -45782,7 +45768,7 @@
           "address": 1110000,
           "offset": 220032,
           "size": 23545,
-          "match_percent": 53.628986
+          "match_percent": 53.638798
         },
         {
           "name": "_Z24InitCameraTargetMaterialv",
@@ -46146,7 +46132,7 @@
           "address": 2333328,
           "offset": 1443360,
           "size": 929,
-          "match_percent": 99.926704
+          "match_percent": 99.942406
         },
         {
           "name": "_ZL17ProcessSpaceLevelP12spacelevel_s",
@@ -46387,20 +46373,12 @@
           "match_percent": 99.35294
         },
         {
-          "name": "_Z11Animate_PODP12GameObject_s",
-          "demangled_name": "Animate_POD(GameObject_s*)",
-          "address": 1530032,
-          "offset": 640064,
-          "size": 485,
-          "match_percent": 92.56896
-        },
-        {
           "name": "_Z37GameAnimSys_AllocateLevelProgressDataP9variptr_uS0_ii",
           "demangled_name": "GameAnimSys_AllocateLevelProgressData(variptr_u*, variptr_u*, int, int)",
           "address": 4882272,
           "offset": 3992304,
           "size": 194,
-          "match_percent": 98.875
+          "match_percent": 100.0
         },
         {
           "name": "_Z25GameAnimSys_StoreProgressP13GAMEANIMSYS_si",
@@ -47239,7 +47217,7 @@
           "address": 1406096,
           "offset": 516128,
           "size": 3368,
-          "match_percent": 81.35735
+          "match_percent": 81.35294
         },
         {
           "name": "_ZL16SetComboOpponentP12GameObject_sfii",
@@ -47831,7 +47809,7 @@
           "address": 1492512,
           "offset": 602544,
           "size": 1109,
-          "match_percent": 93.69841
+          "match_percent": 93.70238
         },
         {
           "name": "_Z17Animate_ASTROMECHP12GameObject_s",
@@ -48184,6 +48162,38 @@
           "offset": 638304,
           "size": 1627,
           "match_percent": 82.00291
+        },
+        {
+          "name": "_Z16SetPodMergeAnimsP12ANIMPACKET_si",
+          "demangled_name": "SetPodMergeAnims(ANIMPACKET_s*, int)",
+          "address": 1529904,
+          "offset": 639936,
+          "size": 118,
+          "match_percent": 99.96667
+        },
+        {
+          "name": "_Z11Animate_PODP12GameObject_s",
+          "demangled_name": "Animate_POD(GameObject_s*)",
+          "address": 1530032,
+          "offset": 640064,
+          "size": 485,
+          "match_percent": 92.56896
+        },
+        {
+          "name": "_Z10getPodRolli",
+          "demangled_name": "getPodRoll(int)",
+          "address": 1530528,
+          "offset": 640560,
+          "size": 25,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_Z15Tilt_UpdateHintP6HINT_s",
+          "demangled_name": "Tilt_UpdateHint(HINT_s*)",
+          "address": 1530560,
+          "offset": 640592,
+          "size": 9,
+          "match_percent": 100.0
         }
       ]
     },
@@ -48611,7 +48621,7 @@
           "address": 4758912,
           "offset": 3868944,
           "size": 1360,
-          "match_percent": 81.25228
+          "match_percent": 81.2462
         },
         {
           "name": "_Z18GamePad_InputAngleP12GameObject_sP9GAMEPAD_s",
@@ -48658,7 +48668,7 @@
           "address": 4752800,
           "offset": 3862832,
           "size": 241,
-          "match_percent": 99.87931
+          "match_percent": 99.965515
         },
         {
           "name": "_Z18ResetFrameCountersv",
@@ -48792,7 +48802,7 @@
           "address": 1332560,
           "offset": 442592,
           "size": 249,
-          "match_percent": 99.960785
+          "match_percent": 99.68627
         },
         {
           "name": "_Z23Text_InitDefaultStringsv",
@@ -49247,7 +49257,7 @@
           "address": 4833584,
           "offset": 3943616,
           "size": 345,
-          "match_percent": 83.59804
+          "match_percent": 83.04902
         },
         {
           "name": "_Z23CutScenes_ConfigureListPcP9variptr_uS0_",
@@ -49263,7 +49273,7 @@
           "address": 4835040,
           "offset": 3945072,
           "size": 2344,
-          "match_percent": 76.09149
+          "match_percent": 75.324234
         },
         {
           "name": "_Z17CutScene_FindInstP6CUTSYSPc",
@@ -49910,7 +49920,7 @@
           "address": 4418016,
           "offset": 3528048,
           "size": 313,
-          "match_percent": 94.85526
+          "match_percent": 94.8421
         },
         {
           "name": "NuGCutLocatorIsVisble",
@@ -50317,7 +50327,7 @@
           "address": 5085024,
           "offset": 4195056,
           "size": 736,
-          "match_percent": 83.99487
+          "match_percent": 84.0
         },
         {
           "name": "_Z18MiniCam_ChangeModei",
@@ -50373,7 +50383,7 @@
           "address": 5087968,
           "offset": 4198000,
           "size": 2096,
-          "match_percent": 43.116173
+          "match_percent": 43.107063
         },
         {
           "name": "_Z21GameCameraMakeMiniCutP11nugspline_sffffii",
@@ -52294,7 +52304,7 @@
           "address": 4953152,
           "offset": 4063184,
           "size": 2985,
-          "match_percent": 86.15537
+          "match_percent": 86.17851
         },
         {
           "name": "_Z12UpdateMidPosP13GIZMOBLOWUP_s",
@@ -52805,7 +52815,7 @@
           "address": 1986688,
           "offset": 1096720,
           "size": 439,
-          "match_percent": 99.96842
+          "match_percent": 99.97895
         },
         {
           "name": "_Z14AddHeartAsPartP12GameObject_sP7nuvec_sS2_ff",
@@ -58564,7 +58574,7 @@
           "address": 5096800,
           "offset": 4206832,
           "size": 305,
-          "match_percent": 79.30337
+          "match_percent": 79.314606
         },
         {
           "name": "_Z14Collection_Goti",
@@ -62644,7 +62654,7 @@
           "address": 4334768,
           "offset": 3444800,
           "size": 4510,
-          "match_percent": 99.252045
+          "match_percent": 99.24037
         },
         {
           "name": "PARTEmitterPos",
@@ -63087,7 +63097,7 @@
           "address": 4774848,
           "offset": 3884880,
           "size": 137,
-          "match_percent": 99.945946
+          "match_percent": 99.75676
         },
         {
           "name": "_Z13Text_LoadFontPcP9variptr_uS1_",
@@ -63559,14 +63569,6 @@
           "match_percent": 99.71739
         },
         {
-          "name": "_Z15Tilt_UpdateHintP6HINT_s",
-          "demangled_name": "Tilt_UpdateHint(HINT_s*)",
-          "address": 1530560,
-          "offset": 640592,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
           "name": "_Z19GetHintFromUIButtonv",
           "demangled_name": "GetHintFromUIButton()",
           "address": 5140352,
@@ -63843,7 +63845,7 @@
           "address": 889968,
           "offset": 0,
           "size": 712,
-          "match_percent": 89.77483
+          "match_percent": 89.781456
         },
         {
           "name": "_GLOBAL__sub_I_panel.cpp",
@@ -63859,7 +63861,7 @@
           "address": 1296880,
           "offset": 406912,
           "size": 2390,
-          "match_percent": 64.19142
+          "match_percent": 64.20957
         },
         {
           "name": "_Z15GameObj_GetNameiP12GameObject_sPc",
@@ -65743,7 +65745,7 @@
           "address": 2025648,
           "offset": 1135680,
           "size": 1130,
-          "match_percent": 91.969955
+          "match_percent": 92.004295
         },
         {
           "name": "_Z15Fade_LSW_UpdateP14STATUS_STAGE_sP14STATUSPACKET_sf",
@@ -65919,7 +65921,7 @@
           "address": 2037632,
           "offset": 1147664,
           "size": 2168,
-          "match_percent": 73.62019
+          "match_percent": 73.63221
         },
         {
           "name": "_Z22getFinishedStatusAlphaP14STATUSPACKET_s",
@@ -65975,7 +65977,7 @@
           "address": 2048304,
           "offset": 1158336,
           "size": 2863,
-          "match_percent": 74.57118
+          "match_percent": 74.59896
         },
         {
           "name": "_Z24LSW_registerStatusScreenv",
@@ -66763,7 +66765,7 @@
           "address": 1146336,
           "offset": 256368,
           "size": 1091,
-          "match_percent": 66.888885
+          "match_percent": 66.89655
         },
         {
           "name": "_Z17MenuUpdateNewGameP6MENU_s",
@@ -66795,7 +66797,7 @@
           "address": 1150800,
           "offset": 260832,
           "size": 1528,
-          "match_percent": 62.76271
+          "match_percent": 62.759888
         },
         {
           "name": "_Z11EndShopMenui",
@@ -67015,7 +67017,7 @@
           "address": 2373360,
           "offset": 1483392,
           "size": 3747,
-          "match_percent": 73.06349
+          "match_percent": 73.083694
         },
         {
           "name": "_ZL18Shop_DrawCharacterP10shopitem_sP7nuvec_sffttt.part.0",
@@ -67103,7 +67105,7 @@
           "address": 2386704,
           "offset": 1496736,
           "size": 1337,
-          "match_percent": 81.52015
+          "match_percent": 81.54945
         },
         {
           "name": "_Z17MoveSubItemsRightPiP7nuvec_si",
@@ -67127,7 +67129,7 @@
           "address": 2391296,
           "offset": 1501328,
           "size": 265,
-          "match_percent": 96.21918
+          "match_percent": 96.35616
         },
         {
           "name": "_ZL11SubItemMenuP6MENU_s",
@@ -67199,7 +67201,7 @@
           "address": 2400800,
           "offset": 1510832,
           "size": 6077,
-          "match_percent": 74.56429
+          "match_percent": 74.57724
         },
         {
           "name": "_Z17DrawSubItemMenu3Dv",
@@ -67231,7 +67233,7 @@
           "address": 2407040,
           "offset": 1517072,
           "size": 796,
-          "match_percent": 98.08287
+          "match_percent": 98.16575
         },
         {
           "name": "_Z25Shop_CollectAllCharactersi",
@@ -67270,7 +67272,7 @@
           "address": 2408160,
           "offset": 1518192,
           "size": 741,
-          "match_percent": 63.80357
+          "match_percent": 63.79762
         },
         {
           "name": "_ZL13TouchCallbackPK20NuPhoneOSMessageData",
@@ -67531,7 +67533,7 @@
           "address": 2436304,
           "offset": 1546336,
           "size": 2955,
-          "match_percent": 66.93719
+          "match_percent": 66.952065
         },
         {
           "name": "_Z21AddStatusMiniKitPartsv",
@@ -73663,7 +73665,7 @@
           "address": 3453776,
           "offset": 2563808,
           "size": 949,
-          "match_percent": 95.09787
+          "match_percent": 95.08085
         },
         {
           "name": "MusicState",
@@ -74543,7 +74545,7 @@
           "address": 3501584,
           "offset": 2611616,
           "size": 1059,
-          "match_percent": 79.87125
+          "match_percent": 79.86695
         },
         {
           "name": "DebrisDraw",
@@ -75127,7 +75129,7 @@
           "address": 3526096,
           "offset": 2636128,
           "size": 2408,
-          "match_percent": 91.35242
+          "match_percent": 91.34168
         },
         {
           "name": "edbitsGetSoundName",
@@ -76871,7 +76873,7 @@
           "address": 3676704,
           "offset": 2786736,
           "size": 2545,
-          "match_percent": 87.314384
+          "match_percent": 87.31616
         },
         {
           "name": "_Z21TerrainImpactPlatformPh",
@@ -77183,7 +77185,7 @@
           "address": 3698672,
           "offset": 2808704,
           "size": 623,
-          "match_percent": 99.94702
+          "match_percent": 99.98013
         },
         {
           "name": "NewRayCastMask",
@@ -77934,7 +77936,7 @@
           "address": 3848891,
           "offset": 2958923,
           "size": 2252,
-          "match_percent": 98.92805
+          "match_percent": 98.92658
         },
         {
           "name": "_ZL10GetNextRTLPvP5rtl_sPcPi",
@@ -77966,7 +77968,7 @@
           "address": 3851389,
           "offset": 2961421,
           "size": 4488,
-          "match_percent": 99.1456
+          "match_percent": 99.1408
         },
         {
           "name": "_ZL13rtlCalcShadowP10rtlidata_s",
@@ -78150,7 +78152,7 @@
           "address": 3864627,
           "offset": 2974659,
           "size": 2884,
-          "match_percent": 99.86876
+          "match_percent": 99.79886
         },
         {
           "name": "rtlSetExt",
@@ -79134,7 +79136,7 @@
           "address": 3906621,
           "offset": 3016653,
           "size": 2171,
-          "match_percent": 98.157265
+          "match_percent": 98.08376
         },
         {
           "name": "_ZL15edrtlDrawLightsv",
@@ -79237,7 +79239,7 @@
           "address": 919056,
           "offset": 29088,
           "size": 447,
-          "match_percent": 99.69512
+          "match_percent": 99.63415
         },
         {
           "name": "_Z15FadeLoop_SetObjP8nugscn_sPc",
@@ -80658,7 +80660,7 @@
           "address": 4683968,
           "offset": 3794000,
           "size": 5236,
-          "match_percent": 83.697655
+          "match_percent": 83.37186
         },
         {
           "name": "_Z12DumpAreaDataii",
@@ -81313,7 +81315,7 @@
           "address": 4675120,
           "offset": 3785152,
           "size": 893,
-          "match_percent": 62.867767
+          "match_percent": 62.880165
         },
         {
           "name": "_Z29LevelObject_FindIndexFromNamePc",
@@ -81441,14 +81443,6 @@
           "offset": 9360,
           "size": 93,
           "match_percent": 99.35294
-        },
-        {
-          "name": "_Z16SetPodMergeAnimsP12ANIMPACKET_si",
-          "demangled_name": "SetPodMergeAnims(ANIMPACKET_s*, int)",
-          "address": 1529904,
-          "offset": 639936,
-          "size": 118,
-          "match_percent": 99.96667
         },
         {
           "name": "_ZL20PodRaceSnipersUpdatev",
@@ -82095,7 +82089,7 @@
           "address": 2115600,
           "offset": 1225632,
           "size": 1334,
-          "match_percent": 87.3353
+          "match_percent": 87.444115
         },
         {
           "name": "_Z10JediB_InitP11WORLDINFO_s",
@@ -82119,7 +82113,7 @@
           "address": 2120640,
           "offset": 1230672,
           "size": 7214,
-          "match_percent": 81.06175
+          "match_percent": 81.083176
         },
         {
           "name": "_Z15JediB_DrawPanelP11WORLDINFO_s",
@@ -82127,7 +82121,7 @@
           "address": 2127856,
           "offset": 1237888,
           "size": 807,
-          "match_percent": 87.083336
+          "match_percent": 87.12745
         },
         {
           "name": "_Z13FactoryB_InitP11WORLDINFO_s",
@@ -82239,7 +82233,7 @@
           "address": 2136208,
           "offset": 1246240,
           "size": 5735,
-          "match_percent": 68.37452
+          "match_percent": 68.38842
         },
         {
           "name": "_Z12KaminoD_InitP11WORLDINFO_s",
@@ -82303,7 +82297,7 @@
           "address": 2144528,
           "offset": 1254560,
           "size": 5430,
-          "match_percent": 94.112625
+          "match_percent": 94.11807
         },
         {
           "name": "_Z12KaminoE_DrawP11WORLDINFO_s",
@@ -83947,7 +83941,7 @@
           "address": 2242256,
           "offset": 1352288,
           "size": 5963,
-          "match_percent": 79.0252
+          "match_percent": 79.0189
         },
         {
           "name": "_Z19EmperorFightA_PanelP11WORLDINFO_s",
@@ -84091,7 +84085,7 @@
           "address": 2256592,
           "offset": 1366624,
           "size": 4747,
-          "match_percent": 71.825676
+          "match_percent": 71.85286
         },
         {
           "name": "_Z16SarlaccPitC_InitP11WORLDINFO_s",
@@ -84489,7 +84483,7 @@
           "address": 1733584,
           "offset": 843616,
           "size": 2007,
-          "match_percent": 80.99758
+          "match_percent": 80.98792
         },
         {
           "name": "_Z16UpdateIconWibblev",
@@ -84505,7 +84499,7 @@
           "address": 1736304,
           "offset": 846336,
           "size": 4058,
-          "match_percent": 56.81411
+          "match_percent": 56.81075
         },
         {
           "name": "_Z8Hub_LoadP11WORLDINFO_sP9variptr_uS2_",
@@ -84601,7 +84595,7 @@
           "address": 1754544,
           "offset": 864576,
           "size": 5242,
-          "match_percent": 59.52832
+          "match_percent": 59.53244
         },
         {
           "name": "_Z13Hub_UpdateKitv",
@@ -85288,7 +85282,7 @@
           "address": 1200352,
           "offset": 310384,
           "size": 675,
-          "match_percent": 99.85119
+          "match_percent": 99.86905
         },
         {
           "name": "_Z21MakeFreePlayModelListiiiii",
@@ -85432,7 +85426,7 @@
           "address": 1213776,
           "offset": 323808,
           "size": 5414,
-          "match_percent": 65.845726
+          "match_percent": 65.84666
         },
         {
           "name": "_Z18StoreSceneProgressP8nugscn_sP15SCENEPROGRESS_si",
@@ -85488,7 +85482,7 @@
           "address": 1222464,
           "offset": 332496,
           "size": 3109,
-          "match_percent": 86.70537
+          "match_percent": 86.71408
         },
         {
           "name": "_Z11FixUpLevelsP10LEVELFIXUP",
@@ -85713,12 +85707,6 @@
           "match_percent": 90.454544
         }
       ]
-    },
-    {
-      "name": "legoapi/world/world.cpp.o",
-      "source": "src/legoapi/world/world.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_9/world.o",
-      "functions": []
     },
     {
       "name": "legoapi/world/worldinfo.cpp.o",
@@ -86578,7 +86566,7 @@
           "address": 1190480,
           "offset": 300512,
           "size": 538,
-          "match_percent": 99.67857
+          "match_percent": 99.71429
         },
         {
           "name": "_Z15SpeedBlur_ApplyP11WORLDINFO_s",
@@ -86696,7 +86684,7 @@
           "address": 1015456,
           "offset": 125488,
           "size": 13465,
-          "match_percent": 80.32405
+          "match_percent": 80.32535
         }
       ]
     },
@@ -86821,7 +86809,7 @@
           "address": 903808,
           "offset": 13840,
           "size": 271,
-          "match_percent": 99.40909
+          "match_percent": 99.431816
         },
         {
           "name": "_ZN17NuRenderDeviceGenC1Ev",
@@ -88528,7 +88516,7 @@
           "address": 2736576,
           "offset": 1846608,
           "size": 697,
-          "match_percent": 57.42857
+          "match_percent": 57.485714
         },
         {
           "name": "_Z18NuIOSDLMtlCallbackPv",
@@ -89328,7 +89316,7 @@
           "address": 2702038,
           "offset": 1812070,
           "size": 531,
-          "match_percent": 99.64886
+          "match_percent": 99.70229
         },
         {
           "name": "_Z21DumpAttributeBindingsv",
@@ -89392,7 +89380,7 @@
           "address": 2703923,
           "offset": 1813955,
           "size": 218,
-          "match_percent": 99.25373
+          "match_percent": 99.32836
         },
         {
           "name": "_Z19NuIOSDLGeomCallbackPv",
@@ -89400,7 +89388,7 @@
           "address": 2704141,
           "offset": 1814173,
           "size": 1111,
-          "match_percent": 98.95849
+          "match_percent": 98.98491
         },
         {
           "name": "_Z22NuIOSDLSkinMtxCallbackPv",
@@ -89965,7 +89953,7 @@
           "address": 3186080,
           "offset": 2296112,
           "size": 3196,
-          "match_percent": 96.92659
+          "match_percent": 96.93801
         },
         {
           "name": "NuShaderObjectGLSLCreate",
@@ -90205,7 +90193,7 @@
           "address": 3194208,
           "offset": 2304240,
           "size": 3640,
-          "match_percent": 95.873184
+          "match_percent": 95.89432
         },
         {
           "name": "NuShaderObjectGLSLSetupMaterial",
@@ -90213,7 +90201,7 @@
           "address": 3197856,
           "offset": 2307888,
           "size": 2381,
-          "match_percent": 72.53667
+          "match_percent": 72.55666
         },
         {
           "name": "_ZN13GLSLParameter17setElementsMatrixEiiPKf",
@@ -90236,7 +90224,7 @@
           "address": 903232,
           "offset": 13264,
           "size": 377,
-          "match_percent": 99.39655
+          "match_percent": 99.413795
         },
         {
           "name": "_Z17LinkShaderProgramj",
@@ -90521,7 +90509,7 @@
           "address": 2746288,
           "offset": 1856320,
           "size": 2449,
-          "match_percent": 81.54291
+          "match_percent": 81.56157
         },
         {
           "name": "_Z26GetNativeTextureFormatName11NUTEXFORMAT",
@@ -90537,7 +90525,7 @@
           "address": 2749008,
           "offset": 1859040,
           "size": 632,
-          "match_percent": 80.51111
+          "match_percent": 80.57037
         },
         {
           "name": "_Z12GetMipOffsetii11NUTEXFORMATibiii",
@@ -90601,7 +90589,7 @@
           "address": 2753552,
           "offset": 1863584,
           "size": 583,
-          "match_percent": 99.72441
+          "match_percent": 99.76378
         }
       ]
     },
@@ -90670,7 +90658,7 @@
           "address": 904272,
           "offset": 14304,
           "size": 1967,
-          "match_percent": 99.51613
+          "match_percent": 99.49821
         },
         {
           "name": "_ZN15NuMainFilterGen23destroyTextureResourcesEv",
@@ -91342,7 +91330,7 @@
           "address": 2814544,
           "offset": 1924576,
           "size": 2454,
-          "match_percent": 85.05518
+          "match_percent": 85.07191
         },
         {
           "name": "_ZN15NuPostFilterGen29GetSampleOffsets_GaussBlur5x5EiiP5VuVecf",
@@ -92094,7 +92082,7 @@
           "address": 2861360,
           "offset": 1971392,
           "size": 1379,
-          "match_percent": 78.83143
+          "match_percent": 78.84286
         },
         {
           "name": "_Z25NuAnimGetAnimDataSizeANI3P17ani3_animheader_s",
@@ -93774,7 +93762,7 @@
           "address": 2932768,
           "offset": 2042800,
           "size": 2235,
-          "match_percent": 79.17341
+          "match_percent": 79.184975
         },
         {
           "name": "NuTexAnimSetSignals",
@@ -94822,7 +94810,7 @@
           "address": 2972880,
           "offset": 2082912,
           "size": 112,
-          "match_percent": 99.85185
+          "match_percent": 99.888885
         },
         {
           "name": "NuHtmlHeading1",
@@ -94830,7 +94818,7 @@
           "address": 2972992,
           "offset": 2083024,
           "size": 136,
-          "match_percent": 99.882355
+          "match_percent": 99.911766
         },
         {
           "name": "NuHtmlHeading2",
@@ -94838,7 +94826,7 @@
           "address": 2973136,
           "offset": 2083168,
           "size": 136,
-          "match_percent": 99.882355
+          "match_percent": 99.911766
         },
         {
           "name": "NuHtmlHeading3",
@@ -94846,7 +94834,7 @@
           "address": 2973280,
           "offset": 2083312,
           "size": 136,
-          "match_percent": 99.882355
+          "match_percent": 99.911766
         },
         {
           "name": "NuHtmlBanner",
@@ -97876,7 +97864,7 @@
           "address": 2767200,
           "offset": 1877232,
           "size": 393,
-          "match_percent": 99.90667
+          "match_percent": 99.973335
         },
         {
           "name": "NuRenderContext360BeginGameTime",
@@ -98445,7 +98433,7 @@
           "address": 902032,
           "offset": 12064,
           "size": 449,
-          "match_percent": 99.60564
+          "match_percent": 99.61972
         },
         {
           "name": "NuPhoneOSRegisterEventCallback",
@@ -99176,38 +99164,6 @@
           "match_percent": 99.35294
         },
         {
-          "name": "_ZN15NuMemoryManager13IErrorHandler11HandleErrorEPS_NS_9ErrorCodeEPKc",
-          "demangled_name": "NuMemoryManager::IErrorHandler::HandleError(NuMemoryManager*, NuMemoryManager::ErrorCode, char const*)",
-          "address": 991296,
-          "offset": 101328,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN15NuMemoryManager13IErrorHandler8OpenDumpEPS_PKcRj",
-          "demangled_name": "NuMemoryManager::IErrorHandler::OpenDump(NuMemoryManager*, char const*, unsigned int&)",
-          "address": 991312,
-          "offset": 101344,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN15NuMemoryManager13IErrorHandler9CloseDumpEPS_j",
-          "demangled_name": "NuMemoryManager::IErrorHandler::CloseDump(NuMemoryManager*, unsigned int)",
-          "address": 991328,
-          "offset": 101360,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN15NuMemoryManager13IErrorHandler4DumpEPS_jPKc",
-          "demangled_name": "NuMemoryManager::IErrorHandler::Dump(NuMemoryManager*, unsigned int, char const*)",
-          "address": 991344,
-          "offset": 101376,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
           "name": "_ZN15NuMemoryManager16GetSmallBinIndexEj",
           "demangled_name": "NuMemoryManager::GetSmallBinIndex(unsigned int)",
           "address": 991360,
@@ -99812,7 +99768,7 @@
           "address": 893648,
           "offset": 3680,
           "size": 313,
-          "match_percent": 99.527275
+          "match_percent": 99.545456
         },
         {
           "name": "_ZN12NuMemoryPool14InterlockedAddEPVjj",
@@ -100521,7 +100477,7 @@
           "address": 980000,
           "offset": 90032,
           "size": 255,
-          "match_percent": 99.945206
+          "match_percent": 99.9863
         },
         {
           "name": "Java_com_tt_tech_TTActivity_nativeOnResume",
@@ -100529,7 +100485,7 @@
           "address": 980256,
           "offset": 90288,
           "size": 155,
-          "match_percent": 99.90909
+          "match_percent": 99.97727
         },
         {
           "name": "Java_com_tt_tech_TTActivity_nativeOnPause",
@@ -100537,7 +100493,7 @@
           "address": 980416,
           "offset": 90448,
           "size": 155,
-          "match_percent": 99.90909
+          "match_percent": 99.97727
         },
         {
           "name": "Java_com_tt_tech_TTActivity_nativeOnStop",
@@ -100545,7 +100501,7 @@
           "address": 980576,
           "offset": 90608,
           "size": 155,
-          "match_percent": 99.90909
+          "match_percent": 99.97727
         },
         {
           "name": "Java_com_tt_tech_TTActivity_nativeOnKeyUp",
@@ -100617,7 +100573,7 @@
           "address": 981312,
           "offset": 91344,
           "size": 442,
-          "match_percent": 89.79646
+          "match_percent": 89.831856
         },
         {
           "name": "Java_com_tt_tech_TTActivity_nativeSetManufacturer",
@@ -100648,7 +100604,7 @@
           "address": 892176,
           "offset": 2208,
           "size": 313,
-          "match_percent": 99.527275
+          "match_percent": 99.545456
         },
         {
           "name": "_ZN15NuInputDevicePS11ClassInitPSEv",
@@ -100895,7 +100851,7 @@
           "address": 982112,
           "offset": 92144,
           "size": 325,
-          "match_percent": 99.94118
+          "match_percent": 99.97647
         },
         {
           "name": "_ZN8NuThreadC2ERK24NuThreadCreateParameters",
@@ -100903,7 +100859,7 @@
           "address": 982112,
           "offset": 92144,
           "size": 325,
-          "match_percent": 99.94118
+          "match_percent": 99.97647
         },
         {
           "name": "_ZN8NuThread6ResumeEv",
@@ -105646,7 +105602,7 @@
           "address": 2527774,
           "offset": 1637806,
           "size": 2532,
-          "match_percent": 99.778305
+          "match_percent": 99.78616
         },
         {
           "name": "NuFrameBegin",
@@ -107052,6 +107008,38 @@
           "offset": 101248,
           "size": 80,
           "match_percent": 100.0
+        },
+        {
+          "name": "_ZN15NuMemoryManager13IErrorHandler11HandleErrorEPS_NS_9ErrorCodeEPKc",
+          "demangled_name": "NuMemoryManager::IErrorHandler::HandleError(NuMemoryManager*, NuMemoryManager::ErrorCode, char const*)",
+          "address": 991296,
+          "offset": 101328,
+          "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN15NuMemoryManager13IErrorHandler8OpenDumpEPS_PKcRj",
+          "demangled_name": "NuMemoryManager::IErrorHandler::OpenDump(NuMemoryManager*, char const*, unsigned int&)",
+          "address": 991312,
+          "offset": 101344,
+          "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN15NuMemoryManager13IErrorHandler9CloseDumpEPS_j",
+          "demangled_name": "NuMemoryManager::IErrorHandler::CloseDump(NuMemoryManager*, unsigned int)",
+          "address": 991328,
+          "offset": 101360,
+          "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN15NuMemoryManager13IErrorHandler4DumpEPS_jPKc",
+          "demangled_name": "NuMemoryManager::IErrorHandler::Dump(NuMemoryManager*, unsigned int, char const*)",
+          "address": 991344,
+          "offset": 101376,
+          "size": 9,
+          "match_percent": 100.0
         }
       ]
     },
@@ -108324,7 +108312,7 @@
           "address": 909328,
           "offset": 19360,
           "size": 313,
-          "match_percent": 99.527275
+          "match_percent": 99.545456
         },
         {
           "name": "_ZN12NuFileDeviceD1Ev",
@@ -111613,7 +111601,7 @@
           "address": 987280,
           "offset": 97312,
           "size": 469,
-          "match_percent": 99.76033
+          "match_percent": 99.77686
         }
       ]
     },
@@ -112746,7 +112734,7 @@
           "address": 908112,
           "offset": 18144,
           "size": 721,
-          "match_percent": 99.74286
+          "match_percent": 99.72857
         },
         {
           "name": "_ZN7NuMusic18GlobalParseErrorFnEP8nufpar_s",
@@ -114417,7 +114405,7 @@
           "address": 912848,
           "offset": 22880,
           "size": 271,
-          "match_percent": 99.431816
+          "match_percent": 99.40909
         },
         {
           "name": "_ZN14NuSoundAndroid19ShutdownAudioDeviceEv",
@@ -114956,7 +114944,7 @@
           "address": 910608,
           "offset": 20640,
           "size": 279,
-          "match_percent": 99.44444
+          "match_percent": 99.422226
         },
         {
           "name": "_ZNK14NuSoundDecoder12IsStreamOpenEv",
@@ -115694,7 +115682,7 @@
           "address": 913504,
           "offset": 23536,
           "size": 313,
-          "match_percent": 99.527275
+          "match_percent": 99.545456
         },
         {
           "name": "_ZN13NuSoundHandleC1Ev",
@@ -117065,7 +117053,7 @@
           "address": 911376,
           "offset": 21408,
           "size": 313,
-          "match_percent": 99.527275
+          "match_percent": 99.545456
         },
         {
           "name": "_ZN19NuSoundMemoryBufferC1Ev",
@@ -117646,7 +117634,7 @@
           "address": 911792,
           "offset": 21824,
           "size": 313,
-          "match_percent": 99.527275
+          "match_percent": 99.545456
         },
         {
           "name": "_ZNK13NuSoundSample8IsLockedEv",
@@ -118076,7 +118064,7 @@
           "address": 3299520,
           "offset": 2409552,
           "size": 2539,
-          "match_percent": 94.38301
+          "match_percent": 94.378204
         },
         {
           "name": "_ZN15NuSoundStreamer11RequestFillEP22NuSoundStreamingSampleP13NuSoundBufferb14NuSoundWeakPtrI21NuSoundBufferCallbackE",
@@ -118171,7 +118159,7 @@
           "address": 912512,
           "offset": 22544,
           "size": 325,
-          "match_percent": 99.38983
+          "match_percent": 99.40678
         },
         {
           "name": "_ZN12NuSoundVoiceD1Ev",
@@ -119342,7 +119330,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -119390,7 +119377,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -119438,7 +119424,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -119486,7 +119471,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -119534,7 +119518,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -119582,7 +119565,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -119646,7 +119628,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -119694,7 +119675,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -119742,7 +119722,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -119790,7 +119769,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -119838,7 +119816,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -119886,7 +119863,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -119934,7 +119910,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -119982,7 +119957,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -120030,7 +120004,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -120078,7 +120051,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -120126,7 +120098,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -120174,7 +120145,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -120402,7 +120372,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -120450,7 +120419,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -120498,7 +120466,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -120546,7 +120513,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -120594,7 +120560,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -120642,7 +120607,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -120703,7 +120667,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -120787,7 +120750,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -120835,7 +120797,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -120895,7 +120856,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -120956,7 +120916,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -121092,7 +121051,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -121140,7 +121098,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -121240,7 +121197,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -121288,7 +121244,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -121388,7 +121343,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -121436,7 +121390,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -121484,7 +121437,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -121532,7 +121484,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -121580,7 +121531,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -121628,7 +121578,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -121676,7 +121625,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -121736,7 +121684,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -121798,7 +121745,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -121846,7 +121792,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -121894,7 +121839,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -121942,7 +121886,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -122002,7 +121945,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -122158,7 +122100,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -122206,7 +122147,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -122267,7 +122207,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -122315,7 +122254,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -122363,7 +122301,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -122411,7 +122348,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -122475,7 +122411,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -122523,7 +122458,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -122571,7 +122505,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -122619,7 +122552,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -122667,7 +122599,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -122715,7 +122646,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -122763,7 +122693,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -122811,7 +122740,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -122922,7 +122850,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -122970,7 +122897,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -123018,7 +122944,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -123066,7 +122991,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -123114,7 +123038,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -123162,7 +123085,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -123673,7 +123595,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -123733,7 +123654,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -123810,7 +123730,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -123858,7 +123777,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -123947,7 +123865,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -123995,7 +123912,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -124603,7 +124519,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -124651,7 +124566,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -124699,7 +124613,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -124747,7 +124660,6 @@
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
-        "globals.cpp.o",
         "legoapi/items/base/apiobject.c.o",
         "legoapi/props/system/socksysall.c.o",
         "legoapi/render/core/rtl.c.o",
@@ -128833,7 +128745,7 @@
     }
   ],
   "summary": {
-    "bazel_units": 342,
+    "bazel_units": 340,
     "functions": 13454,
     "assigned_functions": 12796,
     "ambiguous_functions": 266,
