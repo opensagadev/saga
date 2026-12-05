@@ -186,7 +186,6 @@ build:target --per_file_copt=^src/legoapi/world/world\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/world/worldinfo\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/world/levels\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/world/areas\.cpp$@-O3
-build:target --per_file_copt=^src/legoapi/world/leveldata\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/world/missions\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/gizmos/traps/attracto\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/gizmos/fx/edgizshadow\.cpp$@-O3
