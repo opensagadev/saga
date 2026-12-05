@@ -10961,9 +10961,10 @@ extern "C" {
             node = &info->path->nodes[current->node_indices[info->direction == 0]];
             for (i32 index = 0; index < node->connection_count; ++index) {
                 AIPATHCNX *candidate = node->connections[index];
-                if (candidate != current &&
-                    WithinConnection(system, position, path, candidate, 1, NULL, 0xff, 0xff, info, 0.0f, 1)) {
-                    return;
+                if (candidate != current) {
+                    if (WithinConnection(system, position, path, candidate, 1, NULL, 0xff, 0xff, info, 0.0f, 1)) {
+                        return;
+                    }
                 }
             }
         }
@@ -17672,7 +17673,10 @@ void creatureEditor_Render(i32 x, i32 y, float xscale, float yscale) {
                                 : (creature == creatureEditor_Nearest() ? -1 : 0);
         for (i32 group = 0; group < creature->group_count; ++group, render_colour = 0) {
             u32 valid_positions = creature->valid_positions;
-            if (!((static_cast<u64>(valid_positions) >> group) & 1) || !creatureEditor_IsSelectable(creature)) {
+            if (!((static_cast<u64>(valid_positions) >> group) & 1)) {
+                continue;
+            }
+            if (!creatureEditor_IsSelectable(creature)) {
                 continue;
             }
             nuvec_s position;
