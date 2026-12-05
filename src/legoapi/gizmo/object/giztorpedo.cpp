@@ -162,13 +162,13 @@ static void *GizTorps_ReserveBufferSpace(void *world_ptr) {
 
 static void GizTorp_Draw(void *world_ptr, void *, float) {
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
-    if (world == NULL || (world->giz_torp_machine_sys == NULL) || (world->giz_torp_machine_sys->count == 0) ||
+    GIZTORPMACHINESYS *system;
+    if (world == NULL || (system = world->giz_torp_machine_sys) == NULL || system->count == 0 ||
         world->lev_objs[GIZTORP_LEVEL_OBJECT_PRIMARY].active == 0 ||
         world->lev_objs[GIZTORP_LEVEL_OBJECT_ALTERNATE].active == 0) {
         return;
     }
 
-    GIZTORPMACHINESYS *system = world->giz_torp_machine_sys;
     EnableShadowMapRendering(0);
     for (i32 index = 0; index < system->count; ++index) {
         GIZTORPMACHINE &machine = system->machines[index];
