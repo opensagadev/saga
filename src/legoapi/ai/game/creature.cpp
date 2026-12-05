@@ -3740,31 +3740,16 @@ void TerrainPlayer(GameObject_s *object) {
     NuVecRotateYValZ(&object->facing_direction, 1.0f, object->apiobj.field_0x276);
 }
 
-void AnimatePlayer(GameObject_s *object) {
+// Advances the character model's animation packet once the animate callback has picked the clip.
+static void AnimatePlayerModel(GameObject_s *object, CHARACTERMODEL_s *model) {
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
-    packet.previous_animation = packet.animation_index;
-    object->mini_animation.previous_animation = object->mini_animation.animation_index;
-    CHARACTERMODEL_s *model = object->apiobj.character_model;
     GAMEPAD_s *pad = object->pad_gamepad;
-
-    if ((object->apiobj.field_0x1f4 & APIOBJECT_STATE_FLAG_IGNORE_DOORS) == 0) {
-        object->apiobj.character_data->animate_fn(object);
-    }
-
-    if (object->ai.animation_override_from != -1 &&
-        ((object->ai.animation_override_from == 0xe9 && object->character_context != 0x1c) ||
-         object->ai.animation_override_from == packet.requested_animation)) {
-        packet.requested_animation = object->ai.animation_override_to;
-    }
-
-    if (model == NULL ||
-        (object->apiobj.field_0x287 != 0 && (object->field_0x1018 == 0.0f || object->apiobj.field_0x287 == 1))) {
+    if (object->apiobj.field_0x287 != 0 && (object->field_0x1018 == 0.0f || object->apiobj.field_0x287 == 1))
         return;
-    }
 
     const f32 direction = object->moving_backwards ? -1.0f : 1.0f;
     f32 movement_speed;
-    if (model->model_data_b[1] != NULL) {
+    if (object->apiobj.character_model->model_data_b[1] != NULL) {
         movement_speed = pad->animation_input_magnitude;
         if (movement_speed > 0.0f && object->id == id_GONKDROID && Cheat_IsOn(8) == 0)
             movement_speed = object->apiobj.character_data->game_character->walk_speed;
@@ -3772,7 +3757,7 @@ void AnimatePlayer(GameObject_s *object) {
                 GAMECHARACTER_FLAG_ANIMATION_SPEED_FROM_VELOCITY) != 0) {
         const f32 forward_speed = object->apiobj.velocity.x * object->facing_direction.x +
                                   object->apiobj.velocity.z * object->facing_direction.z;
-        movement_speed = !(forward_speed >= 0.0f) ? 0.0f : forward_speed;
+        movement_speed = 0.0f > forward_speed ? 0.0f : forward_speed;
     } else {
         movement_speed = pad->input_magnitude;
     }
@@ -3807,6 +3792,27 @@ void AnimatePlayer(GameObject_s *object) {
     }
     AutoWeaponOnOff(object);
     AddFootSteps(object);
+}
+
+void AnimatePlayer(GameObject_s *object) {
+    ANIMPACKET_s &packet = object->apiobj.anim_packet;
+    packet.previous_animation = packet.animation_index;
+    object->mini_animation.previous_animation = object->mini_animation.animation_index;
+    CHARACTERMODEL_s *model = object->apiobj.character_model;
+
+    if ((object->apiobj.field_0x1f4 & APIOBJECT_STATE_FLAG_IGNORE_DOORS) == 0) {
+        object->apiobj.character_data->animate_fn(object);
+    }
+
+    if (object->ai.animation_override_from != -1 &&
+        ((object->ai.animation_override_from == 0xe9 && object->character_context != 0x1c) ||
+         object->ai.animation_override_from == packet.requested_animation)) {
+        packet.requested_animation = object->ai.animation_override_to;
+    }
+
+    if (model != NULL) {
+        AnimatePlayerModel(object, model);
+    }
 }
 
 i32 DrawGameObjectsProcess() {
