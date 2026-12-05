@@ -646,7 +646,36 @@ static NUFPCOMJMP cfgtab_Script[] = {
     {NULL, NULL},
 };
 
+extern "C" {
+    i32 aidata_version = 20;
+    f32 default_path_node_radius = .25f;
+    f32 default_path_heighttol = 0.2f;
+    u8 default_activate_difficulty = 1;
+    u8 default_ngroup = 1;
+    u8 default_nacross = 2;
+    f32 default_xspacing = 0.4f;
+    f32 default_zspacing = 0.4f;
+}
+
 i32 ai_usepackfile = 1;
+f32 ai_moveradius = 0.1f;
+f32 antinode_time = 1.0f;
+f32 antinode_reverse_time = 1.0f;
+i32 new_retreat = 1;
+
+extern "C" {
+    i32 AIEDITOR_PATHS = -1;
+    i32 AIEDITOR_ROUTES = -1;
+    i32 AIEDITOR_CREATURES = -1;
+    i32 AIEDITOR_AREAS = -1;
+    i32 AIEDITOR_LOCATORS = -1;
+    i32 AIEDITOR_ANTINODES = -1;
+    f32 aiEditor_LocatorWidth = 0.25f;
+    f32 aiEditor_DrawYOffset = 0.25f;
+    i32 aisys_maxnumcreaturesets = 32;
+    f32 aieditor_y_tolerance = 0.1f;
+}
+
 i32 ai_onlyusepackfile;
 
 static AISCRIPT *AIScriptLoadPakFile(void *pak, char *script_file, char *path, VARIPTR *buf, VARIPTR *buf_end) {
@@ -852,9 +881,9 @@ static void AISysCheckAntinode_Ellipse(APIOBJECT *object, AIANTINODE *antinode, 
 static void AISysCheckAntinode_Circle(APIOBJECT *object, AIANTINODE *antinode, NUVEC *difference, f32 radius);
 
 extern "C" {
+    char *AiLevelPathName = "";
     void (*checkantinodefns[3])(APIOBJECT *, AIANTINODE *, NUVEC *, f32) = {
         AISysCheckAntinode_Circle, AISysCheckAntinode_Ellipse, AISysCheckAntinode_Rectangle};
-    char *AiLevelPathName = "";
     AISCRIPTPROCESS *pSetStateDebugee;
     SCRIPTPROCESSFIRSTTIMEACTION *ScriptProcessFirstTimeActionFn;
     extern void (*checkantinodefns[3])(APIOBJECT_s *, AIANTINODE_s *, NUVEC *, f32);
@@ -1646,9 +1675,6 @@ extern "C" {
     void creatureEditor_RenderAllCreatures(void);
     NUVEC edpath_addoffset;
     char *(*EdGetCnxFlagNames)(u32 flags);
-    f32 default_path_node_radius = .25f;
-    f32 default_path_heighttol = 0.2f;
-    u8 default_activate_difficulty = 1;
 }
 static AIPATHCNXTYPE_s aipathcnxtypes[32];
 static i32 naipathcnxtypes;
@@ -1780,10 +1806,6 @@ static void pathEditorSetCamPos(nuvec_s *position, i32 use_cursor_height);
 #include <stdio.h>
 #include <float.h>
 
-extern "C" {
-    i32 aidata_version = 20;
-}
-
 extern "C" i32 aieditor_Register(const char *, void (*)(), void (*)(), void (*)(), void (*)());
 extern "C" void creatureEditorSaveData(AIPATHSYS_s *);
 i32 NuSpecialFindByPlatformID(nugscn_s *, nuhspecial_s *, i32);
@@ -1794,15 +1816,6 @@ void creatureEditor_Enter();
 eduimenu_s *creatureEditor_Process(nupad_s *);
 void antinodeEditor_Enter();
 
-extern "C" {
-    i32 AIEDITOR_PATHS = -1;
-    i32 AIEDITOR_ROUTES = -1;
-    i32 AIEDITOR_AREAS = -1;
-    i32 AIEDITOR_LOCATORS = -1;
-    i32 AIEDITOR_CREATURES = -1;
-    i32 AIEDITOR_ANTINODES = -1;
-}
-
 i32 DodgyCaspianFix;
 aieditor_settings_s aieditorsettings;
 static i16 disable_cylinder_check;
@@ -1812,11 +1825,6 @@ extern "C" {
 
 char *antinode_types[3] = {const_cast<char *>("Circle"), const_cast<char *>("Ellipse"),
                            const_cast<char *>("Rectangle")};
-
-f32 ai_moveradius = 0.1f;
-f32 antinode_time = 1.0f;
-f32 antinode_reverse_time = 1.0f;
-i32 new_retreat = 1;
 
 static NULISTHDR *antinode_free_list() {
     return &aieditor->antinode_free_list;
@@ -2001,7 +2009,6 @@ static void creatureEditor_cb_max_t_respawn(eduimenu_s *, eduiitem_s *item, unsi
 static void creatureEditor_cb_stagger_start(eduimenu_s *, eduiitem_s *item, unsigned int);
 
 extern "C" {
-    f32 aieditor_y_tolerance = 0.1f;
 
 void creatureEditorSaveData(AIPATHSYS_s *system);
 
@@ -2049,10 +2056,6 @@ extern "C" {
 }
 
 extern "C" {
-    u8 default_ngroup = 1;
-    u8 default_nacross = 2;
-    f32 default_xspacing = 0.4f;
-    f32 default_zspacing = 0.4f;
     u8 default_min_n_respawns;
     u8 default_max_n_respawns;
     f32 default_min_t_respawn;
@@ -2498,9 +2501,6 @@ struct nuhspecial_s;
 
 #include <string.h>
 
-extern "C" {
-    f32 aiEditor_DrawYOffset = 0.25f;
-}
 
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/nu3d/nuprim_internal.h"

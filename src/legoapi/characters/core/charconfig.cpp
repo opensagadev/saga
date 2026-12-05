@@ -766,10 +766,6 @@ inline void ThingManager::operator delete(void *thing, usize size) {
     theMemoryManager.FreePool(thing, size);
 }
 
-extern "C" {
-    i32 aisys_maxnumcreaturesets = 32;
-}
-
 static void CC_clear_sfx_misc(NUFPAR *parser) {
     charconfig.runtime->sfx_misc[0] = -1;
 }

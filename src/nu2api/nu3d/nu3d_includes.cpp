@@ -2521,10 +2521,6 @@ i32 RemoveNormalMaps = 0;
 
 NUVIDEORESHEADER g_VideoResHeader;
 
-extern "C" {
-    f32 aiEditor_LocatorWidth = 0.25f;
-}
-
 extern const u8 HintRGB[5][3] = {
     {255, 0, 0}, {0, 255, 0}, {0, 127, 255}, {127, 0, 255}, {255, 255, 0},
 };
