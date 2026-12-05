@@ -1344,12 +1344,13 @@ static void GizForces_Update(void *world_ptr, void *data, float) {
                 } else {
                     force->field_0x50 = 0.0f;
                 }
-                if ((force->config_flags & 0x40) != 0 && (force->runtime_flags & 8) == 0 &&
-                    GizForce_AnimComplete(force) &&
-                    (force->force_range == 0.0f ||
-                     (force->runtime_flags & GIZFORCE_RUNTIME_FORCE_RANGE_COMPLETE) != 0)) {
-                    GameAnimSet_SetVisibility(force->anim_set, 0);
-                    force->runtime_flags |= 8;
+                if ((force->config_flags & 0x40) != 0) {
+                    if ((force->runtime_flags & 8) == 0 && GizForce_AnimComplete(force) &&
+                        (force->force_range == 0.0f ||
+                         (force->runtime_flags & GIZFORCE_RUNTIME_FORCE_RANGE_COMPLETE) != 0)) {
+                        GameAnimSet_SetVisibility(force->anim_set, 0);
+                        force->runtime_flags |= 8;
+                    }
                 }
             }
         }

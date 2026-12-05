@@ -722,73 +722,75 @@ MechTouchTaskAttack::MechTouchTaskAttack(MechInputTouchGestureBasedController &o
 
 bool MechTouchTaskAttack::Update() {
     GameObject_s *object = Player[controller->player_id];
-    if (object != NULL && target.Get() != NULL) {
-        MechObjectInterface *opponent = target.Get();
-        const f32 origin_z = object->apiobj.position.z;
-        const f32 origin_y = object->apiobj.position.y;
-        const f32 origin_x = object->apiobj.position.x;
-        VuVec delta;
-        opponent->GetPos(delta, -1);
-        delta.y -= origin_y;
-        delta.z -= origin_z;
-        delta.x -= origin_x;
-        const f32 distance_squared = delta.x * delta.x + delta.z * delta.z;
-        const f32 radius = opponent->GetRadius();
-        bool nearby = false;
-        if ((object->apiobj.character_data->model_flags & 8) != 0) {
-            nearby = FindNearestGameObject(&object->apiobj.position, object, 0, 1.0f, 1.0f, -1, -1, 100, NULL, 0, NULL,
-                                           true) != NULL;
-            if ((object->field_0xe22 & 8) != 0) {
-                nearby = true;
+    if (object != NULL) {
+        if (target.Get() != NULL) {
+            MechObjectInterface *opponent = target.Get();
+            const f32 origin_z = object->apiobj.position.z;
+            const f32 origin_y = object->apiobj.position.y;
+            const f32 origin_x = object->apiobj.position.x;
+            VuVec delta;
+            opponent->GetPos(delta, -1);
+            delta.y -= origin_y;
+            delta.z -= origin_z;
+            delta.x -= origin_x;
+            const f32 distance_squared = delta.x * delta.x + delta.z * delta.z;
+            const f32 radius = opponent->GetRadius();
+            bool nearby = false;
+            if ((object->apiobj.character_data->model_flags & 8) != 0) {
+                nearby = FindNearestGameObject(&object->apiobj.position, object, 0, 1.0f, 1.0f, -1, -1, 100, NULL, 0,
+                                               NULL, true) != NULL;
+                if ((object->field_0xe22 & 8) != 0) {
+                    nearby = true;
+                }
             }
-        }
 
-        const u32 model_flags = object->apiobj.character_data->model_flags;
-        f32 attack_range_squared;
-        if ((model_flags & 0x40) == 0) {
-            const f32 attack_range = radius + 0.2f;
-            if ((model_flags & 0x40000000) != 0) {
-                const f32 extended_range = attack_range + object->apiobj.collision_radius * 1.25f;
-                attack_range_squared = extended_range * extended_range;
-            } else {
-                attack_range_squared = attack_range * attack_range;
-            }
-        } else {
-            attack_range_squared = 0.09f;
-        }
-        const bool in_range = distance_squared <= attack_range_squared;
-        if (in_range || nearby || object->has_gun || object->id == id_TRAININGREMOTE ||
-            (object->field_0xcc0 != NULL && TouchHacks::CanShoot(*object)) || VehicleArea != 0) {
-            if (opponent->GetCharacterObject() != object) {
-                ForceNextShootTarget(*opponent);
-            }
-            field_51 = 1;
-            GIZMOBLOWUP_s *blowup;
-            if (TouchHacks::CanThrowBountyBomb(*object) && (blowup = opponent->GetGizBlowup()) != NULL &&
-                blowup->type != NULL && (blowup->draw_flags & 2) != 0) {
-                if (FireBountyHunterRocket(object)) {
-                    SetBobaRocketTarget(opponent);
+            const u32 model_flags = object->apiobj.character_data->model_flags;
+            f32 attack_range_squared;
+            if ((model_flags & 0x40) == 0) {
+                const f32 attack_range = radius + 0.2f;
+                if ((model_flags & 0x40000000) != 0) {
+                    const f32 extended_range = attack_range + object->apiobj.collision_radius * 1.25f;
+                    attack_range_squared = extended_range * extended_range;
                 } else {
-                    controller->button_pressed[3] = 1;
+                    attack_range_squared = attack_range * attack_range;
                 }
             } else {
-                if (VehicleArea != 0) {
-                    controller->button_pressed[3] = 1;
-                }
-                field_60 |= in_range;
-                controller->button_pressed[0] = 1;
+                attack_range_squared = 0.09f;
             }
-        }
+            const bool in_range = distance_squared <= attack_range_squared;
+            if (in_range || nearby || object->has_gun || object->id == id_TRAININGREMOTE ||
+                (object->field_0xcc0 != NULL && TouchHacks::CanShoot(*object)) || VehicleArea != 0) {
+                if (opponent->GetCharacterObject() != object) {
+                    ForceNextShootTarget(*opponent);
+                }
+                field_51 = 1;
+                GIZMOBLOWUP_s *blowup;
+                if (TouchHacks::CanThrowBountyBomb(*object) && (blowup = opponent->GetGizBlowup()) != NULL &&
+                    blowup->type != NULL && (blowup->draw_flags & 2) != 0) {
+                    if (FireBountyHunterRocket(object)) {
+                        SetBobaRocketTarget(opponent);
+                    } else {
+                        controller->button_pressed[3] = 1;
+                    }
+                } else {
+                    if (VehicleArea != 0) {
+                        controller->button_pressed[3] = 1;
+                    }
+                    field_60 |= in_range;
+                    controller->button_pressed[0] = 1;
+                }
+            }
 
-        if (object->has_gun || VehicleArea != 0 || (object->field_0xcc0 != NULL && TouchHacks::CanShoot(*object))) {
-            if (VehicleArea != 0 && object->torpedo->target != NULL &&
-                object->torpedo->target == target.Get()->GetTgtVoidPtr()) {
+            if (object->has_gun || VehicleArea != 0 || (object->field_0xcc0 != NULL && TouchHacks::CanShoot(*object))) {
+                if (VehicleArea != 0 && object->torpedo->target != NULL &&
+                    object->torpedo->target == target.Get()->GetTgtVoidPtr()) {
+                    return false;
+                }
+                if (object->character_context == -1 || (object->apiobj.character_data->model_flags & 0x2000) == 0) {
+                    object->apiobj.movement_facing_angle = NuAtan2D(delta.x, delta.z);
+                }
                 return false;
             }
-            if (object->character_context == -1 || (object->apiobj.character_data->model_flags & 0x2000) == 0) {
-                object->apiobj.movement_facing_angle = NuAtan2D(delta.x, delta.z);
-            }
-            return false;
         }
     }
 
