@@ -580,6 +580,5 @@ i32 JointRotation_On = 1;
 i32 nurndr_tritot_this_frame = 0;
 volatile i32 nuvideo_global_vbcnt = 0;
 i32 reset_load = 1;
-i32 ShadowMode = 0;
 
 u64 _0xffffffffffffffff = ~static_cast<u64>(0);

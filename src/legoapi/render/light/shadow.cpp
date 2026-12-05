@@ -8,6 +8,8 @@
 #include "legoapi/items/base/apiobject.h"
 #include "nu2api/nu3d/nucamera.h"
 
+i32 ShadowMode = 0;
+
 void Shadow_SetMode() {
     ShadowMode = 0;
     for (i32 i = 0; i < 8; ++i) {
