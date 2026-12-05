@@ -295,7 +295,10 @@ i32 NoPad(i32 port, i32 require_game_input) {
 }
 
 void PadOutPause(i32 port, WORLDINFO_s *world) {
-    if (Paused != 0 || NoPad(port, 1) == 0 || NewMode != 0 || NewLData != NULL || FadeSys.fade != 0.0f) {
+    if (Paused != 0 || NoPad(port, 1) == 0) {
+        return;
+    }
+    if (NewMode != 0 || NewLData != NULL || FadeSys.fade != 0.0f) {
         return;
     }
     if (GamePads_IgnoreInputFn != NULL && GamePads_IgnoreInputFn() != 0) {
@@ -352,7 +355,10 @@ i32 ReadPad(i32 port) {
     gamepad->buttons_held = 0;
     gamepad->buttons_pressed = 0;
 
-    if (pad == NULL || NuPadRead(pad) == 0 || input_mode == 1) {
+    if (pad == NULL) {
+        return result;
+    }
+    if (NuPadRead(pad) == 0 || input_mode == 1) {
         return result;
     }
 

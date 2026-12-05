@@ -601,7 +601,10 @@ bool MechInputTouchVirtualConsoleController::ShouldBeActive() {
 }
 
 void MechInputTouchVirtualConsoleController::Activate() {
-    if (active || buttons[0] == NULL || !ShouldBeActive()) {
+    if (active) {
+        return;
+    }
+    if (buttons[0] == NULL || !ShouldBeActive()) {
         return;
     }
     s_noInputTimer = 20.0f;
