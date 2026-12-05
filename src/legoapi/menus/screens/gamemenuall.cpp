@@ -2212,12 +2212,12 @@ extern "C" {
         }
 
         if (memcard_autosaveneeded != 0) {
-            memcard_autosaveneeded = 0;
             if (saveload_autosave != -1) {
                 memcard_autosavepredelay = 1.0f;
                 memcard_autosavestarted = 1;
                 memcard_autosaveinprogress = 1;
             }
+            memcard_autosaveneeded = 0;
         } else if (memcard_autosavestarted != 0 && memcard_saveneeded == 0 && memcard_savestarted == 0 &&
                    memcard_autosavepredelay <= 0.0f) {
             memcard_slot = saveload_autosave;
@@ -2238,10 +2238,10 @@ extern "C" {
                 } else {
                     memcard_savefailed = 1;
                     if (saveload_autosave != -1) {
-                        memcard_saveresult_delay = 1.5f;
                         saveload_autosave = -1;
-                        memcard_autosavedisabled = 1;
+                        memcard_saveresult_delay = 1.5f;
                         saveload_autosavedisabled = 1;
+                        memcard_autosavedisabled = 1;
                     }
                     memcard_autosavestarted = 0;
                     memcard_autosaveinprogress = 0;

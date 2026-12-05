@@ -369,6 +369,9 @@ extern "C" {
     NUFILE NuFileOpenDir(char *path);
     i32 NuFileReadDir(NUFILE file, void *entry);
     void NuFileCloseDir(NUFILE file);
+    i32 NuSysDirOpen(void);
+    i32 NuSysDirClose(i32 index);
+    i32 NuSysDirRead(void);
     f32 NuFileReadFloat(NUFILE file);
     i32 NuFileReadInt(NUFILE file);
     i16 NuFileReadShort(NUFILE file);

@@ -536,19 +536,22 @@ void LoadPerm(void) {
             }
         }
 
-        if (intro_timer < 3.8f && LoadPerm_LanguageSelect == 3 && ready_timer >= 1.0f && legal_timer >= 5.8f &&
-            Text_IsFontLoaded() != nullptr && LoadPerm_StringsLoaded != 0 && IntroText_TextID != -1) {
-            if (PermDataLoaded != 0 && ((GamePad[0].buttons_pressed & (GAMEPAD_JUMP | GAMEPAD_START | GAMEPAD_SPECIAL |
-                                                                       GAMEPAD_ACTION | GAMEPAD_TAG)) != 0 ||
-                                        MechInputTouchMenuController::AnyTouchesThisFrame > 0)) {
-                MechInputTouchMenuController::AnyTouchesThisFrame = 0;
-                if (intro_timer >= 0.3f && intro_timer < 3.3f) {
-                    intro_timer = 3.3f;
+        if (intro_timer < 3.8f && LoadPerm_LanguageSelect == 3) {
+            if (ready_timer >= 1.0f && legal_timer >= 5.8f && Text_IsFontLoaded() != nullptr &&
+                LoadPerm_StringsLoaded != 0 && IntroText_TextID != -1) {
+                if (PermDataLoaded != 0 &&
+                    ((GamePad[0].buttons_pressed &
+                      (GAMEPAD_JUMP | GAMEPAD_START | GAMEPAD_SPECIAL | GAMEPAD_ACTION | GAMEPAD_TAG)) != 0 ||
+                     MechInputTouchMenuController::AnyTouchesThisFrame > 0)) {
+                    MechInputTouchMenuController::AnyTouchesThisFrame = 0;
+                    if (intro_timer >= 0.3f && intro_timer < 3.3f) {
+                        intro_timer = 3.3f;
+                    }
                 }
-            }
-            intro_timer += FRAMETIME;
-            if (intro_timer > 3.8f) {
-                intro_timer = 3.8f;
+                intro_timer += FRAMETIME;
+                if (intro_timer > 3.8f) {
+                    intro_timer = 3.8f;
+                }
             }
         }
 

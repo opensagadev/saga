@@ -44,9 +44,6 @@
 // Filesystem paths; the Android documents selection is cached after first use.
 // ---------------------------------------------------------------------------
 
-u8 Controller_iOSFirmwareSupportsMFIGamepad;
-u8 Controller_IOSMFIControllerPausePressed;
-u8 Controller_IOSMFIControllerConnected;
 char g_internalPath[256];
 
 // Native diagnostics supply a strong host-configured documents-path override.

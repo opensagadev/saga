@@ -662,7 +662,7 @@ static void LandFromJump(GameObject_s *object, i32 restart_jump) {
                LEGOCONTEXT_LAND_JUMP != -1 && LEGOACT_LAND != -1 &&
                object->apiobj.character_model->model_data_b[LEGOACT_LAND] != NULL &&
                object->pad_gamepad->input_magnitude == 0.0f) {
-        if (!(object->fall_animation_timer < 0.2f)) {
+        if (object->fall_animation_timer >= 0.2f) {
             StartFallLand(object, -1);
         } else {
             object->character_context = LEGOCONTEXT_LAND_JUMP;
@@ -965,12 +965,14 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
             if ((touch_action || action_pressed != 0) && (vertical_speed > -1.25f || touch_action) &&
                 (object->apiobj.character_data->game_character->uses_weapon_action != 0 ||
                  (object->apiobj.character_data->model_flags & 8) != 0) &&
-                movement_state == 0 && variant_flags >= 0 && object->jump_sequence < 2 && LEGOACT_LUNGE != -1 &&
-                object->apiobj.character_model->model_data_b[LEGOACT_LUNGE] != NULL) {
-                object->field_0x780 = NULL;
-                object->blowup_target = NULL;
-                StartLunge(object, 0.0f, object->apiobj.field_0x1e0);
-                return;
+                movement_state == 0) {
+                if (variant_flags >= 0 && object->jump_sequence < 2 && LEGOACT_LUNGE != -1 &&
+                    object->apiobj.character_model->model_data_b[LEGOACT_LUNGE] != NULL) {
+                    object->field_0x780 = NULL;
+                    object->blowup_target = NULL;
+                    StartLunge(object, 0.0f, object->apiobj.field_0x1e0);
+                    return;
+                }
             }
             if (DoubleJump_JediSlam != 0 && (animation_set & 0x10) != 0 && (touch_action || action_pressed != 0) &&
                 (vertical_speed > -1.25f || touch_action) && variant_flags >= 0 &&
@@ -1004,7 +1006,7 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animati
             object->action_movement_state != 4 && object->action_movement_state != 5 &&
             object->action_movement_state != 8) {
             restart_jump = 1;
-            if (object->action_movement_state == 1 && !(object->pad_gamepad->input_magnitude <= 0.0f) &&
+            if (object->action_movement_state == 1 && object->pad_gamepad->input_magnitude > 0.0f &&
                 (object->field_0xe22 & 0x20) != 0 &&
                 abs(RotDiff(object->apiobj.movement_facing_angle, object->current_input_angle)) > 0x6aaa)
                 force_flip = 1;

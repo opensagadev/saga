@@ -36,6 +36,14 @@ i32 NuIOS_GetPurchaseResult() {
 void NuIOS_DisplaySystemAlert(char const *) {
 }
 
+extern "C" {
+    void NuIOS_AwardAchievement(void) {
+    }
+
+    void NuIOS_ShowAchievements(void) {
+    }
+}
+
 i32 NuIOS_IsProductPurchased(char *) {
     return 0;
 }
