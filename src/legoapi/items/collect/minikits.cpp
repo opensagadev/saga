@@ -84,8 +84,6 @@ f32 PANEL_MINIKITCOUNTSCALE = 0.5f;
 f32 PANEL_MINIKITCOUNTY = -0.1f;
 // DrawPanel HUD globals referenced by the cantina-bar-patrons WIP. Initial
 // red-brick positions come from the Game init values in legogame/game.cpp.
-i32 LEGOOBJ_CHARKIT = -1;
-i32 LEGOOBJ_MINIKIT = -1;
 
 void MiniKits_Init(variptr_u *buffer, variptr_u *) {
     const usize aligned = (buffer->addr + 3) & ~static_cast<usize>(3);
