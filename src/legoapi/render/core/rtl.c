@@ -617,30 +617,33 @@ extern "C" {
 
 static void InsertLight(rtl_s *light, rtlidata_s *lighting_data, float strength) {
     i32 slot, move;
-    if (light->type != 1) {
-        for (slot = 0; slot < 3; ++slot) {
-            if (lighting_data->directional_strengths[slot] < strength) {
-                for (move = 2; move != slot; --move) {
-                    lighting_data->directional_lights[move] = lighting_data->directional_lights[move - 1];
-                    lighting_data->directional_strengths[move] = lighting_data->directional_strengths[move - 1];
+    switch (light->type) {
+        default:
+            for (slot = 0; slot < 3; ++slot) {
+                if (lighting_data->directional_strengths[slot] < strength) {
+                    for (move = 2; move != slot; --move) {
+                        lighting_data->directional_lights[move] = lighting_data->directional_lights[move - 1];
+                        lighting_data->directional_strengths[move] = lighting_data->directional_strengths[move - 1];
+                    }
+                    lighting_data->directional_lights[slot] = light;
+                    lighting_data->directional_strengths[slot] = strength;
+                    return;
                 }
-                lighting_data->directional_lights[slot] = light;
-                lighting_data->directional_strengths[slot] = strength;
-                return;
             }
-        }
-    } else {
-        for (slot = 0; slot < 3; ++slot) {
-            if (lighting_data->ambient_strengths[slot] < strength) {
-                for (move = 2; move != slot; --move) {
-                    lighting_data->ambient_lights[move] = lighting_data->ambient_lights[move - 1];
-                    lighting_data->ambient_strengths[move] = lighting_data->ambient_strengths[move - 1];
+            break;
+        case 1:
+            for (slot = 0; slot < 3; ++slot) {
+                if (lighting_data->ambient_strengths[slot] < strength) {
+                    for (move = 2; move != slot; --move) {
+                        lighting_data->ambient_lights[move] = lighting_data->ambient_lights[move - 1];
+                        lighting_data->ambient_strengths[move] = lighting_data->ambient_strengths[move - 1];
+                    }
+                    lighting_data->ambient_lights[slot] = light;
+                    lighting_data->ambient_strengths[slot] = strength;
+                    return;
                 }
-                lighting_data->ambient_lights[slot] = light;
-                lighting_data->ambient_strengths[slot] = strength;
-                return;
             }
-        }
+            break;
     }
     rtl_error = 1;
 }
