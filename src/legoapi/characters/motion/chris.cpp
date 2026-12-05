@@ -1093,24 +1093,26 @@ fire: {
     const NUVEC velocity = {aim_matrix.mtx.m00 * 0.0f + aim_matrix.mtx.m10 * 0.0f + aim_matrix.mtx.m20 * 75.0f,
                             aim_matrix.mtx.m01 * 0.0f + aim_matrix.mtx.m11 * 0.0f + aim_matrix.mtx.m21 * 75.0f,
                             aim_matrix.mtx.m02 * 0.0f + aim_matrix.mtx.m12 * 0.0f + aim_matrix.mtx.m22 * 75.0f};
-    if (fighter->missile_count != 0 && static_cast<u32>(fighter->spline->id - 84) > 1 && NuRandFloat() < 0.2f) {
-        spacelevel_s *space = WORLD->space_level;
-        for (i32 i = 0; g_lowEndLevelBehaviour == 0 && i != 96; ++i) {
-            if (space->queued_fighters[i].active == 0) {
-                starfighter_s *missile = &space->queued_fighters[i];
-                --fighter->missile_count;
-                *missile = *fighter;
-                missile->model_id = -307;
-                missile->speed += 10.0f;
-                missile->matrix.m31 += missile->matrix.m11 * MissileDist;
-                missile->matrix.m30 += missile->matrix.m10 * MissileDist;
-                missile->matrix.m32 += missile->matrix.m12 * MissileDist;
-                const f32 dx = missile->matrix.m30 - global_camera.mtx.m30;
-                const f32 dy = missile->matrix.m31 - global_camera.mtx.m31;
-                const f32 dz = missile->matrix.m32 - global_camera.mtx.m32;
-                if (dx * dx + dy * dy + dz * dz < 40000.0f)
-                    PlaySfx("Ep3_1_ProtoXWingMissile", reinterpret_cast<NUVEC *>(&missile->matrix.m30));
-                break;
+    if (fighter->missile_count != 0) {
+        if (static_cast<u32>(fighter->spline->id - 84) > 1 && NuRandFloat() < 0.2f) {
+            spacelevel_s *space = WORLD->space_level;
+            for (i32 i = 0; g_lowEndLevelBehaviour == 0 && i != 96; ++i) {
+                if (space->queued_fighters[i].active == 0) {
+                    starfighter_s *missile = &space->queued_fighters[i];
+                    --fighter->missile_count;
+                    *missile = *fighter;
+                    missile->model_id = -307;
+                    missile->speed += 10.0f;
+                    missile->matrix.m31 += missile->matrix.m11 * MissileDist;
+                    missile->matrix.m30 += missile->matrix.m10 * MissileDist;
+                    missile->matrix.m32 += missile->matrix.m12 * MissileDist;
+                    const f32 dx = missile->matrix.m30 - global_camera.mtx.m30;
+                    const f32 dy = missile->matrix.m31 - global_camera.mtx.m31;
+                    const f32 dz = missile->matrix.m32 - global_camera.mtx.m32;
+                    if (dx * dx + dy * dy + dz * dz < 40000.0f)
+                        PlaySfx("Ep3_1_ProtoXWingMissile", reinterpret_cast<NUVEC *>(&missile->matrix.m30));
+                    break;
+                }
             }
         }
     }
