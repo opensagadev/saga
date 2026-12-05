@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.93202,
+    "fuzzy_match_percent": 87.96675,
     "total_code": "4722419",
     "matched_code": "828403",
     "matched_code_percent": 17.541922,
@@ -24415,7 +24415,7 @@
           "address": 5565888,
           "offset": 4675920,
           "size": 905,
-          "match_percent": 60.738914
+          "match_percent": 74.31527
         },
         {
           "name": "_ZN13EdManipulator6RenderER15ClassObjectList",
@@ -24463,7 +24463,7 @@
           "address": 5568288,
           "offset": 4678320,
           "size": 236,
-          "match_percent": 23.317461
+          "match_percent": 67.79365
         },
         {
           "name": "_ZThn12_N17SceneObjectHelper9SubRenderEv",
@@ -24951,7 +24951,7 @@
           "address": 5585536,
           "offset": 4695568,
           "size": 3600,
-          "match_percent": 71.47226
+          "match_percent": 71.272255
         },
         {
           "name": "_ZN11LevelEditor21ProcessEvenWhenPausedEP16ThingProcessData",
@@ -25159,7 +25159,7 @@
           "address": 5596752,
           "offset": 4706784,
           "size": 571,
-          "match_percent": 80.96732
+          "match_percent": 81.359474
         },
         {
           "name": "_ZN11ClassEditor9SnapPointER5VuVec",
@@ -31524,7 +31524,7 @@
           "address": 3793936,
           "offset": 2903968,
           "size": 2363,
-          "match_percent": 44.411346
+          "match_percent": 75.22695
         },
         {
           "name": "cbMMEditorConfig",
@@ -31564,7 +31564,7 @@
           "address": 3799392,
           "offset": 2909424,
           "size": 3872,
-          "match_percent": 65.67965
+          "match_percent": 66.125626
         },
         {
           "name": "eduicbRenderFilter",
@@ -31692,7 +31692,7 @@
           "address": 3805472,
           "offset": 2915504,
           "size": 1601,
-          "match_percent": 68.957985
+          "match_percent": 70.35854
         },
         {
           "name": "eduiGetTopLevelParent",
@@ -41233,7 +41233,7 @@
           "address": 4232752,
           "offset": 3342784,
           "size": 10501,
-          "match_percent": 58.181934
+          "match_percent": 58.51914
         },
         {
           "name": "creatureEditor_PathNodeDeleted",
@@ -46090,7 +46090,7 @@
           "address": 2323040,
           "offset": 1433072,
           "size": 5805,
-          "match_percent": 55.358395
+          "match_percent": 65.91729
         },
         {
           "name": "_Z23CalcSplinePointFromDistP14flightspline_sP6_vuv_sf",
@@ -46823,7 +46823,7 @@
           "address": 1351008,
           "offset": 461040,
           "size": 5689,
-          "match_percent": 60.04892
+          "match_percent": 60.0508
         },
         {
           "name": "_ZL13JediLightCodeP12GameObject_s",
@@ -62991,7 +62991,7 @@
           "address": 5081056,
           "offset": 4191088,
           "size": 493,
-          "match_percent": 93.09559
+          "match_percent": 93.33088
         },
         {
           "name": "_Z13GameCam_ResetP12GAMECAMERA_s",
