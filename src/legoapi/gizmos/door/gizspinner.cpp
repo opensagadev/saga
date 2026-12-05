@@ -82,7 +82,6 @@ namespace {
     DECOMP_ASSERT(sizeof(SPINNERPROGRESS) == 0x40, "spinner progress ABI");
 } // namespace
 
-i32 spinner_gizmotype_id = -1;
 i32 LEGOTHINGSSCENE_TER_SPINBASE = -1;
 i32 LEGOTHINGSSCENE_TER_SPINARM = -1;
 
@@ -91,6 +90,7 @@ static nuhspecial_s thingsSceneArm;
 static char gizspinner_outputName[14] = "100% Complete";
 
 i16 GizSpinnerGDeb_Fail[3] = {-1, -1, 0};
+i32 spinner_gizmotype_id = -1;
 
 static void GizSpinner_PanelDraw(void *, void *, float) {
 }

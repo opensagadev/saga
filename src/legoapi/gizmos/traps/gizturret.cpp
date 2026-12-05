@@ -36,8 +36,9 @@
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/nutrig.h"
 #include <stdlib.h>
-f32 gizturret_rapid_fire_rate = 0.2f;
+i32 turret_gizmotype_id = -1;
 i32 gizturret_test_ang = 3640;
+f32 gizturret_rapid_fire_rate = 0.2f;
 #include "nu2api/numath/nurand.h"
 #include "legoapi/core/input/qrand.h"
 
@@ -72,8 +73,6 @@ static void GizTurret_ReadAnimSetData(GAMEANIMOBJ_s *object, unsigned char versi
         data->role = static_cast<u8>(EdFileReadChar());
     }
 }
-
-i32 turret_gizmotype_id = -1;
 
 static i32 GizTurrets_GetMaxGizmos(void *turret) {
     WORLDINFO *world = static_cast<WORLDINFO *>(turret);

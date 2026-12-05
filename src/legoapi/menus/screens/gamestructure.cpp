@@ -65,6 +65,7 @@ i32 SuperStoryEpisode = -1;
 i32 pause_i_pad = -1;
 i32 iap_version = 2;
 i32 menu_i_pack = -1;
+i32 menu_i_bundle = -1;
 
 i32 LEGOMENU_STORE_RESTORING = 0x16;
 i32 LEGOMENU_STORE_PURCHASE = 0x17;
@@ -89,7 +90,6 @@ struct STORE_PRODUCT_s {
 };
 DECOMP_ASSERT(sizeof(STORE_PRODUCT_s) == 0x304, "STORE_PRODUCT_s size");
 static STOREIAP_s StoreIAP[3];
-i32 menu_i_bundle = -1;
 static char *menu_storepurchase_iap_name;
 extern f32 MENUENTRYEXWIDTH;
 static void StoreUnlockArcade();

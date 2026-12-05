@@ -48,7 +48,7 @@
 #include "legoapi/render/fx/parts.h"
 #include "nu2api/numath/nuvu0.h"
 
-i32 GizmoBlowup_HitMultiplier = 1;
+i32 blowup_gizmotype_id = -1;
 void (*GameBlowUpBlownUpFn)(GIZMOBLOWUP_s *) = NULL;
 u32 EXBLOWUPFLAGS = 0;
 i32 (*BlowupExFunc)(GIZMOBLOWUP_s *, i32) = NULL;
@@ -78,11 +78,11 @@ extern "C" {
         {0x10000000u, 0x00004000u}, {0x20000000u, 0x08000000u}, {0x40000000u, 0x00002000u}, {0x80000000u, 0x80000000u}};
 }
 
+i32 GizmoBlowup_HitMultiplier = 1;
+
 // Definitions from the original gizmoblowups translation unit.
 
 static char *Blowup_OutputName[] = {"Blownup", "Punched", "Plugging"};
-
-i32 blowup_gizmotype_id = -1;
 
 extern u16 TargetDeg_Near, TargetDeg_Mid, TargetDeg_Far;
 extern f32 TargetDist_Near2, TargetDist_Mid2;

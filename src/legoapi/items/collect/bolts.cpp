@@ -58,6 +58,8 @@ static void Bolt_Debris_Default(BOLT_s *, NUVEC *, i32, NUVEC *, i32);
 static void Bolt_GetShootOrigin_Default(GameObject_s *, NUVEC *);
 static i32 Bolt_GetShootDirection_Default(GameObject_s *, NUVEC *);
 
+f32 BOLT_SHOOTFLASHTIME = 0.1f;
+
 BOLTTYPE_s GlobalBoltType_Default = {"null", 4.0f, 2.0f, 0.0f, 0.125f, 1.0f, 0.1f, -1,   -1,   -1,   0, -1, 0,  1,
                                      255,    0,    0,    NULL, NULL,   NULL, NULL, NULL, NULL, NULL, 0, -1, -1, {}};
 static BOLTSYS BoltSys_Default = {
@@ -128,7 +130,6 @@ static NUFPCOMJMP BoltType_ConfigKeywords[] = {
     {NULL, NULL},
 };
 
-f32 BOLT_SHOOTFLASHTIME = 0.1f;
 
 i32 (*Bolt_HitPlatFn)(BOLT_s *) = NULL;
 i32 (*Bolt_HitCustomFn)(BOLT_s *, nuvec_s *) = NULL;
