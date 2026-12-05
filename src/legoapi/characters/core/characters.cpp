@@ -643,8 +643,10 @@ i32 RandomIDFromFlags(u32 model_flags, u32 game_flags, i32 require_hat, APICHARA
         if (character->move_fn == Move_DEFAULT || (game_character->flags_090 & game_flags) != game_flags ||
             (character->model_flags & model_flags) != model_flags ||
             (exclude_hidden != 0 && (game_character->flags_094[1] & 0x40) != 0) ||
-            (big_head != 0 && (game_character->flags_094[1] & 0x80) != 0) || Collection_Got(id) == 0 ||
-            (require_hat != 0 && CanWearHatsInFreePlay(id) == 0)) {
+            (big_head != 0 && (game_character->flags_094[1] & 0x80) != 0) || Collection_Got(id) == 0) {
+            continue;
+        }
+        if (require_hat != 0 && CanWearHatsInFreePlay(id) == 0) {
             continue;
         }
         if (count < 500) {

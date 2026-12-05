@@ -825,8 +825,10 @@ void CollideGameObjects(WORLDINFO_s *world) {
         }
 
         const i8 context = object->character_context;
-        if (((CInfo[context].flags & 0x8000) != 0) || context == 0x3b || (context == 0x3c) || context == 0x0f ||
-            (context == 0x39)) {
+        if ((CInfo[context].flags & 0x8000) != 0) {
+            continue;
+        }
+        if (context == 0x3b || context == 0x3c || context == 0x0f || context == 0x39) {
             continue;
         }
         if (!(context == 0x26 && object->field_0x7a7 != -1 && (object->context_variant_flags & 2) != 0)) {

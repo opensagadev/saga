@@ -669,9 +669,11 @@ void Store_HubDrawFloorTargets(WORLDINFO_s *world) {
         if (StorePack[i].floor_target_door == NULL && (StorePack[i].id == NULL || *StorePack[i].id == -1)) {
             continue;
         }
-        if (Store_IsPackUnlocked(i) ||
-            (StorePack[i].field44_0x32 != 0xff &&
-             StorePack[i].field44_0x32 != static_cast<u8>(GameCam->sock_position.location.sock))) {
+        if (Store_IsPackUnlocked(i)) {
+            continue;
+        }
+        if (StorePack[i].field44_0x32 != 0xff &&
+            StorePack[i].field44_0x32 != static_cast<u8>(GameCam->sock_position.location.sock)) {
             continue;
         }
 
