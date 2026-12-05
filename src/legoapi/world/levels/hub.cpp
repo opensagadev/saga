@@ -3828,7 +3828,7 @@ void MenuUpdateBonusMode(MENU_s *) {
             return;
     }
 
-    i32 confirm = 0, cancel = 0, up = 0, down = 0, left = 0, right = 0;
+    i32 cancel = 0, confirm = 0, up = 0, down = 0, left = 0, right = 0;
     for (i32 i = 0; i < 2 && !confirm && !cancel; ++i) {
         if (!MenuPacket.active_player[i])
             continue;
@@ -3852,14 +3852,13 @@ void MenuUpdateBonusMode(MENU_s *) {
 
     if (menu->input_activity) {
         if (bonusmodearcade) {
-            const i32 item = menu->selected_item;
-            const u8 choices = ArcadeItem[item].count;
-            if (menu->left_pressed && choices >= 2)
+            if (menu->left_pressed && ArcadeItem[menu->selected_item].count >= 2)
                 right = 1;
-            if (menu->right_pressed && choices >= 2)
+            if (menu->right_pressed && ArcadeItem[menu->selected_item].count >= 2)
                 left = 1;
             if (menu->confirm_pressed) {
-                if (choices == 1) {
+                const i32 item = menu->selected_item;
+                if (ArcadeItem[item].count == 1) {
                     hub_bonusmode = item;
                     confirm = 1;
                 } else if (item == hub_bonusmode) {
@@ -3877,22 +3876,31 @@ void MenuUpdateBonusMode(MENU_s *) {
             cancel = 1;
     }
 
-    if (player_up[0])
-        BlipU[0] = 0.1f;
-    if (player_down[0])
-        BlipD[0] = 0.1f;
-    if (player_left[0])
-        BlipL[0] = 0.1f;
-    if (player_right[0])
-        BlipR[0] = 0.1f;
-    if (player_up[1])
-        BlipU[1] = 0.1f;
-    if (player_down[1])
-        BlipD[1] = 0.1f;
-    if (player_left[1])
-        BlipL[1] = 0.1f;
-    if (player_right[1])
-        BlipR[1] = 0.1f;
+    if (bonusmodearcade) {
+        if (hub_bonusmode == 0) {
+            player_up[0] = 0;
+            player_up[1] = 0;
+        } else if (hub_bonusmode >= 2) {
+            player_down[0] = 0;
+            player_down[1] = 0;
+        }
+        if (player_up[0])
+            BlipU[0] = 0.1f;
+        if (player_down[0])
+            BlipD[0] = 0.1f;
+        if (player_left[0])
+            BlipL[0] = 0.1f;
+        if (player_right[0])
+            BlipR[0] = 0.1f;
+        if (player_up[1])
+            BlipU[1] = 0.1f;
+        if (player_down[1])
+            BlipD[1] = 0.1f;
+        if (player_left[1])
+            BlipL[1] = 0.1f;
+        if (player_right[1])
+            BlipR[1] = 0.1f;
+    }
 
     if (bonusmodearcade) {
         if (confirm) {
