@@ -8476,7 +8476,13 @@ extern "C" i32 NuSpecialFindMultiWC(NUGSCN *scene, nuhspecial_s *dest, char (*wi
         if (scene->display_list != NULL) {
             NUDISPLAYSPECIAL *special = static_cast<NUDISPLAYSPECIAL *>(scene->display_list->specials);
             for (i32 i = 0; i < scene->display_list->nspecials; ++special, ++i) {
-                if (NuStrICmpWC(pattern, special->name, wildcards != NULL ? *wildcards : NULL) == 0) {
+                i32 result;
+                if (wildcards != NULL) {
+                    result = NuStrICmpWC(pattern, special->name, *wildcards);
+                } else {
+                    result = NuStrICmpWC(pattern, special->name, NULL);
+                }
+                if (result == 0) {
                     if (dest != NULL) {
                         dest->scene = scene;
                         dest->display_special = special;
@@ -8493,12 +8499,20 @@ extern "C" i32 NuSpecialFindMultiWC(NUGSCN *scene, nuhspecial_s *dest, char (*wi
             }
         } else {
             NuSpecialLegacyLayout *special = reinterpret_cast<NuSpecialLegacyLayout *>(scene->specials);
-            for (i32 i = 0; i < scene->numspecial; ++special, ++i) {
-                if (NuStrICmpWC(pattern, special->name, wildcards != NULL ? *wildcards : NULL) == 0) {
+            // Retail walks a display-special cursor alongside the legacy one; it starts at NULL here.
+            NUDISPLAYSPECIAL *display_special = NULL;
+            for (i32 i = 0; i < scene->numspecial; ++special, ++display_special, ++i) {
+                i32 result;
+                if (wildcards != NULL) {
+                    result = NuStrICmpWC(pattern, special->name, *wildcards);
+                } else {
+                    result = NuStrICmpWC(pattern, special->name, NULL);
+                }
+                if (result == 0) {
                     if (dest != NULL) {
                         dest->scene = scene;
                         dest->special = special;
-                        dest->display_special = NULL;
+                        dest->display_special = scene->display_list != NULL ? display_special : NULL;
                         ++dest;
                     }
                     if (wildcards != NULL) {
@@ -8533,12 +8547,14 @@ extern "C" i32 NuSpecialFindMulti(NUGSCN *scene, nuhspecial_s *dest, char *name,
             }
         } else {
             NuSpecialLegacyLayout *special = reinterpret_cast<NuSpecialLegacyLayout *>(scene->specials);
-            for (i32 i = 0; i < scene->numspecial; ++special, ++i) {
+            // Retail walks a display-special cursor alongside the legacy one; it starts at NULL here.
+            NUDISPLAYSPECIAL *display_special = NULL;
+            for (i32 i = 0; i < scene->numspecial; ++special, ++display_special, ++i) {
                 if (NuStrIStr(special->name, name) != NULL) {
                     ++count;
                     dest->scene = scene;
-                    dest->display_special = NULL;
                     dest->special = special;
+                    dest->display_special = scene->display_list != NULL ? display_special : NULL;
                     ++dest;
                     if (count >= capacity) {
                         return count;
