@@ -58,6 +58,14 @@
 #include "nu2api/nu3d/android/nutex_ios_ex.h"
 #include "nu2api/nucore/common.h"
 #include "nu2api/nucore/nuanim3.h"
+
+i32 PARTPAGE_GENERAL = -1;
+extern "C" {
+    i32 DEBPAGE_GENERAL = -1;
+    i32 DEBPAGE_CHARACTER = -1;
+    i32 DEBPAGE_AREA = -1;
+    i32 LEGOGDEB_SPLASH = -1;
+}
 #include "nu2api/nucore/nuhgobj.h"
 #include "nu2api/nucore/bgproc.h"
 #include "nu2api/nucore/nuvuvec.hpp"

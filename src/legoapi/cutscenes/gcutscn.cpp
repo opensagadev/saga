@@ -289,8 +289,6 @@ extern "C" {
 
 
 extern "C" {
-    i32 g_NuSoundMaxVoicesPerSample = 3;
-    f32 AUDIOFADELEVEL = 1.0f;
     i32 gcutSoundMusVol = 30;
     u8 streamout = 2;
     i32 gcutSoundVol = 100;

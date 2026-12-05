@@ -182,10 +182,13 @@ namespace {
 } // namespace
 
 extern "C" {
-    i32 DebrisSuspendDrawObjectSwitch = -1;
+    f32 MASTERVOLUME = 1.0f;
+    f32 AUDIOFADELEVEL = 1.0f;
+    i32 g_NuSoundMaxVoicesPerSample = 3;
+    MusicPlayback Music = {
+        MUSIC_PLAYBACK_STOPPED, -1, 0, -1, 0, -1, 0, 0, false, false, {0, 0}, 0.0f, 0.0f, 0, -1, NULL,
+    };
 }
-f32 debris_thinning_level = 1.0f;
-i32 debris_detail_level = 4;
 
 NUSOUND_FILENAME_INFO *g_music = NULL;
 i32 SFX_MUSIC_COUNT = 0;
@@ -209,8 +212,6 @@ extern "C" {
 }
 
 
-i32 PARTPAGE_GENERAL = -1;
-
 extern "C" {
     // These are the original registry globals.  `effecttypes` is the
     // contiguous record arena and `debtab` is the separately allocated table
@@ -218,13 +219,6 @@ extern "C" {
     debinftype *effecttypes = NULL;
     debinftype **debtab = NULL;
     i32 EDPP_MAX_TYPES = 0;
-    i32 debrisstackoverride = -1;
-    i32 DEBRIS_GENERATEONLY = -1;
-    i32 EDPP_SCALE_TYPES = 20;
-    i32 LEGOGDEB_SPLASH = -1;
-    i32 DEBPAGE_AREA = -1;
-    i32 DEBPAGE_CHARACTER = -1;
-    i32 DEBPAGE_GENERAL = -1;
     debkeydatatype_s *debkeydata = NULL;
     i16 *freedebkeys = NULL;
     i32 freedebkeyptr = 0;
@@ -235,9 +229,13 @@ extern "C" {
     f32 panelglobaltime = 0.0f;
     f32 renderglobaltime = 0.0f;
     f32 renderpanelglobaltime = 0.0f;
-    f32 timeincrement = 1.0f / 60.0f;
     i32 globalframes = 0;
-    i32 update_debris_enabled = 1;
+    DEBRISGENERATOR gensorttab[13] = {
+        GenDebIndex,           GenDebDummy,        GenDebDummy,         GenDebDummy,
+        GenDebDummy,           GenDebDummy,        GenDebIndexRadial,   GenDebIndexRadialRotor,
+        GenDebIndexSpheroid,   GenDebIndexBounceY, GenDebIndexBounceXZ, GenDebIndexImprovedRadial,
+        GenDebIndexRadialStar,
+    };
     DEBRISMOMENTUMADJUSTER gencodetab[7] = {
         NULL,
         GenDebMomAdjFromPos,
@@ -247,16 +245,9 @@ extern "C" {
         GenDebMomAdjFromPosRevTree,
         GenDebMomAdjFromPosAll,
     };
-    DEBRISGENERATOR gensorttab[13] = {
-        GenDebIndex,           GenDebDummy,        GenDebDummy,         GenDebDummy,
-        GenDebDummy,           GenDebDummy,        GenDebIndexRadial,   GenDebIndexRadialRotor,
-        GenDebIndexSpheroid,   GenDebIndexBounceY, GenDebIndexBounceXZ, GenDebIndexImprovedRadial,
-        GenDebIndexRadialStar,
-    };
     i32 curdeba;
     i32 curdebb;
     PartHeader **DmaDebTypes = NULL;
-    i32 EDPP_MAX_DMADEBTYPES = 0x40;
     i32 freeDmaDebType = 0;
     i32 debris_setup_called = 0;
     void *debris_trash_space = NULL;
@@ -265,8 +256,6 @@ extern "C" {
     u32 *toruscolldata = NULL;
     NUVEC debris_collide_pt;
     debscale_s *debscale = NULL;
-    i32 debrischunks = 256;
-    i32 debrischunksglass = 32;
     i32 freedebchkptr = 0;
     i32 freedebchkptrg = 0;
     debris_chunk_control_s *debris_chunk_controls = NULL;
@@ -380,6 +369,20 @@ extern "C" {
         1.0f,                                             // scale
         0,                                                // unscaled_effect_index
     };
+    i32 update_debris_enabled = 1;
+    f32 timeincrement = 1.0f / 60.0f;
+    i32 debrischunks = 256;
+    i32 debrischunksglass = 32;
+    i32 debrisstackoverride = -1;
+    i32 DEBRIS_GENERATEONLY = -1;
+    i32 EDPP_SCALE_TYPES = 20;
+    i32 EDPP_MAX_DMADEBTYPES = 0x40;
+    i32 DebrisSuspendDrawObjectSwitch = -1;
+    f32 debris_thinning_level = 1.0f;
+    i32 debris_detail_level = 4;
+
+    u8 code_test[16] = {1, 2, 3, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+    char id_test[17] = "Travellers Tales";
 } // extern "C"
 
 extern "C" {
@@ -475,8 +478,15 @@ static i32 edptl_count;
 static NUVEC entry_position;
 
 extern "C" {
-    extern u32 edblack[4];
     i32 edbits_particle_char_page = 1;
+    i32 edbits_particle_level_page = 2;
+    i32 edbits_part_level_page = 1;
+    u32 edblack[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
+    u32 edgrey[4] = {0x80303030, 0x80303030, 0x80808080, 0x80808080};
+    u32 eddarkred[4] = {0x80000050, 0x80ff0000, 0x80808080, 0x80404040};
+    u32 edred[4] = {0x800000c0, 0x80ff0000, 0x80808080, 0x80404040};
+    i32 edqseed = 12345;
+    i32 edbitsSfxVol = 100;
     extern char edbits_general_save_directory[256];
     extern char edbits_general_save_name[256];
     extern char edbits_general_save_extension[256];
@@ -826,25 +836,9 @@ extern "C" {
 
     // GCC 4.7 emits these file-scope objects in reverse declaration order, so
     // each group below mirrors the original linked order in reverse.
-    ed_module_s edbridesc = {NULL, NULL, "Bridge Editor", edbriInit, edbriClose,  edbriEnter, NULL, NULL,
-                             NULL, NULL, 0x64697262,      edbriProc, edbriRender, 0};
+    const char *audio_ps2_music_ext = ".vag";
     ed_module_s edanimdesc = {NULL, NULL, "Anim Editor", edanimInit, edanimClose, edanimEnter,  NULL,
                               NULL, NULL, NULL,          0x6d696e61, edanimProc,  edanimRender, 0};
-    ed_module_s edptldesc = {NULL,       NULL,       "Particle Positioner",
-                             edppInit,   edppClose,  edppEnter,
-                             NULL,       edppApply,  NULL,
-                             NULL,       0x706c7470, edppProc,
-                             edppRender, 0};
-    ed_module_s edgradesc = {NULL, NULL, "Grass Editor", edgraInit,  edgraClose, edgraEnter,  NULL,
-                             NULL, NULL, NULL,           0x73617267, edgraProc,  edgraRender, 0};
-    i32 edpp_create_type = -1;
-    f32 edpp_scale_factor = 1.0f;
-    i32 edptl_repeatboxxzlock = 1;
-    i32 edptl_clipboard_entry = -1;
-
-    u32 edblack[4] = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
-    u32 edgrey[4] = {0x80303030, 0x80303030, 0x80808080, 0x80808080};
-    u32 eddarkred[4] = {0x80000050, 0x80ff0000, 0x80808080, 0x80404040};
 
     eduimenu_s *edgra_active_menu;
     eduimenu_s *edgra_options_menu;
@@ -1099,19 +1093,35 @@ extern "C" {
     f32 edbri_width = 0.5f;
     i32 edbri_planks = 11;
     i32 edbri_post_interval = 5;
+
+    char edgra_filter_string[16] = "GRASS";
+    i32 edgra_mode = 1;
+    i32 edgra_last_clump_in_buffer = -1;
+    i32 edgra_copy_source = -1;
+    f32 edgra_global_fadein = 15.0f, edgra_global_fadeout = 25.0f;
+
+    i32 edpp_create_type = -1;
+    f32 edpp_copy_size = 0.2f;
+    f32 edpp_scale_factor = 1.0f;
+    i32 edptl_repeatboxxzlock = 1;
+    i32 edptl_clipboard_entry = -1;
 }
 
 extern "C" {
     static i32 edbits_local_editor_enabled;
     i32 *edbits_editor_enabled = &edbits_local_editor_enabled;
 
-    i32 edbitsSfxVol = 100;
+    ed_module_s edbridesc = {NULL, NULL, "Bridge Editor", edbriInit, edbriClose,  edbriEnter, NULL, NULL,
+                             NULL, NULL, 0x64697262,      edbriProc, edbriRender, 0};
+    ed_module_s edgradesc = {NULL, NULL, "Grass Editor", edgraInit,  edgraClose, edgraEnter,  NULL,
+                             NULL, NULL, NULL,           0x73617267, edgraProc,  edgraRender, 0};
+    ed_module_s edptldesc = {NULL,       NULL,       "Particle Positioner",
+                             edppInit,   edppClose,  edppEnter,
+                             NULL,       edppApply,  NULL,
+                             NULL,       0x706c7470, edppProc,
+                             edppRender, 0};
 
     extern f32 globaltime;
-
-    u32 edred[4] = {0x800000c0, 0x80ff0000, 0x80808080, 0x80404040};
-    i32 edqseed = 12345;
-
 }
 
 extern "C" {
@@ -1404,15 +1414,6 @@ static inline bool UpdateSecondaryMusicStream() {
 typedef void (*SoundBitCallback)(i32 sound_id);
 
 extern "C" {
-    f32 MASTERVOLUME = 1.0f;
-
-    MusicPlayback Music = {
-        MUSIC_PLAYBACK_STOPPED, -1, 0, -1, 0, -1, 0, 0, false, false, {0, 0}, 0.0f, 0.0f, 0, -1, NULL,
-    };
-
-}
-
-extern "C" {
     i32 fake_seeking;
 
 }
@@ -1591,13 +1592,8 @@ extern "C" i32 edbri_plank_instance_type, edbri_post_instance_type, edbri_bridge
 extern f32 Scale;
 
 extern "C" {
-    i32 edgra_mode = 1;
-    i32 edgra_last_clump_in_buffer = -1;
-    i32 edgra_copy_source = -1;
-    f32 edgra_global_fadein = 15.0f, edgra_global_fadeout = 25.0f;
     extern i32 edpp_copy_mode, edpp_copyrotz, edpp_copyroty, edpp_copy_source_count, edpp_copy_enclosed;
     extern NUMTL *edpp_mtl, *edpp_boxmtl;
-    i32 edbits_particle_level_page = 2;
 }
 
 extern EdEnumControl::Item OpenClosedItems[3];

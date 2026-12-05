@@ -37,11 +37,6 @@ i32 saveload_cardchanged_sticky;
 extern i32 SAVESIZE_DISPLAY;
 extern i32 SAVESIZE_ADDITIONAL;
 
-extern "C" {
-    char id_test[17] = "Travellers Tales";
-    u8 code_test[16] = {1, 2, 3, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
-}
-
 i32 PCSaveSlot(i32 slot, void *extradata, i32 extradata_size, u32 hash);
 
 i32 saveload_slotused[6] = {0};

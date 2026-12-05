@@ -490,7 +490,7 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 // The original focused the listener on the player object; the title screen
 // runs before gameplay, where it is NULL and the focus stays disabled.
 extern "C" {
-    const char *audio_ps2_music_ext = ".vag";
+    extern const char *audio_ps2_music_ext;
 }
 
 DECOMP_ASSERT(sizeof(NuEList<NuSound3Voice>) == 0x1c, "NuSound3Voice list size");

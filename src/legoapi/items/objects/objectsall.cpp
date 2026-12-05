@@ -451,11 +451,6 @@ extern "C" {
 }
 
 extern "C" {
-    i32 edbits_part_level_page = 1;
-
-}
-
-extern "C" {
     extern u32 edblack[4];
     extern char edbits_general_save_directory[256];
     extern char edbits_general_save_name[256];
@@ -472,9 +467,6 @@ extern "C" {
     extern u32 edgrey[4];
 }
 
-extern "C" {
-    f32 edpp_copy_size = 0.2f;
-}
 
 extern "C" {
     part_emit_s part_emits[40];

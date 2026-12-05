@@ -105,7 +105,6 @@ extern "C" i32 edbri_plank_instance_type, edbri_post_instance_type, edbri_bridge
 extern f32 Scale;
 
 extern "C" {
-    char edgra_filter_string[16] = "GRASS";
     extern i32 edpart_emitrotx, edpart_emitroty, edpart_emitrotz;
     extern i32 edpp_copy_mode, edpp_copyrotz, edpp_copyroty, edpp_copy_source_count, edpp_copy_enclosed;
     extern NUMTL *edpp_mtl, *edpp_boxmtl;
