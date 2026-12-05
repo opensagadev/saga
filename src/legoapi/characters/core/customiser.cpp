@@ -176,13 +176,12 @@ void Customiser_DrawAccessories(CUSTOMISER *customiser, GameObject_s *object, nu
                 else
                     matrix.mtx = object->joint_matrices[joint];
                 NuSpecialDrawAt(special, &matrix.mtx);
-                if (object->field_0x1088 != 0) {
-                    if (MatrixReflection(&matrix.mtx, object->field_0x1087, object->field_0x1020,
-                                         WORLD->current_level->unknown_0cc, &reflection.mtx)) {
-                        NuRndrStartReflectionRender(0);
-                        NuSpecialDrawAt(special, &reflection.mtx);
-                        NuRndrEndReflectionRender();
-                    }
+                if (object->field_0x1088 != 0 &&
+                    MatrixReflection(&matrix.mtx, object->field_0x1087, object->field_0x1020,
+                                     WORLD->current_level->unknown_0cc, &reflection.mtx)) {
+                    NuRndrStartReflectionRender(0);
+                    NuSpecialDrawAt(special, &reflection.mtx);
+                    NuRndrEndReflectionRender();
                 }
             } while (++resource, ++category < 9);
         }

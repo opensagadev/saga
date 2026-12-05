@@ -676,18 +676,14 @@ void Area_Configure(i32 area, i32 param, EXTRAMODEL *models, i16 *s) {
                             if (NuFParGetWord(fp) != 0 && Level_FindByName(fp->word_buf, &i) != NULL)
                                 counter->pickups[counter->pickup_count].level_index = static_cast<i16>(i);
                         } else if (NuStrICmp(fp->word_buf, "draw_at_gizmo") == 0) {
-                            if (NuFParGetWord(fp) != 0) {
-                                if (NuStrLen(fp->word_buf) < 16) {
-                                    NuStrCpy(counter->pickups[counter->pickup_count].position_name, fp->word_buf);
-                                    counter->pickups[counter->pickup_count].use_special = 0;
-                                }
+                            if (NuFParGetWord(fp) != 0 && NuStrLen(fp->word_buf) < 16) {
+                                NuStrCpy(counter->pickups[counter->pickup_count].position_name, fp->word_buf);
+                                counter->pickups[counter->pickup_count].use_special = 0;
                             }
                         } else if (NuStrICmp(fp->word_buf, "draw_at_obj") == 0) {
-                            if (NuFParGetWord(fp) != 0) {
-                                if (NuStrLen(fp->word_buf) < 16) {
-                                    NuStrCpy(counter->pickups[counter->pickup_count].position_name, fp->word_buf);
-                                    counter->pickups[counter->pickup_count].use_special = 1;
-                                }
+                            if (NuFParGetWord(fp) != 0 && NuStrLen(fp->word_buf) < 16) {
+                                NuStrCpy(counter->pickups[counter->pickup_count].position_name, fp->word_buf);
+                                counter->pickups[counter->pickup_count].use_special = 1;
                             }
                         }
                     }
@@ -843,9 +839,11 @@ void Area_Configure(i32 area, i32 param, EXTRAMODEL *models, i16 *s) {
                         ADataList[area].true_hero_targets[1] = 40000;
                     continue;
                 }
-                if (area != -1 && NuStrICmp(fp->word_buf, "timetrial_time") == 0) {
-                    ADataList[area].challenge_trial_time = static_cast<u16>(NuFParGetInt(fp));
-                    continue;
+                if (area != -1) {
+                    if (NuStrICmp(fp->word_buf, "timetrial_time") == 0) {
+                        ADataList[area].challenge_trial_time = static_cast<u16>(NuFParGetInt(fp));
+                        continue;
+                    }
                 }
             }
         }
