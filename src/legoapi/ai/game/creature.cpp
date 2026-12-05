@@ -391,6 +391,7 @@ extern "C" {
     i16 id_KAADU = -1;
     i16 id_GUNGAN = -1;
     i16 id_FALUMPASET = -1;
+    i16 id_STAP = -1;
     i16 id_STAP2 = -1;
     i16 id_JUMBOHOMINGDROID = -1;
     i16 id_JARJAR = -1;
@@ -710,6 +711,19 @@ extern "C" {
         {NULL, NULL},
     };
 }
+
+CHARCATEGORY LSW_CharCategory[10] = {
+    {{"Jedi"}, 0x8, 0},
+    {{"JediBaddie"}, 0xc, 0},
+    {{"BountyHunter"}, 0x1100080, 0},
+    {{"Teleport"}, 0x40000, 0},
+    {{"HighJump"}, 0, 0x400000},
+    {{"Astromech"}, 0x40, 0},
+    {{"Protocol"}, 0x20, 0},
+    {{"ZipUp"}, 0x100080, 0},
+    {{"Blaster"}, 0x80, 0},
+    {{NULL}, 0, 0},
+};
 
 static SPECIAL_LAYER_s SpecialLayer[] = {
     {&id_BATMAN, "bombbackpack", 0},       {&id_BATMAN, "sonargun", 0},          {&id_BATMAN, "infrared_goggles", 0},

@@ -112,7 +112,6 @@ f32 SYNC_TIMEOUT_TIME = 300.0f;
 i32 internetplay = 1;
 char netname[128] = "default";
 i32 troopers_gdeb[4] = {-1, -1, -1, -1};
-i16 id_STAP = -1;
 // ------------------------------------------------------------------------
 // Loading screen (LoadPerm) globals
 // ------------------------------------------------------------------------
@@ -475,18 +474,6 @@ LEVELSPLINE SplTab[26] = {
     {NULL, "bonus_zone_5", 3, 0, -1, -1},
     {NULL, "mission_cam", 2, 2, -1, -1},
     {NULL, NULL, 0, 0, 0, 0},
-};
-CHARCATEGORY LSW_CharCategory[10] = {
-    {{"Jedi"}, 0x8, 0},
-    {{"JediBaddie"}, 0xc, 0},
-    {{"BountyHunter"}, 0x1100080, 0},
-    {{"Teleport"}, 0x40000, 0},
-    {{"HighJump"}, 0, 0x400000},
-    {{"Astromech"}, 0x40, 0},
-    {{"Protocol"}, 0x20, 0},
-    {{"ZipUp"}, 0x100080, 0},
-    {{"Blaster"}, 0x80, 0},
-    {{NULL}, 0, 0},
 };
 extern i16 tCHEAT_EXTRATOGGLE;
 extern i16 tCHEAT_POO;
