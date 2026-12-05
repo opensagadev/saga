@@ -1647,6 +1647,8 @@ extern "C" {
     NUVEC edpath_addoffset;
     char *(*EdGetCnxFlagNames)(u32 flags);
     f32 default_path_node_radius = .25f;
+    f32 default_path_heighttol = 0.2f;
+    u8 default_activate_difficulty = 1;
 }
 static AIPATHCNXTYPE_s aipathcnxtypes[32];
 static i32 naipathcnxtypes;

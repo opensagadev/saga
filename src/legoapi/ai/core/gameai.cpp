@@ -121,17 +121,20 @@
 #include "legoapi/actions/character/suit.h"
 #include "nu2api/numath/nuvu0.h"
 
+f32 AIFireIntervalMul = 1.0f;
+f32 alert_time = 10.0f;
+f32 DEFENDTIME = 4.0f;
 f32 DROP_BACK_IN_TIME = 2.0f;
 f32 OFFSCREEN_CATCHUP_TIME = 1.0f;
+f32 jump_stuck_time = 0.1f;
+f32 draw_attention_distance = 2.0f;
+NUVEC testdrawpos = {-0.7f, 0.5f, 1.0f};
 
 extern f32 plrhit, hitplr;
 extern i8 adtabentries[9][4];
 
 
 extern i16 id_GAMORREANGUARD;
-f32 DEFENDTIME = 4.0f;
-i32 teleport_all_freeplay_modes = 1;
-i32 drop_in_teleport = 3;
 
 extern "C" {
     extern i16 id_LANDSPEEDER;
@@ -146,19 +149,11 @@ static const f32 AI_RESPAWN_DELAY = 2.0f;
 extern "C" {
 }
 
-extern "C" {
-    f32 default_path_heighttol = 0.2f;
-    u8 default_activate_difficulty = AI_DEFAULT_ACTIVATE_DIFFICULTY;
-
-}
-
 // The special-route list reserves the first ten ids for suit characters.  The
 // remaining ids enumerate the current story list while omitting variants that
 // are represented by those dedicated routes.
 static const char *skip_chars[] = {"Batman", "Robin", "Glide_Pack", NULL};
 
-f32 draw_attention_distance = 2.0f;
-NUVEC testdrawpos = {-0.7f, 0.5f, 1.0f};
 extern "C" i32 party_under_cover;
 
 i32 party_cant_be_under_cover = 0;
@@ -194,7 +189,6 @@ i32 chain_tolerance;
 f32 fakeanimframe[1];
 f32 fakeanimendframe[1];
 
-f32 alert_time = 10.0f;
 
 struct nuhspecial_s;
 struct nuvec_s;

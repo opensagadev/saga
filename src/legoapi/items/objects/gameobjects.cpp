@@ -193,7 +193,7 @@ GameObject_s *player_tag_from;
 f32 player_tag_timer;
 i32 do_player_tag;
 
-f32 AIFireIntervalMul = 1.0f;
+extern f32 AIFireIntervalMul;
 NUVEC default_creature_shadow_dir = {-0.5f, -0.5f, 0.5f};
 f32 GhostLightMul = 1.0f;
 f32 GhostLightTargetMul = 1.0f;

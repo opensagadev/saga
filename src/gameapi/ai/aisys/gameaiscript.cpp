@@ -669,6 +669,10 @@ extern "C" {
     extern i16 id_BATTLEDROIDCOMMANDER, id_CLONEEP3, id_CLONEEP3SAND;
 }
 
+f32 idealgoalrange = 1.5f;
+f32 engagefiretime = 2.0f;
+f32 aitol = 0.5f;
+
 extern "C" {
     f32 direction_scale = 100.0f;
 }
@@ -679,21 +683,17 @@ extern "C" {
     f32 debug_condition;
 }
 
-f32 idealgoalrange = 1.5f;
-f32 engagefiretime = 2.0f;
-f32 aitol = 0.5f;
-
-NUVEC test_launch = {0.0f, 0.0f, 1.0f};
-
-f32 test_missile_scale = 8.0f;
-
-i32 guided_rotate_speed = 240000;
-
-f32 guided_start_time = 0.5f;
+f32 guided_speed = 30.0f;
 
 f32 guided_life = 8.0f;
 
-f32 guided_speed = 30.0f;
+f32 guided_start_time = 0.5f;
+
+i32 guided_rotate_speed = 240000;
+
+f32 test_missile_scale = 8.0f;
+
+NUVEC test_launch = {0.0f, 0.0f, 1.0f};
 
 static void *Condition_LocatorRangeInit(AISYS *sys, char *arg, AISCRIPT *) {
     return arg != NULL ? AIPathFindLocator(sys, arg) : NULL;

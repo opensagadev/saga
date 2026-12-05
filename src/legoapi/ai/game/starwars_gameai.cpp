@@ -115,7 +115,7 @@ MIDSPECIALMOVEFN starwars_midspecialmovefns[] = {
     StarWars_MidSpecialMove_BigJump,
 };
 
-f32 jump_stuck_time = 0.1f;
+extern f32 jump_stuck_time;
 
 struct GAMEMESSAGE_s;
 
