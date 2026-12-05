@@ -419,8 +419,11 @@ static void GizPanel_Draw(void *world_ptr, void *, float) {
     };
 
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
-    GIZPANELSYS_s *panel_sys;
-    if ((world == NULL || (panel_sys = world->giz_panel_sys) == NULL) || panel_sys->count == 0) {
+    if (world == NULL) {
+        return;
+    }
+    GIZPANELSYS_s *panel_sys = world->giz_panel_sys;
+    if (panel_sys == NULL || panel_sys->count == 0) {
         return;
     }
 
