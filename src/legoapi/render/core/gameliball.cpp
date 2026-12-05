@@ -12970,6 +12970,7 @@ i32 edbriFileSave(char *path) {
             NuGScnGetSpecial(&special, edbits_base_scene, edBridges[i].special_20);
             strncpy(name, NuSpecialGetName(&special), sizeof(name));
         }
+        name[sizeof(name) - 1] = '\0';
         EdFileWrite(name, sizeof(name));
         if (edBridges[i].special_24 == -1)
             name[0] = '\0';
@@ -12978,6 +12979,7 @@ i32 edbriFileSave(char *path) {
             NuGScnGetSpecial(&special, edbits_base_scene, edBridges[i].special_24);
             strncpy(name, NuSpecialGetName(&special), sizeof(name));
         }
+        name[sizeof(name) - 1] = '\0';
         EdFileWrite(name, sizeof(name));
         EdFileWriteFloat(edBridges[i].field_28);
         EdFileWriteFloat(edBridges[i].field_2c);
