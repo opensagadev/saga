@@ -39,7 +39,7 @@ void (*WorldInfo_InitLastFn)(WORLDINFO *) = NULL;
 // WORLDINFO drift is corrected.
 
 i32 PlayerID[2] = {-1, -1};
-APICHARACTERMODELLIST_s Area_StoryModelList[52];
+APICHARACTERMODELLIST_s Area_StoryModelList[49];
 BATARANG_s Batarang[8];
 u8 PlayerTorpedoCount[8];
 GizForceLOSState_s GizForceLOSInfo[2];

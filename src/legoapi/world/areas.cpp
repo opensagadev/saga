@@ -64,7 +64,7 @@ AREA_GLOBALS AreaGlobals = {};
 i32 Area_PlayerModelCount = 0;
 i32 Area_StoryModelCount = 0;
 i32 Area_FreePlayModelCount = 0;
-i16 Area_FreePlayModelList[104] = {0};
+i16 Area_FreePlayModelList[98] = {0};
 i32 Area_MissionModelCount = 0;
 APICHARACTERMODELLIST_s Area_MissionModelList[49] = {0};
 LEVELLOAD_s LevelLoad[12];

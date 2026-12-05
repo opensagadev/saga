@@ -2343,82 +2343,80 @@ void CutScenes_Update(WORLDINFO_s *world, i32 paused) {
             }
         }
     }
-    if (stop_index == -1) {
-        return;
-    }
-
-    CUTINFO *stop_cut = world->cutscene_sys->cuts[stop_index];
-    GameFog_Reset();
-    if (instNuGCutSceneIsFinished(static_cast<instNUGCUTSCENE_s *>(stop_cut->instance)) == 0) {
-        return;
-    }
-    FADETYPE fade_type;
-    if (NewLData == NULL || NewLData == WORLD->current_level || NewLData != HUB_LDATA) {
-        fade_type.type = FADE_TYPE_STILL_WIPE;
-        FadeSys.SetFade(fade_type, 0);
-    }
-    if (CutScene_StoppedFn != NULL) {
-        CutScene_StoppedFn(stop_cut);
-    }
-    for (i32 i = 0; i < 4; ++i) {
-        if (stop_cut->texture_animations[i].index != -1) {
-            texanimbits &= ~(1U << stop_cut->texture_animations[i].index);
+    if (stop_index != -1) {
+        CUTINFO *stop_cut = world->cutscene_sys->cuts[stop_index];
+        GameFog_Reset();
+        if (instNuGCutSceneIsFinished(static_cast<instNUGCUTSCENE_s *>(stop_cut->instance)) == 0) {
+            return;
         }
-    }
-
-    if (!(stop_cut->skip_level != -1)) {
-        CUTINFO *next = NewCutScene(NULL, world->cutscene_sys, stop_cut->next_cutscene, 0);
-        if (CutScenePlayer_Active() != 0 && next == NULL) {
-            NewLevelFromMenu(HUB_LDATA, -1, -1, 1);
-            hub_from_cutsceneplayer = 1;
-        } else if ((stop_cut->flags & 0x400) != 0) {
-            NewMode = 1;
-        } else if (stop_cut->door_name[0] != '\0') {
-            DOOR_s *door = Door_FindByName(world, stop_cut->door_name);
-            if (door != NULL) {
-                Door_GoThrough(world, door, 1);
-            }
-        } else if ((stop_cut->flags & 0x100) != 0) {
+        if (NewLData == NULL || NewLData == WORLD->current_level || NewLData != HUB_LDATA) {
             FADETYPE fade_type;
             fade_type.type = FADE_TYPE_STILL_WIPE;
             FadeSys.SetFade(fade_type, 0);
-            NeedScreenGrab(1);
-            FadeSys.SetStage(1);
-            GameAudio_PlaySfx(0x2d, NULL, 0, 0);
         }
-    } else {
-        NewLData = &LDataList[stop_cut->skip_level];
-        if (HUB_LDATA != NULL && NewLData == HUB_LDATA) {
-            if (CutScenePlayer_Active() != 0) {
+        if (CutScene_StoppedFn != NULL) {
+            CutScene_StoppedFn(stop_cut);
+        }
+        for (i32 i = 0; i < 4; ++i) {
+            if (stop_cut->texture_animations[i].index != -1) {
+                texanimbits &= ~(1U << stop_cut->texture_animations[i].index);
+            }
+        }
+
+        if (!(stop_cut->skip_level != -1)) {
+            CUTINFO *next = NewCutScene(NULL, world->cutscene_sys, stop_cut->next_cutscene, 0);
+            if (CutScenePlayer_Active() != 0 && next == NULL) {
                 NewLevelFromMenu(HUB_LDATA, -1, -1, 1);
                 hub_from_cutsceneplayer = 1;
-            } else if (WORLD->area != NULL && (WORLD->area->flags & 2) != 0) {
-                if (SuperStory != 0) {
-                    NewLData = STATUS_LDATA;
-                } else {
-                    NewLData = CREDITS_LDATA;
+            } else if ((stop_cut->flags & 0x400) != 0) {
+                NewMode = 1;
+            } else if (stop_cut->door_name[0] != '\0') {
+                DOOR_s *door = Door_FindByName(world, stop_cut->door_name);
+                if (door != NULL) {
+                    Door_GoThrough(world, door, 1);
                 }
+            } else if ((stop_cut->flags & 0x100) != 0) {
+                FADETYPE fade_type;
+                fade_type.type = FADE_TYPE_STILL_WIPE;
+                FadeSys.SetFade(fade_type, 0);
+                NeedScreenGrab(1);
+                FadeSys.SetStage(1);
+                GameAudio_PlaySfx(0x2d, NULL, 0, 0);
             }
-        } else if (CutScenePlayer_Active() != 0 &&
-                   ((NewLData->flags & (LEVEL_OUTRO | LEVEL_MIDTRO | LEVEL_INTRO)) == 0 &&
-                    ((stop_cut->end_flags & 2) == 0))) {
-            NewLevelFromMenu(HUB_LDATA, -1, -1, 1);
-            hub_from_cutsceneplayer = 1;
+        } else {
+            NewLData = &LDataList[stop_cut->skip_level];
+            if (HUB_LDATA != NULL && NewLData == HUB_LDATA) {
+                if (CutScenePlayer_Active() != 0) {
+                    NewLevelFromMenu(HUB_LDATA, -1, -1, 1);
+                    hub_from_cutsceneplayer = 1;
+                } else if (WORLD->area != NULL && (WORLD->area->flags & 2) != 0) {
+                    if (SuperStory != 0) {
+                        NewLData = STATUS_LDATA;
+                    } else {
+                        NewLData = CREDITS_LDATA;
+                    }
+                }
+            } else if (CutScenePlayer_Active() != 0 &&
+                       ((NewLData->flags & (LEVEL_OUTRO | LEVEL_MIDTRO | LEVEL_INTRO)) == 0 &&
+                        ((stop_cut->end_flags & 2) == 0))) {
+                NewLevelFromMenu(HUB_LDATA, -1, -1, 1);
+                hub_from_cutsceneplayer = 1;
+            }
+            if (waiting_for_level != -1) {
+                cut_waiting_for_new_level = 1;
+                PauseGameCut();
+                music_man.PauseTrack(TRACK_CLASS_CUTSCENE);
+                newlevel_resumecutaudio = 1;
+            }
         }
-        if (waiting_for_level != -1) {
-            cut_waiting_for_new_level = 1;
-            PauseGameCut();
-            music_man.PauseTrack(TRACK_CLASS_CUTSCENE);
-            newlevel_resumecutaudio = 1;
-        }
-    }
-    CUTNOFOG = 0;
+        CUTNOFOG = 0;
 
-    if (CutInstEndCount < 4) {
-        instNUGCUTSCENE_s *stop_instance = static_cast<instNUGCUTSCENE_s *>(stop_cut->instance);
-        CutInstEndStop = CutInstEndCount;
-        CutInstEnd[CutInstEndCount++] = stop_instance;
-        stop_instance->flags_88 |= 2;
+        if (CutInstEndCount < 4) {
+            instNUGCUTSCENE_s *stop_instance = static_cast<instNUGCUTSCENE_s *>(stop_cut->instance);
+            CutInstEndStop = CutInstEndCount;
+            CutInstEnd[CutInstEndCount++] = stop_instance;
+            stop_instance->flags_88 |= 2;
+        }
     }
 }
 
