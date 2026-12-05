@@ -132,18 +132,34 @@ class NuSoundEffect {
     }
 
   public:
-    virtual bool Initialise();
-    virtual void Shutdown();
-    virtual void Enable();
-    virtual void Disable();
+    virtual bool Initialise() {
+        return true;
+    }
+    virtual void Shutdown() {
+    }
+    virtual void Enable() {
+        this->enabled = true;
+    }
+    virtual void Disable() {
+        this->enabled = false;
+    }
     virtual ~NuSoundEffect();
-    virtual bool AttachVoice(NuSoundVoice *voice);
-    virtual void DetachVoice(NuSoundVoice *voice);
-    virtual void ProcessVoice(NuSoundVoice *voice, f32 frametime);
-    virtual bool AttachBus(NuSoundBus *bus);
-    virtual void DetachBus(NuSoundBus *bus);
-    virtual void ProcessBus(NuSoundBus *bus, f32 frametime);
-    virtual void Process(f32 frametime);
+    virtual bool AttachVoice(NuSoundVoice *) {
+        return true;
+    }
+    virtual void DetachVoice(NuSoundVoice *) {
+    }
+    virtual void ProcessVoice(NuSoundVoice *, f32) {
+    }
+    virtual bool AttachBus(NuSoundBus *) {
+        return false;
+    }
+    virtual void DetachBus(NuSoundBus *) {
+    }
+    virtual void ProcessBus(NuSoundBus *, f32) {
+    }
+    virtual void Process(f32) {
+    }
 };
 
 DECOMP_ASSERT(sizeof(NuSoundEffect) == 0x44, "NuSoundEffect size");
@@ -254,8 +270,10 @@ class NuSoundEffectAttenuation : public NuSoundEffect {
     }
     ~NuSoundEffectAttenuation() override {
     }
-    bool AttachBus(NuSoundBus *bus) override;
-    void ProcessVoice(NuSoundVoice *voice, f32 frametime) override;
+    bool AttachBus(NuSoundBus *) override {
+        return true;
+    }
+    inline void ProcessVoice(NuSoundVoice *voice, f32 frametime) override;
 };
 
 class NuSoundEffectPitch : public NuSoundEffect {
@@ -296,7 +314,7 @@ class NuSoundEffectRepeat : public NuSoundEffect {
     }
     ~NuSoundEffectRepeat() override {
     }
-    void ProcessVoice(NuSoundVoice *voice, f32 frametime) override;
+    inline void ProcessVoice(NuSoundVoice *voice, f32 frametime) override;
 };
 
 class NuSoundEffectDoppler : public NuSoundEffect {
@@ -595,12 +613,20 @@ class NuSoundSystem {
     virtual NuSoundBus *CreateBus(const char *name, bool is_master);
     virtual NuSoundBus *GetBus(const char *name);
     virtual void ReleaseBus(NuSoundBus *);
-    virtual bool IsUserPlayingMusic();
-    virtual void PauseUserMusic();
-    virtual void ResumeUserMusic();
-    virtual bool TitleHasUserMusicControl();
-    virtual void OnEnterSystemMenu();
-    virtual void OnExitSystemMenu();
+    virtual bool IsUserPlayingMusic() {
+        return false;
+    }
+    virtual void PauseUserMusic() {
+    }
+    virtual void ResumeUserMusic() {
+    }
+    virtual bool TitleHasUserMusicControl() {
+        return true;
+    }
+    virtual void OnEnterSystemMenu() {
+    }
+    virtual void OnExitSystemMenu() {
+    }
     virtual bool InitAudioDevice() = 0;
     virtual void ShutdownAudioDevice() = 0;
     virtual void UpdateAudioDevice() = 0;

@@ -1124,68 +1124,6 @@ NuSoundSystem::~NuSoundSystem() {
     s_staticInstance = NULL;
 }
 
-bool NuSoundEffect::Initialise() {
-    return true;
-}
-
-void NuSoundEffect::Shutdown() {
-}
-
-void NuSoundEffect::Enable() {
-    this->enabled = true;
-}
-
-void NuSoundEffect::Disable() {
-    this->enabled = false;
-}
-
-bool NuSoundEffect::AttachVoice(NuSoundVoice *) {
-    return true;
-}
-
-void NuSoundEffect::DetachVoice(NuSoundVoice *) {
-}
-
-void NuSoundEffect::ProcessVoice(NuSoundVoice *, f32) {
-}
-
-bool NuSoundEffect::AttachBus(NuSoundBus *) {
-    return false;
-}
-
-void NuSoundEffect::DetachBus(NuSoundBus *) {
-}
-
-void NuSoundEffect::ProcessBus(NuSoundBus *, f32) {
-}
-
-void NuSoundEffect::Process(f32) {
-}
-
-bool NuSoundSystem::IsUserPlayingMusic() {
-    return false;
-}
-
-void NuSoundSystem::PauseUserMusic() {
-}
-
-void NuSoundSystem::ResumeUserMusic() {
-}
-
-bool NuSoundSystem::TitleHasUserMusicControl() {
-    return true;
-}
-
-void NuSoundSystem::OnEnterSystemMenu() {
-}
-
-void NuSoundSystem::OnExitSystemMenu() {
-}
-
-bool NuSoundEffectAttenuation::AttachBus(NuSoundBus *) {
-    return true;
-}
-
 void NuSoundEffectRepeat::ProcessVoice(NuSoundVoice *voice, f32 frametime) {
     if (voice->GetState() == NuSoundVoice::PLAYSTATE_STOPPED) {
         if (armed && repeat_count != 0) {
