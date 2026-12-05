@@ -3577,6 +3577,35 @@ static EDANTINODE_s *CreateAntinode(nuvec_s *position) {
     return node;
 }
 
+// Takes a node from the free list and appends it to the path at the given position.
+static EDAIPATHNODE_s *CreateAIPathNode(EDAIPATH_s *path, nuvec_s *position) {
+    EDAIPATHNODE_s *node = NULL;
+    if (path->node_count <= 253) {
+        node = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetHead(&aieditor->free_path_nodes));
+        if (node) {
+            NuLinkedListRemove(&aieditor->free_path_nodes, &node->link);
+            NuLinkedListAppend(&path->nodes, &node->link);
+            ++path->node_count;
+            node->position = *position;
+            node->radius = default_path_node_radius;
+            node->upper_height = default_path_heighttol;
+            node->lower_height = -default_path_heighttol;
+        }
+    }
+    return node;
+}
+
+// Takes a path from the free list, appends it to the editor's paths and names it.
+static EDAIPATH_s *CreateAIPath(const char *name) {
+    EDAIPATH_s *path = (EDAIPATH_s *)NuLinkedListGetHead(&aieditor->free_paths);
+    if (path != nullptr) {
+        NuLinkedListRemove(&aieditor->free_paths, &path->link);
+        NuLinkedListAppend(&aieditor->paths, &path->link);
+        strcpy(path->name, name);
+    }
+    return path;
+}
+
 void antinodeEditor_Enter() {
     memset(&aieditor->antinode_list, 0, sizeof(NULISTHDR));
     for (i32 i = 0; i < 128; ++i)
@@ -5159,6 +5188,28 @@ static eduimenu_s *antinodeEditor_OptionsMenu() {
     return menu;
 }
 
+// Turns the selected antinode clockwise, or shrinks it when it is circular.
+static void antinodeEditor_TurnSelectedRight(u32 pressed) {
+    EDANTINODE_s *selected = antinode_selected();
+    if (selected->type != 0) {
+        aieditorsettings.area_rotation = selected->flags;
+        if (pressed & 0x2000)
+            antinode_rotation_repeat() = 20;
+        else
+            antinode_rotation_repeat() += 20;
+        if (antinode_rotation_repeat() > 600)
+            antinode_rotation_repeat() = 600;
+        aieditorsettings.area_rotation = NuAngSub(aieditorsettings.area_rotation, antinode_rotation_repeat());
+        if (antinodeEditor_SelectedIsNearest())
+            antinode_selected()->flags = aieditorsettings.area_rotation;
+        antinodeEditor_AntinodeMoved(antinode_selected());
+    } else {
+        selected->radius *= 0.99f;
+        if (selected->radius < 0.05f)
+            selected->radius = 0.05f;
+    }
+}
+
 eduimenu_s *antinodeEditor_Process(nupad_s *pad) {
     u32 pressed = pad->digital_buttons_pressed;
     if (pressed & 0x80)
@@ -5293,24 +5344,7 @@ eduimenu_s *antinodeEditor_Process(nupad_s *pad) {
         }
     } else if (pad->digital_buttons & 0x8000) {
         if (antinodeEditor_SelectedIsNearest()) {
-            EDANTINODE_s *selected = antinode_selected();
-            if (selected->type != 0) {
-                aieditorsettings.area_rotation = selected->flags;
-                if (pressed & 0x2000)
-                    antinode_rotation_repeat() = 20;
-                else
-                    antinode_rotation_repeat() += 20;
-                if (antinode_rotation_repeat() > 600)
-                    antinode_rotation_repeat() = 600;
-                aieditorsettings.area_rotation = NuAngSub(aieditorsettings.area_rotation, antinode_rotation_repeat());
-                if (antinodeEditor_SelectedIsNearest())
-                    antinode_selected()->flags = aieditorsettings.area_rotation;
-                antinodeEditor_AntinodeMoved(antinode_selected());
-            } else {
-                selected->radius *= 0.99f;
-                if (selected->radius < 0.05f)
-                    selected->radius = 0.05f;
-            }
+            antinodeEditor_TurnSelectedRight(pressed);
         }
     } else if (pad->digital_buttons & 0x2000) {
         if (antinodeEditor_SelectedIsNearest()) {
@@ -14552,13 +14586,10 @@ void pathEditor_Enter(void) {
             i32 node_storage_start = 0;
             for (i32 path_index = 0; path_index < aieditor->cached_path_system->path_count; ++path_index) {
                 AIPATH_s *runtime_path = aieditor->cached_path_system->paths[path_index];
-                EDAIPATH_s *path = (EDAIPATH_s *)NuLinkedListGetHead(&aieditor->free_paths);
+                EDAIPATH_s *path = CreateAIPath(runtime_path->name);
                 if (path == nullptr) {
                     break;
                 }
-                NuLinkedListRemove(&aieditor->free_paths, &path->link);
-                NuLinkedListAppend(&aieditor->paths, &path->link);
-                strcpy(path->name, runtime_path->name);
                 if (NuStrICmp(path->name, "LevelPath") == 0) {
                     path->flags |= 1;
                 }
@@ -14574,18 +14605,11 @@ void pathEditor_Enter(void) {
                     continue;
                 for (i32 node_index = 0; node_index < runtime_path->node_count; ++node_index) {
                     AIPATHNODE_s *source = &runtime_path->nodes[node_index];
-                    if (path->node_count >= 254) {
-                        continue;
-                    }
-                    EDAIPATHNODE_s *node = (EDAIPATHNODE_s *)NuLinkedListGetHead(&aieditor->free_path_nodes);
+                    EDAIPATHNODE_s *node = CreateAIPathNode(path, &source->position);
                     if (node == nullptr) {
                         continue;
                     }
-                    NuLinkedListRemove(&aieditor->free_path_nodes, &node->link);
-                    NuLinkedListAppend(&path->nodes, &node->link);
-                    ++path->node_count;
                     f32 source_height = source->position.y;
-                    node->position = source->position;
                     node->radius = source->radius;
                     node->lower_height = source->min_height - source_height;
                     node->upper_height = source->max_height - source_height;
@@ -14656,11 +14680,8 @@ void pathEditor_Enter(void) {
         }
     }
     if (runtime_system == nullptr) {
-        EDAIPATH_s *path = (EDAIPATH_s *)NuLinkedListGetHead(&aieditor->free_paths);
+        EDAIPATH_s *path = CreateAIPath("LevelPath");
         if (path != nullptr) {
-            NuLinkedListRemove(&aieditor->free_paths, &path->link);
-            NuLinkedListAppend(&aieditor->paths, &path->link);
-            strcpy(path->name, "LevelPath");
             path->flags |= 1;
         }
     }
@@ -17115,6 +17136,23 @@ static eduimenu_s *pathEditor_OptionsMenu() {
 
 }
 
+// Gives the current node the previous node's settings and connects the two; drops the new node if that fails.
+static void pathEditor_LinkToPrevious(EDAIPATHNODE_s *previous) {
+    EDAIPATH_s *path = aieditor->current_path;
+    EDAIPATHNODE_s *node = path->current_node;
+    if (node) {
+        node->radius = previous->radius;
+        node->upper_height = previous->upper_height;
+        node->lower_height = previous->lower_height;
+        bool connected = pathEditor_ConnectNodes(node, previous);
+        if (!connected) {
+            DestroyAIPathNode(node, path);
+            aieditor->current_path->current_node = previous;
+        }
+    } else
+        aieditor->current_path->current_node = previous;
+}
+
 eduimenu_s *pathEditor_Process(nupad_s *pad) {
     NUVEC delta;
     if (pad->digital_buttons_pressed & 0x80)
@@ -17130,34 +17168,10 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
             EDAIPATHNODE_s *nearest = path->nearest_node;
             if (!nearest) {
                 if (pad->digital_buttons_pressed & 0x40) {
-                    EDAIPATHNODE_s *node = NULL;
-                    if (path->node_count <= 253) {
-                        node = reinterpret_cast<EDAIPATHNODE_s *>(NuLinkedListGetHead(&aieditor->free_path_nodes));
-                        if (node) {
-                            NuLinkedListRemove(&aieditor->free_path_nodes, &node->link);
-                            NuLinkedListAppend(&path->nodes, &node->link);
-                            ++path->node_count;
-                            node->position = aieditor->camera_position;
-                            node->radius = default_path_node_radius;
-                            node->upper_height = default_path_heighttol;
-                            node->lower_height = -default_path_heighttol;
-                        }
-                    }
+                    EDAIPATHNODE_s *node = CreateAIPathNode(path, &aieditor->camera_position);
                     path->current_node = node;
                     if (previous) {
-                        path = aieditor->current_path;
-                        node = path->current_node;
-                        if (node) {
-                            node->radius = previous->radius;
-                            node->upper_height = previous->upper_height;
-                            node->lower_height = previous->lower_height;
-                            bool connected = pathEditor_ConnectNodes(node, previous);
-                            if (!connected) {
-                                DestroyAIPathNode(node, path);
-                                aieditor->current_path->current_node = previous;
-                            }
-                        } else
-                            aieditor->current_path->current_node = previous;
+                        pathEditor_LinkToPrevious(previous);
                     }
                 }
             } else if (pad->digital_buttons_pressed & 0x40) {
@@ -17324,8 +17338,8 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
             path = aieditor->current_path;
             if (path->current_node)
                 path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
-                    direction <= 0 ? NuLinkedListGetPrev(&path->nodes, &path->current_node->link)
-                                   : NuLinkedListGetNext(&path->nodes, &path->current_node->link));
+                    direction > 0 ? NuLinkedListGetNext(&path->nodes, &path->current_node->link)
+                                  : NuLinkedListGetPrev(&path->nodes, &path->current_node->link));
             path = aieditor->current_path;
             if (!path->current_node)
                 path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
