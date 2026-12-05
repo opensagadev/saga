@@ -3869,11 +3869,15 @@ void NuPostFilterGen::blur7x7Loopback(nueffecttex_s *source, i32 source_lod, nue
 }
 
 void NuMainFilterGen::preprocessDofMotionBlur(nueffecttex_s *) {
-    i32 selection = 1;
+    nushaderprogram_s *program;
     if (dof_enabled != 0) {
-        selection = dof_bias != 1 ? (motion_blur_enabled ? 2 : 0) : (motion_blur_enabled ? 4 : 3);
+        if (dof_bias != 1)
+            program = motion_blur_enabled ? programs[2] : programs[0];
+        else
+            program = motion_blur_enabled ? programs[4] : programs[3];
+    } else {
+        program = programs[1];
     }
-    nushaderprogram_s *program = programs[selection];
     PostBindProgram(program);
     if (dof_enabled) {
         f32 fov, aspect, near_z, far_z;
