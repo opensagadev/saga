@@ -118,8 +118,6 @@ ORIGINAL_LINK_ORDER = [
     "nu2api/nucore/NuVirtualTouchDevice.cpp",
     "nu2api/nucore/android/bgproc_android.cpp",
     "nu2api/nucore/nuonline_android.cpp",
-    "nu2api/nufile/android/nufile_android.cpp",
-    "nu2api/nufile/nufile.c",
     "nu2api/nufile/nufile_android.cpp",
     "nu2api/nuandroid/NuPhoneOSMessage.cpp",
     "nu2api/nucore/NuInputManager.cpp",

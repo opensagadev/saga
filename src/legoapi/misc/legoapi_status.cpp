@@ -87,16 +87,6 @@
 #include "nu2api/numath/nuvu0.h"
 
 extern "C" {
-    i32 DEVCDDVDROM_Interrogate(NUFILE_DEVICE *device) {
-        device->status = 1;
-        return 1;
-    }
-
-    i32 DEVMEMORYCARD_Interrogate(NUFILE_DEVICE *device) {
-        device->status = 1;
-        return 1;
-    }
-
     void DebugLog(void) {
     }
 } // extern "C"
