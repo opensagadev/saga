@@ -615,7 +615,6 @@ char *TexAnimList_LSW[32] = {
     (char *)"sebulbaspod",    (char *)"sidious",       (char *)"crowd",       NULL,
 };
 
-APICHARACTERMODELLIST_s PermModelList[] = {{-1, 0}};
 
 i32 LevelChangesInArea = 0;
 NUMTL *lightningmat;

@@ -136,7 +136,7 @@
 #include "legoapi/lib/camera.h"
 #include "legoapi/misc/utilities.h"
 
-i32 draw_para = 1;
+extern i32 draw_para;
 
 // These rotations are also used by the shop translation unit. Keep them local
 // so the compiler can inline the matrix arithmetic at each call site.
@@ -228,9 +228,6 @@ extern "C" VARIPTR characterbuffer_ptr;
 extern "C" VARIPTR characterbuffer_end;
 extern "C" i32 waiting_for_character;
 
-extern "C" {
-    i32 hub_character_ready = -1;
-}
 
 static u32 LayerBit(const u8 *layer) {
     return 1u << *layer;
@@ -242,7 +239,7 @@ f32 WaitingForCharacterTime = 0;
 extern i32 NOTERRAINSTOP;
 extern "C" i16 id_SNAKE;
 
-i32 testshadowfix = 1;
+extern i32 testshadowfix;
 
 namespace {
 #include "legoapi/render/core/terrain_types.h"
@@ -268,9 +265,10 @@ namespace {
 
 // Character id slots, resolved by name through CharFixUp when the character
 // table loads.
+i32 PLAYERHITPOINTS_2HEARTSIN1 = 1;
+i16 id_DEFAULTCHARACTER[2] = {-1, -1};
+
 extern "C" {
-    i16 id_WEIRDO1 = -1;
-    i16 id_WEIRDO2 = -1;
     i16 id_BATMAN = -1;
     i16 id_ROBIN = -1;
     i16 id_HENCHMAN = -1;
@@ -328,15 +326,15 @@ extern "C" {
     i16 id_WAMPA = -1;
     i16 id_HANINCARBONITE = -1;
     i16 id_YODA = -1;
-    i16 id_C3PO = -1;
-    i16 id_TC14 = -1;
     i16 id_YODAGHOST = -1;
     i16 id_MOSEISLEYCITIZEN = -1;
     i16 id_CANTINAALIEN = -1;
     i16 id_CLOUDCITYCITIZEN = -1;
     i16 id_GEONOSIAN = -1;
-    i16 id_BOB = -1;
     i16 id_WATTO = -1;
+    i16 id_WEIRDO1 = -1;
+    i16 id_WEIRDO2 = -1;
+    i16 id_CHEWBACCA = -1;
     i16 id_WOOKIEE = -1;
     i16 id_ATST = -1;
     i16 id_ATST_LOWRES = -1;
@@ -344,17 +342,16 @@ extern "C" {
     i16 id_DROIDEKA = -1;
     i16 id_SUPERBATTLEDROID = -1;
     i16 id_BOBAFETT = -1;
+    i16 id_4LOM = -1;
     i16 id_TRAININGREMOTE = -1;
     i16 id_ATAT = -1;
     i16 id_SERVICECAR = -1;
     i16 id_DRAGBOMB = -1;
     i16 id_CLONEWALKER = -1;
-    i16 id_WICKET = -1;
     i16 id_EWOK = -1;
+    i16 id_WICKET = -1;
     i16 id_CATAPULT = -1;
     i16 id_BASKETCANNON = -1;
-    i16 id_R2D2 = -1;
-    i16 id_R2Q5 = -1;
     i16 id_BANTHA = -1;
     i16 id_BOMARRMONK = -1;
     i16 id_DEWBACK = -1;
@@ -363,10 +360,9 @@ extern "C" {
     i16 id_SPEEDERBIKE = -1;
     i16 id_HEAVYREPEATINGCANNON = -1;
     i16 id_BIGGUN = -1;
-    i16 id_4LOM = -1;
     i16 id_TROOPERCANNON = -1;
-    i16 id_MOSCANNON = -1;
     i16 id_CANNON = -1;
+    i16 id_MOSCANNON = -1;
     i16 id_JABBA = -1;
     i16 id_BOSSNASS = -1;
     i16 id_SLAVE1 = -1;
@@ -377,6 +373,7 @@ extern "C" {
     i16 id_TIEFIGHTER = -1;
     i16 id_GRABCONTROL = -1;
     i16 id_GRABR2CONTROL = -1;
+    i16 id_JAWA = -1;
     i16 id_GRABMACHINE = -1;
     i16 id_GRABMAGNET = -1;
     i16 id_ROBOTBASE = -1;
@@ -400,6 +397,7 @@ extern "C" {
     i16 id_OBIWANKENOBIJEDIMASTER = -1;
     i16 id_SHAAKTI = -1;
     i16 id_LUMINARA = -1;
+    i16 id_BOB = -1;
     i16 id_JANGOFETT = -1;
     i16 id_JEDISTARFIGHTERYELLOWEP3 = -1;
     i16 id_JEDISTARFIGHTERREDEP3 = -1;
@@ -414,6 +412,8 @@ extern "C" {
     i16 id_COUNTDOOKU = -1;
     i16 id_PALPATINE = -1;
     i16 id_KITFISTO = -1;
+    i16 id_R2D2 = -1;
+    i16 id_R2Q5 = -1;
     i16 id_XWING = -1;
     i16 id_ROYALGUARD = -1;
     i16 id_SNOWSPEEDER = -1;
@@ -428,7 +428,8 @@ extern "C" {
     i16 id_IMPERIALOFFICER = -1;
     i16 id_GRANDMOFFTARKIN = -1;
     i16 id_GONKDROID = -1;
-    i16 id_JAWA = -1;
+    i16 id_C3PO = -1;
+    i16 id_TC14 = -1;
     i16 id_MOONCAR = -1;
     i16 id_MAPCAR = -1;
     i16 id_WOOKIEFLYER = -1;
@@ -455,19 +456,19 @@ extern "C" {
     i16 id_NABOOSTARFIGHTERLIME = -1;
     i16 id_FLASHSPEEDER = -1;
     i16 id_SKELETON = -1;
+    i16 id_MINIDROIDEKA = -1;
     i16 id_MINIXWING = -1;
     i16 id_MINIYWING = -1;
     i16 id_MINITIEINTERCEPTOR = -1;
     i16 id_MINITIEBOMBER = -1;
-    i16 id_MINIATAT = -1;
     i16 id_MINISTARDESTROYER = -1;
+    i16 id_MINIATAT = -1;
     i16 id_MINIROYALSTARSHIP = -1;
     i16 id_MINIIMPERIALSHUTTLE = -1;
     i16 id_MINIMILLENNIUMFALCON = -1;
     i16 id_MINIATST = -1;
     i16 id_MINIATTE = -1;
     i16 id_MINISLAVE1 = -1;
-    i16 id_MINIDROIDEKA = -1;
     i16 id_MINITIEFIGHTER = -1;
     i16 id_MINITIEADVANCED = -1;
     i16 id_MINISITHINFILTRATOR = -1;
@@ -712,6 +713,51 @@ extern "C" {
     };
 }
 
+// Retail data @0x617200: common animations shared by the old and new characters.
+ANIMREDIRECT AnimRedirectList_LSW[] = {
+    {const_cast<char *>("ride_bantha_new_blasterchar"), 112, {0, 0}},
+    {const_cast<char *>("ride_bantha_new_jedichar"), 112, {0, 0}},
+    {const_cast<char *>("ride_bantha_old_blasterchar"), 112, {0, 0}},
+    {const_cast<char *>("ride_bantha_old_jedichar"), 112, {0, 0}},
+    {const_cast<char *>("ride_dewback_new_blasterchar"), 131, {0, 0}},
+    {const_cast<char *>("ride_dewback_new_jedichar"), 131, {0, 0}},
+    {const_cast<char *>("ride_dewback_old_blasterchar"), 131, {0, 0}},
+    {const_cast<char *>("ride_dewback_old_jedichar"), 131, {0, 0}},
+    {const_cast<char *>("ride_landspeeder_new_blasterchar"), 132, {0, 0}},
+    {const_cast<char *>("ride_landspeeder_new_jedichar"), 132, {0, 0}},
+    {const_cast<char *>("ride_landspeeder_old_blasterchar"), 132, {0, 0}},
+    {const_cast<char *>("ride_landspeeder_old_jedichar"), 132, {0, 0}},
+    {const_cast<char *>("ride_tauntaun_new_blasterchar"), 134, {0, 0}},
+    {const_cast<char *>("ride_tauntaun_new_jedichar"), 134, {0, 0}},
+    {const_cast<char *>("ride_tauntaun_old_blasterchar"), 134, {0, 0}},
+    {const_cast<char *>("ride_tauntaun_old_jedichar"), 134, {0, 0}},
+    {const_cast<char *>("ride_speederbike_new_blasterchar"), 192, {0, 0}},
+    {const_cast<char *>("ride_speederbike_new_jedichar"), 192, {0, 0}},
+    {const_cast<char *>("ride_speederbike_old_blasterchar"), 192, {0, 0}},
+    {const_cast<char *>("ride_speederbike_old_jedichar"), 192, {0, 0}},
+    {const_cast<char *>("ride_hrc_new_blasterchar"), 193, {0, 0}},
+    {const_cast<char *>("ride_hrc_new_jedichar"), 193, {0, 0}},
+    {const_cast<char *>("ride_hrc_old_blasterchar"), 193, {0, 0}},
+    {const_cast<char *>("ride_hrc_old_jedichar"), 193, {0, 0}},
+    {const_cast<char *>("throw_new_blasterchar"), 101, {0, 0}},
+    {const_cast<char *>("throw_new_jedichar"), 101, {0, 0}},
+    {const_cast<char *>("throw_old_blasterchar"), 101, {0, 0}},
+    {const_cast<char *>("throw_old_jedichar"), 101, {0, 0}},
+    {const_cast<char *>("ride_generic_new_blasterchar"), 108, {0, 0}},
+    {const_cast<char *>("ride_generic_new_jedichar"), 108, {0, 0}},
+    {const_cast<char *>("ride_generic_old_blasterchar"), 108, {0, 0}},
+    {const_cast<char *>("ride_generic_old_jedichar"), 108, {0, 0}},
+    {const_cast<char *>("splat_new_blasterchar"), 133, {0, 0}},
+    {const_cast<char *>("splat_new_jedichar"), 133, {0, 0}},
+    {const_cast<char *>("splat_old_blasterchar"), 133, {0, 0}},
+    {const_cast<char *>("splat_old_jedichar"), 133, {0, 0}},
+    {const_cast<char *>("ride_tcannon_new_blasterchar"), 194, {0, 0}},
+    {const_cast<char *>("ride_tcannon_new_jedichar"), 194, {0, 0}},
+    {const_cast<char *>("ride_tcannon_old_blasterchar"), 194, {0, 0}},
+    {const_cast<char *>("ride_tcannon_old_jedichar"), 194, {0, 0}},
+    {NULL, 0, {0, 0}},
+};
+
 CHARCATEGORY LSW_CharCategory[10] = {
     {{"Jedi"}, 0x8, 0},
     {{"JediBaddie"}, 0xc, 0},
@@ -777,12 +823,20 @@ extern MechWeakPtr<MechObjectInterface, 4> lungeTarget;
 
 extern EXTRAACTIONDATA_s ExtraActionData[33];
 
-float spline_xoffset_speed_roll = 16384.0f;
-float spline_xoffset_speed_seek = 4.0f;
-float spline_seek_ang = 10.0f;
+APICHARACTERMODELLIST_s PermModelList[] = {{-1, 0}};
+i32 VehicleBonusPlayerList = -1;
+f32 default_mover_extra = 0.05f;
+i32 anakin_rotx = 0x666;
+i32 anakin_roty = 0x666;
 float spline_seek_pos = 10.0f;
+float spline_seek_ang = 10.0f;
+float spline_xoffset_speed_seek = 4.0f;
+float spline_xoffset_speed_roll = 16384.0f;
+i32 testshadowfix = 1;
+i32 draw_para = 1;
 
 i32 waiting_for_character = -1;
+i32 hub_character_ready = -1;
 
 extern i16 id_BUZZDROID;
 extern i16 id_NAFFDROID1, id_NAFFDROID2, id_NAFFDROID4, id_MOUSEDROID;

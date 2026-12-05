@@ -249,50 +249,7 @@ CHARPIVOT CharPivot_Batman;
 SUPEROPTIONS_s SuperOptions = {};
 static CUTSCENESYS CutSceneSys_LSW = {0x5b, 0x5c, 0xe7, 2};
 
-// Retail data @0x617200: common animations shared by the old and new characters.
-ANIMREDIRECT AnimRedirectList_LSW[] = {
-    {const_cast<char *>("ride_bantha_new_blasterchar"), 112, {0, 0}},
-    {const_cast<char *>("ride_bantha_new_jedichar"), 112, {0, 0}},
-    {const_cast<char *>("ride_bantha_old_blasterchar"), 112, {0, 0}},
-    {const_cast<char *>("ride_bantha_old_jedichar"), 112, {0, 0}},
-    {const_cast<char *>("ride_dewback_new_blasterchar"), 131, {0, 0}},
-    {const_cast<char *>("ride_dewback_new_jedichar"), 131, {0, 0}},
-    {const_cast<char *>("ride_dewback_old_blasterchar"), 131, {0, 0}},
-    {const_cast<char *>("ride_dewback_old_jedichar"), 131, {0, 0}},
-    {const_cast<char *>("ride_landspeeder_new_blasterchar"), 132, {0, 0}},
-    {const_cast<char *>("ride_landspeeder_new_jedichar"), 132, {0, 0}},
-    {const_cast<char *>("ride_landspeeder_old_blasterchar"), 132, {0, 0}},
-    {const_cast<char *>("ride_landspeeder_old_jedichar"), 132, {0, 0}},
-    {const_cast<char *>("ride_tauntaun_new_blasterchar"), 134, {0, 0}},
-    {const_cast<char *>("ride_tauntaun_new_jedichar"), 134, {0, 0}},
-    {const_cast<char *>("ride_tauntaun_old_blasterchar"), 134, {0, 0}},
-    {const_cast<char *>("ride_tauntaun_old_jedichar"), 134, {0, 0}},
-    {const_cast<char *>("ride_speederbike_new_blasterchar"), 192, {0, 0}},
-    {const_cast<char *>("ride_speederbike_new_jedichar"), 192, {0, 0}},
-    {const_cast<char *>("ride_speederbike_old_blasterchar"), 192, {0, 0}},
-    {const_cast<char *>("ride_speederbike_old_jedichar"), 192, {0, 0}},
-    {const_cast<char *>("ride_hrc_new_blasterchar"), 193, {0, 0}},
-    {const_cast<char *>("ride_hrc_new_jedichar"), 193, {0, 0}},
-    {const_cast<char *>("ride_hrc_old_blasterchar"), 193, {0, 0}},
-    {const_cast<char *>("ride_hrc_old_jedichar"), 193, {0, 0}},
-    {const_cast<char *>("throw_new_blasterchar"), 101, {0, 0}},
-    {const_cast<char *>("throw_new_jedichar"), 101, {0, 0}},
-    {const_cast<char *>("throw_old_blasterchar"), 101, {0, 0}},
-    {const_cast<char *>("throw_old_jedichar"), 101, {0, 0}},
-    {const_cast<char *>("ride_generic_new_blasterchar"), 108, {0, 0}},
-    {const_cast<char *>("ride_generic_new_jedichar"), 108, {0, 0}},
-    {const_cast<char *>("ride_generic_old_blasterchar"), 108, {0, 0}},
-    {const_cast<char *>("ride_generic_old_jedichar"), 108, {0, 0}},
-    {const_cast<char *>("splat_new_blasterchar"), 133, {0, 0}},
-    {const_cast<char *>("splat_new_jedichar"), 133, {0, 0}},
-    {const_cast<char *>("splat_old_blasterchar"), 133, {0, 0}},
-    {const_cast<char *>("splat_old_jedichar"), 133, {0, 0}},
-    {const_cast<char *>("ride_tcannon_new_blasterchar"), 194, {0, 0}},
-    {const_cast<char *>("ride_tcannon_new_jedichar"), 194, {0, 0}},
-    {const_cast<char *>("ride_tcannon_old_blasterchar"), 194, {0, 0}},
-    {const_cast<char *>("ride_tcannon_old_jedichar"), 194, {0, 0}},
-    {NULL, 0, {0, 0}},
-};
+extern ANIMREDIRECT AnimRedirectList_LSW[];
 
 extern "C" i16 id_GAMORREANGUARD;
 
@@ -372,7 +329,6 @@ struct APIOBJECT_s;
 
 extern "C" {
 extern i16 id_GAMORREANGUARD;
-    i16 id_CHEWBACCA = -1;
 
 }
 
@@ -794,8 +750,6 @@ NUFPCOMJMP LevelConfigKeywords_BeforeLoad[] = {
     {NULL, NULL},
 };
 
-i32 PLAYERHITPOINTS_2HEARTSIN1 = 1;
-i16 id_DEFAULTCHARACTER[2] = {-1, -1};
 
 u16 MakeSaveHash(void) {
     return Game.completion;

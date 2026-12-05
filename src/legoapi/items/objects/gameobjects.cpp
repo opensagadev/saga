@@ -218,10 +218,6 @@ extern "C" {
     extern i16 id_TROOPERCANNON;
 }
 
-i32 VehicleBonusPlayerList = -1;
-f32 default_mover_extra = 0.05f;
-i32 anakin_rotx = 0x666;
-i32 anakin_roty = 0x666;
 
 extern "C" i16 id_LANDSPEEDER;
 extern i32 LevFlag[4];
