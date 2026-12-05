@@ -3,11 +3,8 @@
 
 // Startup / permanent-data loading.
 //
-// This TU owns the permanent arena bootstrap and the loading-screen frame
-// loop.  It corresponds to the original `startup` module:
+// This TU owns the permanent-data load and the loading-screen frame loop.  It corresponds to the original `startup` module:
 //
-//   StartPerm  0x470db0  — reset the permanent bump pointer to the super-buffer base.
-//   EndPerm    0x470de0  — no-op tail (kept for link compatibility).
 //   LoadPerm   0x1bf310  — public entry: chooses the background vs synchronous path.
 //   LoadPermData (file-static) 0x1bebd0 — runs on the bg thread (or inline) and
 //               actually carves the permanent arena: fonts, strings, music, SFX,
@@ -166,41 +163,6 @@ namespace {
 static i32 legal_tid;      // texture id of the loaded legal screen
 static i32 loadlegal_done; // legal texture already attempted
 static NUMTL *legal_mtl;   // material wrapping the legal texture
-
-// ---------------------------------------------------------------------------
-// Public permutations — thin wrappers that set up the arena.
-// ---------------------------------------------------------------------------
-
-void StartPerm(void) {
-    permbuffer_ptr.addr = permbuffer_base.addr;
-    permbuffer_end.addr = superbuffer_end.addr;
-}
-
-// libTTapp.so 0x470de0: close the permbuffer, carve out the character
-// buffer, and split the remaining superbuffer in half between the two world
-// bump buffers. This is what gives each WORLDINFO its buffer_start /
-// giz_buffer / buffer_end cursors that WorldInfo_Reset restores.
-void EndPerm(void) {
-    usize aligned = ALIGN(permbuffer_ptr.addr, 4);
-    permbuffer_end.addr = aligned;
-    permbuffer_size = (i32)(aligned - permbuffer_base.addr);
-
-    characterbuffer_ptr.addr = aligned;
-    characterbuffer_base.addr = aligned;
-    usize world_start = aligned + static_cast<usize>(CHARACTERBUFFERSIZE);
-    characterbuffer_end.addr = world_start;
-    superbuffer_ptr.addr = world_start;
-    superbuffer_base.addr = world_start;
-
-    usize half = (superbuffer_end.addr - world_start) >> 1;
-    WorldInfo[0].giz_buffer.addr = world_start;
-    WorldInfo[0].buffer_start = reinterpret_cast<void *>(world_start);
-    WorldInfo[0].unknown_0108.addr = world_start + half;
-    WorldInfo[1].giz_buffer.addr = world_start + half;
-    WorldInfo[1].buffer_start = reinterpret_cast<void *>(world_start + half);
-    WorldInfo[1].unknown_0108.addr = superbuffer_end.addr;
-    editbuffer_end.addr = superbuffer_end.addr - static_cast<usize>(EDITBUFFERENDSIZE);
-}
 
 struct PLAYERPACKET_s;
 
