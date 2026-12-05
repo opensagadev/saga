@@ -314,7 +314,6 @@ build:target --per_file_copt=^src/nu2api/nufile/nufilebase\.cpp$@-O2
 build:target --per_file_copt=^src/nu2api/nufile/nufilebase\.cpp$@-ftree-vectorize
 build:target --per_file_copt=^src/nu2api/nufile/tmclient\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nufile/android/nufile_android\.cpp$@-O2
-build:target --per_file_copt=^src/nu2api/numusic/numusic\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/audio/sfx\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/audio/audio\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/audio/audio\.cpp$@-ftree-vectorize
