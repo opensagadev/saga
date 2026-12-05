@@ -36,7 +36,6 @@
 // WORLDINFO drift is corrected.
 
 APICHARACTERMODELLIST_s Area_StoryModelList[49];
-BATARANG_s Batarang[8];
 u8 PlayerTorpedoCount[8];
 GizForceLOSState_s GizForceLOSInfo[2];
 u32 LEGOOBJ_DEFAULTLASTCOIN = -1;

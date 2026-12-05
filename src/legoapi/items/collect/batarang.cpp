@@ -32,7 +32,7 @@
 
 f32 catwoman_stun_time = 2.0f;
 
-extern BATARANG_s Batarang[];
+BATARANG_s Batarang[8];
 extern i16 id_CATWOMAN;
 
 static unsigned int Batarang_GetTargetPos(BATARANG_s *batarang, int index, nuvec_s *position) {
