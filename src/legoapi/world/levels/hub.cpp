@@ -4307,8 +4307,8 @@ void Hub_Update(WORLDINFO_s *world) {
                 break;
             }
         }
-        for (i32 i = 0; static_cast<u16>(HubEpisodeInfo[i].episode) <= 8; ++i) {
-            HUBEPISODEINFO_s &episode = HubEpisodeInfo[i];
+        for (HUBEPISODEINFO_s *info = HubEpisodeInfo; static_cast<u16>(info->episode) <= 8; ++info) {
+            HUBEPISODEINFO_s &episode = *info;
             if (episode.door == NULL) {
                 continue;
             }
