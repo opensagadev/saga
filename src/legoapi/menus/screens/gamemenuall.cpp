@@ -265,6 +265,7 @@ i32 MENUSFX_MENUBACK = -1;
 i32 MENUSFX_MENUNOENTRY = -1;
 i32 MENUSFX_MENUSELECT = -1;
 i32 GameMenuLevel = -1;
+i32 g_introState = 1;
 i32 MenuValidated;
 i32 MenuResult;
 i32 CurrentMenuId;
