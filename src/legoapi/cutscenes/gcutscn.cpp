@@ -318,9 +318,11 @@ extern "C" {
 
 union variptr_u;
 
-char CurveFilterLOCATORScale[] = {6, 7, 8, static_cast<char>(0xff)};
-char CurveFilterLOCATOR[] = {6, 7, static_cast<char>(0xff)};
 char CurveFilterSFX[] = {3, static_cast<char>(0xff)};
+char CurveFilterLOCATOR[] = {6, 7, static_cast<char>(0xff)};
+char CurveFilterLOCATORScale[] = {6, 7, 8, static_cast<char>(0xff)};
+f32 BlinkU[4] = {0.0f, 0.5f, 0.0f, 0.5f};
+f32 BlinkV[4] = {0.0f, 0.0f, 0.5f, 0.5f};
 
 // Callback storage is declared in reverse linked-BSS order because the
 // original GCC 4.7 -O3 object emits these definitions in reverse source order.

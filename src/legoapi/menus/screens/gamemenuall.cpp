@@ -169,7 +169,60 @@ i32 memcard_creating;
 i32 memcard_createfailed;
 f32 memcard_loadmessage_delay;
 f32 memcard_loadresult_delay;
+i32 MenuSFX = -1;
+i32 GameMenuLevel = -1;
+i32 g_introState = 1;
+i32 MenuLanguages = 1;
+i32 MenusUsed = RESERVED_MENUS_COUNT;
+i32 MENUSFX_MENUMOVE = -1;
+i32 MENUSFX_MENUSELECT = -1;
+i32 MENUSFX_MENUBACK = -1;
+i32 MENUSFX_MENUNOENTRY = -1;
+extern "C" {
+    f32 MENUTOPY = 0.8f;
+    f32 MENUBOTY = -0.75f;
+}
+f32 MENULEFTX = -0.8f;
+f32 MENURIGHTX = 0.8f;
+f32 AUTOSAVEICONSIZE = 0.075f;
+f32 AUTOSAVEICONX = 0.775f;
+f32 AUTOSAVEICONY = 0.745f;
+f32 MENUTEXTSCALE = 0.5f;
+extern "C" {
+    f32 MENUDY = -0.1066400036f;
+    u8 MENUNORMALR = 0xff;
+    u8 MENUNORMALG = 0x7f;
+    u8 MENUENTRYG = 0x7f;
+    u8 MENUENTRYB = 0xff;
+}
+u8 MENUHEADERG = 0x7f;
+u8 MENUHEADERB = 0xff;
+extern "C" {
+    u8 MENUWARNR = 0xff;
+    u8 MENUFLASH0G = 0xff;
+    u8 MENUFLASH0B = 0xff;
+    u8 MENUFLASH1R = 0x7f;
+    u8 MENUFLASH1B = 0xff;
+    f32 dme_sx = 1.0f;
+    f32 dme_sy = 1.0f;
+    f32 MENUENTRYEXWIDTH = 1.6f;
+}
+f32 extrasavealpha = 1.0f;
+u8 RAP_WARNING_R = 0xff;
+u8 RAP_WARNING_B = 0xff;
+i32 SAVESLOTS = 3;
+f32 memcard_autosavecanceldelay = 1.5f;
 i32 SAVESIZE = 50;
+i32 SAVESIZE_ADDITIONAL = 3;
+i32 SAVESIZE_DISPLAY = 55;
+f32 APITEXTSCALEX = 1.0f;
+f32 APITEXTSCALEY = 1.0f;
+u8 text_preset_r[10] = {128, 128, 0, 0, 0, 128, 128, 128, 0, 0};
+u8 text_preset_g[10] = {128, 0, 128, 0, 128, 0, 128, 96, 0, 0};
+u8 text_preset_b[10] = {128, 0, 0, 128, 128, 128, 0, 0, 0, 0};
+i32 apitext_half_rgb = 1;
+f32 BUTTONSCALEUP = 1.0f;
+f32 g_buttonFontScalePulse = 1.0f;
 
 static i32 header_r;
 static i32 header_g;
@@ -179,150 +232,6 @@ static i32 fastup_lock;
 static i32 fastdown_lock;
 static i32 fastleft_lock;
 static i32 fastright_lock;
-void (*drawslotinfofn)(f32, f32, i32, i32) = APIMenuDrawGameState;
-void (*drawslotsfn)(MENU *, f32) = APIMenuDrawMemCardSlots;
-static i32 lastslot;
-static i32 slideleft;
-static i32 slideright;
-
-char *extrasavetext;
-f32 extrasavealpha = 1.0f;
-u8 RAP_WARNING_B = 0xff;
-u8 RAP_WARNING_G;
-u8 RAP_WARNING_R = 0xff;
-
-static i32 g_enableButtonPrompts = 1;
-
-static inline i32 MenuSlotColourLerp(u32 first, u32 second, f32 amount) {
-    return static_cast<i32>(first * amount + second * (1.0f - amount));
-}
-
-void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_count,
-                      void (*draw_save_slots_info_fn)(f32, f32, i32, i32), i32 is_fade_enabled, i32 is_shadow_enabled);
-
-void MenuInitialise(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_count,
-                    void (*draw_save_slots_fn)(MENU *, f32), i32 is_fade_enabled, i32 is_shadow_enabled);
-
-extern "C" {
-    f32 MENUDY = -0.1066400036f;
-    f32 MENUBOTY = -0.75f;
-    f32 MENUTOPY = 0.8f;
-    f32 dme_sx = 1.0f;
-    f32 dme_sy = 1.0f;
-    f32 MENUENTRYEXWIDTH = 1.6f;
-    u8 MENUFLASH1R = 0x7f;
-    u8 MENUFLASH1G;
-    u8 MENUFLASH1B = 0xff;
-    u8 MENUFLASH0R;
-    u8 MENUFLASH0G = 0xff;
-    u8 MENUFLASH0B = 0xff;
-    u8 MENUWARNR = 0xff;
-    u8 MENUWARNG;
-    u8 MENUWARNB;
-    u8 MENUENTRYR;
-    u8 MENUENTRYG = 0x7f;
-    u8 MENUENTRYB = 0xff;
-    u8 MENUNORMALR = 0xff;
-    u8 MENUNORMALG = 0x7f;
-    f32 sfx_wait;
-    u8 MENUNORMALB;
-    u8 dme_r;
-    u8 dme_g;
-    u8 dme_b;
-    i32 dme_align;
-    i32 dme_rgb;
-    f32 menu_pulse;
-    f32 menu_pulse_speed;
-    i32 menu_pulse_angle;
-    f32 menu_pulsate;
-    f32 menu_pulsate_speed;
-    i32 menu_pulsate_angle;
-    void (*headerdrawfn)(void) = DrawMenuHeader;
-    void (*predrawfn)(MENU *) = NULL;
-
-    static u8 MenuColourLerp(u8 first, u8 second, f32 amount) {
-        return static_cast<u8>(
-            static_cast<i32>(static_cast<f32>(first) * amount + static_cast<f32>(second) * (1.0f - amount)));
-    }
-} // extern "C"
-
-struct MENU_s;
-
-extern char *apitxt_LOADING;
-extern char *apitxt_SAVING;
-extern f32 MENUBOTY;
-
-extern i16 tPOWERBRICK, tLOCKED, tGOLDBRICK;
-
-extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
-
-i32 MenuStopDraw;
-MENU GameMenu[10];
-
-i32 MenuSFX = -1;
-i32 MENUSFX_MENUMOVE = -1;
-i32 MENUSFX_MENUBACK = -1;
-i32 MENUSFX_MENUNOENTRY = -1;
-i32 MENUSFX_MENUSELECT = -1;
-i32 GameMenuLevel = -1;
-i32 g_introState = 1;
-i32 MenuValidated;
-i32 MenuResult;
-i32 CurrentMenuId;
-u8 pausecut_skip_to_gameplay;
-i32 startnewgame;
-i32 startnewgame_initiated;
-f32 newgamecamtime;
-i32 newgamecam;
-f32 MenuAlpha;
-i32 MenuA;
-f32 MENUTEXTSCALE = 0.5f;
-
-MENUFNINFO MenuInfo[TOTAL_MENUS_COUNT] = {
-    {1000, MenuEnterSave, MenuDrawSave, MenuUpdateSave, MenuExitSave, -1, -1, 0},
-    {1001, NULL, MenuDrawDoNotRemoveCard, MenuUpdateDoNotRemoveCard, NULL, -1, -1, 0},
-    {1002, MenuEnterInsertCard, MenuDrawInsertCard, MenuUpdateInsertCard, NULL, -1, -1, 0},
-    {1004, MenuEnterNoMemoryCard, MenuDrawNoMemoryCard, MenuUpdateNoMemoryCard, NULL, -1, -1, 0},
-    {1003, NULL, MenuDrawNotEnoughSpace, MenuUpdateNotEnoughSpace, NULL, -1, -1, 0},
-    {1005, NULL, MenuDrawNoData, MenuUpdateNoData, NULL, -1, -1, 0},
-    {1006, NULL, MenuDrawFormatConfirm, MenuUpdateFormatConfirm, NULL, -1, -1, 0},
-    {1007, NULL, MenuDrawFormatting, MenuUpdateFormatting, NULL, -1, -1, 0},
-    {1008, MenuEnterSaveConfirm, MenuDrawSaveConfirm, MenuUpdateSaveConfirm, NULL, -1, -1, 0},
-    {1009, NULL, MenuDrawSaving, MenuUpdateSaving, NULL, -1, -1, 0},
-    {1010, MenuEnterAutoSaveWarning, MenuDrawAutoSaveWarning, MenuUpdateAutoSaveWarning, NULL, -1, -1, 0},
-    {1011, MenuEnterAutoSaveCancel, MenuDrawAutoSaveCancel, MenuUpdateAutoSaveCancel, NULL, -1, -1, 0},
-    {1012, MenuEnterLoad, MenuDrawLoad, MenuUpdateLoad, MenuExitLoad, -1, -1, 0},
-    {1013, NULL, MenuDrawLoadConfirm, MenuUpdateLoadConfirm, NULL, -1, -1, 0},
-    {1014, NULL, MenuDrawLoading, MenuUpdateLoading, NULL, -1, -1, 0},
-    {1015, NULL, MenuDrawDeleting, MenuUpdateDeleting, NULL, -1, -1, 0},
-    {1016, NULL, MenuDrawSaveCancel, MenuUpdateSaveCancel, NULL, -1, -1, 0},
-    {1017, NULL, MenuDrawLoadCancel, MenuUpdateLoadCancel, NULL, -1, -1, 0},
-    {1018, NULL, MenuDrawFormatCancel, MenuUpdateFormatCancel, NULL, -1, -1, 0},
-    {1019, MenuEnterCardWarning, MenuDrawCardWarning, MenuUpdateCardWarning, MenuExitCardWarning, -1, -1, 0},
-    {1020, NULL, MenuDrawFileCorrupt, MenuUpdateFileCorrupt, NULL, -1, -1, 0},
-    {1021, MenuEnterHeaderSave, NULL, NULL, NULL, -1, -1, 0},
-    {1022, MenuEnterStartNewGame, NULL, NULL, NULL, -1, -1, 0},
-    {1023, NULL, MenuDrawDeleteConfirm, MenuUpdateDeleteConfirm, NULL, -1, -1, 0},
-    {1024, NULL, NULL, NULL, NULL, -1, -1, 0},
-};
-
-i32 MenusUsed = RESERVED_MENUS_COUNT;
-i32 MenuLanguages = 1;
-char MenuHeader[64];
-
-i32 MenuDisableHeaders;
-
-u8 MENUHEADERR = 0;
-u8 MENUHEADERG = 0x7f;
-u8 MENUHEADERB = 0xff;
-
-i32 MenuFadeEnabled;
-NUMTL *MenuFadeMtl;
-
-i32 MenuDrawDropShadows;
-
-f32 BlinkU[4] = {0.0f, 0.5f, 0.0f, 0.5f};
-f32 BlinkV[4] = {0.0f, 0.0f, 0.5f, 0.5f};
 char *apiGameName = "Game";
 char *apiGameTitle = "Game";
 char *apiGameSubTitle = "";
@@ -392,12 +301,119 @@ char *apitxt_AUTOSAVE_CANCEL3 = " ";
 char *apitxt_AUTOSAVE_WARNING = " ";
 char *apitxt_LOADING = " ";
 char *apitxt_SAVING = " ";
+void (*drawslotinfofn)(f32, f32, i32, i32) = APIMenuDrawGameState;
+void (*drawslotsfn)(MENU *, f32) = APIMenuDrawMemCardSlots;
+static i32 lastslot;
+static i32 slideleft;
+static i32 slideright;
 
-f32 AUTOSAVEICONY = 0.745f;
-f32 AUTOSAVEICONX = 0.775f;
-f32 MENULEFTX = -0.8f;
-f32 MENURIGHTX = 0.8f;
-f32 AUTOSAVEICONSIZE = 0.075f;
+char *extrasavetext;
+u8 RAP_WARNING_G;
+
+static i32 g_enableButtonPrompts = 1;
+
+static inline i32 MenuSlotColourLerp(u32 first, u32 second, f32 amount) {
+    return static_cast<i32>(first * amount + second * (1.0f - amount));
+}
+
+void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_count,
+                      void (*draw_save_slots_info_fn)(f32, f32, i32, i32), i32 is_fade_enabled, i32 is_shadow_enabled);
+
+void MenuInitialise(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_count,
+                    void (*draw_save_slots_fn)(MENU *, f32), i32 is_fade_enabled, i32 is_shadow_enabled);
+
+extern "C" {
+    u8 MENUFLASH1G;
+    u8 MENUFLASH0R;
+    u8 MENUWARNG;
+    u8 MENUWARNB;
+    u8 MENUENTRYR;
+    f32 sfx_wait;
+    u8 MENUNORMALB;
+    u8 dme_r;
+    u8 dme_g;
+    u8 dme_b;
+    i32 dme_align;
+    i32 dme_rgb;
+    f32 menu_pulse;
+    f32 menu_pulse_speed;
+    i32 menu_pulse_angle;
+    f32 menu_pulsate;
+    f32 menu_pulsate_speed;
+    i32 menu_pulsate_angle;
+    void (*headerdrawfn)(void) = DrawMenuHeader;
+    void (*predrawfn)(MENU *) = NULL;
+
+    static u8 MenuColourLerp(u8 first, u8 second, f32 amount) {
+        return static_cast<u8>(
+            static_cast<i32>(static_cast<f32>(first) * amount + static_cast<f32>(second) * (1.0f - amount)));
+    }
+} // extern "C"
+
+struct MENU_s;
+
+extern char *apitxt_LOADING;
+extern char *apitxt_SAVING;
+extern f32 MENUBOTY;
+
+extern i16 tPOWERBRICK, tLOCKED, tGOLDBRICK;
+
+extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
+
+i32 MenuStopDraw;
+MENU GameMenu[10];
+
+i32 MenuValidated;
+i32 MenuResult;
+i32 CurrentMenuId;
+u8 pausecut_skip_to_gameplay;
+i32 startnewgame;
+i32 startnewgame_initiated;
+f32 newgamecamtime;
+i32 newgamecam;
+f32 MenuAlpha;
+i32 MenuA;
+
+MENUFNINFO MenuInfo[TOTAL_MENUS_COUNT] = {
+    {1000, MenuEnterSave, MenuDrawSave, MenuUpdateSave, MenuExitSave, -1, -1, 0},
+    {1001, NULL, MenuDrawDoNotRemoveCard, MenuUpdateDoNotRemoveCard, NULL, -1, -1, 0},
+    {1002, MenuEnterInsertCard, MenuDrawInsertCard, MenuUpdateInsertCard, NULL, -1, -1, 0},
+    {1004, MenuEnterNoMemoryCard, MenuDrawNoMemoryCard, MenuUpdateNoMemoryCard, NULL, -1, -1, 0},
+    {1003, NULL, MenuDrawNotEnoughSpace, MenuUpdateNotEnoughSpace, NULL, -1, -1, 0},
+    {1005, NULL, MenuDrawNoData, MenuUpdateNoData, NULL, -1, -1, 0},
+    {1006, NULL, MenuDrawFormatConfirm, MenuUpdateFormatConfirm, NULL, -1, -1, 0},
+    {1007, NULL, MenuDrawFormatting, MenuUpdateFormatting, NULL, -1, -1, 0},
+    {1008, MenuEnterSaveConfirm, MenuDrawSaveConfirm, MenuUpdateSaveConfirm, NULL, -1, -1, 0},
+    {1009, NULL, MenuDrawSaving, MenuUpdateSaving, NULL, -1, -1, 0},
+    {1010, MenuEnterAutoSaveWarning, MenuDrawAutoSaveWarning, MenuUpdateAutoSaveWarning, NULL, -1, -1, 0},
+    {1011, MenuEnterAutoSaveCancel, MenuDrawAutoSaveCancel, MenuUpdateAutoSaveCancel, NULL, -1, -1, 0},
+    {1012, MenuEnterLoad, MenuDrawLoad, MenuUpdateLoad, MenuExitLoad, -1, -1, 0},
+    {1013, NULL, MenuDrawLoadConfirm, MenuUpdateLoadConfirm, NULL, -1, -1, 0},
+    {1014, NULL, MenuDrawLoading, MenuUpdateLoading, NULL, -1, -1, 0},
+    {1015, NULL, MenuDrawDeleting, MenuUpdateDeleting, NULL, -1, -1, 0},
+    {1016, NULL, MenuDrawSaveCancel, MenuUpdateSaveCancel, NULL, -1, -1, 0},
+    {1017, NULL, MenuDrawLoadCancel, MenuUpdateLoadCancel, NULL, -1, -1, 0},
+    {1018, NULL, MenuDrawFormatCancel, MenuUpdateFormatCancel, NULL, -1, -1, 0},
+    {1019, MenuEnterCardWarning, MenuDrawCardWarning, MenuUpdateCardWarning, MenuExitCardWarning, -1, -1, 0},
+    {1020, NULL, MenuDrawFileCorrupt, MenuUpdateFileCorrupt, NULL, -1, -1, 0},
+    {1021, MenuEnterHeaderSave, NULL, NULL, NULL, -1, -1, 0},
+    {1022, MenuEnterStartNewGame, NULL, NULL, NULL, -1, -1, 0},
+    {1023, NULL, MenuDrawDeleteConfirm, MenuUpdateDeleteConfirm, NULL, -1, -1, 0},
+    {1024, NULL, NULL, NULL, NULL, -1, -1, 0},
+};
+
+char MenuHeader[64];
+
+i32 MenuDisableHeaders;
+
+u8 MENUHEADERR = 0;
+
+i32 MenuFadeEnabled;
+NUMTL *MenuFadeMtl;
+
+i32 MenuDrawDropShadows;
+
+
 i32 shop_quit;
 i32 shop_save_done;
 
@@ -407,7 +423,6 @@ extern "C" {
 
 typedef i32 (*hashfn_t)(void);
 
-i32 SAVESLOTS = 3;
 
 void *memcard_savedata = NULL;
 i32 memcard_savedatasize = 0;
@@ -432,7 +447,6 @@ void SaveSystemInitialise(i32 slots, void *makeSaveHash, void *save, i32 saveSiz
 extern i32 memcard_deleteneeded, memcard_deletestarted, memcard_deletefailed;
 extern i32 memcard_formatme, memcard_formatting, memcard_formatfailed;
 
-f32 memcard_autosavecanceldelay = 1.5f;
 f32 memcard_createmessage_delay;
 f32 memcard_createresult_delay;
 f32 memcard_message_delay;
@@ -459,16 +473,10 @@ extern "C" {
 static f32 QFONTSCALEX = 1.0f;
 static f32 QFONTSCALEY = 1.0f;
 static f32 STCOORDSCALE = 1.0f;
-f32 BUTTONSCALEUP = 1.0f;
-f32 g_buttonFontScalePulse = 1.0f;
 f32 smarttextex_longestwidth;
 i32 smarttext_fwn;
 static i32 followon_line;
 static u32 current_rgba = 0x80808080;
-i32 apitext_half_rgb = 1;
-u8 text_preset_b[10] = {128, 0, 0, 128, 128, 128, 0, 0, 0, 0};
-u8 text_preset_g[10] = {128, 0, 128, 0, 128, 0, 128, 96, 0, 0};
-u8 text_preset_r[10] = {128, 128, 0, 0, 0, 128, 128, 128, 0, 0};
 
 NUMTL *MessageMtl;
 i32 MessageMtlInit;

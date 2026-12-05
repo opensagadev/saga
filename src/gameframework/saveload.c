@@ -34,8 +34,8 @@ i32 saveload_filecorrupt;
 // Original platform save flag; the menu wrapper latches nonzero card changes.
 i32 saveload_cardchanged;
 i32 saveload_cardchanged_sticky;
-i32 SAVESIZE_DISPLAY = 55;
-i32 SAVESIZE_ADDITIONAL = 3;
+extern i32 SAVESIZE_DISPLAY;
+extern i32 SAVESIZE_ADDITIONAL;
 
 extern "C" {
     char id_test[17] = "Travellers Tales";

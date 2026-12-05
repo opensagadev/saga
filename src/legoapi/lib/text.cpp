@@ -153,8 +153,8 @@ static VUFNT *app_fnt;
 static TEXTCRAWL_s *TextCrawl;
 static NUMTX textcrawl_mtx;
 static NUVEC textcrawl_offset = {0.0f, -1.0f, 10.0f};
-f32 APITEXTSCALEX = 1.0f;
-f32 APITEXTSCALEY = 1.0f;
+extern f32 APITEXTSCALEX;
+extern f32 APITEXTSCALEY;
 
 // BSS 0x127c200 / 0x124f6f0 — QFont & string table pointers
 char **TTab = nullptr;
