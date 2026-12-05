@@ -1187,7 +1187,7 @@ i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *, i32 player_index
         }
     }
     turret->field_0x12e = 0;
-    f32 judder = qrand() > 0x7fff ? -0.4f : 0.4f;
+    f32 judder = qrand() <= 0x7fff ? 0.4f : -0.4f;
     GameCam_Judder(GameCam, judder, 2, NULL);
     NewRumbleAllPlayers(1.0f, 0.0f, 0, 0);
     if ((turret->behavior_flags & 0x2000) != 0) {
