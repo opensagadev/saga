@@ -690,10 +690,6 @@ extern "C" {
     }
 }
 
-static bool InsideLineXZ(float x, float z, float x0, float z0, float x1, float z1) {
-    return 0.0f <= (x - x0) * (z1 - z0) + (z - z0) * (x0 - x1);
-}
-
 static f32 ClampUnit(f32 value) {
     if (value < 0.0f) {
         return 0.0f;
