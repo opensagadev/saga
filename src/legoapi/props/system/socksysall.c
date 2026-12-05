@@ -734,7 +734,7 @@ static void SockSysPointAlongMID(SOCK *sock, SOCKPOSITION *position, NUVEC *resu
         to = &sock->mid->pts[position->next_segment];
     } else {
         from = &sock->segments[position->location.segment].midpoint;
-        to = &sock->segments[position->next_segment].midpoint;
+        to = &sock->segments[position->location.segment].next_midpoint;
     }
     if (result == NULL) {
         result = &temp_sockmidpos;
