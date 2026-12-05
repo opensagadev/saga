@@ -1743,7 +1743,13 @@ GameObject_s *AddCreature(i32 id, i32 param) {
 }
 
 void InitAICreatures(AISYS_s *system) {
-    if (Mission_Active(NULL) != NULL || netclient != 0 || system == NULL) {
+    if (Mission_Active(NULL) != NULL) {
+        return;
+    }
+    if (netclient != 0) {
+        return;
+    }
+    if (system == NULL) {
         return;
     }
 
@@ -2123,8 +2129,10 @@ void ResetAICreatures(AISYS_s *system) {
     GameObject_s *objects = Obj;
     for (i32 object_index = 0; object_index < HIGHGAMEOBJECT; ++object_index, ++objects) {
         GameObject_s &object = *objects;
-        if ((object.apiobj.field_0x1f8 & APIOBJECT_FLAG_IN_USE) == 0 ||
-            (object.apiobj.field_0x1f4 & APIOBJECT_MOTION_FLAG_AI_CONTROLLED) == 0) {
+        if ((object.apiobj.field_0x1f8 & APIOBJECT_FLAG_IN_USE) == 0) {
+            continue;
+        }
+        if ((object.apiobj.field_0x1f4 & APIOBJECT_MOTION_FLAG_AI_CONTROLLED) == 0) {
             continue;
         }
 
@@ -2578,8 +2586,10 @@ void KeepOnScreen(GameObject_s *object) {
     if (object->apiobj.field_0x287 != 0) {
         return;
     }
-    if (object->character_context == 0x2b || !object->has_been_drawn || object->character_context == 0x47 ||
-        object->character_context == 0x0f || object->character_context == 0x1f || object->character_context == 0x46 ||
+    if (object->character_context == 0x2b || !object->has_been_drawn || object->character_context == 0x47) {
+        return;
+    }
+    if (object->character_context == 0x0f || object->character_context == 0x1f || object->character_context == 0x46 ||
         object->character_context == 0x51 || MiniCutCam != 0 || GetMenuID() != -1) {
         return;
     }
@@ -4208,7 +4218,10 @@ void UpdateCharacterLoad() {
             if (g_lowEndLevelBehaviour != 0 && Hub_LowEnd_IconsInsteadOfModels != 0) {
                 continue;
             }
-            if (Store_IsPackUnlocked(pack_index) != 0 || pack->id == NULL) {
+            if (Store_IsPackUnlocked(pack_index) != 0) {
+                continue;
+            }
+            if (pack->id == NULL) {
                 continue;
             }
 
@@ -4293,9 +4306,8 @@ i32 AvailableToPlayer(u32 character_flags, i32 weapon_action, i32 context, i32 r
     if (FreePlay != 0) {
         for (i32 index = 0; index < apicharsys->character_count; ++index) {
             i32 model = apicharsys->playermodelids[index];
-            if (model == -1 || FreePlay == 0 || !apicharsys->models[model].used_in_area)
-                continue;
-            if (!((Game_CharacterSave != NULL && (Game_CharacterSave[index] & 1) != 0) ||
+            if (model == -1 || FreePlay == 0 || !apicharsys->models[model].used_in_area ||
+                !((Game_CharacterSave != NULL && (Game_CharacterSave[index] & 1) != 0) ||
                   (static_cast<i32>(GCDataList[index].flags_090) < 0 && Cheats_CheckFlags(0x100) != 0)))
                 continue;
             if (character_flags != 0) {
