@@ -67,6 +67,13 @@ extern "C" {
 
 i32 newlevelfrommenu_newmenuid = -1;
 
+WORLDINFO *WORLD = &WorldInfo[0];
+i32 other_level = -1;
+i32 other_level_override = -1;
+i32 net_other_level = -1;
+i32 level_already_loaded = -1;
+i32 reset_load = 1;
+
 void (*WorldInfo_InitMenuFn)(WORLDINFO *, i32 *, i32 *) = NULL;
 void (*WorldInfo_InitLastFn)(WORLDINFO *) = NULL;
 

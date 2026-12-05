@@ -37,5 +37,4 @@
 
 APICHARACTERMODELLIST_s Area_StoryModelList[49];
 u32 LEGOOBJ_DEFAULTLASTCOIN = -1;
-i32 level_already_loaded = -1;
 

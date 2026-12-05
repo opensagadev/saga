@@ -467,9 +467,6 @@ extern i16 PlayerList[8];
 extern BATARANG_s Batarang[];
 extern u32 BackUpPlayers[];
 
-extern WORLDINFO WorldInfo[2];
-WORLDINFO *WORLD = &WorldInfo[0];
-
 extern "C" {
     extern i16 id_GRANDMOFFTARKIN;
     extern i16 id_IMPERIALOFFICER;

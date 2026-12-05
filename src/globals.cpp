@@ -73,13 +73,6 @@ i32 LEGOOBJ_GRAPPLE_HOOK = -1;
 i32 LEGOOBJ_FLOORTARGET = -1;
 
 // ------------------------------------------------------------------------
-// Level streaming & loading
-// ------------------------------------------------------------------------
-i32 other_level = -1;
-i32 net_other_level = -1;
-i32 other_level_override = -1;
-
-// ------------------------------------------------------------------------
 // Level script arrays (Lev*)
 // ------------------------------------------------------------------------
 i32 LevSafePlatID[2] = {-1, -1};
@@ -576,6 +569,5 @@ i32 clear_screen_onstill = 1;
 i32 JointRotation_On = 1;
 i32 nurndr_tritot_this_frame = 0;
 volatile i32 nuvideo_global_vbcnt = 0;
-i32 reset_load = 1;
 
 u64 _0xffffffffffffffff = ~static_cast<u64>(0);
