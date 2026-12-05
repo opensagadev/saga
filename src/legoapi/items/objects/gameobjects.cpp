@@ -138,23 +138,6 @@ extern i16 id_BUGGY, id_RADIOCAR, id_POLICECAR, id_MOWER;
 
 u8 grapple_attach_frames = 5;
 
-extern "C" {
-    ed_module_s edTimingDesc = {NULL,
-                                NULL,
-                                "Timings",
-                                ThingManager::edTimingInit,
-                                NULL,
-                                ThingManager::edTimingEnter,
-                                NULL,
-                                NULL,
-                                NULL,
-                                NULL,
-                                0x656d6974,
-                                ThingManager::edTimingProc,
-                                ThingManager::edTimingRender,
-                                0};
-}
-
 i32 BaseThing::RemoveDependancies(ThingRemoveData *) {
     return 1;
 }

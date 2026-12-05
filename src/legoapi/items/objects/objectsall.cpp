@@ -98,7 +98,6 @@
 extern "C" {
     i32 edpart_set_part = 5;
     i32 edpart_filter;
-    char edpart_filter_string[16] = "PART";
     i32 edpart_first_time_this_level;
     i32 edpart_curr;
     i32 edpart_create_type = -1;
@@ -315,6 +314,7 @@ static void edpartDeleteAllInstanceDuplicates(eduimenu_s *, eduiitem_s *, u32);
 extern "C" {
     i32 edpart_repeatboxxzlock = 1;
     i32 edpart_which_scene = 1;
+    char edpart_filter_string[16] = "PART";
     i32 edpart_set_debris;
     i32 edpart_part_list;
     i32 edpart_particle_list;
@@ -408,6 +408,58 @@ PART_s *Part = NULL;
 
 rtlset *PartRTL = NULL;
 
+extern "C" {
+    i32 edpart_load_particle_page = -1;
+    i32 edpart_clipboard_entry = -1;
+}
+
+ADDPART_s Default_ADDPART = {NULL,
+                             0,
+                             NULL,
+                             0,
+                             0,
+                             0.1f,
+                             0.1f,
+                             -5.0f,
+                             0.75f,
+                             NULL,
+                             -1,
+                             0,
+                             NULL,
+                             NULL,
+                             NULL,
+                             NULL,
+                             NULL,
+                             NULL,
+                             NULL,
+                             NULL,
+                             NULL,
+                             NULL,
+                             -1,
+                             NULL,
+                             -1,
+                             -1,
+                             60.0f,
+                             60.0f,
+                             -1,
+                             -1,
+                             -1,
+                             1.0f,
+                             0,
+                             -1,
+                             2000000.0f,
+                             1.0f / 60.0f,
+                             -1,
+                             0,
+                             1.0f,
+                             1.0f,
+                             1.0f,
+                             0.0f,
+                             {0, 0, 0, 0, 0, 0},
+                             1.0f,
+                             0,
+                             {0, 0, 0}};
+
 i32 MAXPARTS = 0x20;
 i32 i_part = -1;
 
@@ -438,9 +490,6 @@ extern "C" {
     i32 part_scene_pageid[32];
     i32 part_platimpactcnt;
     i16 part_platimpactlist[4];
-
-    i32 edpart_load_particle_page = -1;
-    i32 edpart_clipboard_entry = -1;
 } // extern "C"
 
 extern "C" {

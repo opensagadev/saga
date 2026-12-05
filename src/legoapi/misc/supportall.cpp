@@ -265,6 +265,23 @@ void ThingManager::edTimingEnter() {
     }
 }
 
+extern "C" {
+    ed_module_s edTimingDesc = {NULL,
+                                NULL,
+                                "Timings",
+                                ThingManager::edTimingInit,
+                                NULL,
+                                ThingManager::edTimingEnter,
+                                NULL,
+                                NULL,
+                                NULL,
+                                NULL,
+                                0x656d6974,
+                                ThingManager::edTimingProc,
+                                ThingManager::edTimingRender,
+                                0};
+}
+
 void ThingManager::cbEdTrackCancel(eduimenu_s *menu, eduimenu_s *) {
     eduiMenuDestroy(menu);
     edTimingMenu = NULL;
