@@ -175,13 +175,18 @@ clang_tidy_android_check(
     target_compatible_with = ["@platforms//os:android"],
 )
 
+# The original was linked by gold with -fPIC handed to the linker (gold
+# reads it as -f PIC: DT_AUXILIARY "PIC") and without the NDK driver's
+# --eh-frame-hdr, -z relro and -z now; android_gold_link.specs drops those.
 cc_binary(
     name = "libTTapp.so",
+    additional_linker_inputs = ["//bazel:android_gold_link.specs"],
     linkopts = [
         "-Wl,--no-undefined",
         "-nostartfiles",
         "-fuse-ld=gold",
-        "-Wl,-z,norelro",
+        "-specs=$(location //bazel:android_gold_link.specs)",
+        "-Wl,-fPIC",
         "-llog",
         "-landroid",
         "-lOpenSLES",
