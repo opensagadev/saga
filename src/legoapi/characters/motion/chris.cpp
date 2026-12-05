@@ -100,6 +100,9 @@ dogfight_doors_s DogFightDoors = {
 anakin_action_config_s Actions_AnakinA = {
     {0.0f, 1.0f, 2, 7.5f, 0.0f, 1.5f, 2, 7.5f, 7.5f, 1, 8.0f, 0}, 4, 8.0f, 8.0f, 0, {0, 0, 0, 0},
 };
+spacelevel_action_config_s Actions_DogFightA = {
+    0.0f, 1.0f, 2, 10.0f, 0.0f, 7.5f, 1, 7.5f, 7.5f, 3, 0.0f, 0,
+};
 
 NUVEC Jetpos = {0.15f, 0.08f, 0.32f};
 // Four debug door keys start enabled and are restored by each restart.
