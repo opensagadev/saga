@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.07776,
+    "fuzzy_match_percent": 88.07775,
     "total_code": "4722419",
-    "matched_code": "831836",
-    "matched_code_percent": 17.614616,
+    "matched_code": "831382",
+    "matched_code_percent": 17.605001,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7803,
-    "matched_functions_percent": 57.976074,
+    "matched_functions": 7798,
+    "matched_functions_percent": 57.938927,
     "total_units": 1
   },
   "text": {
@@ -79024,7 +79024,7 @@
           "address": 3899123,
           "offset": 3009155,
           "size": 546,
-          "match_percent": 99.9871
+          "match_percent": 99.980644
         },
         {
           "name": "edrtlGetFogSet",
@@ -79040,7 +79040,7 @@
           "address": 3899732,
           "offset": 3009764,
           "size": 181,
-          "match_percent": 100.0
+          "match_percent": 99.9434
         },
         {
           "name": "_ZL13SelectNextFogv",
@@ -79048,7 +79048,7 @@
           "address": 3899913,
           "offset": 3009945,
           "size": 199,
-          "match_percent": 100.0
+          "match_percent": 99.913795
         },
         {
           "name": "_ZL12edrtlProcFogfP7nupad_s",
@@ -88846,7 +88846,7 @@
           "address": 2715013,
           "offset": 1825045,
           "size": 432,
-          "match_percent": 99.86487
+          "match_percent": 99.85586
         },
         {
           "name": "_Z28NuDebrisRendererFlushBuffersv",
@@ -105152,7 +105152,7 @@
           "address": 2511293,
           "offset": 1621325,
           "size": 26,
-          "match_percent": 100.0
+          "match_percent": 99.875
         },
         {
           "name": "NuStringTableGetFormat",
@@ -105160,7 +105160,7 @@
           "address": 2511319,
           "offset": 1621351,
           "size": 22,
-          "match_percent": 100.0
+          "match_percent": 99.85714
         },
         {
           "name": "NuStringTableLoadCSV",
@@ -105168,7 +105168,7 @@
           "address": 2511341,
           "offset": 1621373,
           "size": 1397,
-          "match_percent": 99.99756
+          "match_percent": 99.995125
         },
         {
           "name": "NuStringTableLoadTXT",
@@ -105176,7 +105176,7 @@
           "address": 2512738,
           "offset": 1622770,
           "size": 1000,
-          "match_percent": 99.459015
+          "match_percent": 99.455734
         },
         {
           "name": "NuStringTableSetBank",
@@ -105632,7 +105632,7 @@
           "address": 2527527,
           "offset": 1637559,
           "size": 247,
-          "match_percent": 99.98039
+          "match_percent": 99.960785
         },
         {
           "name": "NuInitHardware",
@@ -105664,7 +105664,7 @@
           "address": 2530718,
           "offset": 1640750,
           "size": 26,
-          "match_percent": 100.0
+          "match_percent": 99.875
         },
         {
           "name": "NuErrorSleep",
@@ -105680,7 +105680,7 @@
           "address": 2531300,
           "offset": 1641332,
           "size": 730,
-          "match_percent": 99.9558
+          "match_percent": 99.95028
         },
         {
           "name": "NuRegisterEndFrameCallBackFn",
