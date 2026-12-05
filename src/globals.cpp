@@ -522,7 +522,6 @@ extern i32 from_save_and_exit;
 // Sizes/types match the original binary's .data/.bss layout.
 // ------------------------------------------------------------------------
 i32 BURNOUTON = 1;
-i32 clear_screen_onstill = 1;
 i32 nurndr_tritot_this_frame = 0;
 
 u64 _0xffffffffffffffff = ~static_cast<u64>(0);
