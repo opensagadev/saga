@@ -358,5 +358,4 @@ ORIGINAL_LINK_ORDER = [
     "gameapi/edtools/edui_fnt.cpp",
     "legoapi/misc/tm.cpp",
     "nu2api/nucore/NuInputDevice.cpp",
-    "globals.cpp",
 ]

@@ -38,7 +38,6 @@ _ENGINE_DIRS = [
 
 _ENGINE_ROOT_SRCS = [
     "main.cpp",
-    "globals.cpp",
 ]
 
 _ENGINE_SRCS = _ENGINE_ROOT_SRCS + glob(

@@ -138,6 +138,8 @@
 pushblock_s *BlockInBlock(WORLDINFO_s *, pushblock_s *, i32, pushblock_s **);
 
 u32 (*CanPushBlocksFn)(GameObject_s *) = NULL;
+i32 layertype = -1;
+i32 ternum = -1;
 i32 pushposincrease;
 i32 pushselected;
 i32 SetLinkObjMenu[2];
