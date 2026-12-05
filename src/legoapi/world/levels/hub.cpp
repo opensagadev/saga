@@ -3703,9 +3703,7 @@ void MenuUpdateSelectMode(MENU_s *) {
     Hub_UpdateSelectMode();
 }
 
-void MenuDrawSelectMode(MENU_s *) {
-    if (MenuStopDraw)
-        return;
+static void Hub_DrawSelectModeScreen() {
     if (selectmodemode >= 1 && selectmodemode <= 3 && FadeSys.fade > 0.0f)
         return;
     if (selectmodemode == 4 && pFadeInfo->fade > 0.0f)
@@ -3744,6 +3742,12 @@ void MenuDrawSelectMode(MENU_s *) {
     if (selectmodemode == 0 && alpha == 1.0f)
         DrawPlayerIconPrompts(MenuPacket.active_player[0], tSELECT, 1.0f, -1, tBACK, -1, tSELECTING,
                               MenuPacket.active_player[1], tSELECT, 1.0f, -1, tBACK, -1, tSELECTING);
+}
+
+void MenuDrawSelectMode(MENU_s *) {
+    if (MenuStopDraw)
+        return;
+    Hub_DrawSelectModeScreen();
 }
 
 void MenuInitBonusMode(MENU_s *) {
