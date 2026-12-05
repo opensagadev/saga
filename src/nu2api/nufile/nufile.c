@@ -5,7 +5,8 @@
 #include "nu2api/nucore/nustring.h"
 #include <string.h>
 
-char application_dir[256];
+i32 g_badGameDiscStatus = 0;
+char application_dir[256] = {0};
 
 NUFILE_DEVICE host_device = {
     0,
@@ -32,7 +33,6 @@ NUFILE_DEVICE host_device = {
     &DEV_FormatName,
     &DEVHOST_Interrogate,
 };
-i32 g_badGameDiscStatus;
 
 i32 NuFileCreatePath(void) {
     STUBBED();
