@@ -16,7 +16,6 @@
 #include "decomp.h"
 #include "nu2api/nu3d/android/nurndr_android.h"
 #include "nu2api/nu3d/android/nutex_ios_ex.h"
-#include "nu2api/nucore/nuvuvec.hpp"
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/numath/nuvec4.h"
 #include <stdarg.h>
@@ -37,7 +36,6 @@
 #include "nu2api/nu3d/nurendercontext.h"
 #include "nu2api/nu3d/nuscreen.hpp"
 #include "nu2api/numath/numtx.h"
-#include "globals.h"
 #include "nu2api/nuandroid/ios_device.h"
 
 // ---------------------------------------------------------------------------

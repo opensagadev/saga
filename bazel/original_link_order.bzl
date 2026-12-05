@@ -358,5 +358,4 @@ ORIGINAL_LINK_ORDER = [
     "legoapi/misc/tm.cpp",
     "nu2api/nucore/NuInputDevice.cpp",
     "globals.cpp",
-    "legoapi/core/startup/game.cpp",
 ]
