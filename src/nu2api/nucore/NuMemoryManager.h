@@ -255,7 +255,7 @@ class NuMemoryManager {
     void ____WE_HAVE_RUN_OUT_OF_MEMORY_____(u32 size, const char *name);
     void SetZombie();
 
-    inline void MergeBlocks(Header *left, Header *right, const char *caller);
+    inline void MergeBlocks(Header *left, Header *right);
 
     void ReleaseUnreferencedPages();
 

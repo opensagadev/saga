@@ -8,7 +8,7 @@ HashedKey MechEdgeStopAddon::s_hashId("MechEdgeStopAddon", HashedKey::kInlineHas
 
 // Original constructor: 179 bytes, 0x500980.
 MechEdgeStopAddon::MechEdgeStopAddon(MechObjectInterface &object)
-    : MechAddon(object, s_hashId.value), character(object.GetCharacterObject()), stop_timer(0.0f), was_jumping(0) {
+    : MechAddon(object, s_hashId), character(object.GetCharacterObject()), stop_timer(0.0f), was_jumping(0) {
 }
 
 // Original: 262 bytes, 0x5007a0.
@@ -16,21 +16,19 @@ bool MechEdgeStopAddon::OnProcess(MechAddon::ProcessStage stage, float delta_tim
     if (character == NULL)
         return false;
     if (character->apiobj.field_0x27c == 0 && TouchHacks::TouchControlsActive && stage == PROCESS_STAGE_0) {
-        stop_timer -= delta_time;
         const bool jumping = character->character_context == LEGOCONTEXT_JUMP;
+        stop_timer -= delta_time;
         bool stopped = false;
         if (was_jumping) {
-            if (!jumping || character->apiobj.field_0x218 > jump_start_height + 0.15f) {
-                stop_timer = 0.5f;
+            if (!jumping)
                 stopped = true;
-            }
         } else if (jumping) {
             jump_start_height = character->apiobj.field_0x218;
-            if (!(character->apiobj.field_0x218 <= jump_start_height + 0.15f)) {
-                stop_timer = 0.5f;
-                stopped = true;
-            }
         }
+        if (jumping && character->apiobj.field_0x218 > jump_start_height + 0.15f)
+            stopped = true;
+        if (stopped)
+            stop_timer = 0.5f;
         was_jumping = jumping;
         if (stopped || stop_timer >= 0.0f)
             ++character->edge_stop_requests;

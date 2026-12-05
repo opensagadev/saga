@@ -129,21 +129,19 @@
 #include <limits.h>
 #include "MechInputTouch/MechSystems.h"
 #include "MechInputTouch/MechTouchUIElements.h"
+#include "nu2api/numath/nuvu0.h"
 
 extern void (*preRenderFlashingHack)(void);
 extern void (*postRenderFlashingHack)(void);
 
 u8 MechSystems::SkipTextScroll = 0;
+MechSystems *MechSystems::s_instance = NULL;
 
 // vtable for MechSystems @0x66b320 slot 0x08: returns the static name string
 // @0x573c42 (from MechSystems::GetName @0x45def0).
-char const *MechSystems::GetName() {
+inline char const *MechSystems::GetName() {
     return "MechSystems";
 }
-
-i32 MechInputTouchMenuController::AnyTouchesThisFrame = 0;
-bool MechInputTouchMenuController::PackButtonPressed = false;
-i32 MechInputTouchMenuController::PackButtonID = -1;
 
 u32 animSetVisibilityHack[6];
 i32 specVisibilityFlashHack;
@@ -159,8 +157,8 @@ struct VuVec;
 // DrawPanel HUD globals referenced by the cantina-bar-patrons WIP. Initial
 // red-brick positions come from the Game init values in legogame/game.cpp.
 
-f32 SwipeDecalRenderer_MaxWidth = 0.6f;
 f32 SwipeDecalRenderer_MinWidth = 0.2f;
+f32 SwipeDecalRenderer_MaxWidth = 0.6f;
 
 #define SWIPE_PRIM_UV(U, V)                                                                                            \
     do {                                                                                                               \
@@ -218,9 +216,6 @@ extern "C" {
 extern u32 flagremaptab[32][2];
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -289,9 +284,8 @@ void PreRenderFlashHack() {
         while (object != NULL) {
             if (NuSpecialGetVisibilityFn(&object->special) != 0)
                 animSetVisibilityHack[index >> 5] |= 1u << (index & 31);
-            ++index;
             NuSpecialSetVisibility(&object->special, 0);
-            if (index == 0xc0)
+            if (++index == 0xc0)
                 break;
             object = object->next;
         }
@@ -312,9 +306,6 @@ MechSystems::~MechSystems() {
     tag_hold_background_material = NULL;
     NuMtlDestroy(radar_pulse_material);
     radar_pulse_material = NULL;
-    PauseButton().MechTouchUIPauseButton::~MechTouchUIPauseButton();
-    PlayerButton().MechTouchUIPlayerButton::~MechTouchUIPlayerButton();
-    TouchUI().~MechTouchUI();
 }
 
 HudRadarPulse::HudRadarPulse(VuVec const &initial_position) : position(initial_position) {
@@ -514,12 +505,7 @@ void MoveToMarker::BlowUp() {
     scale.Start(*scale.target, 1.0f, 0.3f);
 }
 
-MechSystems::MechSystems() {
-    new (ui_storage) MechTouchUI();
-    new (player_button_storage) MechTouchUIPlayerButton();
-    new (pause_button_storage) MechTouchUIPauseButton();
-    initialized = 0;
-    new (click_to_press_start_tracker_storage) ClickToPressStartGestureTracker();
+MechSystems::MechSystems() : initialized(0) {
     gesture_controller = NULL;
     location_ping_material = NULL;
     swipe_material = NULL;
@@ -691,11 +677,10 @@ void MechSystems::Process(ThingProcessData *) {
 }
 
 MechSystems *MechSystems::Get() {
-    static MechSystems *instance = NULL;
-    if (instance == NULL) {
-        instance = new MechSystems();
+    if (s_instance == NULL) {
+        s_instance = new MechSystems();
     }
-    return instance;
+    return s_instance;
 }
 
 void HudRadarPulse::Render() {
@@ -735,11 +720,15 @@ void SwipeDecalRenderer::Render() {
 
     NuPrim2DBegin(1, 7, MechSystems::Get()->swipe_material);
     u32 colour = (static_cast<u32>(static_cast<i32>(alpha.value * 128.0f)) << 24) | 0x000080;
-    if (style != static_cast<Style>(1)) {
-        if (style == static_cast<Style>(2))
-            colour = (static_cast<u32>(static_cast<i32>(alpha.value * 255.0f)) << 24) | 0x0000ff;
-        else
-            colour |= 0x808000;
+    switch (style) {
+    case static_cast<Style>(1):
+        break;
+    default:
+        colour |= 0x808000;
+        break;
+    case static_cast<Style>(2):
+        colour = (static_cast<u32>(static_cast<i32>(alpha.value * 255.0f)) << 24) | 0x0000ff;
+        break;
     }
 
     NuRndrPrimSetColour(colour);
@@ -757,12 +746,12 @@ void SwipeDecalRenderer::Render() {
             vertex->color = colour;
         else
             vertex->color = ((static_cast<i32>(colour) >> 1) & 0x007f7f7f) | (colour & 0xff000000);
-        if (!g_NuPrim_NeedsHalfUVs) {
-            vertex->float_uv[0] = 1.0f;
-            vertex->float_uv[1] = uv_height;
-        } else {
+        if (g_NuPrim_NeedsHalfUVs) {
             vertex->half_uv[0] = NuRndrFloatToHalf(1.0f);
             vertex->half_uv[1] = NuRndrFloatToHalf(uv_height);
+        } else {
+            vertex->float_uv[0] = 1.0f;
+            vertex->float_uv[1] = uv_height;
         }
     }
     NuPrim2DAddXYZ(static_cast<f32>(PS2_VREZ_W) * vertices[3].x, static_cast<f32>(PS2_VREZ_H) * vertices[3].y, 0.0f);
@@ -787,8 +776,8 @@ void MechSystems::Display(ThingRenderData *) {
 
 void MoveToMarker::Render() {
     NUVEC draw_position = {position.x, position.y, position.z};
-    NUMTX_ALIGNED16 ping_matrix;
-    NUMTX_ALIGNED16 text_matrix;
+    NUMTX ping_matrix;
+    NUMTXVU0 text_matrix;
     if (temporary_target) {
         MechSystems *systems = MechSystems::Get();
         if (systems->location_ping_material != NULL) {
@@ -809,14 +798,14 @@ void MoveToMarker::Render() {
         const f32 marker_scale =
             (NuTrigTable[(static_cast<i32>(secondary_rotation.value) >> 1) & 0x7fff] * 0.25f + 1.0f) * 0.1f;
         NUVEC text_scale = {marker_scale, marker_scale, marker_scale};
-        NuMtxSetRotationY(&text_matrix, field_fc);
-        NuMtxScale(&text_matrix, &text_scale);
-        NuMtxTranslate(&text_matrix, &draw_position);
+        NuMtxSetRotationY(&text_matrix.mtx, field_fc);
+        NuMtxScale(&text_matrix.mtx, &text_scale);
+        NuMtxTranslate(&text_matrix.mtx, &draw_position);
 
         extern char *ASCII_DOWN;
         NuQFntPushPrintMode(4);
         NuQFntSet(QFont3DZ);
-        NuQFntSetMtx(QFont3DZ, &text_matrix);
+        NuQFntSetMtx(QFont3DZ, &text_matrix.mtx);
         NuQFntSetCoordinateSystem(NUQFNT_CSMODE_ABSOLUTE);
         const i32 colour = static_cast<u8>(this->colour.value.x) |
                            (static_cast<u8>(this->colour.value.y) << 8) |
@@ -824,7 +813,7 @@ void MoveToMarker::Render() {
                            (static_cast<i32>(scale.value * 255.0f) << 24);
         NuQFntSetColour(QFont3DZ, colour);
         NuQFntSetScale(QFont3DZ, 0.0375f, 0.05f);
-        NuQFntMove(QFont3DZ, NuQFntPrintLenU(QFont3DZ, ASCII_DOWN) * -0.5f, 0.0f, 0.0f);
+        NuQFntMove(QFont3DZ, -NuQFntPrintLenU(QFont3DZ, ASCII_DOWN) * 0.5f, 0.0f, 0.0f);
         NuQFntPrintU(QFont3DZ, ASCII_DOWN);
         NuQFntPopPrintMode();
     }
@@ -932,12 +921,12 @@ void MechSystems::RenderCurrentPlayerHighlight() {
         NUVEC position = player->apiobj.position;
         position.y = GameShadow(player, &position, 2.0f, -1) + 0.001f;
 
-        NUMTX_ALIGNED16 matrix;
-        NuMtxSetRotationY(&matrix, 0);
-        NuMtxRotateX(&matrix, 0x4000);
-        NuMtxScale(&matrix, &scale);
-        NuMtxTranslate(&matrix, &position);
-        NuSpecialDrawAtAlpha(&WORLD->lev_objs[166].special, &matrix, 0.25f);
+        NUMTXVU0 matrix;
+        NuMtxSetRotationY(&matrix.mtx, 0);
+        NuMtxRotateX(&matrix.mtx, 0x4000);
+        NuMtxScale(&matrix.mtx, &scale);
+        NuMtxTranslate(&matrix.mtx, &position);
+        NuSpecialDrawAtAlpha(&WORLD->lev_objs[166].special, &matrix.mtx, 0.25f);
     }
 }
 

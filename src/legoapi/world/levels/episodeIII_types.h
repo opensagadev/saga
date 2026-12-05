@@ -9,7 +9,7 @@ struct VADERA_s {
     GIZAIMESSAGE_s *ceiling_collapse_message;
     GIZAIMESSAGE_s *timer_message;
     f32 timer;
-    u16 count;
+    i16 count;
     i16 subtitle;
     GIZFORCE_s *forces[4];
     AILOCATOR_s *big_jump_locator;

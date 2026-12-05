@@ -396,7 +396,7 @@ void Teleports_UpdateBeforeGameObjects(WORLDINFO_s *world) {
 
 void Teleports_UpdateAfterGameObjects(WORLDINFO_s *world) {
     NUMTX matrix;
-    if (world->teleports == NULL || WORLD->teleport_count <= 0)
+    if (world->teleports == NULL)
         return;
 
     TELEPORT_s *teleport = world->teleports;
@@ -404,14 +404,17 @@ void Teleports_UpdateAfterGameObjects(WORLDINFO_s *world) {
         teleport->field_74 = SeekRot(teleport->field_74, teleport->field_78, 5.0f);
         if (NuSpecialExistsFn(&teleport->flap1_special)) {
             matrix = teleport->flap1_matrix;
-            if ((teleport->flags & 8) == 0) NuMtxPreRotateX(&matrix, teleport->field_74); else NuMtxPreRotateX(&matrix, -teleport->field_74);
+            if ((teleport->flags & 8) != 0)
+                NuMtxPreRotateX(&matrix, -teleport->field_74);
+            else
+                NuMtxPreRotateX(&matrix, teleport->field_74);
             NuSpecialSetDrawMtx(&teleport->flap1_special, &matrix);
             NuSpecialUpdate(&teleport->flap1_special);
         }
 
         teleport->field_76 = SeekRot(teleport->field_76, teleport->field_7a, 5.0f);
         if (NuSpecialExistsFn(&teleport->flap2_special)) {
-            NUMTX matrix = teleport->flap2_matrix;
+            matrix = teleport->flap2_matrix;
             if ((teleport->flags & 8) != 0)
                 NuMtxPreRotateX(&matrix, -teleport->field_76);
             else
@@ -445,8 +448,8 @@ void Teleport_NetMoveCode(GameObject_s *object) {
     }
 
     if (NuSpecialExistsFn(&ObjectTeleport(object)->flap2_special) &&
-        !(NuVecDistSqr(&object->apiobj.collision_position, NuSpecialGetDrawPos(&ObjectTeleport(object)->flap2_special),
-                       NULL) >= 0.36f)) {
+        NuVecDistSqr(&object->apiobj.collision_position, NuSpecialGetDrawPos(&ObjectTeleport(object)->flap2_special),
+                     NULL) < 0.36f) {
         ObjectTeleport(object)->field_7a = flap2_rotation;
         if ((object->context_x_rotation & 2) == 0) {
             object->context_x_rotation |= 2;
@@ -487,10 +490,12 @@ void Teleport_MoveCode(GameObject_s *object, i32 start_immediately) {
             }
         }
 
-        if (start_immediately == 0 && (objInNetWaitContext(object, 15) == 0 || object->big_jump_data == NULL)) {
-            if (object->apiobj.player_controlled)
-                object->field_0xe24 |= 0x20;
-            return;
+        if (start_immediately == 0) {
+            if (objInNetWaitContext(object, 15) == 0 || object->big_jump_data == NULL) {
+                if (object->apiobj.player_controlled)
+                    object->teleport_pending = 1;
+                return;
+            }
         }
 
         object->field_0x788 = teleport;
@@ -650,20 +655,24 @@ void Teleport_MoveCode(GameObject_s *object, i32 start_immediately) {
     GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
 }
 
-i32 Teleport_UpdateHints(HINT_s *hint) {
-    if (WORLD->teleport_count <= 0 || player->field_0x7a5 != 0xff)
-        return 0;
+static inline i32 Teleport_PlayerNear() {
     for (i32 i = 0; i < 2; ++i) {
         GameObject_s *object = Player[i];
-        if ((object == NULL) || (((object->field_0xe24 & 0x20) == 0) && Teleport_Find(object, 1.5625f, NULL) == NULL))
-            continue;
-        if (hint->control_mode_ids[0] == 0x268)
-            return AvailableToPlayer(0x40000, -1, 0, 1) != 0;
-        if (hint->control_mode_ids[0] == 0x622 && FreePlay != 0 && AvailableToPlayer(0x40000, -1, 0, 1) == 0)
+        if (object != NULL && (object->teleport_pending || Teleport_Find(object, 1.5625f, NULL) != NULL))
             return 1;
-        return 0;
     }
     return 0;
+}
+
+i32 Teleport_UpdateHints(HINT_s *hint) {
+    if (WORLD->teleport_count <= 0 || player->field_0x7a5 != 0xff || !Teleport_PlayerNear())
+        return 0;
+    i32 result = 0;
+    if (hint->control_mode_ids[0] == 0x268)
+        result = AvailableToPlayer(0x40000, -1, 0, 1) != 0;
+    else if (hint->control_mode_ids[0] == 0x622 && FreePlay != 0 && AvailableToPlayer(0x40000, -1, 0, 1) == 0)
+        result = 1;
+    return result;
 }
 
 ADDGIZMOTYPE *Teleport_RegisterGizmo(i32 type_id) {

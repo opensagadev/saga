@@ -65,6 +65,26 @@ extern "C" {
     extern i32 part_page_on[8];
 }
 
+WORLDINFO *WORLD = &WorldInfo[0];
+i32 other_level = -1;
+i32 other_level_override = -1;
+i32 net_other_level = -1;
+i32 level_already_loaded = -1;
+i32 reset_load = 1;
+
+WORLDINFO WorldInfo[2];
+void (*WorldInfo_InitMenuFn)(WORLDINFO *, i32 *, i32 *) = NULL;
+void (*WorldInfo_InitLastFn)(WORLDINFO *) = NULL;
+i32 WorldInfo_AIEditorResetFn;
+i32 next_level;
+volatile i32 waiting_for_level;
+i32 waiting_for_new_level = 0;
+f32 g_BgLoadDelayHackTimer;
+f32 WaitingForLevelTime = 0;
+volatile i32 abort_load = 0;
+i32 no_more_loads = 0;
+i32 Grass_Available;
+
 /// @brief Pointer to the currently loading world info
 static WORLDINFO *LWORLD = &WorldInfo[0];
 
@@ -90,12 +110,11 @@ void WorldInfo_ReArrangeBuffers(i32 area1, i32 area2) {
     } else if ((ADataList[area1].flags & AREAFLAG_SINGLE_BUFFER) != 0) {
         LWORLD = &WorldInfo[0];
         WORLD = &WorldInfo[0];
-        if (WorldInfo[0].unknown_0108.addr >= bufferEnd->addr) {
-            return;
+        if (WorldInfo[0].unknown_0108.addr < bufferEnd->addr) {
+            usize end = bufferEnd->addr;
+            bufferEnd->addr = WorldInfo[0].unknown_0108.addr;
+            WorldInfo[0].unknown_0108.addr = end - EDITBUFFERENDSIZE;
         }
-        usize end = bufferEnd->addr;
-        bufferEnd->addr = WorldInfo[0].unknown_0108.addr;
-        WorldInfo[0].unknown_0108.addr = end - EDITBUFFERENDSIZE;
         return;
     }
 
@@ -138,7 +157,7 @@ void WorldInfo_UpdateRoomVisibility(WORLDINFO *world, i32 param) {
             u8 *visible = world->rooms_visible_ptr;
             NUROOM *rooms = world->current_gscn->rooms;
             for (i32 i = 0; i < room_count; ++i) {
-                visible[i] = (rooms[i].flags & 4) != 0;
+                visible[i] = rooms[i].visited;
             }
         }
     }
@@ -314,7 +333,7 @@ void WorldInfo_Init(WORLDINFO *world) {
 
     InitGameObjectLights();
 
-    world->field_5174 = 1;
+    world->progress_flag_5174 = 1;
     TerSurface[14].flags = 0x2000;
     TerSurface[14].movement_scale = 1.0f;
     TerSurface[15].flags = 0x2000;
@@ -341,21 +360,12 @@ void WorldInfo_Init(WORLDINFO *world) {
 }
 
 void WorldInfo_Activate(void) {
-    char used_fog_color;
-
     WORLD = LWORLD;
     WorldInfo_Init(LWORLD);
 
-    used_fog_color = 0;
-    if (NuIOS_IsLowEndDevice() && WORLD != NULL) {
-        LEVELDATA *current_level = WORLD->current_level;
-
-        if (current_level && current_level->data_display.far_clip < 20000.0f) {
-            used_fog_color = current_level->data_display.fog_start < 20000.0f;
-        }
-    }
-
-    g_BackgroundUsedFogColour = used_fog_color;
+    g_BackgroundUsedFogColour = NuIOS_IsLowEndDevice() && WORLD != NULL && WORLD->current_level != NULL &&
+                                WORLD->current_level->data_display.far_clip < 20000.0f &&
+                                WORLD->current_level->data_display.fog_start < 20000.0f;
 }
 
 void WorldInfo_DrawScene(WORLDINFO *world) {
@@ -435,6 +445,7 @@ void WorldInfo_Dump(WORLDINFO *world) {
 }
 
 i32 WorldInfo_Reset(WORLDINFO *world, i32 level_idx) {
+    VARIPTR buffer_end;
     if (world->loaded != 0) {
         SetLevelExBlowupFlags(0);
         if (world->level_idx == level_idx && (u8)LDataList[level_idx].area_index != 0xff && new_level_from_menu == 0) {
@@ -456,20 +467,20 @@ i32 WorldInfo_Reset(WORLDINFO *world, i32 level_idx) {
     }
 
     // Save buffer cursors before clearing the world.
-    void *bufStart = world->buffer_start;
-    void *bufEnd = world->unknown_0108.void_ptr;
+    void *buffer_start = world->buffer_start;
+    buffer_end = world->unknown_0108;
 
     TouchHacks::CleanupAllMechObjectInterfaces(world);
 
     memset(world, 0, sizeof(*world));
 
     // Restore the buffer cursors: 0x108, then 0x100, then 0x104 (giz_buffer).
-    world->unknown_0108.void_ptr = bufEnd;
-    world->buffer_start = bufStart;
-    world->giz_buffer.void_ptr = bufStart;
-    isize buffer_size = static_cast<char *>(bufEnd) - static_cast<char *>(bufStart);
+    world->unknown_0108 = buffer_end;
+    world->buffer_start = buffer_start;
+    world->giz_buffer.void_ptr = buffer_start;
+    isize buffer_size = world->unknown_0108.char_ptr - static_cast<char *>(world->buffer_start);
     if (buffer_size > 0) {
-        memset(bufStart, 0, buffer_size);
+        memset(buffer_start, 0, buffer_size);
     }
 
     // Set level info
@@ -495,10 +506,9 @@ i32 WorldInfo_Reset(WORLDINFO *world, i32 level_idx) {
         world->page_part = -1;
 
         i32 progress_index = (i8)levelData->area_level_index;
-        if (progress_index <= 0xb && progress_index != -1) {
+        world->level_progress = NULL;
+        if (progress_index != -1 && progress_index <= 0xb) {
             world->level_progress = static_cast<LEVEL_PROGRESS_s *>(LevelProgressData) + progress_index;
-        } else {
-            world->level_progress = NULL;
         }
 
         // Build config file path

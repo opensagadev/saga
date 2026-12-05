@@ -206,13 +206,8 @@
 #include "legoapi/actions/movement/carrying.h"
 #include "legoapi/actions/movement/pushblocks.h"
 
-NARROWSOCKEXCEPTION NarrowSockException_LSW[] = {
-    {const_cast<char *>("deathstarbattle_d"), -1, 1, 67.5f, 999.0f},
-    {const_cast<char *>("deathstar2battle_b"), -1, 0, 67.5f, 999.0f},
-    {const_cast<char *>("deathstar2battle_c"), -1, 0, 30.0f, 999.0f},
-    {NULL, 0, 0, 0.0f, 0.0f},
-};
-extern BOLTTYPE_s GlobalBoltType[44];
+extern NARROWSOCKEXCEPTION NarrowSockException_LSW[];
+extern BOLTTYPE_s GlobalBoltType[];
 static BOLTSYS BoltSys_LSW = {GlobalBoltType,
                               44,
                               AlertSurroundingCreatures,
@@ -223,7 +218,6 @@ static BOLTSYS BoltSys_LSW = {GlobalBoltType,
                               Bolt_AlternateFire_LSW};
 extern i16 tALLEXTRASUNLOCKED;
 
-f32 minikittime;
 static PLAYERITEMTYPE_s PlayerItemType_INDY[] = {
     {15, 6, 0, const_cast<char *>("blue"), 2, 0, 0, 0},
     {-1, 0, 0, NULL, 0, 0, 0, 0},
@@ -235,57 +229,528 @@ extern AREADATA *E1CHARACTER_ADATA;
 extern AREADATA *E2CHARACTER_ADATA;
 extern AREADATA *E3CHARACTER_ADATA;
 
-i32 drawautosaveicon = 0;
 
+i32 LSW1 = 0;
+i32 LSW2 = 0;
+i32 adaptivedifficulty[3] = {0};
+i32 Unused[4];
+GAMESAVE_s Game = {0};
+GAMESAVE_s TempGame = {};
+GAMESAVE_s BackupGame = {0};
+GAMESAVE_s OldCustomiseGame = {};
+i32 NewMode = 0;
+
+CHARPIVOT CharPivot_Batman;
 SUPEROPTIONS_s SuperOptions = {};
 static CUTSCENESYS CutSceneSys_LSW = {0x5b, 0x5c, 0xe7, 2};
 
-static i32 deathstar_hold_count;
+extern i8 adtabentries[9][4];
+i8 (*adtab)[4] = &adtabentries[4];
+extern i16 tCHEAT_EXTRATOGGLE;
+extern i16 tCHEAT_POO;
+extern i16 tCHEAT_DISGUISE;
+extern i16 tCHEAT_DAISYCHAINS;
+extern i16 tCHEAT_C3POBITS;
+extern i16 tCHEAT_TOWDEATHSTAR;
+extern i16 tCHEAT_SILHOUETTES;
+extern i16 tCHEAT_BEEPBEEP;
+extern i16 tCHEAT_SUPERGONK;
+extern i16 tCHEAT_POOMONEY;
+extern i16 tCHEAT_WALKIETALKIEDISABLE;
+extern i16 tCHEAT_POWERBRICKDETECTOR;
+extern i16 tCHEAT_SUPERSLAP;
+extern i16 tCHEAT_FORCEZIPUP;
+extern i16 tCHEAT_COINMAGNET;
+extern i16 tCHEAT_DISARMTROOPERS;
+extern i16 tCHEAT_CHARACTERSTUDS;
+extern i16 tCHEAT_PERFECTDEFLECT;
+extern i16 tCHEAT_EXPLODINGBLASTERBOLTS;
+extern i16 tCHEAT_FORCEPULL;
+extern i16 tCHEAT_VEHICLESMARTBOMB;
+extern i16 tCHEAT_SUPERASTROMECH;
+extern i16 tCHEAT_SUPERJEDISLAM;
+extern i16 tCHEAT_SUPERTHERMALDETONATOR;
+extern i16 tCHEAT_DEFLECTBOLTS;
+extern i16 tCHEAT_DARKSIDE;
+extern i16 tCHEAT_SUPERBLASTERS;
+extern i16 tCHEAT_FASTFORCE;
+extern i16 tCHEAT_PURPLEFORCE;
+extern i16 tCHEAT_TRACTORBEAM;
+extern i16 tCHEAT_INVINCIBILITY;
+extern i16 tCHEAT_X2;
+extern i16 tCHEAT_SELFDESTRUCT;
+extern i16 tCHEAT_FASTBUILD;
+extern i16 tCHEAT_X4;
+extern i16 tCHEAT_REGENERATE;
+extern i16 tCHEAT_MINIKITDETECTOR;
+extern i16 tCHEAT_X6;
+extern i16 tCHEAT_SUPERZAPPER;
+extern i16 tCHEAT_ROCKETS;
+extern i16 tCHEAT_X8;
+extern i16 tCHEAT_SUPEREWOKCATAPULT;
+extern i16 tCHEAT_INFINITETORPEDOS;
+extern i16 tCHEAT_X10;
 
-// Retail data @0x617200: common animations shared by the old and new characters.
-ANIMREDIRECT AnimRedirectList_LSW[] = {
-    {const_cast<char *>("ride_bantha_new_blasterchar"), 112, {0, 0}},
-    {const_cast<char *>("ride_bantha_new_jedichar"), 112, {0, 0}},
-    {const_cast<char *>("ride_bantha_old_blasterchar"), 112, {0, 0}},
-    {const_cast<char *>("ride_bantha_old_jedichar"), 112, {0, 0}},
-    {const_cast<char *>("ride_dewback_new_blasterchar"), 131, {0, 0}},
-    {const_cast<char *>("ride_dewback_new_jedichar"), 131, {0, 0}},
-    {const_cast<char *>("ride_dewback_old_blasterchar"), 131, {0, 0}},
-    {const_cast<char *>("ride_dewback_old_jedichar"), 131, {0, 0}},
-    {const_cast<char *>("ride_landspeeder_new_blasterchar"), 132, {0, 0}},
-    {const_cast<char *>("ride_landspeeder_new_jedichar"), 132, {0, 0}},
-    {const_cast<char *>("ride_landspeeder_old_blasterchar"), 132, {0, 0}},
-    {const_cast<char *>("ride_landspeeder_old_jedichar"), 132, {0, 0}},
-    {const_cast<char *>("ride_tauntaun_new_blasterchar"), 134, {0, 0}},
-    {const_cast<char *>("ride_tauntaun_new_jedichar"), 134, {0, 0}},
-    {const_cast<char *>("ride_tauntaun_old_blasterchar"), 134, {0, 0}},
-    {const_cast<char *>("ride_tauntaun_old_jedichar"), 134, {0, 0}},
-    {const_cast<char *>("ride_speederbike_new_blasterchar"), 192, {0, 0}},
-    {const_cast<char *>("ride_speederbike_new_jedichar"), 192, {0, 0}},
-    {const_cast<char *>("ride_speederbike_old_blasterchar"), 192, {0, 0}},
-    {const_cast<char *>("ride_speederbike_old_jedichar"), 192, {0, 0}},
-    {const_cast<char *>("ride_hrc_new_blasterchar"), 193, {0, 0}},
-    {const_cast<char *>("ride_hrc_new_jedichar"), 193, {0, 0}},
-    {const_cast<char *>("ride_hrc_old_blasterchar"), 193, {0, 0}},
-    {const_cast<char *>("ride_hrc_old_jedichar"), 193, {0, 0}},
-    {const_cast<char *>("throw_new_blasterchar"), 101, {0, 0}},
-    {const_cast<char *>("throw_new_jedichar"), 101, {0, 0}},
-    {const_cast<char *>("throw_old_blasterchar"), 101, {0, 0}},
-    {const_cast<char *>("throw_old_jedichar"), 101, {0, 0}},
-    {const_cast<char *>("ride_generic_new_blasterchar"), 108, {0, 0}},
-    {const_cast<char *>("ride_generic_new_jedichar"), 108, {0, 0}},
-    {const_cast<char *>("ride_generic_old_blasterchar"), 108, {0, 0}},
-    {const_cast<char *>("ride_generic_old_jedichar"), 108, {0, 0}},
-    {const_cast<char *>("splat_new_blasterchar"), 133, {0, 0}},
-    {const_cast<char *>("splat_new_jedichar"), 133, {0, 0}},
-    {const_cast<char *>("splat_old_blasterchar"), 133, {0, 0}},
-    {const_cast<char *>("splat_old_jedichar"), 133, {0, 0}},
-    {const_cast<char *>("ride_tcannon_new_blasterchar"), 194, {0, 0}},
-    {const_cast<char *>("ride_tcannon_new_jedichar"), 194, {0, 0}},
-    {const_cast<char *>("ride_tcannon_old_blasterchar"), 194, {0, 0}},
-    {const_cast<char *>("ride_tcannon_old_jedichar"), 194, {0, 0}},
-    {NULL, 0, {0, 0}},
+#define CHEAT_ENTRY(name_, text_, code_, price_, extra_, flag_)                                                        \
+    {const_cast<char *>(name_),  &text_, 0, 0, 0, 0xff, -1, const_cast<char *>(code_), price_,                         \
+     const_cast<char *>(extra_), flag_}
+
+CHEAT Cheat[45] = {
+    CHEAT_ENTRY("extratoggle", tCHEAT_EXTRATOGGLE, "VX8FZ6", 25000, "shop_tool1", 0x100),
+    CHEAT_ENTRY("poo", tCHEAT_POO, "F4035S", 8000, "shop_tool2", 0),
+    CHEAT_ENTRY("disguises", tCHEAT_DISGUISE, "4HBIHK", 10000, "shop_tool3", 0),
+    CHEAT_ENTRY("daisychains", tCHEAT_DAISYCHAINS, "2J0VGC", 5000, "shop_tool4", 0),
+    CHEAT_ENTRY("c3pobits", tCHEAT_C3POBITS, "RTI8PX", 10000, "shop_tool5", 0),
+    CHEAT_ENTRY("towdeathstar", tCHEAT_TOWDEATHSTAR, "YDQYJR", 5000, "shop_tool6", 0),
+    CHEAT_ENTRY("silhouettes", tCHEAT_SILHOUETTES, "J2ZFT7", 10000, "shop_silhouette", 0x1),
+    CHEAT_ENTRY("beepbeep", tCHEAT_BEEPBEEP, "V1VV95", 7500, "shop_beepbeep", 0),
+    CHEAT_ENTRY("supergonk", tCHEAT_SUPERGONK, "K0HOMF", 50000, "shop_supergonk", 0),
+    CHEAT_ENTRY("poomoney", tCHEAT_POOMONEY, "1J2G9Z", 50000, "shop_poomoney", 0x200000),
+    CHEAT_ENTRY("walkietalkiedisable", tCHEAT_WALKIETALKIEDISABLE, "9DIHAR", 5000, "shop_walkietalkie", 0),
+    CHEAT_ENTRY("powerbrickdetector", tCHEAT_POWERBRICKDETECTOR, "0SY75X", 62500, "shop_powerbrick", 0x40000),
+    CHEAT_ENTRY("superslap", tCHEAT_SUPERSLAP, "YHXD63", 5000, "shop_superslap", 0),
+    CHEAT_ENTRY("forcezipup", tCHEAT_FORCEZIPUP, "GPHF03", 15000, "shop_forcegrapple", 0),
+    CHEAT_ENTRY("coinmagnet", tCHEAT_COINMAGNET, "FE0YXY", 100000, "shop_coinmagnet", 0x238000),
+    CHEAT_ENTRY("disarmtroopers", tCHEAT_DISARMTROOPERS, "D0FSCN", 50000, "shop_disarmtroopers", 0),
+    CHEAT_ENTRY("characterstuds", tCHEAT_CHARACTERSTUDS, "PSA7PM", 75000, "shop_characterstuds", 0x200000),
+    CHEAT_ENTRY("perfectdeflect", tCHEAT_PERFECTDEFLECT, "HTWHIS", 20000, "shop_perfectdeflect", 0x100000),
+    CHEAT_ENTRY("explodingblasterbolts", tCHEAT_EXPLODINGBLASTERBOLTS, "GYL04B", 20000, "shop_explodingbolts", 0),
+    CHEAT_ENTRY("forcepull", tCHEAT_FORCEPULL, "7XR7Z1", 12000, "shop_forcepull", 0),
+    CHEAT_ENTRY("vehiclesmartbomb", tCHEAT_VEHICLESMARTBOMB, "OYS2JP", 15000, "shop_vehiclesmart", 0),
+    CHEAT_ENTRY("superastromech", tCHEAT_SUPERASTROMECH, "0OJO5O", 10000, "shop_superastromech", 0),
+    CHEAT_ENTRY("superjedislam", tCHEAT_SUPERJEDISLAM, "6DT2CK", 11000, "shop_superjedislam", 0),
+    CHEAT_ENTRY("superthermaldetonator", tCHEAT_SUPERTHERMALDETONATOR, "ZURPDI", 25000, "shop_superthermal", 0),
+    CHEAT_ENTRY("deflectbolts", tCHEAT_DEFLECTBOLTS, "TPF1LL", 100000, "shop_deflectbolts", 0xb0000),
+    CHEAT_ENTRY("darkside", tCHEAT_DARKSIDE, "3O1DUB", 25000, "shop_darkside", 0),
+    CHEAT_ENTRY("superblasters", tCHEAT_SUPERBLASTERS, "CRX1LO", 15000, "shop_tool7", 0x32002),
+    CHEAT_ENTRY("fastforce", tCHEAT_FASTFORCE, "QTDYVG", 40000, "shop_tool8", 0x412000),
+    CHEAT_ENTRY("supersabres", tCHEAT_PURPLEFORCE, "3X7303", 40000, "shop_tool9", 0x12400),
+    CHEAT_ENTRY("tractorbeam", tCHEAT_TRACTORBEAM, "LEMPCP", 15000, "shop_tool10", 0x20000),
+    CHEAT_ENTRY("invincibility", tCHEAT_INVINCIBILITY, "4T2X0G", 500000, "shop_tool11", 0x32080),
+    CHEAT_ENTRY("scorex2", tCHEAT_X2, "R26FOR", 625000, "shop_tool13", 0x230004),
+    CHEAT_ENTRY("selfdestruct", tCHEAT_SELFDESTRUCT, "5VPUHC", 25000, "shop_tool12", 0),
+    CHEAT_ENTRY("fastbuild", tCHEAT_FASTBUILD, "E7ZZLD", 30000, "shop_tool14", 0x16000),
+    CHEAT_ENTRY("scorex4", tCHEAT_X4, "YNHS94", 1250000, "shop_tool15", 0x200008),
+    CHEAT_ENTRY("regenerate", tCHEAT_REGENERATE, "JEHZU6", 150000, "shop_tool16", 0x33000),
+    CHEAT_ENTRY("minikitdetector", tCHEAT_MINIKITDETECTOR, "WGXC8Y", 125000, "shop_tool17", 0x200),
+    CHEAT_ENTRY("scorex6", tCHEAT_X6, "YW9S6L", 2500000, "shop_tool18", 0x200010),
+    CHEAT_ENTRY("superzapper", tCHEAT_SUPERZAPPER, "2T7WBD", 14000, "shop_tool19", 0x2000),
+    CHEAT_ENTRY("rockets", tCHEAT_ROCKETS, "1P9CGR", 20000, "shop_tool20", 0x2000),
+    CHEAT_ENTRY("scorex8", tCHEAT_X8, "VYWFEV", 5000000, "shop_tool21", 0x200020),
+    CHEAT_ENTRY("superewokcatapult", tCHEAT_SUPEREWOKCATAPULT, "ALQFGF", 25000, "shop_tool22", 0),
+    CHEAT_ENTRY("infinitetorpedos", tCHEAT_INFINITETORPEDOS, "3Z3AFX", 25000, "shop_tool23", 0),
+    CHEAT_ENTRY("scorex10", tCHEAT_X10, "OC7VIL", 10000000, "shop_tool24", 0x200040),
+    {},
 };
+
+#undef CHEAT_ENTRY
+char *ASCII_UP = "\xc2\xac";
+char *ASCII_DOWN = const_cast<char *>("\xc2\xa3");
+char *ASCII_LEFT = const_cast<char *>("<");
+char *ASCII_RIGHT = const_cast<char *>(">");
+char *ASCII_BIGARROW = const_cast<char *>("\xc2\xa4");
+CHARVARIANT CharVariants_Game[23] = {
+    {"weirdo"},       {"stormtrooper"}, {"fett"},       {"macewindu"}, {"battledroid"},
+    {"wookiee"},      {"obiwankenobi"}, {"leia"},       {"clone"},     {"rebel"},
+    {"tie"},          {"lando"},        {"luke"},       {"hansolo"},   {"padme"},
+    {"walker_2legs"}, {"walker_4legs"}, {"hoverdroid"}, {"critter"},   {"naboostarfighter"},
+    {"henchman"},     {NULL},           {NULL},
+};
+CHARPIVOT CharPivot_LSW[32] = {
+    {"atst", 0, -1, 7.0f, 11.0f, 0, 0},         {"atst", 0, -1, 21.0f, 25.0f, 0, 0},
+    {"atst", 0, 2, 8.0f, 25.0f, 0, 0},          {"atst", 0, 3, 0.0f, 11.0f, 0, 0},
+    {"atst", 0, 3, 22.0f, 999.0f, 0, 0},        {"atst_lowres", 0, -1, 7.0f, 11.0f, 0, 0},
+    {"atst_lowres", 0, -1, 21.0f, 25.0f, 0, 0}, {"atst_lowres", 0, 2, 8.0f, 25.0f, 0, 0},
+    {"atst_lowres", 0, 3, 0.0f, 11.0f, 0, 0},   {"atst_lowres", 0, 3, 22.0f, 999.0f, 0, 0},
+    {"mini_atst", 0, 2, 15.0f, 999.0f, 0, 0},   {"mini_atst", 0, 3, 0.0f, 15.0f, 0, 0},
+    {"rancor", 0, -1, 0.0f, 3.0f, 0, 0},        {"rancor", 0, -1, 19.0f, 24.0f, 0, 0},
+    {"rancor", 0, -1, 40.0f, 999.0f, 0, 0},     {"rancor", 64, -1, 0.0f, 3.0f, 0, 0},
+    {"rancor", 64, -1, 19.0f, 24.0f, 0, 0},     {"rancor", 64, -1, 40.0f, 999.0f, 0, 0},
+    {"rancor", 0, 0, 0.0f, 3.0f, 0, 0},         {"rancor", 0, 0, 20.0f, 999.0f, 0, 0},
+    {"rancor", 0, 1, 0.0f, 24.0f, 0, 0},        {"rancor", 0, 1, 0.0f, 999.0f, 0, 0},
+    {"rancor", 64, 0, 0.0f, 3.0f, 0, 0},        {"rancor", 64, 0, 20.0f, 999.0f, 0, 0},
+    {"rancor", 64, 1, 0.0f, 24.0f, 0, 0},       {"rancor", 64, 1, 41.0f, 999.0f, 0, 0},
+    {"clonewalker", 0, -1, 1.0f, 4.0f, 0, 0},   {"clonewalker", 0, -1, 15.0f, 18.0f, 0, 0},
+    {"clonewalker", 0, 0, 2.0f, 18.0f, 0, 0},   {"clonewalker", 0, 1, 16.0f, 999.0f, 0, 0},
+    {"clonewalker", 0, 1, 0.0f, 4.0f, 0, 0},    {NULL, 0, 0, 0.0f, 0.0f, 0, 0},
+};
+LEVELSPLINE SplTab[26] = {
+    {NULL, "start", 2, 0, -1, -1},
+    {NULL, "start_cam", 2, 0, -1, -1},
+    {NULL, "point_cam", 2, 2, -1, -1},
+    {NULL, "finish_line", 2, 2, -1, -1},
+    {NULL, "cam_start", 2, 2, -1, -1},
+    {NULL, "split", 2, 2, -1, -1},
+    {NULL, "map_cam", 2, 0, -1, -1},
+    {NULL, "map_look", 2, 0, -1, -1},
+    {NULL, "e1_entrance", 2, 2, -1, -1},
+    {NULL, "e2_entrance", 2, 2, -1, -1},
+    {NULL, "e3_entrance", 2, 2, -1, -1},
+    {NULL, "e4_entrance", 2, 2, -1, -1},
+    {NULL, "e5_entrance", 2, 2, -1, -1},
+    {NULL, "e6_entrance", 2, 2, -1, -1},
+    {NULL, "jabba_entrance1", 2, 2, -1, -1},
+    {NULL, "char_cam", 2, 2, -1, -1},
+    {NULL, "Turn_Around_1", 2, 0x400, -1, -1},
+    {NULL, "Turn_Around_2", 2, 0x400, -1, -1},
+    {NULL, "custard", 4, 4, -1, -1},
+    {NULL, "bonus_zone_1", 3, 0, -1, -1},
+    {NULL, "bonus_zone_2", 3, 0, -1, -1},
+    {NULL, "bonus_zone_3", 3, 0, -1, -1},
+    {NULL, "bonus_zone_4", 3, 0, -1, -1},
+    {NULL, "bonus_zone_5", 3, 0, -1, -1},
+    {NULL, "mission_cam", 2, 2, -1, -1},
+    {NULL, NULL, 0, 0, 0, 0},
+};
+LEVELOBJECT ObjTab[0x2ee] = {
+    {4, 0, 0, "save_icon"},
+    {1, 0, 0, "parallax"},
+    {1, 0, 0, "legal"},
+    {1, 0, 0, "status_01"},
+    {1, 0, 0, "status_02"},
+    {1, 0, 0, "status_03"},
+    {1, 0, 0, "status_04"},
+    {1, 0, 0, "status_05"},
+    {1, 0, 0, "status_06"},
+    {1, 0, 0, "rod"},
+    {1, 0, 0, "phone"},
+    {1, 0, 0, "slave1_level"},
+    {0, 0, 0, "machinegun"},
+    {0, 0, 0, "blaster"},
+    {0, 0, 0, "walkie_talkie"},
+    {0, 0, 0, "pistolgrey"},
+    {0, 0, 0, "pistolchrome"},
+    {0, 0, 0, "lightsabrehandle"},
+    {0, 0, 0, "doublelightsabrehandle"},
+    {0, 0, 0, "bentlightsabre"},
+    {0, 0, 0, "gun"},
+    {0, 0, 0, "bowcaster"},
+    {0, 0, 0, "blaster_blue"},
+    {0, 0, 0, "submachinegun"},
+    {0, 0, 0, "poop"},
+    {0, 0, 0, "peri"},
+    {0, 0, 0, "spear"},
+    {0, 0, 0, "spearblack"},
+    {0, 0, 0, "storm_target"},
+    {0, 0, 0, "bounty_target"},
+    {0, 0, 0, "lever"},
+    {0, 0, 0, "lever_base"},
+    {0, 0, 0, "lever_nob1"},
+    {0, 0, 0, "lever_nob2"},
+    {0, 0, 0, "lever_nob3"},
+    {0, 0, 0, "lever_nob4"},
+    {0, 0, 0, "lever_nob5"},
+    {0, 0, 0, "lever_nob6"},
+    {0, 0, 0, "lever_nob7"},
+    {0, 0, 0, "lever_nob8"},
+    {0, 0, 0, "lever_nob9"},
+    {0, 0, 0, "lever_glow"},
+    {0, 0, 0, "lever_on"},
+    {0, 0, 0, "lever_off"},
+    {0, 0, 0, "hack_control"},
+    {0, 0, 0, "hack_door1"},
+    {0, 0, 0, "hack_door2"},
+    {0, 0, 0, "winch_base"},
+    {0, 0, 0, "winch_bracket"},
+    {0, 0, 0, "winch"},
+    {0, 0, 0, "batarang"},
+    {0, 0, 0, "robinarang"},
+    {0, 0, 0, "bullet"},
+    {0, 1, 0, "pistolflash"},
+    {0, 0, 0, "signal_base"},
+    {0, 0, 0, "bat_signal_off"},
+    {0, 0, 0, "bat_signal_on"},
+    {0, 0, 0, "bat_signal_light"},
+    {0, 0, 0, "robin_signal_off"},
+    {0, 0, 0, "robin_signal_on"},
+    {0, 0, 0, "robin_signal_light"},
+    {0, 0, 0, "grapple_point"},
+    {0, 0, 0, "grapple_point1"},
+    {0, 0, 0, "tightrope_base1"},
+    {0, 0, 0, "tightrope_base2"},
+    {0, 0, 0, "metal_bit1"},
+    {0, 0, 0, "metal_bit2"},
+    {0, 0, 0, "metal_bit3"},
+    {0, 0, 0, "metal_bit4"},
+    {0, 0, 0, "metal_bit5"},
+    {0, 0, 0, "metal_bit6"},
+    {0, 0, 0, "metal_bit7"},
+    {0, 0, 0, "attract_o_matic"},
+    {0, 0, 0, "transform1a"},
+    {0, 0, 0, "transform1b"},
+    {0, 0, 0, "ledge_1"},
+    {0, 0, 0, "ledge_2"},
+    {0, 0, 0, "ledge_3"},
+    {0, 0, 0, "ledge_4"},
+    {0, 0, 0, "ledge_5"},
+    {0, 0, 0, "ledge_6"},
+    {0, 0, 0, "door_1_l"},
+    {0, 0, 0, "door_1_r"},
+    {0, 0, 0, "zipup_hook"},
+    {0, 0, 0, "zipup_hook1"},
+    {0, 0, 0, "zipup_target"},
+    {0, 0, 0, "target"},
+    {0, 0, 0, "Spinner_default_Base"},
+    {0, 0, 0, "Spinner_default_Arm"},
+    {0, 0, 0, "carrot"},
+    {1, 0, 0, "basketball"},
+    {0, 0, 1, "blasterbolt"},
+    {0, 0, 1, "blasterboltglow"},
+    {0, 0, 1, "blasterbolt_red"},
+    {0, 0, 1, "blasterboltglow_red"},
+    {0, 0, 1, "blasterbolt_green"},
+    {0, 0, 1, "blasterboltglow_green"},
+    {0, 0, 1, "blasterbolt_blue"},
+    {0, 0, 1, "blasterboltglow_blue"},
+    {0, 0, 1, "double_blasterBolt"},
+    {0, 0, 1, "double_blasterBoltglow"},
+    {0, 0, 1, "lightsabrered"},
+    {0, 0, 1, "lightsabreglowred"},
+    {0, 0, 1, "lightsabregreen"},
+    {0, 0, 1, "lightsabreglowgreen"},
+    {0, 0, 1, "lightsabreblue"},
+    {0, 0, 1, "lightsabreglow"},
+    {0, 0, 1, "lightsabrepurple"},
+    {0, 0, 1, "lightsabreglowpurple"},
+    {0, 0, 1, "doublelightsabrered"},
+    {0, 0, 1, "doublelightsabreglow"},
+    {3, 0, 1, "destroyershield"},
+    {3, 0, 1, "destroyershield_red"},
+    {5, 0, 1, "xwingbolt"},
+    {5, 0, 1, "xwingboltglow"},
+    {5, 0, 1, "laser_green"},
+    {5, 0, 1, "laser_green_glow"},
+    {0, 0, 1, "green_blob"},
+    {0, 0, 1, "green_blob_glow"},
+    {5, 0, 1, "xwing_thruster"},
+    {5, 0, 1, "xwing_thruster_glow"},
+    {5, 0, 1, "photontorpedo"},
+    {5, 0, 1, "photontorpedoglow"},
+    {5, 0, 1, "photontorpedoglow1"},
+    {5, 0, 1, "jedi_starfighter_blasterBolt"},
+    {5, 0, 1, "jedi_starfighter_blasterBoltglow"},
+    {0, 0, 2, "blasterbolt_ref"},
+    {0, 0, 2, "blasterboltglow_ref"},
+    {0, 0, 2, "blasterbolt_red_ref"},
+    {0, 0, 2, "blasterboltglow_red_ref"},
+    {0, 0, 2, "blasterbolt_green_ref"},
+    {0, 0, 2, "blasterboltglow_green_ref"},
+    {0, 0, 2, "blasterbolt_blue_ref"},
+    {0, 0, 2, "blasterboltglow_blue_ref"},
+    {0, 0, 2, "double_blasterbolt_ref"},
+    {0, 0, 2, "double_blasterboltGlow_ref"},
+    {0, 0, 2, "lightsabrered_ref"},
+    {0, 0, 2, "lightsabreglowred_ref"},
+    {0, 0, 2, "lightsabregreen_ref"},
+    {0, 0, 2, "lightsabreglowgreen_ref"},
+    {0, 0, 2, "lightsabreblue_ref"},
+    {0, 0, 2, "lightsabreglow_ref"},
+    {0, 0, 2, "lightsabrepurple_ref"},
+    {0, 0, 2, "lightsabreglowpurple_ref"},
+    {0, 0, 2, "doublelightsabrered_ref"},
+    {0, 0, 2, "doublelightsabreglow_ref"},
+    {3, 0, 2, "destroyershield_ref"},
+    {3, 0, 2, "destroyershield_red_ref"},
+    {0, 0, 2, "xwingbolt_ref"},
+    {0, 0, 2, "xwingboltglow_ref"},
+    {0, 0, 2, "laser_green_ref"},
+    {0, 0, 2, "laserglow_green_ref"},
+    {0, 0, 2, "green_blob_ref"},
+    {0, 0, 2, "green_blob_glow_ref"},
+    {0, 0, 2, "xwing_thruster_ref"},
+    {0, 0, 2, "xwing_thruster_glow_ref"},
+    {0, 0, 2, "photontorpedo_ref"},
+    {0, 0, 2, "photontorpedo_glow_ref"},
+    {0, 0, 2, "photontorpedo_glow1_ref"},
+    {5, 0, 2, "jedi_starfighter_blasterBolt_ref"},
+    {5, 0, 2, "jedi_starfighter_blasterBoltglow_ref"},
+    {3, 0, 0, "question_icon"},
+    {3, 0, 0, "mouse_glow"},
+    {3, 0, 0, "silhouette_icon"},
+    {3, 0, 0, "silhouette_icon1"},
+    {0, 0, 0, "icon_back_green"},
+    {0, 0, 0, "icon_back_blue"},
+    {0, 0, 0, "icon_back_neutral"},
+    {0, 0, 0, "icon_back_gold"},
+    {0, 0, 0, "coin_side1"},
+    {0, 0, 0, "coin_side2"},
+    {0, 0, 0, "coin_side3"},
+    {0, 0, 0, "coin_side4"},
+    {0, 0, 0, "coin_side5"},
+    {0, 0, 0, "coin_side6"},
+    {0, 0, 0, "coin_side7"},
+    {0, 0, 0, "coin_side8"},
+    {0, 0, 0, "coin_side9"},
+    {0, 0, 0, "coin_side10"},
+    {0, 0, 0, "silver_pan_coin1"},
+    {0, 0, 0, "silver_pan_coin2"},
+    {0, 0, 0, "silver_pan_coin3"},
+    {0, 0, 0, "silver_pan_coin4"},
+    {0, 0, 0, "silver_coin1"},
+    {0, 0, 0, "silver_coin2"},
+    {0, 0, 0, "silver_coin3"},
+    {0, 0, 0, "silver_coin4"},
+    {0, 0, 0, "gold_pan_coin1"},
+    {0, 0, 0, "gold_pan_coin2"},
+    {0, 0, 0, "gold_pan_coin3"},
+    {0, 0, 0, "gold_pan_coin4"},
+    {0, 0, 0, "gold_coin1"},
+    {0, 0, 0, "gold_coin2"},
+    {0, 0, 0, "gold_coin3"},
+    {0, 0, 0, "gold_coin4"},
+    {0, 0, 0, "blue_pan_coin1"},
+    {0, 0, 0, "blue_pan_coin2"},
+    {0, 0, 0, "blue_pan_coin3"},
+    {0, 0, 0, "blue_pan_coin4"},
+    {0, 0, 0, "blue_coin1"},
+    {0, 0, 0, "blue_coin2"},
+    {0, 0, 0, "blue_coin3"},
+    {0, 0, 0, "blue_coin4"},
+    {0, 0, 0, "heart"},
+    {0, 0, 0, "flat_heart"},
+    {0, 0, 0, "silver_heart"},
+    {0, 0, 0, "mini_kit_pickup"},
+    {0, 0, 0, "char_pickup"},
+    {0, 0, 0, "plop"},
+    {0, 0, 0, "power_up_glow"},
+    {0, 0, 0, "red_brick"},
+    {0, 0, 0, "gold_brick"},
+    {0, 0, 0, "info"},
+    {0, 0, 0, "purple_coin1"},
+    {0, 0, 0, "purple_coin2"},
+    {0, 0, 0, "purple_coin3"},
+    {0, 0, 0, "purple_coin4"},
+    {0, 0, 0, "purple_pan_coin1"},
+    {0, 0, 0, "purple_pan_coin2"},
+    {0, 0, 0, "purple_pan_coin3"},
+    {0, 0, 0, "purple_pan_coin4"},
+    {0, 0, 0, "ripple_green"},
+    {0, 0, 0, "ripple_green1"},
+    {0, 0, 0, "ripple_red"},
+    {0, 0, 0, "ripple_red1"},
+    {0, 0, 0, "ripple_blue"},
+    {0, 0, 0, "ripple_blue1"},
+    {0, 0, 0, "ripple_purple"},
+    {0, 0, 0, "ripple_purple1"},
+    {0, 0, 0, "zip_ring"},
+    {0, 0, 0, "crate"},
+    {0, 0, 0, "moustache"},
+    {0, 0, 0, "jango_rocket"},
+    {0, 0, 0, "thermal"},
+    {0, 0, 0, "thermal_red_off"},
+    {0, 0, 0, "thermal_red_on"},
+    {0, 0, 0, "bomb_main"},
+    {0, 0, 0, "bomb_off"},
+    {0, 0, 0, "bomb_red_off"},
+    {0, 0, 0, "bomb_red_on"},
+    {3, 0, 0, "part_boulder"},
+    {3, 0, 0, "pebble_ewok"},
+    {3, 0, 0, "photontorpedo_ewok"},
+    {3, 0, 0, "photontorpedoglow_ewok"},
+    {3, 0, 0, "pebble_wicket"},
+    {3, 0, 0, "photontorpedo_wicket"},
+    {3, 0, 0, "photontorpedoglow_wicket"},
+    {3, 0, 0, "umbrella1"},
+    {3, 0, 0, "umbrella2"},
+    {3, 0, 0, "twoface_coin"},
+    {0, 0, 0, "hat_1"},
+    {0, 0, 0, "hat_3"},
+    {0, 0, 0, "hat_4"},
+    {0, 0, 0, "hat_5"},
+    {0, 0, 0, "stormTrooperHelmet"},
+    {0, 0, 0, "bountyHelmet"},
+    {0, 0, 0, "C3PO_base"},
+    {0, 0, 0, "C3PO_pic"},
+    {0, 0, 0, "TC14_pic"},
+    {0, 0, 0, "C3PO_static"},
+    {0, 0, 0, "C3PO_light_on"},
+    {0, 0, 0, "C3PO_light_off"},
+    {0, 0, 0, "R2_base"},
+    {0, 0, 0, "R2_base1"},
+    {0, 0, 0, "R2_pic"},
+    {0, 0, 0, "R4_pic"},
+    {0, 0, 0, "R2_static"},
+    {0, 0, 0, "R2_light_on"},
+    {0, 0, 0, "R2_light_off"},
+    {0, 0, 0, "Bounty_base"},
+    {0, 0, 0, "Bounty_pic"},
+    {0, 0, 0, "Bounty_static"},
+    {0, 0, 0, "Bounty_light_on"},
+    {0, 0, 0, "Bounty_light_off"},
+    {0, 0, 0, "Bounty_cam"},
+    {0, 0, 0, "Bounty_Target"},
+    {0, 0, 0, "Storm_base"},
+    {0, 0, 0, "Storm_pic"},
+    {0, 0, 0, "Storm_static"},
+    {0, 0, 0, "Storm_light_on"},
+    {0, 0, 0, "Storm_light_off"},
+    {0, 0, 0, "Storm_cam"},
+    {0, 0, 0, "Storm_Target"},
+    {0, 0, 0, "Hat_machine_base"},
+    {0, 0, 0, "Hat_machine_down"},
+    {0, 0, 0, "Hat_machine_out"},
+    {0, 0, 0, "Hat_machine_on"},
+    {0, 0, 0, "Hat_machine_off"},
+    {0, 0, 0, "lever_helmet"},
+    {0, 0, 0, "Hat_machine_down1"},
+    {0, 0, 0, "photon2"},
+    {0, 0, 0, "photon1"},
+    {0, 0, 0, "zip_flower1"},
+    {0, 0, 0, "zip_flower2"},
+    {0, 0, 0, "zip_flower3"},
+    {5, 0, 0, "FalconGlow"},
+    {5, 0, 0, "ATAT_PART_1"},
+    {1, 0, 0, "vd"},
+    {1, 0, 0, "bvd"},
+    {1, 0, 0, "dtf"},
+    {1, 0, 0, "ca"},
+    {1, 0, 0, "blasterbolt"},
+    {1, 0, 0, "blasterglow"},
+    {1, 0, 0, "blasterbolt_red"},
+    {1, 0, 0, "blasterglow_red"},
+    {1, 0, 0, "blasterbolt_blue"},
+    {1, 0, 0, "blasterglow_blue"},
+    {1, 0, 0, "missile"},
+    {5, 0, 0, "arrow"},
+    {5, 0, 0, "death_star"},
+    {5, 0, 0, "lap1"},
+    {5, 0, 0, "lap2"},
+    {5, 0, 0, "lap3"},
+    {0, 0, 0, "Network_Icon"},
+    {0, 0, 0, "Network_Icon_Glow"},
+    {1, 0, 0, "fmv_blank"},
+    {1, 0, 0, "code_blank"},
+    {1, 0, 0, "tool_blank"},
+    {1, 0, 0, "fmv"},
+    {1, 0, 0, "shop_film1b"},
+    {1, 0, 0, "shop_film1"},
+    {6, 0, 0, "pc_button1"},
+    {6, 0, 0, "pc_button2"},
+    {6, 0, 0, "pc_button3"},
+    {6, 0, 0, "pc_button4"},
+    {0xff, 0, 0, NULL}, // terminator
+};
+char *TexAnimList_Batman[3] = {(char *)"coin", (char *)"coin_pause", NULL};
+// The original table at 0x006281a0.  These are the material animation
+// scripts made available before the permanent things scene is loaded.
+char *TexAnimList_LSW[32] = {
+    (char *)"arrow",          (char *)"blink_01",      (char *)"blink_02",    (char *)"blink_03",
+    (char *)"coin",           (char *)"coin_pause",    (char *)"control",     (char *)"ds_esc_intro_1",
+    (char *)"ds_esc_intro_2", (char *)"ds_1",          (char *)"helpmeobi",   (char *)"lightening1",
+    (char *)"plasma",         (char *)"screen",        (char *)"Dso_screen",  (char *)"anakinbows",
+    (char *)"anakinkilling",  (char *)"anakinspod",    (char *)"boost1",      (char *)"boost2",
+    (char *)"boost3",         (char *)"boost4",        (char *)"gasganospod", (char *)"helpobi",
+    (char *)"hologram1",      (char *)"hologramnoise", (char *)"play8",       (char *)"quidie",
+    (char *)"sebulbaspod",    (char *)"sidious",       (char *)"crowd",       NULL,
+};
+f32 plrhit = 0.01f;
+f32 hitplr = -0.025f;
+i8 adtabentries[9][4] = {{-1, -1, -1, -1}, {-1, -1, -1, 0}, {-1, -1, 0, 0}, {-1, 0, 0, 0}, {0, 0, 0, 0},
+                         {1, 0, 0, 0},     {1, 1, 0, 0},    {1, 1, 1, 0},   {1, 1, 1, 1}};
+i32 GAMESTATE_Version = 1;
+i32 BonusWinner = -1;
+
+extern ANIMREDIRECT AnimRedirectList_LSW[];
 
 extern "C" i16 id_GAMORREANGUARD;
 
@@ -318,8 +783,8 @@ extern i32 party_under_cover;
 }
 
 extern f32 ForceThrowSpeed, ForceThrowGravity;
-static __used__ void LEGO_100PercentFn();
-static __used__ void LEGO_AllGoldBricksFn();
+static void LEGO_100PercentFn();
+static void LEGO_AllGoldBricksFn();
 extern u16 TargetDeg_Near, TargetDeg_Mid, TargetDeg_Far;
 extern f32 TargetDist_Near2, TargetDist_Mid2;
 
@@ -333,16 +798,18 @@ extern i32 LEGOOBJ_CHARKIT;
 extern i32 LEGOOBJ_MINIKIT;
 extern i16 tPOWERBRICK, tLOCKED, tGOLDBRICK;
 
-static __used__ i32 PauseRenderOff();
-static __used__ i32 MatrixReflection_CanOverride();
+static i32 PauseRenderOff();
+extern i32 (*PauseRenderOffFn)(void);
+static i32 MatrixReflection_CanOverride();
 extern "C" i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
-static __used__ void BackDrop_Alpha(float *alpha);
-static __used__ float GizmoPickups_Collide2D(GameObject_s *object);
+static void BackDrop_Alpha(float *alpha);
+static float GizmoPickups_Collide2D(GameObject_s *object);
+extern f32 (*GizmoPickups_Collide2DFn)(GameObject_s *);
 
 // Static game message and hint helpers. Stubbed to satisfy the symbol baseline.
 
-static __used__ nuhspecial_s *GameMsg_GetExtraObj(GAMEMESSAGE_s *message);
-static __used__ void GameMsg_EndDelay_Game(GAMEMESSAGE_s *message);
+static nuhspecial_s *GameMsg_GetExtraObj(GAMEMESSAGE_s *message);
+static void GameMsg_EndDelay_Game(GAMEMESSAGE_s *message);
 
 struct GameObject_s;
 struct nuvec_s;
@@ -354,34 +821,32 @@ extern "C" {
     extern i16 id_GAMORREANGUARD;
 }
 
-static __used__ void SurfaceInfo_ExtraReflect(GameObject_s *object);
-static __used__ void PauseGame_ExtraCode();
+static void SurfaceInfo_ExtraReflect(GameObject_s *object);
+extern void (*SurfaceInfo_ExtraReflectFn)(GameObject_s *object);
+static void PauseGame_ExtraCode();
 
 struct EDCREATURE_s;
 struct APIOBJECT_s;
 
 extern "C" {
 extern i16 id_GAMORREANGUARD;
-    i16 id_CHEWBACCA = -1;
 
 }
 
-static __used__ void ExtraDieSfx_LSW(GameObject_s *object);
-static __used__ void ExtraHurtSfx_LSW(GameObject_s *object);
+static void ExtraDieSfx_LSW(GameObject_s *object);
+static void ExtraHurtSfx_LSW(GameObject_s *object);
 
 struct GIZMOPICKUP_s;
 struct PART_s;
 
-static __used__ void Collection_GetSelectingPlayerIDs(i16 *ids);
+static void Collection_GetSelectingPlayerIDs(i16 *ids);
 static u32 CompletionPointInfo_ReCalculate[7];
 
 struct NUGCUTCHAR_s;
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
-
 struct instNUGCUTSCENE_s;
 
-static __used__ void CutScene_OverrideConfigFileName_LSW(char *filename, int, int);
+static void CutScene_OverrideConfigFileName_LSW(char *filename, int, int);
 
 extern i16 id_GAMORREANGUARD;
 
@@ -438,18 +903,12 @@ extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
 struct AISYS_s;
 struct nufpar_s;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern EdInputContext * Input;
 extern f32 Scale;
@@ -491,6 +950,8 @@ inline void EdVectorControl::operator delete(void *memory) {
 inline EdClassObjectNameControl::~EdClassObjectNameControl() {
 }
 
+SAGA_TARGET_INLINE_COPY(inline EdControl::~EdControl() {})
+
 inline void EdClassObjectNameControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
 }
@@ -511,12 +972,9 @@ inline void EdBitControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdBitControl));
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -525,22 +983,6 @@ extern i16 tSELECT, tSELECTED, tSELECTING;
 extern i16 tOUTOFTIME;
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
     // ---------------------------------------------------------------------------
     // Culling / visibility / portals / occlusion
     // ---------------------------------------------------------------------------
@@ -567,22 +1009,6 @@ extern "C" i16 id_LANDSPEEDER;
 extern i32 CUTCAMONLY, GUNSHIPAHACK, netcamera, complexsockposition_forcesock, movegamecamera_forcesock;
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #include "nu2api/nucore/nucore_plain_types.h"
 } // extern "C"
 
@@ -599,65 +1025,24 @@ extern "C" {
     extern "C++" FadeSystem FadeSys;
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #include "nu2api/nucore/nucore_plain_types.h"
 } // extern "C"
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #include "nu2api/nucore/nucore_plain_types.h"
 } // extern "C"
 
@@ -668,9 +1053,6 @@ extern char codechars[37];
 extern char usercode[6];
 extern i16 tSELECT, tBACK, tBUY, tPLAY, tSELECTING;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern f32 LevelNameMul, LevelNameTime;
 extern "C" {
@@ -683,20 +1065,35 @@ extern "C" {
     extern u32 arcade_placed_stud_total;
 }
 
-u32 arcade_placed_stud_total = 0;
-i32 FalconDebKey[2] = {-1, -1};
 extern f32 LevelNameTime;
 extern f32 LevelNameMul;
 
-f32 TargetDist_Near2;
-f32 TargetDist_Mid2;
-u16 TargetDeg_Near;
-u16 TargetDeg_Mid;
-u16 TargetDeg_Far;
+extern f32 TargetDist_Near2;
+extern f32 TargetDist_Mid2;
+extern u16 TargetDeg_Near;
+extern u16 TargetDeg_Mid;
+extern u16 TargetDeg_Far;
 extern i32 party_under_cover;
+
+OPTIONSSAVE TempOptions = {};
+i32 ChallengeMode = 0;
+TIMER ChallengeTimer;
+i32 BonusScore[2] = {0};
+i32 OldBonusScore[2] = {0};
+i32 BonusWinFlag = 0;
+i16 BonusWinnerCamAng;
+i32 BonusCoinTotal = 0;
+u32 BonusCoinTarget = 0;
+
 i32 makebaddiesforgetinresetbits;
 extern i32 nbaddies_can_see_players;
+
+i32 reset_restart = 0;
+
 i32 reset_reimport;
+
+i32 come_from_an_editor = 0;
+GAMECUTSCENES_s game_cutscenes;
 
 extern "C" {
     extern i16 id_LANDSPEEDER;
@@ -740,22 +1137,6 @@ extern i32 party_under_cover;
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #include "nu2api/nucore/nucore_plain_types.h"
 } // extern "C"
 
@@ -763,7 +1144,6 @@ extern i16 id_GAMORREANGUARD, id_PRINCESSLEIASLAVE, id_LAMASU, id_TAUNWE;
 
 extern "C" {
 
-#include "legoapi/ai/core/ai_sys_stubs_types.h"
 } // extern "C"
 
 extern i16 tEPISODEVUNLOCKED, tEPISODEVIUNLOCKED, tCHALLENGECOMPLETE, tOUTOFTIME;
@@ -775,108 +1155,15 @@ static NUVEC GunshipADiePos = {10.0f, -1.0f, -20.0f};
 static NUVEC GunshipBDiePos = {0.0f, -1.0f, -150.0f};
 static NUVEC PodAvalanchePeakPos = {-110.0f, -10.0f, -455.0f};
 
-static __used__ void LC_BL_max_attractos(nufpar_s *fp);
-static __used__ void LC_BL_max_bombgen_objects(nufpar_s *fp);
-static __used__ void LC_BL_max_bombgens(nufpar_s *fp);
-static __used__ void LC_BL_max_bridges(nufpar_s *fp);
-static __used__ void LC_BL_max_buildit_objects(nufpar_s *fp);
-static __used__ void LC_BL_max_buildits(nufpar_s *fp);
-static __used__ void LC_BL_max_climb_objects(nufpar_s *fp);
-static __used__ void LC_BL_max_doors(nufpar_s *fp);
-static __used__ void LC_BL_max_force(nufpar_s *fp);
-static __used__ void LC_BL_max_force_objects(nufpar_s *fp);
-static __used__ void LC_BL_max_gameantinodes(nufpar_s *fp);
-static __used__ void LC_BL_max_gizmoblowups(nufpar_s *fp);
-static __used__ void LC_BL_max_gizmoblowuptypes(nufpar_s *fp);
-static __used__ void LC_BL_max_gizpanels(nufpar_s *fp);
-static __used__ void LC_BL_max_gizrandoms(nufpar_s *fp);
-static __used__ void LC_BL_max_gizspecials(nufpar_s *fp);
-static __used__ void LC_BL_max_grapples(nufpar_s *fp);
-static __used__ void LC_BL_max_guidelines(nufpar_s *fp);
-static __used__ void LC_BL_max_hatmachines(nufpar_s *fp);
-static __used__ void LC_BL_max_ledges(nufpar_s *fp);
-static __used__ void LC_BL_max_levers(nufpar_s *fp);
-static __used__ void LC_BL_max_minicutParts(nufpar_s *fp);
-static __used__ void LC_BL_max_minicuts(nufpar_s *fp);
-static __used__ void LC_BL_max_obstacle_objects(nufpar_s *fp);
-static __used__ void LC_BL_max_obstacles(nufpar_s *fp);
-static __used__ void LC_BL_max_pickups(nufpar_s *fp);
-static __used__ void LC_BL_max_plugs(nufpar_s *fp);
-static __used__ void LC_BL_max_pushblock_endpos(nufpar_s *fp);
-static __used__ void LC_BL_max_pushblocks(nufpar_s *fp);
-static __used__ void LC_BL_max_securitydoors(nufpar_s *fp);
-static __used__ void LC_BL_max_shards(nufpar_s *fp);
-static __used__ void LC_BL_max_signals(nufpar_s *fp);
-static __used__ void LC_BL_max_spinneranim_objs(nufpar_s *fp);
-static __used__ void LC_BL_max_spinners(nufpar_s *fp);
-static __used__ void LC_BL_max_technos(nufpar_s *fp);
-static __used__ void LC_BL_max_teleports(nufpar_s *fp);
-static __used__ void LC_BL_max_tightropes(nufpar_s *fp);
-static __used__ void LC_BL_max_timers(nufpar_s *fp);
-static __used__ void LC_BL_max_torpmachines(nufpar_s *fp);
-static __used__ void LC_BL_max_tubes(nufpar_s *fp);
-static __used__ void LC_BL_max_turrets(nufpar_s *fp);
-static __used__ void LC_BL_max_zipups(nufpar_s *fp);
-static __used__ void LC_BL_wind_size(nufpar_s *fp);
-static __used__ void LC_BL_wind_speed(nufpar_s *fp);
-
-// Game-specific pre-load limits. These must be applied before WorldInfo
-// reserves each level's fixed-size gameplay systems.
-NUFPCOMJMP LevelConfigKeywords_BeforeLoad[] = {
-    {const_cast<char *>("max_tightropes"), LC_BL_max_tightropes},
-    {const_cast<char *>("max_signals"), LC_BL_max_signals},
-    {const_cast<char *>("max_levers"), LC_BL_max_levers},
-    {const_cast<char *>("max_technos"), LC_BL_max_technos},
-    {const_cast<char *>("max_zipups"), LC_BL_max_zipups},
-    {const_cast<char *>("max_grapples"), LC_BL_max_grapples},
-    {const_cast<char *>("max_obstacles"), LC_BL_max_obstacles},
-    {const_cast<char *>("max_obstacle_objects"), LC_BL_max_obstacle_objects},
-    {const_cast<char *>("max_turrets"), LC_BL_max_turrets},
-    {const_cast<char *>("max_buildits"), LC_BL_max_buildits},
-    {const_cast<char *>("max_buildit_objects"), LC_BL_max_buildit_objects},
-    {const_cast<char *>("max_spinneranim_objs"), LC_BL_max_spinneranim_objs},
-    {const_cast<char *>("max_shards"), LC_BL_max_shards},
-    {const_cast<char *>("max_spinners"), LC_BL_max_spinners},
-    {const_cast<char *>("max_minicuts"), LC_BL_max_minicuts},
-    {const_cast<char *>("max_minicut_stages"), LC_BL_max_minicutParts},
-    {const_cast<char *>("maxgizmoblowuptypes"), LC_BL_max_gizmoblowuptypes},
-    {const_cast<char *>("maxgizmoblowups"), LC_BL_max_gizmoblowups},
-    {const_cast<char *>("max_climb_objects"), LC_BL_max_climb_objects},
-    {const_cast<char *>("max_attractos"), LC_BL_max_attractos},
-    {const_cast<char *>("max_timers"), LC_BL_max_timers},
-    {const_cast<char *>("max_guidelines"), LC_BL_max_guidelines},
-    {const_cast<char *>("max_ledges"), LC_BL_max_ledges},
-    {const_cast<char *>("max_securitydoors"), LC_BL_max_securitydoors},
-    {const_cast<char *>("max_tubes"), LC_BL_max_tubes},
-    {const_cast<char *>("max_pickups"), LC_BL_max_pickups},
-    {const_cast<char *>("max_gameantinodes"), LC_BL_max_gameantinodes},
-    {const_cast<char *>("max_gizpanels"), LC_BL_max_gizpanels},
-    {const_cast<char *>("max_force"), LC_BL_max_force},
-    {const_cast<char *>("max_force_objects"), LC_BL_max_force_objects},
-    {const_cast<char *>("max_pushblocks"), LC_BL_max_pushblocks},
-    {const_cast<char *>("max_pushblock_endpos"), LC_BL_max_pushblock_endpos},
-    {const_cast<char *>("max_gizspecials"), LC_BL_max_gizspecials},
-    {const_cast<char *>("max_hatmachines"), LC_BL_max_hatmachines},
-    {const_cast<char *>("max_doors"), LC_BL_max_doors},
-    {const_cast<char *>("max_teleports"), LC_BL_max_teleports},
-    {const_cast<char *>("max_gizrandoms"), LC_BL_max_gizrandoms},
-    {const_cast<char *>("max_torpmachines"), LC_BL_max_torpmachines},
-    {const_cast<char *>("max_bridges"), LC_BL_max_bridges},
-    {const_cast<char *>("max_plugs"), LC_BL_max_plugs},
-    {const_cast<char *>("max_bombgen_objects"), LC_BL_max_bombgen_objects},
-    {const_cast<char *>("max_bombgens"), LC_BL_max_bombgens},
-    {const_cast<char *>("windspeed"), LC_BL_wind_speed},
-    {const_cast<char *>("windsize"), LC_BL_wind_size},
-    {NULL, NULL},
-};
-
 u16 MakeSaveHash(void) {
     return Game.completion;
 }
 
 static i32 CanMagnetClimb_Game(GameObject_s *object) {
     SUIT_s *suit = static_cast<SUIT_s *>(object->suit);
-    return suit != NULL ? suit->can_magnet_climb : 0;
+    if (suit == NULL)
+        return 0;
+    return (suit->flags & 0x40) != 0;
 }
 
 static u32 CanPushObstacles_Game(GameObject_s *object) {
@@ -897,26 +1184,26 @@ static i32 CanGlide_Game(GameObject_s *object) {
 }
 
 static i32 UsingExtraActions_Game(GameObject_s *object) {
-    return object->id == id_GRIEVOUS && ((object->field_0xe22 & 1) == 0 || object->weapon_scale_state == 2);
+    return object->id == id_GRIEVOUS && ((object->field_0xe22 & 1) == 0 || object->weapon_scale_state == WEAPON_SCALE_RETRACTING);
 }
 
 static i32 CanStartHold_Game(GameObject_s *) {
     return 1;
 }
 
-static bool IsWearingBackPack_Game(GameObject_s *object) {
+static i32 IsWearingBackPack_Game(GameObject_s *object) {
     SUIT_s *suit = static_cast<SUIT_s *>(object->suit);
     return suit != NULL ? (suit->initially_available & 1) : 0;
 }
 
 static i32 Fighting_WeaponInAction_Game(GameObject_s *object) {
-    GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-    return data->field275_0x116 == 0 && (object->apiobj.character_data->model_flags & 0x80) != 0 ? 126 : 16;
+    GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
+    return data->uses_weapon_action == 0 && (object->apiobj.character_data->model_flags & 0x80) != 0 ? 126 : 16;
 }
 
 static i32 Fighting_WeaponOutAction_Game(GameObject_s *object) {
-    GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-    return data->field275_0x116 == 0 && (object->apiobj.character_data->model_flags & 0x80) != 0 ? 127 : 17;
+    GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
+    return data->uses_weapon_action == 0 && (object->apiobj.character_data->model_flags & 0x80) != 0 ? 127 : 17;
 }
 
 static i32 SetSoundFadeDistCallBackFn_LSW(WORLDINFO_s *) {
@@ -1028,7 +1315,7 @@ static void DisguiseAdjust_LSW(i32 character_id, i32 hat, NUVEC *scale, NUVEC *o
         offset->z = -0.03f;
     } else if (character_id == id_SNOWTROOPER || character_id == id_DEATHSTARTROOPER) {
         offset->z = -0.00999f;
-    } else if (GCDataList[character_id].field275_0x116 == 1) {
+    } else if (GCDataList[character_id].uses_weapon_action == 1) {
         offset->z = -0.03f;
     } else if (character_id == id_GONKDROID) {
         offset->z = -0.0075f;
@@ -1053,14 +1340,14 @@ static i32 GizBuildIt_CanStartBuildingFn_Game(GIZBUILDIT_s *buildit, GameObject_
     return 1;
 }
 
-static __used__ void LEGO_AllGoldBricksFn() {
+static void LEGO_AllGoldBricksFn() {
 }
 
 static i32 LastSafePosExtra(GameObject_s *object) {
     LEVELDATA *level = WORLD->current_level;
     if ((level == TATOOINED_LDATA && object->apiobj.field_0x281 == 0x0e) ||
         (level == DAGOBAHD_LDATA && object->apiobj.field_0x281 == 0x18 && object->apiobj.player_controlled &&
-         object->apiobj.field_0x27f == 0xff) ||
+         object->apiobj.field_0x27f == -1) ||
         (level == DEATHSTARESCAPEC_LDATA && object->id == id_SERVICECAR))
         return 1;
     return 0;
@@ -1070,15 +1357,12 @@ static i32 FindSlamOrigin_UseCPos(GameObject_s *object) {
     return object->id == id_GRIEVOUS;
 }
 
-static __used__ i32 MatrixReflection_CanOverride() {
-    i32 result = 1;
-    if (WORLD->current_level == DEATHSTARESCAPEA_LDATA) {
-        const i8 sock = GameCam->sock_position.location.sock;
-        if (sock != 0) {
-            result = sock == 3;
-        }
+static i32 MatrixReflection_CanOverride() {
+    if (WORLD->current_level == DEATHSTARESCAPEA_LDATA && GameCam->sock_position.location.sock != 0 &&
+        GameCam->sock_position.location.sock != 3) {
+        return 0;
     }
-    return result;
+    return 1;
 }
 
 static i32 CutScenePlayer_Accept(CUTSCENEPLAYERCLIP *) {
@@ -1096,7 +1380,7 @@ static f32 Hint_AlphaTarget() {
     return 1.0f;
 }
 
-static __used__ float GizmoPickups_Collide2D(GameObject_s *object) {
+static float GizmoPickups_Collide2D(GameObject_s *object) {
     if (WORLD->current_level == SPEEDERCHASEA_LDATA && object->id == id_SPEEDERBIKE)
         return 2.0f;
     return 0.0f;
@@ -1108,7 +1392,7 @@ static i32 GizmoBlowUp_NoTarget(WORLDINFO_s *world, GameObject_s *) {
     return 0;
 }
 
-static __used__ nuhspecial_s *GameMsg_GetExtraObj(GAMEMESSAGE_s *message) {
+static nuhspecial_s *GameMsg_GetExtraObj(GAMEMESSAGE_s *message) {
     if (message->icon == 0xd0)
         return &WORLD->lev_objs[0xd1].special;
     return NULL;
@@ -1126,12 +1410,12 @@ static i32 Tag_NoHiddenIcon(GameObject_s *) {
     return 0;
 }
 
-static __used__ i32 PauseRenderOff() {
+static i32 PauseRenderOff() {
     GetMenuID();
     return 0;
 }
 
-static __used__ void BackDrop_Alpha(float *alpha) {
+static void BackDrop_Alpha(float *alpha) {
     extern STATUSPACKET_s StatusPacket;
     extern i32 selectmodemode;
     extern f32 selectmodetime;
@@ -1146,7 +1430,7 @@ static __used__ void BackDrop_Alpha(float *alpha) {
             return;
         }
         if ((level->flags & 0x400) != 0 && StatusPacket.status_flags != 0 && StatusPacket.stage->type == 12 &&
-            (StatusPacket.mode_flags & 0x10) == 0) {
+            !StatusPacket.continue_story) {
             const f32 time = StatusPacket.stage->field_0x18;
             if (time < 0.5f) {
                 *alpha = 1.0f - (time + time);
@@ -1166,7 +1450,7 @@ static __used__ void BackDrop_Alpha(float *alpha) {
     }
 }
 
-static __used__ void LEGO_100PercentFn() {
+static void LEGO_100PercentFn() {
     if (CharacterCustomiser != NULL) {
         Customiser_Set100PercentPieces(CharacterCustomiser);
         i32 index;
@@ -1185,39 +1469,37 @@ static i32 CheckMusicOther() {
         return 0;
     }
     LEVELDATA_s *level = WORLD->current_level;
+    i32 result = 0;
     if (level == HUB_LDATA) {
-        return Hub_Outside() != 0;
-    }
-    if (level == KAMINOA_LDATA) {
-        return KaminoInside() != 0;
-    }
-    if (level == KAMINOC_LDATA) {
-        return KaminoDiscoOn() != 0;
-    }
-    if (level == KAMINOE_LDATA) {
-        return KaminoInside() == 0;
-    }
-    if (level == MOSEISLEYD_LDATA) {
-        return socket_position.location.sock == 3;
-    }
-    if (level == DEATHSTARBATTLED_LDATA) {
-        if (DeathStarShieldDown() != 0) {
-            deathstar_hold_count = 30;
-            return 1;
-        }
-        if (deathstar_hold_count > 0) {
-            --deathstar_hold_count;
-            return 1;
+        result = Hub_Outside() != 0;
+    } else if (level == KAMINOA_LDATA) {
+        result = KaminoInside() != 0;
+    } else if (level == KAMINOC_LDATA) {
+        result = KaminoDiscoOn() != 0;
+    } else if (level == KAMINOE_LDATA) {
+        result = KaminoInside() == 0;
+    } else if (level == MOSEISLEYD_LDATA) {
+        result = socket_position.location.sock == 3;
+    } else if (level == DEATHSTARBATTLED_LDATA) {
+        static i32 DEATHSTAR_HOLDCOUNT;
+        if (DeathStarShieldDown() == 0) {
+            if (DEATHSTAR_HOLDCOUNT > 0) {
+                --DEATHSTAR_HOLDCOUNT;
+                result = 1;
+            }
+        } else {
+            DEATHSTAR_HOLDCOUNT = 30;
+            result = 1;
         }
     } else if (level == ASTEROIDCHASEB_LDATA) {
-        return GameCam->sock_position.location.sock == 4;
+        result = GameCam->sock_position.location.sock == 4;
     } else if (level == SARLACCPITB_LDATA) {
-        return SarlaccPitDiscoActive(WORLD) != 0;
+        result = SarlaccPitDiscoActive(WORLD) != 0;
     }
-    return 0;
+    return result;
 }
 
-static __used__ void PauseGame_ExtraCode() {
+static void PauseGame_ExtraCode() {
     Hub_ResetPanel();
 }
 
@@ -1256,7 +1538,7 @@ void GizmoBlowUp_Sfx(GIZMOBLOWUP_s *, NUVEC *position) {
 }
 
 static i32 BoltInitSfx_LSW(GameObject_s *object) {
-    if (object != NULL && object->id == id_GEONOSIAN && (object->field_0xefd & 2) == 0)
+    if (object != NULL && object->id == id_GEONOSIAN && !object->random_layer_variant)
         return GameAudio_GetSfxId(0x49);
     return -1;
 }
@@ -1266,7 +1548,7 @@ void GameObjectDimensionsExtra_LSW(GameObject_s *object) {
         object->apiobj.field_0x1dc *= 2.0f;
 }
 
-static __used__ void SurfaceInfo_ExtraReflect(GameObject_s *object) {
+static void SurfaceInfo_ExtraReflect(GameObject_s *object) {
     if (WORLD->current_level == CRUISERE_LDATA && object->field_0x1020 == 2000000.0f &&
         object->apiobj.position.x < 11.0f) {
         object->field_0x1087 = 3;
@@ -1284,14 +1566,14 @@ static __used__ void SurfaceInfo_ExtraReflect(GameObject_s *object) {
     }
 }
 
-static __used__ void GameMsg_EndDelay_Game(GAMEMESSAGE_s *message) {
+static void GameMsg_EndDelay_Game(GAMEMESSAGE_s *message) {
     if (message->score == 0)
         return;
     if (VehicleArea != 0) {
         DrawBuildUpTime = COINMSGTIME + 1.0f;
         return;
     }
-    if (message->field_0xfe != 1)
+    if (message->target_type != 1)
         return;
 
     AddGameDebris(WORLD->debris_sys, 0x38, &message->position_a);
@@ -1303,13 +1585,13 @@ static __used__ void GameMsg_EndDelay_Game(GAMEMESSAGE_s *message) {
     }
 }
 
-static __used__ void ExtraDieSfx_LSW(GameObject_s *object) {
+static void ExtraDieSfx_LSW(GameObject_s *object) {
     if (object->id == id_CHEWBACCA && Cheat[4].enabled != 0) {
         PlaySfx("C3_Death", &object->apiobj.collision_position);
     }
 }
 
-static __used__ void ExtraHurtSfx_LSW(GameObject_s *object) {
+static void ExtraHurtSfx_LSW(GameObject_s *object) {
     if (object->id == id_CHEWBACCA && Cheat[4].enabled != 0) {
         PlaySfx("C3_Death", &object->apiobj.collision_position);
     }
@@ -1317,18 +1599,18 @@ static __used__ void ExtraHurtSfx_LSW(GameObject_s *object) {
 
 static void BigJump_EndOfLand(GameObject_s *object) {
     if (object->id == id_THEEMPEROR && LEGOACT_COMBOLAND != -1 && object->context_animation == LEGOACT_COMBOLAND &&
-        ((object->field_0xe22 & 1) == 0 || object->field_0xe32 == 2))
+        ((object->field_0xe22 & 1) == 0 || object->weapon_scale_state == WEAPON_SCALE_RETRACTING))
         ResetAnimPacket(&object->apiobj.anim_packet, -1);
 }
 
 static void Jump_EndOfLandContext(GameObject_s *object) {
     if (object->id == id_THEEMPEROR && object->character_context == LEGOCONTEXT_LAND_COMBOJUMP &&
         LEGOACT_COMBOLAND != -1 && object->context_animation == LEGOACT_COMBOLAND &&
-        ((object->field_0xe22 & 1) == 0 || object->weapon_scale_state == 2))
+        ((object->field_0xe22 & 1) == 0 || object->weapon_scale_state == WEAPON_SCALE_RETRACTING))
         ResetAnimPacket(&object->apiobj.anim_packet, -1);
 }
 
-static __used__ void Collection_GetSelectingPlayerIDs(i16 *ids) {
+static void Collection_GetSelectingPlayerIDs(i16 *ids) {
     if (WORLD->area != NULL && WORLD->area == HUB_ADATA) {
         if (GetMenuID() == 17) {
             if (static_cast<u32>(freeplaymode) <= 3) {
@@ -1353,10 +1635,7 @@ static i32 ActionMusicFn() {
     }
     LEVELDATA_s *level = WORLD->current_level;
     if ((level == CRUISERA_LDATA && MiniCutCam != 0) || (level == CRUISERD_LDATA && CruiserD_LiftChase != 0) ||
-        level == DEATHSTARRESCUEE_LDATA) {
-        return 1;
-    }
-    if (level == MOSEISLEYD_LDATA && CheckMusicOther() != 0) {
+        level == DEATHSTARRESCUEE_LDATA || (level == MOSEISLEYD_LDATA && CheckMusicOther() != 0)) {
         return 1;
     }
     if (level == CLOUDCITYESCAPEA_LDATA) {
@@ -1392,14 +1671,15 @@ static i32 ActionMusicFn() {
 }
 
 static i32 Slam_GetDebris_Game(GameObject_s *object, i32 effect) {
-    if (object->apiobj.field_0x27c != -1) {
-        if (Cheat_IsOn(0x19))
-            return 1;
-        if (object->apiobj.field_0x27c != -1 && Player_HasPurpleForce(object))
-            return 4;
+    if (object->apiobj.field_0x27c != -1 && Cheat_IsOn(0x19))
+        return 1;
+    if (object->apiobj.field_0x27c != -1 && Player_HasPurpleForce(object))
+        return 4;
+    if (object->id == id_GRIEVOUS) {
+        if (qrand() < 0x8000)
+            return 2;
+        return 3;
     }
-    if (object->id == id_GRIEVOUS)
-        return (qrand() > 0x7fff) + 2;
     return effect == -1 ? 2 : effect;
 }
 
@@ -1425,7 +1705,7 @@ static void GoThroughDoor_ExtraCode(WORLDINFO_s *world, DOOR_s *door) {
     }
 }
 
-static __used__ void CutScene_OverrideConfigFileName_LSW(char *filename, int, int) {
+static void CutScene_OverrideConfigFileName_LSW(char *filename, int, int) {
     if (PODSPRINT_ADATA == NULL || WorldInfo_CurrentlyActive()->area != PODSPRINT_ADATA) {
         return;
     }
@@ -1463,7 +1743,7 @@ static void Punch_HitHold(GameObject_s *attacker, GameObject_s *target) {
 }
 
 static i32 Punch_GetDamage_LSW(GameObject_s *attacker, GameObject_s *target) {
-    if (attacker->apiobj.character_data->game_character->field275_0x116 == 7 && Cheat_IsOn(0x0c)) {
+    if (attacker->apiobj.character_data->game_character->uses_weapon_action == 7 && Cheat_IsOn(0x0c)) {
         GameAudio_PlaySfx(
             0x4a, target != NULL ? &target->apiobj.collision_position : &attacker->apiobj.collision_position, 0, 0);
         GameCam_NewShake(NULL, 0.75f, 0.75f, 1.0f);
@@ -1525,25 +1805,25 @@ void InitGameBeforeConfig(void) {
     // Original option defaults.  OPTIONSSAVE occupies Game[0x4..0x10]; the
     // final brightness byte at 0xc was previously misplaced outside the type.
     const i32 aspect = NuVideoGetAspect();
-    Game.options_save.field0_0x0 = 1;
-    Game.options_save.field1_0x1 = 1;
-    Game.options_save.field2_0x2 = 0;
-    Game.options_save.field4_0x4 = 10;
-    Game.options_save.field3_0x3 = 10;
+    Game.options_save.player1_rumble = 1;
+    Game.options_save.player2_rumble = 1;
+    Game.options_save.surround_sound = 0;
+    Game.options_save.music_volume = 10;
+    Game.options_save.sound_volume = 10;
     Game.options_save.field7_0x7 = 0;
     Game.options_save.field8_0x8 = 0;
-    Game.options_save.field5_0x5 = 10;
-    Game.options_save.field6_0x6 = 1;
+    Game.options_save.master_volume = 10;
+    Game.options_save.music_enabled = 1;
     const bool standard_aspect = aspect == 0 || aspect == 3;
-    Game.options_save.field11_0xb = !standard_aspect;
-    Game.options_save.field12_0xc = 10;
+    Game.options_save.widescreen = !standard_aspect;
+    Game.options_save.brightness = 10;
 
     // Persistent touch/control options are initialized before any save data is
     // loaded.  In particular, byte 0x14 is the original music-enable gate.
-    SuperOptions.field0_0x0 = -1;
-    SuperOptions.field8_0x15 = -1;
+    SuperOptions.store_pack_flags = -1;
+    SuperOptions.store_bundle_flags = -1;
     SuperOptions.touch_controls = 1;
-    SuperOptions.field2_0x3 = 1;
+    SuperOptions.dpad_locked = 1;
     if (NuIOS_IsSmallScreen() == 0) {
         SuperOptions.left_control_x = MechInputTouchVirtualConsoleController::s_defaultDPadPosX;
         SuperOptions.left_control_y = MechInputTouchVirtualConsoleController::s_defaultDPadPosY;
@@ -1576,12 +1856,13 @@ void InitGameBeforeConfig(void) {
     MENUDY *= 1.5f;
 }
 
+static NUVEC buck_offset = {0.0f, 0.0f, 1.0f};
+
 i32 DoBuckStart(GameObject_s *object) {
     NUVEC delta;
     WORLDINFO_s *world = WorldInfo_CurrentlyActive();
     if (world->current_level != HOTHESCAPEB_LDATA || object->id != id_SNOWMOB)
         return 0;
-    static NUVEC forward = {0.0f, 0.0f, 1.0f};
     i32 jumped = 0;
     for (i32 i = 0; i < 8; ++i) {
         GameObject_s *player = Player[i];
@@ -1592,7 +1873,7 @@ i32 DoBuckStart(GameObject_s *object) {
         NuVecSub(&delta, &player->apiobj.lower_position, reinterpret_cast<NUVEC *>(&object->joint_matrices[1].m30));
         if (delta.y > -0.01f && delta.y < 0.1f && delta.x * delta.x + delta.z * delta.z < 0.04000000283122063f) {
             NUVEC destination;
-            NuVecRotateY(&destination, &forward, object->apiobj.field_0x276);
+            NuVecRotateY(&destination, &buck_offset, object->apiobj.field_0x276);
             NuVecAdd(&destination, &destination, &Player[i]->apiobj.collision_position);
             f32 height = GameShadow(NULL, &destination, 5.0f, -1);
             if (height != 2000000.0f)
@@ -1610,8 +1891,6 @@ void BuckStartExtra_LSW(GameObject_s *object) {
 }
 
 void InitGameAfterConfig(void) {
-    AREADATA *pAVar5 = ADataList;
-
     POINTS_PER_CHARACTER = 1;
     POINTS_PER_SUPERBONUSCOMPLETE = 3;
     POINTS_PER_TIMETRIAL = 2;
@@ -1635,149 +1914,86 @@ void InitGameAfterConfig(void) {
     GOLDBRICKFORSUPERSTORY = 0;
     GOLDBRICKFORCHALLENGE = 1;
 
-    if (EPISODECOUNT > 0) {
-        i32 p = (EPISODECOUNT - 1) * POINTS_PER_SUPERSTORY;
-        COMPLETIONPOINTS = p + (POINTS_PER_SUPERSTORY + COMPLETIONPOINTS);
-        CompletionPointInfo[0] = POINTS_PER_SUPERSTORY + CompletionPointInfo[0] + p;
+    for (i32 episode = 0; episode < EPISODECOUNT; ++episode) {
+        COMPLETIONPOINTS += POINTS_PER_SUPERSTORY;
+        CompletionPointInfo[0] += POINTS_PER_SUPERSTORY;
     }
 
-    AREADATA *pAVar10 = ADataList;
+    i32 area_index;
+    for (i32 area_id = 0; area_id < AREACOUNT; ++area_id) {
+        AREADATA *area = &ADataList[area_id];
+        area->episode_index = Episode_ContainsArea(area_id, &area_index);
+        area->area_index = area_index;
+        if (area == HUB_ADATA)
+            continue;
+        const u16 flags = area->flags;
+        if ((flags & 0x2022) != 0)
+            continue;
+        if ((flags & 0x100) != 0) {
+            COMPLETIONPOINTS += POINTS_PER_SUPERBONUSCOMPLETE;
+            CompletionPointInfo[1] += POINTS_PER_SUPERBONUSCOMPLETE;
+            if (GOLDBRICKFORSUPERBONUS != 0)
+                ++GOLDBRICKPOINTS;
+        } else if ((flags & 4) != 0) {
+            COMPLETIONPOINTS += POINTS_PER_TIMETRIAL;
+            CompletionPointInfo[1] += POINTS_PER_TIMETRIAL;
+            ++GOLDBRICKPOINTS;
+        } else {
+            COMPLETIONPOINTS += POINTS_PER_STORY;
+            CompletionPointInfo[1] += POINTS_PER_STORY;
+            if ((flags & AREAFLAG_NO_GOLDBRICK) == 0)
+                ++GOLDBRICKPOINTS;
+            if ((ADataList[area_id].flags & 0x10) != 0) {
+                COMPLETIONPOINTS += POINTS_PER_MINIKIT + POINTS_PER_TRUEJEDI;
+                CompletionPointInfo[1] += POINTS_PER_MINIKIT + POINTS_PER_TRUEJEDI;
+                GOLDBRICKPOINTS += 2;
+                if (BOTHTRUEJEDIGOLDBRICKS != 0) {
+                    COMPLETIONPOINTS += POINTS_PER_TRUEJEDI;
+                    CompletionPointInfo[1] += POINTS_PER_TRUEJEDI;
+                    ++GOLDBRICKPOINTS;
+                }
+                COMPLETIONPOINTS += POINTS_PER_REDBRICK + POINTS_PER_CHALLENGE;
+                CompletionPointInfo[1] += POINTS_PER_REDBRICK + POINTS_PER_CHALLENGE;
+                if (GOLDBRICKFORCHALLENGE != 0)
+                    ++GOLDBRICKPOINTS;
+            } else if ((ADataList[area_id].flags & 0x4000) != 0) {
+                COMPLETIONPOINTS += POINTS_PER_TRUEJEDI;
+                CompletionPointInfo[1] += POINTS_PER_TRUEJEDI;
+                ++GOLDBRICKPOINTS;
+            }
+        }
+        if (area->cheat != 0xff)
+            Cheat_SetArea(static_cast<i8>(area->cheat), area_id);
+    }
 
-    i32 areaIndex;
-    if (0 < AREACOUNT) {
-        i32 areaId = 0;
-        AREADATA *area = pAVar10;
-        u16 areaFlags;
-        do {
-            i32 episode = Episode_ContainsArea(areaId, &areaIndex);
-            area->episode_index = episode;
-            area->area_index = (byte)areaIndex;
-            if (area != HUB_ADATA) {
-                if ((areaFlags = area->flags, (areaFlags & 0x2022) == 0)) {
-                    if ((areaFlags & 0x100) != 0) {
-                        COMPLETIONPOINTS = COMPLETIONPOINTS + POINTS_PER_SUPERBONUSCOMPLETE;
-                        CompletionPointInfo[1] = CompletionPointInfo[1] + POINTS_PER_SUPERBONUSCOMPLETE;
-                        if (GOLDBRICKFORSUPERBONUS == 0)
-                            goto LAB_0012ca68;
-                    LAB_0012ca5f:
-                        GOLDBRICKPOINTS = GOLDBRICKPOINTS + 1;
-                    } else {
-                        if ((areaFlags & 4) != 0) {
-                            COMPLETIONPOINTS = COMPLETIONPOINTS + POINTS_PER_TIMETRIAL;
-                            CompletionPointInfo[1] = CompletionPointInfo[1] + POINTS_PER_TIMETRIAL;
-                            goto LAB_0012ca5f;
-                        }
-                        COMPLETIONPOINTS = POINTS_PER_STORY + COMPLETIONPOINTS;
-                        CompletionPointInfo[1] = POINTS_PER_STORY + CompletionPointInfo[1];
-                        if ((areaFlags & AREAFLAG_NO_GOLDBRICK) == 0) {
-                            GOLDBRICKPOINTS = GOLDBRICKPOINTS + 1;
-                        }
-
-                        if ((areaFlags & 0x10) != 0) {
-                            i32 local_24 = COMPLETIONPOINTS + POINTS_PER_MINIKIT + POINTS_PER_TRUEJEDI;
-                            i32 iVar4 = GOLDBRICKPOINTS + 2;
-                            i32 local_28 = POINTS_PER_MINIKIT + POINTS_PER_TRUEJEDI + CompletionPointInfo[1];
-                            if (BOTHTRUEJEDIGOLDBRICKS != 0) {
-                                local_24 = local_24 + POINTS_PER_TRUEJEDI;
-                                local_28 = local_28 + POINTS_PER_TRUEJEDI;
-                                iVar4 = GOLDBRICKPOINTS + 3;
-                            }
-                            COMPLETIONPOINTS = POINTS_PER_REDBRICK + local_24 + POINTS_PER_CHALLENGE;
-                            GOLDBRICKPOINTS = iVar4;
-                            CompletionPointInfo[1] = POINTS_PER_REDBRICK + POINTS_PER_CHALLENGE + local_28;
-                            if (GOLDBRICKFORCHALLENGE != 0) {
-                                GOLDBRICKPOINTS = GOLDBRICKPOINTS + 1;
-                            }
-                        } else {
-                            if ((areaFlags & 0x4000) != 0) {
-                                COMPLETIONPOINTS = COMPLETIONPOINTS + POINTS_PER_TRUEJEDI;
-                                CompletionPointInfo[1] = POINTS_PER_TRUEJEDI + CompletionPointInfo[1];
-                                GOLDBRICKPOINTS = GOLDBRICKPOINTS + 1;
-                            }
-                        }
+    for (i32 level_id = 0; level_id < LEVELCOUNT; ++level_id) {
+        LEVELDATA *level = &LDataList[level_id];
+        if (static_cast<u16>(level->unknown_060) > 799)
+            level->unknown_060 = tUNKNOWN;
+        level->area_index = 0xff;
+        level->area_level_index = 0xff;
+        bool found = false;
+        for (area_index = 0; area_index < AREACOUNT && !found; ++area_index) {
+            AREADATA *area = &ADataList[area_index];
+            for (i32 area_level = 0; area_level < area->level_count && !found; ++area_level) {
+                if (area->levels[area_level] == level_id) {
+                    level->area_level_index = area_level;
+                    level->area_index = area_index;
+                }
+                if (level->area_index != 0xff) {
+                    AREADATA *level_area = &ADataList[static_cast<i8>(level->area_index)];
+                    level->episode_index = level_area->episode_index;
+                    if ((level_area->flags & 1) != 0) {
+                        level->camera_judder_distance = 0x32;
+                        level->unknown_0da = 0x14;
                     }
-                LAB_0012ca68:
-                    if (area->cheat != 0xff) {
-                        Cheat_SetArea((i32)(char)area->cheat, areaId);
-                    }
+                    if (level->episode_index != 0xff && (level_area->flags & 0x106) == 0 &&
+                        (level->flags & (LEVEL_STATUS | LEVEL_OUTRO | LEVEL_MIDTRO | LEVEL_INTRO)) == 0)
+                        level->flags |= 0x2000;
+                    found = true;
                 }
             }
-            areaId = areaId + 1;
-            area = area + 1;
-        } while (areaId < AREACOUNT);
-    }
-
-    // char cVar1;
-    // char cVar2;
-    // ushort uVar3;
-    // i32 iVar8;
-
-    // i32 local_28;
-    // i32 local_24;
-    // i32 local_20[3];
-
-    // i16 uVar4 = tUNKNOWN;
-
-    LEVELDATA *level = LDataList;
-    i32 iVar3 = AREACOUNT;
-    i32 areaId = LEVELCOUNT;
-
-    // i16 tab = tUNKNOWN;
-    AREADATA *area;
-    u8 episode;
-    u8 bVar1;
-
-    if (0 < LEVELCOUNT) {
-        i32 i = 0;
-        AREADATA *pAVar2 = ADataList;
-        do {
-            if (static_cast<u16>(level->unknown_060) > 799) {
-                level->unknown_060 = tUNKNOWN;
-            }
-            level->area_index = 0xff;
-            level->area_level_index = 0xff;
-            if (iVar3 < 1) {
-                areaIndex = 0;
-            } else {
-                areaIndex = 0;
-                area = pAVar2;
-                do {
-                    if (area->level_count != 0) {
-                        i32 iVar4 = 0;
-                        auto area_level_count = area->level_count;
-                        do {
-                            if (area->levels[iVar4] == i) {
-                                level->area_level_index = (byte)iVar4;
-                                level->area_index = (byte)areaIndex;
-                                episode = (byte)areaIndex;
-                            } else {
-                                episode = level->area_index;
-                            }
-                            if (episode != 0xff) {
-                                areaIndex = areaIndex + 1;
-                                bVar1 = pAVar2[(char)episode].episode_index;
-                                level->unknown_0ae = bVar1;
-                                if ((pAVar2[(char)episode].flags & 1) != 0) {
-                                    level->camera_judder_distance = 0x32;
-                                    level->unknown_0da = 0x14;
-                                }
-                                if ((((bVar1 != 0xff) && ((pAVar2[(char)episode].flags & 0x106) == 0)) != 0) &&
-                                    ((level->flags & (LEVEL_STATUS | LEVEL_OUTRO | LEVEL_MIDTRO | LEVEL_INTRO)) == 0)) {
-                                    level->flags |= 0x2000;
-                                }
-                                goto LAB_0012cb40;
-                            }
-                            iVar4 = iVar4 + 1;
-                        } while (iVar4 < (i32)(u32)area_level_count);
-                    }
-                    areaIndex = areaIndex + 1;
-                    area = area + 1;
-                } while (areaIndex != iVar3);
-            }
-        LAB_0012cb40:
-            level = level + 1;
-            i = i + 1;
-        } while (i < areaId);
+        }
     }
 
     Level_RegisterGameConfigKeywords(LevelConfigKeywords_BeforeLoad, &LevelConfigKeywords_AfterLoad);
@@ -1791,9 +2007,9 @@ void InitGameAfterConfig(void) {
 
     MissionSys = Missions_Configure("levels\\missions.txt", &permbuffer_ptr, &permbuffer_end, &Game.mission_save);
     if (MissionSys != NULL) {
-        areaId = (u32)MissionSys->count * POINTS_PER_MISSION;
-        COMPLETIONPOINTS = COMPLETIONPOINTS + areaId;
-        CompletionPointInfo[3] = CompletionPointInfo[3] + areaId;
+        const i32 mission_points = MissionSys->count * POINTS_PER_MISSION;
+        COMPLETIONPOINTS += mission_points;
+        CompletionPointInfo[3] += mission_points;
         GOLDBRICKPOINTS = GOLDBRICKPOINTS + (u32)MissionSys->count;
     }
 
@@ -1820,8 +2036,9 @@ void InitGameAfterConfig(void) {
     extern f32 KITPOSX, KITPOS2X;
     KITPOSX = 0;
     KITPOS2X = 0;
-    //  CONVERTOLDPICKUPS = 1;
-    //  GrabScreenWhenFading = 1;
+    extern i32 CONVERTOLDPICKUPS, GrabScreenWhenFading;
+    CONVERTOLDPICKUPS = 1;
+    GrabScreenWhenFading = 1;
     troopers_gdeb[0] = 0x83;
     troopers_gdeb[1] = 0x49;
     troopers_gdeb[2] = 0x4a;
@@ -2000,14 +2217,16 @@ void InitGameAfterConfig(void) {
     LEGOCONTEXT_BUCK = 0x3e;
     LEGOCONTEXT_WHIP = 0x62;
     LEGOCONTEXT_NETWAIT = 99;
-    //  LEGOMENU_TITLES = 0;
+    extern i32 LEGOMENU_TITLES;
+    LEGOMENU_TITLES = LEGO_MENU_TITLES;
     LEGOMENU_NEWGAME = LEGO_MENU_NEW_GAME;
     LEGOMENU_PAUSEMAIN = LEGO_MENU_PAUSE_MAIN;
     LEGOMENU_PAUSECUT = LEGO_MENU_PAUSE_CUTSCENE;
     LEGOMENU_CREDITS = LEGO_MENU_CREDITS;
-    //  LEGOMENU_STORE_RESTORING = 0x16;
-    //  LEGOMENU_STORE_PURCHASE = 0x17;
-    //  LEGOMENU_RESTORE_NEWGAME = 0x1d;
+    extern i32 LEGOMENU_STORE_RESTORING, LEGOMENU_STORE_PURCHASE, LEGOMENU_RESTORE_NEWGAME;
+    LEGOMENU_STORE_RESTORING = 0x16;
+    LEGOMENU_STORE_PURCHASE = 0x17;
+    LEGOMENU_RESTORE_NEWGAME = 0x1d;
     LEGOCAMMODE_DOORCUT = 4;
     LEGOCAMMODE_OBSTACLE = 2;
     extern i32 LEGOOBJ_ICON_FRAME_NEUTRAL, LEGOOBJ_ICON_FRAME_GREEN, LEGOOBJ_ICON_FRAME_BLUE;
@@ -2021,7 +2240,8 @@ void InitGameAfterConfig(void) {
     LEGOOBJ_MINIKIT = 0xce;
     LEGOSPL_SPLIT = 5;
     LEGOSPL_START = 0;
-    //  LEGOGDEB_SPLASH = 0xd;
+    extern i32 LEGOGDEB_SPLASH;
+    LEGOGDEB_SPLASH = 0xd;
     GizBuilditGDeb[0] = 0x4c;
     GizBuilditGDeb[1] = 0x4d;
     GizBuilditGDeb[2] = 0x4e;
@@ -2029,8 +2249,8 @@ void InitGameAfterConfig(void) {
     GizBuilditGDeb[4] = 0x50;
     GizBuilditGDeb[5] = 0x51;
     extern i16 GizSpinnerGDeb_Fail[3];
-    GizSpinnerGDeb_Fail[0] = 0x57;
     GizSpinnerGDeb_Fail[1] = 1;
+    GizSpinnerGDeb_Fail[0] = 0x57;
     GizSpinnerGDeb_Fail[2] = 0x58;
     GamePads_IgnoreInputFn = Game_IgnoreInput;
     Door_GoThrough_ExtraCodeFn = GoThroughDoor_ExtraCode;
@@ -2038,9 +2258,11 @@ void InitGameAfterConfig(void) {
     LEGOASCII_UP = ASCII_UP;
     extern char *ASCII_DOWN;
     LEGOASCII_DOWN = ASCII_DOWN;
-    //  LEGOASCII_LEFT = ASCII_LEFT;
-    //  LEGOASCII_RIGHT = ASCII_RIGHT;
-    //  LEGOASCII_BIGARROW = ASCII_BIGARROW;
+    extern char *ASCII_LEFT, *ASCII_RIGHT, *ASCII_BIGARROW;
+    extern char *LEGOASCII_LEFT, *LEGOASCII_RIGHT, *LEGOASCII_BIGARROW;
+    LEGOASCII_LEFT = ASCII_LEFT;
+    LEGOASCII_RIGHT = ASCII_RIGHT;
+    LEGOASCII_BIGARROW = ASCII_BIGARROW;
     KEEPONSCREEN_SIDESONLY = 1;
     CutScenePlayer_AcceptFn = CutScenePlayer_Accept;
     CutScenePlayer_Configure("cut\\clips.txt", &permbuffer_ptr, &permbuffer_end, &tCLIPi, &tINTRO, &tMIDTRO, &tOUTRO,
@@ -2078,18 +2300,18 @@ void InitGameAfterConfig(void) {
     Game_AllGoldBricksFn = LEGO_AllGoldBricksFn;
     LastSafePosExtraFn = LastSafePosExtra;
     GameAudio_ActionMusicFn = ActionMusicFn;
-    //  PauseRenderOffFn = PauseRenderOff;
+    PauseRenderOffFn = PauseRenderOff;
     FindSlamOrigin_UseCPosFn = FindSlamOrigin_UseCPos;
     GizmoBlowUp_NoTargetFn = GizmoBlowUp_NoTarget;
     MatrixReflection_CanOverrideFn = reinterpret_cast<i32 (*)(f32)>(MatrixReflection_CanOverride);
     Jump_PreventJumpFn = Jump_PreventJump;
-    //  SurfaceInfo_ExtraReflectFn = SurfaceInfo_ExtraReflect;
+    SurfaceInfo_ExtraReflectFn = SurfaceInfo_ExtraReflect;
     Hint_AlphaTargetFn = Hint_AlphaTarget;
     //  Arcade_TextCrawlID = 0x1f1;
     //  Arcade_TextCrawlParagraphs = 2;
-    //  GizmoPickups_Collide2DFn = GizmoPickups_Collide2D;
-    LEGOOBJ_DEFAULTLASTCOIN = 0xb7;
+    GizmoPickups_Collide2DFn = GizmoPickups_Collide2D;
     Tag_NoHiddenIconFn = Tag_NoHiddenIcon;
+    LEGOOBJ_DEFAULTLASTCOIN = 0xb7;
     Collection_GetSelectingPlayerIDsFn = Collection_GetSelectingPlayerIDs;
     GizmoBlowUp_SfxFn = GizmoBlowUp_Sfx;
     APIObjResetShadowMapRenderingFn = ResetShadowMapRenderingFn;
@@ -2100,11 +2322,10 @@ void InitGameAfterConfig(void) {
 
     COMPLETIONPOINTS = POINTS_PER_CHEAT * 0x2c + COMPLETIONPOINTS;
     CompletionPointInfo[4] = POINTS_PER_CHEAT * 0x2c + CompletionPointInfo[4];
-    if (0 < SHOPGOLDBRICKS) {
-        areaId = (SHOPGOLDBRICKS + -1) * POINTS_PER_GOLDBRICK;
-        CompletionPointInfo[6] = CompletionPointInfo[6] + POINTS_PER_GOLDBRICK + areaId;
-        COMPLETIONPOINTS = POINTS_PER_GOLDBRICK + COMPLETIONPOINTS + areaId;
-        GOLDBRICKPOINTS = SHOPGOLDBRICKS + -1 + GOLDBRICKPOINTS + 1;
+    for (i32 brick = 0; brick < SHOPGOLDBRICKS; ++brick) {
+        CompletionPointInfo[6] += POINTS_PER_GOLDBRICK;
+        COMPLETIONPOINTS += POINTS_PER_GOLDBRICK;
+        ++GOLDBRICKPOINTS;
     }
 
     CUTSCENEPLAYER_s *clip_player = static_cast<CUTSCENEPLAYER_s *>(CutScenePlayer_Available());
@@ -2372,13 +2593,13 @@ void NewGame() {
         Game.character_save[id_WEIRDO1] |= SAVE_CHARACTER_AVAILABLE | SAVE_CHARACTER_UNLOCKED;
     }
     if (id_WEIRDO1 != -1 && CDataList != NULL) {
-        CDataList[id_WEIRDO1].field0_0x0 = kPrimaryCustomNameTextId;
+        CDataList[id_WEIRDO1].name_id = kPrimaryCustomNameTextId;
     }
     if (id_WEIRDO2 != -1) {
         Game.character_save[id_WEIRDO2] |= SAVE_CHARACTER_AVAILABLE | SAVE_CHARACTER_UNLOCKED;
     }
     if (id_WEIRDO2 != -1 && CDataList != NULL) {
-        CDataList[id_WEIRDO2].field0_0x0 = kSecondaryCustomNameTextId;
+        CDataList[id_WEIRDO2].name_id = kSecondaryCustomNameTextId;
     }
 
     Game.customizer[0].use_saved_name = 1;
@@ -2393,7 +2614,7 @@ void NewGame() {
     }
 
     for (i32 i = 0; i < 11; ++i) {
-        if ((static_cast<u16>(SuperOptions.field0_0x0) & (1u << i)) != 0) {
+        if ((SuperOptions.store_pack_flags & (1u << i)) != 0) {
             Store_UnlockPack(i, true);
         }
     }
@@ -2459,12 +2680,10 @@ void EndChallenge(i32 param1, i32 param2) {
 }
 
 void BuyAllShopExtras() {
-    WORLDINFO_s *world = WORLD;
-    shopitem_s *item = ExtraItems;
-    for (i32 i = 0; i < 44; ++i, ++item) {
+    for (i32 i = 0; i < 44; ++i) {
         Game.purchased_extra_bits[i >> 5] |= 1u << (i & 31);
-        if (world->current_level == HUB_LDATA)
-            item->unlocked = 1;
+        if (WORLD->current_level == HUB_LDATA)
+            ExtraItems[i].unlocked = 1;
         i8 area = static_cast<i8>(Cheat[i].area);
         if (area != -1 && Game.area_save[area].red_brick_collected == 0)
             Game.area_save[area].red_brick_collected = 1;
@@ -2755,9 +2974,9 @@ void CheckResetBits() {
     }
     CharPlatforms_Reset(WORLD->char_platform_sys);
     SetSoundFadeDist(WORLD, &Game.options_save);
-    TempOptions.field3_0x3 = Game.options_save.field3_0x3;
-    TempOptions.field4_0x4 = Game.options_save.field4_0x4;
-    TempOptions.field5_0x5 = Game.options_save.field5_0x5;
+    TempOptions.sound_volume = Game.options_save.sound_volume;
+    TempOptions.music_volume = Game.options_save.music_volume;
+    TempOptions.master_volume = Game.options_save.master_volume;
 
     if (WORLD->level_progress != NULL && (WORLD->level_progress->flags & 2) == 0) {
         nugspline_s *spline = reinterpret_cast<nugspline_s *>(WORLD->portal_places[1]);
@@ -2793,7 +3012,7 @@ void CheckResetBits() {
     oneAtOnce_SetNumAttackers(1);
     if (WORLD->level_progress != NULL) {
         if ((WORLD->level_progress->flags_low & 2) != 0)
-            WORLD->field_0x5174 = (WORLD->level_progress->flags_low & 4) != 0;
+            WORLD->progress_flag_5174 = (WORLD->level_progress->flags_low & 4) != 0;
         ResetGizFlow(WORLD->giz_flow, &WORLD->level_progress->giz_flow_progress);
     } else {
         ResetGizFlow(WORLD->giz_flow, NULL);
@@ -2835,21 +3054,19 @@ void DeflectPart(PART_s *part, GameObject_s *object, float speed, float gravity,
     if (deflect != 0 && owner != NULL) {
         NUVEC velocity;
         f32 facing;
-        if (object->apiobj.player_controlled) {
-            if (owner->apiobj.field_0x27c == -1) {
-                MakeThrowVector(&velocity, reinterpret_cast<NUVEC *>(&matrix.m30), &owner->apiobj.collision_position,
-                                &owner->apiobj.velocity, speed, gravity);
-                goto velocity_ready;
-            }
+        if (object->apiobj.player_controlled && owner->apiobj.field_0x27c == -1) {
+            MakeThrowVector(&velocity, reinterpret_cast<NUVEC *>(&matrix.m30), &owner->apiobj.collision_position,
+                            &owner->apiobj.velocity, speed, gravity);
+        } else {
+            velocity.y = 0.0f;
+            velocity.x = 0.0f;
+            velocity.z = 2.0f;
+            NuVecRotateX(&velocity, &velocity,
+                         static_cast<i32>(static_cast<f32>(qrand()) * (1.0f / 65535.0f) * -5461.0f));
+            facing = static_cast<f32>(object->apiobj.movement_facing_angle - 0x1555);
+            NuVecRotateY(&velocity, &velocity,
+                         static_cast<i32>(static_cast<f32>(qrand()) * (1.0f / 65535.0f) * 10922.0f + facing));
         }
-        velocity.y = 0.0f;
-        velocity.x = 0.0f;
-        velocity.z = 2.0f;
-        NuVecRotateX(&velocity, &velocity, static_cast<i32>(static_cast<f32>(qrand()) * (1.0f / 65535.0f) * -5461.0f));
-        facing = static_cast<f32>(object->apiobj.movement_facing_angle - 0x1555);
-        NuVecRotateY(&velocity, &velocity,
-                     static_cast<i32>(static_cast<f32>(qrand()) * (1.0f / 65535.0f) * 10922.0f + facing));
-    velocity_ready:
         ADDPART_s params = Default_ADDPART;
         params.matrix = &matrix;
         params.velocity = &velocity;
@@ -2883,15 +3100,15 @@ static void PartCollide(PART_s *part, i32 three_dimensional) {
     const f32 radius = part->field_0e4;
     NUVEC minimum;
     NUVEC maximum;
-    minimum.x = part->position.x - radius;
     maximum.x = part->position.x + radius;
+    minimum.x = part->position.x - radius;
     minimum.y = part->position.y - radius;
     maximum.y = part->position.y + radius;
     minimum.z = part->position.z - radius;
     maximum.z = part->position.z + radius;
     GameObject_s *object = Obj;
-    i8 force_player_mask;
-    for (i32 i = 0; force_player_mask = part->force_player_mask, i < HIGHGAMEOBJECT; ++i, ++object) {
+    const i8 force_player_mask = part->force_player_mask;
+    for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
         APIOBJECT_s *api = &object->apiobj;
         if ((api->field_0x1f8 & 0x1001) != 0x1001 || api->field_0x287 != 0)
             continue;
@@ -2906,7 +3123,9 @@ static void PartCollide(PART_s *part, i32 three_dimensional) {
                 continue;
         } else if ((part->flags & 0x8000) == 0 && part->owner == object)
             continue;
-        if (context == 0x39 || context == 0x3b || (context == 0x3c))
+        if (context == 0x39)
+            continue;
+        if (context == 0x3b || context == 0x3c)
             continue;
         if ((part->flags & 0x4000) != 0 && part->field_207 == api->field_0x289)
             continue;
@@ -2915,14 +3134,13 @@ static void PartCollide(PART_s *part, i32 three_dimensional) {
         if (minimum.x > api->collision_max.x || api->collision_min.x > maximum.x || minimum.z > api->collision_max.z ||
             api->collision_min.z > maximum.z)
             continue;
-        if (three_dimensional != 0) {
-            if ((api->character_data->model_flags & 0x2000) != 0 && (part->flags & 0x40) != 0)
-                goto collect_pickup;
+        if (three_dimensional != 0 &&
+            !((api->character_data->model_flags & 0x2000) != 0 && (part->flags & 0x40) != 0)) {
             if (minimum.y > api->collision_max.y || api->collision_min.y > maximum.y)
                 continue;
         }
         if ((part->flags & 0x40) == 0) {
-            GAMECHARACTERDATA_s *character = static_cast<GAMECHARACTERDATA_s *>(api->character_data->field11_0x24);
+            GAMECHARACTERDATA_s *character = api->character_data->game_character;
             if ((character->flags_090 & 0x8000) != 0)
                 continue;
             if (!SphereSphereOverlapScaleY(&part->position, part->field_0e4, part->field_0e4, &api->collision_position,
@@ -2936,7 +3154,7 @@ static void PartCollide(PART_s *part, i32 three_dimensional) {
                 if ((flags & 0x4000000) != 0 || ((flags & 0x8000000) != 0 && (object->jump_flags & 2) != 0)) {
                     i32 effect = -1;
                     if (object->id == id_BOB)
-                        effect = (object->field_0xefd & 2) != 0 ? 2 : 3;
+                        effect = object->random_layer_variant ? 2 : 3;
                     else if (object->blade_index != -1)
                         effect = BladeTab[object->blade_index].hit_effect;
                     DeflectPart(part, object, ForceThrowSpeed, ForceThrowGravity, 0, effect);
@@ -2958,7 +3176,7 @@ static void PartCollide(PART_s *part, i32 three_dimensional) {
             if (api->field_0x287 != 0 || (api->flags_low & 2) != 0)
                 continue;
             if ((part->active & 1) == 0) {
-                f32 speed = static_cast<GAMECHARACTERDATA_s *>(api->character_data->field11_0x24)->run_speed;
+                f32 speed = api->character_data->game_character->run_speed;
                 if (api->scaled_radius > 1.0f)
                     speed /= api->scaled_radius;
                 NUVEC direction;
@@ -2968,12 +3186,11 @@ static void PartCollide(PART_s *part, i32 three_dimensional) {
             }
             if ((part->flags & 0x2000000) != 0 && ((part->flags & 0x4000000) == 0 || (part->active & 2) != 0)) {
                 u16 angle = NuAtan2D(api->position.x - part->position.x, api->position.z - part->position.z);
-                f32 speed = static_cast<GAMECHARACTERDATA_s *>(api->character_data->field11_0x24)->run_speed;
+                f32 speed = api->character_data->game_character->run_speed;
                 api->field_0x1fc = NU_SIN_LUT(angle) * speed;
                 api->field_0x204 = NU_COS_LUT(angle) * speed;
             }
         } else {
-        collect_pickup:
             if ((part->active & 2) == 0) {
                 if (part->pickup_type == 0xcb) {
                     if (part->scale_time < 0.5f)
@@ -2981,7 +3198,7 @@ static void PartCollide(PART_s *part, i32 three_dimensional) {
                     if ((VehicleArea == 0) && (static_cast<i8>(object->current_hp) <= 0 ||
                                                static_cast<i8>(object->current_hp) >= object->hitpoints))
                         continue;
-                } else if (!(part->scale_time >= 0.1f))
+                } else if (part->scale_time < 0.1f)
                     continue;
             }
             if ((api->field_0x1f4 & 0x40000) != 0) {
@@ -3066,7 +3283,7 @@ void PartKill_ForceThrow(PART_s *part, i32) {
     if (part_debris != -1)
         AddPartDebris(WORLD->part_debris_sys, part_debris, &part->position);
     NewRumbleAllPlayers(0.7f, 0.0f, 0, 0);
-    GameCam_Judder(GameCam, qrand() > 0x7fff ? -0.4f : 0.4f, 2, NULL);
+    GameCam_Judder(GameCam, qrand() < 0x8000 ? 0.4f : -0.4f, 2, NULL);
     GameCam_NewShake(GameCam, 0.6f, 0.6f, 1.0f);
     PlaySfx("Explode1", &part->position);
 }
@@ -3080,16 +3297,23 @@ void Areas_OpenAll(i32 mode) {
 
     for (area_index = 0; area_index < AREACOUNT; area_index++) {
         if ((ADataList[area_index].flags & AREAFLAG_MINIKIT) != 0) {
-            if ((ADataList[area_index].episode_index == AREA_EPISODE_II &&
-                 !Store_IsPackUnlocked(STORE_PACK_EPISODE_II)) ||
-                (ADataList[area_index].episode_index == AREA_EPISODE_III &&
-                 !Store_IsPackUnlocked(STORE_PACK_EPISODE_III)) ||
-                (ADataList[area_index].episode_index == AREA_EPISODE_IV &&
-                 !Store_IsPackUnlocked(STORE_PACK_EPISODE_IV)) ||
-                (ADataList[area_index].episode_index == AREA_EPISODE_V &&
-                 !Store_IsPackUnlocked(STORE_PACK_EPISODE_V)) ||
-                (ADataList[area_index].episode_index == AREA_EPISODE_VI &&
-                 !Store_IsPackUnlocked(STORE_PACK_EPISODE_VI))) {
+            if (ADataList[area_index].episode_index == AREA_EPISODE_II &&
+                !Store_IsPackUnlocked(STORE_PACK_EPISODE_II)) {
+                continue;
+            }
+            if (ADataList[area_index].episode_index == AREA_EPISODE_III &&
+                !Store_IsPackUnlocked(STORE_PACK_EPISODE_III)) {
+                continue;
+            }
+            if (ADataList[area_index].episode_index == AREA_EPISODE_IV &&
+                !Store_IsPackUnlocked(STORE_PACK_EPISODE_IV)) {
+                continue;
+            }
+            if (ADataList[area_index].episode_index == AREA_EPISODE_V && !Store_IsPackUnlocked(STORE_PACK_EPISODE_V)) {
+                continue;
+            }
+            if (ADataList[area_index].episode_index == AREA_EPISODE_VI &&
+                !Store_IsPackUnlocked(STORE_PACK_EPISODE_VI)) {
                 continue;
             }
         } else if ((ADataList[area_index].flags & (AREAFLAG_VEHICLE_AREA | AREAFLAG_SUPER_BONUS_AREA)) ==
@@ -3240,7 +3464,7 @@ void CutScene_PreUpdateFn_LSW(CUTINFO *cut) {
     if (-110.0f > intensity) {
         intensity = 110.0f;
     }
-    intensity = 1.0f - __builtin_fabsf(intensity) / 110.0f;
+    intensity = 1.0f - fabsf(intensity) / 110.0f;
 
     f32 distance = NuVecDist(&GameCam->pos, &PodAvalanchePeakPos, NULL);
     if (distance < 750.0f) {
@@ -3290,10 +3514,8 @@ i32 CutScene_ReplaceCharacterModelFn_LSW(CUTINFO *cut, NUGCUTCHAR_s *character) 
     }
 
     if (WORLD->current_level == PODSPRINTA_LDATA) {
-        if (cut != game_cutscenes.podsprint_out_of_time && cut != game_cutscenes.podsprint_sebulba) {
-            return -1;
-        }
-        if (id_ANAKINSNEWPOD == -1 || NuStrICmp(apicharsys->char_data[id_ANAKINSNEWPOD].file, character->name) != 0) {
+        if ((cut != game_cutscenes.podsprint_out_of_time && cut != game_cutscenes.podsprint_sebulba) ||
+            id_ANAKINSNEWPOD == -1 || NuStrICmp(apicharsys->char_data[id_ANAKINSNEWPOD].file, character->name) != 0) {
             return -1;
         }
         GameObject_s *vehicle = CutDeadVehiclePlayer != NULL ? CutDeadVehiclePlayer : player;
@@ -3329,18 +3551,18 @@ i32 CutScene_ReplaceCharacterModelFn_LSW(CUTINFO *cut, NUGCUTCHAR_s *character) 
 }
 
 i32 InitBolt_AddMomentumType_LSW(BOLT_s *bolt, GameObject_s *object, NUVEC *momentum) {
-    if (object == NULL)
-        return 0;
-    if (LSW1 != 0 && momentum != NULL) {
-        f32 scale = WORLD->current_level == BONUS_GUNSHIPB_LDATA ? 0.25f : 0.5f;
-        NuVecScale(momentum, &object->target_velocity, scale);
-        bolt->speed += NuVecMag(momentum);
-        return 0;
+    if (object != NULL) {
+        if (LSW1 != 0 && momentum != NULL) {
+            f32 scale = WORLD->current_level == BONUS_GUNSHIPB_LDATA ? 0.25f : 0.5f;
+            NuVecScale(momentum, &object->target_velocity, scale);
+            bolt->speed += NuVecMag(momentum);
+            return 0;
+        }
+        if (WORLD->current_level == SPEEDERCHASEA_LDATA && object->id == id_SPEEDERBIKE)
+            return 1;
+        if (WORLD->current_level == DEATHSTARBATTLED_LDATA)
+            return 1;
     }
-    if (WORLD->current_level == SPEEDERCHASEA_LDATA && object->id == id_SPEEDERBIKE)
-        return 1;
-    if (WORLD->current_level == DEATHSTARBATTLED_LDATA)
-        return 1;
     return 0;
 }
 
@@ -3415,195 +3637,3 @@ void SpeedBlur_Apply(WORLDINFO_s *world) {
     NuSpeedBlurSetMotionFactors(0.01f, -0.024f, 0.02f);
     NuLightSpeedBlur(Paused, 0.5f);
 }
-
-static __used__ void LC_BL_wind_size(nufpar_s *fp) {
-    levelconfig_ldata->wind_size = NuFParGetFloat(fp);
-}
-
-static __used__ void LC_BL_wind_speed(nufpar_s *fp) {
-    levelconfig_ldata->wind_speed = NuFParGetFloat(fp);
-}
-
-static __used__ void LC_BL_max_bombgens(nufpar_s *fp) {
-    levelconfig_ldata->max_bombgens = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_bombgen_objects(nufpar_s *fp) {
-    levelconfig_ldata->max_bombgen_objs = (i16)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_plugs(nufpar_s *fp) {
-    levelconfig_ldata->max_plugs = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_bridges(nufpar_s *fp) {
-    levelconfig_ldata->max_bridges = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_torpmachines(nufpar_s *fp) {
-    levelconfig_ldata->max_torp_machines = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_gizrandoms(nufpar_s *fp) {
-    levelconfig_ldata->max_giz_randoms = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_teleports(nufpar_s *fp) {
-    levelconfig_ldata->max_teleports = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_doors(nufpar_s *fp) {
-    levelconfig_ldata->max_doors = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_hatmachines(nufpar_s *fp) {
-    levelconfig_ldata->max_hat_machines = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_gizspecials(nufpar_s *fp) {
-    levelconfig_ldata->max_giz_specials = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_pushblock_endpos(nufpar_s *fp) {
-    levelconfig_ldata->max_push_block_end_pos = (u8)NuFParGetInt(fp);
-    if (levelconfig_ldata->max_push_block_end_pos > 64) {
-        levelconfig_ldata->max_push_block_end_pos = 64;
-    }
-}
-
-static __used__ void LC_BL_max_pushblocks(nufpar_s *fp) {
-    levelconfig_ldata->max_push_blocks = (u8)NuFParGetInt(fp);
-    if (levelconfig_ldata->max_push_blocks > 16) {
-        levelconfig_ldata->max_push_blocks = 16;
-    }
-}
-
-static __used__ void LC_BL_max_force_objects(nufpar_s *fp) {
-    levelconfig_ldata->max_force_objs = (i16)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_force(nufpar_s *fp) {
-    levelconfig_ldata->max_force = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_gizpanels(nufpar_s *fp) {
-    levelconfig_ldata->max_giz_panels = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_gameantinodes(nufpar_s *fp) {
-    levelconfig_ldata->max_antinodes = (i16)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_pickups(nufpar_s *fp) {
-    levelconfig_ldata->max_pickups = (i16)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_tubes(nufpar_s *fp) {
-    levelconfig_ldata->max_tubes = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_securitydoors(nufpar_s *fp) {
-    levelconfig_ldata->max_security_doors = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_ledges(nufpar_s *fp) {
-    levelconfig_ldata->max_ledges = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_guidelines(nufpar_s *fp) {
-    levelconfig_ldata->max_guidelines = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_timers(nufpar_s *fp) {
-    levelconfig_ldata->max_giz_timers = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_attractos(nufpar_s *fp) {
-    levelconfig_ldata->max_attractos = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_climb_objects(nufpar_s *fp) {
-    levelconfig_ldata->max_climb_objs = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_gizmoblowups(nufpar_s *fp) {
-    levelconfig_ldata->max_gizmo_blowups = (i16)NuFParGetInt(fp);
-    if (levelconfig_ldata->max_gizmo_blowups > 512) {
-        levelconfig_ldata->max_gizmo_blowups = 512;
-    }
-}
-
-static __used__ void LC_BL_max_gizmoblowuptypes(nufpar_s *fp) {
-    levelconfig_ldata->max_gizmo_blowup_types = (i16)NuFParGetInt(fp);
-    if (levelconfig_ldata->max_gizmo_blowup_types > 255) {
-        levelconfig_ldata->max_gizmo_blowup_types = 255;
-    }
-}
-
-static __used__ void LC_BL_max_minicutParts(nufpar_s *fp) {
-    levelconfig_ldata->max_minicut_parts = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_minicuts(nufpar_s *fp) {
-    levelconfig_ldata->max_minicuts = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_spinners(nufpar_s *fp) {
-    levelconfig_ldata->max_spinners = (u8)NuFParGetInt(fp);
-    if (levelconfig_ldata->max_spinners > 8) {
-        levelconfig_ldata->max_spinners = 8;
-    }
-}
-
-static __used__ void LC_BL_max_shards(nufpar_s *fp) {
-    levelconfig_ldata->max_shards = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_spinneranim_objs(nufpar_s *fp) {
-    levelconfig_ldata->max_spinner_anim_objs = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_buildit_objects(nufpar_s *fp) {
-    levelconfig_ldata->max_buildit_objs = (i16)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_buildits(nufpar_s *fp) {
-    levelconfig_ldata->max_buildits = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_turrets(nufpar_s *fp) {
-    levelconfig_ldata->max_turrets = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_obstacle_objects(nufpar_s *fp) {
-    levelconfig_ldata->max_obstacle_objs = (i16)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_obstacles(nufpar_s *fp) {
-    levelconfig_ldata->max_obstacles = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_grapples(nufpar_s *fp) {
-    levelconfig_ldata->max_grapples = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_zipups(nufpar_s *fp) {
-    levelconfig_ldata->max_zipups = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_technos(nufpar_s *fp) {
-    levelconfig_ldata->max_technos = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_levers(nufpar_s *fp) {
-    levelconfig_ldata->max_levers = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_signals(nufpar_s *fp) {
-    levelconfig_ldata->max_signals = (u8)NuFParGetInt(fp);
-}
-
-static __used__ void LC_BL_max_tightropes(nufpar_s *fp) {
-    levelconfig_ldata->max_tightropes = (u8)NuFParGetInt(fp);
-}
-

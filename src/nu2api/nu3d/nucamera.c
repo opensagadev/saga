@@ -10,14 +10,11 @@
 // The original unit constructs its six homogeneous vectors.
 #include "nu2api/nucore/nuvuvec.hpp"
 
+void *g_boundCameraPacket;
 NUMTX clip_test_mtx;
-
-extern "C" {
-    // Original LOCAL helper at 0x2a3b35, called by the camera bounds query.
-    static void VuVecMtxMul(NUVEC *out, NUVEC *value, NUMTX *matrix) {
-        NuVecMtxTransform(out, value, matrix);
-    }
-}
+NUVEC4 clip_point_src[8];
+NUVEC4 clip_point_dest[8];
+i32 output_clip_flags[32];
 
 void NuCameraSetProjectionMtx(NUMTX *mtx, f32 fov, f32 aspect, f32 near_clip, f32 far_clip) {
     near_clip = near_clip < 0.1f ? 0.1f : near_clip;
@@ -241,3 +238,6 @@ void NuIOSDLCameraCallback(void *arg) {
         return;
     }
 }
+
+i32 g_shaderprogram_current_pixelShader = -1;
+i32 g_shaderprogram_current_vertexShader = -1;

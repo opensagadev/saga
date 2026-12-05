@@ -15,8 +15,8 @@ class NuThreadEvent {
   public:
     pthread_mutex_t mutex;
     pthread_cond_t cond;
-    volatile bool a;
-    volatile bool b;
+    bool a;
+    bool b;
 
     NuThreadEvent() {
         pthread_mutex_init(&mutex, NULL);
@@ -27,6 +27,20 @@ class NuThreadEvent {
     ~NuThreadEvent() {
         pthread_mutex_destroy(&mutex);
         pthread_cond_destroy(&cond);
+    }
+
+    void Set() {
+        pthread_mutex_lock(&mutex);
+        if (!a) {
+            bool broadcast = b;
+            a = true;
+            if (!broadcast) {
+                pthread_cond_signal(&cond);
+            } else {
+                pthread_cond_broadcast(&cond);
+            }
+        }
+        pthread_mutex_unlock(&mutex);
     }
 };
 
@@ -75,8 +89,8 @@ class NuSoundLoader {
     virtual u64 ReadData(void *buffer, u64 size);
 };
 
-// 18-byte canonical WAV fmt header; overlays the head of the stream desc
-// (ReadRIFFHeaderChunk reads it straight into the desc fields).
+// Canonical WAV fmt header; overlays the head of the stream desc
+// (ReadRIFFHeaderChunk reads its 18 on-disk bytes straight into the desc fields).
 struct FileHeaderWAV {
     u16 format;
     u16 num_channels;
@@ -85,9 +99,11 @@ struct FileHeaderWAV {
     u16 block_size;
     u16 bits_per_channel;
     u16 extended_size;
-} __attribute__((packed));
+};
 
-DECOMP_ASSERT(sizeof(FileHeaderWAV) == 0x12, "FileHeaderWAV size");
+// Size of the fmt chunk as stored on disk (the struct itself pads to 20 bytes).
+#define FILEHEADERWAV_DISK_SIZE 18
+DECOMP_ASSERT(offsetof(FileHeaderWAV, extended_size) + sizeof(u16) == FILEHEADERWAV_DISK_SIZE, "FileHeaderWAV size");
 
 struct FileHeaderOGG;
 
@@ -101,7 +117,7 @@ template <typename Header, i32 HeaderSize> class NuSoundFileStreamDesc : public 
 
 // Stream desc for WAV / MIB files: raw PCM, encoded and decoded format are
 // identical, so these sources never need a decoder.
-class NuSoundHeaderWAV : public NuSoundFileStreamDesc<FileHeaderWAV, 18> {
+class NuSoundHeaderWAV : public NuSoundFileStreamDesc<FileHeaderWAV, FILEHEADERWAV_DISK_SIZE> {
   public:
     u16 format_id;
     u16 num_channels;
@@ -117,13 +133,7 @@ class NuSoundHeaderWAV : public NuSoundFileStreamDesc<FileHeaderWAV, 18> {
     DataFormat GetDecodedDataFormat() const override {
         return DataFormat::ZERO;
     }
-    DataFormat GetEncodedDataFormat() const override {
-        return DataFormat::ZERO;
-    }
     u64 GetEncodedLengthBytes() const override {
-        return this->encoded_length_bytes;
-    }
-    u64 GetDecodedLengthBytes() const override {
         return this->encoded_length_bytes;
     }
     u64 GetLengthSamples() const override {
@@ -146,18 +156,6 @@ class NuSoundHeaderWAV : public NuSoundFileStreamDesc<FileHeaderWAV, 18> {
     }
     u32 GetBlockSize() const override {
         return this->block_size;
-    }
-    u32 GetInterleaveSize() const override {
-        return 0;
-    }
-    u16 GetFormatID() const override {
-        return this->format_id;
-    }
-    u16 GetExtendedDataSize() const override {
-        return this->extended_data_size;
-    }
-    void *GetExtendedData() const override {
-        return (void *)&this->extended_data;
     }
 };
 

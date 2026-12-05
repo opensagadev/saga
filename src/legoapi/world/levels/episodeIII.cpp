@@ -124,6 +124,7 @@ extern "C" {
 static CRUISERC_s cruiser_c;
 
 extern "C" {
+    i32 CruiserD_LiftChase;
     CRUISERDNETPACKET_s *cruiserd_netpacket;
 }
 static i32 CruiserE_ix;
@@ -133,13 +134,6 @@ static i32 CruiserD_Lift_plat_id;
 static GIZAIMESSAGE_s *CruiserD_LiftChase_msg;
 static f32 CruiserD_frame = 1.0f;
 static i32 CruiserD_direction = 1;
-
-// Dogfight (Dogfight_A)
-
-speedup_s DogFightSpeedList[] = {
-    {58.0f, 0.5f},  {72.0f, 1.0f},  {174.0f, 0.5f}, {183.0f, 1.0f}, {207.0f, 0.5f},
-    {220.0f, 1.0f}, {313.0f, 0.5f}, {335.0f, 1.0f}, {0.0f, 0.0f},
-};
 
 // Vader (Vader_A / Vader_B / Vader_C)
 
@@ -153,6 +147,9 @@ static NUVEC vadar_cam_pos = {0.0f, 0.88f, -12.4f};
 static NUVEC vadar_cam_tgt = {0.0f, 2.0f, -17.4f};
 
 i32 Vader_ObiWanKilledAnakin;
+
+struct vader_c_s vader_c = {0};
+
 void *vaderc_netpacket;
 
 NUVEC boulder_oldpos[2];
@@ -162,7 +159,7 @@ NUVEC boulder_oldpos[2];
 #endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -235,7 +232,7 @@ inline void EdBitControl::operator delete(void *memory) {
 #endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -243,22 +240,6 @@ extern f32 HUB_EPISODETITLEY;
 extern i16 tSELECT, tSELECTED, tSELECTING;
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
     // ---------------------------------------------------------------------------
     // Culling / visibility / portals / occlusion
     // ---------------------------------------------------------------------------
@@ -289,22 +270,6 @@ extern i16 tPOWERBRICK, tLOCKED, tGOLDBRICK;
 extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #include "nu2api/nucore/nucore_plain_types.h"
 } // extern "C"
 
@@ -337,11 +302,11 @@ static void VaderA_StartCollapseStage(WORLDINFO_s *world) {
 
 void Boulder_Kill(PART_s *part, i32) {
     i32 i;
-    if (boulder_part[0] == part)
-        i = 0;
-    else if (boulder_part[1] == part)
-        i = 1;
-    else
+    for (i = 0; i < 2; i++) {
+        if (boulder_part[i] == part)
+            break;
+    }
+    if (i == 2)
         return;
     if (part == NULL)
         return;
@@ -409,8 +374,8 @@ void CruiserAUpdate(WORLDINFO_s *) {
 
 void CruiserCReset(WORLDINFO_s *) {
     crusiserc_netpacket = static_cast<CRUISERCNETPACKET_s *>(SetLevelHack(4));
-    cruiser_c.count_dooku = NULL;
     cruiser_c.dooku_fight = NULL;
+    cruiser_c.count_dooku = NULL;
     cruiser_c.free_palpatine = NULL;
     cruiser_c.palpatine = NULL;
     cruiser_c.palpatine_locator = NULL;
@@ -461,12 +426,12 @@ void CruiserDInit(WORLDINFO_s *world) {
     LevGizmo[0] = GizmoFindByName(world->gizmo_sys, gizpanel_gizmotype_id, "panel1");
     cruiserd_netpacket = static_cast<CRUISERDNETPACKET_s *>(SetLevelHack(12));
 
-    char name[16] __attribute__((aligned(16)));
+    char name[16];
     for (i32 index = 1; index < 11; ++index) {
         sprintf(name, "Tube%d", index);
         TUBE *tube = Tube_FindByName(world, name);
         if (tube != NULL)
-            tube->flags |= TUBE_FLAG_TOUCH_RADIUS;
+            tube->touch_radius = 1;
     }
 }
 
@@ -606,22 +571,22 @@ void KashyyykA_Init(WORLDINFO_s *world) {
     if ((b = GizmoBlowUp_FindByName(world, "bridge_1_switc1")) != NULL) {
         b->field_0x128 = 0.3f;
         b->field_0x124 = 1;
-        b->field_0xa0 &= ~2;
+        b->draw_flags &= ~2;
     }
     if ((b = GizmoBlowUp_FindByName(world, "bridge_1_switc2")) != NULL) {
         b->field_0x128 = 0.3f;
         b->field_0x124 = 1;
-        b->field_0xa0 &= ~2;
+        b->draw_flags &= ~2;
     }
     if ((b = GizmoBlowUp_FindByName(world, "bridge_2_switc1")) != NULL) {
         b->field_0x128 = 0.3f;
         b->field_0x124 = 1;
-        b->field_0xa0 &= ~2;
+        b->draw_flags &= ~2;
     }
     if ((b = GizmoBlowUp_FindByName(world, "bridge_2_switc2")) != NULL) {
         b->field_0x128 = 0.3f;
         b->field_0x124 = 1;
-        b->field_0xa0 &= ~2;
+        b->draw_flags &= ~2;
     }
 }
 
@@ -763,7 +728,7 @@ i32 Action_BoulderSection(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKE
             object->pad_gamepad->buttons_pressed |= GAMEPAD_TOGGLELEFT;
         }
     }
-    object->field_0xef8 |= GAMEOBJECT_EF8_FLAG_KEEP_WEAPON_OUT;
+    object->keep_weapon_out = 1;
     PART_s *nearest = NULL;
     f32 nearest_distance = processor->action_data_4 * processor->action_data_4;
     NUVEC difference;
@@ -802,9 +767,9 @@ i32 Action_BoulderSection(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKE
 void TempleA_Init(WORLDINFO_s *world) {
     GIZMOBLOWUP_s *b;
     if ((b = GizmoBlowUp_FindByName(world, "builditt_blow1")) != NULL)
-        b->field_0xa0 |= 2;
+        b->draw_flags |= 2;
     if ((b = GizmoBlowUp_FindByName(world, "deton_build1")) != NULL)
-        b->field_0xa0 |= 2;
+        b->draw_flags |= 2;
 }
 
 void TempleC_Init(WORLDINFO_s *world) {
@@ -821,13 +786,13 @@ void TempleC_Init(WORLDINFO_s *world) {
     }
     GIZMOBLOWUP_s *blowup;
     if ((blowup = GizmoBlowUp_FindByName(world, "thermo_box11")) != NULL)
-        blowup->field_0xa0 |= 2;
+        blowup->draw_flags |= 2;
     if ((blowup = GizmoBlowUp_FindByName(world, "thermo_box21")) != NULL)
-        blowup->field_0xa0 |= 2;
+        blowup->draw_flags |= 2;
     if ((blowup = GizmoBlowUp_FindByName(world, "thermo_box31")) != NULL)
-        blowup->field_0xa0 |= 2;
+        blowup->draw_flags |= 2;
     if ((blowup = GizmoBlowUp_FindByName(world, "Thermo1")) != NULL)
-        blowup->field_0xa0 |= 2;
+        blowup->draw_flags |= 2;
 }
 
 void TempleC_AlwaysUpdate(WORLDINFO_s *) {
@@ -885,7 +850,7 @@ void VaderA_Update(WORLDINFO_s *) {
         f32 previous_time = vader_a.timer;
         vader_a.timer -= FRAMETIME;
 
-        if (static_cast<i16>(vader_a.count) <= 2) {
+        if (vader_a.count <= 2) {
             for (i32 i = 0; i < 4; ++i) {
                 if (vader_a.forces[i] != NULL && GizForce_Complete(vader_a.forces[i])) {
                     vader_a.timer += 20.0f;
@@ -897,14 +862,17 @@ void VaderA_Update(WORLDINFO_s *) {
             }
 
             static const f32 time_limits[3] = {30.0f, 15.0f, 0.0f};
-            if (time_limits[static_cast<i16>(vader_a.count)] > vader_a.timer) {
-                if (vader_a.count == 1) {
-                    SetGizAIMessage(gizaimessagesys, "ceiling_collapse", 2.0f, vader_a.ceiling_collapse_message);
-                } else if (vader_a.count == 2) {
-                    SetGizAIMessage(gizaimessagesys, "ceiling_collapse", 3.0f, vader_a.ceiling_collapse_message);
-                    vader_a.timer = 2.0f;
-                    NuCameraGetMtx();
-                    GameCameraMakeMiniCut2(&vadar_cam_pos, &vadar_cam_tgt, 0, 0.0f, 2.0f, 0.0f, 0.5f, 0, 0, 1);
+            if (time_limits[vader_a.count] > vader_a.timer) {
+                switch (vader_a.count) {
+                    case 1:
+                        SetGizAIMessage(gizaimessagesys, "ceiling_collapse", 2.0f, vader_a.ceiling_collapse_message);
+                        break;
+                    case 2:
+                        SetGizAIMessage(gizaimessagesys, "ceiling_collapse", 3.0f, vader_a.ceiling_collapse_message);
+                        vader_a.timer = 2.0f;
+                        NuCameraGetMtx();
+                        GameCameraMakeMiniCut2(&vadar_cam_pos, &vadar_cam_tgt, 0, 0.0f, 2.0f, 0.0f, 0.5f, 0, 0, 1);
+                        break;
                 }
                 ++vader_a.count;
             }
@@ -943,7 +911,7 @@ void VaderA_Update(WORLDINFO_s *) {
 }
 
 void VaderA_DrawPanel(WORLDINFO_s *) {
-    if (vader_a.count != 0 && static_cast<i16>(vader_a.count) < 3) {
+    if (vader_a.count != 0 && vader_a.count < 3) {
         DrawTimer((i32)vader_a.timer + 1, vader_a.subtitle, 0);
         vader_a.subtitle = 0;
     }

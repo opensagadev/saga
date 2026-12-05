@@ -146,27 +146,24 @@ static void CC_jedi(NUFPAR *parser);
 static void CC_jump_move_speed_scale(NUFPAR *parser);
 static void CC_layer(NUFPAR *parser);
 
-// Retail lays the named-layer loop out first with the numeric loop and the
-// mask updates as cold out-of-line blocks; always_inline keeps fnsplit from
-// outlining the numeric loop.
-static inline __attribute__((always_inline)) i32 ParseLayerMask(NUFPAR *parser, u32 *mask) {
+static inline i32 ParseLayerMask(NUFPAR *parser, u32 *mask) {
     i32 count = 0;
     *mask = 0;
-    if (charconfig.named_layers == 0) {
+    if (charconfig.named_layers != 0) {
         while (NuFParGetWord(parser) != 0) {
-            const u32 layer = NuAToI(parser->word_buf);
-            if (layer < 32) {
-                ++count;
-                *mask |= 1u << layer;
-            }
+            const i32 layer = LayerFromName(charconfig.runtime, parser->word_buf);
+            if (layer == -1)
+                continue;
+            ++count;
+            *mask |= 1u << layer;
         }
     } else {
         while (NuFParGetWord(parser) != 0) {
-            const i32 layer = LayerFromName(charconfig.runtime, parser->word_buf);
-            if (layer != -1) {
-                ++count;
-                *mask |= 1u << layer;
-            }
+            const u32 layer = NuAToI(parser->word_buf);
+            if (layer >= 32)
+                continue;
+            ++count;
+            *mask |= 1u << layer;
         }
     }
     return count;
@@ -235,38 +232,32 @@ static void CC_zipup(NUFPAR *parser);
 static void CC_acceleration(NUFPAR *parser);
 static void CC_air_gravity(NUFPAR *parser);
 
-#if defined(__i386__)
-#define CC_SET_ANIM_FLAGS_ATTR __attribute__((noinline, noclone, regparm(2)))
-// Retail places the u32 clone in .text.unlikely with a push-based prologue.
-#define CC_SET_ANIM_FLAGS_COLD_ATTR __attribute__((noinline, noclone, regparm(2)))
-#else
-#define CC_SET_ANIM_FLAGS_ATTR __attribute__((noinline, noclone))
-#define CC_SET_ANIM_FLAGS_COLD_ATTR __attribute__((noinline, noclone))
-#endif
-static CC_SET_ANIM_FLAGS_COLD_ATTR void CC_SetAnimFlagsField(NUFPAR *parser, u32 *field, u32 flags)
-    __asm__("_ZL15CC_SetAnimFlagsP8nufpar_sP10ANIMLIST_sj.isra.4");
-static void CC_SetAnimFlagsField(NUFPAR *parser, u32 *field, u32 flags) {
-    *field |= flags;
+static void CC_SetRuntimeFlags(NUFPAR *parser, u32 flags) {
+    charconfig.runtime->flags_090 |= flags;
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        *field &= ~flags;
+        charconfig.runtime->flags_090 &= ~flags;
     }
 }
 
-static CC_SET_ANIM_FLAGS_ATTR void CC_SetAnimMiscFlagsField(NUFPAR *parser, u16 *field, u16 flags)
-    __asm__("_ZL19CC_SetAnimMiscFlagsP8nufpar_sP10ANIMLIST_st.isra.5");
-static void CC_SetAnimMiscFlagsField(NUFPAR *parser, u16 *field, u16 flags) {
-    *field |= flags;
+static void CC_SetModelFlags(NUFPAR *parser, u32 flags) {
+    charconfig.character->model_flags |= flags;
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        *field &= ~flags;
+        charconfig.character->model_flags &= ~flags;
     }
 }
 
-static inline void CC_SetAnimFlags(NUFPAR *parser, CHARACTERANIM_s *animation, u32 flags) {
-    CC_SetAnimFlagsField(parser, &animation->flags, flags);
+static void CC_SetAnimFlags(NUFPAR *parser, ANIMLIST_s *animation, u32 flags) {
+    animation->flags |= flags;
+    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
+        animation->flags &= ~flags;
+    }
 }
 
-static inline void CC_SetAnimMiscFlags(NUFPAR *parser, CHARACTERANIM_s *animation, u16 flags) {
-    CC_SetAnimMiscFlagsField(parser, &animation->misc_flags, flags);
+static void CC_SetAnimMiscFlags(NUFPAR *parser, ANIMLIST_s *animation, u16 flags) {
+    animation->misc_flags |= flags;
+    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
+        animation->misc_flags &= ~flags;
+    }
 }
 
 static void CC_anim_start(NUFPAR *parser);
@@ -580,31 +571,110 @@ static NUFPCOMJMP ConfigChar_Keywords[] = {
     {NULL, NULL},
 };
 
-static CHARVARIANT *CharVariant;
-static i32 CHARVARIANTCOUNT;
+i32 CHARPAK = 0;
 
 CHARCONFIG_s charconfig;
 i32 SecondCharConfigure;
 i32 configureallcharacters_perm;
 f32 vehicle_timebase_dist[4] = {50.0f, 25.0f, 0.0f, 0.0f};
 i32 vehicle_timebase_nframes[4] = {4, 2, 0, 0};
-char MiniBuffer[0x4000];
+
+// Original 0x120-byte data record @0x00666960. FixUpCharacters copies this
+// canonical prefix into every character before character-specific overrides.
+// These values cover the fully typed common movement and perception fields.
+GAMECHARACTERDATA GCDATA_DEFAULT = {
+    MakeLayerList_Index,
+    0,
+    0,
+    0.1f,
+    0.0f,
+    1.0f,
+    2.0f,
+    3.0f,
+    0.75f,
+    -5.0f,
+    0.0f,
+    2.0f,
+    1.0f,
+    1.0f,
+    2.0f,
+    1.0f,
+    1.0f,
+    5.0f,
+    0.0f,
+    0.3375000059604645f,
+    1.0471975803375244f,
+    0.3490658700466156f,
+    10.0f,
+    -1.8325958251953125f,
+    0.0f,
+    6.0f,
+    3.0f,
+    0.5f,
+    -0.5f,
+    1.0f,
+    1.0f,
+    1.0f,
+    1.0f,
+    1.0f,
+    0.0f,
+    99.0f,
+    0,
+    0,
+    0x80,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    2.75f,
+    5.5f,
+    10.0f,
+    5.0f,
+    0,
+    0,
+    0x204,
+    0xffffffffu,
+    0xffffffffu,
+    0xffffffffu,
+    0xffffffffu,
+    0xffffffffu,
+    0xffffffffu,
+    0xffffffffu,
+    -1,    // weapon_model
+    0x456, // coin_value
+    0,
+    1,
+    0,
+    0xff,
+    0,
+    0xffffffffu,
+    0xffffffffu,
+    0xffffffffu,
+    0xffffffffu,
+    0xffffffffu,
+    0xffffffffu,
+    0xffffffffu,
+    0xffff,
+    0xff,
+    0xff,
+    0xffffffffu,
+    0xffff,
+    0,
+};
+
+extern char MiniBuffer[0x4000];
 extern "C" char ConfigBuffer[0x10000];
 
-#if defined(__i386__)
-#define REDIRECT_TEXT_FILE_ATTR __attribute__((noinline, noclone, regparm(2)))
-#else
-#define REDIRECT_TEXT_FILE_ATTR __attribute__((noinline, noclone))
-#endif
-static REDIRECT_TEXT_FILE_ATTR i32 RedirectTextFile(char *text, char *filename)
-    __asm__("_ZL16RedirectTextFilePcS_i.constprop.54");
+static i32 RedirectTextFile(char *text, char *filename, i32 strip_comments);
 
 #if defined(__SSE__)
 #include <xmmintrin.h>
 #endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -662,27 +732,11 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
         STUBBED();
@@ -700,24 +754,6 @@ extern "C" {
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
 
     static_assert(sizeof(lego_aiconditiondefs) / sizeof(lego_aiconditiondefs[0]) == 178,
@@ -728,312 +764,6 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 // ThingManager objects return to the theMemoryManager pool (D0 @0x425a50).
 inline void ThingManager::operator delete(void *thing, usize size) {
     theMemoryManager.FreePool(thing, size);
-}
-
-extern "C" {
-    i32 aisys_maxnumcreaturesets = 32;
-}
-
-i32 LayerFromName(GAMECHARACTERDATA_s *character, char *name) {
-    for (i32 i = 0; i < character->layer_count; ++i) {
-        if (NuStrICmp(name, character->layers[i].name) == 0) {
-            return character->layers[i].mask_bit;
-        }
-    }
-    return -1;
-}
-
-i32 MakeLayerList_Name(CHARACTERMODEL_s *model, i16 *output, u32 mask) {
-    if (output == NULL || model == NULL)
-        return 0;
-    GAMECHARACTERDATA_s *data = &GCDataList[model->model_id];
-    i32 count = 0;
-    u32 flag = 1;
-    for (i32 bit = 0; bit < 32; ++bit, flag <<= 1) {
-        if ((mask & flag) == 0 || bit >= data->layer_count)
-            continue;
-        i32 layer;
-        if (data->layer_lookup == NULL) {
-            for (layer = 0; layer < data->layer_count; ++layer) {
-                if (data->layers[layer].mask_bit == bit)
-                    break;
-            }
-            if (layer == data->layer_count)
-                continue;
-        } else {
-            layer = data->layer_lookup[bit];
-            if (layer == -1)
-                continue;
-        }
-        const i16 hierarchy_layer = data->layers[layer].hierarchy_layer_index;
-        if (hierarchy_layer != -1) {
-            ++count;
-            *output++ = hierarchy_layer;
-        }
-    }
-    return count;
-}
-
-void CharCategories_Init(CHARCATEGORY *categories) {
-    CharCategory = categories;
-    CHARCATEGORYCOUNT = 0;
-    if (categories != NULL) {
-        for (; categories->name != NULL; categories++)
-            CHARCATEGORYCOUNT++;
-    }
-}
-
-i32 CharCategory_FindByName(char *name) {
-    if (CharCategory != NULL) {
-        for (i32 i = 0; i < CHARCATEGORYCOUNT; i++) {
-            if (NuStrICmp(CharCategory[i].name, name) == 0)
-                return i;
-        }
-    }
-    return -1;
-}
-
-i32 CharCategory_IsCategory(GameObject_s *object, i32 index) {
-    if (index < 0 || index >= CHARCATEGORYCOUNT)
-        return 0;
-    CHARCAT_s *category = &CharCategory[index];
-    const u32 model_flags = category->field1_0x4;
-    if (model_flags != 0) {
-        if ((model_flags & 8) != 0 &&
-            (((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->flags_094[1] & 0x80) != 0)
-            return 0;
-        if ((object->apiobj.character_data->model_flags & model_flags) != model_flags)
-            return 0;
-    }
-    const u32 game_flags = category->field2_0x8;
-    if (game_flags != 0 &&
-        (((GAMECHARACTERDATA *)object->apiobj.character_data->field11_0x24)->flags_090 & game_flags) != game_flags)
-        return 0;
-    return 1;
-}
-
-// Original characters.cpp cluster: SetMoveAndAnimateFunctions (ELF 0x460dc0)
-// follows the scene/category helpers and precedes character model loading.
-void SetMoveAndAnimateFunctions(u32 model_flag_mask, u32 model_flag_value, u32 game_flag_mask, u32 game_flag_value,
-                                i32 movement_type, void *move_function, void *animate_function, void *draw_function) {
-    for (i32 i = 0; i < CHARCOUNT; ++i) {
-        if (model_flag_mask != 0 && (CDataList[i].model_flags & model_flag_mask) != model_flag_value)
-            continue;
-        if (game_flag_mask != 0 && (GCDataList[i].flags_090 & game_flag_mask) != game_flag_value)
-            continue;
-        if (movement_type != -1 && static_cast<i8>(GCDataList[i].uses_weapon_action) != movement_type)
-            continue;
-        if (move_function != NULL)
-            CDataList[i].move_fn = reinterpret_cast<CHARACTERUPDATEFN>(move_function);
-        if (animate_function != NULL)
-            CDataList[i].animate_fn = reinterpret_cast<CHARACTERUPDATEFN>(animate_function);
-        if (draw_function != NULL)
-            CDataList[i].draw_fn = reinterpret_cast<CHARACTERUPDATEFN>(draw_function);
-    }
-}
-
-void GameLoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append, VARIPTR *buf, VARIPTR *buf_end, i32 area_models,
-                             i32 area) {
-    if (area_models != 0 && CutScenePlayer_Active() != 0 && area != -1 && &ADataList[area] != HUB_ADATA) {
-        area_models = 0;
-    }
-
-    APILoadCharacterModels(list, append, buf, *buf_end, area_models);
-}
-
-i32 InModelListDataFlags(APICHARACTERMODELLIST_s *models, u32 model_flags, u32 game_flags, i32 require_hats,
-                         i32 reject_flag_40) {
-    if (models == nullptr)
-        return 0;
-    const i16 first_id = models->model_id;
-    if (first_id == -1)
-        return 0;
-    const u32 reject_flag_80 = model_flags & 8;
-    if (require_hats == 0) {
-        if (reject_flag_40 != 0) {
-            if (reject_flag_80 != 0) {
-                for (i16 id = first_id; id != -1; ++models, id = models->model_id) {
-                    if (Collection_Got(id) == 0)
-                        continue;
-                    const i32 current_id = models->model_id;
-                    const GAMECHARACTERDATA &game_data = GCDataList[current_id];
-                    if ((game_data.flags_090 & game_flags) != game_flags ||
-                        (CDataList[current_id].model_flags & model_flags) != model_flags)
-                        continue;
-                    if ((game_data.flags_094[1] & 0x40) != 0)
-                        continue;
-                    if (static_cast<i8>(game_data.flags_094[1]) < 0)
-                        continue;
-                    return 1;
-                }
-                return 0;
-            } else {
-                for (i16 id = first_id; id != -1; ++models, id = models->model_id) {
-                    if (Collection_Got(id) == 0)
-                        continue;
-                    const i32 current_id = models->model_id;
-                    const GAMECHARACTERDATA &game_data = GCDataList[current_id];
-                    if ((game_data.flags_090 & game_flags) != game_flags ||
-                        (CDataList[current_id].model_flags & model_flags) != model_flags)
-                        continue;
-                    if ((game_data.flags_094[1] & 0x40) != 0)
-                        continue;
-                    return 1;
-                }
-                return 0;
-            }
-        } else {
-            if (reject_flag_80 != 0) {
-                for (i16 id = first_id; id != -1; ++models, id = models->model_id) {
-                    if (Collection_Got(id) == 0)
-                        continue;
-                    const i32 current_id = models->model_id;
-                    const GAMECHARACTERDATA &game_data = GCDataList[current_id];
-                    if ((game_data.flags_090 & game_flags) != game_flags ||
-                        (CDataList[current_id].model_flags & model_flags) != model_flags)
-                        continue;
-                    if (!(static_cast<i8>(game_data.flags_094[1]) < 0)) {
-                        return 1;
-                    }
-                }
-                return 0;
-            } else {
-                for (i16 id = first_id; id != -1; ++models, id = models->model_id) {
-                    if (Collection_Got(id) == 0)
-                        continue;
-                    const i32 current_id = models->model_id;
-                    const GAMECHARACTERDATA &game_data = GCDataList[current_id];
-                    if ((game_data.flags_090 & game_flags) != game_flags ||
-                        (CDataList[current_id].model_flags & model_flags) != model_flags)
-                        continue;
-                    return 1;
-                }
-                return 0;
-            }
-        }
-    } else {
-        if (reject_flag_80 != 0) {
-            if (reject_flag_40 == 0) {
-                for (i16 id = first_id; id != -1; ++models, id = models->model_id) {
-                    if (Collection_Got(id) == 0)
-                        continue;
-                    const i32 current_id = models->model_id;
-                    const GAMECHARACTERDATA &game_data = GCDataList[current_id];
-                    if ((game_data.flags_090 & game_flags) != game_flags ||
-                        (CDataList[current_id].model_flags & model_flags) != model_flags)
-                        continue;
-                    if (static_cast<i8>(game_data.flags_094[1]) < 0)
-                        continue;
-                    if (CanWearHatsInFreePlay(current_id) == 0)
-                        continue;
-                    return 1;
-                }
-                return 0;
-            } else {
-                for (i16 id = first_id; id != -1; ++models, id = models->model_id) {
-                    if (Collection_Got(id) == 0)
-                        continue;
-                    const i32 current_id = models->model_id;
-                    const GAMECHARACTERDATA &game_data = GCDataList[current_id];
-                    if ((game_data.flags_090 & game_flags) != game_flags ||
-                        (CDataList[current_id].model_flags & model_flags) != model_flags)
-                        continue;
-                    if ((game_data.flags_094[1] & 0x40) != 0)
-                        continue;
-                    if (static_cast<i8>(game_data.flags_094[1]) < 0)
-                        continue;
-                    if (CanWearHatsInFreePlay(current_id) == 0)
-                        continue;
-                    return 1;
-                }
-                return 0;
-            }
-        } else {
-            if (reject_flag_40 != 0) {
-                for (i16 id = first_id; id != -1; ++models, id = models->model_id) {
-                    if (Collection_Got(id) == 0)
-                        continue;
-                    const i32 current_id = models->model_id;
-                    const GAMECHARACTERDATA &game_data = GCDataList[current_id];
-                    if ((game_data.flags_090 & game_flags) != game_flags ||
-                        (CDataList[current_id].model_flags & model_flags) != model_flags)
-                        continue;
-                    if ((game_data.flags_094[1] & 0x40) != 0)
-                        continue;
-                    if (CanWearHatsInFreePlay(current_id) != 0) {
-                        return 1;
-                    }
-                }
-                return 0;
-            } else {
-                for (i16 id = first_id; id != -1; ++models, id = models->model_id) {
-                    if (Collection_Got(id) == 0)
-                        continue;
-                    const i32 current_id = models->model_id;
-                    const GAMECHARACTERDATA &game_data = GCDataList[current_id];
-                    if ((game_data.flags_090 & game_flags) != game_flags ||
-                        (CDataList[current_id].model_flags & model_flags) != model_flags)
-                        continue;
-                    if (CanWearHatsInFreePlay(current_id) == 0)
-                        continue;
-                    return 1;
-                }
-                return 0;
-            }
-        }
-    }
-}
-
-i32 RandomIDFromFlags(u32 model_flags, u32 game_flags, i32 require_hat, APICHARACTERMODELLIST_s *excluded,
-                      i32 exclude_hidden) {
-    i16 candidates[500];
-    i32 count = 0;
-    const u32 big_head = model_flags & 8;
-    CHARACTERDATA *character = CDataList;
-    for (i32 id = 0; id < CHARCOUNT; ++id, ++character) {
-        if (excluded != NULL && InModelList(excluded, id, NULL) != 0) {
-            continue;
-        }
-        if (Game_Customiser != NULL &&
-            (Game_Customiser->character_ids[0] == id || Game_Customiser->character_ids[1] == id)) {
-            continue;
-        }
-        GAMECHARACTERDATA *game_character = character->game_character;
-        if (character->move_fn == Move_DEFAULT || (game_character->flags_090 & game_flags) != game_flags ||
-            (character->model_flags & model_flags) != model_flags ||
-            (exclude_hidden != 0 && (game_character->flags_094[1] & 0x40) != 0) ||
-            (big_head != 0 && (game_character->flags_094[1] & 0x80) != 0) || Collection_Got(id) == 0 ||
-            (require_hat != 0 && CanWearHatsInFreePlay(id) == 0)) {
-            continue;
-        }
-        if (count < 500) {
-            candidates[count++] = id;
-        }
-    }
-    if (count == 0) {
-        return -1;
-    }
-    if (count != 1) {
-        return candidates[qrand() / (0xffff / count + 1)];
-    }
-    return candidates[0];
-}
-
-void CharVariants_Init(CHARVARIANT *variants, i32 count) {
-    if (count > 0 && variants != NULL) {
-        CharVariant = variants;
-        CHARVARIANTCOUNT = count;
-    }
-}
-
-i32 CharVariant_Find(char *name) {
-    if (CharVariant != NULL && CHARVARIANTCOUNT > 0) {
-        for (i32 i = 0; i < CHARVARIANTCOUNT; ++i) {
-            if (NuStrICmp(CharVariant[i].name, name) == 0)
-                return i;
-        }
-    }
-    return -1;
 }
 
 static void CC_clear_sfx_misc(NUFPAR *parser) {
@@ -1057,7 +787,7 @@ static void CC_atatheadmovement(NUFPAR *parser) {
 }
 
 static void CC_has_scene_element(NUFPAR *parser) {
-    charconfig.character->flags |= 1;
+    charconfig.character->has_scene_element = 1;
 }
 
 static void CC_no_start_punch_sfx(NUFPAR *parser) {
@@ -1085,35 +815,25 @@ static void CC_combat_roll(NUFPAR *parser) {
 
 static void CC_streak_2_locators(NUFPAR *parser) {
     GAMECHARACTERDATA_s *data = charconfig.runtime;
-    data->streak_joints[1][0] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[1][0] = static_cast<i8>(locator);
-        }
-    }
-    data->streak_joints[1][1] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[1][1] = static_cast<i8>(locator);
+    for (i32 i = 0; i < 2; i++) {
+        data->streak_joints[1][i] = -1;
+        if (NuFParGetWord(parser) != 0) {
+            const i32 locator = NuAToI(parser->word_buf);
+            if (static_cast<u32>(locator) < 16) {
+                data->streak_joints[1][i] = static_cast<i8>(locator);
+            }
         }
     }
 }
 
 static void CC_hand_locators(NUFPAR *parser) {
-    charconfig.runtime->hand_locators[0] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            charconfig.runtime->hand_locators[0] = static_cast<i8>(locator);
-        }
-    }
-    charconfig.runtime->hand_locators[1] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            charconfig.runtime->hand_locators[1] = static_cast<i8>(locator);
+    for (i32 i = 0; i < 2; i++) {
+        charconfig.runtime->hand_locators[i] = -1;
+        if (NuFParGetWord(parser) != 0) {
+            const i32 locator = NuAToI(parser->word_buf);
+            if (static_cast<u32>(locator) < 16) {
+                charconfig.runtime->hand_locators[i] = static_cast<i8>(locator);
+            }
         }
     }
 }
@@ -1142,11 +862,11 @@ static void CC_coin_value(NUFPAR *parser) {
     i32 value = NuFParGetInt(parser);
     value = value < 0 ? 0 : value;
     value = value > 10000 ? 10000 : value;
-    charconfig.runtime->field_0xee = static_cast<i16>(value / 10 * 10);
+    charconfig.runtime->coin_value = value - value % 10;
 }
 
 static void CC_blobshadow_alpha(NUFPAR *parser) {
-    charconfig.runtime->field_0xf6 = static_cast<u8>(NuFParGetInt(parser));
+    charconfig.runtime->blob_shadow_alpha = static_cast<u8>(NuFParGetInt(parser));
 }
 
 static void CC_hit_points(NUFPAR *parser) {
@@ -1186,27 +906,27 @@ static void CC_hover_height(NUFPAR *parser) {
 }
 
 static void CC_blobshadow_size(NUFPAR *parser) {
-    charconfig.runtime->field_0x8c = fabsf(NuFParGetFloat(parser));
+    charconfig.runtime->shadow_radius = fabsf(NuFParGetFloat(parser));
 }
 
 static void CC_acceleration(NUFPAR *parser) {
-    charconfig.runtime->field_0x44 = NuFParGetFloat(parser);
+    charconfig.runtime->velocity_seek_rate = NuFParGetFloat(parser);
 }
 
 static void CC_jump_2_speed(NUFPAR *parser) {
-    charconfig.runtime->field_0x38 = NuFParGetFloat(parser);
+    charconfig.runtime->second_jump_speed = NuFParGetFloat(parser);
 }
 
 static void CC_jump_speed(NUFPAR *parser) {
-    charconfig.runtime->field_0x2c = NuFParGetFloat(parser);
+    charconfig.runtime->jump_speed = NuFParGetFloat(parser);
 }
 
 static void CC_air_gravity(NUFPAR *parser) {
-    charconfig.runtime->field_0x24 = NuFParGetFloat(parser);
+    charconfig.runtime->gravity = NuFParGetFloat(parser);
 }
 
 static void CC_backwards_factor(NUFPAR *parser) {
-    charconfig.runtime->field_0x20 = NuFParGetFloat(parser);
+    charconfig.runtime->backwards_speed_multiplier = NuFParGetFloat(parser);
 }
 
 static void CC_run_speed(NUFPAR *parser) {
@@ -1214,11 +934,11 @@ static void CC_run_speed(NUFPAR *parser) {
 }
 
 static void CC_walk_speed(NUFPAR *parser) {
-    charconfig.runtime->field_0x18 = NuFParGetFloat(parser);
+    charconfig.runtime->walk_speed = NuFParGetFloat(parser);
 }
 
 static void CC_tiptoe_speed(NUFPAR *parser) {
-    charconfig.runtime->field_0x14 = NuFParGetFloat(parser);
+    charconfig.runtime->tiptoe_speed = NuFParGetFloat(parser);
 }
 
 static void CC_idle_speed(NUFPAR *parser) {
@@ -1249,7 +969,7 @@ static void CC_turn_rate_2(NUFPAR *parser) {
     const f32 rate = NuFParGetFloat(parser);
     if (rate > 0.0f) {
         charconfig.runtime->field_0x78 = rate;
-        charconfig.flags_bit3 = 1;
+        charconfig.turn_rate_2_set = 1;
     }
 }
 
@@ -1257,7 +977,7 @@ static void CC_turn_rate(NUFPAR *parser) {
     const f32 rate = NuFParGetFloat(parser);
     if (rate > 0.0f) {
         charconfig.runtime->turn_rate = rate;
-        charconfig.flags_bit2 = 1;
+        charconfig.turn_rate_set = 1;
     }
 }
 
@@ -1314,54 +1034,36 @@ static void CC_mass(NUFPAR *parser) {
 }
 
 static void CC_sfx_misc(NUFPAR *parser) {
-    GAMECHARACTERDATA *data = charconfig.runtime;
-    i32 index;
-    if (data->sfx_misc[0] == -1)
-        index = 0;
-    else if (data->sfx_misc[1] == -1)
-        index = 1;
-    else if (data->sfx_misc[2] == -1)
-        index = 2;
-    else if (data->sfx_misc[3] == -1)
-        index = 3;
-    else if (data->sfx_misc[4] == -1)
-        index = 4;
-    else if (data->sfx_misc[5] == -1)
-        index = 5;
-    else
-        index = 6;
-    if (index < 6 && NuFParGetWord(parser) != 0) {
-        i16 *slot = &charconfig.runtime->sfx_misc[index];
-        *slot = static_cast<i16>(GetSfxId(parser->word_buf));
+    i32 index = 0;
+    while (index < 6 && charconfig.runtime->sfx_misc[index] != -1) {
+        index++;
     }
-    if (index + 1 < 6)
-        charconfig.runtime->sfx_misc[index + 1] = -1;
+    if (index < 6 && NuFParGetWord(parser) != 0) {
+        charconfig.runtime->sfx_misc[index] = static_cast<i16>(GetSfxId(parser->word_buf));
+    }
+    if (++index < 6) {
+        charconfig.runtime->sfx_misc[index] = -1;
+    }
 }
 
 static void CC_hazard_protection(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x4000000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x4000000u;
-    }
+    CC_SetRuntimeFlags(parser, 0x4000000);
 }
 
 static void CC_only_active_when_taken_over(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x20000000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x20000000u;
-    }
+    CC_SetModelFlags(parser, 0x20000000);
 }
 
 static void CC_streak(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         if (NuStrICmp(parser->word_buf, "red") == 0) {
-            charconfig.runtime->field_0x117 = 0;
+            charconfig.runtime->variant = 0;
         } else if (NuStrICmp(parser->word_buf, "green") == 0) {
-            charconfig.runtime->field_0x117 = 1;
+            charconfig.runtime->variant = 1;
         } else if (NuStrICmp(parser->word_buf, "blue") == 0) {
-            charconfig.runtime->field_0x117 = 2;
+            charconfig.runtime->variant = 2;
         } else if (NuStrICmp(parser->word_buf, "purple") == 0) {
-            charconfig.runtime->field_0x117 = 3;
+            charconfig.runtime->variant = 3;
         }
     }
 }
@@ -1369,9 +1071,9 @@ static void CC_streak(NUFPAR *parser) {
 static void CC_bsa_default(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         if (NuStrICmp(parser->word_buf, "on") == 0) {
-            charconfig.flags_bit0 = 1;
+            charconfig.bsa_default = 1;
         } else if (NuStrICmp(parser->word_buf, "off") == 0) {
-            charconfig.flags_bit0 = 0;
+            charconfig.bsa_default = 0;
         }
     }
 }
@@ -1393,23 +1095,26 @@ static void CC_hair_layer_index(NUFPAR *parser) {
 }
 
 static void CC_layer(NUFPAR *parser) {
-    if ((charconfig.flags & 2) == 0 || charconfig.runtime->layer_count >= 32)
+    if (!charconfig.collect_layers || charconfig.runtime->layer_count >= 32)
         return;
-    if (NuFParGetWord(parser) == 0 || NuStrLen(parser->word_buf) >= 24)
+    if (NuFParGetWord(parser) == 0)
+        return;
+    if (NuStrLen(parser->word_buf) >= 24)
         return;
     NuStrCpy(charconfig.runtime->layers[charconfig.runtime->layer_count].name, parser->word_buf);
     const u32 bit = NuFParGetInt(parser);
     if (bit >= 32)
         return;
     GAMECHARACTERDATA_s *data = charconfig.runtime;
-    for (i32 i = 0; i < data->layer_count; ++i) {
+    const i32 count = data->layer_count;
+    for (i32 i = 0; i < count; ++i) {
         if (data->layers[i].mask_bit == static_cast<i32>(bit))
             return;
     }
-    GAMECHARACTERLAYER_s *layer = &data->layers[data->layer_count];
+    GAMECHARACTERLAYER_s *layers = data->layers;
     charconfig.named_layers = 1;
-    layer->mask_bit = static_cast<i16>(bit);
-    layer->hierarchy_layer_index = -1;
+    layers[count].mask_bit = static_cast<i16>(bit);
+    layers[data->layer_count].hierarchy_layer_index = -1;
     ++data->layer_count;
     data->make_layer_list = MakeLayerList_Name;
 }
@@ -1452,8 +1157,7 @@ static void CC_hair_layer(NUFPAR *parser) {
     }
 }
 
-static i32 RedirectTextFile(char *text, char *filename) {
-    const i32 strip_comments = 1;
+static i32 RedirectTextFile(char *text, char *filename, i32 strip_comments) {
     i32 result = 0;
     NUFPAR *parser = NuFParCreateMem("redirect", text, 0xffff);
     if (parser != NULL) {
@@ -1488,11 +1192,11 @@ static void CC_anim_start(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0 && !(NuStrLen(parser->word_buf) >= 40)) {
         char name[40];
         NuStrCpy(name, parser->word_buf);
-        CHARACTERANIM_s animation;
+        ANIMLIST_s animation;
         memset(&animation, 0, sizeof(animation));
-        animation.action_id = -1;
+        animation.animation_id = -1;
         animation.flags = 6;
-        if ((charconfig.flags & 1) != 0)
+        if (charconfig.bsa_default)
             animation.flags |= 8;
         animation.blend_in_time = 0.2f;
         animation.blend_out_time = 0.2f;
@@ -1502,8 +1206,8 @@ static void CC_anim_start(NUFPAR *parser) {
             if (NuFParGetWord(parser) != 0) {
                 if (NuStrICmp(parser->word_buf, "action") == 0) {
                     if (NuFParGetWord(parser) != 0)
-                        animation.action_id = static_cast<i16>(ActionFromName(parser->word_buf));
-                    if (animation.action_id == -1)
+                        animation.animation_id = static_cast<i16>(ActionFromName(parser->word_buf));
+                    if (animation.animation_id == -1)
                         return;
                 } else if (NuStrICmp(parser->word_buf, "bsa") == 0) {
                     if (NuFParGetWord(parser) != 0) {
@@ -1607,8 +1311,8 @@ static void CC_anim_start(NUFPAR *parser) {
                 } else if (NuStrICmp(parser->word_buf, "extra_character_off") == 0) {
                     CC_SetAnimMiscFlags(parser, &animation, 8);
                 } else if (NuStrICmp(parser->word_buf, "effect_start") == 0) {
-                    if ((charconfig.flags & 0x60) == 0x60) {
-                        if (charconfig.effect_count < 32 && animation.action_id != -1) {
+                    if (charconfig.collect_animations && charconfig.permanent) {
+                        if (charconfig.effect_count < 32 && animation.animation_id != -1) {
                             CHARACTER_EFFECT_s *effect = &charconfig.effect_scratch[charconfig.effect_count];
                             effect->frame_1 = 1.0f;
                             effect->frame_2 = 1.0f;
@@ -1619,7 +1323,7 @@ static void CC_anim_start(NUFPAR *parser) {
                             effect->maximum = 0.0f;
                             effect->character_id = charconfig.character_id;
                             effect->debris_id = -1;
-                            effect->action_id = animation.action_id;
+                            effect->action_id = animation.animation_id;
                             effect->flags = 0x8000;
                             effect->locators = 0;
                             effect->random = 0;
@@ -1765,9 +1469,9 @@ static void CC_anim_start(NUFPAR *parser) {
                         }
                     }
                 } else if (NuStrICmp(parser->word_buf, "anim_end") == 0) {
-                    if (animation.action_id == -1)
+                    if (animation.animation_id == -1)
                         return;
-                    if ((charconfig.flags & 0x20) != 0) {
+                    if (charconfig.collect_animations) {
                         NuStrCpy(charconfig.animation_names[charconfig.animation_count], name);
                         charconfig.character->animations[charconfig.animation_count++] = animation;
                         charconfig.arena->addr += sizeof(animation);
@@ -1781,7 +1485,7 @@ static void CC_anim_start(NUFPAR *parser) {
                         ++index;
                     if (index < charconfig.character->field5_0x14 &&
                         charconfig.character->animations[index].name != NULL) {
-                        CHARACTERANIM_s *existing = &charconfig.character->animations[index];
+                        ANIMLIST_s *existing = &charconfig.character->animations[index];
                         existing->blend_in_time = animation.blend_in_time;
                         existing->blend_out_time = animation.blend_out_time;
                         existing->playback_rate = animation.playback_rate;
@@ -1814,7 +1518,7 @@ static void CC_set_timebaseupdate2(NUFPAR *parser) {
             const i32 frames = NuAToI(parser->word_buf);
             charconfig.runtime->ai_update_distance_0 = distance;
             charconfig.runtime->ai_update_interval_0 = static_cast<u8>(frames);
-            charconfig.flags_bit4 = 1;
+            charconfig.timebase_set = 1;
         }
     }
 }
@@ -2318,18 +2022,13 @@ static void CC_extra_character_locator(NUFPAR *parser) {
 }
 
 static void CC_grapple_locator(NUFPAR *parser) {
-    GAMECHARACTERDATA_s *data = charconfig.runtime;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator + 1) < 17) {
-            data->grapple_locators[0] = static_cast<i8>(locator);
-        }
-    }
-    data = charconfig.runtime;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator + 1) < 17) {
-            data->grapple_locators[1] = static_cast<i8>(locator);
+    for (i32 i = 0; i < 2; i++) {
+        GAMECHARACTERDATA_s *data = charconfig.runtime;
+        if (NuFParGetWord(parser) != 0) {
+            const i32 locator = NuAToI(parser->word_buf);
+            if (static_cast<u32>(locator + 1) < 17) {
+                data->grapple_locators[i] = static_cast<i8>(locator);
+            }
         }
     }
 }
@@ -2425,178 +2124,103 @@ static void CC_weapon_locator_3(NUFPAR *parser) {
 }
 
 static void CC_banking(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x1;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x1u;
-    }
+    CC_SetRuntimeFlags(parser, 0x1);
 }
 
 static void CC_can_flatten(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x1000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x1000u;
-    }
+    CC_SetRuntimeFlags(parser, 0x1000);
 }
 
 static void CC_extra_toggle(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x80000000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x80000000u;
-    }
+    CC_SetRuntimeFlags(parser, 0x80000000);
 }
 
 static void CC_can_drag_bombs(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x400;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x400u;
-    }
+    CC_SetRuntimeFlags(parser, 0x400);
 }
 
 static void CC_slide_orientation(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x200;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x200u;
-    }
+    CC_SetRuntimeFlags(parser, 0x200);
 }
 
 static void CC_turning_circle(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x100;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x100u;
-    }
+    CC_SetRuntimeFlags(parser, 0x100);
 }
 
 static void CC_can_take_over(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x40;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x40u;
-    }
+    CC_SetRuntimeFlags(parser, 0x40);
 }
 
 static void CC_punch_weapon_out(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x20;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x20u;
-    }
+    CC_SetRuntimeFlags(parser, 0x20);
 }
 
 static void CC_already_got_hat(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x10;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x10u;
-    }
+    CC_SetRuntimeFlags(parser, 0x10);
 }
 
 static void CC_no_tiptoe(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x8;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x8u;
-    }
+    CC_SetRuntimeFlags(parser, 0x8);
 }
 
 static void CC_has_no_turn(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x10000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x10000u;
-    }
+    CC_SetRuntimeFlags(parser, 0x10000);
 }
 
 static void CC_ghost(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x8000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x8000u;
-    }
+    CC_SetRuntimeFlags(parser, 0x8000);
 }
 
 static void CC_resist_zap(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x4000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x4000u;
-    }
+    CC_SetRuntimeFlags(parser, 0x4000);
 }
 
 static void CC_lightning(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x4;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x4u;
-    }
+    CC_SetRuntimeFlags(parser, 0x4);
 }
 
 static void CC_choke(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x2;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x2u;
-    }
+    CC_SetRuntimeFlags(parser, 0x2);
 }
 
 static void CC_can_open_doors(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x400;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x400u;
-    }
+    CC_SetModelFlags(parser, 0x400);
 }
 
 static void CC_no_kill_parts(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x2000000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x2000000u;
-    }
+    CC_SetModelFlags(parser, 0x2000000);
 }
 
 static void CC_no_offpath_teleport(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x400000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x400000u;
-    }
+    CC_SetModelFlags(parser, 0x400000);
 }
 
 static void CC_complex_shadow(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x10000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x10000u;
-    }
+    CC_SetModelFlags(parser, 0x10000);
 }
 
 static void CC_zipup(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x100000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x100000u;
-    }
+    CC_SetModelFlags(parser, 0x100000);
 }
 
 static void CC_astromech(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x50;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x50u;
-    }
+    CC_SetModelFlags(parser, 0x50);
 }
 
 static void CC_droid(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x10;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x10u;
-    }
+    CC_SetModelFlags(parser, 0x10);
 }
 
 static void CC_baddie(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x4;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x4u;
-    }
+    CC_SetModelFlags(parser, 0x4);
 }
 
 static void CC_oldheadmovement(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x20000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x20000u;
-    }
+    CC_SetModelFlags(parser, 0x20000);
 }
 
 static void CC_dontpush(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x4000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x4000u;
-    }
+    CC_SetModelFlags(parser, 0x4000);
 }
 
 static void CC_minikit_with_scene(NUFPAR *parser) {
@@ -2608,272 +2232,164 @@ static void CC_minikit_with_scene(NUFPAR *parser) {
 }
 
 static void CC_vehicle(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x2000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x2000u;
-    }
+    CC_SetModelFlags(parser, 0x2000);
 }
 
 static void CC_orientate(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x100;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x100u;
-    }
+    CC_SetModelFlags(parser, 0x100);
 }
 
 static void CC_can_fire(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x10000000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x10000000u;
-    }
+    CC_SetModelFlags(parser, 0x10000000);
 }
 
 static void CC_protocol(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x30;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x30u;
-    }
+    CC_SetModelFlags(parser, 0x30);
 }
 
 static void CC_tightrope_tilt(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x10000000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x10000000u;
-    }
+    CC_SetRuntimeFlags(parser, 0x10000000);
 }
 
 static void CC_shadow_orientation(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x200000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x200000u;
-    }
+    CC_SetRuntimeFlags(parser, 0x200000);
 }
 
 static void CC_dont_move_out_of_way(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x2000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x2000u;
-    }
+    CC_SetRuntimeFlags(parser, 0x2000);
 }
 
 static void CC_car_wheels(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x100000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x100000u;
-    }
+    CC_SetRuntimeFlags(parser, 0x100000);
 }
 
 static void CC_non_stick(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x800;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x800u;
-    }
+    CC_SetModelFlags(parser, 0x800);
 }
 
 static void CC_got_batarang(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x20000000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x20000000u;
-    }
+    CC_SetRuntimeFlags(parser, 0x20000000);
 }
 
 static void CC_cannotbigjump(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x200000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x200000u;
-    }
+    CC_SetModelFlags(parser, 0x200000);
 }
 
 static void CC_high_jump(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x400000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x400000u;
-    }
+    CC_SetRuntimeFlags(parser, 0x400000);
 }
 
 static void CC_prefers_brawling(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x80000000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x80000000u;
-    }
+    CC_SetModelFlags(parser, 0x80000000);
 }
 
 static void CC_dontmove(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x80;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x80u;
-    }
+    CC_SetRuntimeFlags(parser, 0x80);
 }
 
 static void CC_respawn(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x8000000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x8000000u;
-    }
+    CC_SetModelFlags(parser, 0x8000000);
 }
 
 static void CC_beast(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x40000000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x40000000u;
-    }
+    CC_SetModelFlags(parser, 0x40000000);
 }
 
 static void CC_can_shoot_offscreen(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x1000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x1000u;
-    }
+    CC_SetModelFlags(parser, 0x1000);
 }
 
 static void CC_super_strength(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x800000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x800000u;
-    }
+    CC_SetRuntimeFlags(parser, 0x800000);
 }
 
 static void CC_jedi(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x8;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x8u;
-    }
+    CC_SetModelFlags(parser, 0x8);
 }
 
 static void CC_transformatron(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x1000000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x1000000u;
-    }
+    CC_SetRuntimeFlags(parser, 0x1000000);
 }
 
 static void CC_bounty_hunter(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x1000000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x1000000u;
-    }
+    CC_SetModelFlags(parser, 0x1000000);
 }
 
 static void CC_bypass_security(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x2000000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x2000000u;
-    }
+    CC_SetRuntimeFlags(parser, 0x2000000);
 }
 
 static void CC_teleport(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x40000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x40000u;
-    }
+    CC_SetModelFlags(parser, 0x40000);
 }
 
 static void CC_tightrope_walk(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x80000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x80000u;
-    }
+    CC_SetRuntimeFlags(parser, 0x80000);
 }
 
 static void CC_minikit(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x4000000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x4000000u;
-    }
+    CC_SetModelFlags(parser, 0x4000000);
 }
 
 static void CC_wall_jump(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x8000000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x8000000u;
-    }
+    CC_SetRuntimeFlags(parser, 0x8000000);
 }
 
 static void CC_neutral(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x200;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x200u;
-    }
+    CC_SetModelFlags(parser, 0x200);
 }
 
 static void CC_cannon(NUFPAR *parser) {
-    charconfig.runtime->flags_090 |= 0x800;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.runtime->flags_090 &= ~0x800u;
-    }
+    CC_SetRuntimeFlags(parser, 0x800);
 }
 
 static void CC_jetpack(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x8000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x8000u;
-    }
+    CC_SetModelFlags(parser, 0x8000);
 }
 
 static void CC_untargetable(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x80000;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x80000u;
-    }
+    CC_SetModelFlags(parser, 0x80000);
 }
 
 static void CC_blaster(NUFPAR *parser) {
-    charconfig.character->model_flags |= 0x10000080;
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        charconfig.character->model_flags &= ~0x10000080u;
-    }
+    CC_SetModelFlags(parser, 0x10000080);
 }
 
 static void CC_streak_4_locators(NUFPAR *parser) {
     GAMECHARACTERDATA_s *data = charconfig.runtime;
-    data->streak_joints[3][0] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[3][0] = static_cast<i8>(locator);
-        }
-    }
-    data->streak_joints[3][1] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[3][1] = static_cast<i8>(locator);
+    for (i32 i = 0; i < 2; i++) {
+        data->streak_joints[3][i] = -1;
+        if (NuFParGetWord(parser) != 0) {
+            const i32 locator = NuAToI(parser->word_buf);
+            if (static_cast<u32>(locator) < 16) {
+                data->streak_joints[3][i] = static_cast<i8>(locator);
+            }
         }
     }
 }
 
 static void CC_streak_1_locators(NUFPAR *parser) {
     GAMECHARACTERDATA_s *data = charconfig.runtime;
-    data->streak_joints[0][0] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[0][0] = static_cast<i8>(locator);
-        }
-    }
-    data->streak_joints[0][1] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[0][1] = static_cast<i8>(locator);
+    for (i32 i = 0; i < 2; i++) {
+        data->streak_joints[0][i] = -1;
+        if (NuFParGetWord(parser) != 0) {
+            const i32 locator = NuAToI(parser->word_buf);
+            if (static_cast<u32>(locator) < 16) {
+                data->streak_joints[0][i] = static_cast<i8>(locator);
+            }
         }
     }
 }
 
 static void CC_streak_3_locators(NUFPAR *parser) {
     GAMECHARACTERDATA_s *data = charconfig.runtime;
-    data->streak_joints[2][0] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[2][0] = static_cast<i8>(locator);
-        }
-    }
-    data->streak_joints[2][1] = -1;
-    if (NuFParGetWord(parser) != 0) {
-        const i32 locator = NuAToI(parser->word_buf);
-        if (static_cast<u32>(locator) < 16) {
-            data->streak_joints[2][1] = static_cast<i8>(locator);
+    for (i32 i = 0; i < 2; i++) {
+        data->streak_joints[2][i] = -1;
+        if (NuFParGetWord(parser) != 0) {
+            const i32 locator = NuAToI(parser->word_buf);
+            if (static_cast<u32>(locator) < 16) {
+                data->streak_joints[2][i] = static_cast<i8>(locator);
+            }
         }
     }
 }
@@ -2885,7 +2401,7 @@ static void CC_set_timebaseupdate4(NUFPAR *parser) {
             const i32 frames = NuAToI(parser->word_buf);
             charconfig.runtime->ai_update_distance_0 = distance;
             charconfig.runtime->ai_update_interval_0 = static_cast<u8>(frames);
-            charconfig.flags_bit4 = 1;
+            charconfig.timebase_set = 1;
         }
     }
 }
@@ -2897,7 +2413,7 @@ static void CC_set_timebaseupdate3(NUFPAR *parser) {
             const i32 frames = NuAToI(parser->word_buf);
             charconfig.runtime->ai_update_distance_0 = distance;
             charconfig.runtime->ai_update_interval_0 = static_cast<u8>(frames);
-            charconfig.flags_bit4 = 1;
+            charconfig.timebase_set = 1;
         }
     }
 }
@@ -2909,7 +2425,7 @@ static void CC_set_timebaseupdate1(NUFPAR *parser) {
             const i32 frames = NuAToI(parser->word_buf);
             charconfig.runtime->ai_update_distance_0 = distance;
             charconfig.runtime->ai_update_interval_0 = static_cast<u8>(frames);
-            charconfig.flags_bit4 = 1;
+            charconfig.timebase_set = 1;
         }
     }
 }
@@ -2970,29 +2486,29 @@ static i32 CharConfig(i32 character_id, char *directory, char *filename, VARIPTR
     char *buffer;
     i32 length;
     if (text == NULL) {
-        if (directory == NULL)
-            goto done;
-        NuStrCpy(path, directory);
-        NuStrCat(path, filename);
-        i32 size = NuFileLoadBuffer(path, MiniBuffer, sizeof(MiniBuffer));
-        if (size < 1)
-            goto done;
-        MiniBuffer[size] = 0;
-        length = Text_StripComments(MiniBuffer, MiniBuffer, 1);
-        if (length < 1)
-            goto done;
-        if (redirect != 0) {
-            if ((redirected = RedirectTextFile(MiniBuffer, redirected_name)) != 0) {
-                NuStrCpy(path, directory);
-                NuStrCat(path, redirected_name);
-                NuStrCat(path, ".txt");
-                size = NuFileLoadBuffer(path, MiniBuffer, sizeof(MiniBuffer));
-                if (size < 1) {
-                    redirected = 0;
-                    goto done;
-                }
+        length = 0;
+        if (directory != NULL) {
+            NuStrCpy(path, directory);
+            NuStrCat(path, filename);
+            i32 size = NuFileLoadBuffer(path, MiniBuffer, sizeof(MiniBuffer));
+            if (size > 0) {
                 MiniBuffer[size] = 0;
                 length = Text_StripComments(MiniBuffer, MiniBuffer, 1);
+                if (length > 0 && redirect != 0) {
+                    if ((redirected = RedirectTextFile(MiniBuffer, redirected_name, 1)) != 0) {
+                        NuStrCpy(path, directory);
+                        NuStrCat(path, redirected_name);
+                        NuStrCat(path, ".txt");
+                        size = NuFileLoadBuffer(path, MiniBuffer, sizeof(MiniBuffer));
+                        if (size < 1) {
+                            redirected = 0;
+                            length = 0;
+                        } else {
+                            MiniBuffer[size] = 0;
+                            length = Text_StripComments(MiniBuffer, MiniBuffer, 1);
+                        }
+                    }
+                }
             }
         }
         buffer = MiniBuffer;
@@ -3001,7 +2517,6 @@ static i32 CharConfig(i32 character_id, char *directory, char *filename, VARIPTR
         length = text_length;
     }
     if (length < 1) {
-    done:
         SecondCharConfigure = 0;
         return redirected;
     }
@@ -3011,8 +2526,8 @@ static i32 CharConfig(i32 character_id, char *directory, char *filename, VARIPTR
     memset(&charconfig, 0, sizeof(charconfig));
     charconfig.character_id = static_cast<i16>(character_id);
     charconfig.character = character;
-    charconfig.runtime = static_cast<GAMECHARACTERDATA_s *>(character->field11_0x24);
-    charconfig.flags_bit6 = permanent;
+    charconfig.runtime = character->game_character;
+    charconfig.permanent = permanent;
     charconfig.effect_scratch = effects;
     charconfig.arena = arena;
     charconfig.arena_end = arena_end;
@@ -3022,14 +2537,14 @@ static i32 CharConfig(i32 character_id, char *directory, char *filename, VARIPTR
     if (data->layers == NULL && (character->model_flags & 1) == 0 && arena != NULL && (arena_end != NULL)) {
         data->layers = layers;
         data->layer_count = 0;
-        charconfig.flags |= 2;
+        charconfig.collect_layers = 1;
     } else if (data->layer_count != 0) {
         charconfig.named_layers = 1;
     }
     if (character->animations == NULL && arena != NULL && (arena_end != NULL)) {
         arena->addr = ALIGN(arena->addr, 4);
-        character->animations = static_cast<CHARACTERANIM_s *>(arena->void_ptr);
-        charconfig.flags |= 0x20;
+        character->animations = static_cast<ANIMLIST_s *>(arena->void_ptr);
+        charconfig.collect_animations = 1;
     }
     NUFPAR *parser = NuFParCreateMem("character", buffer, 0xffff);
     if (parser != NULL) {
@@ -3041,9 +2556,9 @@ static i32 CharConfig(i32 character_id, char *directory, char *filename, VARIPTR
         NuFParDestroy(parser);
     }
     charconfig.character->model_flags |= 1;
-    if ((charconfig.flags & 0xc) == 4)
+    if (charconfig.turn_rate_set && !charconfig.turn_rate_2_set)
         charconfig.runtime->field_0x78 = charconfig.runtime->turn_rate;
-    if ((charconfig.flags & 0x10) == 0 && (charconfig.character->model_flags & 0x2000) != 0) {
+    if (!charconfig.timebase_set && (charconfig.character->model_flags & 0x2000) != 0) {
         charconfig.runtime->ai_update_distance_0 = vehicle_timebase_dist[0];
         charconfig.runtime->ai_update_distance_1 = vehicle_timebase_dist[1];
         charconfig.runtime->ai_update_distance_2 = vehicle_timebase_dist[2];
@@ -3057,11 +2572,11 @@ static i32 CharConfig(i32 character_id, char *directory, char *filename, VARIPTR
                                   &charconfig.runtime->jump_duration, &charconfig.runtime->jump_height);
     CharConfig_CalculateJumpStats(charconfig.runtime->second_jump_speed, charconfig.runtime->gravity,
                                   &charconfig.runtime->second_jump_duration, &charconfig.runtime->second_jump_height);
-    if ((charconfig.flags & 0x20) != 0) {
-        CHARACTERANIM_s *sentinel = &charconfig.character->animations[charconfig.animation_count];
+    if (charconfig.collect_animations) {
+        ANIMLIST_s *sentinel = &charconfig.character->animations[charconfig.animation_count];
         charconfig.character->field5_0x14 = charconfig.animation_count;
         sentinel->name = NULL;
-        sentinel->action_id = -1;
+        sentinel->animation_id = -1;
         charconfig.animation_count++;
         charconfig.arena->void_ptr = character->animations + charconfig.animation_count;
         for (i32 i = 0; i < charconfig.animation_count - 1; ++i) {
@@ -3078,7 +2593,7 @@ static i32 CharConfig(i32 character_id, char *directory, char *filename, VARIPTR
             charconfig.arena->addr += charconfig.effect_count * sizeof(*effects);
         }
     }
-    if ((charconfig.flags & 2) != 0) {
+    if (charconfig.collect_layers) {
         if (charconfig.runtime->layer_count != 0) {
             charconfig.arena->addr = ALIGN(charconfig.arena->addr, 4);
             charconfig.runtime->layers = static_cast<GAMECHARACTERLAYER_s *>(charconfig.arena->void_ptr);
@@ -3158,7 +2673,7 @@ void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
         static_cast<char *>(address)[end] = saved;
         if (size < 1)
             continue;
-        i32 redirected = RedirectTextFile(static_cast<char *>(address), filename);
+        i32 redirected = RedirectTextFile(static_cast<char *>(address), filename, 1);
         if (redirected != 0) {
             NuStrCat(filename, ".txt");
             NuStrCpy(path, directory);

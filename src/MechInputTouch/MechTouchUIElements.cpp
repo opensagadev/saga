@@ -96,9 +96,11 @@ extern "C" i32 CutSceneWaiting;
 extern "C" i32 editor_active;
 extern "C" i32 PANELOFF;
 f32 TagButtonSize = ICONSIZE;
-f32 BorderWidth = 0.02f;
-f32 RadMult = 0.7f;
 f32 GiveUpTime = 4.0f;
+f32 RadMult = 0.7f;
+f32 BorderWidth = 0.02f;
+u32 MechWhiteCol = 0x32ffffff;
+u32 MechGreyCol = 0x32646464;
 extern "C" {
     i32 procActive;
 }
@@ -145,9 +147,6 @@ extern "C" {
 
 struct VuVec;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 // The reference defines these with dynamic initialization in this unit.
 
@@ -285,16 +284,16 @@ MechTouchUIElement *MechTouchUI::PickElement(NuVec2 &point) {
 
         bool inside;
         if (element->rectangular == 0) {
-            const float y = point.y - element->position.y;
             const float x = point.x - element->position.x;
+            const float y = point.y - element->position.y;
             inside =
                 x * x / (element->radius_x * element->radius_x) + y * y / (element->radius_y * element->radius_y) <=
                 1.0f;
         } else {
-            const float half_x = element->radius_x * 0.5f;
-            const float half_y = element->radius_y * 0.5f;
-            inside = element->position.x - half_x <= point.x && point.x <= element->position.x + half_x &&
-                     element->position.y - half_y <= point.y && point.y <= element->position.y + half_y;
+            inside = point.x >= element->position.x - element->radius_x * 0.5f &&
+                     point.x <= element->position.x + element->radius_x * 0.5f &&
+                     point.y >= element->position.y - element->radius_y * 0.5f &&
+                     point.y <= element->position.y + element->radius_y * 0.5f;
         }
         if (inside && element->position.z > picked_depth) {
             picked = element;
@@ -392,7 +391,7 @@ void MechTouchUITagButton_OnClick_Callback(MechTouchUIElement &element, TouchHol
     }
 
     Hint_SetComplete(0x5f6);
-    player->pause_input_state = 0;
+    player->hud_icon_timer = 0.0f;
     bool tagged = false;
     if (target->can_be_carried) {
         TakeOver2GetIn(target, player);
@@ -404,7 +403,7 @@ void MechTouchUITagButton_OnClick_Callback(MechTouchUIElement &element, TouchHol
     if (tagged) {
         GameAudio_PlaySfx(0x21, NULL, 0, 0);
     }
-    target->pause_input_state = 0;
+    target->hud_icon_timer = 0.0f;
 }
 
 void MechTouchUICharIcon::Render() {
@@ -482,7 +481,7 @@ void MechTouchUIPartySelector_OnRelease_Callback(MechTouchUIElement &element, To
         for (i32 i = 0; i < 8; ++i) {
             GameObject_s *target = Player[i];
             if (target != NULL && target->id == icon.character_id) {
-                if (target->field_0xf00 & 2) {
+                if (target->can_be_carried) {
                     TakeOver2GetIn(target, player);
                     GameAudio_PlaySfx(0x21, NULL, 0, 0);
                 } else {
@@ -492,40 +491,17 @@ void MechTouchUIPartySelector_OnRelease_Callback(MechTouchUIElement &element, To
                         GameAudio_PlaySfx(0x21, NULL, 0, 0);
                     }
                 }
-                Player[i]->pause_input_state = 0;
+                Player[i]->hud_icon_timer = 0.0f;
                 break;
             }
         }
     }
-    player->pause_input_state = 0;
+    player->hud_icon_timer = 0.0f;
 }
 
 void MechTouchUITexButton::Process(float) {
-    f32 frame_time = FRAMETIME;
-    if (!(scale_duration < 0.0f) && !(scale_elapsed >= scale_duration + scale_delay)) {
-        f32 elapsed = scale_elapsed + frame_time;
-        if (elapsed > scale_duration + scale_delay) {
-            elapsed = scale_duration + scale_delay;
-            scale_elapsed = elapsed;
-        } else {
-            scale_elapsed = elapsed;
-        }
-        if (elapsed >= scale_delay) {
-            *scale_target = ((elapsed - scale_delay) / scale_duration) * (scale_to - scale_from) + scale_from;
-            frame_time = FRAMETIME;
-        }
-    }
-    if (!(alpha_duration < 0.0f) && (!(alpha_elapsed >= alpha_duration + alpha_delay))) {
-        f32 elapsed = alpha_elapsed + frame_time;
-        if (elapsed > alpha_duration + alpha_delay) {
-            elapsed = alpha_duration + alpha_delay;
-            alpha_elapsed = elapsed;
-        } else {
-            alpha_elapsed = elapsed;
-        }
-        if (elapsed >= alpha_delay)
-            *alpha_target = ((elapsed - alpha_delay) / alpha_duration) * (alpha_to - alpha_from) + alpha_from;
-    }
+    ProcessScale(FRAMETIME);
+    ProcessAlpha(FRAMETIME);
     visible = alpha > 0.001f;
 }
 
@@ -654,7 +630,7 @@ void MechTouchUIPlayerButton::SetupTargetIds() {
     i32 free_play_count = 0;
     for (i32 i = 0; i < apicharsys->loaded_model_count; ++i) {
         const APICHARACTERMODEL &model = apicharsys->models[i];
-        if ((model.flags & 1) == 0) {
+        if (!model.used_in_area) {
             continue;
         }
 
@@ -795,16 +771,17 @@ MechTouchUIPartySelector::~MechTouchUIPartySelector() {
 }
 
 MechTouchUIPartySelector::MechTouchUIPartySelector(MechTouchUIPlayerButton &button, i32 *target_ids)
-    : icon_count(0), player_button(&button), field_0x88(0) {
+    : player_button(&button), field_0x88(0) {
+    icon_count = 0;
     memset(icons, 0, sizeof(icons));
 
     Cleanup();
-    const VuVec button_position = button.position;
-    const f32 button_bottom = button.position.y - button.radius_y;
-    const bool small_screen = NuIOS_IsSmallScreen() != 0;
-    const f32 scale = small_screen ? 0.16f : 0.15f;
-    const f32 gap = small_screen ? 0.11f : 0.06f;
-    const i32 icons_per_row = small_screen ? 5 : 7;
+    const VuVec button_position = player_button->position;
+    const f32 button_bottom = player_button->position.y - player_button->radius_y;
+    const bool large_screen = NuIOS_IsSmallScreen() == 0;
+    const f32 scale = large_screen ? 0.15f : 0.16f;
+    const f32 gap = large_screen ? 0.06f : 0.11f;
+    const i32 icons_per_row = large_screen ? 7 : 5;
     const f32 first_y = (button_bottom - gap) - gap;
     f32 x = button_position.x;
     f32 y = first_y;
@@ -992,42 +969,18 @@ void PerformPauseButtonStuff() {
     }
 
     const i32 menu_id = GetMenuID();
-    if (menu_id == 13)
-        goto close_menu;
-    if (menu_id == 1)
-        goto close_menu;
-    if (menu_id == 8)
-        goto close_menu;
-    if (menu_id == 17)
-        goto close_menu;
-    if ((menu_id & ~2) == 16)
-        goto close_menu;
-    if (static_cast<u32>(menu_id - 14) <= 1)
-        goto close_menu;
-    if (static_cast<u32>(menu_id - 20) <= 1)
-        goto close_menu;
-    if (menu_id == 22)
-        goto close_menu;
-    if (menu_id == 1000)
-        goto close_menu;
-    if (menu_id == 33)
-        goto close_menu;
-    if ((menu_id & ~8) == 1008)
-        goto close_menu;
-    if (static_cast<u32>(menu_id - 1012) <= 1)
-        goto close_menu;
-    if (menu_id == 1017)
-        goto close_menu;
-    {
+    // Menu 22 is tested twice: the original list probably named two menus that share the ID.
+    if (menu_id == 1 || menu_id == 13 || menu_id == 17 || menu_id == 8 || menu_id == 16 || menu_id == 18 ||
+        menu_id == 14 || menu_id == 15 || menu_id == 20 || menu_id == 21 || menu_id == 1000 || menu_id == 22 ||
+        menu_id == 22 || menu_id == 33 || menu_id == 1008 || menu_id == 1016 || menu_id == 1012 ||
+        menu_id == 1013 || menu_id == 1017) {
+        GameMenu[GameMenuLevel].close_requested = 1;
+    } else {
         MechInputTouchMainController *controller = MechSystems::Get()->active_main_controller;
         if (controller != NULL) {
             controller->button_pressed[3] = 1;
         }
     }
-    return;
-
-close_menu:
-    GameMenu[GameMenuLevel].close_requested = 1;
 }
 
 void MechTouchUIPauseButton_OnClick_Callback(MechTouchUIElement &element, TouchHolder &) {
@@ -1183,7 +1136,6 @@ void RndrTexQuad3D(VuMtx const &matrix, i32 colour, numtl_s *material) {
 }
 
 MechTouchUITexButton::MechTouchUITexButton(VuVec const &pos, float radius) : MechTouchUIElement(pos, radius) {
-    rectangular = 0;
     alpha_target = &alpha;
     alpha_elapsed = 0.0f;
     alpha_duration = -1.0f;
@@ -1192,8 +1144,8 @@ MechTouchUITexButton::MechTouchUITexButton(VuVec const &pos, float radius) : Mec
     scale_elapsed = 0.0f;
     scale_duration = -1.0f;
     scale_delay = 0.0f;
-    alpha = alpha_to = alpha_from = 1.0f;
-    scale = scale_to = scale_from = 1.0f;
+    alpha_from = alpha_to = alpha = 1.0f;
+    scale_from = scale_to = scale = 1.0f;
     material = NuMtlCreate(1);
     material->attribs.cull_mode = 2;
     material->attribs.z_mode = 1;
@@ -1342,7 +1294,7 @@ void MechTouchUITagButton::Process(float dt) {
 }
 
 bool ClickToPressStartGestureTracker::OnClick(GameObject_s &, TouchHolder &) {
-    GamePad[0].buttons_down_08 |= GAMEPAD_START;
+    GamePad[0].buttons_pressed |= GAMEPAD_START;
     MechSystems::SkipTextScroll = 1;
     return true;
 }

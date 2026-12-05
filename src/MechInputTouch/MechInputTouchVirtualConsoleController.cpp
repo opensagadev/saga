@@ -35,7 +35,6 @@
 #include "legoapi/world/levels/levels.h"
 #include "legoapi/world/mission.h"
 #include "nu2api/nusound/nusound.h"
-#include "MechInputTouch/MechInputTouchMenuController.h"
 #include "MechInputTouch/MechInputTouchVirtualConsoleController.h"
 #include "MechInputTouch/MechTouchUIElements.h"
 #include "nu2api/nuandroid/ios_device.h"
@@ -69,12 +68,138 @@ extern "C" {
     extern "C++" FadeSystem FadeSys;
 }
 
+void VirtualControlDPad_LockButton::Process(float) {
+    const f32 button_radius_x = radius_x;
+    const f32 button_radius_y = radius_y;
+    position.x = dpad->position.x;
+    position.y = dpad->position.y;
+    position.z = dpad->position.z;
+    position.w = dpad->position.w;
+    const f32 desired_x = dpad->radius_x * 0.75f + button_radius_x + position.x;
+    const f32 desired_y = position.y - (dpad->radius_y * 0.75f + button_radius_y);
+    position.x = MAX(button_radius_x - 0.975f, MIN(desired_x, 0.1f));
+    position.y = MAX(button_radius_y - 0.975f, MIN(desired_y, 1.0f - button_radius_y));
+    alpha_to = alpha = hovered != 0 ? 1.0f : 0.4f;
+    alpha_elapsed = alpha_duration;
+    scale_to = scale = hovered != 0 ? 1.2f : 1.0f;
+    scale_elapsed = scale_duration;
+}
+
+void VirtualControlDPad_OnDown_Callback(MechTouchUIElement &element, TouchHolder &touch) {
+    f32 *offset = reinterpret_cast<f32 *>(reinterpret_cast<u8 *>(&element) + 0x80);
+    offset[0] = element.position.x - touch.down_position.x;
+    offset[1] = element.position.y - touch.down_position.y;
+}
+
+void VirtualControlButton_OnDown_Callback(MechTouchUIElement &, TouchHolder &) {
+}
+
+void VirtualControlButtonMover_OnDown_Callback(MechTouchUIElement &element, TouchHolder &touch) {
+    f32 *offset = reinterpret_cast<f32 *>(reinterpret_cast<u8 *>(&element) + 0x7c);
+    offset[0] = element.position.x - touch.down_position.x;
+    offset[1] = element.position.y - touch.down_position.y;
+}
+
+void VirtualControlButton::Render() {
+    MechTouchUITexButton::Render();
+}
+
+void VirtualControlDPad_LockButton::Render() {
+    MechTouchUITexButton::Render();
+}
+
+void VirtualControlButton::Process(float) {
+    if (hovered != 0 && GetMenuID() != 25) {
+        MechSystems::Get()->gesture_controller->button_was_pressed[button_type] = 1;
+        MechInputTouchVirtualConsoleController::s_noInputTimer = 20.0f;
+    }
+
+    alpha_to = alpha = hovered != 0 || MechInputTouchVirtualConsoleController::s_noInputTimer < 0.0f ? 1.0f : 0.4f;
+    alpha_elapsed = alpha_duration;
+    scale_to = scale = hovered != 0 ? 1.2f : 1.0f;
+    scale_elapsed = scale_duration;
+    if (MechInputTouchVirtualConsoleController::s_noInputTimer < 0.0f) {
+        const f32 pulse =
+            1.0f +
+            0.05f * NU_SIN_LUT(static_cast<i32>(MechInputTouchVirtualConsoleController::s_noInputTimer * 65536.0f));
+        scale_to = scale = scale * pulse;
+    }
+}
+
 MechInputTouchVirtualConsoleController::~MechInputTouchVirtualConsoleController() {
     delete buttons[0];
     delete buttons[1];
     delete buttons[2];
     delete buttons[3];
     delete dpad;
+}
+
+// Defined ahead of Render: the original emits Render first, and GCC emits these
+// virtual methods in reverse definition order.
+void VirtualControlDPad::Process(float elapsed) {
+    MechTouchUITexButton::Process(elapsed);
+
+    if (MechInputTouchVirtualConsoleController::s_noInputTimer >= 0.0f &&
+        (owner != NULL || SuperOptions.dpad_locked == 0 || GetMenuID() == 25)) {
+        const f32 opacity = owner != NULL ? 0.75f : 0.4f;
+        alpha = opacity;
+        alpha_to = opacity;
+        alpha_elapsed = alpha_duration;
+    }
+    disabled = !(!(MechInputTouchVirtualConsoleController::s_noInputTimer < 0.0f) && owner != NULL) &&
+               SuperOptions.dpad_locked != 0 && GetMenuID() != 25;
+    const f32 timer = MechInputTouchVirtualConsoleController::s_noInputTimer;
+
+    if (timer < 0.0f) {
+        visible = 1;
+        if (scale_duration < 0.0f || scale_elapsed >= scale_duration + scale_delay) {
+            const f32 pulse = 1.0f + 0.05f * NU_SIN_LUT(static_cast<i32>(timer * 65536.0f));
+            scale_elapsed = scale_duration;
+            alpha = 0.75f;
+            alpha_to = 0.75f;
+            scale = pulse;
+            scale_to = pulse;
+            alpha_elapsed = alpha_duration;
+        }
+    }
+
+    if (GetMenuID() == 25) {
+        if (owner != NULL) {
+            const f32 x = owner->touch_position.x + drag_offset.x;
+            const f32 y = owner->touch_position.y + drag_offset.y;
+            position.x = MAX(radius_x - 0.975f, MIN(x, 0.0f - radius_x));
+            position.y = MAX(radius_y - 0.975f, MIN(y, 0.0f));
+            SuperOptions.left_control_x = position.x;
+            SuperOptions.left_control_y = position.y;
+        }
+        return;
+    }
+
+    if (visible == 0) {
+        MechSystems::Get()->gesture_controller->SetStickX(0.0f);
+        MechSystems::Get()->gesture_controller->SetStickY(0.0f);
+    }
+    stick_values.x = 0.0f;
+    stick_values.y = 0.0f;
+
+    if (owner != NULL) {
+        const f32 dx = owner->touch_position.x - position.x;
+        const f32 dy = -(owner->touch_position.y - position.y);
+        const f32 distance = NuFsqrt(dx * dx + dy * dy);
+        const i32 angle = NuAtan2D(dx, dy);
+        f32 sx = NU_SIN_LUT(angle);
+        f32 sy = NU_COS_LUT(angle);
+        const f32 ratio = distance / radius_y;
+        const f32 strength = static_cast<f32>(static_cast<double>(MAX(0.0f, MIN(ratio, 1.0f))) * 1.4) * 3.0f;
+        sx *= strength;
+        sy *= strength;
+        stick_values.x = MAX(-1.0f, MIN(sx, 1.0f));
+        stick_values.y = MAX(-1.0f, MIN(sy, 1.0f));
+        MechInputTouchVirtualConsoleController::s_noInputTimer = 20.0f;
+    }
+
+    MechSystems::Get()->gesture_controller->SetStickX(stick_values.x);
+    MechSystems::Get()->gesture_controller->SetStickY(stick_values.y);
 }
 
 void VirtualControlDPad::Render() {
@@ -122,9 +247,9 @@ void VirtualControlDPad::Render() {
 
     if (GetMenuID() == 25 && controller->button_mover != NULL) {
         MechTouchUITexButton *button_mover = static_cast<MechTouchUITexButton *>(controller->button_mover);
-        typedef f32 DPadPosVec4 __attribute__((vector_size(16), aligned(4)));
-        *reinterpret_cast<NuVec2 *>(&mover.radius_x) = *reinterpret_cast<const NuVec2 *>(&button_mover->radius_x);
-        *reinterpret_cast<DPadPosVec4 *>(&mover.position) = *reinterpret_cast<const DPadPosVec4 *>(&position);
+        mover.radius_x = button_mover->radius_x;
+        mover.radius_y = button_mover->radius_y;
+        mover.position = position;
         mover.scale_to = mover.scale = button_mover->scale;
         mover.scale_elapsed = mover.scale_duration;
         if (owner != NULL) {
@@ -132,72 +257,6 @@ void VirtualControlDPad::Render() {
         }
         mover.MechTouchUITexButton::Render();
     }
-}
-
-void VirtualControlDPad::Process(float elapsed) {
-    MechTouchUITexButton::Process(elapsed);
-
-    if (MechInputTouchVirtualConsoleController::s_noInputTimer >= 0.0f &&
-        (owner != NULL || SuperOptions.dpad_locked == 0 || GetMenuID() == 25)) {
-        const f32 opacity = owner != NULL ? 0.75f : 0.4f;
-        alpha = opacity;
-        alpha_to = opacity;
-        alpha_elapsed = alpha_duration;
-    }
-    disabled = !(!(MechInputTouchVirtualConsoleController::s_noInputTimer < 0.0f) && owner != NULL) &&
-               SuperOptions.dpad_locked != 0 && GetMenuID() != 25;
-    const f32 timer = MechInputTouchVirtualConsoleController::s_noInputTimer;
-
-    if (timer < 0.0f) {
-        visible = 1;
-        if (scale_duration < 0.0f || scale_elapsed >= scale_duration + scale_delay) {
-            const f32 pulse = 1.0f + 0.05f * NU_SIN_LUT(static_cast<i32>(timer * 65536.0f));
-            scale_elapsed = scale_duration;
-            alpha = 0.75f;
-            alpha_to = 0.75f;
-            scale = pulse;
-            scale_to = pulse;
-            alpha_elapsed = alpha_duration;
-        }
-    }
-
-    if (GetMenuID() == 25) {
-        if (owner != NULL) {
-            const f32 x = owner->touch_position.x + drag_offset.x;
-            const f32 y = owner->touch_position.y + drag_offset.y;
-            position.x = MAX(radius_x - 0.975f, MIN(x, -radius_x));
-            position.y = MAX(radius_y - 0.975f, MIN(y, 0.0f));
-            SuperOptions.left_control_x = position.x;
-            SuperOptions.left_control_y = position.y;
-        }
-        return;
-    }
-
-    if (visible == 0) {
-        MechSystems::Get()->gesture_controller->stick_values[0] = 0.0f;
-        MechSystems::Get()->gesture_controller->stick_values[1] = 0.0f;
-    }
-    stick_values.x = 0.0f;
-    stick_values.y = 0.0f;
-
-    if (owner != NULL) {
-        const f32 dx = owner->touch_position.x - position.x;
-        const f32 dy = -(owner->touch_position.y - position.y);
-        const f32 distance = NuFsqrt(dx * dx + dy * dy);
-        const i32 angle = NuAtan2D(dx, dy);
-        f32 sx = NU_SIN_LUT(angle);
-        f32 sy = NU_COS_LUT(angle);
-        const f32 ratio = distance / radius_y;
-        const f32 strength = static_cast<f32>(static_cast<double>(MAX(0.0f, MIN(ratio, 1.0f))) * 1.4) * 3.0f;
-        sx *= strength;
-        sy *= strength;
-        stick_values.x = MAX(-1.0f, MIN(sx, 1.0f));
-        stick_values.y = MAX(-1.0f, MIN(sy, 1.0f));
-        MechInputTouchVirtualConsoleController::s_noInputTimer = 20.0f;
-    }
-
-    MechSystems::Get()->gesture_controller->stick_values[0] = stick_values.x;
-    MechSystems::Get()->gesture_controller->stick_values[1] = stick_values.y;
 }
 
 void VirtualControlDPad_LockButton_OnClick_Callback(MechTouchUIElement &element, TouchHolder &) {
@@ -270,7 +329,7 @@ bool MechInputTouchVirtualConsoleController::OnRelease(GameObject_s &, TouchHold
 }
 
 bool MechInputTouchVirtualConsoleController::OnDown(GameObject_s &object, TouchHolder &touch) {
-    if (object.apiobj.character_data == NULL || object.apiobj.character_data->player_config == NULL ||
+    if (object.apiobj.character_data == NULL || object.apiobj.character_data->game_character == NULL ||
         GetMenuID() == 25) {
         return false;
     }
@@ -308,7 +367,11 @@ VirtualControlDPad::~VirtualControlDPad() {
 VirtualControlDPad_LockButton::VirtualControlDPad_LockButton(VirtualControlDPad &pad)
     : MechTouchUITexButton(pad.position, 0.1f), dpad(&pad) {
     on_click = VirtualControlDPad_LockButton_OnClick_Callback;
-    UpdateTexture(MechInputTouchVirtualConsoleController::s_textures[SuperOptions.dpad_locked != 0 ? 7 : 6]);
+    if (SuperOptions.dpad_locked) {
+        UpdateTexture(MechInputTouchVirtualConsoleController::s_textures[7]);
+    } else {
+        UpdateTexture(MechInputTouchVirtualConsoleController::s_textures[6]);
+    }
 }
 
 VirtualControlButton::VirtualControlButton(NuVec2 const &pos, float radius,
@@ -316,16 +379,16 @@ VirtualControlButton::VirtualControlButton(NuVec2 const &pos, float radius,
     : MechTouchUITexButton(VuVec(pos.x, pos.y, 0.0f, 1.0f), radius), button_type(type) {
     on_down = VirtualControlButton_OnDown_Callback;
     switch (type) {
-        case 0:
+        case MechInputTouchMainController::BUTTON_LEFT:
             UpdateTexture(MechInputTouchVirtualConsoleController::s_textures[1]);
             break;
-        case 1:
+        case MechInputTouchMainController::BUTTON_UP:
             UpdateTexture(MechInputTouchVirtualConsoleController::s_textures[3]);
             break;
-        case 2:
+        case MechInputTouchMainController::BUTTON_DOWN:
             UpdateTexture(MechInputTouchVirtualConsoleController::s_textures[0]);
             break;
-        case 3:
+        case MechInputTouchMainController::BUTTON_RIGHT:
             UpdateTexture(MechInputTouchVirtualConsoleController::s_textures[2]);
             break;
         default:
@@ -334,7 +397,7 @@ VirtualControlButton::VirtualControlButton(NuVec2 const &pos, float radius,
 }
 
 VirtualControlButtonMover::VirtualControlButtonMover(MechInputTouchVirtualConsoleController &console)
-    : MechTouchUITexButton(VuVec(SuperOptions.right_control_x, SuperOptions.right_control_y, 1.0f, 1.0f), 0.1f),
+    : MechTouchUITexButton(VuVec(SuperOptions.right_control_x, SuperOptions.right_control_y, 1.0f, 1.0f), 0.075f),
       controller(&console) {
     on_down = VirtualControlButtonMover_OnDown_Callback;
     UpdateTexture(console.s_textures[8]);
@@ -344,7 +407,7 @@ VirtualControlButtonMover::VirtualControlButtonMover(MechInputTouchVirtualConsol
 VirtualControlDPad::VirtualControlDPad(NuVec2 const &pos, float radius, MechInputTouchVirtualConsoleController &console)
     : MechTouchUITexButton(VuVec(pos.x, pos.y, 0.0f, 1.0f), radius), controller(&console), mover(console) {
     on_down = VirtualControlDPad_OnDown_Callback;
-    scale = scale_to = 0.0f;
+    scale_to = scale = 0.0f;
     scale_elapsed = scale_duration;
     stick_values.x = 0.0f;
     stick_values.y = 0.0f;
@@ -411,11 +474,11 @@ void MechInputTouchVirtualConsoleController::UpdateButtonPositions() {
 void VirtualControlButtonMover::Process(float elapsed) {
     pulse_phase += static_cast<i32>(elapsed * 65536.0f);
     f32 pulse = 1.0f + 0.1f * NU_SIN_LUT(pulse_phase);
-    scale = scale_to = pulse;
+    scale_to = scale = pulse;
     scale_elapsed = scale_duration;
 
     if (owner != NULL) {
-        scale = scale_to = 1.1f;
+        scale_to = scale = 1.1f;
         position.x = owner->touch_position.x + drag_offset.x;
         position.y = owner->touch_position.y + drag_offset.y;
         if (NuIOS_IsSmallScreen()) {
@@ -488,17 +551,15 @@ void MechInputTouchVirtualConsoleController::ProcessDragMovement(GameObject_s &)
     const f32 dy = down_y - dpad_touch->touch_position.y;
     const f32 dx = down_x - dpad_touch->touch_position.x;
     const f32 distance = NuFsqrt(dx * dx + dy * dy);
-    if (!(distance <= 0.05f)) {
-        if (dpad_touch->held_time > 0.2f) {
-            const i32 angle = NuAtan2D(dx, dy);
-            const f32 sine = NU_SIN_LUT(angle);
-            const f32 cosine = NU_COS_LUT(angle);
-            const f32 strength = MAX(0.0f, MIN((distance - 0.05f) * 4.0f, 1.0f)) * 1.4;
-            const f32 stick_x = -(strength * sine);
-            const f32 stick_y = strength * cosine;
-            stick_values[2] = MAX(-1.0f, MIN(stick_x, 1.0f));
-            stick_values[3] = MAX(-1.0f, MIN(stick_y, 1.0f));
-        }
+    if (!(distance <= 0.05f) && dpad_touch->held_time > 0.2f) {
+        const i32 angle = NuAtan2D(dx, dy);
+        const f32 sine = NU_SIN_LUT(angle);
+        const f32 cosine = NU_COS_LUT(angle);
+        const f32 strength = MAX(0.0f, MIN((distance - 0.05f) * 4.0f, 1.0f)) * 1.4;
+        const f32 stick_x = -(strength * sine);
+        const f32 stick_y = strength * cosine;
+        stick_values[2] = MAX(-1.0f, MIN(stick_x, 1.0f));
+        stick_values[3] = MAX(-1.0f, MIN(stick_y, 1.0f));
     }
 }
 
@@ -540,7 +601,10 @@ bool MechInputTouchVirtualConsoleController::ShouldBeActive() {
 }
 
 void MechInputTouchVirtualConsoleController::Activate() {
-    if (active || buttons[0] == NULL || !ShouldBeActive()) {
+    if (active) {
+        return;
+    }
+    if (buttons[0] == NULL || !ShouldBeActive()) {
         return;
     }
     s_noInputTimer = 20.0f;
@@ -564,19 +628,18 @@ void MechInputTouchVirtualConsoleController::Activate() {
         MechSystems::Get()->TouchUI().AddUIElement(*buttons[3]);
     }
     MechSystems::Get()->TouchUI().AddUIElement(*dpad);
-    dpad->position.x = SuperOptions.left_control_x;
-    dpad->position.y = SuperOptions.left_control_y;
+    VirtualControlDPad *pad = static_cast<VirtualControlDPad *>(dpad);
+    pad->position.x = SuperOptions.left_control_x;
+    pad->position.y = SuperOptions.left_control_y;
 
     if (!SuperOptions.dpad_locked || GetMenuID() != -1) {
-        MechTouchUIAnimation *animations =
-            reinterpret_cast<MechTouchUIAnimation *>(reinterpret_cast<u8 *>(dpad) + 0x40);
-        animations[0].value = 1.0f;
-        animations[0].to = 1.0f;
-        animations[1].value = 1.0f;
-        animations[1].to = 1.0f;
-        animations[0].elapsed = animations[0].duration;
-        dpad->visible = 1;
-        animations[1].elapsed = animations[1].duration;
+        pad->alpha = 1.0f;
+        pad->alpha_to = 1.0f;
+        pad->scale = 1.0f;
+        pad->scale_to = 1.0f;
+        pad->alpha_elapsed = pad->alpha_duration;
+        pad->visible = 1;
+        pad->scale_elapsed = pad->scale_duration;
     }
 
     if (GetMenuID() != -1) {
@@ -623,18 +686,18 @@ void MechInputTouchVirtualConsoleController::Update(NuInputTouchData const *) {
         const f32 dy = radius * 1.3f;
         const NuVec2 button_down = {x + zero_x, y - dy};
         buttons[0] = reinterpret_cast<MechTouchUIElement *>(
-            new VirtualControlButton(button_down, radius, static_cast<MechInputTouchMainController::eButtonTypes>(2)));
+            new VirtualControlButton(button_down, radius, MechInputTouchMainController::BUTTON_DOWN));
         const f32 dx = aspect_radius * 1.3f;
         const f32 zero_y = 0.0f * radius;
         const NuVec2 button_right = {x + dx, y + zero_y};
         buttons[1] = reinterpret_cast<MechTouchUIElement *>(
-            new VirtualControlButton(button_right, radius, static_cast<MechInputTouchMainController::eButtonTypes>(3)));
+            new VirtualControlButton(button_right, radius, MechInputTouchMainController::BUTTON_RIGHT));
         const NuVec2 button_up = {x - zero_x, y + dy};
         buttons[2] = reinterpret_cast<MechTouchUIElement *>(
-            new VirtualControlButton(button_up, radius, static_cast<MechInputTouchMainController::eButtonTypes>(1)));
+            new VirtualControlButton(button_up, radius, MechInputTouchMainController::BUTTON_UP));
         const NuVec2 button_left = {x - dx, y - zero_y};
         buttons[3] = reinterpret_cast<MechTouchUIElement *>(
-            new VirtualControlButton(button_left, radius, static_cast<MechInputTouchMainController::eButtonTypes>(0)));
+            new VirtualControlButton(button_left, radius, MechInputTouchMainController::BUTTON_LEFT));
         UpdateButtonPositions();
         Activate();
     }

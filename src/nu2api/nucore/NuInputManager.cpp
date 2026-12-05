@@ -123,34 +123,12 @@
 #include <limits.h>
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #include "nu2api/nucore/nucore_plain_types.h"
 #undef NUGCUT_CURVE_VALUE
 
     // ---------------------------------------------------------------------------
     // Culling / visibility / portals / occlusion
     // ---------------------------------------------------------------------------
-
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        ClipInstTree(NuInstanceTree_s *tree,
-                     i32 tree_index) __asm__("_ZL12ClipInstTreeP16NuInstanceTree_siP16nudisplayscene_sPc.isra.92");
-    }
 
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
@@ -178,12 +156,9 @@ extern i32 LevFlag[4];
 
 struct EDCREATURE_s;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -241,49 +216,13 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 // This alignment affects PodRaceAUpdate codegen even though the linked address is 32-byte aligned.
 
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -425,9 +364,8 @@ NuInputManager::NuInputManager() {
 
     this->devices = (NuInputDevice **)NU_ALLOC(max_devices * sizeof(NuInputDevice *), 0x4,
                                                NuMemoryManager::MEM_ALLOC_SET_TO_ZERO, "", NUMEMORY_CATEGORY_NONE);
-    this->unknown_08 = 0;
-
     this->max_devices = max_devices;
+    this->unknown_08 = 0;
 
     for (i = 0; i < this->max_devices; i++) {
         this->devices[i] = (NuInputDevice *)NU_ALLOC_T(NuInputDevice, NuMemoryManager::MEM_ALLOC_SET_TO_ZERO, "",
@@ -481,21 +419,22 @@ void NuInputDevice::ProcessTouchData() {
             touch_data.touch_events[i].unknown_02 = 1;
     }
     u32 added = 0;
+    u32 space = 10 - count;
     for (u32 i = 0; i < previous_count; ++i) {
         if (unknown_touch_data.touch_events[i].unknown_01 != 0)
             continue;
-        i32 current = 0xff;
+        u32 current = 0xff;
         for (u32 j = 0; j < count; ++j) {
             if (touch_data.touch_events[j].unknown_14 == unknown_touch_data.touch_events[i].unknown_14) {
                 current = j;
                 break;
             }
         }
-        if (current == 0xff && added < 10 - count) {
-            NuInputTouch *touch = &touch_data.touch_events[count + added++];
-            *touch = unknown_touch_data.touch_events[i];
-            touch->unknown_01 = 1;
-            touch->unknown_02 = 0;
+        if (current == 0xff && added < space) {
+            u32 index = count + added++;
+            touch_data.touch_events[index] = unknown_touch_data.touch_events[i];
+            touch_data.touch_events[index].unknown_01 = 1;
+            touch_data.touch_events[index].unknown_02 = 0;
         }
     }
     touch_data.touch_count = count + added;
@@ -646,9 +585,9 @@ void NuInputDevice::ConvertToEmulatedTouchFromMouse(void) {
     if (mouse_data.buttons[1].active != 0) {
         u32 index = touch_data.touch_count;
         touch_data.touch_events[index].unknown_04 = mouse_data.x;
-        touch_data.touch_events[index].unknown_01 = mouse_data.buttons[1].released;
-        touch_data.touch_events[index].unknown_00 = 1;
         touch_data.touch_events[index].unknown_08 = mouse_data.y;
+        touch_data.touch_events[index].unknown_00 = 1;
+        touch_data.touch_events[index].unknown_01 = mouse_data.buttons[1].released;
         touch_data.touch_events[index].unknown_02 = mouse_data.buttons[1].pressed;
         touch_data.touch_events[index].unknown_14 = 1;
         touch_data.touch_count = index + 1;
@@ -660,9 +599,14 @@ void NuInputDevice::ConvertToEmulatedTouchFromMouse(void) {
 void NuInputDevice::Update(f32 delta_time, bool emulate_touch) {
     u32 i;
 
+    f32 raw_analog_values[12];
     f32 raw_motion_values[20];
     NuInputTouchData raw_touch_data;
     NuInputMouseData raw_mouse_data;
+    NUPADTYPE out_type;
+    NUPADATTACHMENTTYPE out_attch_type;
+    u32 out_caps;
+    u32 out_button_states;
 
     this->is_connected = NuInputDevicePS::IsConnectedPS(this->port);
     if (!this->is_connected) {
@@ -679,7 +623,8 @@ void NuInputDevice::Update(f32 delta_time, bool emulate_touch) {
     this->is_intercepted = NuInputDevicePS::IsInterceptedPS(this->port);
 
     if (!this->is_intercepted) {
-        f32 raw_analog_values[12];
+        f32 out_analog_values[12];
+        f32 out_motion_values[20];
         NuInputDevicePS::ReadButtonsPS(this->port, &this->button_states);
         NuInputDevicePS::ReadAnalogValuesPS(this->port, this->analog_values);
         NuInputDevicePS::ReadMotionValuesPS(this->port, this->motion_values);
@@ -721,13 +666,6 @@ void NuInputDevice::Update(f32 delta_time, bool emulate_touch) {
                                               &this->mouse_data);
             }
         } else if (this->type == NUPADTYPE_UNKNOWN_6) {
-            NUPADTYPE out_type;
-            NUPADATTACHMENTTYPE out_attch_type;
-            f32 out_analog_values[12];
-            f32 out_motion_values[20];
-            u32 out_caps;
-            u32 out_button_states;
-
             for (i = 0; i < this->translator_count; i++) {
                 this->translators[i]->Execute(this->port, this->type, this->attch_type, this->caps, this->button_states,
                                               raw_analog_values, raw_motion_values, &raw_touch_data, &raw_mouse_data,

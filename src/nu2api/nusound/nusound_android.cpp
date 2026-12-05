@@ -131,7 +131,7 @@ bool NuSoundAndroid::IsValidSampleRate(u32 rate_millis) {
 }
 
 bool NuSoundAndroid::IsValidBitRate(u32 bits) {
-    if (bits != 16 && bits != 8) {
+    if (bits != 8 && bits != 16) {
         return false;
     }
     return true;

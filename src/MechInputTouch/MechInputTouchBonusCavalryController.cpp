@@ -15,7 +15,7 @@ void MechInputTouchBonusCavalryController::Activate() {
     if (active) {
         return;
     }
-    active = 1;
+    active = true;
     MechSystems::Get()->gesture_tracking_system.RegisterGestureTracker(*this, 150);
     MechSystems::Get()->gesture_controller = reinterpret_cast<MechInputTouchGestureBasedController *>(this);
 }
@@ -24,14 +24,12 @@ void MechInputTouchBonusCavalryController::Deactivate() {
     if (!active) {
         return;
     }
-    active = 0;
+    active = false;
     MechSystems::Get()->gesture_tracking_system.UnregisterGestureTracker(*this);
 }
 
 MechInputTouchBonusCavalryController::MechInputTouchBonusCavalryController(i32 index)
-    : MechInputTouchMainController(index) {
-    active = 0;
-    touch = NULL;
+    : MechInputTouchMainController(index), active(false), touch(NULL) {
 }
 
 bool MechInputTouchBonusCavalryController::OnDown(GameObject_s &, TouchHolder &holder) {

@@ -43,264 +43,156 @@
 #include "legoapi/menus/screens/shop.h"
 
 LSW_HINTCONDITIONS_s LSW_HintConditions;
-HINTSYS_s hintsys = {};
-
-extern "C" i32 editor_active, CutSceneWaiting, PANELOFF;
 
 #include "legoapi/menus/core/gamehint_types.h"
-
-void MechHintUIButton::Render() {
-    if (NewMode != 0 || NewLData != NULL)
-        return;
-    LEVEL_OBJECT_RUNTIME *icon = &WORLD->lev_objs[0xd4];
-    if (icon->active == 0)
-        return;
-    const f32 opacity = alpha;
-    const u16 angle = static_cast<u16>((NuFmod(GameTimer.time_elapsed, 2.5f) / 2.5f) * 65536.0f);
-    DrawPanel3DObject(position.x, position.y, 1.0f, scale, scale, scale, 0, angle, 0, &icon->special, 2, opacity);
-}
-
-void MechHintUIButton::Process(float elapsed) {
-    if (active_hint != NULL) {
-        display_elapsed += elapsed;
-        if (MechSystems::Get()->PlayerButton().selector != NULL ||
-            (active_hint->display_duration > 0.0f && display_elapsed >= active_hint->display_duration)) {
-            if (active_hint != NULL) {
-                const f32 blend = AlphaBlendTime;
-                pending_hint = NULL;
-                slide_from = *slide_target;
-                slide_to = -1.5f;
-                slide_elapsed = 0.0f;
-                slide_delay = 0.0f;
-                active_hint = NULL;
-                slide_duration = blend;
-                alpha_from = *alpha_target;
-                pulse_active = 0;
-                alpha_to = 0.0f;
-                alpha_elapsed = 0.0f;
-                alpha_delay = 0.0f;
-                alpha_duration = blend;
-            }
-        }
-    }
-    HINT_s *next_hint = pending_hint;
-    const u8 was_pulsing = pulse_active;
-    if (!(hovered)) {
-        scale_to = 0.5f;
-        scale = scale_to;
-    } else {
-        scale_to = 0.6f;
-        scale = scale_to;
-    }
-    scale_elapsed = scale_duration;
-    if (!(slide_duration < 0.0f) && !(slide_elapsed >= slide_duration + slide_delay)) {
-        slide_elapsed += elapsed;
-        if (slide_elapsed > slide_duration + slide_delay)
-            slide_elapsed = slide_duration + slide_delay;
-        if (slide_elapsed >= slide_delay)
-            *slide_target = ((slide_elapsed - slide_delay) / slide_duration) * (slide_to - slide_from) + slide_from;
-    }
-    position.x = slide;
-    if (next_hint != NULL && (slide_duration < 0.0f || slide_elapsed >= slide_duration + slide_delay)) {
-        active_hint = next_hint;
-        pending_hint = NULL;
-        display_elapsed = 0.0f;
-        f32 blend;
-        if (TouchHacks::TouchControlsActive || MechInputTouchSystem::s_actualTouchMode == 7) {
-            position.y = ICONYPOS_TOUCHYFEELY;
-            blend = AlphaBlendTime;
-            slide_from = *slide_target;
-            slide_to = ICONXPOS_TOUCHYFEELY;
-        } else {
-            position.y = ICONYPOS_VIRTUALS;
-            blend = AlphaBlendTime;
-            slide_from = *slide_target;
-            slide_to = ICONXPOS_VIRTUALS;
-        }
-        slide_elapsed = 0.0f;
-        slide_delay = 0.0f;
-        slide_duration = blend;
-        alpha_from = *alpha_target;
-        alpha_to = 1.0f;
-        alpha_elapsed = 0.0f;
-        alpha_duration = blend;
-        alpha_delay = 0.0f;
-    }
-    if (was_pulsing) {
-        pulse_remaining -= elapsed;
-        if (0.0f >= pulse_remaining)
-            StartPulse();
-    }
-    MechTouchUITexButton::Process(elapsed);
-    if (visible) {
-        visible = 0;
-        if (NewMode == 0 && NewLData == NULL && editor_active == 0 && GameTimer.time_elapsed > 0.0f &&
-            GameTimer.update_count != 0 && WORLD != NULL && WORLD->current_level != TITLES_LDATA &&
-            CutSceneWaiting == 0 && Paused == 0 && CUTSTOPGAME == 0 && MiniCutCam == 0 && PANELOFF == 0 &&
-            WORLD->current_level != STATUS_LDATA && (WORLD->current_level->flags & 0x400) == 0)
-            visible = 1;
-    }
-    disabled = (GetMenuID() != -1 && GetMenuID() != 13) || Paused != 0 || NewMode != 0 || NewLData != NULL ||
-               CUTSTOPGAME != 0 || MiniCutCam != 0 || FadeSys.fade > 0.0f || player == NULL;
-    if (!pulse_active && (slide_duration < 0.0f || !(slide_elapsed < slide_duration + slide_delay)) && slide > -1.0f)
-        StartPulse();
-}
 
 // Static game message and hint helpers. Stubbed to satisfy the symbol baseline.
 
 // The hint icon transitions and the touch icon x position are dynamically
 // initialized in this unit's static constructor in the reference.
-static __used__ i32 Attack_UpdateHint(HINT_s *);
+static i32 Attack_UpdateHint(HINT_s *);
 
 u8 show_unlock_shop_hint = 0;
 u8 show_unlock_customiser_hint = 0;
 u8 show_unlock_minikitviewer_hint = 0;
 
-static __attribute__((noinline, noclone)) void DrawHint_LSWBody(HINT_s *hint, i32 max_lines)
-    __asm__("_Z12DrawHint_LSWP6HINT_si.part.19");
-
 // Original local callbacks referenced by Hints_LSW.
-extern u8 show_lever_hint;
-static __used__ i32 Jump_UpdateHint(HINT_s *hint);
-static __used__ i32 Move_UpdateHint(HINT_s *hint);
-static __used__ i32 Lever_UpdateHint(HINT_s *);
-static __used__ i32 AutoJump_UpdateHint(HINT_s *hint);
-static __used__ i32 VehicleStuff_UpdateHint(HINT_s *hint);
-static __used__ i32 HoldTag_UpdateHint(HINT_s *);
+static i32 Jump_UpdateHint(HINT_s *hint);
+static i32 Move_UpdateHint(HINT_s *hint);
+static i32 Lever_UpdateHint(HINT_s *);
+static i32 AutoJump_UpdateHint(HINT_s *hint);
+static i32 VehicleStuff_UpdateHint(HINT_s *hint);
+static i32 HoldTag_UpdateHint(HINT_s *);
 
+u8 show_lever_hint = 0;
 u8 show_hatmachine_hint;
 
-static __used__ i32 HatMachine_UpdateHint(HINT_s *hint);
+static i32 HatMachine_UpdateHint(HINT_s *hint);
 
-i32 id_HINT_LSW_AUTOJUMP = -1;
-i32 id_HINT_LSW_AUTOJUMP_FAIL = -1;
-
-static __used__ i32 Sith_UpdateHint(HINT_s *);
-static __used__ void PlayerButton_PlayHint(HINT_s *);
-static __used__ i32 UnlockHubStuff_UpdateHint(HINT_s *hint);
-static __used__ i32 PlayerButton_UpdateHint(HINT_s *hint);
+static i32 Sith_UpdateHint(HINT_s *);
+static void PlayerButton_PlayHint(HINT_s *);
+static i32 UnlockHubStuff_UpdateHint(HINT_s *hint);
+static i32 PlayerButton_UpdateHint(HINT_s *hint);
 
 HINT_s Hints_LSW[55] = {
-    {{356, 356}, 12, {255, 0, 0}, 0, 6.0f, 2.0f, {NULL}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{601, 375}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {GizForce_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1548, 1549}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {Lever_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1568, 1568}, 16, {255, 0, 0}, 0, 6.0f, 2.0f, {AutoJump_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1569, 1569}, 16, {255, 0, 0}, 0, 6.0f, 2.0f, {AutoJump_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{604, 374}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {GizBuildIts_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{631, 1553}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {Attack_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{613, 1500}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {Dodge_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1501, 1502}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {Dodge_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{610, 1503}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {ZipUps_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{602, -1}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {Tag_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{615, 615}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {Push_UpdateHints}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{616, 1507}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {Teleport_UpdateHints}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{617, 617}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {GizPanel_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{618, 618}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {GizPanel_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{605, 1508}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {Tag_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{606, 379}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {Tag_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{611, 1509}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {Tag_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{650, 377}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {Tag_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{651, 378}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {Tag_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{643, 643}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {ShinyMetal_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1505, 1506}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {SmartBomb_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{607, 1510}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {GizPanel_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{608, 1511}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {GizPanel_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{609, 1512}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {GizPanel_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1516, 1516}, 32, {255, 0, 0}, 0, 6.0f, 2.0f, {Shop_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1515, 1515}, 32, {255, 0, 0}, 0, 6.0f, 2.0f, {Shop_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1514, 1514}, 32, {255, 0, 0}, 0, 6.0f, 2.0f, {Shop_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1518, 1519}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {DragBomb_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{654, 1520}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {DragBomb_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1521, 1521}, 16, {255, 0, 0}, 0, 6.0f, 2.0f, {Move_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1523, 1523}, 16, {255, 0, 0}, 0, 6.0f, 2.0f, {Move_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1540, 1541}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {Jump_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1522, 1522}, 16, {255, 0, 0}, 0, 6.0f, 2.0f, {Move_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1542, 1543}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {Jump_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1524, 1524}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {PlayerButton_UpdateHint}, PlayerButton_PlayHint, {0, 0, 0, 0}, 0.0f},
-    {{1525, 1525}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {PlayerButton_UpdateHint}, PlayerButton_PlayHint, {0, 0, 0, 0}, 0.0f},
-    {{1544, 1545}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {Jump_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1546, 1547}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {Jump_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1526, 1526}, 16, {255, 0, 0}, 0, 6.0f, 2.0f, {HoldTag_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1561, 1561}, 8, {255, 0, 0}, 0, 6.0f, 2.0f, {UnlockHubStuff_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1562, 1562}, 8, {255, 0, 0}, 0, 6.0f, 2.0f, {UnlockHubStuff_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1563, 1563}, 8, {255, 0, 0}, 0, 6.0f, 2.0f, {UnlockHubStuff_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{649, 1558}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {Tag_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1559, 1560}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {VehicleStuff_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1565, 1565}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {ShinyMetal_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{696, 1566}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {ShinyMetal_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1570, 1570}, 32, {255, 0, 0}, 0, 6.0f, 2.0f, {Teleport_UpdateHints}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1571, 1571}, 32, {255, 0, 0}, 0, 6.0f, 2.0f, {Sith_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1572, 1572}, 32, {255, 0, 0}, 0, 6.0f, 2.0f, {GizPanel_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1573, 1573}, 32, {255, 0, 0}, 0, 6.0f, 2.0f, {GizPanel_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1575, 1575}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {HatMachine_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1576, 1576}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, {HatMachine_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{1577, 1577}, 16, {255, 0, 0}, 0, 6.0f, 2.0f, {Jump_UpdateHint}, NULL, {0, 0, 0, 0}, 0.0f},
-    {{-1, -1}, 0, {255, 0, 0}, 1000, 1.0f, 1.0f, {NULL}, NULL, {0, 0, 0, 0}, 0.0f},
+    {{356, 356}, 12, {255, 0, 0}, 0, 6.0f, 2.0f, NULL, NULL, {0, 0, 0, 0}, 0.0f},
+    {{601, 375}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, GizForce_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1548, 1549}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, Lever_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1568, 1568}, 16, {255, 0, 0}, 0, 6.0f, 2.0f, AutoJump_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1569, 1569}, 16, {255, 0, 0}, 0, 6.0f, 2.0f, AutoJump_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{604, 374}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, GizBuildIts_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{631, 1553}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, Attack_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{613, 1500}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, Dodge_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1501, 1502}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, Dodge_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{610, 1503}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, ZipUps_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{602, -1}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, Tag_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{615, 615}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, Push_UpdateHints, NULL, {0, 0, 0, 0}, 0.0f},
+    {{616, 1507}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, Teleport_UpdateHints, NULL, {0, 0, 0, 0}, 0.0f},
+    {{617, 617}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, GizPanel_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{618, 618}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, GizPanel_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{605, 1508}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, Tag_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{606, 379}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, Tag_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{611, 1509}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, Tag_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{650, 377}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, Tag_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{651, 378}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, Tag_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{643, 643}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, ShinyMetal_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1505, 1506}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, SmartBomb_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{607, 1510}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, GizPanel_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{608, 1511}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, GizPanel_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{609, 1512}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, GizPanel_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1516, 1516}, 32, {255, 0, 0}, 0, 6.0f, 2.0f, Shop_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1515, 1515}, 32, {255, 0, 0}, 0, 6.0f, 2.0f, Shop_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1514, 1514}, 32, {255, 0, 0}, 0, 6.0f, 2.0f, Shop_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1518, 1519}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, DragBomb_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{654, 1520}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, DragBomb_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1521, 1521}, 16, {255, 0, 0}, 0, 6.0f, 2.0f, Move_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1523, 1523}, 16, {255, 0, 0}, 0, 6.0f, 2.0f, Move_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1540, 1541}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, Jump_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1522, 1522}, 16, {255, 0, 0}, 0, 6.0f, 2.0f, Move_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1542, 1543}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, Jump_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1524, 1524}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, PlayerButton_UpdateHint, PlayerButton_PlayHint, {0, 0, 0, 0}, 0.0f},
+    {{1525, 1525}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, PlayerButton_UpdateHint, PlayerButton_PlayHint, {0, 0, 0, 0}, 0.0f},
+    {{1544, 1545}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, Jump_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1546, 1547}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, Jump_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1526, 1526}, 16, {255, 0, 0}, 0, 6.0f, 2.0f, HoldTag_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1561, 1561}, 8, {255, 0, 0}, 0, 6.0f, 2.0f, UnlockHubStuff_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1562, 1562}, 8, {255, 0, 0}, 0, 6.0f, 2.0f, UnlockHubStuff_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1563, 1563}, 8, {255, 0, 0}, 0, 6.0f, 2.0f, UnlockHubStuff_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{649, 1558}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, Tag_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1559, 1560}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, VehicleStuff_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1565, 1565}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, ShinyMetal_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{696, 1566}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, ShinyMetal_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1570, 1570}, 32, {255, 0, 0}, 0, 6.0f, 2.0f, Teleport_UpdateHints, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1571, 1571}, 32, {255, 0, 0}, 0, 6.0f, 2.0f, Sith_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1572, 1572}, 32, {255, 0, 0}, 0, 6.0f, 2.0f, GizPanel_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1573, 1573}, 32, {255, 0, 0}, 0, 6.0f, 2.0f, GizPanel_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1575, 1575}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, HatMachine_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1576, 1576}, 0, {255, 0, 0}, 0, 6.0f, 2.0f, HatMachine_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{1577, 1577}, 16, {255, 0, 0}, 0, 6.0f, 2.0f, Jump_UpdateHint, NULL, {0, 0, 0, 0}, 0.0f},
+    {{-1, -1}, 0, {255, 0, 0}, 1000, 1.0f, 1.0f, NULL, NULL, {0, 0, 0, 0}, 0.0f},
 };
 
 static i32 updatehints_target_y[2];
 static f32 updatehints_current_y[2];
 
-static __used__ i32 Move_UpdateHint(HINT_s *hint) {
-    if (MechInputTouchSystem::s_baseControlMode == 0 || player == NULL || player->apiobj.field_0x27d == 0 ||
-        player->field_0x7a5 != 0xff || VehicleArea != 0 || !TouchHacks::TouchControlsActive)
-        return 0;
-    switch (hint->control_mode_ids[0]) {
-        case 0x5f1:
-        case 0x5f2:
-            return MechInputTouchSystem::s_actualTouchMode == 2;
-        case 0x5f3:
+static i32 Move_UpdateHint(HINT_s *hint) {
+    if (MechInputTouchSystem::s_baseControlMode != 0 && player != NULL && player->apiobj.field_0x27d != 0 &&
+        player->field_0x7a5 == 0xff && VehicleArea == 0 && TouchHacks::TouchControlsActive) {
+        if (hint->control_mode_ids[0] == 0x5f1) {
+            if (MechInputTouchSystem::s_actualTouchMode == 2)
+                return 1;
+        } else if (hint->control_mode_ids[0] == 0x5f2) {
+            if (MechInputTouchSystem::s_actualTouchMode == 2)
+                return 1;
+        } else if (hint->control_mode_ids[0] == 0x5f3) {
             return 1;
+        }
     }
     return 0;
 }
 
-static __used__ i32 PlayerButton_UpdateHint(HINT_s *hint) {
-    if (WORLD == NULL || WORLD->area == HUB_ADATA || VehicleArea != 0)
-        return 0;
-    if (hint->control_mode_ids[0] == 0x5f4) {
-        if (FreePlay == 0)
-            return 1;
-    } else if (hint->control_mode_ids[0] == 0x5f5) {
-        if (FreePlay != 0)
-            return 1;
+static i32 PlayerButton_UpdateHint(HINT_s *hint) {
+    if (WORLD != NULL && WORLD->area != HUB_ADATA && VehicleArea == 0) {
+        if (hint->control_mode_ids[0] == 0x5f4) {
+            if (FreePlay == 0)
+                return 1;
+        } else if (hint->control_mode_ids[0] == 0x5f5) {
+            if (FreePlay != 0)
+                return 1;
+        }
     }
     return 0;
 }
 
-static __used__ i32 HoldTag_UpdateHint(HINT_s *) {
-    if (MechInputTouchSystem::s_baseControlMode == 0 || WORLD == NULL || WORLD->area == HUB_ADATA) {
-        return 0;
-    }
-    return VehicleArea == 0;
+static i32 HoldTag_UpdateHint(HINT_s *) {
+    if (MechInputTouchSystem::s_baseControlMode != 0 && WORLD != NULL && WORLD->area != HUB_ADATA &&
+        VehicleArea == 0)
+        return 1;
+    return 0;
 }
 
-static __used__ i32 UnlockHubStuff_UpdateHint(HINT_s *hint) {
-    if (WORLD == NULL || WORLD->current_level != HUB_LDATA)
-        return 0;
-    switch (hint->control_mode_ids[0]) {
-        case 0x619:
+static i32 UnlockHubStuff_UpdateHint(HINT_s *hint) {
+    if (WORLD != NULL && WORLD->current_level == HUB_LDATA) {
+        if (hint->control_mode_ids[0] == 0x619) {
             if (show_unlock_shop_hint != 0)
                 return 1;
-            break;
-        case 0x61a:
+        } else if (hint->control_mode_ids[0] == 0x61a) {
             if (show_unlock_customiser_hint != 0)
                 return 1;
-            break;
-        case 0x61b:
+        } else if (hint->control_mode_ids[0] == 0x61b) {
             if (show_unlock_minikitviewer_hint != 0)
                 return 1;
-            break;
+        }
     }
     return 0;
 }
 
-static __used__ i32 Jump_UpdateHint(HINT_s *hint) {
+static i32 Jump_UpdateHint(HINT_s *hint) {
     if (player == NULL || player->field_0x7a5 != 0xff || VehicleArea != 0)
         return 0;
     const CHARACTERDATA *data = player->apiobj.character_data;
     const u32 flags = data->model_flags;
-    if ((flags & 0x2010) != 0 || (data->player_config->flags_094 & 4) != 0)
+    if ((flags & 0x2010) != 0 || (data->game_character->field_0x94 & 4) != 0)
         return 0;
     switch (hint->control_mode_ids[0]) {
         case 0x604:
@@ -310,7 +202,7 @@ static __used__ i32 Jump_UpdateHint(HINT_s *hint) {
                 return 0;
             // This hint shares the double-jump eligibility check below.
         case 0x606:
-            if ((flags & 8) != 0 || (data->player_config->flags_090 & 0x400000) != 0)
+            if ((flags & 8) != 0 || (data->game_character->flags_090 & 0x400000) != 0)
                 return 1;
             break;
         case 0x26b:
@@ -322,7 +214,7 @@ static __used__ i32 Jump_UpdateHint(HINT_s *hint) {
     return 0;
 }
 
-static __used__ i32 Lever_UpdateHint(HINT_s *) {
+static i32 Lever_UpdateHint(HINT_s *) {
     if (show_lever_hint != 0) {
         show_lever_hint = 0;
         return true;
@@ -330,7 +222,7 @@ static __used__ i32 Lever_UpdateHint(HINT_s *) {
     return false;
 }
 
-static __used__ i32 Attack_UpdateHint(HINT_s *) {
+static i32 Attack_UpdateHint(HINT_s *) {
     if (player == NULL || player->field_0x7a5 != 0xff || VehicleArea != 0)
         return 0;
     const u32 flags = player->apiobj.character_data->model_flags;
@@ -339,24 +231,24 @@ static __used__ i32 Attack_UpdateHint(HINT_s *) {
     return player->ai.opponent != NULL;
 }
 
-static __used__ void PlayerButton_PlayHint(HINT_s *) {
+static void PlayerButton_PlayHint(HINT_s *) {
     const VuVec &position = MechSystems::Get()->PlayerButton().position;
     MechSystems::Get()->NewRadarPulse(position, false);
 }
 
-static __used__ i32 HatMachine_UpdateHint(HINT_s *hint) {
+static i32 HatMachine_UpdateHint(HINT_s *hint) {
+    bool result = false;
     if (show_hatmachine_hint == 5 && hint->control_mode_ids[0] == 0x627) {
         show_hatmachine_hint = 0;
-        return TTab[0x627] != NULL;
-    }
-    if (show_hatmachine_hint == 6 && hint->control_mode_ids[0] == 0x628) {
+        result = TTab[0x627] != NULL;
+    } else if (show_hatmachine_hint == 6 && hint->control_mode_ids[0] == 0x628) {
         show_hatmachine_hint = 0;
-        return TTab[0x628] != NULL;
+        result = TTab[0x628] != NULL;
     }
-    return 0;
+    return result;
 }
 
-static __used__ i32 VehicleStuff_UpdateHint(HINT_s *hint) {
+static i32 VehicleStuff_UpdateHint(HINT_s *hint) {
     if (VehicleArea == 0)
         return 0;
     AREADATA_s *area = WORLD->area;
@@ -371,12 +263,16 @@ static __used__ i32 VehicleStuff_UpdateHint(HINT_s *hint) {
     return 0;
 }
 
-static __used__ i32 Sith_UpdateHint(HINT_s *) {
-    if (FreePlay == 0 || (WORLD->area != NULL && WORLD->area == HUB_ADATA) || player == NULL ||
-        player->field_0x7a5 != 0xff)
+static i32 Sith_UpdateHint(HINT_s *) {
+    if (FreePlay == 0)
         return 0;
-    if (WORLD->giz_force_sys == NULL || WORLD->giz_force_sys->visible_force_count == 0 ||
-        AvailableToPlayer(0xc, -1, 0, 1) != 0)
+    if (WORLD->area != NULL && WORLD->area == HUB_ADATA)
+        return 0;
+    if (player == NULL || player->field_0x7a5 != 0xff)
+        return 0;
+    if (WORLD->giz_force_sys == NULL || WORLD->giz_force_sys->visible_force_count == 0)
+        return 0;
+    if (AvailableToPlayer(0xc, -1, 0, 1) != 0)
         return 0;
     for (i32 i = 0; i < WORLD->giz_force_sys->visible_force_count; ++i) {
         GIZFORCE_s *force = WORLD->giz_force_sys->visible_forces[i];
@@ -386,7 +282,7 @@ static __used__ i32 Sith_UpdateHint(HINT_s *) {
     return 0;
 }
 
-static __used__ i32 AutoJump_UpdateHint(HINT_s *hint) {
+static i32 AutoJump_UpdateHint(HINT_s *hint) {
     if (hint->control_mode_ids[0] != show_autojump_hint)
         return false;
     if (SuperOptions.touch_controls == 0 || TestForController()) {
@@ -397,7 +293,7 @@ static __used__ i32 AutoJump_UpdateHint(HINT_s *hint) {
 }
 
 f32 CurrentHintButtonScale() {
-    return __builtin_fabsf(NuSinf(GlobalTimer.time_elapsed * 3.0f)) * 0.45f + 1.0f;
+    return NuFabs(NuSinf(GlobalTimer.time_elapsed * 3.0f)) * 0.45f + 1.0f;
 }
 
 f32 CurrentHintAlpha() {
@@ -414,7 +310,9 @@ f32 CurrentHintAlpha() {
     return alpha * hintsys.alpha;
 }
 
-static void DrawHint_LSWBody(HINT_s *hint, i32 max_lines) {
+void DrawHint_LSW(HINT_s *hint, i32 max_lines) {
+    if (hint == NULL || (FadeSys.fade != 0.0f))
+        return;
     const f32 alpha = CurrentHintAlpha();
     if (!(alpha > 0.0f))
         return;
@@ -497,12 +395,6 @@ static void DrawHint_LSWBody(HINT_s *hint, i32 max_lines) {
     }
 }
 
-void DrawHint_LSW(HINT_s *hint, i32 max_lines) {
-    if (hint == NULL || (FadeSys.fade != 0.0f))
-        return;
-    DrawHint_LSWBody(hint, max_lines);
-}
-
 void initGameHintSys_LSW() {
     RegisterWithHintSys(DrawHint_LSW, Hints_LSW, Game.hint_completion_bits, 3);
     LSW_HintConditions.force_used = 0;
@@ -573,8 +465,7 @@ void MenuUpdateHints(MENU_s *menu) {
         if (updatehints_target_y[MechInputTouchSystem::s_baseControlMode] > 0)
             --updatehints_target_y[MechInputTouchSystem::s_baseControlMode];
     } else if (menu->down_pressed != 0) {
-        i32 &target = updatehints_target_y[MechInputTouchSystem::s_baseControlMode];
-        target = static_cast<i32>(static_cast<u32>(target) + 1U);
+        ++updatehints_target_y[MechInputTouchSystem::s_baseControlMode];
     }
 
     const i32 mode = MechInputTouchSystem::s_baseControlMode;
@@ -604,7 +495,7 @@ void MenuDrawHints(MENU_s *menu) {
     const u8 blue =
         static_cast<u8>(static_cast<i32>(HintRGB[2][2] + ((HintRGB[2][2] + 255.0f) * 0.5f - HintRGB[2][2]) * pulse));
     if (MenuAlpha < 1.0f) {
-        const f32 start_x = -1.0f - (1.0f - __builtin_fabsf(icon_x));
+        const f32 start_x = -1.0f - (1.0f - NuFabs(icon_x));
         icon_x = start_x + (icon_x - start_x) * NU_SIN_LUT(static_cast<i32>(MenuAlpha * 16384.0f));
     }
     const f32 scroll = -0.35f * updatehints_current_y[MechInputTouchSystem::s_baseControlMode];

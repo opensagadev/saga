@@ -186,7 +186,6 @@ struct nuhspecial_s;
 
 struct EDCREATURE_s;
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
 
 extern AIACTIONDEF api_aiactiondefs[55];
 extern AICONDITIONDEF api_aiconditiondefs[50];
@@ -207,12 +206,9 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -270,27 +266,11 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
         STUBBED();
@@ -308,68 +288,15 @@ extern "C" {
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -385,24 +312,6 @@ extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 // The original caller appears to treat this u16-returning function as i32;
 // correcting this declaration lowers its match.
@@ -590,26 +499,20 @@ void AddLevelSfxGizmoSys(GIZMOSYS_s *gizmo_sys, void *world_info, i32 *sfx_ids, 
 }
 
 void GizmoSysClearLevelProgress(void *unknown, i32 type_id) {
-    GIZMOTYPE *type = gizmotypes->types;
-    if (gizmotypes == NULL || gizmotypes->count <= 0) {
+    if (gizmotypes == NULL) {
         return;
     }
-
-    if (type_id < 0) {
-        for (i32 i = 0; i < gizmotypes->count; i++, type++) {
-            if (type->fns.clear_progress_fn != NULL) {
-                type->fns.clear_progress_fn(unknown, NULL);
-            }
-        }
-    } else {
-        for (i32 i = 0; i < gizmotypes->count; i++, type++) {
-            if (type->fns.clear_progress_fn != NULL) {
+    GIZMOTYPE *type = gizmotypes->types;
+    for (i32 i = 0; i < gizmotypes->count; i++, type++) {
+        if (type->fns.clear_progress_fn != NULL) {
+            if (type_id >= 0) {
                 void *progress = NULL;
                 if (type->buffer != NULL && type_id < gizmotypes->unknown) {
                     progress = type->buffer[type_id].void_ptr;
                 }
-
                 type->fns.clear_progress_fn(unknown, progress);
+            } else {
+                type->fns.clear_progress_fn(unknown, NULL);
             }
         }
     }
@@ -623,10 +526,9 @@ void GizmoSysStoreProgress(GIZMOSYS_s *system, void *world, i32 progress_index) 
     GIZMOSET *set = system->sets;
     for (i32 i = 0; i < gizmotypes->count; ++i, ++type, ++set) {
         if (type->fns.store_progress_fn != NULL) {
-            if (progress_index >= 0 && type->buffer != NULL)
-                type->fns.store_progress_fn(world, set->unknown, type->buffer[progress_index].void_ptr);
-            else
-                type->fns.store_progress_fn(world, set->unknown, NULL);
+            VARIPTR *buffer = progress_index >= 0 ? type->buffer : NULL;
+            void *progress = buffer != NULL ? buffer[progress_index].void_ptr : NULL;
+            type->fns.store_progress_fn(world, set->unknown, progress);
         }
     }
 }
@@ -638,15 +540,9 @@ void GizmoSysReset(GIZMOSYS *gizmo_sys, void *world, i32 progress_index) {
 
         for (i32 type_index = 0; type_index < gizmotypes->count; ++type_index, ++set, ++type) {
             if (type->fns.reset_fn != NULL) {
-                if (progress_index >= 0) {
-                    if (type->buffer != NULL) {
-                        type->fns.reset_fn(world, set->unknown, type->buffer[progress_index].void_ptr);
-                    } else {
-                        type->fns.reset_fn(world, set->unknown, NULL);
-                    }
-                } else {
-                    type->fns.reset_fn(world, set->unknown, NULL);
-                }
+                VARIPTR *buffer = progress_index >= 0 ? type->buffer : NULL;
+                void *progress = buffer != NULL ? buffer[progress_index].void_ptr : NULL;
+                type->fns.reset_fn(world, set->unknown, progress);
             }
         }
     }
@@ -774,16 +670,16 @@ void LoadGizmoSys(GIZMOSYS_s *gizmo_sys, void *world, char *config_file) {
 
                     i32 data_length = EdFileReadInt();
                     i32 type_id = GizmoGetTypeIDByName(gizmo_sys, gizmo_name);
-                    if (data_length > 0 && type_id >= 0 && type_id < gizmotypes->count &&
-                        gizmotypes->types[type_id].fns.load_fn != NULL &&
-                        gizmotypes->types[type_id].fns.load_fn(world, gizmo_sys->sets[type_id].unknown) != 0) {
-                        name_length = EdFileReadInt();
-                        continue;
+                    i32 loaded = 0;
+                    if (type_id >= 0 && data_length > 0 && type_id < gizmotypes->count &&
+                        gizmotypes->types[type_id].fns.load_fn != NULL) {
+                        loaded = gizmotypes->types[type_id].fns.load_fn(world, gizmo_sys->sets[type_id].unknown);
                     }
-
-                    while (data_length != 0) {
-                        EdFileReadChar();
-                        --data_length;
+                    if (loaded == 0) {
+                        while (data_length != 0) {
+                            EdFileReadChar();
+                            --data_length;
+                        }
                     }
                     name_length = EdFileReadInt();
                 }
@@ -909,31 +805,35 @@ GIZMO *GizmoFindByName(GIZMOSYS *gizmo_sys, i32 type_id, char *name) {
         return NULL;
     }
 
+    GIZMOTYPE *type;
+    GIZMOSET *set;
+    GIZMO *gizmo;
+    i32 i;
     if (type_id >= 0 && type_id <= gizmotypes->count) {
-        GIZMOTYPE &type = gizmotypes->types[type_id];
-        GIZMOSET &set = gizmo_sys->sets[type_id];
-        if (type.fns.get_gizmo_name_fn == NULL) {
+        type = &gizmotypes->types[type_id];
+        set = &gizmo_sys->sets[type_id];
+        if (type->fns.get_gizmo_name_fn == NULL) {
             return NULL;
         }
 
-        GIZMO *gizmo = set.gizmos;
-        for (i32 i = 0; i < set.count; ++i, ++gizmo) {
-            if (NuStrICmp(type.fns.get_gizmo_name_fn(gizmo), name) == 0) {
+        gizmo = set->gizmos;
+        for (i = 0; i < set->count; ++i, ++gizmo) {
+            if (NuStrICmp(type->fns.get_gizmo_name_fn(gizmo), name) == 0) {
                 return gizmo;
             }
         }
         return NULL;
     }
 
-    GIZMOTYPE *type = gizmotypes->types;
-    GIZMOSET *set = gizmo_sys->sets;
+    type = gizmotypes->types;
+    set = gizmo_sys->sets;
     for (i32 type_index = 0; type_index < gizmotypes->count; ++type_index, ++type, ++set) {
         if (type->fns.get_gizmo_name_fn == NULL) {
             continue;
         }
 
-        GIZMO *gizmo = set->gizmos;
-        for (i32 gizmo_index = 0; gizmo_index < set->count; ++gizmo_index, ++gizmo) {
+        gizmo = set->gizmos;
+        for (i = 0; i < set->count; ++i, ++gizmo) {
             if (NuStrICmp(type->fns.get_gizmo_name_fn(gizmo), name) == 0) {
                 return gizmo;
             }
@@ -944,12 +844,11 @@ GIZMO *GizmoFindByName(GIZMOSYS *gizmo_sys, i32 type_id, char *name) {
 }
 
 char *GizmoGetName(GIZMO *gizmo) {
-    GIZMOTYPES *types = gizmotypes;
-    if (types == NULL || gizmo == NULL || gizmo->type_id >= types->count) {
+    if (gizmotypes == NULL || gizmo == NULL || gizmo->type_id >= gizmotypes->count) {
         return NULL;
     }
 
-    GIZMOGETGIZMONAMEFN get_name = types->types[gizmo->type_id].fns.get_gizmo_name_fn;
+    GIZMOGETGIZMONAMEFN get_name = gizmotypes->types[gizmo->type_id].fns.get_gizmo_name_fn;
     if (get_name == NULL) {
         return NULL;
     }
@@ -1060,7 +959,7 @@ NUVEC *GizmoGetPos(GIZMOSYS_s *, GIZMO_s *gizmo) {
 }
 
 i32 GizmoGetGizmosUsingSpecial(GIZMOSYS *gizmo_sys, void *world, GIZMO **result, i32 result_capacity, char *name) {
-    if (gizmo_sys == NULL || gizmotypes == NULL || result == NULL || gizmotypes->count <= 0 || result_capacity <= 0) {
+    if (gizmo_sys == NULL || gizmotypes == NULL || result == NULL) {
         return 0;
     }
 
@@ -1089,11 +988,11 @@ i32 GizmoGetGuid(GIZMOSYS_s *, GIZMO_s *) {
 i32 GizmoSysWriteInfo(GIZMOSYS_s *gizmo_sys, char *path, nugscn_s *scene) {
     nuhspecial_s special;
     GIZMO gizmo;
+    char backup[256];
     if (gizmotypes == NULL) {
         return 0;
     }
     if (NuFileExists(path)) {
-        char backup[256];
         sprintf(backup, "%s.bak", path);
         NuFileCopy(backup, path);
     }

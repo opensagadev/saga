@@ -82,15 +82,9 @@ struct NuNetEmuSegment {
 // The retained emulator uses this sixteen-bit unsigned conversion closure.
 
 static i32 cbSortSeg(void const *left, void const *right) {
-    u16 right_size = static_cast<NuNetEmuSegment const *>(right)->size;
-    u16 left_size = static_cast<NuNetEmuSegment const *>(left)->size;
-    if (left_size < right_size) {
-        return 1;
-    }
-    if (left_size > right_size) {
-        return -1;
-    }
-    return 0;
+    NuNetEmuSegment const *left_segment = static_cast<NuNetEmuSegment const *>(left);
+    NuNetEmuSegment const *right_segment = static_cast<NuNetEmuSegment const *>(right);
+    return left_segment->size > right_segment->size ? -1 : left_segment->size < right_segment->size;
 }
 
 void NuNetEmu::PackStats::Draw(float x, float y, float width, float height, NetSmallStats::eInfo info) const {

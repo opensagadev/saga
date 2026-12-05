@@ -63,6 +63,14 @@
 #include <limits.h>
 #include "legoapi/lib/camera.h"
 
+i32 disable_narrow_socks = 0;
+PLAYPLANE_s PlayPlane[6] = {};
+i32 (*GameCam_ObjLookingWithLeftStick)(GameObject_s *object) = nullptr;
+i32 LookAtBoth = 0;
+NUCAMERA *pNuCam = NULL;
+i32 LEGOCAMMODE_DOORCUT = -1;
+i32 LEGOCAMMODE_OBSTACLE = -1;
+
 struct GAMECAMERA_s;
 
 static inline void MakePlayCorner(GAMECAMERA_s *camera, NUVEC *ray, NUVEC *near_corner, NUVEC *far_corner) {
@@ -99,7 +107,7 @@ static inline i32 NarrowSockPositionAllowed(GameObject_s *object, SOCKSYS *syste
     if (NarrowSockException != NULL) {
         for (NARROWSOCKEXCEPTION *exception = NarrowSockException; exception->level_name != NULL; ++exception) {
             if (exception->level_index == -1 || exception->level_index != level_index ||
-                exception->sock_index != object->sock_position.location.sock)
+                object->sock_position.location.sock != exception->sock_index)
                 continue;
             if (object->sock_position.distance >= exception->start_distance &&
                 object->sock_position.distance <= exception->end_distance)
@@ -134,12 +142,8 @@ void GameCam_UpdateLookRot(GAMECAMERA_s *camera) {
     if (MiniCutCam == 0) {
         if (Player[0] != NULL && static_cast<i8>(Player[0]->apiobj.flags_low) < 0 &&
             Player[0]->pad_gamepad->pad != NULL) {
-            i32 look_source;
-            if (GameCam_ObjLookingWithLeftStick == NULL)
-                goto player0_right_look;
-            look_source = GameCam_ObjLookingWithLeftStick(Player[0]);
-            if (look_source != 1 && look_source != 2)
-                goto player0_look_done;
+            const i32 look_source =
+                GameCam_ObjLookingWithLeftStick != NULL ? GameCam_ObjLookingWithLeftStick(Player[0]) : 1;
             if (look_source == 2) {
                 f32 horizontal = 0.0f, vertical = 0.0f;
                 if (Player[0]->pad_gamepad->input_mode == 1) {
@@ -163,25 +167,20 @@ void GameCam_UpdateLookRot(GAMECAMERA_s *camera) {
                 }
                 camera->field_0x204 += vertical;
                 camera->field_0x208 += horizontal;
+                contributing_players += 1.0f;
             } else if (look_source == 1) {
-            player0_right_look:
                 nupad_s *pad = Player[0]->pad_gamepad->pad;
                 f32 horizontal = static_cast<f32>(static_cast<u32>(pad->analog_right_x));
                 f32 vertical = static_cast<f32>(static_cast<u32>(pad->analog_right_y));
                 camera->field_0x208 += (horizontal - 127.5f) * (1.0f / 127.5f) * look_yaw;
                 camera->field_0x204 += (vertical - 127.5f) * (1.0f / 127.5f) * look_pitch;
+                contributing_players += 1.0f;
             }
-            contributing_players += 1.0f;
-        player0_look_done:;
         }
         if (Player[1] != NULL && static_cast<i8>(Player[1]->apiobj.flags_low) < 0 &&
             Player[1]->pad_gamepad->pad != NULL) {
-            i32 look_source;
-            if (GameCam_ObjLookingWithLeftStick == NULL)
-                goto player1_right_look;
-            look_source = GameCam_ObjLookingWithLeftStick(Player[1]);
-            if (look_source != 1 && look_source != 2)
-                goto player1_look_done;
+            const i32 look_source =
+                GameCam_ObjLookingWithLeftStick != NULL ? GameCam_ObjLookingWithLeftStick(Player[1]) : 1;
             if (look_source == 2) {
                 f32 horizontal = 0.0f, vertical = 0.0f;
                 if (Player[1]->pad_gamepad->input_mode == 1) {
@@ -205,16 +204,15 @@ void GameCam_UpdateLookRot(GAMECAMERA_s *camera) {
                 }
                 camera->field_0x208 += horizontal;
                 camera->field_0x204 += vertical;
+                contributing_players += 1.0f;
             } else if (look_source == 1) {
-            player1_right_look:
                 nupad_s *pad = Player[1]->pad_gamepad->pad;
                 f32 horizontal = static_cast<f32>(static_cast<u32>(pad->analog_right_x));
                 f32 vertical = static_cast<f32>(static_cast<u32>(pad->analog_right_y));
-                camera->field_0x204 += (vertical - 127.5f) * (1.0f / 127.5f) * look_pitch;
                 camera->field_0x208 += (horizontal - 127.5f) * (1.0f / 127.5f) * look_yaw;
+                camera->field_0x204 += (vertical - 127.5f) * (1.0f / 127.5f) * look_pitch;
+                contributing_players += 1.0f;
             }
-            contributing_players += 1.0f;
-        player1_look_done:;
         }
     }
     if (contributing_players > 1.0f) {
@@ -355,13 +353,13 @@ void SetCameraMatrices() {
     NuRndrSetSpecularLightPS(NULL, NULL);
 
     NUMTX effect_matrix;
-    NUVEC scale = {1.0f, 1.0f, 1.0f};
+    NUVEC scale = {0.5f, 0.5f, 0.5f};
     NuMtxInvR(&effect_matrix, &global_camera.mtx);
     NuMtxScale(&effect_matrix, &scale);
-    effect_matrix.m30 = 1.0f;
-    effect_matrix.m31 = 1.0f;
-    effect_matrix.m33 = 1.0f;
+    effect_matrix.m30 = 0.5f;
+    effect_matrix.m31 = 0.5f;
     effect_matrix.m32 = 0.0f;
+    effect_matrix.m33 = 1.0f;
     effect_matrix.m23 = 0.0f;
     effect_matrix.m13 = 0.0f;
     effect_matrix.m03 = 0.0f;
@@ -378,7 +376,7 @@ void CentreTwoPlayerCamera(nuvec_s *center, nuvec_s *player_a, nuvec_s *player_b
 }
 
 void NarrowSockExceptions_Init(NARROWSOCKEXCEPTION *exceptions) {
-    i32 level_index __attribute__((aligned(16)));
+    i32 level_index;
     if (exceptions == NULL)
         return;
     NarrowSockException = exceptions;

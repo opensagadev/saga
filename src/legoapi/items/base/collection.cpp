@@ -125,11 +125,14 @@ i32 COLLECTION_COMPLETIONCOUNT = 0;
 
 f32 COLLECTION_DX = 0.15f;
 f32 COLLECTION_DY = -0.2f;
+
+f32 COLLECTION_DEFAULTSCALE = 0.6f;
+
 f32 COLLECTION_ICONSIZE = 0.16f;
-i32 LEGOOBJ_ICON_FRAME_NEUTRAL = -1;
-i32 LEGOOBJ_ICON_FRAME_BLUE = -1;
-i32 LEGOOBJ_ICON_FRAME_GREEN = -1;
+f32 COLLECTION_Y_HUB = -0.3f;
+f32 COLLECTION_Y_STATUS = -0.3f;
 nuhspecial_s *collection_draw_hspecial;
+u8 collection_draw_hspecial_spin;
 i32 (*collection_draw_IsValidFn)(COLLECTION_s *, i32);
 void (*Collection_GetSelectingPlayerIDsFn)(i16 *);
 
@@ -158,7 +161,6 @@ struct nuhspecial_s;
 
 struct EDCREATURE_s;
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
 
 extern AIACTIONDEF api_aiactiondefs[55];
 extern AICONDITIONDEF api_aiconditiondefs[50];
@@ -181,12 +183,9 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 struct nufpar_s;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -244,27 +243,11 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
         STUBBED();
@@ -282,72 +265,19 @@ extern "C" {
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
     extern "C++" FadeSystem FadeSys;
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -364,24 +294,6 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
 
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
 // The original caller appears to treat this u16-returning function as i32;
 // correcting this declaration lowers its match.
 
@@ -389,22 +301,18 @@ extern "C" {
 // reserves each level's fixed-size gameplay systems.
 
 i32 InCollectList_Index(i32 id, COLLECTID *list, i32 count) {
-    i32 i;
-    COLLECTID *p;
-
     TempCollectID = NULL;
 
     if (list == NULL) {
         list = CollectList;
         count = CollectCount;
-        if (list == NULL)
-            return id;
     }
+    if (list == NULL)
+        return id;
 
-    p = list;
-    for (i = 0; i < count; i++, p++) {
-        if (p->id == id) {
-            TempCollectID = p;
+    for (i32 i = 0; i < count; i++, list++) {
+        if (list->id == id) {
+            TempCollectID = list;
             return i;
         }
     }
@@ -422,7 +330,6 @@ void Collection_Configure(char *file, VARIPTR *bufferStart, VARIPTR *bufferEnd) 
     bufferStart->void_ptr = collect;
     COLLECTION_COMPLETIONCOUNT = 0;
     while (NuFParGetLine(fp) != 0) {
-    read_word:
         if (NuFParGetWord(fp) != 0 && NuStrICmp(fp->word_buf, "collect") == 0 && NuFParGetWord(fp) != 0) {
             const i16 id = CharIDFromName(fp->word_buf);
             LOG_DEBUG("Collection_Configure: Found collect id %s -> %d", fp->word_buf, id);
@@ -476,23 +383,20 @@ void Collection_Configure(char *file, VARIPTR *bufferStart, VARIPTR *bufferEnd) 
                     NuStrUpr(code, code);
                 }
             }
-            if ((collect->type == 0 ? collect->can_buy != 0 : collect->type != 8) && collect->type != 7) {
+            if ((collect->type == 0 && collect->can_buy != 0) ||
+                (collect->type != 0 && collect->type != 7 && collect->type != 8)) {
                 collect->field5_0x9 = 1;
                 ++COLLECTION_COMPLETIONCOUNT;
             }
             ++CollectCount;
-            const i32 next_line = NuFParGetLine(fp);
             ++collect;
-            if (next_line == 0)
-                break;
-            goto read_word;
         }
     }
     NuFParDestroy(fp);
-    if (CollectCount < 1)
-        CollectList = NULL;
-    else
+    if (CollectCount > 0)
         bufferStart->void_ptr = collect;
+    else
+        CollectList = NULL;
 }
 
 void Collection_CreateMaster(char *file, i16 *idlist, COLLECTION_s *collection, i32 param4, float param5) {
@@ -562,13 +466,10 @@ void Collection_CreateCustom(char *name, i16 *id_list, COLLECTION_s *collection,
 }
 
 void Collection_GetPos(COLLECTION_s *collection, i32 id, float *x, float *y) {
-    COLLECTID *list = collection->list;
-
     for (i32 i = 0; i < collection->count_y; i++) {
-        if (list[i].id == id) {
-            float *f = (float *)&list[i].cheat_code[8];
-            *x = f[0];
-            *y = f[1];
+        if (collection->list[i].id == id) {
+            *x = collection->list[i].grid_x;
+            *y = collection->list[i].grid_y;
             return;
         }
     }
@@ -603,39 +504,41 @@ COLLECTID *CollectIDUnlocked(i32 id) {
                         unlocked = 1;
                     break;
                 case 7:
-                    unlocked = Game_100PercentComplete();
+                    if (Game_100PercentComplete())
+                        unlocked = 1;
                     break;
                 case 4:
                     unlocked = AllMiniKitsDone(Game_AreaSave);
                     break;
                 case 8:
-                    unlocked = Store_IsPackUnlocked(static_cast<i8>(entry->field2_0x3));
+                    if (Store_IsPackUnlocked(static_cast<i8>(entry->field2_0x3)))
+                        unlocked = 1;
                     break;
             }
         }
-        if (unlocked != 0)
-            return &CollectList[index];
     }
+    if (unlocked != 0)
+        return &CollectList[index];
     return NULL;
 }
 
 i32 Collection_Got(i32 id) {
+    i32 got = 0;
+
     if (InCollectList_Index(id, NULL, 0) == -1) {
-        return 0;
+        return got;
     }
 
     i32 area = AreaFromMiniKitID(id);
     if (area != -1) {
-        if (Game_AreaSave == NULL) {
-            return 0;
+        if (Game_AreaSave != NULL) {
+            got = Game_AreaSave[area].minikit_complete >= SAVE_COMPLETE ? 2 : 0;
         }
-        return Game_AreaSave[area].minikit_complete >= SAVE_COMPLETE ? 2 : 0;
+    } else if (Game_CharacterSave == NULL || (Game_CharacterSave[id] & SAVE_CHARACTER_AVAILABLE) != 0) {
+        got = 1;
     }
 
-    if (Game_CharacterSave != NULL && (Game_CharacterSave[id] & SAVE_CHARACTER_AVAILABLE) == 0) {
-        return 0;
-    }
-    return 1;
+    return got;
 }
 
 static inline f32 Collection_SelectedOpacity(void) {
@@ -663,7 +566,7 @@ void Collection_Draw(COLLECTION_s *collection, float x, float y, float scale, AP
     i32 rows = count / columns;
     if (count - rows * columns != 0)
         rows++;
-    if (Game_OptionsSave != NULL && Game_OptionsSave->field11_0xb != 0) {
+    if (Game_OptionsSave != NULL && Game_OptionsSave->widescreen != 0) {
         dx *= 0.75f;
         size *= 0.875f;
     }
@@ -677,10 +580,12 @@ void Collection_Draw(COLLECTION_s *collection, float x, float y, float scale, AP
             for (i32 row = 0; row < rows; ++row)
                 for (i32 col = 0; col < columns; ++col) {
                     const i32 index = row * columns + col;
-                    if ((found != 2) && index < count &&
-                        (collection->list[index].id == ids[0] || collection->list[index].id == ids[1])) {
-                        selected_x[found] = col;
-                        selected_y[found++] = row;
+                    if ((found != 2)) {
+                        if (index < count &&
+                            (collection->list[index].id == ids[0] || collection->list[index].id == ids[1])) {
+                            selected_x[found] = col;
+                            selected_y[found++] = row;
+                        }
                     }
                 }
         }
@@ -698,9 +603,9 @@ void Collection_Draw(COLLECTION_s *collection, float x, float y, float scale, AP
             if (index >= count)
                 continue;
             COLLECTID *list = collection->list;
+            i32 id = list[index].id;
             list[index].grid_x = px;
             list[index].grid_y = py;
-            i32 id = list[index].id;
             if (alpha <= 0.0f)
                 continue;
             i32 frame = LEGOOBJ_ICON_FRAME_NEUTRAL;
@@ -753,9 +658,13 @@ i32 Collection_GotAnyOfType(i32 type, u32 flags) {
         return 0;
     for (i32 i = 0; i < CollectCount; ++i) {
         i32 id = CollectList[i].id;
-        if ((type == -1 || (signed char)GCDataList[id].field275_0x116 == type) &&
-            (flags == 0 || (CDataList[id].model_flags & flags) == flags) && Collection_Got(id))
-            return 1;
+        if (type != -1 && (signed char)GCDataList[id].uses_weapon_action != type)
+            continue;
+        if (flags != 0 && (CDataList[id].model_flags & flags) != flags)
+            continue;
+        if (Collection_Got(id) == 0)
+            continue;
+        return 1;
     }
     return 0;
 }
@@ -772,17 +681,12 @@ i32 AddToCollection(i32 id) {
 }
 
 void CollectAllCharacters(i32 only_story) {
-    if (CollectCount <= 0)
-        return;
-
-    if (only_story == 0) {
-        for (i32 i = 0; i < CollectCount; ++i) {
-            if (CollectList[i].type != 8)
-                AddToCollection(CollectList[i].id);
-        }
-    } else {
-        for (i32 i = 0; i < CollectCount; ++i) {
+    for (i32 i = 0; i < CollectCount; ++i) {
+        if (only_story != 0) {
             if (CollectList[i].type == 1)
+                AddToCollection(CollectList[i].id);
+        } else {
+            if (CollectList[i].type != 8)
                 AddToCollection(CollectList[i].id);
         }
     }
@@ -828,10 +732,9 @@ i32 Collection_GetIDList(COLLECTION_s *collection, u32 model_flag_mask, u32 requ
 
 i32 GameAudio_GetPlrSfxBits(void *object_ptr) {
     APIOBJECT *object = static_cast<APIOBJECT *>(object_ptr);
-    i32 sfx_bits = 0;
-    if (object != NULL && static_cast<i8>(object->flags_low) < 0) {
-        sfx_bits = 1 << object->field_0x27c;
+    if (object != NULL && object->is_player) {
+        return 1 << object->field_0x27c;
     }
-    return sfx_bits;
+    return 0;
 }
 

@@ -9,11 +9,6 @@
 #include "nu2api/nu3d/nucamera.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 
-i32 PS2_VCNTR_X = 640;
-i32 PS2_VCNTR_Y = 360;
-i32 PS2_VREZ_W = 640;
-i32 PS2_VREZ_H = 224;
-
 void NuPs2GetViewport(NUVIEWPORT *vp) {
     vp->x = (i32)(((f32)PS2_VCNTR_X - (f32)nurndr_pixel_width * 0.5f) * 16.0f);
     vp->y = (i32)(((f32)PS2_VCNTR_Y - (f32)nurndr_pixel_height * 0.5f) * 16.0f);

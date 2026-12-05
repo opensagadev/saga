@@ -39,34 +39,35 @@
 #include "legoapi/gizmo/object/gizmoblowups.h"
 
 static i32 snaphack[2];
-static i32 snaphacktimer[2];
+static f32 snaphacktimer[2];
 
 SPEEDERCHASEANETPACKET_s *speederchasea_netpacket;
 
-u8 troopercannons_beenReset = 0;
-i32 players_going_forward = 1;
+i32 set_speedermode = 0;
 
-f32 zoom_ahead_extra = 3.0f;
-f32 zoom_ahead_extra_time = 5.0f;
-f32 speeder_level_height_lerpf = 5.0f;
-f32 speeder_level_height = 1.0f;
+i32 players_going_forward = 1;
+f32 speeder_ahead_time = 15.0f;
+f32 speeder_midrange_time = 10.0f;
+f32 speeder_kill_dist = 75.0f;
+f32 speeder_dist_ahead = 5.0f;
+f32 speeder_shootrate = 1.0f;
+f32 speederfirerange = -1.0f;
 SPEEDERCHASEVALUES speedervals[4] = {
     {9.0f, -3.0f, 1.5f, 5.0f, 10.0f, 0.5f, 5.0f},
     {-3.0f, -3.0f, 1.5f, 5.0f, 5.0f, 0.3f, 5.0f},
     {-3.0f, -3.0f, 1.5f, 5.0f, 2.0f, 0.3f, 5.0f},
     {4.0f, -3.0f, 1.5f, 5.0f, 10.0f, 0.5f, 5.0f},
 };
-f32 speederfirerange = -1.0f;
-f32 speeder_shootrate = 1.0f;
-f32 speeder_kill_dist = 75.0f;
-f32 speeder_midrange_time = 10.0f;
-f32 speeder_ahead_time = 15.0f;
+f32 speeder_level_height = 1.0f;
+f32 speeder_level_height_lerpf = 5.0f;
+f32 zoom_ahead_extra_time = 5.0f;
+f32 zoom_ahead_extra = 3.0f;
+
+i32 players_cannot_exit_speeder;
 f32 speeder_mode_ahead_timer;
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 
-i32 objopponent_ignoreaiopponent;
-i32 test_ai_combo = 1;
-i32 CanPunchGirls = 1;
+extern i32 test_ai_combo;
 extern i16 id_STORMTROOPER;
 
 f32 getPodRoll(i32 index) {
@@ -101,7 +102,7 @@ void SpeederChaseA_Init(WORLDINFO_s *world) {
 
     snaphack[1] = 0;
     snaphack[0] = 0;
-    snaphacktimer[1] = 0;
+    snaphacktimer[1] = 0.0f;
     reinterpret_cast<u8 *>(LevSfxFlag)[0] = 0;
     reinterpret_cast<u8 *>(LevSfxFlag)[1] = 0;
     reinterpret_cast<u8 *>(LevSfxFlag)[2] = 0;
@@ -111,7 +112,7 @@ void SpeederChaseA_Init(WORLDINFO_s *world) {
     reinterpret_cast<u8 *>(LevSfxFlag)[6] = 0;
     reinterpret_cast<u8 *>(LevSfxFlag)[7] = 0;
     reinterpret_cast<u8 *>(LevSfxFlag)[8] = 0;
-    snaphacktimer[0] = 0;
+    snaphacktimer[0] = 0.0f;
 
     GIZOBSTACLE_s *obstacle = GizObstacle_FindByName(world->giz_obstacle_sys, "RAISEPLAT");
     if (obstacle != NULL) {
@@ -175,19 +176,19 @@ void SpeederChaseA_Update(WORLDINFO_s *world) {
     const i16 bike_id = id_SPEEDERBIKE;
     if (disable_narrow_socks != 0) {
         if (Player[0] != NULL) {
-            Player[0]->field_0xf03 &= ~1;
+            Player[0]->ignore_last_safe_path_pos = 0;
         }
         if (Player[1] != NULL) {
-            Player[1]->field_0xf03 &= ~1;
+            Player[1]->ignore_last_safe_path_pos = 0;
         }
     } else {
         for (i32 i = 0; i < 2; ++i) {
             GameObject_s *object = Player[i];
             if (object != NULL && current_world->current_level == chase_level && object->id == bike_id &&
                 object->field_0xcc0 != NULL && object->field_0xcc0->apiobj.player_controlled) {
-                object->field_0xf03 |= 1;
+                object->ignore_last_safe_path_pos = 1;
             } else if (object != NULL) {
-                object->field_0xf03 &= ~1;
+                object->ignore_last_safe_path_pos = 0;
             }
         }
     }
@@ -195,13 +196,12 @@ void SpeederChaseA_Update(WORLDINFO_s *world) {
     players_going_forward = 1;
     for (i32 i = 0; i < 2; ++i) {
         GameObject_s *object = Player[i];
-        if (!(object != NULL && static_cast<i8>(object->apiobj.flags_low) < 0 &&
-              (object->apiobj.field_0x1f4 & 0x40000) == 0 &&
-              (GoingForwardsAlongNarrowSock(object) == 0 || Player[i]->field_0x7a5 == 0x2a))) {
-            continue;
+        if (object != NULL && object->apiobj.player_controlled && (object->apiobj.field_0x1f4 & 0x40000) == 0) {
+            if ((!GoingForwardsAlongNarrowSock(object) || Player[i]->field_0x7a5 == 0x2a)) {
+                players_going_forward = 0;
+                break;
+            }
         }
-        players_going_forward = 0;
-        break;
     }
 
     u8 *sound_flags = reinterpret_cast<u8 *>(LevSfxFlag);
@@ -300,9 +300,9 @@ i32 Action_SpeederBeingChased(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_
         processor->action_data_2 = object->current_hp;
         speeder_hitpoints_lost = 0;
         speeder_mode_ahead_timer = 0.0f;
-    } else if (processor->action_data_1 > 4) {
-        processor->action_data_1 = 0;
     }
+    if (processor->action_data_1 > 4)
+        processor->action_data_1 = 0;
     const f32 base_speed = object->apiobj.character_data->game_character->run_speed;
     f32 distance = 0.0f;
     f32 error = 0.0f;
@@ -365,13 +365,13 @@ i32 Action_SpeederBeingChased(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_
         seek = speedervals[processor->action_data_1].ahead_seek;
     }
     object->run_speed_override = SeekValF(object->run_speed_override, speed * base_speed, seek);
-    if (processor->speeder_ahead_latched != 0)
+    if (processor->action_data_3 != NULL)
         speeder_mode_ahead_timer += elapsed;
     else if (distance > 0.0f)
-        processor->speeder_ahead_latched = 1;
+        processor->action_data_3 = reinterpret_cast<void *>(1);
     else
         processor->action_timer = 0.0f;
-    if (processor->action_data_1 == 1 || processor->speeder_ahead_latched == 0)
+    if (processor->action_data_1 == 1 || processor->action_data_3 == NULL)
         object->movement_spline_offset.y =
             SeekValF(object->movement_spline_offset.y, speeder_level_height, speeder_level_height_lerpf);
     else
@@ -437,7 +437,7 @@ i32 Action_SpeederBeingChased(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_
             } else if (processor->action_timer < 0.0f) {
                 processor->action_timer = 0.0f;
             press_jump:
-                object->pad_gamepad->buttons_down_08 |= GAMEPAD_JUMP;
+                object->pad_gamepad->buttons_pressed |= GAMEPAD_JUMP;
             }
             break;
         case 2:
@@ -463,7 +463,7 @@ i32 Action_SpeederBeingChased(AISYS_s *, AISCRIPTPROCESS_s *processor, AIPACKET_
                     const f32 random = NuRandFloat();
                     processor->action_timer = shoot_interval * 0.5f + random * speeder_shootrate;
                     if (can_fire != 0)
-                        object->pad_gamepad->buttons_down_08 |= GAMEPAD_ACTION;
+                        object->pad_gamepad->buttons_pressed |= GAMEPAD_ACTION;
                 }
             }
             break;

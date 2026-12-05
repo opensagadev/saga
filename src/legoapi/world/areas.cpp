@@ -52,19 +52,33 @@
 #include "nu2api/nusound/nusound.h"
 #include "legoapi/world/world.h"
 
-i32 openlevels = 0;
-
-#if defined(__i386__) && defined(__SSE__)
-#include <xmmintrin.h>
-#endif
-#if defined(__i386__) && defined(__SSE2__)
-#include <emmintrin.h>
-#endif
-
-struct APICHARACTERMODELLIST_s;
-
 AREADATA *ADataList = NULL;
+AREADATA *LastAData = NULL;
+i32 NewAData;
+i32 AREACOUNT = 0;
+AREADATA *HUB_ADATA = NULL;
+i32 last_area = 0;
+i32 reset_area = 0;
+i32 VehicleArea = 0;
+i32 BonusArea = 0;
+AREA_GLOBALS AreaGlobals = {};
+i16 Area_PlayerIDList[9];
+i32 Area_PlayerModelCount = 0;
+i16 Area_PlayerModelList[18];
+i32 Area_StoryModelCount = 0;
+i32 Area_FreePlayModelCount = 0;
+i16 Area_FreePlayModelList[98] = {0};
+i32 Area_MissionModelCount = 0;
+APICHARACTERMODELLIST_s Area_MissionModelList[49] = {0};
+LEVELLOAD_s LevelLoad[12];
+i32 LevelLoadCount = 0;
+AREASAVE_s *Game_AreaSave = NULL;
+APICHARACTERMODELLIST_s *CurrentCList = NULL;
+APICHARACTERMODELLIST_s *CurrentStoryCList = NULL;
 
+
+
+i32 Area = -1;
 i32 AREA_DEFAULTBONUSTIMETRIALTIME = 300;
 i32 AREA_DEFAULTCHALLENGETIME = 600;
 
@@ -309,10 +323,7 @@ void Areas_ConfigureResidents(VARIPTR *buffer, VARIPTR *) {
                 continue;
             }
             i32 character_id = CharIDFromName(parser->word_buf);
-            if (character_id == -1) {
-                continue;
-            }
-            if (NuFParGetWord(parser) == 0) {
+            if (character_id == -1 || NuFParGetWord(parser) == 0) {
                 continue;
             }
             if (NuStrICmp(parser->word_buf, "resident") != 0) {
@@ -366,7 +377,7 @@ struct LEVELDATA_s *Area_FindStatusLevel(AREADATA *area, i32 *indexDest) {
         *indexDest = -1;
     }
 
-    if (area == NULL || area->level_count == 0) {
+    if (area == NULL) {
         return NULL;
     }
 
@@ -391,17 +402,9 @@ LEVELDATA *Area_FindNextPlayLevel(i32 levelIdx) {
 
     if (areaIdx != -1) {
         AREADATA *area = &ADataList[areaIdx];
-        if (areaLevelIdx < area->level_count - 1) {
-            LEVELDATA *result = &LDataList[area->levels[areaLevelIdx]];
-            if ((result->flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) == 0) {
-                return result;
-            }
-            while (areaLevelIdx != area->level_count - 2) {
-                result = &LDataList[area->levels[areaLevelIdx + 1]];
-                ++areaLevelIdx;
-                if ((result->flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) == 0) {
-                    return result;
-                }
+        for (i32 i = areaLevelIdx; i < area->level_count - 1; i++) {
+            if ((LDataList[area->levels[i]].flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) == 0) {
+                return &LDataList[area->levels[i]];
             }
         }
     }
@@ -566,7 +569,7 @@ void SuperCounters_ResetProcessed(WORLDINFO_s *world) {
 }
 
 void Area_Configure(i32 area, i32 param, EXTRAMODEL *models, i16 *s) {
-    i16 mission_characters[64];
+    i32 i;
     Area_PlayerModelCount = 0;
     Area_StoryModelCount = 0;
     Area_PlayerModelList[0] = -1;
@@ -587,11 +590,11 @@ void Area_Configure(i32 area, i32 param, EXTRAMODEL *models, i16 *s) {
     AreaMusic = area_music;
 
     if (Mission_Active(MissionSys) != NULL && MissionSys->character_count != 0) {
-
+        i16 mission_characters[64];
         memmove(mission_characters, MissionSys->character_ids, MissionSys->character_count * sizeof(i16));
         u8 count = MissionSys->character_count;
         if (count > 2) {
-            for (i32 swap = 0; swap < count * 3; ++swap) {
+            for (i = 0; i < count * 3; ++i) {
                 const i32 first = qrand() / (0xffff / MissionSys->character_count + 1);
                 const i32 second =
                     (qrand() / (0xffff / (MissionSys->character_count - 1) + 1) + first) % MissionSys->character_count;
@@ -602,11 +605,11 @@ void Area_Configure(i32 area, i32 param, EXTRAMODEL *models, i16 *s) {
             count = MissionSys->character_count;
         }
         APICHARACTERMODELLIST_s *player_models = reinterpret_cast<APICHARACTERMODELLIST_s *>(Area_PlayerModelList);
-        for (i32 index = 0; index < count; ++index) {
+        for (i = 0; i < count; ++i) {
             if (Area_MissionModelCount < 0x30)
-                Area_MissionModelList[Area_MissionModelCount++] = {mission_characters[index], 1};
+                Area_MissionModelList[Area_MissionModelCount++] = {mission_characters[i], 1};
             if (Area_PlayerModelCount < 8)
-                player_models[Area_PlayerModelCount++] = {mission_characters[index], 1};
+                player_models[Area_PlayerModelCount++] = {mission_characters[i], 1};
         }
         if (Area_MissionModelCount < 0x30)
             Area_MissionModelList[Area_MissionModelCount++] = {MissionSys->mission->find_char, 1};
@@ -649,7 +652,7 @@ void Area_Configure(i32 area, i32 param, EXTRAMODEL *models, i16 *s) {
     SUPERCOUNTER counters[10];
     SUPERCOUNTER *counter = NULL;
     i32 counter_count = 0;
-    bool in_counter = false;
+    i32 in_counter = 0;
     while (NuFParGetLine(fp) != 0) {
         NuFParGetWord(fp);
         if (fp->word_buf[0] != '\0') {
@@ -657,10 +660,10 @@ void Area_Configure(i32 area, i32 param, EXTRAMODEL *models, i16 *s) {
                 if (NuStrICmp(fp->word_buf, "supercounter_end") == 0) {
                     if (counter->pickup_count != 0) {
                         ++counter_count;
-                        in_counter = false;
+                        in_counter = 0;
                     }
                 } else if (NuStrICmp(fp->word_buf, "pickup") == 0) {
-                    if (counter->pickup_count >= 10 || NuFParGetWord(fp) == 0 || NuStrLen(fp->word_buf) > 7)
+                    if (NuFParGetWord(fp) == 0 || NuStrLen(fp->word_buf) > 7)
                         continue;
                     NuStrCpy(counter->pickups[counter->pickup_count].name, fp->word_buf);
                     counter->pickups[counter->pickup_count].level_index = -1;
@@ -668,22 +671,17 @@ void Area_Configure(i32 area, i32 param, EXTRAMODEL *models, i16 *s) {
                     counter->pickups[counter->pickup_count].use_special = 1;
                     while (NuFParGetWord(fp) != 0) {
                         if (NuStrICmp(fp->word_buf, "in_level") == 0) {
-                            i32 level_index;
-                            if (NuFParGetWord(fp) != 0 && Level_FindByName(fp->word_buf, &level_index) != NULL)
-                                counter->pickups[counter->pickup_count].level_index = static_cast<i16>(level_index);
+                            if (NuFParGetWord(fp) != 0 && Level_FindByName(fp->word_buf, &i) != NULL)
+                                counter->pickups[counter->pickup_count].level_index = static_cast<i16>(i);
                         } else if (NuStrICmp(fp->word_buf, "draw_at_gizmo") == 0) {
-                            if (NuFParGetWord(fp) != 0) {
-                                if (NuStrLen(fp->word_buf) < 16) {
-                                    NuStrCpy(counter->pickups[counter->pickup_count].position_name, fp->word_buf);
-                                    counter->pickups[counter->pickup_count].use_special = 0;
-                                }
+                            if (NuFParGetWord(fp) != 0 && NuStrLen(fp->word_buf) < 16) {
+                                NuStrCpy(counter->pickups[counter->pickup_count].position_name, fp->word_buf);
+                                counter->pickups[counter->pickup_count].use_special = 0;
                             }
                         } else if (NuStrICmp(fp->word_buf, "draw_at_obj") == 0) {
-                            if (NuFParGetWord(fp) != 0) {
-                                if (NuStrLen(fp->word_buf) < 16) {
-                                    NuStrCpy(counter->pickups[counter->pickup_count].position_name, fp->word_buf);
-                                    counter->pickups[counter->pickup_count].use_special = 1;
-                                }
+                            if (NuFParGetWord(fp) != 0 && NuStrLen(fp->word_buf) < 16) {
+                                NuStrCpy(counter->pickups[counter->pickup_count].position_name, fp->word_buf);
+                                counter->pickups[counter->pickup_count].use_special = 1;
                             }
                         }
                     }
@@ -700,11 +698,12 @@ void Area_Configure(i32 area, i32 param, EXTRAMODEL *models, i16 *s) {
                 if (NuStrICmp(fp->word_buf, "supercounter_start") == 0) {
                     if (counter_count < 10) {
                         counter = &counters[counter_count];
-                        // Runtime pointer fields must not inherit uninitialized stack
-                        // bytes when these definitions are copied into the arena.
-                        memset(counter, 0, sizeof(*counter));
-                        counter->red = counter->green = counter->blue = 0xff;
-                        in_counter = true;
+                        counter->pickup_count = 0;
+                        counter->processed_flags &= ~1;
+                        counter->red = 0xff;
+                        counter->green = 0xff;
+                        counter->blue = 0xff;
+                        in_counter = 1;
                     }
                     continue;
                 }
@@ -736,17 +735,20 @@ void Area_Configure(i32 area, i32 param, EXTRAMODEL *models, i16 *s) {
                 if (NuStrICmp(fp->word_buf, "streaming") == 0) {
                     if (LevelLoadCount >= 12 || NuFParGetWord(fp) == 0)
                         continue;
-                    bool story_token = false;
+                    i32 story_token = 0;
                     if (NuStrICmp(fp->word_buf, "story_only") == 0) {
-                        LevelLoad[LevelLoadCount].flags = (LevelLoad[LevelLoadCount].flags & ~2) | 1;
+                        LevelLoad[LevelLoadCount].story = 1;
+                        LevelLoad[LevelLoadCount].freeplay = 0;
                         story_token = NuFParGetWord(fp) != 0;
                     }
                     if (NuStrICmp(fp->word_buf, "freeplay_only") != 0) {
                         // The reference applies both bits after a lone story_only
                         // token; retain that sequential token-processing behavior.
-                        LevelLoad[LevelLoadCount].flags |= 3;
+                        LevelLoad[LevelLoadCount].story = 1;
+                        LevelLoad[LevelLoadCount].freeplay = 1;
                     } else {
-                        LevelLoad[LevelLoadCount].flags = (LevelLoad[LevelLoadCount].flags & ~1) | 2;
+                        LevelLoad[LevelLoadCount].story = 0;
+                        LevelLoad[LevelLoadCount].freeplay = 1;
                         if (NuFParGetWord(fp) == 0 && !story_token)
                             continue;
                     }
@@ -754,12 +756,10 @@ void Area_Configure(i32 area, i32 param, EXTRAMODEL *models, i16 *s) {
                     Level_FindByName(fp->word_buf, &level_index);
                     if (level_index == -1 || LDataList[level_index].area_index != area)
                         continue;
-                    i32 existing;
-                    for (existing = 0; existing < LevelLoadCount; ++existing) {
-                        if (LevelLoad[existing].level == level_index)
-                            break;
-                    }
-                    if (existing != LevelLoadCount)
+                    i = 0;
+                    while (i < LevelLoadCount && LevelLoad[i].level != level_index)
+                        ++i;
+                    if (i != LevelLoadCount)
                         continue;
                     LevelLoad[LevelLoadCount].level = static_cast<i16>(level_index);
                     if (NuFParGetWord(fp) == 0)
@@ -786,8 +786,8 @@ void Area_Configure(i32 area, i32 param, EXTRAMODEL *models, i16 *s) {
                         const i32 quiet = music_man.GetTrackHandle(TRACK_CLASS_QUIET, fp->word_buf);
                         const i32 action = music_man.GetTrackHandle(TRACK_CLASS_ACTION, fp->word_buf);
                         const i32 silence = music_man.GetTrackHandle(TRACK_CLASS_NOMUSIC, fp->word_buf);
-                        for (i32 index = 0; index < area_data->level_count; ++index) {
-                            const i32 level_index = area_data->levels[index];
+                        for (i = 0; i < area_data->level_count; ++i) {
+                            const i32 level_index = area_data->levels[i];
                             LEVELDATA *level = &LDataList[level_index];
                             if ((level->flags & 0xe2) == 2) {
                                 level->music_index = area_data->area_music;
@@ -837,9 +837,11 @@ void Area_Configure(i32 area, i32 param, EXTRAMODEL *models, i16 *s) {
                         ADataList[area].true_hero_targets[1] = 40000;
                     continue;
                 }
-                if (area != -1 && NuStrICmp(fp->word_buf, "timetrial_time") == 0) {
-                    ADataList[area].challenge_trial_time = static_cast<u16>(NuFParGetInt(fp));
-                    continue;
+                if (area != -1) {
+                    if (NuStrICmp(fp->word_buf, "timetrial_time") == 0) {
+                        ADataList[area].challenge_trial_time = static_cast<u16>(NuFParGetInt(fp));
+                        continue;
+                    }
                 }
             }
         }
@@ -848,16 +850,17 @@ void Area_Configure(i32 area, i32 param, EXTRAMODEL *models, i16 *s) {
 
     APICHARACTERMODELLIST_s *player_models = reinterpret_cast<APICHARACTERMODELLIST_s *>(Area_PlayerModelList);
     if (Area_PlayerModelCount == 0) {
-        i16 player_id = Area_StoryModelList[0].model_id;
-        if (player_id == -1) {
+        i32 player_id;
+        if (Area_StoryModelList[0].model_id != -1) {
+            player_id = Area_StoryModelList[0].model_id;
+        } else if (reinterpret_cast<APICHARACTERMODELLIST_s *>(Area_FreePlayModelList)[0].model_id != -1) {
             player_id = reinterpret_cast<APICHARACTERMODELLIST_s *>(Area_FreePlayModelList)[0].model_id;
-        }
-        if (player_id == -1) {
+        } else {
             player_id = s[0];
         }
         if (player_id != -1) {
-            player_models[0] = {player_id, 0};
-            player_models[1] = {player_id, 0};
+            player_models[0] = {static_cast<i16>(player_id), 0};
+            player_models[1] = {static_cast<i16>(player_id), 0};
             Area_PlayerModelCount = 2;
         }
     } else if (Area_PlayerModelCount == 1) {
@@ -869,22 +872,16 @@ void Area_Configure(i32 area, i32 param, EXTRAMODEL *models, i16 *s) {
     Area_StoryModelList[Area_StoryModelCount].model_id = -1;
     reinterpret_cast<APICHARACTERMODELLIST_s *>(Area_FreePlayModelList)[Area_FreePlayModelCount].model_id = -1;
     Area_MissionModelList[Area_MissionModelCount].model_id = -1;
-    i32 i;
     for (i = 0; i < Area_PlayerModelCount; ++i) {
         Area_PlayerIDList[i] = player_models[i].model_id;
     }
     Area_PlayerIDList[i] = -1;
-    if (counter_count != 0) {
-        if (area != -1) {
-            const usize destination = ALIGN(characterbuffer_ptr.addr, alignof(SUPERCOUNTER));
-            const usize bytes = counter_count * sizeof(SUPERCOUNTER);
-            if (destination <= characterbuffer_end.addr && bytes <= characterbuffer_end.addr - destination) {
-                ADataList[area].super_counters = reinterpret_cast<SUPERCOUNTER *>(destination);
-                memmove(ADataList[area].super_counters, counters, bytes);
-                characterbuffer_ptr.addr = destination + bytes;
-                ADataList[area].super_counter_count = static_cast<u8>(counter_count);
-            }
-        }
+    if (counter_count > 0) {
+        characterbuffer_ptr.addr = ALIGN(characterbuffer_ptr.addr, 4);
+        ADataList[area].super_counters = static_cast<SUPERCOUNTER *>(characterbuffer_ptr.void_ptr);
+        memmove(ADataList[area].super_counters, counters, counter_count * sizeof(SUPERCOUNTER));
+        characterbuffer_ptr.addr += counter_count * sizeof(SUPERCOUNTER);
+        ADataList[area].super_counter_count = static_cast<u8>(counter_count);
     }
 }
 

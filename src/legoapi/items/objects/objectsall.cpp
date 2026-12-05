@@ -86,17 +86,18 @@
 #include "legoapi/props/system/socksys.h"
 #include "legoapi/render/fx/spline_position.h"
 #include "nu2api/numath/nuang.h"
+#include "nu2api/numath/nuvu0.h"
 #include "legoapi/characters/motion/animlist.h"
 #include "legoapi/core/input/timer.h"
 #include "legoapi/render/core/SwipeDecalRenderer.h"
 #include "nu2api/nu3d/android/nugscn_android.h"
 #include "nu2api/nu3d/nupostparams.h"
 #include "nu2api/nu3d/nu3d_includes.h"
+#include "nu2api/numath/nuvu0.h"
 
 extern "C" {
     i32 edpart_set_part = 5;
     i32 edpart_filter;
-    char edpart_filter_string[16] = "PART";
     i32 edpart_first_time_this_level;
     i32 edpart_curr;
     i32 edpart_create_type = -1;
@@ -105,6 +106,18 @@ extern "C" {
     i8 edpart_effect_list;
     i32 edpart_emitrotx;
     i32 edpart_emitroty;
+    i32 edpart_bounce_menu;
+    i32 edpart_group_menu;
+    i32 edpart_ghost_menu;
+    i32 edpart_star_menu;
+    i32 edpart_page_menu;
+    i32 edpart_drawflag_menu;
+    i32 edpart_scaleeffect_menu;
+    i32 edpart_orphanlist_menu;
+    i32 edpart_torus_menu;
+    i32 edpart_damage_menu;
+    i32 edpart_damageflag_menu;
+    i32 edpart_repeatbox_menu;
     i32 edpart_emitrotz;
     i32 edpart_roty;
     i32 edpart_rotz;
@@ -121,22 +134,36 @@ extern "C" {
     i32 edpart_snap_enabled;
     i32 edpart_refroty;
     i32 edpart_refrotz;
+    i32 edpart_cam_dist;
     i32 edpart_cam_ax;
     i32 edpart_cam_ay;
     i32 edpart_num_orphans;
     i32 edpart_readout;
     f32 edpart_scale_factor = 1.0f;
+    i32 edpart_numparticles;
     NUMTL *edpart_mtl;
     NUMTL *edpart_boxmtl;
     extern char edbits_general_save_directory[256], edbits_general_save_name[256], edbits_general_save_extension[256];
     eduimenu_s *edpart_active_menu;
     eduimenu_s *edpart_opt_menu;
     eduimenu_s *edpart_sscale_menu;
+    i32 edpart_readout_menu;
+    i32 edpart_memcard_menu;
     eduimenu_s *edpart_message_menu;
+    i32 edpart_loadeffects_menu;
+    i32 edpart_mergeeffects_menu;
+    i32 edpart_deleteeffects_menu;
+    i32 edpart_filename_menu;
     eduimenu_s *edpart_name_menu;
     eduimenu_s *edpart_data_menu;
     eduimenu_s *edpart_scaletype_menu;
     eduimenu_s *edpart_switchtype_menu;
+    i32 edpart_texture_menu;
+    i32 edpart_textureselect_menu;
+    i32 edpart_coll_menu;
+    i32 edpart_effectlist_menu;
+    i32 edpart_ptlclip_menu;
+    i32 edpart_dpadmode_menu;
     eduimenu_s *edpart_switch_menu;
     eduimenu_s *edpart_soundcontrol_menu;
     eduimenu_s *edpart_soundid_menu;
@@ -152,18 +179,26 @@ extern "C" {
     eduimenu_s *edpart_trail2debris_menu;
     eduimenu_s *edpart_trail1debris_menu;
     eduimenu_s *edpart_debrissettings_menu;
+    i32 edpart_startvel_menu;
     eduimenu_s *edpart_cutoff_menu;
     eduimenu_s *edpart_emittime_menu;
+    i32 edpart_confirm_menu;
     eduimenu_s *edpart_changegenrate_menu;
     eduimenu_s *edpart_varemit_menu;
     eduimenu_s *edpart_varstart_menu;
     eduimenu_s *edpart_grav_menu;
+    i32 edpart_gsort_menu;
+    i32 edpart_size_menu;
+    i32 edpart_rot_menu;
+    i32 edpart_jib_menu;
+    i32 edpart_col_menu;
     eduimenu_s *edpart_emitvel_menu;
     eduimenu_s *edpart_emit_menu;
     eduimenu_s *edpart_instancescale_menu;
     eduimenu_s *edpart_tint_menu;
     eduimenu_s *edpart_instanceflags_menu;
     eduimenu_s *edpart_instorient_menu;
+    i32 edpart_totalptls_menu;
     eduimenu_s *edpart_maxlife_menu;
     eduimenu_s *edpart_instancesettings_menu;
     eduimenu_s *edpart_instanceorphans_menu;
@@ -175,7 +210,7 @@ extern "C" {
     eduimenu_s *edpart_type_menu;
 }
 
-static __attribute__((always_inline)) inline void edpartRemoveInstance(part_typedesc_s *type, i32 index) {
+static inline void edpartRemoveInstance(part_typedesc_s *type, i32 index) {
     for (i32 next = index; next < 7; ++next) {
         type->effect_ids[next] = type->effect_ids[next + 1];
         type->effect_pages[next] = type->effect_pages[next + 1];
@@ -277,7 +312,9 @@ static void edpartDeleteAllInstanceOrphans(eduimenu_s *, eduiitem_s *, u32);
 static void edpartDeleteAllInstanceDuplicates(eduimenu_s *, eduiitem_s *, u32);
 
 extern "C" {
+    i32 edpart_repeatboxxzlock = 1;
     i32 edpart_which_scene = 1;
+    char edpart_filter_string[16] = "PART";
     i32 edpart_set_debris;
     i32 edpart_part_list;
     i32 edpart_particle_list;
@@ -354,21 +391,88 @@ static void edpartInstanceFlagsMenu(eduimenu_s *menu, eduiitem_s *, u32);
 static void edpartInstanceScaleMenu(eduimenu_s *menu, eduiitem_s *, u32);
 static void edpartInstanceOrientMenu(eduimenu_s *menu, eduiitem_s *, u32);
 
-// Retail only keeps the IPA-SRA clone, which takes just the parent menu.
-static __attribute__((noinline, noclone)) void edpartPartIndexMenu(eduimenu_s *menu) __asm__("_ZL19edpartPartIndexMenuP10eduimenu_sP10eduiitem_sj.isra.12");
+static void edpartPartIndexMenu(eduimenu_s *menu, eduiitem_s *, u32);
 static void edpartDeleteInstanceOrphan(eduimenu_s *menu, eduiitem_s *item, u32);
-static __attribute__((noinline, noclone)) void edpartDebrisIndexMenu(eduimenu_s *menu) __asm__("_ZL21edpartDebrisIndexMenuP10eduimenu_sP10eduiitem_sj.isra.13");
+static void edpartDebrisIndexMenu(eduimenu_s *menu, eduiitem_s *, u32);
 static void edpartDeleteAllInstanceOrphans(eduimenu_s *menu, eduiitem_s *, u32);
 static void edpartDeleteAllInstanceDuplicates(eduimenu_s *menu, eduiitem_s *, u32);
 
 extern "C" {
     ed_module_s edpartdesc = {NULL,        NULL, "PART Editor", edpartInit, edpartClose, edpartEnter,  NULL,
-                              edpartApply, NULL, NULL,          0x74726170, edpartProc,  edpartRender, NULL};
+                              edpartApply, NULL, NULL,          0x74726170, edpartProc,  edpartRender, 0};
 }
 
 struct rtlset;
+
+PART_s *Part = NULL;
+
 rtlset *PartRTL = NULL;
+
+extern "C" {
+    i32 edpart_load_particle_page = -1;
+    i32 edpart_clipboard_entry = -1;
+}
+
+ADDPART_s Default_ADDPART = {NULL,
+                             0,
+                             NULL,
+                             0,
+                             0,
+                             0.1f,
+                             0.1f,
+                             -5.0f,
+                             0.75f,
+                             NULL,
+                             -1,
+                             0,
+                             NULL,
+                             NULL,
+                             NULL,
+                             NULL,
+                             NULL,
+                             NULL,
+                             NULL,
+                             NULL,
+                             NULL,
+                             NULL,
+                             -1,
+                             NULL,
+                             -1,
+                             -1,
+                             60.0f,
+                             60.0f,
+                             -1,
+                             -1,
+                             -1,
+                             1.0f,
+                             0,
+                             -1,
+                             2000000.0f,
+                             1.0f / 60.0f,
+                             -1,
+                             0,
+                             1.0f,
+                             1.0f,
+                             1.0f,
+                             0.0f,
+                             {0, 0, 0, 0, 0, 0},
+                             1.0f,
+                             0,
+                             {0, 0, 0}};
+
+i32 MAXPARTS = 0x20;
+i32 i_part = -1;
+
+extern "C" {
+f32 partglobaltime = 0;
+}
+
 f32 PARTSCALEUPTIME = 0.5f;
+
+extern "C" {
+u32 partseed = 0x5c0999;
+}
+
 static i32 part_raycasts_enabled = 1;
 static NUVEC PartNorm;
 
@@ -383,11 +487,9 @@ extern "C" {
     i32 part_emits_used;
     NUGSCN *part_scene[32];
     // The editor loader clears these page IDs with aligned vector stores.
-    i32 part_scene_pageid[32] __attribute__((aligned(16)));
+    i32 part_scene_pageid[32];
     i32 part_platimpactcnt;
     i16 part_platimpactlist[4];
-
-    i32 edpart_load_particle_page = -1;
 } // extern "C"
 
 extern "C" {
@@ -398,20 +500,12 @@ extern "C" {
 }
 
 extern "C" {
-    i32 edbits_part_level_page = 1;
-
-}
-
-extern "C" {
     extern u32 edblack[4];
     extern char edbits_general_save_directory[256];
     extern char edbits_general_save_name[256];
     extern char edbits_general_save_extension[256];
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
     extern u32 edblack[4];
@@ -422,105 +516,25 @@ extern "C" {
     extern u32 edgrey[4];
 }
 
-extern "C" {
-    // GCC 4.7 emits these file-scope objects in reverse declaration order, so
-    // each group below mirrors the original linked order in reverse.
-    f32 edpp_copy_size = 0.2f;
-
-extern u32 edblack[4];
-extern u32 edgrey[4];
-
-    eduimenu_s *edgra_instance_menu;
-    eduimenu_s *edgra_changeinstance_menu;
-    eduimenu_s *edgra_clumpproperties_menu;
-    eduimenu_s *edgra_clumpsizes_menu;
-    eduimenu_s *edgra_clumparea_menu;
-    eduimenu_s *edgra_clumpdist_menu;
-    eduimenu_s *edgra_clumpfade_menu;
-    eduimenu_s *edgra_clumpterrain_menu;
-    eduimenu_s *edgra_clumpmode_menu;
-    eduimenu_s *edgra_dpadmode_menu;
-    eduimenu_s *edgra_sscale_menu;
-    eduimenu_s *edgra_globals_menu;
-    i32 edgra_filter;
-    NUVEC edgra_cam_pos;
-    f32 edgra_cam_dist;
-    i32 edgra_cam_ax;
-    i32 edgra_cam_ay;
-    i32 edgra_fadeunits_used;
-    i32 edgra_fadeclumps_used;
-    i32 edgra_pageid;
-    i32 edgra_rotz;
-    i32 edgra_roty;
-    i32 edgra_dpadmode;
-
-    i32 edpp_copy_source[8];
-    NUVEC edpp_cam_pos;
-    f32 edpp_cam_dist;
-    i32 edpp_cam_ax;
-    i32 edpp_cam_ay;
-    i32 edpp_numparticles;
-    i32 edpp_copy_mode;
-    i32 edpp_copy_enclosed;
-    i32 edpp_copy_source_count;
-    NUVEC edpp_copy_source_vec;
-    eduimenu_s *memcardmenu;
-    eduimenu_s *loadeffectsmenu;
-    eduimenu_s *mergeeffectsmenu;
-    eduimenu_s *deleteeffectsmenu;
-    eduimenu_s *filenamemenu;
-    eduimenu_s *confirmmenu;
-    eduimenu_s *totalptlsmenu;
-    i32 edpp_rotz;
-    i32 edpp_roty;
-    f32 edpp_offset;
-    i32 edpp_refrotz;
-    i32 edpp_refroty;
-    i32 edpp_copyrotz;
-    i32 edpp_copyroty;
-
-}
 
 extern "C" {
     part_emit_s part_emits[40];
     i32 part_page_on[8];
     i32 part_page_used[8];
     i32 edpart_instances_used;
-    NUVEC edanim_cam_pos;
-    f32 edanim_cam_dist;
-    i32 edanim_cam_ax;
-    i32 edanim_cam_ay;
-    i32 edanim_emitrotz;
-    i32 edanim_emitroty;
 }
 
 extern "C" {
 extern char edbits_general_save_directory[256];
 extern char edbits_general_save_name[256];
 extern char edbits_general_save_extension[256];
-    i32 edbits_part_general_page;
-    i32 edbits_duplicates_error;
-    eduimenu_s *edbri_dpadmode_menu;
-    eduimenu_s *edbri_plankinstance_menu;
-    eduimenu_s *edbri_postinstance_menu;
-    eduimenu_s *edbri_plankcount_menu;
-    eduimenu_s *edbri_bridgeproperties_menu;
-    eduimenu_s *edbri_ropecolour_menu;
-    NUVEC edbri_cam_pos;
-    f32 edbri_cam_dist;
-    i32 edbri_cam_ax;
-    i32 edbri_cam_ay;
-    i32 edbri_mode;
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern EdInputContext * Input;
 extern f32 Scale;
@@ -594,9 +608,6 @@ extern "C" {
     extern char edbits_general_save_extension[256];
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
     extern u32 edblack[4];
@@ -620,7 +631,7 @@ extern char edbits_general_save_extension[256];
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -631,22 +642,6 @@ extern void (*drawslotinfofn)(f32, f32, i32, i32);
 extern void (*drawslotsfn)(MENU *, f32);
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
     // ---------------------------------------------------------------------------
     // Culling / visibility / portals / occlusion
     // ---------------------------------------------------------------------------
@@ -682,22 +677,6 @@ extern void (*DisguiseAdjustFn)(i32, i32, NUVEC *, NUVEC *);
 extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #include "nu2api/nucore/nucore_plain_types.h"
 } // extern "C"
 
@@ -743,7 +722,7 @@ static void edpartChangeInstanceScale(eduimenu_s *, eduiitem_s *item, u32) {
 
 static void edpartSetSwitchId(eduimenu_s *, eduiitem_s *item, u32) {
     if (edpart_nearest_emit)
-        edpart_nearest_emit->field_46 = static_cast<i32>(static_cast<edui_slider_s *>(item)->value);
+        edpart_nearest_emit->switch_id = static_cast<i32>(static_cast<edui_slider_s *>(item)->value);
 }
 
 static void edpartSetScaleFactor(eduimenu_s *, eduiitem_s *item, u32) {
@@ -1141,21 +1120,10 @@ static void edpartCancelInstanceSettingsMenu(eduimenu_s *, eduimenu_s *) {
 
 static void edpartCancelInstanceOrphansMenu(eduimenu_s *, eduimenu_s *) {
     if (edpart_nearest_type->variant_count == 0) {
-        edpart_nearest_type->effect_pages[0] = 1;
-        edpart_nearest_type->effect_ids[1] = -1;
-        edpart_nearest_type->effect_pages[1] = 1;
-        edpart_nearest_type->effect_ids[2] = -1;
-        edpart_nearest_type->effect_pages[2] = 1;
-        edpart_nearest_type->effect_ids[3] = -1;
-        edpart_nearest_type->effect_pages[3] = 1;
-        edpart_nearest_type->effect_ids[4] = -1;
-        edpart_nearest_type->effect_pages[4] = 1;
-        edpart_nearest_type->effect_ids[5] = -1;
-        edpart_nearest_type->effect_pages[5] = 1;
-        edpart_nearest_type->effect_ids[6] = -1;
-        edpart_nearest_type->effect_pages[6] = 1;
-        edpart_nearest_type->effect_ids[7] = -1;
-        edpart_nearest_type->effect_pages[7] = 1;
+        for (i32 i = 0; i < 8; i++) {
+            edpart_nearest_type->effect_ids[i] = -1;
+            edpart_nearest_type->effect_pages[i] = 1;
+        }
         edpart_nearest_type->effect_ids[0] = 9999;
         edpart_nearest_type->flags |= 0x10;
     }
@@ -1303,14 +1271,10 @@ static void edpartSoundsMenu(eduimenu_s *menu, eduiitem_s *, u32) {
         edpart_sounds_menu = eduiMenuCreate(70, 70, 250, 300, ed_fnt, edpartCancelSoundsMenu, "Attached Sounds");
         if (edpart_sounds_menu != NULL) {
             char text[16];
-            sprintf(text, "Sound %d...", 1);
-            eduiMenuAddItem(edpart_sounds_menu, eduiItemSelCreate(0, edblack, 0, 0, edpartSoundXMenu, text));
-            sprintf(text, "Sound %d...", 2);
-            eduiMenuAddItem(edpart_sounds_menu, eduiItemSelCreate(1, edblack, 0, 0, edpartSoundXMenu, text));
-            sprintf(text, "Sound %d...", 3);
-            eduiMenuAddItem(edpart_sounds_menu, eduiItemSelCreate(2, edblack, 0, 0, edpartSoundXMenu, text));
-            sprintf(text, "Sound %d...", 4);
-            eduiMenuAddItem(edpart_sounds_menu, eduiItemSelCreate(3, edblack, 0, 0, edpartSoundXMenu, text));
+            for (i32 sound = 0; sound < 4; sound++) {
+                sprintf(text, "Sound %d...", sound + 1);
+                eduiMenuAddItem(edpart_sounds_menu, eduiItemSelCreate(sound, edblack, 0, 0, edpartSoundXMenu, text));
+            }
             eduiMenuAttach(menu, edpart_sounds_menu);
             edpart_sounds_menu->x = menu->x + 10;
             edpart_sounds_menu->y = menu->y + 40;
@@ -1572,10 +1536,11 @@ static void edpartInstanceFlagsMenu(eduimenu_s *menu, eduiitem_s *, u32) {
         eduiMenuAddItem(edpart_instanceflags_menu,
                         eduiItemToggleCreate(0x10000, edblack, (edpart_nearest_type->flags & 0x10000) != 0, group++,
                                              edpartChangeInstanceFlag, "Can Damage Owner"));
-        eduiMenuAttach(menu, edpart_instanceflags_menu);
-        edpart_instanceflags_menu->x = menu->x + 10;
-        edpart_instanceflags_menu->y = menu->y + 40;
     }
+    // ORIG_BUG: attaches and positions the menu even when eduiMenuCreate failed.
+    eduiMenuAttach(menu, edpart_instanceflags_menu);
+    edpart_instanceflags_menu->x = menu->x + 10;
+    edpart_instanceflags_menu->y = menu->y + 40;
 }
 
 static void edpartInstanceOrphansMenu(eduimenu_s *parent, eduiitem_s *, u32) {
@@ -1774,7 +1739,7 @@ static void edpartEmitTimeMenu(eduimenu_s *menu, eduiitem_s *, u32) {
         edpart_emittime_menu = eduiMenuCreate(70, 70, 260, 300, ed_fnt, edpartCancelEmitTimeMenu, "Emitter Timing");
         if (edpart_emittime_menu != NULL) {
             eduiMenuAddItem(edpart_emittime_menu,
-                            eduiItemToggleCreate(0x400000, edblack, (edpart_nearest_type->flags >> 22) & 1, 1,
+                            eduiItemToggleCreate(0x400000, edblack, (edpart_nearest_type->flags & 0x400000) ? 1 : 0, 1,
                                                  edpartChangeInstanceFlag, "Trigger effect inside cutoff"));
             eduiMenuAddItem(edpart_emittime_menu,
                             eduiItemSliderCreate(0, edblack, 0, edpartChangeIvalOn, 0.01f, edpart_superscale * 5.0f,
@@ -1812,10 +1777,10 @@ static void edpartSwitchTypeMenu(eduimenu_s *menu, eduiitem_s *, u32) {
     edpart_switchtype_menu = eduiMenuCreate(70, 70, 180, 250, ed_fnt, edpartCancelSwitchTypeMenu, "Switch Type");
     if (edpart_switchtype_menu != NULL) {
         eduiMenuAddItem(edpart_switchtype_menu,
-                        eduiItemCheckCreate(0, edblack, part_emits[edpart_nearest].switch_type == 0, 1,
+                        eduiItemCheckCreate(0, edblack, part_emits[edpart_nearest].switch_type == 0 ? 1 : 0, 1,
                                             edpartSetSwitchType, "None"));
         eduiMenuAddItem(edpart_switchtype_menu,
-                        eduiItemCheckCreate(1, edblack, part_emits[edpart_nearest].switch_type == 1, 1,
+                        eduiItemCheckCreate(1, edblack, part_emits[edpart_nearest].switch_type == 1 ? 1 : 0, 1,
                                             edpartSetSwitchType, "Global Switch"));
         eduiMenuAttach(menu, edpart_switchtype_menu);
         edpart_switchtype_menu->x = menu->x + 10;
@@ -1824,40 +1789,20 @@ static void edpartSwitchTypeMenu(eduimenu_s *menu, eduiitem_s *, u32) {
 }
 
 static void edpartSoundControlMenu(eduimenu_s *menu, eduiitem_s *item, u32) {
+    static const char *const control_names[5] = {"Off", "On Edge", "Off Edge", "Per PART", "Continuous"};
+
     if (edpart_nearest_type != NULL) {
         edpart_soundcontrol_menu =
             eduiMenuCreate(70, 70, 250, 250, ed_fnt, edpartCancelSoundControlMenu, "Sound Control");
         if (edpart_soundcontrol_menu != NULL) {
-            eduiMenuAddItem(edpart_soundcontrol_menu,
-                            eduiItemCheckCreate(static_cast<u32>(item->data) << 16, edblack,
-                                                edpart_nearest_type->sound_modes[item->data] == 0, 1,
-                                                edpartSetSoundControl, "Off"));
-            if (edui_last_item->highlighted)
-                edpart_soundcontrol_menu->selected = edui_last_item;
-            eduiMenuAddItem(edpart_soundcontrol_menu,
-                            eduiItemCheckCreate((static_cast<u32>(item->data) << 16) + 1, edblack,
-                                                edpart_nearest_type->sound_modes[item->data] == 1, 1,
-                                                edpartSetSoundControl, "On Edge"));
-            if (edui_last_item->highlighted)
-                edpart_soundcontrol_menu->selected = edui_last_item;
-            eduiMenuAddItem(edpart_soundcontrol_menu,
-                            eduiItemCheckCreate((static_cast<u32>(item->data) << 16) + 2, edblack,
-                                                edpart_nearest_type->sound_modes[item->data] == 2, 1,
-                                                edpartSetSoundControl, "Off Edge"));
-            if (edui_last_item->highlighted)
-                edpart_soundcontrol_menu->selected = edui_last_item;
-            eduiMenuAddItem(edpart_soundcontrol_menu,
-                            eduiItemCheckCreate((static_cast<u32>(item->data) << 16) + 3, edblack,
-                                                edpart_nearest_type->sound_modes[item->data] == 3, 1,
-                                                edpartSetSoundControl, "Per PART"));
-            if (edui_last_item->highlighted)
-                edpart_soundcontrol_menu->selected = edui_last_item;
-            eduiMenuAddItem(edpart_soundcontrol_menu,
-                            eduiItemCheckCreate((static_cast<u32>(item->data) << 16) + 4, edblack,
-                                                edpart_nearest_type->sound_modes[item->data] == 4, 1,
-                                                edpartSetSoundControl, "Continuous"));
-            if (edui_last_item->highlighted)
-                edpart_soundcontrol_menu->selected = edui_last_item;
+            for (i32 mode = 0; mode < 5; mode++) {
+                eduiMenuAddItem(edpart_soundcontrol_menu,
+                                eduiItemCheckCreate((static_cast<u32>(item->data) << 16) + mode, edblack,
+                                                    edpart_nearest_type->sound_modes[item->data] == mode, 1,
+                                                    edpartSetSoundControl, const_cast<char *>(control_names[mode])));
+                if (edui_last_item->highlighted)
+                    edpart_soundcontrol_menu->selected = edui_last_item;
+            }
             eduiMenuAttach(menu, edpart_soundcontrol_menu);
             edpart_soundcontrol_menu->x = menu->x + 10;
             edpart_soundcontrol_menu->y = menu->y + 40;
@@ -1868,9 +1813,10 @@ static void edpartSoundControlMenu(eduimenu_s *menu, eduiitem_s *item, u32) {
 static void edpartInstanceMenu(eduimenu_s *menu, eduiitem_s *, u32) {
     edpart_instance_menu = eduiMenuCreate(70, 70, 250, 250, ed_fnt, edpartCancelInstanceMenu, "Instance Select");
     if (edpart_instance_menu != NULL && edpart_nearest_type != NULL) {
-        edpart_nullobject_highlight = eduiItemToggleCreate(9999, edblack, edpart_nearest_type->effect_ids[0] == 9999, 2,
-                                                           edpartSetInstanceType, nullobjectname);
-        eduiMenuAddItem(edpart_instance_menu, edpart_nullobject_highlight);
+        eduiMenuAddItem(edpart_instance_menu,
+                        eduiItemToggleCreate(9999, edblack, edpart_nearest_type->effect_ids[0] == 9999 ? 1 : 0, 2,
+                                             edpartSetInstanceType, nullobjectname));
+        edpart_nullobject_highlight = edui_last_item;
         if (edpart_nearest_type->field_b3 == 1)
             eduiMenuAddItem(edpart_instance_menu,
                             eduiItemSelCreate(1, edblack, 0, 0, edpartWorldInstanceMenu, "World Scene..."));
@@ -1884,9 +1830,9 @@ static void edpartInstanceMenu(eduimenu_s *menu, eduiitem_s *, u32) {
         else
             eduiMenuAddItem(edpart_instance_menu, eduiItemSelCreate(1, edblack, 0, 0, edpartInstanceOrphansMenu,
                                                                     "Instance Orphans/Dupes..."));
-        eduiMenuAddItem(edpart_instance_menu, eduiItemCheckCreate(0, edblack, edpart_nearest_type->variant_mode == 0, 1,
+        eduiMenuAddItem(edpart_instance_menu, eduiItemCheckCreate(0, edblack, edpart_nearest_type->variant_mode == 0 ? 1 : 0, 1,
                                                                   edpartSetDistribution, "Random Distribution"));
-        eduiMenuAddItem(edpart_instance_menu, eduiItemCheckCreate(1, edblack, edpart_nearest_type->variant_mode == 1, 1,
+        eduiMenuAddItem(edpart_instance_menu, eduiItemCheckCreate(1, edblack, edpart_nearest_type->variant_mode == 1 ? 1 : 0, 1,
                                                                   edpartSetDistribution, "Sequential Distribution"));
         eduiMenuAttach(menu, edpart_instance_menu);
         edpart_instance_menu->x = menu->x + 10;
@@ -1903,14 +1849,11 @@ static void edpartLevelTypeMenu(eduimenu_s *menu, eduiitem_s *, u32) {
             eduiMenuAddItem(edpart_leveltype_menu, eduiItemSelCreate(1, edgrey, 0, 0, NULL, "Add Type"));
         for (i32 index = 0; index < 128; ++index) {
             if (part_types[index].name[0] != '\0' && part_types[index].field_b3 == 1) {
-                if (index == edpart_create_type) {
-                    eduiMenuAddItem(edpart_leveltype_menu,
-                                    eduiItemCheckCreate(index, edblack, 1, 1, edpartSelType, part_types[index].name));
+                const i32 selected = edpart_create_type == index ? 1 : 0;
+                eduiMenuAddItem(edpart_leveltype_menu,
+                                eduiItemCheckCreate(index, edblack, selected, 1, edpartSelType, part_types[index].name));
+                if (selected)
                     edpart_leveltype_menu->selected = edui_last_item;
-                } else {
-                    eduiMenuAddItem(edpart_leveltype_menu,
-                                    eduiItemCheckCreate(index, edblack, 0, 1, edpartSelType, part_types[index].name));
-                }
             }
         }
         eduiMenuAttach(menu, edpart_leveltype_menu);
@@ -1930,14 +1873,11 @@ static void edpartGeneralTypeMenu(eduimenu_s *menu, eduiitem_s *, u32) {
             eduiMenuAddItem(edpart_generaltype_menu, eduiItemSelCreate(1, edgrey, 0, 0, NULL, "Add Type"));
         for (i32 index = 0; index < 128; ++index) {
             if (part_types[index].name[0] != '\0' && part_types[index].field_b3 == 0) {
-                if (index == edpart_create_type) {
-                    eduiMenuAddItem(edpart_generaltype_menu,
-                                    eduiItemCheckCreate(index, edblack, 1, 1, edpartSelType, part_types[index].name));
+                const i32 selected = edpart_create_type == index ? 1 : 0;
+                eduiMenuAddItem(edpart_generaltype_menu,
+                                eduiItemCheckCreate(index, edblack, selected, 1, edpartSelType, part_types[index].name));
+                if (selected)
                     edpart_generaltype_menu->selected = edui_last_item;
-                } else {
-                    eduiMenuAddItem(edpart_generaltype_menu,
-                                    eduiItemCheckCreate(index, edblack, 0, 1, edpartSelType, part_types[index].name));
-                }
             }
         }
         eduiMenuAttach(menu, edpart_generaltype_menu);
@@ -1960,12 +1900,12 @@ static void edpartThingsInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
         nuhspecial_s special;
         NuGScnGetSpecial(&special, edbits_things_scene, index);
         char *name = NuSpecialExistsFn(&special) ? NuSpecialGetName(&special) : NULL;
-        i32 selected = 0;
+        bool selected = false;
         i32 included = 0;
         for (i32 variant = 0; variant < edpart_nearest_type->variant_count; ++variant) {
             if (edpart_nearest_type->effect_ids[variant] == index) {
                 if (edpart_nearest_type->effect_pages[variant] == 1) {
-                    selected = 1;
+                    selected = true;
                     included = 1;
                 }
             }
@@ -2000,12 +1940,12 @@ static void edpartWorldInstanceMenu(eduimenu_s *parent, eduiitem_s *, u32) {
         nuhspecial_s special;
         NuGScnGetSpecial(&special, edbits_base_scene, index);
         char *name = NuSpecialExistsFn(&special) ? NuSpecialGetName(&special) : NULL;
-        i32 selected = 0;
+        bool selected = false;
         i32 included = 0;
         for (i32 variant = 0; variant < edpart_nearest_type->variant_count; ++variant) {
             if (edpart_nearest_type->effect_ids[variant] == index) {
                 if (edpart_nearest_type->effect_pages[variant] == 0) {
-                    selected = 1;
+                    selected = true;
                     included = 1;
                 }
             }
@@ -2043,8 +1983,9 @@ static void edpartSwitchMenu(eduimenu_s *menu, eduiitem_s *, u32) {
 }
 
 static void edpartSoundXMenu(eduimenu_s *menu, eduiitem_s *item, u32) {
+    char title[16];
+
     if (edpart_nearest_type != NULL) {
-        char title[16];
         sprintf(title, "Sound %d Menu", item->data + 1);
         edpart_soundx_menu = eduiMenuCreate(70, 70, 250, 300, ed_fnt, edpartCancelSoundXMenu, title);
         if (edpart_soundx_menu != NULL) {
@@ -2220,16 +2161,12 @@ static void edpartSoundIDMenu(eduimenu_s *menu, eduiitem_s *item, u32) {
                                                                      edpartSetSoundID, "NONE"));
             for (i32 sound = 0; sound < 1600; ++sound) {
                 if (g_soundInfo[sound].sfx_name != NULL) {
-                    if (edpart_nearest_type->sounds[item->data] == sound) {
-                        eduiMenuAddItem(edpart_soundid_menu,
-                                        eduiItemCheckCreate((item->data << 16) + sound, edblack, 1, 1, edpartSetSoundID,
-                                                            const_cast<char *>(g_soundInfo[sound].sfx_name)));
+                    const i32 selected = edpart_nearest_type->sounds[item->data] == sound ? 1 : 0;
+                    eduiMenuAddItem(edpart_soundid_menu,
+                                    eduiItemCheckCreate((item->data << 16) + sound, edblack, selected, 1, edpartSetSoundID,
+                                                        const_cast<char *>(g_soundInfo[sound].sfx_name)));
+                    if (selected)
                         edpart_soundid_menu->selected = edui_last_item;
-                    } else {
-                        eduiMenuAddItem(edpart_soundid_menu,
-                                        eduiItemCheckCreate((item->data << 16) + sound, edblack, 0, 1, edpartSetSoundID,
-                                                            const_cast<char *>(g_soundInfo[sound].sfx_name)));
-                    }
                 }
             }
             eduiMenuAttach(menu, edpart_soundid_menu);
@@ -2239,18 +2176,19 @@ static void edpartSoundIDMenu(eduimenu_s *menu, eduiitem_s *item, u32) {
     }
 }
 
-static void edpartPartIndexMenu(eduimenu_s *menu) {
+static void edpartPartIndexMenu(eduimenu_s *menu, eduiitem_s *, u32) {
     edpart_partindex_menu = eduiMenuCreate(70, 70, 250, 250, ed_fnt, edpartCancelPartIndexMenu, "Part Type");
     if (edpart_partindex_menu == NULL || edpart_nearest_type == NULL)
         return;
     i32 selected = edpart_set_part == 3 ? edpart_nearest_type->impact_part : -1;
-    eduiMenuAddItem(edpart_partindex_menu, eduiItemCheckCreate(static_cast<usize>(-1), edblack, selected == -1, 1,
-                                                               edpartChangePartIndex, "None"));
+    eduiMenuAddItem(edpart_partindex_menu, eduiItemCheckCreate(static_cast<usize>(-1), edblack,
+                                                               selected == -1 ? 1 : 0, 1, edpartChangePartIndex,
+                                                               "None"));
     for (i32 index = 0; index < 128; ++index) {
         if (part_types[index].name[0] == '\0' ||
             static_cast<signed char>(part_types[index].field_b3) != edpart_part_list)
             continue;
-        i32 is_selected = index == selected;
+        i32 is_selected = index == selected ? 1 : 0;
         if (index == edpart_nearest_emit->effect_id)
             eduiMenuAddItem(edpart_partindex_menu,
                             eduiItemCheckCreate(index, edgrey, 0, 0, NULL, part_types[index].name));
@@ -2267,15 +2205,15 @@ static void edpartPartIndexMenu(eduimenu_s *menu) {
 
 static void edpartLevelPartIndexMenu(eduimenu_s *menu, eduiitem_s *item, u32 value) {
     edpart_part_list = 1;
-    edpartPartIndexMenu(menu);
+    edpartPartIndexMenu(menu, item, value);
 }
 
 static void edpartGeneralPartIndexMenu(eduimenu_s *menu, eduiitem_s *item, u32 value) {
     edpart_part_list = 0;
-    edpartPartIndexMenu(menu);
+    edpartPartIndexMenu(menu, item, value);
 }
 
-static void edpartDebrisIndexMenu(eduimenu_s *menu) {
+static void edpartDebrisIndexMenu(eduimenu_s *menu, eduiitem_s *, u32) {
     edpart_debrisindex_menu = eduiMenuCreate(70, 70, 250, 250, ed_fnt, edpartCancelDebrisIndexMenu, "Debris Type");
     if (edpart_debrisindex_menu == NULL || edpart_nearest_type == NULL)
         return;
@@ -2291,21 +2229,16 @@ static void edpartDebrisIndexMenu(eduimenu_s *menu) {
     else if (edpart_set_debris == 4)
         selected = edpart_nearest_type->kill_effect;
     i32 found_selected = 0;
-    i32 count = EDPP_MAX_TYPES;
-    for (i32 index = 1; index < count; ++index) {
+    for (i32 index = 1; index < EDPP_MAX_TYPES; ++index) {
         debinftype *type = debtab[index];
         if (type == NULL || static_cast<i8>(type->category) != edpart_particle_list)
             continue;
-        if (index == selected) {
-            eduiMenuAddItem(edpart_debrisindex_menu,
-                            eduiItemCheckCreate(index, edblack, 1, 1, edpartChangeDebrisIndex, type->name));
-            count = EDPP_MAX_TYPES;
+        const i32 is_selected = index == selected ? 1 : 0;
+        eduiMenuAddItem(edpart_debrisindex_menu,
+                        eduiItemCheckCreate(index, edblack, is_selected, 1, edpartChangeDebrisIndex, type->name));
+        if (is_selected) {
             edpart_debrisindex_menu->selected = edui_last_item;
             found_selected = 1;
-        } else {
-            eduiMenuAddItem(edpart_debrisindex_menu,
-                            eduiItemCheckCreate(index, edblack, 0, 1, edpartChangeDebrisIndex, type->name));
-            count = EDPP_MAX_TYPES;
         }
     }
     eduiMenuSortItemsByTxt(edpart_debrisindex_menu);
@@ -2320,12 +2253,12 @@ static void edpartDebrisIndexMenu(eduimenu_s *menu) {
 
 static void edpartLevelDebrisIndexMenu(eduimenu_s *menu, eduiitem_s *item, u32 value) {
     edpart_particle_list = 1;
-    edpartDebrisIndexMenu(menu);
+    edpartDebrisIndexMenu(menu, item, value);
 }
 
 static void edpartGeneralDebrisIndexMenu(eduimenu_s *menu, eduiitem_s *item, u32 value) {
     edpart_particle_list = 0;
-    edpartDebrisIndexMenu(menu);
+    edpartDebrisIndexMenu(menu, item, value);
 }
 
 static void edpartInstanceOrientMenu(eduimenu_s *menu, eduiitem_s *, u32) {
@@ -2375,6 +2308,17 @@ extern "C" {
         return TerrainPlatId();
     }
 
+    static void PartImpact(PART_s *part, NUVEC *cast_movement) {
+        part->active |= 4;
+        part->field_200 = PartPlatId();
+        part->active_bit4 = part->field_200 != static_cast<u32>(-1);
+        part->elapsed *= NewRayCastGetTOFI();
+        part->impact_normal = PartNorm;
+        part->impact_position.x = part->position.x + cast_movement->x;
+        part->impact_position.y = part->position.y + cast_movement->y;
+        part->impact_position.z = part->position.z + cast_movement->z;
+    }
+
     void CastPart(PART_s *part, f32 time) {
         NUVEC movement;
         NUVEC cast_movement;
@@ -2409,7 +2353,10 @@ extern "C" {
             part->field_209 = NewRayCastGetImpactTerrainType();
             if ((NewRayCastGetTOFI() > 0.0f || PartNorm.y > 0.5f) &&
                 ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4))
-                goto impact;
+                {
+                PartImpact(part, &cast_movement);
+                return;
+            }
             if (hit > 0x10) {
                 part->position.x -= PartNorm.x * NewRayCastGetEmbedDist() * 1.05f;
                 part->position.y -= PartNorm.y * NewRayCastGetEmbedDist() * 1.05f;
@@ -2426,7 +2373,10 @@ extern "C" {
         part->field_209 = NewRayCastGetImpactTerrainType();
         if ((NewRayCastGetTOFI() > 0.0f || PartNorm.y > 0.5f) &&
             ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4))
-            goto impact;
+            {
+            PartImpact(part, &cast_movement);
+            return;
+        }
         if (hit > 0x10) {
             part->position.x -= PartNorm.x * NewRayCastGetEmbedDist() * 1.05f;
             part->position.y -= PartNorm.y * NewRayCastGetEmbedDist() * 1.05f;
@@ -2446,15 +2396,7 @@ extern "C" {
             if ((part->flags & 0x10000000) != 0 && NewRayCastHitWallSpline() == 4)
                 return;
         }
-    impact:
-        part->active |= 4;
-        part->field_200 = PartPlatId();
-        part->active_bit4 = part->field_200 != static_cast<u32>(-1);
-        part->elapsed *= NewRayCastGetTOFI();
-        part->impact_normal = PartNorm;
-        part->impact_position.x = part->position.x + cast_movement.x;
-        part->impact_position.y = part->position.y + cast_movement.y;
-        part->impact_position.z = part->position.z + cast_movement.z;
+        PartImpact(part, &cast_movement);
     }
 
     void edpartRegisterPointerToGameCharLocation(NUVEC *position) {
@@ -2475,8 +2417,8 @@ void edpartPtlShelve(i32 index) {
 void edpartPlace(i32 index, nuvec_s *position) {
     part_emits[index].position = *position;
     part_emits[index].rotation_2c = static_cast<i16>(edpart_emitrotz);
-    part_emits[index].rotation_30 = static_cast<i16>(edpart_emitrotx);
     part_emits[index].rotation_2e = static_cast<i16>(edpart_emitroty);
+    part_emits[index].rotation_30 = static_cast<i16>(edpart_emitrotx);
 }
 
 void edpartMultipleCopyCopy() {
@@ -2898,7 +2840,6 @@ i32 edpartSaveEffects(char *filename, char page) {
     EdFileWriteInt(16);
     EdFileWriteInt(type_count);
 
-    static char null_instance_name[16] = "NULL instance";
     for (i32 index = 0; index < 128; ++index) {
         if (part_types[index].name[0] == '\0' || part_types[index].field_b3 != static_cast<u8>(page))
             continue;
@@ -2917,7 +2858,7 @@ i32 edpartSaveEffects(char *filename, char page) {
             if (effect_id == -1)
                 EdFileWrite(empty_name, 16);
             else if (effect_id == 9999)
-                EdFileWrite(null_instance_name, 16);
+                EdFileWrite(nullobjectname, 16);
             else if (effect_id == 9998)
                 EdFileWrite(part_types[index].object_names[variant], 16);
             else if (part_types[index].effect_pages[variant] == 0) {
@@ -3021,8 +2962,8 @@ i32 edpartSaveEffects(char *filename, char page) {
             EdFileWriteShort(part_emits[index].rotation_30);
             EdFileWriteShort(part_emits[index].rotation_2e);
             EdFileWriteShort(part_emits[index].rotation_2c);
-            EdFileWriteShort(part_emits[index].field_44);
-            EdFileWriteShort(part_emits[index].field_46);
+            EdFileWriteShort(part_emits[index].switch_type);
+            EdFileWriteShort(part_emits[index].switch_id);
         }
     } else {
         EdFileWriteInt(0);
@@ -3119,35 +3060,12 @@ static void edpartFileSaveEffectsLevel(eduimenu_s *parent, eduiitem_s *, u32) {
     if (!edbits_override_backups)
         backed_up = EdFileBackup(path, backup) != 0;
     bool saved = edpartSaveEffects(path, 1) != 0;
-    if (saved && backed_up) {
-        u32 colours[4] = {0x800000c0u, 0x80ff0000, 0x80808080, 0x80404040};
-        colours[0] = 0x8000c000u;
-        edpart_message_menu = eduiMenuCreate(70, 70, 300, 250, ed_fnt, edpartCancelMessageMenu, "Message");
-        if (edpart_message_menu != NULL) {
-            eduiMenuAddItem(edpart_message_menu, eduiItemSelCreate(1, colours, 0, 0, NULL, "Saved OK"));
-            eduiMenuAttach(parent, edpart_message_menu);
-            edpart_message_menu->x = parent->x + 10;
-            edpart_message_menu->y = parent->y + 40;
-        }
-    } else if (!saved) {
-        u32 colours[4] = {0x800000c0u, 0x80ff0000, 0x80808080, 0x80404040};
-        edpart_message_menu = eduiMenuCreate(70, 70, 300, 250, ed_fnt, edpartCancelMessageMenu, "Message");
-        if (edpart_message_menu != NULL) {
-            eduiMenuAddItem(edpart_message_menu, eduiItemSelCreate(1, colours, 0, 0, NULL, "Save Failed"));
-            eduiMenuAttach(parent, edpart_message_menu);
-            edpart_message_menu->x = parent->x + 10;
-            edpart_message_menu->y = parent->y + 40;
-        }
-    } else {
-        u32 colours[4] = {0x800000c0u, 0x80ff0000, 0x80808080, 0x80404040};
-        edpart_message_menu = eduiMenuCreate(70, 70, 300, 250, ed_fnt, edpartCancelMessageMenu, "Message");
-        if (edpart_message_menu != NULL) {
-            eduiMenuAddItem(edpart_message_menu, eduiItemSelCreate(1, colours, 0, 0, NULL, "Saved OK - Backup Failed"));
-            eduiMenuAttach(parent, edpart_message_menu);
-            edpart_message_menu->x = parent->x + 10;
-            edpart_message_menu->y = parent->y + 40;
-        }
-    }
+    if (saved && backed_up)
+        edpartSaveMessage(parent, "Saved OK", true);
+    else if (!saved)
+        edpartSaveMessage(parent, "Save Failed", false);
+    else
+        edpartSaveMessage(parent, "Saved OK - Backup Failed", false);
 }
 
 static void edpartFileSaveEffectsGeneral(eduimenu_s *parent, eduiitem_s *, u32) {
@@ -3171,35 +3089,12 @@ static void edpartFileSaveEffectsGeneral(eduimenu_s *parent, eduiitem_s *, u32) 
     if (!edbits_override_backups)
         backed_up = EdFileBackup(path, backup) != 0;
     bool saved = edpartSaveEffects(path, 0) != 0;
-    if (saved && backed_up) {
-        u32 colours[4] = {0x800000c0u, 0x80ff0000, 0x80808080, 0x80404040};
-        colours[0] = 0x8000c000u;
-        edpart_message_menu = eduiMenuCreate(70, 70, 300, 250, ed_fnt, edpartCancelMessageMenu, "Message");
-        if (edpart_message_menu != NULL) {
-            eduiMenuAddItem(edpart_message_menu, eduiItemSelCreate(1, colours, 0, 0, NULL, "Saved OK"));
-            eduiMenuAttach(parent, edpart_message_menu);
-            edpart_message_menu->x = parent->x + 10;
-            edpart_message_menu->y = parent->y + 40;
-        }
-    } else if (!saved) {
-        u32 colours[4] = {0x800000c0u, 0x80ff0000, 0x80808080, 0x80404040};
-        edpart_message_menu = eduiMenuCreate(70, 70, 300, 250, ed_fnt, edpartCancelMessageMenu, "Message");
-        if (edpart_message_menu != NULL) {
-            eduiMenuAddItem(edpart_message_menu, eduiItemSelCreate(1, colours, 0, 0, NULL, "Save Failed"));
-            eduiMenuAttach(parent, edpart_message_menu);
-            edpart_message_menu->x = parent->x + 10;
-            edpart_message_menu->y = parent->y + 40;
-        }
-    } else {
-        u32 colours[4] = {0x800000c0u, 0x80ff0000, 0x80808080, 0x80404040};
-        edpart_message_menu = eduiMenuCreate(70, 70, 300, 250, ed_fnt, edpartCancelMessageMenu, "Message");
-        if (edpart_message_menu != NULL) {
-            eduiMenuAddItem(edpart_message_menu, eduiItemSelCreate(1, colours, 0, 0, NULL, "Saved OK - Backup Failed"));
-            eduiMenuAttach(parent, edpart_message_menu);
-            edpart_message_menu->x = parent->x + 10;
-            edpart_message_menu->y = parent->y + 40;
-        }
-    }
+    if (saved && backed_up)
+        edpartSaveMessage(parent, "Saved OK", true);
+    else if (!saved)
+        edpartSaveMessage(parent, "Save Failed", false);
+    else
+        edpartSaveMessage(parent, "Saved OK - Backup Failed", false);
 }
 
 i32 edpartLookupObjectInScene(char *name, nugscn_s *scene) {
@@ -3256,11 +3151,8 @@ extern "C" {
     }
 
     void edpartParticleReset(void) {
-        part_emit_s *emit = part_emits;
-        part_emit_s *const emit_end = part_emits + 512;
-        do {
-            emit->instance_id = -1;
-        } while (++emit != emit_end);
+        for (i32 index = 0; index < 512; index++)
+            part_emits[index].instance_id = -1;
         memset(part_page_used, 0, sizeof(part_page_used));
         memset(part_page_on, 0, sizeof(part_page_on));
         edpart_instances_used = 0;
@@ -3421,13 +3313,13 @@ extern "C" PART_s *HitParts(GameObject_s *owner, NUVEC *positions, i32 count, f3
                 NuRndrSetAmbientLightPS(reinterpret_cast<NUCOLOUR3 *>(&part->lighting[6]));
             }
             part->render_flags &= ~2;
-            NUMTX_ALIGNED16 scaled;
+            NUMTXVU0 scaled;
             NUMTX *matrix = &part->transform;
             if (part->field_214 != 1.0f) {
-                scaled = *matrix;
+                scaled.mtx = *matrix;
                 NUVEC scale = {part->field_214, part->field_214, part->field_214};
-                NuMtxPreScale(&scaled, &scale);
-                matrix = &scaled;
+                NuMtxPreScale(&scaled.mtx, &scale);
+                matrix = &scaled.mtx;
             }
             i32 drawn = 0;
             if (part->source_special != NULL && NuSpecialDrawAt(&part->special, matrix) != 0) {
@@ -3468,8 +3360,9 @@ extern "C" PART_s *HitParts(GameObject_s *owner, NUVEC *positions, i32 count, f3
         if (params->matrix != NULL) {
             NUMTX *source = params->matrix;
             part->transform = *source;
-            NUMTX_ALIGNED16 matrix = *source;
-            NuVecMtxRotate(&forward, &forward, &matrix);
+            NUMTXVU0 matrix;
+            matrix.mtx = *source;
+            NuVecMtxRotate(&forward, &forward, &matrix.mtx);
             part->rotation_y = NuAtan2D(forward.x, forward.z);
             NuVecRotateY(&forward, &forward, -part->rotation_y);
             part->rotation_x = -NuAtan2D(forward.y, forward.z);
@@ -3679,7 +3572,7 @@ extern "C" PART_s *HitParts(GameObject_s *owner, NUVEC *positions, i32 count, f3
             f32 emission_time = static_cast<i32>(NuFdiv(partglobaltime, interval)) * interval + interval;
             i32 remaining = 99;
             while (emission_time <= end_time && remaining-- != 0) {
-                ADDPART_ALIGNED16 params = Default_ADDPART;
+                ADDPART_s params = Default_ADDPART;
 
                 f32 random = NuRandFloatSeeded(&partseed);
                 part_position.x = (random + random) * type->position_random.x - type->position_random.x;
@@ -3699,8 +3592,8 @@ extern "C" PART_s *HitParts(GameObject_s *owner, NUVEC *positions, i32 count, f3
                 velocity.z += (random + random) * type->velocity_random.z - type->velocity_random.z;
                 NuVecMtxTransformVU0(&velocity, &velocity, orientation);
 
-                params.gravity = type->gravity;
                 params.position = &part_position;
+                params.gravity = type->gravity;
                 params.velocity = &velocity;
                 params.field_20 = type->bounce;
 
@@ -3720,8 +3613,8 @@ extern "C" PART_s *HitParts(GameObject_s *owner, NUVEC *positions, i32 count, f3
                 }
 
                 params.field_a4 = type->lifetime + NuRandFloatSeeded(&partseed) * type->lifetime_random;
-                NUMTX_ALIGNED16 matrix;
-                NuMtxSetIdentity(&matrix);
+                NUMTXVU0 matrix;
+                NuMtxSetIdentity(&matrix.mtx);
                 const f32 rotation_x = static_cast<f32>(type->rotation[0]);
                 const f32 random_x = NuRandFloatSeeded(&partseed);
                 const f32 range_x = static_cast<f32>(type->rotation_random[0]);
@@ -3735,16 +3628,16 @@ extern "C" PART_s *HitParts(GameObject_s *owner, NUVEC *positions, i32 count, f3
                     params.field_a8[axis] = type->rotation[axis];
                     params.field_a8[axis + 3] = type->rotation_random[axis];
                 }
-                NuMtxRotateX(&matrix, static_cast<i16>(
-                                          static_cast<i32>((random_x + random_x) * range_x + rotation_x - range_x)));
-                NuMtxRotateY(&matrix, static_cast<i16>(
-                                          static_cast<i32>((random_y + random_y) * range_y + rotation_y - range_y)));
-                NuMtxRotateZ(&matrix, static_cast<i16>(
-                                          static_cast<i32>((random_z + random_z) * range_z + rotation_z - range_z)));
-                matrix.m30 = part_position.x;
-                matrix.m31 = part_position.y;
-                matrix.m32 = part_position.z;
-                params.matrix = &matrix;
+                NuMtxRotateX(&matrix.mtx, static_cast<i16>(static_cast<i32>((random_x + random_x) * range_x +
+                                                                            rotation_x - range_x)));
+                NuMtxRotateY(&matrix.mtx, static_cast<i16>(static_cast<i32>((random_y + random_y) * range_y +
+                                                                            rotation_y - range_y)));
+                NuMtxRotateZ(&matrix.mtx, static_cast<i16>(static_cast<i32>((random_z + random_z) * range_z +
+                                                                            rotation_z - range_z)));
+                matrix.mtx.m30 = part_position.x;
+                matrix.mtx.m31 = part_position.y;
+                matrix.mtx.m32 = part_position.z;
+                params.matrix = &matrix.mtx;
 
                 params.flags = type->flags & ~0x60000;
                 if (type->trail_effects[0] != -1) {
@@ -4088,25 +3981,25 @@ extern "C" {
             part_emits[emitter_slot].rotation_2e = EdFileReadShort();
             part_emits[emitter_slot].rotation_2c = EdFileReadShort();
             if (version > 10) {
-                part_emits[emitter_slot].field_44 = EdFileReadShort();
-                part_emits[emitter_slot].field_46 = EdFileReadShort();
+                part_emits[emitter_slot].switch_type = EdFileReadShort();
+                part_emits[emitter_slot].switch_id = EdFileReadShort();
             } else {
-                part_emits[emitter_slot].field_44 = 0;
-                part_emits[emitter_slot].field_46 = 0;
+                part_emits[emitter_slot].switch_type = 0;
+                part_emits[emitter_slot].switch_id = 0;
             }
             part_emits[emitter_slot].page = page;
-            part_emits[emitter_slot].field_3c = 0;
+            part_emits[emitter_slot].sounds_active = 0;
             for (i32 sound = 0; sound < 4; ++sound) {
                 if (part_types[part_emits[emitter_slot].effect_id].sounds[sound] != -1 &&
                     part_types[part_emits[emitter_slot].effect_id].sound_modes[sound] != 0) {
-                    part_emits[emitter_slot].field_3c = 1;
+                    part_emits[emitter_slot].sounds_active = 1;
                     break;
                 }
             }
             if (part_emits[emitter_slot].effect_id != -1) {
                 ++part_emits_used;
                 PARTStartOffset(emitter_slot, 0.0f);
-                part_emits[emitter_slot].field_3d = 1;
+                part_emits[emitter_slot].switch_state = 1;
             }
         }
         CheckPartCount();
@@ -4150,17 +4043,8 @@ static void edpartFileLoadEffects(eduimenu_s *parent, eduiitem_s *, u32) {
     memset(part_page_used, 0, sizeof(i32) * 8);
     memset(part_page_on, 0, sizeof(i32) * 8);
     memset(part_scene, 0, sizeof(NUGSCN *) * 32);
-    typedef i32 ScenePageVector __attribute__((vector_size(16)));
-    ScenePageVector blank_pages = {-1, -1, -1, -1};
-    ScenePageVector *scene_pages = reinterpret_cast<ScenePageVector *>(__builtin_assume_aligned(part_scene_pageid, 16));
-    scene_pages[0] = blank_pages;
-    scene_pages[1] = blank_pages;
-    scene_pages[2] = blank_pages;
-    scene_pages[3] = blank_pages;
-    scene_pages[4] = blank_pages;
-    scene_pages[5] = blank_pages;
-    scene_pages[6] = blank_pages;
-    scene_pages[7] = blank_pages;
+    for (i32 scene = 0; scene < 32; ++scene)
+        part_scene_pageid[scene] = -1;
     part_platimpactcnt = 0;
     char path[256];
     char general_directory[256], general_name[256], general_extension[256];
@@ -4305,9 +4189,9 @@ extern "C" {
             part_emits[i].rotation_2c = 0;
             part_emits[i].shots_remaining = 0;
             part_emits[i].field_33 = 0;
-            part_emits[i].field_3d = 1;
-            part_emits[i].field_44 = 0;
-            part_emits[i].field_46 = 0;
+            part_emits[i].switch_state = 1;
+            part_emits[i].switch_type = 0;
+            part_emits[i].switch_id = 0;
             ++part_emits_used;
             return i;
         }
@@ -4551,18 +4435,18 @@ void UpdatePartEmits(f32 time) {
         if (type->effect_ids[0] == -1)
             continue;
         f32 interval = 1.0f / type->emission_rate;
-        if (emitter->field_44 == 1 && emitter->field_3d != 2 && emitter->field_46 != -1) {
-            switch (object_switches[emitter->field_46]) {
+        if (emitter->switch_type == 1 && emitter->switch_state != 2 && emitter->switch_id != -1) {
+            switch (object_switches[emitter->switch_id]) {
                 case 0:
-                    emitter->field_3d = 0;
+                    emitter->switch_state = 0;
                     break;
                 case 1:
-                    emitter->field_3d = 1;
+                    emitter->switch_state = 1;
                     break;
                 case 3: {
                     last_switch_change = (last_switch_change + 1) & 31;
-                    emitter->field_3d = 2;
-                    switch_changes[last_switch_change][0] = emitter->field_46;
+                    switch_changes[last_switch_change][0] = emitter->switch_id;
+                    emitter->switch_state = 2;
                     switch_changes[last_switch_change][1] = 0;
                 start_offset:
                     PARTStartOffset(i, 0.0f);
@@ -4574,20 +4458,20 @@ void UpdatePartEmits(f32 time) {
                 }
                 case 2:
                     last_switch_change = (last_switch_change + 1) & 31;
-                    emitter->field_3d = 2;
-                    switch_changes[last_switch_change][0] = emitter->field_46;
+                    switch_changes[last_switch_change][0] = emitter->switch_id;
+                    emitter->switch_state = 2;
                     switch_changes[last_switch_change][1] = 4;
                     goto start_offset;
                 case 4:
                     last_switch_change = (last_switch_change + 1) & 31;
-                    switch_changes[last_switch_change][0] = emitter->field_46;
+                    switch_changes[last_switch_change][0] = emitter->switch_id;
                     switch_changes[last_switch_change][1] = 0;
                     break;
             }
         }
         f32 previous_distance = emitter->camera_distance;
         emitter->camera_distance = CameraEmitterDistance(&emitter->position);
-        if (emitter->field_3c != 0) {
+        if (emitter->sounds_active != 0) {
             for (i32 slot = 0; slot < 4; ++slot) {
                 if (type->sounds[slot] != -1) {
                     SetSfxBit_On(type->sounds[slot]);
@@ -4615,7 +4499,7 @@ void UpdatePartEmits(f32 time) {
                 if (emitter->time_24 >= emitter->time_28) {
                     f32 end = emitter->time_24 + type->emission_period;
                     emitter->time_28 = end + NuRandFloatSeeded(&partseed) * type->emission_period_random;
-                    if (emitter->field_3c != 0 && emitter->field_3d != 0) {
+                    if (emitter->sounds_active != 0 && emitter->switch_state != 0) {
                         for (i32 slot = 0; slot < 4; ++slot) {
                             if (type->sounds[slot] != -1 && type->sound_modes[slot] == 1)
                                 PlaySfxById(type->sounds[slot], &emitter->position);
@@ -4633,9 +4517,9 @@ void UpdatePartEmits(f32 time) {
                         pause + NuRandFloatSeeded(&partseed) * type->emission_pause_random + emitter->time_28;
                     emission_time = emitter->time_24 + 0.001f;
                     emitter->time_20 = emission_time - interval + 0.001f;
-                    if (emitter->field_3d == 2)
-                        emitter->field_3d = 0;
-                    if (emitter->field_3c != 0 && emitter->field_3d != 0) {
+                    if (emitter->switch_state == 2)
+                        emitter->switch_state = 0;
+                    if (emitter->sounds_active != 0 && emitter->switch_state != 0) {
                         for (i32 slot = 0; slot < 4; ++slot) {
                             if (type->sounds[slot] != -1 && type->sound_modes[slot] == 2)
                                 PlaySfxById(type->sounds[slot], &emitter->position);
@@ -4645,7 +4529,7 @@ void UpdatePartEmits(f32 time) {
             }
             if (!(partglobaltime + time > emission_time))
                 continue;
-            if (emitter->field_3d != 0 &&
+            if (emitter->switch_state != 0 &&
                 (type->maximum_distance == 0.0f || type->maximum_distance > emitter->camera_distance)) {
                 ADDPART_s params = Default_ADDPART;
                 params.field_c0 = type->particle_scale;
@@ -4698,8 +4582,8 @@ void UpdatePartEmits(f32 time) {
                 }
                 f32 lifetime = type->lifetime;
                 params.field_a4 = lifetime + NuRandFloatSeeded(&partseed) * type->lifetime_random;
-                NUMTX_ALIGNED16 matrix;
-                NuMtxSetIdentity(&matrix);
+                NUMTXVU0 matrix;
+                NuMtxSetIdentity(&matrix.mtx);
                 f32 rotation_x = static_cast<f32>(type->rotation[0]);
                 f32 random_x = NuRandFloatSeeded(&partseed);
                 f32 range_x = static_cast<f32>(type->rotation_random[0]);
@@ -4713,16 +4597,16 @@ void UpdatePartEmits(f32 time) {
                     params.field_a8[axis] = type->rotation[axis];
                 for (i32 axis = 0; axis < 3; ++axis)
                     params.field_a8[axis + 3] = type->rotation_random[axis];
-                NuMtxRotateX(&matrix, static_cast<i16>(
-                                          static_cast<i32>((random_x + random_x) * range_x + rotation_x - range_x)));
-                NuMtxRotateY(&matrix, static_cast<i16>(
-                                          static_cast<i32>((random_y + random_y) * range_y + rotation_y - range_y)));
-                NuMtxRotateZ(&matrix, static_cast<i16>(
-                                          static_cast<i32>((random_z + random_z) * range_z + rotation_z - range_z)));
-                matrix.m30 = position.x;
-                matrix.m31 = position.y;
-                matrix.m32 = position.z;
-                params.matrix = &matrix;
+                NuMtxRotateX(&matrix.mtx, static_cast<i16>(static_cast<i32>((random_x + random_x) * range_x +
+                                                                            rotation_x - range_x)));
+                NuMtxRotateY(&matrix.mtx, static_cast<i16>(static_cast<i32>((random_y + random_y) * range_y +
+                                                                            rotation_y - range_y)));
+                NuMtxRotateZ(&matrix.mtx, static_cast<i16>(static_cast<i32>((random_z + random_z) * range_z +
+                                                                            rotation_z - range_z)));
+                matrix.mtx.m30 = position.x;
+                matrix.mtx.m31 = position.y;
+                matrix.mtx.m32 = position.z;
+                params.matrix = &matrix.mtx;
                 params.flags = type->flags & ~0x60000;
                 if (type->trail_effects[0] != -1) {
                     params.field_60 = type->trail_effects[0];
@@ -4748,7 +4632,7 @@ void UpdatePartEmits(f32 time) {
                 params.field_a0 = type->field_168;
                 params.field_78 = type->kill_effect;
                 AddPart(&params);
-                if (emitter->field_3c != 0) {
+                if (emitter->sounds_active != 0) {
                     for (i32 slot = 0; slot < 4; ++slot) {
                         if (type->sounds[slot] != -1 && type->sound_modes[slot] == 3)
                             PlaySfxById(type->sounds[slot], &emitter->position);
@@ -4782,20 +4666,19 @@ extern "C" {
     }
 
     i32 AddFiniteShotPART(i32 effect, NUVEC *position, i32 count) {
-        i32 index = -1;
-        if (effect != -1) {
-            part_type_s *type = &part_types[effect];
-            if (type->effect_ids[0] != -1) {
-                index = AddPARTEffect(effect, position);
-                if (index != -1) {
-                    part_emit_s *emitter = &part_emits[index];
-                    emitter->shots_remaining = count;
-                    emitter->time_24 = partglobaltime;
-                    f32 end = partglobaltime + type->emission_period;
-                    emitter->time_28 = end + NuRandFloatSeeded(&partseed) * type->emission_period_random;
-                    emitter->time_20 = partglobaltime - 1.0f / type->emission_rate;
-                }
-            }
+        if (effect == -1)
+            return -1;
+        part_type_s *type = &part_types[effect];
+        if (type->effect_ids[0] == -1)
+            return -1;
+        i32 index = AddPARTEffect(effect, position);
+        if (index != -1) {
+            part_emit_s *emitter = &part_emits[index];
+            emitter->shots_remaining = count;
+            emitter->time_24 = partglobaltime;
+            f32 end = partglobaltime + type->emission_period;
+            emitter->time_28 = end + NuRandFloatSeeded(&partseed) * type->emission_period_random;
+            emitter->time_20 = partglobaltime - 1.0f / type->emission_rate;
         }
         return index;
     }
@@ -4803,9 +4686,9 @@ extern "C" {
     void UpdateParts(f32 time) {
         i32 key;
         NUVEC direction;
-        NUMTX_ALIGNED16 movement_orientation;
-        NUMTX_ALIGNED16 impact_orientation;
-        NUMTX_ALIGNED16 emitter_orientation;
+        NUMTXVU0 movement_orientation;
+        NUMTXVU0 impact_orientation;
+        NUMTXVU0 emitter_orientation;
         partglobaltime += time;
         if (partglobaltime > 900.0f)
             PartTimeSlip();
@@ -4865,11 +4748,11 @@ extern "C" {
                             }
                             if (part->field_1f0 != -1) {
                                 key = -1;
-                                NuMtxSetIdentity(&impact_orientation);
-                                NuMtxAlignY(&impact_orientation, &part->impact_normal);
+                                NuMtxSetIdentity(&impact_orientation.mtx);
+                                NuMtxAlignY(&impact_orientation.mtx, &part->impact_normal);
                                 AddScaledFiniteShotDebrisEffect(&key, part->field_1f0, &part->impact_position, NULL,
                                                                 NULL, 1, part->field_1fc);
-                                DebrisOrientationMtx(key, &impact_orientation);
+                                DebrisOrientationMtx(key, &impact_orientation.mtx);
                             }
                             if (part->field_1f8 != -1)
                                 AddFiniteShotPART(part->field_1f8, &part->impact_position, 1);
@@ -4954,9 +4837,9 @@ extern "C" {
                     direction.x = -part->velocity.x;
                     direction.y = -part->velocity.y;
                     direction.z = -part->velocity.z;
-                    NuMtxSetIdentity(&movement_orientation);
-                    NuMtxLookAtZ(&movement_orientation, &direction);
-                    memmove(&part->transform, &movement_orientation, 0x30);
+                    NuMtxSetIdentity(&movement_orientation.mtx);
+                    NuMtxLookAtZ(&movement_orientation.mtx, &direction);
+                    memmove(&part->transform, &movement_orientation.mtx, 0x30);
                 }
                 alive = (part->active & 1) != 0;
             }
@@ -4974,13 +4857,13 @@ extern "C" {
                 }
             }
             if ((part->flags & 0x20000) != 0 && part->debris_key != NULL) {
-                NuMtxSetIdentity(&emitter_orientation);
+                NuMtxSetIdentity(&emitter_orientation.mtx);
                 direction = part->velocity;
                 direction.x = -direction.x;
                 direction.y = -direction.y;
                 direction.z = -direction.z;
-                NuMtxLookAtY(&emitter_orientation, &direction);
-                DebrisOrientationMtx(*part->debris_key, &emitter_orientation);
+                NuMtxLookAtY(&emitter_orientation.mtx, &direction);
+                DebrisOrientationMtx(*part->debris_key, &emitter_orientation.mtx);
                 DebrisEmitterPos(*part->debris_key, part->position.x, part->position.y, part->position.z);
                 if (((part->flags & 0x200000) != 0 && (part->active & 2) != 0) || ((part->flags & 0x1000) != 0))
                     DebrisStatusAlwaysOff(part->debris_key);
@@ -5097,9 +4980,9 @@ extern "C" {
     void KillPartsByScene(NUGSCN *scene) {
         PART_s *part = Part;
         for (i32 index = 0; index < MAXPARTS; ++index, ++part) {
-            if ((part->active & 1) != 0 && part->source_special != NULL && part->special.scene == scene) {
-                memset(&part->special, 0, sizeof(part->special));
+            if (part->in_use && part->source_special != NULL && part->special.scene == scene) {
                 part->active &= ~1;
+                memset(&part->special, 0, sizeof(part->special));
                 part->source_special = NULL;
             }
         }

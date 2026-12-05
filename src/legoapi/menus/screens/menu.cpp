@@ -127,7 +127,7 @@ extern i16 tPOWERBRICK, tLOCKED, tGOLDBRICK;
 static f32 newgamewait;
 static u32 buttons_store[15];
 // Initialised by the unit's static constructor; nothing in the retail binary reads it.
-static __used__ u32 gameoptions_sequence[15] = {
+static u32 gameoptions_sequence[15] = {
     GAMEPAD_TAG,    GAMEPAD_SPECIAL, GAMEPAD_SPECIAL, GAMEPAD_JUMP, GAMEPAD_JUMP,
     GAMEPAD_JUMP,   GAMEPAD_ACTION,  GAMEPAD_ACTION,  GAMEPAD_ACTION, GAMEPAD_ACTION,
     GAMEPAD_TAG,    GAMEPAD_TAG,     GAMEPAD_TAG,     GAMEPAD_TAG,  GAMEPAD_TAG,
@@ -180,40 +180,58 @@ static void MenuUpdateShop(MENU *);
 static void MenuRefreshPauseCutTarget() {
     pausecut_skip_to_level = -1;
     pausecut_skip_to_gameplay = 0;
-    if (CutScenePlayer_Active() != 0) {
-        return;
-    }
-
-    CUTINFO *cut = static_cast<CUTINFO *>(CutStopInfo);
-    if ((cut->flags & 0x40000) != 0) {
-        return;
-    }
-
-    AREADATA *area = WORLD->area;
-    if (area != NULL && (area->flags & 2) != 0) {
-        if (CREDITS_LDATA != NULL) {
-            pausecut_skip_to_level = CREDITS_LDATA->idx;
+    if (CutScenePlayer_Active() == 0 && (static_cast<CUTINFO *>(CutStopInfo)->flags & 0x40000) == 0) {
+        CUTINFO *cut = static_cast<CUTINFO *>(CutStopInfo);
+        AREADATA *area = WORLD->area;
+        if (area != NULL && (area->flags & 2) != 0) {
+            if (CREDITS_LDATA != NULL) {
+                pausecut_skip_to_level = CREDITS_LDATA->idx;
+            }
+            return;
         }
-        return;
-    }
 
-    i32 level_flags = WORLD->current_level->flags;
-    if ((level_flags & LEVEL_OUTRO) != 0 || (cut->flags & 0x20000) != 0 ||
-        (cut->skip_level != -1 && (LDataList[cut->skip_level].flags & LEVEL_STATUS) != 0)) {
-        Area_FindStatusLevel(area, &pausecut_skip_to_level);
-    } else if ((level_flags & LEVEL_INTRO) != 0) {
-        LEVELDATA_s *level = Area_FindNextPlayLevel(WORLD->level_idx);
-        if (level != WORLD->current_level) {
-            pausecut_skip_to_level = level->idx;
+        i32 level_flags = WORLD->current_level->flags;
+        if ((level_flags & LEVEL_OUTRO) != 0 || (cut->flags & 0x20000) != 0 ||
+            (cut->skip_level != -1 && (LDataList[cut->skip_level].flags & LEVEL_STATUS) != 0)) {
+            Area_FindStatusLevel(area, &pausecut_skip_to_level);
+        } else if ((level_flags & LEVEL_INTRO) != 0) {
+            LEVELDATA_s *level = Area_FindNextPlayLevel(WORLD->level_idx);
+            if (level != WORLD->current_level) {
+                pausecut_skip_to_level = level->idx;
+            }
+        } else if ((level_flags & LEVEL_MIDTRO) != 0) {
+            if (cut->skip_level != -1 && cut->skip_level != WORLD->level_idx) {
+                pausecut_skip_to_level = cut->skip_level;
+            }
+        } else if ((cut->flags & 0x80000) != 0) {
+            if (cut->skip_level != -1 && cut->skip_level != WORLD->level_idx) {
+                pausecut_skip_to_level = cut->skip_level;
+            }
+        } else if ((cut->skip_level == -1 || cut->skip_level == WORLD->level_idx) && (level_flags & LEVEL_GAMEPLAY) != 0) {
+            pausecut_skip_to_gameplay = 1;
         }
-    } else if ((level_flags & LEVEL_MIDTRO) != 0 || (cut->flags & 0x80000) != 0) {
-        if (cut->skip_level != -1 && cut->skip_level != WORLD->level_idx) {
-            pausecut_skip_to_level = cut->skip_level;
-        }
-    } else if ((cut->skip_level == -1 || cut->skip_level == WORLD->level_idx) && (level_flags & LEVEL_GAMEPLAY) != 0) {
-        pausecut_skip_to_gameplay = 1;
     }
 }
+
+i32 ShowPlayerCoordinate = 0;
+i32 new_level_from_menu = 0;
+i32 from_save_and_exit;
+i32 memtest_done;
+i32 loadsave_iSlot;
+f32 uprepeattime[2] = {};
+f32 downrepeattime[2] = {};
+f32 leftrepeattime[2] = {};
+f32 rightrepeattime[2] = {};
+u8 uprepeatcount[2] = {};
+u8 downrepeatcount[2] = {};
+u8 leftrepeatcount[2] = {};
+u8 rightrepeatcount[2] = {};
+u8 MENUEXITB;
+u8 MENULOSTB1;
+u8 MENULOSTB2;
+i32 newgame_menudrawoff = 0;
+f32 newgamealpha = 0.0f;
+i32 newgamefade = 0;
 
 MENUFNINFO GameMenuInfo[LEGO_MENU_INFO_COUNT] = {
     {0, MenuEnterTitles, MenuDrawTitles, MenuUpdateTitles, NULL, -1, -1, 0},
@@ -251,7 +269,17 @@ MENUFNINFO GameMenuInfo[LEGO_MENU_INFO_COUNT] = {
     {33, NULL, MenuDrawSelectControls, MenuUpdateSelectControls, NULL, -1, -1, 0},
 };
 
-static __used__ void MenuInitHowToPlay(MENU *) {
+u8 MENUEXITR = 0xff;
+u8 MENUEXITG = 0xbf;
+u8 MENULOSTR1 = 0xbf;
+u8 MENULOSTG1 = 0x5f;
+u8 MENULOSTA1 = 0x80;
+u8 MENULOSTR2 = 0xff;
+u8 MENULOSTG2 = 0x1f;
+u8 MENULOSTA2 = 0x80;
+i32 pausecut_skip_to_level = -1;
+
+static void MenuInitHowToPlay(MENU *) {
     // The original callback is empty.
 }
 
@@ -262,22 +290,20 @@ void MenuEnterNewGame(MENU_s *) {
     MenuLoadOccurred = MenuSaveOccurred = 0;
 }
 
-static __used__ void MenuEnterTitles(MENU *) {
+static void MenuEnterTitles(MENU *) {
     // The original callback is empty.
 }
 
-static __used__ void MenuUpdatePauseCut(MENU *menu) {
+static void MenuUpdatePauseCut(MENU *menu) {
     MenuRefreshPauseCutTarget();
-    if (menu->confirm_pressed != 0 && menu->selected_item == 0) {
-        ResumeGame(1, 1);
-        return;
-    }
-    if (menu->confirm_pressed != 0 && menu->selected_item == 1) {
-        if (CutScenePlayer_Active() != 0) {
-            NewLevelFromMenu(HUB_LDATA, -1, -1, 1);
-            hub_from_cutsceneplayer = 1;
-        } else {
-            if (pausecut_skip_to_level != -1) {
+    if (menu->confirm_pressed != 0) {
+        if (menu->selected_item == 0) {
+            ResumeGame(1, 1);
+        } else if (menu->selected_item == 1) {
+            if (CutScenePlayer_Active() != 0) {
+                NewLevelFromMenu(HUB_LDATA, -1, -1, 1);
+                hub_from_cutsceneplayer = 1;
+            } else if (pausecut_skip_to_level != -1) {
                 NewLData = &LDataList[pausecut_skip_to_level];
                 cutskip_dontplaylevelintro = 1;
                 music_man.StopTrack(0x10, 0);
@@ -302,7 +328,7 @@ static __used__ void MenuUpdatePauseCut(MENU *menu) {
     }
 }
 
-static __used__ void MenuDrawSelectLanguage(MENU *menu) {
+static void MenuDrawSelectLanguage(MENU *menu) {
     for (i32 i = 0; i < LANGUAGECOUNT; ++i) {
         GameDrawMenuEntry(menu, Text_LanguageList[i].name);
     }
@@ -314,7 +340,7 @@ void MenuDrawRestoreNewGame(MENU_s *menu) {
     GameDrawMenuEntry(menu, TTab[tCANCEL]);
 }
 
-static __used__ void MenuDrawPauseCut(MENU *menu) {
+static void MenuDrawPauseCut(MENU *menu) {
     GameDrawMenuEntry(menu, TTab[tRESUME]);
     i32 alpha = MenuA;
     if (CutScenePlayer_Active() == 0 && pausecut_skip_to_level == -1 && pausecut_skip_to_gameplay == 0) {
@@ -326,12 +352,12 @@ static __used__ void MenuDrawPauseCut(MENU *menu) {
     dme_b = 0x3f;
 }
 
-static __used__ void MenuExitHowToPlay(MENU *) {
+static void MenuExitHowToPlay(MENU *) {
     GameAudio_PlaySfx(0x31, NULL, 0, 0);
     TriggerExtraDataSave();
 }
 
-static __used__ void MenuDrawHowToPlay(MENU *menu) {
+static void MenuDrawHowToPlay(MENU *menu) {
     char text[64];
     menu->draw_y = 0.5f;
 
@@ -344,8 +370,10 @@ static __used__ void MenuDrawHowToPlay(MENU *menu) {
     NuStrCat(text, " (");
     if (TestForController() != 0 && TTab[tCONTROLLER] != NULL) {
         NuStrCat(text, TTab[tCONTROLLER]);
+    } else if (MechInputTouchSystem::s_baseControlMode != 0) {
+        NuStrCat(text, TTab[tTOUCH]);
     } else {
-        NuStrCat(text, MechInputTouchSystem::s_baseControlMode != 0 ? TTab[tTOUCH] : TTab[tCONSOLE]);
+        NuStrCat(text, TTab[tCONSOLE]);
     }
     NuStrCat(text, ")");
     GameDrawMenuEntry(menu, text);
@@ -390,16 +418,16 @@ void MenuDrawNewGame(MENU *menu) {
     }
 }
 
-static __used__ void MenuUpdateMiniKit(MENU *) {
+static void MenuUpdateMiniKit(MENU *) {
     Hub_UpdateKit();
 }
 
-static __used__ void MenuDrawPauseExit(MENU *menu) {
-    LEVELDATA_s *save_level = CanSaveAndExit(WORLD);
+static void MenuDrawPauseExit(MENU *menu) {
+    const i32 can_save = reinterpret_cast<i32>(CanSaveAndExit(WORLD));
     char *warning;
     char *title;
     f32 spacing;
-    if (save_level != NULL) {
+    if (can_save) {
         title = TTab[tEXITTOMAP];
         warning = TTab[tALLLEVELPROGRESSWILLBELOST];
         spacing = 2.0f;
@@ -440,11 +468,11 @@ static __used__ void MenuDrawPauseExit(MENU *menu) {
             const i32 a = static_cast<i32>(static_cast<i32>(MENULOSTA1 + (MENULOSTA2 - MENULOSTA1) * blend) *
                                            (static_cast<f32>(MenuA) * 0.0078125f));
             SmartTextEx(warning, PauseMenus_X,
-                        menu->draw_y + (save_level != NULL ? 2.0f : 1.0f) * MENUDY + spacing * MENUDY, 1.0f,
+                        menu->draw_y + (can_save ? 2.0f : 1.0f) * MENUDY + spacing * MENUDY, 1.0f,
                         MENUTEXTSCALE, MENUTEXTSCALE, MENUTEXTSCALE, PauseMenus_Align, r, g, b, 1.7f, 1, NULL, 0, a);
         }
     }
-    if (save_level != NULL) {
+    if (can_save) {
         GameDrawMenuEntry(menu, TTab[tEXITWITHOUTSAVING]);
         GameDrawMenuEntry(menu, TTab[tSAVEANDEXIT]);
         GameDrawMenuEntry(menu, TTab[tCANCEL]);
@@ -456,7 +484,7 @@ static __used__ void MenuDrawPauseExit(MENU *menu) {
 
 static void MenuDrawPauseRestart(MENU *menu) {
     if (MenuStopDraw == 0) {
-        SmartTextEx(TTab[tRESTARTLEVEL], PauseMenus_X, menu->draw_y - MENUDY * 0.25f, 1.0f, MENUTEXTSCALE,
+        SmartTextEx(TTab[tRESTARTLEVEL], PauseMenus_X, menu->draw_y - MENUDY * 1.5f, 1.0f, MENUTEXTSCALE,
                     MENUTEXTSCALE, MENUTEXTSCALE, PauseMenus_Align, MENUEXITR, MENUEXITG, MENUEXITB, 1.7f, 1, NULL, 0,
                     MenuA);
     }
@@ -464,7 +492,7 @@ static void MenuDrawPauseRestart(MENU *menu) {
     GameDrawMenuEntry(menu, TTab[tNO]);
 }
 
-static inline __used__ void MenuDrawPauseMain(MENU *menu) {
+static inline void MenuDrawPauseMain(MENU *menu) {
     const i32 both_players_active = Players_BothActive();
 
     dme_r = 0;
@@ -523,22 +551,22 @@ void MenuDrawOptions(MENU_s *menu) {
 
     NuStrCpy(text, TTab[tSURROUNDSOUND]);
     NuStrCat(text, ": ");
-    NuStrCat(text, TempOptions.field2_0x2 != 0 ? TTab[tON] : TTab[tOFF]);
+    NuStrCat(text, TempOptions.surround_sound != 0 ? TTab[tON] : TTab[tOFF]);
     dme_sy = menu->item_scale;
     GameDrawMenuEntry(menu, text);
 
-    sprintf(text, "%s: %i/%i", TTab[tAUDIOVOLUME], TempOptions.field5_0x5, 10);
+    sprintf(text, "%s: %i/%i", TTab[tAUDIOVOLUME], TempOptions.master_volume, 10);
     dme_sy = menu->item_scale;
     GameDrawMenuEntry(menu, text);
 
     NuStrCpy(text, TTab[tMUSIC]);
     NuStrCat(text, ": ");
-    NuStrCat(text, TempOptions.field6_0x6 != 0 ? TTab[tON] : TTab[tOFF]);
+    NuStrCat(text, TempOptions.music_enabled != 0 ? TTab[tON] : TTab[tOFF]);
     dme_sy = menu->item_scale;
     GameDrawMenuEntry(menu, text);
 
     if (GAMEDEMO == 0) {
-        sprintf(text, "%s: %s", TTab[tWIDESCREEN], TempOptions.field11_0xb != 0 ? TTab[tON] : TTab[tOFF]);
+        sprintf(text, "%s: %s", TTab[tWIDESCREEN], TempOptions.widescreen != 0 ? TTab[tON] : TTab[tOFF]);
         dme_sy = menu->item_scale;
         GameDrawMenuEntry(menu, text);
     }
@@ -675,8 +703,8 @@ void MenuExitNewGame(MENU_s *) {
     }
 }
 
-static __used__ void MenuUpdateBonusComplete(MENU *menu) {
-    if (menu->menu_time >= 12.0f) {
+static void MenuUpdateBonusComplete(MENU *menu) {
+    if (menu->menu_time >= 5.0f) {
         CompleteLevel(WORLD);
     } else if (menu->menu_time >= 1.5f && BonusWinFlag == 0) {
         PlaySfx(const_cast<char *>("Victory"), NULL);
@@ -684,8 +712,8 @@ static __used__ void MenuUpdateBonusComplete(MENU *menu) {
     }
 }
 
-static __used__ void MenuUpdateBonusWin(MENU *menu) {
-    if (menu->menu_time >= 12.0f) {
+static void MenuUpdateBonusWin(MENU *menu) {
+    if (menu->menu_time >= 5.0f) {
         CompleteLevel(WORLD);
     } else if (menu->menu_time >= 1.5f && BonusWinFlag == 0) {
         PlaySfx(const_cast<char *>("Victory"), NULL);
@@ -693,7 +721,7 @@ static __used__ void MenuUpdateBonusWin(MENU *menu) {
     }
 }
 
-static __used__ void MenuDrawBonusComplete(MENU *) {
+static void MenuDrawBonusComplete(MENU *) {
     if (MenuStopDraw == 0) {
         const i32 green = 143 + (static_cast<u32>(menu_flash) < 1u ? 48 : 0);
         const i32 red = 191 + (static_cast<u32>(menu_flash) < 1u ? 64 : 0);
@@ -711,7 +739,7 @@ static void MenuDrawBonusWin(MENU *) {
     }
 }
 
-static __used__ void MenuUpdateHowToPlay(MENU *menu) {
+static void MenuUpdateHowToPlay(MENU *menu) {
     if (menu->cancel_pressed != 0) {
         BackupMenu();
         return;
@@ -733,7 +761,7 @@ static __used__ void MenuUpdateHowToPlay(MENU *menu) {
     }
 }
 
-static __used__ void MenuDrawMiniKit(MENU *) {
+static void MenuDrawMiniKit(MENU *) {
     if (MenuStopDraw == 0) {
         const f32 alpha = MenuPacket.active_player[0] != 0 ? 1.0f : DROPINALPHA;
         DrawCharIcon(MenuPacket.player_model[0], -ICONX, STATSPOSY, 0.0f, ICONSIZE, 0xa6, alpha, alpha, 1, NULL);
@@ -744,7 +772,7 @@ static __used__ void MenuDrawMiniKit(MENU *) {
     }
 }
 
-static __used__ void MenuDrawShop(MENU *) {
+static void MenuDrawShop(MENU *) {
     if (MenuStopDraw == 0 && shop_quit == 0) {
         const f32 alpha = MenuPacket.active_player[0] != 0 ? 1.0f : DROPINALPHA;
         DrawCharIcon(MenuPacket.player_model[0], -ICONX, STATSPOSY, 0.0f, ICONSIZE, 0xa6, alpha, alpha, 1, NULL);
@@ -752,14 +780,14 @@ static __used__ void MenuDrawShop(MENU *) {
     }
 }
 
-static __used__ void MenuUpdateSelectLanguage(MENU *menu) {
+static void MenuUpdateSelectLanguage(MENU *menu) {
     if (menu->confirm_pressed != 0) {
         Text_SetLanguage(Text_LanguageList[menu->selected_item].language);
         BackupMenu();
     }
 }
 
-static __used__ void MenuUpdatePauseExit(MENU *menu) {
+static void MenuUpdatePauseExit(MENU *menu) {
     if (menu->confirm_pressed != 0) {
         LEVELDATA_s *save_level = CanSaveAndExit(WORLD);
         if (save_level != NULL) {
@@ -809,7 +837,7 @@ static __used__ void MenuUpdatePauseExit(MENU *menu) {
     }
 }
 
-static __used__ void MenuDrawTitles(MENU *) {
+static void MenuDrawTitles(MENU *) {
     if (GameTimer.time_elapsed >= 3.0f && GameTimer.time_elapsed_mod_seconds < 0.666f) {
         SmartTextEx(TTab[tTOUCHTOSTART], 0.0f, (pNuCam->fov / pNuCam->aspect) * -0.5f, 1.0f, MENUTEXTSCALE,
                     MENUTEXTSCALE, MENUTEXTSCALE, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
@@ -817,7 +845,7 @@ static __used__ void MenuDrawTitles(MENU *) {
     }
 }
 
-static __used__ void MenuUpdatePauseRestart(MENU *menu) {
+static void MenuUpdatePauseRestart(MENU *menu) {
     if (menu->confirm_pressed != 0) {
         if (menu->selected_item == 0) {
             Door_Reset();
@@ -843,8 +871,8 @@ void MenuEnterOptions(MENU_s *) {
     }
 }
 
-static __used__ void MenuUpdatePauseMain(MENU *menu) {
-    Game.options_save.field11_0xb = static_cast<u8>(NuIOS_IsWidescreen());
+static void MenuUpdatePauseMain(MENU *menu) {
+    Game.options_save.widescreen = static_cast<u8>(NuIOS_IsWidescreen());
     if (menu->confirm_pressed == 0) {
         return;
     }
@@ -863,7 +891,8 @@ static __used__ void MenuUpdatePauseMain(MENU *menu) {
             SuperOptions.touch_controls = 0;
         }
         MenuSFX = GameAudio_GetSfxId(0x30);
-        MechSystems::Get()->input_touch_system.control_mode = SuperOptions.touch_controls != 0 ? 2 : 1;
+        const i32 control_mode = SuperOptions.touch_controls != 0 ? 2 : 1;
+        MechSystems::Get()->input_touch_system.control_mode = control_mode;
         TriggerExtraDataSave();
         return;
     }
@@ -885,14 +914,14 @@ static __used__ void MenuUpdatePauseMain(MENU *menu) {
 
     i32 next_item = GAMEDEMO == 0 ? 3 : 2;
     if (both_players_active != 0) {
-        if (menu->selected_item == next_item) {
+        if (menu->selected_item == next_item++) {
             i32 dropout_player = -1;
             for (i32 player = 0; player < 8; ++player) {
                 if (Player[player] != NULL) {
                     if (Player[player]->pad_gamepad == &GamePad[pause_i_pad]) {
                         dropout_player = player;
                     }
-                    Player[player]->field_0xefe &= ~0x20;
+                    Player[player]->field_0xefe_bit5 = 0;
                 }
             }
             if (dropout_player != -1) {
@@ -900,7 +929,6 @@ static __used__ void MenuUpdatePauseMain(MENU *menu) {
             }
             return;
         }
-        ++next_item;
     }
 
     if (menu->selected_item == next_item) {
@@ -955,7 +983,7 @@ static i32 UpdateTitleSequence(MENU *menu) {
                 SoundKillAll();
             }
 
-            const f32 movie_volume = static_cast<f32>(static_cast<u32>(Game.options_save.field4_0x4)) / 10.0f;
+            const f32 movie_volume = static_cast<f32>(static_cast<u32>(Game.options_save.music_volume)) / 10.0f;
             Movie_Play(Trailer[0], &characterbuffer_ptr, &characterbuffer_end, DEFAULTFRAMETIME, NULL, movie_volume);
             FinishLoop(2);
             ResetTimer(&GameTimer, music_volume);
@@ -983,7 +1011,7 @@ static i32 UpdateTitleSequence(MENU *menu) {
     return 1;
 }
 
-static __used__ void MenuUpdateTitles(MENU *menu) {
+static void MenuUpdateTitles(MENU *menu) {
     if (UpdateTitleSequence(menu) != 0) {
         return;
     }
@@ -1082,7 +1110,7 @@ void MenuUpdateNewGame(MENU *menu) {
         return;
     }
 
-    Game.options_save.field11_0xb = static_cast<u8>(NuIOS_IsWidescreen());
+    Game.options_save.widescreen = static_cast<u8>(NuIOS_IsWidescreen());
 
     if (MenuLoadOccurred != 0) {
         MenuLoadOccurred = 0;
@@ -1096,32 +1124,35 @@ void MenuUpdateNewGame(MENU *menu) {
         LSW_HintConditions.panel_used = 1;
         newgamealpha = 0.0f;
 
-        u8 brightness = Game.options_save.field12_0xc;
+        u8 brightness = Game.options_save.brightness;
         if (brightness > 20) {
-            Game.options_save.field12_0xc = 10;
+            Game.options_save.brightness = 10;
             brightness = 10;
         }
         NuVideoSetBrightness(static_cast<f32>(brightness) / 10.0f);
         return;
     }
 
-    if (UpdateTitleSequence(menu) != 0 || GameTimer.time_elapsed < 4.0f) {
+    if (UpdateTitleSequence(menu) != 0) {
+        return;
+    }
+    if (GameTimer.time_elapsed < 4.0f) {
         return;
     }
 
-    if ((GamePad[0].unknown_04 & GAMEPAD_START) != 0) {
+    if ((GamePad[0].buttons_held & GAMEPAD_START) != 0) {
         NuPadSetStatus(GamePad[0].pad->port, NUPAD_STATUS_ACTIVE);
     }
-    if ((static_cast<u8>(GamePad[0].unknown_24) == 0) || GamePad[0].pad->is_valid == 0) {
+    if ((GamePad[0].input_state == 0) || GamePad[0].pad->is_valid == 0) {
         PlayerProgress[0].active = 0;
     } else if (g_nupadMapping[0].is_active != 0) {
         PlayerProgress[0].active = 1;
     }
 
-    if ((GamePad[1].unknown_04 & GAMEPAD_START) != 0) {
+    if ((GamePad[1].buttons_held & GAMEPAD_START) != 0) {
         NuPadSetStatus(GamePad[1].pad->port, NUPAD_STATUS_ACTIVE);
     }
-    if (static_cast<u8>(GamePad[1].unknown_24) == 0 || GamePad[1].pad->is_valid == 0) {
+    if (GamePad[1].input_state == 0 || GamePad[1].pad->is_valid == 0) {
         PlayerProgress[1].active = 0;
     } else if (g_nupadMapping[1].is_active != 0) {
         PlayerProgress[1].active = 1;
@@ -1307,9 +1338,9 @@ void UpdateGameMenu(GAMEPAD_s *pad, i32 a2) {
         if (Paused != 0 || active_menu != -1) {
             memset(buttons_store, 0, sizeof(buttons_store));
         } else {
-            const u32 buttons = GamePad[0].buttons_down_08;
+            const u32 buttons = GamePad[0].buttons_pressed;
             u8 special_button;
-            if ((GamePad[0].unknown_04 & GAMEPAD_R3) != 0) {
+            if ((GamePad[0].buttons_held & GAMEPAD_R3) != 0) {
                 if ((buttons & GAMEPAD_SPECIAL) != 0)
                     special_button = 1;
                 else if ((buttons & GAMEPAD_ACTION) != 0)
@@ -1343,12 +1374,13 @@ void UpdateGameMenu(GAMEPAD_s *pad, i32 a2) {
                Player[1]->apiobj.player_controlled) {
         both_pads = true;
     } else if (pad == &GamePad[0]) {
+        bool no_player = false;
         if (WORLD->current_level == CREDITS_LDATA) {
             if (PlayerProgress[1].active != 0) {
                 if (PlayerProgress[0].active == 0)
                     pad = &GamePad[1];
             } else if (PlayerProgress[0].active == 0) {
-                goto no_player;
+                no_player = true;
             }
         } else if (Player[0] != NULL && Player[1] != NULL) {
             const u8 first_controlled = Player[0]->apiobj.player_controlled;
@@ -1358,10 +1390,12 @@ void UpdateGameMenu(GAMEPAD_s *pad, i32 a2) {
                 if (!first_active)
                     pad = Player[1]->pad_gamepad;
             } else if (!first_active) {
-                goto no_player;
+                no_player = true;
             }
         } else {
-        no_player:
+            no_player = true;
+        }
+        if (no_player) {
             readpads_always = 1;
             both_pads = true;
         }
@@ -1375,17 +1409,17 @@ void UpdateGameMenu(GAMEPAD_s *pad, i32 a2) {
     // after the save loader has selected the destination level.
     if (!(FadeSys.fade > 0.0f) && NewMode == 0 && NewLData == NULL && editor_active == 0) {
         u32 held = 0, pressed = 0, alternate_held = 0, alternate_pressed = 0;
-        if (menu_id != 1 || !(GameTimer.time_elapsed < 4.0f)) {
+        if (menu_id != 1 || GameTimer.time_elapsed >= 4.0f) {
             if (both_pads) {
-                held = GamePad[0].unknown_04 | GamePad[1].unknown_04;
-                pressed = GamePad[0].buttons_down_08 | GamePad[1].buttons_down_08;
-                alternate_held = GamePad[0].unknown_0c | GamePad[1].unknown_0c;
-                alternate_pressed = GamePad[0].unknown_10 | GamePad[1].unknown_10;
+                held = GamePad[0].buttons_held | GamePad[1].buttons_held;
+                pressed = GamePad[0].buttons_pressed | GamePad[1].buttons_pressed;
+                alternate_held = GamePad[0].buttons_released | GamePad[1].buttons_released;
+                alternate_pressed = GamePad[0].left_directions | GamePad[1].left_directions;
             } else {
-                held = pad->unknown_04;
-                pressed = pad->buttons_down_08;
-                alternate_held = pad->unknown_0c;
-                alternate_pressed = pad->unknown_10;
+                held = pad->buttons_held;
+                pressed = pad->buttons_pressed;
+                alternate_held = pad->buttons_released;
+                alternate_pressed = pad->left_directions;
             }
         }
         const i32 previous_item = menu->selected_item;
@@ -1413,7 +1447,12 @@ void EndShopMenu(i32) {
     ReCalculateCompletionPoints();
 }
 
-static __used__ void MenuUpdateShop(MENU *menu) {
+static inline i32 ShopGameChanged() {
+    TempGame.gameplay_seconds = Game.gameplay_seconds;
+    return memcmp(&TempGame, &Game, sizeof(Game));
+}
+
+static void MenuUpdateShop(MENU *menu) {
     if (shop_save_done != 0) {
         EndShopMenu(0);
         shop_save_done = 0;
@@ -1429,14 +1468,11 @@ static __used__ void MenuUpdateShop(MENU *menu) {
     ShopNameAlpha = 0.0f;
     shop_quit = 1;
 
-    if (hub_forceshopsave == 0) {
-        TempGame.field30_0x7c2c = Game.field30_0x7c2c;
-        if (memcmp(&TempGame, &Game, sizeof(Game)) == 0) {
-            NuIOS_RecordFlurryEvent(const_cast<char *>("hubshop_leavewithoutbuying"));
-            if (hub_forceshopsave == 0) {
-                EndShopMenu(0);
-                return;
-            }
+    if (hub_forceshopsave == 0 && ShopGameChanged() == 0) {
+        NuIOS_RecordFlurryEvent(const_cast<char *>("hubshop_leavewithoutbuying"));
+        if (hub_forceshopsave == 0) {
+            EndShopMenu(0);
+            return;
         }
     }
 
@@ -1446,7 +1482,6 @@ static __used__ void MenuUpdateShop(MENU *menu) {
     Text_FillInExtendedSaveInfo();
     if (TriggerAutoSave() != 0) {
         EndShopMenu(0);
-        shop_save_done = 0;
         return;
     }
 

@@ -126,6 +126,9 @@
 #include <ctype.h>
 #include <limits.h>
 #include "legoapi/world/levels/episodeI.h"
+#include "nu2api/numath/nuvu0.h"
+
+GameAnimSysProgress gameanimsysprogress = {0, 0, NULL};
 
 // Retail uses translation-unit-local helpers with compiler-inferred private
 // calling conventions; keep their shared animation-mode call sites intact.
@@ -134,29 +137,24 @@ void Animate_POD(GameObject_s *object) {
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
     packet.requested_animation = 1;
 
-    {
-        if (!object->apiobj.player_controlled) {
-            goto normal_animation;
-        }
+    if (object->apiobj.player_controlled) {
         const i8 index = object->apiobj.field_0x27c;
-        if (index == -1 || (object->id != id_ANAKINSPOD && object->id != id_ANAKINSPODGREEN)) {
-            goto normal_animation;
+        if (index != -1 && (object->id == id_ANAKINSPOD || object->id == id_ANAKINSPODGREEN)) {
+            f32 delta = FRAMETIME * 30.0f;
+            CHARACTERMODEL_s *model = object->apiobj.character_model;
+            if (model->model_data_b[1] != NULL) {
+                ANIMLIST_s *info = static_cast<ANIMLIST_s *>(model->model_data_a[1]);
+                delta *= info->playback_rate / 30.0f;
+            }
+            pod_animtime[index] += delta;
+            if (pod_animtime[index] >= podanimendframe) {
+                pod_animtime[index] -= podanimendframe - 1.0f;
+            }
+            SetPodMergeAnims(&packet, index);
+            return;
         }
-        f32 delta = FRAMETIME * 30.0f;
-        CHARACTERMODEL_s *model = object->apiobj.character_model;
-        if (model->model_data_b[1] != NULL) {
-            CHARACTERANIM_s *info = static_cast<CHARACTERANIM_s *>(model->model_data_a[1]);
-            delta *= info->playback_rate / 30.0f;
-        }
-        pod_animtime[index] += delta;
-        if (pod_animtime[index] >= podanimendframe) {
-            pod_animtime[index] -= podanimendframe - 1.0f;
-        }
-        SetPodMergeAnims(&packet, index);
-        return;
     }
 
-normal_animation:
     if (PodSprint_InStartCountdown(WORLD) > 0.0f || PodRace_InStartCountdown(WORLD) != 0) {
         packet.requested_animation = 1;
     } else if (object->camera_shake_strength > 0.0f) {
@@ -207,7 +205,6 @@ struct numtx_s;
 
 struct EDCREATURE_s;
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
 
 extern "C" {
     extern i16 id_LANDSPEEDER;
@@ -236,12 +233,9 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -299,27 +293,11 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
         STUBBED();
@@ -341,86 +319,16 @@ DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 extern "C" i16 id_LANDSPEEDER;
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
 
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
     extern i16 id_LANDSPEEDER;
@@ -443,50 +351,15 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 // ---- Misc player/gameobject helpers relocated from doorstubs.cpp ----
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
     extern i16 id_LANDSPEEDER;
@@ -563,9 +436,10 @@ void GameAnimSys_StoreProgress(GAMEANIMSYS_s *system, i32 index) {
     u8 *progress = gameanimsysprogress.entries[index];
     for (i32 i = 0; i < gameanimsysprogress.entry_size; ++i) {
         GAMEANIMSET_s *set = system->sets[i];
-        if (set == NULL)
+        if (set != NULL)
+            progress[i] = static_cast<u8>(set->state);
+        else
             return;
-        progress[i] = static_cast<u8>(set->state);
     }
 }
 
@@ -673,15 +547,17 @@ void GameAnimSys_ReStoreProgress(GAMEANIMSYS_s *system, i32 index) {
     u8 *progress = gameanimsysprogress.entries[index];
     for (i32 i = 0; i < gameanimsysprogress.entry_size; ++i) {
         GAMEANIMSET_s *set = system->sets[i];
-        if (set == NULL)
+        if (set != NULL) {
+            const i8 state = static_cast<i8>(progress[i]);
+            set->state = static_cast<GAMEANIMSET_STATE>(state);
+            if (state == GAMEANIMSET_STATE_ACTIVE_FORWARD || state == GAMEANIMSET_STATE_ACTIVE_BACKWARD) {
+                if ((set->flags & GAMEANIMSET_FLAG_IN_SYSTEM_LIST) == 0)
+                    GameAnimSet_AddToSystemList(set);
+            } else if ((set->flags & GAMEANIMSET_FLAG_IN_SYSTEM_LIST) != 0)
+                GameAnimSet_RemoveFromSystemList(set);
+        } else {
             return;
-        const i8 state = static_cast<i8>(progress[i]);
-        set->state = static_cast<GAMEANIMSET_STATE>(state);
-        if (state == GAMEANIMSET_STATE_ACTIVE_FORWARD || state == GAMEANIMSET_STATE_ACTIVE_BACKWARD) {
-            if ((set->flags & GAMEANIMSET_FLAG_IN_SYSTEM_LIST) == 0)
-                GameAnimSet_AddToSystemList(set);
-        } else if ((set->flags & GAMEANIMSET_FLAG_IN_SYSTEM_LIST) != 0)
-            GameAnimSet_RemoveFromSystemList(set);
+        }
     }
 }
 
@@ -1047,7 +923,10 @@ i32 GameAnimSet_IsAnimationReset(GAMEANIMSET_s *set) {
     if (animated_count == 0) {
         return 1;
     }
-    return animated_count != repeating_count;
+    if (animated_count == repeating_count) {
+        return 0;
+    }
+    return 1;
 }
 
 i32 GameAnimSet_Reset(GAMEANIMSET_s *set) {
@@ -1126,8 +1005,7 @@ i32 GameAnimSet_Stop(GAMEANIMSET_s *set) {
         return 1;
     }
 
-    GAMEANIMSET_STATE state = static_cast<GAMEANIMSET_STATE>(set->state & ~GAMEANIMSET_STATE_AT_END);
-    if (state != GAMEANIMSET_STATE_ACTIVE_FORWARD) {
+    if (set->state != GAMEANIMSET_STATE_ACTIVE_FORWARD && set->state != GAMEANIMSET_STATE_ACTIVE_BACKWARD) {
         return 1;
     }
 
@@ -1293,12 +1171,9 @@ f32 GameAnimSet_GetCompletionRatio(GAMEANIMSET_s *set) {
             f32 ratio =
                 (object->instance_animation->ltime - object->start_frame) / (object->end_frame - object->start_frame);
             if (ratio > 1.0f) {
-                ratio = 1.0f;
+                return 1.0f;
             }
-            if (ratio < 0.0f) {
-                ratio = 0.0f;
-            }
-            return ratio;
+            return (ratio < 0.0f) ? 0.0f : ratio;
         }
     }
     return 0.0f;
@@ -1311,7 +1186,7 @@ GAMEANIMSET_VISIBILITY GameAnimSet_GetVisibility(GAMEANIMSET_s *set) {
 
     i32 visible_count = 0;
     for (GAMEANIMOBJ_s *object = set->objects; object != NULL; object = object->next) {
-        if (NuSpecialGetVisibilityFn(&object->special) == 1) {
+        if (NuSpecialGetVisibilityFn(&object->special)) {
             ++visible_count;
         }
     }
@@ -1376,10 +1251,11 @@ void GameAnimSet_DrawReflection(GAMEANIMSET_s *set, i32 axis, float offset, numt
     for (GAMEANIMOBJ_s *object = set->objects; object != NULL; object = object->next) {
         if ((object->flags & 2) == 0) {
             if (NuSpecialGetVisibilityFn(&object->special) != 0) {
-                NUMTX_ALIGNED16 reflection;
+                NUMTXVU0 reflection;
                 NUMTX *draw_matrix = NuSpecialGetDrawMtx(&object->special);
-                if (MatrixReflection(draw_matrix, axis, plane, WORLD->current_level->unknown_0cc, &reflection) != 0) {
-                    NuSpecialDrawAt(&object->special, &reflection);
+                if (MatrixReflection(draw_matrix, axis, plane, WORLD->current_level->unknown_0cc, &reflection.mtx) !=
+                    0) {
+                    NuSpecialDrawAt(&object->special, &reflection.mtx);
                 }
             }
         }

@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include <string.h>
 
+const char *theEmptyString = "";
+
 void NuStrCatC(char *text, char character) {
     while (*text != '\0')
         text++;

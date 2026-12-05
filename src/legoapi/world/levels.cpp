@@ -148,7 +148,7 @@
 #endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -206,27 +206,11 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
         STUBBED();
@@ -246,24 +230,6 @@ DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 extern "C" i16 id_LANDSPEEDER;
 
 struct nuhspecial_s;
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
     extern i16 id_LANDSPEEDER;
@@ -287,50 +253,15 @@ extern i32 LevFlag[4];
 struct EDCREATURE_s;
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
     extern i16 id_LANDSPEEDER;
@@ -406,73 +337,113 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
 
+LEVELDATA *LDataList = NULL;
+LEVELDATA *LastLData = NULL;
+LEVELDATA *NewLData = NULL;
+i32 LEVELCOUNT;
+LEVELDATA *levelconfig_ldata = NULL;
+LEVELDATA *TITLES_LDATA = NULL;
+LEVELDATA *HUB_LDATA = NULL;
+LEVELDATA *STATUS_LDATA = NULL;
+LEVELDATA *CREDITS_LDATA = NULL;
+i32 Level = 0;
+i32 LevelChange = 0;
+nufpcomjmp_s *Level_ConfigBeforeLoad_GameKeywords = NULL;
+nufpcomjmp_s *Level_ConfigAfterLoad_GameKeywords = NULL;
+i32 LEVELSPLINECOUNT = 0;
+LEVELOBJECT *ObjTabList = NULL;
+i32 LEVELOBJECTCOUNT = 0;
+i32 EXTRALEVELOBJECTCOUNT = 0;
+u8 *Game_LevelSave = NULL;
+i32 newlevelfrommenu_newmenuy = 0;
+i32 LEGOSPL_SPLIT = -1;
+
+i32 LEGOSPL_START = -1;
+
+i32 LEVOBJREF_FIRSTOBJ = -1;
+i32 LEVOBJREF_LASTOBJ = -1;
+i32 LEVOBJREF_FIRSTREFOBJ = -1;
+i32 LEVOBJREF_LASTREFOBJ = -1;
+
+i32 LEGOOBJ_ICON_FRAME_NEUTRAL = -1;
+i32 LEGOOBJ_ICON_FRAME_GREEN = -1;
+i32 LEGOOBJ_ICON_FRAME_BLUE = -1;
+i32 LEGOOBJ_ICON_QUESTION = -1;
+i32 LEGOOBJ_ICON_WEIRDO = -1;
+i32 LEGOOBJ_CHARKIT = -1;
+i32 LEGOOBJ_MINIKIT = -1;
+i32 LEGOOBJ_FLOORTARGET = -1;
+i32 LEGOOBJ_GRAPPLE_HOOK = -1;
+u32 LEGOOBJ_DEFAULTLASTCOIN = -1;
+i32 LevSafePlatID[2] = {-1, -1};
+
+i32 KNOBS = -1;
+i32 newlevelfrommenu_newmenuid = -1;
+
 // Original 400-pointer table at 0x61e860: 147 named effects, then empty slots.
-extern "C" {
-i32 Grass_Available;
-}
 
 // Original 0x378fb0: the optimized rotating scan shares the terrain engine state.
 
-static __used__ void LC_AL_backb(nufpar_s *fp);
-static __used__ void LC_AL_backb_bottom(nufpar_s *fp);
-static __used__ void LC_AL_backb_top(nufpar_s *fp);
-static __used__ void LC_AL_backg(nufpar_s *fp);
-static __used__ void LC_AL_backg_bottom(nufpar_s *fp);
-static __used__ void LC_AL_backg_top(nufpar_s *fp);
-static __used__ void LC_AL_backr(nufpar_s *fp);
-static __used__ void LC_AL_backr_bottom(nufpar_s *fp);
-static __used__ void LC_AL_backr_top(nufpar_s *fp);
-static __used__ void LC_AL_blobshadow_alpha(nufpar_s *fp);
-static __used__ void LC_AL_blobshadow_fadefar(nufpar_s *fp);
-static __used__ void LC_AL_blobshadow_fadenear(nufpar_s *fp);
-static __used__ void LC_AL_cam_tilt(nufpar_s *fp);
-static __used__ void LC_AL_camang_seek(nufpar_s *fp);
-static __used__ void LC_AL_campos_seek(nufpar_s *fp);
-static __used__ void LC_AL_conveyor(nufpar_s *fp);
-static __used__ void LC_AL_hover_height(nufpar_s *fp);
-static __used__ void LC_AL_plat_scan_dist(nufpar_s *fp);
-static __used__ void LC_AL_raycaststep(nufpar_s *fp);
-static __used__ void LC_AL_reflect_range(nufpar_s *fp);
-static __used__ void LC_AL_reflect_y(nufpar_s *fp);
-static __used__ void LC_AL_sfx_ambient(nufpar_s *fp);
-static __used__ void LC_AL_waterripple_endcol_a(nufpar_s *fp);
-static __used__ void LC_AL_waterripple_endcol_b(nufpar_s *fp);
-static __used__ void LC_AL_waterripple_endcol_g(nufpar_s *fp);
-static __used__ void LC_AL_waterripple_endcol_r(nufpar_s *fp);
-static __used__ void LC_AL_waterripple_life(nufpar_s *fp);
-static __used__ void LC_AL_waterripple_startcol_a(nufpar_s *fp);
-static __used__ void LC_AL_waterripple_startcol_b(nufpar_s *fp);
-static __used__ void LC_AL_waterripple_startcol_g(nufpar_s *fp);
-static __used__ void LC_AL_waterripple_startcol_r(nufpar_s *fp);
-static __used__ void LC_BL_max_ter_groups(nufpar_s *fp);
-static __used__ void LC_BL_max_ter_platforms(nufpar_s *fp);
-static __used__ void LC_BL_mipmapmode(nufpar_s *fp);
+static void LC_AL_backb(nufpar_s *fp);
+static void LC_AL_backb_bottom(nufpar_s *fp);
+static void LC_AL_backb_top(nufpar_s *fp);
+static void LC_AL_backg(nufpar_s *fp);
+static void LC_AL_backg_bottom(nufpar_s *fp);
+static void LC_AL_backg_top(nufpar_s *fp);
+static void LC_AL_backr(nufpar_s *fp);
+static void LC_AL_backr_bottom(nufpar_s *fp);
+static void LC_AL_backr_top(nufpar_s *fp);
+static void LC_AL_blobshadow_alpha(nufpar_s *fp);
+static void LC_AL_blobshadow_fadefar(nufpar_s *fp);
+static void LC_AL_blobshadow_fadenear(nufpar_s *fp);
+static void LC_AL_cam_tilt(nufpar_s *fp);
+static void LC_AL_camang_seek(nufpar_s *fp);
+static void LC_AL_campos_seek(nufpar_s *fp);
+static void LC_AL_conveyor(nufpar_s *fp);
+static void LC_AL_hover_height(nufpar_s *fp);
+static void LC_AL_plat_scan_dist(nufpar_s *fp);
+static void LC_AL_raycaststep(nufpar_s *fp);
+static void LC_AL_reflect_range(nufpar_s *fp);
+static void LC_AL_reflect_y(nufpar_s *fp);
+static void LC_AL_sfx_ambient(nufpar_s *fp);
+static void LC_AL_waterripple_endcol_a(nufpar_s *fp);
+static void LC_AL_waterripple_endcol_b(nufpar_s *fp);
+static void LC_AL_waterripple_endcol_g(nufpar_s *fp);
+static void LC_AL_waterripple_endcol_r(nufpar_s *fp);
+static void LC_AL_waterripple_life(nufpar_s *fp);
+static void LC_AL_waterripple_startcol_a(nufpar_s *fp);
+static void LC_AL_waterripple_startcol_b(nufpar_s *fp);
+static void LC_AL_waterripple_startcol_g(nufpar_s *fp);
+static void LC_AL_waterripple_startcol_r(nufpar_s *fp);
+static void LC_BL_max_ter_groups(nufpar_s *fp);
+static void LC_BL_max_ter_platforms(nufpar_s *fp);
+static void LC_BL_mipmapmode(nufpar_s *fp);
 
 static u8 load_conditionParam;
-static __used__ void LC_AL_metal(nufpar_s *fp);
-static __used__ void LC_AL_music(nufpar_s *fp);
-static __used__ void LC_AL_music_other(nufpar_s *fp);
-static __used__ void LC_AL_farclip(nufpar_s *fp);
-static __used__ void LC_AL_camera_rain(nufpar_s *fp);
-static __used__ void LC_AL_in_space(nufpar_s *fp);
-static __used__ void LC_AL_flat_terrain(nufpar_s *fp);
-static __used__ void LC_AL_hidden_icons(nufpar_s *fp);
-static __used__ void LC_AL_double_score(nufpar_s *fp);
-static __used__ void LC_AL_narrow_socks(nufpar_s *fp);
-static __used__ void LC_AL_terrain_rain(nufpar_s *fp);
-static __used__ void LC_AL_lowendfarclip(nufpar_s *fp);
-static __used__ void LC_AL_cam_lateral_dist(nufpar_s *fp);
-static __used__ void LC_AL_cam_pullback_dist(nufpar_s *fp);
-static __used__ void LC_AL_lowendcharclip(nufpar_s *fp);
-static __used__ void LC_AL_lowendfogstart(nufpar_s *fp);
-static __used__ void LC_AL_nearclip(nufpar_s *fp);
-static __used__ void LC_AL_farclip_hack(nufpar_s *fp);
-static __used__ void LC_AL_lowendcamerazoom(nufpar_s *fp);
-static __used__ void LC_AL_lowendparticlethin(nufpar_s *fp);
-static __used__ void LC_AL_forget_takeovers(nufpar_s *fp);
-static __used__ void LC_AL_pickups_to_panel(nufpar_s *fp);
-static __used__ void LC_AL_override_nopickupgravity(nufpar_s *fp);
-static __used__ void LC_BL_fix_strobing_anims(nufpar_s *fp);
+static void LC_AL_metal(nufpar_s *fp);
+static void LC_AL_music(nufpar_s *fp);
+static void LC_AL_music_other(nufpar_s *fp);
+static void LC_AL_farclip(nufpar_s *fp);
+static void LC_AL_camera_rain(nufpar_s *fp);
+static void LC_AL_in_space(nufpar_s *fp);
+static void LC_AL_flat_terrain(nufpar_s *fp);
+static void LC_AL_hidden_icons(nufpar_s *fp);
+static void LC_AL_double_score(nufpar_s *fp);
+static void LC_AL_narrow_socks(nufpar_s *fp);
+static void LC_AL_terrain_rain(nufpar_s *fp);
+static void LC_AL_lowendfarclip(nufpar_s *fp);
+static void LC_AL_cam_lateral_dist(nufpar_s *fp);
+static void LC_AL_cam_pullback_dist(nufpar_s *fp);
+static void LC_AL_lowendcharclip(nufpar_s *fp);
+static void LC_AL_lowendfogstart(nufpar_s *fp);
+static void LC_AL_nearclip(nufpar_s *fp);
+static void LC_AL_farclip_hack(nufpar_s *fp);
+static void LC_AL_lowendcamerazoom(nufpar_s *fp);
+static void LC_AL_lowendparticlethin(nufpar_s *fp);
+static void LC_AL_forget_takeovers(nufpar_s *fp);
+static void LC_AL_pickups_to_panel(nufpar_s *fp);
+static void LC_AL_override_nopickupgravity(nufpar_s *fp);
+static void LC_BL_fix_strobing_anims(nufpar_s *fp);
 
 static NUFPCOMJMP LevelConfig_BeforeLoad_GenericKeywords[] = {
     {const_cast<char *>("mipmapmode"), LC_BL_mipmapmode},
@@ -555,7 +526,6 @@ static i32 MAXLDATA = 0x64;
 
 extern char ConfigBuffer[65536];
 
-extern WORLDINFO WorldInfo[2];
 extern "C++" volatile i32 abort_load;
 
 extern i32 LevFlag[4]; // shared per-level 16-byte state scratch
@@ -568,8 +538,6 @@ extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
-
-typedef isize __attribute__((may_alias)) NuGCutWord;
 
 extern "C" {
     extern i16 id_LANDSPEEDER;
@@ -589,114 +557,27 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+                                                                                   i32 x, i32 y, i32 width, i32);
+}
+
+
+extern "C" {
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
-                                                                                   i32 x, i32 y, i32 width, i32);
-}
 
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
     extern i16 id_LANDSPEEDER;
@@ -742,96 +623,26 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+                                                                                   i32 x, i32 y, i32 width, i32);
+}
+
+
+extern "C" {
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
-                                                                                   i32 x, i32 y, i32 width, i32);
-}
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
     extern i32 reset_reimport;
@@ -857,120 +668,102 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
 
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
 // The original caller appears to treat this u16-returning function as i32;
 // correcting this declaration lowers its match.
 
-GameObject_s *CutDeadVehiclePlayer;
-
 void LevelStreaming_Update(WORLDINFO_s *world) {
-    if (LOADEROFF == 0 && BGLOAD != 0 && world->area != NULL && ((world->area->flags & 8) == 0) && NewLData == NULL &&
-        Mission_Active(NULL) == NULL) {
+    if (LOADEROFF == 0 && BGLOAD != 0 && world->area != NULL && ((world->area->flags & 8) == 0)) {
+        if (NewLData == NULL && Mission_Active(NULL) == NULL) {
 
-        other_level = -1;
-        if (no_more_loads == 0) {
-            CUTINFO *cut;
-            if (other_level_override != -1) {
-                other_level = other_level_override;
-            } else if (CUTSTOPGAME != 0 && (cut = static_cast<CUTINFO *>(CutStopInfo)) != NULL &&
-                       cut->skip_level != -1 &&
-                       LDataList[cut->skip_level].area_index == LDataList[world->level_idx].area_index) {
-                other_level = cut->skip_level;
-            } else if ((world->current_level->flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) == 0) {
-                NUVEC position;
-                if (Players_AveragePos(&position, NULL) != 0) {
-                    other_level = -1;
-                    f32 best_distance = 1000000000.0f;
-                    for (i32 i = 0; i < world->door_count; ++i) {
-                        i32 level = InStory() != 0 || world->doors[i].freeplay_level == -1
-                                        ? world->doors[i].level
-                                        : world->doors[i].freeplay_level;
-                        if (level != world->level_idx) {
-                            f32 distance = NuVecDistSqr(&world->doors[i].pos, &position, NULL);
-                            if (distance < best_distance) {
-                                best_distance = distance;
-                                other_level = world->doors[i].level;
-                            }
-                        }
-                    }
-
-                    LEVELLOAD_s *load = LevelLoad;
-                    i32 i;
-                    for (i = 0; i < LevelLoadCount; ++i, ++load) {
-                        if (load->level == world->level_idx && (((load->flags & 1) != 0 && InStory() != 0) ||
-                                                                ((load->flags & 2) != 0 && InStory() == 0))) {
-                            break;
-                        }
-                    }
-                    if (i < LevelLoadCount) {
-                        const i16 first_level = load->first_level;
-                        const i16 second_level = load->second_level;
-                        if (first_level != second_level) {
-                            if (LEGOSPL_SPLIT != -1 && world->camera_splines[LEGOSPL_SPLIT] != NULL) {
-                                NUVEC *points = world->camera_splines[LEGOSPL_SPLIT]->pts;
-                                if (InsideLineXZ(position.x, position.z, points[0].x, points[0].z, points[1].x,
-                                                 points[1].z) == 0) {
-                                    other_level = second_level;
-                                } else {
-                                    other_level = first_level;
+            other_level = -1;
+            if (no_more_loads == 0) {
+                CUTINFO *cut;
+                if (other_level_override != -1) {
+                    other_level = other_level_override;
+                } else if (CUTSTOPGAME != 0 && (cut = static_cast<CUTINFO *>(CutStopInfo)) != NULL &&
+                           cut->skip_level != -1 &&
+                           LDataList[cut->skip_level].area_index == LDataList[world->level_idx].area_index) {
+                    other_level = cut->skip_level;
+                } else if ((world->current_level->flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) == 0) {
+                    NUVEC position;
+                    if (Players_AveragePos(&position, NULL) != 0) {
+                        other_level = -1;
+                        f32 best_distance = 1000000000.0f;
+                        for (i32 i = 0; i < world->door_count; ++i) {
+                            i32 level = InStory() != 0 || world->doors[i].freeplay_level == -1
+                                            ? world->doors[i].level
+                                            : world->doors[i].freeplay_level;
+                            if (level != world->level_idx) {
+                                f32 distance = NuVecDistSqr(&world->doors[i].pos, &position, NULL);
+                                if (distance < best_distance) {
+                                    best_distance = distance;
+                                    other_level = world->doors[i].level;
                                 }
                             }
-                        } else {
-                            other_level = first_level;
                         }
-                    }
 
-                    if (other_level != -1) {
-                        if (InStory() == 0 && (LDataList[other_level].flags & LEVEL_OUTRO) != 0) {
-                            LEVELDATA_s *status_level = Area_FindStatusLevel(world->area, NULL);
-                            if (status_level != NULL) {
-                                other_level = status_level->idx;
+                        LEVELLOAD_s *load = LevelLoad;
+                        i32 i;
+                        for (i = 0; i < LevelLoadCount; ++i, ++load) {
+                            if (load->level == world->level_idx &&
+                                ((load->story && InStory() != 0) || (load->freeplay && InStory() == 0))) {
+                                break;
                             }
                         }
-                    }
-                    if (other_level != -1 && InStory() == 0 &&
-                        (LDataList[other_level].flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) != 0) {
-                        other_level = -1;
-                    }
-                    if (other_level != -1 && CutScenePlayer_Active() != NULL &&
-                        (LDataList[other_level].flags & LEVEL_STATUS) != 0) {
-                        other_level = -1;
+                        if (i < LevelLoadCount) {
+                            const i16 first_level = load->first_level;
+                            const i16 second_level = load->second_level;
+                            if (first_level != second_level) {
+                                if (LEGOSPL_SPLIT != -1 && world->camera_splines[LEGOSPL_SPLIT] != NULL) {
+                                    NUVEC *points = world->camera_splines[LEGOSPL_SPLIT]->pts;
+                                    if (InsideLineXZ(position.x, position.z, points[0].x, points[0].z, points[1].x,
+                                                     points[1].z) == 0) {
+                                        other_level = second_level;
+                                    } else {
+                                        other_level = first_level;
+                                    }
+                                }
+                            } else {
+                                other_level = first_level;
+                            }
+                        }
+
+                        if (other_level != -1) {
+                            if (InStory() == 0 && (LDataList[other_level].flags & LEVEL_OUTRO) != 0) {
+                                LEVELDATA_s *status_level = Area_FindStatusLevel(world->area, NULL);
+                                if (status_level != NULL) {
+                                    other_level = status_level->idx;
+                                }
+                            }
+                        }
+                        if (other_level != -1 && InStory() == 0 &&
+                            (LDataList[other_level].flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) != 0) {
+                            other_level = -1;
+                        }
+                        if (other_level != -1 && CutScenePlayer_Active() != NULL &&
+                            (LDataList[other_level].flags & LEVEL_STATUS) != 0) {
+                            other_level = -1;
+                        }
                     }
                 }
             }
-        }
 
-        if (waiting_for_level == -1 && bgGetProcActive() == NULL && other_level != -1 &&
-            WorldInfo_OtherLevel(world) != other_level && LDataList[other_level].area_index == world->level_sub_id) {
-            NUTIME time;
-            NuTimeGet(&time);
-            if (NuTimeSeconds(&time) > g_BgLoadDelayHackTimer) {
-                waiting_for_level = other_level;
-                next_level = other_level;
-                abort_load = 0;
-                WaitingForLevelTime = 0.0f;
-                bgPostRequest(WorldInfo_StreamLevel, NULL, NULL, 0);
+            if (waiting_for_level == -1 && bgGetProcActive() == NULL && other_level != -1 &&
+                WorldInfo_OtherLevel(world) != other_level &&
+                LDataList[other_level].area_index == world->level_sub_id) {
+                NUTIME time;
+                NuTimeGet(&time);
+                if (NuTimeSeconds(&time) > g_BgLoadDelayHackTimer) {
+                    waiting_for_level = other_level;
+                    next_level = other_level;
+                    abort_load = 0;
+                    WaitingForLevelTime = 0.0f;
+                    bgPostRequest(WorldInfo_StreamLevel, NULL, NULL, 0);
+                }
+            } else if (waiting_for_level != -1 && bgGetProcActive() != NULL && other_level != -1 &&
+                       other_level != waiting_for_level && LDataList[other_level].area_index == world->level_sub_id) {
+                abort_load = 1;
             }
-        } else if (waiting_for_level != -1 && bgGetProcActive() != NULL && other_level != -1 &&
-                   other_level != waiting_for_level && LDataList[other_level].area_index == world->level_sub_id) {
-            abort_load = 1;
         }
     }
 }
@@ -998,8 +791,10 @@ void PortalDoors_Configure(WORLDINFO_s *world, char *config) {
         }
 
         *portal_door = {};
-        if (NuFParGetWord(parser) == 0 ||
-            NuSpecialFind(world->current_gscn, &portal_door->special, parser->word_buf, 1) == 0) {
+        if (NuFParGetWord(parser) == 0) {
+            continue;
+        }
+        if (NuSpecialFind(world->current_gscn, &portal_door->special, parser->word_buf, 1) == 0) {
             continue;
         }
 
@@ -1086,17 +881,17 @@ void EquivalentObjects_Configure(WORLDINFO_s *world, char *config) {
     u8 *cursor = reinterpret_cast<u8 *>(world->giz_buffer.addr);
     world->equivalent_groups = reinterpret_cast<EQUIVALENTOBJECTGROUP_s *>(cursor);
     while (NuFParGetLine(parser) != 0) {
-        if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, const_cast<char *>("equivalentobjects")) == 0) {
-
+        NuFParGetWord(parser);
+        if (NuStrICmp(parser->word_buf, const_cast<char *>("equivalentobjects")) == 0) {
             EQUIVALENTOBJECTGROUP_s *group = reinterpret_cast<EQUIVALENTOBJECTGROUP_s *>(cursor);
             group->object_count = 0;
             group->byte_size = 4;
             while (NuFParGetWord(parser) != 0) {
                 nuhspecial_s *handle = &group->objects[group->object_count];
-                if (NuSpecialFind(world->current_gscn, handle, parser->word_buf, 1) == 0)
-                    break;
-                ++group->object_count;
-                group->byte_size += sizeof(nuhspecial_s);
+                if (NuSpecialFind(world->current_gscn, handle, parser->word_buf, 1) != 0) {
+                    ++group->object_count;
+                    group->byte_size += sizeof(nuhspecial_s);
+                }
             }
             if (group->object_count > 0) {
                 ++world->equivalent_group_count;
@@ -1105,10 +900,10 @@ void EquivalentObjects_Configure(WORLDINFO_s *world, char *config) {
         }
     }
     NuFParDestroy(parser);
-    if (world->equivalent_group_count == 0)
-        world->equivalent_groups = NULL;
-    else
+    if (world->equivalent_group_count > 0)
         world->giz_buffer.addr = ALIGN(reinterpret_cast<usize>(cursor), 16);
+    else
+        world->equivalent_groups = NULL;
 }
 
 i32 EquivalentObject_Find(WORLDINFO_s *world, nuhspecial_s *special) {
@@ -1159,15 +954,8 @@ void LoadGrassFile(WORLDINFO *world) {
     char *config = world->config_file;
 
     if (g_isLowEndDevice != 0) {
-        char *found = NuStrIStr(config, "Gungan");
-        if (found == NULL)
-            found = NuStrIStr(config, "SpeederChase");
-        if (found == NULL)
-            found = NuStrIStr(config, "EndorBattle");
-        if (found == NULL)
-            found = NuStrIStr(config, "Retake");
-
-        if (found != NULL) {
+        if (NuStrIStr(config, "Gungan") != NULL || NuStrIStr(config, "SpeederChase") != NULL ||
+            NuStrIStr(config, "EndorBattle") != NULL || NuStrIStr(config, "Retake") != NULL) {
             Grass_Available = 0;
         } else {
             Grass_Available = 1;
@@ -1180,7 +968,6 @@ void LoadGrassFile(WORLDINFO *world) {
 
     if (NuDeviceSpecs::ms_instance->specs < 3 && NuStrIStr(config, "GunGan_A") != NULL) {
         Grass_Available = 0;
-        return;
     }
 
     if (Grass_Available != 0) {
@@ -1203,12 +990,12 @@ void LoadBridgeFile(WORLDINFO *world) {
     }
 }
 
-static __used__ void LC_BL_fix_strobing_anims(nufpar_s *fp) {
+static void LC_BL_fix_strobing_anims(nufpar_s *fp) {
     (void)fp;
     levelconfig_ldata->flags |= LEVEL_FIX_STROBING_ANIMS;
 }
 
-static __used__ void LC_AL_conveyor(nufpar_s *fp) {
+static void LC_AL_conveyor(nufpar_s *fp) {
     while (NuFParGetWord(fp) != 0) {
         if (NuStrICmp(fp->word_buf, "xspeed") == 0) {
             levelconfig_ldata->conveyor_x_speed = NuFParGetFloat(fp);
@@ -1218,7 +1005,7 @@ static __used__ void LC_AL_conveyor(nufpar_s *fp) {
     }
 }
 
-static __used__ void LC_AL_cam_lateral_dist(nufpar_s *fp) {
+static void LC_AL_cam_lateral_dist(nufpar_s *fp) {
     f32 v = NuFParGetFloat(fp);
     if (v < 0.0f) {
         v = 0.0f;
@@ -1226,7 +1013,7 @@ static __used__ void LC_AL_cam_lateral_dist(nufpar_s *fp) {
     levelconfig_ldata->cam_lateral_dist = v;
 }
 
-static __used__ void LC_AL_cam_pullback_dist(nufpar_s *fp) {
+static void LC_AL_cam_pullback_dist(nufpar_s *fp) {
     f32 v = NuFParGetFloat(fp);
     if (v < 0.0f) {
         v = 0.0f;
@@ -1234,23 +1021,23 @@ static __used__ void LC_AL_cam_pullback_dist(nufpar_s *fp) {
     levelconfig_ldata->cam_pullback_dist = v;
 }
 
-static __used__ void LC_AL_waterripple_life(nufpar_s *fp) {
+static void LC_AL_waterripple_life(nufpar_s *fp) {
     levelconfig_ldata->unknown_0c0 = NuFParGetFloat(fp);
 }
 
-static __used__ void LC_AL_cam_tilt(nufpar_s *fp) {
+static void LC_AL_cam_tilt(nufpar_s *fp) {
     levelconfig_ldata->cam_tilt = NuFParGetFloat(fp);
 }
 
-static __used__ void LC_AL_reflect_y(nufpar_s *fp) {
+static void LC_AL_reflect_y(nufpar_s *fp) {
     levelconfig_ldata->unknown_0cc = NuFParGetFloat(fp);
 }
 
-static __used__ void LC_AL_hover_height(nufpar_s *fp) {
+static void LC_AL_hover_height(nufpar_s *fp) {
     levelconfig_ldata->hover_height = NuFParGetFloat(fp);
 }
 
-static __used__ void LC_AL_nearclip(nufpar_s *fp) {
+static void LC_AL_nearclip(nufpar_s *fp) {
     f32 v = NuFParGetFloat(fp);
     if (v < 0.001f) {
         v = 0.001f;
@@ -1260,7 +1047,7 @@ static __used__ void LC_AL_nearclip(nufpar_s *fp) {
     levelconfig_ldata->data_display.unknown_04 = v;
 }
 
-static __used__ void LC_AL_lowendfogstart(nufpar_s *fp) {
+static void LC_AL_lowendfogstart(nufpar_s *fp) {
     f32 v = NuFParGetFloat(fp);
     if (v < 2.0f) {
         v = 2.0f;
@@ -1270,7 +1057,7 @@ static __used__ void LC_AL_lowendfogstart(nufpar_s *fp) {
     levelconfig_ldata->data_display.fog_start = v;
 }
 
-static __used__ void LC_AL_farclip_hack(nufpar_s *fp) {
+static void LC_AL_farclip_hack(nufpar_s *fp) {
     f32 v = NuFParGetFloat(fp);
     if (v < 0.1f) {
         v = 0.1f;
@@ -1280,122 +1067,122 @@ static __used__ void LC_AL_farclip_hack(nufpar_s *fp) {
     levelconfig_ldata->data_display.unknown_00 = v;
 }
 
-static __used__ void LC_AL_camang_seek(nufpar_s *fp) {
+static void LC_AL_camang_seek(nufpar_s *fp) {
     levelconfig_ldata->cam_angle_seek = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_campos_seek(nufpar_s *fp) {
+static void LC_AL_campos_seek(nufpar_s *fp) {
     levelconfig_ldata->cam_pos_seek = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_waterripple_endcol_a(nufpar_s *fp) {
+static void LC_AL_waterripple_endcol_a(nufpar_s *fp) {
     levelconfig_ldata->unknown_0bf = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_waterripple_endcol_b(nufpar_s *fp) {
+static void LC_AL_waterripple_endcol_b(nufpar_s *fp) {
     levelconfig_ldata->unknown_0be = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_waterripple_endcol_g(nufpar_s *fp) {
+static void LC_AL_waterripple_endcol_g(nufpar_s *fp) {
     levelconfig_ldata->unknown_0bd = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_waterripple_endcol_r(nufpar_s *fp) {
+static void LC_AL_waterripple_endcol_r(nufpar_s *fp) {
     levelconfig_ldata->unknown_0bc = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_waterripple_startcol_a(nufpar_s *fp) {
+static void LC_AL_waterripple_startcol_a(nufpar_s *fp) {
     levelconfig_ldata->unknown_0bb = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_waterripple_startcol_b(nufpar_s *fp) {
+static void LC_AL_waterripple_startcol_b(nufpar_s *fp) {
     levelconfig_ldata->unknown_0ba = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_waterripple_startcol_g(nufpar_s *fp) {
+static void LC_AL_waterripple_startcol_g(nufpar_s *fp) {
     levelconfig_ldata->unknown_0b9 = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_waterripple_startcol_r(nufpar_s *fp) {
+static void LC_AL_waterripple_startcol_r(nufpar_s *fp) {
     levelconfig_ldata->unknown_0b8 = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_plat_scan_dist(nufpar_s *fp) {
+static void LC_AL_plat_scan_dist(nufpar_s *fp) {
     levelconfig_ldata->unknown_0db = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_raycaststep(nufpar_s *fp) {
+static void LC_AL_raycaststep(nufpar_s *fp) {
     levelconfig_ldata->unknown_0da = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_reflect_range(nufpar_s *fp) {
+static void LC_AL_reflect_range(nufpar_s *fp) {
     levelconfig_ldata->camera_judder_distance = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_blobshadow_fadefar(nufpar_s *fp) {
+static void LC_AL_blobshadow_fadefar(nufpar_s *fp) {
     levelconfig_ldata->blob_shadow_fade_far = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_blobshadow_fadenear(nufpar_s *fp) {
+static void LC_AL_blobshadow_fadenear(nufpar_s *fp) {
     levelconfig_ldata->blob_shadow_fade_near = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_blobshadow_alpha(nufpar_s *fp) {
+static void LC_AL_blobshadow_alpha(nufpar_s *fp) {
     levelconfig_ldata->blob_shadow_alpha = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_backb_bottom(nufpar_s *fp) {
+static void LC_AL_backb_bottom(nufpar_s *fp) {
     levelconfig_ldata->data_display.bg_blue_bottom = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_backg_bottom(nufpar_s *fp) {
+static void LC_AL_backg_bottom(nufpar_s *fp) {
     levelconfig_ldata->data_display.bg_green_bottom = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_backr_bottom(nufpar_s *fp) {
+static void LC_AL_backr_bottom(nufpar_s *fp) {
     levelconfig_ldata->data_display.bg_red_bottom = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_backb_top(nufpar_s *fp) {
+static void LC_AL_backb_top(nufpar_s *fp) {
     levelconfig_ldata->data_display.bg_blue_top = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_backg_top(nufpar_s *fp) {
+static void LC_AL_backg_top(nufpar_s *fp) {
     levelconfig_ldata->data_display.bg_green_top = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_backr_top(nufpar_s *fp) {
+static void LC_AL_backr_top(nufpar_s *fp) {
     levelconfig_ldata->data_display.bg_red_top = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_backb(nufpar_s *fp) {
+static void LC_AL_backb(nufpar_s *fp) {
     levelconfig_ldata->data_display.bg_blue_top =
         levelconfig_ldata->data_display.bg_blue_bottom = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_backg(nufpar_s *fp) {
+static void LC_AL_backg(nufpar_s *fp) {
     levelconfig_ldata->data_display.bg_green_top =
         levelconfig_ldata->data_display.bg_green_bottom = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_backr(nufpar_s *fp) {
+static void LC_AL_backr(nufpar_s *fp) {
     levelconfig_ldata->data_display.bg_red_top =
         levelconfig_ldata->data_display.bg_red_bottom = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_ter_platforms(nufpar_s *fp) {
+static void LC_BL_max_ter_platforms(nufpar_s *fp) {
     levelconfig_ldata->max_ter_platforms = (i16)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_max_ter_groups(nufpar_s *fp) {
+static void LC_BL_max_ter_groups(nufpar_s *fp) {
     levelconfig_ldata->max_ter_groups = (i16)NuFParGetInt(fp);
 }
 
-static __used__ void LC_BL_mipmapmode(nufpar_s *fp) {
+static void LC_BL_mipmapmode(nufpar_s *fp) {
     levelconfig_ldata->mipmap_mode = (u8)NuFParGetInt(fp);
 }
 
-static __used__ void LC_AL_lowendcamerazoom(nufpar_s *fp) {
+static void LC_AL_lowendcamerazoom(nufpar_s *fp) {
     f32 v = NuFParGetFloat(fp);
     if (NuIOS_IsLowEndDevice()) {
         levelconfig_ldata->unknown_120 = v;
@@ -1404,7 +1191,7 @@ static __used__ void LC_AL_lowendcamerazoom(nufpar_s *fp) {
     }
 }
 
-static __used__ void LC_AL_lowendcharclip(nufpar_s *fp) {
+static void LC_AL_lowendcharclip(nufpar_s *fp) {
     f32 v = NuFParGetFloat(fp);
     if (NuIOS_IsLowEndDevice()) {
         levelconfig_ldata->unknown_11c = v;
@@ -1413,7 +1200,7 @@ static __used__ void LC_AL_lowendcharclip(nufpar_s *fp) {
     }
 }
 
-static __used__ void LC_AL_farclip(nufpar_s *fp) {
+static void LC_AL_farclip(nufpar_s *fp) {
     i32 v = NuFParGetInt(fp);
     i32 farclip;
     if (v > 9) {
@@ -1429,7 +1216,7 @@ static __used__ void LC_AL_farclip(nufpar_s *fp) {
             : (f32)farclip);
 }
 
-static __used__ void LC_AL_lowendparticlethin(nufpar_s *fp) {
+static void LC_AL_lowendparticlethin(nufpar_s *fp) {
     f32 v = NuFParGetFloat(fp);
     if (NuIOS_IsLowEndDevice()) {
         levelconfig_ldata->data_display.particle_thin = v;
@@ -1438,7 +1225,7 @@ static __used__ void LC_AL_lowendparticlethin(nufpar_s *fp) {
     }
 }
 
-static __used__ void LC_AL_lowendfarclip(nufpar_s *fp) {
+static void LC_AL_lowendfarclip(nufpar_s *fp) {
     f32 v = NuFParGetFloat(fp);
     if (v < 2.0f) {
         v = 2.0f;
@@ -1451,14 +1238,14 @@ static __used__ void LC_AL_lowendfarclip(nufpar_s *fp) {
     }
 }
 
-static __used__ void LC_AL_terrain_rain(nufpar_s *fp) {
+static void LC_AL_terrain_rain(nufpar_s *fp) {
     levelconfig_ldata->flags |= LEVEL_TERRAIN_RAIN;
     if (NuFParGetWord(fp) != 0 && NuStrICmp(fp->word_buf, "off") == 0) {
         levelconfig_ldata->flags &= ~LEVEL_TERRAIN_RAIN;
     }
 }
 
-static __used__ void LC_AL_hidden_icons(nufpar_s *fp) {
+static void LC_AL_hidden_icons(nufpar_s *fp) {
     if (NuFParGetWord(fp) != 0) {
         if (NuStrICmp(fp->word_buf, "on") == 0) {
             levelconfig_ldata->flags &= ~LEVEL_HIDE_ICONS;
@@ -1470,13 +1257,13 @@ static __used__ void LC_AL_hidden_icons(nufpar_s *fp) {
     }
 }
 
-static __used__ void LC_AL_sfx_ambient(nufpar_s *fp) {
+static void LC_AL_sfx_ambient(nufpar_s *fp) {
     if (NuFParGetWord(fp) != 0) {
         levelconfig_ldata->unknown_0a2 = (i16)GetSfxId(fp->word_buf);
     }
 }
 
-static __used__ void LC_AL_music_other(nufpar_s *fp) {
+static void LC_AL_music_other(nufpar_s *fp) {
     if (NuFParGetWord(fp) != 0) {
         levelconfig_ldata->unknown_0a8 = (i16)GetMusicIndex(fp->word_buf, MusicInfo, -1);
         levelconfig_ldata->music_tracks[0][1] = music_man.GetTrackHandle(TRACK_CLASS_QUIET, fp->word_buf);
@@ -1485,7 +1272,7 @@ static __used__ void LC_AL_music_other(nufpar_s *fp) {
     }
 }
 
-static __used__ void LC_AL_music(nufpar_s *fp) {
+static void LC_AL_music(nufpar_s *fp) {
     if (NuFParGetWord(fp) != 0) {
         levelconfig_ldata->music_index = (i16)GetMusicIndex(fp->word_buf, MusicInfo, -1);
         levelconfig_ldata->music_tracks[0][0] = music_man.GetTrackHandle(TRACK_CLASS_QUIET, fp->word_buf);
@@ -1494,63 +1281,63 @@ static __used__ void LC_AL_music(nufpar_s *fp) {
     }
 }
 
-static __used__ void LC_AL_metal(nufpar_s *fp) {
+static void LC_AL_metal(nufpar_s *fp) {
     levelconfig_ldata->flags |= LEVEL_METAL;
     if (NuFParGetWord(fp) != 0 && NuStrICmp(fp->word_buf, "off") == 0) {
         levelconfig_ldata->flags &= ~LEVEL_METAL;
     }
 }
 
-static __used__ void LC_AL_forget_takeovers(nufpar_s *fp) {
+static void LC_AL_forget_takeovers(nufpar_s *fp) {
     levelconfig_ldata->flags |= LEVEL_FORGET_TAKEOVERS;
     if (NuFParGetWord(fp) != 0 && NuStrICmp(fp->word_buf, "off") == 0) {
         levelconfig_ldata->flags &= ~LEVEL_FORGET_TAKEOVERS;
     }
 }
 
-static __used__ void LC_AL_pickups_to_panel(nufpar_s *fp) {
+static void LC_AL_pickups_to_panel(nufpar_s *fp) {
     levelconfig_ldata->flags |= LEVEL_PICKUPS_TO_PANEL;
     if (NuFParGetWord(fp) != 0 && NuStrICmp(fp->word_buf, "off") == 0) {
         levelconfig_ldata->flags &= ~LEVEL_PICKUPS_TO_PANEL;
     }
 }
 
-static __used__ void LC_AL_override_nopickupgravity(nufpar_s *fp) {
+static void LC_AL_override_nopickupgravity(nufpar_s *fp) {
     levelconfig_ldata->flags |= LEVEL_OVERRIDE_NO_PICKUP_GRAVITY;
     if (NuFParGetWord(fp) != 0 && NuStrICmp(fp->word_buf, "off") == 0) {
         levelconfig_ldata->flags &= ~LEVEL_OVERRIDE_NO_PICKUP_GRAVITY;
     }
 }
 
-static __used__ void LC_AL_narrow_socks(nufpar_s *fp) {
+static void LC_AL_narrow_socks(nufpar_s *fp) {
     levelconfig_ldata->flags |= LEVEL_NARROW_SOCKS;
     if (NuFParGetWord(fp) != 0 && NuStrICmp(fp->word_buf, "off") == 0) {
         levelconfig_ldata->flags &= ~LEVEL_NARROW_SOCKS;
     }
 }
 
-static __used__ void LC_AL_double_score(nufpar_s *fp) {
+static void LC_AL_double_score(nufpar_s *fp) {
     levelconfig_ldata->flags |= LEVEL_DOUBLE_SCORE;
     if (NuFParGetWord(fp) != 0 && NuStrICmp(fp->word_buf, "off") == 0) {
         levelconfig_ldata->flags &= ~LEVEL_DOUBLE_SCORE;
     }
 }
 
-static __used__ void LC_AL_in_space(nufpar_s *fp) {
+static void LC_AL_in_space(nufpar_s *fp) {
     levelconfig_ldata->flags |= LEVEL_IN_SPACE;
     if (NuFParGetWord(fp) != 0 && NuStrICmp(fp->word_buf, "off") == 0) {
         levelconfig_ldata->flags &= ~LEVEL_IN_SPACE;
     }
 }
 
-static __used__ void LC_AL_camera_rain(nufpar_s *fp) {
+static void LC_AL_camera_rain(nufpar_s *fp) {
     levelconfig_ldata->flags |= LEVEL_CAMERA_RAIN;
     if (NuFParGetWord(fp) != 0 && NuStrICmp(fp->word_buf, "off") == 0) {
         levelconfig_ldata->flags &= ~LEVEL_CAMERA_RAIN;
     }
 }
 
-static __used__ void LC_AL_flat_terrain(nufpar_s *fp) {
+static void LC_AL_flat_terrain(nufpar_s *fp) {
     levelconfig_ldata->flags |= LEVEL_FLAT_TERRAIN;
     if (NuFParGetWord(fp) != 0 && NuStrICmp(fp->word_buf, "off") == 0) {
         levelconfig_ldata->flags &= ~LEVEL_FLAT_TERRAIN;
@@ -1691,7 +1478,7 @@ LEVELDATA *Levels_ConfigureList(char *file, VARIPTR *buf, VARIPTR *buf_end, i32 
 
                 cur_level->mipmap_mode = 0x03;
                 cur_level->blob_shadow_alpha = 0x7f;
-                cur_level->unknown_0ae = -1;
+                cur_level->episode_index = -1;
                 cur_level->area_index = -1;
 
                 cur_level->unknown_0b8 = 0x50;
@@ -1931,14 +1718,12 @@ void LevelObjects_InitForGame(LEVELOBJECT *tab, VARIPTR *buf, VARIPTR *buf_end, 
     LEVELSPLINECOUNT = 0;
 
     for (; tab->kind != 0xff; ++tab, ++LEVELOBJECTCOUNT) {
-        if (tab->reflection != 1) {
-            if (tab->reflection == 2) {
-                if (LEVOBJREF_FIRSTREFOBJ == -1) {
-                    LEVOBJREF_FIRSTREFOBJ = LEVELOBJECTCOUNT;
-                }
-                LEVOBJREF_LASTREFOBJ = LEVELOBJECTCOUNT;
+        if (tab->reflection == 2) {
+            if (LEVOBJREF_FIRSTREFOBJ == -1) {
+                LEVOBJREF_FIRSTREFOBJ = LEVELOBJECTCOUNT;
             }
-        } else {
+            LEVOBJREF_LASTREFOBJ = LEVELOBJECTCOUNT;
+        } else if (tab->reflection == 1) {
             if (LEVOBJREF_FIRSTOBJ == -1) {
                 LEVOBJREF_FIRSTOBJ = LEVELOBJECTCOUNT;
             }
@@ -2018,10 +1803,9 @@ void LevelObjects_InitForLevel(WORLDINFO_s *world) {
                         found = 1;
                     }
                 }
-                if (found) {
-                    goto object_resolved;
+                if (!found) {
+                    scene = big_icon_scene != NULL ? big_icon_scene : world->icons_gscn;
                 }
-                scene = big_icon_scene != NULL ? big_icon_scene : world->icons_gscn;
                 break;
 
             case LEVEL_OBJECT_SCENE_SAVE_ICON:
@@ -2048,15 +1832,16 @@ void LevelObjects_InitForLevel(WORLDINFO_s *world) {
                 break;
         }
 
-        if (scene == NULL) {
-            continue;
-        }
-        if (NuSpecialFind(scene, &world->lev_objs[object_index].special, ObjTabList[object_index].name, 1) == 0 &&
-            area_override != 0) {
-            NuSpecialFind(things_scene, &world->lev_objs[object_index].special, ObjTabList[object_index].name, 1);
+        if (!found) {
+            if (scene == NULL) {
+                continue;
+            }
+            if (NuSpecialFind(scene, &world->lev_objs[object_index].special, ObjTabList[object_index].name, 1) == 0 &&
+                area_override != 0) {
+                NuSpecialFind(things_scene, &world->lev_objs[object_index].special, ObjTabList[object_index].name, 1);
+            }
         }
 
-    object_resolved:
         world->lev_objs[object_index].active =
             static_cast<u8>(NuSpecialExistsFn(&world->lev_objs[object_index].special));
         if (world->lev_objs[object_index].active != 0) {
@@ -2119,8 +1904,10 @@ i32 LevelObject_GetReflection(i32 objId) {
 }
 
 i32 LevelObject_FindIndexFromName_RefOnly(char *name) {
-    if (ObjTabList != NULL && LEVOBJREF_FIRSTOBJ != -1 && LEVOBJREF_FIRSTOBJ <= LEVOBJREF_LASTOBJ) {
-        for (i32 i = LEVOBJREF_FIRSTOBJ; i <= LEVOBJREF_LASTOBJ; ++i) {
+    if (ObjTabList != NULL && LEVOBJREF_FIRSTOBJ != -1) {
+        // ORIG_BUG: the upper bound subtracts the first index again.
+        const i32 last = LEVOBJREF_LASTOBJ - LEVOBJREF_FIRSTOBJ;
+        for (i32 i = LEVOBJREF_FIRSTOBJ; i <= last; ++i) {
             if (NuStrICmp(ObjTabList[i].name, name) == 0) {
                 return i;
             }
@@ -2215,9 +2002,8 @@ void ResetLevel(WORLDINFO_s *world, char *cutscene, i32) {
 
 void NewLevelFromMenu(LEVELDATA_s *level, i32 menu_id, i32 menu_y, i32) {
     if (no_more_loads == 0) {
-        volatile i32 *abort = &abort_load;
+        abort_load = 1;
         no_more_loads = 1;
-        *abort = 1;
     }
 
     Door_Reset();

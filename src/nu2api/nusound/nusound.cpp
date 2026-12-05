@@ -23,7 +23,10 @@
 #include <cstring>
 #include <new>
 
+f32 g_NuSoundTripwireVolume = 1.0f;
+
 NuSoundBus *NuSoundSystem::sMasterBus = NULL;
+i32 NuSoundSystem::sDefragIntervalTimer;
 i32 NuSoundSystem::sAllocdMemory[3] = {0};
 i32 NuSoundSystem::sTotalMemory[3] = {0};
 i32 NuSoundSystem::sPeakAllocdMemory[3] = {0};
@@ -33,7 +36,7 @@ void *NuSoundSystem::sSampleMemory = NULL;
 void *NuSoundSystem::sDecoderMemory = NULL;
 NuSoundMemoryManager *NuSoundSystem::s_mmSample = NULL;
 NuSoundMemoryManager *NuSoundSystem::s_mmDecoder = NULL;
-NuSoundSystemCallbacks NuSoundSystem::g_handler;
+NuSoundSystemCallbacks g_handler;
 const char *NuSoundSystem::sFileExtensions[12] = {"wav", "adp", "ima", "caf", "xma", "ogg",
                                                   "dsp", "msf", "vag", "gcm", "wua", "cbx"};
 NuSoundSystem *NuSoundSystem::s_staticInstance = NULL;
@@ -41,6 +44,7 @@ NuSoundRoutingTable *NuSoundSystem::sDefaultRoutingTable = NULL;
 i32 NuSoundSystem::sNumAvailableOutputDevices = 0;
 i32 NuSoundSystem::sOutputConfig = 2;
 NuMemoryManager *NuSoundSystem::sScratchMemMgr = NULL;
+i32 NuSoundSystem::mMainThreadId;
 
 NuSoundBus *NuSoundSystem::GetBus(const char *name) {
     NuSoundBus *bus = bus_list.Front();
@@ -122,11 +126,11 @@ NuSoundSystem *NuSoundSystem::Get() {
 void *NuSoundSystem::ReAllocMemory(NuSoundSystem::MemoryDiscipline encoded_address, u32 size, u32 unused) {
     (void)unused;
     void *address = reinterpret_cast<void *>(static_cast<usize>(encoded_address));
-    NuMemoryManager *manager = NuMemoryGet()->GetThreadMem();
-    u32 old_size = manager->GetBlockSize(address);
-    u32 alignment = manager->GetBlockAlignment(address);
+    u32 old_size = NuMemoryGet()->GetThreadMem()->GetBlockSize(address);
+    u32 alignment = NuMemoryGet()->GetThreadMem()->GetBlockAlignment(address);
     if (old_size < size) {
-        address = manager->_BlockReAlloc(address, size, alignment, 0, NULL, 0);
+        // The block is queried on the thread manager but reallocated from the scratch manager.
+        address = sScratchMemMgr->_BlockReAlloc(address, size, alignment, 0, NULL, 0);
     }
     return address;
 }
@@ -300,10 +304,11 @@ i32 NuSoundSystem::GenerateHash(const char *str) {
     char buf[0x100];
     NuStrUpr(buf, str);
 
-    i32 hash = 0x5;
-
-    for (i8 *c = (i8 *)buf; *c != '\0'; c++) {
-        hash = (hash * 0x21) + *c;
+    i8 *c = (i8 *)buf;
+    i32 hash = 5381;
+    while (*c != '\0') {
+        hash = (hash * 33) + *c;
+        c++;
     }
 
     return (u8)hash;
@@ -524,58 +529,85 @@ void NuSoundSystem::ReleaseFileLoader(NuSoundLoader *loader) {
     FreeMemory(MemoryDiscipline::SCRATCH, reinterpret_cast<usize>(loader), 0);
 }
 
-// libTTapp.so 0x31a810: the temporary name uses the engine string
-// allocation discipline and is released after the decoder copies it.
-NuSoundDecoder *NuSoundSystem::CreateDecoder(NuSoundSource *source) {
-    char *decoded_name = const_cast<char *>(theEmptyString);
-    u16 name_length = 1;
-    u16 name_capacity = 1;
-    const char *name = source->GetName();
-    if (name != NULL) {
-        const u16 length = static_cast<u16>(strlen(name) + 1);
-        if (decoded_name == theEmptyString || length > name_capacity) {
-            name_capacity = static_cast<u16>((length + 3) & 0xfffc);
-            if (decoded_name == theEmptyString) {
-                decoded_name = static_cast<char *>(
-                    NU_ALLOC(name_capacity, 4, 5,
+namespace {
+
+// Small growable string with the inline storage policy of the engine's string
+// classes: theEmptyString until the first assignment, capacity rounded to 4.
+class SoundName {
+  public:
+    SoundName() : data(const_cast<char *>(theEmptyString)), length(1), capacity(1) {
+    }
+
+    SoundName &operator=(const char *str) {
+        if (str != NULL) {
+            const u16 str_length = static_cast<u16>(strlen(str) + 1);
+            Reserve(str_length);
+            memcpy(data, str, str_length);
+            length = str_length;
+        }
+        return *this;
+    }
+
+    ~SoundName() {
+        if (data != theEmptyString) {
+            NuMemoryGet()->GetThreadMem()->BlockFree(data, 4);
+        }
+    }
+
+    SoundName &operator+=(const char *str) {
+        const u16 str_length = static_cast<u16>(strlen(str));
+        Reserve(static_cast<u16>(length + str_length));
+        memcpy(data + length - 1, str, str_length + 1);
+        length = static_cast<u16>(length + str_length);
+        return *this;
+    }
+
+    char *Get() const {
+        return data;
+    }
+
+  private:
+    void Reserve(u16 size) {
+        if (data == theEmptyString || size > capacity) {
+            capacity = static_cast<u16>((size + 3) & 0xfffc);
+            if (data == theEmptyString) {
+                data = static_cast<char *>(
+                    NU_ALLOC(capacity, 4, 5,
                              "i:/SagaTouch-Android_9176564/nu2api.saga/../nu2api.2013/numemory/NuMemory.h:328", 0));
             } else {
-                decoded_name = static_cast<char *>(NuMemoryGet()->GetThreadMem()->_BlockReAlloc(
-                    decoded_name, name_capacity, 4, 5,
+                data = static_cast<char *>(NuMemoryGet()->GetThreadMem()->_BlockReAlloc(
+                    data, capacity, 4, 5,
                     "i:/SagaTouch-Android_9176564/nu2api.saga/../nu2api.2013/numemory/NuMemory.h:333", 0));
             }
         }
-        memcpy(decoded_name, name, length);
-        name_length = length;
     }
 
-    const u16 appended_length = static_cast<u16>(name_length + 8);
-    const char *empty_string = theEmptyString;
-    if (decoded_name == empty_string || appended_length > name_capacity) {
-        name_capacity = static_cast<u16>((appended_length + 3) & 0xfffc);
-        if (decoded_name == empty_string) {
-            decoded_name = static_cast<char *>(
-                NU_ALLOC(name_capacity, 4, 5,
-                         "i:/SagaTouch-Android_9176564/nu2api.saga/../nu2api.2013/numemory/NuMemory.h:328", 0));
-        } else {
-            decoded_name = static_cast<char *>(NuMemoryGet()->GetThreadMem()->_BlockReAlloc(
-                decoded_name, name_capacity, 4, 5,
-                "i:/SagaTouch-Android_9176564/nu2api.saga/../nu2api.2013/numemory/NuMemory.h:333", 0));
-        }
-    }
-    memcpy(decoded_name + name_length - 1, "_decoder", 9);
+    char *data;
+    u16 length;
+    u16 capacity;
+};
+
+} // namespace
+
+// libTTapp.so 0x31a810: the temporary name uses the engine string
+// allocation discipline and is released after the decoder copies it.
+NuSoundDecoder *NuSoundSystem::CreateDecoder(NuSoundSource *source) {
+    SoundName decoder_name;
+    decoder_name = source->GetName();
+    decoder_name += "_decoder";
 
     NuSoundDecoder *decoder = NULL;
-    if (source->GetStreamDesc()->GetEncodedDataFormat() == NuSoundStreamDesc::DataFormat::THREE) {
-        decoder = static_cast<NuSoundDecoderOGG *>(
-            NuSoundSystem::_AllocMemory(NuSoundSystem::MemoryDiscipline::SCRATCH, sizeof(NuSoundDecoderOGG), 4,
-                                        "i:/SagaTouch-Android_9176564/nu2api.2013/nusound/nusound.cpp:1335"));
-        if (decoder != NULL) {
-            new (decoder) NuSoundDecoderOGG(decoded_name, source);
-        }
-    }
-    if (decoded_name != theEmptyString) {
-        NuMemoryGet()->GetThreadMem()->BlockFree(decoded_name, 4);
+    switch (source->GetStreamDesc()->GetEncodedDataFormat()) {
+        case NuSoundStreamDesc::DataFormat::THREE:
+            decoder = static_cast<NuSoundDecoderOGG *>(
+                NuSoundSystem::_AllocMemory(NuSoundSystem::MemoryDiscipline::SCRATCH, sizeof(NuSoundDecoderOGG), 4,
+                                            "i:/SagaTouch-Android_9176564/nu2api.2013/nusound/nusound.cpp:1335"));
+            if (decoder != NULL) {
+                new (decoder) NuSoundDecoderOGG(decoder_name.Get(), source);
+            }
+            break;
+        default:
+            break;
     }
     return decoder;
 }
@@ -593,8 +625,9 @@ void NuSoundSystem::AddRoutingTable(NuSoundRoutingTable *table) {
 }
 
 NuSoundRoutingTable *NuSoundSystem::GetRoutingTable(char const *name) {
-    for (NuSoundRoutingTable *table = routing_table_list.Front(); table != routing_table_list.End();
-         table = reinterpret_cast<NuSoundRoutingTable **>(table)[1]) {
+    NuSoundRoutingTable *table = routing_table_list.Front();
+    NuSoundRoutingTable *end = routing_table_list.End();
+    for (; table != end; table = reinterpret_cast<NuSoundRoutingTable **>(table)[1]) {
         if (NuStrICmp(table->GetName(), name) == 0) {
             return table;
         }
@@ -615,25 +648,7 @@ bool NuSoundSystem::AddListener(NuSoundListener *listener) {
 }
 
 void NuSoundSystem::RemoveListener(NuSoundListener *listener) {
-    NuSoundListener *next = static_cast<NuSoundListener *>(listener->field_0x4);
-    NuSoundListener *previous = static_cast<NuSoundListener *>(listener->field_0x0);
-
-    if (next == NULL) {
-        if (previous == NULL) {
-            return;
-        }
-        this->listener_list.length--;
-        previous->field_0x4 = next;
-    } else {
-        this->listener_list.length--;
-        if (previous != NULL) {
-            previous->field_0x4 = next;
-        }
-        next->field_0x0 = previous;
-    }
-
-    listener->field_0x4 = NULL;
-    listener->field_0x0 = NULL;
+    this->listener_list.Remove(listener);
 }
 
 NuEList<NuSoundListener, DefaultElist> *NuSoundSystem::GetListeners() {
@@ -655,14 +670,13 @@ f32 NuSoundSystem::CalculateCrossfadeHeight(NuSoundSystem::CurveData const &, fl
 NuSoundSystem::FileType NuSoundSystem::DetermineFileType(const char *path) {
     i32 len = NuStrLen(path);
     if (len >= 5) {
-        char ext[4];
+        char ext[4] = {};
         ext[0] = path[len - 3];
         ext[1] = path[len - 2];
         ext[2] = path[len - 1];
-        ext[3] = '\0';
 
         for (i32 i = 0; i < static_cast<i32>(FileType::_COUNT); i++) {
-            if (NuStrICmp(ext, sFileExtensions[i]) == 0) {
+            if (NuStrIStr(ext, const_cast<char *>(sFileExtensions[i])) != NULL) {
                 return static_cast<FileType>(i);
             }
         }
@@ -932,8 +946,8 @@ NuSoundListener *NuSoundSystem::GetNearestRealListener(NuEList<NuSoundListener, 
                                                        VuVec const &position) {
     NuSoundListener *nearest = NULL;
     f32 nearest_distance = FLT_MAX;
-    NuSoundListener *end = listeners.end;
-    NuSoundListener *listener = static_cast<NuSoundListener *>(listeners.begin->field_0x4);
+    NuSoundListener *listener = listeners.Front();
+    NuSoundListener *end = listeners.End();
 
     while (listener != end) {
         if (listener->IsEnabled() && listener->GetSensitivity() > 0.0f) {
@@ -953,8 +967,8 @@ NuSoundListener *NuSoundSystem::GetNearestFocusListener(NuEList<NuSoundListener,
                                                         VuVec const &position, f32 &nearest_distance) {
     nearest_distance = FLT_MAX;
     NuSoundListener *nearest = NULL;
-    NuSoundListener *end = listeners.end;
-    NuSoundListener *listener = static_cast<NuSoundListener *>(listeners.begin->field_0x4);
+    NuSoundListener *listener = listeners.Front();
+    NuSoundListener *end = listeners.End();
 
     while (listener != end) {
         if (listener->IsEnabled() && listener->GetSensitivity() > 0.0f) {
@@ -995,15 +1009,13 @@ i32 NuSoundSystem::GetOutputChannelConfig() {
 }
 
 i32 NuSoundSystem::GetClosestSupportedConfig(i32 config) {
-    // libTTapp.so 0x31bcb0: config > 7 -> 8, config >= 6 -> 6, else 2.
-    i32 result = 8;
-    if (config <= 7) {
-        result = 2;
-        if (config >= 6) {
-            result = 6;
-        }
+    if (config > 7) {
+        return 8;
     }
-    return result;
+    if (config >= 6) {
+        return 6;
+    }
+    return 2;
 }
 
 i32 NuSoundSystem::GetNumAvailableOutputDevices() {

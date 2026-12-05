@@ -91,10 +91,16 @@
 #include "nu2api/nu3d/nupostparams.h"
 #include "legoapi/core/startup/text.h"
 #include "legoapi/lib/text.h"
+#include "nu2api/numath/nuvu0.h"
 
 extern "C" {
     extern char *apitxt_ENGLISH, *apitxt_FRENCH, *apitxt_GERMAN, *apitxt_ITALIAN, *apitxt_SPANISH, *apitxt_DANISH;
 }
+
+extern i16 tCHAPTER, tVEHICLEBONUS, tCHARACTERBONUS;
+TEXTCRAWL_s TextCrawl_LSW = {&tCHAPTER, &tVEHICLEBONUS, &tCHARACTERBONUS, 3};
+
+#include "legoapi/menus/core/lsw_text_data.inc"
 
 // Retail keeps the game's language list in its own text.cpp; the names are filled in by its static initializer.
 LANGUAGEDATA Game_LanguageList[7] = {{1, apitxt_ENGLISH}, {2, apitxt_FRENCH}, {4, apitxt_GERMAN}, {5, apitxt_ITALIAN},
@@ -109,27 +115,26 @@ extern i16 tSPANISH;
 extern i16 tDANISH;
 extern i16 tPLAYER1, tPLAYER2, tIOSAUTOSAVEWARNING, tLOADING, tSAVING;
 extern char *apitxt_AUTOSAVE_WARNING, *apitxt_LOADING, *apitxt_SAVING;
-char *txt_NULL = const_cast<char *>("?");
-char *apitxt_ENGLISH = const_cast<char *>("English");
-char *apitxt_FRENCH = const_cast<char *>("Fran\xc3\xa7"
-                                         "ais");
-char *apitxt_GERMAN = const_cast<char *>("Deutsch");
-char *apitxt_ITALIAN = const_cast<char *>("Italiano");
-char *apitxt_SPANISH = const_cast<char *>("Espa\xc3\xb1"
-                                          "ol");
-char *apitxt_DANISH = const_cast<char *>("Dansk");
+extern char *txt_NULL;
 
 extern i16 tALONGTIMEAGO;
 
 i32 (*Tag_NoHiddenIconFn)(GameObject_s *) = NULL;
-char *LEGOASCII_UP = NULL;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
+i16 tBATMANSUIT = 0;
+i16 tSHADOWSUIT = 0;
+i16 tGLIDESUIT = 0;
+i16 tDEMOLITIONSUIT = 0;
+i16 tSONARSUIT = 0;
+i16 tROBINSUIT = 0;
+i16 tWATERSUIT = 0;
+i16 tTECHNOLOGYSUIT = 0;
+i16 tMAGNETSUIT = 0;
+i16 tATTRACTSUIT = 0;
+
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -187,29 +192,13 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern f32 HUB_EPISODETITLEY;
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
         STUBBED();
@@ -226,24 +215,6 @@ extern "C" {
 
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
 void Tag_DrawIcon_Batman(GameObject_s *object) {
     i32 count;
     if (VehicleArea != 0 || FadeSys.fade != 0.0f || !object->apiobj.player_controlled ||
@@ -251,7 +222,7 @@ void Tag_DrawIcon_Batman(GameObject_s *object) {
         return;
     }
 
-    ADDGAMEMSG_ALIGNED16 message = AddGameMsg_Default;
+    ADDGAMEMSG message = AddGameMsg_Default;
     const f32 pulse_alpha = (game_pulse * 0.2f + 0.8f) * 128.0f;
     const u8 index = static_cast<u8>(object->apiobj.field_0x27c);
     u8 red;
@@ -268,14 +239,14 @@ void Tag_DrawIcon_Batman(GameObject_s *object) {
     }
     const u8 alpha = static_cast<u8>(static_cast<i32>(pulse_alpha * object->pause_context_state));
 
-    NUVEC_ALIGNED16 position;
-    position.y = object->character_top * object->apiobj.field_0xa8;
-    position.x = object->apiobj.upper_position.x;
-    position.z = object->apiobj.upper_position.z;
-    position.y += object->apiobj.position.y;
-    position.y += 0.05f;
+    NUVECVU0 position;
+    position.vec.y = object->character_top * object->apiobj.field_0xa8;
+    position.vec.x = object->apiobj.upper_position.x;
+    position.vec.z = object->apiobj.upper_position.z;
+    position.vec.y += object->apiobj.position.y;
+    position.vec.y += 0.05f;
 
-    if ((object->field_0xe24 & GAMEOBJECT_E24_FLAG_JOINT_MATRICES_UPDATED) != 0) {
+    if (object->locators_updated) {
         CHARACTERMODEL_s *model = object->apiobj.character_model;
         f32 max_y = object->apiobj.collision_position.y;
         f32 x_sum = 0.0f;
@@ -293,14 +264,14 @@ void Tag_DrawIcon_Batman(GameObject_s *object) {
         }
         if (count != 0) {
             const f32 inv_count = 1.0f / static_cast<f32>(count);
-            position.x = (inv_count * x_sum + position.x) * 0.5f;
-            position.y = ((max_y + 0.05f) + position.y) * 0.5f;
-            position.z = (inv_count * z_sum + position.z) * 0.5f;
+            position.vec.x = (inv_count * x_sum + position.vec.x) * 0.5f;
+            position.vec.y = ((max_y + 0.05f) + position.vec.y) * 0.5f;
+            position.vec.z = (inv_count * z_sum + position.vec.z) * 0.5f;
         }
     }
 
     message = AddGameMsg_Default;
-    message.position = &position;
+    message.position = &position.vec;
     message.red = red;
     message.green = first_color;
     message.blue = third_color;
@@ -315,7 +286,7 @@ void Tag_DrawIcon_Batman(GameObject_s *object) {
     message.scale = 2.0f;
     AddGameMsg(&message);
 
-    position.y += 0.1175f;
+    position.vec.y += 0.1175f;
     message.text = NULL;
     message.flags = 0x11087;
     message.scale = ICONSIZE + ICONSIZE;
@@ -336,7 +307,7 @@ void Tag_DrawIcon_LSW(GameObject_s *object) {
     if (Tag_NoHiddenIconFn != NULL && Tag_NoHiddenIconFn(object) != 0) {
         return;
     }
-    if ((object->field_0xefe & 0x10) == 0) {
+    if (!object->camera_ray_blocked_settled) {
         f32 timer = object->hud_icon_timer;
         if (!(timer > 0.0f) || (!(timer >= 2.0f) && !(NuFmod(timer, 0.4f) >= 0.2f))) {
             return;
@@ -346,7 +317,7 @@ void Tag_DrawIcon_LSW(GameObject_s *object) {
     message.field_0x4f = 1;
     message.scale = 3.0f;
     NUVEC position = object->apiobj.position;
-    position.y += object->field_0xffc * object->apiobj.field_0xa8;
+    position.y += object->character_bottom * object->apiobj.field_0xa8;
     message.text = LEGOASCII_UP;
     message.position = &position;
     message.red = PlayerRGB[0][0];

@@ -12,7 +12,7 @@ typedef struct nushaderobjectkey_s NUSHADEROBJECTKEY;
 struct nushaderobjectbase_s {
     i32 field0;
     i32 field1;
-    u32 key;
+    i32 key;
     i32 field3;
 };
 
@@ -52,7 +52,7 @@ struct GLSLParameter {
     u8 reserved[2];
 
 #ifdef __cplusplus
-    void setElementsMatrix(i32 first_element, i32 count, const f32 *values) __attribute__((weak));
+    void setElementsMatrix(i32 first_element, i32 count, const f32 *values);
 #endif
 };
 
@@ -94,19 +94,14 @@ DECOMP_ASSERT(offsetof(nushaderobject_s, last_camera_packet) == 0x28, "Shader ca
 extern "C" {
     extern void *g_boundLightPacket;
     extern void *g_boundCameraPacket;
-    extern ShaderPacketStateMapping g_packetToShaderStateMappings[2] __attribute__((aligned(16)));
+    extern ShaderPacketStateMapping g_packetToShaderStateMappings[2];
     void NuShaderGetDirtyMask(NUSHADERUSAGEMASK *mask, NUSHADEROBJECT *shader);
 }
 
 struct nushaderprogramparameter_s {
     u16 register_index;
-    union {
-        u16 location_and_setter;
-        struct {
-            u16 location : 12;
-            u16 setter : 4;
-        };
-    };
+    u16 location : 12;
+    u16 setter : 4;
 };
 DECOMP_ASSERT(sizeof(nushaderprogramparameter_s) == 4, "Shader program parameter ABI");
 

@@ -117,10 +117,12 @@
 #include <ctype.h>
 #include <limits.h>
 
+BOLT_s *objhitobj_bolt;
 i32 objhitobj_nohurtsfx;
+i32 objhitobj_noimpactsfx;
 i32 objhitobj_noattackerrumble;
 i32 objhitobj_throwkillpartsup;
-f32 SHIELDFLICKERTIME = 0.1f;
+extern f32 SHIELDFLICKERTIME;
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -138,12 +140,9 @@ extern i32 LevFlag[4];
 
 struct EDCREATURE_s;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -201,27 +200,11 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
         STUBBED();
@@ -237,24 +220,6 @@ extern "C" {
 // This alignment affects PodRaceAUpdate codegen even though the linked address is 32-byte aligned.
 
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -300,12 +265,12 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
 
-i32 ObjHitObj_Flags(GameObject_s *object) {
+u16 ObjHitObj_Flags(GameObject_s *object) {
     if (object == NULL)
         return 0;
     const bool player = object->apiobj.player_controlled;
-    const u16 ordinary = player ? 0x80c : 0x00a;
     const u16 special = player ? 0x824 : 0x022;
+    const u16 ordinary = player ? 0x80c : 0x00a;
     const u16 scripted = player ? 0x804 : 0x002;
     if ((object->apiobj.field_0x1f4 & 0x10001) != 0)
         return scripted | 0x10;
@@ -324,28 +289,29 @@ i32 CannotKill(GameObject_s *object) {
     if ((CInfo[object->character_context].flags & 0x2000000) != 0) {
         return 1;
     }
-    GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-    return (data->field_0x94 & 0x800) != 0 && object->apiobj.field_0x27c == -1;
+    GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
+    if ((data->field_0x94 & 0x800) != 0 && object->apiobj.field_0x27c == -1) {
+        return 1;
+    }
+    return 0;
 }
 
 i32 NoLayerKill(GameObject_s *object) {
-    GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-    if ((data->flags_094[2] & 0x80) != 0)
-        return object->apiobj.field_0x27f == 6;
-    return 0;
+    GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
+    return data->flag094_2_7 && object->apiobj.field_0x27f == 6;
 }
 
 GameObject_s *BossKilled(i32 character_id) {
     GameObject_s *object = FindGameObject(character_id, 1, 1, 1, 0);
-    if (object != NULL) {
-        if (object->is_boss) {
-            if (object->apiobj.field_0x287 == 0 && object->current_hp != 0) {
-                object = NULL;
-            }
-        } else {
-            object = NULL;
-        }
+    if (object == NULL) {
+        return NULL;
     }
-    return object;
+    if (!object->is_boss) {
+        return NULL;
+    }
+    if (object->apiobj.field_0x287 != 0 || object->current_hp == 0) {
+        return object;
+    }
+    return NULL;
 }
 

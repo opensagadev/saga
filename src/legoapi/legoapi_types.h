@@ -174,7 +174,6 @@ struct GizTurretObjectInterface;
 struct HATMACHINE_s;
 struct HINT_s;
 struct HINTSYS_s;
-struct HINTUIBUTTON_s;
 struct HOTHBATTLE_MELEE_s;
 struct HashRedirect;
 struct HashedKey;
@@ -370,7 +369,7 @@ struct ADDGAMEMSG {
     void (*delay_fn)(GAMEMESSAGE_s *);  // 0x38, called when the delay expires
     void (*tick_fn)(GAMEMESSAGE_s *);   // 0x3c, called by UpdateGameMessages
     void (*update_fn)(GAMEMESSAGE_s *); // 0x40, position adjustment during drawing
-    void *field_0x44;                   // 0x44
+    void (*draw_callback)(GAMEMESSAGE_s *, NUVEC *, f32); // 0x44
     void (*end_fn)(GAMEMESSAGE_s *);    // 0x48
     i8 player_index;                    // 0x4c
     u8 field_0x4d;
@@ -380,7 +379,6 @@ struct ADDGAMEMSG {
 DECOMP_ASSERT(sizeof(ADDGAMEMSG) == 0x50, "ADDGAMEMSG size");
 DECOMP_ASSERT(offsetof(ADDGAMEMSG, special) == 0x28, "game message special offset");
 DECOMP_ASSERT(offsetof(ADDGAMEMSG, tick_fn) == 0x3c, "game message tick callback offset");
-typedef ADDGAMEMSG ADDGAMEMSG_ALIGNED16 __attribute__((aligned(16)));
 struct PARTLIGHTSOURCE_s {
     u8 reserved_00[0x78];
     NUVEC values[7];
@@ -428,7 +426,6 @@ struct ADDPART_s {
     u8 field_c5[3];
 };
 DECOMP_ASSERT(sizeof(ADDPART_s) == 0xc8, "ADDPART_s ABI");
-typedef ADDPART_s ADDPART_ALIGNED16 __attribute__((aligned(16)));
 DECOMP_ASSERT(offsetof(ADDPART_s, matrix) == 0x00, "ADDPART matrix offset");
 DECOMP_ASSERT(offsetof(ADDPART_s, velocity) == 0x08, "ADDPART velocity offset");
 DECOMP_ASSERT(offsetof(ADDPART_s, field_14) == 0x14, "ADDPART field_14 offset");
@@ -512,34 +509,21 @@ struct AITRIGGERSET_TARGET {
 };
 DECOMP_ASSERT(sizeof(AITRIGGERSET_TARGET) == 0x3c, "AITRIGGERSET target size");
 struct AITRIGGERSET_s {
+    FLOWBOX_s *flowbox;
     union {
-        u8 pad_0x000[0x204];
-        struct {
-            union {
-                u32 reserved_000;
-                FLOWBOX_s *flowbox;
-            };
-            union {
-                GIZMO_s *triggers[8];
-                GIZMO_s *gizmos[8];
-            };
-            union {
-                AITRIGGERSET_TARGET targets[8];
-                AILOCATOR locators[8];
-            };
-        };
+        GIZMO_s *triggers[8];
+        GIZMO_s *gizmos[8];
+    };
+    union {
+        AITRIGGERSET_TARGET targets[8];
+        AILOCATOR locators[8];
     };
     i8 trigger_indices[8];
-    union {
-        u8 pad_0x20c[8];
-        struct {
-            u8 trigger_count;
-            u8 field_20d;
-            u16 field_0x20e;
-            u8 flags;
-            u8 reserved_211[3];
-        };
-    };
+    u8 trigger_count;
+    u8 field_20d;
+    u16 field_0x20e;
+    u8 flags;
+    u8 reserved_211[3];
 };
 DECOMP_ASSERT(sizeof(AITRIGGERSET_s) == 0x214, "AITRIGGERSET_s size");
 DECOMP_ASSERT(offsetof(AITRIGGERSET_s, flags) == 0x210, "AITRIGGERSET flags offset");
@@ -582,10 +566,7 @@ struct BATARANG_TARGET_s {
     u8 type;
     u8 lost;
     u16 reserved_06_word;
-    union {
-        u8 reserved_08[0x14 - 0x08];
-        NUVEC fallback_position;
-    };
+    NUVEC fallback_position;
 };
 DECOMP_ASSERT(sizeof(BATARANG_TARGET_s) == 0x14, "Batarang target size");
 DECOMP_ASSERT(offsetof(BATARANG_TARGET_s, fallback_position) == 8, "Batarang inline fallback position offset");
@@ -723,20 +704,13 @@ DECOMP_ASSERT(offsetof(CABLE_s, target) == 0x04, "CABLE_s target offset");
 DECOMP_ASSERT(offsetof(CABLE_s, max_length) == 0x1c4, "CABLE_s max length offset");
 DECOMP_ASSERT(offsetof(CABLE_s, unknown_1ea) == 0x1ea, "CABLE_s flags size");
 DECOMP_ASSERT(sizeof(CABLE_s) == 0x1ec, "CABLE_s ABI");
-struct CHARACTERDATA_s {};
 struct CHARCATEGORY {
     union {
         char *name;
         u8 field0_0x0[4];
     };
-    union {
-        u32 model_flags;
-        u32 field1_0x4;
-    };
-    union {
-        u32 game_flags;
-        i32 field2_0x8;
-    };
+    u32 model_flags;
+    u32 game_flags;
 };
 DECOMP_ASSERT(sizeof(CHARCATEGORY) == 0x0c, "CHARCATEGORY ABI");
 DECOMP_ASSERT(offsetof(CHARCATEGORY, model_flags) == 4, "CHARCATEGORY model flags offset");
@@ -801,19 +775,9 @@ struct CUSTOMPIECECATEGORY {
 DECOMP_ASSERT(offsetof(CUSTOMPIECECATEGORY, material_tag) == 5, "Customiser material tag offset");
 DECOMP_ASSERT(offsetof(CUSTOMPIECECATEGORY, shared_scene) == 8, "Customiser shared scene offset");
 struct CUSTOMISER {
-    union {
-        u8 pad_0x00[0x6c];
-        struct {
-            CUSTOMPIECECATEGORY *categories[9];
-            CUSTOMPIECE *piece_sets[9];
-            i32 piece_counts[9];
-        };
-        struct {
-            u8 pad_custom_pieces[0x38];
-            struct CUSTOMPIECE *pieces;
-            u8 pad_custom_after_pieces[0x30];
-        };
-    };
+    CUSTOMPIECECATEGORY *categories[9]; // 0x00
+    CUSTOMPIECE *piece_sets[9];         // 0x24
+    i32 piece_counts[9];                // 0x48
     i16 character_ids[2];
     char display_names[2][0x80];
     i32 (*piece_available)(CUSTOMPIECE *);
@@ -943,13 +907,6 @@ struct CUTSCENETEXANIM {
 };
 DECOMP_ASSERT(sizeof(CUTSCENETEXANIM) == 8, "CUTSCENETEXANIM size");
 
-struct CUTSCENEFADEFOG {
-    f32 frame;
-    f32 near_distance;
-    f32 far_distance;
-    f32 value;
-};
-DECOMP_ASSERT(sizeof(CUTSCENEFADEFOG) == 0x10, "CUTSCENEFADEFOG size");
 
 struct CUTSCENESUBTITLE {
     i16 text_id;
@@ -989,10 +946,7 @@ struct CUTINFO {
     u16 camera_far_clip;  // 0xe8, zero keeps the level display setting
     i16 legacy_music_index;
     i16 skip_level; // 0xec, optional level selected when a stopped cutscene is skipped
-    union {
-        u8 linked_audio;
-        u8 linked_music_mode;
-    };
+    u8 linked_audio;
     u8 blob_shadow_alpha;
     u8 blob_shadow_fade_near;
     u8 blob_shadow_fade_far;
@@ -1001,7 +955,7 @@ struct CUTINFO {
     char door_name[0x10];
     char next_cutscene[0x40];
     CUTSCENETEXANIM texture_animations[4];
-    CUTSCENEFADEFOG fade_fog[2];
+    f32 fade_fog[2][4]; // frame, near distance, far distance, density
     CUTSCENESUBTITLE *subtitle_data;
     u16 subtitle_count;
     union {
@@ -1061,10 +1015,9 @@ struct DETONATOR_s {
     u16 rotation_y;
     u16 rotation_z;
     f32 timer;
-    void *field_0x34;
+    GAMEANTINODE_s *antinode; // 0x34, blocks AI paths while the detonator is armed
 };
 DECOMP_ASSERT(sizeof(DETONATOR_s) == 0x38, "DETONATOR_s size");
-struct EDCREATURE_s {};
 struct EPISODEDATA;
 struct EXPLOSION {
     i32 field_0x00;
@@ -1081,7 +1034,7 @@ struct EXPLOSION {
     u16 field_0x2e;
     u16 field_0x30;
     u8 field_0x32;
-    u8 field_0x33;
+    i8 player_index; // owning player slot (-1 = none)
 };
 DECOMP_ASSERT(sizeof(EXPLOSION) == 0x34, "EXPLOSION size");
 struct EXTRAMODEL {
@@ -1149,10 +1102,7 @@ struct FLOWBOXGIZMOREF_s {
 DECOMP_ASSERT(sizeof(FLOWBOXGIZMOREF_s) == 8, "Flow-box gizmo reference ABI");
 struct FLOWBOXGIZMODATA_s {
     i32 gizmo_count;
-    union {
-        i32 capacity;
-        u8 pad_0x04[4];
-    };
+    i32 capacity;
     FLOWBOXGIZMOREF_s **gizmos;
 };
 DECOMP_ASSERT(sizeof(FLOWBOXGIZMODATA_s) == 0xc, "FLOWBOXGIZMODATA_s ABI");
@@ -1486,11 +1436,6 @@ struct GAMEMESSAGE_s {
     union {
         NUVEC color;
         nuhspecial_s special; // model messages store a handle, not three float coordinates
-        struct {
-            u32 color1;
-            u32 color2;
-            u32 color3;
-        };
     };
     u8 red;
     u8 green;
@@ -1502,10 +1447,7 @@ struct GAMEMESSAGE_s {
     u8 field_0xfb;
     u8 field_0xfc;
     i8 player_index;
-    union {
-        u8 field_0xfe;
-        u8 target_type;
-    };
+    u8 target_type;
     u8 field_0xff;
     void (*delay_fn)(GAMEMESSAGE_s *);
     void (*tick_fn)(GAMEMESSAGE_s *);
@@ -1541,53 +1483,21 @@ DECOMP_ASSERT(offsetof(RUMBLEPACKET, buzz_time) == 0x0c, "RUMBLEPACKET buzz time
 DECOMP_ASSERT(offsetof(RUMBLEPACKET, priority) == 0x10, "RUMBLEPACKET priority offset");
 struct GAMEPAD_s {
     nupad_s *pad; // 0x00  the bound input pad (fields 0x00..0x1f)
-    union {
-        u32 buttons_held;
-        u32 unknown_04;
-    };
-    union {
-        u32 buttons_pressed;
-        u32 buttons_down_08;
-    };
-    union {
-        u32 buttons_released;
-        u32 unknown_0c;
-    };
-    union {
-        u32 left_directions;
-        u32 unknown_10;
-    };
-    union {
-        u32 previous_left_directions;
-        u32 unknown_14;
-    };
-    union {
-        u32 right_directions;
-        u32 unknown_18;
-    };
-    union {
-        u32 previous_right_directions;
-        u32 unknown_1c;
-    };
+    u32 buttons_held;
+    u32 buttons_pressed;
+    u32 buttons_released;
+    u32 left_directions;
+    u32 previous_left_directions;
+    u32 right_directions;
+    u32 previous_right_directions;
     u32 unknown_20;
-    union {
-        struct {
-            u8 input_state;
-            u8 input_mode;
-            u16 input_angle;
-        };
-        u32 unknown_24;
-    };
-    union {
-        f32 input_magnitude;
-        f32 unknown_28;
-    };
+    u8 input_state;
+    u8 input_mode;
+    u16 input_angle;
+    f32 input_magnitude;
     f32 input_direction_z; // 0x2c
     f32 input_direction_x; // 0x30
-    union {
-        f32 peak_input_magnitude;
-        f32 animation_input_magnitude; // 0x34, speed consumed by AnimatePlayer
-    };
+    f32 animation_input_magnitude; // 0x34, speed consumed by AnimatePlayer
     f32 previous_input_magnitude;
     f32 waggle_magnitude;
     RUMBLEPACKET rumble_packet; // 0x40
@@ -1674,30 +1584,15 @@ DECOMP_ASSERT(offsetof(GIZAIMESSAGE_s, flags) == 0x36, "GIZAIMESSAGE_s flags off
 // Defined by gizmos/traps/gizbombgen.h.
 struct GIZFLOWPROGRESS_s {
     i32 valid;
-    union {
-        u32 active[16];
-        u32 state_bit_0[16];
-    };
-    union {
-        u32 triggered[16];
-        u32 state_bit_8[16];
-        u32 reversing[16];
-    };
+    u32 active[16];
+    u32 triggered[16];
     union {
         u32 completed[16];
         u32 state_bit_1[16];
         u32 finished[16];
     };
-    union {
-        u32 latched[16];
-        u32 state_bit_5[16];
-        u32 waiting_for_children[16];
-    };
-    union {
-        u32 output_state[16];
-        u32 state_bit_10[16];
-        u32 loop_pending[16];
-    };
+    u32 latched[16];
+    u32 output_state[16];
 };
 DECOMP_ASSERT(sizeof(GIZFLOWPROGRESS_s) == 0x144, "GIZFLOWPROGRESS ABI");
 DECOMP_ASSERT(offsetof(GIZFLOWPROGRESS_s, triggered) == 0x44, "GIZFLOWPROGRESS triggered offset");
@@ -1868,10 +1763,7 @@ struct GIZMOPICKUPSYS_s {
     u8 *random_coin_types;
     u16 type_count;
     i8 minikit_type;
-    union {
-        i8 gizmo_type_id;
-        i8 field_0x0b;
-    };
+    i8 gizmo_type_id;
     i8 alternate_type;
     i8 field_0x0d;
     i16 field_0x0e;
@@ -1956,13 +1848,8 @@ struct GIZSPINNER_s {
     NUVEC position;                  // 0x05c
     GAMEANIMSET_s *anim_set;         // 0x068
     GAMEANIMOBJ_s *primary_anim_obj; // 0x06c
-    union {
-        u8 field_0x070[8];
-        struct {
-            f32 field_70;
-            u32 field_74;
-        };
-    };
+    f32 field_70;
+    u32 field_74;
     f32 animation_speed; // 0x078
     u16 rotation;        // 0x07c
     u16 target_rotation;
@@ -1987,12 +1874,10 @@ struct GIZSPINNER_s {
     i16 platform_id; // 0x0ae
     u8 field_0x0b0[4];
     GIZSPINNERARM_s arms[8]; // 0x0b4
-    union {
-        u8 field_0x2d4[4];
-        f32 output_pause_time;
-    };
+    f32 output_pause_time;
     f32 field_0x2d8;
-    f32 animation_points[9];   // 0x2dc
+    f32 return_speed;          // 0x2dc, auto-return animation speed
+    f32 output_points[8];      // 0x2e0, animation frame of each output
     GAMEANTINODE_s *anti_node; // 0x300
 };
 DECOMP_ASSERT(sizeof(GIZSPINNER_s) == 0x304, "GIZSPINNER_s ABI");
@@ -2004,7 +1889,8 @@ DECOMP_ASSERT(offsetof(GIZSPINNER_s, flags) == 0xac, "GIZSPINNER flags offset");
 DECOMP_ASSERT(offsetof(GIZSPINNER_s, platform_id) == 0xae, "GIZSPINNER platform offset");
 DECOMP_ASSERT(offsetof(GIZSPINNER_s, arms) == 0xb4, "GIZSPINNER arms offset");
 DECOMP_ASSERT(offsetof(GIZSPINNER_s, output_pause_time) == 0x2d4, "GIZSPINNER output pause offset");
-DECOMP_ASSERT(offsetof(GIZSPINNER_s, animation_points) == 0x2dc, "GIZSPINNER animation-points offset");
+DECOMP_ASSERT(offsetof(GIZSPINNER_s, return_speed) == 0x2dc, "GIZSPINNER return-speed offset");
+DECOMP_ASSERT(offsetof(GIZSPINNER_s, output_points) == 0x2e0, "GIZSPINNER output-points offset");
 DECOMP_ASSERT(offsetof(GIZSPINNER_s, anti_node) == 0x300, "GIZSPINNER antinode offset");
 struct GIZTURRETSYS_s;
 struct GRABBER_s {
@@ -2057,7 +1943,17 @@ struct GRABBER_s {
     f32 animation_timer;
     f32 platform_contact_timer; // 0x554
     u8 state;
-    u8 flags_559;
+    union {
+        u8 flags_559;
+        struct {
+            u8 grab_matrix_valid : 1;
+            u8 dropped : 1;
+            u8 switch_pending : 1;
+            u8 rotate : 1;
+            u8 shadow : 1;
+            u8 flag_559_reserved : 3;
+        };
+    };
     u16 yaw;
     u16 target_yaw;
     i16 character_id; // 0x55e
@@ -2096,10 +1992,7 @@ struct HINT_s {
     i32 shop_price;       // 0x08: consumed by InitShop
     f32 display_duration; // 0x0c; zero has no timed cancellation
     f32 repeat_delay;     // 0x10
-    union {
-        i32 (*availability_fn)(HINT_s *);
-        u8 pad_0x14[4];
-    };
+    i32 (*availability_fn)(HINT_s *);
     void (*on_display)(HINT_s *); // 0x18
     u8 completion_flags[4];       // 0x1c
     f32 field_0x20;
@@ -2120,75 +2013,27 @@ struct HINTSYS_s {
         i32 current_hint;
         f32 display_elapsed; // 0x18
     };
-    union {
-        i32 field_0x1c;
-        f32 alpha;
-    };
+    f32 alpha;
 };
 DECOMP_ASSERT(sizeof(HINTSYS_s) == 0x20, "HINTSYS_s size");
-struct HINTUIBUTTON_s {
-    u8 pad_0x00[0x40];
-    f32 *field_0x40;
-    f32 field_0x44;
-    f32 field_0x48;
-    f32 field_0x4c;
-    f32 field_0x50;
-    f32 field_0x54;
-    u8 pad_0x58[0x78 - 0x58];
-    void *field_0x78;
-    HINT_s *field_0x7c;
-    u8 pad_0x80[0x84 - 0x80];
-    f32 *field_0x84;
-    f32 field_0x88;
-    f32 field_0x8c;
-    f32 field_0x90;
-    f32 field_0x94;
-    f32 field_0x98;
-    u8 pad_0x9c[0xa0 - 0x9c];
-    u8 field_0xa0;
-    f32 field_0xa4;
-};
-DECOMP_ASSERT(sizeof(HINTUIBUTTON_s) == 0xa8, "HINTUIBUTTON_s size");
-DECOMP_ASSERT(offsetof(HINTUIBUTTON_s, field_0x7c) == 0x7c, "HINTUIBUTTON_s pending hint offset");
 struct HOTHBATTLE_MELEE_WAVE_s {
     i16 character_id;
     u8 reserved_02[2];
     GameObject_s *creatures[4];
-    union {
-        u8 remaining_count;
-        u8 field_0x18;
-    };
-    union {
-        u8 initial_count;
-        u8 field_0x19;
-    };
-    union {
-        u8 active_count;
-        u8 reserved_1a;
-    };
+    u8 remaining_count;
+    u8 initial_count;
+    u8 active_count;
     char name[0xd];
     u8 reserved_24[4];
 };
 DECOMP_ASSERT(sizeof(HOTHBATTLE_MELEE_WAVE_s) == 0x28, "HOTHBATTLE_MELEE_WAVE_s ABI");
 
 struct HOTHBATTLE_MELEE_s {
-    union {
-        u8 current_wave;
-        u8 field_0x0;
-    };
-    union {
-        u8 next_wave;
-        u8 field_0x1;
-    };
-    union {
-        u8 initialize_wave;
-        u8 field_0x2;
-    };
+    u8 current_wave;
+    u8 next_wave;
+    u8 initialize_wave;
     u8 field_0x3;
-    union {
-        i8 transition_phase;
-        i8 field_0x4;
-    };
+    i8 transition_phase;
     u8 field_0x5[3];
     f32 wave_delay;
     HOTHBATTLE_MELEE_WAVE_s waves[4];
@@ -2257,10 +2102,7 @@ struct PLATSKININFO {
     f32 scale;
     void *terrain_data;
     i16 terrain_group;
-    union {
-        u8 reserved_16[2];
-        i16 cache_slot;
-    };
+    i16 cache_slot;
     i16 flags;
     i16 mirrored;
 };
@@ -2333,13 +2175,10 @@ struct PLAYERPACKET_s {
         i32 force_glow_mode;
         void *force_glow_object;
     };
-    union {
-        i32 force_glow_state;
-        void *force_glow_candidate;
-    };
+    void *force_glow_candidate;
     u8 pad_65c[0x660 - 0x65c];
     u32 input_state; // 0x660
-    u32 field_0x664;
+    f32 field_0x664;
     u32 field_0x668;
     u8 pad_66c[0x670 - 0x66c];
     u32 field_0x670;
@@ -2373,7 +2212,7 @@ struct PLAYERPACKET_s {
     u8 pad_700[0x710 - 0x700];
     u32 field_0x710;
     u8 pad_714[0x718 - 0x714];
-    u32 field_0x718;
+    f32 field_0x718;
     u32 field_0x71c;
     u32 field_0x720;
     u32 field_0x724;
@@ -2382,7 +2221,7 @@ struct PLAYERPACKET_s {
     u32 field_0x730;
     u32 field_0x734;
     u8 pad_738[0x73c - 0x738];
-    u32 field_0x73c;
+    f32 field_0x73c;
     u8 pad_740[0x75c - 0x740];
     i16 movement_angle_0;     // 0x75c
     i16 movement_angle_1;     // 0x75e
@@ -2522,19 +2361,14 @@ struct STATUSPACKET_s {
     u8 mission_state;     // 0xa7
     f32 superstory_time;  // 0xa8
     u32 superstory_score; // 0xac
-    union {
-        u8 field_0xb0;
-        struct {
-            u8 field_0xb0_0 : 1;
-            u8 : 1;
-            u8 true_hero_complete : 1;
-            u8 next_area_unlocked : 1;
-            u8 new_minikit_complete : 1;
-            u8 bonus_winner : 1;
-            u8 free_play : 1;
-            u8 vehicle_area : 1;
-        };
-    };
+    u8 field_0xb0_0 : 1;
+    u8 stages_finished : 1;
+    u8 true_hero_complete : 1;
+    u8 next_area_unlocked : 1;
+    u8 new_minikit_complete : 1;
+    u8 bonus_winner : 1;
+    u8 free_play : 1;
+    u8 vehicle_area : 1;
     union {
         u8 mode_flags; // 0xb1
         struct {
@@ -2572,8 +2406,9 @@ struct STATUSPACKET_s {
     undefined field_0x12c[0x14c - 0x12c];
 };
 DECOMP_ASSERT(sizeof(STATUSPACKET_s) == 0x14c, "STATUSPACKET_s size");
-DECOMP_ASSERT(offsetof(STATUSPACKET_s, field_0xb0) == 0xb0, "STATUSPACKET state flags offset");
+DECOMP_ASSERT(offsetof(STATUSPACKET_s, superstory_score) == 0xac, "STATUSPACKET superstory score offset");
 DECOMP_ASSERT(offsetof(STATUSPACKET_s, mode_flags) == 0xb1, "STATUSPACKET mode flags offset");
+DECOMP_ASSERT(offsetof(STATUSPACKET_s, status_flags) == 0xb2, "STATUSPACKET status flags offset");
 DECOMP_ASSERT(offsetof(STATUSPACKET_s, player_active) == 0xa4, "STATUSPACKET active-player array offset");
 DECOMP_ASSERT(offsetof(STATUSPACKET_s, rumble) == 0x24, "STATUSPACKET rumble packets offset");
 DECOMP_ASSERT(offsetof(STATUSPACKET_s, area_time) == 0x4c, "STATUSPACKET area time offset");
@@ -2855,10 +2690,7 @@ struct TERRAIN_GROUP {
         u32 field_0x28;
     };
     i32 chunk_type; // 0x2c, TERRAIN_CHUNK_GROUP_PRIMARY/SECONDARY
-    union {
-        i16 scene_index; // 0x30 on input; platform index after TerrainInitEx
-        i16 field_0x30;
-    };
+    i16 scene_index; // 0x30 on input; platform index after TerrainInitEx
     u16 field_0x32;
     f32 radius; // 0x34, largest shape-vector magnitude in the group
 };
@@ -2880,7 +2712,14 @@ struct TERRAIN_PLATFORM {
     i32 field_0x44;
     i16 terrain_group_index; // 0x48
     u16 scene_object_index;  // 0x4a
-    u8 flags;                // 0x4c, TERRAIN_PLATFORM_FLAGS
+    union {
+        u8 flags; // 0x4c, TERRAIN_PLATFORM_FLAGS
+        struct {
+            u8 rotating : 1;
+            u8 collided : 1;
+            u8 display_list_backed : 1;
+        };
+    };
     u8 pad_0x4d[3];
     i16 bounce_frames;
     u8 pad_0x52[2];
@@ -3110,10 +2949,17 @@ struct debris_float_key_s {
     f32 time;
     f32 value;
 };
+struct debris_sound_s {
+    i32 sfx_id;  // -1 when unused
+    i32 control; // trigger mode, 0 = off
+    i32 parameter;
+};
+DECOMP_ASSERT(sizeof(debris_sound_s) == 0xc, "debris_sound_s ABI");
+
 struct debinftype {
     char name[16];               // 0x000
     u8 category;                 // 0x010
-    u8 page;                     // 0x011
+    i8 page;                     // 0x011
     u8 cutscene_only;            // 0x012
     u8 disabled;                 // 0x013
     i16 max_particles;           // 0x014
@@ -3176,10 +3022,7 @@ struct debinftype {
     f32 texture_v1;          // 0x2a4
     PartHeader *native_data; // 0x2a8 (target)
     f32 last_render_time;    // 0x2ac (target)
-    union {
-        u8 fields_2b0[0x40];
-        debris_float_key_s collision_keys[8];
-    };
+    debris_float_key_s collision_keys[8]; // 0x2b0
     u8 process_spheres; // 0x2f0 (target)
     i8 time_group;      // 0x2f1
     u8 field_2f2;
@@ -3197,11 +3040,11 @@ struct debinftype {
             debris_float_key_s torus_keys3[8];
         };
     };
-    i16 particle_keys[8]; // 0x3d0
-    i32 sound_data[12];   // 0x3e0
-    i8 trail_count;       // 0x410
-    u8 radial_segments;   // 0x411
-    u8 camera_facing;     // 0x412
+    i16 particle_keys[8];     // 0x3d0
+    debris_sound_s sounds[4]; // 0x3e0
+    i8 trail_count;           // 0x410
+    u8 radial_segments;       // 0x411
+    u8 camera_facing;         // 0x412
     u8 field_413;
     f32 trail_time;            // 0x414
     f32 scale_in_time;         // 0x418
@@ -3299,14 +3142,16 @@ DECOMP_ASSERT(offsetof(dma_particle_chunk_s, end_command) == 0x420, "dma particl
 DECOMP_ASSERT(sizeof(dma_particle_chunk_s) == 0x424, "dma_particle_chunk_s size");
 
 struct debkeydatatype_s {
-    union {
-        u8 fields_000[0x40];
-        NUMTX clip_matrix;
-    };
+    NUMTX clip_matrix;
     NUMTX effect_orientation;                  // 0x040
     NUMTX emitter_orientation;                 // 0x080
     NUMTX particle_orientation;                // 0x0c0
-    dma_particle_chunk_s *particle_chunks[32]; // 0x100 (target)
+    // Retail accesses the chunk slots through a union: every slot load/store
+    // may alias the particle data written through it (reloads in DebReAlloc2).
+    union {
+        dma_particle_chunk_s *particle_chunks[32]; // 0x100 (target)
+        isize particle_chunk_addresses[32];
+    };
     i16 allocated_chunk_count;                 // 0x180 (target)
     i16 effect_index;                          // 0x182
     u8 field_184;
@@ -3461,16 +3306,11 @@ struct instNUGCUTSCENE_s;
 struct mdct_lookup {};
 struct minisnowtrooper_s {
     u8 formation_index;
-    union {
-        u8 state_flags;
-        struct {
-            u8 state_low_bits : 2;
-            u8 step_frame : 2;
-            u8 slot : 2;
-            u8 stopped : 1;
-            u8 aligned : 1;
-        };
-    };
+    u8 state_low_bits : 2;
+    u8 step_frame : 2;
+    u8 slot : 2;
+    u8 stopped : 1;
+    u8 aligned : 1;
     u8 reserved_002;
     u8 speed_divisor;
     u16 rotation;
@@ -3687,7 +3527,14 @@ struct edpp_particle_s {
     i16 render_priority;
     i8 dynamic_priority;
     i8 page;
-    i8 detail_levels;
+    union {
+        i8 detail_levels;
+        struct {
+            u8 low_detail : 1;
+            u8 medium_detail : 1;
+            u8 high_detail : 1;
+        };
+    };
     i8 facing_mode;
     i16 facing_rotation_x;
     i16 facing_rotation_y;
@@ -3781,13 +3628,8 @@ struct pushblock_s {
             u16 completion_high_bits : 5;
         };
     };
-    union {
-        struct {
-            u8 end_position_count;
-            u8 output_count;
-        };
-        u16 field_0xce;
-    };
+    u8 end_position_count;
+    u8 output_count;
 };
 DECOMP_ASSERT(sizeof(pushblock_s) == 0xd0, "pushblock_s size");
 DECOMP_ASSERT(offsetof(pushblock_s, special) == 0x24, "pushblock_s special offset");
@@ -3803,10 +3645,7 @@ struct RIPPLEEFFECT_s {
     f32 lifetime;
     f32 initial_size;
     f32 end_size;
-    union {
-        u8 reserved_14[0x10];
-        char texture_name[16];
-    };
+    char texture_name[16];
     numtl_s *material;
 };
 DECOMP_ASSERT(sizeof(RIPPLEEFFECT_s) == 0x28, "Ripple effect ABI");
@@ -3856,14 +3695,8 @@ struct ripple_set_s {
         ripple_node_s *current;
         ripple_node_s *free_head;
     };
-    union {
-        void *field_0x0c;
-        ripple_node_s *newest;
-    };
-    union {
-        void *field_0x10;
-        ripple_node_s *oldest;
-    };
+    ripple_node_s *newest;
+    ripple_node_s *oldest;
 };
 DECOMP_ASSERT(sizeof(ripple_set_s) == 0x14, "ripple_set_s ABI");
 struct rtlset;
@@ -3887,6 +3720,71 @@ struct speedup_s {
 struct terrsitu_s {};
 struct uv1deb {};
 struct uv1debdata;
+struct PropertyMenuMetrics {
+    i32 x;
+    i32 y;
+    i32 width;
+    i32 height;
+};
+struct PropertyTool : EdTool {
+    PropertyMenu *active_menu;
+    PropertyMenu *last_menu;
+    i32 menu_count;
+    i32 show_type_names;
+    eduiiattr_s menu_attr;
+    eduiiattr_s selected_attr;
+    eduiiattr_s unselected_attr;
+
+    void AddPropertyMenuItems(eduimenu_s *, EdClass *, void *, eduiitem_s *);
+    void AutoLocateMenu(PropertyMenu *);
+    void BringToFront(PropertyMenu *);
+    PropertyMenu *CreatePropertyMenu(ClassObject &);
+    PropertyMenu *FindItemMenu(PropertyMenu *, ClassItem *);
+    PropertyMenu *GetActiveMenu(PropertyMenu *);
+    void GetClassName(EdRef *, char *);
+    PropertyMenu *GetNextActiveMenu();
+    eduimenu_s *GetNextDefaultActiveMenu(eduimenu_s *);
+    void GetTypeName(EdRef *, char *);
+    bool HasActiveMenu();
+    void Initialise(variptr_u &, variptr_u &, i32);
+    i32 Process(EdInputContext &);
+    i32 ProcessControls(EdInputContext &);
+    i32 ProcessMenu(EdInputContext &);
+    PropertyTool();
+    const char *GetName() override {
+        return "Property Tool";
+    }
+    void RefreshMenuControls(PropertyMenu *);
+    void Render();
+    void RenderMenu(PropertyMenu *);
+    PropertyMenu *RetrievePropertyMenu(ClassObject *, PropertyMenuList *);
+    void SelectAttr(i32);
+    void SetDefaultActiveMenu(PropertyMenu *);
+    void SetMenuControl(eduimenu_s *, EdControl *);
+    void ToggleActiveMenu();
+    PropertyMenuMetrics ediGetMenuStartMetrics();
+    void ediMenuRetrieveMetrics(eduimenu_s *);
+    void ediMenuStoreMetrics(eduimenu_s *);
+};
+struct CursorTool : EdTool {
+    void Initialise(variptr_u &, variptr_u &, i32) override;
+    const char *GetName() override {
+        return "Cursor Tool";
+    }
+    i32 Process(EdInputContext &) override;
+    void Render() override;
+};
+struct SplineTool : PropertyTool {
+    void Initialise(variptr_u &, variptr_u &, i32) override;
+    const char *GetName() override {
+        return "Spline Tool";
+    }
+    i32 Process(EdInputContext &) override;
+    void Render() override;
+};
+DECOMP_ASSERT(sizeof(PropertyTool) == 0x4c, "PropertyTool ABI");
+DECOMP_ASSERT(offsetof(PropertyTool, active_menu) == 0xc, "PropertyTool menu list offset");
+DECOMP_ASSERT(offsetof(PropertyTool, selected_attr) == 0x2c, "PropertyTool selected attributes offset");
 struct BaseEditor {
     virtual ~BaseEditor() {
     }
@@ -3946,9 +3844,7 @@ DECOMP_ASSERT(offsetof(CantPickupBombTimerAddon, remaining_time) == 0x18, "Bomb 
 struct ClassObjectListEntry {
     ClassObjectListEntry *next;
     ClassObjectListEntry *previous;
-    EdClass *ed_class;
-    void *object;
-    EdRef *reference;
+    ClassObject item;
 };
 struct ClassObjectList {
     ClassObjectListEntry *first;
@@ -4053,22 +3949,14 @@ struct ClassEditor : BaseEditor {
     i32 cbEdCopySelectedObject(EdInputContext &);
     static i32 cbEdCreateClassNewObject(i32);
     static void cbEdFilterLED(eduimenu_s *, eduiitem_s *, u32);
-    void cbEdLevelDeselectAll(eduimenu_s *, eduiitem_s *, u32);
-    void cbEdLevelSelectAll(eduimenu_s *, eduiitem_s *, u32);
+    static void cbEdLevelDeselectAll(eduimenu_s *, eduiitem_s *, u32);
+    static void cbEdLevelSelectAll(eduimenu_s *, eduiitem_s *, u32);
     static void cbEdPadSetManipulatorMode(eduimenu_s *, eduiitem_s *, u32);
     static void cbFileSelected(eduimenu_s *, eduiitem_s *, u32);
 };
 DECOMP_ASSERT(offsetof(ClassEditor, selected_objects) == 0x24, "ClassEditor selection offset");
 DECOMP_ASSERT(offsetof(ClassEditor, snap_ray) == 0x50, "ClassEditor snap-ray offset");
 DECOMP_ASSERT(sizeof(ClassEditor) == 0x70, "ClassEditor ABI");
-struct CursorTool : EdTool {
-    void Initialise(variptr_u &, variptr_u &, i32) override;
-    const char *GetName() override {
-        return "Cursor Tool";
-    }
-    i32 Process(EdInputContext &) override;
-    void Render() override;
-};
 struct Fade : FadeBase {
     FADETYPE_VALUE GetFadeType() const override;
     void DrawFade();
@@ -4119,14 +4007,6 @@ enum GIZBUILDIT_STATE_FLAGS {
     GIZBUILDIT_STATE_DISABLE_SHADOW_RENDERING = 0x0400,
 };
 
-enum GIZBUILDIT_AVAILABILITY_FLAGS {
-    GIZBUILDIT_AVAILABILITY_ACTIVE = 0x01,
-    GIZBUILDIT_AVAILABILITY_VISIBLE = 0x02,
-    GIZBUILDIT_AVAILABILITY_LINKED = 0x03,
-    GIZBUILDIT_AVAILABILITY_INTERACTING = 0x04,
-    GIZBUILDIT_AVAILABILITY_HAS_BLOWUP_TYPE = 0x80,
-};
-
 enum GIZBUILDIT_RUNTIME_FLAGS {
     GIZBUILDIT_RUNTIME_REWARD_RELEASED = 0x02,
 };
@@ -4149,24 +4029,12 @@ struct part_emit_s {
     u8 field_33;
     i32 shots_remaining;
     f32 time_38;
-    union {
-        u8 field_3c;
-        u8 sounds_active;
-    };
-    union {
-        u8 field_3d;
-        u8 switch_state;
-    };
+    u8 sounds_active;
+    u8 switch_state;
     u8 field_3e, field_3f;
     f32 camera_distance;
-    union {
-        i16 field_44;
-        i16 switch_type;
-    };
-    union {
-        i16 field_46;
-        i16 switch_id;
-    };
+    i16 switch_type;
+    i16 switch_id;
     i32 instance_id; // 0x48
     i32 trailing_state_words[8];
 };
@@ -4253,10 +4121,7 @@ struct GIZBUILDIT_s {
     f32 field_0x54;
     f32 radius_scale; // 0x58
     i16 field_0x5c;
-    union {
-        i16 field_0x5e;
-        u16 completion_score;
-    };
+    u16 completion_score;
     i16 field_0x60;
     i16 field_0x62;
     NUVEC effect_position; // 0x64
@@ -4271,22 +4136,14 @@ struct GIZBUILDIT_s {
     u16 field_0x7c;
     i16 room_index;
     i16 blowup_type; // 0x80
-    union {
-        u8 availability_flags; // 0x82, GIZBUILDIT_AVAILABILITY_FLAGS
-        struct {
-            u8 available_active : 1;
-            u8 available_visible : 1;
-            u8 available_other : 6;
-        };
-    };
-    union {
-        u8 field_0x83; // GIZBUILDIT_RUNTIME_FLAGS
-        struct {
-            u8 runtime_bit0 : 1;
-            u8 reward_released : 1;
-            u8 runtime_other : 6;
-        };
-    };
+    u8 available_active : 1; // 0x82
+    u8 available_visible : 1;
+    u8 available_interacting : 1;
+    u8 : 4;
+    u8 has_blowup_type : 1;
+    u8 runtime_bit0 : 1; // GIZBUILDIT_RUNTIME_FLAGS
+    u8 reward_released : 1;
+    u8 runtime_other : 6;
 
     void ClearMechObjectInterface();
     MechObjectInterface *GetMechObjectInterface();
@@ -4302,7 +4159,7 @@ DECOMP_ASSERT(offsetof(GIZBUILDIT_s, step_timer) == 0x48, "GIZBUILDIT timer offs
 DECOMP_ASSERT(offsetof(GIZBUILDIT_s, interaction_radius) == 0x50, "GIZBUILDIT radius offset");
 DECOMP_ASSERT(offsetof(GIZBUILDIT_s, builders_active) == 0x76, "GIZBUILDIT active builder count offset");
 DECOMP_ASSERT(offsetof(GIZBUILDIT_s, room_index) == 0x7e, "GIZBUILDIT room index offset");
-DECOMP_ASSERT(offsetof(GIZBUILDIT_s, availability_flags) == 0x82, "GIZBUILDIT flags offset");
+DECOMP_ASSERT(offsetof(GIZBUILDIT_s, blowup_type) == 0x80, "GIZBUILDIT blowup type offset");
 
 struct GIZBUILDITSYS_s {
     GIZBUILDIT_s *buildits;
@@ -4434,10 +4291,7 @@ struct GIZFORCE_s {
         f32 activation_radius;
         f32 pickup_scatter_height; // 0xa0
     };
-    union {
-        u32 field_0xa4;
-        MechObjectInterface *mech_object_interface;
-    };
+    MechObjectInterface *mech_object_interface;
     union {
         struct {
             union {
@@ -4473,7 +4327,8 @@ struct GIZFORCE_s {
                     u8 state_debris_active : 1;
                     u8 state_reset_bits : 3; // cleared on reset, otherwise unused here
                     u8 state_being_used : 1;
-                    u8 : 2;
+                    u8 hide_target_flash : 1;
+                    u8 skip_line_of_sight : 1;
                 };
             };
             u8 field_0xab;
@@ -4549,18 +4404,51 @@ struct GIZMOBLOWUP_s {
             union {
                 u32 status_flags; // 0x9c, aggregate tested by the draw pass
                 struct {
-                    u8 output_flags;     // 0x9c, GIZMOBLOWUP_OUTPUT_FLAGS
-                    u8 visibility_flags; // 0x9d, GIZMOBLOWUP_VISIBILITY_FLAGS
-                    u8 state_flags;      // 0x9e, GIZMOBLOWUP_STATE_FLAGS
-                    u8 field_0x9f;       // 0x9f, secondary output/runtime flags
+                    union {
+                        u8 output_flags; // 0x9c, GIZMOBLOWUP_OUTPUT_FLAGS
+                        struct {
+                            u8 output_blown_up : 1;
+                            u8 output_punched : 1;
+                            u8 output_reserved : 6;
+                        };
+                    };
+                    union {
+                        u8 visibility_flags; // 0x9d, GIZMOBLOWUP_VISIBILITY_FLAGS
+                        struct {
+                            u8 visibility_reserved : 6;
+                            u8 visible : 1;
+                            u8 drawn : 1;
+                        };
+                    };
+                    union {
+                        u8 state_flags; // 0x9e, GIZMOBLOWUP_STATE_FLAGS
+                        struct {
+                            u8 state_active : 1;
+                            u8 state_delay_active : 1;
+                            u8 state_activation_pending : 1;
+                            u8 state_repeat_animation : 1;
+                            u8 state_animation_playing : 1;
+                            u8 state_bit5 : 1;
+                            u8 state_repeating : 1;
+                            u8 state_activated : 1;
+                        };
+                    };
+                    union {
+                        u8 field_0x9f; // 0x9f, secondary output/runtime flags
+                        struct {
+                            u8 blowup_pending : 1;
+                            u8 flag_9f_bit1 : 1;
+                            u8 flag_9f_bit2 : 1;
+                            u8 flag_9f_bit3 : 1;
+                            u8 secondary_output : 1;
+                            u8 flag_9f_reserved : 3;
+                        };
+                    };
                 };
             };
         };
     };
-    union {
-        u32 draw_flags; // 0xa0, GIZMOBLOWUP_DRAW_FLAGS
-        u32 field_0xa0; // compatibility name for level-specific setup code
-    };
+    u32 draw_flags; // 0xa0, GIZMOBLOWUP_DRAW_FLAGS
     u32 secondary_flags;     // 0xa4
     u32 field_0xa8;          // 0xa8
     GIZMOBLOWUPTYPE_s *type; // 0xac, shared type/animation data
@@ -4641,10 +4529,7 @@ struct GIZOBSTACLE_s {
     NUVEC evaluated_position;        // 0x28, refreshed from the animation objects
     GAMEANIMSET_s *anim_set;         // 0x34
     GameObject_s *triggering_object; // 0x38, closest object satisfying the trigger
-    union {
-        f32 auto_return_delay; // 0x3c
-        f32 field_0x3c;        // compatibility alias for level scripts
-    };
+    f32 auto_return_delay; // 0x3c
     f32 auto_return_timer; // 0x40
     f32 trigger_radius;    // 0x44
     f32 animation_speed;   // 0x48, reset to 1.0
@@ -4776,57 +4661,6 @@ struct GIZOBSTACLESYS_s {
 };
 DECOMP_ASSERT(sizeof(GIZOBSTACLESYS_s) == 0x14, "GIZOBSTACLESYS_s ABI");
 
-// Node in the obstacle linked list (field_0x34 → field_0x18 chain).
-struct GIZOBSTACLENODE_s {
-    void *next;    // 0x00
-    void *special; // 0x04
-    char pad_0x08[0x18 - 0x08];
-    void *field_0x18; // 0x18
-};
-
-// Compatibility view of a force group used by older level-specific code.
-struct GIZFORCEOBJ_s {
-    char pad_0x00[0x24];
-    u32 flags; // 0x24
-};
-
-// Path connection flags (LevPathCnx entries).
-struct PATHCNXDATA_s {
-    u32 flags0; // 0x00
-    u32 flags4; // 0x04
-};
-
-// Cutscene scene data (byte flag at 0x89).
-struct CUTSCENEDATA_s {
-    char pad_0x00[0x88];
-    u8 field_0x88; // 0x88  flags byte
-    u8 flags;      // 0x89
-};
-
-// Player sub-object (through APIOBJECT::field_0x54).
-struct PLAYERSUBOBJ_s {
-    char pad_0x00[0x24];
-    void *field_0x24; // 0x24
-};
-
-// Second-level player sub-object (float at 0x1c).
-struct PLAYERSUBOBJ2_s {
-    char pad_0x00[0x1c];
-    float value; // 0x1c
-};
-
-// Character entry inside apicharsys character-data array (stride 0x54).
-struct PODCHARENTRY_s {
-    char pad_0x00[0xc];
-    void *model;                // 0x0c
-    char pad_0x10[0x54 - 0x10]; // pad to the 0x54-byte stride
-};
-
-// Model data referenced by PODCHARENTRY_s::model.
-struct PODMODELDATA_s {
-    char pad_0x00[0x4];
-    float *value; // 0x04 pointer to the pod model's speed value
-};
 enum GIZPANEL_FLAGS : u8 {
     GIZPANEL_FLAG_STATE = 1 << 1,
     GIZPANEL_FLAG_VISIBLE = 1 << 2,
@@ -4865,7 +4699,15 @@ struct GIZPANEL_s {
             u8 baddie : 1;
         };
     };
-    GIZPANEL_DRAW_FLAGS draw_flags; // 0x69
+    union {
+        GIZPANEL_DRAW_FLAGS draw_flags; // 0x69
+        struct {
+            u8 alt_model : 1;
+            u8 no_shadow_reset : 1;
+            u8 legacy : 1;
+            u8 draw_reserved : 5;
+        };
+    };
     u8 field_0x6a[2];
     NUVEC floor_position;                       // 0x6c
     NUVEC target_offset;                        // 0x78
@@ -4962,10 +4804,7 @@ struct GIZTURRET_s {
             u16 behavior_flags_high;
         };
     };
-    union {
-        i16 field_0x10c;
-        u16 completion_score;
-    };
+    u16 completion_score;
     i16 room_id; // 0x10e
     i16 field_0x110;
     i16 field_0x112;
@@ -5047,16 +4886,10 @@ enum HATMACHINE_FLAGS : u8 {
 };
 
 struct HATMACHINE_s {
-    union {
-        NUMTX transform;
-        NUMTX matrix;
-    }; // 0x00
+    NUMTX matrix; // 0x00
     char name[0x10]; // 0x40
     NUVEC position;  // 0x50
-    union {
-        u16 y_rotation;
-        u16 yaw;
-    }; // 0x5c
+    u16 yaw; // 0x5c
     union {
         u8 configured_hat_count;
         u8 configured_hat;
@@ -5066,10 +4899,7 @@ struct HATMACHINE_s {
         u8 current_hat;
     }; // 0x5f
     i8 animation_state; // 0x60
-    union {
-        u8 machine_special_index;
-        char model_letter;
-    }; // 0x61
+    char model_letter; // 0x61
     union {
         i8 target_special_index;
         u8 model_special_index;
@@ -5084,43 +4914,19 @@ struct HATMACHINE_s {
             u8 reserved_state_bits : 4;
         };
     }; // 0x63
-    union {
-        NUVEC ground_offset;
-        NUVEC player_position;
-    }; // 0x64
+    NUVEC player_position; // 0x64
     NUVEC target_offset; // 0x70
-    union {
-        u16 ground_x_rotation;
-        u16 terrain_pitch;
-    }; // 0x7c
-    union {
-        u16 ground_z_rotation;
-        u16 terrain_roll;
-    }; // 0x7e
+    u16 ground_x_rotation; // 0x7c
+    u16 ground_z_rotation; // 0x7e
     i16 platform_id; // 0x80
     u16 reserved_82;
-    union {
-        f32 hat_delay;
-        f32 hat_refresh_timer;
-    }; // 0x84
-    union {
-        f32 state_duration;
-        f32 animation_duration;
-    }; // 0x88
+    f32 hat_delay; // 0x84
+    f32 animation_duration; // 0x88
     f32 state_elapsed; // 0x8c
-    union {
-        f32 target_scale;
-        f32 scale;
-    }; // 0x90
+    f32 scale; // 0x90
     f32 flash_timer; // 0x94
-    union {
-        f32 animation_time;
-        f32 render_animation_time;
-    }; // 0x98
-    union {
-        f32 idle_bounce_timer;
-        f32 blink_timer;
-    }; // 0x9c
+    f32 animation_time; // 0x98
+    f32 idle_bounce_timer; // 0x9c
     u8 reserved_a0[4];
     MechObjectInterface *mech_object_interface; // 0xa4
 
@@ -5147,7 +4953,7 @@ struct HudRadarPulseStage {
     f32 speed;
     f32 delay;
     u8 delay_finished;
-    u8 finished;
+    bool finished;
     u8 reserved_12[2];
 };
 DECOMP_ASSERT(sizeof(HudRadarPulseStage) == 0x14, "HudRadarPulseStage ABI");
@@ -5254,108 +5060,6 @@ DECOMP_ASSERT(sizeof(LevelEditorScene) == 0xa8, "LevelEditorScene ABI");
 DECOMP_ASSERT(offsetof(LevelEditorScene, directory) == 0x20, "LevelEditorScene directory offset");
 DECOMP_ASSERT(sizeof(LevelEditorScene::directory) == 0x80, "LevelEditorScene directory size");
 
-struct LevelEditor : BaseThing {
-    f32 background_colour[4];
-    i32 field_0x20;
-    i32 field_0x24;
-    i32 field_0x28;
-    i32 field_0x2c;
-    i32 field_0x30;
-    f32 overlay_alpha;
-    i32 field_0x38;
-    i32 editor_buffer_from_front;
-    EdInputContext input;
-    u8 reserved_0x298;
-    u8 destroying_objects;
-    u8 reserved_0x29a[2];
-    i32 editable_scene_count;
-    i32 reset_pending;
-    LevelEditorScene scenes[10]; // 0x2a4
-    BaseEditor *first_editor;
-    BaseEditor *last_editor;
-    i32 editor_count;
-    BaseEditor *active_editor;
-    char save_filename[0x80];
-    char editor_filename[0x80];
-    i32 file_version;
-    i32 multi_load_active;
-    i16 current_led_file;
-    u8 reserved_0xa4e[2];
-    variptr_u editor_buffer_cursor;
-    variptr_u editor_buffer_begin;
-    variptr_u editor_buffer_end;
-    char text_buffer[0x400];
-    i32 text_length;
-    char *info_text[32];
-    i32 info_x;
-    i32 info_y;
-    i32 info_width;
-    i32 info_height;
-    u32 info_colour;
-    u32 info_background;
-    u8 reserved_0xef8[0x100];
-    i32 pad_x;
-    i32 pad_y;
-    i32 pad_width;
-    i32 pad_height;
-    u32 pad_background;
-    u32 pad_colour;
-    u8 reserved_0x1010[4];
-    char *pad_text[32];
-    EditorSettings settings;
-    i32 editors_entered;
-    i32 active;
-
-    virtual char const *GetName() {
-        return "LevelEditor";
-    }
-
-    void AddInfoText(char *);
-    i32 AddScene(char *, nugscn_s *, i32);
-    char *AddText(char *);
-    void BeginMultiLoad(variptr_u *, variptr_u *);
-    void ClearLevel(i32);
-    void CloseMenu();
-    void CreateEditorList(eduimenu_s *, eduiitem_s *);
-    void CreateMenu();
-    void Display(ThingRenderData *) override;
-    void DrawInfoText(char **, i32, i32, i32, i32, i32, i32, i32);
-    void EndMultiLoad(variptr_u *, variptr_u *);
-    void Enter();
-    void Exit();
-    i32 FindSceneId(char *);
-    void Flush();
-    LevelEditorScene *GetEdScene(i32);
-    nugscn_s *GetScene(char *);
-    nugscn_s *GetScene(i32);
-    void Initalise(variptr_u &, variptr_u &, i32);
-    i32 IsActiveScene(nugscn_s *);
-    i32 IsEditable(i32);
-    LevelEditor();
-    i32 Load(char *, variptr_u *, variptr_u *, i32);
-    i32 LoadState(variptr_u *, variptr_u *, variptr_u *, variptr_u *, variptr_u *, variptr_u *);
-    void ProcessEvenWhenPaused(ThingProcessData *) override;
-    i32 ReadStream(EdFileInputStream &);
-    void RegisterEditor(BaseEditor &);
-    void Reset();
-    i32 Save();
-    i32 SaveState(i32, variptr_u *, variptr_u *);
-    i32 SaveState(variptr_u *, variptr_u *);
-    void SetNextMenu(eduimenu_s *);
-    void SetPadText(i32, char *);
-    void SetSaveFilename(char *);
-    i32 WriteStream(EdFileOutputStream &);
-};
-DECOMP_ASSERT(offsetof(LevelEditor, reset_pending) == 0x2a0, "LevelEditor reset_pending offset");
-DECOMP_ASSERT(offsetof(LevelEditor, destroying_objects) == 0x299, "LevelEditor destruction flag offset");
-DECOMP_ASSERT(offsetof(LevelEditor, editable_scene_count) == 0x29c, "LevelEditor editable scene count offset");
-DECOMP_ASSERT(offsetof(LevelEditor, scenes) == 0x2a4, "LevelEditor scenes offset");
-DECOMP_ASSERT(offsetof(LevelEditor, save_filename) == 0x944, "LevelEditor save filename offset");
-DECOMP_ASSERT(offsetof(LevelEditor, text_buffer) == 0xa5c, "LevelEditor text buffer offset");
-DECOMP_ASSERT(offsetof(LevelEditor, info_text) == 0xe60, "LevelEditor info text offset");
-DECOMP_ASSERT(offsetof(LevelEditor, pad_text) == 0x1014, "LevelEditor pad text offset");
-DECOMP_ASSERT(sizeof(LevelEditor) == 0x10a8, "LevelEditor ABI");
-DECOMP_ASSERT(offsetof(LevelEditor, current_led_file) == 0xa4c, "LevelEditor current LED file offset");
 extern LevelEditor theLevelEditor;
 struct MemoryManager {
     usize cursor;
@@ -5373,6 +5077,8 @@ struct MemoryManager {
     }
     void *AllocPool(u32, i32);
     void FreePool(void *, u32);
+
+    static i32 Error_AllocMemFailed;
 };
 // One mine entry (0x1c bytes, MINESYS_s::mines[64] starting at 0x0c).
 struct MINEENTRY_s {
@@ -5502,7 +5208,8 @@ struct PART_s {
             union {
                 u8 active;
                 struct {
-                    u8 : 4;
+                    u8 in_use : 1;
+                    u8 : 3;
                     u8 active_bit4 : 1;
                     u8 radius_state : 2;
                     u8 active_bit7 : 1;
@@ -5765,63 +5472,6 @@ struct PropertyMenu {
 };
 DECOMP_ASSERT(sizeof(PropertyMenu) == 0x78, "PropertyMenu ABI");
 DECOMP_ASSERT(offsetof(PropertyMenu, object_count) == 0x70, "PropertyMenu object count offset");
-struct PropertyMenuMetrics {
-    i32 x;
-    i32 y;
-    i32 width;
-    i32 height;
-};
-struct PropertyTool : EdTool {
-    PropertyMenu *active_menu;
-    PropertyMenu *last_menu;
-    i32 menu_count;
-    i32 show_type_names;
-    eduiiattr_s menu_attr;
-    eduiiattr_s selected_attr;
-    eduiiattr_s unselected_attr;
-
-    void AddPropertyMenuItems(eduimenu_s *, EdClass *, void *, eduiitem_s *);
-    void AutoLocateMenu(PropertyMenu *);
-    void BringToFront(PropertyMenu *);
-    PropertyMenu *CreatePropertyMenu(ClassObject &);
-    PropertyMenu *FindItemMenu(PropertyMenu *, ClassItem *);
-    PropertyMenu *GetActiveMenu(PropertyMenu *);
-    void GetClassName(EdRef *, char *);
-    PropertyMenu *GetNextActiveMenu();
-    eduimenu_s *GetNextDefaultActiveMenu(eduimenu_s *);
-    void GetTypeName(EdRef *, char *);
-    bool HasActiveMenu();
-    void Initialise(variptr_u &, variptr_u &, i32);
-    i32 Process(EdInputContext &);
-    i32 ProcessControls(EdInputContext &);
-    i32 ProcessMenu(EdInputContext &);
-    PropertyTool();
-    const char *GetName() override {
-        return "Property Tool";
-    }
-    void RefreshMenuControls(PropertyMenu *);
-    void Render();
-    void RenderMenu(PropertyMenu *);
-    PropertyMenu *RetrievePropertyMenu(ClassObject *, PropertyMenuList *);
-    void SelectAttr(i32);
-    void SetDefaultActiveMenu(PropertyMenu *);
-    void SetMenuControl(eduimenu_s *, EdControl *);
-    void ToggleActiveMenu();
-    PropertyMenuMetrics ediGetMenuStartMetrics();
-    void ediMenuRetrieveMetrics(eduimenu_s *);
-    void ediMenuStoreMetrics(eduimenu_s *);
-};
-struct SplineTool : PropertyTool {
-    void Initialise(variptr_u &, variptr_u &, i32) override;
-    const char *GetName() override {
-        return "Spline Tool";
-    }
-    i32 Process(EdInputContext &) override;
-    void Render() override;
-};
-DECOMP_ASSERT(sizeof(PropertyTool) == 0x4c, "PropertyTool ABI");
-DECOMP_ASSERT(offsetof(PropertyTool, active_menu) == 0xc, "PropertyTool menu list offset");
-DECOMP_ASSERT(offsetof(PropertyTool, selected_attr) == 0x2c, "PropertyTool selected attributes offset");
 // Retake-G network packet (retakeg_netpacket).
 struct RETAKEGNETPACKET_s {
     i16 guard_a; // 0x00
@@ -5954,6 +5604,108 @@ struct SceneInstance : SceneObject {
     void SetVisibility(i32) override;
 };
 DECOMP_ASSERT(sizeof(void *) != 4 || sizeof(SceneInstance) == 0xb8, "SceneInstance size");
+struct LevelEditor : BaseThing {
+    f32 background_colour[4];
+    i32 field_0x20;
+    i32 field_0x24;
+    i32 field_0x28;
+    i32 field_0x2c;
+    i32 field_0x30;
+    f32 overlay_alpha;
+    i32 field_0x38;
+    i32 editor_buffer_from_front;
+    EdInputContext input;
+    u8 reserved_0x298;
+    u8 destroying_objects;
+    u8 reserved_0x29a[2];
+    i32 editable_scene_count;
+    i32 reset_pending;
+    LevelEditorScene scenes[10]; // 0x2a4
+    BaseEditor *first_editor;
+    BaseEditor *last_editor;
+    i32 editor_count;
+    BaseEditor *active_editor;
+    char save_filename[0x80];
+    char editor_filename[0x80];
+    i32 file_version;
+    i32 multi_load_active;
+    i16 current_led_file;
+    u8 reserved_0xa4e[2];
+    variptr_u editor_buffer_cursor;
+    variptr_u editor_buffer_begin;
+    variptr_u editor_buffer_end;
+    char text_buffer[0x400];
+    i32 text_length;
+    char *info_text[32];
+    i32 info_x;
+    i32 info_y;
+    i32 info_width;
+    i32 info_height;
+    u32 info_colour;
+    u32 info_background;
+    u8 reserved_0xef8[0x100];
+    i32 pad_x;
+    i32 pad_y;
+    i32 pad_width;
+    i32 pad_height;
+    u32 pad_background;
+    u32 pad_colour;
+    u8 reserved_0x1010[4];
+    char *pad_text[32];
+    EditorSettings settings;
+    i32 editors_entered;
+    i32 active;
+
+    virtual char const *GetName() {
+        return "LevelEditor";
+    }
+
+    void AddInfoText(char *);
+    i32 AddScene(char *, nugscn_s *, i32);
+    char *AddText(char *);
+    void BeginMultiLoad(variptr_u *, variptr_u *);
+    void ClearLevel(i32);
+    void CloseMenu();
+    void CreateEditorList(eduimenu_s *, eduiitem_s *);
+    void CreateMenu();
+    void Display(ThingRenderData *) override;
+    void DrawInfoText(char **, i32, i32, i32, i32, i32, i32, i32);
+    void EndMultiLoad(variptr_u *, variptr_u *);
+    void Enter();
+    void Exit();
+    i32 FindSceneId(char *);
+    void Flush();
+    LevelEditorScene *GetEdScene(i32);
+    nugscn_s *GetScene(char *);
+    nugscn_s *GetScene(i32);
+    void Initalise(variptr_u &, variptr_u &, i32);
+    i32 IsActiveScene(nugscn_s *);
+    i32 IsEditable(i32);
+    LevelEditor();
+    i32 Load(char *, variptr_u *, variptr_u *, i32);
+    i32 LoadState(variptr_u *, variptr_u *, variptr_u *, variptr_u *, variptr_u *, variptr_u *);
+    void ProcessEvenWhenPaused(ThingProcessData *) override;
+    i32 ReadStream(EdFileInputStream &);
+    void RegisterEditor(BaseEditor &);
+    void Reset();
+    i32 Save();
+    i32 SaveState(i32, variptr_u *, variptr_u *);
+    i32 SaveState(variptr_u *, variptr_u *);
+    void SetNextMenu(eduimenu_s *);
+    void SetPadText(i32, char *);
+    void SetSaveFilename(char *);
+    i32 WriteStream(EdFileOutputStream &);
+};
+DECOMP_ASSERT(offsetof(LevelEditor, reset_pending) == 0x2a0, "LevelEditor reset_pending offset");
+DECOMP_ASSERT(offsetof(LevelEditor, destroying_objects) == 0x299, "LevelEditor destruction flag offset");
+DECOMP_ASSERT(offsetof(LevelEditor, editable_scene_count) == 0x29c, "LevelEditor editable scene count offset");
+DECOMP_ASSERT(offsetof(LevelEditor, scenes) == 0x2a4, "LevelEditor scenes offset");
+DECOMP_ASSERT(offsetof(LevelEditor, save_filename) == 0x944, "LevelEditor save filename offset");
+DECOMP_ASSERT(offsetof(LevelEditor, text_buffer) == 0xa5c, "LevelEditor text buffer offset");
+DECOMP_ASSERT(offsetof(LevelEditor, info_text) == 0xe60, "LevelEditor info text offset");
+DECOMP_ASSERT(offsetof(LevelEditor, pad_text) == 0x1014, "LevelEditor pad text offset");
+DECOMP_ASSERT(sizeof(LevelEditor) == 0x10a8, "LevelEditor ABI");
+DECOMP_ASSERT(offsetof(LevelEditor, current_led_file) == 0xa4c, "LevelEditor current LED file offset");
 struct TELEPORT_s {
     char name[0x40];
     struct nugspline_s *path;
@@ -6018,12 +5770,12 @@ struct TTNetwork : NetTransporter, BaseThing {
     NetSession *session;
     void Broadcast(NetMessage, unsigned char);
     void ClearMyHostAddress();
-    void Display(ThingRenderData *);
     const NetAddress &GetMyAddress() const;
     const NetAddress *GetMyHostAddress() const;
     char const *GetName() override;
     void Initialise();
     void ProcessEvenWhenPaused(ThingProcessData *);
+    void Display(ThingRenderData *);
     void ReliableBroadcast(NetMessage, unsigned char);
     void ReliableSend(NetMessage, unsigned char, NetPeer &, char const *, u32);
     void Resume();

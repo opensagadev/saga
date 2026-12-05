@@ -51,13 +51,48 @@
 #include "nu2api/nucore/nuhgobj.h"
 #include "legoapi/misc/androidbatman.h"
 
+i32 PAL = 0;
+f32 DEFAULTFRAMETIME = 0;
+f32 MAXFRAMETIME = 0;
+f32 DEFAULTFPS = 0;
+f32 FRAMETIME = 0;
+i32 FPSDISPLAY = 0;
+f32 game_pulse = 0.0f;
+f32 global_pulse = 0.0f;
+
+i32 hub_from_superstory = -1;
+i32 hub_from_mission = -1;
+i32 hub_goto_clipsmenu_episode = -1;
+i32 hub_startoutsidebonusdoor_area = -1;
+i32 hub_from_arcade = -1;
+
 // Original bss @0x127a164.
 TIMER GlobalTimer;
+
+TIMER GameTimer;
+TIMER GamePlayTimer;
+TIMER OverallGamePlayTimer;
+TIMER PauseTimer = {0};
+TIMER JoinInTimer = {0};
+TIMER SuperStoryTimer = {};
+TIMER BonusTimer = {0};
+TIMER LevelTimer;
+TIMER AreaTimer;
+f32 DoubleScoreTime = 0.0f;
+
+f32 LevelNameTime;
+f32 LevelNameMul;
 f32 LastTouchTime;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
+i32 TimingBarSet = 0;
+i32 app_tbgameset;
+i32 app_tbplayerset;
+i32 app_tbaiset;
+i32 app_tbdrawset;
+i32 ENGINETIMEBAR;
+i32 do_multiframe_update;
+MAIN_FRAME_COUNTERS_s MainFrameCounters = {};
+
 
 static i32 TBGAMECOUNT;
 static i32 TBDRAWCOUNT;

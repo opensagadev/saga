@@ -79,19 +79,51 @@
 #include "gameapi/edtools/edui.h"
 #include "legoapi/render/core/gameliball.h"
 #include "legoapi/world/levels/episodeI.h"
+#include "nu2api/numath/nuvu0.h"
 
 extern i32 LevFlag[4];
 // The original keeps this scale in an aligned vector slot and copies it with movaps.
-static spacelevel_scale_s STARFIGHTERDRAWSCALE __attribute__((aligned(16)));
-NUVEC Jetpos = {0.15f, 0.08f, 0.32f};
+static spacelevel_scale_s STARFIGHTERDRAWSCALE;
+
+dogfight_doors_s DogFightDoors = {
+    {
+        {"door_to_a2", 33.036f, 11.5f},
+        {"door_to_a3", 121.77f, 31.24f},
+        {"door_to_b", 196.73f, 60.332f},
+        {"door_to_b2", 334.37f, 97.5582f},
+        {"door_to_c", 435.12f, 131.43f},
+        {"door_to_c1", 508.68f, 147.05f},
+        {"door_to_c2", 583.73f, 167.5f},
+    },
+    0,
+};
+anakin_action_config_s Actions_AnakinA = {
+    {0.0f, 1.0f, 2, 7.5f, 0.0f, 1.5f, 2, 7.5f, 7.5f, 1, 8.0f, 0}, 4, 8.0f, 8.0f, 0, {0, 0, 0, 0},
+};
+spacelevel_action_config_s Actions_DogFightA = {
+    0.0f, 1.0f, 2, 10.0f, 0.0f, 7.5f, 1, 7.5f, 7.5f, 3, 0.0f, 0,
+};
+
+f32 PODRACE_SPLINEINC = 0.001f;
+f32 MissileDist = -3.0f;
+NUVEC Missilepos = {0.0f, 0.0f, 0.32f};
+f32 SpeedDist = 5.0f;
+f32 SpeedAdd = 1.0f;
+f32 MulDist = 0.5f;
 // Four debug door keys start enabled and are restored by each restart.
-i32 DogDebKey[4] __attribute__((aligned(16))) = {-1, -1, -1, -1};
+i32 DogDebKey[4] = {-1, -1, -1, -1};
+NUVEC Jetpos = {0.15f, 0.08f, 0.32f};
+
+// Dogfight (Dogfight_A)
+speedup_s DogFightSpeedList[] = {
+    {58.0f, 0.5f},  {72.0f, 1.0f},  {174.0f, 0.5f}, {183.0f, 1.0f}, {207.0f, 0.5f},
+    {220.0f, 1.0f}, {313.0f, 0.5f}, {335.0f, 1.0f}, {0.0f, 0.0f},
+};
 struct quickboltinfo;
 static NUVEC4 RadialMoveCentre;
-static __used__ f32 RadialPlayerRadius[2];
-static __used__ f32 MaxRadialCamY;
+static f32 RadialPlayerRadius[2];
+static f32 MaxRadialCamY;
 
-f32 MissileDist = -3.0f;
 static NUVEC4 PlayerPos, PlayerVel;
 
 anakin_door_setup_s DoorSetupList[15] = {
@@ -113,17 +145,8 @@ anakin_door_setup_s DoorSetupList[15] = {
     {"", NULL, 0.0f, 0.0f, 0, {}, {0.0f, 0.0f, 0.0f}, 0.0f, 0.0f},
 };
 
-#if defined(__i386__)
-#define CHRIS_REGPARM1 __attribute__((regparm(1)))
-#else
-#define CHRIS_REGPARM1
-#endif
-// Debug draw of a flight spline: the sampled curve, its roll axis at every
-// sample and the roll axis at every control point.  Retail only keeps the
-// clone with the four colours propagated (centre line, two axis halves and
-// the control-point marker), and nothing calls it.
-static __used__ __attribute__((noinline, noclone)) CHRIS_REGPARM1 void FlightSpline_Draw(flightspline_s *spline)
-    __asm__("_ZL17FlightSpline_DrawP14flightspline_siiii.constprop.39");
+// Debug overlay switch for the flight splines; never enabled in the shipped game.
+static i32 debug_draw_flight_splines;
 
 static void DrawStarFighter(starfighter_s *starfighter);
 
@@ -168,7 +191,7 @@ static inline void DrawSpaceJet(i32 player_index, i32 key_index, bool left) {
             if (DogDebKey[key_index] == -1) {
                 AddDebrisEffect(&DogDebKey[key_index], WORLD->debris_sys->entries[47].effect, 0.0f, 0.0f, 0.0f);
             } else {
-                NUMTX_ALIGNED16 matrix = {
+                NUMTX matrix = {
                     player->apiobj.field_0xb8.m00,  player->apiobj.field_0xb8.m01,  player->apiobj.field_0xb8.m02,
                     player->apiobj.field_0xb8.m03,  player->apiobj.field_0xb8.m20,  player->apiobj.field_0xb8.m21,
                     player->apiobj.field_0xb8.m22,  player->apiobj.field_0xb8.m23,  -player->apiobj.field_0xb8.m10,
@@ -214,11 +237,6 @@ extern "C" {
     char *FSP_Extension = ".FSP";
 }
 
-// The original copies the aligned spline point to the caller's vector as
-// one unaligned 4-float vector store.
-typedef f32 BezierVec4 __attribute__((vector_size(16)));
-typedef f32 BezierVec4Unaligned __attribute__((vector_size(16), aligned(4)));
-
 // Retail only keeps the split-out body of the IPA-SRA clone, which takes
 // &spline->length and &spline->pts in place of the spline.
 
@@ -227,15 +245,15 @@ extern "C" {
     extern i32 CutSceneWaiting;
 }
 
-f32 MulDist = 0.5f;
-f32 SpeedAdd = 1.0f;
-f32 SpeedDist = 5.0f;
+f32 SpaceRumbleTimer = 0.0f;
+
 f32 MulAdd = 0.0f;
 
 // This alignment affects PodRaceAUpdate codegen even though the linked address is 32-byte aligned.
 
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 
+i32 DRAWMOVEBOX;
 anakin_door_s *volatile AnakinC = NULL;
 
 static void MakeWingFormation(_vuv_s *start, _vuv_s *target, f32 duration, i32 mode) {
@@ -273,13 +291,12 @@ static void MakeWingFormation(_vuv_s *start, _vuv_s *target, f32 duration, i32 m
     group->velocity.y *= speed;
     group->velocity.z *= speed;
     group->duration = duration;
-    // The retail vector temporaries use 16-byte aligned stack storage.
-    NUVEC4_ALIGNED16 offset = {-5.0f, 0.0f, 0.0f, 0.0f};
+    NUVEC4VU0 offset = {{}, {-5.0f, 0.0f, 0.0f, 0.0f}};
     i16 angle = static_cast<i16>(qrand());
     const i16 step = static_cast<i16>(qrand() / 21) + 0x2666;
     for (i32 index = 0; index < 5; ++index) {
         starfighter_s *fighter = &group->fighters[index];
-        NuVecRotateZ(reinterpret_cast<NUVEC *>(&fighter->parent_offset), reinterpret_cast<NUVEC *>(&offset), angle);
+        NuVecRotateZ(reinterpret_cast<NUVEC *>(&fighter->parent_offset), reinterpret_cast<NUVEC *>(&offset.vec), angle);
         fighter->scale = 2.0f;
         fighter->active = 1;
         fighter->parent = group;
@@ -292,14 +309,13 @@ static void MakeWingFormation(_vuv_s *start, _vuv_s *target, f32 duration, i32 m
     }
 }
 
-static __attribute__((noinline, noclone)) void StarFighterAlign(starfighter_s *fighter, _vuv_s *direction, f32 distance,
-                                                                i32 mode) {
-    NUVEC4_ALIGNED16 local, up;
-    NuVecInvMtxRotate(reinterpret_cast<NUVEC *>(&local), reinterpret_cast<NUVEC *>(direction), &fighter->matrix);
-    const i16 yaw = static_cast<i16>(NuAtan2D(local.x, local.z));
+static void StarFighterAlign(starfighter_s *fighter, _vuv_s *direction, f32 distance, i32 mode) {
+    NUVEC4VU0 local, up;
+    NuVecInvMtxRotate(reinterpret_cast<NUVEC *>(&local.vec), reinterpret_cast<NUVEC *>(direction), &fighter->matrix);
+    const i16 yaw = static_cast<i16>(NuAtan2D(local.vec.x, local.vec.z));
     fighter->yaw = yaw;
-    NuVecRotateY(reinterpret_cast<NUVEC *>(&local), reinterpret_cast<NUVEC *>(&local), -yaw);
-    const i16 pitch = static_cast<i16>(NuAtan2D(local.y, local.z));
+    NuVecRotateY(reinterpret_cast<NUVEC *>(&local.vec), reinterpret_cast<NUVEC *>(&local.vec), -yaw);
+    const i16 pitch = static_cast<i16>(NuAtan2D(local.vec.y, local.vec.z));
     fighter->pitch = pitch;
     NuMtxPreRotateY(&fighter->matrix, yaw);
     NuMtxPreRotateX(&fighter->matrix, -pitch);
@@ -308,30 +324,41 @@ static __attribute__((noinline, noclone)) void StarFighterAlign(starfighter_s *f
         return;
     }
     const i16 world_yaw = static_cast<i16>(NuAtan2D(direction->x, direction->z));
-    NuVecRotateY(reinterpret_cast<NUVEC *>(&up), reinterpret_cast<NUVEC *>(direction), -world_yaw);
-    const i16 world_pitch = static_cast<i16>(NuAtan2D(up.y, up.z));
-    up.x = 1.0f;
-    up.y = up.z = up.w = 0.0f;
-    NuVecRotateZ(reinterpret_cast<NUVEC *>(&up), reinterpret_cast<NUVEC *>(&up),
+    NuVecRotateY(reinterpret_cast<NUVEC *>(&up.vec), reinterpret_cast<NUVEC *>(direction), -world_yaw);
+    const i16 world_pitch = static_cast<i16>(NuAtan2D(up.vec.y, up.vec.z));
+    up.vec.x = 1.0f;
+    up.vec.y = 0.0f;
+    up.vec.z = 0.0f;
+    up.vec.w = 0.0f;
+    NuVecRotateZ(reinterpret_cast<NUVEC *>(&up.vec), reinterpret_cast<NUVEC *>(&up.vec),
                  static_cast<i16>(static_cast<i32>(fighter->target_position.w)) + 16384);
-    NuVecRotateX(reinterpret_cast<NUVEC *>(&up), reinterpret_cast<NUVEC *>(&up), -world_pitch);
-    NuVecRotateY(reinterpret_cast<NUVEC *>(&up), reinterpret_cast<NUVEC *>(&up), world_yaw);
-    NuVecInvMtxRotate(reinterpret_cast<NUVEC *>(&up), reinterpret_cast<NUVEC *>(&up), &fighter->matrix);
-    f32 roll = static_cast<i16>(NuAtan2D(up.x, up.y));
+    NuVecRotateX(reinterpret_cast<NUVEC *>(&up.vec), reinterpret_cast<NUVEC *>(&up.vec), -world_pitch);
+    NuVecRotateY(reinterpret_cast<NUVEC *>(&up.vec), reinterpret_cast<NUVEC *>(&up.vec), world_yaw);
+    NuVecInvMtxRotate(reinterpret_cast<NUVEC *>(&up.vec), reinterpret_cast<NUVEC *>(&up.vec), &fighter->matrix);
+    f32 roll = static_cast<i16>(NuAtan2D(up.vec.x, up.vec.y));
     f32 limit = 24000.0f * FRAMETIME;
     if (limit < roll)
         roll = static_cast<i16>(static_cast<i32>(limit));
     limit = -24000.0f * FRAMETIME;
     if (roll < limit)
         roll = static_cast<i16>(static_cast<i32>(limit));
-    i32 adjustment = 0;
-    if (!(distance > 2.0f)) {
-        if (!(distance > 1.0f))
-            adjustment = -static_cast<i16>(static_cast<i32>(roll));
-        else
-            adjustment = -static_cast<i16>(static_cast<i32>((2.0f - distance) * roll));
-    }
+    i32 adjustment;
+    if (distance > 2.0f)
+        adjustment = 0;
+    else if (distance > 1.0f)
+        adjustment = -static_cast<i16>(static_cast<i32>((2.0f - distance) * roll));
+    else
+        adjustment = -static_cast<i16>(static_cast<i32>(roll));
     NuMtxPreRotateZ(&fighter->matrix, adjustment);
+}
+
+static void QuickBolt_Reset(quickboltinfo *info) {
+    if (info == NULL)
+        return;
+    if (info->count != 0) {
+        memset(info->bolts, 0, info->count * sizeof(quickbolt_s));
+        info->used = 0;
+    }
 }
 
 static void ResetSpaceLevel(WORLDINFO_s *world, spacelevel_s *space) {
@@ -372,20 +399,14 @@ static void ResetSpaceLevel(WORLDINFO_s *world, spacelevel_s *space) {
         space->flight_groups[i].draw_target = 0;
     }
 
-    typedef f32 SpaceScaleVec4 __attribute__((vector_size(16)));
-    const SpaceScaleVec4 draw_scale = {4.0f, 4.0f, 4.0f, 1.0f};
-    *reinterpret_cast<SpaceScaleVec4 *>(&STARFIGHTERDRAWSCALE) = draw_scale;
-    const SpaceScaleVec4 space_scale = {-141.0f, -121.0f, -1034.0f, 1.0f};
-    *reinterpret_cast<SpaceScaleVec4 *>(&space->draw_scale) = space_scale;
+    STARFIGHTERDRAWSCALE = {4.0f, 4.0f, 4.0f, 1.0f};
+    space->draw_scale = {-141.0f, -121.0f, -1034.0f, 1.0f};
     if (world->current_level == DOGFIGHTA_LDATA) {
         space->actions = NULL;
     } else {
         space->unknown_3370 = &Actions_AnakinA;
     }
-    if (space->reset_buffer_count != 0) {
-        memset(space->reset_buffer, 0, space->reset_buffer_count * 96);
-        space->reset_buffer_used = 0;
-    }
+    QuickBolt_Reset(&space->quick_bolts);
     space->unknown_337c = 4;
     space->current_action = NULL;
     space->unknown_3378 = 0;
@@ -440,9 +461,9 @@ static void ResetSpaceLevel(WORLDINFO_s *world, spacelevel_s *space) {
         fighter->parent = NULL;
         fighter->spline = NULL;
     }
-    for (spacelevel_large_record_s *record = space->large_records; record != space->large_records + 256; ++record) {
-        record->saved_value = record->reset_value;
-        record->reset_state = record->saved_state;
+    for (flightspline_s *spline = space->flight_splines; spline != space->flight_splines + 256; ++spline) {
+        spline->spawn_time = spline->initial_spawn_time;
+        spline->repeat_count = spline->initial_repeat_count;
     }
     SpaceRumbleTimer = NuRandFloat() * 10.0f + 3.0f;
 }
@@ -476,18 +497,18 @@ void ChrisAnakinCUpdate() {
 
         // The retail transform temporaries require a 16-byte-aligned stack.
         NUVEC *direction = &door->direction;
-        NUVEC_ALIGNED16 translation;
-        translation.x = direction->x * door->offset;
-        translation.y = direction->y * door->offset;
-        translation.z = direction->z * door->offset;
-        NUVEC_ALIGNED16 position;
-        NuVecMtxTransform(&position, &translation, &door->original_matrix);
-        memcpy(&door->matrix.m30, &position, sizeof(position));
+        NUVECVU0 translation;
+        translation.vec.x = direction->x * door->offset;
+        translation.vec.y = direction->y * door->offset;
+        translation.vec.z = direction->z * door->offset;
+        NUVECVU0 position;
+        NuVecMtxTransform(&position.vec, &translation.vec, &door->original_matrix);
+        memcpy(&door->matrix.m30, &position.vec, sizeof(position.vec));
         door->matrix.m33 = 1.0f;
         NuSpecialSetDrawMtx(&door->special, &door->matrix);
         if (door->has_secondary != 0) {
-            NuVecMtxTransform(&position, &translation, &door->original_secondary_matrix);
-            memcpy(&door->secondary_matrix.m30, &position, sizeof(position));
+            NuVecMtxTransform(&position.vec, &translation.vec, &door->original_secondary_matrix);
+            memcpy(&door->secondary_matrix.m30, &position.vec, sizeof(position.vec));
             door->secondary_matrix.m33 = 1.0f;
             NuSpecialSetDrawMtx(&door->secondary_special, &door->secondary_matrix);
         }
@@ -497,29 +518,30 @@ void ChrisAnakinCUpdate() {
 void ChrisAnakinCReset() {
     anakin_door_s *door = AnakinC;
     i32 count = 0;
-    for (anakin_door_setup_s *setup = DoorSetupList; count < 12; ++setup) {
-        if (setup->name == NULL)
-            break;
-        if ((NuSpecialFind(WORLD->current_gscn, &door->special, setup->name, 1)) && NuSpecialExistsFn(&door->special)) {
-            if (NuSpecialFind(WORLD->current_gscn, &door->secondary_special, setup->secondary_name, 1))
-                door->has_secondary = static_cast<i16>(NuSpecialExistsFn(&door->secondary_special));
+    for (anakin_door_setup_s *setup = DoorSetupList; setup->name != NULL && count < 12; ++setup) {
+        if (NuSpecialFind(WORLD->current_gscn, &door->special, setup->name, 1)) {
+            if (NuSpecialExistsFn(&door->special)) {
+                if (NuSpecialFind(WORLD->current_gscn, &door->secondary_special, setup->secondary_name, 1))
+                    door->has_secondary = static_cast<i16>(NuSpecialExistsFn(&door->secondary_special));
 
-            NuMtxSetIdentity(&door->original_matrix);
-            door->matrix = door->original_matrix = *NuSpecialGetMtx(&door->special);
-            if (door->has_secondary != 0) {
-                NuMtxSetIdentity(&door->original_secondary_matrix);
-                door->secondary_matrix = door->original_secondary_matrix = *NuSpecialGetMtx(&door->secondary_special);
+                NuMtxSetIdentity(&door->original_matrix);
+                door->matrix = door->original_matrix = *NuSpecialGetMtx(&door->special);
+                if (door->has_secondary != 0) {
+                    NuMtxSetIdentity(&door->original_secondary_matrix);
+                    door->secondary_matrix = door->original_secondary_matrix =
+                        *NuSpecialGetMtx(&door->secondary_special);
+                }
+                door->platform_id = static_cast<i16>(FindPlatInst(NuSpecialGetInstanceix(&door->special)));
+                door->active = 1;
+                door->flags = static_cast<u8>(setup->flags);
+                door->direction = setup->direction;
+                door->offset = setup->initial_offset;
+                door->speed = setup->speed;
+                door->minimum_offset = setup->minimum_offset;
+                door->unknown_134 = setup->unknown_20;
+                ++door;
+                ++count;
             }
-            door->platform_id = static_cast<i16>(FindPlatInst(NuSpecialGetInstanceix(&door->special)));
-            door->active = 1;
-            door->flags = static_cast<u8>(setup->flags);
-            door->direction = setup->direction;
-            door->offset = setup->initial_offset;
-            door->speed = setup->speed;
-            door->minimum_offset = setup->minimum_offset;
-            door->unknown_134 = setup->unknown_20;
-            ++door;
-            ++count;
         }
     }
     for (; count < 12; ++count, ++door)
@@ -550,11 +572,10 @@ void CalcSplinePoint(flightspline_s *spline, _vuv_s *result, float along) {
     const f32 scaled = (spline->point_count - 1) * along;
     i32 index = static_cast<i32>(scaled);
     const f32 fraction = scaled - index;
-    // Retail keeps both endpoints and the direction in one aligned stack array.
-    _vuv_s ends[3] __attribute__((aligned(16)));
-    _vuv_s &first = ends[0];
-    _vuv_s &last = ends[1];
-    NUVEC &direction = *reinterpret_cast<NUVEC *>(&ends[2]);
+    _vuv_s first;
+    _vuv_s last;
+    NUVEC4VU0 start_direction;
+    NUVEC4VU0 end_direction;
     _vuv_s *previous;
     if (!(index <= 0)) {
         // Retail retains the pre-clamp fraction and permits index == count;
@@ -563,16 +584,16 @@ void CalcSplinePoint(flightspline_s *spline, _vuv_s *result, float along) {
             index = spline->point_count;
         previous = &spline->points[index - 1];
     } else {
-        direction.x = spline->points[0].x - spline->points[1].x;
-        direction.y = spline->points[0].y - spline->points[1].y;
-        direction.z = spline->points[0].z - spline->points[1].z;
-        NuVecNorm(&direction, &direction);
-        direction.x *= 10.0f;
-        direction.y *= 10.0f;
-        direction.z *= 10.0f;
-        first.x = spline->points[0].x + direction.x;
-        first.y = spline->points[0].y + direction.y;
-        first.z = spline->points[0].z + direction.z;
+        start_direction.vec.x = spline->points[0].x - spline->points[1].x;
+        start_direction.vec.y = spline->points[0].y - spline->points[1].y;
+        start_direction.vec.z = spline->points[0].z - spline->points[1].z;
+        NuVecNorm(reinterpret_cast<NUVEC *>(&start_direction.vec), reinterpret_cast<NUVEC *>(&start_direction.vec));
+        start_direction.vec.x *= 10.0f;
+        start_direction.vec.y *= 10.0f;
+        start_direction.vec.z *= 10.0f;
+        first.x = spline->points[0].x + start_direction.vec.x;
+        first.y = spline->points[0].y + start_direction.vec.y;
+        first.z = spline->points[0].z + start_direction.vec.z;
         first.w = spline->points[0].w;
         previous = &first;
         index = 0;
@@ -583,17 +604,17 @@ void CalcSplinePoint(flightspline_s *spline, _vuv_s *result, float along) {
     _vuv_s *following;
     if (!(index < spline->point_count - 2)) {
         const i32 end = spline->point_count - 1;
-        direction.x = spline->points[end].x - spline->points[end - 1].x;
-        direction.y = spline->points[end].y - spline->points[end - 1].y;
-        direction.z = spline->points[end].z - spline->points[end - 1].z;
-        NuVecNorm(&direction, &direction);
-        direction.x *= 10.0f;
-        direction.y *= 10.0f;
-        direction.z *= 10.0f;
+        end_direction.vec.x = spline->points[end].x - spline->points[end - 1].x;
+        end_direction.vec.y = spline->points[end].y - spline->points[end - 1].y;
+        end_direction.vec.z = spline->points[end].z - spline->points[end - 1].z;
+        NuVecNorm(reinterpret_cast<NUVEC *>(&end_direction.vec), reinterpret_cast<NUVEC *>(&end_direction.vec));
+        end_direction.vec.x *= 10.0f;
+        end_direction.vec.y *= 10.0f;
+        end_direction.vec.z *= 10.0f;
         _vuv_s *end_point = &spline->points[spline->point_count - 1];
-        last.x = end_point->x + direction.x;
-        last.y = end_point->y + direction.y;
-        last.z = end_point->z + direction.z;
+        last.x = end_point->x + end_direction.vec.x;
+        last.y = end_point->y + end_direction.vec.y;
+        last.z = end_point->z + end_direction.vec.z;
         last.w = end_point->w;
         following = &last;
     } else {
@@ -619,8 +640,11 @@ void CalcSplinePoint(flightspline_s *spline, _vuv_s *result, float along) {
                 0.5f;
 }
 
-static void FlightSpline_Draw(flightspline_s *spline) {
-    _vuv_s points[512] __attribute__((aligned(16)));
+// Debug draw of a flight spline: the sampled curve, its roll axis at every
+// sample and the roll axis at every control point.
+static void FlightSpline_Draw(flightspline_s *spline, i32 line_colour, i32 up_colour, i32 down_colour,
+                              i32 control_colour) {
+    _vuv_s points[512];
     _vuv_s direction;
     _vuv_s axis;
     _vuv_s plus;
@@ -638,7 +662,7 @@ static void FlightSpline_Draw(flightspline_s *spline) {
     for (i32 i = 1; i < count; ++i) {
         _vuv_s *cur = &points[i];
         _vuv_s *prev = &points[i - 1];
-        DrawLine_Now(cur, prev, 0xffffff, 1);
+        DrawLine_Now(cur, prev, line_colour, 1);
         direction.x = cur->x - prev->x;
         direction.y = cur->y - prev->y;
         direction.z = cur->z - prev->z;
@@ -659,8 +683,8 @@ static void FlightSpline_Draw(flightspline_s *spline) {
         minus.x = cur->x - axis.x;
         minus.y = cur->y - axis.y;
         minus.z = cur->z - axis.z;
-        DrawLine_Now(&plus, cur, 0x800080, 1);
-        DrawLine_Now(cur, &minus, 0x808080, 1);
+        DrawLine_Now(&plus, cur, up_colour, 1);
+        DrawLine_Now(cur, &minus, down_colour, 1);
     }
     for (i32 i = 0; i < spline->point_count; ++i) {
         i32 from = static_cast<i32>(static_cast<f32>(i * count) / static_cast<f32>(spline->point_count - 1) - 0.5f);
@@ -698,14 +722,14 @@ static void FlightSpline_Draw(flightspline_s *spline) {
         minus.x = ctrl->x - axis.x;
         minus.y = ctrl->y - axis.y;
         minus.z = ctrl->z - axis.z;
-        DrawLine_Now(&plus, &minus, 0xff0000, 1);
+        DrawLine_Now(&plus, &minus, control_colour, 1);
     }
 }
 
 static void DrawStarFighter(starfighter_s *starfighter) {
-    NUMTX_ALIGNED16 matrices[2];
-    NUMTX &scaled_special_matrix = matrices[0];
-    NUMTX &scaled_model_matrix = matrices[1];
+    NUMTXVU0 matrices[2];
+    NUMTX &scaled_special_matrix = matrices[0].mtx;
+    NUMTX &scaled_model_matrix = matrices[1].mtx;
     if (starfighter->model_id >= 0) {
         const f32 scale = starfighter->scale;
         const i16 draw_flags = starfighter->draw_flags;
@@ -758,6 +782,12 @@ static void DrawSpaceLevel(spacelevel_s *space) {
     for (i32 i = 0; i < 8; ++i) {
         DrawSpaceGroup(&space->flight_groups[i]);
     }
+    if (debug_draw_flight_splines != 0) {
+        for (i32 i = 0; i < 256; ++i) {
+            if (space->flight_splines[i].point_count != 0)
+                FlightSpline_Draw(&space->flight_splines[i], 0xffffff, 0x800080, 0x808080, 0xff0000);
+        }
+    }
     for (i32 i = 0; i != 96; ++i) {
         if (space->queued_fighters[i].active != 0)
             DrawStarFighter(&space->queued_fighters[i]);
@@ -774,11 +804,11 @@ static void DrawSpaceLevel(spacelevel_s *space) {
 
 static i32 ProcessStarFighter(starfighter_s *fighter, quickboltinfo *info) {
 
-    NUVEC4_ALIGNED16 parent_position;
-    NUVEC4_ALIGNED16 direction;
+    NUVEC4VU0 parent_position;
+    NUVEC4VU0 direction;
 
-    NUVEC_ALIGNED16 local;
-    NUMTX_ALIGNED16 aim_matrix;
+    NUVEC local;
+    NUMTXVU0 aim_matrix;
     if (Player[0] != NULL && Player[0]->sock_position.distance > 435.0f)
         MissileDist = 2.0f;
     if (fighter->hit_count != 0) {
@@ -788,27 +818,27 @@ static i32 ProcessStarFighter(starfighter_s *fighter, quickboltinfo *info) {
             --fighter->health;
         --fighter->hit_count;
         if (fighter->health == 0) {
-            NUVEC_ALIGNED16 impulse;
+            NUVECVU0 impulse;
             fighter->death_timer =
                 (fighter->spline != NULL && static_cast<u32>(fighter->spline->id - 84) < 2) ? 1.0f : 2.0f;
             if (!(fighter->parent == NULL)) {
-                impulse.x = fighter->matrix.m30 - fighter->parent->matrix.m30;
-                impulse.y = fighter->matrix.m31 - fighter->parent->matrix.m31;
-                impulse.z = fighter->matrix.m32 - fighter->parent->matrix.m32;
+                impulse.vec.x = fighter->matrix.m30 - fighter->parent->matrix.m30;
+                impulse.vec.y = fighter->matrix.m31 - fighter->parent->matrix.m31;
+                impulse.vec.z = fighter->matrix.m32 - fighter->parent->matrix.m32;
                 fighter->parent->target = *reinterpret_cast<NUVEC4 *>(&fighter->matrix.m30);
             } else {
-                impulse = v010;
+                impulse.vec = v010;
             }
-            const f32 magnitude = NuVecMag(&impulse);
+            const f32 magnitude = NuVecMag(&impulse.vec);
             if (magnitude != 0.0f) {
                 const f32 scale = (qrand() * (11.0f / 65535.0f)) / magnitude;
-                impulse.x *= scale;
-                impulse.y *= scale;
-                impulse.z *= scale;
+                impulse.vec.x *= scale;
+                impulse.vec.y *= scale;
+                impulse.vec.z *= scale;
             }
-            fighter->velocity.x += impulse.x;
-            fighter->velocity.y += impulse.y;
-            fighter->velocity.z += impulse.z;
+            fighter->velocity.x += impulse.vec.x;
+            fighter->velocity.y += impulse.vec.y;
+            fighter->velocity.z += impulse.vec.z;
             fighter->death_rotate_x = qrand() * (65536.0f / 65535.0f) - 32768.0f;
             fighter->death_rotate_z = qrand() * (65536.0f / 65535.0f) - 32768.0f;
             if (fighter->spline == NULL || static_cast<u32>(fighter->spline->id - 84) > 1)
@@ -842,46 +872,47 @@ static i32 ProcessStarFighter(starfighter_s *fighter, quickboltinfo *info) {
                           reinterpret_cast<NUVEC *>(&fighter->parent_offset), &fighter->parent->matrix);
         fighter->shoot_timer -= FRAMETIME;
         if (fighter->shoot_timer <= 0.0f) {
-            parent_position.x = 0.0f;
-            parent_position.y = 0.0f;
-            parent_position.z = -10.0f;
-            parent_position.w = 1.0f;
-            NuVecMtxTransform(reinterpret_cast<NUVEC *>(&parent_position), reinterpret_cast<NUVEC *>(&parent_position),
-                              &fighter->matrix);
+            parent_position.vec.x = 0.0f;
+            parent_position.vec.y = 0.0f;
+            parent_position.vec.z = -10.0f;
+            parent_position.vec.w = 1.0f;
+            NuVecMtxTransform(reinterpret_cast<NUVEC *>(&parent_position.vec),
+                              reinterpret_cast<NUVEC *>(&parent_position.vec), &fighter->matrix);
             fighter->shoot_timer = 1.0f;
         }
         return 1;
     }
     if (fighter->spline == NULL)
         return 0;
-    direction.x = fighter->target_position.x - fighter->matrix.m30;
-    direction.y = fighter->target_position.y - fighter->matrix.m31;
-    direction.z = fighter->target_position.z - fighter->matrix.m32;
-    f32 distance_squared = direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;
+    direction.vec.x = fighter->target_position.x - fighter->matrix.m30;
+    direction.vec.y = fighter->target_position.y - fighter->matrix.m31;
+    direction.vec.z = fighter->target_position.z - fighter->matrix.m32;
+    f32 distance_squared =
+        direction.vec.x * direction.vec.x + direction.vec.y * direction.vec.y + direction.vec.z * direction.vec.z;
     if (fighter->death_timer >= 0.0f)
         fighter->death_timer -= FRAMETIME;
     bool finished = false;
-    auto fighter_spline = fighter->spline;
-    auto fighter_model_id = fighter->model_id;
     while (distance_squared < 25.0f) {
         fighter->spline_progress += 0.01f;
         if (fighter->spline_progress > 1.0f) {
+            // Past the end of the spline: the far distance ends the search.
             finished = true;
             fighter->spline_progress -= 1.0f;
             distance_squared = 1000000.0f;
-            break;
+        } else {
+            CalcSplinePoint(fighter->spline, reinterpret_cast<_vuv_s *>(&fighter->target_position),
+                            fighter->spline_progress);
+            if (fighter->model_id == -307) {
+                fighter->target_position.x += fighter->matrix.m10 * MissileDist;
+                fighter->target_position.y += fighter->matrix.m11 * MissileDist;
+                fighter->target_position.z += fighter->matrix.m12 * MissileDist;
+            }
+            direction.vec.x = fighter->target_position.x - fighter->matrix.m30;
+            direction.vec.y = fighter->target_position.y - fighter->matrix.m31;
+            direction.vec.z = fighter->target_position.z - fighter->matrix.m32;
+            distance_squared = direction.vec.x * direction.vec.x + direction.vec.y * direction.vec.y +
+                               direction.vec.z * direction.vec.z;
         }
-        CalcSplinePoint(fighter_spline, reinterpret_cast<_vuv_s *>(&fighter->target_position),
-                        fighter->spline_progress);
-        if (fighter_model_id == -307) {
-            fighter->target_position.x += fighter->matrix.m10 * MissileDist;
-            fighter->target_position.y += fighter->matrix.m11 * MissileDist;
-            fighter->target_position.z += fighter->matrix.m12 * MissileDist;
-        }
-        direction.x = fighter->target_position.x - fighter->matrix.m30;
-        direction.y = fighter->target_position.y - fighter->matrix.m31;
-        direction.z = fighter->target_position.z - fighter->matrix.m32;
-        distance_squared = direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;
     }
     const f32 camera_distance = (fighter->matrix.m30 - global_camera.mtx.m30) * global_camera.mtx.m20 +
                                 (fighter->matrix.m31 - global_camera.mtx.m31) * global_camera.mtx.m21 +
@@ -913,18 +944,18 @@ static i32 ProcessStarFighter(starfighter_s *fighter, quickboltinfo *info) {
         const f32 distance = NuFsqrt(distance_squared);
         if (distance != 0.0f) {
             const f32 speed = fighter->speed / distance;
-            fighter->velocity.x = direction.x * speed;
-            fighter->velocity.y = direction.y * speed;
-            fighter->velocity.z = direction.z * speed;
-            direction.x = direction.x * speed * FRAMETIME;
-            direction.y = direction.y * speed * FRAMETIME;
-            direction.z = direction.z * speed * FRAMETIME;
-            fighter->matrix.m32 += direction.z;
-            fighter->matrix.m30 += direction.x;
-            fighter->matrix.m31 += direction.y;
-            StarFighterAlign(fighter, reinterpret_cast<_vuv_s *>(&direction), distance / 5.0f,
+            fighter->velocity.x = direction.vec.x * speed;
+            fighter->velocity.y = direction.vec.y * speed;
+            fighter->velocity.z = direction.vec.z * speed;
+            direction.vec.x = direction.vec.x * speed * FRAMETIME;
+            direction.vec.y = direction.vec.y * speed * FRAMETIME;
+            direction.vec.z = direction.vec.z * speed * FRAMETIME;
+            fighter->matrix.m32 += direction.vec.z;
+            fighter->matrix.m30 += direction.vec.x;
+            fighter->matrix.m31 += direction.vec.y;
+            StarFighterAlign(fighter, reinterpret_cast<_vuv_s *>(&direction.vec), distance / 5.0f,
                              fighter->death_timer > 0.0f);
-            fighter->movement = direction;
+            fighter->movement = direction.vec;
         }
     }
     fighter->matrix.m33 = 1.0f;
@@ -944,12 +975,12 @@ static i32 ProcessStarFighter(starfighter_s *fighter, quickboltinfo *info) {
             return 1;
         const i32 target_id = fighter->spline->field_0x51c;
         if (target_id == -1) {
-            fighter->target = NULL;
             fighter->target_id = -1;
+            fighter->target = NULL;
             return 1;
         } else if (target_id == -2) {
-            fighter->target_id = -2;
             fighter->target_ready = 1;
+            fighter->target_id = -2;
             fighter->target = NULL;
         } else if (target_id == -3) {
             fighter->target_ready = 1;
@@ -979,7 +1010,7 @@ static i32 ProcessStarFighter(starfighter_s *fighter, quickboltinfo *info) {
     if (info == NULL)
         return 1;
     {
-        NUVEC_ALIGNED16 offset;
+        NUVEC offset;
         NUVEC *target_position, *target_velocity;
         switch (fighter->target_id) {
             case -1:
@@ -997,7 +1028,7 @@ static i32 ProcessStarFighter(starfighter_s *fighter, quickboltinfo *info) {
                 break;
             }
             case -3:
-                aim_matrix = fighter->matrix;
+                aim_matrix.mtx = fighter->matrix;
                 goto fire;
             default:
                 if (fighter->target == NULL || fighter->target->active == 0)
@@ -1056,36 +1087,38 @@ static i32 ProcessStarFighter(starfighter_s *fighter, quickboltinfo *info) {
             offset.y += local.y;
             offset.z += local.z;
         }
-        aim_matrix = fighter->matrix;
-        NuVecInvMtxRotate(&local, &offset, &aim_matrix);
+        aim_matrix.mtx = fighter->matrix;
+        NuVecInvMtxRotate(&local, &offset, &aim_matrix.mtx);
         const i16 yaw = static_cast<i16>(NuAtan2D(local.x, local.z));
         NuVecRotateY(&local, &local, -yaw);
         const i16 pitch = static_cast<i16>(NuAtan2D(local.y, local.z));
-        NuMtxPreRotateY(&aim_matrix, yaw);
-        NuMtxPreRotateX(&aim_matrix, -pitch);
+        NuMtxPreRotateY(&aim_matrix.mtx, yaw);
+        NuMtxPreRotateX(&aim_matrix.mtx, -pitch);
     }
 fire: {
-    const NUVEC velocity = {aim_matrix.m00 * 0.0f + aim_matrix.m10 * 0.0f + aim_matrix.m20 * 75.0f,
-                            aim_matrix.m01 * 0.0f + aim_matrix.m11 * 0.0f + aim_matrix.m21 * 75.0f,
-                            aim_matrix.m02 * 0.0f + aim_matrix.m12 * 0.0f + aim_matrix.m22 * 75.0f};
-    if (fighter->missile_count != 0 && static_cast<u32>(fighter->spline->id - 84) > 1 && NuRandFloat() < 0.2f) {
-        spacelevel_s *space = WORLD->space_level;
-        for (i32 i = 0; g_lowEndLevelBehaviour == 0 && i != 96; ++i) {
-            if (space->queued_fighters[i].active == 0) {
-                starfighter_s *missile = &space->queued_fighters[i];
-                --fighter->missile_count;
-                *missile = *fighter;
-                missile->model_id = -307;
-                missile->speed += 10.0f;
-                missile->matrix.m31 += missile->matrix.m11 * MissileDist;
-                missile->matrix.m30 += missile->matrix.m10 * MissileDist;
-                missile->matrix.m32 += missile->matrix.m12 * MissileDist;
-                const f32 dx = missile->matrix.m30 - global_camera.mtx.m30;
-                const f32 dy = missile->matrix.m31 - global_camera.mtx.m31;
-                const f32 dz = missile->matrix.m32 - global_camera.mtx.m32;
-                if (dx * dx + dy * dy + dz * dz < 40000.0f)
-                    PlaySfx("Ep3_1_ProtoXWingMissile", reinterpret_cast<NUVEC *>(&missile->matrix.m30));
-                break;
+    const NUVEC velocity = {aim_matrix.mtx.m00 * 0.0f + aim_matrix.mtx.m10 * 0.0f + aim_matrix.mtx.m20 * 75.0f,
+                            aim_matrix.mtx.m01 * 0.0f + aim_matrix.mtx.m11 * 0.0f + aim_matrix.mtx.m21 * 75.0f,
+                            aim_matrix.mtx.m02 * 0.0f + aim_matrix.mtx.m12 * 0.0f + aim_matrix.mtx.m22 * 75.0f};
+    if (fighter->missile_count != 0) {
+        if (static_cast<u32>(fighter->spline->id - 84) > 1 && NuRandFloat() < 0.2f) {
+            spacelevel_s *space = WORLD->space_level;
+            for (i32 i = 0; g_lowEndLevelBehaviour == 0 && i != 96; ++i) {
+                if (space->queued_fighters[i].active == 0) {
+                    starfighter_s *missile = &space->queued_fighters[i];
+                    --fighter->missile_count;
+                    *missile = *fighter;
+                    missile->model_id = -307;
+                    missile->speed += 10.0f;
+                    missile->matrix.m31 += missile->matrix.m11 * MissileDist;
+                    missile->matrix.m30 += missile->matrix.m10 * MissileDist;
+                    missile->matrix.m32 += missile->matrix.m12 * MissileDist;
+                    const f32 dx = missile->matrix.m30 - global_camera.mtx.m30;
+                    const f32 dy = missile->matrix.m31 - global_camera.mtx.m31;
+                    const f32 dz = missile->matrix.m32 - global_camera.mtx.m32;
+                    if (dx * dx + dy * dy + dz * dz < 40000.0f)
+                        PlaySfx("Ep3_1_ProtoXWingMissile", reinterpret_cast<NUVEC *>(&missile->matrix.m30));
+                    break;
+                }
             }
         }
     }
@@ -1107,25 +1140,25 @@ fire: {
 found:
     info->used = slot - info->bolts;
     memset(slot, 0, sizeof(*slot));
-    const f32 dx = aim_matrix.m30 - global_camera.mtx.m30;
-    const f32 dy = aim_matrix.m31 - global_camera.mtx.m31;
-    const f32 dz = aim_matrix.m32 - global_camera.mtx.m32;
+    const f32 dx = aim_matrix.mtx.m30 - global_camera.mtx.m30;
+    const f32 dy = aim_matrix.mtx.m31 - global_camera.mtx.m31;
+    const f32 dz = aim_matrix.mtx.m32 - global_camera.mtx.m32;
     if (dx * dx + dy * dy + dz * dz < 40000.0f) {
         switch (model_id) {
             case -299:
-                PlaySfx("Dog_TriFighterGuns", reinterpret_cast<NUVEC *>(&aim_matrix.m30));
+                PlaySfx("Dog_TriFighterGuns", reinterpret_cast<NUVEC *>(&aim_matrix.mtx.m30));
                 break;
             case -300:
-                PlaySfx("Dog_CloneARC170Gun", reinterpret_cast<NUVEC *>(&aim_matrix.m30));
+                PlaySfx("Dog_CloneARC170Gun", reinterpret_cast<NUVEC *>(&aim_matrix.mtx.m30));
                 break;
             case -298:
             case -297:
-                PlaySfx("Dog_DroidFighterBlast", reinterpret_cast<NUVEC *>(&aim_matrix.m30));
+                PlaySfx("Dog_DroidFighterBlast", reinterpret_cast<NUVEC *>(&aim_matrix.mtx.m30));
                 break;
         }
     }
     slot->duration = 2.5f;
-    slot->matrix = aim_matrix;
+    slot->matrix = aim_matrix.mtx;
     NuMtxPreRotateX(&slot->matrix, 16384);
     slot->type = type;
     slot->velocity.x = velocity.x;
@@ -1172,15 +1205,15 @@ void FlightSpline_Init(WORLDINFO_s *world, flightspline_s *splines, i32 capacity
     for (i32 i = 0; i < count; ++i) {
         flightspline_s *spline = &splines[i];
         spline->point_count = EdFileReadInt();
-        spline->field_0x408 = EdFileReadFloat();
+        spline->initial_spawn_time = EdFileReadFloat();
         spline->id = EdFileReadInt();
         spline->unknown_528 = 1;
         if (version > 1) {
-            spline->field_0x40c = EdFileReadFloat();
-            spline->field_0x514 = EdFileReadInt();
+            spline->repeat_interval = EdFileReadFloat();
+            spline->initial_repeat_count = EdFileReadInt();
         } else {
-            spline->field_0x40c = 0.0f;
-            spline->field_0x514 = 0;
+            spline->repeat_interval = 0.0f;
+            spline->initial_repeat_count = 0;
         }
         if (version > 2) {
             spline->field_0x51c = EdFileReadInt();
@@ -1257,14 +1290,12 @@ void ChrisAfterBurnerCam(nuvec_s *, nuvec_s *camera) {
 }
 
 void ChrisRadialCam(nuvec_s *position, nuvec_s *target) {
-    // The original keeps both deltas and the new target at 16-byte aligned stack addresses.
     const f32 position_y = position->y;
-    NUVEC new_target __attribute__((aligned(16)));
+    NUVEC new_target;
     new_target.y = target->y;
-    NUVEC position_delta
-        __attribute__((aligned(16))) = {position->x - RadialMoveCentre.x, 0.0f, position->z - RadialMoveCentre.z};
+    NUVEC position_delta = {position->x - RadialMoveCentre.x, 0.0f, position->z - RadialMoveCentre.z};
     const f32 position_radius = NuVecMag(&position_delta);
-    NUVEC origin_delta __attribute__((aligned(16))) = {0.0f - RadialMoveCentre.x, 0.0f, 0.0f - RadialMoveCentre.z};
+    NUVEC origin_delta = {0.0f - RadialMoveCentre.x, 0.0f, 0.0f - RadialMoveCentre.z};
     const f32 origin_radius = NuVecMag(&origin_delta);
     RadialPlayerRadius[0] = origin_radius;
 
@@ -1314,16 +1345,16 @@ void SpaceResetAudioPoint() {
 }
 
 void SpaceRumbleProcess() {
-    NUVEC_ALIGNED16 origin;
+    NUVECVU0 origin;
     if (Player[0] != NULL && Player[0]->apiobj.player_controlled) {
-        origin = Player[0]->apiobj.position;
+        origin.vec = Player[0]->apiobj.position;
     } else if (Player[1] != NULL) {
-        origin = Player[1]->apiobj.position;
+        origin.vec = Player[1]->apiobj.position;
     }
 
-    NUMTX_ALIGNED16 matrix;
-    NuMtxSetRotationY(&matrix, 0x2000);
-    NuMtxRotateZ(&matrix, 0x2000);
+    NUMTXVU0 matrix;
+    NuMtxSetRotationY(&matrix.mtx, 0x2000);
+    NuMtxRotateZ(&matrix.mtx, 0x2000);
 
     NUVEC4 ray;
     ray.w = 1.0f;
@@ -1368,9 +1399,9 @@ void SpaceRumbleProcess() {
                 break;
         }
         if (i > 5) {
-            NuVec4MtxTransformVU0(&ray, &ray, &matrix);
+            NuVec4MtxTransformVU0(&ray, &ray, &matrix.mtx);
         }
-        if (GameRayCast(&origin, reinterpret_cast<NUVEC *>(&ray), 0.5f, 0) != 0) {
+        if (GameRayCast(&origin.vec, reinterpret_cast<NUVEC *>(&ray), 0.5f, 0) != 0) {
             ray.x = NuFsqrt(ray.x * ray.x + ray.y * ray.y + ray.z * ray.z);
             if (ray.x < nearest) {
                 nearest = ray.x;
@@ -1394,9 +1425,9 @@ void SpaceRumbleProcess() {
 }
 
 static void ProcessSpaceLevel(spacelevel_s *space) {
-    NUVEC4_ALIGNED16 formation_start, formation_target;
-    NUVEC4_ALIGNED16 passing_start, passing_target;
-    NUVEC4_ALIGNED16 direction;
+    NUVEC4VU0 formation_start, formation_target;
+    NUVEC4VU0 passing_start, passing_target;
+    NUVEC4VU0 direction;
     space->door_elapsed = space->door_countdown;
     space->door_countdown += FRAMETIME * space->normalized_speed;
     space->door_time += FRAMETIME;
@@ -1411,32 +1442,33 @@ static void ProcessSpaceLevel(spacelevel_s *space) {
                 space->current_action = space->actions;
             }
             if (space->unknown_337c == 1) {
-                formation_start = {0.0f, 0.0f, 300.0f, 1.0f};
-                *reinterpret_cast<NUVEC *>(&formation_target) = *reinterpret_cast<NUVEC *>(&GameCam->render_mtx.m30);
-                NuVecMtxTransform(reinterpret_cast<NUVEC *>(&formation_start),
-                                  reinterpret_cast<NUVEC *>(&formation_start), &GameCam->render_mtx);
-                MakeWingFormation(reinterpret_cast<_vuv_s *>(&formation_start),
-                                  reinterpret_cast<_vuv_s *>(&formation_target), space->current_action->value, 1);
-                space->unknown_337c = 4;
-            } else if (space->unknown_337c == 2) {
-                passing_start = {-10.0f, -5.0f, -10.0f, 1.0f};
-                NuVecRotateZ(reinterpret_cast<NUVEC *>(&passing_start), reinterpret_cast<NUVEC *>(&passing_start),
-                             qrand());
-                NuVecMtxTransform(reinterpret_cast<NUVEC *>(&passing_start), reinterpret_cast<NUVEC *>(&passing_start),
-                                  &GameCam->render_mtx);
-                passing_target = {0.0f, 0.0f, 400.0f, 1.0f};
-                NuVecMtxTransform(reinterpret_cast<NUVEC *>(&passing_target),
-                                  reinterpret_cast<NUVEC *>(&passing_target), &GameCam->render_mtx);
-                MakeWingFormation(reinterpret_cast<_vuv_s *>(&passing_start),
-                                  reinterpret_cast<_vuv_s *>(&passing_target), space->current_action->value, 0);
+                formation_start.vec = {0.0f, 0.0f, 300.0f, 1.0f};
+                *reinterpret_cast<NUVEC *>(&formation_target.vec) =
+                    *reinterpret_cast<NUVEC *>(&GameCam->render_mtx.m30);
+                NuVecMtxTransform(reinterpret_cast<NUVEC *>(&formation_start.vec),
+                                  reinterpret_cast<NUVEC *>(&formation_start.vec), &GameCam->render_mtx);
+                MakeWingFormation(reinterpret_cast<_vuv_s *>(&formation_start.vec),
+                                  reinterpret_cast<_vuv_s *>(&formation_target.vec), space->current_action->value, 1);
                 space->unknown_337c = 4;
             } else if (space->unknown_337c == 0) {
                 space->action_timer = space->current_action->value;
+            } else if (space->unknown_337c == 2) {
+                passing_start.vec = {-10.0f, -5.0f, -10.0f, 1.0f};
+                NuVecRotateZ(reinterpret_cast<NUVEC *>(&passing_start.vec),
+                             reinterpret_cast<NUVEC *>(&passing_start.vec), qrand());
+                NuVecMtxTransform(reinterpret_cast<NUVEC *>(&passing_start.vec),
+                                  reinterpret_cast<NUVEC *>(&passing_start.vec), &GameCam->render_mtx);
+                passing_target.vec = {0.0f, 0.0f, 400.0f, 1.0f};
+                NuVecMtxTransform(reinterpret_cast<NUVEC *>(&passing_target.vec),
+                                  reinterpret_cast<NUVEC *>(&passing_target.vec), &GameCam->render_mtx);
+                MakeWingFormation(reinterpret_cast<_vuv_s *>(&passing_start.vec),
+                                  reinterpret_cast<_vuv_s *>(&passing_target.vec), space->current_action->value, 0);
+                space->unknown_337c = 4;
             }
         }
         if (space->unknown_337c == 0) {
             space->action_timer -= FRAMETIME;
-            if (!(space->action_timer > 0.0f))
+            if (space->action_timer <= 0.0f)
                 space->unknown_337c = 4;
         }
     }
@@ -1553,10 +1585,10 @@ static void ProcessSpaceLevel(spacelevel_s *space) {
                 fighter->spawn_time = spline->spawn_time;
                 NuMtxSetIdentity(&fighter->matrix);
                 *reinterpret_cast<_vuv_s *>(&fighter->matrix.m30) = spline->points[0];
-                direction.x = spline->points[1].x - spline->points[0].x;
-                direction.y = spline->points[1].y - spline->points[0].y;
-                direction.z = spline->points[1].z - spline->points[0].z;
-                StarFighterAlign(fighter, reinterpret_cast<_vuv_s *>(&direction), 1.0f, 0);
+                direction.vec.x = spline->points[1].x - spline->points[0].x;
+                direction.vec.y = spline->points[1].y - spline->points[0].y;
+                direction.vec.z = spline->points[1].z - spline->points[0].z;
+                StarFighterAlign(fighter, reinterpret_cast<_vuv_s *>(&direction.vec), 1.0f, 0);
                 fighter->velocity.x = 0.0f;
                 fighter->velocity.y = 0.0f;
                 fighter->velocity.z = 0.0f;
@@ -1602,16 +1634,16 @@ static void ProcessSpaceLevel(spacelevel_s *space) {
                     fighter->scale = 2.0f;
             }
         }
-        if (spline->field_0x40c == 0.0f)
+        if (spline->repeat_interval == 0.0f)
             spline->spawn_time = -1.0f;
         else {
-            if (spline->field_0x514 != 0) {
+            if (spline->initial_repeat_count != 0) {
                 if (--spline->repeat_count == 0) {
                     spline->spawn_time = -1.0f;
                     continue;
                 }
             }
-            spline->spawn_time += spline->field_0x40c;
+            spline->spawn_time += spline->repeat_interval;
         }
     }
     for (i32 i = 0; i != 96; ++i) {
@@ -1652,18 +1684,10 @@ void ProcessCurrentSpeed(WORLDINFO_s *world, speedup_s *speedup) {
     }
 
     f32 target_speed = space->value_one_a;
-    if (static_cast<u16>(GameCam->sock_position.next_segment - 120) <= 30) {
-        if (static_cast<i8>(LevBlowUp[0]->state_flags) < 0) {
-            target_speed *= 0.25f;
-        } else if (static_cast<i8>(LevBlowUp[1]->state_flags) < 0) {
-            target_speed *= 0.25f;
-        } else if (static_cast<i8>(LevBlowUp[2]->state_flags) < 0) {
-            target_speed *= 0.25f;
-        } else if (static_cast<i8>(LevBlowUp[3]->state_flags) < 0) {
-            target_speed *= 0.25f;
-        } else if (static_cast<i8>(LevBlowUp[4]->state_flags) < 0) {
-            target_speed *= 0.25f;
-        }
+    if (static_cast<u16>(GameCam->sock_position.next_segment - 120) <= 30 &&
+        (LevBlowUp[0]->state_activated || LevBlowUp[1]->state_activated || LevBlowUp[2]->state_activated ||
+         LevBlowUp[3]->state_activated || LevBlowUp[4]->state_activated)) {
+        target_speed *= 0.25f;
     }
 
     if (target_speed > space->value_one_b) {
@@ -1711,8 +1735,7 @@ void ChrisAnakinBInit() {
     NuSpecialList(WORLD->current_gscn);
     nuhspecial_s centre;
     if (NuSpecialFind(WORLD->current_gscn, &centre, "Centre", 1) != 0 && NuSpecialExistsFn(&centre) != 0) {
-        nuvec_s *position = NuSpecialGetPos(&centre);
-        memcpy(&RadialMoveCentre, position, sizeof(NUVEC));
+        *reinterpret_cast<NUVEC *>(&RadialMoveCentre) = *NuSpecialGetPos(&centre);
     }
 }
 
@@ -1781,7 +1804,7 @@ void ChrisAllocLevelStuff(WORLDINFO_s *world) {
         if (world->current_level == DOGFIGHTA_LDATA && world->sock_sys->sock[0].current_speed != 0.0f) {
             world->space_level->normalized_speed = world->sock_sys->sock[0].current_speed / 11.0f;
         }
-        world->space_level->unknown_62ef0 = 0;
+        world->space_level->coin_history_count = 0;
     } else if (world->current_level == PODRACEA_LDATA || world->current_level == PODRACEB_LDATA ||
                world->current_level == PODRACEC_LDATA) {
         world->podrace = GameBufferAlloc(&world->giz_buffer, &world->unknown_0108, sizeof(PODRACE_s));
@@ -1795,19 +1818,19 @@ void ChrisDogFightAInit(WORLDINFO_s *world) {
     ResetSpaceLevel(world, world->space_level);
 
     for (i32 i = 0; i < 256; ++i) {
-        *reinterpret_cast<i32 *>(&world->space_level->large_records[i].unknown_000[0x400]) = 0;
+        world->space_level->flight_splines[i].point_count = 0;
     }
 
     if (world->current_level == DOGFIGHTA_LDATA) {
-        FlightSpline_Init(world, reinterpret_cast<flightspline_s *>(world->space_level->large_records), 256);
+        FlightSpline_Init(world, world->space_level->flight_splines, 256);
     }
 
     spacelevel_s *current_space = WORLD->space_level;
-    spacelevel_large_record_s *record = current_space->large_records;
-    spacelevel_large_record_s *end = &current_space->large_records[256];
-    for (; record != end; ++record) {
-        record->saved_value = record->reset_value;
-        record->reset_state = record->saved_state;
+    flightspline_s *spline = current_space->flight_splines;
+    flightspline_s *end = &current_space->flight_splines[256];
+    for (; spline != end; ++spline) {
+        spline->spawn_time = spline->initial_spawn_time;
+        spline->repeat_count = spline->initial_repeat_count;
     }
 
     LevBlowUp[0] = GizmoBlowUp_FindByName(world, "Shoot_a11");
@@ -1833,22 +1856,19 @@ void ChrisUnallocLevelStuff(WORLDINFO_s *world) {
 
 i32 ShipDropCoins(starfighter_s *fighter) {
     spacelevel_s *space = WORLD->space_level;
-    // Formation ships have no spline identity to record. The retail lookup
-    // dereferences that null pointer; do not create an invalid history entry.
-    if (fighter->spline == NULL || space->coin_history_count > 256)
-        return 0;
-    i32 index = 0;
-    if (space->coin_history_count > 0) {
-        for (; index < space->coin_history_count; ++index) {
-            if (space->coin_history[index].spline_id == fighter->spline->id &&
-                fighter->spawn_time == space->coin_history[index].spawn_time)
-                return 0;
-        }
-        if (index > 255)
+    // ORIG_BUG: formation ships have no spline, and retail dereferences it anyway.
+    const i32 spline_id = fighter->spline->id;
+    i32 index;
+    for (index = 0; index < space->coin_history_count; ++index) {
+        if (space->coin_history[index].spline_id == spline_id &&
+            space->coin_history[index].spawn_time == fighter->spawn_time)
             return 0;
     }
-    space->coin_history[index].spline_id = fighter->spline->id;
-    WORLD->space_level->coin_history[index].spawn_time = fighter->spawn_time;
+    if (index > 255)
+        return 0;
+    const f32 spawn_time = fighter->spawn_time;
+    space->coin_history[index].spline_id = spline_id;
+    WORLD->space_level->coin_history[index].spawn_time = spawn_time;
     ++WORLD->space_level->coin_history_count;
     return 1;
 }
@@ -1862,7 +1882,10 @@ static i32 CollideBoltStarFighter(BOLT_s *bolt, starfighter_s *fighter, _vuv_s *
     const f32 dz = position->z - fighter->matrix.m32;
     const f32 a = vx * vx + vy * vy + vz * vz;
     const f32 c = dx * dx + dy * dy + dz * dz - 2.0f;
-    if (a > 0.0f) {
+    if (!(a > 0.0f)) {
+        if (c > 0.0f)
+            return 0;
+    } else {
         const f32 b = 2.0f * (dx * vx + dy * vy + dz * vz);
         const f32 discriminant = b * b - 4.0f * a * c;
         if (!(discriminant >= 0.0f))
@@ -1878,9 +1901,6 @@ static i32 CollideBoltStarFighter(BOLT_s *bolt, starfighter_s *fighter, _vuv_s *
         position->x += vx * time;
         position->y += vy * time;
         position->z += vz * time;
-    } else {
-        if (c > 0.0f)
-            return 0;
     }
     if (fighter->spline == NULL || static_cast<u32>(fighter->spline->id - 84) > 1) {
         BoltSys->debris(bolt, reinterpret_cast<NUVEC *>(position), 0, reinterpret_cast<NUVEC *>(&fighter->velocity), 0);
@@ -1913,11 +1933,11 @@ static i32 CollideBoltStarFighter(BOLT_s *bolt, starfighter_s *fighter, _vuv_s *
 i32 ChrisExtraBoltCollision(BOLT_s *bolt, nuvec_s *points) {
     if (WORLD->has_level_specific_data != 0 && WORLD->space_level != NULL && (bolt->flags & 3) != 0) {
         spacelevel_s *space = WORLD->space_level;
-        // Only the xyz parts of these aligned vectors are filled; the collision test ignores w.
-        NUVEC4_ALIGNED16 velocity;
-        NUVEC4_ALIGNED16 position;
-        *reinterpret_cast<NUVEC *>(&position) = points[1];
-        *reinterpret_cast<NUVEC *>(&velocity) = bolt->velocity;
+        // Only the xyz parts of these quadwords are filled; the collision test ignores w.
+        NUVECVU0 velocity;
+        NUVECVU0 position;
+        position.vec = points[1];
+        velocity.vec = bolt->velocity;
         for (i32 i = 0; i < 8; ++i) {
             if (space->flight_groups[i].active == 0)
                 continue;
@@ -1940,4 +1960,3 @@ i32 ChrisExtraBoltCollision(BOLT_s *bolt, nuvec_s *points) {
     }
     return 0;
 }
-

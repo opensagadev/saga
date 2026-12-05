@@ -1,9 +1,6 @@
 // Original translation unit reconstructed from the reference address map.
 // Functions are defined in original address order.
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/numath/nuvec.h"
 #include "legoapi/core/config/cheat.h"
@@ -54,6 +51,46 @@ extern "C" ripple_set_s *ripples;
 
 extern "C" i16 id_LANDSPEEDER;
 
+i32 FalconDebKey[2] = {-1, -1};
+
+// Original 400-pointer table at 0x61e860: 147 named effects, then empty slots.
+char *debris_name[400] = {
+    "BULLET_SPARK",   "SABER_RED",     "SABER_GREEN",   "SABER_BLUE",    "SABER_PURPLE",   "EXPLD_1A",
+    "JS_THRUST",      "S1_THRUST",     "COIN_BLUE",     "COIN_GOLD",     "COIN_SILVER",    "R2D2THRUSTER",
+    "R2Q5THRUSTER",   "SPLASH",        "RIPPLE",        "HEART",         "HEART_BIG",      "EXPLOSION",
+    "MINI_01",        "MINI_02",       "MINI_03",       "TER_SPARK",     "TER_SPARK2",     "EXPOL_02",
+    "SPEEDERDUST",    "POD_DUST",      "CAVE_DUST",     "JANGOTHRUSTER", "EXPLO_DROID",    "EXPLO_NAB",
+    "NAB_SMOKE",      "NAB_BOOST",     "MIKESMOKE",     "EXPLO_05",      "EXPLO_06",       "EXPLO_07",
+    "EXPLO_11",       "MIKESTALL",     "TRAINING_01",   "TAG_BLUE",      "TAG_GREEN",      "ZIP_TARGET",
+    "DOOKU_BALL",     "WALKER_01",     "WALKER_02",     "ENG_BLOW",      "DogImpact",      "DogEngine",
+    "DogSmoke",       "DogTrail",      "YODA_HOVER_01", "K_Bolt",        "DUK_P2",         "PodHaze",
+    "PodDust10",      "rock_pop1",     "BlueTrail",     "PurpleTrail",   "LavaDie",        "ComboRed",
+    "ComboGreen",     "ComboBlue",     "ComboPurple",   "REPAIR",        "SABER_RED1",     "SABER_GREEN1",
+    "SABER_BLUE1",    "SABER_PURPLE1", "XWING_1",       "MOUSE_POP",     "PHOTON",         "PHOTON_EXPLO",
+    "PHOTON_EXPLO_S", "EXPLO_ORAN_2A", "EXPLO_ORAN_2B", "EXPLO_ORAN_2C", "BUILD_IT1",      "BUILD_IT2",
+    "BUILD_IT3",      "BUILD_IT4",     "BUILD_IT5",     "BUILD_IT6",     "DRAG_POP_1",     "DRAG_POP_2",
+    "DRAG_POP_4",     "GenoGun",       "SNOW_SPEEDER1", "LEVER_SPARK",   "ZAPPER_1",       "V_BOLT_RED",
+    "V_BOLT_GREEN",   "CHAR_SMOKE1",   "CHAR_SMOKE2",   "POWER_P_1",     "POWER_P_2",      "POWER_P_3",
+    "TIE_HIT1",       "BRICK_01",      "BRICK_02",      "BRICK_03",      "BUMP_01",        "BUMP_02",
+    "LAND_S_DUST1",   "LAND_S_DUST2",  "LAND_S_THRUST", "LAND_S_HAZE",   "EXPLO_06",       "EXPLO_06b",
+    "BUMP_03",        "FORCE_BLUE",    "FORCE_RED",     "SCAN3",         "REPULSOR",       "WEE_POP",
+    "EXIT_FIRE_1",    "EXIT_FIRE_2",   "EWOK_POP1",     "EXPLO_02",      "ATAT_POP_1",     "ATAT_POP_2",
+    "ATAT_POP_3",     "FIRE_1",        "RAIN_1",        "CHAR_BUBBLE",   "CHAR_GHOST",     "DEATH_1",
+    "DEATH_2",        "BOULDER_2",     "DISH_1",        "DISH_2",        "SNOW_POP_1",     "SNOW_POP_2",
+    "TREE_POP_1",     "TREE_POP_4",    "SPEEDER_HIT",   "FALCONGLOW",    "FALCONTHRUSTER", "SPEED_SPARK",
+    "PUNCH_1",        "PUNCH_2",       "GUNSHIP_01",    "GUNSHIP_02",    "SandBlast",      "BULLET1",
+    "BULLET2",        "BULLET_HIT",    "POD_SPARK",
+};
+
+char *partdebris_name[64] = {
+    "TRAINING_P",   "PART_MOUSE", "PART_BLACK_3", "DRAG_PART_1", "SMALL_PART_2", "RAT_PART",
+    "BOULDER_PART", "POPCORN",    "PART_THROW",   "ENG_POP",     "DOOKU_PART",   "MAUL_P_1",
+    "MAUL_P_2",     "MAUL_P_3",   "SPEAR_HIT",    "RED_BRICK",   "POD_ROCK",
+};
+
+ripple_set_s *ripples = NULL;
+i32 ripplemtl;
+
 
 void DebrisKillPlayers() {
     DebrisPreCheckCollisions(&GameCam->pos, 50.0f);
@@ -61,8 +98,8 @@ void DebrisKillPlayers() {
     for (i32 player_index = 0; player_index < 8; ++player_index) {
         GameObject_s *player = Player[player_index];
         if (player != NULL && (player->apiobj.flags_high & 0x10) != 0 && player->apiobj.field_0x287 == 0 &&
-            player->field_0x1024 <= 0.0f && !(player->spawn_protection_timer > 0.0f) &&
-            (player->field_0xefe & 0x40) == 0 && CannotKill(player) == 0 && Player_HasInvincibility(player) == 0 &&
+            player->field_0x1024 <= 0.0f && !(player->spawn_protection_timer > 0.0f) && !player->invulnerable &&
+            CannotKill(player) == 0 && Player_HasInvincibility(player) == 0 &&
             (player->apiobj.character_data->game_character->flags_090 & 0x04008000) == 0) {
             if (DebrisCollisionCheckScaleY(&player->apiobj.collision_position, player->apiobj.collision_radius,
                                            player->collision_y_scale) != -1) {
@@ -98,14 +135,14 @@ void AddSurfaceDebris(GameObject_s *object) {
     f32 run_speed;
     if (object->id == id_LANDSPEEDER) {
         speed = object->apiobj.horizontal_velocity_magnitude;
-        run_speed = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->run_speed;
+        run_speed = object->apiobj.character_data->game_character->run_speed;
         effect = 102;
         rate = 20.0f;
         minimum_rate = 0.0f;
         height = 0.0f;
     } else if (WORLD->area != NULL && WORLD->area == HOTHBATTLE_ADATA) {
         speed = object->apiobj.horizontal_velocity_magnitude;
-        run_speed = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->run_speed;
+        run_speed = object->apiobj.character_data->game_character->run_speed;
         effect = 86;
         rate = 100.0f;
         minimum_rate = 10.0f;
@@ -113,7 +150,7 @@ void AddSurfaceDebris(GameObject_s *object) {
     } else if ((BONUS_GUNSHIP_ADATA != NULL && world->area == BONUS_GUNSHIP_ADATA) ||
                (GUNSHIP_ADATA != NULL && world->area == GUNSHIP_ADATA)) {
         speed = object->apiobj.horizontal_velocity_magnitude;
-        run_speed = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->run_speed;
+        run_speed = object->apiobj.character_data->game_character->run_speed;
         effect = 141;
         rate = 75.0f;
         minimum_rate = 0.0f;
@@ -218,7 +255,7 @@ void AddSurfaceRipples(GameObject_s *object) {
         if (object->field_0x1084 != 1) {
             if (!object->apiobj.intersects_water || !object->apiobj.model_draw_result)
                 return;
-            GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+            GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
             f32 rate = (object->pad_gamepad->input_magnitude / data->run_speed) * 20.0f;
             if (rate < 1.0f)
                 rate = 1.0f;
@@ -242,7 +279,7 @@ void AddSurfaceRipples(GameObject_s *object) {
             return;
         }
         if (static_cast<u8>(object->field_0x6b0 - 12) <= 1) {
-            GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+            GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
             f32 rate = (object->pad_gamepad->input_magnitude / data->run_speed) * 100.0f;
             if (rate < 0.5f)
                 rate = 0.5f;

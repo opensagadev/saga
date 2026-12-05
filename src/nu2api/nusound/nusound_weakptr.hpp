@@ -83,8 +83,8 @@ template <typename T> class NuSoundWeakPtrObj {
             if (next != NULL) {
                 next->prev = static_cast<NuSoundWeakPtrListNode *>(previous);
             }
-            node->prev = NULL;
             node->next = NULL;
+            node->prev = NULL;
         }
 
         NuSoundWeakPtrListNode::sPtrListLock.Unlock();
@@ -152,7 +152,7 @@ template <typename T> class NuSoundWeakPtr : public NuSoundWeakPtrListNode {
         this->obj = NULL;
     }
 
-    __attribute__((noinline)) void Set(T *ptr);
+    void Set(T *ptr);
 
     // Copies, assignments and some direct updates expand the pointer update
     // in place.
@@ -176,8 +176,7 @@ template <typename T> class NuSoundWeakPtr : public NuSoundWeakPtrListNode {
     }
 };
 
-// Defined outside the class so it is not implicitly inline: retail calls Set
-// out of line when a weak pointer is built from a raw pointer.
+// Defined outside the class, so it is not implicitly inline.
 template <typename T> void NuSoundWeakPtr<T>::Set(T *ptr) {
     NuSoundWeakPtrListNode::sPtrListLock.Lock();
 
@@ -196,6 +195,10 @@ template <typename T> void NuSoundWeakPtr<T>::Set(T *ptr) {
 
     NuSoundWeakPtrListNode::sPtrListLock.Unlock();
 }
+
+// Set is instantiated once, in nusound_weakptr.cpp; every other user calls it.
+class NuSoundBufferCallback;
+extern template class NuSoundWeakPtr<NuSoundBufferCallback>;
 
 // Builds a weak pointer whose target is registered in place (Assign) rather
 // than through the out-of-line Set; used when a temporary callback pointer is

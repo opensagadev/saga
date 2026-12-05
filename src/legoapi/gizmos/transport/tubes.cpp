@@ -31,7 +31,7 @@
 static const i32 TUBE_AUDIO_EVENT = 0x2e;
 static const u32 CHARACTER_MODEL_FLAG_TUBE_USER = 0x10;
 static const u32 GAME_CHARACTER_FLAG_EXCLUDE_DIRECTIONAL_TUBE = 0x100;
-static const f32 DIRECTIONAL_TUBE_ENTRY_RADIUS_SQUARED = 0.1225f;
+static const f32 DIRECTIONAL_TUBE_ENTRY_RADIUS_SQUARED = 0.35f * 0.35f;
 static const i32 DIRECTIONAL_TUBE_MAX_NORMAL_Y_ANGLE = 0x3c71;
 static const i32 DIRECTIONAL_TUBE_MIN_ALIGNMENT_ANGLE = 0x238e;
 
@@ -73,13 +73,15 @@ static i32 Tube_ActivateRev(GIZMO *gizmo, i32 reverse, i32 check_only) {
 
     TUBE *tube = static_cast<TUBE *>(gizmo->object);
     if ((check_only & 1) != 0) {
-        return reverse != (static_cast<u8>(tube->flags >> 3) & 1);
+        return reverse != tube->reversed;
     }
 
     if (reverse != 0) {
-        tube->flags = (tube->flags & ~TUBE_FLAG_ACTIVE) | TUBE_FLAG_REVERSED;
+        tube->active = 0;
+        tube->reversed = 1;
     } else {
-        tube->flags = (tube->flags | TUBE_FLAG_ACTIVE) & ~TUBE_FLAG_REVERSED;
+        tube->active = 1;
+        tube->reversed = 0;
     }
     return 1;
 }
@@ -127,7 +129,7 @@ static char *Tube_GetGizmoName(GIZMO *gizmo) {
 
 static i32 Tube_GetOutput(GIZMO *gizmo, i32, i32) {
     TUBE *tube = static_cast<TUBE *>(gizmo->object);
-    return (tube->flags & (TUBE_FLAG_ACTIVE | TUBE_FLAG_VISIBLE)) == (TUBE_FLAG_ACTIVE | TUBE_FLAG_VISIBLE);
+    return tube->active && tube->visible;
 }
 
 static char *Tube_GetOutputName(GIZMO *, i32) {
@@ -284,7 +286,7 @@ i32 Tube_InCylinder(GameObject_s *object, TUBE *tube, f32 *horizontal_distance_s
     const f32 distance_squared = delta_x * delta_x + delta_z * delta_z;
 
     f32 radius_squared = tube->radius_squared;
-    if ((tube->flags & TUBE_FLAG_TOUCH_RADIUS) != 0 && TouchHacks::TouchControlsActive) {
+    if (tube->touch_radius && TouchHacks::TouchControlsActive) {
         radius_squared *= 0.8f;
     }
 
@@ -301,8 +303,7 @@ TUBE *Tube_InAnyCylinder(WORLDINFO_s *world, GameObject_s *object, i32 ignore_he
     TUBE *tube = world->tubes;
     if (tube != NULL) {
         for (i32 index = 0; index < world->tube_count; ++index, ++tube) {
-            if ((tube->flags & (TUBE_FLAG_ACTIVE | TUBE_FLAG_VISIBLE | TUBE_FLAG_DIRECTIONAL)) ==
-                    (TUBE_FLAG_ACTIVE | TUBE_FLAG_VISIBLE) &&
+            if (tube->active && tube->visible && !tube->directional &&
                 Tube_InCylinder(object, tube, NULL, ignore_height) != 0) {
                 return tube;
             }
@@ -334,8 +335,8 @@ static void Tubes_Update(void *world_ptr, void *, float frame_time) {
             tube->audio_cooldown = 0.0f;
         }
 
-        if ((tube->flags & TUBE_FLAG_DIRECTIONAL) != 0) {
-            if ((tube->flags & (TUBE_FLAG_ACTIVE | TUBE_FLAG_VISIBLE)) == (TUBE_FLAG_ACTIVE | TUBE_FLAG_VISIBLE)) {
+        if (tube->directional) {
+            if (tube->active && tube->visible) {
                 GameAudio_PlaySfx(TUBE_AUDIO_EVENT, &tube->position, 0, 0);
 
                 GameObject_s *object = Obj;
@@ -406,8 +407,7 @@ void Tube_MoveCode(GameObject_s *object, WORLDINFO_s *world) {
 
     TUBE *tube = world->tubes;
     for (i32 index = 0; index < world->tube_count; ++index, ++tube) {
-        if ((tube->flags & (TUBE_FLAG_ACTIVE | TUBE_FLAG_VISIBLE)) != (TUBE_FLAG_ACTIVE | TUBE_FLAG_VISIBLE) ||
-            tube->directional) {
+        if ((tube->flags & 3) != 3 || tube->directional) {
             continue;
         }
         if (!(Tube_InCylinder(object, tube, NULL, 0) == 0 &&
@@ -466,9 +466,9 @@ void MechHintUIButton_OnClick_Callback(MechTouchUIElement &element, TouchHolder 
     const f32 y = button.position.y;
     hintIconPos.from = VuVec(x, y, 1.0f, 1.0f);
     hintIconPos.to = VuVec(-ICONX, -0.7f, 1.0f, 1.0f);
+    hintIconPos.elapsed = 0.0f;
     hintIconPos.duration = 0.5f;
     hintIconPos.delay = 0.0f;
-    hintIconPos.elapsed = 0.0f;
     hintIconPos.target->z = 1.0f;
     hintIconPos.target->w = 1.0f;
     hintIconPos.target->x = x;

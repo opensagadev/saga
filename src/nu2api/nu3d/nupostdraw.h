@@ -62,8 +62,8 @@ static inline void PostBlurDrawQuad() {
         }
         ++i;
         active >>= 1;
-        disable >>= 1;
         enable >>= 1;
+        disable >>= 1;
     } while ((active | disable | enable) != 0);
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 }
@@ -90,8 +90,8 @@ static inline void PostMainDrawGrid() {
         }
         ++i;
         active >>= 1;
-        disable >>= 1;
         enable >>= 1;
+        disable >>= 1;
     } while ((active | disable | enable) != 0);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, NuPostFilter::m_fullscreenGridIndexBuffer);
     glDrawElements(GL_TRIANGLES, NuPostFilter::m_quadGridPrimCount * 3, GL_UNSIGNED_SHORT, NULL);

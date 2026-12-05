@@ -74,7 +74,7 @@ void Transform_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
             object->force_glow_kind = 4;
             object->force_glow_position = nearest->mid_position;
             object->force_glow_object = nearest;
-            object->field_0xd80 = 1.0f;
+            object->force_glow_timer = 1.0f;
             object->field_0xd8c = nearest->target_scale;
             if ((object->pad_gamepad->buttons_held & GAMEPAD_SPECIAL) != 0) {
                 object->field_0x788 = nearest;
@@ -184,7 +184,7 @@ GameObject_s *Transform_TargettedByObj(void *target) {
     for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
         if ((object->apiobj.field_0x1f8 & 0x1001) == 0x1001 && object->apiobj.field_0x287 == 0 &&
             (object->apiobj.character_data->game_character->flags_090 & 0x01000000) != 0 &&
-            object->field_0xd80 > 0.0f && object->field_0xd8c > 0.0f && object->force_glow_object == target) {
+            object->force_glow_timer > 0.0f && object->field_0xd8c > 0.0f && object->force_glow_object == target) {
             return object;
         }
     }
