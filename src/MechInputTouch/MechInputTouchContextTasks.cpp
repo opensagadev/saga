@@ -25,11 +25,11 @@ extern i16 id_YODAGHOST;
 extern i16 id_WATTO;
 extern MechWeakPtr<MechObjectInterface, 4> NextThermalTarget;
 
-f32 s_mechTouchMoveToStuckVel = 0.2f;
-f32 s_mechTouchMoveToStuckTime = 0.55f;
 f32 s_mechTouchMoveToWalkDist = 0.4f;
 f32 s_mechTouchMoveToWalkAlwaysDist = 0.0f;
 f32 s_mechTouchMoveToWalkSpeed = 0.75f;
+f32 s_mechTouchMoveToStuckTime = 0.55f;
+f32 s_mechTouchMoveToStuckVel = 0.2f;
 
 HashedKey MechTouchTask::HashId("UNKNOWN");
 HashedKey MechTouchTaskGoTo::HashId("Goto");

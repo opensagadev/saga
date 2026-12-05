@@ -36,13 +36,15 @@
 #include "MechInputTouch/MechTouchUIElements.h"
 #include "legoapi/world/levels/hub.h"
 
-bool backButtonPressedLastFrame = false;
-
-f32 MechInputTouchMenuController::PackButtonW = 0.0f;
+i32 MechInputTouchMenuController::AnyTouchesThisFrame = 0;
+NuVec2 MechInputTouchMenuController::LastTouchPos = {0.0f, 0.0f};
+bool MechInputTouchMenuController::PackButtonActive = false;
 f32 MechInputTouchMenuController::PackButtonX = 0.0f;
 f32 MechInputTouchMenuController::PackButtonY = 0.0f;
-bool MechInputTouchMenuController::PackButtonActive = false;
-NuVec2 MechInputTouchMenuController::LastTouchPos = {0.0f, 0.0f};
+f32 MechInputTouchMenuController::PackButtonW = 0.0f;
+bool MechInputTouchMenuController::PackButtonPressed = false;
+bool backButtonPressedLastFrame = false;
+i32 MechInputTouchMenuController::PackButtonID = -1;
 
 // Two frames of direction history for each local player.  MovePlayer shifts
 // these before accepting the new input; GamePad_Rotate then reports a stable

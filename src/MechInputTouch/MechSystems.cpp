@@ -143,10 +143,6 @@ inline char const *MechSystems::GetName() {
     return "MechSystems";
 }
 
-i32 MechInputTouchMenuController::AnyTouchesThisFrame = 0;
-bool MechInputTouchMenuController::PackButtonPressed = false;
-i32 MechInputTouchMenuController::PackButtonID = -1;
-
 u32 animSetVisibilityHack[6];
 i32 specVisibilityFlashHack;
 
@@ -161,8 +157,8 @@ struct VuVec;
 // DrawPanel HUD globals referenced by the cantina-bar-patrons WIP. Initial
 // red-brick positions come from the Game init values in legogame/game.cpp.
 
-f32 SwipeDecalRenderer_MaxWidth = 0.6f;
 f32 SwipeDecalRenderer_MinWidth = 0.2f;
+f32 SwipeDecalRenderer_MaxWidth = 0.6f;
 
 #define SWIPE_PRIM_UV(U, V)                                                                                            \
     do {                                                                                                               \

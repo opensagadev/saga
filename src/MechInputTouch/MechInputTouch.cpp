@@ -43,8 +43,8 @@
 extern i16 id_ANAKINJEDI;
 
 u8 s_mechTouchDebug;
-i32 MechInputTouchSystem::s_baseControlMode = 1;
 i32 MechInputTouchSystem::s_actualTouchMode = 2;
+i32 MechInputTouchSystem::s_baseControlMode = 1;
 
 MechInputTouchSystem::MechInputTouchSystem() {
     initialized = 0;

@@ -107,15 +107,19 @@ f32 testAutoJumpXZCanDisplayRangeSqr = 4.0f;
 
 f32 testColourSecF = 256.0f;
 f32 testStreakTime = 0.5f;
-f32 testStreakCrossSize2 = 0.15f;
-f32 testStreakRotateSpeed = 65536.0f;
-f32 testFloorTargetTime = 1.5f;
-f32 generateNewStreakTime = 1.5f;
-f32 testStreakYExtra = 0.5f;
-f32 testStreakMinDist = 1.0f;
 f32 testStreakSpeed = 1.0f;
+f32 generateNewStreakTime = 1.5f;
 f32 testStreakCrossSize = 0.1f;
 f32 testStreakClipTestRadius = 0.2f;
+f32 testStreakYExtra = 0.5f;
+f32 testStreakMinDist = 1.0f;
+f32 testStreakRotateSpeed = 65536.0f;
+f32 testFloorTargetTime = 1.5f;
+
+i32 id_HINT_LSW_AUTOJUMP = -1;
+i32 id_HINT_LSW_AUTOJUMP_FAIL = -1;
+
+f32 testStreakCrossSize2 = 0.15f;
 
 namespace {
     struct AutoJumpStreakLink {

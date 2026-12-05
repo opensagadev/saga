@@ -69,9 +69,6 @@ u8 show_hatmachine_hint;
 
 static i32 HatMachine_UpdateHint(HINT_s *hint);
 
-i32 id_HINT_LSW_AUTOJUMP = -1;
-i32 id_HINT_LSW_AUTOJUMP_FAIL = -1;
-
 static i32 Sith_UpdateHint(HINT_s *);
 static void PlayerButton_PlayHint(HINT_s *);
 static i32 UnlockHubStuff_UpdateHint(HINT_s *hint);
