@@ -454,34 +454,6 @@ void RndrArrow(float x, float y, float scale, i32 angle, i32 colour) {
     NuPrim2DEnd();
 }
 
-void NuTouchInputStick::Render() {
-    const f32 progress = unknown_3c ? white : grey;
-    const f32 aspect = GetAspectRatio();
-    // This argument order is intentional: retail uses colour 128 and converts
-    // the selected packed colour to the circle helper's progress parameter.
-    RndrUnfilledCircle(x, y, width, 0.005f, aspect, 128, progress, 0.0f, NULL);
-    RndrArrow(x, height * 0.3f + y, 0.0075f, 0, stick_y > 0.2f ? white : grey);
-    RndrArrow(x - width * 0.3f, y, 0.0075f, 0x4000, stick_x < -0.2f ? white : grey);
-    RndrArrow(x, y - height * 0.3f, 0.0075f, 0x8000, stick_y < -0.2f ? white : grey);
-    RndrArrow(width * 0.3f + x, y, 0.0075f, 0xc000, stick_x > 0.2f ? white : grey);
-}
-
-void NuTouchInputButton::Render() {
-    i32 colour = grey;
-    if (pressed)
-        colour = white;
-    const f32 aspect = GetAspectRatio();
-    RndrUnfilledCircle(x, y, width, 0.005f, aspect, 128, static_cast<f32>(colour), 0.0f, NULL);
-    i32 angle = 0;
-    if (index == 0x80)
-        angle = 0x4000;
-    else if (index == 0x10)
-        angle = 0x8000;
-    else if (index == 0x20)
-        angle = 0xc000;
-    RndrArrow(x, y, 0.02f, angle, colour);
-}
-
 NuVirtualTouchDevice::NuVirtualTouchDevice(u32 unknown) {
     u32 i;
 
@@ -546,6 +518,34 @@ void NuVirtualTouchDevice::Execute(u32 port, NUPADTYPE in_type, NUPADATTACHMENTT
         }
     }
     memcpy(out_touch_data, in_touch_data, sizeof(NuInputTouchData));
+}
+
+void NuTouchInputButton::Render() {
+    i32 colour = grey;
+    if (pressed)
+        colour = white;
+    const f32 aspect = GetAspectRatio();
+    RndrUnfilledCircle(x, y, width, 0.005f, aspect, 128, static_cast<f32>(colour), 0.0f, NULL);
+    i32 angle = 0;
+    if (index == 0x80)
+        angle = 0x4000;
+    else if (index == 0x10)
+        angle = 0x8000;
+    else if (index == 0x20)
+        angle = 0xc000;
+    RndrArrow(x, y, 0.02f, angle, colour);
+}
+
+void NuTouchInputStick::Render() {
+    const f32 progress = unknown_3c ? white : grey;
+    const f32 aspect = GetAspectRatio();
+    // This argument order is intentional: retail uses colour 128 and converts
+    // the selected packed colour to the circle helper's progress parameter.
+    RndrUnfilledCircle(x, y, width, 0.005f, aspect, 128, progress, 0.0f, NULL);
+    RndrArrow(x, height * 0.3f + y, 0.0075f, 0, stick_y > 0.2f ? white : grey);
+    RndrArrow(x - width * 0.3f, y, 0.0075f, 0x4000, stick_x < -0.2f ? white : grey);
+    RndrArrow(x, y - height * 0.3f, 0.0075f, 0x8000, stick_y < -0.2f ? white : grey);
+    RndrArrow(width * 0.3f + x, y, 0.0075f, 0xc000, stick_x > 0.2f ? white : grey);
 }
 
 void NuButtonLayout::Render() {
