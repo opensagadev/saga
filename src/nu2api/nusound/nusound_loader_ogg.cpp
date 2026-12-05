@@ -27,66 +27,6 @@ namespace {
 
 i32 NuSoundLoaderOGG::sMemoryUsed;
 
-NuSoundStreamDesc::DataFormat NuSoundHeaderOGG::GetDecodedDataFormat() const {
-    return DataFormat::ZERO;
-}
-
-u64 NuSoundHeaderOGG::GetEncodedLengthBytes() const {
-    return encoded_length_bytes;
-}
-
-u64 NuSoundHeaderOGG::GetLengthSamples() const {
-    return length_samples;
-}
-
-f32 NuSoundHeaderOGG::GetLengthSeconds() const {
-    return length_seconds;
-}
-
-u64 NuSoundHeaderOGG::GetDataOffset() const {
-    return 0;
-}
-
-u32 NuSoundHeaderOGG::GetNumChannels() const {
-    return num_channels;
-}
-
-u32 NuSoundHeaderOGG::GetSampleRate() const {
-    return sample_rate;
-}
-
-u32 NuSoundHeaderOGG::GetBitsPerChannel() const {
-    return bits_per_channel;
-}
-
-u32 NuSoundHeaderOGG::GetBlockSize() const {
-    return block_size;
-}
-
-NuSoundStreamDesc::DataFormat NuSoundHeaderOGG::GetEncodedDataFormat() const {
-    return DataFormat::THREE;
-}
-
-u64 NuSoundHeaderOGG::GetDecodedLengthBytes() const {
-    return decoded_length_bytes;
-}
-
-u32 NuSoundHeaderOGG::GetInterleaveSize() const {
-    return bits_per_channel / 8;
-}
-
-u16 NuSoundHeaderOGG::GetFormatID() const {
-    return format_id;
-}
-
-u16 NuSoundHeaderOGG::GetExtendedDataSize() const {
-    return extended_data_size;
-}
-
-void *NuSoundHeaderOGG::GetExtendedData() const {
-    return (void *)extended_data;
-}
-
 usize NuSoundLoaderOGG::OggCallbackRead(void *dest, usize count, usize size, void *callbacks_) {
     return (*(OGGCallbacksVTable **)callbacks_)->read(callbacks_, dest, count * size);
 }
