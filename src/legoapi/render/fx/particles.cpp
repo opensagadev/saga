@@ -165,7 +165,7 @@ void Particles_Load(WORLDINFO *world, char **debris_name, i32 count, i32 flags) 
     }
 
     world->debris_sys = (APIDEBRISSYS_s *)InitGameDebris(&world->giz_buffer, &world->unknown_0108, count, flags,
-                                                         debris_name, (char)world->page_pp);
+                                                         debris_name, world->page_pp);
 }
 
 void Particles_LoadAreaPage(char *path) {
