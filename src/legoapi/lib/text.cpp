@@ -129,6 +129,7 @@
 #include "nu2api/nuandroid/ios_device.h"
 
 char *txt_UNKNOWN = const_cast<char *>("?");
+i32 Text_Language = 1;
 i32 LANGUAGECOUNT = 6;
 i32 IntroText_TextID = -1;
 f32 INTROTEXT_SCALE = 0.79f;

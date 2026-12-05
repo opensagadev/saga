@@ -738,7 +738,6 @@ extern char ConfigBuffer[0x10000];
 extern i32 numtl_force_mipmode;
 LEVELDATA *PLATFORM_LDATA = NULL;
 LEVELDATA *RETAKED_LDATA = NULL;
-i32 Text_Language = 1;
 i32 textcrawlactive = 0;
 nufpcomjmp_s LevelConfigKeywords_AfterLoad;
 
@@ -871,8 +870,6 @@ static AREAFIXUP AreaFixUp_LSW[] = {
     {NULL, NULL},
 };
 
-i32 Area = -1;
-
 struct bgprocinfo_s;
 static void LoadAreaData(bgprocinfo_s *);
 extern i32 LevFlag[4];
@@ -882,8 +879,6 @@ extern i16 tALLMINIKITSBUILT;
 extern i32 LevFlag[4]; // shared per-level 16-byte state scratch
 
 struct AISYS_s;
-
-i32 PARTPAGE_GENERAL = -1;
 
 i32 AreaDataLoaded = 1;
 

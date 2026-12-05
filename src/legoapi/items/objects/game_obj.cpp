@@ -899,6 +899,14 @@ void CollideGameObjects(WORLDINFO_s *world) {
     APIObjectCollisions(collision_count, collision_objects, collision_minimums, collision_maximums, Collide2Objects);
 }
 
+// Enabled in the target data image.  Ordinary background characters are
+// staggered across frames; special movement states opt back into full-rate
+// processing through the forced-update path.
+i32 test_dropin = 1;
+i32 timebase_updates = 1;
+i32 N_NEUTRALS = 3;
+i32 test_stun = 3;
+
 // Original 0x133040, 5,608 bytes. Suspension state shares the action packet.
 static NUVEC WheelOffset_BUGGY[4] = {
     {-0.1175f, 0, 0.1575f}, {0.1175f, 0, 0.1575f}, {0.1175f, 0, -0.1575f}, {-0.1175f, 0, -0.1575f}};

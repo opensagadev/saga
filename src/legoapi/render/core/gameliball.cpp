@@ -209,6 +209,8 @@ extern "C" {
 }
 
 
+i32 PARTPAGE_GENERAL = -1;
+
 extern "C" {
     // These are the original registry globals.  `effecttypes` is the
     // contiguous record arena and `debtab` is the separately allocated table

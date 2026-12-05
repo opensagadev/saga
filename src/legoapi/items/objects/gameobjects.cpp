@@ -125,13 +125,6 @@ u32 BackUpPlayers[0x872];
 i32 HIGHGAMEOBJECT = 0;
 
 
-// Enabled in the target data image.  Ordinary background characters are
-// staggered across frames; special movement states opt back into full-rate
-// processing through the forced-update path.
-i32 test_dropin = 1;
-i32 timebase_updates = 1;
-i32 N_NEUTRALS = 3;
-i32 test_stun = 3;
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
