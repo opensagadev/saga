@@ -3938,9 +3938,9 @@ void NuMainFilterGen::render() {
     NuProxyBuffer *normal = static_cast<NuProxyBuffer *>(portNormalBuffer.get());
     NuProxyBuffer *depth = static_cast<NuProxyBuffer *>(portDepthBuffer.get());
     NuPostResolve(color);
-    if (normal->texture != NULL)
-        NuPostResolve(normal);
     nueffecttex_s *normal_texture = normal->texture;
+    if (normal_texture != NULL)
+        NuPostResolve(normal);
     nueffecttex_s *color_texture = color->texture;
     nueffecttex_s *depth_texture = depth->texture;
     nueffecttex_s *destination = NuFramebufferGetAttachedTex(output, 0, NULL, NULL);
