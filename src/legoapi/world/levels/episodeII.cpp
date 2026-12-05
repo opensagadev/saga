@@ -103,29 +103,29 @@ struct JEDIBNETPACKET_s;
 
 // Jedi_B tuning and spawn tables (unmangled globals in the original).
 extern "C" {
-    // Facing angle applied to each restrained hero when it is teleported.
-    i32 jedib_yrot[3] = {0x6000, 0xa000, 0xe000};
-    f32 jedib_exclusion_r = 3.0f;
-    nuvec_s jedib_offsets[3] = {{0.1f, -0.1f, -0.1f}, {-0.1f, -0.1f, -0.1f}, {-0.1f, -0.1f, 0.1f}};
+    // Seed the arena's own random stream starts from, so a level lays out the same way each time.
+    u32 jedib_seed = 0x11;
+    i32 jedib_min_baddies_per_goody = 1;
+    i32 jedib_max_baddies_per_goody = 3;
+    // Only grid points between these radii from the arena centre are used.
+    f32 jedib_outer_r = 8.0f;
     // Radius around the arena centre inside which a player still draws baddies.
     f32 jedib_safe_r = 9.0f;
+    f32 jedib_inner = 3.0f;
+    // Random jitter applied to each grid point.
+    f32 jedib_offset = 0.5f;
+    // Distance from a goody at which its surrounding baddies are placed.
+    f32 jedib_proximity = 0.5f;
+    // Grid spacing of the initial spawn sweep, in world units.
+    f32 jedib_create_step_Normal = 2.0f;
+    f32 jedib_create_step_LowEnd = 3.0f;
+    f32 jedib_exclusion_r = 3.0f;
+    nuvec_s jedib_offsets[3] = {{0.1f, -0.1f, -0.1f}, {-0.1f, -0.1f, -0.1f}, {-0.1f, -0.1f, 0.1f}};
+    // Facing angle applied to each restrained hero when it is teleported.
+    i32 jedib_yrot[3] = {0x6000, 0xa000, 0xe000};
     i16 *JediB_playerids[3] = {&id_PADMECLAWED, &id_ANAKINPADAWAN, &id_OBIWANKENOBIJEDIMASTER};
     i32 jedib_n_drawn;
     i32 jedib_n_active;
-    // Grid spacing of the initial spawn sweep, in world units.
-    f32 jedib_create_step_LowEnd = 3.0f;
-    f32 jedib_create_step_Normal = 2.0f;
-    // Distance from a goody at which its surrounding baddies are placed.
-    f32 jedib_proximity = 0.5f;
-    // Random jitter applied to each grid point.
-    f32 jedib_offset = 0.5f;
-    // Only grid points between these radii from the arena centre are used.
-    f32 jedib_inner = 3.0f;
-    f32 jedib_outer_r = 8.0f;
-    i32 jedib_max_baddies_per_goody = 3;
-    i32 jedib_min_baddies_per_goody = 1;
-    // Seed the arena's own random stream starts from, so a level lays out the same way each time.
-    u32 jedib_seed = 0x11;
     JEDIBNETPACKET_s *jedib_netpacket;
 }
 
@@ -230,10 +230,11 @@ static i32 JediBInitLocator(WORLDINFO_s *world, nuvec_s *position, i32 angle, AI
 
 u8 dookuC_nodesNeedUpdating = 1;
 
-i32 GUNSHIPAHACK = 2;
-f32 gunshipb_seekmomseek = 5.0f;
-f32 gunshipb_seekmom = 5.0f;
 f32 gunshipb_seekrange = 4.0f;
+f32 gunshipb_seekmom = 5.0f;
+f32 gunshipb_seekmomseek = 5.0f;
+// Original exported level control, initialized to 2 at 0x623d00.
+i32 GUNSHIPAHACK = 2;
 
 struct nuhspecial_s;
 
