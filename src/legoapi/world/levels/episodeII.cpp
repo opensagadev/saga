@@ -123,7 +123,6 @@ extern "C" {
     nuvec_s jedib_offsets[3] = {{0.1f, -0.1f, -0.1f}, {-0.1f, -0.1f, -0.1f}, {-0.1f, -0.1f, 0.1f}};
     // Facing angle applied to each restrained hero when it is teleported.
     i32 jedib_yrot[3] = {0x6000, 0xa000, 0xe000};
-    i16 *JediB_playerids[3] = {&id_PADMECLAWED, &id_ANAKINPADAWAN, &id_OBIWANKENOBIJEDIMASTER};
     i32 jedib_n_drawn;
     i32 jedib_n_active;
     JEDIBNETPACKET_s *jedib_netpacket;
@@ -266,6 +265,7 @@ char *paint_name[6] = {"red_juice", "yellow_juice", "blue_juice", "orange_juice"
 char *paint_panel_name[3] = {"redp", "yellp", "bluep"};
 char *paint_target_colour[3] = {"but_orange", "but_green", "but_purple"};
 char *paint_light_name[3] = {"off_purple", "off_green", "off_orange"};
+extern "C" i16 *JediB_playerids[3] = {&id_PADMECLAWED, &id_ANAKINPADAWAN, &id_OBIWANKENOBIJEDIMASTER};
 
 static i32 JediBInitLocator(WORLDINFO_s *world, nuvec_s *position, i32 angle, AILOCATOR *locator, f32 radius) {
     if (netclient != 0) {
