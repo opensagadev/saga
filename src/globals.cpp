@@ -575,7 +575,6 @@ extern i32 from_save_and_exit;
 // ------------------------------------------------------------------------
 i32 BURNOUTON = 1;
 i32 clear_screen_onstill = 1;
-f32 coinimpactwait = 0.0f;
 i32 JointRotation_On = 1;
 i32 nurndr_tritot_this_frame = 0;
 volatile i32 nuvideo_global_vbcnt = 0;

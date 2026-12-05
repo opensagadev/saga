@@ -99,6 +99,8 @@ static void Pup_CollectPowerUp(WORLDINFO_s *, GIZMOPICKUP_s *pickup, i32, GameOb
 static void Pup_CollectMinikit(WORLDINFO_s *, GIZMOPICKUP_s *pickup, i32, GameObject_s *object, i32 type);
 static void Pup_CollectHeart(WORLDINFO_s *, GIZMOPICKUP_s *pickup, i32, GameObject_s *object, i32 flags);
 
+f32 coinimpactwait = 0.0f;
+
 u8 CoinTab[4] = {0, 1, 2, 3};
 
 GIZMO_PICKUP_TYPE GizmoPickupType[10] = {
