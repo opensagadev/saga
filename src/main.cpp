@@ -78,12 +78,21 @@ char uberShader2[] = {
 #include <uberShader2.array>
 };
 
+// Application icon and window title.
+char *iconname = "lego.ico";
+
 // Trailer videos played after the intro.
 extern i16 tINTRO;
 char *Trailer[3] = {"demointro", reinterpret_cast<char *>(&tINTRO), NULL};
 
 // Object name the save icon is drawn from.
 char *lsw_memcard_objname = "mem_card";
+
+char unicodename[64] = "LEGO Star Wars Saga";
+i32 VERSION = 35;
+i32 override_level = -1;
+// The original .data initialises BGLOAD to 1 (background loading enabled).
+i32 BGLOAD = 1;
 
 i32 PlayTrailer = -1;
 i32 COMPLEXSHADOWS = 1;

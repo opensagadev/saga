@@ -38,8 +38,6 @@ USING_EXTRA_ACTIONS_FN UsingExtraActionsFn = NULL;
 // ------------------------------------------------------------------------
 // Title & display strings
 // ------------------------------------------------------------------------
-char *iconname = "lego.ico";
-char unicodename[64] = "LEGO Star Wars Saga";
 
 // ------------------------------------------------------------------------
 // Audio & music
@@ -101,10 +99,6 @@ i32 LEGOOBJ_FLOORTARGET = -1;
 i32 other_level = -1;
 i32 net_other_level = -1;
 i32 other_level_override = -1;
-// The original .data initialises BGLOAD to 1 (background loading enabled).
-i32 BGLOAD = 1;
-i32 override_level = -1;
-i32 VERSION = 35;
 
 // ------------------------------------------------------------------------
 // Level script arrays (Lev*)
