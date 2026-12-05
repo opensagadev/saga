@@ -71,20 +71,23 @@
 #include "legoapi/misc.h"
 #include "legoapi/items/objects/gameobjects.h"
 
-f32 cable_ground_damping = 20.0f;
-f32 cable_damping = 2.0f;
-f32 cable_gravity = 3.0f;
-f32 cable_speed = 20.0f;
 i32 atat_locators[4] = {0, 1, 2, 3};
-extern i32 TERRAINMASK_NONDROID;
+f32 cable_speed = 20.0f;
 f32 default_targetmomf = 4.0f;
-f32 targetmomf = 4.0f;
 f32 default_ownermomf = 5.0f;
-f32 ownermomf = 5.0f;
 f32 default_max_cable_length = 15.0f;
-f32 max_cable_length = 15.0f;
 f32 default_tow_length = 6.0f;
+f32 targetmomf = 4.0f;
+f32 ownermomf = 5.0f;
+f32 max_cable_length = 15.0f;
 f32 tow_length = 6.0f;
+f32 cable_gravity = 3.0f;
+f32 cable_damping = 2.0f;
+f32 cable_ground_damping = 20.0f;
+f32 nsegments_per_unit = 6.0f;
+f32 cable_slack = 1.0f;
+f32 slack_factor = 1.0f;
+extern i32 TERRAINMASK_NONDROID;
 
 extern i16 id_GAMORREANGUARD;
 extern i32 TERRAINMASK_NONWEAPON, TERRAINMASK_NONDROID;
@@ -112,9 +115,6 @@ inline void ThingManager::operator delete(void *thing, usize size) {
 
 i32 solid_cable;
 i32 nsegments_drawn;
-f32 slack_factor = 1.0f;
-f32 cable_slack = 1.0f;
-f32 nsegments_per_unit = 6.0f;
 
 extern i16 tPOWERBRICK, tLOCKED, tGOLDBRICK;
 extern void (*DisguiseAdjustFn)(i32, i32, NUVEC *, NUVEC *);

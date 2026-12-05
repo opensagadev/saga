@@ -46,23 +46,23 @@ SPEEDERCHASEANETPACKET_s *speederchasea_netpacket;
 i32 set_speedermode = 0;
 
 i32 players_going_forward = 1;
-
-f32 zoom_ahead_extra = 3.0f;
-f32 zoom_ahead_extra_time = 5.0f;
-f32 speeder_level_height_lerpf = 5.0f;
-f32 speeder_level_height = 1.0f;
+f32 speeder_ahead_time = 15.0f;
+f32 speeder_midrange_time = 10.0f;
+f32 speeder_kill_dist = 75.0f;
+f32 speeder_dist_ahead = 5.0f;
+f32 speeder_shootrate = 1.0f;
+f32 speederfirerange = -1.0f;
 SPEEDERCHASEVALUES speedervals[4] = {
     {9.0f, -3.0f, 1.5f, 5.0f, 10.0f, 0.5f, 5.0f},
     {-3.0f, -3.0f, 1.5f, 5.0f, 5.0f, 0.3f, 5.0f},
     {-3.0f, -3.0f, 1.5f, 5.0f, 2.0f, 0.3f, 5.0f},
     {4.0f, -3.0f, 1.5f, 5.0f, 10.0f, 0.5f, 5.0f},
 };
-f32 speederfirerange = -1.0f;
-f32 speeder_dist_ahead = 5.0f;
-f32 speeder_shootrate = 1.0f;
-f32 speeder_kill_dist = 75.0f;
-f32 speeder_midrange_time = 10.0f;
-f32 speeder_ahead_time = 15.0f;
+f32 speeder_level_height = 1.0f;
+f32 speeder_level_height_lerpf = 5.0f;
+f32 zoom_ahead_extra_time = 5.0f;
+f32 zoom_ahead_extra = 3.0f;
+
 i32 players_cannot_exit_speeder;
 f32 speeder_mode_ahead_timer;
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");

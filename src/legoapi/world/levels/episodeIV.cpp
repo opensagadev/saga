@@ -113,16 +113,21 @@ struct BLOCKADERUNNERD_LEVFLAG_s {
 static_assert(sizeof(BLOCKADERUNNERD_LEVFLAG_s) == 0x10, "LevFlag size");
 extern i32 LevFlag[4];
 #define LEV_FLAG_BR (*reinterpret_cast<BLOCKADERUNNERD_LEVFLAG_s *>(LevFlag))
+u8 tatooineA_nodesNeedUpdating = 1;
+u8 mosEisleyB_nodesNeedUpdating = 1;
 i32 test_tb = 1;
+f32 trench_seek_x = 4.0f;
+f32 trench_seek_y = 0.5f;
+f32 trench_seek_z = 0.5f;
+f32 trench_roll_f = 5000.0f;
+f32 trench_spawn_distance = 20.0f;
+f32 trench_spawn_height = 40.0f;
+f32 trench_max_height_move = 5.0f;
 GameObject_s *CarWashHack;
 void *deathstarescapeb_netpacket;
 
 TRENCHRUN_s trenchrun = {};
 
-u8 tatooineA_nodesNeedUpdating = 1;
-u8 mosEisleyB_nodesNeedUpdating = 1;
-f32 trench_spawn_height = 40.0f;
-f32 trench_spawn_distance = 20.0f;
 
 // Death Star escape (DeathStarEscape_A / B / C / D)
 
@@ -132,11 +137,6 @@ struct GameObject_s;
 struct WORLDINFO_s;
 struct debinftype;
 
-f32 trench_max_height_move = 5.0f;
-f32 trench_roll_f = 5000.0f;
-f32 trench_seek_z = 0.5f;
-f32 trench_seek_y = 0.5f;
-f32 trench_seek_x = 4.0f;
 extern f32 LOOPTIME;
 
 extern speedup_s DogFightSpeedList[9];

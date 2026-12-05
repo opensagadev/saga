@@ -50,12 +50,10 @@ struct GIZPANELPROGRESS {
     u32 baddie_state[GIZPANEL_PROGRESS_WORDS];
 };
 
+f32 GIZPANEL_PICZ = -0.123f;
+f32 GIZPANEL_PICY = 0.0775f;
+f32 GIZPANEL_PLAYERPOSLIFT = 0.001f;
 i32 gizpanel_gizmotype_id = -1;
-extern "C" {
-    f32 GIZPANEL_PLAYERPOSLIFT = 0.001f;
-    f32 GIZPANEL_PICY = 0.0775f;
-    f32 GIZPANEL_PICZ = -0.123f;
-}
 
 i32 PlayerInRangeOfLever;
 static u8 storm_panel_active;

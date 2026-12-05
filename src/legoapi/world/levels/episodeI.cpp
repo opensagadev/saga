@@ -84,6 +84,7 @@ i32 mine_count = 0;
 PODSPRINT_s podsprint;
 PODSPRINTNETPACKET_s *podsprint_netpacket = NULL;
 RETAKEGNETPACKET_s *retakeg_netpacket = NULL;
+float sockstep = 10.0f;
 float gungan_a_time_Normal = 0.5f;
 float gungan_a_time_LowEnd = 0.75f;
 extern "C" {
@@ -104,26 +105,25 @@ extern "C" {
 void ResetPodStuff(void); // below
 // PodSprintA_Update boulder-seek state.
 extern "C" {
-    float boulder_offset_y = 1.0f;
-    float boulder_offset_y_seek = 15.0f;
-    float sebulba_goal_ahead_vals[4] = {100.0f, 75.0f, 50.0f, 25.0f};
-    float sebulba_fallback_lerpf = 5.0f;
-    float sebulba_fallback_dist = 150.0f;
-    float sebulba_catchup_lerpf = 5.0f;
-    float sebulba_catchup_speed_mul = 1.5f;
-    float sebulba_catchup_dist = -3.0f;
-    float sebulba_goal_ahead = 10.0f;
-    float sebulba_fallback_speed_mul;
-
-    float min_speed_mul = 0.5f;
-    float max_speed_mul = 1.3f;
-    float test_seek_rate = 0.01f;
-    float test_factor = 10.0f;
+    float throw_time = 2.0f;
+    float dthrow_time = 1.0f;
     f32 last_packet_frametime = 0.1f;
     float sebulba_lerpf = 0.5f;
-    float sockstep = 10.0f;
-    float dthrow_time = 1.0f;
-    float throw_time = 2.0f;
+    float test_factor = 10.0f;
+    float test_seek_rate = 0.01f;
+    float max_speed_mul = 1.3f;
+    float min_speed_mul = 0.5f;
+
+    float boulder_offset_y = 1.0f;
+    float boulder_offset_y_seek = 15.0f;
+    float sebulba_goal_ahead = 10.0f;
+    float sebulba_catchup_dist = -3.0f;
+    float sebulba_catchup_speed_mul = 1.5f;
+    float sebulba_catchup_lerpf = 5.0f;
+    float sebulba_fallback_dist = 150.0f;
+    float sebulba_fallback_lerpf = 5.0f;
+    float sebulba_goal_ahead_vals[4] = {100.0f, 75.0f, 50.0f, 25.0f};
+    float sebulba_fallback_speed_mul;
     i32 do_mine;
 }
 extern f32 CurrentSpeed;
