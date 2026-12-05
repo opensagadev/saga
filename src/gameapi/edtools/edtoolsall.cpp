@@ -4235,7 +4235,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
             picker->keyboard_column = NuStrLen(textrow[picker->keyboard_row]) - 1;
     }
 
-    static i32 eduicbProcessTextPick(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad) {
+    static void TextPickProcessKeyboard(eduimenu_s *menu, eduiitem_s *item, nupad_s *pad) {
         auto *picker = static_cast<edui_textpicker_s *>(item);
         u32 modifiers;
         i32 key = NuKeyGet(&modifiers);
@@ -4274,6 +4274,11 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
                 } break;
             }
         }
+    }
+
+    static i32 eduicbProcessTextPick(eduimenu_s *menu, eduiitem_s *item, f32, nupad_s *pad) {
+        auto *picker = static_cast<edui_textpicker_s *>(item);
+        TextPickProcessKeyboard(menu, item, pad);
 
         if (!picker || !picker->editing) {
             if (pad->digital_buttons_pressed & 0x40)
