@@ -1028,8 +1028,8 @@ void MenuDrawViewTextStrings(MENU_s *menu) {
 
 void Text_LocaliseDecimalPoint(char *text) {
     const i32 language = Text_Language;
-    if ((language >= 2 && language <= 5) || language == 8 || language == 16 || language == 6 || language == 7 ||
-        language == 12) {
+    if ((language >= 2 && language <= 5) || language == 8 || language == 16 || language == 6 || language == 12 ||
+        language == 7) {
         while (*text != '\0') {
             if (*text == '.') {
                 *text = ',';
