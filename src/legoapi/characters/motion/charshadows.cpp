@@ -14,6 +14,8 @@ namespace {
     constexpr i32 kMaxShadowJoints = 16;
 } // namespace
 
+i32 CHARSHADOWS_ON = 1;
+
 void CharShadows_Draw() {
     NUVEC position;
     if (CHARSHADOWS_ON == 0) {

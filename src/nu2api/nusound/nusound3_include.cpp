@@ -212,20 +212,6 @@ static NuThread *g_NuSoundLoadThread = NULL;
 
 static NuMusic *the_music_player = NULL;
 
-NUFPCOMJMPCTX NuMusic::top_jmp_tab[11] = {
-    {"ALBUM", NuMusic::xsAlbum},
-    {"ACTION", NuMusic::xsAction},
-    {"QUIET", NuMusic::xsQuiet},
-    {"OVERLAY", NuMusic::xsOverlay},
-    {"SIGNATURE", NuMusic::xsSignature},
-    {"CUTSCENE", NuMusic::xsCutscene},
-    {"NOMUSIC", NuMusic::xsNoMusicC},
-    {"GLOBALATTENUATION", NuMusic::xsGlobalAttenuation},
-    {"PATH", NuMusic::xsPath},
-    {"STRICT", NuMusic::xsStrict},
-    {NULL, NULL},
-};
-
 NUFPCOMJMPCTX NuMusic::track_jmp_tab[15] = {
     {"IDENT", NuMusic::xsIdent},
     {"ID", NuMusic::xsIdent},
@@ -242,6 +228,25 @@ NUFPCOMJMPCTX NuMusic::track_jmp_tab[15] = {
     {"ATTENUATION", NuMusic::xsAttenuation},
     {NULL, NULL},
 };
+
+NUFPCOMJMPCTX NuMusic::top_jmp_tab[11] = {
+    {"ALBUM", NuMusic::xsAlbum},
+    {"ACTION", NuMusic::xsAction},
+    {"QUIET", NuMusic::xsQuiet},
+    {"OVERLAY", NuMusic::xsOverlay},
+    {"SIGNATURE", NuMusic::xsSignature},
+    {"CUTSCENE", NuMusic::xsCutscene},
+    {"NOMUSIC", NuMusic::xsNoMusicC},
+    {"GLOBALATTENUATION", NuMusic::xsGlobalAttenuation},
+    {"PATH", NuMusic::xsPath},
+    {"STRICT", NuMusic::xsStrict},
+    {NULL, NULL},
+};
+
+f32 nusound_fade_end = 15.0f;
+f32 nusound_fade_start = 2.0f;
+f32 nusound_mono_start = 0.1f;
+f32 nusound_mono_end = 0.2f;
 
 // Globals driving GamePlayMusic. The original keeps these in the batman TU.
 

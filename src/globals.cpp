@@ -23,29 +23,6 @@ char *ASCII_RIGHT = const_cast<char *>(">");
 char *ASCII_LEFT = const_cast<char *>("<");
 char *ASCII_DOWN = const_cast<char *>("\xc2\xa3");
 
-// ------------------------------------------------------------------------
-// Frame rate & timestep
-// ------------------------------------------------------------------------
-extern "C" {
-}
-f32 nusound_mono_end = 0.2f;
-f32 nusound_mono_start = 0.1f;
-f32 nusound_fade_start = 2.0f;
-f32 nusound_fade_end = 15.0f;
-USING_EXTRA_ACTIONS_FN UsingExtraActionsFn = NULL;
-
-// ------------------------------------------------------------------------
-// Audio & music
-// ------------------------------------------------------------------------
-spacelevel_action_config_s Actions_DogFightA = {
-    0.0f, 1.0f, 2, 10.0f, 0.0f, 7.5f, 1, 7.5f, 7.5f, 3, 0.0f, 0,
-};
-
-// ------------------------------------------------------------------------
-// Render / compatibility options
-// ------------------------------------------------------------------------
-i32 LEGOCAMMODE_DOORCUT = -1;
-i32 LEGOCAMMODE_OBSTACLE = -1;
 
 // ------------------------------------------------------------------------
 // Bonus / arcade / challenge mode
@@ -56,20 +33,10 @@ i32 GAMESTATE_Version = 1;
 // ------------------------------------------------------------------------
 // Player & character objects
 // ------------------------------------------------------------------------
-i32 CHARSHADOWS_ON = 1;
 extern GameObject_s *CutDeadVehiclePlayer;
-f32 PUNCHGAP = 0.3f;
 i32 ternum = -1;
 i32 layertype = -1;
-f32 PUNCHCHARGAP = 0.6f;
 
-// ------------------------------------------------------------------------
-// Network / multiplayer (podrace, gunship, mines)
-// ------------------------------------------------------------------------
-f32 SYNC_TIMEOUT_TIME = 300.0f;
-i32 internetplay = 1;
-char netname[128] = "default";
-i32 troopers_gdeb[4] = {-1, -1, -1, -1};
 // ------------------------------------------------------------------------
 // Loading screen (LoadPerm) globals
 // ------------------------------------------------------------------------
@@ -548,9 +515,5 @@ extern i32 from_save_and_exit;
 // Main game loop state (shared via batman.h; read/written by NuMain).
 // Sizes/types match the original binary's .data/.bss layout.
 // ------------------------------------------------------------------------
-i32 BURNOUTON = 1;
-i32 clear_screen_onstill = 1;
-i32 JointRotation_On = 1;
-i32 nurndr_tritot_this_frame = 0;
 
 u64 _0xffffffffffffffff = ~static_cast<u64>(0);

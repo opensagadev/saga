@@ -12,7 +12,9 @@
 #include "legoapi/characters/core/character.h"
 #include "legoapi/characters/core/charconfig.h"
 #include "legoapi/characters/core/players.h"
+#include "legoapi/characters/motion.h"
 #include "legoapi/items/base/apiobject.h"
+#include "legoapi/items/base/collection.h"
 #include "legoapi/menus/screens/store.h"
 #include "legoapi/gizmo/base/gizmo.h"
 #include "legoapi/gizmos/trigger/ai.h"
@@ -493,6 +495,191 @@ void DrawCharIcon(i32 character_id, float x, float y, float z, float scale, i32 
     drawcharicon_i_panel = -1;
 }
 
+i32 LayerFromName(GAMECHARACTERDATA_s *character, char *name) {
+    for (i32 i = 0; i < character->layer_count; ++i) {
+        if (NuStrICmp(name, character->layers[i].name) == 0) {
+            return character->layers[i].mask_bit;
+        }
+    }
+    return -1;
+}
+
+i32 MakeLayerList_Name(CHARACTERMODEL_s *model, i16 *output, u32 mask) {
+    if (output == NULL || model == NULL)
+        return 0;
+    GAMECHARACTERDATA_s *data = &GCDataList[model->model_id];
+    i32 count = 0;
+    u32 flag = 1;
+    for (i32 bit = 0; bit < 32; ++bit, flag <<= 1) {
+        if ((mask & flag) == 0 || bit >= data->layer_count)
+            continue;
+        i32 layer;
+        if (data->layer_lookup == NULL) {
+            for (layer = 0; layer < data->layer_count; ++layer) {
+                if (data->layers[layer].mask_bit == bit)
+                    break;
+            }
+            if (layer == data->layer_count)
+                continue;
+        } else {
+            layer = data->layer_lookup[bit];
+            if (layer == -1)
+                continue;
+        }
+        const i16 hierarchy_layer = data->layers[layer].hierarchy_layer_index;
+        if (hierarchy_layer != -1) {
+            ++count;
+            *output++ = hierarchy_layer;
+        }
+    }
+    return count;
+}
+
+void CharCategories_Init(CHARCATEGORY *categories) {
+    CharCategory = categories;
+    CHARCATEGORYCOUNT = 0;
+    if (categories != NULL) {
+        for (; categories->name != NULL; categories++)
+            CHARCATEGORYCOUNT++;
+    }
+}
+
+i32 CharCategory_FindByName(char *name) {
+    if (CharCategory != NULL) {
+        for (i32 i = 0; i < CHARCATEGORYCOUNT; i++) {
+            if (NuStrICmp(CharCategory[i].name, name) == 0)
+                return i;
+        }
+    }
+    return -1;
+}
+
+i32 CharCategory_IsCategory(GameObject_s *object, i32 index) {
+    if (index < 0 || index >= CHARCATEGORYCOUNT)
+        return 0;
+    CHARCAT_s *category = &CharCategory[index];
+    if (category->model_flags != 0) {
+        if ((category->model_flags & 8) != 0 &&
+            (object->apiobj.character_data->game_character->flags_094[1] & 0x80) != 0)
+            return 0;
+        if ((object->apiobj.character_data->model_flags & category->model_flags) != category->model_flags)
+            return 0;
+    }
+    if (category->game_flags != 0 &&
+        (object->apiobj.character_data->game_character->flags_090 & category->game_flags) !=
+            category->game_flags)
+        return 0;
+    return 1;
+}
+
+// Original characters.cpp cluster: SetMoveAndAnimateFunctions (ELF 0x460dc0)
+// follows the scene/category helpers and precedes character model loading.
+void SetMoveAndAnimateFunctions(u32 model_flag_mask, u32 model_flag_value, u32 game_flag_mask, u32 game_flag_value,
+                                i32 movement_type, void *move_function, void *animate_function, void *draw_function) {
+    for (i32 i = 0; i < CHARCOUNT; ++i) {
+        if (model_flag_mask != 0 && (CDataList[i].model_flags & model_flag_mask) != model_flag_value)
+            continue;
+        if (game_flag_mask != 0 && (GCDataList[i].flags_090 & game_flag_mask) != game_flag_value)
+            continue;
+        if (movement_type != -1 && static_cast<i8>(GCDataList[i].uses_weapon_action) != movement_type)
+            continue;
+        if (move_function != NULL)
+            CDataList[i].move_fn = reinterpret_cast<CHARACTERUPDATEFN>(move_function);
+        if (animate_function != NULL)
+            CDataList[i].animate_fn = reinterpret_cast<CHARACTERUPDATEFN>(animate_function);
+        if (draw_function != NULL)
+            CDataList[i].draw_fn = reinterpret_cast<CHARACTERUPDATEFN>(draw_function);
+    }
+}
+
+void GameLoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append, VARIPTR *buf, VARIPTR *buf_end, i32 area_models,
+                             i32 area) {
+    if (area_models != 0 && CutScenePlayer_Active() != 0 && area != -1 && &ADataList[area] != HUB_ADATA) {
+        area_models = 0;
+    }
+
+    APILoadCharacterModels(list, append, buf, *buf_end, area_models);
+}
+
+i32 InModelListDataFlags(APICHARACTERMODELLIST_s *models, u32 model_flags, u32 game_flags, i32 require_hats,
+                         i32 reject_flag_40) {
+    if (models == nullptr)
+        return 0;
+    for (; models->model_id != -1; ++models) {
+        if (Collection_Got(models->model_id) == 0)
+            continue;
+        const i32 id = models->model_id;
+        if ((GCDataList[id].flags_090 & game_flags) != game_flags ||
+            (CDataList[id].model_flags & model_flags) != model_flags)
+            continue;
+        if (reject_flag_40 != 0 && (GCDataList[id].flags_094[1] & 0x40) != 0)
+            continue;
+        if ((model_flags & 8) != 0 && static_cast<i8>(GCDataList[id].flags_094[1]) < 0)
+            continue;
+        if (require_hats != 0) {
+            if (CanWearHatsInFreePlay(id) == 0)
+                continue;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+i32 RandomIDFromFlags(u32 model_flags, u32 game_flags, i32 require_hat, APICHARACTERMODELLIST_s *excluded,
+                      i32 exclude_hidden) {
+    i16 candidates[500];
+    i32 count = 0;
+    const u32 big_head = model_flags & 8;
+    CHARACTERDATA *character = CDataList;
+    for (i32 id = 0; id < CHARCOUNT; ++id, ++character) {
+        if (excluded != NULL && InModelList(excluded, id, NULL) != 0) {
+            continue;
+        }
+        if (Game_Customiser != NULL &&
+            (Game_Customiser->character_ids[0] == id || Game_Customiser->character_ids[1] == id)) {
+            continue;
+        }
+        GAMECHARACTERDATA *game_character = character->game_character;
+        if (character->move_fn == Move_DEFAULT || (game_character->flags_090 & game_flags) != game_flags ||
+            (character->model_flags & model_flags) != model_flags ||
+            (exclude_hidden != 0 && (game_character->flags_094[1] & 0x40) != 0) ||
+            (big_head != 0 && (game_character->flags_094[1] & 0x80) != 0) || Collection_Got(id) == 0 ||
+            (require_hat != 0 && CanWearHatsInFreePlay(id) == 0)) {
+            continue;
+        }
+        if (count < 500) {
+            candidates[count++] = id;
+        }
+    }
+    if (count == 0) {
+        return -1;
+    }
+    if (count != 1) {
+        return candidates[qrand() / (0xffff / count + 1)];
+    }
+    return candidates[0];
+}
+
+static CHARVARIANT *CharVariant;
+static i32 CHARVARIANTCOUNT;
+
+void CharVariants_Init(CHARVARIANT *variants, i32 count) {
+    if (count > 0 && variants != NULL) {
+        CharVariant = variants;
+        CHARVARIANTCOUNT = count;
+    }
+}
+
+i32 CharVariant_Find(char *name) {
+    if (CharVariant != NULL && CHARVARIANTCOUNT > 0) {
+        for (i32 i = 0; i < CHARVARIANTCOUNT; ++i) {
+            if (NuStrICmp(CharVariant[i].name, name) == 0)
+                return i;
+        }
+    }
+    return -1;
+}
+
 void AddFootSteps(GameObject_s *object) {
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
     if (packet.blending != 0 || packet.animation_index == -1)
@@ -865,17 +1052,5 @@ void HairMovement(GameObject_s *object) {
         object->joint_modifiers[current].rotation_limit_end[2] = static_cast<i16>(0xb556);
     }
     object->field_0x1089 = current + 1;
-}
-
-void ResetCharacterBuffer(i32 force_reset) {
-    if (force_reset == 0 && Area != -1 && Area == last_area) {
-        return;
-    }
-
-    characterbuffer_ptr = characterbuffer_base;
-    memset(characterbuffer_base.void_ptr, 0, CHARACTERBUFFERSIZE);
-    apicharsys->loaded_model_count = apicharsys->permanent_model_count;
-    apicharsys->animation_load_attempts = apicharsys->area_animation_count;
-    apicharsys->loaded_animation_count = apicharsys->area_animation_count;
 }
 

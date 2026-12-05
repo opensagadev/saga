@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.84832,
+    "fuzzy_match_percent": 87.85677,
     "total_code": "4722419",
-    "matched_code": "825504",
-    "matched_code_percent": 17.480534,
+    "matched_code": "827973",
+    "matched_code_percent": 17.532816,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7780,
-    "matched_functions_percent": 57.805187,
+    "matched_functions": 7781,
+    "matched_functions_percent": 57.812614,
     "total_units": 1
   },
   "text": {
@@ -43511,77 +43511,6 @@
           "match_percent": 87.86341
         },
         {
-          "name": "_Z12AddFootStepsP12GameObject_s",
-          "demangled_name": "AddFootSteps(GameObject_s*)",
-          "address": 4651024,
-          "offset": 3761056,
-          "size": 658,
-          "match_percent": 68.84393
-        },
-        {
-          "name": "_Z13SetHeadTargetP12GameObject_sP7nuvec_safff",
-          "demangled_name": "SetHeadTarget(GameObject_s*, nuvec_s*, signed char, float, float, float)",
-          "address": 4651696,
-          "offset": 3761728,
-          "size": 263,
-          "match_percent": 99.96491
-        },
-        {
-          "name": "_Z18SetObjAsHeadTargetP12GameObject_sS0_afff",
-          "demangled_name": "SetObjAsHeadTarget(GameObject_s*, GameObject_s*, signed char, float, float, float)",
-          "address": 4651968,
-          "offset": 3762000,
-          "size": 141,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_Z12HeadMovementP12GameObject_s",
-          "demangled_name": "HeadMovement(GameObject_s*)",
-          "address": 4652112,
-          "offset": 3762144,
-          "size": 3390,
-          "match_percent": 62.16514
-        },
-        {
-          "name": "_Z12HairMovementP12GameObject_s",
-          "demangled_name": "HairMovement(GameObject_s*)",
-          "address": 4656064,
-          "offset": 3766096,
-          "size": 495,
-          "match_percent": 99.962265
-        },
-        {
-          "name": "_Z20ResetCharacterBufferi",
-          "demangled_name": "ResetCharacterBuffer(int)",
-          "address": 4656800,
-          "offset": 3766832,
-          "size": 120,
-          "match_percent": 100.0
-        }
-      ]
-    },
-    {
-      "name": "legoapi/characters/core/charconfig.cpp.o",
-      "source": "src/legoapi/characters/core/charconfig.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/charconfig.o",
-      "functions": [
-        {
-          "name": "_ZL19CC_SetAnimMiscFlagsP8nufpar_sP10ANIMLIST_st.isra.5",
-          "demangled_name": "CC_SetAnimMiscFlags(nufpar_s*, ANIMLIST_s*, unsigned short) [clone .isra.5]",
-          "address": 891624,
-          "offset": 1656,
-          "size": 84,
-          "match_percent": 99.96667
-        },
-        {
-          "name": "_GLOBAL__sub_I_charconfig.cpp",
-          "demangled_name": "_GLOBAL__sub_I_charconfig.cpp",
-          "address": 917520,
-          "offset": 27552,
-          "size": 93,
-          "match_percent": 99.35294
-        },
-        {
           "name": "_Z13LayerFromNameP19GAMECHARACTERDATA_sPc",
           "demangled_name": "LayerFromName(GAMECHARACTERDATA_s*, char*)",
           "address": 4590208,
@@ -43595,7 +43524,7 @@
           "address": 4590336,
           "offset": 3700368,
           "size": 277,
-          "match_percent": 99.60674
+          "match_percent": 98.65169
         },
         {
           "name": "_Z19CharCategories_InitP12CHARCATEGORY",
@@ -43627,7 +43556,7 @@
           "address": 4591040,
           "offset": 3701072,
           "size": 2469,
-          "match_percent": 80.562775
+          "match_percent": 100.0
         },
         {
           "name": "_Z23GameLoadCharacterModelsP23APICHARACTERMODELLIST_siP9variptr_uS2_ii",
@@ -43643,7 +43572,7 @@
           "address": 4593664,
           "offset": 3703696,
           "size": 966,
-          "match_percent": 75.00343
+          "match_percent": 75.10653
         },
         {
           "name": "_Z17RandomIDFromFlagsjjiP23APICHARACTERMODELLIST_si",
@@ -43668,6 +43597,61 @@
           "offset": 3705152,
           "size": 111,
           "match_percent": 99.9
+        },
+        {
+          "name": "_Z12AddFootStepsP12GameObject_s",
+          "demangled_name": "AddFootSteps(GameObject_s*)",
+          "address": 4651024,
+          "offset": 3761056,
+          "size": 658,
+          "match_percent": 68.84393
+        },
+        {
+          "name": "_Z13SetHeadTargetP12GameObject_sP7nuvec_safff",
+          "demangled_name": "SetHeadTarget(GameObject_s*, nuvec_s*, signed char, float, float, float)",
+          "address": 4651696,
+          "offset": 3761728,
+          "size": 263,
+          "match_percent": 99.96491
+        },
+        {
+          "name": "_Z18SetObjAsHeadTargetP12GameObject_sS0_afff",
+          "demangled_name": "SetObjAsHeadTarget(GameObject_s*, GameObject_s*, signed char, float, float, float)",
+          "address": 4651968,
+          "offset": 3762000,
+          "size": 141,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_Z12HeadMovementP12GameObject_s",
+          "demangled_name": "HeadMovement(GameObject_s*)",
+          "address": 4652112,
+          "offset": 3762144,
+          "size": 3390,
+          "match_percent": 62.243774
+        },
+        {
+          "name": "_Z12HairMovementP12GameObject_s",
+          "demangled_name": "HairMovement(GameObject_s*)",
+          "address": 4656064,
+          "offset": 3766096,
+          "size": 495,
+          "match_percent": 99.962265
+        }
+      ]
+    },
+    {
+      "name": "legoapi/characters/core/charconfig.cpp.o",
+      "source": "src/legoapi/characters/core/charconfig.cpp",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/charconfig.o",
+      "functions": [
+        {
+          "name": "_GLOBAL__sub_I_charconfig.cpp",
+          "demangled_name": "_GLOBAL__sub_I_charconfig.cpp",
+          "address": 917520,
+          "offset": 27552,
+          "size": 93,
+          "match_percent": 99.35294
         },
         {
           "name": "_ZL17CC_clear_sfx_miscP8nufpar_s",
@@ -44171,7 +44155,7 @@
           "address": 4600912,
           "offset": 3710944,
           "size": 216,
-          "match_percent": 99.69811
+          "match_percent": 99.98113
         },
         {
           "name": "_ZL11CC_sfx_hurtP8nufpar_s",
@@ -45299,7 +45283,7 @@
           "address": 4625328,
           "offset": 3735360,
           "size": 1633,
-          "match_percent": 91.330986
+          "match_percent": 91.47183
         },
         {
           "name": "_Z23CharConfig_ConfigureAlliP12nufpcomjmp_s",
@@ -67350,6 +67334,30 @@
           "offset": 28032,
           "size": 93,
           "match_percent": 99.35294
+        },
+        {
+          "name": "_Z9StartPermv",
+          "demangled_name": "StartPerm()",
+          "address": 4656560,
+          "offset": 3766592,
+          "size": 44,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_Z7EndPermv",
+          "demangled_name": "EndPerm()",
+          "address": 4656608,
+          "offset": 3766640,
+          "size": 178,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_Z20ResetCharacterBufferi",
+          "demangled_name": "ResetCharacterBuffer(int)",
+          "address": 4656800,
+          "offset": 3766832,
+          "size": 120,
+          "match_percent": 100.0
         }
       ]
     },
@@ -86625,22 +86633,6 @@
           "address": 1837760,
           "offset": 947792,
           "size": 29,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_Z9StartPermv",
-          "demangled_name": "StartPerm()",
-          "address": 4656560,
-          "offset": 3766592,
-          "size": 44,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_Z7EndPermv",
-          "demangled_name": "EndPerm()",
-          "address": 4656608,
-          "offset": 3766640,
-          "size": 178,
           "match_percent": 100.0
         }
       ]
@@ -125725,6 +125717,14 @@
       "match_percent": 0.0
     },
     {
+      "name": "_ZL19CC_SetAnimMiscFlagsP8nufpar_sP10ANIMLIST_st.isra.5",
+      "demangled_name": "CC_SetAnimMiscFlags(nufpar_s*, ANIMLIST_s*, unsigned short) [clone .isra.5]",
+      "address": 891624,
+      "offset": 1656,
+      "size": 84,
+      "match_percent": 0.0
+    },
+    {
       "name": "_ZN6squish17CompressAlphaDxt3EPKhiPv",
       "demangled_name": "squish::CompressAlphaDxt3(unsigned char const*, int, void*)",
       "address": 933632,
@@ -128840,8 +128840,8 @@
   "summary": {
     "bazel_units": 342,
     "functions": 13454,
-    "assigned_functions": 12795,
+    "assigned_functions": 12794,
     "ambiguous_functions": 268,
-    "unassigned_functions": 391
+    "unassigned_functions": 392
   }
 }

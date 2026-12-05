@@ -36,11 +36,12 @@
 
 extern "C" i32 editor_active;
 
+i32 GrappleSwingMode = 1;
 i32 Grapples_Available = 1;
 
-i32 grapple_gizmotype_id = -1;
-i32 Grapple_RopeSwingsAvailable;
 i16 Grapple_RopeSwingRotate = 0x5555;
+i32 Grapple_RopeSwingsAvailable;
+i32 grapple_gizmotype_id = -1;
 
 struct GRAPPLEPROGRESS {
     // One bit per grapple; 32 grapples fit in a single word.

@@ -1,4 +1,5 @@
 #include "legoapi/characters/motion/animation_ids.h"
+#include "globals.h"
 #include "nu2api/nucore/nuvuvec.hpp"
 
 i16 LEGOACT_IDLE = -1;
@@ -83,3 +84,6 @@ i16 LEGOACT_WHIP_BREAK = -1;
 i16 LEGOACT_WHIP_SWING_START = -1;
 i16 LEGOACT_WHIP_SWING_SWING = -1;
 i16 LEGOACT_WHIP_SWING_JUMP = -1;
+i32 JointRotation_On = 1;
+
+USING_EXTRA_ACTIONS_FN UsingExtraActionsFn = NULL;

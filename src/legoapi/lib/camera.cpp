@@ -68,6 +68,8 @@ PLAYPLANE_s PlayPlane[6] = {};
 i32 (*GameCam_ObjLookingWithLeftStick)(GameObject_s *object) = nullptr;
 i32 LookAtBoth = 0;
 NUCAMERA *pNuCam = NULL;
+i32 LEGOCAMMODE_DOORCUT = -1;
+i32 LEGOCAMMODE_OBSTACLE = -1;
 
 struct GAMECAMERA_s;
 
