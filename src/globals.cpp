@@ -36,23 +36,10 @@ f32 nusound_fade_end = 15.0f;
 USING_EXTRA_ACTIONS_FN UsingExtraActionsFn = NULL;
 
 // ------------------------------------------------------------------------
-// Title & display strings
-// ------------------------------------------------------------------------
-
-// ------------------------------------------------------------------------
 // Audio & music
 // ------------------------------------------------------------------------
 spacelevel_action_config_s Actions_DogFightA = {
     0.0f, 1.0f, 2, 10.0f, 0.0f, 7.5f, 1, 7.5f, 7.5f, 3, 0.0f, 0,
-};
-
-// ------------------------------------------------------------------------
-// Camera
-// ------------------------------------------------------------------------
-char *partdebris_name[64] = {
-    "TRAINING_P",   "PART_MOUSE", "PART_BLACK_3", "DRAG_PART_1", "SMALL_PART_2", "RAT_PART",
-    "BOULDER_PART", "POPCORN",    "PART_THROW",   "ENG_POP",     "DOOKU_PART",   "MAUL_P_1",
-    "MAUL_P_2",     "MAUL_P_3",   "SPEAR_HIT",    "RED_BRICK",   "POD_ROCK",
 };
 
 // ------------------------------------------------------------------------
@@ -600,8 +587,6 @@ i32 g_introState = 1;
 i32 nurndr_tritot_this_frame = 0;
 volatile i32 nuvideo_global_vbcnt = 0;
 i32 reset_load = 1;
-i32 ripplemtl;
-ripple_set_s *ripples = NULL;
 i32 ShadowMode = 0;
 
 u64 _0xffffffffffffffff = ~static_cast<u64>(0);

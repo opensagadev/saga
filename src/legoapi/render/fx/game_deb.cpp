@@ -80,6 +80,15 @@ char *debris_name[400] = {
     "BULLET2",        "BULLET_HIT",    "POD_SPARK",
 };
 
+char *partdebris_name[64] = {
+    "TRAINING_P",   "PART_MOUSE", "PART_BLACK_3", "DRAG_PART_1", "SMALL_PART_2", "RAT_PART",
+    "BOULDER_PART", "POPCORN",    "PART_THROW",   "ENG_POP",     "DOOKU_PART",   "MAUL_P_1",
+    "MAUL_P_2",     "MAUL_P_3",   "SPEAR_HIT",    "RED_BRICK",   "POD_ROCK",
+};
+
+ripple_set_s *ripples = NULL;
+i32 ripplemtl;
+
 
 void DebrisKillPlayers() {
     DebrisPreCheckCollisions(&GameCam->pos, 50.0f);
