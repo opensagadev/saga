@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.077515,
+    "fuzzy_match_percent": 88.07775,
     "total_code": "4722419",
     "matched_code": "831382",
     "matched_code_percent": 17.605001,
@@ -16947,7 +16947,7 @@
           "address": 4525808,
           "offset": 3635840,
           "size": 3444,
-          "match_percent": 81.20408
+          "match_percent": 81.205284
         },
         {
           "name": "_ZThn108_N36MechInputTouchGestureBasedController7OnClickER12GameObject_sR11TouchHolder",
@@ -36775,7 +36775,7 @@
           "address": 5226400,
           "offset": 4336432,
           "size": 4691,
-          "match_percent": 73.357735
+          "match_percent": 73.36495
         },
         {
           "name": "_Z23SuperCarry_SetTargetMomP12GameObject_sf",
@@ -37165,7 +37165,7 @@
           "address": 1838448,
           "offset": 948480,
           "size": 666,
-          "match_percent": 99.479454
+          "match_percent": 99.4863
         }
       ]
     },
@@ -40305,7 +40305,7 @@
           "address": 4163600,
           "offset": 3273632,
           "size": 580,
-          "match_percent": 75.871216
+          "match_percent": 75.878784
         },
         {
           "name": "AISysProcessCharacter",
@@ -45782,7 +45782,7 @@
           "address": 1110000,
           "offset": 220032,
           "size": 23545,
-          "match_percent": 53.62854
+          "match_percent": 53.628986
         },
         {
           "name": "_Z24InitCameraTargetMaterialv",
@@ -46146,7 +46146,7 @@
           "address": 2333328,
           "offset": 1443360,
           "size": 929,
-          "match_percent": 99.910995
+          "match_percent": 99.926704
         },
         {
           "name": "_ZL17ProcessSpaceLevelP12spacelevel_s",
@@ -47239,7 +47239,7 @@
           "address": 1406096,
           "offset": 516128,
           "size": 3368,
-          "match_percent": 81.35294
+          "match_percent": 81.35735
         },
         {
           "name": "_ZL16SetComboOpponentP12GameObject_sfii",
@@ -48611,7 +48611,7 @@
           "address": 4758912,
           "offset": 3868944,
           "size": 1360,
-          "match_percent": 81.2462
+          "match_percent": 81.25228
         },
         {
           "name": "_Z18GamePad_InputAngleP12GameObject_sP9GAMEPAD_s",
@@ -48750,12 +48750,6 @@
       ]
     },
     {
-      "name": "legoapi/core/startup/game.cpp.o",
-      "source": "src/legoapi/core/startup/game.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_13/game.o",
-      "functions": []
-    },
-    {
       "name": "legoapi/core/startup/text.cpp.o",
       "source": "src/legoapi/core/startup/text.cpp",
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi_2/text.o",
@@ -48798,7 +48792,7 @@
           "address": 1332560,
           "offset": 442592,
           "size": 249,
-          "match_percent": 99.68627
+          "match_percent": 99.960785
         },
         {
           "name": "_Z23Text_InitDefaultStringsv",
@@ -49916,7 +49910,7 @@
           "address": 4418016,
           "offset": 3528048,
           "size": 313,
-          "match_percent": 94.8421
+          "match_percent": 94.85526
         },
         {
           "name": "NuGCutLocatorIsVisble",
@@ -50379,7 +50373,7 @@
           "address": 5087968,
           "offset": 4198000,
           "size": 2096,
-          "match_percent": 43.107063
+          "match_percent": 43.116173
         },
         {
           "name": "_Z21GameCameraMakeMiniCutP11nugspline_sffffii",
@@ -62650,7 +62644,7 @@
           "address": 4334768,
           "offset": 3444800,
           "size": 4510,
-          "match_percent": 99.23804
+          "match_percent": 99.252045
         },
         {
           "name": "PARTEmitterPos",
@@ -63093,7 +63087,7 @@
           "address": 4774848,
           "offset": 3884880,
           "size": 137,
-          "match_percent": 99.75676
+          "match_percent": 99.945946
         },
         {
           "name": "_Z13Text_LoadFontPcP9variptr_uS1_",
@@ -63865,7 +63859,7 @@
           "address": 1296880,
           "offset": 406912,
           "size": 2390,
-          "match_percent": 64.18812
+          "match_percent": 64.19142
         },
         {
           "name": "_Z15GameObj_GetNameiP12GameObject_sPc",
@@ -64064,7 +64058,7 @@
           "address": 5109952,
           "offset": 4219984,
           "size": 2516,
-          "match_percent": 70.1
+          "match_percent": 70.09818
         },
         {
           "name": "_Z12Credits_InitP11WORLDINFO_s",
@@ -65749,7 +65743,7 @@
           "address": 2025648,
           "offset": 1135680,
           "size": 1130,
-          "match_percent": 91.97425
+          "match_percent": 91.969955
         },
         {
           "name": "_Z15Fade_LSW_UpdateP14STATUS_STAGE_sP14STATUSPACKET_sf",
@@ -65981,7 +65975,7 @@
           "address": 2048304,
           "offset": 1158336,
           "size": 2863,
-          "match_percent": 74.572914
+          "match_percent": 74.57118
         },
         {
           "name": "_Z24LSW_registerStatusScreenv",
@@ -66795,7 +66789,7 @@
           "address": 1150800,
           "offset": 260832,
           "size": 1528,
-          "match_percent": 62.759888
+          "match_percent": 62.76271
         },
         {
           "name": "_Z11EndShopMenui",
@@ -67015,7 +67009,7 @@
           "address": 2373360,
           "offset": 1483392,
           "size": 3747,
-          "match_percent": 73.06061
+          "match_percent": 73.06349
         },
         {
           "name": "_ZL18Shop_DrawCharacterP10shopitem_sP7nuvec_sffttt.part.0",
@@ -67199,7 +67193,7 @@
           "address": 2400800,
           "offset": 1510832,
           "size": 6077,
-          "match_percent": 74.56244
+          "match_percent": 74.56429
         },
         {
           "name": "_Z17DrawSubItemMenu3Dv",
@@ -67231,7 +67225,7 @@
           "address": 2407040,
           "offset": 1517072,
           "size": 796,
-          "match_percent": 98.07735
+          "match_percent": 98.08287
         },
         {
           "name": "_Z25Shop_CollectAllCharactersi",
@@ -67270,7 +67264,7 @@
           "address": 2408160,
           "offset": 1518192,
           "size": 741,
-          "match_percent": 63.79762
+          "match_percent": 63.80357
         },
         {
           "name": "_ZL13TouchCallbackPK20NuPhoneOSMessageData",
@@ -67531,7 +67525,7 @@
           "address": 2436304,
           "offset": 1546336,
           "size": 2955,
-          "match_percent": 66.94215
+          "match_percent": 66.93719
         },
         {
           "name": "_Z21AddStatusMiniKitPartsv",
@@ -73663,7 +73657,7 @@
           "address": 3453776,
           "offset": 2563808,
           "size": 949,
-          "match_percent": 95.08085
+          "match_percent": 95.09787
         },
         {
           "name": "MusicState",
@@ -74543,7 +74537,7 @@
           "address": 3501584,
           "offset": 2611616,
           "size": 1059,
-          "match_percent": 79.85837
+          "match_percent": 79.87125
         },
         {
           "name": "DebrisDraw",
@@ -75127,7 +75121,7 @@
           "address": 3526096,
           "offset": 2636128,
           "size": 2408,
-          "match_percent": 91.33631
+          "match_percent": 91.35242
         },
         {
           "name": "edbitsGetSoundName",
@@ -75303,7 +75297,7 @@
           "address": 3537824,
           "offset": 2647856,
           "size": 570,
-          "match_percent": 99.830505
+          "match_percent": 99.83898
         },
         {
           "name": "_ZL12edanimRenderv",
@@ -76871,7 +76865,7 @@
           "address": 3676704,
           "offset": 2786736,
           "size": 2545,
-          "match_percent": 87.30906
+          "match_percent": 87.314384
         },
         {
           "name": "_Z21TerrainImpactPlatformPh",
@@ -77934,7 +77928,7 @@
           "address": 3848891,
           "offset": 2958923,
           "size": 2252,
-          "match_percent": 98.92658
+          "match_percent": 98.92805
         },
         {
           "name": "_ZL10GetNextRTLPvP5rtl_sPcPi",
@@ -77966,7 +77960,7 @@
           "address": 3851389,
           "offset": 2961421,
           "size": 4488,
-          "match_percent": 99.1384
+          "match_percent": 99.1456
         },
         {
           "name": "_ZL13rtlCalcShadowP10rtlidata_s",
@@ -78150,7 +78144,7 @@
           "address": 3864627,
           "offset": 2974659,
           "size": 2884,
-          "match_percent": 99.79743
+          "match_percent": 99.86876
         },
         {
           "name": "rtlSetExt",
@@ -79134,7 +79128,7 @@
           "address": 3906621,
           "offset": 3016653,
           "size": 2171,
-          "match_percent": 98.08376
+          "match_percent": 98.157265
         },
         {
           "name": "_ZL15edrtlDrawLightsv",
@@ -79237,7 +79231,7 @@
           "address": 919056,
           "offset": 29088,
           "size": 447,
-          "match_percent": 99.63415
+          "match_percent": 99.69512
         },
         {
           "name": "_Z15FadeLoop_SetObjP8nugscn_sPc",
@@ -81321,7 +81315,7 @@
           "address": 4675120,
           "offset": 3785152,
           "size": 893,
-          "match_percent": 62.859505
+          "match_percent": 62.867767
         },
         {
           "name": "_Z29LevelObject_FindIndexFromNamePc",
@@ -82127,7 +82121,7 @@
           "address": 2120640,
           "offset": 1230672,
           "size": 7214,
-          "match_percent": 81.059235
+          "match_percent": 81.06175
         },
         {
           "name": "_Z15JediB_DrawPanelP11WORLDINFO_s",
@@ -82135,7 +82129,7 @@
           "address": 2127856,
           "offset": 1237888,
           "size": 807,
-          "match_percent": 87.07843
+          "match_percent": 87.083336
         },
         {
           "name": "_Z13FactoryB_InitP11WORLDINFO_s",
@@ -82247,7 +82241,7 @@
           "address": 2136208,
           "offset": 1246240,
           "size": 5735,
-          "match_percent": 68.37297
+          "match_percent": 68.37452
         },
         {
           "name": "_Z12KaminoD_InitP11WORLDINFO_s",
@@ -82311,7 +82305,7 @@
           "address": 2144528,
           "offset": 1254560,
           "size": 5430,
-          "match_percent": 94.10627
+          "match_percent": 94.112625
         },
         {
           "name": "_Z12KaminoE_DrawP11WORLDINFO_s",
@@ -83955,7 +83949,7 @@
           "address": 2242256,
           "offset": 1352288,
           "size": 5963,
-          "match_percent": 79.01181
+          "match_percent": 79.0252
         },
         {
           "name": "_Z19EmperorFightA_PanelP11WORLDINFO_s",
@@ -84099,7 +84093,7 @@
           "address": 2256592,
           "offset": 1366624,
           "size": 4747,
-          "match_percent": 71.82193
+          "match_percent": 71.825676
         },
         {
           "name": "_Z16SarlaccPitC_InitP11WORLDINFO_s",
@@ -84497,7 +84491,7 @@
           "address": 1733584,
           "offset": 843616,
           "size": 2007,
-          "match_percent": 80.96135
+          "match_percent": 80.99758
         },
         {
           "name": "_Z16UpdateIconWibblev",
@@ -84513,7 +84507,7 @@
           "address": 1736304,
           "offset": 846336,
           "size": 4058,
-          "match_percent": 56.80067
+          "match_percent": 56.81411
         },
         {
           "name": "_Z8Hub_LoadP11WORLDINFO_sP9variptr_uS2_",
@@ -84817,7 +84811,7 @@
           "address": 1791440,
           "offset": 901472,
           "size": 2720,
-          "match_percent": 76.18132
+          "match_percent": 76.19963
         },
         {
           "name": "_Z17MenuDrawBonusModeP6MENU_s",
@@ -85144,7 +85138,7 @@
           "address": 1222464,
           "offset": 332496,
           "size": 3109,
-          "match_percent": 86.70392
+          "match_percent": 86.70537
         },
         {
           "name": "_Z11FixUpLevelsP10LEVELFIXUP",
@@ -85516,6 +85510,14 @@
       "source": "src/legogame/game.cpp",
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legogame/game.o",
       "functions": [
+        {
+          "name": "_GLOBAL__sub_I_game.cpp",
+          "demangled_name": "_GLOBAL__sub_I_game.cpp",
+          "address": 894576,
+          "offset": 4608,
+          "size": 93,
+          "match_percent": 99.35294
+        },
         {
           "name": "_Z12MakeSaveHashv",
           "demangled_name": "MakeSaveHash()",
@@ -86695,7 +86697,7 @@
     {
       "name": "nu2api/nu2api2013_stubs.cpp.o",
       "source": "src/nu2api/nu2api2013_stubs.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_10/nu2api2013_stubs.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_11/nu2api2013_stubs.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nu2api2013_stubs.cpp",
@@ -86758,7 +86760,7 @@
     {
       "name": "nu2api/nu3d/NuDDSFunctions.cpp.o",
       "source": "src/nu2api/nu3d/NuDDSFunctions.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_10/NuDDSFunctions.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_11/NuDDSFunctions.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuDDSFunctions.cpp",
@@ -86805,7 +86807,7 @@
     {
       "name": "nu2api/nu3d/NuRenderDevice.cpp.o",
       "source": "src/nu2api/nu3d/NuRenderDevice.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/NuRenderDevice.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/NuRenderDevice.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuRenderDevice.cpp",
@@ -86852,7 +86854,7 @@
     {
       "name": "nu2api/nu3d/NuScreen.cpp.o",
       "source": "src/nu2api/nu3d/NuScreen.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_1/NuScreen.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/NuScreen.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuScreen.cpp",
@@ -86931,7 +86933,7 @@
     {
       "name": "nu2api/nu3d/ShaderMtlDescFilter.cpp.o",
       "source": "src/nu2api/nu3d/ShaderMtlDescFilter.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/ShaderMtlDescFilter.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_7/ShaderMtlDescFilter.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_ShaderMtlDescFilter.cpp",
@@ -86978,7 +86980,7 @@
     {
       "name": "nu2api/nu3d/ShaderObjectKey.cpp.o",
       "source": "src/nu2api/nu3d/ShaderObjectKey.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/ShaderObjectKey.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_7/ShaderObjectKey.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_ShaderObjectKey.cpp",
@@ -87025,7 +87027,7 @@
     {
       "name": "nu2api/nu3d/android/NuGLES2Extensions.cpp.o",
       "source": "src/nu2api/nu3d/android/NuGLES2Extensions.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/NuGLES2Extensions.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/NuGLES2Extensions.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuGLES2Extensions.cpp",
@@ -87064,7 +87066,7 @@
     {
       "name": "nu2api/nu3d/android/NuRenderDevice_gles2.cpp.o",
       "source": "src/nu2api/nu3d/android/NuRenderDevice_gles2.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/NuRenderDevice_gles2.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/NuRenderDevice_gles2.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuRenderDevice_gles2.cpp",
@@ -87351,7 +87353,7 @@
     {
       "name": "nu2api/nu3d/android/nubridge_android.c.o",
       "source": "src/nu2api/nu3d/android/nubridge_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nubridge_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nubridge_android.o",
       "functions": [
         {
           "name": "_Z13NuBridgeAllocv",
@@ -87438,7 +87440,7 @@
     {
       "name": "nu2api/nu3d/android/nudlist_android.c.o",
       "source": "src/nu2api/nu3d/android/nudlist_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nudlist_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nudlist_android.o",
       "functions": [
         {
           "name": "VuMtxTranspose",
@@ -87781,7 +87783,7 @@
     {
       "name": "nu2api/nu3d/android/nueffecttex_android.cpp.o",
       "source": "src/nu2api/nu3d/android/nueffecttex_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nueffecttex_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nueffecttex_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nueffecttex_android.cpp",
@@ -87916,7 +87918,7 @@
     {
       "name": "nu2api/nu3d/android/nufmv_android.cpp.o",
       "source": "src/nu2api/nu3d/android/nufmv_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_10/nufmv_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_11/nufmv_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nufmv_android.cpp",
@@ -87955,7 +87957,7 @@
     {
       "name": "nu2api/nu3d/android/nuframebuffer_android.cpp.o",
       "source": "src/nu2api/nu3d/android/nuframebuffer_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuframebuffer_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nuframebuffer_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nuframebuffer_android.cpp",
@@ -88186,7 +88188,7 @@
     {
       "name": "nu2api/nu3d/android/nugscn_android.c.o",
       "source": "src/nu2api/nu3d/android/nugscn_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nugscn_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nugscn_android.o",
       "functions": [
         {
           "name": "_ZL5NuMaxii",
@@ -88337,7 +88339,7 @@
     {
       "name": "nu2api/nu3d/android/nuhgo_android.c.o",
       "source": "src/nu2api/nu3d/android/nuhgo_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuhgo_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nuhgo_android.o",
       "functions": [
         {
           "name": "_Z11NuHGobjReadP9variptr_uPc",
@@ -88392,7 +88394,7 @@
     {
       "name": "nu2api/nu3d/android/numtl_android.cpp.o",
       "source": "src/nu2api/nu3d/android/numtl_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/numtl_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/numtl_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_numtl_android.cpp",
@@ -88559,7 +88561,7 @@
     {
       "name": "nu2api/nu3d/android/nuobject_android.c.o",
       "source": "src/nu2api/nu3d/android/nuobject_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuobject_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nuobject_android.o",
       "functions": [
         {
           "name": "NuFadeObjInit",
@@ -88694,7 +88696,7 @@
     {
       "name": "nu2api/nu3d/android/nuportal_android.c.o",
       "source": "src/nu2api/nu3d/android/nuportal_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuportal_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nuportal_android.o",
       "functions": [
         {
           "name": "Initialise_PS",
@@ -88749,7 +88751,7 @@
     {
       "name": "nu2api/nu3d/android/nuprim_android.c.o",
       "source": "src/nu2api/nu3d/android/nuprim_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuprim_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nuprim_android.o",
       "functions": [
         {
           "name": "NuPrimPushCoordSystem",
@@ -88836,7 +88838,7 @@
     {
       "name": "nu2api/nu3d/android/nuptl_android.c.o",
       "source": "src/nu2api/nu3d/android/nuptl_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuptl_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nuptl_android.o",
       "functions": [
         {
           "name": "NuInitDebrisRenderer",
@@ -88971,7 +88973,7 @@
     {
       "name": "nu2api/nu3d/android/nurain_android.c.o",
       "source": "src/nu2api/nu3d/android/nurain_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_10/nurain_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_11/nurain_android.o",
       "functions": [
         {
           "name": "NuRainProcess",
@@ -89026,7 +89028,7 @@
     {
       "name": "nu2api/nu3d/android/nurenderthread.cpp.o",
       "source": "src/nu2api/nu3d/android/nurenderthread.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nurenderthread.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nurenderthread.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nurenderthread.cpp",
@@ -89137,7 +89139,7 @@
     {
       "name": "nu2api/nu3d/android/nurndr.c.o",
       "source": "src/nu2api/nu3d/android/nurndr.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nurndr.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nurndr.o",
       "functions": [
         {
           "name": "NuDisplayListCheckBuffer",
@@ -89208,7 +89210,7 @@
     {
       "name": "nu2api/nu3d/android/nurndr_android.c.o",
       "source": "src/nu2api/nu3d/android/nurndr_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nurndr_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nurndr_android.o",
       "functions": [
         {
           "name": "NuRenderContextSetWorld",
@@ -89663,7 +89665,7 @@
     {
       "name": "nu2api/nu3d/android/nurndrstat_android.c.o",
       "source": "src/nu2api/nu3d/android/nurndrstat_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nurndrstat_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nurndrstat_android.o",
       "functions": [
         {
           "name": "RndrStateClear",
@@ -89886,7 +89888,7 @@
     {
       "name": "nu2api/nu3d/android/nuscratch_android.c.o",
       "source": "src/nu2api/nu3d/android/nuscratch_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nuscratch_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nuscratch_android.o",
       "functions": [
         {
           "name": "NuScratchReset",
@@ -89941,7 +89943,7 @@
     {
       "name": "nu2api/nu3d/android/nushaderobject.cpp.o",
       "source": "src/nu2api/nu3d/android/nushaderobject.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nushaderobject.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_7/nushaderobject.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nushaderobject.cpp",
@@ -90197,7 +90199,7 @@
           "address": 3194208,
           "offset": 2304240,
           "size": 3640,
-          "match_percent": 95.871864
+          "match_percent": 95.873184
         },
         {
           "name": "NuShaderObjectGLSLSetupMaterial",
@@ -90205,7 +90207,7 @@
           "address": 3197856,
           "offset": 2307888,
           "size": 2381,
-          "match_percent": 72.53333
+          "match_percent": 72.53667
         },
         {
           "name": "_ZN13GLSLParameter17setElementsMatrixEiiPKf",
@@ -90220,7 +90222,7 @@
     {
       "name": "nu2api/nu3d/android/nushaderprogram_android.cpp.o",
       "source": "src/nu2api/nu3d/android/nushaderprogram_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nushaderprogram_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nushaderprogram_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nushaderprogram_android.cpp",
@@ -90275,7 +90277,7 @@
     {
       "name": "nu2api/nu3d/android/nuspecial_android.c.o",
       "source": "src/nu2api/nu3d/android/nuspecial_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuspecial_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nuspecial_android.o",
       "functions": [
         {
           "name": "NuSpecialDrawAtAlpha",
@@ -90298,7 +90300,7 @@
     {
       "name": "nu2api/nu3d/android/nutex_android.c.o",
       "source": "src/nu2api/nu3d/android/nutex_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nutex_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nutex_android.o",
       "functions": [
         {
           "name": "_Z15NuTexReadBitmapPc",
@@ -90449,7 +90451,7 @@
     {
       "name": "nu2api/nu3d/android/nutex_ios_ex.cpp.o",
       "source": "src/nu2api/nu3d/android/nutex_ios_ex.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nutex_ios_ex.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nutex_ios_ex.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nutex_ios_ex.cpp",
@@ -90600,7 +90602,7 @@
     {
       "name": "nu2api/nu3d/android/nuvertexformat_android.cpp.o",
       "source": "src/nu2api/nu3d/android/nuvertexformat_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuvertexformat_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nuvertexformat_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nuvertexformat_android.cpp",
@@ -90623,7 +90625,7 @@
     {
       "name": "nu2api/nu3d/glutils.c.o",
       "source": "src/nu2api/nu3d/glutils.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_10/glutils.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_11/glutils.o",
       "functions": [
         {
           "name": "_Z24CreateSubtractiveTexturePc",
@@ -90654,7 +90656,7 @@
     {
       "name": "nu2api/nu3d/nu3d_includes.cpp.o",
       "source": "src/nu2api/nu3d/nu3d_includes.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nu3d_includes.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nu3d_includes.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nu3d_includes.cpp",
@@ -90662,7 +90664,7 @@
           "address": 904272,
           "offset": 14304,
           "size": 1967,
-          "match_percent": 99.49462
+          "match_percent": 99.51613
         },
         {
           "name": "_ZN15NuMainFilterGen23destroyTextureResourcesEv",
@@ -91334,7 +91336,7 @@
           "address": 2814544,
           "offset": 1924576,
           "size": 2454,
-          "match_percent": 85.05351
+          "match_percent": 85.05518
         },
         {
           "name": "_ZN15NuPostFilterGen29GetSampleOffsets_GaussBlur5x5EiiP5VuVecf",
@@ -97749,7 +97751,7 @@
     {
       "name": "nu2api/nu3d/nucamera.c.o",
       "source": "src/nu2api/nu3d/nucamera.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nucamera.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nucamera.o",
       "functions": [
         {
           "name": "NuCameraSetProjectionMtx",
@@ -97812,7 +97814,7 @@
     {
       "name": "nu2api/nu3d/nurendercontext.cpp.o",
       "source": "src/nu2api/nu3d/nurendercontext.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nurendercontext.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nurendercontext.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nurendercontext.cpp",
@@ -97891,7 +97893,7 @@
     {
       "name": "nu2api/nu3d/nushadermanager_gen.cpp.o",
       "source": "src/nu2api/nu3d/nushadermanager_gen.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nushadermanager_gen.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_7/nushadermanager_gen.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nushadermanager_gen.cpp",
@@ -98074,7 +98076,7 @@
     {
       "name": "nu2api/nu3d/nushadermanagerios.cpp.o",
       "source": "src/nu2api/nu3d/nushadermanagerios.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nushadermanagerios.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_7/nushadermanagerios.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nushadermanagerios.cpp",
@@ -98265,7 +98267,7 @@
     {
       "name": "nu2api/nu3d/nushaderobjectbase.cpp.o",
       "source": "src/nu2api/nu3d/nushaderobjectbase.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_7/nushaderobjectbase.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nushaderobjectbase.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nushaderobjectbase.cpp",
@@ -98328,7 +98330,7 @@
     {
       "name": "nu2api/nu3d/nuvport.c.o",
       "source": "src/nu2api/nu3d/nuvport.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuvport.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nuvport.o",
       "functions": [
         {
           "name": "_Z16NuPs2GetViewportP12nuviewport_s",
@@ -98383,7 +98385,7 @@
     {
       "name": "nu2api/nu3d/nuwater.cpp.o",
       "source": "src/nu2api/nu3d/nuwater.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuwater.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nuwater.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nuwater.cpp",
@@ -98406,7 +98408,7 @@
     {
       "name": "nu2api/nu3d/shaderSemantics.cpp.o",
       "source": "src/nu2api/nu3d/shaderSemantics.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/shaderSemantics.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_7/shaderSemantics.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_shaderSemantics.cpp",
@@ -98429,7 +98431,7 @@
     {
       "name": "nu2api/nuandroid/NuPhoneOSMessage.cpp.o",
       "source": "src/nu2api/nuandroid/NuPhoneOSMessage.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/NuPhoneOSMessage.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/NuPhoneOSMessage.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuPhoneOSMessage.cpp",
@@ -98658,7 +98660,7 @@
     {
       "name": "nu2api/nuandroid/ios_graphics.cpp.o",
       "source": "src/nu2api/nuandroid/ios_graphics.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/ios_graphics.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/ios_graphics.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_ios_graphics.cpp",
@@ -98713,7 +98715,7 @@
     {
       "name": "nu2api/nucore/NuApplicationState.cpp.o",
       "source": "src/nu2api/nucore/NuApplicationState.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/NuApplicationState.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/NuApplicationState.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuApplicationState.cpp",
@@ -98776,13 +98778,13 @@
     {
       "name": "nu2api/nucore/NuInputDevice.cpp.o",
       "source": "src/nu2api/nucore/NuInputDevice.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_12/NuInputDevice.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_13/NuInputDevice.o",
       "functions": []
     },
     {
       "name": "nu2api/nucore/NuInputManager.cpp.o",
       "source": "src/nu2api/nucore/NuInputManager.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/NuInputManager.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/NuInputManager.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuInputManager.cpp",
@@ -99157,7 +99159,7 @@
     {
       "name": "nu2api/nucore/NuMemoryManager.cpp.o",
       "source": "src/nu2api/nucore/NuMemoryManager.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/NuMemoryManager.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/NuMemoryManager.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuMemoryManager.cpp",
@@ -99796,7 +99798,7 @@
     {
       "name": "nu2api/nucore/NuMemoryPool.cpp.o",
       "source": "src/nu2api/nucore/NuMemoryPool.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/NuMemoryPool.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/NuMemoryPool.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuMemoryPool.cpp",
@@ -99995,7 +99997,7 @@
     {
       "name": "nu2api/nucore/NuThreadManager.cpp.o",
       "source": "src/nu2api/nucore/NuThreadManager.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/NuThreadManager.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/NuThreadManager.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuThreadManager.cpp",
@@ -100074,7 +100076,7 @@
     {
       "name": "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
       "source": "src/nu2api/nucore/NuVirtualTouchDevice.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/NuVirtualTouchDevice.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/NuVirtualTouchDevice.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuVirtualTouchDevice.cpp",
@@ -100409,7 +100411,7 @@
     {
       "name": "nu2api/nucore/android/NuEntryPoint_android.cpp.o",
       "source": "src/nu2api/nucore/android/NuEntryPoint_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_1/NuEntryPoint_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/NuEntryPoint_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuEntryPoint_android.cpp",
@@ -100632,7 +100634,7 @@
     {
       "name": "nu2api/nucore/android/NuInputDevice_android.cpp.o",
       "source": "src/nu2api/nucore/android/NuInputDevice_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_1/NuInputDevice_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/NuInputDevice_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuInputDevice_android.cpp",
@@ -100847,7 +100849,7 @@
     {
       "name": "nu2api/nucore/android/NuThread_android.cpp.o",
       "source": "src/nu2api/nucore/android/NuThread_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_1/NuThread_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/NuThread_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuThread_android.cpp",
@@ -101078,7 +101080,7 @@
     {
       "name": "nu2api/nucore/android/bgproc_android.cpp.o",
       "source": "src/nu2api/nucore/android/bgproc_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/bgproc_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/bgproc_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_bgproc_android.cpp",
@@ -101189,7 +101191,7 @@
     {
       "name": "nu2api/nucore/android/nuapi_android.c.o",
       "source": "src/nu2api/nucore/android/nuapi_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nuapi_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/nuapi_android.o",
       "functions": [
         {
           "name": "_Z14NuXboxLiveInitv",
@@ -101308,7 +101310,7 @@
     {
       "name": "nu2api/nucore/android/nuerror_android.c.o",
       "source": "src/nu2api/nucore/android/nuerror_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nuerror_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/nuerror_android.o",
       "functions": [
         {
           "name": "_Z12NuErrorPrintPc",
@@ -101347,7 +101349,7 @@
     {
       "name": "nu2api/nucore/android/numemory_android.cpp.o",
       "source": "src/nu2api/nucore/android/numemory_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/numemory_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/numemory_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_numemory_android.cpp",
@@ -101426,7 +101428,7 @@
     {
       "name": "nu2api/nucore/android/nunew_android.cpp.o",
       "source": "src/nu2api/nucore/android/nunew_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_1/nunew_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/nunew_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nunew_android.cpp",
@@ -101537,7 +101539,7 @@
     {
       "name": "nu2api/nucore/android/nupad_android.c.o",
       "source": "src/nu2api/nucore/android/nupad_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nupad_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/nupad_android.o",
       "functions": [
         {
           "name": "_Z18NuPadGetDeadzonePSP7nupad_s",
@@ -101632,7 +101634,7 @@
     {
       "name": "nu2api/nucore/android/nuthread.c.o",
       "source": "src/nu2api/nucore/android/nuthread.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nuthread.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/nuthread.o",
       "functions": [
         {
           "name": "_ZL10ThreadMainy",
@@ -101751,7 +101753,7 @@
     {
       "name": "nu2api/nucore/android/nutime_android.c.o",
       "source": "src/nu2api/nucore/android/nutime_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nutime_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/nutime_android.o",
       "functions": [
         {
           "name": "_Z29NuGetCurrentTimeMilisecondsPSv",
@@ -101814,7 +101816,7 @@
     {
       "name": "nu2api/nucore/android/nuvideo_android.c.o",
       "source": "src/nu2api/nucore/android/nuvideo_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nuvideo_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/nuvideo_android.o",
       "functions": [
         {
           "name": "_Z20NuVideoSetSwapModePS16NUVIDEO_SWAPMODE",
@@ -101853,7 +101855,7 @@
     {
       "name": "nu2api/nucore/android/screengrab_android.cpp.o",
       "source": "src/nu2api/nucore/android/screengrab_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_10/screengrab_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_11/screengrab_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_screengrab_android.cpp",
@@ -101876,7 +101878,7 @@
     {
       "name": "nu2api/nucore/android/stubs_android.c.o",
       "source": "src/nu2api/nucore/android/stubs_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/stubs_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/stubs_android.o",
       "functions": [
         {
           "name": "NuRndrAddShadowPrims",
@@ -102219,7 +102221,7 @@
     {
       "name": "nu2api/nucore/android/stubvideo.c.o",
       "source": "src/nu2api/nucore/android/stubvideo.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/stubvideo.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/stubvideo.o",
       "functions": [
         {
           "name": "_Z18ScreenDumpAviBeginiPciiiiffi",
@@ -102258,7 +102260,7 @@
     {
       "name": "nu2api/nucore/hashedkey.cpp.o",
       "source": "src/nu2api/nucore/hashedkey.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/hashedkey.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_10/hashedkey.o",
       "functions": [
         {
           "name": "_ZN9HashedKey3SetEPKc",
@@ -102273,7 +102275,7 @@
     {
       "name": "nu2api/nucore/listman.c.o",
       "source": "src/nu2api/nucore/listman.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/listman.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/listman.o",
       "functions": [
         {
           "name": "NuLstCreate",
@@ -102567,7 +102569,7 @@
     {
       "name": "nu2api/nucore/nucore.cpp.o",
       "source": "src/nu2api/nucore/nucore.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/nucore.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nucore.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nucore.cpp",
@@ -102598,7 +102600,7 @@
     {
       "name": "nu2api/nucore/nucore_includes.c.o",
       "source": "src/nu2api/nucore/nucore_includes.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nucore_includes.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/nucore_includes.o",
       "functions": [
         {
           "name": "_ZL7__sputciP7__sFILE",
@@ -106717,7 +106719,7 @@
     {
       "name": "nu2api/nucore/nudeferredfilter.cpp.o",
       "source": "src/nu2api/nucore/nudeferredfilter.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nudeferredfilter.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nudeferredfilter.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nudeferredfilter.cpp",
@@ -106764,7 +106766,7 @@
     {
       "name": "nu2api/nucore/numainfilter.cpp.o",
       "source": "src/nu2api/nucore/numainfilter.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/numainfilter.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/numainfilter.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_numainfilter.cpp",
@@ -106811,7 +106813,7 @@
     {
       "name": "nu2api/nucore/numemory.cpp.o",
       "source": "src/nu2api/nucore/numemory.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/numemory.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/numemory.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_numemory.cpp",
@@ -107050,7 +107052,7 @@
     {
       "name": "nu2api/nucore/numotionaccumfilter.cpp.o",
       "source": "src/nu2api/nucore/numotionaccumfilter.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/numotionaccumfilter.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/numotionaccumfilter.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_numotionaccumfilter.cpp",
@@ -107097,7 +107099,7 @@
     {
       "name": "nu2api/nucore/numotionfilter.cpp.o",
       "source": "src/nu2api/nucore/numotionfilter.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/numotionfilter.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/numotionfilter.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_numotionfilter.cpp",
@@ -107144,7 +107146,7 @@
     {
       "name": "nu2api/nucore/nunetemu.cpp.o",
       "source": "src/nu2api/nucore/nunetemu.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_11/nunetemu.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_12/nunetemu.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nunetemu.cpp",
@@ -107279,7 +107281,7 @@
     {
       "name": "nu2api/nucore/nuonline_android.cpp.o",
       "source": "src/nu2api/nucore/nuonline_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nuonline_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/nuonline_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nuonline_android.cpp",
@@ -107494,7 +107496,7 @@
     {
       "name": "nu2api/nucore/nupad_interface.cpp.o",
       "source": "src/nu2api/nucore/nupad_interface.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nupad_interface.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/nupad_interface.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nupad_interface.cpp",
@@ -107581,7 +107583,7 @@
     {
       "name": "nu2api/nucore/nupostfilter.cpp.o",
       "source": "src/nu2api/nucore/nupostfilter.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nupostfilter.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nupostfilter.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nupostfilter.cpp",
@@ -107612,7 +107614,7 @@
     {
       "name": "nu2api/nucore/nuspeedblurfilter.cpp.o",
       "source": "src/nu2api/nucore/nuspeedblurfilter.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nuspeedblurfilter.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nuspeedblurfilter.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nuspeedblurfilter.cpp",
@@ -107659,7 +107661,7 @@
     {
       "name": "nu2api/nucore/nustring_c.cpp.o",
       "source": "src/nu2api/nucore/nustring_c.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nustring_c.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nustring_c.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nustring_c.cpp",
@@ -107706,7 +107708,7 @@
     {
       "name": "nu2api/nucore/unref.cpp.o",
       "source": "src/nu2api/nucore/unref.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_11/unref.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_12/unref.o",
       "functions": [
         {
           "name": "_Z5unrefPhS_",
@@ -107721,7 +107723,7 @@
     {
       "name": "nu2api/nufile/NuFileDeviceAndroidAPK.cpp.o",
       "source": "src/nu2api/nufile/NuFileDeviceAndroidAPK.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/NuFileDeviceAndroidAPK.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/NuFileDeviceAndroidAPK.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuFileDeviceAndroidAPK.cpp",
@@ -107872,7 +107874,7 @@
     {
       "name": "nu2api/nufile/android/nufile_android.cpp.o",
       "source": "src/nu2api/nufile/android/nufile_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/0/nufile_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/0/nufile_android.o",
       "functions": [
         {
           "name": "NuGetFileHandlePS",
@@ -107951,7 +107953,7 @@
     {
       "name": "nu2api/nufile/nufile.c.o",
       "source": "src/nu2api/nufile/nufile.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nufile.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/nufile.o",
       "functions": [
         {
           "name": "DEVHOST_Interrogate",
@@ -108070,7 +108072,7 @@
     {
       "name": "nu2api/nufile/nufile_android.cpp.o",
       "source": "src/nu2api/nufile/nufile_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/1/nufile_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/1/nufile_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nufile_android.cpp",
@@ -108109,7 +108111,7 @@
     {
       "name": "nu2api/nufile/nufilebase.cpp.o",
       "source": "src/nu2api/nufile/nufilebase.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nufilebase.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nufilebase.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nufilebase.cpp",
@@ -108308,7 +108310,7 @@
     {
       "name": "nu2api/nufile/nufiledevice.cpp.o",
       "source": "src/nu2api/nufile/nufiledevice.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nufiledevice.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nufiledevice.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nufiledevice.cpp",
@@ -108499,7 +108501,7 @@
     {
       "name": "nu2api/nufile/numc.c.o",
       "source": "src/nu2api/nufile/numc.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/numc.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/numc.o",
       "functions": [
         {
           "name": "NuMcOpenSize",
@@ -108634,7 +108636,7 @@
     {
       "name": "nu2api/nufile/tmclient.cpp.o",
       "source": "src/nu2api/nufile/tmclient.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/tmclient.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/tmclient.o",
       "functions": [
         {
           "name": "_ZN8TMClientC1EiPc",
@@ -108769,7 +108771,7 @@
     {
       "name": "nu2api/numath/nufloat_android.c.o",
       "source": "src/nu2api/numath/nufloat_android.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/nufloat_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/nufloat_android.o",
       "functions": [
         {
           "name": "NuFsqrt",
@@ -108816,7 +108818,7 @@
     {
       "name": "nu2api/numath/numath_includes.c.o",
       "source": "src/nu2api/numath/numath_includes.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/numath_includes.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/numath_includes.o",
       "functions": [
         {
           "name": "NuFsel",
@@ -111183,7 +111185,7 @@
     {
       "name": "nu2api/numath/numaths.c.o",
       "source": "src/nu2api/numath/numaths.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_5/numaths.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_6/numaths.o",
       "functions": [
         {
           "name": "rand",
@@ -111502,7 +111504,7 @@
     {
       "name": "nu2api/numath/nutrig_gen.cpp.o",
       "source": "src/nu2api/numath/nutrig_gen.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_10/nutrig_gen.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_11/nutrig_gen.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nutrig_gen.cpp",
@@ -111533,7 +111535,7 @@
     {
       "name": "nu2api/nuplatform/NuPlatform.cpp.o",
       "source": "src/nu2api/nuplatform/NuPlatform.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/NuPlatform.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/NuPlatform.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_NuPlatform.cpp",
@@ -111612,7 +111614,7 @@
     {
       "name": "nu2api/nuplatform/nudevicespecs.cpp.o",
       "source": "src/nu2api/nuplatform/nudevicespecs.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_2/nudevicespecs.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_3/nudevicespecs.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nudevicespecs.cpp",
@@ -111691,7 +111693,7 @@
     {
       "name": "nu2api/nusound/nusound.cpp.o",
       "source": "src/nu2api/nusound/nusound.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound.cpp",
@@ -112730,7 +112732,7 @@
     {
       "name": "nu2api/nusound/nusound3_include.cpp.o",
       "source": "src/nu2api/nusound/nusound3_include.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_7/nusound3_include.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound3_include.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound3_include.cpp",
@@ -112738,7 +112740,7 @@
           "address": 908112,
           "offset": 18144,
           "size": 721,
-          "match_percent": 99.72857
+          "match_percent": 99.74286
         },
         {
           "name": "_ZN7NuMusic18GlobalParseErrorFnEP8nufpar_s",
@@ -114401,7 +114403,7 @@
     {
       "name": "nu2api/nusound/nusound_android.cpp.o",
       "source": "src/nu2api/nusound/nusound_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_android.cpp",
@@ -114409,7 +114411,7 @@
           "address": 912848,
           "offset": 22880,
           "size": 271,
-          "match_percent": 99.40909
+          "match_percent": 99.431816
         },
         {
           "name": "_ZN14NuSoundAndroid19ShutdownAudioDeviceEv",
@@ -114536,7 +114538,7 @@
     {
       "name": "nu2api/nusound/nusound_buffer.cpp.o",
       "source": "src/nu2api/nusound/nusound_buffer.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_buffer.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_buffer.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_buffer.cpp",
@@ -114703,7 +114705,7 @@
     {
       "name": "nu2api/nusound/nusound_bus.cpp.o",
       "source": "src/nu2api/nusound/nusound_bus.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_bus.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_bus.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_bus.cpp",
@@ -114830,7 +114832,7 @@
     {
       "name": "nu2api/nusound/nusound_callback.cpp.o",
       "source": "src/nu2api/nusound/nusound_callback.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_callback.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_callback.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_callback.cpp",
@@ -114845,7 +114847,7 @@
     {
       "name": "nu2api/nusound/nusound_clock.cpp.o",
       "source": "src/nu2api/nusound/nusound_clock.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_clock.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_clock.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_clock.cpp",
@@ -114940,7 +114942,7 @@
     {
       "name": "nu2api/nusound/nusound_decoder.cpp.o",
       "source": "src/nu2api/nusound/nusound_decoder.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_decoder.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_decoder.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_decoder.cpp",
@@ -114948,7 +114950,7 @@
           "address": 910608,
           "offset": 20640,
           "size": 279,
-          "match_percent": 99.422226
+          "match_percent": 99.44444
         },
         {
           "name": "_ZNK14NuSoundDecoder12IsStreamOpenEv",
@@ -115187,7 +115189,7 @@
     {
       "name": "nu2api/nusound/nusound_decoder_ogg.cpp.o",
       "source": "src/nu2api/nusound/nusound_decoder_ogg.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_decoder_ogg.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_decoder_ogg.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_decoder_ogg.cpp",
@@ -115354,7 +115356,7 @@
     {
       "name": "nu2api/nusound/nusound_effect.cpp.o",
       "source": "src/nu2api/nusound/nusound_effect.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_effect.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_effect.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_effect.cpp",
@@ -115393,7 +115395,7 @@
     {
       "name": "nu2api/nusound/nusound_effect_doppler.cpp.o",
       "source": "src/nu2api/nusound/nusound_effect_doppler.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_effect_doppler.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_effect_doppler.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_effect_doppler.cpp",
@@ -115464,7 +115466,7 @@
     {
       "name": "nu2api/nusound/nusound_effect_fader.cpp.o",
       "source": "src/nu2api/nusound/nusound_effect_fader.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_effect_fader.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_effect_fader.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_effect_fader.cpp",
@@ -115591,7 +115593,7 @@
     {
       "name": "nu2api/nusound/nusound_effect_pitchramp.cpp.o",
       "source": "src/nu2api/nusound/nusound_effect_pitchramp.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_effect_pitchramp.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_effect_pitchramp.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_effect_pitchramp.cpp",
@@ -115678,7 +115680,7 @@
     {
       "name": "nu2api/nusound/nusound_handle.cpp.o",
       "source": "src/nu2api/nusound/nusound_handle.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_handle.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_handle.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_handle.cpp",
@@ -116037,7 +116039,7 @@
     {
       "name": "nu2api/nusound/nusound_listener.cpp.o",
       "source": "src/nu2api/nusound/nusound_listener.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_listener.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_listener.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_listener.cpp",
@@ -116252,7 +116254,7 @@
     {
       "name": "nu2api/nusound/nusound_loader.cpp.o",
       "source": "src/nu2api/nusound/nusound_loader.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_loader.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_loader.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_loader.cpp",
@@ -116403,7 +116405,7 @@
     {
       "name": "nu2api/nusound/nusound_loader_ogg.cpp.o",
       "source": "src/nu2api/nusound/nusound_loader_ogg.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_loader_ogg.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_loader_ogg.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_loader_ogg.cpp",
@@ -116794,7 +116796,7 @@
     {
       "name": "nu2api/nusound/nusound_loader_wav.cpp.o",
       "source": "src/nu2api/nusound/nusound_loader_wav.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_loader_wav.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_loader_wav.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_loader_wav.cpp",
@@ -117049,7 +117051,7 @@
     {
       "name": "nu2api/nusound/nusound_memorymanager.cpp.o",
       "source": "src/nu2api/nusound/nusound_memorymanager.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_memorymanager.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_memorymanager.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_memorymanager.cpp",
@@ -117472,7 +117474,7 @@
     {
       "name": "nu2api/nusound/nusound_mixer.cpp.o",
       "source": "src/nu2api/nusound/nusound_mixer.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_mixer.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_mixer.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_mixer.cpp",
@@ -117535,7 +117537,7 @@
     {
       "name": "nu2api/nusound/nusound_routing.cpp.o",
       "source": "src/nu2api/nusound/nusound_routing.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_routing.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_routing.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_routing.cpp",
@@ -117630,7 +117632,7 @@
     {
       "name": "nu2api/nusound/nusound_sample.cpp.o",
       "source": "src/nu2api/nusound/nusound_sample.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_sample.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_sample.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_sample.cpp",
@@ -117829,7 +117831,7 @@
     {
       "name": "nu2api/nusound/nusound_source.cpp.o",
       "source": "src/nu2api/nusound/nusound_source.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_source.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_source.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_source.cpp",
@@ -117932,7 +117934,7 @@
     {
       "name": "nu2api/nusound/nusound_streamer.cpp.o",
       "source": "src/nu2api/nusound/nusound_streamer.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_streamer.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_streamer.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_streamer.cpp",
@@ -118068,7 +118070,7 @@
           "address": 3299520,
           "offset": 2409552,
           "size": 2539,
-          "match_percent": 94.378204
+          "match_percent": 94.38301
         },
         {
           "name": "_ZN15NuSoundStreamer11RequestFillEP22NuSoundStreamingSampleP13NuSoundBufferb14NuSoundWeakPtrI21NuSoundBufferCallbackE",
@@ -118155,7 +118157,7 @@
     {
       "name": "nu2api/nusound/nusound_voice.cpp.o",
       "source": "src/nu2api/nusound/nusound_voice.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_voice.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_voice.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_voice.cpp",
@@ -118810,7 +118812,7 @@
     {
       "name": "nu2api/nusound/nusound_voice_android.cpp.o",
       "source": "src/nu2api/nusound/nusound_voice_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_voice_android.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_voice_android.o",
       "functions": [
         {
           "name": "_GLOBAL__sub_I_nusound_voice_android.cpp",
@@ -119001,7 +119003,7 @@
     {
       "name": "nu2api/nusound/nusound_weakptr.cpp.o",
       "source": "src/nu2api/nusound/nusound_weakptr.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_8/nusound_weakptr.o",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_9/nusound_weakptr.o",
       "functions": [
         {
           "name": "_ZN17NuSoundWeakPtrObjI21NuSoundBufferCallbackE4LinkEP22NuSoundWeakPtrListNode",
@@ -119104,18 +119106,6 @@
       "candidate_units": [
         "legoapi/characters/motion/camera.cpp.o",
         "legoapi/lib/camera.cpp.o"
-      ]
-    },
-    {
-      "name": "_GLOBAL__sub_I_game.cpp",
-      "demangled_name": "_GLOBAL__sub_I_game.cpp",
-      "address": 894576,
-      "offset": 4608,
-      "size": 93,
-      "match_percent": 99.35294,
-      "candidate_units": [
-        "legoapi/core/startup/game.cpp.o",
-        "legogame/game.cpp.o"
       ]
     },
     {
@@ -128837,10 +128827,10 @@
     }
   ],
   "summary": {
-    "bazel_units": 342,
+    "bazel_units": 341,
     "functions": 13454,
-    "assigned_functions": 12795,
-    "ambiguous_functions": 267,
+    "assigned_functions": 12796,
+    "ambiguous_functions": 266,
     "unassigned_functions": 392
   }
 }
