@@ -47,7 +47,7 @@ static void GizBombGens_SetResetFlag(void *world_ptr, void *system_ptr, void *pr
 
     system->reset = 1;
     if (come_from_an_editor == 0) {
-        system->kill_bombs_on_reset = world->reset_requested;
+        system->kill_bombs_on_reset = world->reset_flags;
     } else {
         system->kill_bombs_on_reset = 0;
     }
