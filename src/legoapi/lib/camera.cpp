@@ -107,7 +107,7 @@ static inline i32 NarrowSockPositionAllowed(GameObject_s *object, SOCKSYS *syste
     if (NarrowSockException != NULL) {
         for (NARROWSOCKEXCEPTION *exception = NarrowSockException; exception->level_name != NULL; ++exception) {
             if (exception->level_index == -1 || exception->level_index != level_index ||
-                exception->sock_index != object->sock_position.location.sock)
+                object->sock_position.location.sock != exception->sock_index)
                 continue;
             if (object->sock_position.distance >= exception->start_distance &&
                 object->sock_position.distance <= exception->end_distance)

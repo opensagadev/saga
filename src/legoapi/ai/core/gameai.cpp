@@ -2036,6 +2036,26 @@ static bool GameAICanDefend(GameObject_s *object) {
     return CanFightLikeAJedi(object) != 0 || object->id == id_GAMORREANGUARD;
 }
 
+// An AI player stuck against a blockage on a platform either uses it or, in free play, swaps character.
+static void GameAIClearBlockage(GameObject_s *object) {
+    if ((object->apiobj.character_data->model_flags & 0x88) != 0) {
+        object->pad_gamepad->buttons_pressed |= GAMEPAD_ACTION;
+        object->apiobj.movement_stuck_time = 0.0f;
+        GameObjectSetCanUse(object, NULL, 5, 0, 1.0f);
+    } else if (FreePlay != 0) {
+        object->input_toggle_hold_time -= FRAMETIME;
+        if (object->input_toggle_hold_time <= 0.0f) {
+            Player_ToggleCharacter(object, 1, 0);
+            if (object->id == id_DROIDEKA)
+                Player_ToggleCharacter(object, 1, 0);
+            if (object->apiobj.model_draw_result == 0)
+                object->input_toggle_hold_time = 0.0f;
+            else
+                object->input_toggle_hold_time = 0.25f;
+        }
+    }
+}
+
 void GameAIProcess() {
     if (TimingBarSet == 4)
         TBOPENFN("(Sys)", 4);
@@ -2285,22 +2305,7 @@ void GameAIProcess() {
                            object->apiobj.movement_stuck_time > jump_stuck_time) {
                     if (object->apiobj.supporting_platform_id != -1 && connection != NULL &&
                         (connection->original_traversal_flags[0] & LEGO_AIPATHCNX_BLOCKAGE) != 0) {
-                        if ((object->apiobj.character_data->model_flags & 0x88) != 0) {
-                            object->pad_gamepad->buttons_pressed |= GAMEPAD_ACTION;
-                            object->apiobj.movement_stuck_time = 0.0f;
-                            GameObjectSetCanUse(object, NULL, 5, 0, 1.0f);
-                        } else if (FreePlay != 0) {
-                            object->input_toggle_hold_time -= FRAMETIME;
-                            if (object->input_toggle_hold_time <= 0.0f) {
-                                Player_ToggleCharacter(object, 1, 0);
-                                if (object->id == id_DROIDEKA)
-                                    Player_ToggleCharacter(object, 1, 0);
-                                if (object->apiobj.model_draw_result == 0)
-                                    object->input_toggle_hold_time = 0.0f;
-                                else
-                                    object->input_toggle_hold_time = 0.25f;
-                            }
-                        }
+                        GameAIClearBlockage(object);
                     } else if ((object->ai.capabilities & (LEGO_AIPATHCNX_R2D2GLIDE | LEGO_AIPATHCNX_JUMP)) == 0 ||
                                object->field_0xe31 != 0) {
                         object->ai.using_path_waypoint = 1;

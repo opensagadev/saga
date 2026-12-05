@@ -3003,6 +3003,22 @@ void MovePlayer(GameObject_s *object) {
     GameObjectOrigin(object);
 }
 
+// Turns the object's headings by the rotation its supporting platform made since the previous frame.
+static void TerrainRotateWithPlatform(APIOBJECT &api, NUMTX *previous, NUMTX *current) {
+    NUVEC forward = {0.0f, 0.0f, 1.0f};
+    NUVEC previous_forward, current_forward;
+    NuVecMtxRotate(&previous_forward, &forward, previous);
+    const NUANG previous_heading = NuAtan2D(previous_forward.x, previous_forward.z);
+    NuVecMtxRotate(&current_forward, &forward, current);
+    const NUANG current_heading = NuAtan2D(current_forward.x, current_forward.z);
+    const NUANG rotation = NuAngSub(current_heading, previous_heading);
+    if (rotation != 0) {
+        api.field_0x276 = NuAngAdd(rotation, api.field_0x276);
+        api.facing_angle = NuAngAdd(rotation, api.facing_angle);
+        api.movement_facing_angle = NuAngAdd(rotation, api.movement_facing_angle);
+    }
+}
+
 void TerrainPlayer(GameObject_s *object) {
     NUVEC position;
     GAMEPAD_s *const entry_pad = object->pad_gamepad;
@@ -3305,18 +3321,7 @@ void TerrainPlayer(GameObject_s *object) {
                     NUMTX *previous = NULL;
                     TerrainPlatGetMtx(api.supporting_platform_id, &previous, &current);
                     if (previous != NULL && current != NULL) {
-                        NUVEC forward = {0.0f, 0.0f, 1.0f};
-                        NUVEC previous_forward, current_forward;
-                        NuVecMtxRotate(&previous_forward, &forward, previous);
-                        const NUANG previous_heading = NuAtan2D(previous_forward.x, previous_forward.z);
-                        NuVecMtxRotate(&current_forward, &forward, current);
-                        const NUANG current_heading = NuAtan2D(current_forward.x, current_forward.z);
-                        const NUANG rotation = NuAngSub(current_heading, previous_heading);
-                        if (rotation != 0) {
-                            api.field_0x276 = NuAngAdd(rotation, api.field_0x276);
-                            api.facing_angle = NuAngAdd(rotation, api.facing_angle);
-                            api.movement_facing_angle = NuAngAdd(rotation, api.movement_facing_angle);
-                        }
+                        TerrainRotateWithPlatform(api, previous, current);
                     }
                 }
                 if (api.field_0x287 == 0) {
