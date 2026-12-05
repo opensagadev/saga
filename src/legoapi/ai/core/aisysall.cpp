@@ -17338,8 +17338,8 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
             path = aieditor->current_path;
             if (path->current_node)
                 path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
-                    direction <= 0 ? NuLinkedListGetPrev(&path->nodes, &path->current_node->link)
-                                   : NuLinkedListGetNext(&path->nodes, &path->current_node->link));
+                    direction > 0 ? NuLinkedListGetNext(&path->nodes, &path->current_node->link)
+                                  : NuLinkedListGetPrev(&path->nodes, &path->current_node->link));
             path = aieditor->current_path;
             if (!path->current_node)
                 path->current_node = reinterpret_cast<EDAIPATHNODE_s *>(
