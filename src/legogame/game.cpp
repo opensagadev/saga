@@ -493,6 +493,8 @@ inline void EdVectorControl::operator delete(void *memory) {
 inline EdClassObjectNameControl::~EdClassObjectNameControl() {
 }
 
+SAGA_TARGET_INLINE_COPY(inline EdControl::~EdControl() {})
+
 inline void EdClassObjectNameControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
 }
