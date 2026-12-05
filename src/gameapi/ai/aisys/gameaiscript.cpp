@@ -8658,38 +8658,42 @@ static i32 Action_NoIdleSpeed(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *
     return 1;
 }
 
+static void AddPartDebrisFromParams(AISYS *sys, AISCRIPTPROCESS *processor, char **params, i32 num_params) {
+    NUVEC offset = {0.0f, 0.0f, 0.0f};
+    NUVEC position = {0.0f, 0.0f, 0.0f};
+    i32 type = -1;
+    for (i32 i = 0; i < num_params; i++) {
+        char *value = NuStrIStr(params[i], "name");
+        if (value != NULL)
+            type = PARTLookupType(value + 5);
+        else if ((value = NuStrIStr(params[i], "dx=")) != NULL)
+            offset.x = AIParamToFloat(processor, value + 3);
+        else if ((value = NuStrIStr(params[i], "dy=")) != NULL)
+            offset.y = AIParamToFloat(processor, value + 3);
+        else if ((value = NuStrIStr(params[i], "dz=")) != NULL)
+            offset.z = AIParamToFloat(processor, value + 3);
+        else if ((value = NuStrIStr(params[i], "x=")) != NULL)
+            position.x = AIParamToFloat(processor, value + 2);
+        else if ((value = NuStrIStr(params[i], "y=")) != NULL)
+            position.y = AIParamToFloat(processor, value + 2);
+        else if ((value = NuStrIStr(params[i], "z=")) != NULL)
+            position.z = AIParamToFloat(processor, value + 2);
+        else if ((value = NuStrIStr(params[i], "character=")) != NULL) {
+            GameObject *object = GetNamedGameObject(sys, value + 10);
+            if (object != NULL)
+                position = object->apiobj.collision_position;
+        }
+    }
+    if (type != -1) {
+        NuVecAdd(&position, &position, &offset);
+        AddFiniteShotPART(type, &position, 1);
+    }
+}
+
 static i32 Action_AddPartDebris(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *, char **params,
                                          i32 num_params, i32 first_time, f32) {
-    NUVEC offset = {0.0f, 0.0f, 0.0f};
     if (first_time) {
-        NUVEC position = {0.0f, 0.0f, 0.0f};
-        i32 type = -1;
-        for (i32 i = 0; i < num_params; i++) {
-            char *value = NuStrIStr(params[i], "name");
-            if (value != NULL)
-                type = PARTLookupType(value + 5);
-            else if ((value = NuStrIStr(params[i], "dx=")) != NULL)
-                offset.x = AIParamToFloat(processor, value + 3);
-            else if ((value = NuStrIStr(params[i], "dy=")) != NULL)
-                offset.y = AIParamToFloat(processor, value + 3);
-            else if ((value = NuStrIStr(params[i], "dz=")) != NULL)
-                offset.z = AIParamToFloat(processor, value + 3);
-            else if ((value = NuStrIStr(params[i], "x=")) != NULL)
-                position.x = AIParamToFloat(processor, value + 2);
-            else if ((value = NuStrIStr(params[i], "y=")) != NULL)
-                position.y = AIParamToFloat(processor, value + 2);
-            else if ((value = NuStrIStr(params[i], "z=")) != NULL)
-                position.z = AIParamToFloat(processor, value + 2);
-            else if ((value = NuStrIStr(params[i], "character=")) != NULL) {
-                GameObject *object = GetNamedGameObject(sys, value + 10);
-                if (object != NULL)
-                    position = object->apiobj.collision_position;
-            }
-        }
-        if (type != -1) {
-            NuVecAdd(&position, &position, &offset);
-            AddFiniteShotPART(type, &position, 1);
-        }
+        AddPartDebrisFromParams(sys, processor, params, num_params);
     }
     return 1;
 }
