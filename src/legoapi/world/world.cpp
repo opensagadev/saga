@@ -26,8 +26,9 @@
 #include "nu2api/nusound/nusound.h"
 #include "MechInputTouch/MechInputTouch_types.h"
 
-// World-loading globals whose retail unit is not settled yet (worldinfo.cpp /
-// world/levels.cpp by .data placement).
+// Area_StoryModelList sits in retail areas.cpp's .bss (between CurrentStoryCList
+// and Area_StoryModelCount); defining it there still costs Area_Configure until
+// the rest of the data layout converges, so it stays here for now.
 
 // NOTE: `WORLD` (WORLDINFO) field offsets in world.h are an approximation; the
 // original binary reaches the level/area pointers through WORLDINFO[0x128]
@@ -36,5 +37,4 @@
 // WORLDINFO drift is corrected.
 
 APICHARACTERMODELLIST_s Area_StoryModelList[49];
-u32 LEGOOBJ_DEFAULTLASTCOIN = -1;
 

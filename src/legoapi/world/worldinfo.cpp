@@ -65,8 +65,6 @@ extern "C" {
     extern i32 part_page_on[8];
 }
 
-i32 newlevelfrommenu_newmenuid = -1;
-
 WORLDINFO *WORLD = &WorldInfo[0];
 i32 other_level = -1;
 i32 other_level_override = -1;

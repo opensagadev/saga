@@ -365,7 +365,15 @@ i32 LEVOBJREF_LASTOBJ = -1;
 i32 LEVOBJREF_FIRSTREFOBJ = -1;
 i32 LEVOBJREF_LASTREFOBJ = -1;
 
+i32 LEGOOBJ_ICON_QUESTION = -1;
+i32 LEGOOBJ_ICON_WEIRDO = -1;
+i32 LEGOOBJ_FLOORTARGET = -1;
+i32 LEGOOBJ_GRAPPLE_HOOK = -1;
+u32 LEGOOBJ_DEFAULTLASTCOIN = -1;
+i32 LevSafePlatID[2] = {-1, -1};
+
 i32 KNOBS = -1;
+i32 newlevelfrommenu_newmenuid = -1;
 
 // Original 400-pointer table at 0x61e860: 147 named effects, then empty slots.
 
