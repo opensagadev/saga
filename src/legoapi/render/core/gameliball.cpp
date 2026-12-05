@@ -9870,8 +9870,10 @@ extern "C" {
                 key->emission_position.z = position->z;
                 key->emission_time = emission_time;
                 uv1deb *particle = key->generator(key, effect, emission_time);
-                if (effect->process_spheres != 0 && particle != NULL && i == 1) {
-                    DebrisProcessSpheres(particle, emission_time, effect, key, 1);
+                if (effect->process_spheres != 0 && particle != NULL) {
+                    if (i == 1) {
+                        DebrisProcessSpheres(particle, emission_time, effect, key, 1);
+                    }
                 }
                 emission_time = key->emission_epoch + emission_interval;
             } while (emission_time <= end_time && ++i != 100);
