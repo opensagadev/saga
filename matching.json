@@ -43637,14 +43637,6 @@
           "offset": 3766096,
           "size": 495,
           "match_percent": 99.962265
-        },
-        {
-          "name": "_Z20ResetCharacterBufferi",
-          "demangled_name": "ResetCharacterBuffer(int)",
-          "address": 4656800,
-          "offset": 3766832,
-          "size": 120,
-          "match_percent": 100.0
         }
       ]
     },
@@ -67342,6 +67334,30 @@
           "offset": 28032,
           "size": 93,
           "match_percent": 99.35294
+        },
+        {
+          "name": "_Z9StartPermv",
+          "demangled_name": "StartPerm()",
+          "address": 4656560,
+          "offset": 3766592,
+          "size": 44,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_Z7EndPermv",
+          "demangled_name": "EndPerm()",
+          "address": 4656608,
+          "offset": 3766640,
+          "size": 178,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_Z20ResetCharacterBufferi",
+          "demangled_name": "ResetCharacterBuffer(int)",
+          "address": 4656800,
+          "offset": 3766832,
+          "size": 120,
+          "match_percent": 100.0
         }
       ]
     },
@@ -86617,22 +86633,6 @@
           "address": 1837760,
           "offset": 947792,
           "size": 29,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_Z9StartPermv",
-          "demangled_name": "StartPerm()",
-          "address": 4656560,
-          "offset": 3766592,
-          "size": 44,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_Z7EndPermv",
-          "demangled_name": "EndPerm()",
-          "address": 4656608,
-          "offset": 3766640,
-          "size": 178,
           "match_percent": 100.0
         }
       ]
