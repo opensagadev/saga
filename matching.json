@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.07613,
+    "fuzzy_match_percent": 88.077545,
     "total_code": "4722419",
-    "matched_code": "828745",
-    "matched_code_percent": 17.549164,
+    "matched_code": "831370",
+    "matched_code_percent": 17.60475,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7785,
-    "matched_functions_percent": 57.84234,
+    "matched_functions": 7797,
+    "matched_functions_percent": 57.931496,
     "total_units": 1
   },
   "text": {
@@ -26223,7 +26223,7 @@
           "address": 5615136,
           "offset": 4725168,
           "size": 63,
-          "match_percent": 99.9375
+          "match_percent": 100.0
         },
         {
           "name": "_ZN14EdValueControlIfED0Ev",
@@ -34950,7 +34950,7 @@
           "address": 4507344,
           "offset": 3617376,
           "size": 266,
-          "match_percent": 99.12857
+          "match_percent": 99.98572
         },
         {
           "name": "_ZN10TouchHacks13CanTagVehicleER12GameObject_sS1_",
@@ -45648,7 +45648,7 @@
           "address": 4638512,
           "offset": 3748544,
           "size": 2391,
-          "match_percent": 72.787315
+          "match_percent": 72.50746
         },
         {
           "name": "_Z18Players_BothActivev",
@@ -56522,7 +56522,7 @@
           "address": 2301232,
           "offset": 1411264,
           "size": 98,
-          "match_percent": 97.93104
+          "match_percent": 100.0
         },
         {
           "name": "_ZL24GizBombGens_GetMaxGizmosPv",
@@ -60716,7 +60716,7 @@
           "address": 4643984,
           "offset": 3754016,
           "size": 91,
-          "match_percent": 99.4
+          "match_percent": 100.0
         },
         {
           "name": "_Z16SetToLastSafePosP12GameObject_s",
@@ -63237,7 +63237,7 @@
           "address": 4783856,
           "offset": 3893888,
           "size": 101,
-          "match_percent": 99.94444
+          "match_percent": 100.0
         },
         {
           "name": "_Z17GameDrawMenuEntryP6MENU_sPc",
@@ -69363,7 +69363,7 @@
           "address": 1949248,
           "offset": 1059280,
           "size": 719,
-          "match_percent": 99.601265
+          "match_percent": 99.98101
         },
         {
           "name": "_Z19Techno_FindOperatorPvPP9GAMEPAD_sPP12GameObject_s",
@@ -69944,7 +69944,7 @@
           "address": 3926377,
           "offset": 3036409,
           "size": 351,
-          "match_percent": 99.982605
+          "match_percent": 100.0
         },
         {
           "name": "_ZL16BestSockPositionP7SOCKSYSP7nuvec_sP14SOCKPOSITION_sii",
@@ -75311,7 +75311,7 @@
           "address": 3538816,
           "offset": 2648848,
           "size": 669,
-          "match_percent": 96.8314
+          "match_percent": 100.0
         },
         {
           "name": "_ZL15edbricbFileSaveP10eduimenu_sP10eduiitem_sj",
@@ -75551,7 +75551,7 @@
           "address": 3551616,
           "offset": 2661648,
           "size": 438,
-          "match_percent": 95.22222
+          "match_percent": 96.888885
         },
         {
           "name": "_Z29edgraDetermineNearestInstancef",
@@ -77878,7 +77878,7 @@
           "address": 3847927,
           "offset": 2957959,
           "size": 402,
-          "match_percent": 98.291664
+          "match_percent": 100.0
         },
         {
           "name": "_ZL15InsertAntiLightP5rtl_sP10rtlidata_sf",
@@ -79769,7 +79769,7 @@
           "address": 4860496,
           "offset": 3970528,
           "size": 245,
-          "match_percent": 97.71739
+          "match_percent": 100.0
         },
         {
           "name": "_Z22Particles_LoadAreaPagePc",
@@ -80467,7 +80467,7 @@
           "address": 5120432,
           "offset": 4230464,
           "size": 699,
-          "match_percent": 93.63158
+          "match_percent": 95.8421
         },
         {
           "name": "_Z15SetObjOnSurfaceP12GameObject_si",
@@ -103934,7 +103934,7 @@
           "address": 2484587,
           "offset": 1594619,
           "size": 264,
-          "match_percent": 98.690475
+          "match_percent": 100.0
         },
         {
           "name": "NuFileExtGetExt",
@@ -103942,7 +103942,7 @@
           "address": 2484851,
           "offset": 1594883,
           "size": 197,
-          "match_percent": 98.22581
+          "match_percent": 100.0
         },
         {
           "name": "NuFileExtRemove",
@@ -114505,7 +114505,7 @@
           "address": 3322272,
           "offset": 2432304,
           "size": 22,
-          "match_percent": 99.75
+          "match_percent": 100.0
         },
         {
           "name": "_ZN14NuSoundAndroid15ReportErrorCodeEjPKc",
@@ -118651,7 +118651,7 @@
           "address": 3309136,
           "offset": 2419168,
           "size": 122,
-          "match_percent": 98.19444
+          "match_percent": 100.0
         },
         {
           "name": "_ZNK12NuSoundVoice21AreStopEffectsRunningEv",
