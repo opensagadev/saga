@@ -5177,6 +5177,28 @@ static eduimenu_s *antinodeEditor_OptionsMenu() {
     return menu;
 }
 
+// Turns the selected antinode clockwise, or shrinks it when it is circular.
+static void antinodeEditor_TurnSelectedRight(u32 pressed) {
+    EDANTINODE_s *selected = antinode_selected();
+    if (selected->type != 0) {
+        aieditorsettings.area_rotation = selected->flags;
+        if (pressed & 0x2000)
+            antinode_rotation_repeat() = 20;
+        else
+            antinode_rotation_repeat() += 20;
+        if (antinode_rotation_repeat() > 600)
+            antinode_rotation_repeat() = 600;
+        aieditorsettings.area_rotation = NuAngSub(aieditorsettings.area_rotation, antinode_rotation_repeat());
+        if (antinodeEditor_SelectedIsNearest())
+            antinode_selected()->flags = aieditorsettings.area_rotation;
+        antinodeEditor_AntinodeMoved(antinode_selected());
+    } else {
+        selected->radius *= 0.99f;
+        if (selected->radius < 0.05f)
+            selected->radius = 0.05f;
+    }
+}
+
 eduimenu_s *antinodeEditor_Process(nupad_s *pad) {
     u32 pressed = pad->digital_buttons_pressed;
     if (pressed & 0x80)
@@ -5311,24 +5333,7 @@ eduimenu_s *antinodeEditor_Process(nupad_s *pad) {
         }
     } else if (pad->digital_buttons & 0x8000) {
         if (antinodeEditor_SelectedIsNearest()) {
-            EDANTINODE_s *selected = antinode_selected();
-            if (selected->type != 0) {
-                aieditorsettings.area_rotation = selected->flags;
-                if (pressed & 0x2000)
-                    antinode_rotation_repeat() = 20;
-                else
-                    antinode_rotation_repeat() += 20;
-                if (antinode_rotation_repeat() > 600)
-                    antinode_rotation_repeat() = 600;
-                aieditorsettings.area_rotation = NuAngSub(aieditorsettings.area_rotation, antinode_rotation_repeat());
-                if (antinodeEditor_SelectedIsNearest())
-                    antinode_selected()->flags = aieditorsettings.area_rotation;
-                antinodeEditor_AntinodeMoved(antinode_selected());
-            } else {
-                selected->radius *= 0.99f;
-                if (selected->radius < 0.05f)
-                    selected->radius = 0.05f;
-            }
+            antinodeEditor_TurnSelectedRight(pressed);
         }
     } else if (pad->digital_buttons & 0x2000) {
         if (antinodeEditor_SelectedIsNearest()) {
