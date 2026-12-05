@@ -174,10 +174,9 @@ SplineHelper theSplineHelper;
 KnotHelper theKnotHelper;
 SplineTool theSplineTool;
 EdSystem theEdSystem;
-PropertyMenuMetrics menu_startmetrics = {20, 5, 200, 400};
+i32 EdLevelFntScale = 24;
 eduiiattr_s EdLevelAttr = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
 i32 EdLevelFnt;
-i32 EdLevelFntScale = 24;
 NUMTL *edLevel2dMtl;
 NUMTL *edLevel3dMtl;
 NUMTL *edLevelTexMtl;
@@ -250,7 +249,9 @@ void EdDrawPolyCylinder(VuVec const &start, VuVec const &end, i32 sides,
 static EdBitControl *edBitControl;
 static edui_prop_s *edBitItem;
 static i32 edBitIndex;
-extern EdEnumControl::Item YesNoItems[3];
+EdEnumControl::Item EdEnumControl::YesNoItems[] = {{"Yes", 1}, {"No", 0}, {NULL, 0}};
+EdEnumControl::Item EdEnumControl::OnOffItems[] = {{"On", 1}, {"Off", 0}, {NULL, 0}};
+EdEnumControl::Item EdEnumControl::OpenClosedItems[] = {{"Open", 1}, {"Closed", 0}, {NULL, 0}};
 static EdEnumControl *edEnumControl;
 
 i32 EdManipulator::AxisColour[8] = {
@@ -258,6 +259,7 @@ i32 EdManipulator::AxisColour[8] = {
     static_cast<i32>(0xffff0000), static_cast<i32>(0xff00ffff), static_cast<i32>(0xffff00ff),
     static_cast<i32>(0xffffff00), static_cast<i32>(0xffffffff),
 };
+PropertyMenuMetrics menu_startmetrics = {20, 5, 200, 400};
 
 static EdColourControl *edColourControl;
 

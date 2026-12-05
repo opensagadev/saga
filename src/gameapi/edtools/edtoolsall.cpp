@@ -112,9 +112,6 @@ extern "C" {
 
 eduiitem_s *eduiItemFileSelectorCreate(u32 data, eduiiattr_s *colours, EdUiItemCallback callback, char *text);
 
-EdEnumControl::Item EdEnumControl::OpenClosedItems[] = {{"Open", 1}, {"Closed", 0}, {NULL, 0}};
-EdEnumControl::Item EdEnumControl::OnOffItems[] = {{"On", 1}, {"Off", 0}, {NULL, 0}};
-EdEnumControl::Item EdEnumControl::YesNoItems[] = {{"Yes", 1}, {"No", 0}, {NULL, 0}};
 
 extern i32 AxisColour[8];
 
@@ -406,18 +403,19 @@ extern "C" {
 
     // GCC 4.7 emits these file-scope objects in reverse declaration order, so
     // each group below mirrors the original linked order in reverse.
-    i32 bCameraEnabled = 1;
-    i32 edui_filepick_listsize = 8;
-    u32 eduiitem_context_outline_colour = 0x0000ff00;
-    u32 eduiitem_selected_outline_colour = 0x80ffffff;
-    u32 eduimenu_selected_outline_colour = 0x80ffffff;
-    u32 eduimenu_outline_colour = 0x80404040;
-    f32 edmain_default_camera_speed = 1.0f;
-    i32 ed_main_menu_h = 320;
-    i32 ed_main_menu_w = 180;
-    i32 ed_main_menu_y = 50;
-    i32 ed_main_menu_x = 220;
     eduiiattr_s ed_attr = {0x80000000, 0x80ff0000, 0x80808080, 0x80404040};
+    i32 ed_main_menu_x = 220;
+    i32 ed_main_menu_y = 50;
+    i32 ed_main_menu_w = 180;
+    i32 ed_main_menu_h = 320;
+    f32 edmain_default_camera_speed = 1.0f;
+    i32 edmain_auto_speed = 1;
+    u32 eduimenu_outline_colour = 0x80404040;
+    u32 eduimenu_selected_outline_colour = 0x80ffffff;
+    u32 eduiitem_selected_outline_colour = 0x80ffffff;
+    u32 eduiitem_context_outline_colour = 0x0000ff00;
+    i32 edui_filepick_listsize = 8;
+    i32 bCameraEnabled = 1;
     i32 eduiPropTextPos = -1;
     i32 edmain_render_interacts;
 
@@ -753,10 +751,6 @@ extern "C" {
 
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 
-extern "C" {
-    i32 edmain_auto_speed = 1;
-} // extern "C"
-
 extern "C" i16 id_LANDSPEEDER;
 extern f32 newgamecamtime, cutscenecam_focalLength, CamStopBlend, EMPERORFIGHTA_CAMDYHACK;
 extern i32 CUTCAMONLY, GUNSHIPAHACK, netcamera, complexsockposition_forcesock, movegamecamera_forcesock;
@@ -797,17 +791,17 @@ char FS_Path[256];
 i32 FS_NumFiles;
 i32 FS_CurrentPosFileNum;
 i32 FS_CursorLine;
-char DotDotDir[7] = {'D', '#', '#', '#', '#', '#', '#'};
-i32 FS_SortMode = 3;
-char *FS_CurrentCursorPos = FS_FileList;
-char *FS_CurrentPos = FS_FileList;
 char *FS_FileListEnd = FS_FileList;
+char *FS_CurrentPos = FS_FileList;
+char *FS_CurrentCursorPos = FS_FileList;
 char FS_Title[64] = "Title";
 char FS_Filter[256] = "*.nup | *.hgp   ";
 char FS_FilterOut[256] = "_PC. | _360. | _PS3.";
+f32 FS_Width = 248.0f;
 f32 FS_X = 50.0f;
 f32 FS_Y = 40.0f;
-f32 FS_Width = 248.0f;
+i32 FS_SortMode = 3;
+char DotDotDir[7] = {'D', '#', '#', '#', '#', '#', '#'};
 f32 FS_W;
 f32 FS_H;
 u8 FS_Active;
