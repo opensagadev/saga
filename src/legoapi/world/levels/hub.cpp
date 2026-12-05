@@ -2305,7 +2305,7 @@ void Hub_DrawFreePlaySelect() {
     if (freeplaymode == 0) {
         const f32 progress = freeplaytime / (freeplayduration * 0.5f);
         const f32 alpha = 1.0f - progress;
-        if (progress <= 1.0f && alpha > 0.0f) {
+        if (!(progress > 1.0f) && alpha > 0.0f) {
             AREADATA *area = &ADataList[last_hub_area];
             if ((area->flags & 0x100) == 0) {
                 if ((area->flags & AREAFLAG_BONUS_AREA) != 0) {
