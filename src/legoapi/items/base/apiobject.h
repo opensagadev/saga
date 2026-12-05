@@ -552,7 +552,7 @@ typedef struct APIOBJECT_s {
             i8 field_0x27c; // player/character slot (-1 = none)
             u8 field_0x27d; // terrain/contact flags
             u8 field_0x27e; // previous terrain/contact flags
-            u8 field_0x27f;
+            i8 field_0x27f; // terrain layer (-1 = none)
         };
     };
     u8 field_0x280;       // 0x280

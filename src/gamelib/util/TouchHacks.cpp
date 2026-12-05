@@ -316,7 +316,8 @@ bool TouchHacks::CanToggleTo(GameObject_s &object, i32 id) {
         return false;
     if ((CInfo[object.character_context].flags & 0x100) != 0)
         return false;
-    if (object.apiobj.field_0x27f <= 16 && (TerLayer[static_cast<i8>(object.apiobj.field_0x27f)].flags & 1) != 0 &&
+    if (object.apiobj.field_0x27f >= 0 && object.apiobj.field_0x27f <= 16 &&
+        (TerLayer[object.apiobj.field_0x27f].flags & 1) != 0 &&
         GCDataList[id].field_0x28 <= 0.0f)
         return false;
     if (object.apiobj.field_0x218 != 2000000.0f && object.apiobj.field_0x220 != 2000000.0f &&

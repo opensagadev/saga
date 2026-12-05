@@ -3441,7 +3441,7 @@ void TerrainPlayer(GameObject_s *object) {
                         object->surface_normal = NUVEC{0.0f, 1.0f, 0.0f};
                         api.water_height = 2000000.0f;
                         api.field_0x220 = 2000000.0f;
-                        api.field_0x27f = static_cast<u8>(-1);
+                        api.field_0x27f = -1;
                         api.field_0x280 = static_cast<u8>(-1);
                         object->field_0x1078 = -1;
                     }

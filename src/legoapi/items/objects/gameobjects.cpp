@@ -435,7 +435,7 @@ GameObject_s *AddGameObject(i32 id) {
 
     const u8 object_index = object->apiobj.field_0x289;
     object->field_0x661 = 0xff;
-    object->apiobj.field_0x27f = 0xff;
+    object->apiobj.field_0x27f = -1;
     object->apiobj.field_0x280 = 0xff;
     object->field_0x1086 = 2;
     object->apiobj.flags_low |= APIOBJECT_FLAG_IN_USE;

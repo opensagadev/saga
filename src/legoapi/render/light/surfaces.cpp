@@ -334,23 +334,23 @@ void GetSurfaceInfo(GameObject_s *object, i32 update_surface, f32 shadow_height)
 
     api.water_height = EShadY;
     if (EShadY != 2000000.0f) {
-        i32 layer = EShadowInfo();
-        api.field_0x27f = static_cast<u8>(layer);
-        if (!(VehicleArea != 0 && BonusArea != 0 && (static_cast<u8>(layer) == 7 || static_cast<u8>(layer) == 0x10))) {
-            layer = static_cast<u8>(layer) <= 0x10 ? static_cast<u8>(layer) : 0;
+        u8 layer = EShadowInfo();
+        api.field_0x27f = layer;
+        if (!(VehicleArea != 0 && BonusArea != 0 && (layer == 7 || layer == 0x10))) {
+            layer = layer <= 0x10 ? layer : 0;
             layer &= ~(TERRAINMASK_NONWEAPON | TERRAINMASK_NONDROID | 0x40);
-            api.field_0x27f = static_cast<u8>(layer);
+            api.field_0x27f = layer;
             FindAnglesZX(&EShadNorm, NULL, NULL);
             object->field_0x1068 = static_cast<u16>(temp_xrot);
             object->field_0x106a = static_cast<u16>(temp_zrot);
         } else {
             api.water_height = 2000000.0f;
-            api.field_0x27f = 0xff;
+            api.field_0x27f = -1;
             object->field_0x1068 = 0;
             object->field_0x106a = 0;
         }
     } else {
-        api.field_0x27f = 0xff;
+        api.field_0x27f = -1;
         object->field_0x1068 = 0;
         object->field_0x106a = 0;
     }
@@ -455,7 +455,7 @@ void InitSurfaceInfo(GameObject_s *object) {
     api.intersects_water = static_cast<u8>(IntersectWater(object));
     api.water_height = 2000000.0f;
     api.field_0x220 = 2000000.0f;
-    api.field_0x27f = 0xff;
+    api.field_0x27f = -1;
     api.field_0x280 = 0xff;
     GetSurfaceInfo(object, 1, api.field_0x218);
 

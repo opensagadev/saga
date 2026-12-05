@@ -776,7 +776,8 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
                                                                    (GCDataList[id].flags_094[3] & 2) != 0)) {
                     continue;
                 }
-                if (object->apiobj.field_0x27f <= 16 && (TerLayer[(i8)object->apiobj.field_0x27f].flags & 1) != 0 &&
+                if (object->apiobj.field_0x27f >= 0 && object->apiobj.field_0x27f <= 16 &&
+                    (TerLayer[object->apiobj.field_0x27f].flags & 1) != 0 &&
                     GCDataList[id].field_0x28 <= 0.0f) {
                     continue;
                 }
