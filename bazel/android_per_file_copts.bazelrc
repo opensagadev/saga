@@ -342,7 +342,6 @@ build:target --per_file_copt=^src/nu2api/nusound/nusound_streamer\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nusound/nusound_memorymanager\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nusound/nusound_mixer\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nusound/nusound_routing\.cpp$@-O3
-build:target --per_file_copt=^src/nu2api/nusound/nusound_system\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nusound/nusound\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nusound/nusound_clock\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nusound/nusound_voice\.cpp$@-O3

@@ -37,9 +37,15 @@ class NuSoundStreamDesc {
     virtual u64 GetDecodedLengthBytes() const {
         return GetEncodedLengthBytes();
     }
-    virtual bool DecodeStreamOnOpen() const;
-    virtual i32 GetLoopStart() const;
-    virtual i32 GetLoopEnd() const;
+    virtual bool DecodeStreamOnOpen() const {
+        return false;
+    }
+    virtual i32 GetLoopStart() const {
+        return 0;
+    }
+    virtual i32 GetLoopEnd() const {
+        return 0;
+    }
     virtual u32 GetInterleaveSize() const {
         return 0;
     }
