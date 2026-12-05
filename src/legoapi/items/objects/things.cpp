@@ -245,6 +245,17 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
 
+// GameThingManager D1 dtor @0x4e8a80 clears the global before destruction.
+GameThingManager::~GameThingManager() {
+    theGameThings = NULL;
+}
+
+// GameThingManager::GameThingManager @0x4e8b00: stores the object in
+// theGameThings (the vptr switch to the derived vtable is compiler-generated).
+GameThingManager::GameThingManager(i32 max_things) : ThingManager(max_things) {
+    theGameThings = this;
+}
+
 // CreateThingManager @0x4e8b50: allocate a 0x24-byte GameThingManager from the
 // MemoryManager pool (zeroed) and construct it with room for 4 things. Both the
 // ctor and this function store the object in theGameThings.

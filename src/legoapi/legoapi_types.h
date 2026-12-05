@@ -3958,23 +3958,23 @@ DECOMP_ASSERT(offsetof(ClassEditor, selected_objects) == 0x24, "ClassEditor sele
 DECOMP_ASSERT(offsetof(ClassEditor, snap_ray) == 0x50, "ClassEditor snap-ray offset");
 DECOMP_ASSERT(sizeof(ClassEditor) == 0x70, "ClassEditor ABI");
 struct Fade : FadeBase {
+    void Init(FADEINFO_s *);
     FADETYPE_VALUE GetFadeType() const override;
     void DrawFade();
-    void Init(FADEINFO_s *);
     void InitFade();
     void UpdateFade();
 };
 struct FadeStill : FadeBase {
+    void Init(FADEINFO_s *);
     FADETYPE_VALUE GetFadeType() const override;
     void DrawFade();
-    void Init(FADEINFO_s *);
     void InitFade();
     void UpdateFade();
 };
 struct FadeStillWipe : FadeBase {
+    void Init(FADEINFO_s *);
     FADETYPE_VALUE GetFadeType() const override;
     void DrawFade();
-    void Init(FADEINFO_s *);
     void InitFade();
     void UpdateFade();
 };
@@ -3990,9 +3990,9 @@ struct FadeSystem : FADEINFO_s {
     void Update();
 };
 struct FadeWipe : FadeBase {
+    void Init(FADEINFO_s *);
     FADETYPE_VALUE GetFadeType() const override;
     void DrawFade();
-    void Init(FADEINFO_s *);
     void InitFade();
     void UpdateFade();
 };

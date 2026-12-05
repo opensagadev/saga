@@ -888,14 +888,3 @@ void Hint_Draw(i32 viewport) {
         hintsys.update_fn(hintsys.active_hint, viewport);
 }
 
-// GameThingManager D1 dtor @0x4e8a80 clears the global before destruction.
-GameThingManager::~GameThingManager() {
-    theGameThings = NULL;
-}
-
-// GameThingManager::GameThingManager @0x4e8b00: stores the object in
-// theGameThings (the vptr switch to the derived vtable is compiler-generated).
-GameThingManager::GameThingManager(i32 max_things) : ThingManager(max_things) {
-    theGameThings = this;
-}
-
