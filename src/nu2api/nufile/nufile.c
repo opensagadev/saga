@@ -6,6 +6,32 @@
 #include <string.h>
 
 char application_dir[256];
+
+NUFILE_DEVICE host_device = {
+    0,
+    0,
+    0xe,
+    0,
+    '/',
+
+    0x400,
+    -1,
+    -1,
+
+    -1,
+    {0, 0, 0, 0},
+    "d:",
+    2,
+    2,
+    "",
+    "Host Xbox 360 filesystem",
+    "",
+    "",
+    "",
+
+    &DEV_FormatName,
+    &DEVHOST_Interrogate,
+};
 i32 g_badGameDiscStatus;
 
 i32 NuFileCreatePath(void) {

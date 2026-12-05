@@ -41,6 +41,7 @@ static i32 g_DebrisGlassDistortTID;
 
 // Material render-state cache. These objects occupy the material TU's
 // original data/BSS cluster; the last-applied values start invalid.
+u32 g_currentTexUnit = -1;
 u32 g_lastAlphaBlend = 0xffffffffu;
 u32 g_lastAlphaRef = 0xffffffffu;
 i32 g_renderingReflection = 0;

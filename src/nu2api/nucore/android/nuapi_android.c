@@ -19,6 +19,9 @@
 // The original unit constructs its six homogeneous vectors.
 #include "nu2api/nucore/nuvuvec.hpp"
 
+i32 language_selected = 1;
+i32 g_vaoLifetimeMutex = -1;
+
 void NuXboxLiveInit(void) {
     STUBBED();
 }

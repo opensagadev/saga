@@ -323,6 +323,7 @@ extern "C" {
 #endif
     extern char g_datfileMode;
     extern i32 NuFile_SwapEndianOnWrite;
+    extern NUFILE_DEVICE host_device;
     extern NUFILE_DEVICE *default_device;
 
     i32 DEV_FormatName(NUFILE_DEVICE *device, char *formatted_name, char *path, i32 buf_size);

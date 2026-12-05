@@ -13,7 +13,7 @@
 #include "nu2api/nufile/tmclient.h"
 #include "java/asset_manager.h"
 
-char g_datfileMode = 1;
+i32 read_critical_section = -1;
 
 i64 NuFileAndroidAPK::Seek(i64 offset, NuFile::SeekOrigin::T origin) {
     i32 next;

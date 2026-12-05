@@ -18,6 +18,8 @@
 
 #include "nu2api/nucore/nuvuvec.hpp"
 
+char g_datfileMode = 1;
+
 #ifdef __ANDROID__
 // The original was built against bionic's NDEBUG <ctype.h>, which defines
 // toupper inline; at -O0 the call is not inlined, so the unit emits its

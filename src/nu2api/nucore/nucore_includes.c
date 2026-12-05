@@ -170,8 +170,6 @@ enum NUHEAPBLOCKFLAGS { NUHEAPBLOCK_IN_USE = 0x80000000u, NUHEAPBLOCK_SIZE_MASK 
 #include "nu2api/nufile/android/nufile_android.h"
 #endif
 
-i32 read_critical_section = -1;
-
 static NUDATHDR *curr_dat;
 i32 nufile_try_packed = 0;
 i32 nufile_validate_name;
@@ -180,34 +178,7 @@ i32 nufile_buffering_enabled;
 static i32 nufile_lasterror = 0;
 NUDATFILEINFO dat_file_infos[20];
 
-NUFILE_DEVICE host_device = {
-    0,
-    0,
-    0xe,
-    0,
-    '/',
-
-    0x400,
-    -1,
-    -1,
-
-    -1,
-    {0, 0, 0, 0},
-    "d:",
-    2,
-    2,
-    "",
-    "Host Xbox 360 filesystem",
-    "",
-    "",
-    "",
-
-    &DEV_FormatName,
-    &DEVHOST_Interrogate,
-};
-
 NUFILE_DEVICE *default_device = &host_device;
-i32 language_selected = 1;
 
 static i32 file_time_count;
 static FILEBUFF file_buff[4];
