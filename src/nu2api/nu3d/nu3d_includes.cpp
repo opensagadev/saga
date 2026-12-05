@@ -16407,6 +16407,29 @@ extern "C" {
 
 }
 
+// Links a sort priority into the global list, kept in ascending sort_pri order.
+static void DisplayListInsertSortPri(NUSORTPRI *sort_pri) {
+    NUSORTPRI *previous = NULL;
+    NUSORTPRI *current = global_dlist_manager.sort_list;
+    if (current) {
+        while (current && sort_pri->sort_pri > current->sort_pri) {
+            previous = current;
+            current = current->sys_next;
+        }
+        if (previous) {
+            sort_pri->sys_next = current;
+            previous->sys_next = sort_pri;
+        } else {
+            sort_pri->sys_next = global_dlist_manager.sort_list;
+            global_dlist_manager.sort_list = sort_pri;
+        }
+    } else {
+        global_dlist_manager.sort_list = sort_pri;
+        sort_pri->sys_next = NULL;
+    }
+    ++global_dlist_manager.nused_sort_pris;
+}
+
 // Adds one queued material to the dynamic material list (or bumps its use count).
 static void DynMtlLink(NUMTL *mtl) {
     NUDLIST_MANAGER *mgr = &global_dlist_manager;
@@ -16510,26 +16533,7 @@ static void DynMtlLink(NUMTL *mtl) {
         sp->field_18 = mgr->field_4a8;
         sp->sort_pri = key;
         sp->nmtls = 0;
-
-        nusortpri_s *prev = nullptr;
-        nusortpri_s *cur = mgr->sort_list;
-        if (cur == nullptr) {
-            mgr->sort_list = sp;
-            sp->sys_next = nullptr;
-        } else {
-            while (cur != nullptr && key > cur->sort_pri) {
-                prev = cur;
-                cur = cur->sys_next;
-            }
-            if (prev == nullptr) {
-                sp->sys_next = mgr->sort_list;
-                mgr->sort_list = sp;
-            } else {
-                sp->sys_next = cur;
-                prev->sys_next = sp;
-            }
-        }
-        ++mgr->nused_sort_pris;
+        DisplayListInsertSortPri(sp);
         ++mgr->dyn_mtl_dlist.nsort_pris;
     }
     // New sortpri arm folds its nmtls = 0 store into this increment.
@@ -16715,25 +16719,7 @@ extern "C" {
         record->items = item;
         record->field_18 = 0;
         record->nmtls = 0;
-        NUSORTPRI *previous = NULL;
-        NUSORTPRI *current = global_dlist_manager.sort_list;
-        if (current) {
-            while (current && record->sort_pri > current->sort_pri) {
-                previous = current;
-                current = current->sys_next;
-            }
-            if (previous) {
-                record->sys_next = current;
-                previous->sys_next = record;
-            } else {
-                record->sys_next = global_dlist_manager.sort_list;
-                global_dlist_manager.sort_list = record;
-            }
-        } else {
-            global_dlist_manager.sort_list = record;
-            record->sys_next = NULL;
-        }
-        ++global_dlist_manager.nused_sort_pris;
+        DisplayListInsertSortPri(record);
         DisplayListCreateFxItemPS(item, type);
         return index + 1;
     }
@@ -16790,41 +16776,11 @@ extern "C" void NuDisplaySceneAdd(NUDLDLISTSCENE *scene) {
     global_dlist_manager.dlists[global_dlist_manager.ndisplay_lists++] = scene;
     DisplayListBeforeFrame(scene, 0);
 
-    if (scene->nsort_pris > 0) {
-        NUSORTPRI *sort_list = global_dlist_manager.sort_list;
-        i32 used_count = global_dlist_manager.nused_sort_pris;
-        i32 renderplane = numtl_renderplane;
-        i32 i;
-        for (i = 0; i < scene->nsort_pris; ++i) {
-            NUSORTPRI *sort_pri = &scene->sort_pris[i];
-            if (renderplane != 0) {
-                i32 *key = &sort_pri->sort_pri;
-                *key += renderplane << 17;
-            }
-
-            if (sort_list == nullptr) {
-                sort_pri->sys_next = nullptr;
-                sort_list = sort_pri;
-            } else {
-                const i32 key = sort_pri->sort_pri;
-                NUSORTPRI *previous = nullptr;
-                NUSORTPRI *current = sort_list;
-                while (current != nullptr && key > current->sort_pri) {
-                    previous = current;
-                    current = current->sys_next;
-                }
-                if (previous == nullptr) {
-                    sort_pri->sys_next = sort_list;
-                    sort_list = sort_pri;
-                } else {
-                    sort_pri->sys_next = current;
-                    previous->sys_next = sort_pri;
-                }
-            }
-            ++used_count;
+    for (i32 i = 0; i < scene->nsort_pris; ++i) {
+        if (numtl_renderplane != 0) {
+            scene->sort_pris[i].sort_pri += numtl_renderplane << 17;
         }
-        global_dlist_manager.sort_list = sort_list;
-        global_dlist_manager.nused_sort_pris = used_count;
+        DisplayListInsertSortPri(&scene->sort_pris[i]);
     }
 
     if (scene->material_animations != nullptr) {
