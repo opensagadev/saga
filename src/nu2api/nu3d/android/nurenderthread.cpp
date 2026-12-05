@@ -36,7 +36,7 @@
 static volatile i32 renderThreadCS;
 static i32 renderThreadIsLocked;
 pthread_t g_renderThread;
-thread_local i32 gt_currentThreadId = -1;
+extern thread_local i32 gt_currentThreadId;
 
 // Original file-static double buffers (bss 0x119db.. / 0x119fd..).
 static nurenderscene_s sceneParameters_safe[16];

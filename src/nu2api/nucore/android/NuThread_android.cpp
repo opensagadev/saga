@@ -8,8 +8,9 @@
 #include "nu2api/nucore/nuthread.h"
 #include "nu2api/nucore/nuvuvec.hpp"
 
-static thread_local NuThreadBase *g_currentThread;
+static thread_local NuThreadBase *g_currentThread = NULL;
 static thread_local pthread_t g_currentPthread;
+thread_local i32 gt_currentThreadId = -1;
 i32 g_threadCount;
 
 NuThreadBase *NuThreadGetCurrentThread() {
