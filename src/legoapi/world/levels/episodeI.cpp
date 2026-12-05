@@ -2102,7 +2102,7 @@ static void NewSebulba_SeekSpeed(GameObject_s *object, PODSPRINT_s *ps) {
 
                 GameObject_s *lead_player;
                 if (0.0f > goal)
-                    lead_player = distance <= 0.0f ? player2 : player;
+                    lead_player = distance > 0.0f ? player : player2;
                 else
                     lead_player = distance <= 0.0f ? player : player2;
 
