@@ -15,31 +15,6 @@
 
 i32 read_critical_section = -1;
 
-i64 NuFileAndroidAPK::Seek(i64 offset, NuFile::SeekOrigin::T origin) {
-    i32 next;
-    switch (origin) {
-        case NuFile::SeekOrigin::START:
-            next = offset;
-            break;
-        case NuFile::SeekOrigin::CURRENT:
-            next = position + offset;
-            break;
-        case NuFile::SeekOrigin::END:
-            next = file_size + offset;
-            break;
-        default:
-            next = position;
-            break;
-    }
-    position = MIN(file_size, (MAX(0, next)));
-    return position;
-}
-
-isize NuFileAndroidAPK::Write(const void *buf, usize size) {
-    STUBBED();
-    return 0;
-}
-
 static FILE *g_fileHandles[32] = {NULL};
 
 i32 NuPSFileRead(NUPSFILE index, void *dest, i32 len) {

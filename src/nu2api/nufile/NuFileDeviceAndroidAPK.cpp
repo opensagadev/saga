@@ -20,6 +20,31 @@
 NuFileDeviceAndroidAPK *g_apkFileDevice;
 NuFileAndroidAPK *NuFileAndroidAPK::ms_fileId[0x400];
 
+isize NuFileAndroidAPK::Write(const void *buf, usize size) {
+    STUBBED();
+    return 0;
+}
+
+i64 NuFileAndroidAPK::Seek(i64 offset, NuFile::SeekOrigin::T origin) {
+    i32 next;
+    switch (origin) {
+        case NuFile::SeekOrigin::START:
+            next = offset;
+            break;
+        case NuFile::SeekOrigin::CURRENT:
+            next = position + offset;
+            break;
+        case NuFile::SeekOrigin::END:
+            next = file_size + offset;
+            break;
+        default:
+            next = position;
+            break;
+    }
+    position = MIN(file_size, (MAX(0, next)));
+    return position;
+}
+
 NuFileDeviceAndroidAPK::~NuFileDeviceAndroidAPK() {
 }
 
