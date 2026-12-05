@@ -74,8 +74,18 @@ i32 net_other_level = -1;
 i32 level_already_loaded = -1;
 i32 reset_load = 1;
 
+WORLDINFO WorldInfo[2];
 void (*WorldInfo_InitMenuFn)(WORLDINFO *, i32 *, i32 *) = NULL;
 void (*WorldInfo_InitLastFn)(WORLDINFO *) = NULL;
+i32 WorldInfo_AIEditorResetFn;
+i32 next_level;
+volatile i32 waiting_for_level;
+i32 waiting_for_new_level = 0;
+f32 g_BgLoadDelayHackTimer;
+f32 WaitingForLevelTime = 0;
+volatile i32 abort_load = 0;
+i32 no_more_loads = 0;
+i32 Grass_Available;
 
 /// @brief Pointer to the currently loading world info
 static WORLDINFO *LWORLD = &WorldInfo[0];

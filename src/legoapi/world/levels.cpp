@@ -356,15 +356,6 @@ i32 LEVELOBJECTCOUNT = 0;
 i32 EXTRALEVELOBJECTCOUNT = 0;
 u8 *Game_LevelSave = NULL;
 i32 newlevelfrommenu_newmenuy = 0;
-WORLDINFO WorldInfo[2];
-i32 WorldInfo_AIEditorResetFn;
-i32 next_level;
-volatile i32 waiting_for_level;
-i32 waiting_for_new_level = 0;
-f32 g_BgLoadDelayHackTimer;
-f32 WaitingForLevelTime = 0;
-volatile i32 abort_load = 0;
-i32 no_more_loads = 0;
 i32 LEGOSPL_SPLIT = -1;
 
 i32 LEGOSPL_START = -1;
@@ -377,9 +368,6 @@ i32 LEVOBJREF_LASTREFOBJ = -1;
 i32 KNOBS = -1;
 
 // Original 400-pointer table at 0x61e860: 147 named effects, then empty slots.
-extern "C" {
-i32 Grass_Available;
-}
 
 // Original 0x378fb0: the optimized rotating scan shares the terrain engine state.
 
