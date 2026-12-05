@@ -214,6 +214,7 @@ void ReleaseCable(CABLE_s *cable, i32 snapped) {
 static void UpdateATATCableWrap(CABLE_s *cable, NUVEC *origin, i32 *lost_target) {
     GameObject_s *target = cable->target;
     NUVEC delta;
+    f32 along0, along1;
     if (cable->wrap_count == 0) {
         f32 nearest = NuVecDistSqr(
             origin, NUMTX_GET_ROW_VEC(&cable->target->joint_matrices[atat_locators[0]], 3), &delta);
@@ -235,7 +236,6 @@ static void UpdateATATCableWrap(CABLE_s *cable, NUVEC *origin, i32 *lost_target)
     i32 last = cable->wrap_indices[cable->wrap_count - 1];
     NUVEC *last_position = NUMTX_GET_ROW_VEC(&target->joint_matrices[atat_locators[last]], 3);
     if (cable->wrap_count <= 1) {
-        f32 along0, along1;
         i32 next = (last + 1) & 3;
         i32 previous = (last + 3) & 3;
         // Preserve the reverse-edge locators across the first intersection callback.
@@ -320,8 +320,8 @@ void UpdateCables() {
                 }
                 if (i < cable->point_count - 1) {
                     f32 length = NuVecDist(&cable->points[i + 1], &cable->points[i], &delta);
-                    cable->segment_lengths[i] = length;
                     cable->total_length = length + cable->total_length;
+                    cable->segment_lengths[i] = length;
                 }
             }
             if (grounded)
@@ -348,8 +348,8 @@ void UpdateCables() {
         }
         if (target->id != id_ATAT) {
             if (target->id == id_DRAGBOMB) {
-                target->character_context = 0x34;
                 cable->target->context_animation_timer = 0.0f;
+                target->character_context = 0x34;
             }
         } else {
             UpdateATATCableWrap(cable, &path[0], &lost_target);

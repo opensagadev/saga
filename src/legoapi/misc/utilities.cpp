@@ -1918,8 +1918,8 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *object, i32 object_
     dco_cmodel = NULL;
     dco_id = -1;
     dco_reflectaxis = 0;
-    dco_reflectcoord = 2000000.0f;
     dco_wearinghat = 0;
+    dco_reflectcoord = 2000000.0f;
     if (world == NULL)
         world = WorldInfo_CurrentlyActive();
     if (object_id != -1) {
