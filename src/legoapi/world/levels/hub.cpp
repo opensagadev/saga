@@ -2500,6 +2500,8 @@ void Hub_DrawFreePlaySelect() {
         f32 target_size = size;
         if (Game_OptionsSave != NULL && Game_OptionsSave->widescreen != 0)
             target_size *= 0.875f;
+        f32 icon_x, icon_y, icon_size, icon_alpha;
+        i32 icon_frame;
         if (freeplaymode == 3) {
             f32 source_x, source_y, source_size, opacity;
             i32 frame;
@@ -2524,14 +2526,20 @@ void Hub_DrawFreePlaySelect() {
                 frame = 0xa7;
             }
             const f32 eased = 1.0f - (NU_SIN_LUT(static_cast<i32>(progress * 32768.0f + 16384.0f)) + 1.0f) * 0.5f;
-            DrawCharIcon(list[i].model_id, (x - source_x) * eased + source_x, (y - source_y) * eased + source_y, 0.0f,
-                         (target_size - source_size) * eased + source_size, frame, eased * (1.0f - opacity) + opacity,
-                         eased * (1.0f - opacity) + opacity, 1, NULL);
+            icon_x = (x - source_x) * eased + source_x;
+            icon_y = (y - source_y) * eased + source_y;
+            icon_size = (target_size - source_size) * eased + source_size;
+            icon_frame = frame;
+            icon_alpha = eased * (1.0f - opacity) + opacity;
         } else {
             const f32 offset = 1.0f - NU_SIN_LUT(static_cast<i32>(progress * 16384.0f + 16384.0f));
-            DrawCharIcon(list[i].model_id, offset + offset + x, y, 0.0f, target_size, i == 0 ? 0xa6 : 0xa7, 1.0f, 1.0f,
-                         1, NULL);
+            icon_x = offset + offset + x;
+            icon_y = y;
+            icon_size = target_size;
+            icon_frame = i == 0 ? 0xa6 : 0xa7;
+            icon_alpha = 1.0f;
         }
+        DrawCharIcon(list[i].model_id, icon_x, icon_y, 0.0f, icon_size, icon_frame, icon_alpha, icon_alpha, 1, NULL);
         x += dx * 0.5f;
     }
 }
