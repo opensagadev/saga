@@ -3363,7 +3363,8 @@ i32 NuFileExtConvert(char *dest, char *path) {
         char *out;
         FILEEXTINFO *target;
         target = extensions;
-        for (; target->extension[0] != '\0'; ++target) {
+        // ORIG_BUG: tests the array address instead of the first character.
+        for (; target->extension; ++target) {
             if (target->platform == PC_PLATFORM && target->type == source_type) {
                 out = dest + path_len - source->len + target->len;
                 extension = target->extension;
@@ -3380,7 +3381,8 @@ i32 NuFileExtConvert(char *dest, char *path) {
 
 i32 NuFileExtGetExt(char *dest, i32 dest_size, NUFILETYPE type) {
     FILEEXTINFO *info = extensions;
-    while (info->extension[0] != '\0') {
+    // ORIG_BUG: tests the array address instead of the first character.
+    while (info->extension) {
         if (info->platform == PC_PLATFORM && info->type == type) {
             if (info->len > dest_size) {
                 return 0;
