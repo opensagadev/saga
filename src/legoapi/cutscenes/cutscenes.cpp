@@ -2334,16 +2334,15 @@ void CutScenes_Update(WORLDINFO_s *world, i32 paused) {
                 }
             }
 
-            if (((i != stop_index) || stop_index == -1)) {
-                if (instNuGCutSceneIsFinished(static_cast<instNUGCUTSCENE_s *>(cut->instance)) != 0) {
-                    if (CutScene_StoppedFn != NULL) {
-                        CutScene_StoppedFn(cut);
-                    }
-                    if (CutInstEndCount < 4) {
-                        instance = static_cast<instNUGCUTSCENE_s *>(cut->instance);
-                        CutInstEnd[CutInstEndCount++] = instance;
-                        instance->flags_88 |= 2;
-                    }
+            if ((i != stop_index || stop_index == -1) &&
+                instNuGCutSceneIsFinished(static_cast<instNUGCUTSCENE_s *>(cut->instance)) != 0) {
+                if (CutScene_StoppedFn != NULL) {
+                    CutScene_StoppedFn(cut);
+                }
+                if (CutInstEndCount < 4) {
+                    instance = static_cast<instNUGCUTSCENE_s *>(cut->instance);
+                    CutInstEnd[CutInstEndCount++] = instance;
+                    instance->flags_88 |= 2;
                 }
             }
         }
