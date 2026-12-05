@@ -52,9 +52,6 @@ f32 PUNCHCHARGAP = 0.6f;
 // ------------------------------------------------------------------------
 // Network / multiplayer (podrace, gunship, mines)
 // ------------------------------------------------------------------------
-f32 SYNC_TIMEOUT_TIME = 300.0f;
-i32 internetplay = 1;
-char netname[128] = "default";
 i32 troopers_gdeb[4] = {-1, -1, -1, -1};
 // ------------------------------------------------------------------------
 // Loading screen (LoadPerm) globals
