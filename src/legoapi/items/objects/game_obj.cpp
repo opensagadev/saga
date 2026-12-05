@@ -670,8 +670,8 @@ void ManageGameObjects() {
                         object->apiobj.field_0x287 = 0;
                         object->apiobj.field_0x1f8 = (object->apiobj.field_0x1f8 & ~0x2000) | saved_flags;
                         object->current_hp = object->hitpoints;
-                        object->field_0xe38 = 4;
                         object->field_0xe37 = object->apiobj.character_data->game_character->field_0xf5;
+                        object->field_0xe38 = 4;
                         object->reset_lighting = 1;
                         object->field_0x7a5 = 0xff;
                         if (object->apiobj.field_0x27c != -1)
@@ -1039,7 +1039,7 @@ void GameObjectRotation(GameObject_s *object, i32 mode) {
         object->field_0x105e = x;
         object->field_0x1060 = z;
         if (alignment == 0) {
-            api.pitch_angle = api.roll_angle = 0;
+            api.roll_angle = api.pitch_angle = 0;
         } else if (magnet) {
             if (static_cast<u16>(object->context_animation - 5) <= 1)
                 api.pitch_angle = api.roll_angle = 0;
@@ -1657,8 +1657,8 @@ void UpdateGameObjects(WORLDINFO_s *world) {
             object->sock_segment = -1;
             object->field_0x661 = 0xff;
             if (object->oldpos != NULL) {
-                object->oldpos->location.segment = -1;
                 object->oldpos->location.sock = -1;
+                object->oldpos->location.segment = -1;
             }
         } else {
             ComplexSockPosition(world->sock_sys, &object->apiobj.position, static_cast<i8>(object->field_0x661),
@@ -1937,8 +1937,8 @@ void KillParts_SpeederBike(ADDPART_s *params, i32, i32, GameObject_s *object) {
     NUVEC velocity;
     velocity.x = object->apiobj.velocity.x * 1.5f;
     velocity.y = 0.0f;
-    velocity.z = object->apiobj.velocity.z * 1.5f;
     params->flags = 0x400;
+    velocity.z = object->apiobj.velocity.z * 1.5f;
     params->field_44 = SpeederPart_Kill;
     params->field_48 = SpeederPart_Update;
     params->velocity = &velocity;
@@ -1981,8 +1981,8 @@ void KillParts_SpeederBike(ADDPART_s *params, i32, i32, GameObject_s *object) {
             u16 pitch;
             PointAlongSpline(bikeParts[bike_index].spline_position.spline,
                              bikeParts[bike_index].spline_position.normalized_position, &position, &yaw, &pitch, 1);
-            part->rotation_y = distance < 0.0f ? yaw : yaw - 0x8000;
             part->rotation_x = -pitch;
+            part->rotation_y = distance < 0.0f ? yaw : yaw - 0x8000;
             part->field_13c = 0;
             return;
         }
@@ -2445,8 +2445,8 @@ i32 KillGameObject(GameObject_s *object, i32 requested_reason, i32) {
         }
     }
     object->ai.alerted = 0;
-    object->ai.field_0x1e5_bit6 = 0;
     object->ai.pending_nearest_opponent = NULL;
+    object->ai.field_0x1e5_bit6 = 0;
     object->ai.nearest_opponent = NULL;
     object->ai.pending_opponent = NULL;
     object->ai.pending_nearest_metric = 1000000000.0f;

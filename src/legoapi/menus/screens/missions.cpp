@@ -120,14 +120,14 @@ void MenuDrawMissions(MENU_s *menu) {
         select[1] = tSELECT;
         cancel[1] = tEXIT;
         status[1] = tSELECTING;
-        if (MenuPacket.reserved_1[0]) {
-            select[0] = -1;
-            cancel[0] = tCANCEL;
-            status[0] = tSELECTED;
-        } else {
+        if (!MenuPacket.reserved_1[0]) {
             select[0] = tSELECT;
             cancel[0] = tEXIT;
             status[0] = tSELECTING;
+        } else {
+            select[0] = -1;
+            cancel[0] = tCANCEL;
+            status[0] = tSELECTED;
         }
     } else {
         select[0] = select[1] = tSELECT;

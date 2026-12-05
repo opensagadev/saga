@@ -289,10 +289,10 @@ void NuSoundStreamer::ThreadFunc(void *self) {
         element.loop = false;
         element.start_offset = 0.0f;
         element.weak_flag = false;
-        if (!streamer->queue2.Empty()) {
-            element = streamer->queue2.Pop();
-        } else {
+        if (streamer->queue2.Empty()) {
             element = streamer->queue1.Pop();
+        } else {
+            element = streamer->queue2.Pop();
         }
 
         NuSoundStreamingSample *sample = element.sample;

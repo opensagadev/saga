@@ -104,8 +104,8 @@ void Minicam_AddCommand(i32 type, f32 duration, i32 argument, void *target, nuve
             MiniCam.commands[MiniCam.command_count].type = 3;
             MiniCam.commands[MiniCam.command_count].duration = duration;
             MiniCam.commands[MiniCam.command_count].argument = 0;
-            MiniCam.commands[MiniCam.command_count].position = v000;
             MiniCam.commands[MiniCam.command_count].target = NULL;
+            MiniCam.commands[MiniCam.command_count].position = v000;
             break;
         case 4:
             MiniCam.commands[MiniCam.command_count].type = 4;
@@ -137,8 +137,8 @@ void Minicam_AddCommand(i32 type, f32 duration, i32 argument, void *target, nuve
             break;
         case 8:
             MiniCam.commands[MiniCam.command_count].type = 8;
-            MiniCam.commands[MiniCam.command_count].duration = 0.0f;
             MiniCam.commands[MiniCam.command_count].argument = 0;
+            MiniCam.commands[MiniCam.command_count].duration = 0.0f;
             MiniCam.commands[MiniCam.command_count].position = v000;
             MiniCam.commands[MiniCam.command_count].target = (NUVEC *)target;
             break;
@@ -578,8 +578,8 @@ void GameCameraMakeMiniCut3(u32 flags, float distance, i32 pitch, i32 yaw, i32 r
                                    blend_in_time, 0.0f, 1, 1, MiniCam.reserved_384);
         } else {
             MiniCam.focus = &MiniCam.target;
-            MiniCam.target = v000;
             MiniCam.focus_offset = v000;
+            MiniCam.target = v000;
             MiniCam.position = *position;
             GameCameraMakeMiniCut2(&MiniCam.position, NULL, target_guid, start_time, 1000000000.0f, blend_in_time, 0.0f,
                                    0, 1, MiniCam.reserved_384);
