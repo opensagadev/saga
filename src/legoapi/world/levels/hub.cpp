@@ -953,7 +953,10 @@ static void Hub_MakeFreePlayList(i32 first_model, i32 second_model) {
             const i32 model = FreePlayModelList[index].model_id;
             if ((CDataList[model].model_flags & HUB_FREEPLAY_MODEL_MINIKIT) == 0 ||
                 InCollectList_Index(model, MiniKitCollection.list, MiniKitCollection.count_y) == -1 ||
-                PlayerList[0] == model || PlayerList[1] == model || Collection_Got(model) == 0) {
+                PlayerList[0] == model || PlayerList[1] == model) {
+                continue;
+            }
+            if (Collection_Got(model) == 0) {
                 continue;
             }
             fplist[fpcount++] = FreePlayModelList[index];
@@ -4531,12 +4534,13 @@ void Hub_Update(WORLDINFO_s *world) {
         i32 selected_buildit = -1;
         for (i32 i = 0; HubAreaInfo[i].area_name != NULL && selected_buildit == -1; ++i) {
             if (HubAreaInfo[i].bonus_gizmo != NULL &&
-                GizmoGetOutput(world->gizmo_sys, HubAreaInfo[i].bonus_gizmo, 0, 0) == 0 && Player[0] != NULL &&
-                Player[0]->apiobj.player_controlled && Player[0]->field_0x7a5 != 0x2d &&
-                (static_cast<GIZBUILDIT_s *>(HubAreaInfo[i].bonus_gizmo->object)->available_interacting ||
-                 (nearest_buildit != NULL &&
-                  nearest_buildit == static_cast<GIZBUILDIT_s *>(HubAreaInfo[i].bonus_gizmo->object)))) {
-                selected_buildit = i;
+                GizmoGetOutput(world->gizmo_sys, HubAreaInfo[i].bonus_gizmo, 0, 0) == 0) {
+                if (Player[0] != NULL && Player[0]->apiobj.player_controlled && Player[0]->field_0x7a5 != 0x2d &&
+                    (static_cast<GIZBUILDIT_s *>(HubAreaInfo[i].bonus_gizmo->object)->available_interacting ||
+                     (nearest_buildit != NULL &&
+                      nearest_buildit == static_cast<GIZBUILDIT_s *>(HubAreaInfo[i].bonus_gizmo->object)))) {
+                    selected_buildit = i;
+                }
             }
         }
         if (LevGizmo[0] != NULL) {
