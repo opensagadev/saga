@@ -60,8 +60,8 @@ struct PURSUIT_TRAFFIC_s {
 };
 
 ZAMARROW_s zamarrow;
-i32 pursuit_c_hack = 1;
 f32 traffic_test_z = -360.0f;
+i32 pursuit_c_hack = 1;
 
 static void UpdateZamArrow(WORLDINFO_s *world) {
     if (zamarrow.object != NULL && (zamarrow.object->apiobj.field_0x1f8 & 0x1000) != 0 &&

@@ -43,6 +43,7 @@ struct LEVERPROGRESS {
 
 DECOMP_ASSERT(sizeof(LEVERPROGRESS) == 0xc, "LEVER progress ABI");
 
+i32 lever_gizmotype_id = -1;
 LEVER_CONFIG LeverSys = {0x55};
 
 extern "C" u8 show_lever_hint;
@@ -55,7 +56,6 @@ void ReleaseLever(GameObject_s *object) {
     }
 }
 
-i32 lever_gizmotype_id = -1;
 
 void LEVER_s::ClearMechObjectInterface() {
     if (mech_object != NULL)

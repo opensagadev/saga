@@ -262,10 +262,10 @@ NUVEC GunshipANorm = {};
 i32 bonus_gunship_store_progress_flag = 0;
 struct BONUSGUNSHIP_NETPACKET_s *bonusgunshipb_netpacket = NULL;
 
-char *paint_light_name[3] = {"off_purple", "off_green", "off_orange"};
-char *paint_target_colour[3] = {"but_orange", "but_green", "but_purple"};
-char *paint_panel_name[3] = {"redp", "yellp", "bluep"};
 char *paint_name[6] = {"red_juice", "yellow_juice", "blue_juice", "orange_juice", "green_juice", "purple_juice"};
+char *paint_panel_name[3] = {"redp", "yellp", "bluep"};
+char *paint_target_colour[3] = {"but_orange", "but_green", "but_purple"};
+char *paint_light_name[3] = {"off_purple", "off_green", "off_orange"};
 
 static i32 JediBInitLocator(WORLDINFO_s *world, nuvec_s *position, i32 angle, AILOCATOR *locator, f32 radius) {
     if (netclient != 0) {

@@ -95,13 +95,6 @@ struct STARWARS_PREPARE_SPECIAL_MOVE {
 DECOMP_ASSERT(sizeof(STARWARS_PREPARE_SPECIAL_MOVE) == 8, "special move preparation entry size");
 DECOMP_ASSERT(offsetof(STARWARS_PREPARE_SPECIAL_MOVE, prepare) == 4, "special move preparation callback offset");
 
-STARWARS_PREPARE_SPECIAL_MOVE starwars_prepareforspecialmove[] = {
-    {0x23, StarWars_PrepareJump},           {4, StarWars_PrepareR2D2Glide},
-    {0x18, StarWars_PrepareHatch},          {0x40, StarWars_PrepareHoverTube},
-    {0x1000, StarWars_PrepareBigJump},      {0x8000, StarWars_PrepareTakeOverJump},
-    {0x20000000, StarWars_PrepareObstacle}, {0, NULL},
-};
-
 static i32 StarWars_MidSpecialMove_BigJump(AISYS_s *, AIPACKET_s *, APIOBJECT_s *object);
 static i32 StarWars_MidSpecialMove_UseHatch(AISYS_s *, AIPACKET_s *, APIOBJECT_s *object);
 static i32 StarWars_MidSpecialMove_StartJump(AISYS_s *, AIPACKET_s *, APIOBJECT_s *object);
@@ -113,6 +106,13 @@ MIDSPECIALMOVEFN starwars_midspecialmovefns[] = {
     StarWars_MidSpecialMove_StartJump,
     StarWars_MidSpecialMove_UseHatch,
     StarWars_MidSpecialMove_BigJump,
+};
+
+STARWARS_PREPARE_SPECIAL_MOVE starwars_prepareforspecialmove[] = {
+    {0x23, StarWars_PrepareJump},           {4, StarWars_PrepareR2D2Glide},
+    {0x18, StarWars_PrepareHatch},          {0x40, StarWars_PrepareHoverTube},
+    {0x1000, StarWars_PrepareBigJump},      {0x8000, StarWars_PrepareTakeOverJump},
+    {0x20000000, StarWars_PrepareObstacle}, {0, NULL},
 };
 
 extern f32 jump_stuck_time;
