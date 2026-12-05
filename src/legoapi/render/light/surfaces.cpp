@@ -123,6 +123,9 @@
 #include "nu2api/nu3d/nuspecial_internal.h"
 #include "nu2api/nu3d/nurendercontext.h"
 
+i32 TERRAINMASK_NONWEAPON = 0x20;
+i32 TERRAINMASK_NONDROID;
+
 extern "C" {
     u32 LAYER_HOVERIGNORE = 0xffffffff;
     u16 SURFACEBITS_DUST;
