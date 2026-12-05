@@ -453,10 +453,11 @@ void NuSound3SampleLoadThread(void *arg) {
                         reinterpret_cast<NuSoundSample *>(info.sample)->GetLastErrorState();
 
                     if (request != 0) {
-                        if (error != NuSoundSample::ErrorState::FILE_NOT_FOUND &&
-                            load_state == NuSoundSample::LoadState::NOT_LOADED && info.sample != NULL) {
-                            reinterpret_cast<NuSoundSample *>(info.sample)->Reference();
-                            reinterpret_cast<NuSoundSample *>(info.sample)->Load(NULL, 0, NULL);
+                        if (error != NuSoundSample::ErrorState::FILE_NOT_FOUND) {
+                            if (load_state == NuSoundSample::LoadState::NOT_LOADED && info.sample != NULL) {
+                                reinterpret_cast<NuSoundSample *>(info.sample)->Reference();
+                                reinterpret_cast<NuSoundSample *>(info.sample)->Load(NULL, 0, NULL);
+                            }
                         }
                     }
                 }

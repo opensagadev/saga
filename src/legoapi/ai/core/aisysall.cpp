@@ -668,6 +668,7 @@ static AISCRIPT *AIScriptLoadPakFile(void *pak, char *script_file, char *path, V
         state = (AISTATE *)NuLinkedListGetHead(&script->states);
 
         while (state != NULL) {
+            AISTATE *next = (AISTATE *)NuLinkedListGetNext(&script->states, &state->list_node);
             condition = (AICONDITION *)NuLinkedListGetHead(&state->conditions);
             _unused = state;
 
@@ -681,7 +682,7 @@ static AISCRIPT *AIScriptLoadPakFile(void *pak, char *script_file, char *path, V
                 NuStrICmp(state->name, _unused->name);
             }
 
-            state = (AISTATE *)NuLinkedListGetNext(&script->states, &state->list_node);
+            state = next;
         }
     }
 
@@ -1142,10 +1143,10 @@ static void AISysLoadAreas(AISYS *system, i32 version) {
         area->max_z = EdFileReadFloat();
         area->flags = EdFileReadShort();
         area->system = system;
-        if (version > 19) {
-            area->game_flags = static_cast<u8>(EdFileReadChar());
-        } else {
+        if (version <= 19) {
             EdFileReadChar();
+        } else {
+            area->game_flags = static_cast<u8>(EdFileReadChar());
         }
         EdFileReadChar();
     }
@@ -12771,7 +12772,7 @@ extern "C" {
                 AISysCharacterMovement(system, packet, object, checks);
 
                 if ((packet->field_0x1e7 & AIPACKET_MOVEMENT_SOURCE_MASK) != 0 && packet->special_move_node == NULL &&
-                    packet->movement_target_radius > 0.0f &&
+                    !(packet->movement_target_radius <= 0.0f) &&
                     (object->field_0x1f4 & APIOBJECT_MOTION_FLAG_AI_CONTROLLED) != 0) {
                     NUVEC *source_position = NULL;
                     const u8 source = (packet->field_0x1e7 >> 2) & 3;
@@ -14998,7 +14999,7 @@ extern "C" {
                     AISysGetPathPos(aieditor->ai_system, &node->position, &info, first_path, 0xff);
                     if (info.on_path) {
                         node->path_flags = info.connection - path->connections;
-                        if (info.dist > 0.5f || (info.direction != 0 && info.dist < 0.5f)) {
+                        if (info.dist > 0.5f || (info.direction != 0 && !(info.dist >= 0.5f))) {
                             node->runtime_flags |= 4;
                         }
                         node->runtime_flags |= 1;
@@ -16623,7 +16624,16 @@ eduimenu_s *locatorEditor_Process(nupad_s *pad) {
     } else if ((pad->digital_buttons & 0x100) != 0) {
         if ((pad->digital_buttons_pressed & 0x08) != 0) {
             EDLOCATORSET_s *set = aieditor->current_locator_set;
-            if (set != nullptr) {
+            if (set == nullptr) {
+                if (aieditor->current_locator != nullptr) {
+                    EDLOCATOR_s *&selection = aieditor->current_locator;
+                    selection = (EDLOCATOR_s *)NuLinkedListGetNext(&aieditor->locators, &selection->link);
+                }
+                if (aieditor->current_locator == nullptr) {
+                    EDLOCATOR_s *&selection = aieditor->current_locator;
+                    selection = (EDLOCATOR_s *)NuLinkedListGetHead(&aieditor->locators);
+                }
+            } else {
                 EDLOCATOR_s *current = aieditor->current_locator;
                 EDLOCATOR_s *next = nullptr;
                 if (current != nullptr) {
@@ -16638,15 +16648,6 @@ eduimenu_s *locatorEditor_Process(nupad_s *pad) {
                     next = set->locators[0];
                 }
                 aieditor->current_locator = next;
-            } else {
-                if (aieditor->current_locator != nullptr) {
-                    EDLOCATOR_s *&selection = aieditor->current_locator;
-                    selection = (EDLOCATOR_s *)NuLinkedListGetNext(&aieditor->locators, &selection->link);
-                }
-                if (aieditor->current_locator == nullptr) {
-                    EDLOCATOR_s *&selection = aieditor->current_locator;
-                    selection = (EDLOCATOR_s *)NuLinkedListGetHead(&aieditor->locators);
-                }
             }
             locatorEditor_FocusCurrent();
         } else if ((pad->digital_buttons_pressed & 0x02) != 0) {
@@ -16755,10 +16756,10 @@ eduimenu_s *locatorEditor_Process(nupad_s *pad) {
             for (i32 index = 0; index < 64 && set->locators[index] != nullptr; ++index) {
                 if (set->locators[index] == nearest) {
                     for (; index < 64; ++index) {
-                        if (index < 63) {
-                            set->locators[index] = set->locators[index + 1];
-                        } else {
+                        if (index >= 63) {
                             set->locators[index] = nullptr;
+                        } else {
+                            set->locators[index] = set->locators[index + 1];
                         }
                     }
                     break;
@@ -17190,22 +17191,24 @@ eduimenu_s *pathEditor_Process(nupad_s *pad) {
             path = aieditor->current_path;
             EDAIPATHNODE_s *node = path->current_node, *nearest = path->nearest_node;
             if (node) {
-                if (nearest && node != nearest) {
-                    bool connected = pathEditor_HasConnection(node, nearest);
-                    if (connected) {
-                        eduimenu_s *menu = eduiMenuCreate(200, 70, 240, 270, ed_fnt,
-                                                          pathEditor_cbCancelDisconnectNodeMenu,
-                                                          "Disconnect current path node??");
-                        if (menu) {
-                            eduiMenuAddItem(menu,
-                                            eduiItemSelCreate(0, attr, 0, 0, pathEditor_cbDisconnectPathNode, "No"));
-                            eduiMenuAddItem(menu,
-                                            eduiItemSelCreate(1, attr, 0, 0, pathEditor_cbDisconnectPathNode, "Yes"));
+                if (nearest) {
+                    if (node != nearest) {
+                        bool connected = pathEditor_HasConnection(node, nearest);
+                        if (connected) {
+                            eduimenu_s *menu =
+                                eduiMenuCreate(200, 70, 240, 270, ed_fnt, pathEditor_cbCancelDisconnectNodeMenu,
+                                               "Disconnect current path node??");
+                            if (menu) {
+                                eduiMenuAddItem(
+                                    menu, eduiItemSelCreate(0, attr, 0, 0, pathEditor_cbDisconnectPathNode, "No"));
+                                eduiMenuAddItem(
+                                    menu, eduiItemSelCreate(1, attr, 0, 0, pathEditor_cbDisconnectPathNode, "Yes"));
+                            }
+                            return menu;
                         }
-                        return menu;
+                        connected = pathEditor_ConnectNodes(node, nearest);
+                        pathEditorSetCamPos(&nearest->position, 1);
                     }
-                    connected = pathEditor_ConnectNodes(node, nearest);
-                    pathEditorSetCamPos(&nearest->position, 1);
                 }
             }
         }

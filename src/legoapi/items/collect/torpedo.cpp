@@ -385,8 +385,8 @@ void TorpedoCode(GameObject_s *object, i32 fire, f32 fire_cooldown) {
                 object->force_glow_timer = 0.25f;
         } else if (!(object->force_glow_timer > 0.0f) || object->torpedo->target == NULL) {
             object->torpedo->target = target;
-            object->torpedo->target_type = target_type;
             object->force_glow_timer = 0.0f;
+            object->torpedo->target_type = target_type;
         } else {
             object->force_glow_timer -= 2.0f * FRAMETIME;
             if (object->force_glow_timer < 0.0f)

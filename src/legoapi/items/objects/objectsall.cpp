@@ -2376,8 +2376,8 @@ void edpartPtlShelve(i32 index) {
 void edpartPlace(i32 index, nuvec_s *position) {
     part_emits[index].position = *position;
     part_emits[index].rotation_2c = static_cast<i16>(edpart_emitrotz);
-    part_emits[index].rotation_30 = static_cast<i16>(edpart_emitrotx);
     part_emits[index].rotation_2e = static_cast<i16>(edpart_emitroty);
+    part_emits[index].rotation_30 = static_cast<i16>(edpart_emitrotx);
 }
 
 void edpartMultipleCopyCopy() {
@@ -3551,8 +3551,8 @@ extern "C" PART_s *HitParts(GameObject_s *owner, NUVEC *positions, i32 count, f3
                 velocity.z += (random + random) * type->velocity_random.z - type->velocity_random.z;
                 NuVecMtxTransformVU0(&velocity, &velocity, orientation);
 
-                params.gravity = type->gravity;
                 params.position = &part_position;
+                params.gravity = type->gravity;
                 params.velocity = &velocity;
                 params.field_20 = type->bounce;
 
@@ -4404,8 +4404,8 @@ void UpdatePartEmits(f32 time) {
                     break;
                 case 3: {
                     last_switch_change = (last_switch_change + 1) & 31;
-                    emitter->switch_state = 2;
                     switch_changes[last_switch_change][0] = emitter->switch_id;
+                    emitter->switch_state = 2;
                     switch_changes[last_switch_change][1] = 0;
                 start_offset:
                     PARTStartOffset(i, 0.0f);
@@ -4417,8 +4417,8 @@ void UpdatePartEmits(f32 time) {
                 }
                 case 2:
                     last_switch_change = (last_switch_change + 1) & 31;
-                    emitter->switch_state = 2;
                     switch_changes[last_switch_change][0] = emitter->switch_id;
+                    emitter->switch_state = 2;
                     switch_changes[last_switch_change][1] = 4;
                     goto start_offset;
                 case 4:
