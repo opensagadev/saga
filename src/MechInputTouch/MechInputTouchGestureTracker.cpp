@@ -218,11 +218,13 @@ void MechInputTouchGestureTrackingSystem::ReadData(GameObject_s &object, NuInput
             holder->click_candidate = 0;
             holder->sample_countdown = TimeSampleDelta;
             VuVec screen_position(position.x, position.y, 1.0f, 1.0f);
-            if (player != NULL && NewMode == 0 && NewLData == NULL && &object != NULL && GetMenuID() == -1 &&
-                Paused == 0 && TouchHacks::TouchControlsActive) {
-                MechObjectInterface *target =
-                    MechInputTouchSystem::FindTargetObject(object, screen_position, 0x77f, NULL, NULL);
-                holder->target_object = target;
+            if (player != NULL) {
+                if (NewMode == 0 && NewLData == NULL && &object != NULL && GetMenuID() == -1 && Paused == 0 &&
+                    TouchHacks::TouchControlsActive) {
+                    MechObjectInterface *target =
+                        MechInputTouchSystem::FindTargetObject(object, screen_position, 0x77f, NULL, NULL);
+                    holder->target_object = target;
+                }
             }
             holder->oldest_click_timer = holder->release_timer;
             holder->release_timer = holder->double_click_timer;
