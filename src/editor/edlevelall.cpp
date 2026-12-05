@@ -6951,6 +6951,11 @@ i32 EdManRotate::RotateItem(EdInputContext &, ClassObjectList &objects,
     return axis;
 }
 
+static bool GetMemberAttribute(ClassObject &selected, EdMember &member, i32 attribute, i32 type, void *data) {
+    return selected.ed_class->FindMember(&member, selected.object, attribute, 1) != 0 &&
+           member.reference->GetAttributeData(member.object, attribute, type, data, 0) != 0;
+}
+
 void ClassEditor::DrawObjectSphere(ClassObject &selected, i32 colour) {
     if (selected.object == NULL)
         return;
@@ -6959,8 +6964,7 @@ void ClassEditor::DrawObjectSphere(ClassObject &selected, i32 colour) {
     i32 radius_type = EdType_Float;
     if (selected.reference == NULL ||
         (selected.reference->GetAttributeData(selected.object, 0x40, radius_type, &radius, 0) == 0)) {
-        if ((selected.ed_class->FindMember(&member, selected.object, 0x40, 1) == 0) ||
-            member.reference->GetAttributeData(member.object, 0x40, radius_type, &radius, 0) == 0) {
+        if (!GetMemberAttribute(selected, member, 0x40, radius_type, &radius)) {
             radius = 1.0f;
         }
     }
@@ -6969,14 +6973,12 @@ void ClassEditor::DrawObjectSphere(ClassObject &selected, i32 colour) {
     i32 matrix_type = EdType_VuMtx;
     if (selected.reference == NULL ||
         selected.reference->GetAttributeData(selected.object, 0x10, matrix_type, &transform, 0) == 0) {
-        if (selected.ed_class->FindMember(&member, selected.object, 0x10, 1) == 0 ||
-            member.reference->GetAttributeData(member.object, 0x10, matrix_type, &transform, 0) == 0) {
+        if (!GetMemberAttribute(selected, member, 0x10, matrix_type, &transform)) {
             VuVec position;
             i32 position_type = EdType_VuVec;
             if ((selected.reference == NULL ||
                  selected.reference->GetAttributeData(selected.object, 8, position_type, &position, 0) == 0) &&
-                ((selected.ed_class->FindMember(&member, selected.object, 8, 1) == 0) ||
-                 member.reference->GetAttributeData(member.object, 8, position_type, &position, 0) == 0))
+                !GetMemberAttribute(selected, member, 8, position_type, &position))
                 return;
             EdDrawBegin(0);
             EdDrawLineSphere(position, radius, 1.0f, colour);
