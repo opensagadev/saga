@@ -1690,17 +1690,17 @@ extern "C" {
         NuPrim2DBegin(4, 5, MenuFadeMtl);
 
         u32 colour = static_cast<u32>(menufadelevel) << 24;
-        if (!g_NuPrim_NeedsOverbrightening)
-            g_NuPrim_StreamBufferPtr->u32_ptr[3] = ((static_cast<i32>(colour) >> 1) & 0x7f7f7f) | (colour & 0xff000000);
-        else
+        if (g_NuPrim_NeedsOverbrightening)
             g_NuPrim_StreamBufferPtr->u32_ptr[3] = colour;
+        else
+            g_NuPrim_StreamBufferPtr->u32_ptr[3] = ((static_cast<i32>(colour) >> 1) & 0x7f7f7f) | (colour & 0xff000000);
         NuPrim2DAddXYZ(0.0f, 0.0f, 0.0f);
 
         colour = static_cast<u32>(menufadelevel) << 24;
-        if (!g_NuPrim_NeedsOverbrightening)
-            g_NuPrim_StreamBufferPtr->u32_ptr[3] = ((static_cast<i32>(colour) >> 1) & 0x7f7f7f) | (colour & 0xff000000);
-        else
+        if (g_NuPrim_NeedsOverbrightening)
             g_NuPrim_StreamBufferPtr->u32_ptr[3] = colour;
+        else
+            g_NuPrim_StreamBufferPtr->u32_ptr[3] = ((static_cast<i32>(colour) >> 1) & 0x7f7f7f) | (colour & 0xff000000);
         NuPrim2DAddXYZ(1.0f, 1.0f, 0.0f);
 
         NuPrim2DEnd();
