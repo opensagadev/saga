@@ -44,6 +44,7 @@
 #include <string.h>
 #include "nu2api/numath/nuvu0.h"
 
+u8 PlayerTorpedoCount[8];
 static TORPEDOPACKET TorpedoPackets[16];
 
 f32 TORPEDOGRABRANGE2 = 36.0f;
