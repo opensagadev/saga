@@ -139,6 +139,7 @@ i32 LIFTPLAYER;
 
 i32 DEFAULT_PLAYERHITPOINTS = 8;
 i32 PlayerID[2] = {-1, -1};
+u8 PlayerRGB[2][3] = {{0, 127, 255}, {0, 255, 0}};
 
 f32 TOGGLEHOLDTIME = 1.0f;
 
