@@ -7051,8 +7051,10 @@ extern "C" void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pit
         }
     }
 
-    if (g_soundInfo[sfx_id].group != -1 && !HandleGroupLimit(g_soundInfo[sfx_id].group)) {
-        return;
+    if (g_soundInfo[sfx_id].group != -1) {
+        if (!HandleGroupLimit(g_soundInfo[sfx_id].group)) {
+            return;
+        }
     }
 
     f32 volume_scale;
@@ -8772,10 +8774,7 @@ static void UpdateTotalPtls(debinftype *effect) {
 
     for (i32 i = 0; i < 512; ++i) {
         i32 instance_id = edpp_ptls[i].instance_id;
-        if (instance_id == 99999) {
-            continue;
-        }
-        if (instance_id == -1) {
+        if (instance_id == 99999 || instance_id == -1) {
             continue;
         }
 
@@ -15402,9 +15401,10 @@ i32 edppSaveEffects(char *filename, char page) {
             EdFileWriteShort(edpp_ptls[index].emitter_rotation_y);
             EdFileWriteShort(edpp_ptls[index].emitter_rotation_x);
             EdFileWriteFloat(edpp_ptls[index].start_offset);
-            EdFileWrite(edpp_ptls[index].effect_index != -1 ? debtab[edpp_ptls[index].effect_index]->name
-                                                            : edpp_ptls[index].name,
-                        16);
+            if (edpp_ptls[index].effect_index != -1)
+                EdFileWrite(debtab[edpp_ptls[index].effect_index]->name, 16);
+            else
+                EdFileWrite(edpp_ptls[index].name, 16);
             EdFileWriteInt(edpp_ptls[index].switch_type);
             EdFileWriteInt(edpp_ptls[index].switch_id);
             EdFileWriteFloat(edpp_ptls[index].switch_variable);
@@ -18678,8 +18678,10 @@ i16 InsidePolLines(f32 point_x, f32 point_y, f32 point_z, f32 edge_a_x, f32 edge
     // The call order preserves the polygon winding in that projection.
     if (NuFabs(normal->y) >= NuFabs(normal->x) && NuFabs(normal->y) >= NuFabs(normal->z)) {
         if (0.0f > normal->y) {
-            if (InsideLineF(point_x, point_z, 0.0f, 0.0f, edge_a_x, edge_a_z) == 0 ||
-                InsideLineF(point_x, point_z, edge_b_x, edge_b_z, 0.0f, 0.0f) == 0) {
+            if (InsideLineF(point_x, point_z, 0.0f, 0.0f, edge_a_x, edge_a_z) == 0) {
+                return 0;
+            }
+            if (InsideLineF(point_x, point_z, edge_b_x, edge_b_z, 0.0f, 0.0f) == 0) {
                 return 0;
             }
             return InsideLineF(point_x, point_z, edge_a_x, edge_a_z, edge_b_x, edge_b_z) != 0;
