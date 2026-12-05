@@ -1085,8 +1085,9 @@ void DrawPanel() {
                         }
                     }
                     if (object->apiobj.player_controlled) {
-                        DrawHitPoints(object, -PANEL_HITPOINTSX, raised_hearts ? status_y : status_y + PANEL_HEARTY,
-                                      0.195f, alpha, 2, 0.0f, 0);
+                        f32 hearts_x = -PANEL_HITPOINTSX;
+                        DrawHitPoints(object, hearts_x, raised_hearts ? status_y : status_y + PANEL_HEARTY, 0.195f,
+                                      alpha, 2, 0.0f, 0);
                     } else if (!paused && !CUTSTOPGAME) {
                         i32 dropin_alpha = static_cast<i32>(DROPINALPHA * 128.0f);
                         if (dropin_alpha > 0) {
