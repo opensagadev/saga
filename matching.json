@@ -37647,12 +37647,6 @@
       ]
     },
     {
-      "name": "legoapi/ai/core/ai_sys.cpp.o",
-      "source": "src/legoapi/ai/core/ai_sys.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/ai_sys.o",
-      "functions": []
-    },
-    {
       "name": "legoapi/ai/core/aisysall.cpp.o",
       "source": "src/legoapi/ai/core/aisysall.cpp",
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/aisysall.o",
@@ -48855,12 +48849,6 @@
       ]
     },
     {
-      "name": "legoapi/core/startup/virtual.cpp.o",
-      "source": "src/legoapi/core/startup/virtual.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/virtual.o",
-      "functions": []
-    },
-    {
       "name": "legoapi/cutscenes/cutscenes.cpp.o",
       "source": "src/legoapi/cutscenes/cutscenes.cpp",
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/cutscenes.o",
@@ -51643,12 +51631,6 @@
           "match_percent": 100.0
         }
       ]
-    },
-    {
-      "name": "legoapi/gizmo/base/gizmo_sys.cpp.o",
-      "source": "src/legoapi/gizmo/base/gizmo_sys.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/gizmo_sys.o",
-      "functions": []
     },
     {
       "name": "legoapi/gizmo/object/gizbuildit.cpp.o",
@@ -79538,18 +79520,6 @@
       ]
     },
     {
-      "name": "legoapi/render/core/terrain.cpp.o",
-      "source": "src/legoapi/render/core/terrain.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/terrain.o",
-      "functions": []
-    },
-    {
-      "name": "legoapi/render/core/terrain_stubs.cpp.o",
-      "source": "src/legoapi/render/core/terrain_stubs.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/terrain_stubs.o",
-      "functions": []
-    },
-    {
       "name": "legoapi/render/fx/edsplines.cpp.o",
       "source": "src/legoapi/render/fx/edsplines.cpp",
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/edsplines.o",
@@ -80715,12 +80685,6 @@
       ]
     },
     {
-      "name": "legoapi/world/leveldata.cpp.o",
-      "source": "src/legoapi/world/leveldata.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/leveldata.o",
-      "functions": []
-    },
-    {
       "name": "legoapi/world/levels.cpp.o",
       "source": "src/legoapi/world/levels.cpp",
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/0/levels.o",
@@ -81462,12 +81426,6 @@
           "match_percent": 100.0
         }
       ]
-    },
-    {
-      "name": "legoapi/world/levels/episode.cpp.o",
-      "source": "src/legoapi/world/levels/episode.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/episode.o",
-      "functions": []
     },
     {
       "name": "legoapi/world/levels/episodeI.cpp.o",
@@ -97937,12 +97895,6 @@
       ]
     },
     {
-      "name": "nu2api/nu3d/nurndr_plain.cpp.o",
-      "source": "src/nu2api/nu3d/nurndr_plain.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nurndr_plain.o",
-      "functions": []
-    },
-    {
       "name": "nu2api/nu3d/nushadermanager_gen.cpp.o",
       "source": "src/nu2api/nu3d/nushadermanager_gen.cpp",
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nushadermanager_gen.o",
@@ -111585,29 +111537,6 @@
       ]
     },
     {
-      "name": "nu2api/numusic/numusic.cpp.o",
-      "source": "src/nu2api/numusic/numusic.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/numusic.o",
-      "functions": [
-        {
-          "name": "_ZN7NuMusic18GlobalParseErrorFnEP8nufpar_s",
-          "demangled_name": "NuMusic::GlobalParseErrorFn(nufpar_s*)",
-          "address": 3205040,
-          "offset": 2315072,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN7NuMusic17TrackParseErrorFnEP8nufpar_s",
-          "demangled_name": "NuMusic::TrackParseErrorFn(nufpar_s*)",
-          "address": 3205056,
-          "offset": 2315088,
-          "size": 9,
-          "match_percent": 100.0
-        }
-      ]
-    },
-    {
       "name": "nu2api/nuplatform/NuPlatform.cpp.o",
       "source": "src/nu2api/nuplatform/NuPlatform.cpp",
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/NuPlatform.o",
@@ -112816,6 +112745,22 @@
           "offset": 18144,
           "size": 721,
           "match_percent": 99.72857
+        },
+        {
+          "name": "_ZN7NuMusic18GlobalParseErrorFnEP8nufpar_s",
+          "demangled_name": "NuMusic::GlobalParseErrorFn(nufpar_s*)",
+          "address": 3205040,
+          "offset": 2315072,
+          "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN7NuMusic17TrackParseErrorFnEP8nufpar_s",
+          "demangled_name": "NuMusic::TrackParseErrorFn(nufpar_s*)",
+          "address": 3205056,
+          "offset": 2315088,
+          "size": 9,
+          "match_percent": 100.0
         },
         {
           "name": "_Z24NuSound3SampleLoadThreadPv",
@@ -118214,61 +118159,6 @@
       ]
     },
     {
-      "name": "nu2api/nusound/nusound_system.cpp.o",
-      "source": "src/nu2api/nusound/nusound_system.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_system.o",
-      "functions": [
-        {
-          "name": "_ZN17NuSoundStreamDescD1Ev",
-          "demangled_name": "NuSoundStreamDesc::~NuSoundStreamDesc()",
-          "address": 3331024,
-          "offset": 2441056,
-          "size": 29,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN17NuSoundStreamDescD2Ev",
-          "demangled_name": "NuSoundStreamDesc::~NuSoundStreamDesc()",
-          "address": 3331024,
-          "offset": 2441056,
-          "size": 29,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZNK17NuSoundStreamDesc18DecodeStreamOnOpenEv",
-          "demangled_name": "NuSoundStreamDesc::DecodeStreamOnOpen() const",
-          "address": 3331120,
-          "offset": 2441152,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZNK17NuSoundStreamDesc12GetLoopStartEv",
-          "demangled_name": "NuSoundStreamDesc::GetLoopStart() const",
-          "address": 3331136,
-          "offset": 2441168,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZNK17NuSoundStreamDesc10GetLoopEndEv",
-          "demangled_name": "NuSoundStreamDesc::GetLoopEnd() const",
-          "address": 3331152,
-          "offset": 2441184,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN17NuSoundStreamDescD0Ev",
-          "demangled_name": "NuSoundStreamDesc::~NuSoundStreamDesc()",
-          "address": 3331680,
-          "offset": 2441712,
-          "size": 84,
-          "match_percent": 100.0
-        }
-      ]
-    },
-    {
       "name": "nu2api/nusound/nusound_voice.cpp.o",
       "source": "src/nu2api/nusound/nusound_voice.cpp",
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api/nusound_voice.o",
@@ -123600,6 +123490,30 @@
       ]
     },
     {
+      "name": "_ZN17NuSoundStreamDescD1Ev",
+      "demangled_name": "NuSoundStreamDesc::~NuSoundStreamDesc()",
+      "address": 3331024,
+      "offset": 2441056,
+      "size": 29,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound_loader_ogg.cpp.o",
+        "nu2api/nusound/nusound_loader_wav.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN17NuSoundStreamDescD2Ev",
+      "demangled_name": "NuSoundStreamDesc::~NuSoundStreamDesc()",
+      "address": 3331024,
+      "offset": 2441056,
+      "size": 29,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound_loader_ogg.cpp.o",
+        "nu2api/nusound/nusound_loader_wav.cpp.o"
+      ]
+    },
+    {
       "name": "_ZNK17NuSoundStreamDesc20GetEncodedDataFormatEv",
       "demangled_name": "NuSoundStreamDesc::GetEncodedDataFormat() const",
       "address": 3331056,
@@ -123608,8 +123522,7 @@
       "match_percent": 100.0,
       "candidate_units": [
         "nu2api/nusound/nusound_loader_ogg.cpp.o",
-        "nu2api/nusound/nusound_loader_wav.cpp.o",
-        "nu2api/nusound/nusound_system.cpp.o"
+        "nu2api/nusound/nusound_loader_wav.cpp.o"
       ]
     },
     {
@@ -123621,8 +123534,43 @@
       "match_percent": 100.0,
       "candidate_units": [
         "nu2api/nusound/nusound_loader_ogg.cpp.o",
-        "nu2api/nusound/nusound_loader_wav.cpp.o",
-        "nu2api/nusound/nusound_system.cpp.o"
+        "nu2api/nusound/nusound_loader_wav.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZNK17NuSoundStreamDesc18DecodeStreamOnOpenEv",
+      "demangled_name": "NuSoundStreamDesc::DecodeStreamOnOpen() const",
+      "address": 3331120,
+      "offset": 2441152,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound_loader_ogg.cpp.o",
+        "nu2api/nusound/nusound_loader_wav.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZNK17NuSoundStreamDesc12GetLoopStartEv",
+      "demangled_name": "NuSoundStreamDesc::GetLoopStart() const",
+      "address": 3331136,
+      "offset": 2441168,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound_loader_ogg.cpp.o",
+        "nu2api/nusound/nusound_loader_wav.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZNK17NuSoundStreamDesc10GetLoopEndEv",
+      "demangled_name": "NuSoundStreamDesc::GetLoopEnd() const",
+      "address": 3331152,
+      "offset": 2441184,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound_loader_ogg.cpp.o",
+        "nu2api/nusound/nusound_loader_wav.cpp.o"
       ]
     },
     {
@@ -123634,8 +123582,7 @@
       "match_percent": 100.0,
       "candidate_units": [
         "nu2api/nusound/nusound_loader_ogg.cpp.o",
-        "nu2api/nusound/nusound_loader_wav.cpp.o",
-        "nu2api/nusound/nusound_system.cpp.o"
+        "nu2api/nusound/nusound_loader_wav.cpp.o"
       ]
     },
     {
@@ -123647,8 +123594,7 @@
       "match_percent": 100.0,
       "candidate_units": [
         "nu2api/nusound/nusound_loader_ogg.cpp.o",
-        "nu2api/nusound/nusound_loader_wav.cpp.o",
-        "nu2api/nusound/nusound_system.cpp.o"
+        "nu2api/nusound/nusound_loader_wav.cpp.o"
       ]
     },
     {
@@ -123660,8 +123606,7 @@
       "match_percent": 100.0,
       "candidate_units": [
         "nu2api/nusound/nusound_loader_ogg.cpp.o",
-        "nu2api/nusound/nusound_loader_wav.cpp.o",
-        "nu2api/nusound/nusound_system.cpp.o"
+        "nu2api/nusound/nusound_loader_wav.cpp.o"
       ]
     },
     {
@@ -123673,8 +123618,19 @@
       "match_percent": 100.0,
       "candidate_units": [
         "nu2api/nusound/nusound_loader_ogg.cpp.o",
-        "nu2api/nusound/nusound_loader_wav.cpp.o",
-        "nu2api/nusound/nusound_system.cpp.o"
+        "nu2api/nusound/nusound_loader_wav.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN17NuSoundStreamDescD0Ev",
+      "demangled_name": "NuSoundStreamDesc::~NuSoundStreamDesc()",
+      "address": 3331680,
+      "offset": 2441712,
+      "size": 84,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound_loader_ogg.cpp.o",
+        "nu2api/nusound/nusound_loader_wav.cpp.o"
       ]
     },
     {
@@ -128888,10 +128844,10 @@
     }
   ],
   "summary": {
-    "bazel_units": 353,
+    "bazel_units": 343,
     "functions": 13454,
-    "assigned_functions": 12801,
-    "ambiguous_functions": 262,
+    "assigned_functions": 12795,
+    "ambiguous_functions": 268,
     "unassigned_functions": 391
   }
 }
