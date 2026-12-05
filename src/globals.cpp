@@ -28,10 +28,6 @@ char *ASCII_DOWN = const_cast<char *>("\xc2\xa3");
 // ------------------------------------------------------------------------
 extern "C" {
 }
-f32 nusound_mono_end = 0.2f;
-f32 nusound_mono_start = 0.1f;
-f32 nusound_fade_start = 2.0f;
-f32 nusound_fade_end = 15.0f;
 USING_EXTRA_ACTIONS_FN UsingExtraActionsFn = NULL;
 
 // ------------------------------------------------------------------------

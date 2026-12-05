@@ -243,6 +243,11 @@ NUFPCOMJMPCTX NuMusic::track_jmp_tab[15] = {
     {NULL, NULL},
 };
 
+f32 nusound_fade_end = 15.0f;
+f32 nusound_fade_start = 2.0f;
+f32 nusound_mono_start = 0.1f;
+f32 nusound_mono_end = 0.2f;
+
 // Globals driving GamePlayMusic. The original keeps these in the batman TU.
 
 NUVEC nusound_special_positions[5];
