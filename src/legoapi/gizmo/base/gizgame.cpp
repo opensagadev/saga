@@ -200,9 +200,7 @@ void RegisterGizmoTypes_LSW(VARIPTR *buffer, VARIPTR *buffer_end) {
 
 i32 GizmoSys_SetBestBoltTarget(GIZMOSYS_s *system, void *, GameObject_s *object, nuvec_s *position, nuvec_s *direction,
                                f32 radius, f32 range_squared, i32 directional, i32 planar, i32 bolt_id) {
-    if (gizmotypes == NULL || object == NULL || system == NULL)
-        return 0;
-    if ((ObjHitObj_Flags(object) & 0x800) == 0)
+    if (gizmotypes == NULL || object == NULL || system == NULL || (ObjHitObj_Flags(object) & 0x800) == 0)
         return 0;
     GIZMOTYPE *type = gizmotypes->types;
     GIZMOSET *set = system->sets;
