@@ -2071,23 +2071,25 @@ void LoadAreaCharacters() {
 
         draw_touch_prompt = false;
         if (load_type == 2) {
-            if (AreaDataLoaded != 0 && !character_load_active && LoadWait == LOADWAITTIME && !(LoadTime >= 45.0f) &&
-                !skip_text_scroll && (NuSound3LoadingSfx() == 0 || LoadTime >= 20.0f)) {
-                if (VEHICLES_ADATA != NULL && VEHICLES_ADATA->index == Area) {
-                    skip_text_scroll = true;
-                    draw_touch_prompt = false;
-                } else if ((GamePad[0].buttons_pressed &
-                            (GAMEPAD_JUMP | GAMEPAD_START | GAMEPAD_SPECIAL | GAMEPAD_ACTION | GAMEPAD_TAG)) != 0 ||
-                           (GamePad[1].buttons_pressed &
-                            (GAMEPAD_JUMP | GAMEPAD_START | GAMEPAD_SPECIAL | GAMEPAD_ACTION | GAMEPAD_TAG)) != 0 ||
-                           NuKeyboard_db(1) != 0 || MechSystems::SkipTextScroll != 0) {
-                    skip_text_scroll = true;
-                    draw_touch_prompt = false;
-                    MechSystems::SkipTextScroll = 0;
-                } else {
-                    draw_touch_prompt = true;
+            if (AreaDataLoaded != 0 && !character_load_active) {
+                if (LoadWait == LOADWAITTIME && !(LoadTime >= 45.0f) && !skip_text_scroll &&
+                    (NuSound3LoadingSfx() == 0 || LoadTime >= 20.0f)) {
+                    if (VEHICLES_ADATA != NULL && VEHICLES_ADATA->index == Area) {
+                        skip_text_scroll = true;
+                        draw_touch_prompt = false;
+                    } else if ((GamePad[0].buttons_pressed &
+                                (GAMEPAD_JUMP | GAMEPAD_START | GAMEPAD_SPECIAL | GAMEPAD_ACTION | GAMEPAD_TAG)) != 0 ||
+                               (GamePad[1].buttons_pressed &
+                                (GAMEPAD_JUMP | GAMEPAD_START | GAMEPAD_SPECIAL | GAMEPAD_ACTION | GAMEPAD_TAG)) != 0 ||
+                               NuKeyboard_db(1) != 0 || MechSystems::SkipTextScroll != 0) {
+                        skip_text_scroll = true;
+                        draw_touch_prompt = false;
+                        MechSystems::SkipTextScroll = 0;
+                    } else {
+                        draw_touch_prompt = true;
+                    }
+                    touch_prompt_time += FRAMETIME;
                 }
-                touch_prompt_time += FRAMETIME;
             }
         } else if (AreaDataLoaded != 0 && !character_load_active) {
             skip_text_scroll = true;
