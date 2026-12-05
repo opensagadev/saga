@@ -38,12 +38,10 @@ void (*WorldInfo_InitLastFn)(WORLDINFO *) = NULL;
 // with the world.h layout but its level/area guard bytes will differ until that
 // WORLDINFO drift is corrected.
 
-i32 PlayerID[2] = {-1, -1};
 APICHARACTERMODELLIST_s Area_StoryModelList[49];
 BATARANG_s Batarang[8];
 u8 PlayerTorpedoCount[8];
 GizForceLOSState_s GizForceLOSInfo[2];
-i32 DEFAULT_PLAYERHITPOINTS = 8;
 u32 LEGOOBJ_DEFAULTLASTCOIN = -1;
 
 
