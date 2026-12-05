@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.98923,
+    "fuzzy_match_percent": 87.99108,
     "total_code": "4722419",
-    "matched_code": "828403",
-    "matched_code_percent": 17.541922,
+    "matched_code": "828500",
+    "matched_code_percent": 17.543974,
     "total_data": "14606528",
     "matched_data": "543696",
     "matched_data_percent": 3.722281,
     "total_functions": 13459,
-    "matched_functions": 7781,
-    "matched_functions_percent": 57.812614,
+    "matched_functions": 7783,
+    "matched_functions_percent": 57.82748,
     "total_units": 1
   },
   "text": {
@@ -92574,7 +92574,7 @@
           "address": 2917248,
           "offset": 2027280,
           "size": 460,
-          "match_percent": 69.32593
+          "match_percent": 83.385185
         },
         {
           "name": "NuSpecialFindMulti",
@@ -92582,7 +92582,7 @@
           "address": 2917712,
           "offset": 2027744,
           "size": 341,
-          "match_percent": 46.188118
+          "match_percent": 52.82178
         },
         {
           "name": "NuSpecialTestAnim",
@@ -92590,7 +92590,7 @@
           "address": 2918064,
           "offset": 2028096,
           "size": 63,
-          "match_percent": 99.28571
+          "match_percent": 100.0
         },
         {
           "name": "NuSpecialGetPos",
@@ -92654,7 +92654,7 @@
           "address": 2918544,
           "offset": 2028576,
           "size": 34,
-          "match_percent": 98.92857
+          "match_percent": 100.0
         },
         {
           "name": "NuSpecialMtlMap",
