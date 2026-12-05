@@ -3811,10 +3811,20 @@ void NuPostFilterGen::blur7x7Loopback(nueffecttex_s *source, i32 source_lod, nue
     PostBindProgram(program);
     for (i32 lod = 0; lod < levels; ++lod) {
         i32 level = first_lod + lod;
-        i32 input_lod = level == first_lod ? source_lod : (mip_chain ? level - 1 : 0);
-        nueffecttex_s *input = level == first_lod ? source : (mip_chain ? textures : textures + level - 1);
-        nueffecttex_s *output = mip_chain ? textures : textures + level;
+        nueffecttex_s *input;
+        i32 input_lod;
+        if (level == first_lod) {
+            input = source;
+            input_lod = source_lod;
+        } else if (!mip_chain) {
+            input = textures + level - 1;
+            input_lod = 0;
+        } else {
+            input = textures;
+            input_lod = level - 1;
+        }
         i32 output_lod = mip_chain ? level : 0;
+        nueffecttex_s *output = mip_chain ? textures : textures + level;
         for (i32 pass = 0; pass < iterations; ++pass) {
             i32 width, height, out_width, out_height;
             NuEffectTexGetDimension(input, input_lod, &width, &height);
@@ -4049,10 +4059,20 @@ void NuPostFilterGen::blur5x5(nueffecttex_s *source, i32 source_lod, nueffecttex
     PostBindProgram(blur5x5Program);
     for (i32 lod = 0; lod < levels; ++lod) {
         i32 level = first_lod + lod;
-        nueffecttex_s *input = level == first_lod ? source : (mip_chain ? textures : textures + level - 1);
-        i32 input_lod = level == first_lod ? source_lod : (mip_chain ? level - 1 : 0);
-        nueffecttex_s *output = mip_chain ? textures : textures + level;
+        nueffecttex_s *input;
+        i32 input_lod;
+        if (level == first_lod) {
+            input = source;
+            input_lod = source_lod;
+        } else if (!mip_chain) {
+            input = textures + level - 1;
+            input_lod = 0;
+        } else {
+            input = textures;
+            input_lod = level - 1;
+        }
         i32 output_lod = mip_chain ? level : 0;
+        nueffecttex_s *output = mip_chain ? textures : textures + level;
         for (i32 pass = 0; pass < iterations; ++pass) {
             i32 width, height, out_width, out_height;
             NuEffectTexGetDimension(input, input_lod, &width, &height);
