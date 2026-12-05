@@ -212,20 +212,6 @@ static NuThread *g_NuSoundLoadThread = NULL;
 
 static NuMusic *the_music_player = NULL;
 
-NUFPCOMJMPCTX NuMusic::top_jmp_tab[11] = {
-    {"ALBUM", NuMusic::xsAlbum},
-    {"ACTION", NuMusic::xsAction},
-    {"QUIET", NuMusic::xsQuiet},
-    {"OVERLAY", NuMusic::xsOverlay},
-    {"SIGNATURE", NuMusic::xsSignature},
-    {"CUTSCENE", NuMusic::xsCutscene},
-    {"NOMUSIC", NuMusic::xsNoMusicC},
-    {"GLOBALATTENUATION", NuMusic::xsGlobalAttenuation},
-    {"PATH", NuMusic::xsPath},
-    {"STRICT", NuMusic::xsStrict},
-    {NULL, NULL},
-};
-
 NUFPCOMJMPCTX NuMusic::track_jmp_tab[15] = {
     {"IDENT", NuMusic::xsIdent},
     {"ID", NuMusic::xsIdent},
@@ -240,6 +226,20 @@ NUFPCOMJMPCTX NuMusic::track_jmp_tab[15] = {
     {"NONLOOPING", NuMusic::xsNonLooping},
     {"NOLOOP", NuMusic::xsNonLooping},
     {"ATTENUATION", NuMusic::xsAttenuation},
+    {NULL, NULL},
+};
+
+NUFPCOMJMPCTX NuMusic::top_jmp_tab[11] = {
+    {"ALBUM", NuMusic::xsAlbum},
+    {"ACTION", NuMusic::xsAction},
+    {"QUIET", NuMusic::xsQuiet},
+    {"OVERLAY", NuMusic::xsOverlay},
+    {"SIGNATURE", NuMusic::xsSignature},
+    {"CUTSCENE", NuMusic::xsCutscene},
+    {"NOMUSIC", NuMusic::xsNoMusicC},
+    {"GLOBALATTENUATION", NuMusic::xsGlobalAttenuation},
+    {"PATH", NuMusic::xsPath},
+    {"STRICT", NuMusic::xsStrict},
     {NULL, NULL},
 };
 
