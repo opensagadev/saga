@@ -43378,12 +43378,6 @@
       ]
     },
     {
-      "name": "legoapi/characters/core/character.cpp.o",
-      "source": "src/legoapi/characters/core/character.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/character.o",
-      "functions": []
-    },
-    {
       "name": "legoapi/characters/core/characters.cpp.o",
       "source": "src/legoapi/characters/core/characters.cpp",
       "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_legoapi/characters.o",
@@ -128844,7 +128838,7 @@
     }
   ],
   "summary": {
-    "bazel_units": 343,
+    "bazel_units": 342,
     "functions": 13454,
     "assigned_functions": 12795,
     "ambiguous_functions": 268,
