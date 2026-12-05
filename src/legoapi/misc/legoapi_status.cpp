@@ -157,6 +157,11 @@ f32 slideseek;
 f32 pop_timer;
 f32 jibberlen = 0.1f;
 f32 slidetime = 0.25f;
+f32 STATUS_TITLE_Y = 0.5f;
+i32 hintFlag = -1;
+i32 STATUS_R = 255;
+i32 STATUS_G = 191;
+i32 STATUS_B;
 
 rtldata_s KitPartRTL;
 

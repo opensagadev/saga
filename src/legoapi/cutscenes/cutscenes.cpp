@@ -180,9 +180,6 @@ static NUGCUTLOCATORFNENTRY_s cutscene_locatorfns[] = {
 
 i32 newlevel_resumecutaudio = 1;
 
-i32 STATUS_R = 255;
-i32 STATUS_G = 191;
-i32 STATUS_B;
 
 struct CUTSCENEPLAYERCLIP;
 struct instNUGCUTCHAR_s;

@@ -135,13 +135,6 @@ static GIZAIMESSAGE_s *CruiserD_LiftChase_msg;
 static f32 CruiserD_frame = 1.0f;
 static i32 CruiserD_direction = 1;
 
-// Dogfight (Dogfight_A)
-
-speedup_s DogFightSpeedList[] = {
-    {58.0f, 0.5f},  {72.0f, 1.0f},  {174.0f, 0.5f}, {183.0f, 1.0f}, {207.0f, 0.5f},
-    {220.0f, 1.0f}, {313.0f, 0.5f}, {335.0f, 1.0f}, {0.0f, 0.0f},
-};
-
 // Vader (Vader_A / Vader_B / Vader_C)
 
 // ===========================================================================

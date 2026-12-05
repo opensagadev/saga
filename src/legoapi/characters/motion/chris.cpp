@@ -104,15 +104,26 @@ spacelevel_action_config_s Actions_DogFightA = {
     0.0f, 1.0f, 2, 10.0f, 0.0f, 7.5f, 1, 7.5f, 7.5f, 3, 0.0f, 0,
 };
 
-NUVEC Jetpos = {0.15f, 0.08f, 0.32f};
+f32 PODRACE_SPLINEINC = 0.001f;
+f32 MissileDist = -3.0f;
+NUVEC Missilepos = {0.0f, 0.0f, 0.32f};
+f32 SpeedDist = 5.0f;
+f32 SpeedAdd = 1.0f;
+f32 MulDist = 0.5f;
 // Four debug door keys start enabled and are restored by each restart.
 i32 DogDebKey[4] = {-1, -1, -1, -1};
+NUVEC Jetpos = {0.15f, 0.08f, 0.32f};
+
+// Dogfight (Dogfight_A)
+speedup_s DogFightSpeedList[] = {
+    {58.0f, 0.5f},  {72.0f, 1.0f},  {174.0f, 0.5f}, {183.0f, 1.0f}, {207.0f, 0.5f},
+    {220.0f, 1.0f}, {313.0f, 0.5f}, {335.0f, 1.0f}, {0.0f, 0.0f},
+};
 struct quickboltinfo;
 static NUVEC4 RadialMoveCentre;
 static f32 RadialPlayerRadius[2];
 static f32 MaxRadialCamY;
 
-f32 MissileDist = -3.0f;
 static NUVEC4 PlayerPos, PlayerVel;
 
 anakin_door_setup_s DoorSetupList[15] = {
@@ -233,11 +244,6 @@ extern "C" {
     extern "C++" FadeSystem FadeSys;
     extern i32 CutSceneWaiting;
 }
-
-f32 MulDist = 0.5f;
-f32 SpeedAdd = 1.0f;
-NUVEC Missilepos = {0.0f, 0.0f, 0.32f};
-f32 SpeedDist = 5.0f;
 
 f32 SpaceRumbleTimer = 0.0f;
 

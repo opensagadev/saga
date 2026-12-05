@@ -106,7 +106,6 @@ void ResetPodStuff(void); // below
 extern "C" {
     float boulder_offset_y = 1.0f;
     float boulder_offset_y_seek = 15.0f;
-    float PODRACE_SPLINEINC = 0.001f;
     float sebulba_goal_ahead_vals[4] = {100.0f, 75.0f, 50.0f, 25.0f};
     float sebulba_fallback_lerpf = 5.0f;
     float sebulba_fallback_dist = 150.0f;

@@ -83,8 +83,6 @@ extern "C" STATUSPACKET_s StatusPacket;
 extern i16 tCOINTOTAL;
 extern i16 tSELECT;
 extern i16 tSELECTING;
-f32 STATUS_TITLE_Y = 0.5f;
-i32 hintFlag = -1;
 
 f32 iconalphaoverride;
 f32 icon_y;
