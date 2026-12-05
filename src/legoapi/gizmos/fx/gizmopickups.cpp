@@ -150,8 +150,6 @@ i32 gizmopickup_typeid = -1;
 f32 AddCoinDelay[2] = {0};
 
 f32 AreaPickupScale;
-i32 PickUpFlickerTest = 3;
-i32 PickUpFlickerFrames = 6;
 
 f32 AreaPickupGravity = 0.0f;
 

@@ -57,9 +57,7 @@ static i32 pow_cache_free;
 #define POW5(x) (POW2(x) * POW3(x))
 
 NUVEC nuvec_zero = {0};
-NUVEC v100 = {1.0f, 0.0f, 0.0f};
 NUVEC nuvec_x = {1.0f, 0.0f, 0.0f};
-NUVEC v010 = {0.0f, 1.0f, 0.0f};
 NUVEC nuvec_y = {0.0f, 1.0f, 0.0f};
 NUVEC nuvec_z = {0.0f, 0.0f, 1.0f};
 NUVEC nuvec_half = {0.5f, 0.5f, 0.5f};
@@ -68,8 +66,6 @@ NUVEC4 nuvec4_x = {1.0f, 0.0f, 0.0f, 0.0f};
 NUVEC4 nuvec4_y = {0.0f, 1.0f, 0.0f, 0.0f};
 NUVEC4 nuvec4_z = {0.0f, 0.0f, 1.0f, 0.0f};
 NUVEC4 nuvec4_w = {0.0f, 0.0f, 0.0f, 1.0f};
-NUVEC v001 = {0.0f, 0.0f, 1.0f};
-NUVEC v111 = {1.0f, 1.0f, 1.0f};
 NUVEC nuvec_one = {1.0f, 1.0f, 1.0f};
 NUVEC nuvec_minus_one = {-1.0f, -1.0f, -1.0f};
 

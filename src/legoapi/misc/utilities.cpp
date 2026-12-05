@@ -266,10 +266,6 @@ i64 XToI64(char *input) {
     return result;
 }
 
-u8 Reflections_On = 1;
-
-i32 qseed = 0x3039;
-
 extern i32 LevFlag[4];
 
 extern "C" i16 id_LANDSPEEDER;
@@ -524,6 +520,19 @@ static char **TexAnimList;
 
 extern WORLDINFO WorldInfo[2];
 
+NUVEC v100 = {1.0f, 0.0f, 0.0f};
+NUVEC v010 = {0.0f, 1.0f, 0.0f};
+NUVEC v001 = {0.0f, 0.0f, 1.0f};
+NUVEC v111 = {1.0f, 1.0f, 1.0f};
+u64 _0xffffffffffffffff = ~static_cast<u64>(0);
+u32 LAYER_HOVERIGNORE = 0xffffffff;
+
+f32 EDGIZMOGRIDSIZE = 0.00762f;
+f32 editor_qfont_size = 0.9f;
+i32 GAMERAND = 0x1f3ad27f;
+i32 qseed = 0x3039;
+u8 Reflections_On = 1;
+
 i32 dco_locatorposonly;
 i32 dco_id = -1;
 i32 dco_reflectaxis;
@@ -531,9 +540,14 @@ i32 dco_wearinghat;
 u16 dco_prerotatez;
 f32 dco_reflectcoord = 2000000.0f;
 
-f32 EDGIZMOGRIDSIZE = 0.00762f;
-f32 editor_qfont_size = 0.9f;
-i32 GAMERAND = 0x1f3ad27f;
+i32 LEGOMENU_TITLES = -1;
+i32 LEGOMENU_NEWGAME = -1;
+i32 LEGOMENU_PAUSEMAIN = -1;
+i32 LEGOMENU_PAUSECUT = -1;
+i32 LEGOMENU_PAUSESYNC = -1;
+i32 LEGOMENU_CREDITS = -1;
+i32 LEGOMENU_CHARINFO = -1;
+i32 LEGOMENU_RESTORE_NEWGAME = -1;
 
 GAMECHARACTERDATA_s *dco_gcdata;
 CHARACTERMODEL_s *dco_cmodel;
@@ -544,10 +558,6 @@ NUMTL *SolidMtl3D;
 
 NUVEC v000 = {0};
 OPTIONSSAVE *Game_OptionsSave = NULL;
-
-extern "C" {
-extern u32 LAYER_HOVERIGNORE;
-}
 
 static void SplinePointAngles(NUGSPLINE *spline, i32 index, i32 looping, u16 *pitch, u16 *angle) {
     if (pitch == NULL && angle == NULL)

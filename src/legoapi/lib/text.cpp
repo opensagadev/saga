@@ -147,6 +147,13 @@ extern char * apitxt_DANISH;
 static LANGUAGEDATA Text_LanguageList_Default[7] = {{1, apitxt_ENGLISH}, {2, apitxt_FRENCH},  {4, apitxt_GERMAN},
                                                     {5, apitxt_ITALIAN}, {3, apitxt_SPANISH}, {8, apitxt_DANISH},
                                                     {-1, NULL}};
+char *txtpath_ENGLISH = const_cast<char *>("english");
+char *txtpath_FRENCH = const_cast<char *>("french");
+char *txtpath_GERMAN = const_cast<char *>("german");
+char *txtpath_ITALIAN = const_cast<char *>("italian");
+char *txtpath_SPANISH = const_cast<char *>("spanish");
+char *txtpath_DANISH = const_cast<char *>("danish");
+char *txtpath_JAPANESE = const_cast<char *>("japanese");
 LANGUAGEDATA *Text_LanguageList = Text_LanguageList_Default;
 void (*Text_GameSetLanguageFn)(i32);
 static VUFNT *app_fnt;
@@ -172,14 +179,6 @@ static char **TTab_Original;
 static i32 Text_MaxStrings_Overall;
 static u32 *Text_StringBits;
 
-
-char *txtpath_JAPANESE = const_cast<char *>("japanese");
-char *txtpath_DANISH = const_cast<char *>("danish");
-char *txtpath_SPANISH = const_cast<char *>("spanish");
-char *txtpath_ITALIAN = const_cast<char *>("italian");
-char *txtpath_GERMAN = const_cast<char *>("german");
-char *txtpath_FRENCH = const_cast<char *>("french");
-char *txtpath_ENGLISH = const_cast<char *>("english");
 
 static inline i32 Text_MenuColourLerp(u8 first, u8 second, f32 amount) {
     return static_cast<i32>(static_cast<f32>(first) * amount + static_cast<f32>(second) * (1.0f - amount));

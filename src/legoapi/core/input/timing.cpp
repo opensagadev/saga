@@ -325,6 +325,9 @@ void UpdateFrameCounters() {
     MainFrameCounters.fourth_frame = (MainFrameCounters.fourth_frame + 1) & 3;
 }
 
+i32 PickUpFlickerFrames = 6;
+i32 PickUpFlickerTest = 3;
+
 void UpdatePickupFlicker() {
     i32 frames = static_cast<i32>(1.0f / FRAMETIME);
     i32 flicker_test;
