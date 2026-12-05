@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 87.83397,
+    "fuzzy_match_percent": 87.84425,
     "total_code": "4722419",
     "matched_code": "825504",
     "matched_code_percent": 17.480534,
@@ -38951,7 +38951,7 @@
           "address": 4072256,
           "offset": 3182288,
           "size": 2673,
-          "match_percent": 71.22064
+          "match_percent": 72.94452
         },
         {
           "name": "AIScriptLoadAll",
@@ -39479,7 +39479,7 @@
           "address": 4099904,
           "offset": 3209936,
           "size": 6313,
-          "match_percent": 65.62355
+          "match_percent": 65.933716
         },
         {
           "name": "AISysLoad",
@@ -40111,7 +40111,7 @@
           "address": 4164192,
           "offset": 3274224,
           "size": 1950,
-          "match_percent": 78.56985
+          "match_percent": 78.880264
         },
         {
           "name": "AISysGetCharacterWaypoint",
@@ -40639,7 +40639,7 @@
           "address": 4201504,
           "offset": 3311536,
           "size": 4142,
-          "match_percent": 80.81102
+          "match_percent": 80.96201
         },
         {
           "name": "AISYSRebuildFromEditorData",
@@ -40967,7 +40967,7 @@
           "address": 4225728,
           "offset": 3335760,
           "size": 3691,
-          "match_percent": 64.62215
+          "match_percent": 64.91781
         },
         {
           "name": "aieditor_SetCurrentScript",
@@ -41031,7 +41031,7 @@
           "address": 4232752,
           "offset": 3342784,
           "size": 10501,
-          "match_percent": 52.72731
+          "match_percent": 56.51656
         },
         {
           "name": "creatureEditor_PathNodeDeleted",
