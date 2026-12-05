@@ -113,6 +113,8 @@ i32 (*Punch_GetDamageFn)(GameObject_s *, GameObject_s *);
 void (*Punch_HitExtraCodeFn)(GameObject_s *, nuvec_s *);
 
 i32 WeaponInOut_NoAIJediSfx = 0;
+f32 PUNCHGAP = 0.3f;
+f32 PUNCHCHARGAP = 0.6f;
 
 BLADE_s BladeTab[4] = {
     {101, 223, 1, 59, 64, {255, 31, 0}, {0, 0, 0}},

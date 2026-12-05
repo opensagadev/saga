@@ -34,10 +34,8 @@ i32 GAMESTATE_Version = 1;
 // Player & character objects
 // ------------------------------------------------------------------------
 extern GameObject_s *CutDeadVehiclePlayer;
-f32 PUNCHGAP = 0.3f;
 i32 ternum = -1;
 i32 layertype = -1;
-f32 PUNCHCHARGAP = 0.6f;
 
 // ------------------------------------------------------------------------
 // Network / multiplayer (podrace, gunship, mines)
