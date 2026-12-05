@@ -9,6 +9,14 @@
 #include "nu2api/nu3d/nucamera.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 
+static constexpr f32 kVirtualWidth = 640.0f;
+static constexpr f32 kVirtualHeight = 224.0f;
+
+NUVPREGION g_NuVpRegion = {
+    0.0f, 0.0f, kVirtualWidth, kVirtualHeight, 0.0f, 0.0f, kVirtualWidth, kVirtualHeight,
+    1.0f, 1.0f, 0.0f,          0.0f,           1.0f, 1.0f, 0.0f,          0.0f,
+};
+
 void NuPs2GetViewport(NUVIEWPORT *vp) {
     vp->x = (i32)(((f32)PS2_VCNTR_X - (f32)nurndr_pixel_width * 0.5f) * 16.0f);
     vp->y = (i32)(((f32)PS2_VCNTR_Y - (f32)nurndr_pixel_height * 0.5f) * 16.0f);

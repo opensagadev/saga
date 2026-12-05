@@ -575,10 +575,6 @@ nutexanimlist_s *ntal_first;
 nutexanimlist_s *ntal_free;
 i32 g_texAnimCriticalSection;
 
-u16 script_mask = 0xffff;
-
-i32 nutexanim_usepakfile = 1;
-
 static i32 NuTexAnimLabelIndex(char *name, char (*table)[21], i32 *count) {
     if (strlen(name) > 20)
         name[20] = '\0';
@@ -843,7 +839,6 @@ extern "C" {
     i32 pre_pass_enable;
     i32 do_capture;
     i32 capture_fh;
-    i32 nudlist_debug_level = 2;
 }
 
 // The original retains reads of this local BSS control despite having no
@@ -996,7 +991,6 @@ extern "C" {
     extern "C++" void NuAnimDataChunkDestroy(nuanimdatachunk_s *chunk);
 
     extern nurenderscene_s currentScene;
-    i32 speedblur_enabled = 1;
     f32 NuLightsx, NuLightsy;
     NULGTARCLASER NuLgtArcLaserData[16];
     i32 NuLgtLaserCnt;
@@ -1035,12 +1029,7 @@ extern "C" {
     i32 LoadedOcclusionData;
     i32 Online_Bsp_Terrain_Pointer;
     i32 UsingOcclusionData;
-    f32 gfov = 0.0199993327f;
-    i32 CurrentViewBox = -1;
     u8 OcclusionBitArray[0x320];
-    i32 do_InstTree = 1;
-    i32 do_occlusion = 1;
-    i32 do_visibility = 1;
     NULIGHTINGSTATE NuRndrLightingStateStack[12];
     i32 NuRndrLightingStateStackLevel;
     NULIGHTINGSTATE NuRndrLightingStateCurrent = {};
@@ -2117,6 +2106,10 @@ f32 qfnt_offscale_y;
 
 f32 qfnt_len_scale = 1.0f;
 f32 qfnt_height_scale = 1.0f;
+u16 script_mask = 0xffff;
+i32 nutexanim_usepakfile = 1;
+f32 global_windscale = 1.0f;
+f32 global_windspeed = 1.0f;
 
 static f32 justify_stretch = 1.0f;
 static f32 justify_squash = 1.0f;
@@ -2271,10 +2264,6 @@ static inline NUMTL *NuMtlAllocateBuff(VARIPTR *buffer) {
 static inline void NuRndrPrimSetColour(i32 colour);
 static inline void NuRndrPrimUV(f32 u, f32 v);
 
-i32 portals_enabled = 1;
-
-f32 circle_scale_radius = 0.5f;
-
 static i32 dump_state = -1;
 
 extern "C" {
@@ -2288,11 +2277,13 @@ extern "C" {
 extern "C" {
     i32 g_maxanisotropy = 1;
     i32 g_minmiplevel = 13;
+    i32 speedblur_enabled = 1;
     f32 g_mipmapbias;
 }
 
-f32 global_windspeed = 1.0f;
-f32 global_windscale = 1.0f;
+i32 draw_octree = 1;
+extern "C" i32 do_visibility = 1;
+extern "C" i32 do_occlusion = 1;
 
 i32 global_GobjWasDrawnUnreflected;
 
@@ -2311,14 +2302,6 @@ i32 global_frame_count_paused = 0;
 i32 global_GobjIsReflectedGeometry;
 i32 global_GobjIsShadowReceive;
 
-u32 rndrstream_nbuffers = 2;
-
-extern "C" {
-    f32 FOG_DENSITY = 0.015f;
-    u32 NuLgtFadeSpot = 0x80808080;
-    u32 NuLgtOldFadeSpot = 0x80808080;
-    u32 NuLgtSeed = 12345;
-}
 u32 rndrstream_last_used;
 i32 nurndr_maxstreamsize;
 VARIPTR rndrstream_end;
@@ -2337,14 +2320,38 @@ NUCAMERA global_camera;
 i32 cam_state_count;
 NUCAMERASTATE cam_state[16];
 NUVEC cam_axes = {1.0f, 1.0f, 1.0f};
+NUMTX vmtx = {
+    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+};
+NUMTX pmtx = {
+    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+};
 i32 force_camera_farclip;
 NUMTX cmtx = {
+    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+};
+NUMTX smtx = {
+    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+};
+NUMTX vpmtx = {
+    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+};
+NUMTX vpc_sci_mtx = {
+    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+};
+NUMTX vpc_vport_mtx = {
+    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+};
+NUMTX pc_vport_mtx = {
+    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+};
+NUMTX vpsmtx = {
     1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
 };
 NUMTX psmtx = {
     1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
 };
-NUMTX vpsmtx = {
+NUMTX clip_planes = {
     1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
 };
 f32 nucamera_farclip_hack = 0.1f;
@@ -2352,35 +2359,8 @@ f32 vw = 320.0f;
 f32 vh = 112.0f;
 f32 sw = 2047.0f;
 f32 sh = 2047.0f;
-NUMTX pc_vport_mtx = {
-    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-};
-
-NUMTX clip_planes = {
-    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-};
-
-NUMTX pmtx = {
-    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-};
-NUMTX smtx = {
-    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-};
-NUMTX vmtx = {
-    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-};
-
-NUMTX vpmtx = {
-    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-};
-
-NUMTX vpc_sci_mtx = {
-    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-};
-
-NUMTX vpc_vport_mtx = {
-    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-};
+extern "C" f32 gfov = 0.0199993327f;
+extern "C" i32 CurrentViewBox = -1;
 
 NUCLIPPLANES ClipPlanes;
 
@@ -2410,8 +2390,10 @@ extern "C" {
     NUFILE hfh;
     i32 draw_boxtree = 1;
     char unknown[8] = "unknown";
+    i32 do_InstTree = 1;
 }
 
+i32 portals_enabled = 1;
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
 
@@ -2525,9 +2507,6 @@ extern const u8 HintRGB[5][3] = {
 
 static u8 cacheValues[256];
 
-i32 portal_special_objects = 1;
-f32 mtl_animation_speed_scale = 1.0f;
-
 i32 test_enabled;
 i32 noscenespecials = 0;
 
@@ -2547,9 +2526,6 @@ i32 max_textures;
 static NUNATIVETEX **texture_list;
 static i32 *texture_order;
 static i32 gTextureLoadCount;
-static constexpr f32 kVirtualWidth = 640.0f;
-static constexpr f32 kVirtualHeight = 224.0f;
-
 NUVIEWPORT vpCurrent = {0};
 NUVIEWPORT vpDevice = {0};
 i32 vport_inval = 0;
@@ -2558,12 +2534,15 @@ i32 testspeed = 1;
 NUMTX vp_cmtx = {
     1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
 };
-NUVPREGION g_NuVpRegion = {
-    0.0f, 0.0f, kVirtualWidth, kVirtualHeight, 0.0f, 0.0f, kVirtualWidth, kVirtualHeight,
-    1.0f, 1.0f, 0.0f,          0.0f,           1.0f, 1.0f, 0.0f,          0.0f,
-};
-
-i32 draw_octree = 1;
+f32 circle_scale_radius = 0.5f;
+u32 rndrstream_nbuffers = 2;
+extern "C" f32 FOG_DENSITY = 0.015f;
+extern "C" u32 NuLgtFadeSpot = 0x80808080;
+extern "C" u32 NuLgtOldFadeSpot = 0x80808080;
+extern "C" u32 NuLgtSeed = 12345;
+extern "C" i32 nudlist_debug_level = 2;
+i32 portal_special_objects = 1;
+f32 mtl_animation_speed_scale = 1.0f;
 
 void OctreeRndr(u8 *visibility, nuoctreenode_s *root, i32 enabled);
 
