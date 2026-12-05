@@ -1267,14 +1267,8 @@ inline void EdVectorControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
 }
 
-inline EdClassObjectNameControl::~EdClassObjectNameControl() {
-}
-
 inline void EdClassObjectNameControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
-}
-
-inline EdSubSystem::~EdSubSystem() {
 }
 
 inline void EdControl::operator delete(void *memory) {
@@ -1328,9 +1322,6 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 inline SplineObject::SplineObject()
     : next(NULL), previous(NULL), knots{}, points{}, led_file(Placeable::CurrentLedFile) {
-}
-
-inline SplineObject::~SplineObject() {
 }
 
 inline void SplineKnot::operator delete(void *memory) {
