@@ -269,7 +269,6 @@ i32 g_introState = 1;
 i32 MenuValidated;
 i32 MenuResult;
 i32 CurrentMenuId;
-i32 pausecut_skip_to_level = -1;
 u8 pausecut_skip_to_gameplay;
 i32 startnewgame;
 i32 startnewgame_initiated;

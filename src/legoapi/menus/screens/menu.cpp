@@ -277,6 +277,7 @@ u8 MENULOSTA1 = 0x80;
 u8 MENULOSTR2 = 0xff;
 u8 MENULOSTG2 = 0x1f;
 u8 MENULOSTA2 = 0x80;
+i32 pausecut_skip_to_level = -1;
 
 static void MenuInitHowToPlay(MENU *) {
     // The original callback is empty.
