@@ -591,7 +591,6 @@ EXTRAACTIONDATA_s ExtraActionData[] = {
     {NULL, 0},
 };
 
-float SLAMGRAVITY = -15.0f;
 float TURNTIME = 1.0f;
 static float applygravity_extrahoveroffset;
 
