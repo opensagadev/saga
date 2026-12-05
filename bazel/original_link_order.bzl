@@ -18,6 +18,7 @@ ORIGINAL_LINK_ORDER = [
     "legoapi/core/input/Controllers.cpp",
     "nu2api/squish_pch.cpp",
     "nu2api/nucore/nu2api_nucore_misc.cpp",
+    ":saga_target_squish",
     "nu2api/nucore/android/NuInputDevice_android.cpp",
     "nu2api/nu3d/NuScreen.cpp",
     "nu2api/nucore/android/NuEntryPoint_android.cpp",
