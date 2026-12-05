@@ -7770,12 +7770,7 @@ static f32 Condition_AnimationFinished(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_
     return 0.0f;
 }
 
-i32 Action_SetVisibility(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, char **params, i32 param_count, i32 first_time,
-                         float) {
-    if (first_time == 0) {
-        return 1;
-    }
-
+static void SetSpecialVisibilityFromParams(char **params, i32 param_count) {
     nuhspecial_s special = {};
     i32 visible = 1;
     for (i32 index = 0; index < param_count; ++index) {
@@ -7789,6 +7784,15 @@ i32 Action_SetVisibility(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, char **pa
     if (NuSpecialExistsFn(&special) != 0) {
         NuSpecialSetVisibility(&special, visible);
     }
+}
+
+i32 Action_SetVisibility(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *, char **params, i32 param_count, i32 first_time,
+                         float) {
+    if (first_time == 0) {
+        return 1;
+    }
+
+    SetSpecialVisibilityFromParams(params, param_count);
     return 1;
 }
 
