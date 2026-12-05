@@ -67,6 +67,9 @@ extern "C" {
 
 i32 newlevelfrommenu_newmenuid = -1;
 
+void (*WorldInfo_InitMenuFn)(WORLDINFO *, i32 *, i32 *) = NULL;
+void (*WorldInfo_InitLastFn)(WORLDINFO *) = NULL;
+
 /// @brief Pointer to the currently loading world info
 static WORLDINFO *LWORLD = &WorldInfo[0];
 

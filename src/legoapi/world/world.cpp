@@ -28,9 +28,6 @@
 
 // Globals shared across world loading — defined here until moved to globals.cpp
 
-void (*WorldInfo_InitMenuFn)(WORLDINFO *, i32 *, i32 *) = NULL;
-void (*WorldInfo_InitLastFn)(WORLDINFO *) = NULL;
-
 // --- Players globals ---
 // NOTE: `WORLD` (WORLDINFO) field offsets in world.h are an approximation; the
 // original binary reaches the level/area pointers through WORLDINFO[0x128]
