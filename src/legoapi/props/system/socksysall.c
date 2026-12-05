@@ -108,6 +108,22 @@ static void SockManCam_MAX_X(nufpar_s *parser, void *);
 static void SockManCam_MAX_Y(nufpar_s *parser, void *);
 static void SockTerrainCamInActive(nufpar_s *, void *);
 
+// Spline name prefixes for a socket's rails; the socket index is appended
+// zero-padded, e.g. "sock_cam_03". Looked up against the scene splines in
+// SockSysFindInScene.
+static const char *tSockCAM = "sock_cam_";
+static const char *tSockA = "sock_a_";
+static const char *tSockB = "sock_b_";
+static const char *tSockC = "sock_c_";
+static const char *tSockD = "sock_d_";
+static const char *tSockMID = "sock_mid_";
+static const char *tSockLEFT = "sock_left_";
+static const char *tSockRIGHT = "sock_right_";
+static const char *tSockLOOK = "sock_look_";
+static const char *tSockLATERAL = "sock_lateral_";
+static const char *tSockTRACKIN = "sock_trackin_";
+static const char *tSockLIMIT = "sock_limit_";
+
 static NUFPCOMJMPCTX SockSys_ConfigKeywords[] = {
     {const_cast<char *>("circuit"), SockParCircuit},
     {const_cast<char *>("current_speed"), SockParCurSpeed},
@@ -168,21 +184,6 @@ static NUFPCOMJMPCTX SockSys_ConfigKeywords[] = {
     {NULL, NULL},
 };
 
-// Spline name prefixes for a socket's rails; the socket index is appended
-// zero-padded, e.g. "sock_cam_03". Looked up against the scene splines in
-// SockSysFindInScene.
-static const char *tSockCAM = "sock_cam_";
-static const char *tSockA = "sock_a_";
-static const char *tSockB = "sock_b_";
-static const char *tSockC = "sock_c_";
-static const char *tSockD = "sock_d_";
-static const char *tSockMID = "sock_mid_";
-static const char *tSockLEFT = "sock_left_";
-static const char *tSockRIGHT = "sock_right_";
-static const char *tSockLOOK = "sock_look_";
-static const char *tSockLATERAL = "sock_lateral_";
-static const char *tSockTRACKIN = "sock_trackin_";
-static const char *tSockLIMIT = "sock_limit_";
 static void SockDataError();
 
 SOCKPOSITION TempSPosList[4];
