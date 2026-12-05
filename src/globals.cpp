@@ -35,12 +35,6 @@ f32 nusound_fade_end = 15.0f;
 USING_EXTRA_ACTIONS_FN UsingExtraActionsFn = NULL;
 
 // ------------------------------------------------------------------------
-// Render / compatibility options
-// ------------------------------------------------------------------------
-i32 LEGOCAMMODE_DOORCUT = -1;
-i32 LEGOCAMMODE_OBSTACLE = -1;
-
-// ------------------------------------------------------------------------
 // Bonus / arcade / challenge mode
 // ------------------------------------------------------------------------
 i32 BonusWinner = -1;
