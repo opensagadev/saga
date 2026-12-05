@@ -630,7 +630,7 @@ void Techno_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                 object->context_animation_timer = 0.0f;
                 GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
                 if (static_cast<u8>(object->apiobj.field_0x27c) < 2) {
-                    TechnoMoveSpeed[static_cast<u8>(object->apiobj.field_0x27c)] = 0.0f;
+                    TechnoMoveSpeed[object->apiobj.field_0x27c] = 0.0f;
                 }
             } else {
                 GameAudio_PlaySfx(0x32, &techno->position, 0, 0);
