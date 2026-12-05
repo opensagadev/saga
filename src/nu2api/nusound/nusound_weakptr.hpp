@@ -110,6 +110,28 @@ template <typename T> class NuSoundWeakPtrObj {
     virtual ~NuSoundWeakPtrObj();
 };
 
+template <typename T> NuSoundWeakPtrObj<T>::~NuSoundWeakPtrObj() {
+    NuSoundWeakPtrListNode::sPtrListLock.Lock();
+
+    if (this->weak_count != 0) {
+        // The list sentinels are biased NuSoundWeakPtrListNode pointers; the
+        // end sentinel is recognised by its null next link.
+        for (NuSoundWeakPtrListNode *node = this->head->next; node != NULL && node->next != NULL && node->prev != NULL;
+             node = node->next) {
+            node->Clear();
+        }
+        while (this->weak_count != 0) {
+            PopFront();
+        }
+    }
+
+    NuSoundWeakPtrListNode::sPtrListLock.Unlock();
+
+    while (this->weak_count != 0) {
+        delete PopFront();
+    }
+}
+
 template <typename T> class NuSoundWeakPtr : public NuSoundWeakPtrListNode {
   public:
     NuSoundWeakPtrObj<T> *obj;
@@ -198,7 +220,7 @@ template <typename T> void NuSoundWeakPtr<T>::Set(T *ptr) {
 
 // Set is instantiated once, in nusound_weakptr.cpp; every other user calls it.
 class NuSoundBufferCallback;
-extern template class NuSoundWeakPtr<NuSoundBufferCallback>;
+extern template void NuSoundWeakPtr<NuSoundBufferCallback>::Set(NuSoundBufferCallback *ptr);
 
 // Builds a weak pointer whose target is registered in place (Assign) rather
 // than through the out-of-line Set; used when a temporary callback pointer is
