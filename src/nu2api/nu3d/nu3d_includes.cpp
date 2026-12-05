@@ -8136,8 +8136,9 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
         u8 rotate = flags & 1, rescale = flags & 4, translate = flags & 2;
         NUANGVEC angles;
         f32 r0[3], r1[3];
-        NUVEC s0, s1, temporary;
+        NUVEC s0, s1;
         f32 translation[3];
+        NUVEC temporary;
         if ((first->flags & 1) || (second->flags & 1) || rotate) {
             for (i32 component = 0; component < 3; ++component) {
                 if (first->curves[component + 3])
@@ -8159,9 +8160,12 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
             r0[1] = r0[1] * inverse_blend + r1[1] * blend;
             r0[2] = r0[2] * inverse_blend + r1[2] * blend;
             if (rotate) {
-                angles.y = static_cast<i32>((r0[1] + override_anim->rotation.y) * 10430.3779296875f);
-                angles.z = static_cast<i32>((r0[2] + override_anim->rotation.z) * 10430.3779296875f);
-                angles.x = static_cast<i32>((r0[0] + override_anim->rotation.x) * 10430.3779296875f);
+                f32 rotation_y = (r0[1] + override_anim->rotation.y) * 10430.3779296875f;
+                f32 rotation_z = (r0[2] + override_anim->rotation.z) * 10430.3779296875f;
+                f32 rotation_x = (r0[0] + override_anim->rotation.x) * 10430.3779296875f;
+                angles.x = static_cast<i32>(rotation_x);
+                angles.y = static_cast<i32>(rotation_y);
+                angles.z = static_cast<i32>(rotation_z);
                 if (flags & 8) {
                     angles.x &= 0xffff;
                     if (angles.x > 32767)
@@ -8231,8 +8235,11 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
                 temporary.x = 1.0f / parent_scale->x;
                 temporary.y = 1.0f / parent_scale->y;
                 temporary.z = 1.0f / parent_scale->z;
-            } else
-                temporary.x = temporary.y = temporary.z = 0.0f;
+            } else {
+                temporary.x = 0.0f;
+                temporary.y = 0.0f;
+                temporary.z = 0.0f;
+            }
             NuMtxScaleVU0(matrix, &temporary);
             scale->x *= temporary.x;
             scale->y *= temporary.y;
