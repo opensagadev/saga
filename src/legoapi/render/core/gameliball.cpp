@@ -19302,6 +19302,44 @@ void NewScanRot(nuvec_s *position, i32 terrain_mask) {
     terminator[1] = 0;
 }
 
+// Returns 1 if the point lies over an upward-facing surface, 2 if under a downward-facing one.
+static i32 CastSurfaceFacing(f32 x, f32 z, TERRAIN_SHAPE *surface, i32 *plane) {
+#define CAST_LINE(a, b)                                                                                                \
+    InsideLineF(x, z, surface->vectors[a].x, surface->vectors[a].z, surface->vectors[b].x, surface->vectors[b].z)
+    *plane = 0;
+    if (surface->normals[1].y > 65535.0f) {
+        // Triangle: a single plane.
+        if (surface->normals[0].y > 0.0f) {
+            if (CAST_LINE(1, 0) && CAST_LINE(0, 2) && CAST_LINE(2, 1))
+                return 1;
+        } else if (surface->normals[0].y < 0.0f) {
+            if (CAST_LINE(0, 1) && CAST_LINE(2, 0) && CAST_LINE(1, 2))
+                return 2;
+        }
+    } else {
+        // Quad: two planes sharing the 1-2 edge.
+        if (surface->normals[0].y > 0.0f) {
+            if (CAST_LINE(2, 1)) {
+                if (CAST_LINE(1, 0) && CAST_LINE(0, 2))
+                    return 1;
+            } else if (CAST_LINE(3, 1) && CAST_LINE(2, 3)) {
+                *plane = 1;
+                return 1;
+            }
+        } else if (surface->normals[0].y < 0.0f) {
+            if (CAST_LINE(1, 2)) {
+                if (CAST_LINE(0, 1) && CAST_LINE(2, 0))
+                    return 2;
+            } else if (CAST_LINE(1, 3) && CAST_LINE(3, 2)) {
+                *plane = 1;
+                return 2;
+            }
+        }
+    }
+    return 0;
+#undef CAST_LINE
+}
+
 f32 NewCast(nuvec_s *position, f32 height_above, f32 roof_range) {
     u8 *scan = TerI->scan_list_storage;
     TERRAIN_SHAPE *floor_poly = NULL;
@@ -19331,43 +19369,8 @@ f32 NewCast(nuvec_s *position, f32 height_above, f32 roof_range) {
         TERRAIN_SHAPE **next_surface = surfaces;
         for (i32 i = shape_count; i != 0; i--) {
             TERRAIN_SHAPE *surface = *next_surface++;
-#define CAST_LINE(a, b)                                                                                                \
-    InsideLineF(x, z, surface->vectors[a].x, surface->vectors[a].z, surface->vectors[b].x, surface->vectors[b].z)
-            i32 facing = 0;
-            i32 plane = 0;
-            if (surface->normals[1].y > 65535.0f) {
-                // Triangle: a single plane.
-                if (surface->normals[0].y > 0.0f) {
-                    if ((CAST_LINE(1, 0) != 0) && CAST_LINE(0, 2) && CAST_LINE(2, 1)) {
-                        facing = 1;
-                    }
-                } else if (surface->normals[0].y < 0.0f) {
-                    if ((CAST_LINE(0, 1) != 0) && CAST_LINE(2, 0) && CAST_LINE(1, 2)) {
-                        facing = 2;
-                    }
-                }
-            } else {
-                // Quad: two planes sharing the 1-2 edge.
-                if (surface->normals[0].y > 0.0f) {
-                    if (CAST_LINE(2, 1)) {
-                        if (CAST_LINE(1, 0) && CAST_LINE(0, 2)) {
-                            facing = 1;
-                        }
-                    } else if (CAST_LINE(3, 1) && CAST_LINE(2, 3)) {
-                        facing = 1;
-                        plane = 1;
-                    }
-                } else if (surface->normals[0].y < 0.0f) {
-                    if (CAST_LINE(1, 2)) {
-                        if (CAST_LINE(0, 1) && CAST_LINE(2, 0)) {
-                            facing = 2;
-                        }
-                    } else if (CAST_LINE(1, 3) && CAST_LINE(3, 2)) {
-                        facing = 2;
-                        plane = 1;
-                    }
-                }
-            }
+            i32 plane;
+            i32 facing = CastSurfaceFacing(x, z, surface, &plane);
             if (facing != 0) {
                 const NUVEC *normal;
                 const NUVEC *corner;
@@ -19417,7 +19420,6 @@ f32 NewCast(nuvec_s *position, f32 height_above, f32 roof_range) {
                     }
                 }
             }
-#undef CAST_LINE
         }
         scan = reinterpret_cast<u8 *>(surfaces + shape_count);
         shape_count = *reinterpret_cast<i16 *>(scan);
