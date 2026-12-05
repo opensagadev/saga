@@ -32,6 +32,7 @@ struct rndrstream_s;
 
 extern "C" {
 i32 gscn_showsplines;
+i32 nurndr_tritot_this_frame = 0;
 extern "C" void NuRndrAddShadowPrims(void) {
     STUBBED();
 }
