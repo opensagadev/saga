@@ -263,6 +263,7 @@ ORIGINAL_LINK_ORDER = [
     "legoapi/render/light/faders.cpp",
     "legoapi/menus/screens/menus.cpp",
     "legoapi/lib/text.cpp",
+    "legoapi/menus/screens/legomenus.cpp",
     "legoapi/misc/utilities.cpp",
     "legoapi/items/collect/minikits.cpp",
     "legoapi/characters/motion/charplatforms.cpp",
