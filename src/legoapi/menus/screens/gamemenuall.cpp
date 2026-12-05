@@ -2938,8 +2938,11 @@ i32 FindNextBreak(unsigned char *text, i32 index) {
             return length;
         while (static_cast<u8>(text[index] - 0x80) <= 0x3f)
             ++index;
-        if ((text[index] == ' ' && !IsTrailingPunctuation(text[index + 1])) ||
-            (text[index] == '.' && text[index + 1] != '.') || (text[index] == ',' || text[index] == '-'))
+        if (text[index] == ' ' && !IsTrailingPunctuation(text[index + 1]))
+            return index;
+        if (text[index] == '.' && text[index + 1] != '.')
+            return index;
+        if (text[index] == ',' || text[index] == '-')
             return index;
     } while (--count != 0);
 
@@ -3143,11 +3146,9 @@ extern "C" {
             bool constrained = false;
             if (max_lines > 8)
                 max_lines = 8;
-            if (max_lines > 0) {
-                if (max_lines <= last_line) {
-                    last_line = max_lines - 1;
-                    constrained = true;
-                }
+            if (max_lines > 0 && max_lines <= last_line) {
+                last_line = max_lines - 1;
+                constrained = true;
             }
             const i32 characters = NuStrLenU(decoded);
             const i32 bytes = NuStrLen(reinterpret_cast<char *>(decoded));
