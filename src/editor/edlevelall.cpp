@@ -6217,7 +6217,11 @@ i32 ClassEditor::FindNearestObject(VuVec &origin, VuVec &direction, ClassObject 
     i32 candidate_count = 0;
     for (i32 class_index = 0; class_index < theRegistry.class_count; ++class_index) {
         EdClass *ed_class = &theRegistry.classes[class_index];
-        if (!Editable(NULL, ed_class, class_index) || ed_class->interface == NULL || (ed_class->flags & 8) == 0)
+        if (!Editable(NULL, ed_class, class_index))
+            continue;
+        if (ed_class->interface == NULL)
+            continue;
+        if ((ed_class->flags & 8) == 0)
             continue;
         for (void *object = ed_class->interface->GetNextObject(NULL); object != NULL;
              object = ed_class->interface->GetNextObject(object)) {
@@ -6251,7 +6255,11 @@ i32 ClassEditor::FindNearestObject(VuVec &origin, VuVec &direction, ClassObject 
     EdRef *nearest_reference = NULL;
     for (i32 class_index = 0; class_index < theRegistry.class_count; ++class_index) {
         EdClass *ed_class = &theRegistry.classes[class_index];
-        if (!Editable(NULL, ed_class, class_index) || ed_class->interface == NULL || (ed_class->flags & 8) == 0)
+        if (!Editable(NULL, ed_class, class_index))
+            continue;
+        if (ed_class->interface == NULL)
+            continue;
+        if ((ed_class->flags & 8) == 0)
             continue;
         for (void *object = ed_class->interface->GetNextObject(NULL); object != NULL;
              object = ed_class->interface->GetNextObject(object)) {
@@ -6396,7 +6404,9 @@ i32 ClassEditor::FindNearestObject(VuVec &point, ClassObject &result, i32 filter
     f32 nearest_distance = FLT_MAX;
     for (i32 class_index = 0; class_index < theRegistry.class_count; ++class_index) {
         EdClass *ed_class = &theRegistry.classes[class_index];
-        if (!Editable(NULL, ed_class, class_index) || (ed_class->flags & 8) == 0)
+        if (!Editable(NULL, ed_class, class_index))
+            continue;
+        if ((ed_class->flags & 8) == 0)
             continue;
         EdClassInterface *interface = ed_class->interface;
         for (void *object = interface->GetNextObject(NULL); object != NULL;
@@ -7094,12 +7104,14 @@ void SceneObjectHelper::SubRender() {
     for (SceneInstance *object = owned_first; object != NULL; object = object->next) {
         if (object->reserved_0x28 != 0)
             continue;
-        if (object->visibility == 0 && !ShowHiddenSolid(this)) {
-            if ((show_hidden_wire != 0) && theLevelEditor.editors_entered != 0) {
-                ClassObject selection{object_class, object, NULL};
-                theClassEditor.DrawObjectSphere(selection, 0x80808080);
+        if (object->visibility == 0) {
+            if (!ShowHiddenSolid(this)) {
+                if ((show_hidden_wire != 0) && theLevelEditor.editors_entered != 0) {
+                    ClassObject selection{object_class, object, NULL};
+                    theClassEditor.DrawObjectSphere(selection, 0x80808080);
+                }
+                continue;
             }
-            continue;
         }
         EdDrawBegin(0);
         object->Render(NULL);
