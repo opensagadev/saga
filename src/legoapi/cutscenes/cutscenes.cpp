@@ -188,7 +188,7 @@ struct NUGCUTRIGID_s;
 struct instNUGCUTRIGID_s;
 
 static i32 CS_area = 0;
-CUTSYS *CS_cutsys = NULL;
+static CUTSYS *CS_cutsys = NULL;
 static WORLDINFO *CS_worldinfo = NULL;
 static CUTINFO *CS_CutInfo;
 static VARIPTR *CS_buffptr;
