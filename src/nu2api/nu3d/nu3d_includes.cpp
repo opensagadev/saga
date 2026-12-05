@@ -988,8 +988,6 @@ extern "C" {
     i32 hideShadows;
     i32 motionBlurAccumActiveThisFrame;
 
-    i32 PS2_SREZ_W = 4096;
-    i32 PS2_SREZ_H = 4096;
     static i32 current_clip_scissor_to_viewport;
 } // extern "C"
 
@@ -2201,9 +2199,9 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 static constexpr i32 kSceneRingCapacity = 16;
 
 extern "C" {
-    i32 PS2_REZ_W = 1280;
-    i32 PS2_ZMIN = 0x7fffff;
-    i32 PS2_REZ_H = 720;
+    extern i32 PS2_REZ_W;
+    extern i32 PS2_ZMIN;
+    extern i32 PS2_REZ_H;
     // Scene currently being built.  Size is 0x218 bytes; original lives in BSS
     // and is referenced as a plain object by all render/present code.
     struct nurenderscene_s currentScene = {0};
