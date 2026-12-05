@@ -115,16 +115,7 @@ extern i16 tSPANISH;
 extern i16 tDANISH;
 extern i16 tPLAYER1, tPLAYER2, tIOSAUTOSAVEWARNING, tLOADING, tSAVING;
 extern char *apitxt_AUTOSAVE_WARNING, *apitxt_LOADING, *apitxt_SAVING;
-char *txt_NULL = const_cast<char *>("?");
-char *apitxt_ENGLISH = const_cast<char *>("English");
-char *apitxt_FRENCH = const_cast<char *>("Fran\xc3\xa7"
-                                         "ais");
-char *apitxt_GERMAN = const_cast<char *>("Deutsch");
-char *apitxt_ITALIAN = const_cast<char *>("Italiano");
-char *apitxt_SPANISH = const_cast<char *>("Espa\xc3\xb1"
-                                          "ol");
-char *apitxt_DANISH = const_cast<char *>("Dansk");
-char *apitxt_DUTCH = const_cast<char *>("Nederlands");
+extern char *txt_NULL;
 
 extern i16 tALONGTIMEAGO;
 

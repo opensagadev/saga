@@ -64,6 +64,8 @@ i32 DoubleScore = 0;
 
 // Gameplay panel layout and animation state.  The non-zero constants are the
 // original panel coordinates; the animation values are reset by Panel_Clear.
+f32 POWERUPOBJSIZE = 0.25f;
+f32 DROPINALPHA = 0.75f;
 f32 PANEL_COINX = 0.65f;
 f32 PANEL_COINY = 0.045f;
 f32 PANEL_COINADJUSTDY = -0.006f;
@@ -75,6 +77,13 @@ f32 PANEL_HITPOINTSX = 0.65f;
 f32 PANEL_HEARTY = -0.045f;
 f32 STATSPOSY = 0.745f;
 f32 STATSPOS2Y = 1.255f;
+f32 ICONSIZE = 0.16f;
+f32 ICONX = 0.775f;
+f32 PANEL_REDBRICKSCALE = 0.4f;
+f32 REDBRICKPOSX = 0.725f;
+f32 REDBRICKPOSY = -0.5f;
+f32 REDBRICKPOS2X = 1.25f;
+f32 REDBRICKPOS2Y = -1.255f;
 i32 CUSTOMR1 = 255;
 i32 CUSTOMG1 = 255;
 i32 CUSTOMB1 = 255;
@@ -87,9 +96,10 @@ f32 COINTOTAL_COINSIZE = 0.5f;
 f32 COINTOTAL_COINDX = 0.05f;
 f32 COINTOTAL_SCOREDY = -0.005f;
 i32 cointotal_i_obj[2] = {187, 187};
+f32 BOSSICONY = 0.6125f;
 
-f32 TimerAlpha = 1.0f;
 f32 TimerScale = 1.0f;
+f32 TimerAlpha = 1.0f;
 
 namespace {
 #include "legoapi/menus/core/panel_types.h"

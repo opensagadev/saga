@@ -128,6 +128,7 @@
 #include "legoapi/lib/text.h"
 #include "nu2api/nuandroid/ios_device.h"
 
+char *txt_NULL = const_cast<char *>("?");
 char *txt_UNKNOWN = const_cast<char *>("?");
 i32 Text_Language = 1;
 i32 LANGUAGECOUNT = 6;

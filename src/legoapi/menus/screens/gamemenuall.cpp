@@ -326,6 +326,15 @@ f32 BlinkV[4] = {0.0f, 0.0f, 0.5f, 0.5f};
 char *apiGameName = "Game";
 char *apiGameTitle = "Game";
 char *apiGameSubTitle = "";
+char *apitxt_ENGLISH = const_cast<char *>("English");
+char *apitxt_FRENCH = const_cast<char *>("Fran\xc3\xa7"
+                                         "ais");
+char *apitxt_GERMAN = const_cast<char *>("Deutsch");
+char *apitxt_ITALIAN = const_cast<char *>("Italiano");
+char *apitxt_SPANISH = const_cast<char *>("Espa\xc3\xb1"
+                                          "ol");
+char *apitxt_DANISH = const_cast<char *>("Dansk");
+char *apitxt_DUTCH = const_cast<char *>("Nederlands");
 
 char *apitxt_YES = "Yes";
 char *apitxt_NO = "No";
@@ -389,9 +398,6 @@ f32 AUTOSAVEICONX = 0.775f;
 f32 MENULEFTX = -0.8f;
 f32 MENURIGHTX = 0.8f;
 f32 AUTOSAVEICONSIZE = 0.075f;
-f32 ICONX = 0.775f;
-f32 ICONSIZE = 0.16f;
-f32 DROPINALPHA = 0.75f;
 i32 shop_quit;
 i32 shop_save_done;
 

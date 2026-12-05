@@ -2534,19 +2534,11 @@ static u8 cacheValues[256];
 i32 portal_special_objects = 1;
 f32 mtl_animation_speed_scale = 1.0f;
 
-f32 PANEL_REDBRICKSCALE = 0.4f;
-
 i32 test_enabled;
 i32 noscenespecials = 0;
 
 u16 PowerUp_PanelYRot[2] = {0, 0};
 f32 PowerUp_PanelPosMul[2] = {0.0f, 0.0f};
-f32 POWERUPOBJSIZE = 0.25f;
-f32 REDBRICKPOSX = 0.725f;
-f32 REDBRICKPOSY = -0.5f;
-f32 REDBRICKPOS2X = 1.25f;
-f32 REDBRICKPOS2Y = -1.255f;
-f32 BOSSICONY = 0.6125f;
 
 extern "C" {
     extern nurenderscene_s currentScene;
