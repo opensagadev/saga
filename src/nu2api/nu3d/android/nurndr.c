@@ -15,6 +15,9 @@
 #include <float.h>
 #include <string.h>
 
+// Set while NuRndrSwapScreen is held by the application state; NuEntryPoint waits on it.
+volatile bool g_isBlockedInSwapScreen = false;
+
 extern "C" {
     // Original 0x295fa9: private to this renderer translation unit.
     static void NuDisplayListResetBuffer(void) {

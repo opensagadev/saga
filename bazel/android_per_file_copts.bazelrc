@@ -267,7 +267,6 @@ build:target --per_file_copt=^src/nu2api/nu3d/android/NuRenderDevice_gles2\.cpp$
 build:target --per_file_copt=^src/nu2api/nu3d/android/NuGLES2Extensions\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nu3d/NuScreen\.cpp$@-O2
 build:target --per_file_copt=^src/nu2api/nu3d/NuScreen\.cpp$@-ftree-vectorize
-build:target --per_file_copt=^src/nu2api/nu3d/nurndr_plain\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nu3d/nuwater\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nu3d/NuDDSFunctions\.cpp$@-O3
 build:target --per_file_copt=^src/nu2api/nu3d/nurendercontext\.cpp$@-O3
