@@ -68,19 +68,6 @@ inline void NuMemoryManager::SetEndTag(FreeHeader *header) {
     }
 }
 
-void NuMemoryManager::IErrorHandler::HandleError(NuMemoryManager *manager, ErrorCode code, const char *msg) {
-}
-
-i32 NuMemoryManager::IErrorHandler::OpenDump(NuMemoryManager *manager, const char *filename, u32 &id) {
-    return 0;
-}
-
-void NuMemoryManager::IErrorHandler::CloseDump(NuMemoryManager *manager, u32 id) {
-}
-
-void NuMemoryManager::IErrorHandler::Dump(NuMemoryManager *manager, u32 id, const char *msg) {
-}
-
 u32 NuMemoryManager::GetSmallBinIndex(u32 size) {
     return size >> 2;
 }
