@@ -7084,11 +7084,15 @@ void ClassEditor::Render() {
         eduiMenuRender(menu);
 }
 
+static bool ShowHiddenSolid(SceneObjectHelper *helper) {
+    return helper->show_hidden_solid != 0 && theLevelEditor.editors_entered != 0;
+}
+
 void SceneObjectHelper::SubRender() {
     for (SceneInstance *object = owned_first; object != NULL; object = object->next) {
         if (object->reserved_0x28 != 0)
             continue;
-        if (object->visibility == 0 && ((show_hidden_solid == 0) || theLevelEditor.editors_entered == 0)) {
+        if (object->visibility == 0 && !ShowHiddenSolid(this)) {
             if ((show_hidden_wire != 0) && theLevelEditor.editors_entered != 0) {
                 ClassObject selection{object_class, object, NULL};
                 theClassEditor.DrawObjectSphere(selection, 0x80808080);
