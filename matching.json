@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.07957,
+    "fuzzy_match_percent": 88.078735,
     "total_code": "4722419",
     "matched_code": "832469",
     "matched_code_percent": 17.62802,
@@ -20895,7 +20895,7 @@
           "address": 928992,
           "offset": 39024,
           "size": 811,
-          "match_percent": 99.78432
+          "match_percent": 99.8366
         },
         {
           "name": "_ZN10BaseEditor10InitialiseER9variptr_uS1_i",
@@ -23759,7 +23759,7 @@
           "address": 5538288,
           "offset": 4648320,
           "size": 338,
-          "match_percent": 99.962616
+          "match_percent": 99.97196
         },
         {
           "name": "_ZN11EdRefSpline13GetMemberDataEPviS0_i",
@@ -25175,7 +25175,7 @@
           "address": 5597616,
           "offset": 4707648,
           "size": 578,
-          "match_percent": 49.231293
+          "match_percent": 49.238094
         },
         {
           "name": "_ZN13EdManipulator7ProcessER14EdInputContextR15ClassObjectList",
@@ -25207,7 +25207,7 @@
           "address": 5599872,
           "offset": 4709904,
           "size": 1795,
-          "match_percent": 95.92443
+          "match_percent": 95.94206
         },
         {
           "name": "_ZN10EdManScale7ProcessER14EdInputContextR15ClassObjectList",
@@ -25215,7 +25215,7 @@
           "address": 5601680,
           "offset": 4711712,
           "size": 3144,
-          "match_percent": 65.80782
+          "match_percent": 65.81293
         },
         {
           "name": "_ZN9EdManMove7ProcessER14EdInputContextR15ClassObjectList",
@@ -25223,7 +25223,7 @@
           "address": 5604832,
           "offset": 4714864,
           "size": 1154,
-          "match_percent": 85.70545
+          "match_percent": 85.70909
         },
         {
           "name": "_ZN16EdClassInterface16DistanceToObjectER5VuVecS1_PvPP5EdRef",
@@ -25495,6 +25495,22 @@
           "address": 5612080,
           "offset": 4722112,
           "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN9EdControlD1Ev",
+          "demangled_name": "EdControl::~EdControl()",
+          "address": 5612096,
+          "offset": 4722128,
+          "size": 29,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN9EdControlD2Ev",
+          "demangled_name": "EdControl::~EdControl()",
+          "address": 5612096,
+          "offset": 4722128,
+          "size": 29,
           "match_percent": 100.0
         },
         {
@@ -25882,6 +25898,62 @@
           "match_percent": 100.0
         },
         {
+          "name": "_ZN11EdSubSystemD1Ev",
+          "demangled_name": "EdSubSystem::~EdSubSystem()",
+          "address": 5613040,
+          "offset": 4723072,
+          "size": 29,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN11EdSubSystemD2Ev",
+          "demangled_name": "EdSubSystem::~EdSubSystem()",
+          "address": 5613040,
+          "offset": 4723072,
+          "size": 29,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN11EdSubSystemD0Ev",
+          "demangled_name": "EdSubSystem::~EdSubSystem()",
+          "address": 5613072,
+          "offset": 4723104,
+          "size": 29,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN11EdSubSystem13SubInitialiseER9variptr_uS1_i",
+          "demangled_name": "EdSubSystem::SubInitialise(variptr_u&, variptr_u&, int)",
+          "address": 5613104,
+          "offset": 4723136,
+          "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN11EdSubSystem8SubResetEv",
+          "demangled_name": "EdSubSystem::SubReset()",
+          "address": 5613120,
+          "offset": 4723152,
+          "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN11EdSubSystem10SubProcessEf",
+          "demangled_name": "EdSubSystem::SubProcess(float)",
+          "address": 5613136,
+          "offset": 4723168,
+          "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN11EdSubSystem9SubRenderEv",
+          "demangled_name": "EdSubSystem::SubRender()",
+          "address": 5613152,
+          "offset": 4723184,
+          "size": 9,
+          "match_percent": 100.0
+        },
+        {
           "name": "_ZN13SpecialObject13GetNuHSpecialEv",
           "demangled_name": "SpecialObject::GetNuHSpecial()",
           "address": 5613168,
@@ -26122,6 +26194,22 @@
           "match_percent": 100.0
         },
         {
+          "name": "_ZN24EdClassObjectNameControlD1Ev",
+          "demangled_name": "EdClassObjectNameControl::~EdClassObjectNameControl()",
+          "address": 5613728,
+          "offset": 4723760,
+          "size": 29,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN24EdClassObjectNameControlD2Ev",
+          "demangled_name": "EdClassObjectNameControl::~EdClassObjectNameControl()",
+          "address": 5613728,
+          "offset": 4723760,
+          "size": 29,
+          "match_percent": 100.0
+        },
+        {
           "name": "_ZN14EdFloatControlD1Ev",
           "demangled_name": "EdFloatControl::~EdFloatControl()",
           "address": 5613760,
@@ -26159,6 +26247,14 @@
           "address": 5614336,
           "offset": 4724368,
           "size": 210,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN9EdControlD0Ev",
+          "demangled_name": "EdControl::~EdControl()",
+          "address": 5614560,
+          "offset": 4724592,
+          "size": 63,
           "match_percent": 100.0
         },
         {
@@ -26206,6 +26302,14 @@
           "demangled_name": "EdSfxNameControl::~EdSfxNameControl()",
           "address": 5614944,
           "offset": 4724976,
+          "size": 63,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN24EdClassObjectNameControlD0Ev",
+          "demangled_name": "EdClassObjectNameControl::~EdClassObjectNameControl()",
+          "address": 5615008,
+          "offset": 4725040,
           "size": 63,
           "match_percent": 100.0
         },
@@ -26376,6 +26480,30 @@
           "offset": 4726080,
           "size": 82,
           "match_percent": 100.0
+        },
+        {
+          "name": "_ZN12SplineObjectD1Ev",
+          "demangled_name": "SplineObject::~SplineObject()",
+          "address": 5616144,
+          "offset": 4726176,
+          "size": 256,
+          "match_percent": 77.97872
+        },
+        {
+          "name": "_ZN12SplineObjectD2Ev",
+          "demangled_name": "SplineObject::~SplineObject()",
+          "address": 5616144,
+          "offset": 4726176,
+          "size": 256,
+          "match_percent": 77.97872
+        },
+        {
+          "name": "_ZN12SplineObjectD0Ev",
+          "demangled_name": "SplineObject::~SplineObject()",
+          "address": 5616400,
+          "offset": 4726432,
+          "size": 277,
+          "match_percent": 80.544556
         },
         {
           "name": "_ZN14EdValueControlIfE8cbButtonEP10eduimenu_sP10eduiitem_sj",
@@ -30444,7 +30572,7 @@
           "address": 3747168,
           "offset": 2857200,
           "size": 4706,
-          "match_percent": 94.54357
+          "match_percent": 93.984436
         },
         {
           "name": "eduicbRenderFilePick",
@@ -36761,7 +36889,7 @@
           "address": 5226400,
           "offset": 4336432,
           "size": 4691,
-          "match_percent": 73.361855
+          "match_percent": 73.362885
         },
         {
           "name": "_Z23SuperCarry_SetTargetMomP12GameObject_sf",
@@ -42866,7 +42994,7 @@
           "address": 923728,
           "offset": 33760,
           "size": 271,
-          "match_percent": 99.40909
+          "match_percent": 99.431816
         },
         {
           "name": "_Z15GameAudio_Resetv",
@@ -46132,7 +46260,7 @@
           "address": 2333328,
           "offset": 1443360,
           "size": 929,
-          "match_percent": 99.942406
+          "match_percent": 99.91623
         },
         {
           "name": "_ZL17ProcessSpaceLevelP12spacelevel_s",
@@ -48668,7 +48796,7 @@
           "address": 4752800,
           "offset": 3862832,
           "size": 241,
-          "match_percent": 99.965515
+          "match_percent": 99.89655
         },
         {
           "name": "_Z18ResetFrameCountersv",
@@ -50327,7 +50455,7 @@
           "address": 5085024,
           "offset": 4195056,
           "size": 736,
-          "match_percent": 84.0
+          "match_percent": 84.00513
         },
         {
           "name": "_Z18MiniCam_ChangeModei",
@@ -50383,7 +50511,7 @@
           "address": 5087968,
           "offset": 4198000,
           "size": 2096,
-          "match_percent": 43.107063
+          "match_percent": 43.10934
         },
         {
           "name": "_Z21GameCameraMakeMiniCutP11nugspline_sffffii",
@@ -52304,7 +52432,7 @@
           "address": 4953152,
           "offset": 4063184,
           "size": 2985,
-          "match_percent": 86.17851
+          "match_percent": 86.17686
         },
         {
           "name": "_Z12UpdateMidPosP13GIZMOBLOWUP_s",
@@ -52815,7 +52943,7 @@
           "address": 1986688,
           "offset": 1096720,
           "size": 439,
-          "match_percent": 99.97895
+          "match_percent": 99.96842
         },
         {
           "name": "_Z14AddHeartAsPartP12GameObject_sP7nuvec_sS2_ff",
@@ -62654,7 +62782,7 @@
           "address": 4334768,
           "offset": 3444800,
           "size": 4510,
-          "match_percent": 99.24037
+          "match_percent": 99.23804
         },
         {
           "name": "PARTEmitterPos",
@@ -65745,7 +65873,7 @@
           "address": 2025648,
           "offset": 1135680,
           "size": 1130,
-          "match_percent": 92.004295
+          "match_percent": 91.97854
         },
         {
           "name": "_Z15Fade_LSW_UpdateP14STATUS_STAGE_sP14STATUSPACKET_sf",
@@ -65921,7 +66049,7 @@
           "address": 2037632,
           "offset": 1147664,
           "size": 2168,
-          "match_percent": 73.63221
+          "match_percent": 73.6274
         },
         {
           "name": "_Z22getFinishedStatusAlphaP14STATUSPACKET_s",
@@ -65977,7 +66105,7 @@
           "address": 2048304,
           "offset": 1158336,
           "size": 2863,
-          "match_percent": 74.59896
+          "match_percent": 74.59201
         },
         {
           "name": "_Z24LSW_registerStatusScreenv",
@@ -67017,7 +67145,7 @@
           "address": 2373360,
           "offset": 1483392,
           "size": 3747,
-          "match_percent": 73.083694
+          "match_percent": 73.066376
         },
         {
           "name": "_ZL18Shop_DrawCharacterP10shopitem_sP7nuvec_sffttt.part.0",
@@ -67105,7 +67233,7 @@
           "address": 2386704,
           "offset": 1496736,
           "size": 1337,
-          "match_percent": 81.54945
+          "match_percent": 81.54212
         },
         {
           "name": "_Z17MoveSubItemsRightPiP7nuvec_si",
@@ -67129,7 +67257,7 @@
           "address": 2391296,
           "offset": 1501328,
           "size": 265,
-          "match_percent": 96.35616
+          "match_percent": 96.21918
         },
         {
           "name": "_ZL11SubItemMenuP6MENU_s",
@@ -67201,7 +67329,7 @@
           "address": 2400800,
           "offset": 1510832,
           "size": 6077,
-          "match_percent": 74.57724
+          "match_percent": 74.56614
         },
         {
           "name": "_Z17DrawSubItemMenu3Dv",
@@ -67233,7 +67361,7 @@
           "address": 2407040,
           "offset": 1517072,
           "size": 796,
-          "match_percent": 98.16575
+          "match_percent": 98.10497
         },
         {
           "name": "_Z25Shop_CollectAllCharactersi",
@@ -67533,7 +67661,7 @@
           "address": 2436304,
           "offset": 1546336,
           "size": 2955,
-          "match_percent": 66.952065
+          "match_percent": 66.947105
         },
         {
           "name": "_Z21AddStatusMiniKitPartsv",
@@ -74545,7 +74673,7 @@
           "address": 3501584,
           "offset": 2611616,
           "size": 1059,
-          "match_percent": 79.86695
+          "match_percent": 79.85837
         },
         {
           "name": "DebrisDraw",
@@ -75129,7 +75257,7 @@
           "address": 3526096,
           "offset": 2636128,
           "size": 2408,
-          "match_percent": 91.34168
+          "match_percent": 91.33631
         },
         {
           "name": "edbitsGetSoundName",
@@ -75305,7 +75433,7 @@
           "address": 3537824,
           "offset": 2647856,
           "size": 570,
-          "match_percent": 99.83898
+          "match_percent": 99.830505
         },
         {
           "name": "_ZL12edanimRenderv",
@@ -78152,7 +78280,7 @@
           "address": 3864627,
           "offset": 2974659,
           "size": 2884,
-          "match_percent": 99.79886
+          "match_percent": 99.79743
         },
         {
           "name": "rtlSetExt",
@@ -82089,7 +82217,7 @@
           "address": 2115600,
           "offset": 1225632,
           "size": 1334,
-          "match_percent": 87.444115
+          "match_percent": 87.3353
         },
         {
           "name": "_Z10JediB_InitP11WORLDINFO_s",
@@ -82113,7 +82241,7 @@
           "address": 2120640,
           "offset": 1230672,
           "size": 7214,
-          "match_percent": 81.083176
+          "match_percent": 81.0731
         },
         {
           "name": "_Z15JediB_DrawPanelP11WORLDINFO_s",
@@ -82121,7 +82249,7 @@
           "address": 2127856,
           "offset": 1237888,
           "size": 807,
-          "match_percent": 87.12745
+          "match_percent": 87.09804
         },
         {
           "name": "_Z13FactoryB_InitP11WORLDINFO_s",
@@ -82233,7 +82361,7 @@
           "address": 2136208,
           "offset": 1246240,
           "size": 5735,
-          "match_percent": 68.38842
+          "match_percent": 68.37452
         },
         {
           "name": "_Z12KaminoD_InitP11WORLDINFO_s",
@@ -82297,7 +82425,7 @@
           "address": 2144528,
           "offset": 1254560,
           "size": 5430,
-          "match_percent": 94.11807
+          "match_percent": 94.11626
         },
         {
           "name": "_Z12KaminoE_DrawP11WORLDINFO_s",
@@ -83941,7 +84069,7 @@
           "address": 2242256,
           "offset": 1352288,
           "size": 5963,
-          "match_percent": 79.0189
+          "match_percent": 79.01733
         },
         {
           "name": "_Z19EmperorFightA_PanelP11WORLDINFO_s",
@@ -84085,7 +84213,7 @@
           "address": 2256592,
           "offset": 1366624,
           "size": 4747,
-          "match_percent": 71.85286
+          "match_percent": 71.84161
         },
         {
           "name": "_Z16SarlaccPitC_InitP11WORLDINFO_s",
@@ -84499,7 +84627,7 @@
           "address": 1736304,
           "offset": 846336,
           "size": 4058,
-          "match_percent": 56.81075
+          "match_percent": 56.81187
         },
         {
           "name": "_Z8Hub_LoadP11WORLDINFO_sP9variptr_uS2_",
@@ -84803,7 +84931,7 @@
           "address": 1791440,
           "offset": 901472,
           "size": 2720,
-          "match_percent": 76.19963
+          "match_percent": 76.1978
         },
         {
           "name": "_Z17MenuDrawBonusModeP6MENU_s",
@@ -86809,7 +86937,7 @@
           "address": 903808,
           "offset": 13840,
           "size": 271,
-          "match_percent": 99.431816
+          "match_percent": 99.40909
         },
         {
           "name": "_ZN17NuRenderDeviceGenC1Ev",
@@ -88516,7 +88644,7 @@
           "address": 2736576,
           "offset": 1846608,
           "size": 697,
-          "match_percent": 57.485714
+          "match_percent": 57.42857
         },
         {
           "name": "_Z18NuIOSDLMtlCallbackPv",
@@ -89316,7 +89444,7 @@
           "address": 2702038,
           "offset": 1812070,
           "size": 531,
-          "match_percent": 99.70229
+          "match_percent": 99.64886
         },
         {
           "name": "_Z21DumpAttributeBindingsv",
@@ -89380,7 +89508,7 @@
           "address": 2703923,
           "offset": 1813955,
           "size": 218,
-          "match_percent": 99.32836
+          "match_percent": 99.25373
         },
         {
           "name": "_Z19NuIOSDLGeomCallbackPv",
@@ -89388,7 +89516,7 @@
           "address": 2704141,
           "offset": 1814173,
           "size": 1111,
-          "match_percent": 98.98491
+          "match_percent": 98.95849
         },
         {
           "name": "_Z22NuIOSDLSkinMtxCallbackPv",
@@ -89953,7 +90081,7 @@
           "address": 3186080,
           "offset": 2296112,
           "size": 3196,
-          "match_percent": 96.93801
+          "match_percent": 96.92659
         },
         {
           "name": "NuShaderObjectGLSLCreate",
@@ -90193,7 +90321,7 @@
           "address": 3194208,
           "offset": 2304240,
           "size": 3640,
-          "match_percent": 95.89432
+          "match_percent": 95.871864
         },
         {
           "name": "NuShaderObjectGLSLSetupMaterial",
@@ -90201,7 +90329,7 @@
           "address": 3197856,
           "offset": 2307888,
           "size": 2381,
-          "match_percent": 72.55666
+          "match_percent": 72.53333
         },
         {
           "name": "_ZN13GLSLParameter17setElementsMatrixEiiPKf",
@@ -90224,7 +90352,7 @@
           "address": 903232,
           "offset": 13264,
           "size": 377,
-          "match_percent": 99.413795
+          "match_percent": 99.39655
         },
         {
           "name": "_Z17LinkShaderProgramj",
@@ -90509,7 +90637,7 @@
           "address": 2746288,
           "offset": 1856320,
           "size": 2449,
-          "match_percent": 81.56157
+          "match_percent": 81.54664
         },
         {
           "name": "_Z26GetNativeTextureFormatName11NUTEXFORMAT",
@@ -90589,7 +90717,7 @@
           "address": 2753552,
           "offset": 1863584,
           "size": 583,
-          "match_percent": 99.76378
+          "match_percent": 99.732285
         }
       ]
     },
@@ -91330,7 +91458,7 @@
           "address": 2814544,
           "offset": 1924576,
           "size": 2454,
-          "match_percent": 85.07191
+          "match_percent": 85.05351
         },
         {
           "name": "_ZN15NuPostFilterGen29GetSampleOffsets_GaussBlur5x5EiiP5VuVecf",
@@ -92082,7 +92210,7 @@
           "address": 2861360,
           "offset": 1971392,
           "size": 1379,
-          "match_percent": 78.84286
+          "match_percent": 78.83143
         },
         {
           "name": "_Z25NuAnimGetAnimDataSizeANI3P17ani3_animheader_s",
@@ -93762,7 +93890,7 @@
           "address": 2932768,
           "offset": 2042800,
           "size": 2235,
-          "match_percent": 79.184975
+          "match_percent": 79.17341
         },
         {
           "name": "NuTexAnimSetSignals",
@@ -94810,7 +94938,7 @@
           "address": 2972880,
           "offset": 2082912,
           "size": 112,
-          "match_percent": 99.888885
+          "match_percent": 99.85185
         },
         {
           "name": "NuHtmlHeading1",
@@ -94818,7 +94946,7 @@
           "address": 2972992,
           "offset": 2083024,
           "size": 136,
-          "match_percent": 99.911766
+          "match_percent": 99.882355
         },
         {
           "name": "NuHtmlHeading2",
@@ -94826,7 +94954,7 @@
           "address": 2973136,
           "offset": 2083168,
           "size": 136,
-          "match_percent": 99.911766
+          "match_percent": 99.882355
         },
         {
           "name": "NuHtmlHeading3",
@@ -94834,7 +94962,7 @@
           "address": 2973280,
           "offset": 2083312,
           "size": 136,
-          "match_percent": 99.911766
+          "match_percent": 99.882355
         },
         {
           "name": "NuHtmlBanner",
@@ -97864,7 +97992,7 @@
           "address": 2767200,
           "offset": 1877232,
           "size": 393,
-          "match_percent": 99.973335
+          "match_percent": 99.90667
         },
         {
           "name": "NuRenderContext360BeginGameTime",
@@ -98433,7 +98561,7 @@
           "address": 902032,
           "offset": 12064,
           "size": 449,
-          "match_percent": 99.61972
+          "match_percent": 99.60564
         },
         {
           "name": "NuPhoneOSRegisterEventCallback",
@@ -105602,7 +105730,7 @@
           "address": 2527774,
           "offset": 1637806,
           "size": 2532,
-          "match_percent": 99.78616
+          "match_percent": 99.778305
         },
         {
           "name": "NuFrameBegin",
@@ -107728,6 +107856,22 @@
           "match_percent": 99.35294
         },
         {
+          "name": "_ZN16NuFileAndroidAPK5WriteEPKvj",
+          "demangled_name": "NuFileAndroidAPK::Write(void const*, unsigned int)",
+          "address": 3242160,
+          "offset": 2352192,
+          "size": 9,
+          "match_percent": 100.0
+        },
+        {
+          "name": "_ZN16NuFileAndroidAPK4SeekExN6NuFile10SeekOrigin1TE",
+          "demangled_name": "NuFileAndroidAPK::Seek(long long, NuFile::SeekOrigin::T)",
+          "address": 3242176,
+          "offset": 2352208,
+          "size": 94,
+          "match_percent": 89.5
+        },
+        {
           "name": "_ZN22NuFileDeviceAndroidAPKD1Ev",
           "demangled_name": "NuFileDeviceAndroidAPK::~NuFileDeviceAndroidAPK()",
           "address": 3242272,
@@ -107925,22 +108069,6 @@
           "offset": 1686240,
           "size": 130,
           "match_percent": 100.0
-        },
-        {
-          "name": "_ZN16NuFileAndroidAPK5WriteEPKvj",
-          "demangled_name": "NuFileAndroidAPK::Write(void const*, unsigned int)",
-          "address": 3242160,
-          "offset": 2352192,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN16NuFileAndroidAPK4SeekExN6NuFile10SeekOrigin1TE",
-          "demangled_name": "NuFileAndroidAPK::Seek(long long, NuFile::SeekOrigin::T)",
-          "address": 3242176,
-          "offset": 2352208,
-          "size": 94,
-          "match_percent": 89.5
         }
       ]
     },
@@ -112367,142 +112495,6 @@
           "address": 3262256,
           "offset": 2372288,
           "size": 81,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN13NuSoundEffect10InitialiseEv",
-          "demangled_name": "NuSoundEffect::Initialise()",
-          "address": 3262352,
-          "offset": 2372384,
-          "size": 12,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN13NuSoundEffect8ShutdownEv",
-          "demangled_name": "NuSoundEffect::Shutdown()",
-          "address": 3262368,
-          "offset": 2372400,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN13NuSoundEffect6EnableEv",
-          "demangled_name": "NuSoundEffect::Enable()",
-          "address": 3262384,
-          "offset": 2372416,
-          "size": 13,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN13NuSoundEffect7DisableEv",
-          "demangled_name": "NuSoundEffect::Disable()",
-          "address": 3262400,
-          "offset": 2372432,
-          "size": 13,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN13NuSoundEffect11AttachVoiceEP12NuSoundVoice",
-          "demangled_name": "NuSoundEffect::AttachVoice(NuSoundVoice*)",
-          "address": 3262416,
-          "offset": 2372448,
-          "size": 12,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN13NuSoundEffect11DetachVoiceEP12NuSoundVoice",
-          "demangled_name": "NuSoundEffect::DetachVoice(NuSoundVoice*)",
-          "address": 3262432,
-          "offset": 2372464,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN13NuSoundEffect12ProcessVoiceEP12NuSoundVoicef",
-          "demangled_name": "NuSoundEffect::ProcessVoice(NuSoundVoice*, float)",
-          "address": 3262448,
-          "offset": 2372480,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN13NuSoundEffect9AttachBusEP10NuSoundBus",
-          "demangled_name": "NuSoundEffect::AttachBus(NuSoundBus*)",
-          "address": 3262464,
-          "offset": 2372496,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN13NuSoundEffect9DetachBusEP10NuSoundBus",
-          "demangled_name": "NuSoundEffect::DetachBus(NuSoundBus*)",
-          "address": 3262480,
-          "offset": 2372512,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN13NuSoundEffect10ProcessBusEP10NuSoundBusf",
-          "demangled_name": "NuSoundEffect::ProcessBus(NuSoundBus*, float)",
-          "address": 3262496,
-          "offset": 2372528,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN13NuSoundEffect7ProcessEf",
-          "demangled_name": "NuSoundEffect::Process(float)",
-          "address": 3262512,
-          "offset": 2372544,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN13NuSoundSystem18IsUserPlayingMusicEv",
-          "demangled_name": "NuSoundSystem::IsUserPlayingMusic()",
-          "address": 3262528,
-          "offset": 2372560,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN13NuSoundSystem14PauseUserMusicEv",
-          "demangled_name": "NuSoundSystem::PauseUserMusic()",
-          "address": 3262544,
-          "offset": 2372576,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN13NuSoundSystem15ResumeUserMusicEv",
-          "demangled_name": "NuSoundSystem::ResumeUserMusic()",
-          "address": 3262560,
-          "offset": 2372592,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN13NuSoundSystem24TitleHasUserMusicControlEv",
-          "demangled_name": "NuSoundSystem::TitleHasUserMusicControl()",
-          "address": 3262576,
-          "offset": 2372608,
-          "size": 12,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN13NuSoundSystem17OnEnterSystemMenuEv",
-          "demangled_name": "NuSoundSystem::OnEnterSystemMenu()",
-          "address": 3262592,
-          "offset": 2372624,
-          "size": 9,
-          "match_percent": 100.0
-        },
-        {
-          "name": "_ZN13NuSoundSystem16OnExitSystemMenuEv",
-          "demangled_name": "NuSoundSystem::OnExitSystemMenu()",
-          "address": 3262608,
-          "offset": 2372640,
-          "size": 9,
           "match_percent": 100.0
         },
         {
@@ -123279,6 +123271,232 @@
       ]
     },
     {
+      "name": "_ZN13NuSoundEffect10InitialiseEv",
+      "demangled_name": "NuSoundEffect::Initialise()",
+      "address": 3262352,
+      "offset": 2372384,
+      "size": 12,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound.cpp.o",
+        "nu2api/nusound/nusound_effect.cpp.o",
+        "nu2api/nusound/nusound_effect_doppler.cpp.o",
+        "nu2api/nusound/nusound_effect_fader.cpp.o",
+        "nu2api/nusound/nusound_effect_pitchramp.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN13NuSoundEffect8ShutdownEv",
+      "demangled_name": "NuSoundEffect::Shutdown()",
+      "address": 3262368,
+      "offset": 2372400,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound.cpp.o",
+        "nu2api/nusound/nusound_effect.cpp.o",
+        "nu2api/nusound/nusound_effect_doppler.cpp.o",
+        "nu2api/nusound/nusound_effect_fader.cpp.o",
+        "nu2api/nusound/nusound_effect_pitchramp.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN13NuSoundEffect6EnableEv",
+      "demangled_name": "NuSoundEffect::Enable()",
+      "address": 3262384,
+      "offset": 2372416,
+      "size": 13,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound.cpp.o",
+        "nu2api/nusound/nusound_effect.cpp.o",
+        "nu2api/nusound/nusound_effect_doppler.cpp.o",
+        "nu2api/nusound/nusound_effect_pitchramp.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN13NuSoundEffect7DisableEv",
+      "demangled_name": "NuSoundEffect::Disable()",
+      "address": 3262400,
+      "offset": 2372432,
+      "size": 13,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound.cpp.o",
+        "nu2api/nusound/nusound_effect.cpp.o",
+        "nu2api/nusound/nusound_effect_doppler.cpp.o",
+        "nu2api/nusound/nusound_effect_pitchramp.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN13NuSoundEffect11AttachVoiceEP12NuSoundVoice",
+      "demangled_name": "NuSoundEffect::AttachVoice(NuSoundVoice*)",
+      "address": 3262416,
+      "offset": 2372448,
+      "size": 12,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound.cpp.o",
+        "nu2api/nusound/nusound_effect.cpp.o",
+        "nu2api/nusound/nusound_effect_doppler.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN13NuSoundEffect11DetachVoiceEP12NuSoundVoice",
+      "demangled_name": "NuSoundEffect::DetachVoice(NuSoundVoice*)",
+      "address": 3262432,
+      "offset": 2372464,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound.cpp.o",
+        "nu2api/nusound/nusound_effect.cpp.o",
+        "nu2api/nusound/nusound_effect_doppler.cpp.o",
+        "nu2api/nusound/nusound_effect_fader.cpp.o",
+        "nu2api/nusound/nusound_effect_pitchramp.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN13NuSoundEffect12ProcessVoiceEP12NuSoundVoicef",
+      "demangled_name": "NuSoundEffect::ProcessVoice(NuSoundVoice*, float)",
+      "address": 3262448,
+      "offset": 2372480,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound.cpp.o",
+        "nu2api/nusound/nusound_effect.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN13NuSoundEffect9AttachBusEP10NuSoundBus",
+      "demangled_name": "NuSoundEffect::AttachBus(NuSoundBus*)",
+      "address": 3262464,
+      "offset": 2372496,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound.cpp.o",
+        "nu2api/nusound/nusound_effect.cpp.o",
+        "nu2api/nusound/nusound_effect_doppler.cpp.o",
+        "nu2api/nusound/nusound_effect_pitchramp.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN13NuSoundEffect9DetachBusEP10NuSoundBus",
+      "demangled_name": "NuSoundEffect::DetachBus(NuSoundBus*)",
+      "address": 3262480,
+      "offset": 2372512,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound.cpp.o",
+        "nu2api/nusound/nusound_effect.cpp.o",
+        "nu2api/nusound/nusound_effect_doppler.cpp.o",
+        "nu2api/nusound/nusound_effect_fader.cpp.o",
+        "nu2api/nusound/nusound_effect_pitchramp.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN13NuSoundEffect10ProcessBusEP10NuSoundBusf",
+      "demangled_name": "NuSoundEffect::ProcessBus(NuSoundBus*, float)",
+      "address": 3262496,
+      "offset": 2372528,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound.cpp.o",
+        "nu2api/nusound/nusound_effect.cpp.o",
+        "nu2api/nusound/nusound_effect_doppler.cpp.o",
+        "nu2api/nusound/nusound_effect_pitchramp.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN13NuSoundEffect7ProcessEf",
+      "demangled_name": "NuSoundEffect::Process(float)",
+      "address": 3262512,
+      "offset": 2372544,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound.cpp.o",
+        "nu2api/nusound/nusound_effect.cpp.o",
+        "nu2api/nusound/nusound_effect_doppler.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN13NuSoundSystem18IsUserPlayingMusicEv",
+      "demangled_name": "NuSoundSystem::IsUserPlayingMusic()",
+      "address": 3262528,
+      "offset": 2372560,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound.cpp.o",
+        "nu2api/nusound/nusound_android.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN13NuSoundSystem14PauseUserMusicEv",
+      "demangled_name": "NuSoundSystem::PauseUserMusic()",
+      "address": 3262544,
+      "offset": 2372576,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound.cpp.o",
+        "nu2api/nusound/nusound_android.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN13NuSoundSystem15ResumeUserMusicEv",
+      "demangled_name": "NuSoundSystem::ResumeUserMusic()",
+      "address": 3262560,
+      "offset": 2372592,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound.cpp.o",
+        "nu2api/nusound/nusound_android.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN13NuSoundSystem24TitleHasUserMusicControlEv",
+      "demangled_name": "NuSoundSystem::TitleHasUserMusicControl()",
+      "address": 3262576,
+      "offset": 2372608,
+      "size": 12,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound.cpp.o",
+        "nu2api/nusound/nusound_android.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN13NuSoundSystem17OnEnterSystemMenuEv",
+      "demangled_name": "NuSoundSystem::OnEnterSystemMenu()",
+      "address": 3262592,
+      "offset": 2372624,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound.cpp.o",
+        "nu2api/nusound/nusound_android.cpp.o"
+      ]
+    },
+    {
+      "name": "_ZN13NuSoundSystem16OnExitSystemMenuEv",
+      "demangled_name": "NuSoundSystem::OnExitSystemMenu()",
+      "address": 3262608,
+      "offset": 2372640,
+      "size": 9,
+      "match_percent": 100.0,
+      "candidate_units": [
+        "nu2api/nusound/nusound.cpp.o",
+        "nu2api/nusound/nusound_android.cpp.o"
+      ]
+    },
+    {
       "name": "_ZN22NuSoundCriticalSectionD1Ev",
       "demangled_name": "NuSoundCriticalSection::~NuSoundCriticalSection()",
       "address": 3270240,
@@ -124923,686 +125141,6 @@
       "candidate_units": [
         "gamelib/util/Ftp.cpp.o",
         "gamelib/util/Nos.cpp.o"
-      ]
-    },
-    {
-      "name": "_ZN9EdControlD1Ev",
-      "demangled_name": "EdControl::~EdControl()",
-      "address": 5612096,
-      "offset": 4722128,
-      "size": 29,
-      "match_percent": 100.0,
-      "candidate_units": [
-        "editor/edlevelall.cpp.o",
-        "gameapi/edtools/edtoolsall.cpp.o",
-        "legogame/game.cpp.o"
-      ]
-    },
-    {
-      "name": "_ZN9EdControlD2Ev",
-      "demangled_name": "EdControl::~EdControl()",
-      "address": 5612096,
-      "offset": 4722128,
-      "size": 29,
-      "match_percent": 100.0,
-      "candidate_units": [
-        "editor/edlevelall.cpp.o",
-        "gameapi/edtools/edtoolsall.cpp.o",
-        "legogame/game.cpp.o"
-      ]
-    },
-    {
-      "name": "_ZN11EdSubSystemD1Ev",
-      "demangled_name": "EdSubSystem::~EdSubSystem()",
-      "address": 5613040,
-      "offset": 4723072,
-      "size": 29,
-      "match_percent": 100.0,
-      "candidate_units": [
-        "editor/edlevelall.cpp.o",
-        "gameapi/edtools/edbobs.cpp.o",
-        "gameapi/edtools/edtoolsall.cpp.o",
-        "gamelib/util/Refpack.cpp.o",
-        "legoapi/actions/character/tagging.cpp.o",
-        "legoapi/actions/combat/hits.cpp.o",
-        "legoapi/actions/combat/rope.cpp.o",
-        "legoapi/actions/combat/shovesys.cpp.o",
-        "legoapi/actions/movement/climbing.cpp.o",
-        "legoapi/actions/movement/pushblocks.cpp.o",
-        "legoapi/ai/game/lsw_hub_ai.cpp.o",
-        "legoapi/audio/audio.cpp.o",
-        "legoapi/audio/sfx.cpp.o",
-        "legoapi/audio/specialsfx.cpp.o",
-        "legoapi/characters/core/characters.cpp.o",
-        "legoapi/characters/core/charconfig.cpp.o",
-        "legoapi/characters/core/playeritems.cpp.o",
-        "legoapi/characters/core/players.cpp.o",
-        "legoapi/characters/motion/gameanim.cpp.o",
-        "legoapi/core/config/cheats.cpp.o",
-        "legoapi/core/input/timing.cpp.o",
-        "legoapi/core/net/netplay.cpp.o",
-        "legoapi/core/startup/text.cpp.o",
-        "legoapi/cutscenes/cutscenes.cpp.o",
-        "legoapi/gizmo/base/gizmo.cpp.o",
-        "legoapi/items/base/collection.cpp.o",
-        "legoapi/items/objects/gameobjects.cpp.o",
-        "legoapi/items/objects/objectsall.cpp.o",
-        "legoapi/items/objects/things.cpp.o",
-        "legoapi/lib/text.cpp.o",
-        "legoapi/menus/core/hint.cpp.o",
-        "legoapi/menus/screens/gamemenuall.cpp.o",
-        "legoapi/misc/utilities.cpp.o",
-        "legoapi/render/core/screen.cpp.o",
-        "legoapi/render/fx/edsplines.cpp.o",
-        "legoapi/render/fx/particles.cpp.o",
-        "legoapi/render/light/surfaces.cpp.o",
-        "legoapi/world/levels.cpp.o",
-        "legoapi/world/levels/episodeIII.cpp.o",
-        "legoapi/world/levels/episodeIV.cpp.o",
-        "legoapi/world/levels/hub.cpp.o",
-        "legoapi/world/levels/levels.cpp.o",
-        "legogame/game.cpp.o",
-        "nu2api/nu2api2013_stubs.cpp.o",
-        "nu2api/nu3d/nu3d_includes.cpp.o",
-        "nu2api/nucore/NuInputManager.cpp.o",
-        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
-        "nu2api/nucore/nupad_interface.cpp.o",
-        "nu2api/nusound/nusound3_include.cpp.o"
-      ]
-    },
-    {
-      "name": "_ZN11EdSubSystemD2Ev",
-      "demangled_name": "EdSubSystem::~EdSubSystem()",
-      "address": 5613040,
-      "offset": 4723072,
-      "size": 29,
-      "match_percent": 100.0,
-      "candidate_units": [
-        "editor/edlevelall.cpp.o",
-        "gameapi/edtools/edbobs.cpp.o",
-        "gameapi/edtools/edtoolsall.cpp.o",
-        "gamelib/util/Refpack.cpp.o",
-        "legoapi/actions/character/tagging.cpp.o",
-        "legoapi/actions/combat/hits.cpp.o",
-        "legoapi/actions/combat/rope.cpp.o",
-        "legoapi/actions/combat/shovesys.cpp.o",
-        "legoapi/actions/movement/climbing.cpp.o",
-        "legoapi/actions/movement/pushblocks.cpp.o",
-        "legoapi/ai/game/lsw_hub_ai.cpp.o",
-        "legoapi/audio/audio.cpp.o",
-        "legoapi/audio/sfx.cpp.o",
-        "legoapi/audio/specialsfx.cpp.o",
-        "legoapi/characters/core/characters.cpp.o",
-        "legoapi/characters/core/charconfig.cpp.o",
-        "legoapi/characters/core/playeritems.cpp.o",
-        "legoapi/characters/core/players.cpp.o",
-        "legoapi/characters/motion/gameanim.cpp.o",
-        "legoapi/core/config/cheats.cpp.o",
-        "legoapi/core/input/timing.cpp.o",
-        "legoapi/core/net/netplay.cpp.o",
-        "legoapi/core/startup/text.cpp.o",
-        "legoapi/cutscenes/cutscenes.cpp.o",
-        "legoapi/gizmo/base/gizmo.cpp.o",
-        "legoapi/items/base/collection.cpp.o",
-        "legoapi/items/objects/gameobjects.cpp.o",
-        "legoapi/items/objects/objectsall.cpp.o",
-        "legoapi/items/objects/things.cpp.o",
-        "legoapi/lib/text.cpp.o",
-        "legoapi/menus/core/hint.cpp.o",
-        "legoapi/menus/screens/gamemenuall.cpp.o",
-        "legoapi/misc/utilities.cpp.o",
-        "legoapi/render/core/screen.cpp.o",
-        "legoapi/render/fx/edsplines.cpp.o",
-        "legoapi/render/fx/particles.cpp.o",
-        "legoapi/render/light/surfaces.cpp.o",
-        "legoapi/world/levels.cpp.o",
-        "legoapi/world/levels/episodeIII.cpp.o",
-        "legoapi/world/levels/episodeIV.cpp.o",
-        "legoapi/world/levels/hub.cpp.o",
-        "legoapi/world/levels/levels.cpp.o",
-        "legogame/game.cpp.o",
-        "nu2api/nu2api2013_stubs.cpp.o",
-        "nu2api/nu3d/nu3d_includes.cpp.o",
-        "nu2api/nucore/NuInputManager.cpp.o",
-        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
-        "nu2api/nucore/nupad_interface.cpp.o",
-        "nu2api/nusound/nusound3_include.cpp.o"
-      ]
-    },
-    {
-      "name": "_ZN11EdSubSystemD0Ev",
-      "demangled_name": "EdSubSystem::~EdSubSystem()",
-      "address": 5613072,
-      "offset": 4723104,
-      "size": 29,
-      "match_percent": 100.0,
-      "candidate_units": [
-        "editor/edlevelall.cpp.o",
-        "gameapi/edtools/edbobs.cpp.o",
-        "gameapi/edtools/edtoolsall.cpp.o",
-        "gamelib/util/Refpack.cpp.o",
-        "legoapi/actions/character/tagging.cpp.o",
-        "legoapi/actions/combat/hits.cpp.o",
-        "legoapi/actions/combat/rope.cpp.o",
-        "legoapi/actions/combat/shovesys.cpp.o",
-        "legoapi/actions/movement/climbing.cpp.o",
-        "legoapi/actions/movement/pushblocks.cpp.o",
-        "legoapi/ai/game/lsw_hub_ai.cpp.o",
-        "legoapi/audio/audio.cpp.o",
-        "legoapi/audio/sfx.cpp.o",
-        "legoapi/audio/specialsfx.cpp.o",
-        "legoapi/characters/core/characters.cpp.o",
-        "legoapi/characters/core/charconfig.cpp.o",
-        "legoapi/characters/core/playeritems.cpp.o",
-        "legoapi/characters/core/players.cpp.o",
-        "legoapi/characters/motion/gameanim.cpp.o",
-        "legoapi/core/config/cheats.cpp.o",
-        "legoapi/core/input/timing.cpp.o",
-        "legoapi/core/net/netplay.cpp.o",
-        "legoapi/core/startup/text.cpp.o",
-        "legoapi/cutscenes/cutscenes.cpp.o",
-        "legoapi/gizmo/base/gizmo.cpp.o",
-        "legoapi/items/base/collection.cpp.o",
-        "legoapi/items/objects/gameobjects.cpp.o",
-        "legoapi/items/objects/objectsall.cpp.o",
-        "legoapi/items/objects/things.cpp.o",
-        "legoapi/lib/text.cpp.o",
-        "legoapi/menus/core/hint.cpp.o",
-        "legoapi/menus/screens/gamemenuall.cpp.o",
-        "legoapi/misc/utilities.cpp.o",
-        "legoapi/render/core/screen.cpp.o",
-        "legoapi/render/fx/edsplines.cpp.o",
-        "legoapi/render/fx/particles.cpp.o",
-        "legoapi/render/light/surfaces.cpp.o",
-        "legoapi/world/levels.cpp.o",
-        "legoapi/world/levels/episodeIII.cpp.o",
-        "legoapi/world/levels/episodeIV.cpp.o",
-        "legoapi/world/levels/hub.cpp.o",
-        "legoapi/world/levels/levels.cpp.o",
-        "legogame/game.cpp.o",
-        "nu2api/nu2api2013_stubs.cpp.o",
-        "nu2api/nu3d/nu3d_includes.cpp.o",
-        "nu2api/nucore/NuInputManager.cpp.o",
-        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
-        "nu2api/nucore/nupad_interface.cpp.o",
-        "nu2api/nusound/nusound3_include.cpp.o"
-      ]
-    },
-    {
-      "name": "_ZN11EdSubSystem13SubInitialiseER9variptr_uS1_i",
-      "demangled_name": "EdSubSystem::SubInitialise(variptr_u&, variptr_u&, int)",
-      "address": 5613104,
-      "offset": 4723136,
-      "size": 9,
-      "match_percent": 100.0,
-      "candidate_units": [
-        "editor/edlevelall.cpp.o",
-        "gameapi/edtools/edbobs.cpp.o",
-        "gameapi/edtools/edtoolsall.cpp.o",
-        "gamelib/util/Refpack.cpp.o",
-        "legoapi/actions/character/tagging.cpp.o",
-        "legoapi/actions/combat/hits.cpp.o",
-        "legoapi/actions/combat/rope.cpp.o",
-        "legoapi/actions/combat/shovesys.cpp.o",
-        "legoapi/actions/movement/climbing.cpp.o",
-        "legoapi/actions/movement/pushblocks.cpp.o",
-        "legoapi/ai/game/lsw_hub_ai.cpp.o",
-        "legoapi/audio/audio.cpp.o",
-        "legoapi/audio/sfx.cpp.o",
-        "legoapi/audio/specialsfx.cpp.o",
-        "legoapi/characters/core/characters.cpp.o",
-        "legoapi/characters/core/charconfig.cpp.o",
-        "legoapi/characters/core/playeritems.cpp.o",
-        "legoapi/characters/core/players.cpp.o",
-        "legoapi/characters/motion/gameanim.cpp.o",
-        "legoapi/core/config/cheats.cpp.o",
-        "legoapi/core/input/timing.cpp.o",
-        "legoapi/core/net/netplay.cpp.o",
-        "legoapi/core/startup/text.cpp.o",
-        "legoapi/cutscenes/cutscenes.cpp.o",
-        "legoapi/gizmo/base/gizmo.cpp.o",
-        "legoapi/items/base/collection.cpp.o",
-        "legoapi/items/objects/gameobjects.cpp.o",
-        "legoapi/items/objects/objectsall.cpp.o",
-        "legoapi/items/objects/things.cpp.o",
-        "legoapi/lib/text.cpp.o",
-        "legoapi/menus/core/hint.cpp.o",
-        "legoapi/menus/screens/gamemenuall.cpp.o",
-        "legoapi/misc/utilities.cpp.o",
-        "legoapi/render/core/screen.cpp.o",
-        "legoapi/render/fx/edsplines.cpp.o",
-        "legoapi/render/fx/particles.cpp.o",
-        "legoapi/render/light/surfaces.cpp.o",
-        "legoapi/world/levels.cpp.o",
-        "legoapi/world/levels/episodeIII.cpp.o",
-        "legoapi/world/levels/episodeIV.cpp.o",
-        "legoapi/world/levels/hub.cpp.o",
-        "legoapi/world/levels/levels.cpp.o",
-        "legogame/game.cpp.o",
-        "nu2api/nu2api2013_stubs.cpp.o",
-        "nu2api/nu3d/nu3d_includes.cpp.o",
-        "nu2api/nucore/NuInputManager.cpp.o",
-        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
-        "nu2api/nucore/nupad_interface.cpp.o",
-        "nu2api/nusound/nusound3_include.cpp.o"
-      ]
-    },
-    {
-      "name": "_ZN11EdSubSystem8SubResetEv",
-      "demangled_name": "EdSubSystem::SubReset()",
-      "address": 5613120,
-      "offset": 4723152,
-      "size": 9,
-      "match_percent": 100.0,
-      "candidate_units": [
-        "editor/edlevelall.cpp.o",
-        "gameapi/edtools/edbobs.cpp.o",
-        "gameapi/edtools/edtoolsall.cpp.o",
-        "gamelib/util/Refpack.cpp.o",
-        "legoapi/actions/character/tagging.cpp.o",
-        "legoapi/actions/combat/hits.cpp.o",
-        "legoapi/actions/combat/rope.cpp.o",
-        "legoapi/actions/combat/shovesys.cpp.o",
-        "legoapi/actions/movement/climbing.cpp.o",
-        "legoapi/actions/movement/pushblocks.cpp.o",
-        "legoapi/ai/game/lsw_hub_ai.cpp.o",
-        "legoapi/audio/audio.cpp.o",
-        "legoapi/audio/sfx.cpp.o",
-        "legoapi/audio/specialsfx.cpp.o",
-        "legoapi/characters/core/characters.cpp.o",
-        "legoapi/characters/core/charconfig.cpp.o",
-        "legoapi/characters/core/playeritems.cpp.o",
-        "legoapi/characters/core/players.cpp.o",
-        "legoapi/characters/motion/gameanim.cpp.o",
-        "legoapi/core/config/cheats.cpp.o",
-        "legoapi/core/input/timing.cpp.o",
-        "legoapi/core/net/netplay.cpp.o",
-        "legoapi/core/startup/text.cpp.o",
-        "legoapi/cutscenes/cutscenes.cpp.o",
-        "legoapi/gizmo/base/gizmo.cpp.o",
-        "legoapi/items/base/collection.cpp.o",
-        "legoapi/items/objects/gameobjects.cpp.o",
-        "legoapi/items/objects/objectsall.cpp.o",
-        "legoapi/items/objects/things.cpp.o",
-        "legoapi/lib/text.cpp.o",
-        "legoapi/menus/core/hint.cpp.o",
-        "legoapi/menus/screens/gamemenuall.cpp.o",
-        "legoapi/misc/utilities.cpp.o",
-        "legoapi/render/core/screen.cpp.o",
-        "legoapi/render/fx/edsplines.cpp.o",
-        "legoapi/render/fx/particles.cpp.o",
-        "legoapi/render/light/surfaces.cpp.o",
-        "legoapi/world/levels.cpp.o",
-        "legoapi/world/levels/episodeIII.cpp.o",
-        "legoapi/world/levels/episodeIV.cpp.o",
-        "legoapi/world/levels/hub.cpp.o",
-        "legoapi/world/levels/levels.cpp.o",
-        "legogame/game.cpp.o",
-        "nu2api/nu2api2013_stubs.cpp.o",
-        "nu2api/nu3d/nu3d_includes.cpp.o",
-        "nu2api/nucore/NuInputManager.cpp.o",
-        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
-        "nu2api/nucore/nupad_interface.cpp.o",
-        "nu2api/nusound/nusound3_include.cpp.o"
-      ]
-    },
-    {
-      "name": "_ZN11EdSubSystem10SubProcessEf",
-      "demangled_name": "EdSubSystem::SubProcess(float)",
-      "address": 5613136,
-      "offset": 4723168,
-      "size": 9,
-      "match_percent": 100.0,
-      "candidate_units": [
-        "editor/edlevelall.cpp.o",
-        "gameapi/edtools/edbobs.cpp.o",
-        "gameapi/edtools/edtoolsall.cpp.o",
-        "gamelib/util/Refpack.cpp.o",
-        "legoapi/actions/character/tagging.cpp.o",
-        "legoapi/actions/combat/hits.cpp.o",
-        "legoapi/actions/combat/rope.cpp.o",
-        "legoapi/actions/combat/shovesys.cpp.o",
-        "legoapi/actions/movement/climbing.cpp.o",
-        "legoapi/actions/movement/pushblocks.cpp.o",
-        "legoapi/ai/game/lsw_hub_ai.cpp.o",
-        "legoapi/audio/audio.cpp.o",
-        "legoapi/audio/sfx.cpp.o",
-        "legoapi/audio/specialsfx.cpp.o",
-        "legoapi/characters/core/characters.cpp.o",
-        "legoapi/characters/core/charconfig.cpp.o",
-        "legoapi/characters/core/playeritems.cpp.o",
-        "legoapi/characters/core/players.cpp.o",
-        "legoapi/characters/motion/gameanim.cpp.o",
-        "legoapi/core/config/cheats.cpp.o",
-        "legoapi/core/input/timing.cpp.o",
-        "legoapi/core/net/netplay.cpp.o",
-        "legoapi/core/startup/text.cpp.o",
-        "legoapi/cutscenes/cutscenes.cpp.o",
-        "legoapi/gizmo/base/gizmo.cpp.o",
-        "legoapi/items/base/collection.cpp.o",
-        "legoapi/items/objects/gameobjects.cpp.o",
-        "legoapi/items/objects/objectsall.cpp.o",
-        "legoapi/items/objects/things.cpp.o",
-        "legoapi/lib/text.cpp.o",
-        "legoapi/menus/core/hint.cpp.o",
-        "legoapi/menus/screens/gamemenuall.cpp.o",
-        "legoapi/misc/utilities.cpp.o",
-        "legoapi/render/core/screen.cpp.o",
-        "legoapi/render/fx/edsplines.cpp.o",
-        "legoapi/render/fx/particles.cpp.o",
-        "legoapi/render/light/surfaces.cpp.o",
-        "legoapi/world/levels.cpp.o",
-        "legoapi/world/levels/episodeIII.cpp.o",
-        "legoapi/world/levels/episodeIV.cpp.o",
-        "legoapi/world/levels/hub.cpp.o",
-        "legoapi/world/levels/levels.cpp.o",
-        "legogame/game.cpp.o",
-        "nu2api/nu2api2013_stubs.cpp.o",
-        "nu2api/nu3d/nu3d_includes.cpp.o",
-        "nu2api/nucore/NuInputManager.cpp.o",
-        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
-        "nu2api/nucore/nupad_interface.cpp.o",
-        "nu2api/nusound/nusound3_include.cpp.o"
-      ]
-    },
-    {
-      "name": "_ZN11EdSubSystem9SubRenderEv",
-      "demangled_name": "EdSubSystem::SubRender()",
-      "address": 5613152,
-      "offset": 4723184,
-      "size": 9,
-      "match_percent": 100.0,
-      "candidate_units": [
-        "editor/edlevelall.cpp.o",
-        "gameapi/edtools/edbobs.cpp.o",
-        "gameapi/edtools/edtoolsall.cpp.o",
-        "gamelib/util/Refpack.cpp.o",
-        "legoapi/actions/character/tagging.cpp.o",
-        "legoapi/actions/combat/hits.cpp.o",
-        "legoapi/actions/combat/rope.cpp.o",
-        "legoapi/actions/combat/shovesys.cpp.o",
-        "legoapi/actions/movement/climbing.cpp.o",
-        "legoapi/actions/movement/pushblocks.cpp.o",
-        "legoapi/ai/game/lsw_hub_ai.cpp.o",
-        "legoapi/audio/audio.cpp.o",
-        "legoapi/audio/sfx.cpp.o",
-        "legoapi/audio/specialsfx.cpp.o",
-        "legoapi/characters/core/characters.cpp.o",
-        "legoapi/characters/core/charconfig.cpp.o",
-        "legoapi/characters/core/playeritems.cpp.o",
-        "legoapi/characters/core/players.cpp.o",
-        "legoapi/characters/motion/gameanim.cpp.o",
-        "legoapi/core/config/cheats.cpp.o",
-        "legoapi/core/input/timing.cpp.o",
-        "legoapi/core/net/netplay.cpp.o",
-        "legoapi/core/startup/text.cpp.o",
-        "legoapi/cutscenes/cutscenes.cpp.o",
-        "legoapi/gizmo/base/gizmo.cpp.o",
-        "legoapi/items/base/collection.cpp.o",
-        "legoapi/items/objects/gameobjects.cpp.o",
-        "legoapi/items/objects/objectsall.cpp.o",
-        "legoapi/items/objects/things.cpp.o",
-        "legoapi/lib/text.cpp.o",
-        "legoapi/menus/core/hint.cpp.o",
-        "legoapi/menus/screens/gamemenuall.cpp.o",
-        "legoapi/misc/utilities.cpp.o",
-        "legoapi/render/core/screen.cpp.o",
-        "legoapi/render/fx/edsplines.cpp.o",
-        "legoapi/render/fx/particles.cpp.o",
-        "legoapi/render/light/surfaces.cpp.o",
-        "legoapi/world/levels.cpp.o",
-        "legoapi/world/levels/episodeIII.cpp.o",
-        "legoapi/world/levels/episodeIV.cpp.o",
-        "legoapi/world/levels/hub.cpp.o",
-        "legoapi/world/levels/levels.cpp.o",
-        "legogame/game.cpp.o",
-        "nu2api/nu2api2013_stubs.cpp.o",
-        "nu2api/nu3d/nu3d_includes.cpp.o",
-        "nu2api/nucore/NuInputManager.cpp.o",
-        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
-        "nu2api/nucore/nupad_interface.cpp.o",
-        "nu2api/nusound/nusound3_include.cpp.o"
-      ]
-    },
-    {
-      "name": "_ZN24EdClassObjectNameControlD1Ev",
-      "demangled_name": "EdClassObjectNameControl::~EdClassObjectNameControl()",
-      "address": 5613728,
-      "offset": 4723760,
-      "size": 29,
-      "match_percent": 100.0,
-      "candidate_units": [
-        "editor/edlevelall.cpp.o",
-        "gameapi/edtools/edbobs.cpp.o",
-        "gameapi/edtools/edtoolsall.cpp.o",
-        "gamelib/util/Refpack.cpp.o",
-        "legoapi/actions/character/tagging.cpp.o",
-        "legoapi/actions/combat/hits.cpp.o",
-        "legoapi/actions/combat/rope.cpp.o",
-        "legoapi/actions/combat/shovesys.cpp.o",
-        "legoapi/actions/movement/climbing.cpp.o",
-        "legoapi/actions/movement/pushblocks.cpp.o",
-        "legoapi/ai/game/lsw_hub_ai.cpp.o",
-        "legoapi/audio/audio.cpp.o",
-        "legoapi/audio/sfx.cpp.o",
-        "legoapi/audio/specialsfx.cpp.o",
-        "legoapi/characters/core/characters.cpp.o",
-        "legoapi/characters/core/charconfig.cpp.o",
-        "legoapi/characters/core/playeritems.cpp.o",
-        "legoapi/characters/core/players.cpp.o",
-        "legoapi/characters/motion/gameanim.cpp.o",
-        "legoapi/core/config/cheats.cpp.o",
-        "legoapi/core/input/timing.cpp.o",
-        "legoapi/core/net/netplay.cpp.o",
-        "legoapi/core/startup/text.cpp.o",
-        "legoapi/cutscenes/cutscenes.cpp.o",
-        "legoapi/gizmo/base/gizmo.cpp.o",
-        "legoapi/items/base/collection.cpp.o",
-        "legoapi/items/objects/gameobjects.cpp.o",
-        "legoapi/items/objects/objectsall.cpp.o",
-        "legoapi/items/objects/things.cpp.o",
-        "legoapi/lib/text.cpp.o",
-        "legoapi/menus/core/hint.cpp.o",
-        "legoapi/menus/screens/gamemenuall.cpp.o",
-        "legoapi/misc/utilities.cpp.o",
-        "legoapi/render/core/screen.cpp.o",
-        "legoapi/render/fx/edsplines.cpp.o",
-        "legoapi/render/fx/particles.cpp.o",
-        "legoapi/render/light/surfaces.cpp.o",
-        "legoapi/world/levels.cpp.o",
-        "legoapi/world/levels/episodeIII.cpp.o",
-        "legoapi/world/levels/episodeIV.cpp.o",
-        "legoapi/world/levels/hub.cpp.o",
-        "legoapi/world/levels/levels.cpp.o",
-        "legogame/game.cpp.o",
-        "nu2api/nu2api2013_stubs.cpp.o",
-        "nu2api/nu3d/nu3d_includes.cpp.o",
-        "nu2api/nucore/NuInputManager.cpp.o",
-        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
-        "nu2api/nucore/nupad_interface.cpp.o",
-        "nu2api/nusound/nusound3_include.cpp.o"
-      ]
-    },
-    {
-      "name": "_ZN24EdClassObjectNameControlD2Ev",
-      "demangled_name": "EdClassObjectNameControl::~EdClassObjectNameControl()",
-      "address": 5613728,
-      "offset": 4723760,
-      "size": 29,
-      "match_percent": 100.0,
-      "candidate_units": [
-        "editor/edlevelall.cpp.o",
-        "gameapi/edtools/edbobs.cpp.o",
-        "gameapi/edtools/edtoolsall.cpp.o",
-        "gamelib/util/Refpack.cpp.o",
-        "legoapi/actions/character/tagging.cpp.o",
-        "legoapi/actions/combat/hits.cpp.o",
-        "legoapi/actions/combat/rope.cpp.o",
-        "legoapi/actions/combat/shovesys.cpp.o",
-        "legoapi/actions/movement/climbing.cpp.o",
-        "legoapi/actions/movement/pushblocks.cpp.o",
-        "legoapi/ai/game/lsw_hub_ai.cpp.o",
-        "legoapi/audio/audio.cpp.o",
-        "legoapi/audio/sfx.cpp.o",
-        "legoapi/audio/specialsfx.cpp.o",
-        "legoapi/characters/core/characters.cpp.o",
-        "legoapi/characters/core/charconfig.cpp.o",
-        "legoapi/characters/core/playeritems.cpp.o",
-        "legoapi/characters/core/players.cpp.o",
-        "legoapi/characters/motion/gameanim.cpp.o",
-        "legoapi/core/config/cheats.cpp.o",
-        "legoapi/core/input/timing.cpp.o",
-        "legoapi/core/net/netplay.cpp.o",
-        "legoapi/core/startup/text.cpp.o",
-        "legoapi/cutscenes/cutscenes.cpp.o",
-        "legoapi/gizmo/base/gizmo.cpp.o",
-        "legoapi/items/base/collection.cpp.o",
-        "legoapi/items/objects/gameobjects.cpp.o",
-        "legoapi/items/objects/objectsall.cpp.o",
-        "legoapi/items/objects/things.cpp.o",
-        "legoapi/lib/text.cpp.o",
-        "legoapi/menus/core/hint.cpp.o",
-        "legoapi/menus/screens/gamemenuall.cpp.o",
-        "legoapi/misc/utilities.cpp.o",
-        "legoapi/render/core/screen.cpp.o",
-        "legoapi/render/fx/edsplines.cpp.o",
-        "legoapi/render/fx/particles.cpp.o",
-        "legoapi/render/light/surfaces.cpp.o",
-        "legoapi/world/levels.cpp.o",
-        "legoapi/world/levels/episodeIII.cpp.o",
-        "legoapi/world/levels/episodeIV.cpp.o",
-        "legoapi/world/levels/hub.cpp.o",
-        "legoapi/world/levels/levels.cpp.o",
-        "legogame/game.cpp.o",
-        "nu2api/nu2api2013_stubs.cpp.o",
-        "nu2api/nu3d/nu3d_includes.cpp.o",
-        "nu2api/nucore/NuInputManager.cpp.o",
-        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
-        "nu2api/nucore/nupad_interface.cpp.o",
-        "nu2api/nusound/nusound3_include.cpp.o"
-      ]
-    },
-    {
-      "name": "_ZN9EdControlD0Ev",
-      "demangled_name": "EdControl::~EdControl()",
-      "address": 5614560,
-      "offset": 4724592,
-      "size": 63,
-      "match_percent": 100.0,
-      "candidate_units": [
-        "editor/edlevelall.cpp.o",
-        "gameapi/edtools/edtoolsall.cpp.o",
-        "legogame/game.cpp.o"
-      ]
-    },
-    {
-      "name": "_ZN24EdClassObjectNameControlD0Ev",
-      "demangled_name": "EdClassObjectNameControl::~EdClassObjectNameControl()",
-      "address": 5615008,
-      "offset": 4725040,
-      "size": 63,
-      "match_percent": 100.0,
-      "candidate_units": [
-        "editor/edlevelall.cpp.o",
-        "gameapi/edtools/edbobs.cpp.o",
-        "gameapi/edtools/edtoolsall.cpp.o",
-        "gamelib/util/Refpack.cpp.o",
-        "legoapi/actions/character/tagging.cpp.o",
-        "legoapi/actions/combat/hits.cpp.o",
-        "legoapi/actions/combat/rope.cpp.o",
-        "legoapi/actions/combat/shovesys.cpp.o",
-        "legoapi/actions/movement/climbing.cpp.o",
-        "legoapi/actions/movement/pushblocks.cpp.o",
-        "legoapi/ai/game/lsw_hub_ai.cpp.o",
-        "legoapi/audio/audio.cpp.o",
-        "legoapi/audio/sfx.cpp.o",
-        "legoapi/audio/specialsfx.cpp.o",
-        "legoapi/characters/core/characters.cpp.o",
-        "legoapi/characters/core/charconfig.cpp.o",
-        "legoapi/characters/core/playeritems.cpp.o",
-        "legoapi/characters/core/players.cpp.o",
-        "legoapi/characters/motion/gameanim.cpp.o",
-        "legoapi/core/config/cheats.cpp.o",
-        "legoapi/core/input/timing.cpp.o",
-        "legoapi/core/net/netplay.cpp.o",
-        "legoapi/core/startup/text.cpp.o",
-        "legoapi/cutscenes/cutscenes.cpp.o",
-        "legoapi/gizmo/base/gizmo.cpp.o",
-        "legoapi/items/base/collection.cpp.o",
-        "legoapi/items/objects/gameobjects.cpp.o",
-        "legoapi/items/objects/objectsall.cpp.o",
-        "legoapi/items/objects/things.cpp.o",
-        "legoapi/lib/text.cpp.o",
-        "legoapi/menus/core/hint.cpp.o",
-        "legoapi/menus/screens/gamemenuall.cpp.o",
-        "legoapi/misc/utilities.cpp.o",
-        "legoapi/render/core/screen.cpp.o",
-        "legoapi/render/fx/edsplines.cpp.o",
-        "legoapi/render/fx/particles.cpp.o",
-        "legoapi/render/light/surfaces.cpp.o",
-        "legoapi/world/levels.cpp.o",
-        "legoapi/world/levels/episodeIII.cpp.o",
-        "legoapi/world/levels/episodeIV.cpp.o",
-        "legoapi/world/levels/hub.cpp.o",
-        "legoapi/world/levels/levels.cpp.o",
-        "legogame/game.cpp.o",
-        "nu2api/nu2api2013_stubs.cpp.o",
-        "nu2api/nu3d/nu3d_includes.cpp.o",
-        "nu2api/nucore/NuInputManager.cpp.o",
-        "nu2api/nucore/NuVirtualTouchDevice.cpp.o",
-        "nu2api/nucore/nupad_interface.cpp.o",
-        "nu2api/nusound/nusound3_include.cpp.o"
-      ]
-    },
-    {
-      "name": "_ZN12SplineObjectD1Ev",
-      "demangled_name": "SplineObject::~SplineObject()",
-      "address": 5616144,
-      "offset": 4726176,
-      "size": 256,
-      "match_percent": 77.97872,
-      "candidate_units": [
-        "editor/edlevelall.cpp.o",
-        "gamelib/util/Refpack.cpp.o",
-        "legoapi/actions/combat/rope.cpp.o",
-        "legoapi/core/net/netplay.cpp.o",
-        "legoapi/misc/utilities.cpp.o",
-        "nu2api/nu2api2013_stubs.cpp.o",
-        "nu2api/nu3d/nu3d_includes.cpp.o"
-      ]
-    },
-    {
-      "name": "_ZN12SplineObjectD2Ev",
-      "demangled_name": "SplineObject::~SplineObject()",
-      "address": 5616144,
-      "offset": 4726176,
-      "size": 256,
-      "match_percent": 77.97872,
-      "candidate_units": [
-        "editor/edlevelall.cpp.o",
-        "gamelib/util/Refpack.cpp.o",
-        "legoapi/actions/combat/rope.cpp.o",
-        "legoapi/core/net/netplay.cpp.o",
-        "legoapi/misc/utilities.cpp.o",
-        "nu2api/nu2api2013_stubs.cpp.o",
-        "nu2api/nu3d/nu3d_includes.cpp.o"
-      ]
-    },
-    {
-      "name": "_ZN12SplineObjectD0Ev",
-      "demangled_name": "SplineObject::~SplineObject()",
-      "address": 5616400,
-      "offset": 4726432,
-      "size": 277,
-      "match_percent": 80.544556,
-      "candidate_units": [
-        "editor/edlevelall.cpp.o",
-        "gamelib/util/Refpack.cpp.o",
-        "legoapi/actions/combat/rope.cpp.o",
-        "legoapi/core/net/netplay.cpp.o",
-        "legoapi/misc/utilities.cpp.o",
-        "nu2api/nu2api2013_stubs.cpp.o",
-        "nu2api/nu3d/nu3d_includes.cpp.o"
       ]
     }
   ],
@@ -128747,8 +128285,8 @@
   "summary": {
     "bazel_units": 340,
     "functions": 13454,
-    "assigned_functions": 12796,
-    "ambiguous_functions": 266,
+    "assigned_functions": 12795,
+    "ambiguous_functions": 267,
     "unassigned_functions": 392
   }
 }
