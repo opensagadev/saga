@@ -124,7 +124,6 @@ build:target --per_file_copt=^src/legoapi/world/levels/levels\.cpp$@-O3
 build:target --per_file_copt=^src/legoapi/characters/core/players\.cpp$@-O3
 # FinishWeirdoNames uses GCC's -O3 vectorized variable-length fill in the original.
 build:target --per_file_copt=^src/legoapi/characters/core/characters\.cpp$@-O3
-build:target --per_file_copt=^src/legoapi/characters/core/character\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/characters/motion/gameanim\.cpp$@-O2
 build:target --per_file_copt=^src/legoapi/characters/motion/gameanim\.cpp$@-ftree-vectorize
 build:target --per_file_copt=^src/legoapi/characters/motion/animation\.cpp$@-O3
