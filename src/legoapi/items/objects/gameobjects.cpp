@@ -169,11 +169,6 @@ void BaseThing::Display(ThingRenderData *) {
 void BaseThing::Effects(ThingRenderData *) {
 }
 
-GameObject_s *player_tag_to;
-GameObject_s *player_tag_from;
-f32 player_tag_timer;
-i32 do_player_tag;
-
 extern f32 AIFireIntervalMul;
 extern f32 lightning_sizew[2];
 extern f32 lightning_sizel[2];
