@@ -43,8 +43,6 @@ static f32 snaphacktimer[2];
 
 SPEEDERCHASEANETPACKET_s *speederchasea_netpacket;
 
-i32 set_speedermode = 0;
-
 i32 players_going_forward = 1;
 f32 speeder_ahead_time = 15.0f;
 f32 speeder_midrange_time = 10.0f;
@@ -65,6 +63,8 @@ f32 zoom_ahead_extra = 3.0f;
 
 i32 players_cannot_exit_speeder;
 f32 speeder_mode_ahead_timer;
+i32 set_speedermode = 0;
+i32 speeder_hitpoints_lost;
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 
 extern i32 test_ai_combo;

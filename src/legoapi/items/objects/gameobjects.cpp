@@ -169,8 +169,6 @@ void BaseThing::Display(ThingRenderData *) {
 void BaseThing::Effects(ThingRenderData *) {
 }
 
-i32 speeder_hitpoints_lost;
-
 GameObject_s *player_tag_to;
 GameObject_s *player_tag_from;
 f32 player_tag_timer;

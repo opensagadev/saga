@@ -245,6 +245,9 @@ extern "C" {
     extern i32 CutSceneWaiting;
 }
 
+i32 DRAWMOVEBOX;
+anakin_door_s *volatile AnakinC = NULL;
+
 f32 SpaceRumbleTimer = 0.0f;
 
 f32 MulAdd = 0.0f;
@@ -252,9 +255,6 @@ f32 MulAdd = 0.0f;
 // This alignment affects PodRaceAUpdate codegen even though the linked address is 32-byte aligned.
 
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
-
-i32 DRAWMOVEBOX;
-anakin_door_s *volatile AnakinC = NULL;
 
 static void MakeWingFormation(_vuv_s *start, _vuv_s *target, f32 duration, i32 mode) {
     spacelevel_s *space = WORLD->space_level;
