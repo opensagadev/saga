@@ -117,23 +117,22 @@
 #include "legoapi/characters/motion/move.h"
 #include "legoapi/items/fx/explosions.h"
 
+i32 DoubleJump_AlwaysReachJump2Height = 0;
 i32 DoubleJump_JediSlam = 0;
 
 f32 HIGHJUMPHEIGHT = 1.14f;
 
 f32 SLAMJUMPSPEED = 3.0f;
 f32 SLAMGRAVITY = -15.0f;
-i32 (*IsWearingBackPackFn)(GameObject_s *) = NULL;
 i32 (*Jump_PreventJumpFn)(GameObject_s *) = NULL;
-i32 (*CanMagnetClimbFn)(GameObject_s *) = NULL;
-i32 (*CanGlideFn)(GameObject_s *) = NULL;
-i32 DoubleJump_AlwaysReachJump2Height = 0;
+void (*Jump_EndOfLandContextFn)(GameObject_s *) = NULL;
+void (*BigJump_EndOfLandFn)(GameObject_s *) = NULL;
+i32 (*FindSlamOrigin_UseCPosFn)(GameObject_s *) = NULL;
 i32 (*Slam_GetDebrisFn)(GameObject_s *, i32) = NULL;
+i32 (*CanGlideFn)(GameObject_s *) = NULL;
 
 static const f32 PLAYER_JUMP_MINIMUM_AIR_TIME = 0.1f;
 static const f32 PLAYER_JUMP_REENTRY_DELAY = 0.2f;
-
-void (*BigJump_EndOfLandFn)(GameObject_s *) = NULL;
 
 static i32 BigJump_JumpAction_Default(GameObject_s *object);
 i32 (*BigJump_JumpActionFn)(GameObject_s *) = BigJump_JumpAction_Default;
@@ -143,8 +142,6 @@ i32 (*BigJump_LandActionFn)(GameObject_s *) = BigJump_LandAction_Default;
 
 // Original action/context lookup data, with its arrays and pointers in one owner.
 
-i32 (*FindSlamOrigin_UseCPosFn)(GameObject_s *) = NULL;
-void (*Jump_EndOfLandContextFn)(GameObject_s *) = NULL;
 
 extern i32 LevFlag[4];
 

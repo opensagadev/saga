@@ -117,8 +117,8 @@ struct SOCKPOSITION_s;
 static NUVEC HubVehiclesDoorPos[2] = {{-24.21f, 0.0f, -25.36f}, {-23.63f, 0.0f, -25.68f}};
 static NUVEC HubMinikitDoorPos[2] = {{-27.14f, 0.0f, -24.92f}, {-26.77f, 0.0f, -24.94f}};
 
-GameObject_s *player = NULL;
 GameObject_s *Player[8] = {NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+GameObject_s *player = NULL;
 GameObject_s *player2 = NULL;
 
 // ---- Player start spawn entries ----
@@ -129,10 +129,10 @@ i32 Hub_UsePlayerList = 0;
 PLAYERPROGRESS PlayerProgress[8];
 PLAYERSTARTENTRY PlayerStart[8];
 
-void (*Player_ClearContextFn)(GameObject_s *, i32);
-
 SOCKPOSITION OldPlrSPos[8];
 NUVEC plr_lastpos = {0};
+i32 (*IsWearingBackPackFn)(GameObject_s *) = NULL;
+void (*Player_ClearContextFn)(GameObject_s *, i32);
 
 i32 FULLDEBUGTOGGLE;
 i32 LIFTPLAYER;
@@ -146,11 +146,6 @@ f32 TOGGLEHOLDTIME = 1.0f;
 f32 TOGGLEREPEATTIME = 0.25f;
 i32 (*Player_ToggleSubCharacterFn)(GameObject_s *, i32, i32);
 void (*Player_ToggledCharacterFn)(GameObject_s *, i32);
-
-u32 (*CanPushObstaclesFn)(GameObject_s *) = NULL;
-
-i32 (*LastSafePosExtraFn)(GameObject_s *) = NULL;
-void (*GameObjectDimensionsExtraFn)(GameObject_s *) = NULL;
 
 struct nuvec_s;
 

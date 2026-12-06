@@ -46,10 +46,10 @@ static inline f32 NoInputTimeout() {
 }
 
 f32 MechInputTouchVirtualConsoleController::s_noInputTimer = NoInputTimeout();
-bool lookAtMeBlendDone;
 extern "C" {
     u8 hasDoneLoadPerm;
 }
+bool lookAtMeBlendDone;
 
 float MechInputTouchVirtualConsoleController::s_defaultDPadPosX = -0.72f;
 float MechInputTouchVirtualConsoleController::s_defaultDPadPosY = -0.65f;

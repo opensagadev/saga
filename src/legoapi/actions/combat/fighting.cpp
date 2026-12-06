@@ -108,11 +108,14 @@
 #include <limits.h>
 #include "legoapi/actions/movement/climbing.h"
 
-void (*Punch_HitHoldFn)(GameObject_s *, GameObject_s *);
+i32 (*Fighting_WeaponInActionFn)(GameObject_s *) = NULL;
+i32 (*Fighting_WeaponOutActionFn)(GameObject_s *) = NULL;
+i32 WeaponInOut_NoAIJediSfx = 0;
+i32 (*CanStartHoldFn)(GameObject_s *) = NULL;
 i32 (*Punch_GetDamageFn)(GameObject_s *, GameObject_s *);
 void (*Punch_HitExtraCodeFn)(GameObject_s *, nuvec_s *);
+void (*Punch_HitHoldFn)(GameObject_s *, GameObject_s *);
 
-i32 WeaponInOut_NoAIJediSfx = 0;
 f32 PUNCHGAP = 0.3f;
 f32 PUNCHCHARGAP = 0.6f;
 i32 CanPunchGirls = 1;
@@ -120,8 +123,6 @@ i32 CanPunchGirls = 1;
 extern BLADE_s BladeTab[4];
 
 // Original action/context lookup data, with its arrays and pointers in one owner.
-
-i32 (*CanStartHoldFn)(GameObject_s *) = NULL;
 
 extern i32 LevFlag[4];
 

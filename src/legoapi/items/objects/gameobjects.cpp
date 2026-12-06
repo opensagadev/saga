@@ -123,6 +123,8 @@
 GameObject_s *Obj = NULL;
 u32 BackUpPlayers[0x872];
 i32 HIGHGAMEOBJECT = 0;
+void (*GameObjectDimensionsExtraFn)(GameObject_s *) = NULL;
+i32 (*LastSafePosExtraFn)(GameObject_s *) = NULL;
 
 
 

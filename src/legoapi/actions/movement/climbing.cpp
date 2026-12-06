@@ -138,7 +138,7 @@
 struct CLIMBOBJECT_s;
 
 i32 LedgeTerrain_On = 0;
-
+i32 (*CanMagnetClimbFn)(GameObject_s *) = NULL;
 f32 MAGNETOFFSET;
 
 static void ClimbObject_FindNormal(CLIMBOBJECT_s *object);
@@ -226,9 +226,6 @@ extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
-
-i32 (*Fighting_WeaponInActionFn)(GameObject_s *) = NULL;
-i32 (*Fighting_WeaponOutActionFn)(GameObject_s *) = NULL;
 
 static inline void FastWeaponInSfx(GameObject_s *object) {
     if (object->weapon_scale_state == WEAPON_SCALE_RETRACTING)
