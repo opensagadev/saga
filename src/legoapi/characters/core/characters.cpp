@@ -554,7 +554,7 @@ i32 CharCategory_IsCategory(GameObject_s *object, i32 index) {
     CHARCAT_s *category = &CharCategory[index];
     if (category->model_flags != 0) {
         if ((category->model_flags & 8) != 0 &&
-            (object->apiobj.character_data->game_character->flags_094[1] & 0x80) != 0)
+            object->apiobj.character_data->game_character->flag094_1_7)
             return 0;
         if ((object->apiobj.character_data->model_flags & category->model_flags) != category->model_flags)
             return 0;
@@ -608,7 +608,7 @@ i32 InModelListDataFlags(APICHARACTERMODELLIST_s *models, u32 model_flags, u32 g
             continue;
         if (reject_flag_40 != 0 && (GCDataList[id].flags_094[1] & 0x40) != 0)
             continue;
-        if ((model_flags & 8) != 0 && static_cast<i8>(GCDataList[id].flags_094[1]) < 0)
+        if ((model_flags & 8) != 0 && GCDataList[id].flag094_1_7)
             continue;
         if (require_hats != 0) {
             if (CanWearHatsInFreePlay(id) == 0)
@@ -637,7 +637,7 @@ i32 RandomIDFromFlags(u32 model_flags, u32 game_flags, i32 require_hat, APICHARA
         if (character->move_fn == Move_DEFAULT || (game_character->flags_090 & game_flags) != game_flags ||
             (character->model_flags & model_flags) != model_flags ||
             (exclude_hidden != 0 && (game_character->flags_094[1] & 0x40) != 0) ||
-            (big_head != 0 && (game_character->flags_094[1] & 0x80) != 0) || Collection_Got(id) == 0) {
+            (big_head != 0 && game_character->flag094_1_7) || Collection_Got(id) == 0) {
             continue;
         }
         if (require_hat != 0 && CanWearHatsInFreePlay(id) == 0) {

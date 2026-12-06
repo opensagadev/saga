@@ -6026,7 +6026,7 @@ static void ForceCode(GameObject_s *object, i32 pressed, i32 held, i32 released)
             GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
         return;
     }
-    if ((object->apiobj.character_data->game_character->flags_094[1] & 0x80) != 0 ||
+    if (object->apiobj.character_data->game_character->flag094_1_7 ||
         object->force_weapon_idle || object->character_context == 0x12)
         return;
     if (object->apiobj.field_0x27d != 0 &&
@@ -10725,7 +10725,7 @@ void Move_JEDI(GameObject_s *object) {
     ZipUp_MoveCode(object, special_pressed);
     BuildIt_MoveCode(object);
     Lever_MoveCode(WORLD, object);
-    if ((object->apiobj.character_data->game_character->flags_094[1] & 0x80) == 0) {
+    if (!object->apiobj.character_data->game_character->flag094_1_7) {
         ForceDeflectCode(object, special_pressed, input.held & input.special_mask, 0);
         ForcePushCode(object, special_pressed, input.held & input.special_mask);
         FindForcePushTarget(object, special_pressed, 1);

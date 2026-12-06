@@ -373,7 +373,7 @@ bool TouchHacks::CanUseZipup(GameObject_s &object) {
     if ((object.apiobj.character_data->model_flags & 0x100000) != 0 || SuperWeirdo(&object))
         return true;
     if ((object.apiobj.character_data->model_flags & 8) != 0 &&
-        (object.apiobj.character_data->game_character->flags_094[1] & 0x80) == 0 && Cheat_IsOn(13) != 0)
+        !object.apiobj.character_data->game_character->flag094_1_7 && Cheat_IsOn(13) != 0)
         return true;
     return false;
 }
