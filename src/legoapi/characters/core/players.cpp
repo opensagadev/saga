@@ -117,13 +117,32 @@ struct SOCKPOSITION_s;
 static NUVEC HubVehiclesDoorPos[2] = {{-24.21f, 0.0f, -25.36f}, {-23.63f, 0.0f, -25.68f}};
 static NUVEC HubMinikitDoorPos[2] = {{-27.14f, 0.0f, -24.92f}, {-26.77f, 0.0f, -24.94f}};
 
+GameObject_s *player = NULL;
+GameObject_s *Player[8] = {NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+GameObject_s *player2 = NULL;
+
 // ---- Player start spawn entries ----
+i32 PLAYERCOUNT = 0;
+i16 PlayerList[8];
+i32 UsePlayerList = 0;
+i32 Hub_UsePlayerList = 0;
+PLAYERPROGRESS PlayerProgress[8];
 PLAYERSTARTENTRY PlayerStart[8];
 
 void (*Player_ClearContextFn)(GameObject_s *, i32);
 
+SOCKPOSITION OldPlrSPos[8];
+NUVEC plr_lastpos = {0};
+
 i32 FULLDEBUGTOGGLE;
 i32 LIFTPLAYER;
+
+i32 DEFAULT_PLAYERHITPOINTS = 8;
+i32 PlayerID[2] = {-1, -1};
+u8 PlayerRGB[2][3] = {{0, 127, 255}, {0, 255, 0}};
+
+f32 TOGGLEHOLDTIME = 1.0f;
+
 f32 TOGGLEREPEATTIME = 0.25f;
 i32 (*Player_ToggleSubCharacterFn)(GameObject_s *, i32, i32);
 void (*Player_ToggledCharacterFn)(GameObject_s *, i32);
@@ -135,18 +154,14 @@ void (*GameObjectDimensionsExtraFn)(GameObject_s *) = NULL;
 
 struct nuvec_s;
 
-CHARACTERDATA *CDataList = NULL;
 
 extern "C" {
     extern "C++" FadeSystem FadeSys;
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -180,14 +195,8 @@ inline void EdVectorControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
 }
 
-inline EdClassObjectNameControl::~EdClassObjectNameControl() {
-}
-
 inline void EdClassObjectNameControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
-}
-
-inline EdSubSystem::~EdSubSystem() {
 }
 
 inline void EdControl::operator delete(void *memory) {
@@ -204,27 +213,11 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
         STUBBED();
@@ -240,24 +233,6 @@ extern "C" {
 // This alignment affects PodRaceAUpdate codegen even though the linked address is 32-byte aligned.
 
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -325,26 +300,25 @@ void Players_InitPositions(WORLDINFO *world) {
     if (HUB_ADATA != NULL && HUB_ADATA == world->area) {
         if (world->level_sub_id != last_area && hub_from_cutsceneplayer == 0) {
             if (hub_from_superstory != -1) {
-                i32 area =
-                    Episode_FindAreaFromFlags((EPISODEDATA *)((char *)EDataList + hub_from_superstory * 0x1c), 5, 5);
-                void *door = Door_FindByIndex(world, area, -1, NULL);
+                i32 area = Episode_FindAreaFromFlags(&EDataList[hub_from_superstory], 5, 5);
+                DOOR_s *door = Door_FindByIndex(world, area, -1, NULL);
                 if (door != NULL) {
-                    NuStrCpy(Door_ExitName, (char *)door);
+                    NuStrCpy(Door_ExitName, door->name);
                 }
             } else if (hub_from_mission != -1) {
-                void *door = Door_FindByName(world, const_cast<char *>("mission_door"));
+                DOOR_s *door = Door_FindByName(world, const_cast<char *>("mission_door"));
                 if (door != NULL) {
-                    NuStrCpy(Door_ExitName, (char *)door);
+                    NuStrCpy(Door_ExitName, door->name);
                 }
             } else if (hub_from_arcade != -1) {
-                void *door = Door_FindByName(world, const_cast<char *>("door_to_network"));
+                DOOR_s *door = Door_FindByName(world, const_cast<char *>("door_to_network"));
                 if (door != NULL) {
-                    NuStrCpy(Door_ExitName, (char *)door);
+                    NuStrCpy(Door_ExitName, door->name);
                 }
             } else if (hub_startoutsidebonusdoor_area != -1) {
-                void *door = Door_FindByIndex(world, hub_startoutsidebonusdoor_area, -1, NULL);
+                DOOR_s *door = Door_FindByIndex(world, hub_startoutsidebonusdoor_area, -1, NULL);
                 if (door != NULL) {
-                    NuStrCpy(Door_ExitName, (char *)door);
+                    NuStrCpy(Door_ExitName, door->name);
                 }
             } else if (last_area != -1) {
                 i32 area = last_area;
@@ -367,9 +341,9 @@ void Players_InitPositions(WORLDINFO *world) {
                                 area = last_area;
                             }
                         }
-                        void *door = Door_FindByIndex(world, area, -1, NULL);
+                        DOOR_s *door = Door_FindByIndex(world, area, -1, NULL);
                         if (door != NULL) {
-                            NuStrCpy(Door_ExitName, (char *)door);
+                            NuStrCpy(Door_ExitName, door->name);
                         }
                     }
                 }
@@ -409,13 +383,13 @@ void Players_InitPositions(WORLDINFO *world) {
                     world, -1, static_cast<CUTSCENEPLAYER_s *>(CutScenePlayer_Available())->return_door, NULL);
                 if (HubStartDoor != NULL) {
                     NUVEC v2;
-                    f32 *vps = *(f32 **)((char *)(*(void **)((char *)HubStartDoor + 0xa0)) + 0x8);
-                    PlayerStart[0].pos = (NUVEC *)&vps[12];
-                    NuVecSub(&v2, (NUVEC *)&vps[15], (NUVEC *)&vps[12]);
+                    PlayerStart[0].pos = &static_cast<DOOR_s *>(HubStartDoor)->spline->pts[4];
+                    NuVecSub(&v2, &static_cast<DOOR_s *>(HubStartDoor)->spline->pts[5],
+                             &static_cast<DOOR_s *>(HubStartDoor)->spline->pts[4]);
                     PlayerStart[0].angle = NuAtan2D(v2.x, v2.z);
-                    vps = *(f32 **)((char *)(*(void **)((char *)HubStartDoor + 0xa0)) + 0x8);
-                    PlayerStart[1].pos = (NUVEC *)&vps[18];
-                    NuVecSub(&v2, (NUVEC *)&vps[21], (NUVEC *)&vps[18]);
+                    PlayerStart[1].pos = &static_cast<DOOR_s *>(HubStartDoor)->spline->pts[6];
+                    NuVecSub(&v2, &static_cast<DOOR_s *>(HubStartDoor)->spline->pts[7],
+                             &static_cast<DOOR_s *>(HubStartDoor)->spline->pts[6]);
                     PlayerStart[1].angle = NuAtan2D(v2.x, v2.z);
                 }
             } else {
@@ -432,7 +406,7 @@ void RememberPlayerIDs(i32 a, i32 b, i32 c) {
         for (i32 i = 0; i < 2; ++i) {
             const i32 id = ids[i];
             if (id != -1 && (CDataList[id].model_flags & 0x2000) == 0 && PlayerID[i] != id &&
-                Collection_Got(id) == 1 && GCDataList[id].field275_0x116 != 0 && PlayerID[1 - i] != id) {
+                Collection_Got(id) == 1 && GCDataList[id].uses_weapon_action != 0 && PlayerID[1 - i] != id) {
                 PlayerID[i] = id;
             }
         }
@@ -573,12 +547,12 @@ void Player_ResetContexts(PLAYERPACKET_s *packet) {
 
 i32 MovingBackwards(GameObject_s *object) {
     GAMEPAD_s *pad = object->pad_gamepad;
-    if (pad->operator_data == NULL || pad->input_magnitude == 0.0f) {
-        return 0;
+    if (pad->operator_data != NULL && pad->input_magnitude != 0.0f) {
+        const i32 difference =
+            RotDiff(static_cast<u16>(GameCam->input_yaw + pad->input_angle), object->apiobj.field_0x276);
+        return static_cast<u32>(difference + 0x4000) > 0x8000;
     }
-
-    const i32 difference = RotDiff(static_cast<u16>(pad->input_angle + GameCam->input_yaw), object->apiobj.field_0x276);
-    return static_cast<u32>(difference + 0x4000) > 0x8000;
+    return 0;
 }
 
 void PushAway(NUVEC *position, f32 radius, NUVEC *minimum, NUVEC *maximum, GameObject_s *object, GameObject_s *excluded,
@@ -607,7 +581,7 @@ void PushAway(NUVEC *position, f32 radius, NUVEC *minimum, NUVEC *maximum, GameO
             continue;
         if ((CInfo[object->character_context].flags & 0x40000000) != 0)
             continue;
-        GAMECHARACTERDATA *character = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+        GAMECHARACTERDATA *character = object->apiobj.character_data->game_character;
         if ((character->flags_090 & 0x8000) != 0)
             continue;
         if (minimum->x > object->apiobj.collision_max.x || object->apiobj.collision_min.x > maximum->x ||
@@ -626,7 +600,7 @@ void PushAway(NUVEC *position, f32 radius, NUVEC *minimum, NUVEC *maximum, GameO
             else
                 angle = NuAtan2D(dx, dz);
             f32 speed = speed_multiplier *
-                        static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->run_speed;
+                        object->apiobj.character_data->game_character->run_speed;
             if (speed < 1.0f)
                 speed = 1.0f;
             else if (speed > 3.0f)
@@ -771,46 +745,50 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
         id = apicharsys->models[index].model_id;
         ++attempts;
         i32 collected = InCollectList_Index(id, NULL, 0);
-        if ((apicharsys->models[index].flags & 1) == 0) {
-            goto next_character;
+        if (!apicharsys->models[index].used_in_area) {
+            continue;
         }
         if (collected == -1 && (i32)GCDataList[id].flags_090 >= 0 && (GCDataList[id].flags_094[3] & 1) == 0 &&
             !(VehicleArea != 0 && BonusArea != 0 && Cheats_CheckFlags(0x100) != 0 &&
               (GCDataList[id].flags_094[3] & 2) != 0)) {
-            goto next_character;
+            continue;
         }
         if (VehicleArea != 0) {
             if ((CDataList[id].model_flags & 0x2000) == 0 &&
                 !(BonusArea != 0 && (CDataList[id].model_flags & 0x4000000) != 0) &&
                 (i32)GCDataList[id].flags_090 >= 0 &&
                 (!(BonusArea != 0 && Cheats_CheckFlags(0x100) != 0 && (GCDataList[id].flags_094[3] & 2) != 0))) {
-                goto next_character;
+                continue;
             }
             if (BonusArea != 0) {
                 i32 area = AreaFromMiniKitID(id);
                 if (area != -1) {
                     if (Game_AreaSave == NULL || Game_AreaSave[area].minikit_complete == 0) {
-                        goto next_character;
+                        continue;
                     }
                 } else if ((i32)GCDataList[id].flags_090 >= 0 && !(BonusArea != 0 && Cheats_CheckFlags(0x100) != 0 &&
                                                                    (GCDataList[id].flags_094[3] & 2) != 0)) {
-                    goto next_character;
+                    continue;
                 }
-                if (object->apiobj.field_0x27f <= 16 && (TerLayer[(i8)object->apiobj.field_0x27f].flags & 1) != 0 &&
+                if (object->apiobj.field_0x27f >= 0 && object->apiobj.field_0x27f <= 16 &&
+                    (TerLayer[object->apiobj.field_0x27f].flags & 1) != 0 &&
                     GCDataList[id].field_0x28 <= 0.0f) {
-                    goto next_character;
+                    continue;
                 }
             }
         } else if ((CDataList[id].model_flags & 0x2000) != 0 || (GCDataList[id].flags_090 & 0x40) != 0) {
-            goto next_character;
+            continue;
         }
         if (BonusArea == 0 || VehicleArea == 0) {
             if ((i32)GCDataList[id].flags_090 < 0) {
-                if ((object->apiobj.flags_low & 0x80) == 0 || Cheats_CheckFlags(0x100) == 0) {
-                    goto next_character;
+                if (!object->apiobj.is_player) {
+                    continue;
+                }
+                if (Cheats_CheckFlags(0x100) == 0) {
+                    continue;
                 }
             } else if ((GCDataList[id].flags_094[3] & 1) == 0 && (collected == -1 || Collection_Got(id) == 0)) {
-                goto next_character;
+                continue;
             }
         }
         if ((object->apiobj.field_0x218 != 2000000.0f) && object->apiobj.field_0x220 != 2000000.0f &&
@@ -818,12 +796,12 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
             (CDataList[id].bounds_max_y - CDataList[id].bounds_min_y >=
              object->apiobj.field_0x220 - object->apiobj.field_0x218)) {
             GameAudio_PlaySfx(0x32, &object->apiobj.collision_position, 0, 0);
-            goto next_character;
+            continue;
         }
         if (attempts >= apicharsys->loaded_model_count) {
             return;
         }
-        if ((object->apiobj.flags_low & 0x80) != 0) {
+        if (object->apiobj.is_player) {
             Hint_SetComplete(LEGOHINT_FREEPLAYTOGGLE);
             if (VehicleArea == 0) {
                 GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
@@ -843,7 +821,6 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
             }
         }
         return;
-    next_character:;
     } while (attempts <= apicharsys->loaded_model_count && id != object->id);
 }
 

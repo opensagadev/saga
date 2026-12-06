@@ -4,8 +4,6 @@
 
 #include <stdio.h>
 
-TMClient *the_tm_client;
-
 TMClient::TMClient(i32, char *) {}
 
 i32 TMClient::AllocHandle() {

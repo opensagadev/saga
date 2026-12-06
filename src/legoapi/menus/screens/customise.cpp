@@ -61,9 +61,16 @@
 #include "legoapi/core/startup/text.h"
 #include "legoapi/menus/screens/customise.h"
 #include "legoapi/world/levels/hub.h"
+#include "nu2api/numath/nuvu0.h"
 
+CUSTOMISER *CharacterCustomiser = NULL;
+NUVEC CustomisePos[2];
+u16 CustomiseRotY[2], CustomiseTiltX[2], CustomiseTiltZ[2];
 f32 CustomiseMenuTime[2];
-GAMESAVE_s OldCustomiseGame = {};
+f32 BlipL[2] = {};
+f32 BlipR[2] = {};
+f32 BlipU[2] = {};
+f32 BlipD[2] = {};
 i32 customiser_save_done = 0;
 i32 customiser_quit = 0;
 i32 customiser_changed = 0;
@@ -100,11 +107,13 @@ static f32 CustomiseNameBoardTMul[2], CustomiseNameBoardMul[2], CustomiseNameLet
 static NUVEC CustomiseScreenPos[2];
 static i32 CustomiseMenuY[2], CustomiseNameX[2], CustomiseNameY[2];
 static const char CustomiseLetter[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ- 0123456789";
-u16 CustomiseRotY[2], CustomiseTiltX[2], CustomiseTiltZ[2];
+
 extern i16 tPLAYER1, tPLAYER2;
 
 // Animations the customiser cycles through on the game's character preview, terminated by -1.
 i16 CustomiserActionList_Game[] = {97, 190, 98, 99, -1};
+f32 CUSTOMPROMPTTEXTWIDTH = 0.57f;
+f32 CUSTOMPROMPTTEXTDY = -0.091f;
 
 struct CUSTOMISER_GAMESETTING {
     char *name;
@@ -193,7 +202,7 @@ static u16 *Customiser_GetSelection(i32 side) {
             runtime->flags_090 |= 0x10;                                                                                \
         CUSTOMPIECE *weapon = &customiser->piece_sets[2][selection[2]];                                                \
         runtime->weapon_model = weapon->weapon_model;                                                                  \
-        runtime->field_0x117 = static_cast<u8>(LightSabre_ColourFromObj(runtime->weapon_model, NULL));                 \
+        runtime->variant = static_cast<u8>(LightSabre_ColourFromObj(runtime->weapon_model, NULL));                 \
     } while (0)
 
 static i32 Customise_FindLetter(char character) {
@@ -211,10 +220,11 @@ static void UpdateCustomPieceAnim(CUSTOMPIECEANIM *anim, u16 minimum, u16 maximu
             anim->elapsed = anim->duration;
             anim->hold_time = static_cast<f32>(qrand()) * 1.5259021893143654e-05f * 0.5f + 0.5f;
         }
-        i32 difference = RotDiff(anim->start_angle, anim->target_angle);
+        const u16 start_angle = anim->start_angle;
+        i32 difference = RotDiff(start_angle, anim->target_angle);
         f32 blend =
             1.0f - (NU_SIN_LUT(static_cast<i32>(anim->elapsed / anim->duration * 32768.0f + 16384.0f)) + 1.0f) * 0.5f;
-        anim->current_angle = static_cast<i32>(static_cast<f32>(difference) * blend + anim->start_angle);
+        anim->current_angle = static_cast<i32>(start_angle + static_cast<f32>(difference) * blend);
     } else {
         anim->hold_time -= FRAMETIME;
         if (anim->hold_time <= 0.0f) {
@@ -548,10 +558,10 @@ void Customiser_Draw3D(CUSTOMISER *customiser) {
                 layer_mask &= ~(1u << runtime->cape_layer);
         }
         // The reference's preview matrix lives in a 16-byte-aligned frame.
-        NUMTX_ALIGNED16 matrix;
-        NuMtxSetRotationY(&matrix, CustomiseYRot[side] + 0x8000);
-        NuMtxTranslate(&matrix, &CustomisePos[side]);
-        if (GameDrawCharacterModel(model, &customiser->animation_packets[side], &matrix, NULL, NULL,
+        NUMTXVU0 matrix;
+        NuMtxSetRotationY(&matrix.mtx, CustomiseYRot[side] + 0x8000);
+        NuMtxTranslate(&matrix.mtx, &CustomisePos[side]);
+        if (GameDrawCharacterModel(model, &customiser->animation_packets[side], &matrix.mtx, NULL, NULL,
                                    customiser->joint_matrices[side], NULL, layer_mask) == 0)
             continue;
         if (helmet != -1) {
@@ -572,10 +582,10 @@ void Customiser_Draw3D(CUSTOMISER *customiser) {
                 }
                 if (preview == 0 && category == 0 && (pieces[piece_index].layer_flags & 0x20) != 0)
                     continue;
-                matrix = customiser->joint_matrices[side][helmet];
+                matrix.mtx = customiser->joint_matrices[side][helmet];
                 if (category == 0)
-                    NuMtxPreTranslate(&matrix, &NoHatPos[side]);
-                NuSpecialDrawAt(&resource->special, &matrix);
+                    NuMtxPreTranslate(&matrix.mtx, &NoHatPos[side]);
+                NuSpecialDrawAt(&resource->special, &matrix.mtx);
             }
         }
         if (customiser->piece_counts[2] > 0) {
@@ -587,18 +597,18 @@ void Customiser_Draw3D(CUSTOMISER *customiser) {
                 continue;
             LEVEL_OBJECT_RUNTIME_s *object = &world->lev_objs[weapon->weapon_model];
             if (object->active != 0) {
-                matrix = customiser->joint_matrices[side][hand];
-                NuSpecialDrawAt(&object->special, &matrix);
+                matrix.mtx = customiser->joint_matrices[side][hand];
+                NuSpecialDrawAt(&object->special, &matrix.mtx);
                 i32 blade;
                 if (LightSabre_ColourFromObj(weapon->weapon_model, &blade) != -1) {
                     if (blade != -1) {
                         LEVEL_OBJECT_RUNTIME_s *blade_object = &world->lev_objs[blade];
                         if (blade_object != NULL)
-                            NuSpecialDrawAt(&blade_object->special, &matrix);
+                            NuSpecialDrawAt(&blade_object->special, &matrix.mtx);
                     }
                     LEVEL_OBJECT_RUNTIME_s *glow = &world->lev_objs[17];
                     if (glow != NULL)
-                        NuSpecialDrawAt(&glow->special, &matrix);
+                        NuSpecialDrawAt(&glow->special, &matrix.mtx);
                 }
             }
         }
@@ -665,77 +675,76 @@ void Customiser_Update(CUSTOMISER *customiser, WORLDINFO_s *world) {
             }
             customiser->animation_packets[side].previous_animation =
                 customiser->animation_packets[side].animation_index;
-            if (saber_colour == -1) {
-                if (customiser->animation_active[side] == 0)
-                    customiser->animation_packets[side].requested_animation = 0x62;
-                else
-                    customiser->animation_packets[side].requested_animation = 0x63;
-            } else {
+            if (saber_colour != -1) {
                 if (customiser->animation_active[side] == 0)
                     customiser->animation_packets[side].requested_animation = 0x61;
                 else
                     customiser->animation_packets[side].requested_animation = 0xbe;
+            } else {
+                if (customiser->animation_active[side] == 0)
+                    customiser->animation_packets[side].requested_animation = 0x62;
+                else
+                    customiser->animation_packets[side].requested_animation = 0x63;
             }
             UpdateAnimPacket(model, &customiser->animation_packets[side], FRAMETIME * 30.0f, 0.0f, FRAMETIME, 0.0f);
             const u16 angle = CustomiseYRot[side] + 0xc000;
             for (i32 category = 0; category < 9; ++category) {
                 const i32 selected = CustomiseMenuY[side];
-                if (selected == category && GetMenuID() == 12 && customiser_quit == 0 &&
-                    (active_count == 2 || side == preview_side) && control_side != -1 &&
-                    (customiser->locator_indices[category] != -1) &&
-                    model->points_of_interest[customiser->locator_indices[category]] != NULL) {
-                    const i32 locator = customiser->locator_indices[category];
-                    NUVEC position = *reinterpret_cast<NUVEC *>(&customiser->joint_matrices[side][locator].m30);
-                    const f32 offset = customiser->locator_x_offsets[category];
-                    if (offset != 0.0f) {
-                        position.x += offset * NU_SIN_LUT(angle);
-                        position.z += offset * NU_COS_LUT(angle);
-                    }
-                    position.y += customiser->locator_y_offsets[category];
-                    f32 scale = 1.0f;
-                    if (TestForController() == 0) {
+                if (selected == category && GetMenuID() == 12 && customiser_quit == 0) {
+                    if ((active_count == 2 || side == preview_side) && control_side != -1 &&
+                        (customiser->locator_indices[category] != -1) &&
+                        model->points_of_interest[customiser->locator_indices[category]] != NULL) {
+                        const i32 locator = customiser->locator_indices[category];
+                        NUVEC position = *reinterpret_cast<NUVEC *>(&customiser->joint_matrices[side][locator].m30);
+                        const f32 offset = customiser->locator_x_offsets[category];
+                        if (offset != 0.0f) {
+                            position.x += offset * NU_SIN_LUT(angle);
+                            position.z += offset * NU_COS_LUT(angle);
+                        }
+                        position.y += customiser->locator_y_offsets[category];
+                        f32 scale = 1.0f;
                         const f32 idle = GlobalTimer.time_elapsed - (LastTouchTime + 1.0f);
-                        if (idle > 4.0f) {
+                        if (TestForController() == 0 && idle > 4.0f) {
                             const i32 phase = static_cast<i32>(NuFmod(idle, 4.0f) * 0.25f * 65536.0f);
                             const f32 pulse = NU_SIN_LUT(phase) - 0.8f;
                             if (!(pulse < 0.0f))
                                 scale += pulse;
                         }
-                    }
-                    scale *= 1.5f;
-                    const f32 width = 0.125f * scale;
-                    const f32 height = width / GetAspectRatio();
-                    NUVEC screen;
-                    NuCameraTransformScreenClip(&screen, &position, 1, NULL);
-                    Text3D("<", screen.x - width, screen.y, 1.0f, scale, scale, scale, 0, colour, colour, colour);
-                    customiser->touch_widths[0] = width;
-                    customiser->touch_heights[0] = height;
-                    customiser->touch_positions[0].x = screen.x - width;
-                    customiser->touch_positions[0].y = screen.y;
-                    Text3D(">", screen.x + width, screen.y, 1.0f, scale, scale, scale, 0, colour, colour, colour);
-                    customiser->touch_widths[1] = width;
-                    customiser->touch_heights[1] = height;
-                    customiser->touch_positions[1].x = screen.x + width;
-                    customiser->touch_positions[1].y = screen.y;
-                    if (CustomiseMenuY[side] > 0) {
-                        Text3D(ASCII_UP, screen.x, screen.y + height, 1.0f, scale, scale, scale, 0, colour, colour,
-                               colour);
-                        customiser->touch_positions[2].x = screen.x;
-                        customiser->touch_positions[2].y = screen.y + height;
-                        customiser->touch_widths[2] = width;
-                        customiser->touch_heights[2] = height;
-                    } else {
-                        customiser->touch_widths[2] = 0.0f;
-                    }
-                    if (CustomiseMenuY[side] < 8) {
-                        Text3D(ASCII_DOWN, screen.x, screen.y - height, 1.0f, scale, scale, scale, 0, colour, colour,
-                               colour);
-                        customiser->touch_positions[3].x = screen.x;
-                        customiser->touch_positions[3].y = screen.y - height;
-                        customiser->touch_widths[3] = width;
-                        customiser->touch_heights[3] = height;
-                    } else {
-                        customiser->touch_widths[3] = 0.0f;
+                        scale *= 1.5f;
+                        const f32 width = 0.125f * scale;
+                        const f32 height = width / GetAspectRatio();
+                        NUVEC screen;
+                        NuCameraTransformScreenClip(&screen, &position, 1, NULL);
+                        Text3D("<", screen.x - width, screen.y, 1.0f, scale, scale, scale, 0, colour, colour, colour);
+                        customiser->touch_widths[0] = width;
+                        customiser->touch_heights[0] = height;
+                        customiser->touch_positions[0].x = screen.x - width;
+                        customiser->touch_positions[0].y = screen.y;
+                        Text3D(">", screen.x + width, screen.y, 1.0f, scale, scale, scale, 0, colour, colour, colour);
+                        customiser->touch_widths[1] = width;
+                        customiser->touch_heights[1] = height;
+                        customiser->touch_positions[1].x = screen.x + width;
+                        customiser->touch_positions[1].y = screen.y;
+                        if (CustomiseMenuY[side] > 0) {
+                            Text3D(ASCII_UP, screen.x, screen.y + height, 1.0f, scale, scale, scale, 0, colour, colour,
+                                   colour);
+                            customiser->touch_positions[2].x = screen.x;
+                            customiser->touch_positions[2].y = screen.y + height;
+                            customiser->touch_widths[2] = width;
+                            customiser->touch_heights[2] = height;
+                        } else {
+                            customiser->touch_widths[2] = 0.0f;
+                        }
+                        if (CustomiseMenuY[side] < 8) {
+                            Text3D(ASCII_DOWN, screen.x, screen.y - height, 1.0f, scale, scale, scale, 0, colour,
+                                   colour, colour);
+                            customiser->touch_positions[3].x = screen.x;
+                            customiser->touch_positions[3].y = screen.y - height;
+                            customiser->touch_widths[3] = width;
+                            customiser->touch_heights[3] = height;
+                        } else {
+                            customiser->touch_widths[3] = 0.0f;
+                        }
                     }
                 }
                 CUSTOMPIECECATEGORY *category_data = customiser->categories[category];
@@ -764,15 +773,22 @@ i32 Customiser_MenuAvailable(CUSTOMISER *customiser) {
     if (customiser == NULL || APICharacterLoaded(customiser->character_ids[0]) == NULL) {
         return 0;
     }
-    const i16 first_animation = customiser->animation_packets[0].requested_animation;
-    if (first_animation != 99 && first_animation != 190) {
-        return 0;
+    switch (customiser->animation_packets[0].requested_animation) {
+        case 99:
+        case 190:
+            break;
+        default:
+            return 0;
     }
     if (APICharacterLoaded(customiser->character_ids[1]) == NULL) {
         return 0;
     }
-    const i16 second_animation = customiser->animation_packets[1].requested_animation;
-    return second_animation == 99 || second_animation == 190;
+    switch (customiser->animation_packets[1].requested_animation) {
+        case 99:
+        case 190:
+            return 1;
+    }
+    return 0;
 }
 
 i32 Customise_GetToggleString(i32 index) {
@@ -780,11 +796,12 @@ i32 Customise_GetToggleString(i32 index) {
     if (mode == 1) {
         return tCANCEL;
     }
-    if (mode != 0) {
-        do {
-            mode = (i32)((u32)mode + 1u) % 3;
-        } while (mode == 0);
+    if (mode == 0) {
+        return tEDITNAME;
     }
+    do {
+        mode = (mode + 1) % 3;
+    } while (mode == 0);
     return tEDITNAME;
 }
 
@@ -908,8 +925,8 @@ void CustomiserMenu_Draw(MENU_s *) {
                 customiser->touch_widths[4] = size;
                 customiser->touch_heights[4] = size / GetAspectRatio();
                 pulse = 1.0f;
+                const f32 idle = GlobalTimer.time_elapsed - (3.0f + LastTouchTime);
                 if (!TestForController()) {
-                    const f32 idle = GlobalTimer.time_elapsed - (3.0f + LastTouchTime);
                     if (idle > 4.0f) {
                         const f32 time = NuFmod(idle, 4.0f);
                         const f32 excess =
@@ -1216,29 +1233,29 @@ void CustomiserMenu_Update(MENU_s *) {
                     }
                     Customiser_SetNameAndIcon(customiser, side);
                     NUVEC debris_position = {0.0f, 0.21f, 0.0f};
-                    NUMTX_ALIGNED16 matrix;
+                    NUMTXVU0 matrix;
                     const u16 tilt_z = static_cast<u16>(CustomiseTiltZ[side]) / 2u;
                     const i32 z = static_cast<i32>(NuTrigTable[tilt_z] * 910.0f);
                     const f32 cz = NuTrigTable[((z + 0x4000) >> 1) & 0x7fff], sz = NuTrigTable[(z >> 1) & 0x7fff];
-                    matrix.m00 = cz;
-                    matrix.m01 = sz;
-                    matrix.m02 = matrix.m03 = 0.0f;
-                    matrix.m10 = -sz;
-                    matrix.m11 = cz;
-                    matrix.m12 = matrix.m13 = 0.0f;
-                    matrix.m20 = matrix.m21 = 0.0f;
-                    matrix.m22 = 1.0f;
-                    matrix.m23 = 0.0f;
-                    matrix.m30 = matrix.m31 = matrix.m32 = 0.0f;
-                    matrix.m33 = 1.0f;
+                    matrix.mtx.m00 = cz;
+                    matrix.mtx.m01 = sz;
+                    matrix.mtx.m02 = matrix.mtx.m03 = 0.0f;
+                    matrix.mtx.m10 = -sz;
+                    matrix.mtx.m11 = cz;
+                    matrix.mtx.m12 = matrix.mtx.m13 = 0.0f;
+                    matrix.mtx.m20 = matrix.mtx.m21 = 0.0f;
+                    matrix.mtx.m22 = 1.0f;
+                    matrix.mtx.m23 = 0.0f;
+                    matrix.mtx.m30 = matrix.mtx.m31 = matrix.mtx.m32 = 0.0f;
+                    matrix.mtx.m33 = 1.0f;
                     const u16 tilt_x = static_cast<u16>(CustomiseTiltX[side]) / 2u;
                     const i32 x = static_cast<i32>(910.0f * NuTrigTable[tilt_x]);
                     const f32 cx = NuTrigTable[((x + 0x4000) >> 1) & 0x7fff], sx = NuTrigTable[(x >> 1) & 0x7fff];
 #define CUSTOMISE_ROTATE_X(row)                                                                                        \
     {                                                                                                                  \
-        const f32 first = matrix.m##row##1, second = matrix.m##row##2;                                                 \
-        matrix.m##row##1 = first * cx - second * sx;                                                                   \
-        matrix.m##row##2 = first * sx + second * cx;                                                                   \
+        const f32 first = matrix.mtx.m##row##1, second = matrix.mtx.m##row##2;                                         \
+        matrix.mtx.m##row##1 = first * cx - second * sx;                                                               \
+        matrix.mtx.m##row##2 = first * sx + second * cx;                                                               \
     }
                     CUSTOMISE_ROTATE_X(0);
                     CUSTOMISE_ROTATE_X(1);
@@ -1250,16 +1267,16 @@ void CustomiserMenu_Update(MENU_s *) {
                     const f32 cy = NuTrigTable[((y + 0x4000) >> 1) & 0x7fff], sy = NuTrigTable[(y >> 1) & 0x7fff];
 #define CUSTOMISE_ROTATE_Y(row)                                                                                        \
     {                                                                                                                  \
-        const f32 first = matrix.m##row##0, second = matrix.m##row##2;                                                 \
-        matrix.m##row##0 = first * cy + second * sy;                                                                   \
-        matrix.m##row##2 = second * cy - first * sy;                                                                   \
+        const f32 first = matrix.mtx.m##row##0, second = matrix.mtx.m##row##2;                                         \
+        matrix.mtx.m##row##0 = first * cy + second * sy;                                                               \
+        matrix.mtx.m##row##2 = second * cy - first * sy;                                                               \
     }
                     CUSTOMISE_ROTATE_Y(0);
                     CUSTOMISE_ROTATE_Y(1);
                     CUSTOMISE_ROTATE_Y(2);
                     CUSTOMISE_ROTATE_Y(3);
 #undef CUSTOMISE_ROTATE_Y
-                    NuVecMtxRotate(&debris_position, &debris_position, &matrix);
+                    NuVecMtxRotate(&debris_position, &debris_position, &matrix.mtx);
                     NuVecAdd(&debris_position, &debris_position, position);
                     AddGameDebris(WORLD->debris_sys, 0x7b, &debris_position);
                     AddGameDebris(WORLD->debris_sys, 0x5c, &debris_position);

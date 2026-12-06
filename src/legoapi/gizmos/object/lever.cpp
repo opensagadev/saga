@@ -43,7 +43,8 @@ struct LEVERPROGRESS {
 
 DECOMP_ASSERT(sizeof(LEVERPROGRESS) == 0xc, "LEVER progress ABI");
 
-LEVER_CONFIG LeverSys = {0x55, 0};
+i32 lever_gizmotype_id = -1;
+LEVER_CONFIG LeverSys = {0x55};
 
 extern "C" u8 show_lever_hint;
 
@@ -55,7 +56,6 @@ void ReleaseLever(GameObject_s *object) {
     }
 }
 
-i32 lever_gizmotype_id = -1;
 
 void LEVER_s::ClearMechObjectInterface() {
     if (mech_object != NULL)
@@ -68,7 +68,7 @@ MechObjectInterface *LEVER_s::GetMechObjectInterface() {
     return mech_object;
 }
 extern "C" {
-    u8 show_lever_hint = 0;
+    extern u8 show_lever_hint;
 }
 void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
     f32 distance = 1.0e9f;
@@ -86,20 +86,18 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                 return;
             if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL) {
                 f32 *playing = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
-                if (playing == NULL)
+                if (playing == NULL ||
+                    !(*playing >= AnimListFrame(object->apiobj.character_model, object->context_animation, 0)))
                     return;
-                f32 frame = *playing;
-                if (!(frame >= AnimListFrame(object->apiobj.character_model, object->context_animation, 0)))
-                    return;
-            } else if (object->context_animation_timer < 0.25f) {
+            } else if (!(object->context_animation_timer >= 0.25f)) {
                 return;
             }
         }
-        if (object->apiobj.character_data->model_flags & 4) {
-            static_cast<LEVER_s *>(object->field_0x788)->baddie = 1;
-        } else {
+        if (!(object->apiobj.character_data->model_flags & 4)) {
             if (!(object->apiobj.character_data->model_flags & 0x200))
                 static_cast<LEVER_s *>(object->field_0x788)->goodie = 1;
+        } else {
+            static_cast<LEVER_s *>(object->field_0x788)->baddie = 1;
         }
         static_cast<LEVER_s *>(object->field_0x788)->flags_high |= 8;
         object->context_flags |= 0x40;
@@ -455,19 +453,15 @@ static i32 Lever_GetOutput(GIZMO *gizmo, i32 output_index, i32) {
 }
 
 static char *Lever_GetOutputName(GIZMO *gizmo, i32 output_index) {
-    if (output_index == 1) {
+    switch (output_index) {
+    case 0:
+        return "Down";
+    case 1:
         return "Down(Goodie)";
+    case 2:
+        return "Down(Baddie)";
     }
-
-    if (output_index != 2) {
-        if (output_index == 0) {
-            return "Down";
-        }
-
-        return NULL;
-    }
-
-    return "Down(Baddie)";
+    return NULL;
 }
 
 static i32 Lever_GetNumOutputs(GIZMO *gizmo) {
@@ -482,11 +476,11 @@ static void Lever_Activate(GIZMO *gizmo, i32 enabled) {
     }
 
     LEVER_s *lever = static_cast<LEVER_s *>(gizmo->object);
-    if (enabled == 0) {
-        lever->flags &= ~LEVER_FLAG_ENABLED;
-    } else {
-        lever->flags |= LEVER_FLAG_ENABLED;
+    if (enabled != 0) {
+        lever->enabled = 1;
         Lever_Reset(lever);
+    } else {
+        lever->enabled = 0;
     }
 }
 
@@ -512,14 +506,12 @@ static void Lever_SetVisibility(GIZMO *gizmo, i32 visible) {
     }
 
     LEVER_s *lever = static_cast<LEVER_s *>(gizmo->object);
-    const u8 was_visible = lever->visible;
+    i32 was_visible = lever->visible;
     lever->visible = visible != 0;
-    if (lever->visible) {
-        if (!was_visible) {
-            lever->platform_id = NewPlatPickupInst(lever, 3);
-            PlatInstRotate(lever->platform_id, 1);
-        }
-    } else if (was_visible) {
+    if (lever->visible && !was_visible) {
+        lever->platform_id = NewPlatPickupInst(lever, 3);
+        PlatInstRotate(lever->platform_id, 1);
+    } else if (!lever->visible && was_visible) {
         DeletePlatinst(lever->platform_id);
     }
 }
@@ -550,13 +542,8 @@ static void Levers_StoreProgress(void *world_ptr, void *, void *progress_ptr) {
     if (world == NULL || world->levers == NULL) {
         return;
     }
-
-    const i32 count = world->nlevers;
     const LEVER_s *lever = world->levers;
-    for (i32 index = 0; index < count; ++index, ++lever) {
-        if (index == 32) {
-            break;
-        }
+    for (i32 index = 0; index < world->nlevers && index != 32; ++index, ++lever) {
         const i32 word = index >> 5;
         const u32 bit = 1u << index;
         if (lever->being_pulled && lever->pull_progress >= 1.0f) {
@@ -637,8 +624,8 @@ static i32 Levers_Load(void *world_ptr, void *) {
             EdFileReadNuVec(&world->levers[index].target_offset);
             world->levers[index].target_indicator_scale = EdFileReadFloat();
         } else {
-            world->levers[index].target_offset.x = 0.0f;
             world->levers[index].target_offset.y = 0.0f;
+            world->levers[index].target_offset.x = 0.0f;
             world->levers[index].target_offset.z = -0.1441f;
             world->levers[index].target_indicator_scale = 1.0f;
         }

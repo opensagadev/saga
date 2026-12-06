@@ -16,7 +16,6 @@
 #include "decomp.h"
 #include "nu2api/nu3d/android/nurndr_android.h"
 #include "nu2api/nu3d/android/nutex_ios_ex.h"
-#include "nu2api/nucore/nuvuvec.hpp"
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/numath/nuvec4.h"
 #include <stdarg.h>
@@ -37,7 +36,6 @@
 #include "nu2api/nu3d/nurendercontext.h"
 #include "nu2api/nu3d/nuscreen.hpp"
 #include "nu2api/numath/numtx.h"
-#include "globals.h"
 #include "nu2api/nuandroid/ios_device.h"
 
 // ---------------------------------------------------------------------------
@@ -48,6 +46,13 @@ char g_internalPath[256];
 
 // Native diagnostics supply a strong host-configured documents-path override.
 
+i32 g_waitingOnRenderWake;
+i32 g_exitRenderImmediately;
+i32 g_shouldDisableFurtherUpdates;
+i32 g_systemPauseReceived;
+i32 g_systemResumeReceived;
+i32 g_systemDidBecomeActiveReceived;
+i32 g_waitingOnRenderSem;
 i32 g_bgloadAsFastAsPossibleHack;
 
 // ---------------------------------------------------------------------------
@@ -72,36 +77,24 @@ static i32 g_awaitingRenderWake;
 static i32 g_wakeRenderThread;
 static i32 g_renderThreadDoneThread;
 
+i32 g_lowEndLevelBehaviour = 0;
+i32 g_isLowEndDevice = 0;
+i32 g_isMidRangeDevice = 0;
+i32 g_isLowestEndDevice = 0;
+
 // Timestamp when the current frame's render was kicked — original
 // @0x66c9a8, set in NuIOS_WakeRenderThread and sampled in
 // NuIOS_WaitForRenderThreadCompletion for 60 Hz pacing.
+i32 g_mainThread;
+i32 g_contextLockDepth;
+i32 g_glContextMutex;
 i64 g_renderStartTime;
 
+void (*NuSoundAppTerminateCallback)(void) = NULL;
+
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-static void DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                           NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix,
-                                           void **transform_packet, NUMTX *skin_matrices,
-                                           DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster);
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-static void DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                                  NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix,
-                                                  void **transform_packet, f32 alpha);
-    }
-
     // Locale string is owned by the Android/JNI TU; cache only its index here.
+    u8 flipflop = 1;
     i32 g_languageIndex = -1; // original .data @0x616b80
 
 #include "nu2api/nucore/nucore_plain_types.h"
@@ -110,12 +103,6 @@ static void DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM
     // ---------------------------------------------------------------------------
     // Culling / visibility / portals / occlusion
     // ---------------------------------------------------------------------------
-
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        ClipInstTree(NuInstanceTree_s *tree,
-                     i32 tree_index) __asm__("_ZL12ClipInstTreeP16NuInstanceTree_siP16nudisplayscene_sPc.isra.92");
-    }
 
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
@@ -128,10 +115,6 @@ static void DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM
     }
 #endif
 } // extern "C"
-
-i32 NuIOS_ShouldUseMSAA(void) {
-    return 0;
-}
 
 void NuIOS_InitRenderThread() {
     pthread_mutex_init(&g_wakeRenderMutex, nullptr);
@@ -370,19 +353,3 @@ SAGA_HOST_WEAK char *NuIOS_GetDocumentsPath(void) {
     return g_internalPath;
 }
 
-extern "C" {
-    void NuIOS_RecordFlurryEvent(char *event_name) {
-        JNIEnv *env = NULL;
-        if (g_javaVM->functions->GetEnv(g_javaVM, (void **)&env, JNI_VERSION_1_6) < 0) {
-            return;
-        }
-
-        jclass activity_class = g_activityClass;
-        jstring event = env->functions->NewStringUTF(env, event_name);
-        jmethodID method =
-            env->functions->GetStaticMethodID(env, activity_class, "FlurryEvent", "(Ljava/lang/String;)V");
-        env->CallStaticVoidMethod(activity_class, method, event);
-        env->functions->DeleteLocalRef(env, event);
-    }
-
-}

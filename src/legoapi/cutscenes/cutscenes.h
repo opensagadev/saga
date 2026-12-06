@@ -79,7 +79,6 @@ struct CUTINFO;
 struct CUTSCENESYS;
 struct CUTSYS;
 struct WORLDINFO_s;
-extern CUTSYS *CS_cutsys;
 extern i32 ACTIVECUTCOUNT;
 extern i32 CutInstEndCount;
 extern u8 cutskip_dontplaylevelintro;

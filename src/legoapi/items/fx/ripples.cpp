@@ -183,8 +183,8 @@ void ResetRippleSet(ripple_set_s *set) {
     memset(nodes, 0, count * sizeof(*nodes));
     memset(&set->reset_state, 0, sizeof(set->reset_state));
     set->current = NULL;
-    set->field_0x0c = NULL;
-    set->field_0x10 = NULL;
+    set->newest = NULL;
+    set->oldest = NULL;
     set->nodes = nodes;
     set->count = count;
 
@@ -245,15 +245,13 @@ void InitRipples(ripple_set_s **result, variptr_u *buf, variptr_u *, i32 count) 
     buf->addr = reinterpret_cast<usize>(eraselist) + effect_bytes;
     (*result)->nodes = nodes;
     (*result)->current = (*result)->nodes;
-    (*result)->field_0x0c = NULL;
-    (*result)->field_0x10 = NULL;
+    (*result)->newest = NULL;
+    (*result)->oldest = NULL;
 }
 
 void AddRipple(ripple_set_s *set, numtx_s *matrix, float size, float growth, float lifetime, float delay,
                RGBA start_color, RGBA end_color, i32 flags, numtl_s *material, nuvec_s *velocity) {
-    if (material == NULL)
-        return;
-    if (set == NULL)
+    if (material == NULL || set == NULL)
         return;
     ripple_node_s *newest = set->newest;
     u16 active_count = set->active_count;
@@ -319,7 +317,7 @@ void UpdateRippleSet(ripple_set_s *set) {
             continue;
         ripple_node_s *next = node->next;
         if (node->age <= node->lifetime) {
-            if (!(node->delay > 0.0f)) {
+            if (node->delay <= 0.0f) {
                 f32 ratio = node->age / node->lifetime;
                 if ((node->flags & 1) != 0)
                     node->size = node->initial_size + (node->growth - node->initial_size) * ratio;

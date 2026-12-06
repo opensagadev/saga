@@ -226,13 +226,9 @@ void NuSoundVoice::Stop(bool with_effects) {
         return;
     }
 
-    if (with_effects) {
-        if (this->BeginStopEffects()) {
-            // Stop effects were started; the voice stops once they finished.
-            if (!this->CheckStopEffects()) {
-                return;
-            }
-        }
+    // Stop effects that were started stop the voice once they finished.
+    if (with_effects && this->BeginStopEffects() && !this->CheckStopEffects()) {
+        return;
     }
 
     this->StopHardwareVoice();

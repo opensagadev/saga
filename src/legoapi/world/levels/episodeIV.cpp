@@ -28,6 +28,7 @@
 #include "legoapi/render/fx/parts.h"
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/nu3d/nutex.h"
+#include "nu2api/numath/nuvu0.h"
 #include "nu2api/nucore/nuanim3.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nuvec.h"
@@ -112,27 +113,31 @@ struct BLOCKADERUNNERD_LEVFLAG_s {
 static_assert(sizeof(BLOCKADERUNNERD_LEVFLAG_s) == 0x10, "LevFlag size");
 extern i32 LevFlag[4];
 #define LEV_FLAG_BR (*reinterpret_cast<BLOCKADERUNNERD_LEVFLAG_s *>(LevFlag))
-i32 test_tb = 1;
-void *deathstarescapeb_netpacket;
 u8 tatooineA_nodesNeedUpdating = 1;
 u8 mosEisleyB_nodesNeedUpdating = 1;
-f32 trench_spawn_height = 40.0f;
+i32 test_tb = 1;
+f32 trench_seek_x = 4.0f;
+f32 trench_seek_y = 0.5f;
+f32 trench_seek_z = 0.5f;
+f32 trench_roll_f = 5000.0f;
 f32 trench_spawn_distance = 20.0f;
+f32 trench_spawn_height = 40.0f;
+f32 trench_max_height_move = 5.0f;
+GameObject_s *CarWashHack;
+void *deathstarescapeb_netpacket;
+
+TRENCHRUN_s trenchrun = {};
+
 
 // Death Star escape (DeathStarEscape_A / B / C / D)
 
-__attribute__((force_align_arg_pointer)) void DeathStarEscapeB_Update(WORLDINFO_s *world);
+void DeathStarEscapeB_Update(WORLDINFO_s *world);
 
 struct GameObject_s;
 struct WORLDINFO_s;
 struct debinftype;
 
-f32 trench_max_height_move = 5.0f;
-f32 trench_roll_f = 5000.0f;
-f32 trench_seek_z = 0.5f;
-f32 trench_seek_y = 0.5f;
-f32 trench_seek_x = 4.0f;
-f32 LOOPTIME = 1.5f;
+extern f32 LOOPTIME;
 
 extern speedup_s DogFightSpeedList[9];
 
@@ -141,7 +146,7 @@ extern speedup_s DogFightSpeedList[9];
 #endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -186,14 +191,8 @@ inline void EdVectorControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
 }
 
-inline EdClassObjectNameControl::~EdClassObjectNameControl() {
-}
-
 inline void EdClassObjectNameControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
-}
-
-inline EdSubSystem::~EdSubSystem() {
 }
 
 inline void EdControl::operator delete(void *memory) {
@@ -214,7 +213,7 @@ inline void EdBitControl::operator delete(void *memory) {
 #endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -222,22 +221,6 @@ extern f32 HUB_EPISODETITLEY;
 extern i16 tSELECT, tSELECTED, tSELECTING;
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
     // ---------------------------------------------------------------------------
     // Culling / visibility / portals / occlusion
     // ---------------------------------------------------------------------------
@@ -268,22 +251,6 @@ extern i16 tPOWERBRICK, tLOCKED, tGOLDBRICK;
 extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #include "nu2api/nucore/nucore_plain_types.h"
 } // extern "C"
 
@@ -291,7 +258,7 @@ static i32 PartKill_DrawCreature(PART_s *) {
     return false;
 }
 
-static __used__ void TrenchKilledCallback(GameObject_s *object) {
+static void TrenchKilledCallback(GameObject_s *object) {
     for (i32 i = 0; i < 3; ++i) {
         if (trenchrun.objects[i] == object) {
             trenchrun.objects[i] = NULL;
@@ -312,7 +279,7 @@ static void PartKill_EjectedCreature(PART_s *part, i32) {
     }
 }
 
-static __used__ void TrenchMove(GameObject_s *object) {
+static void TrenchMove(GameObject_s *object) {
     APIOBJECT_s &api = object->apiobj;
     api.field_0x214 = api.field_0x218;
     api.start_position = api.position;
@@ -321,7 +288,7 @@ static __used__ void TrenchMove(GameObject_s *object) {
     object->pad_gamepad->previous_input_angle = object->pad_gamepad->input_angle;
     object->pad_gamepad->previous_input_magnitude = object->pad_gamepad->input_magnitude;
     object->previous_movement_angle = api.field_0x276;
-    object->field_0xefd &= ~0x40;
+    object->moving_backwards = 0;
     object->field_0x1086 = 0;
     if (api.model_draw_result != 0)
         object->field_0xf1c = 0.0f;
@@ -365,7 +332,7 @@ static __used__ void TrenchMove(GameObject_s *object) {
 
     if ((api.character_data->game_character->flags_090 & 1) != 0) {
         i32 roll = 0;
-        if (object->character_context != 0x36 && object->character_context != 0x2a &&
+        if (object->character_context != 0x2a && object->character_context != 0x36 &&
             object->character_context != 0x3a) {
             roll = static_cast<i32>(api.velocity.z * trench_roll_f);
         }
@@ -407,7 +374,7 @@ static void BlockadeRunnerD_EjectCreature(i32 eject_index) {
             if (LevGameObject[i] != NULL) {
                 LevGameObject[i]->ai.animation_override_from = 0xe9;
                 LevGameObject[i]->ai.animation_override_to = 5;
-                LevGameObject[i]->field_0xf00 = (LevGameObject[i]->field_0xf00 & ~0x20) | ((test_tb & 1) << 5);
+                LevGameObject[i]->time_based_update_disabled = test_tb;
                 LevGameObject[i]->dont_move = 1;
                 LevGameObject[i]->hide_shadow = 1;
 
@@ -459,12 +426,12 @@ void TatooineA_Init(WORLDINFO_s *world) {
     LevAIPathNode[0] = AIPathFindNode(world->ai_sys, NULL, "force1_b");
 
     i32 direction;
-    LevPathCnx[0] = AIPAthFindPathCnx(world->ai_sys, NULL, "force1_b", "force1_a", &direction);
+    LevPathCnx[0] = AIPAthFindPathCnx(world->ai_sys, NULL, "force1_a", "force1_b", &direction);
     LevPathCnx[1] = AIPAthFindPathCnx(world->ai_sys, NULL, "force1_b", "force1_c", &direction);
 
     GIZFORCE_s *force = GizForce_FindByName(world->giz_force_sys, "force16");
     if (force != NULL)
-        force->field_0xaa |= 0x80;
+        force->skip_line_of_sight = 1;
     tatooineA_nodesNeedUpdating = 1;
 }
 
@@ -500,13 +467,13 @@ void TatooineA_Update(WORLDINFO_s *world) {
         if (node == NULL)
             return;
         GIZFORCE_s *selected = group->forces[2];
-        if (selected == first) {
+        if (first == selected) {
             node->position.x = -16.44f;
             node->position.z = -0.16f;
-        } else if (selected == second) {
+        } else if (second == selected) {
             node->position.x = -16.58f;
             node->position.z = -0.21f;
-        } else if (selected == third) {
+        } else if (third == selected) {
             node->position.x = -16.71f;
             node->position.z = -0.25f;
         }
@@ -557,7 +524,7 @@ void TatooineB_Init(WORLDINFO_s *world) {
 void TatooineC_Init(WORLDINFO_s *world) {
     GIZMOBLOWUP_s *b = GizmoBlowUp_FindByName(world, "boxblowup_3");
     if (b != NULL)
-        b->field_0xa0 |= 0x10000;
+        b->draw_flags |= 0x10000;
 }
 
 // ===========================================================================
@@ -844,7 +811,7 @@ void MosEisleyE_Init(WORLDINFO_s *world) {
     LevGizmo[0] = GizmoFindByName(world->gizmo_sys, force_gizmotype_id, "force1");
     GIZFORCE_s *force = world->giz_force_sys->forces;
     for (i32 i = 0; i < world->giz_force_sys->count; i++, force++)
-        force->state_flags |= 0x40;
+        force->hide_target_flash = 1;
 }
 
 void MosEisleyE_Reset(WORLDINFO_s *) {
@@ -866,7 +833,7 @@ void TatooineD_Init(WORLDINFO_s *world) {
     if (direction)
         LevPathCnxDir |= 1;
 
-    LevPathCnx[1] = AIPAthFindPathCnx(world->ai_sys, NULL, "box1_c", "box1_b", &direction);
+    LevPathCnx[1] = AIPAthFindPathCnx(world->ai_sys, NULL, "box1_a", "box1_b", &direction);
     if (direction)
         LevPathCnxDir |= 2;
 }
@@ -887,10 +854,11 @@ void TatooineD_Update(WORLDINFO_s *world) {
         AIPATHCNX_s *first = static_cast<AIPATHCNX_s *>(LevPathCnx[0]);
         AIPATHCNX_s *second = static_cast<AIPATHCNX_s *>(LevPathCnx[1]);
         u32 direction = LevPathCnxDir;
+        u32 first_dir = direction & 1;
         if (second->traversal_flags[(direction >> 1) & 1] & 0x08000000)
-            first->traversal_flags[direction & 1] |= 0x80000000;
+            first->traversal_flags[first_dir] |= 0x80000000;
         else
-            first->traversal_flags[direction & 1] &= ~0x80000000;
+            first->traversal_flags[first_dir] &= ~0x80000000;
     }
 }
 
@@ -1034,7 +1002,7 @@ void DeathStarRescueB_Init(WORLDINFO_s *world) {
     NuSpecialFind(world->current_gscn, &LevHSpecial[4], "reactor_5", 1);
     NuSpecialFind(world->current_gscn, &LevHSpecial[5], "reactor_6", 1);
 
-    volatile u8 *flags = reinterpret_cast<volatile u8 *>(LevFlag);
+    u8 *flags = reinterpret_cast<u8 *>(LevFlag);
     flags[5] = 0;
     flags[4] = 0;
     flags[3] = 0;
@@ -1160,9 +1128,9 @@ void DeathStarEscapeB_Init(WORLDINFO_s *world) {
     }
 }
 
-__attribute__((force_align_arg_pointer)) void DeathStarEscapeB_Update(WORLDINFO_s *world) {
-    nuanimdata_s *volatile data1 = NULL;
-    nuanimdata_s *volatile data0 = NULL;
+void DeathStarEscapeB_Update(WORLDINFO_s *world) {
+    nuanimdata_s *data[2] = {NULL, NULL};
+    nuinstanim_s *animation[2];
     if (netclient == 0)
         *static_cast<u8 *>(deathstarescapeb_netpacket) = static_cast<u8>(static_cast<i32>(LevAIMessage[0]->value));
 
@@ -1170,21 +1138,19 @@ __attribute__((force_align_arg_pointer)) void DeathStarEscapeB_Update(WORLDINFO_
         LevGameObject[0] = GetNamedGameObject(world->ai_sys, "WASHER_1");
     if (LevGameObject[1] == NULL && *static_cast<u8 *>(deathstarescapeb_netpacket) == 0)
         LevGameObject[1] = GetNamedGameObject(world->ai_sys, "WASHER_2");
-    nuinstanim_s *animation0 = NuSpecialGetInstAnim(&LevHSpecial[0]);
-    if (animation0 != NULL)
-        data0 = LevHSpecial[0].scene->instance_animation_data[animation0->anim_ix];
-    nuinstanim_s *animation1 = NuSpecialGetInstAnim(&LevHSpecial[1]);
-    if (animation1 != NULL)
-        data1 = LevHSpecial[1].scene->instance_animation_data[animation1->anim_ix];
-    if (data0 == NULL || data1 == NULL)
-        return;
-
-    if (NuSpecialGetVisibilityFn(&LevHSpecial[0])) {
-        fakeanimframe[0] = animation0->ltime;
-    } else if (NuSpecialGetVisibilityFn(&LevHSpecial[1])) {
-        fakeanimframe[0] = NuAnimEndFrameOld(data0) + animation1->ltime;
-    } else {
-        fakeanimframe[0] = 0.0f;
+    for (i32 i = 0; i < 2; i++) {
+        animation[i] = NuSpecialGetInstAnim(&LevHSpecial[i]);
+        if (animation[i] != NULL)
+            data[i] = LevHSpecial[i].scene->instance_animation_data[animation[i]->anim_ix];
+    }
+    if (data[0] != NULL && data[1] != NULL) {
+        if (NuSpecialGetVisibilityFn(&LevHSpecial[0])) {
+            fakeanimframe[0] = animation[0]->ltime;
+        } else if (NuSpecialGetVisibilityFn(&LevHSpecial[1])) {
+            fakeanimframe[0] = NuAnimEndFrameOld(data[0]) + animation[1]->ltime;
+        } else {
+            fakeanimframe[0] = 0.0f;
+        }
     }
 }
 
@@ -1200,14 +1166,14 @@ void DeathStarEscapeB_AlwaysUpdate(WORLDINFO_s *) {
 }
 
 void DeathStarEscapeB_Draw(WORLDINFO_s *) {
-    NUMTX_ALIGNED16 matrix;
+    NUMTXVU0 matrix;
     if (LevGameObject[0] != NULL && *static_cast<u8 *>(deathstarescapeb_netpacket) == 0) {
-        matrix = LevGameObject[0]->joint_matrices[1];
-        NuSpecialDrawAt(&LevHSpecial[2], &matrix);
+        matrix.mtx = LevGameObject[0]->joint_matrices[1];
+        NuSpecialDrawAt(&LevHSpecial[2], &matrix.mtx);
     }
     if (LevGameObject[1] != NULL && *static_cast<u8 *>(deathstarescapeb_netpacket) == 0) {
-        matrix = LevGameObject[1]->joint_matrices[1];
-        NuSpecialDrawAt(&LevHSpecial[2], &matrix);
+        matrix.mtx = LevGameObject[1]->joint_matrices[1];
+        NuSpecialDrawAt(&LevHSpecial[2], &matrix.mtx);
     }
 }
 
@@ -1255,7 +1221,7 @@ void DeathStarEscapeC_Update(WORLDINFO_s *) {
 }
 
 void DeathStarEscapeD_Update(WORLDINFO_s *) {
-    NUVEC position = {0.0f, -5.5f, 0.0f};
+    NUVEC position = {0.0f, -5.5f};
     position.x = QRAND_FLOAT() * 4.0f + 32.5f;
     position.z = QRAND_FLOAT() * 4.0f + 12.5f;
     LevChatterSfx("Dianoga_Groan", &position);
@@ -1281,9 +1247,9 @@ i32 DeathStarShieldDown() {
         return 0;
 
     GIZMOBLOWUP_s *blowup = static_cast<GIZMOBLOWUP_s *>(LevGizmo[0]->object);
-    if (blowup->output_flags & 1)
+    if (blowup->output_blown_up)
         return 1;
-    if (static_cast<i8>(blowup->state_flags) < 0) {
+    if (blowup->state_activated) {
         if (Player[0] != NULL && (WORLD->current_level != DEATHSTARBATTLED_LDATA ||
                                   !ObjInNarrowSock(Player[0], WORLD->sock_sys, WORLD->level_idx))) {
             TORPEDOPACKET_s *packet = Player[0]->torpedo;
@@ -1307,28 +1273,25 @@ void DeathStarBattleDReset(WORLDINFO_s *) {
     memset(&trenchrun, 0, sizeof(trenchrun));
 }
 
+static const NUVEC trench_ship_offsets[3] = {{0.0f, 0.0f, 2.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, -2.0f}};
+
 void DeathStarBattleDUpdate(WORLDINFO_s *world) {
+    NUVECVU0 spawn;
+    NUVECVU0 offset;
     if (netclient == 0) {
         trenchrun.position.y = -10.5f;
         trenchrun.position.x = player->apiobj.collision_position.x;
         if (trenchrun.position.x < -500.0f) {
             trenchrun.position.y = trench_spawn_height - 10.5f;
-            i32 &midtro = *reinterpret_cast<i32 *>(&trenchrun.reserved_0x18[0]);
-            if (FreePlay == 0 && midtro == 0) {
-                if (trenchrun.objects[0] != NULL) {
-                    KillGameObject(trenchrun.objects[0], 4, 0);
-                    trenchrun.objects[0] = NULL;
-                }
-                if (trenchrun.objects[1] != NULL) {
-                    KillGameObject(trenchrun.objects[1], 4, 0);
-                    trenchrun.objects[1] = NULL;
-                }
-                if (trenchrun.objects[2] != NULL) {
-                    KillGameObject(trenchrun.objects[2], 4, 0);
-                    trenchrun.objects[2] = NULL;
+            if (FreePlay == 0 && trenchrun.midtro_played == 0) {
+                for (i32 i = 0; i < 3; ++i) {
+                    if (trenchrun.objects[i] != NULL) {
+                        KillGameObject(trenchrun.objects[i], 4, 0);
+                        trenchrun.objects[i] = NULL;
+                    }
                 }
                 NewCutScene(NULL, world->cutscene_sys, "deathstarbattle_midtro_ingame", 1);
-                midtro = 1;
+                trenchrun.midtro_played = 1;
             }
         }
 
@@ -1341,46 +1304,40 @@ void DeathStarBattleDUpdate(WORLDINFO_s *world) {
             trenchrun.position.z = upper;
 
         if (aicreature_sets_alive[0] == 0) {
-            f32 &timer = *reinterpret_cast<f32 *>(&trenchrun.reserved_0x18[4]);
-            timer -= FRAMETIME;
-            if (timer <= 0.0f) {
-                timer = 5.0f;
-#define SPAWN_TRENCH_SHIP(slot, model, ox, oy, oz)                                                                     \
-    do {                                                                                                               \
-        NUVEC_ALIGNED16 spawn;                                                                                         \
-        spawn.z = player->apiobj.collision_position.z;                                                                 \
-        spawn.x = player->apiobj.collision_position.x + trench_spawn_distance;                                         \
-        spawn.y = player->apiobj.collision_position.y + trench_spawn_height;                                           \
-        NUVEC_ALIGNED16 offset = {ox, oy, oz};                                                                         \
-        NuVecAdd(&spawn, &spawn, &offset);                                                                             \
-        GameObject_s *ship = AddDynamicCreature(model, &spawn, 0xc000, "TrenchBaddie", &player->ai.path_info, NULL, 0, \
-                                                NULL, NULL, 0, 1);                                                     \
-        if (ship != NULL) {                                                                                            \
-            ship->field_0xf04 |= 4;                                                                                    \
-            ship->field_0xeb4 = TrenchKilledCallback;                                                                  \
-            ship->move_override = TrenchMove;                                                                          \
-            ship->movement_spline_offset = offset;                                                                     \
-            trenchrun.objects[slot] = ship;                                                                            \
-        }                                                                                                              \
-    } while (0)
-                SPAWN_TRENCH_SHIP(0, id_TIEFIGHTER, 0.0f, 0.0f, 2.0f);
-                i32 model =
-                    *reinterpret_cast<i32 *>(&trenchrun.reserved_0x18[0]) != 0 ? id_TIEFIGHTER : id_TIEFIGHTERDARTH;
-                SPAWN_TRENCH_SHIP(1, model, 0.0f, 1.0f, 0.0f);
-                SPAWN_TRENCH_SHIP(2, id_TIEFIGHTER, 0.0f, 0.0f, -2.0f);
-#undef SPAWN_TRENCH_SHIP
+            trenchrun.spawn_timer -= FRAMETIME;
+            if (trenchrun.spawn_timer <= 0.0f) {
+                trenchrun.spawn_timer = 5.0f;
+                for (i32 i = 0; i < 3; ++i) {
+                    spawn.vec.x = player->apiobj.collision_position.x + trench_spawn_distance;
+                    spawn.vec.y = player->apiobj.collision_position.y + trench_spawn_height;
+                    spawn.vec.z = player->apiobj.collision_position.z;
+                    offset.vec.x = trench_ship_offsets[i].x;
+                    offset.vec.y = trench_ship_offsets[i].y;
+                    offset.vec.z = trench_ship_offsets[i].z;
+                    NuVecAdd(&spawn.vec, &spawn.vec, &offset.vec);
+                    const i16 model = i == 1 && trenchrun.midtro_played == 0 ? id_TIEFIGHTERDARTH : id_TIEFIGHTER;
+                    GameObject_s *ship = AddDynamicCreature(model, &spawn.vec, 0xc000, "TrenchBaddie",
+                                                            &player->ai.path_info, NULL, 0, NULL, NULL, 0, 1);
+                    if (ship != NULL) {
+                        ship->no_tractor_beam = 1;
+                        ship->field_0xeb4 = TrenchKilledCallback;
+                        ship->move_override = TrenchMove;
+                        trenchrun.objects[i] = ship;
+                        ship->movement_spline_offset = offset.vec;
+                    }
+                }
             }
         }
     }
 
-    volatile u8 *flags = reinterpret_cast<volatile u8 *>(LevFlag);
-    if (flags[4] != 0)
-        return;
-    if (NuSpecialGetVisibilityFn(&LevHSpecial[0])) {
-        PlaySfx("ffield", NuSpecialGetDrawPos(&LevHSpecial[0]));
-    } else {
-        PlaySfx("ffieldoff", NuSpecialGetDrawPos(&LevHSpecial[0]));
-        flags[4] = 1;
+    u8 *flags = reinterpret_cast<u8 *>(LevFlag);
+    if (flags[4] == 0) {
+        if (NuSpecialGetVisibilityFn(&LevHSpecial[0])) {
+            PlaySfx("ffield", NuSpecialGetDrawPos(&LevHSpecial[0]));
+        } else {
+            PlaySfx("ffieldoff", NuSpecialGetDrawPos(&LevHSpecial[0]));
+            flags[4] = 1;
+        }
     }
 }
 

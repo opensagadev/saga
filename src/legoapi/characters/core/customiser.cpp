@@ -24,6 +24,11 @@
 #include "nu2api/nufile/nufpar.h"
 #include "nu2api/nuplatform/nuplatform.h"
 #include <string.h>
+#include "nu2api/numath/nuvu0.h"
+
+CUSTOMISER *Game_Customiser = NULL;
+i32 Customiser_AccessoriesLoaded = 0;
+i32 CUSTOMISER_USEBIGSCENES = 1;
 
 DECOMP_ASSERT(sizeof(CUSTOMPIECERESOURCE) == 0x20, "CUSTOMPIECERESOURCE size");
 DECOMP_ASSERT(offsetof(CUSTOMPIECERESOURCE, texture_id) == 0x14, "Customiser texture offset");
@@ -42,28 +47,7 @@ static CUSTOMPIECECATEGORY CustomSetData[9] = {
     {"leg", 0, 5, {2, 0}, NULL},
 };
 
-// Retail partially inlines this lookup: the first five names stay in each
-// caller and the remaining tail is the out-of-line .part.0 (regparm name).
-#if defined(__i386__)
-#define CUSTOMISER_FIND_SET_PART_ATTR __attribute__((noinline, noclone, regparm(1)))
-#else
-#define CUSTOMISER_FIND_SET_PART_ATTR __attribute__((noinline, noclone))
-#endif
-static CUSTOMISER_FIND_SET_PART_ATTR i32 Customiser_FindSetFromNamePart(char *name)
-    __asm__("_ZL26Customiser_FindSetFromNamePc.part.0");
-static i32 Customiser_FindSetFromNamePart(char *name) {
-    if (NuStrICmp(name, "hands") == 0)
-        return 4;
-    if (NuStrICmp(name, "weapon") == 0)
-        return 2;
-    if (NuStrICmp(name, "underpants") == 0)
-        return 7;
-    if (NuStrICmp(name, "legs") == 0)
-        return 8;
-    return -1;
-}
-
-static inline __attribute__((always_inline)) i32 Customiser_FindSetFromName(char *name) {
+static i32 Customiser_FindSetFromName(char *name) {
     if (NuStrICmp(name, "hathair") == 0)
         return 0;
     if (NuStrICmp(name, "head") == 0)
@@ -74,7 +58,15 @@ static inline __attribute__((always_inline)) i32 Customiser_FindSetFromName(char
         return 6;
     if (NuStrICmp(name, "arms") == 0)
         return 3;
-    return Customiser_FindSetFromNamePart(name);
+    if (NuStrICmp(name, "hands") == 0)
+        return 4;
+    if (NuStrICmp(name, "weapon") == 0)
+        return 2;
+    if (NuStrICmp(name, "underpants") == 0)
+        return 7;
+    if (NuStrICmp(name, "legs") == 0)
+        return 8;
+    return -1;
 }
 
 static i32 Customiser_PieceAvailable_Default(CUSTOMPIECE *piece) {
@@ -90,7 +82,7 @@ void Customiser_SetAnimsToLoad(CUSTOMISER *customiser, i32 enabled) {
     }
 
     for (i32 character = 0; character < 2; ++character) {
-        CHARACTERANIM_s *animation = CDataList[customiser->character_ids[character]].animations;
+        ANIMLIST_s *animation = CDataList[customiser->character_ids[character]].animations;
         if (animation == NULL) {
             continue;
         }
@@ -105,8 +97,9 @@ void Customiser_SetAnimsToLoad(CUSTOMISER *customiser, i32 enabled) {
             if (animation_ids == NULL) {
                 continue;
             }
-            for (; *animation_ids != 0xffff; ++animation_ids) {
-                if (*animation_ids == static_cast<u16>(animation->animation_id)) {
+            for (u16 id = *animation_ids; id != 0xffff; id = *animation_ids) {
+                animation_ids++;
+                if (id == static_cast<u16>(animation->animation_id)) {
                     animation->flags &= ~0x8000u;
                     break;
                 }
@@ -155,44 +148,43 @@ i32 Customiser_NextPieceLeft(CUSTOMISER *customiser, i32 index, i32 count, i32 u
 }
 
 void Customiser_DrawAccessories(CUSTOMISER *customiser, GameObject_s *object, numtx_s *matrices) {
-    NUMTX_ALIGNED16 reflection;
-    NUMTX_ALIGNED16 matrix;
-    const i32 joint = object->apiobj.character_data->player_config->helmet_locator;
-    if (customiser != NULL && joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
-        const i32 side = object->id != customiser->character_ids[0];
-        i32 next_category = 0;
-        CUSTOMPIECERESOURCE *next_resource = Accessory[side];
-        do {
-            CUSTOMPIECERESOURCE *resource = next_resource++;
-            const i32 category = next_category++;
-            if (customiser->piece_counts[category] <= 0 || category == 2)
-                continue;
-            if (category == 0) {
-                const u16 *pieces = customiser->save[side].pieces;
-                if ((customiser->piece_sets[0][static_cast<u16>(pieces[0])].layer_flags & 0x20) != 0 ||
-                    (customiser->piece_sets[1][static_cast<u16>(pieces[1])].layer_flags & 1) != 0 ||
-                    object->field_0x108e != 0)
+    NUMTXVU0 matrix;
+    NUMTXVU0 reflection;
+    const i32 joint = object->apiobj.character_data->game_character->helmet_locator;
+    if (customiser != NULL) {
+        if (joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
+            const i32 side = object->id != customiser->character_ids[0];
+            i32 category = 0;
+            CUSTOMPIECERESOURCE *resource = Accessory[side];
+            do {
+                if (customiser->piece_counts[category] <= 0 || category == 2)
                     continue;
-            }
+                if (category == 0) {
+                    const u16 *pieces = customiser->save[side].pieces;
+                    if ((customiser->piece_sets[0][static_cast<u16>(pieces[0])].layer_flags & 0x20) != 0 ||
+                        (customiser->piece_sets[1][static_cast<u16>(pieces[1])].layer_flags & 1) != 0 ||
+                        object->field_0x108e != 0)
+                        continue;
+                }
 
-            nuhspecial_s *special = &resource->special;
-            if (!NuSpecialExistsFn(special))
-                continue;
+                nuhspecial_s *special = &resource->special;
+                if (!NuSpecialExistsFn(special))
+                    continue;
 
-            // Retail keeps both draw matrices on a 16-byte-aligned stack.
-
-            if (matrices != NULL)
-                matrix = matrices[joint];
-            else
-                matrix = object->joint_matrices[joint];
-            NuSpecialDrawAt(special, &matrix);
-            if (object->field_0x1088 != 0 && MatrixReflection(&matrix, object->field_0x1087, object->field_0x1020,
-                                                              WORLD->current_level->unknown_0cc, &reflection)) {
-                NuRndrStartReflectionRender(0);
-                NuSpecialDrawAt(special, &reflection);
-                NuRndrEndReflectionRender();
-            }
-        } while (next_category != 9);
+                if (matrices != NULL)
+                    matrix.mtx = matrices[joint];
+                else
+                    matrix.mtx = object->joint_matrices[joint];
+                NuSpecialDrawAt(special, &matrix.mtx);
+                if (object->field_0x1088 != 0 &&
+                    MatrixReflection(&matrix.mtx, object->field_0x1087, object->field_0x1020,
+                                     WORLD->current_level->unknown_0cc, &reflection.mtx)) {
+                    NuRndrStartReflectionRender(0);
+                    NuSpecialDrawAt(special, &reflection.mtx);
+                    NuRndrEndReflectionRender();
+                }
+            } while (++resource, ++category < 9);
+        }
     }
 }
 
@@ -302,7 +294,7 @@ void Customiser_LoadAccessories(CUSTOMISER *customiser, APICHARACTERMODELLIST_s 
 }
 
 void Customiser_AddPartAccessories(CUSTOMISER *customiser, GameObject_s *object, i32 animation, i32 mode, float scale) {
-    const i32 joint = object->apiobj.character_data->player_config->helmet_locator;
+    const i32 joint = object->apiobj.character_data->game_character->helmet_locator;
     if (customiser == NULL || joint == -1 || object->apiobj.character_model->points_of_interest[joint] == NULL)
         return;
 
@@ -430,7 +422,7 @@ void Customiser_LoadAll(CUSTOMISER *customiser, WORLDINFO_s *world) {
 
     Customiser_AccessoriesLoaded = 2;
     world->giz_buffer.addr = ALIGN(world->giz_buffer.addr, 4);
-    const auto allocate_category = [customiser, world](i32 category_index) {
+    for (i32 category_index = 0; category_index < 9; ++category_index) {
         const i32 piece_count = customiser->piece_counts[category_index];
         if (piece_count < 1) {
             world->customiser_resources[category_index] = NULL;
@@ -446,16 +438,7 @@ void Customiser_LoadAll(CUSTOMISER *customiser, WORLDINFO_s *world) {
                 world->giz_buffer.addr += bytes;
             }
         }
-    };
-    allocate_category(0);
-    allocate_category(1);
-    allocate_category(2);
-    allocate_category(3);
-    allocate_category(4);
-    allocate_category(5);
-    allocate_category(6);
-    allocate_category(7);
-    allocate_category(8);
+    }
 
     void *texture_pack = NULL;
     extern i32 CHARPAK;
@@ -481,6 +464,9 @@ void Customiser_LoadAll(CUSTOMISER *customiser, WORLDINFO_s *world) {
             CUSTOMPIECE *piece = &customiser->piece_sets[category_index][piece_index];
             char piece_name[0x80];
             char path[0x80];
+            char converted_path[0x80];
+            void *texture_data;
+            i32 texture_size;
             NuStrCpy(piece_name, piece->name);
             NuStrCpy(path, "chars\\weirdo\\");
             NuStrCat(path, customiser->categories[category_index]->name);
@@ -505,17 +491,15 @@ void Customiser_LoadAll(CUSTOMISER *customiser, WORLDINFO_s *world) {
                 continue;
             }
             PLATFORMS_SUPPORTED platform = NuPlatform::Get()->GetCurrentPlatform();
-            if ((platform != IOS_PLATFORM) && (platform != ANDROID_ATITC_PLATFORM)) {
-                NuStrCat(path, ".pnt");
+            if (platform != IOS_PLATFORM) {
+                if (platform != ANDROID_ATITC_PLATFORM)
+                    NuStrCat(path, ".pnt");
             }
 
             if (texture_pack != NULL) {
-                char converted_path[0x80];
                 reinterpret_cast<i32 (*)(char *, char *, i32)>(&NuFileExtConvert)(converted_path, path,
                                                                                    sizeof(converted_path));
                 i32 item = NuFilePakGetItem(texture_pack, converted_path);
-                void *texture_data;
-                i32 texture_size;
                 if (item != -1 && NuFilePakGetItemInfo(texture_pack, item, &texture_data, &texture_size) != 0) {
                     texture_data = NuPtrBlockFix(texture_data);
                     resource->texture_id = NuTexCreateNative(static_cast<NUNATIVETEX *>(texture_data), true);
@@ -583,8 +567,9 @@ void Customiser_SaveModelTextureIDs(CUSTOMISER *customiser, CHARACTERMODEL_s *mo
             continue;
         }
         nuhgobj_s *hierarchy = model->hierarchy;
+        const i32 material_count = hierarchy->material_count;
         for (i32 category = 0; category < 9; ++category) {
-            for (i32 material = 0; material < hierarchy->material_count; ++material) {
+            for (i32 material = 0; material < material_count; ++material) {
                 NUMTL *entry = hierarchy->materials[material];
                 if (entry->unknown_9a[0] == customiser->categories[category]->material_tag) {
                     customiser->model_texture_ids[character * 9 + category] = entry->tex_id;
@@ -666,72 +651,71 @@ CUSTOMISER *Customiser_Configure(char *filename, VARIPTR *buffer, VARIPTR *, i32
     memset(pieces, 0, sizeof(pieces));
     char *names = buffer->char_ptr;
     i32 count = 0;
-    while (NuFParGetLine(parser) != 0) {
+    while (count < 440 && NuFParGetLine(parser) != 0) {
         if (NuFParGetWord(parser) == 0)
             break;
         i32 category = Customiser_FindSetFromName(parser->word_buf);
         if (category != -1 && NuFParGetWord(parser) != 0) {
             categories[count] = category;
-            CUSTOMPIECE *piece = &pieces[count];
-            piece->name = names;
-            piece->field_0x10 = -1;
-            piece->collection_type = -1;
-            piece->availability_flags = 0;
-            piece->model_flags = 0;
-            piece->gameplay_flags = 0;
-            piece->weapon_model = -1;
-            piece->character_id = -1;
-            piece->icon_character_id = -1;
-            piece->unknown_indices_0a[0] = -1;
-            piece->unknown_indices_0a[1] = -1;
-            piece->unknown_indices_0a[2] = -1;
+            pieces[count].name = names;
+            pieces[count].field_0x10 = -1;
+            pieces[count].collection_type = -1;
+            pieces[count].availability_flags = 0;
+            pieces[count].model_flags = 0;
+            pieces[count].gameplay_flags = 0;
+            pieces[count].weapon_model = -1;
+            pieces[count].character_id = -1;
+            pieces[count].icon_character_id = -1;
+            pieces[count].unknown_indices_0a[0] = -1;
+            pieces[count].unknown_indices_0a[1] = -1;
+            pieces[count].unknown_indices_0a[2] = -1;
             NuStrCpy(names, parser->word_buf);
             names += NuStrLen(parser->word_buf) + 1;
             NuStrLen(parser->word_buf);
             if (CustomSetData[category].name == NULL && weapon_from_name != NULL)
-                piece->weapon_model = weapon_from_name(piece->name);
+                pieces[count].weapon_model = weapon_from_name(pieces[count].name);
             while (NuFParGetWord(parser) != 0) {
                 if (NuStrICmp(parser->word_buf, "from") == 0) {
                     if (NuFParGetWord(parser) != 0)
-                        piece->character_id = CharIDFromName(parser->word_buf);
+                        pieces[count].character_id = CharIDFromName(parser->word_buf);
                 } else if (NuStrICmp(parser->word_buf, "icon_from") == 0) {
                     if (NuFParGetWord(parser) != 0)
-                        piece->icon_character_id = CharIDFromName(parser->word_buf);
+                        pieces[count].icon_character_id = CharIDFromName(parser->word_buf);
                 } else if (NuStrICmp(parser->word_buf, "from_variant") == 0) {
                     if (NuFParGetWord(parser) != 0)
-                        piece->collection_type = CharVariant_Find(parser->word_buf);
+                        pieces[count].collection_type = CharVariant_Find(parser->word_buf);
                 } else if (NuStrICmp(parser->word_buf, "no_hat") == 0) {
-                    piece->availability_flags |= 1;
+                    pieces[count].availability_flags |= 1;
                 } else if (NuStrICmp(parser->word_buf, "hat_off") == 0) {
-                    piece->availability_flags |= 0x20;
+                    pieces[count].availability_flags |= 0x20;
                 } else if (NuStrICmp(parser->word_buf, "cape_off") == 0) {
-                    piece->availability_flags |= 0x40;
+                    pieces[count].availability_flags |= 0x40;
                 } else if (NuStrICmp(parser->word_buf, "helmet") == 0) {
-                    piece->availability_flags |= 2;
+                    pieces[count].availability_flags |= 2;
                 } else if (NuStrICmp(parser->word_buf, "big_head") == 0) {
-                    piece->availability_flags |= 4;
+                    pieces[count].availability_flags |= 4;
                 } else if (NuStrICmp(parser->word_buf, "big_hat") == 0) {
-                    piece->availability_flags |= 8;
+                    pieces[count].availability_flags |= 8;
                 } else if (NuStrICmp(parser->word_buf, "not_demo") == 0) {
-                    piece->availability_flags |= 0x10;
+                    pieces[count].availability_flags |= 0x10;
                 } else if (NuStrICmp(parser->word_buf, "100_percent") == 0) {
                     if (NuFParGetWord(parser) != 0) {
                         i32 side = NuAToI(parser->word_buf);
                         if (side == 1)
-                            piece->availability_flags |= 0x80;
+                            pieces[count].availability_flags |= 0x80;
                         else if (side == 2)
-                            piece->availability_flags |= 0x100;
+                            pieces[count].availability_flags |= 0x100;
                     }
                 } else if (NuStrICmp(parser->word_buf, "default") == 0) {
                     if (NuFParGetWord(parser) != 0) {
                         i32 side = NuAToI(parser->word_buf);
                         if (side == 1)
-                            piece->availability_flags |= 0x200;
+                            pieces[count].availability_flags |= 0x200;
                         else if (side == 2)
-                            piece->availability_flags |= 0x400;
+                            pieces[count].availability_flags |= 0x400;
                     }
                 } else if (configure_piece != NULL) {
-                    configure_piece(piece, parser);
+                    configure_piece(&pieces[count], parser);
                 }
             }
             ++count;
@@ -764,8 +748,6 @@ CUSTOMISER *Customiser_Configure(char *filename, VARIPTR *buffer, VARIPTR *, i32
                 }
             }
         }
-        if (count >= 440)
-            break;
     }
     NuFParDestroy(parser);
     if (count == 0)
@@ -853,22 +835,17 @@ CUSTOMPIECE *Customiser_FindPieceByName(CUSTOMISER *customiser, char *name, i32 
 i32 Customiser_GetIcon(CUSTOMISER *customiser, CUSTOMISESAVE_s *save, i32) {
     CUSTOMPIECE *first = &customiser->piece_sets[0][static_cast<u16>(save[0].pieces[0])];
     CUSTOMPIECE *second = &customiser->piece_sets[1][static_cast<u16>(save[0].pieces[1])];
-    i32 id;
-    if (first->layer_flags & 0x20)
-        goto second_piece;
-    if (second->layer_flags & 1)
-        goto second_piece;
-    id = first->icon_character_id;
-    if (id != -1)
-        goto resolved_icon;
-    id = first->character_id;
-    if (id != -1)
-        goto resolved_icon;
-second_piece:
-    id = second->icon_character_id;
-    if (id == -1)
-        id = second->character_id;
-resolved_icon:
+    i32 id = -1;
+    if (!(first->layer_flags & 0x20) && !(second->layer_flags & 1)) {
+        id = first->icon_character_id;
+        if (id == -1)
+            id = first->character_id;
+    }
+    if (id == -1) {
+        id = second->icon_character_id;
+        if (id == -1)
+            id = second->character_id;
+    }
     if (id != -1)
         return CDataList[id].field20_0x42;
     return LEGOOBJ_ICON_WEIRDO;

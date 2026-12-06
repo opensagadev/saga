@@ -20,6 +20,15 @@ extern "C" {
 // Fixed-width types for convenience.
 #include "nu2api/nucore/fixed_width.h"
 
+#ifdef __ANDROID__
+// The original engine's common header pulled in the socket headers on Android;
+// <netinet/in.h> defines static in6addr_any/in6addr_loopback constants that
+// every unoptimised unit emits.
+#include <netinet/in.h>
+#endif
+
+#include "nu2api/nucore/nuclz.h"
+
 // This is a bit of a hack. It allows us to represent parameters representing
 // sizes in a way that's a bit more future-proof while retaining compatibility
 // with mangled symbol names, signedness, and width in the NDK-based build. Why
@@ -46,6 +55,11 @@ static_assert(sizeof(f64) == 8, "f64 is not 8 bytes");
 #define CLAMP(value, min, max) MIN(MAX((value), (min)), (max))
 
 #define ALIGN(value, alignment) (((value) + alignment - 1) & -alignment)
+
+// Buffers that the original engine aligned to a 128-byte cache line (the
+// console DMA granularity). Only the few buffers that are 128-byte aligned in
+// the original binary use it.
+#define CACHELINE_ALIGNED __attribute__((aligned(128)))
 
 #define SIZEOF_BITS(type) ((i32)(sizeof(type) * 8))
 

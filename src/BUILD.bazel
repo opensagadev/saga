@@ -4,6 +4,7 @@ load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:objc_library.bzl", "objc_library")
 load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+load("//bazel:original_link_order.bzl", "ORIGINAL_LINK_ORDER")
 load("//bazel:saga_components.bzl", "saga_component_libraries")
 load(
     "//scripts/checks:linters.bzl",
@@ -37,7 +38,6 @@ _ENGINE_DIRS = [
 
 _ENGINE_ROOT_SRCS = [
     "main.cpp",
-    "globals.cpp",
 ]
 
 _ENGINE_SRCS = _ENGINE_ROOT_SRCS + glob(
@@ -136,6 +136,7 @@ _TARGET_COMPONENTS = saga_component_libraries(
     defines = ["ANDROID"],
     engine_dirs = _ENGINE_DIRS,
     headers = _PUBLIC_HEADERS,
+    link_order = ORIGINAL_LINK_ORDER,
     name_prefix = "saga_target",
     root_sources = _ENGINE_ROOT_SRCS,
     sources = _ENGINE_SRCS,
@@ -143,10 +144,60 @@ _TARGET_COMPONENTS = saga_component_libraries(
     textual_headers = _TEXTUAL_HEADERS,
     deps = [
         "@libogg//:ogg",
-        "@libsquish//:squish",
+        "@libsquish//:squish_headers",
         "@libvorbis//:vorbis",
         "@libvorbis//:vorbisfile",
     ],
+)
+
+# The original compiles libsquish among its own sources: its objects link
+# right after nu2api_nucore_misc.cpp (see //bazel:original_link_order.bzl).
+cc_library(
+    name = "saga_target_squish",
+    srcs = [
+        "@libsquish//:alpha.cpp",
+        "@libsquish//:clusterfit.cpp",
+        "@libsquish//:colourblock.cpp",
+        "@libsquish//:colourfit.cpp",
+        "@libsquish//:colourset.cpp",
+        "@libsquish//:maths.cpp",
+        "@libsquish//:rangefit.cpp",
+        "@libsquish//:singlecolourfit.cpp",
+        "@libsquish//:squish.cpp",
+    ],
+    copts = [
+        "-include",
+        "climits",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+    ],
+    features = [
+        "-ndk_system_stl",
+        "ndk_gnu_stl",
+    ],
+    alwayslink = True,
+    linkstatic = True,
+    target_compatible_with = ["@platforms//os:android"],
+    deps = ["@libsquish//:squish_headers"],
+)
+
+# libvorbis likewise links among the original's own objects, after rope.cpp.
+alias(
+    name = "saga_target_vorbis",
+    actual = "@libvorbis//:vorbis_retail",
+    target_compatible_with = ["@platforms//os:android"],
+)
+
+# The original links crtbegin_so.o in the middle of its objects and no
+# crtend_so.o (see //bazel:original_link_order.bzl), so the link passes
+# -nostartfiles and places crtbegin_so.o itself.
+cc_library(
+    name = "saga_target_crtbegin",
+    srcs = ["@android_ndk_r8e//:ndk/platforms/android-9/arch-x86/usr/lib/crtbegin_so.o"],
+    alwayslink = True,
+    linkstatic = True,
+    target_compatible_with = ["@platforms//os:android"],
 )
 
 cc_library(
@@ -162,10 +213,18 @@ clang_tidy_android_check(
     target_compatible_with = ["@platforms//os:android"],
 )
 
+# The original was linked by gold with -fPIC handed to the linker (gold
+# reads it as -f PIC: DT_AUXILIARY "PIC") and without the NDK driver's
+# --eh-frame-hdr, -z relro and -z now; android_gold_link.specs drops those.
 cc_binary(
     name = "libTTapp.so",
+    additional_linker_inputs = ["//bazel:android_gold_link.specs"],
     linkopts = [
         "-Wl,--no-undefined",
+        "-nostartfiles",
+        "-fuse-ld=gold",
+        "-specs=$(location //bazel:android_gold_link.specs)",
+        "-Wl,-fPIC",
         "-llog",
         "-landroid",
         "-lOpenSLES",

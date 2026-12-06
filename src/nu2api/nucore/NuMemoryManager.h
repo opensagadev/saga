@@ -36,10 +36,15 @@ class NuMemoryManager {
 
     class IErrorHandler {
       public:
-        virtual void HandleError(NuMemoryManager *manager, ErrorCode code, const char *msg);
-        virtual i32 OpenDump(NuMemoryManager *manager, const char *filename, u32 &id);
-        virtual void CloseDump(NuMemoryManager *manager, u32 id);
-        virtual void Dump(NuMemoryManager *manager, u32 id, const char *msg);
+        virtual void HandleError(NuMemoryManager *manager, ErrorCode code, const char *msg) {
+        }
+        virtual i32 OpenDump(NuMemoryManager *manager, const char *filename, u32 &id) {
+            return 0;
+        }
+        virtual void CloseDump(NuMemoryManager *manager, u32 id) {
+        }
+        virtual void Dump(NuMemoryManager *manager, u32 id, const char *msg) {
+        }
     };
 
     class IEventHandler {
@@ -255,7 +260,7 @@ class NuMemoryManager {
     void ____WE_HAVE_RUN_OUT_OF_MEMORY_____(u32 size, const char *name);
     void SetZombie();
 
-    inline void MergeBlocks(Header *left, Header *right, const char *caller);
+    inline void MergeBlocks(Header *left, Header *right);
 
     void ReleaseUnreferencedPages();
 

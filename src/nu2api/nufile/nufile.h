@@ -15,6 +15,7 @@ typedef struct nufile_info_s {
     i8 month;
     u8 unknown_15;
     i16 year;
+    u8 unknown_18[0x100]; // size from aieditor_Save's stack frame
 } NUFILE_INFO;
 
 typedef enum nufilemode_e {
@@ -322,6 +323,7 @@ extern "C" {
 #endif
     extern char g_datfileMode;
     extern i32 NuFile_SwapEndianOnWrite;
+    extern NUFILE_DEVICE host_device;
     extern NUFILE_DEVICE *default_device;
 
     i32 DEV_FormatName(NUFILE_DEVICE *device, char *formatted_name, char *path, i32 buf_size);
@@ -368,6 +370,9 @@ extern "C" {
     NUFILE NuFileOpenDir(char *path);
     i32 NuFileReadDir(NUFILE file, void *entry);
     void NuFileCloseDir(NUFILE file);
+    i32 NuSysDirOpen(void);
+    i32 NuSysDirClose(i32 index);
+    i32 NuSysDirRead(void);
     f32 NuFileReadFloat(NUFILE file);
     i32 NuFileReadInt(NUFILE file);
     i16 NuFileReadShort(NUFILE file);

@@ -63,6 +63,39 @@
 #include "legoapi/characters/motion/chris.h"
 #include "legoapi/world/levels/episodeI.h"
 #include "legoapi/ai/core/aisysall.h"
+#include "nu2api/numath/nuvu0.h"
+
+PODRACENETPACKET_s *podrace_netpacket = NULL;
+extern "C" {
+i32 podrace_section = 0;
+}
+i32 Lap = 0;
+extern "C" {
+f32 PodCamDist = 0.0f;
+SNIPER_s PodRace_snipers[10];
+i32 PodRace_nsnipers = 0;
+i32 max_nsnipers = 0;
+}
+CLIENTMINES_s client_mines = {};
+i32 pod_mines_bitfield[2] = {0};
+i32 clients_mines_bitfield[2] = {0};
+MINESYS_s minesys;
+i32 mine_count = 0;
+i32 do_mine;
+PODSPRINT_s podsprint;
+PODSPRINTNETPACKET_s *podsprint_netpacket = NULL;
+float sebulba_fallback_speed_mul;
+RETAKEGNETPACKET_s *retakeg_netpacket = NULL;
+float sockstep = 10.0f;
+float gungan_a_time_Normal = 0.5f;
+float gungan_a_time_LowEnd = 0.75f;
+extern "C" {
+float PodRace_sniper_fire_time = 0.25f;
+float PodRace_sniper_fire_range_time = 2.0f;
+float PodRace_sniper_fire_radius = 2.5f;
+float PodRace_sniper_start_fire_radius = 90.0f;
+}
+
 extern struct LEVFLAGBYTES_s LevFlag;
 
 extern "C" {
@@ -74,34 +107,29 @@ extern "C" {
 void ResetPodStuff(void); // below
 // PodSprintA_Update boulder-seek state.
 extern "C" {
-    float boulder_offset_y = 0.0f;
-    float boulder_offset_y_seek = 15.0f;
-    float PODRACE_SPLINEINC = 0.001f;
-    float sebulba_goal_ahead_vals[4] = {100.0f, 75.0f, 50.0f, 25.0f};
-    float sebulba_fallback_lerpf = 5.0f;
-    float sebulba_fallback_dist = 150.0f;
-    float sebulba_catchup_lerpf = 5.0f;
-    float sebulba_catchup_speed_mul = 1.5f;
-    float sebulba_catchup_dist = -3.0f;
-    float sebulba_goal_ahead = 10.0f;
-    float sebulba_fallback_speed_mul;
-
-    float min_speed_mul = 0.5f;
-    float max_speed_mul = 1.3f;
-    float test_seek_rate = 0.01f;
-    float test_factor = 10.0f;
-    float sebulba_lerpf = 0.5f;
-    float sockstep = 10.0f;
-    float dthrow_time = 1.0f;
     float throw_time = 2.0f;
-    i32 do_mine;
+    float dthrow_time = 1.0f;
+    f32 last_packet_frametime = 0.1f;
+    float sebulba_lerpf = 0.5f;
+    float test_factor = 10.0f;
+    float test_seek_rate = 0.01f;
+    float max_speed_mul = 1.3f;
+    float min_speed_mul = 0.5f;
+
+    float boulder_offset_y = 1.0f;
+    float boulder_offset_y_seek = 15.0f;
+    float sebulba_goal_ahead = 10.0f;
+    float sebulba_catchup_dist = -3.0f;
+    float sebulba_catchup_speed_mul = 1.5f;
+    float sebulba_catchup_lerpf = 5.0f;
+    float sebulba_fallback_dist = 150.0f;
+    float sebulba_fallback_lerpf = 5.0f;
+    float sebulba_goal_ahead_vals[4] = {100.0f, 75.0f, 50.0f, 25.0f};
 }
 extern f32 CurrentSpeed;
 void UpdatePodRaceLapDisplay(float); // defined below
 
-// Every caller passes mode 0, so retail keeps only this constprop clone.
-static __attribute__((noinline, noclone)) void RacePodAlign(racepod_s *pod, _vuv_s *direction, float amount)
-    __asm__("_ZL12RacePodAlignP9racepod_sP6_vuv_sfi.constprop.39");
+static void RacePodAlign(racepod_s *pod, _vuv_s *direction, float blend, i32 mode);
 
 // --- File-local state --------------------------------------------------------
 //
@@ -116,7 +144,7 @@ static float podhurryalpha;         // _ZL13podhurryalpha
 static float podstartracealpha;     // _ZL17podstartracealpha
 static const float mine_generate_d_sock_along[] = {0.0f, 1.5f, 0.75f, 1.5f};
 static i32 podhurry_i;                // _ZL10podhurry_i
-static NUVEC pod_old_pos[2] __used__; // _ZL11pod_old_pos (0x18 bytes of .bss)
+static NUVEC pod_old_pos[2]; // _ZL11pod_old_pos (0x18 bytes of .bss)
 
 // Mushroom-collapse cutscene state (initial values from the .data image;
 // mushroom_time_* are also mutated by Action_MushroomCollapse).
@@ -126,10 +154,10 @@ static i32 mushroom_nattempts_per_increment;               // _ZL32mushroom_natt
 static i32 mushroom_n_attempts;                            // _ZL19mushroom_n_attempts
 static float mushroom_countdown = 15.0f;                   // _ZL18mushroom_countdown
 static float mushroom_time_available = 15.0f;              // _ZL23mushroom_time_available
-static float mushroom_time_increment __used__ = 1.0f;      // _ZL23mushroom_time_increment
-static float mushroom_max_time_available __used__ = 15.0f; // _ZL27mushroom_max_time_available
-static float mushroom0_along __used__ = 65.0f;             // _ZL15mushroom0_along
-static float mushroom2_along __used__ = 85.0f;             // _ZL15mushroom2_along
+static float mushroom_time_increment = 1.0f;      // _ZL23mushroom_time_increment
+static float mushroom_max_time_available = 15.0f; // _ZL27mushroom_max_time_available
+static float mushroom0_along = 65.0f;             // _ZL15mushroom0_along
+static float mushroom2_along = 85.0f;             // _ZL15mushroom2_along
 
 // Retake-G guard counters (net-shared through retakeg_netpacket).
 static GIZAIMESSAGE_s *RetakeG_TotalGuards_msg;    // _ZL23RetakeG_TotalGuards_msg
@@ -145,8 +173,8 @@ static GameObject_s *Maul_obj;             // _ZL8Maul_obj
 static struct {
     undefined pad_0x00[2];
     i16 count;         // 0x02 number of origin/target locator pairs
-    void *origins[32]; // 0x04 AIPathFindLocator("origin_N")
-    void *targets[32]; // 0x84 AIPathFindLocator("target_N")
+    AILOCATOR_s *origins[32]; // 0x04 AIPathFindLocator("origin_N")
+    AILOCATOR_s *targets[32]; // 0x84 AIPathFindLocator("target_N")
     float spawn_timer; // 0x104
     i16 model_index;   // 0x108
     i16 pad_0x10a;
@@ -155,47 +183,13 @@ static struct {
 
 // Sniper turrets (shared by PodRace C and PodSprint A)
 
-static __used__ void PodRaceSnipersUpdate(void);
-static __used__ void PodRaceSnipersReset(void);
+static void PodRaceSnipersUpdate(void);
+static void PodRaceSnipersReset(void);
 
-#if defined(__i386__)
-#define PODSPRINT_AISPLINE_BODY_ATTR __attribute__((noinline, regparm(1)))
-#else
-#define PODSPRINT_AISPLINE_BODY_ATTR __attribute__((noinline))
-#endif
-static PODSPRINT_AISPLINE_BODY_ATTR void PodSprint_InitAISplineBody(PODSPRINT_AISPLINE_s *ai) __asm__(
-    "_ZL22PodSprint_InitAISplineP11WORLDINFO_sP20PODSPRINT_AISPLINE_sPc.part.0");
+static void PodSprint_InitAISpline(WORLDINFO_s *world, PODSPRINT_AISPLINE_s *ai, char *name);
+static void UpdatePacemakerDisplay(WORLDINFO_s *world);
 
-static inline void PodSprint_InitAISpline(WORLDINFO_s *world, PODSPRINT_AISPLINE_s *ai, char *name) {
-    memset(ai, 0, sizeof(*ai));
-    ai->spline = NuSplineFind(world->current_gscn, name);
-    if (ai->spline != NULL && podsprint.finish_line != NULL && podsprint.halfway != NULL) {
-        PodSprint_InitAISplineBody(ai);
-    }
-}
-
-// UpdatePacemakerDisplay is inlined into its callers apart from the message
-// update, which retail keeps as the split-out body of the IPA-SRA clone (it
-// only needs &world->lev_objs).
-static __attribute__((noinline, noclone)) void UpdatePacemakerDisplayBody(LEVEL_OBJECT_RUNTIME_s **lev_objs) __asm__(
-    "_ZL22UpdatePacemakerDisplayP11WORLDINFO_s.isra.7.part.8");
-
-static inline void UpdatePacemakerDisplay(WORLDINFO_s *world) {
-    if (pod_pacemaker != NULL) {
-        if (FadeSys.fade == 0.0f && pause_rndr_on == 0) {
-            pod_pacemaker_alpha += FRAMETIME + FRAMETIME;
-            if (pod_pacemaker_alpha > 1.0f)
-                pod_pacemaker_alpha = 1.0f;
-            if (NuFmod(GameTimer.time_elapsed_mod_seconds, 0.2f) < 0.1f) {
-                UpdatePacemakerDisplayBody(&world->lev_objs);
-            }
-        } else {
-            pod_pacemaker_alpha = 0.0f;
-        }
-    }
-}
-
-static __used__ void UpdatePodRaceMines(void);
+static void UpdatePodRaceMines(void);
 
 // Pod race core (A/B/C laps)
 
@@ -221,20 +215,7 @@ static void InitPodRaceMines() {
     }
 }
 
-// Original TU near 0x175830.
-void SetPodMergeAnims(ANIMPACKET_s *packet, i32 index) {
-    ANIMPACKET_s *a = packet;
-    i16 frame = (pod_roll[index] < 0.0f) ? 0x26 : 0x4f;
-    a->field_0x3a = 1;
-    a->frame = frame;
-    float m = pod_animtime[index];
-    a->time = m;
-    a->time_secondary = m;
-    a->field_0x44 = fabsf(pod_roll[index]);
-}
-
-// This alignment affects PodRaceAUpdate codegen even though the linked address is 32-byte aligned.
-static i32 PodRaceKey[8] __attribute__((aligned(16))) = {-1, -1, -1, -1, -1, -1, -1, -1};
+static i32 PodRaceKey[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
 
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 
@@ -242,16 +223,13 @@ DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 // Sniper turrets (shared by PodRace C and PodSprint A)
 // ===========================================================================
 
-static __used__ void PodRaceSnipersUpdate(void) {
+static void PodRaceSnipersUpdate(void) {
     NUVEC direction;
     static i32 player_ix;
     i32 bolttype = (WORLD->current_level == PODSPRINTA_LDATA) ? 0x29 : 0x28;
     BOLTTYPE_s *type = BoltType_FindByID(bolttype, WORLD);
-    i32 n = PodRace_nsnipers;
-    if (n <= 0 || max_nsnipers <= 0)
-        return;
     SNIPER_s *s = PodRace_snipers;
-    for (i32 i = 0; i < n && i < max_nsnipers; i++, s++) {
+    for (i32 i = 0; i < PodRace_nsnipers && i < max_nsnipers; i++, s++) {
         i32 in_range = 0;
         for (i32 j = 0; j < 2; ++j) {
             GameObject_s *target = Player[j];
@@ -281,7 +259,8 @@ static __used__ void PodRaceSnipersUpdate(void) {
                     }
                     if (player_ix == 0)
                         target = player;
-                    if (target == NULL || type == NULL)
+                    // ORIG_BUG: the bolt type lookup is not null-checked.
+                    if (target == NULL)
                         continue;
                     CalculateInterceptVector(&s->prev, &target->apiobj.collision_position, &target->apiobj.velocity,
                                              type->field_10, &aim, NULL);
@@ -301,17 +280,16 @@ static __used__ void PodRaceSnipersUpdate(void) {
                 temp_yrot = NuAtan2D(direction.x, direction.z);
                 temp_xrot = NuAtan2D(-direction.y, distance);
                 // Retail uses an aligned matrix local in its realigned stack frame.
-                NUMTX_ALIGNED16 mtx;
-                NuMtxSetRotationX(&mtx, (u16)temp_xrot);
-                NuMtxRotateY(&mtx, (u16)temp_yrot);
-                Bolt_Add(NULL, &PodRace_snipers[i].prev, &mtx, bolttype, 0);
+                NUMTXVU0 mtx;
+                NuMtxSetRotationX(&mtx.mtx, (u16)temp_xrot);
+                NuMtxRotateY(&mtx.mtx, (u16)temp_yrot);
+                Bolt_Add(NULL, &PodRace_snipers[i].prev, &mtx.mtx, bolttype, 0);
             }
-            n = PodRace_nsnipers;
         }
     }
 }
 
-static __used__ void PodRaceSnipersReset(void) {
+static void PodRaceSnipersReset(void) {
     max_nsnipers = (g_lowEndLevelBehaviour != 0) ? 2 : 5;
     PodRace_nsnipers = 0;
     if (Lap != 0) {
@@ -359,10 +337,10 @@ static void *CreatePodRaceMine(nuvec_s *pos) {
     }
 
     i32 slot = 0;
-    while (slot < 64 && mines->mines[slot].active != 0)
-        slot++;
-    if (slot == 64)
-        return NULL;
+    while (mines->mines[slot].active != 0) {
+        if (++slot == 64)
+            return NULL;
+    }
 
     MINEENTRY_s *entry = &mines->mines[slot];
     entry->pos = mine_pos;
@@ -388,7 +366,11 @@ void Mine_Kill(PART_s *part, i32) {
         AddFiniteShotPART(minesys.mine_part, &part->position, 1);
 }
 
-static PODSPRINT_AISPLINE_BODY_ATTR void PodSprint_InitAISplineBody(PODSPRINT_AISPLINE_s *ai) {
+static void PodSprint_InitAISpline(WORLDINFO_s *world, PODSPRINT_AISPLINE_s *ai, char *name) {
+    memset(ai, 0, sizeof(*ai));
+    ai->spline = NuSplineFind(world->current_gscn, name);
+    if (ai->spline == NULL || podsprint.finish_line == NULL || podsprint.halfway == NULL)
+        return;
     i32 count = 0;
     for (i32 i = 0; i < (i32)(i16)ai->spline->length - 1; i++) {
         if (count > 5)
@@ -404,7 +386,18 @@ static PODSPRINT_AISPLINE_BODY_ATTR void PodSprint_InitAISplineBody(PODSPRINT_AI
         ai->vals[5] = ai->spline->length;
 }
 
-static void UpdatePacemakerDisplayBody(LEVEL_OBJECT_RUNTIME_s **lev_objs) {
+static void UpdatePacemakerDisplay(WORLDINFO_s *world) {
+    if (pod_pacemaker == NULL)
+        return;
+    if (FadeSys.fade != 0.0f || pause_rndr_on != 0) {
+        pod_pacemaker_alpha = 0.0f;
+        return;
+    }
+    pod_pacemaker_alpha += FRAMETIME + FRAMETIME;
+    if (pod_pacemaker_alpha > 1.0f)
+        pod_pacemaker_alpha = 1.0f;
+    if (!(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.2f) < 0.1f))
+        return;
     GameObject_s *pacemaker = pod_pacemaker;
     float v[3];
     v[0] = pacemaker->apiobj.field_0x190;
@@ -415,17 +408,14 @@ static void UpdatePacemakerDisplayBody(LEVEL_OBJECT_RUNTIME_s **lev_objs) {
     if (msg != NULL) {
         msg->alpha = (u8)(128.0f * NU_SIN_LUT(16384.0f * pod_pacemaker_alpha));
         msg->icon = 0x134;
-        PACEMAKERDATA_s *data = (PACEMAKERDATA_s *)*lev_objs;
-        if (data->enabled != 0) {
-            msg->color1 = data->color1;
-            msg->color2 = data->color2;
-            msg->color3 = data->color3;
+        if (world->lev_objs[0x134].active != 0) {
+            msg->special = world->lev_objs[0x134].special;
         }
     }
 }
 
-static void RacePodAlign(racepod_s *pod, _vuv_s *direction, float blend) {
-    NUVEC local __attribute__((aligned(16)));
+static void RacePodAlign(racepod_s *pod, _vuv_s *direction, float blend, i32 mode) {
+    NUVEC local;
     NuVecInvMtxRotate(&local, (NUVEC *)direction, &pod->matrix);
     i32 yaw = (i16)NuAtan2D(local.x, local.z);
     pod->yaw = yaw;
@@ -434,12 +424,16 @@ static void RacePodAlign(racepod_s *pod, _vuv_s *direction, float blend) {
     pod->pitch = pitch;
     NuMtxPreRotateY(&pod->matrix, yaw);
     NuMtxPreRotateX(&pod->matrix, -pitch);
+    if (mode != 0) {
+        NuMtxPreRotateZ(&pod->matrix, 512);
+        return;
+    }
 
     i32 direction_yaw = (i16)NuAtan2D(direction->x, direction->z);
-    NUVEC rotated_direction __attribute__((aligned(16)));
+    NUVEC rotated_direction;
     NuVecRotateY(&rotated_direction, (NUVEC *)direction, -direction_yaw);
     i32 direction_pitch = (i16)NuAtan2D(rotated_direction.y, rotated_direction.z);
-    _vuv_s axis __attribute__((aligned(16))) = {1.0f, 0.0f, 0.0f, 0.0f};
+    _vuv_s axis = {1.0f, 0.0f, 0.0f, 0.0f};
     NuVecRotateZ((NUVEC *)&axis, (NUVEC *)&axis, (i16)(i32)pod->previous_position.w + 0x4000);
     NuVecRotateX((NUVEC *)&axis, (NUVEC *)&axis, -direction_pitch);
     NuVecRotateY((NUVEC *)&axis, (NUVEC *)&axis, direction_yaw);
@@ -462,12 +456,22 @@ static void RacePodAlign(racepod_s *pod, _vuv_s *direction, float blend) {
     NuMtxPreRotateZ(&pod->matrix, angle);
 }
 
+static void ExplodePodRaceMine(NUVEC *pos, GameObject_s *obj) {
+    if (minesys.mine_debris != -1)
+        AddGameDebris(WORLD->debris_sys, minesys.mine_debris, pos);
+    if (minesys.mine_part != -1)
+        AddFiniteShotPART(minesys.mine_part, pos, 1);
+    GameCam_HitJudder();
+    GameCam_NewShake(NULL, 0.75f, 1.0f, 1.0f);
+    PlaySfx("Explode1", &obj->apiobj.collision_position);
+}
+
 // Mine update — mirrors _ZL18UpdatePodRaceMinesv. Host: mines behind the
 // camera despawn, mines touched by a vehicle explode (players die instead).
 // Client: present, unacknowledged mines report every overlapping vehicle.
-static __used__ void UpdatePodRaceMines(void) {
+static void UpdatePodRaceMines(void) {
     GameObject_s *minesarr[64];
-    NUVEC_ALIGNED16 delta;
+    NUVEC delta;
     i32 minecount = 0;
 
     // The shared pool contains 64 canonical GameObject records.
@@ -526,13 +530,7 @@ static __used__ void UpdatePodRaceMines(void) {
                     continue;
                 }
 
-                if (mines->mine_debris != -1)
-                    AddGameDebris(WORLD->debris_sys, mines->mine_debris, &entry->pos);
-                if (mines->mine_part != -1)
-                    AddFiniteShotPART(mines->mine_part, &entry->pos, 1);
-                GameCam_HitJudder();
-                GameCam_NewShake(NULL, 0.75f, 1.0f, 1.0f);
-                PlaySfx("Explode1", &obj->apiobj.collision_position);
+                ExplodePodRaceMine(&entry->pos, obj);
                 PodLoseSpeed(obj, 1, 1);
 
                 i32 slot = (i32)(entry - &mines->mines[0]);
@@ -565,14 +563,7 @@ static __used__ void UpdatePodRaceMines(void) {
             float rr = obj->apiobj.field_0x1dc + radius;
             if (!(rr * rr > delta.x * delta.x + delta.z * delta.z))
                 continue;
-            NUVEC *pos = &client_mines.positions[idx];
-            if (mines->mine_debris != -1)
-                AddGameDebris(WORLD->debris_sys, mines->mine_debris, pos);
-            if (mines->mine_part != -1)
-                AddFiniteShotPART(mines->mine_part, pos, 1);
-            GameCam_HitJudder();
-            GameCam_NewShake(NULL, 0.75f, 1.0f, 1.0f);
-            PlaySfx("Explode1", &obj->apiobj.collision_position);
+            ExplodePodRaceMine(&client_mines.positions[idx], obj);
             client_mines.exploded_words[0] |= mask;
             client_mines.exploded_words[1] |= high_mask;
         }
@@ -652,34 +643,31 @@ void GunganA_Update(WORLDINFO_s *world) {
         // Normal limits: four neutrals and fourteen enemies; low-end: three/six.
         i32 nh = (g_lowEndLevelBehaviour == 0) ? 14 : 6;
         i32 nb = (g_lowEndLevelBehaviour == 0) ? 4 : 3;
-        GameObject_s *obj;
+        GameObject_s *obj = NULL;
         if (nb > active_neutral_count) {
             i32 nv = (gungan_a.model_index + 1) % 4;
             gungan_a.model_index = (i16)nv;
             i32 model = gungan_a.models[nv];
-            GUNGAN_GROUP_s *grp = (GUNGAN_GROUP_s *)gungan_a.origins[r];
-            obj = AddDynamicCreature(model, &grp->pos, grp->rot, "Wildlife", &grp->pathinfo, NULL, 0, NULL, NULL, 0, 0);
+            AILOCATOR_s *origin = gungan_a.origins[r];
+            obj = AddDynamicCreature(model, &origin->position, origin->direction, "Wildlife", &origin->path_info, NULL,
+                                     0, NULL, NULL, 0, 0);
         } else if (nh > active_baddy_count) {
             i32 pick = NuRand(NULL);
             if ((pick & 1) != 0) {
-                GUNGAN_GROUP_s *grp = (GUNGAN_GROUP_s *)gungan_a.origins[r];
-                obj =
-                    AddDynamicCreature(id_STAP, &grp->pos, grp->rot, "STAP", &grp->pathinfo, NULL, 0, NULL, NULL, 0, 0);
+                AILOCATOR_s *origin = gungan_a.origins[r];
+                obj = AddDynamicCreature(id_STAP, &origin->position, origin->direction, "STAP", &origin->path_info,
+                                         NULL, 0, NULL, NULL, 0, 0);
             } else {
-                GUNGAN_GROUP_s *grp = (GUNGAN_GROUP_s *)gungan_a.origins[r];
-                obj = AddDynamicCreature(id_BATTLEDROID, &grp->pos, grp->rot, "Battledroid", &grp->pathinfo, NULL, 0,
-                                         NULL, NULL, 0, 0);
+                AILOCATOR_s *origin = gungan_a.origins[r];
+                obj = AddDynamicCreature(id_BATTLEDROID, &origin->position, origin->direction, "Battledroid",
+                                         &origin->path_info, NULL, 0, NULL, NULL, 0, 0);
             }
-        } else {
-            goto reset_spawn_timer;
         }
         if (obj != NULL) {
-            const bool normal = g_lowEndLevelBehaviour == 0;
-            obj->ai.field_0x364 = gungan_a.targets[r];
-            if (normal)
-                obj->field_0xf04 &= 0x7f;
+                obj->ai.locator = gungan_a.targets[r];
+            if (g_lowEndLevelBehaviour == 0)
+                obj->field_0xf04_bit7 = 0;
         }
-    reset_spawn_timer:
         gungan_a.spawn_timer = 0.25f - NuFloatRand(NULL) * 0.5f;
     }
 }
@@ -687,16 +675,16 @@ void GunganA_Update(WORLDINFO_s *world) {
 void RescueA_Init(WORLDINFO_s *world) {
     GIZMOBLOWUP_s *g = GizmoBlowUp_FindByName(world, "deton_021");
     if (g != NULL)
-        g->field_0xa0 |= 2;
+        g->draw_flags |= 2;
     g = GizmoBlowUp_FindByName(world, "deton_011");
     if (g != NULL)
-        g->field_0xa0 |= 2;
+        g->draw_flags |= 2;
     g = GizmoBlowUp_FindByName(world, "pod_071");
     if (g != NULL)
-        g->field_0xa0 |= 2;
+        g->draw_flags |= 2;
     g = GizmoBlowUp_FindByName(world, "pod_081");
     if (g != NULL)
-        g->field_0xa0 |= 2;
+        g->draw_flags |= 2;
 }
 
 void RescueB_Init(WORLDINFO_s *) {
@@ -721,22 +709,22 @@ void RescueC_Init(WORLDINFO_s *world) {
     if ((g = GizmoBlowUp_FindByName(world, "target_a61")) != NULL)
         g->field_0x124 = 1;
     if ((g = GizmoBlowUp_FindByName(world, "flower_tub31")) != NULL)
-        g->field_0xa0 |= 2;
+        g->draw_flags |= 2;
     if ((g = GizmoBlowUp_FindByName(world, "flower_tub1")) != NULL)
-        g->field_0xa0 |= 2;
-    char buf[0x1c];
+        g->draw_flags |= 2;
+    char buf[0x14];
     for (i32 i = 1; i <= 9; i++) {
         sprintf(buf, "window_balcony%d", i);
         if ((g = GizmoBlowUp_FindByName(world, buf)) != NULL) {
             g->field_0x124 = 1;
-            g->field_0xa0 |= 2;
+            g->draw_flags |= 2;
         }
     }
     for (i32 i = 0xa; i <= 0xc; i++) {
         sprintf(buf, "window_balcon%d", i);
         if ((g = GizmoBlowUp_FindByName(world, buf)) != NULL) {
             g->field_0x124 = 1;
-            g->field_0xa0 |= 2;
+            g->draw_flags |= 2;
         }
     }
 }
@@ -744,7 +732,7 @@ void RescueC_Init(WORLDINFO_s *world) {
 void RescueE_Init(WORLDINFO_s *world) {
     GIZMOBLOWUP_s *g = GizmoBlowUp_FindByName(world, "roof_light61");
     if (g != NULL)
-        g->field_0xa0 |= 2;
+        g->draw_flags |= 2;
 }
 
 void GetClientMineInfo(nuvec_s **positions, u64 **present, u64 **exploded) {
@@ -762,7 +750,7 @@ void ResetPodStuff() {
     float *fp = NULL;
     if (val != -1) {
         APICHARACTERMODEL *entry = &apicharsys->models[val];
-        fp = ((PODMODELDATA_s *)entry->model_data_b)->value;
+        fp = static_cast<float *>(entry->model_data_b[1]);
     }
     if (fp != NULL && *fp > 0.0f) {
         float duration = *fp;
@@ -784,6 +772,17 @@ void ResetPodStuff() {
 
 void PodRace_IncreaseLap() {
     Lap++;
+}
+
+// Out of time or pod destroyed: restart the race with the matching message.
+static void PodRaceRestartLevel(WORLDINFO_s *world) {
+    PodRace->flags |= 1;
+    char reason[0xc8];
+    if ((PodRace->flags & 2) != 0)
+        NuStrCpy(reason, "Ep1_PodRace_OutOfTime");
+    else
+        NuStrCpy(reason, "EP1_PODRACE_PODEXPLODE");
+    ResetLevel(world, reason, 1);
 }
 
 void PodRaceUpdate(WORLDINFO_s *world, float dt) {
@@ -852,7 +851,7 @@ void PodRaceUpdate(WORLDINFO_s *world, float dt) {
                     direction.x * pod->matrix.m20 + direction.y * pod->matrix.m21 + direction.z * pod->matrix.m22;
                 while (length_sq < 1.0f || (dot < 0.0f)) {
                     pod->start += PODRACE_SPLINEINC;
-                    if (!(pod->start <= 1.0f)) {
+                    if (pod->start > 1.0f) {
                         pod->start = 1.0f;
                         break;
                     }
@@ -865,91 +864,100 @@ void PodRaceUpdate(WORLDINFO_s *world, float dt) {
                 }
             }
             float length = NuFsqrt(length_sq);
-            if ((pod->start >= 1.0f) || length != 0.0f) {
-                if (pod->start < 1.0f) {
-                    float ratio = PodRace->mushroom_timer / PodRace->prev_lap_display;
-                    if (ratio > 1.0f)
-                        ratio = 1.0f;
-                    float speed = pod->speed;
-                    if (WORLD->current_level == PODRACEB_LDATA && Lap == 1) {
-                        speed /= 0.995f;
-                        if (ratio < 0.01f)
-                            speed = speed * ratio / 0.01f;
-                        else
-                            speed = speed * 1.5f - (ratio - 0.01f) * speed;
-                    } else {
-                        speed = 1.5f * speed - ratio * speed;
-                    }
-                    speed /= length;
-                    pod->previous_axis.x = direction.x * speed;
-                    pod->previous_axis.y = direction.y * speed;
-                    pod->previous_axis.z = direction.z * speed;
-                }
+            if (pod->start >= 1.0f) {
                 direction.x = pod->previous_axis.x * FRAMETIME;
                 direction.y = pod->previous_axis.y * FRAMETIME;
                 direction.z = pod->previous_axis.z * FRAMETIME;
                 pod->matrix.m30 += direction.x;
                 pod->matrix.m31 += direction.y;
                 pod->matrix.m32 += direction.z;
-                RacePodAlign(pod, &direction, length / 5.0f);
+                RacePodAlign(pod, &direction, length / 5.0f, 0);
+                pod->previous_displacement = direction;
+            } else if (length != 0.0f) {
+                float ratio = PodRace->mushroom_timer / PodRace->prev_lap_display;
+                if (ratio > 1.0f)
+                    ratio = 1.0f;
+                float speed = pod->speed;
+                if (WORLD->current_level == PODRACEB_LDATA && Lap == 1) {
+                    speed /= 0.995f;
+                    if (ratio < 0.01f)
+                        speed = speed * ratio / 0.01f;
+                    else
+                        speed = speed * 1.5f - (ratio - 0.01f) * speed;
+                } else {
+                    speed = 1.5f * speed - ratio * speed;
+                }
+                speed /= length;
+                pod->previous_axis.x = direction.x * speed;
+                pod->previous_axis.y = direction.y * speed;
+                pod->previous_axis.z = direction.z * speed;
+                direction.x = pod->previous_axis.x * FRAMETIME;
+                direction.y = pod->previous_axis.y * FRAMETIME;
+                direction.z = pod->previous_axis.z * FRAMETIME;
+                pod->matrix.m30 += direction.x;
+                pod->matrix.m31 += direction.y;
+                pod->matrix.m32 += direction.z;
+                RacePodAlign(pod, &direction, length / 5.0f, 0);
                 pod->previous_displacement = direction;
             }
             object = pod->object;
             if (world->current_level == PODRACEA_LDATA && object != NULL && pod->model_id == id_SEBULBASPOD &&
                 NuSpecialExistsFn(&minesys.mine_special) != 0) {
                 object->special_move_timer -= FRAMETIME;
-                if (object->special_move_timer < 0.0f && player != NULL) {
+                if (object->special_move_timer < 0.0f) {
                     NUVEC origin;
                     origin.x = object->apiobj.position.x;
                     origin.y = object->apiobj.position.y;
                     origin.z = object->apiobj.position.z;
                     origin.y += 1.0f;
-                    // The reference leaves the close-range velocity uninitialized.
-                    // A stationary mine keeps that path deterministic and safe.
-                    NUVEC velocity = {0.0f, 0.0f, 0.0f};
-                    NUVEC difference;
-                    float distance_sq = NuVecDistSqr(&player->apiobj.collision_position,
-                                                     &object->apiobj.collision_position, &difference);
-                    if (distance_sq > 36.0f) {
-                        NUVEC target;
-                        target.x = 3.0f - NuRandFloat() * 3.0f;
-                        target.y = 0.0f;
-                        target.z = 3.0f;
-                        NuVecRotateY(&target, &target, player->yrot);
-                        NuVecAdd(&target, &target, &player->apiobj.collision_position);
-                        NUVEC target_velocity;
-                        target_velocity.x = 0.0f;
-                        target_velocity.y = 0.0f;
-                        target_velocity.z = CurrentSpeed;
-                        NuVecRotateY(&target_velocity, &target_velocity, player->yrot);
-                        MakeThrowVector(&velocity, &origin, &target, &target_velocity, 20.0f, -10.0f);
-                        if (distance_sq > 100.0f) {
-                            velocity.y = 0.0f;
-                            NuVecNorm(&velocity, &velocity);
-                            NuVecScale(&velocity, &velocity, 10.0f);
-                            NuVecAdd(&target, &origin, &velocity);
-                            target_velocity = {0.0f, 0.0f, 0.0f};
+                    if (player != NULL) {
+                        // The reference leaves the close-range velocity uninitialized.
+                        // A stationary mine keeps that path deterministic and safe.
+                        NUVEC velocity = {0.0f, 0.0f, 0.0f};
+                        NUVEC difference;
+                        float distance_sq = NuVecDistSqr(&player->apiobj.collision_position,
+                                                         &object->apiobj.collision_position, &difference);
+                        if (distance_sq > 36.0f) {
+                            NUVEC target;
+                            target.x = 3.0f - NuRandFloat() * 6.0f;
+                            target.y = 0.0f;
+                            target.z = 3.0f;
+                            NuVecRotateY(&target, &target, player->yrot);
+                            NuVecAdd(&target, &target, &player->apiobj.collision_position);
+                            NUVEC target_velocity;
+                            target_velocity.x = 0.0f;
+                            target_velocity.y = 0.0f;
+                            target_velocity.z = CurrentSpeed;
+                            NuVecRotateY(&target_velocity, &target_velocity, player->yrot);
                             MakeThrowVector(&velocity, &origin, &target, &target_velocity, 20.0f, -10.0f);
+                            if (distance_sq > 100.0f) {
+                                velocity.y = 0.0f;
+                                NuVecNorm(&velocity, &velocity);
+                                NuVecScale(&velocity, &velocity, 10.0f);
+                                NuVecAdd(&target, &origin, &velocity);
+                                target_velocity = {0.0f, 0.0f, 0.0f};
+                                MakeThrowVector(&velocity, &origin, &target, &target_velocity, 20.0f, -10.0f);
+                            }
                         }
+                        NUMTX matrix;
+                        NuMtxSetTranslation(&matrix, &origin);
+                        ADDPART_s part = Default_ADDPART;
+                        part.matrix = &matrix;
+                        part.velocity = &velocity;
+                        part.field_14 = part.field_18 = NuSpecialGetOriginRadius(&minesys.mine_special);
+                        part.special = &minesys.mine_special;
+                        part.field_28 = 0x29a;
+                        part.gravity = -10.0f;
+                        part.field_40 = PartCollide_3D;
+                        part.field_44 = Mine_Kill;
+                        part.time_step = FRAMETIME;
+                        part.field_a4 = 5.0f;
+                        AddPart(&part);
+                        GameObject_s *thrower = pod->object;
+                        float interval = throw_time - dthrow_time;
+                        float range = dthrow_time + dthrow_time;
+                        thrower->special_move_timer = range * NuRandFloat() + interval;
                     }
-                    NUMTX matrix;
-                    NuMtxSetTranslation(&matrix, &origin);
-                    ADDPART_s part = Default_ADDPART;
-                    part.matrix = &matrix;
-                    part.velocity = &velocity;
-                    part.field_14 = part.field_18 = NuSpecialGetOriginRadius(&minesys.mine_special);
-                    part.special = &minesys.mine_special;
-                    part.field_28 = 0x29a;
-                    part.gravity = -10.0f;
-                    part.field_40 = PartCollide_3D;
-                    part.field_44 = Mine_Kill;
-                    part.time_step = FRAMETIME;
-                    part.field_a4 = 5.0f;
-                    AddPart(&part);
-                    GameObject_s *thrower = pod->object;
-                    float interval = throw_time - dthrow_time;
-                    float range = dthrow_time + dthrow_time;
-                    thrower->special_move_timer = range * NuRandFloat() + interval;
                 }
             }
         }
@@ -963,10 +971,7 @@ void PodRaceUpdate(WORLDINFO_s *world, float dt) {
     }
     if ((PodRace->flags & 1) == 0 && ((Player[0] != NULL && Player[0]->apiobj.field_0x287 != 0) ||
                                       (Player[1] != NULL && Player[1]->apiobj.field_0x287 != 0))) {
-        PodRace->flags |= 1;
-        char reason[0xc8];
-        NuStrCpy(reason, (PodRace->flags & 2) == 0 ? "EP1_PODRACE_PODEXPLODE" : "Ep1_PodRace_OutOfTime");
-        ResetLevel(world, reason, 1);
+        PodRaceRestartLevel(world);
     }
     if (netclient == 0) {
         podrace_netpacket->start_countdown = PodRace->lap_countdown;
@@ -1026,7 +1031,7 @@ void UpdatePodRaceLapDisplay(float arg) {
         podhurry_i = (i32)PodRace->lap_display;
         if (podhurryalpha < 1.0f) {
             podhurryalpha += arg + arg;
-            if (podhurryalpha > 1.0f)
+            if (!(podhurryalpha < 1.0f))
                 podhurryalpha = 1.0f;
         }
         if (podhurry_i > 0 && oldhurry != podhurry_i)
@@ -1049,36 +1054,40 @@ void PodRaceAlwasyUpdate(WORLDINFO_s *world) { // original spelling
 
 i32 PodRace_InStartCountdown(WORLDINFO_s *world) {
     if (world->area != NULL && world->area == PODRACE_ADATA && PodRace != NULL &&
-        PodRace->lap_countdown > 4.158760129802644e+21f)
+        PodRace->lap_countdown > 0.0f)
         return 1;
     return 0;
+}
+
+static void GeneratePodRaceMines() {
+    if (Lap <= 3 && MiniCutCam == 0) {
+        MINESYS_s *mines = &minesys;
+        float t = mines->update_timer + FRAMETIME;
+        mines->update_timer = t;
+        if (t > 1.0f) {
+            if (mines->spawn_timer == 1000000000.0f) {
+                mines->spawn_timer = GameCam->sock_position.distance;
+            }
+            if (GameCam->sock_position.distance < 100.0f && GameCam->sock_position.distance >= mines->spawn_timer) {
+                nuvec_s vec;
+                vec.x = (0.5f - NuRandFloat()) * 60.0f;
+                vec.y = 0.0f;
+                vec.z = 100.0f;
+                NuVecRotateY(&vec, &vec, player->yrot);
+                NuVecAdd(&vec, &vec, &player->apiobj.collision_position);
+                if (CreatePodRaceMine(&vec) != NULL) {
+                    mines->spawn_timer = GameCam->sock_position.distance + mine_generate_d_sock_along[Lap];
+                }
+            }
+        }
+    }
 }
 
 void PodRaceAUpdate(WORLDINFO_s *world) {
     UpdatePacemakerDisplay(world);
     PodRaceUpdate(world, FRAMETIME);
     if (netclient == 0) {
-        if (Lap <= 3 && MiniCutCam == 0) {
-            MINESYS_s *mines = &minesys;
-            float t = mines->update_timer + FRAMETIME;
-            mines->update_timer = t;
-            if (t > 1.0f) {
-                if (mines->spawn_timer == 1000000000.0f) {
-                    mines->spawn_timer = GameCam->sock_position.distance;
-                }
-                if (GameCam->sock_position.distance < 100.0f && GameCam->sock_position.distance >= mines->spawn_timer) {
-                    nuvec_s vec;
-                    vec.x = (0.5f - NuRandFloat()) * 60.0f;
-                    vec.y = 0.0f;
-                    vec.z = 100.0f;
-                    NuVecRotateY(&vec, &vec, player->yrot);
-                    NuVecAdd(&vec, &vec, &player->apiobj.collision_position);
-                    if (CreatePodRaceMine(&vec) != NULL) {
-                        mines->spawn_timer = GameCam->sock_position.distance + mine_generate_d_sock_along[Lap];
-                    }
-                }
-            }
-        }
+        GeneratePodRaceMines();
     }
     UpdatePodRaceMines();
 }
@@ -1099,7 +1108,7 @@ void PodRaceA_AlwaysUpdate(WORLDINFO_s *world) {
 
 void PodRaceADraw(WORLDINFO_s *world) {
     // Retail realigns the stack for this 16-byte aligned matrix local.
-    NUMTX_ALIGNED16 mtx;
+    NUMTXVU0 mtx;
     if (netclient == 0) {
         if (NuSpecialExistsFn(&minesys) != 0) {
             MINESYS_s *mines = &minesys;
@@ -1107,11 +1116,11 @@ void PodRaceADraw(WORLDINFO_s *world) {
                 if (entry->active != 0) {
                     float s = entry->grow_alpha;
                     NUVEC scale = {s, s, s};
-                    NuMtxSetScale(&mtx, &scale);
-                    NuMtxTranslate(&mtx, &entry->pos);
-                    NuMtxPreRotateX(&mtx, entry->rotx);
-                    NuMtxPreRotateY(&mtx, entry->roty);
-                    NuSpecialDrawAt(&minesys, &mtx);
+                    NuMtxSetScale(&mtx.mtx, &scale);
+                    NuMtxTranslate(&mtx.mtx, &entry->pos);
+                    NuMtxPreRotateX(&mtx.mtx, entry->rotx);
+                    NuMtxPreRotateY(&mtx.mtx, entry->roty);
+                    NuSpecialDrawAt(&minesys, &mtx.mtx);
                 }
             }
         }
@@ -1119,9 +1128,9 @@ void PodRaceADraw(WORLDINFO_s *world) {
         for (i32 i = 0; i < 0x40; i++) {
             i64 bit = (i32)(1u << (i & 0x1f));
             if ((client_mines.present_mask & bit) != 0) {
-                NuMtxSetIdentity(&mtx);
-                NuMtxTranslate(&mtx, &client_mines.positions[i]);
-                NuSpecialDrawAt(&minesys, &mtx);
+                NuMtxSetIdentity(&mtx.mtx);
+                NuMtxTranslate(&mtx.mtx, &client_mines.positions[i]);
+                NuSpecialDrawAt(&minesys, &mtx.mtx);
             }
         }
     }
@@ -1145,7 +1154,7 @@ i32 Action_MushroomCollapse(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, 
             } else if ((value = NuStrIStr(params[i], "nattempts_per_increment=")) != NULL) {
                 mushroom_nattempts_per_increment = (i32)AIParamToFloat((AISCRIPTPROCESS *)packet, value + 24);
             }
-            if (mushroom_time_available > mushroom_max_time_available)
+            if (mushroom_max_time_available < mushroom_time_available)
                 mushroom_max_time_available = mushroom_time_available;
         }
         mushroom_collapse = 1;
@@ -1183,19 +1192,18 @@ i32 PodSeekTuskanCutSound() {
 
 void PodRaceBUpdate(WORLDINFO_s *world) {
     if (Lap == 2) {
-        GAMECAMERA_s *gamcam = GameCam;
-        CUTINFO *cut = (CUTINFO *)mushroom0_cut;
         if (PodRace->mushroom_timer > 1.0f && mushroom_collapse != 0) {
             switch (LevFlag.mushroom_state) {
                 case 0:
-                    if (!(gamcam->sock_position.distance <= mushroom0_along)) {
+                    if (GameCam->sock_position.distance > mushroom0_along) {
                         NewCutScene(NULL, world->cutscene_sys, "ep1_podrace_mushroom0", 1);
                         LevFlag.mushroom_state = 1;
                     }
                     break;
                 case 1:
-                    if (cut != NULL && cut->instance != NULL &&
-                        (static_cast<instNUGCUTSCENE_s *>(cut->instance)->flags_89 & 0x10)) {
+                    // ORIG_BUG: the cutscene instance is not null-checked.
+                    if (mushroom0_cut != NULL &&
+                        (static_cast<instNUGCUTSCENE_s *>(mushroom0_cut->instance)->flags_89 & 0x10)) {
                         NewCutScene(NULL, world->cutscene_sys, "EP1_PODRACE_MUSHROOM1", 1);
                         mushroom_countdown = mushroom_time_available;
                         LevFlag.mushroom_state = 2;
@@ -1213,7 +1221,7 @@ void PodRaceBUpdate(WORLDINFO_s *world) {
                                 mushroom_time_available = mushroom_max_time_available;
                         }
                         LevFlag.mushroom_state = 4;
-                    } else if (gamcam->sock_position.distance > mushroom2_along) {
+                    } else if (GameCam->sock_position.distance > mushroom2_along) {
                         LevFlag.mushroom_state = 3;
                     }
                     break;
@@ -1346,24 +1354,24 @@ i32 Action_CreatePod(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **
     racepod_s *pod = &PodRace->lap_entries[slot];
     pod->start = start;
     pod->next = (void *)1;
-    pod->data = (u32 *)spline;
+    pod->spline = spline;
     pod->model_id = model_id;
 
     float range = end - start;
     float duration = time_factor * PodRace->prev_lap_display;
     pod->speed = duration > 0.0f ? (range * spline->length) / duration : 1.0f;
 
-    _vuv_s position __attribute__((aligned(16)));
-    _vuv_s next_position __attribute__((aligned(16)));
+    _vuv_s position;
+    _vuv_s next_position;
     CalcSplinePointFromDist(spline, &position, start * spline->length);
     CalcSplinePointFromDist(spline, &next_position, (start + PODRACE_SPLINEINC) * spline->length);
     NuMtxSetIdentity(&pod->matrix);
     *(_vuv_s *)&pod->matrix.m30 = position;
-    _vuv_s direction __attribute__((aligned(16)));
+    _vuv_s direction;
     direction.x = next_position.x - position.x;
     direction.y = next_position.y - position.y;
     direction.z = next_position.z - position.z;
-    RacePodAlign(pod, &direction, 1.0f);
+    RacePodAlign(pod, &direction, 1.0f, 0);
     pod->previous_axis = {0.0f, 0.0f, 0.0f, 1.0f};
     pod->previous_position = position;
     pod->distance = start;
@@ -1373,14 +1381,14 @@ i32 Action_CreatePod(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char **
     pod->object = object;
     if (object == NULL)
         return 1;
-    object->field_0xf03 |= 4;
+    object->pod_racer = 1;
     pod->object->field_0x1086 = 5;
     if (pacemaker != 0) {
         pod_pacemaker = pod->object;
-        pod->object->field_0xf00 |= 0x20;
+        pod->object->time_based_update_disabled = 1;
     }
     if (damaged != 0)
-        pod->object->field_0xf03 |= 8;
+        pod->object->is_pod = 1;
     return 1;
 }
 
@@ -1392,8 +1400,8 @@ i32 Action_Sebulba(AISYS_s *, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, ch
     static nuhspecial_s special;
     if (first_time != 0) {
         NuSpecialFind(vehicle_scene, &special, "mine", 1);
-        object->field_0xef9 |= 0x40;
-        object->field_0xf02 |= 0x20;
+        object->update_sock_pos = 1;
+        object->sock_speed_override = 1;
         object->ai.movement_stopped = 1;
         object->current_speed_multiplier = 1.0f;
     }
@@ -1505,17 +1513,19 @@ void PodRaceCReset(WORLDINFO_s *world) {
         case 3:
             podrace_section = 8;
             break;
-        default:
-            break;
     }
     pod_pacemaker = 0;
     PodRaceSnipersReset();
     CUTINFO *cs = CutScene_Find(world->cutscene_sys, "ep1_podrace_avalanche");
     if (cs != NULL) {
-        if (Lap == 2)
-            NewCutScene(cs, world->cutscene_sys, 0, 1);
-        else if (Lap == 3)
-            CutScene_SnapToEnd(cs);
+        switch (Lap) {
+            case 2:
+                NewCutScene(cs, world->cutscene_sys, 0, 1);
+                break;
+            case 3:
+                CutScene_SnapToEnd(cs);
+                break;
+        }
     }
 }
 
@@ -1586,7 +1596,7 @@ void PodRaceInit(WORLDINFO_s *world) {
     i16 id = apicharsys->playermodelids[id_ANAKINSPOD];
     if (id != -1) {
         APICHARACTERMODEL *entry = &apicharsys->models[id];
-        if (((PODMODELDATA_s *)entry->model_data_b)->value != NULL)
+        if (entry->model_data_b[1] != NULL)
             podanimendframe = AnimEndFrame(entry, 1);
     }
 }
@@ -1696,8 +1706,8 @@ void PodDust(WORLDINFO_s *world, GameObject_s *object) {
                 AddDebrisEffect(&PodRaceKey[key], world->debris_sys->entries[54].effect, 0.0f, 0.0f, 0.0f);
             } else {
                 u16 angle = object->apiobj.field_0x276;
-                f32 sine = NuTrigTable[angle >> 1];
-                f32 cosine = NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff];
+                f32 cosine = NU_COS_LUT(angle);
+                f32 sine = NU_SIN_LUT(angle);
                 matrix.m01 = 0.0f;
                 matrix.m02 = sine;
                 matrix.m10 = -sine;
@@ -1802,18 +1812,17 @@ void PodSprintA_Reset(WORLDINFO_s *world) {
         GameObject_s *p = player;
         if (p != NULL && (p->apiobj.field_0x1f8 & 0x1000)) {
             p->field_0xdc8 = 1.0f;
-            p->apiobj.velocity.y = 0.0f;
             p->apiobj.velocity.x = 0.0f;
-            p->apiobj.velocity.z = ((PLAYERSUBOBJ2_s *)((PLAYERSUBOBJ_s *)p->apiobj.character_data)->field_0x24)->value;
+            p->apiobj.velocity.y = 0.0f;
+            p->apiobj.velocity.z = p->apiobj.character_data->game_character->run_speed;
             NuVecRotateY(&p->apiobj.velocity, &p->apiobj.velocity, p->apiobj.field_0x276);
         }
         if (player2 != NULL && (player2->apiobj.field_0x1f8 & 0x1000)) {
             GameObject_s *p2 = player2;
             p2->field_0xdc8 = 1.0f;
-            p2->apiobj.velocity.y = 0.0f;
             p2->apiobj.velocity.x = 0.0f;
-            p2->apiobj.velocity.z =
-                ((PLAYERSUBOBJ2_s *)((PLAYERSUBOBJ_s *)p2->apiobj.character_data)->field_0x24)->value;
+            p2->apiobj.velocity.y = 0.0f;
+            p2->apiobj.velocity.z = p2->apiobj.character_data->game_character->run_speed;
             NuVecRotateY(&p2->apiobj.velocity, &p2->apiobj.velocity, p2->apiobj.field_0x276);
         }
         if (game_cutscenes.cutscene != NULL) {
@@ -1872,6 +1881,20 @@ static void PodSprintA_CheckLaps(WORLDINFO_s *world) {
     ps->lap_msg->value = (float)(i8)ps->ai_state;
 }
 
+static i32 PodSprintA_Finished(WORLDINFO_s *world) {
+    PODSPRINT_s *ps = &podsprint;
+    if (CutScene_PlayingOrRequested(NULL) == 1)
+        return 1;
+    if ((ps->flags & 0xc) != 0) {
+        if (!(ps->flags & 0x10)) {
+            ps->flags |= 0x10;
+            ResetLevel(world, NULL, 1);
+        }
+        return 1;
+    }
+    return 0;
+}
+
 void PodSprintA_Update(WORLDINFO_s *world) {
     PODSPRINT_s *ps = &podsprint;
     VehicleAreaRememberSpeed = 1.0f;
@@ -1880,26 +1903,14 @@ void PodSprintA_Update(WORLDINFO_s *world) {
         net->ai_state = (i16)(i8)ps->ai_state;
         net->speed = (i16)ps->speed;
         net->speed2 = (i16)ps->field_0x88;
-        if (netclient != 0)
-            goto speed_section;
     } else if (netclient != 0) {
         PODSPRINTNETPACKET_s *net = podsprint_netpacket;
         ps->speed = (float)(i16)net->speed;
         ps->ai_state = (u8)net->ai_state;
         ps->field_0x88 = (float)(i16)net->speed2;
-        goto speed_section;
     }
-    // netclient == 0: react to cutscene / free-play flag.
-    if (CutScene_PlayingOrRequested(NULL))
+    if (netclient == 0 && PodSprintA_Finished(world))
         return;
-    if ((ps->flags & 0xc) != 0) {
-        if (!(ps->flags & 0x10)) {
-            ps->flags |= 0x10;
-            ResetLevel(world, NULL, 1);
-        }
-        return;
-    }
-speed_section:
     if (ps->speed > 0.0f) {
         float v = ps->speed;
         if (FadeSys.fade == 0.0f)
@@ -1909,9 +1920,9 @@ speed_section:
                 Player[0]->field_0xdc8 = 0.0f;
                 Player[0]->apiobj.velocity.z = 0.0f;
                 Player[0]->apiobj.velocity.x = 0.0f;
-                Player[0]->field_0xee0 = 0.0f;
+                Player[0]->run_speed_override = 0.0f;
             } else {
-                Player[0]->field_0xee0 = 1000000000.0f;
+                Player[0]->run_speed_override = 1000000000.0f;
             }
         }
         if (Player[1] != NULL) {
@@ -1919,9 +1930,9 @@ speed_section:
                 Player[1]->field_0xdc8 = 0.0f;
                 Player[1]->apiobj.velocity.z = 0.0f;
                 Player[1]->apiobj.velocity.x = 0.0f;
-                Player[1]->field_0xee0 = 0.0f;
+                Player[1]->run_speed_override = 0.0f;
             } else {
-                Player[1]->field_0xee0 = 1000000000.0f;
+                Player[1]->run_speed_override = 1000000000.0f;
             }
         }
         if (ps->speed < 2.9f && v >= 2.9f)
@@ -1952,11 +1963,8 @@ speed_section:
                         msg->icon = 0x134;
                         i32 idx = ((i32)(16384.0f * ps->field_0x80) >> 1) & 0x7fff;
                         msg->alpha = (u8)(128.0f * NuTrigTable[idx]);
-                        PACEMAKERDATA_s *pd = (PACEMAKERDATA_s *)world->lev_objs;
-                        if (pd->enabled) {
-                            msg->color1 = pd->color1;
-                            msg->color2 = pd->color2;
-                            msg->color3 = pd->color3;
+                        if (world->lev_objs[0x134].active) {
+                            msg->special = world->lev_objs[0x134].special;
                         }
                     }
                 }
@@ -1990,7 +1998,7 @@ void PodSprintA_Panel(WORLDINFO_s *world) {
         if (ps->speed > 0.0f) {
             if (Paused == 0 && podstartracealpha < 1.0f)
                 podstartracealpha =
-                    podstartracealpha + FRAMETIME * 2.0f < 1.0f ? podstartracealpha + FRAMETIME * 2.0f : 1.0f;
+                    podstartracealpha + FRAMETIME * 2.0f > 1.0f ? 1.0f : podstartracealpha + FRAMETIME * 2.0f;
             podlapalpha = 0.0f;
         } else {
             float seek_arg = 1.0f;
@@ -2050,20 +2058,99 @@ void PodSprint_GetIAlongVals(nugspline_s *spline, i16 *out1, i16 *out2) {
         idx = 5;
     else
         return;
-    i32 b = (i8)ps->ai_index;
-    if (b == 0) {
+    if (ps->ai_index == 0) {
         *out1 = 0;
         *out2 = ps->ai[idx].vals[0];
     } else {
-        i32 a = b, esi;
-        if (b <= 4)
-            esi = b - 1;
-        else {
-            esi = 4;
-            a = 5;
+        i32 next = (i8)ps->ai_index;
+        i32 previous;
+        if (next <= 4) {
+            previous = next - 1;
+        } else {
+            previous = 4;
+            next = 5;
         }
-        *out1 = ps->ai[idx].vals[esi];
-        *out2 = ps->ai[idx].vals[a];
+        *out1 = ps->ai[idx].vals[previous];
+        *out2 = ps->ai[idx].vals[next];
+    }
+}
+
+static void NewSebulba_SeekSpeed(GameObject_s *object, PODSPRINT_s *ps) {
+    if ((i8)ps->ai_state <= 2) {
+        i8 index = (i8)ps->ai_index;
+        float goal;
+        if (index <= 3)
+            goal = sebulba_goal_ahead_vals[index];
+        else
+            goal = sebulba_goal_ahead_vals[3];
+        i8 socket_index = (i8)object->field_0x661;
+        float base_speed = object->apiobj.character_data->game_character->run_speed;
+        float distance = 0.0f;
+        if (socket_index != -1 && (u8)socket_index == player->field_0x661) {
+            SOCKSYS *sock_sys = WORLD->sock_sys;
+            SOCK *sock = &sock_sys->sock[socket_index];
+            float sock_length = sock->unknown_98;
+            if (player2 != NULL) {
+                float second_distance = MidDistanceFromSockStart(sock_sys, &player2->sock_position);
+                float first_distance = MidDistanceFromSockStart(sock_sys, &player->sock_position);
+                distance = second_distance - first_distance;
+                if (distance > sock_length * 0.5f)
+                    distance -= sock_length;
+                else if (distance < sock_length * -0.5f)
+                    distance += sock_length;
+
+                GameObject_s *lead_player;
+                if (0.0f > goal)
+                    lead_player = distance > 0.0f ? player : player2;
+                else
+                    lead_player = distance <= 0.0f ? player : player2;
+
+                float object_distance = MidDistanceFromSockStart(sock_sys, &object->sock_position);
+                float lead_distance = MidDistanceFromSockStart(sock_sys, &lead_player->sock_position);
+                distance = object_distance - lead_distance;
+            } else {
+                float object_distance = MidDistanceFromSockStart(sock_sys, &object->sock_position);
+                float player_distance = MidDistanceFromSockStart(sock_sys, &player->sock_position);
+                distance = object_distance - player_distance;
+            }
+            sock_length = sock->unknown_98;
+            if (distance > sock_length * 0.5f)
+                distance -= sock_length;
+            else if (distance < sock_length * -0.5f)
+                distance += sock_length;
+            distance -= goal;
+        }
+        float lerpf;
+        float target;
+        if (distance > 0.0f) {
+            float ratio = distance / (sebulba_fallback_dist - goal);
+            float base = 0.0f;
+            if (ratio > 1.0f)
+                ratio = 1.0f;
+            else
+                base = 1.0f - ratio;
+            lerpf = sebulba_fallback_lerpf;
+            target = (sebulba_fallback_speed_mul * ratio + base) * base_speed;
+        } else {
+            float ratio = distance / sebulba_catchup_dist;
+            float base = 0.0f;
+            if (ratio > 1.0f)
+                ratio = 1.0f;
+            else
+                base = 1.0f - ratio;
+            lerpf = sebulba_catchup_lerpf;
+            target = (sebulba_catchup_speed_mul * ratio + base) * base_speed;
+        }
+        object->run_speed_override = SeekValF(object->run_speed_override, target, lerpf);
+    } else {
+        float base_speed = object->apiobj.character_data->game_character->run_speed;
+        float target = base_speed;
+        if (ps->max_speed_msg != NULL && ps->min_speed_msg != NULL && ps->speed_step_msg != NULL) {
+            float reduced_maximum =
+                ps->max_speed_msg->value - (float)*(i16 *)&ps->pad_0x8c[0] * ps->speed_step_msg->value;
+            target = ps->min_speed_msg->value > reduced_maximum ? ps->min_speed_msg->value : reduced_maximum;
+        }
+        object->run_speed_override = SeekValF(object->run_speed_override, target, 5.0f);
     }
 }
 
@@ -2078,94 +2165,14 @@ i32 Action_NewSebulba(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char *
         object->movement_spline_offset.y = 0.0f;
     }
 
-    if (ps->speed > 0.0f) {
+    if (ps->speed > 0.0f)
         object->run_speed_override = 0.0f;
-    } else {
-        if ((i8)ps->ai_state <= 2) {
-            i8 index = (i8)ps->ai_index;
-            float goal;
-            if (index <= 3)
-                goal = sebulba_goal_ahead_vals[index];
-            else
-                goal = sebulba_goal_ahead_vals[3];
-            i8 socket_index = (i8)object->field_0x661;
-            float base_speed = object->apiobj.character_data->game_character->run_speed;
-            float distance = 0.0f;
-            if (socket_index == -1 || (u8)socket_index != player->field_0x661)
-                goto catchup;
-
-            {
-                SOCKSYS *sock_sys = WORLD->sock_sys;
-                SOCK *sock = &sock_sys->sock[socket_index];
-                float sock_length = sock->unknown_98;
-                if (player2 != NULL) {
-                    float second_distance = MidDistanceFromSockStart(sock_sys, &player2->sock_position);
-                    float first_distance = MidDistanceFromSockStart(sock_sys, &player->sock_position);
-                    distance = second_distance - first_distance;
-                    if (distance > sock_length * 0.5f)
-                        distance -= sock_length;
-                    else if (distance < sock_length * -0.5f)
-                        distance += sock_length;
-
-                    GameObject_s *lead_player;
-                    if (0.0f > goal)
-                        lead_player = distance <= 0.0f ? player2 : player;
-                    else
-                        lead_player = distance <= 0.0f ? player : player2;
-
-                    float object_distance = MidDistanceFromSockStart(sock_sys, &object->sock_position);
-                    float lead_distance = MidDistanceFromSockStart(sock_sys, &lead_player->sock_position);
-                    distance = object_distance - lead_distance;
-                } else {
-                    float object_distance = MidDistanceFromSockStart(sock_sys, &object->sock_position);
-                    float player_distance = MidDistanceFromSockStart(sock_sys, &player->sock_position);
-                    distance = object_distance - player_distance;
-                }
-                sock_length = sock->unknown_98;
-                if (distance > sock_length * 0.5f)
-                    distance -= sock_length;
-                else if (distance < sock_length * -0.5f)
-                    distance += sock_length;
-                distance -= goal;
-                if (distance > 0.0f) {
-                    float ratio = distance / (sebulba_fallback_dist - goal);
-                    float base = 0.0f;
-                    if (ratio > 1.0f)
-                        ratio = 1.0f;
-                    else
-                        base = 1.0f - ratio;
-                    float target = (sebulba_fallback_speed_mul * ratio + base) * base_speed;
-                    object->run_speed_override = SeekValF(object->run_speed_override, target, sebulba_fallback_lerpf);
-                    goto done;
-                }
-            }
-
-        catchup: {
-            float ratio = distance / sebulba_catchup_dist;
-            float base = 0.0f;
-            if (!(ratio <= 1.0f))
-                ratio = 1.0f;
-            else
-                base = 1.0f - ratio;
-            float target = (sebulba_catchup_speed_mul * ratio + base) * base_speed;
-            object->run_speed_override = SeekValF(object->run_speed_override, target, sebulba_catchup_lerpf);
-        }
-        } else {
-            float base_speed = object->apiobj.character_data->game_character->run_speed;
-            float target = base_speed;
-            if (ps->max_speed_msg != NULL && ps->min_speed_msg != NULL && ps->speed_step_msg != NULL) {
-                float reduced_maximum =
-                    ps->max_speed_msg->value - (float)*(i16 *)&ps->pad_0x8c[0] * ps->speed_step_msg->value;
-                target = ps->min_speed_msg->value > reduced_maximum ? ps->min_speed_msg->value : reduced_maximum;
-            }
-            object->run_speed_override = SeekValF(object->run_speed_override, target, 5.0f);
-        }
-    }
-done:
+    else
+        NewSebulba_SeekSpeed(object, ps);
     if (object->movement_spline_finished != 0 && (ps->flags & 4) == 0) {
-        if (Player[0] != NULL && (i8)Player[0]->apiobj.field_0x1f8 < 0)
+        if (Player[0] != NULL && Player[0]->apiobj.player_controlled)
             LoseCoins(Player[0], 1);
-        if (Player[1] != NULL && (i8)Player[1]->apiobj.field_0x1f8 < 0)
+        if (Player[1] != NULL && Player[1]->apiobj.player_controlled)
             LoseCoins(Player[1], 1);
         ps->flags |= 4;
         ResetLevel(WORLD, "Ep1_Podsprint_OutOfTime", 1);
@@ -2215,60 +2222,60 @@ void RetakeD_Init(WORLDINFO_s *world) {
 void RetakeE_Init(WORLDINFO_s *world) {
     GIZMOBLOWUP_s *g = GizmoBlowUp_FindByName(world, "box_deton_011");
     if (g != NULL)
-        g->field_0xa0 |= 2;
+        g->draw_flags |= 2;
 
     // The four obstacles are deliberately not uniform in the original:
     // obstacle3 shifts specials -0.5 on z, obstacle12 +0.5, and 12/11/13
     // copy the last obstacle3 position.
     GIZOBSTACLE_s *obs;
-    GIZOBSTACLENODE_s *n;
+    GAMEANIMOBJ_s *object;
     struct nuvec_s *pos;
 
     obs = GizObstacle_FindByName(world->giz_obstacle_sys, "obstacle3");
     if (obs != NULL) {
-        n = (GIZOBSTACLENODE_s *)((GIZOBSTACLENODE_s *)obs->anim_set)->field_0x18;
-        while (n != NULL) {
-            pos = NuSpecialGetPos(&n->special);
+        object = obs->anim_set->objects;
+        while (object != NULL) {
+            pos = NuSpecialGetPos(&object->special);
             pos->z -= 0.5f;
             GizObstacle_EvalAveragePosAndRadius(obs, 2);
-            n = (GIZOBSTACLENODE_s *)n->next;
+            object = object->next;
             obs->field_0x18 = pos->z;
             obs->field_0x24 = pos->z;
-            obs->field_0x3c = 15.0f;
+            obs->auto_return_delay = 15.0f;
         }
     }
 
     obs = GizObstacle_FindByName(world->giz_obstacle_sys, "obstacle12");
     if (obs != NULL) {
-        n = (GIZOBSTACLENODE_s *)((GIZOBSTACLENODE_s *)obs->anim_set)->field_0x18;
-        while (n != NULL) {
-            NUVEC *shift_pos = NuSpecialGetPos(&n->special);
+        object = obs->anim_set->objects;
+        while (object != NULL) {
+            NUVEC *shift_pos = NuSpecialGetPos(&object->special);
             shift_pos->z += 0.5f;
             GizObstacle_EvalAveragePosAndRadius(obs, 2);
-            n = (GIZOBSTACLENODE_s *)n->next;
+            object = object->next;
             obs->field_0x18 = shift_pos->z;
             obs->secondary_position = *pos;
-            obs->field_0x3c = 15.0f;
+            obs->auto_return_delay = 15.0f;
         }
     }
 
     obs = GizObstacle_FindByName(world->giz_obstacle_sys, "obstacle11");
     if (obs != NULL) {
-        n = (GIZOBSTACLENODE_s *)((GIZOBSTACLENODE_s *)obs->anim_set)->field_0x18;
-        while (n != NULL) {
-            n = (GIZOBSTACLENODE_s *)n->next;
+        object = obs->anim_set->objects;
+        while (object != NULL) {
+            object = object->next;
             obs->secondary_position = *pos;
-            obs->field_0x3c = 15.0f;
+            obs->auto_return_delay = 15.0f;
         }
     }
 
     obs = GizObstacle_FindByName(world->giz_obstacle_sys, "obstacle13");
     if (obs != NULL) {
-        n = (GIZOBSTACLENODE_s *)((GIZOBSTACLENODE_s *)obs->anim_set)->field_0x18;
-        while (n != NULL) {
-            n = (GIZOBSTACLENODE_s *)n->next;
+        object = obs->anim_set->objects;
+        while (object != NULL) {
+            object = object->next;
             obs->secondary_position = *pos;
-            obs->field_0x3c = 15.0f;
+            obs->auto_return_delay = 15.0f;
         }
     }
 }
@@ -2312,14 +2319,14 @@ void RetakeG_Update(WORLDINFO_s *world) {
     if (LevGizForce[0] != NULL && LevGizForce[0]->group != NULL && LevGizForce[1] != NULL &&
         LevGizForce[1]->group != NULL) {
         for (i32 i = 0; i < 6; i++) {
-            PATHCNXDATA_s *cnx = (PATHCNXDATA_s *)LevPathCnx[i];
-            if (cnx != NULL) {
-                if (((GIZFORCEOBJ_s *)LevGizForce[i / 3]->group)->flags & 4) {
-                    cnx->flags0 &= 0x7fffffff;
-                    cnx->flags4 &= 0x7fffffff;
+            AIPATHCNX_s *connection = static_cast<AIPATHCNX_s *>(LevPathCnx[i]);
+            if (connection != NULL) {
+                if (LevGizForce[i / 3]->group->field_0x24 & GIZFORCE_GROUP_STACK_COMPLETE_IN_ORDER) {
+                    connection->traversal_flags[0] &= 0x7fffffff;
+                    connection->traversal_flags[1] &= 0x7fffffff;
                 } else {
-                    cnx->flags0 |= 0x80000000;
-                    cnx->flags4 |= 0x80000000;
+                    connection->traversal_flags[0] |= 0x80000000;
+                    connection->traversal_flags[1] |= 0x80000000;
                 }
             }
         }

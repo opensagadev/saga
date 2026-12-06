@@ -9,6 +9,8 @@
 #include "nu2api/nucore/NuMemoryManager.h"
 #include "nu2api/nucore/numemory.h"
 
+bool g_disallowGlobalNew = false;
+
 void *operator new(std::size_t size, const std::nothrow_t &) noexcept;
 
 void *operator new(std::size_t size, u32 alignment, const std::nothrow_t &) noexcept;

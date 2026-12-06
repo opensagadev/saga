@@ -39,22 +39,6 @@ extern "C" {
     }
 }
 
-static void NuDisplayListSetNext(NUDISPLAYLISTITEM *item, void *next) {
-    item->next = next;
-}
-
-static void NuDisplayListSetID_CALL(NUDISPLAYLISTITEM *item) {
-    item->id = 3;
-}
-
-static NUDISPLAYLISTITEM *NuDisplayListAddItem(NUDISPLAYLIST *list, u8 type, void *next) {
-    list->items->type = type;
-    NuDisplayListSetID_CALL(list->items);
-    NuDisplayListSetNext(list->items, next);
-    list->items = reinterpret_cast<NUDISPLAYLISTITEM *>(reinterpret_cast<u8 *>(list->items) + 0x10);
-    return reinterpret_cast<NUDISPLAYLISTITEM *>(reinterpret_cast<u8 *>(list->items) - 0x10);
-}
-
 struct PrimStreamHeader {
     u32 prim_type;
     u32 pad0;

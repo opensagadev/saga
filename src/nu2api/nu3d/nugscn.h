@@ -119,7 +119,13 @@ typedef struct nuvisibilityresult_s {
     u8 *portal_bits;               // 0x1c
     void *visibility_context;      // 0x20
     u8 *instance_tree_bits;        // 0x24
-    u8 state;                      // 0x28
+    union {
+        u8 state; // 0x28
+        struct {
+            u8 : 4;
+            u8 instance_tree_active : 1; // NuVisiInstTree ran this frame
+        };
+    };
 } NuVisibilityResult;
 
 DECOMP_ASSERT(offsetof(NuVisibilityResult, portal_marker) == 0x18, "visibility portal marker offset");

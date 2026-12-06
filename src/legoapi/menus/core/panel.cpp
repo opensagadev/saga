@@ -39,8 +39,67 @@
 #include <stdio.h>
 
 static f32 redbrickslidetime;
-f32 TimerAlpha = 0.0f;
+
+f32 PANEL3DMULX = 0.0f;
+f32 PANEL3DMULY = 0.0f;
+f32 statstime = 0.0f;
+f32 DrawMiniKitTime = 0.0f;
+f32 minikittime;
+f32 DrawBuildUpTime = 0.0f;
+f32 builduptime = 0.0f;
+i32 BuildUpTotal = 0;
+f32 BuildUpScale = 0.0f;
+i32 BuildUpDone = 0;
+f32 DrawCoinTotalTime = 0.0f;
+f32 CoinTotalScale = 0.0f;
+f32 cointotaltime = 0.0f;
+f32 DrawRedBrickTime = 0.0f;
+f32 RedBrickScale = 0.0f;
+f32 goldbricktime = 0.0f;
+i32 drawautosaveicon = 0;
+f32 cointotal_x[2] = {0.0f, 0.0f};
+i32 drawbosshitpoints_2rows = 0;
+i32 testhalf;
+i32 DoubleScore = 0;
+
+// Gameplay panel layout and animation state.  The non-zero constants are the
+// original panel coordinates; the animation values are reset by Panel_Clear.
+f32 POWERUPOBJSIZE = 0.25f;
+f32 DROPINALPHA = 0.75f;
+f32 PANEL_COINX = 0.65f;
+f32 PANEL_COINY = 0.045f;
+f32 PANEL_COINADJUSTDY = -0.006f;
+f32 PANEL_SCOREX = 0.61f;
+f32 PANEL_COINSCALE_START = 1.0f;
+f32 PANEL_COINSCALE_END = 0.35f;
+f32 PANEL_SCORESCALE = 0.375f;
+f32 PANEL_HITPOINTSX = 0.65f;
+f32 PANEL_HEARTY = -0.045f;
+f32 STATSPOSY = 0.745f;
+f32 STATSPOS2Y = 1.255f;
+f32 ICONSIZE = 0.16f;
+f32 ICONX = 0.775f;
+f32 PANEL_REDBRICKSCALE = 0.4f;
+f32 REDBRICKPOSX = 0.725f;
+f32 REDBRICKPOSY = -0.5f;
+f32 REDBRICKPOS2X = 1.25f;
+f32 REDBRICKPOS2Y = -1.255f;
+i32 CUSTOMR1 = 255;
+i32 CUSTOMG1 = 255;
+i32 CUSTOMB1 = 255;
+i32 CUSTOMR2 = 223;
+i32 CUSTOMG2 = 223;
+i32 CUSTOMB2 = 223;
+f32 ICONPROMPTX = 0.65f;
+f32 COINTOTAL_SCORESIZE = 0.5f;
+f32 COINTOTAL_COINSIZE = 0.5f;
+f32 COINTOTAL_COINDX = 0.05f;
+f32 COINTOTAL_SCOREDY = -0.005f;
+i32 cointotal_i_obj[2] = {187, 187};
+f32 BOSSICONY = 0.6125f;
+
 f32 TimerScale = 1.0f;
+f32 TimerAlpha = 1.0f;
 
 namespace {
 #include "legoapi/menus/core/panel_types.h"
@@ -131,14 +190,13 @@ i32 Tag_UpdateHint(HINT_s *hint) {
                 return 0;
             i32 count = 0;
             i32 active = 0;
-            auto count_player = [&](GameObject_s *object) {
+            for (i32 i = 0; i < 8; ++i) {
+                GameObject_s *object = Player[i];
                 if (object != NULL) {
                     ++count;
                     active += (object->apiobj.field_0x1f8 & 0x1080) == 0x1080;
                 }
-            };
-            for (i32 i = 0; i < 8; ++i)
-                count_player(Player[i]);
+            }
             if (active == 2 && count == 2)
                 return 0;
             return (first != NULL && first->field_0xcc0 == NULL) || (second != NULL && second->field_0xcc0 == NULL);
@@ -166,7 +224,7 @@ i32 Tag_UpdateHint(HINT_s *hint) {
             for (i32 i = 0; i < HIGHGAMEOBJECT; ++i) {
                 GameObject_s *object = &Obj[i];
                 if ((object->apiobj.field_0x1f8 & 0x1001) != 0x1001 || object->apiobj.field_0x287 != 0 ||
-                    static_cast<i8>(object->field_0xe23) >= 0)
+                    !object->tag_highlighted)
                     continue;
                 const bool grab = object->id == id_GRABCONTROL || object->id == id_GRABR2CONTROL;
                 if (hint->control_mode_ids[0] == 650) {
@@ -207,13 +265,11 @@ i32 Tag_UpdateHint(HINT_s *hint) {
         case 654: {
             if (VehicleArea == 0)
                 return 0;
-            i32 result;
-            i32 i = 0;
-            do {
+            i32 result = 0;
+            for (i32 i = 0; result == 0 && i < 2; ++i) {
                 result = Player[i] != NULL && static_cast<i8>(Player[i]->apiobj.flags_low) < 0 &&
-                         Player[i]->apiobj.field_0x287 == 0 && (Player[i]->field_0xe24 & 0x10) != 0;
-                ++i;
-            } while (result == 0 && i < 2);
+                         Player[i]->apiobj.field_0x287 == 0 && Player[i]->cable_target_available;
+            }
             return result;
         }
         default:
@@ -254,14 +310,10 @@ char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer) {
     return TTab[CDataList[model].name_id];
 }
 
-// Retail only has the constant-propagated clone of
-// DrawHitPoints(GameObject_s *, float, float, float, float, i32, float, i32); every caller passes 0.0f and 0
-// for the two trailing (unused) arguments, so the clone drops them.
-static __attribute__((noinline, noclone)) void
-DrawHitPoints(GameObject_s *object, float x, float y, float scale, float alpha,
-              i32 alignment) __asm__("_ZL13DrawHitPointsP12GameObject_sffffifi.constprop.39");
-
-static void DrawHitPoints(GameObject_s *object, float x, float y, float scale, float alpha, i32 alignment) {
+// Every caller passes 0.0f and 0 for the two trailing (unused) arguments, so
+// GCC only emits a constant-propagated clone.
+static void DrawHitPoints(GameObject_s *object, float x, float y, float scale, float alpha, i32 alignment, float,
+                          i32) {
     // Retail has no NULL guards here; both callers pass a live object.
     i32 two_rows = 0;
     if (SuperStory != 0 && WORLD->current_level == VADERC_LDATA && object->hitpoints == 10) {
@@ -303,8 +355,8 @@ static void DrawHitPoints(GameObject_s *object, float x, float y, float scale, f
     }
 
     float spacing = scale * 0.35f;
-    const bool widescreen = GetMenuID() == 4 ? TempOptions.field11_0xb != 0
-                                             : Game_OptionsSave != NULL && Game_OptionsSave->field11_0xb != 0;
+    const bool widescreen = GetMenuID() == 4 ? TempOptions.widescreen != 0
+                                             : Game_OptionsSave != NULL && Game_OptionsSave->widescreen != 0;
     if (widescreen) {
         spacing *= 0.85f;
     }
@@ -387,16 +439,7 @@ void UpdateStats() {
             stats_target = 1.0f;
     }
     statstime = SeekLinearF(statstime, stats_target, FRAMETIME);
-    if (SuperStory != 0) {
-        DrawMiniKitTime = 0.0f;
-        MiniKitScale = 1.0f;
-        DrawBuildUpTime = 0.0f;
-        builduptime = 0.0f;
-        BuildUpScale = 1.0f;
-        DrawRedBrickTime = 0.0f;
-        redbrickslidetime = 0.0f;
-        RedBrickScale = 1.0f;
-    } else {
+    if (SuperStory == 0) {
         if (ChallengeMode != 0)
             DrawMiniKitTime = 2.0f;
         if (DrawMiniKitTime > 0.0f)
@@ -441,7 +484,7 @@ void UpdateStats() {
                 DrawBuildUpTime -= FRAMETIME;
             target = 1.0f;
             if (FadeSys.fade != 0.0f || CUTSTOPGAME != 0 ||
-                (Paused == 0 && NetPaused == 0 && !(DrawBuildUpTime > 0.0f)) || screendump != 0 ||
+                (Paused == 0 && NetPaused == 0 && DrawBuildUpTime <= 0.0f) || screendump != 0 ||
                 GetMenuID() == PANEL_MENU_SAVE || GetMenuID() == PANEL_MENU_LOAD ||
                 GetMenuID() == PANEL_MENU_EPISODE_I || GetMenuID() == PANEL_MENU_EPISODE_II ||
                 GetMenuID() == PANEL_MENU_EPISODE_III || GetMenuID() == PANEL_MENU_EPISODE_IV)
@@ -449,14 +492,10 @@ void UpdateStats() {
             builduptime = SeekLinearF(builduptime, target, FRAMETIME);
             const i32 freeplay = GAMEDEMO != 0 ? 0 : FreePlay;
             if (WORLD->area != NULL && (WORLD->area->flags & 0x4010) != 0) {
-                if (BOTHTRUEJEDIGOLDBRICKS == 0) {
-                    if (Game.area_save[WORLD->level_sub_id].true_hero_complete[0] != 0 ||
-                        Game.area_save[WORLD->level_sub_id].true_hero_complete[1] != 0)
-                        goto buildup_finished;
-                } else if (Game.area_save[WORLD->level_sub_id].true_hero_complete[freeplay] != 0) {
-                    goto buildup_finished;
-                }
-                {
+                if (BOTHTRUEJEDIGOLDBRICKS == 0
+                        ? Game.area_save[WORLD->level_sub_id].true_hero_complete[0] == 0 &&
+                              Game.area_save[WORLD->level_sub_id].true_hero_complete[1] == 0
+                        : Game.area_save[WORLD->level_sub_id].true_hero_complete[freeplay] == 0) {
                     const u32 maximum = static_cast<u32>(WORLD->area->true_hero_targets[freeplay]);
                     if (maximum != 0) {
                         if (BuildUpDone == 0) {
@@ -476,8 +515,16 @@ void UpdateStats() {
                     }
                 }
             }
-        buildup_finished:;
         }
+    } else {
+        DrawMiniKitTime = 0.0f;
+        MiniKitScale = 1.0f;
+        DrawBuildUpTime = 0.0f;
+        builduptime = 0.0f;
+        BuildUpScale = 1.0f;
+        DrawRedBrickTime = 0.0f;
+        redbrickslidetime = 0.0f;
+        RedBrickScale = 1.0f;
     }
     if (SuperStory != 0 && (WORLD->current_level->flags & LEVEL_SHOW_COIN_TOTAL) != 0)
         DrawCoinTotalTime = 1.0f;
@@ -510,11 +557,11 @@ void UpdateStats() {
         PowerUp_PanelYRot[1] =
             static_cast<u16>(static_cast<i32>(static_cast<f32>(static_cast<i32>(PowerUp_PanelYRot[1])) + rotation));
     }
-    f32 target = Paused == 0 && Player[0] != NULL && Player[0]->timer_d5c <= 0.0f ? 1.0f : 0.0f;
+    f32 target = Paused == 0 && Player[0] != NULL && Player[0]->hud_icon_timer <= 0.0f ? 1.0f : 0.0f;
     PowerUp_PanelPosMul[0] = SeekLinearF(PowerUp_PanelPosMul[0], target, FRAMETIME + FRAMETIME);
     const f32 frametime = FRAMETIME;
     target = 0.0f;
-    if (Paused == 0 && Player[1] != NULL && Player[1]->timer_d5c <= 0.0f)
+    if (Paused == 0 && Player[1] != NULL && Player[1]->hud_icon_timer <= 0.0f)
         target = 1.0f;
     PowerUp_PanelPosMul[1] = SeekLinearF(PowerUp_PanelPosMul[1], target, frametime + frametime);
 }
@@ -769,20 +816,12 @@ void DrawMeleeTargetsNumber(i16 *targets, u8 *counts, i32 count, u8 reset, nuhsp
 
             i32 red = 255;
             i32 green = 0;
-            if ((counts[i] == meleeTarg_localCount[i]) && meleeTarg_flashTime[i] == 0.0f) {
-                red = 255;
-                green = 0;
-            } else {
+            if (counts[i] != meleeTarg_localCount[i] || meleeTarg_flashTime[i] != 0.0f) {
                 if (meleeTarg_flashTime[i] == 0.0f)
                     meleeTarg_flashTime[i] = 0.01f;
                 meleeTarg_flashTime[i] += FRAMETIME;
 
-                if (meleeTarg_flashTime[i] < 0.375f) {
-                    const f32 phase = meleeTarg_flashTime[i] / 0.375f * 255.0f;
-                    green = static_cast<i32>(phase);
-                    red = static_cast<i32>(255.0f - phase);
-                    meleeTarg_scaleSize[i] = SeekLinearF(meleeTarg_scaleSize[i], 0.0f, 0.1f);
-                } else {
+                if (!(meleeTarg_flashTime[i] < 0.375f)) {
                     if (meleeTarg_flashTime[i] < 0.625f) {
                         meleeTarg_localCount[i] = counts[i];
                         red = 0;
@@ -798,6 +837,11 @@ void DrawMeleeTargetsNumber(i16 *targets, u8 *counts, i32 count, u8 reset, nuhsp
                         red = 255;
                         green = 0;
                     }
+                } else {
+                    const f32 phase = meleeTarg_flashTime[i] / 0.375f * 255.0f;
+                    green = static_cast<i32>(phase);
+                    red = static_cast<i32>(255.0f - phase);
+                    meleeTarg_scaleSize[i] = SeekLinearF(meleeTarg_scaleSize[i], 0.0f, 0.1f);
                 }
             }
 
@@ -999,10 +1043,8 @@ void DrawPanel() {
                     }
                     f32 name_x = -(ICONX + 0.075f);
                     if (object->apiobj.player_controlled && object->apiobj.character_data->name_id != -1) {
-                        bool draw_name = paused != 0;
-                        if (!draw_name && object->hud_icon_timer > 0.0f && !(object->hud_icon_timer >= 2.0f))
-                            draw_name = !(NuFmod(object->hud_icon_timer, 0.4f) >= 0.2f);
-                        if (draw_name) {
+                        if (paused || (object->hud_icon_timer > 0.0f && object->hud_icon_timer < 2.0f &&
+                                       !(NuFmod(object->hud_icon_timer, 0.4f) >= 0.2f))) {
                             const i32 name_alpha = static_cast<i32>(base_alpha * 128.0f);
                             f32 width = Game.options_save.widescreen ? 0.7f : 0.5f;
                             f32 name_y = status_y - 0.125f;
@@ -1013,7 +1055,7 @@ void DrawPanel() {
                     }
                     if (!paused && (FadeSys.fade == 0.0f) && object->apiobj.player_controlled &&
                         MechSystems::Get()->PlayerButton().panel_state == NULL) {
-                        if (ONEPLAYERPOWERUPS && object->field_0xdec > 0.0f) {
+                        if (ONEPLAYERPOWERUPS && !(object->field_0xdec <= 0.0f)) {
                             if (!FindGameMsgsWithID(7, 0, object->apiobj.field_0x27c, NULL) &&
                                 (object->field_0xdec >= 3.0f ||
                                  PickupFlickerFrame % PickUpFlickerFrames < PickUpFlickerTest)) {
@@ -1043,8 +1085,9 @@ void DrawPanel() {
                         }
                     }
                     if (object->apiobj.player_controlled) {
-                        DrawHitPoints(object, -PANEL_HITPOINTSX, raised_hearts ? status_y : status_y + PANEL_HEARTY,
-                                      0.195f, alpha, 2);
+                        f32 hearts_x = -PANEL_HITPOINTSX;
+                        DrawHitPoints(object, hearts_x, raised_hearts ? status_y : status_y + PANEL_HEARTY, 0.195f,
+                                      alpha, 2, 0.0f, 0);
                     } else if (!paused && !CUTSTOPGAME) {
                         i32 dropin_alpha = static_cast<i32>(DROPINALPHA * 128.0f);
                         if (dropin_alpha > 0) {
@@ -1057,7 +1100,7 @@ void DrawPanel() {
                     if (!raised_hearts) {
                         if (arcade_flags & 2) {
                             sprintf(text, "%i/%i", AreaGlobals.values.field_0x2c,
-                                    Arcade_Mode[static_cast<i8>(ArcadeItem.field_c_0xc)].target);
+                                    Arcade_Mode[ArcadeItem[ARCADEITEM_MODE].value].target);
                             f32 coin_x = -PANEL_COINX;
                             f32 scale = object->coinpacket->scale * PANEL_SCORESCALE;
                             f32 y = status_y + PANEL_COINY;
@@ -1095,7 +1138,7 @@ void DrawPanel() {
                                 if (arcade_flags & 8)
                                     target = arcade_placed_stud_total;
                                 else if (arcade_flags & 4)
-                                    target = Arcade_Mode[static_cast<i8>(ArcadeItem.field_c_0xc)].target;
+                                    target = Arcade_Mode[ArcadeItem[ARCADEITEM_MODE].value].target;
                                 if (target != 0) {
                                     Text_MakeScore(target, auxiliary);
                                     sprintf(text, "(%s)", auxiliary);
@@ -1177,7 +1220,7 @@ void DrawPanel() {
                 if (FadeSys.fade == 0.0f) {
                     f32 boss_alpha = statstime;
                     DrawCharIcon(boss->id, 0.0f, BOSSICONY, 0.0f, 0.16f, 0xa7, boss_alpha, boss_alpha, 1, NULL);
-                    DrawHitPoints(boss, 0.0f, 0.47f, 0.2f, boss_alpha, 0);
+                    DrawHitPoints(boss, 0.0f, 0.47f, 0.2f, boss_alpha, 0, 0.0f, 0);
                     hide_target = 1;
                 } else
                     drawbosshitpoints_2rows = 0;
@@ -1306,6 +1349,9 @@ void DrawPanel() {
         Hint_Draw(-1);
         DrawGameMessages();
     }
+    // Shared tail: every early-out above (level loading, status screens, bonus
+    // results, cutscenes, non-gameplay levels) still draws the menu and the autosave
+    // icon. Retail reaches this one block from each of those paths.
 draw_panel_menu:
     if (removed_controller == -1 && !editor_active)
         DrawMenu(paused);

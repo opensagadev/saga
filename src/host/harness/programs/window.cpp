@@ -66,7 +66,7 @@ extern "C" i32 waiting_for_character;
 extern i32 waiting_for_new_level;
 extern "C" volatile i32 abort_load;
 extern "C" i32 reset_load;
-extern i32 CharacterDataLoad;
+extern volatile i32 CharacterDataLoad;
 extern "C" i32 NewMode;
 extern i32 Paused;
 extern FadeSystem FadeSys;
@@ -343,10 +343,10 @@ namespace {
             snapshot.character_model_flags = character->model_flags;
             snapshot.move_function = character->move_fn;
             snapshot.animate_function = character->animate_fn;
-            if (character->field11_0x24 != nullptr) {
-                GAMECHARACTERDATA *game_character = static_cast<GAMECHARACTERDATA *>(character->field11_0x24);
+            if (character->game_character != nullptr) {
+                GAMECHARACTERDATA *game_character = character->game_character;
                 snapshot.game_character_flags = game_character->flags_090;
-                snapshot.character_movement_type = static_cast<i8>(game_character->field275_0x116);
+                snapshot.character_movement_type = static_cast<i8>(game_character->uses_weapon_action);
             }
         }
         if (Player[0]->apiobj.character_model != nullptr &&
@@ -364,9 +364,9 @@ namespace {
         if (Obj != nullptr && Player[0] >= Obj && Player[0] < Obj + HIGHGAMEOBJECT) {
             snapshot.object_index = static_cast<i32>(Player[0] - Obj);
         }
-        if (Player[0]->apiobj.character_data != nullptr && Player[0]->apiobj.character_data->field11_0x24 != nullptr) {
+        if (Player[0]->apiobj.character_data != nullptr && Player[0]->apiobj.character_data->game_character != nullptr) {
             snapshot.movement_speed =
-                static_cast<GAMECHARACTERDATA *>(Player[0]->apiobj.character_data->field11_0x24)->movement_speed;
+                Player[0]->apiobj.character_data->game_character->run_speed;
         }
         snapshot.camera_position = {global_camera.mtx.m30, global_camera.mtx.m31, global_camera.mtx.m32};
         if (GameCam != nullptr) {
@@ -967,7 +967,7 @@ i32 saga::host::harness::run_window(const WindowOptions &options) {
                          player->target_velocity.x, player->target_velocity.y, player->target_velocity.z,
                          api.movement_direction.x, api.movement_direction.z, api.field_0x27d,
                          static_cast<i8>(api.field_0x281), api.facing_angle, player->current_input_angle,
-                         player->field_0xe20, player->field_0xefd);
+                         player->field_0xe20, player->moving_backwards);
             }
         }
         if (options.script_input) {
@@ -1137,12 +1137,12 @@ i32 saga::host::harness::run_window(const WindowOptions &options) {
                              scripted_action_active.queued_context_animation, scripted_action_active.animation_current,
                              scripted_action_active.animation_requested, scripted_action_active.animation_flags);
                     const GAMECHARACTERDATA *weapon_data =
-                        static_cast<const GAMECHARACTERDATA *>(Player[0]->apiobj.character_data->field11_0x24);
+                        Player[0]->apiobj.character_data->game_character;
                     LOG_INFO("scripted weapon: scale=%.3f model=%d joints=(%d,%d,%d,%d) color=%u flags=0x%x "
                              "models-active=(hilt=%u,green=%u,blue=%u)",
                              Player[0]->weapon_scale, weapon_data->weapon_model, weapon_data->weapon_joints[0],
                              weapon_data->weapon_joints[1], weapon_data->weapon_joints[2],
-                             weapon_data->weapon_joints[3], weapon_data->field_0x117, weapon_data->field_0x94,
+                             weapon_data->weapon_joints[3], weapon_data->variant, weapon_data->field_0x94,
                              WORLD->lev_objs[0x11].active, WORLD->lev_objs[0x67].active, WORLD->lev_objs[0x69].active);
                     scripted_stage = HostScriptedInputStage::action_wait_release;
                     scripted_stage_ticks = elapsed_ticks;
@@ -1530,7 +1530,7 @@ i32 saga::host::harness::run_window(const WindowOptions &options) {
             const CHARACTERDATA *character = object.apiobj.character_data;
             const CHARACTERMODEL_s *model = object.apiobj.character_model;
             void **animations = model != nullptr ? model->model_data_b : nullptr;
-            const PLAYERCHARACTERCONFIG_s *config = character != nullptr ? character->player_config : nullptr;
+            const GAMECHARACTERDATA_s *config = character != nullptr ? character->game_character : nullptr;
             LOG_INFO(
                 "scripted object[%d]: id=%d file=%s pos=(%.3f,%.3f,%.3f) matrix=(%.3f,%.3f,%.3f) "
                 "collision-y=(%.3f..%.3f) floor=%.3f bounds=(%.3f..%.3f) scale=%.3f "
@@ -1547,8 +1547,8 @@ i32 saga::host::harness::run_window(const WindowOptions &options) {
                 object.idle_animation_limit, animations != nullptr && animations[0] != nullptr,
                 animations != nullptr && animations[1] != nullptr, animations != nullptr && animations[25] != nullptr,
                 animations != nullptr && animations[118] != nullptr, object.apiobj.field_0x1f8,
-                object.apiobj.field_0x1f4, config != nullptr ? config->model_origin_joint : -2,
-                config != nullptr ? config->collision_origin_joint : -2);
+                object.apiobj.field_0x1f4, config != nullptr ? config->collision_locator : -2,
+                config != nullptr ? config->shield_locator : -2);
 
             if ((object.apiobj.field_0x1f4 & APIOBJECT_MOTION_FLAG_AI_CONTROLLED) != 0) {
                 const AISCRIPTPROCESS *processor = reinterpret_cast<const AISCRIPTPROCESS *>(&object.ai);

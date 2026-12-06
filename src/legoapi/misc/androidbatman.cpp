@@ -38,14 +38,13 @@
 
 extern "C" {
     void *DVD = NULL;
-    nupad_s *Game_NuPad_Store[2];
-    nupad_s **Game_NuPad;
+    i32 g_disableFurtherUpdates;
+    extern nupad_s *Game_NuPad_Store[2];
 }
 
-i32 app_tbgameset;
-i32 app_tbplayerset;
-i32 app_tbaiset;
-i32 app_tbdrawset;
+i32 CHARACTERBUFFERSIZE = 0x800000;
+i32 SUPERBUFFERSIZE = 0x2EB8EEB;
+
 
 static u8 s_SystemPausedTracks[2];
 
@@ -65,7 +64,7 @@ static void SystemPauseCallback(const NuPhoneOSMessageData *) {
     for (i32 player_index = 0; player_index < 2; ++player_index) {
         GameObject_s *player = Player[player_index];
         if (!(Paused == 0 && GameTimer.update_count != 0 && !(memcard_autosavepredelay > 0.0f) && NewMode == 0 &&
-              player != NULL && (static_cast<i8>(player->apiobj.field_0x1f8) < 0) &&
+              player != NULL && player->apiobj.is_player &&
               (LEGOCONTEXT_DROPIN == -1 || LEGOCONTEXT_DROPIN != static_cast<i8>(player->field_0x7a5)) &&
               NewLData == NULL && FadeSys.fade == 0.0f && editor_active == 0 && GameTimer.time_elapsed > 0.0f &&
               world != NULL && world->current_level != TITLES_LDATA && GameMenu[GameMenuLevel].menu == -1 &&
@@ -194,9 +193,9 @@ void InitOnce(i32 argc, char **param_2) {
     );
 
     pNuCam = NuCameraCreate();
-    Game.options_save.field11_0xb = static_cast<u8>(NuIOS_IsWidescreen());
-    WidescreenCode(Game.options_save.field11_0xb);
-    InitPanel(Game.options_save.field11_0xb);
+    Game.options_save.widescreen = static_cast<u8>(NuIOS_IsWidescreen());
+    WidescreenCode(Game.options_save.widescreen);
+    InitPanel(Game.options_save.widescreen);
 
     app_tbgameset = NuTimeBarCreateSet(0);
     app_tbplayerset = NuTimeBarCreateSet(0);

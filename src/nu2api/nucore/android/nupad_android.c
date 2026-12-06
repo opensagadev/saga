@@ -5,6 +5,8 @@
 // The original unit constructs its six homogeneous vectors.
 #include "nu2api/nucore/nuvuvec.hpp"
 
+static u8 g_NuPad[0x2d0];
+
 i32 ScaleAndClamp(i32 value) {
     value = value * 4224 / 1048576;
     if (value < -128)

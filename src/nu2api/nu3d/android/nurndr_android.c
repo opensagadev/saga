@@ -48,6 +48,7 @@
 
 numtl_s *g_boundMaterial = nullptr;
 void *g_boundLightPacket = nullptr;
+i32 g_boundSkinPacket;
 NuVertexFormatPS *g_boundVertexFormat = NULL;
 u32 g_activeAttributes = 0;
 u32 g_boundShader = 0;
@@ -68,14 +69,13 @@ static inline usize ptrToUsize(const void *p) {
     return reinterpret_cast<usize>(p);
 }
 
-__attribute__((weak)) GLenum NuIOS_PlatformVertexAttributeType(GLenum type) {
-    return type;
-}
-
-__attribute__((weak)) isize NuIOS_PlatformPrepareImmediateVertexData(isize data_address, usize) {
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-    return data_address;
-}
+#if !defined(__ANDROID__)
+// Port hooks for the host builds; each host platform layer defines them.
+GLenum NuIOS_PlatformVertexAttributeType(GLenum type);
+#ifdef __EMSCRIPTEN__
+isize NuIOS_PlatformPrepareImmediateVertexData(isize data_address, usize data_size);
+#endif
+#endif
 
 // ---------------------------------------------------------------------------
 extern "C" {
@@ -752,7 +752,6 @@ void NuIOSDLLightsCallback(void *arg) {
     NuVec4Add(&average_direction, &lights->light_direction[0], &lights->light_direction[1]);
     NuVec4Add(&average_direction, &average_direction, &lights->light_direction[2]);
     NuVecNorm(reinterpret_cast<NUVEC *>(&average_direction), reinterpret_cast<NUVEC *>(&average_direction));
-    average_direction.w = 1.0f;
     NuShaderManagerSetfv(0x4e, &average_direction.x);
 
     NUVEC4 average_colour;
@@ -791,6 +790,7 @@ extern "C" void NuRndrPspDraw(void) {
 
 i32 rndr_blend_shape_deformer_wt_cnt = 0x3f00;
 i32 rndr_blend_shape_deformer_wt_ptrs_cnt = 0x800;
+i32 nurndr_half_scale = 8;
 static f32 rndr_blend_shape_deformer_wts[0x4000][0x21];
 static f32 *rndr_blend_shape_deformer_wt_ptrs[0x800];
 
@@ -1000,7 +1000,7 @@ extern "C" {
                 b.z = radius;
                 if (NuRndrShadPolDat[i].y_rotation || NuRndrShadPolDat[i].z_rotation ||
                     NuRndrShadPolDat[i].x_rotation) {
-                    NUMTX matrix __attribute__((aligned(16)));
+                    NUMTX matrix;
                     NuMtxSetIdentity(&matrix);
                     if (NuRndrShadPolDat[i].y_rotation)
                         NuMtxRotateY(&matrix, (i16)NuRndrShadPolDat[i].y_rotation);

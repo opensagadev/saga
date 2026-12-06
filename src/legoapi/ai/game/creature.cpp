@@ -19,6 +19,7 @@
 #include "legoapi/world/world.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nu3d/nutex.h"
+#include "nu2api/numath/numtx_inline.h"
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/nu3d/nuspecial.h"
@@ -135,7 +136,7 @@
 #include "legoapi/lib/camera.h"
 #include "legoapi/misc/utilities.h"
 
-i32 draw_para = 1;
+extern i32 draw_para;
 
 // These rotations are also used by the shop translation unit. Keep them local
 // so the compiler can inline the matrix arithmetic at each call site.
@@ -196,32 +197,30 @@ static inline void ShopRotateZ(NUMTX *m, NUANG a) {
 extern i16 tPOWERBRICK, tLOCKED, tGOLDBRICK;
 extern void (*DisguiseAdjustFn)(i32, i32, NUVEC *, NUVEC *);
 
+numtl_s *ShadowMat = NULL;
+COLLECTION_s MasterCollection = {};
+COLLECTION_s CharacterCollection = {};
+COLLECTION_s VehicleCollection = {};
+COLLECTION_s MiniKitCollection = {};
+COLLECTION_s ShopCollection = {};
+COLLECTION_s JediCollection = {};
+COLLECTION_s BlasterCollection = {};
+COLLECTION_s BountyHunterCollection = {};
+EXTRAMODEL ExtraModelList[1] = {{0}};
+ANIMREDIRECT AnimRedirectList_Batman[1];
+f32 DEFAULT_MOVE_RANGE = 0.0f;
+i32 DEFAULT_MOVE_RANGE_TYPE;
+void *PlayerSuit[8];
+i32 makeplayerlist_freeplay = 0;
+COINPACKET CoinPacket[2];
+i32 cc;
+i32 addcreature_override_id_check;
+i32 rotorder;
+i32 game_keepmergeaction = 0;
+
 u8 CharClipToBlobShadows;
 
-static inline void DrawSetRotationY(NUMTX *matrix, NUANG angle) {
-    const f32 cosine = NU_COS_LUT(angle);
-    const f32 sine = NU_SIN_LUT(angle);
-    typedef f32 __attribute__((may_alias)) af32;
-    af32 *m = reinterpret_cast<af32 *>(matrix);
-    m[5] = 1.0f;
-    m[15] = 1.0f;
-    m[0] = cosine;
-    m[1] = 0.0f;
-    m[2] = -sine;
-    m[3] = 0.0f;
-    m[4] = 0.0f;
-    m[6] = 0.0f;
-    m[7] = 0.0f;
-    m[8] = sine;
-    m[9] = 0.0f;
-    m[10] = cosine;
-    m[11] = 0.0f;
-    m[12] = 0.0f;
-    m[13] = 0.0f;
-    m[14] = 0.0f;
-}
-
-extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
+extern "C" i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
 
 struct AISYS_s;
 
@@ -229,39 +228,25 @@ extern "C" VARIPTR characterbuffer_ptr;
 extern "C" VARIPTR characterbuffer_end;
 extern "C" i32 waiting_for_character;
 
-extern "C" {
-    i32 hub_character_ready = -1;
+
+static u32 LayerBit(const u8 *layer) {
+    return 1u << *layer;
 }
 
-static u32 LayerBit(u8 layer) {
-    return 1u << layer;
-}
+i32 g_loadingCharacterInHub;
+f32 WaitingForCharacterTime = 0;
+u8 hub_custodians_finished_loading = 0;
 
-#if defined(__i386__)
-#define MOSEISLEY_LAYERS_ATTR __attribute__((noinline, noclone, regparm(1)))
-#else
-#define MOSEISLEY_LAYERS_ATTR __attribute__((noinline, noclone))
-#endif
-static MOSEISLEY_LAYERS_ATTR void SetLayers_MOSEISLEYCITIZEN(u32 *layers)
-    __asm__("_ZL26SetLayers_MOSEISLEYCITIZENP12GameObject_s.isra.2");
-
-i32 NOTERRAINSTOP;
+extern i32 NOTERRAINSTOP;
 extern "C" i16 id_SNAKE;
 
-i32 testshadowfix = 1;
+extern i32 testshadowfix;
 
 namespace {
 #include "legoapi/render/core/terrain_types.h"
+#include "nu2api/numath/nuvu0.h"
 
 } // namespace
-
-#if defined(__i386__)
-#define TERRAIN_KILL_PLAYER_ATTR __attribute__((noinline, noclone, regparm(2)))
-#else
-#define TERRAIN_KILL_PLAYER_ATTR __attribute__((noinline, noclone))
-#endif
-static TERRAIN_KILL_PLAYER_ATTR i32 TerrainKillPlayer(GameObject_s *object, i32 surface, const f32 *normal_y)
-    __asm__("_ZL17TerrainKillPlayerP12GameObject_siP7nuvec_s.isra.4");
 
 // Original 0x378fb0: the optimized rotating scan shares the terrain engine state.
 
@@ -270,27 +255,522 @@ struct PLAYERPACKET_s;
 extern i32 complexsockposition_forcesock;
 extern i32 movegamecamera_forcesock;
 extern i32 LevFlag[4];
+extern PLAYERSTARTENTRY PlayerStart[8];
 
 // ---- Misc player/gameobject helpers relocated from doorstubs.cpp ----
 
 namespace {
 
     constexpr f32 kInvalidSurfaceHeight = 2000000.0f;
-
-    void SyncPlayerSpawnPosition(GameObject_s *obj) {
-        const NUVEC &position = obj->apiobj.position;
-
-        obj->apiobj.initial_position = position;
-        obj->apiobj.collision_position = position;
-        plr_lastpos = position;
-        obj->apiobj.start_position = position;
-    }
-
 } // namespace
 
-static inline PlayerAIFlagBits *PlayerAIFlags(u8 *object, i32 offset) {
-    return reinterpret_cast<PlayerAIFlagBits *>(object + offset);
+// Character id slots, resolved by name through CharFixUp when the character
+// table loads.
+i32 PLAYERHITPOINTS_2HEARTSIN1 = 1;
+i16 id_DEFAULTCHARACTER[2] = {-1, -1};
+
+extern "C" {
+    i16 id_BATMAN = -1;
+    i16 id_ROBIN = -1;
+    i16 id_HENCHMAN = -1;
+    i16 id_BUGGY = -1;
+    i16 id_GLIDEPACK = -1;
+    i16 id_RADIOCAR = -1;
+    i16 id_POLICECAR = -1;
+    i16 id_TWOFACE = -1;
+    i16 id_HARLEYQUINN = -1;
+    i16 id_CATWOMAN = -1;
+    i16 id_WHIP = -1;
+    i16 id_PENGUIN_BOMB = -1;
+    i16 id_PENGUIN_GOON = -1;
+    i16 id_PENGUIN_GOON_GUN = -1;
+    i16 id_JOKER_GOON = -1;
+    i16 id_JOKER_GOON_GUN = -1;
+    i16 id_RIDDLER_GOON = -1;
+    i16 id_RIDDLER_GOON_GUN = -1;
+    i16 id_JACKINABOX = -1;
+    i16 id_MOWER = -1;
+    i16 id_DODGEM = -1;
+    i16 id_GYROCOPTER = -1;
+    i16 id_CLAYFACE = -1;
+    i16 id_PENGUIN = -1;
+    i16 id_UMBRELLA = -1;
+    i16 id_POISONIVY = -1;
+    i16 id_QUIGONJINN = -1;
+    i16 id_MACEWINDU = -1;
+    i16 id_OBIWANKENOBI = -1;
+    i16 id_PRINCESSLEIA = -1;
+    i16 id_PRINCESSLEIASLAVE = -1;
+    i16 id_PRINCESSLEIABOUSHH = -1;
+    i16 id_CAPTAINANTILLES = -1;
+    i16 id_CAPTAINTARPALS = -1;
+    i16 id_IMPERIALGUARD = -1;
+    i16 id_BODYGUARD = -1;
+    i16 id_DARTHMAUL = -1;
+    i16 id_GAMORREANGUARD = -1;
+    i16 id_BATTLEDROID = -1;
+    i16 id_BATTLEDROIDCOMMANDER = -1;
+    i16 id_BATTLEDROIDGEONOSIAN = -1;
+    i16 id_BATTLEDROIDSECURITY = -1;
+    i16 id_CLONEEP3 = -1;
+    i16 id_CLONEEP3SAND = -1;
+    i16 id_NAFFDROID1 = -1;
+    i16 id_NAFFDROID2 = -1;
+    i16 id_NAFFDROID3 = -1;
+    i16 id_NAFFDROID4 = -1;
+    i16 id_MOUSEDROID = -1;
+    i16 id_PROBEDROID = -1;
+    i16 id_PKDROID = -1;
+    i16 id_SNAKE = -1;
+    i16 id_BAT = -1;
+    i16 id_WOMPRAT = -1;
+    i16 id_WAMPA = -1;
+    i16 id_HANINCARBONITE = -1;
+    i16 id_YODA = -1;
+    i16 id_YODAGHOST = -1;
+    i16 id_MOSEISLEYCITIZEN = -1;
+    i16 id_CANTINAALIEN = -1;
+    i16 id_CLOUDCITYCITIZEN = -1;
+    i16 id_GEONOSIAN = -1;
+    i16 id_WATTO = -1;
+    i16 id_WEIRDO1 = -1;
+    i16 id_WEIRDO2 = -1;
+    i16 id_CHEWBACCA = -1;
+    i16 id_WOOKIEE = -1;
+    i16 id_ATST = -1;
+    i16 id_ATST_LOWRES = -1;
+    i16 id_BARMAN = -1;
+    i16 id_DROIDEKA = -1;
+    i16 id_SUPERBATTLEDROID = -1;
+    i16 id_BOBAFETT = -1;
+    i16 id_4LOM = -1;
+    i16 id_TRAININGREMOTE = -1;
+    i16 id_ATAT = -1;
+    i16 id_SERVICECAR = -1;
+    i16 id_DRAGBOMB = -1;
+    i16 id_CLONEWALKER = -1;
+    i16 id_EWOK = -1;
+    i16 id_WICKET = -1;
+    i16 id_CATAPULT = -1;
+    i16 id_BASKETCANNON = -1;
+    i16 id_BANTHA = -1;
+    i16 id_BOMARRMONK = -1;
+    i16 id_DEWBACK = -1;
+    i16 id_LANDSPEEDER = -1;
+    i16 id_TAUNTAUN = -1;
+    i16 id_SPEEDERBIKE = -1;
+    i16 id_HEAVYREPEATINGCANNON = -1;
+    i16 id_BIGGUN = -1;
+    i16 id_TROOPERCANNON = -1;
+    i16 id_CANNON = -1;
+    i16 id_MOSCANNON = -1;
+    i16 id_JABBA = -1;
+    i16 id_BOSSNASS = -1;
+    i16 id_SLAVE1 = -1;
+    i16 id_YWING = -1;
+    i16 id_TIEBOMBER = -1;
+    i16 id_GRIEVOUS = -1;
+    i16 id_TIEFIGHTERDARTH = -1;
+    i16 id_TIEFIGHTER = -1;
+    i16 id_GRABCONTROL = -1;
+    i16 id_GRABR2CONTROL = -1;
+    i16 id_JAWA = -1;
+    i16 id_GRABMACHINE = -1;
+    i16 id_GRABMAGNET = -1;
+    i16 id_ROBOTBASE = -1;
+    i16 id_LUKESKYWALKERDAGOBAH = -1;
+    i16 id_SNOWMOB = -1;
+    i16 id_SNOWTROOPER = -1;
+    i16 id_DEATHSTARTROOPER = -1;
+    i16 id_DARTHVADER = -1;
+    i16 id_THEEMPEROR = -1;
+    i16 id_MILLENNIUMFALCON = -1;
+    i16 id_SPEEDERBIKESNOW = -1;
+    i16 id_KAADU = -1;
+    i16 id_GUNGAN = -1;
+    i16 id_FALUMPASET = -1;
+    i16 id_STAP = -1;
+    i16 id_STAP2 = -1;
+    i16 id_JUMBOHOMINGDROID = -1;
+    i16 id_JARJAR = -1;
+    i16 id_PADMECLAWED = -1;
+    i16 id_ANAKINPADAWAN = -1;
+    i16 id_OBIWANKENOBIJEDIMASTER = -1;
+    i16 id_SHAAKTI = -1;
+    i16 id_LUMINARA = -1;
+    i16 id_BOB = -1;
+    i16 id_JANGOFETT = -1;
+    i16 id_JEDISTARFIGHTERYELLOWEP3 = -1;
+    i16 id_JEDISTARFIGHTERREDEP3 = -1;
+    i16 id_RANCOR = -1;
+    i16 id_OBIWANKENOBIEP3 = -1;
+    i16 id_ANAKINJEDI = -1;
+    i16 id_ANAKINJEDISCARRED = -1;
+    i16 id_REPUBLICGUNSHIP = -1;
+    i16 id_REPUBLICGUNSHIP_GREEN = -1;
+    i16 id_NEW_REPUBLIC_GUNSHIP = -1;
+    i16 id_NEW_REPUBLIC_GUNSHIP_GREEN = -1;
+    i16 id_COUNTDOOKU = -1;
+    i16 id_PALPATINE = -1;
+    i16 id_KITFISTO = -1;
+    i16 id_R2D2 = -1;
+    i16 id_R2Q5 = -1;
+    i16 id_XWING = -1;
+    i16 id_ROYALGUARD = -1;
+    i16 id_SNOWSPEEDER = -1;
+    i16 id_TIEINTERCEPTOR = -1;
+    i16 id_IMPERIALSHUTTLE = -1;
+    i16 id_UGNAUGHT = -1;
+    i16 id_SENTRYDROID = -1;
+    i16 id_KAMINOANDROID = -1;
+    i16 id_STORMTROOPER = -1;
+    i16 id_BEACHTROOPER = -1;
+    i16 id_IMPERIALSHUTTLEPILOT = -1;
+    i16 id_IMPERIALOFFICER = -1;
+    i16 id_GRANDMOFFTARKIN = -1;
+    i16 id_GONKDROID = -1;
+    i16 id_C3PO = -1;
+    i16 id_TC14 = -1;
+    i16 id_MOONCAR = -1;
+    i16 id_MAPCAR = -1;
+    i16 id_WOOKIEFLYER = -1;
+    i16 id_IMPERIALSPY = -1;
+    i16 id_GREEDO = -1;
+    i16 id_BOSSK = -1;
+    i16 id_CANTINABAND = -1;
+    i16 id_PITDROID = -1;
+    i16 id_TOWNCAR = -1;
+    i16 id_TRACTOR = -1;
+    i16 id_FIRETRUCK = -1;
+    i16 id_LIFEBOAT = -1;
+    i16 id_LAMASU = -1;
+    i16 id_TAUNWE = -1;
+    i16 id_DEXTER = -1;
+    i16 id_BIBFORTUNA = -1;
+    i16 id_ADMIRALACKBAR = -1;
+    i16 id_LOBOT = -1;
+    i16 id_BESPINGUARD = -1;
+    i16 id_TUSKENRAIDER = -1;
+    i16 id_BUZZDROID = -1;
+    i16 id_CLONEARC = -1;
+    i16 id_NABOOSTARFIGHTER = -1;
+    i16 id_NABOOSTARFIGHTERLIME = -1;
+    i16 id_FLASHSPEEDER = -1;
+    i16 id_SKELETON = -1;
+    i16 id_MINIDROIDEKA = -1;
+    i16 id_MINIXWING = -1;
+    i16 id_MINIYWING = -1;
+    i16 id_MINITIEINTERCEPTOR = -1;
+    i16 id_MINITIEBOMBER = -1;
+    i16 id_MINISTARDESTROYER = -1;
+    i16 id_MINIATAT = -1;
+    i16 id_MINIROYALSTARSHIP = -1;
+    i16 id_MINIIMPERIALSHUTTLE = -1;
+    i16 id_MINIMILLENNIUMFALCON = -1;
+    i16 id_MINIATST = -1;
+    i16 id_MINIATTE = -1;
+    i16 id_MINISLAVE1 = -1;
+    i16 id_MINITIEFIGHTER = -1;
+    i16 id_MINITIEADVANCED = -1;
+    i16 id_MINISITHINFILTRATOR = -1;
+    i16 id_MINISOLARSAILOR = -1;
+    i16 id_MINISANDCRAWLER = -1;
+    i16 id_ANAKINSPOD = -1;
+    i16 id_ANAKINSPODGREEN = -1;
+    i16 id_SEBULBASPOD = -1;
+    i16 id_GASGANOSPOD = -1;
+    i16 id_ANOTHERMISCPOD = -1;
+    i16 id_ANOTHERMISCPOD2 = -1;
+    i16 id_ANAKINSNEWPOD = -1;
+    i16 id_ANAKINSNEWPODGREEN = -1;
+    i16 id_ANAKINSSPEEDER = -1;
+    i16 id_ANAKINSSPEEDER_GREEN = -1;
+    i16 id_ZAMSSPEEDER = -1;
+    i16 id_VULTUREDROID = -1;
+    i16 id_DROIDTRIFIGHTER = -1;
+    i16 id_DROIDSTARFIGHTER = -1;
+
+    CHARFIXUP CharFixUp[222] = {
+        {"weirdo1", &id_WEIRDO1},
+        {"weirdo2", &id_WEIRDO2},
+        {"batman", &id_BATMAN},
+        {"robin", &id_ROBIN},
+        {"henchman", &id_HENCHMAN},
+        {"buggy", &id_BUGGY},
+        {"glidepack", &id_GLIDEPACK},
+        {"radiocar", &id_RADIOCAR},
+        {"policecar", &id_POLICECAR},
+        {"twoface", &id_TWOFACE},
+        {"harleyquinn", &id_HARLEYQUINN},
+        {"catwoman", &id_CATWOMAN},
+        {"whip", &id_WHIP},
+        {"PenguinBomb", &id_PENGUIN_BOMB},
+        {"p_goon", &id_PENGUIN_GOON},
+        {"p_goon_gun", &id_PENGUIN_GOON_GUN},
+        {"j_goon", &id_JOKER_GOON},
+        {"j_goon_gun", &id_JOKER_GOON_GUN},
+        {"r_goon", &id_RIDDLER_GOON},
+        {"r_goon_gun", &id_RIDDLER_GOON_GUN},
+        {"jackinabox", &id_JACKINABOX},
+        {"mower", &id_MOWER},
+        {"dodgem", &id_DODGEM},
+        {"gyrocopter", &id_GYROCOPTER},
+        {"clayface", &id_CLAYFACE},
+        {"penguin", &id_PENGUIN},
+        {"umbrella", &id_UMBRELLA},
+        {"poisonivy", &id_POISONIVY},
+        {"quigonjinn", &id_QUIGONJINN},
+        {"macewindu", &id_MACEWINDU},
+        {"obiwankenobi", &id_OBIWANKENOBI},
+        {"princessleia", &id_PRINCESSLEIA},
+        {"princessleia_slave", &id_PRINCESSLEIASLAVE},
+        {"princessleia_Boushh", &id_PRINCESSLEIABOUSHH},
+        {"captainantilles", &id_CAPTAINANTILLES},
+        {"captaintarpals", &id_CAPTAINTARPALS},
+        {"imperialguard", &id_IMPERIALGUARD},
+        {"bodyguard", &id_BODYGUARD},
+        {"darthmaul", &id_DARTHMAUL},
+        {"gamorreanguard", &id_GAMORREANGUARD},
+        {"battledroid", &id_BATTLEDROID},
+        {"battledroid_commander", &id_BATTLEDROIDCOMMANDER},
+        {"battledroid_geonosian", &id_BATTLEDROIDGEONOSIAN},
+        {"battledroid_security", &id_BATTLEDROIDSECURITY},
+        {"Clone_Ep3", &id_CLONEEP3},
+        {"Clone_Ep3_Sand", &id_CLONEEP3SAND},
+        {"naffdroid1", &id_NAFFDROID1},
+        {"naffdroid2", &id_NAFFDROID2},
+        {"naffdroid3", &id_NAFFDROID3},
+        {"naffdroid4", &id_NAFFDROID4},
+        {"mousedroid", &id_MOUSEDROID},
+        {"probedroid", &id_PROBEDROID},
+        {"pkdroid", &id_PKDROID},
+        {"snake", &id_SNAKE},
+        {"bat", &id_BAT},
+        {"womprat", &id_WOMPRAT},
+        {"wampa", &id_WAMPA},
+        {"hanincarbonite", &id_HANINCARBONITE},
+        {"yoda", &id_YODA},
+        {"c3po", &id_C3PO},
+        {"tc14", &id_TC14},
+        {"yoda_ghost", &id_YODAGHOST},
+        {"moseisleycitizen", &id_MOSEISLEYCITIZEN},
+        {"cantinaaliens", &id_CANTINAALIEN},
+        {"cloudcitycitizen", &id_CLOUDCITYCITIZEN},
+        {"geonosian", &id_GEONOSIAN},
+        {"watto", &id_WATTO},
+        {"weirdo1", &id_WEIRDO1},
+        {"weirdo2", &id_WEIRDO2},
+        {"chewbacca", &id_CHEWBACCA},
+        {"wookie", &id_WOOKIEE},
+        {"atst", &id_ATST},
+        {"atst_lowres", &id_ATST_LOWRES},
+        {"atst", &id_ATST},
+        {"barman", &id_BARMAN},
+        {"destroyer", &id_DROIDEKA},
+        {"superbattledroid", &id_SUPERBATTLEDROID},
+        {"bobafett", &id_BOBAFETT},
+        {"trainingremote", &id_TRAININGREMOTE},
+        {"atat", &id_ATAT},
+        {"service_car", &id_SERVICECAR},
+        {"dragbomb", &id_DRAGBOMB},
+        {"clonewalker", &id_CLONEWALKER},
+        {"wicket", &id_WICKET},
+        {"ewok", &id_EWOK},
+        {"catapult", &id_CATAPULT},
+        {"basketcannon", &id_BASKETCANNON},
+        {"r2q5", &id_R2Q5},
+        {"bantha", &id_BANTHA},
+        {"bomarrmonk", &id_BOMARRMONK},
+        {"dewback", &id_DEWBACK},
+        {"speeder_land", &id_LANDSPEEDER},
+        {"tauntaun", &id_TAUNTAUN},
+        {"speederbike", &id_SPEEDERBIKE},
+        {"heavyrepeatingcannon", &id_HEAVYREPEATINGCANNON},
+        {"biggun", &id_BIGGUN},
+        {"4lom", &id_4LOM},
+        {"troopercannon", &id_TROOPERCANNON},
+        {"moscannon", &id_MOSCANNON},
+        {"cannon", &id_CANNON},
+        {"jabba", &id_JABBA},
+        {"bossnass", &id_BOSSNASS},
+        {"slave1", &id_SLAVE1},
+        {"ywing", &id_YWING},
+        {"tiebomber", &id_TIEBOMBER},
+        {"grievous", &id_GRIEVOUS},
+        {"tiefighterdarth", &id_TIEFIGHTERDARTH},
+        {"tiefighter", &id_TIEFIGHTER},
+        {"grabberControl", &id_GRABCONTROL},
+        {"grabberr2control", &id_GRABR2CONTROL},
+        {"grabber", &id_GRABMACHINE},
+        {"magnet", &id_GRABMAGNET},
+        {"robot_base", &id_ROBOTBASE},
+        {"lukeskywalker_dagobah", &id_LUKESKYWALKERDAGOBAH},
+        {"SnowMob", &id_SNOWMOB},
+        {"snowtrooper", &id_SNOWTROOPER},
+        {"deathstartrooper", &id_DEATHSTARTROOPER},
+        {"darthvader", &id_DARTHVADER},
+        {"theemperor", &id_THEEMPEROR},
+        {"millenniumfalcon", &id_MILLENNIUMFALCON},
+        {"speederbikesnow", &id_SPEEDERBIKESNOW},
+        {"Kaadu", &id_KAADU},
+        {"Gungan", &id_GUNGAN},
+        {"Falumpaset", &id_FALUMPASET},
+        {"Stap2", &id_STAP2},
+        {"jumbohomingdroid", &id_JUMBOHOMINGDROID},
+        {"JarJarBinks", &id_JARJAR},
+        {"PadmeClawed", &id_PADMECLAWED},
+        {"Anakin_padawan", &id_ANAKINPADAWAN},
+        {"ObiWanKenobi_Jedi", &id_OBIWANKENOBIJEDIMASTER},
+        {"shaakti", &id_SHAAKTI},
+        {"luminara", &id_LUMINARA},
+        {"JangoFett", &id_JANGOFETT},
+        {"JediStarfighter_Yellow_Ep3", &id_JEDISTARFIGHTERYELLOWEP3},
+        {"JediStarfighter_Red_Ep3", &id_JEDISTARFIGHTERREDEP3},
+        {"Rancor", &id_RANCOR},
+        {"obiwankenobi_ep3", &id_OBIWANKENOBIEP3},
+        {"anakin_jedi", &id_ANAKINJEDI},
+        {"anakin_jedi_scarred", &id_ANAKINJEDISCARRED},
+        {"republicgunship", &id_REPUBLICGUNSHIP},
+        {"republicgunship_green", &id_REPUBLICGUNSHIP_GREEN},
+        {"newrepublicgunship", &id_NEW_REPUBLIC_GUNSHIP},
+        {"newrepublicgunship_green", &id_NEW_REPUBLIC_GUNSHIP_GREEN},
+        {"countdooku", &id_COUNTDOOKU},
+        {"palpatine", &id_PALPATINE},
+        {"kitfisto", &id_KITFISTO},
+        {"xwing", &id_XWING},
+        {"royalguard", &id_ROYALGUARD},
+        {"snowspeeder", &id_SNOWSPEEDER},
+        {"tieinterceptor", &id_TIEINTERCEPTOR},
+        {"imperialshuttle", &id_IMPERIALSHUTTLE},
+        {"ugnaught", &id_UGNAUGHT},
+        {"sentrydroid", &id_SENTRYDROID},
+        {"kaminoandroid", &id_KAMINOANDROID},
+        {"stormtrooper", &id_STORMTROOPER},
+        {"beachtrooper", &id_BEACHTROOPER},
+        {"ImperialShuttlePilot", &id_IMPERIALSHUTTLEPILOT},
+        {"imperialofficer", &id_IMPERIALOFFICER},
+        {"grandmofftarkin", &id_GRANDMOFFTARKIN},
+        {"gonkdroid", &id_GONKDROID},
+        {"jawa", &id_JAWA},
+        {"mooncar", &id_MOONCAR},
+        {"mapcar", &id_MAPCAR},
+        {"wookieflyer", &id_WOOKIEFLYER},
+        {"imperialspy", &id_IMPERIALSPY},
+        {"greedo", &id_GREEDO},
+        {"bossk", &id_BOSSK},
+        {"cantinaband", &id_CANTINABAND},
+        {"pitdroid", &id_PITDROID},
+        {"TownCar", &id_TOWNCAR},
+        {"Tractor", &id_TRACTOR},
+        {"fireTruck", &id_FIRETRUCK},
+        {"lifeBoat", &id_LIFEBOAT},
+        {"lamasu", &id_LAMASU},
+        {"taunwe", &id_TAUNWE},
+        {"dexter", &id_DEXTER},
+        {"bibfortuna", &id_BIBFORTUNA},
+        {"admiralackbar", &id_ADMIRALACKBAR},
+        {"lobot", &id_LOBOT},
+        {"bespinguard", &id_BESPINGUARD},
+        {"tuskenraider", &id_TUSKENRAIDER},
+        {"buzzdroid", &id_BUZZDROID},
+        {"clonearc", &id_CLONEARC},
+        {"naboostarfighter", &id_NABOOSTARFIGHTER},
+        {"naboostarfighter_lime", &id_NABOOSTARFIGHTERLIME},
+        {"flashspeeder", &id_FLASHSPEEDER},
+        {"skeleton", &id_SKELETON},
+        {"mini_x_wing", &id_MINIXWING},
+        {"mini_y_wing", &id_MINIYWING},
+        {"mini_tie_interceptor", &id_MINITIEINTERCEPTOR},
+        {"mini_tie_bomber", &id_MINITIEBOMBER},
+        {"mini_atat", &id_MINIATAT},
+        {"mini_star_destroyer", &id_MINISTARDESTROYER},
+        {"mini_royal_stardestroyer", &id_MINIROYALSTARSHIP},
+        {"mini_imperial_shuttle", &id_MINIIMPERIALSHUTTLE},
+        {"Mini_Millennium_Falcon", &id_MINIMILLENNIUMFALCON},
+        {"mini_atst", &id_MINIATST},
+        {"mini_atte", &id_MINIATTE},
+        {"mini_slave1", &id_MINISLAVE1},
+        {"mini_droideka", &id_MINIDROIDEKA},
+        {"mini_tie_fighter", &id_MINITIEFIGHTER},
+        {"mini_tie_advanced", &id_MINITIEADVANCED},
+        {"mini_sith_infiltrator", &id_MINISITHINFILTRATOR},
+        {"mini_solar_sailer", &id_MINISOLARSAILOR},
+        {"mini_sand_crawler", &id_MINISANDCRAWLER},
+        {"anakinspod", &id_ANAKINSPOD},
+        {"anakinspod_green", &id_ANAKINSPODGREEN},
+        {"sebulbaspod", &id_SEBULBASPOD},
+        {"gasganospod", &id_GASGANOSPOD},
+        {"anothermiscpod", &id_ANOTHERMISCPOD},
+        {"anothermiscpod2", &id_ANOTHERMISCPOD2},
+        {"newanakinspod", &id_ANAKINSNEWPOD},
+        {"newanakinspod_green", &id_ANAKINSNEWPODGREEN},
+        {"anakinsspeeder", &id_ANAKINSSPEEDER},
+        {"anakinsspeeder_green", &id_ANAKINSSPEEDER_GREEN},
+        {"ZamsSpeeder", &id_ZAMSSPEEDER},
+        {"vulturedroid", &id_VULTUREDROID},
+        {"droidtrifighter", &id_DROIDTRIFIGHTER},
+        {"droidstarfighter", &id_DROIDSTARFIGHTER},
+        {NULL, NULL},
+    };
 }
+
+// Retail data @0x617200: common animations shared by the old and new characters.
+ANIMREDIRECT AnimRedirectList_LSW[] = {
+    {const_cast<char *>("ride_bantha_new_blasterchar"), 112, {0, 0}},
+    {const_cast<char *>("ride_bantha_new_jedichar"), 112, {0, 0}},
+    {const_cast<char *>("ride_bantha_old_blasterchar"), 112, {0, 0}},
+    {const_cast<char *>("ride_bantha_old_jedichar"), 112, {0, 0}},
+    {const_cast<char *>("ride_dewback_new_blasterchar"), 131, {0, 0}},
+    {const_cast<char *>("ride_dewback_new_jedichar"), 131, {0, 0}},
+    {const_cast<char *>("ride_dewback_old_blasterchar"), 131, {0, 0}},
+    {const_cast<char *>("ride_dewback_old_jedichar"), 131, {0, 0}},
+    {const_cast<char *>("ride_landspeeder_new_blasterchar"), 132, {0, 0}},
+    {const_cast<char *>("ride_landspeeder_new_jedichar"), 132, {0, 0}},
+    {const_cast<char *>("ride_landspeeder_old_blasterchar"), 132, {0, 0}},
+    {const_cast<char *>("ride_landspeeder_old_jedichar"), 132, {0, 0}},
+    {const_cast<char *>("ride_tauntaun_new_blasterchar"), 134, {0, 0}},
+    {const_cast<char *>("ride_tauntaun_new_jedichar"), 134, {0, 0}},
+    {const_cast<char *>("ride_tauntaun_old_blasterchar"), 134, {0, 0}},
+    {const_cast<char *>("ride_tauntaun_old_jedichar"), 134, {0, 0}},
+    {const_cast<char *>("ride_speederbike_new_blasterchar"), 192, {0, 0}},
+    {const_cast<char *>("ride_speederbike_new_jedichar"), 192, {0, 0}},
+    {const_cast<char *>("ride_speederbike_old_blasterchar"), 192, {0, 0}},
+    {const_cast<char *>("ride_speederbike_old_jedichar"), 192, {0, 0}},
+    {const_cast<char *>("ride_hrc_new_blasterchar"), 193, {0, 0}},
+    {const_cast<char *>("ride_hrc_new_jedichar"), 193, {0, 0}},
+    {const_cast<char *>("ride_hrc_old_blasterchar"), 193, {0, 0}},
+    {const_cast<char *>("ride_hrc_old_jedichar"), 193, {0, 0}},
+    {const_cast<char *>("throw_new_blasterchar"), 101, {0, 0}},
+    {const_cast<char *>("throw_new_jedichar"), 101, {0, 0}},
+    {const_cast<char *>("throw_old_blasterchar"), 101, {0, 0}},
+    {const_cast<char *>("throw_old_jedichar"), 101, {0, 0}},
+    {const_cast<char *>("ride_generic_new_blasterchar"), 108, {0, 0}},
+    {const_cast<char *>("ride_generic_new_jedichar"), 108, {0, 0}},
+    {const_cast<char *>("ride_generic_old_blasterchar"), 108, {0, 0}},
+    {const_cast<char *>("ride_generic_old_jedichar"), 108, {0, 0}},
+    {const_cast<char *>("splat_new_blasterchar"), 133, {0, 0}},
+    {const_cast<char *>("splat_new_jedichar"), 133, {0, 0}},
+    {const_cast<char *>("splat_old_blasterchar"), 133, {0, 0}},
+    {const_cast<char *>("splat_old_jedichar"), 133, {0, 0}},
+    {const_cast<char *>("ride_tcannon_new_blasterchar"), 194, {0, 0}},
+    {const_cast<char *>("ride_tcannon_new_jedichar"), 194, {0, 0}},
+    {const_cast<char *>("ride_tcannon_old_blasterchar"), 194, {0, 0}},
+    {const_cast<char *>("ride_tcannon_old_jedichar"), 194, {0, 0}},
+    {NULL, 0, {0, 0}},
+};
+
+CHARCATEGORY LSW_CharCategory[10] = {
+    {{"Jedi"}, 0x8, 0},
+    {{"JediBaddie"}, 0xc, 0},
+    {{"BountyHunter"}, 0x1100080, 0},
+    {{"Teleport"}, 0x40000, 0},
+    {{"HighJump"}, 0, 0x400000},
+    {{"Astromech"}, 0x40, 0},
+    {{"Protocol"}, 0x20, 0},
+    {{"ZipUp"}, 0x100080, 0},
+    {{"Blaster"}, 0x80, 0},
+    {{NULL}, 0, 0},
+};
 
 static SPECIAL_LAYER_s SpecialLayer[] = {
     {&id_BATMAN, "bombbackpack", 0},       {&id_BATMAN, "sonargun", 0},          {&id_BATMAN, "infrared_goggles", 0},
@@ -344,10 +824,20 @@ extern MechWeakPtr<MechObjectInterface, 4> lungeTarget;
 
 extern EXTRAACTIONDATA_s ExtraActionData[33];
 
-float spline_xoffset_speed_roll = 16384.0f;
-float spline_xoffset_speed_seek = 4.0f;
-float spline_seek_ang = 10.0f;
+APICHARACTERMODELLIST_s PermModelList[] = {{-1, 0}};
+i32 VehicleBonusPlayerList = -1;
+f32 default_mover_extra = 0.05f;
+i32 anakin_rotx = 0x666;
+i32 anakin_roty = 0x666;
 float spline_seek_pos = 10.0f;
+float spline_seek_ang = 10.0f;
+float spline_xoffset_speed_seek = 4.0f;
+float spline_xoffset_speed_roll = 16384.0f;
+i32 testshadowfix = 1;
+i32 draw_para = 1;
+
+i32 waiting_for_character = -1;
+i32 hub_character_ready = -1;
 
 extern i16 id_BUZZDROID;
 extern i16 id_NAFFDROID1, id_NAFFDROID2, id_NAFFDROID4, id_MOUSEDROID;
@@ -390,9 +880,6 @@ extern "C" {
     extern "C++" FadeSystem FadeSys;
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
     extern i16 id_SNAKE;
@@ -511,31 +998,52 @@ void LoadSingleCharacter(bgprocinfo_s *) {
     g_loadingCharacterInHub = 0;
 }
 
-static void SetLayers_MOSEISLEYCITIZEN(u32 *layers) {
-    static const u8 hat_layers[5] = {0, 0, 0, 7, 14};
-    static const u8 head_layers[5] = {20, 20, 8, 8, 4};
-    static const u8 body_layers[3] = {3, 9, 19};
-    static const u8 arm_layers[3] = {1, 12, 15};
-    static const u8 hand_layers[3] = {2, 13, 16};
-    static const u8 waist_layers[3] = {6, 10, 17};
-    static const u8 leg_layers[3] = {5, 11, 18};
+static void SetLayers_MOSEISLEYCITIZEN(GameObject_s *object) {
+    static const u8 hat_layer[5] = {0, 0, 0, 7, 14};
+    static const u8 head_layer[5] = {20, 20, 8, 8, 4};
+    static const u8 body_layer[3] = {3, 9, 19};
+    static const u8 arms_layer[3] = {1, 12, 15};
+    static const u8 hands_layer[3] = {2, 13, 16};
+    static const u8 waist_layer[3] = {6, 10, 17};
+    static const u8 legs_layer[3] = {5, 11, 18};
 
-    *layers = 0;
-    *layers |= LayerBit(hat_layers[qrand() / 0x3334]);
-    *layers |= LayerBit(head_layers[qrand() / 0x3334]);
-    *layers |= LayerBit(body_layers[qrand() / 0x5556]);
-    *layers |= LayerBit(arm_layers[qrand() / 0x5556]);
-    *layers |= LayerBit(hand_layers[qrand() / 0x5556]);
-    *layers |= LayerBit(waist_layers[qrand() / 0x5556]);
-    *layers |= LayerBit(leg_layers[qrand() / 0x5556]);
+    object->field_0x1054 = 0;
+    object->field_0x1054 |= LayerBit(&hat_layer[qrand() / 0x3334]);
+    object->field_0x1054 |= LayerBit(&head_layer[qrand() / 0x3334]);
+    object->field_0x1054 |= LayerBit(&body_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(&arms_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(&hands_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(&waist_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(&legs_layer[qrand() / 0x5556]);
 }
 
-static i32 TerrainKillPlayer(GameObject_s *object, i32 surface, const f32 *normal_y) {
+static void SetLayers_CANTINAALIEN(GameObject_s *object) {
+    static const u8 head_layer[3] = {0, 3, 6};
+    static const u8 body_layer[3] = {1, 4, 7};
+    static const u8 legs_layer[3] = {2, 5, 8};
+    object->field_0x1054 = 0;
+    object->field_0x1054 |= LayerBit(&head_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(&body_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(&legs_layer[qrand() / 0x5556]);
+}
+
+static void SetLayers_CLOUDCITYCITIZEN(GameObject_s *object) {
+    static const u8 head_layer[3] = {1, 5, 7};
+    static const u8 body_layer[3] = {2, 3, 6};
+    static const u8 legs_layer[3] = {0, 4, 8};
+    object->field_0x1054 = 0;
+    object->field_0x1054 |= LayerBit(&head_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(&body_layer[qrand() / 0x5556]);
+    object->field_0x1054 |= LayerBit(&legs_layer[qrand() / 0x5556]);
+    object->is_female = (object->field_0x1054 >> 7) & 1;
+}
+
+static i32 TerrainKillPlayer(GameObject_s *object, i32 surface, NUVEC *normal) {
     const u32 flags = TerSurface[surface].flags;
     if ((flags & 1) != 0 ||
         ((flags & 0x4000) != 0 && (object->apiobj.character_data->model_flags & 0x10) == 0 &&
          (object->apiobj.character_data->game_character->flags_090 & 0x8000) == 0) ||
-        ((flags & 0x8000) != 0 && (object->apiobj.field_0x27c == -1 || *normal_y > 0.0f))) {
+        ((flags & 0x8000) != 0 && (object->apiobj.field_0x27c == -1 || normal->y > 0.0f))) {
         InstantKillParts(object, 1, 0.0f);
         if (object->apiobj.player_controlled && BonusWinner == -1) {
             const i32 coins = LoseCoins(object, 1);
@@ -553,8 +1061,8 @@ void FixUpCharacters(CHARFIXUP *fixup) {
         GCDataList[i] = GCDATA_DEFAULT;
 
         CHARACTERDATA &character = CDataList[i];
-        if (character.field0_0x0 == -1) {
-            character.field0_0x0 = tUNKNOWN;
+        if (character.name_id == -1) {
+            character.name_id = tUNKNOWN;
         }
         if (character.move_fn == NULL) {
             character.move_fn = Move_CHARACTER;
@@ -663,7 +1171,7 @@ void ExtraCharacterFixUpAfterConfig() {
 }
 
 void ResetPlayerPacket(PLAYERPACKET_s *packet, CHARACTERDATA_s *) {
-    packet->field_0x664 = 0;
+    packet->field_0x664 = 0.0f;
     packet->delayed_turn_timer = 0.0f;
     packet->context_state_flags &= static_cast<u8>(~0x01);
     packet->movement_lean_angle = 0;
@@ -688,9 +1196,9 @@ void ResetPlayerPacket(PLAYERPACKET_s *packet, CHARACTERDATA_s *) {
     gamepad->rumble_packet.buzz_time = 0.0f;
     packet->gamepad->allocated_5a &= static_cast<u8>(~0x04);
     packet->gamepad->allocated_5a &= static_cast<u8>(~0x10);
-    packet->gamepad->operator_data = NULL;
     packet->secondary_flags &= static_cast<u8>(~0x04);
     packet->input_state = 0;
+    packet->gamepad->operator_data = NULL;
 
     CharShadows_Reset(packet);
     packet->field_0x6c8 = 0;
@@ -706,13 +1214,13 @@ void ResetPlayerPacket(PLAYERPACKET_s *packet, CHARACTERDATA_s *) {
 
     ResetForceGlow(packet);
     packet->ground_height = 2000000.0f;
+    packet->field_0x73c = 0.0f;
     packet->field_0x6fc = 0;
-    packet->field_0x73c = 0;
     packet->movement_flags &= static_cast<u8>(~0x01);
-    packet->movement_angle_0 = -1;
     packet->force_glow_index = -1;
+    packet->movement_angle_0 = -1;
     packet->movement_angle_1 = qrand() <= 0x7fff ? 0x26 : 0x4f;
-    packet->field_0x718 = 0;
+    packet->field_0x718 = 0.0f;
     packet->random_state[0] = static_cast<u8>(qrand() >> 8);
     packet->random_state[1] = static_cast<u8>(qrand() >> 8);
     packet->random_state[2] = static_cast<u8>(qrand() >> 8);
@@ -724,8 +1232,8 @@ void ResetPlayerPacket(PLAYERPACKET_s *packet, CHARACTERDATA_s *) {
     packet->field_0x69c = 0;
     packet->field_0x690 = 0;
     packet->field_0x694 = 0;
-    packet->field_0x794 = 0;
     packet->field_0x688 = 0;
+    packet->field_0x794 = 0;
     packet->field_0x771 &= static_cast<u8>(~0x0c);
     packet->field_0x604 = NULL;
     packet->surface_type = -1;
@@ -734,18 +1242,19 @@ void ResetPlayerPacket(PLAYERPACKET_s *packet, CHARACTERDATA_s *) {
 
 void SetFlicker(GameObject_s *object, float duration) {
     object->field_0x1024 = duration;
-    object->flicker_flags &= ~7;
+    object->flicker_kind = 0;
 }
 
 void ResetPlayerAI(GameObject_s *object) {
-    object->ai.movement_flags &= 0x9f;
-    object->field_0xefe &= 0xdf;
-    object->ai.field_0x1e5 &= 0xfd;
+    object->ai.diversion_right = 0;
+    object->ai.diversion_left = 0;
+    object->field_0xefe_bit5 = 0;
+    object->ai.circle_clockwise = 0;
     object->ai.intersection_connection = NULL;
     object->ai.intersection_target_connection = NULL;
     object->ai.animation_override_from = -1;
     object->ai.animation_override_to = -1;
-    object->ai.field_0x180 = NULL;
+    object->ai.special_move_node = NULL;
     object->field_0x1092 = 0;
     object->field_0x1093 = 0;
     object->field_0x1098 = 0;
@@ -755,7 +1264,7 @@ void ResetPlayerAI(GameObject_s *object) {
     object->field_0xf10 = 0;
     object->ai.frame_state = 0;
     object->field_0xf14 = 0;
-    object->field_0x109c = 0;
+    object->special_move_timer = 0.0f;
     memset(&object->ai.path_info, 0, sizeof(object->ai.path_info));
     object->ai.current_route = 0xff;
     object->ai.next_route = 0;
@@ -784,98 +1293,82 @@ void InitPlayerAI(GameObject_s *object) {
         }
     }
     b[0x370] = 0;
-    PlayerAIFlagBits *flags_ef8 = PlayerAIFlags(b, 0xef8);
-    PlayerAIFlagBits *flags_ef9 = PlayerAIFlags(b, 0xef9);
-    PlayerAIFlagBits *flags_efa = PlayerAIFlags(b, 0xefa);
-    PlayerAIFlagBits *flags_efb = PlayerAIFlags(b, 0xefb);
-    PlayerAIFlagBits *flags_efc = PlayerAIFlags(b, 0xefc);
-    PlayerAIFlagBits *flags_efd = PlayerAIFlags(b, 0xefd);
-    PlayerAIFlagBits *flags_eff = PlayerAIFlags(b, 0xeff);
-    PlayerAIFlagBits *flags_f00 = PlayerAIFlags(b, 0xf00);
-    PlayerAIFlagBits *flags_f01 = PlayerAIFlags(b, 0xf01);
-    PlayerAIFlagBits *flags_f02 = PlayerAIFlags(b, 0xf02);
-    PlayerAIFlagBits *flags_f03 = PlayerAIFlags(b, 0xf03);
-    PlayerAIFlagBits *flags_f04 = PlayerAIFlags(b, 0xf04);
-    PlayerAIFlagBits *flags_4a5 = PlayerAIFlags(b, 0x4a5);
-    PlayerAIFlagBits *flags_4a7 = PlayerAIFlags(b, 0x4a7);
-    PlayerAIFlagBits *flags_7b5 = PlayerAIFlags(b, 0x7b5);
-    flags_ef8->bit1 = 1;
+    object->can_defend = 1;
     object->doomed_escape_locator = NULL;
-    flags_ef8->bit2 = (object->apiobj.character_data->model_flags >> 7) & 1;
-    flags_ef8->bit3 = 1;
-    flags_ef8->bit4 = 0;
-    flags_ef8->bit6 = 0;
-    flags_ef8->bit7 = 0;
-    flags_eff->bit3 = 0;
-    flags_eff->bit4 = 0;
-    flags_eff->bit5 = 0;
-    flags_efc->bit0 = 0;
-    flags_efc->bit1 = 0;
-    flags_efc->bit2 = 0;
-    flags_efc->bit3 = 0;
-    flags_efc->bit4 = 0;
-    flags_efc->bit5 = 0;
-    flags_efd->bit0 = 0;
-    flags_efd->bit3 = 0;
-    flags_efd->bit4 = 0;
-    flags_ef9->bit0 = 0;
-    flags_ef9->bit1 = 0;
-    flags_f01->bit1 = 0;
-    flags_f01->bit2 = 0;
-    flags_f01->bit4 = 0;
-    flags_efb->bit1 = 0;
-    flags_efb->bit3 = 0;
-    flags_efb->bit4 = 0;
-    flags_efb->bit6 = 0;
-    flags_efb->bit7 = 0;
-    flags_f00->bit0 = 0;
-    flags_f00->bit1 = 0;
-    flags_f00->bit5 = 0;
-    flags_f00->bit7 = 0;
-    flags_f03->bit1 = 0;
-    flags_f03->bit2 = 0;
-    flags_f03->bit3 = 0;
-    flags_f03->bit6 = 0;
-    flags_f03->bit7 = 0;
+    object->has_gun = (object->apiobj.character_data->model_flags >> 7) & 1;
+    object->can_use_weapon = 1;
+    object->keep_weapon_out = 0;
+    object->can_hit_force_objects = 0;
+    object->shoot_opponents = 0;
+    object->ignore_players = 0;
+    object->cannot_be_forced_back = 0;
+    object->can_turn = 0;
+    object->ignore_shove_system = 0;
+    object->cannot_be_seen = 0;
+    object->field_0xefc_bit2 = 0;
+    object->bolts_dont_get_deflected_back = 0;
+    object->dont_move = 0;
+    object->dont_set_stopped_flag = 0;
+    object->deflect_players = 0;
+    object->doomed_escape_take_damage = 0;
+    object->still_take_hit = 0;
+    object->always_back_flip = 0;
+    object->can_attack = 0;
+    object->being_towed = 0;
+    object->ignore_slide_terrain = 0;
+    object->spline_follow_terrain = 0;
+    object->catch_up_forbidden = 0;
+    object->is_boss = 0;
+    object->can_shoot_obstructions = 0;
+    object->prefers_players = 0;
+    object->no_gravity = 0;
+    object->dont_aim_at = 0;
+    object->can_be_carried = 0;
+    object->time_based_update_disabled = 0;
+    object->awkward_shape_override = 0;
+    object->no_idle_speed = 0;
+    object->pod_racer = 0;
+    object->is_pod = 0;
+    object->use_big_jump = 0;
+    object->ignore_turn_around_spline = 0;
     object->run_speed_override = 1000000000.0f;
     object->walk_speed_override = 1000000000.0f;
     // The original scale-override sentinel; zero would hide the character.
     object->hover_height_override = 1000000000.0f;
     object->field_0x1038 = 1000000000.0f;
-    flags_f04->bit0 = 0;
-    flags_f04->bit1 = 0;
-    flags_f02->bit2 = ((object->apiobj.field_0x1f4 >> 10) & 1) == 0;
-    flags_f02->bit3 = 0;
+    object->can_move_when_deactivated = 0;
+    object->dont_attack = 0;
+    object->can_help_with_triggers = ((object->apiobj.field_0x1f4 >> 10) & 1) == 0;
+    object->can_collide_with_objects = 0;
     *reinterpret_cast<u32 *>(b + 0x1058) = 0;
     *reinterpret_cast<f32 *>(b + 0x4ac) = DEFAULT_MOVE_RANGE;
-    flags_4a7->bit2 = !(DEFAULT_MOVE_RANGE <= 0.0f);
-    flags_4a7->bit3 = 0;
-    flags_4a7->bit4 = 0;
-    flags_f02->bit5 = 0;
-    flags_f02->bit7 = 0;
-    flags_ef8->bit0 = 0;
-    flags_f03->bit0 = 0;
-    flags_efa->bit2 = 0;
-    flags_efa->bit3 = 0;
-    flags_efa->bit4 = (object->apiobj.character_data->model_flags >> 27) & 1;
-    flags_efa->bit5 = 0;
-    flags_7b5->bit1 = 0;
+    object->ai.movement_range_mode = !(DEFAULT_MOVE_RANGE <= 0.0f);
+    object->ai.source_active = 0;
+    object->sock_speed_override = 0;
+    object->cable_released = 0;
+    object->been_hit = 0;
+    object->ignore_last_safe_path_pos = 0;
+    object->immune_to_kill_terrain = 0;
+    object->immune_to_bolts = 0;
+    object->respawnable = (object->apiobj.character_data->model_flags >> 27) & 1;
+    object->respawn_at_origin = 0;
+    object->tag_disabled = 0;
     *reinterpret_cast<u32 *>(b + 0xecc) = 0;
     *reinterpret_cast<u32 *>(b + 0x394) = 0;
     *reinterpret_cast<u32 *>(b + 0x39c) = 0;
-    flags_efb->bit0 = 0;
-    flags_efb->bit2 = 0;
-    flags_eff->bit0 = 0;
+    object->only_attack_players = 0;
+    object->cannot_drop_in = 0;
+    object->not_with_party = 0;
     *reinterpret_cast<f32 *>(b + 0xed4) = 1.0f;
     *reinterpret_cast<f32 *>(b + 0xed0) = 0.0f;
     *reinterpret_cast<f32 *>(b + 0x3a0) = 1000000000.0f;
-    flags_4a5->bit4 = 0;
-    flags_4a5->bit6 = 0;
+    object->ai.alerted = 0;
+    object->ai.field_0x1e5_bit6 = 0;
     *reinterpret_cast<u32 *>(b + 0x3a4) = 0;
     *reinterpret_cast<u32 *>(b + 0x3ac) = 0;
     *reinterpret_cast<u32 *>(b + 0x2a0) = 0;
     *reinterpret_cast<u32 *>(b + 0x2a4) = 0;
-    flags_ef9->bit3 = 0;
+    object->made_noise = 0;
     *reinterpret_cast<u32 *>(b + 0xebc) = 0;
     *reinterpret_cast<f32 *>(b + 0x3b0) = 1000000000.0f;
     *reinterpret_cast<u32 *>(b + 0xec0) = 0;
@@ -895,21 +1388,22 @@ void InitPlayerAI(GameObject_s *object) {
     bool special = (object->apiobj.character_data->model_flags & 0x4000) &&
                    (b[0x27c] == 0xff || *reinterpret_cast<void **>(b + 0xcc0));
     object->apiobj.flags_low_bit1 = special;
-    u8 *config = reinterpret_cast<u8 *>(object->apiobj.character_data->player_config);
+    GAMECHARACTERDATA *config = object->apiobj.character_data->game_character;
+    object->high_collision_priority = (config->flags_090 >> 13) & 1;
     b[0x1f9] &= 0xf7;
     b[0x1fa] &= 0xe7;
-    flags_f00->bit2 = 0;
-    b[0xefe] &= 0xbf;
-    flags_eff->bit2 = 0;
-    flags_eff->bit7 = (*reinterpret_cast<u32 *>(config + 0x90) >> 13) & 1;
+    object->skip_safe_position = 0;
+    object->invulnerable = 0;
+    object->hide_shadow = 0;
     b[0x108f] = 0;
     *reinterpret_cast<u32 *>(b + 0x10c0) = 0;
     *reinterpret_cast<u32 *>(b + 0x10d8) = 0;
     *reinterpret_cast<f32 *>(b + 0x1040) = 1.0f;
     *reinterpret_cast<u32 *>(b + 0x1044) = 0;
-    flags_f04->bit2 = 0;
-    flags_f04->bit3 = 0;
-    flags_f04->bit7 = PlayerAIFlags(reinterpret_cast<u8 *>(object->apiobj.character_data->player_config), 0x98)->bit7;
+    object->no_tractor_beam = 0;
+    object->speeder_hack = 0;
+    object->field_0xf04_bit7 =
+        object->apiobj.character_data->game_character->flag098_0_7;
     ResetPlayerAI(object);
 }
 
@@ -949,10 +1443,10 @@ void DeactivateCharacter(char *name) {
 
 void SetGameObjectCharacterData(GameObject_s *obj) {
     CHARACTERDATA *data = obj->apiobj.character_data;
-    obj->apiobj.field_0xa8 = data->field17_0x3c;
-    obj->field_0x1008 = data->field14_0x30;
-    obj->field_0xffc = data->field15_0x34;
-    obj->field_0x1000 = data->field16_0x38;
+    obj->apiobj.field_0xa8 = data->model_scale;
+    obj->field_0x1008 = data->collision_radius;
+    obj->character_bottom = data->bounds_min_y;
+    obj->character_top = data->bounds_max_y;
     ScaleGameObject(obj);
 }
 
@@ -978,10 +1472,10 @@ i32 MakePlayerList(i32 count) {
             PlayerProgress[player_count].active = player->apiobj.player_controlled;
 
             bool unavailable = false;
-            if (player->field_0x7a5 != 6 && player->field_0xe32 != 2) {
+            if (player->field_0x7a5 != 6 && player->weapon_scale_state != WEAPON_SCALE_RETRACTING) {
                 unavailable = true;
                 if ((player->field_0xe22 & 1) == 0) {
-                    unavailable = player->field_0xe32 != 0;
+                    unavailable = player->weapon_scale_state != WEAPON_SCALE_IDLE;
                 }
             }
             PlayerProgress[player_count].field_0x7 = unavailable;
@@ -1069,10 +1563,10 @@ void AICreatureResumeScript(GameObject_s *object) {
 
 i32 GetDefaultIdle(GameObject_s *obj) {
     CHARACTERDATA *character = obj->apiobj.character_data;
-    DefaultIdleCharacterData *game_character = static_cast<DefaultIdleCharacterData *>(character->field11_0x24);
+    GAMECHARACTERDATA *game_character = character->game_character;
 
     i32 animation;
-    if (game_character->use_standard_idle != 0) {
+    if (game_character->uses_weapon_action != 0) {
         animation = 25;
     } else {
         animation = (character->model_flags & 0x80) != 0 ? 118 : 25;
@@ -1083,7 +1577,10 @@ i32 GetDefaultIdle(GameObject_s *obj) {
 
     void **animations = obj->apiobj.character_model->model_data_b;
     void *idle = animations[animation];
-    if ((animations[1] == NULL || (obj->field_0xe22 & 1) != 0 || obj->field_0xe32 == 1) && idle != NULL) {
+    if (animations[1] == NULL && idle != NULL) {
+        return animation;
+    }
+    if (((obj->field_0xe22 & 1) != 0 || obj->weapon_scale_state == WEAPON_SCALE_EXTENDING) && idle != NULL) {
         return animation;
     }
     return 1;
@@ -1100,11 +1597,11 @@ void ResetCharacterIdle(GameObject_s *object, i32 mode, i32 animation) {
     object->idle_animation_time = 0.0f;
 
     CHARACTERMODEL_s *model = object->apiobj.character_model;
-    CHARACTERANIM_s *animation_info;
+    ANIMLIST_s *animation_info;
     i32 repetitions;
     // The signed > 0 test (rather than != 0) keeps the retail branch layout.
     if (model->model_data_b[object->idle_animation] != NULL &&
-        (animation_info = static_cast<CHARACTERANIM_s *>(model->model_data_a[object->idle_animation]),
+        (animation_info = static_cast<ANIMLIST_s *>(model->model_data_a[object->idle_animation]),
          repetitions = static_cast<u8>(animation_info->minimum_repetitions)) > 0) {
         const i32 maximum = static_cast<u8>(animation_info->maximum_repetitions);
         if (repetitions < maximum) {
@@ -1126,8 +1623,8 @@ void ResetCharacterIdle(GameObject_s *object, i32 mode, i32 animation) {
 
 static void NewCharacterIdle(GameObject_s *object, i32 default_idle) {
     CHARACTERDATA *character = object->apiobj.character_data;
-    GAMECHARACTERDATA *game_character = static_cast<GAMECHARACTERDATA *>(character->field11_0x24);
-    const i32 alternate_idle = game_character->field275_0x116 == 0 && (character->model_flags & 0x80) != 0 ? 118 : 25;
+    GAMECHARACTERDATA *game_character = character->game_character;
+    const i32 alternate_idle = game_character->uses_weapon_action == 0 && (character->model_flags & 0x80) != 0 ? 118 : 25;
 
     i32 candidates[233];
     i32 candidate_count = 0;
@@ -1136,7 +1633,7 @@ static void NewCharacterIdle(GameObject_s *object, i32 default_idle) {
         if (model->model_data_b[animation] == NULL) {
             continue;
         }
-        CHARACTERANIM_s *info = static_cast<CHARACTERANIM_s *>(model->model_data_a[animation]);
+        ANIMLIST_s *info = static_cast<ANIMLIST_s *>(model->model_data_a[animation]);
         if ((info->flags & 0x10) == 0) {
             continue;
         }
@@ -1162,20 +1659,20 @@ static void NewCharacterIdle(GameObject_s *object, i32 default_idle) {
         object->idle_animation = static_cast<i16>(candidates[0]);
     }
 
-    CHARACTERANIM_s *info =
-        static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[object->idle_animation]);
+    ANIMLIST_s *info =
+        static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[object->idle_animation]);
     i32 repetitions = static_cast<u8>(info->minimum_repetitions);
     if (repetitions == 0) {
         repetitions = 1;
     } else {
         const i32 maximum = static_cast<u8>(info->maximum_repetitions);
-        if (maximum > repetitions && maximum != 0) {
+        if (maximum != 0 && maximum > repetitions) {
             repetitions += qrand() / (0xffff / (maximum - repetitions) + 1);
         }
     }
     object->previous_idle_animation = object->idle_animation;
     if (repetitions > 1 &&
-        (static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[object->idle_animation])->flags &
+        (static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[object->idle_animation])->flags &
          2) == 0) {
         repetitions = 1;
     }
@@ -1196,7 +1693,7 @@ i32 InitCreature(GameObject_s *obj, i32 id, i32 param) {
 
     CHARACTERDATA *character_data = &apicharsys->char_data[id];
     obj->apiobj.character_data = character_data;
-    GAMECHARACTERDATA *game_character_data = static_cast<GAMECHARACTERDATA *>(character_data->field11_0x24);
+    GAMECHARACTERDATA *game_character_data = character_data->game_character;
     obj->field_0x1054 = game_character_data->layer_mask;
     obj->apiobj.field_0x1f4 = 0;
     obj->field_0x107c = -1;
@@ -1219,7 +1716,7 @@ i32 InitCreature(GameObject_s *obj, i32 id, i32 param) {
     obj->hitpoints = hitpoints;
     obj->current_hp = hitpoints;
     ResetPlayerPacket(reinterpret_cast<PLAYERPACKET_s *>(obj->player_packet),
-                      reinterpret_cast<CHARACTERDATA_s *>(obj->apiobj.character_data));
+                      obj->apiobj.character_data);
 
     obj->apiobj.movement_direction = v000;
     const u8 field_0xf5 = obj->apiobj.character_data->game_character->field_0xf5;
@@ -1266,24 +1763,11 @@ i32 InitCreature(GameObject_s *obj, i32 id, i32 param) {
     game_character_data = obj->apiobj.character_data->game_character;
     obj->is_female = (game_character_data->flags_090 >> 17) & 1;
     if (obj->id == id_MOSEISLEYCITIZEN) {
-        SetLayers_MOSEISLEYCITIZEN(&obj->field_0x1054);
+        SetLayers_MOSEISLEYCITIZEN(obj);
     } else if (obj->id == id_CANTINAALIEN) {
-        static const u8 head_layers[3] = {0, 3, 6};
-        static const u8 body_layers[3] = {1, 4, 7};
-        static const u8 leg_layers[3] = {2, 5, 8};
-        obj->field_0x1054 = 0;
-        obj->field_0x1054 |= LayerBit(head_layers[qrand() / 0x5556]);
-        obj->field_0x1054 |= LayerBit(body_layers[qrand() / 0x5556]);
-        obj->field_0x1054 |= LayerBit(leg_layers[qrand() / 0x5556]);
+        SetLayers_CANTINAALIEN(obj);
     } else if (obj->id == id_CLOUDCITYCITIZEN) {
-        static const u8 head_layers[3] = {1, 5, 7};
-        static const u8 body_layers[3] = {2, 3, 6};
-        static const u8 leg_layers[3] = {0, 4, 8};
-        obj->field_0x1054 = 0;
-        obj->field_0x1054 |= LayerBit(head_layers[qrand() / 0x5556]);
-        obj->field_0x1054 |= LayerBit(body_layers[qrand() / 0x5556]);
-        obj->field_0x1054 |= LayerBit(leg_layers[qrand() / 0x5556]);
-        obj->is_female = (obj->field_0x1054 >> 7) & 1;
+        SetLayers_CLOUDCITYCITIZEN(obj);
     } else if (obj->id == id_BOB) {
         SetLayers_BOB(obj);
     } else if (obj->id == id_GEONOSIAN) {
@@ -1314,7 +1798,13 @@ GameObject_s *AddCreature(i32 id, i32 param) {
 }
 
 void InitAICreatures(AISYS_s *system) {
-    if (Mission_Active(NULL) != NULL || netclient != 0 || system == NULL) {
+    if (Mission_Active(NULL) != NULL) {
+        return;
+    }
+    if (netclient != 0) {
+        return;
+    }
+    if (system == NULL) {
         return;
     }
 
@@ -1362,9 +1852,9 @@ void InitAICreatures(AISYS_s *system) {
 
             if (member == 0 && creature.count > 1 && creature.start_stagger == 0.0f) {
                 GAMECHARACTERDATA *character =
-                    static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+                    object->apiobj.character_data->game_character;
                 group = CreateAIGroup(system, creature.count_across, creature.x_spacing, creature.z_spacing,
-                                      character->movement_speed);
+                                      character->run_speed);
             }
             if (group != NULL) {
                 AddToAIGroup(group, &object->apiobj);
@@ -1467,7 +1957,7 @@ void Players_Init(void) {
                     g->field_0x106e = 0;
                 }
 
-                cd = (GAMECHARACTERDATA *)apicharsys->char_data[g->id].field11_0x24;
+                cd = apicharsys->char_data[g->id].game_character;
                 g->apiobj.viewdistance = cd->viewdistance;
                 g->apiobj.heardistance = cd->heardistance;
                 g->apiobj.maxviewheight = cd->maxviewheight;
@@ -1475,9 +1965,9 @@ void Players_Init(void) {
 
                 {
                     g->ai.nearest_opponent = NULL;
-                    g->ai.field_0xdc = 0;
+                    g->ai.pending_nearest_opponent = 0;
                     g->ai.opponent = NULL;
-                    g->ai.field_0xec = 0;
+                    g->ai.pending_opponent = 0;
                     g->ai.field_0xe0 = 0x4e6e6b28;
                     g->ai.field_0xf0 = 0x4e6e6b28;
                     g->apiobj.field387_0x2a0 = 0;
@@ -1486,16 +1976,17 @@ void Players_Init(void) {
                     g->field_0xec0 = 0;
                     g->opponent = NULL;
                     g->last_attacker = NULL;
-                    g->field_0xecc = 0;
-                    g->field_0xed0 = 0;
+                    g->alert_target = 0;
+                    g->alert_target_timer = 0;
                     g->ai.antinode_timer = 0.0f;
                     g->field_0xec4 = 0;
-                    g->field_0xed8 = 0;
+                    g->timer_ed8 = 0;
                     g->field_0xec8 = 0;
-                    g->ai.field_0x1e5 &= 0xaf;
-                    g->field_0xef9 &= 0xf7;
-                    g->field_0xf00 |= 0x40;
-                    g->field_0xef8 &= 0xfe;
+                    g->ai.alerted = 0;
+                    g->ai.field_0x1e5_bit6 = 0;
+                    g->made_noise = 0;
+                    g->reset_grounding = 1;
+                    g->been_hit = 0;
                 }
             }
             idx++;
@@ -1537,9 +2028,9 @@ void Players_Init(void) {
 
 void ResetPlayerMoves(GameObject_s *object) {
     ResetPlayerPacket(reinterpret_cast<PLAYERPACKET_s *>(object->player_packet),
-                      reinterpret_cast<CHARACTERDATA_s *>(object->apiobj.character_data));
+                      object->apiobj.character_data);
     object->fall_acceleration_timer = 0.0f;
-    object->pause_input_state = 0;
+    object->hud_icon_timer = 0.0f;
     object->apiobj.movement_direction = v000;
     object->input_toggle_hold_time = TOGGLEHOLDTIME;
     object->reset_lighting = 1;
@@ -1578,16 +2069,15 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
     Player_ResetContexts(reinterpret_cast<PLAYERPACKET_s *>(object->player_packet));
 
     auto *character_data = object->apiobj.character_data;
-    object->hitpoints = static_cast<GAMECHARACTERDATA *>(character_data->field11_0x24)->hitpoints;
+    object->hitpoints = character_data->game_character->hitpoints;
     object->current_hp = object->hitpoints;
-    object->field_0xe37 = static_cast<GAMECHARACTERDATA *>(character_data->field11_0x24)->field_0xf5;
+    object->field_0xe37 = character_data->game_character->field_0xf5;
     object->field_0xe38 = 4;
 
     AICREATURE &creature = system->creatures[object->ai.field_0x134];
     object->ai.creature_set = creature.set;
-    object->ai.field_0x1e6 &= ~4u;
-    object->ai.field_0x1e4 = static_cast<u8>((object->ai.field_0x1e4 & 0x7f) |
-                                             ((creature.flags & AI_CREATURE_FLAG_FORMATION_REVERSED) << 7));
+    object->ai.zero_acceleration = 0;
+    object->ai.wall_spline_mode = (creature.flags & AI_CREATURE_FLAG_FORMATION_REVERSED) != 0;
     object->apiobj.heardistance = creature.hear_distance;
     object->apiobj.maxviewheight = creature.max_view_height;
     object->apiobj.minviewheight = creature.min_view_height;
@@ -1603,18 +2093,18 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
 
     i32 angle;
     AIPATHINFO *path_info;
-    if (!(object->ai_respawn_count != 0 && object->ai.respawn_locator != NULL)) {
-        angle = creature.y_rot;
-        NuVecRotateY(&offset, &offset, angle);
-        NuVecAdd(&object->apiobj.position, &offset, &creature.pos);
-        path_info = &creature.path_info;
-    } else {
+    if (object->ai.respawn_count != 0 && object->ai.respawn_locator != NULL) {
         angle = object->ai.respawn_locator->flags;
         NuVecRotateY(&offset, &offset, angle);
         NuVecAdd(&object->apiobj.position, &offset, &object->ai.respawn_locator->position);
         AILOCATOR *locator = object->ai.respawn_locator;
         object->ai.respawn_locator = NULL;
         path_info = &locator->path_info;
+    } else {
+        angle = creature.y_rot;
+        NuVecRotateY(&offset, &offset, angle);
+        NuVecAdd(&object->apiobj.position, &offset, &creature.pos);
+        path_info = &creature.path_info;
     }
 
     object->apiobj.collision_position = object->apiobj.position;
@@ -1638,24 +2128,24 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
 
     AISCRIPTPROCESS *processor = &object->ai.script_process;
     AIScriptProcessorInit(WORLD->ai_sys, packet, processor, &creature, creature.script_name, NULL, 1, NULL, NULL);
-    object->ai.field_0x138 = 0xff;
-    object->ai.field_0x124 = -1;
-    object->ai.field_0x139 = 0;
+    object->ai.current_route = 0xff;
+    object->ai.inside_path_node = -1;
+    object->ai.next_route = 0;
     AISysGetCharacterPathPos(WORLD->ai_sys, &object->apiobj, packet, 0xff, static_cast<i8>(object->apiobj.field_0x27d));
 
     ResetAnimPacket(&object->apiobj.anim_packet, 1);
     SetAnimTimeRandom(object->apiobj.character_model, &object->apiobj.anim_packet);
-    object->ai.field_0x1e7 &= ~1u;
+    object->ai.formation_commander = 0;
     object->field_0x1092 = 0;
     object->field_0x1093 = 0;
-    object->ai.field_0x110 = 0;
-    object->field_0x109c = 0;
-    object->ai.reset_position = object->apiobj.position;
+    object->ai.movement_stopping_distance = 0;
+    object->special_move_timer = 0.0f;
+    object->ai.movement_destination = object->apiobj.position;
     object->ai.movement_target = NULL;
     PortalGameObject(object, 1, 1, -1, WORLD->current_gscn);
 
     object->apiobj.flags_high |= APIOBJECT_HIGH_FLAG_CHARACTER;
-    ++object->ai_respawn_count;
+    ++object->ai.respawn_count;
     object->ai.reset_mode = AI_CREATURE_RESET_ACTIVE;
 
     if (object->ai.group != NULL) {
@@ -1675,7 +2165,7 @@ void ResetAICreature(GameObject_s *object, AISYS_s *system) {
     }
 
     object->apiobj.last_safe_position = object->apiobj.position;
-    object->ai_update_position = object->apiobj.position;
+    object->saved_position = object->apiobj.position;
     if ((object->apiobj.character_data->model_flags & 0x20000000) != 0 &&
         object->apiobj.character_model->model_data_b[0x41] != NULL) {
         object->context_animation_timer = 1000000000.0f;
@@ -1694,8 +2184,10 @@ void ResetAICreatures(AISYS_s *system) {
     GameObject_s *objects = Obj;
     for (i32 object_index = 0; object_index < HIGHGAMEOBJECT; ++object_index, ++objects) {
         GameObject_s &object = *objects;
-        if ((object.apiobj.field_0x1f8 & APIOBJECT_FLAG_IN_USE) == 0 ||
-            (object.apiobj.field_0x1f4 & APIOBJECT_MOTION_FLAG_AI_CONTROLLED) == 0) {
+        if ((object.apiobj.field_0x1f8 & APIOBJECT_FLAG_IN_USE) == 0) {
+            continue;
+        }
+        if ((object.apiobj.field_0x1f4 & APIOBJECT_MOTION_FLAG_AI_CONTROLLED) == 0) {
             continue;
         }
 
@@ -1711,16 +2203,17 @@ void ResetAICreatures(AISYS_s *system) {
         }
 
         AICREATURE &creature = system->creatures[object.ai.field_0x134];
-        object.ai_respawn_count = 0;
+        object.ai.respawn_count = 0;
         object.ai.reset_mode = AI_CREATURE_RESET_READY;
 
         AIPACKET *packet = reinterpret_cast<AIPACKET *>(&object.ai);
         AISCRIPTPROCESS *processor = &object.ai.script_process;
         AIScriptProcessorInit(WORLD->ai_sys, packet, processor, &creature, creature.script_name, "InActive", 1, NULL,
                               NULL);
-        if (processor->state != NULL && processor->state->name != NULL &&
-            NuStrICmp(processor->state->name, "InActive") == 0) {
-            creature.activate_type = 2;
+        if (processor->state != NULL && processor->state->name != NULL) {
+            if (NuStrICmp(processor->state->name, "InActive") == 0) {
+                creature.activate_type = 2;
+            }
         }
 
         if (creature.activate_type != 0) {
@@ -1734,7 +2227,7 @@ void ResetAICreatures(AISYS_s *system) {
             const f32 start_stagger = creature.start_stagger;
             if (start_stagger > 0.0f && object.ai.group_member_index != 0) {
                 object.ai.reset_mode = AI_CREATURE_RESET_STAGGERED;
-                object.ai_spawn_delay =
+                object.ai.spawn_delay =
                     static_cast<f32>(static_cast<u32>(object.ai.group_member_index)) * start_stagger;
                 continue;
             }
@@ -1806,14 +2299,14 @@ i32 NewPlayerCharacter(GameObject_s *object, i32 id, i32 old_id, i32) {
     object->suit = Suit_GetDefault(id);
     u32 frame_state = object->ai.frame_state;
     u32 saved_f14 = object->field_0xf14;
-    u32 saved_f20 = object->field_0xf20;
+    AILOCATOR_s *saved_escape_locator = object->doomed_escape_locator;
     u8 saved_efe = object->field_0xefe_bit5;
     u8 route = object->ai.current_route;
     u8 next_route = object->ai.next_route;
     AIPATHINFO path = object->ai.path_info;
     InitPlayerAI(object);
     object->field_0xefe_bit5 = saved_efe;
-    object->field_0xf20 = saved_f20;
+    object->doomed_escape_locator = saved_escape_locator;
     object->ai.next_route = next_route;
     object->field_0xf14 = saved_f14;
     object->field_0x1004 = 1.0f;
@@ -1845,7 +2338,7 @@ i32 NewPlayerCharacter(GameObject_s *object, i32 id, i32 old_id, i32) {
     object->apiobj.respawn_enabled = saved_flags;
     ResetMiniAnimPacket(&object->mini_animation, -1);
     object->weapon_scale = (object->field_0xe22 & 1) != 0 ? 1.0f : 0.0f;
-    object->field_0xe32 = 0;
+    object->weapon_scale_state = WEAPON_SCALE_IDLE;
     if (!(on_surface))
         object->apiobj.velocity.y = velocity.y;
     else
@@ -1870,24 +2363,11 @@ i32 NewPlayerCharacter(GameObject_s *object, i32 id, i32 old_id, i32) {
     object->apiobj.minviewheight = minviewheight;
     object->is_female = (flags >> 17) & 1;
     if (object->id == id_MOSEISLEYCITIZEN) {
-        SetLayers_MOSEISLEYCITIZEN(&object->field_0x1054);
+        SetLayers_MOSEISLEYCITIZEN(object);
     } else if (object->id == id_CANTINAALIEN) {
-        static const u8 head_layer[3] = {0, 3, 6};
-        static const u8 body_layer[3] = {1, 4, 7};
-        static const u8 legs_layer[3] = {2, 5, 8};
-        object->field_0x1054 = 0;
-        object->field_0x1054 |= LayerBit(head_layer[qrand() / 0x5556]);
-        object->field_0x1054 |= LayerBit(body_layer[qrand() / 0x5556]);
-        object->field_0x1054 |= LayerBit(legs_layer[qrand() / 0x5556]);
+        SetLayers_CANTINAALIEN(object);
     } else if (object->id == id_CLOUDCITYCITIZEN) {
-        static const u8 head_layer[3] = {1, 5, 7};
-        static const u8 body_layer[3] = {2, 3, 6};
-        static const u8 legs_layer[3] = {0, 4, 8};
-        object->field_0x1054 = 0;
-        object->field_0x1054 |= LayerBit(head_layer[qrand() / 0x5556]);
-        object->field_0x1054 |= LayerBit(body_layer[qrand() / 0x5556]);
-        object->field_0x1054 |= LayerBit(legs_layer[qrand() / 0x5556]);
-        object->is_female = (object->field_0x1054 >> 7) & 1;
+        SetLayers_CLOUDCITYCITIZEN(object);
     } else if (object->id == id_BOB) {
         SetLayers_BOB(object);
     } else if (object->id == id_GEONOSIAN) {
@@ -1910,19 +2390,24 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
         restore_hitpoints = obj->field_0x7a5 == 0x2b;
 
     if (reset_moves != 0) {
-        if (position == NULL) {
-            position = Player_StartPos(obj);
-        }
         if (position != NULL) {
             obj->apiobj.position = *position;
+        } else {
+            const NUVEC *start_position = Player_StartPos(obj);
+            if (start_position != NULL) {
+                obj->apiobj.position = *start_position;
+            }
         }
 
         if (obj->apiobj.field_0x27c != -1) {
-            obj->field_0xf00 |= 0x40;
+            obj->reset_grounding = 1;
         }
 
         ResetPlayerMoves(obj);
-        SyncPlayerSpawnPosition(obj);
+        obj->apiobj.initial_position = obj->apiobj.position;
+        obj->apiobj.collision_position = obj->apiobj.position;
+        plr_lastpos = obj->apiobj.position;
+        obj->apiobj.start_position = obj->apiobj.position;
 
         obj->reset_velocity = v000;
         obj->apiobj.velocity = v000;
@@ -1948,10 +2433,11 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
             }
             ComplexSockPosition(WORLD->sock_sys, &obj->apiobj.position, -1, -1, &obj->sock_position);
             ComplexSockAngles(&obj->sock_angles);
-            if (obj->apiobj.field_0x27c < 2 && obj->sock_position.location.sock != -1) {
+            const i8 sock_index = obj->sock_position.location.sock;
+            if (obj->apiobj.field_0x27c < 2 && sock_index != -1) {
                 if (!(BONUS_GUNSHIP_ADATA != NULL && BONUS_GUNSHIP_ADATA == WORLD->area)) {
                     if (BATTLEOVERCORUSCANT_ADATA != NULL && BATTLEOVERCORUSCANT_ADATA == WORLD->area) {
-                        SOCK *sock = &WORLD->sock_sys->sock[obj->sock_position.location.sock];
+                        SOCK *sock = &WORLD->sock_sys->sock[sock_index];
                         if ((sock->flags & SOCK_FLAG_MISSING_C_OR_D) == 0) {
                             obj->apiobj.position = obj->sock_position.midpoint;
                             if (Player[0] != NULL && Player[0]->apiobj.player_controlled && Player[1] != NULL &&
@@ -1962,7 +2448,10 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
                                 NuVecScale(&offset, &offset, side);
                                 NuVecAdd(&obj->apiobj.position, &obj->apiobj.position, &offset);
                             }
-                            SyncPlayerSpawnPosition(obj);
+                            obj->apiobj.initial_position = obj->apiobj.position;
+                            obj->apiobj.collision_position = obj->apiobj.position;
+                            plr_lastpos = obj->apiobj.position;
+                            obj->apiobj.start_position = obj->apiobj.position;
                         }
                         snap_to_surface = 0;
                     }
@@ -1977,25 +2466,24 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
             }
         }
 
-        u8 player_index = static_cast<u8>(obj->apiobj.field_0x27c);
-        if (player_index > 7) {
+        i32 player_index = obj->apiobj.field_0x27c;
+        if (static_cast<u8>(player_index) > 7) {
             player_index = obj->apiobj.field_0x289;
         }
-        player_index &= 7;
 
         const u16 facing = static_cast<u16>(PlayerStart[player_index].angle);
-        obj->apiobj.roll_angle = 0;
         obj->apiobj.pitch_angle = 0;
+        obj->apiobj.roll_angle = 0;
         obj->apiobj.movement_facing_angle = facing;
         obj->apiobj.facing_angle = facing;
         obj->apiobj.field_0x276 = facing;
         NuVecRotateYValZ(&obj->facing_direction, 1.0f, facing);
 
-        obj->field_0xc34 = 0x3f800000;
+        obj->current_speed_mul = 1.0f;
         obj->field_0xc38 = 0.0f;
         CurrentStart(obj, 0, 1);
         obj->drawn_last_frame = 0;
-        obj->field_0xefe &= static_cast<u8>(~4u);
+        obj->has_been_drawn = 0;
         obj->touched_ground = 0;
         obj->apiobj.model_draw_result = 1;
         obj->use_model_origin = 0;
@@ -2009,7 +2497,10 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
         if (snap_to_surface == 0 || (obj->apiobj.character_data->model_flags & 0x2000) != 0) {
             if (surface_y != kInvalidSurfaceHeight) {
                 obj->apiobj.position.y = surface_y;
-                SyncPlayerSpawnPosition(obj);
+                obj->apiobj.initial_position = obj->apiobj.position;
+                obj->apiobj.collision_position = obj->apiobj.position;
+                plr_lastpos = obj->apiobj.position;
+                obj->apiobj.start_position = obj->apiobj.position;
             }
         } else {
             SetObjOnSurface(obj, 0);
@@ -2023,13 +2514,11 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
             obj->field_0xe38 = 4;
         }
         if ((ResetBits & 8) != 0) {
-            const i32 progress_index = static_cast<i8>(obj->apiobj.field_0x27c);
-            if (progress_index >= 0 && progress_index < 8) {
-                if (PlayerProgress[progress_index].field_0xb != 0) {
-                    obj->field_0xe31 = 1;
-                }
-                obj->field_0xe38 = PlayerProgress[progress_index].field_0x9;
+            const i32 progress_index = obj->apiobj.field_0x27c;
+            if (PlayerProgress[progress_index].field_0xb != 0) {
+                obj->field_0xe31 = 1;
             }
+            obj->field_0xe38 = PlayerProgress[progress_index].field_0x9;
         }
 
         ResetPlayerAI(obj);
@@ -2062,11 +2551,13 @@ void ResetPlayer(GameObject_s *obj, i32 reset_moves, nuvec_s *position, i32 snap
     obj->apiobj.field_0x287 = 0;
     obj->field_0xe36 = 0;
     obj->apiobj.field_0x285 = 0;
-    obj->apiobj.field_0x1f8 &= 0xfa83;
-    obj->apiobj.field_0x1fa &= static_cast<u8>(~2u);
-    obj->apiobj.field_0x1f4 &= ~0x100u;
+    obj->apiobj.flags_low &= 0x83;
+    obj->apiobj.flags_high &= 0xfa;
+    obj->apiobj.ignore_antinodes = 0;
+    obj->apiobj.field_0x1f4 |= 0x100u;
+    obj->apiobj.field_0x1f4 ^= 0x100u;
     obj->reset_lighting = 1;
-    obj->field_0xe21 |= 0x80;
+    obj->field_0xe21_bit7 = 1;
 }
 
 void SetPlayerGroupPosition(f32 x, f32 y, f32 z) {
@@ -2085,8 +2576,8 @@ void UpdateCharacterIdle(GameObject_s *object) {
     }
 
     CHARACTERDATA *character = object->apiobj.character_data;
-    GAMECHARACTERDATA *game_character = static_cast<GAMECHARACTERDATA *>(character->field11_0x24);
-    const i32 alternate_idle = game_character->field275_0x116 == 0 && (character->model_flags & 0x80) != 0 ? 118 : 25;
+    GAMECHARACTERDATA *game_character = character->game_character;
+    const i32 alternate_idle = game_character->uses_weapon_action == 0 && (character->model_flags & 0x80) != 0 ? 118 : 25;
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
     const i16 requested = packet.requested_animation;
 
@@ -2136,7 +2627,7 @@ void KeepOnScreen(GameObject_s *object) {
     const f32 previous_keep_time = object->field_0xda8;
     object->field_0xda8 = 0.0f;
 
-    if (newgamecam != 0 || (object->field_0xf03 & 0x10) != 0)
+    if (newgamecam != 0 || object->kept_on_screen)
         return;
     i32 controlled = 0;
     for (i32 index = 0; index < 8; ++index) {
@@ -2150,8 +2641,10 @@ void KeepOnScreen(GameObject_s *object) {
     if (object->apiobj.field_0x287 != 0) {
         return;
     }
-    if (object->character_context == 0x2b || (object->field_0xefe & 4) == 0 || object->character_context == 0x47 ||
-        object->character_context == 0x0f || object->character_context == 0x1f || object->character_context == 0x46 ||
+    if (object->character_context == 0x2b || !object->has_been_drawn || object->character_context == 0x47) {
+        return;
+    }
+    if (object->character_context == 0x0f || object->character_context == 0x1f || object->character_context == 0x46 ||
         object->character_context == 0x51 || MiniCutCam != 0 || GetMenuID() != -1) {
         return;
     }
@@ -2161,20 +2654,19 @@ void KeepOnScreen(GameObject_s *object) {
         f32 count = 0.0f;
         NUVEC response;
         NUVEC normal;
-#define KEEPONSCREEN_GUNSHIP_PLANE(plane_index, rotation)                                                              \
-    if (OnOrInsidePlane(&object->apiobj.collision_position, &PlayPlane[plane_index].point,                             \
-                        &PlayPlane[plane_index].normal, NULL, 0.0f, NULL) != 0) {                                      \
-        NuVecRotateY(&normal, &GunshipANorm, rotation);                                                                \
-        Surface_Deflect(&normal, &object->apiobj.velocity, &response, 0);                                              \
-        response.x += normal.x * push_speed;                                                                           \
-        response.z += normal.z * push_speed;                                                                           \
-        count += 1.0f;                                                                                                 \
-    }
-        KEEPONSCREEN_GUNSHIP_PLANE(3, 0x6000)
-        KEEPONSCREEN_GUNSHIP_PLANE(2, 0xa000)
-        KEEPONSCREEN_GUNSHIP_PLANE(1, 0x2000)
-        KEEPONSCREEN_GUNSHIP_PLANE(4, 0xe000)
-#undef KEEPONSCREEN_GUNSHIP_PLANE
+        static const i32 planes[4] = {3, 2, 1, 4};
+        static const NUANG rotations[4] = {0x6000, 0xa000, 0x2000, 0xe000};
+        for (i32 i = 0; i < 4; ++i) {
+            PLAYPLANE_s &plane = PlayPlane[planes[i]];
+            if (OnOrInsidePlane(&object->apiobj.collision_position, &plane.point, &plane.normal, NULL, 0.0f, NULL) ==
+                0)
+                continue;
+            NuVecRotateY(&normal, &GunshipANorm, rotations[i]);
+            Surface_Deflect(&normal, &object->apiobj.velocity, &response, 0);
+            response.x += normal.x * push_speed;
+            response.z += normal.z * push_speed;
+            count += 1.0f;
+        }
         if (count > 0.0f) {
             const f32 inverse_count = 1.0f / count;
             // The original retains the last response, then divides by the
@@ -2234,7 +2726,7 @@ void KeepOnScreen(GameObject_s *object) {
         } else if (OnOrInsidePlane(&object->apiobj.collision_position, &PlayPlane[3].point, &PlayPlane[3].normal, NULL,
                                    -object->apiobj.field_0x1e0, NULL) != 0) {
             // The upper screen plane uses the opposite depth response.
-            depth_index = GameCam->dir.y <= 0.0f ? 5 : 0;
+            depth_index = GameCam->dir.y > 0.0f ? 0 : 5;
         }
 
         if (depth_index >= 0) {
@@ -2265,7 +2757,7 @@ void MovePlayerSpline(GameObject_s *object) {
     pad->previous_input_angle = pad->input_angle;
     pad->previous_input_magnitude = pad->input_magnitude;
     object->previous_movement_angle = api.field_0x276;
-    object->field_0xefd &= ~0x40;
+    object->moving_backwards = 0;
 
     if (api.model_draw_result == 0)
         object->field_0xf1c += FRAMETIME;
@@ -2282,8 +2774,8 @@ void MovePlayerSpline(GameObject_s *object) {
     NUVEC position;
     u16 angle;
     u16 pitch;
-    PointAlongSpline(object->movement_spline, object->movement_spline_position.along, &position, &angle, &pitch,
-                     object->movement_spline_position.looping);
+    PointAlongSpline(object->movement_spline, object->movement_spline_position.normalized_position, &position, &angle,
+                     &pitch, object->movement_spline_position.looping);
     if (distance < 0.0f) {
         angle += 0x8000;
         pitch = -pitch;
@@ -2373,12 +2865,12 @@ void MovePlayer(GameObject_s *object) {
     api.field_0x27e = api.field_0x27d;
     pad->previous_input_angle = pad->input_angle;
     pad->previous_input_magnitude = pad->input_magnitude;
-    object->field_0xefd &= ~GAMEOBJECT_MOVEMENT_FLAG_BACKWARDS;
+    object->moving_backwards = 0;
     object->previous_movement_angle = api.field_0x276;
     object->field_0xf1c = api.model_draw_result == 0 ? object->field_0xf1c + FRAMETIME : 0.0f;
     if (object->character_context == 0x2b)
         object->turn_braking += FRAMETIME;
-    if (object->field_0xf03 & 4) {
+    if (object->pod_racer) {
         APIObjectVelocities(object);
         GameObjectOrigin(object);
         return;
@@ -2388,7 +2880,7 @@ void MovePlayer(GameObject_s *object) {
     pad->allocated_5a &= ~GAMEPAD_RUNTIME_WAGGLED;
     pad->waggle_magnitude = 0.0f;
     object->field_0x107a = -1;
-    object->field_0xefd &= ~GAMEOBJECT_MOVEMENT_FLAG_FACE_REVERSED;
+    object->snap_facing = 0;
     const i32 menu_id = GetMenuID();
     if ((api.field_0x1f8 & APIOBJECT_FLAG_AI_PLAYER_MASK) != APIOBJECT_FLAG_PLAYER_ACTIVE) {
         if (object->dont_move) {
@@ -2400,21 +2892,17 @@ void MovePlayer(GameObject_s *object) {
             pad->input_mode = 1;
             pad->input_direction_z = 0.0f;
             pad->input_direction_x = 0.0f;
-        } else if (object->character_context == 0x17 && (object->field_0xf04 & 1) == 0) {
+        } else if (object->character_context == 0x17 && !object->can_move_when_deactivated) {
             pad->input_magnitude = 0.0f;
         } else {
             f32 x = object->ai.movement_position.x - api.position.x;
             f32 z = object->ai.movement_position.z - api.position.z;
-            if (x == 0.0f) {
-                if (z == 0.0f) {
-                    pad->input_magnitude = 0.0f;
-                    pad->input_angle = 0;
-                    pad->input_direction_z = 0.0f;
-                    pad->input_direction_x = 0.0f;
-                    goto ai_input_done;
-                }
-            }
-            {
+            if (x == 0.0f && z == 0.0f) {
+                pad->input_magnitude = 0.0f;
+                pad->input_angle = 0;
+                pad->input_direction_z = 0.0f;
+                pad->input_direction_x = 0.0f;
+            } else {
                 f32 distance = NuFsqrt(x * x + z * z);
                 f32 inverse = 1.0f / distance;
                 pad->input_magnitude = distance / ai_moveradius;
@@ -2425,20 +2913,19 @@ void MovePlayer(GameObject_s *object) {
                 pad->input_angle = NuAtan2D(pad->input_direction_x, pad->input_direction_z);
                 pad->input_angle = NuAngSub(pad->input_angle, GameCam->input_yaw);
             }
-        ai_input_done:
             pad->input_mode = 1;
         }
         if (object->context_target_position != NULL) {
             pad->input_magnitude = 0.0f;
         } else {
             GAMECHARACTERDATA *data = api.character_data->game_character;
-            f32 run_speed = object->field_0xee0 == 1000000000.0f ? data->run_speed : object->field_0xee0;
+            f32 run_speed = object->run_speed_override == 1000000000.0f ? data->run_speed : object->run_speed_override;
             f32 walk_speed =
                 object->walk_speed_override == 1000000000.0f ? data->walk_speed : object->walk_speed_override;
-            pad->input_magnitude = (object->ai.runtime_flags & 4) ? 0.0f : pad->input_magnitude * run_speed;
-            if ((object->ai.runtime_flags & 8) == 0 && pad->input_magnitude < data->tiptoe_speed * 0.5f)
+            pad->input_magnitude = object->ai.zero_acceleration ? 0.0f : pad->input_magnitude * run_speed;
+            if (!object->ai.special_move && pad->input_magnitude < data->tiptoe_speed * 0.5f)
                 pad->input_magnitude = 0.0f;
-            if ((object->ai.movement_flags & 8) == 0) {
+            if (!object->ai.movement_transient) {
                 if (object->ai.goal_speed_mode == 1 && !(pad->input_magnitude <= walk_speed))
                     pad->input_magnitude = walk_speed;
                 else if (object->ai.goal_speed_mode == 2 && !(pad->input_magnitude <= data->tiptoe_speed))
@@ -2446,14 +2933,14 @@ void MovePlayer(GameObject_s *object) {
             }
             if ((api.field_0x1f4 & 0x400) == 0 && !object->catch_up_forbidden &&
                 (object->field_0xf1c >= OFFSCREEN_CATCHUP_TIME ||
-                 (api.model_draw_result == 0 && (object->tag_flags & 2) == 0 && drop_back_in_timer > 0.0f)) &&
+                 (api.model_draw_result == 0 && (object->tag_flags & 2) == 0 && !(drop_back_in_timer <= 0.0f))) &&
                 (pad->input_magnitude + 0.001f >= walk_speed || object->id == id_SPEEDERBIKE)) {
-                object->field_0xefd |= GAMEOBJECT_MOVEMENT_FLAG_FACE_REVERSED;
+                object->snap_facing = 1;
             }
         }
         object->pad_gamepad->operator_data = object->ai.movement_look_target;
     } else {
-        if (!(FadeSys.fade > 0.0f) && newgamecam == 0 &&
+        if (FadeSys.fade <= 0.0f && newgamecam == 0 &&
             !(api.player_controlled && (MiniCutCam == 2 || (menu_id != 0x0e && menu_id != -1)))) {
             if (object->pad_gamepad == ViewCamGetGamePad()) {
                 pad->input_magnitude = 0.0f;
@@ -2520,8 +3007,8 @@ void MovePlayer(GameObject_s *object) {
             pad->input_mode = 1;
         }
     }
-    if ((static_cast<i8>(api.flags_low) < 0) && menu_id == 0x0e && (object == Player[0] || object == Player[1])) {
-        i32 index = object == Player[0] ? 0 : 1;
+    if (api.is_player && menu_id == 0x0e && (object == Player[0] || object == Player[1])) {
+        i32 index = object != Player[0] ? 1 : 0;
         Hub_PadSpeed[index] = pad->input_magnitude;
         Hub_PadAngle[index] = pad->input_angle;
         pad->input_mode = 1;
@@ -2537,30 +3024,41 @@ void MovePlayer(GameObject_s *object) {
         return;
     object->field_0x1086 = 2;
     ShoveSystemCheckGameObject(object);
+    i32 moved = 0;
     if (object->id == id_DRAGBOMB) {
         MovePlayer_ROLLING(object);
-    } else if ((MovePlayer_TWIST(object) == 0) && (MovePlayer_CIRCLE(object) == 0) &&
-               (MovePlayer_GUNSHIPIN(object) == 0) && (MovePlayer_POD(object) == 0)) {
+        moved = 1;
+    }
+    if (!moved)
+        moved = MovePlayer_TWIST(object);
+    if (!moved)
+        moved = MovePlayer_CIRCLE(object);
+    if (!moved)
+        moved = MovePlayer_GUNSHIPIN(object);
+    if (!moved)
+        moved = MovePlayer_POD(object);
+    if (!moved) {
         if ((api.character_data->model_flags & 0x2000) != 0)
             MovePlayer_VEHICLEDIRECTIONAL(object);
         else
             MovePlayer_DIRECTIONAL(object);
     }
     if (LIFTPLAYER != 0 && (menu_id == -1) && api.field_0x287 == 0 && object->character_context != 0x2b &&
-        (api.character_data->game_character->flags_090 & 0x80) == 0 && api.player_controlled &&
-        (pad->buttons_held & GAMEPAD_LIFT) != 0 && pad != ViewCamGetGamePad()) {
-        GameObject_s *lift = object;
-        if (object->character_context == 0x51) {
-            TECHNO *techno = static_cast<TECHNO *>(object->field_0x788);
-            if (techno != NULL && techno->target_mode == 1 && techno->controlled_object != NULL)
-                lift = static_cast<GameObject_s *>(techno->controlled_object);
+        (api.character_data->game_character->flags_090 & 0x80) == 0) {
+        if (api.player_controlled && (pad->buttons_held & GAMEPAD_LIFT) != 0 && pad != ViewCamGetGamePad()) {
+            GameObject_s *lift = object;
+            if (object->character_context == 0x51) {
+                TECHNO *techno = static_cast<TECHNO *>(object->field_0x788);
+                if (techno != NULL && techno->target_mode == 1 && techno->controlled_object != NULL)
+                    lift = static_cast<GameObject_s *>(techno->controlled_object);
+            }
+            lift->apiobj.position.y += 1.5f * FRAMETIME;
+            lift->apiobj.velocity.y = 0.0f;
+            lift->apiobj.field_0x27d = 0;
+            lift->field_0x105c = 0;
+            if (lift->character_context == 0x33)
+                lift->character_context = -1;
         }
-        lift->apiobj.position.y += 1.5f * FRAMETIME;
-        lift->apiobj.velocity.y = 0.0f;
-        lift->apiobj.field_0x27d = 0;
-        lift->field_0x105c = 0;
-        if (lift->character_context == 0x33)
-            lift->character_context = -1;
     }
     api.field_0x1fa |= 1;
     api.previous_velocity.x = api.velocity.x;
@@ -2570,8 +3068,24 @@ void MovePlayer(GameObject_s *object) {
     GameObjectOrigin(object);
 }
 
+// Turns the object's headings by the rotation its supporting platform made since the previous frame.
+static void TerrainRotateWithPlatform(APIOBJECT &api, NUMTX *previous, NUMTX *current) {
+    NUVEC forward = {0.0f, 0.0f, 1.0f};
+    NUVEC previous_forward, current_forward;
+    NuVecMtxRotate(&previous_forward, &forward, previous);
+    const NUANG previous_heading = NuAtan2D(previous_forward.x, previous_forward.z);
+    NuVecMtxRotate(&current_forward, &forward, current);
+    const NUANG current_heading = NuAtan2D(current_forward.x, current_forward.z);
+    const NUANG rotation = NuAngSub(current_heading, previous_heading);
+    if (rotation != 0) {
+        api.field_0x276 = NuAngAdd(rotation, api.field_0x276);
+        api.facing_angle = NuAngAdd(rotation, api.facing_angle);
+        api.movement_facing_angle = NuAngAdd(rotation, api.movement_facing_angle);
+    }
+}
+
 void TerrainPlayer(GameObject_s *object) {
-    NUVEC next_position;
+    NUVEC position;
     GAMEPAD_s *const entry_pad = object->pad_gamepad;
     const u8 entry_is_underwater = object->apiobj.is_underwater;
     const u8 entry_intersects_water = object->apiobj.intersects_water;
@@ -2633,8 +3147,8 @@ void TerrainPlayer(GameObject_s *object) {
                 retain_floor = (api.field_0x1f8 & 0x10) != 0;
             } else {
                 retain_floor = !ai_controlled && (api.field_0x1f8 & 0x10) != 0;
-                if ((object->field_0xf00 & 0x40) != 0) {
-                    object->field_0xf00 &= static_cast<u8>(~0x40u);
+                if (object->reset_grounding) {
+                    object->reset_grounding = 0;
                     shadow_grounding = true;
                 } else {
                     shadow_grounding = (api.field_0x1f8 & 8) != 0;
@@ -2651,7 +3165,7 @@ void TerrainPlayer(GameObject_s *object) {
         // and probes the next horizontal position before integrating movement.
         const bool player_edge_probe = static_cast<i8>(api.flags_low) < 0 && object->spawn_protection_timer > 1.25f;
         const bool requested_edge_stop = static_cast<i8>(object->edge_stop_requests) > 0;
-        object->field_0xf04 &= static_cast<u8>(~0x40u);
+        object->stopped_at_edge = 0;
         object->edge_stop_requests = 0;
         if (VehicleArea == 0 && api.field_0x287 == 0 &&
             (api.field_0x27d != 0 || requested_edge_stop ||
@@ -2663,13 +3177,13 @@ void TerrainPlayer(GameObject_s *object) {
             if (probe_edge && api.movement_direction.x == 0.0f && api.movement_direction.z == 0.0f &&
                 (api.velocity.x != 0.0f || api.velocity.z != 0.0f)) {
 
-                next_position.x = api.position.x + api.velocity.x * FRAMETIME;
-                next_position.z = api.position.z + api.velocity.z * FRAMETIME;
-                next_position.y = api.position.y;
-                const f32 next_floor = GameShadow(object, &next_position, 5.0f, terrain_mask | 0x1f);
+                position.x = api.position.x + api.velocity.x * FRAMETIME;
+                position.z = api.position.z + api.velocity.z * FRAMETIME;
+                position.y = api.position.y;
+                const f32 next_floor = GameShadow(object, &position, 5.0f, terrain_mask | 0x1f);
                 if (next_floor != 2000000.0f && ShadNorm.y > NuTrigTable[0x238e] &&
                     (player_edge_probe ? api.collision_min.y : api.field_0x218) - next_floor > 0.2f) {
-                    object->field_0xf04 |= 0x40;
+                    object->stopped_at_edge = 1;
                     api.velocity.x = 0.0f;
                     api.velocity.z = 0.0f;
                 }
@@ -2689,9 +3203,9 @@ void TerrainPlayer(GameObject_s *object) {
         const f32 speed_squared =
             (api.velocity.x * api.velocity.x + api.velocity.y * api.velocity.y) + api.velocity.z * api.velocity.z;
         const bool perform_motion =
-            !(!object->dont_set_stopped_flag && (object->field_0xf02 & 0x40) != 0 && !special_path_endpoints &&
-              object->ai.field_0x180 == NULL && static_cast<i8>(api.flags_low) >= 0 &&
-              (object->field_0xe23 & 0x10) == 0 && object->field_0xe31 == 0 && object->character_context != 0 &&
+            !(!object->dont_set_stopped_flag && object->on_safe_position && !special_path_endpoints &&
+              object->ai.special_move_node == NULL && static_cast<i8>(api.flags_low) >= 0 &&
+              !object->has_movement_input && object->field_0xe31 == 0 && object->character_context != 0 &&
               object->character_context != 0x1c && api.field_0x281 != 8 &&
               (static_cast<u32>(GameTimer.update_count) > 1 || (api.field_0x1f4 & 5) != 0) &&
               (api.field_0x27d & 3) != 0 && api.supporting_platform_id == -1 &&
@@ -2735,11 +3249,11 @@ void TerrainPlayer(GameObject_s *object) {
                 const i32 object_index =
                     static_cast<u32>(reinterpret_cast<uintptr_t>(object) - reinterpret_cast<uintptr_t>(Obj)) /
                     sizeof(GameObject_s);
-                NUVEC collision_position = api.position;
-                collision_position.y += lower_bound;
+                NUVEC incoming_velocity = api.velocity;
+                position = api.position;
+                position.y += lower_bound;
 
                 NUVEC movement;
-                NUVEC incoming_velocity = api.velocity;
                 NuVecScale(&movement, &api.velocity, FRAMETIME);
 
                 // Original 0x1048e9 clears the complete contact metadata word.
@@ -2770,7 +3284,7 @@ void TerrainPlayer(GameObject_s *object) {
                     }
                 }
                 TerrainSetPlatConnectTol((api.character_data->model_flags & 0x800) != 0 ? 0.0f : 0.01f);
-                if ((object->ai.field_0x1e4 & 0x80) != 0) {
+                if (object->ai.wall_spline_mode) {
                     IgnoreWallSplines = 1;
                 }
                 TerrainSetImpactData(impact_records, &impact_count, 8);
@@ -2823,7 +3337,7 @@ void TerrainPlayer(GameObject_s *object) {
                         (api.character_data->game_character->flags_090 & 0x8040) != 0) {
                         for (i32 i = 0; i < platforms->platform_count; ++i) {
                             GameObject_s *platform_object = platforms->platforms[i].object;
-                            if (platform_object != NULL && (((object->field_0xf02 & 8) == 0 || player) != 0)) {
+                            if (platform_object != NULL && ((!object->can_collide_with_objects || player) != 0)) {
                                 excluded_platforms[excluded_count++] = platform_object->field_0x107c;
                             }
                         }
@@ -2833,7 +3347,7 @@ void TerrainPlayer(GameObject_s *object) {
                     PlatOnOff(excluded_platforms[i], 0);
                 }
 
-                NewTerrainScaleYMask(&collision_position, &movement, reinterpret_cast<u8 *>(&object->field_0x105c),
+                NewTerrainScaleYMask(&position, &movement, reinterpret_cast<u8 *>(&object->field_0x105c),
                                      object_index,
                                      entry_pad->input_magnitude > 0.0f ? 0.0f : movement_threshold * FRAMETIME,
                                      api.collision_radius, object->collision_y_scale, 0, 0, terrain_mask);
@@ -2861,9 +3375,9 @@ void TerrainPlayer(GameObject_s *object) {
                     object->field_0x1084 = 0;
                 }
                 NuVecScale(&api.velocity, &movement, 1.0f / FRAMETIME);
-                api.position.x = collision_position.x;
-                const f32 updated_y = collision_position.y - object->character_bottom * api.field_0xa8;
-                api.position.z = collision_position.z;
+                api.position.x = position.x;
+                const f32 updated_y = position.y - object->character_bottom * api.field_0xa8;
+                api.position.z = position.z;
                 api.position.y = updated_y;
                 // Original 0x104eb0..0x10501a carries all three headings with the
                 // rotation of the supporting platform.
@@ -2872,25 +3386,14 @@ void TerrainPlayer(GameObject_s *object) {
                     NUMTX *previous = NULL;
                     TerrainPlatGetMtx(api.supporting_platform_id, &previous, &current);
                     if (previous != NULL && current != NULL) {
-                        NUVEC forward = {0.0f, 0.0f, 1.0f};
-                        NUVEC previous_forward, current_forward;
-                        NuVecMtxRotate(&previous_forward, &forward, previous);
-                        const NUANG previous_heading = NuAtan2D(previous_forward.x, previous_forward.z);
-                        NuVecMtxRotate(&current_forward, &forward, current);
-                        const NUANG current_heading = NuAtan2D(current_forward.x, current_forward.z);
-                        const NUANG rotation = NuAngSub(current_heading, previous_heading);
-                        if (rotation != 0) {
-                            api.field_0x276 = NuAngAdd(rotation, api.field_0x276);
-                            api.facing_angle = NuAngAdd(rotation, api.facing_angle);
-                            api.movement_facing_angle = NuAngAdd(rotation, api.movement_facing_angle);
-                        }
+                        TerrainRotateWithPlatform(api, previous, current);
                     }
                 }
                 if (api.field_0x287 == 0) {
                     bool wall_impact = false;
                     if (object->field_0x1084 != 0 && (api.flags_low & 0x84) == 0 && object->character_context != 0 &&
                         object->character_context != 0x43 && object->character_context != 0x45 &&
-                        (object->field_0xf02 & 1) == 0) {
+                        !object->wall_shuffling) {
                         for (i32 i = 0; i < impact_count; ++i) {
                             if (impact_records[i].normal.y < 0.707f) {
                                 wall_impact = true;
@@ -2961,7 +3464,7 @@ void TerrainPlayer(GameObject_s *object) {
             // grounding path.  Full swept collision is reserved for path
             // connections whose traversal flags require special collision.
             api.respawn_timer = 0.0f;
-            if (perform_motion) {
+            if ((api.flags_low & 4) == 0) {
                 if (TimingBarSet == 2)
                     TBOPENFN("Ter", 2);
                 object->field_0xe20 |= 2;
@@ -2977,13 +3480,13 @@ void TerrainPlayer(GameObject_s *object) {
                     if (testshadowfix == 0) {
                         api.field_0x218 = GameShadow(object, &api.collision_position, 5.0f, terrain_mask | 0x1f);
                     } else {
-                        NUVEC shadow_position = api.collision_position;
+                        position = api.collision_position;
                         if (api.initial_position.y > api.collision_position.y) {
-                            shadow_position.y = api.initial_position.y;
+                            position.y = api.initial_position.y;
                         } else {
-                            shadow_position.y = api.collision_position.y;
+                            position.y = api.collision_position.y;
                         }
-                        api.field_0x218 = GameShadow(object, &shadow_position, 5.0f, terrain_mask | 0x1f);
+                        api.field_0x218 = GameShadow(object, &position, 5.0f, terrain_mask | 0x1f);
                     }
                     api.supporting_platform_id = static_cast<i16>(NewShadowOnPlatform());
                     GetSurfaceInfo(object, api.field_0x218 != 2000000.0f ? 1 : 0, api.field_0x218);
@@ -2993,7 +3496,7 @@ void TerrainPlayer(GameObject_s *object) {
                         object->surface_normal = NUVEC{0.0f, 1.0f, 0.0f};
                         api.water_height = 2000000.0f;
                         api.field_0x220 = 2000000.0f;
-                        api.field_0x27f = static_cast<u8>(-1);
+                        api.field_0x27f = -1;
                         api.field_0x280 = static_cast<u8>(-1);
                         object->field_0x1078 = -1;
                     }
@@ -3034,7 +3537,25 @@ void TerrainPlayer(GameObject_s *object) {
 
         // Original 0x1029e6/0x103cb4 transfers vertical momentum only when
         // leaving or landing on the object's recorded character platform.
-        if (api.field_0x27d != 0) {
+        if (api.field_0x27d == 0) {
+            if (previous_platform != -1 && api.supporting_platform_id == -1 &&
+                object->field_0x1078 == previous_platform) {
+                const i32 platform_id = previous_platform;
+                GRABBER_s *grabber = WORLD->grabber;
+                if (grabber != NULL && grabber->platform_id == platform_id) {
+                    if (grabber->platform_contact_timer <= 0.0f) {
+                        grabber->platform_contact_timer = 0.25f;
+                    }
+                } else {
+                    GameObject_s *platform_owner =
+                        CharPlatform_FindObjFromPlatID(WORLD->char_platform_sys, platform_id);
+                    if (platform_owner != NULL &&
+                        platform_owner->apiobj.character_data->game_character->field_0x28 > 0.0f) {
+                        platform_owner->apiobj.velocity.y -= entry_vertical_velocity * 0.5f;
+                    }
+                }
+            }
+        } else {
             if (previous_platform == -1 && api.supporting_platform_id != -1 &&
                 api.supporting_platform_id == object->field_0x1078 && entry_vertical_velocity < 0.0f) {
                 const i32 platform_id = api.supporting_platform_id;
@@ -3053,29 +3574,11 @@ void TerrainPlayer(GameObject_s *object) {
                     }
                 }
             }
-        } else {
-            if (previous_platform != -1 && api.supporting_platform_id == -1 &&
-                object->field_0x1078 == previous_platform) {
-                const i32 platform_id = previous_platform;
-                GRABBER_s *grabber = WORLD->grabber;
-                if (grabber != NULL && grabber->platform_id == platform_id) {
-                    if (grabber->platform_contact_timer <= 0.0f) {
-                        grabber->platform_contact_timer = 0.25f;
-                    }
-                } else {
-                    GameObject_s *platform_owner =
-                        CharPlatform_FindObjFromPlatID(WORLD->char_platform_sys, platform_id);
-                    if (platform_owner != NULL &&
-                        platform_owner->apiobj.character_data->game_character->field_0x28 > 0.0f) {
-                        platform_owner->apiobj.velocity.y -= entry_vertical_velocity * 0.5f;
-                    }
-                }
-            }
         }
 
         // Original 0x102a01..0x102a9a handles a moving character platform
         // above the player before dispatching the normal movement callback.
-        if (VehicleArea == 0 && static_cast<i8>(api.flags_low) < 0 && api.supporting_platform_id != -1) {
+        if (VehicleArea == 0 && api.is_player && api.supporting_platform_id != -1) {
             GameObject_s *platform_owner =
                 CharPlatform_FindObjFromPlatID(WORLD->char_platform_sys, api.supporting_platform_id);
             if (platform_owner != NULL) {
@@ -3092,7 +3595,7 @@ void TerrainPlayer(GameObject_s *object) {
                 api.velocity.y = 0.0f;
                 api.flags_low |= 4;
             }
-            if ((api.flags_low & 4) == 0) {
+            if ((api.object_flags & 4) == 0) {
                 ApplyGravity(object, NULL, 0.0f, 0.0f, NULL);
             }
         } else {
@@ -3113,8 +3616,8 @@ void TerrainPlayer(GameObject_s *object) {
                 }
             }
             if (check_terrain_hazards && CannotKill(object) == 0 && (api.field_0x287 == 0) &&
-                (VehicleArea == 0 || static_cast<i8>(api.flags_low) < 0) && (object->field_0xefe & 4) != 0 &&
-                (object->field_0xefa & 4) == 0 && object->character_context != 0x5d) {
+                (VehicleArea == 0 || static_cast<i8>(api.flags_low) < 0) && object->has_been_drawn &&
+                !object->immune_to_kill_terrain && object->character_context != 0x5d) {
                 if (object->field_0x1084 != 0) {
                     const i32 count = impact_count == -1 ? 1 : impact_count;
                     for (i32 i = 0; i < count; ++i) {
@@ -3141,7 +3644,7 @@ void TerrainPlayer(GameObject_s *object) {
                             break;
                         }
                         if ((WORLD->area == NULL || WORLD->area != PODSPRINT_ADATA) &&
-                            TerrainKillPlayer(object, surface, &normal->y) != 0) {
+                            TerrainKillPlayer(object, surface, normal) != 0) {
                             if (WORLD->current_level == ASTEROIDCHASEC_LDATA) {
                                 GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
                             }
@@ -3159,11 +3662,11 @@ void TerrainPlayer(GameObject_s *object) {
                 } else if (api.field_0x27d != 0 && (WORLD->area == NULL || WORLD->area != PODSPRINT_ADATA)) {
                     const i32 surface = static_cast<i8>(api.field_0x281);
                     if (static_cast<u32>(surface) <= 31) {
-                        TerrainKillPlayer(object, surface, &object->surface_normal.y);
+                        TerrainKillPlayer(object, surface, &object->surface_normal);
                     }
                 }
             }
-            if (check_terrain_hazards && CannotKill(object) == 0 && (object->field_0xefa & 4) == 0 &&
+            if (check_terrain_hazards && CannotKill(object) == 0 && !object->immune_to_kill_terrain &&
                 api.field_0x287 == 0 && api.water_height != 2000000.0f) {
                 const i32 layer = static_cast<i8>(api.field_0x27f);
                 const bool tractor_swamp =
@@ -3176,9 +3679,10 @@ void TerrainPlayer(GameObject_s *object) {
                     const bool exempt_context =
                         static_cast<i8>(api.flags_low) >= 0 &&
                         (object->character_context == 0x46 || object->character_context == 0x47);
-                    const bool rescue_below =
-                        ((layer_flags & 1) != 0 || tractor_swamp) && api.water_height > api.position.y &&
-                        !(VehicleArea != 0 && BonusArea != 0 && api.character_data->game_character->field_0x28 > 0.0f);
+                    const bool rescue_below = ((layer_flags & 1) != 0 || tractor_swamp) &&
+                                              api.water_height > api.position.y &&
+                                              !(VehicleArea != 0 && BonusArea != 0 &&
+                                                !(api.character_data->game_character->field_0x28 <= 0.0f));
                     const bool rescue_above = (layer_flags & 0x20) != 0 && api.collision_max.y > api.water_height;
                     if (!((rescue_below || rescue_above) && !exempt_context)) {
                         if ((api.character_data->model_flags & 0x40) == 0 && object->id != id_SNAKE &&
@@ -3289,7 +3793,7 @@ void TerrainPlayer(GameObject_s *object) {
             object->pad_gamepad->buttons_pressed = pressed_buttons;
         }
 
-        if ((object->field_0xefa & 4) == 0 && CurTerr != NULL && api.field_0x287 == 0 &&
+        if (!object->immune_to_kill_terrain && CurTerr != NULL && api.field_0x287 == 0 &&
             (WORLD->current_level->flags & 0xe0) == 0 &&
             static_cast<f32>(CurTerr->minimum_height) - 5.0f > api.position.y) {
             if (api.model_draw_result != 0) {
@@ -3301,36 +3805,21 @@ void TerrainPlayer(GameObject_s *object) {
 
     // Common epilogue at 0x102b60.
     entry_pad->allocated_5a &= 0xe9;
-    object->field_0xd14 = 0;
+    object->force_push_target = 0;
     entry_pad->operator_data = NULL;
     NuVecRotateYValZ(&object->facing_direction, 1.0f, object->apiobj.field_0x276);
 }
 
-void AnimatePlayer(GameObject_s *object) {
+// Advances the character model's animation packet once the animate callback has picked the clip.
+static void AnimatePlayerModel(GameObject_s *object, CHARACTERMODEL_s *model) {
     ANIMPACKET_s &packet = object->apiobj.anim_packet;
-    packet.previous_animation = packet.animation_index;
-    object->mini_animation.previous_animation = object->mini_animation.animation_index;
-    CHARACTERMODEL_s *model = object->apiobj.character_model;
     GAMEPAD_s *pad = object->pad_gamepad;
-
-    if ((object->apiobj.field_0x1f4 & APIOBJECT_STATE_FLAG_IGNORE_DOORS) == 0) {
-        object->apiobj.character_data->animate_fn(object);
-    }
-
-    if (object->ai.animation_override_from != -1 &&
-        ((object->ai.animation_override_from == 0xe9 && object->character_context != 0x1c) ||
-         object->ai.animation_override_from == packet.requested_animation)) {
-        packet.requested_animation = object->ai.animation_override_to;
-    }
-
-    if (model == NULL ||
-        (object->apiobj.field_0x287 != 0 && (object->field_0x1018 == 0.0f || object->apiobj.field_0x287 == 1))) {
+    if (object->apiobj.field_0x287 != 0 && (object->field_0x1018 == 0.0f || object->apiobj.field_0x287 == 1))
         return;
-    }
 
-    const f32 direction = (object->field_0xefd & GAMEOBJECT_MOVEMENT_FLAG_BACKWARDS) != 0 ? -1.0f : 1.0f;
+    const f32 direction = object->moving_backwards ? -1.0f : 1.0f;
     f32 movement_speed;
-    if (model->model_data_b[1] != NULL) {
+    if (object->apiobj.character_model->model_data_b[1] != NULL) {
         movement_speed = pad->animation_input_magnitude;
         if (movement_speed > 0.0f && object->id == id_GONKDROID && Cheat_IsOn(8) == 0)
             movement_speed = object->apiobj.character_data->game_character->walk_speed;
@@ -3338,7 +3827,7 @@ void AnimatePlayer(GameObject_s *object) {
                 GAMECHARACTER_FLAG_ANIMATION_SPEED_FROM_VELOCITY) != 0) {
         const f32 forward_speed = object->apiobj.velocity.x * object->facing_direction.x +
                                   object->apiobj.velocity.z * object->facing_direction.z;
-        movement_speed = !(forward_speed >= 0.0f) ? 0.0f : forward_speed;
+        movement_speed = 0.0f > forward_speed ? 0.0f : forward_speed;
     } else {
         movement_speed = pad->input_magnitude;
     }
@@ -3354,8 +3843,9 @@ void AnimatePlayer(GameObject_s *object) {
                      time_multiplier * FRAMETIME,
                      object->apiobj.character_data->game_character->backwards_speed_multiplier);
     if (((packet.flags & ANIMPACKET_FLAG_ANIMATION_CHANGED) != 0) &&
-        ((packet.blending != 0 ? packet.blend_animation_b : packet.animation_index) == 0x5f)) {
-        f32 *time = packet.blending != 0 ? &packet.blend_target_time : &packet.current_time;
+        ((packet.blending == 0 ? packet.animation_index : packet.blend_animation_b) == 0x5f)) {
+        f32 *time = packet.blending == 0 ? &packet.current_time : &packet.blend_target_time;
+
         const f32 duration = AnimDuration(object->id, 0x5f, 0.0f, 0.0f, 0);
         i32 count = static_cast<i32>(duration / 0.3f);
         if (NuFmod(duration, 3.0f) > 0.15f)
@@ -3364,7 +3854,7 @@ void AnimatePlayer(GameObject_s *object) {
         CHARACTERMODEL_s *current_model = object->apiobj.character_model;
         const f32 start =
             static_cast<f32>(phase) *
-                (0.3f * static_cast<CHARACTERANIM_s *>(current_model->model_data_a[0x5f])->playback_rate) +
+                (0.3f * static_cast<ANIMLIST_s *>(current_model->model_data_a[0x5f])->playback_rate) +
             1.0f;
         if (NuAnimEndFrame(current_model->model_data_b[0x5f]) > start)
             *time = start;
@@ -3372,6 +3862,27 @@ void AnimatePlayer(GameObject_s *object) {
     }
     AutoWeaponOnOff(object);
     AddFootSteps(object);
+}
+
+void AnimatePlayer(GameObject_s *object) {
+    ANIMPACKET_s &packet = object->apiobj.anim_packet;
+    packet.previous_animation = packet.animation_index;
+    object->mini_animation.previous_animation = object->mini_animation.animation_index;
+    CHARACTERMODEL_s *model = object->apiobj.character_model;
+
+    if ((object->apiobj.field_0x1f4 & APIOBJECT_STATE_FLAG_IGNORE_DOORS) == 0) {
+        object->apiobj.character_data->animate_fn(object);
+    }
+
+    if (object->ai.animation_override_from != -1 &&
+        ((object->ai.animation_override_from == 0xe9 && object->character_context != 0x1c) ||
+         object->ai.animation_override_from == packet.requested_animation)) {
+        packet.requested_animation = object->ai.animation_override_to;
+    }
+
+    if (model != NULL) {
+        AnimatePlayerModel(object, model);
+    }
 }
 
 i32 DrawGameObjectsProcess() {
@@ -3412,14 +3923,14 @@ i32 DrawGameObjectsProcess() {
             const f32 drop_scale = DropInOutScale(object);
             scale.x *= drop_scale;
             scale.y = scale.z = scale.x;
-            NUMTX matrix __attribute__((aligned(16)));
-            NUMTX shadow __attribute__((aligned(16)));
-            NUMTX reflected __attribute__((aligned(16)));
-            NUMTX orientation __attribute__((aligned(16)));
+            NUMTX matrix;
+            NUMTX shadow;
+            NUMTX reflected;
+            NUMTX orientation;
             NuMtxSetScale(&matrix, &scale);
             switch (object->field_0x1086) {
                 case 0:
-                    DrawSetRotationY(&orientation, NUANG_180DEG);
+                    NuMtxSetRotationYInline(&orientation, NUANG_180DEG);
                     if (object->apiobj.pitch_angle != 0)
                         ShopRotateX(&orientation, object->apiobj.pitch_angle);
                     if (const NUANG yaw = object->apiobj.field_0x276)
@@ -3430,7 +3941,7 @@ i32 DrawGameObjectsProcess() {
                     NuMtxTranslate(&matrix, &position);
                     break;
                 case 1:
-                    DrawSetRotationY(&orientation, object->apiobj.field_0x276 + NUANG_180DEG);
+                    NuMtxSetRotationYInline(&orientation, object->apiobj.field_0x276 + NUANG_180DEG);
                     if (object->apiobj.pitch_angle != 0)
                         ShopRotateX(&orientation, object->apiobj.pitch_angle);
                     if (object->apiobj.roll_angle != 0)
@@ -3440,7 +3951,7 @@ i32 DrawGameObjectsProcess() {
                     break;
                 default:
                 case 2:
-                    DrawSetRotationY(&orientation, object->apiobj.field_0x276 + NUANG_180DEG);
+                    NuMtxSetRotationYInline(&orientation, object->apiobj.field_0x276 + NUANG_180DEG);
                     if (object->apiobj.roll_angle != 0)
                         ShopRotateZ(&orientation, object->apiobj.roll_angle);
                     if (object->apiobj.pitch_angle != 0)
@@ -3449,7 +3960,7 @@ i32 DrawGameObjectsProcess() {
                     NuMtxTranslate(&matrix, &position);
                     break;
                 case 3:
-                    DrawSetRotationY(&orientation, NUANG_180DEG);
+                    NuMtxSetRotationYInline(&orientation, NUANG_180DEG);
                     if (object->apiobj.roll_angle != 0)
                         ShopRotateZ(&orientation, object->apiobj.roll_angle);
                     if (object->apiobj.pitch_angle != 0)
@@ -3558,29 +4069,29 @@ void ConfigureComplexShadow(GameObject_s *object) {
 
 i32 GameDrawCharacterModel(CHARACTERMODEL_s *model, ANIMPACKET_s *animation, NUMTX *matrix, NUMTX *secondary_matrix,
                            NUMTX *reflection_matrix, NUMTX *auxiliary_matrix, GameObject_s *object, u32 flags) {
-    NUMTX_ALIGNED32 special_matrix;
-    NUMTX_ALIGNED32 scaled_matrix;
-    NUMTX_ALIGNED32 scaled_reflection;
-    NUMTX_ALIGNED32 output_matrices[256];
+    NUMTXVU0 special_matrix;
+    NUMTXVU0 scaled_matrix;
+    NUMTXVU0 scaled_reflection;
+    NUMTXVU0 output_matrices[256];
     i32 drag_bomb = 0;
     if (object != NULL && object->id == id_DRAGBOMB && Cheat_IsOn(5) && WORLD->lev_objs[0x135].active) {
         ResetShadowMapRendering();
-        special_matrix = *matrix;
-        NuSpecialDrawAt(&WORLD->lev_objs[0x135].special, &special_matrix);
+        special_matrix.mtx = *matrix;
+        NuSpecialDrawAt(&WORLD->lev_objs[0x135].special, &special_matrix.mtx);
         if (reflection_matrix != NULL) {
-            special_matrix = *reflection_matrix;
+            special_matrix.mtx = *reflection_matrix;
             NuRndrStartReflectionRender(1);
-            NuSpecialDrawAt(&WORLD->lev_objs[0x135].special, &special_matrix);
+            NuSpecialDrawAt(&WORLD->lev_objs[0x135].special, &special_matrix.mtx);
             NuRndrEndReflectionRender();
         }
         NUVEC scale = {0.5f, 0.5f, 0.5f};
-        scaled_matrix = *matrix;
-        NuMtxPreScale(&scaled_matrix, &scale);
-        matrix = &scaled_matrix;
+        scaled_matrix.mtx = *matrix;
+        NuMtxPreScale(&scaled_matrix.mtx, &scale);
+        matrix = &scaled_matrix.mtx;
         if (reflection_matrix != NULL) {
-            scaled_reflection = *reflection_matrix;
-            NuMtxPreScale(&scaled_reflection, &scale);
-            reflection_matrix = &scaled_reflection;
+            scaled_reflection.mtx = *reflection_matrix;
+            NuMtxPreScale(&scaled_reflection.mtx, &scale);
+            reflection_matrix = &scaled_reflection.mtx;
         }
         drag_bomb = 1;
     }
@@ -3604,7 +4115,7 @@ i32 GameDrawCharacterModel(CHARACTERMODEL_s *model, ANIMPACKET_s *animation, NUM
                                        secondary_matrix, reflection_matrix, NULL, auxiliary_matrix, object, flags,
                                        object != NULL && JointRotation_On ? object->joint_modifiers : NULL,
                                        object != NULL && JointRotation_On ? object->field_0x1089 : 0, Paused, FRAMETIME,
-                                       output_matrices, NULL, WORLD->debris_sys);
+                                       &output_matrices[0].mtx, NULL, WORLD->debris_sys);
     if (TimingBarSet == 5)
         TBCLOSEFN("chrs", 5);
 
@@ -3636,11 +4147,11 @@ i32 GameDrawCharacterModel(CHARACTERMODEL_s *model, ANIMPACKET_s *animation, NUM
                 (object->apiobj.water_height == -1.0f ||
                  (TerLayer[static_cast<i8>(object->apiobj.field_0x27f)].flags & 1) == 0)) {
                 if (object->id == id_MOUSEDROID && WORLD->lev_objs[0xa2].active) {
-                    special_matrix = *secondary_matrix;
-                    NuSpecialDrawAtAlpha(&WORLD->lev_objs[0xa2].special, &special_matrix,
+                    special_matrix.mtx = *secondary_matrix;
+                    NuSpecialDrawAtAlpha(&WORLD->lev_objs[0xa2].special, &special_matrix.mtx,
                                          object->shadow_opacity * object->surface_normal.y);
                 } else if (CHARSHADOWS_ON) {
-                    PLAYERCHARACTERCONFIG_s *config = object->apiobj.character_data->player_config;
+                    GAMECHARACTERDATA_s *config = object->apiobj.character_data->game_character;
                     i32 alpha = config->blob_shadow_alpha;
                     if (config->blob_shadow_alpha == 0xff)
                         alpha = static_cast<u8>(WORLD->current_level->blob_shadow_alpha);
@@ -3696,7 +4207,7 @@ static void DrawCharacterAttachments(GameObject_s *object, NUMTX *joint_matrices
         return;
     i32 current_animation = CurrentAnim(&object->apiobj.anim_packet);
     CHARACTERMODEL_s *model = object->apiobj.character_model;
-    CHARACTERANIM_s *configuration = static_cast<CHARACTERANIM_s *>(model->model_data_a[current_animation]);
+    ANIMLIST_s *configuration = static_cast<ANIMLIST_s *>(model->model_data_a[current_animation]);
     if (configuration != NULL && (configuration->misc_flags & 8) != 0)
         return;
     i32 locator = object->apiobj.character_data->game_character->extra_character_locator;
@@ -3737,7 +4248,7 @@ void UpdateCharacterLoad() {
         return;
     }
 
-    i32 candidates[0x154] __attribute__((aligned(16)));
+    i32 candidates[0x154];
     i32 candidate_count = 0;
 
     if (id_BARMAN != -1 && APICharacterLoaded(id_BARMAN) == NULL) {
@@ -3762,7 +4273,10 @@ void UpdateCharacterLoad() {
             if (g_lowEndLevelBehaviour != 0 && Hub_LowEnd_IconsInsteadOfModels != 0) {
                 continue;
             }
-            if (Store_IsPackUnlocked(pack_index) != 0 || pack->id == NULL) {
+            if (Store_IsPackUnlocked(pack_index) != 0) {
+                continue;
+            }
+            if (pack->id == NULL) {
                 continue;
             }
 
@@ -3847,9 +4361,10 @@ i32 AvailableToPlayer(u32 character_flags, i32 weapon_action, i32 context, i32 r
     if (FreePlay != 0) {
         for (i32 index = 0; index < apicharsys->character_count; ++index) {
             i32 model = apicharsys->playermodelids[index];
-            if (model == -1 || FreePlay == 0 || (apicharsys->models[model].flags & 1) == 0)
+            if (model == -1)
                 continue;
-            if (!((Game_CharacterSave != NULL && (Game_CharacterSave[index] & 1) != 0) ||
+            if (FreePlay == 0 || !apicharsys->models[model].used_in_area ||
+                !((Game_CharacterSave != NULL && (Game_CharacterSave[index] & 1) != 0) ||
                   (static_cast<i32>(GCDataList[index].flags_090) < 0 && Cheats_CheckFlags(0x100) != 0)))
                 continue;
             if (character_flags != 0) {
@@ -3880,9 +4395,39 @@ GameObject_s *GetOtherActivePlayer(GameObject_s *object) {
     return NULL;
 }
 
+// Swap the default hips/body/limbs layer of each detail level (nextgen, high, low) present in the
+// mask for the same detail level of another colour, starting at SpecialLayer[hips/body/limbs].
+static void SwapHipsLayers(u32 *mask, i32 hips) {
+    if ((*mask & SpecialLayer[20].mask) != 0) {
+        *mask = (*mask & ~SpecialLayer[20].mask) | SpecialLayer[hips].mask;
+    } else if ((*mask & SpecialLayer[21].mask) != 0) {
+        *mask = (*mask & ~SpecialLayer[21].mask) | SpecialLayer[hips + 1].mask;
+    }
+}
+
+static void SwapBodyLayers(u32 *mask, i32 body) {
+    if ((*mask & SpecialLayer[8].mask) != 0) {
+        *mask = (*mask & ~SpecialLayer[8].mask) | SpecialLayer[body].mask;
+    } else if ((*mask & SpecialLayer[9].mask) != 0) {
+        *mask = (*mask & ~SpecialLayer[9].mask) | SpecialLayer[body + 1].mask;
+    } else if ((*mask & SpecialLayer[10].mask) != 0) {
+        *mask = (*mask & ~SpecialLayer[10].mask) | SpecialLayer[body + 2].mask;
+    }
+}
+
+static void SwapLimbLayers(u32 *mask, i32 limbs) {
+    if ((*mask & SpecialLayer[30].mask) != 0) {
+        *mask = (*mask & ~SpecialLayer[30].mask) | SpecialLayer[limbs].mask;
+    } else if ((*mask & SpecialLayer[31].mask) != 0) {
+        *mask = (*mask & ~SpecialLayer[31].mask) | SpecialLayer[limbs + 1].mask;
+    } else if ((*mask & SpecialLayer[32].mask) != 0) {
+        *mask = (*mask & ~SpecialLayer[32].mask) | SpecialLayer[limbs + 2].mask;
+    }
+}
+
 // Shares the original translation-unit-local layer table with FixUpLayers.
 u32 AdjustLayerBits(u32 mask, GameObject_s *object) {
-    GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+    GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
     u32 cape = 0;
     i32 cape_layer = data->cape_layer;
     if (cape_layer != -1)
@@ -3898,61 +4443,30 @@ u32 AdjustLayerBits(u32 mask, GameObject_s *object) {
         if ((suit->flags & 4) != 0) {
             mask = (mask & ~cape) | SpecialLayer[0].mask;
             mask = (mask & ~SpecialLayer[3].mask) | SpecialLayer[5].mask;
-            if ((mask & SpecialLayer[20].mask) != 0)
-                mask = (mask & ~SpecialLayer[20].mask) | SpecialLayer[24].mask;
-            else if ((mask & SpecialLayer[21].mask) != 0)
-                mask = (mask & ~SpecialLayer[21].mask) | SpecialLayer[25].mask;
+            SwapHipsLayers(&mask, 24);
             mask = (mask & ~SpecialLayer[17].mask) | SpecialLayer[19].mask;
         } else if ((suit->flags & 2) != 0) {
             mask &= ~cape;
         } else if ((suit->flags & 8) != 0) {
             mask = (mask & ~cape) | SpecialLayer[1].mask | SpecialLayer[7].mask;
             mask = (mask & ~SpecialLayer[3].mask) | SpecialLayer[4].mask;
-            if ((mask & SpecialLayer[20].mask) != 0)
-                mask = (mask & ~SpecialLayer[20].mask) | SpecialLayer[22].mask;
-            else if ((mask & SpecialLayer[21].mask) != 0)
-                mask = (mask & ~SpecialLayer[21].mask) | SpecialLayer[23].mask;
+            SwapHipsLayers(&mask, 22);
             mask = (mask & ~SpecialLayer[17].mask) | SpecialLayer[18].mask;
-            if ((mask & SpecialLayer[8].mask) != 0)
-                mask = (mask & ~SpecialLayer[8].mask) | SpecialLayer[14].mask;
-            else if ((mask & SpecialLayer[9].mask) != 0)
-                mask = (mask & ~SpecialLayer[9].mask) | SpecialLayer[15].mask;
-            else if ((mask & SpecialLayer[10].mask) != 0)
-                mask = (mask & ~SpecialLayer[10].mask) | SpecialLayer[16].mask;
+            SwapBodyLayers(&mask, 14);
         } else if ((suit->flags & 1) != 0) {
             mask |= SpecialLayer[2].mask;
-            if ((mask & SpecialLayer[8].mask) != 0)
-                mask = (mask & ~SpecialLayer[8].mask) | SpecialLayer[11].mask;
-            else if ((mask & SpecialLayer[9].mask) != 0)
-                mask = (mask & ~SpecialLayer[9].mask) | SpecialLayer[12].mask;
-            else if ((mask & SpecialLayer[10].mask) != 0)
-                mask = (mask & ~SpecialLayer[10].mask) | SpecialLayer[13].mask;
+            SwapBodyLayers(&mask, 11);
         }
     } else if (suit != NULL && object->id == id_ROBIN) {
         if ((suit->flags & 0x10) != 0) {
             mask = (mask & ~(hair | cape)) | SpecialLayer[27].mask;
-            if ((mask & SpecialLayer[30].mask) != 0)
-                mask = (mask & ~SpecialLayer[30].mask) | SpecialLayer[39].mask;
-            else if ((mask & SpecialLayer[31].mask) != 0)
-                mask = (mask & ~SpecialLayer[31].mask) | SpecialLayer[40].mask;
-            else if ((mask & SpecialLayer[32].mask) != 0)
-                mask = (mask & ~SpecialLayer[32].mask) | SpecialLayer[41].mask;
+            SwapLimbLayers(&mask, 39);
         } else if ((suit->flags & 0x40) != 0) {
             mask = (mask & ~cape) | SpecialLayer[26].mask;
-            if ((mask & SpecialLayer[30].mask) != 0)
-                mask = (mask & ~SpecialLayer[30].mask) | SpecialLayer[36].mask;
-            else if ((mask & SpecialLayer[31].mask) != 0)
-                mask = (mask & ~SpecialLayer[31].mask) | SpecialLayer[37].mask;
-            else if ((mask & SpecialLayer[32].mask) != 0)
-                mask = (mask & ~SpecialLayer[32].mask) | SpecialLayer[38].mask;
+            SwapLimbLayers(&mask, 36);
         } else if ((suit->flags & 0x20) != 0) {
             mask = (mask & ~cape) | SpecialLayer[28].mask;
-            if ((mask & SpecialLayer[30].mask) != 0)
-                mask = (mask & ~SpecialLayer[30].mask) | SpecialLayer[33].mask;
-            else if ((mask & SpecialLayer[31].mask) != 0)
-                mask = (mask & ~SpecialLayer[31].mask) | SpecialLayer[34].mask;
-            else if ((mask & SpecialLayer[32].mask) != 0)
-                mask = (mask & ~SpecialLayer[32].mask) | SpecialLayer[35].mask;
+            SwapLimbLayers(&mask, 33);
         } else if ((suit->flags & 0x80) != 0) {
             mask = (mask & ~cape) | SpecialLayer[29].mask;
         }
@@ -3966,16 +4480,16 @@ u32 AdjustLayerBits(u32 mask, GameObject_s *object) {
         else
             mask |= 0x40;
     } else if (CharacterCustomiser != NULL && object->id == CharacterCustomiser->character_ids[0]) {
-        if ((CharacterCustomiser->pieces[static_cast<u16>(Game.customizer[0].pieces[5])].layer_flags & 0x40) == 0)
+        if ((CharacterCustomiser->piece_sets[5][static_cast<u16>(Game.customizer[0].pieces[5])].layer_flags & 0x40) == 0)
             mask |= cape;
     } else if (CharacterCustomiser != NULL && object->id == CharacterCustomiser->character_ids[1]) {
-        if ((CharacterCustomiser->pieces[static_cast<u16>(Game.customizer[1].pieces[5])].layer_flags & 0x40) == 0)
+        if ((CharacterCustomiser->piece_sets[5][static_cast<u16>(Game.customizer[1].pieces[5])].layer_flags & 0x40) == 0)
             mask |= cape;
     } else if (object->id == id_CHEWBACCA) {
         if (Cheat_IsOn(4) != 0)
             mask |= 0xc0;
-        data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
     }
+    data = object->apiobj.character_data->game_character;
     if (data->ride_layers_off != 0 && object->field_0xcc0 != NULL && object->field_0x7a5 == 0x3b)
         mask &= ~data->ride_layers_off;
     return mask;
@@ -4034,20 +4548,20 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
     if (weapon_scale <= 0.0f) {
         return;
     }
-    GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+    GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
     if (data->field_0x94 & 0x200000) {
         return;
     }
     i32 sabre = 0;
     u16 rotation = 0;
     for (i32 hand = 0; hand < 4; ++hand) {
-        data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+        data = object->apiobj.character_data->game_character;
         const i32 joint = data->weapon_joints[hand];
         if (joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
             const i32 disguise = Cheat_IsOn(15);
             // Services may replace the character data; the reference reloads it.
-            data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
-            if (disguise && (data->field275_0x116 == 8 || data->field275_0x116 == 1)) {
+            data = object->apiobj.character_data->game_character;
+            if (disguise && (data->uses_weapon_action == 8 || data->uses_weapon_action == 1)) {
                 models[0] = 0x59;
             } else {
                 models[0] = data->weapon_model;
@@ -4064,29 +4578,27 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
                         purple = 1;
                         red = green = blue = 0;
                     } else {
-                        red = models[0] == 0x65;
-                        green = models[0] == 0x67;
-                        blue = models[0] == 0x69;
-                        purple = models[0] == 0x6b;
+                        red = models[0] == 0x65 ? 1 : 0;
+                        green = models[0] == 0x67 ? 1 : 0;
+                        blue = models[0] == 0x69 ? 1 : 0;
+                        purple = models[0] == 0x6b ? 1 : 0;
                     }
+
                     DrawWeapon_SetSabreObjects(object, red, green, blue, purple, models, &hilt);
                     sabre = true;
                 }
             } else {
-                if ((object->apiobj.character_data->model_flags & 0x90) == 0x80) {
-                    models[0] = 0xd;
-                } else {
+                if ((object->apiobj.character_data->model_flags & 0x90) != 0x80) {
                     i32 red = 0, green = 0, blue = 0, purple = 0;
                     if (object->id == id_BOB) {
-                        if (object->field_0xefd & 2 != 0)
+                        if (object->deflect_players)
                             green = 1;
                         else
                             blue = 1;
                     } else if (AnakinGreenSabre(object)) {
                         green = 1;
                     } else {
-                        const u8 color =
-                            static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24)->field_0x117;
+                        const u8 color = object->apiobj.character_data->game_character->variant;
                         if (color == 0)
                             red = 1;
                         else if (color == 1)
@@ -4100,7 +4612,7 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
                         if ((object->apiobj.field_0x27c != -1) && Cheat_IsOn(25)) {
                             red = 1;
                             green = blue = purple = 0;
-                        } else if (object->apiobj.field_0x27c != -1 && Player_HasPurpleForce(object)) {
+                        } else if (object->apiobj.field_0x27c != -1 && Player_HasPurpleForce(object) == 1) {
                             purple = 1;
                             red = green = blue = 0;
                         } else if (green && object->id == id_GRIEVOUS && (hand == 0 || hand == 3)) {
@@ -4112,6 +4624,8 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
                         DrawWeapon_SetSabreObjects(object, red, green, blue, purple, models, &hilt);
                         sabre = true;
                     }
+                } else {
+                    models[0] = 0xd;
                 }
             }
             i32 count = 0;
@@ -4170,7 +4684,7 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
                         }
                     }
                     if (side || object->id != id_DARTHMAUL || object->apiobj.field_0x27c == -1 ||
-                        (!Cheat_IsOn(25) && (object->apiobj.field_0x27c == -1 || !Player_HasPurpleForce(object)))) {
+                        (Cheat_IsOn(25) != 1 && (object->apiobj.field_0x27c == -1 || !Player_HasPurpleForce(object)))) {
                         break;
                     }
                     memcpy(&blade_matrix, saved_matrix, sizeof(blade_matrix));
@@ -4250,7 +4764,7 @@ static void DrawParaphernalia(GameObject_s *object) {
                 Customiser_DrawAccessories(CharacterCustomiser, carried, attachment_matrices);
         }
     } else {
-        if ((object->field_0xe24 & 1) && object->field_0x780 != NULL) {
+        if (object->holding_victim && object->field_0x780 != NULL) {
             GameObject_s *passenger = static_cast<GameObject_s *>(object->field_0x780);
             i32 joint = object->apiobj.character_data->game_character->weapon_joints[0];
             if (joint != -1 && object->apiobj.character_model->points_of_interest[joint] != NULL) {
@@ -4273,18 +4787,17 @@ static void DrawParaphernalia(GameObject_s *object) {
         }
     }
     GAMECHARACTERDATA_s *config = object->apiobj.character_data->game_character;
-    NUMTX *joints = object->joint_matrices;
     if ((config->flags_094[0] & 1) != 0) {
         if (BonusArea && VehicleArea) {
             CharMiniKit_Draw(object->id, &object->apiobj.field_0xb8, object->field_0x1087, object->field_0x1020,
                              WORLD->current_level->unknown_0cc);
         }
     } else {
-        if (object->apiobj.character_data->flags & 1) {
+        if (object->apiobj.character_data->has_scene_element) {
             matrix = config->thingy_locator != -1 &&
                              object->apiobj.character_model->points_of_interest[config->thingy_locator] != NULL &&
                              object->apiobj.model_draw_result
-                         ? joints[config->thingy_locator]
+                         ? object->joint_matrices[config->thingy_locator]
                          : object->apiobj.field_0xb8;
             reflected = object->apiobj.field_0x138;
             CharScene_Draw(WORLD, object->id, &matrix, object->field_0x1088 ? &reflected : NULL);
@@ -4294,10 +4807,11 @@ static void DrawParaphernalia(GameObject_s *object) {
                                                   PickupFlickerFrame % PickUpFlickerFrames < PickUpFlickerTest))) {
             dco_prerotatez = 0xc000;
             DrawObjectOnCharacter(WORLD, object, 0xf0, NULL,
-                                  object->apiobj.character_data->game_character->weapon_shoot_joints[0], -1, joints, 0,
-                                  object->field_0x1054, NULL, NULL, 1.0f, 1.0f);
+                                  object->apiobj.character_data->game_character->weapon_shoot_joints[0], -1,
+                                  object->joint_matrices, 0, object->field_0x1054, NULL, NULL, 1.0f, 1.0f);
         }
     }
+    NUMTX *joints = object->joint_matrices;
     config = object->apiobj.character_data->game_character;
     if (config->uses_weapon_action == 1 && AnimPlaying(&object->apiobj.anim_packet, 0x60, 1, 1)) {
         DrawObjectOnCharacter(WORLD, object, 9, NULL, object->apiobj.character_data->game_character->weapon_joints[0],
@@ -4313,16 +4827,17 @@ static void DrawParaphernalia(GameObject_s *object) {
     } else {
         f32 scale = 0.0f;
         f32 *weapon_time = NULL;
-        if (object->apiobj.character_data->game_character->uses_weapon_action == 9 &&
-            (weapon_time = AnimPlaying(&object->apiobj.anim_packet, 0x5e, 1, 0)) != NULL) {
-            f32 frame = *weapon_time;
-            if (frame >= 18.0f && frame <= 65.0f) {
-                if (frame <= 27.0f)
-                    scale = (frame - 18.0f) / 9.0f;
-                else if (frame < 55.0f)
-                    scale = 1.0f;
-                else
-                    scale = 1.0f - (frame - 55.0f) / 10.0f;
+        if (object->apiobj.character_data->game_character->uses_weapon_action == 9) {
+            if ((weapon_time = AnimPlaying(&object->apiobj.anim_packet, 0x5e, 1, 0)) != NULL) {
+                f32 frame = *weapon_time;
+                if (frame >= 18.0f && frame <= 65.0f) {
+                    if (frame <= 27.0f)
+                        scale = (frame - 18.0f) / 9.0f;
+                    else if (frame < 55.0f)
+                        scale = 1.0f;
+                    else
+                        scale = 1.0f - (frame - 55.0f) / 10.0f;
+                }
             }
         }
         DrawWeapons(object, object->field_0x1088, scale);
@@ -4333,15 +4848,11 @@ static void DrawParaphernalia(GameObject_s *object) {
         const u8 render_reflection = object->field_0x1088;
         const i32 locator = shield_config->shield_locator;
         f32 scale;
-        bool show;
-        if (object->field_0xe37 != 0 || (shield_config->field_0xf5 == 0) || !(object->timer_d28 > 0.0f)) {
+        if (object->field_0xe37 != 0 || (shield_config->field_0xf5 == 0) || !(object->timer_d28 > 0.0f))
             scale = object->field_0xd24;
-            show = !(scale <= 0.0f);
-        } else {
-            scale = 1.0f;
-            show = (GameTimer.update_count & 3) < 2;
-        }
-        if (show != 0) {
+        else
+            scale = (GameTimer.update_count & 3) < 2 ? 1.0f : 0.0f;
+        if (!(scale <= 0.0f)) {
             NUVEC scaling = {scale, scale, scale};
             NuMtxSetScale(&shield_matrix, &scaling);
             if (locator != -1 && object->apiobj.character_model->points_of_interest[locator] != NULL)
@@ -4414,13 +4925,13 @@ static void DrawParaphernalia(GameObject_s *object) {
             }
             DrawForceGlowSprite(&effect_vector, radius, 0xdf, alpha, object);
         }
-    } else if (object->field_0xd80 > 0.0f && object->field_0xd8c > 0.0f &&
+    } else if (object->force_glow_timer > 0.0f && object->field_0xd8c > 0.0f &&
                WORLD->lev_objs[object->field_0xe1e].active != 0 &&
-               (object->apiobj.character_data->player_config->flags_090 & 0x400) == 0) {
+               (object->apiobj.character_data->game_character->flags_090 & 0x400) == 0) {
         DrawForceGlowSprite(&object->force_glow_position, object->field_0xd8c, object->field_0xe1e,
-                            object->field_0xd80 / FORCEGLOWTIME, object);
+                            object->force_glow_timer / FORCEGLOWTIME, object);
     }
-    if (Cheat_IsOn(2))
+    if (Cheat_IsOn(2) == 1)
         DrawObjectOnCharacter(WORLD, object, 0xe7, NULL, object->apiobj.character_data->game_character->head_locator,
                               -1, joints, object->field_0x1088, object->field_0x1054, NULL, NULL, 1.0f, 1.0f);
     if (object->field_0x108e) {
@@ -4478,36 +4989,40 @@ static void DrawParaphernalia(GameObject_s *object) {
             const u8 render_reflection = object->field_0x1088;
             const i32 locator = object->apiobj.character_data->game_character->place_locator;
             f32 *placement_time;
-            if (WORLD->lev_objs[0xec].active && locator != -1 &&
-                object->apiobj.character_model->points_of_interest[locator] != NULL &&
-                (placement_time = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0)) != NULL) {
-                f32 animation_end =
-                    NuAnimEndFrame(object->apiobj.character_model->model_data_b[object->context_animation]);
-                f32 start = AnimListFrame(object->apiobj.character_model, object->context_animation, 0);
-                if (!(start >= animation_end)) {
-                    if (start < 1.0f)
-                        start = 1.0f;
-                    if (!(start > *placement_time)) {
-                        f32 finish = AnimListFrame(object->apiobj.character_model, object->context_animation, 1);
-                        if (!(start >= finish)) {
-                            f32 scale = 1.0f;
-                            if (!(animation_end < finish))
-                                animation_end = finish;
-                            if (animation_end > *placement_time)
-                                scale = (*placement_time - start) / (animation_end - start);
-                            NUVEC scaling = {scale, scale, scale};
-                            placement_matrix = joints[locator];
-                            NuMtxPreRotateY(&placement_matrix, object->takeover_start_angle);
-                            NuMtxPreScale(&placement_matrix, &scaling);
-                            NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &placement_matrix);
-                            if (WORLD->lev_objs[0xed].active != 0)
-                                NuSpecialDrawAt(&WORLD->lev_objs[0xed].special, &placement_matrix);
-                            if (render_reflection &&
-                                MatrixReflection(&placement_matrix, object->field_0x1087, object->field_0x1020,
-                                                 WORLD->current_level->unknown_0cc, &placement_reflected)) {
-                                NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &placement_reflected);
-                                if (WORLD->lev_objs[0xed].active)
-                                    NuSpecialDrawAt(&WORLD->lev_objs[0xed].special, &placement_matrix);
+            if (WORLD->lev_objs[0xec].active && locator != -1) {
+                if (object->apiobj.character_model->points_of_interest[locator] != NULL) {
+                    if ((placement_time = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0)) !=
+                        NULL) {
+                        f32 animation_end =
+                            NuAnimEndFrame(object->apiobj.character_model->model_data_b[object->context_animation]);
+                        f32 start = AnimListFrame(object->apiobj.character_model, object->context_animation, 0);
+                        if (!(start >= animation_end)) {
+                            if (start < 1.0f)
+                                start = 1.0f;
+                            if (!(start > *placement_time)) {
+                                f32 finish =
+                                    AnimListFrame(object->apiobj.character_model, object->context_animation, 1);
+                                if (!(start >= finish)) {
+                                    f32 scale = 1.0f;
+                                    if (!(animation_end < finish))
+                                        animation_end = finish;
+                                    if (animation_end > *placement_time)
+                                        scale = (*placement_time - start) / (animation_end - start);
+                                    NUVEC scaling = {scale, scale, scale};
+                                    placement_matrix = joints[locator];
+                                    NuMtxPreRotateY(&placement_matrix, object->context_y_rotation);
+                                    NuMtxPreScale(&placement_matrix, &scaling);
+                                    NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &placement_matrix);
+                                    if (WORLD->lev_objs[0xed].active != 0)
+                                        NuSpecialDrawAt(&WORLD->lev_objs[0xed].special, &placement_matrix);
+                                    if (render_reflection &&
+                                        MatrixReflection(&placement_matrix, object->field_0x1087, object->field_0x1020,
+                                                         WORLD->current_level->unknown_0cc, &placement_reflected)) {
+                                        NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &placement_reflected);
+                                        if (WORLD->lev_objs[0xed].active)
+                                            NuSpecialDrawAt(&WORLD->lev_objs[0xed].special, &placement_matrix);
+                                    }
+                                }
                             }
                         }
                     }
@@ -4538,7 +5053,7 @@ static void DrawParaphernalia(GameObject_s *object) {
                                 f32 last = AnimListFrame(object->apiobj.character_model, object->context_animation, 2);
                                 if (last < finish)
                                     last = finish;
-                                f32 decay_start = animation_end < finish ? animation_end : finish;
+                                f32 decay_start = animation_end >= finish ? finish : animation_end;
                                 f32 decay_end = animation_end < last ? animation_end : last;
                                 bool show = true;
                                 if (!(decay_start >= *placement_time)) {
@@ -4550,7 +5065,7 @@ static void DrawParaphernalia(GameObject_s *object) {
                                 if (show) {
                                     NUVEC scaling = {scale, scale, scale};
                                     removal_matrix = joints[locator];
-                                    NuMtxPreRotateY(&removal_matrix, object->takeover_start_angle);
+                                    NuMtxPreRotateY(&removal_matrix, object->context_y_rotation);
                                     NuMtxPreScale(&removal_matrix, &scaling);
                                     NuSpecialDrawAt(&WORLD->lev_objs[0xec].special, &removal_matrix);
                                     if (WORLD->lev_objs[0xed].active)
@@ -4607,10 +5122,10 @@ static void DrawParaphernalia(GameObject_s *object) {
         Customiser_DrawAccessories(CharacterCustomiser, object, NULL);
         config = object->apiobj.character_data->game_character;
     }
-    if (((config->flags_090 & 0x01000000) != 0) && object->field_0xd80 > 0.0f && object->field_0xd8c > 0.0f)
+    if (((config->flags_090 & 0x01000000) != 0) && object->force_glow_timer > 0.0f && object->field_0xd8c > 0.0f)
         Transform_DrawTarget(&object->force_glow_position,
-                             (1.4f + 0.20000004768371582f * object->field_0xd80) * object->field_0xd8c,
-                             0.4f + 0.6f * object->field_0xd80);
+                             (1.4f + 0.20000004768371582f * object->force_glow_timer) * object->field_0xd8c,
+                             0.4f + 0.6f * object->force_glow_timer);
     config = object->apiobj.character_data->game_character;
     f32 *special_time = NULL;
     if (config->uses_weapon_action == 1) {
@@ -4650,9 +5165,9 @@ static void DrawParaphernalia(GameObject_s *object) {
             if (!(finish < start) && frame < finish && frame > start) {
                 f32 fraction = (frame - start) / (finish - start);
                 f32 scale;
-                if (!(fraction >= 0.1f))
+                if (fraction < 0.1f)
                     scale = fraction / 0.1f;
-                else if (!(fraction >= 0.9f))
+                else if (fraction < 0.9f)
                     scale = 1.0f;
                 else
                     scale = 1.0f - (fraction - 0.9f) / 0.1f;
@@ -4683,32 +5198,33 @@ void DrawGameObjectsDraw(i32) {
             continue;
         }
 
+        CHARACTERMODEL_s *model = object->apiobj.character_model;
         NUMTX *tertiary_matrix = object->field_0x1088 != 0 ? &object->apiobj.field_0x138 : NULL;
         NUMTX *secondary_matrix = object->has_shadow_matrix ? &object->apiobj.field_0xf8 : NULL;
-        const u8 drawn = static_cast<u8>(GameDrawCharacterModel(
-            object->apiobj.character_model, &object->apiobj.anim_packet, &object->apiobj.field_0xb8, secondary_matrix,
-            tertiary_matrix, &object->field_0x7f4, object, object->field_0x1054));
+        const u8 drawn = static_cast<u8>(GameDrawCharacterModel(model, &object->apiobj.anim_packet,
+                                                                &object->apiobj.field_0xb8, secondary_matrix,
+                                                                tertiary_matrix, &object->field_0x7f4, object,
+                                                                object->field_0x1054));
 
         object->apiobj.model_draw_result = static_cast<u8>(drawn);
-        object->field_0xe24 =
-            static_cast<u8>((object->field_0xe24 & ~8) | ((drawcharactermodel_locatorsupdated & 1) << 3));
+        object->locators_updated = drawcharactermodel_locatorsupdated;
 
         if (drawn != 0) {
             DrawParaphernalia(object);
-        } else if ((object->force_highlighted || object->character_context == 8) && object->field_0xd80 > 0.0f &&
+        } else if ((object->force_highlighted || object->character_context == 8) && object->force_glow_timer > 0.0f &&
                    object->field_0xd8c > 0.0f && WORLD->lev_objs[object->field_0xe1e].active != 0 &&
                    (object->apiobj.character_data->game_character->flags_090 & 0x400) == 0) {
             DrawForceGlowSprite(&object->force_glow_position, object->field_0xd8c, object->field_0xe1e,
-                                object->field_0xd80 / FORCEGLOWTIME, object);
+                                object->force_glow_timer / FORCEGLOWTIME, object);
         }
 
-        if (object->field_0x10b8 != NULL) {
+        if (object->snake_body != NULL) {
             DrawSnakeBody(object);
         }
 
         object->apiobj.field_0x288 = 1;
         if (object->apiobj.model_draw_result != 0) {
-            object->field_0xefe |= 4;
+            object->has_been_drawn = 1;
         }
 
         if (Paused == 0 && object->apiobj.character_data->draw_fn != NULL) {

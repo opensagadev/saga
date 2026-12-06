@@ -24,6 +24,9 @@
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nutrig.h"
 
+u8 g_forceSysMemVbs = 0;
+i32 g_dumpParticleDrawCalls;
+
 static NUMTX NuRndr_DebrisMtx;
 static NUVEC4 NuRndr_DebrisPlane;
 static NUMTX *NuRndr_DebrisRotMtxPtr;
@@ -48,22 +51,6 @@ static void NuIOSBindVAO(u32 vao) {
     if (vao != g_lastBoundVAO) {
         g_lastBoundVAO = vao;
     }
-}
-
-static void NuDisplayListSetNext(NUDISPLAYLISTITEM *item, void *next) {
-    item->next = next;
-}
-
-static void NuDisplayListSetID_CALL(NUDISPLAYLISTITEM *item) {
-    item->id = 3;
-}
-
-static NUDISPLAYLISTITEM *NuDisplayListAddItem(NUDISPLAYLIST *list, u8 type, void *next) {
-    list->items->type = type;
-    NuDisplayListSetID_CALL(list->items);
-    NuDisplayListSetNext(list->items, next);
-    list->items = reinterpret_cast<NUDISPLAYLISTITEM *>(reinterpret_cast<u8 *>(list->items) + 0x10);
-    return reinterpret_cast<NUDISPLAYLISTITEM *>(reinterpret_cast<u8 *>(list->items) - 0x10);
 }
 
 // The original particle renderer contains its own file-local copies of these

@@ -138,7 +138,15 @@
 pushblock_s *BlockInBlock(WORLDINFO_s *, pushblock_s *, i32, pushblock_s **);
 
 u32 (*CanPushBlocksFn)(GameObject_s *) = NULL;
+i32 layertype = -1;
+i32 ternum = -1;
 i32 pushposincrease;
+i32 pushselected;
+i32 SetLinkObjMenu[2];
+i32 linki;
+i32 curlinkval[2];
+i32 linkhighlightname[2];
+i32 currentlinklen[2];
 i32 runoutofpostabspace;
 
 void ResetPushProgress(WORLDINFO_s *, void *);
@@ -168,6 +176,8 @@ enum PUSHBLOCK_CONFIG_FLAGS {
     PUSHBLOCK_FLAG_STATE = 1 << 1,
 };
 
+NUVEC tervec;
+i32 h;
 i32 pushblock_gizmotype_id;
 
 void ResetPushProgress(WORLDINFO_s *world, void *progress);
@@ -184,6 +194,8 @@ void UpdatePushBlocks(void *world_ptr, void *, float);
 i32 GizPush_GetNumOutputs(GIZMO *gizmo);
 
 static char outputName[13] = "Any Complete";
+char *pushcirclemodetxt = (char *)"Snap Radius";
+char *pushcirclemodestatetxt = (char *)"Radius = ";
 
 char *GizPush_GetOutputName(GIZMO *gizmo, i32 output_index);
 
@@ -228,8 +240,6 @@ struct HINT_s;
 
 extern "C" i16 id_LANDSPEEDER;
 
-// This alignment affects PodRaceAUpdate codegen even though the linked address is 32-byte aligned.
-
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 
 extern "C" {
@@ -272,9 +282,6 @@ extern "C" {
 extern u32 flagremaptab[32][2];
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
     extern i16 id_LANDSPEEDER;
@@ -288,7 +295,7 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 pushblock_s *BlockInBlock(WORLDINFO_s *world, pushblock_s *block, i32 excluded, pushblock_s **support);
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -322,14 +329,8 @@ inline void EdVectorControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
 }
 
-inline EdClassObjectNameControl::~EdClassObjectNameControl() {
-}
-
 inline void EdClassObjectNameControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
-}
-
-inline EdSubSystem::~EdSubSystem() {
 }
 
 inline void EdControl::operator delete(void *memory) {
@@ -346,27 +347,11 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
         STUBBED();
@@ -377,24 +362,6 @@ extern "C" {
         STUBBED();
     }
 #endif
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
 } // extern "C"
 
 void MoveBlocksOverBlock(WORLDINFO_s *, pushblock_s *, i32, nuvec_s *);
@@ -538,41 +505,41 @@ static i32 edpush_Load(void *world_ptr, void *) {
         }
 
         push_block->snap_distance = EdFileReadFloat();
-        push_block->flags_0cb &= ~0x04;
+        push_block->config_0cb_2 = 0;
         if (EdFileReadChar() != 0) {
-            push_block->flags_0cb |= 0x04;
+            push_block->config_0cb_2 = 1;
         }
-        push_block->flags_0cb &= ~0x08;
+        push_block->config_0cb_3 = 0;
         if (EdFileReadChar() != 0) {
-            push_block->flags_0cb |= 0x08;
+            push_block->config_0cb_3 = 1;
         }
-        push_block->flags_0ca &= ~0x10;
+        push_block->config_0ca_4 = 0;
         if (EdFileReadChar() != 0) {
-            push_block->flags_0ca |= 0x10;
+            push_block->config_0ca_4 = 1;
         }
-        push_block->flags_0ca &= ~0x20;
+        push_block->config_0ca_5 = 0;
         if (EdFileReadChar() != 0) {
-            push_block->flags_0ca |= 0x20;
+            push_block->config_0ca_5 = 1;
         }
 
         if (version > 3) {
-            push_block->flags_0cb &= ~0x20;
+            push_block->config_0cb_5 = 0;
             if (EdFileReadChar() != 0) {
-                push_block->flags_0cb |= 0x20;
+                push_block->config_0cb_5 = 1;
             }
-            push_block->flags_0cb &= ~0x40;
+            push_block->config_0cb_6 = 0;
             if (EdFileReadChar() != 0) {
-                push_block->flags_0cb |= 0x40;
+                push_block->config_0cb_6 = 1;
             }
         }
         if (version > 4) {
-            push_block->flags_0ca &= ~0x40;
+            push_block->config_0ca_6 = 0;
             if (EdFileReadChar() != 0) {
-                push_block->flags_0ca |= 0x40;
+                push_block->config_0ca_6 = 1;
             }
-            push_block->flags_0ca &= ~0x80;
+            push_block->config_0ca_7 = 0;
             if (EdFileReadChar() != 0) {
-                push_block->flags_0ca |= 0x80;
+                push_block->config_0ca_7 = 1;
             }
         }
 
@@ -672,8 +639,10 @@ static i32 Pushblocks_BoltHitPlat(void *world_ptr, void *push_blocks_ptr, BOLT *
     pushblock_s *push_block = static_cast<pushblock_s *>(push_blocks_ptr);
     if (push_block != NULL) {
         for (i32 index = 0; index < world->push_block_count; ++index, ++push_block) {
-            if ((push_block->flags_0ca & PUSHBLOCK_FLAG_VISIBLE) == 0 || (push_block->flags_0cb & 1) == 0 ||
-                (push_block->flags_0cb & PUSHBLOCK_FLAG_STATE) != 0) {
+            if ((push_block->flags_0ca & PUSHBLOCK_FLAG_VISIBLE) == 0 || (push_block->flags_0cb & 1) == 0) {
+                continue;
+            }
+            if ((push_block->flags_0cb & PUSHBLOCK_FLAG_STATE) != 0) {
                 continue;
             }
             const i32 platform = FindPlatInst(NuSpecialGetInstanceix(&push_block->special));
@@ -705,6 +674,9 @@ static i32 Pushblocks_BoltHitPlat(void *world_ptr, void *push_blocks_ptr, BOLT *
     return 0;
 }
 
+// Stand-in position for blocks whose special is missing from the scene.
+static NUVEC p000;
+
 void ResetSinglePushBlock(WORLDINFO_s *, pushblock_s *block, i32) {
     block->platform_id = FindPlatInst(NuSpecialGetInstanceix(&block->special));
     SetAnimFrame(&block->special, 1.0f);
@@ -716,9 +688,9 @@ void ResetSinglePushBlock(WORLDINFO_s *, pushblock_s *block, i32) {
     block->pushing_object = NULL;
 
     if (NuSpecialExistsFn(&block->special) == 0) {
-        block->bounds_min = v000;
-        block->bounds_max = v000;
-        block->position = &v000;
+        block->bounds_min = p000;
+        block->bounds_max = p000;
+        block->position = &p000;
         return;
     }
 
@@ -831,51 +803,16 @@ pushblock_s *NearestFacingPushBlock(WORLDINFO_s *world, GameObject_s *object, fl
     f32 max_y = upper - adjust;
     f32 min_y = lower + adjust;
     i32 mode;
-    if (facing == 0) {
+    if (facing == 0 || facing > 0xfc72 || facing <= 0x38d)
         mode = 2;
-    } else {
-        u16 angle16 = facing;
-        i32 angle = facing;
-        if (angle > 0xfc72) {
-            mode = 2;
-        } else if (angle16 <= 0x38d) {
-            mode = 2;
-        } else if (angle16 == 0x4000) {
-            mode = 0;
-            goto have_mode;
-        } else if (angle <= 0x3c72) {
-            goto check_8000;
-        } else if (angle > 0x438d) {
-            goto check_8000;
-        } else {
-            mode = 0;
-            goto have_mode;
-        }
-    check_8000:
-        if (angle16 == 0x8000) {
-            mode = 3;
-            goto have_mode;
-        } else if (angle <= 0x7c72) {
-            goto check_c000;
-        } else if (angle > 0x838d) {
-            goto check_c000;
-        } else {
-            mode = 3;
-            goto have_mode;
-        }
-    check_c000:
-        if (angle16 == 0xc000) {
-            mode = 1;
-            goto have_mode;
-        } else if (angle <= 0xbc72) {
-            return nearest;
-        } else if (angle > 0xc38d) {
-            return nearest;
-        } else {
-            mode = 1;
-        }
-    have_mode:;
-    }
+    else if (facing == 0x4000 || (facing > 0x3c72 && facing <= 0x438d))
+        mode = 0;
+    else if (facing == 0x8000 || (facing > 0x7c72 && facing <= 0x838d))
+        mode = 3;
+    else if (facing == 0xc000 || (facing > 0xbc72 && facing <= 0xc38d))
+        mode = 1;
+    else
+        return nearest;
     nearest = NULL;
     if (world->push_block_count <= 0)
         return nearest;
@@ -915,71 +852,54 @@ pushblock_s *NearestFacingPushBlock(WORLDINFO_s *world, GameObject_s *object, fl
         delta.z = dz;
         f32 gap;
         if (mode == 2) {
-            goto mode2_geometry;
+            f32 block_max_x = block->bounds_max.x + px - 0.01f;
+            f32 block_min_x = px + min_x - 0.01f;
+            if (cx >= block_max_x)
+                continue;
+            if (block_min_x >= cx)
+                continue;
+            if ((block->flags_0ca & 0x10) != 0)
+                continue;
+            if ((block->flags_0ca & 0xa0) == 0xa0)
+                continue;
+            gap = dz - fabsf(min_z);
+        } else if (mode == 3) {
+            f32 block_min_x = min_x + px - 0.01f;
+            f32 block_max_x = px + block->bounds_max.x - 0.01f;
+            if (block_min_x >= cx)
+                continue;
+            if (cx >= block_max_x)
+                continue;
+            if ((block->flags_0ca & 0x10) != 0)
+                continue;
+            if ((block->flags_0ca & 0x60) == 0x60)
+                continue;
+            gap = fabsf(dz) - max_z;
+        } else if (mode == 1) {
+            f32 block_max_z = max_z + pz - 0.01f;
+            f32 block_min_z = pz + min_z - 0.01f;
+            if (cz >= block_max_z)
+                continue;
+            if (block_min_z >= cz)
+                continue;
+            if ((block->flags_0ca & 0x20) != 0)
+                continue;
+            if ((block->flags_0ca & 0x50) == 0x50)
+                continue;
+            gap = fabsf(dx) - block->bounds_max.x;
+        } else {
+            f32 block_min_z = min_z + pz - 0.01f;
+            f32 block_max_z = pz + max_z - 0.01f;
+            if (block_min_z >= cz)
+                continue;
+            if (cz >= block_max_z)
+                continue;
+            if ((block->flags_0ca & 0x20) != 0)
+                continue;
+            if ((block->flags_0ca & 0x90) == 0x90)
+                continue;
+            gap = dx - fabsf(min_x);
         }
-        if (mode == 3) {
-            goto mode3_geometry;
-        }
-        if (mode == 1) {
-            goto mode1_geometry;
-        }
-    mode0_geometry: {
-        f32 block_min_z = min_z + pz - 0.01f;
-        f32 block_max_z = pz + max_z - 0.01f;
-        if (block_min_z >= cz)
-            continue;
-        if (cz >= block_max_z)
-            continue;
-        if ((block->flags_0ca & 0x20) != 0)
-            continue;
-        if ((block->flags_0ca & 0x90) == 0x90)
-            continue;
-        gap = dx - fabsf(min_x);
-        goto have_gap;
-    }
-    mode1_geometry: {
-        f32 block_max_z = max_z + pz - 0.01f;
-        f32 block_min_z = pz + min_z - 0.01f;
-        if (cz >= block_max_z)
-            continue;
-        if (block_min_z >= cz)
-            continue;
-        if ((block->flags_0ca & 0x20) != 0)
-            continue;
-        if ((block->flags_0ca & 0x50) == 0x50)
-            continue;
-        gap = fabsf(dx) - block->bounds_max.x;
-        goto have_gap;
-    }
-    mode3_geometry: {
-        f32 block_min_x = min_x + px - 0.01f;
-        f32 block_max_x = px + block->bounds_max.x - 0.01f;
-        if (block_min_x >= cx)
-            continue;
-        if (cx >= block_max_x)
-            continue;
-        if ((block->flags_0ca & 0x10) != 0)
-            continue;
-        if ((block->flags_0ca & 0x60) == 0x60)
-            continue;
-        gap = fabsf(dz) - max_z;
-        goto have_gap;
-    }
-    mode2_geometry: {
-        f32 block_max_x = block->bounds_max.x + px - 0.01f;
-        f32 block_min_x = px + min_x - 0.01f;
-        if (cx >= block_max_x)
-            continue;
-        if (block_min_x >= cx)
-            continue;
-        if ((block->flags_0ca & 0x10) != 0)
-            continue;
-        if ((block->flags_0ca & 0xa0) == 0xa0)
-            continue;
-        gap = dz - fabsf(min_z);
-        goto have_gap;
-    }
-    have_gap: {
         if (gap > (object->apiobj.field_0x1dc + 0.01f) * 2.0f)
             continue;
         i32 yaw = NuAtan2D(delta.x, delta.z);
@@ -1002,7 +922,6 @@ pushblock_s *NearestFacingPushBlock(WORLDINFO_s *world, GameObject_s *object, fl
             continue;
         nearest_dist = dist2;
         nearest = block;
-    }
     }
     return nearest;
 }
@@ -1039,17 +958,18 @@ pushblock_s *BlockInBlock(WORLDINFO_s *world, pushblock_s *block, i32 excluded, 
         bool overlapx = x > xmin + 0.01f && x < xmax - 0.01f;
         bool overlapy = y > ymin && y < ymax;
         bool overlapz = z > zmin + 0.01f && z < zmax - 0.01f;
-        bool inside = overlapx && overlapy && overlapz;
-        if (support && overlapz && overlapx && y - ymax > 0.0f) {
-            if (!*support)
-                *support = other;
-            else if ((position->y - (*support)->position->y) - ((*support)->bounds_max.y - block->bounds_min.y) >
-                     y - ymax) {
-                other->supporting_block = *support;
-                *support = other;
+        if (support != NULL) {
+            if (overlapz && overlapx && y - ymax > 0.0f) {
+                if (!*support)
+                    *support = other;
+                else if ((position->y - (*support)->position->y) - ((*support)->bounds_max.y - block->bounds_min.y) >
+                         y - ymax) {
+                    other->supporting_block = *support;
+                    *support = other;
+                }
             }
         }
-        if (inside)
+        if (overlapx && overlapy && overlapz)
             return other;
     }
     return NULL;
@@ -1334,11 +1254,11 @@ void PushSeekComplete(pushblock_s *block, i32 index) {
 }
 
 void UpdatePushBlocks(void *world_ptr, void *, float) {
-    static f32 snap_time = 0.25f;
+    static f32 snaptime = 0.25f;
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
     if (!world || !world->push_block_count || !world->push_blocks)
         return;
-    snap_time = 0.25f;
+    snaptime = 0.25f;
     i32 target_seen = 0;
     for (i32 index = 0; index < world->push_block_count; ++index) {
         pushblock_s *p = &world->push_blocks[index];
@@ -1347,16 +1267,18 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
         if (!visible)
             continue;
         GizObstacles_AddTrigger(p->position);
-        if ((p->runtime_flags_0c8 & 0x81) == 0x81)
-            p->runtime_flags_0c8 &= 0x3f;
-        if ((i8)p->runtime_flags_0c8 < 0)
+        if (p->pushed && p->knocked) {
+            p->knocked = 0;
+            p->flag_0c8_6 = 0;
+        }
+        if (p->knocked)
             p->flag_0c8_6 = 1;
         if ((p->runtime_flags_0c9 & 1) || (p->flags_0cb & 2))
             continue;
         if (p->snap_positions) {
             if (p->runtime_flags_0c9 & 2) {
-                if (p->snap_timer <= snap_time) {
-                    f32 fraction = NU_SIN_LUT((i32)((p->snap_timer / snap_time) * 16384.0f + 49152.0f + 16384.0f));
+                if (p->snap_timer <= snaptime) {
+                    f32 fraction = NU_SIN_LUT((i32)((p->snap_timer / snaptime) * 16384.0f + 49152.0f + 16384.0f));
                     i32 ix = (p->packed_state_flags >> 15) & 7;
                     p->position->x = p->snap_origin.x + (p->snap_positions[ix].x - p->snap_origin.x) * fraction;
                     p->position->y = p->snap_origin.y + (p->snap_positions[ix].y - p->snap_origin.y) * fraction;
@@ -1376,7 +1298,8 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
             } else {
                 for (i32 i = 1; i < p->snap_position_count; ++i) {
                     NUVEC *target = &p->snap_positions[i];
-                    NUVEC delta = {target->x - p->position->x, target->y - p->position->y, target->z - p->position->z};
+                    NUVEC *pos = p->position;
+                    NUVEC delta = {target->x - pos->x, target->y - pos->y, target->z - pos->z};
                     f32 radius = p->snap_distance;
                     if (world->current_level == HOTHESCAPEB_LDATA &&
                         NuVecXZDistSqr(target, &hothbtestpos, NULL) < 0.0625f)
@@ -1391,11 +1314,11 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
                         target_seen = 1;
                         continue;
                     }
-                    p->runtime_flags_0c9 |= 2;
-                    if (p->flags_0cb & 0x20)
+                    p->seeking = 1;
+                    if (p->config_0cb_5)
                         p->flags_0cb |= 0x10;
-                    p->snap_origin.x = p->position->x;
-                    p->snap_origin.z = p->position->z;
+                    p->snap_origin.x = pos->x;
+                    p->snap_origin.z = pos->z;
                     for (i32 j = 0; j < p->end_position_count; ++j)
                         p->end_position_origins[j] = *NuSpecialGetDrawPos(&p->end_position_specials[j]);
                     p->snap_index = i;
@@ -1415,46 +1338,48 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
         }
         if (!(p->runtime_flags_0c8 & 0x40) && ((p->runtime_flags_0c8 & 3) == 2 || p->snap_origin.x != p->position->x ||
                                                p->snap_origin.z != p->position->z)) {
-            p->target_velocity.z = p->target_velocity.x = p->velocity.z = p->velocity.x = 0;
+            p->velocity.x = p->velocity.z = p->target_velocity.x = p->target_velocity.z = 0;
         }
         if (!(p->runtime_flags_0c8 & 0x49))
             continue;
         if (p->runtime_flags_0c8 & 0x41) {
             i32 surface = p->terrain_info[0];
-            bool same = p->terrain_info[1] == surface && p->terrain_info[2] == surface && p->terrain_info[3] == surface;
-            if (same) {
+            if (p->terrain_info[1] == surface && p->terrain_info[2] == surface && p->terrain_info[3] == surface) {
                 if ((u32)surface <= 31 && (TerSurface[surface].flags & 0x20000))
                     p->runtime_flags_0c8 |= 0x40;
                 else
-                    p->flag_0c8_6 = 0;
+                    p->runtime_flags_0c8 &= ~0x40;
             }
             if (p->pushing_object) {
                 if (!(p->runtime_flags_0c8 & 0x40))
-                    p->target_velocity.z = p->target_velocity.x = 0;
+                    p->target_velocity.x = p->target_velocity.z = 0;
                 f32 x = p->pushing_object->target_velocity.x, z = p->pushing_object->target_velocity.z;
-                if (fabsf(x) > fabsf(z)) {
-                    p->velocity.z = p->target_velocity.z = 0;
-                    p->target_velocity.x = x * FRAMETIME;
-                } else {
-                    p->velocity.x = p->target_velocity.x = 0;
+                if (fabsf(x) <= fabsf(z)) {
+                    p->target_velocity.x = p->velocity.x = 0;
                     p->target_velocity.z = z * FRAMETIME;
+                } else {
+                    p->target_velocity.z = p->velocity.z = 0;
+                    p->target_velocity.x = x * FRAMETIME;
                 }
-            } else if (same) {
+            } else if (p->terrain_info[0] == p->terrain_info[1] && p->terrain_info[0] == p->terrain_info[2] &&
+                       p->terrain_info[0] == p->terrain_info[3]) {
                 p->target_velocity.x *= TerSurface[surface].movement_scale;
                 p->target_velocity.z *= TerSurface[surface].movement_scale;
             } else
-                p->target_velocity.x = p->velocity.x = p->target_velocity.z = p->velocity.z = 0;
+                p->velocity.z = p->target_velocity.z = p->velocity.x = p->target_velocity.x = 0;
             p->velocity.x = SeekValF(p->velocity.x, p->target_velocity.x, 1.0f);
             p->velocity.z = SeekValF(p->velocity.z, p->target_velocity.z, 1.0f);
             if (p->velocity.x == 0) {
                 if (fabsf(p->velocity.z) <= 0.0001f) {
-                    p->runtime_flags_0c8 &= 0x3f;
-                    p->velocity.z = p->target_velocity.z = 0;
+                    p->flag_0c8_6 = 0;
+                    p->knocked = 0;
+                    p->target_velocity.z = p->velocity.z = 0;
                 }
             } else {
                 if (fabsf(p->velocity.x) <= 0.0001f) {
-                    p->runtime_flags_0c8 &= 0x3f;
-                    p->velocity.x = p->target_velocity.x = 0;
+                    p->flag_0c8_6 = 0;
+                    p->knocked = 0;
+                    p->target_velocity.x = p->velocity.x = 0;
                 }
             }
         }
@@ -1549,27 +1474,36 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
             else
                 safe += p->terrain_info[i] == 14;
         bool reset = safe != 4;
-        if (world->current_level == HOTHESCAPEB_LDATA && NuVecXZDistSqr(p->position, &hothbtestpos, NULL) < 1.0f) {
-            if (!(corners[0].z < 13.2f && !(corners[1].z >= 13.2f) && !(corners[2].z >= 13.2f) &&
-                  !(corners[3].z >= 13.2f)))
+        if (world->current_level == HOTHESCAPEB_LDATA && NuVecXZDistSqr(pos, &hothbtestpos, NULL) < 1.0f) {
+            if (corners[0].z >= 13.2f || corners[1].z >= 13.2f || corners[2].z >= 13.2f || corners[3].z >= 13.2f)
                 reset = true;
         }
         if (reset)
-            p->runtime_flags_0c9 |= 4;
+            p->flag_0c9_2 = 1;
     }
     for (i32 index = 0; index < world->push_block_count; ++index) {
         pushblock_s *p = &world->push_blocks[index];
         if (!(p->flags_0ca & 4) || (p->runtime_flags_0c9 & 1) || (p->flags_0cb & 2))
             continue;
-        if (!(p->runtime_flags_0c9 & 4) && (p->runtime_flags_0c8 & 1))
+        if (!p->flag_0c9_2 && p->pushed)
             GameAudio_PlaySfx(72, p->position, GameAudio_GetPlrSfxBits(p->pushing_object), 0);
-        if (p->runtime_flags_0c9 & 0xc) {
-            if (p->flag_0c9_2) {
-                p->position->x = p->snap_origin.x;
-                p->position->z = p->snap_origin.z;
+        if (!(p->runtime_flags_0c9 & 0xc)) {
+            if (p->runtime_flags_0c8 & 1) {
+                if ((p->runtime_flags_0c8 & 3) == 1 && p->pushing_object)
+                    GameAudio_PlaySfx(71, &p->pushing_object->apiobj.collision_position,
+                                      GameAudio_GetPlrSfxBits(p->pushing_object), 0);
+                if (LEGOHINT_PUSHBLOCKS != -1 && p->pushing_object && (p->pushing_object->apiobj.flags_low & 0x81) == 0x81)
+                    Hint_SetComplete(LEGOHINT_PUSHBLOCKS);
+            }
+        } else {
+            NUVEC *pos = p->position;
+            if (p->runtime_flags_0c9 & 4) {
+                pos->x = p->snap_origin.x;
+                pos->z = p->snap_origin.z;
                 p->target_velocity.x = p->target_velocity.z = p->velocity.x = p->velocity.z = 0;
                 memcpy(p->extra_terrain_info, &p->previous_extra_terrain_info, 4);
-                p->runtime_flags_0c8 &= 0x3f;
+                p->flag_0c8_6 = 0;
+                p->knocked = 0;
                 NuSpecialUpdate(&p->special);
                 for (i32 i = 0; i < p->end_position_count; ++i)
                     if (NuSpecialExistsFn(&p->end_position_specials[i])) {
@@ -1580,24 +1514,18 @@ void UpdatePushBlocks(void *world_ptr, void *, float) {
                             NuSpecialUpdate(&p->end_position_specials[i]);
                         }
                     }
-                p->runtime_flags_0c8 &= ~1;
-                p->runtime_flags_0c9 &= ~4;
+                p->pushed = 0;
+                p->flag_0c9_2 = 0;
             }
             if (p->runtime_flags_0c9 & 8) {
                 p->ground_height = p->settled_height;
-                p->position->y = p->settled_height - p->bounds_min.y;
+                pos->y = p->settled_height - p->bounds_min.y;
                 p->target_velocity.y = p->velocity.y = 0;
-                p->runtime_flags_0c8 &= ~8;
-                p->runtime_flags_0c9 &= ~8;
-                p->ground_offset = (p->position->y + p->bounds_min.y) - p->settled_height;
+                p->moving = 0;
+                p->flag_0c9_3 = 0;
+                p->ground_offset = (pos->y + p->bounds_min.y) - p->settled_height;
                 NuSpecialUpdate(&p->special);
             }
-        } else if (p->runtime_flags_0c8 & 1) {
-            if ((p->runtime_flags_0c8 & 3) == 1 && p->pushing_object)
-                GameAudio_PlaySfx(71, &p->pushing_object->apiobj.collision_position,
-                                  GameAudio_GetPlrSfxBits(p->pushing_object), 0);
-            if (LEGOHINT_PUSHBLOCKS != -1 && p->pushing_object && (p->pushing_object->apiobj.flags_low & 0x81) == 0x81)
-                Hint_SetComplete(LEGOHINT_PUSHBLOCKS);
         }
     }
     for (i32 index = 0; index < world->push_block_count; ++index) {
@@ -1656,9 +1584,10 @@ i32 Push_UpdateHints(HINT_s *) {
     for (i32 i = 0; i < 8; ++i) {
         GameObject_s *object = Player[i];
         if (object != NULL && object->apiobj.player_controlled &&
-            object->apiobj.character_model->model_data_b[LEGOACT_PUSH] != NULL &&
-            NearestPushBlock(WORLD, &object->apiobj.collision_position, 2.0f) != NULL)
-            return 1;
+            object->apiobj.character_model->model_data_b[LEGOACT_PUSH] != NULL) {
+            if (NearestPushBlock(WORLD, &object->apiobj.collision_position, 2.0f) != NULL)
+                return 1;
+        }
     }
     return 0;
 }

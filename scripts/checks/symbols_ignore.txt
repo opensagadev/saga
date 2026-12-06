@@ -11,28 +11,6 @@ _ZL9make_codeiPhPt
 _ZL8downheapi
 _ZL9count_leni
 
-# Local game helpers whose reconstructed bodies are present, but GCC 4.7
-# optimizes away the standalone symbol. MoveAnim_Manage is fully inlined into
-# its game-animation callers; the terrain predicate is emitted as the
-# equivalent `.part` clone.
-_ZL15MoveAnim_ManageP12GameObject_sfii
-_ZL35GizObstacle_SatisfyingTerrainChecksP13GIZOBSTACLE_sP12GameObject_s
-
-# Current PlayerCamPos and DrawParaphernalia bodies are inlined into their
-# callers at O3. BlockCode is emitted as a constant-propagated clone.
-_ZL12PlayerCamPosP12GameObject_sP7nuvec_sS2_
-_ZL17DrawParaphernaliaP12GameObject_s
-
-# DrawLightningBolts remains an empty placeholder, eliminated at O3. This is
-# an outstanding implementation gap, not a completed or matched function.
-_ZL18DrawLightningBoltsP12GameObject_sS0_i
-
-# These local placeholders are present in their evidenced level owners, but
-# their current tiny bodies are inlined away. They remain implementation gaps;
-# do not force standalone emission with attributes.
-_ZL17CreatePodRaceMineP7nuvec_s
-_ZL29BlockadeRunnerD_EjectCreaturei
-
 # glibc symbols
 sprintf
 strstr

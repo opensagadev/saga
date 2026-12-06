@@ -34,6 +34,7 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/numath/nuvu0.h"
 #include "legoapi/audio/audio.h"
 #include "legoapi/characters/motion/animlist.h"
 #include "legoapi/core/input/gamepads.h"
@@ -62,6 +63,8 @@ struct ZIPUPPROGRESS {
 i32 zipup_gizmotype_id = -1;
 static char zipup_outputName[] = "Active";
 static NUVEC ZipUpHookOffset = {0.0f, -0.1143f, -0.0859f};
+
+i32 CanDrawZipUpSwirls = 0;
 
 numtl_s *ropemtl;
 
@@ -156,10 +159,10 @@ static i32 ZipUp_ActivateRev(GIZMO *gizmo, i32 active, i32 query) {
     }
     if (active != 0) {
         zipup->direction = 1;
-        zipup->flags &= ~ZIPUP_FLAG_ACTIVE;
+        zipup->active = 0;
     } else {
         zipup->direction = 0;
-        zipup->flags |= ZIPUP_FLAG_ACTIVE;
+        zipup->active = 1;
     }
     return 1;
 }
@@ -231,7 +234,7 @@ static char *ZipUp_GetGizmoName(GIZMO *gizmo) {
 }
 
 static i32 ZipUp_GetOutput(GIZMO *gizmo, i32, i32) {
-    return gizmo != NULL && (static_cast<ZIPUP *>(gizmo->object)->flags & ZIPUP_FLAG_ACTIVE) != 0;
+    return gizmo != NULL && static_cast<ZIPUP *>(gizmo->object)->active;
 }
 
 static char *ZipUp_GetOutputName(GIZMO *, i32) {
@@ -270,11 +273,10 @@ static void ZipUps_Update(void *world_ptr, void *, float) {
 
     CanDrawZipUpSwirls = AvailableToPlayer(1u << 20, -1, 0, 0);
     for (i32 index = 0; index < world->zipup_count; ++index, ++zipup) {
-        GameObject_s *occupant = zipup->occupant;
-        if (occupant != NULL && occupant->build_context == -1) {
-            occupant->context_flags &= ~(1 << 5);
-            occupant->field_0x788 = NULL;
+        if (zipup->occupant != NULL && zipup->occupant->build_context == -1) {
+            zipup->occupant->context_flags &= ~(1 << 5);
             zipup->runtime_flags &= ~ZIPUP_RUNTIME_FLAG_OCCUPIED;
+            zipup->occupant->field_0x788 = NULL;
             zipup->occupant = NULL;
         }
     }
@@ -357,23 +359,23 @@ static i32 ZipUps_Load(void *world_ptr, void *) {
         world->zipups[index].hook_x_rotation = EdFileReadUnsignedShort();
         world->zipups[index].hook_y_rotation = EdFileReadUnsignedShort();
 
-        world->zipups[index].config_0 = EdFileReadUnsignedChar() != 0;
-        world->zipups[index].config_1 = EdFileReadUnsignedChar() != 0;
-        world->zipups[index].config_3 = EdFileReadUnsignedChar() != 0;
+        world->zipups[index].zip_line = EdFileReadUnsignedChar() != 0;
+        world->zipups[index].usable_by_anyone = EdFileReadUnsignedChar() != 0;
+        world->zipups[index].both_ends_usable = EdFileReadUnsignedChar() != 0;
         if (version > 1) {
-            world->zipups[index].config_4 = EdFileReadUnsignedChar() != 0;
+            world->zipups[index].draw_hook = EdFileReadUnsignedChar() != 0;
         } else {
-            world->zipups[index].config_4 = 1;
+            world->zipups[index].draw_hook = 1;
         }
         if (version > 2) {
-            world->zipups[index].config_5 = EdFileReadUnsignedChar() != 0;
+            world->zipups[index].needs_zip_ability = EdFileReadUnsignedChar() != 0;
         } else {
-            world->zipups[index].config_5 = 0;
+            world->zipups[index].needs_zip_ability = 0;
         }
         if (version > 3) {
-            world->zipups[index].config_2 = EdFileReadUnsignedChar() != 0;
+            world->zipups[index].draw_ground_swirl = EdFileReadUnsignedChar() != 0;
         } else {
-            world->zipups[index].config_2 = 1;
+            world->zipups[index].draw_ground_swirl = 1;
         }
     }
     return 1;
@@ -392,14 +394,14 @@ static void ZipUps_StoreProgress(void *world_ptr, void *, void *progress_ptr) {
         return;
     }
 
-    auto world_zipup_count = world->zipup_count;
-    for (i32 index = 0; index < world_zipup_count && index != 32; ++index) {
+    ZIPUP *zipup = world->zipups;
+    for (i32 index = 0; index < world->zipup_count && index != 32; ++index, ++zipup) {
         const i32 word = index >> 5;
         const u32 mask = 1u << (index & 31);
-        if ((world->zipups[index].flags & ZIPUP_FLAG_VISIBLE) == 0) {
+        if (!zipup->visible) {
             progress->visible_mask[word] &= ~mask;
         }
-        if ((world->zipups[index].flags & ZIPUP_FLAG_ACTIVE) == 0) {
+        if (!zipup->active) {
             progress->active_mask[word] &= ~mask;
         }
     }
@@ -431,14 +433,14 @@ static void ZipUps_Draw(void *world_ptr, void *, float) {
         NUVEC endpoint_position;
         NUVEC offset;
         NUVEC ground_position;
-        NUMTX_ALIGNED16 matrices[ZIPUP_MATRIX_COUNT];
+        NUMTXVU0 matrices[ZIPUP_MATRIX_COUNT];
 
         for (i32 index = 0; index < world->zipup_count; ++index, ++zipup) {
-            if ((zipup->flags & (ZIPUP_FLAG_ACTIVE | ZIPUP_FLAG_VISIBLE)) != (ZIPUP_FLAG_ACTIVE | ZIPUP_FLAG_VISIBLE)) {
+            if (!zipup->active || !zipup->visible) {
                 continue;
             }
 
-            if ((zipup->flags & ZIPUP_FLAG_CONFIG_5) != 0) {
+            if (zipup->needs_zip_ability) {
                 if (world->lev_objs[ZIPUP_SPECIAL_HOOK].active != 0) {
                     offset.x = 0.0f;
                     offset.y = 0.84f;
@@ -446,106 +448,105 @@ static void ZipUps_Draw(void *world_ptr, void *, float) {
 
                     NuVecRotateY(&offset, &offset, zipup->facing_angle);
                     NuVecAdd(&endpoint_position, &zipup->lower_position, &offset);
-                    NuMtxSetTranslation(&matrices[ZIPUP_MATRIX_HOOK], &endpoint_position);
-                    NuSpecialDrawAt(&world->lev_objs[ZIPUP_SPECIAL_HOOK].special, &matrices[ZIPUP_MATRIX_HOOK]);
+                    NuMtxSetTranslation(&matrices[ZIPUP_MATRIX_HOOK].mtx, &endpoint_position);
+                    NuSpecialDrawAt(&world->lev_objs[ZIPUP_SPECIAL_HOOK].special, &matrices[ZIPUP_MATRIX_HOOK].mtx);
 
-                    if ((zipup->flags & ZIPUP_FLAG_CONFIG_3) != 0) {
+                    if (zipup->both_ends_usable) {
                         NuVecRotateY(&offset, &offset, 0x8000);
                         NuVecAdd(&endpoint_position, &zipup->upper_position, &offset);
-                        NuMtxSetTranslation(&matrices[ZIPUP_MATRIX_HOOK], &endpoint_position);
-                        NuSpecialDrawAt(&world->lev_objs[ZIPUP_SPECIAL_HOOK].special, &matrices[ZIPUP_MATRIX_HOOK]);
+                        NuMtxSetTranslation(&matrices[ZIPUP_MATRIX_HOOK].mtx, &endpoint_position);
+                        NuSpecialDrawAt(&world->lev_objs[ZIPUP_SPECIAL_HOOK].special, &matrices[ZIPUP_MATRIX_HOOK].mtx);
                     }
                 }
 
                 if (world->lev_objs[ZIPUP_SPECIAL_GROUND_MARKER].active != 0) {
-                    NuMtxSetRotationY(&matrices[ZIPUP_MATRIX_LOWER_MARKER], spin_angle);
-                    NuMtxRotateZ(&matrices[ZIPUP_MATRIX_LOWER_MARKER], zipup->lower_ground_z_rotation);
-                    NuMtxRotateX(&matrices[ZIPUP_MATRIX_LOWER_MARKER], zipup->lower_ground_x_rotation);
+                    NuMtxSetRotationY(&matrices[ZIPUP_MATRIX_LOWER_MARKER].mtx, spin_angle);
+                    NuMtxRotateZ(&matrices[ZIPUP_MATRIX_LOWER_MARKER].mtx, zipup->lower_ground_z_rotation);
+                    NuMtxRotateX(&matrices[ZIPUP_MATRIX_LOWER_MARKER].mtx, zipup->lower_ground_x_rotation);
                     ground_position.x = zipup->lower_position.x;
                     ground_position.y = zipup->lower_ground_height;
                     ground_position.z = zipup->lower_position.z;
-                    NuMtxTranslate(&matrices[ZIPUP_MATRIX_LOWER_MARKER], &ground_position);
+                    NuMtxTranslate(&matrices[ZIPUP_MATRIX_LOWER_MARKER].mtx, &ground_position);
                     NuSpecialDrawAtAlpha(&world->lev_objs[ZIPUP_SPECIAL_GROUND_MARKER].special,
-                                         &matrices[ZIPUP_MATRIX_LOWER_MARKER], pulse_alpha);
+                                         &matrices[ZIPUP_MATRIX_LOWER_MARKER].mtx, pulse_alpha);
                 }
 
-                if ((zipup->flags & ZIPUP_FLAG_CONFIG_3) != 0 &&
-                    world->lev_objs[ZIPUP_SPECIAL_GROUND_MARKER].active != 0) {
-                    NuMtxSetRotationY(&matrices[ZIPUP_MATRIX_UPPER_MARKER], spin_angle);
-                    NuMtxRotateZ(&matrices[ZIPUP_MATRIX_UPPER_MARKER], zipup->upper_ground_z_rotation);
-                    NuMtxRotateX(&matrices[ZIPUP_MATRIX_UPPER_MARKER], zipup->upper_ground_x_rotation);
+                if (zipup->both_ends_usable && world->lev_objs[ZIPUP_SPECIAL_GROUND_MARKER].active != 0) {
+                    NuMtxSetRotationY(&matrices[ZIPUP_MATRIX_UPPER_MARKER].mtx, spin_angle);
+                    NuMtxRotateZ(&matrices[ZIPUP_MATRIX_UPPER_MARKER].mtx, zipup->upper_ground_z_rotation);
+                    NuMtxRotateX(&matrices[ZIPUP_MATRIX_UPPER_MARKER].mtx, zipup->upper_ground_x_rotation);
                     ground_position.x = zipup->upper_position.x;
                     ground_position.y = zipup->upper_ground_height;
                     ground_position.z = zipup->upper_position.z;
-                    NuMtxTranslate(&matrices[ZIPUP_MATRIX_UPPER_MARKER], &ground_position);
+                    NuMtxTranslate(&matrices[ZIPUP_MATRIX_UPPER_MARKER].mtx, &ground_position);
                     NuSpecialDrawAtAlpha(&world->lev_objs[ZIPUP_SPECIAL_GROUND_MARKER].special,
-                                         &matrices[ZIPUP_MATRIX_UPPER_MARKER], pulse_alpha);
+                                         &matrices[ZIPUP_MATRIX_UPPER_MARKER].mtx, pulse_alpha);
                 }
                 continue;
             }
 
-            if ((zipup->flags & ZIPUP_FLAG_CONFIG_4) != 0 && world->lev_objs[ZIPUP_SPECIAL_HOOK].active != 0) {
+            if (zipup->draw_hook && world->lev_objs[ZIPUP_SPECIAL_HOOK].active != 0) {
                 EnableShadowMapRendering(0);
-                NuMtxSetRotationX(&matrices[ZIPUP_MATRIX_HOOK], zipup->hook_x_rotation);
-                NuMtxRotateY(&matrices[ZIPUP_MATRIX_HOOK], zipup->hook_y_rotation);
-                NuMtxTranslate(&matrices[ZIPUP_MATRIX_HOOK], &zipup->hook_origin);
-                NuSpecialDrawAt(&world->lev_objs[ZIPUP_SPECIAL_HOOK].special, &matrices[ZIPUP_MATRIX_HOOK]);
+                NuMtxSetRotationX(&matrices[ZIPUP_MATRIX_HOOK].mtx, zipup->hook_x_rotation);
+                NuMtxRotateY(&matrices[ZIPUP_MATRIX_HOOK].mtx, zipup->hook_y_rotation);
+                NuMtxTranslate(&matrices[ZIPUP_MATRIX_HOOK].mtx, &zipup->hook_origin);
+                NuSpecialDrawAt(&world->lev_objs[ZIPUP_SPECIAL_HOOK].special, &matrices[ZIPUP_MATRIX_HOOK].mtx);
                 ResetShadowMapRendering();
             }
 
-            if (CanDrawZipUpSwirls == 0 || (zipup->flags & ZIPUP_FLAG_CONFIG_1) == 0 ||
+            if (CanDrawZipUpSwirls == 0 || !zipup->usable_by_anyone ||
                 world->lev_objs[ZIPUP_SPECIAL_ENDPOINT_SWIRL].active == 0) {
                 continue;
             }
 
-            NuMtxSetTranslation(&matrices[ZIPUP_MATRIX_HOOK], &zipup->lower_position);
-            NuSpecialDrawAtAlpha(&world->lev_objs[ZIPUP_SPECIAL_ENDPOINT_SWIRL].special, &matrices[ZIPUP_MATRIX_HOOK],
-                                 1.0f);
+            NuMtxSetTranslation(&matrices[ZIPUP_MATRIX_HOOK].mtx, &zipup->lower_position);
+            NuSpecialDrawAtAlpha(&world->lev_objs[ZIPUP_SPECIAL_ENDPOINT_SWIRL].special,
+                                 &matrices[ZIPUP_MATRIX_HOOK].mtx, 1.0f);
 
-            if ((zipup->flags & ZIPUP_FLAG_CONFIG_3) != 0) {
-                NuMtxSetTranslation(&matrices[ZIPUP_MATRIX_HOOK], &zipup->upper_position);
+            if (zipup->both_ends_usable) {
+                NuMtxSetTranslation(&matrices[ZIPUP_MATRIX_HOOK].mtx, &zipup->upper_position);
                 NuSpecialDrawAtAlpha(&world->lev_objs[ZIPUP_SPECIAL_ENDPOINT_SWIRL].special,
-                                     &matrices[ZIPUP_MATRIX_HOOK], 1.0f);
+                                     &matrices[ZIPUP_MATRIX_HOOK].mtx, 1.0f);
             }
 
-            if ((zipup->flags & ZIPUP_FLAG_CONFIG_2) == 0) {
+            if (!zipup->draw_ground_swirl) {
                 continue;
             }
 
             if (world->lev_objs[ZIPUP_SPECIAL_GROUND_SWIRL].active != 0) {
-                NuMtxSetRotationY(&matrices[ZIPUP_MATRIX_LOWER_SWIRL], spin_angle);
-                NuMtxRotateZ(&matrices[ZIPUP_MATRIX_LOWER_SWIRL], zipup->lower_ground_z_rotation);
-                NuMtxRotateX(&matrices[ZIPUP_MATRIX_LOWER_SWIRL], zipup->lower_ground_x_rotation);
+                NuMtxSetRotationY(&matrices[ZIPUP_MATRIX_LOWER_SWIRL].mtx, spin_angle);
+                NuMtxRotateZ(&matrices[ZIPUP_MATRIX_LOWER_SWIRL].mtx, zipup->lower_ground_z_rotation);
+                NuMtxRotateX(&matrices[ZIPUP_MATRIX_LOWER_SWIRL].mtx, zipup->lower_ground_x_rotation);
                 ground_position.x = zipup->lower_position.x;
                 ground_position.y = zipup->lower_ground_height;
                 ground_position.z = zipup->lower_position.z;
-                NuMtxTranslate(&matrices[ZIPUP_MATRIX_LOWER_SWIRL], &ground_position);
+                NuMtxTranslate(&matrices[ZIPUP_MATRIX_LOWER_SWIRL].mtx, &ground_position);
                 NuSpecialDrawAtAlpha(&world->lev_objs[ZIPUP_SPECIAL_GROUND_SWIRL].special,
-                                     &matrices[ZIPUP_MATRIX_LOWER_SWIRL], pulse_alpha);
+                                     &matrices[ZIPUP_MATRIX_LOWER_SWIRL].mtx, pulse_alpha);
             }
 
-            if ((zipup->flags & ZIPUP_FLAG_CONFIG_3) != 0 && world->lev_objs[ZIPUP_SPECIAL_GROUND_SWIRL].active != 0) {
-                NuMtxSetRotationY(&matrices[ZIPUP_MATRIX_UPPER_SWIRL], spin_angle);
-                NuMtxRotateZ(&matrices[ZIPUP_MATRIX_UPPER_SWIRL], zipup->upper_ground_z_rotation);
-                NuMtxRotateX(&matrices[ZIPUP_MATRIX_UPPER_SWIRL], zipup->upper_ground_x_rotation);
+            if (zipup->both_ends_usable && world->lev_objs[ZIPUP_SPECIAL_GROUND_SWIRL].active != 0) {
+                NuMtxSetRotationY(&matrices[ZIPUP_MATRIX_UPPER_SWIRL].mtx, spin_angle);
+                NuMtxRotateZ(&matrices[ZIPUP_MATRIX_UPPER_SWIRL].mtx, zipup->upper_ground_z_rotation);
+                NuMtxRotateX(&matrices[ZIPUP_MATRIX_UPPER_SWIRL].mtx, zipup->upper_ground_x_rotation);
                 ground_position.x = zipup->upper_position.x;
                 ground_position.y = zipup->upper_ground_height;
                 ground_position.z = zipup->upper_position.z;
-                NuMtxTranslate(&matrices[ZIPUP_MATRIX_UPPER_SWIRL], &ground_position);
+                NuMtxTranslate(&matrices[ZIPUP_MATRIX_UPPER_SWIRL].mtx, &ground_position);
                 NuSpecialDrawAtAlpha(&world->lev_objs[ZIPUP_SPECIAL_GROUND_SWIRL].special,
-                                     &matrices[ZIPUP_MATRIX_UPPER_SWIRL], pulse_alpha);
+                                     &matrices[ZIPUP_MATRIX_UPPER_SWIRL].mtx, pulse_alpha);
             }
         }
     }
 }
 
 static bool ZipUp_CanUse(ZIPUP *zipup, GameObject_s *object) {
-    if ((zipup->flags & 0xc0) == 0xc0) {
-        if ((zipup->flags & 0x20) != 0) {
+    if (zipup->active && zipup->visible) {
+        if (zipup->needs_zip_ability) {
             if ((object->apiobj.character_data->game_character->flags_094[3] & 0x20) != 0)
                 return true;
         } else if ((object->apiobj.character_data->game_character->flags_094[3] & 0x20) == 0) {
-            if ((zipup->flags & 2) != 0)
+            if (zipup->usable_by_anyone)
                 return true;
             if (object->apiobj.field_0x27c == -1)
                 return true;
@@ -559,9 +560,7 @@ ZIPUP *ZipUp_FindNearest(WORLDINFO_s *world, nuvec_s *position, float radius, fl
     if (world == NULL)
         return NULL;
     if (object == NULL || object->apiobj.character_data == NULL ||
-        object->apiobj.character_data->game_character == NULL)
-        return NULL;
-    if (touch && !TouchHacks::CanUseZipup(*object))
+        object->apiobj.character_data->game_character == NULL || (touch && !TouchHacks::CanUseZipup(*object)))
         return NULL;
     if (world->zipups == NULL)
         return NULL;
@@ -569,8 +568,10 @@ ZIPUP *ZipUp_FindNearest(WORLDINFO_s *world, nuvec_s *position, float radius, fl
     ZIPUP *nearest = NULL;
     ZIPUP *zipup = world->zipups;
     for (i32 i = 0; i < world->zipup_count; ++i, ++zipup) {
-        if (zipup != NULL && !ZipUp_CanUse(zipup, object))
-            continue;
+        if (zipup != NULL) {
+            if (!ZipUp_CanUse(zipup, object))
+                continue;
+        }
         float candidate = NuVecDistSqr(position, &zipup->lower_position, NULL);
         if (candidate < nearest_distance) {
             nearest = zipup;
@@ -578,7 +579,7 @@ ZIPUP *ZipUp_FindNearest(WORLDINFO_s *world, nuvec_s *position, float radius, fl
             if (endpoint != NULL)
                 *endpoint = 0;
         }
-        if ((zipup->flags & 8) != 0) {
+        if (zipup->both_ends_usable) {
             candidate = NuVecDistSqr(position, &zipup->upper_position, NULL);
             if (candidate < nearest_distance) {
                 if (endpoint != NULL)
@@ -593,90 +594,95 @@ ZIPUP *ZipUp_FindNearest(WORLDINFO_s *world, nuvec_s *position, float radius, fl
     return nearest;
 }
 
+static void ZipUp_SwingCode(GameObject_s *object) {
+    APIOBJECT &api = object->apiobj;
+    void *info = api.character_model->model_data_b[object->context_animation];
+    f32 *playing = NULL;
+    if (info == NULL || (playing = AnimPlaying(&api.anim_packet, object->context_animation, 1, 0)) != NULL) {
+        object->context_animation_timer += FRAMETIME;
+        if (object->context_animation_timer >= object->airborne_action_duration)
+            object->context_animation_timer = object->airborne_action_duration;
+    }
+    api.velocity = v000;
+    NUVEC delta;
+    switch (object->field_0x7a3) {
+        case 0: {
+            f32 fraction;
+            bool animation_fraction = false;
+            if (playing != NULL && *playing > 0.0f) {
+                f32 frame = AnimListFrame(api.character_model, object->context_animation, 0);
+                if (frame > 1.0f && AnimEndFrame(api.character_model, object->context_animation) > frame) {
+                    f32 progress = (*playing - 1.0f) / (frame - 1.0f);
+                    fraction = 1.0f < progress ? 1.0f : progress;
+                    animation_fraction = true;
+                }
+            }
+            if (!animation_fraction)
+                fraction = object->context_animation_timer / object->airborne_action_duration;
+            NuVecSub(&delta, &object->zipup_start_position, &object->zipup_entry_position);
+            NuVecScale(&delta, &delta, fraction);
+            NuVecAdd(&api.position, &object->zipup_entry_position, &delta);
+            if (object->context_animation_timer >= object->airborne_action_duration) {
+                object->field_0x7a3 = 1;
+                object->context_animation_timer = 0.0f;
+                object->context_animation = LEGOACT_WHIP_SWING_SWING;
+                f32 duration = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 0);
+                object->airborne_action_duration = duration;
+                if (duration <= 0.0f)
+                    object->airborne_action_duration = 1.0f;
+                GameAudio_PlaySfx(0x4d, &api.collision_position, GameAudio_GetPlrSfxBits(object), 0);
+            }
+            break;
+        }
+        case 1: {
+            f32 fraction = object->context_animation_timer / object->airborne_action_duration;
+            NuVecSub(&delta, &object->zipup_swing_position, &object->zipup_start_position);
+            NuVecScale(&delta, &delta, fraction);
+            NuVecAdd(&api.position, &object->zipup_start_position, &delta);
+            if (object->context_animation_timer >= object->airborne_action_duration) {
+                object->field_0x7a3 = 2;
+                object->context_animation_timer = 0.0f;
+                object->context_animation = LEGOACT_WHIP_SWING_JUMP;
+                f32 duration = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 0);
+                object->airborne_action_duration = duration;
+                if (duration <= 0.0f)
+                    object->airborne_action_duration = 1.0f;
+                PlayJumpSfx(object, 0);
+            }
+            break;
+        }
+        case 2: {
+            f32 fraction = object->context_animation_timer / object->airborne_action_duration;
+            NuVecSub(&delta, &object->zipup_landing_position, &object->zipup_swing_position);
+            NuVecScale(&delta, &delta, fraction);
+            NuVecAdd(&api.position, &object->zipup_swing_position, &delta);
+            if (object->context_animation_timer >= object->airborne_action_duration) {
+                api.velocity.x = 0.0f;
+                api.velocity.y = -2.0f;
+                api.velocity.z = 0.0f;
+                object->character_context = -1;
+                StartFallLand(object, LEGOACT_LAND);
+            }
+            break;
+        }
+    }
+}
+
 void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
     APIOBJECT &api = object->apiobj;
     if (object->character_context == 0x47) {
         if (object->action_movement_state == 1) {
-            void *info = api.character_model->model_data_b[object->context_animation];
-            f32 *playing = NULL;
-            if (info == NULL || (playing = AnimPlaying(&api.anim_packet, object->context_animation, 1, 0)) != NULL) {
-                object->context_animation_timer += FRAMETIME;
-                if (object->context_animation_timer >= object->airborne_action_duration)
-                    object->context_animation_timer = object->airborne_action_duration;
-            }
-            api.velocity = v000;
-            NUVEC delta;
-            switch (object->field_0x7a3) {
-                case 0: {
-                    f32 fraction;
-                    bool animation_fraction = false;
-                    if (playing != NULL && *playing > 0.0f) {
-                        f32 frame = AnimListFrame(api.character_model, object->context_animation, 0);
-                        if (frame > 1.0f && AnimEndFrame(api.character_model, object->context_animation) > frame) {
-                            f32 progress = (*playing - 1.0f) / (frame - 1.0f);
-                            fraction = 1.0f < progress ? 1.0f : progress;
-                            animation_fraction = true;
-                        }
-                    }
-                    if (!animation_fraction)
-                        fraction = object->context_animation_timer / object->airborne_action_duration;
-                    NuVecSub(&delta, &object->zipup_start_position, &object->zipup_entry_position);
-                    NuVecScale(&delta, &delta, fraction);
-                    NuVecAdd(&api.position, &object->zipup_entry_position, &delta);
-                    if (object->context_animation_timer >= object->airborne_action_duration) {
-                        object->field_0x7a3 = 1;
-                        object->context_animation_timer = 0.0f;
-                        object->context_animation = LEGOACT_WHIP_SWING_SWING;
-                        f32 duration = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 0);
-                        object->airborne_action_duration = duration;
-                        if (duration <= 0.0f)
-                            object->airborne_action_duration = 1.0f;
-                        GameAudio_PlaySfx(0x4d, &api.collision_position, GameAudio_GetPlrSfxBits(object), 0);
-                    }
-                    break;
-                }
-                case 1: {
-                    f32 fraction = object->context_animation_timer / object->airborne_action_duration;
-                    NuVecSub(&delta, &object->zipup_swing_position, &object->zipup_start_position);
-                    NuVecScale(&delta, &delta, fraction);
-                    NuVecAdd(&api.position, &object->zipup_start_position, &delta);
-                    if (object->context_animation_timer >= object->airborne_action_duration) {
-                        object->field_0x7a3 = 2;
-                        object->context_animation_timer = 0.0f;
-                        object->context_animation = LEGOACT_WHIP_SWING_JUMP;
-                        f32 duration = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 0);
-                        object->airborne_action_duration = duration;
-                        if (duration <= 0.0f)
-                            object->airborne_action_duration = 1.0f;
-                        PlayJumpSfx(object, 0);
-                    }
-                    break;
-                }
-                case 2: {
-                    f32 fraction = object->context_animation_timer / object->airborne_action_duration;
-                    NuVecSub(&delta, &object->zipup_landing_position, &object->zipup_swing_position);
-                    NuVecScale(&delta, &delta, fraction);
-                    NuVecAdd(&api.position, &object->zipup_swing_position, &delta);
-                    if (object->context_animation_timer >= object->airborne_action_duration) {
-                        api.velocity.x = 0.0f;
-                        api.velocity.y = -2.0f;
-                        api.velocity.z = 0.0f;
-                        object->character_context = -1;
-                        StartFallLand(object, LEGOACT_LAND);
-                    }
-                    break;
-                }
-            }
+            ZipUp_SwingCode(object);
             return;
         }
         ZIPUP *zipup = static_cast<ZIPUP *>(object->field_0x788);
         NUVEC *hook = &zipup->hook_origin;
         NUVEC *destination = object->field_0x7a3 == 0 ? &zipup->upper_position : &zipup->lower_position;
-        if ((zipup->flags & 1) == 0) {
-            if (NuVecDistSqr(&api.position, hook, NULL) < 0.01f || object->context_animation_timer >= 5.0f) {
+        if (!zipup->zip_line) {
+            if (NuVecDistSqr(&api.position, hook, NULL) < 0.1f * 0.1f || object->context_animation_timer >= 5.0f) {
                 StartJump(object, 6);
                 PlaySfx("GrapDetach", &api.collision_position);
-                if ((api.flags_low & 0x80) != 0)
+                if (static_cast<i8>(api.flags_low) < 0)
                     Hint_SetComplete(0x262);
                 u16 angle = NuAtan2D(destination->x - api.position.x, destination->z - api.position.z);
                 api.field_0x276 = angle;
@@ -695,14 +701,15 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
             }
             zipup = static_cast<ZIPUP *>(object->field_0x788);
         }
-        if ((zipup->flags & 0xc0) != 0xc0 || (zipup->runtime_flags & 1) == 0 || (object->context_flags & 0x20) == 0) {
+        if (!zipup->active || !zipup->visible || (zipup->runtime_flags & 1) == 0 ||
+            (object->context_flags & 0x20) == 0) {
             object->character_context = -1;
             object->context_flags &= ~0x20;
             zipup->runtime_flags &= ~1;
             object->field_0x788 = NULL;
             return;
         }
-        if ((zipup->flags & 1) == 0) {
+        if (!zipup->zip_line) {
             object->context_animation_timer += FRAMETIME;
             PlaySfx("GrapWindLp", &api.collision_position);
             return;
@@ -718,7 +725,7 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
             if (difference < 0)
                 difference = -difference;
             i32 half = static_cast<i32>(difference * 0.5f);
-            u16 axis = start_angle > 0x8000 ? start_angle + half : start_angle - half;
+            u16 axis = start_angle <= 0x8000 ? start_angle - half : start_angle + half;
             NUVEC offset = zipup->rider_start_offset;
             NuVecRotateY(&offset, &offset, static_cast<u16>(-axis));
             f32 phase = object->context_animation_timer / 1.5f * 32768.0f;
@@ -744,7 +751,7 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
         api.velocity.y = object->target_velocity.y = -1.0f;
         api.velocity.z = object->target_velocity.z = v000.z;
         object->field_0x788 = NULL;
-        object->magnet_surface_angle = 0;
+        object->context_x_rotation = 0;
         PlaySfx("GrapDetach", &api.collision_position);
         if ((api.flags_low & 0x80) != 0)
             Hint_SetComplete(0x262);
@@ -753,14 +760,12 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
     if ((!ObjLandReady(object)) && !objInNetWaitContext(object, 0x47))
         return;
     if ((api.flags_low & 0x80) != 0) {
-        if ((api.character_data->model_flags & 0x100000) == 0) {
-            if (!SuperWeirdo(object)) {
-                if ((api.character_data->model_flags & 8) == 0 ||
-                    (api.character_data->game_character->flags_094[1] & 0x80) != 0 || !Cheat_IsOn(13))
-                    return;
-            }
-        }
-    } else if (object->use_action != 4 || (api.character_data->model_flags & 0x100000) == 0) {
+        if ((api.character_data->model_flags & 0x100000) == 0 && SuperWeirdo(object) != 1 &&
+            ((api.character_data->model_flags & 8) == 0 ||
+             api.character_data->game_character->flag094_1_7 || !Cheat_IsOn(13)))
+            return;
+    } else if
+ (object->use_action != 4 || (api.character_data->model_flags & 0x100000) == 0) {
         return;
     }
     i32 endpoint;
@@ -773,7 +778,7 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
     if (zipup == NULL)
         return;
     if ((special_pressed == 0 && !objInNetWaitContext(object, 0x47)) ||
-        ((zipup->flags & 1) != 0 && (zipup->runtime_flags & 1) != 0)) {
+        (zipup->zip_line && (zipup->runtime_flags & 1) != 0)) {
         SetHeadTarget(object, &zipup->hook_origin, 4, 2.0f, 1.0f, 2.0f);
         return;
     }
@@ -783,7 +788,7 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
             object->context_variant_flags |= 1;
         return;
     }
-    if ((api.flags_low & 0x80) != 0)
+    if (api.player_controlled)
         Hint_SetComplete(0x262);
     object->field_0x788 = zipup;
     object->character_context = 0x47;
@@ -846,7 +851,7 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
     }
     api.movement_facing_angle = NuAtan2D(heading->x - start->x, heading->z - start->z);
     api.velocity.y = 0.0f;
-    if (api.character_data->game_character->field275_0x116 == 2)
+    if (api.character_data->game_character->uses_weapon_action == 2)
         FastWeaponOut(object, 1);
     object->context_animation_timer = 0.0f;
     PlaySfx("GrapAttach", &api.upper_position);
@@ -855,9 +860,9 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
     object->field_0xe31 = 0;
     i32 angle = NuAtan2D(hook->y - start->y, NuFsqrt(dx * dx + dz * dz));
     i32 pitch = 0x4000 - (angle < 0 ? -angle : angle);
-    object->magnet_surface_angle = angle < 0 ? -pitch : pitch;
+    object->context_x_rotation = angle < 0 ? -pitch : pitch;
     zipup = static_cast<ZIPUP *>(object->field_0x788);
-    if ((zipup->flags & 1) == 0)
+    if (!zipup->zip_line)
         return;
     NuVecSub(&zipup->rider_start_offset, start, hook);
     NUVEC end_offset;
@@ -887,12 +892,14 @@ void ZipUp_MoveCode(GameObject_s *object, i32 special_pressed) {
 
 i32 ZipUps_UpdateHint(HINT_s *hint) {
     WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-    if (world == NULL || world->zipups == NULL)
+    if (world == NULL)
         return 0;
-    for (i32 i = 0; i < world->zipup_count; ++i) {
+    ZIPUP *zipup = world->zipups;
+    if (zipup == NULL)
+        return 0;
+    for (i32 i = 0; i < world->zipup_count; ++i, ++zipup) {
         if (hint->completion_flags[MechInputTouchSystem::s_baseControlMode] == 0 && CanDrawZipUpSwirls != 0 &&
-            (world->zipups[i].flags & ZIPUP_FLAG_ACTIVE) != 0 &&
-            ActivePlayerInRange(&world->zipups[i].lower_position, 2.0f, NULL))
+            zipup->active && ActivePlayerInRange(&zipup->lower_position, 2.0f, NULL))
             return 1;
     }
     return 0;
@@ -972,6 +979,7 @@ void DrawRopeSingle(nuvec_s *start, nuvec_s *end, float amount, numtl_s *materia
         material = ropemtl;
     if (end == NULL || start == NULL)
         return;
+    NUVEC position, size;
     amount = NuFmax(0.0f, NuFmin(1.0f, amount));
     NUVEC direction = {end->x - start->x, end->y - start->y, end->z - start->z};
     f32 length = NuVecMag(&direction) * amount;
@@ -991,7 +999,7 @@ void DrawRopeSingle(nuvec_s *start, nuvec_s *end, float amount, numtl_s *materia
     SetRopeVertex(&vertices[8], -0.01f, 0.0f, 0.01f, -0.7071068286895752f, 0.7071068286895752f, ropedif, 0.0f, 4.0f);
     SetRopeVertex(&vertices[9], -0.01f, length, 0.01f, -0.7071068286895752f, 0.7071068286895752f, ropedif, repeats,
                   4.0f);
-    u16 x_rotation, z_rotation;
+    u16 z_rotation, x_rotation;
     FindAnglesZX(&direction, &x_rotation, &z_rotation);
     NUMTX matrix;
     RopeMtxSetRotationZ(&matrix, z_rotation);
@@ -1000,8 +1008,8 @@ void DrawRopeSingle(nuvec_s *start, nuvec_s *end, float amount, numtl_s *materia
     NuRndrTriStrip3dClip(vertices, 10, &matrix, material);
     if (Cheat_IsOn(3) == 0 || VehicleArea != 0)
         return;
-    NUVEC position = v000;
-    NUVEC size = v000;
+    position = v000;
+    size = v000;
     position.y = 0.0f;
     f32 step = spacing * ROPELEN;
     u16 rotation = 0;
@@ -1030,29 +1038,29 @@ void DrawRopeSingle(nuvec_s *start, nuvec_s *end, float amount, numtl_s *materia
 void ZipUps_DrawLines() {
     GameObject_s *object = Obj;
     for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
-        NURND_VERTEX3D start, end;
+        NURND_VERTEX3D line[3];
         if (object->character_context == 0x47) {
             if (object->action_movement_state == 0) {
-                ZipUp_GetStartPoint(object, &start.position);
+                ZipUp_GetStartPoint(object, &line[0].position);
                 f32 time = object->context_animation_timer;
-                start.colour = 0xffffffff;
-                end.position = static_cast<ZIPUP *>(object->field_0x788)->hook_position;
+                line[0].colour = 0xffffffff;
+                line[1].position = static_cast<ZIPUP *>(object->field_0x788)->hook_position;
                 if (time < 0.2f) {
                     f32 fraction = time / 0.2f;
-                    end.position.x = (end.position.x - start.position.x) * fraction + start.position.x;
-                    end.position.y = (end.position.y - start.position.y) * fraction + start.position.y;
-                    end.position.z = (end.position.z - start.position.z) * fraction + start.position.z;
+                    line[1].position.x = (line[1].position.x - line[0].position.x) * fraction + line[0].position.x;
+                    line[1].position.y = (line[1].position.y - line[0].position.y) * fraction + line[0].position.y;
+                    line[1].position.z = (line[1].position.z - line[0].position.z) * fraction + line[0].position.z;
                 }
-                end.colour = 0xff808080;
-                DrawRopeSingle(&start.position, &end.position, 1.0f, ropemtl, time, 0.2f, 3.5f, 1.0f);
+                line[1].colour = 0xff808080;
+                DrawRopeSingle(&line[0].position, &line[1].position, 1.0f, ropemtl, time, 0.2f, 3.5f, 1.0f);
             }
         } else if (object->character_context == 0x35) {
-            end.position = object->external_force;
-            start.colour = 0xffffffff;
-            end.colour = 0xff808080;
-            ZipUp_GetStartPoint(object, &start.position);
-            DrawRopeSingle(&start.position, &end.position, 1.0f, ropemtl, object->context_animation_timer, 0.2f, 3.5f,
-                           1.0f);
+            line[1].position = object->external_force;
+            line[0].colour = 0xffffffff;
+            line[1].colour = 0xff808080;
+            ZipUp_GetStartPoint(object, &line[0].position);
+            DrawRopeSingle(&line[0].position, &line[1].position, 1.0f, ropemtl, object->context_animation_timer, 0.2f,
+                           3.5f, 1.0f);
         }
     }
 }
@@ -1101,4 +1109,3 @@ EXPLOSION *Detonate(nuvec_s *position, u16 flags) {
     }
     return AddExplosion(position, amount_a, amount_b, NULL, -1, (flags & 0xffff) | 0x67);
 }
-

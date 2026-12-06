@@ -71,20 +71,23 @@
 #include "legoapi/misc.h"
 #include "legoapi/items/objects/gameobjects.h"
 
-f32 cable_ground_damping = 20.0f;
-f32 cable_damping = 2.0f;
-f32 cable_gravity = 3.0f;
-f32 cable_speed = 20.0f;
 i32 atat_locators[4] = {0, 1, 2, 3};
-extern i32 TERRAINMASK_NONDROID;
+f32 cable_speed = 20.0f;
 f32 default_targetmomf = 4.0f;
-f32 targetmomf = 4.0f;
 f32 default_ownermomf = 5.0f;
-f32 ownermomf = 5.0f;
 f32 default_max_cable_length = 15.0f;
-f32 max_cable_length = 15.0f;
 f32 default_tow_length = 6.0f;
+f32 targetmomf = 4.0f;
+f32 ownermomf = 5.0f;
+f32 max_cable_length = 15.0f;
 f32 tow_length = 6.0f;
+f32 cable_gravity = 3.0f;
+f32 cable_damping = 2.0f;
+f32 cable_ground_damping = 20.0f;
+f32 nsegments_per_unit = 6.0f;
+f32 cable_slack = 1.0f;
+f32 slack_factor = 1.0f;
+extern i32 TERRAINMASK_NONDROID;
 
 extern i16 id_GAMORREANGUARD;
 extern i32 TERRAINMASK_NONWEAPON, TERRAINMASK_NONDROID;
@@ -110,11 +113,8 @@ inline void ThingManager::operator delete(void *thing, usize size) {
     theMemoryManager.FreePool(thing, size);
 }
 
-i32 solid_cable;
 i32 nsegments_drawn;
-f32 slack_factor = 1.0f;
-f32 cable_slack = 1.0f;
-f32 nsegments_per_unit = 6.0f;
+i32 solid_cable;
 
 extern i16 tPOWERBRICK, tLOCKED, tGOLDBRICK;
 extern void (*DisguiseAdjustFn)(i32, i32, NUVEC *, NUVEC *);
@@ -158,48 +158,21 @@ CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sound) {
 
 CABLE_s *GameObjOwnsAnyCables(GameObject_s *object) {
     // The original checks the first cable's owner for the entire array.
-    if (cables[0].source != object)
-        return NULL;
-
-    if (cables[0].active != 0)
-        return &cables[0];
-    if (cables[1].active != 0)
-        return &cables[1];
-    if (cables[2].active != 0)
-        return &cables[2];
-    if (cables[3].active != 0)
-        return &cables[3];
-    if (cables[4].active != 0)
-        return &cables[4];
-    if (cables[5].active != 0)
-        return &cables[5];
-    if (cables[6].active != 0)
-        return &cables[6];
-    if (cables[7].active != 0)
-        return &cables[7];
+    CABLE_s *cable = cables;
+    for (i32 i = 0; i < 8; i++, cable++) {
+        if (cable->active && cables->source == object)
+            return cable;
+    }
     return NULL;
 }
 
 CABLE_s *GameObjIsCableTied(GameObject_s *object) {
-    if (cables[0].target != object)
-        return NULL;
-
-    if (cables[0].active != 0)
-        return &cables[0];
-    if (cables[1].active != 0)
-        return &cables[1];
-    if (cables[2].active != 0)
-        return &cables[2];
-    if (cables[3].active != 0)
-        return &cables[3];
-    if (cables[4].active != 0)
-        return &cables[4];
-    if (cables[5].active != 0)
-        return &cables[5];
-    if (cables[6].active != 0)
-        return &cables[6];
-    if (cables[7].active != 0)
-        return &cables[7];
+    // The original checks the first cable's target for the entire array.
+    CABLE_s *cable = cables;
+    for (i32 i = 0; i < 8; i++, cable++) {
+        if (cable->active && cables->target == object)
+            return cable;
+    }
     return NULL;
 }
 
@@ -215,11 +188,14 @@ void DestroyCable(CABLE_s *cable) {
 void ReleaseCable(CABLE_s *cable, i32 snapped) {
     cable->released = 1;
     if (cable->target != NULL) {
-        cable->target->field_0xf00 &= static_cast<u8>(~0x20u);
-        cable->target->field_0xf01 &= static_cast<u8>(~2u);
+        cable->target->time_based_update_disabled = 0;
+        cable->target->being_towed = 0;
     }
-    i32 sound = GetSfxId(snapped ? "TowCable_Snap" : "TowCable_Detach");
-    GameAudio_PlaySfxById(sound, cable->points, 1, 0);
+    if (snapped) {
+        GameAudio_PlaySfxById(GetSfxId("TowCable_Snap"), cable->points, 1, 0);
+    } else {
+        GameAudio_PlaySfxById(GetSfxId("TowCable_Detach"), cable->points, 1, 0);
+    }
     if (cable->source != NULL) {
         if (cable->source == player || cable->source == player2) {
             GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
@@ -232,6 +208,86 @@ void ReleaseCable(CABLE_s *cable, i32 snapped) {
     cable->target = NULL;
     for (i32 i = 0; i < cable->point_count; ++i) {
         cable->velocities[i].y = 0.0f;
+    }
+}
+
+static void UpdateATATCableWrap(CABLE_s *cable, NUVEC *origin, i32 *lost_target) {
+    GameObject_s *target = cable->target;
+    NUVEC delta;
+    f32 along0, along1;
+    if (cable->wrap_count == 0) {
+        f32 nearest = NuVecDistSqr(
+            origin, NUMTX_GET_ROW_VEC(&cable->target->joint_matrices[atat_locators[0]], 3), &delta);
+        if (!(nearest < 1000000000.0f))
+            nearest = 1000000000.0f;
+        i32 selected = 0;
+        for (i32 i = 1; i < 4; ++i) {
+            f32 distance = NuVecDistSqr(
+                origin, NUMTX_GET_ROW_VEC(&cable->target->joint_matrices[atat_locators[i]], 3), &delta);
+            if (!(nearest <= distance)) {
+                nearest = distance;
+                selected = i;
+            }
+        }
+        // Distance callbacks can replace the target; geometry uses the resulting target snapshot.
+        cable->wrap_indices[cable->wrap_count++] = static_cast<u8>(selected);
+        target = cable->target;
+    }
+    i32 last = cable->wrap_indices[cable->wrap_count - 1];
+    NUVEC *last_position = NUMTX_GET_ROW_VEC(&target->joint_matrices[atat_locators[last]], 3);
+    if (cable->wrap_count <= 1) {
+        i32 next = (last + 1) & 3;
+        i32 previous = (last + 3) & 3;
+        // Preserve the reverse-edge locators across the first intersection callback.
+        i32 previous_locator = atat_locators[previous];
+        i32 opposite_locator = atat_locators[(previous + 3) & 3];
+        if (XZLinesIntersect(origin, last_position, NUMTX_GET_ROW_VEC(&target->joint_matrices[atat_locators[next]], 3),
+                             NUMTX_GET_ROW_VEC(&target->joint_matrices[atat_locators[(last + 2) & 3]], 3), &along0,
+                             &along1)) {
+            cable->wrap_indices[cable->wrap_count++] = static_cast<u8>(next);
+        } else {
+            if (XZLinesIntersect(origin, last_position, NUMTX_GET_ROW_VEC(&target->joint_matrices[previous_locator], 3),
+                                 NUMTX_GET_ROW_VEC(&target->joint_matrices[opposite_locator], 3), &along0, &along1)) {
+                cable->wrap_indices[cable->wrap_count++] = static_cast<u8>(previous);
+            }
+        }
+    } else {
+        i32 next = (last + 1) & 3;
+        i32 previous = cable->wrap_indices[cable->wrap_count - 2];
+        i32 direction = 1;
+        if (next == previous) {
+            next = (last + 3) & 3;
+            direction = -1;
+        }
+        i32 next_locator = atat_locators[next];
+        i32 previous_locator = atat_locators[previous];
+        NuVecSub(&delta, origin, last_position);
+        i32 angle = NuAtan2D(delta.x, delta.z);
+        NuVecSub(&delta, NUMTX_GET_ROW_VEC(&target->joint_matrices[next_locator], 3), last_position);
+        i32 next_angle = NuAtan2D(delta.x, delta.z);
+        i32 turn = NuAngSub(next_angle, angle);
+        if (!(cable->wrap_count < 15 && turn * direction > 0)) {
+            NuVecSub(&delta, last_position, NUMTX_GET_ROW_VEC(&target->joint_matrices[previous_locator], 3));
+            i32 previous_angle = NuAtan2D(delta.x, delta.z);
+            if (NuAngSub(previous_angle, angle) * direction < 0) {
+                // The original clears the slot at the old count, which overlaps point_count at 15.
+                if (cable->wrap_count == 15)
+                    cable->point_count = 0xff;
+                else
+                    cable->wrap_indices[cable->wrap_count] = 0xff;
+                --cable->wrap_count;
+            }
+        } else {
+            cable->wrap_indices[cable->wrap_count++] = static_cast<u8>(next);
+            if (cable->wrap_count == 15) {
+                if (WORLD->current_level == HOTHBATTLED_LDATA)
+                    DeactivatePlayer(cable->target, 60.0f, NULL);
+                else
+                    DeactivatePlayer(cable->target, 30.0f, NULL);
+                PlaySfx("AT_AT_FALL", &cable->target->apiobj.collision_position);
+                *lost_target = 1;
+            }
+        }
     }
 }
 
@@ -264,8 +320,8 @@ void UpdateCables() {
                 }
                 if (i < cable->point_count - 1) {
                     f32 length = NuVecDist(&cable->points[i + 1], &cable->points[i], &delta);
-                    cable->segment_lengths[i] = length;
                     cable->total_length = length + cable->total_length;
+                    cable->segment_lengths[i] = length;
                 }
             }
             if (grounded)
@@ -292,87 +348,11 @@ void UpdateCables() {
         }
         if (target->id != id_ATAT) {
             if (target->id == id_DRAGBOMB) {
-                target->character_context = 0x34;
                 cable->target->context_animation_timer = 0.0f;
+                target->character_context = 0x34;
             }
         } else {
-            if (cable->wrap_count == 0) {
-                f32 nearest = NuVecDistSqr(
-                    &path[0], NUMTX_GET_ROW_VEC(&cable->target->joint_matrices[atat_locators[0]], 3), &delta);
-                if (!(nearest < 1000000000.0f))
-                    nearest = 1000000000.0f;
-                i32 selected = 0;
-                for (i32 i = 1; i < 4; ++i) {
-                    f32 distance = NuVecDistSqr(
-                        &path[0], NUMTX_GET_ROW_VEC(&cable->target->joint_matrices[atat_locators[i]], 3), &delta);
-                    if (!(nearest <= distance)) {
-                        nearest = distance;
-                        selected = i;
-                    }
-                }
-                // Distance callbacks can replace the target; geometry uses the resulting target snapshot.
-                cable->wrap_indices[cable->wrap_count++] = static_cast<u8>(selected);
-                target = cable->target;
-            }
-            i32 last = cable->wrap_indices[cable->wrap_count - 1];
-            NUVEC *last_position = NUMTX_GET_ROW_VEC(&target->joint_matrices[atat_locators[last]], 3);
-            if (cable->wrap_count > 1) {
-                i32 next = (last + 1) & 3;
-                i32 previous = cable->wrap_indices[cable->wrap_count - 2];
-                i32 direction = 1;
-                if (next == previous) {
-                    next = (last + 3) & 3;
-                    direction = -1;
-                }
-                i32 next_locator = atat_locators[next];
-                i32 previous_locator = atat_locators[previous];
-                NuVecSub(&delta, &path[0], last_position);
-                i32 angle = NuAtan2D(delta.x, delta.z);
-                NuVecSub(&delta, NUMTX_GET_ROW_VEC(&target->joint_matrices[next_locator], 3), last_position);
-                i32 next_angle = NuAtan2D(delta.x, delta.z);
-                i32 turn = NuAngSub(next_angle, angle);
-                if (!(cable->wrap_count < 15 && turn * direction > 0)) {
-                    NuVecSub(&delta, last_position, NUMTX_GET_ROW_VEC(&target->joint_matrices[previous_locator], 3));
-                    i32 previous_angle = NuAtan2D(delta.x, delta.z);
-                    if (NuAngSub(previous_angle, angle) * direction < 0) {
-                        // The original clears the slot at the old count, which overlaps point_count at 15.
-                        if (cable->wrap_count == 15)
-                            cable->point_count = 0xff;
-                        else
-                            cable->wrap_indices[cable->wrap_count] = 0xff;
-                        --cable->wrap_count;
-                    }
-                } else {
-                    cable->wrap_indices[cable->wrap_count++] = static_cast<u8>(next);
-                    if (cable->wrap_count == 15) {
-                        if (WORLD->current_level == HOTHBATTLED_LDATA)
-                            DeactivatePlayer(cable->target, 60.0f, NULL);
-                        else
-                            DeactivatePlayer(cable->target, 30.0f, NULL);
-                        PlaySfx("AT_AT_FALL", &cable->target->apiobj.collision_position);
-                        lost_target = true;
-                    }
-                }
-            } else {
-                f32 along0, along1;
-                i32 next = (last + 1) & 3;
-                i32 previous = (last + 3) & 3;
-                // Preserve the reverse-edge locators across the first intersection callback.
-                i32 previous_locator = atat_locators[previous];
-                i32 opposite_locator = atat_locators[(previous + 3) & 3];
-                if (XZLinesIntersect(&path[0], last_position,
-                                     NUMTX_GET_ROW_VEC(&target->joint_matrices[atat_locators[next]], 3),
-                                     NUMTX_GET_ROW_VEC(&target->joint_matrices[atat_locators[(last + 2) & 3]], 3),
-                                     &along0, &along1)) {
-                    cable->wrap_indices[cable->wrap_count++] = static_cast<u8>(next);
-                } else {
-                    if (XZLinesIntersect(
-                            &path[0], last_position, NUMTX_GET_ROW_VEC(&target->joint_matrices[previous_locator], 3),
-                            NUMTX_GET_ROW_VEC(&target->joint_matrices[opposite_locator], 3), &along0, &along1)) {
-                        cable->wrap_indices[cable->wrap_count++] = static_cast<u8>(previous);
-                    }
-                }
-            }
+            UpdateATATCableWrap(cable, &path[0], &lost_target);
         }
         i32 path_count;
         if (cable->wrap_count != 0) {
@@ -443,17 +423,17 @@ void UpdateCables() {
         target = cable->target;
         if (target != NULL && (target->apiobj.field_0x1f8 & 0x1000)) {
             if (target->id != id_ATAT) {
-                target->field_0xf01 |= 2;
+                target->being_towed = 1;
                 AIScriptSetBaseScriptStateByName(&cable->target->ai.script_process, "BeingTowed");
                 GameObject_s *towed = cable->target;
                 GameObject_s *owner = cable->source;
                 towed->ai.opponent = owner;
                 FaceOpponent(towed, &owner->apiobj.collision_position);
                 target = cable->target;
-                if ((target->field_0xefd & 0x80) && !(CInfo[static_cast<i8>(target->character_context)].flags & 1))
+                if (target->reverse_velocity && !(CInfo[static_cast<i8>(target->character_context)].flags & 1))
                     target->apiobj.movement_facing_angle += 0x8000;
                 target->ai.goal_speed_mode = 1;
-                cable->target->field_0xefd |= 0x80;
+                cable->target->reverse_velocity = 1;
             }
             if (distance_sq > tow_length * tow_length) {
                 f32 maximum_sq = max_cable_length * max_cable_length;
@@ -467,7 +447,7 @@ void UpdateCables() {
                     NuVecAdd(&cable->target->apiobj.velocity, &cable->target->apiobj.velocity, &target_impulse);
                     if (cable->total_length > tow_length) {
                         cable->pull_time += FRAMETIME;
-                        cable->target->field_0xf00 |= 0x20;
+                        cable->target->time_based_update_disabled = 1;
                     } else {
                         cable->pull_time = 0.0f;
                     }
@@ -480,7 +460,7 @@ void UpdateCables() {
                         target->context_animation = 0x85;
                         f32 duration = AnimDuration(static_cast<i16>(target->id), 0x85, 0, 0, 1);
                         target->context_animation_timer = 0.0f;
-                        target->field_0xf02 |= 0x80;
+                        target->cable_released = 1;
                         target->airborne_action_duration = duration;
                         IncrementMinikitCounter(target);
                         GameObject_s *object = Obj;
@@ -675,35 +655,32 @@ GameObject_s *CableTargetGameObject(GameObject_s *source, nuvec_s *position, f32
             continue;
         }
         const i8 context = candidate->character_context;
-        if ((CInfo[context].flags & 0x8000) != 0 || context == 0x17) {
+        if ((CInfo[context].flags & 0x8000) != 0 || context == 0x3b || context == 0x17 || context == 0x3d ||
+            context == 0x41) {
             continue;
         }
-        if (!(context == 0x3b || context == 0x41 || context == 0x3d)) {
-            if (candidate->id != id_DRAGBOMB && candidate->id != id_ATAT && candidate->id != id_ATST &&
-                candidate->id != id_ATST_LOWRES) {
-                continue;
-            }
-            if (candidate->apiobj.collision_position.x < minimum_x ||
-                candidate->apiobj.collision_position.x > maximum_x ||
-                candidate->apiobj.collision_position.z < minimum_z ||
-                candidate->apiobj.collision_position.z > maximum_z) {
-                continue;
-            }
+        if (candidate->id != id_DRAGBOMB && candidate->id != id_ATAT && candidate->id != id_ATST &&
+            candidate->id != id_ATST_LOWRES) {
+            continue;
+        }
+        if (candidate->apiobj.collision_position.x < minimum_x || candidate->apiobj.collision_position.x > maximum_x ||
+            candidate->apiobj.collision_position.z < minimum_z || candidate->apiobj.collision_position.z > maximum_z) {
+            continue;
+        }
 
-            NUVEC delta;
-            f32 distance = NuVecDistSqr(&candidate->apiobj.collision_position, position, &delta);
-            if (candidate->id == id_DRAGBOMB) {
-                distance *= 0.8f;
-            } else if (candidate->id == id_ATAT) {
-                distance *= 0.9f;
-            }
-            if (!(distance < radius_squared)) {
-                continue;
-            }
-            if (distance < nearest_distance) {
-                nearest_distance = distance;
-                nearest = candidate;
-            }
+        NUVEC delta;
+        f32 distance = NuVecDistSqr(&candidate->apiobj.collision_position, position, &delta);
+        if (candidate->id == id_DRAGBOMB) {
+            distance *= 0.8f;
+        } else if (candidate->id == id_ATAT) {
+            distance *= 0.9f;
+        }
+        if (!(distance < radius_squared)) {
+            continue;
+        }
+        if (distance < nearest_distance) {
+            nearest_distance = distance;
+            nearest = candidate;
         }
     }
     return nearest;

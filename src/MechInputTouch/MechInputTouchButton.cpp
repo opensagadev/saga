@@ -2,13 +2,17 @@
 #include <stddef.h>
 
 #include "MechInputTouch_types.h"
+#include "MechInputTouchMainController.h"
 #include "nu2api/nucore/NuInputDevice.h"
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nu3d/nu3d_includes.h"
 
-u32 colourWhite = 0xffffffff;
-u32 colourBlack = 0xff000000;
 u32 colourRed = 0xff0000ff;
+u32 colourBlack = 0xff000000;
+u32 colourPurple = 0xffff00ff;
+u32 colourWhite = 0xffffffff;
+u32 colourBlue = 0xffff0000;
+u32 colourGreen = 0xff00ff00;
 struct numtl_s *g_nuMtlHandleNull;
 
 void MechInputTouchButton::ClearTouchLocked(bool force) {
@@ -82,20 +86,6 @@ MechInputTouchButton::MechInputTouchButton(i32 index, u32 id, float x, float y, 
     possible_triggering_touches[8] = false;
     possible_triggering_touch_ids[9] = 0xff;
     possible_triggering_touches[9] = false;
-}
-
-__attribute__((weak)) void MechInputTouchButton::Render() {
-}
-
-__attribute__((weak)) void MechInputTouchButton::Update(NuInputTouchData const *) {
-}
-
-__attribute__((weak)) char const *MechInputTouchButton::GetName() {
-    return "UNKNOWN";
-}
-
-__attribute__((weak)) char const *MechInputTouchButton::GetDebugText() {
-    return "";
 }
 
 void MechInputTouchButton::Reset() {
@@ -191,21 +181,8 @@ void MechInputTouchButtonFaker::Update(NuInputTouchData const *data) {
     }
 }
 
-MechInputTouchButtonControlled::MechInputTouchButtonControlled(MechInputTouchMainController &, i32 index)
-    : MechInputTouchButton(NuTouchInputElement::TYPE(), 2, 0), controller_index(index) {
+MechInputTouchButtonControlled::MechInputTouchButtonControlled(MechInputTouchMainController &main_controller,
+                                                               i32 id)
+    : MechInputTouchButton(NuTouchInputElement::TYPE_BUTTON, colourPurple, id), controller(&main_controller) {
 }
 
-__attribute__((weak)) bool MechInputTouchButtonControlled::ControlledUpdate(NuInputTouchData const *) {
-    return has_pending_touches;
-}
-
-__attribute__((weak)) void MechInputTouchButtonControlled::ControlledRender() {
-}
-
-__attribute__((weak)) void MechInputTouchButtonControlled::Reset() {
-    ControlledReset();
-}
-
-__attribute__((weak)) void MechInputTouchButtonControlled::ControlledReset() {
-    MechInputTouchButton::Reset();
-}

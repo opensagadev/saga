@@ -74,11 +74,14 @@
 #include "legoapi/cutscenes/gcutscn.h"
 #include "legoapi/render/core/gameliball.h"
 #include "nu2api/nu3d/nu3d_includes.h"
+#include "nu2api/numath/nuvu0.h"
 
 struct instNUGCUTCHAR_s;
 struct NUGCUTCHAR_s;
 struct NUGCUTRIGID_s;
 struct instNUGCUTRIGID_s;
+
+u8 CutSceneCameraCTRL = 0;
 
 NUMTX cutscenecammtx = {};
 i32 cutscenecamchange = 0;
@@ -88,6 +91,7 @@ NUVEC cutscenecam_focusloc = {};
 f32 cutscenecam_focusDistance = 0.0f;
 f32 cutscenecam_focalLength = 0.0f;
 i32 CameraDOFHack = 0;
+i32 gcutscene_display_info;
 u8 set_cutscenecammtx = 0;
 
 static instNUGCUTSCENE_s *background_cutscene_instances;
@@ -105,51 +109,47 @@ extern "C" {
 
 }
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
-#define NUGCUT_WORD(field) (*reinterpret_cast<NuGCutWord *>(&(field)))
-#define NUGCUT_RELOCATE(field, delta) \
-    (NUGCUT_WORD(field) = NUGCUT_WORD(field) != 0 ? NUGCUT_WORD(field) + (delta) : 0)
-#define NUGCUT_RELOCATE_PTR(field, delta)                                                                              \
+// Cutscene files store their internal pointers as offsets; these rebase a pointer field by delta.
+#define NUGCUT_OFFSET_PTR(field, delta) \
+    ((field) = reinterpret_cast<__typeof__(field)>(reinterpret_cast<isize>(field) + (delta)))
+#define NUGCUT_RELOCATE_PTR(field, delta) \
     ((field) = (field) != NULL ? reinterpret_cast<__typeof__(field)>(reinterpret_cast<isize>(field) + (delta)) : NULL)
-#define NUGCUT_RELOCATE_NONNULL(field, delta) (NUGCUT_WORD(field) = (field) != NULL ? NUGCUT_WORD(field) + (delta) : 0)
-#define NUGCUT_RELOCATE_PTR_WORD(field, delta)                                                                         \
-    ((field) = (NUGCUT_WORD(field) != 0) ? reinterpret_cast<__typeof__(field)>(NUGCUT_WORD(field) + (delta)) : NULL)
 
-static inline __attribute__((always_inline)) void NuGCutSceneFixPtrs_Title(NUGCUTSCENE_s *cutscene, isize anim_delta) {
-    NUGCUT_RELOCATE_NONNULL(cutscene->strings, cutscene->string_delta);
+static void NuGCutSceneFixPtrs(NUGCUTSCENE_s *cutscene, isize anim_delta, isize external_delta) {
+    NUGCUT_RELOCATE_PTR(cutscene->strings, cutscene->string_delta);
     if (cutscene->camera_system != NULL) {
-        NUGCUT_WORD(cutscene->camera_system) += cutscene->string_delta;
+        NUGCUT_OFFSET_PTR(cutscene->camera_system, cutscene->string_delta);
         NUGCUTCAMERASYS_s *system = cutscene->camera_system;
         NUGCUT_RELOCATE_PTR(system->cameras, cutscene->string_delta);
         if (anim_delta != 0) {
             if ((cutscene->version & 0xff) > 4) {
                 if (system->focus_animation != NULL) {
                     system->focus_animation =
-                        static_cast<nuanimdata2_s *>(NuAnimData2FixPtrs(system->focus_animation, anim_delta, 0, 0));
+                        static_cast<nuanimdata2_s *>(NuAnimData2FixPtrs(system->focus_animation, anim_delta, external_delta, 0));
                 }
                 system->focus_state_animation = StateAnimFixPtrs(system->focus_state_animation, anim_delta);
             }
             if (system->animation != NULL) {
                 system->animation =
-                    static_cast<nuanimdata2_s *>(NuAnimData2FixPtrs(system->animation, anim_delta, 0, 0));
+                    static_cast<nuanimdata2_s *>(NuAnimData2FixPtrs(system->animation, anim_delta, external_delta, 0));
             }
             system->state_animation = StateAnimFixPtrs(system->state_animation, anim_delta);
         }
     }
     if (cutscene->locator_system != NULL) {
-        NUGCUT_WORD(cutscene->locator_system) += cutscene->string_delta;
+        NUGCUT_OFFSET_PTR(cutscene->locator_system, cutscene->string_delta);
         NUGCUTLOCATORSYS_s *system = cutscene->locator_system;
-        NUGCUT_RELOCATE(system->locators, cutscene->string_delta);
+        NUGCUT_RELOCATE_PTR(system->locators, cutscene->string_delta);
         if (system->locators != NULL && (anim_delta != 0)) {
             for (i32 i = 0; i < system->locator_count; ++i) {
                 NUGCUTLOCATOR_s *locator = &system->locators[i];
                 if (locator->animation != NULL) {
                     locator->animation =
-                        static_cast<nuanimdata2_s *>(NuAnimData2FixPtrs(locator->animation, anim_delta, 0, 0));
+                        static_cast<nuanimdata2_s *>(NuAnimData2FixPtrs(locator->animation, anim_delta, external_delta, 0));
                 }
             }
         }
-        NUGCUT_RELOCATE_PTR_WORD(system->types, cutscene->string_delta);
+        NUGCUT_RELOCATE_PTR(system->types, cutscene->string_delta);
         if (system->types != NULL) {
             for (i32 i = 0; i < system->type_count; ++i) {
                 if (system->types[i].name != NULL) {
@@ -163,7 +163,7 @@ static inline __attribute__((always_inline)) void NuGCutSceneFixPtrs_Title(NUGCU
         cutscene->rigid_system = reinterpret_cast<NUGCUTRIGIDSYS_s *>(reinterpret_cast<isize>(cutscene->rigid_system) +
                                                                       cutscene->string_delta);
         NUGCUTRIGIDSYS_s *system = cutscene->rigid_system;
-        NUGCUT_RELOCATE_PTR_WORD(system->rigids, cutscene->string_delta);
+        NUGCUT_RELOCATE_PTR(system->rigids, cutscene->string_delta);
         if (system->rigids != NULL) {
             for (i32 i = 0; i < system->count; ++i) {
                 NUGCUTRIGID_s *rigid = &system->rigids[i];
@@ -174,7 +174,7 @@ static inline __attribute__((always_inline)) void NuGCutSceneFixPtrs_Title(NUGCU
                 if (anim_delta != 0) {
                     if (rigid->animation != NULL) {
                         rigid->animation =
-                            static_cast<nuanimdata2_s *>(NuAnimData2FixPtrs(rigid->animation, anim_delta, 0, 0));
+                            static_cast<nuanimdata2_s *>(NuAnimData2FixPtrs(rigid->animation, anim_delta, external_delta, 0));
                     }
                     rigid->state_animation = StateAnimFixPtrs(rigid->state_animation, anim_delta);
                 }
@@ -186,7 +186,7 @@ static inline __attribute__((always_inline)) void NuGCutSceneFixPtrs_Title(NUGCU
         cutscene->character_system =
             reinterpret_cast<NUGCUTCHARSYS_s *>(reinterpret_cast<isize>(cutscene->character_system) + delta);
         NUGCUTCHARSYS_s *system = cutscene->character_system;
-        NUGCUT_RELOCATE(system->characters, delta);
+        NUGCUT_RELOCATE_PTR(system->characters, delta);
         if (system->characters != NULL) {
             for (i32 i = 0; i < system->character_count; ++i) {
                 NUGCUTCHAR_s *character = &system->characters[i];
@@ -197,27 +197,27 @@ static inline __attribute__((always_inline)) void NuGCutSceneFixPtrs_Title(NUGCU
                 if (anim_delta != 0) {
                     if (character->animation != NULL) {
                         character->animation =
-                            static_cast<nuanimdata2_s *>(NuAnimData2FixPtrs(character->animation, anim_delta, 0, 0));
+                            static_cast<nuanimdata2_s *>(NuAnimData2FixPtrs(character->animation, anim_delta, external_delta, 0));
                     }
                     if (character->face_animation != NULL) {
                         character->face_animation = static_cast<nuanimdata2_s *>(
-                            NuAnimData2FixPtrs(character->face_animation, anim_delta, 0, 0));
+                            NuAnimData2FixPtrs(character->face_animation, anim_delta, external_delta, 0));
                     }
                     if (character->extra_animation != NULL) {
                         character->extra_animation = static_cast<nuanimdata2_s *>(
-                            NuAnimData2FixPtrs(character->extra_animation, anim_delta, 0, 0));
+                            NuAnimData2FixPtrs(character->extra_animation, anim_delta, external_delta, 0));
                     }
                 }
             }
         }
         if ((cutscene->version & 0xff) > 3) {
-            NUGCUT_RELOCATE_PTR_WORD(cutscene->character_animations, delta);
+            NUGCUT_RELOCATE_PTR(cutscene->character_animations, delta);
             if (system->characters != NULL && cutscene->character_animations != NULL) {
                 for (i32 i = 0; i < system->character_count; ++i) {
                     NUGCUTCHARANIM_s *animation = &cutscene->character_animations[i];
                     if (animation->animation != NULL) {
                         animation->animation =
-                            static_cast<nuanimdata2_s *>(NuAnimData2FixPtrs(animation->animation, anim_delta, 0, 0));
+                            static_cast<nuanimdata2_s *>(NuAnimData2FixPtrs(animation->animation, anim_delta, external_delta, 0));
                     }
                 }
             }
@@ -225,9 +225,9 @@ static inline __attribute__((always_inline)) void NuGCutSceneFixPtrs_Title(NUGCU
     }
     if (cutscene->trigger_system != NULL) {
         const isize delta = cutscene->string_delta;
-        NUGCUT_WORD(cutscene->trigger_system) += delta;
+        NUGCUT_OFFSET_PTR(cutscene->trigger_system, delta);
         NUGCUTTRIGGERSYS_s *system = cutscene->trigger_system;
-        NUGCUT_RELOCATE_PTR_WORD(system->events, delta);
+        NUGCUT_RELOCATE_PTR(system->events, delta);
         if (system->events != NULL) {
             for (i32 i = 0; i < system->event_count; ++i) {
                 NUGCUTTRIGGEREVENT_s *event = &system->events[i];
@@ -236,25 +236,18 @@ static inline __attribute__((always_inline)) void NuGCutSceneFixPtrs_Title(NUGCU
             }
         }
     }
-    NUGCUT_RELOCATE_NONNULL(cutscene->bounds, cutscene->string_delta);
+    NUGCUT_RELOCATE_PTR(cutscene->bounds, cutscene->string_delta);
 }
 
-#if defined(__i386__)
-#define NUGCUT_FIXPTRS_ATTR(n) __attribute__((noinline, noclone, regparm(n)))
-#else
-#define NUGCUT_FIXPTRS_ATTR(n) __attribute__((noinline, noclone))
-#endif
-static NUGCUT_FIXPTRS_ATTR(2) void NuGCutSceneFixPtrsAnims(NUGCUTSCENE_s *cutscene, isize anim_delta)
-    __asm__("_ZL18NuGCutSceneFixPtrsP13NUGCUTSCENE_sii.constprop.44");
-static NUGCUT_FIXPTRS_ATTR(1) void NuGCutSceneFixPtrsNoAnims(NUGCUTSCENE_s *cutscene)
-    __asm__("_ZL18NuGCutSceneFixPtrsP13NUGCUTSCENE_sii.constprop.43");
 
 extern "C" {
+    i32 MaxCutSceneStreamingBufferSize;
     i32 NuGCutDebFixUp_SearchAllPages = 0;
     NUGCUTLOCATORFNENTRY_s *locatorfns = NULL;
     NUGCUTUPDATELOCATORVFXFN UpdateLocatorVfxFn = NULL;
     NUGCUTRELEASELOCATORVFXFN ReleaseLocatorVfxFn = NULL;
     NUGCUTTRIGGERLOCATORVFXFN TriggerLocatorVfxFn = NULL;
+    i32 CurStreamIds[8];
     NUGCUTLOOKUPLOCATORVFXFN LookupLocatorVfxFn = NULL;
 } // extern "C"
 
@@ -264,14 +257,7 @@ struct instNUGCUTLOCATOR_s;
 struct NUGCUTLOCATOR_s;
 struct numtx_s;
 
-#if defined(__i386__)
-#define INST_LOCATOR_SYS_END_ATTR __attribute__((noinline, noclone, regparm(2)))
-#else
-#define INST_LOCATOR_SYS_END_ATTR __attribute__((noinline, noclone))
-#endif
-static INST_LOCATOR_SYS_END_ATTR void instNuGCutLocatorSysEnd(instNUGCUTLOCATORSYS_s *instance,
-                                                              NUGCUTLOCATORSYS_s *system)
-    __asm__("_ZL23instNuGCutLocatorSysEndP22instNUGCUTLOCATORSYS_sP18NUGCUTLOCATORSYS_sf.isra.8");
+static void instNuGCutLocatorSysEnd(instNUGCUTLOCATORSYS_s *instance, NUGCUTLOCATORSYS_s *system, float frame);
 
 static inline u8 instNuGCutSceneLastStream(instNUGCUTSCENE_s *instance) {
     return instance->cutscene_copy->last_stream;
@@ -294,30 +280,17 @@ extern "C" {
     instNUGCUTSCENE_s *(*DefragGetInstFn)(void *);
     void *(*DefragCreateInstFn)(void *, NUGCUTSCENE_s *, VARIPTR *);
     void (*DefragInstDestroyedFn)(void *);
+    i32 locator_vfx_fns;
+    f32 glyntestha = 0.0f;
+    i32 processdeb = 0;
     i32 DefragCutSceneListSize;
 
 }
 
-#if defined(__i386__)
-#define INST_LOOKAT_UPDATE_ATTR __attribute__((noinline, noclone, regparm(2), sseregparm))
-#else
-#define INST_LOOKAT_UPDATE_ATTR __attribute__((noinline, noclone))
-#endif
-static INST_LOOKAT_UPDATE_ATTR void instNuGCutLookAtLocatorUpdate(i32 *effect_handle, NUGCUTLOCATOR_s *locator,
-                                                                  f32 frame, NUMTX *parent_mtx,
-                                                                  instNUGCUTSCENE_s *instance)
-    __asm__("_ZL29instNuGCutLookAtLocatorUpdateP18NUGCUTLOCATORSYS_sP19instNUGCUTLOCATOR_sP15NUGCUTLOCATOR_"
-            "sfP7numtx_sP17instNUGCUTSCENE_s.isra.23");
 
 extern "C" {
-    // Aligned four-float row used for retail's movaps matrix copies.
-    typedef f32 LocatorMtxRow __attribute__((vector_size(16)));
-} // extern "C"
-
-extern "C" {
-    i32 g_NuSoundMaxVoicesPerSample = 3;
-    f32 AUDIOFADELEVEL = 1.0f;
     i32 gcutSoundMusVol = 30;
+    u8 streamout = 2;
     i32 gcutSoundVol = 100;
 
 }
@@ -325,26 +298,10 @@ extern "C" {
 struct ani3_animheader_s;
 
 extern "C" {
-    i32 NuGCutAudioStream = 0;
+    i32 NuGCutAudioStream = -1;
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
         STUBBED();
@@ -359,9 +316,11 @@ extern "C" {
 
 union variptr_u;
 
-char CurveFilterLOCATORScale[] = {6, 7, 8, static_cast<char>(0xff)};
-char CurveFilterLOCATOR[] = {6, 7, static_cast<char>(0xff)};
 char CurveFilterSFX[] = {3, static_cast<char>(0xff)};
+char CurveFilterLOCATOR[] = {6, 7, static_cast<char>(0xff)};
+char CurveFilterLOCATORScale[] = {6, 7, 8, static_cast<char>(0xff)};
+f32 BlinkU[4] = {0.0f, 0.5f, 0.0f, 0.5f};
+f32 BlinkV[4] = {0.0f, 0.0f, 0.5f, 0.5f};
 
 // Callback storage is declared in reverse linked-BSS order because the
 // original GCC 4.7 -O3 object emits these definitions in reverse source order.
@@ -383,8 +342,7 @@ extern "C" {
     NUGCUTSCENEREQUESTSFXFN NuCutSceneRequestSFX = NULL;
 } // extern "C"
 
-static __attribute__((noinline)) void instNuGCutTriggerSysUpdate(instNUGCUTSCENE_s *instance, float frame);
-static __attribute__((noinline)) void instNuGCutSceneClipTest(instNUGCUTSCENE_s *instance);
+static void instNuGCutSceneClipTest(instNUGCUTSCENE_s *instance);
 
 static void copyAnims(NUGCUTSCENE_s *destination, NUGCUTSCENE_s *source) {
     NUGCUTCAMERASYS_s *destination_camera = destination->camera_system;
@@ -461,17 +419,15 @@ static void copyAnims(NUGCUTSCENE_s *destination, NUGCUTSCENE_s *source) {
     destination->duration = source->duration;
 }
 
-// Retail keeps this out of line; the unit's -O3 would otherwise inline it.
-static __attribute__((noinline)) void instNuGCutTriggerSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
+static void instNuGCutTriggerSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
     instNUGCUTTRIGGERSYS_s *trigger_instance = instance->trigger_instance;
     NUGCUTTRIGGERSYS_s *system = instance->cutscene->trigger_system;
+    u8 value;
     for (i32 i = 0; i < system->event_count; ++i) {
         NUGCUTTRIGGEREVENT_s *event = &system->events[i];
         if (event->state_animation == NULL) {
             continue;
         }
-        // Retail realigns the frame (and esp,-16) and keeps this out-parameter in a 16-byte aligned slot.
-        u8 value __attribute__((aligned(16)));
         if (StateAnimEvaluate(event->state_animation, reinterpret_cast<u8 *>(&trigger_instance->event_states[i]),
                               &value, frame) == 0) {
             continue;
@@ -486,7 +442,7 @@ static __attribute__((noinline)) void instNuGCutTriggerSysUpdate(instNUGCUTSCENE
     }
 }
 
-static __attribute__((noinline)) void instNuGCutSceneClipTest(instNUGCUTSCENE_s *instance) {
+static void instNuGCutSceneClipTest(instNUGCUTSCENE_s *instance) {
     NUGCUTSCENE_s *cutscene = instance->cutscene;
     instance->flags_89 |= 4;
     if (cutscene->bounds == NULL) {
@@ -518,7 +474,7 @@ static inline void SilenceLocatorVoice(u8 *owner, u16 index) {
     }
 }
 
-static void instNuGCutLocatorSysEnd(instNUGCUTLOCATORSYS_s *instance, NUGCUTLOCATORSYS_s *system) {
+static void instNuGCutLocatorSysEnd(instNUGCUTLOCATORSYS_s *instance, NUGCUTLOCATORSYS_s *system, float) {
     for (u32 i = 0; i < system->locator_count; ++i) {
         instNUGCUTLOCATOR_s *inst_locator = &instance->locators[i];
         inst_locator->field_00 = 0;
@@ -544,14 +500,6 @@ static void instNuGCutLocatorSysEnd(instNUGCUTLOCATORSYS_s *instance, NUGCUTLOCA
             inst_locator->field_00 = 0;
         }
     }
-}
-
-static void NuGCutSceneFixPtrsNoAnims(NUGCUTSCENE_s *cutscene) {
-    NuGCutSceneFixPtrs_Title(cutscene, 0);
-}
-
-static void NuGCutSceneFixPtrsAnims(NUGCUTSCENE_s *cutscene, isize anim_delta) {
-    NuGCutSceneFixPtrs_Title(cutscene, anim_delta);
 }
 
 extern "C" {
@@ -606,7 +554,7 @@ void NuGCutSceneRemapFocusIdToLocaterNum(NUGCUTSCENE_s *cutscene, VARIPTR *buffe
 
 extern "C" {
     NUGCUTSCENE_s *NuGCutSceneLoad(char *name, VARIPTR *buf, VARIPTR *buf_end, i32 flags) {
-        char path[1036];
+        char path[1024];
         usize available = buf_end->addr - buf->addr;
         strcpy(path, name);
         buf->addr = ALIGN(buf->addr, 0x10);
@@ -617,36 +565,37 @@ extern "C" {
         NUGCUTSCENE_s *cutscene = reinterpret_cast<NUGCUTSCENE_s *>(buf->void_ptr);
 
         if (cutscene->version > 9) {
-            isize anim_delta = reinterpret_cast<isize>(cutscene) - cutscene->relocation_delta;
             cutscene->string_delta = reinterpret_cast<isize>(cutscene) - cutscene->string_delta;
+            isize anim_delta = reinterpret_cast<isize>(cutscene) - cutscene->relocation_delta;
             cutscene->loaded_size = bytes;
             cutscene->relocation_delta = anim_delta;
             if ((cutscene->flags & 8) != 0) {
-                NuGCutSceneFixPtrsNoAnims(cutscene);
+                NuGCutSceneFixPtrs(cutscene, 0, 0);
                 buf->addr += bytes;
                 NuGCutSceneRemapFocusIdToLocaterNum(cutscene, buf);
                 return cutscene;
             }
-            NuGCutSceneFixPtrsAnims(cutscene, anim_delta);
-            if ((cutscene->flags & 1) != 0 && flags == 0) {
-                usize stream_buffer = ALIGN(cutscene->field_4c + buf->addr, 0x10);
-                cutscene->stream_buffer_0 = reinterpret_cast<NUGCUTSCENE_s *>(stream_buffer);
-                stream_buffer += cutscene->stream_buffer_size;
-                if (NumCommonStreamingBuffers != 0) {
-                    buf->addr = stream_buffer + 0x400;
-                } else {
-                    stream_buffer = ALIGN(stream_buffer + 0x400, 0x10);
-                    cutscene->stream_buffer_1 = reinterpret_cast<NUGCUTSCENE_s *>(stream_buffer);
-                    buf->addr = stream_buffer + cutscene->stream_buffer_size + 0x400;
-                }
-                const i32 length = NuStrLen(name);
-                char *filename = reinterpret_cast<char *>(buf->void_ptr);
-                buf->addr += length + 4;
-                NuStrCpy(filename, name);
-                cutscene->filename = filename;
-            } else {
+            NuGCutSceneFixPtrs(cutscene, anim_delta, 0);
+            if ((cutscene->flags & 1) == 0 || flags != 0) {
                 buf->addr += bytes;
+                NuGCutSceneRemapFocusIdToLocaterNum(cutscene, buf);
+                return cutscene;
             }
+            usize stream_buffer = ALIGN(cutscene->field_4c + buf->addr, 0x10);
+            cutscene->stream_buffer_0 = reinterpret_cast<NUGCUTSCENE_s *>(stream_buffer);
+            stream_buffer += cutscene->stream_buffer_size;
+            if (NumCommonStreamingBuffers == 0) {
+                stream_buffer = ALIGN(stream_buffer + 0x400, 0x10);
+                cutscene->stream_buffer_1 = reinterpret_cast<NUGCUTSCENE_s *>(stream_buffer);
+                buf->addr = stream_buffer + cutscene->stream_buffer_size + 0x400;
+            } else {
+                buf->addr = stream_buffer + 0x400;
+            }
+            const i32 length = NuStrLen(name);
+            char *filename = reinterpret_cast<char *>(buf->void_ptr);
+            buf->addr += length + 4;
+            NuStrCpy(filename, name);
+            cutscene->filename = filename;
             NuGCutSceneRemapFocusIdToLocaterNum(cutscene, buf);
             return cutscene;
         }
@@ -657,12 +606,12 @@ extern "C" {
             anim_delta = reinterpret_cast<isize>(cutscene) - cutscene->relocation_delta;
             cutscene->relocation_delta = anim_delta;
             if ((cutscene->flags & 8) != 0) {
-                NuGCutSceneFixPtrsNoAnims(cutscene);
+                NuGCutSceneFixPtrs(cutscene, 0, 0);
                 buf->addr += bytes;
                 return cutscene;
             }
         }
-        NuGCutSceneFixPtrsAnims(cutscene, anim_delta);
+        NuGCutSceneFixPtrs(cutscene, anim_delta, 0);
         if (cutscene->version > 1 && (cutscene->flags & 1) != 0 && flags == 0) {
             usize stream_buffer;
             if (cutscene->camera_system != NULL && cutscene->camera_system->animation != NULL) {
@@ -713,9 +662,9 @@ extern "C" {
         cutscene->string_delta = reinterpret_cast<isize>(cutscene) - cutscene->string_delta;
         cutscene->relocation_delta = anim_delta;
         if ((cutscene->flags & 8) == 0) {
-            NuGCutSceneFixPtrsAnims(cutscene, anim_delta);
+            NuGCutSceneFixPtrs(cutscene, anim_delta, 0);
         } else {
-            NuGCutSceneFixPtrsNoAnims(cutscene);
+            NuGCutSceneFixPtrs(cutscene, 0, 0);
         }
         NuGCutSceneRemapFocusIdToLocaterNum(cutscene, buffer);
         cutscene->string_delta = 0;
@@ -728,13 +677,25 @@ extern "C" {
         }
     }
 
-    void NuGCutSceneFixUp(NUGCUTSCENE_s *cutscene, NUGSCN *scene, i32 flags, i32 area) {
+    static i32 NuGCutLookupLocatorFn(char *name) {
+        if (locatorfns != NULL && locatorfns[0].name != NULL) {
+            for (i32 i = 0; locatorfns[i].name != NULL; ++i) {
+                if (NuStrICmp(name, locatorfns[i].name) == 0) {
+                    return i;
+                }
+            }
+        }
+        return -1;
+    }
+
+    void NuGCutSceneFixUp(NUGCUTSCENE_s *cutscene, NUGSCN *scene, void *trigger_names, i32 area) {
+        nuhspecial_s special;
         if (cutscene == NULL) {
             return;
         }
         if (cutscene->version > 1) {
             cutscene->scene = scene;
-            cutscene->extra_scene = reinterpret_cast<void *>(static_cast<usize>(flags));
+            cutscene->extra_scene = trigger_names;
         }
         NUGCUTRIGIDSYS_s *rigid_system = cutscene->rigid_system;
         if (rigid_system != NULL) {
@@ -742,7 +703,6 @@ extern "C" {
             if (scene != NULL) {
                 for (i32 i = 0; i < rigid_system->count; ++i) {
                     NUGCUTRIGID_s *rigid = &rigid_system->rigids[i];
-                    nuhspecial_s special __attribute__((aligned(16)));
                     if (NuSpecialFind(scene, &special, rigid->name, 1) != 0) {
                         rigid->flags |= 4;
                         rigid->scene = special.scene;
@@ -769,25 +729,15 @@ extern "C" {
             for (u32 i = 0; i < system->type_count; ++i) {
                 NUGCUTLOCATORTYPE_s *type = &system->types[i];
                 if ((type->flags & 1) != 0) {
-                    if (NuGCutDebFixUp_SearchAllPages == 0) {
-                        type->function_index =
-                            static_cast<u16>(LookupDebrisEffectPageOnly(type->name, static_cast<i8>(area)));
-                    } else {
+                    if (NuGCutDebFixUp_SearchAllPages != 0) {
                         type->function_index =
                             static_cast<u16>(LookupDebrisEffectPage(type->name, static_cast<i8>(area)));
+                    } else {
+                        type->function_index =
+                            static_cast<u16>(LookupDebrisEffectPageOnly(type->name, static_cast<i8>(area)));
                     }
                 } else if ((type->flags & 2) != 0) {
-                    i32 function_index = -1;
-                    if (locatorfns != NULL && locatorfns[0].name != NULL) {
-                        for (i32 j = 0; locatorfns[j].name != NULL; ++j) {
-                            if (NuStrICmp(type->name, locatorfns[j].name) != 0) {
-                                continue;
-                            }
-                            function_index = j;
-                            break;
-                        }
-                    }
-                    type->function_index = static_cast<u16>(function_index);
+                    type->function_index = static_cast<u16>(NuGCutLookupLocatorFn(type->name));
                 } else if ((type->flags & 0x10) != 0) {
                     if (LookupLocatorVfxFn != NULL) {
                         char *underscore = NuStrRChr(type->name, '_');
@@ -795,6 +745,8 @@ extern "C" {
                             *underscore = '\0';
                         }
                         type->function_index = static_cast<u16>(LookupLocatorVfxFn(type->name));
+                    } else {
+                        type->function_index = 0xffff;
                     }
                 } else if ((type->flags & 4) != 0) {
                     if (NuCutSceneSFXFixUp != NULL) {
@@ -808,9 +760,8 @@ extern "C" {
             }
         }
         NUGCUTTRIGGERSYS_s *trigger_system = cutscene->trigger_system;
-        if (trigger_system != NULL && flags != 0) {
-            const CutSceneTriggerNameTable *table =
-                reinterpret_cast<const CutSceneTriggerNameTable *>(static_cast<usize>(flags));
+        if (trigger_system != NULL && trigger_names != NULL) {
+            const CutSceneTriggerNameTable *table = static_cast<const CutSceneTriggerNameTable *>(trigger_names);
             for (i32 i = 0; i < trigger_system->event_count; ++i) {
                 // The &trigger_system->events[i]'s target index is the low 16 bits of field_00 (read back as i16
                 // elsewhere).
@@ -840,7 +791,7 @@ extern "C" {
             }
 
             // Retail realigns the frame (and esp,-16) and keeps this handle 16-byte aligned.
-            nuhspecial_s special __attribute__((aligned(16)));
+            nuhspecial_s special;
             if (NuSpecialFind(area, &special, rigid->name, 1) == 0) {
                 continue;
             }
@@ -913,18 +864,18 @@ extern "C" {
             } else {
                 if (rigid->special_object != NULL) {
                     inst_rigid->scene = scene;
-                    if (scene->display_list == NULL) {
+                    if (scene->display_list != NULL) {
+                        const usize offset = (reinterpret_cast<usize>(rigid->special_object) -
+                                              reinterpret_cast<usize>(rigid->scene->display_list->specials)) &
+                                             ~static_cast<usize>(0xf);
+                        inst_rigid->display_special = reinterpret_cast<u8 *>(scene->display_list->specials) + offset;
+                        inst_rigid->special = NULL;
+                    } else {
                         const usize offset = (reinterpret_cast<usize>(rigid->special_object) -
                                               reinterpret_cast<usize>(rigid->scene->specials)) &
                                              ~static_cast<usize>(3);
                         inst_rigid->special = reinterpret_cast<u8 *>(scene->specials) + offset;
                         inst_rigid->display_special = NULL;
-                    } else {
-                        const usize offset = (reinterpret_cast<usize>(rigid->special_object) -
-                                              reinterpret_cast<usize>(rigid->scene->display_list->specials)) &
-                                             ~static_cast<usize>(0xf);
-                        inst_rigid->special = NULL;
-                        inst_rigid->display_special = reinterpret_cast<u8 *>(scene->display_list->specials) + offset;
                     }
                     if ((rigid->flags & 2) != 0) {
                         inst_rigid->visible = rigid->flags & 1;
@@ -1029,8 +980,8 @@ extern "C" {
         instance->field_c8 = extra;
         if (cutscene->version > 1 && (cutscene->flags & 1) != 0) {
             instance->stream_buffer_1 = cutscene->stream_buffer_1;
-            instance->stream_buffer_0 = cutscene->stream_buffer_0;
             instance->pending_stream_buffer = cutscene->stream_buffer_1;
+            instance->stream_buffer_0 = cutscene->stream_buffer_0;
             instance->flags_8b &= ~0x10U;
         }
         const bool swap = cutscene->version > 1 && ((cutscene->flags & 9) != 0);
@@ -1082,18 +1033,18 @@ extern "C" {
         instance->rate = 1.0f;
 
         (*NuThreadDisableThreadSwap)();
-        if (flags != 0) {
-            instance->next = background_cutscene_instances;
-            if (background_cutscene_instances != NULL) {
-                background_cutscene_instances->previous = instance;
-            }
-            background_cutscene_instances = instance;
-        } else {
+        if (flags == 0) {
             instance->next = active_cutscene_instances;
             if (active_cutscene_instances != NULL) {
                 active_cutscene_instances->previous = instance;
             }
             active_cutscene_instances = instance;
+        } else {
+            instance->next = background_cutscene_instances;
+            if (background_cutscene_instances != NULL) {
+                background_cutscene_instances->previous = instance;
+            }
+            background_cutscene_instances = instance;
         }
         instance->allocation_size = static_cast<i32>(buf->addr - reinterpret_cast<usize>(instance));
         (*NuThreadEnableThreadSwap)();
@@ -1388,7 +1339,7 @@ extern "C" {
     }
 
     void instNuGCutSceneSetPos(instNUGCUTSCENE_s *instance, NUVEC *pos) {
-        instance->flags_88 |= 0x80;
+        instance->use_matrix = 1;
         NuMtxSetTranslation(&instance->matrix, pos);
         NUMTX *matrix = &instance->matrix;
         NUVEC *bounds = static_cast<NUVEC *>(instance->cutscene->bounds);
@@ -1459,7 +1410,7 @@ extern "C" {
     }
 
     void instNuGCutSceneRotateY(instNUGCUTSCENE_s *instance, NUANG angle) {
-        instance->flags_88 |= 0x80;
+        instance->use_matrix = 1;
         NuMtxRotateY(&instance->matrix, angle);
         NUMTX *matrix = &instance->matrix;
         NUVEC *bounds = static_cast<NUVEC *>(instance->cutscene->bounds);
@@ -1600,7 +1551,7 @@ extern "C" {
 }
 
 i32 instNuGCutSceneSwapBuffers(instNUGCUTSCENE_s *instance, i32 force) {
-    if ((static_cast<i8>(instance->flags_8c) >= 0) || force != 0) {
+    if (instance->flags_8c_high == 0 || force != 0) {
         if (instance->pending_stream_buffer == NULL) {
             u8 flags = instance->flags_8b;
             if ((flags & 0x10) != 0) {
@@ -1620,8 +1571,12 @@ i32 instNuGCutSceneSwapBuffers(instNUGCUTSCENE_s *instance, i32 force) {
 
 extern "C" {
     void instNuGCutSceneServiceLoad(void) {
-        if (cutscene_load_instance == NULL ||
-            *reinterpret_cast<NUGCUTSCENE_s *volatile *>(&cutscene_load_instance->cutscene) == NULL) {
+        VARIPTR buffer;
+        VARIPTR buffer_end;
+        if (cutscene_load_instance == NULL) {
+            return;
+        }
+        if (*reinterpret_cast<NUGCUTSCENE_s *volatile *>(&cutscene_load_instance->cutscene) == NULL) {
             return;
         }
 
@@ -1639,8 +1594,6 @@ extern "C" {
         *dot++ = static_cast<char>('0' + ones);
         NuStrCpy(dot, extension);
 
-        // Retail realigns the frame (and esp,-16) and keeps both buffer cursors in 16-byte aligned slots.
-        VARIPTR buffer __attribute__((aligned(16)));
         buffer.void_ptr = cutscene_load_instance->pending_stream_buffer;
         cutscene_load_instance->pending_stream_buffer = NULL;
         if (buffer.void_ptr == NULL) {
@@ -1648,7 +1601,6 @@ extern "C" {
         }
 
         cutscene_load_instance->stream_loading = 1;
-        VARIPTR buffer_end __attribute__((aligned(16)));
         buffer_end.addr = buffer.addr + cutscene_load_instance->cutscene->stream_buffer_size;
         NuGCutSceneLoad(path, &buffer, &buffer_end, 1);
         cutscene_load_instance->stream_loaded = 1;
@@ -1774,16 +1726,20 @@ extern "C" f32 *NuGCutLocatorCalcMtx(NUGCUTLOCATOR_s *locator, float frame, NUMT
 }
 
 static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
+    NUMTX look_at_matrix;
     NUMTX focus_matrix;
+    NUQUAT camera_rotation;
+    NUQUAT look_at_rotation;
+    NUQUAT blended_rotation;
     instNUGCUTSCENECAMERA_s *camera_instance = instance->camera_instance;
     NUGCUTCAMERASYS_s *system = instance->cutscene->camera_system;
     cutscenecam_focusDistance = 0.0f;
     cutscenecam_focalLength = 0.0f;
-    cutscenecam_usefocusloc = 0;
     cutscenecam_fstop = 0.0f;
+    cutscenecam_usefocusloc = 0;
 
-    u8 focus_index;
     u8 next_camera_index;
+    u8 focus_index;
     if ((instance->cutscene->version & 0xff) > 4 && system->focus_state_animation != NULL) {
         if (StateAnimEvaluate(system->focus_state_animation, &camera_instance->focus_state_index, &focus_index,
                               frame) != 0) {
@@ -1798,7 +1754,7 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
     if (system->state_animation != NULL) {
         if (StateAnimEvaluate(system->state_animation, &camera_instance->state_index, &next_camera_index, frame) != 0) {
             camera_instance->camera_index = static_cast<i8>(next_camera_index);
-            instance->flags_8d |= 0x10;
+            instance->camera_changed = 1;
             cutscenecamchange = 1;
         }
         const u8 state_index = camera_instance->state_index;
@@ -1817,7 +1773,7 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
         }
     }
 
-    while (camera_instance->target_count > camera_instance->next_target_index &&
+    while (camera_instance->next_target_index < camera_instance->target_count &&
            frame >= camera_instance->targets[camera_instance->next_target_index].start_frame) {
         const i8 mapped_camera =
             system->target_camera_map[camera_instance->targets[camera_instance->next_target_index].target_index];
@@ -1845,18 +1801,18 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
     CameraDOFHack = 2;
     instNUGCUTCAMSTATE_s *camera_state = &camera_instance->camera_states[camera_index];
     CutSceneCameraCTRL = 1;
-    if ((system->cameras[camera_index].flags & 1) == 0 ||
-        system->cameras[camera_index].animation_node >= NuAnimNumNodes(system->animation)) {
-        cutscenecammtx = system->cameras[camera_index].base_matrix;
+    NUGCUTCAMERA_s *camera = &system->cameras[camera_index];
+    if ((camera->flags & 1) == 0 || camera->animation_node >= NuAnimNumNodes(system->animation)) {
+        cutscenecammtx = camera->base_matrix;
     } else {
         if ((instance->cutscene->version & 0xff) > 4 && system->focus_animation != NULL &&
             *reinterpret_cast<u32 *>(system->focus_animation) - ANI3_MAGIC_VERSION_4 < 2) {
             f32 *values = NuAnimCurveExtractAllNodeCurves_3(
                 reinterpret_cast<ani3_animheader_s *>(system->focus_animation),
-                system->cameras[camera_index].animation_node, instance->render_frame, NULL);
+                camera->animation_node, instance->render_frame, NULL);
             cutscenecam_fstop = values[2];
             cutscenecam_focalLength = values[0] * 1.3f;
-            if ((system->cameras[camera_index].field_43 & 2) != 0) {
+            if ((camera->field_43 & 2) != 0) {
                 cutscenecam_focusDistance = values[1];
             } else {
                 if (system->focus_state_animation != NULL && camera_instance->focus_index >= 0) {
@@ -1868,7 +1824,7 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
                         if ((focus_locator->flags & 4) != 0) {
                             NuMtxPreTranslate(&focus_matrix, &focus_locator->pivot);
                         }
-                        if (static_cast<i8>(instance->flags_88) < 0) {
+                        if (instance->use_matrix) {
                             NuMtxMul(&focus_matrix, &focus_matrix, &instance->matrix);
                         }
                         NuMtxGetTranslation(&focus_matrix, &cutscenecam_focusloc);
@@ -1880,12 +1836,12 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
         const u32 animation_magic = *reinterpret_cast<u32 *>(system->animation);
         if (animation_magic - ANI3_MAGIC_VERSION_4 < 2) {
             NuAnimCurve2SetApplyToMatrix_3(reinterpret_cast<ani3_animheader_s *>(system->animation),
-                                           system->cameras[camera_index].animation_node, instance->render_frame,
+                                           camera->animation_node, instance->render_frame,
                                            &cutscenecammtx);
         }
     }
 
-    if (static_cast<i8>(instance->flags_88) < 0) {
+    if (instance->use_matrix) {
         NuMtxMul(&cutscenecammtx, &cutscenecammtx, &instance->matrix);
     }
     set_cutscenecammtx = 1;
@@ -1903,7 +1859,7 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
         }
 
         const NUVEC translation = *NUMTX_GET_ROW_VEC(&cutscenecammtx, 3);
-        NUMTX look_at_matrix = cutscenecammtx;
+        look_at_matrix = cutscenecammtx;
         NuMtxLookAtZ(&look_at_matrix, target->target);
 
         f32 blend = 1.0f;
@@ -1916,9 +1872,6 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
             blend = 1.0f - blend;
         }
 
-        NUQUAT look_at_rotation;
-        NUQUAT camera_rotation;
-        NUQUAT blended_rotation;
         NuMtxToQuat(&look_at_matrix, &look_at_rotation);
         NuMtxToQuat(&cutscenecammtx, &camera_rotation);
         NuQuatSlerp(&blended_rotation, &camera_rotation, &look_at_rotation, blend);
@@ -1943,7 +1896,10 @@ i32 NuGCutLocatorIsVisble_3(NUGCUTLOCATOR_s *locator, float frame, float *scale,
         *scale = values[6];
     }
     if (rate != NULL) {
-        *rate = reinterpret_cast<ani3_animheader_s *>(locator->animation)->curve_count < 9 ? 1.0f : values[8];
+        if (reinterpret_cast<ani3_animheader_s *>(locator->animation)->curve_count > 8)
+            *rate = values[8];
+        else
+            *rate = 1.0f;
     }
     return result;
 }
@@ -2186,8 +2142,7 @@ void NuGCutRigidCalcMtx(NUGCUTRIGID_s *rigid, float frame, numtx_s *mtx) {
         u8 flags = *animation->node_flags;
         nuanimtime_s time;
         NUVEC translation;
-        // The reference aligns its stack to 16 bytes and places this vector at esp+0x50.
-        NUVEC_ALIGNED16 scale;
+        NUVEC scale;
         NUANGVEC angles;
         NuAnimData2CalcTime(animation, frame, &time);
 
@@ -2261,12 +2216,12 @@ static void instNuGCutRigidSysEnd(instNUGCUTSCENE_s *instance, float frame) {
             continue;
         }
 
-        NUMTX_ALIGNED16 matrix;
-        NuGCutRigidCalcMtx(rigid, frame, &matrix);
-        if ((instance->flags_88 & 0x80) != 0) {
-            NuMtxMul(&matrix, &matrix, &instance->matrix);
+        NUMTXVU0 matrix;
+        NuGCutRigidCalcMtx(rigid, frame, &matrix.mtx);
+        if (instance->use_matrix) {
+            NuMtxMul(&matrix.mtx, &matrix.mtx, &instance->matrix);
         }
-        NuSpecialSetDrawMtx(inst_rigid, &matrix);
+        NuSpecialSetDrawMtx(inst_rigid, &matrix.mtx);
     }
 }
 
@@ -2291,7 +2246,7 @@ extern "C" void instNuGCutSceneJumpToEnd(instNUGCUTSCENE_s *instance) {
         }
     }
     if (instance->locator_instance != NULL) {
-        instNuGCutLocatorSysEnd(instance->locator_instance, cutscene->locator_system);
+        instNuGCutLocatorSysEnd(instance->locator_instance, cutscene->locator_system, instance->current_frame);
     }
     ForcePlayEndFrame = 0;
     instNuGCutSceneResetCamLock(instance);
@@ -2352,7 +2307,7 @@ void instNuGCutSceneEndFirstFrame(instNUGCUTSCENE_s *instance) {
         }
     }
     if (instance->locator_instance != NULL) {
-        instNuGCutLocatorSysEnd(instance->locator_instance, cutscene->locator_system);
+        instNuGCutLocatorSysEnd(instance->locator_instance, cutscene->locator_system, instance->current_frame);
     }
     instNuGCutSceneResetCamLock(instance);
 }
@@ -2415,7 +2370,7 @@ extern "C" void instNuGCutSceneEnd(instNUGCUTSCENE_s *instance) {
     }
 
     if (instance->locator_instance != NULL) {
-        instNuGCutLocatorSysEnd(instance->locator_instance, cutscene->locator_system);
+        instNuGCutLocatorSysEnd(instance->locator_instance, cutscene->locator_system, instance->current_frame);
     }
     ForcePlayEndFrame = 0;
     instNuGCutSceneResetCamLock(instance);
@@ -2477,7 +2432,7 @@ extern "C" void instNuGCutSceneJumpToLastFrame(instNUGCUTSCENE_s *instance) {
         }
     }
     if (instance->locator_instance != NULL) {
-        instNuGCutLocatorSysEnd(instance->locator_instance, cutscene->locator_system);
+        instNuGCutLocatorSysEnd(instance->locator_instance, cutscene->locator_system, instance->current_frame);
     }
     ForcePlayEndFrame = 0;
     instNuGCutSceneResetCamLock(instance);
@@ -2516,11 +2471,11 @@ i32 instNuGCutGetNextRigidInfo(instNUGCUTSCENE_s *instance, float frame, i32 ind
 }
 
 i32 GetIntCurveVal(ani3_animheader_s *animation, f32 *values, i32 curve) {
-    if (animation->curve_types[curve] == 10) {
-        return reinterpret_cast<i32 *>(values)[curve];
+    if (animation->curve_types[curve] != 10) {
+        const f32 value = values[curve];
+        return static_cast<i32>(value < 0.0f ? value - 0.5f : value + 0.5f);
     }
-    const f32 value = values[curve];
-    return static_cast<i32>(value < 0.0f ? value - 0.5f : value + 0.5f);
+    return reinterpret_cast<i32 *>(values)[curve];
 }
 
 void NuGCutCharAnimProcess_3(NUGCUTCHAR_s *character, f32 frame, NUMTX *matrix, i32 *visible, u32 *animation_index,
@@ -2733,13 +2688,14 @@ extern "C" {
 
 }
 
-static void instNuGCutLookAtLocatorUpdate(i32 *effect_handle, NUGCUTLOCATOR_s *locator, f32 frame,
-                                          NUMTX *parent_mtx, instNUGCUTSCENE_s *instance) {
+static void instNuGCutLookAtLocatorUpdate(NUGCUTLOCATORSYS_s *system, instNUGCUTLOCATOR_s *inst_locator,
+                                          NUGCUTLOCATOR_s *locator, f32 frame, NUMTX *parent_mtx,
+                                          instNUGCUTSCENE_s *instance) {
     if (*reinterpret_cast<u32 *>(locator->animation) - 0x414e4934U > 1) {
         return;
     }
     // The locator's instance slot holds the look-at record pointer.
-    GCutLookAtState *state = reinterpret_cast<GCutLookAtState *>(static_cast<uintptr_t>(*effect_handle));
+    GCutLookAtState *state = reinterpret_cast<GCutLookAtState *>(static_cast<uintptr_t>(inst_locator->effect_handle));
     instGetLookAtLocatorInfo(instance, reinterpret_cast<instNUGCUTLOOKAT_s *>(state));
     if (state->character_index == 0 || state->scene == NULL) {
         return;
@@ -2784,7 +2740,7 @@ static void instNuGCutLookAtLocatorUpdate(i32 *effect_handle, NUGCUTLOCATOR_s *l
             if (visible == 0) {
                 return;
             }
-            NUMTX joints[256] __attribute__((aligned(32)));
+            NUMTX joints[256];
             NuHGobjEvalAnim2(reinterpret_cast<nuhgobj_s *>(scene),
                              reinterpret_cast<ani3_animheader_s *>(character->face_animation),
                              inst_character->animation_frame_a, 0, NULL, joints);
@@ -2830,15 +2786,15 @@ static void instNuGCutLookAtLocatorUpdate(i32 *effect_handle, NUGCUTLOCATOR_s *l
     if (state->texture_animation_index == 0) {
         return;
     }
-    if (blink == 0) {
-        state->lid_frame -= instance->elapsed * 10.0f;
-        if (state->lid_frame < 0.0f) {
-            state->lid_frame = 0.0f;
-        }
-    } else {
+    if (blink != 0) {
         state->lid_frame += instance->elapsed * 30.0f;
         if (state->lid_frame > 3.0f) {
             state->lid_frame = 3.0f;
+        }
+    } else {
+        state->lid_frame -= instance->elapsed * 10.0f;
+        if (state->lid_frame < 0.0f) {
+            state->lid_frame = 0.0f;
         }
     }
     i32 lid = static_cast<i32>(state->lid_frame + 0.5f);
@@ -2923,12 +2879,12 @@ extern "C" {
                 }
                 return;
             }
-            if ((locator->flags & 0x20) != 0) {
+            if ((locator->flags & 0x20) == 0) {
+                inst_locator->effect_handle = 0;
+            } else {
                 if (inst_locator->effect_handle >= 0) {
                     DebFreeInstantly(&inst_locator->effect_handle);
                 }
-            } else {
-                inst_locator->effect_handle = 0;
             }
             inst_locator->field_00 = 0;
             return;
@@ -2948,7 +2904,7 @@ extern "C" {
                     NuCutSceneSFXUpdate(system, inst_locator, locator, frame, parent_mtx, paused);
                 }
             } else if ((type_flags & 8) != 0 && paused == 0) {
-                instNuGCutLookAtLocatorUpdate(&inst_locator->effect_handle, locator, frame, parent_mtx, instance);
+                instNuGCutLookAtLocatorUpdate(system, inst_locator, locator, frame, parent_mtx, instance);
             }
         } else {
             if (paused != 0) {
@@ -2969,26 +2925,25 @@ extern "C" {
                 }
                 inst_locator->effect_handle = -1;
             } else {
-                // Retail realigns the frame and copies the locator matrix into the VFX matrix with movaps.
-                VuMtx vfx_matrix __attribute__((aligned(16)));
-                NUMTX locator_mtx __attribute__((aligned(16)));
-                NuGCutLocatorCalcMtx(locator, frame, &locator_mtx, &time);
+                // Both matrices are VU0 quadword operands; the copy moves whole rows.
+                NUMTXVU0 vfx_matrix;
+                NUMTXVU0 locator_mtx;
+                NuGCutLocatorCalcMtx(locator, frame, &locator_mtx.mtx, &time);
                 if ((locator->flags & 4) != 0) {
-                    NuMtxPreTranslate(&locator_mtx, &locator->pivot);
+                    NuMtxPreTranslate(&locator_mtx.mtx, &locator->pivot);
                 }
                 if (parent_mtx != NULL) {
-                    NuMtxMul(&locator_mtx, &locator_mtx, parent_mtx);
+                    NuMtxMul(&locator_mtx.mtx, &locator_mtx.mtx, parent_mtx);
                 }
-                const LocatorMtxRow *rows = reinterpret_cast<const LocatorMtxRow *>(&locator_mtx);
-                LocatorMtxRow *vfx_rows = reinterpret_cast<LocatorMtxRow *>(&vfx_matrix.matrix);
-                vfx_rows[0] = rows[0];
-                vfx_rows[1] = rows[1];
-                vfx_rows[2] = rows[2];
-                vfx_rows[3] = rows[3];
+                vfx_matrix.rows[0] = locator_mtx.rows[0];
+                vfx_matrix.rows[1] = locator_mtx.rows[1];
+                vfx_matrix.rows[2] = locator_mtx.rows[2];
+                vfx_matrix.rows[3] = locator_mtx.rows[3];
                 if (inst_locator->effect_handle >= 0 && UpdateLocatorVfxFn != NULL) {
-                    UpdateLocatorVfxFn(inst_locator->effect_handle, &vfx_matrix);
+                    UpdateLocatorVfxFn(inst_locator->effect_handle, reinterpret_cast<VuMtx *>(&vfx_matrix));
                 } else {
-                    inst_locator->effect_handle = TriggerLocatorVfxFn(effect_index, &vfx_matrix);
+                    inst_locator->effect_handle =
+                        TriggerLocatorVfxFn(effect_index, reinterpret_cast<VuMtx *>(&vfx_matrix));
                 }
             }
         }
@@ -3004,13 +2959,13 @@ static void instNuGCutRigidSysRender(instNUGCUTSCENE_s *instance, float frame, i
 
     for (i32 i = 0; i < system->count; ++i) {
         NUGCUTRIGID_s *rigid = &system->rigids[i];
-        instNUGCUTRIGID_s *inst_rigid = &rigid_instance->rigids[i];
         if ((rigid->flags & 2) == 0) {
             continue;
         }
         if ((rigid->flags & 4) == 0) {
             continue;
         }
+        instNUGCUTRIGID_s *inst_rigid = &rigid_instance->rigids[i];
         if (rigid->state_animation != NULL &&
             StateAnimEvaluate(rigid->state_animation, &inst_rigid->state_index, &visible, frame) != 0) {
             if (visible != 0) {
@@ -3023,21 +2978,21 @@ static void instNuGCutRigidSysRender(instNUGCUTSCENE_s *instance, float frame, i
             continue;
         }
 
-        NUMTX_ALIGNED16 matrix;
-        NuGCutRigidCalcMtx(rigid, frame, &matrix);
-        if ((instance->flags_88 & 0x80) != 0) {
-            NuMtxMul(&matrix, &matrix, &instance->matrix);
+        NUMTXVU0 matrix;
+        NuGCutRigidCalcMtx(rigid, frame, &matrix.mtx);
+        if (instance->use_matrix) {
+            NuMtxMul(&matrix.mtx, &matrix.mtx, &instance->matrix);
         }
         if (instance->alpha == 1.0f) {
-            NuSpecialDrawAt(inst_rigid, &matrix);
+            NuSpecialDrawAt(inst_rigid, &matrix.mtx);
         } else {
-            NuSpecialDrawAtAlpha(inst_rigid, &matrix, instance->alpha);
+            NuSpecialDrawAtAlpha(inst_rigid, &matrix.mtx, instance->alpha);
         }
         if (NuCutSceneRigidPostRender != NULL && ((rigid->flags & 0x18) != 0)) {
-            NuCutSceneRigidPostRender(rigid, inst_rigid, &matrix);
+            NuCutSceneRigidPostRender(rigid, inst_rigid, &matrix.mtx);
         }
         if (NuCutSceneRigidCollisionCheck != NULL) {
-            NuCutSceneRigidCollisionCheck(rigid, &matrix);
+            NuCutSceneRigidCollisionCheck(rigid, &matrix.mtx);
         }
         if (rigid->locator_index != 0xff) {
             instNUGCUTLOCATORSYS_s *locator_instance = instance->locator_instance;
@@ -3045,7 +3000,7 @@ static void instNuGCutRigidSysRender(instNUGCUTSCENE_s *instance, float frame, i
             for (i32 locator_offset = 0; locator_offset < rigid->locator_count; ++locator_offset) {
                 i32 locator_index = rigid->locator_index + locator_offset;
                 instNuGCutLocatorUpdate(instance, locator_system, &locator_instance->locators[locator_index],
-                                        &locator_system->locators[locator_index], frame, &matrix, paused);
+                                        &locator_system->locators[locator_index], frame, &matrix.mtx, paused);
             }
         }
     }
@@ -3080,12 +3035,12 @@ static void instNuGCutRigidSysUpdate(instNUGCUTSCENE_s *instance, float frame, i
             continue;
         }
 
-        NUMTX_ALIGNED16 matrix;
-        NuGCutRigidCalcMtx(rigid, frame, &matrix);
-        if ((instance->flags_88 & 0x80) != 0) {
-            NuMtxMul(&matrix, &matrix, &instance->matrix);
+        NUMTXVU0 matrix;
+        NuGCutRigidCalcMtx(rigid, frame, &matrix.mtx);
+        if (instance->use_matrix) {
+            NuMtxMul(&matrix.mtx, &matrix.mtx, &instance->matrix);
         }
-        NuSpecialSetDrawMtx(inst_rigid, &matrix);
+        NuSpecialSetDrawMtx(inst_rigid, &matrix.mtx);
 
         if (NuSpecialGetVisibilityFn(inst_rigid) != 0 && rigid->locator_index != 0xff) {
             NUGCUTLOCATORSYS_s *locator_system = cutscene->locator_system;
@@ -3093,7 +3048,7 @@ static void instNuGCutRigidSysUpdate(instNUGCUTSCENE_s *instance, float frame, i
             for (i32 locator_offset = 0; locator_offset < rigid->locator_count; ++locator_offset) {
                 i32 locator_index = rigid->locator_index + locator_offset;
                 instNuGCutLocatorUpdate(instance, locator_system, &locator_instance->locators[locator_index],
-                                        &locator_system->locators[locator_index], frame, &matrix, paused);
+                                        &locator_system->locators[locator_index], frame, &matrix.mtx, paused);
             }
         }
     }
@@ -3253,7 +3208,43 @@ static void instNuGCutSceneUpdate(instNUGCUTSCENE_s *instance, int paused, int s
             } else {
                 const f32 end_frame = cutscene->duration - 1.0f;
                 if (instance->current_frame >= end_frame) {
-                    if (!(instance->cutscene->version > 1 && (instance->cutscene->flags & 1) != 0)) {
+                    if (instance->cutscene->version > 1 && (instance->cutscene->flags & 1) != 0) {
+                        const u8 last_stream = instNuGCutSceneLastStream(instance);
+                        if (instance->stream_index >= last_stream) {
+                            if ((instance->flags_8c & 0x40) != 0) {
+                                instance->current_frame = end_frame;
+                                instance->flags_89 |= 0x10;
+                            } else {
+                                instNuGCutSceneEnd(instance);
+                                instance->accumulated_stream_duration = 0.0f;
+                            }
+                        } else {
+                            if ((instance->flags_8b & 8) != 0) {
+                                f32 overflow = instance->current_frame - (instance->cutscene->duration - 1.0f);
+                                if (overflow > instance->cutscene->duration) {
+                                    overflow = 0.0f;
+                                }
+                                instance->accumulated_stream_duration += instance->cutscene->duration;
+                                ++instance->stream_index;
+                                if (instNuGCutSceneSwapBuffers(instance, 0) == 0) {
+                                    --instance->stream_index;
+                                    instance->current_frame = instance->cutscene->duration - 1.0f;
+                                } else {
+                                    if (NumCommonStreamingBuffers > 1) {
+                                        NewCopyAnims(instance);
+                                    } else {
+                                        copyAnims(instance->cutscene, instNuGCutSceneCurrentStreamBuffer(instance));
+                                    }
+                                    instance->flags_8b &= ~8U;
+                                    instNuGCutSceneStart(instance);
+                                    instance->current_frame += overflow;
+                                    instance->flags_88 |= 1;
+                                }
+                            } else {
+                                instance->current_frame = instance->cutscene->duration - 1.0f;
+                            }
+                        }
+                    } else {
                         if ((instance->flags_88 & 0x10) != 0) {
                             instance->current_frame -= end_frame;
                             instance->current_frame = end_frame - instance->current_frame;
@@ -3302,40 +3293,6 @@ static void instNuGCutSceneUpdate(instNUGCUTSCENE_s *instance, int paused, int s
                                 instance->current_frame += overflow;
                                 instance->flags_88 |= 1;
                             }
-                        }
-                    } else {
-                        const u8 last_stream = instNuGCutSceneLastStream(instance);
-                        if (instance->stream_index < last_stream) {
-                            if ((instance->flags_8b & 8) != 0) {
-                                f32 overflow = instance->current_frame - (instance->cutscene->duration - 1.0f);
-                                if (overflow > instance->cutscene->duration) {
-                                    overflow = 0.0f;
-                                }
-                                instance->accumulated_stream_duration += instance->cutscene->duration;
-                                ++instance->stream_index;
-                                if (instNuGCutSceneSwapBuffers(instance, 0) == 0) {
-                                    --instance->stream_index;
-                                    instance->current_frame = instance->cutscene->duration - 1.0f;
-                                } else {
-                                    if (NumCommonStreamingBuffers > 1) {
-                                        NewCopyAnims(instance);
-                                    } else {
-                                        copyAnims(instance->cutscene, instNuGCutSceneCurrentStreamBuffer(instance));
-                                    }
-                                    instance->flags_8b &= ~8U;
-                                    instNuGCutSceneStart(instance);
-                                    instance->current_frame += overflow;
-                                    instance->flags_88 |= 1;
-                                }
-                            } else {
-                                instance->current_frame = instance->cutscene->duration - 1.0f;
-                            }
-                        } else if ((instance->flags_8c & 0x40) != 0) {
-                            instance->current_frame = end_frame;
-                            instance->flags_89 |= 0x10;
-                        } else {
-                            instNuGCutSceneEnd(instance);
-                            instance->accumulated_stream_duration = 0.0f;
                         }
                     }
                 }
@@ -3442,7 +3399,7 @@ extern "C" void NuGCutSceneSysRender(i32 paused) {
                 for (u32 i = 0; i < system->locator_count; ++i) {
                     NUGCUTLOCATOR_s *locator = &system->locators[i];
                     if ((locator->flags & 3) == 0) {
-                        if (static_cast<i8>(instance->flags_88) < 0) {
+                        if (instance->use_matrix) {
                             instNuGCutLocatorUpdate(instance, system, &locator_instance->locators[i], locator, frame,
                                                     &instance->matrix, paused);
                         } else {
@@ -3487,7 +3444,7 @@ extern "C" void NuGCutSceneSysRender(i32 paused) {
                 for (u32 i = 0; i < system->locator_count; ++i) {
                     NUGCUTLOCATOR_s *locator = &system->locators[i];
                     if ((locator->flags & 3) == 0) {
-                        if (static_cast<i8>(instance->flags_88) < 0) {
+                        if (instance->use_matrix) {
                             instNuGCutLocatorUpdate(instance, system, &locator_instance->locators[i], locator, frame,
                                                     &instance->matrix, paused);
                         } else {
@@ -3622,6 +3579,8 @@ extern "C" {
 
 }
 
+// Unset sub-arrays are cleared through the address view, so the NULL store
+// survives in retail even though the field already reads NULL.
 NUGCUTSCENE_s *RelocateCutScene(NUGCUTSCENE_s *source, variptr_u *buffer) {
     buffer->addr = ALIGN(buffer->addr, 4);
     NUGCUTSCENE_s *cutscene = reinterpret_cast<NUGCUTSCENE_s *>(buffer->void_ptr);
@@ -3667,7 +3626,7 @@ NUGCUTSCENE_s *RelocateCutScene(NUGCUTSCENE_s *source, variptr_u *buffer) {
                 system->locators =
                     reinterpret_cast<NUGCUTLOCATOR_s *>(reinterpret_cast<isize>(system->locators) + data_delta);
             } else {
-                NUGCUT_WORD(system->locators) = 0;
+                reinterpret_cast<VARIPTR *>(&system->locators)->addr = 0;
             }
             if (system->locators != NULL) {
                 for (i32 i = 0; i < system->locator_count; ++i) {
@@ -3682,7 +3641,7 @@ NUGCUTSCENE_s *RelocateCutScene(NUGCUTSCENE_s *source, variptr_u *buffer) {
                 system->types =
                     reinterpret_cast<NUGCUTLOCATORTYPE_s *>(reinterpret_cast<isize>(system->types) + data_delta);
             } else {
-                NUGCUT_WORD(system->types) = 0;
+                reinterpret_cast<VARIPTR *>(&system->types)->addr = 0;
             }
             if (system->types != NULL) {
                 for (i32 i = 0; i < system->type_count; ++i) {
@@ -3703,7 +3662,7 @@ NUGCUTSCENE_s *RelocateCutScene(NUGCUTSCENE_s *source, variptr_u *buffer) {
                 system->rigids =
                     reinterpret_cast<NUGCUTRIGID_s *>(reinterpret_cast<isize>(system->rigids) + data_delta);
             } else {
-                NUGCUT_WORD(system->rigids) = 0;
+                reinterpret_cast<VARIPTR *>(&system->rigids)->addr = 0;
             }
             if (system->rigids != NULL) {
                 for (i32 i = 0; i < system->count; ++i) {
@@ -3729,7 +3688,7 @@ NUGCUTSCENE_s *RelocateCutScene(NUGCUTSCENE_s *source, variptr_u *buffer) {
                 system->characters =
                     reinterpret_cast<NUGCUTCHAR_s *>(reinterpret_cast<isize>(system->characters) + data_delta);
             } else {
-                NUGCUT_WORD(system->characters) = 0;
+                reinterpret_cast<VARIPTR *>(&system->characters)->addr = 0;
             }
             if (system->characters != NULL) {
                 for (i32 i = 0; i < system->character_count; ++i) {
@@ -3758,7 +3717,7 @@ NUGCUTSCENE_s *RelocateCutScene(NUGCUTSCENE_s *source, variptr_u *buffer) {
                     animations = reinterpret_cast<NUGCUTCHARANIM_s *>(reinterpret_cast<isize>(animations) + data_delta);
                     cutscene->character_animations = animations;
                 } else {
-                    NUGCUT_WORD(cutscene->character_animations) = 0;
+                    cutscene->character_animations = NULL;
                 }
                 if (system->characters != NULL && animations != NULL) {
                     for (i32 i = 0; i < system->character_count; ++i) {
@@ -3781,7 +3740,7 @@ NUGCUTSCENE_s *RelocateCutScene(NUGCUTSCENE_s *source, variptr_u *buffer) {
                 system->events =
                     reinterpret_cast<NUGCUTTRIGGEREVENT_s *>(reinterpret_cast<isize>(system->events) + data_delta);
             } else {
-                NUGCUT_WORD(system->events) = 0;
+                reinterpret_cast<VARIPTR *>(&system->events)->addr = 0;
             }
             if (system->events != NULL) {
                 auto system_event_count = system->event_count;
@@ -3835,7 +3794,7 @@ extern "C" {
             instNuGCutSceneDestroy(DefragGetInstFn(entry->handle));
         }
 
-        VARIPTR cursor __attribute__((aligned(16)));
+        VARIPTR cursor;
         cursor.void_ptr = DefragCutSceneBaseMem;
         for (CutSceneCleanUpEntry *first = NULL; DefragCutSceneListBase < end;) {
             u32 lowest = 0xffffffffu;

@@ -20,9 +20,11 @@
 
 #include "legoapi/world/level.h"
 #include "legoapi/world/world.h"
+#include "nu2api/numath/nuvu0.h"
 
 struct LEDGEPROGRESS {
-    i32 state[8];
+    u32 active[4];
+    u32 visible[4];
 };
 
 struct LEDGEPIECE {
@@ -50,11 +52,11 @@ static LEDGE *Ledge_AttachPoint(WORLDINFO_s *world, NUVEC *position, NUVEC *boun
 static inline void Ledge_TryAttach(WORLDINFO_s *world, GameObject_s *object) {
     if (object->character_context != 0x43) {
         if (object->character_context != -1) {
-            if (object->character_context != 0 || !(object->context_animation_timer >= 0.1f))
+            if (object->character_context != 0 || object->context_animation_timer < 0.1f)
                 return;
         }
     }
-    if (!(!object->apiobj.player_controlled && !(object->field_0xf01 & 0x80))) {
+    if (!(!object->apiobj.player_controlled && !object->ai_can_use_ledges)) {
         f32 radius = 3.0f * object->apiobj.field_0x1dc;
         NUVEC minimum = {object->apiobj.collision_position.x - radius, object->apiobj.collision_position.y,
                          object->apiobj.collision_position.z - radius};
@@ -123,7 +125,7 @@ static char *Ledge_GetGizmoName(GIZMO *gizmo) {
 }
 
 static i32 Ledge_GetOutput(GIZMO *gizmo, i32, i32) {
-    return (static_cast<LEDGE *>(gizmo->object)->state_flags & 3) == 3;
+    return static_cast<LEDGE *>(gizmo->object)->active && static_cast<LEDGE *>(gizmo->object)->visible;
 }
 
 static char *Ledge_GetOutputName(GIZMO *gizmo, i32 output_index) {
@@ -154,33 +156,33 @@ static void Ledges_Reset(void *world_info, void *, void *progress_data) {
         }
         ledge->bounds_min.x = ledge->bounds_min.y = ledge->bounds_min.z = 999.0f;
         ledge->bounds_max.x = ledge->bounds_max.y = ledge->bounds_max.z = -999.0f;
-        NUVEC_ALIGNED16 point;
-        NuVecRotateY(&point, &LedgePiece[ledge->type_index].start, ledge->y_rotation);
-        if (point.x < ledge->bounds_min.x)
-            ledge->bounds_min.x = point.x;
-        if (point.x > ledge->bounds_max.x)
-            ledge->bounds_max.x = point.x;
-        if (point.y < ledge->bounds_min.y)
-            ledge->bounds_min.y = point.y;
-        if (point.y > ledge->bounds_max.y)
-            ledge->bounds_max.y = point.y;
-        if (point.z < ledge->bounds_min.z)
-            ledge->bounds_min.z = point.z;
-        if (point.z > ledge->bounds_max.z)
-            ledge->bounds_max.z = point.z;
-        NuVecRotateY(&point, &LedgePiece[ledge->type_index].end, ledge->y_rotation);
-        if (point.x < ledge->bounds_min.x)
-            ledge->bounds_min.x = point.x;
-        if (point.x > ledge->bounds_max.x)
-            ledge->bounds_max.x = point.x;
-        if (point.y < ledge->bounds_min.y)
-            ledge->bounds_min.y = point.y;
-        if (point.y > ledge->bounds_max.y)
-            ledge->bounds_max.y = point.y;
-        if (point.z < ledge->bounds_min.z)
-            ledge->bounds_min.z = point.z;
-        if (point.z > ledge->bounds_max.z)
-            ledge->bounds_max.z = point.z;
+        NUVECVU0 point;
+        NuVecRotateY(&point.vec, &LedgePiece[ledge->type_index].start, ledge->y_rotation);
+        if (point.vec.x < ledge->bounds_min.x)
+            ledge->bounds_min.x = point.vec.x;
+        if (point.vec.x > ledge->bounds_max.x)
+            ledge->bounds_max.x = point.vec.x;
+        if (point.vec.y < ledge->bounds_min.y)
+            ledge->bounds_min.y = point.vec.y;
+        if (point.vec.y > ledge->bounds_max.y)
+            ledge->bounds_max.y = point.vec.y;
+        if (point.vec.z < ledge->bounds_min.z)
+            ledge->bounds_min.z = point.vec.z;
+        if (point.vec.z > ledge->bounds_max.z)
+            ledge->bounds_max.z = point.vec.z;
+        NuVecRotateY(&point.vec, &LedgePiece[ledge->type_index].end, ledge->y_rotation);
+        if (point.vec.x < ledge->bounds_min.x)
+            ledge->bounds_min.x = point.vec.x;
+        if (point.vec.x > ledge->bounds_max.x)
+            ledge->bounds_max.x = point.vec.x;
+        if (point.vec.y < ledge->bounds_min.y)
+            ledge->bounds_min.y = point.vec.y;
+        if (point.vec.y > ledge->bounds_max.y)
+            ledge->bounds_max.y = point.vec.y;
+        if (point.vec.z < ledge->bounds_min.z)
+            ledge->bounds_min.z = point.vec.z;
+        if (point.vec.z > ledge->bounds_max.z)
+            ledge->bounds_max.z = point.vec.z;
         ledge->bounds_min.x -= 0.05f;
         ledge->bounds_min.y -= 0.05f;
         ledge->bounds_min.z -= 0.05f;
@@ -193,8 +195,8 @@ static void Ledges_Reset(void *world_info, void *, void *progress_data) {
         ledge->visible = 1;
         if (i < 128 && progress != NULL) {
             u32 mask = 1u << (i & 31);
-            ledge->visible = (progress->state[4 + (i >> 5)] & mask) != 0;
-            ledge->active = (progress->state[i >> 5] & mask) != 0;
+            ledge->visible = (progress->visible[i >> 5] & mask) != 0;
+            ledge->active = (progress->active[i >> 5] & mask) != 0;
         }
     }
 }
@@ -205,9 +207,7 @@ static void Ledges_ClearProgress(void *, void *progress_data) {
         return;
     }
 
-    for (i32 i = 0; i < 8; i++) {
-        progress->state[i] = -1;
-    }
+    memset(progress, 0xff, sizeof(LEDGEPROGRESS));
 }
 
 static void *Ledges_AllocateProgressData(VARIPTR *buffer, VARIPTR *end) {
@@ -216,18 +216,15 @@ static void *Ledges_AllocateProgressData(VARIPTR *buffer, VARIPTR *end) {
 
 static void Ledges_Draw(void *world_info, void *, float) {
     WORLDINFO *world = static_cast<WORLDINFO *>(world_info);
-    LEDGE *ledge = static_cast<LEDGE *>(world->ledges);
-    // Retail realigns the stack and places this matrix at the aligned ESP+0x20.
-    NUMTX matrix __attribute__((aligned(16)));
-    if (ledge == NULL)
+    NUMTXVU0 matrix;
+    if (world->ledges == NULL)
         return;
-    i32 count = world->ledge_count;
-    for (i32 i = 0; i < count; ++i, ++ledge) {
-        if ((ledge->state_flags & 2) != 0 && world->lev_objs[LedgePiece[ledge->type_index].field_0x0].active != 0) {
-            NuMtxSetRotationY(&matrix, ledge->y_rotation);
-            NuMtxTranslate(&matrix, &ledge->position);
-            NuSpecialDrawAt(&world->lev_objs[LedgePiece[ledge->type_index].field_0x0].special, &matrix);
-            count = world->ledge_count;
+    for (i32 i = 0; i < world->ledge_count; ++i) {
+        LEDGE *ledge = &static_cast<LEDGE *>(world->ledges)[i];
+        if (ledge->visible && world->lev_objs[LedgePiece[ledge->type_index].field_0x0].active != 0) {
+            NuMtxSetRotationY(&matrix.mtx, ledge->y_rotation);
+            NuMtxTranslate(&matrix.mtx, &ledge->position);
+            NuSpecialDrawAt(&world->lev_objs[LedgePiece[ledge->type_index].field_0x0].special, &matrix.mtx);
         }
     }
 }
@@ -375,23 +372,21 @@ static i32 Ledges_Load(void *world_info, void *) {
 }
 
 static void Ledges_StoreProgress(void *world_info, void *, void *progress_data) {
+    WORLDINFO *world = static_cast<WORLDINFO *>(world_info);
     LEDGEPROGRESS *progress = static_cast<LEDGEPROGRESS *>(progress_data);
     if (progress == NULL)
         return;
-    for (i32 i = 0; i < 8; ++i)
-        progress->state[i] = -1;
-    WORLDINFO *world = static_cast<WORLDINFO *>(world_info);
+    Ledges_ClearProgress(NULL, progress);
     if (world == NULL || world->ledges == NULL)
         return;
     LEDGE *ledge = static_cast<LEDGE *>(world->ledges);
-    auto world_ledge_count = world->ledge_count;
-    for (i32 i = 0; i < world_ledge_count && i != 128; ++i, ++ledge) {
+    for (i32 i = 0; i < world->ledge_count && i != 128; ++i, ++ledge) {
         const i32 word = i >> 5;
         const u32 mask = 1u << (i & 31);
-        if (!(ledge->state_flags & 2))
-            progress->state[4 + word] &= ~mask;
-        if (!(ledge->state_flags & 1))
-            progress->state[word] &= ~mask;
+        if (!ledge->visible)
+            progress->visible[word] &= ~mask;
+        if (!ledge->active)
+            progress->active[word] &= ~mask;
     }
 }
 
@@ -401,7 +396,7 @@ LEDGE *Ledge_FindNearest(WORLDINFO_s *world, NUVEC *position, GameObject_s *obje
     LEDGE *ledge = static_cast<LEDGE *>(world->ledges);
     for (i32 i = 0; i < world->ledge_count; ++i, ++ledge) {
         if (object != NULL) {
-            if ((ledge->state_flags & 3) != 3)
+            if (!ledge->active || !ledge->visible)
                 continue;
             if ((ledge->flags & 1) && ShadowMode == 0)
                 continue;
@@ -482,7 +477,15 @@ void Ledge_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
     u16 angle = object->apiobj.movement_facing_angle + 0x4000;
     f32 push = PushingTowardsAngle(input, angle);
     f32 speed;
-    if (!(push > NuTrigTable[0x3555])) {
+    if (push > NuTrigTable[0x3555]) {
+        if (object->apiobj.character_model->model_data_b[0x9f] != NULL) {
+            object->context_animation = 0x9f;
+            speed = AnimSpeed(object->apiobj.character_model, 0x9f);
+            if (speed == 0.0f)
+                return;
+        } else
+            speed = 0.5f;
+    } else {
         if (push < -NuTrigTable[0x3555]) {
             if (object->apiobj.character_model->model_data_b[0x9e] != NULL) {
                 object->context_animation = 0x9e;
@@ -495,14 +498,6 @@ void Ledge_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
             object->context_animation = 0x9d;
             return;
         }
-    } else {
-        if (object->apiobj.character_model->model_data_b[0x9f] != NULL) {
-            object->context_animation = 0x9f;
-            speed = AnimSpeed(object->apiobj.character_model, 0x9f);
-            if (speed == 0.0f)
-                return;
-        } else
-            speed = 0.5f;
     }
     NUVEC previous = object->external_force;
     f32 radius = object->apiobj.field_0x1dc;

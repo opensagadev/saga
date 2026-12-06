@@ -12,10 +12,7 @@
 #include "nu2api/nucore/nuthread.h"
 
 namespace NuInputDevicePS {
-    bool m_gamepadConnected;
-
-    u32 m_deviceButtons;
-    u32 m_padButtons;
+    bool m_classInitCalled;
 
     NuCriticalSection m_touchEventQueueCriticalSection(NULL);
     struct TouchEvent {
@@ -25,16 +22,22 @@ namespace NuInputDevicePS {
         f32 x;
         f32 y;
     };
-    TouchEvent m_touchEventQueue[256];
     i32 m_touchEventQueueSize;
-    bool m_classInitCalled;
+    TouchEvent m_touchEventQueue[256];
+
+    f32 m_acceleration[3];
+    f32 m_sensorRoll;
+    f32 m_sensorPitch;
+    i32 m_buttonCount;
+    f32 m_gamePadAxis[8];
+
+    u32 m_padButtons;
+    u32 m_deviceButtons;
+    bool m_gamepadConnected;
+
     NuInputTouchData m_touchDataR;
     NuInputTouchData m_touchDataW;
     bool m_touchActive[10];
-    f32 m_gamePadAxis[8];
-    f32 m_acceleration[3];
-    f32 m_sensorPitch;
-    f32 m_sensorRoll;
 
     u32 ClassInitPS(void) {
         memset(&m_touchDataR, 0, sizeof(m_touchDataR));

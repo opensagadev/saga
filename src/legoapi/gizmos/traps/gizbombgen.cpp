@@ -18,6 +18,8 @@
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/numath/nuvec.h"
 
+GameObject_s *BombGenerator_PlayerBomb[2] = {NULL};
+
 i32 bombgen_gizmotype_id = -1;
 
 struct GIZBOMBGENPROGRESS {
@@ -44,7 +46,11 @@ static void GizBombGens_SetResetFlag(void *world_ptr, void *system_ptr, void *pr
     GIZBOMBGENSYS *system = static_cast<GIZBOMBGENSYS *>(system_ptr);
 
     system->reset = 1;
-    system->kill_bombs_on_reset = come_from_an_editor == 0 ? world->reset_requested : 0;
+    if (come_from_an_editor == 0) {
+        system->kill_bombs_on_reset = world->reset_flags;
+    } else {
+        system->kill_bombs_on_reset = 0;
+    }
     system->progress = progress_ptr;
 }
 
@@ -58,7 +64,7 @@ static char *GizmoBombGen_GetGizmoName(GIZMO *gizmo) {
 }
 
 static i32 GizmoBombGen_GetOutput(GIZMO *gizmo, i32, i32) {
-    return static_cast<GIZBOMBGEN *>(gizmo->object)->flags & GIZBOMBGEN_FLAG_ACTIVE;
+    return static_cast<GIZBOMBGEN *>(gizmo->object)->active;
 }
 
 static char *GizmoBombGen_GetOutputName(GIZMO *, i32) {
@@ -244,10 +250,10 @@ static void GizBombGens_Update(void *world_ptr, void *system_ptr, float) {
 
         GIZBOMBGEN *bomb_generator = system->bomb_generators;
         for (i32 index = 0; index < system->count; ++index, ++bomb_generator) {
-            if ((bomb_generator->flags & GIZBOMBGEN_FLAG_VISIBLE) == 0) {
+            if (!bomb_generator->visible) {
                 continue;
             }
-            if ((bomb_generator->flags & GIZBOMBGEN_FLAG_ACTIVE) == 0) {
+            if (!bomb_generator->active) {
                 continue;
             }
             if (bomb_generator->anim_set == NULL) {
@@ -304,21 +310,16 @@ static void GizBombGens_StoreProgress(void *, void *system_ptr, void *progress_p
         return;
     }
 
-    progress->active_masks[0] = ~0u;
-    progress->active_masks[1] = ~0u;
-    progress->active_masks[2] = ~0u;
-    progress->visible_masks[0] = ~0u;
-    progress->visible_masks[1] = ~0u;
-    progress->visible_masks[2] = ~0u;
+    memset(progress, 0xff, sizeof(GIZBOMBGENPROGRESS));
 
     GIZBOMBGEN *bomb_generator = system->bomb_generators;
     for (i32 index = 0; index < system->count && index != 96; ++index, ++bomb_generator) {
         const i32 word_index = index >> 5;
         const u32 mask = 1u << (index & 31);
-        if ((bomb_generator->flags & GIZBOMBGEN_FLAG_VISIBLE) == 0) {
+        if (!bomb_generator->visible) {
             progress->visible_masks[word_index] &= ~mask;
         }
-        if ((bomb_generator->flags & GIZBOMBGEN_FLAG_ACTIVE) == 0) {
+        if (!bomb_generator->active) {
             progress->active_masks[word_index] &= ~mask;
         }
     }

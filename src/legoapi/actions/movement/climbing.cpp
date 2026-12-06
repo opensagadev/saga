@@ -137,6 +137,8 @@
 #include "legoapi/actions/movement/climbing.h"
 struct CLIMBOBJECT_s;
 
+i32 LedgeTerrain_On = 0;
+
 f32 MAGNETOFFSET;
 
 static void ClimbObject_FindNormal(CLIMBOBJECT_s *object);
@@ -215,9 +217,6 @@ extern "C" {
 extern u32 flagremaptab[32][2];
 }
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
     extern i16 id_LANDSPEEDER;
@@ -236,8 +235,8 @@ static inline void FastWeaponInSfx(GameObject_s *object) {
         return;
     const i32 current_animation = CurrentAnim(&object->apiobj.anim_packet);
     if (current_animation != -1) {
-        CHARACTERANIM_s *animation =
-            static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[current_animation]);
+        ANIMLIST_s *animation =
+            static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[current_animation]);
         if (animation != NULL && (animation->flags & CHARACTER_ANIMATION_FLAG_GUN_ON) != 0)
             return;
     }
@@ -256,8 +255,8 @@ static inline void FastWeaponOutSfx(GameObject_s *object) {
         return;
     const i32 current_animation = CurrentAnim(&object->apiobj.anim_packet);
     if (current_animation != -1) {
-        CHARACTERANIM_s *animation =
-            static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[current_animation]);
+        ANIMLIST_s *animation =
+            static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[current_animation]);
         if (animation != NULL && (animation->flags & CHARACTER_ANIMATION_FLAG_GUN_OFF) != 0)
             return;
     }
@@ -272,7 +271,7 @@ static inline void FastWeaponOutSfx(GameObject_s *object) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -306,14 +305,8 @@ inline void EdVectorControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
 }
 
-inline EdClassObjectNameControl::~EdClassObjectNameControl() {
-}
-
 inline void EdClassObjectNameControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
-}
-
-inline EdSubSystem::~EdSubSystem() {
 }
 
 inline void EdControl::operator delete(void *memory) {
@@ -330,27 +323,11 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
         STUBBED();
@@ -361,24 +338,6 @@ extern "C" {
         STUBBED();
     }
 #endif
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
 } // extern "C"
 
 extern "C" {
@@ -402,8 +361,6 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 struct GameObject_s;
 struct WORLDINFO_s;
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
-
 extern "C" {
     extern i16 id_LANDSPEEDER;
 }
@@ -422,96 +379,26 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+                                                                                   i32 x, i32 y, i32 width, i32);
+}
+
+
+extern "C" {
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
-                                                                                   i32 x, i32 y, i32 width, i32);
-}
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
     extern i16 id_LANDSPEEDER;
@@ -530,24 +417,6 @@ extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 // The original caller appears to treat this u16-returning function as i32;
 // correcting this declaration lowers its match.
@@ -568,43 +437,27 @@ static void ClimbObject_FindNormal(CLIMBOBJECT_s *object) {
         origin.x = node->position.x;
         origin.y = (node->max_height + node->min_height) * 0.5f;
         origin.z = node->position.z;
-        if (GameRayCast(&origin, &displacement, 0.0f, TERRAINMASK_NONWEAPON | TERRAINMASK_NONDROID | 0x5f) != 0 &&
-            ((TerSurface[static_cast<i8>(NewRayCastGetImpactTerrainType())].flags & 0x10000) != 0))
-            goto found_normal;
+        if (GameRayCast(&origin, &displacement, 0.0f, TERRAINMASK_NONWEAPON | TERRAINMASK_NONDROID | 0x5f) != 0) {
+            if (((TerSurface[static_cast<i8>(NewRayCastGetImpactTerrainType())].flags & 0x10000) != 0)) {
+                object->flags |= 1;
+                object->normal = ShadNorm;
+                object->impact_x = origin.x + displacement.x;
+                object->impact_z = origin.z + displacement.z;
+                return;
+            }
+        }
     }
-    return;
-found_normal:
-    object->flags |= 1;
-    object->normal = ShadNorm;
-    object->impact_x = origin.x + displacement.x;
-    object->impact_z = origin.z + displacement.z;
 }
 
-// Retail keeps the tail of LedgeTerrain_Attach split out by partial inlining;
-// the contact checks stay inline in each caller.
-#if defined(__i386__)
-#define LEDGE_ATTACH_PART_ATTR __attribute__((noinline, noclone, regparm(2)))
-#else
-#define LEDGE_ATTACH_PART_ATTR __attribute__((noinline, noclone))
-#endif
-static LEDGE_ATTACH_PART_ATTR i32 LedgeTerrain_AttachPart(GameObject_s *object, u16 facing, NUVEC *position,
-                                                          u16 *wall_angle)
-    __asm__("_ZL19LedgeTerrain_AttachP12GameObject_stP7nuvec_sPt.part.0");
-
-static inline i32 LedgeTerrain_Attach(GameObject_s *object, u16 facing, NUVEC *position, u16 *wall_angle) {
+static i32 LedgeTerrain_Attach(GameObject_s *object, u16 facing, NUVEC *position, u16 *wall_angle) {
     if (!object->field_0x1084)
         return 0;
-    i32 surface = static_cast<i8>(object->field_0x6b0);
-    if (static_cast<u32>(surface) < 32 && (TerSurface[surface].flags & 0x581))
+    const i8 surface = object->field_0x6b0;
+    if (surface >= 0 && surface < 32 && (TerSurface[surface].flags & 0x581))
         return 0;
     if (object->apiobj.collision_position.y - 0.05f >= object->contact_position.y ||
         fabsf(object->contact_normal.y) > NuTrigTable[0x3000])
         return 0;
-    return LedgeTerrain_AttachPart(object, facing, position, wall_angle);
-}
-
-static LEDGE_ATTACH_PART_ATTR i32 LedgeTerrain_AttachPart(GameObject_s *object, u16 facing, NUVEC *position,
-                                                          u16 *wall_angle) {
     *wall_angle = NuAtan2D(object->contact_normal.x, object->contact_normal.z);
     i32 difference = RotDiff(facing, *wall_angle);
     if (difference < 0)
@@ -650,10 +503,10 @@ void LedgeTerrain_MoveCode(GameObject_s *object) {
             object->character_context = -1;
             return;
         }
-        if (object->field_0x7a3 || (object->context_animation != LEGOACT_LEDGE_GRAB) ||
-            AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0)) {
+        bool grabbing = !object->field_0x7a3 && object->context_animation == LEGOACT_LEDGE_GRAB &&
+                        !AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
+        if (!grabbing)
             object->context_animation_timer += FRAMETIME;
-        }
         if (!object->field_0x7a3 && (object->context_animation_timer >= object->field_0x768))
             object->field_0x7a3 = 1;
         f32 travelled = 0.0f;
@@ -669,15 +522,17 @@ void LedgeTerrain_MoveCode(GameObject_s *object) {
             x = object->apiobj.position.x - x;
             z = object->apiobj.position.z - z;
             travelled = NuFsqrt(x * x + z * z);
+            if (!object->field_0x7a3)
+                return;
         } else {
             object->airborne_action_duration -= FRAMETIME;
             if (object->airborne_action_duration <= 0.0f) {
                 object->character_context = -1;
                 return;
             }
+            if (!object->field_0x7a3)
+                return;
         }
-        if (!object->field_0x7a3)
-            return;
         if (!(object->pad_gamepad->input_magnitude > 0.0f)) {
             object->context_animation = LEGOACT_LEDGE_IDLE;
             return;
@@ -691,31 +546,34 @@ void LedgeTerrain_MoveCode(GameObject_s *object) {
                 object->apiobj.character_model->model_data_b[LEGOACT_LEDGE_RIGHT] != NULL) {
                 object->context_animation = LEGOACT_LEDGE_RIGHT;
                 speed = fabsf(AnimSpeed(object->apiobj.character_model, LEGOACT_LEDGE_RIGHT));
+                if (speed == 0.0f)
+                    return;
+                if (LedgeTerrain_CheckAnims &&
+                    !AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0))
+                    return;
             } else {
                 if (LedgeTerrain_CheckAnims != 0)
                     return;
                 speed = 0.5f;
-                goto move;
             }
         } else if (push < -NuTrigTable[0x3555]) {
             if (LEGOACT_LEDGE_LEFT != -1 && object->apiobj.character_model->model_data_b[LEGOACT_LEDGE_LEFT] != NULL) {
                 object->context_animation = LEGOACT_LEDGE_LEFT;
                 speed = -fabsf(AnimSpeed(object->apiobj.character_model, LEGOACT_LEDGE_LEFT));
+                if (speed == 0.0f)
+                    return;
+                if (LedgeTerrain_CheckAnims &&
+                    !AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0))
+                    return;
             } else {
                 if (LedgeTerrain_CheckAnims)
                     return;
                 speed = -0.5f;
-                goto move;
             }
         } else {
             object->context_animation = LEGOACT_LEDGE_IDLE;
             return;
         }
-        if (speed == 0.0f)
-            return;
-        if (LedgeTerrain_CheckAnims && !AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0))
-            return;
-    move:
         if (speed < 0.0f)
             travelled = -travelled;
         f32 distance = speed * FRAMETIME + travelled;
@@ -727,7 +585,7 @@ void LedgeTerrain_MoveCode(GameObject_s *object) {
         NuVecAdd(&object->launch_origin, &object->launch_origin, &offset);
         return;
     }
-    if (object->apiobj.field_0x27d != 0 || !(object->apiobj.velocity.y <= 0.0f))
+    if (object->apiobj.field_0x27d != 0 || object->apiobj.velocity.y > 0.0f)
         return;
     if (LedgeTerrain_CheckAnims &&
         (LEGOACT_LEDGE_IDLE == -1 || object->apiobj.character_model->model_data_b[LEGOACT_LEDGE_IDLE] == NULL))
@@ -738,7 +596,7 @@ void LedgeTerrain_MoveCode(GameObject_s *object) {
             !(object->context_animation_timer >= 0.1f))
             return;
     }
-    if (!object->apiobj.player_controlled && !(object->field_0xf01 & 0x80))
+    if (!object->apiobj.player_controlled && !object->ai_can_use_ledges)
         return;
     if (!(object->pad_gamepad->input_magnitude > 0.0f))
         return;
@@ -781,8 +639,10 @@ i32 CanClimbSurface(GameObject_s *object, i32 surface) {
     i32 result = 0;
     if (static_cast<u32>(surface) < 32 && (TerSurface[surface].flags & 0x10000) != 0) {
         result = 1;
-        if (surface == 5 && (CanMagnetClimbFn == NULL || CanMagnetClimbFn(object) == 0))
-            result = 0;
+        if (surface == 5) {
+            if (CanMagnetClimbFn == NULL || CanMagnetClimbFn(object) == 0)
+                result = 0;
+        }
     }
     return result;
 }
@@ -801,7 +661,7 @@ void Climb_SetMagnetAction(GameObject_s *object) {
 void Climb_UpdateMagnetRotation(GameObject_s *object) {
     object->field_0x1086 = 0;
     object->apiobj.pitch_angle =
-        SeekRot(object->apiobj.pitch_angle, static_cast<u16>(-0x4000 - object->magnet_surface_angle), 6.0f);
+        SeekRot(object->apiobj.pitch_angle, static_cast<u16>(-0x4000 - object->context_x_rotation), 6.0f);
     object->apiobj.roll_angle = SeekRot(object->apiobj.roll_angle, 0, 10.0f);
 }
 
@@ -815,21 +675,17 @@ void Climb_MoveCode(GameObject_s *object) {
     if (LEGOCONTEXT_CLIMB == -1)
         return;
     if (object->character_context != LEGOCONTEXT_CLIMB) {
-        if (object->character_context == -1)
-            goto enter_climb;
-        if (LEGOCONTEXT_WALLSHUFFLE != -1 && object->character_context == LEGOCONTEXT_WALLSHUFFLE)
-            goto enter_climb;
-        if (LEGOCONTEXT_JUMP != -1 && object->character_context == LEGOCONTEXT_JUMP) {
-            if (object->context_animation_timer >= 1.0f ||
-                (object->context_animation_timer >= 0.1f && object->apiobj.velocity.y <= 0.0f))
-                goto enter_climb;
-        }
-        if (LEGOCONTEXT_GLIDE != -1 && object->character_context == LEGOCONTEXT_GLIDE && object->field_0x788 == NULL)
-            goto enter_climb;
-        return;
-    enter_climb:
-        if (!(object->pad_gamepad->input_magnitude > 0.0f) || object->field_0x1084 == 0 ||
-            !(fabsf(object->contact_normal.y) < NuTrigTable[0x3000]) ||
+        if (!(object->character_context == -1 ||
+              (LEGOCONTEXT_WALLSHUFFLE != -1 && object->character_context == LEGOCONTEXT_WALLSHUFFLE) ||
+              (LEGOCONTEXT_JUMP != -1 && object->character_context == LEGOCONTEXT_JUMP &&
+               (object->context_animation_timer >= 1.0f ||
+                (object->context_animation_timer >= 0.1f && object->apiobj.velocity.y <= 0.0f))) ||
+              (LEGOCONTEXT_GLIDE != -1 && object->character_context == LEGOCONTEXT_GLIDE &&
+               object->field_0x788 == NULL)))
+            return;
+        if (!(object->pad_gamepad->input_magnitude > 0.0f) || object->field_0x1084 == 0)
+            return;
+        if (!(fabsf(object->contact_normal.y) < NuTrigTable[0x3000]) ||
             CanClimbSurface(object, static_cast<i8>(object->field_0x6b0)) == 0)
             return;
         const NUVEC normal = object->contact_normal;
@@ -853,7 +709,7 @@ void Climb_MoveCode(GameObject_s *object) {
         }
         object->external_force = normal;
         object->launch_origin = object->contact_position;
-        FindAnglesXY(&object->external_force, &object->magnet_surface_angle, NULL);
+        FindAnglesXY(&object->external_force, &object->context_x_rotation, NULL);
         object->apiobj.velocity.z = 0.0f;
         object->apiobj.velocity.x = 0.0f;
         return;
@@ -880,7 +736,7 @@ void Climb_MoveCode(GameObject_s *object) {
                                                         object->contact_position.z - object->apiobj.position.z);
         object->external_force = object->contact_normal;
         object->launch_origin = object->contact_position;
-        FindAnglesXY(&object->external_force, &object->magnet_surface_angle, NULL);
+        FindAnglesXY(&object->external_force, &object->context_x_rotation, NULL);
     } else {
         object->airborne_action_duration -= FRAMETIME;
         if (object->airborne_action_duration <= 0.0f)
@@ -894,7 +750,7 @@ void Climb_MoveCode(GameObject_s *object) {
                 RotDiff(object->apiobj.movement_facing_angle, GamePad_InputAngle(object, object->pad_gamepad));
             if (difference < 0)
                 difference = -difference;
-            object->context_animation = difference > 0x4000 ? LEGOACT_CLIMB_DOWN : LEGOACT_CLIMB_UP;
+            object->context_animation = difference <= 0x4000 ? LEGOACT_CLIMB_UP : LEGOACT_CLIMB_DOWN;
             if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL)
                 return;
         }
@@ -938,92 +794,54 @@ i32 Climb_SetTargetMom(GameObject_s *object, u16 input_angle) {
 }
 
 void Hang_MoveCode(GameObject_s *object) {
-    i16 animation;
-    i8 context;
-    i32 *hang_context = &LEGOCONTEXT_HANG;
-    if (*hang_context == -1) {
+    if (LEGOCONTEXT_HANG == -1)
         return;
-    }
-
-    if (*hang_context != static_cast<i8>(object->character_context))
-        goto try_start_hang;
-
-    if ((object->pad_gamepad->buttons_pressed & GAMEPAD_JUMP) != 0)
-        goto check_hang_jump;
-
-check_hang_contact:
-    if (object->apiobj.field_0x27d == 0) {
-        if (object->apiobj.field_0x280 != object->field_0x7a6)
-            goto cancel_hang_velocity;
-
-        if (object->pad_gamepad->input_magnitude > 0.0f) {
-            animation = LEGOACT_HANG_MOVE;
-            if (animation != -1)
-                goto animation_selected;
+    if (object->character_context == LEGOCONTEXT_HANG) {
+        if ((object->pad_gamepad->buttons_pressed & GAMEPAD_JUMP) != 0 && object->field_0x7a6 != 5) {
+            object->apiobj.velocity.y = 0.0f;
+            object->character_context = -1;
+            return;
         }
-        animation = LEGOACT_HANG_IDLE;
-    animation_selected:
-        object->context_animation = animation;
+        if (object->apiobj.field_0x27d != 0) {
+            object->character_context = -1;
+            return;
+        }
+        if (object->apiobj.field_0x280 != object->field_0x7a6) {
+            object->apiobj.velocity.y = 0.0f;
+            object->character_context = -1;
+            return;
+        }
+        if (object->pad_gamepad->input_magnitude > 0.0f && LEGOACT_HANG_MOVE != -1)
+            object->context_animation = LEGOACT_HANG_MOVE;
+        else
+            object->context_animation = LEGOACT_HANG_IDLE;
         if (object->field_0x1084 != 0 && object->apiobj.field_0x280 == object->field_0x6b0) {
             object->airborne_action_duration = 0.25f;
-            goto copy_hang_force;
+            object->external_force = object->contact_normal;
+        } else {
+            object->airborne_action_duration -= FRAMETIME;
+            if (object->airborne_action_duration <= 0.0f)
+                object->character_context = -1;
         }
-
-        const f32 duration = object->airborne_action_duration;
-        const f32 frame_time = FRAMETIME;
-        object->airborne_action_duration = duration - frame_time;
-        if (duration - frame_time <= 0.0f)
-            goto cancel_hang;
         return;
     }
-
-cancel_hang:
-    object->character_context = -1;
-    return;
-
-cancel_hang_velocity:
-    object->apiobj.velocity.y = 0.0f;
-    object->character_context = -1;
-    return;
-
-check_hang_jump:
-    if (object->field_0x7a6 != 5)
-        goto cancel_hang_velocity;
-    goto check_hang_contact;
-
-try_start_hang:
-    if (object->apiobj.field_0x27d != 0)
-        return;
-    if (object->field_0x1084 == 0)
-        return;
-    if (CanClimbSurface(object, static_cast<i8>(object->field_0x6b0)) == 0)
-        return;
-    if (-NuTrigTable[0x3000] > object->contact_normal.y)
-        goto hang_normal_valid;
-    return;
-
-hang_normal_valid:
-    context = object->character_context;
-    if (context != -1) {
-        const i32 climb_context = LEGOCONTEXT_CLIMB;
-        if (climb_context != -1 && climb_context == context)
-            goto start_hang;
-        const i32 jump_context = LEGOCONTEXT_JUMP;
-        if (jump_context == -1 || jump_context != context)
-            return;
-        if (object->context_animation_timer >= 0.1f)
-            goto start_hang;
-        return;
+    if (object->apiobj.field_0x27d == 0) {
+        if (object->field_0x1084 != 0 && CanClimbSurface(object, static_cast<i8>(object->field_0x6b0)) != 0) {
+            if (-NuTrigTable[0x3000] > object->contact_normal.y) {
+                if (object->character_context != -1 &&
+                    !(LEGOCONTEXT_CLIMB != -1 && object->character_context == LEGOCONTEXT_CLIMB)) {
+                    if (LEGOCONTEXT_JUMP == -1 || object->character_context != LEGOCONTEXT_JUMP ||
+                        !(object->context_animation_timer >= 0.1f))
+                        return;
+                }
+                object->airborne_action_duration = 0.25f;
+                object->character_context = LEGOCONTEXT_HANG;
+                object->context_animation = LEGOACT_HANG_IDLE;
+                object->field_0x7a6 = object->field_0x6b0;
+                object->external_force = object->contact_normal;
+            }
+        }
     }
-
-start_hang:
-    object->airborne_action_duration = 0.25f;
-    object->character_context = static_cast<i8>(*hang_context);
-    object->context_animation = LEGOACT_HANG_IDLE;
-    object->field_0x7a6 = object->field_0x6b0;
-
-copy_hang_force:
-    object->external_force = object->contact_normal;
 }
 
 i32 Hang_SetTargetMom(GameObject_s *object) {
@@ -1070,7 +888,7 @@ void InitClimbObjectSys(WORLDINFO_s *world) {
         for (i32 connection_index = 0; connection_index < path->connection_count; ++connection_index, ++connection) {
             CLIMBOBJECTSYS_s *system = world->climb_object_sys;
             if (system->count < system->capacity &&
-                (connection->traversal_flags[0] & (LEGO_AIPATHCNX_MAGNETCLIMB | LEGO_AIPATHCNX_CLIMB)) != 0) {
+                (connection->traversal_flags[0] & (LEGO_AIPATHCNX_CLIMB | LEGO_AIPATHCNX_MAGNETCLIMB)) != 0) {
                 CLIMBOBJECT_s *object = &system->objects[system->count++];
                 object->connection = connection;
                 object->path = path;
@@ -1107,7 +925,8 @@ i32 ObjOpponentStillThere(GameObject_s *object, GameObject_s *opponent, f32 gap)
         NuVecRotateY(&forward, &v001, object->apiobj.field_0x276);
         f32 distance = NuVecDistSqr(&opponent->apiobj.position, &object->apiobj.position, &difference);
         f32 dot = forward.x * difference.x + forward.z * difference.z;
-        if (static_cast<i8>(object->context_flags) < 0 ? dot <= 0.0f : dot >= 0.0f) {
+        if ((static_cast<i8>(object->context_flags) < 0 && dot <= 0.0f) ||
+            (static_cast<i8>(object->context_flags) >= 0 && dot >= 0.0f)) {
             f32 radius = object->apiobj.field_0x1dc + opponent->apiobj.field_0x1dc + gap;
             result = distance < radius * radius;
         }
@@ -1167,7 +986,7 @@ void KeepWeaponOut(GameObject_s *object) {
     object->weapon_scale = 1.0f;
     object->field_0xe22 |= GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION;
     object->weapon_scale_state = WEAPON_SCALE_IDLE;
-    object->field_0xef8 |= GAMEOBJECT_EF8_FLAG_KEEP_WEAPON_OUT;
+    object->keep_weapon_out = 1;
 }
 
 void SetWeaponIn(GameObject_s *object) {
@@ -1225,21 +1044,22 @@ void WeaponOutCode(GameObject_s *object) {
                 object->pad_gamepad->input_magnitude == 0.0f) {
                 void **models = object->apiobj.character_model->model_data_b;
                 i32 action = 17;
-                if (object->apiobj.character_data->game_character->field275_0x116 == 0)
+                if (object->apiobj.character_data->game_character->uses_weapon_action == 0)
                     action = (object->apiobj.character_data->model_flags & 0x80) != 0 ? 127 : 17;
                 if (models[action] != NULL &&
                     (object->character_context == -1 || (CInfo[object->character_context].flags & 4) != 0)) {
                     SlowWeaponOut(object);
-                    goto after_weapon_touch;
+                } else {
+                    FastWeaponOut(object, 1);
                 }
+            } else {
+                FastWeaponOut(object, 1);
             }
-            FastWeaponOut(object, 1);
         }
     } else if (TouchHacks::ShouldPutWeaponAway(*object) &&
                (object->field_0xe22 & GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION) != 0 && object->character_context != 6) {
         SlowWeaponIn(object);
     }
-after_weapon_touch:
     if (LEGOCONTEXT_WEAPONOUT == -1 || object->character_context != LEGOCONTEXT_WEAPONOUT)
         return;
     if (object->pad_gamepad->input_magnitude > 0.0f &&
@@ -1259,16 +1079,16 @@ after_weapon_touch:
     }
     const f32 start = AnimListFrame(object->apiobj.character_model, object->context_animation, 0);
     object->context_animation_timer -= FRAMETIME;
-    if (object->context_animation_timer <= 0.0f) {
-        object->character_context = -1;
-        if (object->weapon_scale != 0.0f)
-            return;
-    } else {
+    if (!(object->context_animation_timer <= 0.0f)) {
         if (object->weapon_scale != 0.0f || object->weapon_scale_state == WEAPON_SCALE_EXTENDING ||
             packet.requested_animation != object->context_animation)
             return;
         const f32 time = *(packet.blending ? &packet.blend_target_time : &packet.current_time);
         if (!(time >= start))
+            return;
+    } else {
+        object->character_context = -1;
+        if (object->weapon_scale != 0.0f)
             return;
     }
     const f32 end = AnimListFrame(object->apiobj.character_model, object->context_animation, 1);
@@ -1287,7 +1107,7 @@ after_weapon_touch:
 void WeaponInCode(GameObject_s *object) {
     if (LEGOCONTEXT_WEAPONIN == -1 || object->character_context != LEGOCONTEXT_WEAPONIN)
         return;
-    GAMECHARACTERDATA *data = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+    GAMECHARACTERDATA *data = object->apiobj.character_data->game_character;
     if (object->pad_gamepad->input_magnitude > 0.0f && (data->field_0x94 & 0x1000) == 0) {
         if (object->weapon_scale == 1.0f && object->weapon_scale_state != WEAPON_SCALE_RETRACTING) {
             FastWeaponIn(object, 0);
@@ -1332,7 +1152,7 @@ void KeepWeaponIn(GameObject_s *object) {
     object->weapon_scale = 0.0f;
     object->field_0xe22 &= ~GAMEOBJECT_E22_FLAG_WEAPON_ANIMATION;
     object->weapon_scale_state = WEAPON_SCALE_IDLE;
-    object->field_0xef8 &= ~GAMEOBJECT_EF8_FLAG_KEEP_WEAPON_OUT;
+    object->keep_weapon_out = 0;
 }
 
 void AutoWeaponOnOff(GameObject_s *object) {
@@ -1342,23 +1162,27 @@ void AutoWeaponOnOff(GameObject_s *object) {
     const i32 index = CurrentAnim(&object->apiobj.anim_packet);
     if (index == -1)
         return;
-    CHARACTERANIM_s *animation = static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[index]);
+    ANIMLIST_s *animation = static_cast<ANIMLIST_s *>(object->apiobj.character_model->model_data_a[index]);
     const u32 flags = animation->flags;
     const ANIMPACKET_s &packet = object->apiobj.anim_packet;
     if ((flags & CHARACTER_ANIMATION_FLAG_GUN_OFF) != 0) {
         if (object->weapon_scale > 0.0f) {
-            if ((packet.flags & ANIMPACKET_FLAG_ANIMATION_CHANGED) != 0 && packet.blending != 0) {
-                FastWeaponIn(object, 0);
-            } else if ((packet.flags & ANIMPACKET_FLAG_ANIMATION_CHANGED) != 0 ||
-                       object->weapon_scale_state != WEAPON_SCALE_RETRACTING) {
+            if ((packet.flags & ANIMPACKET_FLAG_ANIMATION_CHANGED) != 0) {
+                if (packet.blending != 0)
+                    FastWeaponIn(object, 0);
+                else
+                    SetWeaponIn(object);
+            } else if (object->weapon_scale_state != WEAPON_SCALE_RETRACTING) {
                 SetWeaponIn(object);
             }
         }
     } else if ((flags & CHARACTER_ANIMATION_FLAG_GUN_ON) != 0 && object->weapon_scale < 1.0f) {
-        if ((packet.flags & ANIMPACKET_FLAG_ANIMATION_CHANGED) != 0 && packet.blending != 0) {
-            FastWeaponOut(object, 0);
-        } else if ((packet.flags & ANIMPACKET_FLAG_ANIMATION_CHANGED) != 0 ||
-                   object->weapon_scale_state != WEAPON_SCALE_EXTENDING) {
+        if ((packet.flags & ANIMPACKET_FLAG_ANIMATION_CHANGED) != 0) {
+            if (packet.blending != 0)
+                FastWeaponOut(object, 0);
+            else
+                SetWeaponOut(object);
+        } else if (object->weapon_scale_state != WEAPON_SCALE_EXTENDING) {
             SetWeaponOut(object);
         }
     }
@@ -1388,18 +1212,20 @@ void WeaponScalingCode(GameObject_s *object) {
 i32 NewBlockAction(GameObject_s *object) {
     i32 actions[3];
     i32 count = 0;
-    for (i32 action = 0; action < apicharsys->model_id_capacity && count < 3; ++action) {
+    for (i32 action = 0; count < 3 && action < apicharsys->model_id_capacity; ++action) {
         if ((ActionInfo[action].flags & 8) != 0 && object->apiobj.character_model->model_data_b[action] != NULL) {
             actions[count++] = action;
         }
     }
     if (count == 0)
         return 0;
-    i32 action = actions[0];
-    if (count != 1) {
+    i32 action;
+    if (count > 1) {
         do {
             action = actions[qrand() / (0xffff / count + 1)];
         } while (action == object->previous_block_animation);
+    } else {
+        action = actions[0];
     }
     object->previous_block_animation = action;
     object->context_animation = action;
@@ -1423,7 +1249,7 @@ i32 CanStepBack(GameObject_s *object) {
         (LEGOCONTEXT_JUMP != -1 && LEGOCONTEXT_JUMP == context && object->action_movement_state == 3)) {
         return 1;
     }
-    GAMECHARACTERDATA *character = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+    GAMECHARACTERDATA *character = object->apiobj.character_data->game_character;
     if ((character->flags_090 & 0x8000) != 0 && LEGOCONTEXT_COMBO != 0 && LEGOCONTEXT_COMBO == context) {
         return 1;
     }
@@ -1447,7 +1273,7 @@ i32 StepBackFromTarget(GameObject_s *object) {
             outer_distance = object->apiobj.collision_radius * 1.25f + object->blowup_target->target_scale;
         }
     } else {
-        GAMECHARACTERDATA *character = static_cast<GAMECHARACTERDATA *>(object->apiobj.character_data->field11_0x24);
+        GAMECHARACTERDATA *character = object->apiobj.character_data->game_character;
         if ((character->flags_090 & 0x8000) == 0 || object->force_target == NULL) {
             return 0;
         }

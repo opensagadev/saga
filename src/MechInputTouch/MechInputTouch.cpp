@@ -42,11 +42,16 @@
 
 extern i16 id_ANAKINJEDI;
 
-i32 MechInputTouchSystem::s_baseControlMode = 1;
+u8 s_mechTouchDebug;
 i32 MechInputTouchSystem::s_actualTouchMode = 2;
+i32 MechInputTouchSystem::s_baseControlMode = 1;
 
-char const *MechInputTouchSystem::GetName() {
-    return "MechInputTouchSystem";
+MechInputTouchSystem::MechInputTouchSystem() {
+    initialized = 0;
+    for (i32 index = 0; index < 10; ++index) {
+        locked_buttons[index] = NULL;
+        locked_touch_ids[index] = 0xff;
+    }
 }
 
 static inline NuButtonLayout &GetTouchLayout(NuVirtualTouchDevice &device, i32 index) {
@@ -71,21 +76,13 @@ static inline void AppendMainControls(NuButtonLayout &layout, MechInputTouchMain
                                    controller, 0x10, static_cast<MechInputTouchMainController::eButtonTypes>(1)));
 }
 
-MechInputTouchSystem::MechInputTouchSystem() {
-    initialized = 0;
-    for (i32 index = 0; index < 10; ++index) {
-        locked_buttons[index] = NULL;
-        locked_touch_ids[index] = 0xff;
-    }
-}
-
 void MechInputTouchSystem::AddChangeLayoutButtons(NuVirtualTouchDevice &, i32) {
 }
 
 void MechInputTouchSystem::CreateGamePlayLayoutConsoleMode(NuVirtualTouchDevice &device, i32 index) {
     AddChangeLayoutButtons(device, index);
     MechInputTouchVirtualConsoleController *controller =
-        reinterpret_cast<MechInputTouchVirtualConsoleController *>(NU_ALLOC(0x98, 4, 1, "Main", 0));
+        reinterpret_cast<MechInputTouchVirtualConsoleController *>(NU_ALLOC(0x98, 4, 1, "", 0));
     if (controller != NULL) {
         new (controller) MechInputTouchVirtualConsoleController(0);
     }
@@ -107,7 +104,7 @@ void MechInputTouchSystem::CreateGamePlayLayoutGestureBased(NuVirtualTouchDevice
 void MechInputTouchSystem::CreateGamePlayLayoutGestureBased_Podrace(NuVirtualTouchDevice &device, i32 index) {
     AddChangeLayoutButtons(device, index);
     MechInputTouchPodraceController *controller =
-        reinterpret_cast<MechInputTouchPodraceController *>(NU_ALLOC(0x78, 4, 1, "Main", 0));
+        reinterpret_cast<MechInputTouchPodraceController *>(NU_ALLOC(0x78, 4, 1, "", 0));
     if (controller != NULL) {
         new (controller) MechInputTouchPodraceController(0);
     }
@@ -140,7 +137,7 @@ void MechInputTouchSystem::CreateGamePlayLayoutGestureBased_DeathStarTurret(NuVi
 void MechInputTouchSystem::CreateGamePlayLayoutGestureBased_SpeederChase(NuVirtualTouchDevice &device, i32 index) {
     AddChangeLayoutButtons(device, index);
     MechInputTouchSpeederChaseController *controller =
-        reinterpret_cast<MechInputTouchSpeederChaseController *>(NU_ALLOC(0x80, 4, 1, "Main", 0));
+        reinterpret_cast<MechInputTouchSpeederChaseController *>(NU_ALLOC(0x80, 4, 1, "", 0));
     if (controller != NULL) {
         new (controller) MechInputTouchSpeederChaseController(0);
     }
@@ -183,114 +180,46 @@ void MechInputTouchSystem::Init() {
     initialized = 1;
 }
 
-bool CalculateRayBoxIntersection(VuVec const &minimum, VuVec const &maximum, VuVec const &start, VuVec const &direction,
-                                 float maximum_distance, float &distance) {
-    f32 near_distance;
-    f32 far_distance;
-    if (direction.x >= 0.0f) {
-        near_distance = (minimum.x - start.x) / direction.x;
-        far_distance = (maximum.x - start.x) / direction.x;
-    } else {
-        near_distance = (maximum.x - start.x) / direction.x;
-        far_distance = (minimum.x - start.x) / direction.x;
-    }
-
-    f32 axis_near_distance;
-    f32 axis_far_distance;
-    if (direction.y >= 0.0f) {
-        axis_near_distance = (minimum.y - start.y) / direction.y;
-        axis_far_distance = (maximum.y - start.y) / direction.y;
-    } else {
-        axis_near_distance = (maximum.y - start.y) / direction.y;
-        axis_far_distance = (minimum.y - start.y) / direction.y;
-    }
-
-    if (near_distance > axis_far_distance || axis_near_distance > far_distance) {
-        return false;
-    }
-    near_distance = MAX(axis_near_distance, near_distance);
-    far_distance = MIN(axis_far_distance, far_distance);
-
-    if (direction.z >= 0.0f) {
-        axis_near_distance = (minimum.z - start.z) / direction.z;
-        axis_far_distance = (maximum.z - start.z) / direction.z;
-    } else {
-        axis_near_distance = (maximum.z - start.z) / direction.z;
-        axis_far_distance = (minimum.z - start.z) / direction.z;
-    }
-
-    if (near_distance > axis_far_distance || axis_near_distance > far_distance) {
-        return false;
-    }
-    far_distance = MIN(axis_far_distance, far_distance);
-    near_distance = MAX(axis_near_distance, near_distance);
-    distance = near_distance;
-    return maximum_distance > near_distance && far_distance > 0.0f;
-}
-
-f32 CalcCapsuleIntersectDistance(VuVec const &start, VuVec const &direction, f32 maximum_distance, VuVec const &centre,
-                                 f32 radius) {
-    const f32 delta_x = centre.x - start.x;
-    const f32 delta_y = centre.y - start.y;
-    const f32 delta_z = centre.z - start.z;
-    f32 distance = direction.x * delta_x + direction.y * delta_y + direction.z * delta_z;
-
-    if (distance >= 0.0f && distance < maximum_distance) {
-        const f32 distance_from_axis_squared =
-            delta_x * delta_x + delta_y * delta_y + delta_z * delta_z - distance * distance;
-        if (radius * radius >= distance_from_axis_squared) {
-            return distance;
-        }
-    }
-    return 1.0e9f;
-}
-
 void MechInputTouchSystem::ConvertToScreenCoords(float x, float y, float &screen_x, float &screen_y) {
     screen_x = (x - 0.5f) * 2.0f;
     screen_y = -(y - 0.5f) * 2.0f;
 }
 
+static i32 GetWorldTouchLayout() {
+    if (WORLD != NULL) {
+        if (WORLD->area == PODRACE_ADATA || WORLD->area == PODSPRINT_ADATA) {
+            return 3;
+        } else if (WORLD->area == BONUS_GUNSHIP_ADATA) {
+            return 4;
+        } else if (WORLD->current_level == DEATHSTARRESCUEE_LDATA && player != NULL && player->id == id_GRABCONTROL) {
+            return 5;
+        } else if (WORLD->current_level == SPEEDERCHASEA_LDATA && players_cannot_exit_speeder != 0 &&
+                   (player->id == id_SPEEDERBIKE || player->id == id_SPEEDERBIKESNOW)) {
+            return 6;
+        }
+    }
+    return 2;
+}
+
 i32 MechInputTouchSystem::ChooseTouchLayout(bool) {
     i32 layout = control_mode;
-    s_baseControlMode = layout != 1;
-    bool active;
+    const bool base_mode = layout != 1;
+    s_baseControlMode = base_mode;
+    bool active = true;
+    bool in_game = false;
     if (GetMenuID() == 0x19 || (Paused == 0 && GetMenuID() == -1)) {
-        if (Controller_IsConnected() != 0) {
-            s_baseControlMode = 0;
-            layout = 7;
-            active = false;
-            goto done;
-        }
-        if (layout != 2) {
-            active = layout != 7 && layout != 1;
-            goto done;
-        }
-    } else if (Controller_IsConnected() != 0) {
+        in_game = true;
+    }
+    const i32 connected = Controller_IsConnected();
+    if (in_game && layout != 2 && !connected) {
+        active = layout != 7 && base_mode;
+    } else if (connected) {
         s_baseControlMode = 0;
         layout = 7;
         active = false;
-        goto done;
-    }
-    if (WORLD != NULL && (WORLD->area == PODRACE_ADATA || WORLD->area == PODSPRINT_ADATA)) {
-        layout = 3;
-        active = true;
-    } else if (WORLD != NULL && WORLD->area == BONUS_GUNSHIP_ADATA) {
-        layout = 4;
-        active = true;
-    } else if (WORLD != NULL && WORLD->current_level == DEATHSTARRESCUEE_LDATA && player != NULL &&
-               player->id == id_GRABCONTROL) {
-        layout = 5;
-        active = true;
-    } else if (WORLD != NULL && (WORLD->current_level == SPEEDERCHASEA_LDATA) && players_cannot_exit_speeder != 0 &&
-               player != NULL && (player->id == id_SPEEDERBIKE || player->id == id_SPEEDERBIKESNOW)) {
-        layout = 6;
-        active = true;
     } else {
-        layout = 2;
-        active = true;
+        layout = GetWorldTouchLayout();
     }
-
-done:
     TouchHacks::TouchControlsActive = active;
     s_actualTouchMode = layout;
     return layout;
@@ -380,26 +309,15 @@ void MechInputTouchSystem::ResetAllOwners() {
     }
 }
 
-void MechInputTouchSystem::ProcessEvenWhenPaused(ThingProcessData *data) {
-    if (inputTouchDevice == NULL) {
-        return;
-    }
-    const i32 layout = ChooseTouchLayout(data->paused != 0);
-    if (inputTouchDevice->GetCurrentLayoutIndex() != static_cast<u32>(layout)) {
-        ResetAllOwners();
-        inputTouchDevice->SetCurrentLayoutIndex(layout);
-    }
-}
-
 void MechInputTouchSystem::FindTargetForce(WORLDINFO_s *world, GameObject_s &object, VuVec const &start,
                                            VuVec const &direction, f32 &best_distance,
                                            MechObjectInterface *&best_target, bool &found, bool keep_current_target) {
     GIZFORCESYS_s *force_system = world->giz_force_sys;
-    if (force_system == NULL || force_system->visible_force_count == 0) {
+    if (force_system == NULL) {
         return;
     }
 
-    for (u32 index = 0; index < force_system->visible_force_count; ++index) {
+    for (i32 index = 0; index < force_system->visible_force_count; ++index) {
         GIZFORCE_s *force = force_system->visible_forces[index];
         if (force == NULL || !TouchHacks::CanUseGizForce(object, *force)) {
             continue;
@@ -420,7 +338,7 @@ void MechInputTouchSystem::FindTargetForce(WORLDINFO_s *world, GameObject_s &obj
                 if (radius <= 0.0f) {
                     radius = NuSpecialGetOriginRadius(&animation->special);
                 }
-                VuVec target_position __attribute__((aligned(16)))(draw_position->x, draw_position->y, draw_position->z, 1.0f);
+                VuVec target_position(draw_position->x, draw_position->y, draw_position->z, 1.0f);
                 f32 distance = CalcCapsuleIntersectDistance(start, direction, best_distance, target_position, radius);
                 if (best_distance > distance) {
                     best_distance = distance;
@@ -437,9 +355,13 @@ void MechInputTouchSystem::FindTargetForce(WORLDINFO_s *world, GameObject_s &obj
             continue;
         }
 
-        f32 radius = force->strength_0x6c > 0.0f ? force->strength_0x6c : force->radius;
+        const f32 strength = force->strength_0x6c;
+        f32 radius = force->radius;
+        VuVec target_position(force->position.x, force->position.y, force->position.z, 1.0f);
+        if (strength > 0.0f) {
+            radius = strength;
+        }
         radius = MAX(0.2f, radius);
-        VuVec target_position __attribute__((aligned(16)))(force->position.x, force->position.y, force->position.z, 1.0f);
         f32 distance = CalcCapsuleIntersectDistance(start, direction, best_distance, target_position, radius);
         if (best_distance > distance) {
             best_distance = distance;
@@ -497,30 +419,20 @@ MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object
             f32 *mid_z = &item->mid_position.z;
             for (i32 index = 0; index < world->gizmo_blowup_count;
                  ++index, ++item, mid_z += sizeof(*item) / sizeof(*mid_z)) {
-                nuhspecial_s *special = item->override_special;
-                if (special == NULL || !NuSpecialExistsFn(special))
-                    special = &item->type->special;
+                nuhspecial_s *special = &item->type->special;
+                if (item->override_special != NULL) {
+                    if (NuSpecialExistsFn(item->override_special))
+                        special = item->override_special;
+                }
                 if (item->field_0x125[0] == 0 && !((i8)item->state_flags >= 0) && item->type != NULL &&
                     NuSpecialExistsFn(special)) {
-                    bool sphere = (item->field_0x124 != 0) ||
-                                  (world->current_level == MOSEISLEYB_LDATA && index <= 31) ||
-                                  (world->current_level == VADERB_LDATA && index <= 1) ||
-                                  (world->current_level == CLOUDCITYESCAPEA_LDATA && index == 0) || VehicleArea;
                     f32 distance;
                     bool hit;
-                    if (!sphere) {
-                        // bounds preserve the original special's fourth lanes.
-                        VuVec minimum, maximum;
-                        minimum.x = special->display_special->bounds_min.x + mid_z[-2];
-                        minimum.y = special->display_special->bounds_min.y + mid_z[-1];
-                        minimum.z = special->display_special->bounds_min.z + mid_z[0];
-                        minimum.w = special->display_special->bounds_min.w;
-                        maximum.y = special->display_special->bounds_max.y + mid_z[-1];
-                        maximum.w = special->display_special->bounds_max.w;
-                        maximum.z = special->display_special->bounds_max.z + mid_z[0];
-                        maximum.x = special->display_special->bounds_max.x + mid_z[-2];
-                        hit = CalculateRayBoxIntersection(minimum, maximum, start, direction, 30.0f, distance);
-                    } else {
+                    LEVELDATA_s *level = world->current_level;
+                    bool use_sphere = item->field_0x124 != 0 || (level == MOSEISLEYB_LDATA && index <= 31) ||
+                                      (level == VADERB_LDATA && index <= 1) ||
+                                      (level == CLOUDCITYESCAPEA_LDATA && index == 0) || VehicleArea;
+                    if (use_sphere) {
                         NUVEC *position = item->field_0x120 ? static_cast<NUVEC *>(item->field_0x120)
                                                             : reinterpret_cast<NUVEC *>(mid_z - 2);
                         VuVec center(position->x, position->y, position->z, 1.0f);
@@ -530,6 +442,18 @@ MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object
                         distance = CalcCapsuleIntersectDistance(start, direction, best_distance + best_distance, center,
                                                                 radius);
                         hit = distance != 1000000000.0f;
+                    } else {
+                        // bounds preserve the original special's fourth lanes.
+                        VuVec minimum, maximum;
+                        minimum.x = special->display_special->bounds_min.x + mid_z[-2];
+                        minimum.y = special->display_special->bounds_min.y + mid_z[-1];
+                        minimum.z = special->display_special->bounds_min.z + mid_z[0];
+                        minimum.w = special->display_special->bounds_min_w;
+                        maximum.y = special->display_special->bounds_max.y + mid_z[-1];
+                        maximum.w = special->display_special->bounds_max_w;
+                        maximum.z = special->display_special->bounds_max.z + mid_z[0];
+                        maximum.x = special->display_special->bounds_max.x + mid_z[-2];
+                        hit = CalculateRayBoxIntersection(minimum, maximum, start, direction, 30.0f, distance);
                     }
                     if (hit && best_distance + best_distance > distance) {
                         best_distance = distance;
@@ -543,7 +467,7 @@ MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object
             if (system != NULL && system->buildits != NULL) {
                 GIZBUILDIT_s *item = system->buildits;
                 for (i32 index = 0; index < system->count; ++index, ++item) {
-                    if (item->availability_flags & 1 && item->build_state != 2 && item->availability_flags & 2) {
+                    if (item->available_active && item->build_state != 2 && item->available_visible) {
                         VuVec center;
                         f32 radius;
                         CalcAveragePosAndRad(*item, center, radius, true);
@@ -574,20 +498,21 @@ MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object
                 }
             }
         }
-        if ((flags & 0x100) && world->hat_machine_sys != NULL && TouchHacks::CanUseHatMachine(object)) {
-            HATMACHINE_s *item = world->hat_machine_sys->machines;
-            uintptr_t position_z =
-                item != NULL ? reinterpret_cast<uintptr_t>(item) + offsetof(HATMACHINE_s, position) + offsetof(NUVEC, z)
-                             : 0;
-            for (i32 index = 0; index < world->hat_machine_sys->count; ++index, ++item, position_z += sizeof(*item)) {
-                if (item == NULL || (item->flags & 15) != 12)
-                    continue;
-                const NUVEC *position = reinterpret_cast<const NUVEC *>(position_z - offsetof(NUVEC, z));
-                VuVec center(position->x, position->y, position->z, 1.0f);
-                f32 distance = CalcCapsuleIntersectDistance(start, direction, best_distance, center, 0.2f);
-                if (best_distance > distance) {
-                    best_distance = distance;
-                    best = item->GetMechObjectInterface();
+        if ((flags & 0x100) && world->hat_machine_sys != NULL) {
+            if (TouchHacks::CanUseHatMachine(object)) {
+                HATMACHINE_s *item = world->hat_machine_sys->machines;
+                const f32 *position_z = &item->position.z;
+                for (i32 index = 0; index < world->hat_machine_sys->count;
+                     ++index, ++item, position_z += sizeof(*item) / sizeof(*position_z)) {
+                    if (item == NULL || item->state_bit0 || item->state_bit1 || !item->progress_state1 ||
+                        !item->progress_state0)
+                        continue;
+                    VuVec center(position_z[-2], position_z[-1], position_z[0], 1.0f);
+                    f32 distance = CalcCapsuleIntersectDistance(start, direction, best_distance, center, 0.2f);
+                    if (best_distance > distance) {
+                        best_distance = distance;
+                        best = item->GetMechObjectInterface();
+                    }
                 }
             }
         }
@@ -622,7 +547,7 @@ MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object
             const f32 *position_z = &item->position.z;
             for (i32 index = 0; index < system->count;
                  ++index, ++item, position_z += sizeof(*item) / sizeof(*position_z)) {
-                if ((item->flags & 11) != 8 || !GizPanel_CanUsePanel(&object, item))
+                if (item->reserved_flag || item->state || !item->track_player || !GizPanel_CanUsePanel(&object, item))
                     continue;
                 VuVec center(position_z[-2], position_z[-1], position_z[0], 1.0f);
                 f32 distance = CalcCapsuleIntersectDistance(start, direction, best_distance, center, 0.2f);
@@ -636,7 +561,7 @@ MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object
             GIZTURRETSYS_s *system = world->giz_turret_sys;
             GIZTURRET_s *item = system->turrets;
             for (i32 index = 0; index < system->count; ++index, ++item) {
-                if (item == NULL || (item->flags & 0x22) != 2)
+                if (item == NULL || !item->active || item->update_disabled)
                     continue;
                 VuVec center(item->field_0x3c.x, item->field_0x3c.y, item->field_0x3c.z, 1.0f);
                 f32 distance = CalcCapsuleIntersectDistance(start, direction, best_distance, center, item->field_0x140);
@@ -675,9 +600,8 @@ MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object
             VuVec center(collision_position->x, collision_position->y, collision_position->z, 1.0f);
             if (!large)
                 center.y = candidate->apiobj.scaled_height * 0.25f + center.y;
-            f32 radius =
-                (large ? 2.5f : ((candidate->apiobj.object_flags & 0x80) ? 1.0f : 1.3f)) * candidate->field_0x1008;
-            if (WORLD->current_level == DEATHSTAR2BATTLEB_LDATA && (candidate->apiobj.object_flags & 0x80))
+            f32 radius = (large ? 2.5f : (candidate->apiobj.is_player ? 1.0f : 1.3f)) * candidate->field_0x1008;
+            if (WORLD->current_level == DEATHSTAR2BATTLEB_LDATA && candidate->apiobj.is_player)
                 radius *= 0.8f;
             f32 distance = CalcCapsuleIntersectDistance(start, direction, best_distance, center, radius);
             if (!large && !(candidate->apiobj.character_data->model_flags & 0x2000) && distance == 1000000000.0f) {
@@ -688,13 +612,13 @@ MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object
             bool had_nonplayer = selected != NULL && selected_nonplayer;
             f32 weighted = had_nonplayer && !nonplayer ? distance * 0.5f : distance;
             if (weighted_distance > weighted) {
-                if ((flags & 0x1000) && (!selected_nonplayer) && selected != NULL && nonplayer) {
-                    selected_nonplayer = false;
-                } else {
+                if (!((flags & 0x1000) && (!selected_nonplayer) && selected != NULL && nonplayer)) {
                     weighted_distance = weighted;
                     selected_distance = distance;
                     selected = candidate;
                     selected_nonplayer = nonplayer;
+                } else {
+                    selected_nonplayer = false;
                 }
             }
         }
@@ -774,5 +698,82 @@ MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object
         }
     }
     return required_target == NULL || required_target == best ? best : NULL;
+}
+
+char const *MechInputTouchSystem::GetName() {
+    return "MechInputTouchSystem";
+}
+
+void MechInputTouchSystem::ProcessEvenWhenPaused(ThingProcessData *data) {
+    if (inputTouchDevice == NULL) {
+        return;
+    }
+    const i32 layout = ChooseTouchLayout(data->paused != 0);
+    if (inputTouchDevice->GetCurrentLayoutIndex() != static_cast<u32>(layout)) {
+        ResetAllOwners();
+        inputTouchDevice->SetCurrentLayoutIndex(layout);
+    }
+}
+
+bool CalculateRayBoxIntersection(VuVec const &minimum, VuVec const &maximum, VuVec const &start, VuVec const &direction,
+                                 float maximum_distance, float &distance) {
+    f32 near_distance;
+    f32 far_distance;
+    if (direction.x >= 0.0f) {
+        near_distance = (minimum.x - start.x) / direction.x;
+        far_distance = (maximum.x - start.x) / direction.x;
+    } else {
+        near_distance = (maximum.x - start.x) / direction.x;
+        far_distance = (minimum.x - start.x) / direction.x;
+    }
+
+    f32 axis_near_distance;
+    f32 axis_far_distance;
+    if (direction.y >= 0.0f) {
+        axis_near_distance = (minimum.y - start.y) / direction.y;
+        axis_far_distance = (maximum.y - start.y) / direction.y;
+    } else {
+        axis_near_distance = (maximum.y - start.y) / direction.y;
+        axis_far_distance = (minimum.y - start.y) / direction.y;
+    }
+
+    if (near_distance > axis_far_distance || axis_near_distance > far_distance) {
+        return false;
+    }
+    near_distance = MAX(axis_near_distance, near_distance);
+    far_distance = MIN(axis_far_distance, far_distance);
+
+    if (direction.z >= 0.0f) {
+        axis_near_distance = (minimum.z - start.z) / direction.z;
+        axis_far_distance = (maximum.z - start.z) / direction.z;
+    } else {
+        axis_near_distance = (maximum.z - start.z) / direction.z;
+        axis_far_distance = (minimum.z - start.z) / direction.z;
+    }
+
+    if (near_distance > axis_far_distance || axis_near_distance > far_distance) {
+        return false;
+    }
+    far_distance = MIN(axis_far_distance, far_distance);
+    near_distance = MAX(axis_near_distance, near_distance);
+    distance = near_distance;
+    return maximum_distance > near_distance && far_distance > 0.0f;
+}
+
+f32 CalcCapsuleIntersectDistance(VuVec const &start, VuVec const &direction, f32 maximum_distance, VuVec const &centre,
+                                 f32 radius) {
+    const f32 delta_x = centre.x - start.x;
+    const f32 delta_y = centre.y - start.y;
+    const f32 delta_z = centre.z - start.z;
+    f32 distance = direction.x * delta_x + direction.y * delta_y + direction.z * delta_z;
+
+    if (distance >= 0.0f && distance < maximum_distance) {
+        const f32 distance_from_axis_squared =
+            delta_x * delta_x + delta_y * delta_y + delta_z * delta_z - distance * distance;
+        if (radius * radius >= distance_from_axis_squared) {
+            return distance;
+        }
+    }
+    return 1.0e9f;
 }
 

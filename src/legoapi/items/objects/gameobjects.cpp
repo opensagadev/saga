@@ -120,12 +120,11 @@
 #include <ctype.h>
 #include <limits.h>
 
-i32 lightning_type;
+GameObject_s *Obj = NULL;
+u32 BackUpPlayers[0x872];
+i32 HIGHGAMEOBJECT = 0;
 
-// Enabled in the target data image.  Ordinary background characters are
-// staggered across frames; special movement states opt back into full-rate
-// processing through the forced-update path.
-i32 timebase_updates = 1;
+
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -138,23 +137,6 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 extern i16 id_BUGGY, id_RADIOCAR, id_POLICECAR, id_MOWER;
 
 u8 grapple_attach_frames = 5;
-
-extern "C" {
-    ed_module_s edTimingDesc = {NULL,
-                                NULL,
-                                "Timings",
-                                ThingManager::edTimingInit,
-                                NULL,
-                                ThingManager::edTimingEnter,
-                                NULL,
-                                NULL,
-                                NULL,
-                                NULL,
-                                0x656d6974,
-                                ThingManager::edTimingProc,
-                                ThingManager::edTimingRender,
-                                NULL};
-}
 
 i32 BaseThing::RemoveDependancies(ThingRemoveData *) {
     return 1;
@@ -187,27 +169,19 @@ void BaseThing::Display(ThingRenderData *) {
 void BaseThing::Effects(ThingRenderData *) {
 }
 
-i32 speeder_hitpoints_lost;
-
 GameObject_s *player_tag_to;
 GameObject_s *player_tag_from;
 f32 player_tag_timer;
 i32 do_player_tag;
 
-f32 Hub_PadSpeed[2];
-u16 Hub_PadAngle[2];
-GameObject_s *CarWashHack;
-f32 AIFireIntervalMul = 1.0f;
-f32 GhostLightMul = 1.0f;
-f32 GhostLightTargetMul = 1.0f;
-f32 CurrentSpeedOverride;
-f32 lightning_sizew[2] = {0.02f, 0.02f};
-f32 lightning_sizel[2] = {0.1f, 0.1f};
-f32 lightning_sizewab[2] = {0.01f, 0.01f};
-f32 lightning_endw[2] = {0.1f, 0.1f};
-u32 lightning_col[2] = {0xff808040, 0xff808040};
-f32 CurrentSpeed = 10.0f;
-f32 BaseCurrentSpeed = 10.0f;
+extern f32 AIFireIntervalMul;
+extern f32 lightning_sizew[2];
+extern f32 lightning_sizel[2];
+extern f32 lightning_sizewab[2];
+extern f32 lightning_endw[2];
+extern u32 lightning_col[2];
+extern f32 CurrentSpeed;
+extern f32 BaseCurrentSpeed;
 
 struct GameObject_s;
 
@@ -215,8 +189,6 @@ extern "C" {
     extern i16 id_TROOPERCANNON;
 }
 
-i32 addcreature_override_id_check;
-f32 default_mover_extra = 0.05f;
 
 extern "C" i16 id_LANDSPEEDER;
 extern i32 LevFlag[4];
@@ -225,12 +197,9 @@ extern i32 LevFlag[4];
 
 struct EDCREATURE_s;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -264,14 +233,8 @@ inline void EdVectorControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
 }
 
-inline EdClassObjectNameControl::~EdClassObjectNameControl() {
-}
-
 inline void EdClassObjectNameControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
-}
-
-inline EdSubSystem::~EdSubSystem() {
 }
 
 inline void EdControl::operator delete(void *memory) {
@@ -288,27 +251,11 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #ifndef ANDROID
     void NuGetCurrentThreadId(void) {
         STUBBED();
@@ -324,24 +271,6 @@ extern "C" {
 // This alignment affects PodRaceAUpdate codegen even though the linked address is 32-byte aligned.
 
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -405,10 +334,10 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 void GameObjectDimensions(GameObject_s *object) {
     APIOBJECT &api = object->apiobj;
     if (object->use_model_origin != 0 && object->field_0xd24 == 1.0f &&
-        api.character_data->player_config->collision_origin_joint != -1 &&
-        api.character_model->points_of_interest[api.character_data->player_config->collision_origin_joint] != NULL &&
+        api.character_data->game_character->shield_locator != -1 &&
+        api.character_model->points_of_interest[api.character_data->game_character->shield_locator] != NULL &&
         api.field_0x288 != 0) {
-        const f32 radius = object->field_0x1004 * api.character_data->player_config->collision_origin_radius;
+        const f32 radius = object->field_0x1004 * api.character_data->game_character->collision_origin_radius;
         api.field_0x1dc = radius;
         api.field_0x1e0 = radius;
     } else {
@@ -467,8 +396,8 @@ GameObject_s *AddGameObject(i32 id) {
 
     const u8 object_index = object->apiobj.field_0x289;
     object->field_0x661 = 0xff;
-    object->apiobj.field_0x27f = 0xff;
-    object->apiobj.field_0x280 = 0xff;
+    object->apiobj.field_0x27f = -1;
+    object->apiobj.field_0x280 = -1;
     object->field_0x1086 = 2;
     object->apiobj.flags_low |= APIOBJECT_FLAG_IN_USE;
     object->apiobj.character = 1;
@@ -477,7 +406,7 @@ GameObject_s *AddGameObject(i32 id) {
     object->apiobj.field_0xa8 = 1.0f;
     object->field_0x1004 = 1.0f;
     object->field_0x1020 = 2000000.0f;
-    object->apiobj.field_0x281 = 0xff;
+    object->apiobj.field_0x281 = -1;
     object->apiobj.field_0x218 = object->apiobj.water_height = object->apiobj.field_0x220 = 2000000.0f;
 
     HIGHGAMEOBJECT = 0;
@@ -488,8 +417,8 @@ GameObject_s *AddGameObject(i32 id) {
     }
 
     object->ai.owner = object;
-    object->apiobj.field_0x2a8 = 0;
-    object->apiobj.field_0x2ac = 0;
+    object->apiobj.ai_area_mask_low = 0;
+    object->apiobj.ai_area_mask_high = 0;
     object->apiobj.objptr = object;
     object->apiobj.ai = &object->ai;
 
@@ -569,20 +498,19 @@ void ScaleGameObject(GameObject_s *object) {
     object->apiobj.scaled_radius = character->field13_0x2c * scale;
     object->apiobj.collision_radius = object->field_0x1008 * scale;
     object->apiobj.collision_height = object->apiobj.collision_radius * object->collision_y_scale;
-    object->apiobj.scaled_height = (character->field16_0x38 - character->field15_0x34) * object->field_0x1004;
+    object->apiobj.scaled_height = (character->bounds_max_y - character->bounds_min_y) * object->field_0x1004;
 }
 
 void GetTopBot(GameObject_s *object) {
     CHARACTERDATA *character = object->apiobj.character_data;
-    const f32 bottom = character->field15_0x34;
-    const f32 top = character->field16_0x38;
-    object->field_0xffc = bottom;
-    object->field_0x1000 = top;
+    object->character_bottom = character->bounds_min_y;
+    object->character_top = character->bounds_max_y;
 
     if (object->field_0x1008 == 0.0f) {
         object->collision_y_scale = 0.0f;
     } else {
-        object->collision_y_scale = (top - bottom) / (object->field_0x1008 * 2.0f);
+        object->collision_y_scale =
+            (character->bounds_max_y - character->bounds_min_y) / (object->field_0x1008 * 2.0f);
     }
 }
 
@@ -727,14 +655,14 @@ void GameObjectOrigin(GameObject_s *object) {
     f32 predicted_vertical_displacement;
     f32 origin_x;
     f32 origin_z;
-    PLAYERCHARACTERCONFIG_s *config;
+    GAMECHARACTERDATA_s *config;
     i32 model_origin_joint;
     if (object->use_model_origin != 0 &&
-        (config = api.character_data->player_config, model_origin_joint = config->model_origin_joint) != -1 &&
+        (config = api.character_data->game_character, model_origin_joint = config->collision_locator) != -1 &&
         api.character_model != NULL && api.character_model->points_of_interest[model_origin_joint] != NULL) {
         f32 predicted_x;
         f32 predicted_z;
-        if ((object->field_0xe24 & GAMEOBJECT_E24_FLAG_JOINT_MATRICES_UPDATED) != 0) {
+        if (object->locators_updated) {
             const f32 frame_time = FRAMETIME;
             predicted_x = api.previous_velocity.x * frame_time;
             predicted_vertical_displacement = api.previous_velocity.y * frame_time;
@@ -757,10 +685,10 @@ void GameObjectOrigin(GameObject_s *object) {
         api.collision_position.z += predicted_z;
         origin_x = api.position.x + predicted_x;
         origin_z = api.position.z + predicted_z;
-    } else if (object->use_model_origin != 0 && object->field_0xd24 == 1.0f && config->collision_origin_joint != -1 &&
-               api.character_model->points_of_interest[config->collision_origin_joint] != NULL &&
+    } else if (object->use_model_origin != 0 && object->field_0xd24 == 1.0f && config->shield_locator != -1 &&
+               api.character_model->points_of_interest[config->shield_locator] != NULL &&
                api.field_0x288 != 0) {
-        api.collision_position = *NUMTX_GET_ROW_VEC(&object->joint_matrices[config->collision_origin_joint], 3);
+        api.collision_position = *NUMTX_GET_ROW_VEC(&object->joint_matrices[config->shield_locator], 3);
         const f32 frame_time = FRAMETIME;
         origin_x = api.position.x + api.previous_velocity.x * frame_time;
         origin_z = api.position.z + api.previous_velocity.z * frame_time;
@@ -833,7 +761,7 @@ void SnapCreaturePos(GameObject_s *object, NUVEC *position, i32 angle, AIPATHINF
     object->apiobj.start_position = object->apiobj.position;
     object->apiobj.respawn_position = object->apiobj.position;
     object->apiobj.last_safe_position = object->apiobj.position;
-    object->ai_update_position = object->apiobj.position;
+    object->saved_position = object->apiobj.position;
     object->reset_velocity = v000;
     object->apiobj.velocity = v000;
     InitSurfaceInfo(object);
@@ -849,7 +777,7 @@ void SnapCreaturePos(GameObject_s *object, NUVEC *position, i32 angle, AIPATHINF
 
 void UpdateLastSafePosition(GameObject_s *object) {
     APIOBJECT &api = object->apiobj;
-    object->field_0xf02 &= ~0x40;
+    object->on_safe_position = 0;
     if (api.field_0x287 == 0 && (LEGOCONTEXT_DOOMED == -1 || object->character_context != LEGOCONTEXT_DOOMED) &&
         (api.flags_low & 4) == 0) {
         api.field_0x1c0 = api.position;
@@ -869,13 +797,13 @@ void UpdateLastSafePosition(GameObject_s *object) {
         }
         if (unsafe && VehicleArea != 0 && BonusArea != 0)
             unsafe =
-                !(static_cast<GAMECHARACTERDATA *>(terrain_object->apiobj.character_data->field11_0x24)->field_0x28 >
+                !(terrain_object->apiobj.character_data->game_character->field_0x28 >
                   0.0f);
         if (WORLD->current_level == NEWTOWN_LDATA && terrain_object->field_0xe31 == 1 &&
             terrain_object->apiobj.position.y > 0.7f)
             unsafe = true;
         do {
-            if ((object->field_0xf00 & 4) != 0)
+            if (object->skip_safe_position)
                 break;
             const i8 context = object->character_context;
             if ((CInfo[context].flags & (8ull << 32)) != 0)
@@ -886,7 +814,7 @@ void UpdateLastSafePosition(GameObject_s *object) {
                 VehicleArea == 0 && object->id != id_TRAININGREMOTE) {
                 const u32 flags = api.character_data->model_flags;
                 if (((flags & 0x2000) == 0 ||
-                     !(static_cast<GAMECHARACTERDATA *>(api.character_data->field11_0x24)->field_0x28 > 0.0f)) &&
+                     !(api.character_data->game_character->field_0x28 > 0.0f)) &&
                     ((flags & 0x8000) == 0 || object->field_0xe31 != 1))
                     break;
             }
@@ -902,7 +830,7 @@ void UpdateLastSafePosition(GameObject_s *object) {
             if (!(api.lower_position.y > api.field_0x218 - 0.1f) || unsafe ||
                 (VehicleArea != 0 && TouchHacks::CheckForAboutToRunIntoKillTerrain(*object, 1.0f)))
                 break;
-            object->field_0xf02 |= 0x40;
+            object->on_safe_position = 1;
             api.last_safe_position = api.position;
             object->fall_recovery_timer = 0.0f;
             if ((object->ai.path_info.flags & 1) != 0 && (object->ai.path_info.connection->traversal_flags[1] |
@@ -940,7 +868,7 @@ safe_position_done:
             ClearLastSafeTakeoverSource(object);
         api.last_safe_position = api.respawn_position;
     }
-    object->field_0xf00 &= ~4;
+    object->skip_safe_position = 0;
 }
 
 void GameObjectSetCanUse(GameObject_s *object, void *target, unsigned char action, unsigned char, float parameter) {

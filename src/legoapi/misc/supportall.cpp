@@ -1,9 +1,6 @@
 // Original translation unit reconstructed from the reference address map.
 // Functions are defined in original address order.
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 #include "nu2api/nu3d/nuprim.h"
 #include "nu2api/nu3d/android/nutimebar_plain.h"
 #include "nu2api/numath/nuvec.h"
@@ -57,6 +54,7 @@
 #include "nu2api/nucore/nuhgobj.h"
 #include "legoapi/items/objects/gameobjects.h"
 
+i32 MemoryManager::Error_AllocMemFailed;
 MemoryManager theMemoryManager;
 BIGBUFFER_s BigBuffer;
 void *theThingManager = NULL;
@@ -65,7 +63,7 @@ void bgProcClose() {
 }
 
 void CloakMovement(GameObject_s *object) {
-    const i32 index = object->field_0x1089;
+    const u8 index = object->field_0x1089;
     if (index > 2) {
         return;
     }
@@ -73,60 +71,57 @@ void CloakMovement(GameObject_s *object) {
     if (character->cloak_joint == -1) {
         return;
     }
-    u8 *state = reinterpret_cast<u8 *>(object) + index * 0x34;
-    f32 &value = *reinterpret_cast<f32 *>(state + 0xf50);
-    f32 phase = NuFsqrt((value - character->field_0x60) / (character->field_0x5c - character->field_0x60));
-    f32 low_weight;
+
+    f32 phase = NuFsqrt((object->joint_modifiers[index].rotation.z - character->field_0x60) /
+                        (character->field_0x5c - character->field_0x60));
     f32 high_weight;
-    if (LEGOACT_FALL != -1) {
-        i16 animation;
-        if (object->apiobj.anim_packet.blending == 0) {
-            animation = object->apiobj.anim_packet.animation_index;
+    f32 low_weight;
+    if (LEGOACT_FALL != -1 &&
+        (object->apiobj.anim_packet.blending != 0 ? LEGOACT_FALL == object->apiobj.anim_packet.blend_animation_b
+                                                  : LEGOACT_FALL == object->apiobj.anim_packet.animation_index)) {
+        phase = FRAMETIME + FRAMETIME + phase;
+        if (phase > 1.0f) {
+            high_weight = 1.0f;
+            low_weight = 0.0f;
         } else {
-            animation = object->apiobj.anim_packet.blend_animation_b;
-        }
-        if (animation == LEGOACT_FALL) {
-            phase = FRAMETIME + FRAMETIME + phase;
-            if (phase > 1.0f) {
-                high_weight = 1.0f;
-                low_weight = 0.0f;
-            } else {
-                high_weight = phase * phase;
-                low_weight = 1.0f - high_weight;
-            }
-            goto apply_weights;
-        }
-    }
-
-    high_weight = 0.0f;
-    phase = phase - (FRAMETIME + FRAMETIME);
-    low_weight = 1.0f;
-    if (!(phase < 0.0f)) {
-        high_weight = phase * phase;
-        low_weight = 1.0f - high_weight;
-    }
-
-apply_weights:
-    const u8 current_index = object->field_0x1089;
-    const u32 state_index = current_index;
-    state = reinterpret_cast<u8 *>(object) + state_index * 0x34;
-    CHARACTERDATA *character_data = object->apiobj.character_data;
-    state[0xf78] = static_cast<u8>(character_data->game_character->cloak_joint);
-    GAMECHARACTERDATA_s *current_character = character_data->game_character;
-    const f32 interpolated_value =
-        high_weight * current_character->field_0x5c + low_weight * current_character->field_0x60;
-    *reinterpret_cast<f32 *>(state + 0xf50) = interpolated_value;
-    if (interpolated_value != 0.0f) {
-        state[0xf79] = 0x21;
-        if (current_character->field_0x60 <= current_character->field_0x5c) {
-            *reinterpret_cast<i16 *>(state + 0xf70) = static_cast<i16>(current_character->field_0x5c * 32768.0f);
-            *reinterpret_cast<i16 *>(state + 0xf76) = static_cast<i16>(current_character->field_0x60 * 32768.0f);
-        } else {
-            *reinterpret_cast<i16 *>(state + 0xf70) = static_cast<i16>(current_character->field_0x60 * 32768.0f);
-            *reinterpret_cast<i16 *>(state + 0xf76) = static_cast<i16>(current_character->field_0x5c * 32768.0f);
+            high_weight = phase * phase;
+            low_weight = 1.0f - high_weight;
         }
     } else {
-        state[0xf79] = 0;
+        phase = phase - (FRAMETIME + FRAMETIME);
+        if (phase < 0.0f) {
+            high_weight = 0.0f;
+            low_weight = 1.0f;
+        } else {
+            high_weight = phase * phase;
+            low_weight = 1.0f - high_weight;
+        }
+    }
+
+    const u8 current_index = object->field_0x1089;
+    const u32 current = current_index;
+    object->joint_modifiers[current].joint_index =
+        static_cast<u8>(object->apiobj.character_data->game_character->cloak_joint);
+    character = object->apiobj.character_data->game_character;
+    const f32 angle = high_weight * character->field_0x5c + low_weight * character->field_0x60;
+    object->joint_modifiers[current].rotation.z = angle;
+    if (angle != 0.0f) {
+        object->joint_modifiers[current].flags =
+            static_cast<NUJOINTANIM_FLAGS>(NUJOINTANIM_ROTATION | NUJOINTANIM_LIMIT_ROTATION_Z);
+        character = object->apiobj.character_data->game_character;
+        if (character->field_0x5c < character->field_0x60) {
+            object->joint_modifiers[current].rotation_limit_start[2] =
+                static_cast<i16>(character->field_0x60 * 10430.378f);
+            object->joint_modifiers[current].rotation_limit_end[2] =
+                static_cast<i16>(character->field_0x5c * 10430.378f);
+        } else {
+            object->joint_modifiers[current].rotation_limit_start[2] =
+                static_cast<i16>(character->field_0x5c * 10430.378f);
+            object->joint_modifiers[current].rotation_limit_end[2] =
+                static_cast<i16>(character->field_0x60 * 10430.378f);
+        }
+    } else {
+        object->joint_modifiers[current].flags = static_cast<NUJOINTANIM_FLAGS>(0);
     }
     object->field_0x1089 = current_index + 1;
 }
@@ -200,13 +195,10 @@ void ThingManager::AddThingAfterThis(BaseThing *thing) {
 }
 
 void ThingManager::RemoveTemporaryThings() {
-    i32 i = this->count - 1;
-    if (i >= this->permanent_count) {
-        do {
-            delete this->things[i];
-            this->things[i] = NULL;
-            --i;
-        } while (i >= this->permanent_count);
+    i32 i = this->count;
+    while (--i >= this->permanent_count) {
+        delete this->things[i];
+        this->things[i] = NULL;
     }
     this->count = this->permanent_count;
 }
@@ -271,6 +263,23 @@ void ThingManager::edTimingEnter() {
                     const_cast<char *>(static_cast<ThingManager *>(theThingManager)->things[i]->GetName())));
         }
     }
+}
+
+extern "C" {
+    ed_module_s edTimingDesc = {NULL,
+                                NULL,
+                                "Timings",
+                                ThingManager::edTimingInit,
+                                NULL,
+                                ThingManager::edTimingEnter,
+                                NULL,
+                                NULL,
+                                NULL,
+                                NULL,
+                                0x656d6974,
+                                ThingManager::edTimingProc,
+                                ThingManager::edTimingRender,
+                                0};
 }
 
 void ThingManager::cbEdTrackCancel(eduimenu_s *menu, eduimenu_s *) {
@@ -385,13 +394,13 @@ void ThingManager::ProcessThings(ThingProcessData *data) {
             }
         }
     }
-    if (data->paused == 0) {
+    if (data->paused != 0) {
         for (i32 i = 0; i < this->count; ++i) {
-            if (this->things[i] != NULL && (this->things[i]->flags & THING_FLAG_SKIP_PROCESS) == 0) {
+            if (this->things[i] != NULL && (this->things[i]->flags & THING_FLAG_SKIP_PROCESS_ONLY_WHEN_PAUSED) == 0) {
                 if (this->things[i]->profiling_0xc != 0) {
                     _NuTimeBarSlotBegin(this->timebar, 0, name);
                 }
-                this->things[i]->Process(data);
+                this->things[i]->ProcessOnlyWhenPaused(data);
                 if (this->things[i]->profiling_0xc != 0) {
                     _NuTimeBarSlotEnd(this->timebar, 0);
                 }
@@ -399,11 +408,11 @@ void ThingManager::ProcessThings(ThingProcessData *data) {
         }
     } else {
         for (i32 i = 0; i < this->count; ++i) {
-            if (this->things[i] != NULL && (this->things[i]->flags & THING_FLAG_SKIP_PROCESS_ONLY_WHEN_PAUSED) == 0) {
+            if (this->things[i] != NULL && (this->things[i]->flags & THING_FLAG_SKIP_PROCESS) == 0) {
                 if (this->things[i]->profiling_0xc != 0) {
                     _NuTimeBarSlotBegin(this->timebar, 0, name);
                 }
-                this->things[i]->ProcessOnlyWhenPaused(data);
+                this->things[i]->Process(data);
                 if (this->things[i]->profiling_0xc != 0) {
                     _NuTimeBarSlotEnd(this->timebar, 0);
                 }
@@ -488,24 +497,23 @@ BaseThing::BaseThing() {
 // and carves the thing-pointer array from the
 // theMemoryManager linear pool. On allocation failure the array is NULL — the
 // manager then simply never accepts things (AddThing's count < max check).
-ThingManager::ThingManager(i32 max_things) {
-    const usize need = static_cast<usize>(max_things) * sizeof(*things);
-
-    BaseThing **array = NULL;
-    if (*theMemoryManager.end_cell - *theMemoryManager.cursor_cell > need) {
-        const usize aligned = ALIGN(*theMemoryManager.cursor_cell, 0x10);
-        *theMemoryManager.cursor_cell = aligned + need;
-        array = reinterpret_cast<BaseThing **>(aligned);
-        memset(array, 0, need);
-        theMemoryManager.allocated += need;
-        theMemoryManager.remaining -= need;
-        theMemoryManager.high_water = *theMemoryManager.cursor_cell;
+static inline void *ThingManager_AllocLinear(usize size) {
+    usize memory = *theMemoryManager.cursor_cell;
+    if (*theMemoryManager.end_cell - memory <= size) {
+        return NULL;
     }
-    this->things = array;
+    memory = ALIGN(memory, 0x10);
+    *theMemoryManager.cursor_cell = memory + size;
+    memset(reinterpret_cast<void *>(memory), 0, size);
+    theMemoryManager.allocated += size;
+    theMemoryManager.remaining -= size;
+    theMemoryManager.high_water = *theMemoryManager.cursor_cell;
+    return reinterpret_cast<void *>(memory);
+}
+
+ThingManager::ThingManager(i32 max_things) {
+    this->things = static_cast<BaseThing **>(ThingManager_AllocLinear(max_things * sizeof(*things)));
     this->max_things = max_things;
-    // Profiling sets are a deferred subsystem; the handle is only ever passed
-    // to the NuTimeBarSlotBegin/End stubs, so NULL behaves like the original
-    // with profiling disabled.
     this->timebar = NuTimeBarCreateSet(0);
     theThingManager = this;
 }

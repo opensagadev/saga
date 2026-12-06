@@ -78,14 +78,14 @@ void MenuDrawMissions(MENU_s *menu) {
         return;
     const f32 alpha = MenuAlpha;
     SmartTextEx(TTab[MissionSys->missions[hub_mission].name_id], 0.0f, -0.525f, 1.0f, 0.625f, 0.625f, 0.625f, 0, 255,
-                191, 0, 1.7f, 1, 0, 0, static_cast<i32>(255.0f * MissionsAlpha * alpha));
+                191, 0, 1.7f, 1, 0, 0, static_cast<i32>(128.0f * MissionsAlpha * alpha));
     if (Game.mission_save.completed[hub_mission] != 0 && alpha * MissionsAlpha > 0.0f) {
         const f32 opacity = alpha * MissionsAlpha;
         Hub_DrawImportantBrick(211, -0.15f, HUB_EPISODETITLEY + 0.1f, opacity, -1, -1);
         char time[64], text[64];
         Text_MakeTime(Game.mission_save.best_times[hub_mission], 0, 1, 1, time);
         sprintf(text, "~0(~2%s~0)", time);
-        Text3DEx(text, 0.15f, -0.365f, 1.0f, 0.5f, 0.5f, 0.5f, 0, 0, 255, 0, static_cast<u8>(static_cast<i32>(opacity * 255.0f)));
+        Text3DEx(text, 0.15f, -0.365f, 1.0f, 0.5f, 0.5f, 0.5f, 0, 0, 255, 0, static_cast<u8>(static_cast<i32>(opacity * 128.0f)));
     }
     for (i32 i = 0; i < MissionSys->count; ++i) {
         f32 size = MissionIconScale[i] * 0.075f + 0.125f;
@@ -115,24 +115,24 @@ void MenuDrawMissions(MENU_s *menu) {
     f32 opacity = MenuPacket.active_player[0] ? 1.0f : DROPINALPHA;
     DrawCharIcon(MenuPacket.player_model[0], -ICONX, STATSPOSY, 0.0f, ICONSIZE, 166, opacity, opacity, 1, NULL);
     i32 select[2], cancel[2], status[2];
-    if (!(MenuPacket.active_player[0] && MenuPacket.active_player[1])) {
-        select[0] = select[1] = tSELECT;
-        cancel[0] = cancel[1] = tEXIT;
-        status[0] = status[1] = tSELECTING;
-    } else {
+    if (MenuPacket.active_player[0] && MenuPacket.active_player[1]) {
         // Keep the second player's defaults: the reference leaves those locals unset.
         select[1] = tSELECT;
         cancel[1] = tEXIT;
         status[1] = tSELECTING;
-        if (MenuPacket.reserved_1[0]) {
-            select[0] = -1;
-            cancel[0] = tCANCEL;
-            status[0] = tSELECTED;
-        } else {
+        if (!MenuPacket.reserved_1[0]) {
             select[0] = tSELECT;
             cancel[0] = tEXIT;
             status[0] = tSELECTING;
+        } else {
+            select[0] = -1;
+            cancel[0] = tCANCEL;
+            status[0] = tSELECTED;
         }
+    } else {
+        select[0] = select[1] = tSELECT;
+        cancel[0] = cancel[1] = tEXIT;
+        status[0] = status[1] = tSELECTING;
     }
     DrawPlayerIconPrompts(MenuPacket.active_player[0], select[0], 1.0f, -1, cancel[0], -1, status[0],
                           MenuPacket.active_player[1], select[1], 1.0f, -1, cancel[1], -1, status[1]);
@@ -175,73 +175,49 @@ void InitMission(MISSIONSYS *ms, i32 idx) {
     Cheats_TurnOff(0);
 }
 
+static inline i32 MissionsMenu_ReadPlayerInput(i32 player, i32 &start, i32 &cancel, i32 &left, i32 &right) {
+    const i32 other = player ^ 1;
+    if (MenuPacket.active_player[player]) {
+        const u32 pressed = GamePad[player].buttons_pressed;
+        if (pressed & GAMEPAD_MENUSELECT) {
+            if (!MenuPacket.active_player[other]) {
+                start = 1;
+                return 1;
+            }
+            if (!MenuPacket.reserved_1[player]) {
+                MenuPacket.reserved_1[player] = 1;
+                if (MenuPacket.reserved_1[other]) {
+                    start = 1;
+                    return 1;
+                }
+                GameAudio_PlaySfx(0x30, NULL, 0, 0);
+            }
+        } else if (pressed & GAMEPAD_MENUCANCEL) {
+            if (!MenuPacket.active_player[other] || !MenuPacket.reserved_1[player]) {
+                cancel = 1;
+                return 1;
+            }
+            MenuPacket.reserved_1[player] = 0;
+            GameAudio_PlaySfx(0x31, NULL, 0, 0);
+        } else if (MenuPacket.reserved_1[0] == 0 && MenuPacket.reserved_1[1] == 0) {
+            const u32 directions = GamePad[player].left_directions;
+            if ((directions & GAMEPAD_DLEFT) || (pressed & (GAMEPAD_DLEFT | GAMEPAD_TOGGLELEFT)))
+                left = 1;
+            else if ((directions & GAMEPAD_DRIGHT) || (pressed & (GAMEPAD_DRIGHT | GAMEPAD_TOGGLERIGHT)))
+                right = 1;
+        }
+    }
+    return 0;
+}
+
 void MenuUpdateMissions(MENU_s *menu) {
     const i32 previous = hub_mission;
     i32 start = 0, cancel = 0, left = 0, right = 0;
     if (MissionSys != NULL) {
-        if (MenuPacket.active_player[0]) {
-            const u32 pressed = GamePad[0].buttons_pressed;
-            if (pressed & GAMEPAD_MENUSELECT) {
-                if (!MenuPacket.active_player[1]) {
-                    start = 1;
-                    goto collected_input;
-                }
-                if (!MenuPacket.reserved_1[0]) {
-                    MenuPacket.reserved_1[0] = 1;
-                    if (MenuPacket.reserved_1[1] != 0) {
-                        start = 1;
-                        goto collected_input;
-                    }
-                    GameAudio_PlaySfx(0x30, NULL, 0, 0);
-                }
-            } else if (pressed & GAMEPAD_MENUCANCEL) {
-                if (!MenuPacket.active_player[1] || !MenuPacket.reserved_1[0]) {
-                    cancel = 1;
-                    goto collected_input;
-                }
-                MenuPacket.reserved_1[0] = 0;
-                GameAudio_PlaySfx(0x31, NULL, 0, 0);
-            } else if (MenuPacket.reserved_1[0] == 0 && MenuPacket.reserved_1[1] == 0) {
-                const u32 directions = GamePad[0].unknown_10;
-                if ((directions & GAMEPAD_DLEFT) || (pressed & (GAMEPAD_DLEFT | GAMEPAD_TOGGLELEFT)))
-                    left = 1;
-                else if ((directions & GAMEPAD_DRIGHT) || (pressed & (GAMEPAD_DRIGHT | GAMEPAD_TOGGLERIGHT)))
-                    right = 1;
-            }
-        }
-        if (MenuPacket.active_player[1] != 0) {
-            const u32 pressed = GamePad[1].buttons_pressed;
-            if (pressed & GAMEPAD_MENUSELECT) {
-                if (!MenuPacket.active_player[0]) {
-                    start = 1;
-                    goto collected_input;
-                }
-                if (!MenuPacket.reserved_1[1]) {
-                    MenuPacket.reserved_1[1] = 1;
-                    if (MenuPacket.reserved_1[0]) {
-                        start = 1;
-                        goto collected_input;
-                    }
-                    GameAudio_PlaySfx(0x30, NULL, 0, 0);
-                }
-            } else if (pressed & GAMEPAD_MENUCANCEL) {
-                if (!MenuPacket.active_player[0] || (!MenuPacket.reserved_1[1])) {
-                    cancel = 1;
-                    goto collected_input;
-                }
-                MenuPacket.reserved_1[1] = 0;
-                GameAudio_PlaySfx(0x31, NULL, 0, 0);
-            } else if (MenuPacket.reserved_1[0] == 0 && MenuPacket.reserved_1[1] == 0) {
-                const u32 directions = GamePad[1].unknown_10;
-                if ((directions & GAMEPAD_DLEFT) || (pressed & (GAMEPAD_DLEFT | GAMEPAD_TOGGLELEFT)))
-                    left = 1;
-                else if (((directions & GAMEPAD_DRIGHT) != 0) || (pressed & (GAMEPAD_DRIGHT | GAMEPAD_TOGGLERIGHT)))
-                    right = 1;
-            }
-        }
+        if (!MissionsMenu_ReadPlayerInput(0, start, cancel, left, right))
+            MissionsMenu_ReadPlayerInput(1, start, cancel, left, right);
     } else
         cancel = 1;
-collected_input:
     if (menu->input_activity) {
         if (menu->confirm_pressed) {
             if (hub_mission == menu->selected_column)

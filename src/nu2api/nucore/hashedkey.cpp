@@ -1,7 +1,11 @@
 #include "nu2api/nucore/hashedkey.hpp"
 
-// The original exports Set as a weak out-of-line function (0x446b20, 94 bytes).
-__attribute__((weak)) void HashedKey::Set(const char *name) {
+// The original emits Set as a vague-linkage out-of-line copy (0x446b20, 94
+// bytes, in the MechInputTouchContextTasks unit). An inline in-class
+// definition gets inlined into every key constructor by GCC 4.7's early
+// inliner (estimated growth 10 <= early-inlining-insns), unlike retail's 19
+// calls, so it stays an ordinary out-of-line definition here.
+void HashedKey::Set(const char *name) {
     if (name == NULL) {
         value = 0;
         return;

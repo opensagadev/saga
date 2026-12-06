@@ -9,6 +9,9 @@
 #include "nushader.h"
 #include "nushader_internal.h"
 
+// Uber shader digest of the Caspian build; unreferenced, kept in .data.
+u8 uberShader2_md5_caspian[16] = {0x13, 0xa8, 0x53, 0xf4, 0xd2, 0x2a, 0xe2, 0x97, 0x85, 0x4b, 0xf6, 0x81, 0x07, 0xae, 0x63, 0x09};
+
 // Shader object key generation (retail ShaderObjectKey.cpp): the 104-byte
 // material block hashed with the forward/inverse CRC-16 pair.
 
@@ -101,7 +104,10 @@ namespace nu2api {
         // Auxiliary texture ids: selected only when the base flag / threshold says
         // the texture is actually bound.
         u8 specularId;
-        if (filter->variant == 0) {
+        if (filter->variant != 0) {
+            block[0x15] = 0;
+            specularId = 0;
+        } else {
             const KeyFlags *descFlags = reinterpret_cast<const KeyFlags *>(&filter->desc->flagsbits_1b8);
             if (descFlags->bits.lightmap_a) {
                 block[0x15] = descBytes[0xa9];
@@ -111,9 +117,6 @@ namespace nu2api {
                 block[0x15] = 0;
             }
             specularId = filter->desc->specular_map_tid > filter->texture_id_threshold ? descBytes[0xaa] : 0;
-        } else {
-            block[0x15] = 0;
-            specularId = 0;
         }
         block[0x16] = specularId;
 
@@ -145,7 +148,10 @@ namespace nu2api {
         block[0x20] = 1;
 
         // Shadow / animation variant selectors
-        if (filter->variant == 0) {
+        if (filter->variant != 0) {
+            block[0x24] = 0;
+            block[0x25] = 0;
+        } else {
             const NUSHADERMTLDESC *d = filter->desc;
             const KeyFlags *descFlags = reinterpret_cast<const KeyFlags *>(&d->flagsbits_1b8);
             u8 v24;
@@ -161,9 +167,6 @@ namespace nu2api {
             block[0x25] = descFlags->bits.lightmap_select
                               ? static_cast<u8>((d->lightmap_tex_id[0] > filter->texture_id_threshold) + 1)
                               : 0;
-        } else {
-            block[0x24] = 0;
-            block[0x25] = 0;
         }
 
         block[0x26] = filter->desc->field_1e4 > 0;
@@ -189,7 +192,8 @@ namespace nu2api {
         } else {
             texcoordIsLong = (vtxType == 10) | ((unitsLow & 3) == 2);
         }
-        if ((attr->z_mode == 0) || attr->z_mode == 2 || vtxType == 0 || vtxType == 10) {
+        const u8 zMode = attr->z_mode;
+        if (zMode == 0 || zMode == 2 || vtxType == 0 || vtxType == 10) {
             block[0x28] = texcoordIsLong;
         } else {
             block[0x28] = 0;
@@ -214,16 +218,11 @@ extern "C" void NuShaderObjectKeyGenerate2(u32 *key, const NUSHADERMTLDESC *desc
 
 extern "C" void NuShaderObjectKeyGenerate4(u32 *key, i32 flags, i32 selector) {
     // Serialized hash input, not a native pointer-bearing material structure.
-    u8 block[0x68] __attribute__((aligned(16))) = {};
+    u8 block[0x68];
+    memset(block, 0, sizeof(block));
     block[0x14] = 1;
-    block[0x0c] = uberShader2_md5[0];
-    block[0x0d] = uberShader2_md5[1];
-    block[0x0e] = uberShader2_md5[2];
-    block[0x0f] = uberShader2_md5[3];
-    block[0x10] = uberShader2_md5[4];
-    block[0x11] = uberShader2_md5[5];
-    block[0x12] = uberShader2_md5[6];
-    block[0x13] = uberShader2_md5[7];
+    for (i32 i = 0; i < 8; ++i)
+        block[0x0c + i] = uberShader2_md5[i];
     i32 byte0 = flags;
     i32 byte1 = (flags << 16) >> 24;
     i32 byte2 = (flags << 8) >> 24;

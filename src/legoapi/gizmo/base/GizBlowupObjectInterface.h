@@ -7,9 +7,9 @@ struct WORLDINFO_s;
 
 struct GizBlowupObjectInterface : MechObjectInterface {
     GizBlowupObjectInterface(GIZMOBLOWUP_s &);
+    const char *GetTargetName() const override;
     void GetPos(VuVec &, i32) const override;
     f32 GetRadius() const override;
-    const char *GetTargetName() const override;
     i32 GetObjectType() const override {
         return 4;
     }

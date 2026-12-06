@@ -23,20 +23,8 @@ void SetSpecialMove(GameObject_s *, AIPATHNODE_s *, AIPATHNODE_s *, char);
 void ClearSpecialMove(GameObject_s *);
 
 typedef struct AIPATHCNX_s {
-    union {
-        u32 traversal_flags[2];
-        struct {
-            u32 node_a;
-            u32 node_b;
-        };
-    };
-    union {
-        u32 original_traversal_flags[2];
-        struct {
-            u32 previous_node_a;
-            u32 previous_node_b;
-        };
-    };
+    u32 traversal_flags[2];
+    u32 original_traversal_flags[2];
     union {
         u8 node_indices[2];
         struct {
@@ -58,10 +46,7 @@ typedef struct AIPATHCNX_s {
         f32 distance;
         f32 width;
     };
-    union {
-        f32 horizontal_distance;
-        f32 cost;
-    };
+    f32 horizontal_distance;
     f32 max_horizontal_distance;
 } AIPATHCNX;
 
@@ -328,15 +313,9 @@ typedef struct AIGROUP_s {
 struct AIANTINODE_s {
     NUVEC position;
     f32 radius;
-    union {
-        f32 min_y;
-        f32 height;
-    };
+    f32 min_y;
     f32 min_y_offset;
-    union {
-        f32 max_y;
-        f32 max_height;
-    };
+    f32 max_y;
     f32 max_y_offset;
     union {
         nuhspecial_s special_handle;

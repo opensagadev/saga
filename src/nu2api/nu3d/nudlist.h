@@ -35,7 +35,7 @@ typedef struct nudisplaylistitem_s {
     u8 type;
     u8 id;
     i16 size;
-    void *next;
+    void *next; // CALL: packet handed to handler[type]; NEXT: item execution continues here
     u32 p[2];
 } NUDISPLAYLISTITEM;
 
@@ -123,7 +123,8 @@ extern "C" {
         struct nusortpri_s *sys_next;           // 0x08 global list link (manager sort_list)
         u32 reserved_0c;                        // 0x0c
         struct nusortpri_s *dlist_next;         // 0x10
-        u32 flags;                              // 0x14 bit1: already captured into current frame
+        u8 flags;                               // 0x14 bit1: already captured into current frame
+        u8 pad_15[3];                           // 0x15
         u32 field_18;                           // 0x18 initialised from manager field_4a8
         struct nudisplayscene_s *display_scene; // 0x1c owning display-list scene (NULL == fx)
         u16 nmtls;                              // 0x20 number of materials covered
@@ -420,6 +421,61 @@ extern "C" {
         return ((const NURENDERBUFFERBITS *)&scene->render_buffer)->current;
     }
 #ifdef __cplusplus
+}
+
+// Item-building helpers. Retail keeps them as file-local copies in every TU that uses them
+// (_ZL20NuDisplayListSetNextP19nudisplaylistitem_sPv etc. in the -O0 TUs), i.e. static inline
+// functions of this header. In -O3 code IPA-SRA turns NuDisplayListSetNext's item parameter into
+// a pointer to the `next` slot before inlining, so the store aliases any pointer field.
+static inline void NuDisplayListSetNext(nudisplaylistitem_s *item, void *next) {
+    item->next = next;
+}
+
+static inline void NuDisplayListSetID_CALL(nudisplaylistitem_s *item) {
+    item->id = 3;
+}
+
+static inline void NuDisplayListSetID_CNT(nudisplaylistitem_s *item) {
+    item->id = 0;
+}
+
+static inline void NuDisplayListSetID_NEXT(nudisplaylistitem_s *item) {
+    item->id = 1;
+}
+
+static inline void NuDisplayListSetID_RET(nudisplaylistitem_s *item) {
+    item->id = 4;
+}
+
+static inline void NuDisplayListSetID(nudisplaylistitem_s *item, u8 id) {
+    switch (id) {
+        case 0:
+            NuDisplayListSetID_CNT(item);
+            break;
+        case 1:
+            NuDisplayListSetID_NEXT(item);
+            break;
+        case 3:
+            NuDisplayListSetID_CALL(item);
+            break;
+        case 4:
+            NuDisplayListSetID_RET(item);
+            break;
+    }
+}
+
+static inline void NuDisplayListSetItem(nudisplaylistitem_s *item, u8 type, u8 id, void *next) {
+    item->type = type;
+    NuDisplayListSetNext(item, next);
+    NuDisplayListSetID(item, id);
+}
+
+static inline nudisplaylistitem_s *NuDisplayListAddItem(nudisplaylist_s *list, u8 type, void *next) {
+    list->items->type = type;
+    NuDisplayListSetID_CALL(list->items);
+    NuDisplayListSetNext(list->items, next);
+    list->items++;
+    return list->items - 1;
 }
 
 // Original core C++ entry point (_Z20NuDisplaySceneUnclipP16nudisplayscene_s).

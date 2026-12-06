@@ -168,10 +168,7 @@ struct instNUGCUTCHAR_s {
         void *character_model;
         void *character;
     };
-    union {
-        i32 field_04;
-        f32 blend_progress;
-    };
+    f32 blend_progress;
     u32 field_08;
     f32 animation_frame_a;
     f32 animation_frame_b;
@@ -319,7 +316,8 @@ struct instNUGCUTSCENE_s {
                     u8 flags_88_bit0 : 1;
                     u8 flags_88_bit1 : 1;
                     u8 paused : 1;
-                    u8 flags_88_high : 5;
+                    u8 flags_88_mid : 4;
+                    u8 use_matrix : 1; // instance matrix applies on top of the cut-scene animation
                 };
             };
             union {
@@ -354,7 +352,14 @@ struct instNUGCUTSCENE_s {
                     u8 flags_8c_high : 1;
                 };
             };
-            u8 flags_8d;
+            union {
+                u8 flags_8d;
+                struct {
+                    u8 flags_8d_low : 4;
+                    u8 camera_changed : 1; // the camera state animation switched cameras this update
+                    u8 flags_8d_high : 3;
+                };
+            };
             u8 pad_8e[2];
         };
         struct {

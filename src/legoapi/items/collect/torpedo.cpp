@@ -39,12 +39,17 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/numath/nuvu0.h"
 
 #include <string.h>
+#include "nu2api/numath/nuvu0.h"
 
+u8 PlayerTorpedoCount[8];
 static TORPEDOPACKET TorpedoPackets[16];
 
 f32 TORPEDOGRABRANGE2 = 36.0f;
+f32 AREATORPEDOSCALE = 1.0f;
+i32 giztorp_gizmotype_id = -1;
 f32 steal_torpedo_timer = 2.0f;
 f32 steal_torpedo_range = 2.0f;
 
@@ -98,9 +103,11 @@ void FreeTorpedoPacket(TORPEDOPACKET_s **packet) {
 void DropTorpedoPickups(TORPEDOPACKET_s *packet, i32 count) {
     if (count == 0 || packet == NULL)
         return;
-    count = MIN(count, packet->count);
-    if (count < 0)
+    if (count > packet->count) {
+        count = packet->count;
+    } else if (count < 0) {
         return;
+    }
     for (i32 index = 1; index <= count; ++index) {
         AddPickups(0, 0, 1, 0, &packet->pickup_positions[packet->count - index], &v010, 5.0f, -1, 1.0f, 2000000.0f,
                    NULL, 1, 0, true);
@@ -189,7 +196,7 @@ void Torpedo_UpdateJobbies(GameObject_s *object) {
     i32 player_index = -1;
     for (i32 index = 0; index < 2; ++index) {
         GameObject_s *player = Player[index];
-        if (player == NULL || (player->apiobj.flags_high & 0x10) == 0 || player->apiobj.field_0x287 != 0 ||
+        if (player == NULL || !player->apiobj.character || player->apiobj.field_0x287 != 0 ||
             !player->apiobj.player_controlled || (player->field_0xe20 & 0x20) != 0 || player->torpedo->count > 4 ||
             player->torpedo->steal_timer != 0.0f) {
             continue;
@@ -278,6 +285,8 @@ void *FindNearestTorpTarget(WORLDINFO_s *world, NUVEC *position, f32 distance_sq
 }
 
 void TorpedoCode(GameObject_s *object, i32 fire, f32 fire_cooldown) {
+    u8 target_type;
+    f32 distance;
     TORPEDOPACKET *packet = object->torpedo;
     if (packet == NULL)
         return;
@@ -305,7 +314,7 @@ void TorpedoCode(GameObject_s *object, i32 fire, f32 fire_cooldown) {
         NewRumble(object->pad_gamepad->pad, 0.5f, 0);
         NewBuzz(object->pad_gamepad->pad, 0.1f, 0);
         object->field_0xe23 |= 4;
-        object->field_0xef9 |= 8;
+        object->made_noise = 1;
         object->torpedo_fire_cooldown = fire_cooldown;
         object->torpedo->field_02 = 0;
         if (static_cast<i8>(object->apiobj.flags_low) < 0)
@@ -329,7 +338,7 @@ void TorpedoCode(GameObject_s *object, i32 fire, f32 fire_cooldown) {
             object->torpedo->field_03 = 0;
     } else {
         if (Cheat_IsOn(42) != 0 && static_cast<i8>(object->apiobj.flags_low) < 0 &&
-            !(object->torpedo_fire_cooldown > 0.0f) && object->apiobj.field_0x287 == 0 &&
+            object->torpedo_fire_cooldown <= 0.0f && object->apiobj.field_0x287 == 0 &&
             (object->torpedo->field_0x1 & 2) == 0) {
             if (object->torpedo->count < maximum) {
                 object->torpedo->pickup_positions[object->torpedo->count] = object->apiobj.position;
@@ -338,10 +347,8 @@ void TorpedoCode(GameObject_s *object, i32 fire, f32 fire_cooldown) {
                 object->torpedo->field_03 = 0;
             }
         } else if (object->torpedo->count < maximum) {
-            f32 distance;
             GIZTORPMACHINE *machine = GizTorpMachine_FindNearest(WORLD, &object->apiobj.collision_position, &distance);
-            if (machine != NULL && ((machine->flags & GIZTORPMACHINE_FLAG_ACTIVE) != 0) &&
-                distance < TORPEDOGRABRANGE2) {
+            if (machine != NULL && machine->active && distance < TORPEDOGRABRANGE2) {
                 NewRumble(object->pad_gamepad->pad, qrand() * 1.5259022e-05f * 0.4f, 0);
                 if (object->torpedo->count < maximum) {
                     NewBuzz(object->pad_gamepad->pad, 0.1f, 0);
@@ -366,7 +373,6 @@ void TorpedoCode(GameObject_s *object, i32 fire, f32 fire_cooldown) {
         type = BoltType_FindByID(15, WORLD);
     const f32 range = type->field_10 * type->field_14;
     void *target;
-    u8 target_type;
     if (((object->torpedo->field_0x1 & 2) == 0) || object->torpedo->target == NULL) {
         target = FindNearestTorpTarget(WORLD, &object->apiobj.position, range * range, &target_type);
     } else {
@@ -375,28 +381,30 @@ void TorpedoCode(GameObject_s *object, i32 fire, f32 fire_cooldown) {
     }
     if (target != NULL) {
         if (target == object->torpedo->target) {
-            object->torpedo_target_timer += FRAMETIME;
-            if (object->torpedo_target_timer > 0.25f)
-                object->torpedo_target_timer = 0.25f;
-        } else if (!(object->torpedo_target_timer > 0.0f) || object->torpedo->target == NULL) {
+            object->force_glow_timer += FRAMETIME;
+            if (object->force_glow_timer > 0.25f)
+                object->force_glow_timer = 0.25f;
+        } else if (!(object->force_glow_timer > 0.0f) || object->torpedo->target == NULL) {
             object->torpedo->target = target;
+            object->force_glow_timer = 0.0f;
             object->torpedo->target_type = target_type;
-            object->torpedo_target_timer = 0.0f;
         } else {
-            const f32 timer = object->torpedo_target_timer - 2.0f * FRAMETIME;
-            object->torpedo_target_timer = !(timer < 0.0f) ? timer : 0.0f;
+            object->force_glow_timer -= 2.0f * FRAMETIME;
+            if (object->force_glow_timer < 0.0f)
+                object->force_glow_timer = 0.0f;
         }
     } else if ((object->torpedo->field_0x1 & 6) == 0) {
-        if (object->torpedo_target_timer > 0.0f) {
-            const f32 timer = object->torpedo_target_timer - 2.0f * FRAMETIME;
-            object->torpedo_target_timer = !(timer < 0.0f) ? timer : 0.0f;
+        if (object->force_glow_timer > 0.0f) {
+            object->force_glow_timer -= 2.0f * FRAMETIME;
+            if (object->force_glow_timer < 0.0f)
+                object->force_glow_timer = 0.0f;
         } else {
             object->torpedo->target = NULL;
         }
     }
 
     if ((static_cast<i8>(object->apiobj.flags_low) < 0 && object->torpedo->target != NULL &&
-         object->torpedo_target_timer > 0.0f)) {
+         object->force_glow_timer > 0.0f)) {
         NUVEC *target_position = NULL;
         switch (object->torpedo->target_type) {
             case 0:
@@ -417,7 +425,7 @@ void TorpedoCode(GameObject_s *object, i32 fire, f32 fire_cooldown) {
             if (message != NULL) {
                 message->target_type = 4;
                 message->draw_callback = DrawGameMessage_Targets;
-                message->alpha = static_cast<u8>(object->torpedo_target_timer * 4.0f * 128.0f);
+                message->alpha = static_cast<u8>(object->force_glow_timer * 4.0f * 128.0f);
             }
         }
     }
@@ -474,13 +482,13 @@ void HomeNearestTorpTarget(BOLT_s *bolt, TORPEDOPACKET_s *packet) {
             f32 seek = (1.0f + NU_SIN_LUT(bolt->time / type->field_14 * 16384.0f + 32768.0f + 16384.0f)) * 15.0f;
             u16 new_x = SeekRot(current_x, target_x, seek);
             target_y = SeekRot(current_y, target_y, seek);
-            NUMTX_ALIGNED16 matrix;
-            NuMtxSetIdentity(&matrix);
+            NUMTXVU0 matrix;
+            NuMtxSetIdentity(&matrix.mtx);
             NUANGVEC angles;
             angles.x = new_x;
             angles.y = target_y;
-            NuMtxSetRotationXYVU0(&matrix, &angles);
-            NuVecMtxRotate(&bolt->velocity, &bolt->velocity, &matrix);
+            NuMtxSetRotationXYVU0(&matrix.mtx, &angles);
+            NuVecMtxRotate(&bolt->velocity, &bolt->velocity, &matrix.mtx);
             NuVecNorm(&bolt->field_0xac, &bolt->velocity);
             f32 lifetime = distance / speed + 0.05f + bolt->time;
             if (lifetime > bolt->lifetime && (packet->field_0x1 & 8) == 0)
@@ -517,8 +525,8 @@ void Torpedo_Ricochet(BOLT_s *bolt, TORPEDOPACKET_s *packet) {
             NUVEC axis;
             NuVecCross(&axis, &packet->ricochet_position, &bolt->velocity);
             NuVecNorm(&axis, &axis);
-            NUMTX_ALIGNED16 matrix;
-            NuMtxSetIdentity(&matrix);
+            NUMTXVU0 matrix;
+            NuMtxSetIdentity(&matrix.mtx);
             f32 lengths = NuVecMag(&packet->ricochet_position) * NuVecMag(&bolt->velocity);
             f32 dot = NuVecDot(&packet->ricochet_position, &bolt->velocity);
             f32 cosine;
@@ -543,8 +551,8 @@ void Torpedo_Ricochet(BOLT_s *bolt, TORPEDOPACKET_s *packet) {
             angle_radians += (-0.0446429f * cube) * fourth;
             angle_radians += (-0.0303819f * fourth) * (square * cube);
             i16 angle = 0x4000 - static_cast<i32>(angle_radians * 10430.4f);
-            NuMtxSetRotationAxis(&matrix, 0x8000u - 2 * angle, &axis);
-            NuVecMtxRotate(&bolt->velocity, &bolt->velocity, &matrix);
+            NuMtxSetRotationAxis(&matrix.mtx, 0x8000u - 2 * angle, &axis);
+            NuVecMtxRotate(&bolt->velocity, &bolt->velocity, &matrix.mtx);
             NuVecScale(&bolt->velocity, &bolt->velocity, 0.8f);
             bolt->speed *= 0.8f;
             AddVariableShotDebrisEffectTimed1(WORLD->debris_sys->entries[71].effect, &bolt->position, 60, FRAMETIME, 0,
@@ -623,9 +631,9 @@ void DrawTorpedoTargetSprite(void *, unsigned char, float) {
 void DrawTorpedos(GameObject_s *object) {
     if (object->torpedo == NULL)
         return;
-    if (object->torpedo->target != NULL && static_cast<i8>(object->apiobj.flags_low) < 0)
+    if (object->torpedo->target != NULL && object->apiobj.is_player)
         DrawTorpedoTargetSprite(object->torpedo->target, object->torpedo->target_type,
-                                4.0f * object->torpedo_target_timer);
+                                4.0f * object->force_glow_timer);
 
     for (i32 index = 0; index < object->torpedo->count; ++index) {
         u16 x_rotation = static_cast<u16>(-NUANG_90DEG - object->torpedo->pickup_flags[index]);
@@ -634,11 +642,11 @@ void DrawTorpedos(GameObject_s *object) {
                 static_cast<i32>(RotDiff(0, x_rotation) * NU_SIN_LUT(object->torpedo->field_08 / 0.8f * 16384.0f)));
         }
 
-        NUMTX_ALIGNED16 matrix;
-        NuMtxSetIdentity(&matrix);
-        NuMtxPreRotateX(&matrix, x_rotation);
-        Torpedo_RotateY(&matrix, static_cast<i32>(object->torpedo->pickup_data[index]));
-        NuMtxTranslate(&matrix, &object->torpedo->pickup_positions[index]);
+        NUMTXVU0 matrix;
+        NuMtxSetIdentity(&matrix.mtx);
+        NuMtxPreRotateX(&matrix.mtx, x_rotation);
+        Torpedo_RotateY(&matrix.mtx, static_cast<i32>(object->torpedo->pickup_data[index]));
+        NuMtxTranslate(&matrix.mtx, &object->torpedo->pickup_positions[index]);
 
         f32 blend = 1.0f;
         if (object->torpedo->field_03 == 0 && index + 1 == object->torpedo->count) {
@@ -646,12 +654,12 @@ void DrawTorpedos(GameObject_s *object) {
         }
         const f32 machine_scale = 4.0f * WORLD->giz_torp_machine_sys->scale;
         const f32 scale = (2.0f * object->apiobj.field_0x1dc - machine_scale) * blend + machine_scale;
-        NuMtxPreScaleU(&matrix, scale);
+        NuMtxPreScaleU(&matrix.mtx, scale);
 
         if (WORLD->lev_objs[0x79].active != 0)
-            NuSpecialDrawAt(&WORLD->lev_objs[0x79].special, &matrix);
+            NuSpecialDrawAt(&WORLD->lev_objs[0x79].special, &matrix.mtx);
         if (WORLD->lev_objs[0x7a].active != 0)
-            NuSpecialDrawAt(&WORLD->lev_objs[0x7a].special, &matrix);
+            NuSpecialDrawAt(&WORLD->lev_objs[0x7a].special, &matrix.mtx);
     }
 }
 
@@ -733,12 +741,22 @@ void Torpedo_Shoot(GameObject_s *object) {
     NUVEC direction;
     const i32 angle = static_cast<u16>(BoltSys->shoot_direction(object, &direction));
     NUMTX matrix;
-    matrix.m00 = matrix.m22 = NU_COS_LUT(angle);
+    matrix.m00 = NU_COS_LUT(angle);
+    matrix.m01 = 0.0f;
+    matrix.m02 = -NU_SIN_LUT(angle);
+    matrix.m03 = 0.0f;
+    matrix.m10 = 0.0f;
+    matrix.m11 = 1.0f;
+    matrix.m12 = 0.0f;
+    matrix.m13 = 0.0f;
     matrix.m20 = NU_SIN_LUT(angle);
-    matrix.m02 = -matrix.m20;
-    matrix.m11 = matrix.m33 = 1.0f;
-    matrix.m01 = matrix.m03 = matrix.m10 = matrix.m12 = matrix.m13 = 0.0f;
-    matrix.m21 = matrix.m23 = matrix.m30 = matrix.m31 = matrix.m32 = 0.0f;
+    matrix.m21 = 0.0f;
+    matrix.m22 = NU_COS_LUT(angle);
+    matrix.m23 = 0.0f;
+    matrix.m30 = 0.0f;
+    matrix.m31 = 0.0f;
+    matrix.m32 = 0.0f;
+    matrix.m33 = 1.0f;
 
     if (WORLD != NULL && WORLD->area != NULL && (WORLD->area->flags & AREAFLAG_BONUS_AREA) != 0)
         Bolt_Add(object, &position, &matrix, 16, 0);

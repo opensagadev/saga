@@ -124,12 +124,20 @@
 
 // The original focused the listener on the player object; the title screen
 // runs before gameplay, where it is NULL and the focus stays disabled.
-static nuvec_s g_NuSoundFocusPosition;
+static VuVec gFocusPosition;
 static NuVector<nusound_filename_info_s> g_NuSoundSamples;
 
 static NuSoundStream *g_NuSoundStreams[2] = {0};
 static NuThreadEvent g_NuSoundLoadTrigger;
 static NuSoundCriticalSection g_NuSoundLoadCriticalSection;
+
+void NuMusic::GlobalParseErrorFn(nufpar_s *param_1) {
+    STUBBED();
+}
+
+void NuMusic::TrackParseErrorFn(nufpar_s *param_1) {
+    STUBBED();
+}
 
 // Defined out of line: the original emitted this constructor on its own and
 // called it from the static initialiser rather than inlining it.
@@ -155,11 +163,11 @@ namespace {
     }
 
     void StreamListRemove(NuEList<NuSound3Voice> *list, NuSound3Voice *voice) {
-        NuSound3Voice *previous = voice->intrusive_prev;
-        NuSound3Voice *next = voice->intrusive_next;
-        if (previous == NULL && next == NULL) {
+        if (voice->intrusive_next == NULL && voice->intrusive_prev == NULL) {
             return;
         }
+        NuSound3Voice *previous = voice->intrusive_prev;
+        NuSound3Voice *next = voice->intrusive_next;
         list->length--;
         if (previous != NULL) {
             previous->intrusive_next = next;
@@ -204,20 +212,6 @@ static NuThread *g_NuSoundLoadThread = NULL;
 
 static NuMusic *the_music_player = NULL;
 
-NUFPCOMJMPCTX NuMusic::top_jmp_tab[11] = {
-    {"ALBUM", NuMusic::xsAlbum},
-    {"ACTION", NuMusic::xsAction},
-    {"QUIET", NuMusic::xsQuiet},
-    {"OVERLAY", NuMusic::xsOverlay},
-    {"SIGNATURE", NuMusic::xsSignature},
-    {"CUTSCENE", NuMusic::xsCutscene},
-    {"NOMUSIC", NuMusic::xsNoMusicC},
-    {"GLOBALATTENUATION", NuMusic::xsGlobalAttenuation},
-    {"PATH", NuMusic::xsPath},
-    {"STRICT", NuMusic::xsStrict},
-    {NULL, NULL},
-};
-
 NUFPCOMJMPCTX NuMusic::track_jmp_tab[15] = {
     {"IDENT", NuMusic::xsIdent},
     {"ID", NuMusic::xsIdent},
@@ -235,8 +229,32 @@ NUFPCOMJMPCTX NuMusic::track_jmp_tab[15] = {
     {NULL, NULL},
 };
 
+NUFPCOMJMPCTX NuMusic::top_jmp_tab[11] = {
+    {"ALBUM", NuMusic::xsAlbum},
+    {"ACTION", NuMusic::xsAction},
+    {"QUIET", NuMusic::xsQuiet},
+    {"OVERLAY", NuMusic::xsOverlay},
+    {"SIGNATURE", NuMusic::xsSignature},
+    {"CUTSCENE", NuMusic::xsCutscene},
+    {"NOMUSIC", NuMusic::xsNoMusicC},
+    {"GLOBALATTENUATION", NuMusic::xsGlobalAttenuation},
+    {"PATH", NuMusic::xsPath},
+    {"STRICT", NuMusic::xsStrict},
+    {NULL, NULL},
+};
+
+f32 nusound_fade_end = 15.0f;
+f32 nusound_fade_start = 2.0f;
+f32 nusound_mono_start = 0.1f;
+f32 nusound_mono_end = 0.2f;
+
 // Globals driving GamePlayMusic. The original keeps these in the batman TU.
-i32 NOMUSIC = 0;
+
+NUVEC nusound_special_positions[5];
+i32 NUSOUND_STREAM_0;
+i32 NUSOUND_STREAM_1;
+i32 NUSOUND_STREAM_2;
+i32 NUSOUND_STREAM_3 = 0;
 
 // i32 GamePlayMusic(LEVELDATA_s *level, i32 check, OPTIONSSAVE_s *options)
 //
@@ -263,7 +281,6 @@ struct nuvec_s;
 
 struct EDCREATURE_s;
 
-typedef isize __attribute__((may_alias)) NuGCutWord;
 
 extern AIACTIONDEF api_aiactiondefs[55];
 extern AICONDITIONDEF api_aiconditiondefs[50];
@@ -288,12 +305,9 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 struct nufpar_s;
 
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
@@ -327,14 +341,8 @@ inline void EdVectorControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdVectorControl));
 }
 
-inline EdClassObjectNameControl::~EdClassObjectNameControl() {
-}
-
 inline void EdClassObjectNameControl::operator delete(void *memory) {
     theMemoryManager.FreePool(memory, sizeof(EdClassObjectNameControl));
-}
-
-inline EdSubSystem::~EdSubSystem() {
 }
 
 inline void EdControl::operator delete(void *memory) {
@@ -351,27 +359,11 @@ inline void EdBitControl::operator delete(void *memory) {
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #include "nu2api/nucore/nucore_plain_types.h"
 
 #ifndef ANDROID
@@ -393,68 +385,15 @@ union variptr_u;
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
 extern "C" {
-__attribute__((force_align_arg_pointer)) static __used__ i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
+static i32 eduicbRenderCheck(eduimenu_s *, eduiitem_s *item,
                                                                                    i32 x, i32 y, i32 width, i32);
 }
 
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
 
 extern "C" {
 extern AICONDITIONDEF lego_aiconditiondefs[178];
@@ -471,51 +410,12 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
 
-extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-} // extern "C"
-
 // The original caller appears to treat this u16-returning function as i32;
 // correcting this declaration lowers its match.
 
 extern "C" {
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessSkin(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **first_and_last,
-                               NUMTX *world_matrix, void **transform_packet, NUMTX *skin_matrices,
-                               DEFORMERWEIGHTSARRAY *deformer_weights, i32 shadow_caster)
-            __asm__("_ZL22DisplayListProcessSkinP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvS7_P22deformerweightsarray_si.isra.36");
-
-        static __attribute__((noinline, noclone)) void
-        DisplayListProcessLightmapped(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
-                                      NUDISPLAYLISTITEM **first_and_last, NUMTX *world_matrix, void **transform_packet,
-                                      f32 alpha)
-            __asm__("_ZL29DisplayListProcessLightmappedP7numtl_sP15nudisplaylist_sP19nudisplaylistitem_sPS4_P7numtx_"
-                    "sPPvf.isra.34");
-    }
-
 #undef NUGCUT_CURVE_VALUE
 
-    extern "C++" {
-        static __attribute__((noinline, noclone)) void
-        ClipInstTree(NuInstanceTree_s *tree,
-                     i32 tree_index) __asm__("_ZL12ClipInstTreeP16NuInstanceTree_siP16nudisplayscene_sPc.isra.92");
-    }
 } // extern "C"
 
 void NuSound3SampleLoadThread(void *arg) {
@@ -540,10 +440,12 @@ void NuSound3SampleLoadThread(void *arg) {
                         reinterpret_cast<NuSoundSample *>(info.sample)->GetLoadState();
                     reinterpret_cast<NuSoundSample *>(info.sample)->GetLastErrorState();
 
-                    if (request == 0 && load_state != NuSoundSample::LoadState::NOT_LOADED && info.sample != NULL &&
-                        reinterpret_cast<NuSoundSample *>(info.sample)->field_0x18 == 0) {
-                        reinterpret_cast<NuSoundSample *>(info.sample)->Release();
-                        reinterpret_cast<NuSoundSample *>(info.sample)->Unload();
+                    if (request == 0) {
+                        if (load_state != NuSoundSample::LoadState::NOT_LOADED && info.sample != NULL &&
+                            reinterpret_cast<NuSoundSample *>(info.sample)->field_0x18 == 0) {
+                            reinterpret_cast<NuSoundSample *>(info.sample)->Release();
+                            reinterpret_cast<NuSoundSample *>(info.sample)->Unload();
+                        }
                     }
                 }
             }
@@ -557,10 +459,13 @@ void NuSound3SampleLoadThread(void *arg) {
                     NuSoundSample::ErrorState error =
                         reinterpret_cast<NuSoundSample *>(info.sample)->GetLastErrorState();
 
-                    if (request != 0 && error != NuSoundSample::ErrorState::FILE_NOT_FOUND &&
-                        load_state == NuSoundSample::LoadState::NOT_LOADED && info.sample != NULL) {
-                        reinterpret_cast<NuSoundSample *>(info.sample)->Reference();
-                        reinterpret_cast<NuSoundSample *>(info.sample)->Load(NULL, 0, NULL);
+                    if (request != 0) {
+                        if (error != NuSoundSample::ErrorState::FILE_NOT_FOUND) {
+                            if (load_state == NuSoundSample::LoadState::NOT_LOADED && info.sample != NULL) {
+                                reinterpret_cast<NuSoundSample *>(info.sample)->Reference();
+                                reinterpret_cast<NuSoundSample *>(info.sample)->Load(NULL, 0, NULL);
+                            }
+                        }
                     }
                 }
             }
@@ -606,7 +511,7 @@ void NuMusic::InitVoiceManager() {
     this->voices[0].gain = 1.0f;
     this->voices[0].last_volume = -1.0f;
     this->voices[0].play_time = 0.0f;
-    this->voices[0].flags &= ~1u;
+    this->voices[0].fade_out = 0;
 
     memset(&this->voices[1], 0, sizeof(Voice));
     this->voices[1].stream_index = 1;
@@ -615,7 +520,7 @@ void NuMusic::InitVoiceManager() {
     this->voices[1].gain = 1.0f;
     this->voices[1].last_volume = -1.0f;
     this->voices[1].play_time = 0.0f;
-    this->voices[1].flags &= ~1u;
+    this->voices[1].fade_out = 0;
 }
 
 NuMusic::Voice *NuMusic::FindVoiceByTrack(Track *track) {
@@ -680,18 +585,11 @@ void NuMusic::Track::SetEntryTime(f32 entry_time) {
 }
 
 i32 NuMusic::ClassToIX(u32 i) {
-    if (i == TRACK_CLASS_QUIET)
-        return 0;
-    if (i == TRACK_CLASS_ACTION)
-        return 1;
-    if (i == TRACK_CLASS_4)
-        return 2;
-    if (i == TRACK_CLASS_8)
-        return 3;
-    if (i == TRACK_CLASS_CUTSCENE)
-        return 4;
-    if (i == TRACK_CLASS_NOMUSIC)
-        return 5;
+    for (i32 index = 0; index < 6; index++) {
+        if (i == (1u << index)) {
+            return index;
+        }
+    }
     return -1;
 }
 
@@ -730,18 +628,12 @@ i32 NuMusic::Album::GetTracks(u32 class_mask, Track **out_tracks) {
 }
 
 void NuMusic::Album::Initialise() {
-    i32 count = tracks_count;
     for (i32 index = 0; index < 6; ++index) {
         tracks[index] = NULL;
-        if (count > 0) {
-            Track *next = tracks_source;
-            TRACK_CLASS clazz = 1 << index;
-            for (u32 scanned = 0; scanned < static_cast<u32>(count); ++scanned) {
-                Track *track = next++;
-                if (track->clazz == clazz) {
-                    tracks[index] = &tracks_source[scanned];
-                    break;
-                }
+        for (i32 scanned = 0; scanned < tracks_count; ++scanned) {
+            if (tracks_source[scanned].clazz == 1 << index) {
+                tracks[index] = &tracks_source[scanned];
+                break;
             }
         }
     }
@@ -876,8 +768,9 @@ int NuMusic::GetStatus(u32 clazz, i32 *class_status) {
 }
 
 void NuMusic::xIndex(nufpar_s *fpar) {
-    this->indexes[this->index_count++] = NuFParGetFloatRDP(fpar);
+    this->indexes[this->index_count] = NuFParGetFloatRDP(fpar);
     this->current_track->entry_count++;
+    this->index_count++;
 }
 
 void NuMusic::xsIndex(nufpar_s *fpar, void *thisptr) {
@@ -886,7 +779,7 @@ void NuMusic::xsIndex(nufpar_s *fpar, void *thisptr) {
 
 void NuMusic::xNoDuck(nufpar_s *fpar) {
     (void)fpar;
-    ((u8 *)&this->current_track->flags)[0] |= 1;
+    this->current_track->no_duck = 1;
 }
 
 void NuMusic::xsNoDuck(nufpar_s *fpar, void *thisptr) {
@@ -895,7 +788,7 @@ void NuMusic::xsNoDuck(nufpar_s *fpar, void *thisptr) {
 
 void NuMusic::xLooping(nufpar_s *fpar) {
     (void)fpar;
-    ((u8 *)&this->current_track->flags)[0] |= 2;
+    this->current_track->looping = 1;
 }
 
 void NuMusic::xsLooping(nufpar_s *fpar, void *thisptr) {
@@ -904,7 +797,7 @@ void NuMusic::xsLooping(nufpar_s *fpar, void *thisptr) {
 
 void NuMusic::xNonLooping(nufpar_s *fpar) {
     (void)fpar;
-    ((u8 *)&this->current_track->flags)[0] &= 0xfd;
+    this->current_track->looping = 0;
 }
 
 void NuMusic::xsNonLooping(nufpar_s *fpar, void *thisptr) {
@@ -912,29 +805,15 @@ void NuMusic::xsNonLooping(nufpar_s *fpar, void *thisptr) {
 }
 
 char *NuMusic::RemovePath(char *str) {
-    char *str_;
-    char c;
-
-    c = *str;
-    if (c != '\0') {
-        char *last_sep = NULL;
-        str_ = str;
-
-        do {
-            u8 separator_count = (c == '\\') + (c == '/');
-            if (separator_count != 0) {
-                last_sep = str_;
-            }
-            str_ = str_ + 1;
-            c = *str_;
-        } while (c != '\0');
-
-        if (last_sep != NULL) {
-            str = last_sep + 1;
+    char *last_sep = NULL;
+    char *p = str;
+    while (*p != '\0') {
+        if (*p == '\\' || *p == '/') {
+            last_sep = p;
         }
+        p++;
     }
-
-    return str;
+    return last_sep != NULL ? last_sep + 1 : str;
 }
 
 void NuMusic::xPath(nufpar_s *fpar) {
@@ -947,7 +826,8 @@ void NuMusic::xsPath(nufpar_s *fpar, void *thisptr) {
 }
 
 void NuMusic::xStrict(nufpar_s *fpar) {
-    fpar->line_buf[28] = '\x01';
+    (void)fpar;
+    this->strict_mode = 1;
     NuFParSetInterpreterErrorHandler(GlobalParseErrorFn);
 }
 
@@ -1006,12 +886,13 @@ void NuMusic::SubstituteString(char *dst, char *src, char *find, char *subst) {
         if (hit == NULL)
             break;
 
-        i32 pos = (usize)hit - (usize)src;
+        i32 pos = hit - src;
         NuStrNCpy(dst, src, pos + 1);
-        NuStrCpy(dst + pos, subst);
+        dst += pos;
+        NuStrCpy(dst, subst);
 
         src = hit + NuStrLen(find);
-        dst += pos + NuStrLen(subst);
+        dst += NuStrLen(subst);
     }
 
     NuStrCpy(dst, src);
@@ -1029,9 +910,8 @@ void NuMusic::ParseTrack(u32 category, nufpar_s *fpar) {
     track = this->current_track;
 
     // Entry times carve sequential slices out of the shared INDEX pool.
-    track->clazz = category;
-
     track->entry_times = this->indexes + this->index_count;
+    track->clazz = category;
     track->pitch = this->pitch_default;
     track->duck_volume = 1.0f;
     track->duck_fade = 1.0f;
@@ -1043,40 +923,33 @@ void NuMusic::ParseTrack(u32 category, nufpar_s *fpar) {
         case 4:
         case 8:
         case 16:
-            ((u8 *)&track->flags)[0] &= 0xfd;
+            track->looping = 0;
             break;
         default:
-            ((u8 *)&track->flags)[0] |= 2;
+            track->looping = 1;
             break;
     }
 
     char buf[256];
-    char buf2[264];
+    char buf2[256];
     NuFParGetWord(fpar);
     NuStrCpy(buf, this->current_path);
     NuStrCat(buf, fpar->word_buf);
     SubstituteString(buf2, buf, "$lang", this->language);
 
-    Track *path_track = this->current_track;
-    path_track->path = AllocString(buf2);
+    this->current_track->filenames[0] = AllocString(buf2);
     track = this->current_track;
-    track->ident = RemovePath(track->path);
+    track->ident = RemovePath(track->filenames[0]);
 
-    nufpcomfn *prev_handler = NULL;
+    nufpcomfn *prev_handler;
     if (this->strict_mode) {
         prev_handler = NuFParSetInterpreterErrorHandler(TrackParseErrorFn);
     }
 
     NuFParPushComCTX(fpar, track_jmp_tab);
-    if (*fpar->word_buf != '\0') {
-        if (*fpar->word_buf != ';') {
-            do {
-                NuFParGetWord(fpar);
-                NuFParInterpretWordCTX(fpar, this);
-                if (*fpar->word_buf == ';')
-                    break;
-            } while (*fpar->word_buf != '\0');
-        }
+    while (*fpar->word_buf != '\0' && *fpar->word_buf != ';') {
+        NuFParGetWord(fpar);
+        NuFParInterpretWordCTX(fpar, this);
     }
     NuFParPopCom(fpar);
 
@@ -1084,7 +957,7 @@ void NuMusic::ParseTrack(u32 category, nufpar_s *fpar) {
         NuFParSetInterpreterErrorHandler(prev_handler);
     }
 
-    LOG_DEBUG("Parsed track: class=%d, path='%s', ident='%s'", track->clazz, track->path, track->ident);
+    LOG_DEBUG("Parsed track: class=%d, path='%s', ident='%s'", track->clazz, track->filenames[0], track->ident);
 }
 
 void NuMusic::xNoMusicC(nufpar_s *fpar) {
@@ -1139,7 +1012,7 @@ void NuMusic::xNoMusic(nufpar_s *fpar) {
     NuFParGetWord(fpar);
     char buf[256];
     SubstituteString(buf, fpar->word_buf, "$lang", this->language);
-    this->current_track->name = AllocString(buf);
+    this->current_track->filenames[1] = AllocString(buf);
 }
 
 void NuMusic::xsNoMusic(nufpar_s *fpar, void *thisptr) {
@@ -1176,7 +1049,7 @@ void NuMusic::BuildSoundTable(variptr_u *buffer_start, variptr_u buffer_end) {
     nusound_filename_info_s *finfo = (nusound_filename_info_s *)buffer_start->void_ptr;
     this->fileinfo = finfo;
 
-    i32 count __attribute__((aligned(16))) = 0;
+    i32 count = 0;
 
     i32 i = 0;
     for (; i < this->track_count; i++) {
@@ -1184,11 +1057,11 @@ void NuMusic::BuildSoundTable(variptr_u *buffer_start, variptr_u buffer_end) {
 
         // Track flags bit1 (looping) decides whether the file registers as a
         // streaming sample; the pitch rides along for the loader.
-        i32 streaming = static_cast<i8>(static_cast<u8>(track->flags) << 6) >> 7;
-        track->file_indexes[0] = FindOrCreateSoundFile(this->fileinfo, &count, track->path, streaming, track->pitch);
+        i32 streaming = track->looping;
+        track->file_indexes[0] = FindOrCreateSoundFile(this->fileinfo, &count, track->filenames[0], streaming, track->pitch);
         track = &this->tracks[i];
-        streaming = static_cast<i8>(static_cast<u8>(track->flags) << 6) >> 7;
-        track->file_indexes[1] = FindOrCreateSoundFile(this->fileinfo, &count, track->name, streaming, track->pitch);
+        streaming = track->looping;
+        track->file_indexes[1] = FindOrCreateSoundFile(this->fileinfo, &count, track->filenames[1], streaming, track->pitch);
     }
 
     finfo = this->fileinfo;
@@ -1503,12 +1376,12 @@ extern "C" {
 void NuSound3SetSampleTable(nusound_filename_info_s *info, variptr_u *buffer_start, variptr_u buffer_end) {
     for (; info != NULL && info->index != -1; info++) {
         // TODO: dont cast classes
-        if (info->index < 0x1000) {
-            info->sample = (NuSoundStreamingSample *)NuSound.AddSample(info->filename, NuSoundSystem::FileType::OGG,
-                                                                       NuSoundSource::FeedType::STREAMING);
-        } else {
+        if (info->index >= 0x1000) {
             info->sample = (NuSoundStreamingSample *)NuSound.AddSample(info->filename, NuSoundSystem::FileType::WAV,
                                                                        NuSoundSource::FeedType::ZERO);
+        } else {
+            info->sample = (NuSoundStreamingSample *)NuSound.AddSample(info->filename, NuSoundSystem::FileType::OGG,
+                                                                       NuSoundSource::FeedType::STREAMING);
         }
 
         g_NuSoundSamples.PushBack(*info);
@@ -1538,8 +1411,8 @@ extern "C" i32 NuSound3CountVoices(i32 sample_index) {
     }
 
     i32 count = sample->field_0x18;
-    for (NuSound3Voice *entry = g_NuSoundVoicesPendingPlayback.Front(); entry != g_NuSoundVoicesPendingPlayback.End();
-         entry = entry->intrusive_next) {
+    NuSound3Voice *end = g_NuSoundVoicesPendingPlayback.End();
+    for (NuSound3Voice *entry = g_NuSoundVoicesPendingPlayback.Front(); entry != end; entry = entry->intrusive_next) {
         if (entry->source == sample) {
             count++;
         }
@@ -1642,23 +1515,26 @@ void NuSound3CreateVoice(nuvec_s *pos, i32 index, f32 falloff_a, f32 falloff_b, 
 extern "C" {
 extern "C" void NuSound3Play3dLoopSfx(nuvec_s *position, i32 sample_index, f32 falloff_near, f32 falloff_far,
                                       i32 volume_left, i32 volume_right, f32 pitch, f32, i32, f32, f32) {
+    NuSound3Voice *voice = NULL;
     NuSound3Voice *entry = g_NuSoundVoicesActive.Front();
-    NuSound3Voice *end = g_NuSoundVoicesActive.End();
-    while (entry != end && entry->source_position != position) {
+    while (entry != g_NuSoundVoicesActive.End() && voice == NULL) {
+        if (entry->source_position == position) {
+            voice = entry;
+        }
         entry = entry->intrusive_next;
     }
 
-    if (entry == end) {
+    if (voice == NULL) {
         NuSound3CreateVoice(position, sample_index, falloff_near, falloff_far, volume_left, volume_right, pitch, true);
         return;
     }
 
-    entry->pause_counter = 0;
-    if (entry->weak_ptr.obj != NULL) {
-        reinterpret_cast<NuSoundVoice *>(entry->weak_ptr.obj)->SetPosition(reinterpret_cast<VuVec *>(position));
-        reinterpret_cast<NuSoundVoice *>(entry->weak_ptr.obj)->SetVolume(PS2VolumeToScalar(volume_left));
-        reinterpret_cast<NuSoundVoice *>(entry->weak_ptr.obj)->SetPitch(pitch);
-        reinterpret_cast<NuSoundVoice *>(entry->weak_ptr.obj)
+    voice->pause_counter = 0;
+    if (voice->weak_ptr.obj != NULL) {
+        reinterpret_cast<NuSoundVoice *>(voice->weak_ptr.obj)->SetPosition(reinterpret_cast<VuVec *>(position));
+        reinterpret_cast<NuSoundVoice *>(voice->weak_ptr.obj)->SetVolume(PS2VolumeToScalar(volume_left));
+        reinterpret_cast<NuSoundVoice *>(voice->weak_ptr.obj)->SetPitch(pitch);
+        reinterpret_cast<NuSoundVoice *>(voice->weak_ptr.obj)
             ->SetFalloff(falloff_near, falloff_far, NuSoundSystem::FalloffType::LINEAR);
     }
 }
@@ -1700,30 +1576,31 @@ void NuSound3PauseStereoStream(i32 stream_index) {
 }
 
 i32 NuMusic::PauseTrack(u32 clazz) {
-    if (this != NULL && the_music_player != NULL && this->album != NULL) {
-        Track *tracks[6];
-        if (this->album->GetTracks(clazz, tracks) == 0) {
-            return 0;
-        }
+    if (this == NULL || the_music_player == NULL || this->album == NULL) {
+        return 0;
+    }
 
-        i32 result = 0;
+    Track *tracks[6];
+    i32 result = 0;
+    if (this->album->GetTracks(clazz, tracks) != 0) {
         for (i32 i = 0; i < 6; i++) {
             Track *track = tracks[i];
             if (track == NULL) {
                 continue;
             }
             Voice *voice = FindVoiceByTrack(track);
-            if (voice != NULL && static_cast<u32>(voice->status - VOICE_STATUS_PLAYING) <= 1 &&
-                (voice->flags & 2) == 0) {
+            if (voice == NULL) {
+                continue;
+            }
+            if (static_cast<u32>(voice->status - VOICE_STATUS_PLAYING) <= 1 && !voice->paused) {
                 NuSound3PauseStereoStream(voice->stream_index);
-                voice->flags |= 2u;
+                voice->paused = 1;
                 result = 1;
             }
         }
-
-        return result;
     }
-    return 0;
+
+    return result;
 }
 
 void NuSound3ResumeStereoStream(i32 stream_index) {
@@ -1734,30 +1611,31 @@ void NuSound3ResumeStereoStream(i32 stream_index) {
 }
 
 i32 NuMusic::ResumeTrack(u32 clazz) {
-    if (this != NULL && the_music_player != NULL && this->album != NULL) {
-        Track *tracks[6];
-        if (this->album->GetTracks(clazz, tracks) == 0) {
-            return 0;
-        }
+    if (this == NULL || the_music_player == NULL || this->album == NULL) {
+        return 0;
+    }
 
-        i32 result = 0;
+    Track *tracks[6];
+    i32 result = 0;
+    if (this->album->GetTracks(clazz, tracks) != 0) {
         for (i32 i = 0; i < 6; i++) {
             Track *track = tracks[i];
             if (track == NULL) {
                 continue;
             }
             Voice *voice = FindVoiceByTrack(track);
-            if (voice != NULL && static_cast<u32>(voice->status - VOICE_STATUS_PLAYING) <= 1 &&
-                (voice->flags & 2) != 0) {
+            if (voice == NULL) {
+                continue;
+            }
+            if (static_cast<u32>(voice->status - VOICE_STATUS_PLAYING) <= 1 && voice->paused) {
                 NuSound3ResumeStereoStream(voice->stream_index);
-                voice->flags &= ~2u;
+                voice->paused = 0;
                 result = 1;
             }
         }
-
-        return result;
     }
-    return 0;
+
+    return result;
 }
 
 // Volume arrives as the PS2-style 0..16383 fixed point computed by
@@ -1783,20 +1661,17 @@ extern "C" {
 // Reports the state of one stereo stream slot. A ready stream is only
 // considered playing after its shared voice has actually started.
 i32 NuSound3GetStereoStreamStatus(i32 stream_index) {
+    i32 status = NUSOUND_STEREO_STREAM_INACTIVE;
     NuSoundStream *stream = g_NuSoundStreams[stream_index];
     if (stream != NULL && stream->stream != NULL) {
         if (stream->stream->GetLoadState() == NuSoundSample::LoadState::STREAM_READY &&
             NuSound3Stream::mVoice.obj != NULL && stream->field_0xd != 0) {
-            return NUSOUND_STEREO_STREAM_PLAYING;
+            status = NUSOUND_STEREO_STREAM_PLAYING;
+        } else if (stream->stream->GetResourceCount() > 0) {
+            status = NUSOUND_STEREO_STREAM_FINISHED;
         }
-        const i32 finished_status = NUSOUND_STEREO_STREAM_FINISHED;
-        const i32 resource_count = stream->stream->GetResourceCount();
-        if (resource_count <= 0) {
-            return NUSOUND_STEREO_STREAM_INACTIVE;
-        }
-        return finished_status;
     }
-    return NUSOUND_STEREO_STREAM_INACTIVE;
+    return status;
 }
 
 extern "C" {
@@ -1986,27 +1861,26 @@ void NuMusic::Debug(i32, i32 y) {
     NuQFntSetColour(system_qfont, 0x80ffffff);
 
     for (i32 i = 0; i < 2; ++i) {
-        Voice *voice = &voices[i];
-        NuSound3GetStreamInfo(voice->stream_index, &stream_info);
+        NuSound3GetStreamInfo(voices[i].stream_index, &stream_info);
         NuQFntPrintEx(system_qfont, 4800, y, 0x10, "VOICE:%d", i);
         y += (i32)NuQFntHeight(system_qfont);
-        if (voice->tracks[voice->track_index] == NULL) {
+        if (voices[i].tracks[voices[i].track_index] != NULL) {
+            NuQFntPrintEx(system_qfont, 4800, y, 0x10, "TRACK:%s",
+                          voices[i].tracks[voices[i].track_index]->filenames[voices[i].track_sub[voices[i].track_index]]);
+            y += (i32)NuQFntHeight(system_qfont);
+            NuQFntPrintEx(system_qfont, 4800, y, 0x10, "CLASS:%s",
+                          class_names[ClassToIX(voices[i].tracks[voices[i].track_index]->clazz) + 1]);
+        } else {
             NuQFntPrintEx(system_qfont, 4800, y, 0x10, "TRACK:NONE");
             y += (i32)NuQFntHeight(system_qfont);
             NuQFntPrintEx(system_qfont, 4800, y, 0x10, "CLASS:NONE");
-        } else {
-            NuQFntPrintEx(system_qfont, 4800, y, 0x10, "TRACK:%s",
-                          voice->tracks[voice->track_index]->filenames[voice->track_sub[voice->track_index]]);
-            y += (i32)NuQFntHeight(system_qfont);
-            NuQFntPrintEx(system_qfont, 4800, y, 0x10, "CLASS:%s",
-                          class_names[ClassToIX(voice->tracks[voice->track_index]->clazz) + 1]);
         }
         y += (i32)NuQFntHeight(system_qfont);
-        NuQFntPrintEx(system_qfont, 4800, y, 0x10, "STATUS:%s", voice_status_txt[voice->status]);
+        NuQFntPrintEx(system_qfont, 4800, y, 0x10, "STATUS:%s", voice_status_txt[voices[i].status]);
         y += (i32)NuQFntHeight(system_qfont);
-        NuQFntPrintEx(system_qfont, 4800, y, 0x10, "VOLUME:%f (%f)", voice->gain, voice->last_volume);
+        NuQFntPrintEx(system_qfont, 4800, y, 0x10, "VOLUME:%f (%f)", voices[i].gain, voices[i].last_volume);
         y += (i32)NuQFntHeight(system_qfont);
-        NuQFntPrintEx(system_qfont, 4800, y, 0x10, "FADE:%f", voice->fade_rate);
+        NuQFntPrintEx(system_qfont, 4800, y, 0x10, "FADE:%f", voices[i].fade_rate);
         y += (i32)NuQFntHeight(system_qfont);
         NuQFntPrintEx(system_qfont, 4800, y, 0x10, "POS:%f", stream_info.playback_position);
         y += (i32)NuQFntHeight(system_qfont);
@@ -2167,10 +2041,9 @@ void NuSound3StopStereoStream(i32 stream_index) {
         stream->field_0xd = 0;
     }
 
-    NuSoundStreamingSample *sample = stream->stream;
-    if (sample != NULL && sample->GetResourceCount() > 0) {
-        sample->Release();
-        g_NuSoundStreamer->RequestClose(sample);
+    if (stream->stream != NULL && stream->stream->GetResourceCount() > 0) {
+        stream->stream->Release();
+        g_NuSoundStreamer->RequestClose(stream->stream);
     }
 }
 
@@ -2189,8 +2062,8 @@ i32 NuSound3PlayStereoV(NUSOUNDPLAYTOK token, ...) {
     i32 sample_index = 0;
     i32 volume_bits = 0;
     f32 start_offset = 0.0f;
-    bool voice_loop = false;
     bool start_voice = true;
+    bool voice_loop = false;
 
     while (token != NUSOUNDPLAYTOK_END) {
         switch (token) {
@@ -2252,10 +2125,10 @@ i32 NuSound3PlayStereoV(NUSOUNDPLAYTOK token, ...) {
 
             node->field_0xd = 0;
             g_NuSoundStreams[stream_index] = node;
-            node->field_0xc = voice_loop;
+            node->pending_start = start_voice;
             node->stream = streaming_sample;
             node->ps2volume = volume_bits;
-            node->pending_start = start_voice;
+            node->field_0xc = voice_loop;
 
             streaming_sample->sound_buffers[0] = &g_NuSoundStreamBuffers[stream_index * 2];
             streaming_sample->sound_buffers[1] = &g_NuSoundStreamBuffers[stream_index * 2 + 1];
@@ -2289,11 +2162,11 @@ i32 NuMusic::Voice::Play() {
     Voice *other = &the_music_player->voices[1 - this->stream_index];
     Track *otherTrack = other->tracks[other->track_index];
 
-    this->flags &= ~1u; // clear fade-out request
+    this->fade_out = 0; // clear fade-out request
 
     f32 target_gain;
     f32 fade_rate;
-    if (track->clazz == TRACK_CLASS_CUTSCENE || ((u8 *)&track->flags)[1] == 0) {
+    if (track->clazz == TRACK_CLASS_CUTSCENE || track->played == 0) {
         // Cutscene tracks and first plays start at full gain.
         this->gain = 1.0f;
         target_gain = 1.0f;
@@ -2309,7 +2182,7 @@ i32 NuMusic::Voice::Play() {
         if (other->status == VOICE_STATUS_PLAYING_LOADED) {
             // The other voice holds a loaded overlay stream: crossfade - fade
             // this voice in to its existing gain while the other fades out.
-            other->flags &= ~1u;
+            other->fade_out = 0;
             other->fade_rate = -2.0f;
             target_gain = this->gain;
             this->fade_rate = 1.0f;
@@ -2353,8 +2226,8 @@ i32 NuMusic::Voice::Play() {
     return 1;
 }
 
-void NuMusic::Voice::Cue() {
-    Play();
+i32 NuMusic::Voice::Cue() {
+    return Play();
 }
 
 i32 NuMusic::StopTrack(u32 clazz, i32 fade) {
@@ -2380,7 +2253,7 @@ i32 NuMusic::StopTrack(u32 clazz, i32 fade) {
                     voice->SetStatusFn(VOICE_STATUS_NONE, 0x464);
                 } else {
                     voice->fade_rate = 2.0f;
-                    voice->flags |= 1u;
+                    voice->fade_out = 1;
                 }
                 result = 1;
             } else if (static_cast<u32>(voice->status - VOICE_STATUS_STOPPING) <= 1) {
@@ -2450,15 +2323,14 @@ void NuMusic::Process(f32 delta) {
 
     // Ramp the fader toward its target, snapping when it arrives.
     if (this->fader_current != this->fader_target) {
-        f32 step = delta * this->fader_rate;
         if (this->fader_target > this->fader_current) {
-            this->fader_current += step;
+            this->fader_current += delta * this->fader_rate;
             if (this->fader_target <= this->fader_current) {
                 this->fader_rate = 0.0f;
                 this->fader_current = this->fader_target;
             }
         } else {
-            this->fader_current -= step;
+            this->fader_current -= delta * this->fader_rate;
             if (this->fader_current <= this->fader_target) {
                 this->fader_rate = 0.0f;
                 this->fader_current = this->fader_target;
@@ -2514,14 +2386,14 @@ void NuMusic::Process(f32 delta) {
                 voice->SetStatusFn(VOICE_STATUS_READY, 0x25e);
                 voice->fade_rate = 1.0f;
                 Track *cur = this->voices[vi].tracks[this->voices[vi].track_index];
-                ((u8 *)&cur->flags)[1] = 1;
+                cur->played = 1;
             }
         }
         f32 duck = this->duck_current;
         f32 class_volume = 1.0f;
         f32 attenuation = 1.0f;
         if (track != NULL) {
-            if (((track->flags & 1) != 0) || track->duck_volume != 1.0f) {
+            if (track->no_duck || track->duck_volume != 1.0f) {
                 duck = 1.0f;
             }
             i32 index = ClassToIX(track->clazz);
@@ -2585,7 +2457,7 @@ i32 NuMusic::Voice::Load(Track *track, i32 trackIndex) {
     i32 index = this->track_index;
     this->tracks[index] = track;
     this->track_sub[index] = trackIndex;
-    this->flags &= ~2u; // clear paused
+    this->paused = 0; // clear paused
     SetStatusFn(VOICE_STATUS_READY, 0x123);
     return 1;
 }
@@ -2628,7 +2500,10 @@ i32 NuMusic::PlayTrackI(TRACK_CLASS clazz, u32 unused) {
             if ((target->status & 0xfffffffdU) != 1) {
                 return -5;
             }
-            goto load_and_play;
+            if (target->Load(track, this->track_index) == 0) {
+                return -5;
+            }
+            return target->Play();
         }
     }
 
@@ -2641,7 +2516,6 @@ i32 NuMusic::PlayTrackI(TRACK_CLASS clazz, u32 unused) {
         return -5;
     }
 
-load_and_play:
     if (target->Load(track, this->track_index) == 0) {
         return -5;
     }
@@ -2679,17 +2553,18 @@ i32 NuMusic::CueTrack(u32 clazz) {
                 return -5;
             }
             if (voice->Load(track, this->track_index) != 0) {
-                voice->Cue();
-                return 1;
+                return voice->Cue();
             }
         }
     }
     voice = FindIdleVoice();
-    if (voice == NULL || voice->Load(track, this->track_index) == 0) {
+    if (voice == NULL) {
         return -5;
     }
-    voice->Cue();
-    return 1;
+    if (voice->Load(track, this->track_index) == 0) {
+        return -5;
+    }
+    return voice->Cue();
 }
 
 void NuSound3Update(void) {
@@ -2700,10 +2575,10 @@ void NuSound3Update(void) {
 
     // The listener focus follows the player (NULL on the title screen).
     if (player != NULL) {
-        g_NuSoundFocusPosition.x = player->apiobj.position.x;
-        g_NuSoundFocusPosition.y = player->apiobj.position.y;
-        g_NuSoundFocusPosition.z = player->apiobj.position.z;
-        g_NuSoundListener.SetFocusPosition((const VuVec *)&g_NuSoundFocusPosition);
+        gFocusPosition.x = player->apiobj.position.x;
+        gFocusPosition.y = player->apiobj.position.y;
+        gFocusPosition.z = player->apiobj.position.z;
+        g_NuSoundListener.SetFocusPosition(&gFocusPosition);
         g_NuSoundListener.EnableFocusPosition();
     } else {
         g_NuSoundListener.DisableFocusPosition();
@@ -2728,15 +2603,15 @@ void NuSound3Update(void) {
         NuSound3Voice *next = entry->intrusive_next;
         NuSoundVoice *voice = (NuSoundVoice *)entry->weak_ptr.obj;
 
-        if (voice != NULL) {
-            NuSoundVoice::PlayState state = voice->GetState();
-            if (state != NuSoundVoice::PLAYSTATE_STOPPED && entry->pause_counter < 16) {
-                if ((((NuSoundVoice *)entry->weak_ptr.obj)->flags2 & 8) != 0) {
-                    entry->pause_counter++;
-                }
-                entry = next;
-                continue;
+        if (voice != NULL && voice->GetState() != NuSoundVoice::PLAYSTATE_STOPPED && entry->pause_counter < 16) {
+            if ((((NuSoundVoice *)entry->weak_ptr.obj)->flags2 & 8) != 0) {
+                entry->pause_counter++;
             }
+            entry = next;
+            continue;
+        }
+
+        if (entry->weak_ptr.obj != NULL) {
             ((NuSoundVoice *)entry->weak_ptr.obj)->Stop(true);
             NuSound.ReleaseVoice((NuSoundVoice *)entry->weak_ptr.obj);
         }
@@ -2752,12 +2627,14 @@ void NuSound3Update(void) {
     NuSound3Voice *playback_end = g_NuSoundVoicesPendingPlayback.End();
     for (NuSound3Voice *entry = g_NuSoundVoicesPendingPlayback.Front(); entry != playback_end;) {
         NuSound3Voice *next = entry->intrusive_next;
-        StreamListRemove(&g_NuSoundVoicesPendingPlayback, entry);
-
-        NuSoundVoice *voice = NULL;
-        if (NuSound.GetVoiceCount() < 30) {
-            voice = NuSound.CreateVoice(entry->source, entry->loop);
+        if (NuSound.GetVoiceCount() >= 30) {
+            // ORIG_BUG: the entry is freed while still linked into the pending list.
+            delete entry;
+            entry = next;
+            continue;
         }
+        StreamListRemove(&g_NuSoundVoicesPendingPlayback, entry);
+        NuSoundVoice *voice = NuSound.CreateVoice(entry->source, entry->loop);
         if (voice == NULL) {
             delete entry;
             entry = next;
@@ -2816,9 +2693,11 @@ void NuSound3Update(void) {
 
         // Slot cleanup: fully unloaded streams free their node.
         if (stream->stream->GetLoadState() == NuSoundSample::LoadState::NOT_LOADED &&
-            stream->stream->GetResourceCount() == 0 && stream->stream->GetThreadQueueCount() == 0) {
-            delete stream;
-            g_NuSoundStreams[i] = NULL;
+            stream->stream->GetResourceCount() == 0) {
+            if (stream->stream->GetThreadQueueCount() == 0) {
+                delete stream;
+                g_NuSoundStreams[i] = NULL;
+            }
         }
     }
 
@@ -2828,17 +2707,7 @@ void NuSound3Update(void) {
             memmove(g_NuSoundLoadBitsCache, g_NuSoundLoadBits,
                     static_cast<usize>(g_NuSoundNumLoadBitShorts) * sizeof(u16));
 
-            pthread_mutex_lock(&g_NuSoundLoadTrigger.mutex);
-            if (!g_NuSoundLoadTrigger.a) {
-                bool broadcast = g_NuSoundLoadTrigger.b;
-                g_NuSoundLoadTrigger.a = true;
-                if (broadcast != 0) {
-                    pthread_cond_broadcast(&g_NuSoundLoadTrigger.cond);
-                } else {
-                    pthread_cond_signal(&g_NuSoundLoadTrigger.cond);
-                }
-            }
-            pthread_mutex_unlock(&g_NuSoundLoadTrigger.mutex);
+            g_NuSoundLoadTrigger.Set();
         }
     }
 

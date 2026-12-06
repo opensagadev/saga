@@ -72,7 +72,7 @@ struct LSW_HINTCONDITIONS_s {
     u32 panel_used : 1;
 };
 extern LSW_HINTCONDITIONS_s LSW_HintConditions;
-extern bool (*IsWearingBackPackFn)(GameObject_s *);
+extern i32 (*IsWearingBackPackFn)(GameObject_s *);
 extern i32 (*Jump_PreventJumpFn)(GameObject_s *);
 extern i32 (*CanMagnetClimbFn)(GameObject_s *);
 extern i32 (*CanGlideFn)(GameObject_s *);
@@ -124,68 +124,32 @@ DECOMP_ASSERT(offsetof(AREA_GLOBAL_VALUES, arcade_ai_kills) == 0x2c, "arcade AI 
 #include "legoapi/core/save_values.h"
 
 struct OPTIONSSAVE_s {
-    union {
-        undefined field0_0x0;
-        u8 player1_rumble;
-    };
-    union {
-        undefined field1_0x1;
-        u8 player2_rumble;
-    };
-    union {
-        undefined field2_0x2;
-        u8 surround_sound;
-    };
-    union {
-        undefined field3_0x3;
-        u8 sound_volume;
-    };
-    union {
-        undefined field4_0x4;
-        u8 music_volume;
-    };
-    union {
-        undefined field5_0x5;
-        u8 master_volume;
-    };
-    union {
-        undefined field6_0x6;
-        u8 music_enabled;
-    };
+    u8 player1_rumble;
+    u8 player2_rumble;
+    u8 surround_sound;
+    u8 sound_volume;
+    u8 music_volume;
+    u8 master_volume;
+    u8 music_enabled;
     undefined field7_0x7;
     undefined field8_0x8;
     undefined field9_0x9;
     undefined field10_0xa;
-    union {
-        undefined field11_0xb;
-        u8 widescreen;
-    };
-    union {
-        undefined field12_0xc;
-        u8 brightness;
-    };
+    u8 widescreen;
+    u8 brightness;
 };
 typedef struct OPTIONSSAVE_s OPTIONSSAVE;
 
 struct SUPEROPTIONS_s {
-    union {
-        i16 field0_0x0;
-        u16 store_pack_flags;
-    };
+    u16 store_pack_flags;
     u8 touch_controls;
-    union {
-        u8 field2_0x3;
-        u8 dpad_locked;
-    };
+    u8 dpad_locked;
     f32 left_control_x;
     f32 left_control_y;
     f32 right_control_x;
     f32 right_control_y;
     u8 music_enabled;
-    union {
-        i8 field8_0x15;
-        u8 store_bundle_flags;
-    };
+    u8 store_bundle_flags;
     u8 field9_0x16[2];
 };
 DECOMP_ASSERT(sizeof(SUPEROPTIONS_s) == 0x18, "SUPEROPTIONS size");
@@ -231,10 +195,7 @@ struct GAMESAVE_s {
         u32 extra_unlocked_bits[2];
         u32 unlocked_extra_bits[2];
     };
-    union {
-        u32 field_0x7bf8;
-        u32 shop_gold_brick_purchased_bits;
-    };
+    u32 shop_gold_brick_purchased_bits;
     union {
         u32 initial_store_pack_flags;
         u32 suit_flags;
@@ -253,10 +214,7 @@ struct GAMESAVE_s {
             u8 gold_bricks, reward_flags, hub_build_flags, indy_unlocked, reserved_0x7c2a[2];
         };
     };
-    union {
-        f32 field30_0x7c2c;
-        f32 gameplay_seconds;
-    };
+    f32 gameplay_seconds;
     CUSTOMISESAVE customizer[2];
     MISSIONSAVE mission_save;
     u8 character_save[0x154];
@@ -288,22 +246,22 @@ DECOMP_ASSERT(sizeof(STATUSCOLLECTLIST_s) == 0x10, "STATUSCOLLECTLIST size");
 
 typedef CHARCATEGORY CHARCAT_s;
 
+// One line of the arcade bonus menu: label, current choice and number of choices.
 struct ARCADEITEM_s {
-    i16 *level_text;
-    i8 level;
-    u8 level_count;
+    i16 *text;
+    i8 value;
+    u8 count;
     u16 pad_06;
-    i16 *mode_text;
-    char field_c_0xc;
-    u8 mode_count;
-    u16 pad_0e;
-    i16 *play_text;
-    i8 play;
-    u8 play_count;
-    u16 pad_16;
 };
-DECOMP_ASSERT(sizeof(ARCADEITEM_s) == 0x18, "ArcadeItem ABI");
-DECOMP_ASSERT(offsetof(ARCADEITEM_s, field_c_0xc) == 0xc, "ArcadeItem mode offset");
+DECOMP_ASSERT(sizeof(ARCADEITEM_s) == 8, "ArcadeItem ABI");
+DECOMP_ASSERT(offsetof(ARCADEITEM_s, count) == 5, "ArcadeItem count offset");
+
+enum ARCADEITEM_e {
+    ARCADEITEM_LEVEL = 0,
+    ARCADEITEM_MODE = 1,
+    ARCADEITEM_PLAY = 2,
+    ARCADEITEM_COUNT = 3,
+};
 
 struct ARCADE_MODE_s {
     i16 *text;
@@ -418,7 +376,7 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
-extern SUIT_s Suit[10];
+extern SUIT_s Suit[];
 extern i16 tBATMANSUIT;
 extern i16 tSHADOWSUIT;
 extern i16 tGLIDESUIT;
@@ -461,8 +419,8 @@ extern i32 GOLDBRICKFORCHALLENGE;
 extern i32 POINTS_PER_SUPERSTORY;
 extern i32 GOLDBRICKPOINTS;
 extern i32 CompletionPointInfo[7];
-extern i32 OldBonusScore[2];
-extern i32 BonusScore[2];
+extern i32 OldBonusScore[];
+extern i32 BonusScore[];
 extern i32 BonusCoinTotal;
 extern u32 BonusCoinTarget;
 
@@ -485,7 +443,7 @@ extern f32 PANEL_COINSCALE_START;
 extern f32 PANEL_COINY;
 extern f32 PANEL_COINX;
 extern f32 CoinTotalScale;
-extern f32 cointotal_x[2];
+extern f32 cointotal_x[];
 extern i32 cointotal_i_obj[2];
 extern i32 SuperStoryEpisode;
 #ifdef __cplusplus
@@ -514,7 +472,7 @@ struct nusound_filename_info_s;
 extern struct nusound_filename_info_s *MusicInfo;
 extern struct nusound_filename_info_s *g_music;
 extern i32 SFX_MUSIC_COUNT;
-extern u8 g_BackgroundUsedFogColour;
+extern bool g_BackgroundUsedFogColour;
 extern i32 g_BackgroundColour;
 extern i32 NOSOUND;
 extern i32 LevMusicAction;
@@ -606,7 +564,7 @@ extern u8 ObstacleCamAlwaysSnapAngles;
 extern GAMECAMERA_s *GameCam;
 extern i32 (*GameCam_ObjLookingWithLeftStick)(GameObject_s *object);
 extern i32 LookAtBoth;
-extern PLAYPLANE_s PlayPlane[6];
+extern PLAYPLANE_s PlayPlane[];
 extern i32 KEEPONSCREEN_SIDESONLY;
 extern NUVEC GunshipANorm;
 extern u32 ZeroRTL[0x51];
@@ -668,7 +626,7 @@ extern i32 BuildUpTotal;
 extern i32 BuildUpDone;
 extern CUTINFO *newmode_cutinfo;
 extern i32 LevelChange;
-extern GameObject_s *BombGenerator_PlayerBomb[2];
+extern GameObject_s *BombGenerator_PlayerBomb[];
 
 // ------------------------------------------------------------------------
 // Player & character objects
@@ -686,7 +644,7 @@ extern nuhspecial_s *hothtroopers;
 extern u8 PlayerRGB[2][3];
 extern char *LEGOASCII_DOWN;
 extern char *txt_UNKNOWN;
-extern struct playerprogress_s PlayerProgress[8];
+extern struct playerprogress_s PlayerProgress[];
 extern i32 DEFAULT_PLAYERHITPOINTS;
 extern struct MISSIONSYS_s *MissionSys;
 extern i32 CHARSHADOWS_ON;
@@ -724,7 +682,7 @@ extern COLLECTION_s JediCollection;
 extern COLLECTION_s BlasterCollection;
 extern COLLECTION_s BountyHunterCollection;
 extern f32 COLLECTION_DEFAULTSCALE;
-extern ARCADEITEM_s ArcadeItem;
+extern ARCADEITEM_s ArcadeItem[ARCADEITEM_COUNT];
 extern ARCADE_MODE_s Arcade_Mode[];
 extern CUSTOMISER *Game_Customiser;
 extern APICHARACTERMODELLIST_s FreePlayModelList[];
@@ -733,13 +691,13 @@ extern APICHARACTERMODELLIST_s *CurrentCList;
 extern APICHARACTERMODELLIST_s *CurrentStoryCList;
 extern i32 Area_PlayerModelCount;
 extern i32 Area_StoryModelCount;
-extern i16 Area_PlayerModelList[18];
+extern i16 Area_PlayerModelList[];
 extern i32 Area_FreePlayModelCount;
-extern i16 Area_FreePlayModelList[104];
+extern i16 Area_FreePlayModelList[];
 extern i32 hub_freeplaysource;
 extern i32 Area_MissionModelCount;
-extern APICHARACTERMODELLIST_s Area_MissionModelList[49];
-extern APICHARACTERMODELLIST_s Area_StoryModelList[52];
+extern APICHARACTERMODELLIST_s Area_MissionModelList[];
+extern APICHARACTERMODELLIST_s Area_StoryModelList[];
 
 // ------------------------------------------------------------------------
 // Level object tables
@@ -931,7 +889,8 @@ extern LEVELDATA *TITLES_LDATA;
 struct TRENCHRUN_s {
     GameObject_s *objects[3];
     NUVEC position;
-    u8 reserved_0x18[8];
+    i32 midtro_played;
+    f32 spawn_timer;
 };
 DECOMP_ASSERT(sizeof(TRENCHRUN_s) == 0x20, "Trench run state size");
 DECOMP_ASSERT(offsetof(TRENCHRUN_s, position) == 0x0c, "Trench run position offset");
@@ -979,7 +938,7 @@ extern void *CutStopInfo;
 extern f32 WaitingForLevelTime;
 extern f32 WaitingForCharacterTime;
 extern f32 g_BgLoadDelayHackTimer;
-extern LEVELLOAD_s LevelLoad[12];
+extern LEVELLOAD_s LevelLoad[];
 extern i32 LevelLoadCount;
 
 // Main game loop state (read/written by NuMain; see batman.h for the rest).
@@ -1001,14 +960,14 @@ extern i32 MenuLoadOccurred;
 extern i32 MenuSaveOccurred;
 extern i32 Tag_DoneFirst;
 extern i32 Tag_DoneAny;
-extern i32 LevSfxFlag[4];
+extern i32 LevSfxFlag[];
 extern struct AIANTINODE_s dynamic_antinodes[64]; // Dynamic AI obstacle pool, cleared per level.
-extern nuinstanim_s *LevInstAnim[12];
-DECOMP_ASSERT(sizeof(LevInstAnim) == 0x30, "LevInstAnim clear extent");
-extern AIAREA_s *LevArea[4];
+extern nuinstanim_s *LevInstAnim[4];
+DECOMP_ASSERT(sizeof(LevInstAnim) == 0x10, "LevInstAnim size");
+extern AIAREA_s *LevArea[];
 extern i32 LevPathNodes[8];
 extern void *LevPathCnx[16];
-extern GameObject_s *LevGameObject[8];
+extern GameObject_s *LevGameObject[];
 extern PART_s *LevGamePart[8];
 extern GIZAIMESSAGE_s *LevAIMessage[8];
 extern GIZBUILDIT_s *LevBuildIt[4];
@@ -1018,7 +977,7 @@ extern GIZMOBLOWUP_s *LevBlowUp[5];
 extern i32 LevSfxId[4];
 extern NUGSPLINE *LevelCodeSpline[8];
 extern GIZFORCE_s *LevGizForce[4];
-extern GIZMO *LevGizmo[12];
+extern GIZMO *LevGizmo[];
 extern void *LevAIPathNode[4];
 extern i32 LevBoltIgnorePlatIds[2];
 extern i32 LevPlatID[2];
@@ -1178,11 +1137,11 @@ extern EXPLOSION Explosion[8];
 extern f32 PauseMenus_X;
 extern f32 SpaceRumbleTimer;
 extern f32 pause_fade;
-extern i16 id_DEFAULTCHARACTER[2];
+extern i16 id_DEFAULTCHARACTER[];
 extern i32 AreaDataLoaded;
 extern i32 CHARPAK;
 extern i32 CUTSKIPLOCK;
-extern i32 CharacterDataLoad;
+extern volatile i32 CharacterDataLoad;
 extern i32 PauseMenus_Align;
 extern i32 i_explosion;
 extern i32 loadareadata_loadlevel;

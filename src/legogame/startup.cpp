@@ -3,11 +3,8 @@
 
 // Startup / permanent-data loading.
 //
-// This TU owns the permanent arena bootstrap and the loading-screen frame
-// loop.  It corresponds to the original `startup` module:
+// This TU owns the permanent-data load and the loading-screen frame loop.  It corresponds to the original `startup` module:
 //
-//   StartPerm  0x470db0  — reset the permanent bump pointer to the super-buffer base.
-//   EndPerm    0x470de0  — no-op tail (kept for link compatibility).
 //   LoadPerm   0x1bf310  — public entry: chooses the background vs synchronous path.
 //   LoadPermData (file-static) 0x1bebd0 — runs on the bg thread (or inline) and
 //               actually carves the permanent arena: fonts, strings, music, SFX,
@@ -97,6 +94,15 @@
 #include "legoapi/menus/screens/movies.h"
 #include "nu2api/nucore/nuapi.h"
 
+i32 drop_in_teleport = 3;
+i32 teleport_all_freeplay_modes = 1;
+i32 PermDataLoaded = 1;
+
+// Original bss @0x6a3f54 / @0x6a3f50.
+i32 hw_memcardicon;
+volatile i32 LoadPerm_LanguageSelect = 0;
+i32 LoadPerm_StringsLoaded = 0;
+
 // buffer globals owned by the batman TU (batman.h declares them extern "C")
 extern "C" {
     extern VARIPTR characterbuffer_ptr;
@@ -106,7 +112,7 @@ extern "C" {
 
 // Globals / objects declared elsewhere.
 extern i16 id_OBIWANKENOBI;
-extern "C" GAMEPAD_s GamePad[64]; // gamepads.cpp, bss @0x127a500
+extern "C" GAMEPAD_s GamePad[]; // gamepads.cpp, bss @0x127a500
 extern u8 RAP_WARNING_R, RAP_WARNING_G, RAP_WARNING_B;
 
 struct CHARFIXUP;
@@ -122,18 +128,6 @@ namespace {
     constexpr i32 kExtraGizAIMessageCount = 0x40;
     constexpr usize kSmallHeapSize = 0x200;
     constexpr usize kLegalTextureReserve = 0x400000; // carved from top of super buffer
-    constexpr f32 kLegalFadeInDuration = 0.3f;
-    constexpr f32 kLegalHoldEnd = 5.3f;
-    constexpr f32 kLegalFadeOutDuration = 0.30000019f;
-    constexpr f32 kLegalVisibleEnd = 5.6f;
-    constexpr f32 kLegalTimerMax = 5.80000019f;
-    constexpr f32 kIntroFadeInStart = 0.3f;
-    constexpr f32 kIntroFadeInDuration = 0.29999995f;
-    constexpr f32 kIntroHoldEnd = 3.3f;
-    constexpr f32 kIntroFadeOutDuration = 0.29999995f;
-    constexpr f32 kIntroDuration = 3.8f;
-    constexpr f32 kMenuFlashPeriod = 0.2f;
-    constexpr f32 kMenuFlashThreshold = 0.1f;
 
     // Convert IEEE-754 f32 -> IEEE-754 binary16 (half) for the half-UV vertex
     // format used by `LegalVertex` when `g_NuPrim_NeedsHalfUVs` is set.
@@ -154,6 +148,14 @@ namespace {
         return static_cast<u16>(sign | (static_cast<u32>(exp) << 10) | (mant >> 13));
     }
 
+    // Loading-screen page timings (seconds): fade in, hold, fade out.
+    constexpr f32 kLegalFadeIn = 0.3f;
+    constexpr f32 kLegalHoldEnd = 5.3f;
+    constexpr f32 kLegalFadeOutEnd = kLegalHoldEnd + 0.3f;
+    constexpr f32 kIntroFadeIn = 0.3f;
+    constexpr f32 kIntroHoldEnd = 3.3f;
+    constexpr f32 kIntroFadeOutEnd = kIntroHoldEnd + 0.3f;
+
 } // namespace
 
 // ---------------------------------------------------------------------------
@@ -164,41 +166,6 @@ static i32 legal_tid;      // texture id of the loaded legal screen
 static i32 loadlegal_done; // legal texture already attempted
 static NUMTL *legal_mtl;   // material wrapping the legal texture
 
-// ---------------------------------------------------------------------------
-// Public permutations — thin wrappers that set up the arena.
-// ---------------------------------------------------------------------------
-
-void StartPerm(void) {
-    permbuffer_ptr.addr = permbuffer_base.addr;
-    permbuffer_end.addr = superbuffer_end.addr;
-}
-
-// libTTapp.so 0x470de0: close the permbuffer, carve out the character
-// buffer, and split the remaining superbuffer in half between the two world
-// bump buffers. This is what gives each WORLDINFO its buffer_start /
-// giz_buffer / buffer_end cursors that WorldInfo_Reset restores.
-void EndPerm(void) {
-    usize aligned = ALIGN(permbuffer_ptr.addr, 4);
-    permbuffer_end.addr = aligned;
-    permbuffer_size = (i32)(aligned - permbuffer_base.addr);
-
-    characterbuffer_ptr.addr = aligned;
-    characterbuffer_base.addr = aligned;
-    usize world_start = aligned + static_cast<usize>(CHARACTERBUFFERSIZE);
-    characterbuffer_end.addr = world_start;
-    superbuffer_ptr.addr = world_start;
-    superbuffer_base.addr = world_start;
-
-    usize half = (superbuffer_end.addr - world_start) >> 1;
-    WorldInfo[0].giz_buffer.addr = world_start;
-    WorldInfo[0].buffer_start = reinterpret_cast<void *>(world_start);
-    WorldInfo[0].unknown_0108.addr = world_start + half;
-    WorldInfo[1].giz_buffer.addr = world_start + half;
-    WorldInfo[1].buffer_start = reinterpret_cast<void *>(world_start + half);
-    WorldInfo[1].unknown_0108.addr = superbuffer_end.addr;
-    editbuffer_end.addr = superbuffer_end.addr - static_cast<usize>(EDITBUFFERENDSIZE);
-}
-
 struct PLAYERPACKET_s;
 
 // ---- Misc player/gameobject helpers relocated from doorstubs.cpp ----
@@ -206,6 +173,32 @@ struct PLAYERPACKET_s;
 // ---------------------------------------------------------------------------
 // Permanent-data initialisation (background thread entry).
 // ---------------------------------------------------------------------------
+
+// Legal-screen texture — carved from the top of the super buffer so it
+// never collides with the permanent bump allocator.  Only attempted once.
+static void LoadLegal(void) {
+    if (loadlegal_done) {
+        return;
+    }
+
+    VARIPTR legal_tex_end = superbuffer_end;
+    VARIPTR legal_tex_base;
+    legal_tex_base.addr = legal_tex_end.addr - kLegalTextureReserve;
+
+    char legal_path[128];
+    char legal_name[64];
+    NuStrCpy(legal_path, "stuff\\legal\\");
+    NuIOS_GetDeviceLanguage();
+    if (Text_Language == 2) {
+        NuStrCpy(legal_name, "LEGAL_FRENCH");
+    } else {
+        NuStrCpy(legal_name, "LEGAL_ENGLISH");
+    }
+    NuStrCat(legal_path, legal_name);
+    legal_tid = NuTexRead(legal_path, &legal_tex_base, legal_tex_end);
+    loadlegal_done = 1;
+    LOG_INFO("LoadLegal: legal_tid=%d", legal_tid);
+}
 
 static void LoadPermData(BGPROCINFO *proc) {
     InitMemCard();
@@ -231,26 +224,8 @@ static void LoadPermData(BGPROCINFO *proc) {
 
     LOG_INFO("LoadPermData: proc=%p langsel=%d", static_cast<void *>(proc), LoadPerm_LanguageSelect);
 
-    // Legal-screen texture — carved from the top of the super buffer so it
-    // never collides with the permanent bump allocator.  Only attempted once.
-    if (proc != nullptr && legal_tid == 0 && !loadlegal_done) {
-        VARIPTR legal_tex_end = superbuffer_end;
-        VARIPTR legal_tex_base;
-        legal_tex_base.addr = legal_tex_end.addr - kLegalTextureReserve;
-
-        char legal_path[128] __attribute__((aligned(16)));
-        char legal_name[64];
-        NuStrCpy(legal_path, "stuff\\legal\\");
-        NuIOS_GetDeviceLanguage();
-        if (Text_Language == 2) {
-            NuStrCpy(legal_name, "LEGAL_FRENCH");
-        } else {
-            NuStrCpy(legal_name, "LEGAL_ENGLISH");
-        }
-        NuStrCat(legal_path, legal_name);
-        legal_tid = NuTexRead(legal_path, &legal_tex_base, legal_tex_end);
-        loadlegal_done = 1;
-        LOG_INFO("LoadPermData: legal_tid=%d", legal_tid);
+    if (proc != nullptr && legal_tid == 0) {
+        LoadLegal();
     }
 
     MechSystems::Get()->LoadPerm();
@@ -400,10 +375,10 @@ void LoadPerm(void) {
     pNuCam->fov = 20.0f;
     pNuCam->aspect = 1.77f;
     NuCameraSet(pNuCam);
-    InitPanel(Game.options_save.field11_0xb);
+    InitPanel(Game.options_save.widescreen);
     NuQFntSetCoordinateSystem(static_cast<NUQFNT_CSMODE>(3));
 
-    NUMTX scale __attribute__((aligned(16)));
+    NUMTX scale;
     NUVEC scale_vec[2];
     scale_vec[1] = {0.0f, 0.0f, 0.0f};
     scale_vec[0] = {0.125f, 0.125f, 0.125f};
@@ -439,11 +414,11 @@ void LoadPerm(void) {
 
     bgPostRequest(LoadPermData, nullptr, nullptr, 0);
 
-    f32 intro_timer = 0.0f;
-    f32 legal_timer = 0.0f;
-    f32 ready_timer = 0.0f;
-    f32 language_timer = 0.0f;
     f32 tail_timer = 0.2f;
+    f32 language_timer = 0.0f;
+    f32 ready_timer = 0.0f;
+    f32 legal_timer = 0.0f;
+    f32 intro_timer = 0.0f;
 
     while (PermDataLoaded == 0 || tail_timer > 0.0f) {
         NuFrameBegin();
@@ -479,58 +454,68 @@ void LoadPerm(void) {
             }
         }
 
-        if (legal_timer < 5.8f && LoadPerm_LanguageSelect == 3 && ready_timer >= 1.0f && loadlegal_done) {
-            if ((legal_timer != 0.0f) || legal_mtl != nullptr) {
-                if (PermDataLoaded != 0 &&
-                    ((GamePad[0].buttons_down_08 &
-                      (GAMEPAD_JUMP | GAMEPAD_START | GAMEPAD_SPECIAL | GAMEPAD_ACTION | GAMEPAD_TAG)) != 0 ||
-                     MechInputTouchMenuController::AnyTouchesThisFrame > 0)) {
-                    MechInputTouchMenuController::AnyTouchesThisFrame = 0;
-                    if (legal_timer >= 0.3f && legal_timer < 5.3f) {
-                        legal_timer = 5.3f;
-                    }
-                }
-                legal_timer += FRAMETIME;
-                if (legal_timer > 5.8f) {
-                    legal_timer = 5.8f;
-                }
-            } else {
-                const i32 texture_id = legal_tid;
-                if (texture_id != 0) {
-                    NUMTL *mtl = NuMtlCreate(1);
-                    if (mtl != nullptr) {
-                        mtl->diffuse_color = {1.0f, 1.0f, 1.0f};
-                        mtl->opacity = 1.0f;
-                        mtl->attribs.cull_mode = 2;
-                        mtl->attribs.z_mode = 3;
-                        mtl->shader_desc.flags = 0x1000;
-                        mtl->tex_id = static_cast<i16>(texture_id);
-                        mtl->attribs.alpha_mode = 2;
-                        mtl->attribs.filter_mode = 2;
-                        NuMtlUpdate(mtl);
-                        legal_mtl = mtl;
+        if (legal_timer < 5.8f && LoadPerm_LanguageSelect == 3) {
+            if (ready_timer >= 1.0f && loadlegal_done) {
+                if (legal_timer == 0.0f && legal_mtl == nullptr) {
+                    const i32 texture_id = legal_tid;
+                    if (texture_id != 0) {
+                        NUMTL *mtl = NuMtlCreate(1);
+                        if (mtl != nullptr) {
+                            mtl->diffuse_color = {1.0f, 1.0f, 1.0f};
+                            mtl->opacity = 1.0f;
+                            mtl->attribs.cull_mode = 2;
+                            mtl->attribs.z_mode = 3;
+                            mtl->shader_desc.flags = 0x1000;
+                            mtl->tex_id = static_cast<i16>(texture_id);
+                            mtl->attribs.alpha_mode = 2;
+                            mtl->attribs.filter_mode = 2;
+                            NuMtlUpdate(mtl);
+                            legal_mtl = mtl;
+                        } else {
+                            legal_timer = 5.8f;
+                        }
                     } else {
                         legal_timer = 5.8f;
                     }
                 } else {
-                    legal_timer = 5.8f;
+                    if (PermDataLoaded != 0 &&
+                        ((GamePad[0].buttons_pressed &
+                          (GAMEPAD_JUMP | GAMEPAD_START | GAMEPAD_SPECIAL | GAMEPAD_ACTION | GAMEPAD_TAG)) != 0 ||
+                         MechInputTouchMenuController::AnyTouchesThisFrame > 0)) {
+                        MechInputTouchMenuController::AnyTouchesThisFrame = 0;
+                        if (legal_timer < 0.0f) {
+                            // Ratings-warning phase. ORIG_BUG: tests the legal page's fade-in time, so it never skips.
+                            if (legal_timer >= 0.3f && legal_timer < -0.3f) {
+                                legal_timer = -0.3f;
+                            }
+                        } else if (legal_timer >= 0.3f && legal_timer < 5.3f) {
+                            legal_timer = 5.3f;
+                        }
+                    }
+                    legal_timer += FRAMETIME;
+                    if (legal_timer > 5.8f) {
+                        legal_timer = 5.8f;
+                    }
                 }
             }
         }
 
-        if (intro_timer < 3.8f && LoadPerm_LanguageSelect == 3 && ready_timer >= 1.0f && legal_timer >= 5.8f &&
-            Text_IsFontLoaded() != nullptr && LoadPerm_StringsLoaded != 0 && IntroText_TextID != -1) {
-            if (PermDataLoaded != 0 && ((GamePad[0].buttons_down_08 & (GAMEPAD_JUMP | GAMEPAD_START | GAMEPAD_SPECIAL |
-                                                                       GAMEPAD_ACTION | GAMEPAD_TAG)) != 0 ||
-                                        MechInputTouchMenuController::AnyTouchesThisFrame > 0)) {
-                MechInputTouchMenuController::AnyTouchesThisFrame = 0;
-                if (intro_timer >= 0.3f && intro_timer < 3.3f) {
-                    intro_timer = 3.3f;
+        if (intro_timer < 3.8f && LoadPerm_LanguageSelect == 3) {
+            if (ready_timer >= 1.0f && legal_timer >= 5.8f && Text_IsFontLoaded() != nullptr &&
+                LoadPerm_StringsLoaded != 0 && IntroText_TextID != -1) {
+                if (PermDataLoaded != 0 &&
+                    ((GamePad[0].buttons_pressed &
+                      (GAMEPAD_JUMP | GAMEPAD_START | GAMEPAD_SPECIAL | GAMEPAD_ACTION | GAMEPAD_TAG)) != 0 ||
+                     MechInputTouchMenuController::AnyTouchesThisFrame > 0)) {
+                    MechInputTouchMenuController::AnyTouchesThisFrame = 0;
+                    if (intro_timer >= 0.3f && intro_timer < 3.3f) {
+                        intro_timer = 3.3f;
+                    }
                 }
-            }
-            intro_timer += FRAMETIME;
-            if (intro_timer > 3.8f) {
-                intro_timer = 3.8f;
+                intro_timer += FRAMETIME;
+                if (intro_timer > 3.8f) {
+                    intro_timer = 3.8f;
+                }
             }
         }
 
@@ -547,18 +532,18 @@ void LoadPerm(void) {
         if (tail_timer == 0.2f) {
             DrawMenu(0);
 
-            if (legal_timer > 0.0f && legal_timer < 5.8f && legal_mtl != nullptr) {
+            if (legal_timer > 0.0f && legal_timer < 5.8f) {
                 f32 alpha;
-                if (!(legal_timer < 0.3f)) {
-                    if (legal_timer < 5.3f) {
+                if (legal_timer >= kLegalFadeIn) {
+                    if (legal_timer < kLegalHoldEnd) {
                         alpha = 1.0f;
-                    } else if (legal_timer < 5.6000003814697266f) {
-                        alpha = 1.0f - (legal_timer - 5.3f) / 0.30000019f;
+                    } else if (legal_timer < kLegalFadeOutEnd) {
+                        alpha = 1.0f - (legal_timer - kLegalHoldEnd) / (kLegalFadeOutEnd - kLegalHoldEnd);
                     } else {
                         alpha = 0.0f;
                     }
                 } else {
-                    alpha = legal_timer / 0.3f;
+                    alpha = legal_timer / kLegalFadeIn;
                 }
 
                 if (alpha > 0.0f) {
@@ -617,12 +602,12 @@ void LoadPerm(void) {
                         } else {
                             vert->colour = (colour & 0xff000000u) | 0x404040u;
                         }
-                        if (!g_NuPrim_NeedsHalfUVs) {
-                            vert->full.u = 0.0f;
-                            vert->full.v = 0.0f;
-                        } else {
+                        if (g_NuPrim_NeedsHalfUVs) {
                             vert->half.u = F32ToF16(0.0f);
                             vert->half.v = F32ToF16(0.0f);
+                        } else {
+                            vert->full.u = 0.0f;
+                            vert->full.v = 0.0f;
                         }
                         NuPrim2DAddXYZ(0.5f - half_w, 0.5f - half_h, 0.0f);
 
@@ -649,14 +634,16 @@ void LoadPerm(void) {
 
             if (intro_timer > 0.0f && intro_timer < 3.8f) {
                 f32 alpha;
-                if (!(intro_timer >= 0.3f)) {
-                    alpha = intro_timer / 0.3f;
-                } else if (intro_timer < 3.3f) {
-                    alpha = 1.0f;
-                } else if (!(intro_timer < 3.6f)) {
-                    alpha = 0.0f;
+                if (intro_timer < kIntroFadeIn) {
+                    alpha = intro_timer / kIntroFadeIn;
                 } else {
-                    alpha = 1.0f - (intro_timer - 3.3f) / 0.29999995f;
+                    if (intro_timer < kIntroHoldEnd) {
+                        alpha = 1.0f;
+                    } else if (intro_timer < kIntroFadeOutEnd) {
+                        alpha = 1.0f - (intro_timer - kIntroHoldEnd) / (kIntroFadeOutEnd - kIntroHoldEnd);
+                    } else {
+                        alpha = 0.0f;
+                    }
                 }
                 if (alpha > 0.0f) {
                     IntroText_Draw(alpha);

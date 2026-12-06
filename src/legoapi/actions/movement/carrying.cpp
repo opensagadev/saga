@@ -52,10 +52,10 @@ i32 SuperCarry_UseActionButton = 0;
 i32 SuperCarry_PutDownDrop = 1;
 f32 SUPERCARRY_JUMPSPEED = 1.4f;
 
-static __used__ i32 SuperCarry_TurnBlowupBackOn(GIZMOBLOWUP_s *blowup, NUVEC *position, u16 angle, i32 keep_matrix);
+static i32 SuperCarry_TurnBlowupBackOn(GIZMOBLOWUP_s *blowup, NUVEC *position, u16 angle, i32 keep_matrix);
 
-TAKEOVEROBJECT_s takeoverobjects[8];
-i32 num_takeoverobjects;
+i32 SuperCarry_Bash = 0;
+i32 SuperCarry_Jump = 0;
 
 // Original 0x4fab00, 184 bytes.
 static void SuperCarry_PartImpact(PART_s *part) {
@@ -69,7 +69,7 @@ static void SuperCarry_PartImpact(PART_s *part) {
 }
 
 // Original 0x4fabc0, 347 bytes. The original returns an integer.
-static __used__ i32 SuperCarry_TurnBlowupBackOn(GIZMOBLOWUP_s *blowup, NUVEC *position, u16 angle, i32 keep_matrix) {
+static i32 SuperCarry_TurnBlowupBackOn(GIZMOBLOWUP_s *blowup, NUVEC *position, u16 angle, i32 keep_matrix) {
     blowup->state_flags |= 0x80;
     blowup->visibility_flags |= 0x40;
     GizBlowup_Respawn(blowup);
@@ -78,7 +78,7 @@ static __used__ i32 SuperCarry_TurnBlowupBackOn(GIZMOBLOWUP_s *blowup, NUVEC *po
     PLUG *plug = Plug_FindNearest(WORLD->plug_sys, position, &distance, 1);
     if (plug != NULL && distance < 0.5625f) {
         Plug_MakeDrawMtx(plug, &blowup->transform);
-        plug->flags |= PLUG_FLAG_PLUGGED;
+        plug->plugged = 1;
         blowup->state_flags &= static_cast<u8>(~0x80);
         blowup->field_0x9f |= 0x10;
         return 1;
@@ -133,7 +133,7 @@ void SuperCarry_DrawObject(GameObject_s *object) {
     NUVEC *translation = NULL;
     if (SuperCarry_AlignObject != 0) {
         NuVecRotateY(&offset, &object->carried_object_basis[0], object->apiobj.field_0x276);
-        NuMtxSetRotationY(&matrix, object->carried_object_angle);
+        NuMtxSetRotationY(&matrix, object->context_y_rotation);
         translation = &offset;
     } else {
         matrix = numtx_identity;
@@ -145,9 +145,9 @@ void SuperCarry_DrawObject(GameObject_s *object) {
         NuMtxRotateY(&matrix, object->apiobj.field_0x276);
         dco_locatorposonly = 1;
     }
-    PLAYERCHARACTERCONFIG_s *config = object->apiobj.character_data->player_config;
+    GAMECHARACTERDATA_s *config = object->apiobj.character_data->game_character;
     GIZMOBLOWUP_s *blowup = static_cast<GIZMOBLOWUP_s *>(object->field_0x788);
-    DrawObjectOnCharacter(WORLD, object, -1, &blowup->type->special, config->hand_joints[0], config->hand_joints[1],
+    DrawObjectOnCharacter(WORLD, object, -1, &blowup->type->special, config->hand_locators[0], config->hand_locators[1],
                           object->joint_matrices, object->field_0x1088, object->field_0x1054, &matrix, translation,
                           1.0f, 1.0f);
 }
@@ -155,16 +155,15 @@ void SuperCarry_DrawObject(GameObject_s *object) {
 // Original 0x4fb040, 410 bytes. Aligned carry uses the vector storage as offsets.
 void SuperCarry_GetObjectPos(GameObject_s *object, NUVEC *position, NUVEC *secondary_position) {
     *position = object->apiobj.collision_position;
-    PLAYERCHARACTERCONFIG_s *config = object->apiobj.character_data->player_config;
-    const i32 first = config->hand_joints[0];
+    GAMECHARACTERDATA_s *config = object->apiobj.character_data->game_character;
+    const i32 first = config->hand_locators[0];
     if (first != -1 && object->apiobj.character_model->points_of_interest[first] != NULL) {
-        const i32 second = config->hand_joints[1];
+        const i32 second = config->hand_locators[1];
         if (second != -1 && object->apiobj.character_model->points_of_interest[second] != NULL) {
             *position = *NUMTX_GET_ROW_VEC(&object->joint_matrices[first], 3);
-            NUVEC *other = NUMTX_GET_ROW_VEC(&object->joint_matrices[second], 3);
-            position->z += (other->z - position->z) * 0.5f;
-            position->x += (other->x - position->x) * 0.5f;
-            position->y += (other->y - position->y) * 0.5f;
+            position->x += (object->joint_matrices[second].m30 - position->x) * 0.5f;
+            position->y += (object->joint_matrices[second].m31 - position->y) * 0.5f;
+            position->z += (object->joint_matrices[second].m32 - position->z) * 0.5f;
         }
     }
     if (SuperCarry_AlignObject != 0) {
@@ -181,14 +180,14 @@ void SuperCarry_GetObjectPos(GameObject_s *object, NUVEC *position, NUVEC *secon
 // Original 0x4fb1e0, 2147 bytes.
 void SuperCarry_Throw(GameObject_s *object, i32 mode) {
     NUVEC offset;
-    PLAYERCHARACTERCONFIG_s *config = object->apiobj.character_data->player_config;
-    const i32 first = config->hand_joints[0];
+    GAMECHARACTERDATA_s *config = object->apiobj.character_data->game_character;
+    const i32 first = config->hand_locators[0];
     if (first == -1 || object->apiobj.character_model->points_of_interest[first] == NULL)
         return;
     NUMTX matrix;
     if (SuperCarry_KeepObjectLevel != 0) {
         if (SuperCarry_AlignObject != 0) {
-            NuMtxSetRotationY(&matrix, object->carried_object_angle);
+            NuMtxSetRotationY(&matrix, object->context_y_rotation);
         } else {
             matrix = numtx_identity;
             *NUMTX_GET_ROW_VEC(&matrix, 0) = object->carried_object_basis[0];
@@ -200,7 +199,7 @@ void SuperCarry_Throw(GameObject_s *object, i32 mode) {
     } else {
         matrix = object->joint_matrices[first];
     }
-    const i32 second = object->apiobj.character_data->player_config->hand_joints[1];
+    const i32 second = object->apiobj.character_data->game_character->hand_locators[1];
     if (second != -1 && object->apiobj.character_model->points_of_interest[second] != NULL) {
         NUVEC position = *NUMTX_GET_ROW_VEC(&matrix, 3);
         if (SuperCarry_KeepObjectLevel == 0) {
@@ -258,7 +257,7 @@ void SuperCarry_Throw(GameObject_s *object, i32 mode) {
     if (part != NULL) {
         part->force_flags = static_cast<u16>(ObjHitObj_Flags(object));
         part->carried_blowup = static_cast<GIZMOBLOWUP_s *>(object->field_0x788);
-        part->rotation_y = object->carried_object_angle + object->apiobj.movement_facing_angle;
+        part->rotation_y = object->context_y_rotation + object->apiobj.movement_facing_angle;
     }
 }
 
@@ -266,9 +265,11 @@ void SuperCarry_Throw(GameObject_s *object, i32 mode) {
 i32 SuperCarry_Possible(GameObject_s *object, i32 require_grounded) {
     if (CanSuperCarryFn == NULL || CanSuperCarryFn(object) == 0)
         return 0;
-    if (!object->apiobj.player_controlled)
+    if (object->apiobj.player_controlled == 0)
         return 0;
-    if (require_grounded != 0 && (object->apiobj.field_0x27d == 0 || ObjLandReady(object) == 0))
+    if (require_grounded && !object->apiobj.field_0x27d)
+        return 0;
+    if (require_grounded && !ObjLandReady(object))
         return 0;
     return 1;
 }
@@ -285,9 +286,9 @@ void SuperCarry_Start(GameObject_s *object, GIZMOBLOWUP_s *blowup, i32 immediate
             object->context_animation = LEGOACT_SUPERCARRY_PICKUP;
             object->field_0x7a3 = 0;
             f32 duration = AnimDuration(object->id, LEGOACT_SUPERCARRY_PICKUP, 0.0f, 0.0f, 1);
-            if (!(duration > 0.0f))
-                duration = 0.5f;
             object->context_animation_timer = duration;
+            if (duration <= 0.0f)
+                object->context_animation_timer = 0.5f;
             object->apiobj.movement_facing_angle =
                 NuAtan2D(blowup->mid_position.x - object->apiobj.collision_position.x,
                          blowup->mid_position.z - object->apiobj.collision_position.z);
@@ -311,22 +312,22 @@ void SuperCarry_Start(GameObject_s *object, GIZMOBLOWUP_s *blowup, i32 immediate
         const i32 difference = RotDiff(object->apiobj.movement_facing_angle, angle);
         const i32 magnitude = difference < 0 ? -difference : difference;
         if (magnitude < 0x2000) {
-            object->carried_object_angle = 0;
+            object->context_y_rotation = 0;
             object->carried_object_basis[0].x = 0.0f;
             object->carried_object_basis[0].y = -minimum.y;
             object->carried_object_basis[0].z = -minimum.z;
         } else if (magnitude > 0x6000) {
-            object->carried_object_angle = 0x8000;
+            object->context_y_rotation = 0x8000;
             object->carried_object_basis[0].x = 0.0f;
             object->carried_object_basis[0].y = -minimum.y;
             object->carried_object_basis[0].z = maximum.z;
         } else if (difference < 0) {
-            object->carried_object_angle = 0xc000;
+            object->context_y_rotation = 0xc000;
             object->carried_object_basis[0].x = 0.0f;
             object->carried_object_basis[0].y = -minimum.y;
             object->carried_object_basis[0].z = maximum.x;
         } else {
-            object->carried_object_angle = 0x4000;
+            object->context_y_rotation = 0x4000;
             object->carried_object_basis[0].x = 0.0f;
             object->carried_object_basis[0].y = -minimum.y;
             object->carried_object_basis[0].z = -minimum.x;
@@ -334,7 +335,7 @@ void SuperCarry_Start(GameObject_s *object, GIZMOBLOWUP_s *blowup, i32 immediate
         object->carried_object_basis[1].x = 0.0f;
         object->carried_object_basis[1].y = object->carried_object_basis[0].y + (maximum.y - minimum.y) * 0.5f;
         object->carried_object_basis[1].z = object->carried_object_basis[0].z;
-        object->apiobj.movement_facing_angle = angle - object->carried_object_angle;
+        object->apiobj.movement_facing_angle = angle - object->context_y_rotation;
     } else {
         NUMTX matrix = blowup->transform;
         NuMtxRotateY(&matrix, 0x8000 - object->apiobj.movement_facing_angle);
@@ -343,6 +344,35 @@ void SuperCarry_Start(GameObject_s *object, GIZMOBLOWUP_s *blowup, i32 immediate
         object->carried_object_basis[2] = *NUMTX_GET_ROW_VEC(&matrix, 2);
     }
     object->field_0x768 = 0.5f;
+}
+
+static void SuperCarry_IdleOrWalk(GameObject_s *object) {
+    if (!(object->pad_gamepad->input_magnitude > 0.0f)) {
+        object->field_0x7a3 = 2;
+        object->context_animation = LEGOACT_SUPERCARRY_IDLE;
+    } else {
+        object->field_0x7a3 = 3;
+        object->context_animation = LEGOACT_SUPERCARRY_WALK;
+    }
+}
+
+// Put-down drop: respawn the carried blowup and seat it in the nearest plug, or drop it if none is close.
+static void SuperCarry_PutDownInPlug(GameObject_s *object) {
+    GIZMOBLOWUP_s *blowup = static_cast<GIZMOBLOWUP_s *>(object->field_0x788);
+    blowup->state_flags |= 0x80;
+    blowup->visibility_flags |= 0x40;
+    GizBlowup_Respawn(blowup);
+    blowup->state_flags |= 1;
+    f32 distance;
+    PLUG *plug = Plug_FindNearest(WORLD->plug_sys, &object->carried_object_drop_position, &distance, 1);
+    if (!(plug != NULL && distance < 0.5625f)) {
+        SuperCarry_Throw(object, 2);
+    } else {
+        Plug_MakeDrawMtx(plug, &blowup->transform);
+        plug->plugged = 1;
+        blowup->state_flags &= static_cast<u8>(~0x80);
+        blowup->field_0x9f |= 0x10;
+    }
 }
 
 // Original 0x4fbfa0, 4691 bytes. Original carry state machine.
@@ -403,11 +433,13 @@ void SuperCarry_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
         return;
     }
     f32 *frame = NULL;
+    bool playing = true;
     if (object->apiobj.character_model->model_data_b[object->context_animation] != NULL) {
         frame = AnimPlaying(&object->apiobj.anim_packet, object->context_animation, 1, 0);
-        if (frame == NULL)
-            return;
+        playing = frame != NULL;
     }
+    if (!playing)
+        return;
     switch (object->field_0x7a3) {
         case 0: {
             i32 event = 0;
@@ -455,25 +487,11 @@ void SuperCarry_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                 object->context_flags |= 0x40;
                 NewBuzzFrames(object->pad_gamepad->pad, 1, 0);
                 if (SuperCarry_PutDownDrop != 0) {
-                    GIZMOBLOWUP_s *blowup = static_cast<GIZMOBLOWUP_s *>(object->field_0x788);
-                    blowup->state_flags |= 0x80;
-                    blowup->visibility_flags |= 0x40;
-                    GizBlowup_Respawn(blowup);
-                    blowup->state_flags |= 1;
-                    f32 distance;
-                    PLUG *plug = Plug_FindNearest(WORLD->plug_sys, &object->carried_object_drop_position, &distance, 1);
-                    if (plug != NULL && distance < 0.5625f) {
-                        Plug_MakeDrawMtx(plug, &blowup->transform);
-                        plug->flags |= 4;
-                        blowup->state_flags &= static_cast<u8>(~0x80);
-                        blowup->field_0x9f |= 0x10;
-                    } else {
-                        SuperCarry_Throw(object, 2);
-                    }
+                    SuperCarry_PutDownInPlug(object);
                 } else {
                     SuperCarry_TurnBlowupBackOn(static_cast<GIZMOBLOWUP_s *>(object->field_0x788),
                                                 &object->carried_object_drop_position,
-                                                object->carried_object_angle + object->apiobj.movement_facing_angle, 0);
+                                                object->context_y_rotation + object->apiobj.movement_facing_angle, 0);
                 }
             }
             return;
@@ -573,7 +591,8 @@ void SuperCarry_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                 object->jump_start_height = object->apiobj.collision_min.y;
                 ResetAnimPacket(&object->apiobj.anim_packet, -1);
             }
-            goto idle_or_walk;
+            SuperCarry_IdleOrWalk(object);
+            return;
         }
         case 4: {
             if (object->context_animation_timer <= 0.0f && (object->context_flags & 0x40) != 0) {
@@ -640,21 +659,20 @@ void SuperCarry_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                 object->context_variant_flags = static_cast<i8>(object->context_variant_flags | 0x80);
             if (!(object->context_animation_timer >= 0.1f) || (object->apiobj.field_0x27d == 0))
                 return;
-            if (object->context_variant_flags < 0) {
-                object->field_0x7a3 = 7;
-                if (LEGOACT_SUPERCARRY_FALLLAND != -1 &&
-                    object->apiobj.character_model->model_data_b[LEGOACT_SUPERCARRY_FALLLAND] != NULL) {
-                    object->context_animation = LEGOACT_SUPERCARRY_FALLLAND;
-                    goto landing;
-                }
-            } else if (object->pad_gamepad->input_magnitude != 0.0f) {
-                goto idle_or_walk;
+            if (object->context_variant_flags >= 0 && object->pad_gamepad->input_magnitude != 0.0f) {
+                SuperCarry_IdleOrWalk(object);
+                return;
             }
             object->field_0x7a3 = 7;
-            object->context_animation = LEGOACT_SUPERCARRY_LAND;
-            if (object->context_animation == -1)
-                goto idle_or_walk;
-        landing:
+            if (object->context_variant_flags < 0 && LEGOACT_SUPERCARRY_FALLLAND != -1 &&
+                object->apiobj.character_model->model_data_b[LEGOACT_SUPERCARRY_FALLLAND] != NULL)
+                object->context_animation = LEGOACT_SUPERCARRY_FALLLAND;
+            else
+                object->context_animation = LEGOACT_SUPERCARRY_LAND;
+            if (object->context_animation == -1) {
+                SuperCarry_IdleOrWalk(object);
+                return;
+            }
             f32 duration = AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 1);
             object->context_animation_timer = duration;
             if (duration <= 0.0f)
@@ -667,21 +685,17 @@ void SuperCarry_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
         }
         case 7:
             object->context_animation_timer -= FRAMETIME;
-            if (object->context_animation_timer <= 0.0f)
-                goto idle_or_walk;
-            if (object->context_variant_flags >= 0 && object->pad_gamepad->input_magnitude > 0.0f)
-                goto idle_or_walk;
+            if (object->context_animation_timer <= 0.0f) {
+                SuperCarry_IdleOrWalk(object);
+                return;
+            }
+            if (object->context_variant_flags >= 0 && object->pad_gamepad->input_magnitude > 0.0f) {
+                SuperCarry_IdleOrWalk(object);
+                return;
+            }
             return;
         default:
             return;
-    }
-idle_or_walk:
-    if (!(object->pad_gamepad->input_magnitude > 0.0f)) {
-        object->field_0x7a3 = 2;
-        object->context_animation = LEGOACT_SUPERCARRY_IDLE;
-    } else {
-        object->field_0x7a3 = 3;
-        object->context_animation = LEGOACT_SUPERCARRY_WALK;
     }
 }
 
@@ -694,8 +708,10 @@ i32 SuperCarry_SetTargetMom(GameObject_s *object, float input_speed) {
         if ((object->field_0x7a3 == 1 || object->field_0x7a3 == 3) && object->context_animation != -1 &&
             object->apiobj.character_model->model_data_b[object->context_animation] != NULL) {
             speed = AnimSpeed(object->apiobj.character_model, object->context_animation);
-        } else if (object->field_0x7a3 == 3 || object->field_0x7a3 == 6) {
-            if (object->field_0x7a3 == 6 && LEGOACT_SUPERCARRY_WALK != 0 &&
+        } else if (object->field_0x7a3 == 3) {
+            speed = 0.5f * object->apiobj.character_data->game_character->run_speed;
+        } else if (object->field_0x7a3 == 6) {
+            if (LEGOACT_SUPERCARRY_WALK != 0 &&
                 object->apiobj.character_model->model_data_b[LEGOACT_SUPERCARRY_WALK] != NULL)
                 speed = AnimSpeed(object->apiobj.character_model, LEGOACT_SUPERCARRY_WALK);
             else
@@ -798,21 +814,17 @@ void StoreStatusTakeOverObjectSys() {
         }
         record->last_safe_position = object->apiobj.last_safe_position;
         record->heading = object->apiobj.field_0x276;
-        u8 contact = 0xff;
+        u8 character_index;
         if (object->field_0xcc0 != NULL && (LEGOCONTEXT_BEENTAKENOVER != -1) &&
             object->field_0xcc0->character_context == LEGOCONTEXT_BEENTAKENOVER &&
             static_cast<u8>(object->apiobj.field_0x27c) != 0xff && Door_Last != NULL &&
-            Door_Last->takeover_character_mask != 0) {
-            if (Door_Last->takeover_character_mask == ~static_cast<u64>(0)) {
-                contact = static_cast<u8>(object->apiobj.field_0x27c);
-            } else {
-                u8 character_index = static_cast<u8>(Area_CharIDInCurrentList(object->id));
-                if (character_index < 63 && ((Door_Last->takeover_character_mask >> character_index) & 1) != 0) {
-                    contact = static_cast<u8>(record->object->apiobj.field_0x27c);
-                }
-            }
-        }
-        record->contact_index = contact;
+            Door_Last->takeover_character_mask != 0 &&
+            (Door_Last->takeover_character_mask == _0xffffffffffffffff ||
+             ((character_index = static_cast<u8>(Area_CharIDInCurrentList(object->id))) < 63 &&
+              ((Door_Last->takeover_character_mask >> character_index) & 1) != 0)))
+            record->contact_index = static_cast<u8>(record->object->apiobj.field_0x27c);
+        else
+            record->contact_index = 0xff;
         object = record->object;
         record->hitpoints = object->current_hp;
         if (record->hitpoints == 0 && object->hitpoints != 0) {

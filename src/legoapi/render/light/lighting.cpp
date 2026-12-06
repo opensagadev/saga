@@ -66,20 +66,27 @@
 #include "nu2api/nucore/android/stubs_android.h"
 
 extern "C" {
-    NULIGHTINGSTATE NuRndrLightingStateCurrent = {};
 }
 
 rtldata_s lev_rtldata;
-NUCOLOUR3 panelamb = {1.0f, 1.0f, 1.0f};
-NUVEC paneldir[3] = {{-1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 1.0f}, {0.0f, 0.0f, -1.0f}};
+NUVEC default_creature_shadow_dir = {-0.5f, -0.5f, 0.5f};
+f32 GhostLightMul = 1.0f;
+f32 GhostLightTargetMul = 1.0f;
 NUCOLOUR3 panelcol[3] = {{1.0f, 0.5f, 0.5f}, {0.5f, 1.0f, 0.5f}, {0.5f, 0.5f, 1.0f}};
+NUVEC paneldir[3] = {{-1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 1.0f}, {0.0f, 0.0f, -1.0f}};
+NUCOLOUR3 panelamb = {1.0f, 1.0f, 1.0f};
+i32 BURNOUTON = 1;
 
 static constexpr u32 kNeutralSpotLightFade = 0x80808080u;
+
+u32 ZeroRTL[0x51] = {};
 
 i32 Lighting_HighlightFlash;
 i32 (*Lighting_BlueFlickerFn)(GameObject_s *);
 i32 Lighting_FlashRedOnLastHeart;
-extern f32 GhostLightMul;
+
+i32 ResetOldFStop = 0;
+
 
 #if defined(__i386__) && defined(__SSE__)
 #include <xmmintrin.h>
@@ -103,21 +110,17 @@ void SetLights(NUCOLOUR3 *colour0, NUVEC *direction0, NUCOLOUR3 *colour1, NUVEC 
     NuRndrSetAmbientLightPS(ambient_colour);
 }
 
-__attribute__((force_align_arg_pointer)) void SetLights_RTLDATA(rtldata_s *data, float scale) {
+void SetLights_RTLDATA(rtldata_s *data, float scale) {
     if (scale == 1.0f) {
         rtlSetLights(data);
         return;
     }
-    rtldata_s scaled __attribute__((aligned(16))) = *data;
-    scaled.intensity[0].r *= scale;
-    scaled.intensity[0].g *= scale;
-    scaled.intensity[0].b *= scale;
-    scaled.intensity[1].r *= scale;
-    scaled.intensity[1].g *= scale;
-    scaled.intensity[1].b *= scale;
-    scaled.intensity[2].r *= scale;
-    scaled.intensity[2].g *= scale;
-    scaled.intensity[2].b *= scale;
+    rtldata_s scaled = *data;
+    for (i32 i = 0; i < 3; i++) {
+        scaled.intensity[i].r *= scale;
+        scaled.intensity[i].g *= scale;
+        scaled.intensity[i].b *= scale;
+    }
     scaled.ambient.x *= scale;
     scaled.ambient.y *= scale;
     scaled.ambient.z *= scale;
@@ -138,8 +141,7 @@ void SetLevelLights(void *set, float scale) {
     NuRndrSetAmbientLightSpecular(&ambient);
 }
 
-// Retail realigns this stack frame for the temporary colour arrays.
-void __attribute__((force_align_arg_pointer)) SetPanelLights(float intensity) {
+void SetPanelLights(float intensity) {
     const f32 scale = 0.5f * intensity;
     NUCOLOUR3 scaled_colours[3];
     NUCOLOUR3 scaled_ambient;
@@ -192,7 +194,7 @@ void ResetLights(nuvec_s *position, rtldata_s *data, void *set) {
 
 extern "C" {
     char *rtlGetEnvPath(void) {
-        return const_cast<char *>("_new");
+        return const_cast<char *>("");
     }
 
     char *rtlGetEnvSceneName(void) {
@@ -357,7 +359,7 @@ void LightEverythingInEditor(void *light_set) {
     }
 }
 
-__attribute__((force_align_arg_pointer)) void SetCreatureLights(APIOBJECT_s *object) {
+void SetCreatureLights(APIOBJECT_s *object) {
     GameObject_s *owner = object->objptr;
 
     if (Cheats_CheckFlags(1) != 0) {
@@ -388,8 +390,8 @@ __attribute__((force_align_arg_pointer)) void SetCreatureLights(APIOBJECT_s *obj
         const f32 flash = owner->field_0x1024 / 0.4f;
         red = 1.0f + flash;
         green = blue = 1.0f - flash;
-    } else if (Lighting_HighlightFlash != 0 && owner->apiobj.player_controlled && owner->timer_d5c > 0.0f &&
-               (owner->timer_d5c >= 2.0f || NuFmod(owner->timer_d5c, 0.4f) >= 0.2f)) {
+    } else if (Lighting_HighlightFlash != 0 && owner->apiobj.player_controlled && owner->hud_icon_timer > 0.0f &&
+               (owner->hud_icon_timer >= 2.0f || NuFmod(owner->hud_icon_timer, 0.4f) >= 0.2f)) {
         if (owner->apiobj.field_0x27c == 1) {
             red = 1.7f;
             green = 2.0f;
@@ -399,7 +401,7 @@ __attribute__((force_align_arg_pointer)) void SetCreatureLights(APIOBJECT_s *obj
             green = 1.85f;
             blue = 2.0f;
         }
-    } else if ((static_cast<GAMECHARACTERDATA *>(owner->apiobj.character_data->field11_0x24)->flags_090 & 0x8000) !=
+    } else if ((owner->apiobj.character_data->game_character->flags_090 & 0x8000) !=
                    0 &&
                !owner->apiobj.player_controlled) {
         red = 1.4f;
@@ -413,7 +415,7 @@ __attribute__((force_align_arg_pointer)) void SetCreatureLights(APIOBJECT_s *obj
             red = 0.25f;
             blue = 0.5f;
         }
-        character = static_cast<GAMECHARACTERDATA *>(owner->apiobj.character_data->field11_0x24);
+        character = owner->apiobj.character_data->game_character;
         green = blue;
         if ((character->flags_094[2] & 1) != 0)
             red = blue;
@@ -440,7 +442,7 @@ __attribute__((force_align_arg_pointer)) void SetCreatureLights(APIOBJECT_s *obj
         red *= scale;
         blue *= scale;
     }
-    character = static_cast<GAMECHARACTERDATA *>(owner->apiobj.character_data->field11_0x24);
+    character = owner->apiobj.character_data->game_character;
     if ((character->flags_090 & 0x8000) != 0) {
         red *= GhostLightMul;
         green *= GhostLightMul;
