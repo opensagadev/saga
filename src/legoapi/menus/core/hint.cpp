@@ -315,7 +315,6 @@ f32 ICONXPOS_TOUCHYFEELY = -ICONX;
 
 MechHintUIButton *hintUIButton = NULL;
 f32 (*Hint_AlphaTargetFn)();
-i32 (*Hub_PanelBusyFn)();
 
 #include "legoapi/menus/core/gamehint_types.h"
 

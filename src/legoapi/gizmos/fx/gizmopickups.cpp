@@ -153,7 +153,6 @@ f32 AreaPickupScale;
 
 f32 AreaPickupGravity = 0.0f;
 
-i32 PickupFlickerFrame;
 
 static void GizmoPickups_Update(void *world_ptr, void *, float);
 

@@ -138,7 +138,6 @@ extern i16 tPLAY;
 
 // These two arrays are generic level-loader state rather than hub-owned state.
 
-i32 hub_from_cutsceneplayer = 0;
 extern i32 hub_goto_clipsmenu_episode;
 
 u32 HUB_EPISODEB = 0;
