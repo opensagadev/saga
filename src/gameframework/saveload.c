@@ -30,18 +30,18 @@ i32 saveload_freespace = 0x800;
 i32 saveload_cardformatted = 1;
 i32 saveload_autosave = -1;
 i32 g_writingSaveCriticalSection = -1;
-i32 saveload_savepresent;
-i32 saveload_filecorrupt;
 // Original platform save flag; the menu wrapper latches nonzero card changes.
 i32 saveload_cardchanged;
 i32 saveload_cardchanged_sticky;
+i32 saveload_savepresent;
 extern i32 SAVESIZE_DISPLAY;
 extern i32 SAVESIZE_ADDITIONAL;
 
 i32 PCSaveSlot(i32 slot, void *extradata, i32 extradata_size, u32 hash);
 
 i32 saveload_slotused[6] = {0};
-i32 saveload_slotcode[6] = {0};
+i32 saveload_slotid;
+i32 saveload_saveinprogress;
 
 char *slotname(i32 index) {
     static char name[4096];
@@ -205,8 +205,8 @@ i32 PCSaveSlot(i32 slot, void *extradata, i32 extradataSize, u32 hash) {
     return 1;
 }
 
-static i32 statuswait;
 static i32 iconsize;
+static i32 statuswait;
 static NUTIME savetimer;
 i32 saveload_autosavedisabled;
 i32 saveload_data;
@@ -215,8 +215,8 @@ char saveload_slotname[512];
 i32 saveload_handle;
 i32 saveload_spaceused;
 i32 pc_autosavedisabled;
-i32 saveload_slotid;
-i32 saveload_saveinprogress;
+i32 saveload_filecorrupt;
+i32 saveload_slotcode[6] = {0};
 
 void saveloadASSave(i32 slot, void *buffer, i32 size, u32 hash) {
     statuswait = 1;
