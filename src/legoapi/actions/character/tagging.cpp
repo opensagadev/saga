@@ -74,6 +74,7 @@
 #include "legoapi/menus/core/gamehint.h"
 #include "legoapi/actions/character/speederchase.h"
 #include "legoapi/gizmo/base/gizmo.h"
+#include "legoapi/gizmo/object/takeoverobjects.h"
 #include "legoapi/gizmo/base/GizBlowupObjectInterface.h"
 #include "legoapi/props/system/socksys.h"
 #include "legoapi/render/fx/spline_position.h"
@@ -88,7 +89,10 @@ static const f32 Tag_TransferResetTimer = 0.5f;
 // The original keeps this search out of line and passes the object in EAX.
 
 f32 BUCK_RIDERJUMPCLEARANCE = 1.0f;
+TAKEOVEROBJECT_s takeoverobjects[8];
+i32 num_takeoverobjects;
 void (*BuckStartExtraFn)(GameObject_s *) = NULL;
+i32 (*Tag_NoHiddenIconFn)(GameObject_s *) = NULL;
 
 
 extern "C" {

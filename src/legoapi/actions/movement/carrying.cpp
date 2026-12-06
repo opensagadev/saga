@@ -54,9 +54,6 @@ f32 SUPERCARRY_JUMPSPEED = 1.4f;
 
 static i32 SuperCarry_TurnBlowupBackOn(GIZMOBLOWUP_s *blowup, NUVEC *position, u16 angle, i32 keep_matrix);
 
-TAKEOVEROBJECT_s takeoverobjects[8];
-i32 num_takeoverobjects;
-
 i32 SuperCarry_Bash = 0;
 i32 SuperCarry_Jump = 0;
 
