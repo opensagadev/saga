@@ -81,8 +81,10 @@ i32 pod_mines_bitfield[2] = {0};
 i32 clients_mines_bitfield[2] = {0};
 MINESYS_s minesys;
 i32 mine_count = 0;
+i32 do_mine;
 PODSPRINT_s podsprint;
 PODSPRINTNETPACKET_s *podsprint_netpacket = NULL;
+float sebulba_fallback_speed_mul;
 RETAKEGNETPACKET_s *retakeg_netpacket = NULL;
 float sockstep = 10.0f;
 float gungan_a_time_Normal = 0.5f;
@@ -123,8 +125,6 @@ extern "C" {
     float sebulba_fallback_dist = 150.0f;
     float sebulba_fallback_lerpf = 5.0f;
     float sebulba_goal_ahead_vals[4] = {100.0f, 75.0f, 50.0f, 25.0f};
-    float sebulba_fallback_speed_mul;
-    i32 do_mine;
 }
 extern f32 CurrentSpeed;
 void UpdatePodRaceLapDisplay(float); // defined below
