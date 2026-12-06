@@ -352,7 +352,14 @@ struct instNUGCUTSCENE_s {
                     u8 flags_8c_high : 1;
                 };
             };
-            u8 flags_8d;
+            union {
+                u8 flags_8d;
+                struct {
+                    u8 flags_8d_low : 4;
+                    u8 camera_changed : 1; // the camera state animation switched cameras this update
+                    u8 flags_8d_high : 3;
+                };
+            };
             u8 pad_8e[2];
         };
         struct {
