@@ -111,7 +111,6 @@ static GIZAIMESSAGE_s *KashyyykA_msg_WookiesToRescue;
 static GameObject_s *Grievous_obj; // current Grievous boss object
 static f32 BoulderWait;
 static i32 i_boulder;
-PART_s *boulder_part[2];
 i32 boulder_blowup_type = -1;
 
 static VADERA_s vader_a;
@@ -135,6 +134,9 @@ static GIZAIMESSAGE_s *CruiserD_LiftChase_msg;
 static f32 CruiserD_frame = 1.0f;
 static i32 CruiserD_direction = 1;
 
+PART_s *boulder_part[2];
+NUVEC boulder_oldpos[2];
+
 // Vader (Vader_A / Vader_B / Vader_C)
 
 // ===========================================================================
@@ -151,8 +153,6 @@ i32 Vader_ObiWanKilledAnakin;
 struct vader_c_s vader_c = {0};
 
 void *vaderc_netpacket;
-
-NUVEC boulder_oldpos[2];
 
 #if defined(__SSE__)
 #include <xmmintrin.h>
