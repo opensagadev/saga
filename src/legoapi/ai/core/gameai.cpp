@@ -154,36 +154,34 @@ extern "C" {
 // are represented by those dedicated routes.
 static const char *skip_chars[] = {"Batman", "Robin", "Glide_Pack", NULL};
 
-extern "C" i32 party_under_cover;
+extern "C" {
+    i32 party_under_cover;
+}
 
 i32 party_cant_be_under_cover = 0;
 f32 party_follow_offsets[8];
 i32 ai_fighting = 0;
+i32 WALKSTEALTH;
+GameObject_s *alert_obj;
+NUVEC alert_pos;
+f32 alert_timer;
+
 i32 nbaddies_can_see_players;
 u8 aicreature_sets_alive[16] = {};
+f32 timetogetlos;
 f32 drop_back_in_timer = 0.0f;
 i32 active_neutral_count = 0;
 
-i32 testyodaup;
-i32 test_new_interaction;
-i32 debug_ignore_players;
-i32 WALKSTEALTH;
-f32 timetogetlos;
-
 extern i16 id_BUGGY, id_RADIOCAR, id_POLICECAR, id_MOWER;
-
-extern "C" {
-    i32 party_under_cover;
-}
 
 // ThingManager objects return to the theMemoryManager pool (D0 @0x425a50).
 inline void ThingManager::operator delete(void *thing, usize size) {
     theMemoryManager.FreePool(thing, size);
 }
 
-GameObject_s *alert_obj;
-NUVEC alert_pos;
-f32 alert_timer;
+i32 testyodaup;
+i32 test_new_interaction;
+i32 debug_ignore_players;
 
 i32 chain_tolerance;
 f32 fakeanimframe[1];
