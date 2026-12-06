@@ -508,42 +508,41 @@ void NuVoiceAndroid::UpdateSamplePlaybackCount() {
     i32 rate = (i32)desc->GetSampleRate();
     u32 position = (u32)(rate / 1000) * millisec;
 
-    if (source->feed_type != NuSoundSource::FeedType::STREAMING) {
+    if (source->feed_type == NuSoundSource::FeedType::STREAMING) {
+        u64 max_buffer_size = (u64)(i64)(i32)source->GetMaxBufferSize();
+        u64 block_size = (u64)(i64)(i32)desc->GetBlockSize();
+        u64 block_samples = max_buffer_size / block_size;
+        u64 relative_position = (u64)(u32)position % block_samples;
+
+        if (relative_position < this->block_position) {
+            this->block_wraps++;
+        }
+        this->block_position = relative_position;
+
+        u64 wraps = this->block_wraps;
+        u64 wrapped_position = block_samples * wraps;
+        u64 estimated_position = relative_position + wrapped_position;
+        bool player_position = true;
+        u64 samples = (u64)(u32)position;
+        if (samples < estimated_position) {
+            player_position = false;
+            samples = estimated_position;
+        }
+
+        this->playback_samples = samples;
+
+        char debug[256] = {};
+        strcat(debug, "Position ");
+        sprintf(debug + strlen(debug), "%12d ", (u64)(u32)position);
+        sprintf(debug + strlen(debug), "%12d ", relative_position);
+        sprintf(debug + strlen(debug), "%12d ", block_samples);
+        sprintf(debug + strlen(debug), "%12d ", this->block_wraps);
+        sprintf(debug + strlen(debug), "%12d ", block_samples * this->block_wraps);
+        sprintf(debug + strlen(debug), "%12d ", estimated_position);
+        strcpy(debug + strlen(debug), player_position ? "PLAYER" : "ESTIMATED");
+    } else {
         this->playback_samples = position;
-        return;
     }
-
-    u64 max_buffer_size = (u64)(i64)(i32)source->GetMaxBufferSize();
-    u64 block_size = (u64)(i64)(i32)desc->GetBlockSize();
-    u64 block_samples = max_buffer_size / block_size;
-    u64 relative_position = (u64)(u32)position % block_samples;
-
-    if (relative_position < this->block_position) {
-        this->block_wraps++;
-    }
-    this->block_position = relative_position;
-
-    u64 wraps = this->block_wraps;
-    u64 wrapped_position = block_samples * wraps;
-    u64 estimated_position = relative_position + wrapped_position;
-    bool player_position = true;
-    u64 samples = (u64)(u32)position;
-    if (samples < estimated_position) {
-        player_position = false;
-        samples = estimated_position;
-    }
-
-    this->playback_samples = samples;
-
-    char debug[256] = {};
-    strcat(debug, "Position ");
-    sprintf(debug + strlen(debug), "%12d ", (u64)(u32)position);
-    sprintf(debug + strlen(debug), "%12d ", relative_position);
-    sprintf(debug + strlen(debug), "%12d ", block_samples);
-    sprintf(debug + strlen(debug), "%12d ", this->block_wraps);
-    sprintf(debug + strlen(debug), "%12d ", block_samples * this->block_wraps);
-    sprintf(debug + strlen(debug), "%12d ", estimated_position);
-    strcpy(debug + strlen(debug), player_position ? "PLAYER" : "ESTIMATED");
 }
 
 u64 NuVoiceAndroid::GetPlaybackPositionSamples() {
