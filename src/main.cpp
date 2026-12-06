@@ -383,8 +383,8 @@ extern "C" {
                 NuIOS_SetRenderComplete();
                 NuRndrSwapStreamBuffers();
 
-                frameout = 0;
                 frameout_count = 0;
+                frameout = 0;
                 display_list_buffer = reinterpret_cast<VARIPTR *>(&rndrstream_free);
                 display_list_buffer_end = reinterpret_cast<VARIPTR *>(rndrstream_end.addr);
                 // The original discards three reads of the volatile vblank counter here.
