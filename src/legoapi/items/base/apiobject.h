@@ -986,7 +986,13 @@ typedef struct GameObject_s {
     i16 field_0xe1e;                 // 0x0e1e
     union {
         struct {
-            u8 field_0xe20;
+            union {
+                u8 field_0xe20;
+                struct {
+                    u8 : 7;
+                    u8 force_choke : 1;
+                };
+            };
             union {
                 u8 field_0xe21;
                 struct {

@@ -6388,7 +6388,7 @@ static void ForcePushCode(GameObject_s *object, i32 pressed, i32 held) {
                                                                         : 1;
                         i32 flags =
                             WORLD->current_level == BLOCKADERUNNERB_LDATA ? (object->apiobj.field_0x1f4 >> 10) & 1 : 0;
-                        if (ObjHitObj(object, target, damage, flags, 0, 1) != 2 && (object->field_0xe20 & 0x80) != 0 &&
+                        if (ObjHitObj(object, target, damage, flags, 0, 1) != 2 && object->force_choke &&
                             immune == 0)
                             target->fall_animation_timer = 0.2f;
                         GameObject_s *other = object->force_target;
@@ -6461,11 +6461,11 @@ static void ForcePushCode(GameObject_s *object, i32 pressed, i32 held) {
                     NewRumble(object->pad_gamepad->pad, 0.5f, 0);
                 }
                 ReleaseForce(object, 0);
-                if ((object->field_0xe20 & 0x80) == 0)
+                if (!object->force_choke)
                     return;
             } else {
                 ReleaseForce(object, 0);
-                if ((object->field_0xe20 & 0x80) == 0 || target == NULL)
+                if (!object->force_choke || target == NULL)
                     return;
             }
             target->fall_animation_timer = 0.2f;
@@ -6682,11 +6682,11 @@ void FindForcePushTarget(GameObject_s *object, i32 activate, i32 target_filter) 
         GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
         object->force_choke_target = 0;
         object->force_direct_target = 0;
-        object->field_0xe20 &= ~0x80;
+        object->force_choke = 0;
         if (selected_direct != 0) {
             object->force_direct_target = 1;
         } else if (selected_choke != 0 || selected_second != 0) {
-            object->field_0xe20 |= 0x80;
+            object->force_choke = 1;
             if (selected_second != 0) {
                 object->force_choke_target = 1;
             }
@@ -6702,7 +6702,7 @@ void FindForcePushTarget(GameObject_s *object, i32 activate, i32 target_filter) 
                 if (object->force_choke_target) {
                     best->context_animation = 0x54;
                     best->action_movement_state = 2;
-                } else if ((object->field_0xe20 & 0x80) != 0) {
+                } else if (object->force_choke) {
                     PlaySfx(const_cast<char *>("ForceChokeCrunch"), &best->apiobj.collision_position);
                     best->context_animation = 0x53;
                     best->action_movement_state = 3;
