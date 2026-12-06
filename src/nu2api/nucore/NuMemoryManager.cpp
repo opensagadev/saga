@@ -23,9 +23,9 @@
 
 #define STRANDED_DUMP_SUFFIX "_stranded.txt"
 
-u32 NuMemoryManager::m_flags;
-pthread_mutex_t *NuMemoryManager::m_globalCriticalSection;
 pthread_mutex_t NuMemoryManager::m_globalCriticalSectionBuff;
+pthread_mutex_t *NuMemoryManager::m_globalCriticalSection;
+u32 NuMemoryManager::m_flags;
 u32 NuMemoryManager::m_headerSize;
 
 static inline u32 CountLeadingZeros(u32 value) {

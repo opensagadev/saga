@@ -6,8 +6,8 @@
 
 #include <string.h>
 
-NuMemoryPool *NuMemoryPool::m_firstPool;
 NuCriticalSection NuMemoryPool::m_globalCriticalSection("NuMemoryPool");
+NuMemoryPool *NuMemoryPool::m_firstPool;
 
 void NuMemoryPool::AddPage(void *ptr, u32 size) {
     Page *page = NU_ALLOC_T(Page, NuMemoryManager::MEM_ALLOC_SET_TO_ZERO, "", NUMEMORY_CATEGORY_NONE);
