@@ -194,22 +194,18 @@ static i32 ForceBackType = 0;
 static f32 ForceBackRadius = 0.0f;
 static f32 ForceBackRadius2 = 0.0f;
 
-// The retail move.cpp initializer owns these four managed references.
-MechWeakPtr<MechObjectInterface, 4> nextShootTarget(NULL);
+i32 IDLESPEEDINNARROWSOCKSONLY = 0;
 
 f32 sabrerubwait = 0.0f;
+i32 testlaser_type;
+void (*LEGO_SET_SLOWDOWNFN)(GameObject_s *);
+// The retail move.cpp initializer owns the four managed references.
+MechWeakPtr<MechObjectInterface, 4> nextShootTarget(NULL);
 i32 lightning_type;
+
 f32 VehicleAreaRememberSpeed = 0;
 f32 CurrentSpeedOverride;
 f32 avg_currentspeed_mul = 0.0f;
-extern "C" {
-float pod_roll[2] = {0.0f, 0.0f};
-float pod_roll_target[2] = {0.0f, 0.0f};
-}
-
-MechWeakPtr<MechObjectInterface, 4> forceNextAttackOpponent;
-MechWeakPtr<MechObjectInterface, 4> lungeTarget(NULL);
-MechWeakPtr<MechObjectInterface, 4> BobaRocketTarget(NULL);
 
 // Original action/context lookup data, with its arrays and pointers in one owner.
 static CHARACTER_CONTEXT_INFO_s _CInfoTab[] = {
@@ -645,12 +641,12 @@ extern i16 id_CAPTAINTARPALS;
 extern "C" i16 id_BAT;
 extern i16 id_WATTO;
 extern f32 DEACTIVATEDTIME;
-i32 ForcePush_SuperMindTrick;
-i32 fast_forceglow_centre_and_radius;
-i32 ForcePush_SuperPush;
+extern "C" float pod_roll[2] = {0.0f, 0.0f};
+extern "C" float pod_roll_target[2] = {0.0f, 0.0f};
+f32 test_hoverheight;
 i32 objopponent_ignoreaiopponent;
-i32 ForcePush_Waft;
-i16 *objhitobj_killparts_yrot;
+MechWeakPtr<MechObjectInterface, 4> forceNextAttackOpponent;
+MechWeakPtr<MechObjectInterface, 4> lungeTarget(NULL);
 extern i32 objhitobj_noimpactsfx;
 static void CommunicateCode(GameObject_s *, i32, i32);
 static void AwkwardShapeCode(GameObject_s *, i32);
@@ -690,8 +686,8 @@ extern i32 GUNSHIPAHACK;
 
 extern "C" i16 id_LANDSPEEDER;
 
-f32 test_hoverheight;
-void (*LEGO_SET_SLOWDOWNFN)(GameObject_s *);
+i32 ForcePush_Waft;
+i32 ForcePush_SuperPush;
 
 static void ShieldCode(GameObject_s *object);
 
@@ -792,7 +788,7 @@ static void ForceThrowCode(GameObject_s *object, i32 pressed, i32 held);
 
 static void ForceDeflectCode(GameObject_s *object, i32 pressed, i32 held, i32 released);
 
-i32 show_autojump_hint;
+i32 ForcePush_SuperMindTrick;
 
 extern "C" {
     extern i16 id_MINIATST, id_MINIATTE;
@@ -849,7 +845,7 @@ extern MechWeakPtr<MechObjectInterface, 4> BobaRocketTarget;
 
 extern f32 ForceThrowSpeed, ForceThrowGravity;
 
-i32 testlaser_type;
+i32 fast_forceglow_centre_and_radius;
 extern i16 id_GAMORREANGUARD;
 extern i16 id_MOUSEDROID;
 
@@ -901,7 +897,7 @@ static u8 disorientAxis = 7;
 
 DECOMP_ASSERT(sizeof(speedervals) == 0x70, "Speeder chase tuning table size");
 
-i32 IDLESPEEDINNARROWSOCKSONLY = 0;
+MechWeakPtr<MechObjectInterface, 4> BobaRocketTarget(NULL);
 
 extern "C" {
     extern "C++" FadeSystem FadeSys;

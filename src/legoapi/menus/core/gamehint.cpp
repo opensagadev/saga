@@ -66,6 +66,7 @@ static i32 HoldTag_UpdateHint(HINT_s *);
 
 u8 show_lever_hint = 0;
 u8 show_hatmachine_hint;
+i32 show_autojump_hint;
 
 static i32 HatMachine_UpdateHint(HINT_s *hint);
 

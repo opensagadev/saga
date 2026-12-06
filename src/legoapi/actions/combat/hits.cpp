@@ -122,6 +122,7 @@ i32 objhitobj_nohurtsfx;
 i32 objhitobj_noimpactsfx;
 i32 objhitobj_noattackerrumble;
 i32 objhitobj_throwkillpartsup;
+i16 *objhitobj_killparts_yrot;
 extern f32 SHIELDFLICKERTIME;
 
 extern "C" {
