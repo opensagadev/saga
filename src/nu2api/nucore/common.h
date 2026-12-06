@@ -56,6 +56,11 @@ static_assert(sizeof(f64) == 8, "f64 is not 8 bytes");
 
 #define ALIGN(value, alignment) (((value) + alignment - 1) & -alignment)
 
+// Buffers that the original engine aligned to a 128-byte cache line (the
+// console DMA granularity). Only the few buffers that are 128-byte aligned in
+// the original binary use it.
+#define CACHELINE_ALIGNED __attribute__((aligned(128)))
+
 #define SIZEOF_BITS(type) ((i32)(sizeof(type) * 8))
 
 // In the original engine, `variptr_u` is a union of a wide variety of pointer

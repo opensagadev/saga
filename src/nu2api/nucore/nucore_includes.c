@@ -146,7 +146,7 @@ static isize peakallocaddr;
 static i32 totalloc;
 
 extern "C" {
-    void *NuMem_Heap;
+    void *NuMem_Heap CACHELINE_ALIGNED;
 }
 
 void memmove(void *dest, const void *source, i32 size);
@@ -201,7 +201,7 @@ static i64 unpack_file_pos;
 static i32 decode_buffer_left;
 static char decode_buffer[0x40000];
 static i32 decode_buffer_pos;
-static char read_buffer[0x40000];
+static char read_buffer[0x40000] CACHELINE_ALIGNED;
 // Volatile in the original: -O0 comparisons of these emit setcc/test/jcc.
 static volatile i32 read_buffer_size;
 static volatile i32 read_buffer_decoded_size;
