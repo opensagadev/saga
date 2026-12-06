@@ -1141,7 +1141,7 @@ extern i16 id_DEFAULTCHARACTER[];
 extern i32 AreaDataLoaded;
 extern i32 CHARPAK;
 extern i32 CUTSKIPLOCK;
-extern i32 CharacterDataLoad;
+extern volatile i32 CharacterDataLoad;
 extern i32 PauseMenus_Align;
 extern i32 i_explosion;
 extern i32 loadareadata_loadlevel;

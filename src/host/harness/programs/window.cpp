@@ -66,7 +66,7 @@ extern "C" i32 waiting_for_character;
 extern i32 waiting_for_new_level;
 extern "C" volatile i32 abort_load;
 extern "C" i32 reset_load;
-extern i32 CharacterDataLoad;
+extern volatile i32 CharacterDataLoad;
 extern "C" i32 NewMode;
 extern i32 Paused;
 extern FadeSystem FadeSys;

@@ -454,13 +454,6 @@ static void LC_BL_max_tightropes(nufpar_s *fp) {
 
 extern "C" char ConfigBuffer[0x10000];
 
-// These are extern (U) in the original level.cpp.o — defined here as stubs
-// until the original defining file is decompiled.
-
-extern "C" {
-    struct LEVELDATA_s *PODRACELEVELS[11]; // Arrival1-4, Intro, B, C, A, Outro1, Outro2, Status
-}
-
 static i32 Pictures_NumLevels;
 static NUVEC titlesstartpos;
 
@@ -539,6 +532,7 @@ LEVELDATA *RESCUEA_LDATA = NULL;
 LEVELDATA *RESCUEB_LDATA = NULL;
 LEVELDATA *RESCUEC_LDATA = NULL;
 LEVELDATA *RESCUEE_LDATA = NULL;
+LEVELDATA *PODRACELEVELS[11]; // Arrival1-4, Intro, B, C, A, Outro1, Outro2, Status
 LEVELDATA *PODRACEA_LDATA = NULL;
 LEVELDATA *PODRACEB_LDATA = NULL;
 LEVELDATA *PODRACEC_LDATA = NULL;
@@ -549,6 +543,7 @@ LEVELDATA *RETAKEINTRO1_LDATA = NULL;
 LEVELDATA *RETAKEINTRO2_LDATA = NULL;
 LEVELDATA *RETAKEINTRO3_LDATA = NULL;
 LEVELDATA *RETAKEB_LDATA = NULL;
+LEVELDATA *RETAKED_LDATA = NULL;
 LEVELDATA *RETAKEE_LDATA = NULL;
 LEVELDATA *RETAKEG_LDATA = NULL;
 LEVELDATA *ANAKINSFLIGHTB_LDATA = NULL;
@@ -600,6 +595,7 @@ LEVELDATA *CRUISERG_LDATA = NULL;
 LEVELDATA *VADERA_LDATA = NULL;
 LEVELDATA *VADERB_LDATA = NULL;
 LEVELDATA *VADERC_LDATA = NULL;
+LEVELDATA *ANEWHOPELEVELS[4];
 LEVELDATA *BLOCKADERUNNERB_LDATA = NULL;
 LEVELDATA *BLOCKADERUNNERC_LDATA = NULL;
 LEVELDATA *BLOCKADERUNNERD_LDATA = NULL;
@@ -680,10 +676,12 @@ LEVELDATA *ENDORBATTLEB_LDATA = NULL;
 LEVELDATA *ENDORBATTLEC_LDATA = NULL;
 LEVELDATA *ENDORBATTLED_LDATA = NULL;
 LEVELDATA *SENATEA_LDATA = NULL;
+LEVELDATA *PLATFORM_LDATA = NULL;
 f32 LevTime[5] = {0.0f};
 u8 LevLock[5] = {0};
 f32 LevAlpha = 0.0f;
 NUMTX LevMtx = {};
+i32 loadareacharacters_no_backdrop_reset = 0;
 float MiscTime = 0.0f;
 i32 LevFlag[4] = {0};
 i32 LevSfxFlag[4] = {0};
@@ -724,22 +722,19 @@ APICHARACTERMODELLIST_s FreePlayModelList[49] = {0};
 f32 TitlesAlpha = 0.0f;
 void *LevelProgressData = NULL;
 i32 LevDeaths = 0;
+i32 LevelChangesInArea = 0;
+
+NUMTL *lightningmat;
+
 i32 g_hitCount;
-i32 makefreeplaymodellist = 0;
-i32 CharacterDataLoad = 0;
-i32 loadareacharacters_loadedlevel = 0;
-i32 loadareadata_loadlevel = 0;
-
-LEVELFIXUP LevFixUp;
-
-LEVELDATA *ANEWHOPELEVELS[4];
 
 extern char ConfigBuffer[0x10000];
 extern i32 numtl_force_mipmode;
-LEVELDATA *PLATFORM_LDATA = NULL;
-LEVELDATA *RETAKED_LDATA = NULL;
-i32 textcrawlactive = 0;
-nufpcomjmp_s LevelConfigKeywords_AfterLoad;
+i32 makefreeplaymodellist = 0;
+// Set by the LoadAreaData background process, polled by the loading loop in LoadAreaCharacters.
+volatile i32 CharacterDataLoad = 0;
+i32 loadareacharacters_loadedlevel = 0;
+i32 loadareadata_loadlevel = 0;
 
 // --- Players globals ---
 // NOTE: `WORLD` (WORLDINFO) field offsets in world.h are an approximation; the
@@ -795,7 +790,7 @@ extern AREADATA *E5CHARACTER_ADATA;
 extern AREADATA *E6CHARACTER_ADATA;
 extern i16 tTOUCHTOSTART;
 
-i32 loadareacharacters_no_backdrop_reset = 0;
+i32 textcrawlactive = 0;
 
 static f32 LoadTime;
 static f32 LOADWAITTIME;
@@ -884,8 +879,8 @@ i32 AreaDataLoaded = 1;
 
 
 
-i32 LevelChangesInArea = 0;
-NUMTL *lightningmat;
+nufpcomjmp_s LevelConfigKeywords_AfterLoad;
+LEVELFIXUP LevFixUp;
 extern "C" NUMTL *DebMat[10];
 
 extern "C" i16 id_GAMORREANGUARD;
