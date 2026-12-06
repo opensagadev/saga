@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.0823,
+    "fuzzy_match_percent": 88.08261,
     "total_code": "4722419",
-    "matched_code": "854397",
-    "matched_code_percent": 18.09236,
+    "matched_code": "854582",
+    "matched_code_percent": 18.096277,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 7967,
-    "matched_functions_percent": 59.194588,
+    "matched_functions": 7969,
+    "matched_functions_percent": 59.20945,
     "total_units": 1
   },
   "text": {
@@ -67112,7 +67112,7 @@
           "address": 2381584,
           "offset": 1491616,
           "size": 4613,
-          "match_percent": 99.34007
+          "match_percent": 99.35294
         },
         {
           "name": "_Z17GetShopCamLookPosP7nuvec_s",
@@ -67152,7 +67152,7 @@
           "address": 2388048,
           "offset": 1498080,
           "size": 1615,
-          "match_percent": 96.52959
+          "match_percent": 97.35799
         },
         {
           "name": "_Z16MoveSubItemsLeftPiP7nuvec_si",
@@ -82687,7 +82687,7 @@
           "address": 2160432,
           "offset": 1270464,
           "size": 84,
-          "match_percent": 99.89474
+          "match_percent": 100.0
         },
         {
           "name": "_Z15KashyyykD_ResetP11WORLDINFO_s",
@@ -82703,7 +82703,7 @@
           "address": 2161056,
           "offset": 1271088,
           "size": 517,
-          "match_percent": 99.644066
+          "match_percent": 99.694916
         },
         {
           "name": "_Z21Action_BoulderSectionP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -83277,7 +83277,7 @@
           "address": 2195760,
           "offset": 1305792,
           "size": 706,
-          "match_percent": 99.92667
+          "match_percent": 99.95333
         },
         {
           "name": "_Z17Asteroid_PartKillP6PART_si",
@@ -83453,7 +83453,7 @@
           "address": 2202928,
           "offset": 1312960,
           "size": 473,
-          "match_percent": 99.91428
+          "match_percent": 99.96191
         },
         {
           "name": "_Z20AsteroidChaseB_ResetP11WORLDINFO_s",
@@ -83469,7 +83469,7 @@
           "address": 2203424,
           "offset": 1313456,
           "size": 997,
-          "match_percent": 91.375
+          "match_percent": 91.3875
         },
         {
           "name": "_Z19AsteroidChaseB_DrawP11WORLDINFO_s",
@@ -83477,7 +83477,7 @@
           "address": 2204432,
           "offset": 1314464,
           "size": 101,
-          "match_percent": 99.92308
+          "match_percent": 100.0
         },
         {
           "name": "_Z19AsteroidChaseC_InitP11WORLDINFO_s",
