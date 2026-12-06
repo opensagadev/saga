@@ -41,26 +41,18 @@ void Movies_ConfigureList(char *path, variptr_u *buf, variptr_u *buf_end) {
     char *destination = reinterpret_cast<char *>(buf->addr);
     while (NuFParGetLine(parser) != 0) {
         NuFParGetWord(parser);
-        while (NuStrICmp(parser->word_buf, const_cast<char *>("movie")) == 0) {
-            if (NuFParGetWord(parser) == 0 || NuStrLen(parser->word_buf) > 31) {
-                goto next_line;
-            }
+        if (NuStrICmp(parser->word_buf, const_cast<char *>("movie")) == 0 && NuFParGetWord(parser) != 0 &&
+            NuStrLen(parser->word_buf) <= 31) {
             NuStrCpy(destination, parser->word_buf);
             destination += 32;
             ++MovieCount;
-            if (NuFParGetLine(parser) == 0) {
-                goto done;
-            }
-            NuFParGetWord(parser);
         }
-    next_line:;
     }
-done:
     NuFParDestroy(parser);
-    if (MovieCount == 0) {
-        MovieList = NULL;
-    } else {
+    if (MovieCount > 0) {
         buf->void_ptr = destination;
+    } else {
+        MovieList = NULL;
     }
 }
 
