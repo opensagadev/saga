@@ -18083,7 +18083,7 @@ void NuLgtArcLaserDraw(i32 paused) {
         vertices[5].z = laser->end.z;
         vertices[5].w = 1.0f;
         NuVec4MtxTransformVU0(&vertices[5], &vertices[5], clip);
-        if (vertices[4].w < 0.5f && !(vertices[5].w >= 0.5f))
+        if (!(vertices[4].w >= 0.5f) && !(vertices[5].w >= 0.5f))
             continue;
         if (vertices[4].w < 0.5f) {
             f32 numerator = vertices[5].w - 0.5f;
