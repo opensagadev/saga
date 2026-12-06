@@ -11366,67 +11366,66 @@ extern "C" {
                 }
             }
         }
-        if (total == 0) {
-            return 1;
-        }
-        i16 counts[256];
-        for (i32 i = 0; i < total; ++i) {
-            counts[i] = 0;
-        }
-        for (i32 i = 0; i < count; ++i) {
-            ++counts[(static_cast<i32>(NuWindRand()) >> 8) % total];
-        }
-        if (count > 0) {
-            groups = object->shadow_groups;
-        }
-        i32 index = 0;
-        NUMTX combined;
-        NUVEC4 point;
-        for (nuhgobjshadowgroup_s *group = groups; group->joint_index != 0xff; ++group) {
-            if (count == 0) {
-                continue;
+        if (total != 0) {
+            i16 counts[256];
+            for (i32 i = 0; i < total; ++i) {
+                counts[i] = 0;
             }
-            i32 matrix_ready = 0;
-            for (i32 i = 0; i < group->ellipse_count; ++i) {
-                if (exclusion_mask != 0 && (*reinterpret_cast<u32 *>(&group->ellipses[i][4]) & exclusion_mask) != 0) {
+            for (i32 i = 0; i < count; ++i) {
+                ++counts[(static_cast<i32>(NuWindRand()) >> 8) % total];
+            }
+            if (count > 0) {
+                groups = object->shadow_groups;
+            }
+            i32 index = 0;
+            NUMTX combined;
+            NUVEC4 point;
+            for (nuhgobjshadowgroup_s *group = groups; group->joint_index != 0xff; ++group) {
+                if (count == 0) {
                     continue;
                 }
-                i32 n = counts[index];
-                if (n != 0) {
-                    if (matrix_ready == 0) {
-                        NuMtxMulVU0(&combined, &joint_matrices[group->joint_index], world_matrix);
+                i32 matrix_ready = 0;
+                for (i32 i = 0; i < group->ellipse_count; ++i) {
+                    if (exclusion_mask != 0 && (*reinterpret_cast<u32 *>(&group->ellipses[i][4]) & exclusion_mask) != 0) {
+                        continue;
                     }
-                    for (i32 j = 0; j < n; ++j) {
-                        NuRndrCalcRandEllipsePos(&point, &combined, reinterpret_cast<NUVEC *>(group->ellipses[i]));
-                        --count;
-                        positions[count].x = point.x;
-                        positions[count].y = point.y;
-                        positions[count].z = point.z;
+                    i32 n = counts[index];
+                    if (n != 0) {
+                        if (matrix_ready == 0) {
+                            NuMtxMulVU0(&combined, &joint_matrices[group->joint_index], world_matrix);
+                        }
+                        for (i32 j = 0; j < n; ++j) {
+                            NuRndrCalcRandEllipsePos(&point, &combined, reinterpret_cast<NUVEC *>(group->ellipses[i]));
+                            --count;
+                            positions[count].x = point.x;
+                            positions[count].y = point.y;
+                            positions[count].z = point.z;
+                        }
+                        matrix_ready = 1;
                     }
-                    matrix_ready = 1;
+                    ++index;
                 }
-                ++index;
-            }
-            for (i32 i = 0; i < group->cylinder_count; ++i) {
-                // Original 0x2cfcf7 uses the ellipse table for this filter too.
-                if (exclusion_mask != 0 && (*reinterpret_cast<u32 *>(&group->ellipses[i][4]) & exclusion_mask) != 0) {
-                    continue;
-                }
-                i16 n = counts[index];
-                if (n != 0) {
-                    if (matrix_ready == 0) {
-                        NuMtxMulVU0(&combined, &joint_matrices[group->joint_index], world_matrix);
+                for (i32 i = 0; i < group->cylinder_count; ++i) {
+                    // Original 0x2cfcf7 uses the ellipse table for this filter too.
+                    if (exclusion_mask != 0 && (*reinterpret_cast<u32 *>(&group->ellipses[i][4]) & exclusion_mask) != 0) {
+                        continue;
                     }
-                    for (i32 j = 0; j < n; ++j) {
-                        NuRndrCalcRandCylinderPos(&point, &combined, reinterpret_cast<NUVEC *>(group->cylinders[i]));
-                        --count;
-                        positions[count].x = point.x;
-                        positions[count].y = point.y;
-                        positions[count].z = point.z;
+                    i16 n = counts[index];
+                    if (n != 0) {
+                        if (matrix_ready == 0) {
+                            NuMtxMulVU0(&combined, &joint_matrices[group->joint_index], world_matrix);
+                        }
+                        for (i32 j = 0; j < n; ++j) {
+                            NuRndrCalcRandCylinderPos(&point, &combined, reinterpret_cast<NUVEC *>(group->cylinders[i]));
+                            --count;
+                            positions[count].x = point.x;
+                            positions[count].y = point.y;
+                            positions[count].z = point.z;
+                        }
+                        matrix_ready = 1;
                     }
-                    matrix_ready = 1;
+                    ++index;
                 }
-                ++index;
             }
         }
         return 1;
