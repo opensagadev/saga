@@ -96,7 +96,6 @@ extern "C" VuVec SpherePos1;
 extern "C" VuVec SpherePos2;
 extern VuVec SpherePos1;
 extern VuVec SpherePos2;
-EdInputContext *EdControl::Input;
 extern "C" i32 edbri_nearest;
 extern "C" NUMTL *edbri_mtl, *edbri_mtl_zoff;
 extern "C" f32 edbri_length, edbri_width;

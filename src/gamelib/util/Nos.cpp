@@ -11,10 +11,10 @@
 #include "nu2api/numath/nufloat.h"
 #include <string.h>
 #include <new>
-NetworkObjectManager *theNos;
 i32 NetReplicator::smNextId = 1;
-i16 NetChangedReplicator::mTableInited;
 i16 NetChangedReplicator::mCrc32Table[256];
+i16 NetChangedReplicator::mTableInited;
+NetworkObjectManager *theNos;
 static i32 ForceDummySerialise;
 
 extern EdRegistry theRegistry;

@@ -137,6 +137,11 @@
 #include "nu2api/nusound/nusound_voice.hpp"
 #include "nu2api/nusound/nusound3_include_types.h"
 
+// The reference constructs the music manager in this unit's static constructor.
+SoundTable CurrentSFXTAB;
+NuMusic music_man;
+
+i32 (*SetSoundFadeDistCallBackFn)(WORLDINFO_s *world) = NULL;
 i32 (*GameAudio_ActionMusicFn)(void) = NULL;
 static f32 sticky_attack_timeout[2] = {1.0f, 6.0f};
 static i32 CurrentMusicPair_Quiet = -1;
@@ -158,31 +163,25 @@ i32 last_chatter_sfx = -1;
 i32 CurrentQuite = -1;
 i32 CurrentAction = -1;
 i32 CurrentAmbient = -1;
-i32 (*CheckMusicOtherFn)(void) = NULL;
-i32 LevMusicOtherAmbient = 0;
-i32 LevMusicOtherAction = 0;
-i32 LevMusicAmbient = 0;
-i32 MusicOther = 0;
-i32 LevMusicAction = 0;
-i32 AreaMusic = 0;
-NUSOUND_FILENAME_INFO *MusicInfo = NULL;
+f32 chattersfxwait = 0.0f;
+extern "C" {
+    void (*ExtraHurtSfxFn)(GameObject_s *);
+    void (*ExtraDieSfxFn)(GameObject_s *);
+}
 i32 PlayersUnderAttack = 0;
 i32 BeenAttacked = 0;
-f32 chattersfxwait = 0.0f;
-i32 (*SetSoundFadeDistCallBackFn)(WORLDINFO_s *world) = NULL;
-
-// The reference constructs the music manager in this unit's static constructor.
-SoundTable CurrentSFXTAB;
-NuMusic music_man;
+NUSOUND_FILENAME_INFO *MusicInfo = NULL;
+i32 AreaMusic = 0;
+i32 MusicOther = 0;
+i32 LevMusicAction = 0;
+i32 LevMusicAmbient = 0;
+i32 LevMusicOtherAction = 0;
+i32 LevMusicOtherAmbient = 0;
+i32 (*CheckMusicOtherFn)(void) = NULL;
 
 static i32 repsfxcount;
 static RepeatSfx repsfxtab[32];
 static i32 ticktock;
-
-extern "C" {
-    void (*ExtraDieSfxFn)(GameObject_s *);
-    void (*ExtraHurtSfxFn)(GameObject_s *);
-}
 
 static GAMEAUDIO GameAudio_Default;
 static GAMEAUDIO *GameAudio = &GameAudio_Default;

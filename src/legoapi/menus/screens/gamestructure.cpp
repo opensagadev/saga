@@ -346,9 +346,6 @@ static void StoreUnlockEp4() {
     }
 }
 
-void (*Game_100PercentFn)();
-void (*Game_AllGoldBricksFn)();
-
 i32 FreePlay = 0;
 i32 NextArea_FreePlay = 0;
 i32 SuperStory = 0;
@@ -387,13 +384,15 @@ u32 SuperStoryScore = 0;
 
 i32 GAMEDEMO = 0;
 i32 demo_inactivity[2];
+void (*Game_100PercentFn)();
+void (*Game_AllGoldBricksFn)();
 u8 iap_visited;
 u16 restoring_pack_bits;
-u8 restoring_pack_count;
 u8 restoring_pack_list[16];
+u8 restoring_pack_count;
 u16 restoring_bundle_bits;
-u8 restoring_bundle_count;
 u8 restoring_bundle_list[16];
+u8 restoring_bundle_count;
 f32 restoring_wait = 3.0f;
 
 void PauseGame(i32 pad_index) {

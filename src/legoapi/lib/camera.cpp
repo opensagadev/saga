@@ -63,11 +63,11 @@
 #include <limits.h>
 #include "legoapi/lib/camera.h"
 
-i32 disable_narrow_socks = 0;
-PLAYPLANE_s PlayPlane[6] = {};
-i32 (*GameCam_ObjLookingWithLeftStick)(GameObject_s *object) = nullptr;
-i32 LookAtBoth = 0;
 NUCAMERA *pNuCam = NULL;
+i32 LookAtBoth = 0;
+i32 (*GameCam_ObjLookingWithLeftStick)(GameObject_s *object) = nullptr;
+PLAYPLANE_s PlayPlane[6] = {};
+i32 disable_narrow_socks = 0;
 i32 LEGOCAMMODE_DOORCUT = -1;
 i32 LEGOCAMMODE_OBSTACLE = -1;
 

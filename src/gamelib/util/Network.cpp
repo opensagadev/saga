@@ -12,7 +12,6 @@
 #include "nu2api/numath/nufloat.h"
 #include <string.h>
 #include <new>
-NetSession *theSession;
 
 extern EdRegistry theRegistry;
 // The original cleared the shared empty address at start-up.
@@ -24,6 +23,7 @@ static inline NetAddress MakeEmptyAddress() {
 
 NetAddress NetAddress::EmptyAddress = MakeEmptyAddress();
 TTNetwork theNetwork;
+NetSession *theSession;
 
 static inline void CloneMessageData(NetMessage &message) {
     NetMessage::MessageData *new_data = NetMessage::sm_poolMessageData.Alloc();

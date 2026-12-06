@@ -137,19 +137,21 @@
 #include "nu2api/nu3d/nu3d_includes.h"
 #include "nu2api/numath/nuvu0.h"
 
-i32 texanimbits = 0;
-i32 RAYCASTCALLS = 0;
-i32 SHADOWCALLS = 0;
-i32 TERRAINCALLS = 0;
-i32 (*MatrixReflection_CanOverrideFn)(f32) = NULL;
-i16 temp_zrot = 0;
-i16 temp_yrot = 0;
-i16 temp_xrot = 0;
-
+NUVEC v000 = {0};
+OPTIONSSAVE *Game_OptionsSave = NULL;
 void *perm_debrissys = NULL;
 char MiniBuffer[0x4000];
 char ConfigBuffer[0x10000];
 i32 i_temp_xrot;
+
+i16 temp_xrot = 0;
+i16 temp_yrot = 0;
+i16 temp_zrot = 0;
+i32 (*MatrixReflection_CanOverrideFn)(f32) = NULL;
+i32 TERRAINCALLS = 0;
+i32 SHADOWCALLS = 0;
+i32 RAYCASTCALLS = 0;
+i32 texanimbits = 0;
 
 char *IToX(char *output, i32 value) {
     char hex[] = "0123456789abcdef";
@@ -524,23 +526,19 @@ i32 GAMERAND = 0x1f3ad27f;
 i32 qseed = 0x3039;
 u8 Reflections_On = 1;
 
-i32 dco_locatorposonly;
 i32 dco_id = -1;
-i32 dco_reflectaxis;
-i32 dco_wearinghat;
-u16 dco_prerotatez;
 f32 dco_reflectcoord = 2000000.0f;
-
 
 GAMECHARACTERDATA_s *dco_gcdata;
 CHARACTERMODEL_s *dco_cmodel;
+i32 dco_wearinghat;
+i32 dco_reflectaxis;
+u16 dco_prerotatez;
+i32 dco_locatorposonly;
 void (*DisguiseAdjustFn)(i32, i32, NUVEC *, NUVEC *);
 
 NUMTL *SolidMtl;
 NUMTL *SolidMtl3D;
-
-NUVEC v000 = {0};
-OPTIONSSAVE *Game_OptionsSave = NULL;
 
 static void SplinePointAngles(NUGSPLINE *spline, i32 index, i32 looping, u16 *pitch, u16 *angle) {
     if (pitch == NULL && angle == NULL)

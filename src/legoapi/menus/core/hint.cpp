@@ -302,8 +302,6 @@ f32 ICONYPOS_VIRTUALS = 0.47f;
 f32 ICONXPOS_VIRTUALS = -0.61500001f;
 i32 only_process_this_hint_id = -1;
 
-void *theGameThings = NULL;
-
 // The hint icon transitions and the touch icon x position are dynamically
 // initialized in this unit's static constructor in the reference.
 HINTSYS_s hintsys = {};
