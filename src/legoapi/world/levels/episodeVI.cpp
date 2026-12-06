@@ -112,7 +112,7 @@ f32 disco_base_offset = -0.12f;
 static i32 power;
 static i32 recharging;
 static i32 target_shield[2];
-static volatile i32 taken_over;
+static i32 taken_over;
 static i32 gizmoblowuptargetcount;
 static GIZMOBLOWUP_s *gizmoblowuptarget[4];
 static f32 rechargetimer;
