@@ -1263,7 +1263,7 @@ struct GAMEANTINODEDATA_s {
     f32 max_y;
     f32 extent_x;
     f32 extent_z;
-    i16 flags;
+    u16 yrot;
     u8 use_largest_extent;
     u8 mode;
 };
@@ -5247,7 +5247,9 @@ struct PART_s {
     u16 field_204;
     i8 force_player_mask;
     i8 field_207;
-    u8 field_208, field_209, field_20a;
+    u8 field_208;
+    i8 impact_terrain;
+    u8 field_20a;
     i8 field_20b;
     union {
         u32 field_20c;

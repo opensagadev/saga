@@ -140,7 +140,7 @@ void PartUpdate_ThermalDetonator(PART_s *part) {
 }
 
 void PartImpact_ThermalDetonator(PART_s *part) {
-    if ((part->render_flags & 0x80) != 0 || part->field_209 == 0x1c) {
+    if ((part->render_flags & 0x80) != 0 || part->impact_terrain == 0x1c) {
         KillPart(part, 0);
         return;
     }
@@ -155,7 +155,7 @@ void PartImpact_ThermalDetonator(PART_s *part) {
     }
 
     i32 stuck = 0;
-    i8 surface = static_cast<i8>(part->field_209);
+    i8 surface = part->impact_terrain;
     if (surface >= 0 && surface < 32 && ((TerSurface[surface].flags & 0x1000) != 0 || on_blowup)) {
         PlaySfx(const_cast<char *>("imp_thermalDet_attach"), &part->position);
         stuck = 2;

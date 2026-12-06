@@ -555,8 +555,8 @@ typedef struct APIOBJECT_s {
             i8 field_0x27f; // terrain layer (-1 = none)
         };
     };
-    u8 field_0x280;       // 0x280
-    u8 field_0x281;       // 0x281
+    i8 field_0x280;       // 0x280
+    i8 field_0x281;       // 0x281
     u8 is_underwater;     // 0x282
     u8 intersects_water;  // 0x283
     u8 model_draw_result; // 0x284
@@ -693,7 +693,7 @@ typedef struct GameObject_s {
     };
     NUVEC contact_position;    // 0x0698
     NUVEC contact_normal;      // 0x06a4
-    u8 field_0x6b0;            // 0x06b0 terrain/contact state
+    i8 field_0x6b0;            // 0x06b0 terrain/contact state
     u8 pad_6b1[0x6b4 - 0x6b1]; // 0x06b1 .. 0x06b4
     union {
         u8 player_packet[0x780 - 0x6b4]; // 0x06b4, PLAYERPACKET_s begins here
@@ -801,7 +801,7 @@ typedef struct GameObject_s {
                 i8 character_context;  // 0x07a5, current action owner (-1 when unowned)
                 i8 build_context;      // Build-It alias retained for its existing callers
             };
-            u8 field_0x7a6;
+            i8 field_0x7a6;
             i8 field_0x7a7;
         };
         u32 movement_context_state; // 0x07a4, packed action context and variant state

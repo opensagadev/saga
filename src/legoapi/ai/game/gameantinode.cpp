@@ -198,7 +198,7 @@ GAMEANTINODE_s *GameAntinode_RegisterAntiNodeUsingData(GAMEANTINODESYS_s *system
     NuVecRotateY(&center, &center, angle);
     NuVecAdd(&center, &center, position);
     GAMEANTINODE_s *node = GameAntinode_RegisterAntiNode(system, &center, data->radius, data->extent_x, data->extent_z,
-                                                         angle + data->flags, data->use_largest_extent, duration);
+                                                         angle + data->yrot, data->use_largest_extent, duration);
     if (node == NULL)
         return NULL;
     node->min_y = data->min_y + position->y;
@@ -230,7 +230,7 @@ GAMEANTINODE_s *GameAntinode_UpdateAntiNodeUsingData(GAMEANTINODESYS_s *system, 
             const f32 base_radius = data->radius;
             const f32 extent_x = data->extent_x;
             const f32 extent_z = data->extent_z;
-            const i32 node_angle = data->flags + angle;
+            const i32 node_angle = data->yrot + angle;
             node->max_y = max_y;
             node->min_y = min_y;
             node->radius = base_radius;

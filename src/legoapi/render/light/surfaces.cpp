@@ -358,7 +358,7 @@ void GetSurfaceInfo(GameObject_s *object, i32 update_surface, f32 shadow_height)
             api.field_0x280 = 0;
         }
     } else {
-        api.field_0x280 = 0xff;
+        api.field_0x280 = -1;
     }
 
     if (SurfaceInfo_ExtraReflectFn != NULL) {
@@ -450,7 +450,7 @@ void InitSurfaceInfo(GameObject_s *object) {
     api.water_height = 2000000.0f;
     api.field_0x220 = 2000000.0f;
     api.field_0x27f = -1;
-    api.field_0x280 = 0xff;
+    api.field_0x280 = -1;
     GetSurfaceInfo(object, 1, api.field_0x218);
 
     const GAMECHARACTERDATA_s *character = api.character_data->game_character;

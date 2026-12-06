@@ -394,7 +394,7 @@ GameObject_s *AddGameObject(i32 id) {
     const u8 object_index = object->apiobj.field_0x289;
     object->field_0x661 = 0xff;
     object->apiobj.field_0x27f = -1;
-    object->apiobj.field_0x280 = 0xff;
+    object->apiobj.field_0x280 = -1;
     object->field_0x1086 = 2;
     object->apiobj.flags_low |= APIOBJECT_FLAG_IN_USE;
     object->apiobj.character = 1;
@@ -403,7 +403,7 @@ GameObject_s *AddGameObject(i32 id) {
     object->apiobj.field_0xa8 = 1.0f;
     object->field_0x1004 = 1.0f;
     object->field_0x1020 = 2000000.0f;
-    object->apiobj.field_0x281 = 0xff;
+    object->apiobj.field_0x281 = -1;
     object->apiobj.field_0x218 = object->apiobj.water_height = object->apiobj.field_0x220 = 2000000.0f;
 
     HIGHGAMEOBJECT = 0;

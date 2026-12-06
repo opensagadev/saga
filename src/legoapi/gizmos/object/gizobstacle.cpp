@@ -89,7 +89,7 @@ static i32 GizObstacle_SatisfyingTerrainChecks(GIZOBSTACLE_s *obstacle, GameObje
     const i8 trigger_mode = static_cast<i8>(obstacle->trigger_mode);
     if (trigger_mode >= 0) {
         if (object->apiobj.field_0x27d != 0 || object->obstacle_terrain_valid) {
-            if (obstacle->trigger_mode == object->apiobj.field_0x281) {
+            if (obstacle->trigger_mode == static_cast<u8>(object->apiobj.field_0x281)) {
                 return 1;
             }
         }
