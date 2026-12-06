@@ -673,8 +673,8 @@ void DrawParallax(nuhspecial_s *special) {
 
 void GameFog_Reset() {
     GameFogSnap = 1;
-    GameFogDuration = 0.0f;
     GameFogSet = 0;
+    GameFogDuration = 0.0f;
     GameFogTime = 0.0f;
 }
 

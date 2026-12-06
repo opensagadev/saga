@@ -35,9 +35,9 @@ void Movies_ConfigureList(char *path, variptr_u *buf, variptr_u *buf_end) {
         return;
     }
 
-    MovieCount = 0;
     buf->addr = ALIGN(buf->addr, 4);
     MovieList = reinterpret_cast<char (*)[32]>(buf->addr);
+    MovieCount = 0;
     char *destination = reinterpret_cast<char *>(buf->addr);
     while (NuFParGetLine(parser) != 0) {
         NuFParGetWord(parser);
@@ -82,9 +82,9 @@ i32 Movie_Play(char *name, VARIPTR *buffer, VARIPTR *buffer_end, f32 frame_time,
         NuSound3KillAllAudio();
     }
     f32 movie_volume = volume;
-    MovieInputFn = input_fn;
     MoviePlayTime = 0.0f;
     MovieFrameTime = frame_time;
+    MovieInputFn = input_fn;
     if (MovieInputFn == NULL) {
         MovieInputFn = GamePads_SkipMovie;
     }

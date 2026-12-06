@@ -665,8 +665,8 @@ void BoltTypes_Configure(WORLDINFO_s *world, char *config) {
             } else if (NuStrICmp(parser->word_buf, const_cast<char *>("bolttype_start")) == 0) {
                 BT_worldinfo = world;
                 BT_bolttype = &type;
-                BT_gdeb_moving_count = 0;
                 BT_scene = things_scene;
+                BT_gdeb_moving_count = 0;
                 memset(&type, 0, sizeof(type));
                 type = GlobalBoltType_Default;
                 type.name[0] = '\0';

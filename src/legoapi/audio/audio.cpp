@@ -1002,9 +1002,9 @@ void TickTockSfx() {
 }
 
 void ResetRepeatSfx() {
-    repsfxcount = 0;
     memset(repsfxtab, 0, sizeof(repsfxtab));
     repsfxtab[0].sfx_id = -1;
+    repsfxcount = 0;
 }
 
 void PlayRepeatSfx(char *name, i32 sfx_id, f32 initial_delay, char play_count, f32 interval, nuvec_s *position) {
@@ -1173,8 +1173,8 @@ i32 GamePlayMusic(LEVELDATA_s *level, i32 check, OPTIONSSAVE_s *options) {
         if (music_other == other)
             return music_other;
     } else {
-        sticky_attack_time = 0;
         sticky_attack = PlayersUnderAttack;
+        sticky_attack_time = 0;
     }
 
     // music_tracks is [class][pair]: the quiet slot of the selected pair,
