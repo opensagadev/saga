@@ -63,7 +63,9 @@
 #include "legoapi/world/levels/hub.h"
 #include "nu2api/numath/nuvu0.h"
 
+CUSTOMISER *CharacterCustomiser = NULL;
 NUVEC CustomisePos[2];
+u16 CustomiseRotY[2], CustomiseTiltX[2], CustomiseTiltZ[2];
 f32 CustomiseMenuTime[2];
 f32 BlipL[2] = {};
 f32 BlipR[2] = {};
@@ -105,9 +107,6 @@ static f32 CustomiseNameBoardTMul[2], CustomiseNameBoardMul[2], CustomiseNameLet
 static NUVEC CustomiseScreenPos[2];
 static i32 CustomiseMenuY[2], CustomiseNameX[2], CustomiseNameY[2];
 static const char CustomiseLetter[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ- 0123456789";
-u16 CustomiseRotY[2], CustomiseTiltX[2], CustomiseTiltZ[2];
-
-CUSTOMISER *CharacterCustomiser = NULL;
 
 extern i16 tPLAYER1, tPLAYER2;
 
