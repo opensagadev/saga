@@ -67,8 +67,6 @@ struct SarlaccBattlePacket {
 DECOMP_ASSERT(sizeof(SarlaccBattlePacket) == 20, "Sarlacc battle packet size");
 DECOMP_ASSERT(offsetof(SarlaccBattlePacket, disco_active) == 0x10, "Sarlacc disco active offset");
 DECOMP_ASSERT(offsetof(SarlaccBattlePacket, completion_sound_played) == 0x12, "Sarlacc sound latch offset");
-i32 debug_disco_built;
-SarlaccBattlePacket *sarlaccb_netpacket;
 struct SarlaccDisco {
     AIAREA_s *area;
     nuhspecial_s off[16];
@@ -111,11 +109,6 @@ f32 discoheight = 1.27f;
 f32 discoheightseek = 2.0f;
 f32 sarlaccdiscotime = 40.0f;
 f32 disco_base_offset = -0.12f;
-GIZMO *obstMirrorBall;
-GIZMO *forceMirrorBall;
-nuhspecial_s LevSpecial[7];
-u8 LevPickupFlag[128];
-void *LevelBuildits[2];
 static i32 power;
 static i32 recharging;
 static i32 target_shield[2];
@@ -162,9 +155,6 @@ struct EmperorFightAPacket {
     u8 reserved;
 };
 DECOMP_ASSERT(sizeof(EmperorFightAPacket) == 8, "Emperor fight packet ABI");
-EmperorFightAPacket *emperorfighta_netpacket;
-f32 eFloor_timer;
-i32 floor_route_on;
 static u64 routemask_efloor_on;
 static u64 routemask_efloor_off;
 static nuhspecial_s *hspecial_efloor;
@@ -183,9 +173,9 @@ static inline u64 EmperorFloorAreaMask(WORLDINFO_s *world) {
 i32 prevUpSpline;
 SPLINEPOS_s fireSplinePos;
 SPLINEPOS_s fireBackPos;
+f32 fireDeltaPos;
 f32 runningTotalPos;
 f32 fireSpeedScale;
-f32 fireDeltaPos;
 extern i32 objhitobj_nohurtsfx, objhitobj_noimpactsfx;
 static f32 slowDownTimer[2];
 
@@ -537,6 +527,10 @@ f32 DeathStar2BattleFire_GetSlowDownMul(GameObject_s *object) {
     }
     return 1.0f;
 }
+
+i32 floor_route_on;
+f32 eFloor_timer;
+EmperorFightAPacket *emperorfighta_netpacket;
 
 void EmperorFightA_Init(WORLDINFO_s *world) {
     emperorfighta_netpacket = static_cast<EmperorFightAPacket *>(SetLevelHack(8));
@@ -1169,6 +1163,14 @@ void JabbasPalaceE_Panel(WORLDINFO_s *) {
             DrawBossHitPoints(NULL);
     }
 }
+
+nuhspecial_s LevSpecial[7];
+GIZMO *forceMirrorBall;
+GIZMO *obstMirrorBall;
+u8 LevPickupFlag[128];
+void *LevelBuildits[2];
+i32 debug_disco_built;
+SarlaccBattlePacket *sarlaccb_netpacket;
 
 void SarlaccPitA_Reset(WORLDINFO_s *world) {
     LevSafePlatID[0] = -1;
