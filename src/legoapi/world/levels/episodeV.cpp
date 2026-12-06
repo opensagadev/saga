@@ -127,17 +127,27 @@
 extern i32 LevFlag[4];
 #define LEV_FLAG_U8 (reinterpret_cast<u8 *>(LevFlag))
 
-i32 dagobah_training = 0;
-u8 minikitCounter_A = 0;
-u8 minikitCounter_C = 0;
-
 extern GIZPANEL_s *LevGizPanel;
 AILOCATOR_s *locator;
 GameObject_s *gameobj;
 static GameObject_s *Vader_obj;
 static GIZAIMESSAGE_s *Vader_ai_message;
 static u8 turretAliveCount;
+
+TROOPERCANNON_s troopercannons[4];
+u8 troopercannons_beenReset = 0;
+ASTEROID_s asteroids[128];
+FINALASTEROID_s finalAsteroid;
+i32 nasteroids;
+GIZMOBLOWUP_s *classicBlowups[8];
+ASTEROIDCNETPACKET_s *asteroidc_netpacket;
+GIZTURRET_s *StarDestroyerTurrets[16];
+nuhspecial_s escape[8];
 nuhspecial_s specialIcon;
+
+i32 dagobah_training = 0;
+u8 minikitCounter_A = 0;
+u8 minikitCounter_C = 0;
 
 extern "C" {
     GIZBOMBGEN *HothBattleC_BombGenerator = NULL;
@@ -172,15 +182,7 @@ static inline void HothBattle_AssignSpawnLocator(GameObject_s *object, AILOCATOR
     }
 }
 
-i32 nasteroids;
-u8 troopercannons_beenReset = 0;
-ASTEROID_s asteroids[128];
-FINALASTEROID_s finalAsteroid;
-ASTEROIDCNETPACKET_s *asteroidc_netpacket;
 static NUMTX *mtxOrig;
-GIZMOBLOWUP_s *classicBlowups[8];
-nuhspecial_s escape[8];
-GIZTURRET_s *StarDestroyerTurrets[16];
 static i32 lastPlaying;
 static i8 melee_wavePhase = -1;
 static f32 melee_waveDelay;
@@ -199,8 +201,6 @@ static inline void AsteroidChaseD_SetTurretTarget(i32 index, NUVEC *position) {
         turret->field_0x12c = 2;
     }
 }
-
-TROOPERCANNON_s troopercannons[4];
 
 static void KilledTrooperCannon(GameObject_s *object);
 
