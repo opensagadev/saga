@@ -100,20 +100,18 @@ i32 status_coin_total[8];
 i32 status_plr_ids[8];
 u8 status_plr_active[8] = {0};
 STATUSPACKET_s StatusPacket = {0};
+i32 status_prompt;
+i32 draw_player_icons;
+i32 currentminikit;
 STATUSCOLLECTLIST_s StatusCollectList = {};
 
-STATUS_STAGE_s *StatusStages;
 static i32 DrawGoldBrick_Stage;
 static i32 DrawGoldBrick_Phase;
 extern "C" TIMER BonusTimer;
 extern i16 tSUPERSTORYCOMPLETE, tNEWBESTTIME, tLEVELCOMPLETE, tMISSIONCOMPLETE;
 extern i16 tNONEWBESTTIME;
 extern i16 tCHALLENGECOMPLETE, tMINIKIT;
-extern i32 newminikitcount;
-extern i32 currentminikit;
 static u32 collect_suit_bits;
-
-NEWMINIPIECE_s NewMiniPiece[10];
 
 static inline bool StatusRumbleTargetsPlayer(i32 player, i32 index) {
     return player == index || player == -1;
@@ -136,7 +134,6 @@ extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
 extern i16 tLEVELCOMPLETE, tFREEPLAYUNLOCKED, tSUPERSTORYCOMPLETE, tBONUSUNLOCKED;
 extern i16 tEPISODEVUNLOCKED, tEPISODEVIUNLOCKED, tCHALLENGECOMPLETE, tOUTOFTIME;
 extern i16 tYOUDIDNTCOLLECTALL10CANISTERS, tMISSIONCOMPLETE, tSTORYCLIPSUNLOCKED;
-extern i32 currentminikit, newminikitcount;
 extern i16 tMINIKIT;
 extern i16 tALLMINIKITSBUILT;
 extern NUCOLOUR3 panelcol[3], panelamb;
@@ -144,6 +141,9 @@ extern NUCOLOUR3 panelcol[3], panelamb;
 static STATUSMINIKITPART_s KitPart[10];
 
 f32 slideseek;
+f32 icon_y;
+f32 iconalphaoverride;
+i32 newminikitcount;
 f32 pop_timer;
 f32 jibberlen = 0.1f;
 f32 slidetime = 0.25f;
@@ -153,6 +153,7 @@ i32 STATUS_R = 255;
 i32 STATUS_G = 191;
 i32 STATUS_B;
 
+STATUS_STAGE_s *StatusStages;
 rtldata_s KitPartRTL;
 
 void SetDrawGoldBrick(STATUSPACKET_s *packet, i32) {

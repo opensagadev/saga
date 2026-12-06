@@ -13,6 +13,7 @@
 #include "nu2api/nu3d/nutex.h"
 #include "nu2api/nucore/nustring.h"
 #include "legoapi/menus/core/text.h"
+#include "legoapi/menus/screens/gamestatus_lsw.h"
 #include "legoapi/menus/screens/store.h"
 #include "legoapi/characters/core/character.h"
 #include "legoapi/characters/core/players.h"
@@ -66,6 +67,7 @@ extern "C" VARIPTR characterbuffer_end;
 
 i32 MiniKitDrawTime;
 i32 MiniKitFlashTime;
+NEWMINIPIECE_s NewMiniPiece[10];
 f32 MiniKitScale = 0.0f;
 
 

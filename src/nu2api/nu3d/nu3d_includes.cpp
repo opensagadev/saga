@@ -2508,9 +2508,6 @@ static u8 cacheValues[256];
 i32 test_enabled;
 i32 noscenespecials = 0;
 
-u16 PowerUp_PanelYRot[2] = {0, 0};
-f32 PowerUp_PanelPosMul[2] = {0.0f, 0.0f};
-
 extern "C" {
     extern nurenderscene_s currentScene;
 }

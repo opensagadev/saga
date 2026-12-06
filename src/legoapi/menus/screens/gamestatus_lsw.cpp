@@ -84,11 +84,6 @@ extern i16 tCOINTOTAL;
 extern i16 tSELECT;
 extern i16 tSELECTING;
 
-f32 iconalphaoverride;
-f32 icon_y;
-i32 draw_player_icons;
-i32 status_prompt;
-
 STATUSPACKET_LSW_s StatusPacket_LSW;
 STATUS_STAGE_s StatusStages_LSW[] = {
     {RedBrick_LSW_Draw, RedBrick_LSW_Update, RedBrick_LSW_Skip, 18, 0xffff, 0, 0, 0, 0.0f, 0.0f},
@@ -132,8 +127,8 @@ extern i16 tSUPERSTORYCOMPLETE, tNEWBESTTIME, tLEVELCOMPLETE, tMISSIONCOMPLETE;
 extern i16 tNONEWBESTTIME;
 extern i16 tNEWHIGHSCORE, tNONEWHIGHSCORE;
 extern i16 tCHALLENGECOMPLETE, tMINIKIT;
-i32 newminikitcount;
-i32 currentminikit;
+extern i32 newminikitcount;
+extern i32 currentminikit;
 
 extern i32 STATUS_R, STATUS_G, STATUS_B;
 extern i16 tUNLOCKED;

@@ -99,6 +99,10 @@ static void Pup_CollectPowerUp(WORLDINFO_s *, GIZMOPICKUP_s *pickup, i32, GameOb
 static void Pup_CollectMinikit(WORLDINFO_s *, GIZMOPICKUP_s *pickup, i32, GameObject_s *object, i32 type);
 static void Pup_CollectHeart(WORLDINFO_s *, GIZMOPICKUP_s *pickup, i32, GameObject_s *object, i32 flags);
 
+// Power-up panel state, driven by the active power-up timer (see panel.cpp).
+f32 PowerUp_PanelPosMul[2] = {0.0f, 0.0f};
+u16 PowerUp_PanelYRot[2] = {0, 0};
+
 f32 coinimpactwait = 0.0f;
 
 u8 CoinTab[4] = {0, 1, 2, 3};
