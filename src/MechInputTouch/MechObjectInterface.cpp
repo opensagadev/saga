@@ -123,7 +123,7 @@ f32 GizBlowupObjectInterface::GetRadius() const {
 }
 
 bool GizBlowupObjectInterface::IsDead() {
-    return (blowup->state_flags & 0x80) == 0;
+    return !blowup->state_activated;
 }
 
 void GizBlowupObjectInterface::TargetedFlash() {

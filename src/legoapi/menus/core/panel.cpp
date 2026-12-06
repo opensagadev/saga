@@ -224,7 +224,7 @@ i32 Tag_UpdateHint(HINT_s *hint) {
             for (i32 i = 0; i < HIGHGAMEOBJECT; ++i) {
                 GameObject_s *object = &Obj[i];
                 if ((object->apiobj.field_0x1f8 & 0x1001) != 0x1001 || object->apiobj.field_0x287 != 0 ||
-                    static_cast<i8>(object->field_0xe23) >= 0)
+                    !object->tag_highlighted)
                     continue;
                 const bool grab = object->id == id_GRABCONTROL || object->id == id_GRABR2CONTROL;
                 if (hint->control_mode_ids[0] == 650) {

@@ -1360,7 +1360,7 @@ void GizmoBlowupDraw(void *world_ptr, void *, float) {
                 }
             }
         }
-        if (((blowup->state_flags & 0x80) != 0) && (blowup->draw_flags & 0x20000) == 0 &&
+        if (blowup->state_activated && (blowup->draw_flags & 0x20000) == 0 &&
             (NuSpecialExistsFn(&blowup->type->shadow_special) != 0)) {
             GizmoBlowupGenShadowMatrix(blowup, &matrix);
             NuSpecialDrawAt(&blowup->type->shadow_special, &blowup->transform);

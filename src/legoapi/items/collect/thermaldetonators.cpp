@@ -359,7 +359,7 @@ void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {
 
 i32 ThermalDetonator_MoveCode(GameObject_s *object) {
     if (object->character_context != 0x2e) {
-        if (WORLD->lev_objs[0xe9].active != 0 && static_cast<i8>(object->apiobj.flags_low) < 0 &&
+        if (WORLD->lev_objs[0xe9].active != 0 && object->apiobj.is_player &&
             (object->pad_gamepad->buttons_pressed & GAMEPAD_SPECIAL) != 0 &&
             ((object->apiobj.character_data->model_flags & 0x01000000) != 0 || object->field_0x108e == 6 ||
              SuperWeirdo(object) != 0) &&

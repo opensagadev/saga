@@ -1473,7 +1473,7 @@ i32 Bolt_HitGameObjects(BOLT_s *bolt, NUVEC *points, NUVEC *minimum, NUVEC *maxi
         if ((flags & 0x80) != 0 && object->apiobj.field_0x27c == -1 &&
             (object->field_0xcc0 == NULL || object->field_0xcc0->apiobj.field_0x27c == -1))
             continue;
-        if ((CInfo[object->character_context].flags & 0x8080) != 0 || (object->movement_runtime_flags & 0x80) != 0)
+        if ((CInfo[object->character_context].flags & 0x8080) != 0 || object->ignore_bolts)
             continue;
         if (VehicleArea != 0 && BonusArea == 0 && owner != NULL && owner->apiobj.field_0x27c != -1 &&
             object->apiobj.field_0x27c != -1)
@@ -1651,8 +1651,7 @@ void Bolts_Update(WORLDINFO_s *world) {
                     if ((flags & 0x80) != 0 && object->apiobj.field_0x27c == -1 &&
                         (object->field_0xcc0 == NULL || object->field_0xcc0->apiobj.field_0x27c == -1))
                         continue;
-                    if ((CInfo[object->character_context].flags & 0x8080) != 0 ||
-                        (object->movement_runtime_flags & 0x80) != 0)
+                    if ((CInfo[object->character_context].flags & 0x8080) != 0 || object->ignore_bolts)
                         continue;
                     if (!(VehicleArea != 0 && BonusArea == 0 && owner != NULL && owner->apiobj.field_0x27c != -1 &&
                           object->apiobj.field_0x27c != -1)) {

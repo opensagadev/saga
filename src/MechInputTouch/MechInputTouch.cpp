@@ -600,9 +600,8 @@ MechObjectInterface *MechInputTouchSystem::FindTargetObject(GameObject_s &object
             VuVec center(collision_position->x, collision_position->y, collision_position->z, 1.0f);
             if (!large)
                 center.y = candidate->apiobj.scaled_height * 0.25f + center.y;
-            f32 radius =
-                (large ? 2.5f : ((candidate->apiobj.object_flags & 0x80) ? 1.0f : 1.3f)) * candidate->field_0x1008;
-            if (WORLD->current_level == DEATHSTAR2BATTLEB_LDATA && (candidate->apiobj.object_flags & 0x80))
+            f32 radius = (large ? 2.5f : (candidate->apiobj.is_player ? 1.0f : 1.3f)) * candidate->field_0x1008;
+            if (WORLD->current_level == DEATHSTAR2BATTLEB_LDATA && candidate->apiobj.is_player)
                 radius *= 0.8f;
             f32 distance = CalcCapsuleIntersectDistance(start, direction, best_distance, center, radius);
             if (!large && !(candidate->apiobj.character_data->model_flags & 0x2000) && distance == 1000000000.0f) {

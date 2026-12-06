@@ -776,7 +776,7 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
         }
         if (BonusArea == 0 || VehicleArea == 0) {
             if ((i32)GCDataList[id].flags_090 < 0) {
-                if ((object->apiobj.flags_low & 0x80) == 0) {
+                if (!object->apiobj.is_player) {
                     continue;
                 }
                 if (Cheats_CheckFlags(0x100) == 0) {
@@ -796,7 +796,7 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
         if (attempts >= apicharsys->loaded_model_count) {
             return;
         }
-        if ((object->apiobj.flags_low & 0x80) != 0) {
+        if (object->apiobj.is_player) {
             Hint_SetComplete(LEGOHINT_FREEPLAYTOGGLE);
             if (VehicleArea == 0) {
                 GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
