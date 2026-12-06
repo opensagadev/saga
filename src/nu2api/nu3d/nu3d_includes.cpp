@@ -190,6 +190,13 @@
 #include "nu2api/nucore/nucore_includes.h"
 #include "nu2api/numath/numath_includes.h"
 
+// Loading-screen background state shared with the loader thread. Nothing in this build reads or writes it,
+// but the original keeps the (volatile) storage; the definitions are in reverse of retail's address order.
+static volatile i32 isLoading;
+static volatile i32 bgTid;
+static volatile i32 bgHiresTid;
+static volatile i32 bgIndex;
+
 // Bitmask of which post-effects were successfully initialised.  Tested in
 // renderThread_processRenderScenes (nurenderthread.cpp) against the per-slot
 // masks — a disabled effect has its scene slot cleared before the frame is

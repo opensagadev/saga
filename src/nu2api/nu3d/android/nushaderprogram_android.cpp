@@ -3,6 +3,7 @@
 #include "nu2api/nu3d/android/nurndr_android.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/nuvector.hpp"
+#include "nu2api/numath/nuvu0.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -10,7 +11,11 @@
 #include <string.h>
 
 struct ShaderProgramPool {
-    NUSHADERPROGRAM programs[64];
+    union Slot {
+        NUSHADERPROGRAM program;
+        // Pool slots start on a quadword boundary, like the nu3d object pools.
+        NUQWORD alignment;
+    } slots[64];
     i8 occupied[8];
     i32 next;
 
@@ -20,6 +25,7 @@ struct ShaderProgramPool {
 };
 DECOMP_ASSERT(offsetof(ShaderProgramPool, occupied) == 0x800, "Shader program occupancy offset");
 DECOMP_ASSERT(offsetof(ShaderProgramPool, next) == 0x808, "Shader program cursor offset");
+DECOMP_ASSERT(sizeof(ShaderProgramPool) == 0x810, "Shader program pool size");
 static ShaderProgramPool programPool;
 
 // The reference constructs the program pool before the VuVec constants.
@@ -167,14 +173,14 @@ static inline NUSHADERPROGRAM *AllocShaderProgram() {
         if ((programPool.occupied[slot >> 3] & (1 << (slot & 7))) == 0) {
             programPool.occupied[slot >> 3] |= 1 << (slot & 7);
             programPool.next = (slot + 1) % 64;
-            return &programPool.programs[slot];
+            return &programPool.slots[slot].program;
         }
     }
     for (slot = 0; slot < programPool.next; ++slot) {
         if ((programPool.occupied[slot >> 3] & (1 << (slot & 7))) == 0) {
             programPool.occupied[slot >> 3] |= 1 << (slot & 7);
             programPool.next = (slot + 1) % 64;
-            return &programPool.programs[slot];
+            return &programPool.slots[slot].program;
         }
     }
     return NULL;
