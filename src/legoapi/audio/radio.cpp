@@ -63,7 +63,7 @@ void UpdateRadios() {
             f32 scale_value = NuTrigTable[(angle >> 1) & 0x7fff] * 0.1f + 1.0f;
             NUVEC scale = {scale_value, scale_value, scale_value};
             NuMtxPreScale(&radio->blowup->transform, &scale);
-            radio->blowup->state_flags |= 1;
+            radio->blowup->state_active = 1;
             PlaySfx("swdisco", reinterpret_cast<NUVEC *>(&radio->blowup->transform.m30));
         } else {
             if (NuSpecialExistsFn(&radio->special) == 0) {
@@ -114,7 +114,7 @@ void PlayRadio(char *special_name, char *blowup_name, i32 play) {
             RadioEntry *radio = &radios[i];
             if (radio->blowup != NULL && NuStrICmp(radio->blowup->name, blowup_name) == 0) {
                 GizmoBlowupUpdateMatrix(radio->blowup);
-                radio->blowup->state_flags |= 1;
+                radio->blowup->state_active = 1;
                 memset(radio, 0, sizeof(*radio));
                 return;
             }

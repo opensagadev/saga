@@ -382,7 +382,7 @@ static void Asteroids_Update() {
                     static_cast<i16>(static_cast<f32>(asteroid->rotation_speed_y) * FRAMETIME);
                 asteroid->blowup->field_0xf4 +=
                     static_cast<i16>(static_cast<f32>(asteroid->rotation_speed_z) * FRAMETIME);
-                asteroid->blowup->state_flags |= 1;
+                asteroid->blowup->state_active = 1;
                 GizmoBlowupUpdateMatrix(asteroid->blowup);
                 continue;
             }
@@ -900,7 +900,7 @@ void AsteroidChaseC_Update(WORLDINFO_s *) {
             blowup->field_0xf0 = finalAsteroid.rotation_x;
             blowup->field_0xf2 = finalAsteroid.rotation_y;
             blowup->field_0xf4 = finalAsteroid.rotation_z;
-            blowup->state_flags |= 1;
+            blowup->state_active = 1;
             GizmoBlowupUpdateMatrix(blowup);
         }
     }
