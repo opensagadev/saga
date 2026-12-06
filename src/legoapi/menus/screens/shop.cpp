@@ -1858,6 +1858,7 @@ i32 UpdateShop(MENU_s *menu) {
             ExitMenu = 0;
             slidetimer = 0.125f;
             enteredshop = 1;
+            lastitem = 0;
             currentmenulevel = 0;
             currentdrawlevel = 0;
             menuparent[0] = NULL;
