@@ -1027,7 +1027,14 @@ typedef struct GameObject_s {
     u8 teleport_pending : 1;
     u8 action_tapped : 1;
     u8 grappling : 1;
-    u8 movement_runtime_flags; // 0x0e25
+    union {
+        u8 movement_runtime_flags; // 0x0e25
+        struct {
+            u8 : 7;
+            // Set by dodging jumps and contexts; bolts skip objects with this bit.
+            u8 ignore_bolts : 1;
+        };
+    };
     u8 flicker_kind : 3;
     u8 : 5;
     u8 reserved_e27[4];

@@ -455,7 +455,7 @@ MechObjectInterface *TouchHacks::FindBombTarget(GameObject_s &object) {
     GIZMOBLOWUP_s *blowup = WORLD->gizmo_blowups;
     if (blowup != NULL) {
         for (i32 i = 0; i < WORLD->gizmo_blowup_count; ++i, ++blowup) {
-            if ((blowup->state_flags & 0x80) != 0 && blowup->type != NULL && (blowup->output_flags & 1) == 0 &&
+            if (blowup->state_activated && blowup->type != NULL && (blowup->output_flags & 1) == 0 &&
                 (blowup->type->type_flags & 0x02000000) != 0) {
                 VuVec direction(blowup->mid_position.x - object.apiobj.position.x,
                                 blowup->mid_position.y - object.apiobj.position.y,
