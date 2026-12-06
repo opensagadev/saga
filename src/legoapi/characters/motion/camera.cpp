@@ -1252,7 +1252,7 @@ void MoveGameCamera(GAMECAMERA_s *camera) {
     if (!VehicleArea) {
         for (i32 i = 0; i < 2; i++) {
             GameObject_s *object = Player[i];
-            if (object == NULL || static_cast<i8>(object->apiobj.flags_low) >= 0)
+            if (object == NULL || !object->apiobj.is_player)
                 continue;
             if (FadeSys.fade != 0.0f || object->apiobj.field_0x287 != 0 || object->character_context == 0x2b ||
                 object->hud_icon_timer > 0.0f || GetMenuID() != -1 || object->character_context == 0x0f ||
