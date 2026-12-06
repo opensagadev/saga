@@ -235,6 +235,7 @@ static u32 LayerBit(const u8 *layer) {
 
 i32 g_loadingCharacterInHub;
 f32 WaitingForCharacterTime = 0;
+u8 hub_custodians_finished_loading = 0;
 
 extern i32 NOTERRAINSTOP;
 extern "C" i16 id_SNAKE;

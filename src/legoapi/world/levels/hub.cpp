@@ -141,62 +141,61 @@ extern i16 tPLAY;
 i32 hub_from_cutsceneplayer = 0;
 extern i32 hub_goto_clipsmenu_episode;
 
-i32 hub_freeplaysource = 0;
+u32 HUB_EPISODEB = 0;
 
-void *HubStartDoor = NULL;
+i32 hub_new_level = 0;
 
 typedef void (*HUBCALLBACK)(WORLDINFO_s *);
 
-HUBCALLBACK Hub_UpdateAIFn = NULL;
-HUBCALLBACK Hub_ResetAIFn = NULL;
-HUBCALLBACK Hub_InitAIFn = NULL;
+i32 hub_selectmode = 0;
+i32 hub_bonusmode = 0;
+i32 hub_freeplaysource = 0;
 
-f32 Hub_PadSpeed[2];
-u16 Hub_PadAngle[2];
-i32 next_hub_unlockepisodes;
-u8 Hub_LowEnd_IconsInsteadOfModels = 0;
-f32 Hub_PreventDropOutTime = 0.0f;
-f32 Hub_HologramTargetAlpha = 0.0f;
-f32 Hub_HologramAlpha = 0.0f;
 i32 hub_newgoldbricks;
 f32 hub_jabbaawake = 0.0f;
-i32 hub_new_level = 0;
-f32 hub_buildit_time = 0.0f;
-i32 hub_buildit = 0;
-f32 hub_area_time = 0.0f;
-i32 hub_area = 0;
-f32 hub_episode_time = 0.0f;
+f32 Hub_HologramAlpha = 0.0f;
+f32 Hub_HologramTargetAlpha = 0.0f;
+i32 hub_forceshopsave = 0;
+f32 Hub_PreventDropOutTime = 0.0f;
 i32 no_crawl_episode_heading;
 i32 hub_episode = 0;
-f32 hub_minikitarea_opentime = 0.0f;
-f32 hub_minikitarea_time = 0.0f;
-i32 hub_minikitarea = 0;
+f32 hub_episode_time = 0.0f;
+i32 hub_buildit = 0;
+f32 hub_buildit_time = 0.0f;
+i32 hub_area = 0;
 i32 last_hub_area = 0;
+f32 hub_area_time = 0.0f;
+i32 hub_minikitarea = 0;
+NUGSPLINE *hub_minikitviewer_camspl = NULL;
+f32 hub_minikitviewer_move;
+f32 hub_minikitviewer_movewait;
+f32 hub_minikitarea_time = 0.0f;
+f32 hub_minikitarea_opentime = 0.0f;
+HUBCALLBACK Hub_InitAIFn = NULL;
 
-APICHARACTERMODELLIST_s Hub_ModelList[6] = {0};
+HUBCALLBACK Hub_ResetAIFn = NULL;
 
-u8 hub_custodians_finished_loading = 0;
-i32 hub_freeplay_area = 0;
+HUBCALLBACK Hub_UpdateAIFn = NULL;
 extern f32 COLLECTION_Y_HUB;
+void *HubStartDoor = NULL;
+i32 selectmodemode = 0;
+f32 selectmodetime = 0.0f;
+i32 Arcade_Score[2];
 i32 Arcade_Points[2] = {0};
 u32 arcade_placed_stud_total = 0;
 i32 bonusmodearcade = 0;
 i32 freeplaymode = 0;
-i32 hub_selectmode = 0;
-f32 selectmodetime = 0.0f;
-i32 selectmodemode = 0;
-f32 episodesduration;
-f32 episodestime;
-i8 lastepisodesmode;
-i8 episodesmode;
-i8 i_episodes;
-i8 i_clip[6];
 i32 freeplay_selected[2] = {};
+i32 hub_freeplay_area = 0;
 u8 hub_makefreeplaylist_addotherid = 0;
+u16 hub_iconang[4] = {};
+f32 Hub_PadSpeed[2];
+u16 Hub_PadAngle[2];
+i32 next_hub_unlockepisodes;
 
 static i32 buildits_reset = 0;
 static GIZMO *hub_minikitviewer_gizmo = NULL;
-NUGSPLINE *hub_minikitviewer_camspl = NULL;
+u8 Hub_LowEnd_IconsInsteadOfModels = 0;
 static f32 freeplaytime = 0.0f;
 static f32 freeplayduration = 0.0f;
 static f32 freeplay_time[2] = {};
@@ -216,8 +215,8 @@ static i32 hub_drawminikitcount_charkit = 0;
 static i8 i_selectminikitepisode = 0;
 static i32 hub_minikitviewer_area = 0;
 static f32 hub_minikitviewer_alpha = 0.0f;
-f32 hub_minikitviewer_movewait;
-f32 hub_minikitviewer_move;
+i8 i_episodes;
+i8 i_clip[6];
 static NUVEC hub_minikitviewer_pos = {-27.0f, 0.1f, -22.125f};
 
 static char *EpisodeNumerals[6] = {"I", "II", "III", "IV", "V", "VI"};
@@ -237,7 +236,7 @@ f32 HUB_EPISODESUBTITLEY = -0.745f;
 f32 HUB_EPISODESUBTITLESIZE = 0.6f;
 u32 HUB_EPISODER = 255;
 u32 HUB_EPISODEG = 191;
-u32 HUB_EPISODEB = 0;
+i8 episodesmode;
 f32 HUB_MINIKITNAMESIZE = 0.5f;
 extern f32 PANEL_MINIKITCOUNTSCALE, PANEL_MINIKITCOUNTY;
 extern f32 newgamecamtime;
@@ -373,7 +372,7 @@ static void Hub_ResetBuildIts() {
     }
 }
 
-i32 hub_forceshopsave = 0;
+i8 lastepisodesmode;
 
 extern f32 hub_minikitviewer_movewait, hub_minikitviewer_move;
 extern f32 HUB_MINIKITVIEWER_CAMDY;
@@ -490,21 +489,21 @@ ARCADE_LEVEL_s ArcadeLevel[12] = {{&E1CHARACTER_ADATA, &id_GUNGAN},
                                   {&E5CHARACTER_ADATA, &id_HANINCARBONITE},
                                   {&E6CHARACTER_ADATA, &id_EWOK}};
 extern i16 tSUPERSTORY, tCHARACTERBONUS, tVEHICLEBONUS;
-i32 hub_bonusmode = 0;
+f32 episodestime;
 
 extern i16 tCHALLENGE, tLOCKED;
 extern i16 tBESTTIME;
 extern i16 tWINNER;
 extern i16 tARCADE_NEEDTWOPLAYERS;
 static f32 Arcade_NeedTwoPlayers_Scale = 1.0f;
-i32 Arcade_Score[2];
+f32 episodesduration;
 
 struct APICHARACTERMODELLIST_s;
 
 extern i16 tSELECT;
 extern i16 tSELECTING;
 
-u16 hub_iconang[4] = {};
+APICHARACTERMODELLIST_s Hub_ModelList[6] = {0};
 static f32 hub_icontime[4] = {};
 static i32 hub_icondang[4] = {};
 
@@ -1259,17 +1258,6 @@ COLLECTION_s *GetFreePlayCollection(i32 area) {
     return &VehicleCollection;
 }
 
-void ResetIconWibble() {
-    hub_iconang[0] = static_cast<u16>(qrand());
-    hub_icontime[0] = 0.0f;
-    hub_iconang[1] = static_cast<u16>(qrand());
-    hub_icontime[1] = 0.0f;
-    hub_iconang[2] = static_cast<u16>(qrand());
-    hub_icontime[2] = 0.0f;
-    hub_iconang[3] = static_cast<u16>(qrand());
-    hub_icontime[3] = 0.0f;
-}
-
 static void Hub_SetPlayerModels() {
     MenuPacket.player_model[0] = Player[0] != NULL ? Player[0]->id : -1;
     MenuPacket.player_model[1] = Player[1] != NULL ? Player[1]->id : -1;
@@ -1310,6 +1298,17 @@ void Hub_InitFreePlaySelect(i32 area, i32 first_model, i32 second_model) {
     }
     ResetIconWibble();
     hub_freeplay_area = area;
+}
+
+void ResetIconWibble() {
+    hub_iconang[0] = static_cast<u16>(qrand());
+    hub_icontime[0] = 0.0f;
+    hub_iconang[1] = static_cast<u16>(qrand());
+    hub_icontime[1] = 0.0f;
+    hub_iconang[2] = static_cast<u16>(qrand());
+    hub_icontime[2] = 0.0f;
+    hub_iconang[3] = static_cast<u16>(qrand());
+    hub_icontime[3] = 0.0f;
 }
 
 static void Hub_UpdateSelectMode() {
