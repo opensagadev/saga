@@ -102,10 +102,6 @@ static f32 cheattimer;
 static f32 codebigscale[6];
 static f32 codeshelfscale[6];
 static f32 codemenuscale[6];
-i32 codevalid;
-i32 codebing;
-u8 currententry;
-i32 codechar;
 i32 CodeItem = 11;
 i16 HintTab[24] = {-1};
 i16 ShopHintTab = -1;
@@ -118,66 +114,15 @@ NUVEC selectedoff = {-0.08f, 0.0f, -0.12f};
 
 struct SHOPINPUT;
 
-shopitem_s TopShelf[6] = {};
-shopitem_s *CharItems = NULL;
-shopitem_s *HintItems = NULL;
-shopitem_s *ExtraItems = NULL;
-shopitem_s *CodeItems = NULL;
-shopitem_s *BrickItems = NULL;
-shopitem_s CutItems[128] = {};
-nuhspecial_s extrasils[44] = {};
-nuhspecial_s atoz0to9icon[36] = {};
-
-u32 codelist[144] = {};
-i32 SHOPCHARCOUNT = 0;
-i32 SHOPHINTCOUNT = 0;
-i32 SHOPEXTRACOUNT = 0;
-i32 CutScenePlayCount = 0;
-
-i32 CharShelfIds[7] = {};
-i32 HintShelfIds[7] = {};
-i32 ExtraShelfIds[7] = {};
-i32 BrickShelfIds[7] = {};
-i32 CutShelfIds[7] = {};
-NUVEC CharCurPos[7] = {};
-NUVEC HintCurPos[7] = {};
-NUVEC ExtraCurPos[7] = {};
-NUVEC BrickCurPos[7] = {};
-NUVEC CutCurPos[7] = {};
-
 static NUGSPLINE *splshelf = NULL;
 static NUGSPLINE *splcharshelf = NULL;
 static NUGSPLINE *splcodes = NULL;
-NUVEC ShelfPos[6] = {};
-NUVEC SubShelfPos[7] = {};
-NUVEC CodePos[7] = {};
-u16 shelfang = 0;
-
-NUVEC highlight;
-NUVEC codespecial;
-nuhspecial_s iconback = {};
-nuhspecial_s infoblank = {};
-nuhspecial_s cutblank = {};
-nuhspecial_s cutfilm_unlocked = {};
-nuhspecial_s cutfilm_locked = {};
-nuhspecial_s toolblank = {};
-nuhspecial_s codeblank = {};
-nuhspecial_s question = {};
-nuhspecial_s arrow1 = {};
-nuhspecial_s arrow2 = {};
-nuhspecial_s arrow3 = {};
-nuhspecial_s arrow4 = {};
-NUGSPLINE *shopcamspline = NULL;
-NUVEC *shopcampos = NULL;
-NUVEC *shopcamlookat = NULL;
 static f32 TopShelfScale[6] = {};
 static f32 TopBigScale[6] = {};
 static f32 topscale[6] = {};
 static f32 TopShelfPush[6] = {};
 static f32 TopBigPush[6] = {};
 static f32 toppush[6] = {};
-i32 subpicked = 0;
-i32 subitemselected = 0;
 static void (*drawptr)() = NULL;
 static f32 scale2 = 0.0f;
 static f32 pickscale;
@@ -187,16 +132,67 @@ static f32 scale3 = 0.0f;
 static f32 scale4 = 0.0f;
 static f32 subpush[3] = {};
 static i32 moveitems = 0;
-void *shopcutsceneplayer = NULL;
 
-f32 ShopLockedScale = 0.0f;
-f32 ShopNameAlpha = 0.0f;
-i32 enteredshop = 0;
 i32 SHOPACTIVE = 0;
+i32 shop_from_cutsceneplayer = 0;
+i32 CutScenePlayCount = 0;
+i32 subitemselected = 0;
 i32 shopmenu = 0;
 NUVEC specialtab[12];
+NUVEC highlight;
+NUVEC codespecial;
+nuhspecial_s iconback = {};
+nuhspecial_s infoblank = {};
+nuhspecial_s cutblank = {};
+nuhspecial_s cutfilm_locked = {};
+nuhspecial_s cutfilm_unlocked = {};
+nuhspecial_s toolblank = {};
+nuhspecial_s codeblank = {};
+nuhspecial_s question = {};
+nuhspecial_s atoz0to9icon[36] = {};
+nuhspecial_s arrow1 = {};
+nuhspecial_s arrow2 = {};
+nuhspecial_s arrow3 = {};
+nuhspecial_s arrow4 = {};
+nuhspecial_s extrasils[44] = {};
+NUGSPLINE *shopcamspline = NULL;
+NUVEC *shopcampos = NULL;
+NUVEC *shopcamlookat = NULL;
+i32 SHOPHINTCOUNT = 0;
+shopitem_s TopShelf[6] = {};
+shopitem_s *CharItems = NULL;
+shopitem_s *HintItems = NULL;
+shopitem_s *ExtraItems = NULL;
+shopitem_s *CodeItems = NULL;
+shopitem_s *BrickItems = NULL;
+shopitem_s CutItems[128] = {};
+i32 SHOPCHARCOUNT = 0;
+i32 SHOPEXTRACOUNT = 0;
+NUVEC ShelfPos[6] = {};
+NUVEC SubShelfPos[7] = {};
+NUVEC CodePos[7] = {};
+i32 HintShelfIds[7] = {};
+NUVEC HintCurPos[7] = {};
+i32 CharShelfIds[7] = {};
+NUVEC CharCurPos[7] = {};
+i32 ExtraShelfIds[7] = {};
+NUVEC ExtraCurPos[7] = {};
+i32 BrickShelfIds[7] = {};
+NUVEC BrickCurPos[7] = {};
+i32 CutShelfIds[7] = {};
+NUVEC CutCurPos[7] = {};
+i32 subpicked = 0;
+f32 ShopNameAlpha = 0.0f;
+f32 ShopLockedScale = 0.0f;
 i32 col = 0;
-i32 shop_from_cutsceneplayer = 0;
+void *shopcutsceneplayer = NULL;
+u16 shelfang = 0;
+u32 codelist[144] = {};
+i32 enteredshop = 0;
+u8 currententry;
+i32 codechar;
+i32 codevalid;
+i32 codebing;
 
 static f32 SubShelfPush[3];
 static f32 SubBigCharPush = 0.0f;
@@ -323,632 +319,6 @@ static void Shop_GetInput(SHOPINPUT *input) {
             input->down_pressed = 1;
         if (input->up_pressed && input->down_pressed)
             input->up_pressed = input->down_pressed = 0;
-    }
-}
-
-i32 ItemMenu(MENU_s *menu) {
-    static i32 itemchanged;
-    static i32 movesfxlock;
-    static i32 SubMenu;
-    SHOPINPUT input;
-    const i32 entry_picked = picked;
-    Shop_GetInput(&input);
-
-    if (slidetimer >= 0.0f) {
-        slidetimer -= FRAMETIME;
-        ShopNameAlpha = 0.0f;
-    }
-    if (ExitMenu)
-        ShopNameAlpha = 0.0f;
-
-    i32 candidate = entry_picked;
-    i32 selection = -1;
-    i32 cancel = 0;
-    if (menu->confirm_pressed != 0 && menu->selected_row == 0) {
-        const i32 column = static_cast<i32>(menu->selected_column) + 1;
-        if (column == picked)
-            input.value[8] = 1;
-        else
-            candidate = column;
-    }
-
-    itemchanged = 0;
-    Hint_CancelCurrent();
-    hintdrawwait = 0.2f;
-
-    if (slidetimer < 0.0f) {
-        movesfxlock = 0;
-
-        if (input.value[0] != 0 && picked > 1) {
-            candidate = picked - 1;
-            if (candidate == 4 && SHOPGOLDBRICKS == 0)
-                candidate = picked - 2;
-            if (candidate == 3)
-                candidate = 2;
-        } else if (input.value[1] != 0 && picked <= 3) {
-            candidate = picked + 1;
-            if (candidate == 3)
-                candidate = picked + 2;
-            if (candidate == 4 && SHOPGOLDBRICKS == 0)
-                candidate = picked;
-        } else if (input.value[8] != 0) {
-            if (picked == 0) {
-                picked = 1;
-                candidate = entry_picked;
-            } else if (picked == 5) {
-                picked = SHOPGOLDBRICKS != 0 ? 4 : 3;
-                candidate = entry_picked;
-            } else
-                selection = picked;
-        } else if (input.value[9] != 0) {
-            cancel = 1;
-        }
-    }
-
-    if (candidate != entry_picked) {
-        SubMenu = 0;
-        lastitem = picked;
-        picked = candidate;
-        if (picked < 1)
-            picked = 1;
-        else if (picked > 5)
-            picked = 5;
-
-        slidetimer = 0.125f;
-        if (movesfxlock == 0) {
-            movesfxlock = 1;
-            GameAudio_PlaySfx(0x2f, reinterpret_cast<nuvec_s *>(SubShelfPos) + 5, 0, 0);
-        }
-        ShopNameAlpha = 0.0f;
-        GameCam_Blend(GameCam, 0.3f, 0.0f, 1);
-    }
-
-    if (selection != -1) {
-        if (selection != picked) {
-            picked = selection;
-            if (!movesfxlock) {
-                movesfxlock = 1;
-                GameAudio_PlaySfx(0x2f, &SubShelfPos[5], 0, 0);
-            }
-            ShopNameAlpha = 0.0f;
-        }
-        slidetimer = 0.125f;
-        lastitem = picked;
-        picked = -1;
-        SubMenu = 1;
-        GameAudio_PlaySfx(0x30, NULL, 0, 0);
-        GameCam_Blend(GameCam, 0.6f, 0.0f, 1);
-        ShopNameAlpha = 0.0f;
-    }
-    if (cancel) {
-        ExitMenu = 1;
-        slidetimer = 0.125f;
-        lastitem = picked;
-        picked = -1;
-        SubMenu = 0;
-        GameAudio_PlaySfx(0x31, NULL, 0, 0);
-    }
-
-    if (!(slidetimer >= 0.0f))
-        enteredshop = 0;
-    else if ((lastitem != picked || enteredshop) && !SubMenu) {
-        const f32 reverse_phase = slidetimer * 8.0f;
-        f32 old_factor = 1.0f - ShopSinePhase(1.0f - reverse_phase);
-        f32 forward_factor = 1.0f - ShopSinePhase(reverse_phase);
-
-        if (lastitem != -1) {
-            old_factor = NuFmax(0.0f, NuFmin(old_factor, 1.0f));
-            topscale[lastitem] = TopBigScale[lastitem] + (TopShelfScale[lastitem] - TopBigScale[lastitem]) * old_factor;
-            forward_factor = NuFmax(0.0f, NuFmin(forward_factor, 1.0f));
-            toppush[lastitem] = TopBigPush[lastitem] + (TopShelfPush[lastitem] - TopBigPush[lastitem]) * forward_factor;
-        }
-
-        if (picked != -1 && lastitem != -1) {
-            old_factor = NuFmax(0.0f, NuFmin(old_factor, 1.0f));
-            topscale[picked] = TopShelfScale[picked] + (TopBigScale[picked] - TopShelfScale[picked]) * old_factor;
-            forward_factor = NuFmax(0.0f, NuFmin(forward_factor, 1.0f));
-            toppush[picked] = TopShelfPush[picked] + (TopBigPush[picked] - TopShelfPush[picked]) * forward_factor;
-        }
-    }
-
-    if (SubMenu != 0 && slidetimer <= 0.0f) {
-        picked = lastitem;
-        SubMenu = 0;
-        if (TopShelf[lastitem].type == 3) {
-            lastitem = -1;
-            easesubin = 1;
-            inoutscale = 0.0f;
-            cheatname = 0;
-            slidetimer = 0.125f;
-            shopmenu = 11;
-            col = 0;
-
-            ++currentmenulevel;
-            menuparent[currentmenulevel] = menuptr;
-            menuptr = CodeMenu;
-            memcpy(usercode, "AAAAAA", 6);
-
-            ++currentdrawlevel;
-            drawparent[currentdrawlevel] = drawpanelptr;
-            drawpanelptr = DrawCodeMenu;
-            drawptr = DrawCodeMenu3D;
-        } else {
-            easesubin = 1;
-            ++currentmenulevel;
-            inoutscale = 0.0f;
-            menuparent[currentmenulevel] = menuptr;
-            menuptr = SubItemMenu;
-
-            ++currentdrawlevel;
-            slidetimer = 0.125f;
-            drawparent[currentdrawlevel] = drawpanelptr;
-            drawpanelptr = DrawSubItemMenu2D;
-            drawptr = DrawSubItemMenu3D;
-        }
-    }
-    if (ExitMenu && slidetimer < 0.0f) {
-        menuptr = nullptr;
-        return 5;
-    }
-    return 7;
-}
-
-void DrawItemMenu2D() {
-    if (0.0f < ShopNameAlpha) {
-        i16 text_id;
-        if (picked == 0) {
-            text_id = tHINTS;
-        } else if (picked == 1) {
-            text_id = tCHARACTERS;
-        } else if (picked == 2) {
-            text_id = tEXTRAS;
-        } else if (picked == 4) {
-            text_id = tGOLDBRICKS;
-        } else if (picked == 5) {
-            text_id = tSTORYCLIPS;
-        } else {
-            text_id = tENTERCODE;
-        }
-
-        const i32 alpha = static_cast<i32>(ShopNameAlpha * 128.0f);
-        const f32 y = (HUB_EPISODETITLEY + HUB_EPISODESUBTITLEY) * 0.5f;
-        SmartTextEx(TTab[text_id], 0.0f, y, 1.0f, 0.8f, 0.8f, 0.8f, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
-                    static_cast<u32>(alpha));
-    }
-}
-
-void DrawCodeMenu() {
-    if (cheattimer > 0.0f) {
-        if (cheatname && cheattimer < 3.1499998569488525f && NuFmod(cheattimer, 0.35f) < 0.175f) {
-            SmartTextEx(cheatname, 0.0f, (HUB_EPISODETITLEY + HUB_EPISODESUBTITLEY) * 0.5f, 1.0f, 0.8f, 0.8f, 0.8f, 0,
-                        0, 255, 0, 1.7f, 1, NULL, 0, 128);
-        }
-        cheattimer -= FRAMETIME;
-    }
-}
-
-i32 CodeMenu(MENU_s *) {
-    static f32 timer;
-    static i32 itemchanged;
-    static i32 movesfxlock;
-    i32 left = 0, right = 0, up = 0, down = 0, confirm = 0, cancel = 0;
-    SHOPINPUT input;
-    Shop_GetInput(&input);
-    if (slidetimer >= 0.0f)
-        slidetimer -= FRAMETIME;
-    if (timer >= 0.0f)
-        timer -= FRAMETIME;
-    itemchanged = 0;
-    if (easesubin) {
-        f32 factor = 1.0f - ShopSinePhase(1.0f - 8.0f * slidetimer);
-        if (easesubin == 1)
-            inoutscale = 0.0f + NuFmax(0.0f, NuFmin(factor, 1.0f));
-        else if (easesubin == -1)
-            inoutscale = 1.0f - NuFmax(0.0f, NuFmin(factor, 1.0f));
-    }
-    if (slidetimer <= 0.0f) {
-        easesubin = 0;
-        codevalid = 0;
-        if (input.left_held)
-            left = 1;
-        else if (input.right_held)
-            right = 1;
-        else if (input.down_held) {
-            if (timer <= 0.0f)
-                down = 1;
-            else if (input.down_pressed)
-                down = 1;
-        } else if (input.up_held) {
-            if (timer <= 0.0f)
-                up = 1;
-            else if (input.up_pressed)
-                up = 1;
-        }
-        if (input.confirm)
-            confirm = 1;
-        else if (input.cancel)
-            cancel = 1;
-        if (down) {
-            timer = 0.125f;
-            movesfxlock = 1;
-            const i32 next = codechar - 1;
-            codechar = next < 0 ? 35 : next;
-            usercode[col] = codechars[codechar];
-            GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
-        }
-        if (up) {
-            timer = 0.125f;
-            movesfxlock = 1;
-            const i32 next = codechar + 1;
-            codevalid = 0;
-            codechar = next < 36 ? next : 0;
-            usercode[col] = codechars[codechar];
-            GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
-        }
-        if (left) {
-            lastitem = col;
-            --col;
-            if (col < 0)
-                col = 0;
-            codevalid = 0;
-            if (!usercode[col])
-                codechar = 0;
-            else
-                for (i32 i = 0; i < 36; ++i) {
-                    if (usercode[col] == codechars[i]) {
-                        codechar = i;
-                        break;
-                    }
-                }
-            if (lastitem != col) {
-                slidetimer = 0.125f;
-                if (!movesfxlock) {
-                    movesfxlock = 1;
-                    GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
-                }
-            }
-        }
-        if (right) {
-            lastitem = col;
-            ++col;
-            if (col > 5)
-                col = 5;
-            codevalid = 0;
-            if (!usercode[col])
-                codechar = 0;
-            else
-                for (i32 i = 0; i < 36; ++i) {
-                    if (usercode[col] == codechars[i]) {
-                        codechar = i;
-                        break;
-                    }
-                }
-            if (lastitem != col) {
-                slidetimer = 0.125f;
-                if (!movesfxlock) {
-                    movesfxlock = 1;
-                    GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
-                }
-            }
-        }
-        if (cancel) {
-            slidetimer = 0.125f;
-            easesubin = -1;
-            codevalid = 0;
-            ExitMenu = 1;
-            codechar = 0;
-            GameAudio_PlaySfx(0x31, NULL, 0, 0);
-        }
-        if (confirm) {
-            char code[7];
-            code[6] = 0;
-            usercode[col] = codechars[codechar];
-            for (i32 i = 0; i < 6; ++i)
-                code[i] = usercode[i];
-            u32 crc = CRC_ProcessStringIgnoreCase(code);
-            i32 i;
-            for (i = 0; i < 144; ++i)
-                if (codelist[i] && codelist[i] == crc)
-                    break;
-            if (i == 144) {
-                PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
-                cheatname = NULL;
-            } else {
-                codevalid = 1;
-                if (i < charcheatix) {
-                    if (Game_CharacterSave &&
-                        !(Game_CharacterSave[static_cast<u16>(CharItems[i].item_id)] & SAVE_CHARACTER_UNLOCKED)) {
-                        Game_CharacterSave[static_cast<u16>(CharItems[i].item_id)] |= SAVE_CHARACTER_UNLOCKED;
-                        AddToCompletionPoints(POINTS_PER_CHARACTER);
-                        PlaySfx("Shop_BuyCheat", &SubShelfPos[3]);
-                    } else
-                        PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
-                    cheatname = TTab[CDataList[static_cast<u16>(CharItems[i].item_id)].name_id];
-                } else if (i < extracheatix) {
-                    i -= charcheatix;
-                    if (!(Game.extra_purchased_bits[i / 32] & (1U << (i & 31)))) {
-                        Game.extra_purchased_bits[i / 32] |= 1U << (i & 31);
-                        ExtraItems[i].unlocked = SAVE_ON;
-                        AddToCompletionPoints(POINTS_PER_CHEAT);
-                        i8 area = static_cast<i8>(Cheat[i].area);
-                        if (area != -1 && !Game.area_save[area].red_brick_collected) {
-                            Game.area_save[area].red_brick_collected = SAVE_COMPLETE;
-                            AddToCompletionPoints(POINTS_PER_REDBRICK);
-                        }
-                        Game.extra_unlocked_bits[i / 32] |= static_cast<u32>(1ULL << (i % 32));
-                        PlaySfx("Shop_BuyCheat", &SubShelfPos[3]);
-                    } else
-                        PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
-                    cheatname = TTab[Cheat[i].text_id ? *Cheat[i].text_id : tUNKNOWN];
-                }
-                pickedbing = 0.35f;
-                cheattimer = 3.1499998569488525f;
-            }
-        }
-    } else
-        movesfxlock = 0;
-
-    if (slidetimer >= 0.0f) {
-        f32 factor = 1.0f - ShopSinePhase(1.0f - 8.0f * slidetimer);
-        if (lastitem != -1) {
-            if (easesubin == 1) {
-                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
-                codemenuscale[lastitem] =
-                    codeshelfscale[lastitem] + (codebigscale[lastitem] - codeshelfscale[lastitem]) * factor;
-                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
-                subpush[2] = SubNormCharPush + (SubBigCharPush - SubNormCharPush) * factor;
-            } else if (easesubin == -1) {
-                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
-                codemenuscale[lastitem] =
-                    codebigscale[lastitem] + (codeshelfscale[lastitem] - codebigscale[lastitem]) * factor;
-                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
-                subpush[2] = SubBigCharPush + (SubNormCharPush - SubBigCharPush) * factor;
-            } else {
-                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
-                codemenuscale[lastitem] =
-                    codebigscale[lastitem] + (codeshelfscale[lastitem] - codebigscale[lastitem]) * factor;
-                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
-                subpush[2] = SubBigCharPush + (SubNormCharPush - SubBigCharPush) * factor;
-            }
-        }
-        if (col != -1) {
-            if (easesubin == 1) {
-                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
-                codemenuscale[col] = codeshelfscale[col] + (codebigscale[col] - codeshelfscale[col]) * factor;
-                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
-                subpush[1] = SubNormCharPush + (SubBigCharPush - SubNormCharPush) * factor;
-            } else if (easesubin == -1) {
-                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
-                codemenuscale[col] = codebigscale[col] + (codeshelfscale[col] - codebigscale[col]) * factor;
-                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
-                subpush[1] = SubBigCharPush + (SubNormCharPush - SubBigCharPush) * factor;
-            } else {
-                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
-                codemenuscale[col] = codeshelfscale[col] + (codebigscale[col] - codeshelfscale[col]) * factor;
-                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
-                subpush[1] = SubNormCharPush + (SubBigCharPush - SubNormCharPush) * factor;
-            }
-        }
-    } else
-        lastitem = -1;
-    if (ExitMenu && slidetimer < 0.0f) {
-        ExitMenu = 0;
-        ShopNameAlpha = 0.0f;
-        easesubin = -1;
-        lastitem = -1;
-        subpush[1] = 0.05f;
-        slidetimer = 0.125f;
-        GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
-        return 6;
-    }
-    return 7;
-}
-
-void DrawSubItemMenu2D() {
-    shopitem_s *items;
-    i32 *ids;
-    if (picked == 0) {
-        items = HintItems;
-        ids = HintShelfIds;
-    } else if (picked == 1) {
-        items = CharItems;
-        ids = CharShelfIds;
-    } else if (picked == 2) {
-        items = ExtraItems;
-        ids = ExtraShelfIds;
-    } else if (picked == 4) {
-        items = BrickItems;
-        ids = BrickShelfIds;
-    } else if (picked == 5) {
-        items = CutItems;
-        ids = CutShelfIds;
-    } else {
-        return;
-    }
-    if (items) {
-        char title[128], subtitle[128];
-        char *name = items[ids[3]].name;
-        i32 buyable = 0;
-        i32 show_name = 0;
-        if (items[ids[3]].type == 1) {
-            if (items[ids[3]].unlocked == 1)
-                show_name = 1;
-            else if (CollectIDUnlocked(static_cast<u16>(items[ids[3]].item_id)))
-                buyable = show_name = 1;
-            else {
-                f32 scale = 0.7f * ShopLockedScale;
-                SmartTextEx(TTab[tLOCKED], 0.0f, (HUB_EPISODETITLEY + HUB_EPISODESUBTITLEY) * 0.5f, 1.0f, scale, scale,
-                            scale, 0, 255, 0, 0, 1.7f, 1, NULL, 0, static_cast<i32>(128.0f * ShopNameAlpha));
-            }
-        } else if (items[ids[3]].type == 0) {
-            buyable = items[ids[3]].unlocked != 1 && items[ids[3]].price != 0;
-        } else if (items[ids[3]].type == 2) {
-            const i32 id = static_cast<u16>(items[ids[3]].item_id);
-            NuStrCpy(subtitle, TTab[Cheat[id].text_id ? *Cheat[id].text_id : tUNKNOWN]);
-            name = subtitle;
-            if (items[ids[3]].unlocked == 1)
-                show_name = 1;
-            else if (id <= 7 || static_cast<i8>(Cheat[id].area) == -1 ||
-                     Game.area_save[static_cast<i8>(Cheat[id].area)].red_brick_collected)
-                buyable = show_name = 1;
-            else {
-                sprintf(title, "%s %i", TTab[tPOWERBRICK], id - 7);
-                f32 scale = 0.6f * ShopLockedScale;
-                SmartTextEx(title, 0.0f, HUB_EPISODETITLEY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
-                            static_cast<i32>(128.0f * ShopNameAlpha));
-                SmartTextEx(TTab[tLOCKED], 0.0f, HUB_EPISODESUBTITLEY, 1.0f, scale, scale, scale, 0, 255, 0, 0, 1.7f, 1,
-                            NULL, 0, static_cast<i32>(128.0f * ShopNameAlpha));
-            }
-        } else if (items[ids[3]].type == 4) {
-            const i32 id = static_cast<u16>(items[ids[3]].item_id);
-            sprintf(title, "%s %i", TTab[tGOLDBRICK], id + 1);
-            name = title;
-            if (items[ids[3]].unlocked == 1)
-                show_name = 1;
-            else if (!(static_cast<f32>(id * 3600) > Game.gameplay_seconds))
-                buyable = show_name = 1;
-            else {
-                SmartTextEx(title, 0.0f, HUB_EPISODETITLEY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
-                            static_cast<i32>(128.0f * ShopNameAlpha));
-                f32 scale = 0.6f * ShopLockedScale;
-                SmartTextEx(TTab[tLOCKED], 0.0f, HUB_EPISODESUBTITLEY, 1.0f, scale, scale, scale, 0, 255, 0, 0, 1.7f, 1,
-                            NULL, 0, static_cast<i32>(128.0f * ShopNameAlpha));
-            }
-        } else if (items[ids[3]].type == 5) {
-            const i32 id = static_cast<u16>(items[ids[3]].item_id);
-            i32 available = CutScenePlayer_CanStart(id);
-            CutScenePlayer_GetText(id, title, subtitle, available);
-            SmartTextEx(title, 0.0f, HUB_EPISODETITLEY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
-                        static_cast<i32>(128.0f * ShopNameAlpha));
-            if (available && shopcutsceneplayer)
-                SmartTextEx(subtitle, 0.0f, HUB_EPISODESUBTITLEY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 191, 0, 1.7f, 1, NULL,
-                            0, static_cast<i32>(128.0f * ShopNameAlpha));
-            else {
-                f32 scale = 0.6f * ShopLockedScale;
-                SmartTextEx(TTab[tLOCKED], 0.0f, HUB_EPISODESUBTITLEY, 1.0f, scale, scale, scale, 0, 255, 0, 0, 1.7f, 1,
-                            NULL, 0, static_cast<i32>(128.0f * ShopNameAlpha));
-            }
-        }
-        i32 price;
-        switch (items[ids[3]].type) {
-            case 0:
-                price = items[HintShelfIds[3]].price;
-                break;
-            case 2:
-                price = items[ExtraShelfIds[3]].price;
-                break;
-            case 4:
-                price = items[BrickShelfIds[3]].price;
-                break;
-            case 5:
-                return;
-            case 1:
-                price = items[CharShelfIds[3]].price;
-                break;
-            default:
-                price = items[CharShelfIds[3]].price;
-                break;
-        }
-        if (subitemselected > 0) {
-            if (!buyable) {
-                ShopLockedScale = 1.5f;
-                GameAudio_PlaySfx(0x32, NULL, 0, 0);
-                subitemselected = 0;
-            } else if (Game.coins < price) {
-                CoinTotalScale = 1.5f;
-                PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
-                subitemselected = 0;
-            }
-        }
-        if (!(ShopNameAlpha > 0.0f))
-            return;
-        if (show_name) {
-            f32 y = HUB_EPISODETITLEY;
-            f32 scale = buyable ? 0.6f : 0.8f;
-            if (!buyable)
-                y = (y + HUB_EPISODESUBTITLEY) * 0.5f;
-            SmartTextEx(name, 0.0f, y, 1.0f, scale, scale, scale, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
-                        static_cast<i32>(128.0f * ShopNameAlpha));
-        }
-        if (buyable)
-            CoinTotal_Draw(price, HUB_EPISODESUBTITLEY, 1.2f, 0, ShopNameAlpha, 255, 191, 0);
-        if (subitemselected == 2) {
-            f32 pulse = 1.0f;
-            if (!TestForController()) {
-                f32 since_touch = GlobalTimer.time_elapsed - (LastTouchTime + 2.0f);
-                if (since_touch > 4.0f) {
-                    i32 angle = static_cast<i32>(NuFmod(since_touch, 4.0f) * 0.25f * 65536.0f);
-                    f32 value = NuTrigTable[(angle >> 1) & 0x7fff] - 0.8f;
-                    if (!(value < 0.0f))
-                        pulse = value + 1.0f;
-                }
-            }
-            f32 size = ICONSIZE * pulse;
-            DrawPanel3DObject(-0.3f, -0.3f, 1.0f, size, size, size, 0, 0, 0, &WORLD->lev_objs[165].special, 0,
-                              ShopNameAlpha);
-            DrawPanel3DObject(0.3f, -0.3f, 1.0f, size, size, size, 0, 0, 0, &WORLD->lev_objs[165].special, 0,
-                              ShopNameAlpha);
-            f32 text_size = pulse * 0.6f;
-            f32 alpha = static_cast<i32>(128.0f * ShopNameAlpha);
-            u8 text_alpha = static_cast<i32>(alpha);
-            Text3DEx("$", -0.3f, -0.3f, 1.0f, 1.3f * text_size, text_size, text_size, 0, 0, 255, 0, text_alpha);
-            Text3DEx("X", 0.3f, -0.31f, 1.0f, 1.3f * text_size, text_size, text_size, 0, 255, 0, 0, text_alpha);
-            MENU_s *menu = &GameMenu[GameMenuLevel];
-            menu->item_x[11] = -0.3f;
-            menu->item_y[11] = -0.3f;
-            menu->item_x[12] = 0.3f;
-            menu->item_y[12] = -0.3f;
-            menu->item_width[11] = size;
-            menu->item_column[11] = 0;
-            menu->item_row[11] = 2;
-            menu->item_column[12] = 1;
-            menu->item_width[12] = size;
-            menu->item_row[12] = 2;
-        }
-    }
-}
-
-static void Shop_DrawCharacter(shopitem_s *item, NUVEC *position, f32 scale_value, f32 ypush, u16 xrot, u16 yrot,
-                               u16 zrot) {
-    if (!NuSpecialExistsFn(&iconback))
-        return;
-
-    i32 top_shelf_character = 0;
-    if (item == &TopShelf[1]) {
-        top_shelf_character = 1;
-        item = &CharItems[static_cast<i32>(NuFmod(GameTimer.time_elapsed, static_cast<f32>(SHOPCHARCOUNT) * 0.2f) /
-                                           0.2f)];
-    }
-
-    const i32 character_id = static_cast<u16>(item->item_id);
-    i32 unavailable = 0;
-    if (!CollectIDUnlocked(character_id) || item->unlocked != 1)
-        unavailable = 1;
-    f32 alpha = 1.0f;
-    if (!CollectIDUnlocked(character_id))
-        alpha = 0.5f;
-
-    NUVEC scale;
-    scale.x = scale.y = scale.z = scale_value;
-    NUMTXVU0 matrix;
-    NuMtxSetScale(&matrix.mtx, &scale);
-    NuMtxRotateXInline(&matrix.mtx, xrot);
-    NuMtxRotateYInline(&matrix.mtx, yrot);
-    NuMtxRotateZInline(&matrix.mtx, zrot);
-    NuMtxTranslate(&matrix.mtx, position);
-    matrix.mtx.m31 += ypush;
-
-    NuSpecialDrawAtAlpha(&iconback, &matrix.mtx, top_shelf_character ? 1.0f : alpha);
-
-    i32 icon_object_id = CDataList[character_id].field20_0x42;
-    if (icon_object_id != -1) {
-        if (unavailable != 0)
-            ++icon_object_id;
-        WORLDINFO_s *world = WORLD;
-        LEVEL_OBJECT_RUNTIME_s *icon = &world->lev_objs[icon_object_id];
-        if (icon->active != 0) {
-            NuSpecialDrawAtAlpha(&icon->special, &matrix.mtx, alpha);
-        }
     }
 }
 
@@ -1593,6 +963,632 @@ void SelectSubItem() {
             case 1:
                 ShopNameAlpha = 0.0f;
                 break;
+        }
+    }
+}
+
+i32 ItemMenu(MENU_s *menu) {
+    static i32 itemchanged;
+    static i32 movesfxlock;
+    static i32 SubMenu;
+    SHOPINPUT input;
+    const i32 entry_picked = picked;
+    Shop_GetInput(&input);
+
+    if (slidetimer >= 0.0f) {
+        slidetimer -= FRAMETIME;
+        ShopNameAlpha = 0.0f;
+    }
+    if (ExitMenu)
+        ShopNameAlpha = 0.0f;
+
+    i32 candidate = entry_picked;
+    i32 selection = -1;
+    i32 cancel = 0;
+    if (menu->confirm_pressed != 0 && menu->selected_row == 0) {
+        const i32 column = static_cast<i32>(menu->selected_column) + 1;
+        if (column == picked)
+            input.value[8] = 1;
+        else
+            candidate = column;
+    }
+
+    itemchanged = 0;
+    Hint_CancelCurrent();
+    hintdrawwait = 0.2f;
+
+    if (slidetimer < 0.0f) {
+        movesfxlock = 0;
+
+        if (input.value[0] != 0 && picked > 1) {
+            candidate = picked - 1;
+            if (candidate == 4 && SHOPGOLDBRICKS == 0)
+                candidate = picked - 2;
+            if (candidate == 3)
+                candidate = 2;
+        } else if (input.value[1] != 0 && picked <= 3) {
+            candidate = picked + 1;
+            if (candidate == 3)
+                candidate = picked + 2;
+            if (candidate == 4 && SHOPGOLDBRICKS == 0)
+                candidate = picked;
+        } else if (input.value[8] != 0) {
+            if (picked == 0) {
+                picked = 1;
+                candidate = entry_picked;
+            } else if (picked == 5) {
+                picked = SHOPGOLDBRICKS != 0 ? 4 : 3;
+                candidate = entry_picked;
+            } else
+                selection = picked;
+        } else if (input.value[9] != 0) {
+            cancel = 1;
+        }
+    }
+
+    if (candidate != entry_picked) {
+        SubMenu = 0;
+        lastitem = picked;
+        picked = candidate;
+        if (picked < 1)
+            picked = 1;
+        else if (picked > 5)
+            picked = 5;
+
+        slidetimer = 0.125f;
+        if (movesfxlock == 0) {
+            movesfxlock = 1;
+            GameAudio_PlaySfx(0x2f, reinterpret_cast<nuvec_s *>(SubShelfPos) + 5, 0, 0);
+        }
+        ShopNameAlpha = 0.0f;
+        GameCam_Blend(GameCam, 0.3f, 0.0f, 1);
+    }
+
+    if (selection != -1) {
+        if (selection != picked) {
+            picked = selection;
+            if (!movesfxlock) {
+                movesfxlock = 1;
+                GameAudio_PlaySfx(0x2f, &SubShelfPos[5], 0, 0);
+            }
+            ShopNameAlpha = 0.0f;
+        }
+        slidetimer = 0.125f;
+        lastitem = picked;
+        picked = -1;
+        SubMenu = 1;
+        GameAudio_PlaySfx(0x30, NULL, 0, 0);
+        GameCam_Blend(GameCam, 0.6f, 0.0f, 1);
+        ShopNameAlpha = 0.0f;
+    }
+    if (cancel) {
+        ExitMenu = 1;
+        slidetimer = 0.125f;
+        lastitem = picked;
+        picked = -1;
+        SubMenu = 0;
+        GameAudio_PlaySfx(0x31, NULL, 0, 0);
+    }
+
+    if (!(slidetimer >= 0.0f))
+        enteredshop = 0;
+    else if ((lastitem != picked || enteredshop) && !SubMenu) {
+        const f32 reverse_phase = slidetimer * 8.0f;
+        f32 old_factor = 1.0f - ShopSinePhase(1.0f - reverse_phase);
+        f32 forward_factor = 1.0f - ShopSinePhase(reverse_phase);
+
+        if (lastitem != -1) {
+            old_factor = NuFmax(0.0f, NuFmin(old_factor, 1.0f));
+            topscale[lastitem] = TopBigScale[lastitem] + (TopShelfScale[lastitem] - TopBigScale[lastitem]) * old_factor;
+            forward_factor = NuFmax(0.0f, NuFmin(forward_factor, 1.0f));
+            toppush[lastitem] = TopBigPush[lastitem] + (TopShelfPush[lastitem] - TopBigPush[lastitem]) * forward_factor;
+        }
+
+        if (picked != -1 && lastitem != -1) {
+            old_factor = NuFmax(0.0f, NuFmin(old_factor, 1.0f));
+            topscale[picked] = TopShelfScale[picked] + (TopBigScale[picked] - TopShelfScale[picked]) * old_factor;
+            forward_factor = NuFmax(0.0f, NuFmin(forward_factor, 1.0f));
+            toppush[picked] = TopShelfPush[picked] + (TopBigPush[picked] - TopShelfPush[picked]) * forward_factor;
+        }
+    }
+
+    if (SubMenu != 0 && slidetimer <= 0.0f) {
+        picked = lastitem;
+        SubMenu = 0;
+        if (TopShelf[lastitem].type == 3) {
+            lastitem = -1;
+            easesubin = 1;
+            inoutscale = 0.0f;
+            cheatname = 0;
+            slidetimer = 0.125f;
+            shopmenu = 11;
+            col = 0;
+
+            ++currentmenulevel;
+            menuparent[currentmenulevel] = menuptr;
+            menuptr = CodeMenu;
+            memcpy(usercode, "AAAAAA", 6);
+
+            ++currentdrawlevel;
+            drawparent[currentdrawlevel] = drawpanelptr;
+            drawpanelptr = DrawCodeMenu;
+            drawptr = DrawCodeMenu3D;
+        } else {
+            easesubin = 1;
+            ++currentmenulevel;
+            inoutscale = 0.0f;
+            menuparent[currentmenulevel] = menuptr;
+            menuptr = SubItemMenu;
+
+            ++currentdrawlevel;
+            slidetimer = 0.125f;
+            drawparent[currentdrawlevel] = drawpanelptr;
+            drawpanelptr = DrawSubItemMenu2D;
+            drawptr = DrawSubItemMenu3D;
+        }
+    }
+    if (ExitMenu && slidetimer < 0.0f) {
+        menuptr = nullptr;
+        return 5;
+    }
+    return 7;
+}
+
+void DrawItemMenu2D() {
+    if (0.0f < ShopNameAlpha) {
+        i16 text_id;
+        if (picked == 0) {
+            text_id = tHINTS;
+        } else if (picked == 1) {
+            text_id = tCHARACTERS;
+        } else if (picked == 2) {
+            text_id = tEXTRAS;
+        } else if (picked == 4) {
+            text_id = tGOLDBRICKS;
+        } else if (picked == 5) {
+            text_id = tSTORYCLIPS;
+        } else {
+            text_id = tENTERCODE;
+        }
+
+        const i32 alpha = static_cast<i32>(ShopNameAlpha * 128.0f);
+        const f32 y = (HUB_EPISODETITLEY + HUB_EPISODESUBTITLEY) * 0.5f;
+        SmartTextEx(TTab[text_id], 0.0f, y, 1.0f, 0.8f, 0.8f, 0.8f, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
+                    static_cast<u32>(alpha));
+    }
+}
+
+void DrawCodeMenu() {
+    if (cheattimer > 0.0f) {
+        if (cheatname && cheattimer < 3.1499998569488525f && NuFmod(cheattimer, 0.35f) < 0.175f) {
+            SmartTextEx(cheatname, 0.0f, (HUB_EPISODETITLEY + HUB_EPISODESUBTITLEY) * 0.5f, 1.0f, 0.8f, 0.8f, 0.8f, 0,
+                        0, 255, 0, 1.7f, 1, NULL, 0, 128);
+        }
+        cheattimer -= FRAMETIME;
+    }
+}
+
+i32 CodeMenu(MENU_s *) {
+    static f32 timer;
+    static i32 itemchanged;
+    static i32 movesfxlock;
+    i32 left = 0, right = 0, up = 0, down = 0, confirm = 0, cancel = 0;
+    SHOPINPUT input;
+    Shop_GetInput(&input);
+    if (slidetimer >= 0.0f)
+        slidetimer -= FRAMETIME;
+    if (timer >= 0.0f)
+        timer -= FRAMETIME;
+    itemchanged = 0;
+    if (easesubin) {
+        f32 factor = 1.0f - ShopSinePhase(1.0f - 8.0f * slidetimer);
+        if (easesubin == 1)
+            inoutscale = 0.0f + NuFmax(0.0f, NuFmin(factor, 1.0f));
+        else if (easesubin == -1)
+            inoutscale = 1.0f - NuFmax(0.0f, NuFmin(factor, 1.0f));
+    }
+    if (slidetimer <= 0.0f) {
+        easesubin = 0;
+        codevalid = 0;
+        if (input.left_held)
+            left = 1;
+        else if (input.right_held)
+            right = 1;
+        else if (input.down_held) {
+            if (timer <= 0.0f)
+                down = 1;
+            else if (input.down_pressed)
+                down = 1;
+        } else if (input.up_held) {
+            if (timer <= 0.0f)
+                up = 1;
+            else if (input.up_pressed)
+                up = 1;
+        }
+        if (input.confirm)
+            confirm = 1;
+        else if (input.cancel)
+            cancel = 1;
+        if (down) {
+            timer = 0.125f;
+            movesfxlock = 1;
+            const i32 next = codechar - 1;
+            codechar = next < 0 ? 35 : next;
+            usercode[col] = codechars[codechar];
+            GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
+        }
+        if (up) {
+            timer = 0.125f;
+            movesfxlock = 1;
+            const i32 next = codechar + 1;
+            codevalid = 0;
+            codechar = next < 36 ? next : 0;
+            usercode[col] = codechars[codechar];
+            GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
+        }
+        if (left) {
+            lastitem = col;
+            --col;
+            if (col < 0)
+                col = 0;
+            codevalid = 0;
+            if (!usercode[col])
+                codechar = 0;
+            else
+                for (i32 i = 0; i < 36; ++i) {
+                    if (usercode[col] == codechars[i]) {
+                        codechar = i;
+                        break;
+                    }
+                }
+            if (lastitem != col) {
+                slidetimer = 0.125f;
+                if (!movesfxlock) {
+                    movesfxlock = 1;
+                    GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
+                }
+            }
+        }
+        if (right) {
+            lastitem = col;
+            ++col;
+            if (col > 5)
+                col = 5;
+            codevalid = 0;
+            if (!usercode[col])
+                codechar = 0;
+            else
+                for (i32 i = 0; i < 36; ++i) {
+                    if (usercode[col] == codechars[i]) {
+                        codechar = i;
+                        break;
+                    }
+                }
+            if (lastitem != col) {
+                slidetimer = 0.125f;
+                if (!movesfxlock) {
+                    movesfxlock = 1;
+                    GameAudio_PlaySfx(0x2f, &CodePos[2], 0, 0);
+                }
+            }
+        }
+        if (cancel) {
+            slidetimer = 0.125f;
+            easesubin = -1;
+            codevalid = 0;
+            ExitMenu = 1;
+            codechar = 0;
+            GameAudio_PlaySfx(0x31, NULL, 0, 0);
+        }
+        if (confirm) {
+            char code[7];
+            code[6] = 0;
+            usercode[col] = codechars[codechar];
+            for (i32 i = 0; i < 6; ++i)
+                code[i] = usercode[i];
+            u32 crc = CRC_ProcessStringIgnoreCase(code);
+            i32 i;
+            for (i = 0; i < 144; ++i)
+                if (codelist[i] && codelist[i] == crc)
+                    break;
+            if (i == 144) {
+                PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
+                cheatname = NULL;
+            } else {
+                codevalid = 1;
+                if (i < charcheatix) {
+                    if (Game_CharacterSave &&
+                        !(Game_CharacterSave[static_cast<u16>(CharItems[i].item_id)] & SAVE_CHARACTER_UNLOCKED)) {
+                        Game_CharacterSave[static_cast<u16>(CharItems[i].item_id)] |= SAVE_CHARACTER_UNLOCKED;
+                        AddToCompletionPoints(POINTS_PER_CHARACTER);
+                        PlaySfx("Shop_BuyCheat", &SubShelfPos[3]);
+                    } else
+                        PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
+                    cheatname = TTab[CDataList[static_cast<u16>(CharItems[i].item_id)].name_id];
+                } else if (i < extracheatix) {
+                    i -= charcheatix;
+                    if (!(Game.extra_purchased_bits[i / 32] & (1U << (i & 31)))) {
+                        Game.extra_purchased_bits[i / 32] |= 1U << (i & 31);
+                        ExtraItems[i].unlocked = SAVE_ON;
+                        AddToCompletionPoints(POINTS_PER_CHEAT);
+                        i8 area = static_cast<i8>(Cheat[i].area);
+                        if (area != -1 && !Game.area_save[area].red_brick_collected) {
+                            Game.area_save[area].red_brick_collected = SAVE_COMPLETE;
+                            AddToCompletionPoints(POINTS_PER_REDBRICK);
+                        }
+                        Game.extra_unlocked_bits[i / 32] |= static_cast<u32>(1ULL << (i % 32));
+                        PlaySfx("Shop_BuyCheat", &SubShelfPos[3]);
+                    } else
+                        PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
+                    cheatname = TTab[Cheat[i].text_id ? *Cheat[i].text_id : tUNKNOWN];
+                }
+                pickedbing = 0.35f;
+                cheattimer = 3.1499998569488525f;
+            }
+        }
+    } else
+        movesfxlock = 0;
+
+    if (slidetimer >= 0.0f) {
+        f32 factor = 1.0f - ShopSinePhase(1.0f - 8.0f * slidetimer);
+        if (lastitem != -1) {
+            if (easesubin == 1) {
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
+                codemenuscale[lastitem] =
+                    codeshelfscale[lastitem] + (codebigscale[lastitem] - codeshelfscale[lastitem]) * factor;
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
+                subpush[2] = SubNormCharPush + (SubBigCharPush - SubNormCharPush) * factor;
+            } else if (easesubin == -1) {
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
+                codemenuscale[lastitem] =
+                    codebigscale[lastitem] + (codeshelfscale[lastitem] - codebigscale[lastitem]) * factor;
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
+                subpush[2] = SubBigCharPush + (SubNormCharPush - SubBigCharPush) * factor;
+            } else {
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
+                codemenuscale[lastitem] =
+                    codebigscale[lastitem] + (codeshelfscale[lastitem] - codebigscale[lastitem]) * factor;
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
+                subpush[2] = SubBigCharPush + (SubNormCharPush - SubBigCharPush) * factor;
+            }
+        }
+        if (col != -1) {
+            if (easesubin == 1) {
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
+                codemenuscale[col] = codeshelfscale[col] + (codebigscale[col] - codeshelfscale[col]) * factor;
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
+                subpush[1] = SubNormCharPush + (SubBigCharPush - SubNormCharPush) * factor;
+            } else if (easesubin == -1) {
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
+                codemenuscale[col] = codebigscale[col] + (codeshelfscale[col] - codebigscale[col]) * factor;
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
+                subpush[1] = SubBigCharPush + (SubNormCharPush - SubBigCharPush) * factor;
+            } else {
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
+                codemenuscale[col] = codeshelfscale[col] + (codebigscale[col] - codeshelfscale[col]) * factor;
+                factor = NuFmax(0.0f, NuFmin(factor, 1.0f));
+                subpush[1] = SubNormCharPush + (SubBigCharPush - SubNormCharPush) * factor;
+            }
+        }
+    } else
+        lastitem = -1;
+    if (ExitMenu && slidetimer < 0.0f) {
+        ExitMenu = 0;
+        ShopNameAlpha = 0.0f;
+        easesubin = -1;
+        lastitem = -1;
+        subpush[1] = 0.05f;
+        slidetimer = 0.125f;
+        GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
+        return 6;
+    }
+    return 7;
+}
+
+void DrawSubItemMenu2D() {
+    shopitem_s *items;
+    i32 *ids;
+    if (picked == 0) {
+        items = HintItems;
+        ids = HintShelfIds;
+    } else if (picked == 1) {
+        items = CharItems;
+        ids = CharShelfIds;
+    } else if (picked == 2) {
+        items = ExtraItems;
+        ids = ExtraShelfIds;
+    } else if (picked == 4) {
+        items = BrickItems;
+        ids = BrickShelfIds;
+    } else if (picked == 5) {
+        items = CutItems;
+        ids = CutShelfIds;
+    } else {
+        return;
+    }
+    if (items) {
+        char title[128], subtitle[128];
+        char *name = items[ids[3]].name;
+        i32 buyable = 0;
+        i32 show_name = 0;
+        if (items[ids[3]].type == 1) {
+            if (items[ids[3]].unlocked == 1)
+                show_name = 1;
+            else if (CollectIDUnlocked(static_cast<u16>(items[ids[3]].item_id)))
+                buyable = show_name = 1;
+            else {
+                f32 scale = 0.7f * ShopLockedScale;
+                SmartTextEx(TTab[tLOCKED], 0.0f, (HUB_EPISODETITLEY + HUB_EPISODESUBTITLEY) * 0.5f, 1.0f, scale, scale,
+                            scale, 0, 255, 0, 0, 1.7f, 1, NULL, 0, static_cast<i32>(128.0f * ShopNameAlpha));
+            }
+        } else if (items[ids[3]].type == 0) {
+            buyable = items[ids[3]].unlocked != 1 && items[ids[3]].price != 0;
+        } else if (items[ids[3]].type == 2) {
+            const i32 id = static_cast<u16>(items[ids[3]].item_id);
+            NuStrCpy(subtitle, TTab[Cheat[id].text_id ? *Cheat[id].text_id : tUNKNOWN]);
+            name = subtitle;
+            if (items[ids[3]].unlocked == 1)
+                show_name = 1;
+            else if (id <= 7 || static_cast<i8>(Cheat[id].area) == -1 ||
+                     Game.area_save[static_cast<i8>(Cheat[id].area)].red_brick_collected)
+                buyable = show_name = 1;
+            else {
+                sprintf(title, "%s %i", TTab[tPOWERBRICK], id - 7);
+                f32 scale = 0.6f * ShopLockedScale;
+                SmartTextEx(title, 0.0f, HUB_EPISODETITLEY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
+                            static_cast<i32>(128.0f * ShopNameAlpha));
+                SmartTextEx(TTab[tLOCKED], 0.0f, HUB_EPISODESUBTITLEY, 1.0f, scale, scale, scale, 0, 255, 0, 0, 1.7f, 1,
+                            NULL, 0, static_cast<i32>(128.0f * ShopNameAlpha));
+            }
+        } else if (items[ids[3]].type == 4) {
+            const i32 id = static_cast<u16>(items[ids[3]].item_id);
+            sprintf(title, "%s %i", TTab[tGOLDBRICK], id + 1);
+            name = title;
+            if (items[ids[3]].unlocked == 1)
+                show_name = 1;
+            else if (!(static_cast<f32>(id * 3600) > Game.gameplay_seconds))
+                buyable = show_name = 1;
+            else {
+                SmartTextEx(title, 0.0f, HUB_EPISODETITLEY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
+                            static_cast<i32>(128.0f * ShopNameAlpha));
+                f32 scale = 0.6f * ShopLockedScale;
+                SmartTextEx(TTab[tLOCKED], 0.0f, HUB_EPISODESUBTITLEY, 1.0f, scale, scale, scale, 0, 255, 0, 0, 1.7f, 1,
+                            NULL, 0, static_cast<i32>(128.0f * ShopNameAlpha));
+            }
+        } else if (items[ids[3]].type == 5) {
+            const i32 id = static_cast<u16>(items[ids[3]].item_id);
+            i32 available = CutScenePlayer_CanStart(id);
+            CutScenePlayer_GetText(id, title, subtitle, available);
+            SmartTextEx(title, 0.0f, HUB_EPISODETITLEY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
+                        static_cast<i32>(128.0f * ShopNameAlpha));
+            if (available && shopcutsceneplayer)
+                SmartTextEx(subtitle, 0.0f, HUB_EPISODESUBTITLEY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 191, 0, 1.7f, 1, NULL,
+                            0, static_cast<i32>(128.0f * ShopNameAlpha));
+            else {
+                f32 scale = 0.6f * ShopLockedScale;
+                SmartTextEx(TTab[tLOCKED], 0.0f, HUB_EPISODESUBTITLEY, 1.0f, scale, scale, scale, 0, 255, 0, 0, 1.7f, 1,
+                            NULL, 0, static_cast<i32>(128.0f * ShopNameAlpha));
+            }
+        }
+        i32 price;
+        switch (items[ids[3]].type) {
+            case 0:
+                price = items[HintShelfIds[3]].price;
+                break;
+            case 2:
+                price = items[ExtraShelfIds[3]].price;
+                break;
+            case 4:
+                price = items[BrickShelfIds[3]].price;
+                break;
+            case 5:
+                return;
+            case 1:
+                price = items[CharShelfIds[3]].price;
+                break;
+            default:
+                price = items[CharShelfIds[3]].price;
+                break;
+        }
+        if (subitemselected > 0) {
+            if (!buyable) {
+                ShopLockedScale = 1.5f;
+                GameAudio_PlaySfx(0x32, NULL, 0, 0);
+                subitemselected = 0;
+            } else if (Game.coins < price) {
+                CoinTotalScale = 1.5f;
+                PlaySfx("Shop_NotEnufMuny", &SubShelfPos[3]);
+                subitemselected = 0;
+            }
+        }
+        if (!(ShopNameAlpha > 0.0f))
+            return;
+        if (show_name) {
+            f32 y = HUB_EPISODETITLEY;
+            f32 scale = buyable ? 0.6f : 0.8f;
+            if (!buyable)
+                y = (y + HUB_EPISODESUBTITLEY) * 0.5f;
+            SmartTextEx(name, 0.0f, y, 1.0f, scale, scale, scale, 0, 255, 255, 255, 1.7f, 1, NULL, 0,
+                        static_cast<i32>(128.0f * ShopNameAlpha));
+        }
+        if (buyable)
+            CoinTotal_Draw(price, HUB_EPISODESUBTITLEY, 1.2f, 0, ShopNameAlpha, 255, 191, 0);
+        if (subitemselected == 2) {
+            f32 pulse = 1.0f;
+            if (!TestForController()) {
+                f32 since_touch = GlobalTimer.time_elapsed - (LastTouchTime + 2.0f);
+                if (since_touch > 4.0f) {
+                    i32 angle = static_cast<i32>(NuFmod(since_touch, 4.0f) * 0.25f * 65536.0f);
+                    f32 value = NuTrigTable[(angle >> 1) & 0x7fff] - 0.8f;
+                    if (!(value < 0.0f))
+                        pulse = value + 1.0f;
+                }
+            }
+            f32 size = ICONSIZE * pulse;
+            DrawPanel3DObject(-0.3f, -0.3f, 1.0f, size, size, size, 0, 0, 0, &WORLD->lev_objs[165].special, 0,
+                              ShopNameAlpha);
+            DrawPanel3DObject(0.3f, -0.3f, 1.0f, size, size, size, 0, 0, 0, &WORLD->lev_objs[165].special, 0,
+                              ShopNameAlpha);
+            f32 text_size = pulse * 0.6f;
+            f32 alpha = static_cast<i32>(128.0f * ShopNameAlpha);
+            u8 text_alpha = static_cast<i32>(alpha);
+            Text3DEx("$", -0.3f, -0.3f, 1.0f, 1.3f * text_size, text_size, text_size, 0, 0, 255, 0, text_alpha);
+            Text3DEx("X", 0.3f, -0.31f, 1.0f, 1.3f * text_size, text_size, text_size, 0, 255, 0, 0, text_alpha);
+            MENU_s *menu = &GameMenu[GameMenuLevel];
+            menu->item_x[11] = -0.3f;
+            menu->item_y[11] = -0.3f;
+            menu->item_x[12] = 0.3f;
+            menu->item_y[12] = -0.3f;
+            menu->item_width[11] = size;
+            menu->item_column[11] = 0;
+            menu->item_row[11] = 2;
+            menu->item_column[12] = 1;
+            menu->item_width[12] = size;
+            menu->item_row[12] = 2;
+        }
+    }
+}
+
+static void Shop_DrawCharacter(shopitem_s *item, NUVEC *position, f32 scale_value, f32 ypush, u16 xrot, u16 yrot,
+                               u16 zrot) {
+    if (!NuSpecialExistsFn(&iconback))
+        return;
+
+    i32 top_shelf_character = 0;
+    if (item == &TopShelf[1]) {
+        top_shelf_character = 1;
+        item = &CharItems[static_cast<i32>(NuFmod(GameTimer.time_elapsed, static_cast<f32>(SHOPCHARCOUNT) * 0.2f) /
+                                           0.2f)];
+    }
+
+    const i32 character_id = static_cast<u16>(item->item_id);
+    i32 unavailable = 0;
+    if (!CollectIDUnlocked(character_id) || item->unlocked != 1)
+        unavailable = 1;
+    f32 alpha = 1.0f;
+    if (!CollectIDUnlocked(character_id))
+        alpha = 0.5f;
+
+    NUVEC scale;
+    scale.x = scale.y = scale.z = scale_value;
+    NUMTXVU0 matrix;
+    NuMtxSetScale(&matrix.mtx, &scale);
+    NuMtxRotateXInline(&matrix.mtx, xrot);
+    NuMtxRotateYInline(&matrix.mtx, yrot);
+    NuMtxRotateZInline(&matrix.mtx, zrot);
+    NuMtxTranslate(&matrix.mtx, position);
+    matrix.mtx.m31 += ypush;
+
+    NuSpecialDrawAtAlpha(&iconback, &matrix.mtx, top_shelf_character ? 1.0f : alpha);
+
+    i32 icon_object_id = CDataList[character_id].field20_0x42;
+    if (icon_object_id != -1) {
+        if (unavailable != 0)
+            ++icon_object_id;
+        WORLDINFO_s *world = WORLD;
+        LEVEL_OBJECT_RUNTIME_s *icon = &world->lev_objs[icon_object_id];
+        if (icon->active != 0) {
+            NuSpecialDrawAtAlpha(&icon->special, &matrix.mtx, alpha);
         }
     }
 }
