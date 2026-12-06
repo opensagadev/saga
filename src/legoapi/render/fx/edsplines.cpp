@@ -293,7 +293,7 @@ void GameAntiNodeData_Read(GAMEANTINODEDATA_s *data) {
     data->max_y = EdFileReadFloat();
     data->extent_x = EdFileReadFloat();
     data->extent_z = EdFileReadFloat();
-    data->flags = EdFileReadShort();
+    data->yrot = EdFileReadShort();
     data->use_largest_extent = static_cast<u8>(EdFileReadChar());
     data->mode = static_cast<u8>(EdFileReadChar());
 }

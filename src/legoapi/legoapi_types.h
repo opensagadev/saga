@@ -1263,7 +1263,7 @@ struct GAMEANTINODEDATA_s {
     f32 max_y;
     f32 extent_x;
     f32 extent_z;
-    i16 flags;
+    u16 yrot;
     u8 use_largest_extent;
     u8 mode;
 };
