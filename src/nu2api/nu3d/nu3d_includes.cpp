@@ -10185,11 +10185,12 @@ nutexanimprog_s *NuTexAnimProgParseFile(i32 file, VARIPTR *buffer, VARIPTR, i32)
     while (NuFParGetLine(parser) != 0) {
         i32 length = NuFParGetWord(parser);
         if (length != 0) {
-            if (NuFParInterpretWord(parser) == 0 && parser->word_buf[0] != '\0' &&
-                parser->word_buf[length - 1] == ':') {
-                parser->word_buf[length - 1] = '\0';
-                i32 label = NuTexAnimLabelIndex(parser->word_buf, labtab, &labtabcnt);
-                nta_labels[label] = parprog->instruction_count;
+            if (NuFParInterpretWord(parser) == 0) {
+                if (parser->word_buf[0] != '\0' && parser->word_buf[length - 1] == ':') {
+                    parser->word_buf[length - 1] = '\0';
+                    i32 label = NuTexAnimLabelIndex(parser->word_buf, labtab, &labtabcnt);
+                    nta_labels[label] = parprog->instruction_count;
+                }
             }
         }
     }
