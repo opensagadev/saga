@@ -610,36 +610,42 @@ NuSoundMemoryBuffer *NuSoundMemoryManager::Alloc(u32 size) {
 
     pthread_mutex_lock(&this->mutex);
 
+    if (alloc_size > this->GetFree()) {
+        pthread_mutex_unlock(&this->mutex);
+        return NULL;
+    }
+
     NuSoundMemoryBuffer *best = NULL;
-    if (alloc_size <= this->GetFree()) {
-        for (NuSoundMemoryBuffer *buf = this->free_list_head; buf != NULL;) {
-            if (!buf->IsAlloced()) {
-                u32 buf_size = buf->GetSize();
-                if (buf_size >= alloc_size) {
-                    if (best == NULL || best->GetSize() > buf->GetSize()) {
-                        if (buf->GetSize() == alloc_size) {
-                            best = buf;
-                            break;
-                        }
+    for (NuSoundMemoryBuffer *buf = this->free_list_head; buf != NULL;) {
+        if (!buf->IsAlloced()) {
+            u32 buf_size = buf->GetSize();
+            if (buf_size >= alloc_size) {
+                if (best == NULL || best->GetSize() > buf->GetSize()) {
+                    if (buf->GetSize() == alloc_size) {
                         best = buf;
+                        break;
                     }
+                    best = buf;
                 }
             }
-            buf = buf->GetNext();
         }
-
-        if ((this->flags & 2) != 0 && best == NULL) {
-            best = this->Defragment(alloc_size);
-        }
-
-        if (best != NULL) {
-            if (alloc_size < best->GetSize()) {
-                best = this->SplitFreeBuffer(best, alloc_size, NULL);
-            }
-            best->SetAlloced(true);
-            this->free_bytes = this->free_bytes - alloc_size;
-        }
+        buf = buf->GetNext();
     }
+
+    if ((this->flags & 2) != 0 && best == NULL) {
+        best = this->Defragment(alloc_size);
+    }
+
+    if (best == NULL) {
+        pthread_mutex_unlock(&this->mutex);
+        return NULL;
+    }
+
+    if (alloc_size < best->GetSize()) {
+        best = this->SplitFreeBuffer(best, alloc_size, NULL);
+    }
+    best->SetAlloced(true);
+    this->free_bytes = this->free_bytes - alloc_size;
 
     pthread_mutex_unlock(&this->mutex);
     return best;
