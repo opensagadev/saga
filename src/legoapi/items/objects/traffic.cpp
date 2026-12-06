@@ -185,14 +185,13 @@ void TrafficAnimSys_Configure(WORLDINFO_s *world, char *config) {
     NuFParPopCom(parser);
     NuFParDestroy(parser);
 
-    TRAFFICANIMSYS_s *system = world->trafficanim_sys;
-    if (system->animation_count == 0) {
+    if (parse_trafficanimsys->animation_count == 0) {
         world->giz_buffer = old_buffer;
         world->unknown_0108 = old_buffer_end;
         world->trafficanim_sys = NULL;
     } else {
-        for (i32 animation_index = 0; animation_index < system->animation_count; ++animation_index) {
-            TRAFFICANIM_s *animation = &system->animations[animation_index];
+        for (i32 animation_index = 0; animation_index < parse_trafficanimsys->animation_count; ++animation_index) {
+            TRAFFICANIM_s *animation = &parse_trafficanimsys->animations[animation_index];
             if (animation->animation == NULL) {
                 continue;
             }
