@@ -518,7 +518,7 @@ void SpawnCreatureFromCrate(GameObject_s *object, f32 height, f32 delay) {
     }
     part->crate_spawn_delay = delay;
     object->ai.reset_mode = 3;
-    object->apiobj.field_0x1f8 &= ~0x1000;
+    object->apiobj.character = 0;
 }
 
 void ManageGameObjects() {
