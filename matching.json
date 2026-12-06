@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.09121,
+    "fuzzy_match_percent": 88.09296,
     "total_code": "4722419",
-    "matched_code": "856889",
-    "matched_code_percent": 18.145128,
+    "matched_code": "858775",
+    "matched_code_percent": 18.185066,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 7975,
-    "matched_functions_percent": 59.254032,
+    "matched_functions": 7974,
+    "matched_functions_percent": 59.2466,
     "total_units": 1
   },
   "text": {
@@ -25087,7 +25087,7 @@
           "address": 5597616,
           "offset": 4707648,
           "size": 578,
-          "match_percent": 49.2449
+          "match_percent": 49.238094
         },
         {
           "name": "_ZN13EdManipulator7ProcessER14EdInputContextR15ClassObjectList",
@@ -49992,7 +49992,7 @@
           "address": 4415904,
           "offset": 3525936,
           "size": 2100,
-          "match_percent": 80.62698
+          "match_percent": 84.599205
         },
         {
           "name": "_Z23NuGCutLocatorIsVisble_3P15NUGCUTLOCATOR_sfPfS1_",
@@ -87187,7 +87187,7 @@
           "address": 2779744,
           "offset": 1889776,
           "size": 247,
-          "match_percent": 99.98077
+          "match_percent": 100.0
         },
         {
           "name": "_ZNK14NuRenderDevice14IsContextValidEv",
@@ -89786,7 +89786,7 @@
           "address": 2757142,
           "offset": 1867174,
           "size": 736,
-          "match_percent": 100.0
+          "match_percent": 99.97575
         },
         {
           "name": "NuRndrStateSetFogEnabled",
@@ -89818,7 +89818,7 @@
           "address": 2758141,
           "offset": 1868173,
           "size": 721,
-          "match_percent": 98.223305
+          "match_percent": 98.20388
         },
         {
           "name": "_Z24RndrStateBuildKonstStateP19nuglobalrndrstate_s",
@@ -89826,7 +89826,7 @@
           "address": 2758862,
           "offset": 1868894,
           "size": 229,
-          "match_percent": 100.0
+          "match_percent": 99.94805
         },
         {
           "name": "_Z29RndrStateBuildReflectionStateP19nuglobalrndrstate_s",
@@ -90334,7 +90334,7 @@
           "address": 2754177,
           "offset": 1864209,
           "size": 223,
-          "match_percent": 100.0
+          "match_percent": 99.94444
         },
         {
           "name": "_GLOBAL__sub_I_nuspecial_android.c",
@@ -91385,7 +91385,7 @@
           "address": 2814544,
           "offset": 1924576,
           "size": 2454,
-          "match_percent": 85.05351
+          "match_percent": 85.05518
         },
         {
           "name": "_ZN15NuPostFilterGen29GetSampleOffsets_GaussBlur5x5EiiP5VuVecf",
@@ -91833,7 +91833,7 @@
           "address": 2832464,
           "offset": 1942496,
           "size": 245,
-          "match_percent": 99.9661
+          "match_percent": 99.98305
         },
         {
           "name": "NuDynamicLightGetParameterf",
@@ -91841,7 +91841,7 @@
           "address": 2832720,
           "offset": 1942752,
           "size": 195,
-          "match_percent": 99.803276
+          "match_percent": 99.81967
         },
         {
           "name": "NuDynamicLightSetParameteri",
@@ -92025,7 +92025,7 @@
           "address": 2853008,
           "offset": 1963040,
           "size": 2734,
-          "match_percent": 87.64715
+          "match_percent": 87.650314
         },
         {
           "name": "_ZN14NuDynamicLight28computeShadowFrustrumCapsuleERK5VuVecPS1_RS0_S4_Rf",
@@ -92137,7 +92137,7 @@
           "address": 2861360,
           "offset": 1971392,
           "size": 1379,
-          "match_percent": 78.83143
+          "match_percent": 78.83428
         },
         {
           "name": "_Z25NuAnimGetAnimDataSizeANI3P17ani3_animheader_s",
@@ -93761,7 +93761,7 @@
           "address": 2930336,
           "offset": 2040368,
           "size": 264,
-          "match_percent": 91.11268
+          "match_percent": 91.12676
         },
         {
           "name": "NuTexAnimEnvDestroy",
@@ -93817,7 +93817,7 @@
           "address": 2932768,
           "offset": 2042800,
           "size": 2235,
-          "match_percent": 79.17341
+          "match_percent": 79.17726
         },
         {
           "name": "NuTexAnimSetSignals",
@@ -96521,7 +96521,7 @@
           "address": 3065168,
           "offset": 2175200,
           "size": 2201,
-          "match_percent": 82.44079
+          "match_percent": 82.44408
         },
         {
           "name": "NuDisplaySceneDebug",
@@ -97808,7 +97808,7 @@
           "address": 2767720,
           "offset": 1877752,
           "size": 343,
-          "match_percent": 99.931816
+          "match_percent": 100.0
         },
         {
           "name": "NuCameraRestoreState",
@@ -97816,7 +97816,7 @@
           "address": 2768063,
           "offset": 1878095,
           "size": 1674,
-          "match_percent": 99.994804
+          "match_percent": 100.0
         },
         {
           "name": "_Z22NuVecMtxTransformBlockP7nuvec_sS0_P7numtx_si",
@@ -97832,7 +97832,7 @@
           "address": 2770095,
           "offset": 1880127,
           "size": 1556,
-          "match_percent": 99.98529
+          "match_percent": 100.0
         },
         {
           "name": "NuCameraClipTestExtentsAxisAligned",
@@ -97840,7 +97840,7 @@
           "address": 2771651,
           "offset": 1881683,
           "size": 1637,
-          "match_percent": 99.871216
+          "match_percent": 99.89141
         },
         {
           "name": "_Z21NuIOSDLCameraCallbackPv",
@@ -121399,7 +121399,7 @@
       "address": 2754400,
       "offset": 1864432,
       "size": 373,
-      "match_percent": 100.0,
+      "match_percent": 99.7,
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
@@ -121493,7 +121493,7 @@
       "address": 2755348,
       "offset": 1865380,
       "size": 373,
-      "match_percent": 100.0,
+      "match_percent": 99.7,
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
@@ -121613,7 +121613,7 @@
       "address": 2761764,
       "offset": 1871796,
       "size": 373,
-      "match_percent": 100.0,
+      "match_percent": 99.7,
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
@@ -121813,7 +121813,7 @@
       "address": 2773492,
       "offset": 1883524,
       "size": 373,
-      "match_percent": 99.7,
+      "match_percent": 100.0,
       "candidate_units": [
         "gameframework/saveload.c.o",
         "gamelib/nuwind/nuwind.c.o",
