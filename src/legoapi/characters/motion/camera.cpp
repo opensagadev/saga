@@ -92,8 +92,9 @@ i32 movegamecamera_forcesock = -1;
 f32 testmovef = 0.005f;
 VIEWCAM_s ViewCam = {0, {1000000000.0f, 0.0f, 0.0f}, -8192, -29500, 2.66f, 0.0f, 120.0f, 200.0f, NULL};
 
-i32 MiniCutCam = 0;
+NUMTX CutCamMtx;
 i32 KEEPONSCREEN_SIDESONLY = 0;
+i32 MiniCutCam = 0;
 
 extern f32 HUB_MINIKITVIEWER_CAMDY;
 extern f32 PodCamDist;
@@ -107,8 +108,6 @@ NARROWSOCKEXCEPTION NarrowSockException_LSW[] = {
     {const_cast<char *>("deathstar2battle_c"), -1, 0, 30.0f, 999.0f},
     {NULL, 0, 0, 0.0f, 0.0f},
 };
-
-NUMTX CutCamMtx;
 
 void MoveGameCamera(GAMECAMERA_s *camera);
 
