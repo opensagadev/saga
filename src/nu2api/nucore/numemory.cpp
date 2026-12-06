@@ -23,8 +23,6 @@ const char *g_categoryNames[51] = {
     "RUNTIME",       "TTSHARED",
 };
 
-bool g_disallowGlobalNew = false;
-
 void NuMemory::MemErrorHandler::HandleError(NuMemoryManager *manager, NuMemoryManager::ErrorCode code,
                                             const char *msg) {
 }
