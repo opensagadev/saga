@@ -5247,7 +5247,9 @@ struct PART_s {
     u16 field_204;
     i8 force_player_mask;
     i8 field_207;
-    u8 field_208, field_209, field_20a;
+    u8 field_208;
+    i8 impact_terrain;
+    u8 field_20a;
     i8 field_20b;
     union {
         u32 field_20c;

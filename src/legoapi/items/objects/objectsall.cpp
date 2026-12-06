@@ -2330,7 +2330,7 @@ extern "C" {
         }
         f32 distance = NuVecMagSqr(&movement);
         if (!(distance >= 0.001f) || distance > 10000.0f) {
-            part->field_209 = -1;
+            part->impact_terrain = -1;
             return;
         }
         i32 hit;
@@ -2341,10 +2341,10 @@ extern "C" {
             cast_movement = movement;
             hit = PartRayCast(&part->position, &cast_movement, radius, 0);
             if (hit == 0) {
-                part->field_209 = -1;
+                part->impact_terrain = -1;
                 return;
             }
-            part->field_209 = NewRayCastGetImpactTerrainType();
+            part->impact_terrain = NewRayCastGetImpactTerrainType();
             if ((NewRayCastGetTOFI() > 0.0f || PartNorm.y > 0.5f) &&
                 ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4))
                 {
@@ -2361,10 +2361,10 @@ extern "C" {
         cast_movement = movement;
         hit = PartRayCast(&part->position, &cast_movement, part->radius, 0);
         if (hit == 0) {
-            part->field_209 = -1;
+            part->impact_terrain = -1;
             return;
         }
-        part->field_209 = NewRayCastGetImpactTerrainType();
+        part->impact_terrain = NewRayCastGetImpactTerrainType();
         if ((NewRayCastGetTOFI() > 0.0f || PartNorm.y > 0.5f) &&
             ((part->flags & 0x10000000) == 0 || NewRayCastHitWallSpline() != 4))
             {
@@ -2383,10 +2383,10 @@ extern "C" {
             part->radius_state = 2;
             cast_movement = movement;
             if (PartRayCast(&part->position, &cast_movement, radius, 0) == 0) {
-                part->field_209 = -1;
+                part->impact_terrain = -1;
                 return;
             }
-            part->field_209 = NewRayCastGetImpactTerrainType();
+            part->impact_terrain = NewRayCastGetImpactTerrainType();
             if ((part->flags & 0x10000000) != 0 && NewRayCastHitWallSpline() == 4)
                 return;
         }
