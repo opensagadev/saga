@@ -89,7 +89,6 @@ i32 g_mainThread;
 i32 g_contextLockDepth;
 i32 g_glContextMutex;
 i64 g_renderStartTime;
-i32 g_renderCallbackStartCount;
 
 void (*NuSoundAppTerminateCallback)(void) = NULL;
 
@@ -116,10 +115,6 @@ extern "C" {
     }
 #endif
 } // extern "C"
-
-i32 NuIOS_ShouldUseMSAA(void) {
-    return 0;
-}
 
 void NuIOS_InitRenderThread() {
     pthread_mutex_init(&g_wakeRenderMutex, nullptr);

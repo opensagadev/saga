@@ -13,6 +13,7 @@ with ":" is a label linked at that point.
 """
 
 ORIGINAL_LINK_ORDER = [
+    "nu2api/nuandroid/ios_view.cpp",
     "nu2api/nuandroid/ios_device.cpp",
     "nu2api/nuandroid/ios_flurry.cpp",
     "legoapi/core/input/Controllers.cpp",
