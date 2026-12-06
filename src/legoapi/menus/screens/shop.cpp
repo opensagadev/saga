@@ -635,10 +635,6 @@ void InitShop(WORLDINFO_s *world) {
         }
     }
 
-    const f32 shelf_scale[6] = {0.9f, 0.28f, 0.9f, 0.95f, 0.8f, 0.9f};
-    memcpy(TopShelfScale, shelf_scale, sizeof(TopShelfScale));
-    for (i32 i = 0; i < 6; ++i)
-        topscale[i] = TopShelfScale[i];
     pickscale = 0.4f;
     picked = oldpicked;
     subpicked = 0;
@@ -647,8 +643,12 @@ void InitShop(WORLDINFO_s *world) {
     scale2 = scalenorm;
     scale3 = scalepicked;
     scale4 = scalenorm;
+    const f32 shelf_scale[6] = {0.9f, 0.28f, 0.9f, 0.95f, 0.8f, 0.9f};
+    memcpy(TopShelfScale, shelf_scale, sizeof(TopShelfScale));
     const f32 big_scale[6] = {0.9f * 1.6f, 0.28f * 1.6f, 0.9f * 1.6f, 0.95f * 1.65f, 1.35f, 0.9f * 1.6f};
     memcpy(TopBigScale, big_scale, sizeof(TopBigScale));
+    for (i32 i = 0; i < 6; ++i)
+        topscale[i] = TopShelfScale[i];
     const f32 shelf_push[6] = {0.045f, 0.045f, 0.045f, 0.05f, 0.015f, 0.045f};
     const f32 current_push[6] = {0.0f, 0.0f, -0.005f, 0.0f, -0.01f, 0.0f};
     memcpy(TopShelfPush, shelf_push, sizeof(TopShelfPush));
@@ -663,7 +663,7 @@ void InitShop(WORLDINFO_s *world) {
     subpush[1] = SubBigCharPush;
     for (i32 i = 0; i < 6; ++i) {
         codebigscale[i] = 0.95f * 1.32f;
-        codeshelfscale[i] = codemenuscale[i] = 0.76f;
+        codemenuscale[i] = codeshelfscale[i] = 0.76f;
     }
     shopcutsceneplayer = CutScenePlayer_Available();
 }
@@ -835,97 +835,97 @@ i32 SelectShopItem(shopitem_s *items, i32 index) {
 }
 
 i32 MoveSubItemsRight(i32 *ids, NUVEC *positions, i32 count) {
-    if (!(slidetimer <= 0.0f)) {
-        const f32 phase = 1.0f - slidetimer * 8.0f;
-        const i32 angle = static_cast<i32>(phase * 32768.0f + 16384.0f);
-        f32 t = 1.0f - (NuTrigTable[(angle >> 1) & 0x7fff] + 1.0f) * 0.5f;
-        for (i32 i = 1; i < 7; ++i) {
-            t = NuFmax(0.0f, NuFmin(t, 1.0f));
-            positions[i].x = SubShelfPos[i].x + (SubShelfPos[i - 1].x - SubShelfPos[i].x) * t;
-            positions[i].y = SubShelfPos[i].y + (SubShelfPos[i - 1].y - SubShelfPos[i].y) * t;
-            positions[i].z = SubShelfPos[i].z + (SubShelfPos[i - 1].z - SubShelfPos[i].z) * t;
-        }
-        t = NuFmax(0.0f, NuFmin(t, 1.0f));
-        scale3 = scalepicked + (scalenorm - scalepicked) * t;
-        t = NuFmax(0.0f, NuFmin(t, 1.0f));
-        scale4 = scalenorm + (scalepicked - scalenorm) * t;
-        t = NuFmax(0.0f, NuFmin(t, 1.0f));
-        subpush[1] = SubBigCharPush + (SubNormCharPush - SubBigCharPush) * t;
-        t = NuFmax(0.0f, NuFmin(t, 1.0f));
-        subpush[2] = SubNormCharPush + (SubBigCharPush - SubNormCharPush) * t;
-        scaleoverride[6] = phase;
-        scaleoverride[0] = 1.0f - phase;
-        return 0;
+    if (slidetimer <= 0.0f) {
+        for (i32 i = 0; i < 6; ++i)
+            ids[i] = ids[i + 1];
+        ids[6] = ids[5] + 1;
+        if (ids[6] >= count)
+            ids[6] = 0;
+        for (i32 i = 0; i < 7; ++i)
+            positions[i] = SubShelfPos[i];
+        slidetimer = 0.0f;
+        scale3 = scalepicked;
+        scale2 = scalenorm;
+        scale4 = scalenorm;
+        subpush[0] = SubNormCharPush;
+        subpush[2] = SubNormCharPush;
+        subpush[1] = SubBigCharPush;
+        --moveitems;
+        scaleoverride[0] = 0.0f;
+        scaleoverride[1] = 0.4f;
+        scaleoverride[2] = 0.8f;
+        scaleoverride[4] = 0.8f;
+        scaleoverride[5] = 0.4f;
+        scaleoverride[6] = 0.0f;
+        return 1;
     }
-    for (i32 i = 0; i < 6; ++i)
-        ids[i] = ids[i + 1];
-    ids[6] = ids[5] + 1;
-    if (ids[6] >= count)
-        ids[6] = 0;
-    for (i32 i = 0; i < 7; ++i)
-        positions[i] = SubShelfPos[i];
-    slidetimer = 0.0f;
-    scale3 = scalepicked;
-    scale2 = scalenorm;
-    scale4 = scalenorm;
-    subpush[0] = SubNormCharPush;
-    subpush[2] = SubNormCharPush;
-    subpush[1] = SubBigCharPush;
-    --moveitems;
-    scaleoverride[0] = 0.0f;
-    scaleoverride[1] = 0.4f;
-    scaleoverride[2] = 0.8f;
-    scaleoverride[4] = 0.8f;
-    scaleoverride[5] = 0.4f;
-    scaleoverride[6] = 0.0f;
-    return 1;
+    const f32 phase = 1.0f - slidetimer * 8.0f;
+    const i32 angle = static_cast<i32>(phase * 32768.0f + 16384.0f);
+    f32 t = 1.0f - (NuTrigTable[(angle >> 1) & 0x7fff] + 1.0f) * 0.5f;
+    for (i32 i = 1; i < 7; ++i) {
+        t = NuFmax(0.0f, NuFmin(t, 1.0f));
+        positions[i].x = SubShelfPos[i].x + (SubShelfPos[i - 1].x - SubShelfPos[i].x) * t;
+        positions[i].y = SubShelfPos[i].y + (SubShelfPos[i - 1].y - SubShelfPos[i].y) * t;
+        positions[i].z = SubShelfPos[i].z + (SubShelfPos[i - 1].z - SubShelfPos[i].z) * t;
+    }
+    t = NuFmax(0.0f, NuFmin(t, 1.0f));
+    scale3 = scalepicked + (scalenorm - scalepicked) * t;
+    t = NuFmax(0.0f, NuFmin(t, 1.0f));
+    scale4 = scalenorm + (scalepicked - scalenorm) * t;
+    t = NuFmax(0.0f, NuFmin(t, 1.0f));
+    subpush[1] = SubBigCharPush + (SubNormCharPush - SubBigCharPush) * t;
+    t = NuFmax(0.0f, NuFmin(t, 1.0f));
+    subpush[2] = SubNormCharPush + (SubBigCharPush - SubNormCharPush) * t;
+    scaleoverride[6] = phase;
+    scaleoverride[0] = 1.0f - phase;
+    return 0;
 }
 
 i32 MoveSubItemsLeft(i32 *ids, NUVEC *positions, i32 count) {
-    if (!(slidetimer <= 0.0f)) {
-        const f32 phase = 1.0f - slidetimer * 8.0f;
-        const i32 angle = static_cast<i32>(phase * 32768.0f + 16384.0f);
-        f32 t = 1.0f - (NuTrigTable[(angle >> 1) & 0x7fff] + 1.0f) * 0.5f;
-        for (i32 i = 0; i < 6; ++i) {
-            t = NuFmax(0.0f, NuFmin(t, 1.0f));
-            positions[i].x = SubShelfPos[i].x + (SubShelfPos[i + 1].x - SubShelfPos[i].x) * t;
-            positions[i].y = SubShelfPos[i].y + (SubShelfPos[i + 1].y - SubShelfPos[i].y) * t;
-            positions[i].z = SubShelfPos[i].z + (SubShelfPos[i + 1].z - SubShelfPos[i].z) * t;
-        }
-        t = NuFmax(0.0f, NuFmin(t, 1.0f));
-        scale2 = scalenorm + (scalepicked - scalenorm) * t;
-        t = NuFmax(0.0f, NuFmin(t, 1.0f));
-        scale3 = scalepicked + (scalenorm - scalepicked) * t;
-        t = NuFmax(0.0f, NuFmin(t, 1.0f));
-        subpush[0] = SubNormCharPush + (SubBigCharPush - SubNormCharPush) * t;
-        t = NuFmax(0.0f, NuFmin(t, 1.0f));
-        subpush[1] = SubBigCharPush + (SubNormCharPush - SubBigCharPush) * t;
-        scaleoverride[0] = phase;
-        scaleoverride[6] = 1.0f - phase;
-        return 0;
+    if (slidetimer <= 0.0f) {
+        for (i32 i = 6; i > 0; --i)
+            ids[i] = ids[i - 1];
+        ids[0] = ids[1] - 1;
+        if (ids[0] < 0)
+            ids[0] = count - 1;
+        for (i32 i = 0; i < 7; ++i)
+            positions[i] = SubShelfPos[i];
+        slidetimer = 0.0f;
+        scale2 = scalenorm;
+        scale3 = scalepicked;
+        scale4 = scalenorm;
+        subpush[0] = SubNormCharPush;
+        subpush[1] = SubBigCharPush;
+        subpush[2] = SubNormCharPush;
+        ++moveitems;
+        scaleoverride[0] = 0.0f;
+        scaleoverride[1] = 0.4f;
+        scaleoverride[2] = 0.8f;
+        scaleoverride[4] = 0.8f;
+        scaleoverride[5] = 0.4f;
+        scaleoverride[6] = 0.0f;
+        return 1;
     }
-    for (i32 i = 6; i > 0; --i)
-        ids[i] = ids[i - 1];
-    ids[0] = ids[1] - 1;
-    if (ids[0] < 0)
-        ids[0] = count - 1;
-    for (i32 i = 0; i < 7; ++i)
-        positions[i] = SubShelfPos[i];
-    slidetimer = 0.0f;
-    scale2 = scalenorm;
-    scale3 = scalepicked;
-    scale4 = scalenorm;
-    subpush[0] = SubNormCharPush;
-    subpush[1] = SubBigCharPush;
-    subpush[2] = SubNormCharPush;
-    ++moveitems;
-    scaleoverride[0] = 0.0f;
-    scaleoverride[1] = 0.4f;
-    scaleoverride[2] = 0.8f;
-    scaleoverride[4] = 0.8f;
-    scaleoverride[5] = 0.4f;
-    scaleoverride[6] = 0.0f;
-    return 1;
+    const f32 phase = 1.0f - slidetimer * 8.0f;
+    const i32 angle = static_cast<i32>(phase * 32768.0f + 16384.0f);
+    f32 t = 1.0f - (NuTrigTable[(angle >> 1) & 0x7fff] + 1.0f) * 0.5f;
+    for (i32 i = 0; i < 6; ++i) {
+        t = NuFmax(0.0f, NuFmin(t, 1.0f));
+        positions[i].x = SubShelfPos[i].x + (SubShelfPos[i + 1].x - SubShelfPos[i].x) * t;
+        positions[i].y = SubShelfPos[i].y + (SubShelfPos[i + 1].y - SubShelfPos[i].y) * t;
+        positions[i].z = SubShelfPos[i].z + (SubShelfPos[i + 1].z - SubShelfPos[i].z) * t;
+    }
+    t = NuFmax(0.0f, NuFmin(t, 1.0f));
+    scale2 = scalenorm + (scalepicked - scalenorm) * t;
+    t = NuFmax(0.0f, NuFmin(t, 1.0f));
+    scale3 = scalepicked + (scalenorm - scalepicked) * t;
+    t = NuFmax(0.0f, NuFmin(t, 1.0f));
+    subpush[0] = SubNormCharPush + (SubBigCharPush - SubNormCharPush) * t;
+    t = NuFmax(0.0f, NuFmin(t, 1.0f));
+    subpush[1] = SubBigCharPush + (SubNormCharPush - SubBigCharPush) * t;
+    scaleoverride[0] = phase;
+    scaleoverride[6] = 1.0f - phase;
+    return 0;
 }
 
 void SelectSubItem() {
@@ -1158,16 +1158,6 @@ void DrawItemMenu2D() {
     }
 }
 
-void DrawCodeMenu() {
-    if (cheattimer > 0.0f) {
-        if (cheatname && cheattimer < 3.1499998569488525f && NuFmod(cheattimer, 0.35f) < 0.175f) {
-            SmartTextEx(cheatname, 0.0f, (HUB_EPISODETITLEY + HUB_EPISODESUBTITLEY) * 0.5f, 1.0f, 0.8f, 0.8f, 0.8f, 0,
-                        0, 255, 0, 1.7f, 1, NULL, 0, 128);
-        }
-        cheattimer -= FRAMETIME;
-    }
-}
-
 i32 CodeMenu(MENU_s *) {
     static f32 timer;
     static i32 itemchanged;
@@ -1383,6 +1373,16 @@ i32 CodeMenu(MENU_s *) {
         return 6;
     }
     return 7;
+}
+
+void DrawCodeMenu() {
+    if (cheattimer > 0.0f) {
+        if (cheatname && cheattimer < 3.1499998569488525f && NuFmod(cheattimer, 0.35f) < 0.175f) {
+            SmartTextEx(cheatname, 0.0f, (HUB_EPISODETITLEY + HUB_EPISODESUBTITLEY) * 0.5f, 1.0f, 0.8f, 0.8f, 0.8f, 0,
+                        0, 255, 0, 1.7f, 1, NULL, 0, 128);
+        }
+        cheattimer -= FRAMETIME;
+    }
 }
 
 void DrawSubItemMenu2D() {
