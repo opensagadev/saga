@@ -154,9 +154,9 @@ void TrafficAnimSys_Configure(WORLDINFO_s *world, char *config) {
         return;
     }
 
+    parse_worldinfo = world;
     parse_trafficanimsys = world->trafficanim_sys;
     memset(&reference_trafficanim, 0, sizeof(reference_trafficanim));
-    parse_worldinfo = world;
     NuFParPushCom(parser, Traffic_ConfigKeywords);
 
     i32 parsing_traffic = 0;
