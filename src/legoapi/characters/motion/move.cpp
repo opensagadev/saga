@@ -1770,7 +1770,7 @@ void BobaRocket_Move(PART_s *part, f32 elapsed) {
     NUVEC scale;
     GameObject_s *recipient = part->recipient;
     i32 spin;
-    if (static_cast<i8>(part->active) < 0) {
+    if (part->active_bit7) {
         NuVecSub(&delta, reinterpret_cast<NUVEC *>(part->pad_0bc), &part->position);
         i32 yaw = NuAtan2D(delta.x, delta.z);
         NuVecRotateY(&delta, &delta, -yaw);
@@ -1838,7 +1838,7 @@ void BobaRocket_Move(PART_s *part, f32 elapsed) {
         scale.z = factor;
         NuMtxPreScale(&part->transform, &scale);
     }
-    if (static_cast<i8>(part->active) < 0) {
+    if (part->active_bit7) {
         i32 count = ParticlesPerFrame(1.0f, FRAMETIME);
         delta.x = -part->velocity.x;
         delta.y = -part->velocity.y;
@@ -7792,7 +7792,7 @@ static i32 ShootCode(GameObject_s *object, i32 pressed, i32 special_pressed, i32
             if (object->id == id_SENTRYDROID)
                 object->quick_shoot_timer *= 5.0f;
         }
-        if ((object->apiobj.flags_low & 0x80) != 0 && target != NULL && target->apiobj.field_0x27c == -1)
+        if (object->apiobj.is_player && target != NULL && target->apiobj.field_0x27c == -1)
             Hint_SetComplete(0x277);
     finish:
         if (object->character_context == 0x0a) {

@@ -10459,7 +10459,7 @@ static u32 AISysCharacterTestPathCnx(AISYS *system, APIOBJECT *object, AIPACKET 
             }
         }
     }
-    if ((object->flags_low & 0x80) == 0 && packet->current_route != 0xff &&
+    if (!object->is_player && packet->current_route != 0xff &&
         ((static_cast<u64>(connection->route_mask) >> packet->current_route) & 1) == 0) {
         if (packet->path_info.connection == NULL || packet->path_info.connection == connection) {
             return 0;
