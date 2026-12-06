@@ -25127,7 +25127,7 @@
           "address": 5601680,
           "offset": 4711712,
           "size": 3144,
-          "match_percent": 65.81293
+          "match_percent": 65.81463
         },
         {
           "name": "_ZN9EdManMove7ProcessER14EdInputContextR15ClassObjectList",
@@ -67640,22 +67640,6 @@
           "match_percent": 100.0
         },
         {
-          "name": "DEVCDDVDROM_Interrogate",
-          "demangled_name": "DEVCDDVDROM_Interrogate",
-          "address": 2575408,
-          "offset": 1685440,
-          "size": 19,
-          "match_percent": 100.0
-        },
-        {
-          "name": "DEVMEMORYCARD_Interrogate",
-          "demangled_name": "DEVMEMORYCARD_Interrogate",
-          "address": 2575440,
-          "offset": 1685472,
-          "size": 19,
-          "match_percent": 100.0
-        },
-        {
           "name": "DebugLog",
           "demangled_name": "DebugLog",
           "address": 2744096,
@@ -107954,10 +107938,74 @@
       ]
     },
     {
-      "name": "nu2api/nufile/android/nufile_android.cpp.o",
-      "source": "src/nu2api/nufile/android/nufile_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/0/nufile_android.o",
+      "name": "nu2api/nufile/nufile_android.cpp.o",
+      "source": "src/nu2api/nufile/nufile_android.cpp",
+      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/nufile_android.o",
       "functions": [
+        {
+          "name": "_GLOBAL__sub_I_nufile_android.cpp",
+          "demangled_name": "_GLOBAL__sub_I_nufile_android.cpp",
+          "address": 901936,
+          "offset": 11968,
+          "size": 93,
+          "match_percent": 99.35294
+        },
+        {
+          "name": "DEVHOST_Interrogate",
+          "demangled_name": "DEVHOST_Interrogate",
+          "address": 2574896,
+          "offset": 1684928,
+          "size": 19,
+          "match_percent": 100.0
+        },
+        {
+          "name": "DEV_FormatName",
+          "demangled_name": "DEV_FormatName",
+          "address": 2574928,
+          "offset": 1684960,
+          "size": 398,
+          "match_percent": 100.0
+        },
+        {
+          "name": "NuFileExists",
+          "demangled_name": "NuFileExists",
+          "address": 2575328,
+          "offset": 1685360,
+          "size": 72,
+          "match_percent": 100.0
+        },
+        {
+          "name": "DEVCDDVDROM_Interrogate",
+          "demangled_name": "DEVCDDVDROM_Interrogate",
+          "address": 2575408,
+          "offset": 1685440,
+          "size": 19,
+          "match_percent": 100.0
+        },
+        {
+          "name": "DEVMEMORYCARD_Interrogate",
+          "demangled_name": "DEVMEMORYCARD_Interrogate",
+          "address": 2575440,
+          "offset": 1685472,
+          "size": 19,
+          "match_percent": 100.0
+        },
+        {
+          "name": "NuFileSetBadGameDisc",
+          "demangled_name": "NuFileSetBadGameDisc",
+          "address": 2575472,
+          "offset": 1685504,
+          "size": 26,
+          "match_percent": 100.0
+        },
+        {
+          "name": "NuFileCheckBadGameDiscStatus",
+          "demangled_name": "NuFileCheckBadGameDiscStatus",
+          "address": 2575504,
+          "offset": 1685536,
+          "size": 22,
+          "match_percent": 100.0
+        },
         {
           "name": "NuGetFileHandlePS",
           "demangled_name": "NuGetFileHandlePS",
@@ -108012,53 +108060,6 @@
           "address": 2576208,
           "offset": 1686240,
           "size": 130,
-          "match_percent": 100.0
-        }
-      ]
-    },
-    {
-      "name": "nu2api/nufile/nufile.c.o",
-      "source": "src/nu2api/nufile/nufile.c",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/nufile.o",
-      "functions": [
-        {
-          "name": "DEVHOST_Interrogate",
-          "demangled_name": "DEVHOST_Interrogate",
-          "address": 2574896,
-          "offset": 1684928,
-          "size": 19,
-          "match_percent": 100.0
-        },
-        {
-          "name": "DEV_FormatName",
-          "demangled_name": "DEV_FormatName",
-          "address": 2574928,
-          "offset": 1684960,
-          "size": 398,
-          "match_percent": 100.0
-        },
-        {
-          "name": "NuFileExists",
-          "demangled_name": "NuFileExists",
-          "address": 2575328,
-          "offset": 1685360,
-          "size": 72,
-          "match_percent": 100.0
-        },
-        {
-          "name": "NuFileSetBadGameDisc",
-          "demangled_name": "NuFileSetBadGameDisc",
-          "address": 2575472,
-          "offset": 1685504,
-          "size": 26,
-          "match_percent": 100.0
-        },
-        {
-          "name": "NuFileCheckBadGameDiscStatus",
-          "demangled_name": "NuFileCheckBadGameDiscStatus",
-          "address": 2575504,
-          "offset": 1685536,
-          "size": 22,
           "match_percent": 100.0
         },
         {
@@ -108132,21 +108133,6 @@
           "offset": 1686576,
           "size": 9,
           "match_percent": 100.0
-        }
-      ]
-    },
-    {
-      "name": "nu2api/nufile/nufile_android.cpp.o",
-      "source": "src/nu2api/nufile/nufile_android.cpp",
-      "object": "bazel-out/k8-fastbuild/bin/src/_objs/saga_target_nu2api_4/1/nufile_android.o",
-      "functions": [
-        {
-          "name": "_GLOBAL__sub_I_nufile_android.cpp",
-          "demangled_name": "_GLOBAL__sub_I_nufile_android.cpp",
-          "address": 901936,
-          "offset": 11968,
-          "size": 93,
-          "match_percent": 99.35294
         },
         {
           "name": "NuSysDirOpen",
@@ -128370,7 +128356,7 @@
     }
   ],
   "summary": {
-    "bazel_units": 340,
+    "bazel_units": 338,
     "functions": 13454,
     "assigned_functions": 12781,
     "ambiguous_functions": 281,
