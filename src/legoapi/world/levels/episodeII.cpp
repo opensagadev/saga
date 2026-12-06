@@ -123,9 +123,6 @@ extern "C" {
     nuvec_s jedib_offsets[3] = {{0.1f, -0.1f, -0.1f}, {-0.1f, -0.1f, -0.1f}, {-0.1f, -0.1f, 0.1f}};
     // Facing angle applied to each restrained hero when it is teleported.
     i32 jedib_yrot[3] = {0x6000, 0xa000, 0xe000};
-    i32 jedib_n_drawn;
-    i32 jedib_n_active;
-    JEDIBNETPACKET_s *jedib_netpacket;
 }
 
 static KAMINODISCO_s kaminodisco;
@@ -136,23 +133,43 @@ KAMINOC_PACKET_s *kaminoc_netpacket;
 
 void *kaminoe_netpacket = NULL;
 void *factoryb_netpacket = NULL;
+
+// Paint puzzle
+nuhspecial_s paintlights[3];
+nuhspecial_s painttargetcolour[3];
+nuhspecial_s green_light;
+GIZMO *paintpanel[3];
+GIZMO *paintobst[6];
+GIZMO *forcetube;
+i32 paintsused[2];
+i32 randpaints[3];
+i32 painttry;
+i32 painttarget;
+i32 paintmixed;
+i32 played_sound;
+i32 PAINTPUZZLESTAGE;
+
+i32 jedib_n_drawn;
+i32 jedib_n_active;
+JEDIBNETPACKET_s *jedib_netpacket;
+
 CUTINFO *factoryb_cut = NULL;
 void *factoryb_conveyor_stopped_msg = NULL;
 i32 FactoryBConveyorStopFrameStoppedAt;
 GameObject_s *ObiWan = NULL;
 
+// Kamino
+
+i32 last;
+nuhspecial_s walllights_disco[2], walllights[2];
 nuhspecial_s disco_on_spin[3];
 GIZMO *disco_off_spina[3];
+nuhspecial_s striplights[2], discolights[2];
+nuhspecial_s discorm_wall_off, discorm_wall_on;
+GIZMO *gizTurrets[2];
 
 static DOOKU_C_s dooku_c;
 static KAMINO_E_s kamino_e;
-
-// Kamino
-
-nuhspecial_s walllights[2], walllights_disco[2], striplights[2], discolights[2];
-nuhspecial_s discorm_wall_on, discorm_wall_off;
-GIZMO *gizTurrets[2];
-i32 last;
 
 static inline bool KaminoDiscoPlayerInArea(WORLDINFO_s *world) {
     APIOBJECT *first = world->ai_sys->player_1;
@@ -240,20 +257,6 @@ struct nuhspecial_s;
 extern i16 tPOWERBRICK, tLOCKED, tGOLDBRICK;
 
 extern i16 id_ANAKINJEDISCARRED, id_WOOKIEE, id_TWOFACE;
-
-i32 PAINTPUZZLESTAGE;
-i32 played_sound;
-i32 paintmixed;
-i32 painttarget;
-i32 painttry;
-i32 randpaints[3];
-i32 paintsused[2];
-GIZMO *forcetube;
-GIZMO *paintobst[6];
-GIZMO *paintpanel[3];
-nuhspecial_s green_light;
-nuhspecial_s painttargetcolour[3];
-nuhspecial_s paintlights[3];
 
 i32 LevForce = 0;
 i32 gunship_player_dead = 0;
