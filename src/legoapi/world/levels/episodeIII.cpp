@@ -633,8 +633,8 @@ void KashyyykC_Update(WORLDINFO_s *) {
 }
 
 void KashyyykD_Init(WORLDINFO_s *) {
-    i_boulder = 0;
     BoulderWait = 0.0f;
+    i_boulder = 0;
     boulder_blowup_type = GizmoBlowupGetTypeFromNameTableId(WORLD, GizmoBlowupGetNameTableId("ball_blowup_null"));
 }
 

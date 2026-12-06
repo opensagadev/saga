@@ -762,13 +762,13 @@ void AsteroidChaseB_Init(WORLDINFO_s *world) {
     }
     LEV_FLAG_U8[0] = 0;
     LevArea[0] = AISysFindArea(WORLD->ai_sys, "In_Cave");
-    drawLights = 0;
     LevTime[0] = 0.0f;
     LevTime[1] = 0.0f;
     spotLightA_yrot[1] = 0.0f;
     spotLightA_yrot[0] = 0.0f;
     spotLightA_zrot[1] = 0.0f;
     spotLightA_zrot[0] = 0.0f;
+    drawLights = 0;
     spotLightB_yrot[1] = 0.5f;
     spotLightB_yrot[0] = 0.5f;
     spotLightB_zrot[1] = 0.5f;
