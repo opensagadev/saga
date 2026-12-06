@@ -232,6 +232,14 @@ u8 MENULOSTB2;
 i32 newgame_menudrawoff = 0;
 f32 newgamealpha = 0.0f;
 i32 newgamefade = 0;
+i32 newgamecam;
+f32 newgamecamtime;
+i32 startnewgame_initiated;
+i32 startnewgame;
+u8 pausecut_skip_to_gameplay;
+i32 shop_quit;
+i32 shop_save_done;
+MENUPACKET_s MenuPacket = {};
 
 MENUFNINFO GameMenuInfo[LEGO_MENU_INFO_COUNT] = {
     {0, MenuEnterTitles, MenuDrawTitles, MenuUpdateTitles, NULL, -1, -1, 0},

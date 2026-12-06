@@ -122,7 +122,6 @@ i32 create_qfont3d = 0;
 i32 create_qfont3dz = 0;
 f32 QFont3DTime = 0.0f;
 
-MENUPACKET_s MenuPacket = {};
 extern f32 HUB_EPISODETITLEY;
 extern i16 tSELECT, tSELECTED, tSELECTING;
 extern "C" f32 MENUBOTY;
@@ -366,11 +365,6 @@ MENU GameMenu[10];
 i32 MenuValidated;
 i32 MenuResult;
 i32 CurrentMenuId;
-u8 pausecut_skip_to_gameplay;
-i32 startnewgame;
-i32 startnewgame_initiated;
-f32 newgamecamtime;
-i32 newgamecam;
 f32 MenuAlpha;
 i32 MenuA;
 
@@ -412,10 +406,6 @@ i32 MenuFadeEnabled;
 NUMTL *MenuFadeMtl;
 
 i32 MenuDrawDropShadows;
-
-
-i32 shop_quit;
-i32 shop_save_done;
 
 extern "C" {
     extern "C++" FadeSystem FadeSys;
