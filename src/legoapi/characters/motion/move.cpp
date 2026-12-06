@@ -1818,9 +1818,9 @@ void BobaRocket_Move(PART_s *part, f32 elapsed) {
         part->field_124[3] = spin;
     }
 
+    part->velocity.z = rocket_speed;
     part->velocity.x = 0.0f;
     part->velocity.y = 0.0f;
-    part->velocity.z = rocket_speed;
     part->field_13c += static_cast<i32>(static_cast<f32>(spin) * FRAMETIME);
     NuVecRotateX(&part->velocity, &part->velocity, part->rotation_x);
     NuVecRotateY(&part->velocity, &part->velocity, part->rotation_y);
