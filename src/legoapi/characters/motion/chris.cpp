@@ -246,7 +246,7 @@ extern "C" {
 }
 
 i32 DRAWMOVEBOX;
-anakin_door_s *volatile AnakinC = NULL;
+anakin_door_s *AnakinC = NULL;
 
 f32 SpaceRumbleTimer = 0.0f;
 
@@ -1850,7 +1850,7 @@ void ChrisDogFightAInit(WORLDINFO_s *world) {
 void ChrisUnallocLevelStuff(WORLDINFO_s *world) {
     world->level_specific_data = NULL;
     if (AnakinC == NULL) {
-        AnakinC = NULL;
+        AnakinC = static_cast<anakin_door_s *>(world->level_specific_data);
     }
 }
 

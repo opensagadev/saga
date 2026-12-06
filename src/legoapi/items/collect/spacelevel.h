@@ -45,7 +45,7 @@ DECOMP_ASSERT(offsetof(anakin_door_s, special) == 0x110, "Anakin door special of
 DECOMP_ASSERT(offsetof(anakin_door_s, active) == 0x138, "Anakin door active offset");
 
 // The legacy level callbacks require storage for twelve door records.
-extern anakin_door_s *volatile AnakinC;
+extern anakin_door_s *AnakinC;
 extern anakin_door_setup_s DoorSetupList[15];
 
 struct dogfight_door_s {
