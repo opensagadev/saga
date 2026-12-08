@@ -517,7 +517,7 @@ static i32 MAXLDATA = 0x64;
 
 extern char ConfigBuffer[65536];
 
-extern "C++" volatile i32 abort_load;
+extern "C++" i32 abort_load;
 
 extern i32 LevFlag[4]; // shared per-level 16-byte state scratch
 

@@ -777,7 +777,7 @@ static inline i32 World_AddFreePlayModel(i32 model) {
 
 struct APICHARACTERMODELLIST_s;
 
-extern "C++" volatile i32 abort_load;
+extern "C++" i32 abort_load;
 extern "C" i16 id_ANAKINJEDISCARRED;
 extern "C" i16 id_HANINCARBONITE;
 extern APICHARACTERMODELLIST_s FreePlayModelList[];
