@@ -586,15 +586,15 @@ void initHintSys() {
     hintsys.active_hint = NULL;
     MechHintUIButton *button = new MechHintUIButton();
     button->UpdateTexture(MechInputTouchVirtualConsoleController::s_textures[3]);
-    button->alpha = 0.0f;
-    button->alpha_to = 0.0f;
+    button->alpha.value = 0.0f;
+    button->alpha.to = 0.0f;
     button->slide = -1.5f;
     button->visible = 0;
     button->slide_to = -1.5f;
     button->pulse_active = 0;
     button->slide_elapsed = button->slide_duration;
     hintUIButton = button;
-    button->alpha_elapsed = button->alpha_duration;
+    button->alpha.elapsed = button->alpha.duration;
     MechSystems::Get()->TouchUI().AddUIElement(*button);
 }
 
@@ -613,7 +613,7 @@ static inline void HintButton_SwitchTo(MechHintUIButton *button, HINT_s *hint) {
         const f32 blend_time = AlphaBlendTime;
         button->pending_hint = hint;
         const f32 position = *button->slide_target;
-        f32 *alpha = button->alpha_target;
+        f32 *alpha = button->alpha.target;
         button->slide_to = -1.5f;
         button->slide_elapsed = 0.0f;
         button->slide_delay = 0.0f;
@@ -624,11 +624,11 @@ static inline void HintButton_SwitchTo(MechHintUIButton *button, HINT_s *hint) {
         button->slide_duration = blend_time;
         const f32 alpha_value = *alpha;
         button->pulse_active = 0;
-        button->alpha_to = 0.0f;
-        button->alpha_elapsed = 0.0f;
-        button->alpha_delay = 0.0f;
-        button->alpha_from = alpha_value;
-        button->alpha_duration = blend_time;
+        button->alpha.to = 0.0f;
+        button->alpha.elapsed = 0.0f;
+        button->alpha.delay = 0.0f;
+        button->alpha.from = alpha_value;
+        button->alpha.duration = blend_time;
     }
 }
 

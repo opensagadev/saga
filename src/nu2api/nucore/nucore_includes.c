@@ -10439,9 +10439,8 @@ static void downheap(i32 parent) {
 static void make_code(i32 symbols, unsigned char *lengths, u16 *codes) {
     u16 start[18];
     i32 i;
-    // Zero-length symbols are unused, but the original still assigns a code.
-    // Initialize their otherwise indeterminate running counter.
-    start[0] = 0;
+    // ORIG_BUG: zero-length symbols are unused, but still get a code from the
+    // never-initialized start[0] counter.
     start[1] = 0;
     for (i = 1; i <= 16; ++i)
         start[i + 1] = (start[i] + len_cnt[i]) << 1;
