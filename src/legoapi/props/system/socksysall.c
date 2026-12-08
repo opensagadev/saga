@@ -753,9 +753,9 @@ static f32 BestSockPosition(SOCKSYS *sock_sys, NUVEC *point, SOCKPOSITION *resul
     NUVEC *a0 = NULL, *b0 = NULL, *c0 = NULL, *d0 = NULL, *a1 = NULL, *b1 = NULL, *c1 = NULL, *d1 = NULL;
     i32 segment = 0, next = 0, initial_segment = 0;
     i32 ascending_segment = 0, descending_segment = 0;
-    i32 direction = 0, exhausted_directions = 0, segment_count = 0;
-    SOCK *sock = NULL;
+    i32 direction = 0, exhausted_directions = 0, found = 0, segment_count = 0;
     f32 distance_squared = 0.0f;
+    SOCK *sock = NULL;
     SOCKSEGMENT *segment_data = NULL;
     sock = &sock_sys->sock[sock_index];
     result->location.sock = -1;
@@ -783,6 +783,7 @@ static f32 BestSockPosition(SOCKSYS *sock_sys, NUVEC *point, SOCKPOSITION *resul
     descending_segment = initial_segment - 1;
     // Valid bounds without an accepted segment use the reference failure distance.
     distance_squared = 1000000.0f;
+    found = 0;
     direction = 0;
     exhausted_directions = 0;
 
@@ -844,7 +845,7 @@ static f32 BestSockPosition(SOCKSYS *sock_sys, NUVEC *point, SOCKPOSITION *resul
                 distance_squared = NuVecDistSqr(point, &temp_sockmidpos, NULL);
                 FillSockPosition(sock_sys, result);
                 TempSLoc = *(SOCKSLOC *)result;
-                break;
+                return distance_squared;
             }
         } else
             exhausted_directions |= direction;
