@@ -4818,6 +4818,12 @@ struct GIZTURRET_s {
             u8 animation_flags; // 0x109
             u16 behavior_flags_high;
         };
+        struct {
+            u16 : 16;
+            u8 : 2;
+            u8 repeat_completion_pickups : 1; // 0x40000: award completion studs on every destruction
+            u8 : 5;
+        };
     };
     u16 completion_score;
     i16 room_id; // 0x10e
