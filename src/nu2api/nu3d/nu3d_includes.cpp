@@ -7889,8 +7889,8 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
                 if (key >= last_key) {
                     i32 whole_key = static_cast<i32>(last_key);
                     fraction = last_key - static_cast<float>(whole_key);
-                    stride = anim->key_stride;
                     quarter = static_cast<u32>(whole_key) & 3;
+                    stride = anim->key_stride;
                     key_offset = (whole_key / 4) * stride;
                 } else {
                     i32 whole_key = static_cast<i32>(key);
