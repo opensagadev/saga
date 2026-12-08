@@ -323,11 +323,11 @@ static i32 *GizSpinner_GetBestBoltTarget(GIZMOSET *, float *, NUVEC *result_posi
 static void GizSpinner_Draw(void *world_ptr, void *, float) {
     NUMTXVU0 reflection_matrix;
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
-    if (world->spinners == NULL || world->current_level->max_spinners == 0) {
+    if (world->spinners == NULL) {
         return;
     }
 
-    for (u32 index = 0; index < world->current_level->max_spinners; ++index) {
+    for (i32 index = 0; index < world->current_level->max_spinners; ++index) {
         EnableShadowMapRendering(0);
         GIZSPINNER_s *spinner = &world->spinners[index];
         if ((spinner->flags & GIZSPINNER_FLAG_VALID) == 0 ||
@@ -355,9 +355,8 @@ static void GizSpinner_Draw(void *world_ptr, void *, float) {
             continue;
         }
 
-        WORLDINFO *reflection_world = WORLD != NULL && WORLD->current_level != NULL ? WORLD : world;
-        if (MatrixReflectionVU0_AXISY(&spinner->matrix, spinner->ground_height,
-                                      reflection_world->current_level->unknown_0cc, &reflection_matrix.mtx) == 0) {
+        if (MatrixReflectionVU0_AXISY(&spinner->matrix, spinner->ground_height, WORLD->current_level->unknown_0cc,
+                                      &reflection_matrix.mtx) == 0) {
             continue;
         }
         NuRndrStartReflectionRender(0);
