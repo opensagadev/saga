@@ -1999,15 +1999,15 @@ extern "C" {
                                      edui_cursor_x < expander->button_x + expander->button_size &&
                                      edui_cursor_y < (expander->button_y + expander->button_size) * 0.5f;
             if (over_button && expander->first_child) {
-                if (!expander->open) {
+                if (expander->open) {
+                    eduicbItemExpanderClose(expander);
+                } else {
                     expander->last_child->next = expander->next;
                     if (expander->next)
                         expander->next->previous = expander->last_child;
                     expander->first_child->previous = expander;
                     expander->next = expander->first_child;
                     expander->open = 1;
-                } else {
-                    eduicbItemExpanderClose(expander);
                 }
             }
         }
