@@ -4353,20 +4353,21 @@ bool OccluderSet::IsOccludedSphere(nuvec_s const *center, float radius) {
             continue;
         NUVEC4 *v = record.transformed;
         float winding = (v[1].y - v[0].y) * (v[2].x - v[0].x) - (v[1].x - v[0].x) * (v[2].y - v[0].y);
-        NUVEC4 *start = &v[(winding <= 0.0f) * 3];
-        NUVEC4 *end = &v[(winding <= 0.0f) + 1];
+        i32 clockwise = winding > 0.0f;
+        NUVEC4 *start = &v[(!clockwise) * 3];
+        NUVEC4 *end = &v[(!clockwise) + 1];
         if (OccluderEdgeDistance(&normal, start, end, &projected, screen_radius) < 0.0f)
             continue;
-        start = &v[(!(winding > 0.0f)) + 1];
-        end = &v[(winding > 0.0f) + 1];
+        start = &v[(!clockwise) + 1];
+        end = &v[clockwise + 1];
         if (OccluderEdgeDistance(&normal, start, end, &projected, screen_radius) < 0.0f)
             continue;
-        start = &v[(winding > 0.0f) + 1];
-        end = &v[(winding > 0.0f) * 3];
+        start = &v[clockwise + 1];
+        end = &v[clockwise * 3];
         if (OccluderEdgeDistance(&normal, start, end, &projected, screen_radius) < 0.0f)
             continue;
-        start = &v[(winding > 0.0f) * 3];
-        end = &v[(!(winding > 0.0f)) * 3];
+        start = &v[clockwise * 3];
+        end = &v[(!clockwise) * 3];
         if (OccluderEdgeDistance(&normal, start, end, &projected, screen_radius) < 0.0f)
             continue;
         return true;

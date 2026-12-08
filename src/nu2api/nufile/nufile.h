@@ -201,6 +201,7 @@ namespace NuFile {
         enum T {
             READ = 0,
             WRITE = 1,
+            APPEND = 2,
         };
     }
 

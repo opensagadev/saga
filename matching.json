@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.19665,
+    "fuzzy_match_percent": 88.19561,
     "total_code": "4722419",
-    "matched_code": "1151244",
-    "matched_code_percent": 24.37827,
+    "matched_code": "1150953",
+    "matched_code_percent": 24.372107,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9074,
-    "matched_functions_percent": 67.41957,
+    "matched_functions": 9070,
+    "matched_functions_percent": 67.389854,
     "total_units": 1
   },
   "text": {
@@ -91634,7 +91634,7 @@
           "address": 2823216,
           "offset": 1933248,
           "size": 1514,
-          "match_percent": 63.463024
+          "match_percent": 63.25402
         },
         {
           "name": "_ZN11OccluderSet13IsOccludedOBBEPK7nuvec_sS2_PK7numtx_s",
@@ -91698,7 +91698,7 @@
           "address": 2831456,
           "offset": 1941488,
           "size": 51,
-          "match_percent": 100.0
+          "match_percent": 99.0
         },
         {
           "name": "NuOcclusionManagerSetOccluderDotProductThreshold",
@@ -91762,7 +91762,7 @@
           "address": 2831904,
           "offset": 1941936,
           "size": 18,
-          "match_percent": 100.0
+          "match_percent": 64.166664
         },
         {
           "name": "NuDynamicLightSetEnabled",
@@ -91770,7 +91770,7 @@
           "address": 2831936,
           "offset": 1941968,
           "size": 105,
-          "match_percent": 100.0
+          "match_percent": 99.46429
         },
         {
           "name": "NuDynamicLightGetActiveRenderSetCount",
@@ -91930,7 +91930,7 @@
           "address": 2834064,
           "offset": 1944096,
           "size": 117,
-          "match_percent": 100.0
+          "match_percent": 99.625
         },
         {
           "name": "_Z34NuDynamicLightTestShadowExtrusionsP16nudynamiclight_sPK6_vuv_sS3_Pi",
@@ -92042,7 +92042,7 @@
           "address": 2856624,
           "offset": 1966656,
           "size": 1280,
-          "match_percent": 96.72403
+          "match_percent": 94.00649
         },
         {
           "name": "NuDynamicLightSetupCustomCameraFrustum",
@@ -92074,7 +92074,7 @@
           "address": 2858192,
           "offset": 1968224,
           "size": 1077,
-          "match_percent": 99.91078
+          "match_percent": 99.52045
         },
         {
           "name": "_ZN19NuDeferredFilterGen17renderStencilMaskER14NuDynamicLight",
