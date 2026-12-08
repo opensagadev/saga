@@ -46,8 +46,6 @@ SAGA_HOST_HOOK bool NuIOS_TextureFormatSupported(i32 format) {
 #define SQUISH_KDXT3 (1 << 1) // 2
 #define SQUISH_KDXT5 (1 << 2) // 4
 
-static const i32 CSWTCH_249[] = {SQUISH_KDXT3, SQUISH_KDXT1, SQUISH_KDXT5};
-
 SAGA_HOST_HOOK void *NuIOS_AllocateDefaultTexturePixels(usize bytes) {
     return malloc(bytes);
 }
@@ -212,9 +210,16 @@ void DecompressTextureToRGBA(unsigned char *ddsData, u32 size, unsigned char *&o
 
     NuDDSGetTextureDescription((char *)ddsData, format, width, height, depth, mips, isCubemap, &unkDesc);
 
-    squishFlags = 1;
-    if ((u32)(format - 4) < 3) {
-        squishFlags = CSWTCH_249[format - 4];
+    switch (format) {
+        case NUTEX_DXT3:
+            squishFlags = SQUISH_KDXT3;
+            break;
+        case NUTEX_DXT5:
+            squishFlags = SQUISH_KDXT5;
+            break;
+        default:
+            squishFlags = SQUISH_KDXT1;
+            break;
     }
 
     tex.width = width;
@@ -825,22 +830,114 @@ i32 GetMipOffset(i32 width, i32 height, NUTEXFORMAT format, i32 depth, bool isCu
 
     isAuto = targetMip < 0 && targetSlice < 0;
 
-    u8 isCompressed;
+    bool isCompressed;
     i32 bytesPerBlockOrPixel;
     i32 blockWidth;
     i32 minBlocks;
 
-    if (format > 0 && format < 119) {
-        const i32 formatIndex = format - 1;
-        isCompressed = FormatIsCompressedTable[formatIndex];
-        minBlocks = static_cast<i8>(FormatMinBlocksYTable[formatIndex]);
-        bytesPerBlockOrPixel = static_cast<i8>(FormatBytesPerElementTable[formatIndex]);
-        blockWidth = static_cast<i8>(FormatBlockWidthTable[formatIndex]);
-    } else {
-        isCompressed = false;
-        minBlocks = 1;
-        bytesPerBlockOrPixel = 0;
-        blockWidth = 4;
+    switch (format) {
+        case NUTEX_DXT1:
+        case NUTEX_DX1A:
+            isCompressed = true;
+            bytesPerBlockOrPixel = 8;
+            blockWidth = 4;
+            minBlocks = 1;
+            break;
+        case NUTEX_DXT2:
+        case NUTEX_DXT3:
+        case NUTEX_DXT4:
+        case NUTEX_DXT5:
+            isCompressed = true;
+            bytesPerBlockOrPixel = 16;
+            blockWidth = 4;
+            minBlocks = 1;
+            break;
+        case NUTEX_RGBA32:
+            isCompressed = false;
+            bytesPerBlockOrPixel = 4;
+            blockWidth = 4;
+            minBlocks = 1;
+            break;
+        case NUTEX_FLOAT16:
+            isCompressed = false;
+            bytesPerBlockOrPixel = 8;
+            blockWidth = 4;
+            minBlocks = 1;
+            break;
+        case NUTEX_FLOAT32:
+            isCompressed = false;
+            bytesPerBlockOrPixel = 16;
+            blockWidth = 4;
+            minBlocks = 1;
+            break;
+        case NUTEX_L8:
+            isCompressed = false;
+            bytesPerBlockOrPixel = 1;
+            blockWidth = 4;
+            minBlocks = 1;
+            break;
+        case NUTEX_ETC1:
+            isCompressed = true;
+            bytesPerBlockOrPixel = 8;
+            blockWidth = 4;
+            minBlocks = 1;
+            break;
+        case 19:
+            isCompressed = false;
+            bytesPerBlockOrPixel = 16;
+            blockWidth = 4;
+            minBlocks = 1;
+            break;
+        case NUTEX_PVRTC2:
+        case NUTEX_PVRTC2A:
+            isCompressed = true;
+            bytesPerBlockOrPixel = 8;
+            blockWidth = 8;
+            minBlocks = 2;
+            break;
+        case NUTEX_PVRTC4:
+        case NUTEX_PVRTC4A:
+            isCompressed = true;
+            bytesPerBlockOrPixel = 8;
+            blockWidth = 4;
+            minBlocks = 2;
+            break;
+        case NUTEX_ATCA:
+            isCompressed = true;
+            bytesPerBlockOrPixel = 16;
+            blockWidth = 4;
+            minBlocks = 1;
+            break;
+        case NUTEX_ATC:
+            isCompressed = true;
+            bytesPerBlockOrPixel = 8;
+            blockWidth = 4;
+            minBlocks = 1;
+            break;
+        case NUTEX_RT_RGBX32:
+        case NUTEX_RT_RGBA32:
+        case NUTEX_RT_D24S8:
+        case NUTEX_RT_SHADOWMAP_DEPTH:
+        case NUTEX_RT_G16R16F:
+            isCompressed = false;
+            bytesPerBlockOrPixel = 4;
+            blockWidth = 4;
+            minBlocks = 1;
+            break;
+        case NUTEX_RT_A16B16G16R16:
+        case NUTEX_RT_HDR:
+        case NUTEX_RT_A16B16G16R16F:
+            isCompressed = false;
+            bytesPerBlockOrPixel = 8;
+            blockWidth = 4;
+            minBlocks = 1;
+            break;
+        default:
+            isCompressed = false;
+            bytesPerBlockOrPixel = 0;
+            blockWidth = 4;
+            minBlocks = 1;
+            break;
     }
 
     if (isAuto != 0) {
