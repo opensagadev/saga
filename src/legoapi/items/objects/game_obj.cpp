@@ -28,6 +28,7 @@
 #include "gamelib/util/gamelib_util_types.h"
 #include "legoapi/menus/core/gamemessages.h"
 #include "legoapi/menus/core/panel.h"
+#include "legoapi/menus/core/text.h"
 #include "legoapi/gizmos/fx/gizmopickups.h"
 #include "legoapi/gizmo/object/gizmopickup.h"
 #include "legoapi/world/world_shared.h"
@@ -3136,4 +3137,157 @@ void ClearLastSafeTakeOver(GameObject_s *object) {
             candidate->takeover_source = NULL;
         }
     }
+}
+
+i32 Tag_UpdateHint(HINT_s *hint) {
+    if (WORLD->area != NULL && WORLD->area == HUB_ADATA)
+        return 0;
+    const i16 tc14_id = id_TC14;
+    i32 tc14 = LSW_HintConditions.tc14_present;
+    for (i32 i = 0; i < 8; ++i) {
+        GameObject_s *object = Player[i];
+        if (object != NULL && (object->apiobj.field_0x1f8 & 0x1080) == 0x1080 && tc14_id == object->id)
+            tc14 = 1;
+    }
+    LSW_HintConditions.tc14_present = tc14;
+    switch (hint->control_mode_ids[0]) {
+        case 600:
+            if (FreePlay == 0)
+                return 0;
+            if (player != NULL && player->apiobj.player_controlled && player->field_0xcc0 != NULL)
+                return 0;
+            return player2 == NULL || static_cast<i8>(player2->apiobj.flags_low) >= 0 || player2->field_0xcc0 == NULL;
+        case 602: {
+            if (Tag_DoneFirst != 0) {
+                Hint_SetComplete(hint);
+                return 0;
+            }
+            if (VehicleArea != 0 || WORLD->current_level == HUB_LDATA)
+                return 0;
+            GameObject_s *second = player2;
+            GameObject_s *first = player;
+            if (first != NULL && static_cast<i8>(first->apiobj.flags_low) < 0 && first->field_0xcc0 != NULL)
+                return 0;
+            if (second != NULL && second->apiobj.player_controlled && second->field_0xcc0 != NULL)
+                return 0;
+            i32 count = 0;
+            i32 active = 0;
+            for (i32 i = 0; i < 8; ++i) {
+                GameObject_s *object = Player[i];
+                if (object != NULL) {
+                    ++count;
+                    active += (object->apiobj.field_0x1f8 & 0x1080) == 0x1080;
+                }
+            }
+            if (active == 2 && count == 2)
+                return 0;
+            return (first != NULL && first->field_0xcc0 == NULL) || (second != NULL && second->field_0xcc0 == NULL);
+        }
+        case 603: {
+            if (!LSW_HintConditions.panel_used) {
+                if (Tag_DoneFirst > 1)
+                    Tag_DoneFirst = 1;
+                return 0;
+            }
+            HINT_s *previous = Hint_FindHint(602);
+            if (Tag_DoneFirst == 2) {
+                Hint_SetComplete(hint);
+                return 0;
+            }
+            if (Tag_DoneFirst != 1 || (previous != NULL && Hint_isComplete(previous) == 0))
+                return 0;
+            if (VehicleArea != 0 || WORLD->current_level == HUB_LDATA)
+                return 0;
+            return (player != NULL && player->field_0xcc0 == NULL) || (player2 != NULL && player2->field_0xcc0 == NULL);
+        }
+        case 605:
+        case 611:
+        case 650:
+            for (i32 i = 0; i < HIGHGAMEOBJECT; ++i) {
+                GameObject_s *object = &Obj[i];
+                if ((object->apiobj.field_0x1f8 & 0x1001) != 0x1001 || object->apiobj.field_0x287 != 0 ||
+                    !object->tag_highlighted)
+                    continue;
+                const bool grab = object->id == id_GRABCONTROL || object->id == id_GRABR2CONTROL;
+                if (hint->control_mode_ids[0] == 650) {
+                    if (grab)
+                        return 1;
+                } else if (!grab) {
+                    const bool beast = object->apiobj.character_data->move_fn == Move_BEAST;
+                    if (beast == (hint->control_mode_ids[0] == 611))
+                        return 1;
+                }
+            }
+            return 0;
+        case 606:
+            if ((Player[0] != NULL && Player[0]->apiobj.player_controlled && Player[0]->field_0xcc0 != NULL &&
+                 Player[0]->id != id_LUKESKYWALKERDAGOBAH) ||
+                (Player[1] != NULL && Player[1]->apiobj.player_controlled && Player[1]->field_0xcc0 != NULL &&
+                 Player[1]->id != id_LUKESKYWALKERDAGOBAH))
+                return WORLD->current_level != SPEEDERCHASEA_LDATA || disable_narrow_socks != 0;
+            return 0;
+        case 647:
+            return WORLD->current_level == SPEEDERCHASEA_LDATA &&
+                   ((Player[0] != NULL && Player[0]->id == id_SPEEDERBIKE) ||
+                    (Player[1] != NULL && Player[1]->id == id_SPEEDERBIKE));
+        case 649:
+            if (VehicleArea == 0)
+                return 0;
+            for (i32 i = 0; i < 2; ++i) {
+                if (Player[i] != NULL && Player[i]->torpedo != NULL && Player[i]->torpedo->count != 0 &&
+                    Player[i]->torpedo->target != 0)
+                    return 1;
+            }
+            return 0;
+        case 651:
+            return (Player[0] != NULL && static_cast<i8>(Player[0]->apiobj.flags_low) < 0 &&
+                    (Player[0]->id == id_GRABCONTROL || Player[0]->id == id_GRABR2CONTROL)) ||
+                   (Player[1] != NULL && static_cast<i8>(Player[1]->apiobj.flags_low) < 0 &&
+                    (Player[1]->id == id_GRABCONTROL || Player[1]->id == id_GRABR2CONTROL));
+        case 654: {
+            if (VehicleArea == 0)
+                return 0;
+            i32 result = 0;
+            for (i32 i = 0; result == 0 && i < 2; ++i) {
+                result = Player[i] != NULL && static_cast<i8>(Player[i]->apiobj.flags_low) < 0 &&
+                         Player[i]->apiobj.field_0x287 == 0 && Player[i]->cable_target_available;
+            }
+            return result;
+        }
+        default:
+            return 0;
+    }
+}
+
+char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer) {
+    if (object != NULL) {
+        if (object->field_0xcc0 != NULL && object->field_0xcc0->apiobj.character_data->name_id != -1)
+            model = object->field_0xcc0->id;
+        else
+            model = object->id;
+    } else if (model == -1) {
+        return TTab[tUNKNOWN];
+    }
+    if (buffer != NULL) {
+        i32 index = -1;
+        if (model == id_WEIRDO1) {
+            if (Game.customizer[0].use_saved_name)
+                index = 0;
+        } else if (model == id_WEIRDO2) {
+            if (Game.customizer[1].use_saved_name)
+                index = 1;
+        }
+        if (index == -1)
+            return TTab[CDataList[model].name_id];
+        NuStrCpy(buffer, Game.customizer[index].name);
+        i32 i = 14;
+        while (i >= 0 && buffer[i] == ' ') {
+            buffer[i] = '\0';
+            --i;
+        }
+        if (i < 0)
+            NuStrCpy(buffer, "?");
+        return buffer;
+    }
+    return TTab[CDataList[model].name_id];
 }
