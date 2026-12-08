@@ -781,13 +781,6 @@ extern "C" {
     }
 }
 
-static f32 ClampUnit(f32 value) {
-    if (value < 0.0f) {
-        return 0.0f;
-    }
-    return value > 1.0f ? 1.0f : value;
-}
-
 static void rtlCalcLights(nuvec_s *position, numtx_s *rotation, f32 scale, rtlidata_s *lighting_data) {
     const NUVEC black = {0.0f, 0.0f, 0.0f};
     i32 slot;
