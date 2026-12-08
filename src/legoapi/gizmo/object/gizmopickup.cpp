@@ -485,9 +485,10 @@ static void PowerUp_EndMsg(GAMEMESSAGE_s *message) {
         return;
     NUVEC position;
     const i32 player = message->player_index;
-    position.x = ICONX;
+    f32 x = ICONX;
     if (player == 0)
-        position.x = -position.x;
+        x = -x;
+    position.x = x;
     position.y = PowerUp_GetPanelY(player) + STATSPOSY;
     position.z = 1.0f;
     ADDGAMEMSG add = AddGameMsg_Default;
