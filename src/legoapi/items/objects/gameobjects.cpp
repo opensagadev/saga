@@ -399,10 +399,10 @@ GameObject_s *AddGameObject(i32 id) {
     object->apiobj.flags_low |= APIOBJECT_FLAG_IN_USE;
     object->apiobj.character = 1;
     object->field_0x1054 = 1;
-    object->apiobj.collision_identity_mask = u64(1) << object_index;
     object->apiobj.field_0xa8 = 1.0f;
     object->field_0x1004 = 1.0f;
     object->field_0x1020 = 2000000.0f;
+    object->apiobj.collision_identity_mask = u64(1) << object_index;
     object->apiobj.field_0x281 = -1;
     object->apiobj.field_0x218 = object->apiobj.water_height = object->apiobj.field_0x220 = 2000000.0f;
 
