@@ -4989,13 +4989,21 @@ void EdRefPlaceable::GetMemberData(void *object, i32 type, void *data, i32 data_
             break;
         case static_cast<i32>(0x80000003): {
             const char *object_name = placeable->GetName();
-            NuStrNCpy(static_cast<char *>(data), object_name ? object_name : "", data_size);
+            if (object_name) {
+                NuStrNCpy(static_cast<char *>(data), object_name, data_size);
+            } else {
+                NuStrNCpy(static_cast<char *>(data), "", data_size);
+            }
             break;
         }
         case static_cast<i32>(0x80000005): {
             const char *params = placeable->params.data ? placeable->params.data + 1 : NULL;
             // The original tests the reference name before copying parameter text.
-            NuStrNCpy(static_cast<char *>(data), name ? params : "", data_size);
+            if (name) {
+                NuStrNCpy(static_cast<char *>(data), params, data_size);
+            } else {
+                NuStrNCpy(static_cast<char *>(data), "", data_size);
+            }
             break;
         }
         case static_cast<i32>(0x80000006): {
