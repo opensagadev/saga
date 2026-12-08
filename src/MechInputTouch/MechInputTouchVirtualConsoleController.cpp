@@ -69,14 +69,14 @@ extern "C" {
 }
 
 void VirtualControlDPad_LockButton::Process(float) {
-    const f32 button_radius_x = radius_x;
-    const f32 button_radius_y = radius_y;
+    const f32 button_radius_x = radius.x;
+    const f32 button_radius_y = radius.y;
     position.x = dpad->position.x;
     position.y = dpad->position.y;
     position.z = dpad->position.z;
     position.w = dpad->position.w;
-    const f32 desired_x = dpad->radius_x * 0.75f + button_radius_x + position.x;
-    const f32 desired_y = position.y - (dpad->radius_y * 0.75f + button_radius_y);
+    const f32 desired_x = dpad->radius.x * 0.75f + button_radius_x + position.x;
+    const f32 desired_y = position.y - (dpad->radius.y * 0.75f + button_radius_y);
     position.x = MAX(button_radius_x - 0.975f, MIN(desired_x, 0.1f));
     position.y = MAX(button_radius_y - 0.975f, MIN(desired_y, 1.0f - button_radius_y));
     alpha_to = alpha = hovered != 0 ? 1.0f : 0.4f;
@@ -167,8 +167,8 @@ void VirtualControlDPad::Process(float elapsed) {
         if (owner != NULL) {
             const f32 x = owner->touch_position.x + drag_offset.x;
             const f32 y = owner->touch_position.y + drag_offset.y;
-            position.x = MAX(radius_x - 0.975f, MIN(x, 0.0f - radius_x));
-            position.y = MAX(radius_y - 0.975f, MIN(y, 0.0f));
+            position.x = MAX(radius.x - 0.975f, MIN(x, 0.0f - radius.x));
+            position.y = MAX(radius.y - 0.975f, MIN(y, 0.0f));
             SuperOptions.left_control_x = position.x;
             SuperOptions.left_control_y = position.y;
         }
@@ -189,7 +189,7 @@ void VirtualControlDPad::Process(float elapsed) {
         const i32 angle = NuAtan2D(dx, dy);
         f32 sx = NU_SIN_LUT(angle);
         f32 sy = NU_COS_LUT(angle);
-        const f32 ratio = distance / radius_y;
+        const f32 ratio = distance / radius.y;
         const f32 strength = static_cast<f32>(static_cast<double>(MAX(0.0f, MIN(ratio, 1.0f))) * 1.4) * 3.0f;
         sx *= strength;
         sy *= strength;
@@ -209,8 +209,8 @@ void VirtualControlDPad::Render() {
     f32 centre_y = 1.0f - position.y;
     centre_x = 0.5f * centre_x;
     centre_y = 0.5f * centre_y;
-    const f32 scaled_x = radius_x * scale;
-    const f32 scaled_y = radius_y * scale;
+    const f32 scaled_x = radius.x * scale;
+    const f32 scaled_y = radius.y * scale;
     const bool all_active =
         (GetMenuID() == 25 && owner != NULL) || MechInputTouchVirtualConsoleController::s_noInputTimer < 0.0f;
 
@@ -247,9 +247,12 @@ void VirtualControlDPad::Render() {
 
     if (GetMenuID() == 25 && controller->button_mover != NULL) {
         MechTouchUITexButton *button_mover = static_cast<MechTouchUITexButton *>(controller->button_mover);
-        mover.radius_x = button_mover->radius_x;
-        mover.radius_y = button_mover->radius_y;
-        mover.position = position;
+        VuVec &mover_position = mover.position;
+        mover_position.x = position.x;
+        mover_position.y = position.y;
+        mover_position.z = position.z;
+        mover_position.w = position.w;
+        mover.radius = button_mover->radius;
         mover.scale_to = mover.scale = button_mover->scale;
         mover.scale_elapsed = mover.scale_duration;
         if (owner != NULL) {

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.37111,
+    "fuzzy_match_percent": 88.3746,
     "total_code": "4722419",
     "matched_code": "1174320",
     "matched_code_percent": 24.866917,
@@ -17949,7 +17949,7 @@
           "address": 4534464,
           "offset": 3644496,
           "size": 1309,
-          "match_percent": 89.98467
+          "match_percent": 99.97701
         },
         {
           "name": "_ZN18VirtualControlDPad7ProcessEf",
@@ -34871,7 +34871,7 @@
           "address": 4503600,
           "offset": 3613632,
           "size": 698,
-          "match_percent": 73.826385
+          "match_percent": 78.65278
         },
         {
           "name": "_ZN10TouchHacks33CheckForAboutToRunIntoKillTerrainER12GameObject_sf",
