@@ -784,11 +784,10 @@ static void DisplayListBeforeFrame(nudisplayscene_s *scene, i32 flip) {
     for (u32 i = 0; i < scene->nmtls; ++i) {
         NUDISPLAYLIST *dl = scene->dlist_mtls[i];
         dl->mtl_last = dl->first;
-        if (!flip) {
-            dl->scene_buffer = 0;
+        if (flip) {
+            dl->scene_buffer = dl->scene_buffer == 0;
         } else {
-            u32 new_buf = (dl->scene_buffer == 0) ? 1 : 0;
-            dl->scene_buffer = new_buf;
+            dl->scene_buffer = 0;
         }
         dl->scene_next = dl->scene_first[dl->scene_buffer];
         ResetRenderStateCache(dl->state);
