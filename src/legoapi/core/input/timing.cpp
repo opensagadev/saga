@@ -266,11 +266,15 @@ void TBOPENFN(char *name, i32 type) {
             return;
     }
     const i32 existing_count = *count;
-    for (i32 index = 0; index < existing_count; ++index) {
+    i32 index;
+    for (index = 0; index < existing_count; ++index) {
         if (NuStrCmp(name, labels[index].name) == 0) {
-            TBSTART(index, type);
-            return;
+            break;
         }
+    }
+    if (index < existing_count) {
+        TBSTART(index, type);
+        return;
     }
     if (!(*count < 12)) {
         return;

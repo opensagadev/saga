@@ -688,6 +688,7 @@ void CollectAllCharacters(i32 only_story) {
 
 i32 Collection_GetIDList(COLLECTION_s *collection, u32 model_flag_mask, u32 required_model_flags, i16 *ids,
                          i32 *first_id, i32 *second_id, i32 unused) {
+    i32 index;
     (void)unused;
     if (first_id != NULL) {
         *first_id = -1;
@@ -697,7 +698,7 @@ i32 Collection_GetIDList(COLLECTION_s *collection, u32 model_flag_mask, u32 requ
     }
 
     i32 result_count = 0;
-    for (i32 index = 0; index < collection->count_y; ++index) {
+    for (index = 0; index < collection->count_y; ++index) {
         const i16 id = collection->list[index].id;
         if ((CDataList[id].model_flags & model_flag_mask) != required_model_flags) {
             continue;
