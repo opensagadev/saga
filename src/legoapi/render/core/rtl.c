@@ -591,7 +591,7 @@ extern "C" {
                     // Stop at a full cell instead of wrapping the count.
                     if (*indices == 127)
                         return;
-                    ++*indices;
+                    *indices += 1;
                     indices[*indices] = static_cast<char>(index);
                     ++buffer->addr;
                     ++index;
@@ -1448,9 +1448,9 @@ extern "C" {
         i32 index = light - curr_set->lights;
         for (rtl_s *entry = curr_set->lights; entry < &curr_set->lights[128]; ++entry) {
             if (entry->field_79 >= index)
-                --entry->field_79;
+                entry->field_79 -= 1;
             if (entry->field_7a >= index)
-                --entry->field_7a;
+                entry->field_7a -= 1;
         }
         rtl_s *next = light + 1;
         while (light < &curr_set->lights[128] && light->type != 0) {
