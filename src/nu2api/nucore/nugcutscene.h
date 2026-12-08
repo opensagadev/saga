@@ -189,7 +189,11 @@ struct NUGCUTCHARANIM_s {
 };
 
 struct NUGCUTTRIGGEREVENT_s {
-    i32 field_00;
+    // Trigger state index in the low half; the word is copied whole between scene instances.
+    union {
+        i32 field_00;
+        i16 target_index;
+    };
     void *field_04;
     StateAnim *state_animation;
 };

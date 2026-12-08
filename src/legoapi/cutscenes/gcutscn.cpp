@@ -435,7 +435,7 @@ static void instNuGCutTriggerSysUpdate(instNUGCUTSCENE_s *instance, float frame)
             continue;
         }
         NUGCUTTRIGGEROWNER_s *trigger_owner = static_cast<NUGCUTTRIGGEROWNER_s *>(trigger_instance->owner);
-        const i32 trigger_index = static_cast<i16>(event->field_00);
+        const i32 trigger_index = event->target_index;
         if (value != 0) {
             trigger_owner->states[trigger_index].flags |= 1;
         } else {
@@ -765,14 +765,12 @@ extern "C" {
         if (trigger_system != NULL && trigger_names != NULL) {
             const CutSceneTriggerNameTable *table = static_cast<const CutSceneTriggerNameTable *>(trigger_names);
             for (i32 i = 0; i < trigger_system->event_count; ++i) {
-                // The &trigger_system->events[i]'s target index is the low 16 bits of field_00 (read back as i16
-                // elsewhere).
-                u16 *target_index = reinterpret_cast<u16 *>(&trigger_system->events[i].field_00);
+                i16 *target_index = &trigger_system->events[i].target_index;
                 for (i32 j = 0; j < table->count; ++j) {
-                    *target_index = 0xffff;
+                    *target_index = -1;
                     if (NuStrICmp(static_cast<char *>(trigger_system->events[i].field_04), table->entries[j].name) ==
                         0) {
-                        *target_index = static_cast<u16>(j);
+                        *target_index = static_cast<i16>(j);
                         break;
                     }
                 }
@@ -1208,7 +1206,7 @@ extern "C" {
                 u8 value[12];
                 if (StateAnimEvaluate(event->state_animation, state_index, value, 1.0f) != 0) {
                     NUGCUTTRIGGEROWNER_s *owner = static_cast<NUGCUTTRIGGEROWNER_s *>(inst_system->owner);
-                    NUGCUTTRIGGERSTATE_s *state = &owner->states[static_cast<i16>(event->field_00)];
+                    NUGCUTTRIGGERSTATE_s *state = &owner->states[event->target_index];
                     if (value[0] != 0) {
                         state->flags |= 1;
                     } else {
