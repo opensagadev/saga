@@ -3908,7 +3908,7 @@ extern "C" void eduiMenuDestroyItems(eduimenu_s *menu) {
         eduicbProcessPropKeyboard(menu, item, delta_time, pad);
         eduiSetCameraEnabled(1);
         if ((filter->pressed) ||
-            (pad && item->type == 17 && (pad->digital_buttons & EDUI_CURSOR_PRIMARY))) {
+            (item->type == 17 && (pad->digital_buttons & EDUI_CURSOR_PRIMARY))) {
             if (filter->button) {
                 eduiSetCameraEnabled(0);
                 filter->button(menu, item, edui_cursor_buttons);
