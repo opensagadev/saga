@@ -1352,32 +1352,29 @@ void NuSound3Update(void) {
         NuSound3Voice *playback_end = g_NuSoundVoicesPendingPlayback.End();
         for (NuSound3Voice *entry = g_NuSoundVoicesPendingPlayback.Front(); entry != playback_end;) {
             NuSound3Voice *next = entry->intrusive_next;
-            if (NuSound.GetVoiceCount() >= 30) {
-                // ORIG_BUG: the entry is freed while still linked into the pending list.
-                delete entry;
-                entry = next;
-                continue;
+            // ORIG_BUG: an entry over the hardware-voice budget is freed while still
+            // linked into the pending list.
+            if (NuSound.GetVoiceCount() < 30) {
+                StreamListRemove(&g_NuSoundVoicesPendingPlayback, entry);
+                NuSoundVoice *voice = NuSound.CreateVoice(entry->source, entry->loop);
+                if (voice != NULL) {
+                    entry->weak_ptr.Set(voice);
+                    voice->SetAutoDelete(true);
+                    voice->SetVolume(PS2VolumeToScalar(entry->volume));
+                    voice->SetPitch(entry->pitch);
+                    if (entry->source_position != NULL) {
+                        voice->SetFalloff(entry->falloff_a, entry->falloff_b, NuSoundSystem::FalloffType::LINEAR);
+                        voice->SetPosition((VuVec *)&entry->position);
+                        voice->SetSurroundMode(NuSoundSystem::SurroundMode::ZERO);
+                        voice->SetListeners(NuSound.GetListeners());
+                    }
+                    voice->Play();
+                    StreamListPushBack(&g_NuSoundVoicesActive, entry);
+                    entry = next;
+                    continue;
+                }
             }
-            StreamListRemove(&g_NuSoundVoicesPendingPlayback, entry);
-            NuSoundVoice *voice = NuSound.CreateVoice(entry->source, entry->loop);
-            if (voice == NULL) {
-                delete entry;
-                entry = next;
-                continue;
-            }
-
-            entry->weak_ptr.Set(voice);
-            voice->SetAutoDelete(true);
-            voice->SetVolume(PS2VolumeToScalar(entry->volume));
-            voice->SetPitch(entry->pitch);
-            if (entry->source_position != NULL) {
-                voice->SetFalloff(entry->falloff_a, entry->falloff_b, NuSoundSystem::FalloffType::LINEAR);
-                voice->SetPosition((VuVec *)&entry->position);
-                voice->SetSurroundMode(NuSoundSystem::SurroundMode::ZERO);
-                voice->SetListeners(NuSound.GetListeners());
-            }
-            voice->Play();
-            StreamListPushBack(&g_NuSoundVoicesActive, entry);
+            delete entry;
             entry = next;
         }
 

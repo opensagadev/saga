@@ -285,17 +285,16 @@ void SurfaceMaskOff(u32 *surface_mask) {
 }
 
 void Surfaces_Reset() {
-    SURFACEBITS_DUST = 0;
     LAYER_HOVERIGNORE = 0x10;
-    u16 no_dust = 0;
+    SURFACEBITS_DUST = 0;
+    SURFACEBITS_NODUST = 0;
     for (i32 i = 0; i < 32; ++i) {
         if ((TerSurface[i].flags & 4) != 0) {
             SURFACEBITS_DUST |= 1 << i;
         } else {
-            no_dust |= 1 << i;
+            SURFACEBITS_NODUST |= 1 << i;
         }
     }
-    SURFACEBITS_NODUST = no_dust;
 }
 
 void GetSurfaceInfo(GameObject_s *object, i32 update_surface, f32 shadow_height) {
