@@ -316,7 +316,7 @@ static void SecurityDoors_Reset(void *world_data, void *, void *progress_data) {
 
     WORLDINFO *world = static_cast<WORLDINFO *>(world_data);
     SECURITYDOOR *door = world->security_doors;
-    if (door == NULL || world->security_door_count <= 0) {
+    if (door == NULL) {
         return;
     }
 
