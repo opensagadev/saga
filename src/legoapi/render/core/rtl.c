@@ -359,15 +359,15 @@ extern "C" {
         }
     }
 
-    i32 rtlDynamicAllocTemplate(rtlset *set, i32 user_id) {
+    i32 rtlDynamicAllocTemplate(usize rtl_set, i32 user_id) {
         i32 id = -1;
-        i32 template_id = rtlFindByUserId(reinterpret_cast<usize>(set), user_id);
+        i32 template_id = rtlFindByUserId(rtl_set, user_id);
         if (template_id >= 0) {
             id = rtlDynamicAlloc();
             if (id >= 0) {
                 rtl_s *light = reinterpret_cast<rtl_s *>(NuLstGetByIdx(rtl_dynamic_pool, id));
-                rtlset *source = set;
-                *light = source->lights[template_id];
+                rtlset *set = reinterpret_cast<rtlset *>(rtl_set);
+                *light = set->lights[template_id];
                 return id;
             }
         }
