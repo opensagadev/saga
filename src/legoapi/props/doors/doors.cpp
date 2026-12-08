@@ -498,7 +498,8 @@ void Door_GoThrough(WORLDINFO_s *world, DOOR_s *door, i32 player_triggered) {
     Door_NextSock = static_cast<i8>(door->next_sock);
     Door_SetCutCam(door);
     ResetBits |= RESETBIT_DOOR_TRANSITION;
-    if (NewLData != NULL && NewLData != world->current_level) {
+    const bool new_level = NewLData != NULL && NewLData != world->current_level;
+    if (new_level) {
         if (world->area == HUB_ADATA) {
             Hub_ActivateDoorMenu(&NewLData);
         } else if (NewLData->area_index == world->level_sub_id) {
