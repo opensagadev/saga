@@ -814,12 +814,7 @@ static void GizTurrets_StoreProgress(void *, void *system_ptr, void *progress_pt
 static void GizTurrets_Reset(void *world_ptr, void *system_ptr, void *progress_ptr) {
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
     GIZTURRETSYS_s *system = static_cast<GIZTURRETSYS_s *>(system_ptr);
-    if (system->count == 0) {
-        return;
-    }
-
     GIZTURRET_s *turret = system->turrets;
-    const i32 has_progress = progress_ptr != NULL;
     for (i32 index = 0; index < system->count; ++index, ++turret) {
         turret->field_0x12e = turret->field_0x12f;
         turret->flags |= GIZTURRET_FLAG_ACTIVE | GIZTURRET_FLAG_VISIBLE;
@@ -874,7 +869,7 @@ static void GizTurrets_Reset(void *world_ptr, void *system_ptr, void *progress_p
             }
         }
 
-        if (index <= 0x3f && has_progress != 0) {
+        if (index <= 0x3f && progress_ptr != NULL) {
             GIZTURRETPROGRESS_s *progress = static_cast<GIZTURRETPROGRESS_s *>(progress_ptr);
             const i32 word = index >> 5;
             const u32 bit = 1u << (index & 31);
@@ -893,7 +888,7 @@ static void GizTurrets_Reset(void *world_ptr, void *system_ptr, void *progress_p
             for (GAMEANIMOBJ_s *object = turret->anim_set->objects; object != NULL; object = object->next) {
                 u8 *object_data = static_cast<u8 *>(object->object_data);
                 if (object_data[1] == 3) {
-                    NuSpecialSetVisibility(&object->special, (turret->flags >> 5) & 1);
+                    NuSpecialSetVisibility(&object->special, turret->update_disabled);
                 }
             }
         }
