@@ -4443,10 +4443,11 @@ bool OccluderSet::IsOccludedOBB(nuvec_s const *minimum, nuvec_s const *maximum, 
             continue;
         NUVEC4 *v = record.transformed;
         float winding = (v[2].x - v[0].x) * (v[1].y - v[0].y) - (v[1].x - v[0].x) * (v[2].y - v[0].y);
+        bool clockwise = winding > 0.0f;
         bool inside = true;
         for (i32 edge = 0; edge < 4 && inside; ++edge) {
-            i32 start = !(winding <= 0.0f) ? edge : 3 - edge;
-            i32 end = winding > 0.0f ? (edge + 1) & 3 : (6 - edge) & 3;
+            i32 start = clockwise ? edge : 3 - edge;
+            i32 end = clockwise ? (edge + 1) & 3 : (6 - edge) & 3;
             NUVEC4 normal;
             normal.y = -(v[end].x - v[start].x);
             normal.x = v[end].y - v[start].y;
