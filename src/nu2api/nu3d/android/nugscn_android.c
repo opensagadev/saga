@@ -343,13 +343,14 @@ static void PreWarmGeomsAndBakeVAOs(nudisplayscene_s *scene, nunativegscene_s *)
 }
 
 extern "C" void NuGScnFixupPS(NUGSCN *scene) {
+    static const i32 MaxBlendShapes = 64;
     i32 i;
     i32 ndynamic;
     nunativegscene_s *native_scene;
     NUDISPLAYLISTGEOM *geometry;
     i32 index_index;
     i32 vertex_index;
-    i32 dynamic_indices[64];
+    i32 dynamic_indices[MaxBlendShapes];
 
     native_scene = scene->field437_0x1d0;
     ndynamic = 0;
