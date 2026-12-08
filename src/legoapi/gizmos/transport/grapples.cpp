@@ -798,7 +798,7 @@ void Grapple_MoveCode(GameObject_s *object) {
         GameAudio_PlaySfx(0x45, &object->apiobj.collision_position, 0, 0);                                             \
         if (object->apiobj.player_controlled)                                                                          \
             Hint_SetComplete(LEGOHINT_GRAPPLE);                                                                        \
-        if (GRAPPLE_CURRENT != NULL && GRAPPLE_CURRENT->has_terrain_platform == 0 && object->field_0x7a3 == 1) {       \
+        if (GRAPPLE_CURRENT->has_terrain_platform == 0 && object->field_0x7a3 == 1) {                                  \
             const f32 height = (0.1f + GRAPPLE_CURRENT->position.y) - object->apiobj.lower_position.y;                 \
             if (height > 0.0f) {                                                                                       \
                 const f32 speed = NuFsqrt(-2.0f * object->apiobj.character_data->game_character->gravity * height);    \
