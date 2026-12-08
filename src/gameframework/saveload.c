@@ -299,8 +299,9 @@ extern "C" {
     }
 
     i32 saveloadCheckSlotsUsed(void) {
+        i32 slot;
         i32 used = 0;
-        for (i32 slot = 0; slot <= 5; ++slot) {
+        for (slot = 0; slot <= 5; ++slot) {
             char *name = fullslotname(slot);
             FILE *file = fopen(name, "rb");
             if (file) {
