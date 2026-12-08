@@ -2938,12 +2938,14 @@ NUDATHDR *NuDatOpenEx(char *filepath, VARIPTR *buf, i32 *_unused, i16 mode) {
     char _unused2[256];
     i32 path_len;
     i32 i;
+    i32 n;
     NUFILE file;
     i64 seek_offset;
     i32 file_len;
     i32 bytes_read;
     i32 _unused4;
     i32 read_buf[2];
+    i32 _unused3[2];
     i32 total_read;
 
     NUDATHDR *hdr;
@@ -2956,16 +2958,14 @@ NUDATHDR *NuDatOpenEx(char *filepath, VARIPTR *buf, i32 *_unused, i16 mode) {
     i32 dfnodev2_size;
     i32 dfnodev1_size;
     i32 buffering;
-    i32 _unused3;
 
-    _unused3 = 0;
+    _unused3[0] = 0;
     total_read = 0;
 
     buffering = nufile_buffering_enabled;
 
     file = NuFileOpenDF(filepath, (NUFILEMODE)mode, NULL, 0);
     if (file != 0) {
-        i32 n;
         bytes_read = 0;
 
         file_len = NuFileOpenSize(file);
@@ -3029,8 +3029,8 @@ NUDATHDR *NuDatOpenEx(char *filepath, VARIPTR *buf, i32 *_unused, i16 mode) {
             old_ver = (NUDFNODE_V1 *)hdr->file_tree;
 
             for (n = hdr->tree_node_count - 1; n > 0; n--) {
-                hdr->file_tree[n].unknown = 0;
                 hdr->file_tree[n].unknown2 = 0;
+                hdr->file_tree[n].unknown = 0;
                 hdr->file_tree[n].name = old_ver[n].name;
                 hdr->file_tree[n].sibling_idx = old_ver[n].sibling_idx;
                 hdr->file_tree[n].child_idx = old_ver[n].child_idx;
@@ -3059,8 +3059,7 @@ NUDATHDR *NuDatOpenEx(char *filepath, VARIPTR *buf, i32 *_unused, i16 mode) {
 
         for (n = 0; n < hdr->tree_node_count; n++) {
             _unused4 = 0;
-            hdr->file_tree[n].name = reinterpret_cast<char *>(reinterpret_cast<usize>(hdr->file_tree[n].name) +
-                                                              (reinterpret_cast<usize>(hdr->leaf_names) - _unused4));
+            hdr->file_tree[n].name += reinterpret_cast<usize>(hdr->leaf_names) - _unused4;
         }
 
         hdr->file_tree[0].name = NULL;
