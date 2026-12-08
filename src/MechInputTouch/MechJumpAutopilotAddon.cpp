@@ -96,17 +96,16 @@ void MechJumpAutoPilotAddon::LookForLandingPoint() {
         field_9d = false;
         if (LookForLandingSpotAroundPoint(field_74))
             state = 3;
-    } else if (field_9c != 0) {
+        return;
+    }
+    if (field_9c != 0) {
         field_9c = false;
-        if (!LookForLandingSpotAroundPoint(field_64)) {
-            state = 5;
+        if (LookForLandingSpotAroundPoint(field_64)) {
+            state = 3;
             return;
         }
-        state = 3;
-        return;
-    } else {
-        state = 5;
     }
+    state = 5;
 }
 
 bool MechJumpAutoPilotAddon::LookForLandingSpotAroundPoint(VuVec const &point) {
