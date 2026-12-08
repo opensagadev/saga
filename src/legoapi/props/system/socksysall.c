@@ -1052,27 +1052,30 @@ extern "C" {
     }
 
     void ComplexSockAngles(SOCKROT *angles) {
+        i32 i;
         SOCKPOSITION *positions = TempSPosList;
         i32 count = TempSPosCount;
+        f32 distance;
+        f32 ratio;
+        f32 projection;
+        NUVEC from, to, direction, offset, midpoint;
         if (count > 0) {
             angles->x = positions[0].midpoint_rotation.x;
             angles->y = positions[0].midpoint_rotation.y;
             if (count > 1) {
-                NUVEC midpoint = positions[0].midpoint;
-                for (i32 i = 1; i < count; ++i) {
-                    NUVEC from = midpoint;
-                    NUVEC direction;
-                    NUVEC offset;
-                    NUVEC to = positions[i].midpoint;
+                midpoint = positions[0].midpoint;
+                for (i = 1; i < count; ++i) {
+                    from = midpoint;
+                    to = positions[i].midpoint;
                     NuVecSub(&direction, &to, &from);
-                    f32 distance =
+                    distance =
                         NuFsqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
-                    f32 ratio = NuFdiv(1.0f, distance);
+                    ratio = NuFdiv(1.0f, distance);
                     direction.x *= ratio;
                     direction.y *= ratio;
                     direction.z *= ratio;
                     NuVecSub(&offset, &temp_pos, &from);
-                    f32 projection = offset.x * direction.x + offset.y * direction.y + offset.z * direction.z;
+                    projection = offset.x * direction.x + offset.y * direction.y + offset.z * direction.z;
                     if (projection > 0.0f) {
                         if (projection >= 1.0f) {
                             angles->x = positions[i].midpoint_rotation.x;
