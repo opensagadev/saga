@@ -57,12 +57,12 @@ template <typename T> class NuSoundWeakPtrObj {
         NuSoundWeakPtrListNode::sPtrListLock.Lock();
 
         // Insert before the end sentinel.
-        NuSoundWeakPtrListLink *link = node;
         NuSoundWeakPtrListLink *tail = this->tail;
+        NuSoundWeakPtrListLink *link = node;
         NuSoundWeakPtrListLink *previous = tail->prev;
         tail->prev = static_cast<NuSoundWeakPtrListNode *>(link);
         link->prev = static_cast<NuSoundWeakPtrListNode *>(previous);
-        previous->next = node;
+        previous->next = static_cast<NuSoundWeakPtrListNode *>(link);
         link->next = static_cast<NuSoundWeakPtrListNode *>(tail);
         this->weak_count++;
 

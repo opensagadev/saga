@@ -219,8 +219,8 @@ template <typename T, usize Offset> class NuEListOffset {
     }
 
     bool PushBack(T *entry) {
-        Link *entry_link = LinkOf(entry);
         Link *end_link = LinkOf(end);
+        Link *entry_link = LinkOf(entry);
         Link *previous_link = LinkOf(end_link->prev);
         end_link->prev = CheckedEntryOf(entry_link);
         entry_link->prev = CheckedEntryOf(previous_link);

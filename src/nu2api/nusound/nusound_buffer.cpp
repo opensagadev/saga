@@ -7,7 +7,8 @@ NuSoundCriticalSection NuSoundBuffer::sCriticalSection;
 NuSoundBuffer::NuSoundBuffer() {
     this->context.read_size = 0;
     this->context.size2 = 0;
-    this->context.flags &= 0xfc;
+    this->context.start_of_stream = 0;
+    this->context.end_of_stream = 0;
     this->context.field5_0x20 = 0;
     this->context.size3 = 0;
 
@@ -20,7 +21,8 @@ NuSoundBuffer::NuSoundBuffer() {
 }
 
 NuSoundBuffer::NuSoundBuffer(char *address, u64 size) {
-    this->context.flags &= 0xfc;
+    this->context.start_of_stream = 0;
+    this->context.end_of_stream = 0;
     this->context.read_size = 0;
     this->context.size2 = 0;
     this->context.field5_0x20 = 0;
@@ -48,7 +50,8 @@ void NuSoundBuffer::Free() {
         NuSoundSystem::FreeMemory(this->memory_discipline, (usize)this->memory_buffer, this->size);
     }
 
-    this->context.flags &= 0xfc;
+    this->context.start_of_stream = 0;
+    this->context.end_of_stream = 0;
 
     this->address = NULL;
     this->size = 0;

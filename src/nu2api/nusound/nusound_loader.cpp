@@ -111,7 +111,8 @@ i32 NuSoundLoader::Load(NuSoundStreamDesc *desc, NuSoundBuffer *buffer) {
     context.read_size = read;
     context.size2 = read;
     context.size3 = 0;
-    context.flags |= 3;
+    context.start_of_stream = 1;
+    context.end_of_stream = 1;
     context.field5_0x20 = 0;
     buffer->SetCurrentContext(context);
     buffer->Unlock();
@@ -172,7 +173,7 @@ NuSoundBuffer::Context NuSoundLoader::FillStreamBuffer(NuSoundBuffer *buffer, bo
             u64 size_limit = buffer->GetBufferSize();
             u64 encoded_size = this->desc->GetEncodedLengthBytes();
             if (size_limit >= encoded_size || !param3) {
-                context.flags |= 2;
+                context.end_of_stream = 1;
                 break;
             }
         }
