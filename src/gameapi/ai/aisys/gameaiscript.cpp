@@ -6279,13 +6279,15 @@ static i32 Action_SetMaxMovementRange(AISYS *, AISCRIPTPROCESS *processor, AIPAC
         return 1;
     }
 
-    GameObject_s *object = packet != NULL && packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
-    if (object != NULL) {
-        object->ai.movement_target_radius = range;
-        if (range > 0.0f)
-            object->ai.movement_range_mode = range_type;
-        else
-            object->ai.movement_range_mode = 0;
+    if (packet != NULL && packet->owner != NULL) {
+        GameObject_s *object = packet->owner->apiobj.objptr;
+        if (object != NULL) {
+            object->ai.movement_target_radius = range;
+            if (range > 0.0f)
+                object->ai.movement_range_mode = range_type;
+            else
+                object->ai.movement_range_mode = 0;
+        }
     }
     return 1;
 }
