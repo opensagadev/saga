@@ -1958,8 +1958,8 @@ void InitGameAfterConfig(void) {
             Cheat_SetArea(static_cast<i8>(area->cheat), area_id);
     }
 
-    for (i32 level_id = 0; level_id < LEVELCOUNT; ++level_id) {
-        LEVELDATA *level = &LDataList[level_id];
+    LEVELDATA *level = LDataList;
+    for (i32 level_id = 0; level_id < LEVELCOUNT; ++level_id, ++level) {
         if (static_cast<u16>(level->unknown_060) > 799)
             level->unknown_060 = tUNKNOWN;
         level->area_index = 0xff;
@@ -1967,7 +1967,7 @@ void InitGameAfterConfig(void) {
         bool found = false;
         for (area_index = 0; area_index < AREACOUNT && !found; ++area_index) {
             AREADATA *area = &ADataList[area_index];
-            for (i32 area_level = 0; area_level < area->level_count && !found; ++area_level) {
+            for (i32 area_level = 0; !found && area_level < area->level_count; ++area_level) {
                 if (area->levels[area_level] == level_id) {
                     level->area_level_index = area_level;
                     level->area_index = area_index;
