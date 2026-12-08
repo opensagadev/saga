@@ -3779,7 +3779,7 @@ static void edrtlDrawBurnouts() {
     }
     for (i32 index = 0; index < 32; ++index) {
         i32 colour;
-        i32 segments;
+        u32 segments;
         if (edrtl_edit_burnset->selected_index == index) {
             colour = 0xf0f0f0f0;
             segments = 48;
