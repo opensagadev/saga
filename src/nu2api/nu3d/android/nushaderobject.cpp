@@ -1043,7 +1043,7 @@ static void SetTextureAddressMode(u32 wrap_s, u32 wrap_t) {
 
 // Original 0x30bd60: apply sampler state to every active material texture.
 extern "C" void NuShaderObjectGLSLSetupTextureStates(NUSHADEROBJECT *shader, numtl_s *mtl) {
-    static const char source[] = "i:/SagaTouch-Android_9176564/nu2api.saga/shaderbuilder/android/nushaderobject.cpp";
+    const char *const source = "i:/SagaTouch-Android_9176564/nu2api.saga/shaderbuilder/android/nushaderobject.cpp";
     NuCheckGLErrorsFL(source, 0x479);
     u32 active = TextureSemantics(shader->usage_mask);
     for (i32 semantic = 0; active; ++semantic, active >>= 1) {
