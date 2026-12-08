@@ -8026,6 +8026,7 @@ extern "C" {
             while (processor->action_node != NULL) {
                 AIACTION *action = reinterpret_cast<AIACTION *>(processor->action_node);
                 bool action_completed = true;
+                bool next_action = true;
                 if (action->def != NULL && action->def->eval_fn != NULL) {
                     i32 first_time = 0;
                     if (processor->is_first_time_action) {
@@ -8071,11 +8072,12 @@ extern "C" {
                     if (!action_completed) {
                         break;
                     }
+                    next_action = !processor->is_first_time_action;
                 } else {
                     processor->is_first_time_action = 0;
                 }
 
-                if (!processor->is_first_time_action) {
+                if (next_action) {
                     NULISTLNK *action_node = processor->action_node;
                     if (action_node != NULL) {
                         action_node = NuLinkedListGetNext(&processor->state->actions, action_node);
