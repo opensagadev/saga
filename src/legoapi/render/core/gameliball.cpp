@@ -8777,7 +8777,7 @@ static void UpdateTotalPtls(debinftype *effect) {
 
     for (i32 i = 0; i < 512; ++i) {
         i32 instance_id = edpp_ptls[i].instance_id;
-        if (instance_id == 99999 || instance_id == -1) {
+        if (instance_id == -1 || instance_id == 99999) {
             continue;
         }
 
@@ -15749,8 +15749,8 @@ void FileLoadSingleEffectType(debinftype *effect, i32 version, char category) {
         effect->repeat_box.z = EdFileReadFloat();
     } else {
         effect->use_explicit_clip_box = 0;
-        effect->repeat_box.y = 1.0f;
         effect->repeat_box.x = 1.0f;
+        effect->repeat_box.y = 1.0f;
         effect->repeat_box.z = 1.0f;
     }
     if (version >= 36) {
