@@ -1098,9 +1098,12 @@ static void JumpAnimCode(GameObject_s *object) {
                 if (packet->blending == 0 && object->context_animation == packet->animation_index &&
                     (packet->flags & 1) != 0) {
                     object->airborne_input_timer += FRAMETIME;
-                    if (object->airborne_input_timer >= 0.1f &&
-                        (object->nearby_floor_distance == 2000000.0f || object->nearby_floor_distance > 0.35f)) {
-                        object->jump_falling = 1;
+                    if (object->airborne_input_timer >= 0.1f) {
+                        const bool far_from_floor =
+                            object->nearby_floor_distance == 2000000.0f || object->nearby_floor_distance > 0.35f;
+                        if (far_from_floor) {
+                            object->jump_falling = 1;
+                        }
                     }
                 } else {
                     object->airborne_input_timer = 0.0f;
