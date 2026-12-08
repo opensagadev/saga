@@ -74,7 +74,6 @@ extern "C" {
     /// @return void
     void NuTrigInit(void);
 
-    i16 NuACos(f32 cos);
     i32 NuAtan2D(f32 dx, f32 dy);
     f32 NuAtan2(f32 dx, f32 dy);
 
