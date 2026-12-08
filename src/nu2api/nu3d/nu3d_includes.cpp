@@ -19254,7 +19254,9 @@ extern "C" i32 NuSpecialForceToAlpha(nuhspecial_s *special) {
 
 NUMTL *NuMtlCreate(i32 count) {
     const i32 render_plane = numtl_renderplane;
+    // ORIG_BUG: `result` is never set when `count` is not positive.
     NUMTL *mtl = NULL;
+    NUMTL *result;
 
     for (i32 i = 0; i < count; i++) {
         NUMTL *next = mtl;
@@ -19277,11 +19279,12 @@ NUMTL *NuMtlCreate(i32 count) {
         mtl->attribs.unknown_6_128 = true;
 
         mtl->next = next;
+        result = mtl;
     }
 
-    NuMtlCreatePS(mtl, 0);
+    NuMtlCreatePS(result, 0);
 
-    return mtl;
+    return result;
 }
 
 i32 NuQFntReadPS(VUFNT *font, i32 tex_id, i32 flags, i32 render_plane, VARIPTR *buf, VARIPTR buf_end) {
