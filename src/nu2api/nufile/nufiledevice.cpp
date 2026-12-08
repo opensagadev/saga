@@ -12,10 +12,10 @@ NuFileDevice *NuFileDevice::sm_Devices[16];
 i32 NuFileDevice::sm_NumDevices;
 NuFileDevice *NuFileDevice::sm_DefaultDevice;
 NuFileDevice *NuFileDevice::sm_HostDevice;
-i32 NuFileDevice::sm_NumRules;
-NuFileDevice::PathRule NuFileDevice::sm_Rules[32];
-NuFileDevice::DirectoryHandle NuFileDevice::sm_DirectoryHandles[16];
 NuCriticalSection NuFileDevice::sm_CriticalSection(NULL);
+NuFileDevice::DirectoryHandle NuFileDevice::sm_DirectoryHandles[16];
+NuFileDevice::PathRule NuFileDevice::sm_Rules[32];
+i32 NuFileDevice::sm_NumRules;
 
 // The original's NuMemory.h string duplicate, allocated from the thread heap.
 static inline char *DuplicateString(const char *string) {

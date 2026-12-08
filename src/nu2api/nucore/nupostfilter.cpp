@@ -1277,11 +1277,13 @@ char constantdepth_vx[] =
     "\r\n"
     "\r\n";
 
-u32 NuPostFilter::m_fullscreenVertexBuffer, NuPostFilter::m_fullscreenIndexBuffer;
-u32 NuPostFilter::m_fullscreenVertexFormat, NuPostFilter::m_fullscreenGridVertexBuffer;
-u32 NuPostFilter::m_fullscreenGridIndexBuffer;
-i32 NuPostFilter::m_quadGridPrimCount;
 i32 NuPostFilter::m_quadGridVertCount;
+i32 NuPostFilter::m_quadGridPrimCount;
+u32 NuPostFilter::m_fullscreenGridVertexBuffer;
+u32 NuPostFilter::m_fullscreenGridIndexBuffer;
+u32 NuPostFilter::m_fullscreenVertexBuffer;
+u32 NuPostFilter::m_fullscreenIndexBuffer;
+u32 NuPostFilter::m_fullscreenVertexFormat;
 
 void NuPostFilter::initSharedResources(i32, i32) {
     BeginCriticalSectionGL("i:/SagaTouch-Android_9176564/nu2api.saga/nu3d/android/nupostfilter.cpp", 0x2a);
