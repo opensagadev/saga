@@ -1041,10 +1041,13 @@ static void MenuUpdateTitles(MENU *menu) {
 
 void MenuUpdateOptions(MENU_s *menu) {
     GameSetSoundVolume(&TempOptions);
-    if (WORLD->current_level != TITLES_LDATA)
+    if (WORLD->current_level != TITLES_LDATA) {
         GameSetMusicVolume(&TempOptions);
-    else
-        legoSetMusicVolume(SuperOptions.music_enabled != 0 ? GameGetMusicVolume(&TempOptions) : 0.0f);
+    } else if (SuperOptions.music_enabled != 0) {
+        legoSetMusicVolume(GameGetMusicVolume(&TempOptions));
+    } else {
+        legoSetMusicVolume(0.0f);
+    }
 
     i32 preview = 0;
     f32 wait = opts_sfx_wait - FRAMETIME;
