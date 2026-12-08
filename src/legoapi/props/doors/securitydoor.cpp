@@ -190,23 +190,24 @@ static void SecurityDoors_Draw(void *world_data, void *, float) {
     const f32 pulse = 0.8f + NU_SIN_LUT(static_cast<i32>(pulse_phase)) * 0.2f;
 
     for (i32 i = 0; i < world->security_door_count; ++i, ++door) {
+        NUMTX matrix;
+        f32 distance_squared;
         door->flag_08 = 0;
         if (door->visible) {
             if (world->lev_objs[81].active != 0) {
-                NUMTX matrix = door->leaf_matrix[0];
+                matrix = door->leaf_matrix[0];
                 if (NuSpecialDrawAt(&world->lev_objs[81].special, &matrix) != 0) {
                     door->flag_08 = 1;
                 }
             }
             if (world->lev_objs[82].active != 0) {
-                NUMTX matrix = door->leaf_matrix[1];
+                matrix = door->leaf_matrix[1];
                 if (NuSpecialDrawAt(&world->lev_objs[82].special, &matrix) != 0) {
                     door->flag_08 = 1;
                 }
             }
 
             if (door->active && !door->opened && world->lev_objs[85].active != 0) {
-                NUMTX matrix;
                 NuMtxSetRotationY(&matrix, rotation);
                 if (door->terrain_angle_x != 0) {
                     NuMtxRotateZ(&matrix, door->terrain_angle_x);
@@ -216,7 +217,6 @@ static void SecurityDoors_Draw(void *world_data, void *, float) {
                 }
                 NuMtxTranslate(&matrix, &door->player_position);
 
-                f32 distance_squared;
                 if (FindNearestPlayerToVec(&door->position, &nearest_player, distance_squared, true, 0x2000000)) {
                     const f32 distance_phase = NuFmin(distance_squared / 6.0f, 1.0f) * 16384.0f + 49152.0f + 16384.0f;
                     const f32 alpha = pulse - NU_SIN_LUT(static_cast<i32>(distance_phase));

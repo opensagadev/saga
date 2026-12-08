@@ -5,23 +5,32 @@
 
 struct nuquat_s;
 
+// The named elements share storage with a row-major array view; code all over the engine
+// indexes or puns the rows (NUMTX_GET_ROW_VEC, NuMtxToQuat). Element accesses therefore
+// go through a union, which retail relies on: they may alias any other memory, so stores
+// to a matrix are kept and fields read through other pointers are reloaded after them.
 typedef struct numtx_s {
-    f32 m00;
-    f32 m01;
-    f32 m02;
-    f32 m03;
-    f32 m10;
-    f32 m11;
-    f32 m12;
-    f32 m13;
-    f32 m20;
-    f32 m21;
-    f32 m22;
-    f32 m23;
-    f32 m30;
-    f32 m31;
-    f32 m32;
-    f32 m33;
+    union {
+        struct {
+            f32 m00;
+            f32 m01;
+            f32 m02;
+            f32 m03;
+            f32 m10;
+            f32 m11;
+            f32 m12;
+            f32 m13;
+            f32 m20;
+            f32 m21;
+            f32 m22;
+            f32 m23;
+            f32 m30;
+            f32 m31;
+            f32 m32;
+            f32 m33;
+        };
+        f32 m[4][4];
+    };
 } NUMTX;
 
 extern NUMTX numtx_zero;

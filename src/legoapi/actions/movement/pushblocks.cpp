@@ -1040,8 +1040,9 @@ void MoveBlocks(WORLDINFO_s *world, pushblock_s *block, i32 index, nuvec_s *velo
     NuSpecialUpdate(&block->special);
     for (i32 i = 0; i < block->end_position_count; ++i) {
         NUMTX *matrix = NuSpecialGetInstanceMtx(&block->end_position_specials[i]);
-        matrix->m30 = block->position->x;
-        matrix->m32 = block->position->z;
+        NUVEC position = *block->position;
+        matrix->m30 = position.x;
+        matrix->m32 = position.z;
         NuSpecialUpdate(&block->end_position_specials[i]);
     }
     if (BlockInBlock(world, block, index, &block->supporting_block))

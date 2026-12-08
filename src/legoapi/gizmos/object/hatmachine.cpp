@@ -399,6 +399,7 @@ static void HatMachine_Draw(void *world_ptr, void *, float) {
 
     for (i32 index = 0; index < system->count; ++index) {
         HATMACHINE_s *machine = &system->machines[index];
+        NUMTX matrix;
         if ((machine->flags & HATMACHINE_FLAG_VISIBLE) == 0 && editor_active == 0) {
             continue;
         }
@@ -436,19 +437,18 @@ static void HatMachine_Draw(void *world_ptr, void *, float) {
             world->lev_objs[85].active != 0) {
             NUVEC target_position;
             Hat_GetAbsTargetPos(machine, &target_position);
-            NUMTX target_matrix;
-            NuMtxSetRotationY(&target_matrix, spin_angle);
+            NuMtxSetRotationY(&matrix, spin_angle);
             if (machine->ground_z_rotation != 0) {
-                NuMtxRotateZ(&target_matrix, machine->ground_z_rotation);
+                NuMtxRotateZ(&matrix, machine->ground_z_rotation);
             }
             if (machine->ground_x_rotation != 0) {
-                NuMtxRotateX(&target_matrix, machine->ground_x_rotation);
+                NuMtxRotateX(&matrix, machine->ground_x_rotation);
             }
-            NuMtxScaleU(&target_matrix, 0.8f);
-            NuMtxTranslate(&target_matrix, &target_position);
-            NuMtxPreScaleU(&target_matrix, machine->scale);
+            NuMtxScaleU(&matrix, 0.8f);
+            NuMtxTranslate(&matrix, &target_position);
+            NuMtxPreScaleU(&matrix, machine->scale);
             const f32 target_alpha = machine->state_bit0 != 0 ? 0.0f : target_pulse;
-            NuSpecialDrawAtAlpha(&world->lev_objs[85].special, &target_matrix, target_alpha);
+            NuSpecialDrawAtAlpha(&world->lev_objs[85].special, &matrix, target_alpha);
         }
 
         // The animated machine body is evaluated in its own space and then
@@ -486,49 +486,47 @@ static void HatMachine_Draw(void *world_ptr, void *, float) {
                 }
             }
 
-            NUMTX animated_matrix;
-            EvalAnim(specials[0], animation_frame, &animated_matrix, 0);
-            NuMtxMulVU0(&animated_matrix, &animated_matrix, &machine->matrix);
-            NuSpecialDrawAt(specials[0], &animated_matrix);
+            EvalAnim(specials[0], animation_frame, &matrix, 0);
+            NuMtxMulVU0(&matrix, &matrix, &machine->matrix);
+            NuSpecialDrawAt(specials[0], &matrix);
             if (world->lev_objs[machine->target_special_index].active != 0) {
-                NuSpecialDrawAt(&world->lev_objs[machine->target_special_index].special, &animated_matrix);
+                NuSpecialDrawAt(&world->lev_objs[machine->target_special_index].special, &matrix);
             }
             if ((machine->flags & (HATMACHINE_FLAG_ANIMATING | HATMACHINE_FLAG_FINISHED | HATMACHINE_FLAG_ENABLED)) ==
                     HATMACHINE_FLAG_ENABLED &&
                 world->lev_objs[41].active != 0) {
-                NuSpecialDrawAtAlpha(&world->lev_objs[41].special, &animated_matrix, ready_alpha);
+                NuSpecialDrawAtAlpha(&world->lev_objs[41].special, &matrix, ready_alpha);
             }
         }
 
         // Draw the three optional animation effects in order.  The first
         // effect's translation supplies the hat's final placement.
         NUVEC draw_position = machine->position;
-        NUMTX effect_matrix;
         if (specials[1] != NULL && anims[1] != NULL) {
             f32 frame = machine->animation_time * anims[0]->tfactor * 60.0f;
             if (end_frames[1] <= frame)
                 frame = end_frames[1];
-            EvalAnim(specials[1], frame, &effect_matrix, 0);
-            NuMtxMulVU0(&effect_matrix, &effect_matrix, &machine->matrix);
-            NuSpecialDrawAt(specials[1], &effect_matrix);
-            draw_position.x = effect_matrix.m30;
-            draw_position.z = effect_matrix.m32;
+            EvalAnim(specials[1], frame, &matrix, 0);
+            NuMtxMulVU0(&matrix, &matrix, &machine->matrix);
+            NuSpecialDrawAt(specials[1], &matrix);
+            draw_position.x = matrix.m30;
+            draw_position.z = matrix.m32;
         }
         if (specials[2] != NULL && anims[2] != NULL) {
             f32 frame = machine->animation_time * anims[0]->tfactor * 60.0f;
             if (end_frames[2] <= frame)
                 frame = end_frames[2];
-            EvalAnim(specials[2], frame, &effect_matrix, 0);
-            NuMtxMulVU0(&effect_matrix, &effect_matrix, &machine->matrix);
-            NuSpecialDrawAt(specials[2], &effect_matrix);
+            EvalAnim(specials[2], frame, &matrix, 0);
+            NuMtxMulVU0(&matrix, &matrix, &machine->matrix);
+            NuSpecialDrawAt(specials[2], &matrix);
         }
         if (specials[3] != NULL && anims[3] != NULL) {
             f32 frame = machine->animation_time * anims[0]->tfactor * 60.0f;
             if (end_frames[3] <= frame)
                 frame = end_frames[3];
-            EvalAnim(specials[3], frame, &effect_matrix, 0);
-            NuMtxMulVU0(&effect_matrix, &effect_matrix, &machine->matrix);
-            NuSpecialDrawAt(specials[3], &effect_matrix);
+            EvalAnim(specials[3], frame, &matrix, 0);
+            NuMtxMulVU0(&matrix, &matrix, &machine->matrix);
+            NuSpecialDrawAt(specials[3], &matrix);
         }
 
         if ((machine->flags & HATMACHINE_FLAG_ENABLED) != 0 && machine->displayed_hat != 0) {
@@ -551,11 +549,11 @@ static void HatMachine_Draw(void *world_ptr, void *, float) {
                 }
 
                 NuVecRotateY(&hat_position, &hat_position, machine->yaw);
-                NuMtxSetRotationY(&effect_matrix, machine->yaw + 0x8000);
-                NuMtxTranslate(&effect_matrix, &draw_position);
-                NuMtxTranslate(&effect_matrix, &hat_position);
-                NuMtxPreScaleU(&effect_matrix, hat_scale);
-                NuSpecialDrawAt(&world->lev_objs[machine->displayed_hat + 249].special, &effect_matrix);
+                NuMtxSetRotationY(&matrix, machine->yaw + 0x8000);
+                NuMtxTranslate(&matrix, &draw_position);
+                NuMtxTranslate(&matrix, &hat_position);
+                NuMtxPreScaleU(&matrix, hat_scale);
+                NuSpecialDrawAt(&world->lev_objs[machine->displayed_hat + 249].special, &matrix);
             }
         }
     }
