@@ -244,10 +244,7 @@ void NuSoundDecoder::RequestBuffer(bool loop, NuSoundWeakPtr<NuSoundBufferCallba
 
 // libTTapp.so 0x31f010: 128 zeroed loader slots behind a 128-signal
 // semaphore, then the worker thread (priority 2, cafe/xbox core 2).
-NuSoundDecodeThread::NuSoundDecodeThread() : semaphore(128) {
-    memset(this->loaders, 0, sizeof(this->loaders));
-    this->tail_index = 0;
-    this->head_index = 0;
+NuSoundDecodeThread::NuSoundDecodeThread() {
     this->thread = NuCore::m_threadManager->CreateThread(NuSoundDecodeThread::ThreadFunc, this,
                                                          NuSoundDecodeThread::sThreadPriority, "NuSoundDecodeThread", 0,
                                                          NUTHREADCAFECORE_UNKNOWN_2, NUTHREADXBOX360CORE_UNKNOWN_2);
@@ -269,11 +266,9 @@ void NuSoundDecodeThread::RequestDecode(NuSoundDecoder &decoder, NuSoundBuffer &
     request.buffer = &buffer;
     request.callback = callback;
     request.loop = loop;
-    LoaderSlot &slot = this->loaders[(i32)this->tail_index % 128];
-    new (&slot) Loader(request);
-    __sync_fetch_and_add(&this->tail_index, 1);
+    this->queue.Push(request);
 
-    this->semaphore.Signal();
+    this->queue.semaphore.Signal();
 }
 
 // libTTapp.so 0x31f190: pop one loader entry, re-validate the callback
@@ -284,12 +279,9 @@ void NuSoundDecodeThread::ThreadFunc(void *self_) {
 
     bool running;
     do {
-        self->semaphore.Wait();
+        self->queue.semaphore.Wait();
 
-        Loader &entry = *reinterpret_cast<Loader *>(&self->loaders[(i32)self->head_index % 128]);
-        Loader request(entry);
-        entry.~Loader();
-        __sync_fetch_and_add(&self->head_index, 1);
+        Loader request = self->queue.Pop();
 
         // libTTapp.so 0x31f4d3: an empty request is the shutdown marker; the
         // request copy is still released at the end of the iteration.
@@ -341,10 +333,8 @@ void NuSoundDecodeThread::Shutdown() {
     // An empty request tells the worker to exit.
     Loader request{NULL, NULL, {}, false};
     request.callback.Assign(NULL); // retail runs the (empty) pointer update under the list lock
-    LoaderSlot &slot = this->loaders[(i32)this->tail_index % 128];
-    new (&slot) Loader(request);
-    __sync_fetch_and_add(&this->tail_index, 1);
+    this->queue.Push(request);
 
-    this->semaphore.Signal();
+    this->queue.semaphore.Signal();
     NuSoundDecodeThread::sShutdownSemaphore.Wait();
 }

@@ -1619,7 +1619,6 @@ void NuSound3CreateVoice(nuvec_s *pos, i32 index, f32 falloff_a, f32 falloff_b, 
             return;
         }
 
-        i32 in_flight = g_NuSoundVoicesPendingPlayback.length + g_NuSoundVoicesActive.length;
         i32 source_voice_count = sample->field_0x18;
         for (NuSound3Voice *entry = g_NuSoundVoicesPendingPlayback.Front();
              entry != g_NuSoundVoicesPendingPlayback.End(); entry = entry->intrusive_next) {
@@ -1627,7 +1626,7 @@ void NuSound3CreateVoice(nuvec_s *pos, i32 index, f32 falloff_a, f32 falloff_b, 
                 source_voice_count++;
             }
         }
-        if (source_voice_count > 2 || in_flight > 15) {
+        if (source_voice_count > 2 || g_NuSoundVoicesPendingPlayback.length + g_NuSoundVoicesActive.length > 15) {
             if (loop || g_NuSoundSamples.data[index].field7_0x1c == 0 || source_voice_count <= 2) {
                 return;
             }
