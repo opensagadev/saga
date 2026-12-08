@@ -4593,7 +4593,7 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
                 if ((object->apiobj.character_data->model_flags & 0x90) != 0x80) {
                     i32 red = 0, green = 0, blue = 0, purple = 0;
                     if (object->id == id_BOB) {
-                        if (object->deflect_players)
+                        if (object->random_layer_variant)
                             green = 1;
                         else
                             blue = 1;
@@ -4701,6 +4701,14 @@ static void DrawWeapons(GameObject_s *object, i32 reflection, f32 weapon_scale) 
     }
 }
 
+// The catapult's boulder stays hidden after it has been launched (quick shoot context with the boulder flag set and no
+// shot pending) and flickers back in as the context timer runs out.
+static bool CatapultBoulderHidden(GameObject_s *object) {
+    return object->field_0x7a5 == 0x0a && (object->context_flags & 0x40) != 0 &&
+           static_cast<i8>(object->quick_shoot_bolt_id) == -1 &&
+           !(object->context_animation_timer < 0.5f && PickupFlickerFrame % PickUpFlickerFrames < PickUpFlickerTest);
+}
+
 static void DrawParaphernalia(GameObject_s *object) {
     if (draw_para == 0)
         return;
@@ -4803,10 +4811,7 @@ static void DrawParaphernalia(GameObject_s *object) {
                          : object->apiobj.field_0xb8;
             reflected = object->apiobj.field_0x138;
             CharScene_Draw(WORLD, object->id, &matrix, object->field_0x1088 ? &reflected : NULL);
-        } else if (object->id == id_CATAPULT && (object->field_0x7a5 != 0x0a || (object->context_flags & 0x40) == 0 ||
-                                                 static_cast<i8>(object->quick_shoot_bolt_id) != -1 ||
-                                                 (object->context_animation_timer < 0.5f &&
-                                                  PickupFlickerFrame % PickUpFlickerFrames < PickUpFlickerTest))) {
+        } else if (object->id == id_CATAPULT && !CatapultBoulderHidden(object)) {
             dco_prerotatez = 0xc000;
             DrawObjectOnCharacter(WORLD, object, 0xf0, NULL,
                                   object->apiobj.character_data->game_character->weapon_shoot_joints[0], -1,
