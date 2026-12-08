@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.53447,
+    "fuzzy_match_percent": 88.53597,
     "total_code": "4722419",
-    "matched_code": "1188276",
-    "matched_code_percent": 25.162443,
+    "matched_code": "1188473",
+    "matched_code_percent": 25.166616,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9189,
-    "matched_functions_percent": 68.27402,
+    "matched_functions": 9190,
+    "matched_functions_percent": 68.28145,
     "total_units": 1
   },
   "text": {
@@ -15661,7 +15661,7 @@
           "address": 4470560,
           "offset": 3580592,
           "size": 513,
-          "match_percent": 91.97581
+          "match_percent": 99.991936
         },
         {
           "name": "_ZN19MechTouchTaskAttack6UpdateEv",
@@ -34975,7 +34975,7 @@
           "address": 4506944,
           "offset": 3616976,
           "size": 391,
-          "match_percent": 95.4898
+          "match_percent": 99.97959
         },
         {
           "name": "_ZN10TouchHacks11CanToggleToER12GameObject_si",
@@ -36890,7 +36890,7 @@
           "address": 5222880,
           "offset": 4332912,
           "size": 2147,
-          "match_percent": 97.17199
+          "match_percent": 97.1769
         },
         {
           "name": "_Z19SuperCarry_PossibleP12GameObject_si",
@@ -40036,7 +40036,7 @@
           "address": 4128704,
           "offset": 3238736,
           "size": 197,
-          "match_percent": 99.46377
+          "match_percent": 100.0
         },
         {
           "name": "AISysCharacterSetPathCnx",
@@ -41124,7 +41124,7 @@
           "address": 4221776,
           "offset": 3331808,
           "size": 665,
-          "match_percent": 98.17391
+          "match_percent": 98.19876
         },
         {
           "name": "creatureEditorSaveData",
@@ -43368,7 +43368,7 @@
           "address": 5010992,
           "offset": 4121024,
           "size": 882,
-          "match_percent": 98.261604
+          "match_percent": 99.464134
         },
         {
           "name": "_Z17SetSpecialSfxBitsPiS_P11WORLDINFO_s",
@@ -52385,7 +52385,7 @@
           "address": 4956144,
           "offset": 4066176,
           "size": 929,
-          "match_percent": 91.174126
+          "match_percent": 91.18408
         },
         {
           "name": "_Z22GizmoBlowupEarlyUpdatePvS_f",
@@ -67009,7 +67009,7 @@
           "address": 2366176,
           "offset": 1476208,
           "size": 1020,
-          "match_percent": 98.99605
+          "match_percent": 99.011856
         },
         {
           "name": "_Z8ItemMenuP6MENU_s",
