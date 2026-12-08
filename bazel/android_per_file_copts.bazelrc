@@ -35,7 +35,6 @@ build:target --per_file_copt=^src/gamelib/util/VirtualStackAllocator\.cpp$@-O3
 # The original CRC constructor and hash loops are optimized; this is the
 # measured TU setting, not a calling-convention override.
 build:target --per_file_copt=^src/gamelib/util/CRC16\.cpp$@-O3
-build:target --per_file_copt=^src/gamelib/util/Network_stubs\.cpp$@-O3
 build:target --per_file_copt=^src/gamelib/util/Message\.cpp$@-O3
 build:target --per_file_copt=^src/gamelib/util/Stats\.cpp$@-O3
 # Listener-list registration in the original is optimized, including direct

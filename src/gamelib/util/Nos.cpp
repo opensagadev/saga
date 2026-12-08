@@ -807,6 +807,13 @@ i32 NetworkObjectManager::ObjectCall(void *instance, i32 call_id, NetMessage mes
     return 1;
 }
 
+NetworkObject *NetworkObjectManager::FindNetworkObject(i32 id) {
+    if (id == 0 || objects[id].object == NULL) {
+        return NULL;
+    }
+    return &objects[id];
+}
+
 i32 NetworkObjectManager::ReleaseObject(void *object, EdClass *, i32 guid) {
     if (object == NULL) {
         return 1;
@@ -842,6 +849,19 @@ void NetworkObjectManager::NotifyDestroyObject(void *object, EdClass *object_cla
     }
 }
 
+NetworkObjectManager::PendingObject *NetworkObjectManager::FindPendingObject(NetworkObject *object) {
+    for (i32 i = 0; i < 32; ++i) {
+        if (pending_objects[i].object == object) {
+            if (object == NULL) {
+                pending_objects[i].field_00 = 0;
+                pending_objects[i].field_04 = 0;
+            }
+            return &pending_objects[i];
+        }
+    }
+    return NULL;
+}
+
 NetworkObjectManager::PendingObject *NetworkObjectManager::StealPendingObject() {
     for (i32 i = 0; i < 32; i++) {
         if (UtilGetFrameStartTime() > pending_objects[i].field_04 + 1000) {
@@ -860,6 +880,17 @@ void NetworkObjectManager::RemovePendingObject(NetworkObject *object) {
             return;
         }
     }
+}
+
+i32 NetworkObjectManager::GetGuid(void *object) {
+    if (object == NULL) {
+        return 0;
+    }
+    NetworkObject *network_object = FindNetworkObject(object);
+    if (network_object == NULL) {
+        return 0;
+    }
+    return network_object->id;
 }
 
 void *NetworkObjectManager::GetObject(i32 id) {
