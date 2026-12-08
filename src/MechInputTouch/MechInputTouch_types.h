@@ -1093,8 +1093,8 @@ struct MechTouchTask {
     virtual bool UpdateTarget(MechObjectInterface &) {
         return false;
     }
-    virtual i32 IsGoToTask() {
-        return 0;
+    virtual bool IsGoToTask() {
+        return false;
     }
     virtual bool IsBigJumpTask() {
         return false;
@@ -1161,8 +1161,8 @@ struct MechTouchTaskGoTo : MechTouchTask {
     bool Update() override;
     virtual void UpdateStuck();
     bool UpdateTarget(MechObjectInterface &) override;
-    i32 IsGoToTask() override {
-        return 1;
+    bool IsGoToTask() override {
+        return true;
     }
     virtual ~MechTouchTaskGoTo();
     static HashedKey HashId;
