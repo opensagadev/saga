@@ -38,8 +38,12 @@ class NuSoundSource {
         NuMemoryGet()->GetThreadMem()->BlockFree(allocation, 0);
     }
 
-    virtual const char *GetName() const;
-    virtual NuSoundSource *GetEncodedSource();
+    virtual const char *GetName() const {
+        return this->name;
+    }
+    virtual NuSoundSource *GetEncodedSource() {
+        return this;
+    }
 
     void SetStreamDesc(NuSoundStreamDesc *desc);
     NuSoundStreamDesc *GetStreamDesc() const {
@@ -59,7 +63,9 @@ class NuSoundSource {
     virtual void Lock() = 0;
     virtual void Unlock() = 0;
     virtual bool IsLocked() const = 0;
-    virtual i32 GetNumInitialBuffers() const;
+    virtual i32 GetNumInitialBuffers() const {
+        return NuSoundSource::sNumInitialBuffers[(u32)this->feed_type];
+    }
     virtual void VoiceReference();
     virtual void VoiceRelease();
 
