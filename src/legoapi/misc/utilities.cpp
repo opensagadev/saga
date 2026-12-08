@@ -1340,18 +1340,18 @@ void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline, float distan
 
     SPLINEPOS_s *runtime = position;
     memset(runtime, 0, sizeof(*runtime));
-    if (spline == NULL || spline->length < 2) {
-        return;
-    }
-
-    runtime->spline = spline;
-    runtime->looping = static_cast<u8>(looping);
-    const NUVEC *first = reinterpret_cast<const NUVEC *>(reinterpret_cast<const u8 *>(spline->pts));
-    const NUVEC *second = reinterpret_cast<const NUVEC *>(reinterpret_cast<const u8 *>(spline->pts) + spline->pt_size);
-    runtime->segment_length = NuVecDist(const_cast<NUVEC *>(second), const_cast<NUVEC *>(first), NULL);
-    if (distance > 0.0f) {
-        MoveSplinePosition(position, distance);
-    } else {
+    if (spline != NULL && spline->length >= 2) {
+        NUVEC delta;
+        runtime->spline = spline;
+        runtime->looping = static_cast<u8>(looping);
+        const NUVEC *first = reinterpret_cast<const NUVEC *>(reinterpret_cast<const u8 *>(spline->pts));
+        const NUVEC *second =
+            reinterpret_cast<const NUVEC *>(reinterpret_cast<const u8 *>(spline->pts) + (i16)spline->pt_size);
+        runtime->segment_length = NuVecDist(const_cast<NUVEC *>(second), const_cast<NUVEC *>(first), &delta);
+        if (distance > 0.0f) {
+            MoveSplinePosition(position, distance);
+            return;
+        }
         runtime->position = *first;
         runtime->normalized_position = 0.0f;
     }
