@@ -2937,9 +2937,11 @@ static i32 Action_PressSpecialButton(AISYS *, AISCRIPTPROCESS *processor, AIPACK
     if (object == NULL)
         return 1;
     if (first_time) {
-        for (i32 index = 0; index < param_count; ++index) {
-            if (NuStrICmp(params[index], "hold_button") == 0)
-                processor->hold_special_button = 1;
+        if (param_count > 0) {
+            for (i32 index = 0; index < param_count; ++index) {
+                if (NuStrICmp(params[index], "hold_button") == 0)
+                    processor->hold_special_button = 1;
+            }
         }
     }
     GAMEPAD_s *pad = object->pad_gamepad;

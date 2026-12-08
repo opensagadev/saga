@@ -2390,9 +2390,8 @@ void EdMatrixControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target)
         return;
     control->reference = member;
     control->object = target;
-    NUANG x, y, z;
-    VuMtx matrix;
-    member->GetMemberData(target, EdType_VuMtx, &matrix, 0);
+    NUMTXVU0 matrix;
+    member->GetMemberData(target, EdType_VuMtx, &matrix.mtx, 0);
     control->item = eduiItemExpanderCreate(reinterpret_cast<usize>(control), &EdLevelAttr, cbSelected, member->name);
     eduiMenuAddItem(menu, control->item);
     char value[128];
@@ -2404,20 +2403,21 @@ void EdMatrixControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target)
     eduiItemExpanderAddChild(static_cast<edui_expander_s *>(control->item), control->components[index])
     // The "> 0" tests reproduce the original branch prediction and block layout.
     if ((member->attributes & 8) > 0) {
-        ADD_MATRIX_COMPONENT(0, "pos x", matrix.matrix.m30);
-        ADD_MATRIX_COMPONENT(1, "pos y", matrix.matrix.m31);
-        ADD_MATRIX_COMPONENT(2, "pos z", matrix.matrix.m32);
+        ADD_MATRIX_COMPONENT(0, "pos x", matrix.mtx.m30);
+        ADD_MATRIX_COMPONENT(1, "pos y", matrix.mtx.m31);
+        ADD_MATRIX_COMPONENT(2, "pos z", matrix.mtx.m32);
     }
     if ((member->attributes & 0x10) > 0) {
-        NuMtxGetEulerXYZ(&matrix.matrix, &x, &y, &z);
+        NUANG x, y, z;
+        NuMtxGetEulerXYZ(&matrix.mtx, &x, &y, &z);
         ADD_MATRIX_COMPONENT(3, "rot x", static_cast<f32>(x) * (360.0f / 65536.0f));
         ADD_MATRIX_COMPONENT(4, "rot y", static_cast<f32>(y) * (360.0f / 65536.0f));
         ADD_MATRIX_COMPONENT(5, "rot z", static_cast<f32>(z) * (360.0f / 65536.0f));
     }
     if ((member->attributes & 0x20) > 0) {
-        f32 x = NuVecMag(reinterpret_cast<NUVEC *>(&matrix.matrix.m00));
-        f32 y = NuVecMag(reinterpret_cast<NUVEC *>(&matrix.matrix.m10));
-        f32 z = NuVecMag(reinterpret_cast<NUVEC *>(&matrix.matrix.m20));
+        f32 x = NuVecMag(reinterpret_cast<NUVEC *>(&matrix.mtx.m00));
+        f32 y = NuVecMag(reinterpret_cast<NUVEC *>(&matrix.mtx.m10));
+        f32 z = NuVecMag(reinterpret_cast<NUVEC *>(&matrix.mtx.m20));
         ADD_MATRIX_COMPONENT(6, "scale x", x);
         ADD_MATRIX_COMPONENT(7, "scale y", y);
         ADD_MATRIX_COMPONENT(8, "scale z", z);
@@ -2518,10 +2518,9 @@ void EdEnumControl::Refresh() {
 void EdEnumControl::cbSelectItem(eduimenu_s *menu, eduiitem_s *item, u32 flags) {
     if (edEnumControl != NULL) {
         Item *choice = reinterpret_cast<Item *>(item->data);
-        i32 value = choice->value;
         eduiItemPropSetText(static_cast<edui_prop_s *>(edEnumControl->item),
-                            edEnumControl->GetEnumString(value));
-        edEnumControl->reference->SetMemberData(edEnumControl->object, EdType_Int, &value, 0, NULL);
+                            edEnumControl->GetEnumString(choice->value));
+        edEnumControl->reference->SetMemberData(edEnumControl->object, EdType_Int, &choice->value, 0, NULL);
         cbEdLevelDestroyOnSelect(menu, item, flags);
     }
 }
@@ -3630,7 +3629,9 @@ void ClassEditor::SelectLED(i32 class_id) {
     f32 y;
     eduiGetCursorCoords(&x, &y);
     xClassId = class_id;
-    eduimenu_s *led_menu = eduiMenuCreate(static_cast<i32>(x * 640.0f), static_cast<i32>(y * 448.0f), 300, 250,
+    x *= 640.0f;
+    y *= 448.0f;
+    eduimenu_s *led_menu = eduiMenuCreate(static_cast<i32>(x), static_cast<i32>(y), 300, 250,
                                           reinterpret_cast<void *>(static_cast<usize>(EdLevelFnt)), cbEdLevelDestroy,
                                           const_cast<char *>("Select LED File"));
     if (led_menu == NULL)
@@ -4186,11 +4187,11 @@ void EdSpecialObjectControl::cbChanged(eduimenu_s *, eduiitem_s *item, u32) {
     EdSpecialObjectControl *control = reinterpret_cast<EdSpecialObjectControl *>(item->data);
     nuhspecial_s selected;
     NuSpecialClear(&selected);
-    char *name = reinterpret_cast<edui_prop_s *>(item)->property_text;
     for (Placeable *object = static_cast<Placeable *>(thePlaceableHelper.GetNextObject(NULL, SpecialObjectFilter));
          object != NULL;
          object = static_cast<Placeable *>(thePlaceableHelper.GetNextObject(object, SpecialObjectFilter))) {
-        if (NuStrICmp(name, const_cast<char *>(object->GetName())) == 0) {
+        if (NuStrICmp(reinterpret_cast<edui_prop_s *>(item)->property_text,
+                      const_cast<char *>(object->GetName())) == 0) {
             selected = *static_cast<SpecialObject *>(object)->GetNuHSpecial();
             break;
         }
@@ -6215,15 +6216,15 @@ void ClassEditor::cbEdClassSelectObject(eduimenu_s *, eduiitem_s *item, u32) {
 
 i32 ClassEditor::Editable(void *object, EdClass *object_class, i32 index) {
     i16 scene = 0;
-    if (object == NULL) {
-        return (class_filter >> index) & 1;
+    if (object != NULL) {
+        i32 short_type = EdType_Short;
+        EdMember member;
+        if (object_class->FindMember(&member, object, 256, 1)) {
+            member.reference->GetAttributeData(member.object, 256, short_type, &scene, 0);
+        }
+        return theLevelEditor.IsEditable(scene) != 0;
     }
-    i32 short_type = EdType_Short;
-    EdMember member;
-    if (object_class->FindMember(&member, object, 256, 1)) {
-        member.reference->GetAttributeData(member.object, 256, short_type, &scene, 0);
-    }
-    return theLevelEditor.IsEditable(scene) != 0;
+    return (class_filter >> index) & 1;
 }
 
 i32 ClassEditor::FindNearestObject(VuVec &origin, VuVec &direction, ClassObject &result, ClassObject &after,
@@ -6582,15 +6583,14 @@ void EdClassObjectNameControl::cbSelectObject(eduimenu_s *menu, eduiitem_s *item
     if (control != NULL) {
         control->selected.object = reinterpret_cast<void *>(item->data);
         char name[128];
-        const char *value;
         if (control->selected.object != NULL) {
             control->selected.GetName(name, sizeof(name));
-            value = name;
+            eduiItemPropSetText(static_cast<edui_prop_s *>(edClassObjectNameControl->item), name);
+            edClassObjectNameControl->SetVal(name);
         } else {
-            value = "None";
+            eduiItemPropSetText(static_cast<edui_prop_s *>(edClassObjectNameControl->item), const_cast<char *>("None"));
+            edClassObjectNameControl->SetVal("None");
         }
-        eduiItemPropSetText(static_cast<edui_prop_s *>(edClassObjectNameControl->item), const_cast<char *>(value));
-        edClassObjectNameControl->SetVal(value);
     }
     edLevelDestroyThisMenu = menu;
     edLevelDestroyThisMenu2 = menu->parent;

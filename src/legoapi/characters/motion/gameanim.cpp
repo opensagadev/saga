@@ -744,10 +744,11 @@ i32 GameAnimSet_GetAveragePos(GAMEANIMSET_s *set, NUVEC *position, i32 frame_sel
             object = object->next;
         } while (object != NULL);
     }
-    if (count == 0)
-        return 0;
-    NuVecScale(position, &sum, 1.0f / static_cast<f32>(count));
-    return 1;
+    if (count > 0) {
+        NuVecScale(position, &sum, 1.0f / static_cast<f32>(count));
+        return 1;
+    }
+    return 0;
 }
 
 i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET_s *set, NUVEC *centre, f32 *radius, i32 frame_selection,
