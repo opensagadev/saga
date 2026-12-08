@@ -244,9 +244,9 @@ void StartJump(GameObject_s *object, i32 movement_state) {
         object->jump_start_height = object->apiobj.collision_min.y;
         object->context_animation = LEGOACT_JUMP;
         object->jump_special_takeoff = movement_state == 3 || movement_state == 4;
-        object->context_variant_flags =
-            static_cast<i8>(static_cast<u8>(object->context_variant_flags) & ~PLAYER_JUMP_VARIANT_START_CLEAR);
+        object->jump_button_released = 0;
         object->airborne_action_timer = 0.0f;
+        object->jump_falling = 0;
         if (object->action_movement_state != 6 && object->action_movement_state != 7) {
             PlayJumpSfx(object, 0);
         }
