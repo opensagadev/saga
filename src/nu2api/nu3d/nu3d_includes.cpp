@@ -7273,32 +7273,26 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint(ani3_animheader_s *anim, f32 frame, n
     for (; node_flags < first_flags; ++node_flags, ++joint) {
         for (i32 group = 0; group < 3; ++group) {
             if (*node_flags & CurveGroupMasks[group]) {
-                if (curve_types[0] < 16) {
-                    keys += 4;
-                    ++scale_min;
+                for (i32 component = 0; component < 3; ++component) {
+                    if (*curve_types++ < 16) {
+                        keys += 4;
+                        ++scale_min;
+                    }
                 }
-                if (curve_types[1] < 16) {
-                    keys += 4;
-                    ++scale_min;
-                }
-                if (curve_types[2] < 16) {
-                    keys += 4;
-                    ++scale_min;
-                }
+            } else {
+                curve_types += 3;
             }
-            curve_types += 3;
         }
     }
 
     const u8 *end_flags = first_flags + decode_count;
-    for (; node_flags < end_flags; ++node_flags, ++joint) {
+    for (; node_flags < end_flags; ++node_flags, ++joint, curve_types += 9) {
         const u8 flags = *node_flags;
         *joint_flags++ = flags;
         f32 *group_values = &joint->translation.x;
 
         for (i32 group = 0; group < 3; ++group) {
-            const u16 *group_types = curve_types;
-            curve_types += 3;
+            const u16 *group_types = curve_types + group * 3;
             if ((flags & CurveGroupMasks[group]) == 0) {
                 if (group == 2) {
                     group_values[0] = group_values[1] = group_values[2] = 1.0f;
