@@ -761,7 +761,7 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type, i32 dama
         }
     }
     bool destroyed = false;
-    u8 effect_flags = 1;
+    i32 effect_flags = 1;
     if (damage != -1) {
         blowup->saved_state_1 = static_cast<u8>(blowup->saved_state_1 - damage);
     }
