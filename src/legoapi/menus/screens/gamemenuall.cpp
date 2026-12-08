@@ -2737,8 +2737,10 @@ extern "C" {
                 i += 2;
                 if (count != 0 && colour != current_rgba) {
                     fragment[count] = 0;
-                    x += TextPrintSubstring(fragment, x, draw_y, z, button_font ? button_scale : draw_x_scale,
-                                            button_font ? button_scale : draw_y_scale, current_rgba, button_font);
+                    if (button_font)
+                        x += TextPrintSubstring(fragment, x, draw_y, z, button_scale, button_scale, current_rgba, 1);
+                    else
+                        x += TextPrintSubstring(fragment, x, draw_y, z, draw_x_scale, draw_y_scale, current_rgba, 0);
                     count = 0;
                 }
                 current_rgba = colour;
@@ -2768,8 +2770,10 @@ extern "C" {
         } while (count < 509);
         if (count != 0) {
             fragment[count] = 0;
-            TextPrintSubstring(fragment, x, draw_y, z, button_font ? button_scale : draw_x_scale,
-                               button_font ? button_scale : draw_y_scale, current_rgba, button_font);
+            if (!button_font)
+                TextPrintSubstring(fragment, x, draw_y, z, draw_x_scale, draw_y_scale, current_rgba, 0);
+            else
+                TextPrintSubstring(fragment, x, draw_y, z, button_scale, button_scale, current_rgba, 1);
         }
         NuQFntPopPrintMode();
     }
