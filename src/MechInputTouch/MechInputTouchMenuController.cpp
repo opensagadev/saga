@@ -263,17 +263,17 @@ bool MechInputTouchMenuController::OnClick(GameObject_s &, TouchHolder &holder) 
     const volatile NuVec2 &touch = holder.touch_position;
     const f32 touch_y = touch.y;
     const f32 touch_x = touch.x;
-    if (!PackButtonActive) {
-        return false;
+    bool pressed = false;
+    if (PackButtonActive) {
+        PackButtonActive = false;
+        NUVEC delta = {touch_x - PackButtonX, touch_y - PackButtonY, 0.0f};
+        delta.x /= GetAspectRatio();
+        if (NuVecMag(&delta) < PackButtonW) {
+            PackButtonPressed = true;
+            pressed = true;
+        }
     }
-    PackButtonActive = false;
-    NUVEC delta = {touch_x - PackButtonX, touch_y - PackButtonY, 0.0f};
-    delta.x /= GetAspectRatio();
-    if (NuVecMag(&delta) < PackButtonW) {
-        PackButtonPressed = true;
-        return true;
-    }
-    return false;
+    return pressed;
 }
 
 bool MechInputTouchMenuController::OnDown(GameObject_s &, TouchHolder &holder) {
