@@ -1245,9 +1245,7 @@ void SuperStoryScore_LSW_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32
             blend = draw_time < 4.0f ? (draw_time - 0.5f) / 3.5f : 1.0f;
         const u32 score = packet->superstory_score;
         const f32 interpolated_score = static_cast<f32>(score) * blend;
-        // The reference's unsigned SSE conversion wraps the f32-rounded 2^32
-        // endpoint to zero. Avoid an out-of-range float-to-integer conversion.
-        const u32 displayed_score = !(interpolated_score >= 4294967296.0f) ? static_cast<u32>(interpolated_score) : 0;
+        const u32 displayed_score = static_cast<u32>(interpolated_score);
         Text_MakeScore(displayed_score, text);
         Text3DEx(text, 0.0f, 0.0f, 1.0f, 0.7f, 0.7f, 0.7f, 0, 255, 255, 255, static_cast<u8>(opacity));
         Text_MakeScore(packet->previous_best_score, text);
