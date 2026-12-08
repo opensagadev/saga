@@ -682,14 +682,10 @@ static i32 GizTurrets_BoltHit(void *world, void *system_ptr, void *object_ptr, N
         return 0;
     }
     GIZTURRET_s *turret = system->turrets;
-    if (system->count == 0) {
-        return 0;
-    }
     GameObject_s *object = static_cast<GameObject_s *>(object_ptr);
     GIZTURRET_s *nearest = NULL;
     f32 nearest_distance = 1000000000.0f;
-    i32 index = 0;
-    do {
+    for (i32 index = 0; index < system->count; ++index, ++turret) {
         if (!turret->visible)
             continue;
         if (!turret->active)
@@ -715,7 +711,7 @@ static i32 GizTurrets_BoltHit(void *world, void *system_ptr, void *object_ptr, N
                 break;
             }
         }
-    } while (++index, ++turret, index < system->count);
+    }
     if (nearest == NULL) {
         return 0;
     }
