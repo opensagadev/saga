@@ -11020,9 +11020,12 @@ extern "C" void NuTexAnimProcessEx(f32 frame_time, u16 mask) {
             nuanimcurve2_s *curves_b = NULL;
             u8 *types_b = NULL;
             for (i32 render = 0; render < render_count; ++render) {
-                i32 node = render_indices == NULL ? 0 : render_indices[render];
-                if (node < 0) {
-                    continue;
+                i32 node = 0;
+                if (render_indices != NULL) {
+                    node = render_indices[render];
+                    if (node < 0) {
+                        continue;
+                    }
                 }
 
                 i32 count_a;
