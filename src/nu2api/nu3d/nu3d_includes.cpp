@@ -4443,10 +4443,11 @@ bool OccluderSet::IsOccludedOBB(nuvec_s const *minimum, nuvec_s const *maximum, 
             continue;
         NUVEC4 *v = record.transformed;
         float winding = (v[2].x - v[0].x) * (v[1].y - v[0].y) - (v[1].x - v[0].x) * (v[2].y - v[0].y);
+        bool clockwise = winding > 0.0f;
         bool inside = true;
         for (i32 edge = 0; edge < 4 && inside; ++edge) {
-            i32 start = !(winding <= 0.0f) ? edge : 3 - edge;
-            i32 end = winding > 0.0f ? (edge + 1) & 3 : (6 - edge) & 3;
+            i32 start = clockwise ? edge : 3 - edge;
+            i32 end = clockwise ? (edge + 1) & 3 : (6 - edge) & 3;
             NUVEC4 normal;
             normal.y = -(v[end].x - v[start].x);
             normal.x = v[end].y - v[start].y;
@@ -6812,13 +6813,13 @@ i32 ANI_SimpleAni3PlayerV4Joint_Quat3(ani3_animheader_s *anim, f32 frame, nuanim
         f32 key = (frame - anim->first_frame) * static_cast<f32>(last) / static_cast<f32>(anim->frame_count - 1);
         key = key < 0.0f ? 0.0f : key;
         i32 whole;
-        if (key < static_cast<f32>(last)) {
-            whole = static_cast<i32>(key);
-            fraction = key - static_cast<f32>(whole);
-        } else {
+        if (static_cast<f32>(last) <= key) {
             const f32 final_key = static_cast<f32>(last);
             whole = static_cast<i32>(final_key);
             fraction = final_key - static_cast<f32>(whole);
+        } else {
+            whole = static_cast<i32>(key);
+            fraction = key - static_cast<f32>(whole);
         }
         quarter = static_cast<u32>(whole) & 3;
         key_offset = (whole / 4) * anim->key_stride;
@@ -7244,32 +7245,26 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint(ani3_animheader_s *anim, f32 frame, n
     for (; node_flags < first_flags; ++node_flags, ++joint) {
         for (i32 group = 0; group < 3; ++group) {
             if (*node_flags & CurveGroupMasks[group]) {
-                if (curve_types[0] < 16) {
-                    keys += 4;
-                    ++scale_min;
+                for (i32 component = 0; component < 3; ++component) {
+                    if (*curve_types++ < 16) {
+                        keys += 4;
+                        ++scale_min;
+                    }
                 }
-                if (curve_types[1] < 16) {
-                    keys += 4;
-                    ++scale_min;
-                }
-                if (curve_types[2] < 16) {
-                    keys += 4;
-                    ++scale_min;
-                }
+            } else {
+                curve_types += 3;
             }
-            curve_types += 3;
         }
     }
 
     const u8 *end_flags = first_flags + decode_count;
-    for (; node_flags < end_flags; ++node_flags, ++joint) {
+    for (; node_flags < end_flags; ++node_flags, ++joint, curve_types += 9) {
         const u8 flags = *node_flags;
         *joint_flags++ = flags;
         f32 *group_values = &joint->translation.x;
 
         for (i32 group = 0; group < 3; ++group) {
-            const u16 *group_types = curve_types;
-            curve_types += 3;
+            const u16 *group_types = curve_types + group * 3;
             if ((flags & CurveGroupMasks[group]) == 0) {
                 if (group == 2) {
                     group_values[0] = group_values[1] = group_values[2] = 1.0f;
@@ -7744,15 +7739,15 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
 
     u8 *node_flags = anim->node_flags;
     const u16 key_stride = anim->key_stride;
-    const f32 last_key = static_cast<f32>(anim->key_count - 1);
-    f32 key = (frame - anim->first_frame) * last_key / static_cast<f32>(anim->frame_count - 1);
+    f32 key = (frame - anim->first_frame) * static_cast<f32>(anim->key_count - 1) /
+              static_cast<f32>(anim->frame_count - 1);
     if (key < 0.0f) {
         key = 0.0f;
     }
     // Sampling advances a local cursor; the animation owns the unchanged table.
     ani3_scalemin_s *scale_min = anim->scale_min;
     if (key >= anim->key_count) {
-        key = last_key;
+        key = static_cast<f32>(anim->key_count - 1);
     }
 
     nuanimbuffjoint_s *joint = buffer->joints;
@@ -7775,7 +7770,11 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
                 curve_types += 3;
             else {
                 for (i32 component = 0; component < 3; ++component) {
-                    SkipAni4V4Curve(*curve_types++, keys, scale_min);
+                    const u32 type = *curve_types++;
+                    if (type < 16) {
+                        keys += KeyStructSizes[type];
+                        ++scale_min;
+                    }
                 }
             }
         }
@@ -20811,11 +20810,11 @@ extern "C" {
         memset(result, 0, sizeof(VUFNT) + sizeof(VUFNT_ANDROID));
         result->glyph_count = font->glyph_count;
         result->platform_data = reinterpret_cast<VUFNT_ANDROID *>(result + 1);
+        result->legacy_font = font;
         result->height = font->height;
         result->baseline = font->baseline;
         result->ic_gap = font->ic_gap;
         result->hdr = static_cast<VUFNTHDR *>(buf->void_ptr);
-        result->legacy_font = font;
 
         result->space_width = font->glyphs[0].u1 * texture_width - font->glyphs[0].u0 * texture_width;
         *buf->f32_ptr++ = result->ic_gap;
@@ -20849,10 +20848,13 @@ extern "C" {
 
         result->mtl = reinterpret_cast<NUMTL *>(ALIGN(buf->addr, 16));
         buf->addr = ALIGN(buf->addr, 16) + sizeof(NUMTL);
-        memcpy(result->mtl, font->mtl, sizeof(NUMTL));
+        *result->mtl = *font->mtl;
         NUMTL *material = result->mtl;
+        if ((flags & 8) != 0)
+            material->attribs.uv_mode = 0;
+        else
+            material->attribs.uv_mode = 1;
         material->attribs.unknown_2_1_2 = 2;
-        material->attribs.uv_mode = (flags & 8) == 0;
         material->attribs.alpha_mode = (flags & 2) == 0;
         if ((flags & 0x40) != 0)
             material->attribs.z_mode = 0;

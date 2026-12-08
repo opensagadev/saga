@@ -9113,11 +9113,9 @@ extern "C" {
     void AISysCreatureInteraction2D(AISYS *system, i32 object_count, APIOBJECT **objects, i32 *immovable,
                                     f32 delta_time) {
         for (i32 index = 0; index < object_count; ++index) {
-            f32 timer = objects[index]->ai->antinode_timer - delta_time;
-            if (timer < 0.0f) {
+            objects[index]->ai->antinode_timer -= delta_time;
+            if (objects[index]->ai->antinode_timer < 0.0f) {
                 objects[index]->ai->antinode_timer = 0.0f;
-            } else {
-                objects[index]->ai->antinode_timer = timer;
             }
         }
         for (i32 first_index = 0; first_index < object_count - 1; ++first_index) {
@@ -9201,11 +9199,10 @@ extern "C" {
     void LEGO_AISysCreatureInteraction2D(AISYS *system, i32 object_count, APIOBJECT **objects, i32 *immovable,
                                          f32 delta_time) {
         for (i32 index = 0; index < object_count; ++index) {
-            f32 timer = objects[index]->ai->antinode_timer - delta_time;
-            if (!(timer >= 0.0f)) {
-                timer = 0.0f;
+            objects[index]->ai->antinode_timer -= delta_time;
+            if (objects[index]->ai->antinode_timer < 0.0f) {
+                objects[index]->ai->antinode_timer = 0.0f;
             }
-            objects[index]->ai->antinode_timer = timer;
         }
         for (i32 first_index = 0; first_index < object_count - 1; ++first_index) {
             APIOBJECT *first = objects[first_index];
@@ -9330,11 +9327,9 @@ extern "C" {
     void AISysCreatureInteraction3D(AISYS *system, i32 object_count, APIOBJECT **objects, i32 *immovable,
                                     f32 delta_time) {
         for (i32 index = 0; index < object_count; ++index) {
-            f32 timer = objects[index]->ai->antinode_timer - delta_time;
-            if (timer < 0.0f) {
+            objects[index]->ai->antinode_timer -= delta_time;
+            if (objects[index]->ai->antinode_timer < 0.0f) {
                 objects[index]->ai->antinode_timer = 0.0f;
-            } else {
-                objects[index]->ai->antinode_timer = timer;
             }
         }
         for (i32 first_index = 0; first_index < object_count - 1; ++first_index) {
@@ -15756,7 +15751,8 @@ static void pathEditor_cbSetShareNode(eduimenu_s *, eduiitem_s *item, u32) {
         }
         for (i32 i = 0; i < match_count; ++i) {
             EDAIPATHNODE_s *node = matches[i];
-            if (node->shared_node == aieditor->current_path->current_node->shared_node) {
+            if (node->shared_node == aieditor->current_path->current_node->shared_node &&
+                node->shared_node != nullptr) {
                 --node->shared_node->reference_count;
                 if (node->shared_node->reference_count <= 1) {
                     pathEditor_DestroySharedNode(node->shared_node);
@@ -15783,7 +15779,7 @@ static void pathEditor_cbSetShareNode(eduimenu_s *, eduiitem_s *item, u32) {
     }
     for (i32 i = 0; i < match_count; ++i) {
         EDAIPATHNODE_s *node = matches[i];
-        if (node->shared_node != shared) {
+        if (node->shared_node == nullptr || node->shared_node != shared) {
             if (node->shared_node != nullptr) {
                 --node->shared_node->reference_count;
                 if (node->shared_node->reference_count <= 1) {
