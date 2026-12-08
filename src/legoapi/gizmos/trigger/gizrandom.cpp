@@ -55,11 +55,11 @@ void GizRandom_Activate(GIZMO *gizmo, i32 active) {
     const i32 roll = static_cast<i32>(static_cast<f32>(qrand()) * (1.0f / 65535.0f) * 100.0f) + 1;
     i32 cumulative_weight = 0;
     for (i32 index = 0; index < random->output_count; ++index) {
+        if (roll >= cumulative_weight && roll <= cumulative_weight + random->output_weights[index]) {
+            random->selected_output = index;
+            break;
+        }
         cumulative_weight += random->output_weights[index];
-        if (!(roll <= cumulative_weight))
-            continue;
-        random->selected_output = index;
-        break;
     }
 }
 
