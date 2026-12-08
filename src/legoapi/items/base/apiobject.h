@@ -451,7 +451,10 @@ typedef struct APIOBJECT_s {
     union {
         u32 field_0x1f4; // 0x1f4
         struct {
-            u32 : 6;
+            u32 side_baddy : 1;   // 0x1: AI side bits, see ActionApplySide
+            u32 : 1;
+            u32 side_neutral : 1; // 0x4
+            u32 : 3;
             u32 shadow_enabled : 1;
             u32 : 25;
         };

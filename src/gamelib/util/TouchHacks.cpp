@@ -294,7 +294,7 @@ bool TouchHacks::CanTagTo(GameObject_s &source, GameObject_s &target) {
     if (target.apiobj.model_draw_result == 0) {
         return false;
     }
-    if ((target.apiobj.field_0x1f4 & 5) != 0 && (HUB_ADATA == NULL || WORLD->area != HUB_ADATA)) {
+    if ((target.apiobj.side_baddy || target.apiobj.side_neutral) && (HUB_ADATA == NULL || WORLD->area != HUB_ADATA)) {
         return false;
     }
     if (static_cast<i32>(target.apiobj.field_0x1f4) < 0) {
