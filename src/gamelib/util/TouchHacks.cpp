@@ -161,10 +161,11 @@ bool TouchHacks::CheckForAboutToRunIntoKillTerrain(GameObject_s &object, float t
 }
 
 bool TouchHacks::CheckForAboutToRunOffAnEdge(GameObject_s &object, float time) {
+    VuVec velocity(object.apiobj.velocity.x, object.apiobj.velocity.y, object.apiobj.velocity.z, 1.0f);
     VuVec position(object.apiobj.position.x, object.apiobj.position.y, object.apiobj.position.z, 1.0f);
-    position.x += object.apiobj.velocity.x * time;
+    position.x += velocity.x * time;
     position.y += 0.3f;
-    position.z += object.apiobj.velocity.z * time;
+    position.z += velocity.z * time;
     if (GameShadow(&object, &position.xyz, 5.0f, -1) < object.apiobj.position.y - 0.3f) {
         VuVec direction(object.apiobj.velocity.x, 0.0f, object.apiobj.velocity.z, 1.0f);
         NuVecNorm(&direction.xyz, &direction.xyz);
