@@ -741,7 +741,7 @@ char *TexAnimList_LSW[32] = {
     (char *)"anakinkilling",  (char *)"anakinspod",    (char *)"boost1",      (char *)"boost2",
     (char *)"boost3",         (char *)"boost4",        (char *)"gasganospod", (char *)"helpobi",
     (char *)"hologram1",      (char *)"hologramnoise", (char *)"play8",       (char *)"quidie",
-    (char *)"sebulbaspod",    (char *)"sidious",       (char *)"crowd",       NULL,
+    (char *)"sebulbaspod",    (char *)"sidius",        (char *)"crowd",       NULL,
 };
 f32 plrhit = 0.01f;
 f32 hitplr = -0.025f;
