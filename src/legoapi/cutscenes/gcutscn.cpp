@@ -81,18 +81,27 @@ struct NUGCUTCHAR_s;
 struct NUGCUTRIGID_s;
 struct instNUGCUTRIGID_s;
 
-u8 CutSceneCameraCTRL = 0;
+extern "C" {
+    i32 CurStreamIds[8];
+    NUGCUTLOOKUPLOCATORVFXFN LookupLocatorVfxFn = NULL;
+    NUGCUTTRIGGERLOCATORVFXFN TriggerLocatorVfxFn = NULL;
+    NUGCUTRELEASELOCATORVFXFN ReleaseLocatorVfxFn = NULL;
+    NUGCUTUPDATELOCATORVFXFN UpdateLocatorVfxFn = NULL;
+    i32 MaxCutSceneStreamingBufferSize;
+    i32 NuGCutDebFixUp_SearchAllPages = 0;
+} // extern "C"
 
-NUMTX cutscenecammtx = {};
-i32 cutscenecamchange = 0;
-f32 cutscenecam_fstop = 0.0f;
-u8 cutscenecam_usefocusloc = 0;
-NUVEC cutscenecam_focusloc = {};
-f32 cutscenecam_focusDistance = 0.0f;
-f32 cutscenecam_focalLength = 0.0f;
-i32 CameraDOFHack = 0;
 i32 gcutscene_display_info;
 u8 set_cutscenecammtx = 0;
+u8 CutSceneCameraCTRL = 0;
+i32 CameraDOFHack = 0;
+f32 cutscenecam_focalLength = 0.0f;
+f32 cutscenecam_focusDistance = 0.0f;
+NUVEC cutscenecam_focusloc = {};
+u8 cutscenecam_usefocusloc = 0;
+f32 cutscenecam_fstop = 0.0f;
+i32 cutscenecamchange = 0;
+NUMTX cutscenecammtx QUADWORD_ALIGNED = {};
 
 static instNUGCUTSCENE_s *background_cutscene_instances;
 static instNUGCUTSCENE_s *active_cutscene_instances;
@@ -100,11 +109,13 @@ static i32 cutscene_synchro_counter;
 // Exported (default visibility) in the original library.
 i32 cutscene_quit_prompt;
 i32 cutscene_has_quit;
+extern "C" {
+    instNUGCUTSCENE_s *cutscene_load_instance;
+}
 i32 cutscene_lock_player;
 i32 termcutstream_hack;
 
 extern "C" {
-    instNUGCUTSCENE_s *cutscene_load_instance;
     i32 NumCommonStreamingBuffers = 2;
 
 }
@@ -240,17 +251,6 @@ static void NuGCutSceneFixPtrs(NUGCUTSCENE_s *cutscene, isize anim_delta, isize 
 }
 
 
-extern "C" {
-    i32 MaxCutSceneStreamingBufferSize;
-    i32 NuGCutDebFixUp_SearchAllPages = 0;
-    NUGCUTLOCATORFNENTRY_s *locatorfns = NULL;
-    NUGCUTUPDATELOCATORVFXFN UpdateLocatorVfxFn = NULL;
-    NUGCUTRELEASELOCATORVFXFN ReleaseLocatorVfxFn = NULL;
-    NUGCUTTRIGGERLOCATORVFXFN TriggerLocatorVfxFn = NULL;
-    i32 CurStreamIds[8];
-    NUGCUTLOOKUPLOCATORVFXFN LookupLocatorVfxFn = NULL;
-} // extern "C"
-
 struct instNUGCUTSCENE_s;
 struct NUGCUTLOCATORSYS_s;
 struct instNUGCUTLOCATOR_s;
@@ -270,20 +270,41 @@ static inline NUGCUTSCENE_s *instNuGCutSceneCurrentStreamBuffer(instNUGCUTSCENE_
 
 static void instNuGCutTriggerSysUpdate(instNUGCUTSCENE_s *instance, float frame);
 
+// Callback storage is declared in reverse linked-BSS order because the
+// original GCC 4.7 -O3 object emits these definitions in reverse source order.
 extern "C" {
+    NUGCUTSCENEGETHGOBJFN NuCutSceneGetHGObj = NULL;
+    NUGCUTSCENECHARACTERPROCESSFN NuCutSceneCharacterProcess = NULL;
+    NUGCUTSCENECHARACTERRENDERFN NuCutSceneCharacterRender = NULL;
+    NUGCUTSCENECHARACTERRELEASEFN NuCutSceneCharacterRelease = NULL;
+    NUGCUTSCENECHARACTEREVALFN NuCutSceneCharacterEval = NULL;
+    NUGCUTSCENEFINDCHARACTERSFN NuCutSceneFindCharacters = NULL;
+    void (*NuCutSceneDestroyCharacters)(NUGCUTSCENE_s *) = NULL;
+    NUGCUTSCENERESETCHARACTERSFN NuCutSceneResetCharactersFn = NULL;
+    NUGCUTSCENECHARACTERCREATEDATAFN NuCutSceneCharacterCreateData = NULL;
+    NUGCUTSCENECHARACTERDESTROYDATAFN NuCutSceneCharacterDestroyData = NULL;
+    NUGCUTSCENERIGIDCOLLISIONCHECKFN NuCutSceneRigidCollisionCheck = NULL;
+    NUGCUTSCENERIGIDPOSTRENDERFN NuCutSceneRigidPostRender = NULL;
+    NUGCUTSCENESFXFIXUPFN NuCutSceneSFXFixUp = NULL;
+    NUGCUTSCENESFXUPDATEFN NuCutSceneSFXUpdate = NULL;
+    NUGCUTSCENEREQUESTSFXFN NuCutSceneRequestSFX = NULL;
+} // extern "C"
+
+extern "C" {
+    NUGCUTLOCATORFNENTRY_s *locatorfns = NULL;
+    i32 locator_vfx_fns;
+    f32 glyntestha = 0.0f;
+    i32 processdeb = 0;
+    i32 DefragCutSceneListSize;
     CutSceneCleanUpEntry *DefragCutSceneList;
     CutSceneCleanUpEntry *DefragCutSceneListBase;
     void *DefragCutSceneBaseMem;
     void *DefragCutSceneEndMem;
     void *DefragInstBaseMem;
     void *DefragInstEndMem;
-    instNUGCUTSCENE_s *(*DefragGetInstFn)(void *);
     void *(*DefragCreateInstFn)(void *, NUGCUTSCENE_s *, VARIPTR *);
     void (*DefragInstDestroyedFn)(void *);
-    i32 locator_vfx_fns;
-    f32 glyntestha = 0.0f;
-    i32 processdeb = 0;
-    i32 DefragCutSceneListSize;
+    instNUGCUTSCENE_s *(*DefragGetInstFn)(void *);
 
 }
 
@@ -322,25 +343,6 @@ char CurveFilterLOCATORScale[] = {6, 7, 8, static_cast<char>(0xff)};
 f32 BlinkU[4] = {0.0f, 0.5f, 0.0f, 0.5f};
 f32 BlinkV[4] = {0.0f, 0.0f, 0.5f, 0.5f};
 
-// Callback storage is declared in reverse linked-BSS order because the
-// original GCC 4.7 -O3 object emits these definitions in reverse source order.
-extern "C" {
-    NUGCUTSCENEGETHGOBJFN NuCutSceneGetHGObj = NULL;
-    NUGCUTSCENECHARACTERPROCESSFN NuCutSceneCharacterProcess = NULL;
-    NUGCUTSCENECHARACTERRENDERFN NuCutSceneCharacterRender = NULL;
-    NUGCUTSCENECHARACTERRELEASEFN NuCutSceneCharacterRelease = NULL;
-    NUGCUTSCENECHARACTEREVALFN NuCutSceneCharacterEval = NULL;
-    NUGCUTSCENEFINDCHARACTERSFN NuCutSceneFindCharacters = NULL;
-    void (*NuCutSceneDestroyCharacters)(NUGCUTSCENE_s *) = NULL;
-    NUGCUTSCENERESETCHARACTERSFN NuCutSceneResetCharactersFn = NULL;
-    NUGCUTSCENECHARACTERCREATEDATAFN NuCutSceneCharacterCreateData = NULL;
-    NUGCUTSCENECHARACTERDESTROYDATAFN NuCutSceneCharacterDestroyData = NULL;
-    NUGCUTSCENERIGIDCOLLISIONCHECKFN NuCutSceneRigidCollisionCheck = NULL;
-    NUGCUTSCENERIGIDPOSTRENDERFN NuCutSceneRigidPostRender = NULL;
-    NUGCUTSCENESFXFIXUPFN NuCutSceneSFXFixUp = NULL;
-    NUGCUTSCENESFXUPDATEFN NuCutSceneSFXUpdate = NULL;
-    NUGCUTSCENEREQUESTSFXFN NuCutSceneRequestSFX = NULL;
-} // extern "C"
 
 static void instNuGCutSceneClipTest(instNUGCUTSCENE_s *instance);
 
@@ -1726,7 +1728,11 @@ extern "C" f32 *NuGCutLocatorCalcMtx(NUGCUTLOCATOR_s *locator, float frame, NUMT
 }
 
 static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
+    NUMTX look_at_matrix;
     NUMTX focus_matrix;
+    NUQUAT camera_rotation;
+    NUQUAT look_at_rotation;
+    NUQUAT blended_rotation;
     instNUGCUTSCENECAMERA_s *camera_instance = instance->camera_instance;
     NUGCUTCAMERASYS_s *system = instance->cutscene->camera_system;
     cutscenecam_focusDistance = 0.0f;
@@ -1734,8 +1740,8 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
     cutscenecam_fstop = 0.0f;
     cutscenecam_usefocusloc = 0;
 
-    u8 focus_index;
     u8 next_camera_index;
+    u8 focus_index;
     if ((instance->cutscene->version & 0xff) > 4 && system->focus_state_animation != NULL) {
         if (StateAnimEvaluate(system->focus_state_animation, &camera_instance->focus_state_index, &focus_index,
                               frame) != 0) {
@@ -1750,7 +1756,7 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
     if (system->state_animation != NULL) {
         if (StateAnimEvaluate(system->state_animation, &camera_instance->state_index, &next_camera_index, frame) != 0) {
             camera_instance->camera_index = static_cast<i8>(next_camera_index);
-            instance->flags_8d |= 0x10;
+            instance->camera_changed = 1;
             cutscenecamchange = 1;
         }
         const u8 state_index = camera_instance->state_index;
@@ -1769,7 +1775,7 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
         }
     }
 
-    while (camera_instance->target_count > camera_instance->next_target_index &&
+    while (camera_instance->next_target_index < camera_instance->target_count &&
            frame >= camera_instance->targets[camera_instance->next_target_index].start_frame) {
         const i8 mapped_camera =
             system->target_camera_map[camera_instance->targets[camera_instance->next_target_index].target_index];
@@ -1797,18 +1803,18 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
     CameraDOFHack = 2;
     instNUGCUTCAMSTATE_s *camera_state = &camera_instance->camera_states[camera_index];
     CutSceneCameraCTRL = 1;
-    if ((system->cameras[camera_index].flags & 1) == 0 ||
-        system->cameras[camera_index].animation_node >= NuAnimNumNodes(system->animation)) {
-        cutscenecammtx = system->cameras[camera_index].base_matrix;
+    NUGCUTCAMERA_s *camera = &system->cameras[camera_index];
+    if ((camera->flags & 1) == 0 || camera->animation_node >= NuAnimNumNodes(system->animation)) {
+        cutscenecammtx = camera->base_matrix;
     } else {
         if ((instance->cutscene->version & 0xff) > 4 && system->focus_animation != NULL &&
             *reinterpret_cast<u32 *>(system->focus_animation) - ANI3_MAGIC_VERSION_4 < 2) {
             f32 *values = NuAnimCurveExtractAllNodeCurves_3(
                 reinterpret_cast<ani3_animheader_s *>(system->focus_animation),
-                system->cameras[camera_index].animation_node, instance->render_frame, NULL);
+                camera->animation_node, instance->render_frame, NULL);
             cutscenecam_fstop = values[2];
             cutscenecam_focalLength = values[0] * 1.3f;
-            if ((system->cameras[camera_index].field_43 & 2) != 0) {
+            if ((camera->field_43 & 2) != 0) {
                 cutscenecam_focusDistance = values[1];
             } else {
                 if (system->focus_state_animation != NULL && camera_instance->focus_index >= 0) {
@@ -1832,7 +1838,7 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
         const u32 animation_magic = *reinterpret_cast<u32 *>(system->animation);
         if (animation_magic - ANI3_MAGIC_VERSION_4 < 2) {
             NuAnimCurve2SetApplyToMatrix_3(reinterpret_cast<ani3_animheader_s *>(system->animation),
-                                           system->cameras[camera_index].animation_node, instance->render_frame,
+                                           camera->animation_node, instance->render_frame,
                                            &cutscenecammtx);
         }
     }
@@ -1855,7 +1861,7 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
         }
 
         const NUVEC translation = *NUMTX_GET_ROW_VEC(&cutscenecammtx, 3);
-        NUMTX look_at_matrix = cutscenecammtx;
+        look_at_matrix = cutscenecammtx;
         NuMtxLookAtZ(&look_at_matrix, target->target);
 
         f32 blend = 1.0f;
@@ -1868,9 +1874,6 @@ static void instNuGCutCamSysUpdate(instNUGCUTSCENE_s *instance, float frame) {
             blend = 1.0f - blend;
         }
 
-        NUQUAT look_at_rotation;
-        NUQUAT camera_rotation;
-        NUQUAT blended_rotation;
         NuMtxToQuat(&look_at_matrix, &look_at_rotation);
         NuMtxToQuat(&cutscenecammtx, &camera_rotation);
         NuQuatSlerp(&blended_rotation, &camera_rotation, &look_at_rotation, blend);

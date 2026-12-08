@@ -373,7 +373,7 @@ bool TouchHacks::CanUseZipup(GameObject_s &object) {
     if ((object.apiobj.character_data->model_flags & 0x100000) != 0 || SuperWeirdo(&object))
         return true;
     if ((object.apiobj.character_data->model_flags & 8) != 0 &&
-        (object.apiobj.character_data->game_character->flags_094[1] & 0x80) == 0 && Cheat_IsOn(13) != 0)
+        !object.apiobj.character_data->game_character->flag094_1_7 && Cheat_IsOn(13) != 0)
         return true;
     return false;
 }
@@ -455,7 +455,7 @@ MechObjectInterface *TouchHacks::FindBombTarget(GameObject_s &object) {
     GIZMOBLOWUP_s *blowup = WORLD->gizmo_blowups;
     if (blowup != NULL) {
         for (i32 i = 0; i < WORLD->gizmo_blowup_count; ++i, ++blowup) {
-            if ((blowup->state_flags & 0x80) != 0 && blowup->type != NULL && (blowup->output_flags & 1) == 0 &&
+            if (blowup->state_activated && blowup->type != NULL && (blowup->output_flags & 1) == 0 &&
                 (blowup->type->type_flags & 0x02000000) != 0) {
                 VuVec direction(blowup->mid_position.x - object.apiobj.position.x,
                                 blowup->mid_position.y - object.apiobj.position.y,

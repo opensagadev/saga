@@ -371,21 +371,22 @@ DOOR_s *Door_FindByName(WORLDINFO_s *world, char *name) {
 
 void Door_SetCutCam(DOOR_s *door) {
     Door_UseCutCam = 0;
-    if (door->camera_spline == NULL) {
-        if (door->camera_spline_name[0] == '\0' || door->level == WORLD->level_idx) {
-            return;
-        }
-        Door_UseCutCam = 1;
-        NuStrCpy(Door_ExitCameraSplineName, door->camera_spline_name);
-    } else {
+    if (door->camera_spline != NULL) {
         Door_UseCutCam = 1;
         Door_CutCamPos0 = door->camera_spline->pts[0];
         Door_CutCamPos1 = door->camera_spline->pts[1];
+        Door_CutCamWaitTime = door->camera_wait;
+        Door_CutCamWait = door->camera_wait;
+        Door_CutCamBlendTime = door->camera_blend_time;
+        Door_CutLookAtPlayers = door->flags & DOOR_FLAG_CAMERA_LOOK_AT_PLAYERS;
+    } else if (door->camera_spline_name[0] != '\0' && door->level != WORLD->level_idx) {
+        Door_UseCutCam = 1;
+        NuStrCpy(Door_ExitCameraSplineName, door->camera_spline_name);
+        Door_CutCamWaitTime = door->camera_wait;
+        Door_CutCamWait = door->camera_wait;
+        Door_CutCamBlendTime = door->camera_blend_time;
+        Door_CutLookAtPlayers = door->flags & DOOR_FLAG_CAMERA_LOOK_AT_PLAYERS;
     }
-    Door_CutCamWaitTime = door->camera_wait;
-    Door_CutCamWait = door->camera_wait;
-    Door_CutCamBlendTime = door->camera_blend_time;
-    Door_CutLookAtPlayers = door->flags & DOOR_FLAG_CAMERA_LOOK_AT_PLAYERS;
 }
 
 i32 StartDoorPositions(void) {

@@ -2314,7 +2314,7 @@ static NUMTL *pAlphaMask;
 static const NUPRIMSCALEMODE kPRIM_COORD_LOOKUP[3] = {NUPRIM_SCALEMODE_PS2, NUPRIM_SCALEMODE_NORMALISED,
                                                       NUPRIM_SCALEMODE_ABSOLUTE};
 
-NUCAMERA global_camera;
+NUCAMERA global_camera QUADWORD_ALIGNED;
 i32 cam_state_count;
 NUCAMERASTATE cam_state[16];
 NUVEC cam_axes = {1.0f, 1.0f, 1.0f};
@@ -12995,6 +12995,183 @@ extern "C" {
         NuHtmlWrite(text);
     }
 
+    extern "C" i32 NuRndrHighResScreenGrab(char *prefix, f32 scale, f32 a, f32 b, f32 c, i32 number) {
+        char path[256];
+        static f32 yTiles, xTiles, yPos, xPos;
+        static ScreenGrabTileParams params;
+        static NUFILE fh;
+        static i32 header_size, delay, xOffsetHack;
+        void *tile = NULL;
+        f32 remainder = NuFmod(scale, 0.5f);
+        scale -= remainder;
+        if (remainder > 0.25f)
+            scale += 0.5f;
+        f32 tiles;
+        if (scale < 0.5f) {
+            scale = 0.5f;
+            tiles = 1.0f;
+        } else if (scale > 4.0f) {
+            scale = 4.0f;
+            tiles = 6.0f;
+        } else {
+            f32 n = scale / 0.75f;
+            tiles = static_cast<f32>(static_cast<i32>(n));
+            if (n > tiles)
+                tiles += 1.0f;
+        }
+        yTiles = tiles;
+        xTiles = tiles;
+        if (dump_state == -1) {
+            NuRndrDoingScreenGrab = 1;
+            NuRndrScreenGrabTileInit(&params, static_cast<i32>(tiles * tiles), b, a, c);
+
+            if (number >= 0)
+                sprintf(path, "%s%d.bmp", prefix, number);
+            else {
+                sprintf(path, "%s.bmp", prefix);
+                i32 index = 0;
+                for (;;) {
+                    if (NuFileSize(path) <= 0)
+                        break;
+                    sprintf(path, "%s%03d.bmp", prefix, index++);
+                }
+            }
+            // The BMP file header has 32-bit fields at 2-byte offsets; retail lays it
+            // out with 2-byte packing (type at +0, offset at +10, info header at +14).
+    #pragma pack(push, 2)
+            struct BitmapHeader {
+                u16 type;
+                u32 file_size;
+                u16 reserved1, reserved2;
+                u32 offset;
+                u32 info_size, width, height;
+                u16 planes, bits;
+                u32 compression, image_size, xppm, yppm, colours, important;
+            } header;
+    #pragma pack(pop)
+            header.type = 0x4d42;
+            header.file_size = PS2_REZ_W * 12 * PS2_REZ_H + 56;
+            header.reserved1 = header.reserved2 = 0;
+            header.offset = 56;
+            header.info_size = 40;
+            header.width = static_cast<u32>(static_cast<f32>(PS2_REZ_W) * scale);
+            header.height = static_cast<u32>(static_cast<f32>(PS2_REZ_H) * scale);
+            header.planes = 1;
+            header.bits = 24;
+            header.compression = 0;
+            header.image_size = header.width * header.height * 3;
+            header.xppm = header.yppm = 1;
+            header.colours = header.important = 0;
+            fh = NuFileOpen(path, static_cast<NUFILEMODE>(1));
+            if (fh == 0) {
+                NuRndrScreenGrabTileDeInit(&params);
+                dump_state = -1;
+                yPos = xPos = yTiles = xTiles = 0.0f;
+                NuVpResetRegions();
+                return 0;
+            }
+            NuFileWrite(fh, &header, 16);
+            NuFileWrite(fh, &header.info_size, 40);
+            NuFileSeek(fh, static_cast<u32>(header.image_size - 1), static_cast<NUFILESEEK>(1));
+            u8 padding = 0;
+            NuFileWrite(fh, &padding, 1);
+            dump_state = 0;
+            header_size = header.offset;
+            delay = 3;
+            xOffsetHack = 0;
+            xPos = yPos = 0.0f;
+            f32 h = static_cast<f32>(PS2_VREZ_H), w = static_cast<f32>(PS2_VREZ_W);
+            f32 sy = h * 0.0f * 0.75f, sx = w * 0.0f * 0.75f;
+            NuVpSetRegions((sx + -0.125f * w) / scale, (sy + -0.125f * h) / scale, (w + sx + -0.125f * w) / scale,
+                           (h + sy + -0.125f * h) / scale, 0, 0, w, h);
+            return 1;
+        }
+        if (delay != 0) {
+            --delay;
+            return 1;
+        }
+        NuRndrScreenGrabTileBegin(&tile);
+        if (tile == NULL) {
+            NuRndrScreenGrabTileDeInit(&params);
+            dump_state = -1;
+            NuFileClose(fh);
+            yPos = xPos = yTiles = xTiles = 0.0f;
+            NuVpResetRegions();
+            return 0;
+        }
+        u8 *pixels = static_cast<u8 *>(tile);
+        i32 bytes = params.channels[3] == -1 ? 3 : 4;
+        if (!(bytes == 3 && params.channels[0] == 0 && params.channels[1] == 1 && params.channels[2] == 2)) {
+            u8 *out = pixels;
+            for (i32 y = 0; y < PS2_REZ_H; ++y) {
+                for (i32 x = 0; x < bytes * PS2_REZ_W; x += bytes) {
+                    u8 rgba[4];
+                    u8 *in = static_cast<u8 *>(tile) + params.width * y * bytes + x;
+                    rgba[0] = in[0];
+                    rgba[1] = in[1];
+                    rgba[2] = in[2];
+                    rgba[3] = in[3];
+                    out[0] = rgba[params.channels[0]];
+                    out[1] = rgba[params.channels[1]];
+                    out[2] = rgba[params.channels[2]];
+                    out += 3;
+                }
+            }
+        }
+        f32 w = static_cast<f32>(PS2_REZ_W), h = static_cast<f32>(PS2_REZ_H);
+        f32 tile_h = 0.75f * h;
+        i32 width = static_cast<i32>(xPos != xTiles - 1.0f ? 0.75f * w : scale * w - ((xTiles - 1.0f) * 0.75f) * w);
+        i32 height;
+        if (yPos == yTiles - 1.0f) height = static_cast<i32>(scale * h - ((yTiles - 1.0f) * 0.75f) * h); else height = static_cast<i32>(tile_h);
+        u8 *data = pixels + static_cast<u32>(((static_cast<f32>(static_cast<i32>(params.width)) * 3.0f) * 0.125f) * h) +
+                   static_cast<u32>((0.125f * w) * 3.0f) +
+                   static_cast<u32>(((static_cast<f32>(xOffsetHack * 3) * w) / static_cast<f32>(PS2_VREZ_W)) * scale);
+        if (yPos == yTiles - 1.0f)
+            data += static_cast<u32>(((tile_h - static_cast<f32>(height)) * w) * 3.0f);
+        i64 offset = static_cast<i64>(header_size) +
+                     static_cast<i32>((((scale * h - (0.75f * yPos) * h) * w) * scale) * 3.0f) +
+                     static_cast<i32>(((0.75f * xPos) * w) * 3.0f) -
+                     static_cast<i32>((static_cast<f32>(height * PS2_REZ_W) * scale) * 3.0f);
+        for (i32 y = 0; y < height; y++) {
+            NuFileSeek(fh, offset, static_cast<NUFILESEEK>(0));
+            offset += static_cast<i32>((static_cast<f32>(PS2_REZ_W) * scale) * 3.0f);
+            NuFileWrite(fh, data, width * 3);
+            data += params.width * 3;
+        }
+        NuRndrScreenGrabTileEnd(&tile);
+        ++dump_state;
+        if (static_cast<f32>(dump_state) < yTiles * xTiles) {
+            xPos += 1.0f;
+            if (xPos >= xTiles) {
+                xPos = 0.0f;
+                yPos += 1.0f;
+            }
+            w = static_cast<f32>(PS2_VREZ_W);
+            f32 x = (xPos * w) * 0.75f;
+            f32 left = (-0.125f * w + x) / scale;
+            f32 right = (x + w + -0.125f * w) / scale;
+            i32 hack = 0;
+            if (right > w) {
+                hack = static_cast<i32>(right - w);
+                left -= static_cast<f32>(hack);
+                right = w;
+            }
+            xOffsetHack = hack;
+            h = static_cast<f32>(PS2_VREZ_H);
+            f32 y = (yPos * h) * 0.75f;
+            NuVpSetRegions(left, (y + -0.125f * h) / scale, right, (h + y + -0.125f * h) / scale, 0, 0, w, h);
+            delay = 3;
+            return 1;
+        }
+        NuRndrScreenGrabTileDeInit(&params);
+        dump_state = -1;
+        NuFileClose(fh);
+        yPos = xPos = yTiles = xTiles = 0.0f;
+        NuVpResetRegions();
+        NuRndrDoingScreenGrab = 0;
+        return 0;
+    }
+
     extern "C" i32 NuTimeBarCreateSetEx(VARIPTR *buffer, VARIPTR buffer_end, i32 *colours) {
         return CreateTimeBar(buffer, buffer_end, colours, 16);
     }
@@ -14413,6 +14590,215 @@ extern "C" {
 
 }
 
+extern "C" void NuTimeBarSetRender(i32 set) {
+    static i32 tmppeak_reset = 1;
+    // Like the horizontal renderer, active rendering requires a created set.
+    TimeBarSet *timebar = NuTimeBar_SetList[set + 1];
+    f32 gpu_frames = 0.0f;
+    if (set == -1) {
+        if (NuTimeBar_GpuFrameOutEnabled != 0) {
+            i32 buffer = timebar->toggle_flags[1];
+            u32 gpu_time = static_cast<u32>(timebar->accumulators[buffer][1]);
+            gpu_frames = timebar_unsigned_float(gpu_time) * nuapi.fps / 1000000.0f;
+        }
+        if (NuTimeBar_EngineEnabled == 0 && gpu_frames <= 1.0f) {
+            return;
+        }
+    }
+
+    NuRndrBeginScene(-1);
+    if (set >= 0 || (set == -1 && NuTimeBar_EngineEnabled != 0)) {
+        const f32 vertical_scale = 120.0f / static_cast<f32>(PS2_VREZ_H);
+
+        for (i32 column_index = 1; column_index <= timebar->slot_count; ++column_index) {
+            const i32 slot = column_index - 1;
+            i32 buffer = timebar->toggle_flags[slot];
+            u32 value = static_cast<u32>(timebar->accumulators[buffer][slot]);
+            u32 &maximum = reinterpret_cast<u32 *>(timebar->field_14)[slot];
+            u32 &recent_peak = reinterpret_cast<u32 *>(timebar->field_18)[slot];
+            if (value > maximum) {
+                maximum = value;
+            }
+            if (tmppeak_reset == 0) {
+                recent_peak = 0;
+            }
+            value = static_cast<u32>(timebar->accumulators[timebar->toggle_flags[slot]][slot]);
+            if (value > recent_peak) {
+                recent_peak = value;
+            }
+
+            if (recent_peak != 0) {
+                const f32 left = static_cast<f32>(column_index) * 0.025f * 3.0f;
+                const f32 top = 0.05f;
+                const f32 bottom = top + timebar_unsigned_float(recent_peak) * 60.0f / 1000000.0f * vertical_scale;
+                const i32 y = static_cast<i32>(top * (PS2_VREZ_H << 4));
+                const i32 x = static_cast<i32>(left * (PS2_VREZ_W << 4));
+                const i32 width = static_cast<i32>((left + 0.025f - left) * (PS2_VREZ_W << 4));
+                const i32 height = static_cast<i32>((bottom - top) * (PS2_VREZ_H << 4));
+                NuRndrRect2di(x, y, width, height, timebar->colours[slot], NULL);
+
+                NuQFntPushPrintMode(2);
+                NuQFntPushCoordinateSystem(NUQFNT_CSMODE_PS2);
+                NuQFntSet(system_qfont);
+                NuQFntSetScale(system_qfont, 1.0f, 1.0f);
+                NuQFntSetColour(system_qfont, 0xe0e0e0e0);
+
+                const i32 text_width = PS2_VREZ_W;
+                const i32 column_x = column_index * 3;
+                NuQFntBaseline(system_qfont);
+                if (timebar->field_18[slot] != 0) {
+                    i32 value = static_cast<i32>(timebar_unsigned_float(static_cast<u32>(timebar->field_18[slot])) *
+                                                 15734.0f / 1000000.0f);
+                    i32 text_y = static_cast<i32>(static_cast<f32>(PS2_VREZ_H) * 0.05f) * 16;
+                    if (value > 9999)
+                        value = 9999;
+                    if (value > 999)
+                        text_y += static_cast<i32>(NuQFntHeight(system_qfont)) * 5;
+                    else
+                        text_y += static_cast<i32>(NuQFntHeight(system_qfont)) * 4;
+                    const f32 column = static_cast<f32>(text_width) * 0.025f;
+                    // Retail stacks three digits bottom-up, plus a fourth for
+                    // values >= 1000; the final height query occurs either way.
+                    for (i32 digit = 0; digit < 3; ++digit) {
+                        text_y -= static_cast<i32>(NuQFntHeight(system_qfont));
+                        const i32 text_x = (static_cast<i32>(column) * column_x + static_cast<i32>(column * 0.5f)) * 16;
+                        NuQFntPrintEx(system_qfont, text_x, text_y, 0x40, "%d", value % 10);
+                        value /= 10;
+                    }
+                    const f32 last_height = NuQFntHeight(system_qfont);
+                    if (value != 0) {
+                        text_y -= static_cast<i32>(last_height);
+                        const i32 text_x = (static_cast<i32>(column) * column_x + static_cast<i32>(column * 0.5f)) * 16;
+                        NuQFntPrintEx(system_qfont, text_x, text_y, 0x40, "%d", value % 10);
+                    }
+                }
+                if (timebar->field_14[slot] != 0) {
+                    const f32 column = static_cast<f32>(PS2_VREZ_W) * 0.025f;
+                    const i32 text_x = static_cast<i32>(column) * column_x + static_cast<i32>(column * 0.5f);
+                    i32 text_y = PS2_VREZ_H * 16;
+                    text_y -= static_cast<i32>(NuQFntHeight(system_qfont)) * 2;
+                    text_y += static_cast<i32>(NuQFntBaseline(system_qfont));
+                    if ((slot & 1) != 0)
+                        text_y -= 320;
+                    NuQFntPrintEx(system_qfont, text_x * 16, text_y, 0x40, "%d",
+                                  static_cast<i32>(timebar_unsigned_float(static_cast<u32>(timebar->field_14[slot])) *
+                                                   15734.0f / 1000000.0f));
+                }
+                if (timebar->slot_names[slot] != NULL) {
+                    const f32 column = static_cast<f32>(PS2_VREZ_W) * 0.025f;
+                    const i32 text_x = static_cast<i32>(column) * column_x + static_cast<i32>(column * 0.5f);
+                    i32 text_y = PS2_VREZ_H * 16;
+                    text_y -= static_cast<i32>(NuQFntHeight(system_qfont));
+                    text_y += static_cast<i32>(NuQFntBaseline(system_qfont));
+                    text_y -= 320;
+                    if ((slot & 1) != 0)
+                        text_y -= 320;
+                    NuQFntPrintEx(system_qfont, text_x * 16, text_y, 0x40, timebar->slot_names[slot]);
+                }
+                NuQFntPopPrintMode();
+                NuQFntPopCoordinateSystem();
+            }
+
+            if (timebar->field_28 != 0) {
+                NuTimeBarSlotReset(set, slot);
+            }
+            if (NuTimeBar_PeakReset != 0) {
+                timebar->field_14[slot] = 0;
+            }
+        }
+
+        NuTimeBar_PeakReset = 0;
+        --tmppeak_reset;
+        if (tmppeak_reset < 0) {
+            tmppeak_reset = 30;
+        }
+    }
+
+    if (gpu_frames > 1.0f) {
+        NuRndrRect2di(0, 0, 0x3c0, 0xe00, 0x80000064, NuTimeBar_FrameOutMtl);
+        NuRndrRect2di(0x2440, 0, 0x3c0, 0xe00, 0x80000064, NuTimeBar_FrameOutMtl);
+    }
+    NuRndrEndScene();
+}
+
+extern "C" void NuTimeBarSetRenderHorizontal(i32 set) {
+    static i32 tmppeak_reset = 1;
+    if (set == -1 && NuTimeBar_EngineEnabled == 0)
+        return;
+
+    NuQFntPushPrintMode(2);
+    NuQFntPushCoordinateSystem(NUQFNT_CSMODE_PS2);
+    NuQFntSet(system_qfont);
+    NuQFntSetColour(system_qfont, 0xe0e0e0e0);
+    NuQFntSetScale(system_qfont, 0.85f, 0.85f);
+
+    const f32 vertical_scale = 120.0f / static_cast<f32>(PS2_VREZ_H);
+    TimeBarSet *timebar = NuTimeBar_SetList[set + 1];
+    f32 name_width = 0.0f;
+    for (i32 slot = 0; slot < timebar->slot_count; ++slot) {
+        if (timebar->slot_names[slot] != NULL) {
+            f32 width = NuQFntPrintLenU(system_qfont, const_cast<char *>(timebar->slot_names[slot]));
+            if (width > name_width)
+                name_width = width;
+        }
+    }
+    NuQFntPopPrintMode();
+    NuQFntPopCoordinateSystem();
+    name_width /= static_cast<f32>(PS2_VREZ_W << 4);
+
+    for (i32 slot = 0; slot < timebar->slot_count; ++slot) {
+        u32 &maximum = reinterpret_cast<u32 *>(timebar->field_14)[slot];
+        u32 &recent_peak = reinterpret_cast<u32 *>(timebar->field_18)[slot];
+        u32 value = static_cast<u32>(timebar->accumulators[timebar->toggle_flags[slot]][slot]);
+        if (value > maximum)
+            maximum = value;
+        if (tmppeak_reset == 0)
+            recent_peak = 0;
+        value = static_cast<u32>(timebar->accumulators[timebar->toggle_flags[slot]][slot]);
+        if (value > recent_peak)
+            recent_peak = value;
+
+        if (recent_peak != 0) {
+            const f32 left = name_width + 0.045f;
+            const f32 top = static_cast<f32>(slot + 1) * 0.025f * 2.0f + 0.15f;
+            const f32 right = left + timebar_unsigned_float(recent_peak) * 60.0f / 1000000.0f * vertical_scale;
+            const i32 x = static_cast<i32>(left * (PS2_VREZ_W << 4));
+            const i32 y = static_cast<i32>(top * (PS2_VREZ_H << 4));
+            const i32 width = static_cast<i32>((right - left) * (PS2_VREZ_W << 4));
+            const i32 height = static_cast<i32>((top + 0.025f - top) * (PS2_VREZ_H << 4));
+            NuRndrRect2di(x, y, width, height, timebar->colours[slot], NULL);
+
+            NuQFntPushPrintMode(2);
+            NuQFntPushCoordinateSystem(NUQFNT_CSMODE_PS2);
+            NuQFntSet(system_qfont);
+            NuQFntSetColour(system_qfont, 0xe0e0e0e0);
+            NuQFntSetScale(system_qfont, 0.85f, 0.85f);
+            const i32 text_y = y + height - static_cast<i32>(NuQFntHeight(system_qfont) * 0.25f);
+            if (timebar->slot_names[slot] != NULL)
+                NuQFntPrintEx(system_qfont, static_cast<i32>(0.025f * (PS2_VREZ_W << 4)), text_y, 0x10,
+                              timebar->slot_names[slot]);
+            if (timebar->field_18[slot] != 0)
+                NuQFntPrintEx(system_qfont, x, text_y, 0x10, "%i",
+                              static_cast<i32>(timebar_unsigned_float(static_cast<u32>(timebar->field_18[slot])) *
+                                               15734.0f / 1000000.0f));
+            if (timebar->field_14[slot] != 0)
+                NuQFntPrintEx(system_qfont, static_cast<i32>(0.975f * (PS2_VREZ_W << 4)), text_y, 0x20, "%i",
+                              static_cast<i32>(timebar_unsigned_float(static_cast<u32>(timebar->field_14[slot])) *
+                                               15734.0f / 1000000.0f));
+            NuQFntPopPrintMode();
+            NuQFntPopCoordinateSystem();
+        }
+        if (timebar->field_28 != 0)
+            NuTimeBarSlotReset(set, slot);
+        if (NuTimeBar_PeakReset != 0)
+            timebar->field_14[slot] = 0;
+    }
+    NuTimeBar_PeakReset = 0;
+    --tmppeak_reset;
+    if (tmppeak_reset < 0)
+        tmppeak_reset = 30;
+}
+
 void NuViewPortSet(f32 left, f32 top, f32 right, f32 bottom) {
     static NUVIEWPORT2 vp = {
         0.0f, 0.0f, 640.0f, 224.0f, 8388607.0f, 0.0f, 0.5f, 0.5f, 0.01f, 0.01f, 0.99f, 0.99f, 0.0f, 0.0f, 0.0f, 0.0f,
@@ -14464,182 +14850,6 @@ void NuVpResetRegions(void) {
 }
 
 extern "C" {
-extern "C" i32 NuRndrHighResScreenGrab(char *prefix, f32 scale, f32 a, f32 b, f32 c, i32 number) {
-    char path[256];
-    static f32 yTiles, xTiles, yPos, xPos;
-    static ScreenGrabTileParams params;
-    static NUFILE fh;
-    static i32 header_size, delay, xOffsetHack;
-    void *tile = NULL;
-    f32 remainder = NuFmod(scale, 0.5f);
-    scale -= remainder;
-    if (remainder > 0.25f)
-        scale += 0.5f;
-    f32 tiles;
-    if (scale < 0.5f) {
-        scale = 0.5f;
-        tiles = 1.0f;
-    } else if (scale > 4.0f) {
-        scale = 4.0f;
-        tiles = 6.0f;
-    } else {
-        f32 n = scale / 0.75f;
-        tiles = static_cast<f32>(static_cast<i32>(n));
-        if (n > tiles)
-            tiles += 1.0f;
-    }
-    yTiles = tiles;
-    xTiles = tiles;
-    if (dump_state == -1) {
-        NuRndrDoingScreenGrab = 1;
-        NuRndrScreenGrabTileInit(&params, static_cast<i32>(tiles * tiles), b, a, c);
-
-        if (number >= 0)
-            sprintf(path, "%s%d.bmp", prefix, number);
-        else {
-            sprintf(path, "%s.bmp", prefix);
-            i32 index = 0;
-            for (;;) {
-                if (NuFileSize(path) <= 0)
-                    break;
-                sprintf(path, "%s%03d.bmp", prefix, index++);
-            }
-        }
-        // The BMP file header has 32-bit fields at 2-byte offsets; retail lays it
-        // out with 2-byte packing (type at +0, offset at +10, info header at +14).
-#pragma pack(push, 2)
-        struct BitmapHeader {
-            u16 type;
-            u32 file_size;
-            u16 reserved1, reserved2;
-            u32 offset;
-            u32 info_size, width, height;
-            u16 planes, bits;
-            u32 compression, image_size, xppm, yppm, colours, important;
-        } header;
-#pragma pack(pop)
-        header.type = 0x4d42;
-        header.file_size = PS2_REZ_W * 12 * PS2_REZ_H + 56;
-        header.reserved1 = header.reserved2 = 0;
-        header.offset = 56;
-        header.info_size = 40;
-        header.width = static_cast<u32>(static_cast<f32>(PS2_REZ_W) * scale);
-        header.height = static_cast<u32>(static_cast<f32>(PS2_REZ_H) * scale);
-        header.planes = 1;
-        header.bits = 24;
-        header.compression = 0;
-        header.image_size = header.width * header.height * 3;
-        header.xppm = header.yppm = 1;
-        header.colours = header.important = 0;
-        fh = NuFileOpen(path, static_cast<NUFILEMODE>(1));
-        if (fh == 0) {
-            NuRndrScreenGrabTileDeInit(&params);
-            dump_state = -1;
-            yPos = xPos = yTiles = xTiles = 0.0f;
-            NuVpResetRegions();
-            return 0;
-        }
-        NuFileWrite(fh, &header, 16);
-        NuFileWrite(fh, &header.info_size, 40);
-        NuFileSeek(fh, static_cast<u32>(header.image_size - 1), static_cast<NUFILESEEK>(1));
-        u8 padding = 0;
-        NuFileWrite(fh, &padding, 1);
-        dump_state = 0;
-        header_size = header.offset;
-        delay = 3;
-        xOffsetHack = 0;
-        xPos = yPos = 0.0f;
-        f32 h = static_cast<f32>(PS2_VREZ_H), w = static_cast<f32>(PS2_VREZ_W);
-        f32 sy = h * 0.0f * 0.75f, sx = w * 0.0f * 0.75f;
-        NuVpSetRegions((sx + -0.125f * w) / scale, (sy + -0.125f * h) / scale, (w + sx + -0.125f * w) / scale,
-                       (h + sy + -0.125f * h) / scale, 0, 0, w, h);
-        return 1;
-    }
-    if (delay != 0) {
-        --delay;
-        return 1;
-    }
-    NuRndrScreenGrabTileBegin(&tile);
-    if (tile == NULL) {
-        NuRndrScreenGrabTileDeInit(&params);
-        dump_state = -1;
-        NuFileClose(fh);
-        yPos = xPos = yTiles = xTiles = 0.0f;
-        NuVpResetRegions();
-        return 0;
-    }
-    u8 *pixels = static_cast<u8 *>(tile);
-    i32 bytes = params.channels[3] == -1 ? 3 : 4;
-    if (!(bytes == 3 && params.channels[0] == 0 && params.channels[1] == 1 && params.channels[2] == 2)) {
-        u8 *out = pixels;
-        for (i32 y = 0; y < PS2_REZ_H; ++y) {
-            for (i32 x = 0; x < bytes * PS2_REZ_W; x += bytes) {
-                u8 rgba[4];
-                u8 *in = static_cast<u8 *>(tile) + params.width * y * bytes + x;
-                rgba[0] = in[0];
-                rgba[1] = in[1];
-                rgba[2] = in[2];
-                rgba[3] = in[3];
-                out[0] = rgba[params.channels[0]];
-                out[1] = rgba[params.channels[1]];
-                out[2] = rgba[params.channels[2]];
-                out += 3;
-            }
-        }
-    }
-    f32 w = static_cast<f32>(PS2_REZ_W), h = static_cast<f32>(PS2_REZ_H);
-    f32 tile_h = 0.75f * h;
-    i32 width = static_cast<i32>(xPos != xTiles - 1.0f ? 0.75f * w : scale * w - ((xTiles - 1.0f) * 0.75f) * w);
-    i32 height;
-    if (yPos == yTiles - 1.0f) height = static_cast<i32>(scale * h - ((yTiles - 1.0f) * 0.75f) * h); else height = static_cast<i32>(tile_h);
-    u8 *data = pixels + static_cast<u32>(((static_cast<f32>(static_cast<i32>(params.width)) * 3.0f) * 0.125f) * h) +
-               static_cast<u32>((0.125f * w) * 3.0f) +
-               static_cast<u32>(((static_cast<f32>(xOffsetHack * 3) * w) / static_cast<f32>(PS2_VREZ_W)) * scale);
-    if (yPos == yTiles - 1.0f)
-        data += static_cast<u32>(((tile_h - static_cast<f32>(height)) * w) * 3.0f);
-    i64 offset = static_cast<i64>(header_size) +
-                 static_cast<i32>((((scale * h - (0.75f * yPos) * h) * w) * scale) * 3.0f) +
-                 static_cast<i32>(((0.75f * xPos) * w) * 3.0f) -
-                 static_cast<i32>((static_cast<f32>(height * PS2_REZ_W) * scale) * 3.0f);
-    for (i32 y = 0; y < height; y++) {
-        NuFileSeek(fh, offset, static_cast<NUFILESEEK>(0));
-        offset += static_cast<i32>((static_cast<f32>(PS2_REZ_W) * scale) * 3.0f);
-        NuFileWrite(fh, data, width * 3);
-        data += params.width * 3;
-    }
-    NuRndrScreenGrabTileEnd(&tile);
-    ++dump_state;
-    if (static_cast<f32>(dump_state) < yTiles * xTiles) {
-        xPos += 1.0f;
-        if (xPos >= xTiles) {
-            xPos = 0.0f;
-            yPos += 1.0f;
-        }
-        w = static_cast<f32>(PS2_VREZ_W);
-        f32 x = (xPos * w) * 0.75f;
-        f32 left = (-0.125f * w + x) / scale;
-        f32 right = (x + w + -0.125f * w) / scale;
-        i32 hack = 0;
-        if (right > w) {
-            hack = static_cast<i32>(right - w);
-            left -= static_cast<f32>(hack);
-            right = w;
-        }
-        xOffsetHack = hack;
-        h = static_cast<f32>(PS2_VREZ_H);
-        f32 y = (yPos * h) * 0.75f;
-        NuVpSetRegions(left, (y + -0.125f * h) / scale, right, (h + y + -0.125f * h) / scale, 0, 0, w, h);
-        delay = 3;
-        return 1;
-    }
-    NuRndrScreenGrabTileDeInit(&params);
-    dump_state = -1;
-    NuFileClose(fh);
-    yPos = xPos = yTiles = xTiles = 0.0f;
-    NuVpResetRegions();
-    NuRndrDoingScreenGrab = 0;
-    return 0;
-}
 
 extern "C" void NuRndrSolidTri(NUVEC *a, NUVEC *b, NUVEC *c, i32 colour) {
     NuPrim3DBegin(0, 5, NULL, NULL);
@@ -15793,6 +16003,164 @@ void ClearScreen() {
     NuPrim2DEnd();
     --NuPrimCSPos;
     NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
+}
+
+void DrawAlphaImage(i32 rows, i32 cols, numtl_s *material, i32 use_pixel_offsets, NuBloomParameters *parameters) {
+    f32 inv_col = 1.0f / (cols - 1);
+    f32 inv_row = 1.0f / (rows - 1);
+    f32 x0 = 0.0f * inv_row * 2.0f - 1.0f;
+    f32 y_start = 0.0f * inv_col * 2.0f - 1.0f;
+    f32 x1 = inv_row * 2.0f - 1.0f;
+    f32 step_x = inv_row * 2.0f;
+    f32 step_y = inv_col * 2.0f;
+    f32 near_scale = parameters->near_scale * 128.0f;
+    f32 far_scale = parameters->far_scale * 128.0f;
+    f32 near_angle = parameters->near_angle / 180.0f;
+    f32 far_angle = parameters->far_angle / 180.0f;
+    f32 scale_delta = far_scale - near_scale;
+    f32 angle_delta = far_angle - near_angle;
+    NUVPREGION saved_region = g_NuVpRegion;
+    NuVpResetRegions();
+
+    NUCAMERA camera;
+    NuCameraGet(&camera);
+    u32 clear_screen;
+    memcpy(&clear_screen, &parameters->unknown_18, sizeof(clear_screen));
+    if (clear_screen != 0)
+        ClearScreen();
+    if (parameters->directional)
+        NuVecNorm(&parameters->direction, &parameters->direction);
+
+    static f32 pixelOffsetX;
+    static f32 pixelOffsetY;
+    if (use_pixel_offsets) {
+        pixelOffsetX = 0.5f / static_cast<f32>(NuTexWidth(material->tex_id));
+        pixelOffsetY = 0.5f / static_cast<f32>(NuTexHeight(material->tex_id));
+    }
+
+    static i32 first = 1;
+    static f32 camFov;
+    static f32 adjacent;
+    static i32 row, col;
+    if (first) {
+        camFov = camera.fov;
+        adjacent = 1.0f / NU_TAN_LUT((i32)(camera.fov * 0.5f * 10430.3779296875f));
+        first = 0;
+    }
+    if (camera.fov != camFov) {
+        adjacent = 1.0f / NU_TAN_LUT((i32)(camera.fov * 0.5f * 10430.3779296875f));
+        camera.fov = camFov;
+    }
+    camera.mtx.m30 = 0.0f;
+    camera.mtx.m31 = 0.0f;
+    camera.mtx.m32 = 0.0f;
+    camera.mtx.m33 = 1.0f;
+
+    ++NuPrimCSPos;
+    NuPrimSetCoordinateSystem(NUPRIM_SCALEMODE_NORMALISED);
+    for (row = 0; row < rows - 1; ++row) {
+        const i32 cache_row = row;
+        NuPrim2DBegin(1, 7, material);
+        f32 y0 = y_start;
+        for (col = 0; col < cols; ++col) {
+            NUVEC direction;
+            const f32 direction_y = ((y0 + 1.0f) - 1.0f) * -camera.aspect;
+            direction.x = (x0 + 1.0f) - 1.0f;
+            direction.y = direction_y;
+            direction.z = adjacent;
+            NuVecNorm(&direction, &direction);
+            NuVecMtxTransform(&direction, &direction, &camera.mtx);
+            NuVecNorm(&direction, &direction);
+
+            f32 brightness = direction.y;
+            i32 colour;
+            if (cache_row > 0) {
+                colour = (cacheValues[col] << 24) | 0x808080;
+                NuRndrPrimSetColour(colour);
+            } else {
+                brightness = brightness * 0.5f + 0.5f;
+                if (brightness <= near_angle)
+                    brightness = near_scale * parameters->intensity;
+                else if (brightness >= far_angle)
+                    brightness = far_scale * parameters->intensity;
+                else
+                    brightness =
+                        ((brightness - near_angle) * scale_delta / angle_delta + near_scale) * parameters->intensity;
+                if (parameters->directional) {
+                    f32 angle = (i16)(0x4000 - NuASin(NuVecDot(&parameters->direction, &direction))) * 0.0054931640625f;
+                    if (angle < parameters->direction_near_angle) {
+                        brightness += 128.0f * parameters->direction_far_scale;
+                    } else if (!(angle > parameters->direction_far_angle)) {
+                        f32 blend;
+                        if (parameters->direction_bias == 1.0f)
+                            blend = 1.0f - (angle - parameters->direction_near_angle) /
+                                               (parameters->direction_far_angle - parameters->direction_near_angle);
+                        else
+                            blend = 1.0f -
+                                    NuPowFast((angle - parameters->direction_near_angle) /
+                                                  (parameters->direction_far_angle - parameters->direction_near_angle),
+                                              parameters->direction_bias);
+                        brightness +=
+                            128.0f * (blend * (parameters->direction_far_scale - parameters->direction_near_scale) +
+                                      parameters->direction_near_scale);
+                    }
+                }
+                colour = (static_cast<u32>(static_cast<u8>(MIN(255.0f, MAX(0.0f, brightness)))) << 24) | 0x808080;
+                NuRndrPrimSetColour(colour);
+            }
+            NuRndrPrimUV(static_cast<f32>(row) * inv_row + pixelOffsetX,
+                         (static_cast<f32>(col) * inv_col + pixelOffsetY) * 0.9f);
+            NuPrim2DAddXYZ(x0, y0, 0.0f);
+
+            direction.x = (x1 + 1.0f) - 1.0f;
+            direction.y = direction_y;
+            direction.z = adjacent;
+            NuVecNorm(&direction, &direction);
+            NuVecMtxTransform(&direction, &direction, &camera.mtx);
+            NuVecNorm(&direction, &direction);
+            brightness = direction.y * 0.5f + 0.5f;
+            if (brightness <= near_angle)
+                brightness = near_scale * parameters->intensity;
+            else if (brightness >= far_angle)
+                brightness = far_scale * parameters->intensity;
+            else
+                brightness =
+                    ((brightness - near_angle) * scale_delta / angle_delta + near_scale) * parameters->intensity;
+            if (parameters->directional) {
+                f32 angle = (i16)(0x4000 - NuASin(NuVecDot(&parameters->direction, &direction))) * 0.0054931640625f;
+                if (angle < parameters->direction_near_angle) {
+                    brightness += 128.0f * parameters->direction_far_scale;
+                } else if (!(angle > parameters->direction_far_angle)) {
+                    f32 blend;
+                    if (parameters->direction_bias == 1.0f)
+                        blend = 1.0f - (angle - parameters->direction_near_angle) /
+                                           (parameters->direction_far_angle - parameters->direction_near_angle);
+                    else
+                        blend =
+                            1.0f - NuPowFast((angle - parameters->direction_near_angle) /
+                                                 (parameters->direction_far_angle - parameters->direction_near_angle),
+                                             parameters->direction_bias);
+                    brightness +=
+                        128.0f * (blend * (parameters->direction_far_scale - parameters->direction_near_scale) +
+                                  parameters->direction_near_scale);
+                }
+            }
+            const u8 alpha = static_cast<u8>(MIN(255.0f, MAX(0.0f, brightness)));
+            cacheValues[col] = alpha;
+            colour = (alpha << 24) | 0x808080;
+            NuRndrPrimSetColour(colour);
+            NuRndrPrimUV(static_cast<f32>(row + 1) * inv_row + pixelOffsetX,
+                         (static_cast<f32>(col) * inv_col + pixelOffsetY) * 0.9f);
+            NuPrim2DAddXYZ(x1, y0, 0.0f);
+            y0 += step_y;
+        }
+        NuPrim2DEnd();
+        x0 += step_x;
+        x1 += step_x;
+    }
+    --NuPrimCSPos;
+    NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
+    g_NuVpRegion = saved_region;
 }
 
 void DrawAlphaGrid(i32 rows, i32 cols, NuBloomParameters *parameters) {
@@ -20088,164 +20456,6 @@ i32 NuTexHeight(i32 tex_id) {
     return texture_list[tex_id - 1]->height;
 }
 
-void DrawAlphaImage(i32 rows, i32 cols, numtl_s *material, i32 use_pixel_offsets, NuBloomParameters *parameters) {
-    f32 inv_col = 1.0f / (cols - 1);
-    f32 inv_row = 1.0f / (rows - 1);
-    f32 x0 = 0.0f * inv_row * 2.0f - 1.0f;
-    f32 y_start = 0.0f * inv_col * 2.0f - 1.0f;
-    f32 x1 = inv_row * 2.0f - 1.0f;
-    f32 step_x = inv_row * 2.0f;
-    f32 step_y = inv_col * 2.0f;
-    f32 near_scale = parameters->near_scale * 128.0f;
-    f32 far_scale = parameters->far_scale * 128.0f;
-    f32 near_angle = parameters->near_angle / 180.0f;
-    f32 far_angle = parameters->far_angle / 180.0f;
-    f32 scale_delta = far_scale - near_scale;
-    f32 angle_delta = far_angle - near_angle;
-    NUVPREGION saved_region = g_NuVpRegion;
-    NuVpResetRegions();
-
-    NUCAMERA camera;
-    NuCameraGet(&camera);
-    u32 clear_screen;
-    memcpy(&clear_screen, &parameters->unknown_18, sizeof(clear_screen));
-    if (clear_screen != 0)
-        ClearScreen();
-    if (parameters->directional)
-        NuVecNorm(&parameters->direction, &parameters->direction);
-
-    static f32 pixelOffsetX;
-    static f32 pixelOffsetY;
-    if (use_pixel_offsets) {
-        pixelOffsetX = 0.5f / static_cast<f32>(NuTexWidth(material->tex_id));
-        pixelOffsetY = 0.5f / static_cast<f32>(NuTexHeight(material->tex_id));
-    }
-
-    static i32 first = 1;
-    static f32 camFov;
-    static f32 adjacent;
-    static i32 row, col;
-    if (first) {
-        camFov = camera.fov;
-        adjacent = 1.0f / NU_TAN_LUT((i32)(camera.fov * 0.5f * 10430.3779296875f));
-        first = 0;
-    }
-    if (camera.fov != camFov) {
-        adjacent = 1.0f / NU_TAN_LUT((i32)(camera.fov * 0.5f * 10430.3779296875f));
-        camera.fov = camFov;
-    }
-    camera.mtx.m30 = 0.0f;
-    camera.mtx.m31 = 0.0f;
-    camera.mtx.m32 = 0.0f;
-    camera.mtx.m33 = 1.0f;
-
-    ++NuPrimCSPos;
-    NuPrimSetCoordinateSystem(NUPRIM_SCALEMODE_NORMALISED);
-    for (row = 0; row < rows - 1; ++row) {
-        const i32 cache_row = row;
-        NuPrim2DBegin(1, 7, material);
-        f32 y0 = y_start;
-        for (col = 0; col < cols; ++col) {
-            NUVEC direction;
-            const f32 direction_y = ((y0 + 1.0f) - 1.0f) * -camera.aspect;
-            direction.x = (x0 + 1.0f) - 1.0f;
-            direction.y = direction_y;
-            direction.z = adjacent;
-            NuVecNorm(&direction, &direction);
-            NuVecMtxTransform(&direction, &direction, &camera.mtx);
-            NuVecNorm(&direction, &direction);
-
-            f32 brightness = direction.y;
-            i32 colour;
-            if (cache_row > 0) {
-                colour = (cacheValues[col] << 24) | 0x808080;
-                NuRndrPrimSetColour(colour);
-            } else {
-                brightness = brightness * 0.5f + 0.5f;
-                if (brightness <= near_angle)
-                    brightness = near_scale * parameters->intensity;
-                else if (brightness >= far_angle)
-                    brightness = far_scale * parameters->intensity;
-                else
-                    brightness =
-                        ((brightness - near_angle) * scale_delta / angle_delta + near_scale) * parameters->intensity;
-                if (parameters->directional) {
-                    f32 angle = (i16)(0x4000 - NuASin(NuVecDot(&parameters->direction, &direction))) * 0.0054931640625f;
-                    if (angle < parameters->direction_near_angle) {
-                        brightness += 128.0f * parameters->direction_far_scale;
-                    } else if (!(angle > parameters->direction_far_angle)) {
-                        f32 blend;
-                        if (parameters->direction_bias == 1.0f)
-                            blend = 1.0f - (angle - parameters->direction_near_angle) /
-                                               (parameters->direction_far_angle - parameters->direction_near_angle);
-                        else
-                            blend = 1.0f -
-                                    NuPowFast((angle - parameters->direction_near_angle) /
-                                                  (parameters->direction_far_angle - parameters->direction_near_angle),
-                                              parameters->direction_bias);
-                        brightness +=
-                            128.0f * (blend * (parameters->direction_far_scale - parameters->direction_near_scale) +
-                                      parameters->direction_near_scale);
-                    }
-                }
-                colour = (static_cast<u32>(static_cast<u8>(MIN(255.0f, MAX(0.0f, brightness)))) << 24) | 0x808080;
-                NuRndrPrimSetColour(colour);
-            }
-            NuRndrPrimUV(static_cast<f32>(row) * inv_row + pixelOffsetX,
-                         (static_cast<f32>(col) * inv_col + pixelOffsetY) * 0.9f);
-            NuPrim2DAddXYZ(x0, y0, 0.0f);
-
-            direction.x = (x1 + 1.0f) - 1.0f;
-            direction.y = direction_y;
-            direction.z = adjacent;
-            NuVecNorm(&direction, &direction);
-            NuVecMtxTransform(&direction, &direction, &camera.mtx);
-            NuVecNorm(&direction, &direction);
-            brightness = direction.y * 0.5f + 0.5f;
-            if (brightness <= near_angle)
-                brightness = near_scale * parameters->intensity;
-            else if (brightness >= far_angle)
-                brightness = far_scale * parameters->intensity;
-            else
-                brightness =
-                    ((brightness - near_angle) * scale_delta / angle_delta + near_scale) * parameters->intensity;
-            if (parameters->directional) {
-                f32 angle = (i16)(0x4000 - NuASin(NuVecDot(&parameters->direction, &direction))) * 0.0054931640625f;
-                if (angle < parameters->direction_near_angle) {
-                    brightness += 128.0f * parameters->direction_far_scale;
-                } else if (!(angle > parameters->direction_far_angle)) {
-                    f32 blend;
-                    if (parameters->direction_bias == 1.0f)
-                        blend = 1.0f - (angle - parameters->direction_near_angle) /
-                                           (parameters->direction_far_angle - parameters->direction_near_angle);
-                    else
-                        blend =
-                            1.0f - NuPowFast((angle - parameters->direction_near_angle) /
-                                                 (parameters->direction_far_angle - parameters->direction_near_angle),
-                                             parameters->direction_bias);
-                    brightness +=
-                        128.0f * (blend * (parameters->direction_far_scale - parameters->direction_near_scale) +
-                                  parameters->direction_near_scale);
-                }
-            }
-            const u8 alpha = static_cast<u8>(MIN(255.0f, MAX(0.0f, brightness)));
-            cacheValues[col] = alpha;
-            colour = (alpha << 24) | 0x808080;
-            NuRndrPrimSetColour(colour);
-            NuRndrPrimUV(static_cast<f32>(row + 1) * inv_row + pixelOffsetX,
-                         (static_cast<f32>(col) * inv_col + pixelOffsetY) * 0.9f);
-            NuPrim2DAddXYZ(x1, y0, 0.0f);
-            y0 += step_y;
-        }
-        NuPrim2DEnd();
-        x0 += step_x;
-        x1 += step_x;
-    }
-    --NuPrimCSPos;
-    NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
-    g_NuVpRegion = saved_region;
-}
-
 void NuQFntPrintCharW(NUQFNT *font, u16 *text, u32 flags) {
     VUFNT *vufnt = static_cast<VUFNT *>(font);
     VUFNT_ANDROID *platform = vufnt->platform_data;
@@ -20430,215 +20640,6 @@ extern "C" {
         NuQFntPrintU(font, text);
         NuQFntPopPrintMode();
     }
-
-extern "C" void NuTimeBarSetRenderHorizontal(i32 set) {
-    static i32 tmppeak_reset = 1;
-    if (set == -1 && NuTimeBar_EngineEnabled == 0)
-        return;
-
-    NuQFntPushPrintMode(2);
-    NuQFntPushCoordinateSystem(NUQFNT_CSMODE_PS2);
-    NuQFntSet(system_qfont);
-    NuQFntSetColour(system_qfont, 0xe0e0e0e0);
-    NuQFntSetScale(system_qfont, 0.85f, 0.85f);
-
-    const f32 vertical_scale = 120.0f / static_cast<f32>(PS2_VREZ_H);
-    TimeBarSet *timebar = NuTimeBar_SetList[set + 1];
-    f32 name_width = 0.0f;
-    for (i32 slot = 0; slot < timebar->slot_count; ++slot) {
-        if (timebar->slot_names[slot] != NULL) {
-            f32 width = NuQFntPrintLenU(system_qfont, const_cast<char *>(timebar->slot_names[slot]));
-            if (width > name_width)
-                name_width = width;
-        }
-    }
-    NuQFntPopPrintMode();
-    NuQFntPopCoordinateSystem();
-    name_width /= static_cast<f32>(PS2_VREZ_W << 4);
-
-    for (i32 slot = 0; slot < timebar->slot_count; ++slot) {
-        u32 &maximum = reinterpret_cast<u32 *>(timebar->field_14)[slot];
-        u32 &recent_peak = reinterpret_cast<u32 *>(timebar->field_18)[slot];
-        u32 value = static_cast<u32>(timebar->accumulators[timebar->toggle_flags[slot]][slot]);
-        if (value > maximum)
-            maximum = value;
-        if (tmppeak_reset == 0)
-            recent_peak = 0;
-        value = static_cast<u32>(timebar->accumulators[timebar->toggle_flags[slot]][slot]);
-        if (value > recent_peak)
-            recent_peak = value;
-
-        if (recent_peak != 0) {
-            const f32 left = name_width + 0.045f;
-            const f32 top = static_cast<f32>(slot + 1) * 0.025f * 2.0f + 0.15f;
-            const f32 right = left + timebar_unsigned_float(recent_peak) * 60.0f / 1000000.0f * vertical_scale;
-            const i32 x = static_cast<i32>(left * (PS2_VREZ_W << 4));
-            const i32 y = static_cast<i32>(top * (PS2_VREZ_H << 4));
-            const i32 width = static_cast<i32>((right - left) * (PS2_VREZ_W << 4));
-            const i32 height = static_cast<i32>((top + 0.025f - top) * (PS2_VREZ_H << 4));
-            NuRndrRect2di(x, y, width, height, timebar->colours[slot], NULL);
-
-            NuQFntPushPrintMode(2);
-            NuQFntPushCoordinateSystem(NUQFNT_CSMODE_PS2);
-            NuQFntSet(system_qfont);
-            NuQFntSetColour(system_qfont, 0xe0e0e0e0);
-            NuQFntSetScale(system_qfont, 0.85f, 0.85f);
-            const i32 text_y = y + height - static_cast<i32>(NuQFntHeight(system_qfont) * 0.25f);
-            if (timebar->slot_names[slot] != NULL)
-                NuQFntPrintEx(system_qfont, static_cast<i32>(0.025f * (PS2_VREZ_W << 4)), text_y, 0x10,
-                              timebar->slot_names[slot]);
-            if (timebar->field_18[slot] != 0)
-                NuQFntPrintEx(system_qfont, x, text_y, 0x10, "%i",
-                              static_cast<i32>(timebar_unsigned_float(static_cast<u32>(timebar->field_18[slot])) *
-                                               15734.0f / 1000000.0f));
-            if (timebar->field_14[slot] != 0)
-                NuQFntPrintEx(system_qfont, static_cast<i32>(0.975f * (PS2_VREZ_W << 4)), text_y, 0x20, "%i",
-                              static_cast<i32>(timebar_unsigned_float(static_cast<u32>(timebar->field_14[slot])) *
-                                               15734.0f / 1000000.0f));
-            NuQFntPopPrintMode();
-            NuQFntPopCoordinateSystem();
-        }
-        if (timebar->field_28 != 0)
-            NuTimeBarSlotReset(set, slot);
-        if (NuTimeBar_PeakReset != 0)
-            timebar->field_14[slot] = 0;
-    }
-    NuTimeBar_PeakReset = 0;
-    --tmppeak_reset;
-    if (tmppeak_reset < 0)
-        tmppeak_reset = 30;
-}
-
-extern "C" void NuTimeBarSetRender(i32 set) {
-    static i32 tmppeak_reset = 1;
-    // Like the horizontal renderer, active rendering requires a created set.
-    TimeBarSet *timebar = NuTimeBar_SetList[set + 1];
-    f32 gpu_frames = 0.0f;
-    if (set == -1) {
-        if (NuTimeBar_GpuFrameOutEnabled != 0) {
-            i32 buffer = timebar->toggle_flags[1];
-            u32 gpu_time = static_cast<u32>(timebar->accumulators[buffer][1]);
-            gpu_frames = timebar_unsigned_float(gpu_time) * nuapi.fps / 1000000.0f;
-        }
-        if (NuTimeBar_EngineEnabled == 0 && gpu_frames <= 1.0f) {
-            return;
-        }
-    }
-
-    NuRndrBeginScene(-1);
-    if (set >= 0 || (set == -1 && NuTimeBar_EngineEnabled != 0)) {
-        const f32 vertical_scale = 120.0f / static_cast<f32>(PS2_VREZ_H);
-
-        for (i32 column_index = 1; column_index <= timebar->slot_count; ++column_index) {
-            const i32 slot = column_index - 1;
-            i32 buffer = timebar->toggle_flags[slot];
-            u32 value = static_cast<u32>(timebar->accumulators[buffer][slot]);
-            u32 &maximum = reinterpret_cast<u32 *>(timebar->field_14)[slot];
-            u32 &recent_peak = reinterpret_cast<u32 *>(timebar->field_18)[slot];
-            if (value > maximum) {
-                maximum = value;
-            }
-            if (tmppeak_reset == 0) {
-                recent_peak = 0;
-            }
-            value = static_cast<u32>(timebar->accumulators[timebar->toggle_flags[slot]][slot]);
-            if (value > recent_peak) {
-                recent_peak = value;
-            }
-
-            if (recent_peak != 0) {
-                const f32 left = static_cast<f32>(column_index) * 0.025f * 3.0f;
-                const f32 top = 0.05f;
-                const f32 bottom = top + timebar_unsigned_float(recent_peak) * 60.0f / 1000000.0f * vertical_scale;
-                const i32 y = static_cast<i32>(top * (PS2_VREZ_H << 4));
-                const i32 x = static_cast<i32>(left * (PS2_VREZ_W << 4));
-                const i32 width = static_cast<i32>((left + 0.025f - left) * (PS2_VREZ_W << 4));
-                const i32 height = static_cast<i32>((bottom - top) * (PS2_VREZ_H << 4));
-                NuRndrRect2di(x, y, width, height, timebar->colours[slot], NULL);
-
-                NuQFntPushPrintMode(2);
-                NuQFntPushCoordinateSystem(NUQFNT_CSMODE_PS2);
-                NuQFntSet(system_qfont);
-                NuQFntSetScale(system_qfont, 1.0f, 1.0f);
-                NuQFntSetColour(system_qfont, 0xe0e0e0e0);
-
-                const i32 text_width = PS2_VREZ_W;
-                const i32 column_x = column_index * 3;
-                NuQFntBaseline(system_qfont);
-                if (timebar->field_18[slot] != 0) {
-                    i32 value = static_cast<i32>(timebar_unsigned_float(static_cast<u32>(timebar->field_18[slot])) *
-                                                 15734.0f / 1000000.0f);
-                    i32 text_y = static_cast<i32>(static_cast<f32>(PS2_VREZ_H) * 0.05f) * 16;
-                    if (value > 9999)
-                        value = 9999;
-                    if (value > 999)
-                        text_y += static_cast<i32>(NuQFntHeight(system_qfont)) * 5;
-                    else
-                        text_y += static_cast<i32>(NuQFntHeight(system_qfont)) * 4;
-                    const f32 column = static_cast<f32>(text_width) * 0.025f;
-                    // Retail stacks three digits bottom-up, plus a fourth for
-                    // values >= 1000; the final height query occurs either way.
-                    for (i32 digit = 0; digit < 3; ++digit) {
-                        text_y -= static_cast<i32>(NuQFntHeight(system_qfont));
-                        const i32 text_x = (static_cast<i32>(column) * column_x + static_cast<i32>(column * 0.5f)) * 16;
-                        NuQFntPrintEx(system_qfont, text_x, text_y, 0x40, "%d", value % 10);
-                        value /= 10;
-                    }
-                    const f32 last_height = NuQFntHeight(system_qfont);
-                    if (value != 0) {
-                        text_y -= static_cast<i32>(last_height);
-                        const i32 text_x = (static_cast<i32>(column) * column_x + static_cast<i32>(column * 0.5f)) * 16;
-                        NuQFntPrintEx(system_qfont, text_x, text_y, 0x40, "%d", value % 10);
-                    }
-                }
-                if (timebar->field_14[slot] != 0) {
-                    const f32 column = static_cast<f32>(PS2_VREZ_W) * 0.025f;
-                    const i32 text_x = static_cast<i32>(column) * column_x + static_cast<i32>(column * 0.5f);
-                    i32 text_y = PS2_VREZ_H * 16;
-                    text_y -= static_cast<i32>(NuQFntHeight(system_qfont)) * 2;
-                    text_y += static_cast<i32>(NuQFntBaseline(system_qfont));
-                    if ((slot & 1) != 0)
-                        text_y -= 320;
-                    NuQFntPrintEx(system_qfont, text_x * 16, text_y, 0x40, "%d",
-                                  static_cast<i32>(timebar_unsigned_float(static_cast<u32>(timebar->field_14[slot])) *
-                                                   15734.0f / 1000000.0f));
-                }
-                if (timebar->slot_names[slot] != NULL) {
-                    const f32 column = static_cast<f32>(PS2_VREZ_W) * 0.025f;
-                    const i32 text_x = static_cast<i32>(column) * column_x + static_cast<i32>(column * 0.5f);
-                    i32 text_y = PS2_VREZ_H * 16;
-                    text_y -= static_cast<i32>(NuQFntHeight(system_qfont));
-                    text_y += static_cast<i32>(NuQFntBaseline(system_qfont));
-                    text_y -= 320;
-                    if ((slot & 1) != 0)
-                        text_y -= 320;
-                    NuQFntPrintEx(system_qfont, text_x * 16, text_y, 0x40, timebar->slot_names[slot]);
-                }
-                NuQFntPopPrintMode();
-                NuQFntPopCoordinateSystem();
-            }
-
-            if (timebar->field_28 != 0) {
-                NuTimeBarSlotReset(set, slot);
-            }
-            if (NuTimeBar_PeakReset != 0) {
-                timebar->field_14[slot] = 0;
-            }
-        }
-
-        NuTimeBar_PeakReset = 0;
-        --tmppeak_reset;
-        if (tmppeak_reset < 0) {
-            tmppeak_reset = 30;
-        }
-    }
-
-    if (gpu_frames > 1.0f) {
-        NuRndrRect2di(0, 0, 0x3c0, 0xe00, 0x80000064, NuTimeBar_FrameOutMtl);
-        NuRndrRect2di(0x2440, 0, 0x3c0, 0xe00, 0x80000064, NuTimeBar_FrameOutMtl);
-    }
-    NuRndrEndScene();
-}
 
     void NuQFntPrintV(NUQFNT *font, const char *format, va_list arguments) {
         char text[1024];

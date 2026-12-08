@@ -986,7 +986,13 @@ typedef struct GameObject_s {
     i16 field_0xe1e;                 // 0x0e1e
     union {
         struct {
-            u8 field_0xe20;
+            union {
+                u8 field_0xe20;
+                struct {
+                    u8 : 7;
+                    u8 force_choke : 1;
+                };
+            };
             union {
                 u8 field_0xe21;
                 struct {
@@ -1027,7 +1033,14 @@ typedef struct GameObject_s {
     u8 teleport_pending : 1;
     u8 action_tapped : 1;
     u8 grappling : 1;
-    u8 movement_runtime_flags; // 0x0e25
+    union {
+        u8 movement_runtime_flags; // 0x0e25
+        struct {
+            u8 : 7;
+            // Set by dodging jumps and contexts; bolts skip objects with this bit.
+            u8 ignore_bolts : 1;
+        };
+    };
     u8 flicker_kind : 3;
     u8 : 5;
     u8 reserved_e27[4];

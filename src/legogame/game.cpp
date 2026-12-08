@@ -3121,7 +3121,7 @@ static void PartCollide(PART_s *part, i32 three_dimensional) {
             continue;
         if ((part->flags & 0x4000) != 0 && part->field_207 == api->field_0x289)
             continue;
-        if ((part->flags & 4) != 0 && (api->flags_low & 0x80) == 0)
+        if ((part->flags & 4) != 0 && !api->is_player)
             continue;
         if (minimum.x > api->collision_max.x || api->collision_min.x > maximum.x || minimum.z > api->collision_max.z ||
             api->collision_min.z > maximum.z)
@@ -3141,7 +3141,7 @@ static void PartCollide(PART_s *part, i32 three_dimensional) {
             if (!((part->active & 2) != 0 && (part->flags & 0x1000008) == 0x1000008))
                 KillPart(part, 1);
             if ((part->flags & 8) != 0 && !((part->flags & 0x1000000) != 0 && (part->active & 2) != 0) &&
-                ((api->flags_low & 0x80) != 0 || (part->flags & 0x800000) == 0)) {
+                (api->is_player || (part->flags & 0x800000) == 0)) {
                 u32 flags = CInfo[static_cast<i8>(object->character_context)].flags;
                 if ((flags & 0x4000000) != 0 || ((flags & 0x8000000) != 0 && (object->jump_flags & 2) != 0)) {
                     i32 effect = -1;

@@ -37,32 +37,36 @@
 static f32 MINFORCEAPART = 0.333f;
 static f32 MAXFORCEAPART = 0.666f;
 static i32 AnimBlendMode = 1;
-static ACTIONINFO_s *APIActionInfo;
-static EXTRAACTIONDATA_s *APIExtraActionData;
 
 MAKELAYERLISTFN MakeLayerList = MakeLayerList_Index;
 i32 DRAWCMODELCALLS = 0;
+extern "C" {
+    void (*APIObjPlaySfxByIdFn)(i32, NUVEC *);
+}
 
 APICHARACTERSYS *apicharsys;
 extern "C" {
     i32 apiloadcharactermodels_append = 0;
+}
+i32 apiloadcharactermodels_nopakfile = 0;
+extern "C" {
     f32 animduration_blendouttime;
-    u8 TempNumJoints;
-    nuhgobj_s *Temphgobj;
-    NUMTL *APITrans_Mtl[2];
-    i32 notransparentchardraw;
     i32 drawcharactermodel_nobsa;
     i32 drawcharactermodel_noani;
     i32 drawcharactermodel_restpose;
     i32 drawcharactermodel_keepmergeaction;
     i32 drawcharactermodel_locatorsupdated;
+    u8 TempNumJoints;
+    nuhgobj_s *Temphgobj;
+    NUMTL *APITrans_Mtl[2];
+    i32 notransparentchardraw;
     void (*APIObjResetShadowMapRenderingFn)(void);
     void (*APIObjEnableShadowMapRenderingFn)(void);
-    void (*APIObjPlaySfxByIdFn)(i32, NUVEC *);
 }
-i32 apiloadcharactermodels_nopakfile = 0;
 static ANIMREDIRECTFN RedirectAnimFn;
 static void *RedirectAnimList;
+static ACTIONINFO_s *APIActionInfo;
+static EXTRAACTIONDATA_s *APIExtraActionData;
 static char RedirectAnimDir[0x40] = "chars\\commonanims\\";
 f32 character_farclip = 0.0f;
 

@@ -35,6 +35,19 @@
 #include "globals.h"
 #include "nu2api/nuandroid/ios_device.h"
 
+// System framebuffer objects created by NuIOS_AllocateSystemFramebuffers.
+GLuint g_currentFramebuffer;
+GLuint g_earlyColorFramebuffer;
+SAGA_HOST_WEAK GLuint g_earlyColorTexture = 0;
+GLuint g_defaultFramebuffer;
+extern "C" {
+    GLuint g_colorRenderbuffer;
+    GLuint g_depthRenderbuffer;
+}
+GLuint g_earlyColorMSAAFramebuffer;
+i32 g_depthMSAARenderbuffer;
+i32 g_earlyColorMSAARenderbuffer;
+
 // Backing drawable size driven by NuRenderDevice::InitialiseOpenGLContext.
 i32 g_backingWidth;
 i32 g_backingHeight;
@@ -49,11 +62,6 @@ static constexpr u32 kNuClear_Stencil = 0x800;
 // ---------------------------------------------------------------------------
 
 SAGA_HOST_WEAK void NuIOS_AllocateSystemFramebuffers(void);
-
-extern "C" {
-    GLuint g_colorRenderbuffer;
-    GLuint g_depthRenderbuffer;
-}
 
 extern "C" {
 #include "nu2api/nucore/nucore_plain_types.h"

@@ -81,9 +81,9 @@ static constexpr u32 kNeutralSpotLightFade = 0x80808080u;
 
 u32 ZeroRTL[0x51] = {};
 
+i32 Lighting_FlashRedOnLastHeart;
 i32 Lighting_HighlightFlash;
 i32 (*Lighting_BlueFlickerFn)(GameObject_s *);
-i32 Lighting_FlashRedOnLastHeart;
 
 i32 ResetOldFStop = 0;
 

@@ -1770,7 +1770,7 @@ void BobaRocket_Move(PART_s *part, f32 elapsed) {
     NUVEC scale;
     GameObject_s *recipient = part->recipient;
     i32 spin;
-    if (static_cast<i8>(part->active) < 0) {
+    if (part->active_bit7) {
         NuVecSub(&delta, reinterpret_cast<NUVEC *>(part->pad_0bc), &part->position);
         i32 yaw = NuAtan2D(delta.x, delta.z);
         NuVecRotateY(&delta, &delta, -yaw);
@@ -1838,7 +1838,7 @@ void BobaRocket_Move(PART_s *part, f32 elapsed) {
         scale.z = factor;
         NuMtxPreScale(&part->transform, &scale);
     }
-    if (static_cast<i8>(part->active) < 0) {
+    if (part->active_bit7) {
         i32 count = ParticlesPerFrame(1.0f, FRAMETIME);
         delta.x = -part->velocity.x;
         delta.y = -part->velocity.y;
@@ -6026,7 +6026,7 @@ static void ForceCode(GameObject_s *object, i32 pressed, i32 held, i32 released)
             GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
         return;
     }
-    if ((object->apiobj.character_data->game_character->flags_094[1] & 0x80) != 0 ||
+    if (object->apiobj.character_data->game_character->flag094_1_7 ||
         object->force_weapon_idle || object->character_context == 0x12)
         return;
     if (object->apiobj.field_0x27d != 0 &&
@@ -6388,7 +6388,7 @@ static void ForcePushCode(GameObject_s *object, i32 pressed, i32 held) {
                                                                         : 1;
                         i32 flags =
                             WORLD->current_level == BLOCKADERUNNERB_LDATA ? (object->apiobj.field_0x1f4 >> 10) & 1 : 0;
-                        if (ObjHitObj(object, target, damage, flags, 0, 1) != 2 && (object->field_0xe20 & 0x80) != 0 &&
+                        if (ObjHitObj(object, target, damage, flags, 0, 1) != 2 && object->force_choke &&
                             immune == 0)
                             target->fall_animation_timer = 0.2f;
                         GameObject_s *other = object->force_target;
@@ -6461,11 +6461,11 @@ static void ForcePushCode(GameObject_s *object, i32 pressed, i32 held) {
                     NewRumble(object->pad_gamepad->pad, 0.5f, 0);
                 }
                 ReleaseForce(object, 0);
-                if ((object->field_0xe20 & 0x80) == 0)
+                if (!object->force_choke)
                     return;
             } else {
                 ReleaseForce(object, 0);
-                if ((object->field_0xe20 & 0x80) == 0 || target == NULL)
+                if (!object->force_choke || target == NULL)
                     return;
             }
             target->fall_animation_timer = 0.2f;
@@ -6682,11 +6682,11 @@ void FindForcePushTarget(GameObject_s *object, i32 activate, i32 target_filter) 
         GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
         object->force_choke_target = 0;
         object->force_direct_target = 0;
-        object->field_0xe20 &= ~0x80;
+        object->force_choke = 0;
         if (selected_direct != 0) {
             object->force_direct_target = 1;
         } else if (selected_choke != 0 || selected_second != 0) {
-            object->field_0xe20 |= 0x80;
+            object->force_choke = 1;
             if (selected_second != 0) {
                 object->force_choke_target = 1;
             }
@@ -6702,7 +6702,7 @@ void FindForcePushTarget(GameObject_s *object, i32 activate, i32 target_filter) 
                 if (object->force_choke_target) {
                     best->context_animation = 0x54;
                     best->action_movement_state = 2;
-                } else if ((object->field_0xe20 & 0x80) != 0) {
+                } else if (object->force_choke) {
                     PlaySfx(const_cast<char *>("ForceChokeCrunch"), &best->apiobj.collision_position);
                     best->context_animation = 0x53;
                     best->action_movement_state = 3;
@@ -7792,7 +7792,7 @@ static i32 ShootCode(GameObject_s *object, i32 pressed, i32 special_pressed, i32
             if (object->id == id_SENTRYDROID)
                 object->quick_shoot_timer *= 5.0f;
         }
-        if ((object->apiobj.flags_low & 0x80) != 0 && target != NULL && target->apiobj.field_0x27c == -1)
+        if (object->apiobj.is_player && target != NULL && target->apiobj.field_0x27c == -1)
             Hint_SetComplete(0x277);
     finish:
         if (object->character_context == 0x0a) {
@@ -10725,7 +10725,7 @@ void Move_JEDI(GameObject_s *object) {
     ZipUp_MoveCode(object, special_pressed);
     BuildIt_MoveCode(object);
     Lever_MoveCode(WORLD, object);
-    if ((object->apiobj.character_data->game_character->flags_094[1] & 0x80) == 0) {
+    if (!object->apiobj.character_data->game_character->flag094_1_7) {
         ForceDeflectCode(object, special_pressed, input.held & input.special_mask, 0);
         ForcePushCode(object, special_pressed, input.held & input.special_mask);
         FindForcePushTarget(object, special_pressed, 1);

@@ -31,8 +31,8 @@ VARIPTR editbuffer_end;
 i32 EDITBUFFERENDSIZE;
 
 void StartPerm(void) {
-    permbuffer_ptr.addr = permbuffer_base.addr;
-    permbuffer_end.addr = superbuffer_end.addr;
+    permbuffer_ptr = permbuffer_base;
+    permbuffer_end = superbuffer_end;
 }
 
 // libTTapp.so 0x470de0: close the permbuffer, carve out the character
@@ -44,8 +44,8 @@ void EndPerm(void) {
     permbuffer_end.addr = aligned;
     permbuffer_size = (i32)(aligned - permbuffer_base.addr);
 
-    characterbuffer_ptr.addr = aligned;
-    characterbuffer_base.addr = aligned;
+    characterbuffer_ptr = permbuffer_end;
+    characterbuffer_base = permbuffer_end;
     usize world_start = aligned + static_cast<usize>(CHARACTERBUFFERSIZE);
     characterbuffer_end.addr = world_start;
     superbuffer_ptr.addr = world_start;

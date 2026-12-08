@@ -337,6 +337,8 @@ LEVELDATA *NewLData = NULL;
 i32 LEVELCOUNT;
 LEVELDATA *levelconfig_ldata = NULL;
 LEVELDATA *TITLES_LDATA = NULL;
+LEVELDATA *NEWGAME_LDATA = NULL;
+LEVELDATA *LOADGAME_LDATA = NULL;
 LEVELDATA *HUB_LDATA = NULL;
 LEVELDATA *STATUS_LDATA = NULL;
 LEVELDATA *CREDITS_LDATA = NULL;
@@ -344,6 +346,7 @@ i32 Level = 0;
 i32 LevelChange = 0;
 nufpcomjmp_s *Level_ConfigBeforeLoad_GameKeywords = NULL;
 nufpcomjmp_s *Level_ConfigAfterLoad_GameKeywords = NULL;
+LEVELSPLINE *LevSplList;
 i32 LEVELSPLINECOUNT = 0;
 LEVELOBJECT *ObjTabList = NULL;
 i32 LEVELOBJECTCOUNT = 0;
@@ -510,17 +513,11 @@ static NUFPCOMJMP LevelConfig_AfterLoad_GenericKeywords[] = {
 
 extern "C" char ConfigBuffer[0x10000];
 
-// These are extern (U) in the original level.cpp.o — defined here as stubs
-// until the original defining file is decompiled.
-
-LEVELDATA *NEWGAME_LDATA = NULL;
-LEVELDATA *LOADGAME_LDATA = NULL;
-
 static i32 MAXLDATA = 0x64;
 
 extern char ConfigBuffer[65536];
 
-extern "C++" volatile i32 abort_load;
+extern "C++" i32 abort_load;
 
 extern i32 LevFlag[4]; // shared per-level 16-byte state scratch
 
@@ -582,7 +579,6 @@ extern AICONDITIONDEF lego_aiconditiondefs[178];
 
 }
 
-LEVELSPLINE *LevSplList;
 static i32 levspl_i_start = -1;
 static i32 levspl_i_startcam = -1;
 static i32 LEVELOBJECTMAX;

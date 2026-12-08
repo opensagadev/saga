@@ -180,14 +180,14 @@ i32 Episode_FindFromArea(i32 area_id) {
 i32 EPISODECOUNT = 0;
 EPISODESAVE_s *Game_EpisodeSave = NULL;
 
-i32 EpCompleteTotal, EpCompleteCount;
-i32 EpMiniKitTotal, EpMiniKitCount;
-i32 EpCharKitTotal, EpCharKitCount;
-i32 EpBuildUpTotal, EpBuildUpCount;
-i32 EpStoryBuildUpTotal, EpStoryBuildUpCount;
-i32 EpFreePlayBuildUpTotal, EpFreePlayBuildUpCount;
-i32 EpRedBrickTotal, EpRedBrickCount;
-i32 EpGoldBrickTotal, EpGoldBrickCount;
+i32 EpCompleteCount, EpCompleteTotal;
+i32 EpMiniKitCount, EpMiniKitTotal;
+i32 EpCharKitCount, EpCharKitTotal;
+i32 EpBuildUpCount, EpBuildUpTotal;
+i32 EpStoryBuildUpCount, EpStoryBuildUpTotal;
+i32 EpFreePlayBuildUpCount, EpFreePlayBuildUpTotal;
+i32 EpRedBrickCount, EpRedBrickTotal;
+i32 EpGoldBrickCount, EpGoldBrickTotal;
 
 i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index, AREASAVE_s *saves) {
     EpCompleteCount = EpCompleteTotal = 0;

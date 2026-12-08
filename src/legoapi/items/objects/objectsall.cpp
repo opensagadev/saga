@@ -96,16 +96,99 @@
 #include "nu2api/numath/nuvu0.h"
 
 extern "C" {
-    i32 edpart_set_part = 5;
-    i32 edpart_filter;
+    i32 edpart_copy_source[8];
+    i32 edpart_set_debris;
+    NUVEC edpart_cam_pos;
+    i32 edpart_cam_dist;
+    i32 edpart_cam_ax;
+    i32 edpart_cam_ay;
     i32 edpart_first_time_this_level;
-    i32 edpart_curr;
-    i32 edpart_create_type = -1;
-    i32 edpart_nearest_orphans;
+    i32 edpart_numparticles;
+    NUMTL *edpart_mtl;
+    NUMTL *edpart_boxmtl;
+    i32 edpart_nearest;
+    part_emit_s *edpart_nearest_emit;
+    part_typedesc_s *edpart_nearest_type;
     i32 edpart_nearest_duplicates;
+    i32 edpart_nearest_orphans;
+    i32 edpart_curr;
+    i32 edpart_snap_enabled;
     i8 edpart_effect_list;
-    i32 edpart_emitrotx;
-    i32 edpart_emitroty;
+    i32 edpart_instances_used;
+    i32 edpart_copy_mode;
+    i32 edpart_copy_enclosed;
+    i32 edpart_copy_source_count;
+    NUVEC edpart_copy_source_vec;
+    i32 edpart_num_orphans;
+    i32 edpart_particle_list;
+    i32 edpart_part_list;
+    i32 edpart_filter;
+    i32 edpart_dpad_mode;
+    i32 edpart_readout;
+    eduimenu_s *edpart_active_menu;
+    eduimenu_s *edpart_opt_menu;
+    eduimenu_s *edpart_type_menu;
+    eduimenu_s *edpart_generaltype_menu;
+    eduimenu_s *edpart_leveltype_menu;
+    eduimenu_s *edpart_instance_menu;
+    eduimenu_s *edpart_worldinstance_menu;
+    eduimenu_s *edpart_thingsinstance_menu;
+    eduimenu_s *edpart_instancesettings_menu;
+    eduimenu_s *edpart_instanceflags_menu;
+    eduimenu_s *edpart_instorient_menu;
+    eduimenu_s *edpart_emit_menu;
+    eduimenu_s *edpart_debrissettings_menu;
+    eduimenu_s *edpart_trail1debris_menu;
+    eduimenu_s *edpart_trail2debris_menu;
+    eduimenu_s *edpart_emitterdebris_menu;
+    eduimenu_s *edpart_impactdebris_menu;
+    eduimenu_s *edpart_impactpart_menu;
+    eduimenu_s *edpart_diedebris_menu;
+    eduimenu_s *edpart_debrisindex_menu;
+    eduimenu_s *edpart_partindex_menu;
+    eduimenu_s *edpart_tint_menu;
+    eduimenu_s *edpart_instanceorphans_menu;
+    eduimenu_s *edpart_instancescale_menu;
+    eduimenu_s *edpart_debrisscale_menu;
+    eduimenu_s *edpart_scaletype_menu;
+    i32 edpart_gsort_menu;
+    i32 edpart_size_menu;
+    i32 edpart_rot_menu;
+    i32 edpart_jib_menu;
+    i32 edpart_col_menu;
+    eduimenu_s *edpart_emitvel_menu;
+    eduimenu_s *edpart_grav_menu;
+    eduimenu_s *edpart_varemit_menu;
+    eduimenu_s *edpart_varstart_menu;
+    i32 edpart_startvel_menu;
+    eduimenu_s *edpart_cutoff_menu;
+    eduimenu_s *edpart_data_menu;
+    i32 edpart_readout_menu;
+    i32 edpart_memcard_menu;
+    eduimenu_s *edpart_message_menu;
+    i32 edpart_loadeffects_menu;
+    i32 edpart_mergeeffects_menu;
+    i32 edpart_deleteeffects_menu;
+    i32 edpart_filename_menu;
+    eduimenu_s *edpart_name_menu;
+    i32 edpart_confirm_menu;
+    eduimenu_s *edpart_changegenrate_menu;
+    i32 edpart_totalptls_menu;
+    eduimenu_s *edpart_maxlife_menu;
+    eduimenu_s *edpart_emittime_menu;
+    eduimenu_s *edpart_sscale_menu;
+    i32 edpart_texture_menu;
+    i32 edpart_textureselect_menu;
+    i32 edpart_coll_menu;
+    i32 edpart_effectlist_menu;
+    i32 edpart_ptlclip_menu;
+    i32 edpart_dpadmode_menu;
+    eduimenu_s *edpart_switch_menu;
+    eduimenu_s *edpart_switchtype_menu;
+    eduimenu_s *edpart_sounds_menu;
+    eduimenu_s *edpart_soundx_menu;
+    eduimenu_s *edpart_soundid_menu;
+    eduimenu_s *edpart_soundcontrol_menu;
     i32 edpart_bounce_menu;
     i32 edpart_group_menu;
     i32 edpart_ghost_menu;
@@ -119,95 +202,37 @@ extern "C" {
     i32 edpart_damageflag_menu;
     i32 edpart_repeatbox_menu;
     i32 edpart_emitrotz;
-    i32 edpart_roty;
+    i32 edpart_emitroty;
+    i32 edpart_emitrotx;
     i32 edpart_rotz;
+    i32 edpart_roty;
     f32 edpart_offset;
-    i32 edpart_dpad_mode;
-    i32 edpart_copy_mode;
-    i32 edpart_copy_enclosed;
-    i32 edpart_copy_source[8];
-    i32 edpart_copy_source_count;
-    NUVEC edpart_copy_source_vec;
-    i32 edpart_copyrotz;
-    f32 edpart_copy_size = 0.2f;
-    i32 edpart_copyroty;
-    i32 edpart_snap_enabled;
-    i32 edpart_refroty;
     i32 edpart_refrotz;
-    i32 edpart_cam_dist;
-    i32 edpart_cam_ax;
-    i32 edpart_cam_ay;
-    i32 edpart_num_orphans;
-    i32 edpart_readout;
+    i32 edpart_refroty;
+    i32 edpart_copyrotz;
+    i32 edpart_copyroty;
+}
+PART_s *Part = NULL;
+rtlset *PartRTL = NULL;
+extern "C" {
+    f32 partglobaltime = 0;
+    part_type_s part_types[128];
+    part_emit_s part_emits[40];
+    i32 part_types_used;
+    i32 part_emits_used;
+    i32 part_page_used[8];
+    i32 part_page_on[8];
+    NUGSCN *part_scene[32];
+    i32 part_scene_pageid[32];
+    i16 part_platimpactlist[4];
+    i32 part_platimpactcnt;
+}
+extern "C" {
+    i32 edpart_set_part = 5;
+    i32 edpart_create_type = -1;
+    f32 edpart_copy_size = 0.2f;
     f32 edpart_scale_factor = 1.0f;
-    i32 edpart_numparticles;
-    NUMTL *edpart_mtl;
-    NUMTL *edpart_boxmtl;
     extern char edbits_general_save_directory[256], edbits_general_save_name[256], edbits_general_save_extension[256];
-    eduimenu_s *edpart_active_menu;
-    eduimenu_s *edpart_opt_menu;
-    eduimenu_s *edpart_sscale_menu;
-    i32 edpart_readout_menu;
-    i32 edpart_memcard_menu;
-    eduimenu_s *edpart_message_menu;
-    i32 edpart_loadeffects_menu;
-    i32 edpart_mergeeffects_menu;
-    i32 edpart_deleteeffects_menu;
-    i32 edpart_filename_menu;
-    eduimenu_s *edpart_name_menu;
-    eduimenu_s *edpart_data_menu;
-    eduimenu_s *edpart_scaletype_menu;
-    eduimenu_s *edpart_switchtype_menu;
-    i32 edpart_texture_menu;
-    i32 edpart_textureselect_menu;
-    i32 edpart_coll_menu;
-    i32 edpart_effectlist_menu;
-    i32 edpart_ptlclip_menu;
-    i32 edpart_dpadmode_menu;
-    eduimenu_s *edpart_switch_menu;
-    eduimenu_s *edpart_soundcontrol_menu;
-    eduimenu_s *edpart_soundid_menu;
-    eduimenu_s *edpart_soundx_menu;
-    eduimenu_s *edpart_sounds_menu;
-    eduimenu_s *edpart_debrisscale_menu;
-    eduimenu_s *edpart_partindex_menu;
-    eduimenu_s *edpart_impactpart_menu;
-    eduimenu_s *edpart_debrisindex_menu;
-    eduimenu_s *edpart_diedebris_menu;
-    eduimenu_s *edpart_impactdebris_menu;
-    eduimenu_s *edpart_emitterdebris_menu;
-    eduimenu_s *edpart_trail2debris_menu;
-    eduimenu_s *edpart_trail1debris_menu;
-    eduimenu_s *edpart_debrissettings_menu;
-    i32 edpart_startvel_menu;
-    eduimenu_s *edpart_cutoff_menu;
-    eduimenu_s *edpart_emittime_menu;
-    i32 edpart_confirm_menu;
-    eduimenu_s *edpart_changegenrate_menu;
-    eduimenu_s *edpart_varemit_menu;
-    eduimenu_s *edpart_varstart_menu;
-    eduimenu_s *edpart_grav_menu;
-    i32 edpart_gsort_menu;
-    i32 edpart_size_menu;
-    i32 edpart_rot_menu;
-    i32 edpart_jib_menu;
-    i32 edpart_col_menu;
-    eduimenu_s *edpart_emitvel_menu;
-    eduimenu_s *edpart_emit_menu;
-    eduimenu_s *edpart_instancescale_menu;
-    eduimenu_s *edpart_tint_menu;
-    eduimenu_s *edpart_instanceflags_menu;
-    eduimenu_s *edpart_instorient_menu;
-    i32 edpart_totalptls_menu;
-    eduimenu_s *edpart_maxlife_menu;
-    eduimenu_s *edpart_instancesettings_menu;
-    eduimenu_s *edpart_instanceorphans_menu;
-    eduimenu_s *edpart_thingsinstance_menu;
-    eduimenu_s *edpart_worldinstance_menu;
-    eduimenu_s *edpart_instance_menu;
-    eduimenu_s *edpart_leveltype_menu;
-    eduimenu_s *edpart_generaltype_menu;
-    eduimenu_s *edpart_type_menu;
 }
 
 static inline void edpartRemoveInstance(part_typedesc_s *type, i32 index) {
@@ -315,9 +340,6 @@ extern "C" {
     i32 edpart_repeatboxxzlock = 1;
     i32 edpart_which_scene = 1;
     char edpart_filter_string[16] = "PART";
-    i32 edpart_set_debris;
-    i32 edpart_part_list;
-    i32 edpart_particle_list;
 }
 
 static inline void edpartRefreshEmitterSounds() {
@@ -404,9 +426,7 @@ extern "C" {
 
 struct rtlset;
 
-PART_s *Part = NULL;
 
-rtlset *PartRTL = NULL;
 
 extern "C" {
     i32 edpart_load_particle_page = -1;
@@ -463,9 +483,6 @@ ADDPART_s Default_ADDPART = {NULL,
 i32 MAXPARTS = 0x20;
 i32 i_part = -1;
 
-extern "C" {
-f32 partglobaltime = 0;
-}
 
 f32 PARTSCALEUPTIME = 0.5f;
 
@@ -482,22 +499,9 @@ extern "C" {
 }
 
 extern "C" {
-    part_type_s part_types[128];
-    i32 part_types_used;
-    i32 part_emits_used;
-    NUGSCN *part_scene[32];
     // The editor loader clears these page IDs with aligned vector stores.
-    i32 part_scene_pageid[32];
-    i32 part_platimpactcnt;
-    i16 part_platimpactlist[4];
 } // extern "C"
 
-extern "C" {
-    i32 edpart_nearest;
-    NUVEC edpart_cam_pos;
-    part_emit_s *edpart_nearest_emit;
-    part_typedesc_s *edpart_nearest_type;
-}
 
 extern "C" {
     extern u32 edblack[4];
@@ -517,12 +521,6 @@ extern "C" {
 }
 
 
-extern "C" {
-    part_emit_s part_emits[40];
-    i32 part_page_on[8];
-    i32 part_page_used[8];
-    i32 edpart_instances_used;
-}
 
 extern "C" {
 extern char edbits_general_save_directory[256];
