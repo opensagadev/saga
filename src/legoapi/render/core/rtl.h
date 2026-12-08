@@ -104,7 +104,7 @@ extern "C" {
     i32 rtlDynamicAllocTemplate(rtlset *, i32);
     i32 rtlFindByUserId(usize, i32);
     void rtlDynamicFree(i32);
-    bool rtlDynamicEnable(i32, i32);
+    i32 rtlDynamicEnable(i32, i32);
     i32 rtlDynamicSetType(i32, i32);
     i32 rtlDynamicSetColours(i32, NUVEC *, NUVEC *);
     i32 rtlDynamicSetPos(i32, NUVEC *);

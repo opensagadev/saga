@@ -428,16 +428,16 @@ extern "C" {
         return 0;
     }
 
-    bool rtlDynamicEnable(i32 id, i32 enabled) {
+    i32 rtlDynamicEnable(i32 id, i32 enabled) {
         if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max)
-            return false;
+            return 0;
         rtl_s *light = reinterpret_cast<rtl_s *>(NuLstGetByIdx(rtl_dynamic_pool, id));
         if (light != NULL) {
             i32 previous = !light->disabled;
             light->disabled = enabled == 0;
             return previous;
         }
-        return false;
+        return 0;
     }
 
     i32 rtlDynamicSetDirection(i32 id, NUVEC *direction) {
