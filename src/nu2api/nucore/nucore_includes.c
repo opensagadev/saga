@@ -8255,12 +8255,12 @@ extern "C" {
             NuQFntPushCoordinateSystem(NUQFNT_CSMODE_PS2);
             NuQFntSet(system_qfont);
             char *message;
+            va_list args;
             while (*(message = NuGetErrN(index++)) != '\0') {
                 NuQFntSetColour(system_qfont, 0xff000000);
                 NuQFntMove(system_qfont, 500.0f, y, 0.0f);
-                // Error entries are already formatted. Retail passed an uninitialized
-                // va_list to NuQFntPrintV here; print the text directly instead.
-                NuQFntPrintU(system_qfont, message);
+                // Error entries are already formatted; the va_list is never started.
+                NuQFntPrintV(system_qfont, message, args);
                 y += 150.0f;
             }
             NuQFntPopCoordinateSystem();
