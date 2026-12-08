@@ -1758,7 +1758,7 @@ void GizmoBlowupsFinalSetup(WORLDINFO_s *world) {
         GIZMOBLOWUPTYPE_s *type = &world->gizmo_blowup_types[type_index];
         type->animation_runtime_flags &= ~1;
         nuinstanim_s *animation = NuSpecialGetInstAnim(&type->animated_special);
-        type->animation_base_frame = animation != NULL ? animation->ltime : 0.0f;
+        type->animation_base_frame = animation != NULL ? animation->ltime : 1.0f;
         if (NuSpecialExistsFn(&type->decal_special) != 0) {
             NuSpecialSetVisibility(&type->decal_special, 0);
         }
@@ -1770,16 +1770,21 @@ void GizmoBlowupsFinalSetup(WORLDINFO_s *world) {
         blowup->field_0x9f &= ~0x08;
         blowup->visibility_flags &= ~0x03;
         blowup->output_flags = 0;
-        blowup->state_flags = (blowup->state_flags & 0xb7) | 0x81;
+        blowup->state_active = 1;
+        blowup->state_activated = 1;
+        blowup->state_repeat_animation = 0;
+        blowup->state_repeating = 0;
 
         nuhspecial_s *special = &blowup->type->animated_special;
         if (blowup->override_special != NULL && NuSpecialExistsFn(blowup->override_special) != 0) {
             special = blowup->override_special;
         }
 
+        NUVEC centre;
         if (NuSpecialExistsFn(special) == 0) {
-            blowup->bounds_max = v000;
-            blowup->bounds_min = v000;
+            centre = v000;
+            blowup->bounds_max = centre;
+            blowup->bounds_min = centre;
         } else {
             if (NuSpecialExistsFn(&blowup->type->burst_special) != 0) {
                 NuSpecialSetVisibility(&blowup->type->burst_special, 0);
@@ -1788,7 +1793,6 @@ void GizmoBlowupsFinalSetup(WORLDINFO_s *world) {
                 blowup->position = *NuSpecialGetDrawPos(special);
             }
 
-            NUVEC centre;
             NuSpecialGetRadius(special, &centre, &blowup->target_scale);
             centre.x += blowup->position.x;
             centre.y += blowup->position.y;
