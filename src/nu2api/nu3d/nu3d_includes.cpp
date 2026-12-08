@@ -6175,7 +6175,8 @@ extern "C" {
         if (isBitCountTable == 0)
             buildBitCountTable();
 
-        nuanimdata2_s *anim = static_cast<nuanimdata2_s *>(NuLegacyRelocatePointer(data, delta));
+        data = NuLegacyRelocatePointer(data, delta);
+        nuanimdata2_s *anim = static_cast<nuanimdata2_s *>(data);
         if (anim != NULL) {
             if (*reinterpret_cast<u32 *>(&anim->duration) + 0xbeb1b6ccU < 2) {
                 if (external_delta != 0) {
@@ -6191,9 +6192,9 @@ extern "C" {
                 i32 curve_count = static_cast<i32>(anim->node_count) * static_cast<i32>(anim->curve_count);
                 for (i32 i = 0; i < curve_count; ++i) {
                     if (anim->curve_types[i] != 0) {
+                        anim->curves[i].data.curvedata = static_cast<nuanimcurvedata_s *>(
+                            NuLegacyRelocatePointer(anim->curves[i].data.curvedata, delta));
                         nuanimcurvedata_s *curve = anim->curves[i].data.curvedata;
-                        curve = static_cast<nuanimcurvedata_s *>(NuLegacyRelocatePointer(curve, delta));
-                        anim->curves[i].data.curvedata = curve;
                         curve->key_mask = static_cast<u32 *>(NuLegacyRelocatePointer(curve->key_mask, delta));
                         curve->key_offsets = static_cast<u16 *>(NuLegacyRelocatePointer(curve->key_offsets, delta));
                         curve->key_data = NuLegacyRelocatePointer(curve->key_data, delta);

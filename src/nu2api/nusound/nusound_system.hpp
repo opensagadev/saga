@@ -4,6 +4,7 @@
 #include "nu2api/nucore/common.h"
 #include "nu2api/nucore/nuelist.hpp"
 #include "nu2api/nucore/numap.hpp"
+#include "nu2api/nucore/nuvector.hpp"
 #include "nu2api/nucore/nuvuvec.hpp"
 #include "nu2api/nusound/nulist.hpp"
 #include "nu2api/nusound/nusound_memorymanager.hpp"
@@ -422,22 +423,10 @@ class NuSoundVoiceFactoryAndroid_PCM : public NuSoundVoiceFactory {
 
 class NuSoundVoiceFactoryList {
   public:
-    NuSoundVoiceFactory **factories;
-    u32 capacity;
-    u32 length;
+    NuVector<NuSoundVoiceFactory *> factories;
 
   public:
     NuSoundVoiceFactoryList();
-    ~NuSoundVoiceFactoryList() {
-        if (length != 0) {
-            length = 0;
-        }
-        if (factories != NULL) {
-            NuMemoryGet()->GetThreadMem()->BlockFree(factories, 0);
-            capacity = 0;
-            factories = NULL;
-        }
-    }
     void RegisterFactory(NuSoundVoiceFactory *factory, NuSoundStreamDesc::DataFormat format);
     NuSoundVoiceFactory *GetFactory(NuSoundStreamDesc::DataFormat format);
 };
