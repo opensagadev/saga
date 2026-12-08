@@ -198,8 +198,8 @@ void BlowUpSnakeBody(GameObject_s *object) {
 
 void SnakeBeenHit(GameObject_s *object) {
     if ((object != NULL) && (object->snake_body != NULL) && (object->snake_body->segment_count > 2)) {
-        ADD_SNAKE_SEGMENT_DEBRIS(object->snake_body->segment_count - 1);
-        ADD_SNAKE_SEGMENT_DEBRIS(object->snake_body->segment_count - 2);
+        for (i32 i = 1; i <= 2; ++i)
+            ADD_SNAKE_SEGMENT_DEBRIS(object->snake_body->segment_count - i);
         object->snake_body->segment_count -= 2;
     }
 }
