@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.51902,
+    "fuzzy_match_percent": 88.52139,
     "total_code": "4722419",
-    "matched_code": "1186081",
-    "matched_code_percent": 25.115963,
+    "matched_code": "1186792",
+    "matched_code_percent": 25.13102,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9185,
-    "matched_functions_percent": 68.24429,
+    "matched_functions": 9186,
+    "matched_functions_percent": 68.25173,
     "total_units": 1
   },
   "text": {
@@ -47746,7 +47746,7 @@
           "address": 1486432,
           "offset": 596464,
           "size": 1535,
-          "match_percent": 84.84384
+          "match_percent": 91.17117
         },
         {
           "name": "_Z16PostAnimate_FETTP12GameObject_s",
@@ -53286,7 +53286,7 @@
           "address": 5014848,
           "offset": 4124880,
           "size": 711,
-          "match_percent": 88.65882
+          "match_percent": 100.0
         },
         {
           "name": "_ZL20GizSpinner_AddGizmosP10GIZMOSYS_siPvS1_",
@@ -85466,7 +85466,7 @@
           "address": 1213776,
           "offset": 323808,
           "size": 5414,
-          "match_percent": 65.639404
+          "match_percent": 64.41821
         },
         {
           "name": "_Z18StoreSceneProgressP8nugscn_sP15SCENEPROGRESS_si",
