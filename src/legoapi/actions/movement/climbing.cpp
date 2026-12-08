@@ -725,16 +725,17 @@ void Climb_MoveCode(GameObject_s *object) {
 
 // Original 0x4f26a0, 498 bytes.
 i32 Climb_SetTargetMom(GameObject_s *object, u16 input_angle) {
-    f32 speed = 0.0f;
+    f32 speed = 0.5f;
     const i16 animation = object->context_animation;
     if (animation != -1 &&
         (animation == LEGOACT_CLIMB_UP || animation == LEGOACT_CLIMB_DOWN || animation == LEGOACT_CLIMB_LEFT ||
          animation == LEGOACT_CLIMB_RIGHT || animation == LEGOACT_MAGNET_WALK_METAL)) {
-        if (object->apiobj.character_model->model_data_b[animation] != NULL)
-            speed = fabsf(AnimSpeed(object->apiobj.character_model, animation));
+        if (object->apiobj.character_model->model_data_b[animation] != NULL) {
+            const f32 anim_speed = fabsf(AnimSpeed(object->apiobj.character_model, animation));
+            if (anim_speed != 0.0f)
+                speed = anim_speed;
+        }
     }
-    if (speed == 0.0f)
-        speed = 0.5f;
     u16 angle = object->apiobj.movement_facing_angle;
     object->target_velocity.x = NuTrigTable[static_cast<u16>(angle / 2)] * speed;
     object->target_velocity.y = 0.0f;
