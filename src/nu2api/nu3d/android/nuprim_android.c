@@ -13,8 +13,8 @@ i32 g_NuPrim_VertexCount;
 char g_NuPrim_NeedsOverbrightening;
 char g_NuPrim_NeedsHalfUVs;
 
-i32 NuPrimCSPos;
 NUPRIMSCALEMODE NuPrimCoordSystemStack[16];
+i32 NuPrimCSPos;
 
 f32 NuPrim_XScale = 1.0f;
 f32 NuPrim_YScale = 1.0f;
