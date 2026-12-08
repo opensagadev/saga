@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.408585,
+    "fuzzy_match_percent": 88.41098,
     "total_code": "4722419",
-    "matched_code": "1177921",
-    "matched_code_percent": 24.94317,
+    "matched_code": "1178151",
+    "matched_code_percent": 24.948042,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9161,
-    "matched_functions_percent": 68.06598,
+    "matched_functions": 9162,
+    "matched_functions_percent": 68.07341,
     "total_units": 1
   },
   "text": {
@@ -50408,7 +50408,7 @@
           "address": 5085024,
           "offset": 4195056,
           "size": 736,
-          "match_percent": 84.00513
+          "match_percent": 82.29744
         },
         {
           "name": "_Z18MiniCam_ChangeModei",
@@ -54712,7 +54712,7 @@
           "address": 1996336,
           "offset": 1106368,
           "size": 230,
-          "match_percent": 45.433334
+          "match_percent": 100.0
         },
         {
           "name": "_ZL22GizPanel_SetVisibilityP7GIZMO_si",
