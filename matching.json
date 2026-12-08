@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.37767,
+    "fuzzy_match_percent": 88.381325,
     "total_code": "4722419",
-    "matched_code": "1174699",
-    "matched_code_percent": 24.874943,
+    "matched_code": "1174963",
+    "matched_code_percent": 24.880533,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9154,
-    "matched_functions_percent": 68.01397,
+    "matched_functions": 9156,
+    "matched_functions_percent": 68.028824,
     "total_units": 1
   },
   "text": {
@@ -112232,7 +112232,7 @@
           "address": 3256320,
           "offset": 2366352,
           "size": 472,
-          "match_percent": 86.76923
+          "match_percent": 85.375
         },
         {
           "name": "_ZN13NuSoundSystem21SourceRequiresDecoderEP13NuSoundSource",
@@ -112272,7 +112272,7 @@
           "address": 3258352,
           "offset": 2368384,
           "size": 418,
-          "match_percent": 94.576
+          "match_percent": 94.536
         },
         {
           "name": "_ZN13NuSoundSystem17FileTypeSupportedENS_8FileTypeE",
@@ -114509,7 +114509,7 @@
           "address": 3268976,
           "offset": 2379008,
           "size": 132,
-          "match_percent": 77.07407
+          "match_percent": 100.0
         },
         {
           "name": "_ZN13NuSoundBufferC2EPcy",
@@ -114517,7 +114517,7 @@
           "address": 3268976,
           "offset": 2379008,
           "size": 132,
-          "match_percent": 77.07407
+          "match_percent": 100.0
         },
         {
           "name": "_ZN13NuSoundBuffer4FreeEv",
@@ -114826,7 +114826,7 @@
           "address": 3270608,
           "offset": 2380640,
           "size": 153,
-          "match_percent": 51.938774
+          "match_percent": 69.42857
         },
         {
           "name": "_ZN12NuSoundClock14RemoveCallbackEPNS_8CallbackE",
@@ -115041,7 +115041,7 @@
           "address": 3274352,
           "offset": 2384384,
           "size": 1051,
-          "match_percent": 86.00744
+          "match_percent": 86.8513
         },
         {
           "name": "_ZN14NuSoundDecoder13RequestBufferEb14NuSoundWeakPtrI21NuSoundBufferCallbackE",
@@ -115256,7 +115256,7 @@
           "address": 3335984,
           "offset": 2446016,
           "size": 1235,
-          "match_percent": 81.02229
+          "match_percent": 82.47134
         },
         {
           "name": "_ZN17NuSoundDecoderOGG23OGGReadCallbacksDecoder4ReadEPvj",
@@ -117905,7 +117905,7 @@
           "address": 3296208,
           "offset": 2406240,
           "size": 1479,
-          "match_percent": 67.0436
+          "match_percent": 67.12791
         },
         {
           "name": "_ZN22NuSoundStreamingSample5CloseEv",
@@ -117921,7 +117921,7 @@
           "address": 3298080,
           "offset": 2408112,
           "size": 567,
-          "match_percent": 91.270966
+          "match_percent": 93.851616
         },
         {
           "name": "_ZN15NuSoundStreamerC1Ev",
@@ -117969,7 +117969,7 @@
           "address": 3302064,
           "offset": 2412096,
           "size": 1115,
-          "match_percent": 81.35636
+          "match_percent": 84.03636
         },
         {
           "name": "_ZN22NuSoundStreamingSample13RequestBufferEb14NuSoundWeakPtrI21NuSoundBufferCallbackE",
@@ -118902,7 +118902,7 @@
           "address": 3232544,
           "offset": 2342576,
           "size": 201,
-          "match_percent": 69.81035
+          "match_percent": 79.706894
         },
         {
           "name": "_ZN14NuSoundWeakPtrI21NuSoundBufferCallbackE3SetEPS0_",
