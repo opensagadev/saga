@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.24358,
+    "fuzzy_match_percent": 88.24854,
     "total_code": "4722419",
-    "matched_code": "1158304",
-    "matched_code_percent": 24.52777,
+    "matched_code": "1158922",
+    "matched_code_percent": 24.540855,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9094,
-    "matched_functions_percent": 67.56817,
+    "matched_functions": 9096,
+    "matched_functions_percent": 67.58303,
     "total_units": 1
   },
   "text": {
@@ -25127,7 +25127,7 @@
           "address": 5601680,
           "offset": 4711712,
           "size": 3144,
-          "match_percent": 65.81633
+          "match_percent": 67.12075
         },
         {
           "name": "_ZN9EdManMove7ProcessER14EdInputContextR15ClassObjectList",
@@ -31924,7 +31924,7 @@
           "address": 3812016,
           "offset": 2922048,
           "size": 373,
-          "match_percent": 83.26087
+          "match_percent": 100.0
         },
         {
           "name": "eduiSetCursorColour",
@@ -37160,7 +37160,7 @@
           "address": 1837920,
           "offset": 947952,
           "size": 245,
-          "match_percent": 78.47059
+          "match_percent": 100.0
         },
         {
           "name": "_Z11StartDropInP12GameObject_s",
@@ -47714,7 +47714,7 @@
           "address": 1470256,
           "offset": 580288,
           "size": 403,
-          "match_percent": 79.489586
+          "match_percent": 98.916664
         },
         {
           "name": "_Z22MovePlayer_DIRECTIONALP12GameObject_s",
