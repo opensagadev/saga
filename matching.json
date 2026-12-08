@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.38808,
+    "fuzzy_match_percent": 88.39671,
     "total_code": "4722419",
-    "matched_code": "1177092",
-    "matched_code_percent": 24.925615,
+    "matched_code": "1177396",
+    "matched_code_percent": 24.932053,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9159,
-    "matched_functions_percent": 68.05112,
+    "matched_functions": 9160,
+    "matched_functions_percent": 68.05855,
     "total_units": 1
   },
   "text": {
@@ -90850,7 +90850,7 @@
           "address": 2787888,
           "offset": 1897920,
           "size": 216,
-          "match_percent": 76.85
+          "match_percent": 99.916664
         },
         {
           "name": "_ZL14pftaScriptnameP8nufpar_s",
@@ -91066,7 +91066,7 @@
           "address": 2798288,
           "offset": 1908320,
           "size": 216,
-          "match_percent": 78.672134
+          "match_percent": 99.91803
         },
         {
           "name": "_ZL8pftaGotoP8nufpar_s",
@@ -91074,7 +91074,7 @@
           "address": 2798512,
           "offset": 1908544,
           "size": 216,
-          "match_percent": 78.672134
+          "match_percent": 99.91803
         },
         {
           "name": "_ZL9pftaLabelP8nufpar_s",
@@ -91082,7 +91082,7 @@
           "address": 2798736,
           "offset": 1908768,
           "size": 192,
-          "match_percent": 76.14035
+          "match_percent": 99.91228
         },
         {
           "name": "_ZL8pftaBtexP8nufpar_s",
@@ -91090,7 +91090,7 @@
           "address": 2798928,
           "offset": 1908960,
           "size": 407,
-          "match_percent": 87.057144
+          "match_percent": 99.942856
         },
         {
           "name": "_ZL8pftaXRefP8nufpar_s",
@@ -91098,7 +91098,7 @@
           "address": 2799344,
           "offset": 1909376,
           "size": 216,
-          "match_percent": 78.672134
+          "match_percent": 99.91803
         },
         {
           "name": "_ZN15NuMainFilterGenC1Ev",
@@ -93794,7 +93794,7 @@
           "address": 2931040,
           "offset": 2041072,
           "size": 584,
-          "match_percent": 89.013245
+          "match_percent": 92.59602
         },
         {
           "name": "NuTexAnimProgReadScript",
@@ -99592,7 +99592,7 @@
           "address": 1001664,
           "offset": 111696,
           "size": 304,
-          "match_percent": 66.9
+          "match_percent": 100.0
         },
         {
           "name": "_ZN15NuMemoryManager13ValidateBlockEPv",
