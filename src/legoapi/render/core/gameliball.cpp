@@ -8184,14 +8184,13 @@ extern "C" {
             buffer->u8_ptr = cursor;
         }
 
-        const i32 chunk_count = debrischunks + debrischunksglass;
         debris_chunk_control_stack[0] = NULL;
         debris_chunk_control_stack[1] = NULL;
-        for (i32 i = 0; i < chunk_count * 2; ++i) {
+        for (i32 i = 0; i < (debrischunks + debrischunksglass) * 2; ++i) {
             freechunkcontrols[i] = &debris_chunk_controls[i];
         }
         freechunkcontrolsptr = 0;
-        for (i32 i = 0; i < chunk_count; ++i) {
+        for (i32 i = 0; i < debrischunks + debrischunksglass; ++i) {
             ParticleChunkToRender[i].particle_chunk = NULL;
             ParticleChunkToRender[i].effect = NULL;
             ParticleChunkToRender[i].key = NULL;
