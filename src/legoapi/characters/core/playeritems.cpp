@@ -198,12 +198,12 @@ void PlayerItemTypes_Init(PLAYERITEMTYPE_s *types) {
     PLAYERITEMTYPECOUNT = 0;
     if (types != NULL) {
         PlayerItemType = types;
-        if (types->id != -1) {
-            i32 count = 0;
-            do {
-                types++;
-                count++;
-            } while (types->id != -1);
+        i32 count = 0;
+        while (types->id != -1) {
+            types++;
+            count++;
+        }
+        if (count != 0) {
             PLAYERITEMTYPECOUNT = count;
         } else {
             PlayerItemType = NULL;
