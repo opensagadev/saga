@@ -474,9 +474,11 @@ static void Lever_Activate(GIZMO *gizmo, i32 enabled) {
     LEVER_s *lever = static_cast<LEVER_s *>(gizmo->object);
     if (enabled != 0) {
         lever->enabled = 1;
-        Lever_Reset(lever);
     } else {
         lever->enabled = 0;
+    }
+    if (enabled != 0) {
+        Lever_Reset(lever);
     }
 }
 
