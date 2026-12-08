@@ -215,7 +215,31 @@ BGPROCINFO *bgPostRequest(bgprocdofn *do_fn, bgprocackfn *ack_fn, void *data, i3
     BGPROCINFO local;
     BGPROCINFO *info;
 
-    if (!multithreaded) {
+    if (multithreaded) {
+        NuThreadCriticalSectionBegin(g_bgCritSec);
+
+        info = (BGPROCINFO *)NuLstAllocTail(procinfo_pool);
+        if (info != NULL) {
+            info->work_started = false;
+            info->unknown_flag_2 = false;
+
+            info->ack_fn = ack_fn;
+            info->do_fn = do_fn;
+
+            info->vars = NULL;
+            info->var_count = 0;
+
+            if (data_size != 0 && data != NULL) {
+                memcpy(info->data, data, data_size);
+            }
+        }
+
+        NuThreadCriticalSectionEnd(g_bgCritSec);
+
+        events[0].Signal();
+
+        return info;
+    } else {
         local.do_fn = do_fn;
         local.ack_fn = ack_fn;
 
@@ -240,30 +264,6 @@ BGPROCINFO *bgPostRequest(bgprocdofn *do_fn, bgprocackfn *ack_fn, void *data, i3
         // ORIG_BUG: This is returned uninitialized.
         return info;
     }
-
-    NuThreadCriticalSectionBegin(g_bgCritSec);
-
-    info = (BGPROCINFO *)NuLstAllocTail(procinfo_pool);
-    if (info != NULL) {
-        info->work_started = false;
-        info->unknown_flag_2 = false;
-
-        info->ack_fn = ack_fn;
-        info->do_fn = do_fn;
-
-        info->vars = NULL;
-        info->var_count = 0;
-
-        if (data_size != 0 && data != NULL) {
-            memcpy(info->data, data, data_size);
-        }
-    }
-
-    NuThreadCriticalSectionEnd(g_bgCritSec);
-
-    events[0].Signal();
-
-    return info;
 }
 
 void bgProcInit() {

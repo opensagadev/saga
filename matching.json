@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.13817,
+    "fuzzy_match_percent": 88.15487,
     "total_code": "4722419",
-    "matched_code": "918418",
-    "matched_code_percent": 19.448042,
+    "matched_code": "918795",
+    "matched_code_percent": 19.456024,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 8314,
-    "matched_functions_percent": 61.772793,
+    "matched_functions": 8315,
+    "matched_functions_percent": 61.78022,
     "total_units": 1
   },
   "text": {
@@ -25127,7 +25127,7 @@
           "address": 5601680,
           "offset": 4711712,
           "size": 3144,
-          "match_percent": 65.81463
+          "match_percent": 65.81293
         },
         {
           "name": "_ZN9EdManMove7ProcessER14EdInputContextR15ClassObjectList",
@@ -93793,7 +93793,7 @@
           "address": 2931040,
           "offset": 2041072,
           "size": 584,
-          "match_percent": 72.84768
+          "match_percent": 89.00662
         },
         {
           "name": "NuTexAnimProgReadScript",
@@ -94177,7 +94177,7 @@
           "address": 2947520,
           "offset": 2057552,
           "size": 1209,
-          "match_percent": 63.557632
+          "match_percent": 63.962616
         },
         {
           "name": "NuRndrAnglesZX",
@@ -96617,7 +96617,7 @@
           "address": 3072992,
           "offset": 2183024,
           "size": 4731,
-          "match_percent": 84.41708
+          "match_percent": 97.12512
         },
         {
           "name": "_Z27DisplayListCreateDynMtlListP9variptr_uS_",
@@ -101152,7 +101152,7 @@
           "address": 2573088,
           "offset": 1683120,
           "size": 365,
-          "match_percent": 96.03
+          "match_percent": 98.32
         },
         {
           "name": "_Z10bgProcInitv",
@@ -112239,7 +112239,7 @@
           "address": 3256320,
           "offset": 2366352,
           "size": 472,
-          "match_percent": 85.26923
+          "match_percent": 86.75961
         },
         {
           "name": "_ZN13NuSoundSystem21SourceRequiresDecoderEP13NuSoundSource",
@@ -117317,7 +117317,7 @@
           "address": 3285968,
           "offset": 2396000,
           "size": 377,
-          "match_percent": 92.715515
+          "match_percent": 100.0
         },
         {
           "name": "_ZN20NuSoundMemoryManager12AllocAddressEj",
@@ -118894,7 +118894,7 @@
           "address": 3326912,
           "offset": 2436944,
           "size": 1202,
-          "match_percent": 90.68389
+          "match_percent": 94.434654
         },
         {
           "name": "_ZN14NuVoiceAndroid13OnPlayerEventEj",
