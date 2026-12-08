@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.19561,
+    "fuzzy_match_percent": 88.21747,
     "total_code": "4722419",
-    "matched_code": "1150953",
-    "matched_code_percent": 24.372107,
+    "matched_code": "1152023",
+    "matched_code_percent": 24.394764,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9070,
-    "matched_functions_percent": 67.389854,
+    "matched_functions": 9071,
+    "matched_functions_percent": 67.39728,
     "total_units": 1
   },
   "text": {
@@ -39356,7 +39356,7 @@
           "address": 4083808,
           "offset": 3193840,
           "size": 1883,
-          "match_percent": 38.594883
+          "match_percent": 77.539444
         },
         {
           "name": "_Z14IsFacingTargetP7nuvec_sS0_ii",
@@ -40068,7 +40068,7 @@
           "address": 4129424,
           "offset": 3239456,
           "size": 4697,
-          "match_percent": 64.621155
+          "match_percent": 64.36539
         },
         {
           "name": "AISysGetCharacterPathPos",
@@ -40852,7 +40852,7 @@
           "address": 4200352,
           "offset": 3310384,
           "size": 1139,
-          "match_percent": 87.39458
+          "match_percent": 87.10844
         },
         {
           "name": "pathEditorCreateData",
@@ -46053,7 +46053,7 @@
           "address": 2312672,
           "offset": 1422704,
           "size": 1070,
-          "match_percent": 76.41288
+          "match_percent": 100.0
         },
         {
           "name": "_Z16ChrisAnakinCInitv",
@@ -64291,7 +64291,7 @@
           "address": 1821312,
           "offset": 931344,
           "size": 5352,
-          "match_percent": 66.61783
+          "match_percent": 67.772285
         }
       ]
     },
