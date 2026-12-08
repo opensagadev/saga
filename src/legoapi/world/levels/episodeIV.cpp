@@ -1179,7 +1179,8 @@ void DeathStarEscapeB_Draw(WORLDINFO_s *) {
 
 void DeathStarEscapeA_Update(WORLDINFO_s *) {
     if (GameCam->sock_position.location.sock == 2) {
-        NUVEC position = {0.0f, -5.5f, 0.0f};
+        NUVEC position = {0.0f, 0.0f, 0.0f};
+        position.y = -5.5f;
         position.x = QRAND_FLOAT() * 2.0f + 36.5f;
         position.z = QRAND_FLOAT() * 2.0f + 8.5f;
         LevChatterSfx("Dianoga_Groan", &position);

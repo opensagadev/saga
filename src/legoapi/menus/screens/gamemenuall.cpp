@@ -2680,10 +2680,14 @@ extern "C" {
                 normal_width = NuQFntPrintLenW(SmartTextFont != NULL ? SmartTextFont : QFont2D, normal_encoded);
             }
             if (normal_width == 0.0f) {
-                button_scale = draw_x_scale;
-                if (ButtonScaleMode == 2) {
+                switch (ButtonScaleMode) {
+                case 2:
                     width = draw_y_scale * width / draw_x_scale;
                     button_scale = draw_y_scale;
+                    break;
+                default:
+                    button_scale = draw_x_scale;
+                    break;
                 }
             } else {
                 draw_x_scale = (width - button_width) / normal_width * draw_x_scale;
@@ -2705,7 +2709,7 @@ extern "C" {
         }
         unsigned char fragment[1024];
         i32 count = 0;
-        bool button_font = false;
+        i32 button_font = 0;
         i32 i = 0;
         do {
             if (decoded[i] == 0)
@@ -2733,15 +2737,17 @@ extern "C" {
                 i += 2;
                 if (count != 0 && colour != current_rgba) {
                     fragment[count] = 0;
-                    x += TextPrintSubstring(fragment, x, draw_y, z, button_font ? button_scale : draw_x_scale,
-                                            button_font ? button_scale : draw_y_scale, current_rgba, button_font);
+                    if (button_font)
+                        x += TextPrintSubstring(fragment, x, draw_y, z, button_scale, button_scale, current_rgba, 1);
+                    else
+                        x += TextPrintSubstring(fragment, x, draw_y, z, draw_x_scale, draw_y_scale, current_rgba, 0);
                     count = 0;
                 }
                 current_rgba = colour;
                 continue;
             }
             if (decoded[i] == 0xd4 && decoded[i + 1] >= 0xb1 && decoded[i + 1] <= 0xbf) {
-                if (!button_font && count != 0) {
+                if (!button_font && count > 0) {
                     fragment[count] = 0;
                     x += TextPrintSubstring(fragment, x, draw_y, z, draw_x_scale, draw_y_scale, current_rgba, 0);
                     count = 0;
@@ -2749,7 +2755,7 @@ extern "C" {
                 fragment[count++] = decoded[i++];
                 while (static_cast<u8>(decoded[i] - 0x80) <= 0x3f)
                     fragment[count++] = decoded[i++];
-                button_font = true;
+                button_font = 1;
             } else {
                 if (button_font && count > 0) {
                     fragment[count] = 0;
@@ -2759,13 +2765,15 @@ extern "C" {
                 fragment[count++] = decoded[i++];
                 while (static_cast<u8>(decoded[i] - 0x80) <= 0x3f)
                     fragment[count++] = decoded[i++];
-                button_font = false;
+                button_font = 0;
             }
         } while (count < 509);
         if (count != 0) {
             fragment[count] = 0;
-            TextPrintSubstring(fragment, x, draw_y, z, button_font ? button_scale : draw_x_scale,
-                               button_font ? button_scale : draw_y_scale, current_rgba, button_font);
+            if (!button_font)
+                TextPrintSubstring(fragment, x, draw_y, z, draw_x_scale, draw_y_scale, current_rgba, 0);
+            else
+                TextPrintSubstring(fragment, x, draw_y, z, button_scale, button_scale, current_rgba, 1);
         }
         NuQFntPopPrintMode();
     }

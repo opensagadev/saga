@@ -503,11 +503,11 @@ void SpawnCreatureFromCrate(GameObject_s *object, f32 height, f32 delay) {
     parameters.owner = object;
     parameters.field_14 = 0.1f;
     parameters.field_18 = 0.1f;
-    parameters.gravity = -2.0f;
     parameters.draw_fn = CreatureCrate_DrawFn;
     parameters.move_fn = CreatureCrate_MoveFn;
     parameters.stop_fn = CreatureCrate_Stop;
     parameters.time_step = FRAMETIME;
+    parameters.gravity = -2.0f;
     PART_s *part = AddPart(&parameters);
     if (part == NULL)
         return;

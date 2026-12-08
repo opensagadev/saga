@@ -137,7 +137,11 @@ void SetLevelLights(void *set, float scale) {
     SetLights_RTLDATA(&lev_rtldata, scale);
     rtlSetSpecularLight(&lev_rtldata);
 
-    NUCOLOUR4 ambient = {lev_rtldata.ambient.x, lev_rtldata.ambient.y, lev_rtldata.ambient.z, 128.0f};
+    NUCOLOUR4 ambient;
+    ambient.r = lev_rtldata.ambient.x;
+    ambient.g = lev_rtldata.ambient.y;
+    ambient.b = lev_rtldata.ambient.z;
+    ambient.a = 128.0f;
     NuRndrSetAmbientLightSpecular(&ambient);
 }
 

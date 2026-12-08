@@ -171,8 +171,8 @@ static void GizActions_PlayRadio(GIZFLOW_s *, FLOWBOX_s *, char **params, int co
     }
     i32 index;
     i32 play = 1;
-    char *blowup_name = NULL;
     char *special_name = NULL;
+    char *blowup_name = NULL;
     for (index = 0; index < count; ++index) {
         char *value = NuStrIStr(params[index], "BlowUp=");
         if (value != NULL) {
@@ -638,8 +638,8 @@ static void GizAction_ActivateChar(GIZFLOW_s *flow, FLOWBOX_s *, char **params, 
 static void GizAction_ActivateGizmo(GIZFLOW_s *flow, FLOWBOX_s *, char **params, int count) {
     char *name = NULL;
     i32 index;
-    i32 type = -1;
     i32 active = 1;
+    i32 type = -1;
     for (index = 0; index < count; ++index) {
         char *value = NuStrIStr(params[index], "name=");
         if (value != NULL)

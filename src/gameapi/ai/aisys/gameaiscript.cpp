@@ -9988,8 +9988,8 @@ static i32 Action_SnapWeaponOut(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET
     }
 
     GameObject_s *object = packet != NULL && packet->owner != NULL ? packet->owner->apiobj.objptr : NULL;
-    i32 enabled = 1;
     i32 keep_out = -1;
+    i32 enabled = 1;
     if (param_4 != 0) {
         for (i32 index = 0; index < param_4; ++index) {
             char *value = NuStrIStr(params[index], "character=");

@@ -659,8 +659,8 @@ void DrawParallax(nuhspecial_s *special) {
         return;
     }
 
-    const f32 uniform_scale = pNuCam->far_clip * 0.1f * 0.5f;
-    NUVEC scale = {uniform_scale, uniform_scale, uniform_scale};
+    NUVEC scale;
+    scale.x = scale.y = scale.z = pNuCam->far_clip * 0.1f * 0.5f;
     NUMTXVU0 matrix;
     NuMtxSetScale(&matrix.mtx, &scale);
     matrix.mtx.m30 = pNuCam->mtx.m30;
