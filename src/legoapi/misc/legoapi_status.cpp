@@ -1185,7 +1185,7 @@ void DrawBonusTime(STATUSPACKET_s *packet, float position, i32 alpha) {
     NuStrCat(previous, time);
     NuStrCat(previous, ")");
     Text3DEx(previous, 0.0f, y - 0.15f, 1.0f, 0.7f, 0.7f, 0.7f, 0, 255, 255, 255,
-             static_cast<u8>(static_cast<u8>(alpha) >> 1));
+             static_cast<u8>(alpha) / 2);
 }
 
 void DrawStatusScreen(WORLDINFO_s *) {
