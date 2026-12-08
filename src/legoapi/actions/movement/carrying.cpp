@@ -277,7 +277,7 @@ i32 SuperCarry_Possible(GameObject_s *object, i32 require_grounded) {
 // Original 0x4fbae0, 1204 bytes.
 void SuperCarry_Start(GameObject_s *object, GIZMOBLOWUP_s *blowup, i32 immediate) {
     object->character_context = static_cast<i8>(LEGOCONTEXT_SUPERCARRY);
-    object->context_flags &= static_cast<u8>(~0x40);
+    object->context_hit_landed = 0;
     object->action_movement_state = 0;
     object->field_0x788 = blowup;
     if (immediate == 0) {
