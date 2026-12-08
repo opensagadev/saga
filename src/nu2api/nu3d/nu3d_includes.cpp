@@ -3653,7 +3653,7 @@ extern "C" void NuPostEffectDestroy() {
     DestroyPostFilter(copyFilter);
     NuPostFilterGen::destroySharedTextureResources();
     NuPostFilterGen::destroySharedResources();
-    filterAllocator.cursor = filterMem;
+    filterAllocator.cursor = filterAllocator.base;
 }
 
 }
