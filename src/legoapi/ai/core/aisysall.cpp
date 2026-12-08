@@ -10363,7 +10363,7 @@ extern "C" void AISysFindRoute(AIPACKET *packet) {
         return;
     }
 
-    const u16 valid_routes = packet->available_routes & packet->path_info.connection->route_mask;
+    const u16 valid_routes = packet->path_info.connection->route_mask & packet->available_routes;
     if (valid_routes == 0) {
         return;
     }
@@ -16206,8 +16206,8 @@ extern "C" {
             EdFileWriteFloat(node->position.y);
             EdFileWriteFloat(node->position.z);
             EdFileWriteFloat(node->radius);
-            EdFileWriteFloat(node->lower_height + node->position.y);
-            EdFileWriteFloat(node->upper_height + node->position.y);
+            EdFileWriteFloat(node->position.y + node->lower_height);
+            EdFileWriteFloat(node->position.y + node->upper_height);
             if (aidata_version > 14) {
                 EdFileWriteInt(node->flags);
                 EdFileWriteFloat(node->base_radius);

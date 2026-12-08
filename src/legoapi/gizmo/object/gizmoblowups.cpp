@@ -883,7 +883,7 @@ void UpdateMidPos(GIZMOBLOWUP_s *blowup) {
     }
     if (blowup->anti_node == NULL && (blowup->visibility_flags & 0x40) != 0) {
         blowup->anti_node = GameAntinode_RegisterAntiNodeUsingData(
-            WORLD->game_antinode_sys, &blowup->mid_position, blowup->field_0xf4 + blowup->field_0xf2,
+            WORLD->game_antinode_sys, &blowup->mid_position, blowup->field_0xf2 + blowup->field_0xf4,
             &blowup->type->anti_node_data, 0.0f, blowup->draw_flags & 0x4000);
     }
     if ((blowup->draw_flags & 0x1000) == 0) {

@@ -258,7 +258,7 @@ void SuperCarry_Throw(GameObject_s *object, i32 mode) {
     if (part != NULL) {
         part->force_flags = static_cast<u16>(ObjHitObj_Flags(object));
         part->carried_blowup = static_cast<GIZMOBLOWUP_s *>(object->field_0x788);
-        part->rotation_y = object->context_y_rotation + object->apiobj.movement_facing_angle;
+        part->rotation_y = object->apiobj.movement_facing_angle + object->context_y_rotation;
     }
 }
 

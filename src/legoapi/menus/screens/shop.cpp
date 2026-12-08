@@ -293,7 +293,7 @@ static void Shop_GetInput(SHOPINPUT *input) {
         }
         if (client != 0)
             continue;
-        const u32 held = GamePad[p].buttons_held | GamePad[p].buttons_released;
+        const u32 held = GamePad[p].buttons_released | GamePad[p].buttons_held;
         const u32 edge = pressed | GamePad[p].left_directions;
         if (held & left)
             input->left_held = 1;
