@@ -7,6 +7,7 @@
 #include "nu2api/nucore/nuvuvec.hpp"
 #include "nu2api/numath/nuvec.h"
 #include "gameapi/edtools/EdObjectNotifier.h"
+#include "gameapi/edtools/edlistnode.h"
 #include <string.h>
 
 struct ClassObjectList;
@@ -883,9 +884,7 @@ struct SplineKnotList {
     ~SplineKnotList();
     i32 GetPoint(i32, VuVec &);
 };
-struct SplinePointBlock {
-    SplinePointBlock *next;
-    SplinePointBlock *previous;
+struct SplinePointBlock : EdListNode<SplinePointBlock> {
     i32 capacity;
     i32 point_count;
     VuVec *points;

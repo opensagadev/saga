@@ -1056,7 +1056,7 @@ struct EdFileOutputStream;
 struct EdInputContext;
 struct EdRef;
 struct EdStream;
-struct EdTool {
+struct EdTool : EdListNode<EdTool> {
     virtual ~EdTool() {
     }
     virtual void Initialise(variptr_u &, variptr_u &, i32) {
@@ -1070,11 +1070,6 @@ struct EdTool {
     virtual void Render() {
     }
 
-    EdTool() : next(NULL), previous(NULL) {
-    }
-
-    EdTool *next;
-    EdTool *previous;
 };
 DECOMP_ASSERT(sizeof(EdTool) == 0x0c, "EdTool ABI");
 enum FADETYPE_VALUE {
@@ -3795,7 +3790,7 @@ struct SplineTool : PropertyTool {
 DECOMP_ASSERT(sizeof(PropertyTool) == 0x4c, "PropertyTool ABI");
 DECOMP_ASSERT(offsetof(PropertyTool, active_menu) == 0xc, "PropertyTool menu list offset");
 DECOMP_ASSERT(offsetof(PropertyTool, selected_attr) == 0x2c, "PropertyTool selected attributes offset");
-struct BaseEditor {
+struct BaseEditor : EdListNode<BaseEditor> {
     virtual ~BaseEditor() {
     }
     virtual void Initialise(variptr_u &, variptr_u &, i32);
@@ -3824,8 +3819,6 @@ struct BaseEditor {
     virtual void AddMenuItems(eduimenu_s *) {
     }
 
-    BaseEditor *next;
-    BaseEditor *previous;
     i32 field_0x0c;
 
     void ReadBuffer(void **, void *, i32);
@@ -5614,9 +5607,7 @@ struct SceneObject : SpecialObject {
     SceneObject();
 };
 DECOMP_ASSERT(sizeof(void *) != 4 || sizeof(SceneObject) == 0x2c, "SceneObject size");
-struct SceneInstance : SceneObject {
-    SceneInstance *next;
-    SceneInstance *previous;
+struct SceneInstance : SceneObject, EdListNode<SceneInstance> {
     NUMTX initial_transform;
     NUMTX current_transform;
     i32 visibility;

@@ -2088,21 +2088,7 @@ void BaseEditor::ReadBuffer(void **destination, void *source, i32 size) {
     }
 }
 
-ClassEditor::ClassEditor() {
-    next = NULL;
-    previous = NULL;
-    first_tool = NULL;
-    tool_count = 0;
-    last_tool = NULL;
-    selected_objects.last = NULL;
-    selected_objects.count = 0;
-    selected_objects.first = NULL;
-    current_object.object = NULL;
-    current_object.reference = NULL;
-    current_object.ed_class = NULL;
-    pending_object.object = NULL;
-    pending_object.reference = NULL;
-    pending_object.ed_class = NULL;
+ClassEditor::ClassEditor() : first_tool(NULL), last_tool(NULL), tool_count(0), selected_objects() {
     snap_distance = 10.0f;
     manipulator = &theDefaultManipulator;
     class_filter = -1;
@@ -7476,7 +7462,7 @@ void SceneObjectHelper::PreLoadInitialisation(MemoryBuffer *, MemoryBuffer *) {
     }
 }
 
-SceneInstance::SceneInstance() : next(NULL), previous(NULL) {
+SceneInstance::SceneInstance() {
     editor_owned = 1;
     scene_id = static_cast<i16>(theSceneObjectHelper.scene_id);
     NuMtxSetIdentity(&initial_transform);
@@ -7733,15 +7719,11 @@ void DrawBezierLine(VuVec &start, VuVec &start_control, VuVec &end, VuVec &end_c
 }
 
 SplinePointBlock::SplinePointBlock() {
-    next = NULL;
-    previous = NULL;
     capacity = 16;
     points = static_cast<VuVec *>(theMemoryManager.AllocPool(16 * sizeof(VuVec), 1));
 }
 
 SplinePointBlock::SplinePointBlock(i32 requested_capacity) {
-    next = NULL;
-    previous = NULL;
     capacity = requested_capacity;
     points = static_cast<VuVec *>(theMemoryManager.AllocPool(requested_capacity * sizeof(VuVec), 1));
 }
