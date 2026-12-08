@@ -1811,6 +1811,7 @@ void InitAICreatures(AISYS_s *system) {
     }
 
     for (i32 creature_index = 0; creature_index < system->creature_count; ++creature_index) {
+        i32 member;
         AICREATURE &creature = system->creatures[creature_index];
         if ((creature.flags & AI_CREATURE_FLAG_SKIP_LOW_END) != 0 && g_lowEndLevelBehaviour != 0) {
             continue;
@@ -1822,7 +1823,7 @@ void InitAICreatures(AISYS_s *system) {
         }
 
         AIGROUP *group = NULL;
-        for (i32 member = 0; member < count; ++member) {
+        for (member = 0; member < count; ++member) {
             if (NOAICREATURES != 0 && (GCDataList[creature.type].flags_090 & 0x40) == 0) {
                 continue;
             }

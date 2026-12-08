@@ -8809,6 +8809,7 @@ static i32 Action_SetCurrentSpeed(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
 
 static i32 Action_CreateSplineCreatures(AISYS_s *system, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet,
                                                  char **params, i32 num_params, i32 first_time, f32) {
+    i32 i;
     char script_name[64] = "default";
     NUVEC spline_offset = {0.0f, 0.0f, 0.0f};
     if (!first_time || num_params <= 0)
@@ -8822,7 +8823,7 @@ static i32 Action_CreateSplineCreatures(AISYS_s *system, AISCRIPTPROCESS_s *proc
     i32 relative_to_player = 0, creature_set = 0, looping = 0;
     AILOCATOR *relative_locator = NULL;
     GameObject_s *rider = NULL;
-    for (i32 i = 0; i < num_params; i++) {
+    for (i = 0; i < num_params; i++) {
         char *value = NuStrIStr(params[i], "mingroupsize");
         if (value != NULL)
             min_group_size = (i32)AIParamToFloat(processor, value + 13);
@@ -11492,8 +11493,9 @@ static i32 Action_CreateCreatures(AISYS *sys, AISCRIPTPROCESS *processor, AIPACK
                 yaw = rider->apiobj.field_0x276;
             }
         } else {
+            i32 i;
             i32 eligible = 0;
-            for (i32 i = 0; i < zipup_count && i < 32; ++i) {
+            for (i = 0; i < zipup_count && i < 32; ++i) {
                 if (zipups[i] != NULL && zipups[i]->active)
                     ++eligible;
             }

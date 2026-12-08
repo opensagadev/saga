@@ -4519,15 +4519,16 @@ f32 NuLog2(f32 value) {
 }
 
 f32 NuPow(f32 x, f32 y) {
+    i32 i;
     if (x == 0.0f)
         return 0.0f;
     static i32 first_time = 1;
     if (first_time != 0) {
         first_time = 0;
-        for (i32 i = 0; i < 32; ++i)
+        for (i = 0; i < 32; ++i)
             pow_x[i] = FLT_MAX;
     }
-    for (i32 i = 0; i < 32; ++i) {
+    for (i = 0; i < 32; ++i) {
         if (pow_x[i] == x && pow_y[i] == y)
             return pow_rv[i];
     }
