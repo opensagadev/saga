@@ -4142,11 +4142,10 @@ void ClassEditor::cbEdClassRemoveDuplicates(eduimenu_s *, eduiitem_s *, u32) {
 }
 
 void *PlaceableHelper::GetNextObject(void *object, i32 (*filter)(void *)) {
-    for (object = GetNextObject(object); object != NULL; object = GetNextObject(object)) {
-        if (filter(object) != 0)
-            return object;
-    }
-    return NULL;
+    void *next = GetNextObject(object);
+    while (next != NULL && filter(next) == 0)
+        next = GetNextObject(next);
+    return next;
 }
 
 void EdSpecialObjectControl::cbButton(eduimenu_s *parent, eduiitem_s *item, u32) {
@@ -4990,13 +4989,21 @@ void EdRefPlaceable::GetMemberData(void *object, i32 type, void *data, i32 data_
             break;
         case static_cast<i32>(0x80000003): {
             const char *object_name = placeable->GetName();
-            NuStrNCpy(static_cast<char *>(data), object_name ? object_name : "", data_size);
+            if (object_name) {
+                NuStrNCpy(static_cast<char *>(data), object_name, data_size);
+            } else {
+                NuStrNCpy(static_cast<char *>(data), "", data_size);
+            }
             break;
         }
         case static_cast<i32>(0x80000005): {
             const char *params = placeable->params.data ? placeable->params.data + 1 : NULL;
             // The original tests the reference name before copying parameter text.
-            NuStrNCpy(static_cast<char *>(data), name ? params : "", data_size);
+            if (name) {
+                NuStrNCpy(static_cast<char *>(data), params, data_size);
+            } else {
+                NuStrNCpy(static_cast<char *>(data), "", data_size);
+            }
             break;
         }
         case static_cast<i32>(0x80000006): {

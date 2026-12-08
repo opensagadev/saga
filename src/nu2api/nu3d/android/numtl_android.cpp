@@ -41,30 +41,32 @@ static i32 g_DebrisGlassDistortTID;
 
 // Material render-state cache. These objects occupy the material TU's
 // original data/BSS cluster; the last-applied values start invalid.
-u32 g_currentTexUnit = -1;
-u32 g_lastAlphaBlend = 0xffffffffu;
-u32 g_lastAlphaRef = 0xffffffffu;
-i32 g_renderingReflection = 0;
-i32 numtl_force_mipmap;
-i32 numtl_force_mipmode = 0;
-numtl_s *g_LastMtl = nullptr;
-i32 g_alphaTestEnabled = 0;
-u32 g_alphaFunc = 0;
-u32 g_alphaRef = 0;
-i32 g_skipLoop;
-
-NuVertexFormatPS *g_nuDebrisVertexFormat;
-NuVertexFormatPS *g_nuFaceOnVertexFormat;
-NuVertexFormatPS *g_nuFallbackVertexFormat;
-NuVertexFormatPS *g_nuFullscreenVertexFormat;
-NuVertexFormatPS *g_nuPrimVertexFormat;
-
 // Material display-list backend (original numtl_android.cpp, 0x29bf60..).
 extern "C" {
     u32 g_lastBoundVAO;
     i32 g_default3dProgram;
     NUSHADERPROGRAM *g_ps3default_2d_t0xc0;
 }
+
+NuVertexFormatPS *g_nuPrimVertexFormat;
+NuVertexFormatPS *g_nuFaceOnVertexFormat;
+NuVertexFormatPS *g_nuDebrisVertexFormat;
+NuVertexFormatPS *g_nuFallbackVertexFormat;
+NuVertexFormatPS *g_nuFullscreenVertexFormat;
+
+u32 g_currentTexUnit = -1;
+GLuint g_lastBoundCubeTexIds[16];
+GLuint g_lastBound2DTexIds[16];
+u32 g_lastAlphaBlend = 0xffffffffu;
+u32 g_lastAlphaRef = 0xffffffffu;
+i32 g_alphaTestEnabled = 0;
+i32 g_renderingReflection = 0;
+i32 numtl_force_mipmap;
+i32 numtl_force_mipmode = 0;
+u32 g_alphaRef = 0;
+numtl_s *g_LastMtl = nullptr;
+i32 g_skipLoop;
+u32 g_alphaFunc = 0;
 static inline i32 NuApiFrameCount() {
     return nuapi.frame_count;
 }

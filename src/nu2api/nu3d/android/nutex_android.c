@@ -157,11 +157,11 @@ void NuTexDestroyPS(NUNATIVETEX *tex) {
     }
 }
 
-i32 g_textureLoadBufferCriticalSection;
-
-GLuint g_LegoEnvTexture;
 GLuint g_PhongEnvTexture;
+GLuint g_LegoEnvTexture;
 GLuint g_whiteTexture;
+
+i32 g_textureLoadBufferCriticalSection;
 
 void NuTexInitExPS(VARIPTR *buf) {
     GLuint white;

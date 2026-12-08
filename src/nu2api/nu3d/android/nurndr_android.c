@@ -46,6 +46,9 @@
 // nurendercontext.cpp, and material state in numtl_android.cpp.
 // ---------------------------------------------------------------------------
 
+i32 NuRndrShadowCnt = 0;
+NURND_SHADOW_s NuRndrShadPolDat[128] = {};
+
 numtl_s *g_boundMaterial = nullptr;
 void *g_boundLightPacket = nullptr;
 i32 g_boundSkinPacket;
@@ -962,9 +965,6 @@ extern "C" void NuPolyShadowInit(void) {
 }
 
 extern "C" {
-    i32 NuRndrShadowCnt = 0;
-    NURND_SHADOW_s NuRndrShadPolDat[128] = {};
-
     void NuRndrAddShadow(NUVEC *position, f32 radius, i32 opacity, i32 x_rotation, i32 y_rotation, i32 z_rotation) {
         i32 clipped = NuCameraClipTestPoints(position, 1, NULL);
         if (clipped == 0 && NuRndrShadowCnt <= 127) {

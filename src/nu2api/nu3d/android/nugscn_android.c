@@ -22,6 +22,8 @@
 #include "nu2api/nufile/nufile.h"
 #include "nu2api/numath/numath.h"
 
+NUVIDEORESHEADER g_VideoResHeader;
+
 static void NuIOSBindVAO(u32 vao_handle) {
     if (vao_handle != g_lastBoundVAO) {
         g_lastBoundVAO = vao_handle;

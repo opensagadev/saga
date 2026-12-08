@@ -97,11 +97,11 @@ extern "C" const GLSLTypeInfo *GetGLSLTypeInfo(GLenum type) {
 }
 
 extern "C" {
-    i32 g_semanticMaskCount;
     u32 g_materialParameterMask[4];
     u32 g_cachedUniformMask[4];
     u32 g_textureSemanticMask[4];
     NUSHADERUSAGEMASK g_semanticMasks[128];
+    i32 g_semanticMaskCount;
 }
 
 void NuShaderObjectGLSLCreate(NUSHADEROBJECTGLSL *shader) {
