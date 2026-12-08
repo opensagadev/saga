@@ -1304,10 +1304,10 @@ static inline f32 DecodeAni4Quat3Scalar(const ani3_animheader_s *anim, i32 key_s
     }
 
     const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-    const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
     const i32 first_value = first_word & 0xff;
-    const i32 next_value = next_word & 0xff;
     const u32 tangents = first_word >> 8;
+    const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+    const i32 next_value = next_word & 0xff;
     const f32 tangent_scale = 0.01587302f;
     const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * tangent_scale;
 
@@ -1354,10 +1354,10 @@ DecodeAni4Quat3PairInline(const ani3_animheader_s *anim, i32 key_stride, const u
     }
     if (type == 6) {
         const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-        const f32 start = static_cast<f32>(first_word & 0xff);
-        const f32 next = static_cast<f32>(next_word & 0xff);
         const u32 tangents = first_word >> 8;
+        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+        const f32 next = static_cast<f32>(next_word & 0xff);
+        const f32 start = static_cast<f32>(first_word & 0xff);
         const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * 0.01587302f;
         first = ((next - start) * tangent0 + start) * scale_min->scale + scale_min->minimum;
         if (quarter == 3) {
@@ -1395,10 +1395,10 @@ static inline void DecodeAni4Quat3WPair(const ani3_animheader_s *anim, i32 key_s
     }
     if (type == 6) {
         const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-        const f32 start = static_cast<f32>(first_word & 0xff);
-        const f32 next = static_cast<f32>(next_word & 0xff);
         const u32 tangents = first_word >> 8;
+        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+        const f32 next = static_cast<f32>(next_word & 0xff);
+        const f32 start = static_cast<f32>(first_word & 0xff);
         const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * 0.01587302f;
         first = ((next - start) * tangent0 + start) * scale_min->scale + scale_min->minimum;
         if (quarter == 3) {
@@ -1422,10 +1422,10 @@ DecodeAni4BlendQuat3WPair(const ani3_animheader_s *anim, i32 key_stride, const u
                           u8 *&keys, ani3_scalemin_s *&scale_min, f32 &first, f32 &second) {
     if (type == 6) {
         const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-        const f32 start = static_cast<f32>(first_word & 0xff);
-        const f32 next = static_cast<f32>(next_word & 0xff);
         const u32 tangents = first_word >> 8;
+        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+        const f32 next = static_cast<f32>(next_word & 0xff);
+        const f32 start = static_cast<f32>(first_word & 0xff);
         const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * 0.01587302f;
         first = ((next - start) * tangent0 + start) * scale_min->scale + scale_min->minimum;
         if (quarter == 3) {
@@ -1457,10 +1457,10 @@ static void DecodeAni4EulerPair(const ani3_animheader_s *anim, i32 key_stride, c
         first = second = static_cast<f32>(static_cast<u32>(constants[type])) * anim->scale + anim->minimum;
     } else {
         const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-        const f32 start = static_cast<f32>(first_word & 0xff);
-        const f32 next = static_cast<f32>(next_word & 0xff);
         const u32 tangents = first_word >> 8;
+        const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+        const f32 next = static_cast<f32>(next_word & 0xff);
+        const f32 start = static_cast<f32>(first_word & 0xff);
         const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * 0.01587302f;
         first = (tangent0 * (next - start) + start) * scale_min->scale + scale_min->minimum;
         if (quarter == 3) {
@@ -7332,10 +7332,10 @@ static void DecodeAni4BlendQuat3Rotation(const ani3_animheader_s *anim, i32 key_
         const u16 type = curve_types[component];
         if (type == 6) {
             const u32 first_word = *reinterpret_cast<const u32 *>(keys);
-            const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
-            const f32 start = static_cast<f32>(first_word & 0xff);
-            const f32 next = static_cast<f32>(next_word & 0xff);
             const u32 tangents = first_word >> 8;
+            const u32 next_word = *reinterpret_cast<const u32 *>(keys + key_stride);
+            const f32 next = static_cast<f32>(next_word & 0xff);
+            const f32 start = static_cast<f32>(first_word & 0xff);
             const f32 tangent0 = static_cast<f32>((tangents >> (quarter * 6)) & 0x3f) * 0.01587302f;
             first_values[component] = ((next - start) * tangent0 + start) * scale_min->scale + scale_min->minimum;
             if (quarter == 3) {
