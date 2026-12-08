@@ -243,11 +243,11 @@ static void GizPanel_Update(void *world_ptr, void *, float delta_time) {
 
     GameObject_s **players = Player;
     GameObject_s *nearest_player = NULL;
-    NUVEC panel_position;
-    NUVEC direction;
-    NUVEC player_direction;
     for (i32 index = 0; index < panel_sys->count; ++index) {
         GIZPANEL &panel = panel_sys->panels[index];
+        NUVEC panel_position;
+        NUVEC direction;
+        NUVEC player_direction;
 
         if ((panel.flags & GIZPANEL_FLAG_TRACK_PLAYER) != 0) {
             const f32 maximum_distance = (panel.flags & GIZPANEL_FLAG_PLAYER_NEAR) != 0 ? 1.1f * 1.1f : 0.9f * 0.9f;
