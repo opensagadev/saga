@@ -9476,14 +9476,13 @@ i32 EdManRotate::Process(EdInputContext &input, ClassObjectList &selected) {
     if (selected.GetAveragePosition(average) == 0)
         return 0;
     eduiSetCameraEnabled(1);
-    if (input.pad != NULL && (input.pad->digital_buttons_pressed & 0x10) != 0) {
+    if ((input.pad->digital_buttons_pressed & 0x10) != 0) {
         if (++PadRotAxis == 4)
             PadRotAxis = 1;
     }
     if (input.GetHold(38) != 0.0f) {
         eduiSetCameraEnabled(0);
-        i32 angle = static_cast<i32>(eduiGetAnalougePadValue(input.pad) * 400.0f);
-        return RotateItem(input, selected, angle, PadRotAxis);
+        return RotateItem(input, selected, static_cast<i32>(eduiGetAnalougePadValue(input.pad) * 400.0f), PadRotAxis);
     }
     if (input.GetHold(3) == 0.0f)
         return 0;
