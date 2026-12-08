@@ -11267,16 +11267,14 @@ void ApplyGravity_Network(GameObject_s *object) {
             }
         }
     } else {
-        if (object->apiobj.field_0x27d != 0 ||
-            !(character->game_character->field_0x48 > object->jump_variant_timer) ||
-            object->apiobj.field_0x281 == 0x1a) {
-            if (character->game_character->uses_weapon_action == 2 &&
-                object->field_0xe31 == 1) {
-                ApplyGravity(object, NULL, character->game_character->field_0x28, 8.0f,
-                             NULL);
-            } else {
-                ApplyGravity(object, NULL, 0.0f, 8.0f, NULL);
-            }
+        if (object->apiobj.field_0x27d == 0 &&
+            !(object->jump_variant_timer >= character->game_character->field_0x48) &&
+            object->apiobj.field_0x281 != 0x1a)
+            return;
+        if (character->game_character->uses_weapon_action == 2 && object->field_0xe31 == 1) {
+            ApplyGravity(object, NULL, character->game_character->field_0x28, 8.0f, NULL);
+        } else {
+            ApplyGravity(object, NULL, 0.0f, 8.0f, NULL);
         }
     }
 }
