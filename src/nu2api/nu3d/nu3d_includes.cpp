@@ -4297,13 +4297,14 @@ void OccluderSet::PrepareForQueries(numtx_s const *query, numtx_s const *project
     queries_prepared = true;
 }
 
-static float OccluderEdgeDistance(const NUVEC4 *start, const NUVEC4 *end, const NUVEC4 *point, float radius) {
-    NUVEC4 normal;
-    normal.y = -(end->x - start->x);
-    normal.x = end->y - start->y;
-    normal.z = normal.w = 0.0f;
-    NuVecNorm(reinterpret_cast<NUVEC *>(&normal), reinterpret_cast<NUVEC *>(&normal));
-    return (point->x - start->x) * normal.x + (point->y - start->y) * normal.y + 0.0f - radius;
+static float OccluderEdgeDistance(NUVEC4 *normal, const NUVEC4 *start, const NUVEC4 *end, const NUVEC4 *point,
+                                  float radius) {
+    normal->y = -(end->x - start->x);
+    normal->x = end->y - start->y;
+    normal->z = normal->w = 0.0f;
+    NuVecNorm(reinterpret_cast<NUVEC *>(normal), reinterpret_cast<NUVEC *>(normal));
+    normal->z = normal->w = 0.0f;
+    return (point->x - start->x) * normal->x + (point->y - start->y) * normal->y + 0.0f - radius;
 }
 
 bool OccluderSet::IsOccludedSphere(nuvec_s const *center, float radius) {
@@ -4318,6 +4319,7 @@ bool OccluderSet::IsOccludedSphere(nuvec_s const *center, float radius) {
     projected.y /= projected.w;
     projected.z /= projected.w;
     float screen_radius = radius / projected.w;
+    NUVEC4 normal;
     for (i32 i = 0; i != limit; ++i) {
         if (indices[i] == 0xffffffffu)
             continue;
@@ -4331,19 +4333,19 @@ bool OccluderSet::IsOccludedSphere(nuvec_s const *center, float radius) {
         float winding = (v[1].y - v[0].y) * (v[2].x - v[0].x) - (v[1].x - v[0].x) * (v[2].y - v[0].y);
         NUVEC4 *start = &v[(winding <= 0.0f) * 3];
         NUVEC4 *end = &v[(winding <= 0.0f) + 1];
-        if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
+        if (OccluderEdgeDistance(&normal, start, end, &projected, screen_radius) < 0.0f)
             continue;
         start = &v[(!(winding > 0.0f)) + 1];
         end = &v[(winding > 0.0f) + 1];
-        if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
+        if (OccluderEdgeDistance(&normal, start, end, &projected, screen_radius) < 0.0f)
             continue;
         start = &v[(winding > 0.0f) + 1];
         end = &v[(winding > 0.0f) * 3];
-        if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
+        if (OccluderEdgeDistance(&normal, start, end, &projected, screen_radius) < 0.0f)
             continue;
         start = &v[(winding > 0.0f) * 3];
         end = &v[(!(winding > 0.0f)) * 3];
-        if (OccluderEdgeDistance(start, end, &projected, screen_radius) < 0.0f)
+        if (OccluderEdgeDistance(&normal, start, end, &projected, screen_radius) < 0.0f)
             continue;
         return true;
     }
@@ -19025,10 +19027,7 @@ extern "C" NUDLDLISTSCENE *NuDisplaySceneClone(NUDLDLISTSCENE *source, VARIPTR *
             sort->sort_pri &= 0x1ffff;
             if (render_plane != 0)
                 sort->sort_pri += render_plane_offset;
-            if (sort_list == NULL) {
-                sort->sys_next = NULL;
-                sort_list = sort;
-            } else {
+            if (sort_list != NULL) {
                 const i32 key = sort->sort_pri;
                 NUSORTPRI *previous = NULL;
                 NUSORTPRI *current = sort_list;
@@ -19043,6 +19042,9 @@ extern "C" NUDLDLISTSCENE *NuDisplaySceneClone(NUDLDLISTSCENE *source, VARIPTR *
                     sort->sys_next = sort_list;
                     sort_list = sort;
                 }
+            } else {
+                sort->sys_next = NULL;
+                sort_list = sort;
             }
             ++used_sort_pris;
         }
