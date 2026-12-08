@@ -1205,11 +1205,7 @@ void MechTouchUITagButton::Process(float dt) {
         if (field_0xbc < 0.0f) {
             --tag_state;
             field_0xbc = 0.75f;
-            timer_animation.from = 0.0f;
-            timer_animation.to = 32768.0f;
-            timer_animation.elapsed = 0.0f;
-            timer_animation.duration = 0.5f;
-            timer_animation.delay = 0.0f;
+            timer_animation.Start(0.0f, 32768.0f, 0.5f);
             *timer_animation.target = 0.0f;
         }
     }
@@ -1218,8 +1214,9 @@ void MechTouchUITagButton::Process(float dt) {
         FadeOut();
     }
 
-    enabled = touch_holder->is_down;
-    touched |= !touch_holder->is_down;
+    const bool is_down = touch_holder->is_down;
+    enabled = is_down;
+    touched |= !is_down;
     size_animation.Process(dt);
     first_fade.Process(dt);
     second_fade.Process(dt);
