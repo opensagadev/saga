@@ -114,9 +114,6 @@
 #include "nu2api/nu3d/nurendercontext.h"
 #include "nu2api/nusound/nusound.h"
 
-static int icomp(const void *left, const void *right);
-static i32 sort32a(void const *left, void const *right);
-
 extern i32 LevFlag[4];
 
 extern "C" i16 id_LANDSPEEDER;
@@ -414,17 +411,5 @@ void DrawRopeCurved(nuvec_s *start, nuvec_s *points, i32 count, i32, numtl_s *) 
     }
     vertices[1].position = points[count - 1];
     NuRndrLine3d(vertices, SolidMtl3D, NULL);
-}
-
-static __used__ int icomp(const void *left, const void *right) {
-    const i32 *left_value = *static_cast<const i32 *const *>(left);
-    const i32 *right_value = *static_cast<const i32 *const *>(right);
-    return *left_value - *right_value;
-}
-
-static __used__ i32 sort32a(void const *left, void const *right) {
-    const u32 *left_value = *static_cast<const u32 *const *>(left);
-    const u32 *right_value = *static_cast<const u32 *const *>(right);
-    return (*left_value > *right_value) - (*left_value < *right_value);
 }
 
