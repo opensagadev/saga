@@ -19525,7 +19525,9 @@ extern "C" {
     }
 
 extern "C" NUMTL *NuMtlCreateEx3D(i32 count, i32 render_plane) {
+    // ORIG_BUG: `result` is never set when `count` is not positive.
     NUMTL *mtl = NULL;
+    NUMTL *result;
     for (i32 i = 0; i < count; ++i) {
         NUMTL *next = mtl;
         mtl = NULL;
@@ -19542,9 +19544,10 @@ extern "C" NUMTL *NuMtlCreateEx3D(i32 count, i32 render_plane) {
         mtl->renderplane = render_plane;
         NuDisplayListCreateMtl(mtl);
         mtl->next = next;
+        result = mtl;
     }
-    NuMtlCreatePS(mtl, 1);
-    return mtl;
+    NuMtlCreatePS(result, 1);
+    return result;
 }
 
 extern "C" NUMTL *NuMtlCreateBuff(i32, VARIPTR *buffer) {
