@@ -4412,7 +4412,10 @@ struct GIZMOBLOWUP_s {
                         struct {
                             u8 output_blown_up : 1;
                             u8 output_punched : 1;
-                            u8 output_reserved : 6;
+                            u8 output_hit_bits_2_3 : 2;
+                            u8 output_touched_special : 1; // proximity hit by a special character
+                            u8 output_touched : 1;         // proximity hit by any other player
+                            u8 output_hit_bits_6_7 : 2;
                         };
                     };
                     union {
@@ -4451,7 +4454,16 @@ struct GIZMOBLOWUP_s {
             };
         };
     };
-    u32 draw_flags; // 0xa0, GIZMOBLOWUP_DRAW_FLAGS
+    union {
+        u32 draw_flags; // 0xa0, GIZMOBLOWUP_DRAW_FLAGS
+        struct {
+            u32 draw_flags_low : 19;
+            u32 special_hit_only : 1;   // 0x80000: only vehicle/special attackers can hit it
+            u32 draw_flag_20 : 1;
+            u32 custom_hit_filter : 1;  // 0x200000: BlowupExFunc decides some hit types
+            u32 draw_flags_high : 10;
+        };
+    };
     u32 secondary_flags;     // 0xa4
     u32 field_0xa8;          // 0xa8
     GIZMOBLOWUPTYPE_s *type; // 0xac, shared type/animation data
@@ -4805,6 +4817,12 @@ struct GIZTURRET_s {
             u8 behavior_flags_low;
             u8 animation_flags; // 0x109
             u16 behavior_flags_high;
+        };
+        struct {
+            u16 : 16;
+            u8 : 2;
+            u8 repeat_completion_pickups : 1; // 0x40000: award completion studs on every destruction
+            u8 : 5;
         };
     };
     u16 completion_score;
@@ -5447,7 +5465,12 @@ struct PODSPRINT_s {
     u8 ai_state; // 0x8e
     u8 ai_index; // 0x8f signed; index into PODSPRINT_AISPLINE_s::vals
     char pad_0x90[0x92 - 0x90];
-    u8 flags; // 0x92
+    u8 halfway_passed : 1;  // 0x92 bit 0: crossed the halfway line this lap
+    u8 flag_0x92_1 : 1;
+    u8 out_of_time : 1;     // bit 2: Sebulba reached the end of his spline first
+    u8 race_won : 1;        // bit 3: third lap completed
+    u8 reset_requested : 1; // bit 4: level reset already requested
+    u8 : 3;
     char pad_0x93[0x94 - 0x93];
 };
 

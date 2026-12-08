@@ -1796,17 +1796,19 @@ void PodSprintA_Reset(WORLDINFO_s *world) {
     ps->field_0x78 = 0;
     pod_old_pos[0].x = pod_old_pos[0].y = pod_old_pos[0].z = -1.0f;
     pod_old_pos[1].x = pod_old_pos[1].y = pod_old_pos[1].z = -1.0f;
-    ps->flags &= 0xef;
+    ps->reset_requested = 0;
     ps->field_0x88 = 0;
-    if ((ps->flags & 0xc) == 0 && !(netclient != 0 && podsprint_netpacket->ai_state > 2)) {
-        ps->ai_index = 0;
+    if (!ps->out_of_time && !ps->race_won && !(netclient != 0 && podsprint_netpacket->ai_state > 2)) {
         ps->ai_state = 1;
-        ps->flags &= 0xfe;
+        ps->ai_index = 0;
+        ps->halfway_passed = 0;
         ps->speed = 3.0f;
         podstartracealpha = 0.0f;
     } else {
         ps->ai_state = 3;
-        ps->flags &= 0xf2;
+        ps->halfway_passed = 0;
+        ps->out_of_time = 0;
+        ps->race_won = 0;
         ps->ai_index = 4;
         VehicleAreaRememberSpeed = 1.0f;
         GameObject_s *p = player;
@@ -1838,7 +1840,7 @@ static void PodSprintA_CheckLaps(WORLDINFO_s *world) {
     PODSPRINT_s *ps = &podsprint;
     if (ps->finish_line != NULL && ps->halfway != NULL) {
         ps->field_0x88 += FRAMETIME;
-        if (ps->flags & 1) {
+        if (ps->halfway_passed) {
             NUVEC *line = ps->finish_line->pts;
             if ((Player[0] != NULL && pod_old_pos[0].x != -1.0f && pod_old_pos[0].y != -1.0f &&
                  pod_old_pos[0].z != -1.0f &&
@@ -1848,10 +1850,10 @@ static void PodSprintA_CheckLaps(WORLDINFO_s *world) {
                  XZLinesIntersect(&line[0], &line[1], &Player[1]->apiobj.position, &pod_old_pos[1], NULL, NULL))) {
                 ps->ai_index++;
                 ps->ai_state++;
-                ps->flags &= ~1u;
+                ps->halfway_passed = 0;
                 ps->field_0x88 = 0.0f;
                 if (ps->ai_state == 3) {
-                    ps->flags |= 8u;
+                    ps->race_won = 1;
                     StoreLevelProgress(world);
                     ResetLevel(world, "ep1_podsprint_sebulba", 1);
                 } else if ((i8)ps->ai_state > 3) {
@@ -1867,7 +1869,7 @@ static void PodSprintA_CheckLaps(WORLDINFO_s *world) {
                  XZLinesIntersect(&line[0], &line[1], &Player[0]->apiobj.position, &pod_old_pos[0], NULL, NULL)) ||
                 (Player[1] != NULL &&
                  XZLinesIntersect(&line[0], &line[1], &Player[1]->apiobj.position, &pod_old_pos[1], NULL, NULL))) {
-                ps->flags |= 1u;
+                ps->halfway_passed = 1;
                 ps->ai_index++;
             }
         }
@@ -1885,9 +1887,9 @@ static i32 PodSprintA_Finished(WORLDINFO_s *world) {
     PODSPRINT_s *ps = &podsprint;
     if (CutScene_PlayingOrRequested(NULL) == 1)
         return 1;
-    if ((ps->flags & 0xc) != 0) {
-        if (!(ps->flags & 0x10)) {
-            ps->flags |= 0x10;
+    if (ps->out_of_time || ps->race_won) {
+        if (!ps->reset_requested) {
+            ps->reset_requested = 1;
             ResetLevel(world, NULL, 1);
         }
         return 1;
@@ -2169,12 +2171,12 @@ i32 Action_NewSebulba(AISYS_s *, AISCRIPTPROCESS_s *, AIPACKET_s *packet, char *
         object->run_speed_override = 0.0f;
     else
         NewSebulba_SeekSpeed(object, ps);
-    if (object->movement_spline_finished != 0 && (ps->flags & 4) == 0) {
+    if (object->movement_spline_finished != 0 && !ps->out_of_time) {
         if (Player[0] != NULL && Player[0]->apiobj.player_controlled)
             LoseCoins(Player[0], 1);
         if (Player[1] != NULL && Player[1]->apiobj.player_controlled)
             LoseCoins(Player[1], 1);
-        ps->flags |= 4;
+        ps->out_of_time = 1;
         ResetLevel(WORLD, "Ep1_Podsprint_OutOfTime", 1);
         ++*(i16 *)&ps->pad_0x8c[0];
     }

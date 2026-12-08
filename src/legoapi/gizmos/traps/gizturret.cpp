@@ -1215,7 +1215,7 @@ i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *, i32 player_index
         GameAudio_PlaySfxById(turret->field_0x138, &centre, 0, 0);
     }
     if (turret->completion_score != 0 &&
-        ((turret->runtime_flags & 4) == 0 || (turret->behavior_flags & 0x40000) != 0)) {
+        ((turret->runtime_flags & 4) == 0 || turret->repeat_completion_pickups)) {
         NUVEC position, direction;
         NuVecAdd(&position, &centre, &turret->field_0x114);
         NuVecRotateX(&direction, &v010, static_cast<u16>(turret->field_0x110));

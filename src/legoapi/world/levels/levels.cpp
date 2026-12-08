@@ -1894,9 +1894,9 @@ void NewArea() {
     }
     HIGHJUMPHEIGHT = (LSW1 != 0 || Arcade != 0) ? 1.14f : 0.75f;
     ClearAreaProgress(Area, 0);
-    if (WORLD->level_progress != NULL && (WORLD->level_progress->flags & 1) == 0) {
-        WORLD->level_progress->flags |= 1;
+    if (WORLD->level_progress != NULL && !WORLD->level_progress->data_saved) {
         WORLD->level_progress->data = WORLD->progress_data;
+        WORLD->level_progress->data_saved = 1;
     }
     SuperCounters_Reset(Area);
     AreaGlobals.values.field_0x10 = 0;
@@ -2582,8 +2582,8 @@ void StoreLevelProgressFn(WORLDINFO_s *world, LEVEL_PROGRESS_s *progress, i32 ar
     if (progress != NULL) {
         if (world->level_progress != progress)
             memmove(progress->disabled_effect_names, world->level_progress->disabled_effect_names, 0xc0);
-        reinterpret_cast<u8 *>(&progress->flags)[0] =
-            (reinterpret_cast<u8 *>(&progress->flags)[0] & ~4) | ((world->progress_flag_5174 & 1) << 2) | 2;
+        progress->stored_flag_5174 = world->progress_flag_5174;
+        progress->stored = 1;
     }
 }
 

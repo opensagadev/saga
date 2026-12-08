@@ -711,17 +711,11 @@ void EmperorFightA_Update(WORLDINFO_s *world) {
     EmperorFightAPacket *packet = emperorfighta_netpacket;
     if (!client) {
         packet->player_floor_mask = 0;
-        {
-            GameObject_s *player = Player[0];
+        for (i32 i = 0; i < 2; ++i) {
+            GameObject_s *player = Player[i];
             if (player != NULL && !player->apiobj.field_0x287 && player->field_0x101c <= 0.0f && LevArea[0] != NULL &&
                 (player->apiobj.ai_area_mask & EmperorFloorAreaMask(world)))
-                packet->player_floor_mask |= 1 << 0;
-        }
-        {
-            GameObject_s *player = Player[1];
-            if (player != NULL && !player->apiobj.field_0x287 && player->field_0x101c <= 0.0f && LevArea[0] != NULL &&
-                (player->apiobj.ai_area_mask & EmperorFloorAreaMask(world)))
-                packet->player_floor_mask |= 1 << 1;
+                packet->player_floor_mask |= 1 << i;
         }
         f32 state = LevAIMessage[1]->value;
         if (state == 1.0f) {

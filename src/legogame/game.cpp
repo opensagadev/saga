@@ -1972,14 +1972,14 @@ void InitGameAfterConfig(void) {
                     level->area_level_index = area_level;
                     level->area_index = area_index;
                 }
-                if (level->area_index != 0xff) {
+                if (level->area_index != -1) {
                     AREADATA *level_area = &ADataList[static_cast<i8>(level->area_index)];
                     level->episode_index = level_area->episode_index;
                     if ((level_area->flags & 1) != 0) {
                         level->camera_judder_distance = 0x32;
                         level->unknown_0da = 0x14;
                     }
-                    if (level->episode_index != 0xff && (level_area->flags & 0x106) == 0 &&
+                    if (level->episode_index != -1 && (level_area->flags & 0x106) == 0 &&
                         (level->flags & (LEVEL_STATUS | LEVEL_OUTRO | LEVEL_MIDTRO | LEVEL_INTRO)) == 0)
                         level->flags |= 0x2000;
                     found = true;
@@ -2755,7 +2755,7 @@ void CheckResetBits() {
     Cheats_Reset();
     if (WORLD->level_progress != NULL) {
         ResetScene(WORLD->current_gscn, reinterpret_cast<SCENEPROGRESS_s *>(WORLD->level_progress));
-        WORLD->level_progress->flags_low |= 1;
+        WORLD->level_progress->data_saved = 1;
     }
 
     GizmoBlowupVisibilityOverrides(WORLD);
@@ -2970,7 +2970,7 @@ void CheckResetBits() {
     TempOptions.music_volume = Game.options_save.music_volume;
     TempOptions.master_volume = Game.options_save.master_volume;
 
-    if (WORLD->level_progress != NULL && (WORLD->level_progress->flags & 2) == 0) {
+    if (WORLD->level_progress != NULL && !WORLD->level_progress->stored) {
         nugspline_s *spline = reinterpret_cast<nugspline_s *>(WORLD->portal_places[1]);
         if (spline != NULL && gone_through_door_to_new_mode == 0 && gone_through_door_to_new_level == 0 &&
             come_from_an_editor == 0) {
@@ -3003,8 +3003,8 @@ void CheckResetBits() {
     LookAtBoth = 0;
     oneAtOnce_SetNumAttackers(1);
     if (WORLD->level_progress != NULL) {
-        if ((WORLD->level_progress->flags_low & 2) != 0)
-            WORLD->progress_flag_5174 = (WORLD->level_progress->flags_low & 4) != 0;
+        if (WORLD->level_progress->stored)
+            WORLD->progress_flag_5174 = WORLD->level_progress->stored_flag_5174;
         ResetGizFlow(WORLD->giz_flow, &WORLD->level_progress->giz_flow_progress);
     } else {
         ResetGizFlow(WORLD->giz_flow, NULL);

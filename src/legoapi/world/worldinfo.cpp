@@ -273,9 +273,9 @@ void WorldInfo_Init(WORLDINFO *world) {
 
     // Level progress copy
     LEVEL_PROGRESS_s *progress = (LEVEL_PROGRESS_s *)world->level_progress;
-    if (NOSOUND == 0 && progress != NULL && (progress->flags_low & 1) == 0) {
-        progress->flags_low |= 1;
+    if (NOSOUND == 0 && progress != NULL && !progress->data_saved) {
         progress->data = world->progress_data;
+        progress->data_saved = 1;
     }
 
     Doors_Init(world);
