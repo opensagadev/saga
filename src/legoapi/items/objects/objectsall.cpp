@@ -3097,14 +3097,13 @@ i32 edpartLookupObjectInScene(char *name, nugscn_s *scene) {
     if (scene != NULL) {
         nuhspecial_s special;
         const i32 count = NuGScnNumSpecials(scene);
-        i32 i;
-        for (i = 0; i < count; ++i) {
+        for (i32 i = 0; i < count; ++i) {
             NuGScnGetSpecial(&special, scene, i);
-            if (NuSpecialExistsFn(&special) && NuStrNCmp(name, NuSpecialGetName(&special), 16) == 0)
-                break;
+            if (NuSpecialExistsFn(&special)) {
+                if (NuStrNCmp(name, NuSpecialGetName(&special), 16) == 0)
+                    return i;
+            }
         }
-        if (i < count)
-            return i;
     }
     return -1;
 }

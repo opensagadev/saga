@@ -161,23 +161,22 @@ void TrafficAnimSys_Configure(WORLDINFO_s *world, char *config) {
 
     i32 parsing_traffic = 0;
     while (NuFParGetLine(parser) != 0) {
-        if (NuFParGetWord(parser) == 0) {
-            continue;
-        }
-        if (parsing_traffic == 0) {
-            if (NuStrICmp(parser->word_buf, "traffic_start") == 0) {
-                parsing_traffic = 1;
-                memset(&reference_trafficanim, 0, sizeof(reference_trafficanim));
-                reference_trafficanim.frame_interval = 15.0f;
-                reference_trafficanim.random_interval = 5.0f;
-                reference_trafficanim.tfactor = 1.0f;
-            }
-        } else {
-            if (NuStrICmp(parser->word_buf, "traffic_end") == 0) {
-                parsing_traffic = 0;
+        if (NuFParGetWord(parser) != 0) {
+            if (parsing_traffic != 0) {
+                if (NuStrICmp(parser->word_buf, "traffic_end") == 0) {
+                    parsing_traffic = 0;
+                } else {
+                    NuFParInterpretWord(parser);
+                    parsing_traffic = 1;
+                }
             } else {
-                NuFParInterpretWord(parser);
-                parsing_traffic = 1;
+                if (NuStrICmp(parser->word_buf, "traffic_start") == 0) {
+                    parsing_traffic = 1;
+                    memset(&reference_trafficanim, 0, sizeof(reference_trafficanim));
+                    reference_trafficanim.frame_interval = 15.0f;
+                    reference_trafficanim.random_interval = 5.0f;
+                    reference_trafficanim.tfactor = 1.0f;
+                }
             }
         }
     }
@@ -190,23 +189,25 @@ void TrafficAnimSys_Configure(WORLDINFO_s *world, char *config) {
         world->unknown_0108 = old_buffer_end;
         world->trafficanim_sys = NULL;
     } else {
-        for (i32 animation_index = 0; animation_index < parse_trafficanimsys->animation_count; ++animation_index) {
-            TRAFFICANIM_s *animation = &parse_trafficanimsys->animations[animation_index];
+        TRAFFICANIM_s *animation = parse_trafficanimsys->animations;
+        for (i32 animation_index = 0; animation_index < parse_trafficanimsys->animation_count;
+             ++animation_index, ++animation) {
             if (animation->animation == NULL) {
                 continue;
             }
             animation->end_frame = NuAnimEndFrameOld(animation->animation);
             animation->room_frame_interval = (animation->end_frame - 1.0f) * (1.0f / 256.0f);
-            auto animation_y_offset = animation->y_offset;
             for (i32 frame_index = 0; frame_index < 256; ++frame_index) {
                 NUMTX matrix;
                 EvalAnim(&animation->special, frame_index * animation->room_frame_interval + 1.0f, &matrix, 1);
-                matrix.m31 += animation_y_offset;
+                matrix.m31 += animation->y_offset;
                 animation->rooms[frame_index] = 0xff;
                 i16 room =
                     static_cast<i16>(NuPortalWhichRoom(world->current_gscn, reinterpret_cast<NUVEC *>(&matrix.m30)));
-                if (room >= 0 && room <= 63) {
-                    animation->rooms[frame_index] = static_cast<u8>(room);
+                if (room <= 63) {
+                    if (room >= 0) {
+                        animation->rooms[frame_index] = static_cast<u8>(room);
+                    }
                 }
             }
         }
