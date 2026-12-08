@@ -5,17 +5,14 @@
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nuvec4.h"
 #include "nu2api/numath/nuvec.h"
-#include "nu2api/numath/nuvu0.h"
 
 struct nuframebuffer_s;
 struct nugscn_s;
 struct nushaderprogram_s;
 struct VuVec;
-// VU0 matrix operand: the empty quadword array gives locals 16-byte alignment.
 struct VuMtx {
-    NUQWORD rows[0];
     NUMTX matrix;
-};
+} QUADWORD_ALIGNED;
 struct nucamera_s;
 struct nuvec_s;
 struct numtx_s;
