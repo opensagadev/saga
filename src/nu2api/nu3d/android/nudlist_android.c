@@ -452,8 +452,6 @@ extern "C" void NuDisplayListSetItemTable(i32 which) {
         case 1:
             CurrentItemTable = __ShadowItemTable;
             break;
-        default:
-            break;
     }
 }
 
