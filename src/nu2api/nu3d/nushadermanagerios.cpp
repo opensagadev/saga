@@ -222,14 +222,18 @@ bool LookupPreloadedShaderObject(u32 key, u32 **shader, LoadedUniqueShaderRecord
 bool ShaderManagerOpenGL::createShader(const ::ShaderObjectKey &key, NuShaderObject *outObject, i32 param) {
     using namespace nu2api;
 
+    i32 vertexSize;
+    i32 pixelSize;
+    char *vertexSource;
+    char *pixelSource;
+    GLuint *vertexSlot = nullptr;
+    GLuint *pixelSlot = nullptr;
     u32 vertexKey = key.key;
     u32 pixelKey = key.key;
 
     LookupHash(vertexKey, &vertexKey, g_vertexShaderRedirects, 0x318);
     LookupHash(pixelKey, &pixelKey, g_pixelShaderRedirects, 0x25a);
 
-    GLuint *vertexSlot = nullptr;
-    GLuint *pixelSlot = nullptr;
     LookupPreloadedShaderObject(vertexKey, &vertexSlot, g_loadedUniqueVertexShaders, 0x170);
     LookupPreloadedShaderObject(pixelKey, &pixelSlot, g_loadedUniquePixelShaders, 0x22e);
 
@@ -241,8 +245,6 @@ bool ShaderManagerOpenGL::createShader(const ::ShaderObjectKey &key, NuShaderObj
     if (*vertexSlot == 0) {
         NuThreadCriticalSectionBegin(file_criticalsection);
         NuThreadCriticalSectionBegin(g_shaderBufferCriticalSection);
-        char *vertexSource;
-        i32 vertexSize;
         const bool loaded = LoadShaderSource(&vertexSource, &vertexSize, vertexKey, false);
         const bool compiled =
             loaded && NuShaderObjectGenerateGLSLShader(vertexSlot, GL_VERTEX_SHADER, vertexSource, vertexSize);
@@ -256,8 +258,6 @@ bool ShaderManagerOpenGL::createShader(const ::ShaderObjectKey &key, NuShaderObj
     if (*pixelSlot == 0) {
         NuThreadCriticalSectionBegin(file_criticalsection);
         NuThreadCriticalSectionBegin(g_shaderBufferCriticalSection);
-        char *pixelSource;
-        i32 pixelSize;
         const bool loaded = LoadShaderSource(&pixelSource, &pixelSize, pixelKey, true);
         const bool compiled =
             loaded && NuShaderObjectGenerateGLSLShader(pixelSlot, GL_FRAGMENT_SHADER, pixelSource, pixelSize);
