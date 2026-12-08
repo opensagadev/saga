@@ -469,7 +469,7 @@ namespace {
         for (i32 i = 0; i < instance_count; ++i) {
             visible += (PortalVisiFlags[i >> 3] >> (i & 7)) & 1;
         }
-        LOG_INFO("portal visibility %s: rooms=%d portals=%u camera-room=%d frusta=%d clips=%d visible=%d "
+        LOG_INFO("portal visibility %s: rooms=%d portals=%d camera-room=%d frusta=%d clips=%d visible=%d "
                  "data=%p spheres=%p boxes=%p visibility-tag=0x%x bits=%p display=%p",
                  stage, scene->num_rooms, scene->max_portals, scene->camera_room, scene->num_portal_frusta,
                  instance_count, visible, reinterpret_cast<void *>(scene->portal_instance_count), scene->portal_spheres,

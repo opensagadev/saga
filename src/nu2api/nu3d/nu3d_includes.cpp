@@ -14553,8 +14553,9 @@ i32 NuCameraClipHGobj(nugscn_s *scene, numtx_s *world_matrix, numtx_s *root_matr
     return NuCameraClipTestExtents(&min.vec, &max.vec, &translated_world.mtx, 0.0f, 0);
 }
 
-void NuGScnMtlLayerMask(nugscn_s *scene, unsigned char mask) {
+unsigned char NuGScnMtlLayerMask(nugscn_s *scene, unsigned char mask) {
     scene->display_list->material_layer_mask = mask;
+    return mask;
 }
 
 extern "C" {
@@ -18450,11 +18451,11 @@ extern "C" i32 NuDisplayListAddRenderScene(void) {
             nudisplaylistitem_s *area = reinterpret_cast<nudisplaylistitem_s *>(new_sp + 1);
             buf->addr = reinterpret_cast<usize>(new_sp + 1);
 
+            new_sp->sort_pri = sp->sort_pri;
+            new_sp->items = area;
             new_sp->display_scene = sc;
             new_sp->nmtls = sp->nmtls;
             new_sp->mtl_first = sp->mtl_first;
-            new_sp->sort_pri = sp->sort_pri;
-            new_sp->items = area;
 
             i32 slot = 0;
             for (i32 m = 0; m < sp->nmtls; ++m) {
@@ -18486,16 +18487,16 @@ extern "C" i32 NuDisplayListAddRenderScene(void) {
     }
 
     mgr->front_render_scenes[mgr->nrender_scenes] = BUFFER_ALLOC_T(buf, nudisplaylistrenderscene_s);
-    nudisplaylistrenderscene_s *rs = mgr->front_render_scenes[mgr->nrender_scenes];
-    rs->nsort_pris = count;
-    rs->sort_pris = pris;
+    mgr->front_render_scenes[mgr->nrender_scenes]->nsort_pris = count;
+    mgr->front_render_scenes[mgr->nrender_scenes]->sort_pris = pris;
 
     if (mgr->dlist_2d.mtl_last != mgr->dlist_2d.first) {
         NuDisplayListSetItem(mgr->dlist_2d.mtl_last, kItemType_Terminator, kItemId_Ret, nullptr);
-        rs->render_2d_first = *mgr->dlist_2d.first;
+        mgr->front_render_scenes[mgr->nrender_scenes]->render_2d_first = *mgr->dlist_2d.first;
         NuDisplayListReset(&mgr->dlist_2d);
     } else {
-        NuDisplayListSetItem(&rs->render_2d_first, kItemType_Terminator, kItemId_Ret, nullptr);
+        NuDisplayListSetItem(&mgr->front_render_scenes[mgr->nrender_scenes]->render_2d_first, kItemType_Terminator,
+                             kItemId_Ret, nullptr);
     }
 
     return mgr->nrender_scenes++;
