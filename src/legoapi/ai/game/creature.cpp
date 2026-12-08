@@ -2788,7 +2788,7 @@ void MovePlayerSpline(GameObject_s *object) {
     api.field_0x276 = api.facing_angle;
     api.pitch_angle = SeekRot(api.pitch_angle, -pitch, spline_seek_ang);
 
-    if (WORLD->current_level != PODSPRINTA_LDATA || distance > 0.0f) {
+    if (WORLD->current_level != PODSPRINTA_LDATA || speed > 0.0f) {
         object->movement_spline_lateral_speed = SeekValF(object->movement_spline_lateral_speed,
                                                          -object->movement_spline_offset.x, spline_xoffset_speed_seek);
     }

@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.381325,
+    "fuzzy_match_percent": 88.388054,
     "total_code": "4722419",
-    "matched_code": "1174963",
-    "matched_code_percent": 24.880533,
+    "matched_code": "1177092",
+    "matched_code_percent": 24.925615,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9156,
-    "matched_functions_percent": 68.028824,
+    "matched_functions": 9159,
+    "matched_functions_percent": 68.05112,
     "total_units": 1
   },
   "text": {
@@ -39092,7 +39092,7 @@
           "address": 4061056,
           "offset": 3171088,
           "size": 1873,
-          "match_percent": 94.7718
+          "match_percent": 99.98718
         },
         {
           "name": "AIScriptNameFromIx",
@@ -42367,7 +42367,7 @@
           "address": 1053472,
           "offset": 163504,
           "size": 1752,
-          "match_percent": 97.23757
+          "match_percent": 99.98619
         },
         {
           "name": "_Z10MovePlayerP12GameObject_s",
@@ -49562,7 +49562,7 @@
           "address": 4846656,
           "offset": 3956688,
           "size": 1487,
-          "match_percent": 90.85333
+          "match_percent": 92.54933
         },
         {
           "name": "_Z15CutScenes_StartP11WORLDINFO_s",
@@ -49570,7 +49570,7 @@
           "address": 4848144,
           "offset": 3958176,
           "size": 266,
-          "match_percent": 95.111115
+          "match_percent": 100.0
         }
       ]
     },
@@ -57245,7 +57245,7 @@
           "address": 4992528,
           "offset": 4102560,
           "size": 975,
-          "match_percent": 97.42105
+          "match_percent": 100.0
         },
         {
           "name": "_ZL31GizTurrets_AllocateProgressDataP9variptr_uS0_",
@@ -59332,7 +59332,7 @@
           "address": 4731536,
           "offset": 3841568,
           "size": 617,
-          "match_percent": 96.893616
+          "match_percent": 99.97872
         },
         {
           "name": "_Z20Bolt_HitGameObjectRCR10NetMessage",
@@ -70002,7 +70002,7 @@
           "address": 3929873,
           "offset": 3039905,
           "size": 1450,
-          "match_percent": 98.494
+          "match_percent": 99.98081
         },
         {
           "name": "ComplexSockAngles",
@@ -73753,7 +73753,7 @@
           "address": 3455712,
           "offset": 2565744,
           "size": 888,
-          "match_percent": 93.646286
+          "match_percent": 100.0
         },
         {
           "name": "DebrisSetup2",
@@ -89372,7 +89372,7 @@
           "address": 2702038,
           "offset": 1812070,
           "size": 531,
-          "match_percent": 99.64886
+          "match_percent": 99.9313
         },
         {
           "name": "_Z21DumpAttributeBindingsv",
@@ -89436,7 +89436,7 @@
           "address": 2703923,
           "offset": 1813955,
           "size": 218,
-          "match_percent": 99.25373
+          "match_percent": 99.791046
         },
         {
           "name": "_Z19NuIOSDLGeomCallbackPv",
@@ -89444,7 +89444,7 @@
           "address": 2704141,
           "offset": 1814173,
           "size": 1111,
-          "match_percent": 99.826416
+          "match_percent": 99.966034
         },
         {
           "name": "_Z22NuIOSDLSkinMtxCallbackPv",
@@ -114446,7 +114446,7 @@
           "address": 3322320,
           "offset": 2432352,
           "size": 1129,
-          "match_percent": 99.043304
+          "match_percent": 99.58662
         }
       ]
     },
