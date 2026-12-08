@@ -737,8 +737,8 @@ void MenuUpdateDebugStore(MENU_s *menu) {
 
 void MenuDrawDebugStore(MENU_s *menu) {
     menu->item_scale = 0.5f;
-    dme_b = 0;
     menu->centre_offset = static_cast<f32>(menu->last_row - menu->first_row) * MENUDY * 0.5f * 0.5f;
+    dme_b = 0;
     menu->draw_y = -menu->centre_offset;
 
     STORE_PRODUCT_s product;
@@ -752,12 +752,12 @@ void MenuDrawDebugStore(MENU_s *menu) {
             total += product.price;
         }
         if (!(Store_IsPackUnlocked(index))) {
-            dme_g = 31;
             dme_r = 255;
+            dme_g = 31;
         } else {
             unlocked_total += product.price;
-            dme_g = 255;
             dme_r = 31;
+            dme_g = 255;
         }
         dme_rgb = 1;
         sprintf(line, "%s ~0%.2f~~", StorePack[index].name, static_cast<double>(product.price));
@@ -765,10 +765,11 @@ void MenuDrawDebugStore(MENU_s *menu) {
         GameDrawMenuEntry(menu, line);
     }
 
-    dme_r = 191;
     dme_g = 255;
+    dme_r = 191;
     dme_b = 0;
     dme_rgb = 1;
+    dme_sy = menu->item_scale;
     GameDrawMenuEntry(menu, const_cast<char *>("Un-buy All"));
     sprintf(line, "%.2f/%.2f", static_cast<double>(unlocked_total), static_cast<double>(total));
     const f32 scale = menu->item_scale * MENUTEXTSCALE;
