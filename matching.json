@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.32099,
+    "fuzzy_match_percent": 88.32305,
     "total_code": "4722419",
-    "matched_code": "1165722",
-    "matched_code_percent": 24.684849,
+    "matched_code": "1165770",
+    "matched_code_percent": 24.685865,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9119,
-    "matched_functions_percent": 67.753914,
+    "matched_functions": 9120,
+    "matched_functions_percent": 67.76135,
     "total_units": 1
   },
   "text": {
@@ -46778,7 +46778,7 @@
           "address": 1346944,
           "offset": 456976,
           "size": 295,
-          "match_percent": 73.60811
+          "match_percent": 79.824326
         },
         {
           "name": "_ZL14MoveAnim_CheckP12GameObject_s",
@@ -55270,7 +55270,7 @@
           "address": 1901056,
           "offset": 1011088,
           "size": 48,
-          "match_percent": 52.857143
+          "match_percent": 100.0
         },
         {
           "name": "_ZL11Levers_DrawPvS_f",
@@ -57373,7 +57373,7 @@
           "address": 5003792,
           "offset": 4113824,
           "size": 1146,
-          "match_percent": 65.405304
+          "match_percent": 67.21212
         },
         {
           "name": "_ZL22GizTurrets_BoltHitPlatPvS_P6BOLT_sPh",
@@ -68927,7 +68927,7 @@
           "address": 1969680,
           "offset": 1079712,
           "size": 897,
-          "match_percent": 95.86631
+          "match_percent": 99.82888
         },
         {
           "name": "_ZL27SecurityDoors_StoreProgressPvS_S_",
