@@ -369,14 +369,17 @@ static void SecurityDoors_Reset(void *world_data, void *, void *progress_data) {
                 door->opening = 1.0f;
                 door->state = 2;
 
-                translation.x = 0.2667f;
+                translation.x = 0.0f;
+                translation.y = 0.0f;
+                translation.z = 0.0f;
                 NuMtxSetRotationY(&door->leaf_matrix[0], -0x4000);
+                translation.x = 0.2667f;
                 NuMtxTranslate(&door->leaf_matrix[0], &translation);
                 NuMtxRotateY(&door->leaf_matrix[0], door->yaw);
                 NuMtxTranslate(&door->leaf_matrix[0], &door->position);
 
-                translation.x = -0.2667f;
                 NuMtxSetRotationY(&door->leaf_matrix[1], 0x4000);
+                translation.x = -0.2667f;
                 NuMtxTranslate(&door->leaf_matrix[1], &translation);
                 NuMtxRotateY(&door->leaf_matrix[1], door->yaw);
                 NuMtxTranslate(&door->leaf_matrix[1], &door->position);
