@@ -3605,7 +3605,7 @@ extern "C" void edrtlCalculateBurnout(burnset_s *set, f32 *threshold, f32 *inten
 
 extern "C" void edrtlCalculateBurnoutEx(burnset_s *set, NuBloomParameters *parameters, NUVEC *camera_position,
                                         f32 frame_time) {
-    memcpy(parameters, &set->parameters, sizeof(*parameters));
+    *reinterpret_cast<burn_parameters_s *>(parameters) = set->parameters;
     edrtlCalculateBurnout(set, &parameters->threshold, &parameters->intensity, &parameters->blur_iterations,
                           camera_position, frame_time);
 }
