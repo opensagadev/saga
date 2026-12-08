@@ -245,16 +245,15 @@ void FinishWeirdoNames(i32 which) {
             Game.customizer[0].name[length] = ' ';
         }
         Game.customizer[0].name[15] = '\0';
-        if (which == 0) {
-            return;
+    }
+    if (which != 0) {
+        NuStrUpr(Game.customizer[1].name, Game.customizer[1].name);
+        i32 length = NuStrLen(Game.customizer[1].name);
+        for (; length <= 14; length++) {
+            Game.customizer[1].name[length] = ' ';
         }
+        Game.customizer[1].name[15] = '\0';
     }
-    NuStrUpr(Game.customizer[1].name, Game.customizer[1].name);
-    i32 length = NuStrLen(Game.customizer[1].name);
-    for (; length <= 14; length++) {
-        Game.customizer[1].name[length] = ' ';
-    }
-    Game.customizer[1].name[15] = '\0';
 }
 
 void Customiser_PieceConfig(CUSTOMPIECE *piece, nufpar_s *parser) {
