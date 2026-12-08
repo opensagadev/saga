@@ -10,6 +10,7 @@
 #include "nu2api/nu3d/nuspecial.h"
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nufile/nufpar.h"
+#include "nu2api/numath/nuvu0.h"
 
 #include <string.h>
 #include "decomp.h"
@@ -735,7 +736,7 @@ void Grabber_Draw(WORLDINFO_s *world) {
         return;
     NUMTX matrix;
     memcpy(&matrix, NuSpecialGetDrawMtx(&g->special), sizeof(matrix));
-    NUMTX reflection;
+    NUMTXVU0 reflection;
     if (world->current_level == BLOCKADERUNNERC_LDATA) {
         f32 distance = NuVecXZDist(&GameCam->pos, (NUVEC *)&matrix.m30, NULL);
         if (distance < 2.0f) {
@@ -755,21 +756,22 @@ void Grabber_Draw(WORLDINFO_s *world) {
             if (NuSpecialExistsFn(&g->shadow_special)) {
                 // Inline NuMtxSetRotationZ by the x angle, then NuMtxRotateX by the z angle.
                 const NUANG x_angle = g->shadow_x_angle;
-                reflection.m00 = reflection.m11 = NU_COS_LUT(x_angle);
-                reflection.m01 = NU_SIN_LUT(x_angle);
-                reflection.m22 = 1.0f;
-                reflection.m02 = reflection.m12 = reflection.m03 = reflection.m23 = reflection.m20 = reflection.m21 =
-                    reflection.m13 = reflection.m30 = reflection.m31 = reflection.m32 = 0.0f;
-                reflection.m10 = -reflection.m01;
-                reflection.m33 = 1.0f;
-                NuMtxRotateXInline(&reflection, g->shadow_z_angle);
-                NuMtxTranslate(&reflection, &position);
-                NuSpecialDrawAt(&g->shadow_special, &reflection);
+                reflection.mtx.m00 = reflection.mtx.m11 = NU_COS_LUT(x_angle);
+                reflection.mtx.m01 = NU_SIN_LUT(x_angle);
+                reflection.mtx.m22 = 1.0f;
+                reflection.mtx.m02 = reflection.mtx.m12 = reflection.mtx.m30 = reflection.mtx.m23 = reflection.mtx.m20 =
+                    reflection.mtx.m21 = reflection.mtx.m13 = reflection.mtx.m03 = reflection.mtx.m31 =
+                        reflection.mtx.m32 = 0.0f;
+                reflection.mtx.m10 = -reflection.mtx.m01;
+                reflection.mtx.m33 = 1.0f;
+                NuMtxRotateXInline(&reflection.mtx, g->shadow_z_angle);
+                NuMtxTranslate(&reflection.mtx, &position);
+                NuSpecialDrawAt(&g->shadow_special, &reflection.mtx);
             } else
                 NuRndrAddShadow(&position, g->radius, 128, g->shadow_z_angle, 0, g->shadow_x_angle);
         }
         if (g->floor_height != 2000000.0f)
-            MatrixReflectionVU0_AXISY(&matrix, g->floor_height, WORLD->current_level->unknown_0cc, &reflection);
+            MatrixReflectionVU0_AXISY(&matrix, g->floor_height, WORLD->current_level->unknown_0cc, &reflection.mtx);
     }
     if (g->character_model) {
         g->grab_matrix_valid = 0;
@@ -783,7 +785,7 @@ void Grabber_Draw(WORLDINFO_s *world) {
         }
         NUMTX joints[256];
         if (APIDrawCharacterModel(g->character_model, &CDataList[g->character_model->model_id], &g->animation, &matrix,
-                                  NULL, ((u8)Reflections_On && g->floor_height != 2000000.0f) ? &reflection : NULL,
+                                  NULL, ((u8)Reflections_On && g->floor_height != 2000000.0f) ? &reflection.mtx : NULL,
                                   NULL, &g->grab_matrix, NULL, 0xffff, NULL, 0, Paused, FRAMETIME, joints, 0,
                                   WORLD->debris_sys))
             g->grab_matrix_valid = 1;
@@ -791,15 +793,15 @@ void Grabber_Draw(WORLDINFO_s *world) {
             ResetShadowMapRendering();
         g->character_model->hierarchy->suppress_shadow_surface_points = 0;
     } else if ((u8)Reflections_On && g->floor_height != 2000000.0f)
-        NuSpecialDrawAt(&g->special, &reflection);
+        NuSpecialDrawAt(&g->special, &reflection.mtx);
     if (g->carried_blowup && grab_position) {
         matrix = g->carried_matrix;
         *(NUVEC *)&matrix.m30 = *grab_position;
         matrix.m31 += g->carried_height_offset;
         NuSpecialDrawAt(&g->carried_blowup->type->special, &matrix);
         if ((u8)Reflections_On && g->floor_height != 2000000.0f &&
-            MatrixReflection(&matrix, 2, g->floor_height, WORLD->current_level->unknown_0cc, &reflection))
-            NuSpecialDrawAt(&g->carried_blowup->type->special, &reflection);
+            MatrixReflection(&matrix, 2, g->floor_height, WORLD->current_level->unknown_0cc, &reflection.mtx))
+            NuSpecialDrawAt(&g->carried_blowup->type->special, &reflection.mtx);
     }
 }
 
