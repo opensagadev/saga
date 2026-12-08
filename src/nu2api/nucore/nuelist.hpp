@@ -190,9 +190,7 @@ template <typename T, usize Offset> class NuEListOffset {
 
     ~NuEListOffset() {
         while (length != 0) {
-            T *entry = Front();
-            Remove(entry);
-            delete entry;
+            delete PopFront();
         }
     }
 
@@ -225,24 +223,22 @@ template <typename T, usize Offset> class NuEListOffset {
         T *entry = Front();
         Links *entry_links = GetLinks(entry);
         T *next = entry_links->next;
+        T *previous = entry_links->prev;
         if (next != nullptr) {
-            T *previous = entry_links->prev;
-            Link *next_links = LinkOf(next);
+            // Address arithmetic, so the converted pointer is still checked below.
+            Links *next_links = reinterpret_cast<Links *>(reinterpret_cast<usize>(next) + Offset);
             if (previous != nullptr) {
                 if (next_links != nullptr) {
                     GetLinks(previous)->next = next;
-                    next_links->prev = previous;
                 } else {
                     GetLinks(previous)->next = nullptr;
                 }
-            } else if (next_links != nullptr) {
-                next_links->prev = nullptr;
             }
-        } else {
-            T *previous = entry_links->prev;
-            if (previous != nullptr) {
-                GetLinks(previous)->next = nullptr;
+            if (next_links != nullptr) {
+                next_links->prev = previous;
             }
+        } else if (previous != nullptr) {
+            GetLinks(previous)->next = nullptr;
         }
         length--;
         entry_links->next = nullptr;
@@ -253,32 +249,30 @@ template <typename T, usize Offset> class NuEListOffset {
     void Remove(T *entry) {
         Links *entry_links = GetLinks(entry);
         T *next = entry_links->next;
+        T *previous = entry_links->prev;
         if (next != nullptr) {
             // Address arithmetic, so the converted pointer is still checked below.
             Links *next_links = reinterpret_cast<Links *>(reinterpret_cast<usize>(next) + Offset);
-            T *previous = entry_links->prev;
             length--;
             if (previous != nullptr) {
                 if (next_links != nullptr) {
                     GetLinks(previous)->next = next;
-                    next_links->prev = previous;
                 } else {
                     GetLinks(previous)->next = nullptr;
                 }
-            } else if (next_links != nullptr) {
-                next_links->prev = nullptr;
             }
-            entry_links->next = nullptr;
-            entry_links->prev = nullptr;
+            if (next_links != nullptr) {
+                next_links->prev = previous;
+            }
         } else {
-            T *previous = entry_links->prev;
-            if (previous != nullptr) {
-                length--;
-                GetLinks(previous)->next = nullptr;
-                entry_links->next = nullptr;
-                entry_links->prev = nullptr;
+            if (previous == nullptr) {
+                return;
             }
+            length--;
+            GetLinks(previous)->next = nullptr;
         }
+        entry_links->next = nullptr;
+        entry_links->prev = nullptr;
     }
 };
 
