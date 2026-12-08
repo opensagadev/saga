@@ -860,10 +860,10 @@ bool MechTouchTaskUseForce::Update() {
     if (force != NULL) {
         const f32 distance_squared = position.x * position.x + position.z * position.z;
         const f32 range = force->interaction_radius * 0.9f;
+        within_range = distance_squared < range * range;
         if (!TouchHacks::CanUseGizForce(*player, *force)) {
             return false;
         }
-        within_range = distance_squared < range * range;
     }
     if (object->GetTgtVoidPtr() == player->force_glow_object) {
         controller->button_was_pressed[3] = 1;
