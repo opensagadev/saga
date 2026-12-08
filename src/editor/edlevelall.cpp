@@ -4142,11 +4142,10 @@ void ClassEditor::cbEdClassRemoveDuplicates(eduimenu_s *, eduiitem_s *, u32) {
 }
 
 void *PlaceableHelper::GetNextObject(void *object, i32 (*filter)(void *)) {
-    for (object = GetNextObject(object); object != NULL; object = GetNextObject(object)) {
-        if (filter(object) != 0)
-            return object;
-    }
-    return NULL;
+    void *next = GetNextObject(object);
+    while (next != NULL && filter(next) == 0)
+        next = GetNextObject(next);
+    return next;
 }
 
 void EdSpecialObjectControl::cbButton(eduimenu_s *parent, eduiitem_s *item, u32) {
