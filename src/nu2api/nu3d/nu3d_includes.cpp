@@ -7767,15 +7767,15 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
 
     u8 *node_flags = anim->node_flags;
     const u16 key_stride = anim->key_stride;
-    const f32 last_key = static_cast<f32>(anim->key_count - 1);
-    f32 key = (frame - anim->first_frame) * last_key / static_cast<f32>(anim->frame_count - 1);
+    f32 key = (frame - anim->first_frame) * static_cast<f32>(anim->key_count - 1) /
+              static_cast<f32>(anim->frame_count - 1);
     if (key < 0.0f) {
         key = 0.0f;
     }
     // Sampling advances a local cursor; the animation owns the unchanged table.
     ani3_scalemin_s *scale_min = anim->scale_min;
     if (key >= anim->key_count) {
-        key = last_key;
+        key = static_cast<f32>(anim->key_count - 1);
     }
 
     nuanimbuffjoint_s *joint = buffer->joints;
@@ -7798,7 +7798,11 @@ extern "C" i32 ANI_SimpleAni3PlayerV4Joint_Blend(ani3_animheader_s *anim, f32 fr
                 curve_types += 3;
             else {
                 for (i32 component = 0; component < 3; ++component) {
-                    SkipAni4V4Curve(*curve_types++, keys, scale_min);
+                    const u32 type = *curve_types++;
+                    if (type < 16) {
+                        keys += KeyStructSizes[type];
+                        ++scale_min;
+                    }
                 }
             }
         }
