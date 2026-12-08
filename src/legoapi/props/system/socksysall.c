@@ -723,7 +723,7 @@ static void FillSockPosition(SOCKSYS *sock_sys, SOCKPOSITION *position) {
         (u16)(sock->mid_rotations[segment].y +
               (f32)RotDiff(sock->mid_rotations[segment].y, sock->mid_rotations[next].y) * position->ratio);
 
-    position->distance = position->ratio + (f32)position->location.segment;
+    position->distance = (f32)position->location.segment + position->ratio;
     position->normalized_distance = position->distance / (f32)(sock->looping != 0 ? sock->length + 1 : sock->length);
 }
 
