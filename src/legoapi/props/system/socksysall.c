@@ -286,24 +286,28 @@ static void AdjustMinMaxBox(NUVEC *pnt, NUVEC *min, NUVEC *max) {
 }
 
 static f32 SplineLength(NUGSPLINE *spline, i32 closed) {
+    NUVEC *previous;
+    i32 segment;
+    i32 next;
+    i32 segment_count;
+    f32 length;
+    NUVEC *point;
+    NUVEC difference;
     if (spline == NULL || spline->length < 2) {
         return 0.0f;
     }
-    i32 segment_count;
     if (closed != 0)
         segment_count = spline->length;
     else
         segment_count = spline->length - 1;
-    f32 length = 0.0f;
-    NUVEC *previous = spline->pts;
-    for (i32 segment = 0; segment < segment_count; ++segment) {
-        i32 next;
+    length = 0.0f;
+    previous = spline->pts;
+    for (segment = 0; segment < segment_count; ++segment) {
         if (segment == spline->length - 1)
             next = 0;
         else
             next = segment + 1;
-        NUVEC *point = &spline->pts[next];
-        NUVEC difference;
+        point = &spline->pts[next];
         NuVecSub(&difference, point, previous);
         length += NuVecMag(&difference);
         previous = point;
