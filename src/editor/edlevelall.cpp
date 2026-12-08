@@ -6583,15 +6583,14 @@ void EdClassObjectNameControl::cbSelectObject(eduimenu_s *menu, eduiitem_s *item
     if (control != NULL) {
         control->selected.object = reinterpret_cast<void *>(item->data);
         char name[128];
-        const char *value;
         if (control->selected.object != NULL) {
             control->selected.GetName(name, sizeof(name));
-            value = name;
+            eduiItemPropSetText(static_cast<edui_prop_s *>(edClassObjectNameControl->item), name);
+            edClassObjectNameControl->SetVal(name);
         } else {
-            value = "None";
+            eduiItemPropSetText(static_cast<edui_prop_s *>(edClassObjectNameControl->item), const_cast<char *>("None"));
+            edClassObjectNameControl->SetVal("None");
         }
-        eduiItemPropSetText(static_cast<edui_prop_s *>(edClassObjectNameControl->item), const_cast<char *>(value));
-        edClassObjectNameControl->SetVal(value);
     }
     edLevelDestroyThisMenu = menu;
     edLevelDestroyThisMenu2 = menu->parent;
