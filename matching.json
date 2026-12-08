@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.445854,
+    "fuzzy_match_percent": 88.4518,
     "total_code": "4722419",
-    "matched_code": "1182225",
-    "matched_code_percent": 25.03431,
+    "matched_code": "1182790",
+    "matched_code_percent": 25.046274,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9172,
-    "matched_functions_percent": 68.147705,
+    "matched_functions": 9174,
+    "matched_functions_percent": 68.16257,
     "total_units": 1
   },
   "text": {
@@ -18133,7 +18133,7 @@
           "address": 4539584,
           "offset": 3649616,
           "size": 396,
-          "match_percent": 95.17978
+          "match_percent": 99.786514
         },
         {
           "name": "_ZN38MechInputTouchVirtualConsoleController29ResetButtonPositionsToDefaultEv",
@@ -19914,7 +19914,7 @@
           "address": 4568256,
           "offset": 3678288,
           "size": 393,
-          "match_percent": 94.94681
+          "match_percent": 100.0
         },
         {
           "name": "_ZN12MoveToMarkerC1ER19MechObjectInterface",
@@ -20384,7 +20384,7 @@
           "address": 4547952,
           "offset": 3657984,
           "size": 277,
-          "match_percent": 94.78082
+          "match_percent": 99.9863
         },
         {
           "name": "_ZN20MechTouchUITexButtonD1Ev",
@@ -20504,7 +20504,7 @@
           "address": 4553296,
           "offset": 3663328,
           "size": 661,
-          "match_percent": 94.926384
+          "match_percent": 99.957054
         },
         {
           "name": "_ZN24MechTouchUIPartySelector7CleanupEv",
@@ -20720,7 +20720,7 @@
           "address": 4562416,
           "offset": 3672448,
           "size": 1565,
-          "match_percent": 91.097984
+          "match_percent": 91.4294
         },
         {
           "name": "_ZN23MechTouchUIPlayerButtonD0Ev",
@@ -36291,7 +36291,7 @@
           "address": 4868832,
           "offset": 3978864,
           "size": 450,
-          "match_percent": 81.28319
+          "match_percent": 90.66372
         }
       ]
     },
@@ -37550,7 +37550,7 @@
           "address": 5213680,
           "offset": 4323712,
           "size": 5832,
-          "match_percent": 58.210056
+          "match_percent": 58.798054
         },
         {
           "name": "_Z16NearestPushBlockP11WORLDINFO_sP7nuvec_sf",
@@ -42143,7 +42143,7 @@
           "address": 1034016,
           "offset": 144048,
           "size": 1416,
-          "match_percent": 71.04082
+          "match_percent": 71.19388
         },
         {
           "name": "_Z20DeactivateGameObjectP12GameObject_s",
@@ -52369,7 +52369,7 @@
           "address": 4953152,
           "offset": 4063184,
           "size": 2985,
-          "match_percent": 86.17851
+          "match_percent": 89.59339
         },
         {
           "name": "_Z12UpdateMidPosP13GIZMOBLOWUP_s",
@@ -56926,7 +56926,7 @@
           "address": 1868528,
           "offset": 978560,
           "size": 1455,
-          "match_percent": 79.647385
+          "match_percent": 80.07438
         },
         {
           "name": "_Z17GizForce_ResetLOSP12GameObject_s",
@@ -106657,7 +106657,7 @@
           "address": 2553455,
           "offset": 1663487,
           "size": 172,
-          "match_percent": 98.10526
+          "match_percent": 100.0
         },
         {
           "name": "_Z15ImplodeMakeTreeiPtPhS_",

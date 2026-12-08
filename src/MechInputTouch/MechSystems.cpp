@@ -406,7 +406,7 @@ void SwipeDecalRenderer::Process(float frame_time) {
     width.Process(frame_time);
     alpha.Process(frame_time);
 
-    if (alpha.value > 0.5f && !alpha.IsActive() && !width.IsActive()) {
+    if (alpha.value > 0.5f && alpha.IsFinished() && width.IsFinished()) {
         alpha.Start(*alpha.target, 0.0f, 0.3f);
         alpha.delay = 0.2f;
     }

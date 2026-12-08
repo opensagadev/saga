@@ -770,10 +770,13 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type, i32 dama
         if ((blowup->type->animation_flags & 0x20) && (blowup->draw_flags & 0x800000)) {
             NuSpecialSetVisibility(&type->animated_special, 0);
         }
-        blowup->output_flags |= 1;
-        blowup->state_flags &= 0x73;
-        blowup->visibility_flags &= 0x3f;
-        blowup->field_0x9f &= ~1;
+        blowup->output_blown_up = 1;
+        blowup->state_activation_pending = 0;
+        blowup->state_repeat_animation = 0;
+        blowup->visible = 0;
+        blowup->drawn = 0;
+        blowup->blowup_pending = 0;
+        blowup->state_activated = 0;
         blowup->animation_time = 1.0f;
         if (object != NULL) {
             if (blowup->saved_state_0 != 0 &&
@@ -785,7 +788,6 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type, i32 dama
             if ((blowup->draw_flags & 0x208) && blowup->saved_state_0 != 0 &&
                 (blowup->field_0xb4 > 0.0f || blowup->field_0xb8 <= 0.0f)) {
                 const f32 radius_squared = blowup->field_0xb4 * blowup->field_0xb4;
-                auto blowup_saved_state_0 = blowup->saved_state_0;
                 for (i32 player = 0; player < 8; ++player) {
                     GameObject_s *target = Player[player];
                     if (target != NULL && (target->apiobj.field_0x1f8 & 0x1001) == 0x1001 &&
@@ -794,7 +796,7 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type, i32 dama
                         const f32 y = blowup->mid_position.y - target->apiobj.collision_position.y;
                         const f32 z = blowup->mid_position.z - target->apiobj.collision_position.z;
                         if (x * x + y * y + z * z < radius_squared) {
-                            ObjHitObj(NULL, target, blowup_saved_state_0, 1, 0, hit_context);
+                            ObjHitObj(NULL, target, blowup->saved_state_0, 1, 0, hit_context);
                         }
                     }
                 }

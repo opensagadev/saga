@@ -944,8 +944,8 @@ static void GizForces_Reset(void *world_ptr, void *data, void *progress_ptr) {
         force->runtime_offset_applied = 0;
         force->runtime_force_range_complete = 0;
         force->runtime_completion_released = 0;
-        force->runtime_pending_completion = 0;
         force->state_destroyed_or_thrown = 0;
+        force->runtime_pending_completion = 0;
         force->state_reset_bits = 0;
         force->animation_speed = 1.0f;
         force->field_0x48 = 0.0f;

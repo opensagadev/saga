@@ -454,12 +454,12 @@ void MechHintUIButton_OnClick_Callback(MechTouchUIElement &element, TouchHolder 
             button.slide_delay = 0.0f;
             button.active_hint = NULL;
             button.slide_duration = blend;
-            button.alpha_from = *button.alpha_target;
+            button.alpha.from = *button.alpha.target;
             button.pulse_active = 0;
-            button.alpha_to = 0.0f;
-            button.alpha_elapsed = 0.0f;
-            button.alpha_delay = 0.0f;
-            button.alpha_duration = blend;
+            button.alpha.to = 0.0f;
+            button.alpha.elapsed = 0.0f;
+            button.alpha.delay = 0.0f;
+            button.alpha.duration = blend;
         }
     }
     const f32 x = button.slide;
@@ -473,7 +473,7 @@ void MechHintUIButton_OnClick_Callback(MechTouchUIElement &element, TouchHolder 
     hintIconPos.target->w = 1.0f;
     hintIconPos.target->x = x;
     hintIconPos.target->y = y;
-    const f32 scale = button.scale;
+    const f32 scale = button.scale.value;
     hintIconScale.from = scale;
     hintIconScale.to = 0.5f;
     hintIconScale.elapsed = 0.0f;
