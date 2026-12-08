@@ -201,7 +201,7 @@ void NuMtlUpdatePS(numtl_s *mtl) {
     }
 
     if ((((u8 *)&mtl->shader_desc.vtx_desc)[3] & 4) != 0) {
-        mtl->shader_desc.flagsbits_1bb |= 0x80;
+        mtl->shader_desc.mtl_flags.vertex_unknown_3_4 = 1;
         mtl->shader_desc.flags |= 0x200000;
     }
 

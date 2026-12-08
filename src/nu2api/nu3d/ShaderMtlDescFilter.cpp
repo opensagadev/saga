@@ -26,7 +26,7 @@ void ShaderMtlDescFilter::internalInit(nushadermtldesc_s const *material_desc, n
     field_0x14 =
         variant == 0 && (flags & 0x20) != 0 && (vertex_descriptor[2] & 4) == 0 && (material_bytes[0x41] & 0x40) == 0;
     layer_count = variant == 0 ? 1 : 0;
-    if (field_0x10 != 0 || (variant == 0 && (desc->flagsbits_1ba & 1) != 0)) {
+    if (field_0x10 != 0 || (variant == 0 && desc->mtl_flags.extra_layer)) {
         ++layer_count;
     }
     if (field_0x18 != 0) {
@@ -48,11 +48,11 @@ bool ShaderMtlDescFilter::hasLayer(i32 layer) const {
 
     switch (layer) {
         case 1:
-            return (desc->flagsbits_1b8 & 0x40) != 0 && desc->blend_op2 != 0xff;
+            return desc->mtl_flags.layer1 && desc->blend_op2 != 0xff;
         case 2:
-            return static_cast<i8>(desc->flagsbits_1b8) < 0 && desc->blend_op3 != 0xff;
+            return desc->mtl_flags.layer2 && desc->blend_op3 != 0xff;
         case 3:
-            return (desc->byte4 & 1) != 0 && desc->blend_op4 != 0xff;
+            return desc->mtl_flags.layer3 && desc->blend_op4 != 0xff;
         default:
             return false;
     }
@@ -107,7 +107,7 @@ u32 ShaderMtlDescFilter::getVertexFlags() const {
     if ((extra_attribute_flags & 2) != 0) {
         flags |= 0x400;
     }
-    if (variant == 0 && static_cast<i8>(desc->flagsbits_1bb) < 0) {
+    if (variant == 0 && desc->mtl_flags.vertex_unknown_3_4) {
         flags |= 0x800;
     }
     if ((variant == 0 || desc->unknown_1b4 != 0) && (vertex_descriptor[1] & 1) != 0) {
