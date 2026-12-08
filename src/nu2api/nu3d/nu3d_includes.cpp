@@ -1996,19 +1996,22 @@ using NUGSCNVIDEOMEMFN = void (*)(NUGSCN *);
 
 class NuDynamicLight;
 extern "C" {
-    static void DisplaySceneSetClipResult(NUDLDLISTSCENE *scene, i32 clip_index, i32 clip_result) {
-        for (i32 i = 0; i < scene->clip_objects[clip_index].nmaterials; ++i) {
-            const u32 material = scene->clip_objects[clip_index].material_ids[i];
-            scene->mtl_used[NuDisplaySceneCurrentBuffer(scene)][material >> 3] |= static_cast<u8>(1U << (material & 7));
-        }
-        scene->clip_used[NuDisplaySceneCurrentBuffer(scene)][clip_index >> 2] |=
-            static_cast<u8>(clip_result << ((clip_index & 3) * 2));
-    }
+// Marks the materials of a clip object as used and stores its clip result.
+#define DISPLAY_SCENE_SET_CLIP_RESULT(scene, clip_index, clip_result)                                                  \
+    do {                                                                                                               \
+        for (i32 i = 0; i < (scene)->clip_objects[clip_index].nmaterials; ++i) {                                       \
+            const u32 material = (scene)->clip_objects[clip_index].material_ids[i];                                    \
+            (scene)->mtl_used[NuDisplaySceneCurrentBuffer(scene)][material >> 3] |=                                    \
+                static_cast<u8>(1U << (material & 7));                                                                 \
+        }                                                                                                              \
+        (scene)->clip_used[NuDisplaySceneCurrentBuffer(scene)][(clip_index) >> 2] |=                                   \
+            static_cast<u8>((clip_result) << (((clip_index) & 3) * 2));                                                \
+    } while (0)
 
-    static f32 DisplaySceneDistanceSqrToCamera(const NUCLIPBOUNDS &bounds) {
-        const f32 x = global_camera.mtx.m30 - bounds.center.x;
-        const f32 y = global_camera.mtx.m31 - bounds.center.y;
-        const f32 z = global_camera.mtx.m32 - bounds.center.z;
+    static f32 DisplaySceneDistanceSqrToCamera(const NUVEC4 *center) {
+        const f32 x = global_camera.mtx.m30 - center->x;
+        const f32 y = global_camera.mtx.m31 - center->y;
+        const f32 z = global_camera.mtx.m32 - center->z;
         return x * x + y * y + z * z;
     }
 
@@ -19839,6 +19842,27 @@ static f32 DisplayListFadeAlpha(f32 fade_start, f32 fade_end, f32 distance_sqr) 
         return clip_state;
     }
 
+    // range points at an instance's {fade start, fade end} pair.
+    static f32 DisplaySceneFadeAlpha(const f32 *range, f32 distance_sqr) {
+        const f32 fade_end = range[1];
+        const f32 fade_start = range[0];
+        f32 value;
+        if (fade_end > fade_start) {
+            if (fade_start * fade_start < distance_sqr) {
+                value = (fade_end - NuFsqrt(distance_sqr)) / (fade_end - fade_start);
+                value = value < 0.0f ? 0.0f : value;
+            } else {
+                value = 1.0f;
+            }
+        } else if (fade_end * fade_end < distance_sqr) {
+            value = (NuFsqrt(distance_sqr) - fade_end) / (fade_start - fade_end);
+            value = value > 1.0f ? 1.0f : value;
+        } else {
+            value = 0.0f;
+        }
+        return value;
+    }
+
     void NuDisplaySceneRndr(void *display_scene) {
         NUDLDLISTSCENE *scene = static_cast<NUDLDLISTSCENE *>(display_scene);
         if (scene->flags.clipping)
@@ -19853,27 +19877,28 @@ static f32 DisplayListFadeAlpha(f32 fade_start, f32 fade_end, f32 distance_sqr) 
                 for (i32 clip = 0; clip < scene->nclip_objects; ++instance, ++clip) {
                     if (scene->lod_ranges[clip] != 0.0f) {
                         if ((scene->visibility_flags[instance] & NUDL_INSTANCE_FLAG_CASTS_SHADOW) != 0) {
-                            NUCLIPBOUNDS &bounds = scene->clip_bounds[instance];
-                            clip = DisplaySceneSelectLod(scene, clip, DisplaySceneDistanceSqrToCamera(bounds));
+                            NUVEC4 *bounds = reinterpret_cast<NUVEC4 *>(scene->clip_bounds);
+                            const i32 bounds_index = instance << 1;
+                            clip = DisplaySceneSelectLod(scene, clip,
+                                                         DisplaySceneDistanceSqrToCamera(&bounds[bounds_index]));
                             const i32 result = NuDynamicLightTestShadowExtrusionExtent(
-                                static_cast<NuDynamicLight *>(currentScene.unknown_3c), &bounds.center,
-                                reinterpret_cast<NUVEC *>(
-                                    &reinterpret_cast<NUVEC4 *>(scene->clip_bounds)[instance * 2 + 1]),
-                                currentScene.unknown_40);
+                                static_cast<NuDynamicLight *>(currentScene.unknown_3c),
+                                reinterpret_cast<NUVEC *>(&bounds[bounds_index]),
+                                reinterpret_cast<NUVEC *>(&bounds[bounds_index + 1]), currentScene.unknown_40);
                             if (result != 0)
-                                DisplaySceneSetClipResult(scene, clip, result);
+                                DISPLAY_SCENE_SET_CLIP_RESULT(scene, clip, result);
                         }
                         while (scene->lod_ranges[clip] != 0.0f)
                             ++clip;
                     } else if ((scene->visibility_flags[instance] & NUDL_INSTANCE_FLAG_CASTS_SHADOW) != 0) {
-                        NUCLIPBOUNDS &bounds = scene->clip_bounds[instance];
+                        NUVEC4 *bounds = reinterpret_cast<NUVEC4 *>(scene->clip_bounds);
+                        const i32 bounds_index = instance << 1;
                         const i32 result = NuDynamicLightTestShadowExtrusionExtent(
-                            static_cast<NuDynamicLight *>(currentScene.unknown_3c), &bounds.center,
-                            reinterpret_cast<NUVEC *>(
-                                &reinterpret_cast<NUVEC4 *>(scene->clip_bounds)[instance * 2 + 1]),
-                            currentScene.unknown_40);
+                            static_cast<NuDynamicLight *>(currentScene.unknown_3c),
+                            reinterpret_cast<NUVEC *>(&bounds[bounds_index]),
+                            reinterpret_cast<NUVEC *>(&bounds[bounds_index + 1]), currentScene.unknown_40);
                         if (result != 0)
-                            DisplaySceneSetClipResult(scene, clip, result);
+                            DISPLAY_SCENE_SET_CLIP_RESULT(scene, clip, result);
                     }
                 }
             }
@@ -19894,53 +19919,37 @@ static f32 DisplayListFadeAlpha(f32 fade_start, f32 fade_end, f32 distance_sqr) 
                 if (visibility != NULL && visibility->instance_tree_bits != NULL)
                     visible = (visibility->instance_tree_bits[instance >> 3] >> (instance & 7)) & 1;
                 const i8 flags = scene->visibility_flags[instance];
-                if (visibility != NULL && visibility->portal_marker != NULL && portals_enabled != 0) {
+                if (visibility->portal_marker != NULL && portals_enabled != 0) {
                     if ((flags & NUDL_INSTANCE_FLAG_NO_VISIBILITY_TEST) != 0)
                         visible = 1;
                     else
                         visible = (visibility->portal_bits[instance >> 3] >> (instance & 7)) & 1;
                 }
                 if (visible == 1 && (flags & NUDL_INSTANCE_FLAG_VISIBLE) != 0) {
-                    NUCLIPBOUNDS &bounds = scene->clip_bounds[instance];
-                    const f32 distance_sqr = DisplaySceneDistanceSqrToCamera(bounds);
+                    NUVEC4 *bounds = reinterpret_cast<NUVEC4 *>(scene->clip_bounds);
+                    const i32 bounds_index = instance << 1;
+                    const f32 distance_sqr = DisplaySceneDistanceSqrToCamera(&bounds[bounds_index]);
                     clip = DisplaySceneSelectLod(scene, clip, distance_sqr);
                     f32 far_clip = scene->far_clip_ranges[clip];
                     const i32 fade = flags & fade_mask;
                     if (fade != 0) {
-                        const f32 fade_start = scene->fade_ranges[instance * 2];
-                        const f32 fade_end = scene->fade_ranges[instance * 2 + 1];
+                        const f32 *range = &scene->fade_ranges[instance * 2];
+                        const f32 fade_start = range[0];
+                        const f32 fade_end = range[1];
                         if (fade_end > fade_start)
                             far_clip = fade_end;
                     }
                     const i32 result = NuCameraClipTestExtentsAxisAligned(
-                        &bounds.center,
-                        reinterpret_cast<NUVEC *>(&reinterpret_cast<NUVEC4 *>(scene->clip_bounds)[instance * 2 + 1]),
-                        far_clip);
+                        reinterpret_cast<NUVEC *>(&bounds[bounds_index]),
+                        reinterpret_cast<NUVEC *>(&bounds[bounds_index + 1]), far_clip);
                     if (result != 0) {
                         if (scene->alpha_values != NULL) {
                             f32 *alpha = &scene->alpha_values[clip];
                             *alpha = 1.0f;
-                            if (fade != 0) {
-                                const f32 fade_start = scene->fade_ranges[instance * 2];
-                                const f32 fade_end = scene->fade_ranges[instance * 2 + 1];
-                                f32 value;
-                                if (fade_end > fade_start) {
-                                    if (fade_start * fade_start < distance_sqr) {
-                                        value = (fade_end - NuFsqrt(distance_sqr)) / (fade_end - fade_start);
-                                        value = value <= 0.0f ? 0.0f : value;
-                                    } else {
-                                        value = 1.0f;
-                                    }
-                                } else if (fade_end * fade_end < distance_sqr) {
-                                    value = (NuFsqrt(distance_sqr) - fade_end) / (fade_start - fade_end);
-                                    value = value < 1.0f ? value : 1.0f;
-                                } else {
-                                    value = 0.0f;
-                                }
-                                *alpha = value;
-                            }
+                            if (fade != 0)
+                                *alpha = DisplaySceneFadeAlpha(&scene->fade_ranges[instance * 2], distance_sqr);
                         }
-                        DisplaySceneSetClipResult(scene, clip, result);
+                        DISPLAY_SCENE_SET_CLIP_RESULT(scene, clip, result);
                     }
                 }
                 while (scene->lod_ranges[clip] != 0.0f)
@@ -19957,7 +19966,8 @@ static f32 DisplayListFadeAlpha(f32 fade_start, f32 fade_end, f32 distance_sqr) 
             temporary_scene.display_list = scene;
             gscene = &temporary_scene;
         }
-        nuhspecial_s handle = {gscene, NULL, NULL};
+        nuhspecial_s handle;
+        handle.scene = gscene;
         i32 portal_filter = 0;
         if (portal_special_objects != 0 && visibility->portal_marker != NULL)
             portal_filter = portals_enabled != 0;

@@ -35,6 +35,7 @@
 #include "nu2api/nucore/nuanim3.h"
 #include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/numath/nuvu0.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/numath/nutrig.h"
 #include "legoapi/core/input/qrand.h"
@@ -1338,7 +1339,7 @@ void GizmoBlowupBurstDraw(void *world_ptr, void *, float) {
 void GizmoBlowupDraw(void *world_ptr, void *, float) {
     WORLDINFO_s *world = static_cast<WORLDINFO_s *>(world_ptr);
     GIZMOBLOWUP_s *blowup = world->gizmo_blowups;
-    NUMTX matrix;
+    NUMTXVU0 matrix;
     for (i32 index = 0; index < world->gizmo_blowup_count; ++index, ++blowup) {
         if ((blowup->visibility_flags & 0x40) != 0) {
             i32 drawn = NuSpecialDrawAt(&blowup->type->animated_special, &blowup->transform);
@@ -1354,8 +1355,8 @@ void GizmoBlowupDraw(void *world_ptr, void *, float) {
             blowup->visibility_flags &= 0x7f;
             if ((blowup->output_flags & 1) != 0) {
                 if ((blowup->draw_flags & 0x400) == 0) {
-                    GizmoBlowupGenDecalMatrix(blowup, &matrix, 0);
-                    NuSpecialDrawAt(&blowup->type->decal_special, &matrix);
+                    GizmoBlowupGenDecalMatrix(blowup, &matrix.mtx, 0);
+                    NuSpecialDrawAt(&blowup->type->decal_special, &matrix.mtx);
                 }
                 if (NuSpecialExistsFn(&blowup->type->burst_special) != 0) {
                     NuSpecialDrawAt(&blowup->type->burst_special, &blowup->transform);
@@ -1364,7 +1365,7 @@ void GizmoBlowupDraw(void *world_ptr, void *, float) {
         }
         if (blowup->state_activated && (blowup->draw_flags & 0x20000) == 0 &&
             (NuSpecialExistsFn(&blowup->type->shadow_special) != 0)) {
-            GizmoBlowupGenShadowMatrix(blowup, &matrix);
+            GizmoBlowupGenShadowMatrix(blowup, &matrix.mtx);
             NuSpecialDrawAt(&blowup->type->shadow_special, &blowup->transform);
         }
     }

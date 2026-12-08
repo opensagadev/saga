@@ -12,7 +12,7 @@ struct nushaderprogram_s;
 struct VuVec;
 struct VuMtx {
     NUMTX matrix;
-};
+} QUADWORD_ALIGNED;
 struct nucamera_s;
 struct nuvec_s;
 struct numtx_s;
