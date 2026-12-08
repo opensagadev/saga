@@ -105,9 +105,8 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
             Hint_SetComplete(0x60c);
         return;
     }
-    if (object->apiobj.character_model->model_data_b[0x5d] == NULL || object->apiobj.field_0x27d == 0)
-        return;
-    if (!(!ObjLandReady(object) && !objInNetWaitContext(object, 0x4a))) {
+    if (object->apiobj.character_model->model_data_b[0x5d] != NULL && object->apiobj.field_0x27d != 0 &&
+        (ObjLandReady(object) || objInNetWaitContext(object, 0x4a))) {
         LEVER_s *lever = Lever_FindNearest(world, &object->apiobj.lower_position, object, &distance);
         if (objInNetWaitContext(object, 0x4a)) {
             object->context_animation_timer -= FRAMETIME;
@@ -116,19 +115,18 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
                 object->big_jump_data = NULL;
             }
         }
-        if (lever == NULL)
-            return;
-        if (object == player) {
-            show_lever_hint = 0;
-            if (distance < 1.0f)
-                show_lever_hint = 1;
+        if (lever != NULL) {
+            if (object == player) {
+                show_lever_hint = 0;
+                if (distance < 1.0f)
+                    show_lever_hint = 1;
+            }
+            f32 range = (object->apiobj.field_0x1dc + 0.25f) * lever->target_indicator_scale;
+            if (distance < range * range) {
+                if ((object->pad_gamepad->buttons_pressed & GAMEPAD_SPECIAL) || objInNetWaitContext(object, 0x4a))
+                    Lever_StartPull(object, lever);
+            }
         }
-        f32 range = (object->apiobj.field_0x1dc + 0.25f) * lever->target_indicator_scale;
-        if (!(distance < range * range))
-            return;
-        if (!(object->pad_gamepad->buttons_pressed & GAMEPAD_SPECIAL) && (!objInNetWaitContext(object, 0x4a)))
-            return;
-        Lever_StartPull(object, lever);
     }
 }
 
@@ -277,7 +275,6 @@ static void Levers_Draw(void *world_ptr, void *, float) {
 
     WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
     GameObject_s *nearest_player = NULL;
-    f32 distance_squared;
     if (world->lev_objs[LEVER_SPECIAL_ANIMATED].active == 0) {
         return;
     }
@@ -309,7 +306,9 @@ static void Levers_Draw(void *world_ptr, void *, float) {
             continue;
         }
 
+        NUVEC target_position;
         TouchHacks::TintStack tint;
+        f32 distance_squared;
         lever.flash_timer -= FRAMETIME;
         if (TouchHacks::ShouldFlash(lever.flash_timer)) {
             NUCOLOUR3 *flash_colour = TouchHacks::GetFlashColour();
@@ -317,6 +316,8 @@ static void Levers_Draw(void *world_ptr, void *, float) {
             NuRndrSetAmbientLightPS(flash_colour);
         }
 
+        NUMTX target_matrix;
+        NUMTX base_matrix;
         NUMTX animated_matrix;
         if (animated_special == NULL) {
             NuMtxSetRotationX(&animated_matrix, 0);
@@ -353,8 +354,7 @@ static void Levers_Draw(void *world_ptr, void *, float) {
             NuSpecialDrawAt(animated_special, &animated_matrix);
         }
 
-        NUMTX target_matrix = animated_matrix;
-        NUMTX base_matrix;
+        target_matrix = animated_matrix;
         NuMtxSetRotationY(&base_matrix, lever.y_rotation);
         NuMtxTranslate(&base_matrix, &lever.position);
 
@@ -389,7 +389,6 @@ static void Levers_Draw(void *world_ptr, void *, float) {
                      NuTrigTable[(static_cast<i32>(distance_factor * 16384.0f + 49152.0f + 16384.0f) >> 1) & 0x7fff]) *
                     target_pulse;
                 if (target_alpha > 0.0f && draw_target) {
-                    NUVEC target_position;
                     Lever_GetAbsTargetPos(&lever, &target_position);
                     NuMtxSetRotationY(&animated_matrix, target_spin_angle);
                     if (lever.target_z_rotation != 0) {
