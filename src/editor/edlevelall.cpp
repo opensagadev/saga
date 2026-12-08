@@ -2390,9 +2390,8 @@ void EdMatrixControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target)
         return;
     control->reference = member;
     control->object = target;
-    NUANG x, y, z;
-    VuMtx matrix;
-    member->GetMemberData(target, EdType_VuMtx, &matrix, 0);
+    NUMTXVU0 matrix;
+    member->GetMemberData(target, EdType_VuMtx, &matrix.mtx, 0);
     control->item = eduiItemExpanderCreate(reinterpret_cast<usize>(control), &EdLevelAttr, cbSelected, member->name);
     eduiMenuAddItem(menu, control->item);
     char value[128];
@@ -2404,20 +2403,21 @@ void EdMatrixControl::AddMenuItem(eduimenu_s *menu, EdRef *member, void *target)
     eduiItemExpanderAddChild(static_cast<edui_expander_s *>(control->item), control->components[index])
     // The "> 0" tests reproduce the original branch prediction and block layout.
     if ((member->attributes & 8) > 0) {
-        ADD_MATRIX_COMPONENT(0, "pos x", matrix.matrix.m30);
-        ADD_MATRIX_COMPONENT(1, "pos y", matrix.matrix.m31);
-        ADD_MATRIX_COMPONENT(2, "pos z", matrix.matrix.m32);
+        ADD_MATRIX_COMPONENT(0, "pos x", matrix.mtx.m30);
+        ADD_MATRIX_COMPONENT(1, "pos y", matrix.mtx.m31);
+        ADD_MATRIX_COMPONENT(2, "pos z", matrix.mtx.m32);
     }
     if ((member->attributes & 0x10) > 0) {
-        NuMtxGetEulerXYZ(&matrix.matrix, &x, &y, &z);
+        NUANG x, y, z;
+        NuMtxGetEulerXYZ(&matrix.mtx, &x, &y, &z);
         ADD_MATRIX_COMPONENT(3, "rot x", static_cast<f32>(x) * (360.0f / 65536.0f));
         ADD_MATRIX_COMPONENT(4, "rot y", static_cast<f32>(y) * (360.0f / 65536.0f));
         ADD_MATRIX_COMPONENT(5, "rot z", static_cast<f32>(z) * (360.0f / 65536.0f));
     }
     if ((member->attributes & 0x20) > 0) {
-        f32 x = NuVecMag(reinterpret_cast<NUVEC *>(&matrix.matrix.m00));
-        f32 y = NuVecMag(reinterpret_cast<NUVEC *>(&matrix.matrix.m10));
-        f32 z = NuVecMag(reinterpret_cast<NUVEC *>(&matrix.matrix.m20));
+        f32 x = NuVecMag(reinterpret_cast<NUVEC *>(&matrix.mtx.m00));
+        f32 y = NuVecMag(reinterpret_cast<NUVEC *>(&matrix.mtx.m10));
+        f32 z = NuVecMag(reinterpret_cast<NUVEC *>(&matrix.mtx.m20));
         ADD_MATRIX_COMPONENT(6, "scale x", x);
         ADD_MATRIX_COMPONENT(7, "scale y", y);
         ADD_MATRIX_COMPONENT(8, "scale z", z);
