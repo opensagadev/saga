@@ -9054,6 +9054,27 @@ i32 EdManipulator::SelectAxis(EdInputContext &input, VuVec &origin,
     return nearest;
 }
 
+static inline void ScaleTransform(VuMtx &transform, VuVec &position, f32 scale_x, f32 scale_y, f32 scale_z) {
+    NUMTX &matrix = transform.matrix;
+    position = VuVec(matrix.m30, matrix.m31, matrix.m32, matrix.m33);
+    const NUMTX original = matrix;
+    const f32 zero = 0.0f;
+    matrix.m02 = scale_x * original.m02 + zero * original.m12 + zero * original.m22;
+    matrix.m00 = scale_x * original.m00 + zero * original.m10 + zero * original.m20;
+    matrix.m10 = zero * original.m00 + scale_y * original.m10 + zero * original.m20;
+    matrix.m11 = zero * original.m01 + scale_y * original.m11 + zero * original.m21;
+    matrix.m01 = scale_x * original.m01 + zero * original.m11 + zero * original.m21;
+    matrix.m12 = zero * original.m02 + scale_y * original.m12 + zero * original.m22;
+    matrix.m20 = zero * original.m00 + zero * original.m10 + scale_z * original.m20;
+    matrix.m21 = zero * original.m01 + zero * original.m11 + scale_z * original.m21;
+    matrix.m22 = zero * original.m02 + zero * original.m12 + scale_z * original.m22;
+    matrix.m03 = matrix.m13 = matrix.m23 = 0.0f;
+    matrix.m30 = position.x;
+    matrix.m31 = position.y;
+    matrix.m32 = position.z;
+    matrix.m33 = position.w;
+}
+
 // The original realigns the stack for its matrix and vector locals.
 i32 EdManScale::Process(EdInputContext &input, ClassObjectList &selected) {
     VuVec projected;
@@ -9075,99 +9096,81 @@ i32 EdManScale::Process(EdInputContext &input, ClassObjectList &selected) {
     VuVec first_axis;
     i32 axis = SelectAxis(input, average, first_axis, second_axis, &transform);
     theLevelEditor.field_0x2c = AxisColour[axis];
-    if (input.GetHold(3) != 0.0f) {
-        for (ClassObjectListEntry *entry = selected.first; entry != NULL; entry = entry->next) {
-            average = VuVec(0.0f, 0.0f, 0.0f, 1.0f);
-            matrix_type = EdType_VuMtx;
-            if (entry->item.reference == NULL ||
-                entry->item.reference->GetAttributeData(entry->item.object, 0x20, matrix_type, &transform, 0) == 0) {
-                if (entry->item.ed_class->FindMember(&member, entry->item.object, 0x20, 1) != 0)
-                    member.reference->GetAttributeData(member.object, 0x20, matrix_type, &transform, 0);
-            }
+    if (input.GetHold(3) == 0.0f)
+        return axis != 0;
+    for (ClassObjectListEntry *entry = selected.first; entry != NULL; entry = entry->next) {
+        average = VuVec(0.0f, 0.0f, 0.0f, 1.0f);
+        matrix_type = EdType_VuMtx;
+        if (entry->item.reference == NULL ||
+            entry->item.reference->GetAttributeData(entry->item.object, 0x20, matrix_type, &transform, 0) == 0) {
+            if (entry->item.ed_class->FindMember(&member, entry->item.object, 0x20, 1) != 0)
+                member.reference->GetAttributeData(member.object, 0x20, matrix_type, &transform, 0);
+        }
 
-            f32 scale_x = 1.0f;
-            f32 scale_y = 1.0f;
-            f32 scale_z = 1.0f;
-            switch (axis) {
-                case 1:
-                case 2:
-                case 3: {
-                    NUMTX &matrix = transform.matrix;
+        switch (axis) {
+            case 1:
+            case 2:
+            case 3: {
+                NUMTX &matrix = transform.matrix;
 
-                    projected.x = matrix.m00 * first_axis.x + matrix.m10 * first_axis.y + matrix.m20 * first_axis.z;
-                    projected.y = matrix.m01 * first_axis.x + matrix.m11 * first_axis.y + matrix.m21 * first_axis.z;
-                    projected.z = matrix.m02 * first_axis.x + matrix.m12 * first_axis.y + matrix.m22 * first_axis.z;
-                    f32 magnitude = NuVecMag(reinterpret_cast<NUVEC *>(&projected));
-                    f32 scaled_magnitude = Scale * magnitude;
-                    f32 movement = delta.x * first_axis.x + delta.y * first_axis.y + delta.z * first_axis.z;
-                    if (movement == 0.0f)
-                        continue;
-                    NuVecInvMtxRotate(reinterpret_cast<NUVEC *>(&first_axis), reinterpret_cast<NUVEC *>(&first_axis),
-                                      &matrix);
-                    NuVecNorm(reinterpret_cast<NUVEC *>(&first_axis), reinterpret_cast<NUVEC *>(&first_axis));
-                    f32 change = (scaled_magnitude + movement) / scaled_magnitude - 1.0f;
-                    scale_y = first_axis.y * change + 1.0f;
-                    scale_x = first_axis.x * change + 1.0f;
-                    scale_z = first_axis.z * change + 1.0f;
-                    break;
-                }
-                case 4:
-                case 5:
-                case 6: {
-                    NUMTX &matrix = transform.matrix;
-                    VuVec projected;
-                    projected.x = matrix.m00 * first_axis.x + matrix.m10 * first_axis.y + matrix.m20 * first_axis.z;
-                    projected.y = matrix.m01 * first_axis.x + matrix.m11 * first_axis.y + matrix.m21 * first_axis.z;
-                    projected.z = matrix.m02 * first_axis.x + matrix.m12 * first_axis.y + matrix.m22 * first_axis.z;
-                    f32 magnitude = NuVecMag(reinterpret_cast<NUVEC *>(&projected));
-                    f32 scaled_magnitude = Scale * magnitude;
-                    f32 movement = delta.x * first_axis.x + delta.y * first_axis.y + delta.z * first_axis.z;
-                    movement += delta.x * second_axis.x + delta.y * second_axis.y + delta.z * second_axis.z;
-                    if (movement == 0.0f)
-                        continue;
-                    NuVecInvMtxRotate(reinterpret_cast<NUVEC *>(&first_axis), reinterpret_cast<NUVEC *>(&first_axis),
-                                      &matrix);
-                    NuVecNorm(reinterpret_cast<NUVEC *>(&first_axis), reinterpret_cast<NUVEC *>(&first_axis));
-                    f32 change = (scaled_magnitude + movement) / scaled_magnitude - 1.0f;
-                    scale_y = first_axis.y * change + second_axis.y * change + 1.0f;
-                    scale_x = first_axis.x * change + second_axis.x * change + 1.0f;
-                    scale_z = first_axis.z * change + second_axis.z * change + 1.0f;
-                    break;
-                }
-                case 7: {
-                    f32 movement = input.Get(1) - input.Get(0) + input.Get(2);
-                    if (movement == 0.0f)
-                        continue;
-                    scale_x = scale_y = scale_z = movement * 0.005f + 1.0f;
-                    break;
-                }
-                default:
+                projected.x = matrix.m00 * first_axis.x + matrix.m10 * first_axis.y + matrix.m20 * first_axis.z;
+                projected.y = matrix.m01 * first_axis.x + matrix.m11 * first_axis.y + matrix.m21 * first_axis.z;
+                projected.z = matrix.m02 * first_axis.x + matrix.m12 * first_axis.y + matrix.m22 * first_axis.z;
+                f32 magnitude = NuVecMag(reinterpret_cast<NUVEC *>(&projected));
+                f32 scaled_magnitude = Scale * magnitude;
+                f32 movement = delta.x * first_axis.x + delta.y * first_axis.y + delta.z * first_axis.z;
+                if (movement == 0.0f)
                     continue;
+                NuVecInvMtxRotate(reinterpret_cast<NUVEC *>(&first_axis), reinterpret_cast<NUVEC *>(&first_axis),
+                                  &matrix);
+                NuVecNorm(reinterpret_cast<NUVEC *>(&first_axis), reinterpret_cast<NUVEC *>(&first_axis));
+                f32 change = (scaled_magnitude + movement) / scaled_magnitude - 1.0f;
+                f32 scale_y = first_axis.y * change + 1.0f;
+                f32 scale_x = first_axis.x * change + 1.0f;
+                f32 scale_z = first_axis.z * change + 1.0f;
+                ScaleTransform(transform, average, scale_x, scale_y, scale_z);
+                break;
             }
-            NUMTX &matrix = transform.matrix;
-            average = VuVec(matrix.m30, matrix.m31, matrix.m32, matrix.m33);
-            const NUMTX original = matrix;
-            const f32 zero = 0.0f;
-            matrix.m02 = scale_x * original.m02 + zero * original.m12 + zero * original.m22;
-            matrix.m00 = scale_x * original.m00 + zero * original.m10 + zero * original.m20;
-            matrix.m10 = zero * original.m00 + scale_y * original.m10 + zero * original.m20;
-            matrix.m11 = zero * original.m01 + scale_y * original.m11 + zero * original.m21;
-            matrix.m01 = scale_x * original.m01 + zero * original.m11 + zero * original.m21;
-            matrix.m12 = zero * original.m02 + scale_y * original.m12 + zero * original.m22;
-            matrix.m20 = zero * original.m00 + zero * original.m10 + scale_z * original.m20;
-            matrix.m21 = zero * original.m01 + zero * original.m11 + scale_z * original.m21;
-            matrix.m22 = zero * original.m02 + zero * original.m12 + scale_z * original.m22;
-            matrix.m03 = matrix.m13 = matrix.m23 = 0.0f;
-            matrix.m30 = average.x;
-            matrix.m31 = average.y;
-            matrix.m32 = average.z;
-            matrix.m33 = average.w;
-            matrix_type = EdType_VuMtx;
-            if (entry->item.reference == NULL ||
-                entry->item.reference->SetAttributeData(entry->item.object, 0x20, matrix_type, &transform, 0) == 0) {
-                if (entry->item.ed_class->FindMember(&member, entry->item.object, 0x20, 1) != 0)
-                    member.reference->SetAttributeData(member.object, 0x20, matrix_type, &transform, 0);
+            case 4:
+            case 5:
+            case 6: {
+                NUMTX &matrix = transform.matrix;
+                VuVec projected;
+                projected.x = matrix.m00 * first_axis.x + matrix.m10 * first_axis.y + matrix.m20 * first_axis.z;
+                projected.y = matrix.m01 * first_axis.x + matrix.m11 * first_axis.y + matrix.m21 * first_axis.z;
+                projected.z = matrix.m02 * first_axis.x + matrix.m12 * first_axis.y + matrix.m22 * first_axis.z;
+                f32 magnitude = NuVecMag(reinterpret_cast<NUVEC *>(&projected));
+                f32 scaled_magnitude = Scale * magnitude;
+                f32 movement = delta.x * first_axis.x + delta.y * first_axis.y + delta.z * first_axis.z;
+                movement += delta.x * second_axis.x + delta.y * second_axis.y + delta.z * second_axis.z;
+                if (movement == 0.0f)
+                    continue;
+                NuVecInvMtxRotate(reinterpret_cast<NUVEC *>(&first_axis), reinterpret_cast<NUVEC *>(&first_axis),
+                                  &matrix);
+                NuVecNorm(reinterpret_cast<NUVEC *>(&first_axis), reinterpret_cast<NUVEC *>(&first_axis));
+                f32 change = (scaled_magnitude + movement) / scaled_magnitude - 1.0f;
+                f32 scale_y = first_axis.y * change + second_axis.y * change + 1.0f;
+                f32 scale_x = first_axis.x * change + second_axis.x * change + 1.0f;
+                f32 scale_z = first_axis.z * change + second_axis.z * change + 1.0f;
+                ScaleTransform(transform, average, scale_x, scale_y, scale_z);
+                break;
             }
+            case 7: {
+                f32 movement = input.Get(1) - input.Get(0) + input.Get(2);
+                if (movement == 0.0f)
+                    continue;
+                f32 scale = movement * 0.005f + 1.0f;
+                ScaleTransform(transform, average, scale, scale, scale);
+                break;
+            }
+            default:
+                continue;
+        }
+        matrix_type = EdType_VuMtx;
+        if (entry->item.reference == NULL ||
+            entry->item.reference->SetAttributeData(entry->item.object, 0x20, matrix_type, &transform, 0) == 0) {
+            if (entry->item.ed_class->FindMember(&member, entry->item.object, 0x20, 1) != 0)
+                member.reference->SetAttributeData(member.object, 0x20, matrix_type, &transform, 0);
         }
     }
     return axis != 0;
