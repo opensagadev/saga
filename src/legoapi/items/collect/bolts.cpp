@@ -56,7 +56,7 @@
 
 static void Bolt_Debris_Default(BOLT_s *, NUVEC *, i32, NUVEC *, i32);
 static void Bolt_GetShootOrigin_Default(GameObject_s *, NUVEC *);
-static i32 Bolt_GetShootDirection_Default(GameObject_s *, NUVEC *);
+static u16 Bolt_GetShootDirection_Default(GameObject_s *, NUVEC *);
 
 f32 BOLT_SHOOTFLASHTIME = 0.1f;
 
@@ -153,7 +153,7 @@ i32 (*BoltInitSfxFn)(GameObject_s *);
 
 static void Bolt_Debris_Default(BOLT_s *bolt, nuvec_s *points, int point, nuvec_s *, int);
 static void Bolt_GetShootOrigin_Default(GameObject_s *object, nuvec_s *position);
-static i32 Bolt_GetShootDirection_Default(GameObject_s *object, nuvec_s *direction);
+static u16 Bolt_GetShootDirection_Default(GameObject_s *object, nuvec_s *direction);
 
 static inline i32 Bolt_HitScenery(BOLT_s *bolt, NUVEC *points, u8 *processed, WORLDINFO_s *world) {
     if (GizmoSys_BoltHit(world->gizmo_sys, world, bolt, points, &bolt->bounds_min, &bolt->bounds_max,
@@ -215,7 +215,7 @@ static void Bolt_GetShootOrigin_Default(GameObject_s *object, nuvec_s *position)
     *position = object->apiobj.collision_position;
 }
 
-static i32 Bolt_GetShootDirection_Default(GameObject_s *object, nuvec_s *direction) {
+static u16 Bolt_GetShootDirection_Default(GameObject_s *object, nuvec_s *direction) {
     u16 angle = object->apiobj.movement_facing_angle;
     if (direction != NULL) {
         direction->x = NuTrigTable[static_cast<u16>(angle / 2)];

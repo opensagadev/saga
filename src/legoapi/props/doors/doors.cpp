@@ -157,10 +157,10 @@ static void D_vehicle(NUFPAR *parser) {
         if (NuStrICmp(parser->word_buf, "all") == 0) {
             D_door->takeover_character_mask = 0xffff;
         } else {
-            i32 type = static_cast<u8>(LevelCharacterTypeIDFn(parser->word_buf));
+            i32 type = LevelCharacterTypeIDFn(parser->word_buf);
             if (type < 64) {
-                // Retail shifts a 32-bit value, so types 32..63 alias 0..31.
-                D_door->takeover_character_mask |= static_cast<u64>(1u << (type & 31));
+                // Retail shifts a 32-bit value (the CPU masks the count), so types 32..63 alias 0..31.
+                D_door->takeover_character_mask |= static_cast<u64>(1u << type);
             }
         }
     }

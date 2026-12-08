@@ -7127,7 +7127,7 @@ void SetBobaRocketTarget(MechObjectInterface *target) {
     BobaRocketTarget = target;
 }
 
-i32 GetShootDirection_LSW(GameObject_s *object, nuvec_s *direction) {
+u16 GetShootDirection_LSW(GameObject_s *object, nuvec_s *direction) {
     NUVEC temporary;
     if (direction == NULL)
         direction = &temporary;

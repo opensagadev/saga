@@ -68,7 +68,7 @@ typedef void *CHARACTERHGOBJFN(i32 character_type);
 typedef void CHARACTERRENDERFN(struct nuvec_s *position, i16 angle, i32 character_type, i32 flags,
                                struct EDCREATURE_s *creature);
 typedef f32 CHARACTERGOALSPEEDFN(struct APIOBJECT_s *object);
-typedef i32 CHARACTERTYPEIDFN(char *name);
+typedef u8 CHARACTERTYPEIDFN(char *name);
 typedef f32 CHARACTERDISTANCEFN(i32 character_type);
 
 struct ANIMLIST_s {
@@ -492,7 +492,7 @@ extern "C" {
     void InitFn_GlobalCharacterHGobj(CHARACTERHGOBJFN *function);
     void InitFn_GlobalCharacterName(GLOBALCHARACTERNAMEFN *function);
     void InitFn_GlobalCharacterRender(CHARACTERRENDERFN *function);
-    void InitFn_GlobalCharacterTypeID(CHARACTERTYPEIDFN *function);
+    void InitFn_GlobalCharacterTypeID(i32 (*function)(char *name));
     void InitFn_GlobalGetMaxViewHeight(CHARACTERDISTANCEFN *function);
     void InitFn_GlobalGetMinViewHeight(CHARACTERDISTANCEFN *function);
     void InitFn_LevelCharacterGlobalID(CHARACTERGLOBALIDFN *function);

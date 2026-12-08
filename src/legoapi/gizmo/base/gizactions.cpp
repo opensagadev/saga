@@ -387,7 +387,7 @@ static void GizAction_SetAIState(GIZFLOW_s *, FLOWBOX_s *, char **params, int co
             range_squared *= range_squared;
         } else if ((value = NuStrIStr(params[index], "type")) != NULL) {
             if (LevelCharacterTypeIDFn != NULL && LevelCharacterGlobalIDFn != NULL) {
-                const i32 local_type = static_cast<u8>(LevelCharacterTypeIDFn(value + 5));
+                const i32 local_type = LevelCharacterTypeIDFn(value + 5);
                 if (local_type != 0xff) {
                     i32 global_type = LevelCharacterGlobalIDFn(local_type);
                     if (global_type != 0xff && type_count < 10) {

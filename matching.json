@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.509346,
+    "fuzzy_match_percent": 88.51893,
     "total_code": "4722419",
-    "matched_code": "1185550",
-    "matched_code_percent": 25.10472,
+    "matched_code": "1186081",
+    "matched_code_percent": 25.115963,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9183,
-    "matched_functions_percent": 68.22944,
+    "matched_functions": 9185,
+    "matched_functions_percent": 68.24429,
     "total_units": 1
   },
   "text": {
@@ -16915,7 +16915,7 @@
           "address": 4521360,
           "offset": 3631392,
           "size": 961,
-          "match_percent": 92.14486
+          "match_percent": 92.200935
         },
         {
           "name": "_ZN36MechInputTouchGestureBasedController24ProcessAutoJumpWhenStuckER12GameObject_s",
@@ -29334,7 +29334,7 @@
           "address": 1646032,
           "offset": 756064,
           "size": 627,
-          "match_percent": 88.450294
+          "match_percent": 99.02339
         },
         {
           "name": "_ZL18ParseAIPathCnxFlagPc",
@@ -29446,7 +29446,7 @@
           "address": 1653488,
           "offset": 763520,
           "size": 905,
-          "match_percent": 86.11364
+          "match_percent": 87.068184
         },
         {
           "name": "_ZL20Action_TriggerBlowUpP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -29758,7 +29758,7 @@
           "address": 1671888,
           "offset": 781920,
           "size": 3030,
-          "match_percent": 98.75142
+          "match_percent": 98.83665
         },
         {
           "name": "_ZL25Action_DontAvoidCharacterP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -29774,7 +29774,7 @@
           "address": 1675952,
           "offset": 785984,
           "size": 808,
-          "match_percent": 97.451454
+          "match_percent": 98.276695
         },
         {
           "name": "_ZL25Action_DontSetStoppedFlagP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -29846,7 +29846,7 @@
           "address": 1687392,
           "offset": 797424,
           "size": 1448,
-          "match_percent": 97.675514
+          "match_percent": 98.39823
         },
         {
           "name": "_ZL14Action_SetSideP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -29854,7 +29854,7 @@
           "address": 1688848,
           "offset": 798880,
           "size": 1922,
-          "match_percent": 84.95605
+          "match_percent": 85.79121
         },
         {
           "name": "_ZL19Action_TagCharacterP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -30150,7 +30150,7 @@
           "address": 1713520,
           "offset": 823552,
           "size": 6967,
-          "match_percent": 92.176674
+          "match_percent": 92.21808
         },
         {
           "name": "_Z23GameAIScriptAddLevelSfxP11WORLDINFO_sP11nulisthdr_s",
@@ -39684,7 +39684,7 @@
           "address": 4099904,
           "offset": 3209936,
           "size": 6313,
-          "match_percent": 65.933716
+          "match_percent": 65.943375
         },
         {
           "name": "AISysLoad",
@@ -41643,7 +41643,7 @@
           "address": 1542000,
           "offset": 652032,
           "size": 199,
-          "match_percent": 81.54386
+          "match_percent": 100.0
         },
         {
           "name": "_ZL22AIBigJumpToDestinationP11APIOBJECT_sP7nuvec_s",
@@ -41667,7 +41667,7 @@
           "address": 1542816,
           "offset": 652848,
           "size": 664,
-          "match_percent": 95.3
+          "match_percent": 99.97222
         },
         {
           "name": "_Z25AlertSurroundingCreaturesP12GameObject_sP7nuvec_s",
@@ -43495,7 +43495,7 @@
           "address": 4588784,
           "offset": 3698816,
           "size": 332,
-          "match_percent": 86.10465
+          "match_percent": 100.0
         },
         {
           "name": "_Z15IconScenes_Dumpv",
@@ -47538,7 +47538,7 @@
           "address": 1444288,
           "offset": 554320,
           "size": 707,
-          "match_percent": 86.07143
+          "match_percent": 86.14286
         },
         {
           "name": "_Z24GetShootDirection_BatmanP12GameObject_sP7nuvec_s",
@@ -50591,7 +50591,7 @@
           "address": 1850416,
           "offset": 960448,
           "size": 897,
-          "match_percent": 81.86161
+          "match_percent": 82.39732
         },
         {
           "name": "_ZL22GizAction_SetAIMessageP9GIZFLOW_sP9FLOWBOX_sPPci",
@@ -58988,7 +58988,7 @@
           "address": 4714304,
           "offset": 3824336,
           "size": 107,
-          "match_percent": 87.96296
+          "match_percent": 99.62963
         },
         {
           "name": "_ZL19Bolt_Debris_DefaultP6BOLT_sP7nuvec_siS2_i",
@@ -59308,7 +59308,7 @@
           "address": 4728832,
           "offset": 3838864,
           "size": 2695,
-          "match_percent": 72.30965
+          "match_percent": 73.037224
         },
         {
           "name": "_Z21Bolt_AddDeflectedBoltP6BOLT_sP7nuvec_sS2_Ph",
@@ -59935,7 +59935,7 @@
           "address": 2071568,
           "offset": 1181600,
           "size": 394,
-          "match_percent": 98.06977
+          "match_percent": 99.98837
         }
       ]
     },
@@ -81738,7 +81738,7 @@
           "address": 2092496,
           "offset": 1202528,
           "size": 1815,
-          "match_percent": 91.94962
+          "match_percent": 92.25189
         },
         {
           "name": "_Z14Action_SebulbaP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -81882,7 +81882,7 @@
           "address": 2107328,
           "offset": 1217360,
           "size": 255,
-          "match_percent": 80.31884
+          "match_percent": 81.26087
         },
         {
           "name": "_Z17Action_NewSebulbaP7AISYS_sP17AISCRIPTPROCESS_sP10AIPACKET_sPPciif",
@@ -91970,7 +91970,7 @@
           "address": 2837520,
           "offset": 1947552,
           "size": 8465,
-          "match_percent": 91.72561
+          "match_percent": 91.60366
         },
         {
           "name": "_ZN14NuDynamicLight22refreshShadowTransformERNS_9RenderSetE",
@@ -95658,7 +95658,7 @@
           "address": 2995456,
           "offset": 2105488,
           "size": 1509,
-          "match_percent": 72.20245
+          "match_percent": 72.23313
         },
         {
           "name": "NuCameraSet",
@@ -96378,7 +96378,7 @@
           "address": 3055152,
           "offset": 2165184,
           "size": 416,
-          "match_percent": 89.660866
+          "match_percent": 89.695656
         },
         {
           "name": "NuDisplaySceneDestroy",
@@ -96402,7 +96402,7 @@
           "address": 3056512,
           "offset": 2166544,
           "size": 1536,
-          "match_percent": 89.54054
+          "match_percent": 89.375
         },
         {
           "name": "NuDisplayListUpdateSpecial",
@@ -96442,7 +96442,7 @@
           "address": 3059440,
           "offset": 2169472,
           "size": 1746,
-          "match_percent": 80.95605
+          "match_percent": 81.92308
         },
         {
           "name": "NuDisplayListSwapBuffersBeginFrame",
@@ -96490,7 +96490,7 @@
           "address": 3063792,
           "offset": 2173824,
           "size": 1261,
-          "match_percent": 82.58929
+          "match_percent": 86.2619
         },
         {
           "name": "NuSpecialBurstDrawAt",
@@ -96946,7 +96946,7 @@
           "address": 3093312,
           "offset": 2203344,
           "size": 3273,
-          "match_percent": 83.60677
+          "match_percent": 86.936195
         },
         {
           "name": "NuDisplaySceneRndr",
@@ -119139,7 +119139,7 @@
       "address": 1675296,
       "offset": 785328,
       "size": 645,
-      "match_percent": 97.03209,
+      "match_percent": 98.79679,
       "candidate_units": [
         "gameapi/ai/aisys/gameaiscript.cpp.o",
         "legoapi/ai/core/aisysall.cpp.o"
