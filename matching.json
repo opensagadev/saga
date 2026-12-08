@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "measures": {
-    "fuzzy_match_percent": 88.55966,
+    "fuzzy_match_percent": 88.56194,
     "total_code": "4722419",
-    "matched_code": "1190656",
-    "matched_code_percent": 25.212843,
+    "matched_code": "1192218",
+    "matched_code_percent": 25.245916,
     "total_data": "14606528",
     "matched_data": "14065604",
     "matched_data_percent": 96.2967,
     "total_functions": 13459,
-    "matched_functions": 9196,
-    "matched_functions_percent": 68.32603,
+    "matched_functions": 9199,
+    "matched_functions_percent": 68.34832,
     "total_units": 1
   },
   "text": {
@@ -58782,7 +58782,7 @@
           "address": 1933344,
           "offset": 1043376,
           "size": 914,
-          "match_percent": 97.33962
+          "match_percent": 97.36793
         },
         {
           "name": "_Z14Batarangs_Drawv",
@@ -93986,7 +93986,7 @@
           "address": 2942032,
           "offset": 2052064,
           "size": 777,
-          "match_percent": 96.17647
+          "match_percent": 100.0
         },
         {
           "name": "_Z27NuHGobjEvalAnimBlend2Root_3P8nugscn_sP17ani3_animheader_sfS2_ffiP13NUJOINTANIM_sP7numtx_sPFvS6_PvP7nuvec_sS9_S9_fES7_",
@@ -94434,7 +94434,7 @@
           "address": 2961216,
           "offset": 2071248,
           "size": 438,
-          "match_percent": 95.989586
+          "match_percent": 100.0
         },
         {
           "name": "NuMtxCalcFaceY",
@@ -94442,7 +94442,7 @@
           "address": 2961664,
           "offset": 2071696,
           "size": 347,
-          "match_percent": 97.5
+          "match_percent": 100.0
         },
         {
           "name": "NuCameraGetViewMtx",
@@ -94474,7 +94474,7 @@
           "address": 2962560,
           "offset": 2072592,
           "size": 222,
-          "match_percent": 94.0
+          "match_percent": 99.98148
         },
         {
           "name": "NuCameraGetProjectionMtx",
@@ -96826,7 +96826,7 @@
           "address": 3089856,
           "offset": 2199888,
           "size": 769,
-          "match_percent": 98.360245
+          "match_percent": 98.37267
         },
         {
           "name": "_ZN11OccluderSet4InitEjP9variptr_uS0_",
@@ -98365,7 +98365,7 @@
           "address": 3204160,
           "offset": 2314192,
           "size": 865,
-          "match_percent": 95.60947
+          "match_percent": 99.93491
         }
       ]
     },
@@ -108425,7 +108425,7 @@
           "address": 3245328,
           "offset": 2355360,
           "size": 874,
-          "match_percent": 96.68293
+          "match_percent": 96.727646
         },
         {
           "name": "_ZN12NuFileDevice13SetCurrentDirEPKc",
