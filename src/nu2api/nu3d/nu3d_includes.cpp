@@ -6939,15 +6939,19 @@ i32 ANI_SimpleAni3PlayerV4Joint_Quat3W(ani3_animheader_s *anim, f32 frame, nuani
     u8 *joint_flags = buffer->joint_flags + first_joint;
     const u8 *first_flags = node_flags + first_joint;
     for (; node_flags < first_flags; ++node_flags, ++joint) {
+        const u8 flags = *node_flags;
         for (i32 group = 0; group < 3; ++group) {
-            i32 components = group == 1 ? 4 : 3;
-            if (!(*node_flags & CurveGroupMasks[group]))
-                curve_types += components;
-            else {
+            i32 components = group != 1 ? 3 : 4;
+            if (flags & CurveGroupMasks[group]) {
                 for (i32 component = 0; component < components; ++component) {
-                    SkipAni4V4Curve(*curve_types++, keys, scale_min);
+                    const u32 type = *curve_types++;
+                    if (type < 16) {
+                        keys += KeyStructSizes[type];
+                        ++scale_min;
+                    }
                 }
-            }
+            } else
+                curve_types += components;
         }
     }
     const u8 *end_flags = first_flags + count;
